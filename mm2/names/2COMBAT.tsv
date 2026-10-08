@@ -1,0 +1,86 @@
+# 2COMBAT.OVL: combat
+17E10	combat_damage_character	halves damage for protection effects, then char_apply_damage
+17E52	combat_after_hit	" goes down!", possible touch effect of the monster
+17FB2	combat_monster_hits	"<monster> shoots/attacks <character>"
+18056	combat_monster_casts	" casts"
+180C6	combat_monster_waits	" waits for opening!" / " adds friends!"
+1814A	combat_monster_advances	" advances!" (swap with the front rank)
+18290	combat_pick_random_target	random living character
+18302	combat_next_front_rank_target
+18368	combat_spell_failed	"*** Spell Failed ***"
+18398	combat_monster_melee	monster attacks with record[14]+1 blows
+184D4	combat_monster_show_line
+184FE	combat_monster_turn	one monster's action
+1845A	combat_monster_ranged_attack
+1846C	combat_monster_melee_attack
+1847E	combat_monster_spell_roll	uses left, silenced flag, cast chance
+18674	combat_target_flag
+18696	combat_party_spell_hits	" casts a spell:", " is not affected!", " takes ", " is <status>!"
+188FC	combat_monster_rewards	exp/gold/gems for a kill
+189D2	combat_hireling_flags
+18A22	combat_remove_monster	shift monster arrays down
+18AB8	combat_monster_gone_text	" runs away!" / " goes down!"
+18AF4	combat_kill_monster
+18B3E	combat_damage_monster	word_27824 damage to monster byte_2781E
+18BAE	combat_attack_summary_text	"N time(s) and hit M time(s) for X point(s)"
+18C78	combat_party_attack_result	" shoots ", " attacks ", " back stabs", " criticals"
+18D7A	combat_text_reset
+18DAA	combat_party_attack	fight/shoot: attacks per round, to-hit rolls, damage
+190C0	combat_party_shoot
+190D6	combat_party_fight
+190EC	combat_party_flees	back to last safe cell; status >= 10h becomes 81h (dead) unless byte_27818
+1914A	combat_char_runs
+191CC	combat_wait_command_key
+1926A	combat_menu_item
+1929A	combat_options_menu	" Options for:"
+193B2	combat_party_turn	one character's command loop
+195A8	combat_init_monster
+195DC	combat_init_monsters
+19640	combat_init_ranks
+1974C	combat_party_strength
+197E6	combat_generate_encounter
+198FE	combat_encounter_ok
+199B8	combat_build_encounter
+199C8	combat_battle_number_text
+19A3C	combat_drop_treasure_item
+19B88	combat_treasure_roll
+19BF8	combat_victory	"Victory!", experience, treasure
+19DBE	combat_draw_monster_line
+19F44	combat_draw_party_hp
+1A086	combat_draw_monster_list
+1A0D4	combat_battle_loop	speed-ordered actions until victory/defeat/flight
+1A2A6	combat_encounter	load monsters.dat, surprise, A-Attack B-Bribe H-Hide R-Run
+1A77E	combat_over_check
+1A882	combat_show_protection	"Protection Spells", "Magic", "Forces", "Cursed -"
+1A9E2	combat_delay_prompt	"D-Delay P-Prot Q-Quick"
+1AFE2	combat_apply_touch_effect	(char) apply the monster's touch effect
+1B226	combat_spell_damage	" resisted and", " takes ", " pts"
+1B410	combat_spell_effect	" is not affected!", " resisted!"
+1ABDC	effect_lose_gold	ids 1 (partial) / 17 (all): "lost gold" / "lost all gold"; resist +1E
+1AC52	effect_lose_gems	ids 2 / 18
+1AC96	effect_poison	cond |= 08h, resist +1C
+1ACA6	effect_disease	cond |= 04h, resist +1C
+1ACB6	effect_sleep	cond |= 10h, resist +1B
+1ACC6	effect_curse	cond |= 01h, resist +16
+1ACD6	effect_silence	cond |= 02h, resist +16
+1ACE6	effect_paralyze	cond |= 20h, resist +1C
+1ACF6	effect_collapse	cond |= 40h (unconscious), resist +1C
+1AD06	effect_die	cond = 81h
+1AD10	effect_stone	turns to stone
+1AD1A	effect_eradicate	eradicated
+1AD24	effect_lose_item	drop one item
+1AD86	effect_lose_backpack	
+1ADC4	effect_lose_food	ids 15 / 16
+1ADF2	effect_lose_valuables	gold+gems+...
+1AE32	effect_age	ids 20/21
+1AE50	effect_lose_stat	ids 22-24
+1AECA	effect_lose_level	ids 25/26
+1AF04	effect_lose_experience	id 27
+1AF50	effect_scramble_items	id 28
+1AFA0	effect_lose_spell_points	id 29
+1AFBC	effect_assassinate	id 30
+1AB6A	effect_saving_throw	(resist byte index) -> word_22CFA = 1 if the effect lands: d100 >= the character resistance byte at char[+idx]; idx 0 = always
+1ABB4	effect_set_condition	(condition bit, resist idx): saving throw then cond |= bit unless already out of action
+1A7D8	combat_pause	flush keyboard, short wait
+1A7EA	combat_spell_target_count	number of monsters a Sleep/Web/Silence spell affects (level+4 below level 7, else up to 10)
+1A82C	combat_spell_damage_roll	(dice, bonus): word_27816 = sum over caster level of rand(1,dice)+bonus

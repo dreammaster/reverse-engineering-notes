@@ -1,0 +1,27 @@
+# 2CAVES.OVL: special map locations
+1C130	caves_slide_prompt	event 14/7Eh: prompts for X and Y (0-15) and teleports the party there
+1C1DA	caves_ambush	event 14/7Fh: ambush by one random monster per party member
+1C23C	caves_teleport_trap	event 14/80h: cell-table teleporter (DGROUP:3486..34AE) that halves the party's stats
+1C308	caves_found_item	event 14/81h-83h (arg 0-2): "You have found a ..."
+1C99A	caves_quest_prompt	event 14/64h: Y/N prompt then reward table
+1D5DE	caves_event_c9	event 14/C9h -> sub_1D3C4(0)
+1D5E8	caves_event_ca	event 14/CAh -> sub_1D3C4(1)
+1D5F4	caves_town_crier	event 14/E2h: message of the day (22 rotating messages indexed by the era's day count)
+1C462	caves_donate_experience	event 14/CBh
+1C52C	caves_event_cc	event 14/CCh
+1C5AC	caves_donate_gems	event 14/CDh
+1C66E	caves_pick_character	event 14/CEh
+1C73A	caves_time_travel	event 14/CFh: choose an era (1-8)
+1D3C4	caves_lord_quests	Lord Hoardall (arg 0) / Lord Slayer (arg 1): quest menu A-D, rewards
+1D094	caves_quest_rewards	checks finished quests and gives 100000 / 1000000 experience
+1D252	caves_quest_status	"Begone until you have completed your quest!" when unfinished
+1CDB0	caves_assign_quest	(level) picks targets (+78/+7C) for each character, shows the quest text
+1CC8A	caves_pick_hoard_item	(level) weighted item id for Hoardall quests
+1CD1C	caves_pick_slayer_monster	(level) random monster id for Slayer quests
+1CD4C	caves_three_swords_check	has all three swords (items E2h-E4h)? removes them
+1CEB2	caves_lords_quest	level D: three swords / three beasts
+1CB4A	caves_slayer_reward	(char) kill reward for a Slayer target by monster id band
+1CBCA	caves_hoardall_reward	(char) hands in a Hoardall item, 8 x price experience
+1CF7C	caves_show_slayer_result	text of a completed Slayer target
+1D00C	caves_show_hoardall_result	text of a completed Hoardall item
+1D38E	caves_wait_yes_no	key prompt
