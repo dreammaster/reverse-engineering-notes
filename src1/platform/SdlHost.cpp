@@ -6,7 +6,7 @@ namespace Yendor1 {
 namespace Platform {
 
 SdlHost::SdlHost()
-	: _video(0), _window(0), _renderer(0), _texture(0), _quit(false), _lastPresent(0), _delayCarryMs(0), _winW(0), _winH(0) {
+	: _video(0), _window(0), _renderer(0), _texture(0), _quit(false), _buttons(0), _lastPresent(0), _delayCarryMs(0), _winW(0), _winH(0) {
 }
 
 SdlHost::~SdlHost() {
@@ -34,6 +34,7 @@ bool SdlHost::open(Vid::Video &video, int scale, const char *title) {
 		return false;
 	_rgb.resize((size_t)Vid::kScreenWidth * Vid::kScreenHeight * 3);
 	SDL_ShowCursor(SDL_DISABLE);                         // the game draws its own cursor
+	SDL_StartTextInput();                                // letters and digits arrive as text
 	_video->setHost(this);
 	present();
 	return true;

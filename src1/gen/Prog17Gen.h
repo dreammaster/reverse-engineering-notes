@@ -33,6 +33,7 @@ private:
 	void sub_106D0();
 	void sub_10709();
 	void delayTicks();
+	void loc_1074E();
 	void shared_67284e();
 	void shared_21818f();
 	void shared_23db76();

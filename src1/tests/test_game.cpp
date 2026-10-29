@@ -78,15 +78,19 @@ TEST_MAIN_BEGIN("the whole game against the original")
 	// YENDOR1_SWAP=n: the reference run was made with PROG4.EXE replaced by PROGn.EXE (a way to reach a program without playing to it)
 	class SwapLauncher : public Sw::DefaultLauncher {
 	public:
-		int target;
-		SwapLauncher() : target(0) {}
+		int target, stub;
+		SwapLauncher() : target(0), stub(-1) {}
 		int run(int program, Shared::Params &params, Shared::Runtime &rt) {
+			if (stub >= 0 && program == 4)
+				return stub;                                  // the reference run used a PROG4.EXE that only exits with this code
 			const int code = Sw::DefaultLauncher::run(target && program == 4 ? target : program, params, rt);
 			if (getenv("YENDOR1_EXITS"))
 				fprintf(stderr, "program %d exited with %d\n", program, code);
 			return code;
 		}
 	} launcher;
+	if (const char *stub = getenv("YENDOR1_STUB4"))
+		launcher.stub = atoi(stub);
 	if (const char *swap = getenv("YENDOR1_SWAP")) {
 		launcher.target = atoi(swap);
 		sys.alias(launcher.target, "PROG4.EXE");

@@ -762,6 +762,43 @@ loc_10742:;
     r.sp = (uint16_t)(r.sp + 4);
     return;
 }
+void Prog17Gen::loc_1074E() {
+loc_1074E:;
+    m.push((uint16_t)(m.rw(r.es, (uint16_t)(0x22))));
+    m.push((uint16_t)(m.rw(r.es, (uint16_t)(0x24))));
+    m.push((uint16_t)(m.rw(r.es, (uint16_t)(0x1A))));
+    m.push((uint16_t)(m.rw(r.es, (uint16_t)(0x1E))));
+    m.push((uint16_t)(m.rw(r.es, (uint16_t)(0x1C))));
+    m.push((uint16_t)(m.rw(r.es, (uint16_t)(0x20))));
+    r.ax = (uint16_t)(m.rw(Machine16::kSegData, (uint16_t)(0xE94)));
+    m.ww(r.es, (uint16_t)(0x1A), (uint16_t)(r.ax));
+    r.ax = (uint16_t)(alu::add<uint16_t>(r, r.ax, (uint16_t)(0x20)));
+    m.ww(r.es, (uint16_t)(0x1E), (uint16_t)(r.ax));
+    r.ax = (uint16_t)(m.rw(Machine16::kSegData, (uint16_t)(0xE96)));
+    m.ww(r.es, (uint16_t)(0x1C), (uint16_t)(r.ax));
+    r.ax = (uint16_t)(alu::add<uint16_t>(r, r.ax, (uint16_t)(0x20)));
+    m.ww(r.es, (uint16_t)(0x20), (uint16_t)(r.ax));
+    r.ax = (uint16_t)(m.rw(Machine16::kSegData, (uint16_t)(0xE90)));
+    m.ww(r.es, (uint16_t)(0x22), (uint16_t)(r.ax));
+    r.ax = (uint16_t)(m.rw(Machine16::kSegData, (uint16_t)(0xE92)));
+    m.ww(r.es, (uint16_t)(0x24), (uint16_t)(r.ax));
+    r.al = (uint8_t)(m.b(r.es, (uint16_t)(0x64)));
+    m.b(r.es, (uint16_t)(0x34)) = (uint8_t)(r.al);
+    r.ah = (uint8_t)(0x13);
+    m.intr(0x62);
+    m.ww(r.es, (uint16_t)(0x20), (uint16_t)(m.pop()));
+    m.ww(r.es, (uint16_t)(0x1C), (uint16_t)(m.pop()));
+    m.ww(r.es, (uint16_t)(0x1E), (uint16_t)(m.pop()));
+    m.ww(r.es, (uint16_t)(0x1A), (uint16_t)(m.pop()));
+    m.ww(r.es, (uint16_t)(0x24), (uint16_t)(m.pop()));
+    m.ww(r.es, (uint16_t)(0x22), (uint16_t)(m.pop()));
+    r.sp = (uint16_t)(r.sp + 4);
+    return;
+loc_107C0:;
+    m.ww(r.ds, (uint16_t)(0x22), (uint16_t)(m.pop()));
+    r.sp = (uint16_t)(r.sp + 4);
+    return;
+}
 void Prog17Gen::shared_67284e() {
 shared_67284e:;
     m.push((uint16_t)(r.es));
@@ -1258,7 +1295,9 @@ loc_10C4F:;
     m.push(0);
     m.push(0);
     tileOp();
-    m.unsupported("prog17:1424 call far ptr loc_1074E: loc_1074E is not in the data segment");
+    m.push(0);
+    m.push(0);
+    loc_1074E();
     r.sp = (uint16_t)(r.sp + 4);
     return;
 }

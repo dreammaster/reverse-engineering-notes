@@ -1797,7 +1797,14 @@ sub_110D4:;
     m.ww(r.es, (uint16_t)(0x1C), (uint16_t)(m.pop()));
     m.ww(r.es, (uint16_t)(0x1E), (uint16_t)(m.pop()));
     m.ww(r.es, (uint16_t)(0x1A), (uint16_t)(m.pop()));
-    return shared_0bb58f();
+    return loc_11140();
+}
+void Prog18Gen::loc_11140() {
+loc_11140:;
+    m.ww(r.es, (uint16_t)(0x24), (uint16_t)(m.pop()));
+    m.ww(r.es, (uint16_t)(0x22), (uint16_t)(m.pop()));
+    r.sp = (uint16_t)(r.sp + 4);
+    return;
 }
 void Prog18Gen::shared_0bb58f() {
 shared_0bb58f:;

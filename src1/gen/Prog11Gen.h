@@ -118,6 +118,7 @@ private:
 	void shared_23f116();
 	void speakerOn();
 	void speakerOff();
+	void orphan_8563();
 	void shared_e79de9();
 	void shared_c7ef80();
 	void tileOp();

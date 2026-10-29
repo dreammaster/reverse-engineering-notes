@@ -67,6 +67,7 @@ private:
 	void shared_23f116();
 	void speakerOn();
 	void speakerOff();
+	void orphan_3114();
 	void shared_e79de9();
 	void tileOp();
 	void tileLookup(uint16_t entry = 0);

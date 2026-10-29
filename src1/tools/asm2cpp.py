@@ -166,6 +166,18 @@ class Translator:
                 # code IDA left outside any function (after a function it ended early: "endp ; sp-analysis failed") belongs to that function
                 cur = last_proc
                 resumed = True
+            is_decl = bool(re.match(r"^\s+(assume|align|public|extrn|end|segment|ends)(?:\s|$)", line))
+            if cur is None and cur_seg is not None and not is_decl and (re.match(r"^(loc|sub)_[0-9A-F]+:", line) or re.match(r"^\s{12,}[a-z]", line)):
+                # code at the start of a segment that IDA did not turn into a function: a routine of its own, named after its first label
+                lm = re.match(r"^((?:loc|sub)_[0-9A-F]+):", line)
+                name = lm.group(1) if lm else "orphan_%d" % ln
+                cur = Proc(name, cur_seg, True)
+                self.procs.append(cur)
+                self.proc_by_name[name] = cur
+                self.labels[name] = cur
+                resumed = False
+                if lm:
+                    continue
             m = re.match(r"^(\w+):", line)
             if m and cur is not None:
                 cur.items.append(("label", m.group(1)))
@@ -188,6 +200,11 @@ class Translator:
                     continue
                 opsraw = (m.group(2) or "").strip()
                 ops = self.split_ops(opsraw)
+                if self.prog == "prog17" and mnem == "db" and opsraw == "26h":
+                    # the routine at loc_1074E ends in the next IDA segment (bytes 26 8F 06 22 00 CB: pop es:[22h]; retf)
+                    cur.items.append(("ins", "pop", ["word ptr es:22h"], ln + 1))
+                    cur.items.append(("ins", "retf", [], ln + 1))
+                    continue
                 cur.items.append(("ins", mnem, ops, ln + 1))
         # merge function chunks into their owners
         for owner, chunks in self.chunks.items():

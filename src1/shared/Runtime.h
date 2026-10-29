@@ -32,6 +32,8 @@ public:
 	/** The launcher is about to run / has finished a program (`generated`: the translation of the exe rather than a hand port). */
 	virtual void programStarted(int program, bool generated) { (void)program; (void)generated; }
 	virtual void programEnded() {}
+	/** The mouse buttons held now (INT 33h AX=3, BX): bit 0 left, bit 1 right. */
+	virtual int mouseButtons() { return 0; }
 	/** Discard any pending key presses (DOS INT 21h/AH=0Ch). */
 	virtual void flushKeys() = 0;
 	/** BIOS clock ticks (18.2 per second) since start. */

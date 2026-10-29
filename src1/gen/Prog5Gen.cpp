@@ -5457,6 +5457,18 @@ drawStringLines:;
     r.sp = (uint16_t)(r.sp + 4);
     return;
 }
+void Prog5Gen::loc_1311A() {
+loc_1311A:;
+    m.ww(r.es, (uint16_t)(0x1A), (uint16_t)(r.ax));
+    m.ww(r.es, (uint16_t)(0x1C), (uint16_t)(r.bx));
+    m.ww(Machine16::kSegData, (uint16_t)(0x12C9), (uint16_t)(r.dx));
+    r.ax = (uint16_t)(0x1);
+    m.push(0);
+    m.push(0);
+    tileOp();
+    r.sp = (uint16_t)(r.sp + 4);
+    return;
+}
 void Prog5Gen::shared_063c13() {
 shared_063c13:;
     m.ww(Machine16::kSegData, (uint16_t)(0x12BF), (uint16_t)(r.ax));

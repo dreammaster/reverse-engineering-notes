@@ -37,6 +37,8 @@ public:
 	int pollKey();
 	void flushKeys() { _keys.clear(); }
 	bool quitRequested() const { return _quit; }
+	/** Mouse buttons held now: bit 0 left, bit 1 right. */
+	int buttons() const { return _buttons; }
 
 	// Vid::Host
 	void delay(Vid::uint16 loopCount);
@@ -52,6 +54,7 @@ private:
 	std::vector<Shared::byte> _rgb;
 	std::deque<int> _keys;
 	bool _quit;
+	int _buttons;
 	unsigned _lastPresent;
 	double _delayCarryMs;
 	int _winW, _winH;

@@ -2598,6 +2598,11 @@ speakerOff:;
     r.sp = (uint16_t)(r.sp + 4);
     return;
 }
+void Prog7Gen::orphan_3114() {
+orphan_3114:;
+    r.sp = (uint16_t)(r.sp + 4);
+    return;
+}
 void Prog7Gen::shared_e79de9() {
 shared_e79de9:;
     m.push((uint16_t)(r.cx));

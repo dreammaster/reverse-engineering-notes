@@ -37,6 +37,7 @@ private:
 	void shared_019ed0();
 	void drawTileRun();
 	void sub_110D4();
+	void loc_11140();
 	void shared_0bb58f();
 	void shared_67284e();
 	void shared_21818f();

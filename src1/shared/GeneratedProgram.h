@@ -31,7 +31,8 @@ int runGenerated(Runtime &rt, Launcher *launcher, const Params &params, const ch
 	if (!machine.loadProgram(exeName, Gen::kDataSegmentImageOffset))
 		return 0xFE;
 	Gen program(machine);
-	return program.run();
+	const int code = program.run();
+	return code == 0xFD ? (int)Launcher::kNotImplemented : code;   // 0xFD: the platform asked to stop (System::pump) -- the shell ends the run
 }
 
 } // namespace Shared

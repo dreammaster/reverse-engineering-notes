@@ -89,6 +89,7 @@ private:
 	void shared_ede455();
 	void shared_aa2cd6();
 	void drawStringLines();
+	void loc_1311A();
 	void shared_063c13();
 	void fileWriteRecordFrom();
 	void drawString();

@@ -8070,6 +8070,11 @@ speakerOff:;
     r.sp = (uint16_t)(r.sp + 4);
     return;
 }
+void Prog9Gen::orphan_8898() {
+orphan_8898:;
+    r.sp = (uint16_t)(r.sp + 4);
+    return;
+}
 void Prog9Gen::shared_e79de9() {
 shared_e79de9:;
     m.push((uint16_t)(r.cx));
