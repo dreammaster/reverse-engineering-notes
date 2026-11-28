@@ -304,3 +304,22 @@ them (see above), the BIOS tick values the original read (INT 1Ah) are replayed 
 parameters it was not written for) is stopped by the platform through a watchdog at every jump back (`Machine16::loopTick`).
 `Shared::System` got `pollKeyFor`, `ticksFor`, `programStarted/Ended` for this; real systems answer them with `pollKey()`/`ticks()`.
 The shell now runs PROG6 through its translation as well (the hand port lacks the party strip a restored game redraws).
+
+
+## 2026-10-29 -- the playable game on the SDL backend (`sdl_yendor1`)
+
+`src1/tools/sdl_yendor1.cpp` runs the shell and every program on the SDL2 backend: `src1/build/tools/sdl_yendor1 yendor1/game src1/fonts [saveDir] [scale]`
+(the party files live in `saveDir`, made from CURRGAME and SAVEGAME.A on the first run). Hand ports run where they exist, the translations in `gen/`
+for the rest. The mouse buttons answer INT 33h AX=3 (`System::mouseButtons`). Translator fixes made on the way: orphan code at the start of a segment,
+and PROG17's `call far ptr`. `test_game` gained `YENDOR1_STUB4=n` (the reference run used a PROG4.EXE that only exits with code n), which is how PROG10 /
+16 / 17 / 18 are reached through the shell. Not every program has been played against the original yet; PROG4 and its children, the conversations, the
+casino and the cutscenes have.
+
+## 2026-11-28 -- mouse input in the replay
+
+The references only recorded keys, so a run with mouse input (PROG4's clicks on the map, the icons and the NPCs) diverged at the first click. `yemu` now
+writes `M <program> <driver calls> <polls> <P|D|U> <button> <x> <y>` lines to `trace.txt.events` (pointer position, button down, button up, in the
+original's own coordinates) and the test's `Replay` plays them back at the poll the original read them: a translated program polls the buttons with
+INT 33h AX=3 (`System::mouseButtonsFor`, counted from its last driver call like the keys), the others see them at their next poll. Verified with the new
+script `tests/refs/prog4_mouse.txt` (clicks on the map, left and right, in the tavern): 3,103 of 3,103 calls from the start of SW.EXE match; without the
+change the same run diverges at call 2,314.

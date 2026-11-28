@@ -688,6 +688,8 @@ void Machine::deliverStep(const ScriptStep &st) {
 		quit = true;
 		break;
 	}
+	if (onStepDone)
+		onStepDone(st);
 }
 
 void Machine::pump() {
@@ -844,7 +846,7 @@ void Machine::int1a() {
 void Machine::int33() {
 	switch (cpu.r[AX]) {
 	case 0x0000: cpu.r[AX] = 0xFFFF; cpu.r[BX] = 2; _mouseMask = 0; _mouseSeg = 0; break;
-	case 0x0003: cpu.r[BX] = _buttons; cpu.r[CX] = (uint16_t)_mouseX; cpu.r[DX] = (uint16_t)_mouseY; break;
+	case 0x0003: _pollCount[currentPsp]++; cpu.r[BX] = _buttons; cpu.r[CX] = (uint16_t)_mouseX; cpu.r[DX] = (uint16_t)_mouseY; break;
 	case 0x0005: {
 		const int b = cpu.r[BX] & 1;
 		cpu.r[AX] = _buttons;

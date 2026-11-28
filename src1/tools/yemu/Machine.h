@@ -57,7 +57,9 @@ public:
 	std::function<void(Machine &, int)> onProgramEnd;       // called when a process terminates, before its memory is freed
 	std::function<void(int psp, uint64_t poll, uint8_t key)> onKeyPoll;   // a polling read (INT 21h/06h) returned a key: the nth poll of that process
 	std::function<void(int psp, uint64_t n, uint32_t ticks)> onTicks;   // the n-th BIOS tick read of a process returned a value different from the last
-	std::function<void(const ScriptStep &)> onStep;         // called when a script step (key, mouse) is delivered
+	std::function<void(const ScriptStep &)> onStep;
+	std::function<void(const ScriptStep &)> onStepDone;   // after a script step was delivered (mouse handlers have run)
+	uint64_t polledNow() { return _pollCount[currentPsp] - _pollAtCall[currentPsp]; }   // polls of the running process since its last driver call         // called when a script step (key, mouse) is delivered
 	std::function<void(const std::string &)> onPcLog;       // receives the --logpc lines as they are produced
 
 	// state

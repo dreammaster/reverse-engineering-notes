@@ -24,9 +24,17 @@ struct KeyRead {
 	int key;
 };
 
+struct MouseRead {
+	size_t calls;
+	unsigned long long poll;
+	char kind;      // 'P' pointer at (x, y), 'D' button a pressed, 'U' released
+	int a, x, y;
+};
+
 /** The keys of every program in the reference run's trace.txt.events; `base` is subtracted from the call counts. */
 struct KeyReads {
 	std::map<std::string, std::deque<KeyRead> > byProgram;
+	std::map<std::string, std::deque<MouseRead> > mouse;
 	// BIOS tick reads: per program the instances (one per start), each a sparse tape of (read number, value)
 	std::map<std::string, std::vector<std::vector<std::pair<unsigned long long, unsigned> > > > ticks;
 	void load(const std::string &file, size_t base) {
@@ -48,6 +56,21 @@ struct KeyReads {
 				inst.back().push_back(std::make_pair(poll, t));
 				continue;
 			}
+			{
+				char kind;
+				int a, x, y;
+				if (sscanf(line, "M %63s %ld %llu %c %d %d %d", prog, &calls, &poll, &kind, &a, &x, &y) == 7) {
+					MouseRead m;
+					m.calls = (size_t)calls >= base ? (size_t)calls - base : 0;
+					m.poll = poll;
+					m.kind = kind;
+					m.a = a;
+					m.x = x;
+					m.y = y;
+					mouse[prog].push_back(m);
+					continue;
+				}
+			}
 			if (sscanf(line, "%7s %63s %ld %llu %d", tag, prog, &calls, &poll, &key) != 5 || strcmp(tag, "K") != 0)
 				continue;
 			KeyRead k;
@@ -66,7 +89,7 @@ public:
 	Replay(Vid::Video &v, const std::vector<Step> &s, const Recorder &r, size_t limit, unsigned clock, const std::vector<std::string> *want,
 	       const KeyReads &keys)
 		: InputScript(v, s), _rec(r), _limit(limit), _clock(clock), _want(want), _checked(0), _matched(0), _failed(false), _keys(keys), _counted(0),
-		  _calls(0), _idle(0) {}
+		  _calls(0), _idle(0), _buttons(0) {}
 
 	// the reference run executed `refName` where the port runs `program` (a game directory with PROG4.EXE replaced by another program)
 	void alias(int program, const char *refName) { _alias[program] = refName; }
@@ -90,6 +113,7 @@ public:
 	int pollKeyFor(unsigned long long sinceCall) {
 		if (_stack.empty() || !_stack.back().generated)
 			return pollKey();
+		applyMouse(sinceCall, false);
 		countCalls();
 		std::deque<KeyRead> &q = _keys.byProgram[_stack.back().name];
 		if (!q.empty() && (_calls > q.front().calls || (_calls == q.front().calls && sinceCall >= q.front().poll))) {
@@ -98,6 +122,32 @@ public:
 			return k;
 		}
 		return -1;
+	}
+	// the mouse events of the original that were due by now
+	void applyMouse(unsigned long long sinceCall, bool anyPoll) {
+		if (_stack.empty())
+			return;
+		countCalls();
+		std::deque<MouseRead> &q = _keys.mouse[_stack.back().name];
+		while (!q.empty() && (_calls > q.front().calls || (_calls == q.front().calls && (anyPoll || sinceCall >= q.front().poll)))) {
+			const MouseRead m = q.front();
+			q.pop_front();
+			Vid::Context &c = _video.ctx;
+			if (m.kind == 'P') {
+				_video.mouseEvent(true, m.x - c.mouseX, m.y - c.mouseY, 0, 0);
+			} else if (m.kind == 'D') {
+				_buttons |= 1 << m.a;
+				_video.mouseEvent(false, 0, 0, m.a == 0 ? 1 : 0, m.a == 1 ? 1 : 0);
+			} else {
+				_buttons &= ~(1 << m.a);
+			}
+		}
+	}
+	int mouseButtons() { return _buttons; }
+	int mouseButtonsFor(unsigned long long sinceCall) {
+		if (!_stack.empty() && _stack.back().generated)
+			applyMouse(sinceCall, false);
+		return _buttons;
 	}
 	// a translated program: the BIOS tick count the original read at this read
 	Shared::uint32 ticksFor(unsigned long long n) {
@@ -118,6 +168,7 @@ public:
 	}
 	// a hand-ported program (or the shell): the next key of its program when the port has made as many calls
 	int pollKey() {
+		applyMouse(0, true);
 		countCalls();
 		const std::string name = _stack.empty() ? std::string("SW.EXE") : _stack.back().name;
 		std::deque<KeyRead> &q = _keys.byProgram[name];
@@ -174,6 +225,7 @@ private:
 	std::map<int, std::string> _alias;
 	std::map<std::string, size_t> _started;
 	size_t _counted, _calls, _idle;
+	int _buttons;
 };
 
 // driver calls (without the pointer refreshes) before the program's start marker

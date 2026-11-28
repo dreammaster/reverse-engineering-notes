@@ -34,6 +34,8 @@ public:
 	virtual void programEnded() {}
 	/** The mouse buttons held now (INT 33h AX=3, BX): bit 0 left, bit 1 right. */
 	virtual int mouseButtons() { return 0; }
+	/** The same for a translated program: the `sinceCall`-th input poll (INT 21h/06h or 33h) since its last driver call. */
+	virtual int mouseButtonsFor(uint64_t sinceCall) { (void)sinceCall; return mouseButtons(); }
 	/** Discard any pending key presses (DOS INT 21h/AH=0Ch). */
 	virtual void flushKeys() = 0;
 	/** BIOS clock ticks (18.2 per second) since start. */

@@ -1,0 +1,27 @@
+wait 4
+key 0D
+wait 8
+key 0D
+wait 4
+moveto 420 155
+wait 1
+click l
+wait 2
+moveto 200 120
+wait 1
+click l
+wait 2
+moveto 320 60
+wait 1
+click l
+wait 2
+moveto 600 300
+wait 1
+click r
+wait 2
+moveto 100 250
+wait 1
+click l
+wait 3
+shot m0
+quit

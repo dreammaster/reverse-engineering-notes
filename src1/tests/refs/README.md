@@ -44,3 +44,6 @@ program gets its next key once the port has made as many driver calls. `Shared::
 (`programStarted/Ended`). `tests/test_game.cpp` replays a whole run from the start of SW.EXE this way (`YENDOR1_REFG_DIR`: `trace.txt`,
 `trace.txt.events`, `in/CURRGAME`, `in/SAVEGAME.A`).
 
+Mouse: `trace.txt.events` also holds `M <program> <driver calls so far> <polls since the last call> <P|D|U> <button> <x> <y>` lines for every mouse step of the
+script (`moveto`/`move` = P, `click` = D then U). The replay applies them at the same poll; `prog4_mouse.txt` is a run with clicks
+(`make_game_ref.ps1 -Name mouse -Script src1	estsefs\prog4_mouse.txt -GameDir <game_asm>`, then `YENDOR1_REFG_DIR` for `test_game`).

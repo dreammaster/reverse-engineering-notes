@@ -82,8 +82,9 @@ public:
 	Shared::uint16 cpuClass() { return 0x386; }
 	bool finished() const { return _next >= _steps.size(); }
 
-private:
+protected:
 	Vid::Video &_video;
+private:
 	std::vector<Step> _steps;
 	size_t _next;
 	int _scan;

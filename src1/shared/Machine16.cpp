@@ -298,7 +298,8 @@ void Machine16::int10() {
 
 void Machine16::int33() {
 	if (r.ax == 3) {
-		r.bx = (uint16_t)rt.system.mouseButtons();
+		r.bx = (uint16_t)rt.system.mouseButtonsFor(_polls - _pollsAtCall);
+		_polls++;
 		r.cx = (uint16_t)rt.video.ctx.mouseX;
 		r.dx = (uint16_t)rt.video.ctx.mouseY;
 	}
