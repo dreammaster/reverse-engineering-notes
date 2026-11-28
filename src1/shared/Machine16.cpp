@@ -56,7 +56,7 @@ Machine16::Machine16(Runtime &rtIn, Launcher *launcherIn, const Params &p)
 
 	// the context block maps onto the driver's context
 	for (int i = 0; i < 0x1000; i++)
-		_ctxMap[i] = &_ctxExtra[i];
+		_ctxMap[i] = i < 0x40 ? &_ctxExtra[i] : &rt.ctxShared[i];
 	Vid::Context &c = rt.video.ctx;
 	auto map = [this](uint16_t off, void *member, int size) {
 		for (int i = 0; i < size; i++)
@@ -423,6 +423,8 @@ void Machine16::int21() {
 		break;
 	case 0x3D: {                                         // open
 		const uint16_t h = openFile(asciz(r.ds, r.dx));
+		if (getenv("YENDOR1_DOSLOG"))
+			fprintf(stderr, "dos open %s -> %u\n", asciz(r.ds, r.dx).c_str(), h);
 		if (h) {
 			r.ax = h;
 			r.cf = false;
@@ -444,6 +446,8 @@ void Machine16::int21() {
 	case 0x3F: {                                         // read
 		FILE *f = handleFile(r.bx);
 		uint16_t got = 0;
+		if (getenv("YENDOR1_DOSLOG"))
+			fprintf(stderr, "dos read at %ld len %u\n", f ? ftell(f) : -1L, (unsigned)r.cx);
 		if (f) {
 			std::vector<uint8_t> tmp(r.cx);
 			got = (uint16_t)fread(&tmp[0], 1, r.cx, f);

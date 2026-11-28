@@ -21,6 +21,7 @@
  *   ext <scan>        an extended key (0 + scan)      text <string>       type characters
  *   move <dx> <dy>    relative mouse motion           moveto <x> <y>      absolute mouse position
  *   click <l|r>       press and release a button      shot <name>         save the displayed page as <name>.png
+ *   peek <l> <p> <o> <n>  print n bytes of the running program's data segment (paragraph p of its image, hex) at offset o (hex)
  *   quit              stop the run
  */
 
@@ -161,6 +162,8 @@ int main(int argc, char **argv) {
 		if (logPc != 0xFFFFFFFFul)
 			m.onPcLog = [&](const std::string &l) { if (trace62Out) fprintf(trace62Out, "#%s\n", l.c_str()); };
 		m.onProgramStart = [&](Yemu::Machine &mm, int) {
+			if (getenv("YENDOR1_DOSLOG"))
+				fprintf(stderr, "dos start %s\n", mm.programTrace.back().c_str());
 			progStack.push_back(mm.programTrace.back());
 			curProg = progStack.back();
 			if (trace62Out)
@@ -221,6 +224,8 @@ int main(int argc, char **argv) {
 			dumpName[psp] = name;
 			++dumpCount;
 			writeDump(mm, psp, "start", name);
+			if (getenv("YENDOR1_DOSLOG"))
+				fprintf(stderr, "dos start %s\n", mm.programTrace.back().c_str());
 			progStack.push_back(mm.programTrace.back());
 			curProg = progStack.back();
 			if (trace62Out) fprintf(trace62Out, "# start %s\n", mm.programTrace.back().c_str());
@@ -269,6 +274,7 @@ int main(int argc, char **argv) {
 				st.kind = Yemu::ScriptStep::MouseUp; st.at += 150000; m.schedule(st);
 			}
 			else if (cmd == "shot") { st.kind = Yemu::ScriptStep::Shot; ls >> st.name; m.schedule(st); }
+			else if (cmd == "peek") { st.kind = Yemu::ScriptStep::Peek; unsigned para, off, len; ls >> st.name >> std::hex >> para >> off >> std::dec >> len; st.a = (int)para; st.b = (int)off; st.c = (int)len; m.schedule(st); } // peek <label> <data segment paragraph> <offset> <length>
 			else if (cmd == "quit") { st.kind = Yemu::ScriptStep::Quit; m.schedule(st); }
 			else fprintf(stderr, "script: unknown command '%s'\n", cmd.c_str());
 		}

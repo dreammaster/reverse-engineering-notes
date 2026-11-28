@@ -98,6 +98,13 @@ public:
 	Vid::Video &video;
 	System &system;
 
+	/**
+	 * The bytes of the video context block (ES) above the driver's own fields (offset 40h on) that the programs use to hand the game state
+	 * to each other: the encounter PROG4 starts a fight with (ES:914h/916h), the flags (912h), the party's marker pointers. The original keeps
+	 * the block in memory owned by SW.EXE, so it outlives every child; a translated program (Machine16) maps its ES:40h.. onto this.
+	 */
+	byte ctxShared[0x1000];
+
 	/** The game directory (FILE0n.16 etc.). */
 	bool openGameFiles(const char *gameDir);
 	/** The directory given to openGameFiles (programs read their texts from the original executables there). */

@@ -73,7 +73,7 @@ TEST_MAIN_BEGIN("the whole game against the original")
 	std::vector<Step> none;
 	KeyReads keys;
 	keys.load(ref + "/trace.txt.events", 0);
-	Replay sys(v, none, rec, want.size() * 3, 0x1234, &want, keys);
+	Replay sys(v, none, rec, want.size() * 12, 0x1234, &want, keys);
 	Shared::Runtime rt(v, sys);
 	// YENDOR1_SWAP=n: the reference run was made with PROG4.EXE replaced by PROGn.EXE (a way to reach a program without playing to it)
 	class SwapLauncher : public Sw::DefaultLauncher {

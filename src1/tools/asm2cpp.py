@@ -704,6 +704,20 @@ class Translator:
             nxt_all = self.procs[self.procs.index(p) + 1] if self.procs.index(p) + 1 < len(self.procs) else None
             if nxt_all is not None and nxt_all.name in bodies:
                 bodies[p.name].append("    return %s();" % nxt_all.name)
+        # labels inside a routine that are reached by `call reg` (their offset is a word of the data segment, e.g. a table of handlers) are
+        # entry points of that routine, callable through callIndirect
+        extra_cases = []
+        proc_offsets = set(self.code_offset(p.name) for p in order)
+        seen_offsets = set(proc_offsets)
+        for seg in sorted(self.indirect_targets):
+            for lab in self.indirect_targets[seg]:
+                o = self.code_offset(lab)
+                tp = self.labels[lab]
+                if o is None or o in seen_offsets or tp.name not in bodies:
+                    continue
+                seen_offsets.add(o)
+                self.entries.setdefault(tp.name, set()).add(lab)
+                extra_cases.append((o, lab))
         name = self.cls
         # header
         h = []
@@ -759,6 +773,8 @@ class Translator:
             if p.name.startswith("sub_") or p.name == "start":
                 seen.add(o)
                 c.append("\tcase 0x%X: %s(); break;" % (o, p.name))
+        for o, lab in extra_cases:
+            c.append("\tcase 0x%X: %s(0x%X); break;" % (o, self.labels[lab].name, o))
         c.append("\tdefault: break;")
         c.append("\t}")
         c.append("}")

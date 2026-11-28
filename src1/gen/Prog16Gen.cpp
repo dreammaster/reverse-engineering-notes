@@ -29,6 +29,24 @@ void Prog16Gen::callIndirect(uint16_t address) {
 	case 0xA39: sub_10A39(); break;
 	case 0xA59: sub_10A59(); break;
 	case 0xA: sub_10D6A(); break;
+	case 0x22: fileSeekRecord(0x22); break;
+	case 0x106: fileWriteRecord_10B26(0x106); break;
+	case 0x67: pollInput(0x67); break;
+	case 0x80: pollInput(0x80); break;
+	case 0x8B: shared_6b5782_10D8D(0x8B); break;
+	case 0x6E: shared_728316(0x6E); break;
+	case 0xC0: shared_77e6d6(0xC0); break;
+	case 0xDB: shared_77e6d6(0xDB); break;
+	case 0x104: shared_77e6d6(0x104); break;
+	case 0x54: shared_33aaab(0x54); break;
+	case 0x84: shared_1f8a83(0x84); break;
+	case 0x103: shared_47fa83(0x103); break;
+	case 0x3B: tileOp(0x3B); break;
+	case 0x76: tileOp(0x76); break;
+	case 0xA0: tileOp(0xA0); break;
+	case 0xC9: tileOp(0xC9); break;
+	case 0xEF: tileOp(0xEF); break;
+	case 0x151: tileOp(0x151); break;
 	default: break;
 	}
 }
@@ -1103,7 +1121,12 @@ loc_10A88:;
     r.sp = (uint16_t)(r.sp + 4);
     return;
 }
-void Prog16Gen::fileSeekRecord() {
+void Prog16Gen::fileSeekRecord(uint16_t entry) {
+    switch (entry) {
+    case 0: break;
+    case 0x22: goto loc_10AB2;
+    default: break;
+    }
 fileSeekRecord:;
     m.push((uint16_t)(r.dx));
     m.push((uint16_t)(r.cx));
@@ -1192,7 +1215,12 @@ loc_10B23:;
     r.sp = (uint16_t)(r.sp + 4);
     return;
 }
-void Prog16Gen::fileWriteRecord_10B26() {
+void Prog16Gen::fileWriteRecord_10B26(uint16_t entry) {
+    switch (entry) {
+    case 0: break;
+    case 0x106: goto loc_10B96;
+    default: break;
+    }
 fileWriteRecord_10B26:;
     m.push((uint16_t)(r.dx));
     m.push((uint16_t)(r.cx));
@@ -1327,7 +1355,13 @@ waitInput:;
     r.sp = (uint16_t)(r.sp + 4);
     return;
 }
-void Prog16Gen::pollInput() {
+void Prog16Gen::pollInput(uint16_t entry) {
+    switch (entry) {
+    case 0: break;
+    case 0x67: goto loc_10D07;
+    case 0x80: goto loc_10D20;
+    default: break;
+    }
 pollInput:;
     m.push((uint16_t)(r.ax));
     m.push((uint16_t)(r.bx));
@@ -1445,7 +1479,12 @@ shared_6b5782:;
     r.sp = (uint16_t)(r.sp + 4);
     return;
 }
-void Prog16Gen::shared_6b5782_10D8D() {
+void Prog16Gen::shared_6b5782_10D8D(uint16_t entry) {
+    switch (entry) {
+    case 0: break;
+    case 0x8B: goto loc_10DEB;
+    default: break;
+    }
 shared_6b5782_10D8D:;
     m.ww(r.es, (uint16_t)(0x16), (uint16_t)(r.ax));
     m.ww(r.es, (uint16_t)(0x18), (uint16_t)(0x0));
@@ -1649,7 +1688,12 @@ drawStringLines:;
     r.sp = (uint16_t)(r.sp + 4);
     return;
 }
-void Prog16Gen::shared_728316() {
+void Prog16Gen::shared_728316(uint16_t entry) {
+    switch (entry) {
+    case 0: break;
+    case 0x6E: goto loc_10F2E;
+    default: break;
+    }
 shared_728316:;
     (void)alu::sub<uint8_t>(r, m.b(r.ds, (uint16_t)(0x618)), (uint8_t)(0x5));
     if (r.zf) goto loc_10ED0;
@@ -1807,7 +1851,14 @@ fileWriteRecordFrom:;
     r.sp = (uint16_t)(r.sp + 4);
     return;
 }
-void Prog16Gen::shared_77e6d6() {
+void Prog16Gen::shared_77e6d6(uint16_t entry) {
+    switch (entry) {
+    case 0: break;
+    case 0xC0: goto loc_110A0;
+    case 0xDB: goto loc_110BB;
+    case 0x104: goto loc_110E4;
+    default: break;
+    }
 shared_77e6d6:;
     m.push((uint16_t)(r.bx));
     m.push((uint16_t)(r.ax));
@@ -1977,7 +2028,12 @@ shared_7a0858:;
     r.sp = (uint16_t)(r.sp + 2);
     return;
 }
-void Prog16Gen::shared_33aaab() {
+void Prog16Gen::shared_33aaab(uint16_t entry) {
+    switch (entry) {
+    case 0: break;
+    case 0x54: goto locret_111C4;
+    default: break;
+    }
 shared_33aaab:;
     m.b(Machine16::kSegData, (uint16_t)(0x1133)) = (uint8_t)(0x1);
     r.si = (uint16_t)(m.rw(r.ds, (uint16_t)(0x1988)));
@@ -2019,7 +2075,12 @@ shared_27c37f:;
     r.sp = (uint16_t)(r.sp + 2);
     return;
 }
-void Prog16Gen::shared_1f8a83() {
+void Prog16Gen::shared_1f8a83(uint16_t entry) {
+    switch (entry) {
+    case 0: break;
+    case 0x84: goto loc_111F4;
+    default: break;
+    }
 shared_1f8a83:;
     (void)alu::sub<uint16_t>(r, m.rw(r.ds, (uint16_t)(0x198A)), (uint16_t)(0x5));
     if ((r.zf || r.sf != r.of)) goto loc_11231;
@@ -2067,7 +2128,12 @@ loc_1125B:;
     if (r.zf) { m.loopTick(); goto loc_1122A; }
     { m.loopTick(); goto loc_1123D; }
 }
-void Prog16Gen::shared_47fa83() {
+void Prog16Gen::shared_47fa83(uint16_t entry) {
+    switch (entry) {
+    case 0: break;
+    case 0x103: goto loc_11273;
+    default: break;
+    }
 shared_47fa83:;
     m.push((uint16_t)(r.ax));
     m.push((uint16_t)(r.bx));
@@ -2216,7 +2282,17 @@ shared_e79de9:;
     r.sp = (uint16_t)(r.sp + 4);
     return;
 }
-void Prog16Gen::tileOp() {
+void Prog16Gen::tileOp(uint16_t entry) {
+    switch (entry) {
+    case 0: break;
+    case 0x3B: goto loc_113FB;
+    case 0x76: goto loc_11436;
+    case 0xA0: goto loc_11460;
+    case 0xC9: goto loc_11489;
+    case 0xEF: goto loc_114AF;
+    case 0x151: goto loc_11511;
+    default: break;
+    }
 tileOp:;
     m.push((uint16_t)(r.bx));
     m.push((uint16_t)(r.cx));

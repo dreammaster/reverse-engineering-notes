@@ -515,14 +515,15 @@ void Machine::runLoop(const std::function<bool()> &done) {
 		if (logPcLinear != 0xFFFFFFFFu && ((((uint32_t)(uint16_t)(cpu.s[CS] - (uint16_t)(currentPsp + 0x10))) << 4) + cpu.ip) == logPcLinear) {
 			if (++traceWinCount == traceWinHit)
 				traceWinLeft = 3000000;
-			char b[1024];
+			char b[4096];
 			int n = snprintf(b, sizeof(b), "pc AX=%04X BX=%04X DI=%04X seed=%04X instr=%llu npc:", cpu.r[AX], cpu.r[BX], cpu.r[DI], cpu.rw(cpu.s[DS], 0x9D0E), (unsigned long long)cpu.instructions);
 			for (int i = 0; i < 0x1C && n < (int)sizeof(b) - 4; i++)
 				n += snprintf(b + n, sizeof(b) - n, " %02X", cpu.rb(cpu.s[DS], (uint16_t)(cpu.r[DI] + i)));
 			if (const char *mo = getenv("YEMU_MEMOFF")) {
 				const uint16_t off = (uint16_t)strtoul(mo, 0, 16);
 				n += snprintf(b + n, sizeof(b) - n, " mem:");
-				for (int i = 0; i < 0x40 && n < (int)sizeof(b) - 4; i++)
+				const int len = getenv("YEMU_MEMLEN") ? (int)strtoul(getenv("YEMU_MEMLEN"), 0, 16) : 0x40;
+				for (int i = 0; i < len && n < (int)sizeof(b) - 4; i++)
 					n += snprintf(b + n, sizeof(b) - n, " %02X", cpu.rb(cpu.s[DS], (uint16_t)(off + i)));
 			}
 			n += snprintf(b + n, sizeof(b) - n, " tile:");
@@ -687,6 +688,14 @@ void Machine::deliverStep(const ScriptStep &st) {
 	case ScriptStep::Quit:
 		quit = true;
 		break;
+	case ScriptStep::Peek: { // a = paragraph offset of the program's data segment in its image, b = offset in it, c = length
+		const uint16_t seg = (uint16_t)(currentPsp + 0x10 + st.a);
+		printf("peek %s:", st.name.c_str());
+		for (int i = 0; i < st.c; i++)
+			printf(" %02X", cpu.rb(seg, (uint16_t)(st.b + i)));
+		printf("\n");
+		break;
+	}
 	}
 	if (onStepDone)
 		onStepDone(st);
@@ -984,6 +993,8 @@ void Machine::int21() {
 		const int sft = jftLookup(cpu.r[BX]);
 		if (sft < 0) { dosError(6); break; }
 		if (_sft[sft].console || !_sft[sft].f) { cpu.r[AX] = 0; setCarry(false); break; }
+		if (getenv("YENDOR1_DOSLOG"))
+			fprintf(stderr, "dos read at %ld len %u\n", ftell(_sft[sft].f), (unsigned)cpu.r[CX]);
 		std::vector<uint8_t> buf(cpu.r[CX]);
 		const size_t n = cpu.r[CX] ? fread(&buf[0], 1, cpu.r[CX], _sft[sft].f) : 0;
 		for (size_t i = 0; i < n; i++)

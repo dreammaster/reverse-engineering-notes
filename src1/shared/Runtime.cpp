@@ -56,6 +56,7 @@ uint32 RecordFile::recordCount() const {
 // ---------------------------------------------------------------------------------------------
 
 Runtime::Runtime(Vid::Video &v, System &s) : video(v), system(s) {
+	memset(ctxShared, 0, sizeof(ctxShared));
 }
 
 bool Runtime::openGameFiles(const char *gameDir) {
