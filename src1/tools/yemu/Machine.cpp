@@ -700,6 +700,19 @@ void Machine::deliverStep(const ScriptStep &st) {
 	case ScriptStep::Quit:
 		quit = true;
 		break;
+	case ScriptStep::Goto: // a = x, b = y, c = most keys to send; name = the area type wanted ("" = any)
+		_goto = GotoState();
+		_goto.active = true;
+		_goto.tx = st.a;
+		_goto.ty = st.b;
+		_goto.stepsLeft = st.c > 0 ? st.c : 400;
+		_goto.area = st.name.empty() ? -1 : atoi(st.name.c_str());
+		_goto.since = _goto.nextAt = cpu.instructions;
+		_waiting = true;
+		_waitTarget = 0xFFFFFFFFu;                             // held by the walk, not by an address
+		_waitSince = cpu.instructions;
+		_waitLimit = 0;
+		break;
 	case ScriptStep::WaitPc: // a = image offset to wait for, b = limit in seconds (0 = none): the steps after this one are held back until then
 		_waiting = true;
 		_waitTarget = (uint32_t)st.a;
@@ -719,9 +732,53 @@ void Machine::deliverStep(const ScriptStep &st) {
 		onStepDone(st);
 }
 
+void Machine::gotoStep() {
+	if (cpu.instructions < _goto.nextAt)
+		return;
+	const uint16_t seg = (uint16_t)(currentPsp + 0x10 + 0xD60);
+	const int area = cpu.rb(seg, 0xC43), x = cpu.rb(seg, 0xC44), y = cpu.rb(seg, 0xC45);
+	const bool there = x == _goto.tx && y == _goto.ty && (_goto.area < 0 || area == _goto.area);
+	if (there || _goto.stepsLeft <= 0) {
+		_goto.active = false;
+		_waiting = false;                                      // the rest of the script goes on from now
+		const uint64_t shift = cpu.instructions - _goto.since;
+		for (size_t i = _scriptPos; i < _script.size(); i++)
+			_script[i].at += shift;
+		printf("goto: %s at (%d, %d) area %d\n", there ? "arrived" : "gave up", x, y, area);
+		return;
+	}
+	_goto.stuck = (x == _goto.lastX && y == _goto.lastY && _goto.lastKey) ? _goto.stuck + 1 : 0;
+	_goto.lastX = x;
+	_goto.lastY = y;
+	const int dx = _goto.tx - x, dy = _goto.ty - y;
+	int key;                                                 // 48h up, 50h down, 4Bh left, 4Dh right
+	const bool horizontal = abs(dx) >= abs(dy);
+	if (_goto.stuck == 0)
+		key = horizontal ? (dx > 0 ? 0x4D : 0x4B) : (dy > 0 ? 0x50 : 0x48);
+	else if (_goto.stuck <= 2)                                 // blocked: the other axis (or a side step when that one is done)
+		key = horizontal ? (dy != 0 ? (dy > 0 ? 0x50 : 0x48) : (_goto.rnd & 1 ? 0x50 : 0x48)) : (dx != 0 ? (dx > 0 ? 0x4D : 0x4B) : (_goto.rnd & 1 ? 0x4D : 0x4B));
+	else {                                                   // still blocked: a pseudo-random direction
+		_goto.rnd = _goto.rnd * 1103515245 + 12345;
+		static const int keys[4] = {0x48, 0x50, 0x4B, 0x4D};
+		key = keys[(_goto.rnd >> 16) & 3];
+	}
+	_goto.lastKey = key;
+	_goto.stepsLeft--;
+	ScriptStep k;
+	k.at = cpu.instructions;
+	k.kind = ScriptStep::Key;
+	k.a = 0;
+	k.b = key;
+	k.c = 0;
+	deliverStep(k);
+	_goto.nextAt = cpu.instructions + (uint64_t)kInstrPerSecond;
+}
+
 void Machine::pump() {
 	if (cpu.instructions >= _nextTick)
 		deliverTick();
+	if (_goto.active)
+		gotoStep();
 	while (!_waiting && _scriptPos < _script.size() && _script[_scriptPos].at <= cpu.instructions) {
 		const ScriptStep st = _script[_scriptPos++];
 		deliverStep(st);

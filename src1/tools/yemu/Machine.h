@@ -19,7 +19,7 @@ namespace Yemu {
 
 struct ScriptStep {
 	uint64_t at;                 // absolute instruction count
-	enum Kind { Key, MouseMove, MouseTo, MouseDown, MouseUp, Shot, Quit, Peek, WaitPc } kind;
+	enum Kind { Key, MouseMove, MouseTo, MouseDown, MouseUp, Shot, Quit, Peek, WaitPc, Goto } kind;
 	int a, b, c;
 	std::string name;
 };
@@ -113,6 +113,13 @@ private:
 	uint8_t _buttons;
 	uint64_t _nextTick;
 	size_t _scriptPos;
+	// a goto step: walk the party of PROG4 (position at DS:C43h of the data segment at paragraph D60h: area, x, y) to a cell with the arrow keys, one key a second
+	struct GotoState {
+		bool active = false;
+		int tx = 0, ty = 0, area = -1, stepsLeft = 0, stuck = 0, lastX = -1, lastY = -1, lastKey = 0, rnd = 12345;
+		uint64_t nextAt = 0, since = 0;
+	} _goto;
+	void gotoStep();
 	bool _waiting = false;                                  // a waitpc step is holding the script back
 	uint32_t _waitTarget = 0;
 	uint64_t _waitSince = 0, _waitLimit = 0;

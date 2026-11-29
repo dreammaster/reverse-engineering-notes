@@ -23,6 +23,7 @@
  *   click <l|r>       press and release a button      shot <name>         save the displayed page as <name>.png
  *   peek <l> <p> <o> <n>  print n bytes of the running program's data segment (paragraph p of its image, hex) at offset o (hex)
  *   waitpc <o> [s]    hold the script until the running program reaches image offset o (hex), at most s virtual seconds; what follows is timed from then
+ *   goto <x> <y> [n [area]]  walk PROG4's party to the cell (x, y) of the map with the arrow keys, one a second, at most n of them (default 400); the script goes on when it is there
  *   quit              stop the run
  */
 
@@ -287,6 +288,7 @@ int main(int argc, char **argv) {
 			else if (cmd == "shot") { st.kind = Yemu::ScriptStep::Shot; ls >> st.name; m.schedule(st); }
 			else if (cmd == "peek") { st.kind = Yemu::ScriptStep::Peek; unsigned para, off, len; ls >> st.name >> std::hex >> para >> off >> std::dec >> len; st.a = (int)para; st.b = (int)off; st.c = (int)len; m.schedule(st); } // peek <label> <data segment paragraph> <offset> <length>
 			else if (cmd == "waitpc") { st.kind = Yemu::ScriptStep::WaitPc; unsigned off; int limit = 0; ls >> std::hex >> off >> std::dec >> limit; st.a = (int)off; st.b = limit; m.schedule(st); } // waitpc <hex image offset> [limit seconds]: hold the script until the running program executes that address
+			else if (cmd == "goto") { st.kind = Yemu::ScriptStep::Goto; int x, y, steps = 0; ls >> x >> y >> steps; std::string area; ls >> area; st.a = x; st.b = y; st.c = steps; st.name = area; m.schedule(st); } // goto <x> <y> [max keys [area]]: walk the party of PROG4 there (one arrow key a second)
 			else if (cmd == "quit") { st.kind = Yemu::ScriptStep::Quit; m.schedule(st); }
 			else fprintf(stderr, "script: unknown command '%s'\n", cmd.c_str());
 		}
