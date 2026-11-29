@@ -507,19 +507,14 @@ void Game::startTalk(int actor) {
 	}
 	t->onNearby = [this](int npc) { return memberNear(npc); };
 	t->onSleep = [this]() {
-		// the party sleeps until six in the morning (at least an hour), healing as it rests. APPROX(31): the same healing as the Rest command
-		int hours = (6 - gameClock.hour + 24) % 24;
-		if (hours == 0)
-			hours = 24;
-		for (int h = 0; h < hours; ++h) {
+		// the script command 0x9E (conv_execute_command 207C8): each member of the party who is near is healed as a night's rest heals (rest_heal), the screen fades, and the clock goes on an hour at a
+		// time until it is five in the morning (nothing is done when it is five already)
+		ObjList &al = _world.actors;
+		for (int i = 0; i < al.partySize; ++i)
+			if (memberNear(al.partyRoster[i]))
+				restHeal(i, false);
+		while (gameClock.hour != 5)
 			advanceTime(60);
-			ObjList &al = _world.actors;
-			for (int i = 0; i < al.partySize; ++i) {
-				int actor = al.partyRoster[i];
-				int most = ActorStats::maxHealth(_world, actor);
-				al.hp[actor] = (uint8_t)std::min<int>(most, al.hp[actor] + 1 + al.level[actor] / 2);
-			}
-		}
 	};
 	if (_world.game == GameId::MartianDreams) { // the script command 0xD1 (sub_3F869)
 		_mdExit = -1;
