@@ -447,6 +447,7 @@ void Machine16::int21() {
 			if (k < 0) {
 				r.zf = true;
 				r.al = 0;
+				rt.system.idle();                        // nothing to do until a key or the clock: do not spin at full speed
 			} else {
 				r.zf = false;
 				r.al = (uint8_t)k;

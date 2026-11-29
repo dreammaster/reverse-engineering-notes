@@ -403,3 +403,5 @@ Running the PROG15 chest route on `sdl_yendor1` (headless, `YENDOR1_SCRIPT=<scri
 3. `ScriptPlayer` released a click's button only when the script reached the end of a step without returning, so the release came after the next `wait`; a `quit` step also was not latched (the parent program carried on after the child was stopped). Both fixed. A press injected by a script is now a separate mouse event after the move, as with a real mouse.
 
 With these, the chest route from `refs/prog15_chest.txt` (click on the chest, take gold and ore) plays through on the playable build. `YENDOR1_VIDLOG=1` makes the translated programs print every driver call they make (`vid AH AL x1 y1`) to stderr, for comparing a live run with a reference trace.
+
+An idle PROG4 (the tavern, waiting for a key) used 56% of a core on the playable build: the translated programs poll the keyboard in a tight loop. A poll that finds no key now calls `System::idle()` (1 ms on the SDL host; nothing in the tests), which brings the idle load to about 3%.
