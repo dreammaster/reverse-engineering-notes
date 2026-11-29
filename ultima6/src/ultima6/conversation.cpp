@@ -131,6 +131,7 @@ void Conversation::flushOutput() {
 
 void Conversation::block(State s) {
 	_waiting = true;
+	_numeric = false;
 	_state = s;
 }
 
@@ -885,6 +886,7 @@ bool Conversation::op(std::vector<TypedValue> &st) {
 		_declType = (uint8_t)v[1];
 		_allowed = "0123456789";
 		block(NEED_LINE);
+		_numeric = true;
 		break;
 	default:
 		emit("[Unknown command]\n");

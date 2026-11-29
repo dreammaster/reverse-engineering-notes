@@ -9,6 +9,7 @@
 #include "ultima6/session.h"
 #include "ultima6/talk.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <string>
@@ -82,6 +83,8 @@ int main(int argc, char **argv) {
 		uint16_t arg = (uint16_t)(c.sp + 8);
 		if (c.read8(seg, off) == '%' && c.read8(seg, (uint16_t)(off + 1)) == 'c' && c.read8(seg, (uint16_t)(off + 2)) == 0)
 			return; // (the echo of the key pressed: the engine's text window does that itself)
+		if (c.read8(seg, off) == '%' && c.read8(seg, (uint16_t)(off + 1)) == 'd' && c.read8(seg, (uint16_t)(off + 2)) == 10)
+			return; // (and of the number typed)
 		for (uint16_t p = off; c.read8(seg, p); ++p) {
 			char ch = (char)c.read8(seg, p);
 			if (ch != '%') {
@@ -113,7 +116,9 @@ int main(int argc, char **argv) {
 		c.ax = (uint16_t)l.size();
 	});
 	o.stub(0x17099, 0, [&](Cpu8086 &c) { c.ax = keyAt < keys.size() ? (uint16_t)std::toupper(keys[keyAt++]) : 0x0D; }); // read_command_key
-	o.stub(0x2F895, 4, [&](Cpu8086 &c) { c.ax = 0; });             // read_number
+	o.stub(0x2F895, 4, [&](Cpu8086 &c) { // read_number
+		c.ax = 0;
+	});
 	o.stub(0x2F969, 2, [](Cpu8086 &) {});                          // show_person
 	o.stub(0x146A9, 4, [](Cpu8086 &c) { c.ax = 0xFFFF; });
 	o.stub(0x263D4, 4, [](Cpu8086 &) {});
@@ -167,6 +172,10 @@ int main(int argc, char **argv) {
 	o.cpu.write8(o.DS_SEG, 0x3533, 1);
 	const uint16_t LEVEL = 0x6000;
 	far(0x4669C, LEVEL);
+	// the weight of each kind of thing (object_weights_ptr)
+	for (int t = 0; t < TileFlags::BLOCK3; ++t)
+		o.cpu.write8(0x7800, (uint16_t)t, w.flags.block3[t]);
+	far(0x48C67, 0x7800);
 	// what the people carry, as the original keeps it: the link of an owner is its first thing, the link of a thing the next one (ds:BDDA + 2 * number)
 	{
 		auto link = [&](int id) { return (uint16_t)(0xBDDA + 2 * id); };
@@ -223,7 +232,50 @@ int main(int argc, char **argv) {
 		if (!w.script(npc, cs))
 			continue;
 		scriptBytes = cs.bytes();
-		for (const auto &input : inputs) {
+		// the words the script answers to (the keyword blocks 0xEF words 0xF6), typed six at a time
+		std::vector<std::string> words;
+		{
+			bool started = false;
+			for (size_t i = 0; i < scriptBytes.size(); ++i) {
+				if (scriptBytes[i] == 0xF2)
+					started = true;
+				if (!started || scriptBytes[i] != 0xEF)
+					continue;
+				std::string cur;
+				size_t j = i + 1;
+				for (; j < scriptBytes.size() && scriptBytes[j] != 0xF6 && scriptBytes[j] >= 0x20 && scriptBytes[j] < 0x7F; ++j) {
+					if (scriptBytes[j] == ',') {
+						if (!cur.empty() && std::find(words.begin(), words.end(), cur) == words.end())
+							words.push_back(cur);
+						cur.clear();
+					} else if (scriptBytes[j] != '*')
+						cur += (char)scriptBytes[j];
+				}
+				if (!cur.empty() && std::find(words.begin(), words.end(), cur) == words.end())
+					words.push_back(cur);
+			}
+		}
+		std::vector<std::vector<std::string>> allInputs = inputs;
+		for (size_t g = 0; g < words.size(); g += 6) {
+			std::vector<std::string> in;
+			for (size_t k = g; k < words.size() && k < g + 6; ++k)
+				in.push_back(words[k]);
+			allInputs.push_back(in);
+		}
+		for (const auto &input : allInputs) {
+			// a fresh start for the people and the party (what the script did to them last time is undone)
+			for (int a = 0; a < 256; ++a) {
+				w.actors.talkFlags[a] = 0;
+				o.cpu.write8(o.DS_SEG, (uint16_t)(0xB2EB + a), 0);
+				o.cpu.write8(o.DS_SEG, (uint16_t)(0x9FAB + a), w.actors.status[a]);
+				o.cpu.write8(WORK, (uint16_t)a, w.actors.worktype[a]);
+			}
+			w.actors.globals[8] = 50; // karma
+			o.setB(0x404A2, 50);
+			w.actors.partySize = 1;
+			w.actors.partyRoster[0] = 1;
+			o.setB(0x466A0, 1);
+			o.cpu.write8(o.DS_SEG, 0x3533, 1);
 			// the engine first: what it presses (the page breaks, the characters asked for) and types is what the original is given
 			std::vector<int> keyQ;
 			std::vector<std::string> lineQ;
@@ -240,8 +292,12 @@ int main(int argc, char **argv) {
 				}
 				if (t.state() == Conversation::NEED_LINE) {
 					std::string l = given < input.size() ? input[given] : "bye";
-					++given;
-					lineQ.push_back(l);
+					if (t.asksNumber())
+						l = "0"; // (the original reads a key first for a number: Enter, which is 0, and takes no line of the typing)
+					else
+						++given;
+					if (!t.asksNumber())
+						lineQ.push_back(l);
 					for (char ch : l)
 						t.key((unsigned char)ch);
 					t.key(13);
@@ -284,7 +340,6 @@ int main(int argc, char **argv) {
 				};
 				replaceAll("$P", (const char *)w.actors.partyNames[0]);
 				replaceAll("$G", "milord");
-				replaceAll("$Z", input.size() > 1 ? input[1] : "bye");
 				replaceAll("$T", "morning");
 				std::string nm = cs.name();
 				for (char &ch : nm)
@@ -320,12 +375,12 @@ int main(int argc, char **argv) {
 						dump += buf;
 					}
 				}
-				std::printf("script: %s%c", dump.substr(0, 900).c_str(), 10);
+				std::printf("script: %s%c", dump.substr(0, 9000).c_str(), 10);
 			}
 			if (only >= 0)
 				std::printf("original:%c%s%cengine:%c%s%c", 10, oText.c_str(), 10, 10, eText.c_str(), 10);
 			std::string oS = squeeze(oText), eS = squeeze(eText);
-			size_t dollar = oS.find('$'); // (a string variable, which the text window works out in the original: only what comes before is compared)
+			size_t dollar = oS.find_first_of("$#"); // (a string variable, which the text window works out in the original: only what comes before is compared)
 			if (dollar != std::string::npos) {
 				oS.erase(dollar);
 				if (eS.size() > dollar)

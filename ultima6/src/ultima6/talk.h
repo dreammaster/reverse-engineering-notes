@@ -32,6 +32,10 @@ public:
 	int actor() const {
 		return _actor;
 	}
+	/** Whether the line asked for is a number. */
+	bool asksNumber() const {
+		return _conv && _conv->asksNumber();
+	}
 	/** A key the conversation would take when it waits for a character (the first it allows, 'y' for any). */
 	int allowedKey() const {
 		return _conv && !_conv->allowed().empty() ? (unsigned char)_conv->allowed()[0] : 'y';

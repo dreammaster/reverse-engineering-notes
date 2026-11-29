@@ -99,6 +99,10 @@ public:
 	const std::string &allowed() const {
 		return _allowed;
 	}
+	/** Whether the line being asked for is a number (the script command 0xFC). */
+	bool asksNumber() const {
+		return _numeric && _state == NEED_LINE;
+	}
 	void giveLine(const std::string &line);
 	void giveChar(int c);
 	void giveKey();
@@ -196,6 +200,7 @@ private:
 	State _state = NEED_KEY;
 	bool _waiting = false, _stopped = false;
 	std::string _allowed;
+	bool _numeric = false;
 	std::string _lastInput;
 	std::string _pendingOut; // formatted text not yet printed (a page-break star stopped it)
 	size_t _askPos = 0;      // where the last ASK command started, for the "look" input
