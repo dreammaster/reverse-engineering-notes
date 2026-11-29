@@ -162,11 +162,15 @@ bool Game::spellSpecial(const Magic::SpellInfo &spell, int caster, int tx, int t
 			return false;
 		a.status[target] |= 0x01;
 		return true;
-	case 67: // Invisibility: not twice
+	case 67: { // Invisibility (sub_223BC case 0x43, sub_21114): not twice, and not the big creatures made of pieces (types from 0x1AA, 0x19B, 0x176, 0x19D, 0x177)
 		if (target < 0 || (_world.objects[_world.actorObject(target)].status & 0x02))
+			return false;
+		int ty = _world.objects[_world.actorObject(target)].type;
+		if (ty >= 0x1AA || ty == 0x19B || ty == 0x176 || ty == 0x19D || ty == 0x177)
 			return false;
 		_world.objects[_world.actorObject(target)].status |= 0x02;
 		return true;
+	}
 	case 69: // Paralyze: "<name> is paralyzed."
 		if (target < 0)
 			return false;

@@ -171,12 +171,12 @@ bool Magic::cast(int caster, const SpellInfo &spell, int target) {
 		}
 		return true;
 	case 6: // Heal
-		if (!haveTarget || a.hp[target] == 0)
+		if (!haveTarget || (a.status[target] & 0x10)) // (spell_heal: the dead are "No effect")
 			break;
 		a.hp[target] = (uint8_t)std::min<int>(std::max(1, std::min(255, a.level[target] * 30)), a.hp[target] + roll(1, 30));
 		return true;
 	case 52: // Great Heal
-		if (!haveTarget || a.hp[target] == 0)
+		if (!haveTarget || (a.status[target] & 0x10)) // (spell_heal: the dead are "No effect")
 			break;
 		a.hp[target] = (uint8_t)std::max(1, std::min(255, a.level[target] * 30));
 		return true;
