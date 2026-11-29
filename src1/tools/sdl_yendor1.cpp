@@ -99,7 +99,26 @@ private:
 
 class SdlSystem : public Shared::System {
 public:
-	explicit SdlSystem(Platform::SdlHost &host) : _host(host), _script(0) {}
+	explicit SdlSystem(Platform::SdlHost &host) : _host(host), _script(0), _audio(0), _hz(0), _phase(0) {
+		// the PC speaker: a square wave of the frequency the program set (silence when none)
+		if (SDL_InitSubSystem(SDL_INIT_AUDIO) == 0) {
+			SDL_AudioSpec want, have;
+			SDL_zero(want);
+			want.freq = 22050;
+			want.format = AUDIO_S8;
+			want.channels = 1;
+			want.samples = 512;
+			want.callback = &SdlSystem::fill;
+			want.userdata = this;
+			_audio = SDL_OpenAudioDevice(0, 0, &want, &have, 0);
+			if (_audio)
+				SDL_PauseAudioDevice(_audio, 0);
+		}
+	}
+	~SdlSystem() {
+		if (_audio)
+			SDL_CloseAudioDevice(_audio);
+	}
 	void setScript(ScriptPlayer *p) { _script = p; }
 	bool pump() {
 		if (_script && !_script->step())
@@ -110,13 +129,37 @@ public:
 	void flushKeys() { _host.flushKeys(); }
 	Shared::uint32 ticks() { return (Shared::uint32)((unsigned long long)SDL_GetTicks() * 182 / 10000); }   // 18.2 per second
 	void idle() { SDL_Delay(1); }
-	void speaker(Shared::uint16) {}
+	void speaker(Shared::uint16 hz) {
+		if (_audio)
+			SDL_LockAudioDevice(_audio);
+		_hz = hz;
+		if (_audio)
+			SDL_UnlockAudioDevice(_audio);
+	}
 	Shared::uint16 cpuClass() { return 0x386; }
 	int mouseButtons() { return _host.buttons(); }
 
 private:
+	static void fill(void *self, Uint8 *out, int len) {
+		SdlSystem *t = (SdlSystem *)self;
+		for (int i = 0; i < len; i++) {
+			if (!t->_hz) {
+				out[i] = 0;
+				t->_phase = 0;
+				continue;
+			}
+			t->_phase += t->_hz;
+			if (t->_phase >= 22050)
+				t->_phase -= 22050;
+			out[i] = (Uint8)(t->_phase < 11025 ? 24 : -24);
+		}
+	}
+
 	Platform::SdlHost &_host;
 	ScriptPlayer *_script;
+	SDL_AudioDeviceID _audio;
+	volatile unsigned _hz;
+	unsigned _phase;
 };
 
 bool copyFile(const std::string &from, const std::string &to) {
