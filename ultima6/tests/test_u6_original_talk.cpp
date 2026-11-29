@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -177,10 +178,15 @@ int main(int argc, char **argv) {
 		o.cpu.write8(0x7800, (uint16_t)t, w.flags.block3[t]);
 	far(0x48C67, 0x7800);
 	// what the people carry, as the original keeps it: the link of an owner is its first thing, the link of a thing the next one (ds:BDDA + 2 * number)
-	{
+	auto syncPacks = [&](int npcActor) {
 		auto link = [&](int id) { return (uint16_t)(0xBDDA + 2 * id); };
 		for (int a = 0; a < 0x100; ++a)
 			o.cpu.write16(o.DS_SEG, link(a), 0xFFFF);
+		// the free things (for what the script makes)
+		for (int id = 0x9C0; id < 0xA00; ++id)
+			o.cpu.write16(o.DS_SEG, link(id), (uint16_t)(id + 1));
+		o.setW(0x4AE2A, 0x9C0);
+		o.setW(0x4BF30, 0x40);
 		std::vector<int> ids(w.objects.size(), -1);
 		std::vector<int> lastChild(0x1000, -1);
 		int next = 0x100;
@@ -194,22 +200,22 @@ int main(int argc, char **argv) {
 				owner = ob.parent;
 			else if ((ob.status & ObjRecord::LOCATION_MASK) == ObjRecord::IN_CONTAINER && ob.parent >= 0 && ob.parent < (int)ids.size() && ids[ob.parent] >= 0)
 				owner = ids[ob.parent];
-			if (owner < 0 || next >= 0xC00)
+			bool mine = owner == 1 || owner == npcActor;
+			if (owner >= 0x100 && owner < (int)ids.size() + 0x100)
+				mine = true; // (inside something already taken)
+			if (owner < 0 || !mine || next >= 0x9C0)
 				continue;
 			int id = next++;
 			ids[i] = id;
 			o.cpu.write16(o.DS_SEG, (uint16_t)(0x3548 + 2 * id), (uint16_t)(ob.type | (ob.frame << 10)));
 			o.cpu.write16(o.DS_SEG, (uint16_t)(0x4EE4 + 2 * id), (uint16_t)(ob.quantity | (ob.quality << 8)));
 			o.cpu.write8(o.DS_SEG, (uint16_t)(0xA0AB + id), ob.status);
-			o.cpu.write16(o.DS_SEG, link(id), 0xFFFF);
+			// sub_1A968: the thing goes first in the chain of its holder (the one slot is a holder's first thing and a thing's next one)
+			o.cpu.write16(o.DS_SEG, link(id), o.cpu.read16(o.DS_SEG, link(owner)));
 			o.cpu.write16(o.DS_SEG, (uint16_t)(0x6828 + 3 * id), (uint16_t)owner); // (what is held keeps who holds it where its square would be)
-			if (lastChild[owner] < 0)
-				o.cpu.write16(o.DS_SEG, link(owner), (uint16_t)id);
-			else
-				o.cpu.write16(o.DS_SEG, link(lastChild[owner]), (uint16_t)id);
-			lastChild[owner] = id;
+			o.cpu.write16(o.DS_SEG, link(owner), (uint16_t)id);
 		}
-	}
+	};
 	for (int a = 0; a < 256; ++a) {
 		int k = w.actorObject(a);
 		o.cpu.write8(o.DS_SEG, (uint16_t)(0x8C4A + a), al.strength[a]);
@@ -224,7 +230,7 @@ int main(int argc, char **argv) {
 		o.cpu.write8(o.DS_SEG, (uint16_t)(0xA0AB + a), k >= 0 ? w.objects[k].status : 0);
 		o.cpu.write8(WORK, (uint16_t)a, al.worktype[a]);
 	}
-	int failures = 0, runs = 0;
+	int failures = 0, runs = 0, changed = 0;
 	for (int npc = 2; npc < 0xE0; ++npc) {
 		if (only >= 0 && npc != only)
 			continue;
@@ -274,8 +280,10 @@ int main(int argc, char **argv) {
 			o.setB(0x404A2, 50);
 			w.actors.partySize = 1;
 			w.actors.partyRoster[0] = 1;
+			syncPacks(npc);
 			o.setB(0x466A0, 1);
 			o.cpu.write8(o.DS_SEG, 0x3533, 1);
+			const std::vector<World::Obj> savedObjects = w.objects; // (a run the original cannot finish leaves no trace in the engine's world)
 			// the engine first: what it presses (the page breaks, the characters asked for) and types is what the original is given
 			std::vector<int> keyQ;
 			std::vector<std::string> lineQ;
@@ -292,8 +300,10 @@ int main(int argc, char **argv) {
 				}
 				if (t.state() == Conversation::NEED_LINE) {
 					std::string l = given < input.size() ? input[given] : "bye";
-					if (t.asksNumber())
+					if (t.asksNumber()) {
 						l = "0"; // (the original reads a key first for a number: Enter, which is 0, and takes no line of the typing)
+						keyQ.push_back(13);
+					}
 					else
 						++given;
 					if (!t.asksNumber())
@@ -330,6 +340,7 @@ int main(int argc, char **argv) {
 			rngO.seed((uint16_t)(npc + 1));
 			if (!o.call(0x1EA97, {(uint16_t)npc, 0}, 30000000)) {
 				std::printf("the original stopped: %s at %04X:%04X (actor %d: skipped; said %zu chars, last: %s)%c", o.cpu.error() ? o.cpu.error() : "?", o.cpu.cs, o.cpu.ip, npc, said.size(), said.substr(said.size() > 150 ? said.size() - 150 : 0).c_str(), 10);
+				w.objects = savedObjects;
 				continue;
 			}
 			std::string oText = said;
@@ -387,12 +398,68 @@ int main(int argc, char **argv) {
 					eS.erase(dollar);
 			}
 			bool same = oS == eS;
+			{
+				bool any = o.b(0x466A0) != 1 || o.b(0x404A2) != 50;
+				for (int a = 0; a < 256 && !any; ++a)
+					any = o.cpu.read8(o.DS_SEG, (uint16_t)(0xB2EB + a)) != 0;
+				changed += any;
+			}
+			// what the conversation did to the world: the talk flags, the party, the karma
+			std::string stateDiff;
+			for (int a = 0; a < 256; ++a)
+				if (w.actors.talkFlags[a] != o.cpu.read8(o.DS_SEG, (uint16_t)(0xB2EB + a)))
+					stateDiff += " flags of " + std::to_string(a) + " " + std::to_string(w.actors.talkFlags[a]) + "/" + std::to_string(o.cpu.read8(o.DS_SEG, (uint16_t)(0xB2EB + a)));
+			if (w.actors.partySize != o.b(0x466A0))
+				stateDiff += " party " + std::to_string(w.actors.partySize) + "/" + std::to_string(o.b(0x466A0));
+			else
+				for (int m = 0; m < w.actors.partySize; ++m)
+					if (w.actors.partyRoster[m] != o.cpu.read8(o.DS_SEG, (uint16_t)(0x3533 + m)))
+						stateDiff += " member " + std::to_string(m) + " " + std::to_string(w.actors.partyRoster[m]) + "/" + std::to_string(o.cpu.read8(o.DS_SEG, (uint16_t)(0x3533 + m)));
+			for (int who : {npc, 1}) { // the packs: how many of each kind the person holds
+				std::map<int, int> eHas, oHas;
+				std::vector<int> inv;
+				w.inventory(who, inv, true);
+				for (int i : inv)
+					eHas[w.objects[i].type] += w.isStackable(w.objects[i].type) ? w.quantityOf(w.objects[i]) : 1;
+				for (int id = (int16_t)o.cpu.read16(o.DS_SEG, (uint16_t)(0xBDDA + 2 * who)); id >= 0; id = (int16_t)o.cpu.read16(o.DS_SEG, (uint16_t)(0xBDDA + 2 * id))) {
+					int type = o.cpu.read16(o.DS_SEG, (uint16_t)(0x3548 + 2 * id)) & 0x3FF;
+					oHas[type] += w.isStackable(type) ? o.cpu.read8(o.DS_SEG, (uint16_t)(0x4EE4 + 2 * id)) : 1;
+				}
+				if (only >= 0 && who == 1) {
+					std::printf("pack of 1 after run: engine");
+					for (auto &kv : eHas)
+						std::printf(" %dx%d", kv.first, kv.second);
+					std::printf("; original");
+					for (auto &kv : oHas)
+						std::printf(" %dx%d", kv.first, kv.second);
+					std::printf("%c", 10);
+				}
+				if (eHas != oHas)
+{
+					stateDiff += " pack of " + std::to_string(who) + " (engine:";
+					for (auto &kv : eHas)
+						stateDiff += " " + std::to_string(kv.first) + "x" + std::to_string(kv.second);
+					stateDiff += "; original:";
+					for (auto &kv : oHas)
+						stateDiff += " " + std::to_string(kv.first) + "x" + std::to_string(kv.second);
+					stateDiff += ")";
+				}
+			}
+			if (w.actors.globals[8] != o.b(0x404A2))
+				stateDiff += " karma " + std::to_string(w.actors.globals[8]) + "/" + std::to_string(o.b(0x404A2));
+			if (!stateDiff.empty() && same) {
+				same = false;
+				if (failures < 6)
+					std::printf("STATE actor %d (%s):%s (engine/original)%c", npc, input[0].c_str(), stateDiff.c_str(), 10);
+				failures += 1;
+				continue;
+			}
 			failures += !same;
 			if (!same && failures <= 6)
 				std::printf("DIFF actor %d (%s)%c  original: %s%c  engine:   %s%c", npc, input[0].c_str(), 10, squeeze(oText).c_str(), 10, squeeze(eText).c_str(), 10);
 		}
 	}
-	std::printf("%d runs, %d differences%c", runs, failures, 10);
+	std::printf("%d runs, %d differences (the world was changed in %d)%c", runs, failures, changed, 10);
 	if (failures == 0)
 		std::printf("ok%c", 10);
 	return failures ? 1 : 0;

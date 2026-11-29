@@ -265,10 +265,10 @@ int Talk::adjustStat(int npc, int stat, int delta) {
 	}
 }
 
-// sub_21B03: only what the person holds itself (its pack and what it wears), not what is inside a container of it
+// sub_21B03: walks the one chain of a holder, which has what is in its containers after each container (checked against GAME.EXE with a pack of containers)
 bool Talk::hasObject(int npc, int obj, int quality, bool checkQuality) {
 	std::vector<int> inv;
-	_world.inventory(npc, inv, false);
+	_world.inventory(npc, inv, true);
 	for (int i : inv) {
 		const World::Obj &o = _world.objects[i];
 		if (o.type == obj && (!checkQuality || o.quality == quality))
@@ -280,7 +280,7 @@ bool Talk::hasObject(int npc, int obj, int quality, bool checkQuality) {
 // sub_1B9ED: the same, adding up the quantities
 int Talk::countObject(int npc, int obj) {
 	std::vector<int> inv;
-	_world.inventory(npc, inv, false);
+	_world.inventory(npc, inv, true);
 	int n = 0;
 	for (int i : inv)
 		if (_world.objects[i].type == obj)
