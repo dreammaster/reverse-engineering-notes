@@ -563,30 +563,45 @@ bool Game::spellSpecial(const Magic::SpellInfo &spell, int caster, int tx, int t
 		_spellQuiet = true;
 		return true;
 	}
-	case 96: { // Chain Bolt (sub_220F8): the target takes 1-30 and the bolt jumps up to six times to the nearest other actor of the other side within eight squares, 1-30 each
+	case 96: { // Chain Bolt (spell_chain_bolt 22110, sub_21FC2): the target takes 1-30 (and reacts); then six times the bolt goes to the nearest living actor (not the one it is at) that the one it is at can target,
+		// standing strictly within five squares of the party each way, the nearest by the square of the distance (a tie is a roll of 0-1: 0 takes the later), if the bolt flies there (range 8, a line of
+		// fire); each takes 1-30
 		if (target < 0)
 			return false;
-		std::vector<bool> hit(ObjList::ACTORS, false);
 		int current = target;
-		_combat.applyDamage(caster, current, 1 + _rng.next() % 30);
-		hit[current] = true;
+		{
+			int dmg = 1 + (int)(_rng.next() % 30);
+			_combat.applyDamage(caster, current, dmg);
+			_combat.reactToAttack(caster, current, dmg);
+		}
 		for (int jump = 0; jump < 6; ++jump) {
-			int ck = _world.actorObject(current), best = -1, bestD = 1 << 20;
-			for (int actor = 0; actor < ObjList::ACTORS; ++actor) {
+			int ck = _world.actorObject(current), best = -1, bestD = 0x7FFF;
+			for (int actor = 0; actor < 0x100; ++actor) {
 				int k = _world.actorObject(actor);
-				if (k < 0 || hit[actor] || _world.objects[k].deleted || a.hp[actor] == 0 || (a.status[actor] & 0x80) || _world.objects[k].z != z)
+				if (k < 0 || _world.objects[k].deleted || (a.status[actor] & 0x10) || actor == current || !_combat.validTarget(current, actor))
 					continue;
-				int d = std::max(std::abs((int)_world.objects[k].x - (int)_world.objects[ck].x), std::abs((int)_world.objects[k].y - (int)_world.objects[ck].y));
-				if (d <= 8 && d < bestD) {
+				int ox = _world.objects[k].x, oy = _world.objects[k].y;
+				if (!(x - 5 < ox && x + 5 > ox && y - 5 < oy && y + 5 > oy))
+					continue;
+				int dx = ox - _world.objects[ck].x, dy = oy - _world.objects[ck].y;
+				int d = (int16_t)(dx * dx + dy * dy);
+				if (d <= 0 || d > bestD)
+					continue;
+				if (d == bestD)
+					best = _rng.next() % 2 ? best : actor;
+				else {
 					bestD = d;
 					best = actor;
 				}
 			}
 			if (best < 0)
 				break;
+			std::vector<std::pair<int, int>> path;
+			int bk = _world.actorObject(best);
+			if (!_world.boltPath(z, _world.objects[ck].x, _world.objects[ck].y, _world.objects[bk].x, _world.objects[bk].y, 8, path))
+				break;
 			current = best;
-			hit[current] = true;
-			_combat.applyDamage(caster, current, 1 + _rng.next() % 30);
+			_combat.applyDamage(caster, current, 1 + (int)(_rng.next() % 30));
 		}
 		return true;
 	}
