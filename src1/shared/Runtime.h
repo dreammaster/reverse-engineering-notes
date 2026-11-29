@@ -30,8 +30,9 @@ public:
 	virtual int pollKeyFor(uint64_t sinceCall) { (void)sinceCall; return pollKey(); }
 	/** The `n`-th BIOS tick read (INT 1Ah) of a translated program; real systems answer ticks(). */
 	virtual uint32 ticksFor(uint64_t n) { (void)n; return ticks(); }
-	/** The timer interrupts (18.2 a second) since the last poll of a translated program: the helper driver VIDP16.DRV counts ES:684h down on every one
-	 *  (the idle animations of PROG10 wait for it). Real systems answer from ticks(); the tests give them at the poll the original had them. */
+	/** How many times VIDP16.DRV's timer handler counted ES:684h down since the last poll of a translated program (the idle animations of PROG10
+	 *  wait for it; in the original it is every fifth BIOS tick). Real systems answer from ticks(); the tests give them at the poll the original had
+	 *  them (the I lines of the reference's events). */
 	virtual int timerTicksFor(uint64_t sinceCall) {
 		(void)sinceCall;
 		const uint32 t = ticks();
