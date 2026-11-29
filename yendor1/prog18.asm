@@ -3067,23 +3067,81 @@ loc_11891:                              ; CODE XREF: shared_1f8a83+5B↑j
 shared_1f8a83   endp
 
 ; ---------------------------------------------------------------------------
-                db 50h, 53h, 51h, 52h, 1Eh, 6, 56h, 57h, 0E8h, 52h, 0FFh
-                db 0E8h, 77h, 0FFh, 0C7h, 6, 0F6h, 1Dh, 2 dup(0), 0C7h
-                db 6, 0F8h, 1Dh, 2 dup(0), 2Eh, 8Bh, 0Eh, 0Bh, 10h, 51h
-                db 2Eh, 8Bh, 0Eh, 0Dh, 10h, 51h, 2Eh, 8Bh, 1Eh, 2 dup(10h)
-                db 2Eh, 0A1h, 12h, 10h, 0E8h, 0DCh, 0FEh, 2Eh, 0A0h, 9
-                db 10h, 26h, 0A2h, 31h, 0, 0B4h, 4, 0CDh, 62h, 26h, 0A0h
-                db 30h, 0, 2Eh, 3Ah, 6, 0Fh, 10h, 74h, 18h, 2Eh, 8Bh, 1Eh
-                db 14h, 10h, 2Eh, 0A1h, 16h, 10h, 0E8h, 0B9h, 0FEh, 2Eh
-                db 0A0h, 0Ah, 10h, 26h, 0A2h, 31h, 0, 0B4h, 3, 0CDh, 62h
-                db 83h, 6, 0F6h, 1Dh, 20h, 59h, 0E2h, 0BCh, 0C7h, 6, 0F6h
-                db 1Dh, 2 dup(0), 83h, 6, 0F8h, 1Dh, 20h, 59h, 0E2h, 13h
-                db 2Eh, 0C6h, 6, 0BFh, 14h, 0, 0FFh, 0Eh, 0F4h, 1Dh, 83h
-                db 3Eh, 0F4h, 1Dh, 0, 74h, 4, 0EBh, 81h, 0EBh, 93h, 26h
-                db 0C6h, 6, 31h, 2 dup(0), 5Fh, 5Eh, 7, 1Fh, 5Ah, 59h
-                db 5Bh, 58h, 0CBh, 0, 26h, 0C7h, 6, 1Ah, 3 dup(0), 26h
-                db 0C7h, 6, 1Ch, 3 dup(0), 2Eh, 0C6h, 6, 1Eh, 13h, 0, 2Eh
-                db 0C7h
+; =============== S U B R O U T I N E =======================================
+
+
+sub_1189E       proc far
+                push    ax
+                push    bx
+                push    cx
+                push    dx
+                push    ds
+                push    es
+                push    si
+                push    di
+                call    shared_27c37f
+
+loc_118A9:                              ; CODE XREF: sub_1189E+88↓j
+                call    shared_1f8a83
+                mov     word ptr ds:1DF6h, 0
+                mov     word ptr ds:1DF8h, 0
+                mov     cx, cs:word_1276B
+
+loc_118BD:                              ; CODE XREF: sub_1189E:loc_11928↓j
+                push    cx
+                mov     cx, cs:word_1276D
+
+loc_118C3:                              ; CODE XREF: sub_1189E+67↓j
+                push    cx
+                mov     bx, cs:word_12770
+                mov     ax, cs:word_12772
+                call    shared_7a0858
+                mov     al, cs:byte_12769
+                mov     es:31h, al
+                mov     ah, 4
+                int     62h             ; reserved for user interrupt
+                mov     al, es:30h
+                cmp     al, cs:byte_1276F
+                jz      short loc_118FF
+                mov     bx, cs:word_12774
+                mov     ax, cs:word_12776
+                call    shared_7a0858
+                mov     al, cs:byte_1276A
+                mov     es:31h, al
+                mov     ah, 3
+                int     62h             ; reserved for user interrupt
+
+loc_118FF:                              ; CODE XREF: sub_1189E+47↑j
+                add     word ptr ds:1DF6h, 20h ; ' '
+                pop     cx
+                loop    loc_118C3
+                mov     word ptr ds:1DF6h, 0
+                add     word ptr ds:1DF8h, 20h ; ' '
+                pop     cx
+                loop    loc_11928
+                mov     cs:byte_12C1F, 0
+                dec     word ptr ds:1DF4h
+                cmp     word ptr ds:1DF4h, 0
+                jz      short loc_1192A
+                jmp     short loc_118A9
+; ---------------------------------------------------------------------------
+
+loc_11928:                              ; CODE XREF: sub_1189E+75↑j
+                jmp     short loc_118BD
+; ---------------------------------------------------------------------------
+
+loc_1192A:                              ; CODE XREF: sub_1189E+86↑j
+                mov     byte ptr es:31h, 0
+                pop     di
+                pop     si
+                pop     es
+                pop     ds
+                pop     dx
+                pop     cx
+                pop     bx
+                pop     ax
+                retf
+sub_1189E       endp
 seg017          ends
 
 ; ---------------------------------------------------------------------------

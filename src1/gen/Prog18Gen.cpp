@@ -29,6 +29,7 @@ void Prog18Gen::callIndirect(uint16_t address) {
 	case 0xD2A: sub_10D2A(); break;
 	case 0x4: sub_110D4(); break;
 	case 0x242: sub_11402(); break;
+	case 0x13E: sub_1189E(); break;
 	case 0x3A: start(0x3A); break;
 	case 0x202: start(0x202); break;
 	case 0x215: start(0x215); break;
@@ -52,7 +53,7 @@ void Prog18Gen::callIndirect(uint16_t address) {
 	case 0x100: shared_1f8a83(0x100); break;
 	case 0x113: shared_1f8a83(0x113); break;
 	case 0x120: shared_1f8a83(0x120); break;
-	case 0x1F0: shared_1f8a83(0x1F0); break;
+	case 0x149: sub_1189E(0x149); break;
 	case 0x39: tileOp(0x39); break;
 	case 0x52: tileOp(0x52); break;
 	case 0x9E: tileOp(0x9E); break;
@@ -60,6 +61,7 @@ void Prog18Gen::callIndirect(uint16_t address) {
 	case 0xED: tileOp(0xED); break;
 	case 0x14F: tileOp(0x14F); break;
 	case 0x1D8: tileLookup(0x1D8); break;
+	case 0x1F0: tileLookup(0x1F0); break;
 	case 0x214: tileLookup(0x214); break;
 	default: break;
 	}
@@ -2692,7 +2694,6 @@ void Prog18Gen::shared_1f8a83(uint16_t entry) {
     case 0x100: goto loc_11860;
     case 0x113: goto loc_11873;
     case 0x120: goto loc_11880;
-    case 0x1F0: goto loc_11950;
     default: break;
     }
 shared_1f8a83:;
@@ -2741,10 +2742,89 @@ loc_11891:;
     (void)alu::sub<uint8_t>(r, m.b(Machine16::kSegData, (uint16_t)(0xEEF)), (uint8_t)(0x0));
     if (r.zf) { m.loopTick(); goto loc_11860; }
     { m.loopTick(); goto loc_11873; }
+}
+void Prog18Gen::sub_1189E(uint16_t entry) {
+    switch (entry) {
+    case 0: break;
+    case 0x149: goto loc_118A9;
+    default: break;
+    }
+sub_1189E:;
+    m.push((uint16_t)(r.ax));
+    m.push((uint16_t)(r.bx));
+    m.push((uint16_t)(r.cx));
+    m.push((uint16_t)(r.dx));
+    m.push((uint16_t)(r.ds));
+    m.push((uint16_t)(r.es));
+    m.push((uint16_t)(r.si));
+    m.push((uint16_t)(r.di));
+    m.push(0);
+    shared_27c37f();
+loc_118A9:;
+    m.push(0);
+    shared_1f8a83();
+    m.ww(r.ds, (uint16_t)(0x1DF6), (uint16_t)(0x0));
+    m.ww(r.ds, (uint16_t)(0x1DF8), (uint16_t)(0x0));
+    r.cx = (uint16_t)(m.rw(Machine16::kSegData, (uint16_t)(0xA3B)));
+loc_118BD:;
+    m.push((uint16_t)(r.cx));
+    r.cx = (uint16_t)(m.rw(Machine16::kSegData, (uint16_t)(0xA3D)));
+loc_118C3:;
+    m.push((uint16_t)(r.cx));
+    r.bx = (uint16_t)(m.rw(Machine16::kSegData, (uint16_t)(0xA40)));
+    r.ax = (uint16_t)(m.rw(Machine16::kSegData, (uint16_t)(0xA42)));
+    m.push(0);
+    shared_7a0858();
+    r.al = (uint8_t)(m.b(Machine16::kSegData, (uint16_t)(0xA39)));
+    m.b(r.es, (uint16_t)(0x31)) = (uint8_t)(r.al);
+    r.ah = (uint8_t)(0x4);
+    m.intr(0x62);
+    r.al = (uint8_t)(m.b(r.es, (uint16_t)(0x30)));
+    (void)alu::sub<uint8_t>(r, r.al, (uint8_t)(m.b(Machine16::kSegData, (uint16_t)(0xA3F))));
+    if (r.zf) goto loc_118FF;
+    r.bx = (uint16_t)(m.rw(Machine16::kSegData, (uint16_t)(0xA44)));
+    r.ax = (uint16_t)(m.rw(Machine16::kSegData, (uint16_t)(0xA46)));
+    m.push(0);
+    shared_7a0858();
+    r.al = (uint8_t)(m.b(Machine16::kSegData, (uint16_t)(0xA3A)));
+    m.b(r.es, (uint16_t)(0x31)) = (uint8_t)(r.al);
+    r.ah = (uint8_t)(0x3);
+    m.intr(0x62);
+loc_118FF:;
+    m.ww(r.ds, (uint16_t)(0x1DF6), (uint16_t)(alu::add<uint16_t>(r, m.rw(r.ds, (uint16_t)(0x1DF6)), (uint16_t)(0x20))));
+    r.cx = (uint16_t)(m.pop());
+    r.cx--;
+    if (r.cx != 0) { m.loopTick(); goto loc_118C3; }
+    m.ww(r.ds, (uint16_t)(0x1DF6), (uint16_t)(0x0));
+    m.ww(r.ds, (uint16_t)(0x1DF8), (uint16_t)(alu::add<uint16_t>(r, m.rw(r.ds, (uint16_t)(0x1DF8)), (uint16_t)(0x20))));
+    r.cx = (uint16_t)(m.pop());
+    r.cx--;
+    if (r.cx != 0) goto loc_11928;
+    m.b(Machine16::kSegData, (uint16_t)(0xEEF)) = (uint8_t)(0x0);
+    m.ww(r.ds, (uint16_t)(0x1DF4), (uint16_t)(alu::dec<uint16_t>(r, m.rw(r.ds, (uint16_t)(0x1DF4)))));
+    (void)alu::sub<uint16_t>(r, m.rw(r.ds, (uint16_t)(0x1DF4)), (uint16_t)(0x0));
+    if (r.zf) goto loc_1192A;
+    { m.loopTick(); goto loc_118A9; }
+loc_11928:;
+    { m.loopTick(); goto loc_118BD; }
+loc_1192A:;
+    m.b(r.es, (uint16_t)(0x31)) = (uint8_t)(0x0);
+    r.di = (uint16_t)(m.pop());
+    r.si = (uint16_t)(m.pop());
+    r.es = (uint16_t)(m.pop());
+    r.ds = (uint16_t)(m.pop());
+    r.dx = (uint16_t)(m.pop());
+    r.cx = (uint16_t)(m.pop());
+    r.bx = (uint16_t)(m.pop());
+    r.ax = (uint16_t)(m.pop());
+    r.sp = (uint16_t)(r.sp + 4);
+    return;
+}
+void Prog18Gen::loc_11950() {
 loc_11950:;
     m.push((uint16_t)(r.es));
     r.al = (uint8_t)(alu::sub<uint8_t>(r, r.al, (uint8_t)(0x13), r.cf ? 1u : 0u));
-    m.unsupported("prog18:3100 aad 0: unsupported instruction");
+    r.al = (uint8_t)(r.al + r.ah * 0); r.ah = 0; (void)alu::logic<uint8_t>(r, r.al);
     r.ax = (uint16_t)(0x101);
     m.push(0);
     m.push(0);

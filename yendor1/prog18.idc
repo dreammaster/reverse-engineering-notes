@@ -766,8 +766,16 @@ static Bytes_0(void) {
 	create_insn	(0X11860);
 	create_insn	(0X11867);
 	create_insn	(0X11880);
-	create_byte	(0X1189E);
-	make_array	(0X1189E,	0XB2);
+	create_insn	(0X1189E);
+	set_cmt	(0X118DA,	"reserved for user interrupt",	0);
+	create_insn	(x=0X118DA);
+	op_hex		(x,	0);
+	set_cmt	(0X118FD,	"reserved for user interrupt",	0);
+	create_insn	(x=0X118FD);
+	op_hex		(x,	0);
+	create_insn	(0X11928);
+	create_insn	(0X1192A);
+	create_insn	(0X11939);
 	create_insn	(0X11950);
 	create_insn	(0X1195E);
 	set_name	(0X1195E,	"shared_23f116");
@@ -1154,6 +1162,9 @@ static Functions_0(void) {
 	add_func    (0X11823,0X1189E);
 	set_func_flags(0X11823,0x5400);
 	set_frame_size(0X11823, 0, 0, 0);
+	add_func    (0X1189E,0X11939);
+	set_func_flags(0X1189E,0x5402);
+	set_frame_size(0X1189E, 0X4, 0, 0);
 	add_func    (0X1195E,0X119E9);
 	set_func_flags(0X1195E,0x5402);
 	set_frame_size(0X1195E, 0X2, 0, 0);
@@ -1233,6 +1244,7 @@ static SegRegs(void) {
 	split_sreg_range(0X11767,"es",BADSEL,3);
 	split_sreg_range(0X11816,"es",BADSEL,3);
 	split_sreg_range(0X11822,"es",BADSEL,3);
+	split_sreg_range(0X11933,"es",BADSEL,3);
 	split_sreg_range(0X11950,"es",BADSEL,3);
 	split_sreg_range(0X119E9,"es",BADSEL,3);
 	split_sreg_range(0X11A17,"es",BADSEL,3);
@@ -1288,6 +1300,7 @@ static SegRegs(void) {
 	split_sreg_range(0X115C8,"ds",BADSEL,3);
 	split_sreg_range(0X115E8,"ds",BADSEL,3);
 	split_sreg_range(0X11767,"ds",BADSEL,3);
+	split_sreg_range(0X11934,"ds",BADSEL,3);
 	split_sreg_range(0X11950,"ds",BADSEL,3);
 	split_sreg_range(0X119E9,"ds",BADSEL,3);
 	split_sreg_range(0X11A2A,"ds",BADSEL,3);

@@ -268,7 +268,7 @@ export; `ida_scripts/label_orphans.py` names every instruction that is not reach
 builds each `jmp reg` into a switch over all labels of the same segment whose offset occurs as a word in the data segment image or as
 an `offset` operand; (2) functions IDA ended early ("endp ; sp-analysis failed") leave their remaining code outside any function; the
 translator appends it to the preceding routine; (3) a few blocks are still undecoded bytes (`db`) in PROG18 -- they are skipped with a
-warning and need `make_code` in IDA before PROG18 can be verified.
+warning and needed `make_code` in IDA before PROG18 could be verified (done 2026-11-30, see the end of this file).
 
 **Verification** is by the same call traces: `tests/test_prog4.cpp` runs the generated PROG4 from the start snapshot of a yemu run and
 compares every driver call with the original's. Make the references reproducible with `yemu --clock 4660` (INT 21h/2Ch then returns DX =
@@ -385,3 +385,10 @@ With that, `sdl_yendor1` renders the menu (including the box round "Open book (P
 **What was wrong.** (1) PROG4 hands PROG15 a far pointer into its own data in the command tail (parm_08:parm_0A = DS:3CD3, 15D2h words: the map cells around the party) and PROG15 copies from it at its start. A translated child saw its own data segment under that segment value, so it copied zeros; `Machine16::execChild` now makes the tail's segment a distinct value (`kSegParentData`) that maps to the parent's data segment (`Params::parentData`). (2) The driver's tile store (ES:0..7, the slot table, the 200 picture buffers) was created again by every translated program, but in the original it belongs to the resident driver and outlives them: PROG15 draws the chest's two picture tiles (file 0Fh, indexes 1 and 2) that PROG4 composed in the cache, and finds no file to load them from -- `tileLoad` gives up for files 8 and above, so with a fresh store nothing was drawn. The store now lives in `Runtime` (`tileStoreBlocks`, `tileStoreCtx`) and a `Machine16` takes it when it starts and hands it back when it ends or starts a child. All earlier references (keys, walk, idle, mouse, ants, mine, PROG9, 12-14, 16-18) still match call for call.
 
 **Corrections to the notes above.** The cross-hair click on the tavern's chest most likely did not start PROG15 because that chest (33, 59) has no entry in the table at DS:7212h (the only town entry is (230, 168)); this was not tested. M finds nothing at a table coordinate whose event flag is already set.
+
+
+### PROG18's undecoded routine, and the other casino games (2026-11-30)
+
+The one block of `db` bytes in PROG18 (after `shared_1f8a83`, 58 instructions at 1189Eh) is now code: `ida_scripts/decode_data_in_code.py` turns data inside code segments into instructions and starts a function there (run it, then `label_orphans.py`). The export it produced also replaced every `align 2` by `db 0`, which the translator cannot read, so only the new routine was copied into the committed `prog18.asm`. The routine, `sub_1189E`, is called only through a register (entries 13Eh and 149h): it tiles a rectangle of the background picture in a loop of 20h-pixel steps. None of the runs so far calls it -- the casino's maroon background is drawn by other code in EGA mode -- so it is probably another video mode's background, and it stays unverified. `asm2cpp.py` learned `aad` (the stray `aad 0` after it is dead data decoded as code); PROG18 now translates without warnings.
+
+`tests/refs/swap18_games.txt` plays six rounds of High-Low and six of Even-Odd (menu entries 2 and 3) after the Twenty-One of `swap_generic.txt`; PROG18 run in place of PROG4 matches 6,096 of 6,096 driver calls.

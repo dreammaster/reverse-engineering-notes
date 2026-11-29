@@ -542,6 +542,9 @@ class Translator:
             return ["{ %s _t = %s; %s %s }" % (t, self.rd(a, sz), self.wr(a, self.rd(b, sz), sz), self.wr(b, "_t", sz))]
         if mnem == "cbw":
             return ["r.ax = (uint16_t)(int16_t)(int8_t)r.al;"]
+        if mnem == "aad":
+            base = num(ops[0]) if ops else 10
+            return ["r.al = (uint8_t)(r.al + r.ah * %d); r.ah = 0; (void)alu::logic<uint8_t>(r, r.al);" % base]
         if mnem == "cwd":
             return ["r.dx = (r.ax & 0x8000) ? 0xFFFF : 0;"]
         if mnem in ("cld", "std", "clc", "stc", "cmc", "cli", "sti", "nop", "hlt"):

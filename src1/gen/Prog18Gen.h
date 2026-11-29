@@ -61,6 +61,8 @@ private:
 	void shared_33aaab();
 	void shared_27c37f();
 	void shared_1f8a83(uint16_t entry = 0);
+	void sub_1189E(uint16_t entry = 0);
+	void loc_11950();
 	void shared_23f116();
 	void speakerOn();
 	void speakerOff();
