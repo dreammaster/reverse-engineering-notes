@@ -39,6 +39,9 @@ public:
 	bool quitRequested() const { return _quit; }
 	/** Mouse buttons held now: bit 0 left, bit 1 right. */
 	int buttons() const { return _buttons; }
+	/** A scripted key (a DOS key: ascii, or 0 and a scan code) and scripted mouse input, as if the player had made them. */
+	void injectKey(int ascii, int scan) { pushKey(ascii, scan); }
+	void injectMouse(int x, int y, int leftPresses, int rightPresses, int heldButtons);
 
 	// Vid::Host
 	void delay(Vid::uint16 loopCount);

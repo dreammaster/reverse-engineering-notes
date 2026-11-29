@@ -1,5 +1,6 @@
 #include "shared/Runtime.h"
 
+#include <stdio.h>
 #include <string.h>
 
 namespace Yendor1 {
@@ -55,7 +56,7 @@ uint32 RecordFile::recordCount() const {
 // Runtime
 // ---------------------------------------------------------------------------------------------
 
-Runtime::Runtime(Vid::Video &v, System &s) : video(v), system(s) {
+Runtime::Runtime(Vid::Video &v, System &s) : video(v), system(s), _palLoaded(false), _palCurrent(0) {
 	memset(ctxShared, 0, sizeof(ctxShared));
 }
 
@@ -117,9 +118,44 @@ InputEvent Runtime::waitInput() {
 	}
 }
 
-// sendPaletteCommand: the helper clears the mailbox when it has taken the command (here it is taken at once)
+// paletteRecord: FILE00.PAL holds 17-byte records; the shell keeps the first four in the context block (ES:85h, 96h, A7h, B8h)
+const byte *Runtime::paletteRecord(int n) {
+	if (!_palLoaded) {
+		_palLoaded = true;
+		memset(_palRec, 0, sizeof(_palRec));
+		for (int i = 0; i < 16; i++)
+			_palRec[0][i] = _palRec[1][i] = _palRec[2][i] = _palRec[3][i] = (byte)i;
+		const std::string path = _dataDir + "/FILE00.PAL";
+		if (FILE *f = fopen(path.c_str(), "rb")) {
+			const size_t got = fread(_palRec, 1, sizeof(_palRec), f);
+			(void)got;
+			fclose(f);
+		}
+	}
+	return _palRec[n & 3];
+}
+
+// sendPaletteCommand: VIDP16 takes the command from the mailbox at ES:676h. 1..4 set the EGA palette registers from a record,
+// 5 blanks the screen and 0Ah fades out (both end with all registers black), 7 fades the chosen record back in.
+// The helper clears the mailbox when it has taken the command (here it is taken at once, and the fades take no time).
 void Runtime::sendPaletteCommand(byte command) {
 	video.ctx.paletteCommand = command;
+	switch (command) {
+	case 1: case 2: case 3: case 4:
+		_palCurrent = command - 1;
+		video.setPaletteRegisters(paletteRecord(_palCurrent));
+		break;
+	case 5: case 0x0A: {
+		const byte black[16] = {0};
+		video.setPaletteRegisters(black);
+		break;
+	}
+	case 7: case 9: case 0x0B:
+		video.setPaletteRegisters(paletteRecord(_palCurrent));
+		break;
+	default:
+		break;
+	}
 	video.ctx.paletteCommand = 0;
 }
 

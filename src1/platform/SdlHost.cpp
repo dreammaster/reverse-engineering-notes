@@ -90,6 +90,13 @@ void SdlHost::pushKey(int ascii, int scan) {
 	}
 }
 
+void SdlHost::injectMouse(int x, int y, int leftPresses, int rightPresses, int heldButtons) {
+	if (!_video)
+		return;
+	_video->mouseEvent(true, x - _video->ctx.mouseX, y - _video->ctx.mouseY, leftPresses, rightPresses);
+	_buttons = heldButtons;
+}
+
 int SdlHost::pollKey() {
 	if (_keys.empty())
 		return -1;

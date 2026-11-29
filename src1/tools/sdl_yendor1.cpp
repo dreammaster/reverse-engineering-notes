@@ -6,6 +6,7 @@
  * SAVEGAME.A the first time). Keys: arrow keys, Enter, Esc, letters; the mouse works as in the original. */
 
 #include "platform/SdlHost.h"
+#include "tools/Png.h"
 #include "shared/Runtime.h"
 #include "sw/Shell.h"
 #include "vid/Fonts.h"
@@ -15,6 +16,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string>
+#include <vector>
+#include <string.h>
 
 #ifdef _WIN32
 #include <direct.h>
@@ -28,10 +31,77 @@ using namespace Yendor1;
 
 namespace {
 
+/** YENDOR1_SCRIPT=<file>: input played on the clock of the host (the steps of the yemu scripts that matter: wait <s>, key <hex ascii>, ext <hex scan>,
+ *  moveto <x> <y>, click <l|r>, shot <name> = <name>.png of the displayed page, quit). Used to put the playable game beside DOSBox running the same keys. */
+class ScriptPlayer {
+public:
+	ScriptPlayer(Platform::SdlHost &host, Vid::Video &video, const char *file) : _host(host), _video(video), _next(0), _at(0), _mx(320), _my(175) {
+		FILE *f = fopen(file, "r");
+		char line[256];
+		while (f && fgets(line, sizeof(line), f))
+			_lines.push_back(line);
+		if (f)
+			fclose(f);
+	}
+	/** Returns false when the script wants the run to end. */
+	bool step() {
+		const unsigned now = SDL_GetTicks();
+		while (_next < _lines.size() && now >= _at) {
+			char cmd[32] = "", a[512] = "", b[512] = "";
+			sscanf(_lines[_next].c_str(), "%31s %511s %511s", cmd, a, b);
+			_next++;
+			if (!strcmp(cmd, "wait")) {
+				_at = now + (unsigned)(atof(a) * 1000);
+				return true;
+			} else if (!strcmp(cmd, "key")) {
+				_host.injectKey((int)strtol(a, 0, 16), 0);
+			} else if (!strcmp(cmd, "ext")) {
+				_host.injectKey(0, (int)strtol(a, 0, 16));
+			} else if (!strcmp(cmd, "moveto")) {
+				_mx = atoi(a);
+				_my = atoi(b);
+				_host.injectMouse(_mx, _my, 0, 0, 0);
+			} else if (!strcmp(cmd, "click")) {
+				const bool right = a[0] == 'r';
+				_host.injectMouse(_mx, _my, right ? 0 : 1, right ? 1 : 0, right ? 2 : 1);
+				_at = now + 150;
+				_release = true;
+				_releaseRight = right;
+				return true;
+			} else if (!strcmp(cmd, "shot")) {
+				std::vector<Shared::byte> rgb(640 * 350 * 3);
+				_video.renderRgb(_video.displayedPage(), &rgb[0]);
+				Tools::writePng((std::string(a) + ".png").c_str(), 640, 350, &rgb[0]);
+			} else if (!strcmp(cmd, "quit")) {
+				return false;
+			}
+		}
+		if (_release && now >= _at) {
+			_host.injectMouse(_mx, _my, 0, 0, 0);
+			_release = false;
+		}
+		return true;
+	}
+
+private:
+	Platform::SdlHost &_host;
+	Vid::Video &_video;
+	std::vector<std::string> _lines;
+	size_t _next;
+	unsigned _at;
+	int _mx, _my;
+	bool _release = false, _releaseRight = false;
+};
+
 class SdlSystem : public Shared::System {
 public:
-	explicit SdlSystem(Platform::SdlHost &host) : _host(host) {}
-	bool pump() { return _host.pump(); }
+	explicit SdlSystem(Platform::SdlHost &host) : _host(host), _script(0) {}
+	void setScript(ScriptPlayer *p) { _script = p; }
+	bool pump() {
+		if (_script && !_script->step())
+			return false;
+		return _host.pump();
+	}
 	int pollKey() { return _host.pollKey(); }
 	void flushKeys() { _host.flushKeys(); }
 	Shared::uint32 ticks() { return (Shared::uint32)((unsigned long long)SDL_GetTicks() * 182 / 10000); }   // 18.2 per second
@@ -42,6 +112,7 @@ public:
 
 private:
 	Platform::SdlHost &_host;
+	ScriptPlayer *_script;
 };
 
 bool copyFile(const std::string &from, const std::string &to) {
@@ -111,6 +182,11 @@ int main(int argc, char **argv) {
 		return 1;
 	}
 	SdlSystem system(host);
+	ScriptPlayer *script = 0;
+	if (const char *file = getenv("YENDOR1_SCRIPT")) {
+		script = new ScriptPlayer(host, video, file);
+		system.setScript(script);
+	}
 	Shared::Runtime rt(video, system);
 	Sw::DefaultLauncher launcher;
 	Sw::Config config;

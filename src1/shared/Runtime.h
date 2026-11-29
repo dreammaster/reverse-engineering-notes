@@ -144,6 +144,8 @@ public:
 	InputEvent last;
 	/** Write a command for the palette helper (VIDP16) into the driver's mailbox: waits until the previous one was taken. */
 	void sendPaletteCommand(byte command);
+	/** The palette records the shell loads from FILE00.PAL (17 bytes each: 16 EGA registers and the overscan) that commands 1..4 select. */
+	const byte *paletteRecord(int n);
 
 	// ---- text (drawString, drawStringLines) ----
 	/** Draw an ASCIZ string at ctx text cell (textCol, textRow) with the mouse hidden; the cell position is restored afterwards. */
@@ -170,6 +172,9 @@ public:
 	void vid(byte ah, byte al = 0) { video.call(ah, al); }
 
 private:
+	byte _palRec[4][17];
+	bool _palLoaded;
+	int _palCurrent;       ///< the record the last command 1..4 chose (the fade commands go back to it)
 	std::string _dataDir;
 	std::string _workDir;
 	Runtime(const Runtime &);
