@@ -150,6 +150,9 @@ private:
 	std::vector<int> _eggs;
 	std::vector<bool> _active;
 	bool _scanned = false;
+	int _cacheX = -1, _cacheY = -1, _cacheZ = -1; // the origin of the map cache the eggs were last looked at for (word_3DE2A, word_3DE2C, word_3DE2E)
+	void checkEggsU6(int px, int py, int pz, int hour);
+	void unloadDistant(int px, int py, int pz);
 };
 
 } // namespace Ultima6

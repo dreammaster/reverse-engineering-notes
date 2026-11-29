@@ -65,11 +65,21 @@ int main() {
 	}
 	Game g(w);
 	g.saveDir = "build/test_save_dir";
+	for (int a = 0xE0; a < 256; ++a) { // (what hatched at the start would walk up to talk and the like: it is sent away)
+		int k = w.actorObject(a);
+		if (k >= 0 && !w.objects[k].deleted)
+			w.deleteObject(k);
+	}
 	// walk a little, take something, then save with ctrl-S
 	g.handleKey(KEY_DOWN);
 	g.handleKey(KEY_RIGHT);
 	for (int i = 0; i < 90; ++i)
 		g.handleKey(KEY_SPACE);
+	for (int a = 0xE0; a < 256; ++a) { // (what hatched on the way is hostile and stops a save: it is sent away)
+		int k = w.actorObject(a);
+		if (k >= 0 && !w.objects[k].deleted)
+			w.deleteObject(k);
+	}
 	g.handleKey(19);
 	g.handleKey('y');
 

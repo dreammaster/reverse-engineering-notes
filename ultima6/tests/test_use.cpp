@@ -1055,7 +1055,10 @@ int main() {
 		wi.load("u6/game");
 		Game gi(wi);
 		std::vector<std::pair<int, int>> heard;
-		gi.sound = [&](int e, int p) { heard.push_back({e, p}); };
+		gi.sound = [&](int e, int p) {
+			if (e == 2) // (the harp's; creatures that hatched about make other sounds)
+				heard.push_back({e, p});
+		};
 		int px2 = gi.x, py2 = gi.y;
 		put(wi, 0x9D, 0, px2 + 1, py2, 0);
 		useEast(wi, gi, px2, py2);

@@ -382,6 +382,7 @@ void Creatures::hatchU6(int egg, int hour) {
 	}
 	if (e.status & 0x40)
 		return;
+	_world.objects[egg].status |= 0x42; // (used up whatever comes of the chance: 36D3C)
 	const int sideBits = (((quality % 10) - 1) << 5) & 0xFF;
 	if (rollR(1, 100) > e.quantity)
 		return;
@@ -665,7 +666,61 @@ void Creatures::hatch(int egg, int hour) {
 	}
 }
 
+// build_terrain_cache (16360) and egg_near_party (sub_36D4E): the eggs are looked at only when the map cache is made again, that is when (x - 16) & 0x3F8, (y - 16) & 0x3F8 or the level
+// has changed from what it was; first unload_distant_objects (1AE72): things that are only for a while (object status 0x20) farther than twenty squares either way are used up (a creature of
+// the temporary ones too), and an egg farther than that has its used-up bit (0x40) cleared; then every egg of the level inside the 40 x 40 squares of the cache that is not used up and is more than
+// eight squares from the party in either direction (or is marked 0x20) is looked at (egg_used_up).
+void Creatures::checkEggsU6(int px, int py, int pz, int hour) {
+	const int mask = pz == 0 ? 0x3FF : 0xFF;
+	const int ox = (px - 16) & 0x3F8, oy = (py - 16) & 0x3F8;
+	if (_cacheX == ox && _cacheY == oy && _cacheZ == pz)
+		return;
+	_cacheX = ox;
+	_cacheY = oy;
+	_cacheZ = pz;
+	unloadDistant(px, py, pz);
+	if (!_scanned)
+		scan();
+	_eggPx = px;
+	_eggPy = py;
+	for (size_t n = 0; n < _eggs.size(); ++n) {
+		const World::Obj e = _world.objects[_eggs[n]];
+		if (e.deleted || e.z != pz || ((e.x - ox) & mask) >= 0x28 || ((e.y - oy) & mask) >= 0x28)
+			continue;
+		if (std::abs((int)e.x - px) > 8 || std::abs((int)e.y - py) > 8 || (e.status & 0x20))
+			hatch(_eggs[n], hour);
+	}
+}
+
+void Creatures::unloadDistant(int px, int py, int pz) {
+	const int mask = pz == 0 ? 0x3FF : 0xFF;
+	ObjList &a = _world.actors;
+	auto inside = [&](const World::Obj &o) { return o.z == pz && px - 20 <= (o.x & mask) && px + 20 > (o.x & mask) && py - 20 <= (o.y & mask) && py + 20 > (o.y & mask); };
+	for (int actor = FIRST_TEMP_ACTOR; actor < ObjList::ACTORS; ++actor) {
+		if (_world.actorFree(actor))
+			continue;
+		int k = _world.actorObject(actor);
+		if (!inside(_world.objects[k])) {
+			_world.deleteObject(k);
+			a.hp[actor] = 0;
+		}
+	}
+	for (size_t i = 0; i < _world.objects.size(); ++i) {
+		World::Obj &o = _world.objects[i];
+		if (o.deleted || !o.onMap() || o.actor >= 0 || inside(o))
+			continue;
+		if (o.status & 0x20)
+			_world.deleteObject((int)i); // (a thing made for a while: a fire, a body, what an egg grew)
+		else if (o.type == EGG && (o.status & 0x40))
+			o.status &= ~0x40;
+	}
+}
+
 void Creatures::checkEggs(int px, int py, int pz, int hour) {
+	if (_world.game == GameId::Ultima6) {
+		checkEggsU6(px, py, pz, hour);
+		return;
+	}
 	if (!_scanned)
 		scan();
 	for (size_t n = 0; n < _eggs.size(); ++n) {
@@ -686,6 +741,8 @@ void Creatures::checkEggs(int px, int py, int pz, int hour) {
 
 // Temporary actors that are far from the party disappear.
 void Creatures::despawn(int px, int py, int pz) {
+	if (_world.game == GameId::Ultima6)
+		return; // (done with the eggs, when the map cache is made again: unloadDistant)
 	ObjList &a = _world.actors;
 	for (int actor = FIRST_TEMP_ACTOR; actor < ObjList::ACTORS; ++actor) {
 		if (_world.actorFree(actor))
