@@ -338,6 +338,7 @@ private:
 	uint8_t _parentPsp[256];
 	uint8_t _jft[256];
 	uint8_t _ctxExtra[0x1000];
+	void timerPoll();
 	uint64_t _stringOps, _tickReads;
 public:
 	uint64_t driverCalls;            // driver calls made by this program (pointer refreshes excluded), for tracing

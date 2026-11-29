@@ -526,6 +526,8 @@ void Machine::runLoop(const std::function<bool()> &done) {
 				for (int i = 0; i < len && n < (int)sizeof(b) - 4; i++)
 					n += snprintf(b + n, sizeof(b) - n, " %02X", cpu.rb(cpu.s[DS], (uint16_t)(off + i)));
 			}
+			if (ctxSegment)
+				n += snprintf(b + n, sizeof(b) - n, " es684=%02X", (unsigned)cpu.rb(ctxSegment, 0x684));
 			n += snprintf(b + n, sizeof(b) - n, " tile:");
 			for (int i = 0; i < 4; i++)
 				n += snprintf(b + n, sizeof(b) - n, " %02X", cpu.rb(cpu.s[DS], (uint16_t)(0x69C2 + i)));
@@ -538,11 +540,15 @@ void Machine::runLoop(const std::function<bool()> &done) {
 			else
 				log += std::string(b) + "\n";
 		}
+		const uint32_t ctx684 = ctxSegment ? Cpu::lin(ctxSegment, 0x684) : 0;
+		const uint8_t before684 = ctx684 ? mem[ctx684] : 0;
 		if (!cpu.step()) {
 			log += "cpu stopped: " + cpu.fault + "\n";
 			quit = true;
 			break;
 		}
+		if (ctx684 && onTimer && before684 != 0 && mem[ctx684] == (uint8_t)(before684 - 1)) // VIDP16's timer handler counted ES:684h down
+			onTimer();
 		if (cpu.instructions - lastPump >= 256) {
 			lastPump = cpu.instructions;
 			pump();
@@ -689,7 +695,7 @@ void Machine::deliverStep(const ScriptStep &st) {
 		quit = true;
 		break;
 	case ScriptStep::Peek: { // a = paragraph offset of the program's data segment in its image, b = offset in it, c = length
-		const uint16_t seg = (uint16_t)(currentPsp + 0x10 + st.a);
+		const uint16_t seg = st.a == 0x7FFF ? ctxSegment : (uint16_t)(currentPsp + 0x10 + st.a);   // paragraph 7FFF: the video context block (ES of the programs)
 		printf("peek %s:", st.name.c_str());
 		for (int i = 0; i < st.c; i++)
 			printf(" %02X", cpu.rb(seg, (uint16_t)(st.b + i)));

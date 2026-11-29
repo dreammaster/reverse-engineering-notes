@@ -19,6 +19,7 @@ namespace Shared {
 /** What the runtime needs from the platform (SDL host, ScummVM backend, or a scripted test double). */
 class System {
 public:
+	System() : _timerLast(0), _timerPending(0), _timerSeen(false) {}
 	virtual ~System() {}
 	/** Let the platform process events (window, mouse, keyboard). Returns false to quit. */
 	virtual bool pump() = 0;
@@ -29,6 +30,21 @@ public:
 	virtual int pollKeyFor(uint64_t sinceCall) { (void)sinceCall; return pollKey(); }
 	/** The `n`-th BIOS tick read (INT 1Ah) of a translated program; real systems answer ticks(). */
 	virtual uint32 ticksFor(uint64_t n) { (void)n; return ticks(); }
+	/** The timer interrupts (18.2 a second) since the last poll of a translated program: the helper driver VIDP16.DRV counts ES:684h down on every one
+	 *  (the idle animations of PROG10 wait for it). Real systems answer from ticks(); the tests give them at the poll the original had them. */
+	virtual int timerTicksFor(uint64_t sinceCall) {
+		(void)sinceCall;
+		const uint32 t = ticks();
+		if (!_timerSeen) {
+			_timerSeen = true;
+			_timerLast = t;
+		}
+		_timerPending += t - _timerLast;                // the handler counts ES:684h down on every fifth tick (3.6 times a second: measured)
+		_timerLast = t;
+		const int n = (int)(_timerPending / 5);
+		_timerPending %= 5;
+		return n;
+	}
 	/** The launcher is about to run / has finished a program (`generated`: the translation of the exe rather than a hand port). */
 	virtual void programStarted(int program, bool generated) { (void)program; (void)generated; }
 	virtual void programEnded() {}
@@ -56,6 +72,10 @@ public:
 	virtual void speaker(uint16 hz) = 0;
 	/** SW.EXE's detectCpuClass result: 0x88 (8088), 0x186, 0x286 or 0x386. Selects the busy-wait counts programs use. */
 	virtual uint16 cpuClass() = 0;
+
+protected:
+	uint32 _timerLast, _timerPending;
+	bool _timerSeen;
 };
 
 /** One of the game's data files: a flat array of fixed-size records (SW.EXE's file descriptor). */

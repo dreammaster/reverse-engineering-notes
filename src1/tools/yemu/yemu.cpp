@@ -151,6 +151,10 @@ int main(int argc, char **argv) {
 			fprintf(eventsOut, "M %s %ld %llu %c %d %d %d\n", curProg.c_str(), callsInProg, (unsigned long long)m.polledNow(), kind, st.a,
 				(int)(int16_t)m.cpu.rw(m.ctxSegment, 0x966), (int)(int16_t)m.cpu.rw(m.ctxSegment, 0x968));
 		};
+		m.onTimer = [&]() {
+			if (eventsOut && !curProg.empty())
+				fprintf(eventsOut, "I %s %ld %llu\n", curProg.c_str(), callsInProg, (unsigned long long)m.polledNow());
+		};
 		m.onTicks = [&](int, uint64_t n, uint32_t t) {
 			if (eventsOut)
 				fprintf(eventsOut, "T %s %llu %u\n", curProg.c_str(), (unsigned long long)n, t);

@@ -31,10 +31,16 @@ struct MouseRead {
 	int a, x, y;
 };
 
+struct TimerRead {
+	size_t calls;
+	unsigned long long poll;
+};
+
 /** The keys of every program in the reference run's trace.txt.events; `base` is subtracted from the call counts. */
 struct KeyReads {
 	std::map<std::string, std::deque<KeyRead> > byProgram;
 	std::map<std::string, std::deque<MouseRead> > mouse;
+	std::map<std::string, std::deque<TimerRead> > timers;   // the timer interrupts (I lines): when VIDP16's handler counted ES:684h down
 	// BIOS tick reads: per program the instances (one per start), each a sparse tape of (read number, value)
 	std::map<std::string, std::vector<std::vector<std::pair<unsigned long long, unsigned> > > > ticks;
 	void load(const std::string &file, size_t base) {
@@ -54,6 +60,13 @@ struct KeyReads {
 				if (poll == 0 || inst.empty())
 					inst.push_back(std::vector<std::pair<unsigned long long, unsigned> >());
 				inst.back().push_back(std::make_pair(poll, t));
+				continue;
+			}
+			if (sscanf(line, "I %63s %ld %llu", prog, &calls, &poll) == 3) {
+				TimerRead tr;
+				tr.calls = (size_t)calls >= base ? (size_t)calls - base : 0;
+				tr.poll = poll;
+				timers[prog].push_back(tr);
 				continue;
 			}
 			{
@@ -142,6 +155,19 @@ public:
 				_buttons &= ~(1 << m.a);
 			}
 		}
+	}
+	// the timer interrupts of the original that were due by now (a translated program polls the helper driver's counter at its input polls)
+	int timerTicksFor(unsigned long long sinceCall) {
+		if (_stack.empty() || !_stack.back().generated)
+			return 0;
+		countCalls();
+		std::deque<TimerRead> &q = _keys.timers[_stack.back().name];
+		int n = 0;
+		while (!q.empty() && (_calls > q.front().calls || (_calls == q.front().calls && sinceCall >= q.front().poll))) {
+			q.pop_front();
+			n++;
+		}
+		return n;
 	}
 	int mouseButtons() { return _buttons; }
 	int mouseButtonsFor(unsigned long long sinceCall) {

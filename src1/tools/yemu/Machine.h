@@ -56,6 +56,7 @@ public:
 	int traceWinLeft = 0;
 	std::function<void(Machine &, int)> onProgramEnd;       // called when a process terminates, before its memory is freed
 	std::function<void(int psp, uint64_t poll, uint8_t key)> onKeyPoll;   // a polling read (INT 21h/06h) returned a key: the nth poll of that process
+	std::function<void()> onTimer;                                        // a timer interrupt (INT 1Ch) was delivered
 	std::function<void(int psp, uint64_t n, uint32_t ticks)> onTicks;   // the n-th BIOS tick read of a process returned a value different from the last
 	std::function<void(const ScriptStep &)> onStep;
 	std::function<void(const ScriptStep &)> onStepDone;   // after a script step was delivered (mouse handlers have run)

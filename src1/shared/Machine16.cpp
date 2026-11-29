@@ -296,8 +296,18 @@ void Machine16::int10() {
 	// the DOS text screen is not modelled
 }
 
+// VIDP16.DRV's timer handler counts the byte ES:684h down on every tick (the programs set it and wait for it to reach 0)
+void Machine16::timerPoll() {
+	for (int n = rt.system.timerTicksFor(_polls - _pollsAtCall); n > 0; n--) {
+		uint8_t &b = ctxByte(0x684);
+		if (b)
+			b--;
+	}
+}
+
 void Machine16::int33() {
 	if (r.ax == 3) {
+		timerPoll();
 		r.bx = (uint16_t)rt.system.mouseButtonsFor(_polls - _pollsAtCall);
 		_polls++;
 		r.cx = (uint16_t)rt.video.ctx.mouseX;
@@ -381,6 +391,7 @@ void Machine16::int21() {
 	case 0x06:                                           // direct console input (DL = FFh)
 		if (!rt.system.pump())
 			throw ProgramExit(0xFD);                     // the platform wants to stop
+		timerPoll();
 		if (r.dl == 0xFF) {
 			const int k = rt.system.pollKeyFor(_polls - _pollsAtCall);
 			_polls++;
