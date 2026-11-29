@@ -673,6 +673,33 @@ bool Combat::attackWith(int attacker, int defender, int weapon, bool commanded) 
 // makes a person who is on no side react (sub_2CC0E): yelling for help, fighting back (worktype 0x9B) or taking a side. The kind of creature that struck adds its own effects:
 // movement class 8 drags the victim under (movement flag 0x10), class 0 (the acid slug) dissolves a piece of armour, class 0x17 robs one of its food, and the poisonous (flag 0x40) poison it one
 // time in four ("poisoned!").
+// react_to_attack (sub_2CC0E): somebody who is on no side and not of the party answers a hurt: a person of the town cries for help when the one who steers did it (and the guards come), an
+// idle one turns to fight (worktype 0x9B), another takes a side against the attacker (0x40, or 0x60 against the good), a creature of the temporary ones goes to fight (worktype 8)
+void Combat::reactToAttack(int attacker, int target, int damage) {
+	ObjList &a = _world.actors;
+	int kt = _world.actorObject(target);
+	if (_world.game != GameId::Ultima6 || target >= 0x100 || kt < 0 || (a.status[target] & 0xE0))
+		return;
+	int cls = MovementClasses::classOf(_world.objects[kt].type);
+	if (a.worktype[attacker] == 2 && cls >= 0 && (MovementClasses::flags(cls) & 0x4000) && damage > 0) {
+		_scroll.print(nameOf(target) + " yells for help!\n");
+		alertTownspeople();
+	}
+	if (a.worktype[target] >= 0x80) {
+		if (a.worktype[attacker] == 2) {
+			if (_world.objects[kt].type == 0x188) {
+				_world.objects[kt].type = a.baseObjFrame[target] & 0x3FF;
+				_world.objects[kt].frame = (uint8_t)(a.baseObjFrame[target] >> 10);
+			}
+			a.worktype[target] = 0x9B;
+		}
+	} else {
+		a.status[target] = (uint8_t)((a.status[target] & 0x9F) | ((a.status[attacker] & 0x60) == 0x40 ? 0x60 : 0x40));
+		if (target >= 0xE0)
+			a.worktype[target] = 8;
+	}
+}
+
 bool Combat::strike(int attacker, int target, int damage, bool commanded) {
 	ObjList &a = _world.actors;
 	int kt = _world.actorObject(target), ka = _world.actorObject(attacker);
@@ -708,26 +735,8 @@ bool Combat::strike(int attacker, int target, int damage, bool commanded) {
 	if (target >= 0x100)
 		return killed;
 	// sub_2CC0E: a person on no side, not of the party, answers a blow of the one who is steering
-	if (u6 && commanded && !(a.status[target] & 0xE0)) {
-		int cls = MovementClasses::classOf(_world.objects[kt].type);
-		if (a.worktype[attacker] == 2 && cls >= 0 && (MovementClasses::flags(cls) & 0x4000) && damage > 0) {
-			_scroll.print(name + " yells for help!\n");
-			alertTownspeople();
-		}
-		if (a.worktype[target] >= 0x80) {
-			if (a.worktype[attacker] == 2) {
-				if (_world.objects[kt].type == 0x188) {
-					_world.objects[kt].type = a.baseObjFrame[target] & 0x3FF;
-					_world.objects[kt].frame = (uint8_t)(a.baseObjFrame[target] >> 10);
-				}
-				a.worktype[target] = 0x9B;
-			}
-		} else {
-			a.status[target] = (uint8_t)((a.status[target] & 0x9F) | ((a.status[attacker] & 0x60) == 0x40 ? 0x60 : 0x40));
-			if (target >= 0xE0)
-				a.worktype[target] = 8;
-		}
-	}
+	if (u6 && commanded)
+		reactToAttack(attacker, target, damage);
 	if (killed || a.hp[target] == 0)
 		return killed;
 	// the effects of the kind of creature that struck

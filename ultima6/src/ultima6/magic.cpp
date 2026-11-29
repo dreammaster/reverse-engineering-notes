@@ -164,7 +164,11 @@ bool Magic::cast(int caster, const SpellInfo &spell, int target) {
 			_scroll.print("\nFailed\n");
 			return true;
 		}
-		_combat.applyDamage(caster, target, roll(1, 10));
+		{
+			int dmg = roll(1, 10);
+			_combat.applyDamage(caster, target, dmg);
+			_combat.reactToAttack(caster, target, dmg); // (spell_harm calls react_to_attack after the hurt)
+		}
 		return true;
 	case 6: // Heal
 		if (!haveTarget || a.hp[target] == 0)
@@ -193,7 +197,9 @@ bool Magic::cast(int caster, const SpellInfo &spell, int target) {
 			_scroll.print("\nFailed\n");
 			return true;
 		}
-		_combat.applyDamage(caster, target, roll(1, 10));
+		int dmg = roll(1, 10);
+		_combat.applyDamage(caster, target, dmg);
+		_combat.reactToAttack(caster, target, dmg);
 		return true;
 	}
 	case 18: { // Poison (sub_21BF2, sub_212F2): immune creatures (flag 4) say "No effect"; the target resists when half its strength + 30 less the caster's intelligence, halved, beats a roll of 1-30
@@ -219,13 +225,20 @@ bool Magic::cast(int caster, const SpellInfo &spell, int target) {
 		if (cs && (cs->flags & 8))
 			break;
 		int dmg = roll(1, 20);
-		_combat.applyDamage(caster, target, cs && (cs->flags & 0x10) ? dmg * 2 : dmg);
+		if (cs && (cs->flags & 0x10))
+			dmg *= 2;
+		_combat.applyDamage(caster, target, dmg);
+		_combat.reactToAttack(caster, target, dmg);
 		return true;
 	}
 	case 68: // Lightning
 		if (!haveTarget)
 			break;
-		_combat.applyDamage(caster, target, roll(1, 30));
+	{
+		int dmg = roll(1, 30);
+		_combat.applyDamage(caster, target, dmg);
+		_combat.reactToAttack(caster, target, dmg);
+	}
 		return true;
 	default:
 		break;

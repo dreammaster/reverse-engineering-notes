@@ -185,7 +185,11 @@ bool Game::spellSpecial(const Magic::SpellInfo &spell, int caster, int tx, int t
 			message("\nFailed\n");
 			return true;
 		}
-		_combat.applyDamage(caster, target, a.hp[target]);
+		{
+			int dmg = a.hp[target];
+			_combat.applyDamage(caster, target, dmg);
+			_combat.reactToAttack(caster, target, dmg); // (spell_kill: actor_dies, then react_to_attack)
+		}
 		return true;
 	}
 	case 37:   // Mass Awaken

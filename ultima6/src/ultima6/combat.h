@@ -113,6 +113,8 @@ public:
 	/** sub_2A6AD (Savage Empire's kill_actor) and the like: the actor dies, whatever may protect it from blows. */
 	void die(int actor);
 
+	/** react_to_attack (sub_2CC0E): what a person on no side does when hurt by `attacker` (Ultima VI). */
+	void reactToAttack(int attacker, int target, int damage);
 	/** sub_2AF13 / sub_1A0E5: whether a blow of `weapon` by `attacker` hits `defender`. */
 	bool hitCheck(int attacker, int defender, int weapon);
 
