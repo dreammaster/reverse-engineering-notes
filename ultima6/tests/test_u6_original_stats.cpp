@@ -1,5 +1,5 @@
 // Ultima VI's stat and weapon routines of the unpacked GAME.EXE on the 8086 interpreter against the engine: adjusted_strength (sub_2B3D7), adjusted_dexterity (sub_2B401), adjusted_intelligence
-// (sub_2B448), max_hit_points (sub_2B519), max_magic_points (sub_2B549), weapon_range (sub_2BA04) and weapon_damage (sub_2C0D4) for every combination of the numbers and bits that count.
+// (sub_2B448), max_hit_points (sub_2B519), max_magic_points (sub_2B549), weapon_range (sub_2BA04), weapon_damage (sub_2C0D4) and the armour table (sub_2B973) for every combination of the numbers and bits that count.
 // Needs build/u6_game_unpacked.exe (mingw32-make unpacked) and the game's data (skipped without them).
 
 #include "original_code.h"
@@ -105,6 +105,19 @@ int main() {
 		bool same = range == eRange && (damage == eDamage || (eDamage < 0 && damage <= 0));
 		if (!same && failures < 12)
 			std::printf("DIFF weapon %X: range %d/%d damage %d/%d (engine/original)%c", type, eRange, range, eDamage, damage, 10);
+		failures += !same;
+		++runs;
+	}
+	// the armour table (sub_2B973: the armour value of one thing)
+	for (int type = 0; type < 0x200; ++type) {
+		o.cpu.write16(o.DS_SEG, (uint16_t)(0x3548 + 2 * 0x120), (uint16_t)type);
+		if (!o.call(0x2B973, {0x120})) {
+			std::printf("the original stopped: %s%c", o.cpu.error() ? o.cpu.error() : "?", 10);
+			return 1;
+		}
+		bool same = (int)o.cpu.ax == Combat::armourOf(type);
+		if (!same && failures < 12)
+			std::printf("DIFF armour %X: %d/%d (engine/original)%c", type, Combat::armourOf(type), (int)o.cpu.ax, 10);
 		failures += !same;
 		++runs;
 	}
