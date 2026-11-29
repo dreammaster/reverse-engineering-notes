@@ -69,6 +69,11 @@ public:
 	/** Martian Dreams: whether the party is in a dream (no "You hear something" there). */
 	std::function<bool()> dreaming;
 	int spawn(int type, int worktype, int x, int y, int z, bool exact = false);
+	/**
+	 * sub_363E9 (after the actor itself is made): a creature of Ultima VI gets the numbers of its kind (each one by sub_35FD8: 1 to the half less or more), its side, its level, its magic
+	 * and 100 experience, the pieces of the big ones, and what it carries (sub_3600E). `typeWord` has 0x8000 set for the egg's things marked 0x40.
+	 */
+	void makeU6Creature(int actor, int typeWord);
 	/** One step of an actor towards a square (sub_29317); true if it moved. */
 	bool walkTo(int actor, int x, int y) {
 		return stepToward(actor, x, y);
@@ -100,6 +105,15 @@ private:
 	bool validTarget(int actor, int target) const;
 	void scan();
 	void hatch(int egg, int hour);
+	int rollR(int lo, int hi) {
+		return lo + (int)(_rng.next() % (unsigned)(hi - lo + 1));
+	}
+	int randomiseStat(int v); // sub_35FD8
+	/** sub_1A968: a thing made in what an actor (or a container object) holds, the bits of status as written (0x20 added); returns its object index. */
+	int giveThing(int owner, bool ownerIsActor, int quantityWord, int status, int typeWord);
+	/** sub_1A867: a thing made on a square. */
+	int makeThingOn(int x, int y, int z, int quantityWord, int status, int typeWord);
+	void creatureLoot(int actor, int cls, const std::vector<uint8_t> &lists); // sub_3600E
 
 	World &_world;
 	const Movement &_movement;

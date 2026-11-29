@@ -101,6 +101,12 @@ public:
 	void seedRandom(uint16_t seed) { // the generator of the game, for the tests that run the original beside the engine
 		_rng.seed(seed);
 	}
+	int nextRandomForTest() { // the next number of the game's generator, for the tests that compare how many numbers were rolled
+		return (int)_rng.next();
+	}
+	void makeU6CreatureForTest(int actor, int typeWord) { // the making of a creature of Ultima VI (sub_363E9 after the actor is allocated), for the tests
+		_creatures.makeU6Creature(actor, typeWord);
+	}
 	void seAdvanceForTest(int minutes) { // seAdvanceTime for the tests
 		seAdvanceTime(minutes);
 	}

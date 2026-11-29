@@ -1,11 +1,14 @@
 #include "ultima6/creatures.h"
 #include "ultima6/game_tables.h"
+#include "ultima6/stats_view.h"
 
 #include <algorithm>
 #include <cstdlib>
 
 namespace Ultima6 {
 namespace Ultima6 {
+
+#include "ultima6/creature_loot.inc"
 
 static const int DX[8] = {0, 1, 1, 1, 0, -1, -1, -1};
 static const int DY[8] = {-1, -1, 0, 1, 1, 1, 0, -1};
@@ -46,6 +49,187 @@ int Creatures::count() const {
 	return n;
 }
 
+// sub_35FD8: a number of the table is made to vary: the half of it stays, and two numbers from 0 to the half are added (nothing is rolled when the half is 0)
+int Creatures::randomiseStat(int v) {
+	int half = v >> 1;
+	if (half == 0)
+		return v;
+	int a = rollR(0, half);
+	int b = rollR(0, half);
+	return v - half + a + b;
+}
+
+int Creatures::giveThing(int owner, bool ownerIsActor, int quantityWord, int status, int typeWord) {
+	World::Obj o;
+	o.status = (uint8_t)(status | (typeWord == 0x18C ? 0 : 0x20));
+	if (ownerIsActor && (o.status & ObjRecord::LOCATION_MASK) == ObjRecord::IN_CONTAINER) // (a chest the creature carries: it is in its pack)
+		o.status = (uint8_t)((o.status & ~ObjRecord::LOCATION_MASK) | ObjRecord::IN_INVENTORY);
+	o.x = o.y = 0;
+	o.z = 0;
+	o.type = (uint16_t)(typeWord & 0x3FF);
+	o.frame = (uint8_t)(typeWord >> 10);
+	o.quantity = (uint8_t)(quantityWord & 0xFF);
+	o.quality = (uint8_t)(quantityWord >> 8);
+	o.actor = -1;
+	o.parent = owner;
+	_world.objects.push_back(o);
+	return (int)_world.objects.size() - 1;
+}
+
+int Creatures::makeThingOn(int x, int y, int z, int quantityWord, int status, int typeWord) {
+	int mask = z == 0 ? 0x3FF : 0xFF;
+	World::Obj o;
+	o.status = (uint8_t)(status | 0x20);
+	o.x = (uint16_t)(x & mask);
+	o.y = (uint16_t)(y & mask);
+	o.z = (uint8_t)z;
+	o.type = (uint16_t)(typeWord & 0x3FF);
+	o.frame = (uint8_t)(typeWord >> 10);
+	o.quantity = (uint8_t)(quantityWord & 0xFF);
+	o.quality = (uint8_t)(quantityWord >> 8);
+	o.actor = -1;
+	o.parent = -1;
+	_world.objects.push_back(o);
+	int k = (int)_world.objects.size() - 1;
+	_world.addToMap(k);
+	return k;
+}
+
+// sub_3600E: what a creature is given. Its four lists (CREATURE_LOOT): the spells it can cast (as things 0x150 held in the hand), its weapons (each with a chance of one in 2, 4, 8 ... by
+// its place in the list; thrown ones come in sixes to twelves, a bow or crossbow with its arrows), what it wears (the same chances), and what it has about it (a chest, gold, food, treasure).
+void Creatures::creatureLoot(int actor, int cls, const std::vector<uint8_t> &lists) {
+	size_t p = 0;
+	auto next = [&]() { return p < lists.size() ? (int)lists[p++] : 0; };
+	int b;
+	while ((b = next()) != 0) {
+		int it = giveThing(actor, true, (b << 8) | 1, 0x38, 0x150);
+		_world.objects[it].status |= 2;
+	}
+	int di = 2;
+	while ((b = next()) != 0) {
+		if (rollR(1, di) == 1) {
+			int count = (b == 0x24 || b == 0x25 || b == 0x26) ? rollR(6, 12) : 1;
+			for (int n = 0; n < count; ++n) {
+				giveThing(actor, true, 0, 0x39, b);
+				if (b == 0x29 || b == 0x36)
+					giveThing(actor, true, rollR(12, 24), 0x31, 0x37);
+				if (b == 0x2A || b == 0x32)
+					giveThing(actor, true, rollR(12, 24), 0x31, 0x38);
+			}
+		}
+		di = (di << 1) & 0x7FFF;
+		if (di == 0)
+			di = 1;
+	}
+	di = 2;
+	while ((b = next()) != 0) {
+		if (rollR(1, di) == 1)
+			giveThing(actor, true, 1, 0x39, b);
+		di = (di << 1) & 0x7FFF;
+		if (di == 0)
+			di = 1;
+	}
+	di = 2;
+	while ((b = next()) != 0) {
+		if (rollR(1, di) == 1) {
+			if (b == 0x62) { // a chest, with a key, gold, food, a gem
+				int chest = giveThing(actor, true, rollR(1, 100), 0x29, 0x62);
+				_world.objects[chest].frame = 1;
+				if (rollR(0, 1) != 0 && cls != 0)
+					giveThing(chest, false, 0x1600, 0x29, 0x151);
+				if (rollR(0, 3) != 0)
+					giveThing(chest, false, rollR(1, 100), 0x29, 0x58);
+				if (rollR(0, 3) != 0) {
+					int which = rollR(0, 2);
+					giveThing(chest, false, rollR(1, 10), 0x29, LOOT_WORDS[which]);
+				}
+				if (rollR(0, 3) == 0)
+					giveThing(chest, false, rollR(1, 6), 0x29, 0x5A);
+				if (rollR(0, 10) == 0)
+					giveThing(chest, false, rollR(1, 4), 0x29, 0x4D);
+			} else if (b == 0x3A) {
+				if (rollR(0, 3) != 0 && cls != 0x13)
+					giveThing(actor, true, rollR(1, 100), 0x31, 0x58);
+				if (rollR(0, 3) == 0) {
+					int which = rollR(0, 2);
+					giveThing(actor, true, rollR(1, 10), 0x31, LOOT_WORDS[which]);
+				}
+				if (rollR(0, 3) == 0)
+					giveThing(actor, true, 1, 0x31, 0x113 + (rollR(0, 7) << 10));
+			} else if (b == 0x58) {
+				int a = rollR(1, 30);
+				int c = rollR(1, 30);
+				giveThing(actor, true, a + c, 0x31, 0x58);
+			} else {
+				giveThing(actor, true, 1, 0x31, b);
+			}
+		}
+		di = (di << 1) & 0x7FFF;
+		if (di == 0)
+			di = 1;
+	}
+}
+
+void Creatures::makeU6Creature(int actor, int typeWordIn) {
+	const bool flagged = (typeWordIn & 0x8000) != 0;
+	const int type = typeWordIn & 0x7FFF;
+	const int k = _world.actorObject(actor);
+	if (k < 0)
+		return;
+	ObjList &a = _world.actors;
+	int cls = -1;
+	const CreatureLoot *loot = nullptr;
+	for (size_t i = 0; i < sizeof(CREATURE_LOOT) / sizeof(CREATURE_LOOT[0]); ++i)
+		if (CREATURE_LOOT[i].type == type) {
+			cls = (int)i;
+			loot = &CREATURE_LOOT[i];
+			break;
+		}
+	const CreatureStats *s = Combat::stats(type);
+	if (loot && s) {
+		a.strength[actor] = (uint8_t)randomiseStat(s->str);
+		a.dexterity[actor] = (uint8_t)randomiseStat(s->dex);
+		a.intelligence[actor] = (uint8_t)randomiseStat(s->intel);
+		a.hp[actor] = (uint8_t)randomiseStat(s->hp);
+		a.level[actor] = (uint8_t)((a.hp[actor] + 29) / 30);
+		a.status[actor] = (uint8_t)loot->side;
+	} else {
+		a.strength[actor] = a.dexterity[actor] = a.intelligence[actor] = 10;
+		a.hp[actor] = 0x1E;
+		a.level[actor] = 1;
+		a.status[actor] = 0x20;
+	}
+	a.unknown13f1[actor] = (uint8_t)ActorStats::maxMagic(_world, actor);
+	a.moves[actor] = a.dexterity[actor];
+	a.exp[actor] = 100;
+	a.unknown12f1[actor] = 8;
+	a.worktype[actor] = 8;
+	const int x = _world.objects[k].x, y = _world.objects[k].y, z = _world.objects[k].z;
+	// the big ones are made of pieces: things of their own about the square
+	if (type == 0x16A || type == 0x1A8) {
+		_world.objects[k].frame = 0x13;
+	} else if (type >= 0x1AA) {
+		_world.objects[k].frame = 6;
+		int part = makeThingOn(x + 1, y, z, 0, 1, flagged ? type + 0x800 : type + 0x3800);
+		_world.objects[part].status &= 0xDF;
+	} else if (type == 0x19B) {
+		_world.objects[k].frame = 0;
+		static const int WORDS[4] = {0x219B, 0x419B, 0x619B, 0x819B};
+		static const int PX[4] = {0, 0, -1, 1}, PY[4] = {-1, 1, 0, 0};
+		for (int i = 0; i < 4; ++i) {
+			int part = makeThingOn(x + PX[i], y + PY[i], z, 0, 1, WORDS[i]);
+			_world.objects[part].status &= 0xDF;
+		}
+	} else if (type == 0x176) {
+		for (int i = 0; i < 8; ++i) {
+			int part = makeThingOn(x + DX[i], y + DY[i], z, 0, 1, (i << 12) + 0x1A9);
+			_world.objects[part].status &= 0xDF;
+		}
+	}
+	if (loot)
+		creatureLoot(actor, cls, loot->lists);
+}
+
 int Creatures::spawn(int type, int worktype, int x, int y, int z, bool exact) {
 	int actor = -1;
 	for (int a = FIRST_TEMP_ACTOR; a < ObjList::ACTORS; ++a)
@@ -79,6 +263,13 @@ int Creatures::spawn(int type, int worktype, int x, int y, int z, bool exact) {
 				}
 			}
 	ObjList &a = _world.actors;
+	if (activeTables().u6Creatures) { // Ultima VI: the numbers, the side, the pieces and what it carries are the original's (sub_363E9)
+		makeU6Creature(actor, type);
+		a.worktype[actor] = (uint8_t)worktype;
+		a.unknown12f1[actor] = (uint8_t)worktype;
+		a.talkFlags[actor] = 0;
+		return actor;
+	}
 	const CreatureStats *s = Combat::stats(type);
 	a.strength[actor] = (uint8_t)(s ? s->str : 10);
 	a.dexterity[actor] = (uint8_t)(s ? s->dex : 10);

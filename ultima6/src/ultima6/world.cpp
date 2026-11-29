@@ -679,6 +679,8 @@ int World::addActor(int actor, int type, int x, int y, int z) {
 	objects.push_back(o);
 	int k = (int)objects.size() - 1;
 	_actorObject[actor] = k;
+	actors.objFrame[actor] = (uint16_t)type; // (sub_1AA00: the picture, and the one it returns to when it wakes)
+	actors.baseObjFrame[actor] = (uint16_t)type;
 	addToMap(k);
 	return k;
 }
