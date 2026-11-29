@@ -1407,6 +1407,41 @@ void Game::shrineChant(const std::string &mantra) {
 void Game::actorStatusDecay() {
 	ObjList &a = _world.actors;
 	auto roll = [&](int hi) { return 1 + (int)(_rng.next() % hi); };
+	if (_world.game == GameId::Ultima6) { // advance_time 135C3-1373E exactly: each test in the original's order, the numbers (adjusted_intelligence, adjusted_strength) worked out afresh each time
+		for (int actor = 0; actor < ObjList::ACTORS; ++actor) {
+			int k = _world.actorObject(actor);
+			if (k < 0 || _world.objects[k].deleted)
+				continue;
+			World::Obj &o = _world.objects[k];
+			bool ring = false; // a member wearing the ring of invisibility (0x102) keeps his invisibility
+			if (a.status[actor] & 0x80) {
+				std::vector<int> inv;
+				_world.inventory(actor, inv, false);
+				for (int i : inv)
+					ring |= !_world.objects[i].deleted && _world.objects[i].location() == ObjRecord::READIED && _world.objects[i].type == 0x102;
+			}
+			if ((o.status & 0x02) && !ring && _rng.next() % 64 == 0 && _combat.adjustedIntelligence(actor) <= roll(30))
+				o.status &= ~0x02;
+			if ((a.status[actor] & 0x01) && _rng.next() % 64 == 0 && _combat.adjustedIntelligence(actor) <= roll(30))
+				a.status[actor] &= ~0x01;
+			if ((o.status & 0x40) && _rng.next() % 16 == 0 && _combat.adjustedIntelligence(actor) >= roll(30))
+				o.status &= ~0x40;
+			if ((o.status & 0x04) && _rng.next() % 8 == 0 && _combat.adjustedIntelligence(actor) >= roll(30))
+				endCharm(actor);
+			if ((a.status[actor] & 0x02) && _rng.next() % 4 == 0 && _combat.adjustedStrength(actor) >= roll(30))
+				a.status[actor] &= ~0x02;
+			if ((a.status[actor] & 0x04) && a.worktype[actor] != 0x91 && _rng.next() % 16 == 0) {
+				a.status[actor] &= ~0x04;
+				a.movementFlags[actor] |= 8;
+				o.type = a.baseObjFrame[actor] & 0x3FF;
+				o.frame = (uint8_t)(a.baseObjFrame[actor] >> 10);
+			}
+			if ((a.status[actor] & 0x08) && !(a.status[actor] & 0x01) && _rng.next() % 8 == 0) // poison: a hit point now and then, for everybody
+				_combat.applyDamage(actor, actor, 1);
+			a.movementFlags[actor] &= 0xF7;
+		}
+		return;
+	}
 	for (int actor = 0; actor < ObjList::ACTORS; ++actor) {
 		int k = _world.actorObject(actor);
 		if (k < 0 || _world.objects[k].deleted)
@@ -1630,6 +1665,11 @@ void Game::endCharm(int actor) {
 		return;
 	a.status[actor] = (uint8_t)((a.status[actor] & 0x9F) | (a.movementFlags[actor] & 0x60));
 	_world.objects[k].status &= ~0x04;
+	if (_world.game == GameId::Ultima6) { // sub_2B04E: a member of the party goes back to the good side; the worktype is the one of before the fight (objlist 12F1) in combat, else the follower's (party mode) or none (solo)
+		if (a.status[actor] & 0x80)
+			a.status[actor] = (uint8_t)((a.status[actor] & 0x9F) | 0x40);
+		a.worktype[actor] = _combatMode ? a.unknown12f1[actor] : (uint8_t)(_solo < 0 ? 1 : 0);
+	}
 	if (_world.game == GameId::SavageEmpire) { // end_charm (sub_281BB): a member of the party goes back to the good side, and the worktype is the combat one (in a fight) or the follower's (party mode) or none (solo)
 		if (a.status[actor] & 0x80)
 			a.status[actor] = (uint8_t)((a.status[actor] & 0x9F) | 0x40);
