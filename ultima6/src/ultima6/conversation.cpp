@@ -555,11 +555,10 @@ bool Conversation::evop(std::vector<TypedValue> &st) {
 	case OP_DIV:
 		v[1] = pop(st);
 		v[0] = pop(st);
-		if (v[1] == 0) {
-			ok = false;
-			_stopped = true;
-			_waiting = true;
-		} else
+		out.val = v[0];
+		if (v[1] == 0) // conv_read_value case 0x93: "Divide error from talkdr." is printed and the first operand stays as the result
+			_host.print("\nDivide error from talkdr.\n");
+		else
 			out.val = v[0] / v[1];
 		break;
 	case OP_LOR:
