@@ -140,20 +140,10 @@ static void traverseTable(int index, TVisObjRef &parent, TVisionaireGame &game) 
 		} else if (isFunction) {
 			// The bytecode of the function, in base64. (The original passes the pointer of the text to SetValue, which
 			// takes it for the boolean overload: it never stores the text. The text is what it means to store.)
-			luaL_Buffer buffer;
-
-			luaL_buffinit(L, &buffer);
-
-			if (lua_dump(L, writer, &buffer) != 0 && wxLog::loglevel >= 0)
-				wxLog::logexpanded(L"unable to dump given function");
-
-			luaL_pushresult(&buffer);
-
-			size_t length = 0;
-			const char *code = lua_tolstring(L, -1, &length);
-			std::string text = base64_encode(reinterpret_cast<const unsigned char *>(code), static_cast<unsigned int>(length));
-
-			lua_settop(L, -2);
+			// WORKAROUND: ScummVM's Lua has no lua_dump (it calls the fatal error()), and the Lua modules of the Whispered World
+			// Special Edition data (engine 4.2.5) leave functions among the globals that are traversed here. The bytecode is
+			// not stored: the variable gets an empty text, and a function cannot be restored from a saved game.
+			std::string text;
 
 			wxString value;
 
