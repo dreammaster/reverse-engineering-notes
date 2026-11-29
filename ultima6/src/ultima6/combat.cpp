@@ -904,7 +904,7 @@ bool Combat::seLostAt(int z, int x, int y) const {
 // off where it lands (the next plain one takes its place); the flintlock is empty after its shot. A blow that finds a person hits as the test says (hitCheck), then the spear of Shamap kills
 // (a 0x126 only sleeps), the blowgun's dart poisons one time in two, the lit torch sets a web afire, anything else is a `strike`; a thing that is struck loses what the blow rolls (onHurtThing).
 // APPROX(115): the flight is boltPath (the original's sub_37A40 animation and its arrays are not traced), the sounds of each weapon (sub_37658), the boomerang's return flight, the reload of sub_31E67
-// and the story flags (word_3FE2D 0x90-0x92) are not done; hit_roll's result is never tested for a miss by the original's code as read (only for -1), here a miss does no harm as in Ultima VI
+// and the story flags (word_3FE2D 0x90-0x92) are not done
 int Combat::seAttack(int attacker, int weapon, int tx, int ty, bool commanded, int aimed) {
 	ObjList &al = _world.actors;
 	int ka = _world.actorObject(attacker);
@@ -966,9 +966,8 @@ int Combat::seAttack(int attacker, int weapon, int tx, int ty, bool commanded, i
 	}
 	if (maxDamage < 0)
 		maxDamage = 1;
-	int hit = -1;
-	if (tobj >= 0 && victim >= 0)
-		hit = hitCheck(attacker, victim, weapon) ? 1 : 0;
+	// hit_roll (sub_2AF13) is asked but its answer is never tested for a miss: the code of attack_with_weapon compares it only with -1 (checked by running the original, tests/test_se_original.cpp:
+	// a roll of 0 still strikes), so every blow that reaches a person or thing lands
 	auto place = [&](int obj, int x, int y) { // sub_1C246: a thing is put down on a square
 		World::Obj &o = _world.objects[obj];
 		o.status = (uint8_t)((o.status & ~ObjRecord::LOCATION_MASK) | 0x01);
@@ -1053,12 +1052,7 @@ int Combat::seAttack(int attacker, int weapon, int tx, int ty, bool commanded, i
 			break;
 		}
 	}
-	if (hit == -1) { // nobody was aimed at: whoever stands where the missile came down is
-		hit = 1;
-		if (tobj >= 0 && victim >= 0)
-			hit = hitCheck(attacker, victim, weapon) ? 1 : 0;
-	}
-	if (tobj < 0 || hit == 0 || victim == attacker)
+	if (tobj < 0 || victim == attacker)
 		return 0;
 	if (victim < 0) { // a thing
 		if (ttype == 0x11 && weapon == 0xD1) {
