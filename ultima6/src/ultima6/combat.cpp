@@ -786,9 +786,9 @@ bool Combat::applyDamage(int attacker, int defender, int damage) {
 		a.hp[defender] = 255; // hurt_target: sub_2810D keeps these whole
 		return false;
 	}
-	if (_world.game == GameId::SavageEmpire && defender < 0x100) { // hit_flash (sub_2A181), called first by hurt_target: whoever is hit is noticed (movement flag 8) and a sleeper (not a 0x126) wakes and takes its own picture
+	if (_world.game != GameId::MartianDreams && defender < 0x100) { // hit_flash (sub_2A181) of Savage Empire, wake_sleeper (sub_2C20F) of Ultima VI: whoever is hit is noticed (movement flag 8) and a sleeper (Savage Empire: not a 0x126) wakes and takes its own picture
 		a.movementFlags[defender] |= 8;
-		if ((a.status[defender] & 4) && (a.baseObjFrame[defender] & 0x3FF) != 0x126) {
+		if ((a.status[defender] & 4) && (_world.game != GameId::SavageEmpire || (a.baseObjFrame[defender] & 0x3FF) != 0x126)) {
 			a.status[defender] &= 0xFB;
 			_world.objects[kd].type = a.baseObjFrame[defender] & 0x3FF;
 			_world.objects[kd].frame = (uint8_t)(a.baseObjFrame[defender] >> 10);

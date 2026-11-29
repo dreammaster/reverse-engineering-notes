@@ -45,6 +45,9 @@ public:
 			Cpu8086 &c = const_cast<Cpu8086 &>(cc);
 			if (tracing)
 				executed.push_back(Cpu8086::linear(c.cs, c.ip));
+			auto wt = _watch.find(Cpu8086::linear(c.cs, c.ip));
+			if (wt != _watch.end())
+				wt->second(c);
 			auto it = _stubs.find(Cpu8086::linear(c.cs, c.ip));
 			if (it == _stubs.end())
 				return;
@@ -85,6 +88,12 @@ public:
 		uint16_t seg, off;
 		segOff(flat, seg, off);
 		_stubs[Cpu8086::linear(seg, off)] = {argBytes, std::move(f)};
+	}
+	/** `f` is run each time the routine at `flat` is entered (it does not replace it). */
+	void watch(uint32_t flat, std::function<void(Cpu8086 &)> f) {
+		uint16_t seg, off;
+		segOff(flat, seg, off);
+		_watch[Cpu8086::linear(seg, off)] = std::move(f);
 	}
 	/** Calls a far routine with its arguments in the order of its own frame (arg_0 first) and runs until it returns. */
 	bool call(uint32_t flat, std::initializer_list<uint16_t> argsLastFirst, uint64_t maxSteps = 2000000) {
@@ -127,6 +136,7 @@ private:
 		std::function<void(Cpu8086 &)> run;
 	};
 	std::map<uint32_t, Stub> _stubs;
+	std::map<uint32_t, std::function<void(Cpu8086 &)>> _watch;
 	std::vector<uint8_t> _pristine;
 };
 
