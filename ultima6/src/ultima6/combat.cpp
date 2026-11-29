@@ -964,6 +964,8 @@ int Combat::seAttack(int attacker, int weapon, int tx, int ty, bool commanded, i
 		const CreatureStats *own = stats(weapon);
 		maxDamage = own ? own->dmg : 1;
 	}
+	if (charged)
+		maxDamage = 0x28; // weapon_attack_value: the black staff charged (quality 1) does 40
 	if (maxDamage < 0)
 		maxDamage = 1;
 	// hit_roll (sub_2AF13) is asked but its answer is never tested for a miss: the code of attack_with_weapon compares it only with -1 (checked by running the original, tests/test_se_original.cpp:

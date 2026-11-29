@@ -95,6 +95,9 @@ public:
 	int seLight() const { // the light of Savage Empire (byte_42253)
 		return _seLight;
 	}
+	bool takesItem(int container, int item) const { // whether a container takes a thing (dropRecipient: container_takes_item in Savage Empire), for the tests
+		return dropRecipient(container, item);
+	}
 	int seSong() const {
 		return _seSong;
 	}
