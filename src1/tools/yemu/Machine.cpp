@@ -540,6 +540,12 @@ void Machine::runLoop(const std::function<bool()> &done) {
 			else
 				log += std::string(b) + "\n";
 		}
+		if (_waiting && ((((uint32_t)(uint16_t)(cpu.s[CS] - (uint16_t)(currentPsp + 0x10))) << 4) + cpu.ip == _waitTarget || (_waitLimit && cpu.instructions >= _waitLimit))) {
+			_waiting = false;                                    // the waited-for place was reached: the rest of the script runs from now
+			const uint64_t shift = cpu.instructions - _waitSince;
+			for (size_t i = _scriptPos; i < _script.size(); i++)
+				_script[i].at += shift;
+		}
 		const uint32_t ctx684 = ctxSegment ? Cpu::lin(ctxSegment, 0x684) : 0;
 		const uint8_t before684 = ctx684 ? mem[ctx684] : 0;
 		if (!cpu.step()) {
@@ -694,6 +700,12 @@ void Machine::deliverStep(const ScriptStep &st) {
 	case ScriptStep::Quit:
 		quit = true;
 		break;
+	case ScriptStep::WaitPc: // a = image offset to wait for, b = limit in seconds (0 = none): the steps after this one are held back until then
+		_waiting = true;
+		_waitTarget = (uint32_t)st.a;
+		_waitSince = cpu.instructions;
+		_waitLimit = st.b > 0 ? cpu.instructions + (uint64_t)st.b * kInstrPerSecond : 0;
+		break;
 	case ScriptStep::Peek: { // a = paragraph offset of the program's data segment in its image, b = offset in it, c = length
 		const uint16_t seg = st.a == 0x7FFF ? ctxSegment : (uint16_t)(currentPsp + 0x10 + st.a);   // paragraph 7FFF: the video context block (ES of the programs)
 		printf("peek %s:", st.name.c_str());
@@ -710,7 +722,7 @@ void Machine::deliverStep(const ScriptStep &st) {
 void Machine::pump() {
 	if (cpu.instructions >= _nextTick)
 		deliverTick();
-	while (_scriptPos < _script.size() && _script[_scriptPos].at <= cpu.instructions) {
+	while (!_waiting && _scriptPos < _script.size() && _script[_scriptPos].at <= cpu.instructions) {
 		const ScriptStep st = _script[_scriptPos++];
 		deliverStep(st);
 	}

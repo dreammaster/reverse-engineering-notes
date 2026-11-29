@@ -19,7 +19,7 @@ namespace Yemu {
 
 struct ScriptStep {
 	uint64_t at;                 // absolute instruction count
-	enum Kind { Key, MouseMove, MouseTo, MouseDown, MouseUp, Shot, Quit, Peek } kind;
+	enum Kind { Key, MouseMove, MouseTo, MouseDown, MouseUp, Shot, Quit, Peek, WaitPc } kind;
 	int a, b, c;
 	std::string name;
 };
@@ -113,6 +113,9 @@ private:
 	uint8_t _buttons;
 	uint64_t _nextTick;
 	size_t _scriptPos;
+	bool _waiting = false;                                  // a waitpc step is holding the script back
+	uint32_t _waitTarget = 0;
+	uint64_t _waitSince = 0, _waitLimit = 0;
 	std::map<std::string, int> _unhandled;
 	std::vector<uint8_t> _font8, _font14;
 
