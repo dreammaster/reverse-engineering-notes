@@ -92,6 +92,9 @@ public:
 	 * (sub_371A0) crossfades to it over 60 ticks. The original calls music_choose when a game starts or is loaded (sub_14FF5, sub_160A2), when the party changes level or place (climb_between_levels,
 	 * sub_1983B, sub_252BB, sub_25433) and at the end of the story scenes, so combat starts no song of its own. APPROX(107): a change of level is every place the original calls it from.
 	 */
+	void partyHazardsForTest() { // partyHazards for the tests
+		partyHazards();
+	}
 	void decayForTest() { // actorStatusDecay for the tests
 		actorStatusDecay();
 	}

@@ -624,6 +624,8 @@ void Game::partyHazards() {
 					vanished = "cloak";
 			}
 			if (vanished) {
+				if (t.type == 0x102 && k >= 0)
+					_world.objects[k].status &= 0xFD; // the vanished ring of invisibility makes its wearer seen
 				_world.deleteObject(i);
 				sfx(0xC); // advance_time 135AD
 				message(std::string("A ") + vanished + " has vanished!\n");
