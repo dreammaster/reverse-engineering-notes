@@ -113,9 +113,11 @@ public:
 	/** sub_2A6AD (Savage Empire's kill_actor) and the like: the actor dies, whatever may protect it from blows. */
 	void die(int actor);
 
+	/** sub_2AF13 / sub_1A0E5: whether a blow of `weapon` by `attacker` hits `defender`. */
+	bool hitCheck(int attacker, int defender, int weapon);
+
 private:
 	bool seLostAt(int z, int x, int y) const;                          // sub_2F4CD: a thing that lands there is lost (water, a pit, an empty square of a hole)
-	bool hitCheck(int attacker, int defender, int weapon);
 	void dieInner(int actor);
 	int roll(int lo, int hi) {
 		return lo + _rng.next() % (hi - lo + 1);

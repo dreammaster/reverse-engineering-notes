@@ -191,6 +191,10 @@ void Game::attackAt(int tx, int ty) {
 		seAttackCommand(attacker, weapon, tx, ty);
 		done = true;
 	}
+	if (mdGame && !done) { // weapon_ammo_spend and attack_with_weapon (ray_gun_setting): the same
+		mdAttackCommand(attacker, weapon, tx, ty);
+		done = true;
+	}
 	if (!done) {
 		_world.objectsAt(tx, ty, z, here);
 		for (int i : here)

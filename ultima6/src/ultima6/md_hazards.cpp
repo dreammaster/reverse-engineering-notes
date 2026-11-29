@@ -724,7 +724,7 @@ bool Game::mdWorktypeInner(int actor) {
 		int weapon = _combat.weaponType(actor, d), range = Combat::rangeOf(weapon);
 		if (Combat::distance(std::abs(tx - o.x), std::abs(ty - o.y)) <= range && d < 8) {
 			if (d <= 1 || _creatures.lineOfFire(actor, tx, ty, range)) {
-				_combat.attackWith(actor, t, weapon, false);
+				mdAttack(actor, weapon, tx, ty, t);
 				_world.spendMoves(actor, 10);
 				return true;
 			}
@@ -897,7 +897,7 @@ bool Game::mdWorktypeInner(int actor) {
 			return false;
 		if (d <= bestRange) {
 			if (d <= 1 || _creatures.lineOfFire(actor, tx, ty, bestRange)) {
-				_combat.attackWith(actor, t, _world.objects[best].type, false);
+				mdAttack(actor, _world.objects[best].type, tx, ty, t);
 				_world.spendMoves(actor, 10);
 				return true;
 			}
@@ -925,7 +925,7 @@ bool Game::mdWorktypeInner(int actor) {
 		int gx = tx, gy = ty;
 		if (d < 8 && Combat::distance(std::abs(tx - o.x), std::abs(ty - o.y)) <= range) {
 			if (d <= 1 || _creatures.lineOfFire(actor, tx, ty, range)) {
-				_combat.attackWith(actor, t, weapon, false);
+				mdAttack(actor, weapon, tx, ty, t);
 				_world.spendMoves(actor, 10);
 				return true;
 			}
@@ -1797,6 +1797,337 @@ int Game::mdTargetStrongest(int actor) const {
 		}
 	}
 	return best;
+}
+
+} // namespace Ultima6
+} // namespace Ultima6
+
+namespace Ultima6 {
+namespace Ultima6 {
+
+// Martian Dreams' attack_with_weapon (named ray_gun_setting in the IDB, sub_1A6xx) with the flight and leavings of sub_18CDC (the table at ds:0C72 ff. of sub_201AF): `weapon` (a type; the
+// attacker's own for bare hands) at the square (tx, ty): 2 out of range, 1 no ammunition (or charges), else 0. The bow 0x30 and the guns 0x2F, 0x29, 0x2A, 0x2E, 0x2C, 0x2B want their cartridges
+// (0x3F, 0x39, 0x39, 0x3C, 0x3B, 0x3A: nothing is done without them); the thrown stacks 0x81 and 0x105 want something in their quantity; the weapon 0x2D and the ray guns 0xF0 / 0xF1 are set by the quality
+// (below 2 the bolt, not 1 the ray; the 0x2D's bolt takes a cartridge 0x3B and its ray a 0x3A, a ray gun a charge for the bolt and four for the ray). The bolt is a missile from more than a square off or
+// when the weapon is one of 0x29-0x30, 0x81, 0x105, 0xF0, 0xF1, 0x28; it uses up its cartridge (a charge, or the thrown stack's count) and flies as far as World::boltPath lets it; a weapon that
+// is not in the table (a knife, an axe) thrown from afar lands where it came down (lost over water) and the next of the kind in the pack takes its place in the hand. The hit test is the
+// original's (not for the thrown stacks); a miss makes the sound 3. What a hit does: the freeze ray (0xF1) freezes water (a 0xA0 of frame 1) and paralyses the creatures of the classes with the
+// bits 0x4000 or 0x80 (the second, alone, also hurts), the thrown stacks show what is hidden (a 0x91 becomes a 0x16C, the status bit 2 goes) or, with nothing in their quality, hurt the things
+// of the classes with the bit 0x80 (not 0x4000) past the armour; the 0x28 charms ("%s charmed!": the side saved, the good side taken, the object status 4); anything else is a blow cut by the
+// armour (mdStrike) or a thing worn down (mdHitThing). The ray (mdRayShot) costs its cartridge 0x3A or four charges.
+// APPROX(116): the kinds of damage (1: the freeze ray's, 3: the gun 0xF0's) are the plain blow (`damage_person`'s kinds are not read), a blow that fails to hurt a creature does not wake it by `sub_19088`
+// except where it is the weapon's own effect, the lost-square test `sub_15B65` is Ultima VI's, the weapon 0x139 (`ranged_attack`), byte_401B4 and the story flags are not done
+int Game::mdAttack(int attacker, int weapon, int tx, int ty, int aimed) {
+	ObjList &al = _world.actors;
+	int ka = _world.actorObject(attacker);
+	if (ka < 0)
+		return 0;
+	const int ax = _world.objects[ka].x, ay = _world.objects[ka].y, az = _world.objects[ka].z;
+	int widx = -1;
+	{
+		std::vector<int> inv;
+		_world.inventory(attacker, inv, false);
+		for (int i : inv)
+			if (_world.objects[i].type == weapon && _world.objects[i].location() == ObjRecord::READIED) {
+				widx = i;
+				break;
+			}
+	}
+	auto have = [&](int type) {
+		std::vector<int> inv;
+		_world.inventory(attacker, inv);
+		int n = 0;
+		for (int i : inv)
+			if (_world.objects[i].type == type && !_world.objects[i].deleted)
+				n += _world.quantityOf(_world.objects[i]);
+		return n;
+	};
+	const int dist = Combat::distance(std::abs(tx - ax), std::abs(ty - ay));
+	if (dist > Combat::rangeOf(weapon))
+		return 2;
+	if ((weapon == 0x2F || weapon == 0x29 || weapon == 0x2A || weapon == 0x2E || weapon == 0x2C || weapon == 0x2B) && have(Combat::mdAmmo(weapon)) == 0)
+		return 1;
+	if ((weapon == 0x81 || weapon == 0x105) && widx >= 0 && _world.objects[widx].quantity == 0)
+		return 1;
+	const int quality = widx >= 0 ? _world.objects[widx].quality : 0;
+	bool bolt = true, ray = false;
+	int kind = 0;
+	if (weapon == 0xF0 || weapon == 0xF1 || weapon == 0x2D) {
+		bolt = quality < 2;
+		ray = quality != 1;
+		if (weapon == 0x2D) {
+			if (bolt && have(0x3B) == 0)
+				bolt = false;
+			if (ray && have(0x3A) == 0)
+				ray = false;
+		} else {
+			int charges = widx >= 0 ? _world.objects[widx].quantity : 0;
+			if (charges == 0)
+				return 1;
+			if ((bolt ? 1 : 0) + (ray ? 4 : 0) > charges)
+				ray = false;
+		}
+		if (!bolt && !ray)
+			return 1;
+	} else if (weapon == 0x2B) {
+		bolt = false;
+		ray = true;
+	}
+	kind = weapon == 0xF0 ? 3 : weapon == 0xF1 ? 1 : 0;
+	(void)kind; // (APPROX(116): the kinds are not told apart)
+	int victim = -1;
+	int tobj = _combat.seTargetObject(attacker, tx, ty, victim);
+	if (aimed >= 0 && aimed != victim && _world.actorObject(aimed) >= 0) {
+		int ko = _world.actorObject(aimed);
+		if (_world.objects[ko].x == tx && _world.objects[ko].y == ty) {
+			victim = aimed;
+			tobj = ko;
+		}
+	}
+	auto wake = [&](int actor) { // sub_19088: a sleeper wakes and takes its own picture
+		if (actor < 0 || actor >= 0x100)
+			return;
+		if (al.status[actor] & 4) {
+			al.status[actor] &= 0xFB;
+			int k = _world.actorObject(actor);
+			if (k >= 0) {
+				_world.objects[k].type = al.baseObjFrame[actor] & 0x3FF;
+				_world.objects[k].frame = (uint8_t)(al.baseObjFrame[actor] >> 10);
+			}
+		}
+	};
+	if (bolt) {
+		bool missile = dist > 1;
+		for (int m : {0x29, 0x2A, 0x2B, 0x2C, 0x2D, 0x2E, 0x2F, 0x30, 0x81, 0x105, 0xF0, 0xF1, 0x28})
+			missile |= weapon == m;
+		int dmg = Combat::weaponDamageOf(weapon);
+		if (dmg < 0) {
+			const CreatureStats *own = Combat::stats(weapon);
+			dmg = own ? own->dmg : 1;
+		}
+		if (dmg < 0)
+			dmg = 1;
+		const bool thrownStack = weapon == 0x81 || weapon == 0x105;
+		int hit = -1;
+		if (tobj >= 0 && victim >= 0 && !thrownStack)
+			hit = _combat.hitCheck(attacker, victim, weapon) ? 1 : 0;
+		int lx = tx, ly = ty;
+		if (missile) { // sub_18CDC
+			std::vector<std::pair<int, int>> path;
+			if (!_world.boltPath(az, ax, ay, tx, ty, Combat::rangeOf(weapon), path)) {
+				lx = path.empty() ? ax : path.back().first;
+				ly = path.empty() ? ay : path.back().second;
+				tobj = _combat.seTargetObject(attacker, lx, ly, victim);
+			}
+			int code;
+			switch (weapon) { // sub_201AF's last column: the ammunition (a type), -2 a count in the quantity, -3 none, -1 not in the table
+			case 0x29:
+			case 0x2A:
+				code = 0x39;
+				break;
+			case 0x2C:
+			case 0x2D:
+				code = 0x3B;
+				break;
+			case 0x2E:
+				code = 0x3C;
+				break;
+			case 0x2F:
+				code = 0x3F;
+				break;
+			case 0x30:
+				code = 0x40;
+				break;
+			case 0xF0:
+			case 0xF1:
+			case 0x81:
+			case 0x105:
+				code = -2;
+				break;
+			case 0x28:
+			case 0x139:
+			case 0x16E:
+			case 0x182:
+			case 0x16C:
+			case 0x180:
+				code = -3;
+				break;
+			default:
+				code = -1;
+			}
+			if (code >= 0) {
+				_world.removeFromInventory(attacker, code, 0, 1);
+			} else if (code == -2) {
+				if (widx >= 0 && _world.objects[widx].quantity > 0)
+					--_world.objects[widx].quantity;
+			} else if (code == -1 && dist > 1 && widx >= 0) { // thrown from afar: it lands, the next of the kind takes its place in the hand
+				int spare = -1;
+				std::vector<int> inv;
+				_world.inventory(attacker, inv, false);
+				for (int i : inv)
+					if (_world.objects[i].type == weapon && _world.objects[i].location() != ObjRecord::READIED && !_world.objects[i].deleted) {
+						spare = i;
+						break;
+					}
+				if (spare >= 0) {
+					if (_world.isStackable(weapon) && _world.objects[spare].quantity > 1)
+						--_world.objects[spare].quantity;
+					else
+						_world.deleteObject(spare);
+					int fresh = _world.addToInventory(attacker, weapon, 0, 1);
+					if (fresh >= 0)
+						_world.objects[fresh].status = (uint8_t)((_world.objects[fresh].status & ~ObjRecord::LOCATION_MASK) | ObjRecord::READIED);
+				}
+				int tile = _world.map.tile(az, lx, ly);
+				uint8_t f1 = _world.flags.flags1[tile & (TileFlags::TILES - 1)];
+				std::vector<int> there;
+				_world.objectsAt(lx, ly, az, there);
+				if (((f1 & 1) && (f1 & 2)) && there.empty()) {
+					_world.deleteObject(widx); // (APPROX(116): sub_15B65)
+				} else {
+					World::Obj &d = _world.objects[widx];
+					d.status = (uint8_t)((d.status & ~ObjRecord::LOCATION_MASK) | 0x01);
+					d.parent = -1;
+					d.x = (uint16_t)lx;
+					d.y = (uint16_t)ly;
+					d.z = (uint8_t)az;
+					_world.addToMap(widx);
+				}
+				widx = -1;
+			}
+		}
+		if (hit == -1) {
+			hit = 1;
+			if (tobj >= 0 && victim >= 0 && !thrownStack)
+				hit = _combat.hitCheck(attacker, victim, weapon) ? 1 : 0;
+		}
+		if (hit == 0)
+			mdSfx(3);
+		if (hit != 0 && tobj >= 0 && victim != attacker) {
+			const int ttype = _world.objects[tobj].type;
+			auto classFlags = [&](int obj, int &idx) {
+				idx = MovementClasses::classOf(_world.objects[obj].type);
+				return idx >= 0 ? MovementClasses::flags(idx) : 0;
+			};
+			auto blow = [&]() { // armour_cut_damage on a person or a thing that can be struck
+				if (victim >= 0)
+					mdStrike(attacker, victim, dmg);
+				else if (_world.objects[tobj].quantity != 0 && (ttype == 0xB3 || ttype == 0x184 || ttype == 0x133 || ttype == 0x12C || ttype == 0xD9))
+					mdHitThing(attacker, tobj, weapon, dmg <= 1 ? 1 : seRoll(1, dmg));
+			};
+			if (weapon == 0xF1) {
+				if (victim < 0 && ttype == 0xA0 && _world.objects[tobj].frame == 1) {
+					message("The water freezes.\n");
+					_world.objects[tobj].frame = 3;
+				} else {
+					int idx;
+					int cf = victim >= 0 ? classFlags(tobj, idx) : 0;
+					if (victim >= 0 && idx >= 0 && ((cf & 0x4000) || (cf & 0x80))) {
+						al.status[victim] |= 2;
+						message("`" + mdMemberName(victim) + " paralyzed!\n");
+						if ((cf & 0x80) && !(cf & 0x4000))
+							mdStrike(attacker, victim, dmg);
+						else
+							wake(victim);
+					} else {
+						message("It has no effect.\n");
+					}
+				}
+			} else if (thrownStack) {
+				if (widx >= 0 && _world.objects[widx].quality != 0) {
+					if (victim >= 0 && ttype == 0x91) {
+						_world.objects[tobj].type = 0x16C;
+						message("`" + mdMemberName(victim) + " becomes visible!\n");
+					} else if (victim >= 0 && (_world.objects[tobj].status & 2)) {
+						_world.objects[tobj].status &= 0xFD;
+						message("`" + mdMemberName(victim) + " becomes visible!\n");
+					} else {
+						message("It has no effect.\n");
+					}
+				} else {
+					int idx;
+					int cf = classFlags(tobj, idx);
+					if (idx != 0 && idx > 0 && !(cf & 0x4000) && (cf & 0x80))
+						blow();
+					else
+						message("It has no effect.\n");
+				}
+			} else if (weapon == 0x28) {
+				if (victim >= 0 && (al.status[victim] & 0x60) != 0x40) {
+					wake(victim);
+					al.movementFlags[victim] = (uint8_t)((al.movementFlags[victim] & 0x9F) | (al.status[victim] & 0x60));
+					al.status[victim] = (uint8_t)((al.status[victim] & 0x9F) | 0x40);
+					_world.objects[tobj].status |= 4;
+					message(mdMemberName(victim) + " charmed!\n");
+				}
+			} else {
+				blow();
+			}
+		}
+	}
+	if (ray) {
+		mdRayShot(attacker, weapon, tx, ty); // ray_gun_fire
+		if (weapon == 0x2B || weapon == 0x2D)
+			_world.removeFromInventory(attacker, 0x3A, 0, 1);
+		else if (widx >= 0 && _world.objects[widx].quantity >= 4)
+			_world.objects[widx].quantity = (uint8_t)(_world.objects[widx].quantity - 4);
+	}
+	return 0;
+}
+
+// weapon_ammo_spend's target and blow (after the ammunition has been looked at): the square is named (a person or thing "%s.", "pass." for oneself, an empty one "nothing!" when it is black, else
+// its ground with its article), a line follows, and the blow: "Out of range!" and the tone 5 when it is too far
+void Game::mdAttackCommand(int attacker, int weapon, int tx, int ty) {
+	int ka = _world.actorObject(attacker);
+	if (ka < 0)
+		return;
+	const World::Obj &me = _world.objects[ka];
+	if (weapon == 0x2D) { // the settings of the weapon 0x2D: out of cartridges for the bolt (setting below 2) and for the ray (setting not 1)
+		int q = 0, c3b = 0, c3a = 0;
+		std::vector<int> inv;
+		_world.inventory(attacker, inv);
+		for (int i : inv) {
+			const World::Obj &o = _world.objects[i];
+			if (o.deleted)
+				continue;
+			if (o.type == 0x2D && o.location() == ObjRecord::READIED)
+				q = o.quality;
+			c3b += o.type == 0x3B ? _world.quantityOf(o) : 0;
+			c3a += o.type == 0x3A ? _world.quantityOf(o) : 0;
+		}
+		if ((c3b == 0 || q == 2) && (c3a == 0 || q == 1)) {
+			message("Out of ammunition!\n");
+			mdSfx(5);
+			return;
+		}
+	}
+	int victim = -1;
+	int tobj = _combat.seTargetObject(attacker, tx, ty, victim);
+	if (me.x == tx && me.y == ty) {
+		message("pass.\n");
+		return;
+	}
+	if (victim >= 0) {
+		message(_combat.nameOf(victim) + ".\n");
+	} else if (tobj >= 0) {
+		message(Describe::object(_world, _world.objects[tobj]) + ".\n");
+	} else {
+		ViewGrid view;
+		ViewBuilder builder(_world);
+		builder.build(x, y, z, mdLight(), view);
+		int cx = tx - x + 5, cy = ty - y + 5;
+		bool dark = cx < 0 || cx > 10 || cy < 0 || cy > 10 || view.tile[cy][cx] == ViewGrid::UNSEEN || view.tile[cy][cx] == ViewGrid::DARK;
+		message(dark ? "nothing!\n" : mdGroundName(tx, ty) + ".\n");
+	}
+	message("\n");
+	int rc = mdAttack(attacker, weapon, tx, ty);
+	if (rc == 2) {
+		message("Out of range!\n");
+		sfx(5);
+	} else if (rc == 1) {
+		message("Out of ammunition!\n");
+		sfx(5);
+	}
 }
 
 } // namespace Ultima6

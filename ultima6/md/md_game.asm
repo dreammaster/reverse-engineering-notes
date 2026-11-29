@@ -13981,7 +13981,7 @@ sub_15AC5       endp
 
 ; Attributes: bp-based frame
 
-sub_15B65       proc far                ; CODE XREF: sub_15BFE+2A3↓p
+thing_lost_at   proc far                ; CODE XREF: sub_15BFE+2A3↓p
                                         ; cmd_move+3FB↓p ...
 
 var_2           = word ptr -2
@@ -14016,7 +14016,7 @@ arg_2           = word ptr  8
                 jmp     short loc_15BE9
 ; ---------------------------------------------------------------------------
 
-loc_15BA8:                              ; CODE XREF: sub_15B65+88↓j
+loc_15BA8:                              ; CODE XREF: thing_lost_at+88↓j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx-633Ch]
@@ -14039,14 +14039,14 @@ loc_15BA8:                              ; CODE XREF: sub_15B65+88↓j
                 test    byte ptr es:[bx+di], 4
                 jz      short loc_15BE4
 
-loc_15BE2:                              ; CODE XREF: sub_15B65+75↑j
+loc_15BE2:                              ; CODE XREF: thing_lost_at+75↑j
                 jmp     short loc_15BF4
 ; ---------------------------------------------------------------------------
 
-loc_15BE4:                              ; CODE XREF: sub_15B65+7B↑j
+loc_15BE4:                              ; CODE XREF: thing_lost_at+7B↑j
                 call    sub_2B3BA
 
-loc_15BE9:                              ; CODE XREF: sub_15B65+41↑j
+loc_15BE9:                              ; CODE XREF: thing_lost_at+41↑j
                 mov     si, ax
                 or      si, si
                 jge     short loc_15BA8
@@ -14054,17 +14054,17 @@ loc_15BE9:                              ; CODE XREF: sub_15B65+41↑j
                 jmp     short loc_15BF6
 ; ---------------------------------------------------------------------------
 
-loc_15BF4:                              ; CODE XREF: sub_15B65+2B↑j
-                                        ; sub_15B65+30↑j ...
+loc_15BF4:                              ; CODE XREF: thing_lost_at+2B↑j
+                                        ; thing_lost_at+30↑j ...
                 xor     ax, ax
 
-loc_15BF6:                              ; CODE XREF: sub_15B65+8D↑j
+loc_15BF6:                              ; CODE XREF: thing_lost_at+8D↑j
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf    4
-sub_15B65       endp
+thing_lost_at   endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -14389,7 +14389,7 @@ loc_15E9A:                              ; CODE XREF: sub_15BFE+297↑j
                 push    [bp+var_2]
                 push    [bp+var_4]
                 push    cs
-                call    near ptr sub_15B65
+                call    near ptr thing_lost_at
                 or      ax, ax
                 jnz     short loc_15EAB
                 jmp     loc_15FB1
@@ -16777,7 +16777,7 @@ loc_171FF:                              ; CODE XREF: cmd_move+36D↑j
                 push    [bp+var_6]
                 push    dx
                 push    cs
-                call    near ptr sub_15B65
+                call    near ptr thing_lost_at
                 or      ax, ax
                 jnz     short loc_1724A
                 jmp     loc_172DE
@@ -18216,7 +18216,7 @@ sub_17D85       endp
 
 ; Attributes: bp-based frame
 
-sub_17E0B       proc far                ; CODE XREF: ray_gun_setting+2F5↓p
+sub_17E0B       proc far                ; CODE XREF: attack_with_weapon+2F5↓p
                                         ; pick_fighter_target+1B3↓p ...
 
 arg_0           = word ptr  6
@@ -19011,7 +19011,7 @@ loc_18399:                              ; CODE XREF: max_hit_points+19↑j
                 mov     ax, [bx-633Ch]
                 and     ax, 3FFh
                 push    ax
-                call    sub_2649A
+                call    creature_class_index
                 mov     [bp+var_2], ax
                 mov     ax, seg seg058
                 mov     bx, [bp+var_2]
@@ -19115,7 +19115,7 @@ loc_18428:                              ; CODE XREF: sub_183D1+2B↑j
 
 loc_18459:                              ; CODE XREF: sub_183D1+5B↑j
                 push    di
-                call    sub_2649A
+                call    creature_class_index
                 mov     [bp+var_2], ax
                 or      ax, ax
                 jge     short loc_1846B
@@ -19671,7 +19671,7 @@ actor_sees      endp
 
 ; Attributes: bp-based frame
 
-sub_188F1       proc far                ; CODE XREF: weapon_ammo_spend+25D↓p
+sub_188F1       proc far                ; CODE XREF: attack_target_with_weapon+25D↓p
                                         ; sub_1E453+B72↓P ...
 
 var_4           = word ptr -4
@@ -19803,7 +19803,7 @@ sub_188F1       endp
 
 ; Attributes: bp-based frame
 
-sub_189D2       proc far                ; CODE XREF: armour_cut_damage+7F↓p
+armour_worn_total proc far              ; CODE XREF: armour_cut_damage+7F↓p
 
 arg_0           = word ptr  6
 
@@ -19817,7 +19817,7 @@ arg_0           = word ptr  6
                 jmp     short loc_189FE
 ; ---------------------------------------------------------------------------
 
-loc_189E3:                              ; CODE XREF: sub_189D2+30↓j
+loc_189E3:                              ; CODE XREF: armour_worn_total+30↓j
                 mov     al, [si+3266h]
                 mov     ah, 0
                 and     ax, 18h
@@ -19827,10 +19827,10 @@ loc_189E3:                              ; CODE XREF: sub_189D2+30↓j
                 call    sub_20174
                 add     di, ax
 
-loc_189F9:                              ; CODE XREF: sub_189D2+1D↑j
+loc_189F9:                              ; CODE XREF: armour_worn_total+1D↑j
                 call    container_next
 
-loc_189FE:                              ; CODE XREF: sub_189D2+F↑j
+loc_189FE:                              ; CODE XREF: armour_worn_total+F↑j
                 mov     si, ax
                 or      si, si
                 jge     short loc_189E3
@@ -19839,7 +19839,7 @@ loc_189FE:                              ; CODE XREF: sub_189D2+F↑j
                 pop     si
                 pop     bp
                 retf    2
-sub_189D2       endp
+armour_worn_total endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -19899,7 +19899,7 @@ line_of_fire    endp
 
 ; Attributes: bp-based frame
 
-ray_gun_fire    proc far                ; CODE XREF: ray_gun_setting+5ED↓p
+ray_gun_fire    proc far                ; CODE XREF: attack_with_weapon+5ED↓p
 
 var_4           = dword ptr -4
 arg_0           = word ptr  6
@@ -20034,7 +20034,7 @@ loc_18B5B:                              ; CODE XREF: ray_gun_fire+F2↑j
                 mov     ax, [bx-633Ch]
                 and     ax, 3FFh
                 push    ax
-                call    sub_2649A
+                call    creature_class_index
                 mov     di, ax
                 or      ax, ax
                 jge     short loc_18B79
@@ -20101,7 +20101,7 @@ loc_18C03:                              ; CODE XREF: ray_gun_fire+178↑j
                                         ; ray_gun_fire+187↑j
                 les     bx, [bp+var_4]
                 push    word ptr es:[bx]
-                call    sub_19088
+                call    wake_target
                 jmp     loc_18CB4
 ; ---------------------------------------------------------------------------
 
@@ -20211,7 +20211,7 @@ ray_gun_fire    endp
 
 ; Attributes: bp-based frame
 
-sub_18CDC       proc far                ; CODE XREF: ray_gun_setting+2CD↓p
+fire_missile    proc far                ; CODE XREF: attack_with_weapon+2CD↓p
 
 var_14          = word ptr -14h
 var_12          = word ptr -12h
@@ -20240,7 +20240,7 @@ arg_6           = word ptr  0Ch
                 and     ax, 3FFh
                 mov     [bp+var_2], ax
                 push    si
-                call    sub_20136
+                call    weapon_range
                 mov     [bp+var_8], ax
                 push    [bp+var_2]
                 lea     ax, [bp+var_A]
@@ -20249,13 +20249,13 @@ arg_6           = word ptr  0Ch
                 push    ax
                 lea     ax, [bp+var_12]
                 push    ax
-                call    sub_201AF
+                call    missile_table_lookup
                 cmp     [bp+var_10], 0
                 jl      short loc_18D20
                 push    [bp+var_10]
                 call    play_sound_effect
 
-loc_18D20:                              ; CODE XREF: sub_18CDC+3A↑j
+loc_18D20:                              ; CODE XREF: fire_missile+3A↑j
                 mov     bx, [bp+arg_4]
                 mov     ax, [bx]
                 mov     [bp+var_C], ax
@@ -20272,10 +20272,10 @@ loc_18D20:                              ; CODE XREF: sub_18CDC+3A↑j
                 jmp     short loc_18D48
 ; ---------------------------------------------------------------------------
 
-loc_18D46:                              ; CODE XREF: sub_18CDC+63↑j
+loc_18D46:                              ; CODE XREF: fire_missile+63↑j
                 xor     ax, ax
 
-loc_18D48:                              ; CODE XREF: sub_18CDC+68↑j
+loc_18D48:                              ; CODE XREF: fire_missile+68↑j
                 mov     [bp+var_14], ax
                 cmp     [bp+var_A], 0
                 jnz     short loc_18D7D
@@ -20297,8 +20297,8 @@ loc_18D48:                              ; CODE XREF: sub_18CDC+68↑j
                 add     ax, dx
                 mov     [bp+var_A], ax
 
-loc_18D7D:                              ; CODE XREF: sub_18CDC+73↑j
-                                        ; sub_18CDC+78↑j
+loc_18D7D:                              ; CODE XREF: fire_missile+73↑j
+                                        ; fire_missile+78↑j
                 push    [bp+arg_6]
                 push    [bp+arg_4]
                 push    [bp+arg_2]
@@ -20318,7 +20318,7 @@ loc_18D7D:                              ; CODE XREF: sub_18CDC+73↑j
                 jmp     loc_18E9E
 ; ---------------------------------------------------------------------------
 
-loc_18DB2:                              ; CODE XREF: sub_18CDC+BD↑j
+loc_18DB2:                              ; CODE XREF: fire_missile+BD↑j
                 cmp     [bp+var_12], 0FFFEh
                 jnz     short loc_18DCD
                 mov     bx, si
@@ -20331,47 +20331,47 @@ loc_18DB2:                              ; CODE XREF: sub_18CDC+BD↑j
                 jmp     loc_18E9E
 ; ---------------------------------------------------------------------------
 
-loc_18DCD:                              ; CODE XREF: sub_18CDC+DA↑j
+loc_18DCD:                              ; CODE XREF: fire_missile+DA↑j
                 cmp     [bp+var_12], 0FFFDh
                 jnz     short loc_18DD6
                 jmp     loc_18E9E
 ; ---------------------------------------------------------------------------
 
-loc_18DD6:                              ; CODE XREF: sub_18CDC+F5↑j
+loc_18DD6:                              ; CODE XREF: fire_missile+F5↑j
                 cmp     [bp+var_14], 0
                 jnz     short loc_18DDF
                 jmp     loc_18E9E
 ; ---------------------------------------------------------------------------
 
-loc_18DDF:                              ; CODE XREF: sub_18CDC+FE↑j
+loc_18DDF:                              ; CODE XREF: fire_missile+FE↑j
                 cmp     word_4E5B8, si
                 jnz     short loc_18DEA
                 mov     di, 2
                 jmp     short loc_18E03
 ; ---------------------------------------------------------------------------
 
-loc_18DEA:                              ; CODE XREF: sub_18CDC+107↑j
+loc_18DEA:                              ; CODE XREF: fire_missile+107↑j
                 cmp     word_4E5BE, si
                 jnz     short loc_18DF5
                 mov     di, 5
                 jmp     short loc_18E03
 ; ---------------------------------------------------------------------------
 
-loc_18DF5:                              ; CODE XREF: sub_18CDC+112↑j
+loc_18DF5:                              ; CODE XREF: fire_missile+112↑j
                 cmp     word_4E5C4, si
                 jnz     short loc_18E00
                 mov     di, 8
                 jmp     short loc_18E03
 ; ---------------------------------------------------------------------------
 
-loc_18E00:                              ; CODE XREF: sub_18CDC+11D↑j
+loc_18E00:                              ; CODE XREF: fire_missile+11D↑j
                 mov     di, 0FFFFh
 
-loc_18E03:                              ; CODE XREF: sub_18CDC+10C↑j
-                                        ; sub_18CDC+117↑j ...
+loc_18E03:                              ; CODE XREF: fire_missile+10C↑j
+                                        ; fire_missile+117↑j ...
                 push    word_4B482
                 push    word_4B484
-                call    sub_15B65
+                call    thing_lost_at
                 or      ax, ax
                 jz      short loc_18E1C
                 push    si
@@ -20379,19 +20379,19 @@ loc_18E03:                              ; CODE XREF: sub_18CDC+10C↑j
                 jmp     short loc_18E2E
 ; ---------------------------------------------------------------------------
 
-loc_18E1C:                              ; CODE XREF: sub_18CDC+136↑j
+loc_18E1C:                              ; CODE XREF: fire_missile+136↑j
                 push    si
                 push    word_4B482
                 push    word_4B484
                 push    word_41130
                 call    sub_2CFE2
 
-loc_18E2E:                              ; CODE XREF: sub_18CDC+13E↑j
+loc_18E2E:                              ; CODE XREF: fire_missile+13E↑j
                 cmp     di, 0FFFFh
                 jz      short loc_18E9E
                 push    [bp+arg_6]
                 push    [bp+var_2]
-                call    sub_2BC7E
+                call    find_carried_item
                 mov     [bp+var_4], ax
                 or      ax, ax
                 jl      short loc_18E9E
@@ -20413,12 +20413,12 @@ loc_18E2E:                              ; CODE XREF: sub_18CDC+13E↑j
                 jmp     short loc_18E7B
 ; ---------------------------------------------------------------------------
 
-loc_18E73:                              ; CODE XREF: sub_18CDC+173↑j
-                                        ; sub_18CDC+17F↑j
+loc_18E73:                              ; CODE XREF: fire_missile+173↑j
+                                        ; fire_missile+17F↑j
                 push    [bp+var_4]
                 call    remove_creature
 
-loc_18E7B:                              ; CODE XREF: sub_18CDC+195↑j
+loc_18E7B:                              ; CODE XREF: fire_missile+195↑j
                 push    [bp+var_2]
                 mov     ax, 18h
                 push    ax
@@ -20433,8 +20433,8 @@ loc_18E7B:                              ; CODE XREF: sub_18CDC+195↑j
                 push    ax
                 call    sub_2232B
 
-loc_18E9E:                              ; CODE XREF: sub_18CDC+D3↑j
-                                        ; sub_18CDC+EE↑j ...
+loc_18E9E:                              ; CODE XREF: fire_missile+D3↑j
+                                        ; fire_missile+EE↑j ...
                 cmp     [bp+var_6], 0
                 jz      short loc_18EC0
                 cmp     word_4165C, 92h
@@ -20446,15 +20446,15 @@ loc_18E9E:                              ; CODE XREF: sub_18CDC+D3↑j
                 jnz     short loc_18EC0
                 mov     byte_409C2, 1
 
-loc_18EC0:                              ; CODE XREF: sub_18CDC+1C6↑j
-                                        ; sub_18CDC+1CE↑j ...
+loc_18EC0:                              ; CODE XREF: fire_missile+1C6↑j
+                                        ; fire_missile+1CE↑j ...
                 mov     ax, 1
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf    8
-sub_18CDC       endp
+fire_missile    endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -20660,7 +20660,7 @@ screen_flash    endp
 
 ; Attributes: bp-based frame
 
-sub_19088       proc far                ; CODE XREF: ray_gun_fire+1A5↑P
+wake_target     proc far                ; CODE XREF: ray_gun_fire+1A5↑P
                                         ; damage_person+B9↓p ...
 
 var_2           = word ptr -2
@@ -20678,7 +20678,7 @@ arg_0           = word ptr  6
                 jmp     loc_1914F
 ; ---------------------------------------------------------------------------
 
-loc_1909C:                              ; CODE XREF: sub_19088+F↑j
+loc_1909C:                              ; CODE XREF: wake_target+F↑j
                 mov     ax, si
                 mov     dx, 3
                 imul    dx
@@ -20714,7 +20714,7 @@ loc_1909C:                              ; CODE XREF: sub_19088+F↑j
                 jz      short loc_190FF
                 call    sub_21882
 
-loc_190FF:                              ; CODE XREF: sub_19088+70↑j
+loc_190FF:                              ; CODE XREF: wake_target+70↑j
                 call    sub_2EEA8
                 mov     ax, 102h
                 push    ax
@@ -20732,16 +20732,16 @@ loc_190FF:                              ; CODE XREF: sub_19088+70↑j
                 jmp     short loc_1912D
 ; ---------------------------------------------------------------------------
 
-loc_1912A:                              ; CODE XREF: sub_19088+9B↑j
+loc_1912A:                              ; CODE XREF: wake_target+9B↑j
                 mov     ax, 2
 
-loc_1912D:                              ; CODE XREF: sub_19088+A0↑j
+loc_1912D:                              ; CODE XREF: wake_target+A0↑j
                 push    ax
                 call    play_sound_effect
                 mov     word_40EE1, 1
 
-loc_19139:                              ; CODE XREF: sub_19088+55↑j
-                                        ; sub_19088+5B↑j ...
+loc_19139:                              ; CODE XREF: wake_target+55↑j
+                                        ; wake_target+5B↑j ...
                 cmp     si, 100h
                 jge     short loc_1914F
                 or      si, si
@@ -20751,8 +20751,8 @@ loc_19139:                              ; CODE XREF: sub_19088+55↑j
                 or      al, 8
                 mov     es:[bx+si], al
 
-loc_1914F:                              ; CODE XREF: sub_19088+11↑j
-                                        ; sub_19088+B5↑j ...
+loc_1914F:                              ; CODE XREF: wake_target+11↑j
+                                        ; wake_target+B5↑j ...
                 cmp     si, 100h
                 jge     short loc_19185
                 or      si, si
@@ -20772,15 +20772,15 @@ loc_1914F:                              ; CODE XREF: sub_19088+11↑j
                 mov     [bx-633Ch], ax
                 mov     word_40EE1, 1
 
-loc_19185:                              ; CODE XREF: sub_19088+CB↑j
-                                        ; sub_19088+CF↑j ...
+loc_19185:                              ; CODE XREF: wake_target+CB↑j
+                                        ; wake_target+CF↑j ...
                 mov     word_4016A, 1
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf    2
-sub_19088       endp
+wake_target     endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -21084,7 +21084,7 @@ loc_193EC:                              ; CODE XREF: actor_dies+C0↑j
 loc_193F6:                              ; CODE XREF: actor_dies+F1↑j
                 mov     ax, 16Ah
                 push    ax
-                call    sub_2649A
+                call    creature_class_index
                 mov     [bp+var_2], ax
                 mov     di, 0C0h
                 jmp     loc_19518
@@ -21540,7 +21540,7 @@ loc_197A3:                              ; CODE XREF: actor_dies+434↑j
 
 loc_197B0:                              ; CODE XREF: actor_dies+4A6↑j
                 push    [bp+var_8]
-                call    sub_2649A
+                call    creature_class_index
                 mov     [bp+var_2], ax
                 test    byte ptr [si+6CBAh], 20h
                 jnz     short loc_197C5
@@ -21974,13 +21974,13 @@ loc_19B15:                              ; CODE XREF: damage_person+9C↑j
 
 loc_19B1C:                              ; CODE XREF: damage_person+A3↑j
                 push    di
-                call    sub_2649A
+                call    creature_class_index
                 mov     [bp+var_A], ax
                 cmp     [bp+arg_0], 1
                 jnz     short loc_19B32
                 push    si
                 push    cs
-                call    near ptr sub_19088
+                call    near ptr wake_target
                 jmp     short loc_19B37
 ; ---------------------------------------------------------------------------
 
@@ -22302,7 +22302,7 @@ loc_19D82:                              ; CODE XREF: damage_person+2FF↑j
 def_19D73:                              ; CODE XREF: damage_person+2FB↑j
                                         ; damage_person+30C↑j
                 push    di              ; jumptable 00019D73 default case
-                call    sub_2649A
+                call    creature_class_index
                 shl     ax, 1
                 mov     dx, seg seg058
                 mov     bx, ax
@@ -22468,7 +22468,7 @@ loc_19ED1:                              ; CODE XREF: damage_person+448↑j
                 jnz     short loc_19EDE
                 push    si
                 push    cs
-                call    near ptr sub_19088
+                call    near ptr wake_target
                 jmp     short loc_19EE3
 ; ---------------------------------------------------------------------------
 
@@ -22726,8 +22726,8 @@ jpt_19D73       dw offset loc_19D78     ; DATA XREF: damage_person+2FF↑r
 
 ; Attributes: bp-based frame
 
-sub_1A0E5       proc far                ; CODE XREF: ray_gun_setting+2B2↓p
-                                        ; ray_gun_setting+335↓p
+hit_roll        proc far                ; CODE XREF: attack_with_weapon+2B2↓p
+                                        ; attack_with_weapon+335↓p
 
 var_8           = word ptr -8
 var_6           = word ptr -6
@@ -22747,12 +22747,12 @@ arg_4           = word ptr  0Ah
                 cmp     [bp+arg_2], 0
                 jge     short loc_1A100
 
-loc_1A0FA:                              ; CODE XREF: sub_1A0E5+D↑j
+loc_1A0FA:                              ; CODE XREF: hit_roll+D↑j
                 mov     ax, 1
                 jmp     loc_1A191
 ; ---------------------------------------------------------------------------
 
-loc_1A100:                              ; CODE XREF: sub_1A0E5+13↑j
+loc_1A100:                              ; CODE XREF: hit_roll+13↑j
                 mov     bx, [bp+arg_0]
                 shl     bx, 1
                 mov     ax, [bx-633Ch]
@@ -22767,7 +22767,7 @@ loc_1A100:                              ; CODE XREF: sub_1A0E5+13↑j
                 cmp     ax, [bp+arg_4]
                 jnz     short loc_1A147
                 push    [bp+var_2]
-                call    sub_2649A
+                call    creature_class_index
                 mov     [bp+var_6], ax
                 mov     bx, [bp+var_6]
                 shl     bx, 1
@@ -22779,10 +22779,10 @@ loc_1A100:                              ; CODE XREF: sub_1A0E5+13↑j
                 jmp     short loc_1A149
 ; ---------------------------------------------------------------------------
 
-loc_1A147:                              ; CODE XREF: sub_1A0E5+3F↑j
+loc_1A147:                              ; CODE XREF: hit_roll+3F↑j
                 xor     si, si
 
-loc_1A149:                              ; CODE XREF: sub_1A0E5+60↑j
+loc_1A149:                              ; CODE XREF: hit_roll+60↑j
                 or      si, si
                 jz      short loc_1A156
                 push    [bp+arg_4]
@@ -22791,12 +22791,12 @@ loc_1A149:                              ; CODE XREF: sub_1A0E5+60↑j
                 jmp     short loc_1A15D
 ; ---------------------------------------------------------------------------
 
-loc_1A156:                              ; CODE XREF: sub_1A0E5+66↑j
+loc_1A156:                              ; CODE XREF: hit_roll+66↑j
                 push    [bp+arg_4]
                 push    cs
                 call    near ptr defence_value
 
-loc_1A15D:                              ; CODE XREF: sub_1A0E5+6F↑j
+loc_1A15D:                              ; CODE XREF: hit_roll+6F↑j
                 mov     di, ax
                 push    [bp+arg_2]
                 push    cs
@@ -22821,17 +22821,17 @@ loc_1A15D:                              ; CODE XREF: sub_1A0E5+6F↑j
                 jmp     short loc_1A191
 ; ---------------------------------------------------------------------------
 
-loc_1A18F:                              ; CODE XREF: sub_1A0E5+A3↑j
+loc_1A18F:                              ; CODE XREF: hit_roll+A3↑j
                 xor     ax, ax
 
-loc_1A191:                              ; CODE XREF: sub_1A0E5+18↑j
-                                        ; sub_1A0E5+A8↑j
+loc_1A191:                              ; CODE XREF: hit_roll+18↑j
+                                        ; hit_roll+A8↑j
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf    6
-sub_1A0E5       endp
+hit_roll        endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -23139,7 +23139,7 @@ loc_1A396:                              ; CODE XREF: sub_1A353+38↑j
                 mov     ax, [bx-633Ch]
                 and     ax, 3FFh
                 push    ax
-                call    sub_2649A
+                call    creature_class_index
                 mov     di, ax
                 les     bx, dword_44180
                 add     bx, [bp+arg_2]
@@ -23257,7 +23257,7 @@ loc_1A471:                              ; CODE XREF: armour_cut_damage+10↑j
                 and     ax, 3FFh
                 mov     [bp+var_6], ax
                 push    ax
-                call    sub_2649A
+                call    creature_class_index
                 mov     [bp+var_A], ax
                 push    si
                 call    name_without_article
@@ -23267,7 +23267,7 @@ loc_1A471:                              ; CODE XREF: armour_cut_damage+10↑j
                 mov     ax, [bx-633Ch]
                 and     ax, 3FFh
                 push    ax
-                call    sub_2649A
+                call    creature_class_index
                 mov     [bp+var_8], ax
                 cmp     di, 0FFFFh
                 jnz     short loc_1A4B0
@@ -23300,7 +23300,7 @@ loc_1A4CF:                              ; CODE XREF: armour_cut_damage+6F↑j
                 jl      short loc_1A4E3
                 push    si
                 push    cs
-                call    near ptr sub_189D2
+                call    near ptr armour_worn_total
                 mov     [bp+var_4], ax
                 jmp     short loc_1A506
 ; ---------------------------------------------------------------------------
@@ -23344,7 +23344,7 @@ loc_1A520:                              ; CODE XREF: armour_cut_damage+AE↑j
                 jnz     short loc_1A531
                 push    si
                 push    cs
-                call    near ptr sub_19088
+                call    near ptr wake_target
                 jmp     short loc_1A536
 ; ---------------------------------------------------------------------------
 
@@ -23527,8 +23527,8 @@ armour_cut_damage endp
 
 ; Attributes: bp-based frame
 
-sub_1A69A       proc far                ; CODE XREF: ray_gun_setting+289↓p
-                                        ; ray_gun_setting+2DE↓p ...
+owner_of_object proc far                ; CODE XREF: attack_with_weapon+289↓p
+                                        ; attack_with_weapon+2DE↓p ...
 
 arg_0           = word ptr  6
 
@@ -23543,7 +23543,7 @@ arg_0           = word ptr  6
                 jmp     short loc_1A6EC
 ; ---------------------------------------------------------------------------
 
-loc_1A6AB:                              ; CODE XREF: sub_1A69A+A↑j
+loc_1A6AB:                              ; CODE XREF: owner_of_object+A↑j
                 mov     bx, di
                 shl     bx, 1
                 mov     ax, [bx-633Ch]
@@ -23554,7 +23554,7 @@ loc_1A6AB:                              ; CODE XREF: sub_1A69A+A↑j
                 cmp     ax, 172h
                 jnz     short loc_1A6EA
 
-loc_1A6C2:                              ; CODE XREF: sub_1A69A+21↑j
+loc_1A6C2:                              ; CODE XREF: owner_of_object+21↑j
                 mov     bx, di
                 shl     bx, 1
                 mov     al, [bx+54BBh]
@@ -23572,23 +23572,23 @@ loc_1A6C2:                              ; CODE XREF: sub_1A69A+21↑j
                 jnz     short loc_1A6EA
                 mov     di, si
 
-loc_1A6EA:                              ; CODE XREF: sub_1A69A+26↑j
-                                        ; sub_1A69A+36↑j ...
+loc_1A6EA:                              ; CODE XREF: owner_of_object+26↑j
+                                        ; owner_of_object+36↑j ...
                 mov     ax, di
 
-loc_1A6EC:                              ; CODE XREF: sub_1A69A+F↑j
+loc_1A6EC:                              ; CODE XREF: owner_of_object+F↑j
                 pop     di
                 pop     si
                 pop     bp
                 retf    2
-sub_1A69A       endp
+owner_of_object endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame
 
-ray_gun_setting proc far                ; CODE XREF: weapon_ammo_spend+2E6↓p
+attack_with_weapon proc far             ; CODE XREF: attack_target_with_weapon+2E6↓p
                                         ; worktype_fighter+CA↓p ...
 
 var_12          = word ptr -12h
@@ -23623,7 +23623,7 @@ arg_6           = word ptr  0Ch
                 mov     [bp+var_A], ax
                 push    ax
                 push    [bp+arg_0]
-                call    sub_20136
+                call    weapon_range
                 pop     dx
                 cmp     dx, ax
                 jle     short loc_1A732
@@ -23631,7 +23631,7 @@ arg_6           = word ptr  0Ch
                 jmp     loc_1AD30
 ; ---------------------------------------------------------------------------
 
-loc_1A732:                              ; CODE XREF: ray_gun_setting+38↑j
+loc_1A732:                              ; CODE XREF: attack_with_weapon+38↑j
                 cmp     di, 2Fh ; '/'
                 jnz     short loc_1A74E
                 push    [bp+arg_6]
@@ -23639,33 +23639,33 @@ loc_1A732:                              ; CODE XREF: ray_gun_setting+38↑j
                 push    ax
                 mov     ax, 0FFFFh
                 push    ax
-                call    sub_2C0B6
+                call    find_carried_item_q
                 or      ax, ax
                 jge     short loc_1A74E
                 jmp     loc_1A89D
 ; ---------------------------------------------------------------------------
 
-loc_1A74E:                              ; CODE XREF: ray_gun_setting+43↑j
-                                        ; ray_gun_setting+57↑j
+loc_1A74E:                              ; CODE XREF: attack_with_weapon+43↑j
+                                        ; attack_with_weapon+57↑j
                 cmp     di, 29h ; ')'
                 jz      short loc_1A758
                 cmp     di, 2Ah ; '*'
                 jnz     short loc_1A76F
 
-loc_1A758:                              ; CODE XREF: ray_gun_setting+5F↑j
+loc_1A758:                              ; CODE XREF: attack_with_weapon+5F↑j
                 push    [bp+arg_6]
                 mov     ax, 39h ; '9'
                 push    ax
                 mov     ax, 0FFFFh
                 push    ax
-                call    sub_2C0B6
+                call    find_carried_item_q
                 or      ax, ax
                 jge     short loc_1A76F
                 jmp     loc_1A89D
 ; ---------------------------------------------------------------------------
 
-loc_1A76F:                              ; CODE XREF: ray_gun_setting+64↑j
-                                        ; ray_gun_setting+78↑j
+loc_1A76F:                              ; CODE XREF: attack_with_weapon+64↑j
+                                        ; attack_with_weapon+78↑j
                 cmp     di, 2Eh ; '.'
                 jnz     short loc_1A78B
                 push    [bp+arg_6]
@@ -23673,14 +23673,14 @@ loc_1A76F:                              ; CODE XREF: ray_gun_setting+64↑j
                 push    ax
                 mov     ax, 0FFFFh
                 push    ax
-                call    sub_2C0B6
+                call    find_carried_item_q
                 or      ax, ax
                 jge     short loc_1A78B
                 jmp     loc_1A89D
 ; ---------------------------------------------------------------------------
 
-loc_1A78B:                              ; CODE XREF: ray_gun_setting+80↑j
-                                        ; ray_gun_setting+94↑j
+loc_1A78B:                              ; CODE XREF: attack_with_weapon+80↑j
+                                        ; attack_with_weapon+94↑j
                 cmp     di, 2Ch ; ','
                 jnz     short loc_1A7A7
                 push    [bp+arg_6]
@@ -23688,14 +23688,14 @@ loc_1A78B:                              ; CODE XREF: ray_gun_setting+80↑j
                 push    ax
                 mov     ax, 0FFFFh
                 push    ax
-                call    sub_2C0B6
+                call    find_carried_item_q
                 or      ax, ax
                 jge     short loc_1A7A7
                 jmp     loc_1A89D
 ; ---------------------------------------------------------------------------
 
-loc_1A7A7:                              ; CODE XREF: ray_gun_setting+9C↑j
-                                        ; ray_gun_setting+B0↑j
+loc_1A7A7:                              ; CODE XREF: attack_with_weapon+9C↑j
+                                        ; attack_with_weapon+B0↑j
                 cmp     di, 2Bh ; '+'
                 jnz     short loc_1A7C3
                 push    [bp+arg_6]
@@ -23703,20 +23703,20 @@ loc_1A7A7:                              ; CODE XREF: ray_gun_setting+9C↑j
                 push    ax
                 mov     ax, 0FFFFh
                 push    ax
-                call    sub_2C0B6
+                call    find_carried_item_q
                 or      ax, ax
                 jge     short loc_1A7C3
                 jmp     loc_1A89D
 ; ---------------------------------------------------------------------------
 
-loc_1A7C3:                              ; CODE XREF: ray_gun_setting+B8↑j
-                                        ; ray_gun_setting+CC↑j
+loc_1A7C3:                              ; CODE XREF: attack_with_weapon+B8↑j
+                                        ; attack_with_weapon+CC↑j
                 cmp     di, 81h
                 jz      short loc_1A7CF
                 cmp     di, 105h
                 jnz     short loc_1A7E1
 
-loc_1A7CF:                              ; CODE XREF: ray_gun_setting+D5↑j
+loc_1A7CF:                              ; CODE XREF: attack_with_weapon+D5↑j
                 mov     bx, [bp+arg_0]
                 shl     bx, 1
                 mov     al, [bx+54BAh]
@@ -23726,8 +23726,8 @@ loc_1A7CF:                              ; CODE XREF: ray_gun_setting+D5↑j
                 jmp     loc_1A89D
 ; ---------------------------------------------------------------------------
 
-loc_1A7E1:                              ; CODE XREF: ray_gun_setting+DB↑j
-                                        ; ray_gun_setting+EA↑j
+loc_1A7E1:                              ; CODE XREF: attack_with_weapon+DB↑j
+                                        ; attack_with_weapon+EA↑j
                 cmp     di, 0F0h
                 jz      short loc_1A7F5
                 cmp     di, 0F1h
@@ -23737,8 +23737,8 @@ loc_1A7E1:                              ; CODE XREF: ray_gun_setting+DB↑j
                 jmp     loc_1A8A3
 ; ---------------------------------------------------------------------------
 
-loc_1A7F5:                              ; CODE XREF: ray_gun_setting+F3↑j
-                                        ; ray_gun_setting+F9↑j ...
+loc_1A7F5:                              ; CODE XREF: attack_with_weapon+F3↑j
+                                        ; attack_with_weapon+F9↑j ...
                 mov     bx, [bp+arg_0]
                 shl     bx, 1
                 mov     al, [bx+54BBh]
@@ -23750,10 +23750,10 @@ loc_1A7F5:                              ; CODE XREF: ray_gun_setting+F3↑j
                 jmp     short loc_1A80F
 ; ---------------------------------------------------------------------------
 
-loc_1A80D:                              ; CODE XREF: ray_gun_setting+114↑j
+loc_1A80D:                              ; CODE XREF: attack_with_weapon+114↑j
                 xor     ax, ax
 
-loc_1A80F:                              ; CODE XREF: ray_gun_setting+119↑j
+loc_1A80F:                              ; CODE XREF: attack_with_weapon+119↑j
                 mov     [bp+var_10], ax
                 cmp     [bp+var_8], 1
                 jz      short loc_1A81D
@@ -23761,10 +23761,10 @@ loc_1A80F:                              ; CODE XREF: ray_gun_setting+119↑j
                 jmp     short loc_1A81F
 ; ---------------------------------------------------------------------------
 
-loc_1A81D:                              ; CODE XREF: ray_gun_setting+124↑j
+loc_1A81D:                              ; CODE XREF: attack_with_weapon+124↑j
                 xor     ax, ax
 
-loc_1A81F:                              ; CODE XREF: ray_gun_setting+129↑j
+loc_1A81F:                              ; CODE XREF: attack_with_weapon+129↑j
                 mov     [bp+var_12], ax
                 cmp     di, 2Dh ; '-'
                 jnz     short loc_1A867
@@ -23775,13 +23775,13 @@ loc_1A81F:                              ; CODE XREF: ray_gun_setting+129↑j
                 push    ax
                 mov     ax, 0FFFFh
                 push    ax
-                call    sub_2C0B6
+                call    find_carried_item_q
                 or      ax, ax
                 jge     short loc_1A846
                 mov     [bp+var_10], 0
 
-loc_1A846:                              ; CODE XREF: ray_gun_setting+139↑j
-                                        ; ray_gun_setting+14D↑j
+loc_1A846:                              ; CODE XREF: attack_with_weapon+139↑j
+                                        ; attack_with_weapon+14D↑j
                 cmp     [bp+var_12], 0
                 jz      short loc_1A891
                 push    [bp+arg_6]
@@ -23789,14 +23789,14 @@ loc_1A846:                              ; CODE XREF: ray_gun_setting+139↑j
                 push    ax
                 mov     ax, 0FFFFh
                 push    ax
-                call    sub_2C0B6
+                call    find_carried_item_q
                 or      ax, ax
                 jge     short loc_1A891
                 mov     [bp+var_12], 0
                 jmp     short loc_1A891
 ; ---------------------------------------------------------------------------
 
-loc_1A867:                              ; CODE XREF: ray_gun_setting+133↑j
+loc_1A867:                              ; CODE XREF: attack_with_weapon+133↑j
                 mov     bx, [bp+arg_0]
                 shl     bx, 1
                 mov     al, [bx+54BAh]
@@ -23807,7 +23807,7 @@ loc_1A867:                              ; CODE XREF: ray_gun_setting+133↑j
                 jmp     short loc_1A89D
 ; ---------------------------------------------------------------------------
 
-loc_1A87B:                              ; CODE XREF: ray_gun_setting+185↑j
+loc_1A87B:                              ; CODE XREF: attack_with_weapon+185↑j
                 mov     ax, [bp+var_12]
                 shl     ax, 1
                 shl     ax, 1
@@ -23817,20 +23817,20 @@ loc_1A87B:                              ; CODE XREF: ray_gun_setting+185↑j
                 jle     short loc_1A891
                 mov     [bp+var_12], 0
 
-loc_1A891:                              ; CODE XREF: ray_gun_setting+158↑j
-                                        ; ray_gun_setting+16C↑j ...
+loc_1A891:                              ; CODE XREF: attack_with_weapon+158↑j
+                                        ; attack_with_weapon+16C↑j ...
                 cmp     [bp+var_10], 0
                 jnz     short loc_1A8BE
                 cmp     [bp+var_12], 0
                 jnz     short loc_1A8BE
 
-loc_1A89D:                              ; CODE XREF: ray_gun_setting+59↑j
-                                        ; ray_gun_setting+7A↑j ...
+loc_1A89D:                              ; CODE XREF: attack_with_weapon+59↑j
+                                        ; attack_with_weapon+7A↑j ...
                 mov     ax, 1
                 jmp     loc_1AD30
 ; ---------------------------------------------------------------------------
 
-loc_1A8A3:                              ; CODE XREF: ray_gun_setting+100↑j
+loc_1A8A3:                              ; CODE XREF: attack_with_weapon+100↑j
                 cmp     di, 2Bh ; '+'
                 jnz     short loc_1A8B4
                 mov     [bp+var_10], 0
@@ -23838,25 +23838,25 @@ loc_1A8A3:                              ; CODE XREF: ray_gun_setting+100↑j
                 jmp     short loc_1A8BE
 ; ---------------------------------------------------------------------------
 
-loc_1A8B4:                              ; CODE XREF: ray_gun_setting+1B4↑j
+loc_1A8B4:                              ; CODE XREF: attack_with_weapon+1B4↑j
                 mov     [bp+var_10], 1
                 mov     [bp+var_12], 0
 
-loc_1A8BE:                              ; CODE XREF: ray_gun_setting+1A3↑j
-                                        ; ray_gun_setting+1A9↑j ...
+loc_1A8BE:                              ; CODE XREF: attack_with_weapon+1A3↑j
+                                        ; attack_with_weapon+1A9↑j ...
                 cmp     di, 0F0h
                 jnz     short loc_1A8CB
                 mov     [bp+var_E], 3
                 jmp     short loc_1A8D6
 ; ---------------------------------------------------------------------------
 
-loc_1A8CB:                              ; CODE XREF: ray_gun_setting+1D0↑j
+loc_1A8CB:                              ; CODE XREF: attack_with_weapon+1D0↑j
                 cmp     di, 0F1h
                 jnz     short loc_1A8D6
                 mov     [bp+var_E], 1
 
-loc_1A8D6:                              ; CODE XREF: ray_gun_setting+1D7↑j
-                                        ; ray_gun_setting+1DD↑j
+loc_1A8D6:                              ; CODE XREF: attack_with_weapon+1D7↑j
+                                        ; attack_with_weapon+1DD↑j
                 mov     ax, word_4E67E
                 mov     word_4B47A, ax
                 cmp     [bp+var_10], 0
@@ -23864,19 +23864,19 @@ loc_1A8D6:                              ; CODE XREF: ray_gun_setting+1D7↑j
                 jmp     loc_1ACC6
 ; ---------------------------------------------------------------------------
 
-loc_1A8E5:                              ; CODE XREF: ray_gun_setting+1EE↑j
+loc_1A8E5:                              ; CODE XREF: attack_with_weapon+1EE↑j
                 mov     [bp+var_6], 0
                 cmp     [bp+var_A], 1
                 jle     short loc_1A8F5
                 mov     [bp+var_6], 1
 
-loc_1A8F5:                              ; CODE XREF: ray_gun_setting+1FC↑j
+loc_1A8F5:                              ; CODE XREF: attack_with_weapon+1FC↑j
                 cmp     di, 29h ; ')'
                 jl      short loc_1A8FF
                 cmp     di, 30h ; '0'
                 jle     short loc_1A91C
 
-loc_1A8FF:                              ; CODE XREF: ray_gun_setting+206↑j
+loc_1A8FF:                              ; CODE XREF: attack_with_weapon+206↑j
                 cmp     di, 81h
                 jz      short loc_1A91C
                 cmp     di, 105h
@@ -23888,11 +23888,11 @@ loc_1A8FF:                              ; CODE XREF: ray_gun_setting+206↑j
                 cmp     di, 28h ; '('
                 jnz     short loc_1A921
 
-loc_1A91C:                              ; CODE XREF: ray_gun_setting+20B↑j
-                                        ; ray_gun_setting+211↑j ...
+loc_1A91C:                              ; CODE XREF: attack_with_weapon+20B↑j
+                                        ; attack_with_weapon+211↑j ...
                 mov     [bp+var_6], 1
 
-loc_1A921:                              ; CODE XREF: ray_gun_setting+228↑j
+loc_1A921:                              ; CODE XREF: attack_with_weapon+228↑j
                 mov     ax, [bp+arg_0]
                 cmp     ax, [bp+arg_6]
                 jnz     short loc_1A95D
@@ -23901,7 +23901,7 @@ loc_1A921:                              ; CODE XREF: ray_gun_setting+228↑j
                 mov     ax, [bx-633Ch]
                 and     ax, 3FFh
                 push    ax
-                call    sub_2649A
+                call    creature_class_index
                 mov     [bp+var_C], ax
                 or      ax, ax
                 jl      short loc_1A956
@@ -23914,25 +23914,25 @@ loc_1A921:                              ; CODE XREF: ray_gun_setting+228↑j
                 jmp     short loc_1A971
 ; ---------------------------------------------------------------------------
 
-loc_1A956:                              ; CODE XREF: ray_gun_setting+24E↑j
+loc_1A956:                              ; CODE XREF: attack_with_weapon+24E↑j
                 mov     [bp+var_2], 1
                 jmp     short loc_1A971
 ; ---------------------------------------------------------------------------
 
-loc_1A95D:                              ; CODE XREF: ray_gun_setting+235↑j
+loc_1A95D:                              ; CODE XREF: attack_with_weapon+235↑j
                 push    [bp+arg_0]
-                call    sub_200BE
+                call    weapon_damage
                 mov     [bp+var_2], ax
                 or      ax, ax
                 jge     short loc_1A971
                 mov     [bp+var_2], 1
 
-loc_1A971:                              ; CODE XREF: ray_gun_setting+262↑j
-                                        ; ray_gun_setting+269↑j ...
+loc_1A971:                              ; CODE XREF: attack_with_weapon+262↑j
+                                        ; attack_with_weapon+269↑j ...
                 mov     [bp+var_4], 0FFFFh
                 push    word_4B47A
                 push    cs
-                call    near ptr sub_1A69A
+                call    near ptr owner_of_object
                 mov     si, ax
                 cmp     word_4B47A, 0
                 jl      short loc_1A9AA
@@ -23948,11 +23948,11 @@ loc_1A971:                              ; CODE XREF: ray_gun_setting+262↑j
                 push    ax
                 push    [bp+arg_0]
                 push    cs
-                call    near ptr sub_1A0E5
+                call    near ptr hit_roll
                 mov     [bp+var_4], ax
 
-loc_1A9AA:                              ; CODE XREF: ray_gun_setting+293↑j
-                                        ; ray_gun_setting+298↑j ...
+loc_1A9AA:                              ; CODE XREF: attack_with_weapon+293↑j
+                                        ; attack_with_weapon+298↑j ...
                 cmp     [bp+var_6], 0
                 jz      short loc_1A9CB
                 push    [bp+arg_6]
@@ -23962,16 +23962,16 @@ loc_1A9AA:                              ; CODE XREF: ray_gun_setting+293↑j
                 push    ax
                 push    [bp+arg_0]
                 push    cs
-                call    near ptr sub_18CDC
+                call    near ptr fire_missile
                 or      ax, ax
                 jnz     short loc_1A9CB
                 mov     [bp+var_4], 0FFFFh
 
-loc_1A9CB:                              ; CODE XREF: ray_gun_setting+2BC↑j
-                                        ; ray_gun_setting+2D2↑j
+loc_1A9CB:                              ; CODE XREF: attack_with_weapon+2BC↑j
+                                        ; attack_with_weapon+2D2↑j
                 push    word_4B47A
                 push    cs
-                call    near ptr sub_1A69A
+                call    near ptr owner_of_object
                 mov     si, ax
                 cmp     [bp+var_6], 0
                 jnz     short loc_1A9F7
@@ -23986,8 +23986,8 @@ loc_1A9CB:                              ; CODE XREF: ray_gun_setting+2BC↑j
                 push    ax
                 call    play_sound_effect
 
-loc_1A9F7:                              ; CODE XREF: ray_gun_setting+2E7↑j
-                                        ; ray_gun_setting+2FB↑j
+loc_1A9F7:                              ; CODE XREF: attack_with_weapon+2E7↑j
+                                        ; attack_with_weapon+2FB↑j
                 cmp     [bp+var_4], 0FFFFh
                 jnz     short loc_1AA2D
                 mov     [bp+var_4], 1
@@ -24005,42 +24005,42 @@ loc_1A9F7:                              ; CODE XREF: ray_gun_setting+2E7↑j
                 push    si
                 push    [bp+arg_0]
                 push    cs
-                call    near ptr sub_1A0E5
+                call    near ptr hit_roll
                 mov     [bp+var_4], ax
 
-loc_1AA2D:                              ; CODE XREF: ray_gun_setting+309↑j
-                                        ; ray_gun_setting+315↑j ...
+loc_1AA2D:                              ; CODE XREF: attack_with_weapon+309↑j
+                                        ; attack_with_weapon+315↑j ...
                 cmp     [bp+var_4], 0
                 jnz     short loc_1AA3C
                 mov     ax, 3
                 push    ax
                 call    play_sound_effect
 
-loc_1AA3C:                              ; CODE XREF: ray_gun_setting+33F↑j
+loc_1AA3C:                              ; CODE XREF: attack_with_weapon+33F↑j
                 cmp     [bp+var_4], 0
                 jnz     short loc_1AA45
                 jmp     loc_1ACBE
 ; ---------------------------------------------------------------------------
 
-loc_1AA45:                              ; CODE XREF: ray_gun_setting+34E↑j
+loc_1AA45:                              ; CODE XREF: attack_with_weapon+34E↑j
                 cmp     word_4B47A, 0
                 jge     short loc_1AA4F
                 jmp     loc_1ACBE
 ; ---------------------------------------------------------------------------
 
-loc_1AA4F:                              ; CODE XREF: ray_gun_setting+358↑j
+loc_1AA4F:                              ; CODE XREF: attack_with_weapon+358↑j
                 cmp     si, [bp+arg_6]
                 jnz     short loc_1AA57
                 jmp     loc_1ACBE
 ; ---------------------------------------------------------------------------
 
-loc_1AA57:                              ; CODE XREF: ray_gun_setting+360↑j
+loc_1AA57:                              ; CODE XREF: attack_with_weapon+360↑j
                 cmp     di, 0F1h
                 jz      short loc_1AA60
                 jmp     loc_1AB60
 ; ---------------------------------------------------------------------------
 
-loc_1AA60:                              ; CODE XREF: ray_gun_setting+369↑j
+loc_1AA60:                              ; CODE XREF: attack_with_weapon+369↑j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx-633Ch]
@@ -24074,23 +24074,23 @@ loc_1AA60:                              ; CODE XREF: ray_gun_setting+369↑j
                 jmp     loc_1ACBE
 ; ---------------------------------------------------------------------------
 
-loc_1AAB2:                              ; CODE XREF: ray_gun_setting+37F↑j
-                                        ; ray_gun_setting+390↑j
+loc_1AAB2:                              ; CODE XREF: attack_with_weapon+37F↑j
+                                        ; attack_with_weapon+390↑j
                 push    [bp+var_8]
-                call    sub_2649A
+                call    creature_class_index
                 mov     [bp+var_8], ax
                 or      ax, ax
                 jge     short loc_1AAC4
                 jmp     loc_1AB4E
 ; ---------------------------------------------------------------------------
 
-loc_1AAC4:                              ; CODE XREF: ray_gun_setting+3CD↑j
+loc_1AAC4:                              ; CODE XREF: attack_with_weapon+3CD↑j
                 cmp     si, 100h
                 jl      short loc_1AACD
                 jmp     loc_1AB4E
 ; ---------------------------------------------------------------------------
 
-loc_1AACD:                              ; CODE XREF: ray_gun_setting+3D6↑j
+loc_1AACD:                              ; CODE XREF: attack_with_weapon+3D6↑j
                 or      si, si
                 jl      short loc_1AB4E
                 mov     bx, [bp+var_8]
@@ -24105,7 +24105,7 @@ loc_1AACD:                              ; CODE XREF: ray_gun_setting+3D6↑j
                 test    word ptr es:[bx+1C6h], 80h
                 jz      short loc_1AB4E
 
-loc_1AAF4:                              ; CODE XREF: ray_gun_setting+3F0↑j
+loc_1AAF4:                              ; CODE XREF: attack_with_weapon+3F0↑j
                 mov     al, [si+6CBAh]
                 or      al, 2
                 mov     [si+6CBAh], al
@@ -24137,16 +24137,16 @@ loc_1AAF4:                              ; CODE XREF: ray_gun_setting+3F0↑j
                 jmp     loc_1ACBA
 ; ---------------------------------------------------------------------------
 
-loc_1AB46:                              ; CODE XREF: ray_gun_setting+434↑j
-                                        ; ray_gun_setting+444↑j
+loc_1AB46:                              ; CODE XREF: attack_with_weapon+434↑j
+                                        ; attack_with_weapon+444↑j
                 push    si
                 push    cs
-                call    near ptr sub_19088
+                call    near ptr wake_target
                 jmp     loc_1ACBE
 ; ---------------------------------------------------------------------------
 
-loc_1AB4E:                              ; CODE XREF: ray_gun_setting+3CF↑j
-                                        ; ray_gun_setting+3D8↑j ...
+loc_1AB4E:                              ; CODE XREF: attack_with_weapon+3CF↑j
+                                        ; attack_with_weapon+3D8↑j ...
                 mov     ax, seg seg057
                 push    ax
                 mov     ax, 2A4h
@@ -24157,7 +24157,7 @@ loc_1AB4E:                              ; CODE XREF: ray_gun_setting+3CF↑j
                 jmp     loc_1ACBE
 ; ---------------------------------------------------------------------------
 
-loc_1AB60:                              ; CODE XREF: ray_gun_setting+36B↑j
+loc_1AB60:                              ; CODE XREF: attack_with_weapon+36B↑j
                 cmp     di, 81h
                 jz      short loc_1AB6F
                 cmp     di, 105h
@@ -24165,8 +24165,8 @@ loc_1AB60:                              ; CODE XREF: ray_gun_setting+36B↑j
                 jmp     loc_1AC4D
 ; ---------------------------------------------------------------------------
 
-loc_1AB6F:                              ; CODE XREF: ray_gun_setting+472↑j
-                                        ; ray_gun_setting+478↑j
+loc_1AB6F:                              ; CODE XREF: attack_with_weapon+472↑j
+                                        ; attack_with_weapon+478↑j
                 mov     bx, [bp+arg_0]
                 shl     bx, 1
                 cmp     byte ptr [bx+54BBh], 0
@@ -24192,15 +24192,15 @@ loc_1AB6F:                              ; CODE XREF: ray_gun_setting+472↑j
                 jmp     short loc_1ABBE
 ; ---------------------------------------------------------------------------
 
-loc_1ABAD:                              ; CODE XREF: ray_gun_setting+48D↑j
-                                        ; ray_gun_setting+491↑j ...
+loc_1ABAD:                              ; CODE XREF: attack_with_weapon+48D↑j
+                                        ; attack_with_weapon+491↑j ...
                 test    byte ptr [si+3266h], 2
                 jz      short loc_1ABDD
                 mov     al, [si+3266h]
                 and     al, 0FDh
                 mov     [si+3266h], al
 
-loc_1ABBE:                              ; CODE XREF: ray_gun_setting+4B9↑j
+loc_1ABBE:                              ; CODE XREF: attack_with_weapon+4B9↑j
                 push    si
                 call    name_without_article
                 push    ax
@@ -24214,7 +24214,7 @@ loc_1ABBE:                              ; CODE XREF: ray_gun_setting+4B9↑j
                 jmp     loc_1ACBE
 ; ---------------------------------------------------------------------------
 
-loc_1ABDD:                              ; CODE XREF: ray_gun_setting+4C0↑j
+loc_1ABDD:                              ; CODE XREF: attack_with_weapon+4C0↑j
                 mov     ax, seg seg057
                 push    ax
                 mov     ax, 2A4h
@@ -24225,13 +24225,13 @@ loc_1ABDD:                              ; CODE XREF: ray_gun_setting+4C0↑j
                 jmp     loc_1ACBE
 ; ---------------------------------------------------------------------------
 
-loc_1ABEF:                              ; CODE XREF: ray_gun_setting+487↑j
+loc_1ABEF:                              ; CODE XREF: attack_with_weapon+487↑j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx-633Ch]
                 and     ax, 3FFh
                 push    ax
-                call    sub_2649A
+                call    creature_class_index
                 mov     [bp+var_8], ax
                 or      ax, ax
                 jz      short loc_1AC2A
@@ -24247,8 +24247,8 @@ loc_1ABEF:                              ; CODE XREF: ray_gun_setting+487↑j
                 test    word ptr es:[bx+1C6h], 80h
                 jnz     short loc_1AC3C
 
-loc_1AC2A:                              ; CODE XREF: ray_gun_setting+513↑j
-                                        ; ray_gun_setting+526↑j
+loc_1AC2A:                              ; CODE XREF: attack_with_weapon+513↑j
+                                        ; attack_with_weapon+526↑j
                 mov     ax, seg seg057
                 push    ax
                 mov     ax, 2A4h
@@ -24259,7 +24259,7 @@ loc_1AC2A:                              ; CODE XREF: ray_gun_setting+513↑j
                 jmp     loc_1ACBE
 ; ---------------------------------------------------------------------------
 
-loc_1AC3C:                              ; CODE XREF: ray_gun_setting+536↑j
+loc_1AC3C:                              ; CODE XREF: attack_with_weapon+536↑j
                 push    [bp+arg_6]
                 push    si
                 push    [bp+var_2]
@@ -24270,7 +24270,7 @@ loc_1AC3C:                              ; CODE XREF: ray_gun_setting+536↑j
                 jmp     short loc_1ACBE
 ; ---------------------------------------------------------------------------
 
-loc_1AC4D:                              ; CODE XREF: ray_gun_setting+47A↑j
+loc_1AC4D:                              ; CODE XREF: attack_with_weapon+47A↑j
                 cmp     di, 28h ; '('
                 jnz     short loc_1ACB0
                 cmp     si, 100h
@@ -24284,7 +24284,7 @@ loc_1AC4D:                              ; CODE XREF: ray_gun_setting+47A↑j
                 jz      short loc_1ACBE
                 push    si
                 push    cs
-                call    near ptr sub_19088
+                call    near ptr wake_target
                 les     bx, dword_4407C
                 assume es:nothing
                 mov     al, es:[bx+si]
@@ -24311,32 +24311,32 @@ loc_1AC4D:                              ; CODE XREF: ray_gun_setting+47A↑j
                 jmp     short loc_1ACBE
 ; ---------------------------------------------------------------------------
 
-loc_1ACB0:                              ; CODE XREF: ray_gun_setting+55E↑j
+loc_1ACB0:                              ; CODE XREF: attack_with_weapon+55E↑j
                 push    [bp+arg_6]
                 push    si
                 push    [bp+var_2]
                 push    [bp+var_E]
 
-loc_1ACBA:                              ; CODE XREF: ray_gun_setting+451↑j
+loc_1ACBA:                              ; CODE XREF: attack_with_weapon+451↑j
                 push    cs
                 call    near ptr armour_cut_damage
 
-loc_1ACBE:                              ; CODE XREF: ray_gun_setting+350↑j
-                                        ; ray_gun_setting+35A↑j ...
+loc_1ACBE:                              ; CODE XREF: attack_with_weapon+350↑j
+                                        ; attack_with_weapon+35A↑j ...
                 cmp     [bp+var_12], 0
                 jnz     short loc_1ACC6
                 jmp     short loc_1AD2E
 ; ---------------------------------------------------------------------------
 
-loc_1ACC6:                              ; CODE XREF: ray_gun_setting+1F0↑j
-                                        ; ray_gun_setting+5D0↑j
+loc_1ACC6:                              ; CODE XREF: attack_with_weapon+1F0↑j
+                                        ; attack_with_weapon+5D0↑j
                 cmp     byte_401B4, 0
                 jz      short loc_1ACD4
                 mov     byte_401B4, 0
                 jmp     short loc_1AD2E
 ; ---------------------------------------------------------------------------
 
-loc_1ACD4:                              ; CODE XREF: ray_gun_setting+5D9↑j
+loc_1ACD4:                              ; CODE XREF: attack_with_weapon+5D9↑j
                 push    [bp+arg_6]
                 push    [bp+arg_4]
                 push    [bp+arg_2]
@@ -24348,7 +24348,7 @@ loc_1ACD4:                              ; CODE XREF: ray_gun_setting+5D9↑j
                 cmp     di, 2Dh ; '-'
                 jnz     short loc_1ACFE
 
-loc_1ACEC:                              ; CODE XREF: ray_gun_setting+5F3↑j
+loc_1ACEC:                              ; CODE XREF: attack_with_weapon+5F3↑j
                 push    [bp+arg_6]
                 mov     ax, 3Ah ; ':'
                 push    ax
@@ -24358,7 +24358,7 @@ loc_1ACEC:                              ; CODE XREF: ray_gun_setting+5F3↑j
                 jmp     short loc_1AD12
 ; ---------------------------------------------------------------------------
 
-loc_1ACFE:                              ; CODE XREF: ray_gun_setting+5F8↑j
+loc_1ACFE:                              ; CODE XREF: attack_with_weapon+5F8↑j
                 mov     bx, [bp+arg_0]
                 shl     bx, 1
                 mov     al, [bx+54BAh]
@@ -24367,7 +24367,7 @@ loc_1ACFE:                              ; CODE XREF: ray_gun_setting+5F8↑j
                 shl     bx, 1
                 mov     [bx+54BAh], al
 
-loc_1AD12:                              ; CODE XREF: ray_gun_setting+60A↑j
+loc_1AD12:                              ; CODE XREF: attack_with_weapon+60A↑j
                 cmp     word_4165C, 92h
                 jnz     short loc_1AD2E
                 mov     bx, word_41654
@@ -24377,18 +24377,18 @@ loc_1AD12:                              ; CODE XREF: ray_gun_setting+60A↑j
                 jnz     short loc_1AD2E
                 mov     byte_409C2, 1
 
-loc_1AD2E:                              ; CODE XREF: ray_gun_setting+5D2↑j
-                                        ; ray_gun_setting+5E0↑j ...
+loc_1AD2E:                              ; CODE XREF: attack_with_weapon+5D2↑j
+                                        ; attack_with_weapon+5E0↑j ...
                 xor     ax, ax
 
-loc_1AD30:                              ; CODE XREF: ray_gun_setting+3D↑j
-                                        ; ray_gun_setting+1AE↑j
+loc_1AD30:                              ; CODE XREF: attack_with_weapon+3D↑j
+                                        ; attack_with_weapon+1AE↑j
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf    8
-ray_gun_setting endp
+attack_with_weapon endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -24421,7 +24421,7 @@ loc_1AD5C:                              ; CODE XREF: sub_1AD38+5A↓j
                 cmp     ax, 18h
                 jnz     short loc_1AD82
                 push    si
-                call    sub_200BE
+                call    weapon_damage
                 or      ax, ax
                 jl      short loc_1AD82
                 mov     bx, word_401B0
@@ -24476,7 +24476,7 @@ sub_1AD38       endp
 
 ; Attributes: bp-based frame
 
-weapon_ammo_spend proc far              ; CODE XREF: sub_1B190+C6↓p
+attack_target_with_weapon proc far      ; CODE XREF: sub_1B190+C6↓p
 
 var_6           = word ptr -6
 var_4           = word ptr -4
@@ -24499,13 +24499,13 @@ var_2           = word ptr -2
                 jmp     short loc_1ADFA
 ; ---------------------------------------------------------------------------
 
-loc_1ADED:                              ; CODE XREF: weapon_ammo_spend+1C↑j
+loc_1ADED:                              ; CODE XREF: attack_target_with_weapon+1C↑j
                 mov     bx, word_401B2
                 shl     bx, 1
                 mov     ax, [bx-45AAh]
                 mov     [bp+var_2], ax
 
-loc_1ADFA:                              ; CODE XREF: weapon_ammo_spend+21↑j
+loc_1ADFA:                              ; CODE XREF: attack_target_with_weapon+21↑j
                 mov     bx, [bp+var_2]
                 shl     bx, 1
                 mov     ax, [bx-633Ch]
@@ -24516,28 +24516,28 @@ loc_1ADFA:                              ; CODE XREF: weapon_ammo_spend+21↑j
                 push    si
                 mov     ax, 40h ; '@'
                 push    ax
-                call    sub_2BC7E
+                call    find_carried_item
                 or      ax, ax
                 jge     short loc_1AE36
                 mov     ax, seg seg057
                 push    ax
                 mov     ax, 105h
 
-loc_1AE22:                              ; CODE XREF: weapon_ammo_spend+18A↓j
+loc_1AE22:                              ; CODE XREF: attack_target_with_weapon+18A↓j
                 push    ax
                 call    print_string
                 pop     cx
                 pop     cx
 
-loc_1AE2A:                              ; CODE XREF: weapon_ammo_spend+307↓j
+loc_1AE2A:                              ; CODE XREF: attack_target_with_weapon+307↓j
                 mov     ax, 5
                 push    ax
                 call    play_sound_effect
                 jmp     loc_1B0F8
 ; ---------------------------------------------------------------------------
 
-loc_1AE36:                              ; CODE XREF: weapon_ammo_spend+41↑j
-                                        ; weapon_ammo_spend+4F↑j
+loc_1AE36:                              ; CODE XREF: attack_target_with_weapon+41↑j
+                                        ; attack_target_with_weapon+4F↑j
                 cmp     di, 2Fh ; '/'
                 jnz     short loc_1AE50
                 push    si
@@ -24545,33 +24545,33 @@ loc_1AE36:                              ; CODE XREF: weapon_ammo_spend+41↑j
                 push    ax
                 mov     ax, 0FFFFh
                 push    ax
-                call    sub_2C0B6
+                call    find_carried_item_q
                 or      ax, ax
                 jge     short loc_1AE50
                 jmp     loc_1AF4D
 ; ---------------------------------------------------------------------------
 
-loc_1AE50:                              ; CODE XREF: weapon_ammo_spend+6F↑j
-                                        ; weapon_ammo_spend+81↑j
+loc_1AE50:                              ; CODE XREF: attack_target_with_weapon+6F↑j
+                                        ; attack_target_with_weapon+81↑j
                 cmp     di, 29h ; ')'
                 jz      short loc_1AE5A
                 cmp     di, 2Ah ; '*'
                 jnz     short loc_1AE6F
 
-loc_1AE5A:                              ; CODE XREF: weapon_ammo_spend+89↑j
+loc_1AE5A:                              ; CODE XREF: attack_target_with_weapon+89↑j
                 push    si
                 mov     ax, 39h ; '9'
                 push    ax
                 mov     ax, 0FFFFh
                 push    ax
-                call    sub_2C0B6
+                call    find_carried_item_q
                 or      ax, ax
                 jge     short loc_1AE6F
                 jmp     loc_1AF4D
 ; ---------------------------------------------------------------------------
 
-loc_1AE6F:                              ; CODE XREF: weapon_ammo_spend+8E↑j
-                                        ; weapon_ammo_spend+A0↑j
+loc_1AE6F:                              ; CODE XREF: attack_target_with_weapon+8E↑j
+                                        ; attack_target_with_weapon+A0↑j
                 cmp     di, 2Eh ; '.'
                 jnz     short loc_1AE89
                 push    si
@@ -24579,14 +24579,14 @@ loc_1AE6F:                              ; CODE XREF: weapon_ammo_spend+8E↑j
                 push    ax
                 mov     ax, 0FFFFh
                 push    ax
-                call    sub_2C0B6
+                call    find_carried_item_q
                 or      ax, ax
                 jge     short loc_1AE89
                 jmp     loc_1AF4D
 ; ---------------------------------------------------------------------------
 
-loc_1AE89:                              ; CODE XREF: weapon_ammo_spend+A8↑j
-                                        ; weapon_ammo_spend+BA↑j
+loc_1AE89:                              ; CODE XREF: attack_target_with_weapon+A8↑j
+                                        ; attack_target_with_weapon+BA↑j
                 cmp     di, 2Ch ; ','
                 jnz     short loc_1AEA3
                 push    si
@@ -24594,14 +24594,14 @@ loc_1AE89:                              ; CODE XREF: weapon_ammo_spend+A8↑j
                 push    ax
                 mov     ax, 0FFFFh
                 push    ax
-                call    sub_2C0B6
+                call    find_carried_item_q
                 or      ax, ax
                 jge     short loc_1AEA3
                 jmp     loc_1AF4D
 ; ---------------------------------------------------------------------------
 
-loc_1AEA3:                              ; CODE XREF: weapon_ammo_spend+C2↑j
-                                        ; weapon_ammo_spend+D4↑j
+loc_1AEA3:                              ; CODE XREF: attack_target_with_weapon+C2↑j
+                                        ; attack_target_with_weapon+D4↑j
                 cmp     di, 2Bh ; '+'
                 jnz     short loc_1AEBD
                 push    si
@@ -24609,14 +24609,14 @@ loc_1AEA3:                              ; CODE XREF: weapon_ammo_spend+C2↑j
                 push    ax
                 mov     ax, 0FFFFh
                 push    ax
-                call    sub_2C0B6
+                call    find_carried_item_q
                 or      ax, ax
                 jge     short loc_1AEBD
                 jmp     loc_1AF4D
 ; ---------------------------------------------------------------------------
 
-loc_1AEBD:                              ; CODE XREF: weapon_ammo_spend+DC↑j
-                                        ; weapon_ammo_spend+EE↑j
+loc_1AEBD:                              ; CODE XREF: attack_target_with_weapon+DC↑j
+                                        ; attack_target_with_weapon+EE↑j
                 cmp     di, 2Dh ; '-'
                 jnz     short loc_1AF00
                 push    si
@@ -24624,7 +24624,7 @@ loc_1AEBD:                              ; CODE XREF: weapon_ammo_spend+DC↑j
                 push    ax
                 mov     ax, 0FFFFh
                 push    ax
-                call    sub_2C0B6
+                call    find_carried_item_q
                 or      ax, ax
                 jl      short loc_1AEE0
                 mov     bx, [bp+var_2]
@@ -24632,13 +24632,13 @@ loc_1AEBD:                              ; CODE XREF: weapon_ammo_spend+DC↑j
                 cmp     byte ptr [bx+54BBh], 2
                 jnz     short loc_1AF00
 
-loc_1AEE0:                              ; CODE XREF: weapon_ammo_spend+108↑j
+loc_1AEE0:                              ; CODE XREF: attack_target_with_weapon+108↑j
                 push    si
                 mov     ax, 3Ah ; ':'
                 push    ax
                 mov     ax, 0FFFFh
                 push    ax
-                call    sub_2C0B6
+                call    find_carried_item_q
                 or      ax, ax
                 jl      short loc_1AEFE
                 mov     bx, [bp+var_2]
@@ -24646,18 +24646,18 @@ loc_1AEE0:                              ; CODE XREF: weapon_ammo_spend+108↑j
                 cmp     byte ptr [bx+54BBh], 1
                 jnz     short loc_1AF00
 
-loc_1AEFE:                              ; CODE XREF: weapon_ammo_spend+126↑j
+loc_1AEFE:                              ; CODE XREF: attack_target_with_weapon+126↑j
                 jmp     short loc_1AF4D
 ; ---------------------------------------------------------------------------
 
-loc_1AF00:                              ; CODE XREF: weapon_ammo_spend+F6↑j
-                                        ; weapon_ammo_spend+114↑j ...
+loc_1AF00:                              ; CODE XREF: attack_target_with_weapon+F6↑j
+                                        ; attack_target_with_weapon+114↑j ...
                 cmp     di, 81h
                 jz      short loc_1AF0C
                 cmp     di, 105h
                 jnz     short loc_1AF1D
 
-loc_1AF0C:                              ; CODE XREF: weapon_ammo_spend+13A↑j
+loc_1AF0C:                              ; CODE XREF: attack_target_with_weapon+13A↑j
                 mov     bx, [bp+var_2]
                 shl     bx, 1
                 mov     al, [bx+54BAh]
@@ -24667,14 +24667,14 @@ loc_1AF0C:                              ; CODE XREF: weapon_ammo_spend+13A↑j
                 jmp     short loc_1AF4D
 ; ---------------------------------------------------------------------------
 
-loc_1AF1D:                              ; CODE XREF: weapon_ammo_spend+140↑j
-                                        ; weapon_ammo_spend+14F↑j
+loc_1AF1D:                              ; CODE XREF: attack_target_with_weapon+140↑j
+                                        ; attack_target_with_weapon+14F↑j
                 cmp     di, 0F0h
                 jz      short loc_1AF29
                 cmp     di, 0F1h
                 jnz     short loc_1AF57
 
-loc_1AF29:                              ; CODE XREF: weapon_ammo_spend+157↑j
+loc_1AF29:                              ; CODE XREF: attack_target_with_weapon+157↑j
                 mov     bx, [bp+var_2]
                 shl     bx, 1
                 cmp     byte ptr [bx+54BAh], 0
@@ -24688,16 +24688,16 @@ loc_1AF29:                              ; CODE XREF: weapon_ammo_spend+157↑j
                 cmp     byte ptr [bx+54BAh], 4
                 jnb     short loc_1AF57
 
-loc_1AF4D:                              ; CODE XREF: weapon_ammo_spend+83↑j
-                                        ; weapon_ammo_spend+A2↑j ...
+loc_1AF4D:                              ; CODE XREF: attack_target_with_weapon+83↑j
+                                        ; attack_target_with_weapon+A2↑j ...
                 mov     ax, seg seg057
                 push    ax
                 mov     ax, 115h
                 jmp     loc_1AE22
 ; ---------------------------------------------------------------------------
 
-loc_1AF57:                              ; CODE XREF: weapon_ammo_spend+15D↑j
-                                        ; weapon_ammo_spend+175↑j ...
+loc_1AF57:                              ; CODE XREF: attack_target_with_weapon+15D↑j
+                                        ; attack_target_with_weapon+175↑j ...
                 mov     [bp+var_4], 0
                 cmp     word_4E67E, 0
                 jl      short loc_1AFC4
@@ -24707,7 +24707,7 @@ loc_1AF57:                              ; CODE XREF: weapon_ammo_spend+15D↑j
                 push    ax
                 mov     ax, 129h
 
-loc_1AF70:                              ; CODE XREF: weapon_ammo_spend+208↓j
+loc_1AF70:                              ; CODE XREF: attack_target_with_weapon+208↓j
                 push    ax
                 call    print_string
                 pop     cx
@@ -24715,7 +24715,7 @@ loc_1AF70:                              ; CODE XREF: weapon_ammo_spend+208↓j
                 jmp     loc_1AFFB
 ; ---------------------------------------------------------------------------
 
-loc_1AF7B:                              ; CODE XREF: weapon_ammo_spend+19D↑j
+loc_1AF7B:                              ; CODE XREF: attack_target_with_weapon+19D↑j
                 push    word_4E67E
                 call    name_without_article
                 push    ax
@@ -24742,7 +24742,7 @@ loc_1AF7B:                              ; CODE XREF: weapon_ammo_spend+19D↑j
                 jmp     short loc_1AFFB
 ; ---------------------------------------------------------------------------
 
-loc_1AFC4:                              ; CODE XREF: weapon_ammo_spend+197↑j
+loc_1AFC4:                              ; CODE XREF: attack_target_with_weapon+197↑j
                 cmp     word_4E6F4, 0
                 jz      short loc_1AFD4
                 mov     ax, seg seg057
@@ -24751,7 +24751,7 @@ loc_1AFC4:                              ; CODE XREF: weapon_ammo_spend+197↑j
                 jmp     short loc_1AF70
 ; ---------------------------------------------------------------------------
 
-loc_1AFD4:                              ; CODE XREF: weapon_ammo_spend+1FF↑j
+loc_1AFD4:                              ; CODE XREF: attack_target_with_weapon+1FF↑j
                 push    word_4E6A6
                 push    word_4E6A8
                 push    word_41130
@@ -24766,14 +24766,14 @@ loc_1AFD4:                              ; CODE XREF: weapon_ammo_spend+1FF↑j
                 call    print_string
                 add     sp, 6
 
-loc_1AFFB:                              ; CODE XREF: weapon_ammo_spend+1AE↑j
-                                        ; weapon_ammo_spend+1DB↑j ...
+loc_1AFFB:                              ; CODE XREF: attack_target_with_weapon+1AE↑j
+                                        ; attack_target_with_weapon+1DB↑j ...
                 cmp     word_4E67E, si
                 jnz     short loc_1B004
                 jmp     loc_1B0F8
 ; ---------------------------------------------------------------------------
 
-loc_1B004:                              ; CODE XREF: weapon_ammo_spend+235↑j
+loc_1B004:                              ; CODE XREF: attack_target_with_weapon+235↑j
                 push    ds
                 mov     ax, 732h
                 push    ax
@@ -24790,7 +24790,7 @@ loc_1B004:                              ; CODE XREF: weapon_ammo_spend+235↑j
                 call    near ptr sub_188F1
                 mov     word_4E67E, ax
 
-loc_1B02D:                              ; CODE XREF: weapon_ammo_spend+251↑j
+loc_1B02D:                              ; CODE XREF: attack_target_with_weapon+251↑j
                 cmp     di, 139h
                 jnz     short loc_1B0A3
                 cmp     byte_41158, 0
@@ -24799,10 +24799,10 @@ loc_1B02D:                              ; CODE XREF: weapon_ammo_spend+251↑j
                 jmp     short loc_1B042
 ; ---------------------------------------------------------------------------
 
-loc_1B03F:                              ; CODE XREF: weapon_ammo_spend+26E↑j
+loc_1B03F:                              ; CODE XREF: attack_target_with_weapon+26E↑j
                 mov     ax, 18Ch
 
-loc_1B042:                              ; CODE XREF: weapon_ammo_spend+273↑j
+loc_1B042:                              ; CODE XREF: attack_target_with_weapon+273↑j
                 mov     dx, [bp+var_6]
                 sar     dx, 1
                 mov     cl, 0Ah
@@ -24835,16 +24835,16 @@ loc_1B042:                              ; CODE XREF: weapon_ammo_spend+273↑j
                 jmp     short loc_1B0B6
 ; ---------------------------------------------------------------------------
 
-loc_1B0A3:                              ; CODE XREF: weapon_ammo_spend+267↑j
+loc_1B0A3:                              ; CODE XREF: attack_target_with_weapon+267↑j
                 push    si
                 push    word_4E6A6
                 push    word_4E6A8
                 push    [bp+var_2]
                 push    cs
-                call    near ptr ray_gun_setting
+                call    near ptr attack_with_weapon
                 mov     [bp+var_4], ax
 
-loc_1B0B6:                              ; CODE XREF: weapon_ammo_spend+2D7↑j
+loc_1B0B6:                              ; CODE XREF: attack_target_with_weapon+2D7↑j
                 cmp     [bp+var_4], 2
                 jnz     short loc_1B0D4
                 mov     ax, seg seg057
@@ -24858,7 +24858,7 @@ loc_1B0B6:                              ; CODE XREF: weapon_ammo_spend+2D7↑j
                 jmp     loc_1AE2A
 ; ---------------------------------------------------------------------------
 
-loc_1B0D4:                              ; CODE XREF: weapon_ammo_spend+2F0↑j
+loc_1B0D4:                              ; CODE XREF: attack_target_with_weapon+2F0↑j
                 cmp     [bp+var_4], 3
                 jnz     short loc_1B0F8
                 mov     ax, seg seg057
@@ -24873,8 +24873,8 @@ loc_1B0D4:                              ; CODE XREF: weapon_ammo_spend+2F0↑j
                 call    play_sound_effect
                 mov     word_41648, 0FFFFh
 
-loc_1B0F8:                              ; CODE XREF: weapon_ammo_spend+69↑j
-                                        ; weapon_ammo_spend+237↑j ...
+loc_1B0F8:                              ; CODE XREF: attack_target_with_weapon+69↑j
+                                        ; attack_target_with_weapon+237↑j ...
                 inc     word_401B2
                 mov     ax, word_401B2
                 cmp     ax, word_401B0
@@ -24883,7 +24883,7 @@ loc_1B0F8:                              ; CODE XREF: weapon_ammo_spend+69↑j
                 mov     bx, word_401B2
                 shl     bx, 1
                 push    word ptr [bx-45AAh]
-                call    sub_20136
+                call    weapon_range
                 mov     byte_41637, al
                 mov     al, byte_41635
                 cbw
@@ -24909,7 +24909,7 @@ loc_1B0F8:                              ; CODE XREF: weapon_ammo_spend+69↑j
                 mov     byte_41636, al
                 mov     byte_41635, al
 
-loc_1B152:                              ; CODE XREF: weapon_ammo_spend+37E↑j
+loc_1B152:                              ; CODE XREF: attack_target_with_weapon+37E↑j
                 mov     word_4163E, 0
                 mov     bx, word_401B2
                 shl     bx, 1
@@ -24925,18 +24925,18 @@ loc_1B152:                              ; CODE XREF: weapon_ammo_spend+37E↑j
                 jmp     short loc_1B18A
 ; ---------------------------------------------------------------------------
 
-loc_1B17A:                              ; CODE XREF: weapon_ammo_spend+339↑j
+loc_1B17A:                              ; CODE XREF: attack_target_with_weapon+339↑j
                 mov     word_4165A, 0
                 mov     byte_41634, 0
                 call    sub_32571
 
-loc_1B18A:                              ; CODE XREF: weapon_ammo_spend+3AE↑j
+loc_1B18A:                              ; CODE XREF: attack_target_with_weapon+3AE↑j
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf
-weapon_ammo_spend endp
+attack_target_with_weapon endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -24991,7 +24991,7 @@ loc_1B1E2:                              ; CODE XREF: sub_1B190+4B↑j
 
 loc_1B1EF:                              ; CODE XREF: sub_1B190+50↑j
                 push    [bp+var_2]
-                call    sub_20136
+                call    weapon_range
                 mov     byte_41637, al
                 mov     al, byte_41635
                 cbw
@@ -25033,7 +25033,7 @@ loc_1B230:                              ; CODE XREF: sub_1B190+96↑j
 loc_1B255:                              ; CODE XREF: sub_1B190+B8↑j
                                         ; sub_1B190+E8↓j
                 push    cs
-                call    near ptr weapon_ammo_spend
+                call    near ptr attack_target_with_weapon
                 cmp     word_4165A, 1
                 jnz     short loc_1B273
                 call    sub_23994
@@ -25141,8 +25141,8 @@ sub_1B2B8       endp
 
 ; Attributes: bp-based frame
 
-sub_1B305       proc far                ; CODE XREF: sub_18CDC+5B↑P
-                                        ; ray_gun_setting+24↑P ...
+sub_1B305       proc far                ; CODE XREF: fire_missile+5B↑P
+                                        ; attack_with_weapon+24↑P ...
 
 var_8           = word ptr -8
 var_6           = word ptr -6
@@ -25477,7 +25477,7 @@ loc_1B4F9:                              ; CODE XREF: best_weapon_in_reach+36↑j
                 and     ax, 3FFh
                 mov     [bp+var_14], ax
                 push    ax
-                call    sub_2649A
+                call    creature_class_index
                 mov     [bp+var_16], ax
                 mov     ax, di
                 mov     dx, 3
@@ -25516,7 +25516,7 @@ loc_1B587:                              ; CODE XREF: best_weapon_in_reach+1D0↓
 
 loc_1B5A6:                              ; CODE XREF: best_weapon_in_reach+E2↑j
                 push    si
-                call    sub_20136
+                call    weapon_range
                 cmp     ax, [bp+var_A]
                 jge     short loc_1B5B4
                 jmp     loc_1B684
@@ -25618,7 +25618,7 @@ loc_1B661:                              ; CODE XREF: best_weapon_in_reach+179↑
 loc_1B670:                              ; CODE XREF: best_weapon_in_reach+1A0↑j
                                         ; best_weapon_in_reach+1A6↑j
                 push    si
-                call    sub_200BE
+                call    weapon_damage
                 mov     [bp+var_E], ax
                 cmp     ax, [bp+var_10]
                 jle     short loc_1B684
@@ -25948,7 +25948,7 @@ loc_1B88D:                              ; CODE XREF: pick_fighter_target+1C6↑j
                 mov     ax, [bx-633Ch]
                 and     ax, 3FFh
                 push    ax
-                call    sub_2649A
+                call    creature_class_index
                 mov     dx, seg seg058
                 mov     bx, ax
                 mov     es, dx
@@ -25960,7 +25960,7 @@ loc_1B88D:                              ; CODE XREF: pick_fighter_target+1C6↑j
                 mov     ax, [bx-633Ch]
                 and     ax, 3FFh
                 push    ax
-                call    sub_2649A
+                call    creature_class_index
                 mov     dx, seg seg058
                 mov     bx, ax
                 mov     es, dx
@@ -26070,7 +26070,7 @@ loc_1B969:                              ; CODE XREF: worktype_fighter+2E↑j
                 and     ax, 3FFh
                 mov     [bp+var_8], ax
                 push    di
-                call    sub_20136
+                call    weapon_range
                 mov     [bp+var_A], ax
                 push    [bp+var_2]
                 push    [bp+var_4]
@@ -26101,7 +26101,7 @@ loc_1B9F7:                              ; CODE XREF: worktype_fighter+A8↑j
                 push    [bp+var_4]
                 push    di
                 push    cs
-                call    near ptr ray_gun_setting
+                call    near ptr attack_with_weapon
                 push    si
                 mov     ax, 0Ah
                 push    ax
@@ -26248,7 +26248,7 @@ loc_1BB07:                              ; CODE XREF: sub_1BA72+108↓j
                 and     ax, 3FFh
                 mov     [bp+var_10], ax
                 push    si
-                call    sub_20136
+                call    weapon_range
                 cmp     ax, 3
                 jl      short loc_1BB2E
                 mov     al, [si+3266h]
@@ -26265,13 +26265,13 @@ loc_1BB30:                              ; CODE XREF: sub_1BA72+BA↑j
                 cmp     di, [bp+var_12]
                 jge     short loc_1BB52
                 push    si
-                call    sub_20136
+                call    weapon_range
                 mov     [bp+var_14], ax
                 cmp     ax, di
                 jle     short loc_1BB71
                 mov     di, ax
                 push    si
-                call    sub_200BE
+                call    weapon_damage
                 mov     [bp+var_E], ax
                 mov     [bp+var_A], si
                 jmp     short loc_1BB71
@@ -26279,12 +26279,12 @@ loc_1BB30:                              ; CODE XREF: sub_1BA72+BA↑j
 
 loc_1BB52:                              ; CODE XREF: sub_1BA72+C1↑j
                 push    si
-                call    sub_200BE
+                call    weapon_damage
                 mov     [bp+var_C], ax
                 cmp     ax, [bp+var_E]
                 jle     short loc_1BB71
                 push    si
-                call    sub_20136
+                call    weapon_range
                 mov     di, ax
                 mov     ax, [bp+var_C]
                 mov     [bp+var_E], ax
@@ -26487,7 +26487,7 @@ loc_1BCCC:                              ; CODE XREF: worktype_ranged_fighter+140
                 and     ax, 3FFh
                 mov     [bp+var_6], ax
                 push    [bp+var_2]
-                call    sub_20136
+                call    weapon_range
                 mov     [bp+var_A], ax
                 push    [bp+var_4]
                 push    [bp+var_6]
@@ -26518,7 +26518,7 @@ loc_1BD19:                              ; CODE XREF: worktype_ranged_fighter+18D
                 push    [bp+var_6]
                 push    [bp+var_2]
                 push    cs
-                call    near ptr ray_gun_setting
+                call    near ptr attack_with_weapon
                 push    si
                 mov     ax, 0Ah
                 push    ax
@@ -26821,7 +26821,7 @@ loc_1BF11:                              ; CODE XREF: worktype_berserk+157↑j
                 and     ax, 3FFh
                 mov     [bp+var_1E], ax
                 push    [bp+var_2]
-                call    sub_20136
+                call    weapon_range
                 mov     [bp+var_14], ax
                 push    [bp+var_10]
                 push    [bp+var_12]
@@ -26858,7 +26858,7 @@ loc_1BFB7:                              ; CODE XREF: worktype_berserk+1E9↑j
                 push    [bp+var_12]
                 push    [bp+var_2]
                 push    cs
-                call    near ptr ray_gun_setting
+                call    near ptr attack_with_weapon
                 push    di
                 mov     ax, 0Ah
                 jmp     loc_1C054
@@ -27631,7 +27631,7 @@ loc_1C563:                              ; CODE XREF: worktype_stationary_fighter
                 call    near ptr best_weapon_in_reach
                 mov     [bp+var_4], ax
                 push    ax
-                call    sub_20136
+                call    weapon_range
                 mov     [bp+var_6], ax
                 mov     ax, word_4E67E
                 mov     dx, 3
@@ -27678,7 +27678,7 @@ loc_1C5CE:                              ; CODE XREF: worktype_stationary_fighter
                 push    [bp+var_A]
                 push    [bp+var_4]
                 push    cs
-                call    near ptr ray_gun_setting
+                call    near ptr attack_with_weapon
                 push    si
                 mov     ax, 0Ah
                 jmp     short loc_1C614
@@ -27885,7 +27885,7 @@ loc_1C72B:                              ; CODE XREF: worktype_maze_creature+10�
                 push    ax
                 mov     ax, 0FFFFh
                 push    ax
-                call    sub_2C0B6
+                call    find_carried_item_q
                 mov     [bp+var_2], ax
                 or      ax, ax
                 jl      short loc_1C761
@@ -27982,7 +27982,7 @@ loc_1C7F7:                              ; CODE XREF: worktype_maze_creature+E2�
                 push    [bp+var_6]
                 push    si
                 push    cs
-                call    near ptr ray_gun_setting
+                call    near ptr attack_with_weapon
                 push    si
                 mov     ax, 0Ah
                 jmp     loc_1C90C
@@ -28421,7 +28421,7 @@ arg_0           = word ptr  6
                 call    near ptr best_weapon_in_reach
                 mov     [bp+var_2], ax
                 push    ax
-                call    sub_20136
+                call    weapon_range
                 mov     [bp+var_4], ax
                 mov     ax, word_4E67E
                 mov     dx, 3
@@ -28515,7 +28515,7 @@ loc_1CC25:                              ; CODE XREF: worktype_burrowing_worm+89�
                 push    [bp+var_8]
                 push    [bp+var_2]
                 push    cs
-                call    near ptr ray_gun_setting
+                call    near ptr attack_with_weapon
                 push    si
                 mov     ax, 0Ah
                 push    ax
@@ -28788,7 +28788,7 @@ loc_1CE49:                              ; CODE XREF: worktype_oxium_thief+4F↑j
                 push    word_4E67E
                 mov     ax, 83h
                 push    ax
-                call    sub_2BC7E
+                call    find_carried_item
                 mov     [bp+var_6], ax
                 or      ax, ax
                 jge     short loc_1CE60
@@ -28918,7 +28918,7 @@ loc_1CF69:                              ; CODE XREF: worktype_oxium_thief+173↑
                 push    [bp+var_8]
                 mov     ax, 83h
                 push    ax
-                call    sub_2BC7E
+                call    find_carried_item
                 mov     [bp+var_6], ax
                 or      ax, ax
                 jl      short loc_1CF85
@@ -28959,7 +28959,7 @@ loc_1CF92:                              ; CODE XREF: worktype_oxium_thief+1CB↑
                 push    ax
                 push    si
                 push    cs
-                call    near ptr ray_gun_setting
+                call    near ptr attack_with_weapon
                 push    si
                 mov     ax, 0Ah
                 push    ax
@@ -29723,7 +29723,7 @@ loc_1D5E5:                              ; CODE XREF: worktype_vine+230↑j
                 push    si
                 push    [bp+arg_0]
                 push    cs
-                call    near ptr ray_gun_setting
+                call    near ptr attack_with_weapon
                 push    [bp+arg_0]
                 mov     ax, 0Ah
                 jmp     loc_1D7D8
@@ -30664,7 +30664,7 @@ sub_1DC3B       endp
 
 ; Attributes: bp-based frame
 
-ranged_attack   proc far                ; CODE XREF: weapon_ammo_spend+2A2↑P
+ranged_attack   proc far                ; CODE XREF: attack_target_with_weapon+2A2↑P
 
 var_A0          = byte ptr -0A0h
 var_1E          = word ptr -1Eh
@@ -30690,7 +30690,7 @@ arg_6           = word ptr  0Ch
                 push    di
                 mov     [bp+var_12], 1
                 push    [bp+arg_0]
-                call    sub_20136
+                call    weapon_range
                 mov     [bp+var_2], ax
                 push    [bp+arg_4]
                 push    [bp+arg_2]
@@ -30708,7 +30708,7 @@ loc_1DD2F:                              ; CODE XREF: ranged_attack+28↑j
                 mov     word_4B47A, ax
                 push    ax
                 push    cs
-                call    near ptr sub_1A69A
+                call    near ptr owner_of_object
                 mov     di, ax
                 or      ax, ax
                 jl      short loc_1DD67
@@ -31002,7 +31002,7 @@ loc_1DF98:                              ; CODE XREF: ranged_attack+28B↑j
                 jle     short loc_1DF8C
                 push    word_4B47A
                 push    cs
-                call    near ptr sub_1A69A
+                call    near ptr owner_of_object
                 mov     [bp+var_4], ax
                 cmp     word_4B47A, 0
                 jl      short loc_1E023
@@ -35503,7 +35503,7 @@ seg008          segment byte public 'CODE' use16
 
 ; Attributes: bp-based frame
 
-sub_200BE       proc far                ; CODE XREF: ray_gun_setting+26E↑P
+weapon_damage   proc far                ; CODE XREF: attack_with_weapon+26E↑P
                                         ; sub_1AD38+33↑P ...
 
 var_2           = word ptr -2
@@ -35525,16 +35525,16 @@ arg_0           = word ptr  6
                 mov     ax, [bx-633Ch]
                 and     ax, 3FFh
                 push    ax
-                call    sub_2649A
+                call    creature_class_index
                 mov     di, ax
                 jmp     short loc_200F0
 ; ---------------------------------------------------------------------------
 
-loc_200ED:                              ; CODE XREF: sub_200BE+11↑j
-                                        ; sub_200BE+17↑j
+loc_200ED:                              ; CODE XREF: weapon_damage+11↑j
+                                        ; weapon_damage+17↑j
                 mov     di, 0FFFFh
 
-loc_200F0:                              ; CODE XREF: sub_200BE+2D↑j
+loc_200F0:                              ; CODE XREF: weapon_damage+2D↑j
                 or      di, di
                 jl      short loc_20105
                 mov     ax, seg seg058
@@ -35542,18 +35542,18 @@ loc_200F0:                              ; CODE XREF: sub_200BE+2D↑j
                 assume es:seg058
                 mov     al, es:[di+12Eh]
 
-loc_200FE:                              ; CODE XREF: sub_200BE+65↓j
+loc_200FE:                              ; CODE XREF: weapon_damage+65↓j
                 mov     ah, 0
                 mov     [bp+var_2], ax
                 jmp     short loc_2012B
 ; ---------------------------------------------------------------------------
 
-loc_20105:                              ; CODE XREF: sub_200BE+34↑j
+loc_20105:                              ; CODE XREF: weapon_damage+34↑j
                 xor     si, si
                 jmp     short loc_20126
 ; ---------------------------------------------------------------------------
 
-loc_20109:                              ; CODE XREF: sub_200BE+6B↓j
+loc_20109:                              ; CODE XREF: weapon_damage+6B↓j
                 mov     bx, [bp+arg_0]
                 shl     bx, 1
                 mov     ax, [bx-633Ch]
@@ -35566,29 +35566,29 @@ loc_20109:                              ; CODE XREF: sub_200BE+6B↓j
                 jmp     short loc_200FE
 ; ---------------------------------------------------------------------------
 
-loc_20125:                              ; CODE XREF: sub_200BE+5F↑j
+loc_20125:                              ; CODE XREF: weapon_damage+5F↑j
                 inc     si
 
-loc_20126:                              ; CODE XREF: sub_200BE+49↑j
+loc_20126:                              ; CODE XREF: weapon_damage+49↑j
                 cmp     si, 20h ; ' '
                 jl      short loc_20109
 
-loc_2012B:                              ; CODE XREF: sub_200BE+45↑j
+loc_2012B:                              ; CODE XREF: weapon_damage+45↑j
                 mov     ax, [bp+var_2]
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf    2
-sub_200BE       endp
+weapon_damage   endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame
 
-sub_20136       proc far                ; CODE XREF: sub_18CDC+1A↑P
-                                        ; ray_gun_setting+30↑P ...
+weapon_range    proc far                ; CODE XREF: fire_missile+1A↑P
+                                        ; attack_with_weapon+30↑P ...
 
 arg_0           = word ptr  6
 
@@ -35606,7 +35606,7 @@ arg_0           = word ptr  6
                 jmp     short loc_20167
 ; ---------------------------------------------------------------------------
 
-loc_20150:                              ; CODE XREF: sub_20136+34↓j
+loc_20150:                              ; CODE XREF: weapon_range+34↓j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx+0C12h]
@@ -35618,27 +35618,27 @@ loc_20150:                              ; CODE XREF: sub_20136+34↓j
                 jmp     short loc_2016C
 ; ---------------------------------------------------------------------------
 
-loc_20166:                              ; CODE XREF: sub_20136+24↑j
+loc_20166:                              ; CODE XREF: weapon_range+24↑j
                 inc     si
 
-loc_20167:                              ; CODE XREF: sub_20136+18↑j
+loc_20167:                              ; CODE XREF: weapon_range+18↑j
                 cmp     si, 12h
                 jl      short loc_20150
 
-loc_2016C:                              ; CODE XREF: sub_20136+2E↑j
+loc_2016C:                              ; CODE XREF: weapon_range+2E↑j
                 mov     ax, di
                 pop     di
                 pop     si
                 pop     bp
                 retf    2
-sub_20136       endp
+weapon_range    endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame
 
-sub_20174       proc far                ; CODE XREF: sub_189D2+20↑P
+sub_20174       proc far                ; CODE XREF: armour_worn_total+20↑P
 
 arg_0           = word ptr  6
 
@@ -35688,7 +35688,7 @@ sub_20174       endp
 
 ; Attributes: bp-based frame
 
-sub_201AF       proc far                ; CODE XREF: sub_18CDC+31↑P
+missile_table_lookup proc far           ; CODE XREF: fire_missile+31↑P
 
 arg_0           = word ptr  6
 arg_2           = word ptr  8
@@ -35704,7 +35704,7 @@ arg_6           = word ptr  0Ch
                 jmp     short loc_201EF
 ; ---------------------------------------------------------------------------
 
-loc_201BB:                              ; CODE XREF: sub_201AF+43↓j
+loc_201BB:                              ; CODE XREF: missile_table_lookup+43↓j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx+0C72h]
@@ -35727,10 +35727,10 @@ loc_201BB:                              ; CODE XREF: sub_201AF+43↓j
                 jmp     short loc_20206
 ; ---------------------------------------------------------------------------
 
-loc_201EE:                              ; CODE XREF: sub_201AF+17↑j
+loc_201EE:                              ; CODE XREF: missile_table_lookup+17↑j
                 inc     si
 
-loc_201EF:                              ; CODE XREF: sub_201AF+A↑j
+loc_201EF:                              ; CODE XREF: missile_table_lookup+A↑j
                 cmp     si, 11h
                 jl      short loc_201BB
                 mov     bx, [bp+arg_4]
@@ -35739,12 +35739,12 @@ loc_201EF:                              ; CODE XREF: sub_201AF+A↑j
                 mov     word ptr [bx], 0
                 mov     word ptr [di], 0FFFFh
 
-loc_20206:                              ; CODE XREF: sub_201AF+3D↑j
+loc_20206:                              ; CODE XREF: missile_table_lookup+3D↑j
                 pop     di
                 pop     si
                 pop     bp
                 retf    8
-sub_201AF       endp
+missile_table_lookup endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -36777,7 +36777,7 @@ loc_206E9:                              ; CODE XREF: sub_206B8+29↑j
 
 loc_206FF:                              ; CODE XREF: sub_206B8+2F↑j
                 push    [bp+var_14]
-                call    sub_2649A
+                call    creature_class_index
                 mov     [bp+var_A], ax
                 mov     bx, [bp+var_A]
                 shl     bx, 1
@@ -37070,7 +37070,7 @@ loc_20967:                              ; CODE XREF: sub_206B8+2AA↑j
                 or      di, di
                 jl      short loc_2098E
                 push    [bp+var_E]
-                call    sub_2649A
+                call    creature_class_index
                 shl     ax, 1
                 mov     dx, seg seg058
                 mov     bx, ax
@@ -37120,7 +37120,7 @@ loc_209CC:                              ; CODE XREF: sub_206B8+2FE↑j
                 or      di, di
                 jl      short loc_209F0
                 push    [bp+var_E]
-                call    sub_2649A
+                call    creature_class_index
                 shl     ax, 1
                 mov     dx, seg seg058
                 mov     bx, ax
@@ -37139,7 +37139,7 @@ loc_209F0:                              ; CODE XREF: sub_206B8+2DA↑j
                 or      di, di
                 jl      short loc_20A21
                 push    [bp+var_E]
-                call    sub_2649A
+                call    creature_class_index
                 shl     ax, 1
                 mov     dx, seg seg058
                 mov     bx, ax
@@ -37352,7 +37352,7 @@ loc_20B4B:                              ; CODE XREF: sub_20A4F+E4↑j
                 mov     ax, [bx-633Ch]
                 and     ax, 3FFh
                 push    ax
-                call    sub_2649A
+                call    creature_class_index
                 mov     [bp+var_A], ax
                 mov     bx, [bp+var_A]
                 shl     bx, 1
@@ -38378,7 +38378,7 @@ loc_21368:                              ; CODE XREF: sub_20A4F+914↑j
                 or      si, si
                 jl      short loc_2138F
                 push    [bp+var_1C]
-                call    sub_2649A
+                call    creature_class_index
                 shl     ax, 1
                 mov     dx, seg seg058
                 mov     bx, ax
@@ -38422,7 +38422,7 @@ loc_213C3:                              ; CODE XREF: sub_20A4F+95E↑j
                 or      si, si
                 jl      short loc_213E7
                 push    [bp+var_1C]
-                call    sub_2649A
+                call    creature_class_index
                 shl     ax, 1
                 mov     dx, seg seg058
                 mov     bx, ax
@@ -38441,7 +38441,7 @@ loc_213E7:                              ; CODE XREF: sub_20A4F+944↑j
                 or      si, si
                 jl      short loc_21418
                 push    [bp+var_1C]
-                call    sub_2649A
+                call    creature_class_index
                 shl     ax, 1
                 mov     dx, seg seg058
                 mov     bx, ax
@@ -40197,7 +40197,7 @@ sub_220E9       endp
 ; Attributes: bp-based frame
 
 sub_22164       proc far                ; CODE XREF: screen_flash+91↑P
-                                        ; sub_19088+91↑P ...
+                                        ; wake_target+91↑P ...
 
 var_A           = word ptr -0Ah
 var_8           = word ptr -8
@@ -40434,7 +40434,7 @@ sub_22301       endp
 ; Attributes: bp-based frame
 
 sub_2232B       proc far                ; CODE XREF: sub_183D1+453↑P
-                                        ; sub_18CDC+1BD↑P
+                                        ; fire_missile+1BD↑P
 
 arg_0           = word ptr  6
 
@@ -40546,7 +40546,7 @@ loc_223BB:                              ; CODE XREF: sub_22382+34↑j
                 mov     ax, [bx-633Ch]
                 and     ax, 3FFh
                 push    ax
-                call    sub_2649A
+                call    creature_class_index
                 mov     [bp+var_4], ax
                 mov     bx, [bp+arg_0]
                 shl     bx, 1
@@ -41044,7 +41044,7 @@ arg_4           = word ptr  0Ah
                 and     ax, 3FFh
                 mov     [bp+var_8], ax
                 push    ax
-                call    sub_2649A
+                call    creature_class_index
                 mov     [bp+var_A], ax
                 or      ax, ax
                 jl      short loc_227CA
@@ -41280,7 +41280,7 @@ loc_2295F:                              ; CODE XREF: sub_228E0+6B↑j
                 push    ax
                 mov     ax, 0FFFFh
                 push    ax
-                call    sub_2C0B6
+                call    find_carried_item_q
                 mov     di, ax
                 or      ax, ax
                 jge     short loc_22977
@@ -41731,7 +41731,7 @@ loc_22C9D:                              ; CODE XREF: advance_time+171↑j
                 push    si
                 mov     ax, 83h
                 push    ax
-                call    sub_2BC7E
+                call    find_carried_item
                 or      ax, ax
                 jl      short loc_22CEB
 
@@ -42630,7 +42630,7 @@ loc_23447:                              ; CODE XREF: advance_time+881↑j
                 push    si
                 mov     ax, 0A0h
                 push    ax
-                call    sub_2BC7E
+                call    find_carried_item
                 jmp     short loc_234C2
 ; ---------------------------------------------------------------------------
 
@@ -42685,7 +42685,7 @@ loc_234C2:                              ; CODE XREF: advance_time+92A↑j
                 push    si
                 mov     ax, 100h
                 push    ax
-                call    sub_2BC7E
+                call    find_carried_item
                 jmp     short loc_23524
 ; ---------------------------------------------------------------------------
 
@@ -42737,7 +42737,7 @@ loc_2353B:                              ; CODE XREF: advance_time+A0F↑j
                 push    si
                 mov     ax, 1C1h
                 push    ax
-                call    sub_2BC7E
+                call    find_carried_item
                 jmp     short loc_235B4
 ; ---------------------------------------------------------------------------
 
@@ -42796,7 +42796,7 @@ loc_235BD:                              ; CODE XREF: advance_time+A11↑j
                 push    si
                 mov     ax, 1C0h
                 push    ax
-                call    sub_2BC7E
+                call    find_carried_item
                 jmp     short loc_23631
 ; ---------------------------------------------------------------------------
 
@@ -42976,7 +42976,7 @@ loc_2371B:                              ; CODE XREF: advance_time+BEF↑j
                 push    di
                 mov     ax, 83h
                 push    ax
-                call    sub_2BC7E
+                call    find_carried_item
                 mov     [bp+var_6], ax
                 or      ax, ax
                 jge     short loc_23765
@@ -43044,7 +43044,7 @@ loc_237B9:                              ; CODE XREF: advance_time+C48↑j
                 push    di
                 mov     ax, 83h
                 push    ax
-                call    sub_2BC7E
+                call    find_carried_item
                 mov     [bp+var_6], ax
                 or      ax, ax
                 jge     short loc_23807
@@ -48654,7 +48654,7 @@ seg013          segment byte public 'CODE' use16
 
 ; Attributes: bp-based frame
 
-sub_2649A       proc far                ; CODE XREF: max_hit_points+47↑P
+creature_class_index proc far           ; CODE XREF: max_hit_points+47↑P
                                         ; sub_183D1+89↑P ...
 
 var_4           = dword ptr -4
@@ -48668,12 +48668,12 @@ arg_0           = word ptr  6
                 cmp     si, word_4BBAE
                 jnz     short loc_264AF
 
-loc_264AA:                              ; CODE XREF: sub_2649A+33↓j
+loc_264AA:                              ; CODE XREF: creature_class_index+33↓j
                 mov     ax, word_4BBB0
                 jmp     short loc_264E6
 ; ---------------------------------------------------------------------------
 
-loc_264AF:                              ; CODE XREF: sub_2649A+E↑j
+loc_264AF:                              ; CODE XREF: creature_class_index+E↑j
                 mov     word_4BBAE, si
                 mov     word_4BBB0, 0
                 mov     word ptr [bp+var_4], offset unk_3DE52
@@ -48681,30 +48681,30 @@ loc_264AF:                              ; CODE XREF: sub_2649A+E↑j
                 jmp     short loc_264D7
 ; ---------------------------------------------------------------------------
 
-loc_264C5:                              ; CODE XREF: sub_2649A+44↓j
+loc_264C5:                              ; CODE XREF: creature_class_index+44↓j
                 les     bx, [bp+var_4]
                 cmp     es:[bx], si
                 jnz     short loc_264CF
                 jmp     short loc_264AA
 ; ---------------------------------------------------------------------------
 
-loc_264CF:                              ; CODE XREF: sub_2649A+31↑j
+loc_264CF:                              ; CODE XREF: creature_class_index+31↑j
                 inc     word_4BBB0
                 add     word ptr [bp+var_4], 2
 
-loc_264D7:                              ; CODE XREF: sub_2649A+29↑j
+loc_264D7:                              ; CODE XREF: creature_class_index+29↑j
                 les     bx, [bp+var_4]
                 cmp     word ptr es:[bx], 0
                 jnz     short loc_264C5
                 mov     ax, 0FFFFh
                 mov     word_4BBB0, ax
 
-loc_264E6:                              ; CODE XREF: sub_2649A+13↑j
+loc_264E6:                              ; CODE XREF: creature_class_index+13↑j
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf    2
-sub_2649A       endp
+creature_class_index endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -48793,7 +48793,7 @@ arg_6           = word ptr  0Ch
 loc_2654B:                              ; CODE XREF: sub_2652C+1A↑j
                 push    [bp+arg_6]
                 push    cs
-                call    near ptr sub_2649A
+                call    near ptr creature_class_index
                 mov     di, ax
                 or      ax, ax
                 jl      short loc_265C4
@@ -49152,7 +49152,7 @@ loc_267F0:                              ; CODE XREF: egg_place_thing+2B1↓j
                 mov     [bp+var_24], dx
                 push    [bp+var_22]
                 push    dx
-                call    sub_15B65
+                call    thing_lost_at
                 or      ax, ax
                 jz      short loc_26836
                 jmp     loc_268D3
@@ -49298,7 +49298,7 @@ loc_26933:                              ; CODE XREF: egg_place_thing+455↓j
                 mov     [bp+var_24], dx
                 push    [bp+var_22]
                 push    dx
-                call    sub_15B65
+                call    thing_lost_at
                 or      ax, ax
                 jz      short loc_26979
                 jmp     loc_26A77
@@ -60405,7 +60405,7 @@ container_first endp
 
 ; Attributes: bp-based frame
 
-container_next  proc far                ; CODE XREF: sub_189D2:loc_189F9↑P
+container_next  proc far                ; CODE XREF: armour_worn_total:loc_189F9↑P
                                         ; sub_1AD38:loc_1AD82↑P ...
                 push    bp
                 mov     bp, sp
@@ -60474,8 +60474,8 @@ container_next  endp
 
 ; Attributes: bp-based frame
 
-sub_2BC7E       proc far                ; CODE XREF: sub_18CDC+15D↑P
-                                        ; weapon_ammo_spend+48↑P ...
+find_carried_item proc far              ; CODE XREF: fire_missile+15D↑P
+                                        ; attack_target_with_weapon+48↑P ...
 
 arg_0           = word ptr  6
 arg_2           = word ptr  8
@@ -60502,28 +60502,28 @@ arg_2           = word ptr  8
                 cmp     [bx+78AEh], di
                 jz      short loc_2BD1E
 
-loc_2BCB5:                              ; CODE XREF: sub_2BC7E+28↑j
-                                        ; sub_2BC7E+4A↓j
+loc_2BCB5:                              ; CODE XREF: find_carried_item+28↑j
+                                        ; find_carried_item+4A↓j
                 mov     word_4D84E, 0FFFFh
                 jmp     short loc_2BD25
 ; ---------------------------------------------------------------------------
 
-loc_2BCBD:                              ; CODE XREF: sub_2BC7E+A5↓j
+loc_2BCBD:                              ; CODE XREF: find_carried_item+A5↓j
                 mov     bx, word_4D84E
                 test    byte ptr [bx+3266h], 18h
                 jnz     short loc_2BCCA
                 jmp     short loc_2BCB5
 ; ---------------------------------------------------------------------------
 
-loc_2BCCA:                              ; CODE XREF: sub_2BC7E+48↑j
+loc_2BCCA:                              ; CODE XREF: find_carried_item+48↑j
                 mov     ax, word_4D84E
                 jmp     short loc_2BCD1
 ; ---------------------------------------------------------------------------
 
-loc_2BCCF:                              ; CODE XREF: sub_2BC7E+63↓j
+loc_2BCCF:                              ; CODE XREF: find_carried_item+63↓j
                 mov     ax, si
 
-loc_2BCD1:                              ; CODE XREF: sub_2BC7E+4F↑j
+loc_2BCD1:                              ; CODE XREF: find_carried_item+4F↑j
                 mov     dx, 3
                 imul    dx
                 mov     bx, ax
@@ -60535,7 +60535,7 @@ loc_2BCD1:                              ; CODE XREF: sub_2BC7E+4F↑j
                 jmp     short loc_2BD25
 ; ---------------------------------------------------------------------------
 
-loc_2BCE9:                              ; CODE XREF: sub_2BC7E+67↑j
+loc_2BCE9:                              ; CODE XREF: find_carried_item+67↑j
                 mov     bx, word_4D84E
                 mov     al, [bx+3266h]
                 mov     ah, 0
@@ -60550,33 +60550,33 @@ loc_2BCE9:                              ; CODE XREF: sub_2BC7E+67↑j
                 cmp     ax, cx
                 jnz     short loc_2BD11
 
-loc_2BD0C:                              ; CODE XREF: sub_2BC7E+7F↑j
+loc_2BD0C:                              ; CODE XREF: find_carried_item+7F↑j
                 mov     ax, word_4D84E
                 jmp     short loc_2BD2E
 ; ---------------------------------------------------------------------------
 
-loc_2BD11:                              ; CODE XREF: sub_2BC7E+7B↑j
-                                        ; sub_2BC7E+8C↑j
+loc_2BD11:                              ; CODE XREF: find_carried_item+7B↑j
+                                        ; find_carried_item+8C↑j
                 mov     bx, word_4D84E
                 shl     bx, 1
                 mov     ax, [bx-3A64h]
                 mov     word_4D84E, ax
 
-loc_2BD1E:                              ; CODE XREF: sub_2BC7E+35↑j
+loc_2BD1E:                              ; CODE XREF: find_carried_item+35↑j
                 cmp     word_4D84E, 0
                 jge     short loc_2BCBD
 
-loc_2BD25:                              ; CODE XREF: sub_2BC7E+3D↑j
-                                        ; sub_2BC7E+69↑j
+loc_2BD25:                              ; CODE XREF: find_carried_item+3D↑j
+                                        ; find_carried_item+69↑j
                 mov     word_4D856, 0FFFFh
                 mov     ax, 0FFFFh
 
-loc_2BD2E:                              ; CODE XREF: sub_2BC7E+91↑j
+loc_2BD2E:                              ; CODE XREF: find_carried_item+91↑j
                 pop     di
                 pop     si
                 pop     bp
                 retf    4
-sub_2BC7E       endp
+find_carried_item endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -60718,7 +60718,7 @@ loc_2BDF4:                              ; CODE XREF: sub_2BDC4+2C↑j
                 push    [bp+arg_2]
                 xor     ax, ax
                 push    ax
-                call    sub_2C0B6
+                call    find_carried_item_q
                 mov     di, ax
                 cmp     ax, 0FFFFh
                 jz      short loc_2BE45
@@ -60988,7 +60988,7 @@ sub_2BF6E       endp
 
 ; Attributes: bp-based frame
 
-sub_2C00D       proc far                ; CODE XREF: sub_2C0B6+4E↓p
+sub_2C00D       proc far                ; CODE XREF: find_carried_item_q+4E↓p
                                         ; sub_2C37E+1DE↓p ...
                 push    bp
                 mov     bp, sp
@@ -61075,8 +61075,8 @@ sub_2C00D       endp
 
 ; Attributes: bp-based frame
 
-sub_2C0B6       proc far                ; CODE XREF: ray_gun_setting+50↑P
-                                        ; ray_gun_setting+71↑P ...
+find_carried_item_q proc far            ; CODE XREF: attack_with_weapon+50↑P
+                                        ; attack_with_weapon+71↑P ...
 
 arg_0           = word ptr  6
 arg_2           = word ptr  8
@@ -61092,7 +61092,7 @@ arg_4           = word ptr  0Ah
                 jmp     short loc_2C10B
 ; ---------------------------------------------------------------------------
 
-loc_2C0C6:                              ; CODE XREF: sub_2C0B6+9↑j
+loc_2C0C6:                              ; CODE XREF: find_carried_item_q+9↑j
                 mov     di, 0FFFFh
                 mov     bx, [bp+arg_4]
                 shl     bx, 1
@@ -61118,16 +61118,16 @@ loc_2C0C6:                              ; CODE XREF: sub_2C0B6+9↑j
                 call    near ptr sub_2C00D
                 mov     di, ax
 
-loc_2C109:                              ; CODE XREF: sub_2C0B6+21↑j
-                                        ; sub_2C0B6+33↑j
+loc_2C109:                              ; CODE XREF: find_carried_item_q+21↑j
+                                        ; find_carried_item_q+33↑j
                 mov     ax, di
 
-loc_2C10B:                              ; CODE XREF: sub_2C0B6+E↑j
+loc_2C10B:                              ; CODE XREF: find_carried_item_q+E↑j
                 pop     di
                 pop     si
                 pop     bp
                 retf    6
-sub_2C0B6       endp
+find_carried_item_q endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -61729,7 +61729,7 @@ loc_2C522:                              ; CODE XREF: sub_2C37E+19F↑j
                 mov     ax, 0FFFFh
                 push    ax
                 push    cs
-                call    near ptr sub_2C0B6
+                call    near ptr find_carried_item_q
                 jmp     short loc_2C55F
 ; ---------------------------------------------------------------------------
 
@@ -63909,7 +63909,7 @@ loc_2D55C:                              ; CODE XREF: sub_2D42C+12B↑j
                 mov     ax, 0FFFFh
                 push    ax
                 push    cs
-                call    near ptr sub_2C0B6
+                call    near ptr find_carried_item_q
                 jmp     short loc_2D5B1
 ; ---------------------------------------------------------------------------
 
@@ -64555,8 +64555,8 @@ sub_2D8C7       endp
 
 ; Attributes: bp-based frame
 
-sub_2DA3E       proc far                ; CODE XREF: sub_18CDC+C9↑P
-                                        ; ray_gun_setting+605↑P ...
+sub_2DA3E       proc far                ; CODE XREF: fire_missile+C9↑P
+                                        ; attack_with_weapon+605↑P ...
 
 var_A           = word ptr -0Ah
 var_8           = word ptr -8
@@ -67156,7 +67156,7 @@ sub_2EB2A       endp
 ; Attributes: bp-based frame
 
 sub_2ECCD       proc far                ; CODE XREF: screen_flash+88↑P
-                                        ; sub_19088+88↑P ...
+                                        ; wake_target+88↑P ...
 
 var_4           = word ptr -4
 var_2           = word ptr -2
@@ -83286,7 +83286,7 @@ var_2           = word ptr -2
                 or      al, 10h
                 mov     [bx+8], al
                 push    word_4E67E
-                call    sub_1A69A
+                call    owner_of_object
                 mov     word_4E67E, ax
                 mov     bx, word_4E67E
                 shl     bx, 1
@@ -83366,7 +83366,7 @@ loc_36271:                              ; CODE XREF: sub_361AC+B7↑j
 
 loc_36290:                              ; CODE XREF: sub_361AC+CA↑j
                 push    word_4E67E
-                call    sub_1A69A
+                call    owner_of_object
                 mov     word_4E67E, ax
                 push    ds
                 push    ax
@@ -96935,7 +96935,7 @@ seg058          segment byte public 'UNK' use16
                 assume es:nothing, ss:nothing, ds:dseg, fs:nothing, gs:nothing
 unk_3DE50       db    0                 ; DATA XREF: seg061:02BE↓o
                 db    0
-unk_3DE52       db  57h ; W             ; DATA XREF: sub_2649A+1F↑o
+unk_3DE52       db  57h ; W             ; DATA XREF: creature_class_index+1F↑o
                 db    1
                 db  58h ; X
                 db    1
@@ -101737,12 +101737,12 @@ off_3F1BE       dd start                ; DATA XREF: sub_3B229+26↑o
                 db    0
                 db    1
                 db    0
-                dd sub_2649A
+                dd creature_class_index
                 db  0Ah
                 db    0
                 db    1
                 db    0
-                dd sub_2649A
+                dd creature_class_index
                 db 0E9h
                 db    8
                 db    1
@@ -104490,9 +104490,9 @@ word_4016E      dw 0                    ; DATA XREF: sub_17ECB+A↑w
 word_401B0      dw 0                    ; DATA XREF: sub_1AD38+19↑w
                                         ; sub_1AD38+3C↑r ...
 word_401B2      dw 0                    ; DATA XREF: sub_1AD38+16↑w
-                                        ; weapon_ammo_spend:loc_1ADED↑r ...
-byte_401B4      db 0                    ; DATA XREF: ray_gun_setting:loc_1ACC6↑r
-                                        ; ray_gun_setting+5DB↑w ...
+                                        ; attack_target_with_weapon:loc_1ADED↑r ...
+byte_401B4      db 0                    ; DATA XREF: attack_with_weapon:loc_1ACC6↑r
+                                        ; attack_with_weapon+5DB↑w ...
                 db  2Bh ; +
                 db    0
                 db  2Dh ; -
@@ -106467,8 +106467,8 @@ no_save_flag    db 0                    ; DATA XREF: actor_dies+412↑w
                                         ; actor_dies:loc_19740↑w ...
 word_409C6      dw 0                    ; DATA XREF: sub_220E9+6F↑w
                                         ; sub_33683+88↑w ...
-word_409C8      dw 1                    ; DATA XREF: weapon_ammo_spend+28B↑w
-                                        ; weapon_ammo_spend+2CC↑w ...
+word_409C8      dw 1                    ; DATA XREF: attack_target_with_weapon+28B↑w
+                                        ; attack_target_with_weapon+2CC↑w ...
 word_409CA      dw 0                    ; DATA XREF: sub_2EEA8:loc_2F642↑r
                                         ; sub_2EEA8+7A1↑w
                 db  80h
@@ -109554,7 +109554,7 @@ byte_41635      db 0                    ; DATA XREF: sub_15BFE+1CC↑w
 byte_41636      db 0                    ; DATA XREF: sub_15BFE+1C9↑w
                                         ; cmd_move+736↑w ...
 byte_41637      db 0                    ; DATA XREF: cmd_move+722↑w
-                                        ; weapon_ammo_spend+34F↑w ...
+                                        ; attack_target_with_weapon+34F↑w ...
 byte_41638      db 0                    ; DATA XREF: sub_22164+B0↑r
                                         ; command_loop+9F↑w ...
 byte_41639      db 0                    ; DATA XREF: sub_3502C+47↑r
@@ -109568,7 +109568,7 @@ byte_4163C      db 0                    ; DATA XREF: sub_3442D:loc_345F0↑r
 byte_4163D      db 1                    ; DATA XREF: sub_13611+640↑w
                                         ; sub_1FC52+359↑w ...
 word_4163E      dw 1                    ; DATA XREF: cmd_move:loc_16E74↑w
-                                        ; weapon_ammo_spend:loc_1B152↑w ...
+                                        ; attack_target_with_weapon:loc_1B152↑w ...
 word_41640      dw 0                    ; DATA XREF: cmd_look:def_15303↑w
                                         ; ray_gun_fire:loc_18A91↑w ...
 word_41642      dw 1                    ; DATA XREF: command_loop+AAF↑r
@@ -109578,7 +109578,7 @@ word_41646      dw 1                    ; DATA XREF: damage_person+6D↑r
                                         ; damage_person+73↑w ...
 word_41648      dw 0FFFFh               ; DATA XREF: actor_dies+80↑r
                                         ; actor_dies+86↑w ...
-word_4164A      dw 0                    ; DATA XREF: weapon_ammo_spend+246↑w
+word_4164A      dw 0                    ; DATA XREF: attack_target_with_weapon+246↑w
                                         ; sub_3502C:loc_3503D↑r ...
 word_4164C      dw 1                    ; DATA XREF: sub_33683+61↑r
                                         ; read_line+21↑w ...
@@ -140813,9 +140813,9 @@ byte_49770      db 0                    ; DATA XREF: barge_may_go+199↑r
                 align 2
 word_49772      dw 0                    ; DATA XREF: sub_14722:loc_1475A↑r
                                         ; sub_14722:loc_14789↑r ...
-word_49774      dw 0                    ; DATA XREF: weapon_ammo_spend+283↑w
-                                        ; weapon_ammo_spend+2C3↑w ...
-word_49776      dw 0                    ; DATA XREF: weapon_ammo_spend+2B9↑r
+word_49774      dw 0                    ; DATA XREF: attack_target_with_weapon+283↑w
+                                        ; attack_target_with_weapon+2C3↑w ...
+word_49776      dw 0                    ; DATA XREF: attack_target_with_weapon+2B9↑r
                                         ; sub_1E03C+AD↑r ...
                 db    0
                 db    0
@@ -148218,18 +148218,18 @@ word_4B43A      dw 0                    ; DATA XREF: sub_140F9+E↑w
                 db    0
                 db    0
                 db    0
-word_4B47A      dw 0                    ; DATA XREF: ray_gun_setting+1E7↑w
-                                        ; ray_gun_setting+284↑r ...
+word_4B47A      dw 0                    ; DATA XREF: attack_with_weapon+1E7↑w
+                                        ; attack_with_weapon+284↑r ...
 word_4B47C      dw 0                    ; DATA XREF: actor_dies+58↑w
                                         ; actor_dies+708↑r ...
 word_4B47E      dw 0                    ; DATA XREF: actor_dies+6F↑w
                                         ; actor_dies+70C↑r ...
 word_4B480      dw 0                    ; DATA XREF: actor_dies+2E6↑w
                                         ; actor_dies+589↑w ...
-word_4B482      dw 0                    ; DATA XREF: sub_18CDC:loc_18E03↑r
-                                        ; sub_18CDC+141↑r ...
-word_4B484      dw 0                    ; DATA XREF: sub_18CDC+12B↑r
-                                        ; sub_18CDC+145↑r ...
+word_4B482      dw 0                    ; DATA XREF: fire_missile:loc_18E03↑r
+                                        ; fire_missile+141↑r ...
+word_4B484      dw 0                    ; DATA XREF: fire_missile+12B↑r
+                                        ; fire_missile+145↑r ...
 unk_4B486       db    0                 ; DATA XREF: sub_55BA0+15E↓o
                 db    0
                 db    0
@@ -150055,10 +150055,10 @@ word_4BBAA      dw 0                    ; DATA XREF: worktype_maze_creature:loc_
                                         ; worktype_maze_creature+59↑r ...
 word_4BBAC      dw 0                    ; DATA XREF: worktype_maze_creature+55↑r
                                         ; worktype_maze_creature+63↑r ...
-word_4BBAE      dw 0                    ; DATA XREF: sub_2649A+A↑r
-                                        ; sub_2649A:loc_264AF↑w
-word_4BBB0      dw 0                    ; DATA XREF: sub_2649A:loc_264AA↑r
-                                        ; sub_2649A+19↑w ...
+word_4BBAE      dw 0                    ; DATA XREF: creature_class_index+A↑r
+                                        ; creature_class_index:loc_264AF↑w
+word_4BBB0      dw 0                    ; DATA XREF: creature_class_index:loc_264AA↑r
+                                        ; creature_class_index+19↑w ...
 byte_4BBB2      db 0                    ; DATA XREF: sub_27A46+17↑w
                 db    0
                 db    0
@@ -157384,23 +157384,23 @@ word_4C24C      dw 0                    ; DATA XREF: sub_25F91:loc_25FCB↑r
 word_4D84A      dw 0                    ; DATA XREF: sub_2F66A+24↑w
 word_4D84C      dw 0                    ; DATA XREF: sub_2C657+24↑r
                                         ; sub_2C657+5B↑w ...
-word_4D84E      dw 0                    ; DATA XREF: sub_2BC7E+1C↑w
-                                        ; sub_2BC7E+1F↑r ...
+word_4D84E      dw 0                    ; DATA XREF: find_carried_item+1C↑w
+                                        ; find_carried_item+1F↑r ...
 word_4D850      dw 0                    ; DATA XREF: sub_2BE67+7E↑r
                                         ; sub_2BE67+91↑r ...
 word_4D852      dw 0                    ; DATA XREF: sub_2BE67+84↑r
                                         ; sub_2BE67+97↑r ...
 word_4D854      dw 0                    ; DATA XREF: sub_2C657+2B↑r
                                         ; sub_2C657+4E↑r ...
-word_4D856      dw 0                    ; DATA XREF: sub_2BC7E+B↑w
-                                        ; sub_2BC7E:loc_2BD25↑w ...
+word_4D856      dw 0                    ; DATA XREF: find_carried_item+B↑w
+                                        ; find_carried_item:loc_2BD25↑w ...
 word_4D858      dw 0                    ; DATA XREF: sub_2BE67+A4↑r
                                         ; sub_2BE67+B7↑r ...
 word_4D85A      dw 0                    ; DATA XREF: sub_2BE67+AA↑r
                                         ; sub_2BE67+BD↑r ...
 word_4D85C      dw 0                    ; DATA XREF: sub_2BE67+71↑r
                                         ; sub_2BF6E+6C↑w
-word_4D85E      dw 0                    ; DATA XREF: sub_2BC7E+11↑w
+word_4D85E      dw 0                    ; DATA XREF: find_carried_item+11↑w
                                         ; sub_2BD34+55↑r ...
 word_4D860      dw 0                    ; DATA XREF: sub_2B176+B↑r
                                         ; sub_2C1FE+56↑r ...
@@ -160765,7 +160765,7 @@ word_4E5BE      dw 0                    ; DATA XREF: sub_15BFE+FE↑r
                 db    0
                 db    0
 word_4E5C2      dw 0                    ; DATA XREF: sub_31D93+B9↑r
-word_4E5C4      dw 0                    ; DATA XREF: sub_18CDC:loc_18DF5↑r
+word_4E5C4      dw 0                    ; DATA XREF: fire_missile:loc_18DF5↑r
 word_4E5C6      dw 0                    ; DATA XREF: cmd_get+2C3↑r
                                         ; cmd_move+8E6↑r ...
 word_4E5C8      dw 0                    ; DATA XREF: sub_15BFE+22↑r
@@ -161053,7 +161053,7 @@ word_4E6F0      dw 0                    ; DATA XREF: sub_58E42:loc_5936E↓w
 word_4E6F2      dw 0                    ; DATA XREF: sub_33683+10↑w
                                         ; sub_3442D+23↑w ...
 word_4E6F4      dw 0                    ; DATA XREF: cmd_look:loc_14F5B↑r
-                                        ; weapon_ammo_spend:loc_1AFC4↑r ...
+                                        ; attack_target_with_weapon:loc_1AFC4↑r ...
 word_4E6F6      dw 0                    ; DATA XREF: sub_35972+177↑w
                                         ; sub_35972:loc_35B16↑w ...
                 db    0
@@ -167384,7 +167384,7 @@ loc_512A2:                              ; CODE XREF: sub_5127F+116↓j
                 or      si, si
                 jl      short loc_5130B
                 push    ax
-                call    sub_2649A
+                call    creature_class_index
                 mov     [bp+var_6], ax
                 or      ax, ax
                 jnz     short loc_512CA
@@ -178295,7 +178295,7 @@ loc_56B6A:                              ; CODE XREF: story_event+7C↓j
                 push    ax
                 mov     ax, 1CAh
                 push    ax
-                call    sub_2BC7E
+                call    find_carried_item
                 jmp     short loc_56BA8
 ; ---------------------------------------------------------------------------
 
@@ -182026,7 +182026,7 @@ loc_589D6:                              ; CODE XREF: sub_5861A+1C↑j
                 push    [bp+var_10]
                 push    si
                 push    [bp+var_E]
-                call    sub_2C0B6
+                call    find_carried_item_q
                 push    ax
                 push    [bp+var_12]
 
@@ -184587,7 +184587,7 @@ loc_59D95:                              ; CODE XREF: recipe_pliers_cable+4C↑j
                 push    ax
                 mov     ax, 0FFFFh
                 push    ax
-                call    sub_2C0B6
+                call    find_carried_item_q
                 jmp     short loc_59DAA
 ; ---------------------------------------------------------------------------
 
@@ -187247,7 +187247,7 @@ loc_5B18E:                              ; CODE XREF: recipe_radium+3C↑j
                 push    ax
                 mov     ax, 0FFFFh
                 push    ax
-                call    sub_2C0B6
+                call    find_carried_item_q
                 jmp     short loc_5B1A5
 ; ---------------------------------------------------------------------------
 
@@ -187663,7 +187663,7 @@ arg_4           = word ptr  0Ah
                 push    ax
                 mov     ax, 0FFFFh
                 push    ax
-                call    sub_2C0B6
+                call    find_carried_item_q
                 jmp     short loc_5B4CC
 ; ---------------------------------------------------------------------------
 
@@ -189933,7 +189933,7 @@ loc_5C5F0:                              ; CODE XREF: recipe_spray_gun+4A↑j
                 and     ax, 3FFh
                 push    ax
                 push    [bp+arg_4]
-                call    ray_gun_setting
+                call    attack_with_weapon
                 jmp     loc_5C6BF
 ; ---------------------------------------------------------------------------
 
@@ -192330,7 +192330,7 @@ loc_5D7A9:                              ; CODE XREF: recipe_fire_on_lamp+174↑j
                 push    [bp+var_2]
                 mov     ax, 7Ch ; '|'
                 push    ax
-                call    sub_2BC7E
+                call    find_carried_item
                 mov     [bp+var_4], ax
                 cmp     ax, 0FFFFh
                 jnz     short loc_5D7C7
@@ -192496,7 +192496,7 @@ arg_4           = word ptr  0Ah
                 push    ax
                 mov     ax, 6Ch ; 'l'
                 push    ax
-                call    sub_2BC7E
+                call    find_carried_item
                 mov     si, ax
 
 loc_5D8F2:                              ; CODE XREF: recipe_light_lamp+1A↑j
@@ -192505,7 +192505,7 @@ loc_5D8F2:                              ; CODE XREF: recipe_light_lamp+1A↑j
                 push    di
                 mov     ax, 6Bh ; 'k'
                 push    ax
-                call    sub_2BC7E
+                call    find_carried_item
                 mov     si, ax
 
 loc_5D903:                              ; CODE XREF: recipe_light_lamp+2B↑j
@@ -193724,7 +193724,7 @@ loc_5E25E:                              ; CODE XREF: recipe_bucket+167↑j
                 push    ax
                 mov     ax, 0FFFFh
                 push    ax
-                call    sub_2C0B6
+                call    find_carried_item_q
                 mov     [bp+var_8], ax
 
 loc_5E29F:                              ; CODE XREF: recipe_bucket+182↑j
@@ -194008,7 +194008,7 @@ arg_4           = word ptr  0Ah
                 push    ax
                 mov     ax, 0FFFFh
                 push    ax
-                call    sub_2C0B6
+                call    find_carried_item_q
                 mov     si, ax
 
 loc_5E4DB:                              ; CODE XREF: recipe_potash_bottle+4E↑j

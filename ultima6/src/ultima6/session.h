@@ -194,6 +194,8 @@ public:
 	bool mdProtected(int attacker, int victim);    // sub_19A74 + sub_17D85: the people the story keeps alive
 	int mdBreakableAt(int tx, int ty) const;       // sub_2043E: a thing that can be struck
 	void mdHitThing(int attacker, int thing, int weapon, int damage = -1); // sub_19A74's thing branch
+	int mdAttack(int attacker, int weapon, int tx, int ty, int aimed = -1);   // attack_with_weapon of Martian Dreams (ray_gun_setting): 2 out of range, 1 no ammunition
+	void mdAttackCommand(int attacker, int weapon, int tx, int ty);          // weapon_ammo_spend's target and blow
 	void mdSegments();                             // sub_2F8F8: the frames of the pieces of a 0x17F
 	void mdClearTemp();                            // sub_2CAAD(-1, -1, -1)
 	void mdBelt(bool pass);                        // sub_4EEB0: the conveyor belt of the factory
