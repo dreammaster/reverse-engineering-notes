@@ -1,6 +1,7 @@
 #include "ultima6/talk.h"
 
 #include "files/converse.h"
+#include "ultima6/combat.h"
 #include "ultima6/session.h"
 #include "ultima6/stats_view.h"
 
@@ -60,6 +61,18 @@ bool Talk::start() {
 	_conv->setSVar(0x19, playerName());
 	_conv->setVar(Conversation::VAR_QUESTF, a.globals[G_QUEST]);
 	_conv->setVar(Conversation::VAR_WORKTYPE, a.worktype[_actor]);
+	// the rest of the variables talk_to (sub_1EA97) sets, from the member who speaks: dexterity, day, experience, hour, intelligence, month, strength and year
+	{
+		Combat stats(_world, _rng, _scroll);
+		_conv->setVar(0x0A, stats.adjustedDexterity(1));
+		_conv->setVar(0x0D, _clock.day);
+		_conv->setVar(0x0E, a.exp[1]);
+		_conv->setVar(0x11, _clock.hour);
+		_conv->setVar(0x12, stats.adjustedIntelligence(1));
+		_conv->setVar(0x16, _clock.month);
+		_conv->setVar(0x1C, stats.adjustedStrength(1));
+		_conv->setVar(0x22, _clock.year);
+	}
 	advance();
 	return true;
 }
