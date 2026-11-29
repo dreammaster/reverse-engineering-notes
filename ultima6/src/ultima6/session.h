@@ -101,6 +101,12 @@ public:
 	void seedRandom(uint16_t seed) { // the generator of the game, for the tests that run the original beside the engine
 		_rng.seed(seed);
 	}
+	void logEggPlacements(std::vector<int> *log) { // where the tries of eggs to put things about them are noted, for the tests
+		_creatures.placeLog = log;
+	}
+	void hatchEggForTest(int egg, int hour, int px, int py) { // an egg looked at with the party at (px, py), for the tests
+		_creatures.hatchForTest(egg, hour, px, py);
+	}
 	int nextRandomForTest() { // the next number of the game's generator, for the tests that compare how many numbers were rolled
 		return (int)_rng.next();
 	}

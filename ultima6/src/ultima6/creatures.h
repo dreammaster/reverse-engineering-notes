@@ -63,6 +63,15 @@ public:
 	}
 
 	int count() const; // living temporary actors
+	/** For the tests that run the original beside the engine: what each try of an egg's thing at a square about the egg found (whether the thing may stand there), in order. */
+	std::vector<int> *placeLog = nullptr;
+	/** The looking at one egg of Ultima VI with the party at (px, py), for the tests that run the original beside the engine. */
+	void hatchForTest(int egg, int hour, int px, int py) {
+		_eggPx = px;
+		_eggPy = py;
+		_heardThisRound = false; // (a round of its own)
+		hatch(egg, hour);
+	}
 
 	/** The worktypes of Martian Dreams that its own code acts on (actor_worktype_act, sub_29CE2): called first, true when it did the turn. */
 	std::function<bool(int)> ownTurn;
@@ -105,6 +114,9 @@ private:
 	bool validTarget(int actor, int target) const;
 	void scan();
 	void hatch(int egg, int hour);
+	void hatchU6(int egg, int hour);                           // egg_used_up (sub_366B0)
+	int makeCreatureAt(int typeWord, int x, int y, int z);      // sub_363E9 whole: an actor of the temporary ones, exactly on the square
+	bool placeNear(int object, bool avoidParty, bool isActor); // sub_2B2CC
 	int rollR(int lo, int hi) {
 		return lo + (int)(_rng.next() % (unsigned)(hi - lo + 1));
 	}
@@ -133,6 +145,7 @@ private:
 	int _turnPx = 0, _turnPy = 0; // the party's place during a turn
 	int _eggPx = 0, _eggPy = 0; // where the party stood when the eggs were looked at
 	bool _revealed = true; // word_3F1B8 (dw 1 to begin with)
+	bool _heardThisRound = false; // word_3F006: a hostile thing has already hatched in this round (reset by `formation`)
 	bool _shuffle = false;             // word_3F002: party members may share a square while the line forms
 	std::vector<int> _eggs;
 	std::vector<bool> _active;

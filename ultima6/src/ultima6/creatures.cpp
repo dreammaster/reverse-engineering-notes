@@ -306,7 +306,185 @@ bool Creatures::ambush(int px, int py, int pz) {
 }
 
 // APPROX(19): not the original's exact behaviour, see docs/approximations.md
+// sub_363E9 as the egg calls it: the first temporary actor that is free is made on the square (whatever is there) and given its numbers and things
+int Creatures::makeCreatureAt(int typeWord, int x, int y, int z) {
+	int actor = -1;
+	for (int a = FIRST_TEMP_ACTOR; a < ObjList::ACTORS; ++a)
+		if (_world.actorFree(a)) {
+			actor = a;
+			break;
+		}
+	if (actor < 0)
+		return -1;
+	_world.addActor(actor, typeWord & 0x7FFF, x, y, z);
+	ObjList &a = _world.actors;
+	a.movementFlags[actor] = 0;
+	a.talkFlags[actor] = 0;
+	makeU6Creature(actor, typeWord);
+	return actor;
+}
+
+// sub_2B2CC: a made thing is put on one of up to eight squares about where it is (the two rolls of 1 to 4 each way, less 5), not within five squares of the party when it is asked to keep away,
+// and only where it can stand; false when none will do (the thing is then used up).
+bool Creatures::placeNear(int object, bool avoidParty, bool isActor) {
+	(void)isActor;
+	const int x0 = _world.objects[object].x, y0 = _world.objects[object].y, z = _world.objects[object].z;
+	const int mask = z == 0 ? 0x3FF : 0xFF;
+	MoveRules rules;
+	rules.partyMayShuffle = false;
+	for (int tries = 0; tries < 8; ++tries) {
+		int nx = rollR(1, 4);
+		nx += rollR(1, 4);
+		nx += x0 - 5;
+		int ny = rollR(1, 4);
+		ny += rollR(1, 4);
+		ny += y0 - 5;
+		if (avoidParty && !(_eggPx - 5 > nx || _eggPx + 5 < nx || _eggPy - 5 > ny || _eggPy + 5 < ny))
+			continue;
+		bool passable = _movement.check(nx & mask, ny & mask, z, object, rules).passable;
+		if (placeLog)
+			placeLog->push_back(passable);
+		if (passable) {
+			_world.moveObject(object, nx & mask, ny & mask, z);
+			return true;
+		}
+	}
+	return false;
+}
+
+// egg_used_up (sub_366B0): an egg of Ultima VI, looked at when the party comes near. Its quality: the tens say when it hatches (1 from 6 to 18 o'clock, 2 at night, the rest always), the units give
+// the side of what hatches (units - 1 into the side bits). Its quantity is the chance in a hundred; what it holds (things by type: from 0x156 and the 0x62 are creatures, the rest are plain things) is
+// made as many times as the held thing's quantity (1 to that by chance unless the egg's quantity is 100); the quality of the first creature's held thing is the worktype of all that follow. The first of
+// the things is made on the egg's square, the others about it (sub_2B2CC); the silver serpent (0x19D) is a head with a body of pieces behind it, and 0x16D has four tails (0x16E).
+// APPROX(19): the eggs are looked at when the party comes within 20 squares (not by the window of the map cache) and are used again after the party has been away; "You hear something" is never
+// said in Ultima VI (its test reads a byte the game never sets); the order of what the egg holds is the order of the object list.
+void Creatures::hatchU6(int egg, int hour) {
+	_world.objects.reserve(_world.objects.size() + 4096); // the things made below must not move the objects this holds
+	const World::Obj e = _world.objects[egg];
+	const int quality = e.quality, tens = quality / 10;
+	if (tens == 1 && (hour < 6 || hour > 18))
+		return;
+	if (tens == 2 && hour > 5 && hour < 19)
+		return;
+	const bool avoidParty = !(e.status & 0x20); // (the party has not just arrived)
+	bool special = false;                       // a creature of the party is a 0x16A or 0x16B, or the Avatar has the thing 0x4C
+	for (int i = 0; i < _world.actors.partySize && !special; ++i) {
+		int mk = _world.actorObject(_world.actors.partyRoster[i]);
+		int mt = mk >= 0 ? _world.objects[mk].type : 0;
+		if (mt == 0x16B || mt == 0x16A) {
+			special = true;
+			break;
+		}
+		std::vector<int> carried;
+		_world.inventory(1, carried, true);
+		for (int c : carried)
+			special |= _world.objects[c].type == 0x4C;
+	}
+	if (e.status & 0x40)
+		return;
+	const int sideBits = (((quality % 10) - 1) << 5) & 0xFF;
+	if (rollR(1, 100) > e.quantity)
+		return;
+	std::vector<int> contents;
+	for (size_t i = 0; i < _world.objects.size(); ++i) {
+		const World::Obj &o = _world.objects[i];
+		if (!o.deleted && o.location() == ObjRecord::IN_CONTAINER && o.parent == egg)
+			contents.push_back((int)i);
+	}
+	bool first = true, heard = false;
+	int workKept = 0; // var_6
+	ObjList &al = _world.actors;
+	for (int c : contents) {
+		const World::Obj co = _world.objects[c];
+		const int type = co.type, typeWord = type | ((co.status & 0x40) ? 0x8000 : 0);
+		int count = co.quantity < 1 ? 1 : co.quantity;
+		if (e.quantity != 100)
+			count = rollR(1, count);
+		if (type == 0x19D)
+			count = 1;
+		if ((type == 0x16B || type == 0x16A) && special)
+			workKept = 0xC;
+		for (int n = 0; n < count; ++n) {
+			const bool creature = type >= 0x156 || type == 0x62;
+			int actor = -1, thing = -1;
+			if (!creature) {
+				thing = makeThingOn(e.x, e.y, e.z, _world.isStackable(type) ? 1 : 0, 1, type);
+			} else {
+				actor = makeCreatureAt(typeWord, e.x, e.y, e.z);
+				if (actor >= 0) {
+					if (quality % 10 != 0)
+						al.status[actor] = (uint8_t)((al.status[actor] & 0x9F) | sideBits);
+					if ((al.status[actor] & 0x20) && !(e.status & 0x20))
+						heard = true;
+				}
+			}
+			if (actor < 0 && thing < 0)
+				continue;
+			const int body = actor >= 0 ? _world.actorObject(actor) : thing;
+			if (first) {
+				first = false;
+			} else if (!placeNear(body, avoidParty, actor >= 0)) {
+				_world.deleteObject(body); // consume_one
+				if (actor >= 0)
+					al.hp[actor] = 0;
+				continue;
+			}
+			if (type == 0x19D) { // the body of the silver serpent: one piece after another from its head, the last with its own end
+				const int hx = _world.objects[body].x, hy = _world.objects[body].y, hz = _world.objects[body].z;
+				_world.objects[body].frame = 0;
+				_world.objects[body].quality = 0;
+				int counter = 1, last = -1;
+				for (int v = 0; v <= co.quantity; ++v) {
+					int piece = makeThingOn(hx + SNAKE_DX[v & 3], hy + SNAKE_DY[v & 3], hz, (counter++ << 8) | (actor & 0xFF), 1, (SNAKE_FRAMES[v & 3] << 10) + 0x19D);
+					_world.objects[piece].status &= 0xDF;
+					last = piece;
+					if (co.quantity == v)
+						_world.objects[piece].frame = (uint8_t)SNAKE_ADDS[v & 3];
+				}
+				(void)last;
+			} else if (type == 0x16D) { // the four tails
+				const int hx = _world.objects[body].x, hy = _world.objects[body].y, hz = _world.objects[body].z;
+				_world.objects[body].frame = 0;
+				for (int v = 0; v < 8; v += 2) {
+					int tail = makeCreatureAt(0x16E, hx + DX[v], hy + DY[v], hz);
+					if (tail < 0)
+						continue;
+					int tk = _world.actorObject(tail);
+					al.movementFlags[tail] = (uint8_t)((al.movementFlags[tail] & 0xF8) | v);
+					_world.objects[tk].frame = (uint8_t)((v & 2) ? 0 : 1);
+					al.status[tail] = (uint8_t)((al.status[tail] & 0x9F) | (al.status[actor] & 0x60));
+					al.worktype[tail] = 0xD;
+					al.unknown12f1[tail] = 0xD;
+				}
+			}
+			if (actor < 0)
+				continue;
+			if (workKept == 0)
+				workKept = co.quality;
+			al.worktype[actor] = (uint8_t)workKept;
+			al.unknown12f1[actor] = (uint8_t)workKept;
+			if (workKept == 0xF)
+				al.movementFlags[actor] = (uint8_t)((al.movementFlags[actor] & 0xF8) | 2);
+			else if (workKept == 0x10)
+				al.movementFlags[actor] = (uint8_t)(al.movementFlags[actor] & 0xF8);
+			if ((type == 0x16B || type == 0x16A) && al.worktype[actor] == 6) {
+				al.strength[actor] = (uint8_t)(al.strength[actor] << 1);
+				al.dexterity[actor] = (uint8_t)(al.dexterity[actor] << 1);
+				al.intelligence[actor] = (uint8_t)(al.intelligence[actor] << 1);
+			}
+		}
+	}
+	if (!_heardThisRound && heard) { // the original works out where it came from and rolls whether to say it; the byte it tests is never set, so it never does
+		(void)rollR(0, 3);
+		_heardThisRound = true;
+	}
+}
+
 void Creatures::hatch(int egg, int hour) {
+	if (_world.game == GameId::Ultima6) {
+		hatchU6(egg, hour);
+		return;
+	}
 	_world.objects.reserve(_world.objects.size() + 64); // the things made below must not move the objects this holds
 	const World::Obj &e = _world.objects[egg];
 	int quality = e.quality;
@@ -1067,6 +1245,7 @@ bool Creatures::lineOfFire(int actor, int tx, int ty, int range) const {
 // count), and the first such actor of the other side.
 void Creatures::formation(int px, int py, int pz) {
 	ObjList &a = _world.actors;
+	_heardThisRound = false;
 	_fz = pz;
 	_winX = (px - 16) & 0x3F8;
 	_winY = (py - 16) & 0x3F8;

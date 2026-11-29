@@ -81,12 +81,18 @@ int main() {
 		g.y = ey;
 		g.z = 0;
 		g.advanceTime(1);
-		int foe = -1;
-		for (int a = 0xE0; a < 256 && foe < 0; ++a) {
+		// the foe: a creature of our own (an egg within eight squares of the party does not hatch, and what hatches is not the same from one game to the next)
+		int foe = 0xE0;
+		for (int a = 0xE0; a < 256; ++a) {
 			int k = w.actorObject(a);
 			if (k >= 0 && !w.objects[k].deleted)
-				foe = a;
+				w.deleteObject(k);
 		}
+		w.addActor(foe, 0x15F, g.x + 5, g.y, 0);
+		w.actors.strength[foe] = 12;
+		w.actors.dexterity[foe] = 12;
+		w.actors.intelligence[foe] = 5;
+		w.actors.moves[foe] = 12;
 		CHECK(foe >= 0);
 		if (foe >= 0) {
 			w.actors.worktype[foe] = 3;
@@ -96,12 +102,16 @@ int main() {
 			for (int m = 1; m < w.actors.partySize; ++m)
 				w.moveObject(w.actorObject(w.actors.partyRoster[m]), g.x - m, g.y, 0);
 			g.handleKey('B');
-			for (int r = 0; r < 40; ++r)
+			bool struck = false;
+			for (int r = 0; r < 40; ++r) {
 				g.handleKey(' ');
+				struck |= w.actors.hp[foe] < 250;
+				w.actors.hp[foe] = 250; // (what hatched is a fighter of its own kind: it is kept alive for the line to form)
+			}
 			int bx = w.objects[w.actorObject(w.actors.partyRoster[1])].x;
-			std::printf("front companion at %d (leader %d), foe hp %d\n", bx, g.x, w.actors.hp[foe]);
-			CHECK(bx > g.x - 1);          // the companion came up to the front of the line
-			CHECK(w.actors.hp[foe] < 250); // and the foe has been struck
+			std::printf("front companion at %d (leader %d), foe type %X\n", bx, g.x, w.objects[w.actorObject(foe)].type);
+			CHECK(bx > g.x - 1); // the companion came up to the front of the line
+			CHECK(struck);       // and the foe has been struck
 		}
 	}
 	// worktype 0x12 (wt_work_12 + sub_298D0): the person walks up to the nearest party member and then goes back to its schedule (0x81)
