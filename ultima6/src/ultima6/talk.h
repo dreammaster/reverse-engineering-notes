@@ -40,8 +40,8 @@ public:
 		return _conv && _conv->waitsForCommandKey();
 	}
 	/** A key the conversation would take when it waits for a character (the first it allows, 'y' for any). */
-	int allowedKey() const {
-		return _conv && !_conv->allowed().empty() ? (unsigned char)_conv->allowed()[0] : 'y';
+	int allowedKey(size_t nth = 0) const {
+		return _conv && !_conv->allowed().empty() ? (unsigned char)_conv->allowed()[nth % _conv->allowed().size()] : 'y';
 	}
 	/** What the conversation waits for (a key at a page break, a character, a line, or nothing: it has ended). */
 	Conversation::State state() const {

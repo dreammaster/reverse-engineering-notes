@@ -293,7 +293,7 @@ int main(int argc, char **argv) {
 			t.onNearby = [](int) { return true; };
 			if (!t.start())
 				continue;
-			size_t given = 0;
+			size_t given = 0, charPrompts = 0;
 			for (int more = 0; more < 40 && t.state() != Conversation::ENDED; ++more) {
 				for (int guard = 0; guard < 50 && t.state() == Conversation::NEED_KEY; ++guard) {
 					if (t.waitsForCommandKey())
@@ -314,7 +314,7 @@ int main(int argc, char **argv) {
 						t.key((unsigned char)ch);
 					t.key(13);
 				} else if (t.state() == Conversation::NEED_CHAR) {
-					int k = t.allowedKey();
+					int k = t.allowedKey(charPrompts++);
 					keyQ.push_back(k);
 					t.key(k);
 				}
