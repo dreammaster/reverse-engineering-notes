@@ -47,16 +47,22 @@ $(BUILD)/%.o: $(SRC)/%.cpp
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) -MMD -MP -c -o $@ $<
 
-$(BUILD)/test_%.exe: tests/test_%.cpp $(ENGINE_OBJS)
+$(BUILD)/test_%.exe: tests/test_%.cpp tests/original_code.h $(ENGINE_OBJS)
 	@mkdir -p $(BUILD)
 	$(CXX) $(CXXFLAGS) -o $@ $< $(ENGINE_OBJS) $(LIBS)
 
 test: $(TEST_EXES)
 	@for t in $(TEST_EXES); do echo "== $$t"; ./$$t || exit 1; done
 
+build/u6_game_unpacked.exe: u6/game/GAME.EXE
+	@mkdir -p $(BUILD)
+	python tools/unexepack.py $< $@
+
+unpacked: build/u6_game_unpacked.exe
+
 clean:
 	rm -rf $(BUILD)
 
 -include $(OBJS:.o=.d)
 
-.PHONY: all test clean
+.PHONY: all test clean unpacked
