@@ -78,6 +78,7 @@ Machine16::Machine16(Runtime &rtIn, Launcher *launcherIn, const Params &p)
 	map(0x962, &c.curX, 2); map(0x964, &c.curY, 2); map(0x966, &c.mouseX, 2); map(0x968, &c.mouseY, 2);
 	map(0x96A, &c.hotX, 2); map(0x96C, &c.hotY, 2);
 
+	_logCalls = getenv("YENDOR1_VIDLOG") != 0;
 	_holdsTileStore = false;
 	if (rt.tileStoreReady)
 		acquireTileStore();
@@ -314,6 +315,8 @@ void Machine16::int62() {
 	if (r.ah != 0x2B)
 		driverCalls++;
 	bridgeImage();
+	if (_logCalls)
+		fprintf(stderr, "vid %02X %02X x1=%d y1=%d\n", r.ah, r.al, rt.video.ctx.x1, rt.video.ctx.y1);
 	rt.video.call(r.ah, r.al);
 	unbridgeImage();
 }
@@ -342,6 +345,8 @@ void Machine16::timerPoll() {
 
 void Machine16::int33() {
 	if (r.ax == 3) {
+		if (!rt.system.pump())
+			throw ProgramExit(0xFD);                     // the platform wants to stop (the programs spin on the button state here)
 		timerPoll();
 		r.bx = (uint16_t)rt.system.mouseButtonsFor(_polls - _pollsAtCall);
 		_polls++;

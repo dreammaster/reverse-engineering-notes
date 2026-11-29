@@ -354,6 +354,7 @@ private:
 	unsigned _tileSlots;
 	void initTileStore();
 	bool _holdsTileStore;
+	bool _logCalls;
 	void acquireTileStore();
 	void releaseTileStore();
 	uint8_t *_ctxMap[0x1000];

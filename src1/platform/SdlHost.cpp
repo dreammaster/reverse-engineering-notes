@@ -6,7 +6,7 @@ namespace Yendor1 {
 namespace Platform {
 
 SdlHost::SdlHost()
-	: _video(0), _window(0), _renderer(0), _texture(0), _quit(false), _buttons(0), _lastPresent(0), _delayCarryMs(0), _winW(0), _winH(0) {
+	: _video(0), _window(0), _renderer(0), _texture(0), _quit(false), _buttons(0), _releaseMask(0), _pressSeen(true), _lastPresent(0), _delayCarryMs(0), _winW(0), _winH(0) {
 }
 
 SdlHost::~SdlHost() {
@@ -93,8 +93,18 @@ void SdlHost::pushKey(int ascii, int scan) {
 void SdlHost::injectMouse(int x, int y, int leftPresses, int rightPresses, int heldButtons) {
 	if (!_video)
 		return;
-	_video->mouseEvent(true, x - _video->ctx.mouseX, y - _video->ctx.mouseY, leftPresses, rightPresses);
-	_buttons = heldButtons;
+	_video->mouseEvent(true, x - _video->ctx.mouseX, y - _video->ctx.mouseY, 0, 0);
+	if (leftPresses || rightPresses)
+		_video->mouseEvent(false, 0, 0, leftPresses, rightPresses);      // a press is a separate event, as from the mouse
+	const int old = _buttons;
+	if (leftPresses || rightPresses) {
+		_pressSeen = false;
+		_buttons = heldButtons;
+	} else if (!heldButtons && old && !_pressSeen) {
+		_releaseMask = old;                            // released before anyone looked: still reported once
+	} else {
+		_buttons = heldButtons;
+	}
 }
 
 int SdlHost::pollKey() {
@@ -123,7 +133,17 @@ bool SdlHost::pump() {
 		}
 		case SDL_MOUSEBUTTONDOWN:
 			_video->mouseEvent(false, 0, 0, e.button.button == SDL_BUTTON_LEFT ? 1 : 0, e.button.button == SDL_BUTTON_RIGHT ? 1 : 0);
+			_buttons |= e.button.button == SDL_BUTTON_LEFT ? 1 : (e.button.button == SDL_BUTTON_RIGHT ? 2 : 0);
+			_pressSeen = false;
 			break;
+		case SDL_MOUSEBUTTONUP: {
+			const int bit = e.button.button == SDL_BUTTON_LEFT ? 1 : (e.button.button == SDL_BUTTON_RIGHT ? 2 : 0);
+			if (_pressSeen)
+				_buttons &= ~bit;
+			else
+				_releaseMask |= bit;
+			break;
+		}
 		case SDL_KEYDOWN: {
 			const SDL_Keycode k = e.key.keysym.sym;
 			if (k == SDLK_RETURN || k == SDLK_KP_ENTER) pushKey(0x0D, 0x1C);

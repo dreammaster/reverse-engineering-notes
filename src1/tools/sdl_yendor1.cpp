@@ -45,7 +45,13 @@ public:
 	}
 	/** Returns false when the script wants the run to end. */
 	bool step() {
+		if (_quit)
+			return false;
 		const unsigned now = SDL_GetTicks();
+		if (_release && now >= _releaseAt) {            // the button of a click goes up after its own 150 ms, whatever the script waits for
+			_host.injectMouse(_mx, _my, 0, 0, 0);
+			_release = false;
+		}
 		while (_next < _lines.size() && now >= _at) {
 			char cmd[32] = "", a[512] = "", b[512] = "";
 			sscanf(_lines[_next].c_str(), "%31s %511s %511s", cmd, a, b);
@@ -65,6 +71,7 @@ public:
 				const bool right = a[0] == 'r';
 				_host.injectMouse(_mx, _my, right ? 0 : 1, right ? 1 : 0, right ? 2 : 1);
 				_at = now + 150;
+				_releaseAt = now + 150;
 				_release = true;
 				_releaseRight = right;
 				return true;
@@ -73,12 +80,9 @@ public:
 				_video.renderRgb(_video.displayedPage(), &rgb[0]);
 				Tools::writePng((std::string(a) + ".png").c_str(), 640, 350, &rgb[0]);
 			} else if (!strcmp(cmd, "quit")) {
+				_quit = true;
 				return false;
 			}
-		}
-		if (_release && now >= _at) {
-			_host.injectMouse(_mx, _my, 0, 0, 0);
-			_release = false;
 		}
 		return true;
 	}
@@ -88,9 +92,9 @@ private:
 	Vid::Video &_video;
 	std::vector<std::string> _lines;
 	size_t _next;
-	unsigned _at;
+	unsigned _at, _releaseAt = 0;
 	int _mx, _my;
-	bool _release = false, _releaseRight = false;
+	bool _release = false, _releaseRight = false, _quit = false;
 };
 
 class SdlSystem : public Shared::System {

@@ -37,8 +37,15 @@ public:
 	int pollKey();
 	void flushKeys() { _keys.clear(); }
 	bool quitRequested() const { return _quit; }
-	/** Mouse buttons held now: bit 0 left, bit 1 right. */
-	int buttons() const { return _buttons; }
+	/** Mouse buttons held now: bit 0 left, bit 1 right. A press that was released before anyone asked is reported once, as the mouse
+	 *  driver's press counters would (the translated programs poll the held state, a few times a second at worst). */
+	int buttons() {
+		const int b = _buttons;
+		_pressSeen = true;
+		_buttons &= ~_releaseMask;
+		_releaseMask = 0;
+		return b;
+	}
 	/** A scripted key (a DOS key: ascii, or 0 and a scan code) and scripted mouse input, as if the player had made them. */
 	void injectKey(int ascii, int scan) { pushKey(ascii, scan); }
 	void injectMouse(int x, int y, int leftPresses, int rightPresses, int heldButtons);
@@ -58,6 +65,8 @@ private:
 	std::deque<int> _keys;
 	bool _quit;
 	int _buttons;
+	int _releaseMask;
+	bool _pressSeen;
 	unsigned _lastPresent;
 	double _delayCarryMs;
 	int _winW, _winH;
