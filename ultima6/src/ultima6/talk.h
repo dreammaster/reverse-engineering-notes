@@ -40,6 +40,8 @@ public:
 	static bool canTalk(const World &world, int actor);
 	/** What the game does when a conversation puts the party to sleep (an inn): set by the game. */
 	std::function<void()> onSleep;
+	/** member_near (sub_1EE03): whether a person is within four squares of the party; set by the game. */
+	std::function<bool(int)> onNearby;
 	/** Martian Dreams: the game's story events (the script command 0xD1) and the moving of an object by its index (0xC8). */
 	std::function<void(int)> onEvent;
 	std::function<void(int, int)> onMoveObject;

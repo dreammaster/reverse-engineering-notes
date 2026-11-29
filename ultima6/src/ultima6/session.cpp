@@ -505,6 +505,7 @@ void Game::startTalk(int actor) {
 		prompt();
 		return;
 	}
+	t->onNearby = [this](int npc) { return memberNear(npc); };
 	t->onSleep = [this]() {
 		// the party sleeps until six in the morning (at least an hour), healing as it rests. APPROX(31): the same healing as the Rest command
 		int hours = (6 - gameClock.hour + 24) % 24;

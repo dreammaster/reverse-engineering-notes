@@ -189,6 +189,8 @@ int Talk::leaveParty(int npc) {
 }
 
 bool Talk::npcNearby(int npc) {
+	if (onNearby)
+		return onNearby(npc);
 	int a = _world.actorObject(_actor), b = _world.actorObject(npc);
 	if (a < 0 || b < 0)
 		return false;
