@@ -707,6 +707,8 @@ void Machine::deliverStep(const ScriptStep &st) {
 		_goto.ty = st.b;
 		_goto.stepsLeft = st.c > 0 ? st.c : 400;
 		_goto.area = st.name.empty() ? -1 : atoi(st.name.c_str());
+		for (int k = 0; k < 4; k++)
+			_goto.avoid[k] = st.avoid[k];
 		_goto.since = _goto.nextAt = cpu.instructions;
 		_waiting = true;
 		_waitTarget = 0xFFFFFFFFu;                             // held by the walk, not by an address
@@ -747,21 +749,49 @@ void Machine::gotoStep() {
 		printf("goto: %s at (%d, %d) area %d\n", there ? "arrived" : "gave up", x, y, area);
 		return;
 	}
-	_goto.stuck = (x == _goto.lastX && y == _goto.lastY && _goto.lastKey) ? _goto.stuck + 1 : 0;
+	if (_goto.lastKey && x == _goto.lastX && y == _goto.lastY)   // the last key did not move the party: remember the edge
+		_goto.blocked.insert(((uint32_t)x << 16) | ((uint32_t)y << 8) | (uint32_t)_goto.lastKey);
 	_goto.lastX = x;
 	_goto.lastY = y;
-	const int dx = _goto.tx - x, dy = _goto.ty - y;
-	int key;                                                 // 48h up, 50h down, 4Bh left, 4Dh right
-	const bool horizontal = abs(dx) >= abs(dy);
-	if (_goto.stuck == 0)
-		key = horizontal ? (dx > 0 ? 0x4D : 0x4B) : (dy > 0 ? 0x50 : 0x48);
-	else if (_goto.stuck <= 2)                                 // blocked: the other axis (or a side step when that one is done)
-		key = horizontal ? (dy != 0 ? (dy > 0 ? 0x50 : 0x48) : (_goto.rnd & 1 ? 0x50 : 0x48)) : (dx != 0 ? (dx > 0 ? 0x4D : 0x4B) : (_goto.rnd & 1 ? 0x4D : 0x4B));
-	else {                                                   // still blocked: a pseudo-random direction
-		_goto.rnd = _goto.rnd * 1103515245 + 12345;
-		static const int keys[4] = {0x48, 0x50, 0x4B, 0x4D};
-		key = keys[(_goto.rnd >> 16) & 3];
+	// the shortest way over the cells not known to be blocked (a breadth-first search; the unknown is assumed free)
+	static const int keyOf[4] = {0x48, 0x50, 0x4B, 0x4D};
+	static const int dxOf[4] = {0, 0, -1, 1}, dyOf[4] = {-1, 1, 0, 0};
+	std::vector<int16_t> from(256 * 256, -1);
+	std::vector<int> queue;
+	queue.push_back(y * 256 + x);
+	from[y * 256 + x] = 4;
+	int key = 0;
+	for (size_t qi = 0; qi < queue.size() && !key; qi++) {
+		const int cx = queue[qi] % 256, cy = queue[qi] / 256;
+		for (int d = 0; d < 4; d++) {
+			const int nx = cx + dxOf[d], ny = cy + dyOf[d];
+			if (nx < 0 || ny < 0 || nx > 255 || ny > 255 || from[ny * 256 + nx] >= 0)
+				continue;
+			if (_goto.blocked.count(((uint32_t)cx << 16) | ((uint32_t)cy << 8) | (uint32_t)keyOf[d]))
+				continue;
+			if (nx >= _goto.avoid[0] && nx <= _goto.avoid[2] && ny >= _goto.avoid[1] && ny <= _goto.avoid[3])
+				continue;
+			from[ny * 256 + nx] = (int16_t)d;
+			queue.push_back(ny * 256 + nx);
+			if (nx == _goto.tx && ny == _goto.ty) {            // walk back to the first step
+				int px = nx, py = ny, first = d;
+				while (!(px == x && py == y)) {
+					first = from[py * 256 + px];
+					px -= dxOf[first];
+					py -= dyOf[first];
+				}
+				key = keyOf[first];
+				break;
+			}
+		}
 	}
+	if (!key) {                                              // no way known: give up
+		_goto.stepsLeft = 0;
+		_goto.nextAt = cpu.instructions;
+		return;
+	}
+	if (getenv("YEMU_GOTOLOG"))
+		printf("goto at (%d, %d) area %d key %02X\n", x, y, area, key);
 	_goto.lastKey = key;
 	_goto.stepsLeft--;
 	ScriptStep k;

@@ -12,6 +12,7 @@
 #include <functional>
 #include <map>
 #include <stdio.h>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -22,6 +23,7 @@ struct ScriptStep {
 	enum Kind { Key, MouseMove, MouseTo, MouseDown, MouseUp, Shot, Quit, Peek, WaitPc, Goto } kind;
 	int a, b, c;
 	std::string name;
+	int avoid[4] = {0, 0, -1, -1};     // goto: a rectangle to keep out of
 };
 
 class Machine : public Bus {
@@ -117,6 +119,8 @@ private:
 	struct GotoState {
 		bool active = false;
 		int tx = 0, ty = 0, area = -1, stepsLeft = 0, stuck = 0, lastX = -1, lastY = -1, lastKey = 0, rnd = 12345;
+		int avoid[4] = {0, 0, -1, -1};                          // a rectangle (x1, y1, x2, y2) the walk keeps out of (the portals it must not step on)
+		std::set<uint32_t> blocked;                             // (x, y, key) moves that did not move the party
 		uint64_t nextAt = 0, since = 0;
 	} _goto;
 	void gotoStep();
