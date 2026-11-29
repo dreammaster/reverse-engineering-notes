@@ -459,7 +459,7 @@ int Combat::targetAt(int attacker, int x, int y) const {
 // it landed. Missiles use up their things: a bow an arrow, a crossbow a bolt (the triple crossbow three), a thrown flask of oil is gone and sets a fire (0x13D) where it lands unless
 // the ground is impassable, a spear, axe or dagger thrown from afar is lost in whoever it hits and else lies where it landed (lost in water or lava), a wand burns out one time in a
 // hundred. A hit goes through `strike` unless the weapon is the 0x5B; the half damage and the glass sword are as in perform_attack 2D6EC-2D75D.
-// APPROX(18): the triple crossbow's three bolts, the Zu Ylem's effect (sub_21B90), the boomerang's flight and the spell charges are not done
+// APPROX(18): the Zu Ylem's effect (sub_21B90), the boomerang's flight and the spell charges are not done
 // sub_2810D (Savage Empire): the kinds 0x126, 0x11F and 0x11E (by the shape the actor was given) and the story's people 0x1F, 0x2F, 0x37, 0x21, 0x0B, 0x19 and 0x23 cannot be hurt
 static bool seInvulnerable(const World &w, int actor) {
 	int base = w.actors.baseObjFrame[actor] & 0x3FF;
@@ -473,6 +473,18 @@ bool Combat::attackWith(int attacker, int defender, int weapon, bool commanded) 
 	if (ka < 0 || kd < 0)
 		return false;
 	bool missile = isMissile(attacker, defender, weapon);
+	// the triple crossbow (perform_attack 2D38D): it fires as many bolts as the shooter carries, three at the most, and nothing at all without any
+	int bolts = 0;
+	if (_world.game == GameId::Ultima6 && weapon == 0x32) {
+		std::vector<int> carried;
+		_world.inventory(attacker, carried);
+		for (int i : carried)
+			if (_world.objects[i].type == 0x38)
+				bolts += _world.quantityOf(_world.objects[i]);
+		if (bolts == 0)
+			return false;
+		bolts = std::min(bolts, 3);
+	}
 	if (onSwing && !missile)
 		onSwing(defender);
 	int ax = _world.objects[ka].x, ay = _world.objects[ka].y, az = _world.objects[ka].z;
@@ -569,6 +581,36 @@ bool Combat::attackWith(int attacker, int defender, int weapon, bool commanded) 
 		hit = true;
 		if (victim >= 0 && victim < 0x100)
 			hit = hitCheck(attacker, victim, weapon);
+	}
+	if (_world.game == GameId::Ultima6 && weapon == 0x32) {
+		// sub_2BB89 (the fan: the table at ds:19AC, rows by the target's distance north or south of the shooter and columns by its distance east or west, gives two directions, one in each
+		// nibble; the two other bolts land one square off the target in those directions, the offsets being ds:01A2 and ds:01AA) and the loop of perform_attack 2D66B-2D6D9: the first bolt
+		// is the shot as it was decided, each of the others looks at its own square, rolls its own hit check (even with nobody there) and does the full damage of the weapon
+		static const uint8_t FAN[121] = {0x42, 0x52, 0x52, 0x52, 0x52, 0x62, 0x63, 0x63, 0x63, 0x63, 0x64, 0x41, 0x42, 0x52, 0x52, 0x52, 0x62, 0x63, 0x63, 0x63, 0x64, 0x74, 0x41, 0x41, 0x42, 0x52, 0x52, 0x62, 0x63,
+										 0x63, 0x64, 0x74, 0x74, 0x41, 0x41, 0x41, 0x42, 0x52, 0x62, 0x63, 0x64, 0x74, 0x74, 0x74, 0x41, 0x41, 0x41, 0x41, 0x42, 0x62, 0x64, 0x74, 0x74, 0x74, 0x74, 0x40, 0x40, 0x40,
+										 0x40, 0x40, 0x00, 0x04, 0x04, 0x04, 0x04, 0x04, 0x30, 0x30, 0x30, 0x30, 0x20, 0x26, 0x06, 0x05, 0x05, 0x05, 0x05, 0x30, 0x30, 0x30, 0x20, 0x27, 0x26, 0x16, 0x06, 0x05, 0x05,
+										 0x05, 0x30, 0x30, 0x20, 0x27, 0x27, 0x26, 0x16, 0x16, 0x06, 0x05, 0x05, 0x30, 0x20, 0x27, 0x27, 0x27, 0x26, 0x16, 0x16, 0x16, 0x06, 0x05, 0x20, 0x27, 0x27, 0x27, 0x27, 0x26,
+										 0x16, 0x16, 0x16, 0x16, 0x06};
+		static const int DX[16] = {0, 1, 1, 1, 0, -1, -1, -1, -1, -1, 0, 1, 1, 1, 0, -1};
+		static const int DY[16] = {-1, -1, 0, 1, 1, 1, 0, -1, 0x38, 2, 0x44, 2, 0x54, 2, 0x59, 2};
+		int ddx = tx - ax, ddy = ty - ay;
+		int dir = (ddx >= -5 && ddx <= 5 && ddy >= -5 && ddy <= 5) ? FAN[(ddy + 5) * 11 + (ddx + 5)] : 0;
+		const int fx[3] = {tx, tx + DX[dir >> 4], tx + DX[dir & 15]}, fy[3] = {ty, ty + DY[dir >> 4], ty + DY[dir & 15]};
+		int damage = weaponDamageOf(weapon);
+		if (damage < 0)
+			damage = 1;
+		bool killedAny = false;
+		int who = victim;
+		bool landed = hit;
+		for (int i = 0; i < bolts; ++i) {
+			if (i > 0) {
+				who = targetAt(attacker, fx[i], fy[i]);
+				landed = who >= 0 ? hitCheck(attacker, who, weapon) : (roll(1, 30), false); // (the original rolls with nobody there too)
+			}
+			if (landed && who >= 0 && who != attacker && _world.actorObject(who) >= 0)
+				killedAny |= strike(attacker, who, damage, commanded);
+		}
+		return killedAny;
 	}
 	if (!hit || victim < 0)
 		return false;

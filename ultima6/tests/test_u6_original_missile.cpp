@@ -1,6 +1,6 @@
 // A shot of Ultima VI (perform_attack, fire_missile, combat_hit_check and damage_roll) in the original code of the unpacked GAME.EXE on the 8086 interpreter and Combat::attackWith, from the same
 // people and the same random numbers, with the target two squares away on open ground: the hit points and status of the target, the experience and karma, the ammunition used, the weapon used up
-// (a thrown one that struck, a wand that vanished) and the next random number (the two must have rolled the same number of times). The flight itself (fly_missile) is not run.
+// (a thrown one that struck, a wand that vanished) and the three bolts of the triple crossbow and the next random number (the two must have rolled the same number of times). The flight itself (fly_missile) is not run.
 // Needs build/u6_game_unpacked.exe (python tools/unexepack.py u6/game/GAME.EXE build/u6_game_unpacked.exe) and the game's data (skipped without them).
 
 #include "engine/random.h"
@@ -31,6 +31,8 @@ int main() {
 	BorlandRandom rngE, rngO;
 	::Ultima6::Ultima6::TextWindow scroll(22, 14, 17, 10);
 	Combat c(w, rngE, scroll);
+	o.stackSeg = o.DS_SEG; // (the shooter's x and y are passed by address: SS = DS as in the game)
+	o.stackTop = 0xF800;
 	const uint16_t LEVEL = 0x6000, WORK = 0x6100, MOVE = 0x6300;
 	auto far = [&](uint32_t flat, uint16_t seg) {
 		o.setW(flat, 0);
@@ -43,11 +45,18 @@ int main() {
 	std::vector<int> rolls;
 	o.stub(0x2DBDE, 8, [&](Cpu8086 &c2) { c2.ax = (uint16_t)dist; }); // the distance to the target
 	o.stub(0x19FA2, 6, [](Cpu8086 &c2) { c2.ax = 0x121; }); // trigger_trap_check: the ammunition the shooter has (object 0x121)
-	o.stub(0x37CBD, 16, [](Cpu8086 &c2) { c2.ax = 1; });    // fly_missile: the flight is not run
+	std::vector<int> fan;
+	o.stub(0x37CBD, 16, [&](Cpu8086 &c2) {
+		c2.ax = 1; // fly_missile: the flight is not run
+		fan.clear();
+		for (int q = 0; q < 6; ++q)
+			fan.push_back((int16_t)o.w(0x4C452 + 2 * q));
+	});
 	o.stub(0x18C09, 6, [](Cpu8086 &c2) { c2.ax = 5; });     // terrain_at: grass
 	o.stub(0x19C1A, 6, [](Cpu8086 &c2) { c2.ax = 0xFFFF; }); // top_object_at: nothing
 	o.stub(0x1B26F, 8, [](Cpu8086 &) {});                    // a thing put down on the square
 	o.stub(0x1B8B8, 6, [](Cpu8086 &) {});
+	o.stub(0x1B9ED, 4, [&](Cpu8086 &c2) { c2.ax = c2.read16(c2.ds, 0x4EE4 + 2 * 0x121); }); // sub_1B9ED: how many of the ammunition the shooter has
 	o.stub(0x263D4, 4, [](Cpu8086 &) {});                  // actor_frame_for_direction
 	o.stub(0x12CB6, 0, [](Cpu8086 &) {});
 	o.stub(0x2BA3E, 2, [](Cpu8086 &c2) { c2.ax = 0; });   // nobody interferes
@@ -116,7 +125,7 @@ int main() {
 	tgtX = px + dist;
 	tgtY = py;
 	int withExp = 0, failures = 0, runs = 0, hurt = 0;
-	const int weapons[] = {0x21, 0x24, 0x25, 0x26, 0x29, 0x2A, 0x31, 0x36, 0x4F, 0x50};
+	const int weapons[] = {0x21, 0x24, 0x25, 0x26, 0x29, 0x2A, 0x31, 0x32, 0x36, 0x4F, 0x50};
 	for (int weapon : weapons) {
 		for (int seed = 1; seed <= 150; ++seed) {
 			BorlandRandom pat((uint16_t)(seed * 5 + weapon));
@@ -206,7 +215,7 @@ int main() {
 			int oSteps = steps(oNext), eSteps = steps(eNext);
 			bool same = w.actors.hp[defender] == oHp && w.actors.status[defender] == oSt && w.actors.exp[attacker] == expGiven && eKarma == karmaTaken && oAmmo == eAmmo && oGone == eGone && oNext == eNext;
 			if (!same && failures < 3) {
-				std::printf("original rolls (lo*1000+hi, value):");
+				std::printf("fan %d %d %d / %d %d %d (target %d,%d); original rolls (lo*1000+hi, value):", fan[0], fan[1], fan[2], fan[3], fan[4], fan[5], tgtX, tgtY);
 				for (int r : rolls)
 					std::printf(" %d", r);
 				std::printf("%c", 10);

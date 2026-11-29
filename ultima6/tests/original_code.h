@@ -89,6 +89,8 @@ public:
 		segOff(flat, seg, off);
 		_stubs[Cpu8086::linear(seg, off)] = {argBytes, std::move(f)};
 	}
+	/** Where the stack of a call is: a segment of its own by default; with stackSeg = DS_SEG the pointers to a routine's locals (lea ax,[bp+x]; mov bx,ax; mov ax,[bx]) work as they do in the game (SS = DS). */
+	uint16_t stackSeg = 0, stackTop = 0xF000;
 	/** `f` is run each time the routine at `flat` is entered (it does not replace it). */
 	void watch(uint32_t flat, std::function<void(Cpu8086 &)> f) {
 		uint16_t seg, off;
@@ -97,10 +99,10 @@ public:
 	}
 	/** Calls a far routine with its arguments in the order of its own frame (arg_0 first) and runs until it returns. */
 	bool call(uint32_t flat, std::initializer_list<uint16_t> argsLastFirst, uint64_t maxSteps = 2000000) {
-		cpu.ss = STACK_SEG;
+		cpu.ss = stackSeg ? stackSeg : STACK_SEG;
 		cpu.ds = DS_SEG;
 		cpu.es = DS_SEG;
-		cpu.sp = 0xF000;
+		cpu.sp = stackTop;
 		cpu.bp = 0;
 		for (auto it = argsLastFirst.end(); it != argsLastFirst.begin();)
 			cpu.push16(*--it);
