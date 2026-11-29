@@ -2465,47 +2465,54 @@ namespace Ultima6 {
 // the tiles 0x54A-0x54F 1-5 (not to the protected or the 0x11A)
 // APPROX(84): the flash (`sub_1431D`) is left out and the damage is `Combat::applyDamage`
 void Game::seHazards() {
+	for (int actor = 0; actor < ObjList::ACTORS; ++actor)
+		seHazardsOf(actor);
+}
+
+// hazards_actors_in_view (sub_145A4) for one actor: not the 0xE9, not a kind of the classes with both bits 0x100 and 0x400, not one that was hit this minute (movement flag 8, set by hit_flash), on the
+// level of the party and in the 40 x 40 squares of the window round it (aligned to eight); the things on its square are looked at in turn: one that is itself hidden (flag 4 of the tile flags 3)
+// ends it, one that has the hazard flag (flags 1, 8) or is a 0x124 is made seen (the bit 2 of its own object status goes) and its tile is the hazard; else the terrain's tile, if it has the flag
+void Game::seHazardsOf(int actor) {
 	ObjList &al = _world.actors;
-	for (int actor = 1; actor < 0x100; ++actor) {
-		int k = _world.actorObject(actor);
-		if (k < 0 || _world.objects[k].deleted || (al.status[actor] & 0x10) || al.hp[actor] == 0)
+	int k = _world.actorObject(actor);
+	if (k < 0 || _world.objects[k].deleted || _world.objects[k].type == 0)
+		return;
+	const World::Obj me = _world.objects[k];
+	if (me.type == 0xE9)
+		return;
+	int cls = MovementClasses::flags(MovementClasses::classOf(me.type));
+	if ((cls & 0x100) && (cls & 0x400))
+		return;
+	if (al.movementFlags[actor] & 8)
+		return;
+	if (me.z != z)
+		return;
+	int mask = z == 0 ? 0x3FF : 0xFF;
+	if ((((int)me.x - ((x - 16) & 0x3F8)) & mask) >= 0x28 || (((int)me.y - ((y - 16) & 0x3F8)) & mask) >= 0x28)
+		return;
+	int hazard = -1;
+	std::vector<int> here;
+	_world.objectsAt(me.x, me.y, me.z, here);
+	for (int h : here) {
+		World::Obj &o = _world.objects[h];
+		if (h == k || o.deleted)
 			continue;
-		const World::Obj me = _world.objects[k];
-		if (me.type == 0xE9 || !mdInViewAt(me.x, me.y, me.z))
-			continue;
-		int cls = MovementClasses::flags(MovementClasses::classOf(me.type));
-		if ((cls & 0x100) && (cls & 0x400))
-			continue;
-		int hazard = -1;
-		bool hidden = false;
-		std::vector<int> here;
-		_world.objectsAt(me.x, me.y, me.z, here);
-		for (int h : here) {
-			const World::Obj &o = _world.objects[h];
-			if (h == k || o.deleted)
-				continue;
-			int tile = (_world.baseTile.firstTile[o.type] + o.frame) & (TileFlags::TILES - 1);
-			if (_world.flags.flags3[tile] & 4) {
-				hidden = true;
-				break;
-			}
-			if ((_world.flags.flags1[tile] & 8) || o.type == 0x124) {
-				hazard = tile;
-				_world.objects[k].status &= 0xFD;
-				break;
-			}
-		}
-		if (hidden)
-			continue;
-		if (hazard < 0) {
-			int mask = me.z == 0 ? 0x3FF : 0xFF;
-			int tile = _world.map.tile(me.z, me.x & mask, me.y & mask) & (TileFlags::TILES - 1);
-			if (!(_world.flags.flags1[tile] & 8))
-				continue;
+		int tile = (_world.baseTile.firstTile[o.type] + o.frame) & (TileFlags::TILES - 1);
+		if (_world.flags.flags3[tile] & 4)
+			return;
+		if ((_world.flags.flags1[tile] & 8) || o.type == 0x124) {
+			o.status &= 0xFD;
 			hazard = tile;
+			break;
 		}
-		seHazardEffect(actor, hazard);
 	}
+	if (hazard < 0) {
+		int tile = _world.map.tile(me.z, me.x & mask, me.y & mask) & (TileFlags::TILES - 1);
+		if (!(_world.flags.flags1[tile] & 8))
+			return;
+		hazard = tile;
+	}
+	seHazardEffect(actor, hazard);
 }
 
 } // namespace Ultima6
@@ -3341,24 +3348,26 @@ bool Game::seDream(int actor) {
 namespace Ultima6 {
 namespace Ultima6 {
 
-// sub_14338: what the tile (or the thing of that tile) that an actor stands on does to him: the lava tiles 0x10-0x1B, 0xAA and 0xAB burn for 1-40 (twice for a kind that burns twice as hard) unless
+// sub_14338: what the tile (or the thing of that tile) that an actor stands on does to him: the lava tiles 0xF-0x1B (is_water_tile), 0xAA and 0xAB burn for 1-40 (twice for a kind that burns twice as hard) unless
 // he is protected or immune, the webs 0x210-0x219 may paralyse him, 0x3A7 hurts the kinds 0x143 and 0x148, the fires and the like 1-15, 0x54A-0x54F 1-5
 void Game::seHazardEffect(int actor, int hazard) {
 	ObjList &al = _world.actors;
 	int k = _world.actorObject(actor);
 	if (k < 0)
 		return;
+	al.movementFlags[actor] |= 8; // hazard_square_effect starts by marking the actor (flag 8: it has been dealt with this minute)
+	if (al.status[actor] & 0x10)
+		return;
 	const World::Obj me = _world.objects[k];
 	int cls = MovementClasses::flags(MovementClasses::classOf(me.type));
 	bool protectedOne = (al.status[actor] & 1) != 0;
 	auto hurt = [&](int dmg) { _combat.applyDamage(actor, actor, dmg); };
-	if ((hazard >= 0x10 && hazard <= 0x1B) || hazard == 0xAA || hazard == 0xAB) {
+	if ((hazard >= 0x0F && hazard <= 0x1B) || hazard == 0xAA || hazard == 0xAB) {
 		if (!protectedOne && !(cls & 8))
 			hurt(seRoll(1, 40) * ((cls & 0x10) ? 2 : 1));
 	}
 	if (hazard >= 0x210 && hazard <= 0x219) {
-		int str = al.strength[actor] - (me.status & 0x40 ? 3 : 0) + (me.status & 0x80 ? 3 : 0);
-		str = std::max(1, std::min(30, str));
+		int str = _combat.adjustedStrength(actor); // adjusted_strength (sub_285A0)
 		if (!protectedOne && str < seRoll(1, 30) && me.type != 0x150) {
 			al.status[actor] |= 2;
 			message(_combat.nameOf(actor) + " is stuck in a web!\n");
@@ -3406,8 +3415,9 @@ void Game::seAdvanceTime(int minutes) {
 			seTorches(actor, minutes, lit);
 		for (int m = 0; m < minutes; ++m)
 			seActorMinute(actor);
+		seHazardsOf(actor);
+		al.movementFlags[actor] &= 0xF7; // (the flag of a hit, set by hit_flash, lasts to here)
 	}
-	seHazards();
 	for (int m = 0; m < minutes; ++m) {
 		gameClock.advance(1);
 		if (gameClock.minute != 0)

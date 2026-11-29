@@ -941,8 +941,10 @@ int main() {
 			w.addToMap((int)w.objects.size() - 1);
 			al.status[victim] &= 0xFC;
 			g.log.clear();
-			for (int i = 0; i < 80 && !(al.status[victim] & 2); ++i)
+			for (int i = 0; i < 80 && !(al.status[victim] & 2); ++i) {
+				al.movementFlags[victim] &= 0xF7; // (advance_time clears the flag of a minute)
 				g.seHazards();
+			}
 			CHECK((al.status[victim] & 2) && logText(g).find("is stuck in a web!") != std::string::npos);
 			al.status[victim] &= 0xFD;
 		}

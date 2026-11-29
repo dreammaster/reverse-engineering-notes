@@ -212,7 +212,8 @@ public:
 	void mdRaxachkScene();                         // sub_544F0: the person 0x66 is struck
 	void seBurn(int x, int y);                     // fire_start (sub_32B5E): the fire at a square
 	void seHazardEffect(int actor, int tile);      // sub_14338: what a hazard tile does to an actor
-	void seHazards();                              // sub_145A4 / sub_14338: the squares of Savage Empire
+	void seHazards();
+	void seHazardsOf(int actor);                              // sub_145A4 / sub_14338: the squares of Savage Empire
 	bool seWorktype(int actor);                    // sub_27211's own worktypes (7, 9, 10, 11, 19, 154)
 	void seAwaken();                               // sub_37566: the Avatar is dead (Savage Empire)
 	void seHurtThing(int idx, int dmg);            // sub_2A99B for a thing that is not a person (a tree, the panel)

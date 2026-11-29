@@ -20,6 +20,8 @@ public:
 	uint16_t DS_SEG = 0x3FA6;
 
 	Cpu8086 cpu;
+	bool tracing = false;
+	std::vector<uint32_t> executed; // the addresses run while `tracing` (for finding out where a routine went)
 
 	/** The executable (unpacked) and the IDB's idc: the segments are read from its add_segm_ex lines and DS is the one it makes a DATA segment. */
 	bool load(const char *path, const char *idc) {
@@ -41,6 +43,8 @@ public:
 		}
 		cpu.onStep = [this](const Cpu8086 &cc) {
 			Cpu8086 &c = const_cast<Cpu8086 &>(cc);
+			if (tracing)
+				executed.push_back(Cpu8086::linear(c.cs, c.ip));
 			auto it = _stubs.find(Cpu8086::linear(c.cs, c.ip));
 			if (it == _stubs.end())
 				return;
