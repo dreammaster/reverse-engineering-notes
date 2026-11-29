@@ -245,7 +245,7 @@ int main() {
 		w.addToMap((int)w.objects.size() - 1);
 		int water = (int)w.objects.size() - 1;
 		g.mdRayShot(shooter, 0xF1, g.x + 3, g.y);
-		CHECK(w.objects[water].frame == 3);
+		CHECK(w.objects[water].frame == 2);
 	}
 
 	// the worktypes of Martian Dreams' own: 0x15 (the child) hits a member next to it for 6, 0x1A turns a person into a plain thing, 0x13 drifts and hurts what shares its square

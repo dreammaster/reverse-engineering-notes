@@ -622,7 +622,7 @@ void Game::mdRayShot(int attacker, int weapon, int tx, int ty) {
 			if (o.deleted)
 				continue;
 			if (weapon == 0xF1 && o.actor < 0 && o.type == 0xA0 && o.frame == 1) {
-				o.frame = 3;
+				o.frame = 2; // (the word + 0x800: sub_18A64 18AE5)
 				message("The water freezes.\n");
 				continue;
 			}
@@ -658,10 +658,18 @@ void Game::mdRayShot(int attacker, int weapon, int tx, int ty) {
 // 0x16 - 0x19: sub_1D230, sub_1D7E6, sub_1C91A, sub_1CDC2, sub_1C710, sub_1D89E, sub_50FEC, sub_1CB44) act as the engine's plain fighters do.
 // sub_1A45C, the part that matters: the damage of a blow (1 and 255 are as they are, else rolled from 1 to the damage) is cut by a roll from 1 to the armour worn (sub_189D2); nothing left
 // and the victim is "grazed" (it wakes: sub_18F7D); else the hurt is the engine's `Combat::applyDamage`
-bool Game::mdStrike(int attacker, int victim, int damage) {
+bool Game::mdStrike(int attacker, int victim, int damage, int kind) {
+	if (kind == 3 && victim >= 0 && victim < 0x100) { // damage_person: the heat does nothing to the classes with the bit 8
+		int k = _world.actorObject(victim);
+		int idx = k >= 0 ? MovementClasses::classOf(_world.objects[k].type) : -1;
+		if (idx >= 0 && (MovementClasses::flags(idx) & 8)) {
+			message("It has no effect.\n");
+			return false;
+		}
+	}
 	if (damage > 1 && damage < 0xFF)
 		damage = seRoll(1, damage);
-	if (victim >= 0 && victim < 0x100 && damage > 0 && damage < 0xFF) {
+	if (kind != 2 && victim >= 0 && victim < 0x100 && damage > 0 && damage < 0xFF) { // (the kind 2, armour_cut_damage 1A4C5, is not cut by the armour)
 		int ac = _combat.armourClass(victim);
 		if (ac > 0)
 			damage -= seRoll(1, ac);
@@ -671,7 +679,15 @@ bool Game::mdStrike(int attacker, int victim, int damage) {
 		message("`" + mdMemberName(victim) + " grazed.\n");
 		return false;
 	}
-	return _combat.applyDamage(attacker, victim, damage);
+	bool killed = _combat.applyDamage(attacker, victim, damage);
+	if (!killed && victim >= 0 && victim < 0x100 && _world.actors.hp[victim] > 0) { // damage_person 19D5F: one that is hurt and lives changes its mind: 9 and 11 fight (8), 10 and 12 flee (0x1B)
+		uint8_t &wt = _world.actors.worktype[victim];
+		if (wt == 9 || wt == 11)
+			wt = 8;
+		else if (wt == 10 || wt == 12)
+			wt = 0x1B;
+	}
+	return killed;
 }
 
 // sub_29CE2's exit (loc_2A37E): when the handler has spent no moves at all, ten are spent
@@ -1874,7 +1890,6 @@ int Game::mdAttack(int attacker, int weapon, int tx, int ty, int aimed) {
 		ray = true;
 	}
 	kind = weapon == 0xF0 ? 3 : weapon == 0xF1 ? 1 : 0;
-	(void)kind; // (APPROX(116): the kinds are not told apart)
 	int victim = -1;
 	int tobj = _combat.seTargetObject(attacker, tx, ty, victim);
 	if (aimed >= 0 && aimed != victim && _world.actorObject(aimed) >= 0) {
@@ -2009,16 +2024,25 @@ int Game::mdAttack(int attacker, int weapon, int tx, int ty, int aimed) {
 				idx = MovementClasses::classOf(_world.objects[obj].type);
 				return idx >= 0 ? MovementClasses::flags(idx) : 0;
 			};
-			auto blow = [&]() { // armour_cut_damage on a person or a thing that can be struck
-				if (victim >= 0)
-					mdStrike(attacker, victim, dmg);
-				else if (_world.objects[tobj].quantity != 0 && (ttype == 0xB3 || ttype == 0x184 || ttype == 0x133 || ttype == 0x12C || ttype == 0xD9))
+			auto blow = [&](int k) { // armour_cut_damage (kind k) on a person or a thing that can be struck (damage_person's thing branch: the ice of a 0xA0, the kinds that hurt things)
+				if (victim >= 0) {
+					mdStrike(attacker, victim, dmg, k);
+				} else if (ttype == 0xA0 && _world.objects[tobj].quantity == 0) {
+					World::Obj &ice = _world.objects[tobj];
+					if (k == 3 && ice.frame == 2) {
+						message("The ice thaws.\n");
+						ice.frame = 1;
+					} else if (k == 1 && ice.frame == 1) {
+						message("The water freezes.\n");
+						ice.frame = 2;
+					}
+				} else if ((k == 0 || k == 3 || ttype == 0xCD || ttype == 0x198 || ttype == 0xA8 || ttype == 0xAA || ttype == 0xAB || ttype == 0x12C || ttype == 0x133 || ttype == 0x12B) && _world.objects[tobj].quantity != 0 && (ttype == 0xB3 || ttype == 0x184 || ttype == 0x133 || ttype == 0x12C || ttype == 0xD9))
 					mdHitThing(attacker, tobj, weapon, dmg <= 1 ? 1 : seRoll(1, dmg));
 			};
 			if (weapon == 0xF1) {
 				if (victim < 0 && ttype == 0xA0 && _world.objects[tobj].frame == 1) {
 					message("The water freezes.\n");
-					_world.objects[tobj].frame = 3;
+					_world.objects[tobj].frame = 2; // (the word + 0x800)
 				} else {
 					int idx;
 					int cf = victim >= 0 ? classFlags(tobj, idx) : 0;
@@ -2048,7 +2072,7 @@ int Game::mdAttack(int attacker, int weapon, int tx, int ty, int aimed) {
 					int idx;
 					int cf = classFlags(tobj, idx);
 					if (idx != 0 && idx > 0 && !(cf & 0x4000) && (cf & 0x80))
-						blow();
+						blow(2);
 					else
 						message("It has no effect.\n");
 				}
@@ -2061,7 +2085,7 @@ int Game::mdAttack(int attacker, int weapon, int tx, int ty, int aimed) {
 					message(mdMemberName(victim) + " charmed!\n");
 				}
 			} else {
-				blow();
+				blow(kind);
 			}
 		}
 	}
