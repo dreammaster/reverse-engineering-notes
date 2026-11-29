@@ -83,6 +83,7 @@ public:
 	 * and 100 experience, the pieces of the big ones, and what it carries (sub_3600E). `typeWord` has 0x8000 set for the egg's things marked 0x40.
 	 */
 	void makeU6Creature(int actor, int typeWord);
+	int makeCreatureAt(int typeWord, int x, int y, int z); // sub_363E9 whole: an actor of the temporary ones, exactly on the square
 	/** One step of an actor towards a square (sub_29317); true if it moved. */
 	bool walkTo(int actor, int x, int y) {
 		return stepToward(actor, x, y);
@@ -115,7 +116,6 @@ private:
 	void scan();
 	void hatch(int egg, int hour);
 	void hatchU6(int egg, int hour);                           // egg_used_up (sub_366B0)
-	int makeCreatureAt(int typeWord, int x, int y, int z);      // sub_363E9 whole: an actor of the temporary ones, exactly on the square
 	bool placeNear(int object, bool avoidParty, bool isActor); // sub_2B2CC
 	int rollR(int lo, int hi) {
 		return lo + (int)(_rng.next() % (unsigned)(hi - lo + 1));

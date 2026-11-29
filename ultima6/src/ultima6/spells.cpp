@@ -731,23 +731,32 @@ bool Game::spellSpecial(const Magic::SpellInfo &spell, int caster, int tx, int t
 			int r = _rng.next() % 16;
 			type = r <= 3 ? 0x173 : r <= 6 ? 0x156 : r <= 9 ? 0x169 : r <= 12 ? 0x158 : 0x166;
 		}
-		int made = -1;
-		for (int tries = 0; tries < 8 && made < 0; ++tries) {
-			int sx = x + (int)(_rng.next() % 11) - 5, sy = y + (int)(_rng.next() % 11) - 5;
+		// spell_summon_daemon (23CBE): the creature is made first, on the party's own square (so its numbers and what it carries are rolled before anything else); then up to eight tries at a
+		// square 5 either way (two rolls of 0 to 10) where it can stand; none will do and it is let go
+		int made = _creatures.makeCreatureAt(type, x, y, z);
+		if (made < 0)
+			return true;
+		int madeObject = _world.actorObject(made);
+		bool placed = false;
+		for (int tries = 0; tries < 8 && !placed; ++tries) {
+			int sx = x + (int)(_rng.next() % 11) - 5;
+			int sy = y + (int)(_rng.next() % 11) - 5;
 			MoveRules rules;
 			rules.partyMayShuffle = false;
-			if (!_movement.check(sx, sy, z, _leaderObject, rules).passable)
+			if (!_movement.check(sx, sy, z, madeObject, rules).passable)
 				continue;
-			made = _creatures.spawn(type, 8, sx, sy, z);
+			_world.moveObject(madeObject, sx, sy, z);
+			placed = true;
 		}
-		if (made < 0)
-			return true; // the creature is let go again
+		if (!placed) {
+			_world.deleteObject(madeObject);
+			a.hp[made] = 0;
+			return true;
+		}
 		bool hostile = false;
-		if (index == 119) {
-			const CreatureStats *cs = Combat::stats(type);
-			int daemonInt = cs ? cs->intel : 10;
-			hostile = daemonInt / 2 + 15 - _combat.adjustedIntelligence(caster) > 1 + (int)(_rng.next() % 30);
-		}
+		if (index == 119)
+			hostile = _combat.adjustedIntelligence(made) / 2 + 15 - _combat.adjustedIntelligence(caster) > 1 + (int)(_rng.next() % 30);
+		a.worktype[made] = 8;
 		a.status[made] = (uint8_t)((a.status[made] & 0x9F) | (hostile ? 0x60 : (a.status[caster] & 0x60)));
 		message(hostile ? "\nHostile daemon summoned.\n" : "\nSuccess\n");
 		return true;
