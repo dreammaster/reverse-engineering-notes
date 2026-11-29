@@ -173,8 +173,12 @@ void Talk::setTalkFlags(int npc, int flags) {
 		_world.actors.talkFlags[npc] = (uint8_t)flags;
 }
 
+// conv_read_value 0xC6: of the party (status 0x80), near (member_near), and neither dead (0x10), asleep (4) nor paralysed (2)
 bool Talk::inParty(int npc) {
-	return rosterIndex(npc) >= 0;
+	if (npc < 0 || npc >= ObjList::ACTORS)
+		return false;
+	const uint8_t st = _world.actors.status[npc];
+	return (st & 0x80) && npcNearby(npc) && !(st & 0x16);
 }
 
 int Talk::partyMember(int index) {
@@ -261,9 +265,10 @@ int Talk::adjustStat(int npc, int stat, int delta) {
 	}
 }
 
+// sub_21B03: only what the person holds itself (its pack and what it wears), not what is inside a container of it
 bool Talk::hasObject(int npc, int obj, int quality, bool checkQuality) {
 	std::vector<int> inv;
-	_world.inventory(npc, inv);
+	_world.inventory(npc, inv, false);
 	for (int i : inv) {
 		const World::Obj &o = _world.objects[i];
 		if (o.type == obj && (!checkQuality || o.quality == quality))
@@ -272,9 +277,10 @@ bool Talk::hasObject(int npc, int obj, int quality, bool checkQuality) {
 	return false;
 }
 
+// sub_1B9ED: the same, adding up the quantities
 int Talk::countObject(int npc, int obj) {
 	std::vector<int> inv;
-	_world.inventory(npc, inv);
+	_world.inventory(npc, inv, false);
 	int n = 0;
 	for (int i : inv)
 		if (_world.objects[i].type == obj)

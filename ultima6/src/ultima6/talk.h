@@ -32,6 +32,14 @@ public:
 	int actor() const {
 		return _actor;
 	}
+	/** A key the conversation would take when it waits for a character (the first it allows, 'y' for any). */
+	int allowedKey() const {
+		return _conv && !_conv->allowed().empty() ? (unsigned char)_conv->allowed()[0] : 'y';
+	}
+	/** What the conversation waits for (a key at a page break, a character, a line, or nothing: it has ended). */
+	Conversation::State state() const {
+		return _state;
+	}
 	/** Whose portrait is on show (a script may show others) and its caption. */
 	int portraitActor() const {
 		return _portrait;
