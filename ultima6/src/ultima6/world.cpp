@@ -365,8 +365,18 @@ std::string World::mdTextItem(int n) const {
 bool World::resurrect(int dead) {
 	if (dead <= 0 || dead >= ObjList::ACTORS || !(actors.status[dead] & 0x10))
 		return false;
-	actors.status[dead] &= ~0x10;
-	actors.hp[dead] = (uint8_t)ActorStats::maxHealth(*this, dead);
+	// sub_22B02 (after actor_restore_from_body): not dead, one hit point, the magic points of its kind, the conditions (the low bits of the status: protected, paralysed, asleep, poisoned) cleared,
+	// and, below a karma of 98, the experience cut to karma / 100 of what it was
+	if (game == GameId::Ultima6) {
+		actors.status[dead] = (uint8_t)(actors.status[dead] & 0xE0 & ~0x10);
+		actors.hp[dead] = 1;
+		actors.unknown13f1[dead] = (uint8_t)ActorStats::maxMagic(*this, dead);
+		if (actors.globals.size() > 8 && actors.globals[8] < 0x62)
+			actors.exp[dead] = (uint16_t)((uint32_t)actors.exp[dead] * actors.globals[8] / 100);
+	} else {
+		actors.status[dead] &= ~0x10;
+		actors.hp[dead] = (uint8_t)ActorStats::maxHealth(*this, dead);
+	}
 	if (!(actors.status[dead] & 0x80))
 		actors.worktype[dead] = 0x81;
 	int ak = actorObject(dead);
@@ -387,7 +397,8 @@ bool World::resurrect(int dead) {
 		}
 		for (size_t i = 0; i < objects.size(); ++i)
 			if (!objects[i].deleted && objects[i].location() == ObjRecord::IN_CONTAINER && objects[i].parent == (int)b) {
-				objects[i].status = (uint8_t)((objects[i].status & ~ObjRecord::LOCATION_MASK) | ObjRecord::IN_INVENTORY);
+				// (the thing 0x4C is held in the hand again, the rest in the pack)
+				objects[i].status = (uint8_t)((objects[i].status & ~ObjRecord::LOCATION_MASK) | (objects[i].type == 0x4C ? ObjRecord::READIED : ObjRecord::IN_INVENTORY));
 				objects[i].parent = dead;
 			}
 		deleteObject((int)b);
