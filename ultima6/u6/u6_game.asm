@@ -4977,7 +4977,7 @@ loc_12CEC:                              ; CODE XREF: apply_tile_damage+1A↑j
                 mov     ax, [bx+3548h]
                 and     ax, 3FFh
                 push    ax
-                call    sub_35F9B
+                call    creature_class
                 mov     [bp+var_4], ax
                 mov     ax, [bp+arg_0]
                 mov     cx, 1Ch         ; switch 28 cases
@@ -5336,7 +5336,7 @@ arg_0           = word ptr  6
                 and     ax, 3FFh
                 mov     [bp+var_4], ax
                 push    ax
-                call    sub_35F9B
+                call    creature_class
                 mov     [bp+var_2], ax
                 cmp     [bp+var_4], 1A7h
                 jnz     short loc_12FC7
@@ -5586,7 +5586,7 @@ loc_1316F:                              ; CODE XREF: sub_1312A+34↑j
                 shr     al, cl
                 mov     ah, 0
                 push    ax
-                call    sub_1A867
+                call    make_thing_on
                 mov     di, ax
                 push    di
                 call    sub_333BB
@@ -5687,7 +5687,7 @@ loc_13257:                              ; CODE XREF: place_moongates+84↑j
                 push    di
                 push    [bp+var_8]
                 push    [bp+var_6]
-                call    sub_1A867
+                call    make_thing_on
                 jmp     short loc_13281
 ; ---------------------------------------------------------------------------
 
@@ -19352,8 +19352,8 @@ sub_19613       endp
 
 ; Attributes: bp-based frame
 
-sub_197A3       proc far                ; CODE XREF: sub_1A867+26↓p
-                                        ; sub_1A968+28↓p
+sub_197A3       proc far                ; CODE XREF: make_thing_on+26↓p
+                                        ; give_thing+28↓p
 
 arg_0           = word ptr  6
 
@@ -20645,7 +20645,7 @@ first_living_actor_at endp
 
 ; Attributes: bp-based frame
 
-sub_1A081       proc far                ; CODE XREF: sub_1AA00+118↓p
+sub_1A081       proc far                ; CODE XREF: make_actor+118↓p
                                         ; consume_one+1FA↓p ...
 
 var_E           = word ptr -0Eh
@@ -21690,7 +21690,7 @@ arg_A           = word ptr  10h
                 shr     al, cl
                 mov     ah, 0
                 push    ax
-                call    sub_1A867
+                call    make_thing_on
                 jmp     short loc_1A862
 ; ---------------------------------------------------------------------------
 
@@ -21703,7 +21703,7 @@ loc_1A84B:                              ; CODE XREF: make_object_if_can_stand+B�
                 push    si
                 push    [bp+arg_0]
                 push    [bp+arg_6]
-                call    sub_1A968
+                call    give_thing
 
 loc_1A862:                              ; CODE XREF: make_object_if_can_stand+3D↑j
                 pop     si
@@ -21716,7 +21716,7 @@ make_object_if_can_stand endp
 
 ; Attributes: bp-based frame
 
-sub_1A867       proc far                ; CODE XREF: sub_1312A+8A↑P
+make_thing_on   proc far                ; CODE XREF: sub_1312A+8A↑P
                                         ; place_moongates+A2↑P ...
 
 var_4           = word ptr -4
@@ -21740,10 +21740,10 @@ arg_A           = word ptr  10h
                 jmp     short loc_1A880
 ; ---------------------------------------------------------------------------
 
-loc_1A87D:                              ; CODE XREF: sub_1A867+F↑j
+loc_1A87D:                              ; CODE XREF: make_thing_on+F↑j
                 mov     ax, 3FFh
 
-loc_1A880:                              ; CODE XREF: sub_1A867+14↑j
+loc_1A880:                              ; CODE XREF: make_thing_on+14↑j
                 mov     [bp+var_2], ax
                 and     di, ax
                 and     [bp+arg_2], ax
@@ -21757,7 +21757,7 @@ loc_1A880:                              ; CODE XREF: sub_1A867+14↑j
                 jmp     loc_1A95E
 ; ---------------------------------------------------------------------------
 
-loc_1A899:                              ; CODE XREF: sub_1A867+2D↑j
+loc_1A899:                              ; CODE XREF: make_thing_on+2D↑j
                 push    di
                 push    [bp+arg_2]
                 mov     ax, 1
@@ -21835,22 +21835,22 @@ loc_1A899:                              ; CODE XREF: sub_1A867+2D↑j
                 add     bx, ax
                 mov     [bx-2719h], si
 
-loc_1A95E:                              ; CODE XREF: sub_1A867+2F↑j
-                                        ; sub_1A867+DF↑j ...
+loc_1A95E:                              ; CODE XREF: make_thing_on+2F↑j
+                                        ; make_thing_on+DF↑j ...
                 mov     ax, si
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf    0Ch
-sub_1A867       endp
+make_thing_on   endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame
 
-sub_1A968       proc far                ; CODE XREF: make_object_if_can_stand+51↑P
+give_thing      proc far                ; CODE XREF: make_object_if_can_stand+51↑P
                                         ; sub_1B701+B2↓p ...
 
 arg_0           = word ptr  6
@@ -21872,8 +21872,8 @@ arg_6           = word ptr  0Ch
                 jnz     short loc_1A98B
                 mov     byte_3DB8A, 1
 
-loc_1A98B:                              ; CODE XREF: sub_1A968+E↑j
-                                        ; sub_1A968+1C↑j
+loc_1A98B:                              ; CODE XREF: give_thing+E↑j
+                                        ; give_thing+1C↑j
                 mov     ax, 1
                 push    ax
                 push    cs
@@ -21892,7 +21892,7 @@ loc_1A98B:                              ; CODE XREF: sub_1A968+E↑j
                 jz      short loc_1A9BD
                 or      byte ptr [si-5F55h], 20h
 
-loc_1A9BD:                              ; CODE XREF: sub_1A968+4E↑j
+loc_1A9BD:                              ; CODE XREF: give_thing+4E↑j
                 mov     ax, si
                 mov     dx, 3
                 mul     dx
@@ -21916,21 +21916,21 @@ loc_1A9BD:                              ; CODE XREF: sub_1A968+4E↑j
                 shl     bx, 1
                 mov     [bx-4226h], si
 
-loc_1A9F8:                              ; CODE XREF: sub_1A968+2F↑j
+loc_1A9F8:                              ; CODE XREF: give_thing+2F↑j
                 mov     ax, si
                 pop     di
                 pop     si
                 pop     bp
                 retf    8
-sub_1A968       endp
+give_thing      endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame
 
-sub_1AA00       proc far                ; CODE XREF: actor_dies+316↓P
-                                        ; sub_363E9+2A↓P
+make_actor      proc far                ; CODE XREF: actor_dies+316↓P
+                                        ; make_creature+2A↓P
 
 var_4           = word ptr -4
 var_2           = word ptr -2
@@ -21951,10 +21951,10 @@ arg_6           = word ptr  0Ch
                 jmp     short loc_1AA19
 ; ---------------------------------------------------------------------------
 
-loc_1AA16:                              ; CODE XREF: sub_1AA00+F↑j
+loc_1AA16:                              ; CODE XREF: make_actor+F↑j
                 mov     ax, 3FFh
 
-loc_1AA19:                              ; CODE XREF: sub_1AA00+14↑j
+loc_1AA19:                              ; CODE XREF: make_actor+14↑j
                 mov     [bp+var_2], ax
                 and     di, ax
                 and     [bp+arg_2], ax
@@ -21963,13 +21963,13 @@ loc_1AA19:                              ; CODE XREF: sub_1AA00+14↑j
                 jz      short loc_1AA2F
                 mov     si, word_49626
 
-loc_1AA2F:                              ; CODE XREF: sub_1AA00+29↑j
+loc_1AA2F:                              ; CODE XREF: make_actor+29↑j
                 or      si, si
                 jge     short loc_1AA36
                 jmp     loc_1AB1B
 ; ---------------------------------------------------------------------------
 
-loc_1AA36:                              ; CODE XREF: sub_1AA00+31↑j
+loc_1AA36:                              ; CODE XREF: make_actor+31↑j
                 push    di
                 push    [bp+arg_2]
                 mov     ax, 1
@@ -22052,22 +22052,22 @@ loc_1AA36:                              ; CODE XREF: sub_1AA00+31↑j
                 add     bx, ax
                 mov     [bx-2719h], si
 
-loc_1AB10:                              ; CODE XREF: sub_1AA00+F8↑j
-                                        ; sub_1AA00+FD↑j
+loc_1AB10:                              ; CODE XREF: make_actor+F8↑j
+                                        ; make_actor+FD↑j
                 cmp     [bp+arg_6], 177h
                 jnz     short loc_1AB1B
                 push    cs
                 call    near ptr sub_1A081
 
-loc_1AB1B:                              ; CODE XREF: sub_1AA00+33↑j
-                                        ; sub_1AA00+115↑j
+loc_1AB1B:                              ; CODE XREF: make_actor+33↑j
+                                        ; make_actor+115↑j
                 mov     ax, si
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf    8
-sub_1AA00       endp
+make_actor      endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -22816,7 +22816,7 @@ loc_1B01F:                              ; CODE XREF: sub_1AFFA+20↑j
                 push    [bp+var_4]
                 push    [bp+var_2]
                 push    cs
-                call    near ptr sub_1A867
+                call    near ptr make_thing_on
                 mov     di, ax
                 or      di, di
                 jl      short loc_1B102
@@ -23848,7 +23848,7 @@ loc_1B78C:                              ; CODE XREF: sub_1B701+40↑j
                 push    ax
                 push    di
                 push    cs
-                call    near ptr sub_1A968
+                call    near ptr give_thing
                 mov     si, ax
 
 loc_1B7B8:                              ; CODE XREF: sub_1B701+A1↑j
@@ -23897,7 +23897,7 @@ loc_1B7F2:                              ; CODE XREF: sub_1B701+176↓j
                 push    ax
                 push    di
                 push    cs
-                call    near ptr sub_1A968
+                call    near ptr give_thing
                 mov     si, ax
 
 loc_1B812:                              ; CODE XREF: sub_1B701+F3↑j
@@ -23977,7 +23977,7 @@ loc_1B883:                              ; CODE XREF: sub_1B701+1AB↓j
                 push    ax
                 push    di
                 push    cs
-                call    near ptr sub_1A968
+                call    near ptr give_thing
                 mov     si, ax
                 or      si, si
                 jl      short loc_1B8AE
@@ -30509,7 +30509,7 @@ loc_1E811:                              ; CODE XREF: cmd_ready+16B↑j
                 mov     ax, 1
                 push    ax
                 push    di
-                call    sub_1A968
+                call    give_thing
                 mov     bx, si
                 shl     bx, 1
                 mov     [bx-191Ch], ax
@@ -37432,7 +37432,7 @@ arg_2           = word ptr  8
                 mov     ax, [bx+3548h]
                 and     ax, 3FFh
                 push    ax
-                call    sub_35F9B
+                call    creature_class
                 mov     di, ax
                 or      di, di
                 jl      short loc_21BC1
@@ -37495,7 +37495,7 @@ arg_2           = word ptr  8
                 mov     ax, [bx+3548h]
                 and     ax, 3FFh
                 push    ax
-                call    sub_35F9B
+                call    creature_class
                 mov     bx, ax
                 shl     bx, 1
                 mov     ax, seg seg066
@@ -37797,7 +37797,7 @@ arg_2           = word ptr  8
                 mov     ax, [bx+3548h]
                 and     ax, 3FFh
                 push    ax
-                call    sub_35F9B
+                call    creature_class
                 mov     di, ax
                 test    byte ptr [si-6055h], 10h
                 jnz     short loc_21E84
@@ -38477,7 +38477,7 @@ arg_0           = word ptr  6
                 mov     ax, [bx+3548h]
                 and     ax, 3FFh
                 push    ax
-                call    sub_35F9B
+                call    creature_class
                 mov     di, ax
                 or      di, di
                 jl      short loc_22329
@@ -39088,7 +39088,7 @@ loc_22791:                              ; CODE XREF: spell_effect_result+3D0↑j
                 and     ax, 3FFh
                 push    ax
                 push    player_z
-                call    sub_363E9
+                call    make_creature
                 mov     [bp+var_E], ax
                 mov     bx, ax
                 mov     al, [bx-6055h]
@@ -39274,7 +39274,7 @@ loc_22959:                              ; CODE XREF: spell_effect_result+593↑j
                 push    [bp+var_A]
                 push    [bp+var_8]
                 push    player_z
-                call    sub_363E9
+                call    make_creature
                 mov     [bp+var_E], ax
                 mov     bx, ax
                 mov     al, [bx-6055h]
@@ -40634,7 +40634,7 @@ loc_2340B:                              ; CODE XREF: spell_slime+52↑j
                 mov     ax, [bx+3548h]
                 and     ax, 3FFh
                 push    ax
-                call    sub_35F9B
+                call    creature_class
                 mov     [bp+var_2], ax
                 or      ax, ax
                 jl      short loc_23456
@@ -41467,7 +41467,7 @@ arg_0           = word ptr  6
                 mov     ax, [bx+3548h]
                 and     ax, 3FFh
                 push    ax
-                call    sub_35F9B
+                call    creature_class
                 mov     di, ax
                 cmp     si, 100h
                 jge     short loc_23ACF
@@ -41596,7 +41596,7 @@ loc_23B5A:                              ; CODE XREF: spell_confuse:loc_23B46↑j
                 mov     ax, [bx+3548h]
                 and     ax, 3FFh
                 push    ax
-                call    sub_35F9B
+                call    creature_class
                 mov     bx, ax
                 shl     bx, 1
                 mov     ax, seg seg066
@@ -41854,7 +41854,7 @@ loc_23D08:                              ; CODE XREF: spell_summon_daemon+20↑j
                 push    player_x
                 push    player_y
                 push    player_z
-                call    sub_363E9
+                call    make_creature
                 mov     si, ax
                 jmp     short loc_23D5D
 ; ---------------------------------------------------------------------------
@@ -41867,7 +41867,7 @@ loc_23D40:                              ; CODE XREF: spell_summon_daemon+69↑j
                 push    player_x
                 push    player_y
                 push    player_z
-                call    sub_363E9
+                call    make_creature
                 mov     si, ax
 
 loc_23D5D:                              ; CODE XREF: spell_summon_daemon+81↑j
@@ -42892,7 +42892,7 @@ loc_245C4:                              ; CODE XREF: spell_insect_swarm+F5↓j
                 push    player_x
                 push    player_y
                 push    player_z
-                call    sub_363E9
+                call    make_creature
                 mov     si, ax
                 xor     di, di
                 jmp     loc_24668
@@ -43699,7 +43699,7 @@ loc_24C44:                              ; CODE XREF: spell_tremor+52↑j
                 mov     ax, [bx+3548h]
                 and     ax, 3FFh
                 push    ax
-                call    sub_35F9B
+                call    creature_class
                 mov     bx, ax
                 shl     bx, 1
                 mov     ax, seg seg066
@@ -46144,7 +46144,7 @@ loc_25DD2:                              ; CODE XREF: can_actor_enter+4F↑j
                 and     ax, 3FFh
                 mov     [bp+var_18], ax
                 push    ax
-                call    sub_35F9B
+                call    creature_class
                 mov     [bp+var_C], ax
                 mov     bx, ax
                 shl     bx, 1
@@ -46600,7 +46600,7 @@ loc_26193:                              ; CODE XREF: can_actor_enter+3F8↑j
 
 loc_261A9:                              ; CODE XREF: can_actor_enter+425↑j
                 push    di
-                call    sub_35F9B
+                call    creature_class
                 mov     bx, ax
                 shl     bx, 1
                 mov     ax, seg seg066
@@ -49157,7 +49157,7 @@ arg_0           = word ptr  6
                 push    player_x
                 push    player_y
                 push    player_z
-                call    sub_1A867
+                call    make_thing_on
                 mov     [bp+var_2], ax
                 cmp     [bp+arg_0], 0
                 jnz     short loc_27549
@@ -50267,7 +50267,7 @@ arg_2           = word ptr  8
                 mov     ax, [bx+3548h]
                 and     ax, 3FFh
                 push    ax
-                call    sub_35F9B
+                call    creature_class
                 mov     [bp+var_2], ax
                 or      ax, ax
                 jge     short loc_27D95
@@ -57390,7 +57390,7 @@ sub_2B1AC       endp
 
 ; Attributes: bp-based frame
 
-sub_2B2CC       proc far                ; CODE XREF: perform_attack+301↓p
+place_near      proc far                ; CODE XREF: perform_attack+301↓p
                                         ; egg_used_up+2B5↓P
 
 var_A           = word ptr -0Ah
@@ -57412,7 +57412,7 @@ arg_2           = word ptr  8
                 jmp     loc_2B3CD
 ; ---------------------------------------------------------------------------
 
-loc_2B2DE:                              ; CODE XREF: sub_2B2CC+D↑j
+loc_2B2DE:                              ; CODE XREF: place_near+D↑j
                 mov     ax, si
                 mov     dx, 3
                 mul     dx
@@ -57442,7 +57442,7 @@ loc_2B2DE:                              ; CODE XREF: sub_2B2CC+D↑j
                 jmp     loc_2B3C4
 ; ---------------------------------------------------------------------------
 
-loc_2B326:                              ; CODE XREF: sub_2B2CC+FE↓j
+loc_2B326:                              ; CODE XREF: place_near+FE↓j
                 mov     ax, 1
                 push    ax
                 mov     ax, 4
@@ -57494,8 +57494,8 @@ loc_2B326:                              ; CODE XREF: sub_2B2CC+FE↓j
                 cmp     ax, dx
                 jge     short loc_2B3C1
 
-loc_2B3A1:                              ; CODE XREF: sub_2B2CC+AB↑j
-                                        ; sub_2B2CC+B5↑j ...
+loc_2B3A1:                              ; CODE XREF: place_near+AB↑j
+                                        ; place_near+B5↑j ...
                 push    si
                 push    di
                 push    [bp+var_2]
@@ -57511,27 +57511,27 @@ loc_2B3A1:                              ; CODE XREF: sub_2B2CC+AB↑j
                 jmp     short loc_2B3CF
 ; ---------------------------------------------------------------------------
 
-loc_2B3C1:                              ; CODE XREF: sub_2B2CC+D3↑j
-                                        ; sub_2B2CC+E1↑j
+loc_2B3C1:                              ; CODE XREF: place_near+D3↑j
+                                        ; place_near+E1↑j
                 inc     [bp+var_A]
 
-loc_2B3C4:                              ; CODE XREF: sub_2B2CC+57↑j
+loc_2B3C4:                              ; CODE XREF: place_near+57↑j
                 cmp     [bp+var_A], 8
                 jge     short loc_2B3CD
                 jmp     loc_2B326
 ; ---------------------------------------------------------------------------
 
-loc_2B3CD:                              ; CODE XREF: sub_2B2CC+F↑j
-                                        ; sub_2B2CC+FC↑j
+loc_2B3CD:                              ; CODE XREF: place_near+F↑j
+                                        ; place_near+FC↑j
                 xor     ax, ax
 
-loc_2B3CF:                              ; CODE XREF: sub_2B2CC+F3↑j
+loc_2B3CF:                              ; CODE XREF: place_near+F3↑j
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf    4
-sub_2B2CC       endp
+place_near      endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -57940,7 +57940,7 @@ loc_2B5F9:                              ; CODE XREF: body_for_dead+41↑j
 loc_2B60E:                              ; CODE XREF: body_for_dead+3B↑j
                                         ; body_for_dead+53↑j
                 push    di
-                call    sub_35F9B
+                call    creature_class
                 mov     [bp+var_8], ax
                 mov     [bp+var_6], 1A29h
                 jmp     short loc_2B62F
@@ -58027,7 +58027,7 @@ loc_2B68F:                              ; CODE XREF: body_for_dead+E6↑j
                 and     ax, 3FFh
                 push    ax
                 push    player_z
-                call    sub_363E9
+                call    make_creature
 
 loc_2B6C8:                              ; CODE XREF: body_for_dead+EF↑j
                 mov     bx, [bp+var_8]
@@ -58150,7 +58150,7 @@ loc_2B7B0:                              ; CODE XREF: body_for_dead+1FE↑j
                 and     ax, 3FFh
                 push    ax
                 push    player_z
-                call    sub_1A867
+                call    make_thing_on
                 mov     [bp+var_4], ax
                 or      ax, ax
                 jl      short loc_2B819
@@ -58390,7 +58390,7 @@ attackable_actor_at endp
 
 ; Attributes: bp-based frame
 
-sub_2B973       proc far                ; CODE XREF: is_cursed+23↓p
+armour_value    proc far                ; CODE XREF: armour_class+23↓p
                                         ; cmd_look+2F0↓P
 
 arg_0           = word ptr  6
@@ -58404,7 +58404,7 @@ arg_0           = word ptr  6
                 jmp     short loc_2B9A2
 ; ---------------------------------------------------------------------------
 
-loc_2B97E:                              ; CODE XREF: sub_2B973+32↓j
+loc_2B97E:                              ; CODE XREF: armour_value+32↓j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx+1A87h]
@@ -58420,27 +58420,27 @@ loc_2B97E:                              ; CODE XREF: sub_2B973+32↓j
                 jmp     short loc_2B9A7
 ; ---------------------------------------------------------------------------
 
-loc_2B9A1:                              ; CODE XREF: sub_2B973+22↑j
+loc_2B9A1:                              ; CODE XREF: armour_value+22↑j
                 inc     si
 
-loc_2B9A2:                              ; CODE XREF: sub_2B973+9↑j
+loc_2B9A2:                              ; CODE XREF: armour_value+9↑j
                 cmp     si, 1Ah
                 jl      short loc_2B97E
 
-loc_2B9A7:                              ; CODE XREF: sub_2B973+2C↑j
+loc_2B9A7:                              ; CODE XREF: armour_value+2C↑j
                 mov     ax, di
                 pop     di
                 pop     si
                 pop     bp
                 retf    2
-sub_2B973       endp
+armour_value    endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame
 
-is_cursed       proc far                ; CODE XREF: damage_roll+72↓p
+armour_class    proc far                ; CODE XREF: damage_roll+72↓p
 
 arg_0           = word ptr  6
 
@@ -58455,7 +58455,7 @@ arg_0           = word ptr  6
                 jmp     short loc_2B9DE
 ; ---------------------------------------------------------------------------
 
-loc_2B9C2:                              ; CODE XREF: is_cursed+31↓j
+loc_2B9C2:                              ; CODE XREF: armour_class+31↓j
                 mov     al, [di-5F55h]
                 mov     ah, 0
                 and     ax, 18h
@@ -58463,14 +58463,14 @@ loc_2B9C2:                              ; CODE XREF: is_cursed+31↓j
                 jnz     short loc_2B9D7
                 push    di
                 push    cs
-                call    near ptr sub_2B973
+                call    near ptr armour_value
                 add     si, ax
 
-loc_2B9D7:                              ; CODE XREF: is_cursed+1F↑j
+loc_2B9D7:                              ; CODE XREF: armour_class+1F↑j
                 call    sub_19D59
                 mov     di, ax
 
-loc_2B9DE:                              ; CODE XREF: is_cursed+11↑j
+loc_2B9DE:                              ; CODE XREF: armour_class+11↑j
                 or      di, di
                 jge     short loc_2B9C2
                 mov     bx, [bp+arg_0]
@@ -58478,19 +58478,19 @@ loc_2B9DE:                              ; CODE XREF: is_cursed+11↑j
                 jz      short loc_2B9EF
                 sub     si, 3
 
-loc_2B9EF:                              ; CODE XREF: is_cursed+3B↑j
+loc_2B9EF:                              ; CODE XREF: armour_class+3B↑j
                 mov     bx, [bp+arg_0]
                 test    byte ptr [bx-6055h], 1
                 jz      short loc_2B9FC
                 add     si, 3
 
-loc_2B9FC:                              ; CODE XREF: is_cursed+48↑j
+loc_2B9FC:                              ; CODE XREF: armour_class+48↑j
                 mov     ax, si
                 pop     di
                 pop     si
                 pop     bp
                 retf    2
-is_cursed       endp
+armour_class    endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -59304,7 +59304,7 @@ loc_2C029:                              ; CODE XREF: fire_missile+49B↑j
                 push    word_4C44E
                 push    word_4C450
                 push    player_z
-                call    sub_1A867
+                call    make_thing_on
 
 loc_2C045:                              ; CODE XREF: fire_missile+3F0↑j
                                         ; fire_missile+40F↑j
@@ -59398,7 +59398,7 @@ arg_0           = word ptr  6
                 mov     ax, [bx+3548h]
                 and     ax, 3FFh
                 push    ax
-                call    sub_35F9B
+                call    creature_class
                 mov     [bp+var_2], ax
                 jmp     short loc_2C102
 ; ---------------------------------------------------------------------------
@@ -59691,7 +59691,7 @@ loc_2C328:                              ; CODE XREF: actor_dies+3E↑j
                 push    cs
                 call    near ptr wake_sleeper
                 push    [bp+var_A]
-                call    sub_35F9B
+                call    creature_class
                 cmp     ax, 1Fh
                 jnz     short loc_2C342
                 mov     byte ptr [si+66E4h], 0FFh
@@ -59799,7 +59799,7 @@ loc_2C40C:                              ; CODE XREF: actor_dies+11C↑j
                 mov     ax, [bx+3548h]
                 and     ax, 3FFh
                 push    ax
-                call    sub_35F9B
+                call    creature_class
                 mov     [bp+var_6], ax
                 or      ax, ax
                 jl      short loc_2C490
@@ -59965,7 +59965,7 @@ loc_2C561:                              ; CODE XREF: actor_dies+B4↑j
 
 loc_2C576:                              ; CODE XREF: actor_dies+28B↑j
                 push    [bp+var_A]
-                call    sub_35F9B
+                call    creature_class
                 cmp     ax, 30h ; '0'
                 jz      short loc_2C586
                 jmp     loc_2C632
@@ -60025,7 +60025,7 @@ loc_2C58B:                              ; CODE XREF: actor_dies+34A↓j
                 push    [bp+var_10]
                 push    [bp+var_E]
                 push    player_z
-                call    sub_1AA00
+                call    make_actor
                 mov     [bp+var_C], ax
                 or      ax, ax
                 jl      short loc_2C632
@@ -60413,7 +60413,7 @@ loc_2C8E6:                              ; CODE XREF: combat_hit_check+1F↑j
                 cmp     ax, [bp+arg_4]
                 jnz     short loc_2C90D
                 push    si
-                call    sub_35F9B
+                call    creature_class
                 mov     [bp+var_4], ax
                 mov     bx, ax
                 shl     bx, 1
@@ -60925,7 +60925,7 @@ loc_2CC33:                              ; CODE XREF: react_to_attack+20↑j
                 mov     ax, [bx+3548h]
                 and     ax, 3FFh
                 push    ax
-                call    sub_35F9B
+                call    creature_class
                 mov     di, ax
                 les     bx, actor_worktype_ptr
                 add     bx, [bp+arg_2]
@@ -61092,7 +61092,7 @@ loc_2CD7A:                              ; CODE XREF: damage_roll+51↑j
                 jge     short loc_2CD8A
                 push    si
                 push    cs
-                call    near ptr is_cursed
+                call    near ptr armour_class
                 mov     [bp+var_8], ax
                 jmp     short loc_2CD8F
 ; ---------------------------------------------------------------------------
@@ -61269,7 +61269,7 @@ loc_2CEE9:                              ; CODE XREF: damage_roll+186↑j
                 mov     ax, [bx+3548h]
                 and     ax, 3FFh
                 push    ax
-                call    sub_35F9B
+                call    creature_class
                 mov     [bp+var_6], ax
                 cmp     ax, 8
                 jnz     short loc_2CF35
@@ -61931,7 +61931,7 @@ loc_2D3F0:                              ; CODE XREF: perform_attack+2AE↑j
                 xor     ax, ax
                 push    ax
                 push    cs
-                call    near ptr sub_2B2CC
+                call    near ptr place_near
                 or      ax, ax
                 jz      short loc_2D45C
                 mov     ax, seg seg067
@@ -62249,7 +62249,7 @@ loc_2D6EC:                              ; CODE XREF: perform_attack+5AA↑j
                 mov     ax, [bx+3548h]
                 and     ax, 3FFh
                 push    ax
-                call    sub_35F9B
+                call    creature_class
                 mov     bx, ax
                 shl     bx, 1
                 mov     ax, seg seg066
@@ -66118,7 +66118,7 @@ loc_2F42F:                              ; CODE XREF: sub_2F3C2+68↑j
                 push    [bp+var_8]
                 push    [bp+var_6]
                 push    player_z
-                call    sub_1A867
+                call    make_thing_on
                 mov     [bp+var_2], ax
                 or      ax, ax
                 jl      short loc_2F4BD
@@ -68688,7 +68688,7 @@ loc_305D7:                              ; CODE XREF: cmd_look+29C↑j
                 call    weapon_damage
                 mov     [bp+var_14], ax
                 push    word_48F03
-                call    sub_2B973
+                call    armour_value
                 mov     [bp+var_12], ax
                 cmp     [bp+var_14], 0
                 jle     short loc_3063D
@@ -72994,7 +72994,7 @@ loc_3275B:                              ; CODE XREF: use_torch+74↑j
                 mov     al, [bx+3533h]
                 mov     ah, 0
                 push    ax
-                call    sub_1A968
+                call    give_thing
                 mov     si, ax
 
 loc_32779:                              ; CODE XREF: use_torch+F8↑j
@@ -74182,7 +74182,7 @@ loc_32FEB:                              ; CODE XREF: use_potion+B7↑j
                 mov     ax, [bx+3548h]
                 and     ax, 3FFh
                 push    ax
-                call    sub_35F9B
+                call    creature_class
                 mov     bx, ax
                 shl     bx, 1
                 mov     ax, seg seg066
@@ -74204,7 +74204,7 @@ loc_33022:                              ; CODE XREF: use_potion+B7↑j
                 mov     ax, [bx+3548h]
                 and     ax, 3FFh
                 push    ax
-                call    sub_35F9B
+                call    creature_class
                 mov     bx, ax
                 shl     bx, 1
                 mov     ax, seg seg066
@@ -77106,7 +77106,7 @@ loc_34487:                              ; CODE XREF: use_fishing_pole+A1↑j
                 mov     ax, 1
                 push    ax
                 push    di
-                call    sub_1A968
+                call    give_thing
                 mov     byte_404BF, 1
                 jmp     short loc_344B8
 ; ---------------------------------------------------------------------------
@@ -78331,7 +78331,7 @@ loc_34D6D:                              ; CODE XREF: rear_horse+DF↑j
                 push    ax
                 push    ax
                 push    player_z
-                call    sub_363E9
+                call    make_creature
                 mov     [bp+var_8], ax
                 mov     [bp+var_6], 0
                 jmp     short loc_34DEC
@@ -79166,7 +79166,7 @@ loc_353DB:                              ; CODE XREF: use_silver_horn+16E↑j
                 or      ax, 800h
                 push    ax
                 push    [bp+var_8]
-                call    sub_1A968
+                call    give_thing
                 push    [bp+var_8]
                 call    egg_used_up
                 inc     [bp+var_6]
@@ -80869,7 +80869,7 @@ loc_35F95:                              ; CODE XREF: seg014:0033↑j
 
 ; Attributes: bp-based frame
 
-sub_35F9B       proc far                ; CODE XREF: apply_tile_damage+2B↑P
+creature_class  proc far                ; CODE XREF: apply_tile_damage+2B↑P
                                         ; sub_12F9B+1A↑P ...
 
 arg_0           = word ptr  6
@@ -80883,7 +80883,7 @@ arg_0           = word ptr  6
                 jmp     short loc_35FBF
 ; ---------------------------------------------------------------------------
 
-loc_35FA7:                              ; CODE XREF: sub_35F9B+33↓j
+loc_35FA7:                              ; CODE XREF: creature_class+33↓j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, seg seg066
@@ -80896,10 +80896,10 @@ loc_35FA7:                              ; CODE XREF: sub_35F9B+33↓j
                 jmp     short loc_35FD0
 ; ---------------------------------------------------------------------------
 
-loc_35FBE:                              ; CODE XREF: sub_35F9B+1D↑j
+loc_35FBE:                              ; CODE XREF: creature_class+1D↑j
                 inc     si
 
-loc_35FBF:                              ; CODE XREF: sub_35F9B+A↑j
+loc_35FBF:                              ; CODE XREF: creature_class+A↑j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, seg seg066
@@ -80907,21 +80907,21 @@ loc_35FBF:                              ; CODE XREF: sub_35F9B+A↑j
                 cmp     word ptr es:[bx+0], 0
                 jnz     short loc_35FA7
 
-loc_35FD0:                              ; CODE XREF: sub_35F9B+21↑j
+loc_35FD0:                              ; CODE XREF: creature_class+21↑j
                 mov     ax, di
                 pop     di
                 pop     si
                 pop     bp
                 retf    2
-sub_35F9B       endp
+creature_class  endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame
 
-sub_35FD8       proc far                ; CODE XREF: sub_363E9+59↓p
-                                        ; sub_363E9+71↓p ...
+randomise_stat  proc far                ; CODE XREF: make_creature+59↓p
+                                        ; make_creature+71↓p ...
 
 arg_0           = word ptr  6
 
@@ -80950,20 +80950,20 @@ arg_0           = word ptr  6
                 add     dx, ax
                 mov     di, dx
 
-loc_36006:                              ; CODE XREF: sub_35FD8+E↑j
+loc_36006:                              ; CODE XREF: randomise_stat+E↑j
                 mov     ax, di
                 pop     di
                 pop     si
                 pop     bp
                 retf    2
-sub_35FD8       endp
+randomise_stat  endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame
 
-sub_3600E       proc far                ; CODE XREF: sub_363E9+2BA↓p
+give_creature_loot proc far             ; CODE XREF: make_creature+2BA↓p
 
 var_E           = word ptr -0Eh
 var_C           = word ptr -0Ch
@@ -80994,7 +80994,7 @@ arg_2           = word ptr  8
                 jmp     short loc_3605F
 ; ---------------------------------------------------------------------------
 
-loc_3603A:                              ; CODE XREF: sub_3600E+5F↓j
+loc_3603A:                              ; CODE XREF: give_creature_loot+5F↓j
                 mov     ax, 150h
                 push    ax
                 mov     ax, 38h ; '8'
@@ -81006,12 +81006,12 @@ loc_3603A:                              ; CODE XREF: sub_3600E+5F↓j
                 or      ax, 1
                 push    ax
                 push    si
-                call    sub_1A968
+                call    give_thing
                 mov     [bp+var_C], ax
                 mov     bx, ax
                 or      byte ptr [bx-5F55h], 2
 
-loc_3605F:                              ; CODE XREF: sub_3600E+2A↑j
+loc_3605F:                              ; CODE XREF: give_creature_loot+2A↑j
                 les     bx, [bp+var_4]
                 assume es:nothing
                 inc     word ptr [bp+var_4]
@@ -81023,7 +81023,7 @@ loc_3605F:                              ; CODE XREF: sub_3600E+2A↑j
                 jmp     loc_36131
 ; ---------------------------------------------------------------------------
 
-loc_36075:                              ; CODE XREF: sub_3600E+133↓j
+loc_36075:                              ; CODE XREF: give_creature_loot+133↓j
                 mov     ax, 1
                 push    ax
                 push    di
@@ -81033,7 +81033,7 @@ loc_36075:                              ; CODE XREF: sub_3600E+133↓j
                 jmp     loc_3612F
 ; ---------------------------------------------------------------------------
 
-loc_36087:                              ; CODE XREF: sub_3600E+74↑j
+loc_36087:                              ; CODE XREF: give_creature_loot+74↑j
                 cmp     [bp+var_5], 24h ; '$'
                 jz      short loc_36099
                 cmp     [bp+var_5], 25h ; '%'
@@ -81041,8 +81041,8 @@ loc_36087:                              ; CODE XREF: sub_3600E+74↑j
                 cmp     [bp+var_5], 26h ; '&'
                 jnz     short loc_360AB
 
-loc_36099:                              ; CODE XREF: sub_3600E+7D↑j
-                                        ; sub_3600E+83↑j
+loc_36099:                              ; CODE XREF: give_creature_loot+7D↑j
+                                        ; give_creature_loot+83↑j
                 mov     ax, 6
                 push    ax
                 mov     ax, 0Ch
@@ -81052,15 +81052,15 @@ loc_36099:                              ; CODE XREF: sub_3600E+7D↑j
                 jmp     short loc_360B0
 ; ---------------------------------------------------------------------------
 
-loc_360AB:                              ; CODE XREF: sub_3600E+89↑j
+loc_360AB:                              ; CODE XREF: give_creature_loot+89↑j
                 mov     [bp+var_A], 1
 
-loc_360B0:                              ; CODE XREF: sub_3600E+9B↑j
+loc_360B0:                              ; CODE XREF: give_creature_loot+9B↑j
                 mov     [bp+var_E], 0
                 jmp     short loc_36124
 ; ---------------------------------------------------------------------------
 
-loc_360B7:                              ; CODE XREF: sub_3600E+11E↓j
+loc_360B7:                              ; CODE XREF: give_creature_loot+11E↓j
                 mov     al, [bp+var_5]
                 mov     ah, 0
                 push    ax
@@ -81069,7 +81069,7 @@ loc_360B7:                              ; CODE XREF: sub_3600E+11E↓j
                 xor     ax, ax
                 push    ax
                 push    si
-                call    sub_1A968
+                call    give_thing
                 mov     [bp+var_C], ax
                 or      ax, ax
                 jl      short loc_36121
@@ -81078,7 +81078,7 @@ loc_360B7:                              ; CODE XREF: sub_3600E+11E↓j
                 cmp     [bp+var_5], 36h ; '6'
                 jnz     short loc_360F9
 
-loc_360DD:                              ; CODE XREF: sub_3600E+C7↑j
+loc_360DD:                              ; CODE XREF: give_creature_loot+C7↑j
                 mov     ax, 37h ; '7'
                 push    ax
                 mov     ax, 31h ; '1'
@@ -81090,15 +81090,15 @@ loc_360DD:                              ; CODE XREF: sub_3600E+C7↑j
                 call    sub_3B8F9
                 push    ax
                 push    si
-                call    sub_1A968
+                call    give_thing
 
-loc_360F9:                              ; CODE XREF: sub_3600E+CD↑j
+loc_360F9:                              ; CODE XREF: give_creature_loot+CD↑j
                 cmp     [bp+var_5], 2Ah ; '*'
                 jz      short loc_36105
                 cmp     [bp+var_5], 32h ; '2'
                 jnz     short loc_36121
 
-loc_36105:                              ; CODE XREF: sub_3600E+EF↑j
+loc_36105:                              ; CODE XREF: give_creature_loot+EF↑j
                 mov     ax, 38h ; '8'
                 push    ax
                 mov     ax, 31h ; '1'
@@ -81110,24 +81110,24 @@ loc_36105:                              ; CODE XREF: sub_3600E+EF↑j
                 call    sub_3B8F9
                 push    ax
                 push    si
-                call    sub_1A968
+                call    give_thing
 
-loc_36121:                              ; CODE XREF: sub_3600E+C1↑j
-                                        ; sub_3600E+F5↑j
+loc_36121:                              ; CODE XREF: give_creature_loot+C1↑j
+                                        ; give_creature_loot+F5↑j
                 inc     [bp+var_E]
 
-loc_36124:                              ; CODE XREF: sub_3600E+A7↑j
+loc_36124:                              ; CODE XREF: give_creature_loot+A7↑j
                 mov     ax, [bp+var_E]
                 cmp     ax, [bp+var_A]
                 jge     short loc_3612F
                 jmp     loc_360B7
 ; ---------------------------------------------------------------------------
 
-loc_3612F:                              ; CODE XREF: sub_3600E+76↑j
-                                        ; sub_3600E+11C↑j
+loc_3612F:                              ; CODE XREF: give_creature_loot+76↑j
+                                        ; give_creature_loot+11C↑j
                 shl     di, 1
 
-loc_36131:                              ; CODE XREF: sub_3600E+64↑j
+loc_36131:                              ; CODE XREF: give_creature_loot+64↑j
                 les     bx, [bp+var_4]
                 inc     word ptr [bp+var_4]
                 mov     al, es:[bx]
@@ -81137,12 +81137,12 @@ loc_36131:                              ; CODE XREF: sub_3600E+64↑j
                 jmp     loc_36075
 ; ---------------------------------------------------------------------------
 
-loc_36144:                              ; CODE XREF: sub_3600E+131↑j
+loc_36144:                              ; CODE XREF: give_creature_loot+131↑j
                 mov     di, 2
                 jmp     short loc_3616E
 ; ---------------------------------------------------------------------------
 
-loc_36149:                              ; CODE XREF: sub_3600E+16E↓j
+loc_36149:                              ; CODE XREF: give_creature_loot+16E↓j
                 mov     ax, 1
                 push    ax
                 push    di
@@ -81157,12 +81157,12 @@ loc_36149:                              ; CODE XREF: sub_3600E+16E↓j
                 mov     ax, 1
                 push    ax
                 push    si
-                call    sub_1A968
+                call    give_thing
 
-loc_3616C:                              ; CODE XREF: sub_3600E+148↑j
+loc_3616C:                              ; CODE XREF: give_creature_loot+148↑j
                 shl     di, 1
 
-loc_3616E:                              ; CODE XREF: sub_3600E+139↑j
+loc_3616E:                              ; CODE XREF: give_creature_loot+139↑j
                 les     bx, [bp+var_4]
                 inc     word ptr [bp+var_4]
                 mov     al, es:[bx]
@@ -81173,7 +81173,7 @@ loc_3616E:                              ; CODE XREF: sub_3600E+139↑j
                 jmp     loc_363CE
 ; ---------------------------------------------------------------------------
 
-loc_36184:                              ; CODE XREF: sub_3600E+3D0↓j
+loc_36184:                              ; CODE XREF: give_creature_loot+3D0↓j
                 mov     ax, 1
                 push    ax
                 push    di
@@ -81183,13 +81183,13 @@ loc_36184:                              ; CODE XREF: sub_3600E+3D0↓j
                 jmp     loc_363CC
 ; ---------------------------------------------------------------------------
 
-loc_36196:                              ; CODE XREF: sub_3600E+183↑j
+loc_36196:                              ; CODE XREF: give_creature_loot+183↑j
                 cmp     [bp+var_5], 62h ; 'b'
                 jz      short loc_3619F
                 jmp     loc_362D6
 ; ---------------------------------------------------------------------------
 
-loc_3619F:                              ; CODE XREF: sub_3600E+18C↑j
+loc_3619F:                              ; CODE XREF: give_creature_loot+18C↑j
                 mov     al, [bp+var_5]
                 mov     ah, 0
                 push    ax
@@ -81202,14 +81202,14 @@ loc_3619F:                              ; CODE XREF: sub_3600E+18C↑j
                 call    sub_3B8F9
                 push    ax
                 push    si
-                call    sub_1A968
+                call    give_thing
                 mov     [bp+var_8], ax
                 or      ax, ax
                 jge     short loc_361C7
                 jmp     loc_363CC
 ; ---------------------------------------------------------------------------
 
-loc_361C7:                              ; CODE XREF: sub_3600E+1B4↑j
+loc_361C7:                              ; CODE XREF: give_creature_loot+1B4↑j
                 mov     bx, ax
                 shl     bx, 1
                 mov     ax, [bx+3548h]
@@ -81234,10 +81234,10 @@ loc_361C7:                              ; CODE XREF: sub_3600E+1B4↑j
                 mov     ax, 1600h
                 push    ax
                 push    [bp+var_8]
-                call    sub_1A968
+                call    give_thing
 
-loc_36208:                              ; CODE XREF: sub_3600E+1DE↑j
-                                        ; sub_3600E+1E4↑j
+loc_36208:                              ; CODE XREF: give_creature_loot+1DE↑j
+                                        ; give_creature_loot+1E4↑j
                 xor     ax, ax
                 push    ax
                 mov     ax, 3
@@ -81256,9 +81256,9 @@ loc_36208:                              ; CODE XREF: sub_3600E+1DE↑j
                 call    sub_3B8F9
                 push    ax
                 push    [bp+var_8]
-                call    sub_1A968
+                call    give_thing
 
-loc_36236:                              ; CODE XREF: sub_3600E+208↑j
+loc_36236:                              ; CODE XREF: give_creature_loot+208↑j
                 xor     ax, ax
                 push    ax
                 mov     ax, 3
@@ -81283,9 +81283,9 @@ loc_36236:                              ; CODE XREF: sub_3600E+208↑j
                 call    sub_3B8F9
                 push    ax
                 push    [bp+var_8]
-                call    sub_1A968
+                call    give_thing
 
-loc_36274:                              ; CODE XREF: sub_3600E+236↑j
+loc_36274:                              ; CODE XREF: give_creature_loot+236↑j
                 xor     ax, ax
                 push    ax
                 mov     ax, 3
@@ -81304,9 +81304,9 @@ loc_36274:                              ; CODE XREF: sub_3600E+236↑j
                 call    sub_3B8F9
                 push    ax
                 push    [bp+var_8]
-                call    sub_1A968
+                call    give_thing
 
-loc_362A2:                              ; CODE XREF: sub_3600E+274↑j
+loc_362A2:                              ; CODE XREF: give_creature_loot+274↑j
                 xor     ax, ax
                 push    ax
                 mov     ax, 0Ah
@@ -81317,7 +81317,7 @@ loc_362A2:                              ; CODE XREF: sub_3600E+274↑j
                 jmp     loc_363CC
 ; ---------------------------------------------------------------------------
 
-loc_362B5:                              ; CODE XREF: sub_3600E+2A2↑j
+loc_362B5:                              ; CODE XREF: give_creature_loot+2A2↑j
                 mov     ax, 4Dh ; 'M'
                 push    ax
                 mov     ax, 29h ; ')'
@@ -81329,17 +81329,17 @@ loc_362B5:                              ; CODE XREF: sub_3600E+2A2↑j
                 call    sub_3B8F9
                 push    ax
                 push    [bp+var_8]
-                call    sub_1A968
+                call    give_thing
                 jmp     loc_363CC
 ; ---------------------------------------------------------------------------
 
-loc_362D6:                              ; CODE XREF: sub_3600E+18E↑j
+loc_362D6:                              ; CODE XREF: give_creature_loot+18E↑j
                 cmp     [bp+var_5], 3Ah ; ':'
                 jz      short loc_362DF
                 jmp     loc_36381
 ; ---------------------------------------------------------------------------
 
-loc_362DF:                              ; CODE XREF: sub_3600E+2CC↑j
+loc_362DF:                              ; CODE XREF: give_creature_loot+2CC↑j
                 xor     ax, ax
                 push    ax
                 mov     ax, 3
@@ -81360,10 +81360,10 @@ loc_362DF:                              ; CODE XREF: sub_3600E+2CC↑j
                 call    sub_3B8F9
                 push    ax
                 push    si
-                call    sub_1A968
+                call    give_thing
 
-loc_36311:                              ; CODE XREF: sub_3600E+2DF↑j
-                                        ; sub_3600E+2E5↑j
+loc_36311:                              ; CODE XREF: give_creature_loot+2DF↑j
+                                        ; give_creature_loot+2E5↑j
                 xor     ax, ax
                 push    ax
                 mov     ax, 3
@@ -81388,9 +81388,9 @@ loc_36311:                              ; CODE XREF: sub_3600E+2DF↑j
                 call    sub_3B8F9
                 push    ax
                 push    si
-                call    sub_1A968
+                call    give_thing
 
-loc_3634D:                              ; CODE XREF: sub_3600E+311↑j
+loc_3634D:                              ; CODE XREF: give_creature_loot+311↑j
                 xor     ax, ax
                 push    ax
                 mov     ax, 3
@@ -81412,11 +81412,11 @@ loc_3634D:                              ; CODE XREF: sub_3600E+311↑j
                 mov     ax, 1
                 push    ax
                 push    si
-                call    sub_1A968
+                call    give_thing
                 jmp     short loc_363CC
 ; ---------------------------------------------------------------------------
 
-loc_36381:                              ; CODE XREF: sub_3600E+2CE↑j
+loc_36381:                              ; CODE XREF: give_creature_loot+2CE↑j
                 cmp     [bp+var_5], 58h ; 'X'
                 jnz     short loc_363B8
                 mov     al, [bp+var_5]
@@ -81439,11 +81439,11 @@ loc_36381:                              ; CODE XREF: sub_3600E+2CE↑j
                 add     dx, ax
                 push    dx
                 push    si
-                call    sub_1A968
+                call    give_thing
                 jmp     short loc_363CC
 ; ---------------------------------------------------------------------------
 
-loc_363B8:                              ; CODE XREF: sub_3600E+377↑j
+loc_363B8:                              ; CODE XREF: give_creature_loot+377↑j
                 mov     al, [bp+var_5]
                 mov     ah, 0
                 push    ax
@@ -81452,13 +81452,13 @@ loc_363B8:                              ; CODE XREF: sub_3600E+377↑j
                 mov     ax, 1
                 push    ax
                 push    si
-                call    sub_1A968
+                call    give_thing
 
-loc_363CC:                              ; CODE XREF: sub_3600E+185↑j
-                                        ; sub_3600E+1B6↑j ...
+loc_363CC:                              ; CODE XREF: give_creature_loot+185↑j
+                                        ; give_creature_loot+1B6↑j ...
                 shl     di, 1
 
-loc_363CE:                              ; CODE XREF: sub_3600E+173↑j
+loc_363CE:                              ; CODE XREF: give_creature_loot+173↑j
                 les     bx, [bp+var_4]
                 inc     word ptr [bp+var_4]
                 mov     al, es:[bx]
@@ -81468,20 +81468,20 @@ loc_363CE:                              ; CODE XREF: sub_3600E+173↑j
                 jmp     loc_36184
 ; ---------------------------------------------------------------------------
 
-loc_363E1:                              ; CODE XREF: sub_3600E+3CE↑j
+loc_363E1:                              ; CODE XREF: give_creature_loot+3CE↑j
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf    4
-sub_3600E       endp
+give_creature_loot endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame
 
-sub_363E9       proc far                ; CODE XREF: spell_effect_result+404↑P
+make_creature   proc far                ; CODE XREF: spell_effect_result+404↑P
                                         ; spell_effect_result+5B5↑P ...
 
 var_6           = word ptr -6
@@ -81503,29 +81503,29 @@ arg_6           = word ptr  0Ch
                 and     [bp+arg_6], 7FFFh
                 mov     [bp+var_2], 1
 
-loc_36407:                              ; CODE XREF: sub_363E9+12↑j
+loc_36407:                              ; CODE XREF: make_creature+12↑j
                 push    [bp+arg_6]
                 push    [bp+arg_4]
                 push    [bp+arg_2]
                 push    [bp+arg_0]
-                call    sub_1AA00
+                call    make_actor
                 mov     si, ax
                 or      si, si
                 jge     short loc_36421
                 jmp     loc_366A6
 ; ---------------------------------------------------------------------------
 
-loc_36421:                              ; CODE XREF: sub_363E9+33↑j
+loc_36421:                              ; CODE XREF: make_creature+33↑j
                 push    [bp+arg_6]
                 push    cs
-                call    near ptr sub_35F9B
+                call    near ptr creature_class
                 mov     [bp+var_6], ax
                 or      ax, ax
                 jge     short loc_36432
                 jmp     loc_364BA
 ; ---------------------------------------------------------------------------
 
-loc_36432:                              ; CODE XREF: sub_363E9+44↑j
+loc_36432:                              ; CODE XREF: make_creature+44↑j
                 mov     bx, ax
                 mov     ax, seg seg066
                 mov     es, ax
@@ -81534,7 +81534,7 @@ loc_36432:                              ; CODE XREF: sub_363E9+44↑j
                 mov     ah, 0
                 push    ax
                 push    cs
-                call    near ptr sub_35FD8
+                call    near ptr randomise_stat
                 mov     [si-73B6h], al
                 mov     bx, [bp+var_6]
                 mov     ax, seg seg066
@@ -81543,7 +81543,7 @@ loc_36432:                              ; CODE XREF: sub_363E9+44↑j
                 mov     ah, 0
                 push    ax
                 push    cs
-                call    near ptr sub_35FD8
+                call    near ptr randomise_stat
                 mov     [si+3316h], al
                 mov     bx, [bp+var_6]
                 mov     ax, seg seg066
@@ -81552,7 +81552,7 @@ loc_36432:                              ; CODE XREF: sub_363E9+44↑j
                 mov     ah, 0
                 push    ax
                 push    cs
-                call    near ptr sub_35FD8
+                call    near ptr randomise_stat
                 mov     [si+3433h], al
                 mov     bx, [bp+var_6]
                 mov     ax, seg seg066
@@ -81561,7 +81561,7 @@ loc_36432:                              ; CODE XREF: sub_363E9+44↑j
                 mov     ah, 0
                 push    ax
                 push    cs
-                call    near ptr sub_35FD8
+                call    near ptr randomise_stat
                 mov     [si+66E4h], al
                 mov     al, [si+66E4h]
                 mov     ah, 0
@@ -81581,7 +81581,7 @@ loc_36432:                              ; CODE XREF: sub_363E9+44↑j
                 jmp     short loc_364DA
 ; ---------------------------------------------------------------------------
 
-loc_364BA:                              ; CODE XREF: sub_363E9+46↑j
+loc_364BA:                              ; CODE XREF: make_creature+46↑j
                 mov     al, 0Ah
                 mov     [si+3433h], al
                 mov     [si+3316h], al
@@ -81592,7 +81592,7 @@ loc_364BA:                              ; CODE XREF: sub_363E9+46↑j
                 mov     byte ptr es:[bx+si], 1
                 mov     byte ptr [si-6055h], 20h ; ' '
 
-loc_364DA:                              ; CODE XREF: sub_363E9+CF↑j
+loc_364DA:                              ; CODE XREF: make_creature+CF↑j
                 push    si
                 call    max_magic_points
                 mov     [si-650Bh], al
@@ -81611,7 +81611,7 @@ loc_364DA:                              ; CODE XREF: sub_363E9+CF↑j
                 cmp     [bp+arg_6], 1A8h
                 jnz     short loc_3652D
 
-loc_36514:                              ; CODE XREF: sub_363E9+122↑j
+loc_36514:                              ; CODE XREF: make_creature+122↑j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx+3548h]
@@ -81623,7 +81623,7 @@ loc_36514:                              ; CODE XREF: sub_363E9+122↑j
                 jmp     loc_3669E
 ; ---------------------------------------------------------------------------
 
-loc_3652D:                              ; CODE XREF: sub_363E9+129↑j
+loc_3652D:                              ; CODE XREF: make_creature+129↑j
                 cmp     [bp+arg_6], 1AAh
                 jl      short loc_36596
                 mov     bx, si
@@ -81648,12 +81648,12 @@ loc_3652D:                              ; CODE XREF: sub_363E9+129↑j
                 push    ax
                 push    [bp+arg_2]
                 push    [bp+arg_0]
-                call    sub_1A867
+                call    make_thing_on
                 mov     di, ax
                 jmp     loc_36642
 ; ---------------------------------------------------------------------------
 
-loc_36573:                              ; CODE XREF: sub_363E9+165↑j
+loc_36573:                              ; CODE XREF: make_creature+165↑j
                 mov     ax, [bp+arg_6]
                 add     ax, 3800h
                 push    ax
@@ -81666,18 +81666,18 @@ loc_36573:                              ; CODE XREF: sub_363E9+165↑j
                 push    ax
                 push    [bp+arg_2]
                 push    [bp+arg_0]
-                call    sub_1A867
+                call    make_thing_on
                 mov     di, ax
                 jmp     loc_36642
 ; ---------------------------------------------------------------------------
 
-loc_36596:                              ; CODE XREF: sub_363E9+149↑j
+loc_36596:                              ; CODE XREF: make_creature+149↑j
                 cmp     [bp+arg_6], 19Bh
                 jz      short loc_365A0
                 jmp     loc_3664D
 ; ---------------------------------------------------------------------------
 
-loc_365A0:                              ; CODE XREF: sub_363E9+1B2↑j
+loc_365A0:                              ; CODE XREF: make_creature+1B2↑j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx+3548h]
@@ -81696,13 +81696,13 @@ loc_365A0:                              ; CODE XREF: sub_363E9+1B2↑j
                 dec     ax
                 push    ax
                 push    [bp+arg_0]
-                call    sub_1A867
+                call    make_thing_on
                 mov     di, ax
                 or      di, di
                 jl      short loc_365D9
                 and     byte ptr [di-5F55h], 0DFh
 
-loc_365D9:                              ; CODE XREF: sub_363E9+1E9↑j
+loc_365D9:                              ; CODE XREF: make_creature+1E9↑j
                 mov     ax, 419Bh
                 push    ax
                 mov     ax, 1
@@ -81714,13 +81714,13 @@ loc_365D9:                              ; CODE XREF: sub_363E9+1E9↑j
                 inc     ax
                 push    ax
                 push    [bp+arg_0]
-                call    sub_1A867
+                call    make_thing_on
                 mov     di, ax
                 or      di, di
                 jl      short loc_365FF
                 and     byte ptr [di-5F55h], 0DFh
 
-loc_365FF:                              ; CODE XREF: sub_363E9+20F↑j
+loc_365FF:                              ; CODE XREF: make_creature+20F↑j
                 mov     ax, 619Bh
                 push    ax
                 mov     ax, 1
@@ -81732,13 +81732,13 @@ loc_365FF:                              ; CODE XREF: sub_363E9+20F↑j
                 push    ax
                 push    [bp+arg_2]
                 push    [bp+arg_0]
-                call    sub_1A867
+                call    make_thing_on
                 mov     di, ax
                 or      di, di
                 jl      short loc_36625
                 and     byte ptr [di-5F55h], 0DFh
 
-loc_36625:                              ; CODE XREF: sub_363E9+235↑j
+loc_36625:                              ; CODE XREF: make_creature+235↑j
                 mov     ax, 819Bh
                 push    ax
                 mov     ax, 1
@@ -81750,25 +81750,25 @@ loc_36625:                              ; CODE XREF: sub_363E9+235↑j
                 push    ax
                 push    [bp+arg_2]
                 push    [bp+arg_0]
-                call    sub_1A867
+                call    make_thing_on
                 mov     di, ax
 
-loc_36642:                              ; CODE XREF: sub_363E9+187↑j
-                                        ; sub_363E9+1AA↑j
+loc_36642:                              ; CODE XREF: make_creature+187↑j
+                                        ; make_creature+1AA↑j
                 or      di, di
                 jl      short loc_3669E
                 and     byte ptr [di-5F55h], 0DFh
                 jmp     short loc_3669E
 ; ---------------------------------------------------------------------------
 
-loc_3664D:                              ; CODE XREF: sub_363E9+1B4↑j
+loc_3664D:                              ; CODE XREF: make_creature+1B4↑j
                 cmp     [bp+arg_6], 176h
                 jnz     short loc_3669E
                 mov     [bp+var_4], 0
                 jmp     short loc_36698
 ; ---------------------------------------------------------------------------
 
-loc_3665B:                              ; CODE XREF: sub_363E9+2B3↓j
+loc_3665B:                              ; CODE XREF: make_creature+2B3↓j
                 mov     ax, [bp+var_4]
                 mov     cl, 0Ch
                 shl     ax, cl
@@ -81788,34 +81788,34 @@ loc_3665B:                              ; CODE XREF: sub_363E9+2B3↓j
                 add     ax, [bp+arg_2]
                 push    ax
                 push    [bp+arg_0]
-                call    sub_1A867
+                call    make_thing_on
                 mov     di, ax
                 or      di, di
                 jl      short loc_36695
                 and     byte ptr [di-5F55h], 0DFh
 
-loc_36695:                              ; CODE XREF: sub_363E9+2A5↑j
+loc_36695:                              ; CODE XREF: make_creature+2A5↑j
                 inc     [bp+var_4]
 
-loc_36698:                              ; CODE XREF: sub_363E9+270↑j
+loc_36698:                              ; CODE XREF: make_creature+270↑j
                 cmp     [bp+var_4], 8
                 jl      short loc_3665B
 
-loc_3669E:                              ; CODE XREF: sub_363E9+141↑j
-                                        ; sub_363E9+25B↑j ...
+loc_3669E:                              ; CODE XREF: make_creature+141↑j
+                                        ; make_creature+25B↑j ...
                 push    si
                 push    [bp+var_6]
                 push    cs
-                call    near ptr sub_3600E
+                call    near ptr give_creature_loot
 
-loc_366A6:                              ; CODE XREF: sub_363E9+35↑j
+loc_366A6:                              ; CODE XREF: make_creature+35↑j
                 mov     ax, si
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf    8
-sub_363E9       endp
+make_creature   endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -82108,7 +82108,7 @@ loc_368A6:                              ; CODE XREF: egg_used_up+1EF↑j
                 and     ax, 3FFh
                 push    ax
                 push    player_z
-                call    sub_1A867
+                call    make_thing_on
                 mov     si, ax
                 jmp     short loc_36954
 ; ---------------------------------------------------------------------------
@@ -82134,7 +82134,7 @@ loc_368E3:                              ; CODE XREF: egg_used_up+1D6↑j
                 push    ax
                 push    player_z
                 push    cs
-                call    near ptr sub_363E9
+                call    near ptr make_creature
                 mov     si, ax
                 or      si, si
                 jl      short loc_36954
@@ -82174,7 +82174,7 @@ loc_3695B:                              ; CODE XREF: egg_used_up+2A6↑j
                 jnz     short loc_36976
                 push    si
                 push    [bp+var_2]
-                call    sub_2B2CC
+                call    place_near
                 or      ax, ax
                 jnz     short loc_3697B
                 push    si
@@ -82262,7 +82262,7 @@ loc_369E6:                              ; CODE XREF: egg_used_up+42D↓j
                 add     ax, [bp+var_12]
                 push    ax
                 push    player_z
-                call    sub_1A867
+                call    make_thing_on
                 mov     [bp+var_18], ax
                 or      ax, ax
                 jge     short loc_36A7A
@@ -82393,7 +82393,7 @@ loc_36B32:                              ; CODE XREF: egg_used_up+523↓j
                 push    ax
                 push    player_z
                 push    cs
-                call    near ptr sub_363E9
+                call    near ptr make_creature
                 mov     [bp+var_18], ax
                 or      ax, ax
                 jl      short loc_36BC9
@@ -89560,7 +89560,7 @@ loc_39FEA:                              ; CODE XREF: random_beast_band+152↓j
                 push    ax
                 push    ax
                 push    player_z
-                call    sub_363E9
+                call    make_creature
                 mov     si, ax
                 mov     [bp+var_A], 0
                 jmp     loc_3A092
@@ -139646,8 +139646,8 @@ word_49622      dw ?                    ; DATA XREF: sub_19DCD+74↑r
                                         ; sub_19E9E+1E↑w
 word_49624      dw ?                    ; DATA XREF: sub_19DCD+83↑r
                                         ; sub_19E9E+28↑w
-word_49626      dw ?                    ; DATA XREF: sub_1AA00+2B↑r
-                                        ; sub_1AA00+45↑r ...
+word_49626      dw ?                    ; DATA XREF: make_actor+2B↑r
+                                        ; make_actor+45↑r ...
 word_49628      dw ?                    ; DATA XREF: sub_19DCD+8C↑r
                                         ; sub_19E9E+2E↑w
 obj_next        db    ? ;
@@ -145793,7 +145793,7 @@ word_4982A      dw ?                    ; DATA XREF: help_spell:loc_18932↑r
                 db    ? ;
 word_4AE28      dw ?                    ; DATA XREF: sub_1CFDD+17↑w
 obj_free_head   dw ?                    ; DATA XREF: sub_197A3+B↑r
-                                        ; sub_1A867+41↑r ...
+                                        ; make_thing_on+41↑r ...
                 db    ? ;
                 db    ? ;
                 db    ? ;
@@ -150152,9 +150152,9 @@ byte_4BE30      db ?                    ; DATA XREF: sub_1C93C:loc_1C9BE↑r
                 db    ? ;
                 db    ? ;
 obj_free_count  dw ?                    ; DATA XREF: sub_197A3+3↑r
-                                        ; sub_1A867+4E↑w ...
-word_4BF32      dw ?                    ; DATA XREF: sub_1AA00+24↑r
-                                        ; sub_1AA00+52↑w ...
+                                        ; make_thing_on+4E↑w ...
+word_4BF32      dw ?                    ; DATA XREF: make_actor+24↑r
+                                        ; make_actor+52↑w ...
 word_4BF34      dw ?                    ; DATA XREF: sub_1E55E+24↑r
                 align 4
 word_4BF38      dw ?                    ; DATA XREF: weight_room+AD↑r

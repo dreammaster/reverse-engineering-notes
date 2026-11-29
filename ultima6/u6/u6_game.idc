@@ -7278,6 +7278,7 @@ static Bytes_1(void) {
 	create_insn	(x=0X1A85A);
 	op_stkvar	(x,	0);
 	create_insn	(0X1A867);
+	set_name	(0X1A867,	"make_thing_on");
 	create_insn	(x=0X1A86A);
 	op_hex		(x,	1);
 	create_insn	(x=0X1A86F);
@@ -7337,6 +7338,7 @@ static Bytes_1(void) {
 	create_insn	(x=0X1A956);
 	op_hex		(x,	1);
 	create_insn	(0X1A968);
+	set_name	(0X1A968,	"give_thing");
 	create_insn	(x=0X1A96D);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X1A99D);
@@ -7362,6 +7364,7 @@ static Bytes_1(void) {
 	create_insn	(x=0X1A9F2);
 	op_hex		(x,	1);
 	create_insn	(0X1AA00);
+	set_name	(0X1AA00,	"make_actor");
 	create_insn	(x=0X1AA03);
 	op_hex		(x,	1);
 	create_insn	(x=0X1AA08);
@@ -12203,13 +12206,6 @@ static Bytes_1(void) {
 	op_plain_offset	(x,	129,	0X3D850);
 	create_insn	(x=0X20D9A);
 	op_stkvar	(x,	0);
-	create_insn	(0X20DAD);
-	create_insn	(0X20DB4);
-	create_insn	(x=0X20DCA);
-	op_stkvar	(x,	0);
-	create_insn	(x=0X20DD7);
-	op_plain_offset	(x,	1,	0X3D850);
-	op_plain_offset	(x,	129,	0X3D850);
 }
 
 //------------------------------------------------------------------------
@@ -12219,6 +12215,13 @@ static Bytes_2(void) {
         auto x;
 #define id x
 
+	create_insn	(0X20DAD);
+	create_insn	(0X20DB4);
+	create_insn	(x=0X20DCA);
+	op_stkvar	(x,	0);
+	create_insn	(x=0X20DD7);
+	op_plain_offset	(x,	1,	0X3D850);
+	op_plain_offset	(x,	129,	0X3D850);
 	create_insn	(x=0X20DF2);
 	op_stkvar	(x,	0);
 	create_insn	(0X20E2F);
@@ -18320,13 +18323,6 @@ static Bytes_2(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X293AF);
 	op_stkvar	(x,	0);
-	create_insn	(x=0X293B4);
-	op_stkvar	(x,	0);
-	create_insn	(0X293CE);
-	create_insn	(x=0X293D1);
-	op_stkvar	(x,	0);
-	create_insn	(x=0X293D6);
-	op_stkvar	(x,	0);
 }
 
 //------------------------------------------------------------------------
@@ -18336,6 +18332,13 @@ static Bytes_3(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X293B4);
+	op_stkvar	(x,	0);
+	create_insn	(0X293CE);
+	create_insn	(x=0X293D1);
+	op_stkvar	(x,	0);
+	create_insn	(x=0X293D6);
+	op_stkvar	(x,	0);
 	create_insn	(x=0X293DC);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X293E3);
@@ -19570,6 +19573,7 @@ static Bytes_3(void) {
 	create_insn	(x=0X2B275);
 	op_stkvar	(x,	1);
 	create_insn	(0X2B2CC);
+	set_name	(0X2B2CC,	"place_near");
 	create_insn	(x=0X2B2CF);
 	op_hex		(x,	1);
 	create_insn	(x=0X2B2D4);
@@ -19877,6 +19881,7 @@ static Bytes_3(void) {
 	create_insn	(x=0X2B966);
 	op_stkvar	(x,	1);
 	create_insn	(0X2B973);
+	set_name	(0X2B973,	"armour_value");
 	create_insn	(0X2B97E);
 	create_insn	(x=0X2B980);
 	op_hex		(x,	1);
@@ -19888,7 +19893,7 @@ static Bytes_3(void) {
 	op_hex		(x,	1);
 	create_insn	(0X2B9A1);
 	create_insn	(0X2B9AF);
-	set_name	(0X2B9AF,	"is_cursed");
+	set_name	(0X2B9AF,	"armour_class");
 	create_insn	(x=0X2B9B6);
 	op_stkvar	(x,	0);
 	create_insn	(0X2B9C2);
@@ -24766,6 +24771,15 @@ static Bytes_3(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X31B8A);
 	op_stkvar	(x,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_4(void) {
+        auto x;
+#define id x
+
 	create_insn	(0X31B94);
 	create_insn	(0X31BB4);
 	create_insn	(x=0X31BB5);
@@ -24778,15 +24792,6 @@ static Bytes_3(void) {
 	create_insn	(0X31C0A);
 	create_insn	(x=0X31C0E);
 	op_hex		(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_4(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X31C16);
 	op_plain_offset	(x,	1,	0X3D850);
 	op_plain_offset	(x,	129,	0X3D850);
@@ -27984,6 +27989,7 @@ static Bytes_4(void) {
 	create_insn	(x=0X35F8B);
 	op_hex		(x,	1);
 	create_insn	(0X35F9B);
+	set_name	(0X35F9B,	"creature_class");
 	create_insn	(0X35FA7);
 	create_insn	(x=0X35FA9);
 	op_hex		(x,	1);
@@ -27997,11 +28003,13 @@ static Bytes_4(void) {
 	create_insn	(x=0X35FC3);
 	op_seg		(x,	1);
 	create_insn	(0X35FD8);
+	set_name	(0X35FD8,	"randomise_stat");
 	create_insn	(x=0X35FDD);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X35FE2);
 	op_hex		(x,	1);
 	create_insn	(0X3600E);
+	set_name	(0X3600E,	"give_creature_loot");
 	create_insn	(x=0X36011);
 	op_hex		(x,	1);
 	create_insn	(x=0X36016);
@@ -28138,6 +28146,7 @@ static Bytes_4(void) {
 	op_stkvar	(x,	0);
 	create_insn	(0X363E1);
 	create_insn	(0X363E9);
+	set_name	(0X363E9,	"make_creature");
 	create_insn	(x=0X363EC);
 	op_hex		(x,	1);
 	create_insn	(x=0X363F1);
@@ -31004,6 +31013,15 @@ static Bytes_4(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X39A1B);
 	op_stkvar	(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_5(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X39A29);
 	op_hex		(x,	1);
 	create_insn	(x=0X39A2B);
@@ -31032,15 +31050,6 @@ static Bytes_4(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X39A82);
 	op_hex		(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_5(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X39A8D);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X39A90);
