@@ -978,6 +978,8 @@ int Combat::seAttack(int attacker, int weapon, int tx, int ty, bool commanded, i
 		maxDamage = 1;
 	// hit_roll (sub_2AF13) is asked but its answer is never tested for a miss: the code of attack_with_weapon compares it only with -1 (checked by running the original, tests/test_se_original.cpp:
 	// a roll of 0 still strikes), so every blow that reaches a person or thing lands
+	if (tobj >= 0 && victim >= 0)
+		hitCheck(attacker, victim, weapon); // (the roll is made, as the original makes it, though its answer is not used)
 	auto place = [&](int obj, int x, int y) { // sub_1C246: a thing is put down on a square
 		World::Obj &o = _world.objects[obj];
 		o.status = (uint8_t)((o.status & ~ObjRecord::LOCATION_MASK) | 0x01);
