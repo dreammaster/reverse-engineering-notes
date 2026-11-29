@@ -40,7 +40,7 @@ int main() {
 	far(0x4405A, SCHED);
 	far(0x44950, ENTRIES);
 	for (int i = 0; i <= 256; ++i)
-		o.cpu.write16(OriginalSe::DS_SEG, (uint16_t)(0x4EF4 + 2 * i), sc.index[i]);
+		o.cpu.write16(o.DS_SEG, (uint16_t)(0x4EF4 + 2 * i), sc.index[i]);
 	for (size_t i = 0; i < sc.entries.size() && i < 0xF000; ++i)
 		o.cpu.write8(ENTRIES, (uint16_t)i, sc.entries[i]);
 	int failures = 0, runs = 0;
@@ -58,8 +58,8 @@ int main() {
 				o.cpu.write8(WORK, (uint16_t)a, wt);
 				o.cpu.write8(FLAGS, (uint16_t)a, flag);
 				o.cpu.write8(SCHED, (uint16_t)a, 0);
-				o.cpu.write8(OriginalSe::DS_SEG, (uint16_t)(0x6CF0 + a), st);
-				o.cpu.write16(OriginalSe::DS_SEG, (uint16_t)(0x9CFA + 2 * a), w.actorObject(a) >= 0 ? 0x136 : 0);
+				o.cpu.write8(o.DS_SEG, (uint16_t)(0x6CF0 + a), st);
+				o.cpu.write16(o.DS_SEG, (uint16_t)(0x9CFA + 2 * a), w.actorObject(a) >= 0 ? 0x136 : 0);
 			}
 			o.setB(0x4224B, (uint8_t)hour);
 			o.setB(0x4224C, (uint8_t)day);

@@ -84,24 +84,24 @@ int main() {
 				w.actors.hp[p.a] = 200;
 				w.actors.movementFlags[p.a] = 0;
 				w.objects[p.k].status = (uint8_t)p.os;
-				o.cpu.write8(OriginalSe::DS_SEG, (uint16_t)(0x53E8 + p.a), (uint8_t)p.str);
-				o.cpu.write8(OriginalSe::DS_SEG, (uint16_t)(0x4606 + p.a), (uint8_t)p.dex);
-				o.cpu.write8(OriginalSe::DS_SEG, (uint16_t)(0x6CF0 + p.a), (uint8_t)p.st);
-				o.cpu.write8(OriginalSe::DS_SEG, (uint16_t)(0x329C + p.a), (uint8_t)p.os);
+				o.cpu.write8(o.DS_SEG, (uint16_t)(0x53E8 + p.a), (uint8_t)p.str);
+				o.cpu.write8(o.DS_SEG, (uint16_t)(0x4606 + p.a), (uint8_t)p.dex);
+				o.cpu.write8(o.DS_SEG, (uint16_t)(0x6CF0 + p.a), (uint8_t)p.st);
+				o.cpu.write8(o.DS_SEG, (uint16_t)(0x329C + p.a), (uint8_t)p.os);
 				o.cpu.write8(WORK, (uint16_t)p.a, (uint8_t)p.wt);
-				o.cpu.write8(OriginalSe::DS_SEG, (uint16_t)(0x6DF4 + p.a), 200);
+				o.cpu.write8(o.DS_SEG, (uint16_t)(0x6DF4 + p.a), 200);
 				o.cpu.write8(MOVE, (uint16_t)p.a, 0);
 				o.cpu.write16(BASE, (uint16_t)(2 * p.a), w.actors.baseObjFrame[p.a]);
-				o.cpu.write16(OriginalSe::DS_SEG, (uint16_t)(0x9CFA + 2 * p.a), (uint16_t)(w.objects[p.k].type | (w.objects[p.k].frame << 10)));
-				o.cpu.write16(OriginalSe::DS_SEG, (uint16_t)(0x78E4 + 3 * p.a), 100);
-				o.cpu.write16(OriginalSe::DS_SEG, (uint16_t)(0x78E5 + 3 * p.a), (uint16_t)(100 << 2));
-				o.cpu.write8(OriginalSe::DS_SEG, (uint16_t)(0x78E6 + 3 * p.a), 1);
+				o.cpu.write16(o.DS_SEG, (uint16_t)(0x9CFA + 2 * p.a), (uint16_t)(w.objects[p.k].type | (w.objects[p.k].frame << 10)));
+				o.cpu.write16(o.DS_SEG, (uint16_t)(0x78E4 + 3 * p.a), 100);
+				o.cpu.write16(o.DS_SEG, (uint16_t)(0x78E5 + 3 * p.a), (uint16_t)(100 << 2));
+				o.cpu.write8(o.DS_SEG, (uint16_t)(0x78E6 + 3 * p.a), 1);
 			}
 			// the weapon: object 0x120 of the original; a readied thing of the attacker for the engine
 			int wi = w.addToInventory(attacker, weapon, 0, 1);
 			w.objects[wi].status = (uint8_t)((w.objects[wi].status & ~ObjRecord::LOCATION_MASK) | ObjRecord::READIED);
-			o.cpu.write16(OriginalSe::DS_SEG, (uint16_t)(0x9CFA + 2 * 0x120), (uint16_t)weapon);
-			o.cpu.write8(OriginalSe::DS_SEG, (uint16_t)(0x54F1 + 2 * 0x120), 0);
+			o.cpu.write16(o.DS_SEG, (uint16_t)(0x9CFA + 2 * 0x120), (uint16_t)weapon);
+			o.cpu.write8(o.DS_SEG, (uint16_t)(0x54F1 + 2 * 0x120), 0);
 			o.setW(0x4B0A2, (uint16_t)defender); // target_object
 			o.setW(0x40842, 0xFFFF);
 			o.setW(0x42258, 0);
@@ -111,7 +111,7 @@ int main() {
 				std::printf("the original stopped: %s at %04X:%04X%c", o.cpu.error() ? o.cpu.error() : "?", o.cpu.cs, o.cpu.ip, 10);
 				return 1;
 			}
-			int oHp = o.cpu.read8(OriginalSe::DS_SEG, (uint16_t)(0x6DF4 + defender)), oSt = o.cpu.read8(OriginalSe::DS_SEG, (uint16_t)(0x6CF0 + defender)), oWt = o.cpu.read8(WORK, (uint16_t)defender);
+			int oHp = o.cpu.read8(o.DS_SEG, (uint16_t)(0x6DF4 + defender)), oSt = o.cpu.read8(o.DS_SEG, (uint16_t)(0x6CF0 + defender)), oWt = o.cpu.read8(WORK, (uint16_t)defender);
 			c.seAttack(attacker, weapon, w.objects[kd].x, w.objects[kd].y, true, defender);
 			bool same = w.actors.hp[defender] == oHp && w.actors.status[defender] == oSt && w.actors.worktype[defender] == oWt;
 			if (!same && failures < 10)

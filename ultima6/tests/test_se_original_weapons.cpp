@@ -27,8 +27,8 @@ int main() {
 	int failures = 0, runs = 0;
 	for (int type = 0; type < 0x200; ++type) {
 		for (int quality : {0, 1}) {
-			o.cpu.write16(OriginalSe::DS_SEG, (uint16_t)(0x9CFA + 2 * 0x120), (uint16_t)type);
-			o.cpu.write8(OriginalSe::DS_SEG, (uint16_t)(0x54F1 + 2 * 0x120), (uint8_t)quality);
+			o.cpu.write16(o.DS_SEG, (uint16_t)(0x9CFA + 2 * 0x120), (uint16_t)type);
+			o.cpu.write8(o.DS_SEG, (uint16_t)(0x54F1 + 2 * 0x120), (uint8_t)quality);
 			bool ok = o.call(0x28FC7, {0x120});
 			int range = o.cpu.ax;
 			ok &= o.call(0x2A03D, {0x120});

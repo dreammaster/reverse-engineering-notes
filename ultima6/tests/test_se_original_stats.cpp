@@ -34,7 +34,7 @@ int main() {
 	o.setW(0x4494C, 0);
 	o.setW(0x4494E, 0x5000);
 	int failures = 0, runs = 0;
-	auto ds = [&](uint16_t off, int v) { o.cpu.write8(OriginalSe::DS_SEG, off, (uint8_t)v); };
+	auto ds = [&](uint16_t off, int v) { o.cpu.write8(o.DS_SEG, off, (uint8_t)v); };
 	for (int str : {0, 1, 2, 3, 4, 10, 25, 29, 30, 31, 100, 255}) {
 		for (int dex : {0, 1, 3, 4, 15, 28, 30, 200}) {
 			for (int level : {0, 1, 5, 30, 63}) {

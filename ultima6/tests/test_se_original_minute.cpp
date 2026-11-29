@@ -81,14 +81,14 @@ int main() {
 			w.actors.movementFlags[a] = (uint8_t)(pat.next() & 0x60);
 			w.actors.strength[a] = (uint8_t)(1 + pat.next() % 30);
 			int type = w.objects[k].type;
-			o.cpu.write16(OriginalSe::DS_SEG, (uint16_t)(0x9CFA + 2 * a), (uint16_t)(type | (w.objects[k].frame << 10)));
-			o.cpu.write8(OriginalSe::DS_SEG, (uint16_t)(0x6CF0 + a), (uint8_t)st);
-			o.cpu.write8(OriginalSe::DS_SEG, (uint16_t)(0x329C + a), (uint8_t)os);
+			o.cpu.write16(o.DS_SEG, (uint16_t)(0x9CFA + 2 * a), (uint16_t)(type | (w.objects[k].frame << 10)));
+			o.cpu.write8(o.DS_SEG, (uint16_t)(0x6CF0 + a), (uint8_t)st);
+			o.cpu.write8(o.DS_SEG, (uint16_t)(0x329C + a), (uint8_t)os);
 			o.cpu.write8(WORK, (uint16_t)a, (uint8_t)wt);
-			o.cpu.write8(OriginalSe::DS_SEG, (uint16_t)(0x6DF4 + a), 100);
+			o.cpu.write8(o.DS_SEG, (uint16_t)(0x6DF4 + a), 100);
 			o.cpu.write8(COMBAT, (uint16_t)a, 8);
 			o.cpu.write8(MOVE, (uint16_t)a, w.actors.movementFlags[a]);
-			o.cpu.write8(OriginalSe::DS_SEG, (uint16_t)(0x53E8 + a), w.actors.strength[a]);
+			o.cpu.write8(o.DS_SEG, (uint16_t)(0x53E8 + a), w.actors.strength[a]);
 			o.cpu.write16(BASE, (uint16_t)(2 * a), w.actors.baseObjFrame[a]);
 		}
 		for (int a = 0; a < 256; ++a) { // (the engine's others have no condition that rolls: they do not use the random numbers)
@@ -101,7 +101,7 @@ int main() {
 		// everybody else of the original is not there (type 0), the party is out of the loop (status 0x80 would start the torches)
 		for (int a = 0; a < 256; ++a)
 			if (std::find(pick.begin(), pick.end(), a) == pick.end())
-				o.cpu.write16(OriginalSe::DS_SEG, (uint16_t)(0x9CFA + 2 * a), 0);
+				o.cpu.write16(o.DS_SEG, (uint16_t)(0x9CFA + 2 * a), 0);
 		o.setB(0x422C0, 0);
 		o.setW(0x422A2, 0);
 		o.setB(0x4224A, 10);
@@ -123,8 +123,8 @@ int main() {
 			int k = w.actorObject(a);
 			if (k < 0)
 				continue;
-			int oSt = o.cpu.read8(OriginalSe::DS_SEG, (uint16_t)(0x6CF0 + a)), oOs = o.cpu.read8(OriginalSe::DS_SEG, (uint16_t)(0x329C + a)), oWt = o.cpu.read8(WORK, (uint16_t)a),
-				oHp = o.cpu.read8(OriginalSe::DS_SEG, (uint16_t)(0x6DF4 + a)), oTy = o.cpu.read16(OriginalSe::DS_SEG, (uint16_t)(0x9CFA + 2 * a));
+			int oSt = o.cpu.read8(o.DS_SEG, (uint16_t)(0x6CF0 + a)), oOs = o.cpu.read8(o.DS_SEG, (uint16_t)(0x329C + a)), oWt = o.cpu.read8(WORK, (uint16_t)a),
+				oHp = o.cpu.read8(o.DS_SEG, (uint16_t)(0x6DF4 + a)), oTy = o.cpu.read16(o.DS_SEG, (uint16_t)(0x9CFA + 2 * a));
 			int eTy = w.objects[k].type | (w.objects[k].frame << 10);
 			bool same = w.actors.status[a] == oSt && (w.objects[k].status & 0xE4) == (oOs & 0xE4) && w.actors.worktype[a] == oWt && w.actors.hp[a] == oHp && eTy == oTy;
 			if (!same && failures < 10)

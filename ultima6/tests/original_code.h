@@ -7,19 +7,24 @@
 #include "engine/cpu8086.h"
 #include "files/data_file.h"
 
+#include <cstdio>
 #include <cstring>
 #include <functional>
 #include <map>
 
 namespace Ultima6 {
 
-class OriginalSe {
+class OriginalExe {
 public:
-	static constexpr uint16_t IMAGE_SEG = 0x1000, DS_SEG = 0x3FA6, STACK_SEG = 0x8000, RET_SEG = 0x9F00;
+	static constexpr uint16_t IMAGE_SEG = 0x1000, STACK_SEG = 0x8000, RET_SEG = 0x9F00;
+	uint16_t DS_SEG = 0x3FA6;
 
 	Cpu8086 cpu;
 
-	bool load(const char *path = "se/game/SAVAGE/GAME.EXE") {
+	/** The executable (unpacked) and the IDB's idc: the segments are read from its add_segm_ex lines and DS is the one it makes a DATA segment. */
+	bool load(const char *path, const char *idc) {
+		if (!readSegments(idc))
+			return false;
 		Bytes exe;
 		if (!readFile(path, exe) || exe.size() < 0x40 || exe[0] != 'M')
 			return false;
@@ -48,17 +53,15 @@ public:
 	}
 
 	/** The segment and offset of a flat address (the segments of the IDB). */
-	static void segOff(uint32_t flat, uint16_t &seg, uint16_t &off) {
-		static const uint32_t STARTS[][2] = {{0x10000, 0x1000}, {0x1268B, 0x1268}, {0x13596, 0x1359}, {0x15D00, 0x15D0}, {0x18CB0, 0x18CB}, {0x19DAE, 0x19DA}, {0x1A5D1, 0x1A5D}, {0x1E13A, 0x1E13},
-											 {0x1F79E, 0x1F79}, {0x1F8D4, 0x1F8D}, {0x21FF4, 0x21FF}, {0x230F2, 0x230F}, {0x2810D, 0x2810}, {0x2DBD3, 0x2DBD}, {0x36670, 0x3667}};
+	void segOff(uint32_t flat, uint16_t &seg, uint16_t &off) const {
 		uint32_t best = 0;
-		for (const auto &s : STARTS)
-			if (s[0] <= flat)
-				best = s[1];
+		for (const auto &s : _segs)
+			if (s.first <= flat)
+				best = s.second;
 		seg = (uint16_t)best;
 		off = (uint16_t)(flat - (best << 4));
 	}
-	static uint16_t dsOff(uint32_t flat) {
+	uint16_t dsOff(uint32_t flat) const {
 		return (uint16_t)(flat - ((uint32_t)DS_SEG << 4));
 	}
 	uint8_t b(uint32_t flat) const {
@@ -95,12 +98,40 @@ public:
 	}
 
 private:
+	bool readSegments(const char *idc) {
+		FILE *f = std::fopen(idc, "rb");
+		if (!f)
+			return false;
+		char line[512];
+		uint32_t dataStart = 0;
+		while (std::fgets(line, sizeof line, f)) {
+			unsigned a, b, base;
+			if (std::sscanf(line, " add_segm_ex(0X%x,0X%x,0X%x", &a, &b, &base) == 3)
+				_segs.push_back({a, base});
+			else if (!dataStart && std::strstr(line, "\"DATA\"") && std::sscanf(line, " SegClass (0X%x", &a) == 1)
+				dataStart = a;
+		}
+		std::fclose(f);
+		for (const auto &s : _segs)
+			if (s.first == dataStart)
+				DS_SEG = (uint16_t)s.second;
+		return !_segs.empty() && dataStart;
+	}
+	std::vector<std::pair<uint32_t, uint32_t>> _segs;
 	struct Stub {
 		int argBytes;
 		std::function<void(Cpu8086 &)> run;
 	};
 	std::map<uint32_t, Stub> _stubs;
 	std::vector<uint8_t> _pristine;
+};
+
+/** Savage Empire's GAME.EXE. */
+class OriginalSe : public OriginalExe {
+public:
+	bool load() {
+		return OriginalExe::load("se/game/SAVAGE/GAME.EXE", "se/se_game.idc");
+	}
 };
 
 } // namespace Ultima6

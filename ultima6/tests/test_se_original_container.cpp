@@ -64,9 +64,9 @@ int main() {
 						make(j == 0 ? kidType : 0x1A, 0, cont);
 					children = n;
 					// the original: the object indexes 0x121 (the container), 0x120 (the item), 0x122 (its first thing)
-					o.cpu.write16(OriginalSe::DS_SEG, (uint16_t)(0x9CFA + 2 * 0x121), (uint16_t)(ct | (frame << 10)));
-					o.cpu.write16(OriginalSe::DS_SEG, (uint16_t)(0x9CFA + 2 * 0x120), (uint16_t)it);
-					o.cpu.write16(OriginalSe::DS_SEG, (uint16_t)(0x9CFA + 2 * 0x122), (uint16_t)kidType);
+					o.cpu.write16(o.DS_SEG, (uint16_t)(0x9CFA + 2 * 0x121), (uint16_t)(ct | (frame << 10)));
+					o.cpu.write16(o.DS_SEG, (uint16_t)(0x9CFA + 2 * 0x120), (uint16_t)it);
+					o.cpu.write16(o.DS_SEG, (uint16_t)(0x9CFA + 2 * 0x122), (uint16_t)kidType);
 					bool ok = o.call(0x2E693, {0x120, 0x121});
 					if (!ok) {
 						std::printf("the original stopped: %s%c", o.cpu.error() ? o.cpu.error() : "?", 10);
