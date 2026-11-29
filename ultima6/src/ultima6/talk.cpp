@@ -296,9 +296,18 @@ void Talk::deleteObject(int npc, int obj, int quality, int quantity) {
 	_world.removeFromInventory(npc, obj, quality, quantity);
 }
 
+// conv_execute_command 0xC9: the thing is found (sub_21B03) in what `from` holds and moved (sub_1B59D, location 0x10) into what `to` holds as it is: its quantity, its quality and what is inside it go with it
 void Talk::giveObject(int obj, int quality, int from, int to) {
-	if (_world.removeFromInventory(from, obj, quality, 1) > 0)
-		_world.addToInventory(to, obj, quality, 1);
+	std::vector<int> inv;
+	_world.inventory(from, inv, true);
+	for (int i : inv) {
+		World::Obj &o = _world.objects[i];
+		if (o.type != obj || (quality != 0 && o.quality != quality))
+			continue;
+		o.status = (uint8_t)((o.status & ~ObjRecord::LOCATION_MASK) | ObjRecord::IN_INVENTORY);
+		o.parent = to;
+		return;
+	}
 }
 
 int Talk::whoHasObject(int obj, int quality) {

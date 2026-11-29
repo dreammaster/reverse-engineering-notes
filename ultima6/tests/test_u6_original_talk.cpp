@@ -200,7 +200,7 @@ int main(int argc, char **argv) {
 				owner = ob.parent;
 			else if ((ob.status & ObjRecord::LOCATION_MASK) == ObjRecord::IN_CONTAINER && ob.parent >= 0 && ob.parent < (int)ids.size() && ids[ob.parent] >= 0)
 				owner = ids[ob.parent];
-			bool mine = owner == 1 || owner == npcActor;
+			bool mine = owner == 1 || owner == npcActor || (owner >= 0 && owner < 0x20); // (the friends, who a script asks about, and who is spoken to)
 			if (owner >= 0x100 && owner < (int)ids.size() + 0x100)
 				mine = true; // (inside something already taken)
 			if (owner < 0 || !mine || next >= 0x9C0)
@@ -296,7 +296,9 @@ int main(int argc, char **argv) {
 			size_t given = 0;
 			for (int more = 0; more < 40 && t.state() != Conversation::ENDED; ++more) {
 				for (int guard = 0; guard < 50 && t.state() == Conversation::NEED_KEY; ++guard) {
-					t.key(13); // (the page breaks are the text window's: the original's does not ask for them)
+					if (t.waitsForCommandKey())
+						keyQ.push_back(13); // (the wait command reads a key in the original; a page break is the text window's)
+					t.key(13);
 				}
 				if (t.state() == Conversation::NEED_LINE) {
 					std::string l = given < input.size() ? input[given] : "bye";

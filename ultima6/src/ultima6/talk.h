@@ -36,6 +36,9 @@ public:
 	bool asksNumber() const {
 		return _conv && _conv->asksNumber();
 	}
+	bool waitsForCommandKey() const {
+		return _conv && _conv->waitsForCommandKey();
+	}
 	/** A key the conversation would take when it waits for a character (the first it allows, 'y' for any). */
 	int allowedKey() const {
 		return _conv && !_conv->allowed().empty() ? (unsigned char)_conv->allowed()[0] : 'y';

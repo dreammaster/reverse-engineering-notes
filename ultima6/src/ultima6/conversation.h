@@ -100,6 +100,10 @@ public:
 		return _allowed;
 	}
 	/** Whether the line being asked for is a number (the script command 0xFC). */
+	/** Whether the key waited for is the script's own wait command (0xCB, a key read by the game) and not a page break of the text window. */
+	bool waitsForCommandKey() const {
+		return _cmdWait && _state == NEED_KEY;
+	}
 	bool asksNumber() const {
 		return _numeric && _state == NEED_LINE;
 	}
@@ -201,6 +205,7 @@ private:
 	bool _waiting = false, _stopped = false;
 	std::string _allowed;
 	bool _numeric = false;
+	bool _cmdWait = false, _cmdWaitPending = false;
 	std::string _lastInput;
 	std::string _pendingOut; // formatted text not yet printed (a page-break star stopped it)
 	size_t _askPos = 0;      // where the last ASK command started, for the "look" input

@@ -132,6 +132,8 @@ void Conversation::flushOutput() {
 void Conversation::block(State s) {
 	_waiting = true;
 	_numeric = false;
+	_cmdWait = _cmdWaitPending && s == NEED_KEY;
+	_cmdWaitPending = false;
 	_state = s;
 }
 
@@ -826,6 +828,7 @@ bool Conversation::op(std::vector<TypedValue> &st) {
 		_host.showPortrait(npcNumber(pop(st)));
 		break;
 	case C_WAIT:
+		_cmdWaitPending = true;
 		emit("*");
 		break;
 	case C_ENDANSWER:
