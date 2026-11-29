@@ -78,10 +78,17 @@ Machine16::Machine16(Runtime &rtIn, Launcher *launcherIn, const Params &p)
 	map(0x962, &c.curX, 2); map(0x964, &c.curY, 2); map(0x966, &c.mouseX, 2); map(0x968, &c.mouseY, 2);
 	map(0x96A, &c.hotX, 2); map(0x96C, &c.hotY, 2);
 
-	initTileStore();
+	_holdsTileStore = false;
+	if (rt.tileStoreReady)
+		acquireTileStore();
+	else {
+		initTileStore();
+		_holdsTileStore = true;
+	}
 }
 
 Machine16::~Machine16() {
+	releaseTileStore();
 	for (size_t i = 0; i < _files.size(); i++)
 		if (_files[i])
 			fclose(_files[i]);
@@ -102,6 +109,27 @@ uint8_t &Machine16::ctxByte(uint16_t off) {
 // flag, file, tile index, segment of the slot's 512-byte buffer), ES:6 the next slot to try. Programs (tileOp in their own code) search
 // and fill it themselves, so it lives in the program's memory; every slot starts unused, as after tileOp's "release" (flag 0, file FFh,
 // index FFFFh).
+void Machine16::acquireTileStore() {
+	if (_blocks.size() < 3)
+		_blocks.resize(3);
+	for (int i = 0; i < 3; i++)
+		_blocks[i].swap(rt.tileStoreBlocks[i]);
+	memcpy(&_ctxExtra[2], rt.tileStoreCtx, 6);
+	_tileTableSeg = (uint16_t)(_ctxExtra[2] | (_ctxExtra[3] << 8));
+	_tileSlots = rt.video.ctx.tileSlots;
+	_holdsTileStore = true;
+}
+
+void Machine16::releaseTileStore() {
+	if (!_holdsTileStore)
+		return;
+	for (int i = 0; i < 3; i++)
+		_blocks[i].swap(rt.tileStoreBlocks[i]);
+	memcpy(rt.tileStoreCtx, &_ctxExtra[2], 6);
+	rt.tileStoreReady = true;
+	_holdsTileStore = false;
+}
+
 void Machine16::initTileStore() {
 	const unsigned slots = 200, perBlock = 128;
 	const uint16_t table = (uint16_t)(kFirstBlock + _blocks.size() * 0x1000);
@@ -138,6 +166,11 @@ uint8_t &Machine16::b(uint16_t seg, uint16_t off) {
 	case kSegPsp: return _psp[off & 0xFF];
 	case kSegParentPsp: return _parentPsp[off & 0xFF];
 	case kSegJft: return _jft[off & 0xFF];
+	case kSegParentData:
+		if (params.parentData)
+			return params.parentData->b(off);
+		_dummy = 0;
+		return _dummy;
 	default:
 		if (seg >= kFirstBlock) {
 			const size_t index = (size_t)(seg - kFirstBlock) / 0x1000;
@@ -155,6 +188,8 @@ uint8_t &Machine16::b(uint16_t seg, uint16_t off) {
 uint8_t *Machine16::blockPtr(uint16_t seg) {
 	if (seg == kSegData)
 		return ds.p(0);
+	if (seg == kSegParentData)
+		return params.parentData ? params.parentData->p(0) : 0;
 	if (seg >= kFirstBlock) {
 		const size_t index = (size_t)(seg - kFirstBlock) / 0x1000;
 		if (index < _blocks.size() && !_blocks[index].empty())
@@ -378,10 +413,19 @@ void Machine16::execChild() {
 		at++;
 	if (at < name.size())
 		program = atoi(name.c_str() + at);
+	// a far pointer into this program's data (parm_08 = DS) must still mean this data in the child
+	child.parentData = &ds;
+	if ((uint16_t)(child.raw[8] | (child.raw[9] << 8)) == kSegData) {
+		child.raw[8] = (uint8_t)kSegParentData;
+		child.raw[9] = (uint8_t)(kSegParentData >> 8);
+	}
 	lastExitCode = 0xFF;
 	r.cf = false;
 	if (launcher && program >= 0) {
+		releaseTileStore();                              // the child finds the tiles this program cached
 		const int code = launcher->run(program, child, rt);
+		if (rt.tileStoreReady)
+			acquireTileStore();
 		lastExitCode = code < 0 ? 0xFF : code;
 	}
 }

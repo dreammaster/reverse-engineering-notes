@@ -12,6 +12,7 @@
 
 #include <stdio.h>
 #include <string>
+#include <vector>
 
 namespace Yendor1 {
 namespace Shared {
@@ -125,6 +126,15 @@ public:
 	 * the block in memory owned by SW.EXE, so it outlives every child; a translated program (Machine16) maps its ES:40h.. onto this.
 	 */
 	byte ctxShared[0x1000];
+
+	/**
+	 * The driver's tile store (ES:0..7, the slot table and the slots' picture buffers) belongs to the resident driver in the original, so the
+	 * tiles a program has cached are there for the next one -- PROG15 draws the picture tiles PROG4 composed (file 0Fh), which exist nowhere
+	 * else. A Machine16 takes the store when it starts and hands it back when it ends or starts a child (Machine16::acquireTileStore).
+	 */
+	std::vector<byte> tileStoreBlocks[3];
+	byte tileStoreCtx[8];
+	bool tileStoreReady;
 
 	/** The game directory (FILE0n.16 etc.). */
 	bool openGameFiles(const char *gameDir);

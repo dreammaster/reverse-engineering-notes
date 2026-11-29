@@ -261,6 +261,7 @@ public:
 		kSegPsp = 0x3100,
 		kSegParentPsp = 0x3200,
 		kSegJft = 0x3300,
+		kSegParentData = 0x3400, ///< the data segment of the parent program (what a far pointer in the command tail refers to)
 		kFirstBlock = 0x4000
 	};
 
@@ -352,6 +353,9 @@ private:
 	uint16_t _tileTableSeg;
 	unsigned _tileSlots;
 	void initTileStore();
+	bool _holdsTileStore;
+	void acquireTileStore();
+	void releaseTileStore();
 	uint8_t *_ctxMap[0x1000];
 	std::vector<std::vector<uint8_t> > _blocks;
 	std::vector<FILE *> _files;                    ///< handle - 0x100

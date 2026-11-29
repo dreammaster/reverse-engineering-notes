@@ -46,4 +46,10 @@ program gets its next key once the port has made as many driver calls. `Shared::
 
 Mouse: `trace.txt.events` also holds `M <program> <driver calls so far> <polls since the last call> <P|D|U> <button> <x> <y>` lines for every mouse step of the
 script (`moveto`/`move` = P, `click` = D then U). The replay applies them at the same poll; `prog4_mouse.txt` is a run with clicks
-(`make_game_ref.ps1 -Name mouse -Script src1	estsefs\prog4_mouse.txt -GameDir <game_asm>`, then `YENDOR1_REFG_DIR` for `test_game`).
+(`make_game_ref.ps1 -Name mouse -Script src1	ests
+efs\prog4_mouse.txt -GameDir <game_asm>`, then `YENDOR1_REFG_DIR` for `test_game`).
+
+Start places: `make_start_state.ps1 -From <game_asm> -To <dir> -Area <0|1|2> -X <x> -Y <y>` makes a game directory whose party starts somewhere else
+than in the tavern. `prog4_mine.txt` runs in the mine at (32, 30) (`-Area 2 -X 32 -Y 30`); `prog15_chest.txt` starts in the world at (26, 14) facing up:
+M finds the buried chest at (26, 13), U (use item) with the lock pick set and a click on the chest start PROG15, whose chest screen the script then
+takes gold and iron ore from (`-Name chest`; `YENDOR1_REFG_DIR` for `test_game`, with `YENDOR1_GAME_DIR` the untouched game).

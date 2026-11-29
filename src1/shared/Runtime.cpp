@@ -58,6 +58,8 @@ uint32 RecordFile::recordCount() const {
 
 Runtime::Runtime(Vid::Video &v, System &s) : video(v), system(s), _palLoaded(false), _palCurrent(0) {
 	memset(ctxShared, 0, sizeof(ctxShared));
+	memset(tileStoreCtx, 0, sizeof(tileStoreCtx));
+	tileStoreReady = false;
 }
 
 bool Runtime::openGameFiles(const char *gameDir) {

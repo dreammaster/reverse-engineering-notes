@@ -1,0 +1,42 @@
+wait 4
+key 0D
+wait 8
+key 0D
+wait 8
+key 4D
+wait 2
+key 55
+wait 3
+ext 50
+wait 1
+key 0D
+wait 3
+moveto 320 125
+wait 1
+click l
+wait 3
+key 0D
+wait 2
+ext 4B
+wait 1
+ext 4B
+wait 1
+key 0D
+wait 2
+shot r1
+ext 50
+wait 1
+key 0D
+wait 2
+key 0D
+wait 2
+shot r2
+moveto 572 326
+wait 1
+click l
+wait 3
+shot r3
+key 1B
+wait 3
+shot r4
+quit
