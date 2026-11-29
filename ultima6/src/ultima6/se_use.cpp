@@ -3396,6 +3396,7 @@ void Game::seAdvanceTime(int minutes) {
 		if (g[0x12 + t])
 			g[0x12 + t] = g[0x12 + t] > minutes ? (uint8_t)(g[0x12 + t] - minutes) : 0;
 	}
+	seRoll(0, 7); // (word_3FC6A: a flag the sky reads; its roll is made here so that the random numbers go as the original's)
 	bool lit = false;
 	for (int actor = 0; actor < ObjList::ACTORS; ++actor) {
 		int k = _world.actorObject(actor);

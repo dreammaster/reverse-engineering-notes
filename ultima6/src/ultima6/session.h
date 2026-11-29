@@ -92,6 +92,12 @@ public:
 	 * (sub_371A0) crossfades to it over 60 ticks. The original calls music_choose when a game starts or is loaded (sub_14FF5, sub_160A2), when the party changes level or place (climb_between_levels,
 	 * sub_1983B, sub_252BB, sub_25433) and at the end of the story scenes, so combat starts no song of its own. APPROX(107): a change of level is every place the original calls it from.
 	 */
+	void seedRandom(uint16_t seed) { // the generator of the game, for the tests that run the original beside the engine
+		_rng.seed(seed);
+	}
+	void seAdvanceForTest(int minutes) { // seAdvanceTime for the tests
+		seAdvanceTime(minutes);
+	}
 	int seLight() const { // the light of Savage Empire (byte_42253)
 		return _seLight;
 	}
