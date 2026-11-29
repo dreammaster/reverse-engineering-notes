@@ -333,7 +333,7 @@ change the same run diverges at call 2,314.
 
 **Debugging aids added.** `YENDOR1_DOSLOG=1` makes both `yemu` and `Machine16` print every DOS read (file position and length, plus `dos start <prog>` markers from yemu): the sequences of two runs can be compared to see where they stop doing the same thing (the tile reads differ legitimately -- the original's tile cache outlives programs, the port's does not). `YEMU_MEMOFF` / `YEMU_MEMLEN` dump a data-segment range at every `--logpc` hit. FNV hashes of the 512-byte tiles of FILE0n.16 identify what a differing `vidPutImage` drew.
 
-**Open.** PROG9 started in place of PROG4 (`YENDOR1_SWAP=9`) diverges at call 3,484 on a reference rebuilt on 2026-11-29 -- with or without today's changes, so it is not a regression of them; the 2026-10-23 note says it matched (a different party or script was probably used). PROG15 (shop entrance) is still to be reached.
+**Note on running the tests.** `test_game` (and the others) must be run from `src1/tests` -- `ctest` does -- because the fonts are read from `../fonts`; run from `build/tests` nothing is drawn as text. A PROG9 run that "diverged at call 3,484" for that reason (the strip the Bookmarker popup saves had no text in it) matches 3,492 of 3,492 with the fonts; the comparison now refuses to run without them. PROG15 (shop entrance) is still to be reached.
 
 
 ### PROG15: what is known about reaching it (2026-11-29, not reached yet)

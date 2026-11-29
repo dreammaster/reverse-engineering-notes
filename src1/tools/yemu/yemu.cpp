@@ -185,6 +185,12 @@ int main(int argc, char **argv) {
 				const unsigned hr = mm.mem[base & 0xFFFFF] | (mm.mem[(base + 1) & 0xFFFFF] << 8), hb = mm.mem[(base + 2) & 0xFFFFF] | (mm.mem[(base + 3) & 0xFFFFF] << 8);
 				if (hr * hb * 4 < 0x10000)
 					hash = fnv(&mm.mem[(base + 5) & 0xFFFFF], hr * hb * 4);
+				if (getenv("YENDOR1_IMGDUMP") && w(0x1A) == (unsigned)atoi(getenv("YENDOR1_IMGDUMP")) && hr * hb * 4 < 0x10000) {
+					fprintf(stderr, "IMG %u %u:", hr, hb);
+					for (unsigned i = 0; i < hr * hb * 4; i++)
+						fprintf(stderr, " %02X", mm.mem[(base + 5 + i) & 0xFFFFF]);
+					fprintf(stderr, "\n");
+				}
 			}
 			fprintf(trace62Out, "%02X %02X x1=%u y1=%u x2=%u y2=%u x3=%u y3=%u col=%u pg=%u dst=%u key=%u rows=%u w=%u mask=%02X font=%u tx=%u ty=%u ch=%u fg=%u bg=%u img=%08X\n",
 				ah, al, w(0x1A), w(0x1C), w(0x1E), w(0x20), w(0x22), w(0x24), b(0x30), b(0x31), b(0x32), b(0x34), rows, bytes, b(0x14), b(0x35),

@@ -6,6 +6,7 @@
 #include "ScriptedInput.h"
 #include "TestUtil.h"
 #include "sw/Shell.h"
+#include "tools/Png.h"
 #include "vid/Fonts.h"
 
 #include <string.h>
@@ -66,7 +67,10 @@ TEST_MAIN_BEGIN("the whole game against the original")
 
 	Vid::Video v;
 	Vid::Fonts fonts;
-	fonts.load("../fonts");
+	if (!fonts.load("../fonts")) {                       // without the fonts nothing is drawn as text and a comparison proves much less
+		printf("  cannot load ../fonts (run from src1/tests, as ctest does)\n");
+		return 1;
+	}
 	fonts.attach(v);
 	Recorder rec;
 	v.setTrace(&rec);
@@ -102,6 +106,15 @@ TEST_MAIN_BEGIN("the whole game against the original")
 	shell.run();
 	v.setTrace(0);
 
+	if (const char *shot = getenv("YENDOR1_SHOT")) { // debugging: the pages as the port leaves them (<shot>_p0.png, <shot>_p1.png)
+		for (int page = 0; page < 2; page++) {
+			static std::vector<Shared::byte> rgb(640 * 350 * 3);
+			v.renderRgb(page, &rgb[0]);
+			char name[512];
+			snprintf(name, sizeof(name), "%s_p%d.png", shot, page);
+			Tools::writePng(name, 640, 350, &rgb[0]);
+		}
+	}
 	std::vector<std::string> got = withoutRefresh(rec.lines, true);
 	std::vector<std::string> expect = want;
 	const size_t n = got.size() < expect.size() ? got.size() : expect.size();
