@@ -187,7 +187,7 @@ GLOBALS = [
     (0x42253, "light_level", 'the light of the place and the hour: 0 dark, 7 full day (advance_time)'),
     (0x42249, "rest_cooldown", 'hours before another rest mends the party'),
     (0x4226E, "drunk_counter", 'the liquor: falls by one an hour'),
-    (0x4225A, "totem_light", 'set to 200 by the totem of light; nothing counts it down'),
+    (0x4225A, "totem_light", 'set to 200 by the totem of light; falls by the minutes in advance_time (ds:27FA)'),
     (0x422C0, "in_combat", 'the party is in combat mode'),
     (0x422C1, "solo_member", '0xFF in party mode, else the member who walks alone'),
     (0x3FC97, "last_hour_seen", 'the hour the last advance_time saw (0xFF at the start)'),

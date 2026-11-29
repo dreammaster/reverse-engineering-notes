@@ -3386,12 +3386,16 @@ namespace Ultima6 {
 // goes by lowers the rest cooldown byte_42249 and the liquor counter byte_4226E and sets the people to their schedules, sub_2800B; a new hour clears the flags 0x24/0x25 and sets 0x27 of the globals,
 // byte_4226C/D/F), and the light of the place (byte_42253).
 // APPROX(114): the stray local var_C of the awakening (it is never set: the original looks for a bed 0xF6 on a square it does not know, and for 0x126 it makes the parts 0x125 / 0x127) is not done: the
-// sleeper takes its own picture again and that is all; the two bytes at ds:27FA that fall by the minutes (nothing sets them), word_3FC6A (a chance of one in eight, read by a routine of the sky) and the
+// sleeper takes its own picture again and that is all; word_3FC6A (a chance of one in eight, read by a routine of the sky) and the
 // sky picture at a long advance (sub_38E06) are left out
 void Game::seAdvanceTime(int minutes) {
 	ObjList &al = _world.actors;
 	std::vector<uint8_t> &g = al.globals;
 	seTimerTick(minutes);
+	for (int t = 0; t < 2 && g.size() > 0x13; ++t) { // the two counters at ds:27FA (byte_4225A, the totem's light, and the byte after it) fall by the minutes of the call, to 0
+		if (g[0x12 + t])
+			g[0x12 + t] = g[0x12 + t] > minutes ? (uint8_t)(g[0x12 + t] - minutes) : 0;
+	}
 	bool lit = false;
 	for (int actor = 0; actor < ObjList::ACTORS; ++actor) {
 		int k = _world.actorObject(actor);
