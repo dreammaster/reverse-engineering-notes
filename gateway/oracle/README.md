@@ -1,0 +1,48 @@
+# Scripted oracle for the original Gateway
+
+Goal: run the original DOS game headlessly from a text file of commands and
+record its text output, so a reimplementation can be compared with it.
+
+## Pieces
+
+* `docs/dosbox-scripted-keys.patch` - patch for DOSBox 0.74-3
+  (`src/ints/bios_keyboard.cpp`) that feeds keystrokes from a text file
+  through BIOS INT 16h. Build it with the Visual Studio project in
+  `visualc_net` (Debug|Win32). Apply with `patch -l` (the file has CRLFs).
+* `oracle/run_original.ps1` - generates a DOSBox config, mounts the game
+  folder, starts `GATEMAIN.EXE` with the usual `gw.bat` arguments and the key
+  script, waits for DOSBox to exit.
+* The game's own transcript command (`SCRIPT`, asks for a file name) writes
+  everything the game prints to a text file in the game folder. This is the
+  text record of a run.
+
+## Environment variables read by the patched DOSBox
+
+| variable | meaning |
+|---|---|
+| `DOSBOX_KEYS` | key script file (enables the feature) |
+| `DOSBOX_KEYMODE` | `poll` = also feed on INT 16h AH=1 polls (needed for Gateway: it polls) |
+| `DOSBOX_KEYGAP` | idle polls to wait before the first key of each line |
+| `DOSBOX_KEYEXIT` | `0` = do not quit when the script is exhausted |
+| `DOSBOX_KEYLOG` | file receiving a feed/consume log (debugging) |
+
+## Key script format
+
+One line = the characters typed followed by Enter. `# comment` lines are
+ignored. `{WAIT n}` on its own line = skip n idle polls before the next key.
+`{NOENTER}` at the end of a line suppresses the Enter. Special keys:
+`{ESC} {ENTER} {TAB} {BS} {SPACE} {LBRACE}`, arrows, `{HOME} {END} {PGUP}
+{PGDN} {INS} {DEL}`, `{F1}`..`{F10}`.
+
+## Findings
+
+* The game waits for keys by polling INT 16h AH=1 (`Events_isKeyPending`) and
+  then reading through DOS INT 21h AH=7 (which DOSBox maps to INT 16h AH=10h).
+  Feeding only on blocking reads (default mode) therefore never delivers a key.
+* Starting position: the very first screen needs one key (any) after the
+  intro; then `{F4}` switches to the full-screen text mode, where the output is
+  plain text and "- MORE -" pauses are rare (in the graphics layout the
+  paging prompt interrupts long descriptions and swallows a key).
+* A typical script starts: `{WAIT 4000}`, `{SPACE}{NOENTER}`, `{WAIT 5000}`,
+  `{F4}{NOENTER}`, `script`, `<transcript file name>`, then the commands.
+* The transcript records the commands (`>look`) and the replies.

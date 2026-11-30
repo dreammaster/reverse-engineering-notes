@@ -1,0 +1,12 @@
+{WAIT 4000}
+{SPACE}{NOENTER}
+{WAIT 5000}
+{F4}{NOENTER}
+script
+t8.txt
+look
+open drawer
+take card
+inventory
+quit
+y

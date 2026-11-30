@@ -1,0 +1,159 @@
+--- bios_keyboard.cpp.orig	2026-11-30 12:59:04.623308000 +1100
++++ bios_keyboard.cpp	2026-11-30 13:16:19.805281100 +1100
+@@ -463,6 +463,114 @@
+ }
+ 
+ 
++/* ---- scripted keyboard input (added for automated testing) ----------------
++   DOSBOX_KEYS=<file>   text file with the keys to type; one line = one typed line followed by Enter.
++                        '#' starts a comment line; {NAME} gives a special key (ESC, ENTER, TAB, BS, UP, DOWN, LEFT, RIGHT,
++                        HOME, END, PGUP, PGDN, INS, DEL, F1..F10, SPACE, LBRACE); a line ending in {NOENTER} gets no Enter;
++                        a line "{WAIT n}" (alone) feeds n idle polls with no key.
++   DOSBOX_KEYMODE=poll  also feed a key when the program only polls (INT 16h AH=1/11h); default feeds only when the program
++                        blocks waiting for a key (AH=0/10h), which is what a command prompt does.
++   DOSBOX_KEYEXIT=0     do not quit when the script is used up (default: quit as soon as the program wants more keys).  */
++#include <string>
++#include <vector>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <ctype.h>
++
++static std::vector<Bit16u> script_keys;
++static size_t script_pos=0;
++static bool script_loaded=false, script_enabled=false, script_poll=false, script_exit=true;
++static int script_wait=0;
++static std::vector<int> script_waits;      /* key index -> idle polls to skip before it (0 = none) */
++
++static Bit16u script_scan_of_ascii(char c) {
++	static const char row1[]="qwertyuiop", row2[]="asdfghjkl", row3[]="zxcvbnm";
++	char l=(char)tolower((unsigned char)c);
++	const char *p;
++	if ((p=strchr(row1,l))&&l) return (Bit16u)((0x10+(p-row1))<<8);
++	if ((p=strchr(row2,l))&&l) return (Bit16u)((0x1e+(p-row2))<<8);
++	if ((p=strchr(row3,l))&&l) return (Bit16u)((0x2c+(p-row3))<<8);
++	if (c>='1' && c<='9') return (Bit16u)((0x02+(c-'1'))<<8);
++	switch (c) {
++		case '0': return 0x0b00; case ' ': return 0x3900; case '-': return 0x0c00; case '=': return 0x0d00;
++		case '.': return 0x3400; case ',': return 0x3300; case '/': return 0x3500; case ';': return 0x2700;
++		case '\'': return 0x2800; case '"': return 0x2800; case '?': return 0x3500; case '!': return 0x0200;
++		case ':': return 0x2700; case '(': return 0x0a00; case ')': return 0x0b00; case '[': return 0x1a00; case ']': return 0x1b00;
++	}
++	return 0;
++}
++
++static bool script_special(const std::string &name, Bit16u &key) {
++	static const struct { const char *n; Bit16u k; } tab[]={
++		{"ESC",0x011b},{"ENTER",0x1c0d},{"TAB",0x0f09},{"BS",0x0e08},{"SPACE",0x3920},{"LBRACE",0x1a7b},
++		{"UP",0x4800},{"DOWN",0x5000},{"LEFT",0x4b00},{"RIGHT",0x4d00},{"HOME",0x4700},{"END",0x4f00},
++		{"PGUP",0x4900},{"PGDN",0x5100},{"INS",0x5200},{"DEL",0x5300},
++		{"F1",0x3b00},{"F2",0x3c00},{"F3",0x3d00},{"F4",0x3e00},{"F5",0x3f00},{"F6",0x4000},{"F7",0x4100},{"F8",0x4200},{"F9",0x4300},{"F10",0x4400},
++		{NULL,0}};
++	for (int i=0;tab[i].n;i++) if (name==tab[i].n) { key=tab[i].k; return true; }
++	return false;
++}
++
++static void script_load(void) {
++	script_loaded=true;
++	const char *fn=getenv("DOSBOX_KEYS");
++	if (!fn || !*fn) return;
++	FILE *f=fopen(fn,"rb");
++	if (!f) { LOG_MSG("DOSBOX_KEYS: cannot open %s",fn); return; }
++	const char *m=getenv("DOSBOX_KEYMODE"); script_poll=(m && !strcmp(m,"poll"));
++	const char *e=getenv("DOSBOX_KEYEXIT"); script_exit=!(e && e[0]=='0');
++	char line[4096];
++	while (fgets(line,sizeof line,f)) {
++		std::string s(line);
++		while (!s.empty() && (s[s.size()-1]=='\n' || s[s.size()-1]=='\r')) s.erase(s.size()-1);
++		if (!s.empty() && s[0]=='#') continue;
++		if (s.compare(0,6,"{WAIT ")==0 && s[s.size()-1]=='}') {   /* idle polls before the next key */
++			if (!script_waits.empty() || !script_keys.empty()) {
++				while (script_waits.size()<script_keys.size()+1) script_waits.push_back(0);
++				script_waits[script_keys.size()]+=atoi(s.c_str()+6);
++			} else { script_waits.push_back(atoi(s.c_str()+6)); }
++			continue;
++		}
++		size_t startkey=script_keys.size();
++		bool enter=true;
++		if (s.size()>=9 && s.compare(s.size()-9,9,"{NOENTER}")==0) { enter=false; s.erase(s.size()-9); }
++		for (size_t i=0;i<s.size();i++) {
++			if (s[i]=='{') {
++				size_t j=s.find('}',i);
++				Bit16u k;
++				if (j!=std::string::npos && script_special(s.substr(i+1,j-i-1),k)) { script_keys.push_back(k); i=j; continue; }
++			}
++			script_keys.push_back((Bit16u)(script_scan_of_ascii(s[i])|(unsigned char)s[i]));
++		}
++		if (enter) script_keys.push_back(0x1c0d);
++		if (script_keys.size()>startkey) {
++			const char *g=getenv("DOSBOX_KEYGAP"); int gap=g?atoi(g):0;
++			while (script_waits.size()<=startkey) script_waits.push_back(0);
++			if (script_waits[startkey]<gap) script_waits[startkey]=gap;
++		}
++	}
++	fclose(f);
++	script_enabled=true;
++	LOG_MSG("DOSBOX_KEYS: %u keys from %s",(unsigned)script_keys.size(),fn); if (getenv("DOSBOX_KEYLOG")) { FILE *f=fopen(getenv("DOSBOX_KEYLOG"),"a"); if (f) { fprintf(f,"loaded %u keys poll=%d\n",(unsigned)script_keys.size(),script_poll); fclose(f);} }
++}
++
++/* called when the program asks for a key and the BIOS buffer is empty; returns true if a key was added to the buffer */
++static bool script_feed(bool blocking) {
++	if (!script_loaded) script_load();
++	if (!script_enabled) return false;
++	if (!blocking && !script_poll) return false;
++	{ static unsigned long polls=0; polls++; if (getenv("DOSBOX_KEYLOG") && (polls%20000==0 || polls<3)) { FILE *f=fopen(getenv("DOSBOX_KEYLOG"),"a"); if (f) { fprintf(f,"polls=%lu ticks=%u\n",polls,(unsigned)SDL_GetTicks()); fclose(f);} } }
++	if (script_pos>=script_keys.size()) {
++		static unsigned idle=0;
++		if (script_exit && (blocking || ++idle>3000)) { LOG_MSG("DOSBOX_KEYS: script finished, quitting"); throw(0); }
++		return false;
++	}
++	if (script_pos<script_waits.size() && script_waits[script_pos]>0) { script_waits[script_pos]--; return false; }
++	{ bool ok=BIOS_AddKeyToBuffer(script_keys[script_pos]); if (getenv("DOSBOX_KEYLOG")) { FILE *f=fopen(getenv("DOSBOX_KEYLOG"),"a"); if (f) { fprintf(f,"feed pos=%u key=%04x ok=%d blocking=%d\n",(unsigned)script_pos,script_keys[script_pos],ok,blocking); fclose(f);} } if (ok) script_pos++; return ok; }
++}
++/* ---- end of scripted keyboard input ---------------------------------------- */
++
+ /* check whether key combination is enhanced or not,
+    translate key if necessary */
+ static bool IsEnhancedKey(Bit16u &key) {
+@@ -489,10 +597,13 @@
+ 	return false;
+ }
+ 
++static void script_logget(const char *tag, unsigned v) { if (getenv("DOSBOX_KEYLOG")) { FILE *f=fopen(getenv("DOSBOX_KEYLOG"),"a"); if (f) { fprintf(f,"%s %04x\n",tag,v); fclose(f);} } }
+ static Bitu INT16_Handler(void) {
+ 	Bit16u temp=0;
+ 	switch (reg_ah) {
+ 	case 0x00: /* GET KEYSTROKE */
++		if (!check_key(temp)) script_feed(true);
++		script_logget("ah0 pending",check_key(temp)?temp:0);
+ 		if ((get_key(temp)) && (!IsEnhancedKey(temp))) {
+ 			/* normal key found, return translated key in ax */
+ 			reg_ax=temp;
+@@ -502,6 +613,8 @@
+ 		}
+ 		break;
+ 	case 0x10: /* GET KEYSTROKE (enhanced keyboards only) */
++		if (!check_key(temp)) script_feed(true);
++		script_logget("ah10 pending",check_key(temp)?temp:0);
+ 		if (get_key(temp)) {
+ 			if (((temp&0xff)==0xf0) && (temp>>8)) {
+ 				/* special enhanced key, clear low part before returning key */
+@@ -514,8 +627,10 @@
+ 		}
+ 		break;
+ 	case 0x01: /* CHECK FOR KEYSTROKE */
++		{ static int n=0; if (check_key(temp) && n<20) { n++; script_logget("ah1 sees",temp); } }
+ 		// enable interrupt-flag after IRET of this int16
+ 		mem_writew(SegPhys(ss)+reg_sp+4,(mem_readw(SegPhys(ss)+reg_sp+4) | FLAG_IF));
++		if (!check_key(temp)) script_feed(false);
+ 		for (;;) {
+ 			if (check_key(temp)) {
+ 				if (!IsEnhancedKey(temp)) {
+@@ -536,6 +651,7 @@
+ 		}
+ 		break;
+ 	case 0x11: /* CHECK FOR KEYSTROKE (enhanced keyboards only) */
++		if (!check_key(temp)) script_feed(false);
+ 		if (!check_key(temp)) {
+ 			CALLBACK_SZF(true);
+ 		} else {
