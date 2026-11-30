@@ -298598,3 +298598,18 @@ wrote C:\dev\legend\gateway\ida_scripts\logic_entities.txt (1431 lines)
 [*] auto_wait (post-script)
 [*] noexport requested -- skipping asm/idc export and save
 [*] done, exiting 0
+============================================================
+[*] batch_run_and_export starting
+[*] auto_wait (initial)
+[*] idb = C:\dev\legend\gateway\gatemain.idb
+[*] ARGV = ['C:\\dev\\legend\\gateway\\ida_scripts\\batch_run_and_export.py', 'dump_symbols.py', 'noexport']
+[*] reading dump_symbols.py
+[*] executing dump_symbols.py
+[*] captured stdout from target script:
+----- begin target script output -----
+done
+----- end target script output -----
+[*] finished executing dump_symbols.py
+[*] auto_wait (post-script)
+[*] noexport requested -- skipping asm/idc export and save
+[*] done, exiting 0

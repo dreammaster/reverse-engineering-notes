@@ -1,0 +1,186 @@
+"""
+Generates C++ from Gateway's (or Gateway II's) disassembly with the structured decompiler (Xanth's, via gw_decomp_setup.py): every function that
+decompiles becomes one C++ function in a single translation unit that includes rt.h (the small runtime the generated code needs).
+
+    python gen_cpp.py OUT_DIR [--asm ../../gateway2/homemain.asm] [--syms ../ida_scripts]
+
+Writes in OUT_DIR:  symbols.inc   one Var<T> per data symbol the code uses (an address in the flat image of the original program)
+                    protos.inc    prototypes of every generated function
+                    functions.cpp the functions
+                    segments.inc  SEG_<name> paragraph constants
+                    functable.inc linear address -> function (for indirect calls through far pointers)
+"""
+import collections
+import os
+import re
+import sys
+
+import gw_decomp_setup as G
+
+args = sys.argv[1:]
+asm = os.path.join(G.HERE, "..", "gatemain.asm")
+symdir = os.path.join(G.HERE, "..", "ida_scripts")
+out_dir = None
+while args:
+    a = args.pop(0)
+    if a == "--asm":
+        asm = args.pop(0)
+    elif a == "--syms":
+        symdir = args.pop(0)
+    else:
+        out_dir = a
+G.set_asm(asm)
+sys.argv = [sys.argv[0]]
+import decomp_gen
+from decomp_emit import function_text
+
+os.makedirs(out_dir, exist_ok=True)
+NL = chr(10)
+TAB = chr(9)
+
+# ---------------------------------------------------------------------------------------------------------- symbol / segment tables from IDA
+symbols = {}
+for line in open(os.path.join(symdir, "symbols.tsv")):
+    n, ea, size, kind = line.rstrip(NL).split(TAB)
+    symbols[n] = (int(ea, 16), int(size), kind)
+segments = {}
+for line in open(os.path.join(symdir, "segments.tsv")):
+    n, para, size, cls = line.rstrip(NL).split(TAB)
+    segments[n] = int(para, 16)
+
+# ---------------------------------------------------------------------------------------------------------- decompile
+names = re.findall(r"^(\S+)\s+proc (?:near|far)", open(G.lift_handlers.ASM, encoding="utf-8", errors="replace").read(), re.M)
+ctx = decomp_gen.Ctx()
+funcs = collections.OrderedDict()
+for n in names:
+    if n in funcs or not re.match(r"^[A-Za-z_][A-Za-z_0-9]*$", n):
+        continue
+    try:
+        funcs[n] = function_text(ctx, n)
+    except BaseException:
+        pass
+
+SIG = re.compile(r"^(?:int|void|intptr_t|long)\s+([A-Za-z_][A-Za-z_0-9]*)\(([^)]*)\)\s*\{", re.M)
+TYPES = {1: "uint8_t", 2: "uint16_t", 4: "uint32_t"}
+
+
+def local_decls(fname, body):
+    """declarations of the stack variables a function uses: references into the emulated stack frame (rt.h: Frame, Loc)"""
+    locs = ctx.locs.get(fname, {})
+    used = sorted(set(re.findall(r"\b(var_[0-9A-F]+x*)\b", body)))
+    decl = []
+    low = 0
+    for v in used:
+        sz, off, _ = locs.get(v, (2, None, None))
+        if off is None:
+            m = re.match(r"var_([0-9A-F]+)", v)
+            off = -int(m.group(1), 16)
+        sz = sz if sz in TYPES else 2
+        low = min(low, off)
+        decl.append("Loc<%s> %s(bp + (%d));" % (TYPES[sz], v, off))
+        if re.search(r"\b%s_hi\b" % v, body):
+            decl.append("Loc<uint16_t> %s_hi(bp + (%d));" % (v, off + 2))
+    for v in sorted(set(re.findall(r"\b(var_[0-9A-F]+)_hi\b", body))):
+        if v not in used:
+            sz, off, _ = locs.get(v, (2, None, None))
+            if off is None:
+                off = -int(v[4:], 16)
+            decl.append("Loc<uint16_t> %s_hi(bp + (%d));" % (v, off + 2))
+            low = min(low, off)
+    return decl, -low
+
+
+NPARAMS = 12
+
+
+def convert(fname, text):
+    m = SIG.search(text)
+    sig_end = text.index(NL, m.start()) if m else 0
+    body = text[sig_end:]
+    locs = ctx.locs.get(fname, {})
+    # a far pointer / dword argument is printed `arg_N_+2` for its high word; a dword global `dword_X_+2` (the word at its address + 2)
+    body = re.sub(r"\b(var_[0-9A-F]+)_\+2\b", r"\1_hi", body)
+    body = re.sub(r"\b(arg_[0-9A-F]+x*)_\+2\b", r"\1_hi", body)
+    body = re.sub(r"\b((?:byte|word|dword|unk|off|seg)_[0-9A-Fa-f]+|_[A-Za-z]\w*)_\+2\b", r"\1_hi", body)
+    decl, frame = local_decls(fname, body)
+    pre = []
+    for a in sorted(set(re.findall(r"\b(arg_[0-9A-F]+x*)(?:_hi)?\b", body))):
+        off = locs.get(a, (2, None, None))[1]
+        if off is None:
+            off = int(re.match(r"arg_([0-9A-F]+)", a).group(1), 16) + 6
+        idx = (off - 6) // 2
+        if idx >= NPARAMS - 1:
+            idx = NPARAMS - 2
+        pre.append(TAB + "intptr_t &%s = p%d; (void)%s;" % (a, idx, a))
+        if re.search(r"\b%s_hi\b" % a, body):
+            pre.append(TAB + "intptr_t &%s_hi = p%d; (void)%s_hi;" % (a, idx + 1, a))
+    head = text[:m.start()] if m else ""
+    sig = "intptr_t %s(%s) {" % (fname, ", ".join("intptr_t p%d" % i for i in range(NPARAMS)))
+    pre += [TAB + "Frame frame(%d); const uint32_t bp = frame.bp; (void)bp;" % ((frame + 3) & ~1)]
+    pre += [TAB + d for d in decl]
+    body = body.replace("g.exeText(", "exeText(")
+    body = re.sub(r"\bTextRef (p[0-9]+_\w+(?:, p[0-9]+_\w+)*);", r"intptr_t \1;", body)
+    body = body.replace("TextRef::fromWords(", "TextRef_fromWords(")
+    return head + sig + NL.join([""] + pre) + body
+
+
+body_txt = collections.OrderedDict()
+for n, t in funcs.items():
+    body_txt[n] = convert(n, t)
+
+# ---------------------------------------------------------------------------------------------------------- what the code references
+alltext = NL.join(body_txt.values())
+used = set(re.findall(r"\b((?:byte|word|dword|unk|off|seg|stru|asc|flt|qword)_[0-9A-Fa-f]+|_[A-Za-z]\w*)\b", alltext))
+idents = set(re.findall(r"\b[A-Za-z_]\w*\b", alltext)) - set(funcs)
+used |= set(i for i in idents if i in symbols and symbols[i][2] != "code")
+used |= set(re.findall(r"\b(loc_[0-9A-F]+)\b(?!\()", alltext))
+decls = []
+unknown = []
+for s in sorted(used):
+    if s in funcs:
+        continue
+    kind_prefix = s.split("_")[0] if not s.startswith("_") else ""
+    if s in symbols:
+        ea, size, kind = symbols[s]
+        if kind == "code":
+            continue
+    else:
+        m = re.match(r"^[a-z]+_([0-9A-Fa-f]+)$", s)
+        if not m:
+            unknown.append(s)
+            continue
+        ea, size = int(m.group(1), 16), {"byte": 1, "word": 2, "dword": 4, "seg": 2, "off": 2}.get(kind_prefix, 1)
+    t = TYPES.get(size, "uint16_t" if size == 0 else "uint8_t")
+    if kind_prefix == "seg":
+        t = "uint16_t"
+    decls.append("static const Var<%s> %s(0x%X);" % (t, s, ea))
+    if re.search(r"\b%s_hi\b" % re.escape(s), alltext):
+        decls.append("static const Var<uint16_t> %s_hi(0x%X);" % (s, ea + 2))
+open(os.path.join(out_dir, "symbols.inc"), "w").write(NL.join(decls) + NL)
+
+segs = sorted(set(re.findall(r"\bSEG\((\w+)\)", alltext)))
+open(os.path.join(out_dir, "segments.inc"), "w").write(NL.join("#define SEG_%s 0x%X" % (s, segments[s]) for s in segs if s in segments) + NL)
+
+protos = []
+for n, t in body_txt.items():
+    if True:
+        protos.append("intptr_t %s(%s);" % (n, ", ".join("intptr_t p%d = 0" % i for i in range(NPARAMS))))
+open(os.path.join(out_dir, "protos.inc"), "w").write(NL.join(protos) + NL)
+
+open(os.path.join(out_dir, "functions.cpp"), "w").write(
+    '#include "rt.h"' + NL + '#include "segments.inc"' + NL + '#include "symbols.inc"' + NL + '#include "hostfns.inc"' + NL + '#include "protos.inc"' + NL + NL
+    + (NL + NL).join(body_txt.values()) + NL)
+
+BUILTIN = {"mem8", "mem16", "mem32", "if", "while", "for", "switch", "return", "sizeof", "FAR", "SEG", "DSEG", "MSG", "TextRef", "hi", "lo", "callIndirect", "memcpy", "memset",
+           "intptr_t", "int16", "uint16", "uint8", "int8", "int32", "uint32", "int", "long", "char", "short", "unsigned"}
+called = set(re.findall(r"\b([A-Za-z_][A-Za-z_0-9]*)\(", alltext))
+host = sorted(c for c in called if c not in funcs and c not in BUILTIN)
+open(os.path.join(out_dir, "hostfns.inc"), "w").write(NL.join("GW_HOSTFN(%s)" % h for h in host) + NL)
+
+ft = []
+for n in body_txt:
+    if n in symbols:
+        ft.append("{0x%X, (void *)&%s, \"%s\"}," % (symbols[n][0], n, n))
+open(os.path.join(out_dir, "functable.inc"), "w").write(NL.join(ft) + NL)
+print("%d host functions" % len(host), "TextWindow_add" in funcs, len(called), "TextWindow_add" in called)
+print("%d functions, %d data symbols, %d unresolved identifiers: %s" % (len(body_txt), len(decls), len(unknown), unknown[:12]))

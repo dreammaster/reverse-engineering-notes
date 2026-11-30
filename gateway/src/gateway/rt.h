@@ -1,0 +1,133 @@
+/* Runtime for the C++ generated from the original program (reversing/gen_cpp.py).
+ *
+ * The generated code works on the original's memory: one flat image in which a segment:offset address is paragraph * 16 + offset (the address the
+ * disassembly shows).  Data symbols are Var<T> objects holding such an address and behave like an lvalue of type T; stack variables are Loc<T>
+ * objects in an emulated stack segment; pointers are plain integers: below 0x10000 an offset in the data segment, a stack pointer is tagged
+ * (kStackTag | offset in the stack segment), anything else is a far pointer (segment << 16 | offset).
+ */
+#ifndef GATEWAY_RT_H
+#define GATEWAY_RT_H
+
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
+#include <cstddef>
+
+namespace GW {
+
+enum {
+	kImageSize = 0x110000,           // image of the original program (< 0xD6000) plus the emulated stack
+	kDataSeg = 0xC7F2,               // paragraph of the default data segment (dseg) of Gateway
+	kStackBase = 0xE0000             // linear address of the emulated stack segment
+};
+static const intptr_t kStackTag = (intptr_t)1 << 40;
+
+extern uint8_t g_mem[kImageSize];
+extern uint32_t g_sp;                // emulated stack pointer (offset in the stack segment)
+
+inline uint8_t *at(uint32_t linear) { return &g_mem[linear]; }
+
+/** pointer value -> host address */
+inline uint8_t *resolve(intptr_t p) {
+	if (p & kStackTag)
+		return at(kStackBase + (uint32_t)(p & 0xFFFF));
+	if ((uint64_t)p >= 0x10000)
+		return at(((uint32_t)(p >> 16) & 0xFFFF) * 16u + (uint32_t)(p & 0xFFFF));
+	return at(kDataSeg * 16u + (uint32_t)p);
+}
+inline intptr_t farPtr(uint16_t seg, intptr_t off) { return (intptr_t)(((uint32_t)seg << 16) | (uint16_t)off); }
+/** address of a data symbol as a pointer value (offset in the data segment when it lies in it, otherwise a far pointer) */
+inline intptr_t pointerTo(uint32_t ea) {
+	uint32_t ds = kDataSeg * 16u;
+	if (ea >= ds && ea < ds + 0x10000)
+		return (intptr_t)(ea - ds);
+	return farPtr((uint16_t)(ea >> 4), ea & 15);
+}
+
+/** a data symbol: an lvalue of type T at a fixed address of the image; converts to its offset when used as the offset of memNN(seg, off) */
+template <class T> struct Var {
+	uint32_t ea;
+	explicit Var(uint32_t a) : ea(a) {}
+	operator T &() const { return *reinterpret_cast<T *>(&g_mem[ea]); }
+	T &operator=(T v) const { return *reinterpret_cast<T *>(&g_mem[ea]) = v; }
+	intptr_t operator&() const { return pointerTo(ea); }
+	void setHi(uint16_t v) const { *reinterpret_cast<uint16_t *>(&g_mem[ea + 2]) = v; }
+	void setLo(uint16_t v) const { *reinterpret_cast<uint16_t *>(&g_mem[ea]) = v; }
+};
+
+/** a variable of the current function's stack frame */
+template <class T> struct Loc {
+	uint32_t ea;
+	explicit Loc(uint32_t a) : ea(a) {}
+	operator T &() const { return *reinterpret_cast<T *>(&g_mem[ea]); }
+	T &operator=(T v) const { return *reinterpret_cast<T *>(&g_mem[ea]) = v; }
+	intptr_t operator&() const { return kStackTag | (intptr_t)(ea - kStackBase); }
+	void setHi(uint16_t v) const { *reinterpret_cast<uint16_t *>(&g_mem[ea + 2]) = v; }
+	void setLo(uint16_t v) const { *reinterpret_cast<uint16_t *>(&g_mem[ea]) = v; }
+};
+
+/** the stack frame of one function call */
+struct Frame {
+	uint32_t saved, bp;
+	explicit Frame(uint32_t bytes) : saved(g_sp) {
+		g_sp -= bytes;
+		bp = kStackBase + g_sp;
+		memset(&g_mem[bp], 0, bytes);
+	}
+	~Frame() { g_sp = saved; }
+};
+
+inline uint8_t &mem8(uint32_t seg, uint32_t off) { return g_mem[((seg & 0xFFFF) << 4) + (off & 0xFFFF)]; }
+inline uint16_t &mem16(uint32_t seg, uint32_t off) { return *reinterpret_cast<uint16_t *>(&g_mem[((seg & 0xFFFF) << 4) + (off & 0xFFFF)]); }
+inline uint32_t &mem32(uint32_t seg, uint32_t off) { return *reinterpret_cast<uint32_t *>(&g_mem[((seg & 0xFFFF) << 4) + (off & 0xFFFF)]); }
+template <class T> inline uint8_t &mem8(uint32_t seg, const Var<T> &v) { return mem8(seg, v.ea - ((seg & 0xFFFF) << 4)); }
+template <class T> inline uint16_t &mem16(uint32_t seg, const Var<T> &v) { return mem16(seg, v.ea - ((seg & 0xFFFF) << 4)); }
+template <class T> inline uint32_t &mem32(uint32_t seg, const Var<T> &v) { return mem32(seg, v.ea - ((seg & 0xFFFF) << 4)); }
+
+typedef int8_t int8;
+typedef int16_t int16;
+typedef int32_t int32;
+typedef uint8_t uint8;
+typedef uint16_t uint16;
+typedef uint32_t uint32;
+static const uint32_t DS = kDataSeg;
+inline int32_t sext(int32_t v) { return (int16_t)v < 0 ? -1 : 0; }
+inline intptr_t exeText(intptr_t seg, intptr_t off) { return farPtr((uint16_t)seg, off); }
+static const uint32_t SEG_SS = kStackBase >> 4;
+static const uint32_t SEG_CS = 0;
+
+inline intptr_t DSEG(uint32_t off) { return (intptr_t)(off & 0xFFFF); }
+#define SEG(name) SEG_##name
+inline intptr_t FAR(uint32_t seg, intptr_t off) { return farPtr((uint16_t)seg, off); }
+inline uint32_t hi(intptr_t v) { return (uint32_t)(v >> 16) & 0xFFFF; }
+inline uint32_t lo(intptr_t v) { return (uint32_t)v & 0xFFFF; }
+inline uint32_t MSG(int bank, int id) { return (uint32_t)id | ((uint32_t)bank << 16); }
+inline intptr_t TextRef_fromWords(intptr_t lo, intptr_t hi) { return (intptr_t)(((uint32_t)(hi & 0xFFFF) << 16) | (uint32_t)(lo & 0xFFFF)); }
+inline intptr_t TextRef(intptr_t v) { return v; }
+inline intptr_t TextRef(std::nullptr_t) { return 0; }
+inline intptr_t TextRef(intptr_t a, intptr_t b) { return farPtr((uint16_t)b, a); }
+
+inline void *memcpy(intptr_t dst, intptr_t src, intptr_t n) { return ::memcpy(resolve(dst), resolve(src), (size_t)n); }
+inline void *memset(intptr_t dst, int v, intptr_t n) { return ::memset(resolve(dst), v, (size_t)n); }
+
+/** functions of the original that are not generated (DOS, BIOS, hardware, the C library ...): implemented by the host */
+intptr_t hostCall(const char *name, const intptr_t *args, int nargs);
+/** indirect call through a far pointer to a generated function (see functable.inc) */
+intptr_t callIndirectImpl(intptr_t fp, const intptr_t *args, int nargs);
+
+template <class... A> inline intptr_t callIndirect(intptr_t fp, A... a) {
+	const intptr_t v[] = {(intptr_t)a..., 0};
+	return callIndirectImpl(fp, v, (int)sizeof...(A));
+}
+
+#define GW_HOSTFN(name) \
+	template <class... A> inline intptr_t name(A... a) { \
+		const intptr_t v[] = {(intptr_t)a..., 0}; \
+		return GW::hostCall(#name, v, (int)sizeof...(A)); \
+	}
+
+} // namespace GW
+
+using namespace GW;
+
+#endif
