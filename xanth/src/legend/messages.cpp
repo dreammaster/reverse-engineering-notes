@@ -4,7 +4,7 @@
 
 namespace Legend {
 
-bool MessageFile::load(const Common::Bytes &data) {
+bool MessageFile::load(const Common::Bytes &data, bool wideBlockSizes) {
 	_d = data;
 	_blocks.clear();
 	_tree.clear();
@@ -16,7 +16,7 @@ bool MessageFile::load(const Common::Bytes &data) {
 	unsigned total = 0;
 	for (unsigned i = 0; i < nblocks; i++) {
 		counts.push_back(s.readUint16LE());
-		sizes.push_back(s.readUint32LE());
+		sizes.push_back(wideBlockSizes ? s.readUint32LE() : s.readUint16LE());
 		total += counts.back();
 	}
 	size_t lenBase = s.pos();

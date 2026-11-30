@@ -14,7 +14,8 @@ namespace Legend {
 
 class MessageFile {
 public:
-	bool load(const Common::Bytes &data);
+	/** wideBlockSizes: u32 block sizes (Xanth, Gateway II); false = u16 (Gateway). */
+	bool load(const Common::Bytes &data, bool wideBlockSizes = true);
 	size_t blockCount() const { return _blocks.size(); }
 	size_t stringCount(size_t block) const { return block < _blocks.size() ? _blocks[block].lengths.size() : 0; }
 	/** Decoded string (latin-1, with embedded control codes such as 0x0B and '\n'); empty if the id does not exist. */
