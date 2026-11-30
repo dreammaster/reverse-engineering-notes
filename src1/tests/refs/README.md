@@ -53,3 +53,5 @@ Start places: `make_start_state.ps1 -From <game_asm> -To <dir> -Area <0|1|2> -X 
 than in the tavern. `prog4_mine.txt` runs in the mine at (32, 30) (`-Area 2 -X 32 -Y 30`); `prog15_chest.txt` starts in the world at (26, 14) facing up:
 M finds the buried chest at (26, 13), U (use item) with the lock pick set and a click on the chest start PROG15, whose chest screen the script then
 takes gold and iron ore from (`-Name chest`; `YENDOR1_REFG_DIR` for `test_game`, with `YENDOR1_GAME_DIR` the untouched game).
+
+`prog10_win.txt` (name `win`): the ant fight of `prog10_ants.txt`, but won: the game directory is `game_asm` with `CURRGAME\NPC.DAT` record 351 (the ants' template, 32 bytes at offset 351 * 32) bytes 22-31 set to 1 (some of 22-26 makes an ant die after the first hits; see docs1/overview.md), so three attacks clear the field. The script then walks to the loot chest the fight leaves on the world map, uses the lock pick set (U) and clicks the chest (PROG11, PROG15 mode 1). Make it with `-GameDir <that directory>`; it matches 5,635 of 5,635 driver calls.
