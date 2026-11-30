@@ -15,3 +15,6 @@ xanth/engine/host/gen/
 xanth/engine/host/*.exe
 
 xanth/engine/host/obj/
+
+gateway/game
+gateway2/game
