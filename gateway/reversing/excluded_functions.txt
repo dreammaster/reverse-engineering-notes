@@ -1,5 +1,7 @@
+Commset_show
 Logic_call
 Logics_saveOrRestoreHandler
+Logics_savedLogicHandler
 Screen_setVTable
 __getbuf
 _ftime
@@ -13,3 +15,9 @@ sub_93BCE
 sub_AD458
 sub_C0168
 thunk_sub_BDF6C
+TextWindow_add
+get_message
+_fopen
+_fclose
+Sound_loadAndStartTrack
+init_graphics

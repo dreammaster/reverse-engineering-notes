@@ -30,7 +30,7 @@ bool loadImage(const Common::Bytes &d) {
 		g_mem[at] = (byte)(v & 0xFF);
 		g_mem[at + 1] = (byte)(v >> 8);
 	}
-	g_sp = 0xF000;     // top of the emulated stack segment
+	g_sp = 0x8000;     // top of the emulated stack segment (0xE0000..0xE7FFF), the heap follows at 0xE8000
 	return true;
 }
 

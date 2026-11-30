@@ -40,7 +40,7 @@ inline intptr_t farPtr(uint16_t seg, intptr_t off) { return (intptr_t)(((uint32_
 inline intptr_t pointerTo(uint32_t ea) {
 	uint32_t ds = kDataSeg * 16u;
 	if (ea >= ds && ea < ds + 0x10000)
-		return (intptr_t)(ea - ds);
+		return farPtr(kDataSeg, (intptr_t)(ea - ds));
 	return farPtr((uint16_t)(ea >> 4), ea & 15);
 }
 
@@ -92,11 +92,12 @@ typedef uint16_t uint16;
 typedef uint32_t uint32;
 static const uint32_t DS = kDataSeg;
 inline int32_t sext(int32_t v) { return (int16_t)v < 0 ? -1 : 0; }
-inline intptr_t exeText(intptr_t seg, intptr_t off) { return farPtr((uint16_t)seg, off); }
+/** the far pointer (a dword, offset then segment) stored at seg:off, e.g. an element of an array of string pointers */
+inline intptr_t exeText(intptr_t seg, intptr_t off) { return (intptr_t)*reinterpret_cast<uint32_t *>(&g_mem[((uint32_t)(seg & 0xFFFF) << 4) + (uint32_t)(off & 0xFFFF)]); }
 static const uint32_t SEG_SS = kStackBase >> 4;
 static const uint32_t SEG_CS = 0;
 
-inline intptr_t DSEG(uint32_t off) { return (intptr_t)(off & 0xFFFF); }
+inline intptr_t DSEG(uint32_t off) { return farPtr(kDataSeg, (intptr_t)(off & 0xFFFF)); }
 inline intptr_t DSEGFAR(uint32_t off) { return farPtr(kDataSeg, (intptr_t)(off & 0xFFFF)); }
 #define SEG(name) SEG_##name
 inline intptr_t FAR(uint32_t seg, intptr_t off) { return farPtr((uint16_t)seg, off); }

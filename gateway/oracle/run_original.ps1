@@ -19,7 +19,7 @@ param(
 )
 
 $keysFull = (Resolve-Path $Keys).Path
-$work = Join-Path $env:TEMP "gw_oracle"
+$work = "c:\dev\legend\temp\gw_oracle"
 New-Item -ItemType Directory -Force $work | Out-Null
 $conf = Join-Path $work "gw.conf"
 @"

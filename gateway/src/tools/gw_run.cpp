@@ -54,6 +54,13 @@ int main(int argc, char **argv) {
 		return 1;
 	}
 	GW::installHost();
+	if (getenv("GW_GAME"))
+		GW::setGameFolder(getenv("GW_GAME"));
+	if (getenv("GW_KEYS")) {
+		Common::Bytes kb;
+		if (readAll(getenv("GW_KEYS"), kb))
+			GW::setKeyScript(std::string(kb.begin(), kb.end()));
+	}
 	Early::Messages messages;
 	{
 		Common::Bytes sd;
@@ -84,7 +91,18 @@ int main(int argc, char **argv) {
 	for (int i = 0; a < argc && i < 12; a++, i++)
 		v[i] = (intptr_t)strtol(argv[a], 0, 0);
 	intptr_t r = 0;
-	if (!strcmp(fn, "Score_add"))
+	if (!strcmp(fn, "start")) {
+		// argv of gatemain_start (gw.bat: GATEMAIN.EXE 0 258 9 2 816 1 7 544) built at 1081:0
+		const char *args[9] = {"GATEMAIN", "0", "258", "9", "2", "816", "1", "7", "544"};
+		uint32_t seg = 0x1081, strAt = 0x40;
+		for (int i = 0; i < 9; i++) {
+			::memcpy(GW::at(seg * 16 + strAt), args[i], strlen(args[i]) + 1);
+			GW::mem16(seg, i * 4) = (uint16_t)strAt;
+			GW::mem16(seg, i * 4 + 2) = (uint16_t)seg;
+			strAt += (uint32_t)strlen(args[i]) + 1;
+		}
+		r = gatemain_start(9, 0, seg);
+	} else if (!strcmp(fn, "Score_add"))
 		r = Score_add(v[0]);
 	else if (!strcmp(fn, "Logic_call"))
 		r = GW::hostCall("Logic_call", v, 2);

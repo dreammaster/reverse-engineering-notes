@@ -21,6 +21,14 @@ void installHost();
 /** Names of host functions that were called but have no implementation (each reported once, call counts in hostMissingCalls). */
 const std::set<std::string> &hostMissing();
 void setHostTrace(bool on);
+/** Prints what the game wrote and the host functions that were missing, to stdout / stderr (called when a run ends). */
+void hostReport();
+/** Folder with the game's data files (file functions of the host open files there). */
+void setGameFolder(const std::string &folder);
+/** C library / DOS level host functions (host_io.cpp), called by installHost. */
+void installIO();
+/** The commands the game reads, one line per command (see host_io.cpp). */
+void setKeyScript(const std::string &text);
 /** The string file (GATESTR.DAT / HOMESTR.DAT) message ids are decoded with; not owned. */
 void setMessages(const Early::Messages *m);
 /** Everything the game printed with TextWindow_add since the last clear (the original wraps it into its window; here it is plain text). */

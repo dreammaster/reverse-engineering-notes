@@ -6,6 +6,7 @@ needed. Import this module before decomp_gen / decomp_emit.
 Patches:
   * decomp_gen is loaded from source with one fix: phi registers `si`/`sp` were taken for stack slots `s<N>`.
   * raw `[bp+8]` / `[bp-58h]` operands (IDA frame analysis gave up) are renamed to arg_N / var_N and registered as locals.
+  * shifts by one and `rcl`/`rcr` (32-bit shifts as shl+rcl loops); the carry of an `add` (result below the first operand) so `add ax,..` / `adc dx,..` pairs work.
   * `[bp+si+var]` local array elements are read through the stack segment; switch default labels `def_` are renamed (see set_asm).
   * a bare stack/code segment value renders as SEG_SS / SEG_CS instead of failing.
   * `repne movsw` etc. (F2 prefix on a string move, same as `rep`) is treated as `rep`.
@@ -65,6 +66,60 @@ def _call(self, st, stmts, x, blk):
 
 
 decomp_exec.Evaluator.call = _call
+
+_orig_step = decomp_exec.Evaluator.step
+_orig_carry = decomp_exec.Evaluator.carry
+
+
+def _step(self, st, stmts, x, i, blk, term, b):
+    """`add` remembers its operands so that a following `adc` / `jc` / `sbb` can use the carry (a + b wrapped is below a); a shift by one remembers the
+    bit it shifts out, and `rcl` / `rcr` by one (the second half of a 32-bit shift) use it"""
+    K, simp = decomp_exec.K, decomp_exec.simp
+    mn = x.mn
+    if mn in ("rcl", "rcr") and len(x.ops) == 2 and x.ops[1].strip() == "1":
+        size = self.operand_size(x.ops[0])
+        a = self.read(st, x.ops[0], blk, size)
+        cf = ("b2i", self.carry(st))
+        cf = ("b2i", ("ne", self.tmp(stmts, cf), K(0))) if cf[1][0] not in ("k", "tmp") else cf
+        keep = a if a[0] in ("k", "tmp") else self.tmp(stmts, a)
+        if mn == "rcl":
+            r = simp(("or", simp(("shl", a, K(1))), cf))
+            st.flags = ("shcf", keep, "msb")
+        else:
+            r = simp(("or", simp(("shr", a, K(1))), simp(("shl", cf, K(15)))))
+            st.flags = ("shcf", keep, "lsb")
+        self.store(st, stmts, x.ops[0], r, blk, size)
+        return
+    pre = None
+    if mn == "add" and len(x.ops) == 2 and x.ops[0].strip() != "sp":
+        try:
+            size = self.operand_size(x.ops[0], x.ops[1])
+            pre = (self.read(st, x.ops[0], blk, size), self.read(st, x.ops[1], blk, size))
+        except decomp_exec.Unsupported:
+            pre = None
+    shift = None
+    if mn in ("shl", "sal", "shr") and len(x.ops) == 2 and x.ops[1].strip() == "1" and x.ops[0].strip() in decomp_exec.REG16:
+        sv = self.read(st, x.ops[0], blk, 2)
+        shift = (sv if sv[0] in ("k", "tmp") else self.tmp(stmts, sv), "msb" if mn != "shr" else "lsb")
+    _orig_step(self, st, stmts, x, i, blk, term, b)
+    if pre is not None and st.flags is not None and st.flags[0] == "res" and len(st.flags) == 2:
+        st.flags = ("res", st.flags[1], pre[0], pre[1])
+    if shift is not None:
+        st.flags = ("shcf", shift[0], shift[1])
+
+
+def _carry(self, st):
+    f = st.flags
+    if f is not None and f[0] == "res" and len(f) == 4:
+        return decomp_exec.cmp_expr("ult", f[1], f[2])
+    if f is not None and f[0] == "shcf":
+        K, simp = decomp_exec.K, decomp_exec.simp
+        return decomp_exec.cmp_expr("ne", simp(("and", f[1], K(0x8000 if f[2] == "msb" else 1))), K(0))
+    return _orig_carry(self, st)
+
+
+decomp_exec.Evaluator.step = _step
+decomp_exec.Evaluator.carry = _carry
 
 _normalised = set()
 _orig_init = decomp_exec.Evaluator.__init__

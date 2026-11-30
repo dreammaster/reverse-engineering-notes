@@ -185,7 +185,7 @@ BUILTIN = {"DSEGFAR", "TextRef_fromWords", "exeText", "sext", "mem8", "mem16", "
            "intptr_t", "int16", "uint16", "uint8", "int8", "int32", "uint32", "int", "long", "char", "short", "unsigned"}
 called = set(re.findall(r"\b([A-Za-z_][A-Za-z_0-9]*)\(", alltext))
 declared = set(re.findall(r"Var<[a-z0-9_]+> (\w+)\(", NL.join(decls)))
-host = sorted(c for c in called if c not in funcs and c not in BUILTIN and c not in declared)
+host = sorted(c for c in called if c not in funcs and c not in BUILTIN and c not in declared and not re.match(r"^(var_|arg_|p[0-9]+_|t[0-9]+$|r[0-9]+_)", c) and not c.endswith(("_hi", "_lo")))
 open(os.path.join(out_dir, "hostfns.inc"), "w").write(NL.join("GW_HOSTFN(%s)" % h for h in host) + NL)
 
 ft = []

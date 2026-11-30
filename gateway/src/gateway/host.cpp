@@ -2,6 +2,7 @@
 #include "gateway/host.h"
 
 #include <cctype>
+#include <cstdlib>
 #include <cstdio>
 #include <map>
 
@@ -13,7 +14,7 @@
 namespace GW {
 
 uint8_t g_mem[kImageSize];
-uint32_t g_sp = 0xF000;
+uint32_t g_sp = 0x8000;
 
 static std::map<std::string, HostFn> &registry() {
 	static std::map<std::string, HostFn> r;
@@ -31,11 +32,30 @@ void registerHost(const char *name, HostFn fn) {
 const std::set<std::string> &hostMissing() {
 	return missing();
 }
+static std::string g_out;
+void hostReport() {
+	fputs(g_out.c_str(), stdout);
+	fflush(stdout);
+	for (std::set<std::string>::const_iterator it = missing().begin(); it != missing().end(); ++it)
+		fprintf(stderr, "[host] never implemented: %s\n", it->c_str());
+}
 void setHostTrace(bool on) {
 	g_trace = on;
 }
 
+static unsigned long g_calls = 0;
+static unsigned long g_traceLeft = 400;
 intptr_t hostCall(const char *name, const intptr_t *args, int nargs) {
+	static unsigned long limit = getenv("GW_MAXCALLS") ? strtoul(getenv("GW_MAXCALLS"), 0, 10) : 5000000UL;
+	if (++g_calls > limit) {
+		fprintf(stderr, "[host] call limit reached (last: %s)\n", name);
+		hostReport();
+		exit(3);
+	}
+	if (g_trace && g_traceLeft == 0)
+		g_trace = false;
+	if (g_trace)
+		g_traceLeft--;
 	std::map<std::string, HostFn>::iterator it = registry().find(name);
 	if (it == registry().end()) {
 		if (missing().insert(name).second && g_trace)
@@ -111,7 +131,6 @@ static intptr_t host_Logic_call(const intptr_t *a, int) {
 }
 
 static const Early::Messages *g_msgs = 0;
-static std::string g_out;
 void setMessages(const Early::Messages *m) {
 	g_msgs = m;
 }
@@ -200,7 +219,48 @@ static intptr_t host_TextWindow_add(const intptr_t *a, int n) {
 	return 0;
 }
 
+/** get_message(id or far pointer): the text as a far pointer; message ids are decoded into a cache area of the image */
+static intptr_t host_get_message(const intptr_t *a, int n) {
+	intptr_t v = a[0];
+	if (n >= 2 && (uint64_t)v < 0x10000)
+		v = (intptr_t)(((uint32_t)(a[1] & 0xFFFF) << 16) | (uint32_t)(v & 0xFFFF));
+	uint32_t hiw = ((uint32_t)(v >> 16)) & 0xFFFF;
+	if (!(hiw >= 0xF000 && hiw <= 0xF0FF))
+		return v;
+	static uint32_t cacheAt = 0;
+	const uint32_t base = 0x109000, size = 0x6000;
+	std::string s = textOf(v);
+	if (cacheAt + s.size() + 1 > size)
+		cacheAt = 0;
+	::memcpy(&g_mem[base + cacheAt], s.c_str(), s.size() + 1);
+	intptr_t p = farPtr((uint16_t)((base + cacheAt) >> 4), (intptr_t)((base + cacheAt) & 15));
+	cacheAt += (uint32_t)s.size() + 1;
+	return p;
+}
+
+/* DOS memory: one heap block of 128 KB at 0xE8000..0x107FFF, handed out in paragraphs */
+static uint32_t g_heapNext = 0xE8000;
+static intptr_t host_get_max_memory(const intptr_t *, int) {
+	return 0x20000;
+}
+static intptr_t host_allocate_mem(const intptr_t *a, int n) {
+	uint32_t size = (uint32_t)(a[0] & 0xFFFF) | (n > 1 ? ((uint32_t)(a[1] & 0xFFFF) << 16) : 0);
+	uint32_t at = g_heapNext;
+	if (at + size > 0x108000)
+		return 0;
+	g_heapNext = (at + size + 15) & ~15u;
+	return farPtr((uint16_t)(at >> 4), (intptr_t)(at & 15));
+}
+static intptr_t host_return_one(const intptr_t *, int) {
+	return 1;
+}
+
 void installHost() {
+	registerHost("get_max_memory", host_get_max_memory);
+	registerHost("allocate_mem", host_allocate_mem);
+	registerHost("init_graphics", host_return_one);
+	registerHost("get_message", host_get_message);
+	installIO();
 	registerHost("TextWindow_add", host_TextWindow_add);
 	registerHost("Logic_call", host_Logic_call);
 	registerHost("sub_12497", host_sub_12497);
