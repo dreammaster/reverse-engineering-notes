@@ -2,17 +2,22 @@
 
 namespace Gateway {
 
-#include "gateway/tables/save_tables.inc"
+#include "gateway/tables/save_tables_gw1.inc"
+#include "gateway/tables/save_tables_gw2.inc"
 
-const SaveField *const saveFields = kSaveFields;
-const EntitySave *const entitySaves = kEntitySaves;
+const SaveLayout kGatewayLayout = {"Gateway", kGatewayFields, ARRAYSIZE(kGatewayFields), kGatewayEntities, ARRAYSIZE(kGatewayEntities), 2};
+const SaveLayout kGateway2Layout = {"Gateway II", kGateway2Fields, ARRAYSIZE(kGateway2Fields), kGateway2Entities, ARRAYSIZE(kGateway2Entities), 10};
 
-size_t SaveGame::fixedSize() {
-	size_t n = kHeaderSize + 2;
-	for (int i = 0; i < kNumEntities; i++)
-		n += kEntitySaves[i].sectionCount ? kEntitySaves[i].bytes : 0;
-	for (int i = 0; i < kNumSaveFields; i++)
-		n += kSaveFields[i].size;
+static size_t entityBytes(const EntitySave &e) {
+	return e.sectionCount ? e.bytes : 0;
+}
+
+size_t SaveGame::fixedSize() const {
+	size_t n = kHeaderSize + _layout->extraBytes;
+	for (int i = 0; i < _layout->numEntities; i++)
+		n += entityBytes(_layout->entities[i]);
+	for (int i = 0; i < _layout->numFields; i++)
+		n += _layout->fields[i].size;
 	return n;
 }
 
@@ -20,23 +25,22 @@ bool SaveGame::parse(const Common::Bytes &file) {
 	size_t fixed = fixedSize();
 	if (file.size() < fixed || (file.size() - fixed) % 4)
 		return false;
-	size_t pos = 0;
 	memcpy(header, &file[0], kHeaderSize);
-	pos = kHeaderSize;
-	entities.assign(kNumEntities, Common::Bytes());
-	for (int i = 0; i < kNumEntities; i++) {
-		size_t n = kEntitySaves[i].sectionCount ? kEntitySaves[i].bytes : 0;
+	size_t pos = kHeaderSize;
+	entities.assign(_layout->numEntities, Common::Bytes());
+	for (int i = 0; i < _layout->numEntities; i++) {
+		size_t n = entityBytes(_layout->entities[i]);
 		entities[i].assign(file.begin() + pos, file.begin() + pos + n);
 		pos += n;
 	}
-	fields.assign(kNumSaveFields, Common::Bytes());
-	for (int i = 0; i < kNumSaveFields; i++) {
-		size_t n = kSaveFields[i].size;
+	fields.assign(_layout->numFields, Common::Bytes());
+	for (int i = 0; i < _layout->numFields; i++) {
+		size_t n = _layout->fields[i].size;
 		fields[i].assign(file.begin() + pos, file.begin() + pos + n);
 		pos += n;
 	}
-	extraWord = (uint16)(file[pos] | (file[pos + 1] << 8));
-	pos += 2;
+	extra.assign(file.begin() + pos, file.begin() + pos + _layout->extraBytes);
+	pos += _layout->extraBytes;
 	queue.clear();
 	while (pos < file.size()) {
 		queue.push_back((uint32)file[pos] | ((uint32)file[pos + 1] << 8) | ((uint32)file[pos + 2] << 16) | ((uint32)file[pos + 3] << 24));
@@ -51,8 +55,7 @@ Common::Bytes SaveGame::serialize() const {
 		out.insert(out.end(), entities[i].begin(), entities[i].end());
 	for (size_t i = 0; i < fields.size(); i++)
 		out.insert(out.end(), fields[i].begin(), fields[i].end());
-	out.push_back((byte)(extraWord & 0xFF));
-	out.push_back((byte)(extraWord >> 8));
+	out.insert(out.end(), extra.begin(), extra.end());
 	for (size_t i = 0; i < queue.size(); i++)
 		for (int b = 0; b < 4; b++)
 			out.push_back((byte)(queue[i] >> (8 * b)));

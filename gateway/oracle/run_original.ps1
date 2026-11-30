@@ -13,6 +13,8 @@ param(
     [int]$TimeoutSec = 600,
     [string]$Screenshot = "",
     [string]$Args = "0 258 9 2 816 1 7 544",
+    [string]$Exe = "GATEMAIN.EXE",
+    [switch]$KeepOpen,
     [switch]$NoExit
 )
 
@@ -43,8 +45,8 @@ pcspeaker=false
 [autoexec]
 mount c "$Game"
 c:
-GATEMAIN.EXE $Args
-exit
+$Exe $Args
+$(if (-not $KeepOpen) { "exit" })
 "@ | Set-Content -Encoding ASCII $conf
 
 $env:DOSBOX_KEYS = $keysFull

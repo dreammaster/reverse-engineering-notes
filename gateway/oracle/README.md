@@ -46,3 +46,13 @@ ignored. `{WAIT n}` on its own line = skip n idle polls before the next key.
 * A typical script starts: `{WAIT 4000}`, `{SPACE}{NOENTER}`, `{WAIT 5000}`,
   `{F4}{NOENTER}`, `script`, `<transcript file name>`, then the commands.
 * The transcript records the commands (`>look`) and the replies.
+
+## Gateway II
+
+Run with `run_original.ps1 -Game c:\dev\legend\gateway2\game -Exe HOME.EXE -Args ""` (`HOMEMAIN.EXE` refuses to start without `HOME.EXE`).
+`HOME.EXE` insists on an install configuration, **`LEGEND.INI`** (tried and rejected: HOME, GW2, GATEWAY2), in the game folder (or `C:\GW2\`), one
+`KEY=value` per line: `MOUSE=`, `GAMEDATA=`, `SAVEDATA=`, `MODE=`, `MUSIC=<s> <c> <s>`, `SOUND=<s> <c> <s>` (parsed by the code at 0x22C28 of the
+flattened HOMEMAIN image). A file with `MOUSE=OFF`, `GAMEDATA=C:\`, `SAVEDATA=C:\`, `MODE=VGA`, `MUSIC=NONE`, `SOUND=NONE` (CRLF line ends) is
+accepted; it is not in the repository (it belongs to the game folder). The intro is a slide show: one space per page, then the game starts at its
+graphics layout, where one more space clears the first "- MORE -" before `{F4}`. `oracle/g2_s1.keys` is a complete example that ends in a save
+(`HOME_001.SAV`). `-KeepOpen` leaves DOSBox at the DOS prompt (to read error messages); `-Exe` selects the program.

@@ -1,12 +1,14 @@
-/* Gateway savegame files (GATE001.SAV ...): the layout written by the original's synchronize_save (0x62C8A) and the undo snapshot.
+/* Savegame files of the Early engine games (Gateway: GATE001.SAV, Gateway II: HOME_001.SAV): the layout written by the original's
+ * synchronize_save (Gateway 0x62C8A) and also used for the undo snapshot.
  *
- *   34 bytes   header: the description typed by the player, space padded, NUL terminated
- *   734 x      per-entity data: one record of EntitySave::bytes bytes each (the first section of the entity's data in its data segment)
- *   261 x      SaveField blobs: the globals listed in kSaveFields (turn count, clock, score, flags ...), each of its table size
- *   2 bytes    word at DS:38D4
- *   N x 4      the event queue (N = the value of the queue-count global, which is a SaveField itself; here derived from the file size)
+ *   34 bytes      header: the description typed by the player, space padded, NUL terminated
+ *   E records     per-entity data: one record of EntitySave::bytes bytes each (Gateway E = 734, Gateway II E = 521)
+ *   F blobs       the globals listed in the SaveField table (turn count, clock, score, flags ...), each of its table size (261 / 295)
+ *   extra bytes   fixed words of the data segment (Gateway: 2 bytes at DS:38D4; Gateway II: 10 bytes, five words)
+ *   N x 4         the event queue (N = the queue-count global, derived here from the file size)
  *
  * The tables are generated from the original (tools/gen_save_tables.py). SaveGame only slices the bytes; interpreting them is the engine's job.
+ * The mechanism is the same in both games (table driven); only the tables and the extra words differ, hence the SaveLayout.
  */
 #ifndef GATEWAY_SAVEGAME_H
 #define GATEWAY_SAVEGAME_H
@@ -26,35 +28,45 @@ struct EntitySave {
 	uint8 bytes;
 };
 
-enum {
-	kHeaderSize = 0x22,
-	kNumSaveFields = 261,
-	kNumEntities = 734
+enum { kHeaderSize = 0x22 };
+
+struct SaveLayout {
+	const char *game;
+	const SaveField *fields;
+	int numFields;
+	const EntitySave *entities;
+	int numEntities;
+	int extraBytes;
 };
 
-extern const SaveField *const saveFields;
-extern const EntitySave *const entitySaves;
+extern const SaveLayout kGatewayLayout;
+extern const SaveLayout kGateway2Layout;
 
 class SaveGame {
 public:
-	SaveGame() : extraWord(0) { memset(header, 0, sizeof header); }
+	explicit SaveGame(const SaveLayout &layout) : _layout(&layout) { memset(header, 0, sizeof header); }
 
-	/** Splits a savegame file into its parts; false if the size does not match the tables. */
+	const SaveLayout &layout() const { return *_layout; }
+
+	/** Splits a savegame file into its parts; false if the size does not match the layout. */
 	bool parse(const Common::Bytes &file);
 	/** The inverse of parse(). */
 	Common::Bytes serialize() const;
 	/** Size in bytes of everything except the queue. */
-	static size_t fixedSize();
+	size_t fixedSize() const;
 
 	/** The description as text (up to the NUL, trailing spaces removed). */
 	std::string description() const;
 	void setDescription(const std::string &text);
 
 	byte header[kHeaderSize];
-	std::vector<Common::Bytes> entities;   // kNumEntities records
-	std::vector<Common::Bytes> fields;     // kNumSaveFields blobs
-	uint16 extraWord;
+	std::vector<Common::Bytes> entities;
+	std::vector<Common::Bytes> fields;
+	Common::Bytes extra;
 	std::vector<uint32> queue;
+
+private:
+	const SaveLayout *_layout;
 };
 
 } // namespace Gateway
