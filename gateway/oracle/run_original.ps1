@@ -12,7 +12,8 @@ param(
     [int]$Gap = 3000,
     [int]$TimeoutSec = 600,
     [string]$Screenshot = "",
-    [string]$Args = "0 258 9 2 816 1 7 544"
+    [string]$Args = "0 258 9 2 816 1 7 544",
+    [switch]$NoExit
 )
 
 $keysFull = (Resolve-Path $Keys).Path
@@ -49,7 +50,7 @@ exit
 $env:DOSBOX_KEYS = $keysFull
 $env:DOSBOX_KEYMODE = "poll"
 $env:DOSBOX_KEYGAP = "$Gap"
-$env:DOSBOX_KEYEXIT = "1"
+$env:DOSBOX_KEYEXIT = $(if ($NoExit) { "0" } else { "1" })
 Push-Location $work
 $p = Start-Process $Dosbox -ArgumentList "-conf", "`"$conf`"", "-noconsole" -PassThru
 if (-not $p.WaitForExit($TimeoutSec * 1000)) {

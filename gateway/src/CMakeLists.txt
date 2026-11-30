@@ -18,5 +18,12 @@ add_library(legend STATIC
 	${LEGEND_SRC}/legend/messages.cpp
 )
 
+add_library(gateway_engine STATIC
+	gateway/savegame.cpp
+)
+
 add_executable(gw_strings tools/gw_strings.cpp)
 target_link_libraries(gw_strings legend)
+
+add_executable(gw_savedump tools/gw_savedump.cpp)
+target_link_libraries(gw_savedump gateway_engine legend)

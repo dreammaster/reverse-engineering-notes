@@ -1,0 +1,9 @@
+{WAIT 4000}
+{SPACE}{NOENTER}
+{WAIT 5000}
+{F4}{NOENTER}
+take all
+save
+milestone one
+quit
+y
