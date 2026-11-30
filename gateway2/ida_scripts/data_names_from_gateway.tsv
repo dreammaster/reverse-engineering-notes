@@ -1,0 +1,26 @@
+# gateway2 address	name (user-named in gatemain.idb)
+0xA558A	_midiDataPort
+0xA558C	_midiStatusPort
+0xA558E	_midiCommandPort
+0xA559D	_midiDataCallback
+0xA55AF	_midiBufferPos
+0xA5706	_midiBasePortConfig
+0xA5708	_midiIrqConfig
+0xA5724	_soundMode
+0xA6666	_animPicsSlotCount
+0xA7DB8	errno
+0xA81DC	_timezoneLo
+0xA81DE	_timezoneHi
+0xA81E0	_daylight
+0xA8236	_queueCount
+0xA844C	_score
+0xA844E	_scoreNotifyTipShown
+0xA8D2A	_undoSnapshotSize
+0xA8D2C	Parser_undoBufferAllocated
+0xA8D2D	Parser_undoSnapshotValid
+0xA9521	_scoreNotifyEnabled
+0xAC5B2	_opl2RhythmInstruments
+0xAC5F0	_opl2ChannelCount
+0xAC5F5	_opl2RhythmEnabled
+0xAE100	_opl2BasePort
+0xAE102	_opl2MasterVolume
