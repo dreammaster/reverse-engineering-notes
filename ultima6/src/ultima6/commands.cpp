@@ -1038,6 +1038,7 @@ void Game::changeLevel(int nx, int ny, int nz) {
 	z = nz;
 	placeGates();
 	chooseMusic();
+	_creatures.arrived(x, y, z, gameClock.hour);
 }
 
 // Use: what the objects of a square do when used (the doors and ladders of the Use table; the rest answers "Not usable").

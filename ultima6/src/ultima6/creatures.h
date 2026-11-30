@@ -31,6 +31,8 @@ public:
 		: _world(world), _movement(movement), _actors(actors), _combat(combat), _rng(rng), _scroll(scroll) {
 	}
 
+	/** The party has been put somewhere else at once (sub_18668): the cache is made again and the eggs near it are looked at too. */
+	void arrived(int px, int py, int pz, int hour);
 	/** Checks the eggs around the party (call after the party moved). */
 	void checkEggs(int px, int py, int pz, int hour);
 	/** The disappearing of far creatures. */
@@ -152,6 +154,7 @@ private:
 	bool _scanned = false;
 	int _cacheX = -1, _cacheY = -1, _cacheZ = -1; // the origin of the map cache the eggs were last looked at for (word_3DE2A, word_3DE2C, word_3DE2E)
 	void checkEggsU6(int px, int py, int pz, int hour);
+	bool _arrival = false; // word_400F0: the party has just been put somewhere (the eggs near it hatch too)
 	void unloadDistant(int px, int py, int pz);
 };
 

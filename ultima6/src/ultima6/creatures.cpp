@@ -366,7 +366,7 @@ void Creatures::hatchU6(int egg, int hour) {
 		return;
 	if (tens == 2 && hour > 5 && hour < 19)
 		return;
-	const bool avoidParty = !(e.status & 0x20); // (the party has not just arrived)
+	const bool avoidParty = !(e.status & 0x20) && !_arrival; // (the party has not just arrived)
 	bool special = false;                       // a creature of the party is a 0x16A or 0x16B, or the Avatar has the thing 0x4C
 	for (int i = 0; i < _world.actors.partySize && !special; ++i) {
 		int mk = _world.actorObject(_world.actors.partyRoster[i]);
@@ -690,6 +690,23 @@ void Creatures::checkEggsU6(int px, int py, int pz, int hour) {
 		if (std::abs((int)e.x - px) > 8 || std::abs((int)e.y - py) > 8 || (e.status & 0x20))
 			hatch(_eggs[n], hour);
 	}
+}
+
+void Creatures::arrived(int px, int py, int pz, int hour) {
+	if (_world.game != GameId::Ultima6)
+		return;
+	_cacheX = -1;
+	checkEggsU6(px, py, pz, hour);
+	const int mask = pz == 0 ? 0x3FF : 0xFF;
+	const int ox = (px - 16) & 0x3F8, oy = (py - 16) & 0x3F8;
+	_arrival = true;
+	for (size_t n = 0; n < _eggs.size(); ++n) {
+		const World::Obj e = _world.objects[_eggs[n]];
+		if (e.deleted || e.z != pz || ((e.x - ox) & mask) >= 0x28 || ((e.y - oy) & mask) >= 0x28)
+			continue;
+		hatch(_eggs[n], hour);
+	}
+	_arrival = false;
 }
 
 void Creatures::unloadDistant(int px, int py, int pz) {
