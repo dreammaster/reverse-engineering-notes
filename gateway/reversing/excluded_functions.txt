@@ -1,0 +1,15 @@
+Logic_call
+Logics_saveOrRestoreHandler
+Screen_setVTable
+__getbuf
+_ftime
+sub_18242
+sub_474F8
+sub_478DD
+sub_49017
+sub_49C10
+sub_4AC2B
+sub_93BCE
+sub_AD458
+sub_C0168
+thunk_sub_BDF6C

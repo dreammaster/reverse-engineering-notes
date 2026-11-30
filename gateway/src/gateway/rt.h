@@ -97,11 +97,13 @@ static const uint32_t SEG_SS = kStackBase >> 4;
 static const uint32_t SEG_CS = 0;
 
 inline intptr_t DSEG(uint32_t off) { return (intptr_t)(off & 0xFFFF); }
+inline intptr_t DSEGFAR(uint32_t off) { return farPtr(kDataSeg, (intptr_t)(off & 0xFFFF)); }
 #define SEG(name) SEG_##name
 inline intptr_t FAR(uint32_t seg, intptr_t off) { return farPtr((uint16_t)seg, off); }
 inline uint32_t hi(intptr_t v) { return (uint32_t)(v >> 16) & 0xFFFF; }
 inline uint32_t lo(intptr_t v) { return (uint32_t)v & 0xFFFF; }
-inline uint32_t MSG(int bank, int id) { return (uint32_t)id | ((uint32_t)bank << 16); }
+/** a message id is a dword 0xF0bb:id (get_message turns it into text); any other dword is a far pointer to the text */
+inline uint32_t MSG(int bank, int id) { return (uint32_t)(id & 0xFFFF) | ((0xF000u + (uint32_t)bank) << 16); }
 inline intptr_t TextRef_fromWords(intptr_t lo, intptr_t hi) { return (intptr_t)(((uint32_t)(hi & 0xFFFF) << 16) | (uint32_t)(lo & 0xFFFF)); }
 inline intptr_t TextRef(intptr_t v) { return v; }
 inline intptr_t TextRef(std::nullptr_t) { return 0; }

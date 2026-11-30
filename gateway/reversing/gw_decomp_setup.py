@@ -6,6 +6,7 @@ needed. Import this module before decomp_gen / decomp_emit.
 Patches:
   * decomp_gen is loaded from source with one fix: phi registers `si`/`sp` were taken for stack slots `s<N>`.
   * raw `[bp+8]` / `[bp-58h]` operands (IDA frame analysis gave up) are renamed to arg_N / var_N and registered as locals.
+  * `[bp+si+var]` local array elements are read through the stack segment; switch default labels `def_` are renamed (see set_asm).
   * a bare stack/code segment value renders as SEG_SS / SEG_CS instead of failing.
   * `repne movsw` etc. (F2 prefix on a string move, same as `rep`) is treated as `rep`.
   * `call F / pop cx` (older compiler, Gateway II): an argument cleaned up with pops of a scratch register instead of `add sp, N`; rewritten
@@ -67,6 +68,7 @@ decomp_exec.Evaluator.call = _call
 
 _normalised = set()
 _orig_init = decomp_exec.Evaluator.__init__
+_all_locs = {}
 
 
 def _normalise_pops(insns):
@@ -95,6 +97,14 @@ def _normalise_pops(insns):
 
 def _init(self, func, insns, labels, locs, tables, entry_insn):
     _normalise_pops(insns)
+    # a function may run into the body of another one (tail chunks): that body's stack variables belong to this frame too
+    try:
+        procs = set(insns[i].proc for i in lift_handlers.reachable(insns, labels, tables, entry_insn))
+    except Exception:
+        procs = set()
+    for p in procs:
+        for k, v in _all_locs.get(p, {}).items():
+            locs.setdefault(k, v)
     _orig_init(self, func, insns, labels, locs, tables, entry_insn)
 
 
@@ -114,6 +124,8 @@ def _ctx_init(self):
     """IDA sometimes leaves stack accesses as raw `[bp+8]` / `[bp-58h]` (it gave up on the frame): name them after their offset (arg_N / var_N, same
     scheme as IDA) and register them as locals of the function, reusing a declared local that has the same offset."""
     _orig_ctx_init(self)
+    _all_locs.clear()
+    _all_locs.update(self.locs)
     for x in self.insns:
         if not x.proc:
             continue
@@ -151,4 +163,33 @@ decomp_out.Renderer.R = _R
 
 
 def set_asm(path):
-    lift_handlers.ASM = os.path.abspath(path)
+    """points the decompiler at an IDA listing; a patched copy is used: IDA's switch default labels (`def_XXXXX`) become `loc_def_XXXXX`, because the loader
+    only follows labels that start with `loc` (a `ja def_...` was taken for a jump out of the function and the function failed with KeyError None)"""
+    import tempfile
+    src = os.path.abspath(path)
+    dst = os.path.join(tempfile.gettempdir(), "gw_patched_" + os.path.basename(src))
+    if not os.path.exists(dst) or os.path.getmtime(dst) < os.path.getmtime(src):
+        text = open(src, encoding="utf-8", errors="replace").read()
+        text = re.sub(r"\bdef_([0-9A-Fa-f]+)\b", r"loc_def_\1", text)
+        open(dst, "w", encoding="utf-8", newline="\n").write(text)
+    lift_handlers.ASM = dst
+
+
+_orig_mem_expr = decomp_exec.Evaluator.mem_expr
+
+
+def _mem_expr(self, st, op, blk, size):
+    """`[bp+si+var_74]` (an element of a local array): the address of the local plus the index register, read through the stack segment"""
+    nm = op.sym.lstrip("-") if op.sym else None
+    if "bp" in op.base and len(op.base) > 1 and nm is not None and nm in self.locs and op.seg in (None, "ss"):
+        off = ("addrof", ("loc", nm, 0, self.locs[nm][0] or 2))
+        if op.disp:
+            off = decomp_exec.simp(("add", off, decomp_exec.K(op.disp)))
+        for b in op.base:
+            if b != "bp":
+                off = decomp_exec.simp(("add", off, self.reg_get16(st, b, blk)))
+        return ("mem", ("sseg",), off, size or self.locs[nm][0] or 2)
+    return _orig_mem_expr(self, st, op, blk, size)
+
+
+decomp_exec.Evaluator.mem_expr = _mem_expr

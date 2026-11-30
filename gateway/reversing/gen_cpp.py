@@ -21,10 +21,13 @@ args = sys.argv[1:]
 asm = os.path.join(G.HERE, "..", "gatemain.asm")
 symdir = os.path.join(G.HERE, "..", "ida_scripts")
 out_dir = None
+exclude = set()
 while args:
     a = args.pop(0)
     if a == "--asm":
         asm = args.pop(0)
+    elif a == "--exclude":
+        exclude |= set(open(args.pop(0)).read().split())
     elif a == "--syms":
         symdir = args.pop(0)
     else:
@@ -53,7 +56,7 @@ names = re.findall(r"^(\S+)\s+proc (?:near|far)", open(G.lift_handlers.ASM, enco
 ctx = decomp_gen.Ctx()
 funcs = collections.OrderedDict()
 for n in names:
-    if n in funcs or not re.match(r"^[A-Za-z_][A-Za-z_0-9]*$", n):
+    if n in funcs or n in exclude or not re.match(r"^[A-Za-z_][A-Za-z_0-9]*$", n):
         continue
     try:
         funcs[n] = function_text(ctx, n)
@@ -91,6 +94,8 @@ def local_decls(fname, body):
 
 
 NPARAMS = 12
+CONFLICTS = set()
+RENAME = {"errno": "g_errno", "_errno": "g__errno"}      # names that clash with the C library of the host
 
 
 def convert(fname, text):
@@ -119,6 +124,11 @@ def convert(fname, text):
     pre += [TAB + "Frame frame(%d); const uint32_t bp = frame.bp; (void)bp;" % ((frame + 3) & ~1)]
     pre += [TAB + d for d in decl]
     body = body.replace("g.exeText(", "exeText(")
+    # a far pointer argument of the host's TextWindow_add is printed as two words `offset, SEG(name)`: pass it as one far pointer
+    body = re.sub(r"TextWindow_add\(([^(),]+), SEG\((\w+)\)", r"TextWindow_add(FAR(SEG(\2), \1)", body)
+    body = body.replace("TextWindow_add(DSEG(", "TextWindow_add(DSEGFAR(")
+    for k, v in RENAME.items():
+        body = re.sub(r"%s" % k, v, body)
     body = re.sub(r"\bTextRef (p[0-9]+_\w+(?:, p[0-9]+_\w+)*);", r"intptr_t \1;", body)
     body = body.replace("TextRef::fromWords(", "TextRef_fromWords(")
     return head + sig + NL.join([""] + pre) + body
@@ -137,7 +147,7 @@ used |= set(re.findall(r"\b(loc_[0-9A-F]+)\b(?!\()", alltext))
 decls = []
 unknown = []
 for s in sorted(used):
-    if s in funcs:
+    if s in funcs or s in CONFLICTS:
         continue
     kind_prefix = s.split("_")[0] if not s.startswith("_") else ""
     if s in symbols:
@@ -153,7 +163,7 @@ for s in sorted(used):
     t = TYPES.get(size, "uint16_t" if size == 0 else "uint8_t")
     if kind_prefix == "seg":
         t = "uint16_t"
-    decls.append("static const Var<%s> %s(0x%X);" % (t, s, ea))
+    decls.append("static const Var<%s> %s(0x%X);" % (t, RENAME.get(s, s), ea))
     if re.search(r"\b%s_hi\b" % re.escape(s), alltext):
         decls.append("static const Var<uint16_t> %s_hi(0x%X);" % (s, ea + 2))
 open(os.path.join(out_dir, "symbols.inc"), "w").write(NL.join(decls) + NL)
@@ -171,16 +181,17 @@ open(os.path.join(out_dir, "functions.cpp"), "w").write(
     '#include "rt.h"' + NL + '#include "segments.inc"' + NL + '#include "symbols.inc"' + NL + '#include "hostfns.inc"' + NL + '#include "protos.inc"' + NL + NL
     + (NL + NL).join(body_txt.values()) + NL)
 
-BUILTIN = {"mem8", "mem16", "mem32", "if", "while", "for", "switch", "return", "sizeof", "FAR", "SEG", "DSEG", "MSG", "TextRef", "hi", "lo", "callIndirect", "memcpy", "memset",
+BUILTIN = {"DSEGFAR", "TextRef_fromWords", "exeText", "sext", "mem8", "mem16", "mem32", "if", "while", "for", "switch", "return", "sizeof", "FAR", "SEG", "DSEG", "MSG", "TextRef", "hi", "lo", "callIndirect", "memcpy", "memset",
            "intptr_t", "int16", "uint16", "uint8", "int8", "int32", "uint32", "int", "long", "char", "short", "unsigned"}
 called = set(re.findall(r"\b([A-Za-z_][A-Za-z_0-9]*)\(", alltext))
-host = sorted(c for c in called if c not in funcs and c not in BUILTIN)
+declared = set(re.findall(r"Var<[a-z0-9_]+> (\w+)\(", NL.join(decls)))
+host = sorted(c for c in called if c not in funcs and c not in BUILTIN and c not in declared)
 open(os.path.join(out_dir, "hostfns.inc"), "w").write(NL.join("GW_HOSTFN(%s)" % h for h in host) + NL)
 
 ft = []
 for n in body_txt:
     if n in symbols:
-        ft.append("{0x%X, (void *)&%s, \"%s\"}," % (symbols[n][0], n, n))
+        ft.append("{0x%X, (void *)(GenFn)&%s, \"%s\"}," % (symbols[n][0], n, n))
 open(os.path.join(out_dir, "functable.inc"), "w").write(NL.join(ft) + NL)
 print("%d host functions" % len(host), "TextWindow_add" in funcs, len(called), "TextWindow_add" in called)
 print("%d functions, %d data symbols, %d unresolved identifiers: %s" % (len(body_txt), len(decls), len(unknown), unknown[:12]))
