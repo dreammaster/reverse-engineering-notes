@@ -52,3 +52,24 @@ tables easier to understand.
   recording oracle transcripts as golden files (kept outside the repository if
   they contain game text).
 * Gateway II IDB and function matching.
+
+## Decompiler feasibility (2026-11-30)
+
+Xanth's structured decompiler (`xanth/reversing/scripts`, reads an IDA `.asm`, symbolic evaluation per basic block, if/else/switch/loop
+recovery) works on Gateway's disassembly unchanged apart from the input path - `gateway/reversing/decomp_gateway.py` points it at
+`gatemain.asm` (or `gateway2/homemain.asm`) without copying or modifying any Xanth file. `survey_decompile.py` tries every function:
+
+| | functions | decompile | of them with gotos |
+|---|---|---|---|
+| Gateway (`gatemain.asm`) | 3434 | 2791 (81%) | 347 |
+| Gateway II (`homemain.asm`) | 2890 | 2049 (71%) | 165 |
+
+Example: `Score_add` comes out as readable C++ (`_score = _score + arg_0; ... TextWindow_add(MSG(0, 2051), arg_0)`), message ids already as
+`MSG(section, index)`. Main failure causes in Gateway: reads of constants in code segments ("render cseg", 290; the game keeps strings in code
+segments), `write to ah` (58), `carry after res` (43), use of `bp` (30), string instructions `movsw/lodsb` (23), `pushf`, `jcxz`, `in/out`.
+In Gateway II, 483 functions fail with "pop from an empty stack" (not yet examined; probably the thunk stubs / their callers).
+So the logic can be mass-produced as C++ source first, and the remaining ~20% fixed by teaching the decompiler these cases (generic 8086 gaps,
+useful for Xanth too) or by hand.
+
+Open design question for the engine: the decompiled code addresses the original data segments (`mem16(seg_D1102, ...)`, `DSEG(0x3CB1)`), so the
+engine needs a flat model of those segments (the savegame tables already describe where the persistent state lives).
