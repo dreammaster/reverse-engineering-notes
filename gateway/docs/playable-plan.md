@@ -61,8 +61,8 @@ recovery) works on Gateway's disassembly unchanged apart from the input path - `
 
 | | functions | decompile | of them with gotos |
 |---|---|---|---|
-| Gateway (`gatemain.asm`) | 3434 | 2791 (81%) | 347 |
-| Gateway II (`homemain.asm`) | 2890 | 2049 (71%) | 165 |
+| Gateway (`gatemain.asm`) | 3434 | 2791 (81%) unmodified, **3069 (89%)** with the wrapper's patches | 434 |
+| Gateway II (`homemain.asm`) | 2890 | 2049 (71%) unmodified, **2512 (87%)** with the wrapper's patches | 381 |
 
 Example: `Score_add` comes out as readable C++ (`_score = _score + arg_0; ... TextWindow_add(MSG(0, 2051), arg_0)`), message ids already as
 `MSG(section, index)`. Main failure causes in Gateway: reads of constants in code segments ("render cseg", 290; the game keeps strings in code
@@ -73,3 +73,9 @@ useful for Xanth too) or by hand.
 
 Open design question for the engine: the decompiled code addresses the original data segments (`mem16(seg_D1102, ...)`, `DSEG(0x3CB1)`), so the
 engine needs a flat model of those segments (the savegame tables already describe where the persistent state lives).
+
+Patches applied by `reversing/gw_decomp_setup.py` by monkeypatching at run time (Xanth files untouched): (1) `push cs / call near ptr F` - the pushed
+cs is the return segment of a far procedure called from its own segment, not an argument (fixed 290 "render cseg" failures); (2) `call F / pop cx`
+- Gateway II's older compiler cleans one argument with a pop of a scratch register instead of `add sp, 2` (fixed 444 "pop from an empty stack").
+Remaining causes are partial-register writes (`mov ah, al`, `and ah, 3`, `xchg al, ah`: ~60), `carry after res`, use of `bp` as a general register,
+conditional jumps whose flags come from an earlier instruction, string instructions, `pushf`/`in`/`out` (hardware code, not needed for a port).

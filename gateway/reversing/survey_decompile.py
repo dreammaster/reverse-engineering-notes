@@ -10,18 +10,17 @@ import re
 import sys
 import time
 
-sys.dont_write_bytecode = True
-HERE = os.path.dirname(os.path.abspath(__file__))
+import gw_decomp_setup as G
+
+HERE = G.HERE
 args = sys.argv[1:]
 asm = os.path.join(HERE, "..", "gatemain.asm")
 if args[:1] == ["--asm"]:
     asm, args = args[1], args[2:]
 outp = args[0] if args else "survey_out.tsv"
-sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "..", "xanth", "reversing", "scripts")))
+G.set_asm(asm)
 sys.argv = [sys.argv[0]]
-import lift_handlers
-
-lift_handlers.ASM = os.path.abspath(asm)
+lift_handlers = G.lift_handlers
 import decomp_gen
 from decomp_emit import function_text
 
