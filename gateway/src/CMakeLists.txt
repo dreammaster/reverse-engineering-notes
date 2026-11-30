@@ -18,6 +18,7 @@ add_library(legend STATIC
 	${LEGEND_SRC}/legend/messages.cpp
 )
 
+# early/: shared code of the Early engine generation (Gateway, Gateway II, later Spellcasting / Timequest / Eric); header-only for now
 add_library(gateway_engine STATIC
 	gateway/savegame.cpp
 )

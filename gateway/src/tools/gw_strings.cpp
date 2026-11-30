@@ -7,7 +7,7 @@
 #include <cstdio>
 #include <cstdlib>
 
-#include "legend/messages.h"
+#include "early/messages.h"
 
 static bool readAll(const char *path, Common::Bytes &out) {
 	FILE *f = fopen(path, "rb");
@@ -31,12 +31,12 @@ int main(int argc, char **argv) {
 		fprintf(stderr, "cannot read %s\n", argv[1]);
 		return 1;
 	}
-	Legend::MessageFile mf;
-	if (!mf.load(data, atoi(argv[2]) != 0)) {
+	Early::Messages mf;
+	if (!mf.load(data, atoi(argv[2]) != 0 ? Early::Messages::kGateway2 : Early::Messages::kGateway)) {
 		fprintf(stderr, "cannot parse %s\n", argv[1]);
 		return 1;
 	}
-	for (size_t sec = 0; sec < mf.blockCount(); sec++)
+	for (size_t sec = 0; sec < mf.sectionCount(); sec++)
 		for (size_t i = 0; i < mf.stringCount(sec); i++) {
 			std::string s = mf.string(sec, i);
 			printf("%05X\t", (unsigned)((sec << 10) | i));
