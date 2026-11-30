@@ -8,32 +8,10 @@
 
 #include "common/files.h"
 #include "gateway/host.h"
+#include "gateway/args.h"
 #include "gateway/rt.h"
 
 namespace GW {
-
-struct ArgCursor {
-	const intptr_t *a;
-	int n, i;
-	ArgCursor(const intptr_t *args, int nargs) : a(args), n(nargs), i(0) {}
-	intptr_t word() { return i < n ? a[i++] : 0; }
-	/** a far pointer: merged (value >= 0x10000) or the two words offset, segment */
-	intptr_t ptr() {
-		intptr_t v = word();
-		if ((uint64_t)v >= 0x10000 || i >= n)
-			return v;
-		intptr_t hiw = word();
-		return (intptr_t)(((uint32_t)(hiw & 0xFFFF) << 16) | (uint32_t)(v & 0xFFFF));
-	}
-	/** a 32-bit value: merged or two words (low, high) */
-	intptr_t dword() {
-		intptr_t v = word();
-		if ((uint64_t)v >= 0x10000 || i >= n)
-			return v;
-		intptr_t hiw = word();
-		return (intptr_t)(((uint32_t)(hiw & 0xFFFF) << 16) | (uint32_t)(v & 0xFFFF));
-	}
-};
 
 static Common::GameFiles g_files;
 static std::string g_gameFolder;
@@ -50,16 +28,32 @@ struct OpenFile {
 	std::string name;
 };
 static std::vector<OpenFile> g_open(1);       // slot 0 unused
-static const uint32_t kFileSeg = 0xFFF0;      // FILE pointers: kFileSeg << 16 | slot
+/* Open files are entries of the C library's FILE table _iob (12 bytes each from DS:0x3554, entries 5..19 for files the program opens). The generated
+ * code keeps a FILE far pointer in two words and sometimes loses the segment, so the offset alone identifies the file. */
+static const uint32_t kIobOffset = 0x3554, kIobSize = 12;
+static const size_t kFirstSlot = 5, kNumSlots = 20;
 
 static intptr_t fileHandle(size_t slot) {
-	return (intptr_t)((kFileSeg << 16) | (uint32_t)slot);
+	uint32_t off = kIobOffset + (uint32_t)slot * kIobSize;
+	::memset(&g_mem[(uint32_t)kDataSeg * 16 + off], 0, kIobSize);
+	return farPtr(kDataSeg, (intptr_t)off);
 }
 static OpenFile *fileOf(intptr_t p) {
-	if (((p >> 16) & 0xFFFF) != kFileSeg)
+	uint32_t off = (uint32_t)(p & 0xFFFF);
+	if (off < kIobOffset || (off - kIobOffset) % kIobSize)
 		return 0;
-	size_t slot = (size_t)(p & 0xFFFF);
-	return slot > 0 && slot < g_open.size() && g_open[slot].used ? &g_open[slot] : 0;
+	size_t slot = (off - kIobOffset) / kIobSize;
+	return slot >= kFirstSlot && slot < kNumSlots && slot < g_open.size() && g_open[slot].used ? &g_open[slot] : 0;
+}
+static intptr_t addFile(const OpenFile &f) {
+	if (g_open.size() < kNumSlots)
+		g_open.resize(kNumSlots);
+	for (size_t i = kFirstSlot; i < kNumSlots; i++)
+		if (!g_open[i].used) {
+			g_open[i] = f;
+			return fileHandle(i);
+		}
+	return 0;
 }
 static std::string cstr(intptr_t p) {
 	return p ? std::string((const char *)resolve(p)) : std::string();
@@ -77,13 +71,15 @@ static intptr_t io_fopen(const intptr_t *a, int n) {
 		if (!g_files.load(name, f.data))
 			return 0;
 	}
-	for (size_t i = 1; i < g_open.size(); i++)
-		if (!g_open[i].used) {
-			g_open[i] = f;
-			return fileHandle(i);
-		}
-	g_open.push_back(f);
-	return fileHandle(g_open.size() - 1);
+	return addFile(f);
+}
+/** __filbuf(FILE far *): getc found the buffer empty: return the next byte or -1 */
+static intptr_t io_filbuf(const intptr_t *a, int n) {
+	ArgCursor c(a, n);
+	OpenFile *f = fileOf(c.ptr());
+	if (!f || f->pos >= f->data.size())
+		return 0xFFFF;
+	return f->data[f->pos++];
 }
 static intptr_t io_fclose(const intptr_t *a, int n) {
 	ArgCursor c(a, n);
@@ -146,6 +142,112 @@ static intptr_t io_ftell(const intptr_t *a, int n) {
 	ArgCursor c(a, n);
 	OpenFile *f = fileOf(c.ptr());
 	return f ? (intptr_t)f->pos : -1;
+}
+
+static intptr_t io_fputc(const intptr_t *a, int n) {
+	ArgCursor c(a, n);
+	intptr_t ch = c.word();
+	OpenFile *f = fileOf(c.ptr());
+	if (!f)
+		return -1;
+	if (f->pos >= f->data.size())
+		f->data.resize(f->pos + 1);
+	f->data[f->pos++] = (byte)ch;
+	return ch & 0xFF;
+}
+static intptr_t io_fgetc(const intptr_t *a, int n) {
+	ArgCursor c(a, n);
+	OpenFile *f = fileOf(c.ptr());
+	if (!f || f->pos >= f->data.size())
+		return -1;
+	return f->data[f->pos++];
+}
+
+/* low level handles (_open / _read / _close / _lseek): small integers mapped to the same file table */
+static const int kFdBase = 5;
+static OpenFile *fdOf(intptr_t fd) {
+	size_t slot = (size_t)(fd & 0xFFFF) - kFdBase;
+	return slot > 0 && slot < g_open.size() && g_open[slot].used ? &g_open[slot] : 0;
+}
+static intptr_t io_open(const intptr_t *a, int n) {
+	ArgCursor c(a, n);
+	intptr_t name = c.ptr();
+	intptr_t flags = c.word();
+	intptr_t args[3];
+	args[0] = name;
+	static const char *modeR = "rb", *modeW = "wb";
+	(void)modeR;
+	(void)modeW;
+	OpenFile f;
+	f.used = true;
+	f.pos = 0;
+	f.name = cstr(name);
+	f.writing = (flags & 3) != 0;
+	if (!f.writing && !g_files.load(f.name, f.data))
+		return -1;
+	(void)args;
+	for (size_t i = 1; i < g_open.size(); i++)
+		if (!g_open[i].used) {
+			g_open[i] = f;
+			return (intptr_t)(i + kFdBase);
+		}
+	g_open.push_back(f);
+	return (intptr_t)(g_open.size() - 1 + kFdBase);
+}
+static intptr_t io_close(const intptr_t *a, int) {
+	OpenFile *f = fdOf(a[0]);
+	if (!f)
+		return -1;
+	if (f->writing)
+		g_files.save(f->name, f->data);
+	f->used = false;
+	f->data.clear();
+	return 0;
+}
+static intptr_t io_read(const intptr_t *a, int n) {
+	ArgCursor c(a, n);
+	OpenFile *f = fdOf(c.word());
+	intptr_t buf = c.ptr();
+	size_t want = (size_t)(c.word() & 0xFFFF);
+	if (!f)
+		return -1;
+	size_t have = f->pos < f->data.size() ? f->data.size() - f->pos : 0;
+	size_t got = want < have ? want : have;
+	if (got)
+		::memcpy(resolve(buf), &f->data[f->pos], got);
+	f->pos += got;
+	return (intptr_t)got;
+}
+static intptr_t io_write(const intptr_t *a, int n) {
+	ArgCursor c(a, n);
+	intptr_t fd = c.word();
+	intptr_t buf = c.ptr();
+	size_t len = (size_t)(c.word() & 0xFFFF);
+	if (fd == 1 || fd == 2) {
+		hostOutput().append((const char *)resolve(buf), len);
+		return (intptr_t)len;
+	}
+	OpenFile *f = fdOf(fd);
+	if (!f)
+		return -1;
+	if (f->pos + len > f->data.size())
+		f->data.resize(f->pos + len);
+	::memcpy(&f->data[f->pos], resolve(buf), len);
+	f->pos += len;
+	return (intptr_t)len;
+}
+static intptr_t io_lseek(const intptr_t *a, int n) {
+	ArgCursor c(a, n);
+	OpenFile *f = fdOf(c.word());
+	intptr_t off = c.dword(), whence = c.word();
+	if (!f)
+		return -1;
+	long base = whence == 1 ? (long)f->pos : whence == 2 ? (long)f->data.size() : 0;
+	long at = base + (long)(int32_t)off;
+	if (at < 0)
+		return -1;
+	f->pos = (size_t)at;
+	return (intptr_t)at;
 }
 
 static intptr_t io_strlen(const intptr_t *a, int n) {
@@ -340,7 +442,19 @@ void installIO() {
 	registerHost("__dos_setvect", io_fixed_zero);
 	registerHost("_fopen", io_fopen);
 	registerHost("_fclose", io_fclose);
+	registerHost("__filbuf", io_filbuf);
 	registerHost("_fread", io_fread);
+	registerHost("fread", io_fread);
+	registerHost("_fputc", io_fputc);
+	registerHost("_fgetc", io_fgetc);
+	registerHost("fseek", io_fseek);
+	registerHost("fsetpos", io_fseek);
+	registerHost("_fflush", io_fixed_zero);
+	registerHost("_open", io_open);
+	registerHost("_close", io_close);
+	registerHost("_read", io_read);
+	registerHost("_write", io_write);
+	registerHost("_lseek", io_lseek);
 	registerHost("_fwrite", io_fwrite);
 	registerHost("_fseek", io_fseek);
 	registerHost("_ftell", io_ftell);

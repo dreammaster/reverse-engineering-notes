@@ -107,6 +107,12 @@ def convert(fname, text):
     body = re.sub(r"\b(var_[0-9A-F]+)_\+2\b", r"\1_hi", body)
     body = re.sub(r"\b(arg_[0-9A-F]+x*)_\+2\b", r"\1_hi", body)
     body = re.sub(r"\b((?:byte|word|dword|unk|off|seg)_[0-9A-Fa-f]+|_[A-Za-z]\w*)_\+2\b", r"\1_hi", body)
+    # `var_A = r0_1;` stores both words of a call result (dx:ax) into the dword var_A / var_A+2 (the decompiler merged the two stores)
+    def two_words(m):
+        if ("hi(%s)" % m.group(3)) in body:
+            return "%s%s = %s;%s%s%s_hi = hi(%s);" % (m.group(1), m.group(2), m.group(3), NL, m.group(1), m.group(2), m.group(3))
+        return m.group(0)
+    body = re.sub(r"^([ 	]*)(var_[0-9A-F]+) = (r[0-9]+_[0-9]+);$", two_words, body, flags=re.M)
     decl, frame = local_decls(fname, body)
     pre = []
     for a in sorted(set(re.findall(r"\b(arg_[0-9A-F]+x*)(?:_hi)?\b", body))):
@@ -124,9 +130,6 @@ def convert(fname, text):
     pre += [TAB + "Frame frame(%d); const uint32_t bp = frame.bp; (void)bp;" % ((frame + 3) & ~1)]
     pre += [TAB + d for d in decl]
     body = body.replace("g.exeText(", "exeText(")
-    # a far pointer argument of the host's TextWindow_add is printed as two words `offset, SEG(name)`: pass it as one far pointer
-    body = re.sub(r"TextWindow_add\(([^(),]+), SEG\((\w+)\)", r"TextWindow_add(FAR(SEG(\2), \1)", body)
-    body = body.replace("TextWindow_add(DSEG(", "TextWindow_add(DSEGFAR(")
     for k, v in RENAME.items():
         body = re.sub(r"%s" % k, v, body)
     body = re.sub(r"\bTextRef (p[0-9]+_\w+(?:, p[0-9]+_\w+)*);", r"intptr_t \1;", body)

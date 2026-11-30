@@ -118,3 +118,13 @@ The main loop (`main`, 949..2451 of gatemain.asm) is: startup (`gatemain_start`)
 2. write `Engine::start()` (the part of `gatemain_start` that matters) and the game loop by hand around the generated parser and handlers;
 3. restore a savegame into the image (`SaveGame` + the table addresses) to start from a milestone;
 4. compare the transcript with the oracle command by command.
+
+## Status of the startup run (2026-11-30, late)
+
+`gw_run <gatemain_decoded.exe> start` (env: `GW_GAME` game folder, `GW_STRINGS` string file, `GW_KEYS` command script, `GW_MAXCALLS` host call limit) runs the
+original's `gatemain_start` on the generated code: memory manager, graphics init (stubbed to succeed), file loads and the title screen text run; the
+host layer has the C library's file functions (a FILE structure per open file at 0x10F000 so the generated getc/`__filbuf` path works), keyboard from the
+script, printf/TextWindow_add formatting and DOS memory (one 128 KB heap at 0xE8000). Memory map of the image: original program 0x10000..0xD5D30, stack
+0xE0000..0xE7FFF, heap 0xE8000..0x107FFF, argv 0x10810, message text cache 0x109000..0x10EFFF, FILE structures 0x10F000. Addresses above 1 MB are far
+pointers with segment 0xFFFF (see `farPtrFromLinear`). Build output goes to `c:\dev\legend	emp\gwgen` (git-ignored and whitelisted for the virus scanner).
+Debugging a hang: start the exe in the background and `gdb -p <pid> -batch -ex "thread 1" -ex "bt 14"` shows the generated function it is in.

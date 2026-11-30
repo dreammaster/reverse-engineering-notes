@@ -36,12 +36,18 @@ inline uint8_t *resolve(intptr_t p) {
 	return at(kDataSeg * 16u + (uint32_t)p);
 }
 inline intptr_t farPtr(uint16_t seg, intptr_t off) { return (intptr_t)(((uint32_t)seg << 16) | (uint16_t)off); }
+/** far pointer to a linear address; above 1 MB the segment stays 0xFFFF and the offset carries the rest (real mode style wrap) */
+inline intptr_t farPtrFromLinear(uint32_t ea) {
+	if (ea >= 0x100000)
+		return farPtr(0xFFFF, (intptr_t)(ea - 0xFFFF0));
+	return farPtr((uint16_t)(ea >> 4), (intptr_t)(ea & 15));
+}
 /** address of a data symbol as a pointer value (offset in the data segment when it lies in it, otherwise a far pointer) */
 inline intptr_t pointerTo(uint32_t ea) {
 	uint32_t ds = kDataSeg * 16u;
 	if (ea >= ds && ea < ds + 0x10000)
 		return farPtr(kDataSeg, (intptr_t)(ea - ds));
-	return farPtr((uint16_t)(ea >> 4), ea & 15);
+	return farPtrFromLinear(ea);
 }
 
 /** a data symbol: an lvalue of type T at a fixed address of the image; converts to its offset when used as the offset of memNN(seg, off) */
@@ -50,7 +56,7 @@ template <class T> struct Var {
 	explicit Var(uint32_t a) : ea(a) {}
 	operator T &() const { return *reinterpret_cast<T *>(&g_mem[ea]); }
 	T &operator=(T v) const { return *reinterpret_cast<T *>(&g_mem[ea]) = v; }
-	intptr_t operator&() const { return pointerTo(ea); }
+	intptr_t operator&() const { uint32_t ds = kDataSeg * 16u; return (intptr_t)(ea >= ds && ea < ds + 0x10000 ? ea - ds : (ea & 15)); }
 	void setHi(uint16_t v) const { *reinterpret_cast<uint16_t *>(&g_mem[ea + 2]) = v; }
 	void setLo(uint16_t v) const { *reinterpret_cast<uint16_t *>(&g_mem[ea]) = v; }
 };
@@ -61,18 +67,21 @@ template <class T> struct Loc {
 	explicit Loc(uint32_t a) : ea(a) {}
 	operator T &() const { return *reinterpret_cast<T *>(&g_mem[ea]); }
 	T &operator=(T v) const { return *reinterpret_cast<T *>(&g_mem[ea]) = v; }
-	intptr_t operator&() const { return kStackTag | (intptr_t)(ea - kStackBase); }
+	intptr_t operator&() const { return (intptr_t)(ea - kStackBase); }      // offset in the stack segment (the generated code passes SEG_SS as the next word)
 	void setHi(uint16_t v) const { *reinterpret_cast<uint16_t *>(&g_mem[ea + 2]) = v; }
 	void setLo(uint16_t v) const { *reinterpret_cast<uint16_t *>(&g_mem[ea]) = v; }
 };
+
+/** the 32 bits at a stack variable (a far pointer kept in two words) */
+template <class T> inline intptr_t loc32(const Loc<T> &l) { return (intptr_t) * reinterpret_cast<uint32_t *>(&g_mem[l.ea]); }
 
 /** the stack frame of one function call */
 struct Frame {
 	uint32_t saved, bp;
 	explicit Frame(uint32_t bytes) : saved(g_sp) {
 		g_sp -= bytes;
-		bp = kStackBase + g_sp;
-		memset(&g_mem[bp], 0, bytes);
+		bp = kStackBase + g_sp + bytes;      // locals are at negative offsets from bp, like in the original
+		memset(&g_mem[bp - bytes], 0, bytes);
 	}
 	~Frame() { g_sp = saved; }
 };
@@ -97,7 +106,7 @@ inline intptr_t exeText(intptr_t seg, intptr_t off) { return (intptr_t)*reinterp
 static const uint32_t SEG_SS = kStackBase >> 4;
 static const uint32_t SEG_CS = 0;
 
-inline intptr_t DSEG(uint32_t off) { return farPtr(kDataSeg, (intptr_t)(off & 0xFFFF)); }
+inline intptr_t DSEG(uint32_t off) { return (intptr_t)(off & 0xFFFF); }
 inline intptr_t DSEGFAR(uint32_t off) { return farPtr(kDataSeg, (intptr_t)(off & 0xFFFF)); }
 #define SEG(name) SEG_##name
 inline intptr_t FAR(uint32_t seg, intptr_t off) { return farPtr((uint16_t)seg, off); }
@@ -111,6 +120,8 @@ inline intptr_t TextRef(std::nullptr_t) { return 0; }
 inline intptr_t TextRef(intptr_t a, intptr_t b) { return farPtr((uint16_t)b, a); }
 
 inline void *memcpy(intptr_t dst, intptr_t src, intptr_t n) { return ::memcpy(resolve(dst), resolve(src), (size_t)n); }
+inline void *memcpy(intptr_t dlo, intptr_t dhi, intptr_t slo, intptr_t shi, intptr_t n) { return ::memcpy(resolve(farPtr((uint16_t)dhi, dlo)), resolve(farPtr((uint16_t)shi, slo)), (size_t)n); }
+inline void *memset(intptr_t lo, intptr_t hi, int v, intptr_t n) { return ::memset(resolve(farPtr((uint16_t)hi, lo)), v, (size_t)n); }
 inline void *memset(intptr_t dst, int v, intptr_t n) { return ::memset(resolve(dst), v, (size_t)n); }
 
 /** functions of the original that are not generated (DOS, BIOS, hardware, the C library ...): implemented by the host */

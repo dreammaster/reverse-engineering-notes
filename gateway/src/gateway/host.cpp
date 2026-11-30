@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <map>
 
+#include "gateway/args.h"
 #include "gateway/rt.h"
 #include "segments.inc"
 #include "symbols.inc"
@@ -44,7 +45,7 @@ void setHostTrace(bool on) {
 }
 
 static unsigned long g_calls = 0;
-static unsigned long g_traceLeft = 400;
+static unsigned long g_traceLeft = getenv("GW_TRACE_LINES") ? strtoul(getenv("GW_TRACE_LINES"), 0, 10) : 400;
 intptr_t hostCall(const char *name, const intptr_t *args, int nargs) {
 	static unsigned long limit = getenv("GW_MAXCALLS") ? strtoul(getenv("GW_MAXCALLS"), 0, 10) : 5000000UL;
 	if (++g_calls > limit) {
@@ -62,8 +63,12 @@ intptr_t hostCall(const char *name, const intptr_t *args, int nargs) {
 			fprintf(stderr, "[host] unimplemented: %s (%d args)\n", name, nargs);
 		return 0;
 	}
-	if (g_trace)
-		fprintf(stderr, "[host] %s(%d args)\n", name, nargs);
+	if (g_trace) {
+		fprintf(stderr, "[host] %s(", name);
+		for (int i = 0; i < nargs && i < 8; i++)
+			fprintf(stderr, "%s%llx", i ? ", " : "", (unsigned long long)args[i]);
+		fprintf(stderr, ")\n");
+	}
 	return it->second(args, nargs);
 }
 
@@ -146,10 +151,9 @@ static std::string textOf(intptr_t v) {
 	return std::string((const char *)resolve(v));
 }
 
-/** TextWindow_add(text, args...) (0x29A29): printf style formatting of a message id / far string; the arguments are the stack words that follow */
-static intptr_t host_TextWindow_add(const intptr_t *a, int n) {
-	std::string fmt = textOf(a[0]), out;
-	int next = 1;
+/** printf style formatting of `fmt` with the argument words that follow (a `%s` takes two words: a far pointer or a message id; `%ld` two words) */
+static std::string formatText(const std::string &fmt, ArgCursor &c) {
+	std::string out;
 	for (size_t i = 0; i < fmt.size(); i++) {
 		if (fmt[i] != '%') {
 			out += fmt[i];
@@ -166,64 +170,66 @@ static intptr_t host_TextWindow_add(const intptr_t *a, int n) {
 			while (i < fmt.size() && isdigit((unsigned char)fmt[i]))
 				spec += fmt[i++];
 		}
-		bool longArg = false;
+		bool longArg = false, nearArg = false;
 		while (i < fmt.size() && strchr("hlLFN", fmt[i])) {
 			if (fmt[i] == 'l' || fmt[i] == 'L')
 				longArg = true;
+			if (fmt[i] == 'N')
+				nearArg = true;
 			i++;
 		}
 		if (i >= fmt.size())
 			break;
-		char c = fmt[i];
+		char conv = fmt[i];
 		char buf[256];
-		intptr_t v = next < n ? a[next] : 0;
-		switch (c) {
+		switch (conv) {
 		case '%':
 			out += '%';
 			break;
 		case 'd':
-		case 'i':
-			next++;
-			snprintf(buf, sizeof buf, (spec + (longArg ? "ld" : "d")).c_str(), longArg ? (long)(int32_t)v : (long)(int16_t)v);
+		case 'i': {
+			intptr_t v = longArg ? c.dword() : c.word();
+			snprintf(buf, sizeof buf, (spec + "ld").c_str(), longArg ? (long)(int32_t)v : (long)(int16_t)v);
 			out += buf;
 			break;
+		}
 		case 'u':
 		case 'x':
 		case 'X':
-		case 'o':
-			next++;
-			snprintf(buf, sizeof buf, (spec + "l" + c).c_str(), longArg ? (unsigned long)(uint32_t)v : (unsigned long)(uint16_t)v);
+		case 'o': {
+			intptr_t v = longArg ? c.dword() : c.word();
+			snprintf(buf, sizeof buf, (spec + "l" + conv).c_str(), longArg ? (unsigned long)(uint32_t)v : (unsigned long)(uint16_t)v);
 			out += buf;
 			break;
+		}
 		case 'c':
-			next++;
-			out += (char)v;
+			out += (char)c.word();
 			break;
 		case 's': {
-			intptr_t p = v;
-			if ((uint64_t)v < 0x10000 && next + 1 < n) {      // the two words of a far pointer, offset first
-				p = (intptr_t)(((uint32_t)(a[next + 1] & 0xFFFF) << 16) | (uint32_t)(v & 0xFFFF));
-				next++;
-			}
-			next++;
-			std::string s = textOf(p);
+			std::string t = textOf(nearArg ? farPtr(kDataSeg, c.word()) : c.ptr());
 			snprintf(buf, sizeof buf, (spec + "s").c_str(), "");
-			out += s;
+			out += t;
 			break;
 		}
 		default:
-			out += spec + c;
+			out += spec + conv;
 		}
 	}
-	g_out += out;
+	return out;
+}
+
+/** TextWindow_add(text, args...) (0x29A29): text is a message id or a far string, then the format arguments */
+static intptr_t host_TextWindow_add(const intptr_t *a, int n) {
+	ArgCursor c(a, n);
+	std::string fmt = textOf(c.ptr());
+	g_out += formatText(fmt, c);
 	return 0;
 }
 
-/** get_message(id or far pointer): the text as a far pointer; message ids are decoded into a cache area of the image */
+/** get_message(id or far pointer): the text as a far pointer (returned as dx:ax); message ids are decoded into a cache area of the image */
 static intptr_t host_get_message(const intptr_t *a, int n) {
-	intptr_t v = a[0];
-	if (n >= 2 && (uint64_t)v < 0x10000)
-		v = (intptr_t)(((uint32_t)(a[1] & 0xFFFF) << 16) | (uint32_t)(v & 0xFFFF));
+	ArgCursor c(a, n);
+	intptr_t v = c.ptr();
 	uint32_t hiw = ((uint32_t)(v >> 16)) & 0xFFFF;
 	if (!(hiw >= 0xF000 && hiw <= 0xF0FF))
 		return v;
@@ -233,7 +239,7 @@ static intptr_t host_get_message(const intptr_t *a, int n) {
 	if (cacheAt + s.size() + 1 > size)
 		cacheAt = 0;
 	::memcpy(&g_mem[base + cacheAt], s.c_str(), s.size() + 1);
-	intptr_t p = farPtr((uint16_t)((base + cacheAt) >> 4), (intptr_t)((base + cacheAt) & 15));
+	intptr_t p = farPtrFromLinear(base + cacheAt);
 	cacheAt += (uint32_t)s.size() + 1;
 	return p;
 }
@@ -241,22 +247,101 @@ static intptr_t host_get_message(const intptr_t *a, int n) {
 /* DOS memory: one heap block of 128 KB at 0xE8000..0x107FFF, handed out in paragraphs */
 static uint32_t g_heapNext = 0xE8000;
 static intptr_t host_get_max_memory(const intptr_t *, int) {
-	return 0x20000;
+	// (the generated init_memory subtracts 0x800 with a borrow tested on the low word: keep the low word above 0x800)
+	return 0x1F000;
 }
 static intptr_t host_allocate_mem(const intptr_t *a, int n) {
-	uint32_t size = (uint32_t)(a[0] & 0xFFFF) | (n > 1 ? ((uint32_t)(a[1] & 0xFFFF) << 16) : 0);
+	ArgCursor c(a, n);
+	uint32_t size = (uint32_t)c.dword();
 	uint32_t at = g_heapNext;
 	if (at + size > 0x108000)
 		return 0;
 	g_heapNext = (at + size + 15) & ~15u;
-	return farPtr((uint16_t)(at >> 4), (intptr_t)(at & 15));
+	return farPtrFromLinear(at);
+}
+/** the original's handle manager is replaced by a bump allocator over the heap: a fixed handle is a pointer to the block, a movable handle a pointer to a
+ * 4-byte master slot that holds the block's pointer (the generated code reads `*handle` directly); nothing is ever freed */
+static uint32_t heapAlloc(uint32_t bytes) {
+	bytes = (bytes + 15) & ~15u;
+	if (bytes == 0)
+		bytes = 16;
+	if (g_heapNext + bytes > 0x108000)
+		return 0;
+	uint32_t at = g_heapNext;
+	g_heapNext += bytes;
+	::memset(&g_mem[at], 0, bytes);
+	return at;
+}
+static intptr_t host_new_fixed_handle(const intptr_t *a, int) {
+	uint32_t at = heapAlloc((uint32_t)(a[0] & 0xFFFF));
+	return at ? farPtrFromLinear(at) : 0;
+}
+static intptr_t host_new_handle(const intptr_t *a, int) {
+	uint32_t block = heapAlloc((uint32_t)(a[0] & 0xFFFF)), slot = heapAlloc(4);
+	if (!block || !slot)
+		return 0;
+	intptr_t p = farPtrFromLinear(block);
+	::memcpy(&g_mem[slot], &p, 0);
+	g_mem[slot] = (byte)(p & 0xFF);
+	g_mem[slot + 1] = (byte)((p >> 8) & 0xFF);
+	g_mem[slot + 2] = (byte)((p >> 16) & 0xFF);
+	g_mem[slot + 3] = (byte)((p >> 24) & 0xFF);
+	return farPtrFromLinear(slot);
+}
+static intptr_t host_lock_handle(const intptr_t *a, int n) {
+	ArgCursor c(a, n);
+	uint32_t slot = (uint32_t)((c.ptr() >> 16) & 0xFFFF) * 16 + (uint32_t)(a[0] & 0xFFFF);
+	return (intptr_t)(g_mem[slot] | (g_mem[slot + 1] << 8) | (g_mem[slot + 2] << 16) | ((uint32_t)g_mem[slot + 3] << 24));
+}
+static intptr_t host_free_block(const intptr_t *, int) {
+	return (intptr_t)(0x108000 - g_heapNext);
+}
+static intptr_t host_return_zero(const intptr_t *, int) {
+	return 0;
 }
 static intptr_t host_return_one(const intptr_t *, int) {
 	return 1;
 }
 
+/** sprintf(buffer, format, args...): both pointers far; returns the length */
+static intptr_t host_sprintf(const intptr_t *a, int n) {
+	ArgCursor c(a, n);
+	intptr_t dst = c.ptr();
+	std::string fmt = textOf(c.ptr());
+	std::string t = formatText(fmt, c);
+	::memcpy(resolve(dst), t.c_str(), t.size() + 1);
+	return (intptr_t)t.size();
+}
+
+/** printf(format, args...): the format is a far pointer; formatted like TextWindow_add into the output */
+static intptr_t host_printf(const intptr_t *a, int n) {
+	ArgCursor c(a, n);
+	std::string fmt = textOf(c.ptr());
+	std::string t = formatText(fmt, c);
+	g_out += t;
+	if (g_trace)
+		fprintf(stderr, "[printf] %s", t.c_str());
+	return 0;
+}
+
 void installHost() {
+	registerHost("_printf", host_printf);
+	registerHost("_sprintf", host_sprintf);
+	registerHost("sprintf", host_sprintf);
+	registerHost("printf", host_printf);
 	registerHost("get_max_memory", host_get_max_memory);
+	registerHost("init_memory", host_return_zero);
+	registerHost("new_fixed_handle", host_new_fixed_handle);
+	registerHost("new_fixed_handle_", host_new_fixed_handle);
+	registerHost("new_handle", host_new_handle);
+	registerHost("lock_handle", host_lock_handle);
+	registerHost("unlock_handle", host_return_zero);
+	registerHost("delete_handle", host_return_zero);
+	registerHost("get_largest_free_block_1", host_free_block);
+	registerHost("get_largest_free_block_2", host_free_block);
+	registerHost("compact_memory", host_return_zero);
+	registerHost("memmgr_info", host_return_zero);
+	registerHost("Memory_Release", host_return_zero);
 	registerHost("allocate_mem", host_allocate_mem);
 	registerHost("init_graphics", host_return_one);
 	registerHost("get_message", host_get_message);

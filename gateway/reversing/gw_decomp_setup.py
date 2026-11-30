@@ -8,6 +8,7 @@ Patches:
   * raw `[bp+8]` / `[bp-58h]` operands (IDA frame analysis gave up) are renamed to arg_N / var_N and registered as locals.
   * shifts by one and `rcl`/`rcr` (32-bit shifts as shl+rcl loops); the carry of an `add` (result below the first operand) so `add ax,..` / `adc dx,..` pairs work.
   * `[bp+si+var]` local array elements are read through the stack segment; switch default labels `def_` are renamed (see set_asm).
+  * call arguments are never merged: every word is one argument (far pointer = offset, segment).
   * a bare stack/code segment value renders as SEG_SS / SEG_CS instead of failing.
   * `repne movsw` etc. (F2 prefix on a string move, same as `rep`) is treated as `rep`.
   * `call F / pop cx` (older compiler, Gateway II): an argument cleaned up with pops of a scratch register instead of `add sp, N`; rewritten
@@ -53,16 +54,11 @@ _orig_call = decomp_exec.Evaluator.call
 
 
 def _call(self, st, stmts, x, blk):
-    near = "near ptr" in x.ops[0]
-    had_cs = near and bool(st.stack) and st.stack[-1] == CSEG
-    n0 = len(stmts)
+    """a far procedure called from its own segment: `push cs / call near ptr F`. The pushed cs is the return segment (popped by `retf`, not counted by the
+    caller's `add sp, N`), so it is removed from the pending arguments before the call is evaluated."""
+    if "near ptr" in x.ops[0] and st.stack and st.stack[-1] == CSEG:
+        st.stack.pop()
     _orig_call(self, st, stmts, x, blk)
-    if had_cs:
-        for k in range(len(stmts) - 1, n0 - 1, -1):
-            st_ = stmts[k]
-            if st_[0] == "call" and st_[3] and st_[3][0] == CSEG:
-                stmts[k] = st_[:3] + (st_[3][1:],) + st_[4:]
-                break
 
 
 decomp_exec.Evaluator.call = _call
@@ -215,6 +211,11 @@ def _R(self, e, top=True):
 
 
 decomp_out.Renderer.R = _R
+
+import decomp_emit
+
+# every 16-bit word of a call is one argument (a far pointer = offset word, segment word): Xanth merged such pairs into one value, which loses information here
+decomp_emit.pack_args = lambda args, null_ok=False: list(args)
 
 
 def set_asm(path):
