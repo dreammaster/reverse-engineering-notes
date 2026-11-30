@@ -92,3 +92,29 @@ conditional jumps whose flags come from an earlier instruction, string instructi
   handler -> indirect object prehandler and handler -> default `Parser_callActionHandler`; each step returns non-zero when it handled the command.
 * Decompiler coverage of the handlers: **686 of the 696 handler functions decompile** (310 of them with gotos); the 10 failures are `adc` on memory
   (carry chains, credit arithmetic) and one call-argument-count problem.
+
+## Generated C++ and the host layer (2026-11-30)
+
+`reversing/gen_cpp.py` turns every decompilable function (3091 of 3434 of Gateway's) into C++ in one translation unit (`functions.cpp`, 2.3 MB,
+generated into a build directory, not committed) plus `symbols.inc` (2018 data symbols), `protos.inc`, `hostfns.inc` (317 functions that are not
+generated) and `segments.inc`. `src/gateway/rt.h` is the runtime those files need:
+
+* one flat image of the original program (the relocated decoded exe loaded at paragraph 0x1000 gives exactly the database's addresses, verified), so
+  `mem16(seg, off)` is `image[seg * 16 + off]` and the savegame tables point into it;
+* data symbols are `Var<T>` objects (an lvalue at a fixed image address, also usable as the offset in `mem16(seg, symbol)`), stack variables are
+  `Loc<T>` in an emulated stack segment, pointers are integers (near = data segment offset, far = segment << 16 | offset, tagged = stack);
+* every generated function has 12 `intptr_t` parameters with default 0 (callers and callees of the decompiler output disagree on argument counts);
+* functions that are not generated (DOS, BIOS, hardware, C library, memory handles, windows) are `GW_HOSTFN` templates forwarding to `hostCall(name, args)`.
+
+Status: with `g++ -std=c++11 -fsyntax-only` the whole unit has **26 errors** (down from 14,000 at the first try); they are decompiler oddities
+(asm literals such as `802h_10C4h`, one missing label, a char*/intptr_t mismatch), not design problems.
+
+The main loop (`main`, 949..2451 of gatemain.asm) is: startup (`gatemain_start`), `show_startup`, then loop { `InputWindow_getLine` -> `Parser_parseWord`
+... -> `Parser_perform` -> `Logic_call` handlers -> `Queue_processTurn` }. `main` itself does not decompile (setjmp, `di` read before set), so the next steps are:
+
+1. implement the host layer in C++: `TextWindow_add` / `get_message` (decode the message id with `Early::Messages` and print it, the `%`-formats are the
+   original's), keyboard input from the command script, file loading (`VOCAB.DAT`, `OBJECT.DAT`, string file) into the image, memory handles, and
+   no-ops for sound / video / mouse;
+2. write `Engine::start()` (the part of `gatemain_start` that matters) and the game loop by hand around the generated parser and handlers;
+3. restore a savegame into the image (`SaveGame` + the table addresses) to start from a milestone;
+4. compare the transcript with the oracle command by command.

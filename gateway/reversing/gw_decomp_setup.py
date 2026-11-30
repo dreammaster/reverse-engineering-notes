@@ -4,6 +4,7 @@ lift_handlers.ASM at the requested .asm and adds the 8086 idioms of the Microsof
 needed. Import this module before decomp_gen / decomp_emit.
 
 Patches:
+  * decomp_gen is loaded from source with one fix: phi registers `si`/`sp` were taken for stack slots `s<N>`.
   * raw `[bp+8]` / `[bp-58h]` operands (IDA frame analysis gave up) are renamed to arg_N / var_N and registered as locals.
   * a bare stack/code segment value renders as SEG_SS / SEG_CS instead of failing.
   * `repne movsw` etc. (F2 prefix on a string move, same as `rep`) is treated as `rep`.
@@ -20,10 +21,29 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 XANTH_SCRIPTS = os.path.normpath(os.path.join(HERE, "..", "..", "xanth", "reversing", "scripts"))
 if XANTH_SCRIPTS not in sys.path:
     sys.path.insert(0, XANTH_SCRIPTS)
+import types
+
+
+def _load_patched(name, replacements):
+    """import a Xanth script module from its (unmodified) source with textual fixes applied in memory"""
+    path = os.path.join(XANTH_SCRIPTS, name + ".py")
+    src = open(path, encoding="utf-8").read()
+    for old, new in replacements:
+        assert old in src, (name, old)
+        src = src.replace(old, new)
+    mod = types.ModuleType(name)
+    mod.__file__ = path
+    sys.modules[name] = mod
+    exec(compile(src, path, "exec"), mod.__dict__)
+    return mod
+
+
 _argv = sys.argv
 sys.argv = [sys.argv[0]]
 import lift_handlers
 import decomp_exec
+# phi resolution: a register called `si` / `sp` was mistaken for the stack slot `s<N>` ("invalid literal for int()")
+decomp_gen = _load_patched("decomp_gen", [('if reg.startswith("s"):', 'if reg.startswith("s") and reg[1:].isdigit():')])
 sys.argv = _argv
 
 CSEG = ("cseg",)
@@ -84,7 +104,6 @@ decomp_exec.Evaluator.__init__ = _init
 import re
 
 import decomp
-import decomp_gen
 import decomp_out
 
 _BP = re.compile(r"\[bp([+-])([0-9A-Fa-f]+)h?\]")
