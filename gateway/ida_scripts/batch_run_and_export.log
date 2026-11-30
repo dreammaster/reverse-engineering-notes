@@ -298583,3 +298583,18 @@ DRY_RUN = False
 [*] gen_file(OFILE_IDC) returned 1
 [*] saving database to C:\dev\legend\gateway\gatemain.idb
 [*] done, exiting 0
+============================================================
+[*] batch_run_and_export starting
+[*] auto_wait (initial)
+[*] idb = C:\dev\legend\gateway\gatemain.idb
+[*] ARGV = ['C:\\dev\\legend\\gateway\\ida_scripts\\batch_run_and_export.py', 'dump_logic_tables.py', 'noexport']
+[*] reading dump_logic_tables.py
+[*] executing dump_logic_tables.py
+[*] captured stdout from target script:
+----- begin target script output -----
+wrote C:\dev\legend\gateway\ida_scripts\logic_entities.txt (1431 lines)
+----- end target script output -----
+[*] finished executing dump_logic_tables.py
+[*] auto_wait (post-script)
+[*] noexport requested -- skipping asm/idc export and save
+[*] done, exiting 0

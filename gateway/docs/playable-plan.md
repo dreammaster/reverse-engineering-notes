@@ -79,3 +79,16 @@ cs is the return segment of a far procedure called from its own segment, not an 
 - Gateway II's older compiler cleans one argument with a pop of a scratch register instead of `add sp, 2` (fixed 444 "pop from an empty stack").
 Remaining causes are partial-register writes (`mov ah, al`, `and ah, 3`, `xchg al, ah`: ~60), `carry after res`, use of `bp` as a general register,
 conditional jumps whose flags come from an earlier instruction, string instructions, `pushf`/`in`/`out` (hardware code, not needed for a port).
+
+## How the game logic is organised (2026-11-30, from `Logic_call` / `sub_12497`, `ida_scripts/dump_logic_tables.py` -> `logic_entities.txt`)
+
+* 734 entities (rooms, objects, NPCs ...), 1-based. Entity table (seg082): 6 bytes per entity, byte type 1..8 (counts: 110 / 241 / 24 / 8 / 63 / 15 / 46 / 227)
+  and a far pointer to the entity's type-specific record (these records are what the savegame stores, 26 to 36 bytes each).
+* The record holds a handler index `k` (1..696) at a type dependent offset (type 1: +0x10, 2: +0x22, 3: +0x0A, 4: +0x12, 5: +0x14, 6/8: +0x16, 7: +0x1E).
+* `Logic_call(entity, action)` calls handler `k` from two far-pointer tables (seg084 for k <= 512, seg085 above) with the action number as the only
+  argument; the handler is one compiled function per entity that switches on `action` (1 = before-prehandler of the first object, 2 = the room's
+  own handler, 3/4 = direct object ..., 5/6 = indirect object ..., see `Parser_perform`). So the whole game is 696 handler functions plus helpers.
+* `Parser_perform(verb, object1, object2)` runs the chain: previous-room prehandler -> room handler -> verb handler -> direct object prehandler and
+  handler -> indirect object prehandler and handler -> default `Parser_callActionHandler`; each step returns non-zero when it handled the command.
+* Decompiler coverage of the handlers: **686 of the 696 handler functions decompile** (310 of them with gotos); the 10 failures are `adc` on memory
+  (carry chains, credit arithmetic) and one call-argument-count problem.
