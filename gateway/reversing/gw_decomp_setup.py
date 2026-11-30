@@ -4,6 +4,9 @@ lift_handlers.ASM at the requested .asm and adds the 8086 idioms of the Microsof
 needed. Import this module before decomp_gen / decomp_emit.
 
 Patches:
+  * raw `[bp+8]` / `[bp-58h]` operands (IDA frame analysis gave up) are renamed to arg_N / var_N and registered as locals.
+  * a bare stack/code segment value renders as SEG_SS / SEG_CS instead of failing.
+  * `repne movsw` etc. (F2 prefix on a string move, same as `rep`) is treated as `rep`.
   * `call F / pop cx` (older compiler, Gateway II): an argument cleaned up with pops of a scratch register instead of `add sp, N`; rewritten
     to `add sp, 2k` before evaluation.
   * `push cs / call near ptr F` (a far procedure called from its own segment): the pushed cs is the return segment, not an argument; it is
@@ -52,6 +55,9 @@ def _normalise_pops(insns):
         return
     _normalised.add(id(insns))
     n = len(insns)
+    for x in insns:      # the compiler's `rep movs/stos/lods` is F2 (printed `repne` by IDA) as often as F3: same meaning for these instructions
+        if x.pfx in ("repne", "repnz") and x.mn in ("movsb", "movsw", "stosb", "stosw", "lodsb", "lodsw"):
+            x.pfx = "rep"
     i = 0
     while i < n - 1:
         if insns[i].mn == "call":
@@ -73,6 +79,56 @@ def _init(self, func, insns, labels, locs, tables, entry_insn):
 
 
 decomp_exec.Evaluator.__init__ = _init
+
+
+import re
+
+import decomp
+import decomp_gen
+import decomp_out
+
+_BP = re.compile(r"\[bp([+-])([0-9A-Fa-f]+)h?\]")
+_orig_ctx_init = decomp_gen.Ctx.__init__
+
+
+def _ctx_init(self):
+    """IDA sometimes leaves stack accesses as raw `[bp+8]` / `[bp-58h]` (it gave up on the frame): name them after their offset (arg_N / var_N, same
+    scheme as IDA) and register them as locals of the function, reusing a declared local that has the same offset."""
+    _orig_ctx_init(self)
+    for x in self.insns:
+        if not x.proc:
+            continue
+        locs = self.locs.setdefault(x.proc, {})
+        byoff = {v[1]: k for k, v in locs.items()}
+        new = []
+        for t in x.ops:
+            def sub(m):
+                off = int(m.group(2), 16) * (-1 if m.group(1) == "-" else 1)
+                nm = byoff.get(off)
+                if nm is None:
+                    nm = ("arg_%X" % (off - 6)) if off >= 6 else ("var_%X" % (-off))
+                    while nm in locs:
+                        nm += "x"
+                    locs[nm] = (2, off, None)
+                    byoff[off] = nm
+                return "[bp+%s]" % nm
+            new.append(_BP.sub(sub, t))
+        x.ops = new
+
+
+decomp_gen.Ctx.__init__ = _ctx_init
+
+_orig_R = decomp_out.Renderer.R
+
+
+def _R(self, e, top=True):
+    """a bare stack / code segment value (e.g. `push ss` for a pointer whose offset is not a plain local address) renders as a symbol"""
+    if isinstance(e, tuple) and e and e[0] in ("sseg", "cseg"):
+        return "SEG_" + e[0][:2].upper()
+    return _orig_R(self, e, top)
+
+
+decomp_out.Renderer.R = _R
 
 
 def set_asm(path):
