@@ -21,6 +21,7 @@ add_library(legend STATIC
 # early/: shared code of the Early engine generation (Gateway, Gateway II, later Spellcasting / Timequest / Eric); header-only for now
 add_library(gateway_engine STATIC
 	gateway/savegame.cpp
+	early/vocab.cpp
 )
 
 add_executable(gw_strings tools/gw_strings.cpp)
@@ -28,3 +29,6 @@ target_link_libraries(gw_strings legend)
 
 add_executable(gw_savedump tools/gw_savedump.cpp)
 target_link_libraries(gw_savedump gateway_engine legend)
+
+add_executable(gw_vocab tools/gw_vocab.cpp)
+target_link_libraries(gw_vocab gateway_engine legend)

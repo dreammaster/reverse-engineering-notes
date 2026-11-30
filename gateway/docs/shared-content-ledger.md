@@ -12,15 +12,16 @@ component is compared against another game. "Verified" means checked on real dat
 | Huffman string coding with phrase table (`*STR.DAT`) | verified (2026-11-30) | verified (2026-11-30) | verified (existing `Legend::MessageFile`) | same decoder reported | shared by all; block-size width differs (u16 in Gateway, u32 in the others) - `Common` or `Later`+adapter |
 | Message id scheme | `(section<<10)\|index` | same | `0xF0BBIIII` | ? | **Early**: sections/index; **Later**: 0xF0BBIIII |
 | Picture codec | LZ77+Huffman hybrid, per-video-mode blits | not checked | DCL | LHA -lh4- | different by generation (Early vs Later) |
-| Savegame | header + 734 entity records + 261 fields + queue, verified | same mechanism (`synchronize_save` / `save_game` / `prompt_for_filename`, table driven, `_queueCount` queue) but different layout: entity table, a field table, then 5 extra fixed blobs (2026-11-30, from the disassembly; not yet decoded) | own format (xanth saved regions) | ? | per game; the *mechanism* (table driven field list) may be Early-shared |
+| Savegame | header + 734 entity records + 261 fields + 2 extra bytes + queue, verified on a real save | same mechanism, different tables: 521 entity records + 295 fields + 10 extra bytes + queue, verified byte for byte on a real save (2026-11-30) | own format (xanth saved regions) | ? | per game; the *mechanism* (table driven field list) may be Early-shared |
 | Transcript command (`SCRIPT`) | present | not checked | ? | ? | likely **Early** (parser games) |
-| Parser / vocabulary (`VOCAB.DAT`) | documented in `file-formats.md` | not checked | none (verb menu) | none | **Early** only |
+| Parser / vocabulary (`VOCAB.DAT`) | loader `early/vocab.cpp`: 2644 words, file consumed exactly | same loader: 2028 words, consumed exactly (2026-11-30) | none (verb menu) | none | **Early** only, identical format in both games |
+| Object names (`OBJECT.DAT`) | u16 length + NUL separated names, exact size match | same format (5551 bytes), exact size match | ? | ? | **Early** (`early/objectnames.h`) |
 | Game logic | compiled 8086 per entity, handler table | not checked | object handlers + conversations | ? | game specific |
 | Fonts (`*.FNT`), regions (`*.RGN`), sound/music | documented for Gateway | not checked | Xanth code exists (`xanth/src/legend`) | ? | to compare |
 
 Open comparisons, in order of value: (1) Gateway II code via a flattened HOME exe + IDB and BinDiff against `gatemain.idb`, which will settle
 how much of the Early engine is identical; (2) fonts and regions between Gateway and Xanth's `legend/font.cpp`, `rgn.cpp`;
-(3) the savegame mechanism in Gateway II.
+(3) fonts, regions, pictures in Gateway II.
 
 ## Result of the first BinDiff comparison (2026-11-30)
 
