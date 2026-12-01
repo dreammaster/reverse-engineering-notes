@@ -286,6 +286,15 @@ def _R(self, e, top=True):
     """a bare stack / code segment value (e.g. `push ss` for a pointer whose offset is not a plain local address) renders as a symbol"""
     if isinstance(e, tuple) and e and e[0] in ("sseg", "cseg"):
         return "SEG_" + e[0][:2].upper()
+    if isinstance(e, tuple) and len(e) == 3 and e[0] in ("lt", "ge", "le", "gt"):
+        # a signed comparison with a constant of 0x8000..0xFFFF means a negative number (`cmp ax, 0FFFFh / jl`): print it as one, `(int16)x >= 0xFFFF` is never true
+        a, b = e[1], e[2]
+        if isinstance(b, tuple) and len(b) == 2 and b[0] == "k" and 0x8000 <= b[1] <= 0xFFFF:
+            b = ("k", b[1] - 0x10000)
+        if isinstance(a, tuple) and len(a) == 2 and a[0] == "k" and 0x8000 <= a[1] <= 0xFFFF:
+            a = ("k", a[1] - 0x10000)
+        if (a, b) != (e[1], e[2]):
+            e = (e[0], a, b)
     if isinstance(e, tuple) and len(e) == 3 and e[0] == "mulhi":        # dx after `mul r16`: the high word of the 32-bit product
         return "((((uint32_t)(uint16_t)(%s) * (uint16_t)(%s)) >> 16) & 0xFFFF)" % (self.R(e[1], False), self.R(e[2], False))
     return _orig_R(self, e, top)

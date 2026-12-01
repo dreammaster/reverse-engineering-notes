@@ -68,6 +68,15 @@ template <class T> struct Loc {
 	explicit Loc(uint32_t a) : ea(a) {}
 	operator T &() const { return *reinterpret_cast<T *>(&g_mem[ea]); }
 	T &operator=(T v) const { return *reinterpret_cast<T *>(&g_mem[ea]) = v; }
+	/** assignment between stack variables copies the value (the implicit copy assignment would copy the variable's address) */
+	Loc &operator=(const Loc &o) {
+		*reinterpret_cast<T *>(&g_mem[ea]) = *reinterpret_cast<const T *>(&g_mem[o.ea]);
+		return *this;
+	}
+	template <class U> Loc &operator=(const Loc<U> &o) {
+		*reinterpret_cast<T *>(&g_mem[ea]) = (T) * reinterpret_cast<const U *>(&g_mem[o.ea]);
+		return *this;
+	}
 	intptr_t operator&() const { return (intptr_t)(ea - kStackBase); }      // offset in the stack segment (the generated code passes SEG_SS as the next word)
 	void setHi(uint16_t v) const { *reinterpret_cast<uint16_t *>(&g_mem[ea + 2]) = v; }
 	void setLo(uint16_t v) const { *reinterpret_cast<uint16_t *>(&g_mem[ea]) = v; }

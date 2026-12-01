@@ -198,6 +198,8 @@ for s in sorted(used):
         if st_ <= ea < st_ + sz_:
             segbase = st_
             break
+    if size == 4 and re.search(r"\b%s_hi\b" % re.escape(s), alltext):
+        t = "uint16_t"          # the code accesses the two words separately: the symbol itself is the low word (a 32-bit value would be passed as a whole offset)
     decls.append("static const Var<%s> %s(0x%X, 0x%X);" % (t, RENAME.get(s, s), ea, segbase))
     if re.search(r"\b%s_hi\b" % re.escape(s), alltext):
         decls.append("static const Var<uint16_t> %s_hi(0x%X);" % (s, ea + 2))

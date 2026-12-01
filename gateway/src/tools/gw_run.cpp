@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <string>
 
 #include "gateway/host.h"
 #include "gateway/image.h"
@@ -92,6 +93,101 @@ int main(int argc, char **argv) {
 	for (int i = 0; a < argc && i < 12; a++, i++)
 		v[i] = (intptr_t)strtol(argv[a], 0, 0);
 	intptr_t r = 0;
+	if (!strcmp(fn, "parse")) {
+		// debugging: run startup, put a command in the input buffer (seg126:0x2E0) and call Parser_parseWord on it a few times
+		const char *args[9] = {"GATEMAIN", "0", "258", "9", "2", "816", "1", "7", "544"};
+		uint32_t seg = 0x1081, strAt = 0x40;
+		for (int i = 0; i < 9; i++) {
+			::memcpy(GW::at(seg * 16 + strAt), args[i], strlen(args[i]) + 1);
+			GW::mem16(seg, i * 4) = (uint16_t)strAt;
+			GW::mem16(seg, i * 4 + 2) = (uint16_t)seg;
+			strAt += (uint32_t)strlen(args[i]) + 1;
+		}
+		gatemain_start(9, 0, seg);
+		{
+			uint16_t vseg = (uint16_t)(GW::at(0xD125A)[0] | (GW::at(0xD125A)[1] << 8));   // seg_D125A: paragraph of the vocabulary list
+			uint16_t count = (uint16_t)(GW::at(0xCBB20)[0] | (GW::at(0xCBB20)[1] << 8));
+			printf("vocabulary segment %04x, count %d\n", vseg, (int)count);
+			for (int i = 0; i < 4; i++) {
+				uint32_t r = ((uint32_t)vseg << 4) + 0xA * (uint32_t)i + 0x55C;
+				uint16_t lo = (uint16_t)(GW::at(r)[0] | (GW::at(r)[1] << 8)), hi = (uint16_t)(GW::at(r)[2] | (GW::at(r)[3] << 8));
+				printf("word %d at %04x:%04x = '%s'\n", i, hi, lo, (const char *)GW::at(((uint32_t)hi << 4) + lo));
+			}
+		}
+		{
+			::memcpy(GW::at(0x5B610), "look", 5);
+			printf("direct: vocab_indexOf(look) -> %d, (zebra) -> ", (int)vocab_indexOf(0xDBD0, 0x4DA4));
+			::memcpy(GW::at(0x5B610), "zebra", 6);
+			printf("%d\n", (int)vocab_indexOf(0xDBD0, 0x4DA4));
+		}
+		{
+			uint16_t vseg = (uint16_t)(GW::at(0xD125A)[0] | (GW::at(0xD125A)[1] << 8));
+			::memcpy(GW::at(0x5B610), "look", 5);
+			for (int i : {100, 1000, 1300, 1500, 2000, 2600}) {
+				uint32_t r = ((uint32_t)vseg << 4) + 0xA * (uint32_t)i + 0x55C;
+				uint16_t lo = (uint16_t)(GW::at(r)[0] | (GW::at(r)[1] << 8)), hi = (uint16_t)(GW::at(r)[2] | (GW::at(r)[3] << 8));
+				intptr_t a4[4] = {0xDBD0, 0x4DA4, lo, hi};
+				printf("word %d = '%s' strcmp(look, it) = %d\n", i, (const char *)GW::at(((uint32_t)hi << 4) + lo), (int)GW::hostCall("_strcmp", a4, 4));
+			}
+		}
+		{
+			uint16_t vseg = (uint16_t)(GW::at(0xD125A)[0] | (GW::at(0xD125A)[1] << 8));
+			int unsorted = 0;
+			std::string prev;
+			for (int i = 0; i < 2644; i++) {
+				uint32_t r = ((uint32_t)vseg << 4) + 0xA * (uint32_t)i + 0x55C;
+				uint16_t lo = (uint16_t)(GW::at(r)[0] | (GW::at(r)[1] << 8)), hi = (uint16_t)(GW::at(r)[2] | (GW::at(r)[3] << 8));
+				std::string w((const char *)GW::at(((uint32_t)hi << 4) + lo));
+				if (i && w < prev && unsorted++ < 5)
+					printf("entry %d '%s' < previous '%s'\n", i, w.c_str(), prev.c_str());
+				if (i == 1295 || i == 1537)
+					printf("flags of entry %d: %d (record bytes %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x)\n", i, (int)GW::at(r)[4], GW::at(r)[0], GW::at(r)[1], GW::at(r)[2], GW::at(r)[3], GW::at(r)[4], GW::at(r)[5], GW::at(r)[6], GW::at(r)[7], GW::at(r)[8], GW::at(r)[9]);
+				if (i >= 1290 && i <= 1297)
+					printf("entry %d = '%s'\n", i, w.c_str());
+				prev = w;
+			}
+			printf("unsorted pairs: %d\n", unsorted);
+		}
+		{
+			using namespace GW;
+			::memcpy(GW::at(0x5B610), "look", 5);
+			Frame frame(10); const uint32_t bp = frame.bp;
+			Loc<uint16_t> var_2(bp + (-2));
+			Loc<uint16_t> var_4(bp + (-4));
+			Loc<uint16_t> var_6(bp + (-6));
+			Loc<uint16_t> var_8(bp + (-8));
+			var_4 = 0;
+			var_2 = mem16(seg_D125C, word_CBB20);
+			printf("test: var_2 = %d\n", (int)(uint16_t)var_2);
+			var_8 = 0xFFFF;
+			int steps = 0;
+			while ((int16)(var_2 - var_4) >= 8 && steps++ < 20) {
+				var_6 = ((var_4 + var_2) - (sext(var_4 + var_2))) >> 1;
+				intptr_t a4[4] = {0xDBD0, 0x4DA4, mem16(seg_D125A, (0xA * var_6) + 0x55C), mem16(seg_D125A, (0xA * var_6) + 0x55E)};
+				var_8 = GW::hostCall("_strcmp", a4, 4);
+				printf("test step: lo=%d hi=%d mid=%d cmp=%d\n", (int)(uint16_t)var_4, (int)(uint16_t)var_2, (int)(uint16_t)var_6, (int)(int16)(uint16_t)var_8);
+				if ((int16)var_8 < 0) {
+					var_2 = var_6;
+					continue;
+				}
+				if ((int16)var_8 > 0) {
+					var_4 = var_6;
+					continue;
+				}
+				break;
+			}
+		}
+		const char *line = a < argc ? argv[a] : "look";
+		::memcpy(GW::at(0x4DA40 + 0x2E0), line, strlen(line) + 1);
+		GW::mem8(0x4DA4, 0x2E0 + 0x100) = 0;
+		for (int i = 0; i < 6; i++) {
+			intptr_t r = Parser_parseWord(0x2E0, 0x4DA4);
+			printf("token buffer: '%s'  vocab_indexOf -> %d\n", (const char *)GW::at(0x5B610), (int)vocab_indexOf(0xDBD0, 0x4DA4));
+			printf("parseWord -> %d (0x%x), position %d, word index %d\n", (int)(int16_t)r, (unsigned)(r & 0xFFFF), (int)GW::mem8(0x4DA4, 0x3E0), (int)GW::mem16(0x1000 + 0, 0));
+			printf("seg_D1AC8=%04x seg_D1ACA=%04x seg_D1ACC=%04x word_546E4=%04x word_CBB20=%04x seg_D125A=%04x\n", (unsigned)GW::mem16(0xC7F2, 0x9BA8), (unsigned)GW::mem16(0xC7F2, 0x9BAA), (unsigned)GW::mem16(0xC7F2, 0x9BAC), (unsigned)(GW::at(0x546E4)[0] | (GW::at(0x546E4)[1] << 8)), (unsigned)(GW::at(0xCBB20)[0] | (GW::at(0xCBB20)[1] << 8)), (unsigned)GW::mem16(0xC7F2, 0x933A));
+		}
+		return 0;
+	}
 	if (!strcmp(fn, "chain")) {
 		// debugging: the entity list starting at Logics_getUnkHandler(0x161, 0), followed through Logics_getVal1 (as GatewayEngine_initPersisted does)
 		const char *args[9] = {"GATEMAIN", "0", "258", "9", "2", "816", "1", "7", "544"};

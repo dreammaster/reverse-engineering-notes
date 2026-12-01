@@ -269,7 +269,10 @@ static intptr_t io_strcat(const intptr_t *a, int n) {
 static intptr_t io_strcmp(const intptr_t *a, int n) {
 	ArgCursor c(a, n);
 	intptr_t x = c.ptr(), y = c.ptr();
-	return (intptr_t)strcmp((const char *)resolve(x), (const char *)resolve(y));
+	int r = strcmp((const char *)resolve(x), (const char *)resolve(y));
+	if (g_traceFn)
+		fprintf(stderr, "[strcmp] '%s' '%s' -> %d\n", (const char *)resolve(x), (const char *)resolve(y), r);
+	return (intptr_t)r;
 }
 static intptr_t io_strncmp(const intptr_t *a, int n) {
 	ArgCursor c(a, n);
