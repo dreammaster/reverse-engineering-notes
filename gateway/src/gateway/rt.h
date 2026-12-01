@@ -78,10 +78,11 @@ template <class T> inline intptr_t loc32(const Loc<T> &l) { return (intptr_t) * 
 /** the stack frame of one function call */
 struct Frame {
 	uint32_t saved, bp;
-	explicit Frame(uint32_t bytes) : saved(g_sp) {
-		g_sp -= bytes;
+	/** `bytes` of locals below bp; `above` bytes (return address + arguments) above it */
+	explicit Frame(uint32_t bytes, uint32_t above = 0) : saved(g_sp) {
+		g_sp -= bytes + above;
 		bp = kStackBase + g_sp + bytes;      // locals are at negative offsets from bp, like in the original
-		memset(&g_mem[bp - bytes], 0, bytes);
+		memset(&g_mem[bp - bytes], 0, bytes + above);
 	}
 	~Frame() { g_sp = saved; }
 };

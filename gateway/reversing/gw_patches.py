@@ -15,6 +15,8 @@ EMIT_DEADSTORE_NEW = """        locs_read |= {h for h, l in PAIR_HI.items() if l
                 if s[0] == "set" and s[1][0] == "mem":
                     _es.append(s[1])
             _es += exprs_of(Block_(b.term, getattr(b, "void_ret", False)))
+            if b.term and b.term[0] == "ret":          # the returned dx:ax: the high word is read by the return statement of far-returning functions
+                _es += [t for t in b.term[1:3] if isinstance(t, tuple)]
             for e in _es:
                 for x in walk(e):
                     if x[0] == "loc" and loc_off(x[1]) is not None:
@@ -26,3 +28,8 @@ EMIT_DEADSTORE_NEW = """        locs_read |= {h for h, l in PAIR_HI.items() if l
                     if any(a <= _o < z for a, z in _cover):
                         locs_read.add(s[1][1])
 """
+
+
+# Xanth dropped the segment word of a far pointer that was kept in a variable assigned `SEG(...)` ("the pointer is one argument here"); here every word is an argument.
+EMIT_SEGVARS_OLD = "    if segvars:\n"
+EMIT_SEGVARS_NEW = "    if False and segvars:\n"

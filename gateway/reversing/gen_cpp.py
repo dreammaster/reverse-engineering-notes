@@ -123,6 +123,10 @@ def convert(fname, text):
             extra.append(tok)
     decl, frame = local_decls(fname, body)
     pre = []
+    # a function that takes the address of one of its arguments (variadic functions walking their argument words) keeps its arguments in the emulated
+    # stack frame, at bp+6 upwards like in the original; the other functions use the parameters directly
+    argmem = bool(re.search(r"&arg_[0-9A-F]+", body))
+    argpre = []
     for a in sorted(set(re.findall(r"\b(arg_[0-9A-F]+x*)(?:_hi)?\b", body))):
         off = locs.get(a, (2, None, None))[1]
         if off is None:
@@ -130,12 +134,23 @@ def convert(fname, text):
         idx = (off - 6) // 2
         if idx >= NPARAMS - 1:
             idx = NPARAMS - 2
-        pre.append(TAB + "intptr_t &%s = p%d; (void)%s;" % (a, idx, a))
-        if re.search(r"\b%s_hi\b" % a, body):
-            pre.append(TAB + "intptr_t &%s_hi = p%d; (void)%s_hi;" % (a, idx + 1, a))
+        hi = re.search(r"\b%s_hi\b" % a, body)
+        if argmem:
+            argpre.append(TAB + "Loc<uint16_t> %s(bp + %d);" % (a, 6 + 2 * idx))
+            if hi:
+                argpre.append(TAB + "Loc<uint16_t> %s_hi(bp + %d);" % (a, 8 + 2 * idx))
+        else:
+            pre.append(TAB + "intptr_t &%s = p%d; (void)%s;" % (a, idx, a))
+            if hi:
+                pre.append(TAB + "intptr_t &%s_hi = p%d; (void)%s_hi;" % (a, idx + 1, a))
     head = text[:m.start()] if m else ""
     sig = "intptr_t %s(%s) {" % (RENAME.get(fname, fname), ", ".join("intptr_t p%d" % i for i in range(NPARAMS)))
-    pre += [TAB + "Frame frame(%d); const uint32_t bp = frame.bp; (void)bp;" % ((frame + 3) & ~1)]
+    if argmem:
+        pre += [TAB + "Frame frame(%d, %d); const uint32_t bp = frame.bp; (void)bp;" % ((frame + 3) & ~1, 6 + 2 * NPARAMS)]
+        pre += [TAB + "{ intptr_t pv[%d] = {%s}; for (int i = 0; i < %d; i++) mem16(SEG_SS, (bp - kStackBase) + 6 + 2 * i) = (uint16_t)pv[i]; }" % (NPARAMS, ", ".join("p%d" % i for i in range(NPARAMS)), NPARAMS)]
+        pre += argpre
+    else:
+        pre += [TAB + "Frame frame(%d); const uint32_t bp = frame.bp; (void)bp;" % ((frame + 3) & ~1)]
     pre += [TAB + 'if (g_traceFn) traceEnter("%s", p0, p1);' % RENAME.get(fname, fname)]
     pre += [TAB + d for d in decl]
     pre += [TAB + "intptr_t %s = 0;" % t for t in extra]

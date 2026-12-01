@@ -48,7 +48,7 @@ import decomp_exec
 import gw_patches
 
 # dead store elimination matched stack variables by name only (see gw_patches.py)
-decomp_emit = _load_patched("decomp_emit", [(gw_patches.EMIT_DEADSTORE_OLD, gw_patches.EMIT_DEADSTORE_NEW)])
+decomp_emit = _load_patched("decomp_emit", [(gw_patches.EMIT_DEADSTORE_OLD, gw_patches.EMIT_DEADSTORE_NEW), (gw_patches.EMIT_SEGVARS_OLD, gw_patches.EMIT_SEGVARS_NEW)])
 # phi resolution: a register called `si` / `sp` was mistaken for the stack slot `s<N>` ("invalid literal for int()")
 decomp_gen = _load_patched("decomp_gen", [
     ('if reg.startswith("s"):', 'if reg.startswith("s") and reg[1:].isdigit():'),
@@ -122,6 +122,26 @@ def _carry(self, st):
     return _orig_carry(self, st)
 
 
+_orig_store = decomp_exec.Evaluator.store
+
+
+def _store(self, st, stmts, text, val, blk, size=None):
+    """`mov si, [bp+x] / inc [bp+x] / mov [bp+si+buf], c`: si holds the OLD value of x. Xanth kept si / di values as lazy expressions in a shadow table that was
+    not materialised when a variable they read was stored, so the later use saw the new value."""
+    op = decomp_exec.parse_operand(text, self.locs)
+    if op.kind != "reg" and st.shadow:
+        try:
+            lhs = self.mem_expr(st, op, blk, op.size or size)
+        except decomp_exec.Unsupported:
+            lhs = None
+        if lhs is not None and lhs[0] in ("loc", "glob"):
+            for r, e in list(st.shadow.items()):
+                if e[0] not in ("tmp", "k") and decomp_exec.reads(e, lhs[1]):
+                    st.shadow[r] = self.tmp(stmts, e)
+    _orig_store(self, st, stmts, text, val, blk, size)
+
+
+decomp_exec.Evaluator.store = _store
 decomp_exec.Evaluator.step = _step
 decomp_exec.Evaluator.carry = _carry
 
