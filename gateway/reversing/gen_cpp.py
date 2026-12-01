@@ -156,7 +156,10 @@ def convert(fname, text):
             if hi:
                 argpre.append(TAB + "Loc<uint16_t> %s_hi(bp + %d);" % (a, 8 + 2 * idx))
         else:
-            pre.append(TAB + "intptr_t &%s = p%d; (void)%s;" % (a, idx, a))
+            if locs.get(a, (2, None, None))[0] == 1:
+                pre.append(TAB + "uint8_t %s = (uint8_t)p%d; (void)%s;" % (a, idx, a))      # a byte argument (`mov al, [bp+arg]`): only the low byte of the pushed word counts
+            else:
+                pre.append(TAB + "intptr_t &%s = p%d; (void)%s;" % (a, idx, a))
             if hi:
                 pre.append(TAB + "intptr_t &%s_hi = p%d; (void)%s_hi;" % (a, idx + 1, a))
     head = text[:m.start()] if m else ""

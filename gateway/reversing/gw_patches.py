@@ -21,6 +21,8 @@ EMIT_DEADSTORE_NEW = """        locs_read |= {h for h, l in PAIR_HI.items() if l
                 for x in walk(e):
                     if x[0] == "loc" and loc_off(x[1]) is not None:
                         _cover.append((loc_off(x[1]) + x[2], loc_off(x[1]) + x[2] + (x[3] or 2)))
+                    if x[0] == "addrof" and isinstance(x[1], tuple) and x[1][0] == "loc" and loc_off(x[1][1]) is not None:     # the callee may read the memory behind the variable
+                        _cover.append((loc_off(x[1][1]) + x[1][2], loc_off(x[1][1]) + x[1][2] + 0x60))
         for b in f.blocks.values():
             for s in b.stmts:
                 if s[0] == "set" and s[1][0] == "loc" and loc_off(s[1][1]) is not None:

@@ -46,7 +46,23 @@ void setHostTrace(bool on) {
 
 bool g_traceFn = false;
 static unsigned long g_fnTraceLeft = getenv("GW_TRACE_FN_LINES") ? strtoul(getenv("GW_TRACE_FN_LINES"), 0, 10) : 20000;
+/** GW_WATCH=<hex linear address>: reports the function entry after which the word at that address changed (needs GW_TRACE_FN=1 to be active) */
+static void watchWord(const char *name) {
+	static const char *w = getenv("GW_WATCH");
+	if (!w)
+		return;
+	static uint32_t at = (uint32_t)strtoul(w, 0, 16);
+	static int have = 0;
+	static uint16_t last = 0;
+	uint16_t now = (uint16_t)(g_mem[at] | (g_mem[at + 1] << 8));
+	if (have && now != last)
+		fprintf(stderr, "[watch] %04x -> %04x, changed before entering %s\n", (unsigned)last, (unsigned)now, name);
+	last = now;
+	have = 1;
+}
+
 void traceEnter(const char *name, intptr_t a0, intptr_t a1) {
+	watchWord(name);
 	if (g_fnTraceLeft == 0)
 		return;
 	g_fnTraceLeft--;
