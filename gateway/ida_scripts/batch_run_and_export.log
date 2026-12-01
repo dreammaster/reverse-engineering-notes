@@ -298613,3 +298613,981 @@ done
 [*] auto_wait (post-script)
 [*] noexport requested -- skipping asm/idc export and save
 [*] done, exiting 0
+============================================================
+[*] batch_run_and_export starting
+[*] auto_wait (initial)
+[*] idb = C:\dev\legend\gateway\gatemain.idb
+[*] ARGV = ['C:\\dev\\legend\\gateway\\ida_scripts\\batch_run_and_export.py', 'create_orphan_functions.py', 'noexport']
+[*] reading create_orphan_functions.py
+[*] executing create_orphan_functions.py
+[*] captured stdout from target script:
+----- begin target script output -----
+orphan prologue at 11C3B (seg001:06C0)
+orphan prologue at 12094 (seg001:0B19)
+orphan prologue at 12299 (seg001:0D1E)
+orphan prologue at 125B7 (seg002:0077)
+orphan prologue at 14370 (seg006:0B1F)
+orphan prologue at 15529 (seg009:0C42)
+orphan prologue at 19068 (seg017:103E)
+orphan prologue at 1CC24 (seg020:0022)
+orphan prologue at 1D2CE (seg021:057B)
+orphan prologue at 1DA1F (seg023:0011)
+orphan prologue at 1DA92 (seg023:0084)
+orphan prologue at 1DAD9 (seg023:00CB)
+orphan prologue at 1DAF7 (seg023:00E9)
+orphan prologue at 1DB15 (seg023:0107)
+orphan prologue at 1DB24 (seg023:0116)
+orphan prologue at 1DDB0 (seg024:027C)
+orphan prologue at 203FE (seg029:078E)
+orphan prologue at 2051A (seg029:08AA)
+orphan prologue at 20BDA (seg030:0453)
+orphan prologue at 2142A (seg030:0CA3)
+orphan prologue at 21B54 (seg032:0094)
+orphan prologue at 21B80 (seg033:0012)
+orphan prologue at 21C6B (seg033:00FD)
+orphan prologue at 21C8D (seg033:011F)
+orphan prologue at 21CA6 (seg033:0138)
+orphan prologue at 21CBF (seg033:0151)
+orphan prologue at 21CD8 (seg033:016A)
+orphan prologue at 22222 (seg034:0518)
+orphan prologue at 22365 (seg034:065B)
+orphan prologue at 24644 (seg038:0B13)
+orphan prologue at 24892 (seg038:0D61)
+orphan prologue at 25366 (seg040:0001)
+orphan prologue at 2538A (seg040:0025)
+orphan prologue at 253CA (seg040:0065)
+orphan prologue at 255F4 (seg041:004D)
+orphan prologue at 25DC4 (seg041:081D)
+orphan prologue at 260DE (seg041:0B37)
+orphan prologue at 269A2 (seg041:13FB)
+orphan prologue at 26A22 (seg041:147B)
+orphan prologue at 26E84 (seg041:18DD)
+orphan prologue at 26E9A (seg041:18F3)
+orphan prologue at 26EB2 (seg041:190B)
+orphan prologue at 28258 (seg042:10C8)
+orphan prologue at 282DC (seg042:114C)
+orphan prologue at 28340 (seg042:11B0)
+orphan prologue at 28EB4 (seg045:04E7)
+orphan prologue at 2A0A5 (seg045:16D8)
+orphan prologue at 2B636 (seg054:00DB)
+orphan prologue at 2B67A (seg054:011F)
+orphan prologue at 2B6AB (seg054:0150)
+orphan prologue at 2BD70 (seg056:01B6)
+orphan prologue at 2BDD5 (seg056:021B)
+orphan prologue at 2BE32 (seg056:0278)
+orphan prologue at 2BEFC (seg057:0082)
+orphan prologue at 2BF26 (seg057:00AC)
+orphan prologue at 2BF49 (seg057:00CF)
+orphan prologue at 2BF73 (seg057:00F9)
+orphan prologue at 2C223 (seg059:0068)
+orphan prologue at 2C28E (seg059:00D3)
+orphan prologue at 2C2EB (seg059:0130)
+orphan prologue at 2C341 (seg059:0186)
+orphan prologue at 2C39B (seg059:01E0)
+orphan prologue at 2C42A (seg059:026F)
+orphan prologue at 2C5F8 (seg059:043D)
+orphan prologue at 2D86B (seg062:092B)
+orphan prologue at 2D8BF (seg062:097F)
+orphan prologue at 44E72 (seg092:19D2)
+orphan prologue at 4500E (seg092:1B6E)
+orphan prologue at 45016 (seg092:1B76)
+orphan prologue at 4539E (seg092:1EFE)
+orphan prologue at 454B1 (seg092:2011)
+orphan prologue at 455C5 (seg092:2125)
+orphan prologue at 46502 (seg095:00D2)
+orphan prologue at 46554 (seg095:0124)
+orphan prologue at 46628 (seg095:01F8)
+orphan prologue at 466DD (seg096:001D)
+orphan prologue at 4689C (seg096:01DC)
+orphan prologue at 468D6 (seg096:0216)
+orphan prologue at 46909 (seg096:0249)
+orphan prologue at 4693E (seg096:027E)
+orphan prologue at 469BD (seg096:02FD)
+orphan prologue at 46AB7 (seg096:03F7)
+orphan prologue at 46B41 (seg096:0481)
+orphan prologue at 46BC1 (seg096:0501)
+orphan prologue at 46C49 (seg096:0589)
+orphan prologue at 46CB2 (seg096:05F2)
+orphan prologue at 46D1B (seg096:065B)
+orphan prologue at 46DF2 (seg096:0732)
+orphan prologue at 46EDA (seg096:081A)
+orphan prologue at 46F41 (seg096:0881)
+orphan prologue at 46FAA (seg096:08EA)
+orphan prologue at 4701A (seg096:095A)
+orphan prologue at 4708F (seg096:09CF)
+orphan prologue at 470FF (seg097:000F)
+orphan prologue at 47174 (seg097:0084)
+orphan prologue at 4721F (seg097:012F)
+orphan prologue at 472D5 (seg097:01E5)
+orphan prologue at 47327 (seg097:0237)
+orphan prologue at 47379 (seg097:0289)
+orphan prologue at 473CB (seg097:02DB)
+orphan prologue at 4741D (seg097:032D)
+orphan prologue at 474D7 (seg097:03E7)
+orphan prologue at 4754E (seg097:045E)
+orphan prologue at 475A8 (seg097:04B8)
+orphan prologue at 47AED (seg097:09FD)
+orphan prologue at 47E54 (seg097:0D64)
+orphan prologue at 47ECB (seg097:0DDB)
+orphan prologue at 47F3D (seg097:0E4D)
+orphan prologue at 47F7A (seg097:0E8A)
+orphan prologue at 47FBC (seg097:0ECC)
+orphan prologue at 481A7 (seg097:10B7)
+orphan prologue at 481B6 (seg097:10C6)
+orphan prologue at 481D4 (seg097:10E4)
+orphan prologue at 483B9 (seg098:009B)
+orphan prologue at 4861A (seg098:02FC)
+orphan prologue at 48657 (seg098:0339)
+orphan prologue at 486DD (seg098:03BF)
+orphan prologue at 4884E (seg098:0530)
+orphan prologue at 488E4 (seg098:05C6)
+orphan prologue at 4895A (seg098:063C)
+orphan prologue at 48986 (seg098:0668)
+orphan prologue at 48C74 (seg098:0956)
+orphan prologue at 48F0F (seg098:0BF1)
+orphan prologue at 4906E (seg098:0D50)
+orphan prologue at 491A3 (seg098:0E85)
+orphan prologue at 4937C (seg098:105E)
+orphan prologue at 49402 (seg098:10E4)
+orphan prologue at 49485 (seg098:1167)
+orphan prologue at 495BD (seg098:129F)
+orphan prologue at 49614 (seg098:12F6)
+orphan prologue at 498E2 (seg098:15C4)
+orphan prologue at 4990E (seg098:15F0)
+orphan prologue at 4994C (seg098:162E)
+orphan prologue at 49971 (seg098:1653)
+orphan prologue at 499BC (seg098:169E)
+orphan prologue at 499FE (seg098:16E0)
+orphan prologue at 49A99 (seg098:177B)
+orphan prologue at 49B1C (seg098:17FE)
+orphan prologue at 49B89 (seg098:186B)
+orphan prologue at 49BE8 (seg098:18CA)
+orphan prologue at 49D15 (seg098:19F7)
+orphan prologue at 4A087 (seg099:000B)
+orphan prologue at 4A33A (seg100:021B)
+orphan prologue at 4A46B (seg100:034C)
+orphan prologue at 4A50F (seg100:03F0)
+orphan prologue at 4A6DA (seg101:0173)
+orphan prologue at 4A7BE (seg102:006E)
+orphan prologue at 4A825 (seg102:00D5)
+orphan prologue at 4AAE3 (seg102:0393)
+orphan prologue at 4AB86 (seg102:0436)
+orphan prologue at 4AC89 (seg102:0539)
+orphan prologue at 4AE9A (seg102:074A)
+orphan prologue at 4AED0 (seg102:0780)
+orphan prologue at 4B0A8 (seg103:0058)
+orphan prologue at 4B326 (seg103:02D6)
+orphan prologue at 4B3FC (seg103:03AC)
+orphan prologue at 4B413 (seg103:03C3)
+orphan prologue at 4B551 (seg104:00D5)
+orphan prologue at 4B76C (seg105:00A6)
+orphan prologue at 4B7BA (seg105:00F4)
+orphan prologue at 4BA91 (seg108:0021)
+orphan prologue at 4BC21 (seg108:01B1)
+orphan prologue at 4BCA1 (seg108:0231)
+orphan prologue at 4BCD0 (seg108:0260)
+orphan prologue at 4BD51 (seg110:0021)
+orphan prologue at 4BDE1 (seg112:0001)
+orphan prologue at 4BE0A (seg112:002A)
+orphan prologue at 4BE59 (seg114:000B)
+orphan prologue at 4BE82 (seg114:0034)
+orphan prologue at 4BEAB (seg114:005D)
+orphan prologue at 4C016 (seg115:00E8)
+orphan prologue at 4C0E6 (seg116:0056)
+orphan prologue at 4C2CB (seg116:023B)
+orphan prologue at 4C2FC (seg116:026C)
+orphan prologue at 4C44E (seg119:000E)
+orphan prologue at 4CB6B (seg121:00AB)
+orphan prologue at 4CCC5 (seg121:0205)
+orphan prologue at 4CE11 (seg122:0081)
+orphan prologue at 4CEB0 (seg122:0120)
+orphan prologue at 4CF40 (seg122:01B0)
+orphan prologue at 4CF9D (seg122:020D)
+orphan prologue at 4D467 (seg123:03E7)
+orphan prologue at 4D72F (seg123:06AF)
+orphan prologue at 4D75D (seg124:001D)
+orphan prologue at 4D775 (seg124:0035)
+orphan prologue at 4D94F (seg125:004F)
+orphan prologue at 4D9D7 (seg125:00D7)
+orphan prologue at 4DA2D (seg125:012D)
+orphan prologue at 5C24D (seg127:019D)
+orphan prologue at 5FF5F (seg134:0316)
+orphan prologue at 6731F (seg149:127F)
+orphan prologue at 6741E (seg149:137E)
+orphan prologue at 675AE (seg149:150E)
+orphan prologue at 675EE (seg149:154E)
+orphan prologue at 67627 (seg149:1587)
+orphan prologue at 67927 (seg149:1887)
+orphan prologue at 67A49 (seg149:19A9)
+orphan prologue at 6B3AD (seg154:07AD)
+orphan prologue at 6BF09 (seg154:1309)
+orphan prologue at 8D102 (seg190:0AD2)
+orphan prologue at AA18E (seg219:153E)
+orphan prologue at C7C6F (seg255:106F)
+202 orphan functions found (dry run)
+----- end target script output -----
+[*] finished executing create_orphan_functions.py
+[*] auto_wait (post-script)
+[*] noexport requested -- skipping asm/idc export and save
+[*] done, exiting 0
+============================================================
+[*] batch_run_and_export starting
+[*] auto_wait (initial)
+[*] idb = C:\dev\legend\gateway\gatemain.idb
+[*] ARGV = ['C:\\dev\\legend\\gateway\\ida_scripts\\batch_run_and_export.py', 'create_orphan_functions.py']
+[*] reading create_orphan_functions.py
+[*] executing create_orphan_functions.py
+[*] captured stdout from target script:
+----- begin target script output -----
+orphan prologue at 11C3B (seg001:06C0)
+  add_func -> True
+orphan prologue at 12094 (seg001:0B19)
+  add_func -> True
+orphan prologue at 12299 (seg001:0D1E)
+  add_func -> True
+orphan prologue at 125B7 (seg002:0077)
+  add_func -> True
+orphan prologue at 14370 (seg006:0B1F)
+  add_func -> True
+orphan prologue at 15529 (seg009:0C42)
+  add_func -> True
+orphan prologue at 19068 (seg017:103E)
+  add_func -> True
+orphan prologue at 1CC24 (seg020:0022)
+  add_func -> True
+orphan prologue at 1D2CE (seg021:057B)
+  add_func -> True
+orphan prologue at 1DA1F (seg023:0011)
+  add_func -> True
+orphan prologue at 1DA92 (seg023:0084)
+  add_func -> True
+orphan prologue at 1DAD9 (seg023:00CB)
+  add_func -> True
+orphan prologue at 1DAF7 (seg023:00E9)
+  add_func -> True
+orphan prologue at 1DB15 (seg023:0107)
+  add_func -> True
+orphan prologue at 1DB24 (seg023:0116)
+  add_func -> True
+orphan prologue at 1DDB0 (seg024:027C)
+  add_func -> True
+orphan prologue at 203FE (seg029:078E)
+  add_func -> True
+orphan prologue at 2051A (seg029:08AA)
+  add_func -> True
+orphan prologue at 20BDA (seg030:0453)
+  add_func -> True
+orphan prologue at 2142A (seg030:0CA3)
+  add_func -> True
+orphan prologue at 21B54 (seg032:0094)
+  add_func -> True
+orphan prologue at 21B80 (seg033:0012)
+  add_func -> True
+orphan prologue at 21C6B (seg033:00FD)
+  add_func -> True
+orphan prologue at 21C8D (seg033:011F)
+  add_func -> True
+orphan prologue at 21CA6 (seg033:0138)
+  add_func -> True
+orphan prologue at 21CBF (seg033:0151)
+  add_func -> True
+orphan prologue at 21CD8 (seg033:016A)
+  add_func -> True
+orphan prologue at 22222 (seg034:0518)
+  add_func -> True
+orphan prologue at 22365 (seg034:065B)
+  add_func -> True
+orphan prologue at 24644 (seg038:0B13)
+  add_func -> True
+orphan prologue at 24892 (seg038:0D61)
+  add_func -> True
+orphan prologue at 25366 (seg040:0001)
+  add_func -> True
+orphan prologue at 2538A (seg040:0025)
+  add_func -> True
+orphan prologue at 253CA (seg040:0065)
+  add_func -> True
+orphan prologue at 255F4 (seg041:004D)
+  add_func -> True
+orphan prologue at 25DC4 (seg041:081D)
+  add_func -> True
+orphan prologue at 260DE (seg041:0B37)
+  add_func -> True
+orphan prologue at 269A2 (seg041:13FB)
+  add_func -> True
+orphan prologue at 26A22 (seg041:147B)
+  add_func -> True
+orphan prologue at 26E84 (seg041:18DD)
+  add_func -> True
+orphan prologue at 26E9A (seg041:18F3)
+  add_func -> True
+orphan prologue at 26EB2 (seg041:190B)
+  add_func -> True
+orphan prologue at 28258 (seg042:10C8)
+  add_func -> True
+orphan prologue at 282DC (seg042:114C)
+  add_func -> True
+orphan prologue at 28340 (seg042:11B0)
+  add_func -> True
+orphan prologue at 28EB4 (seg045:04E7)
+  add_func -> True
+orphan prologue at 2A0A5 (seg045:16D8)
+  add_func -> True
+orphan prologue at 2B636 (seg054:00DB)
+  add_func -> True
+orphan prologue at 2B67A (seg054:011F)
+  add_func -> True
+orphan prologue at 2B6AB (seg054:0150)
+  add_func -> True
+orphan prologue at 2BD70 (seg056:01B6)
+  add_func -> True
+orphan prologue at 2BDD5 (seg056:021B)
+  add_func -> True
+orphan prologue at 2BE32 (seg056:0278)
+  add_func -> True
+orphan prologue at 2BEFC (seg057:0082)
+  add_func -> True
+orphan prologue at 2BF26 (seg057:00AC)
+  add_func -> True
+orphan prologue at 2BF49 (seg057:00CF)
+  add_func -> True
+orphan prologue at 2BF73 (seg057:00F9)
+  add_func -> True
+orphan prologue at 2C223 (seg059:0068)
+  add_func -> True
+orphan prologue at 2C28E (seg059:00D3)
+  add_func -> True
+orphan prologue at 2C2EB (seg059:0130)
+  add_func -> True
+orphan prologue at 2C341 (seg059:0186)
+  add_func -> True
+orphan prologue at 2C39B (seg059:01E0)
+  add_func -> True
+orphan prologue at 2C42A (seg059:026F)
+  add_func -> True
+orphan prologue at 2C5F8 (seg059:043D)
+  add_func -> True
+orphan prologue at 2D86B (seg062:092B)
+  add_func -> True
+orphan prologue at 2D8BF (seg062:097F)
+  add_func -> True
+orphan prologue at 44E72 (seg092:19D2)
+  add_func -> True
+orphan prologue at 4500E (seg092:1B6E)
+  add_func -> True
+orphan prologue at 45016 (seg092:1B76)
+  add_func -> True
+orphan prologue at 4539E (seg092:1EFE)
+  add_func -> True
+orphan prologue at 454B1 (seg092:2011)
+  add_func -> True
+orphan prologue at 455C5 (seg092:2125)
+  add_func -> False
+orphan prologue at 46502 (seg095:00D2)
+  add_func -> True
+orphan prologue at 46554 (seg095:0124)
+  add_func -> True
+orphan prologue at 46628 (seg095:01F8)
+  add_func -> False
+orphan prologue at 466DD (seg096:001D)
+  add_func -> True
+orphan prologue at 4689C (seg096:01DC)
+  add_func -> True
+orphan prologue at 468D6 (seg096:0216)
+  add_func -> True
+orphan prologue at 46909 (seg096:0249)
+  add_func -> False
+orphan prologue at 4693E (seg096:027E)
+  add_func -> True
+orphan prologue at 469BD (seg096:02FD)
+  add_func -> True
+orphan prologue at 46AB7 (seg096:03F7)
+  add_func -> True
+orphan prologue at 46B41 (seg096:0481)
+  add_func -> False
+orphan prologue at 46BC1 (seg096:0501)
+  add_func -> False
+orphan prologue at 46C49 (seg096:0589)
+  add_func -> True
+orphan prologue at 46CB2 (seg096:05F2)
+  add_func -> True
+orphan prologue at 46D1B (seg096:065B)
+  add_func -> True
+orphan prologue at 46DF2 (seg096:0732)
+  add_func -> True
+orphan prologue at 46EDA (seg096:081A)
+  add_func -> True
+orphan prologue at 46F41 (seg096:0881)
+  add_func -> True
+orphan prologue at 46FAA (seg096:08EA)
+  add_func -> True
+orphan prologue at 4701A (seg096:095A)
+  add_func -> True
+orphan prologue at 4708F (seg096:09CF)
+  add_func -> False
+orphan prologue at 470FF (seg097:000F)
+  add_func -> True
+orphan prologue at 47174 (seg097:0084)
+  add_func -> True
+orphan prologue at 4721F (seg097:012F)
+  add_func -> True
+orphan prologue at 472D5 (seg097:01E5)
+  add_func -> True
+orphan prologue at 47327 (seg097:0237)
+  add_func -> True
+orphan prologue at 47379 (seg097:0289)
+  add_func -> True
+orphan prologue at 473CB (seg097:02DB)
+  add_func -> True
+orphan prologue at 4741D (seg097:032D)
+  add_func -> True
+orphan prologue at 474D7 (seg097:03E7)
+  add_func -> True
+orphan prologue at 4754E (seg097:045E)
+  add_func -> True
+orphan prologue at 475A8 (seg097:04B8)
+  add_func -> True
+orphan prologue at 47AED (seg097:09FD)
+  add_func -> True
+orphan prologue at 47E54 (seg097:0D64)
+  add_func -> True
+orphan prologue at 47ECB (seg097:0DDB)
+  add_func -> True
+orphan prologue at 47F3D (seg097:0E4D)
+  add_func -> True
+orphan prologue at 47F7A (seg097:0E8A)
+  add_func -> True
+orphan prologue at 47FBC (seg097:0ECC)
+  add_func -> False
+orphan prologue at 481A7 (seg097:10B7)
+  add_func -> True
+orphan prologue at 481B6 (seg097:10C6)
+  add_func -> True
+orphan prologue at 481D4 (seg097:10E4)
+  add_func -> False
+orphan prologue at 483B9 (seg098:009B)
+  add_func -> True
+orphan prologue at 4861A (seg098:02FC)
+  add_func -> True
+orphan prologue at 48657 (seg098:0339)
+  add_func -> True
+orphan prologue at 486DD (seg098:03BF)
+  add_func -> True
+orphan prologue at 4884E (seg098:0530)
+  add_func -> True
+orphan prologue at 488E4 (seg098:05C6)
+  add_func -> True
+orphan prologue at 4895A (seg098:063C)
+  add_func -> True
+orphan prologue at 48986 (seg098:0668)
+  add_func -> True
+orphan prologue at 48C74 (seg098:0956)
+  add_func -> True
+orphan prologue at 48F0F (seg098:0BF1)
+  add_func -> True
+orphan prologue at 4906E (seg098:0D50)
+  add_func -> True
+orphan prologue at 491A3 (seg098:0E85)
+  add_func -> True
+orphan prologue at 4937C (seg098:105E)
+  add_func -> True
+orphan prologue at 49402 (seg098:10E4)
+  add_func -> True
+orphan prologue at 49485 (seg098:1167)
+  add_func -> True
+orphan prologue at 495BD (seg098:129F)
+  add_func -> True
+orphan prologue at 49614 (seg098:12F6)
+  add_func -> True
+orphan prologue at 498E2 (seg098:15C4)
+  add_func -> True
+orphan prologue at 4990E (seg098:15F0)
+  add_func -> True
+orphan prologue at 4994C (seg098:162E)
+  add_func -> True
+orphan prologue at 49971 (seg098:1653)
+  add_func -> True
+orphan prologue at 499BC (seg098:169E)
+  add_func -> True
+orphan prologue at 499FE (seg098:16E0)
+  add_func -> True
+orphan prologue at 49A99 (seg098:177B)
+  add_func -> True
+orphan prologue at 49B1C (seg098:17FE)
+  add_func -> True
+orphan prologue at 49B89 (seg098:186B)
+  add_func -> True
+orphan prologue at 49BE8 (seg098:18CA)
+  add_func -> True
+orphan prologue at 49D15 (seg098:19F7)
+  add_func -> False
+orphan prologue at 4A087 (seg099:000B)
+  add_func -> True
+orphan prologue at 4A33A (seg100:021B)
+  add_func -> True
+orphan prologue at 4A46B (seg100:034C)
+  add_func -> True
+orphan prologue at 4A50F (seg100:03F0)
+  add_func -> True
+orphan prologue at 4A6DA (seg101:0173)
+  add_func -> True
+orphan prologue at 4A7BE (seg102:006E)
+  add_func -> True
+orphan prologue at 4A825 (seg102:00D5)
+  add_func -> True
+orphan prologue at 4AAE3 (seg102:0393)
+  add_func -> True
+orphan prologue at 4AB86 (seg102:0436)
+  add_func -> True
+orphan prologue at 4AC89 (seg102:0539)
+  add_func -> True
+orphan prologue at 4AE9A (seg102:074A)
+  add_func -> True
+orphan prologue at 4AED0 (seg102:0780)
+  add_func -> False
+orphan prologue at 4B0A8 (seg103:0058)
+  add_func -> True
+orphan prologue at 4B326 (seg103:02D6)
+  add_func -> True
+orphan prologue at 4B3FC (seg103:03AC)
+  add_func -> True
+orphan prologue at 4B413 (seg103:03C3)
+  add_func -> True
+orphan prologue at 4B551 (seg104:00D5)
+  add_func -> True
+orphan prologue at 4B76C (seg105:00A6)
+  add_func -> True
+orphan prologue at 4B7BA (seg105:00F4)
+  add_func -> False
+orphan prologue at 4BA91 (seg108:0021)
+  add_func -> True
+orphan prologue at 4BC21 (seg108:01B1)
+  add_func -> True
+orphan prologue at 4BCA1 (seg108:0231)
+  add_func -> True
+orphan prologue at 4BCD0 (seg108:0260)
+  add_func -> True
+orphan prologue at 4BD51 (seg110:0021)
+  add_func -> False
+orphan prologue at 4BDE1 (seg112:0001)
+  add_func -> True
+orphan prologue at 4BE0A (seg112:002A)
+  add_func -> True
+orphan prologue at 4BE59 (seg114:000B)
+  add_func -> True
+orphan prologue at 4BE82 (seg114:0034)
+  add_func -> True
+orphan prologue at 4BEAB (seg114:005D)
+  add_func -> False
+orphan prologue at 4C016 (seg115:00E8)
+  add_func -> False
+orphan prologue at 4C0E6 (seg116:0056)
+  add_func -> True
+orphan prologue at 4C2CB (seg116:023B)
+  add_func -> True
+orphan prologue at 4C2FC (seg116:026C)
+  add_func -> False
+orphan prologue at 4C44E (seg119:000E)
+  add_func -> True
+orphan prologue at 4CB6B (seg121:00AB)
+  add_func -> True
+orphan prologue at 4CCC5 (seg121:0205)
+  add_func -> True
+orphan prologue at 4CE11 (seg122:0081)
+  add_func -> True
+orphan prologue at 4CEB0 (seg122:0120)
+  add_func -> True
+orphan prologue at 4CF40 (seg122:01B0)
+  add_func -> True
+orphan prologue at 4CF9D (seg122:020D)
+  add_func -> False
+orphan prologue at 4D467 (seg123:03E7)
+  add_func -> True
+orphan prologue at 4D72F (seg123:06AF)
+  add_func -> False
+orphan prologue at 4D75D (seg124:001D)
+  add_func -> True
+orphan prologue at 4D775 (seg124:0035)
+  add_func -> True
+orphan prologue at 4D94F (seg125:004F)
+  add_func -> False
+orphan prologue at 4D9D7 (seg125:00D7)
+  add_func -> True
+orphan prologue at 4DA2D (seg125:012D)
+  add_func -> True
+orphan prologue at 5C24D (seg127:019D)
+  add_func -> True
+orphan prologue at 5FF5F (seg134:0316)
+  add_func -> True
+orphan prologue at 6731F (seg149:127F)
+  add_func -> True
+orphan prologue at 6741E (seg149:137E)
+  add_func -> True
+orphan prologue at 675AE (seg149:150E)
+  add_func -> True
+orphan prologue at 675EE (seg149:154E)
+  add_func -> True
+orphan prologue at 67627 (seg149:1587)
+  add_func -> True
+orphan prologue at 67927 (seg149:1887)
+  add_func -> True
+orphan prologue at 67A49 (seg149:19A9)
+  add_func -> True
+orphan prologue at 6B3AD (seg154:07AD)
+  add_func -> True
+orphan prologue at 6BF09 (seg154:1309)
+  add_func -> True
+orphan prologue at 8D102 (seg190:0AD2)
+  add_func -> True
+orphan prologue at AA18E (seg219:153E)
+  add_func -> True
+orphan prologue at C7C6F (seg255:106F)
+  add_func -> True
+202 orphan functions processed
+----- end target script output -----
+[*] finished executing create_orphan_functions.py
+[*] auto_wait (post-script)
+[*] exporting ASM to C:\dev\legend\gateway\gatemain.asm
+[*] gen_file(OFILE_ASM) returned 510013
+[*] exporting IDC to C:\dev\legend\gateway\gatemain.idc
+[*] gen_file(OFILE_IDC) returned 1
+[*] saving database to C:\dev\legend\gateway\gatemain.idb
+[*] done, exiting 0
+============================================================
+[*] batch_run_and_export starting
+[*] auto_wait (initial)
+[*] idb = C:\dev\legend\gateway\gatemain.idb
+[*] ARGV = ['C:\\dev\\legend\\gateway\\ida_scripts\\batch_run_and_export.py', 'dump_symbols.py', 'noexport']
+[*] reading dump_symbols.py
+[*] executing dump_symbols.py
+[*] captured stdout from target script:
+----- begin target script output -----
+done
+----- end target script output -----
+[*] finished executing dump_symbols.py
+[*] auto_wait (post-script)
+[*] noexport requested -- skipping asm/idc export and save
+[*] done, exiting 0
+============================================================
+[*] batch_run_and_export starting
+[*] auto_wait (initial)
+[*] idb = C:\dev\legend\gateway\gatemain.idb
+[*] ARGV = ['C:\\dev\\legend\\gateway\\ida_scripts\\batch_run_and_export.py', 'create_orphan_functions.py']
+[*] reading create_orphan_functions.py
+[*] executing create_orphan_functions.py
+[*] captured stdout from target script:
+----- begin target script output -----
+orphan prologue at 455C5 (seg092:2125)
+  add_func -> False
+orphan prologue at 46628 (seg095:01F8)
+  add_func -> False
+orphan prologue at 46909 (seg096:0249)
+  add_func -> False
+orphan prologue at 46B41 (seg096:0481)
+  add_func -> False
+orphan prologue at 46BC1 (seg096:0501)
+  add_func -> False
+orphan prologue at 4708F (seg096:09CF)
+  add_func -> False
+orphan prologue at 47FBC (seg097:0ECC)
+  add_func -> True
+orphan prologue at 481D4 (seg097:10E4)
+  add_func -> False
+orphan prologue at 49D15 (seg098:19F7)
+  add_func -> False
+orphan prologue at 4AED0 (seg102:0780)
+  add_func -> False
+orphan prologue at 4B7BA (seg105:00F4)
+  add_func -> False
+orphan prologue at 4BD51 (seg110:0021)
+  add_func -> False
+orphan prologue at 4BEAB (seg114:005D)
+  add_func -> False
+orphan prologue at 4C016 (seg115:00E8)
+  add_func -> False
+orphan prologue at 4C2FC (seg116:026C)
+  add_func -> False
+orphan prologue at 4CF9D (seg122:020D)
+  add_func -> False
+orphan prologue at 4D72F (seg123:06AF)
+  add_func -> False
+orphan prologue at 4D94F (seg125:004F)
+  add_func -> False
+18 orphan functions processed
+----- end target script output -----
+[*] finished executing create_orphan_functions.py
+[*] auto_wait (post-script)
+[*] exporting ASM to C:\dev\legend\gateway\gatemain.asm
+[*] gen_file(OFILE_ASM) returned 510027
+[*] exporting IDC to C:\dev\legend\gateway\gatemain.idc
+[*] gen_file(OFILE_IDC) returned 1
+[*] saving database to C:\dev\legend\gateway\gatemain.idb
+[*] done, exiting 0
+============================================================
+[*] batch_run_and_export starting
+[*] auto_wait (initial)
+[*] idb = C:\dev\legend\gateway\gatemain.idb
+[*] ARGV = ['C:\\dev\\legend\\gateway\\ida_scripts\\batch_run_and_export.py', 'dump_symbols.py', 'noexport']
+[*] reading dump_symbols.py
+[*] executing dump_symbols.py
+[*] captured stdout from target script:
+----- begin target script output -----
+done
+----- end target script output -----
+[*] finished executing dump_symbols.py
+[*] auto_wait (post-script)
+[*] noexport requested -- skipping asm/idc export and save
+[*] done, exiting 0
+============================================================
+[*] batch_run_and_export starting
+[*] auto_wait (initial)
+[*] idb = C:\dev\legend\gateway\gatemain.idb
+[*] ARGV = ['C:\\dev\\legend\\gateway\\ida_scripts\\batch_run_and_export.py', 'create_orphan_functions.py']
+[*] reading create_orphan_functions.py
+[*] executing create_orphan_functions.py
+[*] captured stdout from target script:
+----- begin target script output -----
+orphan prologue at 455C5 (seg092:2125)
+  add_func -> False
+orphan prologue at 46628 (seg095:01F8)
+  add_func -> False
+orphan prologue at 46909 (seg096:0249)
+  add_func -> False
+orphan prologue at 46B41 (seg096:0481)
+  add_func -> False
+orphan prologue at 46BC1 (seg096:0501)
+  add_func -> False
+orphan prologue at 4708F (seg096:09CF)
+  add_func -> False
+orphan prologue at 481D4 (seg097:10E4)
+  add_func -> False
+orphan prologue at 49D15 (seg098:19F7)
+  add_func -> False
+orphan prologue at 4AED0 (seg102:0780)
+  add_func -> False
+orphan prologue at 4B7BA (seg105:00F4)
+  add_func -> False
+orphan prologue at 4BD51 (seg110:0021)
+  add_func -> False
+orphan prologue at 4BEAB (seg114:005D)
+  add_func -> False
+orphan prologue at 4C016 (seg115:00E8)
+  add_func -> False
+orphan prologue at 4C2FC (seg116:026C)
+  add_func -> False
+orphan prologue at 4CF9D (seg122:020D)
+  add_func -> False
+orphan prologue at 4D72F (seg123:06AF)
+  add_func -> False
+orphan prologue at 4D94F (seg125:004F)
+  add_func -> False
+orphan prologue at 6A671 (seg152:07B1)
+  add_func -> False
+orphan prologue at 6A33F (seg152:047F)
+  add_func -> False
+19 orphan functions processed
+----- end target script output -----
+[*] finished executing create_orphan_functions.py
+[*] auto_wait (post-script)
+[*] exporting ASM to C:\dev\legend\gateway\gatemain.asm
+[*] gen_file(OFILE_ASM) returned 510027
+[*] exporting IDC to C:\dev\legend\gateway\gatemain.idc
+[*] gen_file(OFILE_IDC) returned 1
+[*] saving database to C:\dev\legend\gateway\gatemain.idb
+[*] done, exiting 0
+============================================================
+[*] batch_run_and_export starting
+[*] auto_wait (initial)
+[*] idb = C:\dev\legend\gateway\gatemain.idb
+[*] ARGV = ['C:\\dev\\legend\\gateway\\ida_scripts\\batch_run_and_export.py', 'dump_symbols.py', 'noexport']
+[*] reading dump_symbols.py
+[*] executing dump_symbols.py
+[*] captured stdout from target script:
+----- begin target script output -----
+done
+----- end target script output -----
+[*] finished executing dump_symbols.py
+[*] auto_wait (post-script)
+[*] noexport requested -- skipping asm/idc export and save
+[*] done, exiting 0
+============================================================
+[*] batch_run_and_export starting
+[*] auto_wait (initial)
+[*] idb = C:\dev\legend\gateway\gatemain.idb
+[*] ARGV = ['C:\\dev\\legend\\gateway\\ida_scripts\\batch_run_and_export.py', 'create_orphan_functions.py']
+[*] reading create_orphan_functions.py
+[*] executing create_orphan_functions.py
+[*] captured stdout from target script:
+----- begin target script output -----
+orphan prologue at 455C5 (seg092:2125)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 46628 (seg095:01F8)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 46909 (seg096:0249)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 46B41 (seg096:0481)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 46BC1 (seg096:0501)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 4708F (seg096:09CF)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 481D4 (seg097:10E4)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 49D15 (seg098:19F7)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 4AED0 (seg102:0780)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 4B7BA (seg105:00F4)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 4BD51 (seg110:0021)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 4BEAB (seg114:005D)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 4C016 (seg115:00E8)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 4C2FC (seg116:026C)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 4CF9D (seg122:020D)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 4D72F (seg123:06AF)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 4D94F (seg125:004F)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 6A671 (seg152:07B1)
+  segment type 9 class STACK perm 0
+  add_func -> False
+orphan prologue at 6A33F (seg152:047F)
+  segment type 2 class CODE perm 0
+  add_func -> False
+19 orphan functions processed
+----- end target script output -----
+[*] finished executing create_orphan_functions.py
+[*] auto_wait (post-script)
+[*] exporting ASM to C:\dev\legend\gateway\gatemain.asm
+[*] gen_file(OFILE_ASM) returned 510027
+[*] exporting IDC to C:\dev\legend\gateway\gatemain.idc
+[*] gen_file(OFILE_IDC) returned 1
+[*] saving database to C:\dev\legend\gateway\gatemain.idb
+[*] done, exiting 0
+============================================================
+[*] batch_run_and_export starting
+[*] auto_wait (initial)
+[*] idb = C:\dev\legend\gateway\gatemain.idb
+[*] ARGV = ['C:\\dev\\legend\\gateway\\ida_scripts\\batch_run_and_export.py', 'dump_symbols.py', 'noexport']
+[*] reading dump_symbols.py
+[*] executing dump_symbols.py
+[*] captured stdout from target script:
+----- begin target script output -----
+done
+----- end target script output -----
+[*] finished executing dump_symbols.py
+[*] auto_wait (post-script)
+[*] noexport requested -- skipping asm/idc export and save
+[*] done, exiting 0
+============================================================
+[*] batch_run_and_export starting
+[*] auto_wait (initial)
+[*] idb = C:\dev\legend\gateway\gatemain.idb
+[*] ARGV = ['C:\\dev\\legend\\gateway\\ida_scripts\\batch_run_and_export.py', 'create_orphan_functions.py']
+[*] reading create_orphan_functions.py
+[*] executing create_orphan_functions.py
+[*] captured stdout from target script:
+----- begin target script output -----
+orphan prologue at 455C5 (seg092:2125)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 46628 (seg095:01F8)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 46909 (seg096:0249)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 46B41 (seg096:0481)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 46BC1 (seg096:0501)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 4708F (seg096:09CF)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 481D4 (seg097:10E4)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 49D15 (seg098:19F7)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 4AED0 (seg102:0780)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 4B7BA (seg105:00F4)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 4BD51 (seg110:0021)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 4BEAB (seg114:005D)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 4C016 (seg115:00E8)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 4C2FC (seg116:026C)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 4CF9D (seg122:020D)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 4D72F (seg123:06AF)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 4D94F (seg125:004F)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 6A671 (seg152:07B1)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 6A33F (seg152:047F)
+  add_func -> True
+19 orphan functions processed
+----- end target script output -----
+[*] finished executing create_orphan_functions.py
+[*] auto_wait (post-script)
+[*] exporting ASM to C:\dev\legend\gateway\gatemain.asm
+[*] gen_file(OFILE_ASM) returned 512142
+[*] exporting IDC to C:\dev\legend\gateway\gatemain.idc
+[*] gen_file(OFILE_IDC) returned 1
+[*] saving database to C:\dev\legend\gateway\gatemain.idb
+[*] done, exiting 0
+============================================================
+[*] batch_run_and_export starting
+[*] auto_wait (initial)
+[*] idb = C:\dev\legend\gateway\gatemain.idb
+[*] ARGV = ['C:\\dev\\legend\\gateway\\ida_scripts\\batch_run_and_export.py', 'dump_symbols.py', 'noexport']
+[*] reading dump_symbols.py
+[*] executing dump_symbols.py
+[*] captured stdout from target script:
+----- begin target script output -----
+done
+----- end target script output -----
+[*] finished executing dump_symbols.py
+[*] auto_wait (post-script)
+[*] noexport requested -- skipping asm/idc export and save
+[*] done, exiting 0

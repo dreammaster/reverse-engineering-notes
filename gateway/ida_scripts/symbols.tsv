@@ -1846,7 +1846,7 @@ def_46A05	46A35	2	code
 jpt_46986	46B60	2	data
 jpt_46A05	46BDF	2	data
 def_4746B	474BF	2	code
-jpt_4746B	48099	4	data
+jpt_4746B	48099	5	code
 def_4CCDE	4CD1C	5	code
 jpt_4CCDE	4E0A4	22	data
 _gameTicks	5668C	2	data

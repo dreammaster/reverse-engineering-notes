@@ -119,6 +119,12 @@ intptr_t callIndirectImpl(intptr_t fp, const intptr_t *args, int nargs) {
 				fprintf(stderr, "[call] %s\n", e->name);
 			return ((GenFn)e->fn)(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11]);
 		}
+	// an RTLink overlay thunk that is not a function in the listing: `call rtlink_thunk` (E8 rel16) followed by `jmp far target` (EA off seg): the flattened program
+	// has the target in memory, call it directly
+	if (ea + 8 < sizeof g_mem && g_mem[ea] == 0xE8 && g_mem[ea + 3] == 0xEA) {
+		uint32_t tOff = g_mem[ea + 4] | (g_mem[ea + 5] << 8), tSeg = g_mem[ea + 6] | (g_mem[ea + 7] << 8);
+		return callIndirectImpl((intptr_t)((tSeg << 16) | tOff), args, nargs);
+	}
 	char name[32];
 	snprintf(name, sizeof name, "indirect@%05X", ea);
 	return hostCall(name, args, nargs);

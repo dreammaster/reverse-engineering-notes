@@ -322,10 +322,7 @@ decomp_emit.pair_far_sets = lambda f: None
 # code IDA did not turn into a function (it follows the `endp` of the previous function, without a label): (the first instructions, name of the function to create).
 # The function ends at the first `retf` after its start.
 _NL = chr(10)
-ORPHAN_PROCS = [
-    (_NL.join(["                push    bp", "                mov     bp, sp", "                mov     ax, 4", "                call    _chkstk",
-               "                cmp     word ptr [bp+0Ah], 0", "                jge     short loc_5FF90", ""]), "sub_5FF5F"),
-]
+ORPHAN_PROCS = []      # (gatemain.idb has these functions since create_orphan_functions.py ran)
 
 
 def _add_orphan_procs(text):

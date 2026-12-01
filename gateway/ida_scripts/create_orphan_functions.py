@@ -1,0 +1,60 @@
+"""
+Structural script: creates functions for code that IDA left outside every function ("orphan code").
+
+Such code follows the `endp` of the previous function without a label, e.g. the callbacks of the Gateway logic walkers (seg134:031F) or helper routines of the
+parser.  The generated C++ (reversing/gen_cpp.py) only contains what the disassembly lists as functions, so an indirect call to such a routine had no target.
+
+A function is created at every address that
+  * lies in a CODE segment and belongs to no function yet,
+  * starts with the standard frame prologue `push bp / mov bp, sp` (55 8B EC), and
+  * is the first item after the end of a function or of other data (so it is not a part of a function that IDA failed to attach to its owner).
+
+Convention: DRY_RUN starts True; run once, check the log, then toggle it with the Edit tool and run again.
+"""
+import ida_bytes
+import ida_funcs
+import ida_segment
+import ida_ua
+import idautils
+import idc
+
+DRY_RUN = False
+
+found = []
+for seg_ea in idautils.Segments():
+    seg = ida_segment.getseg(seg_ea)
+    if ida_segment.get_segm_class(seg) not in ("CODE", "STACK"):      # some overlay segments of the flattened program are classed STACK but hold code
+        continue
+    ea = seg.start_ea
+    while ea < seg.end_ea:
+        ea = ida_bytes.next_head(ea, seg.end_ea)
+        if ea == idc.BADADDR or ea >= seg.end_ea:
+            break
+        if ida_funcs.get_func(ea) is not None:
+            continue
+        if ida_bytes.get_bytes(ea, 3) == b"\x55\x8b\xec":
+            found.append(ea)
+
+# entry points the generated program was seen to call indirectly although they are no function (found by running it); bytes there are not even code items yet
+EXTRA_ENTRIES = [0x6A671, 0x6A33F]
+for ea in EXTRA_ENTRIES:
+    if ida_funcs.get_func(ea) is None and ea not in found:
+        found.append(ea)
+
+for ea in found:
+    seg = ida_segment.getseg(ea)
+    print("orphan prologue at %05X (%s:%04X)" % (ea, ida_segment.get_segm_name(seg), ea - seg.start_ea))
+    if not DRY_RUN:
+        ok = ida_funcs.add_func(ea)
+        if not ok:
+            # a segment typed as stack/data refuses code: make it a code segment and let IDA decode the bytes first
+            print("  segment type %d class %s perm %d" % (seg.type, ida_segment.get_segm_class(seg), seg.perm))
+            seg.type = ida_segment.SEG_CODE
+            ida_segment.set_segm_class(seg, "CODE")
+            seg.update()
+            ida_bytes.del_items(ea, ida_bytes.DELIT_SIMPLE, 2)
+            ida_ua.create_insn(ea)
+            ida_funcs.add_func(ea)
+            ok = ida_funcs.add_func(ea)
+        print("  add_func -> %s" % ok)
+print("%d orphan functions %s" % (len(found), "found (dry run)" if DRY_RUN else "processed"))

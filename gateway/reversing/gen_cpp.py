@@ -111,6 +111,8 @@ def convert(fname, text):
     body = re.sub(r"\b(var_[0-9A-F]+)_\+2\b", r"\1_hi", body)
     body = re.sub(r"\b(arg_[0-9A-F]+x*)_\+2\b", r"\1_hi", body)
     body = re.sub(r"\b((?:byte|word|dword|unk|off|seg)_[0-9A-Fa-f]+|_[A-Za-z]\w*)_\+2\b", r"\1_hi", body)
+    # a call to a code address without a name (`call far ptr 48Eh:0A7Eh`): the function at that linear address (sub_<ea>)
+    body = re.sub(r"\b([0-9A-F]+)h_([0-9A-F]+)h\(", lambda m: "sub_%X(" % ((int(m.group(1), 16) << 4) + int(m.group(2), 16)), body)
     # `mem16(word_X_hi, word_X)`: the pointer stored in the global word_X (offset) / word_X+2 (segment), not the memory at the address of word_X
     def ptr_global(m):
         sym, seg = m.group(3), m.group(2)
