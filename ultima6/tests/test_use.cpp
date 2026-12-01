@@ -1070,6 +1070,29 @@ int main() {
 		CHECK(heard.size() == 2);
 	}
 
+	// a trapped chest: opening it springs the trap (acid, poison, a bomb or gas) and uses it up
+	{
+		World wt;
+		wt.load("u6/game");
+		Game gt(wt);
+		int pxt = 520, pyt = 520;
+		int chest = put(wt, 98, 1, pxt + 1, pyt, 0);
+		int trap = put(wt, 0x151, 0, 0, 0, 0);
+		wt.objects[trap].status = (uint8_t)ObjRecord::IN_CONTAINER;
+		wt.objects[trap].parent = chest;
+		wt.objects[trap].quality = 0x16;
+		wt.moveObject(wt.actorObject(1), pxt, pyt, 0);
+		gt.x = pxt;
+		gt.y = pyt;
+		gt.z = 0;
+		gt.log.clear();
+		gt.handleKey('u');
+		gt.handleKey(KEY_RIGHT);
+		std::string said = logText(gt);
+		CHECK(said.find("Acid!") != std::string::npos || said.find("Poison!") != std::string::npos || said.find("Bomb!") != std::string::npos || said.find("Gas!") != std::string::npos);
+		CHECK(wt.objects[trap].deleted);
+	}
+
 	std::printf("%s\n", failures ? "FAILED" : "ok");
 	return failures ? 1 : 0;
 }

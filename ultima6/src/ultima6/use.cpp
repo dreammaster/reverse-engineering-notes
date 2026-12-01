@@ -402,9 +402,11 @@ void Game::useKeyOnDoor(int idx, bool lock, bool magic, bool unlock) {
 			message("magically locked!\n");
 			o.frame = (uint8_t)(f ^ 8);
 		} else {
-			// APPROX(47): the trap test of an opening door (sub_19FA2 for type 0x151, trigger_trap) is not done
-			message("opened!\n");
-			o.frame = (uint8_t)(f ^ 4);
+			if (trapIn(idx))
+				triggerTrap(idx);
+			else
+				message("opened!\n");
+			_world.objects[idx].frame = (uint8_t)(f ^ 4);
 		}
 	} else if (f < 12) {
 		if (lock) {
@@ -439,8 +441,10 @@ void Game::useChest(int idx, bool lock, bool magic, bool unlock) {
 		}
 	} else if (f == 1) {
 		if (!lock && !magic && !unlock) {
-			message("opened!\n"); // APPROX(47): the trap test (sub_19FA2, trigger_trap) is not done
-			o.frame = 0;
+			if (trapIn(idx))
+				triggerTrap(idx);
+			message("opened!\n");
+			_world.objects[idx].frame = 0;
 			searchHere(idx);
 		} else if (lock) {
 			message("locked!\n");
@@ -799,6 +803,62 @@ void Game::useFishingPole() {
 	message("\nGot it!\n");
 	_world.addToInventory(actor, 0x109, 0, 1);
 	_fishedToday = true;
+}
+
+// sub_21B03 with (0x16, 0x151): a trap is among what the thing holds
+bool Game::trapIn(int idx) const {
+	for (const World::Obj &o : _world.objects)
+		if (!o.deleted && o.location() == ObjRecord::IN_CONTAINER && o.parent == idx && o.type == 0x151 && o.quality == 0x16)
+			return true;
+	return false;
+}
+
+// trigger_trap (31E3C): who opened it (the active member; for something carried, the one who carries it) is hit, by a roll of 0 to 3, by acid (1-20 hit points), poison, a bomb (1-20 for
+// everyone in the blast about the thing) or gas (everyone in the blast is poisoned); the trap is used up
+void Game::triggerTrap(int idx) {
+	ObjList &a = _world.actors;
+	const World::Obj o = _world.objects[idx];
+	int victim = actingActor();
+	int tx = o.x, ty = o.y;
+	if (carriedObject(o)) {
+		int k = _world.actorObject(victim);
+		if (k >= 0) {
+			tx = _world.objects[k].x;
+			ty = _world.objects[k].y;
+		}
+	}
+	int which = (int)(_rng.next() % 4);
+	if (which == 0) {
+		message("Acid!\n");
+		_combat.applyDamage(0, victim, 1 + (int)(_rng.next() % 20));
+		message("\n");
+	} else if (which == 1) {
+		message("Poison!\n");
+		a.status[victim] |= 0x08;
+	} else if (which == 2) {
+		message("Bomb!\n");
+		std::vector<int> hit;
+		blastActors(tx, ty, hit);
+		for (int t : hit)
+			if (t < 0x100) {
+				_combat.applyDamage(0, t, 1 + (int)(_rng.next() % 20));
+				message("\n");
+			}
+	} else {
+		message("Gas!\n");
+		std::vector<int> hit;
+		blastActors(tx, ty, hit);
+		for (int t : hit)
+			if (t < 0x100)
+				a.status[t] |= 0x08;
+	}
+	for (size_t i = 0; i < _world.objects.size(); ++i) { // the trap is used up
+		const World::Obj &c = _world.objects[i];
+		if (!c.deleted && c.location() == ObjRecord::IN_CONTAINER && c.parent == idx && c.type == 0x151 && c.quality == 0x16) {
+			_world.deleteObject((int)i);
+			break;
+		}
+	}
 }
 
 // sub_38962 (the explosion 0x189): the people on the squares sixteen scatter bolts (reach 3) from a square cross, and on the square itself

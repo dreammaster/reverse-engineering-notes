@@ -446,6 +446,8 @@ private:
 	void explodeKegObject(int idx);
 	void blowUpDoors(int cx, int cy);
 	void blastActors(int tx, int ty, std::vector<int> &out);
+	bool trapIn(int idx) const;   // sub_21B03: a trap (0x151, quality 0x16) lies in the thing
+	void triggerTrap(int idx);    // trigger_trap (31E3C)
 	bool _fishedToday = false; // one fish a day (byte_404BF, cleared when the day changes)
 	int _kegTimer = 0;         // minutes until a lit powder keg explodes (word_404F4)
 	int _kegObject = -1;
