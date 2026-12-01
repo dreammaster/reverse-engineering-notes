@@ -320,7 +320,7 @@ private:
 	bool _aboard = false;     // the party is on a skiff or raft: the leader's body has the vehicle's type
 	int _footType = 0;        // the leader's own type while aboard
 	int _footFrame = 0;
-	void partyHazards();
+	void partyHazards(int only = -1); // (only: the one actor to do)
 	void castAt(int tx, int ty);
 	void attackAt(int tx, int ty);
 	void attackWeapon(); // announces the weapon of this round of the Attack command and asks for a target
@@ -383,7 +383,7 @@ private:
 	void windChanges();
 	bool _spellQuiet = false;  // the spell has said its result itself (or the original says none)
 	bool _telekinesis = false; // Use from a distance (the Telekinesis spell)
-	void actorStatusDecay();
+	void actorStatusDecay(int only = -1);
 	void useSilverHorn();
 	void readyObject(int idx);
 	void unreadyObject(int idx);

@@ -1546,11 +1546,13 @@ void Game::shrineChant(const std::string &mantra) {
 // What a minute does to the conditions of every actor (advance_time 135C3-1373E): protection and invisibility wear off one minute in 64 and curses one in 16 when a roll of
 // 1-30 reaches the actor's intelligence (less 3 when cursed, at least 1); paralysis one minute in 4 against its strength; sleep (except the sleep of a schedule, worktype 0x91)
 // ends one minute in 16 and the actor takes its own picture again.
-void Game::actorStatusDecay() {
+void Game::actorStatusDecay(int only) {
 	ObjList &a = _world.actors;
 	auto roll = [&](int hi) { return 1 + (int)(_rng.next() % hi); };
 	if (_world.game == GameId::Ultima6) { // advance_time 135C3-1373E exactly: each test in the original's order, the numbers (adjusted_intelligence, adjusted_strength) worked out afresh each time
 		for (int actor = 0; actor < ObjList::ACTORS; ++actor) {
+			if (only >= 0 && actor != only)
+				continue;
 			int k = _world.actorObject(actor);
 			if (k < 0 || _world.objects[k].deleted)
 				continue;
@@ -1585,6 +1587,8 @@ void Game::actorStatusDecay() {
 		return;
 	}
 	for (int actor = 0; actor < ObjList::ACTORS; ++actor) {
+		if (only >= 0 && actor != only)
+			continue;
 		int k = _world.actorObject(actor);
 		if (k < 0 || _world.objects[k].deleted)
 			continue;

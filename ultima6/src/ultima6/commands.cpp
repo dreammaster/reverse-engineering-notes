@@ -576,12 +576,14 @@ void Game::stealItem(int idx) {
 // What a minute does to the party (as the original's time advance does it): poison hurts now and then, swamps poison, fire, traps and
 // force fields burn, and the lit torch that is carried burns down.
 // APPROX(9): not the original's exact behaviour, see docs/approximations.md
-void Game::partyHazards() {
+void Game::partyHazards(int only) {
 	if (_world.game == GameId::MartianDreams || _world.game == GameId::SavageEmpire)
 		return; // sub_22B27 does it (md_hazards.cpp): the tiles are those of Mars; Savage Empire's advance of time (seAdvanceTime) has its own
 	ObjList &a = _world.actors;
 	for (int m = 0; m < a.partySize; ++m) {
 		int actor = a.partyRoster[m];
+		if (only >= 0 && actor != only)
+			continue;
 		int k = _world.actorObject(actor);
 		if (k < 0 || _world.objects[k].deleted || a.hp[actor] == 0)
 			continue;

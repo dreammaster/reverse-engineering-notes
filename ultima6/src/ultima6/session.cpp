@@ -151,8 +151,15 @@ void Game::minutePassed() {
 		_fishedToday = false; // the fish bite again each day
 	if (_kegTimer > 0 && --_kegTimer == 0)
 		explodeKeg();
-	actorStatusDecay();
-	partyHazards();
+	if (_world.game == GameId::Ultima6) { // advance_time's loop over the actors (133B5): each does what it holds in its hands (a member of the party) and then its conditions, before the next
+		for (int actor = 0; actor < ObjList::ACTORS; ++actor) {
+			partyHazards(actor);
+			actorStatusDecay(actor);
+		}
+	} else {
+		actorStatusDecay();
+		partyHazards();
+	}
 	_creatures.despawn(x, y, z);
 	_creatures.checkEggs(x, y, z, gameClock.hour);
 	if (_world.actors.hp[1] == 0 && (_world.actors.status[1] & 0x10))
