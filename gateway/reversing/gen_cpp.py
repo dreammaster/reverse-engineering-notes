@@ -82,6 +82,8 @@ def local_decls(fname, body):
             off = -int(m.group(1), 16)
         sz = sz if sz in TYPES else 2
         low = min(low, off)
+        if sz == 4 and re.search(r"\b%s_hi\b" % v, body):
+            sz = 2      # a pointer kept in two words: the variable itself is the low word (a 32-bit value would be used as a whole offset)
         decl.append("Loc<%s> %s(bp + (%d));" % (TYPES[sz], v, off))
         if re.search(r"\b%s_hi\b" % v, body):
             decl.append("Loc<uint16_t> %s_hi(bp + (%d));" % (v, off + 2))
@@ -109,6 +111,18 @@ def convert(fname, text):
     body = re.sub(r"\b(var_[0-9A-F]+)_\+2\b", r"\1_hi", body)
     body = re.sub(r"\b(arg_[0-9A-F]+x*)_\+2\b", r"\1_hi", body)
     body = re.sub(r"\b((?:byte|word|dword|unk|off|seg)_[0-9A-Fa-f]+|_[A-Za-z]\w*)_\+2\b", r"\1_hi", body)
+    # `mem16(word_X_hi, word_X)`: the pointer stored in the global word_X (offset) / word_X+2 (segment), not the memory at the address of word_X
+    def ptr_global(m):
+        sym, seg = m.group(3), m.group(2)
+        ea = int(sym.split("_", 1)[1], 16)
+        segea = None
+        sm = re.match(r"^seg_([0-9A-Fa-f]+)$", seg)
+        if sm:
+            segea = int(sm.group(1), 16)
+        if seg == sym + "_hi" or segea == ea + 2:
+            return "%s(%s, (uint16_t)%s)" % (m.group(1), seg, sym)
+        return m.group(0)
+    body = re.sub(r"\b(mem(?:8|16|32))\((\w+), ((?:byte|word|dword|off)_[0-9A-Fa-f]+)\)", ptr_global, body)
     # `var_A = r0_1;` stores both words of a call result (dx:ax) into the dword var_A / var_A+2 (the decompiler merged the two stores)
     def two_words(m):
         if ("hi(%s)" % m.group(3)) in body:

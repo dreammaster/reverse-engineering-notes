@@ -77,7 +77,8 @@ template <class T> struct Loc {
 		*reinterpret_cast<T *>(&g_mem[ea]) = (T) * reinterpret_cast<const U *>(&g_mem[o.ea]);
 		return *this;
 	}
-	intptr_t operator&() const { return (intptr_t)(ea - kStackBase); }      // offset in the stack segment (the generated code passes SEG_SS as the next word)
+	/** offset in the stack segment (the generated code passes SEG_SS as the next word), tagged so that a bare `&var` handed to memcpy/strcpy ... (whose segment word was lost) still resolves to the stack */
+	intptr_t operator&() const { return kStackTag | (intptr_t)(ea - kStackBase); }
 	void setHi(uint16_t v) const { *reinterpret_cast<uint16_t *>(&g_mem[ea + 2]) = v; }
 	void setLo(uint16_t v) const { *reinterpret_cast<uint16_t *>(&g_mem[ea]) = v; }
 };

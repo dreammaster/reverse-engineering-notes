@@ -49,3 +49,10 @@ TextWindow_addDirect
 TextWindow_showMorePrompt
 get_keypress
 sub_5FC4A
+_strlen
+_strlwr
+_strupr
+_toupper
+_abs
+_strcpy
+_strcat

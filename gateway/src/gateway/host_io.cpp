@@ -1,6 +1,7 @@
 /* Host implementation of the C library / DOS level functions the original program calls: files, strings, memory blocks, time.
  * Pointer arguments of the generated code arrive either as one merged far pointer (segment << 16 | offset) or as two words (offset, segment): see ArgCursor.
  */
+#include <cctype>
 #include <cstdio>
 #include <cstdlib>
 #include <ctime>
@@ -254,6 +255,71 @@ static intptr_t io_strlen(const intptr_t *a, int n) {
 	ArgCursor c(a, n);
 	return (intptr_t)strlen((const char *)resolve(c.ptr()));
 }
+static intptr_t io_strlwr(const intptr_t *a, int n) {
+	ArgCursor c(a, n);
+	intptr_t p = c.ptr();
+	for (char *s = (char *)resolve(p); *s; s++)
+		*s = (char)tolower((unsigned char)*s);
+	return p;
+}
+static intptr_t io_strupr(const intptr_t *a, int n) {
+	ArgCursor c(a, n);
+	intptr_t p = c.ptr();
+	for (char *s = (char *)resolve(p); *s; s++)
+		*s = (char)toupper((unsigned char)*s);
+	return p;
+}
+static intptr_t io_toupper(const intptr_t *a, int n) {
+	ArgCursor c(a, n);
+	return (intptr_t)toupper((int)(c.word() & 0xFF));
+}
+static intptr_t io_abs(const intptr_t *a, int n) {
+	ArgCursor c(a, n);
+	int v = (int16_t)c.word();
+	return (intptr_t)(v < 0 ? -v : v);
+}
+static intptr_t io_strchr(const intptr_t *a, int n) {
+	ArgCursor c(a, n);
+	intptr_t p = c.ptr();
+	int ch = (int)(c.word() & 0xFF);
+	const char *s = (const char *)resolve(p);
+	for (int i = 0;; i++) {
+		if ((unsigned char)s[i] == ch)
+			return (intptr_t)(((uint32_t)(p & 0xFFFF0000)) | (uint16_t)((p & 0xFFFF) + i));
+		if (!s[i])
+			return 0;
+	}
+}
+static intptr_t io_strrchr(const intptr_t *a, int n) {
+	ArgCursor c(a, n);
+	intptr_t p = c.ptr();
+	int ch = (int)(c.word() & 0xFF);
+	const char *s = (const char *)resolve(p);
+	intptr_t found = 0;
+	for (int i = 0;; i++) {
+		if ((unsigned char)s[i] == ch)
+			found = (intptr_t)(((uint32_t)(p & 0xFFFF0000)) | (uint16_t)((p & 0xFFFF) + i));
+		if (!s[i])
+			return found;
+	}
+}
+static intptr_t io_stricmp(const intptr_t *a, int n) {
+	ArgCursor c(a, n);
+	intptr_t x = c.ptr(), y = c.ptr();
+	const char *p = (const char *)resolve(x), *q = (const char *)resolve(y);
+	while (*p && tolower((unsigned char)*p) == tolower((unsigned char)*q))
+		p++, q++;
+	return (intptr_t)(tolower((unsigned char)*p) - tolower((unsigned char)*q));
+}
+static intptr_t io_memcmp(const intptr_t *a, int n) {
+	ArgCursor c(a, n);
+	intptr_t x = c.ptr(), y = c.ptr();
+	size_t len = (size_t)(c.word() & 0xFFFF);
+	return (intptr_t)memcmp(resolve(x), resolve(y), len);
+}
+static intptr_t io_stackavail(const intptr_t *, int) {
+	return (intptr_t)g_sp;      // bytes left below the emulated stack pointer
+}
 static intptr_t io_strcpy(const intptr_t *a, int n) {
 	ArgCursor c(a, n);
 	intptr_t d = c.ptr(), s = c.ptr();
@@ -493,6 +559,18 @@ void installIO() {
 	registerHost("_fseek", io_fseek);
 	registerHost("_ftell", io_ftell);
 	registerHost("strlen", io_strlen);
+	registerHost("_strlen", io_strlen);
+	registerHost("_stackavail", io_stackavail);
+	registerHost("_strchr", io_strchr);
+	registerHost("_strrchr", io_strrchr);
+	registerHost("_stricmp", io_stricmp);
+	registerHost("_memcmp", io_memcmp);
+	registerHost("_strlwr", io_strlwr);
+	registerHost("_strupr", io_strupr);
+	registerHost("_toupper", io_toupper);
+	registerHost("_abs", io_abs);
+	registerHost("_strcpy", io_strcpy);
+	registerHost("_strcat", io_strcat);
 	registerHost("strcpy", io_strcpy);
 	registerHost("strcat", io_strcat);
 	registerHost("_strcmp", io_strcmp);

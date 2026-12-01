@@ -185,6 +185,11 @@ int main(int argc, char **argv) {
 			printf("token buffer: '%s'  vocab_indexOf -> %d\n", (const char *)GW::at(0x5B610), (int)vocab_indexOf(0xDBD0, 0x4DA4));
 			printf("parseWord -> %d (0x%x), position %d, word index %d\n", (int)(int16_t)r, (unsigned)(r & 0xFFFF), (int)GW::mem8(0x4DA4, 0x3E0), (int)GW::mem16(0x1000 + 0, 0));
 			printf("seg_D1AC8=%04x seg_D1ACA=%04x seg_D1ACC=%04x word_546E4=%04x word_CBB20=%04x seg_D125A=%04x\n", (unsigned)GW::mem16(0xC7F2, 0x9BA8), (unsigned)GW::mem16(0xC7F2, 0x9BAA), (unsigned)GW::mem16(0xC7F2, 0x9BAC), (unsigned)(GW::at(0x546E4)[0] | (GW::at(0x546E4)[1] << 8)), (unsigned)(GW::at(0xCBB20)[0] | (GW::at(0xCBB20)[1] << 8)), (unsigned)GW::mem16(0xC7F2, 0x933A));
+			if (getenv("GW_DUMP")) {
+				uint32_t at = (uint32_t)strtoul(getenv("GW_DUMP"), 0, 16);
+				for (int k = 0; k < 64; k++)
+					printf("%02x%s", (unsigned)GW::at(at)[k], (k & 15) == 15 ? "\n" : " ");
+			}
 		}
 		return 0;
 	}
