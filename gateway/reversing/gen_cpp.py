@@ -102,6 +102,23 @@ CONFLICTS = set()
 RENAME = {"errno": "g_errno", "_errno": "g__errno", "main": "gw_main"}      # names that clash with the C library of the host
 
 
+# Corrections of structuring mistakes of the decompiler (a `break` where the original returns): function -> [(regular expression, replacement)]. Every pattern must
+# match exactly once; add an entry only after checking the disassembly.
+MANUAL_FIXES = {
+    # `jz loc_611C2 / sub ax, ax / jmp <epilogue>` after the "doesn't seem to be any X here" message: the parse fails (returns 0)
+    "Parser_proc6": [(r"(goto L48;\s*\} else \{\s*)break;", r"\g<1>return 0;")],
+}
+
+
+def apply_manual_fixes(fname, body):
+    for pat, rep in MANUAL_FIXES.get(fname, ()):
+        body, n = re.subn(pat, rep, body)
+        if n != 1:
+            print("manual fix for %s matched %d times: %s" % (fname, n, pat))
+    return body
+
+
+
 def convert(fname, text):
     m = SIG.search(text)
     sig_end = text.index(NL, m.start()) if m else 0
@@ -180,6 +197,7 @@ def convert(fname, text):
         body = re.sub(r"%s" % k, v, body)
     body = re.sub(r"\bTextRef (p[0-9]+_\w+(?:, p[0-9]+_\w+)*);", r"intptr_t \1;", body)
     body = body.replace("TextRef::fromWords(", "TextRef_fromWords(")
+    body = apply_manual_fixes(fname, body)
     return head + sig + NL.join([""] + pre) + body
 
 

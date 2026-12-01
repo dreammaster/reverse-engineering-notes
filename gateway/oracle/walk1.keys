@@ -1,0 +1,17 @@
+{WAIT 4000}
+{SPACE}{NOENTER}
+{WAIT 5000}
+{F4}{NOENTER}
+script
+walk1.txt
+open drawer
+take all
+examine book
+push button
+score
+e
+wear badge
+n
+look
+quit
+y
