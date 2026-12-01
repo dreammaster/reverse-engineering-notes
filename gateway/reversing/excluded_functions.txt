@@ -47,3 +47,5 @@ thunk_gatemain_start
 TextWindow_addChar
 TextWindow_addDirect
 TextWindow_showMorePrompt
+get_keypress
+sub_5FC4A

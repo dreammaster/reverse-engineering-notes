@@ -53,10 +53,11 @@ inline intptr_t pointerTo(uint32_t ea) {
 /** a data symbol: an lvalue of type T at a fixed address of the image; converts to its offset when used as the offset of memNN(seg, off) */
 template <class T> struct Var {
 	uint32_t ea;
-	explicit Var(uint32_t a) : ea(a) {}
+	uint32_t base;          // linear start of the segment the symbol lives in (0 = unknown): &symbol is the offset in that segment
+	explicit Var(uint32_t a, uint32_t b = 0) : ea(a), base(b) {}
 	operator T &() const { return *reinterpret_cast<T *>(&g_mem[ea]); }
 	T &operator=(T v) const { return *reinterpret_cast<T *>(&g_mem[ea]) = v; }
-	intptr_t operator&() const { uint32_t ds = kDataSeg * 16u; return (intptr_t)(ea >= ds && ea < ds + 0x10000 ? ea - ds : (ea & 15)); }
+	intptr_t operator&() const { uint32_t ds = kDataSeg * 16u; if (base) return (intptr_t)((ea - base) & 0xFFFF); return (intptr_t)(ea >= ds && ea < ds + 0x10000 ? ea - ds : (ea & 15)); }
 	void setHi(uint16_t v) const { *reinterpret_cast<uint16_t *>(&g_mem[ea + 2]) = v; }
 	void setLo(uint16_t v) const { *reinterpret_cast<uint16_t *>(&g_mem[ea]) = v; }
 };

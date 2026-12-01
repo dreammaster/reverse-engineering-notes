@@ -439,6 +439,13 @@ static intptr_t io_int86(const intptr_t *a, int n) {
 
 /** get_keypress(): a key from the keyboard: the ascii code, or the scan code + 0x100 for extended keys (what the original builds from DOS function 7) */
 static intptr_t io_get_keypress(const intptr_t *, int) {
+	// a key pushed back by Events_checkKeypress (word_C9260, 0xFFFF = none) is returned first, like the original does
+	uint16_t &pushed = *reinterpret_cast<uint16_t *>(&g_mem[0xC9260]);
+	if (pushed != 0xFFFF) {
+		uint16_t v = pushed;
+		pushed = 0xFFFF;
+		return (intptr_t)v;
+	}
 	uint16_t k = (uint16_t)nextKey(true, true);
 	return (k & 0xFF) ? (intptr_t)(k & 0xFF) : (intptr_t)((k >> 8) | 0x100);
 }

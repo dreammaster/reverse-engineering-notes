@@ -33,3 +33,14 @@ EMIT_DEADSTORE_NEW = """        locs_read |= {h for h, l in PAIR_HI.items() if l
 # Xanth dropped the segment word of a far pointer that was kept in a variable assigned `SEG(...)` ("the pointer is one argument here"); here every word is an argument.
 EMIT_SEGVARS_OLD = "    if segvars:\n"
 EMIT_SEGVARS_NEW = "    if False and segvars:\n"
+
+
+# After `rep movsw / rep movsb` the string registers point behind the copied block (a following movsb continues there); Xanth forgot their values.
+EXEC_REPMOV_OLD = """            st.regs["cx"] = K(0)
+            st.shadow.pop("di", None)
+            st.shadow.pop("si", None)
+        elif mn in ("movsw", "movsb") and not x.pfx:"""
+EXEC_REPMOV_NEW = """            st.regs["cx"] = K(0)
+            st.shadow["di"] = simp(("add", self.reg_get16(st, "di", blk), nbytes))
+            st.shadow["si"] = simp(("add", self.reg_get16(st, "si", blk), nbytes))
+        elif mn in ("movsw", "movsb") and not x.pfx:"""

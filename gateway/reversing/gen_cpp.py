@@ -47,9 +47,11 @@ for line in open(os.path.join(symdir, "symbols.tsv")):
     n, ea, size, kind = line.rstrip(NL).split(TAB)
     symbols[n] = (int(ea, 16), int(size), kind)
 segments = {}
+segspans = []
 for line in open(os.path.join(symdir, "segments.tsv")):
     n, para, size, cls = line.rstrip(NL).split(TAB)
     segments[n] = int(para, 16)
+    segspans.append((int(para, 16) * 16, int(size, 16), n))
 
 # ---------------------------------------------------------------------------------------------------------- decompile
 names = re.findall(r"^(\S+)\s+proc (?:near|far)", open(G.lift_handlers.ASM, encoding="utf-8", errors="replace").read(), re.M)
@@ -191,7 +193,12 @@ for s in sorted(used):
     t = TYPES.get(size, "uint16_t" if size == 0 else "uint8_t")
     if kind_prefix == "seg":
         t = "uint16_t"
-    decls.append("static const Var<%s> %s(0x%X);" % (t, RENAME.get(s, s), ea))
+    segbase = 0
+    for st_, sz_, nm_ in segspans:
+        if st_ <= ea < st_ + sz_:
+            segbase = st_
+            break
+    decls.append("static const Var<%s> %s(0x%X, 0x%X);" % (t, RENAME.get(s, s), ea, segbase))
     if re.search(r"\b%s_hi\b" % re.escape(s), alltext):
         decls.append("static const Var<uint16_t> %s_hi(0x%X);" % (s, ea + 2))
 open(os.path.join(out_dir, "symbols.inc"), "w").write(NL.join(decls) + NL)

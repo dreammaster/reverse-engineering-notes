@@ -44,8 +44,8 @@ def _load_patched(name, replacements):
 _argv = sys.argv
 sys.argv = [sys.argv[0]]
 import lift_handlers
-import decomp_exec
 import gw_patches
+decomp_exec = _load_patched("decomp_exec", [(gw_patches.EXEC_REPMOV_OLD, gw_patches.EXEC_REPMOV_NEW)])
 
 # dead store elimination matched stack variables by name only (see gw_patches.py)
 decomp_emit = _load_patched("decomp_emit", [(gw_patches.EMIT_DEADSTORE_OLD, gw_patches.EMIT_DEADSTORE_NEW), (gw_patches.EMIT_SEGVARS_OLD, gw_patches.EMIT_SEGVARS_NEW)])
@@ -121,6 +121,28 @@ def _carry(self, st):
         return decomp_exec.cmp_expr("ne", simp(("and", f[1], K(0x8000 if f[2] == "msb" else 1))), K(0))
     return _orig_carry(self, st)
 
+
+_orig_reg_set8 = decomp_exec.Evaluator.reg_set8
+
+
+def _reg_set8(self, st, r, e, blk):
+    """a write to ah (and the cases of al that Xanth did not model): the 16-bit register is rebuilt from its other half"""
+    try:
+        _orig_reg_set8(self, st, r, e, blk)
+    except decomp_exec.Unsupported as ex:
+        if not str(ex).startswith("write to"):
+            raise
+        K, simp = decomp_exec.K, decomp_exec.simp
+        base, hi = decomp_exec.REG8[r]
+        cur = self.reg_get16(st, base, blk)
+        e = simp(e)
+        if hi:
+            st.regs[base] = simp(("or", simp(("and", cur, K(0xFF))), simp(("shl", simp(("and", e, K(0xFF))), K(8)))))
+        else:
+            st.regs[base] = simp(("or", simp(("and", cur, K(0xFF00))), simp(("and", e, K(0xFF)))))
+
+
+decomp_exec.Evaluator.reg_set8 = _reg_set8
 
 _orig_store = decomp_exec.Evaluator.store
 
@@ -264,6 +286,8 @@ def _R(self, e, top=True):
     """a bare stack / code segment value (e.g. `push ss` for a pointer whose offset is not a plain local address) renders as a symbol"""
     if isinstance(e, tuple) and e and e[0] in ("sseg", "cseg"):
         return "SEG_" + e[0][:2].upper()
+    if isinstance(e, tuple) and len(e) == 3 and e[0] == "mulhi":        # dx after `mul r16`: the high word of the 32-bit product
+        return "((((uint32_t)(uint16_t)(%s) * (uint16_t)(%s)) >> 16) & 0xFFFF)" % (self.R(e[1], False), self.R(e[2], False))
     return _orig_R(self, e, top)
 
 
@@ -276,6 +300,8 @@ import decomp_emit
 
 # every 16-bit word of a call is one argument (a far pointer = offset word, segment word): Xanth merged such pairs into one value, which loses information here
 decomp_emit.pack_args = lambda args, null_ok=False: list(args)
+# two stores into the halves of a far pointer variable stay two stores (Xanth merged them into one and dropped the segment half)
+decomp_emit.pair_far_sets = lambda f: None
 
 
 def set_asm(path):
