@@ -1,7 +1,6 @@
 Commset_show
 Logic_call
 Logics_saveOrRestoreHandler
-Logics_savedLogicHandler
 Screen_setVTable
 __getbuf
 _ftime
@@ -48,7 +47,6 @@ TextWindow_addChar
 TextWindow_addDirect
 TextWindow_showMorePrompt
 get_keypress
-sub_5FC4A
 _strlen
 _strlwr
 _strupr
@@ -56,3 +54,5 @@ _toupper
 _abs
 _strcpy
 _strcat
+sub_5FC4A
+Logics_savedLogicHandler

@@ -246,6 +246,8 @@ ft = []
 for n in body_txt:
     if n in symbols:
         ft.append("{0x%X, (void *)(GenFn)&%s, \"%s\"}," % (symbols[n][0], RENAME.get(n, n), n))
+    elif re.match(r"^sub_[0-9A-F]+$", n):        # a function created from orphan code (gw_decomp_setup.ORPHAN_PROCS): the name carries the address
+        ft.append("{0x%s, (void *)(GenFn)&%s, \"%s\"}," % (n[4:], n, n))
 open(os.path.join(out_dir, "functable.inc"), "w").write(NL.join(ft) + NL)
 print("%d host functions" % len(host), "TextWindow_add" in funcs, len(called), "TextWindow_add" in called)
 print("%d functions, %d data symbols, %d unresolved identifiers: %s" % (len(body_txt), len(decls), len(unknown), unknown[:12]))

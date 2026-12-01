@@ -295,6 +295,12 @@ def _R(self, e, top=True):
             a = ("k", a[1] - 0x10000)
         if (a, b) != (e[1], e[2]):
             e = (e[0], a, b)
+    if isinstance(e, tuple) and len(e) == 3 and e[0] == "add" and getattr(self, "offmode", False) and (
+            (isinstance(e[1], tuple) and e[1][0] == "addr") or (isinstance(e[2], tuple) and e[2][0] == "addr")):
+        # `[bx + table]`: the symbol is the address of the table (the bare name of a Var would read its content as a number)
+        def part(x):
+            return self.names.addr(x[1]) if isinstance(x, tuple) and x and x[0] == "addr" else self.R(x, False)
+        return "(%s + %s)" % (part(e[1]), part(e[2]))
     if isinstance(e, tuple) and len(e) == 3 and e[0] == "mulhi":        # dx after `mul r16`: the high word of the 32-bit product
         return "((((uint32_t)(uint16_t)(%s) * (uint16_t)(%s)) >> 16) & 0xFFFF)" % (self.R(e[1], False), self.R(e[2], False))
     return _orig_R(self, e, top)
@@ -313,6 +319,26 @@ decomp_emit.pack_args = lambda args, null_ok=False: list(args)
 decomp_emit.pair_far_sets = lambda f: None
 
 
+# code IDA did not turn into a function (it follows the `endp` of the previous function, without a label): (the first instructions, name of the function to create).
+# The function ends at the first `retf` after its start.
+_NL = chr(10)
+ORPHAN_PROCS = [
+    (_NL.join(["                push    bp", "                mov     bp, sp", "                mov     ax, 4", "                call    _chkstk",
+               "                cmp     word ptr [bp+0Ah], 0", "                jge     short loc_5FF90", ""]), "sub_5FF5F"),
+]
+
+
+def _add_orphan_procs(text):
+    for start, name in ORPHAN_PROCS:
+        k = text.find(start)
+        if k < 0 or text.count(start) != 1:
+            continue
+        r = text.find("retf", k)
+        eol = text.find(_NL, r)
+        text = text[:k] + name + " proc far" + _NL + text[k:eol + 1] + name + " endp" + _NL + text[eol + 1:]
+    return text
+
+
 def set_asm(path):
     """points the decompiler at an IDA listing; a patched copy is used: IDA's switch default labels (`def_XXXXX`) become `loc_def_XXXXX`, because the loader
     only follows labels that start with `loc` (a `ja def_...` was taken for a jump out of the function and the function failed with KeyError None)"""
@@ -322,6 +348,7 @@ def set_asm(path):
     if not os.path.exists(dst) or os.path.getmtime(dst) < os.path.getmtime(src):
         text = open(src, encoding="utf-8", errors="replace").read()
         text = re.sub(r"\bdef_([0-9A-Fa-f]+)\b", r"loc_def_\1", text)
+        text = _add_orphan_procs(text)
         open(dst, "w", encoding="utf-8", newline="\n").write(text)
     lift_handlers.ASM = dst
 

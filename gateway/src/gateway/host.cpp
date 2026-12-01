@@ -162,6 +162,143 @@ static intptr_t host_Logic_call(const intptr_t *a, int) {
 	return callIndirect(fp, arg);
 }
 
+/* The two functions below could not be decompiled to structured code (jumps into loops); they are written out by hand from the disassembly. */
+static inline uint16_t rd16(uint32_t linear) {
+	return (uint16_t)(g_mem[linear] | (g_mem[linear + 1] << 8));
+}
+static inline uint16_t segWord(uint32_t holder) {      // a word of the image holding a paragraph
+	return rd16(holder);
+}
+
+/* sub_5FC4A(record, arg): does the object/noun record (far pointer, offset and segment words) match the vocabulary word set `arg`? */
+static intptr_t host_sub_5FC4A(const intptr_t *a, int) {
+	uint32_t off = (uint32_t)a[0] & 0xFFFF, seg = (uint32_t)a[1] & 0xFFFF;
+	intptr_t arg4 = a[2];
+	uint32_t rec = (seg << 4) + off;
+	uint32_t word0 = rd16(rec);
+	uint32_t var2 = rd16(rec + 0x26);
+	if (var2 == 0) {
+		if (word0 == 0)
+			return 0;
+		return sub_14111(off, seg, arg4) & 0xFFFF;
+	}
+	uint32_t t1 = (uint32_t)segWord(0xD11C4) << 4, t2 = (uint32_t)segWord(0xD11C6) << 4, t3 = (uint32_t)segWord(0xD11C8) << 4;
+	uint32_t v8 = rd16(t1 + 0xA * var2 + 0x558), v4 = g_mem[t1 + 0xA * var2 + 0x55A];
+	if (v8 != 0 && (v4 & 2) != 0)
+		var2 = v8;
+	uint32_t c = sub_119B8(arg4) & 0xFFFF;
+	if (c == 0)
+		return 0;
+	c--;
+	for (;;) {
+		uint32_t w = rd16(t2 + c * 2 + 0x11F4);
+		if (var2 == ((w & 0xFF) | (((w >> 8) & 0x7F) << 8)))
+			break;
+		if (w & 0x8000)
+			return 0;
+		c++;
+	}
+	for (uint32_t i = 0; g_mem[rec + 4] > i; i++) {
+		uint32_t e = rd16(rec + i * 2 + 6);
+		if (e != 0) {
+			v8 = rd16(t1 + 0xA * e + 0x558);
+			v4 = g_mem[t1 + 0xA * e + 0x55A];
+			if (v8 != 0 && (v4 & 4) != 0)
+				e = v8;
+		}
+		c = sub_11A37(arg4) & 0xFFFF;
+		if (c == 0)
+			return 0;
+		c--;
+		for (;;) {
+			uint32_t w = rd16(t3 + c * 2 + 0x29AE);
+			if (e == ((w & 0xFF) | (((w >> 8) & 0x7F) << 8)))
+				break;
+			if (w & 0x8000)
+				return 0;
+			c++;
+		}
+	}
+	if (word0 == 0)
+		return 1;
+	return (sub_14111(off, seg, arg4) & 0xFFFF) ? 1 : 0;
+}
+
+/* Logics_savedLogicHandler(entity, callback (far pointer), flag): walks the tree of handlers below an entity depth first and calls callback(entity, depth, mode) for every
+ * node until it returns non-zero */
+static intptr_t host_Logics_savedLogicHandler(const intptr_t *a, int) {
+	const uint32_t arg0 = (uint32_t)a[0] & 0xFFFF;
+	const intptr_t callback = (intptr_t)(((uint32_t)(a[2] & 0xFFFF) << 16) | (uint32_t)(a[1] & 0xFFFF));
+	const bool flag = (a[3] & 0xFFFF) != 0;
+	struct Frame3 {
+		uint16_t entity;
+		uint8_t idx, mode;
+	} stack[16];
+	int sp = -1;
+	uint32_t cur = arg0, idx = 0, depth = 0, mode = 0xFFFF, var2 = 0, h = 0, type = 0;
+	const uint32_t entityTable = (uint32_t)segWord(0xD1026) << 4, typeTable = (uint32_t)segWord(0xD1028) << 4;
+	for (;;) {
+		if (cur == 0)
+			return 0;
+		intptr_t r = callIndirect(callback, (intptr_t)cur, (intptr_t)depth, (intptr_t)mode);
+		if (r & 0xFFFF)
+			return r & 0xFFFF;
+		for (;;) {
+			type = g_mem[entityTable + 6 * cur + 0xBA];
+			h = 0;
+			while ((uint32_t)g_mem[typeTable + 3 * type - 2] > idx) {
+				if (flag && !(Logics_getLogicHandlerBit(cur, idx) & 0xFFFF)) {
+					idx++;
+					continue;
+				}
+				h = Logics_getUnkHandler(cur, idx) & 0xFFFF;
+				if (h == 0) {
+					idx++;
+					continue;
+				}
+				break;
+			}
+			if (h != 0) {
+				if (cur == arg0 && type == 1)
+					var2 = 0;
+				else if (rd16(0xCB7FA) == cur)
+					var2 = 1;
+				else if (mode == 0)
+					var2 = 2;
+				else if (mode == 1)
+					var2 = 3;
+				if (sp >= 15)
+					return 0;
+				sp++;
+				stack[sp].entity = (uint16_t)cur;
+				stack[sp].idx = (uint8_t)idx;
+				stack[sp].mode = (uint8_t)mode;
+				cur = h;
+				idx = 0;
+				mode = var2;
+				depth++;
+				break;       // back to the callback for the new node
+			}
+			if (sp < 0) {
+				cur = 0;
+				break;
+			}
+			uint32_t v = Logics_getVal1(cur) & 0xFFFF;
+			if (v != 0) {
+				cur = v;
+				idx = 0;
+				break;
+			}
+			cur = stack[sp].entity;
+			idx = stack[sp].idx;
+			mode = stack[sp].mode;
+			sp--;
+			depth--;
+			idx++;
+		}
+	}
+}
+
 static const Early::Messages *g_msgs = 0;
 void setMessages(const Early::Messages *m) {
 	g_msgs = m;
@@ -413,6 +550,8 @@ void installHost() {
 	installIO();
 	registerHost("TextWindow_add", host_TextWindow_add);
 	registerHost("Logic_call", host_Logic_call);
+	registerHost("sub_5FC4A", host_sub_5FC4A);
+	registerHost("Logics_savedLogicHandler", host_Logics_savedLogicHandler);
 	registerHost("sub_12497", host_sub_12497);
 }
 
