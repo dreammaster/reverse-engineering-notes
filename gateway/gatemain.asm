@@ -6443,7 +6443,7 @@ Queue_find      endp
 ; Attributes: bp-based frame
 
 Queue_processTurn proc far              ; CODE XREF: main+B44↑P
-                                        ; sub_72260+63↓P ...
+                                        ; sub_2E955+3BF5F↓P ...
 
 var_C           = word ptr -0Ch
 var_A           = word ptr -0Ah
@@ -10284,7 +10284,7 @@ Logics_printObjectDescription endp
 ; Attributes: bp-based frame
 
 Logics_checkMoveRestriction proc far    ; CODE XREF: Logics_tryMoveDirection+61↓p
-                                        ; sub_7005F+30D↓P ...
+                                        ; sub_2E6A3:loc_6A291↓P ...
 
 var_8           = word ptr -8
 var_6           = word ptr -6
@@ -11655,8 +11655,8 @@ sub_155FF       endp
 
 ; Attributes: bp-based frame
 
-printObjLower   proc far                ; CODE XREF: sub_6B884+38↓P
-                                        ; sub_6E711+61↓P ...
+printObjLower   proc far                ; CODE XREF: sub_2E6A3+3BC74↓P
+                                        ; sub_6B884+38↓P ...
 
 var_2           = word ptr -2
 arg_0           = word ptr  6
@@ -69261,7 +69261,7 @@ thunk_Parser_proc3 endp ; sp-analysis failed
 
 
 thunk_save_game proc far                ; CODE XREF: main+850↑P
-                                        ; gatemain_start+1E1↓P
+                                        ; gatemain_start+1E1↓P ...
                 call    near ptr rtlink_thunk
                 jmp     save_game
 thunk_save_game endp ; sp-analysis failed
@@ -70196,9 +70196,16 @@ thunk_sub_6F60B endp ; sp-analysis failed
 
 ; ---------------------------------------------------------------------------
                 db 2 dup(90h)
-byte_2E59F      db 0E8h, 2Bh, 0EFh, 0EAh, 11h, 2Bh
-                                        ; DATA XREF: seg083:01CC↓o
-                dw seg seg151
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_2E59F       proc far                ; DATA XREF: seg083:01CC↓o
+                call    near ptr rtlink_thunk
+                jmp     sub_6A671
+sub_2E59F       endp ; sp-analysis failed
+
+; ---------------------------------------------------------------------------
                 db 2 dup(90h)
 
 ; =============== S U B R O U T I N E =======================================
@@ -70475,9 +70482,19 @@ thunk_sub_6E79D endp ; sp-analysis failed
 
 ; ---------------------------------------------------------------------------
                 db 2 dup(90h)
-byte_2E6A3      db 0E8h, 27h, 0EEh, 0EAh, 33h, 26h
-                                        ; DATA XREF: seg083:0130↓o
-                dw seg seg151
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_2E6A3       proc far                ; DATA XREF: seg083:0130↓o
+
+; FUNCTION CHUNK AT 02D3 SIZE 000001AC BYTES
+
+                call    near ptr rtlink_thunk
+                jmp     loc_6A193
+sub_2E6A3       endp ; sp-analysis failed
+
+; ---------------------------------------------------------------------------
                 db 2 dup(90h)
 
 ; =============== S U B R O U T I N E =======================================
@@ -70732,9 +70749,19 @@ thunk_sub_6DEE5 endp ; sp-analysis failed
 
 ; ---------------------------------------------------------------------------
                 db 2 dup(90h)
-byte_2E793      db 0E8h, 37h, 0EDh, 0EAh, 0F8h, 2Ch
-                                        ; DATA XREF: seg083:00A0↓o
-                dw seg seg151
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_2E793       proc far                ; DATA XREF: seg083:00A0↓o
+
+; FUNCTION CHUNK AT 0998 SIZE 00000047 BYTES
+
+                call    near ptr rtlink_thunk
+                jmp     loc_6A858
+sub_2E793       endp ; sp-analysis failed
+
+; ---------------------------------------------------------------------------
                 db 2 dup(90h)
 
 ; =============== S U B R O U T I N E =======================================
@@ -71127,9 +71154,19 @@ thunk_sub_6D953 endp ; sp-analysis failed
 
 ; ---------------------------------------------------------------------------
                 db 2 dup(90h)
-byte_2E905      db 0E8h, 0C5h, 0EBh, 0EAh, 0C3h, 23h
-                                        ; DATA XREF: seg083:0466↓o
-                dw seg seg151
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_2E905       proc far                ; DATA XREF: seg083:0466↓o
+
+; FUNCTION CHUNK AT 0063 SIZE 00000010 BYTES
+
+                call    near ptr rtlink_thunk
+                jmp     loc_69F23
+sub_2E905       endp ; sp-analysis failed
+
+; ---------------------------------------------------------------------------
                 db 2 dup(90h)
 
 ; =============== S U B R O U T I N E =======================================
@@ -71139,7 +71176,7 @@ thunk_0x69f13   proc near               ; CODE XREF: sub_62A26+7C↓P
                                         ; continue_waiting+176↓P
                                         ; DATA XREF: ...
                 call    near ptr rtlink_thunk
-                jmp     far ptr unk_69F13
+                jmp     sub_69F13
 thunk_0x69f13   endp ; sp-analysis failed
 
 ; ---------------------------------------------------------------------------
@@ -71189,17 +71226,44 @@ thunk_sub_70013 endp ; sp-analysis failed
 
 ; ---------------------------------------------------------------------------
                 db 2 dup(90h)
-byte_2E941      db 0E8h, 89h, 0EBh, 0EAh, 60h, 2Dh
-                                        ; DATA XREF: seg083:043C↓o
-                dw seg seg151
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_2E941       proc far                ; DATA XREF: seg083:043C↓o
+                call    near ptr rtlink_thunk
+                jmp     sub_6A8C0
+sub_2E941       endp ; sp-analysis failed
+
+; ---------------------------------------------------------------------------
                 db 2 dup(90h)
-byte_2E94B      db 0E8h, 7Fh, 0EBh, 0EAh, 60h, 2Fh
-                                        ; DATA XREF: seg083:0436↓o
-                dw seg seg151
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_2E94B       proc far                ; DATA XREF: seg083:0436↓o
+
+; FUNCTION CHUNK AT 0C00 SIZE 00000033 BYTES
+
+                call    near ptr rtlink_thunk
+                jmp     loc_6AAC0
+sub_2E94B       endp ; sp-analysis failed
+
+; ---------------------------------------------------------------------------
                 db 2 dup(90h)
-byte_2E955      db 0E8h, 75h, 0EBh, 0EAh, 3Fh, 2Dh
-                                        ; DATA XREF: seg083:0430↓o
-                dw seg seg151
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_2E955       proc far                ; DATA XREF: seg083:0430↓o
+
+; FUNCTION CHUNK AT 09DF SIZE 00000021 BYTES
+
+                call    near ptr rtlink_thunk
+                jmp     loc_6A89F
+sub_2E955       endp ; sp-analysis failed
+
+; ---------------------------------------------------------------------------
                 db 2 dup(90h)
 
 ; =============== S U B R O U T I N E =======================================
@@ -71553,9 +71617,16 @@ thunk_sub_6C98D endp ; sp-analysis failed
 
 ; ---------------------------------------------------------------------------
                 db 2 dup(90h)
-byte_2EA9F      db 0E8h, 2Bh, 2 dup(0EAh), 0D3h, 23h
-                                        ; DATA XREF: seg083:0364↓o
-                dw seg seg151
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_2EA9F       proc far                ; DATA XREF: seg083:0364↓o
+                call    near ptr rtlink_thunk
+                jmp     sub_69F33
+sub_2EA9F       endp ; sp-analysis failed
+
+; ---------------------------------------------------------------------------
                 db 2 dup(90h)
 
 ; =============== S U B R O U T I N E =======================================
@@ -82763,7 +82834,8 @@ thunk_sub_654F8 endp ; sp-analysis failed
 ; =============== S U B R O U T I N E =======================================
 
 
-thunk_sub_64F74 proc far                ; CODE XREF: sub_6DC60+106↓P
+thunk_sub_64F74 proc far                ; CODE XREF: sub_6A8C0+67↓P
+                                        ; sub_6A8C0+E2↓P ...
                 call    near ptr rtlink_thunk
                 jmp     sub_64F74
 thunk_sub_64F74 endp ; sp-analysis failed
@@ -82809,8 +82881,8 @@ thunk_sub_677D2 endp ; sp-analysis failed
 ; =============== S U B R O U T I N E =======================================
 
 
-thunk_sub_67814 proc far                ; CODE XREF: sub_782C0+6E↓P
-                                        ; sub_782C0+82↓P ...
+thunk_sub_67814 proc far                ; CODE XREF: sub_6A8C0+3A↓P
+                                        ; sub_6A8C0+8A↓P ...
                 call    near ptr rtlink_thunk
                 jmp     sub_67814
 thunk_sub_67814 endp ; sp-analysis failed
@@ -82821,8 +82893,8 @@ thunk_sub_67814 endp ; sp-analysis failed
 ; =============== S U B R O U T I N E =======================================
 
 
-thunk_sub_67867 proc far                ; CODE XREF: sub_6DC60+D4↓P
-                                        ; sub_A292A+B7↓P ...
+thunk_sub_67867 proc far                ; CODE XREF: sub_6A8C0+180↓P
+                                        ; sub_6DC60+D4↓P ...
                 call    near ptr rtlink_thunk
                 jmp     sub_67867
 thunk_sub_67867 endp ; sp-analysis failed
@@ -82845,8 +82917,8 @@ thunk_sub_67094 endp ; sp-analysis failed
 ; =============== S U B R O U T I N E =======================================
 
 
-thunk_sub_678A6 proc far                ; CODE XREF: sub_6DC60+E8↓P
-                                        ; sub_6DC60+118↓P ...
+thunk_sub_678A6 proc far                ; CODE XREF: sub_6A8C0+4E↓P
+                                        ; sub_6A8C0+9E↓P ...
                 call    near ptr rtlink_thunk
                 jmp     sub_678A6
 thunk_sub_678A6 endp ; sp-analysis failed
@@ -125643,7 +125715,7 @@ off_3C978       dd thunk_debug_info     ; DATA XREF: seg008:0060↑r
                 dd thunk_sub_6B267
                 db    4
                 db    0
-                dd byte_2E793
+                dd sub_2E793
                 db    0
                 db    0
                 dd thunk_sub_6DEE5
@@ -125710,7 +125782,7 @@ off_3C978       dd thunk_debug_info     ; DATA XREF: seg008:0060↑r
                 db    0
                 dd thunk_sub_6E711
                 align 4
-                dd byte_2E6A3
+                dd sub_2E6A3
                 db    0
                 db    0
                 dd thunk_sub_6E79D
@@ -125782,7 +125854,7 @@ off_3C978       dd thunk_debug_info     ; DATA XREF: seg008:0060↑r
                 dd thunk_sub_6B4B9
                 db    4
                 db    8
-                dd byte_2E59F
+                dd sub_2E59F
                 db    0
                 db    0
                 dd thunk_sub_6F60B
@@ -125967,7 +126039,7 @@ off_3C978       dd thunk_debug_info     ; DATA XREF: seg008:0060↑r
                 dd thunk_sub_6C894
                 db    3
                 db    0
-                dd byte_2EA9F
+                dd sub_2EA9F
                 db    3
                 db    0
                 dd thunk_sub_6C98D
@@ -126061,12 +126133,12 @@ off_3C978       dd thunk_debug_info     ; DATA XREF: seg008:0060↑r
                 dd thunk_sub_6D5FB
                 db    1
                 db    0
-                dd byte_2E955
+                dd sub_2E955
                 db    0
                 db    0
-                dd byte_2E94B
+                dd sub_2E94B
                 align 4
-                dd byte_2E941
+                dd sub_2E941
                 db    0
                 db    0
                 dd sub_15529
@@ -126085,7 +126157,7 @@ off_3C978       dd thunk_debug_info     ; DATA XREF: seg008:0060↑r
                 dd thunk_0x69f13
                 db    3
                 db    0
-                dd byte_2E905
+                dd sub_2E905
                 db    3
                 db    0
                 dd thunk_sub_6D953
@@ -256285,44 +256357,36 @@ unk_69EDA       db 0B8h                 ; CODE XREF: thunk_0x69eda+3↑J
                 db    1
                 db    0
                 db 0CBh
-unk_69F13       db 0B8h                 ; CODE XREF: thunk_0x69f13+3↑J
-                db    2
-                db    0
-                db  50h ; P
-                db  9Ah
-                db 0E5h
-                db  12h
-                db 0F4h ; SEG16 SEGDEF [seg062,0]
-                db  2Ch ; ,
-                db  83h
-                db 0C4h
-                db    2
-                db 0B8h
-                db    1
-                db    0
-                db 0CBh
-                db 0B8h
-                db    2
-                db    0
-                db  50h ; P
-                db  9Ah
-                db  67h ; g
-                db  13h
-                db 0F4h ; SEG16 SEGDEF [seg062,0]
-                db  2Ch ; ,
-                db  83h
-                db 0C4h
-                db    2
-                db 0B8h
-                db    1
-                db    0
-                db 0CBh
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_69F13       proc far                ; CODE XREF: thunk_0x69f13+3↑J
+                mov     ax, 2
+                push    ax
+                call    thunk_sub_6300D
+                add     sp, 2
+                mov     ax, 1
+                retf
+sub_69F13       endp
+
+; ---------------------------------------------------------------------------
+; START OF FUNCTION CHUNK FOR sub_2E905
+
+loc_69F23:                              ; CODE XREF: sub_2E905+3↑J
+                mov     ax, 2
+                push    ax
+                call    thunk_save_game
+                add     sp, 2
+                mov     ax, 1
+                retf
+; END OF FUNCTION CHUNK FOR sub_2E905
 
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame
 
-sub_69F33       proc far
+sub_69F33       proc far                ; CODE XREF: sub_2EA9F+3↑J
 
 var_C           = word ptr -0Ch
 var_A           = word ptr -0Ah
@@ -256617,441 +256681,192 @@ loc_6A183:                              ; CODE XREF: sub_69F33+103↑j
 sub_69F33       endp
 
 ; ---------------------------------------------------------------------------
-                db 0B8h
-                db  38h ; 8
-                db    3
-                db  50h ; P
-                db  9Ah
-                db 0F1h
-                db  3Dh ; =
-                db 0F4h ; SEG16 SEGDEF [seg062,0]
-                db  2Ch ; ,
-                db  83h
-                db 0C4h
-                db    2
-                db  0Bh
-                db 0C0h
-                db  74h ; t
-                db  44h ; D
-                db  8Eh
-                db    6
-                db 0B8h
-                db  93h
-                db  26h ; &
-                db  83h
-                db  3Eh ; >
-                db  5Ah ; Z
-                db    5
-                db    0
-                db  74h ; t
-                db  38h ; 8
-                db  26h ; &
-                db  81h
-                db  3Eh ; >
-                db  5Ah ; Z
-                db    5
-                db  94h
-                db    0
-                db  74h ; t
-                db  2Fh ; /
-                db  26h ; &
-                db  81h
-                db  3Eh ; >
-                db  5Ah ; Z
-                db    5
-                db 0DCh
-                db    0
-                db  74h ; t
-                db  26h ; &
-                db  26h ; &
-                db 0FFh
-                db  36h ; 6
-                db  5Ah ; Z
-                db    5
-                db 0B8h
-                db  23h ; #
-                db    0
-                db  50h ; P
-                db  9Ah
-                db 0B7h
-                db  13h
-                db 0F4h ; SEG16 SEGDEF [seg062,0]
-                db  2Ch ; ,
-                db  83h
-                db 0C4h
-                db    4
-                db  52h ; R
-                db  50h ; P
-                db 0B8h
-                db  32h ; 2
-                db    0
-                db 0BAh
-                db    0
-                db 0F0h
-                db  52h ; R
-                db  50h ; P
-                db  9Ah
-                db  69h ; i
-                db  10h
-                db  9Ch ; SEG16 SEGDEF [seg045,0]
-                db  28h ; (
-                db  83h
-                db 0C4h
-                db    8
-                db 0E9h
-                db  54h ; T
-                db    1
-                db  8Eh
-                db    6
-                db 0C8h
-                db  93h
-                db  26h ; &
-                db  81h
-                db  3Eh ; >
-                db 0D8h
-                db  38h ; 8
-                db  94h
-                db    0
-                db  74h ; t
-                db    3
-                db 0E9h
-                db 0ABh
-                db    0
-                db  8Eh
-                db    6
-                db 0B8h
-                db  93h
-                db  26h ; &
-                db  83h
-                db  3Eh ; >
-                db  5Ah ; Z
-                db    5
-                db    0
-                db  75h ; u
-                db  0Ah
-                db 0B8h
-                db  33h ; 3
-                db    0
-                db 0BAh
-                db    0
-                db 0F0h
-                db  52h ; R
-                db 0E9h
-                db  25h ; %
-                db    1
-                db  26h ; &
-                db  81h
-                db  3Eh ; >
-                db  5Ah ; Z
-                db    5
-                db 0D9h
-                db    0
-                db  75h ; u
-                db  21h ; !
-                db  8Eh
-                db    6
-                db 0C6h
-                db  93h
-                db  26h ; &
-                db 0FFh
-                db  36h ; 6
-                db  58h ; X
-                db    5
-                db  8Eh
-                db    6
-                db 0B8h
-                db  93h
-                db  26h ; &
-                db 0FFh
-                db  36h ; 6
-                db  5Ah ; Z
-                db    5
-                db 0B8h
-                db  98h
-                db    0
-                db  50h ; P
-                db  9Ah
-                db 0A4h
-                db    1
-                db    0 ; SEG16 SEGDEF [seg000,0]
-                db  10h
-                db  83h
-                db 0C4h
-                db    6
-                db 0E9h
-                db    7
-                db    1
-                db  8Eh
-                db    6
-                db 0B8h
-                db  93h
-                db  26h ; &
-                db  81h
-                db  3Eh ; >
-                db  5Ah ; Z
-                db    5
-                db  8Eh
-                db    0
-                db  74h ; t
-                db  48h ; H
-                db  26h ; &
-                db  81h
-                db  3Eh ; >
-                db  5Ah ; Z
-                db    5
-                db  8Fh
-                db    0
-                db  74h ; t
-                db  3Fh ; ?
-                db  26h ; &
-                db  81h
-                db  3Eh ; >
-                db  5Ah ; Z
-                db    5
-                db  90h
-                db    0
-                db  74h ; t
-                db  36h ; 6
-                db  26h ; &
-                db  81h
-                db  3Eh ; >
-                db  5Ah ; Z
-                db    5
-                db  91h
-                db    0
-                db  74h ; t
-                db  2Dh ; -
-                db  26h ; &
-                db  81h
-                db  3Eh ; >
-                db  5Ah ; Z
-                db    5
-                db  96h
-                db    0
-                db  74h ; t
-                db  24h ; $
-                db  26h ; &
-                db  81h
-                db  3Eh ; >
-                db  5Ah ; Z
-                db    5
-                db  92h
-                db    0
-                db  74h ; t
-                db  1Bh
-                db  26h ; &
-                db  81h
-                db  3Eh ; >
-                db  5Ah ; Z
-                db    5
-                db  93h
-                db    0
-                db  74h ; t
-                db  12h
-                db  26h ; &
-                db  81h
-                db  3Eh ; >
-                db  5Ah ; Z
-                db    5
-                db  8Dh
-                db    0
-                db  74h ; t
-                db    9
-                db  26h ; &
-                db  81h
-                db  3Eh ; >
-                db  5Ah ; Z
-                db    5
-                db  90h
-                db    2
-                db  75h ; u
-                db  10h
-                db  26h ; &
-                db 0FFh
-                db  36h ; 6
-                db  5Ah ; Z
-                db    5
-                db  9Ah
-                db  84h
-                db    2
-                db  8Eh ; SEG16 SEGDEF [seg009,0]
-                db  14h
-                db  83h
-                db 0C4h
-                db    2
-                db 0E9h
-                db  9Fh
-                db    0
-                db 0B8h
-                db  34h ; 4
-                db    0
-                db 0E9h
-                db  64h ; d
-                db 0FFh
-                db 0B8h
-                db  94h
-                db    0
-                db  50h ; P
-                db  9Ah
-                db 0FBh
-                db  3Dh ; =
-                db 0F4h ; SEG16 SEGDEF [seg062,0]
-                db  2Ch ; ,
-                db  83h
-                db 0C4h
-                db    2
-                db  0Bh
-                db 0C0h
-                db  74h ; t
-                db  31h ; 1
-                db  8Eh
-                db    6
-                db 0C8h
-                db  93h
-                db  26h ; &
-                db  81h
-                db  3Eh ; >
-                db 0D8h
-                db  38h ; 8
-                db  94h
-                db    0
-                db  74h ; t
-                db  24h ; $
-                db  8Eh
-                db    6
-                db 0B8h
-                db  93h
-                db  26h ; &
-                db  83h
-                db  3Eh ; >
-                db  5Ah ; Z
-                db    5
-                db    0
-                db  74h ; t
-                db  12h
-                db  26h ; &
-                db  81h
-                db  3Eh ; >
-                db  5Ah ; Z
-                db    5
-                db 0DCh
-                db    0
-                db  74h ; t
-                db    9
-                db  26h ; &
-                db  81h
-                db  3Eh ; >
-                db  5Ah ; Z
-                db    5
-                db  94h
-                db    0
-                db  75h ; u
-                db    6
-                db 0B8h
-                db  94h
-                db    0
-                db  50h ; P
-                db 0EBh
-                db 0AEh
-                db 0B8h
-                db  35h ; 5
-                db    0
-                db 0BAh
-                db    0
-                db 0F0h
-                db  52h ; R
-                db  50h ; P
-                db  9Ah
-                db  69h ; i
-                db  10h
-                db  9Ch ; SEG16 SEGDEF [seg045,0]
-                db  28h ; (
-                db  83h
-                db 0C4h
-                db    4
-                db  8Eh
-                db    6
-                db 0B8h
-                db  93h
-                db  26h ; &
-                db  83h
-                db  3Eh ; >
-                db  5Ah ; Z
-                db    5
-                db    0
-                db  75h ; u
-                db  0Fh
-                db 0B8h
-                db  84h
-                db  45h ; E
-                db  1Eh
-                db  50h ; P
-                db  9Ah
-                db  69h ; i
-                db  10h
-                db  9Ch ; SEG16 SEGDEF [seg045,0]
-                db  28h ; (
-                db  83h
-                db 0C4h
-                db    4
-                db 0EBh
-                db  20h
-                db  8Eh
-                db    6
-                db 0B8h
-                db  93h
-                db  26h ; &
-                db 0FFh
-                db  36h ; 6
-                db  5Ah ; Z
-                db    5
-                db  9Ah
-                db  2Dh ; -
-                db  0Dh
-                db  8Eh ; SEG16 SEGDEF [seg009,0]
-                db  14h
-                db  83h
-                db 0C4h
-                db    2
-                db  52h ; R
-                db  50h ; P
-                db 0B8h
-                db  8Eh
-                db  45h ; E
-                db  1Eh
-                db  50h ; P
-                db  9Ah
-                db  69h ; i
-                db  10h
-                db  9Ch ; SEG16 SEGDEF [seg045,0]
-                db  28h ; (
-                db  83h
-                db 0C4h
-                db    8
-                db 0B8h
-                db  93h
-                db  45h ; E
-                db  1Eh
-                db  50h ; P
-                db  9Ah
-                db  69h ; i
-                db  10h
-                db  9Ch ; SEG16 SEGDEF [seg045,0]
-                db  28h ; (
-                db  83h
-                db 0C4h
-                db    4
-                db 0B8h
-                db    1
-                db    0
-                db 0CBh
+; START OF FUNCTION CHUNK FOR sub_2E6A3
+
+loc_6A193:                              ; CODE XREF: sub_2E6A3+3↑J
+                mov     ax, 338h
+                push    ax
+                call    thunk_sub_67966
+                add     sp, 2
+                or      ax, ax
+                jz      short loc_6A1E7
+                mov     es, seg_D12D8
+                assume es:seg126
+                cmp     es:word_4DF9A, 0
+                jz      short loc_6A1E7
+                cmp     es:word_4DF9A, 94h
+                jz      short loc_6A1E7
+                cmp     es:word_4DF9A, 0DCh
+                jz      short loc_6A1E7
+                push    es:word_4DF9A
+                mov     ax, 23h ; '#'
+                push    ax
+                call    thunk_printObj
+                add     sp, 4
+                push    dx
+                push    ax
+                mov     ax, 32h ; '2'
+                mov     dx, 0F000h
+                push    dx
+                push    ax
+                call    TextWindow_add
+                add     sp, 8
+                jmp     loc_6A33B
+; ---------------------------------------------------------------------------
+
+loc_6A1E7:                              ; CODE XREF: sub_2E6A3+3BAFE↑j
+                                        ; sub_2E6A3+3BB0A↑j ...
+                mov     es, seg_D12E8
+                assume es:dseg
+                cmp     es:word_CB7F8, 94h
+                jz      short loc_6A1F7
+                jmp     loc_6A2A2
+; ---------------------------------------------------------------------------
+
+loc_6A1F7:                              ; CODE XREF: sub_2E6A3+3BB4F↑j
+                mov     es, seg_D12D8
+                assume es:seg126
+                cmp     es:word_4DF9A, 0
+                jnz     short loc_6A20D
+                mov     ax, 33h ; '3'
+
+loc_6A206:                              ; CODE XREF: sub_2E6A3+3BBFC↓j
+                mov     dx, 0F000h
+                push    dx
+                jmp     loc_6A332
+; ---------------------------------------------------------------------------
+
+loc_6A20D:                              ; CODE XREF: sub_2E6A3+3BB5E↑j
+                cmp     es:word_4DF9A, 0D9h
+                jnz     short loc_6A237
+                mov     es, seg_D12E6
+                push    es:word_4DF98
+                mov     es, seg_D12D8
+                push    es:word_4DF9A
+                mov     ax, 98h
+                push    ax
+                call    Parser_perform
+                add     sp, 6
+                jmp     locret_6A33E
+; ---------------------------------------------------------------------------
+
+loc_6A237:                              ; CODE XREF: sub_2E6A3+3BB71↑j
+                mov     es, seg_D12D8
+                cmp     es:word_4DF9A, 8Eh
+                jz      short loc_6A28C
+                cmp     es:word_4DF9A, 8Fh
+                jz      short loc_6A28C
+                cmp     es:word_4DF9A, 90h
+                jz      short loc_6A28C
+                cmp     es:word_4DF9A, 91h
+                jz      short loc_6A28C
+                cmp     es:word_4DF9A, 96h
+                jz      short loc_6A28C
+                cmp     es:word_4DF9A, 92h
+                jz      short loc_6A28C
+                cmp     es:word_4DF9A, 93h
+                jz      short loc_6A28C
+                cmp     es:word_4DF9A, 8Dh
+                jz      short loc_6A28C
+                cmp     es:word_4DF9A, 290h
+                jnz     short loc_6A29C
+
+loc_6A28C:                              ; CODE XREF: sub_2E6A3+3BB9F↑j
+                                        ; sub_2E6A3+3BBA8↑j ...
+                push    es:word_4DF9A
+
+loc_6A291:                              ; CODE XREF: sub_2E6A3+3BC3E↓j
+                call    Logics_checkMoveRestriction
+                add     sp, 2
+                jmp     loc_6A33B
+; ---------------------------------------------------------------------------
+
+loc_6A29C:                              ; CODE XREF: sub_2E6A3+3BBE7↑j
+                mov     ax, 34h ; '4'
+                jmp     loc_6A206
+; ---------------------------------------------------------------------------
+
+loc_6A2A2:                              ; CODE XREF: sub_2E6A3+3BB51↑j
+                mov     ax, 94h
+                push    ax
+                call    thunk_sub_67081
+                add     sp, 2
+                or      ax, ax
+                jz      short loc_6A2E3
+                mov     es, seg_D12E8
+                assume es:dseg
+                cmp     es:word_CB7F8, 94h
+                jz      short loc_6A2E3
+                mov     es, seg_D12D8
+                assume es:seg126
+                cmp     es:word_4DF9A, 0
+                jz      short loc_6A2DD
+                cmp     es:word_4DF9A, 0DCh
+                jz      short loc_6A2DD
+                cmp     es:word_4DF9A, 94h
+                jnz     short loc_6A2E3
+
+loc_6A2DD:                              ; CODE XREF: sub_2E6A3+3BC26↑j
+                                        ; sub_2E6A3+3BC2F↑j
+                mov     ax, 94h
+                push    ax
+                jmp     short loc_6A291
+; ---------------------------------------------------------------------------
+
+loc_6A2E3:                              ; CODE XREF: sub_2E6A3+3BC0D↑j
+                                        ; sub_2E6A3+3BC1A↑j ...
+                mov     ax, 35h ; '5'
+                mov     dx, 0F000h
+                push    dx
+                push    ax
+                call    TextWindow_add
+                add     sp, 4
+                mov     es, seg_D12D8
+                cmp     es:word_4DF9A, 0
+                jnz     short loc_6A30E
+                mov     ax, 4584h
+                push    ds
+                push    ax
+                call    TextWindow_add
+                add     sp, 4
+                jmp     short loc_6A32E
+; ---------------------------------------------------------------------------
+
+loc_6A30E:                              ; CODE XREF: sub_2E6A3+3BC5A↑j
+                mov     es, seg_D12D8
+                push    es:word_4DF9A
+                call    printObjLower
+                add     sp, 2
+                push    dx
+                push    ax
+                mov     ax, 458Eh
+                push    ds
+                push    ax
+                call    TextWindow_add
+                add     sp, 8
+
+loc_6A32E:                              ; CODE XREF: sub_2E6A3+3BC69↑j
+                mov     ax, 4593h
+                push    ds
+
+loc_6A332:                              ; CODE XREF: sub_2E6A3+3BB67↑j
+                push    ax
+                call    TextWindow_add
+                add     sp, 4
+
+loc_6A33B:                              ; CODE XREF: sub_2E6A3+3BB41↑j
+                                        ; sub_2E6A3+3BBF6↑j
+                mov     ax, 1
+
+locret_6A33E:                           ; CODE XREF: sub_2E6A3+3BB91↑j
+                retf
+; END OF FUNCTION CHUNK FOR sub_2E6A3
 
 ; =============== S U B R O U T I N E =======================================
 
 
 sub_6A33F       proc far
                 mov     es, seg_D12D8
-                assume es:seg126
                 cmp     es:word_4DF9A, 264h
                 jnz     short loc_6A376
                 mov     ax, 0D3h
@@ -257409,7 +257224,7 @@ sub_6A33F       endp
 
 ; Attributes: bp-based frame
 
-sub_6A671       proc far
+sub_6A671       proc far                ; CODE XREF: sub_2E59F+3↑J
 
 var_4           = word ptr -4
 var_2           = byte ptr -2
@@ -257611,673 +257426,347 @@ loc_6A854:                              ; CODE XREF: sub_6A671+6B↑j
 sub_6A671       endp
 
 ; ---------------------------------------------------------------------------
-                db  8Eh
-                db    6
-                db 0B8h
-                db  93h
-                db  26h ; &
-                db 0FFh
-                db  36h ; 6
-                db  5Ah ; Z
-                db    5
-                db 0B8h
-                db  22h ; "
-                db    0
-                db  50h ; P
-                db  9Ah
-                db 0B7h
-                db  13h
-                db 0F4h ; SEG16 SEGDEF [seg062,0]
-                db  2Ch ; ,
-                db  83h
-                db 0C4h
-                db    4
-                db  52h ; R
-                db  50h ; P
-                db 0B8h
-                db 0D4h
-                db  45h ; E
-                db  1Eh
-                db  50h ; P
-                db  8Eh
-                db    6
-                db 0C6h
-                db  93h
-                db  26h ; &
-                db 0FFh
-                db  36h ; 6
-                db  58h ; X
-                db    5
-                db 0B8h
-                db  52h ; R
-                db    0
-                db  50h ; P
-                db  9Ah
-                db 0B7h
-                db  13h
-                db 0F4h ; SEG16 SEGDEF [seg062,0]
-                db  2Ch ; ,
-                db  83h
-                db 0C4h
-                db    8
-                db  52h ; R
-                db  50h ; P
-                db 0B8h
-                db  38h ; 8
-                db    0
-                db 0BAh
-                db    0
-                db 0F0h
-                db  52h ; R
-                db  50h ; P
-                db  9Ah
-                db  69h ; i
-                db  10h
-                db  9Ch ; SEG16 SEGDEF [seg045,0]
-                db  28h ; (
-                db  83h
-                db 0C4h
-                db  0Ch
-                db 0B8h
-                db    1
-                db    0
-                db 0CBh
-                db 0B8h
-                db 0D8h
-                db  45h ; E
-                db  1Eh
-                db  50h ; P
-                db  9Ah
-                db  69h ; i
-                db  10h
-                db  9Ch ; SEG16 SEGDEF [seg045,0]
-                db  28h ; (
-                db  83h
-                db 0C4h
-                db    4
-                db 0B8h
-                db  1Eh
-                db    0
-                db  50h ; P
-                db 0B8h
-                db    1
-                db    0
-                db  50h ; P
-                db  9Ah
-                db  93h
-                db    1
-                db 0E3h ; SEG16 SEGDEF [seg003,0]
-                db  12h
-                db  83h
-                db 0C4h
-                db    4
-                db 0B8h
-                db    1
-                db    0
-                db 0CBh
-                db  55h ; U
-                db  8Bh
-                db 0ECh
-                db  83h
-                db 0ECh
-                db  0Ch
-                db 0C7h
-                db  46h ; F
-                db 0FEh
-                db    0
-                db    0
-                db  8Eh
-                db    6
-                db 0E0h
-                db  93h
-                db  26h ; &
-                db 0A1h
-                db  50h ; P
-                db 0DCh
-                db  89h
-                db  46h ; F
-                db 0FCh
-                db  8Eh
-                db    6
-                db 0E2h
-                db  93h
-                db  26h ; &
-                db 0A1h
-                db 0E0h
-                db  38h ; 8
-                db  89h
-                db  46h ; F
-                db 0FAh
-                db 0C6h
-                db  46h ; F
-                db 0F8h
-                db    0
-                db  8Eh
-                db    6
-                db 0C6h
-                db  93h
-                db  26h ; &
-                db  81h
-                db  3Eh ; >
-                db  58h ; X
-                db    5
-                db 0D8h
-                db    0
-                db  75h ; u
-                db  40h ; @
-                db 0B8h
-                db    3
-                db    0
-                db  50h ; P
-                db 0B8h
-                db    2
-                db    0
-                db  50h ; P
-                db  9Ah
-                db 0FBh
-                db  42h ; B
-                db 0F4h ; SEG16 SEGDEF [seg062,0]
-                db  2Ch ; ,
-                db  83h
-                db 0C4h
-                db    4
-                db  0Bh
-                db 0C0h
-                db  75h ; u
-                db  14h
-                db 0B8h
-                db    3
-                db    0
-                db  50h ; P
-                db 0B8h
-                db    2
-                db    0
-                db  50h ; P
-                db  9Ah
-                db  19h
-                db  43h ; C
-                db 0F4h ; SEG16 SEGDEF [seg062,0]
-                db  2Ch ; ,
-                db  83h
-                db 0C4h
-                db    4
-                db  0Bh
-                db 0C0h
-                db  74h ; t
-                db    5
-                db  8Bh
-                db  46h ; F
-                db 0FCh
-                db 0EBh
-                db  10h
-                db 0B8h
-                db  0Ah
-                db    4
-                db 0BAh
-                db 0A4h ; SEG16 SEGDEF [seg126,0]
-                db  4Dh ; M
-                db  52h ; R
-                db  50h ; P
-                db  9Ah
-                db 0D3h
-                db  42h ; B
-                db 0F4h ; SEG16 SEGDEF [seg062,0]
-                db  2Ch ; ,
-                db  83h
-                db 0C4h
-                db    4
-                db  89h
-                db  46h ; F
-                db 0FEh
-                db  8Eh
-                db    6
-                db 0B8h
-                db  93h
-                db  26h ; &
-                db  81h
-                db  3Eh ; >
-                db  5Ah ; Z
-                db    5
-                db 0D8h
-                db    0
-                db  74h ; t
-                db    3
-                db 0E9h
-                db  98h
-                db    0
-                db 0B8h
-                db    3
-                db    0
-                db  50h ; P
-                db 0B8h
-                db    1
-                db    0
-                db  50h ; P
-                db  9Ah
-                db 0FBh
-                db  42h ; B
-                db 0F4h ; SEG16 SEGDEF [seg062,0]
-                db  2Ch ; ,
-                db  83h
-                db 0C4h
-                db    4
-                db  0Bh
-                db 0C0h
-                db  75h ; u
-                db  14h
-                db 0B8h
-                db    3
-                db    0
-                db  50h ; P
-                db 0B8h
-                db    1
-                db    0
-                db  50h ; P
-                db  9Ah
-                db  19h
-                db  43h ; C
-                db 0F4h ; SEG16 SEGDEF [seg062,0]
-                db  2Ch ; ,
-                db  83h
-                db 0C4h
-                db    4
-                db  0Bh
-                db 0C0h
-                db  74h ; t
-                db    5
-                db  8Bh
-                db  46h ; F
-                db 0FCh
-                db 0EBh
-                db  3Bh ; ;
-                db 0B8h
-                db    5
-                db    0
-                db  50h ; P
-                db 0B8h
-                db    1
-                db    0
-                db  50h ; P
-                db  9Ah
-                db 0FBh
-                db  42h ; B
-                db 0F4h ; SEG16 SEGDEF [seg062,0]
-                db  2Ch ; ,
-                db  83h
-                db 0C4h
-                db    4
-                db  0Bh
-                db 0C0h
-                db  74h ; t
-                db  17h
-                db 0EBh
-                db    5
-                db  81h
-                db  46h ; F
-                db 0FCh
-                db 0D0h
-                db    2
-                db  8Bh
-                db  46h ; F
-                db 0FAh
-                db  39h ; 9
-                db  46h ; F
-                db 0FCh
-                db  76h ; v
-                db 0F3h
-                db  8Bh
-                db  46h ; F
-                db 0FCh
-                db  2Bh ; +
-                db  46h ; F
-                db 0FAh
-                db 0EBh
-                db  10h
-                db 0B8h
-                db 0E2h
-                db    3
-                db 0BAh
-                db 0A4h ; SEG16 SEGDEF [seg126,0]
-                db  4Dh ; M
-                db  52h ; R
-                db  50h ; P
-                db  9Ah
-                db 0D3h
-                db  42h ; B
-                db 0F4h ; SEG16 SEGDEF [seg062,0]
-                db  2Ch ; ,
-                db  83h
-                db 0C4h
-                db    4
-                db    1
-                db  46h ; F
-                db 0FEh
-                db 0B8h
-                db    3
-                db    0
-                db  50h ; P
-                db 0B8h
-                db    1
-                db    0
-                db  50h ; P
-                db  9Ah
-                db 0FBh
-                db  42h ; B
-                db 0F4h ; SEG16 SEGDEF [seg062,0]
-                db  2Ch ; ,
-                db  83h
-                db 0C4h
-                db    4
-                db  0Bh
-                db 0C0h
-                db  74h ; t
-                db  51h ; Q
-                db  8Eh
-                db    6
-                db 0E0h
-                db  93h
-                db  26h ; &
-                db  83h
-                db  3Eh ; >
-                db  50h ; P
-                db 0DCh
-                db    1
-                db  75h ; u
-                db  23h ; #
-                db  26h ; &
-                db  83h
-                db  3Eh ; >
-                db  52h ; R
-                db 0DCh
-                db    0
-                db  75h ; u
-                db  1Bh
-                db  2Bh ; +
-                db 0C0h
-                db  99h
-                db 0EBh
-                db  21h ; !
-                db 0B8h
-                db  39h ; 9
-                db    0
-                db 0BAh
-                db    0
-                db 0F0h
-                db  52h ; R
-                db  50h ; P
-                db  9Ah
-                db  69h ; i
-                db  10h
-                db  9Ch ; SEG16 SEGDEF [seg045,0]
-                db  28h ; (
-                db  83h
-                db 0C4h
-                db    4
-                db 0B8h
-                db    1
-                db    0
-                db 0E9h
-                db 0CCh
-                db    0
-                db 0B8h
-                db 0E8h
-                db  45h ; E
-                db  89h
-                db  46h ; F
-                db 0F4h
-                db  8Ch
-                db  5Eh ; ^
-                db 0F6h
-                db  8Ch
-                db 0DAh
-                db  52h ; R
-                db  50h ; P
-                db 0FFh
-                db  76h ; v
-                db 0FEh
-                db 0B8h
-                db  3Ah ; :
-                db    0
-                db 0BAh
-                db    0
-                db 0F0h
-                db  52h ; R
-                db  50h ; P
-                db  9Ah
-                db  69h ; i
-                db  10h
-                db  9Ch ; SEG16 SEGDEF [seg045,0]
-                db  28h ; (
-                db  83h
-                db 0C4h
-                db  0Ah
-                db 0EBh
-                db  43h ; C
-                db 0B8h
-                db    3
-                db    0
-                db  50h ; P
-                db 0B8h
-                db    1
-                db    0
-                db  50h ; P
-                db  9Ah
-                db  19h
-                db  43h ; C
-                db 0F4h ; SEG16 SEGDEF [seg062,0]
-                db  2Ch ; ,
-                db  83h
-                db 0C4h
-                db    4
-                db  0Bh
-                db 0C0h
-                db  75h ; u
-                db  0Bh
-                db  83h
-                db  7Eh ; ~
-                db 0FEh
-                db    0
-                db  75h ; u
-                db    5
-                db 0B8h
-                db  3Bh ; ;
-                db    0
-                db 0EBh
-                db 0ACh
-                db  2Bh ; +
-                db 0C0h
-                db  50h ; P
-                db 0B8h
-                db  49h ; I
-                db    4
-                db  50h ; P
-                db 0B8h
-                db  48h ; H
-                db    4
-                db  50h ; P
-                db 0B8h
-                db    1
-                db    0
-                db  50h ; P
-                db  9Ah
-                db    5
-                db  43h ; C
-                db 0F4h ; SEG16 SEGDEF [seg062,0]
-                db  2Ch ; ,
-                db  83h
-                db 0C4h
-                db    8
-                db  0Bh
-                db 0C0h
-                db  74h ; t
-                db    9
-                db 0B8h
-                db  3Ch ; <
-                db    0
-                db 0F7h
-                db  6Eh ; n
-                db 0FEh
-                db  89h
-                db  46h ; F
-                db 0FEh
-                db  81h
-                db  7Eh ; ~
-                db 0FEh
-                db 0A0h
-                db    5
-                db  7Eh ; ~
-                db  12h
-                db 0B8h
-                db  3Ch ; <
-                db    0
-                db 0BAh
-                db    0
-                db 0F0h
-                db  52h ; R
-                db  50h ; P
-                db  9Ah
-                db  69h ; i
-                db  10h
-                db  9Ch ; SEG16 SEGDEF [seg045,0]
-                db  28h ; (
-                db  83h
-                db 0C4h
-                db    4
-                db 0EBh
-                db  30h ; 0
-                db  8Eh
-                db    6
-                db 0E4h
-                db  93h
-                db  26h ; &
-                db 0C6h
-                db    6
-                db  10h
-                db  46h ; F
-                db    1
-                db 0B8h
-                db 0EAh
-                db  45h ; E
-                db  1Eh
-                db  50h ; P
-                db  9Ah
-                db  69h ; i
-                db  10h
-                db  9Ch ; SEG16 SEGDEF [seg045,0]
-                db  28h ; (
-                db  83h
-                db 0C4h
-                db    4
-                db 0FFh
-                db  76h ; v
-                db 0FEh
-                db 0B8h
-                db    1
-                db    0
-                db  50h ; P
-                db  9Ah
-                db  93h
-                db    1
-                db 0E3h ; SEG16 SEGDEF [seg003,0]
-                db  12h
-                db  83h
-                db 0C4h
-                db    4
-                db  8Eh
-                db    6
-                db 0E6h
-                db  93h
-                db  26h ; &
-                db 0C6h
-                db    6
-                db 0D2h
-                db  38h ; 8
-                db    1
-                db  8Eh
-                db    6
-                db 0E4h
-                db  93h
-                db  26h ; &
-                db 0C6h
-                db    6
-                db  10h
-                db  46h ; F
-                db    0
-                db  8Bh
-                db  46h ; F
-                db 0FEh
-                db  99h
-                db  8Eh
-                db    6
-                db 0E0h
-                db  93h
-                db  26h ; &
-                db 0A3h
-                db  50h ; P
-                db 0DCh
-                db  26h ; &
-                db  89h
-                db  16h
-                db  52h ; R
-                db 0DCh
-                db 0E9h
-                db  2Eh ; .
-                db 0FFh
-                db  8Bh
-                db 0E5h
-                db  5Dh ; ]
-                db 0CBh
-                db  8Eh
-                db    6
-                db 0B8h
-                db  93h
-                db  26h ; &
-                db  81h
-                db  3Eh ; >
-                db  5Ah ; Z
-                db    5
-                db 0D8h
-                db    0
-                db  75h ; u
-                db  15h
-                db  2Bh ; +
-                db 0C0h
-                db  50h ; P
-                db 0B8h
-                db 0D8h
-                db    0
-                db  50h ; P
-                db 0B8h
-                db 0AEh
-                db    0
-                db  50h ; P
-                db  9Ah
-                db 0A4h
-                db    1
-                db    0 ; SEG16 SEGDEF [seg000,0]
-                db  10h
-                db  83h
-                db 0C4h
-                db    6
-                db 0EBh
-                db  10h
-                db 0B8h
-                db 0FAh
-                db  45h ; E
-                db  1Eh
-                db  50h ; P
-                db  9Ah
-                db  69h ; i
-                db  10h
-                db  9Ch ; SEG16 SEGDEF [seg045,0]
-                db  28h ; (
-                db  83h
-                db 0C4h
-                db    4
-                db 0B8h
-                db    1
-                db    0
-                db 0CBh
+; START OF FUNCTION CHUNK FOR sub_2E793
+
+loc_6A858:                              ; CODE XREF: sub_2E793+3↑J
+                mov     es, seg_D12D8
+                push    es:word_4DF9A
+                mov     ax, 22h ; '"'
+                push    ax
+                call    thunk_printObj
+                add     sp, 4
+                push    dx
+                push    ax
+                mov     ax, 45D4h
+                push    ds
+                push    ax
+                mov     es, seg_D12E6
+                push    es:word_4DF98
+                mov     ax, 52h ; 'R'
+                push    ax
+                call    thunk_printObj
+                add     sp, 8
+                push    dx
+                push    ax
+                mov     ax, 38h ; '8'
+                mov     dx, 0F000h
+                push    dx
+                push    ax
+                call    TextWindow_add
+                add     sp, 0Ch
+                mov     ax, 1
+                retf
+; END OF FUNCTION CHUNK FOR sub_2E793
+; ---------------------------------------------------------------------------
+; START OF FUNCTION CHUNK FOR sub_2E955
+
+loc_6A89F:                              ; CODE XREF: sub_2E955+3↑J
+                mov     ax, 45D8h
+                push    ds
+                push    ax
+                call    TextWindow_add
+                add     sp, 4
+                mov     ax, 1Eh
+                push    ax
+                mov     ax, 1
+                push    ax
+                call    Queue_processTurn
+                add     sp, 4
+                mov     ax, 1
+                retf
+; END OF FUNCTION CHUNK FOR sub_2E955
+
+; =============== S U B R O U T I N E =======================================
+
+; Attributes: bp-based frame
+
+sub_6A8C0       proc far                ; CODE XREF: sub_2E941+3↑J
+
+var_C           = word ptr -0Ch
+var_A           = word ptr -0Ah
+var_8           = byte ptr -8
+var_6           = word ptr -6
+var_4           = word ptr -4
+var_2           = word ptr -2
+
+                push    bp
+                mov     bp, sp
+                sub     sp, 0Ch
+                mov     [bp+var_2], 0
+                mov     es, seg_D1300
+                mov     ax, es:word_5B690
+                mov     [bp+var_4], ax
+                mov     es, seg_D1302
+                assume es:dseg
+                mov     ax, es:_gameMinutes
+                mov     [bp+var_6], ax
+                mov     [bp+var_8], 0
+                mov     es, seg_D12E6
+                assume es:seg126
+                cmp     es:word_4DF98, 0D8h
+                jnz     short loc_6A932
+                mov     ax, 3
+                push    ax
+                mov     ax, 2
+                push    ax
+                call    thunk_sub_67814
+                add     sp, 4
+                or      ax, ax
+                jnz     short loc_6A91A
+                mov     ax, 3
+                push    ax
+                mov     ax, 2
+                push    ax
+                call    thunk_sub_678A6
+                add     sp, 4
+                or      ax, ax
+                jz      short loc_6A91F
+
+loc_6A91A:                              ; CODE XREF: sub_6A8C0+44↑j
+                mov     ax, [bp+var_4]
+                jmp     short loc_6A92F
+; ---------------------------------------------------------------------------
+
+loc_6A91F:                              ; CODE XREF: sub_6A8C0+58↑j
+                mov     ax, 40Ah
+                mov     dx, seg seg126
+                push    dx
+                push    ax
+                call    thunk_sub_64F74
+                add     sp, 4
+
+loc_6A92F:                              ; CODE XREF: sub_6A8C0+5D↑j
+                mov     [bp+var_2], ax
+
+loc_6A932:                              ; CODE XREF: sub_6A8C0+30↑j
+                mov     es, seg_D12D8
+                cmp     es:word_4DF9A, 0D8h
+                jz      short loc_6A942
+                jmp     loc_6A9DA
+; ---------------------------------------------------------------------------
+
+loc_6A942:                              ; CODE XREF: sub_6A8C0+7D↑j
+                mov     ax, 3
+                push    ax
+                mov     ax, 1
+                push    ax
+                call    thunk_sub_67814
+                add     sp, 4
+                or      ax, ax
+                jnz     short loc_6A96A
+                mov     ax, 3
+                push    ax
+                mov     ax, 1
+                push    ax
+                call    thunk_sub_678A6
+                add     sp, 4
+                or      ax, ax
+                jz      short loc_6A96F
+
+loc_6A96A:                              ; CODE XREF: sub_6A8C0+94↑j
+                mov     ax, [bp+var_4]
+                jmp     short loc_6A9AA
+; ---------------------------------------------------------------------------
+
+loc_6A96F:                              ; CODE XREF: sub_6A8C0+A8↑j
+                mov     ax, 5
+                push    ax
+                mov     ax, 1
+                push    ax
+                call    thunk_sub_67814
+                add     sp, 4
+                or      ax, ax
+                jz      short loc_6A99A
+                jmp     short loc_6A98A
+; ---------------------------------------------------------------------------
+
+loc_6A985:                              ; CODE XREF: sub_6A8C0+D0↓j
+                add     [bp+var_4], 2D0h
+
+loc_6A98A:                              ; CODE XREF: sub_6A8C0+C3↑j
+                mov     ax, [bp+var_6]
+                cmp     [bp+var_4], ax
+                jbe     short loc_6A985
+                mov     ax, [bp+var_4]
+                sub     ax, [bp+var_6]
+                jmp     short loc_6A9AA
+; ---------------------------------------------------------------------------
+
+loc_6A99A:                              ; CODE XREF: sub_6A8C0+C1↑j
+                mov     ax, 3E2h
+                mov     dx, seg seg126
+                push    dx
+                push    ax
+                call    thunk_sub_64F74
+                add     sp, 4
+
+loc_6A9AA:                              ; CODE XREF: sub_6A8C0+AD↑j
+                                        ; sub_6A8C0+D8↑j
+                add     [bp+var_2], ax
+                mov     ax, 3
+                push    ax
+                mov     ax, 1
+                push    ax
+                call    thunk_sub_67814
+                add     sp, 4
+                or      ax, ax
+                jz      short loc_6AA12
+                mov     es, seg_D1300
+                cmp     es:word_5B690, 1
+                jnz     short loc_6A9F0
+                cmp     es:word_5B692, 0
+                jnz     short loc_6A9F0
+                sub     ax, ax
+                cwd
+                jmp     short loc_6A9FB
+; ---------------------------------------------------------------------------
+
+loc_6A9DA:                              ; CODE XREF: sub_6A8C0+7F↑j
+                mov     ax, 39h ; '9'
+
+loc_6A9DD:                              ; CODE XREF: sub_6A8C0+16F↓j
+                mov     dx, 0F000h
+                push    dx
+                push    ax
+                call    TextWindow_add
+                add     sp, 4
+
+loc_6A9EA:                              ; CODE XREF: sub_6A8C0+1F9↓j
+                mov     ax, 1
+                jmp     loc_6AABC
+; ---------------------------------------------------------------------------
+
+loc_6A9F0:                              ; CODE XREF: sub_6A8C0+10B↑j
+                                        ; sub_6A8C0+113↑j
+                mov     ax, 45E8h
+                mov     [bp+var_C], ax
+                mov     [bp+var_A], ds
+                mov     dx, ds
+
+loc_6A9FB:                              ; CODE XREF: sub_6A8C0+118↑j
+                push    dx
+                push    ax
+                push    [bp+var_2]
+                mov     ax, 3Ah ; ':'
+                mov     dx, 0F000h
+                push    dx
+                push    ax
+                call    TextWindow_add
+                add     sp, 0Ah
+                jmp     short loc_6AA55
+; ---------------------------------------------------------------------------
+
+loc_6AA12:                              ; CODE XREF: sub_6A8C0+FF↑j
+                mov     ax, 3
+                push    ax
+                mov     ax, 1
+                push    ax
+                call    thunk_sub_678A6
+                add     sp, 4
+                or      ax, ax
+                jnz     short loc_6AA31
+                cmp     [bp+var_2], 0
+                jnz     short loc_6AA31
+                mov     ax, 3Bh ; ';'
+                jmp     short loc_6A9DD
+; ---------------------------------------------------------------------------
+
+loc_6AA31:                              ; CODE XREF: sub_6A8C0+164↑j
+                                        ; sub_6A8C0+16A↑j
+                sub     ax, ax
+                push    ax
+                mov     ax, 449h
+                push    ax
+                mov     ax, 448h
+                push    ax
+                mov     ax, 1
+                push    ax
+                call    thunk_sub_67867
+                add     sp, 8
+                or      ax, ax
+                jz      short loc_6AA55
+                mov     ax, 3Ch ; '<'
+                imul    [bp+var_2]
+                mov     [bp+var_2], ax
+
+loc_6AA55:                              ; CODE XREF: sub_6A8C0+150↑j
+                                        ; sub_6A8C0+18A↑j
+                cmp     [bp+var_2], 5A0h
+                jle     short loc_6AA6E
+                mov     ax, 3Ch ; '<'
+                mov     dx, 0F000h
+                push    dx
+                push    ax
+                call    TextWindow_add
+                add     sp, 4
+                jmp     short loc_6AA9E
+; ---------------------------------------------------------------------------
+
+loc_6AA6E:                              ; CODE XREF: sub_6A8C0+19A↑j
+                mov     es, seg_D1304
+                assume es:dseg
+                mov     es:byte_CC530, 1
+                mov     ax, 45EAh
+                push    ds
+                push    ax
+                call    TextWindow_add
+                add     sp, 4
+                push    [bp+var_2]
+                mov     ax, 1
+                push    ax
+                call    Queue_processTurn
+                add     sp, 4
+                mov     es, seg_D1306
+                mov     es:byte_CB7F2, 1
+
+loc_6AA9E:                              ; CODE XREF: sub_6A8C0+1AC↑j
+                mov     es, seg_D1304
+                mov     es:byte_CC530, 0
+                mov     ax, [bp+var_2]
+                cwd
+                mov     es, seg_D1300
+                assume es:seg126
+                mov     es:word_5B690, ax
+                mov     es:word_5B692, dx
+                jmp     loc_6A9EA
+; ---------------------------------------------------------------------------
+
+loc_6AABC:                              ; CODE XREF: sub_6A8C0+12D↑j
+                mov     sp, bp
+                pop     bp
+                retf
+sub_6A8C0       endp
+
+; ---------------------------------------------------------------------------
+; START OF FUNCTION CHUNK FOR sub_2E94B
+
+loc_6AAC0:                              ; CODE XREF: sub_2E94B+3↑J
+                mov     es, seg_D12D8
+                cmp     es:word_4DF9A, 0D8h
+                jnz     short loc_6AAE2
+                sub     ax, ax
+                push    ax
+                mov     ax, 0D8h
+                push    ax
+                mov     ax, 0AEh
+                push    ax
+                call    Parser_perform
+                add     sp, 6
+                jmp     short locret_6AAF2
+; ---------------------------------------------------------------------------
+
+loc_6AAE2:                              ; CODE XREF: sub_2E94B+3C180↑j
+                mov     ax, 45FAh
+                push    ds
+                push    ax
+                call    TextWindow_add
+                add     sp, 4
+                mov     ax, 1
+
+locret_6AAF2:                           ; CODE XREF: sub_2E94B+3C195↑j
+                retf
+; END OF FUNCTION CHUNK FOR sub_2E94B
+; ---------------------------------------------------------------------------
                 db  90h
                 db    0
                 db    0
@@ -496171,10 +495660,12 @@ seg_D12F8       dw seg dseg             ; DATA XREF: sub_69F33+55↑r
 seg_D12FA       dw seg dseg             ; DATA XREF: sub_69F33:loc_69FED↑r
 seg_D12FC       dw seg dseg             ; DATA XREF: sub_69F33:loc_6A02A↑r
 seg_D12FE       dw seg dseg             ; DATA XREF: sub_6A33F+21E↑r
-                dw seg seg126
-                dw seg dseg
-                dw seg dseg
-                dw seg dseg
+seg_D1300       dw seg seg126           ; DATA XREF: sub_6A8C0+B↑r
+                                        ; sub_6A8C0+101↑r ...
+seg_D1302       dw seg dseg             ; DATA XREF: sub_6A8C0+16↑r
+seg_D1304       dw seg dseg             ; DATA XREF: sub_6A8C0:loc_6AA6E↑r
+                                        ; sub_6A8C0:loc_6AA9E↑r
+seg_D1306       dw seg dseg             ; DATA XREF: sub_6A8C0+1D4↑r
 seg_D1308       dw seg dseg             ; DATA XREF: sub_6AC00+3D↑r
 seg_D130A       dw seg dseg             ; DATA XREF: sub_6AC00+46↑r
 seg_D130C       dw seg dseg             ; DATA XREF: sub_6AC00+54↑r

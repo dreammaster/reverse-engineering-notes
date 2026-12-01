@@ -347,6 +347,55 @@ static intptr_t io_lrotl(const intptr_t *a, int n) {
 	uint32_t x = arg32(a, n, 0), c = (uint32_t)(n > 2 ? a[2] : 0) & 31;
 	return (intptr_t)(uint32_t)(c ? (x << c) | (x >> (32 - c)) : x);
 }
+static intptr_t nextKey(bool remove, bool blocking);
+/** prompt_for_filename(mode): the original shows a dialog (mode 2 = save: type a description, mode 1 = restore: pick a slot). Here the answer is read as one line from the
+ * key script: a save gets the next free GATEnnn.SAV with the line as its description, a restore takes the slot number (or a file name) in the line. The result is a
+ * far pointer to a 0x2F byte record: file name (13 bytes), description (0x22 bytes). An empty name means "cancelled". */
+static intptr_t io_prompt_for_filename(const intptr_t *a, int) {
+	int mode = (int)(a[0] & 0xFFFF);
+	std::string line;
+	for (;;) {
+		uint16_t k = (uint16_t)nextKey(true, true);
+		if ((k & 0xFF) == 13)
+			break;
+		if ((k & 0xFF) == 27) {
+			line.clear();
+			break;
+		}
+		line += (char)(k & 0xFF);
+	}
+	const uint32_t rec = 0xD7C40;
+	::memset(&g_mem[rec], 0, 0x2F);
+	std::string name;
+	if (mode == 2) {
+		for (int n = 1; n < 1000 && name.empty(); n++) {
+			char buf[32];
+			snprintf(buf, sizeof buf, "GATE%03d.SAV", n);
+			FILE *f = fopen((g_gameFolder + "/" + buf).c_str(), "rb");
+			if (f)
+				fclose(f);
+			else
+				name = buf;
+		}
+	} else if (!line.empty()) {
+		int n = atoi(line.c_str());
+		char buf[32];
+		if (n > 0) {
+			snprintf(buf, sizeof buf, "GATE%03d.SAV", n);
+			name = buf;
+		} else {
+			name = line;
+		}
+	}
+	if (name.size() > 12)
+		name.resize(12);
+	::memcpy(&g_mem[rec], name.c_str(), name.size());
+	if (mode == 2) {
+		std::string d = line.substr(0, 0x21);
+		::memcpy(&g_mem[rec + 13], d.c_str(), d.size());
+	}
+	return farPtr(kDataSeg, (intptr_t)(rec - (uint32_t)kDataSeg * 16u));
+}
 static intptr_t io_strcpy(const intptr_t *a, int n) {
 	ArgCursor c(a, n);
 	intptr_t d = c.ptr(), s = c.ptr();
@@ -592,6 +641,7 @@ void installIO() {
 	registerHost("__aFuldiv", io_uldiv);
 	registerHost("__aFulrem", io_ulrem);
 	registerHost("__lrotl", io_lrotl);
+	registerHost("prompt_for_filename", io_prompt_for_filename);
 	registerHost("_strlen", io_strlen);
 	registerHost("_stackavail", io_stackavail);
 	registerHost("_strchr", io_strchr);

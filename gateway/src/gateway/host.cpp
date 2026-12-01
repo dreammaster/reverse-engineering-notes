@@ -556,6 +556,8 @@ void installHost() {
 	registerHost("lock_handle", host_lock_handle);
 	registerHost("unlock_handle", host_return_zero);
 	registerHost("delete_handle", host_return_zero);
+	registerHost("kill_handle", host_return_zero);
+	registerHost("kill_pointer", host_return_zero);
 	registerHost("sub_1AA0C", host_near_malloc);
 	registerHost("get_largest_free_block_1", host_free_block);
 	registerHost("get_largest_free_block_2", host_free_block);

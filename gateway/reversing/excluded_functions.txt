@@ -82,3 +82,6 @@ __aNldiv
 __aFuldiv
 __aFulrem
 __lrotl
+kill_handle
+kill_pointer
+get_master

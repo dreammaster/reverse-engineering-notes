@@ -38,7 +38,22 @@ for seg_ea in idautils.Segments():
             found.append(ea)      # code that a data table points to (an action handler without a frame), outside every function
 
 # entry points the generated program was seen to call indirectly although they are no function (found by running it); bytes there are not even code items yet
-EXTRA_ENTRIES = [0x6A671, 0x6A33F, 0x69F33]
+EXTRA_ENTRIES = [0x6A671, 0x6A33F, 0x69F33, 0x69F13, 0x69F23]
+# function pointer tables of the engine: every target must be a function (the generated code reaches them through indirect calls)
+def add_table(base, stride, count, what):
+    for i in range(count):
+        at = base + stride * i
+        off = idc.get_wide_word(at)
+        seg = idc.get_wide_word(at + 2)
+        ea = seg * 16 + off
+        if (seg or off) and ida_segment.getseg(ea) is not None and ida_funcs.get_func(ea) is None and ea not in found:
+            found.append(ea)
+
+
+add_table(0x3C978, 6, 0xC4, "action handlers (Parser_callActionHandler)")
+for holder, count in ((0xD10E0, 512), (0xD10E2, 184)):
+    add_table(idc.get_wide_word(holder) * 16, 4, count, "logic handlers")
+
 for ea in EXTRA_ENTRIES:
     if ida_funcs.get_func(ea) is None and ea not in found:
         found.append(ea)
