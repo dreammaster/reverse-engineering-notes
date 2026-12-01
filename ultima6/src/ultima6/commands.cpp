@@ -185,7 +185,7 @@ void Game::attackAt(int tx, int ty) {
 			message(mdGame ? (weapon == 0x30 ? "Out of arrows!\n" : "Out of ammunition!\n") : ammo == 0x37 ? "Out of arrows!\n" : "Out of bolts!\n");
 		done = true;
 	}
-	int target = -1;
+	int target = -1, thing = -1;
 	std::vector<int> here;
 	if (seGame && !done) { // sub_2B9E7 and attack_with_weapon: the square is named and the blow goes there, person, thing or nothing
 		seAttackCommand(attacker, weapon, tx, ty);
@@ -215,8 +215,33 @@ void Game::attackAt(int tx, int ty) {
 			} else {
 				mdHitThing(attacker, thing, weapon);
 			}
+		} else if (_world.game == GameId::Ultima6 && (thing = attackableThing(tx, ty)) >= 0) { // attackable_actor_at: a thing, when nobody is there
+			message(Describe::object(_world, _world.objects[thing]) + ".\n");
 		} else {
 			message("nothing!\n");
+		}
+	}
+	if (!done && thing >= 0) {
+		// perform_attack for a thing: it is always hit (combat_hit_check), by a roll of 1 up to what the weapon does; no armour; a missile uses up its arrow or bolt
+		const World::Obj &me = _world.objects[_world.actorObject(attacker)];
+		const World::Obj tobj = _world.objects[thing];
+		int dx = std::abs((int)tobj.x - x), dy = std::abs((int)tobj.y - y);
+		static const uint8_t DIST2[8][8] = {{0, 1, 2, 3, 4, 5, 6, 7}, {1, 1, 2, 3, 4, 5, 6, 7}, {2, 2, 2, 3, 4, 5, 6, 7}, {3, 3, 3, 4, 5, 6, 7, 7},
+											{4, 4, 4, 5, 6, 7, 7, 8}, {5, 5, 5, 6, 7, 7, 8, 8}, {6, 6, 6, 7, 7, 8, 8, 8}, {7, 7, 7, 7, 8, 8, 8, 8}};
+		(void)me;
+		if (dx >= 8 || dy >= 8 || DIST2[dx][dy] > Combat::rangeOf(weapon)) {
+			message("Out of range!\n");
+			sfx(0xC);
+		} else {
+			if (ammo)
+				_world.removeFromInventory(attacker, ammo, 0, weapon == 0x32 ? 3 : 1);
+			int maxDamage = Combat::weaponDamageOf(weapon);
+			if (maxDamage < 0) {
+				const CreatureStats *own = Combat::stats(weapon);
+				maxDamage = own ? own->dmg : 1;
+			}
+			int damage = maxDamage == -1 ? 1 : (maxDamage > 1 && maxDamage < 255) ? 1 + (int)(_rng.next() % maxDamage) : maxDamage;
+			hurtThing(thing, damage);
 		}
 	}
 	if (!done && target >= 0) {

@@ -1093,6 +1093,36 @@ int main() {
 		CHECK(wt.objects[trap].deleted);
 	}
 
+	// a blow at a chest (a thing that can be a target: the weapon always hits and its roll comes off the thing's strength, the quantity): when it is spent the chest is "broken" and gone,
+	// what it held lying where it stood
+	{
+		World wb;
+		wb.load("u6/game");
+		Game gb(wb);
+		int pxb = 540, pyb = 540;
+		int chest = put(wb, 98, 0, pxb + 1, pyb, 0);
+		wb.objects[chest].quantity = 1;
+		int gold = put(wb, 0x58, 0, 0, 0, 0);
+		wb.objects[gold].status = (uint8_t)ObjRecord::IN_CONTAINER;
+		wb.objects[gold].parent = chest;
+		for (int a = 0xE0; a < 256; ++a) {
+			int k = wb.actorObject(a);
+			if (k >= 0 && !wb.objects[k].deleted)
+				wb.deleteObject(k);
+		}
+		wb.moveObject(wb.actorObject(1), pxb, pyb, 0);
+		gb.x = pxb;
+		gb.y = pyb;
+		gb.z = 0;
+		gb.log.clear();
+		gb.handleKey('a');
+		gb.handleKey(KEY_RIGHT);
+		gb.handleKey(KEY_ENTER);
+		std::string said = logText(gb);
+		CHECK(said.find("broken!") != std::string::npos);
+		CHECK(wb.objects[chest].deleted && !wb.objects[gold].deleted && wb.objects[gold].onMap() && wb.objects[gold].x == pxb + 1);
+	}
+
 	std::printf("%s\n", failures ? "FAILED" : "ok");
 	return failures ? 1 : 0;
 }

@@ -446,6 +446,8 @@ private:
 	void explodeKegObject(int idx);
 	void blowUpDoors(int cx, int cy);
 	void blastActors(int tx, int ty, std::vector<int> &out);
+	int attackableThing(int tx, int ty) const; // attackable_actor_at (sub_2B8E1) for a square with nobody on it: the first thing that can be a target
+	void hurtThing(int idx, int damage);       // actor_dies (2C2E5) for a thing
 	bool trapIn(int idx) const;   // sub_21B03: a trap (0x151, quality 0x16) lies in the thing
 	void triggerTrap(int idx);    // trigger_trap (31E3C)
 	bool _fishedToday = false; // one fish a day (byte_404BF, cleared when the day changes)

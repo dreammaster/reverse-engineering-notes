@@ -805,6 +805,66 @@ void Game::useFishingPole() {
 	_fishedToday = true;
 }
 
+// attackable_actor_at (sub_2B8E1) when no person is on the square: the first thing from the top that can be a target (can_be_target, sub_2B827: not invisible, not the kind the tile flags
+// say to ignore (flags3 bit 0x10), not the hidden 0x165 as it is, on the party's level)
+int Game::attackableThing(int tx, int ty) const {
+	std::vector<int> there;
+	_world.objectsAt(tx, ty, z, there);
+	for (int i : there) {
+		const World::Obj &o = _world.objects[i];
+		if (o.deleted || o.actor >= 0 || (o.status & 0x02) || (o.type == 0x165 && o.frame == 0))
+			continue;
+		int tile = _world.baseTile.firstTile[o.type & (BaseTile::TYPES - 1)] + o.frame;
+		if (_world.flags.flags3[tile & (TileFlags::TILES - 1)] & 0x10)
+			continue;
+		return i;
+	}
+	return -1;
+}
+
+// actor_dies (2C2E5) for a thing hit for `damage`: only what is not a stack and has a number in its quantity (the thing's strength) can be hurt; the doors that are magically locked (frame 12 up)
+// and a chest that is magically locked (frame 3) cannot; what has more than the damage loses it, else it is "broken": a trap in it springs, a 0x7B stays as a broken one (frame 2, a sound,
+// 10 karma) and anything else is gone, what it held lying where it stood
+void Game::hurtThing(int idx, int damage) {
+	World::Obj o = _world.objects[idx];
+	if (_world.isStackable(o.type) || o.quantity == 0)
+		return;
+	if (o.type >= 0x129 && o.type <= 0x12C && o.frame >= 0x0C)
+		return;
+	if (o.type == 0x62 && o.frame == 3)
+		return;
+	if (o.quantity > damage) {
+		_world.objects[idx].quantity = (uint8_t)(o.quantity - damage);
+		return;
+	}
+	std::string name = Describe::object(_world, o);
+	if (!name.empty())
+		name[0] = (char)std::toupper((unsigned char)name[0]);
+	message(name + " broken!\n");
+	if (trapIn(idx))
+		triggerTrap(idx);
+	if (o.type == 0x7B) {
+		sfx(0xF);
+		_world.objects[idx].frame = 2;
+		ObjList &al = _world.actors;
+		if (al.globals.size() > 8)
+			al.globals[8] = (uint8_t)(al.globals[8] > 10 ? al.globals[8] - 10 : 0);
+		return;
+	}
+	for (size_t i = 0; i < _world.objects.size(); ++i) { // what it held is set down where it stood
+		World::Obj &c = _world.objects[i];
+		if (!c.deleted && c.location() == ObjRecord::IN_CONTAINER && c.parent == idx) {
+			c.status = (uint8_t)(c.status & ~ObjRecord::LOCATION_MASK);
+			c.parent = -1;
+			c.x = o.x;
+			c.y = o.y;
+			c.z = o.z;
+			_world.addToMap((int)i);
+		}
+	}
+	_world.deleteObject(idx);
+}
+
 // sub_21B03 with (0x16, 0x151): a trap is among what the thing holds
 bool Game::trapIn(int idx) const {
 	for (const World::Obj &o : _world.objects)
