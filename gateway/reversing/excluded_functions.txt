@@ -43,3 +43,7 @@ compact_memory
 memmgr_info
 _sprintf
 _vsprintf
+thunk_gatemain_start
+TextWindow_addChar
+TextWindow_addDirect
+TextWindow_showMorePrompt

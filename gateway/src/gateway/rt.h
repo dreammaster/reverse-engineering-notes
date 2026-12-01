@@ -117,12 +117,17 @@ inline uint32_t MSG(int bank, int id) { return (uint32_t)(id & 0xFFFF) | ((0xF00
 inline intptr_t TextRef_fromWords(intptr_t lo, intptr_t hi) { return (intptr_t)(((uint32_t)(hi & 0xFFFF) << 16) | (uint32_t)(lo & 0xFFFF)); }
 inline intptr_t TextRef(intptr_t v) { return v; }
 inline intptr_t TextRef(std::nullptr_t) { return 0; }
+inline intptr_t TextRef() { return 0; }
 inline intptr_t TextRef(intptr_t a, intptr_t b) { return farPtr((uint16_t)b, a); }
 
 inline void *memcpy(intptr_t dst, intptr_t src, intptr_t n) { return ::memcpy(resolve(dst), resolve(src), (size_t)n); }
 inline void *memcpy(intptr_t dlo, intptr_t dhi, intptr_t slo, intptr_t shi, intptr_t n) { return ::memcpy(resolve(farPtr((uint16_t)dhi, dlo)), resolve(farPtr((uint16_t)shi, slo)), (size_t)n); }
 inline void *memset(intptr_t lo, intptr_t hi, int v, intptr_t n) { return ::memset(resolve(farPtr((uint16_t)hi, lo)), v, (size_t)n); }
 inline void *memset(intptr_t dst, int v, intptr_t n) { return ::memset(resolve(dst), v, (size_t)n); }
+
+/** function entry tracing of the generated code (GW_TRACE_FN=1 in gw_run) */
+extern bool g_traceFn;
+void traceEnter(const char *name, intptr_t a0, intptr_t a1);
 
 /** functions of the original that are not generated (DOS, BIOS, hardware, the C library ...): implemented by the host */
 intptr_t hostCall(const char *name, const intptr_t *args, int nargs);

@@ -1,0 +1,28 @@
+"""Textual patches applied in memory to Xanth's decompiler modules by gw_decomp_setup.py (the Xanth files themselves are never modified)."""
+
+# Dead store elimination (decomp_emit.py, near `locs_read`) matched stack variables by name only: the store of the high word of a far pointer into
+# `var_2` was dropped when the code read the pointer as the dword `var_4` (`les bx, [bp+var_4]`), so segments of such pointers were never set.
+# A store is kept when its stack slot lies inside the byte range of any stack variable read anywhere in the function.
+EMIT_DEADSTORE_OLD = """        locs_read |= {h for h, l in PAIR_HI.items() if l in locs_read}
+"""
+
+EMIT_DEADSTORE_NEW = """        locs_read |= {h for h, l in PAIR_HI.items() if l in locs_read}
+        _cover = []
+        for b in f.blocks.values():
+            _es = []
+            for s in b.stmts:
+                _es += [s[2]] if s[0] == "set" else list(s[3])
+                if s[0] == "set" and s[1][0] == "mem":
+                    _es.append(s[1])
+            _es += exprs_of(Block_(b.term, getattr(b, "void_ret", False)))
+            for e in _es:
+                for x in walk(e):
+                    if x[0] == "loc" and loc_off(x[1]) is not None:
+                        _cover.append((loc_off(x[1]) + x[2], loc_off(x[1]) + x[2] + (x[3] or 2)))
+        for b in f.blocks.values():
+            for s in b.stmts:
+                if s[0] == "set" and s[1][0] == "loc" and loc_off(s[1][1]) is not None:
+                    _o = loc_off(s[1][1]) + s[1][2]
+                    if any(a <= _o < z for a, z in _cover):
+                        locs_read.add(s[1][1])
+"""

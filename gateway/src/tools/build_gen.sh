@@ -10,7 +10,7 @@ SRC="$HERE/.."
 mkdir -p "$OUT"
 python "$SRC/../reversing/gen_cpp.py" "$OUT" "$@"
 INC="-I$OUT -I$SRC -I$SRC/gateway -I$SRC/../../xanth/src"
-CXX="g++ -std=c++11 -O0 -w -fno-exceptions -fno-rtti $INC"
+CXX="g++ -std=c++11 -O0 -w -fexceptions -fno-rtti $INC"
 if [ ! -f "$OUT/functions.o" ] || [ "$OUT/functions.cpp" -nt "$OUT/functions.o" ] || [ "$SRC/gateway/rt.h" -nt "$OUT/functions.o" ]; then $CXX -c "$OUT/functions.cpp" -o "$OUT/functions.o" & fi
 $CXX -c "$SRC/gateway/host.cpp" -o "$OUT/host.o" &
 $CXX -c "$SRC/gateway/host_io.cpp" -o "$OUT/host_io.o" &

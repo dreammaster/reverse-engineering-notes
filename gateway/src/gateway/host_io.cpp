@@ -303,6 +303,24 @@ static intptr_t io_rand(const intptr_t *, int) {
 static intptr_t io_nop(const intptr_t *, int) {
 	return 0;
 }
+/** _ftime(struct timeb far *): time (4 bytes), millitm (2), timezone (2), dstflag (2) - real time, so the game's delay loops end */
+static intptr_t io_ftime(const intptr_t *a, int n) {
+	ArgCursor c(a, n);
+	byte *p = resolve(c.ptr());
+	struct timespec_like {
+		long sec;
+		long msec;
+	} t;
+	clock_t ticks = clock();
+	t.sec = (long)time(0);
+	t.msec = (long)((ticks * 1000L / CLOCKS_PER_SEC) % 1000);
+	uint32_t sec = (uint32_t)t.sec;
+	::memcpy(p, &sec, 4);
+	p[4] = (byte)(t.msec & 0xFF);
+	p[5] = (byte)((t.msec >> 8) & 0xFF);
+	p[6] = p[7] = p[8] = p[9] = 0;
+	return 0;
+}
 static intptr_t io_time(const intptr_t *, int) {
 	return (intptr_t)time(0);
 }
@@ -356,17 +374,23 @@ static void inputExhausted() {
 	exit(0);
 }
 
-/** next key as ax of INT 16h (scan code << 8 | ascii); remove = false only looks */
+/** next key as ax of INT 16h (scan code << 8 | ascii); remove = false only looks. A key is reported as pending only after kGap polls without one being
+ * taken: the game's "drain the keyboard buffer" loops then find nothing (a typed-ahead script must not be eaten by them), while its wait loops, which poll
+ * all the time, get the key. */
 static intptr_t nextKey(bool remove, bool blocking) {
+	const unsigned kGap = 40;
 	if (g_keyPos >= g_keys.size()) {
 		if (blocking || ++g_idlePolls > 20000)
 			inputExhausted();
 		return 0;
 	}
-	g_idlePolls = 0;
+	if (!blocking && !remove && ++g_idlePolls < kGap)
+		return 0;
 	uint16_t k = g_keys[g_keyPos];
-	if (remove)
+	if (remove) {
 		g_keyPos++;
+		g_idlePolls = 0;
+	}
 	return k;
 }
 
@@ -469,6 +493,7 @@ void installIO() {
 	registerHost("_rand", io_rand);
 	registerHost("_chkstk", io_nop);
 	registerHost("_time", io_time);
+	registerHost("_ftime", io_ftime);
 	registerHost("_clock", io_time);
 }
 

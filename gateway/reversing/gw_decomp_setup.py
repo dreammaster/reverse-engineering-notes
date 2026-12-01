@@ -45,8 +45,16 @@ _argv = sys.argv
 sys.argv = [sys.argv[0]]
 import lift_handlers
 import decomp_exec
+import gw_patches
+
+# dead store elimination matched stack variables by name only (see gw_patches.py)
+decomp_emit = _load_patched("decomp_emit", [(gw_patches.EMIT_DEADSTORE_OLD, gw_patches.EMIT_DEADSTORE_NEW)])
 # phi resolution: a register called `si` / `sp` was mistaken for the stack slot `s<N>` ("invalid literal for int()")
-decomp_gen = _load_patched("decomp_gen", [('if reg.startswith("s"):', 'if reg.startswith("s") and reg[1:].isdigit():')])
+decomp_gen = _load_patched("decomp_gen", [
+    ('if reg.startswith("s"):', 'if reg.startswith("s") and reg[1:].isdigit():'),
+    # si / di read before any assignment (the value is restored by longjmp, or left by the caller): an uninitialised variable instead of a failure
+    ('if not jb.pred:\n                            raise Unsupported("register %s read before it is set" % reg)',
+     'if not jb.pred:\n                            if reg in ("si", "di"):\n                                continue\n                            raise Unsupported("register %s read before it is set" % reg)')])
 sys.argv = _argv
 
 CSEG = ("cseg",)
@@ -120,6 +128,32 @@ decomp_exec.Evaluator.carry = _carry
 _normalised = set()
 _orig_init = decomp_exec.Evaluator.__init__
 _all_locs = {}
+_RET = {}
+
+
+def _deeper_ret_used(ins, used):
+    """does the caller use dx (the high word of the result) in one of the next few instructions, not only in the first? (`mov [bp+x], ax / mov [bp+x+2], dx`)"""
+    strip = re.compile(r"^((short|near ptr|far ptr|near|far)\s+)+")
+    used = dict(used)
+    for i, x in enumerate(ins[:-6]):
+        if x.mn != "call" or not x.ops:
+            continue
+        tgt = strip.sub("", x.ops[0].strip())
+        j = i + 1
+        if ins[j].mn == "add" and ins[j].ops and ins[j].ops[0].strip() == "sp":
+            j += 1
+        for k in range(j, j + 5):
+            n = ins[k]
+            if n.mn in ("call", "ret", "retf", "retn", "jmp") or n.mn.startswith("j"):
+                break
+            txt = " ".join(n.ops)
+            if re.search(r"\bdx\b", txt):
+                dst_only = n.mn in ("mov", "xor", "sub", "lea") and n.ops and n.ops[0].strip() == "dx" and not re.search(r"\bdx\b", " ".join(n.ops[1:]))
+                if dst_only:
+                    break
+                used[tgt] = 2
+                break
+    return used
 
 
 def _normalise_pops(insns):
@@ -175,6 +209,9 @@ def _ctx_init(self):
     """IDA sometimes leaves stack accesses as raw `[bp+8]` / `[bp-58h]` (it gave up on the frame): name them after their offset (arg_N / var_N, same
     scheme as IDA) and register them as locals of the function, reusing a declared local that has the same offset."""
     _orig_ctx_init(self)
+    self.ret_used = _deeper_ret_used(self.insns, self.ret_used)
+    _RET.clear()
+    _RET.update(self.ret_used)
     _all_locs.clear()
     _all_locs.update(self.locs)
     for x in self.insns:
@@ -211,6 +248,9 @@ def _R(self, e, top=True):
 
 
 decomp_out.Renderer.R = _R
+
+# a function returns dx:ax when its callers use dx (Xanth had a fixed table of such functions)
+decomp_out.Names.returns_far = lambda self, name: _RET.get(name, 0) == 2
 
 import decomp_emit
 

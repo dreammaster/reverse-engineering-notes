@@ -44,6 +44,15 @@ void setHostTrace(bool on) {
 	g_trace = on;
 }
 
+bool g_traceFn = false;
+static unsigned long g_fnTraceLeft = getenv("GW_TRACE_FN_LINES") ? strtoul(getenv("GW_TRACE_FN_LINES"), 0, 10) : 20000;
+void traceEnter(const char *name, intptr_t a0, intptr_t a1) {
+	if (g_fnTraceLeft == 0)
+		return;
+	g_fnTraceLeft--;
+	fprintf(stderr, "[fn] %s %llx %llx\n", name, (unsigned long long)a0, (unsigned long long)a1);
+}
+
 static unsigned long g_calls = 0;
 static unsigned long g_traceLeft = getenv("GW_TRACE_LINES") ? strtoul(getenv("GW_TRACE_LINES"), 0, 10) : 400;
 intptr_t hostCall(const char *name, const intptr_t *args, int nargs) {
@@ -63,7 +72,7 @@ intptr_t hostCall(const char *name, const intptr_t *args, int nargs) {
 			fprintf(stderr, "[host] unimplemented: %s (%d args)\n", name, nargs);
 		return 0;
 	}
-	if (g_trace) {
+	if (g_trace && strcmp(name, "fread") && strcmp(name, "_chkstk") && strcmp(name, "atoi_0") && strcmp(name, "__bios_keybrd")) {
 		fprintf(stderr, "[host] %s(", name);
 		for (int i = 0; i < nargs && i < 8; i++)
 			fprintf(stderr, "%s%llx", i ? ", " : "", (unsigned long long)args[i]);
@@ -120,6 +129,8 @@ static intptr_t host_sub_12497(const intptr_t *a, int) {
 /* Logic_call(entity, action) (0x148A0): the handler of an entity is found through the entity table, a handler index and two tables of far pointers. */
 static intptr_t host_Logic_call(const intptr_t *a, int) {
 	uint32_t entity = (uint32_t)a[0] & 0xFFFF;
+	if (g_traceFn)
+		fprintf(stderr, "[fn] Logic_call(%u, %u)\n", entity, (unsigned)(a[1] & 0xFFFF));
 	if (entity == 0 || entity > (uint16_t)word_CBB0E)
 		return 0;
 	uint32_t k = entityHandlerIndex(entity);     // handler index, 1 based
@@ -324,7 +335,45 @@ static intptr_t host_printf(const intptr_t *a, int n) {
 	return 0;
 }
 
+static int g_setjmpValue = 0;
+void setNextSetjmp(int code) {
+	g_setjmpValue = code;
+}
+static intptr_t host_setjmp(const intptr_t *, int) {
+	int v = g_setjmpValue;
+	g_setjmpValue = 0;
+	return v;
+}
+static intptr_t host_longjmp(const intptr_t *a, int n) {
+	LongJmp j;
+	j.code = n >= 3 ? (int)(a[2] & 0xFFFF) : 1;
+	if (j.code == 0)
+		j.code = 1;
+	throw j;
+}
+static intptr_t host_noop_startup(const intptr_t *, int) {
+	return 0;
+}
+
+/** TextWindow_addChar(c) / TextWindow_addDirect(text far, window): the window's own formatting (word wrap, MORE prompts, fonts) is not reproduced; the text goes to the output */
+static intptr_t host_TextWindow_addChar(const intptr_t *a, int) {
+	g_out += (char)(a[0] & 0xFF);
+	return 0;
+}
+static intptr_t host_TextWindow_addDirect(const intptr_t *a, int n) {
+	ArgCursor c(a, n);
+	c.word();                       // the window number comes first (cdecl: the last pushed argument is the first parameter)
+	g_out += textOf(c.ptr());
+	return 0;
+}
+
 void installHost() {
+	registerHost("TextWindow_addChar", host_TextWindow_addChar);
+	registerHost("TextWindow_addDirect", host_TextWindow_addDirect);
+	registerHost("TextWindow_showMorePrompt", host_return_zero);
+	registerHost("_setjmp", host_setjmp);
+	registerHost("_longjmp", host_longjmp);
+	registerHost("thunk_gatemain_start", host_noop_startup);
 	registerHost("_printf", host_printf);
 	registerHost("_sprintf", host_sprintf);
 	registerHost("sprintf", host_sprintf);

@@ -21,6 +21,11 @@ void installHost();
 /** Names of host functions that were called but have no implementation (each reported once, call counts in hostMissingCalls). */
 const std::set<std::string> &hostMissing();
 void setHostTrace(bool on);
+/** thrown by the host's _longjmp; the harness catches it, stores the value for the next _setjmp and runs main again (startup is not repeated) */
+struct LongJmp {
+	int code;
+};
+void setNextSetjmp(int code);
 /** Prints what the game wrote and the host functions that were missing, to stdout / stderr (called when a run ends). */
 void hostReport();
 /** Folder with the game's data files (file functions of the host open files there). */

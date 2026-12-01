@@ -95,7 +95,7 @@ def local_decls(fname, body):
 
 NPARAMS = 12
 CONFLICTS = set()
-RENAME = {"errno": "g_errno", "_errno": "g__errno"}      # names that clash with the C library of the host
+RENAME = {"errno": "g_errno", "_errno": "g__errno", "main": "gw_main"}      # names that clash with the C library of the host
 
 
 def convert(fname, text):
@@ -113,6 +113,14 @@ def convert(fname, text):
             return "%s%s = %s;%s%s%s_hi = hi(%s);" % (m.group(1), m.group(2), m.group(3), NL, m.group(1), m.group(2), m.group(3))
         return m.group(0)
     body = re.sub(r"^([ 	]*)(var_[0-9A-F]+) = (r[0-9]+_[0-9]+);$", two_words, body, flags=re.M)
+    body = re.sub(r"\b(argv|envp)_\+2\b", r"\1_hi", body)
+    # an RTLink thunk (`call rtlink_thunk / jmp target`) is a tail call that passes its own arguments on unchanged
+    body = re.sub(r"(/\* tail call to (\w+) \*/ return \2)\(\);", lambda m: "%s(%s);" % (m.group(1), ", ".join("p%d" % i for i in range(NPARAMS))), body)
+    # phi variables that are read but never assigned (si / di values restored by longjmp) and the halves of main's parameters: plain locals
+    extra = []
+    for tok in sorted(set(re.findall(r"\bp[0-9]+_(?:si|di|ax|dx|bx|cx|es)\b|\br[0-9]+_[0-9]+\b|\b(?:argv|envp)_hi\b", body))):
+        if not re.search(r"intptr_t[^;]*\b%s\b[^;]*;" % tok, body):
+            extra.append(tok)
     decl, frame = local_decls(fname, body)
     pre = []
     for a in sorted(set(re.findall(r"\b(arg_[0-9A-F]+x*)(?:_hi)?\b", body))):
@@ -126,9 +134,11 @@ def convert(fname, text):
         if re.search(r"\b%s_hi\b" % a, body):
             pre.append(TAB + "intptr_t &%s_hi = p%d; (void)%s_hi;" % (a, idx + 1, a))
     head = text[:m.start()] if m else ""
-    sig = "intptr_t %s(%s) {" % (fname, ", ".join("intptr_t p%d" % i for i in range(NPARAMS)))
+    sig = "intptr_t %s(%s) {" % (RENAME.get(fname, fname), ", ".join("intptr_t p%d" % i for i in range(NPARAMS)))
     pre += [TAB + "Frame frame(%d); const uint32_t bp = frame.bp; (void)bp;" % ((frame + 3) & ~1)]
+    pre += [TAB + 'if (g_traceFn) traceEnter("%s", p0, p1);' % RENAME.get(fname, fname)]
     pre += [TAB + d for d in decl]
+    pre += [TAB + "intptr_t %s = 0;" % t for t in extra]
     body = body.replace("g.exeText(", "exeText(")
     for k, v in RENAME.items():
         body = re.sub(r"%s" % k, v, body)
@@ -177,7 +187,7 @@ open(os.path.join(out_dir, "segments.inc"), "w").write(NL.join("#define SEG_%s 0
 protos = []
 for n, t in body_txt.items():
     if True:
-        protos.append("intptr_t %s(%s);" % (n, ", ".join("intptr_t p%d = 0" % i for i in range(NPARAMS))))
+        protos.append("intptr_t %s(%s);" % (RENAME.get(n, n), ", ".join("intptr_t p%d = 0" % i for i in range(NPARAMS))))
 open(os.path.join(out_dir, "protos.inc"), "w").write(NL.join(protos) + NL)
 
 open(os.path.join(out_dir, "functions.cpp"), "w").write(
@@ -194,7 +204,7 @@ open(os.path.join(out_dir, "hostfns.inc"), "w").write(NL.join("GW_HOSTFN(%s)" % 
 ft = []
 for n in body_txt:
     if n in symbols:
-        ft.append("{0x%X, (void *)(GenFn)&%s, \"%s\"}," % (symbols[n][0], n, n))
+        ft.append("{0x%X, (void *)(GenFn)&%s, \"%s\"}," % (symbols[n][0], RENAME.get(n, n), n))
 open(os.path.join(out_dir, "functable.inc"), "w").write(NL.join(ft) + NL)
 print("%d host functions" % len(host), "TextWindow_add" in funcs, len(called), "TextWindow_add" in called)
 print("%d functions, %d data symbols, %d unresolved identifiers: %s" % (len(body_txt), len(decls), len(unknown), unknown[:12]))

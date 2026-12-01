@@ -54,6 +54,7 @@ int main(int argc, char **argv) {
 		return 1;
 	}
 	GW::installHost();
+	GW::g_traceFn = getenv("GW_TRACE_FN") != 0;
 	if (getenv("GW_GAME"))
 		GW::setGameFolder(getenv("GW_GAME"));
 	if (getenv("GW_KEYS")) {
@@ -91,7 +92,27 @@ int main(int argc, char **argv) {
 	for (int i = 0; a < argc && i < 12; a++, i++)
 		v[i] = (intptr_t)strtol(argv[a], 0, 0);
 	intptr_t r = 0;
-	if (!strcmp(fn, "start")) {
+	if (!strcmp(fn, "chain")) {
+		// debugging: the entity list starting at Logics_getUnkHandler(0x161, 0), followed through Logics_getVal1 (as GatewayEngine_initPersisted does)
+		const char *args[9] = {"GATEMAIN", "0", "258", "9", "2", "816", "1", "7", "544"};
+		uint32_t seg = 0x1081, strAt = 0x40;
+		for (int i = 0; i < 9; i++) {
+			::memcpy(GW::at(seg * 16 + strAt), args[i], strlen(args[i]) + 1);
+			GW::mem16(seg, i * 4) = (uint16_t)strAt;
+			GW::mem16(seg, i * 4 + 2) = (uint16_t)seg;
+			strAt += (uint32_t)strlen(args[i]) + 1;
+		}
+		gatemain_start(9, 0, seg);
+		intptr_t e = Logics_getUnkHandler(0x161, 0);
+		printf("chain from %d:", (int)e);
+		for (int i = 0; i < 40 && e; i++) {
+			e = Logics_getVal1(e);
+			printf(" %d", (int)e);
+		}
+		printf("\n");
+		return 0;
+	}
+	if (!strcmp(fn, "start") || !strcmp(fn, "run")) {
 		// argv of gatemain_start (gw.bat: GATEMAIN.EXE 0 258 9 2 816 1 7 544) built at 1081:0
 		const char *args[9] = {"GATEMAIN", "0", "258", "9", "2", "816", "1", "7", "544"};
 		uint32_t seg = 0x1081, strAt = 0x40;
@@ -102,6 +123,17 @@ int main(int argc, char **argv) {
 			strAt += (uint32_t)strlen(args[i]) + 1;
 		}
 		r = gatemain_start(9, 0, seg);
+		if (!strcmp(fn, "run")) {
+			for (;;) {
+				try {
+					r = gw_main();
+					break;
+				} catch (const GW::LongJmp &j) {
+					GW::setNextSetjmp(j.code);
+				}
+			}
+			GW::hostReport();
+		}
 	} else if (!strcmp(fn, "Score_add"))
 		r = Score_add(v[0]);
 	else if (!strcmp(fn, "Logic_call"))
