@@ -466,6 +466,17 @@ static intptr_t host_lock_handle(const intptr_t *a, int n) {
 static intptr_t host_free_block(const intptr_t *, int) {
 	return (intptr_t)(0x108000 - g_heapNext);
 }
+/** sub_1AA0C(size) = the C library's near malloc: a block in the data segment (returns its offset, 0 when exhausted). The original grew the segment with DOS; here a bump
+    allocator over the unused tail of the 64 KB data segment (linear 0xD5E00..0xD7C00) */
+static intptr_t host_near_malloc(const intptr_t *a, int) {
+	static uint32_t next = 0xD5E00;
+	uint32_t size = ((uint32_t)a[0] + 1) & ~1u;
+	if (next + size > 0xD7C00)
+		return 0;
+	uint32_t at = next;
+	next += size;
+	return (intptr_t)(at - (uint32_t)kDataSeg * 16u);
+}
 static intptr_t host_return_zero(const intptr_t *, int) {
 	return 0;
 }
@@ -545,6 +556,7 @@ void installHost() {
 	registerHost("lock_handle", host_lock_handle);
 	registerHost("unlock_handle", host_return_zero);
 	registerHost("delete_handle", host_return_zero);
+	registerHost("sub_1AA0C", host_near_malloc);
 	registerHost("get_largest_free_block_1", host_free_block);
 	registerHost("get_largest_free_block_2", host_free_block);
 	registerHost("compact_memory", host_return_zero);

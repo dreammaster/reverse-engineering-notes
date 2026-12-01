@@ -251,6 +251,10 @@ def _ctx_init(self):
     """IDA sometimes leaves stack accesses as raw `[bp+8]` / `[bp-58h]` (it gave up on the frame): name them after their offset (arg_N / var_N, same
     scheme as IDA) and register them as locals of the function, reusing a declared local that has the same offset."""
     _orig_ctx_init(self)
+    # the compiler's 32 bit helpers pop their four argument words themselves (`retf 8`), no `add sp` follows the call
+    import decomp_eval
+    for _h in ("__aFlmul", "__aFldiv", "__aNldiv", "__aFuldiv", "__aFulrem"):
+        decomp_eval.CALLSIG[_h] = {4}
     self.ret_used = _deeper_ret_used(self.insns, self.ret_used)
     _RET.clear()
     _RET.update(self.ret_used)

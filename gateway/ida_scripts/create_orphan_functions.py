@@ -34,9 +34,11 @@ for seg_ea in idautils.Segments():
             continue
         if ida_bytes.get_bytes(ea, 3) == b"\x55\x8b\xec":
             found.append(ea)
+        elif ida_bytes.is_code(ida_bytes.get_flags(ea)) and any(True for _ in idautils.DataRefsTo(ea)):
+            found.append(ea)      # code that a data table points to (an action handler without a frame), outside every function
 
 # entry points the generated program was seen to call indirectly although they are no function (found by running it); bytes there are not even code items yet
-EXTRA_ENTRIES = [0x6A671, 0x6A33F]
+EXTRA_ENTRIES = [0x6A671, 0x6A33F, 0x69F33]
 for ea in EXTRA_ENTRIES:
     if ida_funcs.get_func(ea) is None and ea not in found:
         found.append(ea)

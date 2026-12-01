@@ -2258,7 +2258,7 @@ _midiStatusPort	C83AC	2	data
 _midiCommandPort	C83AE	2	data
 _midiDataCallback	C83BD	4	data
 _midiBufferPos	C8445	2	data
-jpt_1DB4E	C8467	32	data
+jpt_1DB4E	C8467	16	data
 cpuSpeedRating	C84DA	2	data
 _sbBasePort	C84F3	2	data
 _midiBasePortConfig	C8586	2	data

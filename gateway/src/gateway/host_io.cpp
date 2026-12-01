@@ -320,6 +320,33 @@ static intptr_t io_memcmp(const intptr_t *a, int n) {
 static intptr_t io_stackavail(const intptr_t *, int) {
 	return (intptr_t)g_sp;      // bytes left below the emulated stack pointer
 }
+/* the compiler's 32 bit arithmetic helpers (callee pops four words: a lo, a hi, b lo, b hi; result dx:ax as hi << 16 | lo) */
+static inline uint32_t arg32(const intptr_t *a, int n, int word) {
+	return (uint32_t)((word + 1 < n ? (uint32_t)(a[word + 1] & 0xFFFF) << 16 : 0) | (uint32_t)(a[word] & 0xFFFF));
+}
+static intptr_t io_lmul(const intptr_t *a, int n) {
+	return (intptr_t)(uint32_t)(arg32(a, n, 0) * arg32(a, n, 2));
+}
+static intptr_t io_ldiv(const intptr_t *a, int n) {
+	int32_t x = (int32_t)arg32(a, n, 0), y = (int32_t)arg32(a, n, 2);
+	return y ? (intptr_t)(uint32_t)(x / y) : 0;
+}
+static intptr_t io_lrem(const intptr_t *a, int n) {
+	int32_t x = (int32_t)arg32(a, n, 0), y = (int32_t)arg32(a, n, 2);
+	return y ? (intptr_t)(uint32_t)(x % y) : 0;
+}
+static intptr_t io_uldiv(const intptr_t *a, int n) {
+	uint32_t x = arg32(a, n, 0), y = arg32(a, n, 2);
+	return y ? (intptr_t)(x / y) : 0;
+}
+static intptr_t io_ulrem(const intptr_t *a, int n) {
+	uint32_t x = arg32(a, n, 0), y = arg32(a, n, 2);
+	return y ? (intptr_t)(x % y) : 0;
+}
+static intptr_t io_lrotl(const intptr_t *a, int n) {
+	uint32_t x = arg32(a, n, 0), c = (uint32_t)(n > 2 ? a[2] : 0) & 31;
+	return (intptr_t)(uint32_t)(c ? (x << c) | (x >> (32 - c)) : x);
+}
 static intptr_t io_strcpy(const intptr_t *a, int n) {
 	ArgCursor c(a, n);
 	intptr_t d = c.ptr(), s = c.ptr();
@@ -559,6 +586,12 @@ void installIO() {
 	registerHost("_fseek", io_fseek);
 	registerHost("_ftell", io_ftell);
 	registerHost("strlen", io_strlen);
+	registerHost("__aFlmul", io_lmul);
+	registerHost("__aFldiv", io_ldiv);
+	registerHost("__aNldiv", io_lrem);
+	registerHost("__aFuldiv", io_uldiv);
+	registerHost("__aFulrem", io_ulrem);
+	registerHost("__lrotl", io_lrotl);
 	registerHost("_strlen", io_strlen);
 	registerHost("_stackavail", io_stackavail);
 	registerHost("_strchr", io_strchr);

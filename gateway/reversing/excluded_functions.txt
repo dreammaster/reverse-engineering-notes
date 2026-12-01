@@ -71,3 +71,14 @@ sub_4C44E
 sub_4CB6B
 thunk_0x69eda
 thunk_0x69f13
+sub_1AA0C
+Video_InitClearScreen
+video_init_draw
+video_init_proc2
+video_init_proc3
+__aFlmul
+__aFldiv
+__aNldiv
+__aFuldiv
+__aFulrem
+__lrotl

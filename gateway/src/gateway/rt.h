@@ -29,7 +29,7 @@ inline uint8_t *at(uint32_t linear) { return &g_mem[linear]; }
 
 /** pointer value -> host address */
 inline uint8_t *resolve(intptr_t p) {
-	if (p & kStackTag)
+	if (((uint64_t)p >> 40) == 1)
 		return at(kStackBase + (uint32_t)(p & 0xFFFF));
 	if ((uint64_t)p >= 0x10000)
 		return at(((uint32_t)(p >> 16) & 0xFFFF) * 16u + (uint32_t)(p & 0xFFFF));
@@ -98,9 +98,12 @@ struct Frame {
 	~Frame() { g_sp = saved; }
 };
 
-inline uint8_t &mem8(uint32_t seg, uint32_t off) { return g_mem[((seg & 0xFFFF) << 4) + (off & 0xFFFF)]; }
-inline uint16_t &mem16(uint32_t seg, uint32_t off) { return *reinterpret_cast<uint16_t *>(&g_mem[((seg & 0xFFFF) << 4) + (off & 0xFFFF)]); }
-inline uint32_t &mem32(uint32_t seg, uint32_t off) { return *reinterpret_cast<uint32_t *>(&g_mem[((seg & 0xFFFF) << 4) + (off & 0xFFFF)]); }
+/** linear address of seg:off; a near pointer to a stack variable (tagged by Loc::operator&) addresses the emulated stack segment whatever segment word accompanies it:
+ *  in the original the data and stack segments are the same one, so `mem16(DS, &local)` is legal there */
+inline uint32_t linearOf(uint32_t seg, intptr_t off) { return (((uint64_t)off >> 40) == 1) ? (uint32_t)(kStackBase + (off & 0xFFFF)) : ((seg & 0xFFFF) << 4) + (uint32_t)(off & 0xFFFF); }
+inline uint8_t &mem8(uint32_t seg, intptr_t off) { return g_mem[linearOf(seg, off)]; }
+inline uint16_t &mem16(uint32_t seg, intptr_t off) { return *reinterpret_cast<uint16_t *>(&g_mem[linearOf(seg, off)]); }
+inline uint32_t &mem32(uint32_t seg, intptr_t off) { return *reinterpret_cast<uint32_t *>(&g_mem[linearOf(seg, off)]); }
 template <class T> inline uint8_t &mem8(uint32_t seg, const Var<T> &v) { return mem8(seg, v.ea - ((seg & 0xFFFF) << 4)); }
 template <class T> inline uint16_t &mem16(uint32_t seg, const Var<T> &v) { return mem16(seg, v.ea - ((seg & 0xFFFF) << 4)); }
 template <class T> inline uint32_t &mem32(uint32_t seg, const Var<T> &v) { return mem32(seg, v.ea - ((seg & 0xFFFF) << 4)); }

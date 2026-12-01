@@ -272,7 +272,7 @@ invoke_callback endp
 ; Attributes: bp-based frame
 
 Parser_perform  proc far                ; CODE XREF: main+CFC↓p
-                                        ; seg009:0C0F↓P ...
+                                        ; sub_15488+67↓P ...
 
 var_58          = byte ptr -58h
 var_2A          = byte ptr -2Ah
@@ -794,7 +794,7 @@ Parser_performUndo endp
 ; Attributes: bp-based frame
 
 format_long_decimal proc far            ; CODE XREF: sub_65927+71↓P
-                                        ; Commset_show+292↓P ...
+                                        ; sub_69F33+63↓P ...
 
 var_E           = word ptr -0Eh
 var_C           = word ptr -0Ch
@@ -935,11 +935,15 @@ loc_1073F:                              ; CODE XREF: format_long_decimal+23↑j
                 retf
 format_long_decimal endp
 
-; ---------------------------------------------------------------------------
 
-loc_10750:                              ; DATA XREF: seg083:1904↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_10750       proc far                ; DATA XREF: seg083:1904↓o
                 sub     ax, ax
                 retf
+sub_10750       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -6390,8 +6394,8 @@ Queue_exists    endp
 
 ; Attributes: bp-based frame
 
-Queue_find      proc far                ; CODE XREF: sub_A60CE+3B↓P
-                                        ; sub_A68D8+29A↓P ...
+Queue_find      proc far                ; CODE XREF: sub_69F33+1B3↓P
+                                        ; sub_A60CE+3B↓P ...
 
 var_2           = word ptr -2
 arg_0           = byte ptr  6
@@ -11434,9 +11438,11 @@ Logics_lookAtCurrentRoom proc far       ; CODE XREF: main+118↑P
                 retf
 Logics_lookAtCurrentRoom endp
 
-; ---------------------------------------------------------------------------
 
-loc_15488:                              ; DATA XREF: seg083:03B8↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_15488       proc far                ; DATA XREF: seg083:03B8↓o
                 mov     es, seg_D1104
                 cmp     es:word_CE888, 0
                 jz      short loc_154A6
@@ -11449,7 +11455,7 @@ loc_15488:                              ; DATA XREF: seg083:03B8↓o
                 jmp     short loc_15511
 ; ---------------------------------------------------------------------------
 
-loc_154A6:                              ; CODE XREF: seg009:0BB2↑j
+loc_154A6:                              ; CODE XREF: sub_15488+A↑j
                 mov     es, seg_D10FA
                 assume es:seg126
                 cmp     es:byte_5C099, 0
@@ -11460,7 +11466,7 @@ loc_154A6:                              ; CODE XREF: seg009:0BB2↑j
                 cmp     es:word_4DF9A, 0D9h
                 jnz     short loc_1550D
 
-loc_154C7:                              ; CODE XREF: seg009:0BDC↑j
+loc_154C7:                              ; CODE XREF: sub_15488+34↑j
                 mov     ax, 5A2h
                 push    ax
                 call    thunk_sub_67966
@@ -11483,8 +11489,8 @@ loc_154C7:                              ; CODE XREF: seg009:0BDC↑j
                 jmp     short locret_15514
 ; ---------------------------------------------------------------------------
 
-loc_154F9:                              ; CODE XREF: seg009:0BF5↑j
-                                        ; seg009:0C05↑j
+loc_154F9:                              ; CODE XREF: sub_15488+4D↑j
+                                        ; sub_15488+5D↑j
                 mov     es, seg_D10FA
                 mov     al, es:byte_5C099
                 sub     ah, ah
@@ -11495,22 +11501,24 @@ loc_154F9:                              ; CODE XREF: seg009:0BF5↑j
                 jmp     short loc_15511
 ; ---------------------------------------------------------------------------
 
-loc_1550D:                              ; CODE XREF: seg009:0BD0↑j
-                                        ; seg009:0BE5↑j
+loc_1550D:                              ; CODE XREF: sub_15488+28↑j
+                                        ; sub_15488+3D↑j
                 push    cs
                 call    near ptr sub_15515
 
-loc_15511:                              ; CODE XREF: seg009:0BC4↑j
-                                        ; seg009:0C2B↑j
+loc_15511:                              ; CODE XREF: sub_15488+1C↑j
+                                        ; sub_15488+83↑j
                 mov     ax, 1
 
-locret_15514:                           ; CODE XREF: seg009:0C17↑j
+locret_15514:                           ; CODE XREF: sub_15488+6F↑j
                 retf
+sub_15488       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_15515       proc far                ; CODE XREF: seg009:0C2E↑p
+sub_15515       proc far                ; CODE XREF: sub_15488+86↑p
                                         ; sub_15529+CC↓p ...
                 mov     ax, 806h
                 mov     dx, 0F000h
@@ -11630,14 +11638,18 @@ loc_155FA:                              ; CODE XREF: sub_15529+71↑j
                 retf
 sub_15529       endp
 
-; ---------------------------------------------------------------------------
 
-loc_155FF:                              ; DATA XREF: seg087:00A8↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_155FF       proc far                ; DATA XREF: seg087:00A8↓o
                 mov     es, seg_D110C
                 assume es:dseg
                 mov     es:word_CC804, 0
                 sub     ax, ax
                 retf
+sub_155FF       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -16966,37 +16978,39 @@ video_init_proc3 proc far               ; CODE XREF: sub_17B8E+16↑P
                 push    ax              ; videoIndex
                 call    video_get_entry
                 mov     bx, ax
-                mov     word ptr [bx+32h], offset loc_17D6A
+                mov     word ptr [bx+32h], offset sub_17D6A
                 mov     word ptr [bx+34h], seg seg016
                 add     bx, 3Eh ; '>'
-                mov     word ptr [bx+32h], offset loc_17E31
+                mov     word ptr [bx+32h], offset sub_17E31
                 mov     word ptr [bx+34h], seg seg016
                 add     bx, 3Eh ; '>'
-                mov     word ptr [bx+32h], offset loc_17E31
+                mov     word ptr [bx+32h], offset sub_17E31
                 mov     word ptr [bx+34h], seg seg016
                 add     bx, 3Eh ; '>'
-                mov     word ptr [bx+32h], offset loc_17FB8
+                mov     word ptr [bx+32h], offset sub_17FB8
                 mov     word ptr [bx+34h], seg seg016
                 add     bx, 3Eh ; '>'
-                mov     word ptr [bx+32h], offset loc_17E31
+                mov     word ptr [bx+32h], offset sub_17E31
                 mov     word ptr [bx+34h], seg seg016
                 add     bx, 3Eh ; '>'
-                mov     word ptr [bx+32h], offset loc_17E31
+                mov     word ptr [bx+32h], offset sub_17E31
                 mov     word ptr [bx+34h], seg seg016
                 add     bx, 3Eh ; '>'
-                mov     word ptr [bx+32h], offset loc_17E31
+                mov     word ptr [bx+32h], offset sub_17E31
                 mov     word ptr [bx+34h], seg seg016
                 add     bx, 3Eh ; '>'
-                mov     word ptr [bx+32h], offset loc_17E31
+                mov     word ptr [bx+32h], offset sub_17E31
                 mov     word ptr [bx+34h], seg seg016
                 add     bx, 3Eh ; '>'
                 mov     byte_CAA1B, 1
                 retf
 video_init_proc3 endp
 
-; ---------------------------------------------------------------------------
 
-loc_17D6A:                              ; DATA XREF: video_init_proc3+A↑o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_17D6A       proc far                ; DATA XREF: video_init_proc3+A↑o
                 mov     bx, [bp+0Eh]
                 mov     ax, [bp+0Ch]
                 call    dword ptr es:[di+26h]
@@ -17012,7 +17026,7 @@ loc_17D6A:                              ; DATA XREF: video_init_proc3+A↑o
                 inc     bx
                 cld
 
-loc_17D8F:                              ; CODE XREF: seg016:loc_17E1C↓j
+loc_17D8F:                              ; CODE XREF: sub_17D6A:loc_17E1C↓j
                 mov     cx, [bp-0Eh]
                 dec     cx
                 jz      short loc_17DD7
@@ -17021,8 +17035,8 @@ loc_17D8F:                              ; CODE XREF: seg016:loc_17E1C↓j
                 cmp     byte ptr [bp-28h], 0
                 jz      short loc_17DCF
 
-loc_17DA0:                              ; CODE XREF: seg016:0218↑j
-                                        ; seg016:loc_17DCB↓j
+loc_17DA0:                              ; CODE XREF: sub_17D6A+2E↑j
+                                        ; sub_17D6A:loc_17DCB↓j
                 push    cx
                 mov     cx, [bp-28h]
                 lodsb
@@ -17044,20 +17058,20 @@ loc_17DA0:                              ; CODE XREF: seg016:0218↑j
                 jmp     short loc_17E24
 ; ---------------------------------------------------------------------------
 
-loc_17DCB:                              ; CODE XREF: seg016:0236↑j
-                                        ; seg016:0244↑j
+loc_17DCB:                              ; CODE XREF: sub_17D6A+4C↑j
+                                        ; sub_17D6A+5A↑j
                 loop    loc_17DA0
                 jmp     short loc_17DD7
 ; ---------------------------------------------------------------------------
 
-loc_17DCF:                              ; CODE XREF: seg016:021E↑j
+loc_17DCF:                              ; CODE XREF: sub_17D6A+34↑j
                 shr     cx, 1
                 rep movsw
                 rcl     cx, 1
                 rep movsb
 
-loc_17DD7:                              ; CODE XREF: seg016:0213↑j
-                                        ; seg016:024D↑j
+loc_17DD7:                              ; CODE XREF: sub_17D6A+29↑j
+                                        ; sub_17D6A+63↑j
                 push    cx
                 mov     ax, [bp-2Ah]
                 and     es:[di], ax
@@ -17080,8 +17094,8 @@ loc_17DD7:                              ; CODE XREF: seg016:0213↑j
                 jmp     short loc_17E24
 ; ---------------------------------------------------------------------------
 
-loc_17E05:                              ; CODE XREF: seg016:0270↑j
-                                        ; seg016:027E↑j
+loc_17E05:                              ; CODE XREF: sub_17D6A+86↑j
+                                        ; sub_17D6A+94↑j
                 dec     word ptr [bp-0Ch]
                 jz      short loc_17E1F
                 xor     byte ptr [bp-6], 1
@@ -17090,19 +17104,19 @@ loc_17E05:                              ; CODE XREF: seg016:0270↑j
                 jmp     short loc_17E1C
 ; ---------------------------------------------------------------------------
 
-loc_17E15:                              ; CODE XREF: seg016:028E↑j
+loc_17E15:                              ; CODE XREF: sub_17D6A+A4↑j
                 sub     di, 1FB0h
                 sub     di, [bp-0Eh]
 
-loc_17E1C:                              ; CODE XREF: seg016:0293↑j
+loc_17E1C:                              ; CODE XREF: sub_17D6A+A9↑j
                 jmp     loc_17D8F
 ; ---------------------------------------------------------------------------
 
-loc_17E1F:                              ; CODE XREF: seg016:0288↑j
+loc_17E1F:                              ; CODE XREF: sub_17D6A+9E↑j
                 mov     word ptr [bp-2], 0
 
-loc_17E24:                              ; CODE XREF: seg016:0249↑j
-                                        ; seg016:0283↑j
+loc_17E24:                              ; CODE XREF: sub_17D6A+5F↑j
+                                        ; sub_17D6A+99↑j
                 mov     ax, [bp-2]
                 pop     di
                 pop     si
@@ -17111,9 +17125,13 @@ loc_17E24:                              ; CODE XREF: seg016:0249↑j
                 mov     sp, bp
                 pop     bp
                 retf    12h
-; ---------------------------------------------------------------------------
+sub_17D6A       endp ; sp-analysis failed
 
-loc_17E31:                              ; DATA XREF: video_init_proc3+17↑o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_17E31       proc far                ; DATA XREF: video_init_proc3+17↑o
                                         ; video_init_proc3+24↑o ...
                 mov     al, 5
                 mov     dx, 3CEh
@@ -17174,7 +17192,7 @@ loc_17E31:                              ; DATA XREF: video_init_proc3+17↑o
                 out     dx, al          ; EGA port: sequencer data register
                 mov     word ptr [bp-1Ah], 8
 
-loc_17E87:                              ; CODE XREF: seg016:02F1↑j
+loc_17E87:                              ; CODE XREF: sub_17E31+40↑j
                 mov     ax, es:[di+22h]
                 mov     dx, [bp+6]
                 mul     dx
@@ -17191,7 +17209,7 @@ loc_17E87:                              ; CODE XREF: seg016:02F1↑j
                 inc     bx
                 cld
 
-loc_17EAB:                              ; CODE XREF: seg016:03F1↓j
+loc_17EAB:                              ; CODE XREF: sub_17E31+140↓j
                 mov     cx, [bp-0Eh]
                 dec     cx
                 jz      short loc_17EFC
@@ -17200,8 +17218,8 @@ loc_17EAB:                              ; CODE XREF: seg016:03F1↓j
                 cmp     si, [bp-20h]
                 jbe     short loc_17EF4
 
-loc_17EBC:                              ; CODE XREF: seg016:0335↑j
-                                        ; seg016:loc_17EF0↓j
+loc_17EBC:                              ; CODE XREF: sub_17E31+84↑j
+                                        ; sub_17E31:loc_17EF0↓j
                 push    cx
                 mov     cx, [bp-28h]
                 lodsb
@@ -17225,20 +17243,20 @@ loc_17EBC:                              ; CODE XREF: seg016:0335↑j
                 jmp     loc_17F79
 ; ---------------------------------------------------------------------------
 
-loc_17EF0:                              ; CODE XREF: seg016:035A↑j
-                                        ; seg016:0368↑j
+loc_17EF0:                              ; CODE XREF: sub_17E31+A9↑j
+                                        ; sub_17E31+B7↑j
                 loop    loc_17EBC
                 jmp     short loc_17EFC
 ; ---------------------------------------------------------------------------
 
-loc_17EF4:                              ; CODE XREF: seg016:033A↑j
+loc_17EF4:                              ; CODE XREF: sub_17E31+89↑j
                 shr     cx, 1
                 rep movsw
                 rcl     cx, 1
                 rep movsb
 
-loc_17EFC:                              ; CODE XREF: seg016:032F↑j
-                                        ; seg016:0372↑j
+loc_17EFC:                              ; CODE XREF: sub_17E31+7E↑j
+                                        ; sub_17E31+C1↑j
                 push    cx
                 mov     cx, [bp-28h]
                 mov     al, [si]
@@ -17262,8 +17280,8 @@ loc_17EFC:                              ; CODE XREF: seg016:032F↑j
                 jmp     short loc_17F79
 ; ---------------------------------------------------------------------------
 
-loc_17F32:                              ; CODE XREF: seg016:039D↑j
-                                        ; seg016:03AB↑j
+loc_17F32:                              ; CODE XREF: sub_17E31+EC↑j
+                                        ; sub_17E31+FA↑j
                 add     di, bx
                 cmp     byte ptr [bp-14h], 1
                 jz      short loc_17F56
@@ -17277,11 +17295,11 @@ loc_17F32:                              ; CODE XREF: seg016:039D↑j
                 mov     byte ptr [bp-16h], 0
                 add     di, [bp-10h]
 
-loc_17F56:                              ; CODE XREF: seg016:03B8↑j
+loc_17F56:                              ; CODE XREF: sub_17E31+107↑j
                 dec     word ptr [bp-0Ch]
                 jz      short loc_17F74
 
-loc_17F5B:                              ; CODE XREF: seg016:03C9↑j
+loc_17F5B:                              ; CODE XREF: sub_17E31+118↑j
                 mov     al, 4
                 mov     dx, 3CEh
                 out     dx, al          ; EGA: graph 1 and 2 addr reg:
@@ -17300,11 +17318,11 @@ loc_17F5B:                              ; CODE XREF: seg016:03C9↑j
                 jmp     loc_17EAB
 ; ---------------------------------------------------------------------------
 
-loc_17F74:                              ; CODE XREF: seg016:03D9↑j
+loc_17F74:                              ; CODE XREF: sub_17E31+128↑j
                 mov     word ptr [bp-2], 0
 
-loc_17F79:                              ; CODE XREF: seg016:036D↑j
-                                        ; seg016:03B0↑j
+loc_17F79:                              ; CODE XREF: sub_17E31+BC↑j
+                                        ; sub_17E31+FF↑j
                 mov     al, 5
                 mov     dx, 3CEh
                 out     dx, al          ; EGA: graph 1 and 2 addr reg:
@@ -17358,9 +17376,13 @@ loc_17F79:                              ; CODE XREF: seg016:036D↑j
                 mov     sp, bp
                 pop     bp
                 retf    12h
-; ---------------------------------------------------------------------------
+sub_17E31       endp ; sp-analysis failed
 
-loc_17FB8:                              ; DATA XREF: video_init_proc3+31↑o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_17FB8       proc far                ; DATA XREF: video_init_proc3+31↑o
                 mov     bx, [bp+0Eh]
                 mov     ax, [bp+0Ch]
                 call    dword ptr es:[di+26h]
@@ -17369,12 +17391,12 @@ loc_17FB8:                              ; DATA XREF: video_init_proc3+31↑o
                 mov     bx, [bp-26h]
                 cld
 
-loc_17FCB:                              ; CODE XREF: seg016:0496↓j
+loc_17FCB:                              ; CODE XREF: sub_17FB8+5E↓j
                 mov     cx, [bp-0Eh]
                 cmp     si, [bp-20h]
                 jbe     short loc_17FEF
 
-loc_17FD3:                              ; CODE XREF: seg016:loc_17FEB↓j
+loc_17FD3:                              ; CODE XREF: sub_17FB8:loc_17FEB↓j
                 movsb
                 or      si, si
                 jnz     short loc_17FEB
@@ -17387,19 +17409,19 @@ loc_17FD3:                              ; CODE XREF: seg016:loc_17FEB↓j
                 jmp     short loc_1801D
 ; ---------------------------------------------------------------------------
 
-loc_17FEB:                              ; CODE XREF: seg016:0456↑j
-                                        ; seg016:0464↑j
+loc_17FEB:                              ; CODE XREF: sub_17FB8+1E↑j
+                                        ; sub_17FB8+2C↑j
                 loop    loc_17FD3
                 jmp     short loc_17FF7
 ; ---------------------------------------------------------------------------
 
-loc_17FEF:                              ; CODE XREF: seg016:0451↑j
+loc_17FEF:                              ; CODE XREF: sub_17FB8+19↑j
                 shr     cx, 1
                 rep movsw
                 rcl     cx, 1
                 rep movsb
 
-loc_17FF7:                              ; CODE XREF: seg016:046D↑j
+loc_17FF7:                              ; CODE XREF: sub_17FB8+35↑j
                 add     si, [bp-24h]
                 jnb     short loc_1800F
                 mov     dx, [bp+16h]
@@ -17411,19 +17433,19 @@ loc_17FF7:                              ; CODE XREF: seg016:046D↑j
                 jmp     short loc_1801D
 ; ---------------------------------------------------------------------------
 
-loc_1800F:                              ; CODE XREF: seg016:047A↑j
-                                        ; seg016:0488↑j
+loc_1800F:                              ; CODE XREF: sub_17FB8+42↑j
+                                        ; sub_17FB8+50↑j
                 add     di, bx
                 dec     word ptr [bp-0Ch]
                 jz      short loc_18018
                 jmp     short loc_17FCB
 ; ---------------------------------------------------------------------------
 
-loc_18018:                              ; CODE XREF: seg016:0494↑j
+loc_18018:                              ; CODE XREF: sub_17FB8+5C↑j
                 mov     word ptr [bp-2], 0
 
-loc_1801D:                              ; CODE XREF: seg016:0469↑j
-                                        ; seg016:048D↑j
+loc_1801D:                              ; CODE XREF: sub_17FB8+31↑j
+                                        ; sub_17FB8+55↑j
                 mov     ax, [bp-2]
                 pop     di
                 pop     si
@@ -17432,6 +17454,8 @@ loc_1801D:                              ; CODE XREF: seg016:0469↑j
                 mov     sp, bp
                 pop     bp
                 retf    12h
+sub_17FB8       endp ; sp-analysis failed
+
 seg016          ends
 
 ; ===========================================================================
@@ -17706,7 +17730,7 @@ Cpu_beginSpeedTest proc near            ; CODE XREF: Stream_selectHandler+D↑p
                 mov     word_C84E4, cx
                 mov     word_C84E6, dx
                 cli
-                mov     word ptr es:70h, offset loc_18224
+                mov     word ptr es:70h, offset sub_18224
                 mov     word ptr es:72h, seg seg017
                 mov     al, 34h ; '4'
                 out     43h, al         ; Timer 8253-5 (AT: 8254.2).
@@ -17800,9 +17824,11 @@ loc_18201:                              ; CODE XREF: Cpu_endSpeedTest:loc_181FF�
                 retn
 Cpu_endSpeedTest endp
 
-; ---------------------------------------------------------------------------
 
-loc_18224:                              ; DATA XREF: Cpu_beginSpeedTest+2E↑o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_18224       proc far                ; DATA XREF: Cpu_beginSpeedTest+2E↑o
                 push    ax
                 push    bx
                 push    cx
@@ -17825,6 +17851,8 @@ loc_18224:                              ; DATA XREF: Cpu_beginSpeedTest+2E↑o
                 pop     bx
                 pop     ax
                 iret
+sub_18224       endp
+
 ; ---------------------------------------------------------------------------
                 retn
 ; ---------------------------------------------------------------------------
@@ -26432,7 +26460,7 @@ _outp           endp
 ; Attributes: bp-based frame
 
 _ftime          proc far                ; CODE XREF: _clock+16↓P
-                                        ; seg017:3B33↓P
+                                        ; sub_1BB4E+5↓P
 
 var_34          = word ptr -34h
 var_32          = word ptr -32h
@@ -27031,13 +27059,18 @@ _clock          endp
 ; ---------------------------------------------------------------------------
                 align 2
 
-loc_1BB4E:                              ; DATA XREF: dseg:8FDE↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_1BB4E       proc far                ; DATA XREF: dseg:8FDE↓o
                 mov     ax, 3896h
                 push    ds
                 push    ax
                 call    _ftime
                 add     sp, 4
                 retf
+sub_1BB4E       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -32136,9 +32169,11 @@ loc_1D922:                              ; CODE XREF: seg022:0113↑j
                 pop     ds
                 iret
 ; [00000001 BYTES: COLLAPSED FUNCTION nullsub_1. PRESS NUMPAD+ TO EXPAND]
-; ---------------------------------------------------------------------------
 
-loc_1D93A:                              ; DATA XREF: Midi_initDevice+6D↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_1D93A       proc far                ; DATA XREF: Midi_initDevice+6D↓o
                 mov     bx, word_C83B2
                 mov     [bx], al
                 inc     bx
@@ -32146,10 +32181,12 @@ loc_1D93A:                              ; DATA XREF: Midi_initDevice+6D↓o
                 jb      short loc_1D94A
                 mov     bx, 9D78h
 
-loc_1D94A:                              ; CODE XREF: seg022:0145↑j
+loc_1D94A:                              ; CODE XREF: sub_1D93A+B↑j
                 mov     word_C83B2, bx
                 inc     word_C83B4
                 retf
+sub_1D93A       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -32236,7 +32273,7 @@ loc_1D973:                              ; CODE XREF: Midi_initDevice+8↑j
                 out     21h, al         ; Interrupt controller, 8259A.
                 mov     ax, 1
                 mov     byte_C83B6, 1
-                mov     word ptr _midiDataCallback, offset loc_1D93A
+                mov     word ptr _midiDataCallback, offset sub_1D93A
                 mov     word ptr _midiDataCallback+2, seg seg022
                 mov     ah, 0ACh
                 call    Midi_sendCommand_raw
@@ -32320,7 +32357,7 @@ sub_1DA1F       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1DA61       proc far                ; CODE XREF: seg024:0109↓P
+sub_1DA61       proc far                ; CODE XREF: sub_1DB3F+FA↓P
                 mov     dx, word_C8435
                 add     word_C8433, dx
                 sub     bx, bx
@@ -32484,8 +32521,6 @@ arg_0           = dword ptr  6
                 pushf
                 cli
                 les     bx, [bp+arg_0]
-
-loc_1DB2C:                              ; DATA XREF: dseg:jpt_1DB4E↓o
                 mov     word ptr es:[bx], 0
                 popf
                 pop     bp
@@ -32506,21 +32541,23 @@ seg024          segment byte public 'CODE' use16
                 mov     byte_C8444, al
                 mov     dx, ax
                 jmp     off_C8438
-; ---------------------------------------------------------------------------
 
-loc_1DB3F:                              ; CODE XREF: seg024:000B↑j
+; =============== S U B R O U T I N E =======================================
+
+
+sub_1DB3F       proc far                ; CODE XREF: seg024:000B↑j
                                         ; DATA XREF: dseg:off_C8438↓o
                 cmp     al, 0F0h
                 jb      short loc_1DB73
                 cmp     al, 0F8h
                 jb      short loc_1DB52
                 sub     ax, 0F8h
-                shl     ax, 1           ; switch 16 cases
+                shl     ax, 1           ; switch 8 cases
                 mov     bx, ax
                 jmp     jpt_1DB4E[bx]   ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_1DB52:                              ; CODE XREF: seg024:0015↑j
+loc_1DB52:                              ; CODE XREF: sub_1DB3F+6↑j
                 and     ax, 7
                 mov     bx, ax
                 add     bx, bx
@@ -32529,12 +32566,12 @@ loc_1DB52:                              ; CODE XREF: seg024:0015↑j
                 jz      short loc_1DB6A
                 call    dword_C8463
 
-loc_1DB6A:                              ; CODE XREF: seg024:0034↑j
+loc_1DB6A:                              ; CODE XREF: sub_1DB3F+25↑j
                 mov     off_C8438, 0Fh
                 jmp     locret_1DD40
 ; ---------------------------------------------------------------------------
 
-loc_1DB73:                              ; CODE XREF: seg024:0011↑j
+loc_1DB73:                              ; CODE XREF: sub_1DB3F+2↑j
                 call    Midi_bufferByte
                 mov     off_C8438, 4Fh ; 'O'
                 jmp     locret_1DD40
@@ -32551,7 +32588,7 @@ loc_1DB73:                              ; CODE XREF: seg024:0011↑j
                 cmp     bl, 0FCh
                 jz      short loc_1DBB3
 
-loc_1DB97:                              ; CODE XREF: seg024:005B↑j
+loc_1DB97:                              ; CODE XREF: sub_1DB3F+4C↑j
                 and     bx, 70h
                 mov     cl, 4
                 shr     bx, cl
@@ -32562,13 +32599,13 @@ loc_1DB97:                              ; CODE XREF: seg024:005B↑j
                 jmp     locret_1DD40
 ; ---------------------------------------------------------------------------
 
-loc_1DBB3:                              ; CODE XREF: seg024:0065↑j
+loc_1DBB3:                              ; CODE XREF: sub_1DB3F+56↑j
                 mov     word_C848D, 1
                 mov     off_C8438, 0Fh
                 jmp     loc_1DD37
 ; ---------------------------------------------------------------------------
 
-loc_1DBC2:                              ; CODE XREF: seg024:0060↑j
+loc_1DBC2:                              ; CODE XREF: sub_1DB3F+51↑j
                 mov     word_C848F, 1
                 mov     off_C8438, 0Fh
                 jmp     loc_1DD37
@@ -32579,12 +32616,12 @@ loc_1DBC2:                              ; CODE XREF: seg024:0060↑j
                 jmp     locret_1DD40
 ; ---------------------------------------------------------------------------
 
-loc_1DBDD:                              ; CODE XREF: seg024:00A8↑j
+loc_1DBDD:                              ; CODE XREF: sub_1DB3F+99↑j
                 mov     off_C8438, 0Fh
                 jmp     loc_1DD37
 ; ---------------------------------------------------------------------------
 
-loc_1DBE6:                              ; CODE XREF: seg024:0051↑j
+loc_1DBE6:                              ; CODE XREF: sub_1DB3F+42↑j
                 mov     al, byte_C8444
                 call    Midi_bufferByte
                 mov     ah, byte_C843A
@@ -32595,12 +32632,12 @@ loc_1DBE6:                              ; CODE XREF: seg024:0051↑j
                 jmp     locret_1DD40
 ; ---------------------------------------------------------------------------
 
-loc_1DC01:                              ; CODE XREF: seg024:00C2↑j
+loc_1DC01:                              ; CODE XREF: sub_1DB3F+B3↑j
                 mov     off_C8438, 0Fh
                 jmp     loc_1DD37
 ; ---------------------------------------------------------------------------
 
-loc_1DC0A:                              ; CODE XREF: seg024:001E↑j
+loc_1DC0A:                              ; CODE XREF: sub_1DB3F+F↑j
                                         ; DATA XREF: dseg:jpt_1DB4E↓o
                 mov     al, byte_C8444  ; jumptable 0001DB4E case 0
                 call    Midi_bufferByte
@@ -32608,21 +32645,21 @@ loc_1DC0A:                              ; CODE XREF: seg024:001E↑j
                 jmp     loc_1DD37
 ; ---------------------------------------------------------------------------
 
-loc_1DC19:                              ; CODE XREF: seg024:001E↑j
+loc_1DC19:                              ; CODE XREF: sub_1DB3F+F↑j
                                         ; DATA XREF: dseg:jpt_1DB4E↓o
                 mov     word_C8487, 1   ; jumptable 0001DB4E case 1
                 mov     off_C8438, 0Fh
                 jmp     locret_1DD40
 ; ---------------------------------------------------------------------------
 
-loc_1DC28:                              ; CODE XREF: seg024:001E↑j
+loc_1DC28:                              ; CODE XREF: sub_1DB3F+F↑j
                                         ; DATA XREF: dseg:jpt_1DB4E↓o
                 inc     word_C8489      ; jumptable 0001DB4E case 6
                 mov     off_C8438, 0Fh
                 jmp     locret_1DD40
 ; ---------------------------------------------------------------------------
 
-loc_1DC35:                              ; CODE XREF: seg024:001E↑j
+loc_1DC35:                              ; CODE XREF: sub_1DB3F+F↑j
                                         ; DATA XREF: dseg:jpt_1DB4E↓o
                 inc     word_C8491      ; jumptable 0001DB4E case 5
                 call    sub_1DA61
@@ -32630,7 +32667,7 @@ loc_1DC35:                              ; CODE XREF: seg024:001E↑j
                 jmp     locret_1DD40
 ; ---------------------------------------------------------------------------
 
-loc_1DC47:                              ; CODE XREF: seg024:001E↑j
+loc_1DC47:                              ; CODE XREF: sub_1DB3F+F↑j
                                         ; DATA XREF: dseg:jpt_1DB4E↓o
                 mov     al, byte_C8444  ; jumptable 0001DB4E case 7
                 call    Midi_bufferByte
@@ -32644,21 +32681,21 @@ loc_1DC47:                              ; CODE XREF: seg024:001E↑j
                 jmp     locret_1DD40
 ; ---------------------------------------------------------------------------
 
-loc_1DC66:                              ; CODE XREF: seg024:012B↑j
+loc_1DC66:                              ; CODE XREF: sub_1DB3F+11C↑j
                 cmp     al, 0F0h
                 jnz     short loc_1DC73
                 mov     off_C8438, 179h
                 jmp     locret_1DD40
 ; ---------------------------------------------------------------------------
 
-loc_1DC73:                              ; CODE XREF: seg024:0138↑j
+loc_1DC73:                              ; CODE XREF: sub_1DB3F+129↑j
                 cmp     al, 0F2h
                 jnz     short loc_1DC80
                 mov     off_C8438, 1B7h
                 jmp     locret_1DD40
 ; ---------------------------------------------------------------------------
 
-loc_1DC80:                              ; CODE XREF: seg024:0145↑j
+loc_1DC80:                              ; CODE XREF: sub_1DB3F+136↑j
                 mov     ah, 1
                 cmp     al, 0F3h
                 jnz     short loc_1DC93
@@ -32667,7 +32704,7 @@ loc_1DC80:                              ; CODE XREF: seg024:0145↑j
                 jmp     locret_1DD40
 ; ---------------------------------------------------------------------------
 
-loc_1DC93:                              ; CODE XREF: seg024:0154↑j
+loc_1DC93:                              ; CODE XREF: sub_1DB3F+145↑j
                 cmp     al, 0FAh
                 jb      short loc_1DCA0
                 cmp     al, 0FDh
@@ -32675,8 +32712,8 @@ loc_1DC93:                              ; CODE XREF: seg024:0154↑j
                 sub     ah, ah
                 mov     word_C8499, ax
 
-loc_1DCA0:                              ; CODE XREF: seg024:0165↑j
-                                        ; seg024:0169↑j
+loc_1DCA0:                              ; CODE XREF: sub_1DB3F+156↑j
+                                        ; sub_1DB3F+15A↑j
                 mov     off_C8438, 0Fh
                 jmp     loc_1DD3A
 ; ---------------------------------------------------------------------------
@@ -32686,7 +32723,7 @@ loc_1DCA0:                              ; CODE XREF: seg024:0165↑j
                 jmp     locret_1DD40
 ; ---------------------------------------------------------------------------
 
-loc_1DCB6:                              ; CODE XREF: seg024:0181↑j
+loc_1DCB6:                              ; CODE XREF: sub_1DB3F+172↑j
                 cmp     byte_C8449, 7Fh
                 jnz     short loc_1DCDF
                 mov     ax, word_C844B
@@ -32701,8 +32738,8 @@ loc_1DCB6:                              ; CODE XREF: seg024:0181↑j
                 jmp     short loc_1DD3A
 ; ---------------------------------------------------------------------------
 
-loc_1DCDF:                              ; CODE XREF: seg024:018B↑j
-                                        ; seg024:0193↑j
+loc_1DCDF:                              ; CODE XREF: sub_1DB3F+17C↑j
+                                        ; sub_1DB3F+184↑j
                 mov     off_C8438, 0Fh
                 jmp     short loc_1DD37
 ; ---------------------------------------------------------------------------
@@ -32726,45 +32763,47 @@ loc_1DCDF:                              ; CODE XREF: seg024:018B↑j
                 jmp     short loc_1DD25
 ; ---------------------------------------------------------------------------
 
-loc_1DD1B:                              ; CODE XREF: seg024:01E1↑j
+loc_1DD1B:                              ; CODE XREF: sub_1DB3F+1D2↑j
                 cmp     al, 1
                 jnz     short loc_1DD25
                 mov     word_C849B, 1
 
-loc_1DD25:                              ; CODE XREF: seg024:01E9↑j
-                                        ; seg024:01ED↑j
+loc_1DD25:                              ; CODE XREF: sub_1DB3F+1DA↑j
+                                        ; sub_1DB3F+1DE↑j
                 mov     off_C8438, 0Fh
                 jmp     short loc_1DD3A
 ; ---------------------------------------------------------------------------
 
-loc_1DD2D:                              ; CODE XREF: seg024:001E↑j
+loc_1DD2D:                              ; CODE XREF: sub_1DB3F+F↑j
                                         ; DATA XREF: dseg:jpt_1DB4E↓o
                 mov     word_C848B, 1   ; jumptable 0001DB4E case 4
                 jmp     short locret_1DD40
 ; ---------------------------------------------------------------------------
 
-loc_1DD35:                              ; CODE XREF: seg024:001E↑j
+loc_1DD35:                              ; CODE XREF: sub_1DB3F+F↑j
                                         ; DATA XREF: dseg:jpt_1DB4E↓o
                 jmp     short locret_1DD40 ; jumptable 0001DB4E cases 2,3
 ; ---------------------------------------------------------------------------
 
-loc_1DD37:                              ; CODE XREF: seg024:008F↑j
-                                        ; seg024:009E↑j ...
+loc_1DD37:                              ; CODE XREF: sub_1DB3F+80↑j
+                                        ; sub_1DB3F+8F↑j ...
                 call    sub_1DD4C
 
-loc_1DD3A:                              ; CODE XREF: seg024:0176↑j
-                                        ; seg024:01AD↑j ...
+loc_1DD3A:                              ; CODE XREF: sub_1DB3F+167↑j
+                                        ; sub_1DB3F+19E↑j ...
                 mov     _midiBufferPos, 527h
 
-locret_1DD40:                           ; CODE XREF: seg024:0040↑j
-                                        ; seg024:004C↑j ...
+locret_1DD40:                           ; CODE XREF: sub_1DB3F+31↑j
+                                        ; sub_1DB3F+3D↑j ...
                 retf
+sub_1DB3F       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
 
-Midi_bufferByte proc near               ; CODE XREF: seg024:loc_1DB73↑p
-                                        ; seg024:0054↑p ...
+Midi_bufferByte proc near               ; CODE XREF: sub_1DB3F:loc_1DB73↑p
+                                        ; sub_1DB3F+45↑p ...
                 mov     bx, _midiBufferPos
                 mov     [bx], al
                 inc     _midiBufferPos
@@ -32775,7 +32814,7 @@ Midi_bufferByte endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1DD4C       proc near               ; CODE XREF: seg024:loc_1DD37↑p
+sub_1DD4C       proc near               ; CODE XREF: sub_1DB3F:loc_1DD37↑p
                 push    es
                 cmp     word_C849D, 0
                 jnz     short loc_1DD8C
@@ -61272,8 +61311,8 @@ seg049          segment byte public 'CODE' use16
 ; =============== S U B R O U T I N E =======================================
 
 
-Surface_advanceSegmentOnCarry proc far  ; CODE XREF: seg016:023F↑P
-                                        ; seg016:0279↑P ...
+Surface_advanceSegmentOnCarry proc far  ; CODE XREF: sub_17D6A+55↑P
+                                        ; sub_17D6A+8F↑P ...
                 push    bx
                 push    cx
                 push    es
@@ -61764,37 +61803,39 @@ Video_InitClearScreen proc far          ; CODE XREF: Video_ClearScreen+16↑P
                 push    ax              ; videoIndex
                 call    video_get_entry
                 mov     bx, ax
-                mov     word ptr [bx+3Ah], offset loc_2AC2C
+                mov     word ptr [bx+3Ah], offset sub_2AC2C
                 mov     word ptr [bx+3Ch], seg seg051
                 add     bx, 3Eh ; '>'
-                mov     word ptr [bx+3Ah], offset loc_2AC7B
+                mov     word ptr [bx+3Ah], offset sub_2AC7B
                 mov     word ptr [bx+3Ch], seg seg051
                 add     bx, 3Eh ; '>'
-                mov     word ptr [bx+3Ah], offset loc_2AC7B
+                mov     word ptr [bx+3Ah], offset sub_2AC7B
                 mov     word ptr [bx+3Ch], seg seg051
                 add     bx, 3Eh ; '>'
-                mov     word ptr [bx+3Ah], offset loc_2ACE9
+                mov     word ptr [bx+3Ah], offset sub_2ACE9
                 mov     word ptr [bx+3Ch], seg seg051
                 add     bx, 3Eh ; '>'
-                mov     word ptr [bx+3Ah], offset loc_2AC7B
+                mov     word ptr [bx+3Ah], offset sub_2AC7B
                 mov     word ptr [bx+3Ch], seg seg051
                 add     bx, 3Eh ; '>'
-                mov     word ptr [bx+3Ah], offset loc_2AC7B
+                mov     word ptr [bx+3Ah], offset sub_2AC7B
                 mov     word ptr [bx+3Ch], seg seg051
                 add     bx, 3Eh ; '>'
-                mov     word ptr [bx+3Ah], offset loc_2AC7B
+                mov     word ptr [bx+3Ah], offset sub_2AC7B
                 mov     word ptr [bx+3Ch], seg seg051
                 add     bx, 3Eh ; '>'
-                mov     word ptr [bx+3Ah], offset loc_2AC7B
+                mov     word ptr [bx+3Ah], offset sub_2AC7B
                 mov     word ptr [bx+3Ch], seg seg051
                 add     bx, 3Eh ; '>'
                 mov     byte_CAA1D, 1
                 retf
 Video_InitClearScreen endp
 
-; ---------------------------------------------------------------------------
 
-loc_2AC2C:                              ; DATA XREF: Video_InitClearScreen+A↑o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_2AC2C       proc far                ; DATA XREF: Video_InitClearScreen+A↑o
                 cmp     word ptr [bp-0Eh], 0
                 jz      short loc_2AC4F
                 mov     byte ptr [bp-12h], 0
@@ -61808,19 +61849,19 @@ loc_2AC2C:                              ; DATA XREF: Video_InitClearScreen+A↑o
                 jmp     short loc_2AC5B
 ; ---------------------------------------------------------------------------
 
-loc_2AC4F:                              ; CODE XREF: seg051:0120↑j
+loc_2AC4F:                              ; CODE XREF: sub_2AC2C+4↑j
                 xor     ax, ax
                 test    word ptr [bp+8], 1
                 jz      short loc_2AC5B
                 mov     ax, 0FFFFh
 
-loc_2AC5B:                              ; CODE XREF: seg051:013D↑j
-                                        ; seg051:0146↑j
+loc_2AC5B:                              ; CODE XREF: sub_2AC2C+21↑j
+                                        ; sub_2AC2C+2A↑j
                 mov     cx, 1000h
                 mov     dx, 2
                 cld
 
-loc_2AC62:                              ; CODE XREF: seg051:0157↓j
+loc_2AC62:                              ; CODE XREF: sub_2AC2C+3B↓j
                 push    cx
                 rep stosw
                 pop     cx
@@ -61835,9 +61876,13 @@ loc_2AC62:                              ; CODE XREF: seg051:0157↓j
                 mov     sp, bp
                 pop     bp
                 retf    4
-; ---------------------------------------------------------------------------
+sub_2AC2C       endp ; sp-analysis failed
 
-loc_2AC7B:                              ; DATA XREF: Video_InitClearScreen+17↑o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_2AC7B       proc far                ; DATA XREF: Video_InitClearScreen+17↑o
                                         ; Video_InitClearScreen+24↑o ...
                 mov     al, 2
                 mov     dx, 3C4h
@@ -61928,9 +61973,13 @@ loc_2AC7B:                              ; DATA XREF: Video_InitClearScreen+17↑
                 mov     sp, bp
                 pop     bp
                 retf    4
-; ---------------------------------------------------------------------------
+sub_2AC7B       endp ; sp-analysis failed
 
-loc_2ACE9:                              ; DATA XREF: Video_InitClearScreen+31↑o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_2ACE9       proc far                ; DATA XREF: Video_InitClearScreen+31↑o
                 mov     ax, [bp-0Ch]
                 mov     bx, [bp-0Ah]
                 mul     bx
@@ -61948,6 +61997,8 @@ loc_2ACE9:                              ; DATA XREF: Video_InitClearScreen+31↑
                 mov     sp, bp
                 pop     bp
                 retf    4
+sub_2ACE9       endp ; sp-analysis failed
+
 seg051          ends
 
 ; ===========================================================================
@@ -62132,43 +62183,45 @@ video_init_draw proc far                ; CODE XREF: Surface_draw+16↑P
                 push    ax              ; videoIndex
                 call    video_get_entry
                 mov     bx, ax
-                mov     word ptr [bx+2Ah], offset loc_2AE9A
+                mov     word ptr [bx+2Ah], offset sub_2AE9A
                 mov     word ptr [bx+2Ch], seg seg052
                 add     bx, 3Eh ; '>'
-                mov     word ptr [bx+2Ah], offset loc_2B000
+                mov     word ptr [bx+2Ah], offset sub_2B000
                 mov     word ptr [bx+2Ch], seg seg052
                 add     bx, 3Eh ; '>'
-                mov     word ptr [bx+2Ah], offset loc_2B000
+                mov     word ptr [bx+2Ah], offset sub_2B000
                 mov     word ptr [bx+2Ch], seg seg052
                 add     bx, 3Eh ; '>'
-                mov     word ptr [bx+2Ah], offset loc_2B1C6
+                mov     word ptr [bx+2Ah], offset sub_2B1C6
                 mov     word ptr [bx+2Ch], seg seg052
                 add     bx, 3Eh ; '>'
-                mov     word ptr [bx+2Ah], offset loc_2B000
+                mov     word ptr [bx+2Ah], offset sub_2B000
                 mov     word ptr [bx+2Ch], seg seg052
                 add     bx, 3Eh ; '>'
-                mov     word ptr [bx+2Ah], offset loc_2B000
+                mov     word ptr [bx+2Ah], offset sub_2B000
                 mov     word ptr [bx+2Ch], seg seg052
                 add     bx, 3Eh ; '>'
-                mov     word ptr [bx+2Ah], offset loc_2B000
+                mov     word ptr [bx+2Ah], offset sub_2B000
                 mov     word ptr [bx+2Ch], seg seg052
                 add     bx, 3Eh ; '>'
-                mov     word ptr [bx+2Ah], offset loc_2B000
+                mov     word ptr [bx+2Ah], offset sub_2B000
                 mov     word ptr [bx+2Ch], seg seg052
                 add     bx, 3Eh ; '>'
                 mov     byte_CAA19, 1
                 retf
 video_init_draw endp
 
-; ---------------------------------------------------------------------------
 
-loc_2AE9A:                              ; DATA XREF: video_init_draw+A↑o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_2AE9A       proc far                ; DATA XREF: video_init_draw+A↑o
                 mov     ax, [bp+0Ah]
                 cmp     byte ptr [si+13h], 1
                 jz      short loc_2AEA5
                 shl     ax, 1
 
-loc_2AEA5:                              ; CODE XREF: seg052:01A1↑j
+loc_2AEA5:                              ; CODE XREF: sub_2AE9A+7↑j
                 and     al, 7
                 mov     ah, [bp-1Eh]
                 mov     [bp-1Eh], ax
@@ -62182,7 +62235,7 @@ loc_2AEA5:                              ; CODE XREF: seg052:01A1↑j
                 add     dx, bx
                 mov     bx, 0E050h
 
-loc_2AEC8:                              ; CODE XREF: seg052:01C1↑j
+loc_2AEC8:                              ; CODE XREF: sub_2AE9A+27↑j
                 mov     [bp-4], bx
                 mov     cx, [bp-1Eh]
                 lds     si, [si+18h]
@@ -62193,7 +62246,7 @@ loc_2AEC8:                              ; CODE XREF: seg052:01C1↑j
                 cmp     cx, 0FF00h
                 jnz     short loc_2AF00
 
-loc_2AEE0:                              ; CODE XREF: seg052:01FB↓j
+loc_2AEE0:                              ; CODE XREF: sub_2AE9A+61↓j
                 push    di
                 mov     cx, [bp-0Ah]
                 shr     cx, 1
@@ -62209,19 +62262,19 @@ loc_2AEE0:                              ; CODE XREF: seg052:01FB↓j
                 jmp     loc_2AFEE
 ; ---------------------------------------------------------------------------
 
-loc_2AF00:                              ; CODE XREF: seg052:01DE↑j
+loc_2AF00:                              ; CODE XREF: sub_2AE9A+44↑j
                 mov     dx, 0FF00h
                 ror     dx, cl
                 mov     bx, [bp-0Ah]
                 dec     bx
 
-loc_2AF09:                              ; CODE XREF: seg052:0243↓j
+loc_2AF09:                              ; CODE XREF: sub_2AE9A+A9↓j
                 push    di
                 test    bx, bx
                 jz      short loc_2AF1F
                 push    bx
 
-loc_2AF0F:                              ; CODE XREF: seg052:021C↓j
+loc_2AF0F:                              ; CODE XREF: sub_2AE9A+82↓j
                 lodsb
                 xor     ah, ah
                 ror     ax, cl
@@ -62232,7 +62285,7 @@ loc_2AF0F:                              ; CODE XREF: seg052:021C↓j
                 jnz     short loc_2AF0F
                 pop     bx
 
-loc_2AF1F:                              ; CODE XREF: seg052:020C↑j
+loc_2AF1F:                              ; CODE XREF: sub_2AE9A+72↑j
                 mov     al, ch
                 not     al
                 mov     ah, 0FFh
@@ -62252,19 +62305,19 @@ loc_2AF1F:                              ; CODE XREF: seg052:020C↑j
                 jmp     loc_2AFEE
 ; ---------------------------------------------------------------------------
 
-loc_2AF48:                              ; CODE XREF: seg052:01D8↑j
+loc_2AF48:                              ; CODE XREF: sub_2AE9A+3E↑j
                 cmp     ax, 3
                 jnz     short loc_2AF81
                 mov     bx, [bp-0Ah]
                 dec     bx
 
-loc_2AF51:                              ; CODE XREF: seg052:027D↓j
+loc_2AF51:                              ; CODE XREF: sub_2AE9A+E3↓j
                 push    di
                 test    bx, bx
                 jz      short loc_2AF64
                 push    bx
 
-loc_2AF57:                              ; CODE XREF: seg052:0261↓j
+loc_2AF57:                              ; CODE XREF: sub_2AE9A+C7↓j
                 lodsb
                 xor     ah, ah
                 ror     ax, cl
@@ -62274,7 +62327,7 @@ loc_2AF57:                              ; CODE XREF: seg052:0261↓j
                 jnz     short loc_2AF57
                 pop     bx
 
-loc_2AF64:                              ; CODE XREF: seg052:0254↑j
+loc_2AF64:                              ; CODE XREF: sub_2AE9A+BA↑j
                 lodsb
                 and     al, ch
                 xor     ah, ah
@@ -62289,20 +62342,20 @@ loc_2AF64:                              ; CODE XREF: seg052:0254↑j
                 jmp     short loc_2AFEE
 ; ---------------------------------------------------------------------------
 
-loc_2AF81:                              ; CODE XREF: seg052:024B↑j
+loc_2AF81:                              ; CODE XREF: sub_2AE9A+B1↑j
                 cmp     ax, 1
                 jnz     short loc_2AFBC
                 not     ch
                 mov     bx, [bp-0Ah]
                 dec     bx
 
-loc_2AF8C:                              ; CODE XREF: seg052:02B8↓j
+loc_2AF8C:                              ; CODE XREF: sub_2AE9A+11E↓j
                 push    di
                 test    bx, bx
                 jz      short loc_2AF9F
                 push    bx
 
-loc_2AF92:                              ; CODE XREF: seg052:029C↓j
+loc_2AF92:                              ; CODE XREF: sub_2AE9A+102↓j
                 lodsb
                 mov     ah, 0FFh
                 ror     ax, cl
@@ -62312,7 +62365,7 @@ loc_2AF92:                              ; CODE XREF: seg052:029C↓j
                 jnz     short loc_2AF92
                 pop     bx
 
-loc_2AF9F:                              ; CODE XREF: seg052:028F↑j
+loc_2AF9F:                              ; CODE XREF: sub_2AE9A+F5↑j
                 lodsb
                 or      al, ch
                 mov     ah, 0FFh
@@ -62327,17 +62380,17 @@ loc_2AF9F:                              ; CODE XREF: seg052:028F↑j
                 jmp     short loc_2AFEE
 ; ---------------------------------------------------------------------------
 
-loc_2AFBC:                              ; CODE XREF: seg052:0284↑j
+loc_2AFBC:                              ; CODE XREF: sub_2AE9A+EA↑j
                 mov     bx, [bp-0Ah]
                 dec     bx
 
-loc_2AFC0:                              ; CODE XREF: seg052:02EC↓j
+loc_2AFC0:                              ; CODE XREF: sub_2AE9A+152↓j
                 push    di
                 test    bx, bx
                 jz      short loc_2AFD3
                 push    bx
 
-loc_2AFC6:                              ; CODE XREF: seg052:02D0↓j
+loc_2AFC6:                              ; CODE XREF: sub_2AE9A+136↓j
                 lodsb
                 xor     ah, ah
                 ror     ax, cl
@@ -62347,7 +62400,7 @@ loc_2AFC6:                              ; CODE XREF: seg052:02D0↓j
                 jnz     short loc_2AFC6
                 pop     bx
 
-loc_2AFD3:                              ; CODE XREF: seg052:02C3↑j
+loc_2AFD3:                              ; CODE XREF: sub_2AE9A+129↑j
                 lodsb
                 and     al, ch
                 xor     ah, ah
@@ -62360,8 +62413,8 @@ loc_2AFD3:                              ; CODE XREF: seg052:02C3↑j
                 dec     word ptr [bp-8]
                 jnz     short loc_2AFC0
 
-loc_2AFEE:                              ; CODE XREF: seg052:01FD↑j
-                                        ; seg052:0245↑j ...
+loc_2AFEE:                              ; CODE XREF: sub_2AE9A+63↑j
+                                        ; sub_2AE9A+AB↑j ...
                 mov     word ptr [bp-2], 0
                 mov     ax, [bp-2]
                 pop     di
@@ -62371,9 +62424,13 @@ loc_2AFEE:                              ; CODE XREF: seg052:01FD↑j
                 mov     sp, bp
                 pop     bp
                 retf    0Ch
-; ---------------------------------------------------------------------------
+sub_2AE9A       endp ; sp-analysis failed
 
-loc_2B000:                              ; DATA XREF: video_init_draw+17↑o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_2B000       proc far                ; DATA XREF: video_init_draw+17↑o
                                         ; video_init_draw+24↑o ...
                 mov     ax, [bp+0Ah]
                 xor     al, 7
@@ -62432,7 +62489,7 @@ loc_2B000:                              ; DATA XREF: video_init_draw+17↑o
                 out     dx, al          ; EGA port: sequencer data register
                 mov     word ptr [bp-14h], 8
 
-loc_2B065:                              ; CODE XREF: seg052:034A↑j
+loc_2B065:                              ; CODE XREF: sub_2B000+4A↑j
                 mov     ax, es:[di+22h]
                 mov     bx, [bp+6]
                 mul     bx
@@ -62462,11 +62519,11 @@ loc_2B065:                              ; CODE XREF: seg052:034A↑j
                 cmp     cx, 0FF00h
                 jnz     short loc_2B0DA
 
-loc_2B09C:                              ; CODE XREF: seg052:03D8↓j
+loc_2B09C:                              ; CODE XREF: sub_2B000+D8↓j
                 push    di
                 mov     cx, [bp-0Ah]
 
-loc_2B0A0:                              ; CODE XREF: seg052:03A5↓j
+loc_2B0A0:                              ; CODE XREF: sub_2B000+A5↓j
                 lodsb
                 and     es:[di], al
                 inc     di
@@ -62482,15 +62539,15 @@ loc_2B0A0:                              ; CODE XREF: seg052:03A5↓j
                 mov     dx, [bp-16h]
                 mov     [bp-12h], dl
 
-loc_2B0C2:                              ; CODE XREF: seg052:03AF↑j
+loc_2B0C2:                              ; CODE XREF: sub_2B000+AF↑j
                 add     di, [bp-0Ch]
                 dec     word ptr [bp-8]
                 jnz     short loc_2B0CD
                 jmp     loc_2B182
 ; ---------------------------------------------------------------------------
 
-loc_2B0CD:                              ; CODE XREF: seg052:03BA↑j
-                                        ; seg052:03C8↑j
+loc_2B0CD:                              ; CODE XREF: sub_2B000+BA↑j
+                                        ; sub_2B000+C8↑j
                 mov     al, 2
                 mov     dx, 3C4h
                 out     dx, al          ; EGA: sequencer address reg
@@ -62501,7 +62558,7 @@ loc_2B0CD:                              ; CODE XREF: seg052:03BA↑j
                 jmp     short loc_2B09C
 ; ---------------------------------------------------------------------------
 
-loc_2B0DA:                              ; CODE XREF: seg052:039A↑j
+loc_2B0DA:                              ; CODE XREF: sub_2B000+9A↑j
                 mov     bx, 0FFh
                 mov     al, ch
                 cbw
@@ -62511,7 +62568,7 @@ loc_2B0DA:                              ; CODE XREF: seg052:039A↑j
                 mov     ah, ch
                 xor     al, al
 
-loc_2B0EC:                              ; CODE XREF: seg052:03E4↑j
+loc_2B0EC:                              ; CODE XREF: sub_2B000+E4↑j
                 shl     ax, cl
                 shl     bx, cl
                 mov     [bp-20h], ah
@@ -62519,7 +62576,7 @@ loc_2B0EC:                              ; CODE XREF: seg052:03E4↑j
                 mov     [bp-1Eh], bh
                 mov     bx, [bp-0Ah]
 
-loc_2B0FC:                              ; CODE XREF: seg052:047F↓j
+loc_2B0FC:                              ; CODE XREF: sub_2B000+17F↓j
                 push    di
                 push    si
                 push    bx
@@ -62540,13 +62597,13 @@ loc_2B0FC:                              ; CODE XREF: seg052:047F↓j
                 jmp     short loc_2B136
 ; ---------------------------------------------------------------------------
 
-loc_2B115:                              ; CODE XREF: seg052:040E↑j
+loc_2B115:                              ; CODE XREF: sub_2B000+10E↑j
                 rol     ax, cl
                 and     es:[di], ah
                 inc     di
                 dec     bx
 
-loc_2B11C:                              ; CODE XREF: seg052:0411↑j
+loc_2B11C:                              ; CODE XREF: sub_2B000+111↑j
                 push    ax
                 mov     al, 8
                 mov     dx, 3CEh
@@ -62560,7 +62617,7 @@ loc_2B11C:                              ; CODE XREF: seg052:0411↑j
                 dec     bx
                 jle     short loc_2B136
 
-loc_2B12B:                              ; CODE XREF: seg052:0434↓j
+loc_2B12B:                              ; CODE XREF: sub_2B000+134↓j
                 and     es:[di], al
                 inc     di
                 lodsw
@@ -62569,8 +62626,8 @@ loc_2B12B:                              ; CODE XREF: seg052:0434↓j
                 dec     bx
                 jnz     short loc_2B12B
 
-loc_2B136:                              ; CODE XREF: seg052:0413↑j
-                                        ; seg052:0429↑j
+loc_2B136:                              ; CODE XREF: sub_2B000+113↑j
+                                        ; sub_2B000+129↑j
                 mov     bx, ax
                 mov     al, 8
                 mov     dx, 3CEh
@@ -62604,7 +62661,7 @@ loc_2B136:                              ; CODE XREF: seg052:0413↑j
                 dec     word ptr [bp-8]
                 jz      short loc_2B182
 
-loc_2B174:                              ; CODE XREF: seg052:0464↑j
+loc_2B174:                              ; CODE XREF: sub_2B000+164↑j
                 mov     al, 2
                 mov     dx, 3C4h
                 out     dx, al          ; EGA: sequencer address reg
@@ -62615,8 +62672,8 @@ loc_2B174:                              ; CODE XREF: seg052:0464↑j
                 jmp     loc_2B0FC
 ; ---------------------------------------------------------------------------
 
-loc_2B182:                              ; CODE XREF: seg052:03CA↑j
-                                        ; seg052:0472↑j
+loc_2B182:                              ; CODE XREF: sub_2B000+CA↑j
+                                        ; sub_2B000+172↑j
                 mov     al, 5
                 mov     dx, 3CEh
                 out     dx, al          ; EGA: graph 1 and 2 addr reg:
@@ -62671,9 +62728,13 @@ loc_2B182:                              ; CODE XREF: seg052:03CA↑j
                 mov     sp, bp
                 pop     bp
                 retf    0Ch
-; ---------------------------------------------------------------------------
+sub_2B000       endp ; sp-analysis failed
 
-loc_2B1C6:                              ; DATA XREF: video_init_draw+31↑o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_2B1C6       proc far                ; DATA XREF: video_init_draw+31↑o
                 mov     bx, [bp+0Ah]
                 mov     ax, [bp+8]
                 call    dword ptr es:[di+26h]
@@ -62692,8 +62753,8 @@ loc_2B1C6:                              ; DATA XREF: video_init_draw+31↑o
                 jmp     short loc_2B230
 ; ---------------------------------------------------------------------------
 
-loc_2B1F0:                              ; CODE XREF: seg052:04E2↑j
-                                        ; seg052:0502↓j
+loc_2B1F0:                              ; CODE XREF: sub_2B1C6+1C↑j
+                                        ; sub_2B1C6+3C↓j
                 mov     cx, [bp-0Ah]
                 shr     cx, 1
                 rep movsw
@@ -62706,11 +62767,11 @@ loc_2B1F0:                              ; CODE XREF: seg052:04E2↑j
                 jmp     short loc_2B243
 ; ---------------------------------------------------------------------------
 
-loc_2B206:                              ; CODE XREF: seg052:04E7↑j
-                                        ; seg052:0517↓j
+loc_2B206:                              ; CODE XREF: sub_2B1C6+21↑j
+                                        ; sub_2B1C6+51↓j
                 mov     cx, [bp-0Ah]
 
-loc_2B209:                              ; CODE XREF: seg052:050E↓j
+loc_2B209:                              ; CODE XREF: sub_2B1C6+48↓j
                 lodsb
                 xor     es:[di], al
                 inc     di
@@ -62722,11 +62783,11 @@ loc_2B209:                              ; CODE XREF: seg052:050E↓j
                 jmp     short loc_2B243
 ; ---------------------------------------------------------------------------
 
-loc_2B21B:                              ; CODE XREF: seg052:04EC↑j
-                                        ; seg052:052C↓j
+loc_2B21B:                              ; CODE XREF: sub_2B1C6+26↑j
+                                        ; sub_2B1C6+66↓j
                 mov     cx, [bp-0Ah]
 
-loc_2B21E:                              ; CODE XREF: seg052:0523↓j
+loc_2B21E:                              ; CODE XREF: sub_2B1C6+5D↓j
                 lodsb
                 and     es:[di], al
                 inc     di
@@ -62738,11 +62799,11 @@ loc_2B21E:                              ; CODE XREF: seg052:0523↓j
                 jmp     short loc_2B243
 ; ---------------------------------------------------------------------------
 
-loc_2B230:                              ; CODE XREF: seg052:04EE↑j
-                                        ; seg052:0541↓j
+loc_2B230:                              ; CODE XREF: sub_2B1C6+28↑j
+                                        ; sub_2B1C6+7B↓j
                 mov     cx, [bp-0Ah]
 
-loc_2B233:                              ; CODE XREF: seg052:0538↓j
+loc_2B233:                              ; CODE XREF: sub_2B1C6+72↓j
                 lodsb
                 or      es:[di], al
                 inc     di
@@ -62752,8 +62813,8 @@ loc_2B233:                              ; CODE XREF: seg052:0538↓j
                 dec     word ptr [bp-8]
                 jnz     short loc_2B230
 
-loc_2B243:                              ; CODE XREF: seg052:0504↑j
-                                        ; seg052:0519↑j ...
+loc_2B243:                              ; CODE XREF: sub_2B1C6+3E↑j
+                                        ; sub_2B1C6+53↑j ...
                 mov     word ptr [bp-2], 0
                 mov     ax, [bp-2]
                 pop     di
@@ -62763,6 +62824,8 @@ loc_2B243:                              ; CODE XREF: seg052:0504↑j
                 mov     sp, bp
                 pop     bp
                 retf    0Ch
+sub_2B1C6       endp ; sp-analysis failed
+
 seg052          ends
 
 ; ===========================================================================
@@ -62982,37 +63045,39 @@ video_init_proc2 proc far               ; CODE XREF: Surface_draw2+16↑P
                 push    ax              ; videoIndex
                 call    video_get_entry
                 mov     bx, ax
-                mov     word ptr [bx+2Eh], offset loc_2B418
+                mov     word ptr [bx+2Eh], offset sub_2B418
                 mov     word ptr [bx+30h], seg seg053
                 add     bx, 3Eh ; '>'
-                mov     word ptr [bx+2Eh], offset loc_2B484
+                mov     word ptr [bx+2Eh], offset sub_2B484
                 mov     word ptr [bx+30h], seg seg053
                 add     bx, 3Eh ; '>'
-                mov     word ptr [bx+2Eh], offset loc_2B484
+                mov     word ptr [bx+2Eh], offset sub_2B484
                 mov     word ptr [bx+30h], seg seg053
                 add     bx, 3Eh ; '>'
-                mov     word ptr [bx+2Eh], offset loc_2B519
+                mov     word ptr [bx+2Eh], offset sub_2B519
                 mov     word ptr [bx+30h], seg seg053
                 add     bx, 3Eh ; '>'
-                mov     word ptr [bx+2Eh], offset loc_2B484
+                mov     word ptr [bx+2Eh], offset sub_2B484
                 mov     word ptr [bx+30h], seg seg053
                 add     bx, 3Eh ; '>'
-                mov     word ptr [bx+2Eh], offset loc_2B484
+                mov     word ptr [bx+2Eh], offset sub_2B484
                 mov     word ptr [bx+30h], seg seg053
                 add     bx, 3Eh ; '>'
-                mov     word ptr [bx+2Eh], offset loc_2B484
+                mov     word ptr [bx+2Eh], offset sub_2B484
                 mov     word ptr [bx+30h], seg seg053
                 add     bx, 3Eh ; '>'
-                mov     word ptr [bx+2Eh], offset loc_2B484
+                mov     word ptr [bx+2Eh], offset sub_2B484
                 mov     word ptr [bx+30h], seg seg053
                 add     bx, 3Eh ; '>'
                 mov     byte_CAA1A, 1
                 retf
 video_init_proc2 endp
 
-; ---------------------------------------------------------------------------
 
-loc_2B418:                              ; DATA XREF: video_init_proc2+A↑o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_2B418       proc far                ; DATA XREF: video_init_proc2+A↑o
                 mov     ax, [bp+0Eh]
                 mov     cl, [si+17h]
                 dec     cl
@@ -63036,17 +63101,17 @@ loc_2B418:                              ; DATA XREF: video_init_proc2+A↑o
                 add     dx, bx
                 mov     bx, 0E050h
 
-loc_2B44A:                              ; CODE XREF: seg053:01F3↑j
+loc_2B44A:                              ; CODE XREF: sub_2B418+2B↑j
                 mov     [bp-4], bx
                 mov     cl, [bp-20h]
                 les     di, es:[di+18h]
                 cld
 
-loc_2B455:                              ; CODE XREF: seg053:0220↓j
+loc_2B455:                              ; CODE XREF: sub_2B418+58↓j
                 push    si
                 mov     bx, [bp-0Ah]
 
-loc_2B459:                              ; CODE XREF: seg053:020F↓j
+loc_2B459:                              ; CODE XREF: sub_2B418+47↓j
                 lodsw
                 dec     si
                 rol     ax, cl
@@ -63068,9 +63133,13 @@ loc_2B459:                              ; CODE XREF: seg053:020F↓j
                 mov     sp, bp
                 pop     bp
                 retf    0Eh
-; ---------------------------------------------------------------------------
+sub_2B418       endp ; sp-analysis failed
 
-loc_2B484:                              ; DATA XREF: video_init_proc2+17↑o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_2B484       proc far                ; DATA XREF: video_init_proc2+17↑o
                                         ; video_init_proc2+24↑o ...
                 mov     al, 5
                 mov     dx, 3CEh
@@ -63124,11 +63193,11 @@ loc_2B484:                              ; DATA XREF: video_init_proc2+17↑o
                 les     di, es:[di+18h]
                 cld
 
-loc_2B4D8:                              ; CODE XREF: seg053:02B5↓j
+loc_2B4D8:                              ; CODE XREF: sub_2B484+81↓j
                 mov     bx, [bp-0Ah]
                 push    si
 
-loc_2B4DC:                              ; CODE XREF: seg053:0292↓j
+loc_2B4DC:                              ; CODE XREF: sub_2B484+5E↓j
                 lodsw
                 dec     si
                 rol     ax, cl
@@ -63147,8 +63216,8 @@ loc_2B4DC:                              ; CODE XREF: seg053:0292↓j
                 jmp     short loc_2B507
 ; ---------------------------------------------------------------------------
 
-loc_2B4FB:                              ; CODE XREF: seg053:029D↑j
-                                        ; seg053:02A7↑j
+loc_2B4FB:                              ; CODE XREF: sub_2B484+69↑j
+                                        ; sub_2B484+73↑j
                 mov     al, 4
                 mov     dx, 3CEh
                 out     dx, al          ; EGA: graph 1 and 2 addr reg:
@@ -63160,7 +63229,7 @@ loc_2B4FB:                              ; CODE XREF: seg053:029D↑j
                 jmp     short loc_2B4D8
 ; ---------------------------------------------------------------------------
 
-loc_2B507:                              ; CODE XREF: seg053:02A9↑j
+loc_2B507:                              ; CODE XREF: sub_2B484+75↑j
                 mov     word ptr [bp-2], 0
                 mov     ax, [bp-2]
                 pop     di
@@ -63170,9 +63239,13 @@ loc_2B507:                              ; CODE XREF: seg053:02A9↑j
                 mov     sp, bp
                 pop     bp
                 retf    0Eh
-; ---------------------------------------------------------------------------
+sub_2B484       endp ; sp-analysis failed
 
-loc_2B519:                              ; DATA XREF: video_init_proc2+31↑o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_2B519       proc far                ; DATA XREF: video_init_proc2+31↑o
                 push    es
                 mov     bx, [bp+0Eh]
                 mov     ax, [bp+0Ch]
@@ -63187,7 +63260,7 @@ loc_2B519:                              ; DATA XREF: video_init_proc2+31↑o
                 les     di, es:[di+18h]
                 cld
 
-loc_2B534:                              ; CODE XREF: seg053:02F7↓j
+loc_2B534:                              ; CODE XREF: sub_2B519+2E↓j
                 push    cx
                 shr     cx, 1
                 rep movsw
@@ -63207,6 +63280,8 @@ loc_2B534:                              ; CODE XREF: seg053:02F7↓j
                 mov     sp, bp
                 pop     bp
                 retf    0Eh
+sub_2B519       endp ; sp-analysis failed
+
 seg053          ends
 
 ; ===========================================================================
@@ -63222,7 +63297,7 @@ seg054          segment byte public 'CODE' use16
 
 
 sub_2B55C       proc far                ; CODE XREF: sub_2C223+15↓P
-                                        ; seg060:037C↓P ...
+                                        ; sub_2C966+76↓P ...
                 mov     cl, bl
                 xchg    ah, al
                 shr     bx, 1
@@ -63277,7 +63352,7 @@ sub_2B584       endp
 
 
 sub_2B5A5       proc far                ; CODE XREF: sub_2C2EB+15↓P
-                                        ; seg060:06D9↓P ...
+                                        ; sub_2CCD9+60↓P ...
                 xchg    ah, al
                 add     bx, ax
                 shr     ax, 1
@@ -66249,28 +66324,28 @@ Screen_dispatchSpanFill endp
 
 Screen_setVTable proc far               ; CODE XREF: Screen_dispatchSpanFill+16↑P
                 mov     bx, 2D9Fh
-                mov     word ptr [bx+0Ch], offset loc_2C966
+                mov     word ptr [bx+0Ch], offset sub_2C966
                 mov     word ptr [bx+0Eh], seg seg060
                 add     bx, 14h
-                mov     word ptr [bx+0Ch], offset loc_2CB40
+                mov     word ptr [bx+0Ch], offset sub_2CB40
                 mov     word ptr [bx+0Eh], seg seg060
                 add     bx, 14h
-                mov     word ptr [bx+0Ch], offset loc_2CB40
+                mov     word ptr [bx+0Ch], offset sub_2CB40
                 mov     word ptr [bx+0Eh], seg seg060
                 add     bx, 14h
-                mov     word ptr [bx+0Ch], offset loc_2CCD9
+                mov     word ptr [bx+0Ch], offset sub_2CCD9
                 mov     word ptr [bx+0Eh], seg seg060
                 add     bx, 14h
-                mov     word ptr [bx+0Ch], offset loc_2CB40
+                mov     word ptr [bx+0Ch], offset sub_2CB40
                 mov     word ptr [bx+0Eh], seg seg060
                 add     bx, 14h
-                mov     word ptr [bx+0Ch], offset loc_2CB40
+                mov     word ptr [bx+0Ch], offset sub_2CB40
                 mov     word ptr [bx+0Eh], seg seg060
                 add     bx, 14h
-                mov     word ptr [bx+0Ch], offset loc_2CB40
+                mov     word ptr [bx+0Ch], offset sub_2CB40
                 mov     word ptr [bx+0Eh], seg seg060
                 add     bx, 14h
-                mov     word ptr [bx+0Ch], offset loc_2CB40
+                mov     word ptr [bx+0Ch], offset sub_2CB40
                 mov     word ptr [bx+0Eh], seg seg060
                 add     bx, 14h
                 mov     word ptr [bx+0Ch], offset Screen_fillSpanGeneric
@@ -66288,9 +66363,11 @@ Screen_setVTable endp
 
 ; ---------------------------------------------------------------------------
 ; START OF FUNCTION CHUNK FOR Screen_dispatchSpanFill
+;   ADDITIONAL PARENT FUNCTION sub_2C966
+;   ADDITIONAL PARENT FUNCTION sub_2CCD9
 
 Screen_fillSpanGeneric:                 ; CODE XREF: Screen_dispatchSpanFill:loc_2C78F↑J
-                                        ; seg060:030C↓J ...
+                                        ; sub_2C966+6↓J ...
                 mov     ax, [bp+arg_0]
                 cmp     ax, [bp+arg_4]
                 jnz     short loc_2C887
@@ -66451,15 +66528,20 @@ loc_2C954:                              ; CODE XREF: Screen_dispatchSpanFill+1B3
                 pop     bp
                 retf    8
 ; END OF FUNCTION CHUNK FOR Screen_dispatchSpanFill
-; ---------------------------------------------------------------------------
 
-loc_2C966:                              ; DATA XREF: Screen_setVTable+3↑o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_2C966       proc far                ; DATA XREF: Screen_setVTable+3↑o
+
+; FUNCTION CHUNK AT 01DC SIZE 0000012A BYTES
+
                 cmp     word ptr [bp-22h], 0
                 jz      short loc_2C971
                 jmp     Screen_fillSpanGeneric
 ; ---------------------------------------------------------------------------
 
-loc_2C971:                              ; CODE XREF: seg060:030A↑j
+loc_2C971:                              ; CODE XREF: sub_2C966+4↑j
                 mov     byte_CAD9C, 0
                 mov     byte_CAD9D, 0FFh
                 mov     si, 2000h
@@ -66476,21 +66558,21 @@ loc_2C971:                              ; CODE XREF: seg060:030A↑j
                 xchg    bx, [bp+0Ah]
                 mov     [bp+6], bx
 
-loc_2C99F:                              ; CODE XREF: seg060:0329↑j
+loc_2C99F:                              ; CODE XREF: sub_2C966+23↑j
                 mov     bx, [bp+6]
                 sub     bx, [bp+0Ah]
                 jnz     short loc_2C9AA
                 jmp     loc_2CA44
 ; ---------------------------------------------------------------------------
 
-loc_2C9AA:                              ; CODE XREF: seg060:0345↑j
+loc_2C9AA:                              ; CODE XREF: sub_2C966+3F↑j
                 jns     short loc_2C9B4
                 neg     bx
                 neg     si
                 neg     di
                 xchg    si, di
 
-loc_2C9B4:                              ; CODE XREF: seg060:loc_2C9AA↑j
+loc_2C9B4:                              ; CODE XREF: sub_2C966:loc_2C9AA↑j
                 mov     [bp-0Ah], di
                 mov     word ptr [bp-1Ch], 0
                 cmp     bx, cx
@@ -66498,7 +66580,7 @@ loc_2C9B4:                              ; CODE XREF: seg060:loc_2C9AA↑j
                 mov     word ptr [bp-1Ch], 1
                 xchg    bx, cx
 
-loc_2C9C7:                              ; CODE XREF: seg060:035E↑j
+loc_2C9C7:                              ; CODE XREF: sub_2C966+58↑j
                 shl     bx, 1
                 mov     [bp-18h], bx
                 sub     bx, cx
@@ -66519,17 +66601,17 @@ loc_2C9C7:                              ; CODE XREF: seg060:035E↑j
                 jz      short loc_2C9F5
                 xchg    si, [bp-0Ah]
 
-loc_2C9F5:                              ; CODE XREF: seg060:0390↑j
+loc_2C9F5:                              ; CODE XREF: sub_2C966+8A↑j
                 cmp     word ptr [bp-1Ch], 0
                 jnz     short loc_2C9FE
                 jmp     loc_2CAA5
 ; ---------------------------------------------------------------------------
 
-loc_2C9FE:                              ; CODE XREF: seg060:0399↑j
+loc_2C9FE:                              ; CODE XREF: sub_2C966+93↑j
                 jmp     loc_2CAEA
 ; ---------------------------------------------------------------------------
 
-loc_2CA01:                              ; CODE XREF: seg060:0327↑j
+loc_2CA01:                              ; CODE XREF: sub_2C966+21↑j
                 mov     ax, [bp+0Ah]
                 mov     bx, [bp+6]
                 mov     cx, bx
@@ -66538,7 +66620,7 @@ loc_2CA01:                              ; CODE XREF: seg060:0327↑j
                 neg     cx
                 mov     ax, bx
 
-loc_2CA11:                              ; CODE XREF: seg060:03AB↑j
+loc_2CA11:                              ; CODE XREF: sub_2C966+A5↑j
                 inc     cx
                 mov     bx, [bp+0Ch]
                 push    cx
@@ -66551,11 +66633,11 @@ loc_2CA11:                              ; CODE XREF: seg060:03AB↑j
                 jz      short loc_2CA29
                 xchg    si, di
 
-loc_2CA29:                              ; CODE XREF: seg060:03C5↑j
+loc_2CA29:                              ; CODE XREF: sub_2C966+BF↑j
                 test    al, al
                 jz      short loc_2CA38
 
-loc_2CA2D:                              ; CODE XREF: seg060:03D4↓j
+loc_2CA2D:                              ; CODE XREF: sub_2C966+CE↓j
                 or      es:[bx], al
                 add     bx, si
                 xchg    si, di
@@ -66563,18 +66645,18 @@ loc_2CA2D:                              ; CODE XREF: seg060:03D4↓j
                 jmp     short loc_2CA41
 ; ---------------------------------------------------------------------------
 
-loc_2CA38:                              ; CODE XREF: seg060:03CB↑j
-                                        ; seg060:03DF↓j
+loc_2CA38:                              ; CODE XREF: sub_2C966+C5↑j
+                                        ; sub_2C966+D9↓j
                 and     es:[bx], ah
                 add     bx, si
                 xchg    si, di
                 loop    loc_2CA38
 
-loc_2CA41:                              ; CODE XREF: seg060:03D6↑j
+loc_2CA41:                              ; CODE XREF: sub_2C966+D0↑j
                 jmp     loc_2CB0D
 ; ---------------------------------------------------------------------------
 
-loc_2CA44:                              ; CODE XREF: seg060:0347↑j
+loc_2CA44:                              ; CODE XREF: sub_2C966+41↑j
                 mov     ax, [bp+0Ah]
                 mov     bx, [bp+0Ch]
                 call    sub_2B55C
@@ -66606,7 +66688,7 @@ loc_2CA44:                              ; CODE XREF: seg060:0347↑j
                 jmp     short loc_2CA99
 ; ---------------------------------------------------------------------------
 
-loc_2CA89:                              ; CODE XREF: seg060:0423↑j
+loc_2CA89:                              ; CODE XREF: sub_2C966+11D↑j
                 mov     ah, al
                 and     ah, dh
                 not     dh
@@ -66615,10 +66697,10 @@ loc_2CA89:                              ; CODE XREF: seg060:0423↑j
                 inc     di
                 dec     cx
 
-loc_2CA97:                              ; CODE XREF: seg060:041F↑j
+loc_2CA97:                              ; CODE XREF: sub_2C966+119↑j
                 rep stosb
 
-loc_2CA99:                              ; CODE XREF: seg060:0427↑j
+loc_2CA99:                              ; CODE XREF: sub_2C966+121↑j
                 and     al, dl
                 not     dl
                 and     es:[di], dl
@@ -66626,11 +66708,11 @@ loc_2CA99:                              ; CODE XREF: seg060:0427↑j
                 jmp     short loc_2CB0D
 ; ---------------------------------------------------------------------------
 
-loc_2CAA5:                              ; CODE XREF: seg060:039B↑j
-                                        ; seg060:046B↓j ...
+loc_2CAA5:                              ; CODE XREF: sub_2C966+95↑j
+                                        ; sub_2C966+165↓j ...
                 mov     ah, es:[bx]
 
-loc_2CAA8:                              ; CODE XREF: seg060:0459↓j
+loc_2CAA8:                              ; CODE XREF: sub_2C966+153↓j
                 and     ah, dh
                 or      ah, dl
                 ror     dl, 1
@@ -66644,7 +66726,7 @@ loc_2CAA8:                              ; CODE XREF: seg060:0459↓j
                 jmp     short loc_2CB0D
 ; ---------------------------------------------------------------------------
 
-loc_2CAC0:                              ; CODE XREF: seg060:0454↑j
+loc_2CAC0:                              ; CODE XREF: sub_2C966+14E↑j
                 add     di, [bp-1Ah]
                 mov     es:[bx], ah
                 add     bx, si
@@ -66653,7 +66735,7 @@ loc_2CAC0:                              ; CODE XREF: seg060:0454↑j
                 jmp     short loc_2CB0D
 ; ---------------------------------------------------------------------------
 
-loc_2CACF:                              ; CODE XREF: seg060:0450↑j
+loc_2CACF:                              ; CODE XREF: sub_2C966+14A↑j
                 mov     es:[bx], ah
                 inc     bx
                 or      di, di
@@ -66663,7 +66745,7 @@ loc_2CACF:                              ; CODE XREF: seg060:0450↑j
                 jmp     short loc_2CB0D
 ; ---------------------------------------------------------------------------
 
-loc_2CADE:                              ; CODE XREF: seg060:0475↑j
+loc_2CADE:                              ; CODE XREF: sub_2C966+16F↑j
                 add     di, [bp-1Ah]
                 add     bx, si
                 xchg    si, [bp-0Ah]
@@ -66671,8 +66753,8 @@ loc_2CADE:                              ; CODE XREF: seg060:0475↑j
                 jmp     short loc_2CB0D
 ; ---------------------------------------------------------------------------
 
-loc_2CAEA:                              ; CODE XREF: seg060:loc_2C9FE↑j
-                                        ; seg060:049C↓j ...
+loc_2CAEA:                              ; CODE XREF: sub_2C966:loc_2C9FE↑j
+                                        ; sub_2C966+196↓j ...
                 and     es:[bx], dh
                 or      es:[bx], dl
                 add     bx, si
@@ -66684,7 +66766,7 @@ loc_2CAEA:                              ; CODE XREF: seg060:loc_2C9FE↑j
                 jmp     short loc_2CB0D
 ; ---------------------------------------------------------------------------
 
-loc_2CB00:                              ; CODE XREF: seg060:0497↑j
+loc_2CB00:                              ; CODE XREF: sub_2C966+191↑j
                 add     di, [bp-1Ah]
                 ror     dl, 1
                 ror     dh, 1
@@ -66692,8 +66774,8 @@ loc_2CB00:                              ; CODE XREF: seg060:0497↑j
                 adc     bx, 0
                 loop    loc_2CAEA
 
-loc_2CB0D:                              ; CODE XREF: seg060:loc_2CA41↑j
-                                        ; seg060:0443↑j ...
+loc_2CB0D:                              ; CODE XREF: sub_2C966:loc_2CA41↑j
+                                        ; sub_2C966+13D↑j ...
                 mov     word ptr [bp-2], 0
                 mov     ax, [bp-2]
                 pop     di
@@ -66703,12 +66785,14 @@ loc_2CB0D:                              ; CODE XREF: seg060:loc_2CA41↑j
                 mov     sp, bp
                 pop     bp
                 retf    8
+sub_2C966       endp ; sp-analysis failed
+
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_2CB1F       proc far                ; CODE XREF: seg060:054E↓P
-                                        ; seg060:057E↓P ...
+sub_2CB1F       proc far                ; CODE XREF: sub_2CB40+6E↓P
+                                        ; sub_2CB40+9E↓P ...
                 mov     cl, bl
                 push    dx
                 mov     dx, [bp-20h]
@@ -66729,9 +66813,11 @@ sub_2CB1F       proc far                ; CODE XREF: seg060:054E↓P
                 retf
 sub_2CB1F       endp
 
-; ---------------------------------------------------------------------------
 
-loc_2CB40:                              ; DATA XREF: Screen_setVTable+10↑o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_2CB40       proc far                ; DATA XREF: Screen_setVTable+10↑o
                                         ; Screen_setVTable+1D↑o ...
                 mov     dx, 3CEh
                 mov     ah, [bp-24h]
@@ -66762,7 +66848,7 @@ loc_2CB40:                              ; DATA XREF: Screen_setVTable+10↑o
                 xchg    bx, [bp+0Ah]
                 mov     [bp+6], bx
 
-loc_2CB78:                              ; CODE XREF: seg060:0502↑j
+loc_2CB78:                              ; CODE XREF: sub_2CB40+22↑j
                 mov     bx, [bp+6]
                 sub     bx, [bp+0Ah]
                 jz      short loc_2CBF3
@@ -66770,7 +66856,7 @@ loc_2CB78:                              ; CODE XREF: seg060:0502↑j
                 neg     bx
                 neg     si
 
-loc_2CB86:                              ; CODE XREF: seg060:0520↑j
+loc_2CB86:                              ; CODE XREF: sub_2CB40+40↑j
                 mov     [bp-16h], si
                 mov     word ptr [bp-1Ch], 0
                 cmp     bx, cx
@@ -66778,7 +66864,7 @@ loc_2CB86:                              ; CODE XREF: seg060:0520↑j
                 mov     word ptr [bp-1Ch], 1
                 xchg    bx, cx
 
-loc_2CB99:                              ; CODE XREF: seg060:0530↑j
+loc_2CB99:                              ; CODE XREF: sub_2CB40+50↑j
                 shl     bx, 1
                 mov     [bp-18h], bx
                 sub     bx, cx
@@ -66800,11 +66886,11 @@ loc_2CB99:                              ; CODE XREF: seg060:0530↑j
                 jmp     loc_2CC5E
 ; ---------------------------------------------------------------------------
 
-loc_2CBC6:                              ; CODE XREF: seg060:0561↑j
+loc_2CBC6:                              ; CODE XREF: sub_2CB40+81↑j
                 jmp     loc_2CC9D
 ; ---------------------------------------------------------------------------
 
-loc_2CBC9:                              ; CODE XREF: seg060:0500↑j
+loc_2CBC9:                              ; CODE XREF: sub_2CB40+20↑j
                 mov     ax, [bp+0Ah]
                 mov     bx, [bp+6]
                 mov     cx, bx
@@ -66813,7 +66899,7 @@ loc_2CBC9:                              ; CODE XREF: seg060:0500↑j
                 neg     cx
                 mov     ax, bx
 
-loc_2CBD9:                              ; CODE XREF: seg060:0573↑j
+loc_2CBD9:                              ; CODE XREF: sub_2CB40+93↑j
                 inc     cx
                 mov     bx, [bp+0Ch]
                 push    cx
@@ -66823,14 +66909,14 @@ loc_2CBD9:                              ; CODE XREF: seg060:0573↑j
                 out     dx, ax
                 pop     cx
 
-loc_2CBE9:                              ; CODE XREF: seg060:058E↓j
+loc_2CBE9:                              ; CODE XREF: sub_2CB40+AE↓j
                 or      es:[bx], al
                 add     bx, si
                 loop    loc_2CBE9
                 jmp     loc_2CCBB
 ; ---------------------------------------------------------------------------
 
-loc_2CBF3:                              ; CODE XREF: seg060:051E↑j
+loc_2CBF3:                              ; CODE XREF: sub_2CB40+3E↑j
                 push    ds
                 mov     cx, [bp+0Ch]
                 and     cx, 7
@@ -66872,7 +66958,7 @@ loc_2CBF3:                              ; CODE XREF: seg060:051E↑j
                 jmp     short loc_2CC57
 ; ---------------------------------------------------------------------------
 
-loc_2CC4C:                              ; CODE XREF: seg060:05E6↑j
+loc_2CC4C:                              ; CODE XREF: sub_2CB40+106↑j
                 mov     ah, bh
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
                                         ; set/reset.
@@ -66880,14 +66966,14 @@ loc_2CC4C:                              ; CODE XREF: seg060:05E6↑j
                 movsb
                 dec     cx
 
-loc_2CC51:                              ; CODE XREF: seg060:05E2↑j
+loc_2CC51:                              ; CODE XREF: sub_2CB40+102↑j
                 mov     ah, [bp-28h]
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
                                         ; set/reset.
                                         ; Data bits 0-3 select planes for write mode 00
                 rep movsb
 
-loc_2CC57:                              ; CODE XREF: seg060:05EA↑j
+loc_2CC57:                              ; CODE XREF: sub_2CB40+10A↑j
                 mov     ah, bl
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
                                         ; set/reset.
@@ -66898,11 +66984,11 @@ loc_2CC57:                              ; CODE XREF: seg060:05EA↑j
                 jmp     short loc_2CCBB
 ; ---------------------------------------------------------------------------
 
-loc_2CC5E:                              ; CODE XREF: seg060:0563↑j
-                                        ; seg060:061F↓j ...
+loc_2CC5E:                              ; CODE XREF: sub_2CB40+83↑j
+                                        ; sub_2CB40+13F↓j ...
                 mov     ah, bl
 
-loc_2CC60:                              ; CODE XREF: seg060:060D↓j
+loc_2CC60:                              ; CODE XREF: sub_2CB40+12D↓j
                 or      ah, bl
                 ror     bl, 1
                 jb      short loc_2CC83
@@ -66917,7 +67003,7 @@ loc_2CC60:                              ; CODE XREF: seg060:060D↓j
                 jmp     short loc_2CCBB
 ; ---------------------------------------------------------------------------
 
-loc_2CC75:                              ; CODE XREF: seg060:0608↑j
+loc_2CC75:                              ; CODE XREF: sub_2CB40+128↑j
                 add     si, [bp-1Ah]
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
                                         ; set/reset.
@@ -66928,7 +67014,7 @@ loc_2CC75:                              ; CODE XREF: seg060:0608↑j
                 jmp     short loc_2CCBB
 ; ---------------------------------------------------------------------------
 
-loc_2CC83:                              ; CODE XREF: seg060:0604↑j
+loc_2CC83:                              ; CODE XREF: sub_2CB40+124↑j
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
                                         ; set/reset.
                                         ; Data bits 0-3 select planes for write mode 00
@@ -66941,18 +67027,18 @@ loc_2CC83:                              ; CODE XREF: seg060:0604↑j
                 jmp     short loc_2CCBB
 ; ---------------------------------------------------------------------------
 
-loc_2CC93:                              ; CODE XREF: seg060:062A↑j
+loc_2CC93:                              ; CODE XREF: sub_2CB40+14A↑j
                 add     si, [bp-1Ah]
                 add     di, [bp-16h]
                 loop    loc_2CC5E
                 jmp     short loc_2CCBB
 ; ---------------------------------------------------------------------------
 
-loc_2CC9D:                              ; CODE XREF: seg060:loc_2CBC6↑j
+loc_2CC9D:                              ; CODE XREF: sub_2CB40:loc_2CBC6↑j
                 mov     bx, [bp-16h]
 
-loc_2CCA0:                              ; CODE XREF: seg060:064D↓j
-                                        ; seg060:0659↓j
+loc_2CCA0:                              ; CODE XREF: sub_2CB40+16D↓j
+                                        ; sub_2CB40+179↓j
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
                                         ; set/reset.
                                         ; Data bits 0-3 select planes for write mode 00
@@ -66965,14 +67051,14 @@ loc_2CCA0:                              ; CODE XREF: seg060:064D↓j
                 jmp     short loc_2CCBB
 ; ---------------------------------------------------------------------------
 
-loc_2CCB1:                              ; CODE XREF: seg060:0648↑j
+loc_2CCB1:                              ; CODE XREF: sub_2CB40+168↑j
                 add     si, [bp-1Ah]
                 ror     ah, 1
                 adc     di, 0
                 loop    loc_2CCA0
 
-loc_2CCBB:                              ; CODE XREF: seg060:0590↑j
-                                        ; seg060:05FC↑j ...
+loc_2CCBB:                              ; CODE XREF: sub_2CB40+B0↑j
+                                        ; sub_2CB40+11C↑j ...
                 xor     ax, ax
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
                                         ; set/reset.
@@ -66999,15 +67085,22 @@ loc_2CCBB:                              ; CODE XREF: seg060:0590↑j
                 mov     sp, bp
                 pop     bp
                 retf    8
-; ---------------------------------------------------------------------------
+sub_2CB40       endp ; sp-analysis failed
 
-loc_2CCD9:                              ; DATA XREF: Screen_setVTable+2A↑o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_2CCD9       proc far                ; DATA XREF: Screen_setVTable+2A↑o
+
+; FUNCTION CHUNK AT 01DC SIZE 0000012A BYTES
+
                 cmp     word ptr [bp-22h], 0
                 jz      short loc_2CCE4
                 jmp     Screen_fillSpanGeneric
 ; ---------------------------------------------------------------------------
 
-loc_2CCE4:                              ; CODE XREF: seg060:067D↑j
+loc_2CCE4:                              ; CODE XREF: sub_2CCD9+4↑j
                 mov     si, 140h
                 mov     cx, [bp+8]
                 sub     cx, [bp+0Ch]
@@ -67021,7 +67114,7 @@ loc_2CCE4:                              ; CODE XREF: seg060:067D↑j
                 xchg    bx, [bp+0Ah]
                 mov     [bp+6], bx
 
-loc_2CD05:                              ; CODE XREF: seg060:068F↑j
+loc_2CD05:                              ; CODE XREF: sub_2CCD9+16↑j
                 mov     bx, [bp+6]
                 sub     bx, [bp+0Ah]
                 jz      short loc_2CD75
@@ -67029,7 +67122,7 @@ loc_2CD05:                              ; CODE XREF: seg060:068F↑j
                 neg     bx
                 neg     si
 
-loc_2CD13:                              ; CODE XREF: seg060:06AD↑j
+loc_2CD13:                              ; CODE XREF: sub_2CCD9+34↑j
                 push    si
                 mov     word ptr [bp-1Ch], 0
                 cmp     bx, cx
@@ -67037,7 +67130,7 @@ loc_2CD13:                              ; CODE XREF: seg060:06AD↑j
                 mov     word ptr [bp-1Ch], 1
                 xchg    bx, cx
 
-loc_2CD24:                              ; CODE XREF: seg060:06BB↑j
+loc_2CD24:                              ; CODE XREF: sub_2CCD9+42↑j
                 shl     bx, 1
                 mov     [bp-18h], bx
                 sub     bx, cx
@@ -67057,11 +67150,11 @@ loc_2CD24:                              ; CODE XREF: seg060:06BB↑j
                 jmp     short loc_2CD8C
 ; ---------------------------------------------------------------------------
 
-loc_2CD4B:                              ; CODE XREF: seg060:06E7↑j
+loc_2CD4B:                              ; CODE XREF: sub_2CCD9+6E↑j
                 jmp     short loc_2CDA4
 ; ---------------------------------------------------------------------------
 
-loc_2CD4D:                              ; CODE XREF: seg060:068D↑j
+loc_2CD4D:                              ; CODE XREF: sub_2CCD9+14↑j
                 mov     ax, [bp+0Ah]
                 mov     bx, [bp+6]
                 mov     cx, bx
@@ -67070,7 +67163,7 @@ loc_2CD4D:                              ; CODE XREF: seg060:068D↑j
                 neg     cx
                 mov     ax, bx
 
-loc_2CD5D:                              ; CODE XREF: seg060:06F7↑j
+loc_2CD5D:                              ; CODE XREF: sub_2CCD9+7E↑j
                 inc     cx
                 mov     bx, [bp+0Ch]
                 push    cx
@@ -67080,14 +67173,14 @@ loc_2CD5D:                              ; CODE XREF: seg060:06F7↑j
                 dec     si
                 mov     al, [bp-24h]
 
-loc_2CD6E:                              ; CODE XREF: seg060:0711↓j
+loc_2CD6E:                              ; CODE XREF: sub_2CCD9+98↓j
                 stosb
                 add     di, si
                 loop    loc_2CD6E
                 jmp     short loc_2CDBB
 ; ---------------------------------------------------------------------------
 
-loc_2CD75:                              ; CODE XREF: seg060:06AB↑j
+loc_2CD75:                              ; CODE XREF: sub_2CCD9+32↑j
                 push    cx
                 mov     ax, [bp+0Ah]
                 mov     bx, [bp+0Ch]
@@ -67100,11 +67193,11 @@ loc_2CD75:                              ; CODE XREF: seg060:06AB↑j
                 jmp     short loc_2CDBB
 ; ---------------------------------------------------------------------------
 
-loc_2CD8C:                              ; CODE XREF: seg060:06E9↑j
+loc_2CD8C:                              ; CODE XREF: sub_2CCD9+70↑j
                 mov     al, [bp-24h]
 
-loc_2CD8F:                              ; CODE XREF: seg060:0737↓j
-                                        ; seg060:0740↓j
+loc_2CD8F:                              ; CODE XREF: sub_2CCD9+BE↓j
+                                        ; sub_2CCD9+C7↓j
                 stosb
                 or      si, si
                 jns     short loc_2CD9B
@@ -67113,18 +67206,18 @@ loc_2CD8F:                              ; CODE XREF: seg060:0737↓j
                 jmp     short loc_2CDBB
 ; ---------------------------------------------------------------------------
 
-loc_2CD9B:                              ; CODE XREF: seg060:0732↑j
+loc_2CD9B:                              ; CODE XREF: sub_2CCD9+B9↑j
                 add     si, [bp-1Ah]
                 add     di, bx
                 loop    loc_2CD8F
                 jmp     short loc_2CDBB
 ; ---------------------------------------------------------------------------
 
-loc_2CDA4:                              ; CODE XREF: seg060:loc_2CD4B↑j
+loc_2CDA4:                              ; CODE XREF: sub_2CCD9:loc_2CD4B↑j
                 mov     al, [bp-24h]
 
-loc_2CDA7:                              ; CODE XREF: seg060:0752↓j
-                                        ; seg060:0759↓j
+loc_2CDA7:                              ; CODE XREF: sub_2CCD9+D9↓j
+                                        ; sub_2CCD9+E0↓j
                 stosb
                 add     di, bx
                 or      si, si
@@ -67135,12 +67228,12 @@ loc_2CDA7:                              ; CODE XREF: seg060:0752↓j
                 jmp     short loc_2CDBB
 ; ---------------------------------------------------------------------------
 
-loc_2CDB6:                              ; CODE XREF: seg060:074C↑j
+loc_2CDB6:                              ; CODE XREF: sub_2CCD9+D3↑j
                 add     si, [bp-1Ah]
                 loop    loc_2CDA7
 
-loc_2CDBB:                              ; CODE XREF: seg060:0713↑j
-                                        ; seg060:072A↑j ...
+loc_2CDBB:                              ; CODE XREF: sub_2CCD9+9A↑j
+                                        ; sub_2CCD9+B1↑j ...
                 mov     word ptr [bp-2], 0
                 mov     ax, [bp-2]
                 pop     di
@@ -67150,6 +67243,8 @@ loc_2CDBB:                              ; CODE XREF: seg060:0713↑j
                 mov     sp, bp
                 pop     bp
                 retf    8
+sub_2CCD9       endp ; sp-analysis failed
+
 seg060          ends
 
 ; ===========================================================================
@@ -81274,7 +81369,7 @@ sub_30D27       endp ; sp-analysis failed
 ; =============== S U B R O U T I N E =======================================
 
 
-thunk_sub_67966 proc far                ; CODE XREF: seg009:0BEB↑P
+thunk_sub_67966 proc far                ; CODE XREF: sub_15488+43↑P
                                         ; sub_68864+132↓P ...
                 call    near ptr rtlink_thunk
                 jmp     sub_67966
@@ -82679,8 +82774,8 @@ thunk_sub_64F74 endp ; sp-analysis failed
 ; =============== S U B R O U T I N E =======================================
 
 
-thunk_sub_651B3 proc far                ; CODE XREF: sub_6C127+27↓P
-                                        ; sub_77605+B0↓P ...
+thunk_sub_651B3 proc far                ; CODE XREF: sub_69F33+DD↓P
+                                        ; sub_69F33+145↓P ...
                 call    near ptr rtlink_thunk
                 jmp     sub_651B3
 thunk_sub_651B3 endp ; sp-analysis failed
@@ -83534,7 +83629,7 @@ loc_31535:                              ; CODE XREF: seg063:010C↑j
                 push    es
                 mov     es, cs:word_3147E
                 cli
-                mov     word ptr es:0Ah, offset loc_315DD
+                mov     word ptr es:0Ah, offset sub_315DD
                 mov     word ptr es:0Ch, cs
                 sti
                 pop     es
@@ -83582,9 +83677,11 @@ sub_315AC       endp
 word_315D7      dw 0                    ; DATA XREF: sub_315AC+8↑w
 word_315D9      dw 0                    ; DATA XREF: sub_315AC+11↑w
 word_315DB      dw 0                    ; DATA XREF: sub_315AC+16↑w
-; ---------------------------------------------------------------------------
 
-loc_315DD:                              ; DATA XREF: seg063:0132↑o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_315DD       proc near               ; DATA XREF: seg063:0132↑o
                 push    ax
                 push    es
                 mov     al, 2
@@ -83600,12 +83697,14 @@ loc_315DD:                              ; DATA XREF: seg063:0132↑o
                 pop     es
                 pop     ax
                 jmp     cs:dword_3147A
+sub_315DD       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
 
 sub_31609       proc near               ; CODE XREF: seg063:00B7↑p
-                                        ; seg063:01C1↑p
+                                        ; sub_315DD+4↑p
                 push    bx
                 push    dx
                 mov     bx, 158h
@@ -125905,7 +126004,7 @@ off_3C978       dd thunk_debug_info     ; DATA XREF: seg008:0060↑r
                 db    0
                 dd thunk_sub_6CDF6
                 align 4
-                dd loc_15488
+                dd sub_15488
                 db    0
                 db    0
                 dd thunk_sub_6F7E9
@@ -131209,7 +131308,7 @@ off_3E236       dd GatewayParser_speakHandler ; DATA XREF: main+38A↑r
                 db    0
                 db  0Fh
                 db    0
-                dd loc_10750
+                dd sub_10750
                 db 0B1h
                 db    1
                 db    1
@@ -135084,7 +135183,7 @@ seg087          segment byte public 'UNK' use16
                 dd thunk_sub_B4C6A
                 dd thunk_sub_B4FB7
                 dd thunk_sub_A669D
-                dd loc_155FF
+                dd sub_155FF
                 dd thunk_sub_AE989
                 dd thunk_sub_8C282
                 dd thunk_sub_8C30C
@@ -256218,614 +256317,306 @@ unk_69F13       db 0B8h                 ; CODE XREF: thunk_0x69f13+3↑J
                 db    1
                 db    0
                 db 0CBh
-                db  55h ; U
-                db  8Bh
-                db 0ECh
-                db  83h
-                db 0ECh
-                db  0Ch
-                db  8Eh
-                db    6
-                db 0D0h
-                db  93h
-                db  26h ; &
-                db 0A1h
-                db  50h ; P
-                db  3Ch ; <
-                db  0Bh
-                db 0C0h
-                db  75h ; u
-                db  21h ; !
-                db  8Eh
-                db    6
-                db 0D2h
-                db  93h
-                db  26h ; &
-                db 0A1h
-                db  4Ch ; L
-                db  8Ch
-                db  2Bh ; +
-                db 0D2h
-                db 0B9h
-                db 0E0h
-                db    1
-                db 0F7h
-                db 0F1h
-                db  40h ; @
-                db  50h ; P
-                db 0B8h
-                db  29h ; )
-                db    0
-                db 0BAh
-                db    0
-                db 0F0h
-                db  52h ; R
-                db  50h ; P
-                db  9Ah
-                db  69h ; i
-                db  10h
-                db  9Ch ; SEG16 SEGDEF [seg045,0]
-                db  28h ; (
-                db  83h
-                db 0C4h
-                db    6
-                db  8Eh
-                db    6
-                db 0D4h
-                db  93h
-                db  26h ; &
-                db 0FFh
-                db  36h ; 6
-                db 0DEh
-                db  38h ; 8
-                db  8Eh
-                db    6
-                db 0D6h
-                db  93h
-                db  26h ; &
-                db 0FFh
-                db  36h ; 6
-                db  58h ; X
-                db  3Ch ; <
-                db 0B8h
-                db  2Ah ; *
-                db    0
-                db 0BAh
-                db    0
-                db 0F0h
-                db  52h ; R
-                db  50h ; P
-                db  9Ah
-                db  69h ; i
-                db  10h
-                db  9Ch ; SEG16 SEGDEF [seg045,0]
-                db  28h ; (
-                db  83h
-                db 0C4h
-                db    8
-                db  8Eh
-                db    6
-                db 0D8h
-                db  93h
-                db  26h ; &
-                db 0FFh
-                db  36h ; 6
-                db  2Ch ; ,
-                db  74h ; t
-                db  26h ; &
-                db 0FFh
-                db  36h ; 6
-                db  2Ah ; *
-                db  74h ; t
-                db  9Ah
-                db  3Fh ; ?
-                db    6
-                db    0 ; SEG16 SEGDEF [seg000,0]
-                db  10h
-                db  83h
-                db 0C4h
-                db    4
-                db  52h ; R
-                db  50h ; P
-                db 0B8h
-                db  2Bh ; +
-                db    0
-                db 0BAh
-                db    0
-                db 0F0h
-                db  52h ; R
-                db  50h ; P
-                db  9Ah
-                db  69h ; i
-                db  10h
-                db  9Ch ; SEG16 SEGDEF [seg045,0]
-                db  28h ; (
-                db  83h
-                db 0C4h
-                db    8
-                db 0B8h
-                db    2
-                db    0
-                db  50h ; P
-                db 0B8h
-                db  33h ; 3
-                db    1
-                db  50h ; P
-                db  9Ah
-                db 0A6h
-                db    3
-                db  57h ; W SEG16 SEGDEF [seg001,0]
-                db  11h
-                db  83h
-                db 0C4h
-                db    4
-                db  0Bh
-                db 0C0h
-                db  74h ; t
-                db    5
-                db 0B8h
-                db  2Ch ; ,
-                db    0
-                db 0EBh
-                db  17h
-                db 0B8h
-                db    2
-                db    0
-                db  50h ; P
-                db 0B8h
-                db  32h ; 2
-                db    1
-                db  50h ; P
-                db  9Ah
-                db 0A6h
-                db    3
-                db  57h ; W SEG16 SEGDEF [seg001,0]
-                db  11h
-                db  83h
-                db 0C4h
-                db    4
-                db  0Bh
-                db 0C0h
-                db  74h ; t
-                db  10h
-                db 0B8h
-                db  2Dh ; -
-                db    0
-                db 0BAh
-                db    0
-                db 0F0h
-                db  52h ; R
-                db  50h ; P
-                db  9Ah
-                db  69h ; i
-                db  10h
-                db  9Ch ; SEG16 SEGDEF [seg045,0]
-                db  28h ; (
-                db  83h
-                db 0C4h
-                db    4
-                db  8Eh
-                db    6
-                db 0DAh
-                db  93h
-                db  26h ; &
-                db  83h
-                db  3Eh ; >
-                db    2
-                db  6Eh ; n
-                db    0
-                db  74h ; t
-                db  31h ; 1
-                db  26h ; &
-                db  83h
-                db  3Eh ; >
-                db    2
-                db  6Eh ; n
-                db    1
-                db  75h ; u
-                db    5
-                db 0B8h
-                db  46h ; F
-                db  45h ; E
-                db 0EBh
-                db    3
-                db 0B8h
-                db  47h ; G
-                db  45h ; E
-                db  1Eh
-                db  50h ; P
-                db  26h ; &
-                db 0FFh
-                db  36h ; 6
-                db    2
-                db  6Eh ; n
-                db  9Ah
-                db 0DDh
-                db  42h ; B
-                db 0F4h ; SEG16 SEGDEF [seg062,0]
-                db  2Ch ; ,
-                db  83h
-                db 0C4h
-                db    2
-                db  52h ; R
-                db  50h ; P
-                db 0B8h
-                db  2Eh ; .
-                db    0
-                db 0BAh
-                db    0
-                db 0F0h
-                db  52h ; R
-                db  50h ; P
-                db  9Ah
-                db  69h ; i
-                db  10h
-                db  9Ch ; SEG16 SEGDEF [seg045,0]
-                db  28h ; (
-                db  83h
-                db 0C4h
-                db  0Ch
-                db  8Eh
-                db    6
-                db 0DCh
-                db  93h
-                db  26h ; &
-                db  80h
-                db  3Eh ; >
-                db  69h ; i
-                db  70h ; p
-                db    0
-                db  75h ; u
-                db    3
-                db 0E9h
-                db  4Ah ; J
-                db    1
-                db 0C7h
-                db  46h ; F
-                db 0FEh
-                db    0
-                db    0
-                db 0C7h
-                db  46h ; F
-                db 0FCh
-                db    0
-                db    0
-                db 0B8h
-                db    3
-                db    0
-                db 0F7h
-                db  6Eh ; n
-                db 0FCh
-                db  8Bh
-                db 0D8h
-                db  80h
-                db 0BFh
-                db 0B6h
-                db 0BCh
-                db    0
-                db  74h ; t
-                db    3
-                db 0FFh
-                db  46h ; F
-                db 0FEh
-                db 0FFh
-                db  46h ; F
-                db 0FCh
-                db  83h
-                db  7Eh ; ~
-                db 0FCh
-                db    4
-                db  7Ch ; |
-                db 0E5h
-                db  83h
-                db  7Eh ; ~
-                db 0FEh
-                db    4
-                db  75h ; u
-                db  0Bh
-                db 0B8h
-                db  49h ; I
-                db  45h ; E
-                db  89h
-                db  46h ; F
-                db 0F4h
-                db  8Ch
-                db  5Eh ; ^
-                db 0F6h
-                db 0EBh
-                db  1Ch
-                db  83h
-                db  7Eh ; ~
-                db 0FEh
-                db    0
-                db  74h ; t
-                db  0Dh
-                db 0FFh
-                db  76h ; v
-                db 0FEh
-                db  9Ah
-                db 0DDh
-                db  42h ; B
-                db 0F4h ; SEG16 SEGDEF [seg062,0]
-                db  2Ch ; ,
-                db  83h
-                db 0C4h
-                db    2
-                db 0EBh
-                db  0Bh
-                db 0B8h
-                db  52h ; R
-                db  45h ; E
-                db  89h
-                db  46h ; F
-                db 0F8h
-                db  8Ch
-                db  5Eh ; ^
-                db 0FAh
-                db  8Ch
-                db 0DAh
-                db  52h ; R
-                db  50h ; P
-                db 0B8h
-                db  2Fh ; /
-                db    0
-                db 0BAh
-                db    0
-                db 0F0h
-                db  52h ; R
-                db  50h ; P
-                db  9Ah
-                db  69h ; i
-                db  10h
-                db  9Ch ; SEG16 SEGDEF [seg045,0]
-                db  28h ; (
-                db  83h
-                db 0C4h
-                db    8
-                db  80h
-                db  3Eh ; >
-                db 0C2h
-                db 0BCh
-                db    0
-                db  74h ; t
-                db  10h
-                db 0B8h
-                db  30h ; 0
-                db    0
-                db 0BAh
-                db    0
-                db 0F0h
-                db  52h ; R
-                db  50h ; P
-                db  9Ah
-                db  69h ; i
-                db  10h
-                db  9Ch ; SEG16 SEGDEF [seg045,0]
-                db  28h ; (
-                db  83h
-                db 0C4h
-                db    4
-                db 0B8h
-                db  2Eh ; .
-                db    0
-                db  50h ; P
-                db  9Ah
-                db  50h ; P
-                db  10h
-                db  9Ch ; SEG16 SEGDEF [seg045,0]
-                db  28h ; (
-                db  83h
-                db 0C4h
-                db    2
-                db 0B8h
-                db  60h ; `
-                db    0
-                db  50h ; P
-                db  9Ah
-                db  14h
-                db    1
-                db 0E3h ; SEG16 SEGDEF [seg003,0]
-                db  12h
-                db  83h
-                db 0C4h
-                db    2
-                db  0Bh
-                db 0C0h
-                db  75h ; u
-                db    3
-                db 0E9h
-                db 0AEh
-                db    0
-                db 0B8h
-                db  57h ; W
-                db  45h ; E
-                db  1Eh
-                db  50h ; P
-                db  9Ah
-                db  69h ; i
-                db  10h
-                db  9Ch ; SEG16 SEGDEF [seg045,0]
-                db  28h ; (
-                db  83h
-                db 0C4h
-                db    4
-                db 0B8h
-                db  60h ; `
-                db    0
-                db  50h ; P
-                db  9Ah
-                db  51h ; Q
-                db    1
-                db 0E3h ; SEG16 SEGDEF [seg003,0]
-                db  12h
-                db  83h
-                db 0C4h
-                db    2
-                db  89h
-                db  46h ; F
-                db 0FEh
-                db  99h
-                db 0B9h
-                db  3Ch ; <
-                db    0
-                db 0F7h
-                db 0F9h
-                db  89h
-                db  46h ; F
-                db 0FCh
-                db  0Bh
-                db 0C0h
-                db  74h ; t
-                db  29h ; )
-                db  3Dh ; =
-                db    1
-                db    0
-                db  75h ; u
-                db    5
-                db 0B8h
-                db  62h ; b
-                db  45h ; E
-                db 0EBh
-                db    3
-                db 0B8h
-                db  63h ; c
-                db  45h ; E
-                db  1Eh
-                db  50h ; P
-                db 0FFh
-                db  76h ; v
-                db 0FCh
-                db  9Ah
-                db 0DDh
-                db  42h ; B
-                db 0F4h ; SEG16 SEGDEF [seg062,0]
-                db  2Ch ; ,
-                db  83h
-                db 0C4h
-                db    2
-                db  52h ; R
-                db  50h ; P
-                db 0B8h
-                db  65h ; e
-                db  45h ; E
-                db  1Eh
-                db  50h ; P
-                db  9Ah
-                db  69h ; i
-                db  10h
-                db  9Ch ; SEG16 SEGDEF [seg045,0]
-                db  28h ; (
-                db  83h
-                db 0C4h
-                db  0Ch
-                db  8Bh
-                db  46h ; F
-                db 0FEh
-                db  99h
-                db 0B9h
-                db  3Ch ; <
-                db    0
-                db 0F7h
-                db 0F9h
-                db  89h
-                db  56h ; V
-                db 0FCh
-                db  0Bh
-                db 0D2h
-                db  74h ; t
-                db  3Ch ; <
-                db  39h ; 9
-                db  4Eh ; N
-                db 0FEh
-                db  7Eh ; ~
-                db  0Dh
-                db 0B8h
-                db  6Fh ; o
-                db  45h ; E
-                db  1Eh
-                db  50h ; P
-                db  9Ah
-                db  69h ; i
-                db  10h
-                db  9Ch ; SEG16 SEGDEF [seg045,0]
-                db  28h ; (
-                db  83h
-                db 0C4h
-                db    4
-                db  83h
-                db  7Eh ; ~
-                db 0FCh
-                db    1
-                db  75h ; u
-                db    5
-                db 0B8h
-                db  75h ; u
-                db  45h ; E
-                db 0EBh
-                db    3
-                db 0B8h
-                db  76h ; v
-                db  45h ; E
-                db  1Eh
-                db  50h ; P
-                db 0FFh
-                db  76h ; v
-                db 0FCh
-                db  9Ah
-                db 0DDh
-                db  42h ; B
-                db 0F4h ; SEG16 SEGDEF [seg062,0]
-                db  2Ch ; ,
-                db  83h
-                db 0C4h
-                db    2
-                db  52h ; R
-                db  50h ; P
-                db 0B8h
-                db  78h ; x
-                db  45h ; E
-                db  1Eh
-                db  50h ; P
-                db  9Ah
-                db  69h ; i
-                db  10h
-                db  9Ch ; SEG16 SEGDEF [seg045,0]
-                db  28h ; (
-                db  83h
-                db 0C4h
-                db  0Ch
-                db 0B8h
-                db  31h ; 1
-                db    0
-                db 0BAh
-                db    0
-                db 0F0h
-                db  52h ; R
-                db  50h ; P
-                db  9Ah
-                db  69h ; i
-                db  10h
-                db  9Ch ; SEG16 SEGDEF [seg045,0]
-                db  28h ; (
-                db  83h
-                db 0C4h
-                db    4
-                db 0B8h
-                db  0Ah
-                db    0
-                db  50h ; P
-                db  9Ah
-                db  50h ; P
-                db  10h
-                db  9Ch ; SEG16 SEGDEF [seg045,0]
-                db  28h ; (
-                db 0B8h
-                db    1
-                db    0
-                db  8Bh
-                db 0E5h
-                db  5Dh ; ]
-                db 0CBh
+
+; =============== S U B R O U T I N E =======================================
+
+; Attributes: bp-based frame
+
+sub_69F33       proc far
+
+var_C           = word ptr -0Ch
+var_A           = word ptr -0Ah
+var_8           = word ptr -8
+var_6           = word ptr -6
+var_4           = word ptr -4
+var_2           = word ptr -2
+
+                push    bp
+                mov     bp, sp
+                sub     sp, 0Ch
+                mov     es, seg_D12F0
+                assume es:dseg
+                mov     ax, es:word_CBB70
+                or      ax, ax
+                jnz     short loc_69F66
+                mov     es, seg_D12F2
+                assume es:seg126
+                mov     ax, es:_gameTicks
+                sub     dx, dx
+                mov     cx, 1E0h
+                div     cx
+                inc     ax
+                push    ax
+                mov     ax, 29h ; ')'
+                mov     dx, 0F000h
+                push    dx
+                push    ax
+                call    TextWindow_add
+                add     sp, 6
+
+loc_69F66:                              ; CODE XREF: sub_69F33+10↑j
+                mov     es, seg_D12F4
+                assume es:dseg
+                push    es:_turnCount
+                mov     es, seg_D12F6
+                push    es:_score
+                mov     ax, 2Ah ; '*'
+                mov     dx, 0F000h
+                push    dx
+                push    ax
+                call    TextWindow_add
+                add     sp, 8
+                mov     es, seg_D12F8
+                push    es:_playerCreditsHi
+                push    es:_playerCreditsLo
+                call    format_long_decimal
+                add     sp, 4
+                push    dx
+                push    ax
+                mov     ax, 2Bh ; '+'
+                mov     dx, 0F000h
+                push    dx
+                push    ax
+                call    TextWindow_add
+                add     sp, 8
+                mov     ax, 2
+                push    ax
+                mov     ax, 133h
+                push    ax
+                call    Logics_getBit
+                add     sp, 4
+                or      ax, ax
+                jz      short loc_69FC9
+                mov     ax, 2Ch ; ','
+                jmp     short loc_69FE0
+; ---------------------------------------------------------------------------
+
+loc_69FC9:                              ; CODE XREF: sub_69F33+8F↑j
+                mov     ax, 2
+                push    ax
+                mov     ax, 132h
+                push    ax
+                call    Logics_getBit
+                add     sp, 4
+                or      ax, ax
+                jz      short loc_69FED
+                mov     ax, 2Dh ; '-'
+
+loc_69FE0:                              ; CODE XREF: sub_69F33+94↑j
+                mov     dx, 0F000h
+                push    dx
+                push    ax
+                call    TextWindow_add
+                add     sp, 4
+
+loc_69FED:                              ; CODE XREF: sub_69F33+A8↑j
+                mov     es, seg_D12FA
+                cmp     es:word_CED22, 0
+                jz      short loc_6A02A
+                cmp     es:word_CED22, 1
+                jnz     short loc_6A006
+                mov     ax, 4546h
+                jmp     short loc_6A009
+; ---------------------------------------------------------------------------
+
+loc_6A006:                              ; CODE XREF: sub_69F33+CC↑j
+                mov     ax, 4547h
+
+loc_6A009:                              ; CODE XREF: sub_69F33+D1↑j
+                push    ds
+                push    ax
+                push    es:word_CED22
+                call    thunk_sub_651B3
+                add     sp, 2
+                push    dx
+                push    ax
+                mov     ax, 2Eh ; '.'
+                mov     dx, 0F000h
+                push    dx
+                push    ax
+                call    TextWindow_add
+                add     sp, 0Ch
+
+loc_6A02A:                              ; CODE XREF: sub_69F33+C4↑j
+                mov     es, seg_D12FC
+                cmp     es:byte_CEF89, 0
+                jnz     short loc_6A039
+                jmp     loc_6A183
+; ---------------------------------------------------------------------------
+
+loc_6A039:                              ; CODE XREF: sub_69F33+101↑j
+                mov     [bp+var_2], 0
+                mov     [bp+var_4], 0
+
+loc_6A043:                              ; CODE XREF: sub_69F33+129↓j
+                mov     ax, 3
+                imul    [bp+var_4]
+                mov     bx, ax
+                cmp     byte ptr [bx-434Ah], 0
+                jz      short loc_6A055
+                inc     [bp+var_2]
+
+loc_6A055:                              ; CODE XREF: sub_69F33+11D↑j
+                inc     [bp+var_4]
+                cmp     [bp+var_4], 4
+                jl      short loc_6A043
+                cmp     [bp+var_2], 4
+                jnz     short loc_6A06F
+                mov     ax, 4549h
+                mov     [bp+var_C], ax
+                mov     [bp+var_A], ds
+                jmp     short loc_6A08B
+; ---------------------------------------------------------------------------
+
+loc_6A06F:                              ; CODE XREF: sub_69F33+12F↑j
+                cmp     [bp+var_2], 0
+                jz      short loc_6A082
+                push    [bp+var_2]
+                call    thunk_sub_651B3
+                add     sp, 2
+                jmp     short loc_6A08D
+; ---------------------------------------------------------------------------
+
+loc_6A082:                              ; CODE XREF: sub_69F33+140↑j
+                mov     ax, 4552h
+                mov     [bp+var_8], ax
+                mov     [bp+var_6], ds
+
+loc_6A08B:                              ; CODE XREF: sub_69F33+13A↑j
+                mov     dx, ds
+
+loc_6A08D:                              ; CODE XREF: sub_69F33+14D↑j
+                push    dx
+                push    ax
+                mov     ax, 2Fh ; '/'
+                mov     dx, 0F000h
+                push    dx
+                push    ax
+                call    TextWindow_add
+                add     sp, 8
+                cmp     byte_D3BE2, 0
+                jz      short loc_6A0B6
+                mov     ax, 30h ; '0'
+                mov     dx, 0F000h
+                push    dx
+                push    ax
+                call    TextWindow_add
+                add     sp, 4
+
+loc_6A0B6:                              ; CODE XREF: sub_69F33+171↑j
+                mov     ax, 2Eh ; '.'
+                push    ax
+                call    TextWindow_addChar
+                add     sp, 2
+                mov     ax, 60h ; '`'
+                push    ax
+                call    Queue_exists
+                add     sp, 2
+                or      ax, ax
+                jnz     short loc_6A0D5
+                jmp     loc_6A183
+; ---------------------------------------------------------------------------
+
+loc_6A0D5:                              ; CODE XREF: sub_69F33+19D↑j
+                mov     ax, 4557h
+                push    ds
+                push    ax
+                call    TextWindow_add
+                add     sp, 4
+                mov     ax, 60h ; '`'
+                push    ax
+                call    Queue_find
+                add     sp, 2
+                mov     [bp+var_2], ax
+                cwd
+                mov     cx, 3Ch ; '<'
+                idiv    cx
+                mov     [bp+var_4], ax
+                or      ax, ax
+                jz      short loc_6A127
+                cmp     ax, 1
+                jnz     short loc_6A108
+                mov     ax, 4562h
+                jmp     short loc_6A10B
+; ---------------------------------------------------------------------------
+
+loc_6A108:                              ; CODE XREF: sub_69F33+1CE↑j
+                mov     ax, 4563h
+
+loc_6A10B:                              ; CODE XREF: sub_69F33+1D3↑j
+                push    ds
+                push    ax
+                push    [bp+var_4]
+                call    thunk_sub_651B3
+                add     sp, 2
+                push    dx
+                push    ax
+                mov     ax, 4565h
+                push    ds
+                push    ax
+                call    TextWindow_add
+                add     sp, 0Ch
+
+loc_6A127:                              ; CODE XREF: sub_69F33+1C9↑j
+                mov     ax, [bp+var_2]
+                cwd
+                mov     cx, 3Ch ; '<'
+                idiv    cx
+                mov     [bp+var_4], dx
+                or      dx, dx
+                jz      short loc_6A173
+                cmp     [bp+var_2], cx
+                jle     short loc_6A149
+                mov     ax, 456Fh
+                push    ds
+                push    ax
+                call    TextWindow_add
+                add     sp, 4
+
+loc_6A149:                              ; CODE XREF: sub_69F33+207↑j
+                cmp     [bp+var_4], 1
+                jnz     short loc_6A154
+                mov     ax, 4575h
+                jmp     short loc_6A157
+; ---------------------------------------------------------------------------
+
+loc_6A154:                              ; CODE XREF: sub_69F33+21A↑j
+                mov     ax, 4576h
+
+loc_6A157:                              ; CODE XREF: sub_69F33+21F↑j
+                push    ds
+                push    ax
+                push    [bp+var_4]
+                call    thunk_sub_651B3
+                add     sp, 2
+                push    dx
+                push    ax
+                mov     ax, 4578h
+                push    ds
+                push    ax
+                call    TextWindow_add
+                add     sp, 0Ch
+
+loc_6A173:                              ; CODE XREF: sub_69F33+202↑j
+                mov     ax, 31h ; '1'
+                mov     dx, 0F000h
+                push    dx
+                push    ax
+                call    TextWindow_add
+                add     sp, 4
+
+loc_6A183:                              ; CODE XREF: sub_69F33+103↑j
+                                        ; sub_69F33+19F↑j
+                mov     ax, 0Ah
+                push    ax
+                call    TextWindow_addChar
+                mov     ax, 1
+                mov     sp, bp
+                pop     bp
+                retf
+sub_69F33       endp
+
+; ---------------------------------------------------------------------------
                 db 0B8h
                 db  38h ; 8
                 db    3
@@ -281905,9 +281696,11 @@ loc_75E04:                              ; CODE XREF: sub_75AE0+286↑j
                 retf
 sub_75AE0       endp
 
-; ---------------------------------------------------------------------------
 
-loc_75E0A:                              ; DATA XREF: seg164:0026↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_75E0A       proc far                ; DATA XREF: seg164:0026↓o
                 mov     es, seg_D1444
                 mov     ax, 3
                 imul    es:word_CBB70
@@ -281915,9 +281708,13 @@ loc_75E0A:                              ; DATA XREF: seg164:0026↓o
                 mov     al, [bx-434Bh]
                 sub     ah, ah
                 retf
-; ---------------------------------------------------------------------------
+sub_75E0A       endp
 
-loc_75E1F:                              ; DATA XREF: seg164:0034↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_75E1F       proc far                ; DATA XREF: seg164:0034↓o
                 mov     es, seg_D1444
                 mov     ax, 3
                 imul    es:word_CBB70
@@ -281925,6 +281722,8 @@ loc_75E1F:                              ; DATA XREF: seg164:0034↓o
                 mov     al, [bx-434Ch]
                 sub     ah, ah
                 retf
+sub_75E1F       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -283391,7 +283190,7 @@ seg164          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_75E0A
+                dd sub_75E0A
                 db 0C5h
                 db    0
                 db  90h
@@ -283402,7 +283201,7 @@ seg164          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_75E1F
+                dd sub_75E1F
                 align 10h
 seg164          ends
 
@@ -288744,8 +288543,8 @@ sub_78570       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_78BC7       proc far                ; CODE XREF: seg170:0665↓p
-                                        ; seg170:0687↓p ...
+sub_78BC7       proc far                ; CODE XREF: sub_78BD4+1↓p
+                                        ; sub_78BE2+15↓p ...
                 mov     ax, 0Ch
                 push    ax
                 call    Queue_exists
@@ -288753,9 +288552,11 @@ sub_78BC7       proc far                ; CODE XREF: seg170:0665↓p
                 retf
 sub_78BC7       endp
 
-; ---------------------------------------------------------------------------
 
-loc_78BD4:                              ; DATA XREF: seg171:0018↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_78BD4       proc far                ; DATA XREF: seg171:0018↓o
                 push    cs
                 call    near ptr sub_78BC7
                 mov     cx, ax
@@ -288763,9 +288564,13 @@ loc_78BD4:                              ; DATA XREF: seg171:0018↓o
                 sbb     ax, ax
                 neg     ax
                 retf
-; ---------------------------------------------------------------------------
+sub_78BD4       endp
 
-loc_78BE2:                              ; DATA XREF: seg171:0034↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_78BE2       proc far                ; DATA XREF: seg171:0034↓o
                 mov     ax, 9Dh
                 push    ax
                 mov     ax, 0A7h
@@ -288782,15 +288587,19 @@ loc_78BE2:                              ; DATA XREF: seg171:0034↓o
                 jmp     short locret_78C05
 ; ---------------------------------------------------------------------------
 
-loc_78C03:                              ; CODE XREF: seg170:0684↑j
-                                        ; seg170:068C↑j
+loc_78C03:                              ; CODE XREF: sub_78BE2+12↑j
+                                        ; sub_78BE2+1A↑j
                 sub     ax, ax
 
-locret_78C05:                           ; CODE XREF: seg170:0691↑j
+locret_78C05:                           ; CODE XREF: sub_78BE2+1F↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_78BE2       endp
 
-loc_78C06:                              ; DATA XREF: seg171:0042↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_78C06       proc far                ; DATA XREF: seg171:0042↓o
                 mov     ax, 9Dh
                 push    ax
                 mov     ax, 0A7h
@@ -288807,17 +288616,19 @@ loc_78C06:                              ; DATA XREF: seg171:0042↓o
                 jmp     short locret_78C29
 ; ---------------------------------------------------------------------------
 
-loc_78C27:                              ; CODE XREF: seg170:06A8↑j
-                                        ; seg170:06B0↑j
+loc_78C27:                              ; CODE XREF: sub_78C06+12↑j
+                                        ; sub_78C06+1A↑j
                 sub     ax, ax
 
-locret_78C29:                           ; CODE XREF: seg170:06B5↑j
+locret_78C29:                           ; CODE XREF: sub_78C06+1F↑j
                 retf
+sub_78C06       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_78C2A       proc far                ; CODE XREF: seg170:06EB↓p
+sub_78C2A       proc far                ; CODE XREF: sub_78C5A+1↓p
                                         ; DATA XREF: seg171:007E↓o ...
                 mov     ax, 95h
                 push    ax
@@ -288847,9 +288658,11 @@ locret_78C59:                           ; CODE XREF: sub_78C2A+2B↑j
                 retf
 sub_78C2A       endp
 
-; ---------------------------------------------------------------------------
 
-loc_78C5A:                              ; DATA XREF: seg171:009C↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_78C5A       proc far                ; DATA XREF: seg171:009C↓o
                                         ; seg171:00A6↓o ...
                 push    cs
                 call    near ptr sub_78C2A
@@ -288858,6 +288671,8 @@ loc_78C5A:                              ; DATA XREF: seg171:009C↓o
                 sbb     ax, ax
                 neg     ax
                 retf
+sub_78C5A       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -289323,9 +289138,11 @@ loc_78FD1:                              ; CODE XREF: sub_78C68+44↑j
                 retf
 sub_78C68       endp
 
-; ---------------------------------------------------------------------------
 
-loc_78FD6:                              ; DATA XREF: seg171:00F4↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_78FD6       proc far                ; DATA XREF: seg171:00F4↓o
                 mov     es, seg_D14AA
                 assume es:dseg
                 cmp     es:word_CCE4A, 1
@@ -289333,19 +289150,23 @@ loc_78FD6:                              ; DATA XREF: seg171:00F4↓o
                 cmp     es:word_CCE4A, 2
                 jnz     short loc_78FEF
 
-loc_78FEA:                              ; CODE XREF: seg170:0A70↑j
+loc_78FEA:                              ; CODE XREF: sub_78FD6+A↑j
                 mov     ax, 1
                 jmp     short locret_78FF1
 ; ---------------------------------------------------------------------------
 
-loc_78FEF:                              ; CODE XREF: seg170:0A78↑j
+loc_78FEF:                              ; CODE XREF: sub_78FD6+12↑j
                 sub     ax, ax
 
-locret_78FF1:                           ; CODE XREF: seg170:0A7D↑j
+locret_78FF1:                           ; CODE XREF: sub_78FD6+17↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_78FD6       endp
 
-loc_78FF2:                              ; DATA XREF: seg171:0102↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_78FF2       proc far                ; DATA XREF: seg171:0102↓o
                 mov     es, seg_D14AA
                 cmp     es:word_CCE4A, 3
                 jnz     short loc_79003
@@ -289353,14 +289174,18 @@ loc_78FF2:                              ; DATA XREF: seg171:0102↓o
                 jmp     short locret_79005
 ; ---------------------------------------------------------------------------
 
-loc_79003:                              ; CODE XREF: seg170:0A8C↑j
+loc_79003:                              ; CODE XREF: sub_78FF2+A↑j
                 sub     ax, ax
 
-locret_79005:                           ; CODE XREF: seg170:0A91↑j
+locret_79005:                           ; CODE XREF: sub_78FF2+F↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_78FF2       endp
 
-loc_79006:                              ; DATA XREF: seg171:0110↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_79006       proc far                ; DATA XREF: seg171:0110↓o
                 mov     es, seg_D14AA
                 cmp     es:word_CCE4A, 4
                 jnz     short loc_79017
@@ -289368,22 +289193,30 @@ loc_79006:                              ; DATA XREF: seg171:0110↓o
                 jmp     short locret_79019
 ; ---------------------------------------------------------------------------
 
-loc_79017:                              ; CODE XREF: seg170:0AA0↑j
+loc_79017:                              ; CODE XREF: sub_79006+A↑j
                 sub     ax, ax
 
-locret_79019:                           ; CODE XREF: seg170:0AA5↑j
+locret_79019:                           ; CODE XREF: sub_79006+F↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_79006       endp
 
-loc_7901A:                              ; DATA XREF: seg171:0124↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_7901A       proc far                ; DATA XREF: seg171:0124↓o
                 mov     es, seg_D14AA
                 cmp     es:word_CCE4A, 1
                 sbb     ax, ax
                 inc     ax
                 retf
-; ---------------------------------------------------------------------------
+sub_7901A       endp
 
-loc_79028:                              ; DATA XREF: seg171:012E↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_79028       proc far                ; DATA XREF: seg171:012E↓o
                                         ; seg171:0138↓o ...
                 mov     es, seg_D14AA
                 cmp     es:word_CCE4A, 1
@@ -289392,14 +289225,18 @@ loc_79028:                              ; DATA XREF: seg171:012E↓o
                 jmp     short locret_7903B
 ; ---------------------------------------------------------------------------
 
-loc_79039:                              ; CODE XREF: seg170:0AC2↑j
+loc_79039:                              ; CODE XREF: sub_79028+A↑j
                 sub     ax, ax
 
-locret_7903B:                           ; CODE XREF: seg170:0AC7↑j
+locret_7903B:                           ; CODE XREF: sub_79028+F↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_79028       endp
 
-loc_7903C:                              ; DATA XREF: seg171:014C↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_7903C       proc far                ; DATA XREF: seg171:014C↓o
                                         ; seg171:0156↓o ...
                 mov     es, seg_D14AA
                 cmp     es:word_CCE4A, 2
@@ -289408,14 +289245,18 @@ loc_7903C:                              ; DATA XREF: seg171:014C↓o
                 jmp     short locret_7904F
 ; ---------------------------------------------------------------------------
 
-loc_7904D:                              ; CODE XREF: seg170:0AD6↑j
+loc_7904D:                              ; CODE XREF: sub_7903C+A↑j
                 sub     ax, ax
 
-locret_7904F:                           ; CODE XREF: seg170:0ADB↑j
+locret_7904F:                           ; CODE XREF: sub_7903C+F↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_7903C       endp
 
-loc_79050:                              ; DATA XREF: seg171:016A↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_79050       proc far                ; DATA XREF: seg171:016A↓o
                                         ; seg171:0174↓o ...
                 mov     es, seg_D14AA
                 cmp     es:word_CCE4A, 3
@@ -289424,11 +289265,13 @@ loc_79050:                              ; DATA XREF: seg171:016A↓o
                 jmp     short locret_79063
 ; ---------------------------------------------------------------------------
 
-loc_79061:                              ; CODE XREF: seg170:0AEA↑j
+loc_79061:                              ; CODE XREF: sub_79050+A↑j
                 sub     ax, ax
 
-locret_79063:                           ; CODE XREF: seg170:0AEF↑j
+locret_79063:                           ; CODE XREF: sub_79050+F↑j
                 retf
+sub_79050       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -293164,7 +293007,7 @@ seg171          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_78BD4
+                dd sub_78BD4
                 db  9Dh
                 db    0
                 db  8Eh
@@ -293186,7 +293029,7 @@ seg171          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_78BE2
+                dd sub_78BE2
                 db  9Dh
                 db    0
                 db  8Eh
@@ -293197,7 +293040,7 @@ seg171          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_78C06
+                dd sub_78C06
                 db 0A1h
                 db    0
                 db  8Eh
@@ -293275,21 +293118,21 @@ seg171          segment byte public 'UNK' use16
                 db    0
                 db  12h
                 db    0
-                dd loc_78C5A
+                dd sub_78C5A
                 db  9Dh
                 db    0
                 db  8Eh
                 db    0
                 db  13h
                 db    0
-                dd loc_78C5A
+                dd sub_78C5A
                 db  9Dh
                 db    0
                 db  8Eh
                 db    0
                 db  14h
                 db    0
-                dd loc_78C5A
+                dd sub_78C5A
                 db 0A7h
                 db    0
                 db  9Dh
@@ -293310,14 +293153,14 @@ seg171          segment byte public 'UNK' use16
                 db    0
                 db  15h
                 db    0
-                dd loc_78C5A
+                dd sub_78C5A
                 db 0A7h
                 db    0
                 db  9Dh
                 db    0
                 db  16h
                 db    0
-                dd loc_78C5A
+                dd sub_78C5A
                 db 0A1h
                 db    0
                 db  95h
@@ -293342,7 +293185,7 @@ seg171          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_78FD6
+                dd sub_78FD6
                 db 0BBh
                 db    0
                 db    0
@@ -293353,7 +293196,7 @@ seg171          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_78FF2
+                dd sub_78FF2
                 db 0BBh
                 db    0
                 db    0
@@ -293364,7 +293207,7 @@ seg171          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_79006
+                dd sub_79006
                 db 0A1h
                 db    0
                 db  95h
@@ -293381,77 +293224,77 @@ seg171          segment byte public 'UNK' use16
                 db    0
                 db  10h
                 db    0
-                dd loc_7901A
+                dd sub_7901A
                 db 0BBh
                 db    0
                 db    0
                 db    0
                 db  11h
                 db    0
-                dd loc_79028
+                dd sub_79028
                 db 0BBh
                 db    0
                 db    0
                 db    0
                 db  12h
                 db    0
-                dd loc_79028
+                dd sub_79028
                 db 0BBh
                 db    0
                 db    0
                 db    0
                 db  13h
                 db    0
-                dd loc_79028
+                dd sub_79028
                 db 0BBh
                 db    0
                 db    0
                 db    0
                 db  14h
                 db    0
-                dd loc_7903C
+                dd sub_7903C
                 db 0BBh
                 db    0
                 db    0
                 db    0
                 db  15h
                 db    0
-                dd loc_7903C
+                dd sub_7903C
                 db 0BBh
                 db    0
                 db    0
                 db    0
                 db  16h
                 db    0
-                dd loc_7903C
+                dd sub_7903C
                 db 0BBh
                 db    0
                 db    0
                 db    0
                 db  17h
                 db    0
-                dd loc_79050
+                dd sub_79050
                 db 0BBh
                 db    0
                 db    0
                 db    0
                 db  18h
                 db    0
-                dd loc_79050
+                dd sub_79050
                 db 0BBh
                 db    0
                 db    0
                 db    0
                 db  19h
                 db    0
-                dd loc_79050
+                dd sub_79050
                 db 0BBh
                 db    0
                 db    0
                 db    0
                 db  1Ah
                 db    0
-                dd loc_79050
+                dd sub_79050
                 db  8Fh
                 db    0
                 db    5
@@ -299968,9 +299811,11 @@ loc_7DF6F:                              ; CODE XREF: sub_7DC6F+2A↑j
                 retf
 sub_7DC6F       endp
 
-; ---------------------------------------------------------------------------
 
-loc_7DF71:                              ; DATA XREF: seg175:0018↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_7DF71       proc far                ; DATA XREF: seg175:0018↓o
                 mov     ax, 98h
                 push    ax
                 mov     ax, 0A2h
@@ -299994,17 +299839,19 @@ loc_7DF71:                              ; DATA XREF: seg175:0018↓o
                 jmp     short locret_7DFAC
 ; ---------------------------------------------------------------------------
 
-loc_7DFAA:                              ; CODE XREF: seg174:0323↑j
-                                        ; seg174:0337↑j ...
+loc_7DFAA:                              ; CODE XREF: sub_7DF71+12↑j
+                                        ; sub_7DF71+26↑j ...
                 sub     ax, ax
 
-locret_7DFAC:                           ; CODE XREF: seg174:0348↑j
+locret_7DFAC:                           ; CODE XREF: sub_7DF71+37↑j
                 retf
+sub_7DF71       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_7DFAD       proc far                ; CODE XREF: seg174:0408↓p
+sub_7DFAD       proc far                ; CODE XREF: sub_7E067+1↓p
                                         ; DATA XREF: seg175:0026↓o
                 mov     ax, 9Dh
                 push    ax
@@ -300049,7 +299896,7 @@ sub_7DFAD       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_7DFFD       proc far                ; CODE XREF: seg174:0416↓p
+sub_7DFFD       proc far                ; CODE XREF: sub_7E075+1↓p
                                         ; DATA XREF: seg175:0034↓o
                 mov     ax, 9Dh
                 push    ax
@@ -300090,9 +299937,11 @@ locret_7E04C:                           ; CODE XREF: sub_7DFFD+4B↑j
                 retf
 sub_7DFFD       endp
 
-; ---------------------------------------------------------------------------
 
-loc_7E04D:                              ; DATA XREF: seg175:0042↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_7E04D       proc far                ; DATA XREF: seg175:0042↓o
                 mov     ax, 98h
                 push    ax
                 mov     ax, 0A2h
@@ -300104,9 +299953,13 @@ loc_7E04D:                              ; DATA XREF: seg175:0042↓o
                 sbb     ax, ax
                 neg     ax
                 retf
-; ---------------------------------------------------------------------------
+sub_7E04D       endp
 
-loc_7E067:                              ; DATA XREF: seg175:004C↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_7E067       proc far                ; DATA XREF: seg175:004C↓o
                                         ; seg175:0056↓o ...
                 push    cs
                 call    near ptr sub_7DFAD
@@ -300115,9 +299968,13 @@ loc_7E067:                              ; DATA XREF: seg175:004C↓o
                 sbb     ax, ax
                 neg     ax
                 retf
-; ---------------------------------------------------------------------------
+sub_7E067       endp
 
-loc_7E075:                              ; DATA XREF: seg175:009C↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_7E075       proc far                ; DATA XREF: seg175:009C↓o
                                         ; seg175:00A6↓o ...
                 push    cs
                 call    near ptr sub_7DFFD
@@ -300126,11 +299983,13 @@ loc_7E075:                              ; DATA XREF: seg175:009C↓o
                 sbb     ax, ax
                 neg     ax
                 retf
+sub_7E075       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_7E083       proc far                ; CODE XREF: seg174:043E↓p
+sub_7E083       proc far                ; CODE XREF: sub_7E09D+1↓p
                                         ; DATA XREF: seg175:0100↓o
                 mov     ax, 98h
                 push    ax
@@ -300145,9 +300004,11 @@ sub_7E083       proc far                ; CODE XREF: seg174:043E↓p
                 retf
 sub_7E083       endp
 
-; ---------------------------------------------------------------------------
 
-loc_7E09D:                              ; DATA XREF: seg175:010A↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_7E09D       proc far                ; DATA XREF: seg175:010A↓o
                                         ; seg175:0114↓o ...
                 push    cs
                 call    near ptr sub_7E083
@@ -300156,6 +300017,8 @@ loc_7E09D:                              ; DATA XREF: seg175:010A↓o
                 sbb     ax, ax
                 neg     ax
                 retf
+sub_7E09D       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -300427,16 +300290,22 @@ loc_7E2A3:                              ; CODE XREF: sub_7E0AB+44↑j
                 retf
 sub_7E0AB       endp
 
-; ---------------------------------------------------------------------------
 
-loc_7E2A5:                              ; DATA XREF: seg175:0136↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_7E2A5       proc far                ; DATA XREF: seg175:0136↓o
                 mov     es, seg_D14E2
                 mov     al, es:byte_CD055
                 sub     ah, ah
                 retf
-; ---------------------------------------------------------------------------
+sub_7E2A5       endp
 
-loc_7E2B0:                              ; DATA XREF: seg175:0160↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_7E2B0       proc far                ; DATA XREF: seg175:0160↓o
                 mov     ax, 99h
                 push    ax
                 mov     ax, 0A2h
@@ -300460,15 +300329,19 @@ loc_7E2B0:                              ; DATA XREF: seg175:0160↓o
                 jmp     short locret_7E2EB
 ; ---------------------------------------------------------------------------
 
-loc_7E2E9:                              ; CODE XREF: seg174:0662↑j
-                                        ; seg174:0676↑j ...
+loc_7E2E9:                              ; CODE XREF: sub_7E2B0+12↑j
+                                        ; sub_7E2B0+26↑j ...
                 sub     ax, ax
 
-locret_7E2EB:                           ; CODE XREF: seg174:0687↑j
+locret_7E2EB:                           ; CODE XREF: sub_7E2B0+37↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_7E2B0       endp
 
-loc_7E2EC:                              ; DATA XREF: seg175:016E↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_7E2EC       proc far                ; DATA XREF: seg175:016E↓o
                 mov     ax, 9Dh
                 push    ax
                 mov     ax, 0A7h
@@ -300492,18 +300365,20 @@ loc_7E2EC:                              ; DATA XREF: seg175:016E↓o
                 jmp     short locret_7E327
 ; ---------------------------------------------------------------------------
 
-loc_7E325:                              ; CODE XREF: seg174:069E↑j
-                                        ; seg174:06B2↑j ...
+loc_7E325:                              ; CODE XREF: sub_7E2EC+12↑j
+                                        ; sub_7E2EC+26↑j ...
                 sub     ax, ax
 
-locret_7E327:                           ; CODE XREF: seg174:06C3↑j
+locret_7E327:                           ; CODE XREF: sub_7E2EC+37↑j
                 retf
+sub_7E2EC       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_7E328       proc far                ; CODE XREF: seg174:06FD↓p
-                                        ; seg174:0702↓p
+sub_7E328       proc far                ; CODE XREF: sub_7E35C+1↓p
+                                        ; sub_7E361+1↓p
                                         ; DATA XREF: ...
                 mov     ax, 99h
                 push    ax
@@ -300518,9 +300393,11 @@ sub_7E328       proc far                ; CODE XREF: seg174:06FD↓p
                 retf
 sub_7E328       endp
 
-; ---------------------------------------------------------------------------
 
-loc_7E342:                              ; DATA XREF: seg175:019A↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_7E342       proc far                ; DATA XREF: seg175:019A↓o
                 mov     ax, 99h
                 push    ax
                 mov     ax, 9Dh
@@ -300532,15 +300409,23 @@ loc_7E342:                              ; DATA XREF: seg175:019A↓o
                 sbb     ax, ax
                 neg     ax
                 retf
-; ---------------------------------------------------------------------------
+sub_7E342       endp
 
-loc_7E35C:                              ; DATA XREF: seg175:01AE↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_7E35C       proc far                ; DATA XREF: seg175:01AE↓o
                 push    cs
                 call    near ptr sub_7E328
                 retf
-; ---------------------------------------------------------------------------
+sub_7E35C       endp
 
-loc_7E361:                              ; DATA XREF: seg175:01B8↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_7E361       proc far                ; DATA XREF: seg175:01B8↓o
                                         ; seg175:01C2↓o ...
                 push    cs
                 call    near ptr sub_7E328
@@ -300549,6 +300434,8 @@ loc_7E361:                              ; DATA XREF: seg175:01B8↓o
                 sbb     ax, ax
                 neg     ax
                 retf
+sub_7E361       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -300747,9 +300634,11 @@ loc_7E4D1:                              ; CODE XREF: sub_7E36F+5B↑j
                 retf
 sub_7E36F       endp
 
-; ---------------------------------------------------------------------------
 
-loc_7E4D3:                              ; DATA XREF: seg175:01F2↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_7E4D3       proc far                ; DATA XREF: seg175:01F2↓o
                 mov     ax, 9Ah
                 push    ax
                 mov     ax, 0A2h
@@ -300773,15 +300662,19 @@ loc_7E4D3:                              ; DATA XREF: seg175:01F2↓o
                 jmp     short locret_7E50E
 ; ---------------------------------------------------------------------------
 
-loc_7E50C:                              ; CODE XREF: seg174:0885↑j
-                                        ; seg174:0899↑j ...
+loc_7E50C:                              ; CODE XREF: sub_7E4D3+12↑j
+                                        ; sub_7E4D3+26↑j ...
                 sub     ax, ax
 
-locret_7E50E:                           ; CODE XREF: seg174:08AA↑j
+locret_7E50E:                           ; CODE XREF: sub_7E4D3+37↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_7E4D3       endp
 
-loc_7E50F:                              ; DATA XREF: seg175:0200↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_7E50F       proc far                ; DATA XREF: seg175:0200↓o
                 mov     ax, 9Dh
                 push    ax
                 mov     ax, 0A7h
@@ -300805,18 +300698,20 @@ loc_7E50F:                              ; DATA XREF: seg175:0200↓o
                 jmp     short locret_7E54A
 ; ---------------------------------------------------------------------------
 
-loc_7E548:                              ; CODE XREF: seg174:08C1↑j
-                                        ; seg174:08D5↑j ...
+loc_7E548:                              ; CODE XREF: sub_7E50F+12↑j
+                                        ; sub_7E50F+26↑j ...
                 sub     ax, ax
 
-locret_7E54A:                           ; CODE XREF: seg174:08E6↑j
+locret_7E54A:                           ; CODE XREF: sub_7E50F+37↑j
                 retf
+sub_7E50F       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_7E54B       proc far                ; CODE XREF: seg174:0920↓p
-                                        ; seg174:0925↓p
+sub_7E54B       proc far                ; CODE XREF: sub_7E57F+1↓p
+                                        ; sub_7E584+1↓p
                                         ; DATA XREF: ...
                 mov     ax, 9Ah
                 push    ax
@@ -300831,9 +300726,11 @@ sub_7E54B       proc far                ; CODE XREF: seg174:0920↓p
                 retf
 sub_7E54B       endp
 
-; ---------------------------------------------------------------------------
 
-loc_7E565:                              ; DATA XREF: seg175:0218↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_7E565       proc far                ; DATA XREF: seg175:0218↓o
                 mov     ax, 9Ah
                 push    ax
                 mov     ax, 9Dh
@@ -300845,15 +300742,23 @@ loc_7E565:                              ; DATA XREF: seg175:0218↓o
                 sbb     ax, ax
                 neg     ax
                 retf
-; ---------------------------------------------------------------------------
+sub_7E565       endp
 
-loc_7E57F:                              ; DATA XREF: seg175:0222↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_7E57F       proc far                ; DATA XREF: seg175:0222↓o
                 push    cs
                 call    near ptr sub_7E54B
                 retf
-; ---------------------------------------------------------------------------
+sub_7E57F       endp
 
-loc_7E584:                              ; DATA XREF: seg175:022C↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_7E584       proc far                ; DATA XREF: seg175:022C↓o
                                         ; seg175:0236↓o ...
                 push    cs
                 call    near ptr sub_7E54B
@@ -300862,6 +300767,8 @@ loc_7E584:                              ; DATA XREF: seg175:022C↓o
                 sbb     ax, ax
                 neg     ax
                 retf
+sub_7E584       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -300998,9 +300905,11 @@ loc_7E677:                              ; CODE XREF: sub_7E592+40↑j
                 retf
 sub_7E592       endp
 
-; ---------------------------------------------------------------------------
 
-loc_7E679:                              ; DATA XREF: seg175:0274↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_7E679       proc far                ; DATA XREF: seg175:0274↓o
                 mov     ax, 9Bh
                 push    ax
                 mov     ax, 0A2h
@@ -301024,15 +300933,19 @@ loc_7E679:                              ; DATA XREF: seg175:0274↓o
                 jmp     short locret_7E6B4
 ; ---------------------------------------------------------------------------
 
-loc_7E6B2:                              ; CODE XREF: seg174:0A2B↑j
-                                        ; seg174:0A3F↑j ...
+loc_7E6B2:                              ; CODE XREF: sub_7E679+12↑j
+                                        ; sub_7E679+26↑j ...
                 sub     ax, ax
 
-locret_7E6B4:                           ; CODE XREF: seg174:0A50↑j
+locret_7E6B4:                           ; CODE XREF: sub_7E679+37↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_7E679       endp
 
-loc_7E6B5:                              ; DATA XREF: seg175:0282↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_7E6B5       proc far                ; DATA XREF: seg175:0282↓o
                 mov     ax, 9Dh
                 push    ax
                 mov     ax, 0A7h
@@ -301056,18 +300969,20 @@ loc_7E6B5:                              ; DATA XREF: seg175:0282↓o
                 jmp     short locret_7E6F0
 ; ---------------------------------------------------------------------------
 
-loc_7E6EE:                              ; CODE XREF: seg174:0A67↑j
-                                        ; seg174:0A7B↑j ...
+loc_7E6EE:                              ; CODE XREF: sub_7E6B5+12↑j
+                                        ; sub_7E6B5+26↑j ...
                 sub     ax, ax
 
-locret_7E6F0:                           ; CODE XREF: seg174:0A8C↑j
+locret_7E6F0:                           ; CODE XREF: sub_7E6B5+37↑j
                 retf
+sub_7E6B5       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_7E6F1       proc far                ; CODE XREF: seg174:0ACB↓p
-                                        ; seg174:0AD0↓p
+sub_7E6F1       proc far                ; CODE XREF: sub_7E72A+1↓p
+                                        ; sub_7E72F+1↓p
                                         ; DATA XREF: ...
                 mov     ax, 9Bh
                 push    ax
@@ -301082,9 +300997,11 @@ sub_7E6F1       proc far                ; CODE XREF: seg174:0ACB↓p
                 retf
 sub_7E6F1       endp
 
-; ---------------------------------------------------------------------------
 
-loc_7E70B:                              ; DATA XREF: seg175:02A4↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_7E70B       proc far                ; DATA XREF: seg175:02A4↓o
                 mov     es, seg_D14DC
                 push    es:word_CB7F8
                 mov     ax, 9Dh
@@ -301096,15 +301013,23 @@ loc_7E70B:                              ; DATA XREF: seg175:02A4↓o
                 sbb     ax, ax
                 neg     ax
                 retf
-; ---------------------------------------------------------------------------
+sub_7E70B       endp
 
-loc_7E72A:                              ; DATA XREF: seg175:02B8↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_7E72A       proc far                ; DATA XREF: seg175:02B8↓o
                 push    cs
                 call    near ptr sub_7E6F1
                 retf
-; ---------------------------------------------------------------------------
+sub_7E72A       endp
 
-loc_7E72F:                              ; DATA XREF: seg175:02C2↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_7E72F       proc far                ; DATA XREF: seg175:02C2↓o
                                         ; seg175:02CC↓o ...
                 push    cs
                 call    near ptr sub_7E6F1
@@ -301113,6 +301038,8 @@ loc_7E72F:                              ; DATA XREF: seg175:02C2↓o
                 sbb     ax, ax
                 neg     ax
                 retf
+sub_7E72F       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -305612,7 +305539,7 @@ seg175          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_7DF71
+                dd sub_7DF71
                 db  9Dh
                 db    0
                 db  98h
@@ -305645,126 +305572,126 @@ seg175          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_7E04D
+                dd sub_7E04D
                 db 0A7h
                 db    0
                 db  9Dh
                 db    0
                 db  0Bh
                 db    0
-                dd loc_7E067
+                dd sub_7E067
                 db 0A7h
                 db    0
                 db  9Dh
                 db    0
                 db  0Ch
                 db    0
-                dd loc_7E067
+                dd sub_7E067
                 db 0A7h
                 db    0
                 db  9Dh
                 db    0
                 db  0Dh
                 db    0
-                dd loc_7E067
+                dd sub_7E067
                 db 0A7h
                 db    0
                 db  9Dh
                 db    0
                 db  0Eh
                 db    0
-                dd loc_7E067
+                dd sub_7E067
                 db 0A7h
                 db    0
                 db  9Dh
                 db    0
                 db  0Fh
                 db    0
-                dd loc_7E067
+                dd sub_7E067
                 db 0A7h
                 db    0
                 db  9Dh
                 db    0
                 db  10h
                 db    0
-                dd loc_7E067
+                dd sub_7E067
                 db 0A7h
                 db    0
                 db  9Dh
                 db    0
                 db  11h
                 db    0
-                dd loc_7E067
+                dd sub_7E067
                 db 0A7h
                 db    0
                 db  9Dh
                 db    0
                 db  12h
                 db    0
-                dd loc_7E067
+                dd sub_7E067
                 db 0A7h
                 db    0
                 db  9Dh
                 db    0
                 db  13h
                 db    0
-                dd loc_7E075
+                dd sub_7E075
                 db 0A7h
                 db    0
                 db  9Dh
                 db    0
                 db  14h
                 db    0
-                dd loc_7E075
+                dd sub_7E075
                 db 0A7h
                 db    0
                 db  9Dh
                 db    0
                 db  15h
                 db    0
-                dd loc_7E075
+                dd sub_7E075
                 db 0A7h
                 db    0
                 db  9Dh
                 db    0
                 db  16h
                 db    0
-                dd loc_7E075
+                dd sub_7E075
                 db 0A7h
                 db    0
                 db  9Dh
                 db    0
                 db  17h
                 db    0
-                dd loc_7E075
+                dd sub_7E075
                 db 0A7h
                 db    0
                 db  9Dh
                 db    0
                 db  18h
                 db    0
-                dd loc_7E075
+                dd sub_7E075
                 db 0A7h
                 db    0
                 db  9Dh
                 db    0
                 db  19h
                 db    0
-                dd loc_7E075
+                dd sub_7E075
                 db 0A7h
                 db    0
                 db  9Dh
                 db    0
                 db  1Ah
                 db    0
-                dd loc_7E075
+                dd sub_7E075
                 db 0A7h
                 db    0
                 db  9Dh
                 db    0
                 db  1Bh
                 db    0
-                dd loc_7E075
+                dd sub_7E075
                 db  9Dh
                 db    0
                 db  98h
@@ -305788,28 +305715,28 @@ seg175          segment byte public 'UNK' use16
                 db    0
                 db  1Ch
                 db    0
-                dd loc_7E09D
+                dd sub_7E09D
                 db  9Dh
                 db    0
                 db  98h
                 db    0
                 db  1Dh
                 db    0
-                dd loc_7E09D
+                dd sub_7E09D
                 db  9Dh
                 db    0
                 db  98h
                 db    0
                 db  1Eh
                 db    0
-                dd loc_7E09D
+                dd sub_7E09D
                 db  9Dh
                 db    0
                 db  98h
                 db    0
                 db  1Fh
                 db    0
-                dd loc_7E09D
+                dd sub_7E09D
                 db 0A2h
                 db    0
                 db  99h
@@ -305820,7 +305747,7 @@ seg175          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_7E2A5
+                dd sub_7E2A5
                 db 0BCh
                 db    0
                 db  99h
@@ -305859,7 +305786,7 @@ seg175          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_7E2B0
+                dd sub_7E2B0
                 db  9Dh
                 db    0
                 db  99h
@@ -305870,7 +305797,7 @@ seg175          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_7E2EC
+                dd sub_7E2EC
                 db  9Dh
                 db    0
                 db  99h
@@ -305908,7 +305835,7 @@ seg175          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_7E342
+                dd sub_7E342
                 db  9Dh
                 db    0
                 db  99h
@@ -305925,35 +305852,35 @@ seg175          segment byte public 'UNK' use16
                 db    0
                 db  16h
                 db    0
-                dd loc_7E35C
+                dd sub_7E35C
                 db  9Dh
                 db    0
                 db  99h
                 db    0
                 db  1Dh
                 db    0
-                dd loc_7E361
+                dd sub_7E361
                 db  9Dh
                 db    0
                 db  99h
                 db    0
                 db  1Eh
                 db    0
-                dd loc_7E361
+                dd sub_7E361
                 db  9Dh
                 db    0
                 db  99h
                 db    0
                 db  1Fh
                 db    0
-                dd loc_7E361
+                dd sub_7E361
                 db  9Dh
                 db    0
                 db  99h
                 db    0
                 db  20h
                 db    0
-                dd loc_7E361
+                dd sub_7E361
                 db  9Dh
                 db    0
                 db  9Ah
@@ -305978,7 +305905,7 @@ seg175          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_7E4D3
+                dd sub_7E4D3
                 db  9Dh
                 db    0
                 db  9Ah
@@ -305989,7 +305916,7 @@ seg175          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_7E50F
+                dd sub_7E50F
                 db  9Dh
                 db    0
                 db  9Ah
@@ -306007,42 +305934,42 @@ seg175          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_7E565
+                dd sub_7E565
                 db  9Dh
                 db    0
                 db  9Ah
                 db    0
                 db  0Fh
                 db    0
-                dd loc_7E57F
+                dd sub_7E57F
                 db  9Dh
                 db    0
                 db  9Ah
                 db    0
                 db  17h
                 db    0
-                dd loc_7E584
+                dd sub_7E584
                 db  9Dh
                 db    0
                 db  9Ah
                 db    0
                 db  18h
                 db    0
-                dd loc_7E584
+                dd sub_7E584
                 db  9Dh
                 db    0
                 db  9Ah
                 db    0
                 db  19h
                 db    0
-                dd loc_7E584
+                dd sub_7E584
                 db  9Dh
                 db    0
                 db  9Ah
                 db    0
                 db  1Ah
                 db    0
-                dd loc_7E584
+                dd sub_7E584
                 db 0A5h
                 db    0
                 db  9Bh
@@ -306081,7 +306008,7 @@ seg175          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_7E679
+                dd sub_7E679
                 db  9Dh
                 db    0
                 db  9Bh
@@ -306092,7 +306019,7 @@ seg175          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_7E6B5
+                dd sub_7E6B5
                 db  9Dh
                 db    0
                 db  9Bh
@@ -306120,7 +306047,7 @@ seg175          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_7E70B
+                dd sub_7E70B
                 db  9Dh
                 db    0
                 db  9Bh
@@ -306137,35 +306064,35 @@ seg175          segment byte public 'UNK' use16
                 db    0
                 db    4
                 db    0
-                dd loc_7E72A
+                dd sub_7E72A
                 db  9Dh
                 db    0
                 db  9Bh
                 db    0
                 db  0Fh
                 db    0
-                dd loc_7E72F
+                dd sub_7E72F
                 db  9Dh
                 db    0
                 db  9Bh
                 db    0
                 db  10h
                 db    0
-                dd loc_7E72F
+                dd sub_7E72F
                 db  9Dh
                 db    0
                 db  9Bh
                 db    0
                 db  11h
                 db    0
-                dd loc_7E72F
+                dd sub_7E72F
                 db  9Dh
                 db    0
                 db  9Bh
                 db    0
                 db  12h
                 db    0
-                dd loc_7E72F
+                dd sub_7E72F
                 align 10h
 seg175          ends
 
@@ -307256,51 +307183,65 @@ loc_815B3:                              ; CODE XREF: sub_8148C+25↑j
                 retf
 sub_8148C       endp
 
-; ---------------------------------------------------------------------------
 
-loc_815B9:                              ; DATA XREF: seg178:000A↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_815B9       proc far                ; DATA XREF: seg178:000A↓o
                 cmp     word_CD6D4, 1
                 jl      short loc_815C5
                 mov     ax, 1
                 jmp     short locret_815C7
 ; ---------------------------------------------------------------------------
 
-loc_815C5:                              ; CODE XREF: seg177:051E↑j
+loc_815C5:                              ; CODE XREF: sub_815B9+5↑j
                 sub     ax, ax
 
-locret_815C7:                           ; CODE XREF: seg177:0523↑j
+locret_815C7:                           ; CODE XREF: sub_815B9+A↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_815B9       endp
 
-loc_815C8:                              ; DATA XREF: seg178:0018↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_815C8       proc far                ; DATA XREF: seg178:0018↓o
                 cmp     word_CD6D4, 2
                 jl      short loc_815D4
                 mov     ax, 1
                 jmp     short locret_815D6
 ; ---------------------------------------------------------------------------
 
-loc_815D4:                              ; CODE XREF: seg177:052D↑j
+loc_815D4:                              ; CODE XREF: sub_815C8+5↑j
                 sub     ax, ax
 
-locret_815D6:                           ; CODE XREF: seg177:0532↑j
+locret_815D6:                           ; CODE XREF: sub_815C8+A↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_815C8       endp
 
-loc_815D7:                              ; DATA XREF: seg178:0026↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_815D7       proc far                ; DATA XREF: seg178:0026↓o
                 cmp     word_CD6D4, 3
                 jl      short loc_815E3
                 mov     ax, 1
                 jmp     short locret_815E5
 ; ---------------------------------------------------------------------------
 
-loc_815E3:                              ; CODE XREF: seg177:053C↑j
+loc_815E3:                              ; CODE XREF: sub_815D7+5↑j
                 sub     ax, ax
 
-locret_815E5:                           ; CODE XREF: seg177:0541↑j
+locret_815E5:                           ; CODE XREF: sub_815D7+A↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_815D7       endp
 
-loc_815E6:                              ; DATA XREF: seg178:0030↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_815E6       proc far                ; DATA XREF: seg178:0030↓o
                                         ; seg178:004E↓o
                 cmp     word_CD6D4, 1
                 jz      short loc_815F2
@@ -307308,14 +307249,18 @@ loc_815E6:                              ; DATA XREF: seg178:0030↓o
                 jmp     short locret_815F4
 ; ---------------------------------------------------------------------------
 
-loc_815F2:                              ; CODE XREF: seg177:054B↑j
+loc_815F2:                              ; CODE XREF: sub_815E6+5↑j
                 sub     ax, ax
 
-locret_815F4:                           ; CODE XREF: seg177:0550↑j
+locret_815F4:                           ; CODE XREF: sub_815E6+A↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_815E6       endp
 
-loc_815F5:                              ; DATA XREF: seg178:003A↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_815F5       proc far                ; DATA XREF: seg178:003A↓o
                                         ; seg178:0058↓o
                 cmp     word_CD6D4, 2
                 jz      short loc_81601
@@ -307323,14 +307268,18 @@ loc_815F5:                              ; DATA XREF: seg178:003A↓o
                 jmp     short locret_81603
 ; ---------------------------------------------------------------------------
 
-loc_81601:                              ; CODE XREF: seg177:055A↑j
+loc_81601:                              ; CODE XREF: sub_815F5+5↑j
                 sub     ax, ax
 
-locret_81603:                           ; CODE XREF: seg177:055F↑j
+locret_81603:                           ; CODE XREF: sub_815F5+A↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_815F5       endp
 
-loc_81604:                              ; DATA XREF: seg178:0044↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_81604       proc far                ; DATA XREF: seg178:0044↓o
                                         ; seg178:0062↓o ...
                 cmp     word_CD6D4, 3
                 jz      short loc_81610
@@ -307338,11 +307287,13 @@ loc_81604:                              ; DATA XREF: seg178:0044↓o
                 jmp     short locret_81612
 ; ---------------------------------------------------------------------------
 
-loc_81610:                              ; CODE XREF: seg177:0569↑j
+loc_81610:                              ; CODE XREF: sub_81604+5↑j
                 sub     ax, ax
 
-locret_81612:                           ; CODE XREF: seg177:056E↑j
+locret_81612:                           ; CODE XREF: sub_81604+A↑j
                 retf
+sub_81604       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -311601,7 +311552,7 @@ seg178          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_815B9
+                dd sub_815B9
                 db 0D6h
                 db    1
                 db 0C1h
@@ -311612,7 +311563,7 @@ seg178          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_815C8
+                dd sub_815C8
                 db 0D6h
                 db    1
                 db 0C1h
@@ -311623,56 +311574,56 @@ seg178          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_815D7
+                dd sub_815D7
                 db 0D6h
                 db    1
                 db    0
                 db    0
                 db  1Ah
                 db    0
-                dd loc_815E6
+                dd sub_815E6
                 db 0D6h
                 db    1
                 db    0
                 db    0
                 db  1Ch
                 db    0
-                dd loc_815F5
+                dd sub_815F5
                 db 0D6h
                 db    1
                 db    0
                 db    0
                 db  1Eh
                 db    0
-                dd loc_81604
+                dd sub_81604
                 db 0EBh
                 db    1
                 db    0
                 db    0
                 db  1Bh
                 db    0
-                dd loc_815E6
+                dd sub_815E6
                 db 0EBh
                 db    1
                 db    0
                 db    0
                 db  1Dh
                 db    0
-                dd loc_815F5
+                dd sub_815F5
                 db 0EBh
                 db    1
                 db    0
                 db    0
                 db  1Fh
                 db    0
-                dd loc_81604
+                dd sub_81604
                 db 0EBh
                 db    1
                 db    0
                 db    0
                 db  20h
                 db    0
-                dd loc_81604
+                dd sub_81604
 aLayingOnSOfS   db 'laying on%s of%s',0
                 align 10h
 seg178          ends
@@ -311693,9 +311644,11 @@ loc_833D0:                              ; DATA XREF: seg180:000A↓o
                 call    Logics_getBit
                 add     sp, 4
                 retf
-; ---------------------------------------------------------------------------
 
-loc_833E1:                              ; DATA XREF: seg180:0030↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_833E1       proc far                ; DATA XREF: seg180:0030↓o
                                         ; seg180:003A↓o ...
                 mov     ax, 1D2h
                 push    ax
@@ -311708,9 +311661,13 @@ loc_833E1:                              ; DATA XREF: seg180:0030↓o
                 sbb     ax, ax
                 neg     ax
                 retf
-; ---------------------------------------------------------------------------
+sub_833E1       endp
 
-loc_833FB:                              ; DATA XREF: seg180:004E↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_833FB       proc far                ; DATA XREF: seg180:004E↓o
                                         ; seg180:0058↓o ...
                 mov     ax, 1D2h
                 push    ax
@@ -311729,16 +311686,18 @@ loc_833FB:                              ; DATA XREF: seg180:004E↓o
                 or      ax, ax
                 jnz     short loc_83428
 
-loc_83423:                              ; CODE XREF: seg179:003D↑j
+loc_83423:                              ; CODE XREF: sub_833FB+12↑j
                 mov     ax, 1
                 jmp     short locret_8342A
 ; ---------------------------------------------------------------------------
 
-loc_83428:                              ; CODE XREF: seg179:0051↑j
+loc_83428:                              ; CODE XREF: sub_833FB+26↑j
                 sub     ax, ax
 
-locret_8342A:                           ; CODE XREF: seg179:0056↑j
+locret_8342A:                           ; CODE XREF: sub_833FB+2B↑j
                 retf
+sub_833FB       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -312081,8 +312040,8 @@ sub_8342B       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_836B1       proc far                ; CODE XREF: seg179:02FC↓p
-                                        ; seg179:0321↓p ...
+sub_836B1       proc far                ; CODE XREF: sub_836CB+1↓p
+                                        ; sub_836F0+1↓p ...
                 mov     ax, 291h
                 push    ax
                 mov     ax, 1E2h
@@ -312096,9 +312055,11 @@ sub_836B1       proc far                ; CODE XREF: seg179:02FC↓p
                 retf
 sub_836B1       endp
 
-; ---------------------------------------------------------------------------
 
-loc_836CB:                              ; DATA XREF: seg180:0092↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_836CB       proc far                ; DATA XREF: seg180:0092↓o
                 push    cs
                 call    near ptr sub_836B1
                 or      ax, ax
@@ -312114,15 +312075,19 @@ loc_836CB:                              ; DATA XREF: seg180:0092↓o
                 jmp     short locret_836EF
 ; ---------------------------------------------------------------------------
 
-loc_836ED:                              ; CODE XREF: seg179:0301↑j
-                                        ; seg179:0316↑j
+loc_836ED:                              ; CODE XREF: sub_836CB+6↑j
+                                        ; sub_836CB+1B↑j
                 sub     ax, ax
 
-locret_836EF:                           ; CODE XREF: seg179:031B↑j
+locret_836EF:                           ; CODE XREF: sub_836CB+20↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_836CB       endp
 
-loc_836F0:                              ; DATA XREF: seg180:00A0↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_836F0       proc far                ; DATA XREF: seg180:00A0↓o
                 push    cs
                 call    near ptr sub_836B1
                 or      ax, ax
@@ -312137,15 +312102,19 @@ loc_836F0:                              ; DATA XREF: seg180:00A0↓o
                 jmp     short locret_83714
 ; ---------------------------------------------------------------------------
 
-loc_83712:                              ; CODE XREF: seg179:0326↑j
-                                        ; seg179:033B↑j
+loc_83712:                              ; CODE XREF: sub_836F0+6↑j
+                                        ; sub_836F0+1B↑j
                 sub     ax, ax
 
-locret_83714:                           ; CODE XREF: seg179:0340↑j
+locret_83714:                           ; CODE XREF: sub_836F0+20↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_836F0       endp
 
-loc_83715:                              ; DATA XREF: seg180:00AE↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_83715       proc far                ; DATA XREF: seg180:00AE↓o
                 push    cs
                 call    near ptr sub_836B1
                 or      ax, ax
@@ -312160,15 +312129,19 @@ loc_83715:                              ; DATA XREF: seg180:00AE↓o
                 jmp     short locret_83739
 ; ---------------------------------------------------------------------------
 
-loc_83737:                              ; CODE XREF: seg179:034B↑j
-                                        ; seg179:0360↑j
+loc_83737:                              ; CODE XREF: sub_83715+6↑j
+                                        ; sub_83715+1B↑j
                 sub     ax, ax
 
-locret_83739:                           ; CODE XREF: seg179:0365↑j
+locret_83739:                           ; CODE XREF: sub_83715+20↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_83715       endp
 
-loc_8373A:                              ; DATA XREF: seg180:00BC↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_8373A       proc far                ; DATA XREF: seg180:00BC↓o
                 push    cs
                 call    near ptr sub_836B1
                 or      ax, ax
@@ -312183,15 +312156,19 @@ loc_8373A:                              ; DATA XREF: seg180:00BC↓o
                 jmp     short locret_8375E
 ; ---------------------------------------------------------------------------
 
-loc_8375C:                              ; CODE XREF: seg179:0370↑j
-                                        ; seg179:0385↑j
+loc_8375C:                              ; CODE XREF: sub_8373A+6↑j
+                                        ; sub_8373A+1B↑j
                 sub     ax, ax
 
-locret_8375E:                           ; CODE XREF: seg179:038A↑j
+locret_8375E:                           ; CODE XREF: sub_8373A+20↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_8373A       endp
 
-loc_8375F:                              ; DATA XREF: seg180:0110↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_8375F       proc far                ; DATA XREF: seg180:0110↓o
                 mov     ax, 291h
                 push    ax
                 mov     ax, 1E2h
@@ -312199,9 +312176,13 @@ loc_8375F:                              ; DATA XREF: seg180:0110↓o
                 call    Logics_IsPrehandler1
                 add     sp, 4
                 retf
-; ---------------------------------------------------------------------------
+sub_8375F       endp
 
-loc_83770:                              ; DATA XREF: seg180:011E↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_83770       proc far                ; DATA XREF: seg180:011E↓o
                 mov     ax, 1CAh
                 push    ax
                 mov     ax, 1E2h
@@ -312209,9 +312190,13 @@ loc_83770:                              ; DATA XREF: seg180:011E↓o
                 call    Logics_IsPrehandler1
                 add     sp, 4
                 retf
-; ---------------------------------------------------------------------------
+sub_83770       endp
 
-loc_83781:                              ; DATA XREF: seg180:0132↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_83781       proc far                ; DATA XREF: seg180:0132↓o
                                         ; seg180:013C↓o ...
                 mov     ax, 1E3h
                 push    ax
@@ -312224,9 +312209,13 @@ loc_83781:                              ; DATA XREF: seg180:0132↓o
                 sbb     ax, ax
                 neg     ax
                 retf
-; ---------------------------------------------------------------------------
+sub_83781       endp
 
-loc_8379B:                              ; DATA XREF: seg180:015A↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_8379B       proc far                ; DATA XREF: seg180:015A↓o
                                         ; seg180:0164↓o ...
                 mov     ax, 1CAh
                 push    ax
@@ -312239,11 +312228,13 @@ loc_8379B:                              ; DATA XREF: seg180:015A↓o
                 sbb     ax, ax
                 neg     ax
                 retf
+sub_8379B       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_837B5       proc far                ; CODE XREF: seg179:042B↓p
+sub_837B5       proc far                ; CODE XREF: sub_837FA+1↓p
                                         ; DATA XREF: seg180:018C↓o
                 mov     ax, 291h
                 push    ax
@@ -312262,7 +312253,7 @@ sub_837B5       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_837CF       proc far                ; CODE XREF: seg179:044F↓p
+sub_837CF       proc far                ; CODE XREF: sub_8381E+1↓p
                                         ; DATA XREF: seg180:0196↓o
                 mov     ax, 1CAh
                 push    ax
@@ -312277,9 +312268,11 @@ sub_837CF       proc far                ; CODE XREF: seg179:044F↓p
                 retf
 sub_837CF       endp
 
-; ---------------------------------------------------------------------------
 
-loc_837E9:                              ; DATA XREF: seg180:01A0↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_837E9       proc far                ; DATA XREF: seg180:01A0↓o
                                         ; seg180:01AA↓o ...
                 mov     ax, 291h
                 push    ax
@@ -312288,9 +312281,13 @@ loc_837E9:                              ; DATA XREF: seg180:01A0↓o
                 call    Logics_IsPrehandler1
                 add     sp, 4
                 retf
-; ---------------------------------------------------------------------------
+sub_837E9       endp
 
-loc_837FA:                              ; DATA XREF: seg180:01BE↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_837FA       proc far                ; DATA XREF: seg180:01BE↓o
                                         ; seg180:01C8↓o
                 push    cs
                 call    near ptr sub_837B5
@@ -312308,15 +312305,19 @@ loc_837FA:                              ; DATA XREF: seg180:01BE↓o
                 jmp     short locret_8381D
 ; ---------------------------------------------------------------------------
 
-loc_8381B:                              ; CODE XREF: seg179:0430↑j
-                                        ; seg179:0444↑j
+loc_8381B:                              ; CODE XREF: sub_837FA+6↑j
+                                        ; sub_837FA+1A↑j
                 sub     ax, ax
 
-locret_8381D:                           ; CODE XREF: seg179:0449↑j
+locret_8381D:                           ; CODE XREF: sub_837FA+1F↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_837FA       endp
 
-loc_8381E:                              ; DATA XREF: seg180:01D2↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_8381E       proc far                ; DATA XREF: seg180:01D2↓o
                                         ; seg180:01DC↓o ...
                 push    cs
                 call    near ptr sub_837CF
@@ -312334,12 +312335,14 @@ loc_8381E:                              ; DATA XREF: seg180:01D2↓o
                 jmp     short locret_83841
 ; ---------------------------------------------------------------------------
 
-loc_8383F:                              ; CODE XREF: seg179:0454↑j
-                                        ; seg179:0468↑j
+loc_8383F:                              ; CODE XREF: sub_8381E+6↑j
+                                        ; sub_8381E+1A↑j
                 sub     ax, ax
 
-locret_83841:                           ; CODE XREF: seg179:046D↑j
+locret_83841:                           ; CODE XREF: sub_8381E+1F↑j
                 retf
+sub_8381E       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -316898,49 +316901,49 @@ seg180          segment byte public 'UNK' use16
                 db    0
                 db  17h
                 db    0
-                dd loc_833E1
+                dd sub_833E1
                 db 0DFh
                 db    1
                 db    0
                 db    0
                 db  18h
                 db    0
-                dd loc_833E1
+                dd sub_833E1
                 db 0DFh
                 db    1
                 db    0
                 db    0
                 db  19h
                 db    0
-                dd loc_833E1
+                dd sub_833E1
                 db 0DFh
                 db    1
                 db    0
                 db    0
                 db  1Ch
                 db    0
-                dd loc_833FB
+                dd sub_833FB
                 db 0DFh
                 db    1
                 db    0
                 db    0
                 db  1Dh
                 db    0
-                dd loc_833FB
+                dd sub_833FB
                 db 0DFh
                 db    1
                 db    0
                 db    0
                 db  1Eh
                 db    0
-                dd loc_833FB
+                dd sub_833FB
                 db 0DFh
                 db    1
                 db    0
                 db    0
                 db  1Fh
                 db    0
-                dd loc_833FB
+                dd sub_833FB
                 db    5
                 db    2
                 db 0C9h
@@ -316972,7 +316975,7 @@ seg180          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_836CB
+                dd sub_836CB
                 db    0
                 db    0
                 db    0
@@ -316983,7 +316986,7 @@ seg180          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_836F0
+                dd sub_836F0
                 align 8
                 db  0Eh
                 db  0Eh
@@ -316991,7 +316994,7 @@ seg180          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_83715
+                dd sub_83715
                 db    0
                 db    0
                 db    0
@@ -317002,7 +317005,7 @@ seg180          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_8373A
+                dd sub_8373A
                 db 0E5h
                 db    1
                 db 0E4h
@@ -317083,7 +317086,7 @@ seg180          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_8375F
+                dd sub_8375F
                 db 0E1h
                 db    1
                 db 0E2h
@@ -317094,7 +317097,7 @@ seg180          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_83770
+                dd sub_83770
                 db 0E5h
                 db    1
                 db 0E4h
@@ -317111,63 +317114,63 @@ seg180          segment byte public 'UNK' use16
                 db    0
                 db  10h
                 db    0
-                dd loc_83781
+                dd sub_83781
                 db 0CCh
                 db    1
                 db    0
                 db    0
                 db  11h
                 db    0
-                dd loc_83781
+                dd sub_83781
                 db 0CCh
                 db    1
                 db    0
                 db    0
                 db  12h
                 db    0
-                dd loc_83781
+                dd sub_83781
                 db 0CCh
                 db    1
                 db    0
                 db    0
                 db  13h
                 db    0
-                dd loc_83781
+                dd sub_83781
                 db 0CCh
                 db    1
                 db    0
                 db    0
                 db  14h
                 db    0
-                dd loc_8379B
+                dd sub_8379B
                 db 0CCh
                 db    1
                 db    0
                 db    0
                 db  15h
                 db    0
-                dd loc_8379B
+                dd sub_8379B
                 db 0CCh
                 db    1
                 db    0
                 db    0
                 db  16h
                 db    0
-                dd loc_8379B
+                dd sub_8379B
                 db 0CCh
                 db    1
                 db    0
                 db    0
                 db  17h
                 db    0
-                dd loc_8379B
+                dd sub_8379B
                 db 0CCh
                 db    1
                 db    0
                 db    0
                 db  18h
                 db    0
-                dd loc_8379B
+                dd sub_8379B
                 db 0E2h
                 db    1
                 db    0
@@ -317188,56 +317191,56 @@ seg180          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_837E9
+                dd sub_837E9
                 db  97h
                 db    2
                 db    0
                 db    0
                 db    0
                 db    0
-                dd loc_837E9
+                dd sub_837E9
                 db  93h
                 db    2
                 db    0
                 db    0
                 db    0
                 db    0
-                dd loc_837E9
+                dd sub_837E9
                 db 0E1h
                 db    1
                 db    0
                 db    0
                 db  19h
                 db    0
-                dd loc_837FA
+                dd sub_837FA
                 db 0E1h
                 db    1
                 db    0
                 db    0
                 db  1Ah
                 db    0
-                dd loc_837FA
+                dd sub_837FA
                 db 0E1h
                 db    1
                 db    0
                 db    0
                 db  1Bh
                 db    0
-                dd loc_8381E
+                dd sub_8381E
                 db 0E1h
                 db    1
                 db    0
                 db    0
                 db  1Ch
                 db    0
-                dd loc_8381E
+                dd sub_8381E
                 db 0E1h
                 db    1
                 db    0
                 db    0
                 db  1Dh
                 db    0
-                dd loc_8381E
+                dd sub_8381E
                 db  28h ; (
                 db  98h
                 db    0
@@ -321018,9 +321021,11 @@ loc_8770C:                              ; CODE XREF: sub_874C0+41↑j
                 retf
 sub_874C0       endp
 
-; ---------------------------------------------------------------------------
 
-loc_87710:                              ; DATA XREF: seg186:0038↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_87710       proc far                ; DATA XREF: seg186:0038↓o
                 mov     es, seg_D156C
                 assume es:dseg
                 cmp     es:byte_CD6D7, 0
@@ -321042,33 +321047,43 @@ loc_87710:                              ; DATA XREF: seg186:0038↓o
                 or      ax, ax
                 jz      short loc_87749
 
-loc_87744:                              ; CODE XREF: seg185:026E↑j
+loc_87744:                              ; CODE XREF: sub_87710+1E↑j
                 mov     ax, 1
                 jmp     short locret_8774B
 ; ---------------------------------------------------------------------------
 
-loc_87749:                              ; CODE XREF: seg185:025A↑j
-                                        ; seg185:0282↑j
+loc_87749:                              ; CODE XREF: sub_87710+A↑j
+                                        ; sub_87710+32↑j
                 sub     ax, ax
 
-locret_8774B:                           ; CODE XREF: seg185:0287↑j
+locret_8774B:                           ; CODE XREF: sub_87710+37↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_87710       endp
 
-loc_8774C:                              ; DATA XREF: seg186:002A↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_8774C       proc far                ; DATA XREF: seg186:002A↓o
                 mov     es, seg_D156C
                 mov     al, es:byte_CD6D7
                 sub     ah, ah
                 retf
-; ---------------------------------------------------------------------------
+sub_8774C       endp
 
-loc_87757:                              ; DATA XREF: seg186:0042↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_87757       proc far                ; DATA XREF: seg186:0042↓o
                                         ; seg186:004C↓o
                 mov     es, seg_D156C
                 cmp     es:byte_CD6D7, 1
                 sbb     ax, ax
                 neg     ax
                 retf
+sub_87757       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -321394,39 +321409,55 @@ loc_879E1:                              ; CODE XREF: sub_87766+41↑j
                 retf
 sub_87766       endp
 
-; ---------------------------------------------------------------------------
 
-loc_879E3:                              ; DATA XREF: seg186:0072↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_879E3       proc far                ; DATA XREF: seg186:0072↓o
                 mov     es, seg_D1574
                 assume es:dseg
                 mov     al, es:byte_CD6D6
                 sub     ah, ah
                 retf
-; ---------------------------------------------------------------------------
+sub_879E3       endp
 
-loc_879EE:                              ; DATA XREF: seg186:0064↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_879EE       proc far                ; DATA XREF: seg186:0064↓o
                 mov     es, seg_D1574
                 cmp     es:byte_CD6D6, 1
                 sbb     ax, ax
                 neg     ax
                 retf
-; ---------------------------------------------------------------------------
+sub_879EE       endp
 
-loc_879FD:                              ; DATA XREF: seg186:007C↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_879FD       proc far                ; DATA XREF: seg186:007C↓o
                                         ; seg186:0086↓o ...
                 mov     es, seg_D1574
                 mov     al, es:byte_CD6D6
                 sub     ah, ah
                 retf
-; ---------------------------------------------------------------------------
+sub_879FD       endp
 
-loc_87A08:                              ; DATA XREF: seg186:009A↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_87A08       proc far                ; DATA XREF: seg186:009A↓o
                                         ; seg186:00A4↓o ...
                 mov     es, seg_D1574
                 cmp     es:byte_CD6D6, 1
                 sbb     ax, ax
                 neg     ax
                 retf
+sub_87A08       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -323952,7 +323983,7 @@ seg186          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_8774C
+                dd sub_8774C
                 db 0E9h
                 db    1
                 db 0C0h
@@ -323963,21 +323994,21 @@ seg186          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_87710
+                dd sub_87710
                 db 0E9h
                 db    1
                 db 0C0h
                 db    1
                 db    0
                 db    0
-                dd loc_87757
+                dd sub_87757
                 db 0EDh
                 db    1
                 db 0E9h
                 db    1
                 db    0
                 db    0
-                dd loc_87757
+                dd sub_87757
                 db 0EBh
                 db    1
                 db 0C0h
@@ -323998,7 +324029,7 @@ seg186          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_879EE
+                dd sub_879EE
                 db    0
                 db    0
                 db    0
@@ -324009,217 +324040,217 @@ seg186          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_879E3
+                dd sub_879E3
                 db 0FDh
                 db    1
                 db    0
                 db    0
                 db    2
                 db    0
-                dd loc_879FD
+                dd sub_879FD
                 db 0FDh
                 db    1
                 db    0
                 db    0
                 db    3
                 db    0
-                dd loc_879FD
+                dd sub_879FD
                 db 0FDh
                 db    1
                 db    0
                 db    0
                 db    4
                 db    0
-                dd loc_879FD
+                dd sub_879FD
                 db 0FDh
                 db    1
                 db    0
                 db    0
                 db    6
                 db    0
-                dd loc_87A08
+                dd sub_87A08
                 db 0FDh
                 db    1
                 db    0
                 db    0
                 db    7
                 db    0
-                dd loc_87A08
+                dd sub_87A08
                 db 0FDh
                 db    1
                 db    0
                 db    0
                 db    8
                 db    0
-                dd loc_87A08
+                dd sub_87A08
                 db 0FDh
                 db    1
                 db    0
                 db    0
                 db    9
                 db    0
-                dd loc_87A08
+                dd sub_87A08
                 db 0FDh
                 db    1
                 db    0
                 db    0
                 db  0Ah
                 db    0
-                dd loc_87A08
+                dd sub_87A08
                 db 0FDh
                 db    1
                 db    0
                 db    0
                 db  0Bh
                 db    0
-                dd loc_87A08
+                dd sub_87A08
                 db 0FDh
                 db    1
                 db    0
                 db    0
                 db  0Ch
                 db    0
-                dd loc_87A08
+                dd sub_87A08
                 db 0FDh
                 db    1
                 db    0
                 db    0
                 db  0Dh
                 db    0
-                dd loc_87A08
+                dd sub_87A08
                 db 0FDh
                 db    1
                 db    0
                 db    0
                 db  0Eh
                 db    0
-                dd loc_87A08
+                dd sub_87A08
                 db 0FDh
                 db    1
                 db    0
                 db    0
                 db  0Fh
                 db    0
-                dd loc_87A08
+                dd sub_87A08
                 db 0FDh
                 db    1
                 db    0
                 db    0
                 db  10h
                 db    0
-                dd loc_87A08
+                dd sub_87A08
                 db 0FDh
                 db    1
                 db    0
                 db    0
                 db  11h
                 db    0
-                dd loc_87A08
+                dd sub_87A08
                 db 0FDh
                 db    1
                 db    0
                 db    0
                 db  12h
                 db    0
-                dd loc_87A08
+                dd sub_87A08
                 db 0FDh
                 db    1
                 db    0
                 db    0
                 db  13h
                 db    0
-                dd loc_87A08
+                dd sub_87A08
                 db 0FDh
                 db    1
                 db    0
                 db    0
                 db  14h
                 db    0
-                dd loc_87A08
+                dd sub_87A08
                 db 0FDh
                 db    1
                 db    0
                 db    0
                 db  15h
                 db    0
-                dd loc_87A08
+                dd sub_87A08
                 db 0FDh
                 db    1
                 db    0
                 db    0
                 db  16h
                 db    0
-                dd loc_87A08
+                dd sub_87A08
                 db 0FDh
                 db    1
                 db    0
                 db    0
                 db  17h
                 db    0
-                dd loc_87A08
+                dd sub_87A08
                 db 0FDh
                 db    1
                 db    0
                 db    0
                 db  18h
                 db    0
-                dd loc_87A08
+                dd sub_87A08
                 db 0FDh
                 db    1
                 db    0
                 db    0
                 db  19h
                 db    0
-                dd loc_87A08
+                dd sub_87A08
                 db 0FDh
                 db    1
                 db    0
                 db    0
                 db  1Ah
                 db    0
-                dd loc_87A08
+                dd sub_87A08
                 db 0FDh
                 db    1
                 db    0
                 db    0
                 db  1Bh
                 db    0
-                dd loc_87A08
+                dd sub_87A08
                 db 0FDh
                 db    1
                 db    0
                 db    0
                 db  1Ch
                 db    0
-                dd loc_87A08
+                dd sub_87A08
                 db 0FDh
                 db    1
                 db    0
                 db    0
                 db  1Dh
                 db    0
-                dd loc_87A08
+                dd sub_87A08
                 db 0FDh
                 db    1
                 db    0
                 db    0
                 db  1Eh
                 db    0
-                dd loc_87A08
+                dd sub_87A08
                 db 0FDh
                 db    1
                 db    0
                 db    0
                 db  1Fh
                 db    0
-                dd loc_87A08
+                dd sub_87A08
                 db 0FDh
                 db    1
                 db    0
                 db    0
                 db  20h
                 db    0
-                dd loc_87A08
+                dd sub_87A08
                 db    5
                 db    2
                 db 0FEh
@@ -324584,9 +324615,11 @@ loc_88FB6:                              ; CODE XREF: sub_88D50+44↑j
                 retf
 sub_88D50       endp
 
-; ---------------------------------------------------------------------------
 
-loc_88FB8:                              ; DATA XREF: seg188:0078↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_88FB8       proc far                ; DATA XREF: seg188:0078↓o
                 mov     ax, 1
                 push    ax
                 mov     ax, 1DAh
@@ -324596,11 +324629,13 @@ loc_88FB8:                              ; DATA XREF: seg188:0078↓o
                 call    Logics_prehandlerHasMode
                 add     sp, 6
                 retf
+sub_88FB8       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_88FCD       proc far                ; CODE XREF: seg187:028F↓p
+sub_88FCD       proc far                ; CODE XREF: sub_88FDE+1↓p
                                         ; DATA XREF: seg188:0086↓o
                 mov     ax, 0Ch
                 push    ax
@@ -324611,9 +324646,11 @@ sub_88FCD       proc far                ; CODE XREF: seg187:028F↓p
                 retf
 sub_88FCD       endp
 
-; ---------------------------------------------------------------------------
 
-loc_88FDE:                              ; DATA XREF: seg188:00A4↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_88FDE       proc far                ; DATA XREF: seg188:00A4↓o
                 push    cs
                 call    near ptr sub_88FCD
                 mov     cx, ax
@@ -324621,6 +324658,8 @@ loc_88FDE:                              ; DATA XREF: seg188:00A4↓o
                 sbb     ax, ax
                 neg     ax
                 retf
+sub_88FDE       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -326996,7 +327035,7 @@ seg188          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_88FB8
+                dd sub_88FB8
                 align 8
                 db  12h
                 db    7
@@ -327031,7 +327070,7 @@ seg188          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_88FDE
+                dd sub_88FDE
                 db  37h ; 7
                 db 0A4h
                 db    0
@@ -340165,8 +340204,8 @@ sub_8FF90       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_90059       proc far                ; CODE XREF: seg194:00DB↓p
-                                        ; seg194:00E9↓p
+sub_90059       proc far                ; CODE XREF: sub_9006A+1↓p
+                                        ; sub_90078+1↓p
                                         ; DATA XREF: ...
                 mov     ax, 0Ch
                 push    ax
@@ -340177,9 +340216,11 @@ sub_90059       proc far                ; CODE XREF: seg194:00DB↓p
                 retf
 sub_90059       endp
 
-; ---------------------------------------------------------------------------
 
-loc_9006A:                              ; DATA XREF: seg195:00BE↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_9006A       proc far                ; DATA XREF: seg195:00BE↓o
                                         ; seg195:00CC↓o ...
                 push    cs
                 call    near ptr sub_90059
@@ -340188,12 +340229,18 @@ loc_9006A:                              ; DATA XREF: seg195:00BE↓o
                 sbb     ax, ax
                 neg     ax
                 retf
-; ---------------------------------------------------------------------------
+sub_9006A       endp
 
-loc_90078:                              ; DATA XREF: seg195:0120↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_90078       proc far                ; DATA XREF: seg195:0120↓o
                 push    cs
                 call    near ptr sub_90059
                 retf
+sub_90078       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -344882,7 +344929,7 @@ seg195          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_9006A
+                dd sub_9006A
                 db  38h ; 8
                 db    2
                 db  39h ; 9
@@ -344893,7 +344940,7 @@ seg195          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_9006A
+                dd sub_9006A
                 db  50h ; P
                 db    2
                 db  41h ; A
@@ -344904,7 +344951,7 @@ seg195          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_9006A
+                dd sub_9006A
                 db  46h ; F
                 db    2
                 db  42h ; B
@@ -344971,7 +345018,7 @@ seg195          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_90078
+                dd sub_90078
 aTheClearPrism  db 'The clear prism ',0
 aYouAreHolding  db 'you are holding ',0
 aYouAreHolding_0 db 'you are holding ',0
@@ -344992,13 +345039,17 @@ loc_92400:                              ; DATA XREF: seg197:00A4↓o
                 mov     al, byte_D3BDB
                 sub     ah, ah
                 retf
-; ---------------------------------------------------------------------------
 
-loc_92406:                              ; DATA XREF: seg197:00B2↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_92406       proc far                ; DATA XREF: seg197:00B2↓o
                                         ; seg197:00CE↓o
                 mov     al, byte_D3BDA
                 sub     ah, ah
                 retf
+sub_92406       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -345215,7 +345266,7 @@ sub_9240C       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_92581       proc far                ; CODE XREF: seg196:0191↓p
+sub_92581       proc far                ; CODE XREF: sub_92590+1↓p
                                         ; DATA XREF: seg197:00EA↓o
                 cmp     word_CE268, 7
                 jnz     short loc_9258D
@@ -345230,9 +345281,11 @@ locret_9258F:                           ; CODE XREF: sub_92581+A↑j
                 retf
 sub_92581       endp
 
-; ---------------------------------------------------------------------------
 
-loc_92590:                              ; DATA XREF: seg197:00F4↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_92590       proc far                ; DATA XREF: seg197:00F4↓o
                                         ; seg197:00FE↓o
                 push    cs
                 call    near ptr sub_92581
@@ -345241,6 +345294,8 @@ loc_92590:                              ; DATA XREF: seg197:00F4↓o
                 sbb     ax, ax
                 neg     ax
                 retf
+sub_92590       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -348553,7 +348608,7 @@ seg197          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_92406
+                dd sub_92406
                 db  4Ah ; J
                 db    2
                 db  33h ; 3
@@ -348575,7 +348630,7 @@ seg197          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_92406
+                dd sub_92406
                 db  45h ; E
                 db    2
                 db  34h ; 4
@@ -348607,14 +348662,14 @@ seg197          segment byte public 'UNK' use16
                 db    2
                 db    0
                 db    0
-                dd loc_92590
+                dd sub_92590
                 db  38h ; 8
                 db    2
                 db  45h ; E
                 db    2
                 db    0
                 db    0
-                dd loc_92590
+                dd sub_92590
 aYouDonTHaveS_4 db 'You don',27h,'t have%s',0
                 align 10h
 seg197          ends
@@ -350203,15 +350258,19 @@ sub_94770       proc far                ; CODE XREF: thunk_sub_94770+3↑J
                 retf
 sub_94770       endp
 
-; ---------------------------------------------------------------------------
 
-loc_9477B:                              ; DATA XREF: seg200:0042↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_9477B       proc far                ; DATA XREF: seg200:0042↓o
                                         ; seg200:004C↓o ...
                 mov     es, seg_D1638
                 cmp     es:byte_CE512, 1
                 sbb     ax, ax
                 neg     ax
                 retf
+sub_9477B       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -352802,28 +352861,28 @@ seg200          segment byte public 'UNK' use16
                 db    0
                 db  1Dh
                 db    0
-                dd loc_9477B
+                dd sub_9477B
                 db  51h ; Q
                 db    0
                 db  4Ah ; J
                 db    0
                 db  1Eh
                 db    0
-                dd loc_9477B
+                dd sub_9477B
                 db  51h ; Q
                 db    0
                 db  4Ah ; J
                 db    0
                 db  1Fh
                 db    0
-                dd loc_9477B
+                dd sub_9477B
                 db  51h ; Q
                 db    0
                 db  4Ah ; J
                 db    0
                 db  20h
                 db    0
-                dd loc_9477B
+                dd sub_9477B
                 align 10h
 seg200          ends
 
@@ -352852,9 +352911,11 @@ loc_95A0D:                              ; CODE XREF: seg201:000A↑j
 
 locret_95A0F:                           ; CODE XREF: seg201:001B↑j
                 retf
-; ---------------------------------------------------------------------------
 
-loc_95A10:                              ; DATA XREF: seg202:0018↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_95A10       proc far                ; DATA XREF: seg202:0018↓o
                 mov     es, seg_D1656
                 cmp     es:byte_CE4EF, 0
                 jz      short loc_95A2D
@@ -352865,15 +352926,19 @@ loc_95A10:                              ; DATA XREF: seg202:0018↓o
                 jmp     short locret_95A2F
 ; ---------------------------------------------------------------------------
 
-loc_95A2D:                              ; CODE XREF: seg201:002A↑j
-                                        ; seg201:0036↑j
+loc_95A2D:                              ; CODE XREF: sub_95A10+A↑j
+                                        ; sub_95A10+16↑j
                 sub     ax, ax
 
-locret_95A2F:                           ; CODE XREF: seg201:003B↑j
+locret_95A2F:                           ; CODE XREF: sub_95A10+1B↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_95A10       endp
 
-loc_95A30:                              ; DATA XREF: seg202:0026↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_95A30       proc far                ; DATA XREF: seg202:0026↓o
                 mov     es, seg_D1656
                 cmp     es:byte_CE4EF, 0
                 jz      short loc_95A4D
@@ -352884,15 +352949,19 @@ loc_95A30:                              ; DATA XREF: seg202:0026↓o
                 jmp     short locret_95A4F
 ; ---------------------------------------------------------------------------
 
-loc_95A4D:                              ; CODE XREF: seg201:004A↑j
-                                        ; seg201:0056↑j
+loc_95A4D:                              ; CODE XREF: sub_95A30+A↑j
+                                        ; sub_95A30+16↑j
                 sub     ax, ax
 
-locret_95A4F:                           ; CODE XREF: seg201:005B↑j
+locret_95A4F:                           ; CODE XREF: sub_95A30+1B↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_95A30       endp
 
-loc_95A50:                              ; DATA XREF: seg202:0034↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_95A50       proc far                ; DATA XREF: seg202:0034↓o
                 mov     es, seg_D1656
                 cmp     es:byte_CE4EF, 0
                 jz      short loc_95A6D
@@ -352903,15 +352972,19 @@ loc_95A50:                              ; DATA XREF: seg202:0034↓o
                 jmp     short locret_95A6F
 ; ---------------------------------------------------------------------------
 
-loc_95A6D:                              ; CODE XREF: seg201:006A↑j
-                                        ; seg201:0076↑j
+loc_95A6D:                              ; CODE XREF: sub_95A50+A↑j
+                                        ; sub_95A50+16↑j
                 sub     ax, ax
 
-locret_95A6F:                           ; CODE XREF: seg201:007B↑j
+locret_95A6F:                           ; CODE XREF: sub_95A50+1B↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_95A50       endp
 
-loc_95A70:                              ; DATA XREF: seg202:0042↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_95A70       proc far                ; DATA XREF: seg202:0042↓o
                 mov     es, seg_D1656
                 cmp     es:byte_CE4EF, 0
                 jz      short loc_95A8D
@@ -352922,15 +352995,19 @@ loc_95A70:                              ; DATA XREF: seg202:0042↓o
                 jmp     short locret_95A8F
 ; ---------------------------------------------------------------------------
 
-loc_95A8D:                              ; CODE XREF: seg201:008A↑j
-                                        ; seg201:0096↑j
+loc_95A8D:                              ; CODE XREF: sub_95A70+A↑j
+                                        ; sub_95A70+16↑j
                 sub     ax, ax
 
-locret_95A8F:                           ; CODE XREF: seg201:009B↑j
+locret_95A8F:                           ; CODE XREF: sub_95A70+1B↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_95A70       endp
 
-loc_95A90:                              ; DATA XREF: seg202:0050↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_95A90       proc far                ; DATA XREF: seg202:0050↓o
                 mov     es, seg_D1656
                 cmp     es:byte_CE4EF, 0
                 jz      short loc_95AAD
@@ -352941,12 +353018,14 @@ loc_95A90:                              ; DATA XREF: seg202:0050↓o
                 jmp     short locret_95AAF
 ; ---------------------------------------------------------------------------
 
-loc_95AAD:                              ; CODE XREF: seg201:00AA↑j
-                                        ; seg201:00B6↑j
+loc_95AAD:                              ; CODE XREF: sub_95A90+A↑j
+                                        ; sub_95A90+16↑j
                 sub     ax, ax
 
-locret_95AAF:                           ; CODE XREF: seg201:00BB↑j
+locret_95AAF:                           ; CODE XREF: sub_95A90+1B↑j
                 retf
+sub_95A90       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -356835,7 +356914,7 @@ seg202          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_95A10
+                dd sub_95A10
                 db  86h
                 db    0
                 db 0D3h
@@ -356846,7 +356925,7 @@ seg202          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_95A30
+                dd sub_95A30
                 db  86h
                 db    0
                 db 0D3h
@@ -356857,7 +356936,7 @@ seg202          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_95A50
+                dd sub_95A50
                 db  86h
                 db    0
                 db 0D3h
@@ -356868,7 +356947,7 @@ seg202          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_95A70
+                dd sub_95A70
                 db  86h
                 db    0
                 db 0D3h
@@ -356879,7 +356958,7 @@ seg202          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_95A90
+                dd sub_95A90
 aMyTheoriesAre  db '"My theories are',0
                 dd unk_CE415
                 dd unk_CE418
@@ -361281,9 +361360,11 @@ loc_99361:                              ; CODE XREF: seg205:000A↑j
 
 locret_99363:                           ; CODE XREF: seg205:000F↑j
                 retf
-; ---------------------------------------------------------------------------
 
-loc_99364:                              ; DATA XREF: seg206:0026↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_99364       proc far                ; DATA XREF: seg206:0026↓o
                 mov     es, seg_D16A8
                 cmp     es:word_CE4DE, 48h ; 'H'
                 jnz     short loc_99375
@@ -361291,14 +361372,18 @@ loc_99364:                              ; DATA XREF: seg206:0026↓o
                 jmp     short locret_99377
 ; ---------------------------------------------------------------------------
 
-loc_99375:                              ; CODE XREF: seg205:001E↑j
+loc_99375:                              ; CODE XREF: sub_99364+A↑j
                 sub     ax, ax
 
-locret_99377:                           ; CODE XREF: seg205:0023↑j
+locret_99377:                           ; CODE XREF: sub_99364+F↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_99364       endp
 
-loc_99378:                              ; DATA XREF: seg206:0058↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_99378       proc far                ; DATA XREF: seg206:0058↓o
                 mov     es, seg_D16A8
                 cmp     es:word_CE4DE, 49h ; 'I'
                 jz      short loc_99389
@@ -361306,14 +361391,18 @@ loc_99378:                              ; DATA XREF: seg206:0058↓o
                 jmp     short locret_9938B
 ; ---------------------------------------------------------------------------
 
-loc_99389:                              ; CODE XREF: seg205:0032↑j
+loc_99389:                              ; CODE XREF: sub_99378+A↑j
                 sub     ax, ax
 
-locret_9938B:                           ; CODE XREF: seg205:0037↑j
+locret_9938B:                           ; CODE XREF: sub_99378+F↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_99378       endp
 
-loc_9938C:                              ; DATA XREF: seg206:004E↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_9938C       proc far                ; DATA XREF: seg206:004E↓o
                 mov     es, seg_D16A8
                 cmp     es:word_CE4DE, 48h ; 'H'
                 jz      short loc_9939D
@@ -361321,14 +361410,18 @@ loc_9938C:                              ; DATA XREF: seg206:004E↓o
                 jmp     short locret_9939F
 ; ---------------------------------------------------------------------------
 
-loc_9939D:                              ; CODE XREF: seg205:0046↑j
+loc_9939D:                              ; CODE XREF: sub_9938C+A↑j
                 sub     ax, ax
 
-locret_9939F:                           ; CODE XREF: seg205:004B↑j
+locret_9939F:                           ; CODE XREF: sub_9938C+F↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_9938C       endp
 
-loc_993A0:                              ; DATA XREF: seg206:0044↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_993A0       proc far                ; DATA XREF: seg206:0044↓o
                 mov     es, seg_D16A8
                 cmp     es:word_CE4DE, 47h ; 'G'
                 jz      short loc_993B1
@@ -361336,11 +361429,13 @@ loc_993A0:                              ; DATA XREF: seg206:0044↓o
                 jmp     short locret_993B3
 ; ---------------------------------------------------------------------------
 
-loc_993B1:                              ; CODE XREF: seg205:005A↑j
+loc_993B1:                              ; CODE XREF: sub_993A0+A↑j
                 sub     ax, ax
 
-locret_993B3:                           ; CODE XREF: seg205:005F↑j
+locret_993B3:                           ; CODE XREF: sub_993A0+F↑j
                 retf
+sub_993A0       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -361709,9 +361804,11 @@ loc_996B8:                              ; CODE XREF: sub_993B4+4D↑j
                 retf
 sub_993B4       endp
 
-; ---------------------------------------------------------------------------
 
-loc_996BC:                              ; DATA XREF: seg206:0066↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_996BC       proc far                ; DATA XREF: seg206:0066↓o
                 mov     es, seg_D16B6
                 cmp     es:word_CE522, 1
                 jz      short loc_996E0
@@ -361722,20 +361819,24 @@ loc_996BC:                              ; DATA XREF: seg206:0066↓o
                 cmp     es:word_CE534, 1
                 jnz     short loc_996E5
 
-loc_996E0:                              ; CODE XREF: seg205:0376↑j
-                                        ; seg205:0382↑j
+loc_996E0:                              ; CODE XREF: sub_996BC+A↑j
+                                        ; sub_996BC+16↑j
                 mov     ax, 1
                 jmp     short locret_996E7
 ; ---------------------------------------------------------------------------
 
-loc_996E5:                              ; CODE XREF: seg205:038E↑j
+loc_996E5:                              ; CODE XREF: sub_996BC+22↑j
                 sub     ax, ax
 
-locret_996E7:                           ; CODE XREF: seg205:0393↑j
+locret_996E7:                           ; CODE XREF: sub_996BC+27↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_996BC       endp
 
-loc_996E8:                              ; DATA XREF: seg206:0074↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_996E8       proc far                ; DATA XREF: seg206:0074↓o
                 mov     es, seg_D16B6
                 cmp     es:word_CE522, 2
                 jz      short loc_9970C
@@ -361746,20 +361847,24 @@ loc_996E8:                              ; DATA XREF: seg206:0074↓o
                 cmp     es:word_CE534, 2
                 jnz     short loc_99711
 
-loc_9970C:                              ; CODE XREF: seg205:03A2↑j
-                                        ; seg205:03AE↑j
+loc_9970C:                              ; CODE XREF: sub_996E8+A↑j
+                                        ; sub_996E8+16↑j
                 mov     ax, 1
                 jmp     short locret_99713
 ; ---------------------------------------------------------------------------
 
-loc_99711:                              ; CODE XREF: seg205:03BA↑j
+loc_99711:                              ; CODE XREF: sub_996E8+22↑j
                 sub     ax, ax
 
-locret_99713:                           ; CODE XREF: seg205:03BF↑j
+locret_99713:                           ; CODE XREF: sub_996E8+27↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_996E8       endp
 
-loc_99714:                              ; DATA XREF: seg206:0082↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_99714       proc far                ; DATA XREF: seg206:0082↓o
                 mov     es, seg_D16B6
                 cmp     es:word_CE522, 3
                 jz      short loc_99738
@@ -361770,20 +361875,24 @@ loc_99714:                              ; DATA XREF: seg206:0082↓o
                 cmp     es:word_CE534, 3
                 jnz     short loc_9973D
 
-loc_99738:                              ; CODE XREF: seg205:03CE↑j
-                                        ; seg205:03DA↑j
+loc_99738:                              ; CODE XREF: sub_99714+A↑j
+                                        ; sub_99714+16↑j
                 mov     ax, 1
                 jmp     short locret_9973F
 ; ---------------------------------------------------------------------------
 
-loc_9973D:                              ; CODE XREF: seg205:03E6↑j
+loc_9973D:                              ; CODE XREF: sub_99714+22↑j
                 sub     ax, ax
 
-locret_9973F:                           ; CODE XREF: seg205:03EB↑j
+locret_9973F:                           ; CODE XREF: sub_99714+27↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_99714       endp
 
-loc_99740:                              ; DATA XREF: seg206:0090↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_99740       proc far                ; DATA XREF: seg206:0090↓o
                 mov     es, seg_D16B6
                 cmp     es:word_CE522, 4
                 jz      short loc_99764
@@ -361794,20 +361903,24 @@ loc_99740:                              ; DATA XREF: seg206:0090↓o
                 cmp     es:word_CE534, 4
                 jnz     short loc_99769
 
-loc_99764:                              ; CODE XREF: seg205:03FA↑j
-                                        ; seg205:0406↑j
+loc_99764:                              ; CODE XREF: sub_99740+A↑j
+                                        ; sub_99740+16↑j
                 mov     ax, 1
                 jmp     short locret_9976B
 ; ---------------------------------------------------------------------------
 
-loc_99769:                              ; CODE XREF: seg205:0412↑j
+loc_99769:                              ; CODE XREF: sub_99740+22↑j
                 sub     ax, ax
 
-locret_9976B:                           ; CODE XREF: seg205:0417↑j
+locret_9976B:                           ; CODE XREF: sub_99740+27↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_99740       endp
 
-loc_9976C:                              ; DATA XREF: seg206:009E↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_9976C       proc far                ; DATA XREF: seg206:009E↓o
                 mov     es, seg_D16B6
                 cmp     es:word_CE522, 5
                 jz      short loc_99790
@@ -361818,20 +361931,24 @@ loc_9976C:                              ; DATA XREF: seg206:009E↓o
                 cmp     es:word_CE534, 5
                 jnz     short loc_99795
 
-loc_99790:                              ; CODE XREF: seg205:0426↑j
-                                        ; seg205:0432↑j
+loc_99790:                              ; CODE XREF: sub_9976C+A↑j
+                                        ; sub_9976C+16↑j
                 mov     ax, 1
                 jmp     short locret_99797
 ; ---------------------------------------------------------------------------
 
-loc_99795:                              ; CODE XREF: seg205:043E↑j
+loc_99795:                              ; CODE XREF: sub_9976C+22↑j
                 sub     ax, ax
 
-locret_99797:                           ; CODE XREF: seg205:0443↑j
+locret_99797:                           ; CODE XREF: sub_9976C+27↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_9976C       endp
 
-loc_99798:                              ; DATA XREF: seg206:00AC↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_99798       proc far                ; DATA XREF: seg206:00AC↓o
                 mov     es, seg_D16B6
                 cmp     es:word_CE522, 6
                 jz      short loc_997BC
@@ -361842,20 +361959,24 @@ loc_99798:                              ; DATA XREF: seg206:00AC↓o
                 cmp     es:word_CE534, 6
                 jnz     short loc_997C1
 
-loc_997BC:                              ; CODE XREF: seg205:0452↑j
-                                        ; seg205:045E↑j
+loc_997BC:                              ; CODE XREF: sub_99798+A↑j
+                                        ; sub_99798+16↑j
                 mov     ax, 1
                 jmp     short locret_997C3
 ; ---------------------------------------------------------------------------
 
-loc_997C1:                              ; CODE XREF: seg205:046A↑j
+loc_997C1:                              ; CODE XREF: sub_99798+22↑j
                 sub     ax, ax
 
-locret_997C3:                           ; CODE XREF: seg205:046F↑j
+locret_997C3:                           ; CODE XREF: sub_99798+27↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_99798       endp
 
-loc_997C4:                              ; DATA XREF: seg206:00BA↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_997C4       proc far                ; DATA XREF: seg206:00BA↓o
                 mov     es, seg_D16B6
                 cmp     es:word_CE522, 7
                 jz      short loc_997E8
@@ -361866,20 +361987,24 @@ loc_997C4:                              ; DATA XREF: seg206:00BA↓o
                 cmp     es:word_CE534, 7
                 jnz     short loc_997ED
 
-loc_997E8:                              ; CODE XREF: seg205:047E↑j
-                                        ; seg205:048A↑j
+loc_997E8:                              ; CODE XREF: sub_997C4+A↑j
+                                        ; sub_997C4+16↑j
                 mov     ax, 1
                 jmp     short locret_997EF
 ; ---------------------------------------------------------------------------
 
-loc_997ED:                              ; CODE XREF: seg205:0496↑j
+loc_997ED:                              ; CODE XREF: sub_997C4+22↑j
                 sub     ax, ax
 
-locret_997EF:                           ; CODE XREF: seg205:049B↑j
+locret_997EF:                           ; CODE XREF: sub_997C4+27↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_997C4       endp
 
-loc_997F0:                              ; DATA XREF: seg206:00C8↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_997F0       proc far                ; DATA XREF: seg206:00C8↓o
                 mov     es, seg_D16B6
                 cmp     es:word_CE522, 8
                 jz      short loc_99814
@@ -361890,20 +362015,24 @@ loc_997F0:                              ; DATA XREF: seg206:00C8↓o
                 cmp     es:word_CE534, 8
                 jnz     short loc_99819
 
-loc_99814:                              ; CODE XREF: seg205:04AA↑j
-                                        ; seg205:04B6↑j
+loc_99814:                              ; CODE XREF: sub_997F0+A↑j
+                                        ; sub_997F0+16↑j
                 mov     ax, 1
                 jmp     short locret_9981B
 ; ---------------------------------------------------------------------------
 
-loc_99819:                              ; CODE XREF: seg205:04C2↑j
+loc_99819:                              ; CODE XREF: sub_997F0+22↑j
                 sub     ax, ax
 
-locret_9981B:                           ; CODE XREF: seg205:04C7↑j
+locret_9981B:                           ; CODE XREF: sub_997F0+27↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_997F0       endp
 
-loc_9981C:                              ; DATA XREF: seg206:00D6↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_9981C       proc far                ; DATA XREF: seg206:00D6↓o
                 mov     es, seg_D16B6
                 cmp     es:word_CE522, 9
                 jz      short loc_99840
@@ -361914,20 +362043,24 @@ loc_9981C:                              ; DATA XREF: seg206:00D6↓o
                 cmp     es:word_CE534, 9
                 jnz     short loc_99845
 
-loc_99840:                              ; CODE XREF: seg205:04D6↑j
-                                        ; seg205:04E2↑j
+loc_99840:                              ; CODE XREF: sub_9981C+A↑j
+                                        ; sub_9981C+16↑j
                 mov     ax, 1
                 jmp     short locret_99847
 ; ---------------------------------------------------------------------------
 
-loc_99845:                              ; CODE XREF: seg205:04EE↑j
+loc_99845:                              ; CODE XREF: sub_9981C+22↑j
                 sub     ax, ax
 
-locret_99847:                           ; CODE XREF: seg205:04F3↑j
+locret_99847:                           ; CODE XREF: sub_9981C+27↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_9981C       endp
 
-loc_99848:                              ; DATA XREF: seg206:00E4↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_99848       proc far                ; DATA XREF: seg206:00E4↓o
                 mov     es, seg_D16BC
                 cmp     es:byte_CE532, 0
                 jz      short loc_99869
@@ -361941,15 +362074,19 @@ loc_99848:                              ; DATA XREF: seg206:00E4↓o
                 jmp     short locret_9986B
 ; ---------------------------------------------------------------------------
 
-loc_99869:                              ; CODE XREF: seg205:0502↑j
-                                        ; seg205:0512↑j
+loc_99869:                              ; CODE XREF: sub_99848+A↑j
+                                        ; sub_99848+1A↑j
                 sub     ax, ax
 
-locret_9986B:                           ; CODE XREF: seg205:0517↑j
+locret_9986B:                           ; CODE XREF: sub_99848+1F↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_99848       endp
 
-loc_9986C:                              ; DATA XREF: seg206:00F2↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_9986C       proc far                ; DATA XREF: seg206:00F2↓o
                 mov     es, seg_D16BE
                 cmp     es:byte_CE528, 0
                 jz      short loc_9988D
@@ -361963,20 +362100,26 @@ loc_9986C:                              ; DATA XREF: seg206:00F2↓o
                 jmp     short locret_9988F
 ; ---------------------------------------------------------------------------
 
-loc_9988D:                              ; CODE XREF: seg205:0526↑j
-                                        ; seg205:0536↑j
+loc_9988D:                              ; CODE XREF: sub_9986C+A↑j
+                                        ; sub_9986C+1A↑j
                 sub     ax, ax
 
-locret_9988F:                           ; CODE XREF: seg205:053B↑j
+locret_9988F:                           ; CODE XREF: sub_9986C+1F↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_9986C       endp
 
-loc_99890:                              ; DATA XREF: seg206:0100↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_99890       proc far                ; DATA XREF: seg206:0100↓o
                 mov     es, seg_D16BE
                 cmp     es:byte_CE528, 1
                 sbb     ax, ax
                 neg     ax
                 retf
+sub_99890       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -366308,7 +366451,7 @@ seg206          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_99364
+                dd sub_99364
                 db  63h ; c
                 db    0
                 db  46h ; F
@@ -366335,21 +366478,21 @@ seg206          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_993A0
+                dd sub_993A0
                 db  48h ; H
                 db    0
                 db    0
                 db    0
                 db    0
                 db    0
-                dd loc_9938C
+                dd sub_9938C
                 db  49h ; I
                 db    0
                 db    0
                 db    0
                 db    0
                 db    0
-                dd loc_99378
+                dd sub_99378
                 db 0D3h
                 db    0
                 db    0
@@ -366360,7 +366503,7 @@ seg206          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_996BC
+                dd sub_996BC
                 db 0D3h
                 db    0
                 db    0
@@ -366371,7 +366514,7 @@ seg206          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_996E8
+                dd sub_996E8
                 db 0D3h
                 db    0
                 db    0
@@ -366382,7 +366525,7 @@ seg206          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_99714
+                dd sub_99714
                 db 0D3h
                 db    0
                 db    0
@@ -366393,7 +366536,7 @@ seg206          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_99740
+                dd sub_99740
                 db 0D3h
                 db    0
                 db    0
@@ -366404,7 +366547,7 @@ seg206          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_9976C
+                dd sub_9976C
                 db 0D3h
                 db    0
                 db    0
@@ -366415,7 +366558,7 @@ seg206          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_99798
+                dd sub_99798
                 db 0D3h
                 db    0
                 db    0
@@ -366426,7 +366569,7 @@ seg206          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_997C4
+                dd sub_997C4
                 db 0D3h
                 db    0
                 db    0
@@ -366437,7 +366580,7 @@ seg206          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_997F0
+                dd sub_997F0
                 db 0D3h
                 db    0
                 db    0
@@ -366448,7 +366591,7 @@ seg206          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_9981C
+                dd sub_9981C
                 db 0D3h
                 db    0
                 db    0
@@ -366459,7 +366602,7 @@ seg206          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_99848
+                dd sub_99848
                 db 0D3h
                 db    0
                 db    0
@@ -366470,7 +366613,7 @@ seg206          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_9986C
+                dd sub_9986C
                 db 0D3h
                 db    0
                 db    0
@@ -366481,7 +366624,7 @@ seg206          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_99890
+                dd sub_99890
 aPainAndSorrow  db 'pain and sorrow.',0 ; DATA XREF: seg206:0149↓o
                 db  8Ah
                 db  68h ; h
@@ -367477,9 +367620,11 @@ loc_9C03B:                              ; CODE XREF: sub_9BD7E+103↑j
                 retf
 sub_9BD7E       endp
 
-; ---------------------------------------------------------------------------
 
-loc_9C03D:                              ; DATA XREF: seg208:0060↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_9C03D       proc far                ; DATA XREF: seg208:0060↓o
                 cmp     word_CE89A, 1
                 jnz     short loc_9C061
                 mov     ax, 1
@@ -367496,15 +367641,19 @@ loc_9C03D:                              ; DATA XREF: seg208:0060↓o
                 jmp     short locret_9C063
 ; ---------------------------------------------------------------------------
 
-loc_9C061:                              ; CODE XREF: seg207:0702↑j
-                                        ; seg207:071A↑j
+loc_9C061:                              ; CODE XREF: sub_9C03D+5↑j
+                                        ; sub_9C03D+1D↑j
                 sub     ax, ax
 
-locret_9C063:                           ; CODE XREF: seg207:071F↑j
+locret_9C063:                           ; CODE XREF: sub_9C03D+22↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_9C03D       endp
 
-loc_9C064:                              ; DATA XREF: seg208:006E↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_9C064       proc far                ; DATA XREF: seg208:006E↓o
                 cmp     word_CE89A, 2
                 jnz     short loc_9C088
                 mov     ax, 1
@@ -367521,15 +367670,19 @@ loc_9C064:                              ; DATA XREF: seg208:006E↓o
                 jmp     short locret_9C08A
 ; ---------------------------------------------------------------------------
 
-loc_9C088:                              ; CODE XREF: seg207:0729↑j
-                                        ; seg207:0741↑j
+loc_9C088:                              ; CODE XREF: sub_9C064+5↑j
+                                        ; sub_9C064+1D↑j
                 sub     ax, ax
 
-locret_9C08A:                           ; CODE XREF: seg207:0746↑j
+locret_9C08A:                           ; CODE XREF: sub_9C064+22↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_9C064       endp
 
-loc_9C08B:                              ; DATA XREF: seg208:007C↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_9C08B       proc far                ; DATA XREF: seg208:007C↓o
                 cmp     word_CE89A, 3
                 jnz     short loc_9C0AF
                 mov     ax, 1
@@ -367546,15 +367699,19 @@ loc_9C08B:                              ; DATA XREF: seg208:007C↓o
                 jmp     short locret_9C0B1
 ; ---------------------------------------------------------------------------
 
-loc_9C0AF:                              ; CODE XREF: seg207:0750↑j
-                                        ; seg207:0768↑j
+loc_9C0AF:                              ; CODE XREF: sub_9C08B+5↑j
+                                        ; sub_9C08B+1D↑j
                 sub     ax, ax
 
-locret_9C0B1:                           ; CODE XREF: seg207:076D↑j
+locret_9C0B1:                           ; CODE XREF: sub_9C08B+22↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_9C08B       endp
 
-loc_9C0B2:                              ; DATA XREF: seg208:008A↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_9C0B2       proc far                ; DATA XREF: seg208:008A↓o
                 cmp     word_CE89A, 4
                 jnz     short loc_9C0D6
                 mov     ax, 1
@@ -367571,15 +367728,19 @@ loc_9C0B2:                              ; DATA XREF: seg208:008A↓o
                 jmp     short locret_9C0D8
 ; ---------------------------------------------------------------------------
 
-loc_9C0D6:                              ; CODE XREF: seg207:0777↑j
-                                        ; seg207:078F↑j
+loc_9C0D6:                              ; CODE XREF: sub_9C0B2+5↑j
+                                        ; sub_9C0B2+1D↑j
                 sub     ax, ax
 
-locret_9C0D8:                           ; CODE XREF: seg207:0794↑j
+locret_9C0D8:                           ; CODE XREF: sub_9C0B2+22↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_9C0B2       endp
 
-loc_9C0D9:                              ; DATA XREF: seg208:0098↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_9C0D9       proc far                ; DATA XREF: seg208:0098↓o
                 mov     ax, 1
                 push    ax
                 mov     ax, 0D3h
@@ -367589,6 +367750,8 @@ loc_9C0D9:                              ; DATA XREF: seg208:0098↓o
                 call    Logics_prehandlerHasMode
                 add     sp, 6
                 retf
+sub_9C0D9       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -373624,7 +373787,7 @@ seg208          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_9C03D
+                dd sub_9C03D
                 db 0D3h
                 db    0
                 db    0
@@ -373635,7 +373798,7 @@ seg208          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_9C064
+                dd sub_9C064
                 db 0D3h
                 db    0
                 db    0
@@ -373646,7 +373809,7 @@ seg208          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_9C08B
+                dd sub_9C08B
                 db 0D3h
                 db    0
                 db    0
@@ -373657,7 +373820,7 @@ seg208          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_9C0B2
+                dd sub_9C0B2
                 db  2Ch ; ,
                 db    0
                 db 0D3h
@@ -373668,7 +373831,7 @@ seg208          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_9C0D9
+                dd sub_9C0D9
                 db  2Ah ; *
                 db    0
                 db  35h ; 5
@@ -373881,14 +374044,18 @@ loc_9EE49:                              ; CODE XREF: seg209:000E↑j
 
 locret_9EE4B:                           ; CODE XREF: seg209:0027↑j
                 retf
-; ---------------------------------------------------------------------------
 
-loc_9EE4C:                              ; DATA XREF: seg210:0018↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_9EE4C       proc far                ; DATA XREF: seg210:0018↓o
                 mov     ax, 20h ; ' '
                 push    ax
                 call    Queue_exists
                 add     sp, 2
                 retf
+sub_9EE4C       endp
+
 ; ---------------------------------------------------------------------------
                 mov     ax, 20h ; ' '
                 push    ax
@@ -373954,9 +374121,11 @@ locret_9EEC0:                           ; CODE XREF: sub_9EE91+2B↑j
                 retf
 sub_9EE91       endp
 
-; ---------------------------------------------------------------------------
 
-loc_9EEC1:                              ; DATA XREF: seg210:0026↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_9EEC1       proc far                ; DATA XREF: seg210:0026↓o
                 mov     ax, 1
                 push    ax
                 mov     ax, 26h ; '&'
@@ -373981,15 +374150,19 @@ loc_9EEC1:                              ; DATA XREF: seg210:0026↓o
                 jmp     short locret_9EEF8
 ; ---------------------------------------------------------------------------
 
-loc_9EEF6:                              ; CODE XREF: seg209:00B7↑j
-                                        ; seg209:00CF↑j
+loc_9EEF6:                              ; CODE XREF: sub_9EEC1+16↑j
+                                        ; sub_9EEC1+2E↑j
                 sub     ax, ax
 
-locret_9EEF8:                           ; CODE XREF: seg209:00D4↑j
+locret_9EEF8:                           ; CODE XREF: sub_9EEC1+33↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_9EEC1       endp
 
-loc_9EEF9:                              ; DATA XREF: seg210:0034↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_9EEF9       proc far                ; DATA XREF: seg210:0034↓o
                 mov     ax, 1
                 push    ax
                 mov     ax, 26h ; '&'
@@ -373999,9 +374172,13 @@ loc_9EEF9:                              ; DATA XREF: seg210:0034↓o
                 call    Logics_prehandlerHasMode
                 add     sp, 6
                 retf
-; ---------------------------------------------------------------------------
+sub_9EEF9       endp
 
-loc_9EF0E:                              ; DATA XREF: seg210:0042↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_9EF0E       proc far                ; DATA XREF: seg210:0042↓o
                 mov     ax, 1
                 push    ax
                 mov     ax, 26h ; '&'
@@ -374026,15 +374203,19 @@ loc_9EF0E:                              ; DATA XREF: seg210:0042↓o
                 jmp     short locret_9EF45
 ; ---------------------------------------------------------------------------
 
-loc_9EF43:                              ; CODE XREF: seg209:0104↑j
-                                        ; seg209:011C↑j
+loc_9EF43:                              ; CODE XREF: sub_9EF0E+16↑j
+                                        ; sub_9EF0E+2E↑j
                 sub     ax, ax
 
-locret_9EF45:                           ; CODE XREF: seg209:0121↑j
+locret_9EF45:                           ; CODE XREF: sub_9EF0E+33↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_9EF0E       endp
 
-loc_9EF46:                              ; DATA XREF: seg210:00C0↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_9EF46       proc far                ; DATA XREF: seg210:00C0↓o
                                         ; seg210:00CA↓o
                 mov     ax, 31h ; '1'
                 push    ax
@@ -374051,15 +374232,19 @@ loc_9EF46:                              ; DATA XREF: seg210:00C0↓o
                 jmp     short locret_9EF6D
 ; ---------------------------------------------------------------------------
 
-loc_9EF6B:                              ; CODE XREF: seg209:0138↑j
-                                        ; seg209:0144↑j
+loc_9EF6B:                              ; CODE XREF: sub_9EF46+12↑j
+                                        ; sub_9EF46+1E↑j
                 sub     ax, ax
 
-locret_9EF6D:                           ; CODE XREF: seg209:0149↑j
+locret_9EF6D:                           ; CODE XREF: sub_9EF46+23↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_9EF46       endp
 
-loc_9EF6E:                              ; DATA XREF: seg210:008E↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_9EF6E       proc far                ; DATA XREF: seg210:008E↓o
                                         ; seg210:0098↓o ...
                 mov     ax, 31h ; '1'
                 push    ax
@@ -374073,19 +374258,23 @@ loc_9EF6E:                              ; DATA XREF: seg210:008E↓o
                 cmp     es:byte_CE892, 0
                 jnz     short loc_9EF93
 
-loc_9EF8E:                              ; CODE XREF: seg209:0160↑j
+loc_9EF8E:                              ; CODE XREF: sub_9EF6E+12↑j
                 mov     ax, 1
                 jmp     short locret_9EF95
 ; ---------------------------------------------------------------------------
 
-loc_9EF93:                              ; CODE XREF: seg209:016C↑j
+loc_9EF93:                              ; CODE XREF: sub_9EF6E+1E↑j
                 sub     ax, ax
 
-locret_9EF95:                           ; CODE XREF: seg209:0171↑j
+locret_9EF95:                           ; CODE XREF: sub_9EF6E+23↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_9EF6E       endp
 
-loc_9EF96:                              ; DATA XREF: seg210:0050↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_9EF96       proc far                ; DATA XREF: seg210:0050↓o
                 mov     ax, 20h ; ' '
                 push    ax
                 call    Queue_exists
@@ -374104,7 +374293,7 @@ loc_9EF96:                              ; DATA XREF: seg210:0050↓o
                 cmp     es:byte_CE892, 0
                 jnz     short loc_9EFF3
 
-loc_9EFC6:                              ; CODE XREF: seg209:0198↑j
+loc_9EFC6:                              ; CODE XREF: sub_9EF96+22↑j
                 mov     ax, 31h ; '1'
                 push    ax
                 mov     ax, 2Ah ; '*'
@@ -374125,15 +374314,19 @@ loc_9EFC6:                              ; CODE XREF: seg209:0198↑j
                 jmp     short locret_9EFF5
 ; ---------------------------------------------------------------------------
 
-loc_9EFF3:                              ; CODE XREF: seg209:0184↑j
-                                        ; seg209:01A4↑j ...
+loc_9EFF3:                              ; CODE XREF: sub_9EF96+E↑j
+                                        ; sub_9EF96+2E↑j ...
                 sub     ax, ax
 
-locret_9EFF5:                           ; CODE XREF: seg209:01D1↑j
+locret_9EFF5:                           ; CODE XREF: sub_9EF96+5B↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_9EF96       endp
 
-loc_9EFF6:                              ; DATA XREF: seg210:005E↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_9EFF6       proc far                ; DATA XREF: seg210:005E↓o
                 mov     ax, 20h ; ' '
                 push    ax
                 call    Queue_exists
@@ -374152,7 +374345,7 @@ loc_9EFF6:                              ; DATA XREF: seg210:005E↓o
                 cmp     es:byte_CE892, 0
                 jnz     short loc_9F03F
 
-loc_9F026:                              ; CODE XREF: seg209:01F8↑j
+loc_9F026:                              ; CODE XREF: sub_9EFF6+22↑j
                 mov     ax, 31h ; '1'
                 push    ax
                 mov     ax, 2Ah ; '*'
@@ -374165,15 +374358,19 @@ loc_9F026:                              ; CODE XREF: seg209:01F8↑j
                 jmp     short locret_9F041
 ; ---------------------------------------------------------------------------
 
-loc_9F03F:                              ; CODE XREF: seg209:01E4↑j
-                                        ; seg209:0204↑j ...
+loc_9F03F:                              ; CODE XREF: sub_9EFF6+E↑j
+                                        ; sub_9EFF6+2E↑j ...
                 sub     ax, ax
 
-locret_9F041:                           ; CODE XREF: seg209:021D↑j
+locret_9F041:                           ; CODE XREF: sub_9EFF6+47↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_9EFF6       endp
 
-loc_9F042:                              ; DATA XREF: seg210:006C↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_9F042       proc far                ; DATA XREF: seg210:006C↓o
                 mov     ax, 20h ; ' '
                 push    ax
                 call    Queue_exists
@@ -374192,7 +374389,7 @@ loc_9F042:                              ; DATA XREF: seg210:006C↓o
                 cmp     es:byte_CE892, 0
                 jnz     short loc_9F08B
 
-loc_9F072:                              ; CODE XREF: seg209:0244↑j
+loc_9F072:                              ; CODE XREF: sub_9F042+22↑j
                 mov     ax, 31h ; '1'
                 push    ax
                 mov     ax, 2Bh ; '+'
@@ -374205,12 +374402,14 @@ loc_9F072:                              ; CODE XREF: seg209:0244↑j
                 jmp     short locret_9F08D
 ; ---------------------------------------------------------------------------
 
-loc_9F08B:                              ; CODE XREF: seg209:0230↑j
-                                        ; seg209:0250↑j ...
+loc_9F08B:                              ; CODE XREF: sub_9F042+E↑j
+                                        ; sub_9F042+2E↑j ...
                 sub     ax, ax
 
-locret_9F08D:                           ; CODE XREF: seg209:0269↑j
+locret_9F08D:                           ; CODE XREF: sub_9F042+47↑j
                 retf
+sub_9F042       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -380489,7 +380688,7 @@ seg210          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_9EE4C
+                dd sub_9EE4C
                 db  26h ; &
                 db    0
                 db  31h ; 1
@@ -380500,7 +380699,7 @@ seg210          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_9EEC1
+                dd sub_9EEC1
                 db  26h ; &
                 db    0
                 db  31h ; 1
@@ -380511,7 +380710,7 @@ seg210          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_9EEF9
+                dd sub_9EEF9
                 db  26h ; &
                 db    0
                 db  31h ; 1
@@ -380522,7 +380721,7 @@ seg210          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_9EF0E
+                dd sub_9EF0E
                 db  2Ah ; *
                 db    0
                 db  31h ; 1
@@ -380533,7 +380732,7 @@ seg210          segment byte public 'UNK' use16
                 db    0
                 db  2Bh ; +
                 db    0
-                dd loc_9EF96
+                dd sub_9EF96
                 db  2Bh ; +
                 db    0
                 db  31h ; 1
@@ -380544,7 +380743,7 @@ seg210          segment byte public 'UNK' use16
                 db    0
                 db  2Ah ; *
                 db    0
-                dd loc_9EFF6
+                dd sub_9EFF6
                 db  2Ah ; *
                 db    0
                 db  31h ; 1
@@ -380555,7 +380754,7 @@ seg210          segment byte public 'UNK' use16
                 db    0
                 db  2Bh ; +
                 db    0
-                dd loc_9F042
+                dd sub_9F042
                 db 0D3h
                 db    0
                 db    0
@@ -380583,49 +380782,49 @@ seg210          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_9EF6E
+                dd sub_9EF6E
                 db  2Ch ; ,
                 db    0
                 db  26h ; &
                 db    0
                 db    0
                 db    0
-                dd loc_9EF6E
+                dd sub_9EF6E
                 db  2Dh ; -
                 db    0
                 db  26h ; &
                 db    0
                 db    0
                 db    0
-                dd loc_9EF6E
+                dd sub_9EF6E
                 db  2Bh ; +
                 db    0
                 db  26h ; &
                 db    0
                 db  15h
                 db    0
-                dd loc_9EF6E
+                dd sub_9EF6E
                 db  2Bh ; +
                 db    0
                 db  26h ; &
                 db    0
                 db  16h
                 db    0
-                dd loc_9EF6E
+                dd sub_9EF6E
                 db  2Bh ; +
                 db    0
                 db  31h ; 1
                 db    0
                 db  0Ch
                 db    0
-                dd loc_9EF46
+                dd sub_9EF46
                 db  2Bh ; +
                 db    0
                 db  31h ; 1
                 db    0
                 db  0Dh
                 db    0
-                dd loc_9EF46
+                dd sub_9EF46
 aYouDonTHaveS_5 db 'You don',27h,'t have%s',0
                 db  9Dh
                 db  40h ; @
@@ -381079,9 +381278,11 @@ loc_A2476:                              ; CODE XREF: sub_A227F+117↑j
                 retf
 sub_A227F       endp
 
-; ---------------------------------------------------------------------------
 
-loc_A2490:                              ; DATA XREF: seg212:0038↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_A2490       proc far                ; DATA XREF: seg212:0038↓o
                                         ; seg212:0042↓o
                 mov     ax, 0Ch
                 push    ax
@@ -381090,9 +381291,13 @@ loc_A2490:                              ; DATA XREF: seg212:0038↓o
                 call    Logics_getBit
                 add     sp, 4
                 retf
-; ---------------------------------------------------------------------------
+sub_A2490       endp
 
-loc_A24A1:                              ; DATA XREF: seg212:004C↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_A24A1       proc far                ; DATA XREF: seg212:004C↓o
                                         ; seg212:0056↓o
                 mov     ax, 0Ch
                 push    ax
@@ -381105,6 +381310,8 @@ loc_A24A1:                              ; DATA XREF: seg212:004C↓o
                 sbb     ax, ax
                 neg     ax
                 retf
+sub_A24A1       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -384033,28 +384240,28 @@ seg212          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_A2490
+                dd sub_A2490
                 db  16h
                 db    0
                 db  15h
                 db    0
                 db    0
                 db    0
-                dd loc_A2490
+                dd sub_A2490
                 db  1Dh
                 db    0
                 db    0
                 db    0
                 db    0
                 db    0
-                dd loc_A24A1
+                dd sub_A24A1
                 db  14h
                 db    0
                 db  15h
                 db    0
                 db    0
                 db    0
-                dd loc_A24A1
+                dd sub_A24A1
                 db  3Fh ; ?
                 db  2Ch ; ,
                 db    0
@@ -384462,9 +384669,11 @@ loc_A3B76:                              ; CODE XREF: sub_A3A8C+2A↑j
                 retf
 sub_A3A8C       endp
 
-; ---------------------------------------------------------------------------
 
-loc_A3B7A:                              ; DATA XREF: seg214:000A↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_A3B7A       proc far                ; DATA XREF: seg214:000A↓o
                 mov     es, seg_D178E
                 mov     ax, es:word_5668A
                 mov     es, seg_D1790
@@ -384475,14 +384684,18 @@ loc_A3B7A:                              ; DATA XREF: seg214:000A↓o
                 jmp     short locret_A3B94
 ; ---------------------------------------------------------------------------
 
-loc_A3B92:                              ; CODE XREF: seg213:01FB↑j
+loc_A3B92:                              ; CODE XREF: sub_A3B7A+11↑j
                 sub     ax, ax
 
-locret_A3B94:                           ; CODE XREF: seg213:0200↑j
+locret_A3B94:                           ; CODE XREF: sub_A3B7A+16↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_A3B7A       endp
 
-loc_A3B95:                              ; DATA XREF: seg214:0018↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_A3B95       proc far                ; DATA XREF: seg214:0018↓o
                 mov     es, seg_D178E
                 assume es:seg126
                 mov     ax, es:word_5668A
@@ -384502,12 +384715,14 @@ loc_A3B95:                              ; DATA XREF: seg214:0018↓o
                 jmp     short locret_A3BC3
 ; ---------------------------------------------------------------------------
 
-loc_A3BC1:                              ; CODE XREF: seg213:0216↑j
-                                        ; seg213:022A↑j
+loc_A3BC1:                              ; CODE XREF: sub_A3B95+11↑j
+                                        ; sub_A3B95+25↑j
                 sub     ax, ax
 
-locret_A3BC3:                           ; CODE XREF: seg213:022F↑j
+locret_A3BC3:                           ; CODE XREF: sub_A3B95+2A↑j
                 retf
+sub_A3B95       endp
+
 ; ---------------------------------------------------------------------------
                 mov     es, seg_D1792
                 cmp     es:word_CBD8E, 214h
@@ -384773,7 +384988,7 @@ seg214          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_A3B7A
+                dd sub_A3B7A
                 db  4Ch ; L
                 db    1
                 db  4Bh ; K
@@ -384784,7 +384999,7 @@ seg214          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_A3B95
+                dd sub_A3B95
                 db  4Ah ; J
                 db    1
                 db  61h ; a
@@ -384900,9 +385115,11 @@ loc_A3E20:                              ; DATA XREF: seg216:0026↓o
                 sbb     ax, ax
                 neg     ax
                 retf
-; ---------------------------------------------------------------------------
 
-loc_A3E2A:                              ; DATA XREF: seg216:003A↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_A3E2A       proc far                ; DATA XREF: seg216:003A↓o
                 mov     ax, 0Ch
                 push    ax
                 mov     ax, 124h
@@ -384910,9 +385127,13 @@ loc_A3E2A:                              ; DATA XREF: seg216:003A↓o
                 call    Logics_getBit
                 add     sp, 4
                 retf
-; ---------------------------------------------------------------------------
+sub_A3E2A       endp
 
-loc_A3E3B:                              ; DATA XREF: seg216:0030↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_A3E3B       proc far                ; DATA XREF: seg216:0030↓o
                 mov     ax, 0Ch
                 push    ax
                 mov     ax, 124h
@@ -384924,6 +385145,8 @@ loc_A3E3B:                              ; DATA XREF: seg216:0030↓o
                 sbb     ax, ax
                 neg     ax
                 retf
+sub_A3E3B       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -390874,14 +391097,14 @@ seg216          segment byte public 'UNK' use16
                 db    0
                 db  1Dh
                 db    0
-                dd loc_A3E3B
+                dd sub_A3E3B
                 db  24h ; $
                 db    1
                 db    0
                 db    0
                 db  1Ch
                 db    0
-                dd loc_A3E2A
+                dd sub_A3E2A
                 db  26h ; &
                 db    1
                 db  25h ; %
@@ -402306,9 +402529,11 @@ locret_AB19C:                           ; CODE XREF: Logics_describeCorridorOnce
                 retf
 Logics_describeCorridorOnce endp
 
-; ---------------------------------------------------------------------------
 
-loc_AB19D:                              ; DATA XREF: seg225:0018↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_AB19D       proc far                ; DATA XREF: seg225:0018↓o
                 mov     es, seg_D1836
                 assume es:dseg
                 cmp     es:word_CB7F8, 0E9h
@@ -402317,14 +402542,18 @@ loc_AB19D:                              ; DATA XREF: seg225:0018↓o
                 jmp     short locret_AB1B1
 ; ---------------------------------------------------------------------------
 
-loc_AB1AF:                              ; CODE XREF: seg223:0028↑j
+loc_AB1AF:                              ; CODE XREF: sub_AB19D+B↑j
                 sub     ax, ax
 
-locret_AB1B1:                           ; CODE XREF: seg223:002D↑j
+locret_AB1B1:                           ; CODE XREF: sub_AB19D+10↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_AB19D       endp
 
-loc_AB1B2:                              ; DATA XREF: seg225:000A↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_AB1B2       proc far                ; DATA XREF: seg225:000A↓o
                 mov     es, seg_D1836
                 cmp     es:word_CB7F8, 0E9h
                 jz      short loc_AB1D1
@@ -402333,20 +402562,24 @@ loc_AB1B2:                              ; DATA XREF: seg225:000A↓o
                 cmp     es:word_CB7F8, 0FBh
                 jnz     short loc_AB1D6
 
-loc_AB1D1:                              ; CODE XREF: seg223:003D↑j
-                                        ; seg223:0046↑j
+loc_AB1D1:                              ; CODE XREF: sub_AB1B2+B↑j
+                                        ; sub_AB1B2+14↑j
                 mov     ax, 1
                 jmp     short locret_AB1D8
 ; ---------------------------------------------------------------------------
 
-loc_AB1D6:                              ; CODE XREF: seg223:004F↑j
+loc_AB1D6:                              ; CODE XREF: sub_AB1B2+1D↑j
                 sub     ax, ax
 
-locret_AB1D8:                           ; CODE XREF: seg223:0054↑j
+locret_AB1D8:                           ; CODE XREF: sub_AB1B2+22↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_AB1B2       endp
 
-loc_AB1D9:                              ; DATA XREF: seg225:0104↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_AB1D9       proc far                ; DATA XREF: seg225:0104↓o
                 mov     es, seg_D1836
                 cmp     es:word_CB7F8, 0E9h
                 jz      short loc_AB1FD
@@ -402358,15 +402591,19 @@ loc_AB1D9:                              ; DATA XREF: seg225:0104↓o
                 jmp     short locret_AB1FF
 ; ---------------------------------------------------------------------------
 
-loc_AB1FD:                              ; CODE XREF: seg223:0064↑j
-                                        ; seg223:006D↑j ...
+loc_AB1FD:                              ; CODE XREF: sub_AB1D9+B↑j
+                                        ; sub_AB1D9+14↑j ...
                 sub     ax, ax
 
-locret_AB1FF:                           ; CODE XREF: seg223:007B↑j
+locret_AB1FF:                           ; CODE XREF: sub_AB1D9+22↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_AB1D9       endp
 
-loc_AB200:                              ; DATA XREF: seg225:0026↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_AB200       proc far                ; DATA XREF: seg225:0026↓o
                 mov     es, seg_D1836
                 cmp     es:word_CB7F8, 0FBh
                 jnz     short loc_AB212
@@ -402374,14 +402611,18 @@ loc_AB200:                              ; DATA XREF: seg225:0026↓o
                 jmp     short locret_AB214
 ; ---------------------------------------------------------------------------
 
-loc_AB212:                              ; CODE XREF: seg223:008B↑j
+loc_AB212:                              ; CODE XREF: sub_AB200+B↑j
                 sub     ax, ax
 
-locret_AB214:                           ; CODE XREF: seg223:0090↑j
+locret_AB214:                           ; CODE XREF: sub_AB200+10↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_AB200       endp
 
-loc_AB215:                              ; DATA XREF: seg225:0034↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_AB215       proc far                ; DATA XREF: seg225:0034↓o
                 mov     es, seg_D1836
                 cmp     es:word_CB7F8, 0F0h
                 jz      short loc_AB234
@@ -402390,20 +402631,24 @@ loc_AB215:                              ; DATA XREF: seg225:0034↓o
                 cmp     es:word_CB7F8, 0FCh
                 jnz     short loc_AB239
 
-loc_AB234:                              ; CODE XREF: seg223:00A0↑j
-                                        ; seg223:00A9↑j
+loc_AB234:                              ; CODE XREF: sub_AB215+B↑j
+                                        ; sub_AB215+14↑j
                 mov     ax, 1
                 jmp     short locret_AB23B
 ; ---------------------------------------------------------------------------
 
-loc_AB239:                              ; CODE XREF: seg223:00B2↑j
+loc_AB239:                              ; CODE XREF: sub_AB215+1D↑j
                 sub     ax, ax
 
-locret_AB23B:                           ; CODE XREF: seg223:00B7↑j
+locret_AB23B:                           ; CODE XREF: sub_AB215+22↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_AB215       endp
 
-loc_AB23C:                              ; DATA XREF: seg225:0042↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_AB23C       proc far                ; DATA XREF: seg225:0042↓o
                 mov     es, seg_D1836
                 cmp     es:word_CB7F8, 0FAh
                 jnz     short loc_AB24E
@@ -402411,33 +402656,41 @@ loc_AB23C:                              ; DATA XREF: seg225:0042↓o
                 jmp     short locret_AB250
 ; ---------------------------------------------------------------------------
 
-loc_AB24E:                              ; CODE XREF: seg223:00C7↑j
+loc_AB24E:                              ; CODE XREF: sub_AB23C+B↑j
                 sub     ax, ax
 
-locret_AB250:                           ; CODE XREF: seg223:00CC↑j
+locret_AB250:                           ; CODE XREF: sub_AB23C+10↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_AB23C       endp
 
-loc_AB251:                              ; DATA XREF: seg225:0050↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_AB251       proc far                ; DATA XREF: seg225:0050↓o
                 mov     es, seg_D1836
                 cmp     es:word_CB7F8, 0FAh
                 jz      short loc_AB267
                 cmp     es:word_CB7F8, 0FBh
                 jnz     short loc_AB26C
 
-loc_AB267:                              ; CODE XREF: seg223:00DC↑j
+loc_AB267:                              ; CODE XREF: sub_AB251+B↑j
                 mov     ax, 1
                 jmp     short locret_AB26E
 ; ---------------------------------------------------------------------------
 
-loc_AB26C:                              ; CODE XREF: seg223:00E5↑j
+loc_AB26C:                              ; CODE XREF: sub_AB251+14↑j
                 sub     ax, ax
 
-locret_AB26E:                           ; CODE XREF: seg223:00EA↑j
+locret_AB26E:                           ; CODE XREF: sub_AB251+19↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_AB251       endp
 
-loc_AB26F:                              ; DATA XREF: seg225:00A0↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_AB26F       proc far                ; DATA XREF: seg225:00A0↓o
                 mov     es, seg_D1836
                 cmp     es:word_CB7F8, 0FAh
                 jz      short loc_AB281
@@ -402445,14 +402698,18 @@ loc_AB26F:                              ; DATA XREF: seg225:00A0↓o
                 jmp     short locret_AB283
 ; ---------------------------------------------------------------------------
 
-loc_AB281:                              ; CODE XREF: seg223:00FA↑j
+loc_AB281:                              ; CODE XREF: sub_AB26F+B↑j
                 sub     ax, ax
 
-locret_AB283:                           ; CODE XREF: seg223:00FF↑j
+locret_AB283:                           ; CODE XREF: sub_AB26F+10↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_AB26F       endp
 
-loc_AB284:                              ; DATA XREF: seg225:00AA↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_AB284       proc far                ; DATA XREF: seg225:00AA↓o
                 mov     es, seg_D1836
                 cmp     es:word_CB7F8, 0FBh
                 jz      short loc_AB296
@@ -402460,14 +402717,18 @@ loc_AB284:                              ; DATA XREF: seg225:00AA↓o
                 jmp     short locret_AB298
 ; ---------------------------------------------------------------------------
 
-loc_AB296:                              ; CODE XREF: seg223:010F↑j
+loc_AB296:                              ; CODE XREF: sub_AB284+B↑j
                 sub     ax, ax
 
-locret_AB298:                           ; CODE XREF: seg223:0114↑j
+locret_AB298:                           ; CODE XREF: sub_AB284+10↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_AB284       endp
 
-loc_AB299:                              ; DATA XREF: seg225:005E↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_AB299       proc far                ; DATA XREF: seg225:005E↓o
                 mov     es, seg_D1836
                 cmp     es:word_CB7F8, 0FAh
                 jnz     short loc_AB2BA
@@ -402480,7 +402741,7 @@ loc_AB299:                              ; DATA XREF: seg225:005E↓o
                 or      ax, ax
                 jnz     short loc_AB2DB
 
-loc_AB2BA:                              ; CODE XREF: seg223:0124↑j
+loc_AB2BA:                              ; CODE XREF: sub_AB299+B↑j
                 mov     es, seg_D1836
                 cmp     es:word_CB7F8, 0FBh
                 jnz     short loc_AB2E0
@@ -402493,20 +402754,24 @@ loc_AB2BA:                              ; CODE XREF: seg223:0124↑j
                 or      ax, ax
                 jz      short loc_AB2E0
 
-loc_AB2DB:                              ; CODE XREF: seg223:0138↑j
+loc_AB2DB:                              ; CODE XREF: sub_AB299+1F↑j
                 mov     ax, 1
                 jmp     short locret_AB2E2
 ; ---------------------------------------------------------------------------
 
-loc_AB2E0:                              ; CODE XREF: seg223:0145↑j
-                                        ; seg223:0159↑j
+loc_AB2E0:                              ; CODE XREF: sub_AB299+2C↑j
+                                        ; sub_AB299+40↑j
                 sub     ax, ax
 
-locret_AB2E2:                           ; CODE XREF: seg223:015E↑j
+locret_AB2E2:                           ; CODE XREF: sub_AB299+45↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_AB299       endp
 
-loc_AB2E3:                              ; DATA XREF: seg225:006C↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_AB2E3       proc far                ; DATA XREF: seg225:006C↓o
                                         ; seg225:007A↓o
                 mov     es, seg_D1836
                 cmp     es:word_CB7F8, 0FCh
@@ -402515,14 +402780,18 @@ loc_AB2E3:                              ; DATA XREF: seg225:006C↓o
                 jmp     short locret_AB2F7
 ; ---------------------------------------------------------------------------
 
-loc_AB2F5:                              ; CODE XREF: seg223:016E↑j
+loc_AB2F5:                              ; CODE XREF: sub_AB2E3+B↑j
                 sub     ax, ax
 
-locret_AB2F7:                           ; CODE XREF: seg223:0173↑j
+locret_AB2F7:                           ; CODE XREF: sub_AB2E3+10↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_AB2E3       endp
 
-loc_AB2F8:                              ; DATA XREF: seg225:00B4↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_AB2F8       proc far                ; DATA XREF: seg225:00B4↓o
                 mov     es, seg_D1836
                 cmp     es:word_CB7F8, 0FCh
                 jz      short loc_AB30A
@@ -402530,14 +402799,18 @@ loc_AB2F8:                              ; DATA XREF: seg225:00B4↓o
                 jmp     short locret_AB30C
 ; ---------------------------------------------------------------------------
 
-loc_AB30A:                              ; CODE XREF: seg223:0183↑j
+loc_AB30A:                              ; CODE XREF: sub_AB2F8+B↑j
                 sub     ax, ax
 
-locret_AB30C:                           ; CODE XREF: seg223:0188↑j
+locret_AB30C:                           ; CODE XREF: sub_AB2F8+10↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_AB2F8       endp
 
-loc_AB30D:                              ; DATA XREF: seg225:0088↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_AB30D       proc far                ; DATA XREF: seg225:0088↓o
                 mov     es, seg_D1836
                 push    es:word_CB7F8
                 mov     ax, 103h
@@ -402553,15 +402826,19 @@ loc_AB30D:                              ; DATA XREF: seg225:0088↓o
                 jmp     short locret_AB33A
 ; ---------------------------------------------------------------------------
 
-loc_AB338:                              ; CODE XREF: seg223:01A4↑j
-                                        ; seg223:01B1↑j
+loc_AB338:                              ; CODE XREF: sub_AB30D+17↑j
+                                        ; sub_AB30D+24↑j
                 sub     ax, ax
 
-locret_AB33A:                           ; CODE XREF: seg223:01B6↑j
+locret_AB33A:                           ; CODE XREF: sub_AB30D+29↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_AB30D       endp
 
-loc_AB33B:                              ; DATA XREF: seg225:00BE↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_AB33B       proc far                ; DATA XREF: seg225:00BE↓o
                                         ; seg225:00C8↓o
                 mov     es, seg_D1836
                 push    es:word_CB7F8
@@ -402575,19 +402852,23 @@ loc_AB33B:                              ; DATA XREF: seg225:00BE↓o
                 cmp     es:word_CB7F8, 0FAh
                 jz      short loc_AB366
 
-loc_AB361:                              ; CODE XREF: seg223:01D2↑j
+loc_AB361:                              ; CODE XREF: sub_AB33B+17↑j
                 mov     ax, 1
                 jmp     short locret_AB368
 ; ---------------------------------------------------------------------------
 
-loc_AB366:                              ; CODE XREF: seg223:01DF↑j
+loc_AB366:                              ; CODE XREF: sub_AB33B+24↑j
                 sub     ax, ax
 
-locret_AB368:                           ; CODE XREF: seg223:01E4↑j
+locret_AB368:                           ; CODE XREF: sub_AB33B+29↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_AB33B       endp
 
-loc_AB369:                              ; DATA XREF: seg225:0096↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_AB369       proc far                ; DATA XREF: seg225:0096↓o
                 mov     es, seg_D1836
                 push    es:word_CB7F8
                 mov     ax, 103h
@@ -402603,15 +402884,19 @@ loc_AB369:                              ; DATA XREF: seg225:0096↓o
                 jmp     short locret_AB396
 ; ---------------------------------------------------------------------------
 
-loc_AB394:                              ; CODE XREF: seg223:0200↑j
-                                        ; seg223:020D↑j
+loc_AB394:                              ; CODE XREF: sub_AB369+17↑j
+                                        ; sub_AB369+24↑j
                 sub     ax, ax
 
-locret_AB396:                           ; CODE XREF: seg223:0212↑j
+locret_AB396:                           ; CODE XREF: sub_AB369+29↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_AB369       endp
 
-loc_AB397:                              ; DATA XREF: seg225:00D2↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_AB397       proc far                ; DATA XREF: seg225:00D2↓o
                                         ; seg225:00DC↓o ...
                 mov     es, seg_D1836
                 push    es:word_CB7F8
@@ -402625,19 +402910,23 @@ loc_AB397:                              ; DATA XREF: seg225:00D2↓o
                 cmp     es:word_CB7F8, 0FCh
                 jz      short loc_AB3C2
 
-loc_AB3BD:                              ; CODE XREF: seg223:022E↑j
+loc_AB3BD:                              ; CODE XREF: sub_AB397+17↑j
                 mov     ax, 1
                 jmp     short locret_AB3C4
 ; ---------------------------------------------------------------------------
 
-loc_AB3C2:                              ; CODE XREF: seg223:023B↑j
+loc_AB3C2:                              ; CODE XREF: sub_AB397+24↑j
                 sub     ax, ax
 
-locret_AB3C4:                           ; CODE XREF: seg223:0240↑j
+locret_AB3C4:                           ; CODE XREF: sub_AB397+29↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_AB397       endp
 
-loc_AB3C5:                              ; DATA XREF: seg225:01D4↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_AB3C5       proc far                ; DATA XREF: seg225:01D4↓o
                 mov     ax, 0E8h
                 push    ax
                 mov     ax, 107h
@@ -402649,9 +402938,13 @@ loc_AB3C5:                              ; DATA XREF: seg225:01D4↓o
                 sbb     ax, ax
                 neg     ax
                 retf
-; ---------------------------------------------------------------------------
+sub_AB3C5       endp
 
-loc_AB3DF:                              ; DATA XREF: seg225:01FE↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_AB3DF       proc far                ; DATA XREF: seg225:01FE↓o
                 mov     ax, 0E8h
                 push    ax
                 mov     ax, 107h
@@ -402659,9 +402952,13 @@ loc_AB3DF:                              ; DATA XREF: seg225:01FE↓o
                 call    Logics_IsPrehandler1
                 add     sp, 4
                 retf
-; ---------------------------------------------------------------------------
+sub_AB3DF       endp
 
-loc_AB3F0:                              ; DATA XREF: seg225:0122↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_AB3F0       proc far                ; DATA XREF: seg225:0122↓o
                 mov     ax, 0E8h
                 push    ax
                 mov     ax, 141h
@@ -402682,20 +402979,24 @@ loc_AB3F0:                              ; DATA XREF: seg225:0122↓o
                 cmp     es:word_CB7F8, 0E8h
                 jz      short loc_AB42A
 
-loc_AB425:                              ; CODE XREF: seg223:0282↑j
-                                        ; seg223:0296↑j
+loc_AB425:                              ; CODE XREF: sub_AB3F0+12↑j
+                                        ; sub_AB3F0+26↑j
                 mov     ax, 1
                 jmp     short locret_AB42C
 ; ---------------------------------------------------------------------------
 
-loc_AB42A:                              ; CODE XREF: seg223:02A3↑j
+loc_AB42A:                              ; CODE XREF: sub_AB3F0+33↑j
                 sub     ax, ax
 
-locret_AB42C:                           ; CODE XREF: seg223:02A8↑j
+locret_AB42C:                           ; CODE XREF: sub_AB3F0+38↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_AB3F0       endp
 
-loc_AB42D:                              ; DATA XREF: seg225:0136↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_AB42D       proc far                ; DATA XREF: seg225:0136↓o
                                         ; seg225:0140↓o ...
                 mov     ax, 0E8h
                 push    ax
@@ -402717,20 +403018,24 @@ loc_AB42D:                              ; DATA XREF: seg225:0136↓o
                 cmp     es:word_CB7F8, 0E8h
                 jz      short loc_AB467
 
-loc_AB462:                              ; CODE XREF: seg223:02BF↑j
-                                        ; seg223:02D3↑j
+loc_AB462:                              ; CODE XREF: sub_AB42D+12↑j
+                                        ; sub_AB42D+26↑j
                 mov     ax, 1
                 jmp     short locret_AB469
 ; ---------------------------------------------------------------------------
 
-loc_AB467:                              ; CODE XREF: seg223:02E0↑j
+loc_AB467:                              ; CODE XREF: sub_AB42D+33↑j
                 sub     ax, ax
 
-locret_AB469:                           ; CODE XREF: seg223:02E5↑j
+locret_AB469:                           ; CODE XREF: sub_AB42D+38↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_AB42D       endp
 
-loc_AB46A:                              ; DATA XREF: seg225:012C↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_AB46A       proc far                ; DATA XREF: seg225:012C↓o
                                         ; seg225:0168↓o ...
                 mov     ax, 0E8h
                 push    ax
@@ -402752,20 +403057,24 @@ loc_AB46A:                              ; DATA XREF: seg225:012C↓o
                 cmp     es:word_CB7F8, 0E8h
                 jz      short loc_AB4A4
 
-loc_AB49F:                              ; CODE XREF: seg223:02FC↑j
-                                        ; seg223:0310↑j
+loc_AB49F:                              ; CODE XREF: sub_AB46A+12↑j
+                                        ; sub_AB46A+26↑j
                 mov     ax, 1
                 jmp     short locret_AB4A6
 ; ---------------------------------------------------------------------------
 
-loc_AB4A4:                              ; CODE XREF: seg223:031D↑j
+loc_AB4A4:                              ; CODE XREF: sub_AB46A+33↑j
                 sub     ax, ax
 
-locret_AB4A6:                           ; CODE XREF: seg223:0322↑j
+locret_AB4A6:                           ; CODE XREF: sub_AB46A+38↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_AB46A       endp
 
-loc_AB4A7:                              ; DATA XREF: seg225:01F0↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_AB4A7       proc far                ; DATA XREF: seg225:01F0↓o
                 mov     ax, 151h
                 push    ax
                 mov     ax, 0D3h
@@ -402778,19 +403087,23 @@ loc_AB4A7:                              ; DATA XREF: seg225:01F0↓o
                 cmp     es:word_CB7F8, 0EBh
                 jnz     short loc_AB4CD
 
-loc_AB4C8:                              ; CODE XREF: seg223:0339↑j
+loc_AB4C8:                              ; CODE XREF: sub_AB4A7+12↑j
                 mov     ax, 1
                 jmp     short locret_AB4CF
 ; ---------------------------------------------------------------------------
 
-loc_AB4CD:                              ; CODE XREF: seg223:0346↑j
+loc_AB4CD:                              ; CODE XREF: sub_AB4A7+1F↑j
                 sub     ax, ax
 
-locret_AB4CF:                           ; CODE XREF: seg223:034B↑j
+locret_AB4CF:                           ; CODE XREF: sub_AB4A7+24↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_AB4A7       endp
 
-loc_AB4D0:                              ; DATA XREF: seg225:010E↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_AB4D0       proc far                ; DATA XREF: seg225:010E↓o
                 mov     ax, 151h
                 push    ax
                 mov     ax, 0D3h
@@ -402803,19 +403116,23 @@ loc_AB4D0:                              ; DATA XREF: seg225:010E↓o
                 cmp     es:word_CB7F8, 0E8h
                 jz      short loc_AB4F6
 
-loc_AB4F1:                              ; CODE XREF: seg223:0362↑j
+loc_AB4F1:                              ; CODE XREF: sub_AB4D0+12↑j
                 mov     ax, 1
                 jmp     short locret_AB4F8
 ; ---------------------------------------------------------------------------
 
-loc_AB4F6:                              ; CODE XREF: seg223:036F↑j
+loc_AB4F6:                              ; CODE XREF: sub_AB4D0+1F↑j
                 sub     ax, ax
 
-locret_AB4F8:                           ; CODE XREF: seg223:0374↑j
+locret_AB4F8:                           ; CODE XREF: sub_AB4D0+24↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_AB4D0       endp
 
-loc_AB4F9:                              ; DATA XREF: seg225:0118↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_AB4F9       proc far                ; DATA XREF: seg225:0118↓o
                 mov     ax, 0E8h
                 push    ax
                 mov     ax, 16Ch
@@ -402828,19 +403145,23 @@ loc_AB4F9:                              ; DATA XREF: seg225:0118↓o
                 cmp     es:word_CB7F8, 0E8h
                 jz      short loc_AB51F
 
-loc_AB51A:                              ; CODE XREF: seg223:038B↑j
+loc_AB51A:                              ; CODE XREF: sub_AB4F9+12↑j
                 mov     ax, 1
                 jmp     short locret_AB521
 ; ---------------------------------------------------------------------------
 
-loc_AB51F:                              ; CODE XREF: seg223:0398↑j
+loc_AB51F:                              ; CODE XREF: sub_AB4F9+1F↑j
                 sub     ax, ax
 
-locret_AB521:                           ; CODE XREF: seg223:039D↑j
+locret_AB521:                           ; CODE XREF: sub_AB4F9+24↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_AB4F9       endp
 
-loc_AB522:                              ; DATA XREF: seg225:020C↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_AB522       proc far                ; DATA XREF: seg225:020C↓o
                                         ; seg225:021A↓o ...
                 mov     ax, 151h
                 push    ax
@@ -402853,12 +403174,14 @@ loc_AB522:                              ; DATA XREF: seg225:020C↓o
                 sbb     ax, ax
                 neg     ax
                 retf
+sub_AB522       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame
 
-sub_AB53C       proc far                ; CODE XREF: seg223:03ED↓p
+sub_AB53C       proc far                ; CODE XREF: sub_AB56C+1↓p
                                         ; DATA XREF: seg225:0180↓o
 
 var_2           = word ptr -2
@@ -402894,9 +403217,11 @@ loc_AB568:                              ; CODE XREF: sub_AB53C+27↑j
                 retf
 sub_AB53C       endp
 
-; ---------------------------------------------------------------------------
 
-loc_AB56C:                              ; DATA XREF: seg225:018E↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_AB56C       proc far                ; DATA XREF: seg225:018E↓o
                 push    cs
                 call    near ptr sub_AB53C
                 or      ax, ax
@@ -402913,36 +403238,54 @@ loc_AB56C:                              ; DATA XREF: seg225:018E↓o
                 jmp     short locret_AB58F
 ; ---------------------------------------------------------------------------
 
-loc_AB58D:                              ; CODE XREF: seg223:03F2↑j
-                                        ; seg223:0406↑j
+loc_AB58D:                              ; CODE XREF: sub_AB56C+6↑j
+                                        ; sub_AB56C+1A↑j
                 sub     ax, ax
 
-locret_AB58F:                           ; CODE XREF: seg223:040B↑j
+locret_AB58F:                           ; CODE XREF: sub_AB56C+1F↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_AB56C       endp
 
-loc_AB590:                              ; DATA XREF: seg225:019C↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_AB590       proc far                ; DATA XREF: seg225:019C↓o
                 mov     al, byte_D3BD6
                 sub     ah, ah
                 retf
-; ---------------------------------------------------------------------------
+sub_AB590       endp
 
-loc_AB596:                              ; DATA XREF: seg225:01AA↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_AB596       proc far                ; DATA XREF: seg225:01AA↓o
                 mov     al, byte_D3BD9
                 sub     ah, ah
                 retf
-; ---------------------------------------------------------------------------
+sub_AB596       endp
 
-loc_AB59C:                              ; DATA XREF: seg225:01B8↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_AB59C       proc far                ; DATA XREF: seg225:01B8↓o
                 mov     al, byte_D3BDC
                 sub     ah, ah
                 retf
-; ---------------------------------------------------------------------------
+sub_AB59C       endp
 
-loc_AB5A2:                              ; DATA XREF: seg225:01C6↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_AB5A2       proc far                ; DATA XREF: seg225:01C6↓o
                 mov     al, byte_D3BDF
                 sub     ah, ah
                 retf
+sub_AB5A2       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -407631,7 +407974,7 @@ seg225          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_AB1B2
+                dd sub_AB1B2
                 db  63h ; c
                 db    1
                 db    0
@@ -407642,7 +407985,7 @@ seg225          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_AB19D
+                dd sub_AB19D
                 db  63h ; c
                 db    1
                 db    0
@@ -407653,7 +407996,7 @@ seg225          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_AB200
+                dd sub_AB200
                 db    0
                 db    0
                 db    0
@@ -407664,7 +408007,7 @@ seg225          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_AB215
+                dd sub_AB215
                 db    0
                 db    0
                 db    0
@@ -407675,7 +408018,7 @@ seg225          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_AB23C
+                dd sub_AB23C
                 db    0
                 db    0
                 db    0
@@ -407686,7 +408029,7 @@ seg225          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_AB251
+                dd sub_AB251
                 align 8
                 db  36h ; 6
                 db    2
@@ -407694,7 +408037,7 @@ seg225          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_AB299
+                dd sub_AB299
                 db    0
                 db    0
                 db    0
@@ -407705,7 +408048,7 @@ seg225          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_AB2E3
+                dd sub_AB2E3
                 db 0B0h
                 db    1
                 db    0
@@ -407716,7 +408059,7 @@ seg225          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_AB2E3
+                dd sub_AB2E3
                 db    3
                 db    1
                 db    0
@@ -407727,7 +408070,7 @@ seg225          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_AB30D
+                dd sub_AB30D
                 db    3
                 db    1
                 db    0
@@ -407738,161 +408081,161 @@ seg225          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_AB369
+                dd sub_AB369
                 db 0AEh
                 db    1
                 db    0
                 db    0
                 db  12h
                 db    0
-                dd loc_AB26F
+                dd sub_AB26F
                 db 0AFh
                 db    1
                 db    0
                 db    0
                 db  13h
                 db    0
-                dd loc_AB284
+                dd sub_AB284
                 db 0B0h
                 db    1
                 db    0
                 db    0
                 db  14h
                 db    0
-                dd loc_AB2F8
+                dd sub_AB2F8
                 db    3
                 db    1
                 db    0
                 db    0
                 db  15h
                 db    0
-                dd loc_AB33B
+                dd sub_AB33B
                 db    3
                 db    1
                 db    0
                 db    0
                 db  16h
                 db    0
-                dd loc_AB33B
+                dd sub_AB33B
                 db    3
                 db    1
                 db    0
                 db    0
                 db  17h
                 db    0
-                dd loc_AB397
+                dd sub_AB397
                 db    3
                 db    1
                 db    0
                 db    0
                 db  18h
                 db    0
-                dd loc_AB397
+                dd sub_AB397
                 db    3
                 db    1
                 db    0
                 db    0
                 db  19h
                 db    0
-                dd loc_AB397
+                dd sub_AB397
                 db    3
                 db    1
                 db    0
                 db    0
                 db  1Ah
                 db    0
-                dd loc_AB397
+                dd sub_AB397
                 db    3
                 db    1
                 db    0
                 db    0
                 db  1Bh
                 db    0
-                dd loc_AB397
+                dd sub_AB397
                 db  63h ; c
                 db    1
                 db    0
                 db    0
                 db  1Ch
                 db    0
-                dd loc_AB1D9
+                dd sub_AB1D9
                 db  51h ; Q
                 db    1
                 db    0
                 db    0
                 db    0
                 db    0
-                dd loc_AB4D0
+                dd sub_AB4D0
                 db  6Ch ; l
                 db    1
                 db    0
                 db    0
                 db    0
                 db    0
-                dd loc_AB4F9
+                dd sub_AB4F9
                 db  41h ; A
                 db    1
                 db    0
                 db    0
                 db    4
                 db    0
-                dd loc_AB3F0
+                dd sub_AB3F0
                 db  41h ; A
                 db    1
                 db    0
                 db    0
                 db  12h
                 db    0
-                dd loc_AB46A
+                dd sub_AB46A
                 db    7
                 db    1
                 db    0
                 db    0
                 db  0Dh
                 db    0
-                dd loc_AB42D
+                dd sub_AB42D
                 db    7
                 db    1
                 db    0
                 db    0
                 db  0Eh
                 db    0
-                dd loc_AB42D
+                dd sub_AB42D
                 db    7
                 db    1
                 db    0
                 db    0
                 db  0Fh
                 db    0
-                dd loc_AB42D
+                dd sub_AB42D
                 db    7
                 db    1
                 db    0
                 db    0
                 db  10h
                 db    0
-                dd loc_AB42D
+                dd sub_AB42D
                 db    7
                 db    1
                 db    0
                 db    0
                 db  11h
                 db    0
-                dd loc_AB42D
+                dd sub_AB42D
                 db    7
                 db    1
                 db    0
                 db    0
                 db  13h
                 db    0
-                dd loc_AB46A
+                dd sub_AB46A
                 db    7
                 db    1
                 db    0
                 db    0
                 db  14h
                 db    0
-                dd loc_AB46A
+                dd sub_AB46A
                 db  40h ; @
                 db    1
                 db 0E7h
@@ -407911,7 +408254,7 @@ seg225          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_AB56C
+                dd sub_AB56C
                 db    0
                 db    0
                 db    0
@@ -407922,7 +408265,7 @@ seg225          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_AB590
+                dd sub_AB590
                 db    0
                 db    0
                 db    0
@@ -407933,7 +408276,7 @@ seg225          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_AB596
+                dd sub_AB596
                 db    0
                 db    0
                 db    0
@@ -407944,7 +408287,7 @@ seg225          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_AB59C
+                dd sub_AB59C
                 align 8
                 db  0Eh
                 db    2
@@ -407952,7 +408295,7 @@ seg225          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_AB5A2
+                dd sub_AB5A2
                 db  41h ; A
                 db    1
                 db    0
@@ -407963,7 +408306,7 @@ seg225          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_AB3C5
+                dd sub_AB3C5
                 db  6Ch ; l
                 db    1
                 db    0
@@ -407988,7 +408331,7 @@ seg225          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_AB4A7
+                dd sub_AB4A7
                 db  41h ; A
                 db    1
                 db    0
@@ -407999,7 +408342,7 @@ seg225          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_AB3DF
+                dd sub_AB3DF
                 db    7
                 db    1
                 db 0E8h
@@ -408010,7 +408353,7 @@ seg225          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_AB522
+                dd sub_AB522
                 db  51h ; Q
                 db    1
                 db 0E8h
@@ -408021,7 +408364,7 @@ seg225          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_AB522
+                dd sub_AB522
                 db    7
                 db    1
                 db 0E8h
@@ -408032,7 +408375,7 @@ seg225          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_AB522
+                dd sub_AB522
 aIDonTCare      db '"I don',27h,'t care!"',0Ah,0
                                         ; DATA XREF: seg225:0245↓o
                 db  3Ah ; :
@@ -408136,23 +408479,29 @@ loc_ADAB5:                              ; CODE XREF: seg226:0026↑j
 
 locret_ADAB7:                           ; CODE XREF: seg226:0033↑j
                 retf
-; ---------------------------------------------------------------------------
 
-loc_ADAB8:                              ; DATA XREF: seg227:0018↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_ADAB8       proc far                ; DATA XREF: seg227:0018↓o
                 cmp     word_CF19A, 127h
                 jnz     short loc_ADAC5
                 mov     ax, 1
                 jmp     short locret_ADAC7
 ; ---------------------------------------------------------------------------
 
-loc_ADAC5:                              ; CODE XREF: seg226:003E↑j
+loc_ADAC5:                              ; CODE XREF: sub_ADAB8+6↑j
                 sub     ax, ax
 
-locret_ADAC7:                           ; CODE XREF: seg226:0043↑j
+locret_ADAC7:                           ; CODE XREF: sub_ADAB8+B↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_ADAB8       endp
 
-loc_ADAC8:                              ; DATA XREF: seg227:003A↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_ADAC8       proc far                ; DATA XREF: seg227:003A↓o
                                         ; seg227:0044↓o
                 mov     ax, 129h
                 push    ax
@@ -408165,9 +408514,13 @@ loc_ADAC8:                              ; DATA XREF: seg227:003A↓o
                 sbb     ax, ax
                 neg     ax
                 retf
-; ---------------------------------------------------------------------------
+sub_ADAC8       endp
 
-loc_ADAE2:                              ; DATA XREF: seg227:004E↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_ADAE2       proc far                ; DATA XREF: seg227:004E↓o
                 mov     ax, 129h
                 push    ax
                 mov     ax, 12Dh
@@ -408179,19 +408532,23 @@ loc_ADAE2:                              ; DATA XREF: seg227:004E↓o
                 cmp     word_CF19A, 127h
                 jz      short loc_ADB03
 
-loc_ADAFE:                              ; CODE XREF: seg226:0074↑j
+loc_ADAFE:                              ; CODE XREF: sub_ADAE2+12↑j
                 mov     ax, 1
                 jmp     short locret_ADB05
 ; ---------------------------------------------------------------------------
 
-loc_ADB03:                              ; CODE XREF: seg226:007C↑j
+loc_ADB03:                              ; CODE XREF: sub_ADAE2+1A↑j
                 sub     ax, ax
 
-locret_ADB05:                           ; CODE XREF: seg226:0081↑j
+locret_ADB05:                           ; CODE XREF: sub_ADAE2+1F↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_ADAE2       endp
 
-loc_ADB06:                              ; DATA XREF: seg227:0058↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_ADB06       proc far                ; DATA XREF: seg227:0058↓o
                                         ; seg227:0062↓o ...
                 mov     ax, 12Ch
                 push    ax
@@ -408204,16 +408561,18 @@ loc_ADB06:                              ; DATA XREF: seg227:0058↓o
                 cmp     word_CF19A, 127h
                 jz      short loc_ADB27
 
-loc_ADB22:                              ; CODE XREF: seg226:0098↑j
+loc_ADB22:                              ; CODE XREF: sub_ADB06+12↑j
                 mov     ax, 1
                 jmp     short locret_ADB29
 ; ---------------------------------------------------------------------------
 
-loc_ADB27:                              ; CODE XREF: seg226:00A0↑j
+loc_ADB27:                              ; CODE XREF: sub_ADB06+1A↑j
                 sub     ax, ax
 
-locret_ADB29:                           ; CODE XREF: seg226:00A5↑j
+locret_ADB29:                           ; CODE XREF: sub_ADB06+1F↑j
                 retf
+sub_ADB06       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -410472,7 +410831,7 @@ seg227          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_ADAB8
+                dd sub_ADAB8
                 db  2Bh ; +
                 db    1
                 db  2Eh ; .
@@ -410503,42 +410862,42 @@ seg227          segment byte public 'UNK' use16
                 db    0
                 db  18h
                 db    0
-                dd loc_ADAC8
+                dd sub_ADAC8
                 db  27h ; '
                 db    1
                 db    0
                 db    0
                 db  18h
                 db    0
-                dd loc_ADAC8
+                dd sub_ADAC8
                 db  27h ; '
                 db    1
                 db    0
                 db    0
                 db  1Ah
                 db    0
-                dd loc_ADAE2
+                dd sub_ADAE2
                 db  2Dh ; -
                 db    1
                 db    0
                 db    0
                 db  1Bh
                 db    0
-                dd loc_ADB06
+                dd sub_ADB06
                 db  2Dh ; -
                 db    1
                 db    0
                 db    0
                 db  1Ch
                 db    0
-                dd loc_ADB06
+                dd sub_ADB06
                 db  2Dh ; -
                 db    1
                 db    0
                 db    0
                 db  1Dh
                 db    0
-                dd loc_ADB06
+                dd sub_ADB06
 seg227          ends
 
 ; ===========================================================================
@@ -416400,9 +416759,11 @@ loc_B160D:                              ; CODE XREF: seg232:0012↑j
 
 locret_B160F:                           ; CODE XREF: seg232:002B↑j
                 retf
-; ---------------------------------------------------------------------------
 
-loc_B1610:                              ; DATA XREF: seg233:0042↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_B1610       proc far                ; DATA XREF: seg233:0042↓o
                 mov     ax, 137h
                 push    ax
                 mov     ax, 10Ah
@@ -416423,15 +416784,19 @@ loc_B1610:                              ; DATA XREF: seg233:0042↓o
                 jmp     short locret_B163F
 ; ---------------------------------------------------------------------------
 
-loc_B163D:                              ; CODE XREF: seg232:0042↑j
-                                        ; seg232:0056↑j
+loc_B163D:                              ; CODE XREF: sub_B1610+12↑j
+                                        ; sub_B1610+26↑j
                 sub     ax, ax
 
-locret_B163F:                           ; CODE XREF: seg232:005B↑j
+locret_B163F:                           ; CODE XREF: sub_B1610+2B↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_B1610       endp
 
-loc_B1640:                              ; DATA XREF: seg233:00A8↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_B1640       proc far                ; DATA XREF: seg233:00A8↓o
                                         ; seg233:00B2↓o ...
                 mov     ax, 137h
                 push    ax
@@ -416450,16 +416815,18 @@ loc_B1640:                              ; DATA XREF: seg233:00A8↓o
                 or      ax, ax
                 jz      short loc_B166D
 
-loc_B1668:                              ; CODE XREF: seg232:0072↑j
+loc_B1668:                              ; CODE XREF: sub_B1640+12↑j
                 mov     ax, 1
                 jmp     short locret_B166F
 ; ---------------------------------------------------------------------------
 
-loc_B166D:                              ; CODE XREF: seg232:0086↑j
+loc_B166D:                              ; CODE XREF: sub_B1640+26↑j
                 sub     ax, ax
 
-locret_B166F:                           ; CODE XREF: seg232:008B↑j
+locret_B166F:                           ; CODE XREF: sub_B1640+2B↑j
                 retf
+sub_B1640       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -416495,9 +416862,11 @@ locret_B169F:                           ; CODE XREF: sub_B1670+2B↑j
                 retf
 sub_B1670       endp
 
-; ---------------------------------------------------------------------------
 
-loc_B16A0:                              ; DATA XREF: seg233:00C6↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_B16A0       proc far                ; DATA XREF: seg233:00C6↓o
                                         ; seg233:00D0↓o ...
                 mov     ax, 137h
                 push    ax
@@ -416516,19 +416885,23 @@ loc_B16A0:                              ; DATA XREF: seg233:00C6↓o
                 or      ax, ax
                 jnz     short loc_B16CD
 
-loc_B16C8:                              ; CODE XREF: seg232:00D2↑j
+loc_B16C8:                              ; CODE XREF: sub_B16A0+12↑j
                 mov     ax, 1
                 jmp     short locret_B16CF
 ; ---------------------------------------------------------------------------
 
-loc_B16CD:                              ; CODE XREF: seg232:00E6↑j
+loc_B16CD:                              ; CODE XREF: sub_B16A0+26↑j
                 sub     ax, ax
 
-locret_B16CF:                           ; CODE XREF: seg232:00EB↑j
+locret_B16CF:                           ; CODE XREF: sub_B16A0+2B↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_B16A0       endp
 
-loc_B16D0:                              ; DATA XREF: seg233:0094↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_B16D0       proc far                ; DATA XREF: seg233:0094↓o
                 mov     ax, 13Ch
                 push    ax
                 mov     ax, 13Dh
@@ -416546,19 +416919,23 @@ loc_B16D0:                              ; DATA XREF: seg233:0094↓o
                 or      ax, ax
                 jnz     short loc_B16FD
 
-loc_B16F8:                              ; CODE XREF: seg232:0102↑j
+loc_B16F8:                              ; CODE XREF: sub_B16D0+12↑j
                 mov     ax, 1
                 jmp     short locret_B16FF
 ; ---------------------------------------------------------------------------
 
-loc_B16FD:                              ; CODE XREF: seg232:0116↑j
+loc_B16FD:                              ; CODE XREF: sub_B16D0+26↑j
                 sub     ax, ax
 
-locret_B16FF:                           ; CODE XREF: seg232:011B↑j
+locret_B16FF:                           ; CODE XREF: sub_B16D0+2B↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_B16D0       endp
 
-loc_B1700:                              ; DATA XREF: seg233:009E↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_B1700       proc far                ; DATA XREF: seg233:009E↓o
                 mov     ax, 10Bh
                 push    ax
                 mov     ax, 12Dh
@@ -416576,16 +416953,18 @@ loc_B1700:                              ; DATA XREF: seg233:009E↓o
                 or      ax, ax
                 jnz     short loc_B172D
 
-loc_B1728:                              ; CODE XREF: seg232:0132↑j
+loc_B1728:                              ; CODE XREF: sub_B1700+12↑j
                 mov     ax, 1
                 jmp     short locret_B172F
 ; ---------------------------------------------------------------------------
 
-loc_B172D:                              ; CODE XREF: seg232:0146↑j
+loc_B172D:                              ; CODE XREF: sub_B1700+26↑j
                 sub     ax, ax
 
-locret_B172F:                           ; CODE XREF: seg232:014B↑j
+locret_B172F:                           ; CODE XREF: sub_B1700+2B↑j
                 retf
+sub_B1700       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -421226,7 +421605,7 @@ seg233          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_B1610
+                dd sub_B1610
                 db  3Eh ; >
                 db    1
                 db    0
@@ -421299,63 +421678,63 @@ seg233          segment byte public 'UNK' use16
                 db    0
                 db  10h
                 db    0
-                dd loc_B16D0
+                dd sub_B16D0
                 db  2Dh ; -
                 db    1
                 db    0
                 db    0
                 db  20h
                 db    0
-                dd loc_B1700
+                dd sub_B1700
                 db  0Ah
                 db    1
                 db    0
                 db    0
                 db  15h
                 db    0
-                dd loc_B1640
+                dd sub_B1640
                 db  0Ah
                 db    1
                 db    0
                 db    0
                 db  16h
                 db    0
-                dd loc_B1640
+                dd sub_B1640
                 db  0Ah
                 db    1
                 db    0
                 db    0
                 db  17h
                 db    0
-                dd loc_B1640
+                dd sub_B1640
                 db  0Ah
                 db    1
                 db    0
                 db    0
                 db  18h
                 db    0
-                dd loc_B16A0
+                dd sub_B16A0
                 db  0Ah
                 db    1
                 db    0
                 db    0
                 db  19h
                 db    0
-                dd loc_B16A0
+                dd sub_B16A0
                 db  0Ah
                 db    1
                 db    0
                 db    0
                 db  1Ah
                 db    0
-                dd loc_B16A0
+                dd sub_B16A0
                 db  0Ah
                 db    1
                 db    0
                 db    0
                 db  1Bh
                 db    0
-                dd loc_B16A0
+                dd sub_B16A0
 aDonTBeSilly    db 'Don',27h,'t be silly!',0Ah,0
                 align 8
 seg233          ends
@@ -434542,7 +434921,7 @@ seg240          segment byte public 'CODE' use16
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_B92B0       proc far                ; CODE XREF: seg240:0035↓p
+sub_B92B0       proc far                ; CODE XREF: sub_B92D8+D↓p
                                         ; DATA XREF: seg241:007E↓o ...
                 mov     es, seg_D1958
                 assume es:dseg
@@ -434563,7 +434942,7 @@ sub_B92B0       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_B92C4       proc far                ; CODE XREF: seg240:0051↓p
+sub_B92C4       proc far                ; CODE XREF: sub_B92F4+D↓p
                                         ; DATA XREF: seg241:0018↓o ...
                 mov     es, seg_D1958
                 cmp     es:word_CFC10, 4
@@ -434579,9 +434958,11 @@ locret_B92D7:                           ; CODE XREF: sub_B92C4+F↑j
                 retf
 sub_B92C4       endp
 
-; ---------------------------------------------------------------------------
 
-loc_B92D8:                              ; DATA XREF: seg241:0026↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_B92D8       proc far                ; DATA XREF: seg241:0026↓o
                 mov     es, seg_D195A
                 cmp     es:byte_CFC17, 0
                 jz      short loc_B92F1
@@ -434593,15 +434974,19 @@ loc_B92D8:                              ; DATA XREF: seg241:0026↓o
                 jmp     short locret_B92F3
 ; ---------------------------------------------------------------------------
 
-loc_B92F1:                              ; CODE XREF: seg240:0032↑j
-                                        ; seg240:003A↑j
+loc_B92F1:                              ; CODE XREF: sub_B92D8+A↑j
+                                        ; sub_B92D8+12↑j
                 sub     ax, ax
 
-locret_B92F3:                           ; CODE XREF: seg240:003F↑j
+locret_B92F3:                           ; CODE XREF: sub_B92D8+17↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_B92D8       endp
 
-loc_B92F4:                              ; DATA XREF: seg241:0034↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_B92F4       proc far                ; DATA XREF: seg241:0034↓o
                 mov     es, seg_D195A
                 cmp     es:byte_CFC17, 0
                 jz      short loc_B930D
@@ -434613,12 +434998,14 @@ loc_B92F4:                              ; DATA XREF: seg241:0034↓o
                 jmp     short locret_B930F
 ; ---------------------------------------------------------------------------
 
-loc_B930D:                              ; CODE XREF: seg240:004E↑j
-                                        ; seg240:0056↑j
+loc_B930D:                              ; CODE XREF: sub_B92F4+A↑j
+                                        ; sub_B92F4+12↑j
                 sub     ax, ax
 
-locret_B930F:                           ; CODE XREF: seg240:005B↑j
+locret_B930F:                           ; CODE XREF: sub_B92F4+17↑j
                 retf
+sub_B92F4       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -437567,7 +437954,7 @@ seg241          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_B92D8
+                dd sub_B92D8
                 db 0D3h
                 db    0
                 db 0AEh
@@ -437578,7 +437965,7 @@ seg241          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_B92F4
+                dd sub_B92F4
                 db 0B4h
                 db    2
                 db 0B2h
@@ -437777,9 +438164,11 @@ loc_BA8E0:                              ; DATA XREF: seg243:0052↓o
                 assume es:dseg
                 mov     ax, es:word_CFC3C
                 retf
-; ---------------------------------------------------------------------------
 
-loc_BA8E9:                              ; DATA XREF: seg243:008E↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_BA8E9       proc far                ; DATA XREF: seg243:008E↓o
                                         ; seg243:0098↓o ...
                 mov     es, seg_D197E
                 cmp     es:word_CFC3C, 1
@@ -437788,14 +438177,18 @@ loc_BA8E9:                              ; DATA XREF: seg243:008E↓o
                 jmp     short locret_BA8FC
 ; ---------------------------------------------------------------------------
 
-loc_BA8FA:                              ; CODE XREF: seg242:0013↑j
+loc_BA8FA:                              ; CODE XREF: sub_BA8E9+A↑j
                 sub     ax, ax
 
-locret_BA8FC:                           ; CODE XREF: seg242:0018↑j
+locret_BA8FC:                           ; CODE XREF: sub_BA8E9+F↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_BA8E9       endp
 
-loc_BA8FD:                              ; DATA XREF: seg243:00C0↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_BA8FD       proc far                ; DATA XREF: seg243:00C0↓o
                                         ; seg243:00CA↓o ...
                 mov     es, seg_D197E
                 cmp     es:word_CFC3C, 2
@@ -437804,14 +438197,18 @@ loc_BA8FD:                              ; DATA XREF: seg243:00C0↓o
                 jmp     short locret_BA910
 ; ---------------------------------------------------------------------------
 
-loc_BA90E:                              ; CODE XREF: seg242:0027↑j
+loc_BA90E:                              ; CODE XREF: sub_BA8FD+A↑j
                 sub     ax, ax
 
-locret_BA910:                           ; CODE XREF: seg242:002C↑j
+locret_BA910:                           ; CODE XREF: sub_BA8FD+F↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_BA8FD       endp
 
-loc_BA911:                              ; DATA XREF: seg243:00E8↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_BA911       proc far                ; DATA XREF: seg243:00E8↓o
                                         ; seg243:00F2↓o ...
                 mov     es, seg_D197E
                 cmp     es:word_CFC3C, 3
@@ -437820,14 +438217,18 @@ loc_BA911:                              ; DATA XREF: seg243:00E8↓o
                 jmp     short locret_BA924
 ; ---------------------------------------------------------------------------
 
-loc_BA922:                              ; CODE XREF: seg242:003B↑j
+loc_BA922:                              ; CODE XREF: sub_BA911+A↑j
                 sub     ax, ax
 
-locret_BA924:                           ; CODE XREF: seg242:0040↑j
+locret_BA924:                           ; CODE XREF: sub_BA911+F↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_BA911       endp
 
-loc_BA925:                              ; DATA XREF: seg243:0110↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_BA925       proc far                ; DATA XREF: seg243:0110↓o
                                         ; seg243:011A↓o ...
                 mov     es, seg_D197E
                 cmp     es:word_CFC3C, 4
@@ -437836,11 +438237,13 @@ loc_BA925:                              ; DATA XREF: seg243:0110↓o
                 jmp     short locret_BA938
 ; ---------------------------------------------------------------------------
 
-loc_BA936:                              ; CODE XREF: seg242:004F↑j
+loc_BA936:                              ; CODE XREF: sub_BA925+A↑j
                 sub     ax, ax
 
-locret_BA938:                           ; CODE XREF: seg242:0054↑j
+locret_BA938:                           ; CODE XREF: sub_BA925+F↑j
                 retf
+sub_BA925       endp
+
 ; ---------------------------------------------------------------------------
                 mov     es, seg_D197E
                 cmp     es:word_CFC3C, 3
@@ -437857,9 +438260,11 @@ loc_BA952:                              ; CODE XREF: seg242:0063↑j
 
 locret_BA954:                           ; CODE XREF: seg242:0070↑j
                 retf
-; ---------------------------------------------------------------------------
 
-loc_BA955:                              ; DATA XREF: seg243:001E↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_BA955       proc far                ; DATA XREF: seg243:001E↓o
                 mov     es, seg_D197E
                 cmp     es:word_CFC3C, 1
                 jnz     short loc_BA966
@@ -437867,14 +438272,18 @@ loc_BA955:                              ; DATA XREF: seg243:001E↓o
                 jmp     short locret_BA968
 ; ---------------------------------------------------------------------------
 
-loc_BA966:                              ; CODE XREF: seg242:007F↑j
+loc_BA966:                              ; CODE XREF: sub_BA955+A↑j
                 sub     ax, ax
 
-locret_BA968:                           ; CODE XREF: seg242:0084↑j
+locret_BA968:                           ; CODE XREF: sub_BA955+F↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_BA955       endp
 
-loc_BA969:                              ; DATA XREF: seg243:002C↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_BA969       proc far                ; DATA XREF: seg243:002C↓o
                 mov     es, seg_D197E
                 cmp     es:word_CFC3C, 2
                 jnz     short loc_BA97A
@@ -437882,14 +438291,18 @@ loc_BA969:                              ; DATA XREF: seg243:002C↓o
                 jmp     short locret_BA97C
 ; ---------------------------------------------------------------------------
 
-loc_BA97A:                              ; CODE XREF: seg242:0093↑j
+loc_BA97A:                              ; CODE XREF: sub_BA969+A↑j
                 sub     ax, ax
 
-locret_BA97C:                           ; CODE XREF: seg242:0098↑j
+locret_BA97C:                           ; CODE XREF: sub_BA969+F↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_BA969       endp
 
-loc_BA97D:                              ; DATA XREF: seg243:003A↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_BA97D       proc far                ; DATA XREF: seg243:003A↓o
                 mov     es, seg_D197E
                 cmp     es:word_CFC3C, 3
                 jnz     short loc_BA98E
@@ -437897,14 +438310,18 @@ loc_BA97D:                              ; DATA XREF: seg243:003A↓o
                 jmp     short locret_BA990
 ; ---------------------------------------------------------------------------
 
-loc_BA98E:                              ; CODE XREF: seg242:00A7↑j
+loc_BA98E:                              ; CODE XREF: sub_BA97D+A↑j
                 sub     ax, ax
 
-locret_BA990:                           ; CODE XREF: seg242:00AC↑j
+locret_BA990:                           ; CODE XREF: sub_BA97D+F↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_BA97D       endp
 
-loc_BA991:                              ; DATA XREF: seg243:0048↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_BA991       proc far                ; DATA XREF: seg243:0048↓o
                                         ; seg243:0146↓o
                 mov     es, seg_D197E
                 cmp     es:word_CFC3C, 4
@@ -437913,11 +438330,13 @@ loc_BA991:                              ; DATA XREF: seg243:0048↓o
                 jmp     short locret_BA9A4
 ; ---------------------------------------------------------------------------
 
-loc_BA9A2:                              ; CODE XREF: seg242:00BB↑j
+loc_BA9A2:                              ; CODE XREF: sub_BA991+A↑j
                 sub     ax, ax
 
-locret_BA9A4:                           ; CODE XREF: seg242:00C0↑j
+locret_BA9A4:                           ; CODE XREF: sub_BA991+F↑j
                 retf
+sub_BA991       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -438394,9 +438813,11 @@ sub_BA9A5       endp
                 sbb     ax, ax
                 neg     ax
                 retf
-; ---------------------------------------------------------------------------
 
-loc_BAD9F:                              ; DATA XREF: seg243:01CA↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_BAD9F       proc far                ; DATA XREF: seg243:01CA↓o
                                         ; seg243:01FC↓o
                 mov     es, seg_D197E
                 assume es:dseg
@@ -438406,14 +438827,18 @@ loc_BAD9F:                              ; DATA XREF: seg243:01CA↓o
                 jmp     short locret_BADB2
 ; ---------------------------------------------------------------------------
 
-loc_BADB0:                              ; CODE XREF: seg242:04C9↑j
+loc_BADB0:                              ; CODE XREF: sub_BAD9F+A↑j
                 sub     ax, ax
 
-locret_BADB2:                           ; CODE XREF: seg242:04CE↑j
+locret_BADB2:                           ; CODE XREF: sub_BAD9F+F↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_BAD9F       endp
 
-loc_BADB3:                              ; DATA XREF: seg243:0242↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_BADB3       proc far                ; DATA XREF: seg243:0242↓o
                                         ; seg243:024C↓o ...
                 mov     es, seg_D197E
                 cmp     es:word_CFC3C, 6
@@ -438422,14 +438847,18 @@ loc_BADB3:                              ; DATA XREF: seg243:0242↓o
                 jmp     short locret_BADC6
 ; ---------------------------------------------------------------------------
 
-loc_BADC4:                              ; CODE XREF: seg242:04DD↑j
+loc_BADC4:                              ; CODE XREF: sub_BADB3+A↑j
                 sub     ax, ax
 
-locret_BADC6:                           ; CODE XREF: seg242:04E2↑j
+locret_BADC6:                           ; CODE XREF: sub_BADB3+F↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_BADB3       endp
 
-loc_BADC7:                              ; DATA XREF: seg243:0224↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_BADC7       proc far                ; DATA XREF: seg243:0224↓o
                                         ; seg243:022E↓o ...
                 mov     es, seg_D197E
                 cmp     es:word_CFC3C, 5
@@ -438438,14 +438867,18 @@ loc_BADC7:                              ; DATA XREF: seg243:0224↓o
                 jmp     short locret_BADDA
 ; ---------------------------------------------------------------------------
 
-loc_BADD8:                              ; CODE XREF: seg242:04F1↑j
+loc_BADD8:                              ; CODE XREF: sub_BADC7+A↑j
                 sub     ax, ax
 
-locret_BADDA:                           ; CODE XREF: seg242:04F6↑j
+locret_BADDA:                           ; CODE XREF: sub_BADC7+F↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_BADC7       endp
 
-loc_BADDB:                              ; DATA XREF: seg243:0154↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_BADDB       proc far                ; DATA XREF: seg243:0154↓o
                 mov     es, seg_D197E
                 cmp     es:word_CFC3C, 5
                 jnz     short loc_BADEC
@@ -438453,33 +438886,41 @@ loc_BADDB:                              ; DATA XREF: seg243:0154↓o
                 jmp     short locret_BADEE
 ; ---------------------------------------------------------------------------
 
-loc_BADEC:                              ; CODE XREF: seg242:0505↑j
+loc_BADEC:                              ; CODE XREF: sub_BADDB+A↑j
                 sub     ax, ax
 
-locret_BADEE:                           ; CODE XREF: seg242:050A↑j
+locret_BADEE:                           ; CODE XREF: sub_BADDB+F↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_BADDB       endp
 
-loc_BADEF:                              ; DATA XREF: seg243:0162↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_BADEF       proc far                ; DATA XREF: seg243:0162↓o
                 mov     es, seg_D197E
                 cmp     es:word_CFC3C, 6
                 jz      short loc_BAE03
                 cmp     es:word_CFC3C, 7
                 jnz     short loc_BAE08
 
-loc_BAE03:                              ; CODE XREF: seg242:0519↑j
+loc_BAE03:                              ; CODE XREF: sub_BADEF+A↑j
                 mov     ax, 1
                 jmp     short locret_BAE0A
 ; ---------------------------------------------------------------------------
 
-loc_BAE08:                              ; CODE XREF: seg242:0521↑j
+loc_BAE08:                              ; CODE XREF: sub_BADEF+12↑j
                 sub     ax, ax
 
-locret_BAE0A:                           ; CODE XREF: seg242:0526↑j
+locret_BAE0A:                           ; CODE XREF: sub_BADEF+17↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_BADEF       endp
 
-loc_BAE0B:                              ; DATA XREF: seg243:017A↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_BAE0B       proc far                ; DATA XREF: seg243:017A↓o
                                         ; seg243:0184↓o ...
                 mov     es, seg_D197E
                 cmp     es:word_CFC3C, 3
@@ -438488,11 +438929,13 @@ loc_BAE0B:                              ; DATA XREF: seg243:017A↓o
                 jmp     short locret_BAE1E
 ; ---------------------------------------------------------------------------
 
-loc_BAE1C:                              ; CODE XREF: seg242:0535↑j
+loc_BAE1C:                              ; CODE XREF: sub_BAE0B+A↑j
                 sub     ax, ax
 
-locret_BAE1E:                           ; CODE XREF: seg242:053A↑j
+locret_BAE1E:                           ; CODE XREF: sub_BAE0B+F↑j
                 retf
+sub_BAE0B       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -438869,9 +439312,11 @@ loc_BB11C:                              ; CODE XREF: sub_BAE1F+144↑j
                 retf
 sub_BAE1F       endp
 
-; ---------------------------------------------------------------------------
 
-loc_BB120:                              ; DATA XREF: seg243:0294↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_BB120       proc far                ; DATA XREF: seg243:0294↓o
                                         ; seg243:029E↓o ...
                 mov     ax, 9
                 push    ax
@@ -438880,6 +439325,8 @@ loc_BB120:                              ; DATA XREF: seg243:0294↓o
                 call    Logics_getBit
                 add     sp, 4
                 retf
+sub_BB120       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -443619,7 +444066,7 @@ seg243          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_BA955
+                dd sub_BA955
                 db 0D3h
                 db    0
                 db 0CBh
@@ -443630,7 +444077,7 @@ seg243          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_BA969
+                dd sub_BA969
                 db 0D3h
                 db    0
                 db 0CBh
@@ -443641,7 +444088,7 @@ seg243          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_BA97D
+                dd sub_BA97D
                 db 0D3h
                 db    0
                 db 0CBh
@@ -443652,7 +444099,7 @@ seg243          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_BA991
+                dd sub_BA991
                 db 0D3h
                 db    0
                 db    0
@@ -443701,126 +444148,126 @@ seg243          segment byte public 'UNK' use16
                 db    0
                 db  0Ch
                 db    0
-                dd loc_BA8E9
+                dd sub_BA8E9
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  0Dh
                 db    0
-                dd loc_BA8E9
+                dd sub_BA8E9
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  0Eh
                 db    0
-                dd loc_BA8E9
+                dd sub_BA8E9
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  0Fh
                 db    0
-                dd loc_BA8E9
+                dd sub_BA8E9
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  10h
                 db    0
-                dd loc_BA8E9
+                dd sub_BA8E9
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  11h
                 db    0
-                dd loc_BA8FD
+                dd sub_BA8FD
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  12h
                 db    0
-                dd loc_BA8FD
+                dd sub_BA8FD
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  13h
                 db    0
-                dd loc_BA8FD
+                dd sub_BA8FD
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  14h
                 db    0
-                dd loc_BA8FD
+                dd sub_BA8FD
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  15h
                 db    0
-                dd loc_BA911
+                dd sub_BA911
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  16h
                 db    0
-                dd loc_BA911
+                dd sub_BA911
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  17h
                 db    0
-                dd loc_BA911
+                dd sub_BA911
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  18h
                 db    0
-                dd loc_BA911
+                dd sub_BA911
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  19h
                 db    0
-                dd loc_BA925
+                dd sub_BA925
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  1Ah
                 db    0
-                dd loc_BA925
+                dd sub_BA925
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  1Bh
                 db    0
-                dd loc_BA925
+                dd sub_BA925
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  1Ch
                 db    0
-                dd loc_BA925
+                dd sub_BA925
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  1Dh
                 db    0
-                dd loc_BA925
+                dd sub_BA925
                 db 0D3h
                 db    0
                 db 0CDh
@@ -443831,7 +444278,7 @@ seg243          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_BA991
+                dd sub_BA991
                 db 0D3h
                 db    0
                 db 0CDh
@@ -443842,7 +444289,7 @@ seg243          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_BADDB
+                dd sub_BADDB
                 db 0D3h
                 db    0
                 db 0CDh
@@ -443853,7 +444300,7 @@ seg243          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_BADEF
+                dd sub_BADEF
                 db 0D4h
                 db    2
                 db 0CDh
@@ -443874,98 +444321,98 @@ seg243          segment byte public 'UNK' use16
                 db    0
                 db    9
                 db    0
-                dd loc_BAE0B
+                dd sub_BAE0B
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  0Ah
                 db    0
-                dd loc_BAE0B
+                dd sub_BAE0B
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  0Bh
                 db    0
-                dd loc_BAE0B
+                dd sub_BAE0B
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  0Ch
                 db    0
-                dd loc_BAE0B
+                dd sub_BAE0B
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  0Dh
                 db    0
-                dd loc_BAE0B
+                dd sub_BAE0B
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  0Eh
                 db    0
-                dd loc_BAE0B
+                dd sub_BAE0B
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  0Fh
                 db    0
-                dd loc_BAE0B
+                dd sub_BAE0B
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  10h
                 db    0
-                dd loc_BAE0B
+                dd sub_BAE0B
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  11h
                 db    0
-                dd loc_BAD9F
+                dd sub_BAD9F
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  12h
                 db    0
-                dd loc_BA925
+                dd sub_BA925
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  13h
                 db    0
-                dd loc_BA925
+                dd sub_BA925
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  14h
                 db    0
-                dd loc_BA925
+                dd sub_BA925
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  15h
                 db    0
-                dd loc_BA925
+                dd sub_BA925
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  16h
                 db    0
-                dd loc_BAD9F
+                dd sub_BAD9F
                 db 0D4h
                 db    2
                 db 0CDh
@@ -444002,49 +444449,49 @@ seg243          segment byte public 'UNK' use16
                 db    0
                 db  1Ah
                 db    0
-                dd loc_BADC7
+                dd sub_BADC7
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  1Bh
                 db    0
-                dd loc_BADC7
+                dd sub_BADC7
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  1Ch
                 db    0
-                dd loc_BADC7
+                dd sub_BADC7
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  1Dh
                 db    0
-                dd loc_BADB3
+                dd sub_BADB3
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  1Eh
                 db    0
-                dd loc_BADB3
+                dd sub_BADB3
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  1Fh
                 db    0
-                dd loc_BADB3
+                dd sub_BADB3
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  20h
                 db    0
-                dd loc_BADB3
+                dd sub_BADB3
                 db 0C7h
                 db    2
                 db    0
@@ -444093,21 +444540,21 @@ seg243          segment byte public 'UNK' use16
                 db    0
                 db  12h
                 db    0
-                dd loc_BB120
+                dd sub_BB120
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  13h
                 db    0
-                dd loc_BB120
+                dd sub_BB120
                 db 0D3h
                 db    0
                 db    0
                 db    0
                 db  14h
                 db    0
-                dd loc_BB120
+                dd sub_BB120
                 db 0B1h
                 db    0
                 db    0
@@ -446192,9 +446639,11 @@ loc_BE68F:                              ; CODE XREF: sub_BE59E+44↑j
                 retf
 sub_BE59E       endp
 
-; ---------------------------------------------------------------------------
 
-loc_BE691:                              ; DATA XREF: seg248:0018↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_BE691       proc far                ; DATA XREF: seg248:0018↓o
                 mov     ax, 2
                 push    ax
                 mov     ax, 285h
@@ -446206,9 +446655,13 @@ loc_BE691:                              ; DATA XREF: seg248:0018↓o
                 sbb     ax, ax
                 neg     ax
                 retf
-; ---------------------------------------------------------------------------
+sub_BE691       endp
 
-loc_BE6AB:                              ; DATA XREF: seg248:0026↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_BE6AB       proc far                ; DATA XREF: seg248:0026↓o
                 mov     ax, 2
                 push    ax
                 mov     ax, 286h
@@ -446220,9 +446673,13 @@ loc_BE6AB:                              ; DATA XREF: seg248:0026↓o
                 sbb     ax, ax
                 neg     ax
                 retf
-; ---------------------------------------------------------------------------
+sub_BE6AB       endp
 
-loc_BE6C5:                              ; DATA XREF: seg248:0034↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_BE6C5       proc far                ; DATA XREF: seg248:0034↓o
                 mov     ax, 2
                 push    ax
                 mov     ax, 287h
@@ -446234,6 +446691,8 @@ loc_BE6C5:                              ; DATA XREF: seg248:0034↓o
                 sbb     ax, ax
                 neg     ax
                 retf
+sub_BE6C5       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -446505,9 +446964,11 @@ loc_BE8DB:                              ; CODE XREF: sub_BE6DF+3F↑j
                 retf
 sub_BE6DF       endp
 
-; ---------------------------------------------------------------------------
 
-loc_BE8DD:                              ; DATA XREF: seg248:0082↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_BE8DD       proc far                ; DATA XREF: seg248:0082↓o
                                         ; seg248:0090↓o ...
                 mov     ax, 0Ah
                 push    ax
@@ -446516,6 +446977,8 @@ loc_BE8DD:                              ; DATA XREF: seg248:0082↓o
                 call    Logics_getBit
                 add     sp, 4
                 retf
+sub_BE8DD       endp
+
 ; ---------------------------------------------------------------------------
                 mov     ax, 0Ah
                 push    ax
@@ -446528,9 +446991,11 @@ loc_BE8DD:                              ; DATA XREF: seg248:0082↓o
                 sbb     ax, ax
                 neg     ax
                 retf
-; ---------------------------------------------------------------------------
 
-loc_BE908:                              ; DATA XREF: seg248:00B2↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_BE908       proc far                ; DATA XREF: seg248:00B2↓o
                 mov     ax, 273h
                 push    ax
                 mov     ax, 288h
@@ -446548,19 +447013,23 @@ loc_BE908:                              ; DATA XREF: seg248:00B2↓o
                 or      ax, ax
                 jnz     short loc_BE935
 
-loc_BE930:                              ; CODE XREF: seg246:058A↑j
+loc_BE930:                              ; CODE XREF: sub_BE908+12↑j
                 mov     ax, 1
                 jmp     short locret_BE937
 ; ---------------------------------------------------------------------------
 
-loc_BE935:                              ; CODE XREF: seg246:059E↑j
+loc_BE935:                              ; CODE XREF: sub_BE908+26↑j
                 sub     ax, ax
 
-locret_BE937:                           ; CODE XREF: seg246:05A3↑j
+locret_BE937:                           ; CODE XREF: sub_BE908+2B↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_BE908       endp
 
-loc_BE938:                              ; DATA XREF: seg248:00BC↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_BE938       proc far                ; DATA XREF: seg248:00BC↓o
                 mov     ax, 273h
                 push    ax
                 mov     ax, 288h
@@ -446578,19 +447047,23 @@ loc_BE938:                              ; DATA XREF: seg248:00BC↓o
                 or      ax, ax
                 jnz     short loc_BE965
 
-loc_BE960:                              ; CODE XREF: seg246:05BA↑j
+loc_BE960:                              ; CODE XREF: sub_BE938+12↑j
                 mov     ax, 1
                 jmp     short locret_BE967
 ; ---------------------------------------------------------------------------
 
-loc_BE965:                              ; CODE XREF: seg246:05CE↑j
+loc_BE965:                              ; CODE XREF: sub_BE938+26↑j
                 sub     ax, ax
 
-locret_BE967:                           ; CODE XREF: seg246:05D3↑j
+locret_BE967:                           ; CODE XREF: sub_BE938+2B↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_BE938       endp
 
-loc_BE968:                              ; DATA XREF: seg248:00C6↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_BE968       proc far                ; DATA XREF: seg248:00C6↓o
                 mov     ax, 273h
                 push    ax
                 mov     ax, 288h
@@ -446608,16 +447081,18 @@ loc_BE968:                              ; DATA XREF: seg248:00C6↓o
                 or      ax, ax
                 jnz     short loc_BE995
 
-loc_BE990:                              ; CODE XREF: seg246:05EA↑j
+loc_BE990:                              ; CODE XREF: sub_BE968+12↑j
                 mov     ax, 1
                 jmp     short locret_BE997
 ; ---------------------------------------------------------------------------
 
-loc_BE995:                              ; CODE XREF: seg246:05FE↑j
+loc_BE995:                              ; CODE XREF: sub_BE968+26↑j
                 sub     ax, ax
 
-locret_BE997:                           ; CODE XREF: seg246:0603↑j
+locret_BE997:                           ; CODE XREF: sub_BE968+2B↑j
                 retf
+sub_BE968       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -450373,7 +450848,7 @@ seg248          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_BE691
+                dd sub_BE691
                 db  86h
                 db    2
                 db  72h ; r
@@ -450384,7 +450859,7 @@ seg248          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_BE6AB
+                dd sub_BE6AB
                 db  87h
                 db    2
                 db  72h ; r
@@ -450395,7 +450870,7 @@ seg248          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_BE6C5
+                dd sub_BE6C5
                 db  85h
                 db    2
                 db  72h ; r
@@ -450470,7 +450945,7 @@ seg248          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_BE8DD
+                dd sub_BE8DD
                 db  86h
                 db    2
                 db  89h
@@ -450481,7 +450956,7 @@ seg248          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_BE8DD
+                dd sub_BE8DD
                 db  87h
                 db    2
                 db  8Ah
@@ -450492,7 +450967,7 @@ seg248          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_BE8DD
+                dd sub_BE8DD
                 db  88h
                 db    2
                 db  73h ; s
@@ -450509,21 +450984,21 @@ seg248          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_BE908
+                dd sub_BE908
                 db  86h
                 db    2
                 db    0
                 db    0
                 db    0
                 db    0
-                dd loc_BE938
+                dd sub_BE938
                 db  87h
                 db    2
                 db    0
                 db    0
                 db    0
                 db    0
-                dd loc_BE968
+                dd sub_BE968
                 align 8
 seg248          ends
 
@@ -454168,17 +454643,23 @@ loc_C1ED6:                              ; CODE XREF: sub_C1E20+72↑j
                 retf
 sub_C1E20       endp
 
-; ---------------------------------------------------------------------------
 
-loc_C1ED8:                              ; DATA XREF: seg252:000A↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_C1ED8       proc far                ; DATA XREF: seg252:000A↓o
                 mov     ax, 3Ch ; '<'
                 push    ax
                 call    Queue_exists
                 add     sp, 2
                 retf
-; ---------------------------------------------------------------------------
+sub_C1ED8       endp
 
-loc_C1EE5:                              ; DATA XREF: seg252:003E↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_C1EE5       proc far                ; DATA XREF: seg252:003E↓o
                                         ; seg252:0048↓o ...
                 mov     ax, 3Ch ; '<'
                 push    ax
@@ -454189,17 +454670,25 @@ loc_C1EE5:                              ; DATA XREF: seg252:003E↓o
                 sbb     ax, ax
                 neg     ax
                 retf
-; ---------------------------------------------------------------------------
+sub_C1EE5       endp
 
-loc_C1EFB:                              ; DATA XREF: seg252:0018↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_C1EFB       proc far                ; DATA XREF: seg252:0018↓o
                 mov     ax, 3Dh ; '='
                 push    ax
                 call    Queue_exists
                 add     sp, 2
                 retf
-; ---------------------------------------------------------------------------
+sub_C1EFB       endp
 
-loc_C1F08:                              ; DATA XREF: seg252:0066↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_C1F08       proc far                ; DATA XREF: seg252:0066↓o
                                         ; seg252:0070↓o ...
                 mov     ax, 3Dh ; '='
                 push    ax
@@ -454210,17 +454699,25 @@ loc_C1F08:                              ; DATA XREF: seg252:0066↓o
                 sbb     ax, ax
                 neg     ax
                 retf
-; ---------------------------------------------------------------------------
+sub_C1F08       endp
 
-loc_C1F1E:                              ; DATA XREF: seg252:0026↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_C1F1E       proc far                ; DATA XREF: seg252:0026↓o
                 mov     ax, 3Eh ; '>'
                 push    ax
                 call    Queue_exists
                 add     sp, 2
                 retf
-; ---------------------------------------------------------------------------
+sub_C1F1E       endp
 
-loc_C1F2B:                              ; DATA XREF: seg252:00B6↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_C1F2B       proc far                ; DATA XREF: seg252:00B6↓o
                                         ; seg252:00C0↓o ...
                 mov     ax, 3Eh ; '>'
                 push    ax
@@ -454231,9 +454728,13 @@ loc_C1F2B:                              ; DATA XREF: seg252:00B6↓o
                 sbb     ax, ax
                 neg     ax
                 retf
-; ---------------------------------------------------------------------------
+sub_C1F2B       endp
 
-loc_C1F41:                              ; DATA XREF: seg252:0034↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_C1F41       proc far                ; DATA XREF: seg252:0034↓o
                 mov     ax, 3Ch ; '<'
                 push    ax
                 call    Queue_exists
@@ -454256,15 +454757,19 @@ loc_C1F41:                              ; DATA XREF: seg252:0034↓o
                 jmp     short locret_C1F78
 ; ---------------------------------------------------------------------------
 
-loc_C1F76:                              ; CODE XREF: seg251:012F↑j
-                                        ; seg251:013F↑j ...
+loc_C1F76:                              ; CODE XREF: sub_C1F41+E↑j
+                                        ; sub_C1F41+1E↑j ...
                 sub     ax, ax
 
-locret_C1F78:                           ; CODE XREF: seg251:0154↑j
+locret_C1F78:                           ; CODE XREF: sub_C1F41+33↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_C1F41       endp
 
-loc_C1F79:                              ; DATA XREF: seg252:00DE↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_C1F79       proc far                ; DATA XREF: seg252:00DE↓o
                                         ; seg252:00E8↓o ...
                 mov     ax, 3Ch ; '<'
                 push    ax
@@ -454285,17 +454790,19 @@ loc_C1F79:                              ; DATA XREF: seg252:00DE↓o
                 or      ax, ax
                 jz      short loc_C1FAE
 
-loc_C1FA9:                              ; CODE XREF: seg251:0167↑j
-                                        ; seg251:0177↑j
+loc_C1FA9:                              ; CODE XREF: sub_C1F79+E↑j
+                                        ; sub_C1F79+1E↑j
                 mov     ax, 1
                 jmp     short locret_C1FB0
 ; ---------------------------------------------------------------------------
 
-loc_C1FAE:                              ; CODE XREF: seg251:0187↑j
+loc_C1FAE:                              ; CODE XREF: sub_C1F79+2E↑j
                 sub     ax, ax
 
-locret_C1FB0:                           ; CODE XREF: seg251:018C↑j
+locret_C1FB0:                           ; CODE XREF: sub_C1F79+33↑j
                 retf
+sub_C1F79       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -454615,9 +455122,11 @@ loc_C21FE:                              ; CODE XREF: sub_C1FB1+2D↑j
                 retf
 sub_C1FB1       endp
 
-; ---------------------------------------------------------------------------
 
-loc_C2200:                              ; DATA XREF: seg252:0122↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_C2200       proc far                ; DATA XREF: seg252:0122↓o
                                         ; seg252:013A↓o ...
                 mov     ax, 15h
                 push    ax
@@ -454630,9 +455139,13 @@ loc_C2200:                              ; DATA XREF: seg252:0122↓o
                 sbb     ax, ax
                 neg     ax
                 retf
-; ---------------------------------------------------------------------------
+sub_C2200       endp
 
-loc_C221A:                              ; DATA XREF: seg252:014E↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_C221A       proc far                ; DATA XREF: seg252:014E↓o
                                         ; seg252:0158↓o ...
                 mov     ax, 15h
                 push    ax
@@ -454641,9 +455154,13 @@ loc_C221A:                              ; DATA XREF: seg252:014E↓o
                 call    Logics_getBit
                 add     sp, 4
                 retf
-; ---------------------------------------------------------------------------
+sub_C221A       endp
 
-loc_C222B:                              ; DATA XREF: seg252:0114↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_C222B       proc far                ; DATA XREF: seg252:0114↓o
                 mov     ax, 21h ; '!'
                 push    ax
                 mov     ax, 25Eh
@@ -454655,6 +455172,8 @@ loc_C222B:                              ; DATA XREF: seg252:0114↓o
                 sbb     ax, ax
                 neg     ax
                 retf
+sub_C222B       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -454824,9 +455343,11 @@ loc_C2364:                              ; CODE XREF: sub_C2245+2D↑j
                 retf
 sub_C2245       endp
 
-; ---------------------------------------------------------------------------
 
-loc_C2366:                              ; DATA XREF: seg252:01F2↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_C2366       proc far                ; DATA XREF: seg252:01F2↓o
                 mov     ax, 9
                 push    ax
                 mov     ax, 261h
@@ -454834,9 +455355,13 @@ loc_C2366:                              ; DATA XREF: seg252:01F2↓o
                 call    Logics_getBit
                 add     sp, 4
                 retf
-; ---------------------------------------------------------------------------
+sub_C2366       endp
 
-loc_C2377:                              ; DATA XREF: seg252:01FC↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_C2377       proc far                ; DATA XREF: seg252:01FC↓o
                                         ; seg252:0206↓o ...
                 mov     ax, 9
                 push    ax
@@ -454849,6 +455374,8 @@ loc_C2377:                              ; DATA XREF: seg252:01FC↓o
                 sbb     ax, ax
                 neg     ax
                 retf
+sub_C2377       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -455031,9 +455558,11 @@ loc_C24CA:                              ; CODE XREF: sub_C2391+2D↑j
                 retf
 sub_C2391       endp
 
-; ---------------------------------------------------------------------------
 
-loc_C24CC:                              ; DATA XREF: seg252:021A↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_C24CC       proc far                ; DATA XREF: seg252:021A↓o
                                         ; seg252:0224↓o ...
                 mov     ax, 9
                 push    ax
@@ -455042,9 +455571,13 @@ loc_C24CC:                              ; DATA XREF: seg252:021A↓o
                 call    Logics_getBit
                 add     sp, 4
                 retf
-; ---------------------------------------------------------------------------
+sub_C24CC       endp
 
-loc_C24DD:                              ; DATA XREF: seg252:026A↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_C24DD       proc far                ; DATA XREF: seg252:026A↓o
                                         ; seg252:0274↓o ...
                 mov     ax, 9
                 push    ax
@@ -455057,6 +455590,8 @@ loc_C24DD:                              ; DATA XREF: seg252:026A↓o
                 sbb     ax, ax
                 neg     ax
                 retf
+sub_C24DD       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -455256,9 +455791,11 @@ loc_C2645:                              ; CODE XREF: sub_C24F7+2A↑j
                 retf
 sub_C24F7       endp
 
-; ---------------------------------------------------------------------------
 
-loc_C2647:                              ; DATA XREF: seg252:02C8↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_C2647       proc far                ; DATA XREF: seg252:02C8↓o
                                         ; seg252:031E↓o ...
                 mov     ax, 9
                 push    ax
@@ -455271,9 +455808,13 @@ loc_C2647:                              ; DATA XREF: seg252:02C8↓o
                 sbb     ax, ax
                 neg     ax
                 retf
-; ---------------------------------------------------------------------------
+sub_C2647       endp
 
-loc_C2661:                              ; DATA XREF: seg252:030A↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_C2661       proc far                ; DATA XREF: seg252:030A↓o
                                         ; seg252:0314↓o
                 mov     ax, 9
                 push    ax
@@ -455282,9 +455823,13 @@ loc_C2661:                              ; DATA XREF: seg252:030A↓o
                 call    Logics_getBit
                 add     sp, 4
                 retf
-; ---------------------------------------------------------------------------
+sub_C2661       endp
 
-loc_C2672:                              ; DATA XREF: seg252:02E4↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_C2672       proc far                ; DATA XREF: seg252:02E4↓o
                 mov     ax, 258h
                 push    ax
                 mov     ax, 266h
@@ -455296,6 +455841,8 @@ loc_C2672:                              ; DATA XREF: seg252:02E4↓o
                 sbb     ax, ax
                 neg     ax
                 retf
+sub_C2672       endp
+
 ; ---------------------------------------------------------------------------
                 mov     ax, 258h
                 push    ax
@@ -455304,9 +455851,11 @@ loc_C2672:                              ; DATA XREF: seg252:02E4↓o
                 call    Logics_IsPrehandler1
                 add     sp, 4
                 retf
-; ---------------------------------------------------------------------------
 
-loc_C269D:                              ; DATA XREF: seg252:02F2↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_C269D       proc far                ; DATA XREF: seg252:02F2↓o
                 mov     es, seg_D1A52
                 mov     ax, 3
                 imul    es:word_CBB70
@@ -455314,9 +455863,13 @@ loc_C269D:                              ; DATA XREF: seg252:02F2↓o
                 mov     al, [bx-434Bh]
                 sub     ah, ah
                 retf
-; ---------------------------------------------------------------------------
+sub_C269D       endp
 
-loc_C26B2:                              ; DATA XREF: seg252:0300↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_C26B2       proc far                ; DATA XREF: seg252:0300↓o
                 mov     es, seg_D1A52
                 mov     ax, 3
                 imul    es:word_CBB70
@@ -455324,6 +455877,8 @@ loc_C26B2:                              ; DATA XREF: seg252:0300↓o
                 mov     al, [bx-434Ch]
                 sub     ah, ah
                 retf
+sub_C26B2       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -459207,7 +459762,7 @@ seg252          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_C1ED8
+                dd sub_C1ED8
                 db  5Bh ; [
                 db    2
                 db  54h ; T
@@ -459218,7 +459773,7 @@ seg252          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_C1EFB
+                dd sub_C1EFB
                 db  5Bh ; [
                 db    2
                 db  54h ; T
@@ -459229,7 +459784,7 @@ seg252          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_C1F1E
+                dd sub_C1F1E
                 db  5Bh ; [
                 db    2
                 db  54h ; T
@@ -459240,154 +459795,154 @@ seg252          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_C1F41
+                dd sub_C1F41
                 db  5Bh ; [
                 db    2
                 db  54h ; T
                 db    2
                 db  0Ch
                 db    0
-                dd loc_C1EE5
+                dd sub_C1EE5
                 db  5Bh ; [
                 db    2
                 db  54h ; T
                 db    2
                 db  0Dh
                 db    0
-                dd loc_C1EE5
+                dd sub_C1EE5
                 db  5Bh ; [
                 db    2
                 db  54h ; T
                 db    2
                 db  0Eh
                 db    0
-                dd loc_C1EE5
+                dd sub_C1EE5
                 db  5Bh ; [
                 db    2
                 db  54h ; T
                 db    2
                 db  0Fh
                 db    0
-                dd loc_C1EE5
+                dd sub_C1EE5
                 db  5Bh ; [
                 db    2
                 db  54h ; T
                 db    2
                 db  10h
                 db    0
-                dd loc_C1F08
+                dd sub_C1F08
                 db  5Bh ; [
                 db    2
                 db  54h ; T
                 db    2
                 db  11h
                 db    0
-                dd loc_C1F08
+                dd sub_C1F08
                 db  5Bh ; [
                 db    2
                 db  54h ; T
                 db    2
                 db  12h
                 db    0
-                dd loc_C1F08
+                dd sub_C1F08
                 db  5Bh ; [
                 db    2
                 db  54h ; T
                 db    2
                 db  13h
                 db    0
-                dd loc_C1F08
+                dd sub_C1F08
                 db  5Bh ; [
                 db    2
                 db  54h ; T
                 db    2
                 db  14h
                 db    0
-                dd loc_C1F08
+                dd sub_C1F08
                 db  5Bh ; [
                 db    2
                 db  54h ; T
                 db    2
                 db  15h
                 db    0
-                dd loc_C1F08
+                dd sub_C1F08
                 db  5Bh ; [
                 db    2
                 db  54h ; T
                 db    2
                 db  16h
                 db    0
-                dd loc_C1F08
+                dd sub_C1F08
                 db  5Bh ; [
                 db    2
                 db  54h ; T
                 db    2
                 db  17h
                 db    0
-                dd loc_C1F08
+                dd sub_C1F08
                 db  5Bh ; [
                 db    2
                 db  54h ; T
                 db    2
                 db  18h
                 db    0
-                dd loc_C1F2B
+                dd sub_C1F2B
                 db  5Bh ; [
                 db    2
                 db  54h ; T
                 db    2
                 db  19h
                 db    0
-                dd loc_C1F2B
+                dd sub_C1F2B
                 db  5Bh ; [
                 db    2
                 db  54h ; T
                 db    2
                 db  1Ah
                 db    0
-                dd loc_C1F2B
+                dd sub_C1F2B
                 db  5Bh ; [
                 db    2
                 db  54h ; T
                 db    2
                 db  1Bh
                 db    0
-                dd loc_C1F2B
+                dd sub_C1F2B
                 db  5Bh ; [
                 db    2
                 db  54h ; T
                 db    2
                 db  1Ch
                 db    0
-                dd loc_C1F79
+                dd sub_C1F79
                 db  5Bh ; [
                 db    2
                 db  54h ; T
                 db    2
                 db  1Dh
                 db    0
-                dd loc_C1F79
+                dd sub_C1F79
                 db  5Bh ; [
                 db    2
                 db  54h ; T
                 db    2
                 db  1Eh
                 db    0
-                dd loc_C1F79
+                dd sub_C1F79
                 db  5Bh ; [
                 db    2
                 db  54h ; T
                 db    2
                 db  1Fh
                 db    0
-                dd loc_C1F79
+                dd sub_C1F79
                 db  5Bh ; [
                 db    2
                 db  54h ; T
                 db    2
                 db  20h
                 db    0
-                dd loc_C1F79
+                dd sub_C1F79
                 db  5Eh ; ^
                 db    2
                 db  55h ; U
@@ -459398,7 +459953,7 @@ seg252          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_C222B
+                dd sub_C222B
                 db  5Eh ; ^
                 db    2
                 db  55h ; U
@@ -459409,7 +459964,7 @@ seg252          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_C2200
+                dd sub_C2200
                 db  5Eh ; ^
                 db    2
                 db  55h ; U
@@ -459430,56 +459985,56 @@ seg252          segment byte public 'UNK' use16
                 db    2
                 db  0Bh
                 db    0
-                dd loc_C2200
+                dd sub_C2200
                 db  5Eh ; ^
                 db    2
                 db  55h ; U
                 db    2
                 db  0Ch
                 db    0
-                dd loc_C2200
+                dd sub_C2200
                 db  5Eh ; ^
                 db    2
                 db  55h ; U
                 db    2
                 db  0Dh
                 db    0
-                dd loc_C221A
+                dd sub_C221A
                 db  5Eh ; ^
                 db    2
                 db  55h ; U
                 db    2
                 db  0Eh
                 db    0
-                dd loc_C221A
+                dd sub_C221A
                 db  5Eh ; ^
                 db    2
                 db  55h ; U
                 db    2
                 db  0Fh
                 db    0
-                dd loc_C221A
+                dd sub_C221A
                 db  5Eh ; ^
                 db    2
                 db  55h ; U
                 db    2
                 db  10h
                 db    0
-                dd loc_C221A
+                dd sub_C221A
                 db  5Eh ; ^
                 db    2
                 db  55h ; U
                 db    2
                 db  11h
                 db    0
-                dd loc_C221A
+                dd sub_C221A
                 db  5Eh ; ^
                 db    2
                 db  55h ; U
                 db    2
                 db  12h
                 db    0
-                dd loc_C221A
+                dd sub_C221A
                 db  63h ; c
                 db    2
                 db  67h ; g
@@ -459590,147 +460145,147 @@ seg252          segment byte public 'UNK' use16
                 db    2
                 db  0Bh
                 db    0
-                dd loc_C2366
+                dd sub_C2366
                 db  61h ; a
                 db    2
                 db  56h ; V
                 db    2
                 db  15h
                 db    0
-                dd loc_C2377
+                dd sub_C2377
                 db  61h ; a
                 db    2
                 db  56h ; V
                 db    2
                 db  16h
                 db    0
-                dd loc_C2377
+                dd sub_C2377
                 db  61h ; a
                 db    2
                 db  56h ; V
                 db    2
                 db  17h
                 db    0
-                dd loc_C2377
+                dd sub_C2377
                 db  65h ; e
                 db    2
                 db  57h ; W
                 db    2
                 db    8
                 db    0
-                dd loc_C24CC
+                dd sub_C24CC
                 db  65h ; e
                 db    2
                 db  57h ; W
                 db    2
                 db    9
                 db    0
-                dd loc_C24CC
+                dd sub_C24CC
                 db  65h ; e
                 db    2
                 db  57h ; W
                 db    2
                 db  0Ah
                 db    0
-                dd loc_C24CC
+                dd sub_C24CC
                 db  65h ; e
                 db    2
                 db  57h ; W
                 db    2
                 db  0Bh
                 db    0
-                dd loc_C24CC
+                dd sub_C24CC
                 db  65h ; e
                 db    2
                 db  57h ; W
                 db    2
                 db  0Ch
                 db    0
-                dd loc_C24CC
+                dd sub_C24CC
                 db  65h ; e
                 db    2
                 db  57h ; W
                 db    2
                 db  0Dh
                 db    0
-                dd loc_C24CC
+                dd sub_C24CC
                 db  65h ; e
                 db    2
                 db  57h ; W
                 db    2
                 db  0Eh
                 db    0
-                dd loc_C24CC
+                dd sub_C24CC
                 db  65h ; e
                 db    2
                 db  57h ; W
                 db    2
                 db  0Fh
                 db    0
-                dd loc_C24CC
+                dd sub_C24CC
                 db  65h ; e
                 db    2
                 db  57h ; W
                 db    2
                 db  10h
                 db    0
-                dd loc_C24DD
+                dd sub_C24DD
                 db  65h ; e
                 db    2
                 db  57h ; W
                 db    2
                 db  11h
                 db    0
-                dd loc_C24DD
+                dd sub_C24DD
                 db  65h ; e
                 db    2
                 db  57h ; W
                 db    2
                 db  12h
                 db    0
-                dd loc_C24DD
+                dd sub_C24DD
                 db  65h ; e
                 db    2
                 db  57h ; W
                 db    2
                 db  13h
                 db    0
-                dd loc_C24DD
+                dd sub_C24DD
                 db  65h ; e
                 db    2
                 db  57h ; W
                 db    2
                 db  14h
                 db    0
-                dd loc_C24DD
+                dd sub_C24DD
                 db  65h ; e
                 db    2
                 db  57h ; W
                 db    2
                 db  15h
                 db    0
-                dd loc_C24DD
+                dd sub_C24DD
                 db  65h ; e
                 db    2
                 db  57h ; W
                 db    2
                 db  16h
                 db    0
-                dd loc_C24DD
+                dd sub_C24DD
                 db  65h ; e
                 db    2
                 db  57h ; W
                 db    2
                 db  17h
                 db    0
-                dd loc_C24DD
+                dd sub_C24DD
                 db  65h ; e
                 db    2
                 db  57h ; W
                 db    2
                 db  18h
                 db    0
-                dd loc_C24DD
+                dd sub_C24DD
                 db  66h ; f
                 db    2
                 db  58h ; X
@@ -459741,7 +460296,7 @@ seg252          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_C2647
+                dd sub_C2647
                 db  66h ; f
                 db    2
                 db  58h ; X
@@ -459766,7 +460321,7 @@ seg252          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_C2672
+                dd sub_C2672
                 db    0
                 db    0
                 db    0
@@ -459777,7 +460332,7 @@ seg252          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_C269D
+                dd sub_C269D
                 db    0
                 db    0
                 db    0
@@ -459788,63 +460343,63 @@ seg252          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_C26B2
+                dd sub_C26B2
                 db  66h ; f
                 db    2
                 db  58h ; X
                 db    2
                 db    9
                 db    0
-                dd loc_C2661
+                dd sub_C2661
                 db  66h ; f
                 db    2
                 db  58h ; X
                 db    2
                 db  0Ah
                 db    0
-                dd loc_C2661
+                dd sub_C2661
                 db  66h ; f
                 db    2
                 db  58h ; X
                 db    2
                 db  0Bh
                 db    0
-                dd loc_C2647
+                dd sub_C2647
                 db  66h ; f
                 db    2
                 db  58h ; X
                 db    2
                 db  0Ch
                 db    0
-                dd loc_C2647
+                dd sub_C2647
                 db  66h ; f
                 db    2
                 db  58h ; X
                 db    2
                 db  0Dh
                 db    0
-                dd loc_C2647
+                dd sub_C2647
                 db  66h ; f
                 db    2
                 db  58h ; X
                 db    2
                 db  0Eh
                 db    0
-                dd loc_C2647
+                dd sub_C2647
                 db  66h ; f
                 db    2
                 db  58h ; X
                 db    2
                 db  0Fh
                 db    0
-                dd loc_C2647
+                dd sub_C2647
                 db  66h ; f
                 db    2
                 db  58h ; X
                 db    2
                 db  10h
                 db    0
-                dd loc_C2647
+                dd sub_C2647
                 db 0C5h
                 db    0
                 db  58h ; X
@@ -465928,9 +466483,11 @@ loc_C6C11:                              ; CODE XREF: seg255:000A↑j
 
 locret_C6C13:                           ; CODE XREF: seg255:000F↑j
                 retf
-; ---------------------------------------------------------------------------
 
-loc_C6C14:                              ; DATA XREF: seg256:0026↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_C6C14       proc far                ; DATA XREF: seg256:0026↓o
                 mov     es, seg_D1A9E
                 cmp     es:word_CB7F8, 8
                 jnz     short loc_C6C25
@@ -465938,14 +466495,18 @@ loc_C6C14:                              ; DATA XREF: seg256:0026↓o
                 jmp     short locret_C6C27
 ; ---------------------------------------------------------------------------
 
-loc_C6C25:                              ; CODE XREF: seg255:001E↑j
+loc_C6C25:                              ; CODE XREF: sub_C6C14+A↑j
                 sub     ax, ax
 
-locret_C6C27:                           ; CODE XREF: seg255:0023↑j
+locret_C6C27:                           ; CODE XREF: sub_C6C14+F↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_C6C14       endp
 
-loc_C6C28:                              ; DATA XREF: seg256:0034↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_C6C28       proc far                ; DATA XREF: seg256:0034↓o
                                         ; seg256:0042↓o
                 mov     es, seg_D1A9E
                 cmp     es:word_CB7F8, 3
@@ -465954,11 +466515,13 @@ loc_C6C28:                              ; DATA XREF: seg256:0034↓o
                 jmp     short locret_C6C3B
 ; ---------------------------------------------------------------------------
 
-loc_C6C39:                              ; CODE XREF: seg255:0032↑j
+loc_C6C39:                              ; CODE XREF: sub_C6C28+A↑j
                 sub     ax, ax
 
-locret_C6C3B:                           ; CODE XREF: seg255:0037↑j
+locret_C6C3B:                           ; CODE XREF: sub_C6C28+F↑j
                 retf
+sub_C6C28       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -466164,9 +466727,11 @@ loc_C6D6C:                              ; CODE XREF: sub_C6CE4+28↑j
                 retf
 sub_C6CE4       endp
 
-; ---------------------------------------------------------------------------
 
-loc_C6D6E:                              ; DATA XREF: seg256:0068↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_C6D6E       proc far                ; DATA XREF: seg256:0068↓o
                                         ; seg256:00AE↓o ...
                 mov     es, seg_D1A9E
                 assume es:dseg
@@ -466176,14 +466741,18 @@ loc_C6D6E:                              ; DATA XREF: seg256:0068↓o
                 jmp     short locret_C6D81
 ; ---------------------------------------------------------------------------
 
-loc_C6D7F:                              ; CODE XREF: seg255:0178↑j
+loc_C6D7F:                              ; CODE XREF: sub_C6D6E+A↑j
                 sub     ax, ax
 
-locret_C6D81:                           ; CODE XREF: seg255:017D↑j
+locret_C6D81:                           ; CODE XREF: sub_C6D6E+F↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_C6D6E       endp
 
-loc_C6D82:                              ; DATA XREF: seg256:0072↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_C6D82       proc far                ; DATA XREF: seg256:0072↓o
                                         ; seg256:007C↓o ...
                 mov     es, seg_D1A9E
                 cmp     es:word_CB7F8, 8
@@ -466192,11 +466761,13 @@ loc_C6D82:                              ; DATA XREF: seg256:0072↓o
                 jmp     short locret_C6D95
 ; ---------------------------------------------------------------------------
 
-loc_C6D93:                              ; CODE XREF: seg255:018C↑j
+loc_C6D93:                              ; CODE XREF: sub_C6D82+A↑j
                 sub     ax, ax
 
-locret_C6D95:                           ; CODE XREF: seg255:0191↑j
+locret_C6D95:                           ; CODE XREF: sub_C6D82+F↑j
                 retf
+sub_C6D82       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -466710,9 +467281,11 @@ loc_C70C2:                              ; CODE XREF: sub_C6F8C+3A↑j
                 retf
 sub_C6F8C       endp
 
-; ---------------------------------------------------------------------------
 
-loc_C70C4:                              ; DATA XREF: seg256:014E↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_C70C4       proc far                ; DATA XREF: seg256:014E↓o
                 mov     es, seg_D1A9E
                 cmp     es:word_CB7F8, 5
                 jz      short loc_C70D5
@@ -466720,14 +467293,18 @@ loc_C70C4:                              ; DATA XREF: seg256:014E↓o
                 jmp     short locret_C70D7
 ; ---------------------------------------------------------------------------
 
-loc_C70D5:                              ; CODE XREF: seg255:04CE↑j
+loc_C70D5:                              ; CODE XREF: sub_C70C4+A↑j
                 sub     ax, ax
 
-locret_C70D7:                           ; CODE XREF: seg255:04D3↑j
+locret_C70D7:                           ; CODE XREF: sub_C70C4+F↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_C70C4       endp
 
-loc_C70D8:                              ; DATA XREF: seg256:0144↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_C70D8       proc far                ; DATA XREF: seg256:0144↓o
                 mov     es, seg_D1A9E
                 cmp     es:word_CB7F8, 4
                 jz      short loc_C70E9
@@ -466735,14 +467312,18 @@ loc_C70D8:                              ; DATA XREF: seg256:0144↓o
                 jmp     short locret_C70EB
 ; ---------------------------------------------------------------------------
 
-loc_C70E9:                              ; CODE XREF: seg255:04E2↑j
+loc_C70E9:                              ; CODE XREF: sub_C70D8+A↑j
                 sub     ax, ax
 
-locret_C70EB:                           ; CODE XREF: seg255:04E7↑j
+locret_C70EB:                           ; CODE XREF: sub_C70D8+F↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_C70D8       endp
 
-loc_C70EC:                              ; DATA XREF: seg256:013A↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_C70EC       proc far                ; DATA XREF: seg256:013A↓o
                                         ; seg256:0158↓o
                 mov     es, seg_D1A9E
                 cmp     es:word_CB7F8, 3
@@ -466751,14 +467332,18 @@ loc_C70EC:                              ; DATA XREF: seg256:013A↓o
                 jmp     short locret_C70FF
 ; ---------------------------------------------------------------------------
 
-loc_C70FD:                              ; CODE XREF: seg255:04F6↑j
+loc_C70FD:                              ; CODE XREF: sub_C70EC+A↑j
                 sub     ax, ax
 
-locret_C70FF:                           ; CODE XREF: seg255:04FB↑j
+locret_C70FF:                           ; CODE XREF: sub_C70EC+F↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_C70EC       endp
 
-loc_C7100:                              ; DATA XREF: seg256:0162↓o
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_C7100       proc far                ; DATA XREF: seg256:0162↓o
                                         ; seg256:016C↓o ...
                 cmp     byte_D03DE, 0
                 jnz     short loc_C7113
@@ -466766,16 +467351,18 @@ loc_C7100:                              ; DATA XREF: seg256:0162↓o
                 cmp     es:word_CB7F8, 3
                 jz      short loc_C7118
 
-loc_C7113:                              ; CODE XREF: seg255:0505↑j
+loc_C7113:                              ; CODE XREF: sub_C7100+5↑j
                 mov     ax, 1
                 jmp     short locret_C711A
 ; ---------------------------------------------------------------------------
 
-loc_C7118:                              ; CODE XREF: seg255:0511↑j
+loc_C7118:                              ; CODE XREF: sub_C7100+11↑j
                 sub     ax, ax
 
-locret_C711A:                           ; CODE XREF: seg255:0516↑j
+locret_C711A:                           ; CODE XREF: sub_C7100+16↑j
                 retf
+sub_C7100       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -468728,7 +469315,7 @@ seg256          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_C6C14
+                dd sub_C6C14
                 db    0
                 db    0
                 db    0
@@ -468739,7 +469326,7 @@ seg256          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_C6C28
+                dd sub_C6C28
                 db  0Bh
                 db    0
                 db    3
@@ -468750,7 +469337,7 @@ seg256          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-                dd loc_C6C28
+                dd sub_C6C28
                 db  0Bh
                 db    0
                 db    3
@@ -468785,42 +469372,42 @@ seg256          segment byte public 'UNK' use16
                 db    0
                 db    6
                 db    0
-                dd loc_C6D6E
+                dd sub_C6D6E
                 db    8
                 db    0
                 db    0
                 db    0
                 db  10h
                 db    0
-                dd loc_C6D82
+                dd sub_C6D82
                 db    8
                 db    0
                 db    0
                 db    0
                 db  11h
                 db    0
-                dd loc_C6D82
+                dd sub_C6D82
                 db    8
                 db    0
                 db    0
                 db    0
                 db  12h
                 db    0
-                dd loc_C6D82
+                dd sub_C6D82
                 db    8
                 db    0
                 db    0
                 db    0
                 db  13h
                 db    0
-                dd loc_C6D82
+                dd sub_C6D82
                 db    8
                 db    0
                 db    0
                 db    0
                 db  14h
                 db    0
-                dd loc_C6D82
+                dd sub_C6D82
                 db  0Ch
                 db    0
                 db    6
@@ -468837,42 +469424,42 @@ seg256          segment byte public 'UNK' use16
                 db    0
                 db    6
                 db    0
-                dd loc_C6D6E
+                dd sub_C6D6E
                 db    8
                 db    0
                 db    0
                 db    0
                 db  10h
                 db    0
-                dd loc_C6D82
+                dd sub_C6D82
                 db    8
                 db    0
                 db    0
                 db    0
                 db  11h
                 db    0
-                dd loc_C6D82
+                dd sub_C6D82
                 db    8
                 db    0
                 db    0
                 db    0
                 db  12h
                 db    0
-                dd loc_C6D82
+                dd sub_C6D82
                 db    8
                 db    0
                 db    0
                 db    0
                 db  13h
                 db    0
-                dd loc_C6D82
+                dd sub_C6D82
                 db    8
                 db    0
                 db    0
                 db    0
                 db  14h
                 db    0
-                dd loc_C6D82
+                dd sub_C6D82
                 db  0Ch
                 db    0
                 db    6
@@ -468889,42 +469476,42 @@ seg256          segment byte public 'UNK' use16
                 db    0
                 db    6
                 db    0
-                dd loc_C6D6E
+                dd sub_C6D6E
                 db    8
                 db    0
                 db    0
                 db    0
                 db  10h
                 db    0
-                dd loc_C6D82
+                dd sub_C6D82
                 db    8
                 db    0
                 db    0
                 db    0
                 db  11h
                 db    0
-                dd loc_C6D82
+                dd sub_C6D82
                 db    8
                 db    0
                 db    0
                 db    0
                 db  12h
                 db    0
-                dd loc_C6D82
+                dd sub_C6D82
                 db    8
                 db    0
                 db    0
                 db    0
                 db  13h
                 db    0
-                dd loc_C6D82
+                dd sub_C6D82
                 db    8
                 db    0
                 db    0
                 db    0
                 db  14h
                 db    0
-                dd loc_C6D82
+                dd sub_C6D82
                 db  0Ch
                 db    0
                 db    6
@@ -468941,75 +469528,75 @@ seg256          segment byte public 'UNK' use16
                 db    0
                 db    1
                 db    0
-                dd loc_C70EC
+                dd sub_C70EC
                 db    4
                 db    0
                 db    0
                 db    0
                 db    2
                 db    0
-                dd loc_C70D8
+                dd sub_C70D8
                 db    5
                 db    0
                 db    0
                 db    0
                 db    3
                 db    0
-                dd loc_C70C4
+                dd sub_C70C4
                 db 0B1h
                 db    1
                 db    0
                 db    0
                 db    9
                 db    0
-                dd loc_C70EC
+                dd sub_C70EC
                 db  0Bh
                 db    0
                 db    0
                 db    0
                 db  0Ah
                 db    0
-                dd loc_C7100
+                dd sub_C7100
                 db  0Bh
                 db    0
                 db    0
                 db    0
                 db  0Bh
                 db    0
-                dd loc_C7100
+                dd sub_C7100
                 db  0Bh
                 db    0
                 db    0
                 db    0
                 db  0Ch
                 db    0
-                dd loc_C7100
+                dd sub_C7100
                 db  0Bh
                 db    0
                 db    0
                 db    0
                 db  0Dh
                 db    0
-                dd loc_C7100
+                dd sub_C7100
                 db  0Bh
                 db    0
                 db    0
                 db    0
                 db  0Eh
                 db    0
-                dd loc_C7100
+                dd sub_C7100
                 dw offset loc_2B6DB
                 db    0
                 db    0
                 dw offset loc_2B6DF
-                dd loc_C7100
+                dd sub_C7100
                 db  0Bh
                 db    0
                 db    0
                 db    0
                 db  10h
                 db    0
-                dd loc_C7100
+                dd sub_C7100
 aDonTBeSilly_0  db 'Don',27h,'t be silly.',0Ah,0
                 db  75h ; u
                 db  7Ch ; |
@@ -470196,7 +470783,7 @@ _midiCommandPort dw 331h                ; DATA XREF: Midi_sendCommand_raw+16↑r
 word_C83B0      dw 0                    ; DATA XREF: sub_1D874+8↑r
                                         ; sub_1D874:loc_1D88C↑w ...
 word_C83B2      dw 0                    ; DATA XREF: seg022:00C0↑w
-                                        ; seg022:loc_1D93A↑r ...
+                                        ; sub_1D93A↑r ...
 word_C83B4      dw 0                    ; DATA XREF: sub_1D86A↑r
                                         ; sub_1D874+4↑w ...
 byte_C83B6      db 0                    ; DATA XREF: Midi_shutdown+1↑r
@@ -470329,10 +470916,10 @@ word_C8433      dw 0                    ; DATA XREF: seg023:0017↑w
 word_C8435      dw 18h                  ; DATA XREF: seg023:0014↑w
                                         ; sub_1DA61↑r
                 align 2
-off_C8438       dw offset loc_1DB3F     ; DATA XREF: seg024:000B↑r
-                                        ; seg024:loc_1DB6A↑w ...
-byte_C843A      db 2                    ; DATA XREF: seg024:0076↑w
-                                        ; seg024:00BC↑r
+off_C8438       dw offset sub_1DB3F     ; DATA XREF: seg024:000B↑r
+                                        ; sub_1DB3F:loc_1DB6A↑w ...
+byte_C843A      db 2                    ; DATA XREF: sub_1DB3F+67↑w
+                                        ; sub_1DB3F+AD↑r
                 db    2
                 db    2
                 db    2
@@ -470341,27 +470928,27 @@ byte_C843A      db 2                    ; DATA XREF: seg024:0076↑w
                 db    1
                 db    2
                 db    0
-byte_C8443      db 0                    ; DATA XREF: seg024:0072↑w
-                                        ; seg024:00A4↑w ...
+byte_C8443      db 0                    ; DATA XREF: sub_1DB3F+63↑w
+                                        ; sub_1DB3F+95↑w ...
 byte_C8444      db 0                    ; DATA XREF: seg024:0006↑w
-                                        ; seg024:loc_1DBE6↑r ...
-_midiBufferPos  dw 527h                 ; DATA XREF: seg024:loc_1DD3A↑w
+                                        ; sub_1DB3F:loc_1DBE6↑r ...
+_midiBufferPos  dw 527h                 ; DATA XREF: sub_1DB3F:loc_1DD3A↑w
                                         ; Midi_bufferByte↑r ...
                 db    0
                 db    0
-byte_C8449      db 0                    ; DATA XREF: seg024:loc_1DCB6↑r
+byte_C8449      db 0                    ; DATA XREF: sub_1DB3F:loc_1DCB6↑r
                 db    0
-word_C844B      dw 0                    ; DATA XREF: seg024:018D↑r
-word_C844D      dw 0                    ; DATA XREF: seg024:0195↑r
-word_C844F      dw 0                    ; DATA XREF: seg024:019B↑r
-                db    0
-                db    0
+word_C844B      dw 0                    ; DATA XREF: sub_1DB3F+17E↑r
+word_C844D      dw 0                    ; DATA XREF: sub_1DB3F+186↑r
+word_C844F      dw 0                    ; DATA XREF: sub_1DB3F+18C↑r
                 db    0
                 db    0
                 db    0
                 db    0
-byte_C8457      db 0                    ; DATA XREF: seg024:01B9↑w
-                                        ; seg024:01CA↑r
+                db    0
+                db    0
+byte_C8457      db 0                    ; DATA XREF: sub_1DB3F+1AA↑w
+                                        ; sub_1DB3F+1BB↑r
                 db    0
                 db 0FCh
 word_C845A      dw 0                    ; DATA XREF: sub_1DD4C+C↑r
@@ -470371,9 +470958,9 @@ word_C845E      dw 0                    ; DATA XREF: sub_1DD4C+10↑r
 word_C8460      dw 0                    ; DATA XREF: sub_1DD4C+21↑w
                                         ; sub_1DD4C+27↑r
                 db    0
-dword_C8463     dd 0                    ; DATA XREF: seg024:0036↑r
+dword_C8463     dd 0                    ; DATA XREF: sub_1DB3F+27↑r
                                         ; sub_1DDB0+6↑w ...
-jpt_1DB4E       dw offset loc_1DC0A     ; DATA XREF: seg024:001E↑r
+jpt_1DB4E       dw offset loc_1DC0A     ; DATA XREF: sub_1DB3F+F↑r
                 dw offset loc_1DC19     ; jump table for switch statement
                 dw offset loc_1DD35
                 dw offset loc_1DD35
@@ -470381,31 +470968,39 @@ jpt_1DB4E       dw offset loc_1DC0A     ; DATA XREF: seg024:001E↑r
                 dw offset loc_1DC35
                 dw offset loc_1DC28
                 dw offset loc_1DC47
-                dw offset loc_1DB2C+4 - (offset loc_1DB2C+4)
-                dw offset loc_1DB2C+4 - (offset loc_1DB2C+4)
-                dw offset loc_1DB2C+4 - (offset loc_1DB2C+4)
-                dw offset loc_1DB2C+4 - (offset loc_1DB2C+4)
-                dw offset loc_1DB2C+4 - (offset loc_1DB2C+4)
-                dw offset loc_1DB2C+4 - (offset loc_1DB2C+4)
-                dw offset loc_1DB2C+4 - (offset loc_1DB2C+4)
-                dw offset loc_1DB2C+4 - (offset loc_1DB2C+4)
-word_C8487      dw 0                    ; DATA XREF: seg024:loc_1DC19↑w
-word_C8489      dw 0                    ; DATA XREF: seg024:loc_1DC28↑w
-word_C848B      dw 0                    ; DATA XREF: seg024:loc_1DD2D↑w
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+word_C8487      dw 0                    ; DATA XREF: sub_1DB3F:loc_1DC19↑w
+word_C8489      dw 0                    ; DATA XREF: sub_1DB3F:loc_1DC28↑w
+word_C848B      dw 0                    ; DATA XREF: sub_1DB3F:loc_1DD2D↑w
                                         ; sub_1DDA4+1↑r ...
-word_C848D      dw 0                    ; DATA XREF: seg024:loc_1DBB3↑w
-word_C848F      dw 0                    ; DATA XREF: seg024:loc_1DBC2↑w
-word_C8491      dw 0                    ; DATA XREF: seg024:loc_1DC35↑w
-word_C8493      dw 0                    ; DATA XREF: seg024:01E3↑w
-word_C8495      dw 0                    ; DATA XREF: seg024:01D1↑w
-word_C8497      dw 0                    ; DATA XREF: seg024:01A1↑w
-word_C8499      dw 0                    ; DATA XREF: seg024:016D↑w
-word_C849B      dw 0                    ; DATA XREF: seg024:01EF↑w
+word_C848D      dw 0                    ; DATA XREF: sub_1DB3F:loc_1DBB3↑w
+word_C848F      dw 0                    ; DATA XREF: sub_1DB3F:loc_1DBC2↑w
+word_C8491      dw 0                    ; DATA XREF: sub_1DB3F:loc_1DC35↑w
+word_C8493      dw 0                    ; DATA XREF: sub_1DB3F+1D4↑w
+word_C8495      dw 0                    ; DATA XREF: sub_1DB3F+1C2↑w
+word_C8497      dw 0                    ; DATA XREF: sub_1DB3F+192↑w
+word_C8499      dw 0                    ; DATA XREF: sub_1DB3F+15E↑w
+word_C849B      dw 0                    ; DATA XREF: sub_1DB3F+1E0↑w
 word_C849D      dw 1                    ; DATA XREF: sub_1DD4C+1↑r
                                         ; sub_1DD4C+3A↑w
-word_C849F      dw 0                    ; DATA XREF: seg024:01CE↑w
-word_C84A1      dw 0                    ; DATA XREF: seg024:0198↑w
-word_C84A3      dw 0                    ; DATA XREF: seg024:019E↑w
+word_C849F      dw 0                    ; DATA XREF: sub_1DB3F+1BF↑w
+word_C84A1      dw 0                    ; DATA XREF: sub_1DB3F+189↑w
+word_C84A3      dw 0                    ; DATA XREF: sub_1DB3F+18F↑w
                 align 2
 word_C84A6      dw 0                    ; DATA XREF: Stream_readChunks+14E↑r
 word_C84A8      dw 0                    ; DATA XREF: Stream_readChunks+151↑r
@@ -479642,8 +480237,8 @@ byte_CAC5D      db 0                    ; DATA XREF: Screen_dispatchSpanFill+F�
                 db    0
                 db    0
                 db    0
-byte_CAD9C      db 0                    ; DATA XREF: seg060:loc_2C971↑w
-byte_CAD9D      db 0                    ; DATA XREF: seg060:0316↑w
+byte_CAD9C      db 0                    ; DATA XREF: sub_2C966:loc_2C971↑w
+byte_CAD9D      db 0                    ; DATA XREF: sub_2C966+10↑w
                 align 4
 word_CADA0      dw 0                    ; DATA XREF: start-14C90↑w
                                         ; sub_18EEC+8↑r ...
@@ -482158,7 +482753,7 @@ byte_CB7FC      db 1                    ; DATA XREF: Logics_checkMoveRestriction
                                         ; Logics_checkMoveRestriction:loc_14D5B↑r ...
                 align 2
 _turnCount      dw 0                    ; DATA XREF: main+B5B↑w
-                                        ; seg068:0219↑o
+                                        ; seg068:0219↑o ...
 _gameMinutes    dw 0                    ; DATA XREF: sub_135EC+1E↑w
                                         ; sub_135EC+22↑r ...
 _gameDayNumber  dw 0                    ; DATA XREF: sub_135EC+2C↑w
@@ -484890,7 +485485,7 @@ _scoreNotifyEnabled db 1                ; DATA XREF: Score_add+14↑r
                 db    0
                 db    0
 word_CC804      dw 0                    ; DATA XREF: Parser_printTalkingIsStrange+3F↑w
-                                        ; seg009:0D23↑w ...
+                                        ; sub_155FF+4↑w ...
 byte_CC806      db 0                    ; DATA XREF: seg068:0237↑o
                                         ; sub_6F1AA:loc_6F1F5↑w ...
                 db  73h ; s
@@ -487509,7 +488104,7 @@ aClosed_0       db 'closed',0
 word_CD6D2      dw 0                    ; DATA XREF: seg068:053D↑o
                                         ; sub_72260+BC9↑w ...
 word_CD6D4      dw 0                    ; DATA XREF: seg068:0573↑o
-                                        ; seg177:loc_815B9↑r ...
+                                        ; sub_815B9↑r ...
 byte_CD6D6      db 0                    ; DATA XREF: seg068:0609↑o
                                         ; sub_82878:loc_82A72↑r ...
 byte_CD6D7      db 0                    ; DATA XREF: seg068:05FD↑o
@@ -489414,10 +490009,10 @@ byte_CE530      db 0                    ; DATA XREF: seg068:042F↑o
 byte_CE531      db 0                    ; DATA XREF: seg068:0435↑o
                                         ; sub_97955+4F↑r ...
 byte_CE532      db 0                    ; DATA XREF: seg068:043B↑o
-                                        ; seg205:04FC↑r ...
+                                        ; sub_99848+4↑r ...
                 align 2
 word_CE534      dw 0                    ; DATA XREF: seg068:0441↑o
-                                        ; seg205:0388↑r ...
+                                        ; sub_996BC+1C↑r ...
                 db 0D3h
                 db    0
                 db  87h
@@ -489991,7 +490586,7 @@ byte_CE884      db 0                    ; DATA XREF: seg068:047D↑o
                 align 2
 word_CE886      dw 0                    ; DATA XREF: seg068:0483↑o
                                         ; sub_9BD7E:loc_9BF73↑w ...
-word_CE888      dw 0                    ; DATA XREF: seg009:0BAC↑r
+word_CE888      dw 0                    ; DATA XREF: sub_15488+4↑r
                                         ; seg068:0489↑o ...
 byte_CE88A      db 0                    ; DATA XREF: seg068:048F↑o
                                         ; sub_9BD7E+1E7↑r ...
@@ -490018,7 +490613,7 @@ byte_CE897      db 0                    ; DATA XREF: seg068:04C5↑o
 word_CE898      dw 0                    ; DATA XREF: seg068:04CB↑o
                                         ; sub_9E079:loc_9E0BB↑r ...
 word_CE89A      dw 0                    ; DATA XREF: seg068:04D1↑o
-                                        ; seg207:loc_9C03D↑r ...
+                                        ; sub_9C03D↑r ...
 byte_CE89C      db 0                    ; DATA XREF: seg068:04D7↑o
                                         ; sub_9B946:loc_9BBED↑r ...
                 align 2
@@ -490567,7 +491162,7 @@ byte_CED1E      db 1                    ; DATA XREF: seg068:0747↑o
 word_CED20      dw 0                    ; DATA XREF: seg068:0729↑o
                                         ; sub_72260+9DE↑w ...
 word_CED22      dw 0                    ; DATA XREF: seg068:0723↑o
-                                        ; sub_72260+142↑w ...
+                                        ; sub_69F33+BE↑r ...
 aEarth          db 'Earth',0
 aVenus          db 'Venus',0
 aSickly         db 'sickly',0
@@ -490753,7 +491348,7 @@ aZapRs_12       db 'zap.rs',0
 byte_CEF88      db 0                    ; DATA XREF: seg068:06B7↑o
                                         ; sub_A92BF+57↑r ...
 byte_CEF89      db 0                    ; DATA XREF: seg068:07A1↑o
-                                        ; sub_A8EC2+146↑r ...
+                                        ; sub_69F33+FB↑r ...
 byte_CEF8A      db 0                    ; DATA XREF: seg068:07A7↑o
                                         ; sub_72260+7A9↑r ...
 byte_CEF8B      db 0                    ; DATA XREF: seg068:0345↑o
@@ -491084,9 +491679,9 @@ aPrev           db 'Prev',0
 a0              db '0',0
 aNext           db 'Next',0
 _playerCreditsLo dw 5DCh                ; DATA XREF: seg068:0717↑o
-                                        ; sub_72260+217↑w ...
-_playerCreditsHi dw 0                   ; DATA XREF: sub_72260+21C↑w
-                                        ; sub_72260+2D8↑w ...
+                                        ; sub_69F33+5E↑r ...
+_playerCreditsHi dw 0                   ; DATA XREF: sub_69F33+59↑r
+                                        ; sub_72260+21C↑w ...
 word_CF34E      dw 5DCh                 ; DATA XREF: seg068:071D↑o
                                         ; sub_72260+225↑w ...
 word_CF350      dw 0                    ; DATA XREF: sub_72260+22A↑w
@@ -494710,7 +495305,7 @@ word_D0EF4      dw 0                    ; DATA XREF: sub_18A9C+20↑r
                                         ; __ctermsub↑r
 dword_D0EF6     dd 0                    ; DATA XREF: sub_18A9C+2F↑r
 dword_D0EFA     dd 0                    ; DATA XREF: sub_18A9C:loc_18ADF↑r
-                dd loc_1BB4E
+                dd sub_1BB4E
                 dd sub_19068
 seg_D0F06       dw seg seg090           ; DATA XREF: sub_1CF1C+1C↑r
                                         ; sub_1D1FE:loc_1D207↑r ...
@@ -495155,14 +495750,14 @@ seg_D1100       dw seg dseg             ; DATA XREF: Logics_tryMoveDirection+13F
                                         ; sub_151A9+6A↑r ...
 seg_D1102       dw seg dseg             ; DATA XREF: Score_add+10↑r
                                         ; sub_4A50F+10↑r
-seg_D1104       dw seg dseg             ; DATA XREF: seg009:loc_15488↑r
-seg_D1106       dw seg seg126           ; DATA XREF: seg009:0BD2↑r
+seg_D1104       dw seg dseg             ; DATA XREF: sub_15488↑r
+seg_D1106       dw seg seg126           ; DATA XREF: sub_15488+2A↑r
                                         ; sub_15529+20↑r ...
 seg_D1108       dw seg seg126           ; DATA XREF: sub_15529+7↑r
                                         ; sub_15529+2C↑r ...
 seg_D110A       dw seg seg086           ; DATA XREF: sub_15529+57↑r
                                         ; printObjLower+31↑r ...
-seg_D110C       dw seg dseg             ; DATA XREF: seg009:loc_155FF↑r
+seg_D110C       dw seg dseg             ; DATA XREF: sub_155FF↑r
 seg_D110E       dw seg dseg             ; DATA XREF: Game_showIllustration+6↑r
                                         ; sub_4A825+6↑r
 seg_D1110       dw seg dseg             ; DATA XREF: Game_showIllustration:loc_15690↑r
@@ -495568,13 +496163,13 @@ seg_D12EA       dw seg dseg             ; DATA XREF: sub_686B8+32↑r
 seg_D12EC       dw seg seg126           ; DATA XREF: seg151:13F9↑r
                                         ; sub_69608:loc_696C8↑r ...
 seg_D12EE       dw seg dseg             ; DATA XREF: sub_2E577+3B8EE↑r
-                dw seg dseg
-                dw seg seg126
-                dw seg dseg
-                dw seg dseg
-                dw seg dseg
-                dw seg dseg
-                dw seg dseg
+seg_D12F0       dw seg dseg             ; DATA XREF: sub_69F33+6↑r
+seg_D12F2       dw seg seg126           ; DATA XREF: sub_69F33+12↑r
+seg_D12F4       dw seg dseg             ; DATA XREF: sub_69F33:loc_69F66↑r
+seg_D12F6       dw seg dseg             ; DATA XREF: sub_69F33+3C↑r
+seg_D12F8       dw seg dseg             ; DATA XREF: sub_69F33+55↑r
+seg_D12FA       dw seg dseg             ; DATA XREF: sub_69F33:loc_69FED↑r
+seg_D12FC       dw seg dseg             ; DATA XREF: sub_69F33:loc_6A02A↑r
 seg_D12FE       dw seg dseg             ; DATA XREF: sub_6A33F+21E↑r
                 dw seg seg126
                 dw seg dseg
@@ -495827,8 +496422,8 @@ seg_D1440       dw seg seg126           ; DATA XREF: sub_75AE0+10F↑r
                                         ; sub_75AE0+23A↑r
 seg_D1442       dw seg seg126           ; DATA XREF: sub_75AE0+119↑r
                                         ; sub_75AE0+244↑r
-seg_D1444       dw seg dseg             ; DATA XREF: seg163:loc_75E0A↑r
-                                        ; seg163:loc_75E1F↑r ...
+seg_D1444       dw seg dseg             ; DATA XREF: sub_75E0A↑r
+                                        ; sub_75E1F↑r ...
 seg_D1446       dw seg seg126           ; DATA XREF: sub_75EFE:loc_75F16↑r
                                         ; sub_760A6+B↑r ...
 seg_D1448       dw seg dseg             ; DATA XREF: sub_75EFE:loc_75F2C↑r
@@ -495957,11 +496552,11 @@ seg_D14DA       dw seg seg126           ; DATA XREF: sub_7DC6F:loc_7DF0A↑r
                                         ; sub_7E0AB:loc_7E174↑r ...
 seg_D14DC       dw seg dseg             ; DATA XREF: sub_7DC6F:loc_7DF1C↑r
                                         ; sub_7E0AB+4A↑r ...
-seg_D14DE       dw seg dseg             ; DATA XREF: seg174:0339↑r
+seg_D14DE       dw seg dseg             ; DATA XREF: sub_7DF71+28↑r
                                         ; sub_7DFAD+3C↑r ...
 seg_D14E0       dw seg dseg             ; DATA XREF: sub_7E0AB+1BB↑r
                                         ; sub_7E36F+12B↑r ...
-seg_D14E2       dw seg dseg             ; DATA XREF: seg174:loc_7E2A5↑r
+seg_D14E2       dw seg dseg             ; DATA XREF: sub_7E2A5↑r
                                         ; sub_8014E+DF↑r
 seg_D14E4       dw seg seg126           ; DATA XREF: sub_7E97C+66↑r
                                         ; sub_7E97C+94↑r ...
@@ -496015,8 +496610,8 @@ seg_D151C       dw seg seg126           ; DATA XREF: sub_8342B:loc_83499↑r
                                         ; sub_83842+218↑r ...
 seg_D151E       dw seg dseg             ; DATA XREF: sub_8342B+DD↑r
                                         ; sub_8342B:loc_83604↑r ...
-seg_D1520       dw seg dseg             ; DATA XREF: seg179:0303↑r
-                                        ; seg179:0328↑r ...
+seg_D1520       dw seg dseg             ; DATA XREF: sub_836CB+8↑r
+                                        ; sub_836F0+8↑r ...
 seg_D1522       dw seg seg126           ; DATA XREF: sub_83842+269↑r
                                         ; sub_83842+2BC↑r ...
 seg_D1524       dw seg seg122           ; DATA XREF: sub_84019+11↑r
@@ -496077,15 +496672,15 @@ seg_D1566       dw seg seg126           ; DATA XREF: sub_874C0:loc_875E3↑r
 seg_D1568       dw seg dseg             ; DATA XREF: sub_874C0:loc_8765F↑r
                                         ; sub_87E37+191↑r ...
 seg_D156A       dw seg dseg             ; DATA XREF: sub_874C0:loc_87672↑r
-seg_D156C       dw seg dseg             ; DATA XREF: seg185:loc_87710↑r
-                                        ; seg185:loc_8774C↑r ...
+seg_D156C       dw seg dseg             ; DATA XREF: sub_87710↑r
+                                        ; sub_8774C↑r ...
 seg_D156E       dw seg dseg             ; DATA XREF: sub_87766+50↑r
                                         ; sub_87766+75↑r ...
 seg_D1570       dw seg dseg             ; DATA XREF: sub_87766:loc_878AB↑r
 seg_D1572       dw seg dseg             ; DATA XREF: sub_87766+1E3↑r
                                         ; sub_880C5+A6↑r ...
-seg_D1574       dw seg dseg             ; DATA XREF: seg185:loc_879E3↑r
-                                        ; seg185:loc_879EE↑r ...
+seg_D1574       dw seg dseg             ; DATA XREF: sub_879E3↑r
+                                        ; sub_879EE↑r ...
 seg_D1576       dw seg seg086           ; DATA XREF: sub_87E37+A8↑r
                                         ; sub_87E37+E4↑r ...
 seg_D1578       dw seg dseg             ; DATA XREF: sub_87E37:loc_87F3F↑r
@@ -496242,7 +496837,7 @@ seg_D1634       dw seg dseg             ; DATA XREF: sub_94097:loc_9439B↑r
                                         ; sub_94097:loc_943E5↑r
 seg_D1636       dw seg seg083           ; DATA XREF: sub_94097+641↑r
 seg_D1638       dw seg dseg             ; DATA XREF: sub_94770↑r
-                                        ; seg199:loc_9477B↑r ...
+                                        ; sub_9477B↑r ...
 seg_D163A       dw seg dseg             ; DATA XREF: sub_9478A:loc_9481E↑r
                                         ; sub_9478A:loc_94B24↑r ...
 seg_D163C       dw seg seg126           ; DATA XREF: sub_9478A:loc_9484C↑r
@@ -496268,9 +496863,9 @@ seg_D1652       dw seg dseg             ; DATA XREF: sub_9514A:loc_9527B↑r
 seg_D1654       dw seg dseg             ; DATA XREF: sub_953A9+3↑r
                                         ; sub_953E9+3↑r
 seg_D1656       dw seg dseg             ; DATA XREF: seg201:loc_959F0↑r
-                                        ; seg201:loc_95A10↑r ...
+                                        ; sub_95A10↑r ...
 seg_D1658       dw seg dseg             ; DATA XREF: seg201:000C↑r
-                                        ; seg201:002C↑r ...
+                                        ; sub_95A10+C↑r ...
 seg_D165A       dw seg dseg             ; DATA XREF: sub_95ABF:loc_95B67↑r
                                         ; sub_95ABF+D4↑r
 seg_D165C       dw seg dseg             ; DATA XREF: sub_95ABF+DE↑r
@@ -496336,7 +496931,7 @@ seg_D16A4       dw seg dseg             ; DATA XREF: sub_98C4E:loc_98CC9↑r
                                         ; sub_98C4E:loc_98CE5↑r
 seg_D16A6       dw seg seg083           ; DATA XREF: sub_98FE6+31↑r
 seg_D16A8       dw seg dseg             ; DATA XREF: seg205:loc_99350↑r
-                                        ; seg205:loc_99364↑r ...
+                                        ; sub_99364↑r ...
 seg_D16AA       dw seg dseg             ; DATA XREF: sub_993B4:loc_9941B↑r
                                         ; sub_993B4:loc_99668↑r ...
 seg_D16AC       dw seg dseg             ; DATA XREF: sub_993B4+A8↑r
@@ -496347,16 +496942,16 @@ seg_D16B0       dw seg dseg             ; DATA XREF: sub_993B4+10F↑r
 seg_D16B2       dw seg seg126           ; DATA XREF: sub_993B4:loc_994F8↑r
                                         ; sub_9B5F9+148↑r ...
 seg_D16B4       dw seg seg126           ; DATA XREF: sub_993B4:loc_99659↑r
-seg_D16B6       dw seg dseg             ; DATA XREF: seg205:loc_996BC↑r
-                                        ; seg205:loc_996E8↑r ...
-seg_D16B8       dw seg dseg             ; DATA XREF: seg205:0378↑r
-                                        ; seg205:03A4↑r ...
-seg_D16BA       dw seg dseg             ; DATA XREF: seg205:0384↑r
-                                        ; seg205:03B0↑r ...
-seg_D16BC       dw seg dseg             ; DATA XREF: seg205:loc_99848↑r
+seg_D16B6       dw seg dseg             ; DATA XREF: sub_996BC↑r
+                                        ; sub_996E8↑r ...
+seg_D16B8       dw seg dseg             ; DATA XREF: sub_996BC+C↑r
+                                        ; sub_996E8+C↑r ...
+seg_D16BA       dw seg dseg             ; DATA XREF: sub_996BC+18↑r
+                                        ; sub_996E8+18↑r ...
+seg_D16BC       dw seg dseg             ; DATA XREF: sub_99848↑r
                                         ; sub_9989F+1C1↑r ...
-seg_D16BE       dw seg dseg             ; DATA XREF: seg205:loc_9986C↑r
-                                        ; seg205:loc_99890↑r ...
+seg_D16BE       dw seg dseg             ; DATA XREF: sub_9986C↑r
+                                        ; sub_99890↑r ...
 seg_D16C0       dw seg dseg             ; DATA XREF: sub_9989F:loc_99989↑r
                                         ; sub_9989F:loc_999C5↑r ...
 seg_D16C2       dw seg dseg             ; DATA XREF: sub_9989F+13F↑r
@@ -496422,7 +497017,7 @@ seg_D1708       dw seg dseg             ; DATA XREF: Game_restartAfterDeath+108�
 seg_D170A       dw seg seg126           ; DATA XREF: Game_restartAfterDeath+38C↑r
                                         ; Game_restartAfterDeath+3B0↑r
 seg_D170C       dw seg dseg             ; DATA XREF: seg209:005D↑r
-                                        ; seg209:013A↑r ...
+                                        ; sub_9EF46+14↑r ...
 seg_D170E       dw seg dseg             ; DATA XREF: sub_9F08E:loc_9F0CA↑r
 seg_D1710       dw seg dseg             ; DATA XREF: sub_9F08E+8C↑r
                                         ; sub_9F08E+B7↑r ...
@@ -496527,10 +497122,10 @@ seg_D1788       dw seg dseg             ; DATA XREF: sub_A3281+6F↑r
                 dw seg seg109
 seg_D178C       dw seg seg126           ; DATA XREF: GatewayEngine_initPersisted+54↑r
                                         ; sub_A3A8C+42↑r
-seg_D178E       dw seg seg126           ; DATA XREF: seg213:loc_A3B7A↑r
-                                        ; seg213:loc_A3B95↑r ...
-seg_D1790       dw seg dseg             ; DATA XREF: seg213:01F2↑r
-                                        ; seg213:020D↑r ...
+seg_D178E       dw seg seg126           ; DATA XREF: sub_A3B7A↑r
+                                        ; sub_A3B95↑r ...
+seg_D1790       dw seg dseg             ; DATA XREF: sub_A3B7A+8↑r
+                                        ; sub_A3B95+8↑r ...
 seg_D1792       dw seg dseg             ; DATA XREF: seg213:0234↑r
                                         ; seg213:025A↑r
 seg_D1794       dw seg dseg             ; DATA XREF: sub_A3E55:loc_A3E6E↑r
@@ -496659,8 +497254,8 @@ seg_D182E       dw seg seg126           ; DATA XREF: sub_AAF16:loc_AAF61↑r
 seg_D1830       dw seg seg126           ; DATA XREF: sub_AAF16+67↑r
 seg_D1832       dw seg seg126           ; DATA XREF: sub_AAF16+77↑r
 seg_D1834       dw seg dseg             ; DATA XREF: sub_AAF16:loc_AB001↑r
-seg_D1836       dw seg dseg             ; DATA XREF: seg223:loc_AB19D↑r
-                                        ; seg223:loc_AB1B2↑r ...
+seg_D1836       dw seg dseg             ; DATA XREF: sub_AB19D↑r
+                                        ; sub_AB1B2↑r ...
 seg_D1838       dw seg seg126           ; DATA XREF: sub_AB5A8:loc_AB5EC↑r
                                         ; sub_AB748:loc_AB79C↑r ...
 seg_D183A       dw seg seg126           ; DATA XREF: sub_AB5A8:loc_AB603↑r
@@ -496900,8 +497495,8 @@ seg_D1956       dw seg dseg             ; DATA XREF: sub_B8541+1DA↑r
                                         ; sub_B87AD+13F↑r ...
 seg_D1958       dw seg dseg             ; DATA XREF: sub_B92B0↑r
                                         ; sub_B92C4↑r ...
-seg_D195A       dw seg dseg             ; DATA XREF: seg240:loc_B92D8↑r
-                                        ; seg240:loc_B92F4↑r ...
+seg_D195A       dw seg dseg             ; DATA XREF: sub_B92D8↑r
+                                        ; sub_B92F4↑r ...
 seg_D195C       dw seg seg126           ; DATA XREF: sub_B9310:loc_B946E↑r
                                         ; sub_B9310:loc_B9490↑r ...
 seg_D195E       dw seg seg126           ; DATA XREF: sub_B9310:loc_B94B0↑r
@@ -496930,7 +497525,7 @@ seg_D1974       dw seg dseg             ; DATA XREF: sub_B9F03+409↑r
                 dw seg seg108
                 dw seg seg108
 seg_D197E       dw seg dseg             ; DATA XREF: seg242:loc_BA8E0↑r
-                                        ; seg242:loc_BA8E9↑r ...
+                                        ; sub_BA8E9↑r ...
 seg_D1980       dw seg seg123           ; DATA XREF: sub_BA9A5+143↑r
                                         ; sub_BB131+1D4↑r ...
 seg_D1982       dw seg seg126           ; DATA XREF: sub_BA9A5:loc_BAB0B↑r
@@ -497090,8 +497685,8 @@ seg_D1A4E       dw seg seg126           ; DATA XREF: sub_C2245:loc_C228C↑r
                                         ; sub_C26C7:loc_C272C↑r ...
 seg_D1A50       dw seg dseg             ; DATA XREF: sub_C2245:loc_C22A0↑r
                                         ; sub_C26C7+212↑r ...
-seg_D1A52       dw seg dseg             ; DATA XREF: seg251:loc_C269D↑r
-                                        ; seg251:loc_C26B2↑r
+seg_D1A52       dw seg dseg             ; DATA XREF: sub_C269D↑r
+                                        ; sub_C26B2↑r
 seg_D1A54       dw seg seg083           ; DATA XREF: sub_C26C7+7D↑r
                                         ; sub_C26C7+1B3↑r ...
 seg_D1A56       dw seg seg126           ; DATA XREF: sub_C26C7:loc_C2753↑r
@@ -497152,7 +497747,7 @@ seg_D1A98       dw seg dseg             ; DATA XREF: sub_C6179+10C↑r
 seg_D1A9C       dw seg seg086           ; DATA XREF: sub_C64A0+E0↑r
                                         ; sub_C64A0+FD↑r ...
 seg_D1A9E       dw seg dseg             ; DATA XREF: seg255:loc_C6C00↑r
-                                        ; seg255:loc_C6C14↑r ...
+                                        ; sub_C6C14↑r ...
 seg_D1AA0       dw seg seg126           ; DATA XREF: sub_C6C3C:loc_C6C80↑r
                                         ; sub_C6CE4:loc_C6D13↑r ...
 seg_D1AA2       dw seg seg126           ; DATA XREF: sub_C6E97+5B↑r
@@ -505598,22 +506193,22 @@ _opl2MasterVolume dw 0                  ; DATA XREF: Opl2_setChannelFrequency+17
 unk_D3BD4       db    0                 ; DATA XREF: seg068:0249↑o
                 db    0
 byte_D3BD6      db 0                    ; DATA XREF: sub_72260:loc_729DD↑r
-                                        ; seg223:loc_AB590↑r
+                                        ; sub_AB590↑r
                 db    0
                 db    0
 byte_D3BD9      db 0                    ; DATA XREF: sub_72260:loc_729E7↑r
-                                        ; seg223:loc_AB596↑r
-byte_D3BDA      db 0                    ; DATA XREF: seg196:loc_92406↑r
+                                        ; sub_AB596↑r
+byte_D3BDA      db 0                    ; DATA XREF: sub_92406↑r
 byte_D3BDB      db 0                    ; DATA XREF: seg196:loc_92400↑r
 byte_D3BDC      db 0                    ; DATA XREF: sub_72260:loc_729F1↑r
-                                        ; seg223:loc_AB59C↑r
+                                        ; sub_AB59C↑r
                 db    0
                 db    0
 byte_D3BDF      db 0                    ; DATA XREF: sub_72260:loc_729FB↑r
                                         ; sub_A2BD5:loc_A2CD1↑r ...
                 db    0
                 db    0
-                db    0
+byte_D3BE2      db 0                    ; DATA XREF: sub_69F33+16C↑r
                 db    0
                 db    0
                 db    0
