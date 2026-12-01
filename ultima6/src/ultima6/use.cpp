@@ -353,6 +353,28 @@ void Game::useObject(int idx) {
 			message("\nNot in solo mode.\n"); // cmd_use 35DCD
 		else
 			useLadder(idx);
+	} else if (type == 0x5A && !carried) {
+		// use_torch (32661) for a torch that lies on the ground: with no hand free it cannot be held; one of a stack is split off (where it lies); the torch is lit (frame 1, status 0x80,
+		// burning for 200 minutes) wherever it is
+		Equipment::Slots slots = Equipment::of(_world, actingActor());
+		if (slots.twoHanded || (slots.object[2] >= 0 && slots.object[5] >= 0)) {
+			message("\nNo free hand to hold the torch.\n");
+		} else {
+			int target = idx;
+			if (_world.objects[idx].quantity > 1) {
+				World::Obj one = _world.objects[idx];
+				--_world.objects[idx].quantity;
+				one.quantity = 1;
+				_world.objects.push_back(one);
+				target = (int)_world.objects.size() - 1;
+				_world.addToMap(target);
+			}
+			World::Obj &t = _world.objects[target];
+			t.status |= 0x80;
+			t.frame = 1;
+			t.quantity = 200;
+			message("\nTorch is lit.\n");
+		}
 	} else {
 		// APPROX(47): the other handlers of the table are not written yet
 		message("\nNot usable\n");
