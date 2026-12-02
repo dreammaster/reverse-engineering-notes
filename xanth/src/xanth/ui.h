@@ -45,6 +45,12 @@ public:
 	/** The companion selection screen: the player clicks one of the four people; returns the object id chosen, one of `ids`. */
 	virtual int chooseCompanion(const int *ids, int count) { (void)count; return ids[0]; }
 
+	/** A key or mouse button is waiting (sub_6D201): the cutscenes then stop. */
+	virtual bool inputPending() { return false; }
+	/** One text of a cutscene (conv_handle_text and its wait): the words in the cutscene font and the colour of the palette in the rectangle from (x, y) to x2, then taken
+	 *  away again after `ms` milliseconds or a click; returns 1 if the player pressed Escape (the rest of the cutscene is skipped). */
+	virtual int cutsceneText(const std::string &text, int x, int y, int x2, int colour, int ms) { (void)text; (void)x; (void)y; (void)x2; (void)colour; (void)ms; return 0; }
+
 	/** A routine of the original that draws, animates or plays; `name` is its name in the original (sub_XXXXX where nothing better is known), `args` the words it was called with. */
 	virtual int other(const char *name, const intptr_t *args, int count) = 0;
 };
@@ -69,6 +75,7 @@ public:
 	virtual int waitTicksOrClick(int) { return 0; }
 	virtual bool askYesNo(const std::string &) { return false; }
 	virtual int other(const char *name, const intptr_t *, int) { others.push_back(name); return 0; }
+	virtual int cutsceneText(const std::string &text, int, int, int, int, int) { log.push_back("cutscene_text|" + text); return 0; }
 	virtual int chooseCompanion(const int *ids, int count) {
 		int c = 0;
 		if (!picks.empty()) {

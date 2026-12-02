@@ -136,6 +136,9 @@ int main(int argc, char **argv) {
 			e.x = x;
 			e.y = y;
 			stepper.queue.push_back(e);
+		} else if (op == "k") {                // "k SCENE STEPS": cutscene SCENE; the screen after STEPS waits (frames and texts) is written
+			stepper.budget = y;
+			game.showCutscene(x);
 		} else if (op == "t") {
 			int steps = 0;
 			a >> steps;

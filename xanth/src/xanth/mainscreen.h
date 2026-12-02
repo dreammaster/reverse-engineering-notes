@@ -36,6 +36,7 @@ public:
 	void printMessage(Legend::Surface &s, const std::string &text) const;
 	const Legend::Font &font10() const { return _font10; }
 	const Legend::Font &font1() const { return _font1; }
+	const Legend::Font &font13() const { return _font13; }
 
 	/** Decodes a picture by number (file << 8 | entry). */
 	static bool loadPicture(const Common::GameFiles &files, int picNum, Legend::PicImage &out);
@@ -56,7 +57,7 @@ public:
 	void restoreSubPalettes(byte *palette768) const;
 
 private:
-	Legend::Font _font1, _font10;
+	Legend::Font _font1, _font10, _font13;
 	Legend::PicImage _marble, _compass, _slotPanel, _listPanel, _scrollPanel, _buttons[5], _arrows[10], _interfacePalette;
 };
 

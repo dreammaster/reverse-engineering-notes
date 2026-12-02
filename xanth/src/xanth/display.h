@@ -89,6 +89,7 @@ public:
 	virtual void conversationEnd();
 	virtual bool askYesNo(const std::string &) { return false; }
 	virtual int chooseCompanion(const int *ids, int count);
+	virtual int cutsceneText(const std::string &text, int x, int y, int x2, int colour, int ms);
 	virtual int other(const char *name, const intptr_t *args, int count);
 
 private:

@@ -2,7 +2,7 @@
 
 namespace Legend {
 
-TextWindow::TextWindow() : _font(NULL), _x1(0), _y1(0), _x2(0), _y2(0), _left(0), _fg(15), _bg(-1), _xpos(0), _ypos(0), _pause(-1), _scrolled(false), _stopped(false) {
+TextWindow::TextWindow() : _font(NULL), _x1(0), _y1(0), _x2(0), _y2(0), _left(0), _fg(15), _bg(-1), _xpos(0), _ypos(0), _outline(-1), _pause(-1), _scrolled(false), _stopped(false) {
 }
 
 void TextWindow::setup(int x1, int y1, int x2, int y2, const Font *font, int foreground, int background) {
@@ -27,14 +27,14 @@ void TextWindow::clear(Surface &s) {
 int TextWindow::wordWidth(const std::string &t, size_t from, size_t to) const {
 	int w = 0;
 	for (size_t i = from; i < to; i++)
-		w += _font->advance((byte)t[i]);
+		w += _font->advance((byte)t[i]) + (_outline >= 0 ? 1 : 0);          // (the outline makes every character one pixel wider)
 	return w;
 }
 
 void TextWindow::writeRange(Surface &s, const std::string &t, size_t from, size_t to) {
 	int x = penX(), y = penY();
 	for (size_t i = from; i < to; i++)
-		x += _font->drawChar(s, x, y, (byte)t[i], (byte)_fg, _bg);
+		x += _outline >= 0 ? _font->drawCharOutlined(s, x, y, (byte)t[i], (byte)_fg, (byte)_outline) : _font->drawChar(s, x, y, (byte)t[i], (byte)_fg, _bg);
 }
 
 void TextWindow::newLine(Surface &s) {

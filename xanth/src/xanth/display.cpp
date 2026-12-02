@@ -382,10 +382,10 @@ void Display::conversationEnd() {
 }
 
 int Display::waitTicksOrClick(int ticks) {
-	// wait_ticks_or_click: a click or a key ends the wait; ticks (of about 55 ms) end it too, 0 waits for the player alone
+	// wait_ticks_or_click: a click or a key ends the wait; the ticks are milliseconds of the C library's clock() and end it too, 0 waits for the player alone
 	if (!_input)
 		return 0;
-	unsigned ms = (unsigned)ticks * 55u;
+	unsigned ms = (unsigned)ticks;
 	for (;;) {
 		InputEvent e = ticks ? _input->wait(ms) : _input->wait();
 		if (e.type == InputEvent::Click || e.type == InputEvent::Key || e.type == InputEvent::Quit || e.type == InputEvent::Timeout)
@@ -779,6 +779,8 @@ void Display::updateCompass() {
 }
 
 void Display::sleepMs(unsigned ms) {
+	if (getenv("XANTH_TRACE"))
+		fprintf(stderr, "sleep %u\n", ms);
 	_now += ms;
 	if (_input && ms)
 		_input->wait(ms);
@@ -799,6 +801,35 @@ void Display::playSequence(int picNum, int count, bool reverse) {
 		if (!reverse)
 			sleepMs(delay);
 	}
+}
+
+int Display::cutsceneText(const std::string &text, int x, int y, int x2, int colour, int ms) {
+	// conv_handle_text: the words in the cutscene font with a black outline over whatever the scene shows; afterwards what was behind them is drawn back
+	if (getenv("XANTH_TRACE"))
+		fprintf(stderr, "cutscene text (%d,%d)-%d colour %d ms %d: %s\n", x, y, x2, colour, ms, text.c_str());
+	Surface saved = _screen;
+	TextWindow w;
+	w.setup(x, y, x2, 199, &_ms.font13(), colour, -1);
+	w.setOutline(0);
+	w.print(_screen, text);
+	int key = 0;
+	if (_input) {
+		unsigned left = ms;
+		while (left) {
+			InputEvent e = _input->wait(left);
+			if (e.type == InputEvent::Timeout || e.type == InputEvent::Quit)
+				break;
+			if (e.type == InputEvent::Click) {
+				break;
+			}
+			if (e.type == InputEvent::Key) {
+				key = e.key;
+				break;
+			}
+		}
+	}
+	_screen = saved;
+	return key == 27 ? 1 : 0;
 }
 
 int Display::chooseCompanion(const int *ids, int count) {
@@ -842,7 +873,11 @@ int Display::other(const char *name, const intptr_t *args, int) {
 	} else if (!strcmp(name, "game_over_screen")) {
 		// a full-screen picture (the letter, the endings): no frame, the picture's own palette; the caller waits for a click and redraws the game
 		PicImage img;
-		if (MainScreen::loadPicture(_files, (int)args[0], img)) {
+		if ((int)args[0] == 0xFFFF) {
+			_screen.clear(0);                      // (no picture: a black screen)
+			_frameDrawn = false;
+			_picNum = -1;
+		} else if (MainScreen::loadPicture(_files, (int)args[0], img)) {
 			_screen.clear(0);
 			if (img.hasPalette)
 				_screen.setPalette(img.palette);
@@ -852,6 +887,18 @@ int Display::other(const char *name, const intptr_t *args, int) {
 		}
 	} else if (!strcmp(name, "sub_29F77")) {
 		playSequence((int)args[0], (int)args[1], args[2] != 0);
+	} else if (!strcmp(name, "sub_29E46")) {
+		// a picture faded in (when args[2] is not -1) and `count` frames from args[0] played after it
+		if ((int16)args[2] >= 0) {
+			PicImage img;
+			if (MainScreen::loadPicture(_files, (int)args[2], img)) {
+				_screen.clear(0);
+				if (img.hasPalette)
+					_screen.setPalette(img.palette);
+				drawPicture(_screen, img.x, img.y, &img.pixels[0], img.width, img.height, false);
+			}
+		}
+		playSequence((int)args[0], (int)args[1], false);
 	} else if (!strcmp(name, "sub_1EED9")) {
 		const intptr_t redraw[5] = {0x10, 0, 0, 0, 0};
 		other("RoomItem_Draw", redraw, 5);

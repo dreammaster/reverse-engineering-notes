@@ -23,6 +23,8 @@ public:
 	/** Windows_AddWindow: (x1, y1)-(x2, y2) inclusive; the pen is placed with the font's margins. `background` < 0 = transparent text. */
 	void setup(int x1, int y1, int x2, int y2, const Font *font, int foreground, int background);
 	void setColors(int foreground, int background) { _fg = foreground; _bg = background; }
+	/** font_setOverrideColor: the text is drawn with a one-pixel outline in this colour (monochrome fonts); -1 = off. */
+	void setOutline(int color) { _outline = color; }
 
 	/** Font_WriteLines: prints text with word wrap at the pen; returns the number of characters (like the original, used for the line count of text mode). */
 	int print(Surface &s, const std::string &text);
@@ -59,7 +61,7 @@ private:
 	void writeRange(Surface &s, const std::string &t, size_t from, size_t to);
 
 	const Font *_font;
-	int _x1, _y1, _x2, _y2, _left, _fg, _bg, _xpos, _ypos;
+	int _x1, _y1, _x2, _y2, _left, _fg, _bg, _outline, _xpos, _ypos;
 	int _pause;                 // Windows_v2: pixels of text left before "- MORE -", -1 = no paging
 	std::function<bool()> _more;
 	bool _scrolled, _stopped;

@@ -200,6 +200,106 @@ int Game::sub_1DBB7(int minutes) {
 	return 0;
 }
 
+// ---------------------------------------------------------------------------------------------------------------------------------------------- cutscenes
+struct CutsceneText {
+	uint16 voice;
+	uint32 message;
+	uint16 ms, x, y, x2, colour;
+};
+static const CutsceneText kCutsceneTexts[] = {
+#include "xanth/logic/cutscene_data.inc"
+};
+static const uint16 kCutsceneColours[] = {
+#include "xanth/logic/cutscene_colours.inc"
+};
+
+// sub_6D3F1 / showDemonConv: the texts of one stretch of a cutscene, one after the other; true if the player pressed Escape. `scene` selects the row of the colour table.
+static bool cutsceneTexts(Game &g, int scene, int first, int count) {
+	for (int i = first; i < first + count; i++) {
+		const CutsceneText &t = kCutsceneTexts[i];
+		int colour = kCutsceneColours[((scene - 1) * 8 + t.colour) & 0x3F];
+		if (g.ui.cutsceneText(g.ResourceText_GetStr(t.message), t.x, t.y, t.x2, colour, t.ms))
+			return true;
+	}
+	return false;
+}
+
+int Game::showCutscene(int n) {
+	Vars &v = state.v;
+	// where the records of each scene begin in kCutsceneTexts and how many there are (introCutsceneData, demonConv1Data ..., merCoupleData)
+	static const int kFirst[] = {0, 10, 18, 30, 37, 44, 51, 61, 66, 76, 78, 84, 89, 99};
+	uint16 savedVoiceOption = v.show_text_with_voice;
+	v.show_text_with_voice = 1;
+	int scene = 1;                                    // word_8833E: the row of the colour table
+	if (n >= 0 && n <= 5) {
+		// the intro and the demon scenes: the texts over a dark screen with the flames (not drawn yet)
+		other("game_over_screen", 0xFFFF);
+		if (!ui.inputPending()) {
+			static const int kScenes[6][2] = {{0, 10}, {10, 8}, {18, 12}, {30, 7}, {37, 7}, {44, 7}};     // {first record, count}
+			cutsceneTexts(*this, scene, kScenes[n][0], kScenes[n][1]);
+		}
+	} else if (n >= 6 && n <= 10) {
+		scene = n == 10 ? 6 : n - 4;                       // 2..5 for the Kim scenes, 6 for the mer couple
+		static const int kPic[] = {0, 0, 0, 0, 0, 0, 0x5B00, 0x5C00, 0x5D00, 0x5E00, 0x5F00};
+		other("game_over_screen", kPic[n]);
+		bool stop = ui.inputPending();
+		auto frames = [&](int first, int count, int picture = 0xFFFF) { other("sub_29E46", first, count, picture); };       // (sub_29E46: a picture to fade in, or none, and the frames played after it)
+		auto texts = [&](int firstRecord, int count) {
+			if (!stop)
+				stop = cutsceneTexts(*this, scene, firstRecord, count);
+		};
+		switch (n) {
+		case 6:
+			frames(0x5B01, 0x19);
+			stop = stop || ui.inputPending();
+			texts(kFirst[6], 10);
+			if (!stop)
+				frames(0x5B1A, 0x3B);
+			break;
+		case 7:
+			frames(0x5C01, 0x3E);
+			stop = stop || ui.inputPending();
+			texts(kFirst[7], 5);
+			if (!stop)
+				frames(0x5C3F, 0x39);
+			stop = stop || ui.inputPending();
+			texts(kFirst[8], 10);
+			break;
+		case 8:
+			frames(0x5D01, 0x1E);
+			stop = stop || ui.inputPending();
+			texts(kFirst[9], 2);
+			if (!stop)
+				frames(0x5D1F, 0x0F);
+			stop = stop || ui.inputPending();
+			texts(kFirst[10], 6);
+			if (!stop)
+				frames(0x5D2E, 0x1A);
+			stop = stop || ui.inputPending();
+			texts(kFirst[11], 5);
+			break;
+		case 9:
+			frames(0x5E01, 0x3E);
+			stop = stop || ui.inputPending();
+			texts(kFirst[12], 10);
+			break;
+		case 10:
+			stop = stop || ui.inputPending();
+			texts(kFirst[13], 8);
+			if (!stop) {
+				frames(0x5F02, 0x34, 0x5F01);
+				wait_ticks_or_click(0x7D0);
+			}
+			break;
+		}
+	}
+	// afterwards the game screen is drawn again, except after the intro, the ending and the first two Kim scenes
+	if (!(n == 0 || (n >= 5 && n <= 7)))
+		other("sub_1EED9");
+	v.show_text_with_voice = savedVoiceOption;
+	return 0;
+}
+
 // sub_312CF (sub_508C0): the companion selection screen after Grundy's talk: the picture of the four candidates, each of whom plays an animation; the player clicks one, the others
 // go back (the animations backwards), and the game goes on in the first room of Xanth with the companion (room 0x5B), or without when the player gave up (0x5A).
 int Game::sub_312CF() {
