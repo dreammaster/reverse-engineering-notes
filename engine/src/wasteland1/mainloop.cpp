@@ -438,4 +438,24 @@ void loadGameData(Machine &m, uint16_t sp) {   // 16330: START pressed: the save
 	beginExploration(m, sp);
 }
 
+
+void rosterView(Machine &m) {   // 1A2C0: the roster screen of the Ranger Center (CREATE, DELETE, PLAY); runs until a button leaves it
+	call(m, 0x8801);   // rosterInit
+	const uint16_t record = m.d16(g::locationDetailsPtr);
+	for (uint16_t i = 0; i != 13; ++i) m.d8(uint16_t(0x7201 + i)) = m.d8(uint16_t(record + 3 + i));
+	rosterButtons(m);
+	m.d8(0xCE49) = m.d8(0x46FA);
+	m.d8(0xCE4A) = m.d8(0x46FB);
+	call(m, 0x90A6, 3);
+	drawRosterHeadersAndMembers(m);
+	call(m, 0x9727);
+	for (;;) {   // 1A2F4
+		if (rc::Regs *r = m.sys ? m.sys->current : nullptr) rc::backedge(m, *r, 0xA306);
+		m.setD16(g::buttonMask1, 9);
+		m.setD16(g::buttonMask2, 0);
+		waitForKeypress(m);
+		call(m, 0x7574);   // buttonKey
+	}
+}
+
 } // namespace wl

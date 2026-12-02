@@ -99,6 +99,7 @@ PORT(loadGameData) { loadGameData(m, r.sp); }                                   
 PORT(drawGameFrame) { drawGameFrame(m, r.d.b.l, r.b.b.l); }                              // 197BB
 PORT(drawCompass) { drawCompass(m); }                                                // 166D3
 PORT(redrawMapView) { redrawMapView(m); }                                              // 16675
+PORT(rosterView) { rosterView(m); }                                                  // 1A2C0
 PORT(explorationLoop) { explorationLoop(m); }                                            // 16B3C
 
 } // namespace rc

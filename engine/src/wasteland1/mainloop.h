@@ -48,4 +48,7 @@ void drawGameFrame(Machine &m, uint8_t right, uint8_t bottom);
 void drawCompass(Machine &m);
 void redrawMapView(Machine &m);
 
+// 1A2C0: the roster screen of the Ranger Center; never returns by itself (the buttons leave it)
+void rosterView(Machine &m);
+
 } // namespace wl
