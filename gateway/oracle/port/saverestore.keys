@@ -1,0 +1,11 @@
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+open drawer
+take all
+save
+port test
+e
+restore
+1
+look
+inventory

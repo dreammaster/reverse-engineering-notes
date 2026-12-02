@@ -300416,3 +300416,88 @@ done
 [*] auto_wait (post-script)
 [*] noexport requested -- skipping asm/idc export and save
 [*] done, exiting 0
+============================================================
+[*] batch_run_and_export starting
+[*] auto_wait (initial)
+[*] idb = C:\dev\legend\gateway\gatemain.idb
+[*] ARGV = ['C:\\dev\\legend\\gateway\\ida_scripts\\batch_run_and_export.py', 'create_orphan_functions.py']
+[*] reading create_orphan_functions.py
+[*] executing create_orphan_functions.py
+[*] captured stdout from target script:
+----- begin target script output -----
+orphan prologue at 455C5 (seg092:2125)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 46628 (seg095:01F8)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 46909 (seg096:0249)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 46B41 (seg096:0481)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 46BC1 (seg096:0501)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 4708F (seg096:09CF)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 481D4 (seg097:10E4)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 49D15 (seg098:19F7)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 4AED0 (seg102:0780)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 4B7BA (seg105:00F4)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 4BD51 (seg110:0021)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 4BEAB (seg114:005D)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 4C016 (seg115:00E8)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 4C2FC (seg116:026C)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 4CF9D (seg122:020D)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 4D72F (seg123:06AF)
+  segment type 2 class CODE perm 0
+  add_func -> False
+orphan prologue at 4D94F (seg125:004F)
+  segment type 2 class CODE perm 0
+  add_func -> False
+17 orphan functions processed
+----- end target script output -----
+[*] finished executing create_orphan_functions.py
+[*] auto_wait (post-script)
+[*] exporting ASM to C:\dev\legend\gateway\gatemain.asm
+[*] gen_file(OFILE_ASM) returned 512228
+[*] exporting IDC to C:\dev\legend\gateway\gatemain.idc
+[*] gen_file(OFILE_IDC) returned 1
+[*] saving database to C:\dev\legend\gateway\gatemain.idb
+[*] done, exiting 0
+============================================================
+[*] batch_run_and_export starting
+[*] auto_wait (initial)
+[*] idb = C:\dev\legend\gateway\gatemain.idb
+[*] ARGV = ['C:\\dev\\legend\\gateway\\ida_scripts\\batch_run_and_export.py', 'dump_symbols.py', 'noexport']
+[*] reading dump_symbols.py
+[*] executing dump_symbols.py
+[*] captured stdout from target script:
+----- begin target script output -----
+done
+----- end target script output -----
+[*] finished executing dump_symbols.py
+[*] auto_wait (post-script)
+[*] noexport requested -- skipping asm/idc export and save
+[*] done, exiting 0

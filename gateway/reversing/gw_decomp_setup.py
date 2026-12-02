@@ -27,13 +27,14 @@ if XANTH_SCRIPTS not in sys.path:
 import types
 
 
-def _load_patched(name, replacements):
+def _load_patched(name, replacements, append=""):
     """import a Xanth script module from its (unmodified) source with textual fixes applied in memory"""
     path = os.path.join(XANTH_SCRIPTS, name + ".py")
     src = open(path, encoding="utf-8").read()
     for old, new in replacements:
         assert old in src, (name, old)
         src = src.replace(old, new)
+    src += append
     mod = types.ModuleType(name)
     mod.__file__ = path
     sys.modules[name] = mod
@@ -48,7 +49,8 @@ import gw_patches
 decomp_exec = _load_patched("decomp_exec", [(gw_patches.EXEC_REPMOV_OLD, gw_patches.EXEC_REPMOV_NEW)])
 
 # dead store elimination matched stack variables by name only (see gw_patches.py)
-decomp_emit = _load_patched("decomp_emit", [(gw_patches.EMIT_DEADSTORE_OLD, gw_patches.EMIT_DEADSTORE_NEW), (gw_patches.EMIT_SEGVARS_OLD, gw_patches.EMIT_SEGVARS_NEW)])
+decomp_emit = _load_patched("decomp_emit", [(gw_patches.EMIT_DEADSTORE_OLD, gw_patches.EMIT_DEADSTORE_NEW), (gw_patches.EMIT_SEGVARS_OLD, gw_patches.EMIT_SEGVARS_NEW), (gw_patches.EMIT_RENDER_OLD, gw_patches.EMIT_RENDER_NEW)], gw_patches.EMIT_FLAT_METHOD)
+decomp_emit.FLAT_EMIT = os.environ.get("GW_STRUCTURED") is None
 # phi resolution: a register called `si` / `sp` was mistaken for the stack slot `s<N>` ("invalid literal for int()")
 decomp_gen = _load_patched("decomp_gen", [
     ('if reg.startswith("s"):', 'if reg.startswith("s") and reg[1:].isdigit():'),
@@ -66,6 +68,11 @@ def _call(self, st, stmts, x, blk):
     caller's `add sp, N`), so it is removed from the pending arguments before the call is evaluated."""
     if "near ptr" in x.ops[0] and st.stack and st.stack[-1] == CSEG:
         st.stack.pop()
+    if x.ops[0].strip().split()[-1] == "__aFlshl":
+        # the compiler's `dx:ax <<= cl` helper takes its operands in registers: pass them as three arguments (lo, hi, count)
+        st.stack.append(self.reg_get8(st, "cl", blk))
+        st.stack.append(self.reg_get16(st, "dx", blk))
+        st.stack.append(self.reg_get16(st, "ax", blk))
     _orig_call(self, st, stmts, x, blk)
 
 
@@ -255,6 +262,7 @@ def _ctx_init(self):
     import decomp_eval
     for _h in ("__aFlmul", "__aFldiv", "__aNldiv", "__aFuldiv", "__aFulrem"):
         decomp_eval.CALLSIG[_h] = {4}
+    decomp_eval.CALLSIG["__aFlshl"] = {3}
     self.ret_used = _deeper_ret_used(self.insns, self.ret_used)
     _RET.clear()
     _RET.update(self.ret_used)

@@ -106,14 +106,17 @@ RENAME = {"errno": "g_errno", "_errno": "g__errno", "main": "gw_main"}      # na
 # match exactly once; add an entry only after checking the disassembly.
 MANUAL_FIXES = {
     # `jz loc_611C2 / sub ax, ax / jmp <epilogue>` after the "doesn't seem to be any X here" message: the parse fails (returns 0)
+    # open_file returns the handle in ax; the decompiler also used dx (unchanged name pointer) and repeated the call inside the expression (opened the file twice)
+    "open_file2": [(r"return TextRef_fromWords\(var_52, hi\(open_file\([^;]*\)\)\);", "return var_52;", 2)],
     "Parser_proc6": [(r"(goto L48;\s*\} else \{\s*)break;", r"\g<1>return 0;")],
 }
 
 
 def apply_manual_fixes(fname, body):
-    for pat, rep in MANUAL_FIXES.get(fname, ()):
+    for fix in MANUAL_FIXES.get(fname, ()):
+        pat, rep = fix[0], fix[1]
         body, n = re.subn(pat, rep, body)
-        if n != 1:
+        if n != (fix[2] if len(fix) > 2 else 1):
             print("manual fix for %s matched %d times: %s" % (fname, n, pat))
     return body
 
@@ -197,6 +200,9 @@ def convert(fname, text):
         body = re.sub(r"%s" % k, v, body)
     body = re.sub(r"\bTextRef (p[0-9]+_\w+(?:, p[0-9]+_\w+)*);", r"intptr_t \1;", body)
     body = body.replace("TextRef::fromWords(", "TextRef_fromWords(")
+    # `TextRef_fromWords(F(args), hi(F(args)))`: both words of one call result, the call expression was repeated: call it once
+    body = re.sub(r"TextRef_fromWords\((\w+)\(([^()]*(?:\([^()]*\)[^()]*)*)\), hi\(\1\(\2\)\)\)",
+                  lambda m: "[&] { intptr_t r_ = %s(%s); return TextRef_fromWords(r_, hi(r_)); }()" % (m.group(1), m.group(2)), body)
     body = apply_manual_fixes(fname, body)
     return head + sig + NL.join([""] + pre) + body
 

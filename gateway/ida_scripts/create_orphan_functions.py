@@ -38,7 +38,7 @@ for seg_ea in idautils.Segments():
             found.append(ea)      # code that a data table points to (an action handler without a frame), outside every function
 
 # entry points the generated program was seen to call indirectly although they are no function (found by running it); bytes there are not even code items yet
-EXTRA_ENTRIES = [0x6A671, 0x6A33F, 0x69F33, 0x69F13, 0x69F23]
+EXTRA_ENTRIES = [0x6A671, 0x6A33F, 0x69F33, 0x69F13, 0x69F23, 0x69E59]
 # function pointer tables of the engine: every target must be a function (the generated code reaches them through indirect calls)
 def add_table(base, stride, count, what):
     for i in range(count):

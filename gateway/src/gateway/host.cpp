@@ -556,6 +556,27 @@ void installHost() {
 	registerHost("lock_handle", host_lock_handle);
 	registerHost("unlock_handle", host_return_zero);
 	registerHost("delete_handle", host_return_zero);
+	// graphics, sound and hardware probes: the port is text only (see docs/playable-plan.md); they report "nothing there"
+	registerHost("Image_allocateSurface", host_return_zero);
+	registerHost("Screen_drawLine", host_return_zero);
+	registerHost("Screen_fillRect", host_return_zero);
+	registerHost("Screen_setEGAPalette", host_return_zero);
+	registerHost("Screen_waitForVerticalRetrace", host_return_zero);
+	registerHost("Stream_selectHandler", host_return_zero);
+	registerHost("Surface_draw", host_return_zero);
+	registerHost("Surface_draw2", host_return_zero);
+	registerHost("Video_ClearScreen", host_return_zero);
+	registerHost("nullsub_2", host_return_zero);
+	registerHost("scene_update", host_return_zero);
+	registerHost("thunk_scene_update", host_return_zero);
+	registerHost("sub_1CD72", host_return_zero);
+	registerHost("sub_1CE20", host_return_zero);
+	registerHost("sub_2D83B", host_return_zero);
+	registerHost("rtlink_check_filenames2", host_return_zero);
+	registerHost("Sound_loadAndStartTrack", host_return_zero);
+	registerHost("rtlink_thunk", host_return_zero);
+	registerHost("sub_2AA24", host_return_zero);
+	registerHost("loc_4A55D_3", host_return_zero);
 	registerHost("kill_handle", host_return_zero);
 	registerHost("kill_pointer", host_return_zero);
 	registerHost("sub_1AA0C", host_near_malloc);

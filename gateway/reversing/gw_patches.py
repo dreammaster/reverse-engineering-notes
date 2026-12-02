@@ -46,3 +46,78 @@ EXEC_REPMOV_NEW = """            st.regs["cx"] = K(0)
             st.shadow["di"] = simp(("add", self.reg_get16(st, "di", blk), nbytes))
             st.shadow["si"] = simp(("add", self.reg_get16(st, "si", blk), nbytes))
         elif mn in ("movsw", "movsb") and not x.pfx:"""
+
+
+# Flat emission: every basic block becomes a labelled run of statements ending in `goto` / `if (c) goto` / `return` / `switch` (no structuring).  The structured
+# emitter of Xanth turned some jumps into `break` / `continue` of the wrong construct (e.g. Parser_proc6: a failed noun lookup went on instead of returning);
+# the flat form follows the disassembly exactly.
+EMIT_RENDER_OLD = "    body = em.emit(f.entry, set())\n"
+EMIT_RENDER_NEW = "    body = em.emit_flat() if globals().get(\"FLAT_EMIT\") else em.emit(f.entry, set())\n"
+
+EMIT_FLAT_METHOD = """
+
+def _emit_flat(self):
+    f = self.f
+    out = []
+
+    def jump(b, target):
+        tb = f.blocks[target]
+        if tb.retonly:
+            return [self.ret_text(b.exit.regs.get("ax"), b.exit.regs.get("dx"))]
+        self.labels.add(target)
+        return ["goto L%d;" % target]
+
+    order = [bid for bid in f.order if not getattr(f.blocks[bid], "dead", False)]
+    if f.entry in order:
+        order.remove(f.entry)
+        order.insert(0, f.entry)
+    for i, bid in enumerate(order):
+        b = f.blocks[bid]
+        if b.retonly and bid != f.entry:
+            continue
+        out.append(("label", bid))
+        out += self.stmts(b)
+        t = b.term
+        k = t[0]
+        nxt = order[i + 1] if i + 1 < len(order) else None
+        if k == "goto":
+            j = jump(b, t[1])
+            if not (nxt is not None and j == ["goto L%d;" % nxt]):
+                out += j
+        elif k == "ret":
+            out.append(self.ret_text(t[1], t[2]))
+        elif k in ("retonly", "end"):
+            out.append("return 0;")
+        elif k == "tail":
+            out.append("/* tail call to %s */ return %s;" % (t[1], self.names.call(t[1], [])))
+        elif k == "if":
+            cond, tb, fb = t[1], t[2], t[3]
+            jt = jump(b, tb)
+            out.append("if (%s) {" % self.rn.cond(cond))
+            out += ["	" + x for x in jt]
+            out.append("}")
+            jf = jump(b, fb)
+            if not (nxt is not None and jf == ["goto L%d;" % nxt]):
+                out += jf
+        elif k == "jtable":
+            tname, idx = t[1], t[2]
+            targets = self.f.ctx.tables[tname]
+            base = 0
+            sw = idx
+            if idx[0] == "sub" and is_k(idx[2]):
+                sw, base = idx[1], idx[2][1]
+            out.append("switch (%s) {" % self.rn.R(sw))
+            for n, lab in enumerate(targets):
+                tb = f.labels_block[lab]
+                out.append("case %d:" % (n + base))
+                out += ["	" + x for x in jump(b, tb)]
+            out.append("}")
+            out.append("return 0;")
+        else:
+            raise Unsupported("terminator " + k)
+    out.append("return 0;")
+    return out
+
+
+Emitter.emit_flat = _emit_flat
+"""

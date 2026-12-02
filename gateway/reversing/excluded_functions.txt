@@ -85,3 +85,4 @@ __lrotl
 kill_handle
 kill_pointer
 get_master
+sub_4A46B

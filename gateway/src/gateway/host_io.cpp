@@ -195,6 +195,37 @@ static intptr_t io_open(const intptr_t *a, int n) {
 	g_open.push_back(f);
 	return (intptr_t)(g_open.size() - 1 + kFdBase);
 }
+/** open_file(name far, flags) = DOS open (3Dh) / create (3Ch when bit 7 is set): the handle, 0 on failure */
+static intptr_t io_close(const intptr_t *a, int n);
+static intptr_t io_read(const intptr_t *a, int n);
+static intptr_t io_write(const intptr_t *a, int n);
+static intptr_t io_lseek(const intptr_t *a, int n);
+/* DOS level file helpers of the original (int 21h wrappers that cannot be decompiled): handle, buffer far pointer, byte count; 0 = error */
+static intptr_t io_file_read(const intptr_t *a, int n) {
+	intptr_t r = io_read(a, n);
+	return r < 0 ? 0 : r;
+}
+static intptr_t io_file_write(const intptr_t *a, int n) {
+	intptr_t r = io_write(a, n);
+	return r < 0 ? 0 : r;
+}
+static intptr_t io_file_close(const intptr_t *a, int n) {
+	return io_close(a, n);
+}
+/** sub_21B54(handle): the current position as a 32 bit value (dx:ax), -1 on error */
+static intptr_t io_file_tell(const intptr_t *a, int) {
+	intptr_t b[4] = {a[0], 0, 0, 1};
+	return io_lseek(b, 4);
+}
+static intptr_t io_open_file(const intptr_t *a, int n) {
+	intptr_t b[4] = {a[0], n > 1 ? a[1] : 0, (n > 2 && (a[2] & 0x80)) ? 1 : (n > 2 ? (a[2] & 3) : 0), 0};
+	intptr_t h = io_open(b, 3);
+	return h < 0 ? 0 : h;
+}
+/** __dos_findfirst(name, attributes, dta): "no such file" (the only use asks whether a leftover swap file exists) */
+static intptr_t io_findfirst(const intptr_t *, int) {
+	return 2;
+}
 static intptr_t io_close(const intptr_t *a, int) {
 	OpenFile *f = fdOf(a[0]);
 	if (!f)
@@ -342,6 +373,10 @@ static intptr_t io_uldiv(const intptr_t *a, int n) {
 static intptr_t io_ulrem(const intptr_t *a, int n) {
 	uint32_t x = arg32(a, n, 0), y = arg32(a, n, 2);
 	return y ? (intptr_t)(x % y) : 0;
+}
+static intptr_t io_lshl(const intptr_t *a, int n) {
+	uint32_t x = arg32(a, n, 0), c = (uint32_t)(n > 2 ? a[2] : 0) & 0xFF;
+	return (intptr_t)(uint32_t)(c >= 32 ? 0 : x << c);
 }
 static intptr_t io_lrotl(const intptr_t *a, int n) {
 	uint32_t x = arg32(a, n, 0), c = (uint32_t)(n > 2 ? a[2] : 0) & 31;
@@ -641,7 +676,14 @@ void installIO() {
 	registerHost("__aFuldiv", io_uldiv);
 	registerHost("__aFulrem", io_ulrem);
 	registerHost("__lrotl", io_lrotl);
+	registerHost("__aFlshl", io_lshl);
 	registerHost("prompt_for_filename", io_prompt_for_filename);
+	registerHost("file_read", io_file_read);
+	registerHost("RawFile_write", io_file_write);
+	registerHost("sub_21AE8", io_file_close);
+	registerHost("sub_21B54", io_file_tell);
+	registerHost("open_file", io_open_file);
+	registerHost("__dos_findfirst", io_findfirst);
 	registerHost("_strlen", io_strlen);
 	registerHost("_stackavail", io_stackavail);
 	registerHost("_strchr", io_strchr);
