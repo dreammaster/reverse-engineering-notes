@@ -9,6 +9,9 @@ port does not wrap lines yet and indents with a tab where the original uses thre
 import re
 import sys
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(errors="replace")
+
 
 def blocks(text):
     text = text.replace("\r", "")
@@ -23,7 +26,8 @@ def blocks(text):
             out.append(cur)
         elif cur is not None:
             cur[1].append(line)
-    return [(cmd, " ".join(" ".join(lines).split())) for cmd, lines in out]
+    # the original wraps by pixel width, which can leave a punctuation mark alone at the start of a line: "card ." reads "card."
+    return [(cmd, re.sub(r"\s+([.,;:!?])", r"", " ".join(" ".join(lines).split()))) for cmd, lines in out]
 
 
 def main():

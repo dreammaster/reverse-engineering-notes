@@ -1,0 +1,648 @@
+{WAIT 4000}
+{SPACE}{NOENTER}
+{WAIT 5000}
+{F4}{NOENTER}
+script
+verbs1.txt
+acquire
+acquire card
+activate
+activate card
+affix
+affix card
+ambush
+ambush card
+apologize
+apologize card
+apply
+apply card
+ask
+ask card
+attach
+attach card
+attack
+attack card
+bail
+bail card
+bang
+bang card
+bathe
+bathe card
+bellow
+bellow card
+bend
+bend card
+bet
+bet card
+bind
+bind card
+bite
+bite card
+blow
+blow card
+boff
+boff card
+break
+break card
+browse
+browse card
+burn
+burn card
+bury
+bury card
+buy
+buy card
+caress
+caress card
+carry
+carry card
+cast
+cast card
+catch
+catch card
+chop
+chop card
+clean
+clean card
+climb
+climb card
+clip
+clip card
+close
+close card
+clue
+clue card
+clues
+clues card
+connect
+connect card
+consult
+consult card
+cover
+cover card
+crack
+crack card
+crawl
+crawl card
+credit
+credit card
+credits
+credits card
+cross
+cross card
+cry
+cry card
+cut
+cut card
+d
+d card
+damage
+damage card
+damn
+damn card
+dance
+dance card
+date
+date card
+deal
+deal card
+defuse
+defuse card
+deliver
+deliver card
+demolish
+demolish card
+descend
+descend card
+destroy
+destroy card
+detach
+detach card
+devour
+devour card
+dial
+dial card
+dig
+dig card
+discharge
+discharge card
+discuss
+discuss card
+dislodge
+dislodge card
+dismount
+dismount card
+dispense
+dispense card
+disturb
+disturb card
+dive
+dive card
+dodge
+dodge card
+don
+don card
+down
+down card
+dress
+dress card
+drink
+drink card
+drop
+drop card
+duck
+duck card
+e
+e card
+east
+east card
+eat
+eat card
+empty
+empty card
+ensnare
+ensnare card
+enter
+enter card
+escape
+escape card
+examine
+examine card
+exit
+exit card
+fasten
+fasten card
+feed
+feed card
+feel
+feel card
+fight
+fight card
+fill
+fill card
+find
+find card
+fire
+fire card
+fix
+fix card
+flip
+flip card
+float
+float card
+fold
+fold card
+follow
+follow card
+fondle
+fondle card
+ford
+ford card
+free
+free card
+frighten
+frighten card
+fuck
+fuck card
+full
+full card
+g
+g card
+gather
+gather card
+get
+get card
+give
+give card
+go
+go card
+grab
+grab card
+greet
+greet card
+groove
+groove card
+half
+half card
+hand
+hand card
+harvest
+harvest card
+have
+have card
+hear
+hear card
+hello
+hello card
+help
+help card
+hide
+hide card
+hint
+hint card
+hints
+hints card
+hit
+hit card
+hold
+hold card
+hop
+hop card
+howl
+howl card
+hug
+hug card
+hump
+hump card
+hurl
+hurl card
+i
+i card
+ignite
+ignite card
+imbibe
+imbibe card
+in
+in card
+ingest
+ingest card
+insert
+insert card
+install
+install card
+interogate
+interogate card
+inv
+inv card
+inventory
+inventory card
+join
+join card
+jump
+jump card
+key
+key card
+kick
+kick card
+kill
+kill card
+kiss
+kiss card
+l
+l card
+lasso
+lasso card
+launch
+launch card
+lead
+lead card
+leap
+leap card
+leave
+leave card
+let
+let card
+liberate
+liberate card
+lick
+lick card
+lift
+lift card
+light
+light card
+listen
+listen card
+locate
+locate card
+lock
+lock card
+look
+look card
+lounge
+lounge card
+make
+make card
+mend
+mend card
+moon
+moon card
+mount
+mount card
+move
+move card
+murder
+murder card
+n
+n card
+naughty
+naughty card
+ne
+ne card
+nibble
+nibble card
+nice
+nice card
+north
+north card
+northeast
+northeast card
+northwest
+northwest card
+nuzzle
+nuzzle card
+nw
+nw card
+o
+o card
+observe
+observe card
+offer
+offer card
+open
+open card
+order
+order card
+out
+out card
+part
+part card
+pass
+pass card
+patch
+patch card
+pet
+pet card
+pick
+pick card
+picture
+picture card
+place
+place card
+play
+play card
+plug
+plug card
+poke
+poke card
+pour
+pour card
+pray
+pray card
+present
+present card
+press
+press card
+prod
+prod card
+protest
+protest card
+provide
+provide card
+puke
+puke card
+pull
+pull card
+punch
+punch card
+punt
+punt card
+push
+push card
+put
+put card
+query
+query card
+raise
+raise card
+rake
+rake card
+read
+read card
+reap
+reap card
+refill
+refill card
+release
+release card
+remove
+remove card
+repair
+repair card
+replace
+replace card
+ring
+ring card
+rise
+rise card
+roll
+roll card
+root
+root card
+rotate
+rotate card
+rub
+rub card
+run
+run card
+s
+s card
+say
+say card
+scale
+scale card
+scare
+scare card
+scoop
+scoop card
+score
+score card
+scream
+scream card
+screw
+screw card
+se
+se card
+search
+search card
+secure
+secure card
+set
+set card
+shake
+shake card
+shave
+shave card
+shit
+shit card
+shoot
+shoot card
+shout
+shout card
+shove
+shove card
+show
+show card
+shuffle
+shuffle card
+shut
+shut card
+sing
+sing card
+sip
+sip card
+sit
+sit card
+skim
+skim card
+skip
+skip card
+slap
+slap card
+slice
+slice card
+smash
+smash card
+smear
+smear card
+smell
+smell card
+snatch
+snatch card
+sniff
+sniff card
+sob
+sob card
+south
+south card
+southeast
+southeast card
+southwest
+southwest card
+speak
+speak card
+spew
+spew card
+spill
+spill card
+spin
+spin card
+squeeze
+squeeze card
+stab
+stab card
+stand
+stand card
+startle
+startle card
+steer
+steer card
+step
+step card
+stick
+stick card
+strike
+strike card
+strip
+strip card
+struggle
+struggle card
+study
+study card
+stuff
+stuff card
+supply
+supply card
+sw
+sw card
+swallow
+swallow card
+swim
+swim card
+swing
+swing card
+switch
+switch card
+system
+system card
+take
+take card
+talk
+talk card
+taste
+taste card
+tell
+tell card
+tether
+tether card
+throw
+throw card
+tickle
+tickle card
+tie
+tie card
+time
+time card
+toss
+toss card
+touch
+touch card
+transfer
+transfer card
+trap
+trap card
+ts
+ts card
+tug
+tug card
+turn
+turn card
+twist
+twist card
+type
+type card
+u
+u card
+undress
+undress card
+unlock
+unlock card
+unplug
+unplug card
+unscrew
+unscrew card
+untie
+untie card
+up
+up card
+use
+use card
+view
+view card
+vomit
+vomit card
+w
+w card
+wade
+wade card
+wail
+wail card
+walk
+walk card
+wash
+wash card
+watch
+watch card
+wave
+wave card
+wear
+wear card
+west
+west card
+whereis
+whereis card
+wreck
+wreck card
+x
+x card
+yell
+yell card
