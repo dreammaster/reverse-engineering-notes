@@ -70154,9 +70154,6 @@ thunk_sub_6EF46 endp ; sp-analysis failed
 
 sub_2E577       proc near               ; CODE XREF: continue_waiting+134↓P
                                         ; DATA XREF: seg083:01E4↓o
-
-; FUNCTION CHUNK AT 22F9 SIZE 00000066 BYTES
-
                 call    near ptr rtlink_thunk
                 jmp     far ptr loc_69E59
 sub_2E577       endp ; sp-analysis failed
@@ -71159,11 +71156,8 @@ thunk_sub_6D953 endp ; sp-analysis failed
 
 
 sub_2E905       proc far                ; DATA XREF: seg083:0466↓o
-
-; FUNCTION CHUNK AT 0063 SIZE 00000010 BYTES
-
                 call    near ptr rtlink_thunk
-                jmp     loc_69F23
+                jmp     sub_69F23
 sub_2E905       endp ; sp-analysis failed
 
 ; ---------------------------------------------------------------------------
@@ -82772,7 +82766,7 @@ thunk_InputWindow_setDisplayMode endp ; sp-analysis failed
 ; Attributes: noreturn
 
 sub_311E1       proc far                ; CODE XREF: InputWindow_getLine:loc_5D331↓P
-                                        ; sub_BDF6C+371↓P ...
+                                        ; seg151:235F↓P ...
 
 ; FUNCTION CHUNK AT 1917 SIZE 00000027 BYTES
 
@@ -256213,7 +256207,6 @@ loc_69E55:                              ; CODE XREF: sub_69BA9+3A↑j
 sub_69BA9       endp
 
 ; ---------------------------------------------------------------------------
-; START OF FUNCTION CHUNK FOR sub_2E577
 
 loc_69E59:                              ; CODE XREF: sub_2E577+3↑J
                 mov     es, seg_D12E8
@@ -256247,8 +256240,8 @@ loc_69E59:                              ; CODE XREF: sub_2E577+3↑J
                 jmp     short near ptr unk_69ED9
 ; ---------------------------------------------------------------------------
 
-loc_69EA1:                              ; CODE XREF: sub_2E577+3B8EC↑j
-                                        ; sub_2E577+3B8F8↑j ...
+loc_69EA1:                              ; CODE XREF: seg151:2303↑j
+                                        ; seg151:230F↑j ...
                 mov     ax, 4530h
                 push    ds
                 push    ax
@@ -256262,8 +256255,17 @@ loc_69EA1:                              ; CODE XREF: sub_2E577+3B8EC↑j
                 call    Dialog_prompt
                 add     sp, 0Ch
                 or      ax, ax
-                jz      short near ptr unk_69EC6
-; END OF FUNCTION CHUNK FOR sub_2E577
+                jz      short loc_69EC6
+                call    sub_311E1
+; ---------------------------------------------------------------------------
+                jmp     short near ptr unk_69ED9
+; ---------------------------------------------------------------------------
+
+loc_69EC6:                              ; CODE XREF: seg151:235D↑j
+                mov     ax, 0CCh
+                mov     dx, seg seg153
+                push    dx
+                push    ax
 ; ---------------------------------------------------------------------------
                 db 9Ah
 seg151          ends
@@ -256273,22 +256275,8 @@ seg151          ends
 ; Segment type: Pure code
 seg152          segment byte stack 'CODE' use16
                 assume cs:seg152
+                ;org 0Fh
                 assume es:nothing, ss:nothing, ds:dseg, fs:nothing, gs:nothing
-                db 0A1h
-                db  42h ; B
-                db 0F4h ; SEG16 SEGDEF [seg062,0]
-                db  2Ch ; ,
-                db 0EBh
-                db  13h
-unk_69EC6       db 0B8h
-                db 0CCh
-                db    0
-                db 0BAh
-                db 0B0h ; SEG16 SEGDEF [seg153,0]
-                db  6Ah ; j
-                db  52h ; R
-                db  50h ; P
-                db  9Ah
                 db  69h ; i
                 db  10h
                 db  9Ch ; SEG16 SEGDEF [seg045,0]
@@ -256370,17 +256358,19 @@ sub_69F13       proc far                ; CODE XREF: thunk_0x69f13+3↑J
                 retf
 sub_69F13       endp
 
-; ---------------------------------------------------------------------------
-; START OF FUNCTION CHUNK FOR sub_2E905
 
-loc_69F23:                              ; CODE XREF: sub_2E905+3↑J
+; =============== S U B R O U T I N E =======================================
+
+
+sub_69F23       proc far                ; CODE XREF: sub_2E905+3↑J
                 mov     ax, 2
                 push    ax
                 call    thunk_save_game
                 add     sp, 2
                 mov     ax, 1
                 retf
-; END OF FUNCTION CHUNK FOR sub_2E905
+sub_69F23       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -489414,7 +489404,7 @@ byte_CE4ED      db 0                    ; DATA XREF: seg068:0363↑o
 byte_CE4EE      db 0                    ; DATA XREF: seg068:0369↑o
                                         ; sub_95ABF+AC↑r ...
 byte_CE4EF      db 0                    ; DATA XREF: seg068:0381↑o
-                                        ; sub_2E577+3B8F2↑r ...
+                                        ; seg151:2309↑r ...
 word_CE4F0      dw 0                    ; DATA XREF: seg068:0387↑o
                                         ; seg201:0010↑r ...
 unk_CE4F2       db    0                 ; DATA XREF: seg068:037B↑o
@@ -495651,7 +495641,7 @@ seg_D12E8       dw seg dseg             ; DATA XREF: sub_68232+243↑r
 seg_D12EA       dw seg dseg             ; DATA XREF: sub_686B8+32↑r
 seg_D12EC       dw seg seg126           ; DATA XREF: seg151:13F9↑r
                                         ; sub_69608:loc_696C8↑r ...
-seg_D12EE       dw seg dseg             ; DATA XREF: sub_2E577+3B8EE↑r
+seg_D12EE       dw seg dseg             ; DATA XREF: seg151:2305↑r
 seg_D12F0       dw seg dseg             ; DATA XREF: sub_69F33+6↑r
 seg_D12F2       dw seg seg126           ; DATA XREF: sub_69F33+12↑r
 seg_D12F4       dw seg dseg             ; DATA XREF: sub_69F33:loc_69F66↑r

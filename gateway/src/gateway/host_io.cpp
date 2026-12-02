@@ -501,8 +501,34 @@ static intptr_t io_ftime(const intptr_t *a, int n) {
 	p[6] = p[7] = p[8] = p[9] = 0;
 	return 0;
 }
-static intptr_t io_time(const intptr_t *, int) {
-	return (intptr_t)time(0);
+/** _time(time_t far *): the seconds since 1970 (GW_TIME=<seconds> fixes the clock for reproducible runs), also stored through the pointer when there is one */
+static intptr_t io_time(const intptr_t *a, int n) {
+	static const char *fixed = getenv("GW_TIME");
+	// DOS has no time zone: its clock is the local time, and the C library's time() adds the default zone (PST, 8 hours west of Greenwich) to get "UTC", which
+	// localtime() takes off again. The wall clock goes in here (GW_TIME = wall clock seconds as if it were UTC) so that the game shows the clock's own time.
+	uint32_t wall;
+	if (fixed) {
+		wall = (uint32_t)strtoul(fixed, 0, 10);
+	} else {
+		time_t t = time(0);
+		struct tm lt = *localtime(&t);
+		long y = lt.tm_year + 1900, m = lt.tm_mon + 1, d = lt.tm_mday;
+		y -= m <= 2;
+		long era = (y >= 0 ? y : y - 399) / 400, yoe = y - era * 400, doy = (153 * (m + (m > 2 ? -3 : 9)) + 2) / 5 + d - 1, doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+		long days = era * 146097 + doe - 719468;
+		wall = (uint32_t)(days * 86400 + lt.tm_hour * 3600 + lt.tm_min * 60 + lt.tm_sec);
+	}
+	uint32_t now = wall + 8 * 3600;
+	ArgCursor c(a, n);
+	intptr_t p = c.ptr();
+	if (p != 0) {
+		uint8_t *at = resolve(p);
+		at[0] = (uint8_t)now;
+		at[1] = (uint8_t)(now >> 8);
+		at[2] = (uint8_t)(now >> 16);
+		at[3] = (uint8_t)(now >> 24);
+	}
+	return (intptr_t)now;
 }
 
 /* ---- keyboard: the commands come from a script (one line = the characters typed followed by Enter, `{SPACE}` and `{F4}` for special keys) */

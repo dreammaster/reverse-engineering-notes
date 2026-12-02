@@ -129,6 +129,11 @@ def _step(self, st, stmts, x, i, blk, term, b):
         try:
             size = self.operand_size(x.ops[0], x.ops[1])
             pre = (self.read(st, x.ops[0], blk, size), self.read(st, x.ops[1], blk, size))
+            nxt = self.insns[x.idx + 1] if x.idx + 1 < len(self.insns) else None
+            if x.ops[0].strip() not in decomp_exec.REG16 and x.ops[0].strip() not in decomp_exec.REG8 and nxt is not None and nxt.mn in ("adc", "sbb", "jb", "jc", "jnb", "jnc", "jae", "ja", "jbe"):
+                # `add [bp+x], 3380h / adc [bp+y], 1E1h`: the carry compares the new value with the OLD one, which a variable would no longer hold after the store
+                a0 = pre[0]
+                pre = (a0 if a0[0] in ("k", "tmp") else self.tmp(stmts, a0), pre[1])
         except decomp_exec.Unsupported:
             pre = None
     shift = None
@@ -191,6 +196,10 @@ def _store(self, st, stmts, text, val, blk, size=None):
                 if e[0] not in ("tmp", "k") and decomp_exec.reads(e, lhs[1]):
                     st.shadow[r] = self.tmp(stmts, e)
     _orig_store(self, st, stmts, text, val, blk, size)
+    if op.kind == "reg" and op.reg in ("si", "di"):
+        sh = st.shadow.get(op.reg)
+        if sh is not None and sh[0] not in ("tmp", "k") and decomp_exec.reads(sh, op.reg):
+            st.shadow.pop(op.reg, None)      # `add di, 2`: the shadow value `di + 2` refers to the variable that was just assigned that value: later reads use the variable
 
 
 decomp_exec.Evaluator.store = _store
@@ -336,6 +345,12 @@ def _R(self, e, top=True):
         def part(x):
             return self.names.addr(x[1]) if isinstance(x, tuple) and x and x[0] == "addr" else self.R(x, False)
         return "(%s + %s)" % (part(e[1]), part(e[2]))
+    if isinstance(e, tuple) and len(e) == 3 and e[0] in decomp_out.UNSIGNED:
+        # an unsigned (carry / borrow) comparison of 16 bit values: temporaries and call results here are wider than a register (the merged dx:ax of a call), so both sides are cut to 16 bits
+        def side(x):
+            r = self.R(x, False)
+            return r if (isinstance(x, tuple) and x[0] == "k") else "(uint16)(%s)" % r
+        return "%s %s %s" % (side(e[1]), decomp_out.CMPOP[e[0]], side(e[2]))
     if isinstance(e, tuple) and len(e) == 4 and e[0] in ("udiv32", "umod32"):
         return "((uint16_t)(((((uint32_t)(uint16_t)(%s)) << 16) | (uint16_t)(%s)) %s (uint16_t)(%s)))" % (self.R(e[3], False), self.R(e[1], False), "/" if e[0] == "udiv32" else "%", self.R(e[2], False))
     if isinstance(e, tuple) and len(e) == 3 and e[0] == "mulhi":        # dx after `mul r16`: the high word of the 32-bit product
@@ -362,14 +377,27 @@ _NL = chr(10)
 ORPHAN_PROCS = []      # (gatemain.idb has these functions since create_orphan_functions.py ran)
 
 
+# orphan code that starts at a label (referenced by a `jmp far ptr` of an RTLink thunk) and runs up to the next procedure: label -> function name
+ORPHAN_LABELS = [("loc_69E59", "sub_69E59")]
+_NL = chr(10)
+_BS = chr(92)
+_PROC_RE = re.compile("^" + _BS + "S+" + _BS + "s+proc (?:near|far)", re.M)
+
+
 def _add_orphan_procs(text):
-    for start, name in ORPHAN_PROCS:
-        k = text.find(start)
-        if k < 0 or text.count(start) != 1:
+    for label, name in ORPHAN_LABELS:
+        m = re.search("^" + label + ":[^" + _NL + "]*" + _NL, text, re.M)
+        if not m:
             continue
-        r = text.find("retf", k)
-        eol = text.find(_NL, r)
-        text = text[:k] + name + " proc far" + _NL + text[k:eol + 1] + name + " endp" + _NL + text[eol + 1:]
+        nxt = _PROC_RE.search(text, m.end())
+        end = nxt.start() if nxt else len(text)
+        sep = text.rfind("; ----", m.end(), end)          # the separator lines before the next procedure stay outside
+        cut = text.rfind(_NL, m.end(), sep) + 1 if sep > 0 else end
+        body = text[m.end():cut]
+        text = text[:m.start()] + name + " proc far" + _NL + body + name + " endp" + _NL + text[cut:]
+        text = re.sub(_BS + "b" + label + _BS + "b", name, text)
+    # `jmp short near ptr unk_69ED9` jumps to a lone retf byte (0CBh) that IDA left as data
+    text = re.sub("jmp" + _BS + "s+short near ptr unk_69ED9", "retf", text)
     return text
 
 

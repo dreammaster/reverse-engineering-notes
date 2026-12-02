@@ -34,6 +34,12 @@ bool loadImage(const Common::Bytes &d) {
 	// (27 records of word index, value, 0) is at 0x65D7C - 0x6C, so the paragraph of the table is 0x65D1.
 	g_mem[0xD1286] = 0xD1;
 	g_mem[0xD1287] = 0x65;
+	// seg_D1322 / the word behind it refer to seg099 (0x4A07, 0xA3 bytes of code); the weekday and month name pointer tables (7 + 12 far pointers) that sub_6B2B0 reads
+	// through them are at 0x6DA00, so the paragraph is 0x6DA0.
+	g_mem[0xD1322] = 0xA0;
+	g_mem[0xD1323] = 0x6D;
+	g_mem[0xD1324] = 0xA0;
+	g_mem[0xD1325] = 0x6D;
 	g_sp = 0x8000;     // top of the emulated stack segment (0xE0000..0xE7FFF), the heap follows at 0xE8000
 	return true;
 }

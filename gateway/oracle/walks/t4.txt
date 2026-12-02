@@ -1,0 +1,3 @@
+date
+quit
+y

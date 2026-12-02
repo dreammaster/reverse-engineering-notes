@@ -38,6 +38,7 @@ for seg_ea in idautils.Segments():
             found.append(ea)      # code that a data table points to (an action handler without a frame), outside every function
 
 # entry points the generated program was seen to call indirectly although they are no function (found by running it); bytes there are not even code items yet
+EXTRA_ENDS = {0x69E59: 0x69F13}      # explicit end of entry points IDA cannot size by itself
 EXTRA_ENTRIES = [0x6A671, 0x6A33F, 0x69F33, 0x69F13, 0x69F23, 0x69E59]
 # function pointer tables of the engine: every target must be a function (the generated code reaches them through indirect calls)
 def add_table(base, stride, count, what):
@@ -55,6 +56,11 @@ for holder, count in ((0xD10E0, 512), (0xD10E2, 184)):
     add_table(idc.get_wide_word(holder) * 16, 4, count, "logic handlers")
 
 for ea in EXTRA_ENTRIES:
+    f = ida_funcs.get_func(ea)
+    if f is not None and f.start_ea != ea and not DRY_RUN:
+        # IDA attached the code as a tail chunk of the RTLink thunk that jumps to it (e.g. sub_2E577 -> loc_69E59): detach it so that it can be a function of its own
+        print("  removing the tail chunk at %05X from %s" % (ea, idc.get_func_name(f.start_ea)))
+        ida_funcs.remove_func_tail(f, ea)
     if ida_funcs.get_func(ea) is None and ea not in found:
         found.append(ea)
 
@@ -72,6 +78,8 @@ for ea in found:
             ida_bytes.del_items(ea, ida_bytes.DELIT_SIMPLE, 2)
             ida_ua.create_insn(ea)
             ida_funcs.add_func(ea)
+            if ida_funcs.get_func(ea) is None and ea in EXTRA_ENDS:
+                ok = ida_funcs.add_func(ea, EXTRA_ENDS[ea])      # IDA could not find the end itself (the code runs up to the next function)
             ok = ida_funcs.add_func(ea)
         print("  add_func -> %s" % ok)
 print("%d orphan functions %s" % (len(found), "found (dry run)" if DRY_RUN else "processed"))

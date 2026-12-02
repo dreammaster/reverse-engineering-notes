@@ -1,0 +1,9 @@
+{WAIT 4000}
+{SPACE}{NOENTER}
+{WAIT 5000}
+{F4}{NOENTER}
+script
+t4.txt
+date
+quit
+y

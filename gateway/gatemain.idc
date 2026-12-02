@@ -765,16 +765,16 @@ static Segments(void) {
 	SegRename(0X67AB0,"seg150");
 	SegClass (0X67AB0,"UNK");
 	SegDefReg(0x67AB0,"ds",0xC7F2);
-	add_segm_ex(0X67B60,0X69EC0,0X67B6,0,1,2,ADDSEG_NOSREG);
+	add_segm_ex(0X67B60,0X69ECF,0X67B6,0,1,2,ADDSEG_NOSREG);
 	SegRename(0X67B60,"seg151");
 	SegClass (0X67B60,"CODE");
 	SegDefReg(0x67B60,"ds",0xC7F2);
 	set_segm_type(0X67B60,2);
-	add_segm_ex(0X69EC0,0X6AB00,0X69EC,0,1,5,ADDSEG_NOSREG);
-	SegRename(0X69EC0,"seg152");
-	SegClass (0X69EC0,"CODE");
-	SegDefReg(0x69EC0,"ds",0xC7F2);
-	set_segm_type(0X69EC0,2);
+	add_segm_ex(0X69ECF,0X6AB00,0X69EC,0,1,5,ADDSEG_NOSREG);
+	SegRename(0X69ECF,"seg152");
+	SegClass (0X69ECF,"CODE");
+	SegDefReg(0x69ECF,"ds",0xC7F2);
+	set_segm_type(0X69ECF,2);
 	add_segm_ex(0X6AB00,0X6AC00,0X6AB0,0,1,2,ADDSEG_NOSREG);
 	SegRename(0X6AB00,"seg153");
 	SegClass (0X6AB00,"UNK");
@@ -59251,7 +59251,11 @@ static Bytes_10(void) {
 	create_insn	(0X69EA1);
 	create_insn	(x=0X69EB8);
 	op_hex		(x,	1);
-	create_byte	(0X69EBF);
+	create_insn	(0X69EC4);
+	create_insn	(0X69EC6);
+	create_insn	(x=0X69EC9);
+	op_seg		(x,	1);
+	create_byte	(0X69ECE);
 	create_insn	(0X69F13);
 	create_insn	(x=0X69F1C);
 	op_hex		(x,	1);
@@ -62682,9 +62686,6 @@ static Bytes_10(void) {
 	set_cmt	(0X71093,	"msg",	0);
 	create_insn	(x=0X71093);
 	op_stkvar	(x,	0);
-	create_insn	(x=0X7109B);
-	op_hex		(x,	1);
-	set_cmt	(0X710A1,	"bgColor",	0);
 }
 
 //------------------------------------------------------------------------
@@ -62694,6 +62695,9 @@ static Bytes_11(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X7109B);
+	op_hex		(x,	1);
+	set_cmt	(0X710A1,	"bgColor",	0);
 	set_cmt	(0X710A6,	"fgColor",	0);
 	create_insn	(x=0X710B0);
 	op_hex		(x,	1);
@@ -119906,7 +119910,7 @@ static Functions_0(void) {
 	set_func_flags(0X2E56D,0x5402);
 	set_frame_size(0X2E56D, 0, 0, 0);
 	add_func    (0X2E577,0X2E57F);
-	set_func_flags(0X2E577,0x1400);
+	set_func_flags(0X2E577,0x1000);
 	add_func    (0X2E581,0X2E589);
 	set_func_flags(0X2E581,0x5402);
 	set_frame_size(0X2E581, 0, 0, 0);
@@ -120175,7 +120179,7 @@ static Functions_0(void) {
 	set_func_flags(0X2E8FB,0x5402);
 	set_frame_size(0X2E8FB, 0, 0, 0);
 	add_func    (0X2E905,0X2E90D);
-	set_func_flags(0X2E905,0x5402);
+	set_func_flags(0X2E905,0x5002);
 	set_frame_size(0X2E905, 0, 0, 0);
 	add_func    (0X2E90F,0X2E917);
 	set_func_flags(0X2E90F,0x1400);
@@ -124301,6 +124305,9 @@ static Functions_2(void) {
 	add_func    (0X69F13,0X69F23);
 	set_func_flags(0X69F13,0x5402);
 	set_frame_size(0X69F13, 0, 0, 0);
+	add_func    (0X69F23,0X69F33);
+	set_func_flags(0X69F23,0x5402);
+	set_frame_size(0X69F23, 0, 0, 0);
 	add_func    (0X69F33,0X6A193);
 	set_func_flags(0X69F33,0x5412);
 	set_frame_size(0X69F33, 0XC, 2, 0);
@@ -126418,13 +126425,13 @@ static Functions_2(void) {
 	add_func    (0X957DC,0X95972);
 	set_func_flags(0X957DC,0x5412);
 	set_frame_size(0X957DC, 0, 2, 0);
-	add_func    (0X95A10,0X95A30);
-	set_func_flags(0X95A10,0x5402);
-	set_frame_size(0X95A10, 0, 0, 0);
 }
 
 static Functions_3(void) {
 
+	add_func    (0X95A10,0X95A30);
+	set_func_flags(0X95A10,0x5402);
+	set_frame_size(0X95A10, 0, 0, 0);
 	add_func    (0X95A30,0X95A50);
 	set_func_flags(0X95A30,0x5402);
 	set_frame_size(0X95A30, 0, 0, 0);
@@ -128840,8 +128847,6 @@ static Functions_3(void) {
 	append_func_tail(0X2E2CF,0X67531,0X675AE);
 	append_func_tail(0X311E1,0X679B7,0X679DE);
 	append_func_tail(0X2E24D,0X679DE,0X679EF);
-	append_func_tail(0X2E577,0X69E59,0X69EBF);
-	append_func_tail(0X2E905,0X69F23,0X69F33);
 	append_func_tail(0X2E6A3,0X6A193,0X6A33F);
 	append_func_tail(0X2E793,0X6A858,0X6A89F);
 	append_func_tail(0X2E955,0X6A89F,0X6A8C0);
@@ -132918,7 +132923,7 @@ static SegRegs(void) {
 	split_sreg_range(0X69E2F,"es",0X4DA4,3);
 	split_sreg_range(0X69E5D,"es",0XC7F2,3);
 	split_sreg_range(0X69E69,"es",0XC7F2,3);
-	split_sreg_range(0X69EC0,"es",BADSEL,3);
+	split_sreg_range(0X69ECF,"es",BADSEL,3);
 	split_sreg_range(0X69F3D,"es",0XC7F2,3);
 	split_sreg_range(0X69F49,"es",0X4DA4,3);
 	split_sreg_range(0X69F6A,"es",0XC7F2,3);
@@ -140093,7 +140098,7 @@ static SegRegs(void) {
 	split_sreg_range(0X660A0,"ss",BADSEL,3);
 	split_sreg_range(0X67AB0,"ss",BADSEL,3);
 	split_sreg_range(0X67B60,"ss",BADSEL,3);
-	split_sreg_range(0X69EC0,"ss",BADSEL,3);
+	split_sreg_range(0X69ECF,"ss",BADSEL,3);
 	split_sreg_range(0X6AB00,"ss",BADSEL,3);
 	split_sreg_range(0X6AC00,"ss",BADSEL,3);
 	split_sreg_range(0X6DA00,"ss",BADSEL,3);
@@ -140830,7 +140835,7 @@ static SegRegs(void) {
 	split_sreg_range(0X660A0,"ds",0XC7F2,3);
 	split_sreg_range(0X67AB0,"ds",0XC7F2,3);
 	split_sreg_range(0X67B60,"ds",0XC7F2,3);
-	split_sreg_range(0X69EC0,"ds",0XC7F2,3);
+	split_sreg_range(0X69ECF,"ds",0XC7F2,3);
 	split_sreg_range(0X6AB00,"ds",0XC7F2,3);
 	split_sreg_range(0X6AC00,"ds",0XC7F2,3);
 	split_sreg_range(0X6DA00,"ds",0XC7F2,3);
@@ -141089,7 +141094,7 @@ static SegRegs(void) {
 	split_sreg_range(0X660A0,"fs",BADSEL,3);
 	split_sreg_range(0X67AB0,"fs",BADSEL,3);
 	split_sreg_range(0X67B60,"fs",BADSEL,3);
-	split_sreg_range(0X69EC0,"fs",BADSEL,3);
+	split_sreg_range(0X69ECF,"fs",BADSEL,3);
 	split_sreg_range(0X6AB00,"fs",BADSEL,3);
 	split_sreg_range(0X6AC00,"fs",BADSEL,3);
 	split_sreg_range(0X6DA00,"fs",BADSEL,3);
@@ -141348,7 +141353,7 @@ static SegRegs(void) {
 	split_sreg_range(0X660A0,"gs",BADSEL,3);
 	split_sreg_range(0X67AB0,"gs",BADSEL,3);
 	split_sreg_range(0X67B60,"gs",BADSEL,3);
-	split_sreg_range(0X69EC0,"gs",BADSEL,3);
+	split_sreg_range(0X69ECF,"gs",BADSEL,3);
 	split_sreg_range(0X6AB00,"gs",BADSEL,3);
 	split_sreg_range(0X6AC00,"gs",BADSEL,3);
 	split_sreg_range(0X6DA00,"gs",BADSEL,3);
