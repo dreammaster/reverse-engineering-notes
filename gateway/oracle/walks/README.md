@@ -9,3 +9,5 @@ Command lists for `run_compare.ps1` (one game command per line).
     takes it as a new sentence. `move card` prints nothing in the port.
   * after `remove` the transcript of the original stops (a modal question), the rest of the list is not compared.
 * `t1.txt` - small reproduction of the state problem above.
+* Answers to questions (`take` / `card`, `open` / `drawer`) work since the byte `mul` fix; `t1.txt` and `t2.txt` match except where the original transcript ends.
+* Remaining differences in `verbs1`: `date` (real clock), `move` (random), and the original's line wrapping (a lone `.` on its own line; the port does not wrap yet).

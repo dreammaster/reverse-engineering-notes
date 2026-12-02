@@ -577,6 +577,7 @@ void installHost() {
 	registerHost("rtlink_thunk", host_return_zero);
 	registerHost("sub_2AA24", host_return_zero);
 	registerHost("loc_4A55D_3", host_return_zero);
+	registerHost("rtlink_check_filenames", host_return_zero);
 	registerHost("kill_handle", host_return_zero);
 	registerHost("kill_pointer", host_return_zero);
 	registerHost("sub_1AA0C", host_near_malloc);

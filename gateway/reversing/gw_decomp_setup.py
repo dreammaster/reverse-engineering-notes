@@ -418,3 +418,17 @@ def _ret_text(self, ax, dx):
 
 
 decomp_emit.Emitter.ret_text = _ret_text
+
+
+_orig_operand_size = decomp_exec.Evaluator.operand_size
+
+
+def _operand_size(self, text, other_text=None):
+    """`mul es:byte_4DF3E`: a memory operand named after a byte variable is a byte operand even when the listing has no `byte ptr`"""
+    r = _orig_operand_size(self, text, other_text)
+    if r is None and re.search(r"(?<![A-Za-z0-9_])byte_[0-9A-Fa-f]+", text) and not re.search(r"(?<![A-Za-z_])(?:ax|bx|cx|dx|si|di|bp|sp)(?![A-Za-z_])", text.split("[")[0]):
+        return 1
+    return r
+
+
+decomp_exec.Evaluator.operand_size = _operand_size

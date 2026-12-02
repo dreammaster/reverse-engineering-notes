@@ -1,0 +1,16 @@
+take
+card
+open
+drawer
+put card
+in drawer
+look in drawer
+drop
+card
+take
+open card
+cover card
+with plant
+cover card
+crack
+look
