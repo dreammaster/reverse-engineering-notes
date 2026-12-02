@@ -612,11 +612,9 @@ void installHost() {
 	registerHost("nullsub_2", host_return_zero);
 	registerHost("scene_update", host_return_zero);
 	registerHost("thunk_scene_update", host_return_zero);
-	registerHost("sub_1CD72", host_return_zero);
 	registerHost("sub_1CE20", host_return_zero);
 	registerHost("sub_2D83B", host_return_zero);
 	registerHost("rtlink_check_filenames2", host_return_zero);
-	registerHost("Sound_loadAndStartTrack", host_return_zero);
 	registerHost("rtlink_thunk", host_return_zero);
 	registerHost("sub_2AA24", host_return_zero);
 	registerHost("loc_4A55D_3", host_return_zero);

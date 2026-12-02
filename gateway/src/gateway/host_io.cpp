@@ -431,6 +431,37 @@ static intptr_t io_prompt_for_filename(const intptr_t *a, int) {
 	}
 	return farPtr(kDataSeg, (intptr_t)(rec - (uint32_t)kDataSeg * 16u));
 }
+/* ---- sound hardware, as a log: with GW_SOUND=1 the game finds an Adlib (OPL2) at 0x388 and plays music; the register writes and MIDI bytes it would send go to the
+ * file GW_SOUNDLOG (default sound.log in the current folder), one event per line with the number of host calls so far. Samples are not produced (yet). */
+static FILE *soundLog() {
+	static FILE *f = 0;
+	static bool tried = false;
+	if (!tried) {
+		tried = true;
+		if (getenv("GW_SOUND")) {
+			const char *name = getenv("GW_SOUNDLOG");
+			f = fopen(name ? name : "sound.log", "w");
+		}
+	}
+	return f;
+}
+bool soundEnabled() {
+	return getenv("GW_SOUND") != 0;
+}
+static intptr_t io_opl2_write(const intptr_t *a, int n) {
+	if (FILE *f = soundLog())
+		fprintf(f, "opl %02x %02x\n", (unsigned)(a[0] & 0xFF), (unsigned)(n > 1 ? a[1] & 0xFF : 0));
+	return 0;
+}
+static intptr_t io_midi_byte(const intptr_t *a, int) {
+	if (FILE *f = soundLog())
+		fprintf(f, "midi %02x\n", (unsigned)(a[0] & 0xFF));
+	return 0;
+}
+/** sub_1CD72 = Opl2 detection (status port tests): the card is there when sound is enabled */
+static intptr_t io_opl2_detect(const intptr_t *, int) {
+	return soundEnabled() ? 1 : 0;
+}
 static intptr_t io_strcpy(const intptr_t *a, int n) {
 	ArgCursor c(a, n);
 	intptr_t d = c.ptr(), s = c.ptr();
@@ -727,6 +758,9 @@ void installIO() {
 	registerHost("sub_21B54", io_file_tell);
 	registerHost("open_file", io_open_file);
 	registerHost("__dos_findfirst", io_findfirst);
+	registerHost("Opl2_writeRegister", io_opl2_write);
+	registerHost("Midi_sendByte", io_midi_byte);
+	registerHost("sub_1CD72", io_opl2_detect);
 	registerHost("_strlen", io_strlen);
 	registerHost("_stackavail", io_stackavail);
 	registerHost("_strchr", io_strchr);
