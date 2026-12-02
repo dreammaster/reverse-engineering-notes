@@ -10,11 +10,6 @@ sub_478DD
 sub_49017
 sub_49C10
 sub_4AC2B
-sub_93BCE
-sub_AD458
-sub_C0168
-thunk_sub_BDF6C
-TextWindow_add
 get_message
 _fopen
 _fclose
@@ -43,8 +38,6 @@ memmgr_info
 _sprintf
 _vsprintf
 thunk_gatemain_start
-TextWindow_addChar
-TextWindow_addDirect
 TextWindow_showMorePrompt
 get_keypress
 _strlen
@@ -86,3 +79,5 @@ kill_handle
 kill_pointer
 get_master
 sub_4A46B
+sub_93BCE
+thunk_sub_BDF6C

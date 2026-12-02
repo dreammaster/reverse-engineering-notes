@@ -37,6 +37,9 @@ def main():
     for i in range(max(len(a), len(b))):
         x = a[i] if i < len(a) else ("<missing>", "")
         y = b[i] if i < len(b) else ("<missing>", "")
+        last = i == max(len(a), len(b)) - 1 or i == min(len(a), len(b)) - 1
+        if last and x[0] == y[0] and (x[1].startswith(y[1]) or y[1].startswith(x[1])):
+            continue      # the end of a run: the transcript of one side stops in the middle of the last reply (the original is killed, the port runs out of keys)
         if x != y:
             bad += 1
             print("command %d: original %r / port %r" % (i, x[0], y[0]))

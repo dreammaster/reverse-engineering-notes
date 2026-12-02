@@ -97,7 +97,7 @@ def local_decls(fname, body):
     return decl, -low
 
 
-NPARAMS = 12
+NPARAMS = 20
 CONFLICTS = set()
 RENAME = {"errno": "g_errno", "_errno": "g__errno", "main": "gw_main"}      # names that clash with the C library of the host
 
@@ -107,6 +107,8 @@ RENAME = {"errno": "g_errno", "_errno": "g__errno", "main": "gw_main"}      # na
 MANUAL_FIXES = {
     # `jz loc_611C2 / sub ax, ax / jmp <epilogue>` after the "doesn't seem to be any X here" message: the parse fails (returns 0)
     # open_file returns the handle in ax; the decompiler also used dx (unchanged name pointer) and repeated the call inside the expression (opened the file twice)
+    # the port numbers the windows differently from the original (no video hardware): the transcript also logs the window the text goes to (word_C97A8)
+    "LogFile_write": [(r"arg_0 == word_C979E", "(arg_0 == word_C979E || arg_0 == word_C97A8)", 1)],
     "open_file2": [(r"return TextRef_fromWords\(var_52, hi\(open_file\([^;]*\)\)\);", "return var_52;", 2)],
     "Parser_proc6": [(r"(goto L48;\s*\} else \{\s*)break;", r"\g<1>return 0;")],
 }
@@ -174,7 +176,8 @@ def convert(fname, text):
             idx = NPARAMS - 2
         hi = re.search(r"\b%s_hi\b" % a, body)
         if argmem:
-            argpre.append(TAB + "Loc<uint16_t> %s(bp + %d);" % (a, 6 + 2 * idx))
+            asz = locs.get(a, (2, None, None))[0]
+            argpre.append(TAB + "Loc<%s> %s(bp + %d);" % ("uint8_t" if asz == 1 else "uint16_t", a, off))      # byte arguments (arg_1 = high byte of the word at bp+6) at their own address
             if hi:
                 argpre.append(TAB + "Loc<uint16_t> %s_hi(bp + %d);" % (a, 8 + 2 * idx))
         else:

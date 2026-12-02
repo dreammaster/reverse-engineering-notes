@@ -1,0 +1,8 @@
+throw card
+look
+take card
+throw card
+i
+hurl card
+i
+cast card

@@ -21,12 +21,14 @@ if (-not $SkipOracle) {
     Remove-Item $transcript -ErrorAction SilentlyContinue
     & "$here\run_original.ps1" -Keys (Join-Path $dir "$Name.oracle.keys") -Game $Game -TimeoutSec 900 | Out-Null
 }
-$portOut = Join-Path $Build "$Name.port.txt"
+$portOut = Join-Path $Game "$Name.port.txt"      # the game's own transcript (GW_LOG), written like the SCRIPT command does
+Remove-Item $portOut -ErrorAction SilentlyContinue
+$env:GW_LOG = "$Name.port.txt"
 $env:GW_KEYS = Join-Path $dir "$Name.port.keys"
 $env:GW_GAME = $Game
 $env:GW_STRINGS = Join-Path $Game "GATESTR.DAT"
 $env:GW_MAXCALLS = "20000000"
 $exe = Join-Path $Build "gw_run_$Name.exe"
 Copy-Item (Join-Path $Build "gw_run.exe") $exe -Force      # a fresh name each time: the virus scanner checks new executables once
-& $exe (Join-Path $Game "gatemain_decoded.exe") run *> $portOut
+& $exe (Join-Path $Game "gatemain_decoded.exe") run *> (Join-Path $Build "$Name.port.console.txt")
 python "$here\compare.py" $transcript $portOut

@@ -560,6 +560,17 @@ static void inputExhausted() {
 static intptr_t nextKey(bool remove, bool blocking) {
 	const unsigned kGap = 40;
 	if (g_keyPos >= g_keys.size()) {
+		// the script is over: a program that is paused ("- MORE -") only gets a few space keys so that the text it was printing reaches the transcript, then the run ends
+		static int synthetic = 6;
+		if (synthetic > 0) {
+			if (!blocking && ++g_idlePolls <= kGap)
+				return 0;
+			if (remove) {
+				synthetic--;
+				g_idlePolls = 0;
+			}
+			return 0x3920;
+		}
 		if (blocking || ++g_idlePolls > 20000)
 			inputExhausted();
 		return 0;
@@ -633,6 +644,12 @@ static intptr_t io_get_keypress(const intptr_t *, int) {
 static intptr_t io_atoi(const intptr_t *a, int n) {
 	ArgCursor c(a, n);
 	return (intptr_t)atoi((const char *)resolve(c.ptr()));
+}
+/** writes the contents of every file still open for writing to disk (the original closes them when the program ends; the port can stop at any moment) */
+void flushOpenFiles() {
+	for (size_t i = 1; i < g_open.size(); i++)
+		if (g_open[i].used && g_open[i].writing)
+			g_files.save(g_open[i].name, g_open[i].data);
 }
 static intptr_t io_exit(const intptr_t *a, int) {
 	hostReport();

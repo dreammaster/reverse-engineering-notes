@@ -35,6 +35,7 @@ const std::set<std::string> &hostMissing() {
 }
 static std::string g_out;
 void hostReport() {
+	flushOpenFiles();
 	fputs(g_out.c_str(), stdout);
 	fflush(stdout);
 	for (std::set<std::string>::const_iterator it = missing().begin(); it != missing().end(); ++it)
@@ -97,7 +98,7 @@ intptr_t hostCall(const char *name, const intptr_t *args, int nargs) {
 	return it->second(args, nargs);
 }
 
-typedef intptr_t (*GenFn)(intptr_t, intptr_t, intptr_t, intptr_t, intptr_t, intptr_t, intptr_t, intptr_t, intptr_t, intptr_t, intptr_t, intptr_t);
+typedef intptr_t (*GenFn)(intptr_t, intptr_t, intptr_t, intptr_t, intptr_t, intptr_t, intptr_t, intptr_t, intptr_t, intptr_t, intptr_t, intptr_t, intptr_t, intptr_t, intptr_t, intptr_t, intptr_t, intptr_t, intptr_t, intptr_t);
 
 struct FuncEntry {
 	uint32_t ea;
@@ -112,12 +113,12 @@ intptr_t callIndirectImpl(intptr_t fp, const intptr_t *args, int nargs) {
 	uint32_t ea = (((uint32_t)(fp >> 16) & 0xFFFF) << 4) + (uint32_t)(fp & 0xFFFF);
 	for (const FuncEntry *e = kFuncTable; e->fn; e++)
 		if (e->ea == ea) {
-			intptr_t a[12] = {0};
-			for (int i = 0; i < nargs && i < 12; i++)
+			intptr_t a[20] = {0};
+			for (int i = 0; i < nargs && i < 20; i++)
 				a[i] = args[i];
 			if (g_trace)
 				fprintf(stderr, "[call] %s\n", e->name);
-			return ((GenFn)e->fn)(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11]);
+			return ((GenFn)e->fn)(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13], a[14], a[15], a[16], a[17], a[18], a[19]);
 		}
 	// an RTLink overlay thunk that is not a function in the listing: `call rtlink_thunk` (E8 rel16) followed by `jmp far target` (EA off seg): the flattened program
 	// has the target in memory, call it directly
@@ -477,6 +478,38 @@ static intptr_t host_near_malloc(const intptr_t *a, int) {
 	next += size;
 	return (intptr_t)(at - (uint32_t)kDataSeg * 16u);
 }
+/** init_graphics(mode): the data part of the original (video hardware detection and mode switching are skipped): the geometry words of the video mode out of the mode
+ *  tables at DS:12F8.. (width, height, ..) and the colour words, as `init_graphics` stores them. Mode 0 is the one Gateway selects for the graphics layout. */
+static intptr_t host_init_graphics(const intptr_t *a, int) {
+	uint32_t m = (uint32_t)a[0] & 0xFFFF;
+	if (m > 4)
+		return 0;
+	const uint32_t ds = (uint32_t)kDataSeg * 16u;
+	auto rdw = [&](uint32_t at) { return (uint16_t)(g_mem[at] | (g_mem[at + 1] << 8)); };
+	auto wrw = [&](uint32_t at, uint32_t v) { g_mem[at] = (uint8_t)v; g_mem[at + 1] = (uint8_t)(v >> 8); };
+	wrw(0xC8EEE, m);
+	uint32_t w = rdw(ds + 0x12F8 + 2 * m), h = rdw(ds + 0x1302 + 2 * m), h80 = rdw(ds + 0x130C + 2 * m), h82 = rdw(ds + 0x1316 + 2 * m);
+	wrw(0x4DA7A, w);
+	wrw(0x4DA7E, h);
+	wrw(0x4DA80, h80);
+	wrw(0x4DA82, h82);
+	uint32_t cell = h82 ? (h + 1) / h82 : 8;
+	wrw(0x4DA78, cell);
+	wrw(0x4DA84, cell / 2);
+	wrw(0x4DA86, rdw(ds + 0x1320 + 2 * m));
+	static const uint16_t kColours[3][5] = {{0, 0, 1, 1, 1}, {0xF, 2, 1, 0, 0xF}, {0, 2, 1, 0xFF, 0xFF}};
+	const uint16_t *c = kColours[m == 0 ? 0 : (m == 3 ? 2 : 1)];
+	wrw(0x4DA88, c[0]);
+	wrw(0x4DA8A, c[1]);
+	wrw(0x4DA8C, c[2]);
+	wrw(0x4DA8E, c[3]);
+	wrw(0x4DA90, c[4]);
+	wrw(0xD215E, c[4]);
+	wrw(0xD215C, c[4]);
+	wrw(0xD215A, 0);
+	wrw(0xC91FC, 0);
+	return 1;
+}
 static intptr_t host_return_zero(const intptr_t *, int) {
 	return 0;
 }
@@ -587,7 +620,7 @@ void installHost() {
 	registerHost("memmgr_info", host_return_zero);
 	registerHost("Memory_Release", host_return_zero);
 	registerHost("allocate_mem", host_allocate_mem);
-	registerHost("init_graphics", host_return_one);
+	registerHost("init_graphics", host_init_graphics);
 	registerHost("get_message", host_get_message);
 	installIO();
 	registerHost("TextWindow_add", host_TextWindow_add);
