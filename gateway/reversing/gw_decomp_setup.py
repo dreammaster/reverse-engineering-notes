@@ -49,7 +49,7 @@ import gw_patches
 decomp_exec = _load_patched("decomp_exec", [(gw_patches.EXEC_REPMOV_OLD, gw_patches.EXEC_REPMOV_NEW)])
 
 # dead store elimination matched stack variables by name only (see gw_patches.py)
-decomp_emit = _load_patched("decomp_emit", [(gw_patches.EMIT_DEADSTORE_OLD, gw_patches.EMIT_DEADSTORE_NEW), (gw_patches.EMIT_SEGVARS_OLD, gw_patches.EMIT_SEGVARS_NEW), (gw_patches.EMIT_RENDER_OLD, gw_patches.EMIT_RENDER_NEW)], gw_patches.EMIT_FLAT_METHOD)
+decomp_emit = _load_patched("decomp_emit", [(gw_patches.EMIT_DEADSTORE_OLD, gw_patches.EMIT_DEADSTORE_NEW), (gw_patches.EMIT_SEGVARS_OLD, gw_patches.EMIT_SEGVARS_NEW), (gw_patches.EMIT_RENDER_OLD, gw_patches.EMIT_RENDER_NEW), ("r[0] not in (\"res\", \"in\", \"undef\")", "r[0] not in (\"in\", \"undef\")")], gw_patches.EMIT_FLAT_METHOD)
 decomp_emit.FLAT_EMIT = os.environ.get("GW_STRUCTURED") is None
 # phi resolution: a register called `si` / `sp` was mistaken for the stack slot `s<N>` ("invalid literal for int()")
 decomp_gen = _load_patched("decomp_gen", [
