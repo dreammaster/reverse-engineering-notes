@@ -1,13 +1,15 @@
-Command lists for `run_compare.ps1` (one game command per line).
+Command lists for `run_compare.ps1` / `run_port.sh` (one game command per line; lines like `{ESC}{NOENTER}` are keys).
 
-* `start.txt` - first steps in the barracks and Heecheetown (35 commands, all match the original).
-* `wander1.txt` - 160 random moves and looks (all match).
-* `verbs1.txt` - every verb alone and with "card" (642 commands). Known differences (open issues, 2026-12-02):
-  * `date`: the original prints the real date; the port needs `_time/_localtime/_gmtime` on the host.
-  * words that are verb **and** noun/adjective (activate burn crack cut drop empty light moon move open patch pick, flags 3/5/7 in the vocabulary): after a question
-    ("What do you want to drop?") the original reads the next line as the answer ("drop card" = noun phrase, "There doesn't seem to be any drop card here"), the port
-    takes it as a new sentence. `move card` prints nothing in the port.
-  * after `remove` the transcript of the original stops (a modal question), the rest of the list is not compared.
-* `t1.txt` - small reproduction of the state problem above.
-* Answers to questions (`take` / `card`, `open` / `drawer`) work since the byte `mul` fix; `t1.txt` and `t2.txt` match except where the original transcript ends.
-* Remaining differences in `verbs1`: `date` (real clock), `move` (random), and the original's line wrapping (a lone `.` on its own line; the port does not wrap yet).
+| list | commands | state (2026-12-02) |
+|---|---|---|
+| `start.txt` | 35 | all match the original |
+| `wander1.txt` | 160 random moves/looks | all match |
+| `t1.txt`..`t5.txt` | 8-17 | questions/answers, throw, date, quit, commset (ESC closes it): all match |
+| `fuzz1.txt` / `fuzz2.txt` | 200 / 500 random verb noun | fuzz1 matches; fuzz2 differs once after `o him` (oops), see below |
+| `verbs1.txt` | 642 (every verb alone and with "card") | matches except `date` (clock) and `move card` (random); the original transcript ends at `remove card`, the rest has no reference |
+
+`make_fuzz.py <vocabulary dump> <seed> <count>` writes a random list. `GW_TIME=<seconds>` fixes the clock of the port (wall clock as UTC).
+
+Known differences:
+* `o <word>` (oops) followed by a command: the port parses the line twice after the second command and adds "[There seems to be a verb missing in that sentence.]".
+* Dates/random texts cannot be compared.

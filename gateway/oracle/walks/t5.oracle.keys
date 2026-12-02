@@ -1,0 +1,11 @@
+{WAIT 4000}
+{SPACE}{NOENTER}
+{WAIT 5000}
+{F4}{NOENTER}
+script
+t5.txt
+take card
+turn on commset
+{ESC}{NOENTER}
+look
+inventory

@@ -36,6 +36,16 @@ const std::set<std::string> &hostMissing() {
 static std::string g_out;
 void hostReport() {
 	flushOpenFiles();
+	if (getenv("GW_ECHO") && getenv("GW_LOG") && getenv("GW_GAME")) {      // GW_ECHO=1: the transcript the game wrote (GW_LOG) also goes to the console
+		std::string path = std::string(getenv("GW_GAME")) + "/" + getenv("GW_LOG");
+		if (FILE *f = fopen(path.c_str(), "rb")) {
+			char buf[4096];
+			size_t n;
+			while ((n = fread(buf, 1, sizeof buf, f)) > 0)
+				fwrite(buf, 1, n, stdout);
+			fclose(f);
+		}
+	}
 	fputs(g_out.c_str(), stdout);
 	fflush(stdout);
 	for (std::set<std::string>::const_iterator it = missing().begin(); it != missing().end(); ++it)
