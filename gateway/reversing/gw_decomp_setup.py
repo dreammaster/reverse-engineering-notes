@@ -380,3 +380,16 @@ def _mem_expr(self, st, op, blk, size):
 
 
 decomp_exec.Evaluator.mem_expr = _mem_expr
+
+
+_orig_ret_text = decomp_emit.Emitter.ret_text
+
+
+def _ret_text(self, ax, dx):
+    """a function that returns dx:ax with dx = the data segment hands back a far pointer: the offset alone would lose the segment word (callers split the result)"""
+    if not self.rets_void and ax is not None and dx == ("dseg",) and not (ax == decomp_exec.K(0)):
+        return "return DSEGFAR(%s);" % self.rn.R(ax)
+    return _orig_ret_text(self, ax, dx)
+
+
+decomp_emit.Emitter.ret_text = _ret_text
