@@ -51,4 +51,11 @@ void redrawMapView(Machine &m);
 // 1A2C0: the roster screen of the Ranger Center; never returns by itself (the buttons leave it)
 void rosterView(Machine &m);
 
+// A menu that used to reset the stack (`mov sp, ds:CE10; jmp 16B31`) throws this; beginExploration catches it and starts the loop again
+struct RestartExploration {};
+// 1A32C: leaves the roster screen: closes an empty group and restarts the exploration (never returns, unless there is no group at all)
+void leaveRoster(Machine &m);
+// 1BB45: leaves the headquarters level-up and restarts the exploration (never returns)
+void leaveHeadquarters(Machine &m);
+
 } // namespace wl

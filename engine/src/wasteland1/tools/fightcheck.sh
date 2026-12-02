@@ -53,8 +53,8 @@ done
 r=$(WLPOLLS=6000 WLTICKPOLL=1 WLSTEPS=2000000000 timeout 3000 ./build/src/wasteland1/wlrctest.exe $IMG $GAME src/wasteland1/tools/recomp/entries.txt ../tmp_out/s_title.bin --ported --only 61C0 --seeds 1 --keys "3920,0d*100000" 2>&1 | grep -E "skipped:|DIFF|ok " | head -1 | sed 's/ sp [0-9a-f]*!=[0-9a-f]*//' | cut -c1-200)
 case "$r" in *DIFF\ \(seed*) r="ok (equal apart from sp)" ;; esac
 echo "title@6000: $r"
-# the roster screen of the Ranger Center (CREATE, DELETE; PLAY resets the stack and is not comparable)
-for k in "0d,011b" "4b00,0d,011b" "2064,011b" "2e63,011b" "2e63,0d,011b"; do
+# the roster screen of the Ranger Center (CREATE, DELETE, PLAY: the old stack reset is a RestartExploration the harness catches)
+for k in "0d,011b" "4b00,0d,011b" "2064,011b" "2e63,011b" "2e63,0d,011b" "1970"; do
   r=$(WLPOLLS=3000 WLTICKPOLL=1 WLSTEPS=900000000 timeout 2400 ./build/src/wasteland1/wlrctest.exe $IMG $GAME src/wasteland1/tools/recomp/entries.txt ../tmp_out/s_ranger.bin --ported --only A2C0 --seeds 1 --keys "$k,$ESC" 2>&1 | grep -E "skipped:|DIFF|ok " | head -1 | sed 's/ sp [0-9a-f]*!=[0-9a-f]*//' | cut -c1-200)
   case "$r" in *DIFF\ \(seed*) r="ok (equal apart from sp)" ;; esac
   echo "roster $k@3000: $r"

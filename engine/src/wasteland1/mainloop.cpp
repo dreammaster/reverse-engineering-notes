@@ -415,11 +415,59 @@ void gameOver(Machine &m) {   // 1C570 (+ 1C590): the Grim Reaper screen; any ke
 	call(m, 0xC590);
 }
 
-void beginExploration(Machine &m, uint16_t sp) {   // 16B31: remembers the stack for restarts and enters the exploration loop
-	m.setD16(0xCE10, sp);
-	call(m, 0x6C7C);   // gameButtons
-	loadLocationMap(m);
-	explorationLoop(m);
+void beginExploration(Machine &m, uint16_t sp) {   // 16B31: enters the exploration loop; a RestartExploration thrown by a menu starts it again
+	rc::Regs *home = m.sys ? m.sys->current : nullptr;
+	for (;;) {
+		try {
+			m.setD16(0xCE10, sp);   // the original keeps the stack pointer here for `mov sp, ds:CE10; jmp 16B31`
+			call(m, 0x6C7C);   // gameButtons
+			loadLocationMap(m);
+			explorationLoop(m);
+			return;
+		} catch (const RestartExploration &) {
+			if (m.sys) m.sys->current = home;   // the generated frames in between were left without restoring it
+		}
+	}
+}
+
+void leaveRoster(Machine &m) {   // 1A32C: closes an empty group (the following groups move up) and restarts the exploration
+	auto D = [&](uint16_t a) -> uint8_t & { return m.d8(a); };
+	const uint16_t members = uint16_t(g::saved2 + g::s2::membersInGroup), total = uint16_t(g::saved2 + g::s2::totalPartyGroups),
+	               active = uint16_t(g::saved2 + g::s2::activePartyGroup);
+	if (D(members) == 0) {
+		if (D(total) == 0) return;
+		if (D(active) != D(total)) {
+			uint8_t group = D(active);
+			do {
+				setPartyIndexesPtr(m, group);
+				const uint16_t record = m.d16(g::partyIndexesPtr);
+				for (int i = 0; i < 14; ++i) D(uint16_t(record + 13 - i)) = D(uint16_t(record + 27 - i));   // the next group's record moves up
+				group = uint8_t(group + 1);
+			} while (group != 4);
+		}
+		clearPartyGroup(m, 3);
+		--D(total);
+		D(active) = 0;
+		D(members) = countPartyMembers(m, 0);
+		const uint16_t record = m.d16(g::partyIndexesPtr);
+		D(0x46A6) = D(uint16_t(record + 8));
+		D(uint16_t(g::saved2 + 0)) = uint8_t(D(0x46A6) - D(0x46A8));
+		D(0x46A7) = D(uint16_t(record + 9));
+		D(uint16_t(g::saved2 + 1)) = uint8_t(D(0x46A7) - D(0x46A9));
+		D(uint16_t(g::saved2 + g::s2::field7)) = D(uint16_t(record + 10));
+	}
+	D(0x46FB) = D(0xCE4A);
+	D(0x46FA) = D(0xCE49);
+	call(m, 0x8801);   // rosterInit
+	call(m, 0x7C1C);
+	D(0x46E1) = 0;
+	throw RestartExploration{};
+}
+
+void leaveHeadquarters(Machine &m) {   // 1BB45: the end of the level-up at the headquarters: back to the exploration loop
+	m.d8(0x46FB) = 0;
+	m.d8(0x46E1) = 0;
+	throw RestartExploration{};
 }
 
 void loadGameData(Machine &m, uint16_t sp) {   // 16330: START pressed: the saved game is loaded and the exploration begins

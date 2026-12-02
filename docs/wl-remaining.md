@@ -24,10 +24,13 @@ monsters in range, 62), `1271F`, `13265`, `18654`, `17E42`, `190A8`/`190B8` (loc
 `1C590`, `16C7C` (`gameButtons`), `174B7` (info window with mouse, 124), `12C80` (`showView`: runs handlers that may unbalance the
 stack, so it stays recompiled), `162C7`, `16385` (`displayTitleText`).
 
-## Not portable as plain functions
+## Stack resets (done)
 
-`1B8D4`, `1BB45` (HQ level up), `1A32C`, `1A5C3`, `1A515`: they reset or unbalance the stack (jump back into the exploration loop
-through the saved stack pointer in ds:CE10). In a native engine these become ordinary returns to the loop.
+The three places that did `mov sp, ds:CE10; jmp 16B31` (the title's START, `1A32C`, `1BB45`) no longer reset the stack: the exploration
+is entered by `beginExploration` (mainloop.cpp), and a menu that leaves to the loop throws `RestartExploration` (`leaveRoster`,
+`leaveHeadquarters`) which `beginExploration` catches to start the loop again. No generated code jumps to 16B31 any more. Still
+recompiled because their callers are not ported: `1B8D4` (HQ level-up, ends in `leaveHeadquarters`), `1A5C3`, `1A515` (their stack
+tricks are only the pops of a return address: harmless as long as the recompiled caller runs).
 
 ## How the pieces fit
 

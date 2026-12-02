@@ -6,6 +6,7 @@
 // planes are compared. Functions that wait for input, run away, or touch the timer are skipped.
 #include "emu.h"
 #include "wasteland1/recomp_rt.h"
+#include "wasteland1/mainloop.h"
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
@@ -130,9 +131,16 @@ Result testFunction(emu::Machine &o, Machine &n, const std::string &state, const
 	const std::string why = o.callNear(entry, stepLimit);
 	if (why != "bp" && !(pollMode && why == "key")) { res.kind = Result::Skip; res.note = why; return res; }
 
+	bool restarted = false;   // the loop was restarted: the stack contents differ by construction
 	try {
 		rc::push(n, r, 0x0000);
-		rc::dispatch(n, r, entry);
+		try {
+			rc::dispatch(n, r, entry);
+		} catch (const wl::RestartExploration &) {   // a menu left through the old `mov sp, ds:CE10; jmp 16B31`: the loop starts again on the saved stack
+			restarted = true;
+			n.sys->current = &r;
+			wl::beginExploration(n, n.d16(0xCE10));
+		}
 	} catch (const rc::WaitForInput &) {
 		if (!pollMode) { res.kind = Result::Skip; res.note = "native: waits for input"; return res; }
 	} catch (const rc::Fault &f) {
@@ -146,6 +154,7 @@ Result testFunction(emu::Machine &o, Machine &n, const std::string &state, const
 	const uint32_t deadStackEnd = 0x39000u + std::max<uint16_t>(r.sp, o.cpu.sp);   // the stack below sp is dead after the return: callees leave residue there
 	auto isScratch = [&](uint32_t a) {
 		if (a >= 0x39000u && a < deadStackEnd) return true;
+		if (restarted && a >= 0x39000u && a < 0x39400u) return true;
 		if (!scratch || a < kDsLinear || a >= kDsLinear + 0x10000) return false;
 		for (const uint16_t *q = scratch; *q != 0xFFFF; q += 2)
 			if (a - kDsLinear >= q[0] && a - kDsLinear <= q[1]) return true;
