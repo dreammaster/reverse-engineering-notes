@@ -275,6 +275,13 @@ void Interface::diskMenu() {
 	static const char *kRanks[] = {"Rank Amateur", "Never Done Nothin", "Nearly Neophyte", "Daring Dabbler", "Master of None", "Master Mundane", "Puzzle Master", "Adventuring Brute",
 	                               "Dragon Wrangler", "True Believer", "Hintbook Reader"};
 	int choice = _display.popupMenu(std::vector<std::string>(kItems, kItems + 8), [&](int item) {
+		if (item == 4) {
+			bool voice = _game.state.v.voice_on != 0, text = _game.state.v.show_text_with_voice != 0;
+			if (_display.soundOptions(voice, text, false)) {
+				_game.state.v.voice_on = voice;
+				_game.state.v.show_text_with_voice = text;
+			}
+		}
 		if (item == 5) {
 			int score = (int)_game.state.v.score;
 			_display.statusBox(" You have amassed " + std::to_string(score) + " of 1000 points,\n giving you the rank of " + kRanks[std::min(10, std::max(0, score / 100))] + ".");

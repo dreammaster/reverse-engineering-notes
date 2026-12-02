@@ -14,7 +14,7 @@ using namespace Legend;
 
 static const int kTextBottom = 151, kSavedTop = 149, kSavedBottom = 196;
 
-Display::Display(const Common::GameFiles &files) : _now(0), _files(files), _game(NULL), _screen(320, 200), _picNum(-1), _compass(0), _frameDrawn(false), _mouseX(160), _mouseY(100), _paging(false), _expanded(false), _input(NULL), _convPicW(0), _convPicH(0), _convBubbleRight(0), _convMenuBottom(0), _selectedVerb(-1), _inventoryCount(0), _inventoryScroll(0), _rgnFile(-1) {
+Display::Display(const Common::GameFiles &files) : _now(0), _files(files), _game(NULL), _screen(320, 200), _volume(10), _picNum(-1), _compass(0), _frameDrawn(false), _mouseX(160), _mouseY(100), _paging(false), _expanded(false), _input(NULL), _convPicW(0), _convPicH(0), _convBubbleRight(0), _convMenuBottom(0), _selectedVerb(-1), _inventoryCount(0), _inventoryScroll(0), _rgnFile(-1) {
 	memset(_drawn, 0, sizeof(_drawn));
 }
 
@@ -414,6 +414,111 @@ bool Display::scrollInventory(int x, int y) {
 	}
 	drawInventory();
 	return true;
+}
+
+bool Display::soundOptions(bool &voiceOn, bool &textWithVoice, bool voiceAvailable) {
+	const Font &font = _ms.font1();
+	Surface saved = _screen;
+	const int x1 = 101, y1 = 31, x2 = 217, y2 = 164;
+	_ms.restoreMarble(_screen, x1, y1, x2, y2);
+	raisedBevel(_screen, x1, y1, x2, y2);
+	raisedBevel(_screen, x1 + 1, y1 + 1, x2 - 1, y2 - 1);
+	struct Button {
+		int x, y, w;
+		const char *label;
+	};
+	static const Button kButtons[6] = {{109, 38, 48, "Music"}, {109, 76, 48, "Sound"}, {109, 101, 48, "Voice"}, {109, 121, 48, "Text"}, {109, 147, 48, "Ok"}, {162, 147, 48, "Cancel"}};
+	for (int i = 0; i < 6; i++) {
+		buttonFrame(_screen, kButtons[i].x, kButtons[i].y, kButtons[i].x + kButtons[i].w - 1, kButtons[i].y + 11, true);
+		font.drawText(_screen, kButtons[i].x + (kButtons[i].w - font.textWidth(kButtons[i].label)) / 2, kButtons[i].y + 2, kButtons[i].label, 0);
+	}
+	// the volume bar: a sunken frame, a white outline, a black field with ticks, and the bar itself
+	bevelFrame(_screen, 107, 51, 207, 63);
+	bevelFrame(_screen, 108, 52, 206, 62);
+	for (int x = 109; x <= 205; x++) {
+		_screen.put(x, 53, 15);
+		_screen.put(x, 61, 15);
+	}
+	for (int y = 53; y <= 61; y++) {
+		_screen.put(109, y, 15);
+		_screen.put(205, y, 15);
+	}
+	fillArea(_screen, 110, 54, 204, 60, 0);
+	for (int x = 119; x <= 200; x += 9) {
+		_screen.put(x, 54, 15);
+		_screen.put(x, 60, 15);
+	}
+	bool musicOn = false;
+	int volume = _volume > 0 ? _volume : 10;
+	bool voice = voiceOn, text = textWithVoice;
+	auto drawVolume = [&]() {
+		fillArea(_screen, 110, 55, 110 + volume * 9, 59, musicOn && volume > 1 ? 0x42 : 0x2D);
+		fillArea(_screen, 111 + volume * 9, 55, 204, 59, 0);
+	};
+	auto drawLed = [&](int y, bool on) {
+		// sub_40FCC: the LED picture, the marble behind the word, the word in white with a black outline
+		PicImage led;
+		if (MainScreen::loadPicture(_files, on ? 0x21 : 0x22, led))
+			drawPicture(_screen, 165 + led.x, y + led.y, &led.pixels[0], led.width, led.height, (led.flags & 0x40) != 0);
+		_ms.restoreMarble(_screen, 185, y + 1, 215, y + 1 + font.lineHeight());
+		font.drawTextOutlined(_screen, 185, y + 1, on ? "On" : "Off", 15, 0);
+	};
+	drawVolume();
+	drawLed(38, musicOn);
+	drawLed(76, false);
+	drawLed(101, voice);
+	drawLed(121, text);
+	bool ok = false;
+	if (_input) {
+		for (;;) {
+			InputEvent e = _input->wait();
+			if (e.type == InputEvent::Quit)
+				break;
+			_mouseX = e.x;
+			_mouseY = e.y;
+			int button = 0;
+			if (e.type == InputEvent::Click) {
+				for (int i = 0; i < 6; i++)
+					if (e.x >= kButtons[i].x && e.x < kButtons[i].x + kButtons[i].w && e.y >= kButtons[i].y && e.y <= kButtons[i].y + 11)
+						button = i + 1;
+				if (e.x >= 109 && e.x <= 205 && e.y >= 53 && e.y <= 61 && e.x >= 0x73) {
+					int v = (e.x - 0x73) / 9 + 1;
+					if (v >= 1 && v <= 10) {
+						volume = v;
+						_volume = v;
+						drawVolume();
+					}
+				}
+			} else if (e.type == InputEvent::Key) {
+				int k = e.key >= 'a' && e.key <= 'z' ? e.key - 32 : e.key;
+				button = k == 'O' || k == 13 ? 5 : k == 27 || k == 'C' ? 6 : k == 'M' ? 1 : k == 'S' ? 2 : k == 'V' ? 3 : k == 'T' ? 4 : 0;
+			}
+			if (button == 3 && voiceAvailable) {
+				voice = !voice;
+				drawLed(101, voice);
+				if (!voice && !text) {
+					text = true;
+					drawLed(121, true);
+				}
+			} else if (button == 4 && voiceAvailable) {
+				text = !text;
+				drawLed(121, text);
+				if (!text && !voice) {
+					voice = true;
+					drawLed(101, true);
+				}
+			} else if (button == 5 || button == 6) {
+				ok = button == 5;
+				break;
+			}
+		}
+	}
+	if (ok) {
+		voiceOn = voice;
+		textWithVoice = text;
+	}
+	_screen = saved;
+	return ok;
 }
 
 void Display::statusBox(const std::string &text) {

@@ -65,6 +65,9 @@ public:
 	int popupMenu(const std::vector<std::string> &labels, const std::function<void(int)> &onChoose = nullptr);
 	/** The Status/Score box: a piece of marble over what is on the screen (the open menu) with the text in it, until a click or a key. */
 	void statusBox(const std::string &text);
+	/** The Music/Voice dialog (show_sound_options): toggles with a LED and On/Off each, the music volume bar, Ok and Cancel. Returns true if Ok was chosen. Without a sound device (the
+	 *  default) Music and Sound stay Off and Voice and Text only change when `voiceAvailable` is set. */
+	bool soundOptions(bool &voiceOn, bool &textWithVoice, bool voiceAvailable);
 	/** The compass arrow (0..9, bit i of the exit mask) under a point if it is lit, -1 otherwise. */
 	int compassAt(int x, int y) const;
 	/** A click on one of the four buttons (0 WAIT, 1 menu, 2 MAP, 3 UNDO): the original draws the button pressed and raised again, which leaves one pixel of its frame different. */
@@ -125,6 +128,7 @@ private:
 
 	std::vector<Animation> _anims;
 	unsigned _now;
+	int _volume;                         // the music volume 1..10 of the Music/Voice dialog
 	const Common::GameFiles &_files;
 	Game *_game;
 	MainScreen _ms;
