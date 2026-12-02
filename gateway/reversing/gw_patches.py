@@ -121,3 +121,16 @@ def _emit_flat(self):
 
 Emitter.emit_flat = _emit_flat
 """
+
+
+# `div r16` with dx not provably zero: the 32 bit dividend dx:ax (the quotient is 16 bits, as the processor requires)
+EXEC_DIV_OLD = """                if not signed and dx != K(0):
+                    raise Unsupported("32-bit unsigned division")
+"""
+EXEC_DIV_NEW = """                if not signed and dx != K(0):
+                    dxv = self.reg_get16(st, "dx", blk)
+                    st.regs["ax"] = ("udiv32", ax, den, dxv)
+                    st.regs["dx"] = ("umod32", ax, den, dxv)
+                    st.flags = None
+                    return
+"""

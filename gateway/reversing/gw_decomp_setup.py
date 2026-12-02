@@ -46,7 +46,7 @@ _argv = sys.argv
 sys.argv = [sys.argv[0]]
 import lift_handlers
 import gw_patches
-decomp_exec = _load_patched("decomp_exec", [(gw_patches.EXEC_REPMOV_OLD, gw_patches.EXEC_REPMOV_NEW)])
+decomp_exec = _load_patched("decomp_exec", [(gw_patches.EXEC_REPMOV_OLD, gw_patches.EXEC_REPMOV_NEW), (gw_patches.EXEC_DIV_OLD, gw_patches.EXEC_DIV_NEW)])
 
 # dead store elimination matched stack variables by name only (see gw_patches.py)
 decomp_emit = _load_patched("decomp_emit", [(gw_patches.EMIT_DEADSTORE_OLD, gw_patches.EMIT_DEADSTORE_NEW), (gw_patches.EMIT_SEGVARS_OLD, gw_patches.EMIT_SEGVARS_NEW), (gw_patches.EMIT_RENDER_OLD, gw_patches.EMIT_RENDER_NEW), ("r[0] not in (\"res\", \"in\", \"undef\")", "r[0] not in (\"in\", \"undef\")")], gw_patches.EMIT_FLAT_METHOD)
@@ -73,7 +73,30 @@ def _call(self, st, stmts, x, blk):
         st.stack.append(self.reg_get8(st, "cl", blk))
         st.stack.append(self.reg_get16(st, "dx", blk))
         st.stack.append(self.reg_get16(st, "ax", blk))
+    _note_zero_arg_callee(x)
     _orig_call(self, st, stmts, x, blk)
+
+
+_ZERO_ARG = {}
+
+
+def _zero_arg_functions():
+    """functions whose listing never touches a stack argument: a call to one of them without an `add sp` after it takes no words (the evaluator would otherwise
+    hand every pending pushed word to the callee, e.g. the `push dx / push ax` waiting for a later call around `call _rand`)"""
+    if not _ZERO_ARG:
+        text = open(lift_handlers.ASM, encoding="utf-8", errors="replace").read()
+        for m in re.finditer(r"^(\S+)\s+proc (?:near|far)[^\n]*\n(.*?)^(?:\S+)\s+endp", text, re.M | re.S):
+            body = m.group(2)
+            _ZERO_ARG[m.group(1)] = not re.search(r"arg_|\[bp\+(?:6|8|0Ah|0Ch)\]|retf\s+\d|retn\s+\d", body)
+        _ZERO_ARG[""] = False
+    return _ZERO_ARG
+
+
+def _note_zero_arg_callee(x):
+    import decomp_eval
+    tgt = decomp_eval.clean_target(x.ops[0])
+    if tgt not in decomp_eval.CALLSIG and _zero_arg_functions().get(tgt):
+        decomp_eval.CALLSIG[tgt] = {0}
 
 
 decomp_exec.Evaluator.call = _call
@@ -313,6 +336,8 @@ def _R(self, e, top=True):
         def part(x):
             return self.names.addr(x[1]) if isinstance(x, tuple) and x and x[0] == "addr" else self.R(x, False)
         return "(%s + %s)" % (part(e[1]), part(e[2]))
+    if isinstance(e, tuple) and len(e) == 4 and e[0] in ("udiv32", "umod32"):
+        return "((uint16_t)(((((uint32_t)(uint16_t)(%s)) << 16) | (uint16_t)(%s)) %s (uint16_t)(%s)))" % (self.R(e[3], False), self.R(e[1], False), "/" if e[0] == "udiv32" else "%", self.R(e[2], False))
     if isinstance(e, tuple) and len(e) == 3 and e[0] == "mulhi":        # dx after `mul r16`: the high word of the 32-bit product
         return "((((uint32_t)(uint16_t)(%s) * (uint16_t)(%s)) >> 16) & 0xFFFF)" % (self.R(e[1], False), self.R(e[2], False))
     return _orig_R(self, e, top)
