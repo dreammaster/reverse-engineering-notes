@@ -30,6 +30,10 @@ bool loadImage(const Common::Bytes &d) {
 		g_mem[at] = (byte)(v & 0xFF);
 		g_mem[at + 1] = (byte)(v >> 8);
 	}
+	// Known flattening problem: seg_D1286 (word at 0xD1286) refers to seg094 (0x4569), whose bytes are code; the number word table that sub_651B3 reads through it
+	// (27 records of word index, value, 0) is at 0x65D7C - 0x6C, so the paragraph of the table is 0x65D1.
+	g_mem[0xD1286] = 0xD1;
+	g_mem[0xD1287] = 0x65;
 	g_sp = 0x8000;     // top of the emulated stack segment (0xE0000..0xE7FFF), the heap follows at 0xE8000
 	return true;
 }
