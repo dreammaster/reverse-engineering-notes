@@ -456,7 +456,8 @@ bool Init(const wxString &/*appName*/, wxSize &surfaceSize, wxSize &renderSize, 
 	}
 
 	if (wxLog::loglevel > 1) {
-		wxLog::logexpanded(L"Engine Version: %s (Build %d from Build date: %s)", L"5.0.1", 1189, L"Feb  8 2019");
+		// (the Night of the Rabbit's executable, which this tree follows: 5.0.3, build 1192, 18 Feb 2025; Anna's Quest's build of the release is of 19 Jul 2023)
+		wxLog::logexpanded(L"Engine Version: %s (Build %d from Build date: %s)", L"5.0.3", 1192, L"Feb 18 2025");
 		wxLog::logexpanded(L"Time needed for preloading game: %ld msec", preloadTime);
 	}
 

@@ -183,5 +183,6 @@ Run in the player (SDL2, 1920 x 1080 window, `DEPONIA_SHOTS` and `DEPONIA_CLICKS
 **main menu** is drawn with its pictures and texts, **New Game** leads to the chapter select ("Start Chapter: A little Experiment"), and **Start Chapter** runs the first
 scene (Anna's house, the grandfather talking: the text, the characters, the walk areas of `Bordersystem` are built for the scene, Anna turns). No Lua error in the log.
 What was seen and not looked into: the frames of chapters II to V in the chapter select are empty (probably the locked chapters; not checked), `Failed to open soundfile ''` twice
-(a sound action with no file name), and the log line of the engine still says "5.0.1 (Build 1189 from Build date: Feb  8 2019)" because that text is the one of the tree
-this was copied from (the 5.0.3 executables say 5.0.3 / 1192). Not played beyond the first scene; the sound was not listened to.
+(a sound action with no file name). The log line of the engine said "5.0.1 (Build 1189 from Build date: Feb  8 2019)", the text of the tree
+this was copied from; it now says 5.0.3 / 1192 / "Feb 18 2025", what the Rabbit's executable passes (`tools/installer_exe.py --report`; Anna's build of the release is of 19 Jul 2023,
+so the date is the one of the build this tree follows). Not played beyond the first scene; the sound was not listened to.
