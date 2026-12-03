@@ -41,7 +41,13 @@ int main(int argc, char **argv) {
 	g_pGameControl = control;
 	TVisionaire::SetVisPlayerMode(true);
 
-	wxString file(L"data.vis");
+	// (RENDER_FILE: another file than data.vis, e.g. engine 5.3's naw.vis; GAME_PASSW the password if it is not the tree's)
+	// (DEPONIA_TRACE=<flags>: what the player's option does, 2 actions, 4 each part that is done; with RENDER_LOG=3)
+	if (getenv("DEPONIA_TRACE"))
+		g_traceFlags = atoi(getenv("DEPONIA_TRACE"));
+	if (getenv("GAME_PASSW"))
+		passw = wxString(getenv("GAME_PASSW"));
+	wxString file(getenv("RENDER_FILE") ? getenv("RENDER_FILE") : "data.vis");
 	wxString warning;
 
 	if (!control->PreLoad(file, warning, true))

@@ -23,8 +23,7 @@ The tree follows **Not Another Weekend** (5.3 / 1238, 15 Jan 2024). Where Nine N
   field 803: Weekend has one, `naw.vis`), which reads the entry of the shared table at `entryIndex` from its own file (a volume file of
   Nine Noir Lives, "VIS5" and the count -1, has no directory and is only data). `FileExists` of a compiled game is true for a name of the table too.
   `tests/vis/vis5test.cpp` covers it with a main container and a second volume, and with the real `naw.vis` (the same image through the
-  manager). **Not done:** `TGameControl::PreLoad` does not call `TComposedFileManager::Init` with the `GameContainers` list yet (the game
-  is not loaded); Nine Noir Lives' volumes were not read (its directory is: 33,010 entries in 175 containers).
+  manager). **Not done:** Nine Noir Lives' volumes were not read (its directory is: 33,010 entries in 175 containers); `PreLoad` hands `GameContainers` on (below).
 - **`BinaryLoad` reads the 5.3 stream and the schema is the 5.3 one** (read from `TVisionaire::BinaryLoad` and `TVisionaireGame::TVisionaireGame`/
   `InitWithVersion` of Weekend's executable):
   - the stream: an optional marker `0x06054AB6` before the project type (with it the Game object has an `int` last-modified stamp before its
@@ -51,6 +50,29 @@ The tree follows **Not Another Weekend** (5.3 / 1238, 15 Jan 2024). Where Nine N
   - **Not done:** the upgrade chain of `TVisionaireGame::UpdateVersion` (versions 0xC1-0xCC and what the 5.3 build adds for the current
     version: Weekend's project is already 205), the XML project reader (still 0xC0; the compiled games have no XML project) and the writing
     side (`BinarySave` writes the 5.0.x stream).
+- **`TGameControl::PreLoad` starts a compiled 5.3 game** (asm 490624-491939): the kind of file is told by its first four bytes alone (`<?xm`, `VBIN`,
+  `VIS3`, `VIS5`; 5.0.x also took the extensions vis/exe/ved), a VIS5 container's project is the entry **`game.veb`** (found by the hash of that
+  name), and the player's password `passw` is `AGAME4VISPL4`. `TComposedFileManager::GetComposedFile` returns the **main container** for an
+  entry of type 7/8 when there are no manual containers yet or the volume is not one of them (asm 573351-573370): that is how `game.veb` is read
+  before `GameContainers` (field 0x323, `naw.vis`) goes to `Init`. `tests/vis/preload53test.cpp` (`VIS5_FILE=naw.vis`) runs `PreLoad`,
+  `InitPlayerCommands` and `LoadAndInitGame` on Weekend: it loads and initializes (the "ObjectsHash.size() == Objects.size()" assertion of table 21
+  during the loading-table pass is the same one the 5.0.3 tests print).
+- **Action parts: the ifs of 5.3** (`TGAction::Execute` and `SkipToNextExecutable` of Weekend's executable, asm 48218-49100 and 43999-44200):
+  the project's actions use **else if** (an if part, any if except 0xA0, whose second integer `ActionPartAltInt2` is 1; it shares the end if of the
+  if it follows), so a chain `If .. Else If .. Else If .. End if` has one end if. 5.0.x kept a depth in the record
+  (`ActionContinueWaitForEndIfElse`) and counted the parts of a branch that was not taken one by one; 5.3 skips it at once
+  (`TGAction::skipToNextExecutable`: counts the ifs, `TTActionPart::IsIFActionPart`, and the end ifs, stops at an else or an else if of its own level
+  for an if that is false, goes on to the end if for an else or else if that is come to from a branch that was done). A part with `ActionPartDisabled`
+  (0x38D) is passed. Seen in the data: the start action `Action` (id 429) is `If script (platform is ios) .. Else If (android) .. End if`; with the
+  5.0.x depth count the whole action was skipped and no scene was ever shown. The command 171 (0xAB) is a new if (a block of the component model,
+  `__ap<id>`), 169 (0xA9; used 49 times by Weekend) and 170 (3 times) are new commands, 168 and 172 exist in the jump table: **not done**.
+  `getProperty` knows `eos_initialized` and `eos_ready` (Epic: false here).
+- **Weekend's first scene is reached** (`tests/vis/renderscene.cpp` with `RENDER_FILE=naw.vis`, `DEPONIA_TRACE=<flags>` now also works there): the start
+  action goes through the language and platform scripts, calls `Left click`, goes on to the scene `Opening_Blank` and plays the animation of
+  Animatic Vision's logo (`Animation_Animatic Vision_Final`).
+  By frame 150 it is at the **Title Screen** (the game's name, the hotel, the menu Continue / New Game / Load Game / Settings / Credits / How To Play / Quit and the
+  four social buttons are drawn). Seen: the menu texts that wrap ("New / Game") and `ObjectParticleSystem` missing from the objects that have components (not looked at yet).
+  `tests/vis/if53test.cpp` covers the ifs.
 - `tests/vis/vbin53test.cpp` reads Weekend's project: with `VIS5_FILE=naw.vis` it finds the `VBIN` entry in the container, writes it to a file
   and loads it with `TVisionaire::Load`; the numbers of records of 28 tables are the ones `tools/vbin.py` decodes (40,928 action parts, 9,559
   texts ...).

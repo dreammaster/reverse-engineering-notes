@@ -277,9 +277,11 @@ TComposedFile *TComposedFileManager::GetComposedFile(const TComposedFileInfo &in
 		return &s_gameContainer;
 	case TContainerTypeEnum::kEmbeddedInExecutable:
 	case TContainerTypeEnum::kEmbeddedInExecutableAlt:
+		// (engine 5.3, asm 573351-573370: the main container when there are no manual containers yet - the project "game.veb" is read
+		// from it before the game's own list of containers is known - or the volume is not one of them)
 		if (s_manualContainers.empty() || info.volume <= 0 ||
 		        static_cast<std::size_t>(info.volume) > s_manualContainers.size())
-			return nullptr;
+			return &s_mainContainer;
 		return &s_manualContainers[static_cast<std::size_t>(info.volume) - 1];
 	default:
 		return nullptr;

@@ -9,8 +9,9 @@
 // Execute() goes through the parts from the one that is next: a part that can be done at once is
 // done and the next one follows (in the same call, up to 10000 parts), a part that waits (for an
 // animation, for a time, for the text to be read ...) ends the call and is looked at again on the
-// next frame. The parts IF ... ELSE ... END IF are done by the depth that is kept in the record:
-// while it is above 0 the parts of a branch that is not taken are only counted. When Execute() is
+// next frame. The parts IF ... ELSE ... END IF: a branch that is not taken is skipped at once by
+// skipToNextExecutable() (engine 5.0.x kept a depth in the record and counted the parts of the
+// branch one by one; 5.3 jumps to the else, the else if or the end if that follows). When Execute() is
 // called with the skip flag (the player skips a cutscene) the effects of the parts that were
 // started are ended, and the rest of the action is done with the commands' own fast versions,
 // which also tell `t_SkipCutsceneInfo` where the cutscene ends (the scene and the character).
@@ -167,6 +168,13 @@ public:
 	static std::map<int, std::string> actionPartHook;
 
 private:
+	/** (5.3, TGAction::SkipToNextExecutable) The part that follows the one at `position` (an if that is not true, or an else that was
+	 *  come to from the branch that was done) in the if: the else or the else if (an if with the second integer 1, which shares the end
+	 *  if of the if it follows) of the same level when `toEnd` is false (`branchFound` is then true: it is done without asking
+	 *  again), else the end if of it. A disabled part is passed. The part index of the record goes up with every part passed.
+	 *  @return the position that Execute() goes on at (the parts' end when the if has no end) */
+	size_t skipToNextExecutable(const TVList &parts, size_t position, bool toEnd, bool &branchFound);
+
 	static std::vector<TGAction *> s_runningActions;
 	static std::unordered_map<int, int> s_actionIdToRunningAction;
 	static bool s_deletedActions;

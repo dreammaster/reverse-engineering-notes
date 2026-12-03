@@ -38,6 +38,8 @@ differently, and the exact comparisons of the geometry (`LineInPolygonSet`) then
 | cmd4test | the commands Autosave (saved at or after the part, loaded again, a slot above 99), IfSavegame, DeleteSavegame and GameSave |
 | cmd5test | ShowCharacter, PreloadCharacter (a character in the shown scene is left alone), and the lists of running actions (by name, by id, printed, finished) |
 | vis5test | the VIS5 container of engine 5.3 (src/vis-5.3-2024 only: `--game 5.3`): a small one made in the test and read back by path hash; with `VIS5_FILE` a real `naw.vis` or `NineNoirLives.vis` |
+| preload53test | a compiled game of engine 5.3 started the way the player does (src/vis-5.3-2024 only): `PreLoad` (VIS5 magic, project `game.veb`), `LoadAndInitGame`; needs `VIS5_FILE=naw.vis` |
+| if53test | the ifs of engine 5.3 (src/vis-5.3-2024 only): else if (second integer 1) chains with one end if, a branch skipped at once with ifs inside it, disabled parts |
 | vbin53test | the project of engine 5.3 (src/vis-5.3-2024 only): the 5.3 schema (the curve and component tables); with `VIS5_FILE=naw.vis` the `VBIN` entry is read out of the container and loaded (`Load` and `LoadDataGame`), 28 tables of Weekend's project counted against `tools/vbin.py` |
 | savemenutest | a menu scene with places for savegames: selecting by click or script, saving over (with the screenshot), reading the disk when the menu is entered, scrolling pages, deleting, loading |
 | clicktest | clicks on an object and the floor, keys (`HandleKeyEvent`, key release) |

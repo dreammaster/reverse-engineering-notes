@@ -1955,27 +1955,33 @@ bool TGameControl::PreLoad(wxString &filePath, wxString &warning, bool isEditor)
 
 	warning = wxString();
 
-	wxString ext = _gamePath.GetExt();
-	bool isContainer = ext.CmpNoCase(wxString(L"vis")) == 0 || ext.CmpNoCase(wxString(L"exe")) == 0 ||
-	                   ext.CmpNoCase(wxString(L"ved")) == 0 ||
-	                   (magic[0] == 'V' && magic[1] == 'I' && magic[2] == 'S' && magic[3] == '3');
+	// Engine 5.3 (asm lines 490885-491540): the kind of file is told by its first four bytes alone ("<?xm" an XML project, "VBIN" a binary
+	// one, "VIS3" and "VIS5" a container; 5.0.x also took the extensions vis, exe and ved for a container). The project of a VIS5
+	// container is the entry "game.veb" (found by the hash of that name); of a VIS3 one the last entry.
+	bool isVis3 = magic[0] == 'V' && magic[1] == 'I' && magic[2] == 'S' && magic[3] == '3';
+	bool isVis5 = magic[0] == 'V' && magic[1] == 'I' && magic[2] == 'S' && magic[3] == '5';
 
-	if (isContainer) {
+	if (isVis3 || isVis5) {
 		warning = passw;
 		if (!TComposedFileManager::InitMainContainer(_gamePath, warning))
 			return false;
 
-		TComposedFile *container = TComposedFileManager::GetMainContainer();
-		int numEntries = container->GetNumberOfEntries();
-		int entryIndex = (numEntries == 0) ? 0 : (numEntries - 1);
+		if (isVis5) {
+			filePath = wxString(L"game.veb");
+		} else {
+			TComposedFile *container = TComposedFileManager::GetMainContainer();
+			int numEntries = container->GetNumberOfEntries();
+			int entryIndex = (numEntries == 0) ? 0 : (numEntries - 1);
 
-		wxFileName altFile(filePath.ToStdWstring());
-		wchar_t indexText[32];
-		swprintf(indexText, 32, L"%05ld", static_cast<long>(entryIndex));
-		wxString newExt = altFile.GetExt() + wxString(L"#v#-01#") + wxString(indexText) + wxString(L"#");
-		altFile.SetExt(newExt);
-		filePath = altFile.GetFullPath();
-	} else {
+			wxFileName altFile(filePath.ToStdWstring());
+			wchar_t indexText[32];
+			swprintf(indexText, 32, L"%05ld", static_cast<long>(entryIndex));
+			wxString newExt = altFile.GetExt() + wxString(L"#v#-01#") + wxString(indexText) + wxString(L"#");
+			altFile.SetExt(newExt);
+			filePath = altFile.GetFullPath();
+		}
+	} else if ((magic[0] == '<' && magic[1] == '?' && magic[2] == 'x' && magic[3] == 'm') ||
+	           (magic[0] == 'V' && magic[1] == 'B' && magic[2] == 'I' && magic[3] == 'N')) {
 		filePath = _gamePath.GetFullPath();
 	}
 

@@ -36,6 +36,7 @@ static bool isIfCommand(int command) {
 	case 0xA0:
 	case 0xA1:
 	case 0xA3:
+	case 0xAB: // (5.3) the if of a block of the component model
 		return true;
 	default:
 		return false;
@@ -160,45 +161,65 @@ void TGAction::Execute(bool skip, t_SkipCutsceneInfo *skipInfo) {
 
 	int guard = kMaxPartsPerCall + 1;
 	bool dialogEnded = false;
+	// (5.3) a skipped branch ended at an else or an else if: that part is done as it is
+	bool branchFound = false;
 
 	while (position != parts.size()) {
 		TVisObjRef part(parts.at(position));
 		int command = part.GetInt(kActionPartCommand);
-		int depth = _active.GetInt(kActionContinueWaitForEndIfElse);
 		TGActionPartExecutor executor(*this, part, game, parts, skip, skipInfo, dialogEnded);
 
-		if (depth > 0) {
-			// inside the branch of an if that is not taken: only the ifs and their ends are counted
-			if (isIfCommand(command)) {
-				_active.SetValue(kActionContinueWaitForEndIfElse, depth + 1, TSendEventEnum::kSendEvent);
-			} else if (depth == 1) {
-				if (command == kCommandElse || command == kCommandEndIf)
-					_active.SetValue(kActionContinueWaitForEndIfElse, 0, TSendEventEnum::kSendEvent);
-			} else if (command == kCommandEndIf) {
-				_active.SetValue(kActionContinueWaitForEndIfElse, depth - 1, TSendEventEnum::kSendEvent);
-			}
-		} else {
-			// (Night of the Rabbit) a script that registered a hook for the command is asked first; true: it has done the part
-			auto hook = actionPartHook.find(command);
-			bool handled = false;
-
-			if (hook != actionPartHook.end()) {
-				static TArgument parameter;
-				static TArgument returnValue;
-
-				parameter.Set(part);
-				returnValue.SetType(TArgType::kBool);
-
-				std::vector<TArgument *> arguments = {&parameter};
-				std::vector<TArgument *> results = {&returnValue};
-
-				LuaDebugName("ObjectRenderHook"); // (the original's label for it, as it is)
-				handled = LuaExecuteFunction(hook->second, arguments, results) && returnValue.GetBool();
-			}
-
-			if (!handled)
-				executor.run(command); // (a command that it does not know goes to the plugins' functions)
+		if (part.GetBool(kActionPartDisabled)) {
+			// (5.3) a part that the editor switched off is passed
+			_active.SetValue(kActionActionPartIndex, _active.GetInt(kActionActionPartIndex) + 1, TSendEventEnum::kSendEvent);
+			position++;
+			continue;
 		}
+
+		if (!branchFound && (command == kCommandElse || (command != 0xA0 && isIfCommand(command) && part.GetInt(kActionPartAltInt2) == 1))) {
+			// an else, or an else if, that is come to from a branch that was done: the rest of the if is skipped (the end if follows)
+			bool found;
+
+			position = skipToNextExecutable(parts, position, true, found);
+			guard--;
+
+			if (guard == 0) {
+				if (wxLog::loglevel > 0) {
+					wxLog::logexpanded(L"Action \"%s\" (active id: %d, data id: %d) has executed more than 10000 action parts without a pause. Action is probably in an endless loop. Execution of action is stopped.",
+					                   _data.GetName().c_str().wc_str(), dataId(_active), dataId(_data));
+				}
+
+				_finished = true;
+				break;
+			}
+
+			continue;
+		}
+
+		branchFound = false;
+
+		// (Night of the Rabbit) a script that registered a hook for the command is asked first; true: it has done the part
+		auto hook = actionPartHook.find(command);
+		bool handled = false;
+
+		if (hook != actionPartHook.end()) {
+			static TArgument parameter;
+			static TArgument returnValue;
+
+			parameter.Set(part);
+			returnValue.SetType(TArgType::kBool);
+
+			std::vector<TArgument *> arguments = {&parameter};
+			std::vector<TArgument *> results = {&returnValue};
+
+			LuaDebugName("ObjectRenderHook"); // (the original's label for it, as it is)
+			handled = LuaExecuteFunction(hook->second, arguments, results) && returnValue.GetBool();
+		}
+
+		if (!handled)
+			executor.run(command); // (a command that it does not know goes to the plugins' functions)
+
+		branchFound = executor._branchFound;
 
 		if (executor._quit)
 			return;
@@ -246,6 +267,54 @@ void TGAction::Execute(bool skip, t_SkipCutsceneInfo *skipInfo) {
 	}
 
 	_executing = false;
+}
+
+// Confirmed (engine 5.3, TGAction::SkipToNextExecutable(TVList &, iterator &, bool &, bool &, bool), asm 43999-44200): goes on from the
+// part at `position` (the if that is not true, or the else that was come to) and counts the ifs (TTActionPart::IsIFActionPart) and the
+// end ifs; a part that is disabled (0x38D) is passed. An else (command 5), or an if with the second integer (0x24F) 1 that is not an
+// 0xA0, is the next branch of the if of the level it is at (it opens no level of its own and its end if is the one of the if it follows):
+// at the level of the if itself the skip stops there when `toEnd` is false (and says so in `branchFound`), else it goes on to the end if.
+size_t TGAction::skipToNextExecutable(const TVList &parts, size_t position, bool toEnd, bool &branchFound) {
+	int depth = 1;
+
+	branchFound = false;
+
+	auto advance = [&]() {
+		_active.SetValue(kActionActionPartIndex, _active.GetInt(kActionActionPartIndex) + 1, TSendEventEnum::kSendEvent);
+		position++;
+	};
+
+	advance();
+
+	while (position < parts.size()) {
+		TVisObjRef part(parts.at(position));
+
+		if (part.GetBool(kActionPartDisabled)) {
+			advance();
+			continue;
+		}
+
+		int command = part.GetInt(kActionPartCommand);
+		bool nextBranch = command == kCommandElse || (command != 0xA0 && isIfCommand(command) && part.GetInt(kActionPartAltInt2) == 1);
+
+		if (nextBranch) {
+			if (depth == 1 && !toEnd) {
+				branchFound = true;
+				return position;
+			}
+		} else if (isIfCommand(command)) {
+			depth++;
+		} else if (command == kCommandEndIf) {
+			if (depth == 1)
+				return position;
+
+			depth--;
+		}
+
+		advance();
+	}
+
+	return position;
 }
 
 // Confirmed (asm lines 211382-211541): every running action is executed once (not while a video is

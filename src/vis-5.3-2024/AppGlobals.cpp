@@ -58,8 +58,9 @@ std::vector<std::string> luaDrawAfterInterfaces;
 float b2xoffset = 0.0f;
 float b2yoffset = 0.0f;
 
-// (Night of the Rabbit's own: the string next to "SAVEGAMEPWD30" in its executable; Deponia 1's is ykgT6QsrRNv9XR)
-wxString passw("vBdK3x8pXRGNhg");
+// (the player's own, the string next to "SAVEGAMEPWD30" in its executable: engine 5.3 "AGAME4VISPL4", Night of the Rabbit's was
+// vBdK3x8pXRGNhg, Deponia 1's ykgT6QsrRNv9XR)
+wxString passw("AGAME4VISPL4");
 unsigned int Vflags = 0;
 wxString FirstSceneName;
 wxString VSPlayerTitle(L"Visionaire Player");

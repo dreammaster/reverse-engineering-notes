@@ -29,6 +29,8 @@ public:
 	bool _wait;
 	bool _stay;
 	bool _quit;
+	/** An if that was not true went on to an else or an else if: that part is done without being looked at as a branch that was done. */
+	bool _branchFound;
 	/** The part the loop goes on at (a command that jumps sets it; -1: not changed). */
 	int _newPosition;
 

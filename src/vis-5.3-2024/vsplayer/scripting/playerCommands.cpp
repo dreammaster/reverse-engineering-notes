@@ -1554,11 +1554,13 @@ enum {
 	kPropertyGalaxyReady = 3,
 	kPropertySystemLanguage = 4,
 	kPropertySystemLanguageCode = 5,
-	kPropertyDisplayResolution = 6
+	kPropertyDisplayResolution = 6,
+	kPropertyEpicInitialized = 7,
+	kPropertyEpicReady = 8
 };
 
 // getProperty(property): "platform" (the system: "linux" here), "steam_initialized", "galaxy_initialized" and
-// "galaxy_ready" (true or false), "system_language" (the English name of the language of the system, or "unknown"),
+// "galaxy_ready" (true or false; 5.3 also asks "eos_initialized" and "eos_ready" of Epic's store: the build has no Epic SDK and says false), "system_language" (the English name of the language of the system, or "unknown"),
 // "system_language_code", and "display_resolution" (the part of the window the game is drawn in, a rect).
 class CmdGetProperty : public TCommand {
 public:
@@ -1584,6 +1586,8 @@ bool CmdGetProperty::Do() {
 		{L"steam_initialized", kPropertySteamInitialized},
 		{L"galaxy_initialized", kPropertyGalaxyInitialized},
 		{L"galaxy_ready", kPropertyGalaxyReady},
+		{L"eos_initialized", kPropertyEpicInitialized},
+		{L"eos_ready", kPropertyEpicReady},
 		{L"system_language", kPropertySystemLanguage},
 		{L"system_language_code", kPropertySystemLanguageCode},
 		{L"display_resolution", kPropertyDisplayResolution},
@@ -1625,6 +1629,10 @@ bool CmdGetProperty::Redo() {
 		break;
 	case kPropertyGalaxyReady:
 		Result.Set(g_pGameControl->GetGameClientSDK()->GetStatus(kGameClientGalaxyReady));
+		break;
+	case kPropertyEpicInitialized:
+	case kPropertyEpicReady:
+		Result.Set(false);
 		break;
 	case kPropertySystemLanguage:
 	case kPropertySystemLanguageCode: {

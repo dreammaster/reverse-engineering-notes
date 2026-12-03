@@ -33,7 +33,7 @@ static int dataId(const TVisObjRef &ref) {
 TGActionPartExecutor::TGActionPartExecutor(TGAction &action, const TVisObjRef &part, const TVisObjRef &game,
         const TVList &parts, bool skip, t_SkipCutsceneInfo *skipInfo,
         bool &dialogEnded)
-	: _wait(false), _stay(false), _quit(false), _newPosition(-1), _action(action), _part(part), _game(game), _parts(parts),
+	: _wait(false), _stay(false), _quit(false), _branchFound(false), _newPosition(-1), _action(action), _part(part), _game(game), _parts(parts),
 	  _skip(skip), _skipInfo(skipInfo), _dialogEnded(dialogEnded) {
 }
 
@@ -72,9 +72,13 @@ void TGActionPartExecutor::logPartNotDone(const wchar_t *format) {
 	wxLog::logexpanded(format, data.GetName().c_str().wc_str(), dataId(data));
 }
 
+// (5.3) the branch is skipped at once: the loop goes on at the else, the else if or the end if (kActionActionPartIndex is moved by
+// skipToNextExecutable() as it passes the parts).
 void TGActionPartExecutor::ifFalse() {
-	_action._active.SetValue(kActionContinueWaitForEndIfElse,
-	                         _action._active.GetInt(kActionContinueWaitForEndIfElse) + 1, TSendEventEnum::kSendEvent);
+	size_t position = (size_t)_action._active.GetInt(kActionActionPartIndex);
+
+	_newPosition = (int)_action.skipToNextExecutable(_parts, position, false, _branchFound);
+	_stay = true;
 }
 
 // What each case of the switch does (Deponia_Linux.asm line 199444 on: the jump table is
@@ -453,10 +457,9 @@ void TGActionPartExecutor::cmdPluginPart(int command) {
 	LuaExecuteFunction(registered->second, "action part", arguments, results);
 }
 
-// Confirmed (asm lines 202218-202227): an else that is come to from a branch that was done: what
-// follows is skipped up to the end of the if.
+// (5.3) an else that is done as a part is one that a skipped branch went on to: the branch that follows is taken. (An else that is come to
+// from a branch that was done is dealt with by TGAction::Execute(), which skips the rest of the if: 5.0.x did it here, by ifFalse().)
 void TGActionPartExecutor::cmdElse() {
-	ifFalse();
 }
 
 // Confirmed (asm lines 202202-202217, 205966-206034, 207131-207159, 205795-205853)
