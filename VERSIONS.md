@@ -80,8 +80,27 @@ Read from `TComposedFile::InitEntries` of Not Another Weekend's executable (IDA 
   it with `TTokenStream`/`TObject` (the component classes), not with the XML parser of 5.0.x. So `extract_xml_names.py` and
   `extract_schema.py` have nothing to work from for 5.3: the schema is in the loader code.
 
-Next for 5.3: decode the VBIN (the object loader in the listing: `TObject` and the property ids), find what is hashed for a file name, and
-how the container numbers of Nine Noir's `.vis` map to `.vc`/`.vs`/`.vt`/`.vi` files.
+**The VBIN decodes (3 Dec 2026).** Correction to the above: it is not a new format. It is the binary project of 5.0.x
+(`TVisionaire::BinaryLoad`, already reconstructed in `src/vis-5.0.3-2023/datastruct/binaryProjectReader.cpp`), and the 5.3 schema is made by the same machinery (`TTypeGroup`/`TTypeData`, the kinds
+0-20 of `loadObject` unchanged). What 5.3 changes in the stream, from `BinaryLoad` of Weekend's executable:
+- the project type is preceded by the marker `0x06054AB6`; the project version is 205 (`0xCD`; 5.0.3: `0xC0`); with the marker the Game
+  object's fields are preceded by its last-modified stamp (i32, `TVisionaireObject::SetLastModified`);
+- every table's marker (`0x06054AB5` in 5.0.x) may be `0x06054AB6` too, and then an i32 follows, the table's versioned id
+  (`TTable::SetVersionedId`);
+- the limits of the schema ids are 0x3AB (5.0.3: 0x371); the schema has 46 record classes and 673 fields (5.0.3: 44, 619).
+`tools/extract_xml_names53.py <exe>` reads the 894 field names from the executable, `tools/extract_schema53.py <listing> <names> <dir>`
+makes `schema_groups.tsv` and `schema_fields.tsv` of the listing (`CreateTypeGroup` and `InitType` of each `TT<Name>` class: in 5.3
+`InitType(TTypeGroup &, int, int)`, in 5.0.x `InitType(int, int)`), and `tools/vbin.py <raw> <dir>` decodes the whole project:
+**Weekend's 19,578,349 bytes read to the last byte** (113 scenes, 159 characters, 166 buttons, 2,583 objects, 5,451 actions with 40,928
+parts, 9,559 texts in 5 languages, 107 fonts, 11 components, 15 audio busses; the Game object's resolution is 1920 x 1080). The schema
+differences from 5.0.3 (which the 5.3 tree must implement): the new classes `TTComponent` (type, data as a JSON-like string
+`{'m':'Assets/Movies/x.mkv','a':false,...}`, links, sub object) and `TTCurve` (points, type) and, in TTBlock/TTBlockContainer/TTAudioBus/
+TTButton/TTCharacter/TTInterface/TTObject/TTScene/TTParticleContainer/TTPlugin/TTGame/TTFont/TTCondition/TTDialogPart/TTActionPart, about
+50 added fields (component lists, button/dialog "value" operators, game quake/fade/framerate/multi-resolution settings, scene curves and
+test character ...) and 3 removed (`ButtonVisibility` 879 is replaced by 888, `InterfaceScale`, `InterfaceRotationCenter`).
+
+Next for 5.3: find what is hashed for a file name (the images are named in the project, e.g. `Interface/Notemap/Notemap_2024_JANUARY.webp`),
+how the container numbers of Nine Noir's `.vis` map to `.vc`/`.vs`/`.vt`/`.vi` files, then the tree itself.
 
 ## The source trees (named after the engine, not after a game)
 
