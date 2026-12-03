@@ -1,0 +1,165 @@
+wait 4
+key 0D
+wait 8
+key 0D
+wait 8
+ext 4B
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 4D
+wait 1
+ext 4D
+wait 1
+ext 4D
+wait 1
+ext 4D
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 48
+wait 1
+ext 48
+wait 1
+ext 4B
+wait 1
+ext 4B
+wait 1
+ext 4B
+wait 1
+ext 4B
+wait 1
+ext 4B
+wait 1
+ext 4B
+wait 1
+ext 4B
+wait 1
+ext 4B
+wait 1
+ext 4B
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 4D
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+waitpc 2E7B 6
+wait 1
+ext 50
+wait 2
+waitpc 2E7B 6
+wait 1
+ext 50
+wait 2
+waitpc 2E7B 6
+wait 1
+ext 50
+wait 2
+waitpc 2E7B 6
+wait 1
+moveto 152 326
+wait 1
+click l
+wait 1
+moveto 258 158
+wait 1
+click l
+wait 2
+waitpc 2E7B 6
+wait 1
+moveto 152 326
+wait 1
+click l
+wait 1
+moveto 322 160
+wait 1
+click l
+wait 2
+waitpc 2E7B 6
+wait 1
+moveto 152 326
+wait 1
+click l
+wait 1
+moveto 322 160
+wait 1
+click l
+wait 2
+waitpc 2E7B 6
+wait 1
+moveto 152 326
+wait 1
+click l
+wait 1
+moveto 258 158
+wait 1
+click l
+wait 2
+wait 3
+ext 4B
+wait 2
+moveto 194 326
+wait 1
+click l
+wait 3
+key 0D
+wait 3
+moveto 263 133
+wait 1
+click l
+wait 3
+moveto 257 160
+wait 1
+click l
+wait 3
+wait 3
+moveto 572 326
+wait 1
+click l
+wait 3
+shot spell_done
+quit
