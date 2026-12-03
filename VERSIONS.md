@@ -55,6 +55,34 @@ New facts for the tree rule (one folder per release, the year of the earliest bu
 Deponia 2 (Dec 2015): `src/vis-4.2.5-2015` is right. **5.3.x** (Weekend, Nine Noir Lives, Dude) is a release line of its own after 5.0.3 that has no tree yet; its
 three builds are 5.3 / 1238, 5.3.2 / 1243 and 5.3.5 / 1247.
 
+## Engine 5.3.x: the VIS5 container (3 Dec 2026)
+
+Read from `TComposedFile::InitEntries` of Not Another Weekend's executable (IDA listing in `build/naw53/`, not kept in git), checked on
+`naw.vis` (8,384 entries) and `NineNoirLives.vis` (33,010 entries); `python tools/vis5.py <file.vis>` reads both (`--list`, `--extract`,
+`--vbin`). The layout is documented at the top of that file. What matters for the reconstruction:
+
+- The password is not a game's: it is the global `passw` = `AGAME4VISPL4` of the player's static initialisers, and it opens Weekend and Nine
+  Noir alike (the key is the first 16 hexadecimal digits of its MD5, `485f13a285b3f109`, as in VIS3). `find_vis_password.py` is not needed.
+- The directory is `HDR`, n sorted name hashes, n records `{container, offset, size, flags}` (big endian), `END`. The names are not in
+  the container: a name is looked up by the one-at-a-time hash of its path (backslashes turned into slashes). None of the 8,634
+  file names of Weekend's project, with the extension, a project/game-folder prefix, lower or upper case, has a hash in the directory yet, so
+  the path that is hashed is something else; the entries cannot be named for now.
+- Offsets are absolute and the data is stored as it is (no compression, no encryption): WebP images (flags 8, in place of the PNG/JPEG of
+  older engines: the project has `general/webp = true`), Ogg, Matroska (WebM) movies, one font, and one `VBIN` entry.
+- Weekend keeps everything in `naw.vis` (container 1): 8,101 WebP, 267 Ogg, 14 Matroska, 1 TTF, 1 VBIN. Nine Noir Lives has 175 containers: the
+  `.vis` holds only the directory (an entry of container 1 offset 0 is the directory itself) and the data is in the files beside it:
+  `Character<n>.vc`, `Scene<n>.vs`, `Interfaces.vi`, `Lang_<language>.vt` (each starts with `VIS5` and `ffffffff`, no directory, then the data
+  one after the other) and `Video<n>.vv` (plain MP4). Flags: 8 images, 64 (8,298 entries, in the Character/Scene files) and 0 sounds/movies.
+- **The game description is no longer XML** (`.vis` of Deponia etc.): in Weekend it is the `VBIN` entry: `"VBIN"`, `0x00011004`, the unpacked size,
+  the packed size (all little endian), then a zlib stream; 19,578,349 bytes unpacked, begins with arrays of 32 bit ids and carries the
+  project's strings (the project path `C:/Users/.../Not Another Weekend.vis`, the build path `D:/visioBuilds/naw/linux/naw.vis`,
+  `#\eScenes;Scene<3c>.vs` and the names of the characters, scenes and image files; 143,000 ASCII strings, no UTF-16). The player reads
+  it with `TTokenStream`/`TObject` (the component classes), not with the XML parser of 5.0.x. So `extract_xml_names.py` and
+  `extract_schema.py` have nothing to work from for 5.3: the schema is in the loader code.
+
+Next for 5.3: decode the VBIN (the object loader in the listing: `TObject` and the property ids), find what is hashed for a file name, and
+how the container numbers of Nine Noir's `.vis` map to `.vc`/`.vs`/`.vt`/`.vi` files.
+
 ## The source trees (named after the engine, not after a game)
 
 There are over 160 games made with the engine, so `src/` is organised by engine release, **one folder per version**: `src/vis-<release>-<year>/`, with a
