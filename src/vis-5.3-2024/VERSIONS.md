@@ -94,6 +94,10 @@ The tree follows **Not Another Weekend** (5.3 / 1238, 15 Jan 2024). Where Nine N
     are all in the interface and are told apart only by this (variable 61 = the language, number 0..4): without it all five texts were drawn on top of each other. With it the cutscene shows one "Menu" and an empty counters panel, as the game means: the action that starts New Game sets variable 61 to -1 (hidden) before it switches to the scene.
     `ConditionListener` has `IsActiveWithValue` and `RegisterConditionAndValue` (`BasicEntity::RegisterCondVal`: the value is listened to as well, `kValueInt` changes
     show or hide the owner); `TMButton`, `TGInterface::SetObjectsActive`, `TGObject`, `THButton` and `THObject` use them.
+- **Played with `renderscene`** (a click every 150 frames from frame 400; the lines of the cutscene end in `<p>` and wait for a click): New Game -> the delivery cutscene ->
+  `S_Mike Room` (Mike sits on the bed, then the cursor and the interface are live). Clicking the clothes makes Mike get up and dress, the hover text "Clothes" is
+  drawn in its font, and a click on the floor of the bathroom makes him walk there (scene `S_Mike Room`, 18-32 objects drawn). No errors in the log (the
+  `table 21 not in sync` line is the original's own message).
 - `tests/vis/vbin53test.cpp` reads Weekend's project: with `VIS5_FILE=naw.vis` it finds the `VBIN` entry in the container, writes it to a file
   and loads it with `TVisionaire::Load`; the numbers of records of 28 tables are the ones `tools/vbin.py` decodes (40,928 action parts, 9,559
   texts ...).
