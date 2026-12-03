@@ -30,7 +30,7 @@ static void writeBigEndian(unsigned char *p, unsigned long value) {
 // A picture of a composed file may have the content flag "PNG header encrypted": then the eight bytes at 0x10 of the file (two
 // big endian numbers: for a WebP the size of the first chunk and the first four bytes of its data) are encrypted with the name
 // of the file (see TPictureFormat.h). They are decrypted in place.
-static void decryptHeader(TFile &file, unsigned char *at) {
+void decryptPictureHeader(TFile &file, unsigned char *at) {
 	TMemoryBuffer buffer;
 
 	buffer << (long)readBigEndian(at);
@@ -69,7 +69,7 @@ bool TPictureWebP::ReadHeader(TFile &file, int *outWidth, int *outHeight) {
 	file.ReadMem(head, 30);
 
 	if (file.IsPNGHeaderEncrypted())
-		decryptHeader(file, head + 0x10);
+		decryptPictureHeader(file, head + 0x10);
 
 	if (std::memcmp(head + 12, "VP8X", 4) == 0) {
 		*outWidth = (head[0x18] | (head[0x19] << 8) | (head[0x1A] << 16)) + 1;
@@ -103,7 +103,7 @@ bool TPictureWebP::ReadHeader(TFile &file, int *outWidth, int *outHeight) {
 	file.ReadMem(_data, _size);
 
 	if (file.IsPNGHeaderEncrypted())
-		decryptHeader(file, _data + 0x10);
+		decryptPictureHeader(file, _data + 0x10);
 
 	WebPBitstreamFeatures features;
 	VP8StatusCode status = WebPGetFeatures(_data, _size, &features);
@@ -174,7 +174,7 @@ bool TPictureWebP::ReadData(TFile &file, TPictureMEM &picture) {
 	file.ReadMem(_data, _size);
 
 	if (file.IsPNGHeaderEncrypted())
-		decryptHeader(file, _data + 0x10);
+		decryptPictureHeader(file, _data + 0x10);
 
 	WebPBitstreamFeatures features;
 	VP8StatusCode status = WebPGetFeatures(_data, _size, &features);

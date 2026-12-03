@@ -1145,11 +1145,6 @@ static int GetIndex(lua_State *state) {
 	if (lua_type(state, 1) != LUA_TSTRING)
 		return 0;
 
-	if (self->object->IsEmpty()) {
-		lua_pushstring(state, "object is empty");
-		return lua_error(state);
-	}
-
 	const char *name = lua_tolstring(state, 1, nullptr);
 	const std::uint8_t *id = self->object->GetId();
 
@@ -1163,8 +1158,25 @@ static int GetIndex(lua_State *state) {
 		return 1;
 	}
 
+	// Engine 5.3 (Nine Noir Lives, asm lines 2177840-2178170 of visplayer_nn.asm): `empty` is a boolean that works on an empty object
+	// too (the scripts test `game.CurrentObject.empty`); any other name on an empty object is the error.
+	if (std::strcmp(name, "empty") == 0) {
+		lua_pushboolean(state, self->object->IsEmpty());
+		return 1;
+	}
+
+	if (self->object->IsEmpty()) {
+		lua_pushstring(state, "error: object is empty");
+		return lua_error(state);
+	}
+
 	if (std::strcmp(name, "name") == 0) {
 		lua_pushstring(state, self->object->GetName().mb_str());
+		return 1;
+	}
+
+	if (std::strcmp(name, "order") == 0) {
+		lua_pushinteger(state, self->object->GetOrder());
 		return 1;
 	}
 
@@ -1172,6 +1184,11 @@ static int GetIndex(lua_State *state) {
 		TVisObjRef parent(self->object->GetParent());
 
 		CreateVisionaireObject(state, parent.GetObjectPointer());
+		return 1;
+	}
+
+	if (std::strcmp(name, "parentField") == 0) {
+		lua_pushinteger(state, self->object->GetParentField());
 		return 1;
 	}
 

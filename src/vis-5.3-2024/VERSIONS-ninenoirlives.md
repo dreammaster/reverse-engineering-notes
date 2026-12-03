@@ -29,7 +29,7 @@ Looked at on 19 Nov 2026. Folder: `D:\Games\ScummVM\Dev\games\Visionnaire\NineNo
   (0xCF)** (Weekend 205 / 0xCD), 15,989,433 bytes unpacked; `tools/vbin.py <raw> build/nn53/manifest` reads it to the last byte (53 characters, 141 scenes, 579 buttons,
   1,734 objects, 5,517 actions with 36,076 parts, 13,300 texts, 153 audio busses, 2 components). The other containers are the files beside the `.vis` (`Character###.vc`,
   `Scene###.vs`, `Video###.vv`, `Interfaces.vi`, `Lang_English.vt`; each begins with `VIS5` too); the number of the container of an entry in the main directory (52, 178, 227...)
-  is not the number in the file's name: **how the numbers map to the files is not known yet** (the project's own list, `GameContainers`?).
+  is not the number in the file's name: the number is the index + 1 in the project's own `GameContainers` string list (227 entries; 52 = `Lang_English.vt`, 53-177 `Scene###.vs`, 178-223 `Character###.vc`, 226 `Interfaces.vi`, 227 = `NineNoirLives.vis`).
 - **The schema differs from Weekend's by 12 fields, all added** (the other 673 are identical, with the same version ranges): version 206: `AnimationMirrorCopied` 0x3AC,
   `CharacterWaySystem` 0x3AD (savegame only, out in 206), `CharacterScaleX/Y` 0x3AE/0x3AF (savegame, from 206), `CharacterSnoopAnimation` 0x3B0 (link to table 9),
   `CharacterSnoopAnimationOffsetPos` 0x3B1, `CharacterRandomAnimationDisabled` 0x3B2, `FontShadowColor` 0x3B3, `ActionDisabled` 0x3B4, `ActionAreaDisabled` 0x3B5; version 207:
@@ -42,6 +42,11 @@ Looked at on 19 Nov 2026. Folder: `D:\Games\ScummVM\Dev\games\Visionnaire\NineNo
   of `tools/vbin.py`); `VIS5_FILE=naw.vis` still loads Weekend's (version 205).
 - Not looked at yet: the 5.3.2 changes in the player's functions (`symdiff`), `AnimationMirrorCopied` (what the mirror step of `UpdateVersion` does with it), and the log line
   `table 37 not in sync, recreating index` that the load of this project prints 27 times (the audio busses: duplicate ids?).
+
+## Played with the 5.3 player (3 Dec 2026)
+- `renderscene` of the 5.3 tree opens `NineNoirLives.vis` as it is (`RENDER_FILE`): the splash scene `000_Main_Splash_Screen_logo`, then `000_Main_Menu` (172 objects drawn, the title, the five menu items, the hover marker), a click on New Game opens the interface "Choose Your Experience" (a Lua script sets `InterfaceVisible`), Normal Mode starts the game in scene `1_Tiki_Bar`, which draws (the cat, the bar, the notebook and settings icons).
+- **The pictures are PNG** (not WebP as Weekend's): `TPicturePNG.cpp` reads them without libpng (chunks, the zlib stream by `zlibShim.h`, the five filters, every colour type and depth to RGBA; the flag `IsPNGHeaderEncrypted` of the composed file scrambles the width and height at 0x10 of the file, undone by the same `decryptPictureHeader` as the WebP reader's). Interlaced PNGs are not read (none met yet). `Write` (screenshots) is not reconstructed.
+- 5.3.2's Lua `__index` of the objects (asm 2177840-2178170): the names in the order `id`, `tableId`, `empty` (a boolean, works on an empty object: the scripts test `game.CurrentObject.empty`), then any other name on an empty object is the error `error: object is empty`, then `name`, `order`, `parent`, `parentField`, then the fields. The 5.0 code only knew `id`, `tableId`, `name`, `parent`, and the error of an empty object came first.
 
 ## Next steps
 1. IDA listing of `visplayer` (`build/nnl/…`), then the VIS5 reader (directory, key, the partly scrambled entries) so the data can be listed.

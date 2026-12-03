@@ -69,20 +69,41 @@ public:
 	}
 };
 
-class TPicturePNG : public TPictureFormatStub {
+/** PNG (TPicturePNG.cpp). The original wraps libpng; this reader is its own (no libpng is linked): the five colour types, bit depths 1 to
+ *  16, the transparency chunk, not interlaced pictures. The pixels come out as RGBA with 8 bits to a channel, as the original's. Engine
+ *  5.3.2's Nine Noir Lives has PNG for most of its pictures (Weekend has WebP). */
+class TPicturePNG : public TPictureFormat {
 public:
-	TPicturePNG() {
-		_format = 3;
-	}
+	TPicturePNG();
+	~TPicturePNG() override;
 
 	/** The PNG colour type of the header that was read (6: RGBA). */
 	int GetColorType() const {
 		return _colorType;
 	}
 
+	bool ReadHeader(TFile &file, int *outWidth, int *outHeight) override;
+	bool ReadHeader(char *data, unsigned long size, int *outWidth, int *outHeight) override;
+	bool ReadData(TFile &file, TPictureMEM &picture) override;
+	bool ReadData(TPictureMEM &picture) override;
+	bool Write(const wxFileName &file, TPictureMEM &picture, int width, int height, int bytesPerPixel, bool flag) override;
+
 private:
+	bool parse(const unsigned char *data, unsigned long size, int *outWidth, int *outHeight);
+	bool decode(TPictureMEM &picture);
+
 	int _colorType = 0;
+	int _bitDepth = 0;
+	int _width = 0;
+	int _height = 0;
+	int _interlace = 0;
+	unsigned char *_data = nullptr;   // the file's bytes (the memory form keeps them between the header and the pixels)
+	unsigned long _size = 0;
 };
+
+/** The eight bytes at 0x10 of a picture file of a composed file with the flag "PNG header encrypted" (see the top of this file), decrypted
+ *  in place with the name of the file. */
+void decryptPictureHeader(TFile &file, unsigned char *at);
 
 /** WebP, read and written with libwebp (third_party/libwebp, TPictureWebP.cpp). Layout of the original: the format code
  *  (+0x08, 5), the size of the data (+0x0C), the picture's size (+0x10, +0x14) and the file data that was read (+0x18). */
