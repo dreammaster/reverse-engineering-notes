@@ -256,7 +256,7 @@ class Machine16 {
 public:
 	enum {
 		kSegData = 0x1D60,      ///< the program's data segment (also what the original's CS-relative data accesses mean)
-		kSegCtx = 0x2000,       ///< the video driver's context block
+		kSegCtx = 0x0D7F,       ///< the video driver's context block (the original's ES: programs keep it in their data, and PROG4's map view reads such words as cells beyond its window)
 		kSegStack = 0x3000,
 		kSegPsp = 0x3100,
 		kSegParentPsp = 0x3200,

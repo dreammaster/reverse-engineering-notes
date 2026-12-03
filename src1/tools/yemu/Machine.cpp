@@ -722,7 +722,7 @@ void Machine::deliverStep(const ScriptStep &st) {
 		_waitLimit = st.b > 0 ? cpu.instructions + (uint64_t)st.b * kInstrPerSecond : 0;
 		break;
 	case ScriptStep::Peek: { // a = paragraph offset of the program's data segment in its image, b = offset in it, c = length
-		const uint16_t seg = st.a == 0x7FFF ? ctxSegment : (uint16_t)(currentPsp + 0x10 + st.a);   // paragraph 7FFF: the video context block (ES of the programs)
+		const uint16_t seg = st.a == 0x7FFF ? ctxSegment : st.a == 0x7FFE ? cpu.rw(ctxSegment, 2) : (uint16_t)(currentPsp + 0x10 + st.a);   // paragraph 7FFF: the video context block (ES of the programs), 7FFE: the tile store's slot table (segment at ES:2)
 		printf("peek %s:", st.name.c_str());
 		for (int i = 0; i < st.c; i++)
 			printf(" %02X", cpu.rb(seg, (uint16_t)(st.b + i)));
@@ -1098,6 +1098,12 @@ void Machine::int21() {
 		const int sft = jftLookup(cpu.r[BX]);
 		if (sft < 0) { dosError(6); break; }
 		if (_sft[sft].console || !_sft[sft].f) { cpu.r[AX] = 0; setCarry(false); break; }
+		if (getenv("YENDOR1_DOSLOG") && getenv("YEMU_DOSSTACK")) {
+			fprintf(stderr, "dos stack");
+			for (int i = 0; i < 24; i++)
+				fprintf(stderr, " %04X", (unsigned)cpu.rw(cpu.s[SS], (uint16_t)(cpu.r[SP] + 2 * i)));
+			fprintf(stderr, "\n");
+		}
 		if (getenv("YENDOR1_DOSLOG"))
 			fprintf(stderr, "dos read at %ld len %u\n", ftell(_sft[sft].f), (unsigned)cpu.r[CX]);
 		std::vector<uint8_t> buf(cpu.r[CX]);
@@ -1147,6 +1153,8 @@ void Machine::int21() {
 		const int sft = jftLookup(cpu.r[BX]);
 		if (sft < 0 || !_sft[sft].f) { dosError(6); break; }
 		const long off = (long)(((uint32_t)cpu.r[CX] << 16) | cpu.r[DX]);
+		if (getenv("YENDOR1_DOSLOG"))
+			fprintf(stderr, "dos seek %u cx=%04X dx=%04X\n", (unsigned)al, (unsigned)cpu.r[CX], (unsigned)cpu.r[DX]);
 		fseek(_sft[sft].f, off, al == 0 ? SEEK_SET : (al == 1 ? SEEK_CUR : SEEK_END));
 		const long pos = ftell(_sft[sft].f);
 		cpu.r[DX] = (uint16_t)((uint32_t)pos >> 16);

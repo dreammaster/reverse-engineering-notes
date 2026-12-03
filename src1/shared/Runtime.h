@@ -135,6 +135,8 @@ public:
 	std::vector<byte> tileStoreBlocks[3];
 	byte tileStoreCtx[8];
 	bool tileStoreReady;
+	/** Build the store in its start state (the constructor does it). */
+	void initTileStore();
 
 	/** The game directory (FILE0n.16 etc.). */
 	bool openGameFiles(const char *gameDir);

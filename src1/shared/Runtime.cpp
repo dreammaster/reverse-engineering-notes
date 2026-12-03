@@ -60,6 +60,35 @@ Runtime::Runtime(Vid::Video &v, System &s) : video(v), system(s), _palLoaded(fal
 	memset(ctxShared, 0, sizeof(ctxShared));
 	memset(tileStoreCtx, 0, sizeof(tileStoreCtx));
 	tileStoreReady = false;
+	initTileStore();
+}
+
+// The driver's tile store as it stands before any program has run: the slot table (200 slots of flag, file, tile index, buffer segment) in
+// block 0 and the slots' 512-byte buffers in blocks 1 and 2 (128 slots each); Machine16 maps the blocks at 4000h, 5000h and 6000h. Every
+// slot starts unused (flag 0, file FFh, index FFFFh) and ES:6 (the slot to try first) is 0. The hand-written ports draw through drawTile,
+// which keeps the store in the state the original's tileOp leaves it in, so that the first translated program finds the same cache.
+void Runtime::initTileStore() {
+	const unsigned slots = 200, perBlock = 128;
+	const unsigned firstBlock = 0x4000, step = 0x1000;
+	tileStoreBlocks[0].assign(slots * 6, 0);
+	tileStoreBlocks[1].assign(perBlock * 512, 0);
+	tileStoreBlocks[2].assign((slots - perBlock) * 512, 0);
+	for (unsigned i = 0; i < slots; i++) {
+		byte *e = &tileStoreBlocks[0][i * 6];
+		const uint16 seg = (uint16)(firstBlock + (1 + i / perBlock) * step + (i % perBlock) * 32);
+		e[0] = 0;
+		e[1] = 0xFF;
+		e[2] = e[3] = 0xFF;
+		e[4] = (byte)seg;
+		e[5] = (byte)(seg >> 8);
+	}
+	video.ctx.tileSlots = (uint16)slots;
+	tileStoreCtx[0] = (byte)firstBlock;
+	tileStoreCtx[1] = (byte)(firstBlock >> 8);
+	tileStoreCtx[2] = (byte)(firstBlock + step);
+	tileStoreCtx[3] = (byte)((firstBlock + step) >> 8);
+	tileStoreCtx[4] = tileStoreCtx[5] = 0;
+	tileStoreReady = true;
 }
 
 bool Runtime::openGameFiles(const char *gameDir) {
@@ -195,26 +224,70 @@ void Runtime::delayTicks(uint16 n) {
 	}
 }
 
-// tileOp AL=1: draw a 32x32 tile with putImage (rows 32, 4 bytes wide, mask FFh). The caller's image pointer is preserved, and a
-// pending mouse movement is flushed with vidMouseRefresh afterwards, as the original's tileOp epilogue does.
+// tileOp AL=1: draw a 32x32 tile with putImage (rows 32, 4 bytes wide, mask FFh) through the driver's tile cache, as the original's tileOp
+// does (tileLookup / tileLoad): a tile already in a slot is drawn from the slot's buffer; otherwise the next free slot from ES:6 on takes
+// it (a slot is free when its flag byte is <= 0 as a signed byte) and its record is read into the buffer. What the cache holds is what the
+// next program (PROG4 above all) finds, and whether a tile it asks for is there decides what it draws first. The caller's image pointer is
+// preserved, and a pending mouse movement is flushed with vidMouseRefresh afterwards, as the original's tileOp epilogue does.
 bool Runtime::drawTile(byte file, uint16 index) {
 	byte batpic[Data::kTileBytes];
 	const byte *raw = 0;
 	if (file == kBatpicFile) {
-		if (!readBatpic(index, batpic))
-			return false;
-		raw = batpic;
+		if (readBatpic(index, batpic))
+			raw = batpic;
 	} else if (file < Data::kTileFileCount) {
 		raw = tiles[file].raw(index);
 	}
-	if (!raw)
+	const unsigned slots = video.ctx.tileSlots;
+	byte *table = tileStoreBlocks[0].empty() ? 0 : &tileStoreBlocks[0][0];
+	const byte *shown = raw;
+	if (table && slots * 6 <= tileStoreBlocks[0].size()) {
+		int slot = -1;
+		for (unsigned i = 0; i < slots; i++) {
+			const byte *e = table + i * 6;
+			if (e[1] == file && (uint16)(e[2] | (e[3] << 8)) == index) {
+				slot = (int)i;
+				break;
+			}
+		}
+		if (slot < 0) {                                   // a miss: pick the victim slot, then load
+			const unsigned last = slots * 6 - 6;
+			unsigned si = (unsigned)(tileStoreCtx[4] | (tileStoreCtx[5] << 8));
+			for (unsigned n = 0; n < slots; n++) {
+				if ((signed char)table[si] <= 0) {
+					slot = (int)(si / 6);
+					break;
+				}
+				si += 6;
+				if (si > last)
+					si = 0;
+			}
+			if (slot < 0)
+				return false;                             // every slot is locked
+			unsigned next = si + 6;
+			if (next > last)
+				next = 0;
+			tileStoreCtx[4] = (byte)next;
+			tileStoreCtx[5] = (byte)(next >> 8);
+			if (!raw)
+				return false;
+			byte *e = table + slot * 6;
+			e[0] = 0;
+			e[1] = file;
+			e[2] = (byte)index;
+			e[3] = (byte)(index >> 8);
+			memcpy(&tileStoreBlocks[1 + slot / 128][(slot % 128) * Data::kTileBytes], raw, Data::kTileBytes);
+		}
+		shown = &tileStoreBlocks[1 + slot / 128][(slot % 128) * Data::kTileBytes];
+	}
+	if (!shown)
 		return false;
 	Vid::Context &c = video.ctx;
 	const Vid::ImagePtr saved = c.image;
 	c.imgRows = 0x20;
 	c.imgBytes = 4;
 	c.imgMask = 0xFF;
-	c.image.set(const_cast<byte *>(raw), Data::kTileBytes, 0);
+	c.image.set(const_cast<byte *>(shown), Data::kTileBytes, 0);
 	vid(0x0A);
 	c.image = saved;
 	if (c.mouseFlags & 0x80)
