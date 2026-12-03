@@ -1,6 +1,6 @@
 # Deponia 2: versions of the engine and of the game
 
-This folder holds notes only: the sources of the reconstruction are in `src/vis-5.0.1-2019/` (the Deponia 1 Linux build). What
+This folder holds notes only: the sources of the reconstruction are in `src/vis-5.0.1-2017/` (the Deponia 1 Linux build). What
 makes the other builds different is collected in [`/VERSIONS.md`](../../VERSIONS.md); this file has the details of Deponia 2.
 
 ## Deponia 2 Linux (GOG installer, unpacked)
@@ -40,7 +40,7 @@ Done with `tools/` and the tests of `tests/vis`, run from the game folder (the e
 there: delete it afterwards).
 
 - Without the password `data.vis` is refused: "Invalid header" (the directory does not decrypt to `HDR`).
-- With the password (`GAME_PASSW=aqy4rnsmsd8jTw tests/vis/realdatatest.exe`, or `vis-5.0.1-2019_sdl.exe -w -p aqy4rnsmsd8jTw
+- With the password (`GAME_PASSW=aqy4rnsmsd8jTw tests/vis/realdatatest.exe`, or `vis-5.0.1-2017_sdl.exe -w -p aqy4rnsmsd8jTw
   data.vis`): the game data loads as "Deponia 2", window 1920x1080, the images and sounds of the scenes load, and the
   SDL2 player shows the language select. Nothing past it has been tried.
 - `realdatatest` reports "freetype: 0 fonts made" and a failure of its `made >= 12` check: Deponia 2 has no TrueType

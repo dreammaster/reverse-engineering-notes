@@ -9,9 +9,9 @@
 #
 # SDL=1 builds the standalone player with the real SDL2 (third_party/SDL2, -DUSE_REAL_SDL) into build/<engine>-sdl/ and src/<engine>/<engine>_sdl.exe.
 #
-# Usage: tools/build.sh <engine> [g++ path] [extra g++ args...]   (the name of the tree, or a part of it that makes one: 5.0.3, 5.0.1-2019)
-#   tools/build.sh 5.0.1-2019
-#   tools/build.sh 5.0.1-2019 /c/mingw32/bin/g++.exe
+# Usage: tools/build.sh <engine> [g++ path] [extra g++ args...]   (the name of the tree, or a part of it that makes one: 5.0.3, 5.0.1-2017)
+#   tools/build.sh 5.0.1-2017
+#   tools/build.sh 5.0.1-2017 /c/mingw32/bin/g++.exe
 set -euo pipefail
 
 game="${1:?usage: build.sh <engine> [g++ path] [extra args...]}"

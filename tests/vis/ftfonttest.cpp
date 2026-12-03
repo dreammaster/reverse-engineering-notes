@@ -45,12 +45,13 @@ static std::vector<RecordingGraphics::Drawn> render(TFreetypeFont &font, float x
 }
 
 // The TrueType font of the game data (the one that has a font file first), the letter spacing and the heights of the glyphs, as
-// Deponia 4 does them (src/vis-5.0.1-2017): the advance of a space has the letter spacing in it (the first time it is asked for, after the
+// the 2017 build (Deponia 4) does them (g_engineBuild): the advance of a space has the letter spacing in it (the first time it is asked for, after the
 // spacing was set), the pen moves by the advance and the spacing again, and the top of a line is the highest glyph made so far
 // until the height is locked. Run from the game directory with GAME_PASSW set to its password (tests/vis/README.md).
 int main() {
 	setvbuf(stdout, nullptr, _IONBF, 0);
 	wxLog::loglevel = 0;
+	g_engineBuild = EngineBuild::k2017;   // the text path of the 2017 build (Deponia 4): no shaping, the line top follows the highest glyph
 
 	recorder = new RecordingGraphics();
 	graphics = recorder;

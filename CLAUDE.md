@@ -1,16 +1,21 @@
 # Versions of the engine and of the games
 
-The engine was shipped in many builds (per game, per platform, per patch) and `src/vis-5.0.1-2019/` reconstructs one of them.
-The source trees under `src/` are named after the **engine** they reconstruct, `src/vis-<release>-<year of the build>`
-(the release is the one of the string "Engine Version: %s (Build %d from Build date: %s)", the year that of the build date;
-`python tools/vis_engines.py` lists them and the tools accept a short name such as `5.0.3`), not after a game that happens to
-use it: there are over 160 games made with the engine. Each tree has a `README.md` that says which release, build number,
-project format version and games it is. What is known about the other builds, and where they differ, is tracked in
-`VERSIONS.md` (the matrix and how to look at a new build) and in the `VERSIONS.md` of each tree (the details; the games of the
-tree have their own sections, or files such as `VERSIONS-deponia2.md`). Add what you find there, with how you know it
-(executable, data, or a run of the reconstruction), whenever another build is looked at. A new engine build gets a new tree,
-named after its release and year; two builds of one release can differ (Deponia 1 and Deponia 4 are both 5.0.1, build 1189,
-built in 2019 and 2017, and their code is not the same).
+The engine was shipped in many builds (per game, per platform, per patch) and `src/vis-5.0.1-2017/` reconstructs two of them (Deponia 1's, built
+in 2019, and Deponia 4's, built in 2017). The source trees under `src/` are named after the **engine** they reconstruct, `src/vis-<release>-<year>`
+(the release is the one of the string "Engine Version: %s (Build %d from Build date: %s)"), not after a game that happens to use it: there are over
+160 games made with the engine. `python tools/vis_engines.py` lists them and the tools accept a short name such as `5.0.3`. Each tree has a
+`README.md` that says which release, build number, project format version and games it is.
+
+**There is one folder per version (release), never one per build or per game.** The year in its name is the earliest year of a build of any game
+known to use that release (a later patch or platform build of the same release is not a new tree: 5.0.1 is `vis-5.0.1-2017` although Deponia 1's build
+is of 2019, because Deponia 4's is of 2017). When two builds of one release differ, the code stays one: it follows the build of the game that is
+played furthest (the default) and the places where another build differs test `g_engineBuild` (`AppGlobals.h`, `EngineBuild`, chosen from the name of
+the game in `selectEngineBuild()`, overridden by `VIS_ENGINE_BUILD`), with the difference noted in the tree's `VERSIONS.md` and `MERGE.md`. A new
+release gets a new tree, named after its release and that year.
+
+What is known about the other builds, and where they differ, is tracked in `VERSIONS.md` (the matrix and how to look at a new build) and in the
+`VERSIONS.md` of each tree (the details; the games of the tree have their own sections, or files such as `VERSIONS-deponia2.md`). Add what you
+find there, with how you know it (executable, data, or a run of the reconstruction), whenever another build is looked at.
 
 # Code style: ScummVM conventions
 

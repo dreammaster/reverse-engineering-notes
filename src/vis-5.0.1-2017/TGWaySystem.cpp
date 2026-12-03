@@ -122,8 +122,8 @@ bool TGWaySystem::GetNextPosition(wxRealPoint &position, int *angle, float speed
 		target = _path[_pathIndex];
 
 	// the target has been reached exactly: on to the next point of the way, and the direction of that leg is worked out (the
-	// original does it on this path whatever the flag says; with the flag alone a character kept the direction of the first leg
-	// of a way along several points)
+	// original does it on this path whatever the flag says, asm 586618-586670; with the flag alone a character kept the direction
+	// of the first leg of a way along several points)
 	bool legStarts = false;
 
 	if ((int)position.x == target.x && (int)position.y == target.y) {

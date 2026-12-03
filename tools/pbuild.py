@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Parallel, incremental build of one game's reconstructed sources (what tools/build.sh does one file at
 a time). Objects and dependency files go to build/<game>-<bits>/ (ignored by git).
-Usage: tools/pbuild.py [game] [-32] [-r]    e.g. tools/pbuild.py 5.0.1-2019 -32 -r
+Usage: tools/pbuild.py [game] [-32] [-r]    e.g. tools/pbuild.py 5.0.1-2017 -32 -r
   -32  build with the 32-bit MinGW (C:\\mingw32); default is C:\\mingw64
   -r   run the program afterwards (the smoke test: it must exit with 0, or -1 = Init failed: there is no game file)"""
 import os

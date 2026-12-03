@@ -17,6 +17,18 @@ class TMasterControl;
 extern SDL_Window *VSPlayerWindow;
 extern SDL_GLContext VSPlayerContext;
 
+/** The two builds of engine 5.0.1 that this tree reconstructs (VERSIONS.md has the evidence). The code is the same but for a few
+ *  places, which test g_engineBuild: the text path (HarfBuzz shaping, the cache of the glyphs, the height of the lines), and the
+ *  tools of the 2017 build's shaders and camera that Deponia 1 does not use. */
+enum class EngineBuild {
+	k2019,   ///< 8 Feb 2019, -O2: Deponia 1 (the default, and the build of every game that is not known)
+	k2017    ///< 6 Sep 2017, -O0: Deponia 4 (Doomsday)
+};
+
+/** The build whose behaviour is followed. Chosen when the game's data is loaded (selectEngineBuild() in AppFunctions.cpp, by the
+ *  name of the game; the environment variable VIS_ENGINE_BUILD=2017 or 2019 overrides it). */
+extern EngineBuild g_engineBuild;
+
 extern wxString strAppName;
 extern wxSize surfaceSize;
 extern wxSize renderSize;

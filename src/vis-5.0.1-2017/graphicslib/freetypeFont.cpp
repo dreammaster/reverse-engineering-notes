@@ -8,6 +8,7 @@
 
 #include "TComposedFileManager.h"
 #include "TMemoryBuffer.h"
+#include "AppGlobals.h"
 #include "TSpriteHandle.h"
 #include "baselib/file.h"
 #include "graphicslib/graphics.h"
@@ -16,6 +17,9 @@
 #include FT_FREETYPE_H
 #include FT_GLYPH_H
 #include FT_STROKER_H
+
+#include <hb-ft.h>
+#include <hb.h>
 
 // The font files that are in use, by path (the original's font_cache: a file is read once for all the fonts that name it).
 struct TFreetypeFont::FontFile {
@@ -46,11 +50,14 @@ static unsigned decodeUtf8(const std::string &text, size_t &pos) {
 	return code;
 }
 
-TFreetypeFont::TFreetypeFont() {
+TFreetypeFont::TFreetypeFont() : _shaping(g_engineBuild == EngineBuild::k2019) {
 }
 
 TFreetypeFont::~TFreetypeFont() {
 	clear();
+
+	if (_shaper)
+		hb_font_destroy(_shaper);
 
 	if (_face)
 		FT_Done_Face(_face);
@@ -135,6 +142,11 @@ bool TFreetypeFont::CreateFont(const wxString &path, float size, int color, bool
 
 	_maxBearingY = 0;
 
+	if (_shaper) {
+		hb_font_destroy(_shaper);
+		_shaper = nullptr;
+	}
+
 	if (_face) {
 		FT_Done_Face(_face);
 		_face = nullptr;
@@ -163,10 +175,15 @@ bool TFreetypeFont::CreateFont(const wxString &path, float size, int color, bool
 	_shadowX = shadowOffset.x;
 	_shadowY = shadowOffset.y;
 	_letterSpacing = 0;
+	_spacingFlag = false;
 	_heightLocked = false;
 	_size = static_cast<int>(size);
 
 	FT_Set_Char_Size(_face, 0, static_cast<FT_F26Dot6>(size * 64.0f), 0, 0);
+
+	if (_shaping)
+		_shaper = hb_ft_font_create(_face, nullptr);
+
 	_lineHeight = _size;
 	return true;
 }
@@ -205,19 +222,22 @@ static TSpriteHandle *makeSprite(const FT_Bitmap &bitmap) {
 	return sprite;
 }
 
-// Deponia 4 (CreateChar in Deponia4_Linux.asm): the glyph of a character is loaded (without a bitmap when there
+// Confirmed in the structure (asm lines 1583131-1584092, CreateCharIndex): the glyph is loaded (without a bitmap when there
 // is an outline: that is then stroked and drawn as a second bitmap), rendered, its metrics noted (the advance in whole
-// pixels, how far the bitmap is from the pen) and the highest it reaches above the baseline kept, unless the height is locked.
-// The glyphs are kept by the character (Deponia 1 keeps them by the index of the glyph, which its shaping gives).
-TFreetypeFont::Character *TFreetypeFont::glyph(unsigned int code) {
-	auto found = _glyphs.find(code);
+// pixels, how far the bitmap is from the pen) and the highest it reaches above the baseline kept.
+// 2017 build (CreateChar): the glyphs are kept by the character (`index` is the character, FT_Load_Char), and the highest glyph is not
+// kept when the height is locked (LockHeight(): only the fonts of the editor's GUI).
+TFreetypeFont::Character *TFreetypeFont::glyph(unsigned int index) {
+	auto found = _glyphs.find(index);
 
 	if (found != _glyphs.end())
 		return &found->second;
 
-	Character &made = _glyphs[code];
+	Character &made = _glyphs[index];
 
-	if (FT_Load_Char(_face, code, _border ? FT_LOAD_NO_BITMAP : FT_LOAD_RENDER) != 0)
+	FT_Int32 flags = _border ? FT_LOAD_NO_BITMAP : FT_LOAD_RENDER;
+
+	if ((_shaping ? FT_Load_Glyph(_face, index, flags) : FT_Load_Char(_face, index, flags)) != 0)
 		return &made;
 
 	FT_GlyphSlot slot = _face->glyph;
@@ -291,7 +311,7 @@ TFreetypeFont::Character *TFreetypeFont::GetChar(unsigned int code) {
 		return &_tab;
 	}
 
-	return glyph(code);
+	return glyph(_shaping ? FT_Get_Char_Index(_face, code) : code);
 }
 
 // Confirmed (asm lines 1584830-1584976): the width of the longest line; each character is its width and the letter spacing;
@@ -313,7 +333,7 @@ int TFreetypeFont::StringLength(const std::string &utf8) {
 			widest = std::max(widest, line);
 			line = 0;
 			line += character->_advance + _letterSpacing;
-		} else if (code == 0x20 && character->_advance == 0) {
+		} else if (code == 0x20 && (_shaping || character->_advance == 0)) {
 			line = static_cast<int>(static_cast<double>(line) + (static_cast<double>(_size) / 4.2 + _letterSpacing));
 		} else {
 			line += character->_advance + _letterSpacing;
@@ -327,25 +347,147 @@ int TFreetypeFont::StringLength(const std::string &utf8) {
 void TFreetypeFont::CheckFillRate() {
 }
 
-// Deponia 4 (RenderString_i of Deponia4_Linux.asm): the string is read one character at a time (decode_utf8_next_char) and each is
-// put after the one before: its glyph from GetChar(), the pen moved by the advance of the glyph and the letter spacing (a space
-// and a tab by their advance, which is the size divided by 4.2 with the spacing in it, and the spacing again). There is no shaping:
-// no runs of one script, no direction, no ligatures. The top of the line is `y` and the baseline `_maxBearingY` below it. A shadow
-// (the glyphs moved by the shadow offset, times the scale) is drawn first, then the outline in its colour and then the glyphs. The
-// original draws quads of the glyph textures in a batch; here each glyph is drawn by the backend. A line break goes down by the
-// line height.
-void TFreetypeFont::RenderString(float x, float y, const std::string &utf8, float scale, int firstLetter, int lastLetter,
-                                 GLCharBuffer * /*buffer*/, bool /*flag*/) {
-	if (!_valid || !graphics || utf8.empty())
-		return;
+/** A run of the text of one script (the original's IItem, made by itemize(): asm 1585986). */
+struct Run {
+	size_t begin;
+	size_t end;
+	hb_script_t script;
+	hb_direction_t direction;
+};
 
-	struct Placed {
-		Character *character;
-		float x;
-		float y;
-	};
+/** The text cut into runs: a character of no script of its own (a space, a digit, a mark) goes with the run before it (or the one
+ *  after it at the start of the line); the direction of a run is that of its script. */
+static std::vector<Run> itemize(const std::vector<unsigned> &codes) {
+	hb_unicode_funcs_t *unicode = hb_unicode_funcs_get_default();
+	std::vector<hb_script_t> scripts(codes.size());
+	hb_script_t last = HB_SCRIPT_INVALID;
 
-	std::vector<Placed> placed;
+	for (size_t i = 0; i < codes.size(); i++) {
+		hb_script_t script = hb_unicode_script(unicode, codes[i]);
+
+		if (script == HB_SCRIPT_COMMON || script == HB_SCRIPT_INHERITED || script == HB_SCRIPT_UNKNOWN)
+			script = last;
+		else
+			last = script;
+
+		scripts[i] = script;
+	}
+
+	// (the characters at the start that had no script to follow take the first one that has)
+	hb_script_t next = HB_SCRIPT_COMMON;
+
+	for (size_t i = codes.size(); i > 0; i--) {
+		if (scripts[i - 1] == HB_SCRIPT_INVALID)
+			scripts[i - 1] = next;
+		else
+			next = scripts[i - 1];
+	}
+
+	std::vector<Run> runs;
+
+	for (size_t i = 0; i < codes.size(); i++) {
+		if (!runs.empty() && runs.back().script == scripts[i]) {
+			runs.back().end = i + 1;
+			continue;
+		}
+
+		hb_direction_t direction = hb_script_get_horizontal_direction(scripts[i]);
+
+		runs.push_back({i, i + 1, scripts[i], direction == HB_DIRECTION_RTL ? HB_DIRECTION_RTL : HB_DIRECTION_LTR});
+	}
+
+	return runs;
+}
+
+// Deponia 1 (2019 build), RenderString_i: the text is shaped (see RenderString()). `placed` gets the glyphs with the places of their pens.
+void TFreetypeFont::layoutShaped(float x, float y, const std::string &utf8, float scale, int firstLetter, int lastLetter,
+                                 std::vector<Placed> &placed) {
+	std::vector<unsigned> all;
+
+	for (size_t pos = 0; pos < utf8.size();)
+		all.push_back(decodeUtf8(utf8, pos));
+
+	const float left = std::floor(x);
+	float penY = std::floor(y);
+	size_t lineStart = 0;
+
+	for (size_t lineEnd = 0; lineEnd <= all.size(); lineEnd++) {
+		if (lineEnd < all.size() && all[lineEnd] != 0x0A)
+			continue;
+
+		std::vector<unsigned> codes(all.begin() + lineStart, all.begin() + lineEnd);
+		std::vector<Run> runs = itemize(codes);
+
+		// the base direction of the line is that of its first letter of a script with a direction of its own
+		bool rightToLeft = false;
+
+		for (const Run &run : runs) {
+			if (run.script != HB_SCRIPT_COMMON && run.script != HB_SCRIPT_INVALID) {
+				rightToLeft = (run.direction == HB_DIRECTION_RTL);
+				break;
+			}
+		}
+
+		if (rightToLeft)
+			std::reverse(runs.begin(), runs.end());
+
+		float penX = left;
+
+		for (const Run &run : runs) {
+			hb_buffer_t *buffer = hb_buffer_create();
+
+			hb_buffer_add_utf32(buffer, codes.data() + run.begin, static_cast<int>(run.end - run.begin), 0,
+			                    static_cast<int>(run.end - run.begin));
+			hb_buffer_set_direction(buffer, run.direction);
+			hb_buffer_set_script(buffer, run.script);
+
+			if (run.script == HB_SCRIPT_ARABIC)
+				hb_buffer_set_language(buffer, hb_language_from_string("ar", -1));
+
+			hb_shape(_shaper, buffer, nullptr, 0);
+
+			unsigned int count = 0;
+			hb_glyph_info_t *infos = hb_buffer_get_glyph_infos(buffer, &count);
+			hb_glyph_position_t *positions = hb_buffer_get_glyph_positions(buffer, &count);
+
+			for (unsigned int i = 0; i < count; i++) {
+				size_t at = run.begin + infos[i].cluster;
+				unsigned code = codes[at];
+				int index = static_cast<int>(lineStart + at);
+
+				if (code == 0x20 || code == 0x09) {
+					float width = (code == 0x20) ? static_cast<float>(static_cast<double>(_size) / 4.2) : static_cast<float>(GetChar(code)->_advance);
+
+					penX += (width + static_cast<float>(_letterSpacing)) * scale;
+					continue;
+				}
+
+				bool shown = (firstLetter < 0 || index >= firstLetter) && (lastLetter < 0 || index <= lastLetter);
+
+				if (shown && code != 0x0D) {
+					Character *character = glyph(infos[i].codepoint);
+
+					placed.push_back({character, penX + static_cast<float>(positions[i].x_offset) / 64.0f * scale,
+					                  penY - static_cast<float>(positions[i].y_offset) / 64.0f * scale});
+				}
+
+				penX += (static_cast<float>(positions[i].x_advance) / 64.0f + static_cast<float>(_letterSpacing)) * scale;
+			}
+
+			hb_buffer_destroy(buffer);
+		}
+
+		penY += static_cast<float>(_lineHeight) * scale;
+		lineStart = lineEnd + 1;
+	}
+}
+
+// Deponia 4 (2017 build), RenderString_i of Deponia4_Linux.asm: the string is read one character at a time (decode_utf8_next_char) and each
+// is put after the one before: its glyph from GetChar(), the pen moved by the advance of the glyph and the letter spacing (a space and a
+// tab by their advance, which is the size divided by 4.2 with the spacing in it, and the spacing again). There is no shaping: no runs of
+// one script, no direction, no ligatures. A line break goes back to the left and down by the line height.
+void TFreetypeFont::layoutPlain(float x, float y, const std::string &utf8, float scale, int firstLetter, int lastLetter,
+                                std::vector<Placed> &placed) {
 	const float left = std::floor(x);
 	float penX = left;
 	float penY = std::floor(y);
@@ -371,6 +513,26 @@ void TFreetypeFont::RenderString(float x, float y, const std::string &utf8, floa
 
 		penX += static_cast<float>(character->_advance) * scale + static_cast<float>(_letterSpacing) * scale;
 	}
+}
+
+// Confirmed in the structure (asm lines 1586955-1588876, RenderString_i): each line is cut into runs of one script (itemize),
+// each run is shaped (hb_shape, in its direction and script, the language of Arabic given) and the glyphs are put one after
+// the other from the pen: the top of the line is `y` and the baseline `_maxBearingY` below it. A line with a right-to-left
+// letter is laid out from the right: its runs go in the opposite order (and each in its own direction). A shadow (the glyphs
+// moved by the shadow offset, times the scale) is drawn first, then the outline in its colour and then the glyphs. The original
+// draws quads of the glyph textures in a batch; here each glyph is drawn by the backend. A line break goes down by the
+// line height.
+void TFreetypeFont::RenderString(float x, float y, const std::string &utf8, float scale, int firstLetter, int lastLetter,
+                                 GLCharBuffer * /*buffer*/, bool /*flag*/) {
+	if (!_valid || !graphics || (_shaping && !_shaper) || utf8.empty())
+		return;
+
+	std::vector<Placed> placed;
+
+	if (_shaping)
+		layoutShaped(x, y, utf8, scale, firstLetter, lastLetter, placed);
+	else
+		layoutPlain(x, y, utf8, scale, firstLetter, lastLetter, placed);
 
 	// (the baseline: `_maxBearingY` can grow while the glyphs above are made, so it is read after the loop)
 	auto draw = [&](TSpriteHandle *sprite, int width, int height, float at, float top, unsigned int color) {

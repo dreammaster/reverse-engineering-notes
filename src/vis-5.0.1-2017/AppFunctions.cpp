@@ -215,6 +215,32 @@ bool ParseCommandLine(int argc, char **argv, wxCmdLineParser &parser) {
 	return parser.Parse() == 0;
 }
 
+/**
+ * Chooses which build of engine 5.0.1 is followed where the 2017 and the 2019 builds differ (see EngineBuild in AppGlobals.h): the
+ * 2017 build for the games whose name is listed (their data is of that build), the 2019 build for every other. The environment
+ * variable VIS_ENGINE_BUILD=2017 or 2019 overrides the choice (to run any data in the other build's behaviour).
+ */
+static void selectEngineBuild(const wxString &gameName) {
+	static const wchar_t *const games2017[] = {L"Deponia 4"};
+
+	g_engineBuild = EngineBuild::k2019;
+
+	for (const wchar_t *name : games2017) {
+		if (gameName.Cmp(wxString(name)) == 0)
+			g_engineBuild = EngineBuild::k2017;
+	}
+
+	if (const char *forced = std::getenv("VIS_ENGINE_BUILD")) {
+		if (std::strcmp(forced, "2017") == 0)
+			g_engineBuild = EngineBuild::k2017;
+		else if (std::strcmp(forced, "2019") == 0)
+			g_engineBuild = EngineBuild::k2019;
+	}
+
+	if (wxLog::loglevel >= 0)
+		wxLog::logexpanded(L"engine build %d (game '%s')", g_engineBuild == EngineBuild::k2017 ? 2017 : 2019, gameName.wc_str());
+}
+
 static bool isNoCase(const wxString &text, const wchar_t *expected) {
 	return text.CmpNoCase(wxString(expected)) == 0;
 }
@@ -413,6 +439,8 @@ bool Init(const wxString &/*appName*/, wxSize &surfaceSize, wxSize &renderSize, 
 		return false;
 	}
 
+	selectEngineBuild(gameControl->GetVisionaire()->GetGame().GetStr(kGameGameName));
+
 	long preloadTime = timer.GetTime();
 
 	timer.SetTime();
@@ -450,7 +478,8 @@ bool Init(const wxString &/*appName*/, wxSize &surfaceSize, wxSize &renderSize, 
 	}
 
 	if (wxLog::loglevel > 1) {
-		wxLog::logexpanded(L"Engine Version: %s (Build %d from Build date: %s)", L"5.0.1", 1189, L"Feb  8 2019");
+		wxLog::logexpanded(L"Engine Version: %s (Build %d from Build date: %s)", L"5.0.1", 1189,
+		                   g_engineBuild == EngineBuild::k2017 ? L"Sep  6 2017" : L"Feb  8 2019");
 		wxLog::logexpanded(L"Time needed for preloading game: %ld msec", preloadTime);
 	}
 

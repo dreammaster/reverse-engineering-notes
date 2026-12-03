@@ -6,6 +6,7 @@
 
 SDL_Window *VSPlayerWindow = nullptr;
 SDL_GLContext VSPlayerContext = nullptr;
+EngineBuild g_engineBuild = EngineBuild::k2019;
 
 wxString strAppName;
 // 1280 x 720 to begin with (the static initialization in main, asm 500281-500290).
@@ -58,7 +59,7 @@ std::vector<std::string> luaDrawAfterInterfaces;
 float b2xoffset = 0.0f;
 float b2yoffset = 0.0f;
 
-wxString passw("RHgPi6dmqvu6uT");
+wxString passw("ykgT6QsrRNv9XR");
 unsigned int Vflags = 0;
 wxString FirstSceneName;
 wxString VSPlayerTitle(L"Visionaire Player");

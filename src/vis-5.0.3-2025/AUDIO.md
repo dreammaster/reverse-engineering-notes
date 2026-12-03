@@ -1,7 +1,7 @@
 # The sound engine of Night of the Rabbit (read in `rabbit.asm`, 9 Nov 2026)
 
 Working notes for the audio rework: what this build's sound code does that Deponia 1's does not, and what of it the reconstruction has. The listing is
-`build/nrida/rabbit.asm`; addresses are the symbols' names. "D1" is Deponia 1, whose sound code `src/vis-5.0.1-2019` (and this tree, seeded from it) has.
+`build/nrida/rabbit.asm`; addresses are the symbols' names. "D1" is Deponia 1, whose sound code `src/vis-5.0.1-2017` (and this tree, seeded from it) has.
 
 ## Sizes (instructions, from `build/d4work/sizes.py`)
 

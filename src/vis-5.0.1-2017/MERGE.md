@@ -1,12 +1,12 @@
-# Merging `src/vis-5.0.1-2017` into `src/vis-5.0.1-2019`: what differs and what to do with each
+# Merging the Deponia 4 tree into the Deponia 1 tree: what differs and what was done with each
 
-This is the working list for the merge into one engine. Every row says what is different between the Deponia 1 build (engine 5.0.1, 8 Feb 2019, `-O2`) and the
-Deponia 4 build (engine 5.0.1, 6 Sep 2017, `-O0`), where it is in the code, how it is known, and what the merged engine should do. The evidence, and the checks
-that found nothing else, are in [`VERSIONS.md`](VERSIONS.md); the generated reports are `SYMDIFF.md`, `FUNCDIFF.md` and `ENGINECALLS.md`.
-
-**The short version:** the two builds are one code base. Source files that carry line numbers (the asserts) are line for line the same except `vscommon/cfont.cpp` and
-`graphicslib/graphicsOGL.cpp`; the data format (XML names, 41 record classes, 583 fields) is the same; the order of the engine's calls, the numbers, the texts, the floating
-point constants and the results of about 1,650 methods and 67 functions run in an emulator on the same inputs are the same. What differs is a text path, a few graphics details and the build.
+**Done on 3 Dec 2026.** `src/vis-5.0.1-2017` (Deponia 4, engine 5.0.1 built 6 Sep 2017, `-O0`) and `src/vis-5.0.1-2019` (Deponia 1, the same release built
+8 Feb 2019, `-O2`) are one tree now, `src/vis-5.0.1-2017` (a folder carries the earliest build year of the games of its release: `/CLAUDE.md`). The merge was a
+three-way merge of every source file against the commit the Deponia 4 tree was copied from (d3fbae6), so what either tree changed since was kept (Deponia 1's
+play-test fixes and workarounds, Deponia 4's GL backend). The code is Deponia 1's; the places where the 2017 build differs test `g_engineBuild`
+(`EngineBuild::k2019` or `k2017`, `AppGlobals.h`), chosen by the name of the game when the data is loaded (`selectEngineBuild()`; `VIS_ENGINE_BUILD=2017|2019`
+overrides it). The table below is the list that was worked from; the last column of the first table, "In the merged engine", is what was decided, and
+the section after the tables says what is in the code.
 
 ## Differences that need a decision in the merged engine
 
@@ -46,3 +46,21 @@ point constants and the results of about 1,650 methods and 67 functions run in a
 
 Conditions in functions the emulator could not run (718 of the 2,369 candidates: those needing a real `wxString`, `TVisObjRef` or object graph), the build number of Deponia 4's engine, the details of
 `TGraphicsOGL`'s other methods, the shaders in the data, and anything that only shows in play (`src/vis-5.0.1-2017` has been run on the data up to the end of loading, not played).
+
+## What the merge did, row by row
+
+| # | Done |
+|---|---|
+| 1 | `TFreetypeFont::layoutShaped` (2019) and `layoutPlain` (2017); `RenderString` calls the one of the font's `_shaping`, which is set from `g_engineBuild` when the font is made |
+| 2 | `glyph()` takes an index of the face (2019) or the character (2017, `FT_Load_Char`); the key of `_glyphs` is the one or the other, a font never uses both |
+| 3 | `TCFont::TCFont`: 2019 measures "abc" and sets `_spacingFlag`; 2017 calls `SetSpacing()` only. Not Deponia 1's behaviour for both as the table proposed: the 2017 text path is the original's, and `tests/vis/ftfonttest.cpp` (which selects the 2017 build) tests it. NOTE: the 2019 path sets `_spacingFlag` but nothing reads it, so the "lock" that the original has after the measure is not implemented there (found while merging; not changed) |
+| 4 | `TFreetypeFont::StringLength`: the space branch is taken when the build is 2019, or the space has no advance (2017) |
+| 5 | not merged as a difference: the reconstruction ignores the `GLCharBuffer` argument, so the 2019 signatures (with the buffer, `nullptr` by default) stay for both builds, and `TGText` keeps its `_buffers` |
+| 6, 7 | `outline.bin` and the empty `EnableMipmaps`/`SetEmptyTexture` stay as the 2019 tree has them (a GL backend loads the shaders the data names) |
+| 8, 9, 10, 11 | no behaviour; the 2019 tree's code is kept (`logexpanded`, inline SDK accessors; HarfBuzz is linked for both) |
+| Password | the 2019 default (`passw` in `AppGlobals.cpp`) stays; `deponia1.bat` and `deponia4.bat` pass `-p` |
+| `string.dump` | already in both: the 2019 tree had taken the token replacement of `InitLua` (`visLua.cpp`) and has `scriptingutils.cpp`'s traversal without `lua_dump` |
+| GL backend | `graphicslib/glBackend.*`, `builtinShaders.*`, `TSdlGraphics` (the OpenGL renderer asked for first, `AfterDrawScene` runs the passes, `matrix1` applied to pictures, `DEPONIA_LUA`) came over unchanged and are on for every game; the 2019 tree's `DEPONIA_ACTIONS` stays |
+| `luaSystem.cpp` | both sets of `steam` stubs (`getMotionData`, `showBindingPanel` from 2017) |
+| `AppFunctions.cpp` | `SDL_GL_SetSwapInterval(1)` is gone: SDL's renderer sets the interval (2017); the log line of the engine version has the date of the build in use |
+

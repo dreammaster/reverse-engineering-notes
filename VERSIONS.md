@@ -1,9 +1,9 @@
 # Versions of the engine and of the games
 
 The Visionaire engine was shipped in many builds: one per game, per platform and often per patch. The reconstruction in
-`src/vis-5.0.1-2019/` is of **one** of them (the Deponia 1 Linux build). This file tracks what is known about the others and where
+`src/vis-5.0.1-2017/` is of **two** of them (the Deponia 1 Linux build of 2019, the default, and the Deponia 4 Linux build of 2017). This file tracks what is known about the others and where
 they differ; the details are in the folder of the engine tree the game belongs to (`src/vis-<release>-<year>/VERSIONS.md`; the trees are named after the engine, not after a game: `python tools/vis_engines.py`), the reasons for the code are in
-`src/vis-5.0.1-2019/NOTES.md`.
+`src/vis-5.0.1-2017/NOTES.md`.
 
 Evidence comes from the executables (dynamic symbols, strings, section sizes), from the game data (`data.vis` and its
 containers) and from running the reconstruction on the data. Say which of the three a statement rests on.
@@ -12,7 +12,7 @@ containers) and from running the reconstruction on the data. Say which of the th
 
 | Game | Platform | Executable | Engine build | Project version in `data.vis` | Status |
 |---|---|---|---|---|---|
-| Deponia 1 | Linux (GOG, game version 4.0.1386) | `Deponia`, 18.9 MB, sha1 `f4cad9601c77` | 5.0.1, build 1189, built 8 Feb 2019 | 3109 | **The reconstruction target.** Confirmed completable in the SDL2 player (28 Nov 2026, a full play-through by hand, with two workarounds for known bugs of the original: the mayor's door and the Viaduct tunnel); its savegames load in the original Windows build and the Windows ones in ours ([details](src/vis-5.0.1-2019/VERSIONS.md)) |
+| Deponia 1 | Linux (GOG, game version 4.0.1386) | `Deponia`, 18.9 MB, sha1 `f4cad9601c77` | 5.0.1, build 1189, built 8 Feb 2019 | 3109 | **The reconstruction target.** Confirmed completable in the SDL2 player (28 Nov 2026, a full play-through by hand, with two workarounds for known bugs of the original: the mayor's door and the Viaduct tunnel); its savegames load in the original Windows build and the Windows ones in ours ([details](src/vis-5.0.1-2017/VERSIONS.md)) |
 | Deponia 2 | Linux (GOG, packaged Dec 2015) | `Deponia2`, 22.4 MB, sha1 `6d2042d8c5a2` | 4.2.5, build 1185, built 6 Dec 2015 | 2629 | Data loads with the Deponia 2 password; the SDL2 player reaches the language select ([details](src/vis-4.2.5-2015/VERSIONS-deponia2.md)) |
 | Deponia 3 | Linux (GOG, game version 3.3.3335) | `Deponia3`, 22.4 MB, sha1 `5792a699a8c4`: **Deponia 2's executable** (34 bytes differ: the build id and the password) | 4.2.5, build 1185, built 6 Dec 2015 | 2925 entries | Data loads with the Deponia 3 password (`kML8jCwHeNtdY3`, wide); the test of the real data stops only at Deponia 1's own expectations ([details](src/vis-4.2.5-2015/VERSIONS-deponia3.md)) |
 | The Night of the Rabbit | Linux (GOG, game version 2.2.334) | `rabbit`, 15.7 MB, sha1 `a2be06819343` | **5.0.3, build 1192, built 18 Feb 2025** (the newest), GCC 4.8.5 / 7.3.1 (Red Hat), **Lua 5.4** | 842 XML names, 44 record classes, 619 fields (a superset of Deponia 1's) | Data format read; the scripts stop at Lua 5.3 syntax (`&`), which ScummVM's Lua 5.1 does not have; compared with Deponia 1 function by function (plugins with Lua action parts, conditions of any number of sub-conditions, `TGraphicsOGL` merged into `TGraphicsInterface`) ([details](src/vis-5.0.3-2025/VERSIONS.md)) |
@@ -25,23 +25,23 @@ not recovered). Deponia 4 is compiled without optimization (`-O0`; Deponia 1 is 
 
 ## The source trees (named after the engine, not after a game)
 
-There are over 160 games made with the engine, so `src/` is organised by engine build: `src/vis-<release>-<year of the build>/`, with a
-`README.md` in each. Three numbers identify a build (all read from the executables): the **release** and the **build number** (the
-string "Engine Version: %s (Build %d from Build date: %s)") and the **project format version** (the number `TVisionaireGame` passes to
-`TVisionaire`; it also decides which upgrade steps of `UpdateVersion` run on a project). They rise together, but they do not pin the code down:
-Deponia 1 and Deponia 4 are the same release and build number built two years apart, and their code differs; the Windows build of Deponia 1
-is 5.0.1 / 1189 as well, built on another date. So the tree is named by release and year, and a variant (another platform, another
-patch) is recorded in the tree's `VERSIONS.md`. `python tools/vis_engines.py` lists the trees; the tools take a short name (`5.0.3`).
+There are over 160 games made with the engine, so `src/` is organised by engine release, **one folder per version**: `src/vis-<release>-<year>/`, with a
+`README.md` in each; the year is the earliest year of a build of any game known to use that release (`/CLAUDE.md`). Three numbers identify a build
+(all read from the executables): the **release** and the **build number** (the string "Engine Version: %s (Build %d from Build date: %s)") and the
+**project format version** (the number `TVisionaireGame` passes to `TVisionaire`; it also decides which upgrade steps of `UpdateVersion` run on a
+project). They rise together, but they do not pin the code down: Deponia 1 and Deponia 4 are the same release and build number built two years apart,
+and their code differs a little; the Windows build of Deponia 1 is 5.0.1 / 1189 as well, built on another date. They are one tree
+(`src/vis-5.0.1-2017`, the year of the older build) in which the code follows the build played furthest and the few places where another build differs test
+`g_engineBuild`; a variant (another platform, another patch) is recorded in the tree's `VERSIONS.md`. `python tools/vis_engines.py` lists the trees; the tools take a short name (`5.0.3`).
 
 | Tree | Release / build | Built | Project format | Games | Code |
 |---|---|---|---|---|---|
 | `src/vis-4.2.5-2015` | 4.2.5 / 1185 | 6 Dec 2015 | 0xB2 = 178 | Deponia 2, Deponia 3 | notes only |
-| `src/vis-5.0.1-2017` | 5.0.1 / 1189 | 6 Sep 2017, `-O0` | 0xBA = 186 | Deponia 4 | a copy of the 2019 tree with the OpenGL backend |
-| `src/vis-5.0.1-2019` | 5.0.1 / 1189 | 8 Feb 2019 | 0xBA = 186 | Deponia 1 (Linux; the Windows build is 5.0.1 / 1189 / 30 Apr 2019) | the reference; Deponia 1 is completable |
+| `src/vis-5.0.1-2017` | 5.0.1 / 1189 | 6 Sep 2017 (`-O0`, Deponia 4) and 8 Feb 2019 (`-O2`, Deponia 1) | 0xBA = 186 | Deponia 1 (Linux; the Windows build is 5.0.1 / 1189 / 30 Apr 2019), Deponia 4 | one tree for both builds (`g_engineBuild`, see its `VERSIONS.md`); the reference; Deponia 1 is completable |
 | `src/vis-5.0.3-2025` | 5.0.3 / 1192 | 18 Feb 2025 | 0xC0 = 192 (its data: 0xB2, upgraded on load) | The Night of the Rabbit | a copy with Lua 5.4 and the later changes |
 | `src/vis-unidentified-ninenoirlives` | not found | 2022 | `VIS5` | Nine Noir Lives | notes only |
 
-**The Whispered World, two more findings (28 Nov 2026).** (1) The Linux GOG installer `the_whispered_world_special_edition_en_3_2_0419_16378.sh` (Special Edition, Nov 2017) ships `TWWSE`, 22,364,946 bytes, ELF64 "with debug_info, not stripped": it is the **Deponia 2 / Deponia 3 executable (engine 4.2.5 / 1185, Dec 2015) with 34 bytes different** (the build id at 0x2bc and the password block at 0xa258d8), so it is covered by `src/vis-4.2.5-2015` and carries full symbols; its `data.vis` is 115,227,396 bytes (the 2009 Windows one is 126.6 MB). Known by: byte comparison with `Deponia2-Linux/.../Deponia2`. (2) The Windows `TWW.exe` (Steam) is **wrapped by a Steam DRM stub**: `.text` has entropy 8.00, the entry point (RVA 0x31a2ed) is in the `.bind` section (entropy 7.99), and the stub is obfuscated with junk jumps; IDA finds only 6 functions in it. It has to be unwrapped (or dumped from memory) before it can be disassembled. (3) **The Special Edition runs in the existing 5.0.1-2019 player** (`whisperedworldse.bat`, extracted to `WhisperedWorldSE-Linux`; password `KabPoomkPy96kY`, a wide string, found with `tools/find_vis_password.py`): the data loads and the Language Selection scripts run; no new engine analysis was needed for that. Two WORKAROUNDs were: the `string.dump`/`loadstring` token replacement of the 2017 tree (`visLua.cpp`, the data's Lua modules call `pcall(string.dump, f)` like Deponia 4's) and no `lua_dump` of function globals in `scriptingutils.cpp`. The log says `action: sys_setLightmap not found!` (an action the data expects; not yet looked at). Not yet played further. IDA tooling: `tools/ida/run_ida_script.ps1`, database `ida/tww/TWW.idb` (the wrapped file; not useful yet).
+**The Whispered World, two more findings (28 Nov 2026).** (1) The Linux GOG installer `the_whispered_world_special_edition_en_3_2_0419_16378.sh` (Special Edition, Nov 2017) ships `TWWSE`, 22,364,946 bytes, ELF64 "with debug_info, not stripped": it is the **Deponia 2 / Deponia 3 executable (engine 4.2.5 / 1185, Dec 2015) with 34 bytes different** (the build id at 0x2bc and the password block at 0xa258d8), so it is covered by `src/vis-4.2.5-2015` and carries full symbols; its `data.vis` is 115,227,396 bytes (the 2009 Windows one is 126.6 MB). Known by: byte comparison with `Deponia2-Linux/.../Deponia2`. (2) The Windows `TWW.exe` (Steam) is **wrapped by a Steam DRM stub**: `.text` has entropy 8.00, the entry point (RVA 0x31a2ed) is in the `.bind` section (entropy 7.99), and the stub is obfuscated with junk jumps; IDA finds only 6 functions in it. It has to be unwrapped (or dumped from memory) before it can be disassembled. (3) **The Special Edition runs in the existing 5.0.1-2017 player** (`whisperedworldse.bat`, extracted to `WhisperedWorldSE-Linux`; password `KabPoomkPy96kY`, a wide string, found with `tools/find_vis_password.py`): the data loads and the Language Selection scripts run; no new engine analysis was needed for that. Two WORKAROUNDs were: the `string.dump`/`loadstring` token replacement of the 2017 tree (`visLua.cpp`, the data's Lua modules call `pcall(string.dump, f)` like Deponia 4's) and no `lua_dump` of function globals in `scriptingutils.cpp`. The log says `action: sys_setLightmap not found!` (an action the data expects; not yet looked at). Not yet played further. IDA tooling: `tools/ida/run_ida_script.ps1`, database `ida/tww/TWW.idb` (the wrapped file; not useful yet).
 
 Not yet looked at: the Windows and macOS builds of these games, other Visionaire games (Chaos on Deponia, Edna & Harvey, The Whispered World, ...), and Linux builds of other patch levels. (Chaos on Deponia is Deponia 2, Goodbye Deponia is Deponia 3, Deponia Doomsday is Deponia 4.)
 
@@ -70,7 +70,7 @@ Not yet looked at: the Windows and macOS builds of these games, other Visionaire
 
 Deponia 2 is the older engine that differs most: its data model is a subset of the newer builds' (every field has the same id and type; the newer builds add 3 record classes and 32 fields), and it has none of the Lua hook API, 46 of the Lua graphics functions, the shader layer, the console load/save or the controller key events (details in `src/vis-4.2.5-2015/VERSIONS-deponia2.md`; the one change of a function found by running both is `GetAngle`, which the newer builds take modulo 360).
 
-The differences of Deponia 4 from Deponia 1 that need a decision when the engines are merged are collected in `src/vis-5.0.1-2017/MERGE.md`: the text path (HarfBuzz shaping, the height lock of the game's fonts, the rendered-text cache), the outline shader and a few graphics details; everything else that could be checked mechanically is the same.
+The differences of Deponia 4 from Deponia 1 were what the two trees were merged on (3 Dec 2026) and are collected in `src/vis-5.0.1-2017/MERGE.md` with what was done with each: the text path (HarfBuzz shaping, the height lock of the game's fonts, the rendered-text cache), the outline shader and a few graphics details; everything else that could be checked mechanically is the same.
 
 Deponia 4 sits with Deponia 1 on every row of this table where Deponia 2 does not: the two share the graphics layer, the debugging aids and the `std::string` helpers, so the
 newer generation of the engine starts between Deponia 2 and Deponia 4. Further rows that only Deponia 4 and Deponia 1 differ in (`-O0` against `-O2`, HarfBuzz, typed `wxLog::log<T...>` against

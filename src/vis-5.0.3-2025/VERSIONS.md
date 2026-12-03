@@ -85,12 +85,12 @@ Read in `rabbit.asm` and `Deponia_Linux.asm`; each item says how far it was read
 
 ## The reconstruction on this game's data (R)
 
-`GAME_PASSW=vBdK3x8pXRGNhg` and `tests/vis/realdatatest.exe` run in the game folder: the directory is read and the tables load (`PreLoad`, the same `table 21 not in sync` message as in every game), the interfaces load. With `src/vis-5.0.1-2019` the run stops at `lua_dump not supported` (the Shader Toolkit script, as for Deponia 4); with the build of `src/vis-5.0.1-2017`,
+`GAME_PASSW=vBdK3x8pXRGNhg` and `tests/vis/realdatatest.exe` run in the game folder: the directory is read and the tables load (`PreLoad`, the same `table 21 not in sync` message as in every game), the interfaces load. With `src/vis-5.0.1-2017` the run stops at `lua_dump not supported` (the Shader Toolkit script, as for Deponia 4); with the build of `src/vis-5.0.1-2017`,
 which replaces `string.dump` by an error, the run goes on to the scripts and fails on Lua 5.3 syntax (above). So the data format is read by the reconstruction as it is; **Lua 5.4 is what stops it.**
 
 ## `src/vis-5.0.3-2025`: what is built (7-8 Nov 2026)
 
-`src/vis-5.0.3-2025` was seeded from `src/vis-5.0.1-2019` (the way `src/vis-5.0.1-2017` was) and built with `tools/tbuild.py <test>.cpp --game 5.0.3`; `tests/vis/realdatatest` and `censustest` run on this game's data (`GAME_PASSW=vBdK3x8pXRGNhg`, from the game folder).
+`src/vis-5.0.3-2025` was seeded from `src/vis-5.0.1-2017` (the way `src/vis-5.0.1-2017` was) and built with `tools/tbuild.py <test>.cpp --game 5.0.3`; `tests/vis/realdatatest` and `censustest` run on this game's data (`GAME_PASSW=vBdK3x8pXRGNhg`, from the game folder).
 Done, and how it was checked:
 
 - **Lua 5.4.0** (`third_party/lua54`, built as C++): the 27 files that use Lua were ported to the 5.4 API (`LUA_GLOBALSINDEX` -> `lua_getglobal` / `lua_setglobal` / `lua_pushglobaltable`, `luaL_register` / `luaL_openlib` -> `luaL_setfuncs`, `lua_objlen` -> `lua_rawlen`, `lua_dump` has the `strip` argument). The standard libraries are Lua's own (`luaL_openlibs`); `luaStdLibs.cpp` keeps only `lfs` (a global, as the scripts use it) and the plain functions of lua-utf8 that Lua's `utf8` lacks. The 309 scripts of the data compile and run; `LoadAndInitGame` succeeds and the game name is "The Night of the Rabbit".
@@ -166,7 +166,7 @@ Reconstructed from the listing (the three games read the same): `SLoadingScreen`
 `vstables/recordPrints.cpp`, read in the listing (the four functions read the same in all three games: the tables 4, 0, 10 and 20, the fields 0x252/0x124/0x13B/0x13C/0x84, 0x1F6/0x253/0x1F7, 0xC2 and 0x148): each makes the lines of its table, sorted by name (`cmpName`: `TCharHolder::Cmp` < 0): "All Scenes:", for each `Scene: "name" (Id: n), Menu|Playable Scene, Brightness: n%`, the music line and an empty one; the characters (`Active: T|F`) and conditions (`Value: T|F`) and values likewise. An empty table says "This Game Has No ..." (the characters say "Scenes": the original's own message). `tests/vis/printtest.cpp` prints them for the real data. The rabbit's `TSoundBase::PrintSounds` has no fade text in its streaming line (`Streamed: T`). `tools/asm_strings.py` lists the strings a function refers to (wide ones too).
 
 ### `TGWaySystem::GetNextPosition` and `~TManagedObject` (25 Nov 2026)
-The same two fixes as in Deponia 1 (leg direction at each point of a way; the destructor that detaches from animations, text and the object manager, which in this build also hides each secondary animation). Details in `src/vis-5.0.1-2019/VERSIONS.md`. Not run with the Rabbit's data (the Rabbit's `plugintest` passes).
+The same two fixes as in Deponia 1 (leg direction at each point of a way; the destructor that detaches from animations, text and the object manager, which in this build also hides each secondary animation). Details in `src/vis-5.0.1-2017/VERSIONS.md`. Not run with the Rabbit's data (the Rabbit's `plugintest` passes).
 
 ### The defaults of `TTObject::OnInit`, `TTButton::OnInit`, `TSAnimation::OnCreate` and `TTCharacter::OnInit` (28 Nov 2026)
-The same fix as in Deponia 1 (see `src/vis-5.0.1-2019/VERSIONS.md`): the object and button scales were 0.0 where the original loads 1.0, the animation size 0.0 for -1.0 and the character size 0.0 for 100.0. This build's original has the same values (checked in its listing). A savegame of this player written before the fix has objects of scale 0.
+The same fix as in Deponia 1 (see `src/vis-5.0.1-2017/VERSIONS.md`): the object and button scales were 0.0 where the original loads 1.0, the animation size 0.0 for -1.0 and the character size 0.0 for 100.0. This build's original has the same values (checked in its listing). A savegame of this player written before the fix has objects of scale 0.

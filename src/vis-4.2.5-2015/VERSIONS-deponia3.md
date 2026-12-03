@@ -1,6 +1,6 @@
 # Deponia 3 (Goodbye Deponia) Linux build
 
-Looked at 3 Nov 2026: `D:\Games\ScummVM\Dev\games\Visionnaire\Deponia3-Linux` (the GOG installer, unpacked: `data/noarch/game`, `meta`). The reconstruction in `src/vis-5.0.1-2019` and the logs of the other games are the reference; this file says what is known by running the tools on the executable and the data.
+Looked at 3 Nov 2026: `D:\Games\ScummVM\Dev\games\Visionnaire\Deponia3-Linux` (the GOG installer, unpacked: `data/noarch/game`, `meta`). The reconstruction in `src/vis-5.0.1-2017` and the logs of the other games are the reference; this file says what is known by running the tools on the executable and the data.
 Each statement says whether it rests on the executable (E), the data (D) or a run of the reconstruction (R).
 
 | | |
@@ -24,7 +24,7 @@ Against the newer builds (Deponia 4 / Deponia 1) Deponia 3 differs exactly as De
 
 ## The reconstruction on Deponia 3's data (R)
 
-`tests/vis/realdatatest.exe` (built from `src/vis-5.0.1-2019`) run in the game folder with `GAME_PASSW=kML8jCwHeNtdY3`: the directory is read, the game loads and initializes (`LoadAndInitGame`, `game name 'Deponia 3'`), the interfaces and scripts load, the pictures give their sizes, 60 of 60 sounds open.
+`tests/vis/realdatatest.exe` (built from `src/vis-5.0.1-2017`) run in the game folder with `GAME_PASSW=kML8jCwHeNtdY3`: the directory is read, the game loads and initializes (`LoadAndInitGame`, `game name 'Deponia 3'`), the interfaces and scripts load, the pictures give their sizes, 60 of 60 sounds open.
 The same two messages as for Deponia 1, Deponia 2 and Deponia 4 appear: `assertion failed: ObjectsHash.size() == Objects.size()` and `table 21 not in sync, recreating index` (the data is as the original's own is). The two failures of the test are Deponia 1's own expectations:
 `1001_lightmap.webp#s#000#00002#` is a name of Deponia 1's data (here "Error reading header", as in the other games), and the test wants 12 TrueType fonts where Deponia 3 has none (`freetype: 0 fonts made`; Deponia 4 has one, Deponia 1 twelve, so the fonts of Deponia 3 are all picture fonts).
 No `lua_dump` stop as in Deponia 4's data (that is the Shader Toolkit script of the newer data).

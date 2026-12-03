@@ -20,7 +20,7 @@
 
 std::string TManagedObject::HookFunctionRender;
 
-// Confirmed (asm lines 417700-417900 of Deponia4_Linux.asm): the object lets go of what refers to it: it stops using its animation (hiding it when
+// Confirmed (asm lines 192299-192394): the object lets go of what refers to it: it stops using its animation (hiding it when
 // nobody else does), tells the object manager it is gone, leaves the other animations' lists of owners and the text's owner.
 // (Without it an animation that outlives the object, such as one a loaded savegame brings back, tells the freed object that
 // it stopped.)

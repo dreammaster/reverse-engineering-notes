@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Incremental parallel build of the reconstructed sources + one test (tests/vis/<name>.cpp).
 Usage: tools/tbuild.py <name.cpp> [-32] [-g] [-c] [-r] [--game NAME]   (-> build/tests-<bits>/<name>.exe; -r runs it from tests/vis/work;
---game NAME builds src/NAME instead of src/vis-5.0.1-2019 (NAME may be short, '5.0.3': see tools/vis_engines.py; into build/tests-<bits>-NAME; vis-5.0.3-2025 with Lua 5.4);
+--game NAME builds src/NAME instead of src/vis-5.0.1-2017 (NAME may be short, '5.0.3': see tools/vis_engines.py; into build/tests-<bits>-NAME; vis-5.0.3-2025 with Lua 5.4);
 -c builds with gcov coverage into build/tests-<bits>c, see tools/coverage.py)"""
 import os
 import subprocess

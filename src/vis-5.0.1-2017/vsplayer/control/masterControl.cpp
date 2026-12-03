@@ -105,7 +105,7 @@ void TMasterControl::SetLoadingScreen(SLoadingScreen &screen) {
 void TMasterControl::ShowLoadingScreen() {
 	if (!_loadingControl)
 		return;
-	// Confirmed (ShowLoadingScreen): the window's size is put in the screen (it is the cached one), then the control is set up.
+	// Confirmed (asm lines 488333-488360): the window's size is put in the screen (it is the cached one: +0x248 of this is +0xB8 of the screen).
 	_loadingScreenCachedWidth = _windowWidth;
 	_loadingScreenCachedHeight = _windowHeight;
 	_loadingScreen.windowWidth = _windowWidth;
@@ -235,7 +235,7 @@ void TMasterControl::Draw(bool lock) {
 				position.y = rect.GetTop();
 			}
 
-			_fontManager->PrintText(text, TextAlignmentEnum::kLeft, position, 1.0f);
+			_fontManager->PrintText(text, TextAlignmentEnum::kLeft, position, 1.0f, nullptr);
 			cursorDrawn = true;
 		}
 	}
