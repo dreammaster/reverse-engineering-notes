@@ -1,0 +1,185 @@
+wait 4
+key 0D
+wait 8
+key 0D
+wait 8
+ext 4B
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 4D
+wait 1
+ext 4D
+wait 1
+ext 4D
+wait 1
+ext 4D
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 48
+wait 1
+ext 48
+wait 1
+ext 4B
+wait 1
+ext 4B
+wait 1
+ext 4B
+wait 1
+ext 4B
+wait 1
+ext 4B
+wait 1
+ext 4B
+wait 1
+ext 4B
+wait 1
+ext 4B
+wait 1
+ext 4B
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 4D
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+waitpc 2E7B 30
+wait 1
+moveto 152 326
+wait 1
+click l
+wait 1
+moveto 258 158
+wait 1
+click l
+wait 3
+waitpc 2E7B 10
+shot a258
+wait 1
+moveto 152 326
+wait 1
+click l
+wait 1
+moveto 320 160
+wait 1
+click l
+wait 3
+waitpc 2E7B 10
+shot a320
+wait 1
+moveto 152 326
+wait 1
+click l
+wait 1
+moveto 320 190
+wait 1
+click l
+wait 3
+waitpc 2E7B 10
+shot a320
+wait 1
+moveto 152 326
+wait 1
+click l
+wait 1
+moveto 320 220
+wait 1
+click l
+wait 3
+waitpc 2E7B 10
+shot a320
+wait 1
+moveto 152 326
+wait 1
+click l
+wait 1
+moveto 350 125
+wait 1
+click l
+wait 3
+waitpc 2E7B 10
+shot a350
+wait 1
+moveto 152 326
+wait 1
+click l
+wait 1
+moveto 385 125
+wait 1
+click l
+wait 3
+waitpc 2E7B 10
+shot a385
+wait 1
+moveto 152 326
+wait 1
+click l
+wait 1
+moveto 415 188
+wait 1
+click l
+wait 3
+waitpc 2E7B 10
+shot a415
+wait 1
+moveto 152 326
+wait 1
+click l
+wait 1
+moveto 320 250
+wait 1
+click l
+wait 3
+waitpc 2E7B 10
+shot a320
+wait 15
+shot lose2
+quit

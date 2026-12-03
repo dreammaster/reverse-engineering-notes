@@ -1,0 +1,107 @@
+wait 4
+key 0D
+wait 8
+key 0D
+wait 4
+ext 4D
+wait 1
+ext 4B
+wait 1
+ext 4D
+wait 1
+ext 4B
+wait 1
+ext 4D
+wait 1
+ext 4B
+wait 1
+ext 4D
+wait 1
+ext 4B
+wait 1
+ext 4D
+wait 1
+ext 4B
+wait 1
+ext 4D
+wait 1
+ext 4B
+wait 1
+ext 4D
+wait 1
+ext 4B
+wait 1
+ext 4D
+wait 1
+ext 4B
+wait 1
+ext 4D
+wait 1
+waitpc 2E7B 30
+wait 1
+moveto 113 326
+wait 1
+click l
+wait 1
+moveto 258 158
+wait 1
+click l
+wait 3
+shot l1
+moveto 113 326
+wait 1
+click l
+wait 1
+moveto 350 125
+wait 1
+click l
+wait 3
+shot l2
+moveto 113 326
+wait 1
+click l
+wait 1
+moveto 300 240
+wait 1
+click l
+wait 3
+shot l3
+moveto 113 326
+wait 1
+click l
+wait 1
+moveto 480 60
+wait 1
+click l
+wait 3
+shot l4
+moveto 113 326
+wait 1
+click l
+wait 1
+moveto 125 65
+wait 1
+click l
+wait 3
+shot l5
+moveto 113 326
+wait 1
+click l
+wait 1
+moveto 160 155
+wait 1
+click l
+wait 3
+shot l6
+moveto 152 326
+wait 1
+click l
+wait 1
+moveto 258 158
+wait 1
+click l
+wait 3
+waitpc 2E7B 10
+wait 1
+shot l7
+quit
