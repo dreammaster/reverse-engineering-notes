@@ -48,7 +48,9 @@ TGObject::TGObject(const TVisObjRef &ref) : TMObject(ref, true) {
 
 	_particleContainer = nullptr;
 	_particlesFromScript = false;
-	_hasParticles = !_objRef.GetLink(kObjectParticleSystem).IsEmpty();
+	// (5.3: the field `ObjectParticleSystem` ends in project version 198, only TVisionaireGame::UpdateVersion looks at it; the particles of an object
+	// are a component of it now, which is not reconstructed yet)
+	_hasParticles = false;
 	_snoopAnimation = nullptr;
 
 	TTCondition condition(_objRef.GetLink(kObjectCondition));

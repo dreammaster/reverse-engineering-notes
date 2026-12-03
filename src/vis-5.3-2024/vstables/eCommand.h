@@ -121,5 +121,7 @@ enum eCommand {
 	kCommandWaitValue = 164,
 	kCommandWaitCondition = 165,
 	kCommandFadeSound = 166,
-	kCommandWaitAction = 167
+	kCommandWaitAction = 167,
+	kCommandFadeBus = 169,        // (5.3) fades an audio bus in (0) or out (1): the link is the bus, the integers the time and the volume
+	kCommandComment = 170         // (5.3) a comment of the editor ("-- ..."): does nothing
 };

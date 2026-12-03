@@ -19,6 +19,7 @@
 #include "datastruct/visionaire.h"
 #include "datastruct/visionaireobject.h"
 #include "vscommon/fontManager.h"
+#include "vscommon/objAccess.h"
 #include "vscommon/scripting/id.h"
 #include "vscommon/scripting/lua.h"
 #include "vscommon/scripting/visLua.h"
@@ -947,9 +948,14 @@ void TGActionPartExecutor::cmdPreloadCharacter() {
 void TGActionPartExecutor::cmdShowObjectText() {
 	TTText text(link());
 	TVisObjRef object = altLink();
-	TVisObjRef font = _game.GetLink(kGameObjectFont);
+	TVisObjRef font;
 	wxPoint position;
 	TextAlignmentEnum alignment = TextAlignmentEnum::kLeft;
+
+	// (5.3, asm 60270-60340) the font is the one the part's string names ("(3,19)": table and id, or a name); without one that is found,
+	// the game's object font
+	if (!FindObjectByNameOrId(_part.GetStr(kActionPartString), font, false) || font.IsEmpty())
+		font = _game.GetLink(kGameObjectFont);
 
 	position.x = _part.GetInt(kActionPartInt);
 	position.y = _part.GetInt(kActionPartAltInt);
@@ -1184,6 +1190,14 @@ void TGActionPartExecutor::cmdWaitCondition() {
 // actions (a finished one that is not deleted yet counts). There is no skip mode.
 void TGActionPartExecutor::cmdWaitAction() {
 	waitWhile(TGAction::GetRunningAction(link()) != nullptr);
+}
+
+// (5.3, asm 60792-60840) fades the audio bus of the link: the sound manager's function at +0xE8 (the first integer 0, in) or +0xF0 (out) is
+// called with the bus, the second integer (0x123) and the third (0x24F). Weekend uses it for its `muffle_mix` bus (the music is muffled while a
+// movie or a menu is shown). TODO: the audio busses (soundengine::AudioBus) are not reconstructed, so the part does nothing.
+void TGActionPartExecutor::cmdFadeBus() {
+	if (wxLog::loglevel > 2)
+		wxLog::logexpanded(L"Fading the audio bus '%s' is not reconstructed.", link().GetName().c_str().wc_str());
 }
 
 // Confirmed (case 166, asm lines 115107-115170 and 121481-121558 of rabbit.asm): the sound of the part's path fades (the volume it has then is

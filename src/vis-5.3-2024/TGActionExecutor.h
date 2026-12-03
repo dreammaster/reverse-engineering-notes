@@ -173,6 +173,7 @@ private:
 	void cmdWaitCondition();
 	void cmdFadeSound();
 	void cmdWaitAction();
+	void cmdFadeBus();
 	/** What a wait that is not done leaves: the part is looked at again on the next frame. `waiting`: the thing waited for has not
 	 *  happened yet. */
 	void waitWhile(bool waiting);

@@ -425,6 +425,11 @@ void TGActionPartExecutor::run(int command) {
 	case kCommandWaitAction:
 		cmdWaitAction();
 		break;
+	case kCommandFadeBus:
+		cmdFadeBus();
+		break;
+	case kCommandComment:
+		break;
 	default:
 		cmdPluginPart(command);
 		break;
