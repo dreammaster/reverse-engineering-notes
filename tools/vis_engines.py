@@ -3,9 +3,9 @@
 
     src/vis-<release of the engine>-<year of the build>/        (see the README.md in each)
 
-The release is the one of the string "Engine Version: %s (Build %d from Build date: %s)", the year the one of the build date: two
-builds of one release can differ (Deponia 1 and Deponia 4 are both 5.0.1 / build 1189, built in 2019 and in 2017, and their code is
-not the same). `resolve(name)` gives the name of a tree from what a tool is given: the name itself, or a part of it that makes one
+The release is the one of the string "Engine Version: %s (Build %d from Build date: %s)", the year the earliest build year of any game
+with that release: there is one folder per version, so two builds of one release (Deponia 1 and Deponia 4 are both 5.0.1 / build 1189,
+built in 2019 and in 2017) are one tree, src/vis-5.0.1-2017, whose code tests g_engineBuild where they differ. `resolve(name)` gives the name of a tree from what a tool is given: the name itself, or a part of it that makes one
 tree ('5.0.3', '5.0.1-2017', 'vis-4.2.5').
 
     python tools/vis_engines.py             lists the trees
@@ -16,7 +16,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# The tree the tools use when they are given none: the reference of the reconstruction (Deponia 1, Linux, 5.0.1 built in 2019).
+# The tree the tools use when they are given none: the reference of the reconstruction (Deponia 1 built in 2019 and Deponia 4 built in 2017, Linux, 5.0.1).
 DEFAULT = "vis-5.0.1-2017"
 
 # The trees whose engine has Lua 5.4 linked in (third_party/lua54), the others use the Lua 5.1 of ScummVM.

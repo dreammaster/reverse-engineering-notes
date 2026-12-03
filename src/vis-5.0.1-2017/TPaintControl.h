@@ -1,5 +1,5 @@
 // Not yet assert-confirmed to a specific file; stays at the top level of
-// src/vis-5.0.1-2019 until evidence pins it down (manifest/README.md policy).
+// src/vis-5.0.1-2017 until evidence pins it down (manifest/README.md policy).
 //
 // Implemented in full (Deponia_Linux.asm lines 143284-749311, all 27
 // manifest-listed methods). TPaintControl is a base "drawable surface"
