@@ -170,3 +170,18 @@ The same two fixes as in Deponia 1 (leg direction at each point of a way; the de
 
 ### The defaults of `TTObject::OnInit`, `TTButton::OnInit`, `TSAnimation::OnCreate` and `TTCharacter::OnInit` (28 Nov 2026)
 The same fix as in Deponia 1 (see `src/vis-5.0.1-2017/VERSIONS.md`): the object and button scales were 0.0 where the original loads 1.0, the animation size 0.0 for -1.0 and the character size 0.0 for 100.0. This build's original has the same values (checked in its listing). A savegame of this player written before the fix has objects of scale 0.
+
+## Anna's Quest runs in this player (3 Dec 2026)
+
+Anna's Quest (Linux, GOG 1.3.4792, `data/noarch/game` unpacked from the installer to `D:\Games\ScummVM\Dev\games\Visionnaire\AnnasQuest-Linux`)
+is engine **5.0.3, build 1192, built 19 Jul 2023** (found in the executable `anna`, 15.6 MB, sha1 `8a1ea3372899`: see `/VERSIONS.md`), the release of this tree. The
+password of `data.vis` is `c6VjEfDsCywy2s`, a narrow string (`tools/find_vis_password.py`); `data.vis` is 26.5 MB, 72 scene volumes,
+the Lua framework of the data runs on Lua 5.4. `anna.bat` was not made; run `vis-5.0.3-2023_sdl.exe -w -p c6VjEfDsCywy2s data.vis` in that folder.
+
+Run in the player (SDL2, 1920 x 1080 window, `DEPONIA_SHOTS` and `DEPONIA_CLICKS` for the pictures and the clicks): the data loads in 1 s
+(`PreLoad` 232 ms, no assertion beyond Deponia's known `table 21 not in sync`), the language select and the two logo videos play, the
+**main menu** is drawn with its pictures and texts, **New Game** leads to the chapter select ("Start Chapter: A little Experiment"), and **Start Chapter** runs the first
+scene (Anna's house, the grandfather talking: the text, the characters, the walk areas of `Bordersystem` are built for the scene, Anna turns). No Lua error in the log.
+What was seen and not looked into: the frames of chapters II to V in the chapter select are empty (probably the locked chapters; not checked), `Failed to open soundfile ''` twice
+(a sound action with no file name), and the log line of the engine still says "5.0.1 (Build 1189 from Build date: Feb  8 2019)" because that text is the one of the tree
+this was copied from (the 5.0.3 executables say 5.0.3 / 1192). Not played beyond the first scene; the sound was not listened to.
