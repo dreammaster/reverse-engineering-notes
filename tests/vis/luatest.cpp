@@ -202,6 +202,22 @@ int main() {
 		// the other commands
 		run("inside = isPointInsidePolygon({x = 5, y = 5}, {{x = 0, y = 0}, {x = 10, y = 0}, {x = 10, y = 10}, {x = 0, y = 10}}); outside = isPointInsidePolygon({x = 50, y = 5}, {{x = 0, y = 0}, {x = 10, y = 0}, {x = 10, y = 10}, {x = 0, y = 10}})");
 		printf("inside %s, outside %s\n", number("inside") != -1e9 ? "set" : "nil", number("outside") != -1e9 ? "set" : "nil");
+
+		// graphics.setDrawFunc (engine 4.2.5's: the Lua code that is run after every scene), and drawing runs it
+		run("draw_runs = 0; graphics.setDrawFunc('draw_runs = draw_runs + 1')");
+		CHECK(drawLua == "draw_runs = draw_runs + 1");
+		control->Draw(true);
+		control->Draw(true);
+		printf("draw runs %d\n", (int)number("draw_runs"));
+		CHECK(number("draw_runs") == 2);
+		run("graphics.setDrawFunc('')");
+		CHECK(drawLua.empty());
+		control->Draw(true);
+		CHECK(number("draw_runs") == 2);
+		run("graphics.setDrawFunc('this is not Lua')");
+		control->Draw(true);
+		CHECK(lua_gettop(L) == 0);
+		run("graphics.setDrawFunc('')");
 	}
 
 	printf("%d failures\n", failures);

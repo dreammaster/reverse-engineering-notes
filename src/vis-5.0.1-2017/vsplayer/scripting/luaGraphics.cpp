@@ -1251,6 +1251,16 @@ static int graphics_addDrawFunc(lua_State *state) {
 	return 0;
 }
 
+// Engine 4.2.5 only (Deponia 2/3's and The Whispered World Special Edition's executable, `graphics_setDrawFunc` at 0x5692B0 of
+// Deponia2: the whole function is `drawLua.assign(luaL_checklstring(1))`): the one piece of Lua code that TMasterControl::Draw() runs
+// after each scene ("" for none). The scripts of those games call it with "" (`sys_stopBanner`) or with "drawBanner()". The
+// 5.0.1 engine has no such function (addDrawFunc/removeDrawFunc replaced it); it is registered here for all builds, which cannot
+// matter to a game that does not call it.
+static int graphics_setDrawFunc(lua_State *state) {
+	drawLua = luaL_checklstring(state, 1, nullptr);
+	return 0;
+}
+
 // Confirmed (asm lines 443087-443383): the name leaves all of the three lists.
 static int graphics_removeDrawFunc(lua_State *state) {
 	std::string name = luaL_checklstring(state, 1, nullptr);
@@ -1315,6 +1325,7 @@ static const luaL_Reg graphics_meths[] = {
 	{"drawSpriteWithNineRect", graphics_drawSpriteWithNineRect},
 	{"drawBox", graphics_drawBox},
 	{"drawLine", graphics_drawLine},
+	{"setDrawFunc", graphics_setDrawFunc},
 	{"addDrawFunc", graphics_addDrawFunc},
 	{"removeDrawFunc", graphics_removeDrawFunc},
 	{"clipboard", graphics_clipboard},

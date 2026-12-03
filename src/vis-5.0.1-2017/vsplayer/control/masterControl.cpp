@@ -10,6 +10,8 @@
 #include "graphicslib/graphics.h"
 #include "vscommon/scripting/argument.h"
 #include "vscommon/scripting/lua.h"
+#include "vscommon/scripting/visLua.h"
+#include "common/lua/lauxlib.h"
 #include "graphicslib/picture.h"
 #include "vscommon/objAccess.h"
 #include "vsplayer/control/gameControl.h"
@@ -179,6 +181,16 @@ void TMasterControl::Draw(bool lock) {
 
 	for (size_t i = 0; i < luaDrawAfterScene.size(); i++)
 		LuaDoString(luaDrawAfterScene[i], luaDrawAfterScene[i]);
+
+	if (!drawLua.empty()) {
+		// (engine 4.2.5's graphics.setDrawFunc: the original loads and runs the text with no error handler and leaves a
+		// failure's message on the stack; here the stack is put back)
+		int top = lua_gettop(L);
+
+		if (luaL_loadstring(L, drawLua.c_str()) == 0)
+			lua_pcall(L, 0, LUA_MULTRET, 0);
+		lua_settop(L, top);
+	}
 
 	TVisObjRef game = _visionaire->GetGame();
 	const int shaderExclude = game.GetInt(kGameShaderExclude);

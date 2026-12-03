@@ -56,6 +56,7 @@ int fontShader = 0;
 std::vector<std::string> luaDrawBeforeScene;
 std::vector<std::string> luaDrawAfterScene;
 std::vector<std::string> luaDrawAfterInterfaces;
+std::string drawLua;
 float b2xoffset = 0.0f;
 float b2yoffset = 0.0f;
 

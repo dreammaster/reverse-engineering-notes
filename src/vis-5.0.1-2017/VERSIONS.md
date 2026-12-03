@@ -23,5 +23,7 @@ Other games that run in this tree's player but are of another engine build (Depo
 | Letter spacing and the height of the lines | `TCFont::TCFont` (cfont.cpp), `TFreetypeFont::StringLength`, `glyph()` | `StringLength("abc")` first, then the spacing; a space is `size / 4.2` with the spacing set after it | `SetSpacing()` only; the line top follows the highest glyph made so far; the spacing is in the width of a space |
 | The text of the log | `Init` (AppFunctions.cpp) | "Build date: Feb  8 2019" | "Build date: Sep  6 2017" |
 
+One function of the older engine (4.2.5: Deponia 2/3, The Whispered World Special Edition) is registered for every game, not tested against `g_engineBuild`: `graphics.setDrawFunc(code)` (`luaGraphics.cpp`, the global `drawLua` of `AppGlobals`, run by `TMasterControl::Draw` after the scene; the 5.0.x engines have `addDrawFunc`/`removeDrawFunc` instead). The scripts of those games call it (`CrossAppPromotion`), and a 5.0.x game never does.
+
 The GL backend of the shaders (`graphicslib/glBackend.*`, `builtinShaders.*`, the camera `matrix1` in `TSdlGraphics::Draw`) came from the 2017 tree; it is on for every
 game (`DEPONIA_GL=0` turns off the OpenGL renderer) and does nothing when the data has no shader passes.

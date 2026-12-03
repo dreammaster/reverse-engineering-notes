@@ -70,6 +70,10 @@ extern int fontShader;
 extern std::vector<std::string> luaDrawBeforeScene;
 extern std::vector<std::string> luaDrawAfterScene;
 extern std::vector<std::string> luaDrawAfterInterfaces;
+/** The Lua code that `graphics.setDrawFunc(code)` of engine 4.2.5 (Deponia 2/3, The Whispered World Special Edition) sets; run after
+ *  every drawn scene (TMasterControl::Draw), "" for none. A recovered global (the symbol `drawLua`, from the source file 'drawLua.cpp' of
+ *  that build); the later engines have addDrawFunc/removeDrawFunc (the three lists above) instead. */
+extern std::string drawLua;
 // Confirmed real, named globals (graphics.box2DOffset, asm 440260): where the origin of the Box2D world is in the game.
 extern float b2xoffset;
 extern float b2yoffset;
