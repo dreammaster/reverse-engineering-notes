@@ -103,7 +103,7 @@ bool TComposedFileManager::IsComposedFile(const wxFileName &file) {
 
 	TMemoryBuffer buffer;
 	reader.ReadToBuf(buffer, 4);
-	bool isComposed = buffer.GetLen() == 4 && std::memcmp(buffer.GetData(), "VIS3", 4) == 0;
+	bool isComposed = buffer.GetLen() == 4 && std::memcmp(buffer.GetData(), "VIS", 3) == 0 && (buffer.GetData()[3] == '3' || buffer.GetData()[3] == '5');
 	reader.Close();
 	return isComposed;
 }

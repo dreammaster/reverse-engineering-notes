@@ -37,6 +37,7 @@ differently, and the exact comparisons of the geometry (`LineInPolygonSet`) then
 | cmd3test | the commands SetFont, SetLightMap, SetItem, Save/Execute/ClearSavedObject, SetCursor, SetObjectActive (the active command stays on) and IfLanguage |
 | cmd4test | the commands Autosave (saved at or after the part, loaded again, a slot above 99), IfSavegame, DeleteSavegame and GameSave |
 | cmd5test | ShowCharacter, PreloadCharacter (a character in the shown scene is left alone), and the lists of running actions (by name, by id, printed, finished) |
+| vis5test | the VIS5 container of engine 5.3 (src/vis-5.3-2024 only: `--game 5.3`): a small one made in the test and read back by path hash; with `VIS5_FILE` a real `naw.vis` or `NineNoirLives.vis` |
 | savemenutest | a menu scene with places for savegames: selecting by click or script, saving over (with the screenshot), reading the disk when the menu is entered, scrolling pages, deleting, loading |
 | clicktest | clicks on an object and the floor, keys (`HandleKeyEvent`, key release) |
 | commenttest | an object without actions clicked with a command: the hero says the comment for it |

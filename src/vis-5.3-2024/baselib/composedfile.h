@@ -24,6 +24,14 @@
 // "<ext>#<type letter>#<offset>#<index>#" sprite/file reference syntax (see
 // GetContainerFileExtension()).
 //
+// Engine 5.3 reads a second layout, "VIS5" (the same header; found in InitEntries of Not Another Weekend and of Nine Noir Lives,
+// see /VERSIONS.md "Engine 5.3.x" and tools/vis5.py): the encrypted directory (the same key stream: MD5 of the password,
+// 16 characters over and over, the player's own password being "AGAME4VISPL4") is "HDR", then entryCount name hashes
+// (big-endian, ascending), then entryCount records {container, offset, size, flags} (big-endian), then "END". The offsets are
+// absolute and the data is stored as it is; `container` is the number of the file the data is in (1: this one; Nine Noir Lives
+// has the data of its characters, scenes, texts and interfaces in other files). The entries carry no names: they are found by
+// the hash of their path, HashName().
+//
 // All 20 methods are implemented in full (Deponia_Linux.asm lines 541459-
 // 548209) - the read path (InitEntries, Open, GetMemoryFile) and the
 // authoring path (InitForWrite, AddData, AddFile, AddComposedFile, WriteToDisk,
@@ -76,6 +84,8 @@ struct SEntryInfo {
 	long long byteSize = 0;
 	long long uncompressedLength = 0;
 	long long contentFlags = 0;
+	// VIS5 (5.3): the number of the file the data is in (1: the container itself); VIS3 entries are all in it.
+	long container = 1;
 };
 
 // The binary's own StringHashMap<wxString,wxString,wchar_t const*,StringHash<
@@ -110,6 +120,21 @@ public:
 	const std::wstring &GetComposedFilePath() const {
 		return _composedFilePath;
 	}
+	// VIS5 (engine 5.3): whether the directory read was of that kind, the hashes of the names of the entries (ascending, one for each
+	// entry) and the entry of a name (-1 if there is none).
+	bool IsVis5() const {
+		return _vis5;
+	}
+	const std::vector<unsigned int> &GetHashes() const {
+		return _hashes;
+	}
+	int FindEntryByHash(unsigned int hash) const;
+	int FindEntry(const std::wstring &path) const;
+	// The hash the directory of a VIS5 container is sorted by: Jenkins' one-at-a-time hash of the characters of the path with the
+	// backslashes turned into slashes, computed in 64 bits (the shifts to the right pull in the bits above the 32nd; only the low 32 are
+	// kept at the end). Confirmed in TComposedFileManager::GetComposedFileInfo of Not Another Weekend; it names 8,371 of the 8,384
+	// entries of naw.vis with the paths of the project.
+	static unsigned int HashName(const std::wstring &path);
 	wxString GetComposedFileExtension() const;
 	wxString GetContainerFileExtension(wxString base, long index) const;
 
@@ -146,6 +171,8 @@ private:
 	bool InitEntries();
 
 	std::vector<SEntryInfo> _entries;
+	std::vector<unsigned int> _hashes;  // VIS5: the hash of each entry's name
+	bool _vis5 = false;
 	std::wstring _composedFilePath;  // +0x18 in the original
 	std::wstring _exeFile;           // +0x20 in the original
 	std::wstring _encryptionKey;     // +0x38 in the original - passed to TMemoryBuffer::Decrypt

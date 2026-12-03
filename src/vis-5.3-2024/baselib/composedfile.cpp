@@ -118,9 +118,47 @@ wxString TComposedFile::GetContainerFileExtension(wxString base, long index) con
 	return wxString(text);
 }
 
-// Confirmed (asm lines 544356-545563). The directory lives right after the
-// 8-byte "VIS3" + count header, encrypted; see the header comment for its
-// layout. Entries come out with no names and offsets made absolute.
+unsigned int TComposedFile::HashName(const std::wstring &path) {
+	unsigned long long hash = 0;
+
+	for (wchar_t character : path) {
+		if (character == L'\\')
+			character = L'/';
+
+		hash += static_cast<unsigned long long>(static_cast<long long>(static_cast<int>(character)));
+		hash += hash << 10;
+		hash ^= hash >> 6;
+	}
+
+	hash *= 9;
+	hash ^= hash >> 11;
+	hash += hash << 15;
+	return static_cast<unsigned int>(hash);
+}
+
+int TComposedFile::FindEntryByHash(unsigned int hash) const {
+	size_t low = 0;
+	size_t high = _hashes.size();
+
+	while (low < high) {
+		size_t middle = (low + high) / 2;
+
+		if (_hashes[middle] < hash)
+			low = middle + 1;
+		else
+			high = middle;
+	}
+
+	return (low < _hashes.size() && _hashes[low] == hash) ? static_cast<int>(low) : -1;
+}
+
+int TComposedFile::FindEntry(const std::wstring &path) const {
+	return FindEntryByHash(HashName(path));
+}
+
+// Confirmed (asm lines 544356-545563; VIS5: InitEntries of Not Another Weekend's executable, 5.3). The directory lives right after the
+// 8-byte "VIS3" (or "VIS5") + count header, encrypted; see the header comment for its
+// layout. Entries come out with no names and (VIS3) offsets made absolute.
 bool TComposedFile::InitEntries() {
 	wxCriticalSectionLocker locker(_criticalSection);
 
@@ -163,24 +201,28 @@ bool TComposedFile::InitEntries() {
 	}
 	unsigned char magic[4];
 	std::memcpy(magic, buffer.GetData(), 4);
-	if (buffer.GetLen() != 8 || magic[0] != 'V' || magic[1] != 'I' || magic[2] != 'S' || magic[3] != '3') {
+	_vis5 = magic[3] == '5';
+	if (buffer.GetLen() != 8 || magic[0] != 'V' || magic[1] != 'I' || magic[2] != 'S' || (magic[3] != '3' && magic[3] != '5')) {
 		notComposed();
 		_needsInit = false;
 		return false;
 	}
 
 	unsigned long entryCount = static_cast<unsigned long>(ByteStreamToLong(buffer.GetData() + 4));
-	if (entryCount > 0x1869F)
+	// (5.3 takes 999,999 entries for both kinds; 5.0.x 99,999 for VIS3)
+	if (entryCount > 0xF423F)
 		return couldNotOpen();
 
 	_entries.clear();
+	_hashes.clear();
 	_entries.reserve(entryCount);
 
-	unsigned long tableSize = entryCount * 16 + 6;
+	// VIS3: 16 bytes a record; VIS5: 4 bytes of hash and 16 of record
+	unsigned long tableSize = entryCount * (_vis5 ? 20 : 16) + 6;
 	buffer.Init(tableSize);
 	if (file.ReadToBuf(buffer, tableSize) != tableSize || !buffer.Decrypt(wxString(_encryptionKey), nullptr, 0)) {
 		if (wxLog::loglevel >= 0)
-			wxLog::logexpanded(L"Failed to initialize the composed file '%s'. Invalid header. Should be VIS3, but "
+			wxLog::logexpanded(L"Failed to initialize the composed file '%s'. Invalid header. Should be VIS3 or VIS5, but "
 			                   L"was %s",
 			                   path.GetFullPath().wc_str(), std::wstring(magic, magic + 4).c_str());
 		_needsInit = false;
@@ -192,22 +234,43 @@ bool TComposedFile::InitEntries() {
 		return invalidHeader();
 
 	const unsigned char *record = data + 3;
-	for (unsigned long i = 0; i < entryCount; i++, record += 16) {
-		SEntryInfo entry;
-		entry.containerOffset = ByteStreamToLong(record);
-		entry.byteSize = ByteStreamToLong(record + 4);
-		entry.uncompressedLength = ByteStreamToLong(record + 8);
-		entry.contentFlags = ByteStreamToLong(record + 12);
-		_entries.push_back(entry);
+
+	if (_vis5) {
+		// the hashes first, then the records {container, offset, size, flags}: the data is stored as it is, so the stored size is the
+		// length too
+		_hashes.reserve(entryCount);
+		for (unsigned long i = 0; i < entryCount; i++, record += 4)
+			_hashes.push_back(static_cast<unsigned int>(ByteStreamToLong(record)));
+
+		for (unsigned long i = 0; i < entryCount; i++, record += 16) {
+			SEntryInfo entry;
+			entry.container = ByteStreamToLong(record);
+			entry.containerOffset = ByteStreamToLong(record + 4);
+			entry.byteSize = ByteStreamToLong(record + 8);
+			entry.uncompressedLength = entry.byteSize;
+			entry.contentFlags = ByteStreamToLong(record + 12);
+			_entries.push_back(entry);
+		}
+	} else {
+		for (unsigned long i = 0; i < entryCount; i++, record += 16) {
+			SEntryInfo entry;
+			entry.containerOffset = ByteStreamToLong(record);
+			entry.byteSize = ByteStreamToLong(record + 4);
+			entry.uncompressedLength = ByteStreamToLong(record + 8);
+			entry.contentFlags = ByteStreamToLong(record + 12);
+			_entries.push_back(entry);
+		}
 	}
 
 	if (record[0] != 'E' || record[1] != 'N' || record[2] != 'D')
 		return invalidHeader();
 
-	// Offsets in the directory are relative to its own end.
-	long long base = file.GetCurrentPos();
-	for (SEntryInfo &entry : _entries)
-		entry.containerOffset += base;
+	// Offsets in a VIS3 directory are relative to its own end; those of VIS5 are absolute.
+	if (!_vis5) {
+		long long base = file.GetCurrentPos();
+		for (SEntryInfo &entry : _entries)
+			entry.containerOffset += base;
+	}
 	file.Close();
 
 	if (wxLog::loglevel > 2)

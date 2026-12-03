@@ -64,9 +64,10 @@ Read from `TComposedFile::InitEntries` of Not Another Weekend's executable (IDA 
 - The password is not a game's: it is the global `passw` = `AGAME4VISPL4` of the player's static initialisers, and it opens Weekend and Nine
   Noir alike (the key is the first 16 hexadecimal digits of its MD5, `485f13a285b3f109`, as in VIS3). `find_vis_password.py` is not needed.
 - The directory is `HDR`, n sorted name hashes, n records `{container, offset, size, flags}` (big endian), `END`. The names are not in
-  the container: a name is looked up by the one-at-a-time hash of its path (backslashes turned into slashes). None of the 8,634
-  file names of Weekend's project, with the extension, a project/game-folder prefix, lower or upper case, has a hash in the directory yet, so
-  the path that is hashed is something else; the entries cannot be named for now.
+  the container: a name is looked up by the one-at-a-time hash of its path (backslashes turned into slashes) **computed in 64 bits** (the
+  shifts to the right pull in the bits above the 32nd; the low 32 bits are kept): with that, the paths of Weekend's project (the strings of
+  the VBIN, as they are) hash to 8,371 of the 8,384 entries of `naw.vis`, so the entries can be named. (A 32-bit one-at-a-time hash found
+  none: the first attempts at naming failed for that reason.)
 - Offsets are absolute and the data is stored as it is (no compression, no encryption): WebP images (flags 8, in place of the PNG/JPEG of
   older engines: the project has `general/webp = true`), Ogg, Matroska (WebM) movies, one font, and one `VBIN` entry.
 - Weekend keeps everything in `naw.vis` (container 1): 8,101 WebP, 267 Ogg, 14 Matroska, 1 TTF, 1 VBIN. Nine Noir Lives has 175 containers: the
@@ -99,8 +100,7 @@ TTButton/TTCharacter/TTInterface/TTObject/TTScene/TTParticleContainer/TTPlugin/T
 50 added fields (component lists, button/dialog "value" operators, game quake/fade/framerate/multi-resolution settings, scene curves and
 test character ...) and 3 removed (`ButtonVisibility` 879 is replaced by 888, `InterfaceScale`, `InterfaceRotationCenter`).
 
-Next for 5.3: find what is hashed for a file name (the images are named in the project, e.g. `Interface/Notemap/Notemap_2024_JANUARY.webp`),
-how the container numbers of Nine Noir's `.vis` map to `.vc`/`.vs`/`.vt`/`.vi` files, then the tree itself.
+Next for 5.3: how the container numbers of Nine Noir's `.vis` map to `.vc`/`.vs`/`.vt`/`.vi` files, then the tree itself.
 
 ## The source trees (named after the engine, not after a game)
 

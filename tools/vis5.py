@@ -14,9 +14,10 @@ Layout (found in TComposedFile::InitEntries of Not Another Weekend's executable,
   Not Another Weekend and Nine Noir Lives; Deponia and earlier have one per game, VIS3, see find_vis_password.py).
   Plain text of the directory: "HDR", n name hashes (big endian, ascending: a binary search finds the entry), n records of
   four big endian 32 bit numbers {container, offset, size, flags}, "END".
-  - The hash of a name is Jenkins' one-at-a-time hash of the wide characters of the path, backslashes turned into slashes
-    (TComposedFileManager::GetComposedFileInfo). The names themselves are not in the container, and no name of the project
-    (the paths in the VBIN) hashes to one of them yet: whatever the player hashes is not that path as it is.
+  - The hash of a name is Jenkins' one-at-a-time hash of the characters of the path, backslashes turned into slashes
+    (TComposedFileManager::GetComposedFileInfo), **computed in 64 bits** (the shifts to the right pull in the bits above the 32nd; the
+    low 32 bits are kept at the end): TComposedFile::HashName in src/vis-5.3-2024. The names themselves are not in the container; the paths of the
+    project (the strings of the VBIN, e.g. "Interface/Notemap/Notemap_2024_JANUARY.webp") hash to 8,371 of the 8,384 entries of naw.vis.
   - container: 1 in Not Another Weekend (everything is in this file). In Nine Noir Lives it is the number of the file (52, 178,
     192 ...: Character<n>.vc, Scene<n>.vs ... lie beside the .vis) the data is in.
   - offset: absolute in the file (not relative to the end of the directory as in VIS3); size: bytes in the file, stored as they are
