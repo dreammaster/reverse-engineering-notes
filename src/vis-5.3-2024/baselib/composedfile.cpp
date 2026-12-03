@@ -7,6 +7,7 @@
 #include "EventHandler.h"
 #include "TTempFile.h"
 #include "baselib/BuildProgressEvent.h"
+#include "TComposedFileManager.h"
 #include "baselib/file.h"
 #include "baselib/memfile.h"
 
@@ -136,20 +137,51 @@ unsigned int TComposedFile::HashName(const std::wstring &path) {
 	return static_cast<unsigned int>(hash);
 }
 
-int TComposedFile::FindEntryByHash(unsigned int hash) const {
+std::vector<unsigned int> TComposedFile::s_sharedHashes;
+std::vector<SEntryInfo> TComposedFile::s_sharedEntries;
+
+static int findHash(const std::vector<unsigned int> &hashes, unsigned int hash) {
 	size_t low = 0;
-	size_t high = _hashes.size();
+	size_t high = hashes.size();
 
 	while (low < high) {
 		size_t middle = (low + high) / 2;
 
-		if (_hashes[middle] < hash)
+		if (hashes[middle] < hash)
 			low = middle + 1;
 		else
 			high = middle;
 	}
 
-	return (low < _hashes.size() && _hashes[low] == hash) ? static_cast<int>(low) : -1;
+	return (low < hashes.size() && hashes[low] == hash) ? static_cast<int>(low) : -1;
+}
+
+int TComposedFile::FindEntryByHash(unsigned int hash) const {
+	return findHash(_hashes, hash);
+}
+
+int TComposedFile::FindSharedEntry(unsigned int hash) {
+	return findHash(s_sharedHashes, hash);
+}
+
+const SEntryInfo *TComposedFile::GetSharedEntry(long index) {
+	return (index >= 0 && static_cast<size_t>(index) < s_sharedEntries.size()) ? &s_sharedEntries[static_cast<size_t>(index)] : nullptr;
+}
+
+int TComposedFile::GetNumberOfSharedEntries() {
+	return static_cast<int>(s_sharedEntries.size());
+}
+
+void TComposedFile::ClearSharedEntries() {
+	s_sharedHashes.clear();
+	s_sharedEntries.clear();
+}
+
+const SEntryInfo *TComposedFile::entryFor(long index) const {
+	if (_vis5 && _entries.empty())
+		return GetSharedEntry(index);
+
+	return (index >= 0 && static_cast<size_t>(index) < _entries.size()) ? &_entries[static_cast<size_t>(index)] : nullptr;
 }
 
 int TComposedFile::FindEntry(const std::wstring &path) const {
@@ -209,6 +241,16 @@ bool TComposedFile::InitEntries() {
 	}
 
 	unsigned long entryCount = static_cast<unsigned long>(ByteStreamToLong(buffer.GetData() + 4));
+
+	// A volume of Nine Noir Lives (Character000.vc ...) is "VIS5" and the count -1: a file of data and no directory (the
+	// directory of every entry is in the main container, see the shared table); it is a container that has no entries.
+	if (_vis5 && static_cast<long>(entryCount) == -1) {
+		_entries.clear();
+		_hashes.clear();
+		_needsInit = false;
+		return true;
+	}
+
 	// (5.3 takes 999,999 entries for both kinds; 5.0.x 99,999 for VIS3)
 	if (entryCount > 0xF423F)
 		return couldNotOpen();
@@ -237,10 +279,18 @@ bool TComposedFile::InitEntries() {
 
 	if (_vis5) {
 		// the hashes first, then the records {container, offset, size, flags}: the data is stored as it is, so the stored size is the
-		// length too
-		_hashes.reserve(entryCount);
+		// length too. The directory of the main container of a compiled game is kept in the shared table (the first one read, not the
+		// savegame's), the others (the manual containers, the savegame container) have their own.
+		const bool shared = TComposedFileManager::IsGameCompiled() && s_sharedHashes.empty() &&
+		                    !TComposedFileManager::IsSavegameContainer(this);
+		std::vector<unsigned int> &hashes = shared ? s_sharedHashes : _hashes;
+		std::vector<SEntryInfo> &entries = shared ? s_sharedEntries : _entries;
+
+		hashes.clear();
+		entries.clear();
+		hashes.reserve(entryCount);
 		for (unsigned long i = 0; i < entryCount; i++, record += 4)
-			_hashes.push_back(static_cast<unsigned int>(ByteStreamToLong(record)));
+			hashes.push_back(static_cast<unsigned int>(ByteStreamToLong(record)));
 
 		for (unsigned long i = 0; i < entryCount; i++, record += 16) {
 			SEntryInfo entry;
@@ -249,7 +299,7 @@ bool TComposedFile::InitEntries() {
 			entry.byteSize = ByteStreamToLong(record + 8);
 			entry.uncompressedLength = entry.byteSize;
 			entry.contentFlags = ByteStreamToLong(record + 12);
-			_entries.push_back(entry);
+			entries.push_back(entry);
 		}
 	} else {
 		for (unsigned long i = 0; i < entryCount; i++, record += 16) {
@@ -314,10 +364,12 @@ bool TComposedFile::Open(TFile &outFile, const wxFileName &composedFilePath, lon
 	if (_needsInit || _hadOpenError)
 		InitEntries();
 
-	if (index < 0 || index >= GetNumberOfEntries())
+	const SEntryInfo *found = entryFor(index);
+
+	if (!found)
 		return false;
 
-	SEntryInfo entry = _entries[static_cast<size_t>(index)];
+	SEntryInfo entry = *found;
 
 	wxFileName container(_composedFilePath);
 	if (wxLog::loglevel > 2)
@@ -340,10 +392,12 @@ bool TComposedFile::GetMemoryFile(TMemoryFile &outFile, const wxFileName &/*comp
 	// if entries weren't actually (re)loaded.
 	if (_needsInit || _hadOpenError)
 		InitEntries();
-	if (index < 0 || index >= GetNumberOfEntries())
+	const SEntryInfo *found = entryFor(index);
+
+	if (!found)
 		return false;
 
-	const SEntryInfo &entry = _entries[static_cast<size_t>(index)];
+	const SEntryInfo &entry = *found;
 	wxFile file;
 	if (!file.Open(wxFileName(_composedFilePath).GetFullPath(), 1))
 		return false;

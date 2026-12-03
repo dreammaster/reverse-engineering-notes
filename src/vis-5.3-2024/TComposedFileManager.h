@@ -33,6 +33,8 @@ struct TComposedFileInfo {
 class TComposedFileManager {
 public:
 	static bool IsGameCompiled();
+	// Whether `container` is the savegame container (the one that never keeps the shared table of a compiled game's directory).
+	static bool IsSavegameContainer(const TComposedFile *container);
 
 	// Confirmed (Deponia_Linux.asm lines 516915-517064): rebuilds
 	// s_manualContainers from `strings`, each initialized with offset -2 -
@@ -68,7 +70,11 @@ public:
 	// open here) and checks the first 4 bytes for the "VIS3" magic.
 	static bool IsComposedFile(const wxFileName &file);
 
-	// Confirmed in full (asm lines 517944-518473): the reference to a container file in the extension of `file`, see the .cpp.
+	// Confirmed in full (asm lines 517944-518473): the reference to a container file in the extension of `file`, see the .cpp. In 5.3
+	// (Not Another Weekend, GetComposedFileInfo 0x5A0310): a compiled game whose main container is VIS5 has no references in its names
+	// but the hash of the path (backslashes as slashes, a reference suffix "#...#" cut off) in the shared table of the directory; a name
+	// found there is the entry `entryIndex` of the file `volume` (the number of the container: the volume-1'th of the game's list of
+	// containers, GameContainers, as a "manual" container) with the type kEmbeddedInExecutable.
 	static bool GetComposedFileInfo(const wxFileName &file, TComposedFileInfo &outInfo);
 	// Confirmed in full (asm lines 517790-517936): dispatches on
 	// info.containerType to the matching global container(s). For the

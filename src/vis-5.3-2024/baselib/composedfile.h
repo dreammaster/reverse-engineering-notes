@@ -129,6 +129,14 @@ public:
 		return _hashes;
 	}
 	int FindEntryByHash(unsigned int hash) const;
+	// The table of a compiled game (TComposedFileManager::s_hashes and s_files in the original): the first VIS5 container read after the
+	// manager has found the game compiled, and that is not the savegame container, keeps its hashes and records here and has none of its
+	// own; the container files of the other volumes (the `container` of an entry) have none either (their count is -1) and are read
+	// through this table, so are the entries of a container that has them only when it is asked for one of the table by its index.
+	static int FindSharedEntry(unsigned int hash);
+	static const SEntryInfo *GetSharedEntry(long index);
+	static int GetNumberOfSharedEntries();
+	static void ClearSharedEntries();
 	int FindEntry(const std::wstring &path) const;
 	// The hash the directory of a VIS5 container is sorted by: Jenkins' one-at-a-time hash of the characters of the path with the
 	// backslashes turned into slashes, computed in 64 bits (the shifts to the right pull in the bits above the 32nd; only the low 32 are
@@ -169,6 +177,11 @@ public:
 
 private:
 	bool InitEntries();
+	// The entry `index` of this container: its own, or (VIS5, none of its own) the one of the shared table; null when there is none.
+	const SEntryInfo *entryFor(long index) const;
+
+	static std::vector<unsigned int> s_sharedHashes;
+	static std::vector<SEntryInfo> s_sharedEntries;
 
 	std::vector<SEntryInfo> _entries;
 	std::vector<unsigned int> _hashes;  // VIS5: the hash of each entry's name

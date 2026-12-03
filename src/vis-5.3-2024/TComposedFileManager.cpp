@@ -21,6 +21,10 @@ bool TComposedFileManager::IsGameCompiled() {
 	return s_bCompiledGame;
 }
 
+bool TComposedFileManager::IsSavegameContainer(const TComposedFile *container) {
+	return container == &s_savegameContainer;
+}
+
 void TComposedFileManager::Init(const wxFileName &/*file*/, const wxString &password,
                                 const std::vector<TCharHolder> &strings) {
 	if (!s_bCompiledGame)
@@ -87,6 +91,7 @@ TComposedFile *TComposedFileManager::GetMainContainer() {
 
 bool TComposedFileManager::InitMainContainer(const wxFileName &file, const wxString &password) {
 	s_bCompiledGame = IsComposedFile(file);
+	TComposedFile::ClearSharedEntries();
 	return s_mainContainer.Init(file, password, -1);
 }
 
@@ -116,7 +121,39 @@ bool TComposedFileManager::IsComposedFile(const wxFileName &file) {
 //    (type 7), and with a volume of four characters (`#<volume>#...#`, 13 characters) the same;
 //  - `<ext>#<volume>#m<5 digits>#`: a "manual" in the executable (type 8), the entry is not used.
 // Anything else is not a reference (false) and the name is a plain file.
+static bool parseReference(const wxFileName &file, TComposedFileInfo &outInfo);
+
 bool TComposedFileManager::GetComposedFileInfo(const wxFileName &file, TComposedFileInfo &outInfo) {
+	if (parseReference(file, outInfo))
+		return true;
+
+	if (TComposedFile::GetNumberOfSharedEntries() == 0)
+		return false;
+
+	// the name of a file of a compiled VIS5 game: the hash of its path, without the suffix of a reference if it has one (a name that
+	// ends in '#' and has another 12 or 13 characters before: "#g#-01#00001#", "#-01#000001#")
+	std::wstring path = file.GetFullPath().ToStdWstring();
+	const size_t length = path.size();
+
+	if (length > 12 && path[length - 1] == L'#') {
+		if (path[length - 12] == L'#')
+			path.resize(length - 12);
+		else if (path[length - 13] == L'#')
+			path.resize(length - 13);
+	}
+
+	int found = TComposedFile::FindSharedEntry(TComposedFile::HashName(path));
+
+	if (found < 0)
+		return false;
+
+	outInfo.entryIndex = found;
+	outInfo.volume = TComposedFile::GetSharedEntry(found)->container;
+	outInfo.containerType = TContainerTypeEnum::kEmbeddedInExecutable;
+	return true;
+}
+
+static bool parseReference(const wxFileName &file, TComposedFileInfo &outInfo) {
 	std::wstring ext = file.GetExt().ToStdWstring();
 	const long length = static_cast<long>(ext.size());
 
@@ -360,6 +397,13 @@ bool TComposedFileManager::GetComposedMovieFileName(const wxFileName &file, wxFi
 bool TComposedFileManager::FileExists(const wxFileName &file) {
 	if (!s_bCompiledGame)
 		return file.Exists();
+
+	// (5.3: a name that is in the directory exists; the heuristic of the older builds is what is left)
+	TComposedFileInfo info;
+
+	if (GetComposedFileInfo(file, info))
+		return true;
+
 	wxString hash;
 	toUTF(&hash, "#");
 	return file.GetFullPath().Find(hash) != -1;

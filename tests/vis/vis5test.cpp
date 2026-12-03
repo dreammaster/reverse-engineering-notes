@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "TCharHolder.h"
 #include "TComposedFileManager.h"
 #include "TMemoryBuffer.h"
 #include "baselib/composedfile.h"
@@ -47,13 +48,17 @@ int main() {
 		order[i] = i;
 	std::sort(order.begin(), order.end(), [&](int a, int b) { return TComposedFile::HashName(names[a]) < TComposedFile::HashName(names[b]); });
 
+	// the entries 3 and 4 are in a second file (as the data of Nine Noir Lives is in its .vc, .vs ... files): "VIS5" and the count -1, then the data
 	const unsigned int directory = 8 + count * 20 + 6;
 	std::vector<unsigned int> offsets(count);
+	std::vector<int> volume(count, 1);
 	unsigned int at = directory;
+	unsigned int atSecond = 8;
 
 	for (int i = 0; i < count; i++) {
-		offsets[i] = at;
-		at += (unsigned int)contents[i].size();
+		volume[i] = i >= 3 ? 2 : 1;
+		offsets[i] = volume[i] == 1 ? at : atSecond;
+		(volume[i] == 1 ? at : atSecond) += (unsigned int)contents[i].size();
 	}
 
 	std::vector<unsigned char> plain = {'H', 'D', 'R'};
@@ -63,7 +68,7 @@ int main() {
 	for (int k = 0; k < count; k++) {
 		int i = order[k];
 
-		put32(plain, 1);   // the container
+		put32(plain, (unsigned int)volume[i]);   // the container
 		put32(plain, offsets[i]);
 		put32(plain, (unsigned int)contents[i].size());
 		put32(plain, i == 1 ? 8 : 0);   // the flags
@@ -84,12 +89,20 @@ int main() {
 		file.insert(file.end(), table.GetData(), table.GetData() + table.GetLen());
 		CHECK(file.size() == directory);
 
-		for (int i = 0; i < count; i++)
-			file.insert(file.end(), contents[i].begin(), contents[i].end());
+		std::vector<unsigned char> second = {'V', 'I', 'S', '5', 0xFF, 0xFF, 0xFF, 0xFF};
+
+		for (int i = 0; i < count; i++) {
+			std::vector<unsigned char> &target = volume[i] == 1 ? file : second;
+
+			target.insert(target.end(), contents[i].begin(), contents[i].end());
+		}
 
 		FILE *stream = std::fopen("vis5.dat", "wb");
 
 		std::fwrite(file.data(), 1, file.size(), stream);
+		std::fclose(stream);
+		stream = std::fopen("vis5b.dat", "wb");
+		std::fwrite(second.data(), 1, second.size(), stream);
 		std::fclose(stream);
 	}
 
@@ -113,10 +126,13 @@ int main() {
 
 		const SEntryInfo *entry = composed.GetEntry(found);
 
-		CHECK(entry->container == 1);
+		CHECK(entry->container == volume[i]);
 		CHECK(entry->containerOffset == offsets[i]);
 		CHECK(entry->byteSize == (long long)contents[i].size());
 		CHECK(entry->contentFlags == (i == 1 ? 8 : 0));
+
+		if (volume[i] != 1)
+			continue;
 
 		TMemoryFile memory;
 
@@ -140,6 +156,51 @@ int main() {
 
 	CHECK(!wrong.Init(wxFileName(L"vis5.dat"), wxString(L"WRONG"), -1));
 
+	// the manager, as a compiled game uses it: the main container's directory goes to the shared table (the container keeps no entries of
+	// its own), the containers of the game are the volumes (container 1 and 2), and a file is found by the hash of its path
+	{
+		CHECK(TComposedFileManager::InitMainContainer(wxFileName(L"vis5.dat"), password));
+		CHECK(TComposedFileManager::IsGameCompiled());
+		CHECK(TComposedFileManager::GetMainContainer()->GetNumberOfEntries() == 0);
+		CHECK(TComposedFile::GetNumberOfSharedEntries() == count);
+
+		std::vector<TCharHolder> volumes;
+
+		volumes.push_back(TCharHolder(L"vis5.dat"));
+		volumes.push_back(TCharHolder(L"vis5b.dat"));
+		TComposedFileManager::Init(wxFileName(L"vis5.dat"), password, volumes);
+
+		for (int i = 0; i < count; i++) {
+			TComposedFileInfo info;
+
+			CHECK(TComposedFileManager::GetComposedFileInfo(wxFileName(names[i]), info));
+			CHECK(info.volume == volume[i]);
+			CHECK(info.containerType == TContainerTypeEnum::kEmbeddedInExecutable);
+			CHECK(TComposedFileManager::FileExists(wxFileName(names[i])));
+
+			// (the suffix of a reference, as the editor writes it, does not change the name that is looked up)
+			CHECK(TComposedFileManager::GetComposedFileInfo(wxFileName(std::wstring(names[i]) + L"#g#-01#00001#"), info));
+
+			TMemoryFile memory;
+
+			CHECK(TComposedFileManager::GetMemoryFile(memory, wxFileName(names[i])));
+			CHECK((size_t)memory.GetSize() == contents[i].size() && std::memcmp(memory.GetBuffer(), contents[i].data(), contents[i].size()) == 0);
+
+			TFile file;
+
+			CHECK(TComposedFileManager::Open(file, wxFileName(names[i])));
+
+			std::vector<unsigned char> bytes(contents[i].size());
+
+			CHECK(file.ReadMem(bytes.data(), (unsigned long)bytes.size()) == bytes.size());
+			CHECK(std::memcmp(bytes.data(), contents[i].data(), bytes.size()) == 0);
+		}
+
+		TComposedFileInfo none;
+
+		CHECK(!TComposedFileManager::GetComposedFileInfo(wxFileName(L"not/there.webp"), none));
+	}
+
 	// the real thing
 	const char *real = std::getenv("VIS5_FILE");
 
@@ -162,6 +223,24 @@ int main() {
 			CHECK(big.GetMemoryFile(memory, wxFileName(L"x.webp"), found));
 			CHECK(memory.GetSize() > 12 && std::memcmp(memory.GetBuffer(), "RIFF", 4) == 0 && std::memcmp(memory.GetBuffer() + 8, "WEBP", 4) == 0);
 			printf("Notemap_2024_JANUARY.webp: %ld bytes\n", (long)memory.GetSize());
+		}
+
+		// the same through the manager (Weekend: GameContainers is the file itself)
+		TComposedFile::ClearSharedEntries();
+		CHECK(TComposedFileManager::InitMainContainer(wxFileName(std::wstring(path.begin(), path.end())), password));
+		CHECK(TComposedFile::GetNumberOfSharedEntries() == big.GetNumberOfEntries());
+
+		std::vector<TCharHolder> volumes;
+
+		volumes.push_back(TCharHolder(wxFileName(std::wstring(path.begin(), path.end()))));
+		TComposedFileManager::Init(wxFileName(L"x"), password, volumes);
+
+		if (found >= 0 && TComposedFile::GetSharedEntry(found)->container == 1) {
+			TMemoryFile viaManager;
+
+			CHECK(TComposedFileManager::GetMemoryFile(viaManager, wxFileName(L"Interface/Notemap/Notemap_2024_JANUARY.webp")));
+			CHECK(viaManager.GetSize() > 12 && std::memcmp(viaManager.GetBuffer(), "RIFF", 4) == 0);
+			printf("through the manager: %ld bytes\n", (long)viaManager.GetSize());
 		}
 	}
 
