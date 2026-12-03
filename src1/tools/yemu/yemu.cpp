@@ -199,7 +199,7 @@ int main(int argc, char **argv) {
 				}
 			}
 			if (getenv("YEMU_IP62")) // debugging: the image offset of the instruction after each INT 62h (call number of the running program first)
-				fprintf(stderr, "ip62 %ld %02X %02X at %04X ch=%u\n", callsInProg, ah, al, (unsigned)(((((uint32_t)(uint16_t)(mm.cpu.s[Yemu::CS] - (uint16_t)(mm.currentPsp + 0x10))) << 4) + mm.cpu.ip)), b(0x2C));
+				fprintf(stderr, "ip62 %ld %02X %02X at %04X ch=%u cs=%04X ip=%04X psp=%04X\n", callsInProg, ah, al, (unsigned)(((((uint32_t)(uint16_t)(mm.cpu.s[Yemu::CS] - (uint16_t)(mm.currentPsp + 0x10))) << 4) + mm.cpu.ip)), b(0x2C), (unsigned)mm.cpu.s[Yemu::CS], (unsigned)mm.cpu.ip, (unsigned)mm.currentPsp);
 			fprintf(trace62Out, "%02X %02X x1=%u y1=%u x2=%u y2=%u x3=%u y3=%u col=%u pg=%u dst=%u key=%u rows=%u w=%u mask=%02X font=%u tx=%u ty=%u ch=%u fg=%u bg=%u img=%08X\n",
 				ah, al, w(0x1A), w(0x1C), w(0x1E), w(0x20), w(0x22), w(0x24), b(0x30), b(0x31), b(0x32), b(0x34), rows, bytes, b(0x14), b(0x35),
 				b(0x2A), b(0x2B), b(0x2C), b(0x2E), b(0x2F), hash);
