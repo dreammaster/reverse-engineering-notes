@@ -20,7 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT = "vis-5.0.1-2017"
 
 # The trees whose engine has Lua 5.4 linked in (third_party/lua54), the others use the Lua 5.1 of ScummVM.
-LUA54 = ("vis-5.0.3-2025",)
+LUA54 = ("vis-5.0.3-2023",)
 
 
 def trees():

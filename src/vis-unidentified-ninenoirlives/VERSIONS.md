@@ -5,7 +5,7 @@ Looked at on 19 Nov 2026. Folder: `D:\Games\ScummVM\Dev\games\Visionnaire\NineNo
 ## The build
 - Player: `visplayer` (the other games' players are named after the game), 71,170,704 bytes, sha1 `0593af8adec6`, ELF64 x86-64, **not stripped**, `.comment`: GCC 4.8.5 (Red Hat) and GCC 7.3.1 (`-O3 -std=c++1z -fvisibility=hidden -fPIC`; so an optimized build like Deponia 1 and the Rabbit, not the `-O0` of Deponia 4). Built on the same Jenkins machine as the others (`/home/simon/Documents/jenkins/vis-repo/...`). Lua **5.4.0** (as the Rabbit).
 - Start script `start` runs `./visplayer`, log in `$XDG_DATA_HOME/Silvernode Games/Nine Noir Lives/messages.log`; `config.ini` has `FILE = NineNoirLives.vis`, `FULLSCREEN`, `RESOLUTION`, `INTRO`, `LANGUAGE`, `LOGLEVEL` (the Rabbit's `configure`/`configtool` are gone).
-- The engine version string ("Engine Version: %s (Build %d ...)") is **not found** as a narrow or wide string; the version is still to be found (`InitVersionedIds`, `TVisionaireGame::InitWithVersion`/`UpdateVersion` exist).
+- The engine version string ("Engine Version: %s (Build %d ...)") is a wide string, but the version is not next to it: the code that logs it loads the date, the build number and the release as three arguments (found 3 Dec 2026 with `tools/installer_exe.py --report`): **engine 5.3.2, build 1243, built Jul 19 2024** (the GOG package of 2022 has a later build of the executable than the game's release). The same generation as Not Another Weekend (5.3 / 1238, Jan 2024) and Dude, Where Is My Beer? (5.3.5 / 1247, Jun 2025): see `/VERSIONS.md`.
 
 ## Debug information: yes, but not for the engine (checked in the executable)
 - `file` says "with debug_info, not stripped": there are `.debug_info` (25 MB), `.debug_abbrev`, `.debug_line`, `.debug_str`, `.debug_loc`, `.debug_ranges`, `.debug_aranges`, and a full `.symtab` (66,775 entries; 55,156 defined symbols; 34,179 functions) with the mangled names, as in the other Linux builds.
@@ -25,4 +25,4 @@ Looked at on 19 Nov 2026. Folder: `D:\Games\ScummVM\Dev\games\Visionnaire\NineNo
 ## Next steps
 1. IDA listing of `visplayer` (`build/nnl/…`), then the VIS5 reader (directory, key, the partly scrambled entries) so the data can be listed.
 2. The data model: `tools/extract_xml_names.py`/`extract_schema.py` against `manifest/` to see how far the Rabbit's fields carry over.
-3. Decide how much of `src/vis-5.0.3-2025` can be the base (the 23/15 class difference says the scene-object layer has to be written new).
+3. Decide how much of `src/vis-5.0.3-2023` can be the base (the 23/15 class difference says the scene-object layer has to be written new).

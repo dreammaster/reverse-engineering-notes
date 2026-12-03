@@ -9,7 +9,7 @@
 | Project format version | 0xBA = 186 (what `TVisionaireGame` passes to `TVisionaire`; the schema of a savegame says version 186, revision 308) |
 | Lua | ScummVM's Lua 5.1 stands for LuaJIT |
 | Games of this release | **Deponia 1** (Linux, GOG 4.0.1386, executable `Deponia`, the 2019 build; confirmed completable in the stand-alone player) and **Deponia 4 (Doomsday)** (Linux, GOG 1.2.0267, executable `Deponia4`, the 2017 build; data loads, not played) |
-| Compare with | `../vis-5.0.3-2025`, `../vis-4.2.5-2015` |
+| Compare with | `../vis-5.0.3-2023`, `../vis-4.2.5-2015` |
 
 One code base for both builds: the code follows the 2019 build (Deponia 1), and the few places where the 2017 build (Deponia 4) differs test
 `g_engineBuild` (`AppGlobals.h`). The build is chosen from the name of the game when its data is loaded (`selectEngineBuild()` in

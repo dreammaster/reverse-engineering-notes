@@ -49,7 +49,7 @@ lua_exclude="scummvm_file.cpp lua_persist.cpp lua_persistence_util.cpp lua_unper
 
 mapfile -t sources < <(find "$src_dir" -name '*.cpp' | sort)
 lua_flags=""
-if [ "$game" = "vis-5.0.3-2025" ]; then
+if [ "$game" = "vis-5.0.3-2023" ]; then
     # (Night of the Rabbit's executable has Lua 5.4.0 linked in, not ScummVM's 5.1: third_party/lua54, every file built as C++ so that the
     # names are the engine's, as in tools/tbuild.py)
     for f in "$tp"/lua54/src/*.c; do
