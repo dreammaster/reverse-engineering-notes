@@ -54,11 +54,11 @@ public:
 	TTypeData(int description, eTypeData type, eVisionaireTable link, int versionIn, int versionOut);
 	// A plain value field (link = -2).
 	TTypeData(int description, eTypeData type, int versionIn, int versionOut);
-	// A field with its own savegame version range. (The original asserts that
-	// a savegame-only field has versionIn <= 1 and an open versionOut; see
-	// the .cpp.)
+	// A field with its own savegame version range. In 5.3 it can be a link too (the last
+	// argument, default -2: not a link; 5.0.3 had no such argument and asserted that a
+	// savegame-only field has versionIn <= 1 and an open versionOut).
 	TTypeData(int description, eTypeData type, eSaveGame savegame, int versionIn, int versionOut,
-	          int saveVersionIn, int saveVersionOut);
+	          int saveVersionIn, int saveVersionOut, eVisionaireTable link = static_cast<eVisionaireTable>(-2));
 	TTypeData(const TTypeData &other) = default;
 	TTypeData &operator=(const TTypeData &other) = default;
 	~TTypeData() = default;

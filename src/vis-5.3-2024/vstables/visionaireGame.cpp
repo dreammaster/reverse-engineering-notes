@@ -22,15 +22,15 @@
 #include "vstables/xmlNamesData.h"
 
 // Confirmed (asm lines 1499977-1504534): a TVisionaire of the game type group
-// (file version 0xBA), the XML names, and the 39 tables of the game schema,
+// (file version 0xCD in engine 5.3: 0xC0 in 5.0.x), the XML names, and the 44 tables of the game schema,
 // registered with the same order, ids and names as the original. The field
 // lookup table and the record types are built once per run
 // (InitWithVersion), then the (empty) main object is created.
-TVisionaireGame::TVisionaireGame() : TVisionaire(TTGame::GetTypeGroup(), 0xC0) {
+TVisionaireGame::TVisionaireGame() : TVisionaire(TTGame::GetTypeGroup(), 0xCD) {
 	static bool initTypeGroups = false;
 
 	InitXMLNames();
-	CreateTables(0x2A); // (Night of the Rabbit: 42 tables, Deponia 1: 39)
+	CreateTables(0x2C); // (engine 5.3: 44 tables, Night of the Rabbit: 42, Deponia 1: 39)
 
 	AddTable(351, 21, L"eLoadings", L"Loading", L"Loadings", TTLoading::GetTypeGroup(), -1, true);
 	AddTable(105, 0, L"eCharacters", L"Character", L"Characters", TTCharacter::GetTypeGroup(), -1, false);
@@ -74,11 +74,13 @@ TVisionaireGame::TVisionaireGame() : TVisionaire(TTGame::GetTypeGroup(), 0xC0) {
 	AddTable(858, 39, L"ePlugins", L"Plugin", L"Plugins", TTPlugin::GetTypeGroup(), -1, false);
 	AddTable(868, 40, L"eBlockContainers", L"BlockContainer", L"BlockContainers", TTBlockContainer::GetTypeGroup(), -1, false);
 	AddTable(871, 41, L"eBlocks", L"Block", L"Blocks", TTBlock::GetTypeGroup(), -1, false);
+	AddTable(893, 42, L"eCurves", L"Curve", L"Curves", TTCurve::GetTypeGroup(), -1, false);   // (engine 5.3)
+	AddTable(897, 43, L"eComponents", L"Component", L"Components", TTComponent::GetTypeGroup(), -1, false);
 
 	CompleteTables();
 
 	if (!initTypeGroups) {
-		InitWithVersion(0xC0);
+		InitWithVersion(0xCD);
 		initTypeGroups = true;
 	}
 
@@ -90,8 +92,8 @@ TVisionaireGame::TVisionaireGame() : TVisionaire(TTGame::GetTypeGroup(), 0xC0) {
 // version range [versionLow, the object's version].
 void TVisionaireGame::InitWithVersion(int versionLow) {
 	if (!g_lookupTable.pEntries) {
-		g_lookupTable.pEntries = new TLookupEntry[0x372];
-		g_lookupTable.numEntries = 0x372; // (Night of the Rabbit: one for each field id, 0x348 in Deponia 1)
+		g_lookupTable.pEntries = new TLookupEntry[0x3AC];
+		g_lookupTable.numEntries = 0x3AC; // (engine 5.3: one for each field id, 0x372 in Night of the Rabbit, 0x348 in Deponia 1)
 	}
 	for (int i = 0; i < g_lookupTable.numEntries; i++)
 		g_lookupTable.pEntries[i].valid = false;
@@ -139,6 +141,8 @@ void TVisionaireGame::InitWithVersion(int versionLow) {
 	TTPlugin::InitType(versionLow, _version);
 	TTBlockContainer::InitType(versionLow, _version);
 	TTBlock::InitType(versionLow, _version);
+	TTCurve::InitType(versionLow, _version);
+	TTComponent::InitType(versionLow, _version);
 }
 
 // Confirmed (asm lines 1499936-1499976): TVisionaire::NewGame(), then the new
@@ -202,8 +206,8 @@ bool TVisionaireGame::LoadDataGame(const wxFileName &file, const wxString &extra
 	if (handler)
 		handler->AddPendingEvent(new LoadSaveProgressEvent(wxString(L"ProgressLoadFinalizing")));
 
-	if (version != 0xC0) {
-		InitWithVersion(0xC0);
+	if (version != 0xCD) {
+		InitWithVersion(0xCD);
 		RemoveTempData();
 	}
 

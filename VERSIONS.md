@@ -100,7 +100,14 @@ TTButton/TTCharacter/TTInterface/TTObject/TTScene/TTParticleContainer/TTPlugin/T
 50 added fields (component lists, button/dialog "value" operators, game quake/fade/framerate/multi-resolution settings, scene curves and
 test character ...) and 3 removed (`ButtonVisibility` 879 is replaced by 888, `InterfaceScale`, `InterfaceRotationCenter`).
 
-Next for 5.3: how the container numbers of Nine Noir's `.vis` map to `.vc`/`.vs`/`.vt`/`.vi` files, then the tree itself.
+**`BinaryLoad` of the 5.3 tree reads it** (3 Dec 2026, `src/vis-5.3-2024/VERSIONS.md`): `tests/vis/vbin53test.cpp` finds the `VBIN` entry in `naw.vis`
+(entry 1010 of 8,384, 2,365,777 bytes), loads it with `TVisionaire::Load` and with `LoadDataGame`, and the records of 28 tables are the numbers
+above. Found on the way: the list of XML names that `tools/extract_xml_names53.py` made first missed five names (ids 191, 412, 447, 703, 808: a
+0xE8 byte inside an address swallowed the following call opcode; 899 names now, no gaps), and the first `TTypeGroup` of the classes that have no
+savegame data has another constructor (`(desc, table, versionIn, versionOut)`), which shifted the version columns of 12 classes.
+
+Next for 5.3: `TGameControl::PreLoad` handing `GameContainers` to the manager, how the container numbers of Nine Noir's `.vis` map to
+`.vc`/`.vs`/`.vt`/`.vi` files, the component model, the upgrade chain for 0xC1-0xCC.
 
 ## The source trees (named after the engine, not after a game)
 
@@ -118,7 +125,7 @@ and their code differs a little; the Windows build of Deponia 1 is 5.0.1 / 1189 
 | `src/vis-4.2.5-2015` | 4.2.5 / 1185 | 6 Dec 2015 | 0xB2 = 178 | Deponia 2, Deponia 3 | notes only |
 | `src/vis-5.0.1-2017` | 5.0.1 / 1189 | 6 Sep 2017 (`-O0`, Deponia 4) and 8 Feb 2019 (`-O2`, Deponia 1) | 0xBA = 186 | Deponia 1 (Linux; the Windows build is 5.0.1 / 1189 / 30 Apr 2019), Deponia 4 | one tree for both builds (`g_engineBuild`, see its `VERSIONS.md`); the reference; Deponia 1 is completable |
 | `src/vis-5.0.3-2023` | 5.0.3 / 1192 | 19 Jul 2023 (Anna's Quest), 18 Feb 2025 (the Rabbit, Satinav) | 0xC0 = 192 (its data: 0xB2, upgraded on load) | The Night of the Rabbit | a copy with Lua 5.4 and the later changes |
-| `src/vis-5.3-2024` | 5.3 / 1238 (5.3.2 / 1243, 5.3.5 / 1247 later) | 15 Jan 2024 (Weekend), 19 Jul 2024 (Nine Noir Lives), Jun 2025 (Dude) | `VIS5` + `VBIN` 205 | Not Another Weekend, Nine Noir Lives, Dude | a copy of the 5.0.3 tree, not yet changed for 5.3 (the plan is in its `VERSIONS.md`) |
+| `src/vis-5.3-2024` | 5.3 / 1238 (5.3.2 / 1243, 5.3.5 / 1247 later) | 15 Jan 2024 (Weekend), 19 Jul 2024 (Nine Noir Lives), Jun 2025 (Dude) | `VIS5` + `VBIN` 205 | Not Another Weekend, Nine Noir Lives, Dude | the 5.0.3 tree with the VIS5 container, the 5.3 project stream (`BinaryLoad`) and schema (46 classes, 673 fields): it loads Weekend's project (`tests/vis/vbin53test.cpp`); the component model and the player are next (the plan is in its `VERSIONS.md`) |
 
 **The Whispered World, two more findings (28 Nov 2026).** (1) The Linux GOG installer `the_whispered_world_special_edition_en_3_2_0419_16378.sh` (Special Edition, Nov 2017) ships `TWWSE`, 22,364,946 bytes, ELF64 "with debug_info, not stripped": it is the **Deponia 2 / Deponia 3 executable (engine 4.2.5 / 1185, Dec 2015) with 34 bytes different** (the build id at 0x2bc and the password block at 0xa258d8), so it is covered by `src/vis-4.2.5-2015` and carries full symbols; its `data.vis` is 115,227,396 bytes (the 2009 Windows one is 126.6 MB). Known by: byte comparison with `Deponia2-Linux/.../Deponia2`. (2) The Windows `TWW.exe` (Steam) is **wrapped by a Steam DRM stub**: `.text` has entropy 8.00, the entry point (RVA 0x31a2ed) is in the `.bind` section (entropy 7.99), and the stub is obfuscated with junk jumps; IDA finds only 6 functions in it. It has to be unwrapped (or dumped from memory) before it can be disassembled. (3) **The Special Edition runs in the existing 5.0.1-2017 player** (`whisperedworldse.bat`, extracted to `WhisperedWorldSE-Linux`; password `KabPoomkPy96kY`, a wide string, found with `tools/find_vis_password.py`): the data loads and the Language Selection scripts run; no new engine analysis was needed for that. Two WORKAROUNDs were: the `string.dump`/`loadstring` token replacement of the 2017 tree (`visLua.cpp`, the data's Lua modules call `pcall(string.dump, f)` like Deponia 4's) and no `lua_dump` of function globals in `scriptingutils.cpp`. The log says `action: sys_setLightmap not found!` (an action the data expects; not yet looked at). Not yet played further. IDA tooling: `tools/ida/run_ida_script.ps1`, database `ida/tww/TWW.idb` (the wrapped file; not useful yet).
 

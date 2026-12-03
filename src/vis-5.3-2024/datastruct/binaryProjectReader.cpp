@@ -23,6 +23,9 @@
 
 static const char *const kSourceFile = "/home/simon/Documents/jenkins/branchPillars/src/datastruct/binaryProjectReader.cpp";
 
+// Engine 5.3: the value that precedes the project type (and a table's versioned id) in a stream that has them.
+static const int kProjectMarker = 0x06054AB6;
+
 TMemoryBuffer membuf;
 unsigned long offset = 0;
 bool g_binaryReadOverrun = false;
@@ -61,11 +64,11 @@ static unsigned char readByte() {
 	return value;
 }
 
-// Confirmed (asm lines 652737-653126): u16 id (at most 0x371 in Night of the Rabbit, 0x347 in Deponia 1), u16 count (at
-// most 999), then `count` children.
+// Confirmed (asm lines 652737-653126): u16 id (at most 0x3AB in engine 5.3, 0x371 in Night of the Rabbit, 0x347 in Deponia 1), u16
+// count (at most 999), then `count` children.
 bool make_structure(bin_structure &out) {
 	out.id = readUShort();
-	if (out.id > 0x371)
+	if (out.id > 0x3AB)
 		return false;
 
 	int count = (short)readUShort();
@@ -443,7 +446,7 @@ bool TVisionaire::BinaryLoad(TVedFile &file, TLoadingTypeEnum type, TSignalSlot 
 
 	bin_structure root;
 	root.id = readUShort();
-	if (root.id > 0x371)
+	if (root.id > 0x3AB)
 		return false;
 
 	int tableCount = (short)readUShort();
@@ -459,13 +462,21 @@ bool TVisionaire::BinaryLoad(TVedFile &file, TLoadingTypeEnum type, TSignalSlot 
 
 	bool saveGame = file.IsSaveGame();
 
+	// Engine 5.3 (asm lines 744555-744600): the project type can be preceded by the marker 0x06054AB6. With it the Game object has
+	// the time it was last modified before its fields, and a table has its versioned id (below); without it the stream is the one of
+	// 5.0.x.
 	int projectType = readInt();
+	bool marker = projectType == kProjectMarker;
+
+	if (marker)
+		projectType = readInt();
+
 	_revision = readInt();
 	int version = readInt();
 	if (outVersion)
 		*outVersion = version;
 
-	if (version != 0xC0) {
+	if (version != 0xCD) {
 		InitWithVersion(version);
 		CreateTempData();
 	}
@@ -488,6 +499,9 @@ bool TVisionaire::BinaryLoad(TVedFile &file, TLoadingTypeEnum type, TSignalSlot 
 			if (!typeGroup)
 				continue;
 
+			if (marker)
+				main->SetLastModified(readInt());
+
 			// (the original tests the file-reading flag, not the savegame flag, here)
 			loadFields(this, main, typeGroup, fileTable, readFile, false);
 			main->GetData()->Serialize(1, 1, 0, TCharHolder());
@@ -503,14 +517,17 @@ bool TVisionaire::BinaryLoad(TVedFile &file, TLoadingTypeEnum type, TSignalSlot 
 		if (handler)
 			handler->AddPendingEvent(new LoadSaveProgressEvent(identifier, true));
 
-		offset += 4;
+		// the marker of the table: 0x06054AB5 (5.0.x: skipped), or in 5.3 0x06054AB6 and the versioned id of the table
+		int tableMarker = readInt();
+		int versionedId = tableMarker == kProjectMarker ? readInt() : -1;
 
 		TTable *table = nullptr;
 		if (!GetTable(identifier, &table))
 			continue;
 
-		if (!saveGame)
-			table->SetVersionedId(-1);
+		// (5.0.x set -1 here for every table; 5.3 only sets what the file has)
+		if (!saveGame && versionedId >= 0)
+			table->SetVersionedId(versionedId);
 
 		TTypeGroup *typeGroup = table->GetTypeGroup();
 		x_assert(typeGroup != nullptr, "false", kSourceFile, 0x3F7);

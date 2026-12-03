@@ -9,7 +9,7 @@
 // payload. The payload is read through a global TMemoryBuffer (`membuf`) and a
 // global cursor (`offset`) - every load() below reads from there - and is:
 //
-//     the schema: a tree of bin_structure (u16 id <= 0x347, u16 child count <=
+//     the schema: a tree of bin_structure (u16 id <= 0x3AB, u16 child count <=
 //     999, then the children). The root (id 0x64) has the children 0x35, 0x36 and
 //     0x11 (project type, revision, version: no children), the "Game" object
 //     (0x74) whose children are the ids of its fields, and one child per table
@@ -18,9 +18,10 @@
 //     order and last-modified stamp: each record has them at its head) and the ids
 //     of the fields the file stores for that table's records (so a file written by
 //     an older or newer version of the schema can still be read);
-//     int projectType, int revision, int version;
-//     then per table (in the schema's order): an int (skipped), the record
-//     count, and per record its name (int length + bytes), id, order,
+//     [the marker 0x06054AB6, in engine 5.3,] int projectType, int revision, int version [(205 in 5.3)];
+//     [with the marker: the time the Game object was last modified, then] the fields of the Game object;
+//     then per table (in the schema's order): an int (0x06054AB5: skipped; 5.3: or 0x06054AB6 and the versioned id of the table),
+//     the record count, and per record its name (int length + bytes), id, order,
 //     lastModified and then each field of the schema as loadObject() reads it.
 //
 // Confirmed (Deponia_Linux.asm lines 647056-657820; the save functions are
@@ -56,7 +57,7 @@ struct bin_structure {
 };
 
 /** Reads one node (and its children) at the cursor; false if the data is
- *  invalid (id > 0x347 or more than 999 children). */
+ *  invalid (id > 0x3AB or more than 999 children). */
 bool make_structure(bin_structure &out);
 
 void load(int &value, std::FILE *file);

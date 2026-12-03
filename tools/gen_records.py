@@ -97,8 +97,10 @@ def type_data(row):
         return f"TTypeData({ident}, eTypeData::{t}, {vin}, {vout})"
     if kind == "link":
         return f"TTypeData({ident}, eTypeData::{t}, static_cast<eVisionaireTable>({num(row['link'])}), {vin}, {vout})"
+    # (engine 5.3: a savegame field can be a link too, the last argument)
+    link = f", static_cast<eVisionaireTable>({num(row['link'])})" if int(row["link"]) != -2 else ""
     return (f"TTypeData({ident}, eTypeData::{t}, static_cast<eSaveGame>({num(row['savegame'])}), {vin}, {vout}, "
-            f"{num(row['save_in'])}, {num(row['save_out'])})")
+            f"{num(row['save_in'])}, {num(row['save_out'])}{link})")
 
 
 def main():

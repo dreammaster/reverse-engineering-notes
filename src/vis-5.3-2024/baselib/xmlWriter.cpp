@@ -192,7 +192,7 @@ void TXMLWriter::Serialize(int name, const wxPoint &value) {
 // Confirmed (asm lines 520274-520335): top, left, bottom, right.
 void TXMLWriter::Serialize(int name, const wxRect &value) {
 	StartTag(name);
-	AddAttribute(kT, value.GetTop());
+	AddAttribute(kTop, value.GetTop());
 	AddAttribute(kLeft, value.GetLeft());
 	AddAttribute(kBottom, value.GetBottom());
 	AddAttribute(kRight, value.GetRight());

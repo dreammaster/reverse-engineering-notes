@@ -148,6 +148,7 @@ id	hex	name
 188	bc	AnimationPause
 189	bd	AnimationPosition
 190	be	AnimationAction
+191	bf	AnimationParts
 192	c0	Condition
 193	c1	ConditionIsVariable
 194	c2	ConditionValue
@@ -368,6 +369,7 @@ id	hex	name
 409	199	ParticleMinVelocity
 410	19a	ParticleMaxVelocity
 411	19b	ParticleMinLife
+412	19c	ParticleMaxLife
 413	19d	ParticleMinColor
 414	19e	ParticleMaxColor
 415	19f	ParticleRotationX
@@ -402,6 +404,7 @@ id	hex	name
 444	1bc	ParticleBlendTilesCurve
 445	1bd	ParticleBlendTilesControlPoints
 446	1be	ParticleContainerCameraZPosition
+447	1bf	ParticleContainerCameraZoom
 448	1c0	GameParticleContainerLinks
 449	1c1	ParticleContainers
 450	1c2	ParticleContainer
@@ -657,6 +660,7 @@ id	hex	name
 700	2bc	GameCompanyName
 701	2bd	GameGameName
 702	2be	GameObjectTextOutput
+703	2bf	FontKerning
 704	2c0	Models
 705	2c1	Model
 706	2c2	ModelModel
@@ -761,6 +765,7 @@ id	hex	name
 805	325	ValueFloat
 806	326	ParticleContainerSettings
 807	327	OutfitModelFiles
+808	328	AnimationModelFile
 809	329	AnimationModelName
 810	32a	OutfitTurnAnimations
 811	32b	AnimationEndDirection

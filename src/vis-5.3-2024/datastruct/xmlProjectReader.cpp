@@ -376,7 +376,7 @@ static void readPoint(XmlNode *node, UserData *ud) {
 }
 
 static void readRect(XmlNode *node, UserData *ud) {
-	int top = attributeInt(node, kT, 0);
+	int top = attributeInt(node, kTop, 0);
 	int left = attributeInt(node, kLeft, 0);
 	int bottom = attributeInt(node, kBottom, 0);
 	int right = attributeInt(node, kRight, 0);

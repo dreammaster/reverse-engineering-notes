@@ -93,6 +93,7 @@ class Tracker:
 def scan(path):
     groups = {}
     fields = []
+    callbacks = {}
     proc = None
     tracker = Tracker()
     order = 0
@@ -124,14 +125,32 @@ def scan(path):
 
             tracker.feed(line)
 
+            mcb = re.search(r"mov\s+esi, offset (_ZN\w+?(OnCreate|OnInit|GetNameInList)\w*)", line)
+
+            if mcb:
+                callbacks.setdefault(cls, set()).add(mcb.group(2))
+
             if "call" not in line:
                 continue
 
-            if proc.endswith("15CreateTypeGroupEP11TVisionaire") and re.search(r"call\s+_ZN10TTypeGroupC2EP11TVisionairei", line):
+            if proc.endswith("15CreateTypeGroup") or proc.endswith("15CreateTypeGroupEP11TVisionaire"):
+                mg = re.search(r"call\s+(_ZN10TTypeGroupC2EP11TVisionairei16eVisionaireTable\w*)", line)
+
+                if not mg:
+                    continue
+
                 s = tracker.stack_args()
-                groups[cls] = {"desc": tracker.regs.get("edx"), "table": tracker.regs.get("ecx"), "save": tracker.regs.get("r8d"),
-                               "vin": tracker.regs.get("r9d"), "vout": s[0] if len(s) > 0 else None,
-                               "sin": s[1] if len(s) > 1 else None, "sout": s[2] if len(s) > 2 else None}
+
+                if "eSaveGame" in mg.group(1):
+                    # (desc, table, eSaveGame, version in, version out, save in, save out)
+                    groups[cls] = {"desc": tracker.regs.get("edx"), "table": tracker.regs.get("ecx"), "save": tracker.regs.get("r8d"),
+                                   "vin": tracker.regs.get("r9d"), "vout": s[0] if len(s) > 0 else None,
+                                   "sin": s[1] if len(s) > 1 else None, "sout": s[2] if len(s) > 2 else None}
+                else:
+                    # a class that is not in the savegame: (desc, table, version in, version out)
+                    groups[cls] = {"desc": tracker.regs.get("edx"), "table": tracker.regs.get("ecx"), "save": "",
+                                   "vin": tracker.regs.get("r8d"), "vout": tracker.regs.get("r9d"), "sin": -1, "sout": -1}
+
                 tracker = Tracker()
                 tracker.stack = {}
             elif proc.endswith("8InitTypeER10TTypeGroupii"):
@@ -160,6 +179,9 @@ def scan(path):
                     tracker = Tracker()
                     tracker.stack = {}
 
+    for cls, g in groups.items():
+        g["callbacks"] = ",".join(sorted(callbacks.get(cls, ())))
+
     return groups, fields
 
 
@@ -169,19 +191,24 @@ def main():
     groups, fields = scan(listing)
     os.makedirs(out, exist_ok=True)
 
+    # the layout of tools/gen_records.py (the same files as extract_schema.py makes for 5.0.x): `form` is "save" for a class that has
+    # savegame data, the kind of a field is plain / link (a table) / save, `type` is the eTypeData
     with open(os.path.join(out, "schema_groups.tsv"), "w", encoding="utf-8", newline="\n") as stream:
-        stream.write("class\tdesc\tdesc_name\ttable\tsave\tversion_in\tversion_out\tsave_in\tsave_out\n")
+        stream.write("class	desc	desc_name	table	version_in	version_out	form	callbacks	save_type	save_in	save_out\n")
 
         for cls, g in sorted(groups.items()):
-            stream.write("%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n" % (cls, g["desc"], names.get(g["desc"], "?"), g["table"], g["save"],
-                                                                 g["vin"], g["vout"], g["sin"], g["sout"]))
+            stream.write("%s	%s	%s	%s	%s	%s	%s	%s	%s	%s	%s\n" % (
+                cls, g["desc"], names.get(g["desc"], "?"), g["table"], g["vin"], g["vout"], "save" if g["save"] != "" else "plain",
+                g["callbacks"], g["save"], g["sin"], g["sout"]))
 
     with open(os.path.join(out, "schema_fields.tsv"), "w", encoding="utf-8", newline="\n") as stream:
-        stream.write("class\torder\tid\tname\tkind\tlink\tversion_in\tversion_out\tsavegame\tsave_in\tsave_out\n")
+        stream.write("class	order	id	name	type	kind	link	version_in	version_out	savegame	save_in	save_out\n")
 
         for r in fields:
-            stream.write("%s\t%d\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n" % (r["class"], r["order"], r["id"], names.get(r["id"], "?"),
-                                                                       r["kind"], r["link"], r["vin"], r["vout"], r["save"], r["sin"], r["sout"]))
+            kind = "save" if r["save"] != "" else ("link" if r["link"] != -2 else "plain")
+            stream.write("%s	%d	%s	%s	%s	%s	%s	%s	%s	%s	%s	%s\n" % (
+                r["class"], r["order"], r["id"], names.get(r["id"], "?"), r["kind"], kind, r["link"], r["vin"], r["vout"], r["save"],
+                r["sin"], r["sout"]))
 
     print("%d classes, %d fields" % (len(groups), len(fields)))
 

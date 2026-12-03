@@ -11,12 +11,14 @@
 | Games of this release | **Not Another Weekend** (Linux, GOG 1.10.70832, executable `visplayer`; the one with data here: everything in `naw.vis`), Nine Noir Lives (5.3.2; its data is in `.vis`, `.vc`, `.vs`, `.vt`, `.vi`, `.vv` files), Dude, Where Is My Beer? (5.3.5, stripped) |
 | Compare with | `../vis-5.0.3-2023` (the tree it was copied from) |
 
-**State: a copy of the 5.0.3 tree, not yet changed for 5.3** except for the version line of the log, the manifests and the notes. Every
-file here is still the 5.0.3 code; the work to do is listed in `VERSIONS.md` (the schema of 5.3 and its component model first).
+**State:** a copy of the 5.0.3 tree with the VIS5 container (`baselib/composedfile`, the manager), the 5.3 project stream (`BinaryLoad`) and
+the 5.3 schema (`vstables/`, 46 classes, 673 fields; the new `TTCurve` and `TTComponent`) and the callbacks of the records that changed. It loads
+Weekend's project (`tests/vis/vbin53test.cpp`). The rest is still the 5.0.3 code; the work to do is listed in `VERSIONS.md` (the component model
+first).
 
-`manifest/` has the 5.3 data model, made from Weekend's executable: `xml_names.tsv` (894 names; `tools/extract_xml_names53.py`),
-`schema_groups.tsv` and `schema_fields.tsv` (46 classes, 673 fields; `tools/extract_schema53.py`). The 5.0.3 files were replaced, and
-`vstables/` (the code made from them) is still the 5.0.3 one.
+`manifest/` has the 5.3 data model, made from Weekend's executable: `xml_names.tsv` (899 names; `tools/extract_xml_names53.py`),
+`schema_groups.tsv` and `schema_fields.tsv` (46 classes, 673 fields; `tools/extract_schema53.py`), in the layout `tools/gen_records.py`,
+`gen_field_ids.py` and `gen_xml_names.py` read to make `vstables/records.*`, `fieldIds.h` and `xmlNamesData.h`.
 
 Build: `SDL=1 tools/build.sh 5.3` (the same recipe as 5.0.3, with Lua 5.4). The data of Weekend is read with `tools/vis5.py` and
 `tools/vbin.py`; `VERSIONS-ninenoirlives.md` has what was found in the executable of Nine Noir Lives (a notes-only folder before the

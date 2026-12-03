@@ -65,28 +65,40 @@ def main():
         return data[where:end].decode("utf-8", "replace")
 
     table = symbols(path)
-    adders = {table["_ZN9TXMLNames10AddXMLNameEPKcib"][0], table["_ZN9TXMLNames10AddXMLNameEPKcib.constprop.171"][0]}
+    # (the compiler made clones of the function, `.constprop.N`, `.isra.N`: calls of any of them add a name)
+    adders = {value[0] for key, value in table.items() if key.startswith("_ZN9TXMLNames10AddXMLNameEPKcib")}
     names = {}
 
     for func in ("_ZN9TXMLNames18InitXMLNamesInternEv", "_ZN15TVisionaireGame12InitXMLNamesEv"):
         start, size = table[func]
         code = data[at(start):at(start) + size]
 
-        for call in re.finditer(rb"\xe8(....)", code, re.S):
-            target = (start + call.end() + struct.unpack("<i", call.group(1))[0]) & 0xFFFFFFFF
+        # (every position is tried: a 0xE8 byte inside an address or a displacement would otherwise swallow the opcode that follows)
+        for call in re.finditer(rb"(?=\xe8(....))", code, re.S):
+            target = (start + call.start() + 5 + struct.unpack("<i", call.group(1))[0]) & 0xFFFFFFFF
 
             if target not in adders:
                 continue
 
-            window = code[max(0, call.start() - 48):call.start()]
-            ids = re.findall(rb"\xbe(....)", window, re.S)
-            addrs = re.findall(rb"\xbf(....)", window, re.S)
+            # mov esi, <id> ; mov edi, <address> [; mov edx, <bool>] right before the call (anchored: a stray 0xBE byte inside the
+            # displacement of an earlier call must not be taken for the start of the `mov esi`)
+            window = code[max(0, call.start() - 20):call.start()]
+            found = re.search(rb"\xbe(....)\xbf(....)(?:\xba....)?$", window, re.S)
 
-            if not ids or not addrs:
-                continue
+            if found:
+                ident = struct.unpack("<I", found.group(1))[0]
+                name = cstring(struct.unpack("<I", found.group(2))[0])
+            else:
+                # (other orders of the three moves: the last of each, in a wider window)
+                window = code[max(0, call.start() - 48):call.start()]
+                ids = re.findall(rb"\xbe(....)", window, re.S)
+                addrs = re.findall(rb"\xbf(....)", window, re.S)
 
-            ident = struct.unpack("<I", ids[-1])[0]
-            name = cstring(struct.unpack("<I", addrs[-1])[0])
+                if not ids or not addrs:
+                    continue
+
+                ident = struct.unpack("<I", ids[-1])[0]
+                name = cstring(struct.unpack("<I", addrs[-1])[0])
 
             if name is not None:
                 names.setdefault(ident, name)

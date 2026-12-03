@@ -125,6 +125,8 @@ void TTButton::OnInit(TVisionaireObject *object) {
 	object->SetValue(kButtonMatrixId, 1, TSendEventEnum::kSendEvent);
 	// Confirmed (Night of the Rabbit, TTButton::OnInit): the new visibility of a button, in percent
 	object->SetValue(kButtonVisibility, 100, TSendEventEnum::kSendEvent);
+	// Confirmed (engine 5.3, TTButton::OnInit): and an offset of the button
+	object->SetValue(kButtonOffset, wxPoint{0, 0}, TSendEventEnum::kSendEvent);
 }
 
 void TTCharacter::OnInit(TVisionaireObject *object) {
@@ -188,6 +190,8 @@ void TTDialog::OnInit(TVisionaireObject *object) {
 
 void TTDialogPart::OnCreate(TVisionaireObject *object) {
 	object->SetValue(kDialogPartReturn, 0, TSendEventEnum::kSendEvent);
+	// Confirmed (engine 5.3, TTDialogPart::OnCreate): the operator of the value condition
+	object->SetValue(kDialogPartValueOperator, 0, TSendEventEnum::kSendEvent);
 	{
 		TVisObjRef parent(object);
 		object->GetVisionaire()->CreateObject(14, parent, kDialogPartText);
@@ -299,6 +303,9 @@ void TTGame::OnInit(TVisionaireObject *object) {
 	// with no visibility and the color 0; without them the unset values of an int are -1 (a layer that is drawn)
 	object->SetValue(kGameOverlayVisibility, 0, TSendEventEnum::kNoEvent);
 	object->SetValue(kGameOverlayColor, 0, TSendEventEnum::kNoEvent);
+	// Confirmed (engine 5.3, TTGame::OnInit): the centers of the fades (-1: the middle of the picture)
+	object->SetValue(kGameFadeInCenter, wxPoint{-1, -1}, TSendEventEnum::kSendEvent);
+	object->SetValue(kGameFadeCenter, wxPoint{-1, -1}, TSendEventEnum::kSendEvent);
 }
 
 void TTInterface::OnInit(TVisionaireObject *object) {
@@ -308,9 +315,7 @@ void TTInterface::OnInit(TVisionaireObject *object) {
 	object->SetValue(kInterfaceTimeToDestVisibility, 0, TSendEventEnum::kNoEvent);
 	object->SetValue(kInterfaceItemsScrollPosition, 0, TSendEventEnum::kNoEvent);
 	object->SetValue(kInterfaceMatrixId, 1, TSendEventEnum::kSendEvent);
-	// Confirmed (Night of the Rabbit, TTInterface::OnInit): the new scale and the center of rotation of an interface
-	object->SetValue(kInterfaceScale, 1.0f, TSendEventEnum::kSendEvent);
-	object->SetValue(kInterfaceRotationCenter, wxPoint{0, 0}, TSendEventEnum::kSendEvent);
+	// (Night of the Rabbit set the scale and the center of rotation of an interface here; the fields are gone in 5.3)
 }
 
 void TTInterfaceClass::OnCreate(TVisionaireObject *object) {
@@ -344,6 +349,9 @@ void TTObject::OnCreate(TVisionaireObject *object) {
 	}
 	object->SetValue(kObjectScrollFactorX, 100, TSendEventEnum::kSendEvent);
 	object->SetValue(kObjectScrollFactorY, 100, TSendEventEnum::kSendEvent);
+	// Confirmed (engine 5.3, TTObject::OnCreate): the operator and the integer of the value condition
+	object->SetValue(kObjectValueOperator, 0, TSendEventEnum::kSendEvent);
+	object->SetValue(kObjectValueInt, 0, TSendEventEnum::kSendEvent);
 }
 
 void TTObject::OnInit(TVisionaireObject *object) {
@@ -424,13 +432,32 @@ void TTPlugin::OnCreate(TVisionaireObject *object) {
 void TTPlugin::OnInit(TVisionaireObject *object) {
 }
 
+// Confirmed (engine 5.3, TTBlock::OnCreate): a new block is active and of type 0
 void TTBlock::OnCreate(TVisionaireObject *object) {
+	object->SetValue(kBlockActive, true, TSendEventEnum::kSendEvent);
+	object->SetValue(kBlockType, 0, TSendEventEnum::kSendEvent);
 }
 
 void TTBlock::OnInit(TVisionaireObject *object) {
 }
 
 void TTBlockContainer::OnCreate(TVisionaireObject *object) {
+}
+
+// Confirmed (engine 5.3, TTComponent::OnCreate and TTCurve::OnCreate): the types of a new component and curve are 0; nothing is done
+// when they are initialized.
+void TTComponent::OnCreate(TVisionaireObject *object) {
+	object->SetValue(kComponentType, 0, TSendEventEnum::kSendEvent);
+}
+
+void TTComponent::OnInit(TVisionaireObject *object) {
+}
+
+void TTCurve::OnCreate(TVisionaireObject *object) {
+	object->SetValue(kCurveType, 0, TSendEventEnum::kSendEvent);
+}
+
+void TTCurve::OnInit(TVisionaireObject *object) {
 }
 
 void TTBlockContainer::OnInit(TVisionaireObject *object) {

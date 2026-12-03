@@ -82,6 +82,7 @@ void TTGame::OnCreate(TVisionaireObject *object) {
 	object->SetValue(kGameHoldTime, 600, TSendEventEnum::kNoEvent);
 	object->SetValue(kGameMinificationFilter, 0, TSendEventEnum::kNoEvent);
 	object->SetValue(kGameMagnificationFilter, 0, TSendEventEnum::kNoEvent);
+	object->SetValue(kGameLeftClickBehaviour, 1, TSendEventEnum::kNoEvent);   // (engine 5.3)
 	object->SetValue(kGameLeftHoldBehaviour, 0, TSendEventEnum::kNoEvent);
 	object->SetValue(kGameMiddleClickBehaviour, 0, TSendEventEnum::kNoEvent);
 	object->SetValue(kGameRightClickBehaviour, 0, TSendEventEnum::kNoEvent);
@@ -128,6 +129,11 @@ void TTGame::OnCreate(TVisionaireObject *object) {
 	int identifier = std::rand();
 
 	object->SetValue(kGameId, CONVTOSTR(identifier), TSendEventEnum::kNoEvent);
+
+	// (engine 5.3) the smallest turn of a character, in degrees (standing and walking), and no limit of the frame rate
+	object->SetValue(kGameMinimumTurnAngle, 30, TSendEventEnum::kSendEvent);
+	object->SetValue(kGameMinimumWalkTurnAngle, 60, TSendEventEnum::kSendEvent);
+	object->SetValue(kGameLimitFramerate, 0, TSendEventEnum::kSendEvent);
 }
 
 // Confirmed (asm lines 1466337-1466431; editor only): a new interface moves by one, scrolls its items by one and is

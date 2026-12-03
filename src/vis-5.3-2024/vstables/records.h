@@ -198,6 +198,18 @@ public:
 	static void OnInit(TVisionaireObject *object);
 };
 
+class TTComponent : public TVisObjRef {
+public:
+	TTComponent() = default;
+	explicit TTComponent(const TVisObjRef &ref) : TVisObjRef(ref) {
+	}
+
+	static TTypeGroup &GetTypeGroup();
+	static void InitType(int versionLow, int versionHigh);
+	static void OnCreate(TVisionaireObject *object);
+	static void OnInit(TVisionaireObject *object);
+};
+
 class TTCondition : public TVisObjRef {
 public:
 	/** The lines of the console's list of the conditions (by name). */
@@ -219,6 +231,18 @@ class TTCursor : public TVisObjRef {
 public:
 	TTCursor() = default;
 	explicit TTCursor(const TVisObjRef &ref) : TVisObjRef(ref) {
+	}
+
+	static TTypeGroup &GetTypeGroup();
+	static void InitType(int versionLow, int versionHigh);
+	static void OnCreate(TVisionaireObject *object);
+	static void OnInit(TVisionaireObject *object);
+};
+
+class TTCurve : public TVisObjRef {
+public:
+	TTCurve() = default;
+	explicit TTCurve(const TVisObjRef &ref) : TVisObjRef(ref) {
 	}
 
 	static TTypeGroup &GetTypeGroup();

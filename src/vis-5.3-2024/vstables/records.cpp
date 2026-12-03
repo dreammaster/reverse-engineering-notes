@@ -144,6 +144,7 @@ void TTActionPart::InitType(int versionLow, int versionHigh) {
 	group.AddType(TTypeData(kActionPartAltInt, eTypeData::kInt, 23, -1));
 	group.AddType(TTypeData(kActionPartAltInt2, eTypeData::kInt, 99, -1));
 	group.AddType(TTypeData(kActionPartString, eTypeData::kString, 100, -1));
+	group.AddType(TTypeData(kActionPartDisabled, eTypeData::kBool, 197, -1));
 
 	group.SetCreate(TTActionPart::OnCreate);
 	group.SetInit(TTActionPart::OnInit);
@@ -175,7 +176,7 @@ void TTAnimation::InitType(int versionLow, int versionHigh) {
 	group.AddType(TTypeData(kAnimationStandingSprite, eTypeData::kSprite, 27, 111));
 	group.AddType(TTypeData(kAnimationResetPosition, eTypeData::kBool, 30, 111));
 	group.AddType(TTypeData(kAnimationCenter, eTypeData::kPoint, 30, -1));
-	group.AddType(TTypeData(kAnimationPropertyFrames, eTypeData::kLinkList, 54, -1));
+	group.AddType(TTypeData(kAnimationPropertyFrames, eTypeData::kLinkList, static_cast<eSaveGame>(0), 54, -1, -1, -1, static_cast<eVisionaireTable>(28)));
 	group.AddType(TTypeData(kAnimationReplay, eTypeData::kInt, 112, -1));
 	group.AddType(TTypeData(kAnimationModelAnimIndex, eTypeData::kInt, 142, -1));
 	group.AddType(TTypeData(kAnimationModelAnimSpeed, eTypeData::kInt, 142, -1));
@@ -243,6 +244,7 @@ void TTAudioBus::InitType(int versionLow, int versionHigh) {
 	group.AddType(TTypeData(kAudioBusValues, eTypeData::kLinkList, static_cast<eVisionaireTable>(20), 184, -1));
 	group.AddType(TTypeData(kAudioBusEvents, eTypeData::kLinkList, static_cast<eVisionaireTable>(38), 184, -1));
 	group.AddType(TTypeData(kAudioBusOutputBus, eTypeData::kLink, static_cast<eVisionaireTable>(37), 187, -1));
+	group.AddType(TTypeData(kAudioBusLinkedObjects, eTypeData::kLinkList, 194, -1));
 
 	group.SetCreate(TTAudioBus::OnCreate);
 	group.SetInit(TTAudioBus::OnInit);
@@ -263,6 +265,7 @@ void TTBlock::InitType(int versionLow, int versionHigh) {
 	group.AddType(TTypeData(kBlockLinks, eTypeData::kLinkList, 192, -1));
 	group.AddType(TTypeData(kBlockPosition, eTypeData::kPoint, 192, -1));
 	group.AddType(TTypeData(kBlockActive, eTypeData::kBool, 192, -1));
+	group.AddType(TTypeData(kBlockType, eTypeData::kInt, 195, -1));
 
 	group.SetCreate(TTBlock::OnCreate);
 	group.SetInit(TTBlock::OnInit);
@@ -279,6 +282,10 @@ void TTBlockContainer::InitType(int versionLow, int versionHigh) {
 
 	group.ClearTypes(versionLow, versionHigh);
 	group.AddType(TTypeData(kBlockContainerBlocks, eTypeData::kLinkList, static_cast<eVisionaireTable>(41), 192, -1));
+	group.AddType(TTypeData(kBlockContainerCode, eTypeData::kString, 197, -1));
+	group.AddType(TTypeData(kBlockContainerSource, eTypeData::kString, 197, -1));
+	group.AddType(TTypeData(kVBlockContainerPos, eTypeData::kPoint, 202, -1));
+	group.AddType(TTypeData(kVBlockContainerZoom, eTypeData::kFloat, 202, -1));
 
 	group.SetCreate(TTBlockContainer::OnCreate);
 	group.SetInit(TTBlockContainer::OnInit);
@@ -320,7 +327,12 @@ void TTButton::InitType(int versionLow, int versionHigh) {
 	group.AddType(TTypeData(kButtonMatrixId, eTypeData::kInt, static_cast<eSaveGame>(1), -1, -1, 180, -1));
 	group.AddType(TTypeData(kButtonScaleX, eTypeData::kFloat, static_cast<eSaveGame>(1), -1, -1, 180, -1));
 	group.AddType(TTypeData(kButtonScaleY, eTypeData::kFloat, static_cast<eSaveGame>(1), -1, -1, 180, -1));
-	group.AddType(TTypeData(kButtonVisibility, eTypeData::kInt, static_cast<eSaveGame>(1), -1, -1, 192, -1));
+	group.AddType(TTypeData(kButtonValue, eTypeData::kLink, static_cast<eVisionaireTable>(20), 194, -1));
+	group.AddType(TTypeData(kButtonValueOperator, eTypeData::kInt, 194, -1));
+	group.AddType(TTypeData(kButtonValueInt, eTypeData::kInt, 194, -1));
+	group.AddType(TTypeData(kButtonVisibility, eTypeData::kInt, static_cast<eSaveGame>(1), -1, -1, 195, -1));
+	group.AddType(TTypeData(kButtonComponents, eTypeData::kLinkList, static_cast<eVisionaireTable>(43), 197, -1));
+	group.AddType(TTypeData(kButtonOffset, eTypeData::kPoint, static_cast<eSaveGame>(1), -1, -1, 200, -1));
 
 	group.SetCreate(TTButton::OnCreate);
 	group.SetInit(TTButton::OnInit);
@@ -383,7 +395,7 @@ void TTCharacter::InitType(int versionLow, int versionHigh) {
 	group.AddType(TTypeData(kCharacterVisibility, eTypeData::kInt, static_cast<eSaveGame>(1), -1, -1, 100, -1));
 	group.AddType(TTypeData(kCharacterDestVisibility, eTypeData::kInt, static_cast<eSaveGame>(1), -1, -1, 100, -1));
 	group.AddType(TTypeData(kCharacterTimeToDestVisibility, eTypeData::kInt, static_cast<eSaveGame>(1), -1, -1, 100, -1));
-	group.AddType(TTypeData(kCharacterItems, eTypeData::kLinkList, static_cast<eSaveGame>(1), -1, -1, 114, -1));
+	group.AddType(TTypeData(kCharacterItems, eTypeData::kLinkList, static_cast<eSaveGame>(1), -1, -1, 114, -1, static_cast<eVisionaireTable>(6)));
 	group.AddType(TTypeData(kCharacterTint, eTypeData::kInt, static_cast<eSaveGame>(1), -1, -1, 115, -1));
 	group.AddType(TTypeData(kCharacterActionDestPosition, eTypeData::kPoint, static_cast<eSaveGame>(2), 149, -1, 148, -1));
 	group.AddType(TTypeData(kCharacterSize, eTypeData::kFloat, static_cast<eSaveGame>(1), -1, -1, 158, -1));
@@ -392,6 +404,11 @@ void TTCharacter::InitType(int versionLow, int versionHigh) {
 	group.AddType(TTypeData(kCharacterLightmapActive, eTypeData::kBool, static_cast<eSaveGame>(1), -1, -1, 180, -1));
 	group.AddType(TTypeData(kCharacterHarmonizeWalkAnimations, eTypeData::kBool, 186, -1));
 	group.AddType(TTypeData(kCharacterAudioBus, eTypeData::kLink, static_cast<eSaveGame>(2), -1, -1, 188, -1));
+	group.AddType(TTypeData(kCharacterComponents, eTypeData::kLinkList, static_cast<eVisionaireTable>(43), 197, -1));
+	group.AddType(TTypeData(kCharacterActiveUsedDialogFont, eTypeData::kLink, 201, -1));
+	group.AddType(TTypeData(kCharacterInactiveUsedDialogFont, eTypeData::kLink, 201, -1));
+	group.AddType(TTypeData(kCharacterStartScene, eTypeData::kLink, 204, -1));
+	group.AddType(TTypeData(kCharacterStartPos, eTypeData::kPoint, 204, -1));
 
 	group.SetCreate(TTCharacter::OnCreate);
 	group.SetInit(TTCharacter::OnInit);
@@ -446,6 +463,25 @@ void TTCommentSetEntry::InitType(int versionLow, int versionHigh) {
 	group.SetInit(TTCommentSetEntry::OnInit);
 }
 
+// Recovered group of TTComponent ("Component", table 43).
+TTypeGroup &TTComponent::GetTypeGroup() {
+	static TTypeGroup typeGroup(898, static_cast<eVisionaireTable>(43), 197, -1);
+	return typeGroup;
+}
+
+void TTComponent::InitType(int versionLow, int versionHigh) {
+	TTypeGroup &group = GetTypeGroup();
+
+	group.ClearTypes(versionLow, versionHigh);
+	group.AddType(TTypeData(kComponentType, eTypeData::kInt, 197, -1));
+	group.AddType(TTypeData(kComponentData, eTypeData::kString, 197, -1));
+	group.AddType(TTypeData(kComponentLinks, eTypeData::kLinkList, 197, -1));
+	group.AddType(TTypeData(kComponentSubObject, eTypeData::kLink, 203, -1));
+
+	group.SetCreate(TTComponent::OnCreate);
+	group.SetInit(TTComponent::OnInit);
+}
+
 // Recovered group of TTCondition ("Condition", table 10).
 TTypeGroup &TTCondition::GetTypeGroup() {
 	static TTypeGroup typeGroup(192, static_cast<eVisionaireTable>(10), -1, -1);
@@ -466,6 +502,7 @@ void TTCondition::InitType(int versionLow, int versionHigh) {
 	group.AddType(TTypeData(kConditionCondition2, eTypeData::kLink, 1, 187));
 	group.AddType(TTypeData(kConditionConditions, eTypeData::kLinkList, static_cast<eVisionaireTable>(10), 187, -1));
 	group.AddType(TTypeData(kConditionConditionsNegate, eTypeData::kBoolList, 187, -1));
+	group.AddType(TTypeData(kConditionSettings, eTypeData::kStringList, 205, -1));
 
 	group.SetCreate(TTCondition::OnCreate);
 	group.SetInit(TTCondition::OnInit);
@@ -489,6 +526,23 @@ void TTCursor::InitType(int versionLow, int versionHigh) {
 
 	group.SetCreate(TTCursor::OnCreate);
 	group.SetInit(TTCursor::OnInit);
+}
+
+// Recovered group of TTCurve ("Curve", table 42).
+TTypeGroup &TTCurve::GetTypeGroup() {
+	static TTypeGroup typeGroup(894, static_cast<eVisionaireTable>(42), 196, -1);
+	return typeGroup;
+}
+
+void TTCurve::InitType(int versionLow, int versionHigh) {
+	TTypeGroup &group = GetTypeGroup();
+
+	group.ClearTypes(versionLow, versionHigh);
+	group.AddType(TTypeData(kCurvePoints, eTypeData::kPointList, 196, -1));
+	group.AddType(TTypeData(kCurveType, eTypeData::kInt, 196, -1));
+
+	group.SetCreate(TTCurve::OnCreate);
+	group.SetInit(TTCurve::OnInit);
 }
 
 // Recovered group of TTDialog ("Dialog", table 11).
@@ -531,6 +585,10 @@ void TTDialogPart::InitType(int versionLow, int versionHigh) {
 	group.AddType(TTypeData(kDialogPartAltText, eTypeData::kLink, 41, -1));
 	group.AddType(TTypeData(kDialogPartUseAltText, eTypeData::kBool, 41, -1));
 	group.AddType(TTypeData(kDialogPartAvailable, eTypeData::kBool, static_cast<eSaveGame>(1), -1, -1, 23, -1));
+	group.AddType(TTypeData(kDialogPartValue, eTypeData::kLink, static_cast<eVisionaireTable>(20), 194, -1));
+	group.AddType(TTypeData(kDialogPartValueOperator, eTypeData::kInt, 194, -1));
+	group.AddType(TTypeData(kDialogPartValueInt, eTypeData::kInt, 194, -1));
+	group.AddType(TTypeData(kDialogPartUsed, eTypeData::kBool, static_cast<eSaveGame>(1), -1, -1, 201, -1));
 
 	group.SetCreate(TTDialogPart::OnCreate);
 	group.SetInit(TTDialogPart::OnInit);
@@ -583,6 +641,7 @@ void TTFont::InitType(int versionLow, int versionHigh) {
 	group.AddType(TTypeData(kFontBorderSize, eTypeData::kFloat, 171, -1));
 	group.AddType(TTypeData(kFontShadow, eTypeData::kBool, 171, -1));
 	group.AddType(TTypeData(kFontShadowOffset, eTypeData::kPoint, 171, -1));
+	group.AddType(TTypeData(kFontSubtypes, eTypeData::kLinkList, static_cast<eVisionaireTable>(3), 204, -1));
 
 	group.SetCreate(TTFont::OnCreate);
 	group.SetInit(TTFont::OnInit);
@@ -753,6 +812,23 @@ void TTGame::InitType(int versionLow, int versionHigh) {
 	group.AddType(TTypeData(kGameCustomActionParts, eTypeData::kStringList, 188, -1));
 	group.AddType(TTypeData(kGamePlugins, eTypeData::kLinkList, static_cast<eVisionaireTable>(39), 189, -1));
 	group.AddType(TTypeData(kGameBlockContainers, eTypeData::kLinkList, static_cast<eVisionaireTable>(40), 192, -1));
+	group.AddType(TTypeData(kGameWaitCursor, eTypeData::kLink, static_cast<eSaveGame>(2), 193, -1, 193, -1));
+	group.AddType(TTypeData(kGameBehaviours, eTypeData::kLinkList, static_cast<eVisionaireTable>(41), 195, -1));
+	group.AddType(TTypeData(kGameLeftClickBehaviour, eTypeData::kInt, 196, -1));
+	group.AddType(TTypeData(kGameQuakeForceX, eTypeData::kInt, static_cast<eSaveGame>(1), -1, -1, 199, -1));
+	group.AddType(TTypeData(kGameQuakeForceY, eTypeData::kInt, static_cast<eSaveGame>(1), -1, -1, 199, -1));
+	group.AddType(TTypeData(kGameFadeCenter, eTypeData::kPoint, static_cast<eSaveGame>(1), -1, -1, 199, -1));
+	group.AddType(TTypeData(kGameFadeInCenter, eTypeData::kPoint, static_cast<eSaveGame>(1), -1, -1, 199, -1));
+	group.AddType(TTypeData(kGameFadeRadius, eTypeData::kInt, static_cast<eSaveGame>(1), -1, -1, 199, -1));
+	group.AddType(TTypeData(kGameAdditionalFolders, eTypeData::kPathList, 199, -1));
+	group.AddType(TTypeData(kGameDefaultMovieBus, eTypeData::kLink, static_cast<eSaveGame>(2), 203, -1, 203, -1));
+	group.AddType(TTypeData(kGameMinimumTurnAngle, eTypeData::kInt, 203, -1));
+	group.AddType(TTypeData(kGameMinimumWalkTurnAngle, eTypeData::kInt, 203, -1));
+	group.AddType(TTypeData(kGameLimitFramerate, eTypeData::kInt, 203, -1));
+	group.AddType(TTypeData(kGameMinDelayBetweenTextSkips, eTypeData::kInt, 205, -1));
+	group.AddType(TTypeData(kGameSkipTextTransitionFirst, eTypeData::kBool, 205, -1));
+	group.AddType(TTypeData(kGameActivateMipmapping, eTypeData::kBool, 205, -1));
+	group.AddType(TTypeData(kGameActivateMultiresolution, eTypeData::kBool, 205, -1));
 
 	group.SetCreate(TTGame::OnCreate);
 	group.SetInit(TTGame::OnInit);
@@ -795,8 +871,7 @@ void TTInterface::InitType(int versionLow, int versionHigh) {
 	group.AddType(TTypeData(kInterfacePosition, eTypeData::kPoint, static_cast<eSaveGame>(1), -1, -1, 128, -1));
 	group.AddType(TTypeData(kInterfaceShowAlways, eTypeData::kBool, 176, -1));
 	group.AddType(TTypeData(kInterfaceMatrixId, eTypeData::kInt, static_cast<eSaveGame>(1), -1, -1, 180, -1));
-	group.AddType(TTypeData(kInterfaceScale, eTypeData::kFloat, static_cast<eSaveGame>(1), -1, -1, 180, -1));
-	group.AddType(TTypeData(kInterfaceRotationCenter, eTypeData::kPoint, static_cast<eSaveGame>(1), -1, -1, 180, -1));
+	group.AddType(TTypeData(kInterfaceComponents, eTypeData::kLinkList, static_cast<eVisionaireTable>(43), 197, -1));
 
 	group.SetCreate(TTInterface::OnCreate);
 	group.SetInit(TTInterface::OnInit);
@@ -895,7 +970,7 @@ void TTObject::InitType(int versionLow, int versionHigh) {
 	group.AddType(TTypeData(kObjectIsItem, eTypeData::kBool, 25, -1));
 	group.AddType(TTypeData(kObjectConditionNegate, eTypeData::kBool, 26, -1));
 	group.AddType(TTypeData(kObjectIsWalkable, eTypeData::kBool, 38, -1));
-	group.AddType(TTypeData(kObjectParticleSystem, eTypeData::kLink, static_cast<eVisionaireTable>(23), 41, -1));
+	group.AddType(TTypeData(kObjectParticleSystem, eTypeData::kLink, static_cast<eVisionaireTable>(23), 41, 198));
 	group.AddType(TTypeData(kObjectScrollFactorX, eTypeData::kInt, 42, -1));
 	group.AddType(TTypeData(kObjectScrollFactorY, eTypeData::kInt, 42, -1));
 	group.AddType(TTypeData(kObjectVisibility, eTypeData::kInt, static_cast<eSaveGame>(1), -1, -1, 100, -1));
@@ -915,6 +990,8 @@ void TTObject::InitType(int versionLow, int versionHigh) {
 	group.AddType(TTypeData(kObjectValue, eTypeData::kLink, static_cast<eVisionaireTable>(20), 187, -1));
 	group.AddType(TTypeData(kObjectValueOperator, eTypeData::kInt, 187, -1));
 	group.AddType(TTypeData(kObjectValueInt, eTypeData::kInt, 187, -1));
+	group.AddType(TTypeData(kObjectComponents, eTypeData::kLinkList, static_cast<eVisionaireTable>(43), 197, -1));
+	group.AddType(TTypeData(kObjectLightmapAffected, eTypeData::kBool, 199, -1));
 
 	group.SetCreate(TTObject::OnCreate);
 	group.SetInit(TTObject::OnInit);
@@ -987,6 +1064,7 @@ void TTParticleContainer::InitType(int versionLow, int versionHigh) {
 	group.AddType(TTypeData(kParticleContainerLeadTime, eTypeData::kInt, 41, -1));
 	group.AddType(TTypeData(kParticleContainerSettings, eTypeData::kString, 180, -1));
 	group.AddType(TTypeData(kParticleContainerPreviewScene, eTypeData::kLink, 181, -1));
+	group.AddType(TTypeData(kParticleContainerSubParticles, eTypeData::kLinkList, static_cast<eVisionaireTable>(23), 1, -1));
 
 	group.SetCreate(TTParticleContainer::OnCreate);
 	group.SetInit(TTParticleContainer::OnInit);
@@ -1076,12 +1154,13 @@ void TTPlugin::InitType(int versionLow, int versionHigh) {
 	group.AddType(TTypeData(kPluginActive, eTypeData::kBool, 189, -1));
 	group.AddType(TTypeData(kPluginDirectory, eTypeData::kString, 189, -1));
 	group.AddType(TTypeData(kPluginData, eTypeData::kString, 189, -1));
+	group.AddType(TTypeData(kPluginComponent, eTypeData::kLink, 199, -1));
 
 	group.SetCreate(TTPlugin::OnCreate);
 	group.SetInit(TTPlugin::OnInit);
 }
 
-// Recovered group of TTPoint ("Pͯint", table 5).
+// Recovered group of TTPoint ("Point", table 5).
 TTypeGroup &TTPoint::GetTypeGroup() {
 	static TTypeGroup typeGroup(144, static_cast<eVisionaireTable>(5), static_cast<eSaveGame>(0), -1, -1, -1, -1);
 	return typeGroup;
@@ -1135,7 +1214,12 @@ void TTScene::InitType(int versionLow, int versionHigh) {
 	group.AddType(TTypeData(kSceneActionAreas, eTypeData::kLinkList, static_cast<eVisionaireTable>(32), 120, -1));
 	group.AddType(TTypeData(kSceneSavegameScreenshot, eTypeData::kPath, 170, -1));
 	group.AddType(TTypeData(kSceneShaderSet, eTypeData::kInt, static_cast<eSaveGame>(1), -1, -1, 179, -1));
-	group.AddType(TTypeData(kSceneAudioBusses, eTypeData::kLinkList, 184, -1));
+	group.AddType(TTypeData(kSceneAudioBusses, eTypeData::kLinkList, static_cast<eSaveGame>(0), 184, -1, -1, -1, static_cast<eVisionaireTable>(37)));
+	group.AddType(TTypeData(kSceneTestCharacter, eTypeData::kLink, 193, -1));
+	group.AddType(TTypeData(kSceneCurves, eTypeData::kLinkList, static_cast<eVisionaireTable>(42), 1, -1));
+	group.AddType(TTypeData(kSceneComponents, eTypeData::kLinkList, static_cast<eVisionaireTable>(43), 197, -1));
+	group.AddType(TTypeData(kSceneSaveTextOffset, eTypeData::kPoint, 204, -1));
+	group.AddType(TTypeData(kSceneSaveTextAlignment, eTypeData::kInt, 204, -1));
 
 	group.SetCreate(TTScene::OnCreate);
 	group.SetInit(TTScene::OnInit);
@@ -1172,7 +1256,7 @@ void TTScriptVariable::InitType(int versionLow, int versionHigh) {
 	group.AddType(TTypeData(kScriptVariableKeyType, eTypeData::kInt, static_cast<eSaveGame>(1), -1, -1, 133, -1));
 	group.AddType(TTypeData(kScriptVariableValue, eTypeData::kString, static_cast<eSaveGame>(1), -1, -1, 133, -1));
 	group.AddType(TTypeData(kScriptVariableIsGlobalVar, eTypeData::kBool, static_cast<eSaveGame>(1), -1, -1, 133, -1));
-	group.AddType(TTypeData(kScriptVariableItems, eTypeData::kLinkList, static_cast<eSaveGame>(1), -1, -1, 133, -1));
+	group.AddType(TTypeData(kScriptVariableItems, eTypeData::kLinkList, static_cast<eSaveGame>(1), -1, -1, 133, -1, static_cast<eVisionaireTable>(34)));
 
 	group.SetCreate(TTScriptVariable::OnCreate);
 	group.SetInit(TTScriptVariable::OnInit);
@@ -1307,8 +1391,10 @@ void InitRecordTypes(int versionLow, int versionHigh) {
 	TTClipboardObject::InitType(versionLow, versionHigh);
 	TTCommentSet::InitType(versionLow, versionHigh);
 	TTCommentSetEntry::InitType(versionLow, versionHigh);
+	TTComponent::InitType(versionLow, versionHigh);
 	TTCondition::InitType(versionLow, versionHigh);
 	TTCursor::InitType(versionLow, versionHigh);
+	TTCurve::InitType(versionLow, versionHigh);
 	TTDialog::InitType(versionLow, versionHigh);
 	TTDialogPart::InitType(versionLow, versionHigh);
 	TTEvent::InitType(versionLow, versionHigh);
