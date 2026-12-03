@@ -79,6 +79,21 @@ The tree follows **Not Another Weekend** (5.3 / 1238, 15 Jan 2024). Where Nine N
     volume; sound manager functions +0xE8 / +0xF0): the tree has a stub that does nothing (the audio busses, `soundengine::AudioBus`, are not reconstructed; Weekend uses
     it 49 times for its `muffle_mix` bus). 168 (two links) and 172 are in the jump table and not used by Weekend.
   `tests/vis/if53test.cpp` covers the ifs.
+- **The first scene of the game** (New Game on the Title Screen goes to `F_Ground Floor_Cutscene`: the delivery boy at the reception says "Special delivery for Mr
+  Prince!", with the interface drawn: the menu icon, the day box, the beeper, the 12 slots). What it needed:
+  - `renderscene` sets up the savegame path as the player's `Init` does (`TStandardPaths` + `TMSavegame::InitSaveGamePath()`); without it the autosave of the game's
+    first action fails with "Write to disk failed" (the path is empty).
+  - **Ogg Vorbis** sounds: Weekend's sounds are Ogg Vorbis, not Opus (no `OpusHead`). `soundengine/audioDataSource.cpp` has `AudioDataSourceOggVorbis` (libvorbisfile
+    `ov_open_callbacks` over the file in memory, `ov_read` as 16-bit little-endian); `TestOpen` picks it for an `OggS` file without an Opus header.
+    `tools/build_third_party.py vorbis` builds `vorbisfile.c` into `libvorbis.a` as well. A run of the player with `RENDER_AUDIO=<wav>` decodes the sounds with no
+    "Failed to open soundfile".
+  - **A button or an object can be shown by a value** (5.3, `BasicEntity::IsActive`, asm 537875): besides its condition (`ButtonCondition`/`ObjectCondition`, turned round by
+    `...ConditionNegate`) it has a variable (`ButtonValue` 0x372 / `ObjectValue` 0x34E, a Value of table 20), an operator (0x373 / 0x34F: 0 `==`, 1 `!=`, 2 `<=`, 3 `<`,
+    4 `>=`, 5 `>`) and a number (0x374 / 0x350). It is shown when the condition is met, or (when there is a variable) when `Value.ValueInt <op> number` holds; with a
+    variable and no condition only the comparison counts. The interface's per-language buttons (`Rooms_Tag_ENG/GER/SP/FR/IT`, `Employees_Tag_*`, `Main Menu Tag *`)
+    are all in the interface and are told apart only by this (variable 61 = the language, number 0..4): without it all five texts were drawn on top of each other. With it the cutscene shows one "Menu" and an empty counters panel, as the game means: the action that starts New Game sets variable 61 to -1 (hidden) before it switches to the scene.
+    `ConditionListener` has `IsActiveWithValue` and `RegisterConditionAndValue` (`BasicEntity::RegisterCondVal`: the value is listened to as well, `kValueInt` changes
+    show or hide the owner); `TMButton`, `TGInterface::SetObjectsActive`, `TGObject`, `THButton` and `THObject` use them.
 - `tests/vis/vbin53test.cpp` reads Weekend's project: with `VIS5_FILE=naw.vis` it finds the `VBIN` entry in the container, writes it to a file
   and loads it with `TVisionaire::Load`; the numbers of records of 28 tables are the ones `tools/vbin.py` decodes (40,928 action parts, 9,559
   texts ...).

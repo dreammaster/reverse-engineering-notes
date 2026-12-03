@@ -1,5 +1,7 @@
 #include "TMButton.h"
 
+#include "ConditionListener.h"
+
 #include <algorithm>
 
 #include "datastruct/vlist.h"
@@ -37,9 +39,7 @@ TMButton::TMButton(const TVisObjRef &ref) : TManagedObject(ref) {
 	_picture = &_inactivePicture;
 	_active = false;
 
-	TTCondition condition(_objRef.GetLink(kButtonCondition));
-
-	TMButton::SetActive(_objRef.GetBool(kButtonConditionNegate) != condition.IsTrue());
+	TMButton::SetActive(IsActiveWithValue(_objRef, kButtonCondition, kButtonConditionNegate, kButtonValue, kButtonValueInt, kButtonValueOperator));
 }
 
 // Confirmed (asm lines 165577-165586)

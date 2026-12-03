@@ -22,3 +22,14 @@ void RegisterConditionHandlers(TEventHandlerInterface *handler, TVisObjRef &cond
 
 /** Stops listening to all the variables in `variables` and forgets them. */
 void UnRegisterConditionHandlers(TEventHandlerInterface *handler, TVList &variables);
+
+/** BasicEntity::IsActive (engine 5.3): whether an object or button is shown. Besides its condition (`conditionField`, turned
+ *  round by `negateField`) it can have a variable (`valueField`, a link to a Value) that is compared with a number: it is shown
+ *  when the condition is met, or when `Value.ValueInt <operator> number` holds (the operator, in `operatorField`: 0 equal, 1 not
+ *  equal, 2 lower or equal, 3 lower, 4 greater or equal, 5 greater; `intField` is the number). Without a variable only the
+ *  condition counts. */
+bool IsActiveWithValue(TVisObjRef &ref, int conditionField, int negateField, int valueField, int intField, int operatorField);
+
+/** BasicEntity::RegisterCondVal (engine 5.3): `RegisterConditionHandlers` for the condition, and the variable `valueField` is
+ *  listened to as well (its ValueInt changes). Everything `variables` held before is forgotten first. */
+void RegisterConditionAndValue(TEventHandlerInterface *handler, TVisObjRef &ref, int conditionField, int valueField, TVList &variables);

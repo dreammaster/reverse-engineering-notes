@@ -9,13 +9,8 @@ THButton::THButton(const TVisObjRef &ref, TGInterface *owner) : TMButton(ref), _
 	if (!_objRef.IsEmpty())
 		_objRef.RegisterEventHandler(this, TEventEnum::kChanged);
 
-	TVisObjRef condition = _objRef.GetLink(kButtonCondition);
-
-	if (!condition.IsEmpty()) {
-		TVList path;
-
-		RegisterConditions(condition, path);
-	}
+	// (5.3: the condition and the variable the button is compared with, BasicEntity::RegisterCondVal)
+	RegisterConditionAndValue(this, _objRef, kButtonCondition, kButtonValue, _conditions);
 }
 
 // Confirmed (asm lines 114929-114987)
@@ -74,24 +69,17 @@ void THButton::OnEvent(TEventEnum /*event*/, int field, TVisionaireObject * /*ob
 		for (TPictureIO *picture : pictures)
 			picture->SetScaleY(_objRef.GetFloat(kButtonScaleY));
 		break;
+	case kValueInt:
 	case kConditionValue:
 		// the value of a variable of the condition changed: the interface has to show or hide it
 		if (_owner)
 			_owner->SetObjectsActive(true);
 		break;
-	case kButtonCondition: {
-		// the condition itself was replaced
-		UnRegisterConditions();
-
-		TVisObjRef condition = _objRef.GetLink(kButtonCondition);
-
-		if (!condition.IsEmpty()) {
-			TVList path;
-
-			RegisterConditions(condition, path);
-		}
+	case kButtonValue:
+	case kButtonCondition:
+		// the condition itself was replaced, or the variable it is compared with
+		RegisterConditionAndValue(this, _objRef, kButtonCondition, kButtonValue, _conditions);
 		break;
-	}
 	default:
 		break;
 	}

@@ -1,5 +1,7 @@
 #include "TGInterface.h"
 
+#include "ConditionListener.h"
+
 #include <cstring>
 
 #include "AppGlobals.h"
@@ -382,10 +384,11 @@ void TGInterface::SetObjectsActive(bool update) {
 			continue;
 		}
 
-		TTCondition condition(button->GetRef().GetLink(kButtonCondition));
+		if (button != _scrollBack && button != _scrollForward) {
+			TVisObjRef buttonRef(button->GetRef());
 
-		if (button != _scrollBack && button != _scrollForward)
-			button->SetActive(button->GetRef().GetBool(kButtonConditionNegate) != condition.IsTrue());
+			button->SetActive(IsActiveWithValue(buttonRef, kButtonCondition, kButtonConditionNegate, kButtonValue, kButtonValueInt, kButtonValueOperator));
+		}
 
 		if (button->GetRef().GetInt(kButtonType) == 0 && button->IsActive())
 			_activePlaceHolders++;

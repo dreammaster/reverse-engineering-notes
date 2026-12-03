@@ -6,6 +6,7 @@
 #include "WxStub.h"
 #include "datastruct/visionaireobject.h"
 #include "vstables/fieldIds.h"
+#include "vstables/records.h"
 
 // Adds "'name' (id: n)" and the suffix to the text of the way down to a condition.
 static void appendCondition(std::wstring &text, const TVisObjRef &condition, const wchar_t *suffix) {
@@ -71,4 +72,65 @@ void UnRegisterConditionHandlers(TEventHandlerInterface *handler, TVList &variab
 		TVisObjRef(item).UnRegisterEventHandler(handler);
 
 	variables.clear();
+}
+
+// Confirmed (BasicEntity::IsActive, asm lines 537875-538020)
+bool IsActiveWithValue(TVisObjRef &ref, int conditionField, int negateField, int valueField, int intField, int operatorField) {
+	TVisObjRef value(ref.GetLink(valueField));
+	TTCondition condition(ref.GetLink(conditionField));
+	bool active = false;
+
+	if (!condition.IsEmpty() || value.IsEmpty())
+		active = condition.IsTrue() != ref.GetBool(negateField);
+
+	if (value.IsEmpty())
+		return active;
+
+	int current = value.GetInt(kValueInt);
+	int number = ref.GetInt(intField);
+
+	switch (ref.GetInt(operatorField)) {
+	case 0:
+		active |= (current == number);
+		break;
+	case 1:
+		active |= (current != number);
+		break;
+	case 2:
+		active |= (current <= number);
+		break;
+	case 3:
+		active |= (current < number);
+		break;
+	case 4:
+		active |= (current >= number);
+		break;
+	case 5:
+		active |= (current > number);
+		break;
+	default:
+		break;
+	}
+
+	return active;
+}
+
+// Confirmed (BasicEntity::RegisterCondVal, asm lines 538742-538830)
+void RegisterConditionAndValue(TEventHandlerInterface *handler, TVisObjRef &ref, int conditionField, int valueField, TVList &variables) {
+	UnRegisterConditionHandlers(handler, variables);
+
+	TVisObjRef value(ref.GetLink(valueField));
+
+	if (!value.IsEmpty()) {
+		value.RegisterEventHandler(handler, TEventEnum::kChanged);
+		variables.push_back(value);
+	}
+
+	TVisObjRef condition(ref.GetLink(conditionField));
+
+	if (!condition.IsEmpty()) {
+		TVList path;
+
+		RegisterConditionHandlers(handler, condition, path, variables);
+	}
 }

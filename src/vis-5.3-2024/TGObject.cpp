@@ -1,5 +1,7 @@
 #include "TGObject.h"
 
+#include "ConditionListener.h"
+
 #include "AppGlobals.h"
 #include "TGDetectInfo.h"
 #include "TGScene.h"
@@ -53,9 +55,7 @@ TGObject::TGObject(const TVisObjRef &ref) : TMObject(ref, true) {
 	_hasParticles = false;
 	_snoopAnimation = nullptr;
 
-	TTCondition condition(_objRef.GetLink(kObjectCondition));
-
-	SetActive(_objRef.GetBool(kObjectConditionNegate) != condition.IsTrue());
+	SetActive(IsActiveWithValue(_objRef, kObjectCondition, kObjectConditionNegate, kObjectValue, kObjectValueInt, kObjectValueOperator));
 }
 
 // Confirmed (asm lines 258656-258702)

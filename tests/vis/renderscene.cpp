@@ -7,6 +7,7 @@
 
 #include "AppGlobals.h"
 #include "SdlStub.h"
+#include "TMSavegame.h"
 #include "TStandardPaths.h"
 #include "THGameControl.h"
 #include "TSceneControl.h"
@@ -64,6 +65,15 @@ int main(int argc, char **argv) {
 
 	if (!control->LoadAndInitGame(file, warning, language, true))
 		return 2;
+
+	// (what the player's Init() does once the game is known: the directory of the savegames is the game's, under the working directory here)
+	{
+		TVisObjRef game = control->GetVisionaire()->GetGame();
+
+		TStandardPaths::SetUseLocalDir(true);
+		TStandardPaths::InitGameAndCompanyName(game.GetStr(kGameCompanyName), game.GetStr(kGameGameName), wxString(L"renderscene"));
+		TMSavegame::InitSaveGamePath();
+	}
 
 	if (getenv("RENDER_LIST")) {
 		TVList scenes;

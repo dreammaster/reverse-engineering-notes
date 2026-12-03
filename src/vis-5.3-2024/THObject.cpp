@@ -19,13 +19,8 @@ THObject::THObject(const TVisObjRef &ref) : TGObject(ref) {
 	if (!_objRef.IsEmpty())
 		_objRef.RegisterEventHandler(this, TEventEnum::kChanged);
 
-	TVisObjRef condition = _objRef.GetLink(kObjectCondition);
-
-	if (!condition.IsEmpty()) {
-		TVList path;
-
-		RegisterConditions(condition, path);
-	}
+	// (5.3: the condition and the variable the object is compared with, BasicEntity::RegisterCondVal)
+	RegisterConditionAndValue(this, _objRef, kObjectCondition, kObjectValue, _conditions);
 }
 
 // Confirmed (asm lines 113494-113553)
@@ -107,27 +102,18 @@ void THObject::OnEvent(TEventEnum /*event*/, int field, TVisionaireObject * /*ob
 	case kObjectRotation:
 		_sprite.SetRotation(_objRef.GetFloat(kObjectRotation));
 		break;
+	case kValueInt:
 	case kConditionValue: {
 		// the value of a variable of the condition changed
-		TTCondition condition(_objRef.GetLink(kObjectCondition));
-
-		SetActive(_objRef.GetBool(kObjectConditionNegate) != condition.IsTrue());
+		SetActive(IsActiveWithValue(_objRef, kObjectCondition, kObjectConditionNegate, kObjectValue, kObjectValueInt, kObjectValueOperator));
 		gameControl()->UpdateCurrentObject();
 		break;
 	}
-	case kObjectCondition: {
-		// the condition itself was replaced
-		UnRegisterConditions();
-
-		TVisObjRef condition = _objRef.GetLink(kObjectCondition);
-
-		if (!condition.IsEmpty()) {
-			TVList path;
-
-			RegisterConditions(condition, path);
-		}
+	case kObjectValue:
+	case kObjectCondition:
+		// the condition itself was replaced, or the variable it is compared with
+		RegisterConditionAndValue(this, _objRef, kObjectCondition, kObjectValue, _conditions);
 		break;
-	}
 	default:
 		break;
 	}

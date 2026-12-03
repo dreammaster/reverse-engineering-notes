@@ -1,13 +1,15 @@
 // Reconstructed from Deponia_Linux.asm (soundengine::AudioDataSource and AudioDataSourceOggOpus, asm 1051132-1052279,
 // 1053880-1053920 and 1053920-1054049): what feeds a stream of the sound engine with PCM. The source is made from the bytes of
 // a sound file by AudioDataSource::TestOpen(), which looks at the first bytes: "OggS" with an Opus header is an Ogg Opus,
-// other "OggS" an Ogg Vorbis, "RIFF" a wave, anything else FFmpeg's. Only the Ogg Opus source is here (all the sounds of
-// Deponia 1 are Opus: THIRD_PARTY.md); libopusfile (third_party/opusfile) decodes.
+// other "OggS" an Ogg Vorbis, "RIFF" a wave, anything else FFmpeg's. Only the Ogg Opus source (all the sounds of Deponia 1 are
+// Opus: THIRD_PARTY.md; libopusfile, third_party/opusfile, decodes) and, in engine 5.3 (the sounds of Not Another Weekend are Vorbis),
+// the Ogg Vorbis source (libvorbisfile, third_party/vorbis) are here.
 #pragma once
 
 #include <cstddef>
 
 struct OggOpusFile;
+struct OggVorbis_File;
 
 namespace soundengine {
 
@@ -66,6 +68,27 @@ public:
 
 private:
 	OggOpusFile *_file = nullptr;  // +0x30
+};
+
+/** An Ogg Vorbis file (at the rate the file has, 16 bit). */
+class AudioDataSourceOggVorbis : public AudioDataSource {
+public:
+	AudioDataSourceOggVorbis() = default;
+	~AudioDataSourceOggVorbis() override;
+
+	bool Open(char *data, size_t size) override;
+	int FillBuffer(char *buffer, size_t size) override;
+	int GetDuration() override;
+	int GetOffset() override;
+	int Seek(int milliseconds) override;
+
+	// (the memory the file is read from, for the callbacks of libvorbisfile)
+	const char *_data = nullptr; // +0x28
+	size_t _size = 0;            // +0x08
+	size_t _position = 0;        // +0x10
+
+private:
+	OggVorbis_File *_file = nullptr; // +0x38
 };
 
 } // End of namespace soundengine

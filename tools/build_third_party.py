@@ -103,10 +103,10 @@ def libs():
                                                  "vpx_util/vpx_thread.c")])
 
     vorbis = os.path.join(TP, "vorbis")
-    # the decoder (and what the codec needs of the encoder's tables); vorbisfile is not built: the movies hold bare packets
+    # the decoder (and what the codec needs of the encoder's tables); vorbisfile reads the sounds of engine 5.3 (Ogg Vorbis files; the movies hold bare packets)
     vorbis_files = [os.path.join(vorbis, "lib", f) for f in (
         "analysis.c", "bitrate.c", "block.c", "codebook.c", "envelope.c", "floor0.c", "floor1.c", "info.c", "lookup.c", "lpc.c",
-        "lsp.c", "mapping0.c", "mdct.c", "psy.c", "registry.c", "res0.c", "sharedbook.c", "smallft.c", "synthesis.c", "window.c")]
+        "lsp.c", "mapping0.c", "mdct.c", "psy.c", "registry.c", "res0.c", "sharedbook.c", "smallft.c", "synthesis.c", "vorbisfile.c", "window.c")]
 
     opus_inc = [os.path.join(opus, d) for d in ("include", "celt", "silk", "silk/float", "src")]
     return {
