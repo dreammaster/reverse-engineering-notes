@@ -319,6 +319,9 @@ void Machine16::int62() {
 		fprintf(stderr, "vid %02X %02X x1=%d y1=%d\n", r.ah, r.al, rt.video.ctx.x1, rt.video.ctx.y1);
 	rt.video.call(r.ah, r.al);
 	unbridgeImage();
+	// a timer interrupt the original took between this call and the program's next poll (the I lines with 0 polls) has to be in place before
+	// the code that follows reads ES:684h without polling first (PROG10's idle animation check)
+	timerPoll();
 }
 
 void Machine16::int1A() {
