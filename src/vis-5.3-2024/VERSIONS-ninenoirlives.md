@@ -22,6 +22,27 @@ Looked at on 19 Nov 2026. Folder: `D:\Games\ScummVM\Dev\games\Visionnaire\NineNo
 - Where to read next: `TComposedFile::Init/InitEntries/Open`, `TComposedFileManager::DecryptComposedFile`, `TComposedFileManager::InitMainContainer` (the symbols exist; IDA listing needed: `idat64 -A -B` as in `VERSIONS.md`).
 - The password is not in the executable's strings the way the other games' is (not found by `find_vis_password.py`; that tool needs the VIS5 layout first).
 
+## What was found with the listing and a run (3 Dec 2026)
+- IDA listing: `idat64 -A -B build/nn53/visplayer_nn` (the exe copied there; 280 MB `.asm`, about 12 minutes). `tools/extract_xml_names53.py` (911 names, ids 1-952) and
+  `tools/extract_schema53.py` (46 classes, **685 fields**; Weekend's is 673) work on it unchanged.
+- **The project** is `game.veb` (hash `HashName("game.veb")`, container **227** = `NineNoirLives.vis` itself, offset 378,423,414, 2,498,936 bytes), `VBIN`, **project version 207
+  (0xCF)** (Weekend 205 / 0xCD), 15,989,433 bytes unpacked; `tools/vbin.py <raw> build/nn53/manifest` reads it to the last byte (53 characters, 141 scenes, 579 buttons,
+  1,734 objects, 5,517 actions with 36,076 parts, 13,300 texts, 153 audio busses, 2 components). The other containers are the files beside the `.vis` (`Character###.vc`,
+  `Scene###.vs`, `Video###.vv`, `Interfaces.vi`, `Lang_English.vt`; each begins with `VIS5` too); the number of the container of an entry in the main directory (52, 178, 227...)
+  is not the number in the file's name: **how the numbers map to the files is not known yet** (the project's own list, `GameContainers`?).
+- **The schema differs from Weekend's by 12 fields, all added** (the other 673 are identical, with the same version ranges): version 206: `AnimationMirrorCopied` 0x3AC,
+  `CharacterWaySystem` 0x3AD (savegame only, out in 206), `CharacterScaleX/Y` 0x3AE/0x3AF (savegame, from 206), `CharacterSnoopAnimation` 0x3B0 (link to table 9),
+  `CharacterSnoopAnimationOffsetPos` 0x3B1, `CharacterRandomAnimationDisabled` 0x3B2, `FontShadowColor` 0x3B3, `ActionDisabled` 0x3B4, `ActionAreaDisabled` 0x3B5; version 207:
+  `GameCommentWithStandardCommand` 0x3B6, `GameDialogTextAlignment` 0x3B7. The id limit of the stream is 0x3B7 (Weekend 0x3AB), the lookup table has 0x3B8 entries.
+- **`UpdateVersion` of 5.3.2** (asm 2243860-2243901) has two new steps: a project of 0xCD or older gets `FontShadowColor` = 0xFF000000 on every font; one of 0xCE or older gets
+  `GameCommentWithStandardCommand` = true and `GameDialogTextAlignment` = 0. Its current version is 0xCF (`LoadDataGame`: `cmp 0xCF`).
+- In the 5.3 tree all of this is **one code for both builds**, not a `g_engineBuild` test: the schema is made before the game is known, the project's own version selects the
+  fields (`TTypeData` version ranges), and `kCurrentProjectVersion` (0xCF, `vstables/fieldIds.h`) is what every project is brought to (Weekend's 205 gets the two steps above
+  too, which its own build does not do; nothing reads the new fields yet). `tests/vis/vbin53test.cpp`: `VIS5_VBIN=<game.veb>` loads Nine Noir's project (version 207, 14 table counts
+  of `tools/vbin.py`); `VIS5_FILE=naw.vis` still loads Weekend's (version 205).
+- Not looked at yet: the 5.3.2 changes in the player's functions (`symdiff`), `AnimationMirrorCopied` (what the mirror step of `UpdateVersion` does with it), and the log line
+  `table 37 not in sync, recreating index` that the load of this project prints 27 times (the audio busses: duplicate ids?).
+
 ## Next steps
 1. IDA listing of `visplayer` (`build/nnl/…`), then the VIS5 reader (directory, key, the partly scrambled entries) so the data can be listed.
 2. The data model: `tools/extract_xml_names.py`/`extract_schema.py` against `manifest/` to see how far the Rabbit's fields carry over.

@@ -137,7 +137,7 @@ def load_schema(directory):
 
     with open(os.path.join(directory, "schema_fields.tsv"), encoding="utf-8") as stream:
         for row in csv.DictReader(stream, delimiter="\t"):
-            classes.setdefault(row["class"], {})[int(row["id"])] = int(row["kind"])
+            classes.setdefault(row["class"], {})[int(row["id"])] = int(row["type"] if "type" in row else row["kind"])
             names[int(row["id"])] = row["name"]
 
     return desc_of, classes, names

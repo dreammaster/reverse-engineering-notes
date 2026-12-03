@@ -26,7 +26,7 @@
 // registered with the same order, ids and names as the original. The field
 // lookup table and the record types are built once per run
 // (InitWithVersion), then the (empty) main object is created.
-TVisionaireGame::TVisionaireGame() : TVisionaire(TTGame::GetTypeGroup(), 0xCD) {
+TVisionaireGame::TVisionaireGame() : TVisionaire(TTGame::GetTypeGroup(), kCurrentProjectVersion) {
 	static bool initTypeGroups = false;
 
 	InitXMLNames();
@@ -80,7 +80,7 @@ TVisionaireGame::TVisionaireGame() : TVisionaire(TTGame::GetTypeGroup(), 0xCD) {
 	CompleteTables();
 
 	if (!initTypeGroups) {
-		InitWithVersion(0xCD);
+		InitWithVersion(kCurrentProjectVersion);
 		initTypeGroups = true;
 	}
 
@@ -92,8 +92,8 @@ TVisionaireGame::TVisionaireGame() : TVisionaire(TTGame::GetTypeGroup(), 0xCD) {
 // version range [versionLow, the object's version].
 void TVisionaireGame::InitWithVersion(int versionLow) {
 	if (!g_lookupTable.pEntries) {
-		g_lookupTable.pEntries = new TLookupEntry[0x3AC];
-		g_lookupTable.numEntries = 0x3AC; // (engine 5.3: one for each field id, 0x372 in Night of the Rabbit, 0x348 in Deponia 1)
+		g_lookupTable.pEntries = new TLookupEntry[kVisionaireAdventureMax];
+		g_lookupTable.numEntries = kVisionaireAdventureMax; // (engine 5.3.2: one for each field id, 0x3AC in 5.3, 0x372 in Night of the Rabbit, 0x348 in Deponia 1)
 	}
 	for (int i = 0; i < g_lookupTable.numEntries; i++)
 		g_lookupTable.pEntries[i].valid = false;
@@ -207,7 +207,7 @@ bool TVisionaireGame::LoadDataGame(const wxFileName &file, const wxString &extra
 		handler->AddPendingEvent(new LoadSaveProgressEvent(wxString(L"ProgressLoadFinalizing")));
 
 	if (version != 0xCD) {
-		InitWithVersion(0xCD);
+		InitWithVersion(kCurrentProjectVersion);
 		RemoveTempData();
 	}
 

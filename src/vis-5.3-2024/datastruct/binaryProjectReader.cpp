@@ -64,11 +64,11 @@ static unsigned char readByte() {
 	return value;
 }
 
-// Confirmed (asm lines 652737-653126): u16 id (at most 0x3AB in engine 5.3, 0x371 in Night of the Rabbit, 0x347 in Deponia 1), u16
+// Confirmed (asm lines 652737-653126): u16 id (at most 0x3B7 in engine 5.3.2, 0x3AB in 5.3, 0x371 in Night of the Rabbit, 0x347 in Deponia 1), u16
 // count (at most 999), then `count` children.
 bool make_structure(bin_structure &out) {
 	out.id = readUShort();
-	if (out.id > 0x3AB)
+	if (out.id > kMaxFieldId)
 		return false;
 
 	int count = (short)readUShort();
@@ -446,7 +446,7 @@ bool TVisionaire::BinaryLoad(TVedFile &file, TLoadingTypeEnum type, TSignalSlot 
 
 	bin_structure root;
 	root.id = readUShort();
-	if (root.id > 0x3AB)
+	if (root.id > kMaxFieldId)
 		return false;
 
 	int tableCount = (short)readUShort();
@@ -476,7 +476,7 @@ bool TVisionaire::BinaryLoad(TVedFile &file, TLoadingTypeEnum type, TSignalSlot 
 	if (outVersion)
 		*outVersion = version;
 
-	if (version != 0xCD) {
+	if (version != kCurrentProjectVersion) {
 		InitWithVersion(version);
 		CreateTempData();
 	}

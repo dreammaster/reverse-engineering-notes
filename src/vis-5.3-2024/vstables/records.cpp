@@ -104,6 +104,7 @@ void TTAction::InitType(int versionLow, int versionHigh) {
 	group.AddType(TTypeData(kActionFixture, eTypeData::kLink, 1, -1));
 	group.AddType(TTypeData(kActionCommand, eTypeData::kLink, 1, -1));
 	group.AddType(TTypeData(kActionActionParts, eTypeData::kLinkList, static_cast<eVisionaireTable>(8), 1, -1));
+	group.AddType(TTypeData(kActionDisabled, eTypeData::kBool, 206, -1));
 
 	group.SetCreate(TTAction::OnCreate);
 	group.SetInit(TTAction::OnInit);
@@ -121,6 +122,7 @@ void TTActionArea::InitType(int versionLow, int versionHigh) {
 	group.ClearTypes(versionLow, versionHigh);
 	group.AddType(TTypeData(kActionAreaPolygon, eTypeData::kPointList, static_cast<eSaveGame>(0), 120, -1, -1, -1));
 	group.AddType(TTypeData(kActionAreaActions, eTypeData::kLinkList, static_cast<eVisionaireTable>(33), 120, -1));
+	group.AddType(TTypeData(kActionAreaDisabled, eTypeData::kBool, 206, -1));
 
 	group.SetCreate(TTActionArea::OnCreate);
 	group.SetInit(TTActionArea::OnInit);
@@ -185,6 +187,7 @@ void TTAnimation::InitType(int versionLow, int versionHigh) {
 	group.AddType(TTypeData(kAnimationModelName, eTypeData::kString, 180, -1));
 	group.AddType(TTypeData(kAnimationEndDirection, eTypeData::kInt, 180, -1));
 	group.AddType(TTypeData(kAnimationPauses, eTypeData::kIntList, 187, -1));
+	group.AddType(TTypeData(kAnimationMirrorCopied, eTypeData::kBool, 206, -1));
 
 	group.SetCreate(TTAnimation::OnCreate);
 	group.SetInit(TTAnimation::OnInit);
@@ -409,6 +412,12 @@ void TTCharacter::InitType(int versionLow, int versionHigh) {
 	group.AddType(TTypeData(kCharacterInactiveUsedDialogFont, eTypeData::kLink, 201, -1));
 	group.AddType(TTypeData(kCharacterStartScene, eTypeData::kLink, 204, -1));
 	group.AddType(TTypeData(kCharacterStartPos, eTypeData::kPoint, 204, -1));
+	group.AddType(TTypeData(kCharacterWaySystem, eTypeData::kLink, static_cast<eSaveGame>(1), -1, -1, -1, 206, static_cast<eVisionaireTable>(29)));
+	group.AddType(TTypeData(kCharacterScaleX, eTypeData::kFloat, static_cast<eSaveGame>(1), -1, -1, 206, -1));
+	group.AddType(TTypeData(kCharacterScaleY, eTypeData::kFloat, static_cast<eSaveGame>(1), -1, -1, 206, -1));
+	group.AddType(TTypeData(kCharacterSnoopAnimation, eTypeData::kLink, static_cast<eVisionaireTable>(9), 206, -1));
+	group.AddType(TTypeData(kCharacterSnoopAnimationOffsetPos, eTypeData::kPoint, 206, -1));
+	group.AddType(TTypeData(kCharacterRandomAnimationDisabled, eTypeData::kBool, static_cast<eSaveGame>(2), 206, -1, 206, -1));
 
 	group.SetCreate(TTCharacter::OnCreate);
 	group.SetInit(TTCharacter::OnInit);
@@ -642,6 +651,7 @@ void TTFont::InitType(int versionLow, int versionHigh) {
 	group.AddType(TTypeData(kFontShadow, eTypeData::kBool, 171, -1));
 	group.AddType(TTypeData(kFontShadowOffset, eTypeData::kPoint, 171, -1));
 	group.AddType(TTypeData(kFontSubtypes, eTypeData::kLinkList, static_cast<eVisionaireTable>(3), 204, -1));
+	group.AddType(TTypeData(kFontShadowColor, eTypeData::kInt, 206, -1));
 
 	group.SetCreate(TTFont::OnCreate);
 	group.SetInit(TTFont::OnInit);
@@ -829,6 +839,8 @@ void TTGame::InitType(int versionLow, int versionHigh) {
 	group.AddType(TTypeData(kGameSkipTextTransitionFirst, eTypeData::kBool, 205, -1));
 	group.AddType(TTypeData(kGameActivateMipmapping, eTypeData::kBool, 205, -1));
 	group.AddType(TTypeData(kGameActivateMultiresolution, eTypeData::kBool, 205, -1));
+	group.AddType(TTypeData(kGameCommentWithStandardCommand, eTypeData::kBool, 207, -1));
+	group.AddType(TTypeData(kGameDialogTextAlignment, eTypeData::kInt, 207, -1));
 
 	group.SetCreate(TTGame::OnCreate);
 	group.SetInit(TTGame::OnInit);

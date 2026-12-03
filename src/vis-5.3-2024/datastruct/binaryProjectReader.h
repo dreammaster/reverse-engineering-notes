@@ -18,7 +18,7 @@
 //     order and last-modified stamp: each record has them at its head) and the ids
 //     of the fields the file stores for that table's records (so a file written by
 //     an older or newer version of the schema can still be read);
-//     [the marker 0x06054AB6, in engine 5.3,] int projectType, int revision, int version [(205 in 5.3)];
+//     [the marker 0x06054AB6, in engine 5.3,] int projectType, int revision, int version [(205 in 5.3, 207 in 5.3.2)];
 //     [with the marker: the time the Game object was last modified, then] the fields of the Game object;
 //     then per table (in the schema's order): an int (0x06054AB5: skipped; 5.3: or 0x06054AB6 and the versioned id of the table),
 //     the record count, and per record its name (int length + bytes), id, order,

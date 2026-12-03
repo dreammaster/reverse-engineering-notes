@@ -906,5 +906,28 @@ enum eFieldId {
 	kGameActivateMipmapping = 0x3A9,
 	kGameActivateMultiresolution = 0x3AA,
 	kConditionSettings = 0x3AB,
-	kVisionaireAdventureMax = 0x3AC,
+	// engine 5.3.2 (Nine Noir Lives; project versions 206 and 207)
+	kAnimationMirrorCopied = 0x3AC,
+	kCharacterWaySystem = 0x3AD,
+	kCharacterScaleX = 0x3AE,
+	kCharacterScaleY = 0x3AF,
+	kCharacterSnoopAnimation = 0x3B0,
+	kCharacterSnoopAnimationOffsetPos = 0x3B1,
+	kCharacterRandomAnimationDisabled = 0x3B2,
+	kFontShadowColor = 0x3B3,
+	kActionDisabled = 0x3B4,
+	kActionAreaDisabled = 0x3B5,
+	kGameCommentWithStandardCommand = 0x3B6,
+	kGameDialogTextAlignment = 0x3B7,
+	kVisionaireAdventureMax = 0x3B8,
 };
+
+/** The project version this tree brings every project to: 0xCF (207), the current version of engine 5.3.2 (Nine Noir Lives); Weekend's
+ *  engine (5.3) is at 0xCD (205). The schema is made before the game is known, so one schema serves both: a field that has a version
+ *  range is in the data of the versions that have it (Weekend's project is read as 205 and brought to 207 by the steps of
+ *  applyLateVersionFixes() that 5.3.2 has). */
+constexpr int kCurrentProjectVersion = 0xCF;
+
+/** The highest field id a project may hold (5.3.2: 0x3B7, kVisionaireAdventureMax - 1; 5.3: 0x3AB) and the number of ids. */
+constexpr int kMaxFieldId = kVisionaireAdventureMax - 1;
+

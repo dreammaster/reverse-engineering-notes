@@ -53,6 +53,36 @@ int main() {
 		CHECK(component.GetInt(kComponentType) == 0);
 	}
 
+	// A project of engine 5.3.2 (Nine Noir Lives, project version 207): VIS5_VBIN is the VBIN entry written to a file (`game.veb`, container 227 of NineNoirLives.vis); the numbers are the ones `tools/vbin.py` decodes with the schema of its executable.
+	if (const char *vbin = std::getenv("VIS5_VBIN")) {
+		TVisionaireGame game;
+		int version = 0;
+		std::string path(vbin);
+
+		CHECK(game.Load(wxFileName(std::wstring(path.begin(), path.end())), wxString(L""), eSaveGame::kValue0, TLoadingTypeEnum::kValue2, &version, nullptr, nullptr));
+		CHECK(version == 207);
+
+		static const struct {
+			int table;
+			int count;
+			const char *name;
+		} nine[] = {{0, 53, "Character"}, {1, 38, "Interface"}, {2, 579, "Button"}, {3, 37, "Font"}, {4, 141, "Scene"}, {6, 1734, "Object"},
+		            {7, 5517, "Action"}, {8, 36076, "ActionPart"}, {9, 4707, "Animation"}, {10, 2183, "Condition"}, {14, 13300, "Text"},
+		            {20, 474, "Value"}, {37, 153, "AudioBus"}, {43, 2, "Component"}};
+
+		for (const auto &entry : nine) {
+			int number = countOf(game, entry.table);
+
+			if (number != entry.count)
+				printf("table %d (%s): %d records, expected %d\n", entry.table, entry.name, number, entry.count);
+
+			CHECK(number == entry.count);
+		}
+
+		printf("%d failures (Nine Noir Lives' project)\n", failures);
+		return failures ? 1 : 0;
+	}
+
 	const char *real = std::getenv("VIS5_FILE");
 
 	if (!real) {

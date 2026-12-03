@@ -1599,6 +1599,22 @@ static void createDefaultMixes(TVisionaireGame &game) {
 	}
 }
 
+// Engine 5.3.2 (Nine Noir Lives, TVisionaireGame::UpdateVersion, asm 2243860-2243901; its current project version is 0xCF, Weekend's 0xCD):
+// a project of 0xCD or older gets the shadow of the fonts, opaque black (ARGB 0xFF000000)...
+static void fixcd(TVisionaireGame &game) {
+	forEach(game, 3, [](TVisObjRef &font) {
+		font.SetValue(kFontShadowColor, static_cast<int>(0xFF000000), Event::kSendEvent);
+	});
+}
+
+// ... and one of 0xCE or older the game's two new settings: comments go with the standard command, dialog text is aligned 0.
+static void fixce(TVisionaireGame &game) {
+	TVisObjRef gameRecord = game.GetGame();
+
+	gameRecord.SetValue(kGameCommentWithStandardCommand, true, Event::kSendEvent);
+	gameRecord.SetValue(kGameDialogTextAlignment, 0, Event::kSendEvent);
+}
+
 void applyLateVersionFixes(TVisionaireGame &game, int version) {
 	if (version <= 0xB3)
 		fixb3(game);
@@ -1612,6 +1628,10 @@ void applyLateVersionFixes(TVisionaireGame &game, int version) {
 		fixbd(game);
 	if (version <= 0xBE)
 		fixbe(game);
+	if (version <= 0xCD)
+		fixcd(game);
+	if (version <= 0xCE)
+		fixce(game);
 
 	createDefaultMixes(game);
 }
