@@ -5,18 +5,20 @@
 47B640	QGGame_DisableRegion	-	slot +0x24 DisableRegion(index): clears flag bits 0x1001
 47B670	QGGame_SetRegionFlag1000	-	slot +0x28 SetRegionFlag(index): sets flag 0x1000
 47B6A0	QGGame_NewScript	-	slot +0x2C NewScript(arg): allocates a 0x3C byte QGScript from g_heap_QGScript, ctor sub_4B7030. Most used slot (289 uses / 27 DLLs)
-47C1E0	QGGame_NewSound	-	slot +0xB4: new 0x28 byte QGSound, ctor QGSound_ctor(a, b) (see docs/classes.md). 69 uses / 20 DLLs
+47C1E0	QGGame_NewSound	-	slot +0xB4 NewSound(resId, flag): flag 1 in 59 of 66 traced calls, 0 in 7. New 0x28 byte QGSound, ctor QGSound_ctor(a, b) (see docs/classes.md). 69 uses / 20 DLLs
 47C260	QGGame_GetSoundsLength	-	slot +0xB8 (?): sum of sound[ids[i]]->+0x14 for i<count via g_soundMgr (+0x74) sub_4C14D0
 47C250	QGGame_GetSound	-	slot +0xBC (?): sub_4C14D0(g_soundMgr, id) -> sound info (71 uses / 14 DLLs)
-47C700	QGGame_StartMusic	-	slot +0xC0 StartMusic(track, a, b): stops the QGSound held at QGGame+0x24, creates a new QGSound (resource ids 0x11171, 0x11173 ... chosen by the track number) with callback sub_47C2A0, Loads it and plays it. Rooms call it in Init (61 uses / 22 DLLs)
+47C700	QGGame_StartMusic	-	slot +0xC0 StartMusic(track, fadeMs, fadeMs2) (traced: (9 or 0..0x11, 1000, 1000)): stops the QGSound held at QGGame+0x24, creates a new QGSound (resource ids 0x11171, 0x11173 ... chosen by the track number) with callback sub_47C2A0, Loads it and plays it. Rooms call it in Init (61 uses / 22 DLLs)
 47CE60	QGGame_StopMusic	-	slot +0xC4 StopMusic(fadeMs): fades out (QGSound slot +0x48) and releases the QGSound at QGGame+0x24, then clears the field (30 uses / 22 DLLs); Init calls it before StartMusic
-47CEB0	QGGame_NewCharacterD4	-	slot +0xD4: new object (sub_42E8A0), places it via g_navMgr entry point and adds it to the scene list (sub_49F5E0)
+47CEB0	QGGame_NewCharacterD4	-	slot +0xD4 NewCharacterD4(objId, 0, slot 1..0xB (index in the room's object table), handlerFn): handlerFn is a function inside the room DLL (or 0). New object (sub_42E8A0), places it via g_navMgr entry point and adds it to the scene list (sub_49F5E0)
 47D060	QGGame_NewCharacterD8	-	slot +0xD8: character variant, id from g_worldMgr counter
 47CF80	QGGame_NewCharacter	-	slot +0xDC: new 0x620 byte QGCharacter-family object (ctor sub_42DFC0(id from g_worldMgr counter, arg)), copies a name to +0xC0, positions it at an entry point
-47D5F0	QGGame_NewMessageTree	-	slot +0x11C NewMessageTree(id): QGMessageTree for a room's dialog (Room791.Init calls it with 791, 792, 199)
+47D5F0	QGGame_NewMessageTree	-	slot +0x11C NewMessageTree(id): QGMessageTree for a room's dialog (Room791.Init calls it with 791, 792, 199). Id 199 (0xC7) is loaded by 51 of 65 rooms (shared tree), 0x280 by 10
 47DBA0	QGGame_Say	-	slot +0x134 (?): (tree, noun, verb, cond, ...9 args) stores talker params in QGGame+0x3C..0x50 and plays the message (sub_47DC40 looks the line up in the QGMessageTree). 165 uses / 22 DLLs
 47E3B0	QGGame_RunDialogPage	-	slot +0x13C: forwards to sub_43C590 ('Dialog page interrupted talker(s)')
 456DE0	QGGame_SetRoomContext	-	slot +0x184: stores args into QGGame+0x28, +0x69C, +0x30; QGRoom_ctor calls it with (0,0,0,0)
 49ED20	QGRoom_ctor	-	QGRoom(roomNumber, a, b) 0x68 byte object: loads the room DLL, sets g_game+0x690=room, calls Constructor(g_game), stores the returned room object at +0x14; vtable QGRoom_vtbl 0x50E370 (dtor calls roomObj->Cleanup = vtbl+0x0C)
 49F2B0	QGRoom_dtor	-	calls roomObj->vtbl[+0x0C] (Cleanup)
 49F870	QGRoom_Create	-	allocates a QGRoom (0x68 bytes) and runs QGRoom_ctor
+47B160	QGGame_WorldLookup	-	slot +0x000 (a, b): forwards to g_worldMgr (+0x7C) sub_4D82B0(a, b). 38 uses / 11 DLLs (?)
+47D680	QGGame_FindMessageNode	-	slot +0x124 FindMessageNode(tree, noun, verb, cond, seq): forwards to QGMessageTree_FindNode. Traced: (tree, 2, 0x1C, 2, 1)

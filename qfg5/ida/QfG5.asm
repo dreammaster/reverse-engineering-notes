@@ -190939,9 +190939,9 @@ QGGame_FindObject endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; slot 0 (+0x0) Impl args=2 heap=- subs=-
+; slot +0x000 (a, b): forwards to g_worldMgr (+0x7C) sub_4D82B0(a, b). 38 uses / 11 DLLs (?)
 
-QGGame_v000_Impl proc near              ; DATA XREF: .rdata:QGGame_vtbl↓o
+QGGame_WorldLookup proc near            ; DATA XREF: .rdata:QGGame_vtbl↓o
 
 pExceptionObject= dword ptr  4
 arg_4           = dword ptr  8
@@ -190953,7 +190953,7 @@ arg_4           = dword ptr  8
                 push    edx             ; pExceptionObject
                 call    sub_4D82B0
                 retn    8
-QGGame_v000_Impl endp
+QGGame_WorldLookup endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -192915,7 +192915,7 @@ QGGame_v0AC_NewQGElement endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; slot +0xB4: new 0x28 byte QGSound, ctor QGSound_ctor(a, b) (see docs/classes.md). 69 uses / 20 DLLs
+; slot +0xB4 NewSound(resId, flag): flag 1 in 59 of 66 traced calls, 0 in 7. New 0x28 byte QGSound, ctor QGSound_ctor(a, b) (see docs/classes.md). 69 uses / 20 DLLs
 
 QGGame_NewSound proc near               ; DATA XREF: .rdata:0050D7CC↓o
 
@@ -193509,7 +193509,7 @@ sub_47C2C0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; slot +0xC0 StartMusic(track, a, b): stops the QGSound held at QGGame+0x24, creates a new QGSound (resource ids 0x11171, 0x11173 ... chosen by the track number) with callback sub_47C2A0, Loads it and plays it. Rooms call it in Init (61 uses / 22 DLLs)
+; slot +0xC0 StartMusic(track, fadeMs, fadeMs2) (traced: (9 or 0..0x11, 1000, 1000)): stops the QGSound held at QGGame+0x24, creates a new QGSound (resource ids 0x11171, 0x11173 ... chosen by the track number) with callback sub_47C2A0, Loads it and plays it. Rooms call it in Init (61 uses / 22 DLLs)
 
 QGGame_StartMusic proc near             ; DATA XREF: .rdata:0050D7D8↓o
 
@@ -194303,7 +194303,7 @@ QGGame_v0C8_Impl endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; slot +0xD4: new object (sub_42E8A0), places it via g_navMgr entry point and adds it to the scene list (sub_49F5E0)
+; slot +0xD4 NewCharacterD4(objId, 0, slot 1..0xB (index in the room's object table), handlerFn): handlerFn is a function inside the room DLL (or 0). New object (sub_42E8A0), places it via g_navMgr entry point and adds it to the scene list (sub_49F5E0)
 
 QGGame_NewCharacterD4 proc near         ; DATA XREF: .rdata:0050D7EC↓o
 
@@ -195289,7 +195289,7 @@ QGGame_v110_NewObj endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; slot +0x11C NewMessageTree(id): QGMessageTree for a room's dialog (Room791.Init calls it with 791, 792, 199)
+; slot +0x11C NewMessageTree(id): QGMessageTree for a room's dialog (Room791.Init calls it with 791, 792, 199). Id 199 (0xC7) is loaded by 51 of 65 rooms (shared tree), 0x280 by 10
 
 QGGame_NewMessageTree proc near         ; DATA XREF: .rdata:0050D834↓o
 
@@ -195363,9 +195363,9 @@ QGGame_v120_Impl endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; slot 73 (+0x124) Impl args=5 heap=- subs=-
+; slot +0x124 FindMessageNode(tree, noun, verb, cond, seq): forwards to QGMessageTree_FindNode. Traced: (tree, 2, 0x1C, 2, 1)
 
-QGGame_v124_Impl proc near              ; DATA XREF: .rdata:0050D83C↓o
+QGGame_FindMessageNode proc near        ; DATA XREF: .rdata:0050D83C↓o
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -195384,7 +195384,7 @@ arg_10          = dword ptr  14h
                 push    eax
                 call    QGMessageTree_FindNode
                 retn    14h
-QGGame_v124_Impl endp
+QGGame_FindMessageNode endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -432769,7 +432769,8 @@ dbl_50D6F8      dq 0.01666666666666667  ; DATA XREF: QGGame_v1D0_Impl+3E↑r
                 dd 3 dup(0)
                 dd 40120000h
 dbl_50D710      dq 5280.0               ; DATA XREF: QGGame_v1E0_Impl+7F↑r
-QGGame_vtbl     dd offset QGGame_v000_Impl ; DATA XREF: QGGame_ctor+2↑o
+QGGame_vtbl     dd offset QGGame_WorldLookup
+                                        ; DATA XREF: QGGame_ctor+2↑o
                                         ; sub_47B0E0↑o
                                         ; 162 slots; most are factories (alloc from class heap + construct) or thin forwarders to a subsystem
                 dd offset QGGame_FindObject
@@ -432844,7 +432845,7 @@ QGGame_vtbl     dd offset QGGame_v000_Impl ; DATA XREF: QGGame_ctor+2↑o
                 dd offset QGGame_v118_Impl
                 dd offset QGGame_NewMessageTree
                 dd offset QGGame_v120_Impl
-                dd offset QGGame_v124_Impl
+                dd offset QGGame_FindMessageNode
                 dd offset QGGame_v128_Impl
                 dd offset QGGame_v12C_Impl
                 dd offset QGGame_v130_NewQGScript

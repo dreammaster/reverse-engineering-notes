@@ -10,7 +10,7 @@
 #define QFG5_GAME_API_H
 
 enum QGGameSlot {
-	QGGAME_VF_000_Impl = 0x0,  /* args=2 target=0x0047B160 */
+	QGGAME_VF_WorldLookup = 0x0,  /* args=2 target=0x0047B160 */
 	QGGAME_VF_FindObject = 0x4,  /* args=1 target=0x0047B120 */
 	QGGAME_VF_008_Impl = 0x8,  /* args=1 target=0x0047B180 */
 	QGGAME_VF_00C_NewQGEffect = 0xC,  /* args=3 target=0x0047B3D0 heap=QGEffect */
@@ -83,7 +83,7 @@ enum QGGameSlot {
 	QGGAME_VF_118_Impl = 0x118,  /* args=4 target=0x0047D470 */
 	QGGAME_VF_NewMessageTree = 0x11C,  /* args=1 target=0x0047D5F0 heap=QGMessageTree */
 	QGGAME_VF_120_Impl = 0x120,  /* args=0 target=0x0047D660 */
-	QGGAME_VF_124_Impl = 0x124,  /* args=5 target=0x0047D680 */
+	QGGAME_VF_FindMessageNode = 0x124,  /* args=5 target=0x0047D680 */
 	QGGAME_VF_128_Impl = 0x128,  /* args=5 target=0x0047D6A0 */
 	QGGAME_VF_12C_Impl = 0x12C,  /* args=5 target=0x0047D740 */
 	QGGAME_VF_130_NewQGScript = 0x130,  /* args=9 target=0x0047D7E0 heap=QGScript */

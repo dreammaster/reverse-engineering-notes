@@ -71125,7 +71125,7 @@ static Bytes_11(void) {
 	make_array	(0X47B154,	0XC);
 	create_insn	(x=0X47B160);
 	op_stkvar	(x,	1);
-	set_name	(0X47B160,	"QGGame_v000_Impl");
+	set_name	(0X47B160,	"QGGame_WorldLookup");
 	create_insn	(x=0X47B164);
 	op_stkvar	(x,	1);
 	set_cmt	(0X47B16B,	"int",	0);
@@ -72334,8 +72334,6 @@ static Bytes_11(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X47CA87);
 	op_stkvar	(x,	0);
-	create_insn	(x=0X47CA8D);
-	op_stkvar	(x,	0);
 }
 
 //------------------------------------------------------------------------
@@ -72345,6 +72343,8 @@ static Bytes_12(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X47CA8D);
+	op_stkvar	(x,	0);
 	set_cmt	(0X47CA9B,	"int",	0);
 	set_cmt	(0X47CA9C,	"int",	0);
 	set_cmt	(0X47CAA1,	"int",	0);
@@ -72871,7 +72871,7 @@ static Bytes_12(void) {
 	make_array	(0X47D67C,	0X4);
 	create_insn	(x=0X47D680);
 	op_stkvar	(x,	1);
-	set_name	(0X47D680,	"QGGame_v124_Impl");
+	set_name	(0X47D680,	"QGGame_FindMessageNode");
 	create_insn	(x=0X47D684);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X47D688);
@@ -225487,7 +225487,7 @@ static Functions_1(void) {
 	set_frame_size(0X47B120, 0, 0, 0X4);
 	add_func    (0X47B160,0X47B175);
 	set_func_flags(0X47B160,0x5400);
-	set_func_cmt(0X47B160,	"slot 0 (+0x0) Impl args=2 heap=- subs=-", 0);
+	set_func_cmt(0X47B160,	"slot +0x000 (a, b): forwards to g_worldMgr (+0x7C) sub_4D82B0(a, b). 38 uses / 11 DLLs (?)", 0);
 	set_frame_size(0X47B160, 0, 0, 0X8);
 	define_local_var(0X47B160, 0X47B175, "[bp+0X4]", "pExceptionObject");
 	add_func    (0X47B180,0X47B3C4);
@@ -225651,7 +225651,7 @@ static Functions_1(void) {
 	set_frame_size(0X47C160, 0X10, 0, 0XC);
 	add_func    (0X47C1E0,0X47C245);
 	set_func_flags(0X47C1E0,0x5400);
-	set_func_cmt(0X47C1E0,	"slot +0xB4: new 0x28 byte QGSound, ctor QGSound_ctor(a, b) (see docs/classes.md). 69 uses / 20 DLLs", 0);
+	set_func_cmt(0X47C1E0,	"slot +0xB4 NewSound(resId, flag): flag 1 in 59 of 66 traced calls, 0 in 7. New 0x28 byte QGSound, ctor QGSound_ctor(a, b) (see docs/classes.md). 69 uses / 20 DLLs", 0);
 	set_frame_size(0X47C1E0, 0X10, 0, 0X8);
 	add_func    (0X47C250,0X47C260);
 	set_func_flags(0X47C250,0x5400);
@@ -225669,7 +225669,7 @@ static Functions_1(void) {
 	set_frame_size(0X47C2C0, 0X2C, 0, 0X4);
 	add_func    (0X47C700,0X47CE54);
 	set_func_flags(0X47C700,0x5400);
-	set_func_cmt(0X47C700,	"slot +0xC0 StartMusic(track, a, b): stops the QGSound held at QGGame+0x24, creates a new QGSound (resource ids 0x11171, 0x11173 ... chosen by the track number) with callback sub_47C2A0, Loads it and plays it. Rooms call it in Init (61 uses / 22 DLLs)", 0);
+	set_func_cmt(0X47C700,	"slot +0xC0 StartMusic(track, fadeMs, fadeMs2) (traced: (9 or 0..0x11, 1000, 1000)): stops the QGSound held at QGGame+0x24, creates a new QGSound (resource ids 0x11171, 0x11173 ... chosen by the track number) with callback sub_47C2A0, Loads it and plays it. Rooms call it in Init (61 uses / 22 DLLs)", 0);
 	set_frame_size(0X47C700, 0X2C, 0, 0XC);
 	add_func    (0X47CE60,0X47CE9E);
 	set_func_flags(0X47CE60,0x5400);
@@ -225681,7 +225681,7 @@ static Functions_1(void) {
 	set_frame_size(0X47CEA0, 0, 0, 0);
 	add_func    (0X47CEB0,0X47CF80);
 	set_func_flags(0X47CEB0,0x5400);
-	set_func_cmt(0X47CEB0,	"slot +0xD4: new object (sub_42E8A0), places it via g_navMgr entry point and adds it to the scene list (sub_49F5E0)", 0);
+	set_func_cmt(0X47CEB0,	"slot +0xD4 NewCharacterD4(objId, 0, slot 1..0xB (index in the room's object table), handlerFn): handlerFn is a function inside the room DLL (or 0). New object (sub_42E8A0), places it via g_navMgr entry point and adds it to the scene list (sub_49F5E0)", 0);
 	set_frame_size(0X47CEB0, 0X1C, 0, 0X10);
 	add_func    (0X47CF80,0X47D05E);
 	set_func_flags(0X47CF80,0x5400);
@@ -225749,7 +225749,7 @@ static Functions_1(void) {
 	set_frame_size(0X47D520, 0X18, 0, 0X10);
 	add_func    (0X47D5F0,0X47D656);
 	set_func_flags(0X47D5F0,0x5400);
-	set_func_cmt(0X47D5F0,	"slot +0x11C NewMessageTree(id): QGMessageTree for a room's dialog (Room791.Init calls it with 791, 792, 199)", 0);
+	set_func_cmt(0X47D5F0,	"slot +0x11C NewMessageTree(id): QGMessageTree for a room's dialog (Room791.Init calls it with 791, 792, 199). Id 199 (0xC7) is loaded by 51 of 65 rooms (shared tree), 0x280 by 10", 0);
 	set_frame_size(0X47D5F0, 0X10, 0, 0X4);
 	add_func    (0X47D660,0X47D67C);
 	set_func_flags(0X47D660,0x5400);
@@ -225757,7 +225757,7 @@ static Functions_1(void) {
 	set_frame_size(0X47D660, 0X4, 0, 0);
 	add_func    (0X47D680,0X47D6A0);
 	set_func_flags(0X47D680,0x5400);
-	set_func_cmt(0X47D680,	"slot 73 (+0x124) Impl args=5 heap=- subs=-", 0);
+	set_func_cmt(0X47D680,	"slot +0x124 FindMessageNode(tree, noun, verb, cond, seq): forwards to QGMessageTree_FindNode. Traced: (tree, 2, 0x1C, 2, 1)", 0);
 	set_frame_size(0X47D680, 0, 0, 0X14);
 	add_func    (0X47D6A0,0X47D736);
 	set_func_flags(0X47D6A0,0x5400);
@@ -226171,6 +226171,10 @@ static Functions_1(void) {
 	set_func_flags(0X4813E0,0x5400);
 	SetType(0X4813E0, "int __stdcall sub_4813E0(double, double);");
 	set_frame_size(0X4813E0, 0X8, 0, 0X10);
+}
+
+static Functions_2(void) {
+
 	add_func    (0X481410,0X481605);
 	set_func_flags(0X481410,0x5400);
 	SetType(0X481410, "int __stdcall sub_481410(double);");
@@ -226193,10 +226197,6 @@ static Functions_1(void) {
 	add_func    (0X4817B0,0X4817CA);
 	set_func_flags(0X4817B0,0x5400);
 	set_frame_size(0X4817B0, 0, 0, 0);
-}
-
-static Functions_2(void) {
-
 	add_func    (0X4817D0,0X4817FA);
 	set_func_flags(0X4817D0,0x5400);
 	set_func_cmt(0X4817D0,	"Heap(size, name): sets [0xC]=size/4 [0x10]=size [0x14]=name. Used for per-class heaps (QGFileInfo, QGEffect, QGGraphic...)", 0);
@@ -228600,6 +228600,10 @@ static Functions_2(void) {
 	set_func_flags(0X4C1120,0x5400);
 	set_func_cmt(0X4C1120,	"QGSound slot +0x30: (?) forwards (arg, flag) to impl sub_4BF800", 0);
 	set_frame_size(0X4C1120, 0, 0, 0X8);
+}
+
+static Functions_3(void) {
+
 	add_func    (0X4C1140,0X4C1169);
 	set_func_flags(0X4C1140,0x5400);
 	set_func_cmt(0X4C1140,	"QGSound slot +0x34: sets impl+0x4A (playing) = 1 and starts playback (sub_4BF840); frees itself if it was not already playing (?)", 0);
@@ -228614,10 +228618,6 @@ static Functions_2(void) {
 	set_func_flags(0X4C1190,0x5400);
 	set_func_cmt(0X4C1190,	"QGSound slot +0x40: (?) [impl+0x88] = arg (31 uses / 17 DLLs)", 0);
 	set_frame_size(0X4C1190, 0, 0, 0X4);
-}
-
-static Functions_3(void) {
-
 	add_func    (0X4C11A0,0X4C11C1);
 	set_func_flags(0X4C11A0,0x5400);
 	set_func_cmt(0X4C11A0,	"QGSound slot +0x44: (?) [impl+0x98/0x9C] = double arg; re-applies via sub_4BF990 (reads/pans/volume). 45 uses / 18 DLLs", 0);
@@ -231439,6 +231439,10 @@ static Functions_3(void) {
 	append_func_tail(0X4114D0,0X4F53A0,0X4F53C2);
 	append_func_tail(0X411690,0X4F53D0,0X4F53E2);
 	append_func_tail(0X411790,0X4F53F0,0X4F5402);
+}
+
+static Functions_4(void) {
+
 	append_func_tail(0X411C50,0X4F5410,0X4F545C);
 	append_func_tail(0X412960,0X4F5460,0X4F5475);
 	append_func_tail(0X412B60,0X4F5480,0X4F5492);
@@ -231460,10 +231464,6 @@ static Functions_3(void) {
 	append_func_tail(0X4156C0,0X4F5880,0X4F58AB);
 	append_func_tail(0X415850,0X4F58B0,0X4F58DB);
 	append_func_tail(0X4159B0,0X4F58E0,0X4F590B);
-}
-
-static Functions_4(void) {
-
 	append_func_tail(0X415F30,0X4F5910,0X4F5A39);
 	append_func_tail(0X416A50,0X4F5A40,0X4F5A6E);
 	append_func_tail(0X416B90,0X4F5A70,0X4F5AAF);

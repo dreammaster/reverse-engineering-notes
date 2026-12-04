@@ -1,0 +1,215 @@
+// roomtrace: load a QfG5 room DLL into a 32-bit host, give it a fake QGGame built from thiscall stubs and log every
+// engine call it makes while running Constructor() / Init().  Build with the i686 MinGW:
+//   /c/mingw32/bin/g++ -O1 -o roomtrace.exe src/tools/roomtrace.cpp
+// Usage: roomtrace <RoomNNN.dll> [steps]     (steps: 0 = Constructor only, 1 = + Init (default), 2 = + Cleanup)
+// Stub tables come from tools/gen_trace_stubs.py (arity of every slot taken from the original `retn N`).
+#include <windows.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+#include <map>
+#include <string>
+
+enum { CLS_GAME, CLS_SCRIPT, CLS_SOUND, CLS_TREE, CLS_CHAR, CLS_PAGE, CLS_EFFECT, CLS_APP, CLS_HERO, CLS_INV, CLS_TALK, CLS_PLAYER, CLS_PSUB, NCLS };
+struct StubInfo { const char *name; int nargs; int unk; void *fn; };
+struct ClassInfo { const char *name; const StubInfo *tbl; int n; };
+
+static uint32_t onCall(int cls, int slot, void *self, uint32_t *v, int n);
+#include "roomtrace_stubs.inc"
+
+typedef void *(__attribute__((thiscall)) *Fn0)(void *);
+typedef uint32_t (__attribute__((thiscall)) *Fn2)(void *, uint32_t, uint32_t);
+
+static FILE *g_log;
+static int g_depth;
+
+struct Obj { int cls; int id; };
+static std::map<void *, Obj> g_objs;
+static bool g_quietNew;
+static int g_nextId = 1;
+
+static uint32_t __attribute__((thiscall)) s_unknown(void *self) {
+	fprintf(g_log, "  !! call through UNKNOWN vtable slot (self=%p)\n", self);
+	fflush(g_log);
+	fflush(g_log);
+	ExitProcess(0);   // skip CRT/DLL teardown (the room DLL's atexit code would call into the mock engine)
+	return 0;
+}
+
+static uint32_t __attribute__((thiscall)) s_cam_look(void *self, uint32_t a, uint32_t b, uint32_t c) {
+	fprintf(g_log, "%*sCamera +0x4C LookAt(%p, %p, %u)\n", g_depth * 2, "", (void *)a, (void *)b, c);
+	fflush(g_log);
+	ExitProcess(0);   // skip CRT/DLL teardown (the room DLL's atexit code would call into the mock engine)
+	return 0;
+}
+
+// Allocate a mock object of class `cls`: byte block (zeroed, large) with the stub vtable in the first dword.
+static void *mkObj(int cls, const char *what = "", int subCls = -1) {
+	enum { SIZE = 0x1000 };
+	uint8_t *b = (uint8_t *)calloc(1, SIZE);
+	void **vt = (void **)calloc(260, sizeof(void *));
+	for (int i = 0; i < 260; i++) vt[i] = (void *)s_unknown;
+	for (int i = 0; i < classes[cls].n; i++) vt[i] = classes[cls].tbl[i].fn;
+	*(void ***)b = vt;
+	if (cls == CLS_SOUND) *(void **)(b + 0x1C) = calloc(1, 0x400);   // sound impl (+0x4A etc. written directly by rooms)
+	// objects with a secondary vtable at +0x10 (G2Node-derived): point it at the same table
+	*(void ***)(b + 0x10) = vt;
+	if (subCls >= 0) {   // secondary vtable at +0x10; the secondary part's +0x20 points back at the primary object
+		void **vt2 = (void **)calloc(260, sizeof(void *));
+		for (int i = 0; i < 260; i++) vt2[i] = (void *)s_unknown;
+		for (int i = 0; i < classes[subCls].n; i++) vt2[i] = classes[subCls].tbl[i].fn;
+		*(void ***)(b + 0x10) = vt2;
+		void *cam = calloc(1, 0x1000);              // the object at player+0x30 (a camera: vec3s at +0xA8/+0xC0, vtbl+0x4C = 3 args)
+		void **cvt = (void **)calloc(260, sizeof(void *));
+		for (int i = 0; i < 260; i++) cvt[i] = (void *)s_unknown;
+		cvt[0x4C / 4] = (void *)s_cam_look;
+		*(void ***)cam = cvt;
+		*(void **)(b + 0x30) = cam;
+	}
+	Obj o = {cls, g_nextId++};
+	g_objs[b] = o;
+	g_objs[b + 0x10] = o;
+	if (!g_quietNew) fprintf(g_log, "%*s[new %s#%d %s -> %p]\n", g_depth * 2, "", classes[cls].name, o.id, what, (void *)b);
+	return b;
+}
+
+static uint8_t *g_game;
+static int g_unwound;
+
+// What `QGGame` slot returns which kind of mock.  Offsets are the slot's byte offset in QGGame_vtbl.
+static int returnClass(int off) {
+	switch (off) {
+	case 0x2C: case 0x1F8: return CLS_SCRIPT;
+	case 0xB4: case 0xBC: return CLS_SOUND;
+	case 0x11C: return CLS_TREE;
+	case 0x138: case 0x150: return CLS_PAGE;
+	case 0x200: return CLS_EFFECT;
+	case 0xD4: case 0xD8: case 0xDC: return CLS_CHAR;
+	case 0x1D8: case 0x22C: case 0x230: return CLS_PAGE;   // NewObj: kind decided by arguments; PAGE is a placeholder
+	default: return -1;
+	}
+}
+
+static uint32_t onCall(int cls, int slot, void *self, uint32_t *v, int n) {
+	const StubInfo &si = classes[cls].tbl[slot];
+	auto it = g_objs.find(self);
+	int id = it != g_objs.end() ? it->second.id : 0;
+	if (cls == CLS_GAME) {
+		fprintf(g_log, "%*sGame+0x%03X %s(", g_depth * 2, "", slot * 4, si.name);
+	} else {
+		fprintf(g_log, "%*s%s#%d +0x%02X %s(", g_depth * 2, "", classes[cls].name, id, slot * 4, si.name);
+	}
+	for (int i = 0; i < n; i++) fprintf(g_log, "%s0x%X", i ? ", " : "", v[i]);
+	fprintf(g_log, ")");
+	uint32_t ret = 0;
+	g_quietNew = true;
+	if (cls == CLS_GAME) {
+		int rc = returnClass(slot * 4);
+		if (rc >= 0) {
+			ret = (uint32_t)(uintptr_t)mkObj(rc, si.name);
+		} else if (slot * 4 == 0x4) {   // FindObject(id): one CHAR mock per id
+			static std::map<uint32_t, void *> byId;
+			void *&o = byId[v[0]];
+			if (!o) o = mkObj(CLS_CHAR, "FindObject");
+			ret = (uint32_t)(uintptr_t)o;
+		}
+	}
+	if (cls == CLS_APP && slot == 2 && n == 1)
+		ret = v[0] ? (uint32_t)(rand() % v[0]) : 0;   // Random(n)
+	if (cls == CLS_HERO) ret = 1;
+	g_quietNew = false;
+	fprintf(g_log, " -> 0x%X", ret);
+	if (cls == CLS_GAME && g_objs.count((void *)(uintptr_t)ret)) {
+		const Obj &ro = g_objs[(void *)(uintptr_t)ret];
+		fprintf(g_log, " %s#%d", classes[ro.cls].name, ro.id);
+	}
+	fprintf(g_log, "\n");
+	fflush(g_log);
+	return ret;
+}
+
+static LONG WINAPI crashHandler(EXCEPTION_POINTERS *e) {
+	fprintf(g_log, "\n!! EXCEPTION 0x%08lX at %p (access addr %p)\n", e->ExceptionRecord->ExceptionCode, e->ExceptionRecord->ExceptionAddress,
+	        e->ExceptionRecord->NumberParameters > 1 ? (void *)e->ExceptionRecord->ExceptionInformation[1] : nullptr);
+	CONTEXT *c = e->ContextRecord;
+	fprintf(g_log, "   eax=%08lX ecx=%08lX edx=%08lX ebx=%08lX esi=%08lX edi=%08lX esp=%08lX\n", c->Eax, c->Ecx, c->Edx, c->Ebx, c->Esi, c->Edi, c->Esp);
+	HMODULE m = nullptr;
+	GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCSTR)e->ExceptionRecord->ExceptionAddress, &m);
+	char path[MAX_PATH] = "?";
+	if (m) GetModuleFileNameA(m, path, sizeof path);
+	fprintf(g_log, "   module %s base %p  rva 0x%lX\n", path, (void *)m, (unsigned long)((uint8_t *)e->ExceptionRecord->ExceptionAddress - (uint8_t *)m));
+	fprintf(g_log, "   stack words inside modules:");
+	for (int i = 0; i < 96; i++) {
+		uint32_t w = ((uint32_t *)c->Esp)[i];
+		HMODULE mm = nullptr;
+		if (w >= 0x10000 && GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCSTR)(uintptr_t)w, &mm) && mm == m)
+			fprintf(g_log, " %X", w);
+	}
+	fprintf(g_log, "\n");
+	fflush(g_log);
+	g_unwound = 1;
+	ExitProcess(2);
+	return EXCEPTION_EXECUTE_HANDLER;
+}
+
+int main(int argc, char **argv) {
+	if (argc < 2) { fprintf(stderr, "usage: roomtrace <RoomNNN.dll> [steps]\n"); return 1; }
+	int steps = argc > 2 ? atoi(argv[2]) : 1;
+	g_log = stdout;
+	SetUnhandledExceptionFilter(crashHandler);
+
+	// Fake QGGame: 0x6A8 bytes, vtable of stubs, sub-objects in the cached-singleton fields.
+	g_game = (uint8_t *)mkObj(CLS_GAME, "QGGame");
+	*(void **)(g_game + 0x54) = mkObj(CLS_APP, "g_app");
+	*(void **)(g_game + 0x5C) = mkObj(CLS_TALK, "g_talkMgr");
+	*(void **)(g_game + 0x60) = mkObj(CLS_INV, "g_inventory");
+	*(void **)(g_game + 0x80) = mkObj(CLS_HERO, "QGHeroChar");
+	// g_app+0x144: QGPlayer (rooms keep &player->secondary (+0x10) in a global)
+	*(void **)((uint8_t *)*(void **)(g_game + 0x54) + 0x144) = mkObj(CLS_PLAYER, "QGPlayer", CLS_PSUB);
+	{
+		uint8_t *pl = (uint8_t *)*(void **)((uint8_t *)*(void **)(g_game + 0x54) + 0x144);
+		*(void **)(pl + 0x588) = *(void **)(g_game + 0x80);      // hero character
+		*(void **)(pl + 0x280) = calloc(1, 0x1000);              // read as a plain struct (+0x1C written 0)
+	}
+	// every other cached singleton: a zeroed block with a vtable of "unknown slot" stubs
+	for (int off = 0x64; off <= 0x88; off += 4) {
+		if (*(void **)(g_game + off)) continue;
+		uint8_t *g = (uint8_t *)calloc(1, 0x2000);
+		void **gvt = (void **)calloc(260, sizeof(void *));
+		for (int i = 0; i < 260; i++) gvt[i] = (void *)s_unknown;
+		*(void ***)g = gvt;
+		*(void **)(g_game + off) = g;
+	}
+	// g_app+0x58: config object read directly (+0xD0 = difficulty percent)
+	uint8_t *config = (uint8_t *)calloc(1, 0x400);
+	*(uint32_t *)(config + 0xD0) = 50;
+	*(void **)(g_game + 0x58) = config;
+	*(uint32_t *)(g_game + 0x690) = (uint32_t)atoi(strpbrk(argv[1], "0123456789") ? strpbrk(argv[1], "0123456789") : "0");
+
+	HMODULE h = LoadLibraryA(argv[1]);
+	if (!h) { fprintf(stderr, "LoadLibrary(%s) failed: %lu\n", argv[1], GetLastError()); return 1; }
+	typedef void *(__cdecl *CtorFn)(void *);
+	CtorFn ctor = (CtorFn)GetProcAddress(h, "Constructor");
+	if (!ctor) { fprintf(stderr, "no Constructor export\n"); return 1; }
+	fprintf(g_log, "== Constructor(game=%p)\n", (void *)g_game);
+	void **room = (void **)ctor(g_game);
+	fprintf(g_log, "== room object %p, vtable %p\n", (void *)room, room ? (void *)room[0] : nullptr);
+	if (!room) return 1;
+	void **vt = (void **)room[0];
+	if (steps >= 1) {
+		fprintf(g_log, "== Init()\n");
+		g_depth = 1;
+		((Fn0)vt[2])(room);
+		g_depth = 0;
+		fprintf(g_log, "== Init done\n");
+	}
+	if (steps >= 2) {
+		fprintf(g_log, "== Cleanup()\n");
+		((Fn0)vt[3])(room);
+		fprintf(g_log, "== Cleanup done\n");
+	}
+	fflush(g_log);
+	ExitProcess(0);   // skip CRT/DLL teardown (the room DLL's atexit code would call into the mock engine)
+	return 0;
+}

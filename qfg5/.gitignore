@@ -4,3 +4,4 @@ ida/survey/
 ida/survey_run.log
 ida/vtable_*.txt
 ida/survey_run2.log
+ida/trace/
