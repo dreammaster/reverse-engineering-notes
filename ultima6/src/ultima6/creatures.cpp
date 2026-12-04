@@ -989,8 +989,11 @@ void Creatures::turnInner(int actor, int px, int py) {
 			if (o.x == e.x && o.y == e.y)
 				dir = (wt - 0x8B) * 2;
 		}
-		if (!stepDir(actor, dir))
+		uint8_t saved = a.moves[actor];
+		if (!stepDir(actor, dir)) {
+			a.moves[actor] = saved; // (the moves of the failed step are given back)
 			stepDir(actor, dir ^ 4);
+		}
 		return;
 	}
 	// wt_work_12 (29740, worktype 0x12): the member of the party nearest to the person is walked up to; once next to one the person goes back to its schedule (sub_298D0: the arrest
@@ -1162,6 +1165,11 @@ void Creatures::turnInner(int actor, int px, int py) {
 		} else {
 			_world.spendMoves(actor, 5);
 		}
+		return;
+	}
+	// the other worktypes of Ultima VI that actor_worktype_act (29BDA) does not know (0, 1, 2, 0x11, 0x14-0x81 ...) pass five moves
+	if (_world.game == GameId::Ultima6 && !(wt >= 3 && wt <= 0x10) && wt != 0x8F && wt != 0x9B) {
+		_world.spendMoves(actor, 5);
 		return;
 	}
 	if (wt == 3)
