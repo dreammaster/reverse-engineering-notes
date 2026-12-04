@@ -42,7 +42,12 @@ luasql-mysql 2.3.0, lrexlib-pcre, lua-utf8, luacurl, lfs, Box2D bindings, mobdeb
   `module()` and `package.seeall` of Lua 5.1 (`luaStdLibs.cpp`) were missing in the tree's package library and LuaSocket's modules start with `module(...)`. Test: `tests/vis/luasockettest.cpp`.
 - Run (`renderscene`, `GAME_PASSW=gEuXFatgDHPmQ4`; `RENDER_KEYS=frame[:code:name],...` presses keys): `sys_game_start` ("Press any key": a key at about frame 150), `sys_autosave_warning` (another key),
   `sys_episode_select` (193 objects; a click on the circle "2" shows book two, "Book available on release!").
-- **Not working yet:** "Start Book" (and Continue, Options, and the Return and Down keys on the menu) do not react, so the first scene was not reached. The log has two errors that may be involved:
-  `[string "(30,829)"]:101: nesting of [[...]] is deprecated` (the shader script has a nested `[[ ]]` long string that LuaJIT reads and ScummVM's Lua 5.1 refuses: LUA_COMPAT_LSTR of `common/lua`)
-  and `Reading of File ./IcarusConfig.ini failed` (the files are not in the game folder).
+- **Plays into the first scene (4 Dec 2026).** The menu did not react because the test player (`renderscene`) gave the clicks to `HandleMouseMove`/`HandleMouseUp` and not to `ProcessMessage()` as the
+  main loop of `AppFunctions.cpp` does: `ProcessMessage()` is what calls the Lua functions registered with `registerEventHandler("mouseEvent", ...)`, and Pillars' menu is made in Lua
+  (`MainMenuInterface`: `OnMainMenuInterfaceMouseMoveEventHandler` hovers a button by the size `graphics.fontDimension` gives its text, the left click acts on the hovered one). Nothing in the engine was wrong
+  (called by hand the handler hovers the button); `RENDER_CLICK` now sends move, left down and left up through `ProcessMessage()`. Run: key at 150 and 250, click "Start Book" (960,730; the first click only
+  hovers if it is the first), "Yes" of "Start a new game?" (960,804) at about frame 340: the scene `0001_tutorial` (the cathedral, the character, "Walk by left-clicking where you want to go") from about frame 360; a click on the floor (600,820) at frame 480 walks the character and the tutorial goes on to "Move your cursor around the room ... click the right mouse button".
+  Still in the log: `[string "(30,829)"]:101: nesting of [[...]] is deprecated` (`ParticlePresets.lua`, a nested `[[` in a comment that LuaJIT reads and ScummVM's Lua 5.1 refuses: LUA_COMPAT_LSTR of
+  `common/lua`; only the particle presets are lost), `graphics.createBuffer needs the video card backend`, `Reading of File ./IcarusConfig.ini failed` and `Failed to open soundfile ''`.
+  `tests/vis/actiondump.cpp` has `script:<id>` (the Lua text of a script of table 30) and `scriptgrep:<text>` to read the game's Lua.
 - Lua 5.4 trees (5.0.3, 5.3): `luaSocket.cpp` is not copied there; LuaSocket 2.0.2's `module(...)` needs a replacement for `setfenv` on 5.4 first (none of the games run there needs socket so far).

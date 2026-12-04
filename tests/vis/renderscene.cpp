@@ -401,9 +401,12 @@ int main(int argc, char **argv) {
 
 					point.x = x;
 					point.y = y;
-					control->HandleMouseMove(point, false);
-					control->HandleMouseUp(point, TMouseMessageEnum::kLeftDown);
-					control->HandleMouseUp(point, TMouseMessageEnum::kLeftUp);
+					// (the messages of the main loop of AppFunctions.cpp: ProcessMessage() calls the Lua handlers registered with
+					// registerEventHandler("mouseEvent", ...), which is what a menu made in Lua, such as Pillars of the Earth's,
+					// hovers and clicks with, and then HandleMouseMove() or HandleMouseUp() for the game itself)
+					control->ProcessMessage(TMouseMessageEnum::kMove, point);
+					control->ProcessMessage(TMouseMessageEnum::kLeftDown, point);
+					control->ProcessMessage(TMouseMessageEnum::kLeftUp, point);
 				}
 			}
 		}

@@ -86,6 +86,43 @@ int main(int argc, char **argv) {
 	for (int i = 1; i < argc; i++) {
 		int id = std::atoi(argv[i]);
 
+		// `script:<id>` prints the Lua text of the script object (table 30) with that id
+		if (std::strncmp(argv[i], "script:", 7) == 0) {
+			int wanted = std::atoi(argv[i] + 7);
+			TVList scripts;
+
+			game->GetList(30, scripts, false);
+
+			for (TVisionaireObject *script : scripts) {
+				if (script->GetId24() != wanted)
+					continue;
+
+				std::printf("script %d '%ls':\n%ls\n", wanted, script->GetName().c_str().c_str(), TVisObjRef(script).GetStr(kScriptScript).c_str());
+			}
+			continue;
+		}
+
+		// `scriptgrep:<text>` lists the scripts (table 30) whose text has the text, with the line of the first match
+		if (std::strncmp(argv[i], "scriptgrep:", 11) == 0) {
+			std::wstring wanted = wxString(argv[i] + 11).c_str();
+			TVList scripts;
+
+			game->GetList(30, scripts, false);
+
+			for (TVisionaireObject *script : scripts) {
+				std::wstring text = TVisObjRef(script).GetStr(kScriptScript).c_str();
+				size_t at = text.find(wanted);
+
+				if (at == std::wstring::npos)
+					continue;
+
+				size_t start = (at > 60) ? at - 60 : 0;
+
+				std::printf("script %d '%ls': ...%ls\n", script->GetId24(), script->GetName().c_str().c_str(), text.substr(start, 200).c_str());
+			}
+			continue;
+		}
+
 		// `link:<n>[:<command>]` lists the parts that have the object with the id n as the link (or the other link), with their
 		// action, the owner of it and the command and the integer of the part
 		if (std::strncmp(argv[i], "link:", 5) == 0) {
