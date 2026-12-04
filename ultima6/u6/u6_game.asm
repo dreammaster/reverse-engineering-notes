@@ -3258,7 +3258,7 @@ loc_11FF5:                              ; CODE XREF: seg002:003E↑j
 
 ; Attributes: bp-based frame
 
-sub_11FF9       proc far                ; CODE XREF: actor_worktype_act+3D2↓P
+set_tile_animation_mode proc far        ; CODE XREF: actor_worktype_act+3D2↓P
                                         ; operate_drawbridge+93↓P ...
 
 arg_0           = byte ptr  6
@@ -3271,7 +3271,7 @@ arg_2           = word ptr  8
                 jmp     short loc_12018
 ; ---------------------------------------------------------------------------
 
-loc_12001:                              ; CODE XREF: sub_11FF9+23↓j
+loc_12001:                              ; CODE XREF: set_tile_animation_mode+23↓j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx+67E4h]
@@ -3282,18 +3282,18 @@ loc_12001:                              ; CODE XREF: sub_11FF9+23↓j
                 jmp     short loc_1201E
 ; ---------------------------------------------------------------------------
 
-loc_12017:                              ; CODE XREF: sub_11FF9+13↑j
+loc_12017:                              ; CODE XREF: set_tile_animation_mode+13↑j
                 inc     si
 
-loc_12018:                              ; CODE XREF: sub_11FF9+6↑j
+loc_12018:                              ; CODE XREF: set_tile_animation_mode+6↑j
                 cmp     si, anim_count
                 jl      short loc_12001
 
-loc_1201E:                              ; CODE XREF: sub_11FF9+1C↑j
+loc_1201E:                              ; CODE XREF: set_tile_animation_mode+1C↑j
                 pop     si
                 pop     bp
                 retf    4
-sub_11FF9       endp
+set_tile_animation_mode endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -54861,7 +54861,7 @@ loc_29F9F:                              ; CODE XREF: actor_worktype_act+3BE↑j
                 push    word ptr es:[bx+1D8h]
                 mov     ax, 1
                 push    ax
-                call    sub_11FF9
+                call    set_tile_animation_mode
 
 def_29C87:                              ; CODE XREF: actor_worktype_act+AA↑j
                                         ; actor_worktype_act+2DE↑j ...
@@ -75676,11 +75676,11 @@ loc_33A5B:                              ; CODE XREF: operate_drawbridge+89↑j
                 mov     ax, 3F1h
                 push    ax
                 push    di
-                call    sub_11FF9
+                call    set_tile_animation_mode
                 mov     ax, 3FCh
                 push    ax
                 push    di
-                call    sub_11FF9
+                call    set_tile_animation_mode
                 mov     [bp+var_2], 0
                 jmp     short loc_33A7E
 ; ---------------------------------------------------------------------------
@@ -75769,12 +75769,12 @@ def_33A96:                              ; CODE XREF: operate_drawbridge+C3↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_11FF9
+                call    set_tile_animation_mode
                 mov     ax, 3FCh
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_11FF9
+                call    set_tile_animation_mode
 
 loc_33B01:                              ; CODE XREF: operate_drawbridge+6F↑j
                 pop     di
@@ -83928,7 +83928,7 @@ loc_375DC:                              ; CODE XREF: sub_37345+289↑j
                 push    word ptr es:[bx+1D8h]
                 xor     ax, ax
                 push    ax
-                call    sub_11FF9
+                call    set_tile_animation_mode
 
 loc_37607:                              ; CODE XREF: sub_37345+29C↑j
                                         ; sub_37345+2A4↑j ...
