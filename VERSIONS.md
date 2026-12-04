@@ -188,3 +188,9 @@ Full comparison (what was done for Deponia 4 and Deponia 2; `src/vis-5.0.1-2017/
 11. Write what was found in `src/vis-<release>-<year>/VERSIONS.md` (create the tree and its `README.md` for an engine build that has none) and add a row to the tables above.
 
 Keep the runs out of the game folders: the engine writes a `userdata` folder next to `data.vis` (remove it, or run from a copy).
+
+## Linux installers, unpacked (4 Dec 2026)
+The installers `.sh` of the Linux games were unpacked in full (the archive is a zip behind the script) to `D:\Games\ScummVM\Dev\games\Visionnaire\<Game>-Linux`, each file checked against the archive
+(CRC and size) before the installer was deleted: Anna's Quest, Not Another Weekend, Dude, Edna & Harvey, Pillars book 2, Pillars book 1. **The Dark Eye: Chains of Satinav's installer was kept**: its
+`videos/video.vv042` has a bad CRC in the archive (the rest is fine). Which player starts each game, and the passwords, are in the notes of each tree: Edna in `src/vis-4.2.5-2015/VERSIONS.md`, Pillars in
+`src/vis-5.0.1-2017/VERSIONS.md`, Satinav in `src/vis-5.0.3-2023/VERSIONS.md`, Dude and Nine Noir in `src/vis-5.3-2024/`.

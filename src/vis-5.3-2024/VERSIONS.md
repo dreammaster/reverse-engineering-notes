@@ -117,3 +117,16 @@ The tree follows **Not Another Weekend** (5.3 / 1238, 15 Jan 2024). Where Nine N
 Container reader (port of `tools/vis5.py`, done) -> `BinaryLoad` with the 5.3 stream and schema (done) -> the loader runs on Weekend's project ->
 the component classes -> the player reaches the first scene -> the differences of 5.3.2 (Nine Noir: about 10 methods and 16 functions
 by `symdiff`) -> 5.3.5 (Dude is stripped: match its functions by fingerprint against Nine Noir's names).
+
+## Dude, Where Is My Beer? (5.3.5 / 1247, stripped) runs in this player (4 Dec 2026)
+
+The installer (GOG 7) was unpacked to `...\Visionnaire\DudeWhereIsMyBeer-Linux` (98 files, the installer deleted after the check): `visplayer` (21 MB, stripped, 777 dynamic symbols; `symbols.txt` of
+the game is only its `.dynsym`), `dwimb.vis` (462 MB, VIS5, no password needed). **With no change to this tree**: `RENDER_FILE=<game>/dwimb.vis renderscene` loads the project (the version of
+Nine Noir's schema is enough: no read error), shows `Start Quote`, then `StartMenu` (the logo animates in, Load Game / New Game / Credits), New Game goes through `Bus Stop INTRO` to
+`Bus Stop` with the speech bubble "I dunno..." (1,800 frames with random clicks). Messages in the log that are not looked at: `Unknown data-field "Value"/"Int" for object (-1,-1)` from the
+script `read_ini` when `config.ini` does not exist yet (the defaults path), `setanimframes` / `Loading` printed by the game's scripts.
+
+The libraries that the executable carries (from `strings`, to be checked against what the tree implements, as the executable has no symbols): antlr4 (parser of the scripts), Assimp (3D import),
+Spine, libcurl, Lua, Opus, Ogg/Vorbis, WebP, libpng, and FFmpeg as shared libraries in `libs64` (libavcodec 56, libavformat 56, libavutil 54, libswscale 3, libswresample 1: the movies as in
+Deponia 1) with libwebm. The tree has Opus, Vorbis, WebP, FreeType, HarfBuzz and Box2D; it has nothing yet of Assimp (3D models), antlr4, curl, or Spine's runtime beyond the notes (`grep -ri spine`).
+That is the list to work through for this build (the note of 4 Dec 2026 says: for a build without symbols every library is to be implemented, not only those the first scenes use).

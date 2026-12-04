@@ -1,5 +1,6 @@
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <map>
 #include <random>
 #include <filesystem>
@@ -346,6 +347,39 @@ int main(int argc, char **argv) {
 				control->HandleMouseMove(point, false);
 				control->HandleMouseUp(point, right ? TMouseMessageEnum::kRightDown : TMouseMessageEnum::kLeftDown);
 				control->HandleMouseUp(point, right ? TMouseMessageEnum::kRightUp : TMouseMessageEnum::kLeftUp);
+			}
+		}
+		if (getenv("RENDER_KEYS")) {
+			// RENDER_KEYS=frame[:code:name],frame... presses and releases a key at those frames: the space key without the
+			// code and name (a title that waits for any key), or the SDL key code and the name SDL gives it (13:Return,
+			// 1073741905:Down, 27:Escape)
+			std::string keys = getenv("RENDER_KEYS");
+			size_t at = 0;
+
+			while (at < keys.size()) {
+				size_t end = keys.find(',', at);
+				std::string entry = keys.substr(at, end == std::string::npos ? std::string::npos : end - at);
+
+				at = (end == std::string::npos) ? keys.size() : end + 1;
+
+				int keyFrame = atoi(entry.c_str());
+				int code = 32;
+				std::string name = "Space";
+				size_t first = entry.find(':');
+
+				if (first != std::string::npos) {
+					size_t second = entry.find(':', first + 1);
+
+					code = atoi(entry.c_str() + first + 1);
+					if (second != std::string::npos)
+						name = entry.substr(second + 1);
+				}
+
+				if (keyFrame == frame) {
+					printf("key %s at frame %d\n", name.c_str(), frame);
+					control->HandleKeyEvent(TKeyboardMessageEnum::kKeyDown, wxString(name.c_str()), code, 0);
+					control->HandleKeyEvent(TKeyboardMessageEnum::kKeyUp, wxString(name.c_str()), code, 0);
+				}
 			}
 		}
 		if (getenv("RENDER_CLICK")) {

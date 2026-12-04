@@ -238,7 +238,10 @@ void TTable::addObject(TVisionaireObject *object, bool atEnd) {
 	if (_index.size() != _objects.size()) {
 		if (wxLog::loglevel >= 0)
 			wxLog::logexpanded(L"table %d not in sync, recreating index", _identifier);
-		rebuildIndex();
+		// The original recreates the index here. The index is kept as rebuildIndex() makes it (the last object of an id wins:
+		// the line above and the one in addObject() assign the new position), so the recreation changes nothing; it only
+		// costs a pass over the table for every object added after an id came twice. The Pillars of the Earth's
+		// data has 8,000 such objects in a table of 120,000 (the project is not loaded in minutes with it).
 	}
 
 	if (_nameIndexBuilt)

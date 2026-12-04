@@ -2,6 +2,7 @@
 #include <cstring>
 #include <cstdlib>
 #include "vscommon/scripting/visLua.h"
+#include "vscommon/scripting/luaSocket.h"
 #include "vscommon/scripting/luaStdLibs.h"
 
 #include <string>
@@ -171,7 +172,8 @@ void InitLua(TVisionaireGame *game, const wxString &appDir, const wxString &reso
 	lua_pushcclosure(L, LuaPrint, 0);
 	lua_setfield(L, LUA_GLOBALSINDEX, "print");
 
-	// (the libraries of the script editor - socket, mime, mobdebug - are not reconstructed)
+	// the libraries of LuaSocket (socket, mime, ltn12 ...: package.preload; mobdebug, the debugger of the script editor, is not reconstructed)
+	OpenLuaSocketLibs(L);
 	luaGame = game;
 
 	luaopen_VisionaireObject(L);

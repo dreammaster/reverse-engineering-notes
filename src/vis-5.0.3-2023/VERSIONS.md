@@ -186,3 +186,12 @@ What was seen and not looked into: the frames of chapters II to V in the chapter
 (a sound action with no file name). The log line of the engine said "5.0.1 (Build 1189 from Build date: Feb  8 2019)", the text of the tree
 this was copied from; it now says 5.0.3 / 1192 / "Feb 18 2025", what the Rabbit's executable passes (`tools/installer_exe.py --report`; Anna's build of the release is of 19 Jul 2023,
 so the date is the one of the build this tree follows). Not played beyond the first scene; the sound was not listened to.
+
+## The Dark Eye: Chains of Satinav runs in this player (4 Dec 2026)
+
+The Linux installer (GOG 3.0.351.5517) was unpacked to `D:\Games\ScummVM\Dev\games\Visionnaire\TheDarkEyeChainsOfSatinav-Linux` (700 files; the one file the installer holds badly is
+`videos/video.vv042`, whose CRC does not match in the archive: **the installer was kept** for it). The executable `satinav` is engine 5.0.3 / 1192 (see `/VERSIONS.md`); the
+password of `data.vis` is `TRWqb2ogoAoXJ7` (a narrow string, `tools/find_vis_password.py`). Run: `GAME_PASSW=TRWqb2ogoAoXJ7 RENDER_FILE=<game>/data.vis renderscene` (built with
+`python tools/tbuild.py renderscene.cpp --game 5.0.3`). It needs no change of this tree: `sys_main_menu` draws (77 objects), New Game goes to the first scene `D101` (the tutorial
+text "Use a RIGHT CLICK to look at the hammer and a LEFT CLICK to pick it up") and 1,200 frames with random clicks run. The log has the original's own messages (the failed assertion
+`visLua.cpp:533`, 13 times; `table.cpp:650`). Only the first scene was looked at.

@@ -27,3 +27,22 @@ One function of the older engine (4.2.5: Deponia 2/3, The Whispered World Specia
 
 The GL backend of the shaders (`graphicslib/glBackend.*`, `builtinShaders.*`, the camera `matrix1` in `TSdlGraphics::Draw`) came from the 2017 tree; it is on for every
 game (`DEPONIA_GL=0` turns off the OpenGL renderer) and does nothing when the data has no shader passes.
+
+## The Pillars of the Earth, book 1 (Linux, GOG 1.1.703): starts in this player (4 Dec 2026)
+
+Unpacked from the installer to `...\Visionnaire\PillarsOfTheEarth-Linux` (1,887 files, installer deleted after every file was checked); book 2 (`PillarsOfTheEarthBook2-Linux`, data only) plays with this executable
+(`pillars`, 5.0.1 / 1189). Password of `data.vis`: `gEuXFatgDHPmQ4` (narrow; `GAME_PASSW`). The executable embeds **LuaJIT 2.1.0-beta3** (the other builds have Lua 5.1 or 5.4), LuaSocket 2.0.2,
+luasql-mysql 2.3.0, lrexlib-pcre, lua-utf8, luacurl, lfs, Box2D bindings, mobdebug.
+- **Loading was minutes, now seconds** (`datastruct/table.cpp`): the data has about 8,000 ActionParts whose ids come twice (ids up to 1,248,380, in a table of 120,000); the original logs
+  "table 8 not in sync, recreating index" for each and recreates the index, which changes nothing (the index is kept as the recreation makes it). The recreation is not done, the message is.
+- **LuaSocket** (`vscommon/scripting/luaSocket.{h,cpp}`, `luaSocketModules.h` made by `tools/gen_luasocket_modules.py` from `third_party/luasocket/`): `InitLua()` of the original puts `socket.core`,
+  `mime.core`, `socket`, `socket.ftp|http|smtp|tp|url`, `ltn12`, `mime`, `mobdebug` into `package.preload`. Without it the game's scripts (`require "socket"` for `socket.gettime`) stopped at line 5
+  and the hooks `ControllerInputTimerRun` ... were never defined. The Lua text is the original's (2.0.2); `mime.core` is ported from mime.c; `socket.core` has gettime, sleep, skip, newtry, protect and
+  _VERSION, and **no sockets** (`tcp()`, `udp()`, DNS, `select()` say "network access is not available": a game does not use them, and ScummVM has its own networking); `mobdebug` is not done.
+  `module()` and `package.seeall` of Lua 5.1 (`luaStdLibs.cpp`) were missing in the tree's package library and LuaSocket's modules start with `module(...)`. Test: `tests/vis/luasockettest.cpp`.
+- Run (`renderscene`, `GAME_PASSW=gEuXFatgDHPmQ4`; `RENDER_KEYS=frame[:code:name],...` presses keys): `sys_game_start` ("Press any key": a key at about frame 150), `sys_autosave_warning` (another key),
+  `sys_episode_select` (193 objects; a click on the circle "2" shows book two, "Book available on release!").
+- **Not working yet:** "Start Book" (and Continue, Options, and the Return and Down keys on the menu) do not react, so the first scene was not reached. The log has two errors that may be involved:
+  `[string "(30,829)"]:101: nesting of [[...]] is deprecated` (the shader script has a nested `[[ ]]` long string that LuaJIT reads and ScummVM's Lua 5.1 refuses: LUA_COMPAT_LSTR of `common/lua`)
+  and `Reading of File ./IcarusConfig.ini failed` (the files are not in the game folder).
+- Lua 5.4 trees (5.0.3, 5.3): `luaSocket.cpp` is not copied there; LuaSocket 2.0.2's `module(...)` needs a replacement for `setfenv` on 5.4 first (none of the games run there needs socket so far).

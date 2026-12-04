@@ -1089,6 +1089,85 @@ static int require(lua_State *state) {
 	return 1;
 }
 
+// package.seeall(module): the global variables are seen through the module (its metatable's __index is _G).
+static int packageSeeall(lua_State *state) {
+	luaL_checktype(state, 1, LUA_TTABLE);
+
+	if (!lua_getmetatable(state, 1)) {
+		lua_createtable(state, 0, 1);
+		lua_pushvalue(state, -1);
+		lua_setmetatable(state, 1);
+	}
+
+	lua_pushvalue(state, LUA_GLOBALSINDEX);
+	lua_setfield(state, -2, "__index");
+	return 0;
+}
+
+// module(name, ...) of Lua 5.1 (loadlib.c: ll_module): the table package.loaded[name] (or the global of that name, made if
+// there is none) becomes the environment of the function that calls it, with _M, _NAME and _PACKAGE in it; the functions
+// that follow the name (package.seeall) are called with the table. The scripts of LuaSocket start with it.
+static int module(lua_State *state) {
+	const char *name = luaL_checkstring(state, 1);
+	const int loaded = lua_gettop(state) + 1;
+
+	lua_getfield(state, LUA_REGISTRYINDEX, "_LOADED");
+	lua_getfield(state, loaded, name);
+
+	if (!lua_istable(state, -1)) {
+		lua_pop(state, 1);
+
+		// (a global variable of that name; it is made when there is none)
+		if (luaL_findtable(state, LUA_GLOBALSINDEX, name, 1) != nullptr)
+			return luaL_error(state, "name conflict for module '%s'", name);
+
+		lua_pushvalue(state, -1);
+		lua_setfield(state, loaded, name);
+	}
+
+	lua_getfield(state, -1, "_NAME");
+	if (!lua_isnil(state, -1)) {
+		lua_pop(state, 1);
+	} else {
+		lua_pop(state, 1);
+
+		// (an uninitialized module: _M, _NAME and _PACKAGE, the name up to and with its last dot)
+		lua_pushvalue(state, -1);
+		lua_setfield(state, -2, "_M");
+		lua_pushstring(state, name);
+		lua_setfield(state, -2, "_NAME");
+
+		const char *dot = std::strrchr(name, '.');
+
+		lua_pushlstring(state, name, dot ? static_cast<size_t>(dot - name + 1) : 0);
+		lua_setfield(state, -2, "_PACKAGE");
+	}
+
+	// (the table is the environment of the function that called module())
+	lua_pushvalue(state, -1);
+
+	lua_Debug caller;
+
+	if (lua_getstack(state, 1, &caller) == 0 || lua_getinfo(state, "f", &caller) == 0)
+		return luaL_error(state, "module() has to be called from a function");
+
+	lua_pushvalue(state, -2);
+	if (lua_setfenv(state, -2) == 0)
+		return luaL_error(state, "'module' cannot set the environment of its caller");
+	lua_pop(state, 2);
+
+	// (the options: functions that are called with the table)
+	for (int i = 2; i <= loaded - 1; i++) {
+		if (lua_isfunction(state, i)) {
+			lua_pushvalue(state, i);
+			lua_pushvalue(state, -2);
+			lua_call(state, 1, 0);
+		}
+	}
+
+	return 0;
+}
+
 static void openPackage(lua_State *state) {
 	lua_newtable(state); // package
 	lua_newtable(state);
@@ -1119,6 +1198,8 @@ static void openPackage(lua_State *state) {
 	lua_setfield(state, -2, "package");
 	lua_pop(state, 1);
 
+	lua_pushcfunction(state, packageSeeall);
+	lua_setfield(state, -2, "seeall");
 	lua_pushcfunction(state, openLfs);
 	lua_getfield(state, -2, "preload");
 	lua_insert(state, -2);
@@ -1127,6 +1208,8 @@ static void openPackage(lua_State *state) {
 
 	lua_pushcfunction(state, require);
 	lua_setfield(state, LUA_GLOBALSINDEX, "require");
+	lua_pushcfunction(state, module);
+	lua_setfield(state, LUA_GLOBALSINDEX, "module");
 	lua_pushcfunction(state, base_loadfile);
 	lua_setfield(state, LUA_GLOBALSINDEX, "loadfile");
 	lua_pushcfunction(state, base_dofile);

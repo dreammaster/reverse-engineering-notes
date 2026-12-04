@@ -15,3 +15,12 @@ What the 5.0.1 tree does for the older engine (all games above):
 - `graphics.setDrawFunc` (4.2.5 only, used by the scripts' advertisement banner) is registered for every game: `luaGraphics.cpp`, `drawLua` in `AppGlobals`, run by `TMasterControl::Draw`.
 - The data's three-pass differences to the newer builds (32 fields and 3 record classes that Deponia 2's data does not have) need nothing: a missing field keeps its default (`VERSIONS-deponia2.md`).
 - Not done: the movies that are not VP8 + Vorbis (The Whispered World SE has Theora and H.264/AAC ones), and the Lua `controller`/hook API that the older engine lacks (not an issue: its scripts do not call it).
+
+
+## Edna & Harvey: Harvey's New Eyes runs in the 5.0.1 player (4 Dec 2026)
+
+The Linux installer (GOG 2.0.0.1, game version 3.0.0442) was unpacked to `...\Visionnaire\EdnaHarveysNewEyes-Linux` (363 files, installer deleted after every file was checked against its archive). Its
+executable `harvey` is engine 4.2.5 / 1185 (as Deponia 2); the password of `data.vis` (VIS3, 1,696 entries) is `C88EuCDBXvEwKh`, a **wide** string (`tools/find_vis_password.py`; it takes
+minutes on the 38 MB executable). In the 5.0.1 player (`renderscene`, `GAME_PASSW=C88EuCDBXvEwKh`): the language select (`sys_language_select`), then `sys_main_menu` (78 objects), then New Game
+plays a movie and reaches `1015 - Schulteich` (Edna in the garden, the box "Do you want to play the tutorial?"; 1,500 frames with random clicks). One Lua error at start, not looked at:
+`[string "(30,129)"]:104: unexpected symbol near '<byte>'` (a script of the project that has a character the engine's text conversion does not give Lua as the original does).

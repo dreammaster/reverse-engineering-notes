@@ -7,9 +7,9 @@
 // by its name, with arguments and results as TArguments, the way the hooks of the engine call the
 // scripts); both log what goes wrong and go on.
 //
-// Not reconstructed: the libraries for the network and the debugger that InitLua() of the original
-// puts in `package.preload` (socket, mime, mobdebug: they serve the script editor of the game's
-// developers), and the profiler (profileClean() does nothing).
+// The libraries of LuaSocket (socket, mime, ltn12 ...) that InitLua() of the original puts in `package.preload` are in
+// luaSocket.cpp, without a network. Not reconstructed: `mobdebug` (the debugger of the script editor of the game's
+// developers) and the profiler (profileClean() does nothing).
 #pragma once
 
 #include <string>
