@@ -170,6 +170,9 @@ public:
 	void moveParts(int head, int fromX, int fromY, bool remove);
 	/** sub_1A081 (Ultima VI): the picture of each living slime (0x177, the actors from 0xE0) shows which of the four squares about it hold another slime (frame bits 1 north, 2 east, 4 south, 8 west). */
 	void updateSlimeFrames();
+	/** sub_1A17E: the pieces of a silver serpent (0x19D) follow its head from (oldX, oldY) to where it is now: the last piece jumps to the square the head left and the one before it becomes the
+	 * end; or (remove) all are deleted. A piece's quantity is the head's actor number and its quality its place in the chain. */
+	void moveSerpentPieces(int head, int oldX, int oldY, bool remove);
 
 private:
 	bool fail(const std::string &msg) {

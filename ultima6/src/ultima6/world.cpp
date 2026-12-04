@@ -735,6 +735,8 @@ void World::moveObject(int index, int x, int y, int z) {
 			moveParts(index, fromX, fromY, false);
 		if (game == GameId::Ultima6 && o.actor >= 0 && o.type == 0x177)
 			updateSlimeFrames();
+		if (game == GameId::Ultima6 && o.actor >= 0 && o.type == 0x19D && (fromX != o.x || fromY != o.y))
+			moveSerpentPieces(index, fromX, fromY, false);
 	}
 }
 
@@ -742,6 +744,76 @@ void World::moveObject(int index, int x, int y, int z) {
 // dragon's), the piece on the square next to where the creature was is looked for among the things there: for the giant one of type 0x1A9 whose frame / 4 is that direction, for the dragon one
 // of type 0x19B whose frame is the one the table at ds:17CE gives for the way the head faces, for the others one of the creature's own type (not a person) whose tile points back. It goes
 // to the same side of where the creature is now.
+void World::moveSerpentPieces(int head, int oldX, int oldY, bool remove) {
+	static const int DX[8] = {0, 1, 1, 1, 0, -1, -1, -1}, DY[8] = {-1, -1, 0, 1, 1, 1, 0, -1};
+	static const uint8_t KEEP[16] = {127, 0, 191, 0, 223, 0, 239, 0, 7, 5, 12, 3, 9, 11, 0, 1};      // ds:0747
+	static const uint8_t JOIN[16] = {0, 7, 5, 12, 3, 9, 11, 0, 1, 13, 8, 0, 10, 0, 0, 0};            // ds:074E
+	const int mask = objects[head].z == 0 ? 0x3FF : 0xFF, z = objects[head].z, actor = objects[head].actor;
+	auto flagsOf = [&](int frame) { return (int)flags.flags1[(baseTile.firstTile[0x19D] + frame) & (TileFlags::TILES - 1)]; };
+	auto towards = [&](int f, int keep) { // the side a tile's flags point to: the direction its neighbour lies back
+		return (f & 0x80) ? 4 : (f & 0x40) ? 6 : (f & 0x20) ? 0 : (f & 0x10) ? 2 : keep;
+	};
+	int hflags = flagsOf(objects[head].frame);
+	int back = towards(hflags, 0), face = back;
+	if (objects[head].x > oldX) {
+		face = 2;
+		hflags |= 0x40;
+	} else if (objects[head].x < oldX) {
+		face = 6;
+		hflags |= 0x10;
+	} else if (objects[head].y > oldY) {
+		face = 4;
+		hflags |= 0x20;
+	} else if (objects[head].y < oldY) {
+		face = 0;
+		hflags |= 0x80;
+	}
+	objects[head].frame = (uint8_t)face;
+	int seq = objects[head].quality + 1, px = oldX, py = oldY, last = head, second = head, lastFrame = 0;
+	for (;;) {
+		std::vector<int> there;
+		objectsAt((px - DX[back]) & mask, (py - DY[back]) & mask, z, there);
+		int found = -1;
+		for (int i : there)
+			if (objects[i].actor < 0 && objects[i].type == 0x19D && objects[i].quality == (seq & 0xFF) && objects[i].quantity == (actor & 0xFF)) {
+				found = i;
+				break;
+			}
+		if (found < 0)
+			break;
+		second = last;
+		last = found;
+		lastFrame = objects[found].frame;
+		++seq;
+		objects[found].quality = (uint8_t)seq;
+		px = objects[found].x;
+		py = objects[found].y;
+		back = towards(flagsOf(objects[found].frame) & KEEP[back], back);
+		if (remove)
+			deleteObject(found);
+		if ((lastFrame & 0xF) < 8)
+			break;
+	}
+	if (remove)
+		return;
+	if (second != head) { // the piece before the last becomes the end of the body
+		int f = flagsOf(objects[second].frame) & KEEP[(lastFrame & 0xF) ^ 5];
+		if (f & 0x80)
+			objects[second].frame = 1;
+		else if (f & 0x40)
+			objects[second].frame = 3;
+		else if (f & 0x20)
+			objects[second].frame = 5;
+		else if (f & 0x10)
+			objects[second].frame = 7;
+	}
+	if (last != head) { // the last piece goes to the square the head left and joins on to it
+		objects[last].frame = second != head ? JOIN[(hflags >> 4) & 15] : (uint8_t)(objects[head].frame + 1);
+		moveObject(last, oldX, oldY, z);
+		objects[last].quality = (uint8_t)(objects[head].quality + 1);
+	}
+}
+
 void World::updateSlimeFrames() {
 	static const int DX[4] = {0, 1, 0, -1}, DY[4] = {-1, 0, 1, 0};
 	auto slimeAt = [&](int x, int y, int z) { // first_living_actor_at from 0xE0, the first of the type

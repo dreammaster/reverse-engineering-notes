@@ -113,6 +113,49 @@ int main() {
 			CHECK(w.objects[w.actorObject(a)].frame == 0 && w.objects[w.actorObject(b)].frame == 0);
 		}
 	}
+	// a silver serpent (the body made as an egg makes it): the pieces keep one square apart in order behind the head as it moves, the last one jumping to the square the head left
+	{
+		static const int SF[4] = {13, 10, 11, 12}, SDX[4] = {0, -1, -1, 0}, SDY[4] = {1, 1, 0, 0};
+		int head = g.makeCreatureAtForTest(0x19D, 340, 300, 0);
+		CHECK(head >= 0);
+		if (head >= 0) {
+			int hk = w.actorObject(head);
+			w.objects[hk].frame = 0;
+			w.objects[hk].quality = 0;
+			std::vector<int> pieces;
+			for (int v = 0; v < 3; ++v) {
+				World::Obj o;
+				o.status = 1;
+				o.x = (uint16_t)(340 + SDX[v]);
+				o.y = (uint16_t)(300 + SDY[v]);
+				o.z = 0;
+				o.type = 0x19D;
+				o.frame = (uint8_t)(v == 2 ? 5 : SF[v]);
+				o.quantity = (uint8_t)head;
+				o.quality = (uint8_t)(v + 1);
+				o.actor = -1;
+				o.parent = -1;
+				w.objects.push_back(o);
+				pieces.push_back((int)w.objects.size() - 1);
+				w.addToMap(pieces.back());
+			}
+			const int STEPS[4][2] = {{1, 0}, {1, 0}, {0, 1}, {1, 0}};
+			for (const auto &st : STEPS) {
+				int ox = w.objects[hk].x, oy = w.objects[hk].y;
+				w.moveObject(hk, ox + st[0], oy + st[1], 0);
+				// the piece next to the head is where the head was, and the chain is in order one square apart
+				std::vector<int> order = pieces;
+				std::sort(order.begin(), order.end(), [&](int a, int b) { return w.objects[a].quality < w.objects[b].quality; });
+				CHECK(w.objects[order[0]].x == ox && w.objects[order[0]].y == oy && w.objects[order[0]].quality == 1);
+				int px = w.objects[hk].x, py = w.objects[hk].y;
+				for (int p : order) {
+					CHECK(std::abs(w.objects[p].x - px) + std::abs(w.objects[p].y - py) == 1);
+					px = w.objects[p].x;
+					py = w.objects[p].y;
+				}
+			}
+		}
+	}
 	if (failures == 0)
 		std::printf("ok\n");
 	return failures ? 1 : 0;
