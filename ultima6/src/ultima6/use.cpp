@@ -1005,12 +1005,45 @@ void Game::explodeKegObject(int idx) {
 		}
 	}
 	_world.deleteObject(idx);
+	(void)kz;
+	blastAt(kx, ky);
+}
+
+// sub_333BB 33439 on: the people in the blast (blast_actors, 0x189) take 1-60 each, then the doors and kegs about the square go (blow_up_door)
+void Game::blastAt(int kx, int ky) {
 	std::vector<int> hit;
 	blastActors(kx, ky, hit);
 	for (int actor : hit)
 		_combat.applyDamage(1, actor, 1 + (int)(_rng.next() % 60));
-	(void)kz;
 	blowUpDoors(kx, ky);
+}
+
+// sub_1312A, after a command in which advance_time set the flag (one call in eight) and draw_map_view found a volcano (0x133) or a fumarole (0xAB) among the things of the 12 x 12 squares
+// from five before the party to six after it (the last one it came to; with several in view the order of the original's lists is not known here, so the last object is taken): a volcano
+// shakes the screen (sub_3914D with 2, ten times: two random numbers and the rumble effect 8 each), a fumarole does it too or, one time in two, erupts: a fumarole is made on its square
+// and goes off like a keg (sub_333BB). APPROX(51): the shake itself is not drawn, and this runs at the end of advance_time rather than after the command.
+void Game::volcanoRumble() {
+	if (!_quake)
+		return;
+	_quake = false;
+	int found = -1;
+	for (size_t i = 0; i < _world.objects.size(); ++i) {
+		const World::Obj &o = _world.objects[i];
+		if (!o.deleted && o.onMap() && o.actor < 0 && (o.type == 0x133 || o.type == 0xAB) && o.z == z && o.x >= x - 5 && o.x <= x + 6 && o.y >= y - 5 && o.y <= y + 6)
+			found = (int)i;
+	}
+	if (found < 0)
+		return;
+	const World::Obj o = _world.objects[found];
+	if (o.type == 0xAB && _rng.next() % 2 == 0) {
+		blastAt(o.x, o.y);
+		return;
+	}
+	for (int i = 0; i < 10; ++i) {
+		_rng.next(); // random_range(14, 18), twice: where the screen is thrown
+		_rng.next();
+		sfx(8, 0);
+	}
 }
 
 void Game::explodeKeg() {

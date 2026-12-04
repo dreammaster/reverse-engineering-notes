@@ -266,7 +266,8 @@ void Game::u6AdvanceTime(int minutes) {
 		_kegTimer = 0;
 		explodeKeg();
 	}
-	_rng.next(); // random_range(0, 7) for the flag of the screen
+	if (_rng.next() % 8 == 0) // random_range(0, 7): one in eight sets the flag draw_map_view and sub_1312A look at
+		_quake = true;
 	for (int actor = 0; actor < ObjList::ACTORS; ++actor) {
 		partyHazards(actor, minutes);
 		for (int m = 0; m < minutes; ++m)
@@ -300,6 +301,7 @@ void Game::u6AdvanceTime(int minutes) {
 	windChanges();
 	_creatures.despawn(x, y, z);
 	_creatures.checkEggs(x, y, z, gameClock.hour);
+	volcanoRumble();
 	if (_world.actors.hp[1] == 0 && (_world.actors.status[1] & 0x10))
 		avatarDied();
 }

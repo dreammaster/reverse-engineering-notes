@@ -699,6 +699,55 @@ int main() {
 		CHECK(ww.objects[door].deleted);
 	}
 
+	// A volcano (0x133) in view shakes the screen when advance_time sets the flag (sub_1312A, sub_3914D): ten times two random numbers; nothing in view, nothing rolled
+	{
+		World ww;
+		ww.load("u6/game");
+		Game gw(ww);
+		gw.seedRandom(5);
+		gw.rumbleForTest();
+		int plain = gw.nextRandomForTest(); // nothing in view: the first number
+		gw.seedRandom(5);
+		put(ww, 0x133, 0, gw.x + 3, gw.y + 2, 0);
+		gw.rumbleForTest();
+		int after = gw.nextRandomForTest();
+		gw.seedRandom(5);
+		for (int i = 0; i < 20; ++i)
+			gw.nextRandomForTest();
+		CHECK(plain != after);
+		CHECK(after == gw.nextRandomForTest());
+		// out of the 12 x 12 squares: ignored
+		World ww2;
+		ww2.load("u6/game");
+		Game g2(ww2);
+		put(ww2, 0x133, 0, g2.x + 7, g2.y, 0);
+		g2.seedRandom(5);
+		g2.rumbleForTest();
+		CHECK(g2.nextRandomForTest() == plain);
+	}
+	// a fumarole (0xAB) goes off like a keg when the first number is even: the people about it take 1-60
+	{
+		int seed = 1;
+		for (;; ++seed) {
+			World wq;
+			wq.load("u6/game");
+			Game gq(wq);
+			gq.seedRandom((uint16_t)seed);
+			if (gq.nextRandomForTest() % 2 == 0)
+				break;
+		}
+		World ww;
+		ww.load("u6/game");
+		Game gw(ww);
+		put(ww, 0xAB, 0, gw.x + 3, gw.y, 0);
+		int victim = gw.makeCreatureAtForTest(0x15F, gw.x + 4, gw.y, 0);
+		CHECK(victim >= 0);
+		int hp = victim >= 0 ? ww.actors.hp[victim] : 0;
+		gw.seedRandom((uint16_t)seed);
+		gw.rumbleForTest();
+		CHECK(victim >= 0 && (ww.actors.hp[victim] < hp || (ww.actors.status[victim] & 0x10)));
+	}
+
 	// Pickpocket (sub_24235): the victim's things are shown and the one chosen goes to the Avatar
 	{
 		World ww;

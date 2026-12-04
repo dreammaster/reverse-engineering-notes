@@ -101,6 +101,10 @@ public:
 	void advanceTimeForTest(int minutes) { // u6AdvanceTime for the tests
 		u6AdvanceTime(minutes);
 	}
+	void rumbleForTest() { // the flag of advance_time set and sub_1312A run, for the tests
+		_quake = true;
+		volcanoRumble();
+	}
 	void decayForTest() { // actorStatusDecay for the tests
 		actorStatusDecay();
 	}
@@ -458,6 +462,8 @@ private:
 	void useFishingPole();
 	void explodeKeg();
 	void explodeKegObject(int idx);
+	void blastAt(int kx, int ky);  // the second half of sub_333BB: what is in the blast about a square takes 1-60, the doors there are blown up
+	void volcanoRumble();          // sub_1312A with the flag of advance_time (word_3DB92): a volcano or fumarole in view shakes the screen, a fumarole sometimes erupts
 	void blowUpDoors(int cx, int cy);
 	void blastActors(int tx, int ty, std::vector<int> &out);
 	int attackableThing(int tx, int ty) const; // attackable_actor_at (sub_2B8E1) for a square with nobody on it: the first thing that can be a target
@@ -465,6 +471,7 @@ private:
 	bool trapIn(int idx) const;   // sub_21B03: a trap (0x151, quality 0x16) lies in the thing
 	void triggerTrap(int idx);    // trigger_trap (31E3C)
 	bool _fishedToday = false; // one fish a day (byte_404BF, cleared when the day changes)
+	bool _quake = false;       // word_3DB92 = 1: advance_time rolled the one in eight for a rumble
 	int _kegTimer = 0;         // minutes until a lit powder keg explodes (word_404F4)
 	int _kegObject = -1;
 	bool carriedObject(const World::Obj &o) const;
