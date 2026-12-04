@@ -1,0 +1,12 @@
+{WAIT 4000}
+{SPACE}{NOENTER}
+{WAIT 5000}
+{F4}{NOENTER}
+script
+again1.txt
+look
+g venus
+ne
+look
+g venus
+n

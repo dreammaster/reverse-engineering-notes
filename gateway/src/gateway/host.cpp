@@ -73,8 +73,12 @@ static void watchWord(const char *name) {
 	have = 1;
 }
 
+static std::string textOf(intptr_t v);
 void traceEnter(const char *name, intptr_t a0, intptr_t a1) {
 	watchWord(name);
+	static const bool logDbg = getenv("GW_LOGDBG") != 0;      // debugging: the text that reaches the transcript
+	if (logDbg && !strcmp(name, "LogFile_write"))
+		fprintf(stderr, "[log] '%s'\n", textOf(a1).c_str());
 	if (g_fnTraceLeft == 0)
 		return;
 	g_fnTraceLeft--;
@@ -564,6 +568,9 @@ static intptr_t host_sprintf(const intptr_t *a, int n) {
 	intptr_t dst = c.ptr();
 	std::string fmt = textOf(c.ptr());
 	std::string t = formatText(fmt, c);
+	static const bool dbg = getenv("GW_FMTDBG") != 0;      // debugging: every formatted string
+	if (dbg)
+		fprintf(stderr, "[fmt] '%s' -> '%s'\n", fmt.c_str(), t.c_str());
 	::memcpy(resolve(dst), t.c_str(), t.size() + 1);
 	return (intptr_t)t.size();
 }

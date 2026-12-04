@@ -46,7 +46,7 @@ bool loadImage(const Common::Bytes &d) {
 	static const struct { uint32_t at; uint16 paragraph; } kDataSegments[] = {
 	{0xD11AE, 0x5E6F},
 	{0xD135C, 0x7099},
-	{0xD13A0, 0x7099},
+	{0xD13A0, 0x0800},      // scratch buffer of the commset text line (the segment word seg098, see SEG_FIXES in gen_cpp.py), in unused low memory
 	{0xD13B8, 0x73D6},
 	{0xD1412, 0x7567},
 	{0xD1472, 0x7853},

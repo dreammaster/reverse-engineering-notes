@@ -1,0 +1,6 @@
+look
+g venus
+ne
+look
+g venus
+n

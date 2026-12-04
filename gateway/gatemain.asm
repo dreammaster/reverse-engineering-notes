@@ -82864,7 +82864,7 @@ thunk_Parser_parseLineSetup endp ; sp-analysis failed
 
 
 thunk_sub_677D2 proc far                ; CODE XREF: sub_72260+67F↓P
-                                        ; sub_A60CE+24C↓P
+                                        ; sub_A6065+34↓P ...
                 call    near ptr rtlink_thunk
                 jmp     sub_677D2
 thunk_sub_677D2 endp ; sp-analysis failed
@@ -312856,7 +312856,7 @@ sub_83FAB       endp
 
 
 sub_84019       proc far                ; CODE XREF: thunk_sub_84019+3↑J
-                                        ; seg179:1C80↓p
+                                        ; sub_84F99+B7↓p
                 call    _rand
                 cwd
                 mov     cx, 8
@@ -315034,17 +315034,37 @@ locret_84F98:                           ; CODE XREF: sub_84F00+62↑j
                 retf
 sub_84F00       endp
 
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_84F99       proc far
+                mov     ax, 1
+                push    ax
+                mov     ax, 64h ; 'd'
+                push    ax
+                call    Queue_add
+                add     sp, 4
+                mov     es, seg_D151E
+                push    es:word_CB7F8
+                mov     ax, 1CCh
+                push    ax
+                call    Logics_IsPrehandler1
+                add     sp, 4
+                or      ax, ax
+                jnz     short loc_84FC5
+                jmp     loc_85097
 ; ---------------------------------------------------------------------------
-                db 0B8h, 1, 0, 50h, 0B8h, 64h, 0, 50h, 9Ah, 2Bh, 0
-                dw seg seg003
-                db 83h, 0C4h, 4, 8Eh, 6, 0FEh, 95h, 26h, 0FFh, 36h, 0D8h
-                db 38h, 0B8h, 0CCh, 1, 50h, 9Ah, 0Ch, 0
-                dw seg seg001
-                db 83h, 0C4h, 4, 0Bh, 0C0h, 75h, 3, 0E9h, 0D2h, 0, 8Eh
-                db 6, 0FEh, 95h, 26h, 81h, 3Eh, 0D8h, 38h, 0C7h, 1, 75h
-                db 3, 0E9h, 0C2h, 0, 9Ah, 2 dup(0)
-                dw seg seg101           ; rtlink_decode: polymorphic slot (far call operand, target depends on which overlay is loaded)
+
+loc_84FC5:                              ; CODE XREF: sub_84F99+27↑j
+                mov     es, seg_D151E
+                cmp     es:word_CB7F8, 1C7h
+                jnz     short loc_84FD5
+                jmp     loc_85097
 ; ---------------------------------------------------------------------------
+
+loc_84FD5:                              ; CODE XREF: sub_84F99+37↑j
+                call    loc_4A55D+3
                 push    dx
                 push    ax
                 mov     ax, 986Ch
@@ -315072,14 +315092,14 @@ sub_84F00       endp
                 mov     ax, 5AD6h
                 push    ds
 
-loc_85016:                              ; CODE XREF: seg179:1C8C↓j
+loc_85016:                              ; CODE XREF: sub_84F99+C3↓j
                 push    ax
                 call    TextWindow_add
                 add     sp, 8
                 jmp     short loc_85085
 ; ---------------------------------------------------------------------------
 
-loc_85021:                              ; CODE XREF: seg179:1C2E↑j
+loc_85021:                              ; CODE XREF: sub_84F99+65↑j
                 mov     ax, 6Bh ; 'k'
                 push    ax
                 call    Queue_exists
@@ -315093,7 +315113,7 @@ loc_85021:                              ; CODE XREF: seg179:1C2E↑j
                 jmp     short loc_8507D
 ; ---------------------------------------------------------------------------
 
-loc_8503B:                              ; CODE XREF: seg179:1C5F↑j
+loc_8503B:                              ; CODE XREF: sub_84F99+96↑j
                 mov     ax, 1CCh
                 push    ax
                 mov     ax, 13Ah
@@ -315112,7 +315132,7 @@ loc_8503B:                              ; CODE XREF: seg179:1C5F↑j
                 jmp     short loc_85016
 ; ---------------------------------------------------------------------------
 
-loc_8505E:                              ; CODE XREF: seg179:1C7D↑j
+loc_8505E:                              ; CODE XREF: sub_84F99+B4↑j
                 call    _rand
                 cwd
                 mov     cx, 5
@@ -315125,11 +315145,11 @@ loc_8505E:                              ; CODE XREF: seg179:1C7D↑j
                 push    word ptr es:[bx+20Ch]
                 push    word ptr es:[bx+20Ah]
 
-loc_8507D:                              ; CODE XREF: seg179:1C69↑j
+loc_8507D:                              ; CODE XREF: sub_84F99+A0↑j
                 call    TextWindow_add
                 add     sp, 4
 
-loc_85085:                              ; CODE XREF: seg179:1C4F↑j
+loc_85085:                              ; CODE XREF: sub_84F99+86↑j
                 mov     ax, 5AE5h
                 push    ds
                 push    ax
@@ -315138,10 +315158,15 @@ loc_85085:                              ; CODE XREF: seg179:1C4F↑j
                 mov     ax, 1
                 jmp     short locret_85099
 ; ---------------------------------------------------------------------------
+
+loc_85097:                              ; CODE XREF: sub_84F99+29↑j
+                                        ; sub_84F99+39↑j
                 sub     ax, ax
 
-locret_85099:                           ; CODE XREF: seg179:1CC5↑j
+locret_85099:                           ; CODE XREF: sub_84F99+FC↑j
                 retf
+sub_84F99       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -389851,26 +389876,50 @@ locret_A6064:                           ; CODE XREF: sub_A5F92+CE↑j
                 retf
 sub_A5F92       endp
 
-; ---------------------------------------------------------------------------
-                db 8Eh, 6, 78h, 98h, 26h, 81h, 3Eh, 0D8h, 38h, 0EEh, 0
-                db 74h, 19h, 26h, 0FFh, 36h, 0D8h, 38h, 9Ah, 2 dup(0)
-                dw seg seg101           ; rtlink_decode: polymorphic slot (far call operand, target depends on which overlay is loaded)
-                db 83h, 0C4h, 2, 0B8h, 0EEh, 0, 50h, 9Ah, 0FCh, 0
-                dw seg seg213
-                db 83h, 0C4h, 2, 2Bh, 0C0h, 50h, 0B8h, 61h, 1, 50h, 2Bh
-                db 0C0h, 50h, 0B8h, 4Bh, 1, 50h, 9Ah, 0F1h, 42h
-                dw seg seg062
-                db 83h, 0C4h, 8, 8Eh, 6, 78h, 98h, 26h, 81h, 3Eh, 0D8h
-                db 38h, 0EEh, 0, 74h, 1Dh, 0B8h, 0EEh, 0, 50h, 9Ah, 2 dup(0)
-                dw seg seg101           ; rtlink_decode: polymorphic slot (far call operand, target depends on which overlay is loaded)
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_A6065       proc far
+                mov     es, seg_D1798
+                cmp     es:word_CB7F8, 0EEh
+                jz      short loc_A608B
+                push    es:word_CB7F8
+                call    loc_4A55D+3
+                add     sp, 2
+                mov     ax, 0EEh
+                push    ax
+                call    sub_A3A8C
+                add     sp, 2
+
+loc_A608B:                              ; CODE XREF: sub_A6065+B↑j
+                sub     ax, ax
+                push    ax
+                mov     ax, 161h
+                push    ax
+                sub     ax, ax
+                push    ax
+                mov     ax, 14Bh
+                push    ax
+                call    thunk_sub_677D2
+                add     sp, 8
+                mov     es, seg_D1798
+                cmp     es:word_CB7F8, 0EEh
+                jz      short loc_A60CB
+                mov     ax, 0EEh
+                push    ax
+                call    loc_4A55D+3
                 add     sp, 2
                 mov     es, seg_D1798
                 push    es:word_CB7F8
                 call    sub_A3A8C
                 add     sp, 2
+
+loc_A60CB:                              ; CODE XREF: sub_A6065+47↑j
                 sub     ax, ax
                 retf
+sub_A6065       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -496131,7 +496180,7 @@ seg_D1520       dw seg dseg             ; DATA XREF: sub_836CB+8↑r
 seg_D1522       dw seg seg126           ; DATA XREF: sub_83842+269↑r
                                         ; sub_83842+2BC↑r ...
 seg_D1524       dw seg seg122           ; DATA XREF: sub_84019+11↑r
-                                        ; seg179:1C9F↑r ...
+                                        ; sub_84F99+D6↑r ...
                 dw seg seg122
 seg_D1528       dw seg dseg             ; DATA XREF: Logics_printBeckerJudgment:loc_85365↑r
 seg_D152A       dw seg dseg             ; DATA XREF: Logics_printBeckerJudgment:loc_8538D↑r

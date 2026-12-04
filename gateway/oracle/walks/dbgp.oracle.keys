@@ -1,0 +1,340 @@
+{WAIT 4000}
+{SPACE}{NOENTER}
+{WAIT 5000}
+{F4}{NOENTER}
+script
+dbgp.txt
+open drawer
+take all
+read book
+put card in slot
+{ESC}{NOENTER}
+e
+n
+n
+take rose
+flip lever
+wait
+wait
+wait
+wait
+put screwdriver in toolbox
+wait
+wait
+put wrench in toolbox
+wait
+wait
+put pliers in toolbox
+wait
+s
+s
+nw
+give rose to receptionist
+read magazine
+give book to receptionist
+turn on dataman
+{ESC}{NOENTER}
+u
+sit
+wear collar
+press button
+give drink to bartender
+put drink in scanner
+open collar
+take pin
+d
+se
+n
+d
+n
+w
+get gun
+open vent
+press button
+wait
+put gun in vent
+e
+s
+w
+open vent
+press button
+wait
+take gun
+wait
+wait
+e
+u
+s
+e
+sit down
+wait
+inventory
+score
+ensnare message
+cover ripples
+d
+u
+look
+se
+s
+climb secretary
+w
+unplug booth
+rake bird
+buy science
+liberate needle
+s
+toss tome
+look
+free linoleum
+s
+x empty
+sw north
+shut shovel
+play heap
+look
+look
+credits shaft
+southeast keyhole
+let spaceship
+discuss pseudopods
+open dagger
+rotate bay
+crawl scorch
+mount journal
+vomit pookie
+shoot bramble
+kick pickaxe
+clue books
+mend stuff
+secure guard
+out attacker
+pet dike
+south book
+look
+inventory
+rake members
+southwest cable
+look
+lasso coveralls
+tether grate
+picture tony
+hit daemon
+e
+look
+look
+up dot
+inventory
+se
+wear section
+disturb tray
+x switch
+catch partygoer
+toss memorandum
+query chasm
+reap booths
+look
+screw dents
+d
+n
+swim chamber
+whereis azazel
+w
+empty station
+inventory
+plug picture
+sw
+shut pistol
+cry crib
+nw
+slice treats
+look
+u
+talk baby
+listen street
+inv pv
+fight latch
+sw rockfall
+northeast steps
+look
+full fluid
+hint eggs
+pick weapons
+n
+sit gadgetry
+look
+order pad
+part lemon
+s
+look
+look
+look
+wear acid
+order string
+s
+get pinnacles
+scoop stem
+raise pauncy
+cry waiterbot
+look
+bet daemon
+shut swoopus
+d
+pass dataman
+don ashes
+s
+drop objects
+full equations
+w
+inventory
+look
+interogate rodenta
+don books
+pet passageway
+step nematode
+spew cork
+struggle prospector
+sw
+wave agent
+empty disc
+d
+tie booth
+stick reflection
+destroy scratches
+w
+inventory
+squeeze panels
+close outcroppings
+spin soup
+l panels
+slap proctor
+strip gadgets
+give pads
+s
+murder bug
+say bugs
+look
+dismount dancers
+poke crevice
+inventory
+sw
+look
+rake plateau
+look
+help demons
+steer mosaic
+g laughter
+poke art
+shout orb
+pull instructor
+light psych
+dial fire
+descend calendar
+inventory
+e
+inventory
+se
+interogate mountain
+u
+north cap
+inventory
+follow nine
+key area
+inv cairns
+hello bowl
+inventory
+n
+tickle navy
+key sprinkler
+u
+devour demons
+inventory
+look
+lounge refuse
+liberate overalls
+float girl
+bail fragment
+n
+throw drone
+i pad
+se
+taste mendobrillium
+make trail
+look
+look
+look
+drop mosaics
+catch cord
+ne
+chop calipers
+puke prism
+lead slugs
+look
+inventory
+examine gentleman
+inventory legs
+tell hydroponics
+look
+mend facet
+acquire itself
+skip grating
+get fountain
+affix cards
+inventory
+se
+query attacker
+inventory
+cry shovel
+escape symbols
+w mechanism
+southeast cutoff
+inventory
+east beer
+startle stairwell
+spin crater
+spin seldridge
+attack totem
+hints camera
+e
+descend loungers
+time birdnest
+sw toaster
+look
+inventory
+connect yard
+swim carpeting
+clue wrench
+ingest buildings
+hop water
+hit wires
+shove poker
+crawl pipes
+let berth
+gather bust
+northwest frogs
+look spring
+ask planet
+ne
+defuse treats
+look
+step guide
+shut cocktails
+tether egg
+cry phylangomorph
+sw
+u
+shake gentleman
+groove buildings
+duck xorph
+place couch
+stab grave
+plug fixtures
+smell mesh
+n
+shake mounds
+duck names
+murder collection
+acquire icon
+rake coil
+g venus
+ne
