@@ -63,7 +63,7 @@ Records cover 99.7% of each file's bytes (the rest is the index).
 | HDN  | 11 | 1132 | `RIFF` | WAVE audio, ordinary files |
 | HDN  | 3  | 1 | `BM`  | one Windows BMP (3.6 MB) |
 | HDN  | 2,5,6 | 36/6/1 | | |
-| CDA  | 9  | 3894 | `8E 00 ..` | small (≈600 byte) animation/lip-sync tracks? |
+| CDA  | 9  | 3894 | `8E 00 ..` | lip-sync tracks, see "Lip-sync tracks" below |
 | CDA  | 10 | 3880 | `RIFF` | WAVE audio – speech |
 
 Names in CDA look like `s05k0104.001`; types 9 and 10 hold the same names with different extensions.
@@ -134,3 +134,22 @@ count * { u16 noun,verb,cond,seq  u16 mode  u16 subCount  u16 nameCount  u16 fla
 * `voiceNames` (per node, upper case, `A`-prefixed) are variant names stored in the tree (e.g. `A04J0108.021`, `.031`: the `cond` digits and
   `seq` vary per sub-message); only about a third (1703 of 5279) exist in `CDA.SPK`, so the engine must tolerate missing voice files.
 * Message text is game content: `qgmdump --text` prints it but nothing here is committed.
+
+## Lip-sync tracks (CDA.SPK type 9) – **verified** (`tools/cda_sync.py`, all 3894 parse, no leftover bytes)
+
+One track per speech line (`s…` name = the `a…` WAV with the first letter changed). All fields are u16 little endian:
+
+```
+0x008E                                   marker (every track)
+{ time, viseme } * n                     viseme keyframes, time ascending, viseme 0..14
+0xFFFF                                   terminator
+'{{' (7B 7B)
+{ char phoneme[2], u16 time } * n        same count n as the viseme list
+'}}' (7D 7D)
+```
+
+* Phonemes are two ASCII characters in an ARPAbet-like set (54 distinct: `IY T  W  N  IH R  S  A0 AH L  AE D  EH M  AY UW DH K  ...`, `/H` breath, `? `
+  marker, space padded); there is exactly one viseme per phoneme and the mapping is a fixed table (`IY`/`IH` 7, `T `/`N `/`D ` 10, `W ` 4,
+  `R ` 3, `S ` 9, `AH` 6, `L ` 13, `AE`/`EH` 5, `M ` 2; `A0` is mostly 0 = mouth closed). So the engine drives the mouth from the viseme list.
+* Time units: viseme times are about 1/240 s (last key <= WAV length for 3718 of 3847 tracks); phoneme times are about 4x coarser
+  (ratio vis/phoneme 3.8-4.2, likely 1/60 s, but only 2725 fit the WAV length so the phoneme unit is not pinned down).
