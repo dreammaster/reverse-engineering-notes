@@ -27,7 +27,11 @@ struct Made {
 struct MapThing {
 	int x, y, quantity, status, type;
 	bool operator==(const MapThing &o) const {
-		return x == o.x && y == o.y && quantity == o.quantity && status == o.status && type == o.type;
+		// the rear pieces of the creatures from 0x1A9 up and the dragons' and ships' (sub_1A62D, run by put_thing_on_square, which the original's side stubs out) are made on the egg's square and left there by the stub; the engine puts
+		// them where the creature's facing says, so only the rest is compared for them (the pieces are checked in test_parts)
+		int base = type & 0x3FF;
+		bool piece = base >= 0x1A9 || base == 0x19B || base == 0x19C;
+		return (piece || (x == o.x && y == o.y)) && quantity == o.quantity && status == o.status && type == o.type;
 	}
 };
 struct Creature {
@@ -281,6 +285,8 @@ int main() {
 			const ObjList &al = w.actors;
 			Creature cr;
 			cr.type = w.objects[k].type | (w.objects[k].frame << 10);
+			if (w.objects[k].type == 0x177)
+				cr.type = 0x177; // the joints between slimes (sub_1A081, which put_thing_on_square runs and the original's side stubs out) are checked in test_parts
 			cr.str = al.strength[a];
 			cr.dex = al.dexterity[a];
 			cr.intel = al.intelligence[a];
@@ -411,6 +417,12 @@ int main() {
 								oM[i].quantity, oM[i].status, oM[i].type);
 					break;
 				}
+			if (getenv("EGGDBG")) {
+				for (auto &m : eM) std::printf("\n  E map %d,%d t %X", m.x, m.y, m.type);
+				for (auto &m : oM) std::printf("\n  O map %d,%d t %X", m.x, m.y, m.type);
+				for (auto &m : eC) std::printf("\n  E cr %d,%d t %X", m.x, m.y, m.type);
+				for (auto &m : oC) std::printf("\n  O cr %d,%d t %X", m.x, m.y, m.type);
+			}
 			std::printf("%c", 10);
 		}
 		failures += !same;

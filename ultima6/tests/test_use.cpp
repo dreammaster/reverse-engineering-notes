@@ -673,6 +673,32 @@ int main() {
 		CHECK(logText(gw).find("The door is blown up!") != std::string::npos);
 	}
 
+	// The cannon (use_cannon, 330C5) fires along its facing: the first person within five squares takes 1-60, and a ball that is stopped bursts on the square it met and hurts what is on top there
+	{
+		World ww;
+		ww.load("u6/game");
+		Game gw(ww);
+		int cannon = put(ww, 0xDD, 1, gw.x + 1, gw.y, 0); // frame 1: east
+		int victim = gw.makeCreatureAtForTest(0x15F, gw.x + 3, gw.y, 0);
+		CHECK(victim >= 0);
+		int hp = victim >= 0 ? ww.actors.hp[victim] : 0;
+		gw.handleKey('u');
+		gw.handleKey(KEY_RIGHT);
+		CHECK(logText(gw).find("Fire!") != std::string::npos);
+		CHECK(victim >= 0 && (ww.actors.hp[victim] < hp || (ww.actors.status[victim] & 0x10)));
+		(void)cannon;
+	}
+	{
+		World ww;
+		ww.load("u6/game");
+		Game gw(ww);
+		put(ww, 0xDD, 1, gw.x + 1, gw.y, 0);
+		int door = put(ww, 0x12C, 4, gw.x + 3, gw.y, 0); // nobody there: the ball stops at the locked door (flags2 bit 0x20), which takes up to 60 and is broken (its strength is 1)
+		gw.handleKey('u');
+		gw.handleKey(KEY_RIGHT);
+		CHECK(ww.objects[door].deleted);
+	}
+
 	// Pickpocket (sub_24235): the victim's things are shown and the one chosen goes to the Avatar
 	{
 		World ww;
