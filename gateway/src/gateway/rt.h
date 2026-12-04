@@ -143,6 +143,9 @@ inline void *memset(intptr_t dst, int v, intptr_t n) { return ::memset(resolve(d
 /** the BIOS timer tick counter (18.2 Hz) as the generated code reads it: it advances with every few reads, so that delay loops end */
 uint16_t biosTicks();
 
+/** > 0 while a cutscene screen is up: its text is not part of the transcript (see gen_cpp.py, MANUAL_FIXES of sub_7179E) */
+extern int g_noLog;
+
 /** function entry tracing of the generated code (GW_TRACE_FN=1 in gw_run) */
 extern bool g_traceFn;
 void traceEnter(const char *name, intptr_t a0, intptr_t a1);

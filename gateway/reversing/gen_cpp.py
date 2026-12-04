@@ -107,10 +107,12 @@ RENAME = {"errno": "g_errno", "_errno": "g__errno", "main": "gw_main"}      # na
 MANUAL_FIXES = {
     # `jz loc_611C2 / sub ax, ax / jmp <epilogue>` after the "doesn't seem to be any X here" message: the parse fails (returns 0)
     # open_file returns the handle in ax; the decompiler also used dx (unchanged name pointer) and repeated the call inside the expression (opened the file twice)
-    # the port numbers the windows differently from the original (no video hardware): the transcript also logs the window the text goes to (word_C97A8)
-    "LogFile_write": [(r"arg_0 == word_C979E", "(arg_0 == word_C979E || arg_0 == word_C97A8)", 1)],
     "open_file2": [(r"return TextRef_fromWords\(var_52, hi\(open_file\([^;]*\)\)\);", "return var_52;", 2)],
     "Parser_proc6": [(r"(goto L48;\s*\} else \{\s*)break;", r"\g<1>return 0;")],
+    # The oracle runs in the graphics layout, where the cutscene screens (sub_7179E: the tech's monologue ...) print into a window other than the text window
+    # that the transcript follows; the port has the text layout only (one window, so the ids coincide): the cutscene text stays out of the transcript.
+    "sub_7179E": [(r"\A", "struct NoLog_ { NoLog_() { g_noLog++; } ~NoLog_() { g_noLog--; } } noLog_; ")],
+    "LogFile_write": [(r"if \(arg_0 == word_C979E\) \{", "if (arg_0 == word_C979E && !g_noLog) {")],
 }
 
 

@@ -56,6 +56,7 @@ void setHostTrace(bool on) {
 }
 
 bool g_traceFn = false;
+int g_noLog = 0;
 static unsigned long g_fnTraceLeft = getenv("GW_TRACE_FN_LINES") ? strtoul(getenv("GW_TRACE_FN_LINES"), 0, 10) : 20000;
 /** GW_WATCH=<hex linear address>: reports the function entry after which the word at that address changed (needs GW_TRACE_FN=1 to be active) */
 static void watchWord(const char *name) {

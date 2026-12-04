@@ -226,7 +226,7 @@ int main(int argc, char **argv) {
 		r = gatemain_start(9, 0, seg);
 		if (getenv("GW_LOG")) {      // the game's own transcript (what its SCRIPT command writes): LogFile_open(window 1 = the text window, file name)
 			::memcpy(GW::at(0x10A00), getenv("GW_LOG"), strlen(getenv("GW_LOG")) + 1);
-			sub_285FE(1, 0, 0x10A0);
+			sub_285FE(1, 0, 0x10A0);      // window 1 is what the game's own text window (word_CBCF6) turns out to be once main has set it up (not yet at this point)
 		}
 		if (!strcmp(fn, "run")) {
 			for (;;) {
