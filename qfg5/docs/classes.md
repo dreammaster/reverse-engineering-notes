@@ -138,3 +138,13 @@ r = (((A + B + C + D) >> 16) * n) >> 16      // uint32 arithmetic; Random(n) -> 
 
 * `QGGame+0x6C` (`g_sys_5687A0`, 0x1810 bytes, 37 slots) and `+0x70` (`g_resMgr`) sub-objects used by rooms.
 * (`QGGame+0x24` is solved: the current music `QGSound`, slots +0xC0 `StartMusic` / +0xC4 `StopMusic`.)
+
+## g_sys_566540 and the survey's sub-object counts (open)
+
+* `g_sys_566540` (QGGame+0x88, 0x50 bytes, ctor `sub_41D060`, vtbl `0x508338`) is a **container**: slots 2..7 loop over the child
+  list at `+0x08` (`child->vtbl[+0x30/+0x40/...]`), and slot 0/1 (`sub_41D160`/`sub_41D1D0`, reached through `QGGame` slots +0x3C/+0x40
+  with `(1, entryPointId, 0)`) turn an entry-point id into a record (`QGEntryPoint_Init`: heading double at +0, region at +8, position
+  double[3] at +0x10) and insert it into a list of 0x38-byte nodes at `+0x20` sorted by doubles. What the nodes are (waypoints? markers?) is not known yet.
+* Caution about `room_engine_subobjects.tsv`: the second-level survey follows registers linearly, so some `E+xx` rows are false
+  attributions. Example: the `E+70` `+0x1C`/`+0x20` accesses in Room220 are really `QGSound->+0x1C` (the sound impl, byte +0x4A cleared before a fade)
+  and a plain getter, not `g_resMgr`. Treat low counts there as unverified; the room trace host (docs/room_trace.md) is the reliable source.

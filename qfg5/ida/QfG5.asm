@@ -43029,8 +43029,9 @@ loc_41D04D:                             ; CODE XREF: .text:0041D042↑j
 
 ; =============== S U B R O U T I N E =======================================
 
+; ctor of the object at g_sys_566540 (0x50 bytes, vtbl off_508338, secondary vtbl off_508360 at +0x1C): a container whose methods (slots 2..7) broadcast to each child in the list at +0x08 (child vtbl +0x30/+0x40..), plus a sorted list of 0x38-byte nodes keyed by doubles at +0x20 (sub_41D1D0 inserts). Role still unknown (?)
 
-sub_41D060      proc near               ; CODE XREF: QGApp_Run+2C2↓p
+QGSys566540_ctor proc near              ; CODE XREF: QGApp_Run+2C2↓p
                 mov     eax, ecx
                 or      edx, 0FFFFFFFFh
                 xor     ecx, ecx
@@ -43047,7 +43048,7 @@ sub_41D060      proc near               ; CODE XREF: QGApp_Run+2C2↓p
                 mov     [eax+28h], ecx
                 mov     [eax+48h], ecx
                 retn
-sub_41D060      endp
+QGSys566540_ctor endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -43175,7 +43176,7 @@ arg_8           = dword ptr  0Ch
                 mov     esi, ecx
                 push    eax
                 lea     ecx, [esp+3Ch+var_34]
-                call    sub_47F980
+                call    QGEntryPoint_Init
                 mov     eax, [esp+38h+arg_8]
                 mov     [esp+38h+var_4], 0
                 test    eax, eax
@@ -43370,7 +43371,7 @@ sub_41D1D0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_41D310      proc near               ; CODE XREF: .text:0041D365↓p
+sub_41D310      proc near               ; CODE XREF: sub_41D360+5↓p
 
 arg_0           = dword ptr  4
 
@@ -43420,7 +43421,15 @@ sub_41D310      endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
-                mov     eax, [esp+4]
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_41D360      proc near
+
+arg_0           = dword ptr  4
+
+                mov     eax, [esp+arg_0]
                 push    eax
                 call    sub_41D310
                 test    eax, eax
@@ -43430,8 +43439,10 @@ sub_41D310      endp
                 mov     ecx, eax
                 call    dword ptr [edx]
 
-locret_41D376:                          ; CODE XREF: .text:0041D36C↑j
+locret_41D376:                          ; CODE XREF: sub_41D360+C↑j
                 retn    4
+sub_41D360      endp
+
 ; ---------------------------------------------------------------------------
                 align 10h
 
@@ -46489,7 +46500,7 @@ loc_41EE5E:                             ; CODE XREF: QGApp_Run+29A↑j
 ;   try {
                 mov     byte ptr [ebp+var_4], 0Dh
                 jz      short loc_41EE89
-                call    sub_41D060
+                call    QGSys566540_ctor
                 jmp     short loc_41EE8B
 ; ---------------------------------------------------------------------------
 
@@ -56049,7 +56060,7 @@ arg_4           = dword ptr  8
                 mov     esi, ecx
                 push    eax
                 lea     ecx, [esp+4Ch+var_34]
-                call    sub_47F980
+                call    QGEntryPoint_Init
                 mov     ecx, [esp+48h+arg_4]
                 xor     eax, eax
                 cmp     ecx, eax
@@ -56232,7 +56243,7 @@ arg_0           = dword ptr  4
                 mov     esi, ecx
                 push    eax
                 lea     ecx, [esp+4Ch+var_34]
-                call    sub_47F980
+                call    QGEntryPoint_Init
                 mov     edx, [esi]
                 xor     eax, eax
                 mov     [esp+48h+var_4], eax
@@ -56318,7 +56329,7 @@ arg_4           = dword ptr  8
                 mov     esi, ecx
                 push    eax
                 lea     ecx, [esp+4Ch+var_34]
-                call    sub_47F980
+                call    QGEntryPoint_Init
                 mov     ecx, [esp+48h+arg_4]
                 xor     eax, eax
                 cmp     ecx, eax
@@ -56440,7 +56451,7 @@ arg_4           = dword ptr  8
                 push    eax
                 lea     ecx, [esp+84h+var_34]
                 mov     [esp+84h+var_4], ebx
-                call    sub_47F980
+                call    QGEntryPoint_Init
                 lea     ecx, [esp+80h+var_74]
                 mov     byte ptr [esp+80h+var_4], 1
                 push    ecx
@@ -56539,7 +56550,7 @@ arg_4           = dword ptr  8
                 mov     esi, ecx
                 push    eax
                 lea     ecx, [esp+30h+var_28]
-                call    sub_47F980
+                call    QGEntryPoint_Init
                 mov     eax, [esp+2Ch+arg_4]
                 test    eax, eax
                 jz      short loc_424E48
@@ -65114,7 +65125,7 @@ arg_8           = dword ptr  0Ch
                 mov     esi, ecx
                 push    eax
                 lea     ecx, [esp+3Ch+var_34]
-                call    sub_47F980
+                call    QGEntryPoint_Init
                 mov     eax, [esp+38h+arg_8]
                 mov     [esp+38h+var_4], 0
                 test    eax, eax
@@ -77215,7 +77226,7 @@ arg_C           = dword ptr  10h
                 mov     eax, [esp+3Ch+arg_C]
                 lea     ecx, [esp+3Ch+var_34]
                 push    eax
-                call    sub_47F980
+                call    QGEntryPoint_Init
                 mov     edx, [esi+0A0h]
                 mov     eax, [esp+3Ch+arg_4]
                 lea     ecx, [esp+3Ch+var_24]
@@ -77468,7 +77479,7 @@ arg_8           = dword ptr  0Ch
                 mov     esi, ecx
                 push    eax
                 lea     ecx, [esp+3Ch+var_34]
-                call    sub_47F980
+                call    QGEntryPoint_Init
                 mov     edx, [esi+0A0h]
                 mov     eax, [esp+38h+arg_4]
                 lea     ecx, [esp+38h+var_24]
@@ -77607,7 +77618,7 @@ arg_8           = dword ptr  0Ch
                 mov     esi, ecx
                 push    eax
                 lea     ecx, [esp+3Ch+var_34]
-                call    sub_47F980
+                call    QGEntryPoint_Init
                 mov     ecx, [esp+38h+var_2C]
                 mov     eax, [esi+0A0h]
                 lea     edx, [esp+38h+var_24]
@@ -77747,7 +77758,7 @@ arg_8           = dword ptr  0Ch
                 mov     esi, ecx
                 push    eax
                 lea     ecx, [esp+3Ch+var_34]
-                call    sub_47F980
+                call    QGEntryPoint_Init
                 mov     ecx, [esp+38h+var_2C]
                 mov     eax, [esi+0A0h]
                 lea     edx, [esp+38h+var_24]
@@ -77998,7 +78009,7 @@ arg_C           = dword ptr  10h
                 mov     esi, ecx
                 push    eax
                 lea     ecx, [esp+5Ch+var_34]
-                call    sub_47F980
+                call    QGEntryPoint_Init
                 lea     ecx, [esp+58h+var_4C]
                 mov     [esp+58h+var_4], 0
                 push    ecx
@@ -195140,7 +195151,7 @@ arg_C           = dword ptr  10h
                 mov     esi, ecx
                 push    eax
                 lea     ecx, [esp+3Ch+var_34]
-                call    sub_47F980
+                call    QGEntryPoint_Init
                 mov     eax, [esp+38h+arg_C]
                 mov     ecx, [esp+38h+arg_8]
                 mov     edx, [esi]
@@ -199503,8 +199514,9 @@ QGGame_v284_NewObj endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; QGEntryPoint_Init(this, id): fills a 0x38+ byte record by calling QGGame_GetEntryPoint(id, &rec+0x10 (double pos[3]), &rec+0 (double heading), &rec+8 (region)). Used by QGScript helpers and character code to turn an 'entry point' id into a position/orientation
 
-sub_47F980      proc near               ; CODE XREF: sub_41D160+24↑p
+QGEntryPoint_Init proc near             ; CODE XREF: sub_41D160+24↑p
                                         ; sub_424A10+24↑p ...
 
 var_10          = dword ptr -10h
@@ -199542,7 +199554,7 @@ arg_0           = dword ptr  4
                 add     esp, 10h
                 retn    4
 ; } // starts at 47F980
-sub_47F980      endp
+QGEntryPoint_Init endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -208975,7 +208987,7 @@ arg_8           = dword ptr  0Ch
                 mov     esi, ecx
                 push    eax
                 lea     ecx, [esp+3Ch+var_34]
-                call    sub_47F980
+                call    QGEntryPoint_Init
                 mov     ecx, [esp+38h+var_2C]
                 mov     eax, [esi+40h]
                 lea     edx, [esp+38h+var_24]
@@ -284513,7 +284525,7 @@ arg_10          = dword ptr  14h
                 mov     eax, [esp+3Ch+arg_10]
                 lea     ecx, [esp+3Ch+var_34]
                 push    eax
-                call    sub_47F980
+                call    QGEntryPoint_Init
                 mov     edx, [esp+3Ch+arg_8]
                 mov     eax, [esp+3Ch+arg_4]
                 lea     ecx, [esp+3Ch+var_24]
@@ -285068,7 +285080,7 @@ arg_C           = dword ptr  10h
                 mov     esi, ecx
                 push    eax
                 lea     ecx, [esp+3Ch+var_34]
-                call    sub_47F980
+                call    QGEntryPoint_Init
                 mov     edx, [esp+38h+arg_8]
                 mov     eax, [esp+38h+arg_4]
                 lea     ecx, [esp+38h+var_24]
@@ -285219,7 +285231,7 @@ arg_C           = dword ptr  10h
                 mov     esi, ecx
                 push    eax
                 lea     ecx, [esp+3Ch+var_34]
-                call    sub_47F980
+                call    QGEntryPoint_Init
                 mov     ecx, [esp+38h+var_2C]
                 mov     eax, [esp+38h+arg_8]
                 lea     edx, [esp+38h+var_24]
@@ -285401,7 +285413,7 @@ arg_C           = dword ptr  10h
                 mov     esi, ecx
                 push    eax
                 lea     ecx, [esp+3Ch+var_34]
-                call    sub_47F980
+                call    QGEntryPoint_Init
                 mov     ecx, [esp+38h+var_2C]
                 mov     eax, [esp+38h+arg_8]
                 lea     edx, [esp+38h+var_24]
@@ -285709,7 +285721,7 @@ arg_10          = dword ptr  14h
                 push    edi
                 push    eax
                 lea     ecx, [esp+60h+var_34]
-                call    sub_47F980
+                call    QGEntryPoint_Init
                 lea     ecx, [esp+5Ch+var_4C]
                 mov     [esp+5Ch+var_4], 0
                 push    ecx
@@ -287281,7 +287293,7 @@ arg_1C          = dword ptr  20h
                 mov     edi, ecx
                 push    eax
                 lea     ecx, [esp+44h+var_34]
-                call    sub_47F980
+                call    QGEntryPoint_Init
                 mov     eax, [esp+40h+arg_1C]
                 mov     esi, [esp+40h+arg_C]
                 fld     [esp+40h+var_24]
@@ -287761,7 +287773,7 @@ arg_18          = dword ptr  1Ch
                 mov     esi, ecx
                 push    eax
                 lea     ecx, [esp+3Ch+var_34]
-                call    sub_47F980
+                call    QGEntryPoint_Init
                 mov     eax, [esp+38h+arg_C]
                 mov     ecx, [esp+38h+arg_8]
                 mov     edx, [esi]
@@ -289776,7 +289788,7 @@ loc_4B9C31:                             ; CODE XREF: QGScriptAtom_Execute+4A↑j
                                         ; DATA XREF: .text:jpt_4B995A↓o
                 push    ebx             ; jumptable 004B995A case 8
                 lea     ecx, [esp+1BCh+var_14C]
-                call    sub_47F980
+                call    QGEntryPoint_Init
                 mov     eax, [esi+48h]
                 mov     ecx, dword ptr [esp+1B8h+var_13C]
                 mov     edx, dword ptr [esp+1B8h+var_13C+4]
@@ -291418,7 +291430,7 @@ loc_4BAC02:                             ; CODE XREF: QGScriptAtom_Execute+4A↑j
                 mov     ecx, [esi+50h]
                 push    ecx
                 lea     ecx, [esp+1BCh+var_34]
-                call    sub_47F980
+                call    QGEntryPoint_Init
                 lea     edx, [esp+1B8h+var_64]
                 mov     ecx, eax
                 push    edx
@@ -292783,7 +292795,7 @@ loc_4BB99F:                             ; CODE XREF: sub_4BB960+3B↑j
                 fld     qword ptr [edx+eax*8+28h]
                 fchs
                 fstp    [esp+6Ch+var_5C]
-                call    sub_47F980
+                call    QGEntryPoint_Init
                 lea     edx, [esp+68h+var_4C]
                 mov     ecx, eax
                 push    edx
@@ -412511,7 +412523,7 @@ SEH_47F8F0:                             ; DATA XREF: QGGame_v284_NewObj+2↑o
 ; END OF FUNCTION CHUNK FOR QGGame_v284_NewObj
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_47F980
+; START OF FUNCTION CHUNK FOR QGEntryPoint_Init
 
 loc_4FF2E0:                             ; DATA XREF: .rdata:stru_51ACE0↓o
 ; __unwind { // SEH_47F980
@@ -412520,11 +412532,11 @@ loc_4FF2E0:                             ; DATA XREF: .rdata:stru_51ACE0↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_47F980:                             ; DATA XREF: sub_47F980+2↑o
+SEH_47F980:                             ; DATA XREF: QGEntryPoint_Init+2↑o
                 mov     eax, offset stru_51ACC0
                 jmp     ___CxxFrameHandler
 ; } // starts at 4FF2E0
-; END OF FUNCTION CHUNK FOR sub_47F980
+; END OF FUNCTION CHUNK FOR QGEntryPoint_Init
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_47FB30
@@ -430054,7 +430066,7 @@ dbl_508328      dq 0.0005               ; DATA XREF: sub_41E100+210↑r
                                         ; sub_41E100+345↑r
 dbl_508330      dq 100.0                ; DATA XREF: sub_41E100+21A↑r
                                         ; sub_41E100+34D↑r
-off_508338      dd offset sub_41D160    ; DATA XREF: sub_41D060+21↑o
+off_508338      dd offset sub_41D160    ; DATA XREF: QGSys566540_ctor+21↑o
                                         ; sub_41D0A0+18↑o
                 dd offset sub_41D1D0
 byte_508340     db 60h                  ; DATA XREF: sub_4225F0+108↑r
@@ -430067,9 +430079,9 @@ byte_508340     db 60h                  ; DATA XREF: sub_4225F0+108↑r
                 dd offset sub_41D470
                 dd offset sub_41E100
                 dd offset sub_41E0F0
-off_508360      dd offset loc_41E500    ; DATA XREF: sub_41D060+14↑o
+off_508360      dd offset loc_41E500    ; DATA XREF: QGSys566540_ctor+14↑o
                                         ; sub_41D0A0+2B↑o ...
-off_508364      dd offset loc_41E5B0    ; DATA XREF: sub_41D060+7↑o
+off_508364      dd offset loc_41E5B0    ; DATA XREF: QGSys566540_ctor+7↑o
                                         ; sub_41D0A0+4E↑o ...
 off_508368      dd offset loc_41E5F0    ; DATA XREF: sub_41D1D0+89↑o
                                         ; sub_41D1D0+F8↑o ...
@@ -440372,7 +440384,7 @@ stru_51ACB8     UnwindMapEntry <-1, offset unknown_libname_151>
                                         ; DATA XREF: .rdata:stru_51AC98↑o
                                         ; Microsoft VisualC 2-14/net runtime
 stru_51ACC0     FuncInfoV1 <19930520h, 1, offset stru_51ACE0, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_47F980:SEH_47F980↑o
+                                        ; DATA XREF: QGEntryPoint_Init:SEH_47F980↑o
                 align 10h
 stru_51ACE0     UnwindMapEntry <-1, offset loc_4FF2E0>
                                         ; DATA XREF: .rdata:stru_51ACC0↑o
