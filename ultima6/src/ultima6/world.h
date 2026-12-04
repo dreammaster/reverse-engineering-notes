@@ -10,6 +10,7 @@
 #include "files/tile_set.h"
 #include "files/world_data.h"
 
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -70,6 +71,8 @@ public:
 	std::string bookText(int n) const;
 	/** Brings a dead actor back with full hit points; its dead body (quality = the actor) gives back what it held and goes. False if it is not dead. */
 	bool resurrect(int actor);
+	/** can_actor_enter (set by the game): whether the object may stand on a square; resurrect (Ultima VI) uses it to look for a free square round the body. */
+	std::function<bool(int obj, int x, int y, int z)> canEnter;
 	/** sub_1EF66 (join_party): 0 when the actor has joined (last in the roster, with the name from its script, on the party's side as a follower), 2 when the party is full, 3 if it is in it already. */
 	int joinParty(int actor);
 	Bytes book;

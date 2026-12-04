@@ -43,6 +43,9 @@ struct GameClock {
 class Game {
 public:
 	explicit Game(World &world);
+	~Game() {
+		_world.canEnter = nullptr; // (the hook of the world points into this game)
+	}
 
 	/** Handles one key; false when the game should end. */
 	bool handleKey(int key);

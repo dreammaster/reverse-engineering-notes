@@ -399,6 +399,11 @@ int main() {
 		CHECK(wa.resurrect(2));
 		CHECK(!(wa.actors.status[2] & 0x10) && wa.actors.hp[2] > 0);
 		CHECK(wa.objects[body].deleted);
+		{ // sub_22B02: the person stands on a free square next to the body, the ring of squares round it searched from the top left
+			int k2 = wa.actorObject(2);
+			int dx = std::abs((int)wa.objects[k2].x - (ga.x + 3)), dy = std::abs((int)wa.objects[k2].y - ga.y);
+			CHECK(std::max(dx, dy) >= 1 && std::max(dx, dy) <= 4);
+		}
 		CHECK(!wa.resurrect(2));
 	}
 

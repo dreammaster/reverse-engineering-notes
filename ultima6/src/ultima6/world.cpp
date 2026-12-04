@@ -393,6 +393,25 @@ bool World::resurrect(int dead) {
 			o.z = objects[b].z;
 			o.type = actors.baseObjFrame[dead] & 0x3FF;
 			o.frame = (uint8_t)(actors.baseObjFrame[dead] >> 10);
+			if (game == GameId::Ultima6 && canEnter) {
+				// sub_22B02 (22B80-22CFC): the first square, going round the body at 1, 2, 3 and 4 squares (the four sides in turn for each step along them: the top from the left, the left from the
+				// top, the bottom from the right, the right from the bottom) where it may stand; the body's own square if there is none
+				int mask = o.z == 0 ? 0x3FF : 0xFF, bx = o.x, by = o.y;
+				bool found = false;
+				for (int d = 1; d < 5 && !found; ++d)
+					for (int v = 0; v < 2 * d + 1 && !found; ++v) {
+						const int cand[4][2] = {{bx - d + v, by - d}, {bx - d, by - d + v}, {bx + d - v, by + d}, {bx + d, by + d - v}};
+						for (const auto &c : cand) {
+							int cx = c[0] & mask, cy = c[1] & mask;
+							if (canEnter(ak, cx, cy, o.z)) {
+								o.x = (uint16_t)cx;
+								o.y = (uint16_t)cy;
+								found = true;
+								break;
+							}
+						}
+					}
+			}
 			addToMap(ak);
 		}
 		for (size_t i = 0; i < objects.size(); ++i)

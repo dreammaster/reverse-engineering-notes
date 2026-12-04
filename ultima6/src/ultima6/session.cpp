@@ -40,6 +40,11 @@ void GameClock::advance(int minutes) {
 
 Game::Game(World &world) : scroll(22, 14, 17, 10), _world(world), _renderer(world), _movement(world), _actors(world, _movement), _combat(world, _rng, scroll), _creatures(world, _movement, _actors, _combat, _rng, scroll), _magic(world, _combat, _rng, scroll) {
 	scroll.setFont(&world.font);
+	_world.canEnter = [this](int obj, int px, int py, int pz) { // can_actor_enter
+		MoveRules rules;
+		rules.partyMayShuffle = false;
+		return _movement.check(px, py, pz, obj, rules).passable;
+	};
 	_combat.onHurt = [this](int actor) {
 		_creatures.divide(actor);
 	};
