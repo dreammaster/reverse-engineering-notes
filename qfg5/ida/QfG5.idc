@@ -36094,6 +36094,7 @@ static Bytes_5(void) {
 	op_hex		(x,	1);
 	make_array	(0X4415BE,	0X2);
 	create_insn	(0X4415C0);
+	set_name	(0X4415C0,	"QGEffect_ctor");
 	create_insn	(x=0X4415C2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -49457,6 +49458,7 @@ static Bytes_8(void) {
 	op_stkvar	(x,	1);
 	make_array	(0X456DD4,	0XC);
 	create_insn	(0X456DE0);
+	set_name	(0X456DE0,	"QGGame_SetRoomContext");
 	create_insn	(x=0X456DE8);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -49494,19 +49496,23 @@ static Bytes_8(void) {
 	op_hex		(x,	1);
 	make_array	(0X456EB3,	0XD);
 	create_insn	(0X456EC0);
+	set_name	(0X456EC0,	"QGGame_v188_Impl");
 	create_insn	(x=0X456ED1);
 	op_stkvar	(x,	1);
 	make_array	(0X456EE8,	0X8);
 	create_insn	(0X456EF0);
+	set_name	(0X456EF0,	"QGGame_v18C_Fwd_sys_569198");
 	create_insn	(0X456F17);
 	make_array	(0X456F1A,	0X6);
 	create_insn	(0X456F20);
+	set_name	(0X456F20,	"QGGame_v190_Impl");
 	create_insn	(x=0X456F2C);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X456F3C);
 	op_stkvar	(x,	1);
 	make_array	(0X456F4B,	0X5);
 	create_insn	(0X456F50);
+	set_name	(0X456F50,	"QGGame_v0E8_Impl");
 	create_insn	(x=0X456F54);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X456F80);
@@ -50258,6 +50264,7 @@ static Bytes_8(void) {
 	create_insn	(0X45858D);
 	make_array	(0X4585A2,	0XE);
 	create_insn	(0X4585B0);
+	set_name	(0X4585B0,	"QGGame_v050_Impl");
 	create_insn	(x=0X4585B2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -54219,6 +54226,15 @@ static Bytes_8(void) {
 	op_hex		(x,	1);
 	make_array	(0X45EE15,	0XB);
 	create_insn	(0X45EE20);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_9(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X45EE29);
 	op_plain_offset	(x,	1,	0);
 	op_plain_offset	(x,	129,	0);
@@ -54240,15 +54256,6 @@ static Bytes_8(void) {
 	create_insn	(x=0X45EEC4);
 	op_plain_offset	(x,	1,	0);
 	op_plain_offset	(x,	129,	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_9(void) {
-        auto x;
-#define id x
-
 	make_array	(0X45EED4,	0XC);
 	create_insn	(0X45EEE0);
 	create_insn	(x=0X45EEE6);
@@ -60322,6 +60329,15 @@ static Bytes_9(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X468A3B);
 	op_stkvar	(x,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_10(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X468A43);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X468A4B);
@@ -60344,15 +60360,6 @@ static Bytes_9(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X468A86);
 	op_stkvar	(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_10(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X468A8F);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X468A97);
@@ -66415,6 +66422,15 @@ static Bytes_10(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X472A59);
 	op_hex		(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_11(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X472AF2);
 	op_hex		(x,	1);
 	create_insn	(x=0X472AF9);
@@ -66438,15 +66454,6 @@ static Bytes_10(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X472B91);
 	op_hex		(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_11(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X472B9D);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X472BAE);
@@ -71043,6 +71050,7 @@ static Bytes_11(void) {
 	op_hex		(x,	1);
 	make_array	(0X47B003,	0XD);
 	create_insn	(0X47B010);
+	set_name	(0X47B010,	"QGGame_ctor");
 	create_insn	(x=0X47B012);
 	op_plain_offset	(x,	1,	0);
 	op_plain_offset	(x,	129,	0);
@@ -71053,6 +71061,7 @@ static Bytes_11(void) {
 	create_insn	(0X47B100);
 	make_array	(0X47B119,	0X7);
 	create_insn	(0X47B120);
+	set_name	(0X47B120,	"QGGame_FindObject");
 	create_insn	(x=0X47B12D);
 	op_stkvar	(x,	1);
 	set_cmt	(0X47B137,	"int",	0);
@@ -71062,9 +71071,16 @@ static Bytes_11(void) {
 	set_cmt	(0X47B14A,	"int",	0);
 	set_cmt	(0X47B14B,	"pExceptionObject",	0);
 	make_array	(0X47B154,	0XC);
-	create_insn	(0X47B160);
+	create_insn	(x=0X47B160);
+	op_stkvar	(x,	1);
+	set_name	(0X47B160,	"QGGame_v000_Impl");
+	create_insn	(x=0X47B164);
+	op_stkvar	(x,	1);
+	set_cmt	(0X47B16B,	"int",	0);
+	set_cmt	(0X47B16C,	"pExceptionObject",	0);
 	make_array	(0X47B175,	0XB);
 	create_insn	(0X47B180);
+	set_name	(0X47B180,	"QGGame_v008_Impl");
 	create_insn	(x=0X47B182);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -71176,6 +71192,7 @@ static Bytes_11(void) {
 	op_hex		(x,	1);
 	make_array	(0X47B3C4,	0XC);
 	create_insn	(0X47B3D0);
+	set_name	(0X47B3D0,	"QGGame_v00C_NewQGEffect");
 	create_insn	(x=0X47B3D2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -71204,6 +71221,7 @@ static Bytes_11(void) {
 	op_hex		(x,	1);
 	make_array	(0X47B46E,	0X2);
 	create_insn	(0X47B470);
+	set_name	(0X47B470,	"QGGame_v010_NewQGEffect");
 	create_insn	(x=0X47B472);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -71232,6 +71250,7 @@ static Bytes_11(void) {
 	op_hex		(x,	1);
 	make_array	(0X47B50E,	0X2);
 	create_insn	(0X47B510);
+	set_name	(0X47B510,	"QGGame_v014_NewQGGraphic");
 	create_insn	(x=0X47B512);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -71256,12 +71275,14 @@ static Bytes_11(void) {
 	op_hex		(x,	1);
 	make_array	(0X47B57A,	0X6);
 	create_insn	(0X47B580);
+	set_name	(0X47B580,	"QGGame_v018_Impl");
 	create_insn	(0X47B593);
 	create_insn	(x=0X47B598);
 	op_stkvar	(x,	1);
 	make_array	(0X47B5D6,	0XA);
 	create_insn	(x=0X47B5E0);
 	op_stkvar	(x,	1);
+	set_name	(0X47B5E0,	"QGGame_GetEntryPoint");
 	create_insn	(x=0X47B5E4);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X47B5E8);
@@ -71270,6 +71291,7 @@ static Bytes_11(void) {
 	op_stkvar	(x,	1);
 	make_array	(0X47B602,	0XE);
 	create_insn	(0X47B610);
+	set_name	(0X47B610,	"QGGame_EnableRegion");
 	create_insn	(x=0X47B616);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X47B62C);
@@ -71278,18 +71300,21 @@ static Bytes_11(void) {
 	op_hex		(x,	1);
 	make_array	(0X47B638,	0X8);
 	create_insn	(0X47B640);
+	set_name	(0X47B640,	"QGGame_DisableRegion");
 	create_insn	(x=0X47B646);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X47B658);
 	op_hex		(x,	1);
 	make_array	(0X47B662,	0XE);
 	create_insn	(0X47B670);
+	set_name	(0X47B670,	"QGGame_SetRegionFlag1000");
 	create_insn	(x=0X47B676);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X47B68B);
 	op_hex		(x,	1);
 	make_array	(0X47B694,	0XC);
 	create_insn	(0X47B6A0);
+	set_name	(0X47B6A0,	"QGGame_NewScript");
 	create_insn	(x=0X47B6A2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -71314,6 +71339,7 @@ static Bytes_11(void) {
 	op_hex		(x,	1);
 	make_array	(0X47B706,	0XA);
 	create_insn	(0X47B710);
+	set_name	(0X47B710,	"QGGame_v030_NewQGScript");
 	create_insn	(x=0X47B712);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -71340,6 +71366,7 @@ static Bytes_11(void) {
 	op_hex		(x,	1);
 	make_array	(0X47B77E,	0X2);
 	create_insn	(0X47B780);
+	set_name	(0X47B780,	"QGGame_v034_NewQGScript");
 	create_insn	(x=0X47B782);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -71366,25 +71393,30 @@ static Bytes_11(void) {
 	op_hex		(x,	1);
 	make_array	(0X47B7EE,	0X2);
 	create_insn	(0X47B7F0);
+	set_name	(0X47B7F0,	"QGGame_v038_Fwd_app");
 	create_insn	(x=0X47B7F5);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X47B814);
 	op_stkvar	(x,	1);
 	create_insn	(0X47B830);
+	set_name	(0X47B830,	"QGGame_v03C_Fwd_sys_566540");
 	create_insn	(x=0X47B835);
 	op_stkvar	(x,	1);
 	create_insn	(0X47B840);
+	set_name	(0X47B840,	"QGGame_v044_Fwd_sys_566540");
 	create_insn	(x=0X47B846);
 	op_stkvar	(x,	1);
 	make_array	(0X47B853,	0XD);
 	create_insn	(x=0X47B860);
 	op_stkvar	(x,	1);
+	set_name	(0X47B860,	"QGGame_v040_Fwd_sys_566540");
 	create_insn	(x=0X47B86B);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X47B872);
 	op_stkvar	(x,	1);
 	make_array	(0X47B87C,	0X4);
 	create_insn	(0X47B880);
+	set_name	(0X47B880,	"QGGame_v0B0_NewObj");
 	create_insn	(x=0X47B882);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -71406,6 +71438,7 @@ static Bytes_11(void) {
 	op_hex		(x,	1);
 	make_array	(0X47B8ED,	0X3);
 	create_insn	(0X47B8F0);
+	set_name	(0X47B8F0,	"QGGame_v054_NewQGPage");
 	create_insn	(x=0X47B8F2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -71431,14 +71464,19 @@ static Bytes_11(void) {
 	make_array	(0X47B956,	0XA);
 	create_insn	(x=0X47B960);
 	op_stkvar	(x,	1);
+	set_name	(0X47B960,	"QGGame_v058_Impl");
 	make_array	(0X47B972,	0XE);
 	create_insn	(0X47B980);
+	set_name	(0X47B980,	"QGGame_v05C_Impl");
 	make_array	(0X47B988,	0X8);
 	create_insn	(x=0X47B990);
 	op_stkvar	(x,	1);
+	set_name	(0X47B990,	"QGGame_v060_Impl");
 	create_insn	(0X47B9A0);
+	set_name	(0X47B9A0,	"QGGame_v064_Impl");
 	make_array	(0X47B9A8,	0X8);
 	create_insn	(0X47B9B0);
+	set_name	(0X47B9B0,	"QGGame_v068_NewQGPage");
 	create_insn	(x=0X47B9B2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -71460,6 +71498,7 @@ static Bytes_11(void) {
 	create_insn	(x=0X47BA0C);
 	op_hex		(x,	1);
 	create_insn	(0X47BA10);
+	set_name	(0X47BA10,	"QGGame_v06C_NewQGPage");
 	create_insn	(x=0X47BA12);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -71483,6 +71522,7 @@ static Bytes_11(void) {
 	op_hex		(x,	1);
 	make_array	(0X47BA7E,	0X2);
 	create_insn	(0X47BA80);
+	set_name	(0X47BA80,	"QGGame_v074_NewQGPage");
 	create_insn	(x=0X47BA82);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -71504,6 +71544,7 @@ static Bytes_11(void) {
 	create_insn	(x=0X47BADC);
 	op_hex		(x,	1);
 	create_insn	(0X47BAE0);
+	set_name	(0X47BAE0,	"QGGame_v070_NewQGPage");
 	create_insn	(x=0X47BAE2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -71529,6 +71570,7 @@ static Bytes_11(void) {
 	create_insn	(x=0X47BB4A);
 	op_hex		(x,	1);
 	create_insn	(0X47BB50);
+	set_name	(0X47BB50,	"QGGame_v078_NewQGPage");
 	create_insn	(x=0X47BB52);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -71550,6 +71592,7 @@ static Bytes_11(void) {
 	create_insn	(x=0X47BBAC);
 	op_hex		(x,	1);
 	create_insn	(0X47BBB0);
+	set_name	(0X47BBB0,	"QGGame_v07C_NewQGPage");
 	create_insn	(x=0X47BBB2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -71571,6 +71614,7 @@ static Bytes_11(void) {
 	create_insn	(x=0X47BC0C);
 	op_hex		(x,	1);
 	create_insn	(0X47BC10);
+	set_name	(0X47BC10,	"QGGame_v080_NewObj");
 	create_insn	(x=0X47BC12);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -71594,6 +71638,7 @@ static Bytes_11(void) {
 	op_hex		(x,	1);
 	make_array	(0X47BC78,	0X8);
 	create_insn	(0X47BC80);
+	set_name	(0X47BC80,	"QGGame_v084_NewQGPage");
 	create_insn	(x=0X47BC82);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -71618,6 +71663,7 @@ static Bytes_11(void) {
 	op_hex		(x,	1);
 	make_array	(0X47BCE9,	0X7);
 	create_insn	(0X47BCF0);
+	set_name	(0X47BCF0,	"QGGame_v088_NewQGElement");
 	create_insn	(x=0X47BCF2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -71648,6 +71694,7 @@ static Bytes_11(void) {
 	op_hex		(x,	1);
 	make_array	(0X47BD6A,	0X6);
 	create_insn	(0X47BD70);
+	set_name	(0X47BD70,	"QGGame_v08C_NewQGElement");
 	create_insn	(x=0X47BD72);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -71674,6 +71721,7 @@ static Bytes_11(void) {
 	op_hex		(x,	1);
 	make_array	(0X47BDDB,	0X5);
 	create_insn	(0X47BDE0);
+	set_name	(0X47BDE0,	"QGGame_v090_NewQGElement");
 	create_insn	(x=0X47BDE2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -71706,6 +71754,7 @@ static Bytes_11(void) {
 	op_hex		(x,	1);
 	make_array	(0X47BE5D,	0X3);
 	create_insn	(0X47BE60);
+	set_name	(0X47BE60,	"QGGame_v094_NewQGElement");
 	create_insn	(x=0X47BE62);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -71738,6 +71787,7 @@ static Bytes_11(void) {
 	op_hex		(x,	1);
 	make_array	(0X47BEDD,	0X3);
 	create_insn	(0X47BEE0);
+	set_name	(0X47BEE0,	"QGGame_v098_NewQGElement");
 	create_insn	(x=0X47BEE2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -71770,6 +71820,7 @@ static Bytes_11(void) {
 	op_hex		(x,	1);
 	make_array	(0X47BF5D,	0X3);
 	create_insn	(0X47BF60);
+	set_name	(0X47BF60,	"QGGame_v09C_NewQGElement");
 	create_insn	(x=0X47BF62);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -71802,6 +71853,7 @@ static Bytes_11(void) {
 	op_hex		(x,	1);
 	make_array	(0X47BFDD,	0X3);
 	create_insn	(0X47BFE0);
+	set_name	(0X47BFE0,	"QGGame_v0A0_NewQGElement");
 	create_insn	(x=0X47BFE2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -71832,6 +71884,7 @@ static Bytes_11(void) {
 	op_hex		(x,	1);
 	make_array	(0X47C058,	0X8);
 	create_insn	(0X47C060);
+	set_name	(0X47C060,	"QGGame_v0A4_NewQGElement");
 	create_insn	(x=0X47C062);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -71862,6 +71915,7 @@ static Bytes_11(void) {
 	op_hex		(x,	1);
 	make_array	(0X47C0D8,	0X8);
 	create_insn	(0X47C0E0);
+	set_name	(0X47C0E0,	"QGGame_v0A8_NewQGElement");
 	create_insn	(x=0X47C0E2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -71890,6 +71944,7 @@ static Bytes_11(void) {
 	op_hex		(x,	1);
 	make_array	(0X47C153,	0XD);
 	create_insn	(0X47C160);
+	set_name	(0X47C160,	"QGGame_v0AC_NewQGElement");
 	create_insn	(x=0X47C162);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -71918,6 +71973,7 @@ static Bytes_11(void) {
 	op_hex		(x,	1);
 	make_array	(0X47C1D3,	0XD);
 	create_insn	(0X47C1E0);
+	set_name	(0X47C1E0,	"QGGame_NewSound");
 	create_insn	(x=0X47C1E2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -71945,7 +72001,9 @@ static Bytes_11(void) {
 	make_array	(0X47C245,	0XB);
 	create_insn	(x=0X47C250);
 	op_stkvar	(x,	1);
+	set_name	(0X47C250,	"QGGame_GetSound");
 	create_insn	(0X47C260);
+	set_name	(0X47C260,	"QGGame_GetSoundsLength");
 	create_insn	(x=0X47C263);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X47C270);
@@ -72091,6 +72149,7 @@ static Bytes_11(void) {
 	op_hex		(x,	1);
 	make_array	(0X47C6FB,	0X5);
 	create_insn	(0X47C700);
+	set_name	(0X47C700,	"QGGame_StartTransition");
 	create_insn	(x=0X47C708);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -72351,6 +72410,15 @@ static Bytes_11(void) {
 	create_insn	(0X47CD92);
 	create_insn	(x=0X47CDA2);
 	op_hex		(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_12(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X47CDA5);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X47CDAB);
@@ -72389,12 +72457,15 @@ static Bytes_11(void) {
 	op_hex		(x,	1);
 	make_array	(0X47CE54,	0XC);
 	create_insn	(0X47CE60);
+	set_name	(0X47CE60,	"QGGame_EndTransition");
 	create_insn	(x=0X47CE85);
 	op_stkvar	(x,	1);
 	make_array	(0X47CE9E,	0X2);
 	create_insn	(0X47CEA0);
+	set_name	(0X47CEA0,	"QGGame_v0C8_Impl");
 	create_insn	(0X47CEAA);
 	create_insn	(0X47CEB0);
+	set_name	(0X47CEB0,	"QGGame_NewCharacterD4");
 	create_insn	(x=0X47CEB2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -72427,6 +72498,7 @@ static Bytes_11(void) {
 	create_insn	(x=0X47CF7A);
 	op_hex		(x,	1);
 	create_insn	(0X47CF80);
+	set_name	(0X47CF80,	"QGGame_NewCharacter");
 	create_insn	(x=0X47CF82);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -72460,6 +72532,7 @@ static Bytes_11(void) {
 	op_hex		(x,	1);
 	make_array	(0X47D05E,	0X2);
 	create_insn	(0X47D060);
+	set_name	(0X47D060,	"QGGame_NewCharacterD8");
 	create_insn	(x=0X47D062);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -72503,6 +72576,7 @@ static Bytes_11(void) {
 	op_hex		(x,	1);
 	make_array	(0X47D178,	0X8);
 	create_insn	(0X47D180);
+	set_name	(0X47D180,	"QGGame_v0E4_Impl");
 	create_insn	(0X47D192);
 	create_insn	(x=0X47D194);
 	op_stkvar	(x,	1);
@@ -72514,6 +72588,7 @@ static Bytes_11(void) {
 	op_stkvar	(x,	1);
 	make_array	(0X47D1B4,	0XC);
 	create_insn	(0X47D1C0);
+	set_name	(0X47D1C0,	"QGGame_v0E0_Impl");
 	create_insn	(0X47D1D2);
 	create_insn	(x=0X47D1D4);
 	op_stkvar	(x,	1);
@@ -72527,27 +72602,22 @@ static Bytes_11(void) {
 	op_stkvar	(x,	1);
 	make_array	(0X47D1F9,	0X7);
 	create_insn	(0X47D200);
+	set_name	(0X47D200,	"QGGame_v0EC_Fwd_sys_568054");
 	create_insn	(0X47D20D);
 	make_array	(0X47D21E,	0X2);
 	create_insn	(0X47D220);
+	set_name	(0X47D220,	"QGGame_v0F0_Fwd_sys_568054");
 	create_insn	(x=0X47D226);
 	op_stkvar	(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_12(void) {
-        auto x;
-#define id x
-
 	create_insn	(0X47D249);
 	make_array	(0X47D252,	0XE);
 	create_insn	(x=0X47D260);
 	op_stkvar	(x,	1);
+	set_name	(0X47D260,	"QGGame_v0F4_Impl");
 	create_insn	(x=0X47D26A);
 	op_hex		(x,	1);
 	create_insn	(0X47D270);
+	set_name	(0X47D270,	"QGGame_v0FC_Impl");
 	create_insn	(0X47D282);
 	create_insn	(x=0X47D284);
 	op_stkvar	(x,	1);
@@ -72559,6 +72629,7 @@ static Bytes_12(void) {
 	op_stkvar	(x,	1);
 	make_array	(0X47D2A4,	0XC);
 	create_insn	(0X47D2B0);
+	set_name	(0X47D2B0,	"QGGame_v0F8_Impl");
 	create_insn	(0X47D2C2);
 	create_insn	(x=0X47D2C4);
 	op_stkvar	(x,	1);
@@ -72590,6 +72661,7 @@ static Bytes_12(void) {
 	set_cmt	(0X47D2F3,	"__int16",	0);
 	make_array	(0X47D2FC,	0X4);
 	create_insn	(0X47D300);
+	set_name	(0X47D300,	"QGGame_v100_Impl");
 	create_insn	(0X47D312);
 	create_insn	(x=0X47D314);
 	op_stkvar	(x,	1);
@@ -72603,10 +72675,12 @@ static Bytes_12(void) {
 	op_stkvar	(x,	1);
 	make_array	(0X47D339,	0X7);
 	create_insn	(0X47D340);
+	set_name	(0X47D340,	"QGGame_v104_Impl");
 	create_insn	(x=0X47D354);
 	op_stkvar	(x,	1);
 	make_array	(0X47D37C,	0X4);
 	create_insn	(0X47D380);
+	set_name	(0X47D380,	"QGGame_v108_Impl");
 	create_insn	(0X47D392);
 	create_insn	(x=0X47D394);
 	op_stkvar	(x,	1);
@@ -72614,6 +72688,7 @@ static Bytes_12(void) {
 	op_stkvar	(x,	1);
 	make_array	(0X47D3AA,	0X6);
 	create_insn	(0X47D3B0);
+	set_name	(0X47D3B0,	"QGGame_v10C_NewQGFreeModel");
 	create_insn	(x=0X47D3B2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -72647,6 +72722,7 @@ static Bytes_12(void) {
 	op_hex		(x,	1);
 	make_array	(0X47D46B,	0X5);
 	create_insn	(0X47D470);
+	set_name	(0X47D470,	"QGGame_v118_Impl");
 	create_insn	(x=0X47D472);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -72676,6 +72752,7 @@ static Bytes_12(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X47D4E0);
 	op_stkvar	(x,	1);
+	set_name	(0X47D4E0,	"QGGame_v114_Impl");
 	create_insn	(x=0X47D4E7);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X47D4EC);
@@ -72686,6 +72763,7 @@ static Bytes_12(void) {
 	op_stkvar	(x,	1);
 	make_array	(0X47D51D,	0X3);
 	create_insn	(0X47D520);
+	set_name	(0X47D520,	"QGGame_v110_NewObj");
 	create_insn	(x=0X47D522);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -72712,6 +72790,7 @@ static Bytes_12(void) {
 	op_hex		(x,	1);
 	make_array	(0X47D5EE,	0X2);
 	create_insn	(0X47D5F0);
+	set_name	(0X47D5F0,	"QGGame_NewMessageTree");
 	create_insn	(x=0X47D5F2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -72736,9 +72815,11 @@ static Bytes_12(void) {
 	op_hex		(x,	1);
 	make_array	(0X47D656,	0XA);
 	create_insn	(0X47D660);
+	set_name	(0X47D660,	"QGGame_v120_Impl");
 	make_array	(0X47D67C,	0X4);
 	create_insn	(x=0X47D680);
 	op_stkvar	(x,	1);
+	set_name	(0X47D680,	"QGGame_v124_Impl");
 	create_insn	(x=0X47D684);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X47D688);
@@ -72748,6 +72829,7 @@ static Bytes_12(void) {
 	create_insn	(x=0X47D692);
 	op_stkvar	(x,	1);
 	create_insn	(0X47D6A0);
+	set_name	(0X47D6A0,	"QGGame_v128_Impl");
 	create_insn	(x=0X47D6A2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -72785,6 +72867,7 @@ static Bytes_12(void) {
 	op_hex		(x,	1);
 	make_array	(0X47D736,	0XA);
 	create_insn	(0X47D740);
+	set_name	(0X47D740,	"QGGame_v12C_Impl");
 	create_insn	(x=0X47D742);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -72822,6 +72905,7 @@ static Bytes_12(void) {
 	op_hex		(x,	1);
 	make_array	(0X47D7D6,	0XA);
 	create_insn	(0X47D7E0);
+	set_name	(0X47D7E0,	"QGGame_v130_NewQGScript");
 	create_insn	(x=0X47D7E2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -72940,6 +73024,7 @@ static Bytes_12(void) {
 	op_hex		(x,	1);
 	make_array	(0X47DB93,	0XD);
 	create_insn	(0X47DBA0);
+	set_name	(0X47DBA0,	"QGGame_Say");
 	create_insn	(x=0X47DBB0);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X47DBB4);
@@ -73235,6 +73320,7 @@ static Bytes_12(void) {
 	op_hex		(x,	1);
 	make_array	(0X47E264,	0XC);
 	create_insn	(0X47E270);
+	set_name	(0X47E270,	"QGGame_v144_NewObj");
 	create_insn	(x=0X47E272);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -73268,6 +73354,7 @@ static Bytes_12(void) {
 	op_hex		(x,	1);
 	make_array	(0X47E325,	0XB);
 	create_insn	(0X47E330);
+	set_name	(0X47E330,	"QGGame_v138_NewQGPage");
 	create_insn	(x=0X47E332);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -73299,6 +73386,7 @@ static Bytes_12(void) {
 	make_array	(0X47E3A8,	0X8);
 	create_insn	(x=0X47E3B0);
 	op_stkvar	(x,	1);
+	set_name	(0X47E3B0,	"QGGame_RunDialogPage");
 	create_insn	(x=0X47E3B4);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X47E3B8);
@@ -73307,10 +73395,12 @@ static Bytes_12(void) {
 	op_stkvar	(x,	1);
 	make_array	(0X47E3CB,	0X5);
 	create_insn	(0X47E3D0);
+	set_name	(0X47E3D0,	"QGGame_v140_Fwd_sys_567394");
 	create_insn	(x=0X47E3D7);
 	op_stkvar	(x,	1);
 	make_array	(0X47E3EC,	0X4);
 	create_insn	(0X47E3F0);
+	set_name	(0X47E3F0,	"QGGame_v148_Impl");
 	create_insn	(0X47E41E);
 	create_insn	(x=0X47E445);
 	op_stkvar	(x,	1);
@@ -73326,6 +73416,7 @@ static Bytes_12(void) {
 	op_stkvar	(x,	1);
 	make_array	(0X47E498,	0X8);
 	create_insn	(0X47E4A0);
+	set_name	(0X47E4A0,	"QGGame_v154_NewQGPage");
 	create_insn	(x=0X47E4A2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -73353,6 +73444,7 @@ static Bytes_12(void) {
 	op_hex		(x,	1);
 	make_array	(0X47E52D,	0X3);
 	create_insn	(0X47E530);
+	set_name	(0X47E530,	"QGGame_v150_NewQGPage");
 	create_insn	(x=0X47E532);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -73386,6 +73478,7 @@ static Bytes_12(void) {
 	op_hex		(x,	1);
 	make_array	(0X47E5C6,	0XA);
 	create_insn	(0X47E5D0);
+	set_name	(0X47E5D0,	"QGGame_v14C_NewQGPage");
 	create_insn	(x=0X47E5D2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -73424,6 +73517,7 @@ static Bytes_12(void) {
 	set_name	(0X47E680,	"nullsub_2");
 	make_array	(0X47E681,	0XF);
 	create_insn	(0X47E690);
+	set_name	(0X47E690,	"QGGame_v1C0_NewQGTimer");
 	create_insn	(x=0X47E692);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -73450,6 +73544,7 @@ static Bytes_12(void) {
 	op_hex		(x,	1);
 	make_array	(0X47E6FB,	0X5);
 	create_insn	(0X47E700);
+	set_name	(0X47E700,	"QGGame_v1C4_NewObj");
 	create_insn	(x=0X47E702);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -73488,6 +73583,7 @@ static Bytes_12(void) {
 	make_array	(0X47E788,	0X8);
 	create_insn	(x=0X47E790);
 	op_stkvar	(x,	1);
+	set_name	(0X47E790,	"QGGame_v1C8_Impl");
 	create_insn	(x=0X47E795);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X47E79D);
@@ -73497,7 +73593,9 @@ static Bytes_12(void) {
 	make_array	(0X47E7AD,	0X3);
 	create_insn	(x=0X47E7B0);
 	op_stkvar	(x,	1);
+	set_name	(0X47E7B0,	"QGGame_v1CC_Impl");
 	create_insn	(0X47E7C0);
+	set_name	(0X47E7C0,	"QGGame_v1F0_Impl");
 	create_insn	(x=0X47E7C2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -73515,6 +73613,7 @@ static Bytes_12(void) {
 	op_hex		(x,	1);
 	make_array	(0X47E81B,	0X5);
 	create_insn	(0X47E820);
+	set_name	(0X47E820,	"QGGame_v1D0_Impl");
 	create_insn	(x=0X47E836);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X47E846);
@@ -73528,6 +73627,7 @@ static Bytes_12(void) {
 	make_array	(0X47E89B,	0X5);
 	create_insn	(x=0X47E8A0);
 	op_hex		(x,	1);
+	set_name	(0X47E8A0,	"QGGame_v1D4_Impl");
 	create_insn	(x=0X47E8A3);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X47E8AA);
@@ -73560,6 +73660,7 @@ static Bytes_12(void) {
 	op_hex		(x,	1);
 	make_array	(0X47E923,	0XD);
 	create_insn	(0X47E930);
+	set_name	(0X47E930,	"QGGame_v1D8_NewObj");
 	create_insn	(x=0X47E938);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -73592,10 +73693,12 @@ static Bytes_12(void) {
 	op_hex		(x,	1);
 	make_array	(0X47EA11,	0XF);
 	create_insn	(0X47EA20);
+	set_name	(0X47EA20,	"QGGame_v1DC_Fwd_sys_568054");
 	create_insn	(0X47EA3A);
 	make_array	(0X47EA3D,	0X3);
 	create_insn	(x=0X47EA40);
 	op_hex		(x,	1);
+	set_name	(0X47EA40,	"QGGame_v1EC_Impl");
 	create_insn	(x=0X47EA43);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X47EA47);
@@ -73615,10 +73718,12 @@ static Bytes_12(void) {
 	make_array	(0X47EA8A,	0X6);
 	create_insn	(x=0X47EA90);
 	op_stkvar	(x,	1);
+	set_name	(0X47EA90,	"QGGame_v1E8_Impl");
 	create_insn	(x=0X47EA9A);
 	op_stkvar	(x,	1);
 	make_array	(0X47EAAB,	0X5);
 	create_insn	(0X47EAB0);
+	set_name	(0X47EAB0,	"QGGame_v1E4_Impl");
 	create_insn	(x=0X47EAB8);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -73662,6 +73767,7 @@ static Bytes_12(void) {
 	op_hex		(x,	1);
 	make_array	(0X47EB5C,	0X4);
 	create_insn	(0X47EB60);
+	set_name	(0X47EB60,	"QGGame_v1E0_Impl");
 	create_insn	(x=0X47EB62);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -73693,6 +73799,7 @@ static Bytes_12(void) {
 	op_hex		(x,	1);
 	make_array	(0X47EBF3,	0XD);
 	create_insn	(0X47EC00);
+	set_name	(0X47EC00,	"QGGame_v1F8_NewQGScript");
 	create_insn	(x=0X47EC08);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -73740,6 +73847,7 @@ static Bytes_12(void) {
 	op_hex		(x,	1);
 	make_array	(0X47ED0A,	0X6);
 	create_insn	(0X47ED10);
+	set_name	(0X47ED10,	"QGGame_v1F4_NewQGPage");
 	create_insn	(x=0X47ED12);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -73763,6 +73871,7 @@ static Bytes_12(void) {
 	op_hex		(x,	1);
 	make_array	(0X47ED78,	0X8);
 	create_insn	(0X47ED80);
+	set_name	(0X47ED80,	"QGGame_v1FC_NewQGEffect");
 	create_insn	(x=0X47ED82);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -73784,6 +73893,7 @@ static Bytes_12(void) {
 	create_insn	(x=0X47EDF9);
 	op_hex		(x,	1);
 	create_insn	(0X47EE00);
+	set_name	(0X47EE00,	"QGGame_v200_NewQGEffect");
 	create_insn	(x=0X47EE02);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -73827,6 +73937,7 @@ static Bytes_12(void) {
 	op_hex		(x,	1);
 	make_array	(0X47EEAA,	0X6);
 	create_insn	(0X47EEB0);
+	set_name	(0X47EEB0,	"QGGame_v204_Impl");
 	create_insn	(x=0X47EEB2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -73864,6 +73975,7 @@ static Bytes_12(void) {
 	op_hex		(x,	1);
 	make_array	(0X47EF3A,	0X6);
 	create_insn	(0X47EF40);
+	set_name	(0X47EF40,	"QGGame_v208_NewQGEffect");
 	create_insn	(x=0X47EF42);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -73916,6 +74028,7 @@ static Bytes_12(void) {
 	create_insn	(x=0X47EFFA);
 	op_hex		(x,	1);
 	create_insn	(0X47F000);
+	set_name	(0X47F000,	"QGGame_v20C_NewQGEffect");
 	create_insn	(x=0X47F002);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -73951,6 +74064,7 @@ static Bytes_12(void) {
 	op_hex		(x,	1);
 	make_array	(0X47F0A2,	0XE);
 	create_insn	(0X47F0B0);
+	set_name	(0X47F0B0,	"QGGame_v210_NewQGEffect");
 	create_insn	(x=0X47F0B2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -73979,6 +74093,7 @@ static Bytes_12(void) {
 	op_hex		(x,	1);
 	make_array	(0X47F14A,	0X6);
 	create_insn	(0X47F150);
+	set_name	(0X47F150,	"QGGame_v214_NewQGEffect");
 	create_insn	(x=0X47F152);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -74004,6 +74119,7 @@ static Bytes_12(void) {
 	create_insn	(x=0X47F1DA);
 	op_hex		(x,	1);
 	create_insn	(0X47F1E0);
+	set_name	(0X47F1E0,	"QGGame_v218_NewQGEffect");
 	create_insn	(x=0X47F1E2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -74033,6 +74149,7 @@ static Bytes_12(void) {
 	op_hex		(x,	1);
 	make_array	(0X47F28D,	0X3);
 	create_insn	(0X47F290);
+	set_name	(0X47F290,	"QGGame_v21C_NewQGEffect");
 	create_insn	(x=0X47F292);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -74063,6 +74180,7 @@ static Bytes_12(void) {
 	op_hex		(x,	1);
 	make_array	(0X47F32D,	0X3);
 	create_insn	(0X47F330);
+	set_name	(0X47F330,	"QGGame_v220_NewQGEffect");
 	create_insn	(x=0X47F332);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -74093,6 +74211,7 @@ static Bytes_12(void) {
 	op_hex		(x,	1);
 	make_array	(0X47F3CD,	0X3);
 	create_insn	(0X47F3D0);
+	set_name	(0X47F3D0,	"QGGame_v228_NewQGEffect");
 	create_insn	(x=0X47F3D2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -74136,6 +74255,7 @@ static Bytes_12(void) {
 	create_insn	(x=0X47F48A);
 	op_hex		(x,	1);
 	create_insn	(0X47F490);
+	set_name	(0X47F490,	"QGGame_v224_NewQGEffect");
 	create_insn	(x=0X47F492);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -74179,6 +74299,7 @@ static Bytes_12(void) {
 	create_insn	(x=0X47F54A);
 	op_hex		(x,	1);
 	create_insn	(0X47F550);
+	set_name	(0X47F550,	"QGGame_v230_NewObj");
 	create_insn	(x=0X47F552);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -74209,6 +74330,7 @@ static Bytes_12(void) {
 	op_hex		(x,	1);
 	make_array	(0X47F5E9,	0X7);
 	create_insn	(0X47F5F0);
+	set_name	(0X47F5F0,	"QGGame_v22C_NewObj");
 	create_insn	(x=0X47F5F2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -74243,6 +74365,7 @@ static Bytes_12(void) {
 	op_hex		(x,	1);
 	make_array	(0X47F6B3,	0XD);
 	create_insn	(0X47F6C0);
+	set_name	(0X47F6C0,	"QGGame_v234_NewObj");
 	create_insn	(x=0X47F6C2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -74266,18 +74389,23 @@ static Bytes_12(void) {
 	make_array	(0X47F73A,	0X6);
 	create_insn	(x=0X47F740);
 	op_stkvar	(x,	1);
+	set_name	(0X47F740,	"QGGame_v238_Impl");
 	create_insn	(x=0X47F744);
 	op_stkvar	(x,	1);
 	make_array	(0X47F757,	0X9);
 	create_insn	(0X47F760);
+	set_name	(0X47F760,	"QGGame_v23C_Impl");
 	make_array	(0X47F76B,	0X5);
 	create_insn	(x=0X47F770);
 	op_stkvar	(x,	1);
+	set_name	(0X47F770,	"QGGame_v240_Impl");
 	make_array	(0X47F77E,	0X2);
 	create_insn	(x=0X47F780);
 	op_stkvar	(x,	1);
+	set_name	(0X47F780,	"QGGame_v244_Impl");
 	make_array	(0X47F795,	0XB);
 	create_insn	(0X47F7A0);
+	set_name	(0X47F7A0,	"QGGame_v248_NewQGPage");
 	create_insn	(x=0X47F7A2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -74301,6 +74429,7 @@ static Bytes_12(void) {
 	op_hex		(x,	1);
 	make_array	(0X47F816,	0XA);
 	create_insn	(0X47F820);
+	set_name	(0X47F820,	"QGGame_v250_NewQGPage");
 	create_insn	(x=0X47F822);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -74323,6 +74452,7 @@ static Bytes_12(void) {
 	make_array	(0X47F886,	0XA);
 	create_insn	(x=0X47F890);
 	op_stkvar	(x,	1);
+	set_name	(0X47F890,	"QGGame_v1B0_Fwd_sys_569198");
 	create_insn	(x=0X47F894);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X47F898);
@@ -74330,15 +74460,18 @@ static Bytes_12(void) {
 	make_array	(0X47F8AD,	0X3);
 	create_insn	(x=0X47F8B0);
 	op_stkvar	(x,	1);
+	set_name	(0X47F8B0,	"QGGame_v1B4_Fwd_sys_569198");
 	create_insn	(x=0X47F8B4);
 	op_stkvar	(x,	1);
 	make_array	(0X47F8C8,	0X8);
 	create_insn	(x=0X47F8D0);
 	op_stkvar	(x,	1);
+	set_name	(0X47F8D0,	"QGGame_v1B8_Fwd_sys_569198");
 	create_insn	(x=0X47F8D4);
 	op_stkvar	(x,	1);
 	make_array	(0X47F8E8,	0X8);
 	create_insn	(0X47F8F0);
+	set_name	(0X47F8F0,	"QGGame_v284_NewObj");
 	create_insn	(x=0X47F8F2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -74391,13 +74524,16 @@ static Bytes_12(void) {
 	op_hex		(x,	1);
 	make_array	(0X47F9D2,	0XE);
 	create_insn	(0X47F9E0);
+	set_name	(0X47F9E0,	"QGGame_v0D0_Impl");
 	make_array	(0X47F9E4,	0XC);
 	create_insn	(x=0X47F9F0);
 	op_stkvar	(x,	1);
+	set_name	(0X47F9F0,	"QGGame_v158_Impl");
 	create_insn	(x=0X47F9FA);
 	op_hex		(x,	1);
 	create_insn	(x=0X47FA00);
 	op_stkvar	(x,	1);
+	set_name	(0X47FA00,	"QGGame_v15C_Fwd_sys_568F60");
 	create_insn	(x=0X47FA04);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X47FA08);
@@ -74405,6 +74541,7 @@ static Bytes_12(void) {
 	make_array	(0X47FA1D,	0X3);
 	create_insn	(x=0X47FA20);
 	op_stkvar	(x,	1);
+	set_name	(0X47FA20,	"QGGame_v160_Impl");
 	create_insn	(x=0X47FA24);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X47FA2F);
@@ -74412,6 +74549,7 @@ static Bytes_12(void) {
 	make_array	(0X47FA35,	0XB);
 	create_insn	(x=0X47FA40);
 	op_stkvar	(x,	1);
+	set_name	(0X47FA40,	"QGGame_v164_Impl");
 	create_insn	(x=0X47FA44);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X47FA48);
@@ -74421,6 +74559,7 @@ static Bytes_12(void) {
 	make_array	(0X47FA5A,	0X6);
 	create_insn	(x=0X47FA60);
 	op_stkvar	(x,	1);
+	set_name	(0X47FA60,	"QGGame_v16C_Impl");
 	create_insn	(x=0X47FA64);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X47FA6F);
@@ -74428,6 +74567,7 @@ static Bytes_12(void) {
 	make_array	(0X47FA75,	0XB);
 	create_insn	(x=0X47FA80);
 	op_stkvar	(x,	1);
+	set_name	(0X47FA80,	"QGGame_v168_Impl");
 	create_insn	(x=0X47FA84);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X47FA88);
@@ -74437,6 +74577,7 @@ static Bytes_12(void) {
 	make_array	(0X47FA9A,	0X6);
 	create_insn	(x=0X47FAA0);
 	op_stkvar	(x,	1);
+	set_name	(0X47FAA0,	"QGGame_v170_Impl");
 	create_insn	(x=0X47FAA4);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X47FAAF);
@@ -74444,10 +74585,12 @@ static Bytes_12(void) {
 	make_array	(0X47FAB5,	0XB);
 	create_insn	(x=0X47FAC0);
 	op_stkvar	(x,	1);
+	set_name	(0X47FAC0,	"QGGame_v174_Impl");
 	create_insn	(x=0X47FACA);
 	op_hex		(x,	1);
 	create_insn	(x=0X47FAD0);
 	op_stkvar	(x,	1);
+	set_name	(0X47FAD0,	"QGGame_v178_Impl");
 	create_insn	(x=0X47FAD4);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X47FAD8);
@@ -74459,6 +74602,7 @@ static Bytes_12(void) {
 	make_array	(0X47FAEA,	0X6);
 	create_insn	(x=0X47FAF0);
 	op_stkvar	(x,	1);
+	set_name	(0X47FAF0,	"QGGame_v180_Impl");
 	create_insn	(x=0X47FAF4);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X47FAF8);
@@ -74468,6 +74612,7 @@ static Bytes_12(void) {
 	make_array	(0X47FB0A,	0X6);
 	create_insn	(x=0X47FB10);
 	op_stkvar	(x,	1);
+	set_name	(0X47FB10,	"QGGame_v17C_Impl");
 	create_insn	(x=0X47FB14);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X47FB18);
@@ -74502,6 +74647,7 @@ static Bytes_12(void) {
 	make_array	(0X47FB84,	0XC);
 	create_insn	(x=0X47FB90);
 	op_stkvar	(x,	1);
+	set_name	(0X47FB90,	"QGGame_v194_Impl");
 	create_insn	(x=0X47FB94);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X47FB9C);
@@ -74509,6 +74655,7 @@ static Bytes_12(void) {
 	make_array	(0X47FBAA,	0X6);
 	create_insn	(x=0X47FBB0);
 	op_stkvar	(x,	1);
+	set_name	(0X47FBB0,	"QGGame_v198_Impl");
 	create_insn	(x=0X47FBB4);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X47FBB8);
@@ -74522,8 +74669,10 @@ static Bytes_12(void) {
 	make_array	(0X47FBD5,	0XB);
 	create_insn	(x=0X47FBE0);
 	op_stkvar	(x,	1);
+	set_name	(0X47FBE0,	"QGGame_v19C_Impl");
 	create_insn	(x=0X47FBF0);
 	op_stkvar	(x,	1);
+	set_name	(0X47FBF0,	"QGGame_v1A0_Impl");
 	create_insn	(x=0X47FBF5);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X47FBFE);
@@ -74531,10 +74680,12 @@ static Bytes_12(void) {
 	make_array	(0X47FC21,	0XF);
 	create_insn	(x=0X47FC30);
 	op_stkvar	(x,	1);
+	set_name	(0X47FC30,	"QGGame_v1A4_Impl");
 	create_insn	(x=0X47FC34);
 	op_stkvar	(x,	1);
 	make_array	(0X47FC45,	0XB);
 	create_insn	(0X47FC50);
+	set_name	(0X47FC50,	"QGGame_v1A8_Impl");
 	create_insn	(x=0X47FC58);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -74549,6 +74700,7 @@ static Bytes_12(void) {
 	create_insn	(x=0X47FC8A);
 	op_hex		(x,	1);
 	create_insn	(0X47FC90);
+	set_name	(0X47FC90,	"QGGame_v1AC_Impl");
 	create_insn	(x=0X47FC98);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -74563,13 +74715,17 @@ static Bytes_12(void) {
 	create_insn	(x=0X47FCCA);
 	op_hex		(x,	1);
 	create_insn	(0X47FCD0);
+	set_name	(0X47FCD0,	"QGGame_v24C_Impl");
 	make_array	(0X47FCD5,	0XB);
 	create_insn	(0X47FCE0);
+	set_name	(0X47FCE0,	"QGGame_v254_Impl");
 	make_array	(0X47FCE5,	0XB);
 	create_insn	(0X47FCF0);
+	set_name	(0X47FCF0,	"QGGame_v258_Impl");
 	make_array	(0X47FCF5,	0XB);
 	create_insn	(x=0X47FD00);
 	op_stkvar	(x,	1);
+	set_name	(0X47FD00,	"QGGame_v25C_Impl");
 	create_insn	(x=0X47FD04);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X47FD08);
@@ -74578,31 +74734,40 @@ static Bytes_12(void) {
 	op_hex		(x,	1);
 	make_array	(0X47FD1A,	0X6);
 	create_insn	(0X47FD20);
+	set_name	(0X47FD20,	"QGGame_v260_Impl");
 	make_array	(0X47FD25,	0XB);
 	create_insn	(0X47FD30);
+	set_name	(0X47FD30,	"QGGame_v264_Impl");
 	make_array	(0X47FD35,	0XB);
 	create_insn	(x=0X47FD40);
 	op_stkvar	(x,	1);
+	set_name	(0X47FD40,	"QGGame_v268_Impl");
 	create_insn	(x=0X47FD4A);
 	op_hex		(x,	1);
 	create_insn	(x=0X47FD50);
 	op_stkvar	(x,	1);
+	set_name	(0X47FD50,	"QGGame_v26C_Impl");
 	create_insn	(x=0X47FD5A);
 	op_hex		(x,	1);
 	create_insn	(x=0X47FD60);
 	op_stkvar	(x,	1);
+	set_name	(0X47FD60,	"QGGame_v270_Impl");
 	create_insn	(x=0X47FD6A);
 	op_hex		(x,	1);
 	create_insn	(0X47FD70);
+	set_name	(0X47FD70,	"QGGame_v274_Impl");
 	make_array	(0X47FD75,	0XB);
 	create_insn	(0X47FD80);
+	set_name	(0X47FD80,	"QGGame_v278_Impl");
 	make_array	(0X47FD85,	0XB);
 	create_insn	(x=0X47FD90);
 	op_stkvar	(x,	1);
+	set_name	(0X47FD90,	"QGGame_v27C_Impl");
 	create_insn	(x=0X47FD9A);
 	op_hex		(x,	1);
 	create_insn	(x=0X47FDA0);
 	op_stkvar	(x,	1);
+	set_name	(0X47FDA0,	"QGGame_v280_Impl");
 	create_insn	(x=0X47FDAA);
 	op_hex		(x,	1);
 	create_insn	(x=0X47FDB0);
@@ -78007,6 +78172,15 @@ static Bytes_12(void) {
 	set_cmt	(0X485EB4,	"double",	0);
 	create_insn	(x=0X485EB5);
 	op_stkvar	(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_13(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X485EBE);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X485EC2);
@@ -78534,15 +78708,6 @@ static Bytes_12(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X48676E);
 	op_stkvar	(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_13(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X486772);
 	op_stkvar	(x,	1);
 	make_array	(0X486786,	0XA);
@@ -84059,6 +84224,15 @@ static Bytes_13(void) {
 	create_insn	(x=0X48D2C6);
 	op_stkvar	(x,	1);
 	create_insn	(0X48D2D2);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_14(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X48D2D5);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X48D2DE);
@@ -84502,15 +84676,6 @@ static Bytes_13(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X48DB46);
 	op_stkvar	(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_14(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X48DB4A);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X48DB4E);
@@ -90043,6 +90208,15 @@ static Bytes_14(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4944A1);
 	op_hex		(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_15(void) {
+        auto x;
+#define id x
+
 	make_array	(0X4944A5,	0XB);
 	create_insn	(0X4944B0);
 	create_insn	(x=0X4944B7);
@@ -90521,15 +90695,6 @@ static Bytes_14(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4954AA);
 	op_stkvar	(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_15(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X4954B6);
 	op_stkvar	(x,	0);
 	create_insn	(0X4954D9);
@@ -96181,6 +96346,15 @@ static Bytes_15(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X49D50B);
 	op_hex		(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_16(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X49D523);
 	op_hex		(x,	1);
 	create_insn	(x=0X49D528);
@@ -96748,15 +96922,6 @@ static Bytes_15(void) {
 	create_insn	(x=0X49E227);
 	op_hex		(x,	1);
 	make_array	(0X49E236,	0XA);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_16(void) {
-        auto x;
-#define id x
-
 	create_insn	(0X49E240);
 	make_array	(0X49E24B,	0X5);
 	create_insn	(0X49E250);
@@ -97075,6 +97240,7 @@ static Bytes_16(void) {
 	op_plain_offset	(x,	128,	0);
 	set_cmt	(0X49ED17,	"hModule",	0);
 	create_insn	(0X49ED20);
+	set_name	(0X49ED20,	"QGRoom_ctor");
 	create_insn	(x=0X49ED22);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -97254,6 +97420,7 @@ static Bytes_16(void) {
 	op_hex		(x,	1);
 	make_array	(0X49F2AD,	0X3);
 	create_insn	(0X49F2B0);
+	set_name	(0X49F2B0,	"QGRoom_dtor");
 	create_insn	(x=0X49F2B2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -97406,6 +97573,7 @@ static Bytes_16(void) {
 	create_insn	(0X49F840);
 	make_array	(0X49F864,	0XC);
 	create_insn	(0X49F870);
+	set_name	(0X49F870,	"QGRoom_Create");
 	create_insn	(x=0X49F878);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -97522,6 +97690,7 @@ static Bytes_16(void) {
 	op_plain_offset	(x,	1,	0);
 	op_plain_offset	(x,	129,	0);
 	create_insn	(x=0X49FCCD);
+	op_stkvar	(x,	0);
 	op_hex		(x,	1);
 	create_insn	(x=0X49FCDA);
 	op_hex		(x,	1);
@@ -102312,6 +102481,15 @@ static Bytes_16(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4A6A99);
 	op_stkvar	(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_17(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X4A6AA0);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4A6AA9);
@@ -102837,15 +103015,6 @@ static Bytes_16(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4A77CE);
 	op_stkvar	(x,	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_17(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X4A77D2);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4A77D6);
@@ -108273,6 +108442,15 @@ static Bytes_17(void) {
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
 	set_name	(0X4B0194,	"jpt_4B0038");
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_18(void) {
+        auto x;
+#define id x
+
 	make_array	(0X4B01C4,	0XC);
 	create_insn	(0X4B01D0);
 	create_insn	(x=0X4B01D7);
@@ -108745,15 +108923,6 @@ static Bytes_17(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X4B0F3C);
 	op_stkvar	(x,	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_18(void) {
-        auto x;
-#define id x
-
 	create_insn	(0X4B0F49);
 	create_insn	(x=0X4B0F6A);
 	op_stkvar	(x,	1);
@@ -113953,6 +114122,15 @@ static Bytes_18(void) {
 	create_insn	(0X4B9D2E);
 	create_insn	(x=0X4B9D3E);
 	op_stkvar	(x,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_19(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X4B9D45);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4B9D4C);
@@ -114352,15 +114530,6 @@ static Bytes_18(void) {
 	create_insn	(x=0X4BA85B);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_19(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X4BA881);
 	op_hex		(x,	1);
 	set_cmt	(0X4BA896,	"jumptable 004B995A case 72",	1);
@@ -119266,6 +119435,15 @@ static Bytes_19(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4C2B80);
 	op_stkvar	(x,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_20(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X4C2B88);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4C2B90);
@@ -119782,15 +119960,6 @@ static Bytes_19(void) {
 	op_hex		(x,	1);
 	set_cmt	(0X4C40B0,	"jumptable 004C3CFC default case, cases 1,3,5,9",	1);
 	set_name	(0X4C40B0,	"def_4C3CFC");
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_20(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X4C40B4);
 	op_stkvar	(x,	1);
 	set_cmt	(0X4C40CC,	"jump table for switch statement",	0);
@@ -125181,6 +125350,15 @@ static Bytes_20(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4CD052);
 	op_hex		(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_21(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X4CD05B);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4CD05F);
@@ -125722,15 +125900,6 @@ static Bytes_20(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4CDC02);
 	op_stkvar	(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_21(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X4CDC07);
 	op_stkvar	(x,	1);
 	create_insn	(0X4CDC13);
@@ -131073,6 +131242,15 @@ static Bytes_21(void) {
 	create_insn	(x=0X4D7CAD);
 	op_stkvar	(x,	1);
 	create_insn	(0X4D7CBB);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_22(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X4D7CBF);
 	op_stkvar	(x,	0);
 	set_cmt	(0X4D7CD5,	"jumptable 004D7C8B case 2",	1);
@@ -131528,15 +131706,6 @@ static Bytes_21(void) {
 	set_cmt	(0X4D8555,	"nNumberOfBytesToWrite",	0);
 	create_insn	(x=0X4D8559);
 	op_stkvar	(x,	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_22(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X4D8562);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4D856C);
@@ -136119,6 +136288,15 @@ static Bytes_22(void) {
 	op_plain_offset	(x,	128,	0);
 	create_insn	(x=0X4DED9C);
 	op_stkvar	(x,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_23(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X4DEDA6);
 	op_plain_offset	(x,	1,	0);
 	op_plain_offset	(x,	129,	0);
@@ -136627,15 +136805,6 @@ static Bytes_22(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X4DFC12);
 	op_stkvar	(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_23(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X4DFC19);
 	op_stkvar	(x,	1);
 	set_cmt	(0X4DFC37,	"double",	0);
@@ -142292,6 +142461,15 @@ static Bytes_23(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4E5604);
 	op_stkvar	(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_24(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X4E560B);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4E5612);
@@ -142846,15 +143024,6 @@ static Bytes_23(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4E5F16);
 	op_stkvar	(x,	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_24(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X4E5F23);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4E5F2A);
@@ -148576,6 +148745,15 @@ static Bytes_24(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X4EB95D);
 	op_stkvar	(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_25(void) {
+        auto x;
+#define id x
+
 	set_cmt	(0X4EB961,	"lpLibFileName",	0);
 	create_insn	(x=0X4EB96E);
 	op_hex		(x,	1);
@@ -148953,15 +149131,6 @@ static Bytes_24(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4EC096);
 	op_stkvar	(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_25(void) {
-        auto x;
-#define id x
-
 	set_name	(0X4EC0A1,	"_uh_return");
 	create_insn	(0X4EC0A2);
 	set_name	(0X4EC0A2,	"__local_unwind2");
@@ -153490,6 +153659,15 @@ static Bytes_25(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4F0619);
 	op_stkvar	(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_26(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X4F061D);
 	op_hex		(x,	1);
 	create_insn	(x=0X4F0629);
@@ -153937,15 +154115,6 @@ static Bytes_25(void) {
 	set_name	(0X4F0CE7,	"notanint");
 	create_insn	(0X4F0CEE);
 	set_name	(0X4F0CEE,	"evenint");
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_26(void) {
-        auto x;
-#define id x
-
 	create_insn	(0X4F0CF5);
 	set_name	(0X4F0CF5,	"_usepowhlp");
 	create_insn	(x=0X4F0CF6);
@@ -158467,6 +158636,15 @@ static Bytes_26(void) {
 	make_array	(0X4F6A22,	0XE);
 	set_cmt	(0X4F6A30,	"void *",	0);
 	create_insn	(0X4F6A30);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_27(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X4F6A38);
 	op_plain_offset	(x,	1,	0);
 	op_plain_offset	(x,	129,	0);
@@ -158937,15 +159115,6 @@ static Bytes_26(void) {
 	create_insn	(0X4F71E7);
 	create_insn	(x=0X4F71E8);
 	op_stkvar	(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_27(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X4F71F6);
 	op_plain_offset	(x,	1,	0);
 	op_plain_offset	(x,	129,	0);
@@ -163174,6 +163343,15 @@ static Bytes_27(void) {
 	create_insn	(x=0X4FC548);
 	op_hex		(x,	1);
 	set_cmt	(0X4FC555,	"void *",	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_28(void) {
+        auto x;
+#define id x
+
 	create_insn	(0X4FC55D);
 	create_insn	(0X4FC55E);
 	create_insn	(x=0X4FC561);
@@ -163661,15 +163839,6 @@ static Bytes_27(void) {
 	create_insn	(0X4FD17D);
 	create_insn	(x=0X4FD180);
 	op_hex		(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_28(void) {
-        auto x;
-#define id x
-
 	set_cmt	(0X4FD18D,	"void *",	0);
 	create_insn	(0X4FD195);
 	create_insn	(0X4FD196);
@@ -167647,6 +167816,15 @@ static Bytes_28(void) {
 	op_hex		(x,	1);
 	set_cmt	(0X501C57,	"void *",	0);
 	create_insn	(0X501C5F);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_29(void) {
+        auto x;
+#define id x
+
 	create_insn	(0X501C60);
 	create_insn	(0X501C6B);
 	create_insn	(x=0X501C6E);
@@ -168049,15 +168227,6 @@ static Bytes_28(void) {
 	set_cmt	(0X5023E6,	"void *",	0);
 	create_insn	(x=0X5023E6);
 	op_stkvar	(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_29(void) {
-        auto x;
-#define id x
-
 	set_cmt	(0X5023F1,	"void *",	0);
 	create_insn	(x=0X5023F1);
 	op_stkvar	(x,	1);
@@ -172336,6 +172505,15 @@ static Bytes_29(void) {
 	create_dword	(x=0X5075D8);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_30(void) {
+        auto x;
+#define id x
+
 	create_dword	(x=0X5075DC);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -172780,15 +172958,6 @@ static Bytes_29(void) {
 	create_dword	(x=0X508348);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_30(void) {
-        auto x;
-#define id x
-
 	create_dword	(x=0X50834C);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -177939,6 +178108,15 @@ static Bytes_30(void) {
 	make_array	(0X50B1F8,	0X5);
 	create_dword	(0X50B20C);
 	make_array	(0X50B20C,	0X5);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_31(void) {
+        auto x;
+#define id x
+
 	create_dword	(0X50B220);
 	make_array	(0X50B220,	0X5);
 	create_dword	(0X50B234);
@@ -178375,15 +178553,6 @@ static Bytes_30(void) {
 	create_dword	(x=0X50D658);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_31(void) {
-        auto x;
-#define id x
-
 	create_dword	(x=0X50D65C);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -178426,9 +178595,11 @@ static Bytes_31(void) {
 	make_array	(0X50D700,	0X3);
 	create_dword	(0X50D70C);
 	create_double	(0X50D710);
+	set_cmt	(0X50D718,	"162 slots; most are factories (alloc from class heap + construct) or thin forwarders to a subsystem",	0);
 	create_dword	(x=0X50D718);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
+	set_name	(0X50D718,	"QGGame_vtbl");
 	create_dword	(x=0X50D71C);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -183498,6 +183669,15 @@ static Bytes_31(void) {
 	create_double	(0X5112F0);
 	create_double	(0X5112F8);
 	create_double	(0X511300);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_32(void) {
+        auto x;
+#define id x
+
 	create_double	(0X511308);
 	create_double	(0X511310);
 	create_strlit	(0X511318,	0XF);
@@ -183760,15 +183940,6 @@ static Bytes_31(void) {
 	make_array	(0X511B5C,	0X4);
 	MakeStruct	(0X511B60,	"UnwindMapEntry");
 	MakeStruct	(0X511B68,	"UnwindMapEntry");
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_32(void) {
-        auto x;
-#define id x
-
 	MakeStruct	(0X511B70,	"UnwindMapEntry");
 	MakeStruct	(0X511B78,	"UnwindMapEntry");
 	MakeStruct	(0X511B80,	"UnwindMapEntry");
@@ -186035,6 +186206,15 @@ static Bytes_32(void) {
 	MakeStruct	(0X517868,	"FuncInfoV1");
 	make_array	(0X517884,	0X4);
 	MakeStruct	(0X517888,	"UnwindMapEntry");
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_33(void) {
+        auto x;
+#define id x
+
 	MakeStruct	(0X517890,	"UnwindMapEntry");
 	MakeStruct	(0X517898,	"FuncInfoV1");
 	make_array	(0X5178B4,	0X4);
@@ -186256,15 +186436,6 @@ static Bytes_32(void) {
 	make_array	(0X518174,	0X4);
 	MakeStruct	(0X518178,	"UnwindMapEntry");
 	MakeStruct	(0X518180,	"FuncInfoV1");
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_33(void) {
-        auto x;
-#define id x
-
 	make_array	(0X51819C,	0X4);
 	MakeStruct	(0X5181A0,	"UnwindMapEntry");
 	MakeStruct	(0X5181A8,	"UnwindMapEntry");
@@ -188523,6 +188694,15 @@ static Bytes_33(void) {
 	MakeStruct	(0X51D4F0,	"FuncInfoV1");
 	make_array	(0X51D50C,	0X4);
 	MakeStruct	(0X51D510,	"UnwindMapEntry");
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_34(void) {
+        auto x;
+#define id x
+
 	MakeStruct	(0X51D518,	"FuncInfoV1");
 	make_array	(0X51D534,	0X4);
 	MakeStruct	(0X51D538,	"UnwindMapEntry");
@@ -188738,15 +188918,6 @@ static Bytes_33(void) {
 	MakeStruct	(0X51DD18,	"UnwindMapEntry");
 	MakeStruct	(0X51DD20,	"UnwindMapEntry");
 	MakeStruct	(0X51DD28,	"FuncInfoV1");
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_34(void) {
-        auto x;
-#define id x
-
 	make_array	(0X51DD44,	0X4);
 	MakeStruct	(0X51DD48,	"UnwindMapEntry");
 	MakeStruct	(0X51DD50,	"UnwindMapEntry");
@@ -191486,6 +191657,15 @@ static Bytes_34(void) {
 	make_array	(0X524178,	0X3);
 	create_dword	(0X524184);
 	make_array	(0X524184,	0X7);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_35(void) {
+        auto x;
+#define id x
+
 	create_dword	(0X5241A0);
 	make_array	(0X5241A0,	0X3);
 	create_dword	(0X5241AC);
@@ -191906,15 +192086,6 @@ static Bytes_34(void) {
 	make_array	(0X5255D0,	0X3);
 	create_dword	(0X5255DC);
 	make_array	(0X5255DC,	0X3);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_35(void) {
-        auto x;
-#define id x
-
 	create_dword	(0X5255E8);
 	make_array	(0X5255E8,	0X4);
 	create_dword	(0X5255F8);
@@ -196363,6 +196534,15 @@ static Bytes_35(void) {
 	make_array	(0X52F094,	0X8);
 	create_dword	(0X52F0B4);
 	make_array	(0X52F0B4,	0X10);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_36(void) {
+        auto x;
+#define id x
+
 	create_dword	(0X52F0F4);
 	make_array	(0X52F0F4,	0X5);
 	create_dword	(0X52F108);
@@ -196795,15 +196975,6 @@ static Bytes_35(void) {
 	make_array	(0X5300AC,	0X3);
 	create_dword	(0X5300B8);
 	make_array	(0X5300B8,	0X4);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_36(void) {
-        auto x;
-#define id x
-
 	create_dword	(0X5300C8);
 	make_array	(0X5300C8,	0X5);
 	create_dword	(0X5300DC);
@@ -201252,6 +201423,15 @@ static Bytes_36(void) {
 	make_array	(0X539B60,	0X4);
 	create_dword	(0X539B70);
 	make_array	(0X539B70,	0X3);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_37(void) {
+        auto x;
+#define id x
+
 	create_dword	(0X539B7C);
 	make_array	(0X539B7C,	0X5);
 	create_dword	(0X539B90);
@@ -201686,15 +201866,6 @@ static Bytes_36(void) {
 	make_array	(0X53AC64,	0X3);
 	create_dword	(0X53AC70);
 	make_array	(0X53AC70,	0X4);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_37(void) {
-        auto x;
-#define id x
-
 	create_dword	(0X53AC80);
 	make_array	(0X53AC80,	0X7);
 	create_dword	(0X53AC9C);
@@ -206079,6 +206250,15 @@ static Bytes_37(void) {
 	make_array	(0X54A7A0,	0X2);
 	create_dword	(0X54A7A8);
 	make_array	(0X54A7A8,	0X4);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_38(void) {
+        auto x;
+#define id x
+
 	create_dword	(x=0X54A7B8);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -206534,15 +206714,6 @@ static Bytes_37(void) {
 	create_dword	(x=0X54B3E8);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_38(void) {
-        auto x;
-#define id x
-
 	make_array	(0X54B3EC,	0X4);
 	create_dword	(0X54B3F0);
 	make_array	(0X54B3F0,	0XF);
@@ -210743,6 +210914,15 @@ static Bytes_38(void) {
 	make_array	(0X5547C8,	0X4);
 	create_dword	(0X5547D8);
 	make_array	(0X5547D8,	0X6);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_39(void) {
+        auto x;
+#define id x
+
 	create_dword	(0X5547F0);
 	make_array	(0X5547F0,	0X2);
 	create_dword	(x=0X5547F8);
@@ -211186,15 +211366,6 @@ static Bytes_38(void) {
 	make_array	(0X5554A4,	0X9);
 	create_dword	(0X5554C8);
 	make_array	(0X5554C8,	0X3);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_39(void) {
-        auto x;
-#define id x
-
 	create_dword	(x=0X5554D4);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -214827,6 +214998,15 @@ static Bytes_39(void) {
 	make_array	(0X55B7A4,	0X5);
 	create_strlit	(0X55B7B8,	0XB);
 	set_name	(0X55B7B8,	"aFtsjulanar");
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_40(void) {
+        auto x;
+#define id x
+
 	create_dword	(0X55B7C4);
 	make_array	(0X55B7C4,	0X5);
 	create_strlit	(0X55B7D8,	0X9);
@@ -215154,15 +215334,6 @@ static Bytes_39(void) {
 	make_array	(0X55C0A8,	0X4);
 	create_strlit	(0X55C0B8,	0XF);
 	set_name	(0X55C0B8,	"aPfdragonslayer");
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_40(void) {
-        auto x;
-#define id x
-
 	create_dword	(0X55C0C8);
 	make_array	(0X55C0C8,	0X4);
 	create_strlit	(0X55C0D8,	0X10);
@@ -218147,7 +218318,9 @@ static Bytes_40(void) {
 	create_byte	(0X566518);
 	make_array	(0X566519,	0X3);
 	create_dword	(0X56651C);
+	set_cmt	(0X566520,	"0x18 byte object built by sub_41B670",	0);
 	create_dword	(0X566520);
+	set_name	(0X566520,	"g_sys_566520");
 	make_array	(0X566524,	0X4);
 	create_dword	(0X566528);
 	create_dword	(0X56652C);
@@ -218155,7 +218328,9 @@ static Bytes_40(void) {
 	create_dword	(0X566534);
 	create_dword	(0X566538);
 	create_dword	(0X56653C);
+	set_cmt	(0X566540,	"0x50 byte object built by sub_41D060, QGGame+0x88; room loader resets its fields on every room change",	0);
 	create_dword	(0X566540);
+	set_name	(0X566540,	"g_sys_566540");
 	make_array	(0X566544,	0X4);
 	create_dword	(0X566548);
 	create_byte	(0X56654C);
@@ -218295,8 +218470,10 @@ static Bytes_40(void) {
 	create_dword	(0X566B14);
 	create_dword	(0X566B18);
 	create_dword	(0X566B1C);
+	set_cmt	(0X566B20,	"Class heap for QGEffect objects (also used by the room loader to preload effect resources)",	0);
 	create_dword	(0X566B20);
 	make_array	(0X566B20,	0X7);
+	set_name	(0X566B20,	"g_heap_QGEffect");
 	create_dword	(0X566B3C);
 	create_byte	(0X566B40);
 	make_array	(0X566B41,	0X3);
@@ -218358,7 +218535,9 @@ static Bytes_40(void) {
 	create_dword	(0X566C1C);
 	create_dword	(0X566C20);
 	create_dword	(0X566C24);
+	set_cmt	(0X566C28,	"0x24 byte object built by sub_44D240; +0x10 is a list head that the room loader appends preloaded QGEffect resources to; QGGame+0x70 (?)",	0);
 	create_dword	(0X566C28);
+	set_name	(0X566C28,	"g_resMgr");
 	create_dword	(0X566C2C);
 	create_dword	(0X566C30);
 	create_dword	(0X566C34);
@@ -218380,11 +218559,11 @@ static Bytes_40(void) {
 	make_array	(0X566C7C,	0X4);
 	create_dword	(0X566C80);
 	create_dword	(0X566C84);
-	set_cmt	(0X566C88,	"Heap for QGFileInfo records",	0);
+	set_cmt	(0X566C88,	"Class heap",	0);
 	set_cmt	(0X566C88,	"Heap for QGFileInfo records",	1);
 	create_dword	(0X566C88);
 	make_array	(0X566C88,	0X7);
-	set_name	(0X566C88,	"g_heapQGFileInfo");
+	set_name	(0X566C88,	"g_heap_QGFileInfo");
 	create_byte	(0X566CA4);
 	make_array	(0X566CA5,	0X3);
 	create_dword	(0X566CA8);
@@ -218393,8 +218572,10 @@ static Bytes_40(void) {
 	create_dword	(0X566CB4);
 	create_dword	(0X566CB8);
 	make_array	(0X566CBC,	0X4);
+	set_cmt	(0X566CC0,	"Class heap",	0);
 	create_dword	(0X566CC0);
 	make_array	(0X566CC0,	0X7);
+	set_name	(0X566CC0,	"g_heap_QGGraphic");
 	create_byte	(0X566CDC);
 	make_array	(0X566CDD,	0X3);
 	create_dword	(0X566CE0);
@@ -218429,7 +218610,9 @@ static Bytes_40(void) {
 	create_dword	(0X566DD8);
 	create_dword	(0X566DDC);
 	make_array	(0X566DDC,	0X9);
+	set_cmt	(0X566E00,	"0x188 byte object built by sub_4655E0",	0);
 	create_dword	(0X566E00);
+	set_name	(0X566E00,	"g_sys_566E00");
 	make_array	(0X566E04,	0X4);
 	create_dword	(0X566E08);
 	create_dword	(0X566E0C);
@@ -218575,10 +218758,14 @@ static Bytes_40(void) {
 	create_dword	(0X56703C);
 	create_dword	(0X567040);
 	create_dword	(0X567044);
+	set_cmt	(0X567048,	"Class heap",	0);
 	create_dword	(0X567048);
 	make_array	(0X567048,	0X8);
+	set_name	(0X567048,	"g_heap_QGPage");
+	set_cmt	(0X567068,	"Class heap",	0);
 	create_dword	(0X567068);
 	make_array	(0X567068,	0X8);
+	set_name	(0X567068,	"g_heap_QGElement");
 	create_dword	(0X567088);
 	create_dword	(0X56708C);
 	create_dword	(0X567090);
@@ -218777,20 +218964,26 @@ static Bytes_40(void) {
 	create_dword	(0X56738C);
 	create_byte	(0X567390);
 	make_array	(0X567391,	0X3);
+	set_cmt	(0X567394,	"0xCB8 byte object built by sub_46F180, QGGame+0x5C (role unknown)",	0);
 	create_dword	(0X567394);
+	set_name	(0X567394,	"g_sys_567394");
 	create_dword	(0X567398);
 	create_dword	(0X56739C);
 	create_dword	(0X5673A0);
 	create_dword	(0X5673A4);
 	create_dword	(0X5673A8);
 	make_array	(0X5673AC,	0X4);
+	set_cmt	(0X5673B0,	"Class heap",	0);
 	create_dword	(0X5673B0);
 	make_array	(0X5673B0,	0XA);
+	set_name	(0X5673B0,	"g_heap_QGInventoryItem");
 	create_dword	(0X5673D8);
 	make_array	(0X5673D8,	0X31E);
 	create_byte	(0X568050);
 	make_array	(0X568051,	0X3);
+	set_cmt	(0X568054,	"0x30 byte object built by sub_474750 (near QGInventoryItem code), QGGame+0x60 (inventory?)",	0);
 	create_dword	(0X568054);
+	set_name	(0X568054,	"g_sys_568054");
 	create_dword	(0X568058);
 	create_dword	(0X56805C);
 	create_dword	(0X568060);
@@ -218802,7 +218995,9 @@ static Bytes_40(void) {
 	create_dword	(0X56807C);
 	create_dword	(0X568080);
 	create_dword	(0X568084);
+	set_cmt	(0X568088,	"The engine interface object handed to every room DLL's Constructor(). Class QGGame, created in QGApp_Run (0x6A8 bytes, ctor QGGame_ctor)",	0);
 	create_dword	(0X568088);
+	set_name	(0X568088,	"g_game");
 	make_array	(0X56808C,	0X4);
 	set_cmt	(0X568090,	"Main 'TheHeap' allocator object",	0);
 	set_cmt	(0X568090,	"Main 'TheHeap' allocator object",	1);
@@ -218811,8 +219006,12 @@ static Bytes_40(void) {
 	create_dword	(0X568094);
 	make_array	(0X568094,	0X6);
 	create_dword	(0X5680AC);
+	set_cmt	(0X5680B0,	"0x1020 byte object built by sub_485A50 (regions / path finding / entry points), QGGame+0x84",	0);
 	create_dword	(0X5680B0);
+	set_name	(0X5680B0,	"g_navMgr");
+	set_cmt	(0X5680B4,	"0x18 byte object; QGApp_Run calls QG_PlayMovie on it (?), QGGame+0x78",	0);
 	create_dword	(0X5680B4);
+	set_name	(0X5680B4,	"g_moviePlayer");
 	create_dword	(0X5680B8);
 	make_array	(0X5680BC,	0X4);
 	create_dword	(0X5680C0);
@@ -218822,7 +219021,9 @@ static Bytes_40(void) {
 	create_dword	(0X5680DC);
 	make_array	(0X5680DC,	0XF7);
 	create_dword	(0X5684B8);
+	set_cmt	(0X5684BC,	"0xE4 byte object built by sub_493D50, QGGame+0x64",	0);
 	create_dword	(0X5684BC);
+	set_name	(0X5684BC,	"g_sys_5684BC");
 	create_dword	(0X5684C0);
 	make_array	(0X5684C0,	0X2);
 	create_dword	(0X5684C8);
@@ -218881,12 +219082,18 @@ static Bytes_40(void) {
 	create_dword	(0X568794);
 	create_dword	(0X568798);
 	create_dword	(0X56879C);
+	set_cmt	(0X5687A0,	"0x1810 byte object built by sub_49FCF0 (37 virtual slots), QGGame+0x6C",	0);
 	create_dword	(0X5687A0);
+	set_name	(0X5687A0,	"g_sys_5687A0");
+	set_cmt	(0X5687A4,	"QGConfig (0xE0 bytes, QGConfig_ctor), QGGame+0x58",	0);
 	create_dword	(0X5687A4);
+	set_name	(0X5687A4,	"g_config");
 	create_dword	(0X5687A8);
 	make_array	(0X5687AC,	0X4);
+	set_cmt	(0X5687B0,	"Class heap (0x3C byte QGScript objects, ctor sub_4B7030)",	0);
 	create_dword	(0X5687B0);
 	make_array	(0X5687B0,	0X7);
+	set_name	(0X5687B0,	"g_heap_QGScript");
 	create_byte	(0X5687CC);
 	make_array	(0X5687CD,	0X3);
 	MakeStruct	(0X5687D0,	"_RTL_CRITICAL_SECTION");
@@ -218894,12 +219101,16 @@ static Bytes_40(void) {
 	MakeStruct	(0X5687E8,	"_RTL_CRITICAL_SECTION");
 	create_dword	(0X568800);
 	create_dword	(0X568804);
+	set_cmt	(0X568808,	"Class heap for sound objects (G2)",	0);
 	create_dword	(0X568808);
 	make_array	(0X568808,	0X7);
+	set_name	(0X568808,	"g_heap_Sound");
 	create_byte	(0X568824);
 	make_array	(0X568825,	0X3);
 	create_dword	(0X568828);
+	set_cmt	(0X56882C,	"0x80 byte object built by sub_4C1370 (sound, G2) (?), QGGame+0x74",	0);
 	create_dword	(0X56882C);
+	set_name	(0X56882C,	"g_soundMgr");
 	create_dword	(0X568830);
 	make_array	(0X568830,	0X2);
 	create_dword	(0X568838);
@@ -218942,10 +219153,14 @@ static Bytes_40(void) {
 	create_byte	(0X568F58);
 	make_array	(0X568F59,	0X3);
 	create_dword	(0X568F5C);
+	set_cmt	(0X568F60,	"0x458 byte object built by sub_4CCC80, QGGame+0x68",	0);
 	create_dword	(0X568F60);
+	set_name	(0X568F60,	"g_sys_568F60");
 	make_array	(0X568F64,	0X4);
+	set_cmt	(0X568F68,	"Class heap",	0);
 	create_dword	(0X568F68);
 	make_array	(0X568F68,	0X7);
+	set_name	(0X568F68,	"g_heap_QGTimer");
 	create_byte	(0X568F84);
 	make_array	(0X568F85,	0X3);
 	create_dword	(0X568F88);
@@ -218955,23 +219170,35 @@ static Bytes_40(void) {
 	make_array	(0X568F9A,	0X2);
 	create_dword	(0X568F9C);
 	make_array	(0X568F9C,	0X7F);
+	set_cmt	(0X569198,	"0x18 byte object (unknown_libname_2 ctor)",	0);
 	create_dword	(0X569198);
+	set_name	(0X569198,	"g_sys_569198");
 	create_dword	(0X56919C);
 	create_dword	(0X5691A0);
 	create_dword	(0X5691A4);
+	set_cmt	(0X5691A8,	"Class heap",	0);
 	create_dword	(0X5691A8);
 	make_array	(0X5691A8,	0X7);
+	set_name	(0X5691A8,	"g_heap_QGMessageTree");
 	create_byte	(0X5691C4);
 	make_array	(0X5691C5,	0X3);
+	set_cmt	(0X5691C8,	"0x1F44 byte object built by sub_4D64F0",	0);
 	create_dword	(0X5691C8);
+	set_name	(0X5691C8,	"g_sys_5691C8");
 	make_array	(0X5691CC,	0X4);
+	set_cmt	(0X5691D0,	"Class heap",	0);
 	create_dword	(0X5691D0);
 	make_array	(0X5691D0,	0X8);
+	set_name	(0X5691D0,	"g_heap_QGFreeModel");
+	set_cmt	(0X5691F0,	"Class heap",	0);
 	create_dword	(0X5691F0);
 	make_array	(0X5691F0,	0X7);
+	set_name	(0X5691F0,	"g_heap_QG2DObject");
 	create_byte	(0X56920C);
 	make_array	(0X56920D,	0X3);
+	set_cmt	(0X569210,	"0x640 byte object built by sub_4D7B70, cached at QGGame+0x7C. Probably QGWorldMgr (adjacent to string 'QGWorldMgr::CreateObject')",	0);
 	create_dword	(0X569210);
+	set_name	(0X569210,	"g_worldMgr");
 	make_array	(0X569214,	0X4);
 	create_word	(0X569218);
 	make_array	(0X56921A,	0X2);
@@ -218981,7 +219208,9 @@ static Bytes_40(void) {
 	make_array	(0X56941A,	0X2);
 	create_dword	(0X56941C);
 	make_array	(0X56941C,	0X7F);
+	set_cmt	(0X569618,	"built by sub_4DED10(0x40000)",	0);
 	create_dword	(0X569618);
+	set_name	(0X569618,	"g_sys_569618");
 	create_dword	(0X56961C);
 	create_dword	(0X569620);
 	create_dword	(0X569624);
@@ -219096,6 +219325,15 @@ static Bytes_40(void) {
 	set_name	(0X56A000,	"__IMPORT_DESCRIPTOR_KERNEL32");
 	set_cmt	(0X56A004,	"Time stamp",	0);
 	create_dword	(0X56A004);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_41(void) {
+        auto x;
+#define id x
+
 	set_cmt	(0X56A008,	"Forwarder Chain",	0);
 	create_dword	(0X56A008);
 	set_cmt	(0X56A00C,	"DLL Name",	0);
@@ -219450,15 +219688,6 @@ static Bytes_40(void) {
 	create_dword	(x=0X56A1D8);
 	op_offset		(x,	0,	0X12,	BADADDR,	0X400000,	0);
 	op_offset		(x,	128,	0X12,	BADADDR,	0X400000,	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_41(void) {
-        auto x;
-#define id x
-
 	create_dword	(x=0X56A1DC);
 	op_offset		(x,	0,	0X12,	BADADDR,	0X400000,	0);
 	op_offset		(x,	128,	0X12,	BADADDR,	0X400000,	0);
@@ -222983,6 +223212,7 @@ static Functions_0(void) {
 	set_frame_size(0X441290, 0X5C, 0, 0X4);
 	add_func    (0X4415C0,0X44171B);
 	set_func_flags(0X4415C0,0x5400);
+	set_func_cmt(0X4415C0,	"QGEffect(resourceId)", 0);
 	set_frame_size(0X4415C0, 0X30, 0, 0X4);
 	add_func    (0X441750,0X4417BA);
 	set_func_flags(0X441750,0x5400);
@@ -223804,18 +224034,23 @@ static Functions_1(void) {
 	set_frame_size(0X456C10, 0X20, 0, 0X4);
 	add_func    (0X456DE0,0X456EB3);
 	set_func_flags(0X456DE0,0x5400);
+	set_func_cmt(0X456DE0,	"slot +0x184: stores args into QGGame+0x28, +0x69C, +0x30; QGRoom_ctor calls it with (0,0,0,0)", 0);
 	set_frame_size(0X456DE0, 0X34, 0, 0X10);
 	add_func    (0X456EC0,0X456EE8);
 	set_func_flags(0X456EC0,0x5400);
+	set_func_cmt(0X456EC0,	"slot 98 (+0x188) Impl args=1 heap=- subs=-", 0);
 	set_frame_size(0X456EC0, 0X4, 0, 0X4);
 	add_func    (0X456EF0,0X456F1A);
 	set_func_flags(0X456EF0,0x5400);
+	set_func_cmt(0X456EF0,	"slot 99 (+0x18C) Fwd_sys_569198 args=0 heap=- subs=g_sys_569198", 0);
 	set_frame_size(0X456EF0, 0, 0, 0);
 	add_func    (0X456F20,0X456F4B);
 	set_func_flags(0X456F20,0x5400);
+	set_func_cmt(0X456F20,	"slot 100 (+0x190) Impl args=2 heap=- subs=-", 0);
 	set_frame_size(0X456F20, 0, 0, 0X8);
 	add_func    (0X456F50,0X456FCB);
 	set_func_flags(0X456F50,0x5400);
+	set_func_cmt(0X456F50,	"slot 58 (+0xE8) Impl args=1 heap=- subs=g_sys_568054", 0);
 	set_frame_size(0X456F50, 0X10, 0, 0X4);
 	add_func    (0X456FD0,0X456FD5);
 	set_func_flags(0X456FD0,0x5480);
@@ -223841,6 +224076,7 @@ static Functions_1(void) {
 	set_frame_size(0X458550, 0, 0, 0);
 	add_func    (0X4585B0,0X4585F0);
 	set_func_flags(0X4585B0,0x5400);
+	set_func_cmt(0X4585B0,	"slot 20 (+0x50) Impl args=1 heap=- subs=-", 0);
 	set_frame_size(0X4585B0, 0X14, 0, 0X4);
 	add_func    (0X4585F0,0X45990F);
 	set_func_flags(0X4585F0,0x5c10);
@@ -224927,6 +225163,7 @@ static Functions_1(void) {
 	set_frame_size(0X47A160, 0X2C, 0, 0X4);
 	add_func    (0X47A240,0X47A243);
 	set_func_flags(0X47A240,0x5440);
+	set_func_cmt(0X47A240,	"slot 19 (+0x4C) Nop args=1 heap=- subs=-", 0);
 	set_frame_size(0X47A240, 0, 0, 0X4);
 	add_func    (0X47A250,0X47A28A);
 	set_func_flags(0X47A250,0x5400);
@@ -224951,6 +225188,7 @@ static Functions_1(void) {
 	set_frame_size(0X47AF50, 0, 0, 0);
 	add_func    (0X47B010,0X47B0DF);
 	set_func_flags(0X47B010,0x5400);
+	set_func_cmt(0X47B010,	"Sets vtable QGGame_vtbl and caches the subsystem singletons at +0x54..+0x88 (see docs/room_api.md)", 0);
 	set_frame_size(0X47B010, 0, 0, 0);
 	add_func    (0X47B0E0,0X47B0F4);
 	set_func_flags(0X47B0E0,0x5400);
@@ -224960,134 +225198,183 @@ static Functions_1(void) {
 	set_frame_size(0X47B100, 0, 0, 0);
 	add_func    (0X47B120,0X47B154);
 	set_func_flags(0X47B120,0x5400);
+	set_func_cmt(0X47B120,	"slot +0x04 FindObject(id): worldMgr lookup by object id (room cleanup does obj = FindObject(id); delete obj). 149 uses in 31 room DLLs", 0);
 	set_frame_size(0X47B120, 0, 0, 0X4);
+	add_func    (0X47B160,0X47B175);
+	set_func_flags(0X47B160,0x5400);
+	set_func_cmt(0X47B160,	"slot 0 (+0x0) Impl args=2 heap=- subs=-", 0);
+	set_frame_size(0X47B160, 0, 0, 0X8);
+	define_local_var(0X47B160, 0X47B175, "[bp+0X4]", "pExceptionObject");
 	add_func    (0X47B180,0X47B3C4);
 	set_func_flags(0X47B180,0x5400);
+	set_func_cmt(0X47B180,	"slot 2 (+0x8) Impl args=1 heap=- subs=-", 0);
 	set_frame_size(0X47B180, 0X54, 0, 0X4);
 	add_func    (0X47B3D0,0X47B46E);
 	set_func_flags(0X47B3D0,0x5400);
+	set_func_cmt(0X47B3D0,	"slot 3 (+0xC) NewQGEffect args=3 heap=QGEffect subs=g_resMgr", 0);
 	set_frame_size(0X47B3D0, 0X14, 0, 0XC);
 	add_func    (0X47B470,0X47B50E);
 	set_func_flags(0X47B470,0x5400);
+	set_func_cmt(0X47B470,	"slot 4 (+0x10) NewQGEffect args=3 heap=QGEffect subs=g_resMgr", 0);
 	set_frame_size(0X47B470, 0X14, 0, 0XC);
 	add_func    (0X47B510,0X47B57A);
 	set_func_flags(0X47B510,0x5400);
+	set_func_cmt(0X47B510,	"slot 5 (+0x14) NewQGGraphic args=1 heap=QGGraphic subs=-", 0);
 	set_frame_size(0X47B510, 0X10, 0, 0X4);
 	add_func    (0X47B580,0X47B5D6);
 	set_func_flags(0X47B580,0x5400);
+	set_func_cmt(0X47B580,	"slot 6 (+0x18) Impl args=1 heap=- subs=-", 0);
 	set_frame_size(0X47B580, 0X4, 0, 0X4);
 	add_func    (0X47B5E0,0X47B602);
 	set_func_flags(0X47B5E0,0x5400);
+	set_func_cmt(0X47B5E0,	"slot +0x1C GetEntryPoint(entry, pos*, orient*, region*) -> sub_48AFE0 on g_navMgr ('entry point' strings). 88 uses / 19 DLLs", 0);
 	set_frame_size(0X47B5E0, 0, 0, 0X10);
 	add_func    (0X47B610,0X47B638);
 	set_func_flags(0X47B610,0x5400);
+	set_func_cmt(0X47B610,	"slot +0x20 EnableRegion(index): nav region table at g_navMgr+0x54 (stride 0x48, count at +0x50); sets flags bit0, clears 0x1000", 0);
 	set_frame_size(0X47B610, 0, 0, 0X4);
 	add_func    (0X47B640,0X47B662);
 	set_func_flags(0X47B640,0x5400);
+	set_func_cmt(0X47B640,	"slot +0x24 DisableRegion(index): clears flag bits 0x1001", 0);
 	set_frame_size(0X47B640, 0, 0, 0X4);
 	add_func    (0X47B670,0X47B694);
 	set_func_flags(0X47B670,0x5400);
+	set_func_cmt(0X47B670,	"slot +0x28 SetRegionFlag(index): sets flag 0x1000", 0);
 	set_frame_size(0X47B670, 0, 0, 0X4);
 	add_func    (0X47B6A0,0X47B706);
 	set_func_flags(0X47B6A0,0x5400);
+	set_func_cmt(0X47B6A0,	"slot +0x2C NewScript(arg): allocates a 0x3C byte QGScript from g_heap_QGScript, ctor sub_4B7030. Most used slot (289 uses / 27 DLLs)", 0);
 	set_frame_size(0X47B6A0, 0X10, 0, 0X4);
 	add_func    (0X47B710,0X47B77E);
 	set_func_flags(0X47B710,0x5400);
+	set_func_cmt(0X47B710,	"slot 12 (+0x30) NewQGScript args=2 heap=QGScript subs=-", 0);
 	set_frame_size(0X47B710, 0X10, 0, 0X8);
 	add_func    (0X47B780,0X47B7EE);
 	set_func_flags(0X47B780,0x5400);
+	set_func_cmt(0X47B780,	"slot 13 (+0x34) NewQGScript args=2 heap=QGScript subs=-", 0);
 	set_frame_size(0X47B780, 0X10, 0, 0X8);
 	add_func    (0X47B7F0,0X47B830);
 	set_func_flags(0X47B7F0,0x5400);
+	set_func_cmt(0X47B7F0,	"slot 14 (+0x38) Fwd_app args=2 heap=- subs=g_app", 0);
 	set_frame_size(0X47B7F0, 0, 0, 0X8);
 	add_func    (0X47B830,0X47B83F);
 	set_func_flags(0X47B830,0x5400);
+	set_func_cmt(0X47B830,	"slot 15 (+0x3C) Fwd_sys_566540 args=1 heap=- subs=g_sys_566540", 0);
 	set_frame_size(0X47B830, 0, 0, 0X4);
 	add_func    (0X47B840,0X47B853);
 	set_func_flags(0X47B840,0x5400);
+	set_func_cmt(0X47B840,	"slot 17 (+0x44) Fwd_sys_566540 args=1 heap=- subs=g_sys_566540", 0);
 	set_frame_size(0X47B840, 0, 0, 0X4);
 	add_func    (0X47B860,0X47B87C);
 	set_func_flags(0X47B860,0x5400);
+	set_func_cmt(0X47B860,	"slot 16 (+0x40) Fwd_sys_566540 args=3 heap=- subs=g_sys_566540", 0);
 	set_frame_size(0X47B860, 0, 0, 0XC);
 	add_func    (0X47B880,0X47B8ED);
 	set_func_flags(0X47B880,0x5400);
+	set_func_cmt(0X47B880,	"slot 44 (+0xB0) NewObj args=2 heap=- subs=-", 0);
 	set_frame_size(0X47B880, 0X1C, 0, 0X8);
 	add_func    (0X47B8F0,0X47B956);
 	set_func_flags(0X47B8F0,0x5400);
+	set_func_cmt(0X47B8F0,	"slot 21 (+0x54) NewQGPage args=1 heap=QGPage subs=-", 0);
 	set_frame_size(0X47B8F0, 0X10, 0, 0X4);
 	add_func    (0X47B960,0X47B972);
 	set_func_flags(0X47B960,0x5400);
+	set_func_cmt(0X47B960,	"slot 22 (+0x58) Impl args=1 heap=- subs=-", 0);
 	set_frame_size(0X47B960, 0, 0, 0X4);
 	add_func    (0X47B980,0X47B988);
 	set_func_flags(0X47B980,0x5400);
+	set_func_cmt(0X47B980,	"slot 23 (+0x5C) Impl args=0 heap=- subs=-", 0);
 	set_frame_size(0X47B980, 0, 0, 0);
 	add_func    (0X47B990,0X47B9A0);
 	set_func_flags(0X47B990,0x5400);
+	set_func_cmt(0X47B990,	"slot 24 (+0x60) Impl args=1 heap=- subs=-", 0);
 	set_frame_size(0X47B990, 0, 0, 0X4);
 	add_func    (0X47B9A0,0X47B9A8);
 	set_func_flags(0X47B9A0,0x1400);
+	set_func_cmt(0X47B9A0,	"slot 25 (+0x64) Impl args=0 heap=- subs=-", 0);
 	add_func    (0X47B9B0,0X47BA10);
 	set_func_flags(0X47B9B0,0x5400);
+	set_func_cmt(0X47B9B0,	"slot 26 (+0x68) NewQGPage args=0 heap=QGPage subs=-", 0);
 	set_frame_size(0X47B9B0, 0X10, 0, 0);
 	add_func    (0X47BA10,0X47BA7E);
 	set_func_flags(0X47BA10,0x5400);
+	set_func_cmt(0X47BA10,	"slot 27 (+0x6C) NewQGPage args=1 heap=QGPage subs=-", 0);
 	set_frame_size(0X47BA10, 0X14, 0, 0X4);
 	add_func    (0X47BA80,0X47BAE0);
 	set_func_flags(0X47BA80,0x5400);
+	set_func_cmt(0X47BA80,	"slot 29 (+0x74) NewQGPage args=0 heap=QGPage subs=-", 0);
 	set_frame_size(0X47BA80, 0X10, 0, 0);
 	add_func    (0X47BAE0,0X47BB50);
 	set_func_flags(0X47BAE0,0x5400);
+	set_func_cmt(0X47BAE0,	"slot 28 (+0x70) NewQGPage args=2 heap=QGPage subs=-", 0);
 	set_frame_size(0X47BAE0, 0X10, 0, 0X8);
 	add_func    (0X47BB50,0X47BBB0);
 	set_func_flags(0X47BB50,0x5400);
+	set_func_cmt(0X47BB50,	"slot 30 (+0x78) NewQGPage args=0 heap=QGPage subs=-", 0);
 	set_frame_size(0X47BB50, 0X10, 0, 0);
 	add_func    (0X47BBB0,0X47BC10);
 	set_func_flags(0X47BBB0,0x5400);
+	set_func_cmt(0X47BBB0,	"slot 31 (+0x7C) NewQGPage args=0 heap=QGPage subs=-", 0);
 	set_frame_size(0X47BBB0, 0X10, 0, 0);
 	add_func    (0X47BC10,0X47BC78);
 	set_func_flags(0X47BC10,0x5400);
+	set_func_cmt(0X47BC10,	"slot 32 (+0x80) NewObj args=2 heap=- subs=-", 0);
 	set_frame_size(0X47BC10, 0X10, 0, 0X8);
 	add_func    (0X47BC80,0X47BCE9);
 	set_func_flags(0X47BC80,0x5400);
+	set_func_cmt(0X47BC80,	"slot 33 (+0x84) NewQGPage args=1 heap=QGPage subs=-", 0);
 	set_frame_size(0X47BC80, 0X10, 0, 0X4);
 	add_func    (0X47BCF0,0X47BD6A);
 	set_func_flags(0X47BCF0,0x5400);
+	set_func_cmt(0X47BCF0,	"slot 34 (+0x88) NewQGElement args=4 heap=QGElement subs=-", 0);
 	set_frame_size(0X47BCF0, 0X10, 0, 0X10);
 	add_func    (0X47BD70,0X47BDDB);
 	set_func_flags(0X47BD70,0x5400);
+	set_func_cmt(0X47BD70,	"slot 35 (+0x8C) NewQGElement args=2 heap=QGElement subs=-", 0);
 	set_frame_size(0X47BD70, 0X10, 0, 0X8);
 	add_func    (0X47BDE0,0X47BE5D);
 	set_func_flags(0X47BDE0,0x5400);
+	set_func_cmt(0X47BDE0,	"slot 36 (+0x90) NewQGElement args=5 heap=QGElement subs=-", 0);
 	set_frame_size(0X47BDE0, 0X10, 0, 0X14);
 	add_func    (0X47BE60,0X47BEDD);
 	set_func_flags(0X47BE60,0x5400);
+	set_func_cmt(0X47BE60,	"slot 37 (+0x94) NewQGElement args=5 heap=QGElement subs=-", 0);
 	set_frame_size(0X47BE60, 0X10, 0, 0X14);
 	add_func    (0X47BEE0,0X47BF5D);
 	set_func_flags(0X47BEE0,0x5400);
+	set_func_cmt(0X47BEE0,	"slot 38 (+0x98) NewQGElement args=5 heap=QGElement subs=-", 0);
 	set_frame_size(0X47BEE0, 0X10, 0, 0X14);
 	add_func    (0X47BF60,0X47BFDD);
 	set_func_flags(0X47BF60,0x5400);
+	set_func_cmt(0X47BF60,	"slot 39 (+0x9C) NewQGElement args=5 heap=QGElement subs=-", 0);
 	set_frame_size(0X47BF60, 0X10, 0, 0X14);
 	add_func    (0X47BFE0,0X47C058);
 	set_func_flags(0X47BFE0,0x5400);
+	set_func_cmt(0X47BFE0,	"slot 40 (+0xA0) NewQGElement args=4 heap=QGElement subs=-", 0);
 	set_frame_size(0X47BFE0, 0X10, 0, 0X10);
 	add_func    (0X47C060,0X47C0D8);
 	set_func_flags(0X47C060,0x5400);
+	set_func_cmt(0X47C060,	"slot 41 (+0xA4) NewQGElement args=4 heap=QGElement subs=-", 0);
 	set_frame_size(0X47C060, 0X10, 0, 0X10);
 	add_func    (0X47C0E0,0X47C153);
 	set_func_flags(0X47C0E0,0x5400);
+	set_func_cmt(0X47C0E0,	"slot 42 (+0xA8) NewQGElement args=3 heap=QGElement subs=-", 0);
 	set_frame_size(0X47C0E0, 0X10, 0, 0XC);
 	add_func    (0X47C160,0X47C1D3);
 	set_func_flags(0X47C160,0x5400);
+	set_func_cmt(0X47C160,	"slot 43 (+0xAC) NewQGElement args=3 heap=QGElement subs=-", 0);
 	set_frame_size(0X47C160, 0X10, 0, 0XC);
 	add_func    (0X47C1E0,0X47C245);
 	set_func_flags(0X47C1E0,0x5400);
+	set_func_cmt(0X47C1E0,	"slot +0xB4 (?): new 0x28 byte object, ctor sub_4C0DC0(a, b) (sound-system class, 4Cxxxx)", 0);
 	set_frame_size(0X47C1E0, 0X10, 0, 0X8);
 	add_func    (0X47C250,0X47C260);
 	set_func_flags(0X47C250,0x5400);
+	set_func_cmt(0X47C250,	"slot +0xBC (?): sub_4C14D0(g_soundMgr, id) -> sound info (71 uses / 14 DLLs)", 0);
 	set_frame_size(0X47C250, 0, 0, 0X4);
 	add_func    (0X47C260,0X47C291);
 	set_func_flags(0X47C260,0x5400);
+	set_func_cmt(0X47C260,	"slot +0xB8 (?): sum of sound[ids[i]]->+0x14 for i<count via g_soundMgr (+0x74) sub_4C14D0", 0);
 	set_frame_size(0X47C260, 0XC, 0, 0X8);
 	add_func    (0X47C2A0,0X47C2BE);
 	set_func_flags(0X47C2A0,0x5400);
@@ -225097,81 +225384,107 @@ static Functions_1(void) {
 	set_frame_size(0X47C2C0, 0X2C, 0, 0X4);
 	add_func    (0X47C700,0X47CE54);
 	set_func_flags(0X47C700,0x5400);
+	set_func_cmt(0X47C700,	"slot +0xC0 (?): big (1876 bytes) setup of a screen/effect object stored in QGGame+0x24; rooms call it as (2, 1000, 1000) from Init", 0);
 	set_frame_size(0X47C700, 0X2C, 0, 0XC);
 	add_func    (0X47CE60,0X47CE9E);
 	set_func_flags(0X47CE60,0x5400);
+	set_func_cmt(0X47CE60,	"slot +0xC4 (?): tears down the object at QGGame+0x24 (called as (1000) from Init)", 0);
 	set_frame_size(0X47CE60, 0X4, 0, 0X4);
 	add_func    (0X47CEA0,0X47CEAF);
 	set_func_flags(0X47CEA0,0x5400);
+	set_func_cmt(0X47CEA0,	"slot 50 (+0xC8) Impl args=0 heap=- subs=-", 0);
 	set_frame_size(0X47CEA0, 0, 0, 0);
 	add_func    (0X47CEB0,0X47CF80);
 	set_func_flags(0X47CEB0,0x5400);
+	set_func_cmt(0X47CEB0,	"slot +0xD4: new object (sub_42E8A0), places it via g_navMgr entry point and adds it to the scene list (sub_49F5E0)", 0);
 	set_frame_size(0X47CEB0, 0X1C, 0, 0X10);
 	add_func    (0X47CF80,0X47D05E);
 	set_func_flags(0X47CF80,0x5400);
+	set_func_cmt(0X47CF80,	"slot +0xDC: new 0x620 byte QGCharacter-family object (ctor sub_42DFC0(id from g_worldMgr counter, arg)), copies a name to +0xC0, positions it at an entry point", 0);
 	set_frame_size(0X47CF80, 0X1C, 0, 0X10);
 	add_func    (0X47D060,0X47D178);
 	set_func_flags(0X47D060,0x5400);
+	set_func_cmt(0X47D060,	"slot +0xD8: character variant, id from g_worldMgr counter", 0);
 	set_frame_size(0X47D060, 0X18, 0, 0X14);
 	add_func    (0X47D180,0X47D1B4);
 	set_func_flags(0X47D180,0x5400);
+	set_func_cmt(0X47D180,	"slot 57 (+0xE4) Impl args=4 heap=- subs=-", 0);
 	set_frame_size(0X47D180, 0, 0, 0X10);
 	add_func    (0X47D1C0,0X47D1F9);
 	set_func_flags(0X47D1C0,0x5400);
+	set_func_cmt(0X47D1C0,	"slot 56 (+0xE0) Impl args=5 heap=- subs=-", 0);
 	set_frame_size(0X47D1C0, 0, 0, 0X14);
 	add_func    (0X47D200,0X47D21E);
 	set_func_flags(0X47D200,0x5400);
+	set_func_cmt(0X47D200,	"slot 59 (+0xEC) Fwd_sys_568054 args=0 heap=- subs=g_sys_568054", 0);
 	set_frame_size(0X47D200, 0, 0, 0);
 	add_func    (0X47D220,0X47D252);
 	set_func_flags(0X47D220,0x5400);
+	set_func_cmt(0X47D220,	"slot 60 (+0xF0) Fwd_sys_568054 args=1 heap=- subs=g_sys_568054", 0);
 	set_frame_size(0X47D220, 0X4, 0, 0X4);
 	add_func    (0X47D260,0X47D270);
 	set_func_flags(0X47D260,0x5400);
+	set_func_cmt(0X47D260,	"slot 61 (+0xF4) Impl args=1 heap=- subs=-", 0);
 	set_frame_size(0X47D260, 0, 0, 0X4);
 	add_func    (0X47D270,0X47D2A4);
 	set_func_flags(0X47D270,0x5400);
+	set_func_cmt(0X47D270,	"slot 63 (+0xFC) Impl args=4 heap=- subs=-", 0);
 	set_frame_size(0X47D270, 0, 0, 0X10);
 	add_func    (0X47D2B0,0X47D2FC);
 	set_func_flags(0X47D2B0,0x5400);
+	set_func_cmt(0X47D2B0,	"slot 62 (+0xF8) Impl args=6 heap=- subs=-", 0);
 	set_frame_size(0X47D2B0, 0X18, 0, 0X18);
 	add_func    (0X47D300,0X47D339);
 	set_func_flags(0X47D300,0x5400);
+	set_func_cmt(0X47D300,	"slot 64 (+0x100) Impl args=5 heap=- subs=-", 0);
 	set_frame_size(0X47D300, 0, 0, 0X14);
 	add_func    (0X47D340,0X47D37C);
 	set_func_flags(0X47D340,0x5400);
+	set_func_cmt(0X47D340,	"slot 65 (+0x104) Impl args=1 heap=- subs=-", 0);
 	set_frame_size(0X47D340, 0X4, 0, 0X4);
 	add_func    (0X47D380,0X47D3AA);
 	set_func_flags(0X47D380,0x5400);
+	set_func_cmt(0X47D380,	"slot 66 (+0x108) Impl args=2 heap=- subs=-", 0);
 	set_frame_size(0X47D380, 0, 0, 0X8);
 	add_func    (0X47D3B0,0X47D46B);
 	set_func_flags(0X47D3B0,0x5400);
+	set_func_cmt(0X47D3B0,	"slot 67 (+0x10C) NewQGFreeModel args=4 heap=QGFreeModel subs=g_navMgr", 0);
 	set_frame_size(0X47D3B0, 0X1C, 0, 0X10);
 	add_func    (0X47D470,0X47D4DF);
 	set_func_flags(0X47D470,0x5400);
+	set_func_cmt(0X47D470,	"slot 70 (+0x118) Impl args=4 heap=- subs=-", 0);
 	set_frame_size(0X47D470, 0X44, 0, 0X10);
 	add_func    (0X47D4E0,0X47D51D);
 	set_func_flags(0X47D4E0,0x5400);
+	set_func_cmt(0X47D4E0,	"slot 69 (+0x114) Impl args=5 heap=- subs=-", 0);
 	set_frame_size(0X47D4E0, 0X4, 0, 0X14);
 	add_func    (0X47D520,0X47D5EE);
 	set_func_flags(0X47D520,0x5400);
+	set_func_cmt(0X47D520,	"slot 68 (+0x110) NewObj args=4 heap=- subs=-", 0);
 	set_frame_size(0X47D520, 0X18, 0, 0X10);
 	add_func    (0X47D5F0,0X47D656);
 	set_func_flags(0X47D5F0,0x5400);
+	set_func_cmt(0X47D5F0,	"slot +0x11C NewMessageTree(id): QGMessageTree for a room's dialog (Room791.Init calls it with 791, 792, 199)", 0);
 	set_frame_size(0X47D5F0, 0X10, 0, 0X4);
 	add_func    (0X47D660,0X47D67C);
 	set_func_flags(0X47D660,0x5400);
+	set_func_cmt(0X47D660,	"slot 72 (+0x120) Impl args=0 heap=- subs=-", 0);
 	set_frame_size(0X47D660, 0X4, 0, 0);
 	add_func    (0X47D680,0X47D6A0);
 	set_func_flags(0X47D680,0x5400);
+	set_func_cmt(0X47D680,	"slot 73 (+0x124) Impl args=5 heap=- subs=-", 0);
 	set_frame_size(0X47D680, 0, 0, 0X14);
 	add_func    (0X47D6A0,0X47D736);
 	set_func_flags(0X47D6A0,0x5400);
+	set_func_cmt(0X47D6A0,	"slot 74 (+0x128) Impl args=5 heap=- subs=g_sys_567394", 0);
 	set_frame_size(0X47D6A0, 0X28, 0, 0X14);
 	add_func    (0X47D740,0X47D7D6);
 	set_func_flags(0X47D740,0x5400);
+	set_func_cmt(0X47D740,	"slot 75 (+0x12C) Impl args=5 heap=- subs=g_sys_567394", 0);
 	set_frame_size(0X47D740, 0X28, 0, 0X14);
 	add_func    (0X47D7E0,0X47DA64);
 	set_func_flags(0X47D7E0,0x5400);
+	set_func_cmt(0X47D7E0,	"slot 76 (+0x130) NewQGScript args=9 heap=QGScript subs=g_sys_567394/g_app/g_sys_569198", 0);
 	set_frame_size(0X47D7E0, 0X54, 0, 0X24);
 	add_func    (0X47DA70,0X47DAA5);
 	set_func_flags(0X47DA70,0x5400);
@@ -225181,6 +225494,7 @@ static Functions_1(void) {
 	set_frame_size(0X47DAB0, 0X20, 0, 0);
 	add_func    (0X47DBA0,0X47DBFE);
 	set_func_flags(0X47DBA0,0x5400);
+	set_func_cmt(0X47DBA0,	"slot +0x134 (?): (tree, noun, verb, cond, ...9 args) stores talker params in QGGame+0x3C..0x50 and plays the message (sub_47DC40 looks the line up in the QGMessageTree). 165 uses / 22 DLLs", 0);
 	set_frame_size(0X47DBA0, 0X4, 0, 0X24);
 	add_func    (0X47DC00,0X47DC3E);
 	set_func_flags(0X47DC00,0x5400);
@@ -225190,256 +225504,337 @@ static Functions_1(void) {
 	set_frame_size(0X47DC40, 0X64, 0, 0X14);
 	add_func    (0X47E270,0X47E325);
 	set_func_flags(0X47E270,0x5400);
+	set_func_cmt(0X47E270,	"slot 81 (+0x144) NewObj args=1 heap=- subs=-", 0);
 	set_frame_size(0X47E270, 0X810, 0, 0X4);
 	add_func    (0X47E330,0X47E3A8);
 	set_func_flags(0X47E330,0x5400);
+	set_func_cmt(0X47E330,	"slot 78 (+0x138) NewQGPage args=4 heap=QGPage subs=-", 0);
 	set_frame_size(0X47E330, 0X10, 0, 0X10);
 	add_func    (0X47E3B0,0X47E3CB);
 	set_func_flags(0X47E3B0,0x5400);
+	set_func_cmt(0X47E3B0,	"slot +0x13C: forwards to sub_43C590 ('Dialog page interrupted talker(s)')", 0);
 	set_frame_size(0X47E3B0, 0, 0, 0X10);
 	add_func    (0X47E3D0,0X47E3EC);
 	set_func_flags(0X47E3D0,0x5400);
+	set_func_cmt(0X47E3D0,	"slot 80 (+0x140) Fwd_sys_567394 args=1 heap=- subs=g_sys_567394", 0);
 	set_frame_size(0X47E3D0, 0X4, 0, 0X4);
 	add_func    (0X47E3F0,0X47E498);
 	set_func_flags(0X47E3F0,0x5400);
+	set_func_cmt(0X47E3F0,	"slot 82 (+0x148) Impl args=6 heap=- subs=-", 0);
 	set_frame_size(0X47E3F0, 0X3C, 0, 0X18);
 	add_func    (0X47E4A0,0X47E52D);
 	set_func_flags(0X47E4A0,0x5400);
+	set_func_cmt(0X47E4A0,	"slot 85 (+0x154) NewQGPage args=3 heap=QGPage subs=g_sys_567394", 0);
 	set_frame_size(0X47E4A0, 0X14, 0, 0XC);
 	add_func    (0X47E530,0X47E5C6);
 	set_func_flags(0X47E530,0x5400);
+	set_func_cmt(0X47E530,	"slot 84 (+0x150) NewQGPage args=6 heap=QGPage subs=g_sys_567394", 0);
 	set_frame_size(0X47E530, 0X14, 0, 0X18);
 	add_func    (0X47E5D0,0X47E678);
 	set_func_flags(0X47E5D0,0x5400);
+	set_func_cmt(0X47E5D0,	"slot 83 (+0x14C) NewQGPage args=7 heap=QGPage subs=g_sys_567394", 0);
 	set_frame_size(0X47E5D0, 0X14, 0, 0X1C);
 	add_func    (0X47E680,0X47E681);
 	set_func_flags(0X47E680,0x5440);
+	set_func_cmt(0X47E680,	"slot 111 (+0x1BC) Nop args=0 heap=- subs=-", 0);
 	set_frame_size(0X47E680, 0, 0, 0);
 	add_func    (0X47E690,0X47E6FB);
 	set_func_flags(0X47E690,0x5400);
+	set_func_cmt(0X47E690,	"slot 112 (+0x1C0) NewQGTimer args=2 heap=QGTimer subs=-", 0);
 	set_frame_size(0X47E690, 0X10, 0, 0X8);
 	add_func    (0X47E700,0X47E788);
 	set_func_flags(0X47E700,0x5400);
+	set_func_cmt(0X47E700,	"slot 113 (+0x1C4) NewObj args=9 heap=- subs=-", 0);
 	set_frame_size(0X47E700, 0X10, 0, 0X24);
 	add_func    (0X47E790,0X47E7AD);
 	set_func_flags(0X47E790,0x5400);
+	set_func_cmt(0X47E790,	"slot 114 (+0x1C8) Impl args=2 heap=- subs=-", 0);
 	set_frame_size(0X47E790, 0X4, 0, 0X8);
 	add_func    (0X47E7B0,0X47E7C0);
 	set_func_flags(0X47E7B0,0x5400);
+	set_func_cmt(0X47E7B0,	"slot 115 (+0x1CC) Impl args=1 heap=- subs=-", 0);
 	set_frame_size(0X47E7B0, 0, 0, 0X4);
 	add_func    (0X47E7C0,0X47E81B);
 	set_func_flags(0X47E7C0,0x5400);
+	set_func_cmt(0X47E7C0,	"slot 124 (+0x1F0) Impl args=1 heap=- subs=g_navMgr", 0);
 	set_frame_size(0X47E7C0, 0X24, 0, 0X4);
 	add_func    (0X47E820,0X47E89B);
 	set_func_flags(0X47E820,0x5400);
+	set_func_cmt(0X47E820,	"slot 116 (+0x1D0) Impl args=4 heap=- subs=-", 0);
 	set_frame_size(0X47E820, 0XC, 0, 0X10);
 	add_func    (0X47E8A0,0X47E923);
 	set_func_flags(0X47E8A0,0x5400);
+	set_func_cmt(0X47E8A0,	"slot 117 (+0x1D4) Impl args=4 heap=- subs=-", 0);
 	set_frame_size(0X47E8A0, 0X20, 0, 0X10);
 	add_func    (0X47E930,0X47EA11);
 	set_func_flags(0X47E930,0x5400);
+	set_func_cmt(0X47E930,	"slot 118 (+0x1D8) NewObj args=3 heap=- subs=g_sys_567394/g_sys_568054", 0);
 	set_frame_size(0X47E930, 0X30, 0, 0XC);
 	add_func    (0X47EA20,0X47EA3D);
 	set_func_flags(0X47EA20,0x5400);
+	set_func_cmt(0X47EA20,	"slot 119 (+0x1DC) Fwd_sys_568054 args=0 heap=- subs=g_sys_568054", 0);
 	set_frame_size(0X47EA20, 0, 0, 0);
 	add_func    (0X47EA40,0X47EA8A);
 	set_func_flags(0X47EA40,0x5400);
+	set_func_cmt(0X47EA40,	"slot 123 (+0x1EC) Impl args=2 heap=- subs=-", 0);
 	set_frame_size(0X47EA40, 0X28, 0, 0X8);
 	add_func    (0X47EA90,0X47EAAB);
 	set_func_flags(0X47EA90,0x5400);
+	set_func_cmt(0X47EA90,	"slot 122 (+0x1E8) Impl args=2 heap=- subs=-", 0);
 	set_frame_size(0X47EA90, 0, 0, 0X8);
 	add_func    (0X47EAB0,0X47EB5C);
 	set_func_flags(0X47EAB0,0x5400);
+	set_func_cmt(0X47EAB0,	"slot 121 (+0x1E4) Impl args=3 heap=- subs=-", 0);
 	set_frame_size(0X47EAB0, 0X40, 0, 0XC);
 	add_func    (0X47EB60,0X47EBF3);
 	set_func_flags(0X47EB60,0x5400);
+	set_func_cmt(0X47EB60,	"slot 120 (+0x1E0) Impl args=3 heap=- subs=-", 0);
 	set_frame_size(0X47EB60, 0X38, 0, 0XC);
 	add_func    (0X47EC00,0X47ED0A);
 	set_func_flags(0X47EC00,0x5400);
+	set_func_cmt(0X47EC00,	"slot 126 (+0x1F8) NewQGScript args=3 heap=QGScript/QGPage subs=g_app", 0);
 	set_frame_size(0X47EC00, 0X34, 0, 0XC);
 	add_func    (0X47ED10,0X47ED78);
 	set_func_flags(0X47ED10,0x5400);
+	set_func_cmt(0X47ED10,	"slot 125 (+0x1F4) NewQGPage args=3 heap=QGPage subs=g_app", 0);
 	set_frame_size(0X47ED10, 0X10, 0, 0XC);
 	add_func    (0X47ED80,0X47EDFF);
 	set_func_flags(0X47ED80,0x5400);
+	set_func_cmt(0X47ED80,	"slot 127 (+0x1FC) NewQGEffect args=1 heap=QGEffect subs=-", 0);
 	set_frame_size(0X47ED80, 0X14, 0, 0X4);
 	add_func    (0X47EE00,0X47EEAA);
 	set_func_flags(0X47EE00,0x5400);
-	SetType(0X47EE00, "int __stdcall sub_47EE00(double, double, double, double, int);");
+	SetType(0X47EE00, "int __stdcall QGGame_v200_NewQGEffect(double, double, double, double, int);");
+	set_func_cmt(0X47EE00,	"slot 128 (+0x200) NewQGEffect args=9 heap=QGEffect subs=-", 0);
 	set_frame_size(0X47EE00, 0X14, 0, 0X24);
 	add_func    (0X47EEB0,0X47EF3A);
 	set_func_flags(0X47EEB0,0x5400);
+	set_func_cmt(0X47EEB0,	"slot 129 (+0x204) Impl args=6 heap=- subs=g_navMgr/g_sys_5687A0", 0);
 	set_frame_size(0X47EEB0, 0X48, 0, 0X18);
 	add_func    (0X47EF40,0X47F000);
 	set_func_flags(0X47EF40,0x5400);
-	SetType(0X47EF40, "int __stdcall sub_47EF40(int, int, int, int, double, int, int, int, int);");
+	SetType(0X47EF40, "int __stdcall QGGame_v208_NewQGEffect(int, int, int, int, double, int, int, int, int);");
+	set_func_cmt(0X47EF40,	"slot 130 (+0x208) NewQGEffect args=10 heap=QGEffect subs=g_resMgr", 0);
 	set_frame_size(0X47EF40, 0X10, 0, 0X28);
 	add_func    (0X47F000,0X47F0A2);
 	set_func_flags(0X47F000,0x5400);
-	SetType(0X47F000, "int __stdcall sub_47F000(int, int, double);");
+	SetType(0X47F000, "int __stdcall QGGame_v20C_NewQGEffect(int, int, double);");
+	set_func_cmt(0X47F000,	"slot 131 (+0x20C) NewQGEffect args=4 heap=QGEffect subs=g_resMgr", 0);
 	set_frame_size(0X47F000, 0X10, 0, 0X10);
 	add_func    (0X47F0B0,0X47F14A);
 	set_func_flags(0X47F0B0,0x5400);
+	set_func_cmt(0X47F0B0,	"slot 132 (+0x210) NewQGEffect args=2 heap=QGEffect subs=g_resMgr", 0);
 	set_frame_size(0X47F0B0, 0X10, 0, 0X8);
 	add_func    (0X47F150,0X47F1E0);
 	set_func_flags(0X47F150,0x5400);
+	set_func_cmt(0X47F150,	"slot 133 (+0x214) NewQGEffect args=1 heap=QGEffect subs=g_resMgr", 0);
 	set_frame_size(0X47F150, 0X10, 0, 0X4);
 	add_func    (0X47F1E0,0X47F28D);
 	set_func_flags(0X47F1E0,0x5400);
+	set_func_cmt(0X47F1E0,	"slot 134 (+0x218) NewQGEffect args=2 heap=QGEffect subs=g_app/g_resMgr", 0);
 	set_frame_size(0X47F1E0, 0X10, 0, 0X8);
 	add_func    (0X47F290,0X47F32D);
 	set_func_flags(0X47F290,0x5400);
+	set_func_cmt(0X47F290,	"slot 135 (+0x21C) NewQGEffect args=3 heap=QGEffect subs=g_resMgr", 0);
 	set_frame_size(0X47F290, 0X10, 0, 0XC);
 	add_func    (0X47F330,0X47F3CD);
 	set_func_flags(0X47F330,0x5400);
+	set_func_cmt(0X47F330,	"slot 136 (+0x220) NewQGEffect args=3 heap=QGEffect subs=g_resMgr", 0);
 	set_frame_size(0X47F330, 0X10, 0, 0XC);
 	add_func    (0X47F3D0,0X47F490);
 	set_func_flags(0X47F3D0,0x5400);
+	set_func_cmt(0X47F3D0,	"slot 138 (+0x228) NewQGEffect args=10 heap=QGEffect subs=g_resMgr", 0);
 	set_frame_size(0X47F3D0, 0X10, 0, 0X28);
 	add_func    (0X47F490,0X47F550);
 	set_func_flags(0X47F490,0x5400);
+	set_func_cmt(0X47F490,	"slot 137 (+0x224) NewQGEffect args=10 heap=QGEffect subs=g_resMgr", 0);
 	set_frame_size(0X47F490, 0X10, 0, 0X28);
 	add_func    (0X47F550,0X47F5E9);
 	set_func_flags(0X47F550,0x5400);
+	set_func_cmt(0X47F550,	"slot 140 (+0x230) NewObj args=6 heap=- subs=g_app", 0);
 	set_frame_size(0X47F550, 0X14, 0, 0X18);
 	add_func    (0X47F5F0,0X47F6B3);
 	set_func_flags(0X47F5F0,0x5400);
+	set_func_cmt(0X47F5F0,	"slot 139 (+0x22C) NewObj args=8 heap=- subs=g_app", 0);
 	set_frame_size(0X47F5F0, 0X14, 0, 0X20);
 	add_func    (0X47F6C0,0X47F73A);
 	set_func_flags(0X47F6C0,0x5400);
+	set_func_cmt(0X47F6C0,	"slot 141 (+0x234) NewObj args=2 heap=- subs=g_app", 0);
 	set_frame_size(0X47F6C0, 0X14, 0, 0X8);
 	add_func    (0X47F740,0X47F757);
 	set_func_flags(0X47F740,0x5400);
+	set_func_cmt(0X47F740,	"slot 142 (+0x238) Impl args=2 heap=- subs=-", 0);
 	set_frame_size(0X47F740, 0, 0, 0X8);
 	add_func    (0X47F760,0X47F76B);
 	set_func_flags(0X47F760,0x5400);
+	set_func_cmt(0X47F760,	"slot 143 (+0x23C) Impl args=0 heap=- subs=-", 0);
 	set_frame_size(0X47F760, 0, 0, 0);
 	add_func    (0X47F770,0X47F77E);
 	set_func_flags(0X47F770,0x5400);
+	set_func_cmt(0X47F770,	"slot 144 (+0x240) Impl args=1 heap=- subs=-", 0);
 	set_frame_size(0X47F770, 0, 0, 0X4);
 	add_func    (0X47F780,0X47F795);
 	set_func_flags(0X47F780,0x5400);
+	set_func_cmt(0X47F780,	"slot 145 (+0x244) Impl args=1 heap=- subs=-", 0);
 	set_frame_size(0X47F780, 0, 0, 0X4);
 	add_func    (0X47F7A0,0X47F816);
 	set_func_flags(0X47F7A0,0x5400);
+	set_func_cmt(0X47F7A0,	"slot 146 (+0x248) NewQGPage args=1 heap=QGPage subs=g_sys_567394", 0);
 	set_frame_size(0X47F7A0, 0X14, 0, 0X4);
 	add_func    (0X47F820,0X47F886);
 	set_func_flags(0X47F820,0x5400);
+	set_func_cmt(0X47F820,	"slot 148 (+0x250) NewQGPage args=0 heap=QGPage subs=g_sys_567394", 0);
 	set_frame_size(0X47F820, 0X10, 0, 0);
 	add_func    (0X47F890,0X47F8AD);
 	set_func_flags(0X47F890,0x5400);
+	set_func_cmt(0X47F890,	"slot 108 (+0x1B0) Fwd_sys_569198 args=3 heap=- subs=g_sys_569198", 0);
 	set_frame_size(0X47F890, 0, 0, 0XC);
 	add_func    (0X47F8B0,0X47F8C8);
 	set_func_flags(0X47F8B0,0x5400);
+	set_func_cmt(0X47F8B0,	"slot 109 (+0x1B4) Fwd_sys_569198 args=2 heap=- subs=g_sys_569198", 0);
 	set_frame_size(0X47F8B0, 0, 0, 0X8);
 	add_func    (0X47F8D0,0X47F8E8);
 	set_func_flags(0X47F8D0,0x5400);
+	set_func_cmt(0X47F8D0,	"slot 110 (+0x1B8) Fwd_sys_569198 args=2 heap=- subs=g_sys_569198", 0);
 	set_frame_size(0X47F8D0, 0, 0, 0X8);
 	add_func    (0X47F8F0,0X47F97E);
 	set_func_flags(0X47F8F0,0x5400);
+	set_func_cmt(0X47F8F0,	"slot 161 (+0x284) NewObj args=10 heap=- subs=-", 0);
 	set_frame_size(0X47F8F0, 0X14, 0, 0X28);
 	add_func    (0X47F980,0X47F9D2);
 	set_func_flags(0X47F980,0x5400);
 	set_frame_size(0X47F980, 0X1C, 0, 0X4);
 	add_func    (0X47F9E0,0X47F9E4);
 	set_func_flags(0X47F9E0,0x5400);
+	set_func_cmt(0X47F9E0,	"slot 52 (+0xD0) Impl args=0 heap=- subs=-", 0);
 	set_frame_size(0X47F9E0, 0, 0, 0);
 	add_func    (0X47F9F0,0X47FA00);
 	set_func_flags(0X47F9F0,0x5400);
+	set_func_cmt(0X47F9F0,	"slot 86 (+0x158) Impl args=1 heap=- subs=-", 0);
 	set_frame_size(0X47F9F0, 0, 0, 0X4);
 	add_func    (0X47FA00,0X47FA1D);
 	set_func_flags(0X47FA00,0x5400);
+	set_func_cmt(0X47FA00,	"slot 87 (+0x15C) Fwd_sys_568F60 args=3 heap=- subs=g_sys_568F60", 0);
 	set_frame_size(0X47FA00, 0, 0, 0XC);
 	add_func    (0X47FA20,0X47FA35);
 	set_func_flags(0X47FA20,0x5400);
+	set_func_cmt(0X47FA20,	"slot 88 (+0x160) Impl args=2 heap=- subs=-", 0);
 	set_frame_size(0X47FA20, 0, 0, 0X8);
 	add_func    (0X47FA40,0X47FA5A);
 	set_func_flags(0X47FA40,0x5400);
+	set_func_cmt(0X47FA40,	"slot 89 (+0x164) Impl args=3 heap=- subs=-", 0);
 	set_frame_size(0X47FA40, 0, 0, 0XC);
 	add_func    (0X47FA60,0X47FA75);
 	set_func_flags(0X47FA60,0x5400);
+	set_func_cmt(0X47FA60,	"slot 91 (+0x16C) Impl args=2 heap=- subs=-", 0);
 	set_frame_size(0X47FA60, 0, 0, 0X8);
 	add_func    (0X47FA80,0X47FA9A);
 	set_func_flags(0X47FA80,0x5400);
+	set_func_cmt(0X47FA80,	"slot 90 (+0x168) Impl args=3 heap=- subs=-", 0);
 	set_frame_size(0X47FA80, 0, 0, 0XC);
 	add_func    (0X47FAA0,0X47FAB5);
 	set_func_flags(0X47FAA0,0x5400);
+	set_func_cmt(0X47FAA0,	"slot 92 (+0x170) Impl args=2 heap=- subs=-", 0);
 	set_frame_size(0X47FAA0, 0, 0, 0X8);
 	add_func    (0X47FAC0,0X47FAD0);
 	set_func_flags(0X47FAC0,0x5400);
+	set_func_cmt(0X47FAC0,	"slot 93 (+0x174) Impl args=1 heap=- subs=-", 0);
 	set_frame_size(0X47FAC0, 0, 0, 0X4);
 	add_func    (0X47FAD0,0X47FAEA);
 	set_func_flags(0X47FAD0,0x5400);
-	SetType(0X47FAD0, "int __stdcall sub_47FAD0(double, int);");
+	SetType(0X47FAD0, "int __stdcall QGGame_v178_Impl(double, int);");
+	set_func_cmt(0X47FAD0,	"slot 94 (+0x178) Impl args=3 heap=- subs=-", 0);
 	set_frame_size(0X47FAD0, 0, 0, 0XC);
 	add_func    (0X47FAF0,0X47FB0A);
 	set_func_flags(0X47FAF0,0x5400);
+	set_func_cmt(0X47FAF0,	"slot 96 (+0x180) Impl args=3 heap=- subs=-", 0);
 	set_frame_size(0X47FAF0, 0, 0, 0XC);
 	add_func    (0X47FB10,0X47FB2A);
 	set_func_flags(0X47FB10,0x5400);
+	set_func_cmt(0X47FB10,	"slot 95 (+0x17C) Impl args=3 heap=- subs=-", 0);
 	set_frame_size(0X47FB10, 0, 0, 0XC);
 	add_func    (0X47FB30,0X47FB84);
 	set_func_flags(0X47FB30,0x5400);
 	set_frame_size(0X47FB30, 0X1C, 0, 0);
 	add_func    (0X47FB90,0X47FBAA);
 	set_func_flags(0X47FB90,0x5400);
+	set_func_cmt(0X47FB90,	"slot 101 (+0x194) Impl args=3 heap=- subs=-", 0);
 	set_frame_size(0X47FB90, 0, 0, 0XC);
 	add_func    (0X47FBB0,0X47FBD5);
 	set_func_flags(0X47FBB0,0x5400);
+	set_func_cmt(0X47FBB0,	"slot 102 (+0x198) Impl args=6 heap=- subs=-", 0);
 	set_frame_size(0X47FBB0, 0, 0, 0X18);
 	add_func    (0X47FBE0,0X47FBF0);
 	set_func_flags(0X47FBE0,0x5400);
+	set_func_cmt(0X47FBE0,	"slot 103 (+0x19C) Impl args=1 heap=- subs=-", 0);
 	set_frame_size(0X47FBE0, 0, 0, 0X4);
 	add_func    (0X47FBF0,0X47FC21);
 	set_func_flags(0X47FBF0,0x5400);
+	set_func_cmt(0X47FBF0,	"slot 104 (+0x1A0) Impl args=3 heap=- subs=-", 0);
 	set_frame_size(0X47FBF0, 0XC, 0, 0XC);
 	add_func    (0X47FC30,0X47FC45);
 	set_func_flags(0X47FC30,0x5400);
+	set_func_cmt(0X47FC30,	"slot 105 (+0x1A4) Impl args=2 heap=- subs=-", 0);
 	set_frame_size(0X47FC30, 0, 0, 0X8);
 	add_func    (0X47FC50,0X47FC90);
 	set_func_flags(0X47FC50,0x5400);
+	set_func_cmt(0X47FC50,	"slot 106 (+0x1A8) Impl args=10 heap=- subs=-", 0);
 	set_frame_size(0X47FC50, 0XC, 0, 0X28);
 	add_func    (0X47FC90,0X47FCD0);
 	set_func_flags(0X47FC90,0x5400);
+	set_func_cmt(0X47FC90,	"slot 107 (+0x1AC) Impl args=10 heap=- subs=-", 0);
 	set_frame_size(0X47FC90, 0XC, 0, 0X28);
 	add_func    (0X47FCD0,0X47FCD5);
 	set_func_flags(0X47FCD0,0x5480);
+	set_func_cmt(0X47FCD0,	"slot 147 (+0x24C) Impl args=0 heap=- subs=-", 0);
 	set_frame_size(0X47FCD0, 0, 0, 0);
 	add_func    (0X47FCE0,0X47FCE5);
 	set_func_flags(0X47FCE0,0x5480);
+	set_func_cmt(0X47FCE0,	"slot 149 (+0x254) Impl args=0 heap=- subs=-", 0);
 	set_frame_size(0X47FCE0, 0, 0, 0);
 	add_func    (0X47FCF0,0X47FCF5);
 	set_func_flags(0X47FCF0,0x5480);
+	set_func_cmt(0X47FCF0,	"slot 150 (+0x258) Impl args=0 heap=- subs=-", 0);
 	set_frame_size(0X47FCF0, 0, 0, 0);
 	add_func    (0X47FD00,0X47FD1A);
 	set_func_flags(0X47FD00,0x5400);
+	set_func_cmt(0X47FD00,	"slot 151 (+0x25C) Impl args=3 heap=- subs=-", 0);
 	set_frame_size(0X47FD00, 0, 0, 0XC);
 	add_func    (0X47FD20,0X47FD25);
 	set_func_flags(0X47FD20,0x5480);
+	set_func_cmt(0X47FD20,	"slot 152 (+0x260) Impl args=0 heap=- subs=-", 0);
 	set_frame_size(0X47FD20, 0, 0, 0);
 	add_func    (0X47FD30,0X47FD35);
 	set_func_flags(0X47FD30,0x5480);
+	set_func_cmt(0X47FD30,	"slot 153 (+0x264) Impl args=0 heap=- subs=-", 0);
 	set_frame_size(0X47FD30, 0, 0, 0);
 	add_func    (0X47FD40,0X47FD50);
 	set_func_flags(0X47FD40,0x5400);
+	set_func_cmt(0X47FD40,	"slot 154 (+0x268) Impl args=1 heap=- subs=-", 0);
 	set_frame_size(0X47FD40, 0, 0, 0X4);
 	add_func    (0X47FD50,0X47FD60);
 	set_func_flags(0X47FD50,0x5400);
+	set_func_cmt(0X47FD50,	"slot 155 (+0x26C) Impl args=1 heap=- subs=-", 0);
 	set_frame_size(0X47FD50, 0, 0, 0X4);
 	add_func    (0X47FD60,0X47FD70);
 	set_func_flags(0X47FD60,0x5400);
+	set_func_cmt(0X47FD60,	"slot 156 (+0x270) Impl args=1 heap=- subs=-", 0);
 	set_frame_size(0X47FD60, 0, 0, 0X4);
 	add_func    (0X47FD70,0X47FD75);
 	set_func_flags(0X47FD70,0x5480);
+	set_func_cmt(0X47FD70,	"slot 157 (+0x274) Impl args=0 heap=- subs=-", 0);
 	set_frame_size(0X47FD70, 0, 0, 0);
 	add_func    (0X47FD80,0X47FD85);
 	set_func_flags(0X47FD80,0x5480);
+	set_func_cmt(0X47FD80,	"slot 158 (+0x278) Impl args=0 heap=- subs=-", 0);
 	set_frame_size(0X47FD80, 0, 0, 0);
 	add_func    (0X47FD90,0X47FDA0);
 	set_func_flags(0X47FD90,0x5400);
+	set_func_cmt(0X47FD90,	"slot 159 (+0x27C) Impl args=1 heap=- subs=-", 0);
 	set_frame_size(0X47FD90, 0, 0, 0X4);
 	add_func    (0X47FDA0,0X47FDB0);
 	set_func_flags(0X47FDA0,0x5400);
+	set_func_cmt(0X47FDA0,	"slot 160 (+0x280) Impl args=1 heap=- subs=-", 0);
 	set_frame_size(0X47FDA0, 0, 0, 0X4);
 	add_func    (0X47FDB0,0X47FE75);
 	set_func_flags(0X47FDB0,0x5400);
@@ -225772,6 +226167,10 @@ static Functions_1(void) {
 	add_func    (0X484A60,0X484AA7);
 	set_func_flags(0X484A60,0x5400);
 	set_frame_size(0X484A60, 0X4, 0, 0X24);
+}
+
+static Functions_2(void) {
+
 	add_func    (0X484AB0,0X484AF7);
 	set_func_flags(0X484AB0,0x5400);
 	set_frame_size(0X484AB0, 0X4, 0, 0X24);
@@ -226357,6 +226756,7 @@ static Functions_1(void) {
 	set_frame_size(0X49C180, 0X108, 0, 0X8);
 	add_func    (0X49C2E0,0X49C2E3);
 	set_func_flags(0X49C2E0,0x5440);
+	set_func_cmt(0X49C2E0,	"slot 18 (+0x48) Nop args=1 heap=- subs=-", 0);
 	set_frame_size(0X49C2E0, 0, 0, 0X4);
 	add_func    (0X49C3E0,0X49C3E1);
 	set_func_flags(0X49C3E0,0x5440);
@@ -226397,10 +226797,6 @@ static Functions_1(void) {
 	add_func    (0X49DC90,0X49DCFB);
 	set_func_flags(0X49DC90,0x5400);
 	set_frame_size(0X49DC90, 0X8, 0, 0X4);
-}
-
-static Functions_2(void) {
-
 	add_func    (0X49DD00,0X49E129);
 	set_func_flags(0X49DD00,0x5400);
 	set_frame_size(0X49DD00, 0X54, 0, 0);
@@ -226434,9 +226830,11 @@ static Functions_2(void) {
 	set_frame_size(0X49ED10, 0, 0, 0);
 	add_func    (0X49ED20,0X49F2AD);
 	set_func_flags(0X49ED20,0x5400);
+	set_func_cmt(0X49ED20,	"QGRoom(roomNumber, a, b) 0x68 byte object: loads the room DLL, sets g_game+0x690=room, calls Constructor(g_game), stores the returned room object at +0x14; vtable QGRoom_vtbl 0x50E370 (dtor calls roomObj->Cleanup = vtbl+0x0C)", 0);
 	set_frame_size(0X49ED20, 0X54, 0, 0XC);
 	add_func    (0X49F2B0,0X49F4B6);
 	set_func_flags(0X49F2B0,0x5400);
+	set_func_cmt(0X49F2B0,	"calls roomObj->vtbl[+0x0C] (Cleanup)", 0);
 	set_frame_size(0X49F2B0, 0X40, 0, 0);
 	add_func    (0X49F4C0,0X49F5D3);
 	set_func_flags(0X49F4C0,0x5400);
@@ -226458,6 +226856,7 @@ static Functions_2(void) {
 	set_frame_size(0X49F840, 0X8, 0, 0);
 	add_func    (0X49F870,0X49FAF4);
 	set_func_flags(0X49F870,0x5400);
+	set_func_cmt(0X49F870,	"allocates a QGRoom (0x68 bytes) and runs QGRoom_ctor", 0);
 	set_frame_size(0X49F870, 0X30, 0, 0XC);
 	add_func    (0X49FBE0,0X49FBEC);
 	set_func_flags(0X49FBE0,0x5444);
@@ -226467,6 +226866,9 @@ static Functions_2(void) {
 	set_func_flags(0X49FBF0,0x5444);
 	SetType(0X49FBF0, "void __thiscall Concurrency__details___AutoDeleter_Concurrency__details___TaskProcHandle_____AutoDeleter_Concurrency__details___TaskProcHandle_(void *);");
 	set_frame_size(0X49FBF0, 0, 0, 0);
+	add_func    (0X49FCB0,0X49FCE3);
+	set_func_flags(0X49FCB0,0x5400);
+	set_frame_size(0X49FCB0, 0X4, 0, 0X4);
 	add_func    (0X49FCF0,0X49FE18);
 	set_func_flags(0X49FCF0,0x5c10);
 	set_frame_size(0X49FCF0, 0X24, 4, 0);
@@ -228736,6 +229138,10 @@ static Functions_2(void) {
 	add_func    (0X4D6BF0,0X4D6C79);
 	set_func_flags(0X4D6BF0,0x5400);
 	set_frame_size(0X4D6BF0, 0X18, 0, 0);
+}
+
+static Functions_3(void) {
+
 	add_func    (0X4D6C80,0X4D6C99);
 	set_func_flags(0X4D6C80,0x5400);
 	set_frame_size(0X4D6C80, 0, 0, 0);
@@ -229358,10 +229764,6 @@ static Functions_2(void) {
 	set_func_cmt(0X4EB800,	"LoadLibrary QuickTime.qts (QuickTime for Windows dispatcher, _CallComponent...)", 1);
 	set_frame_size(0X4EB800, 0X10C, 0, 0);
 	define_local_var(0X4EB800, 0X4EB975, "[bp-0X104]", "Filename");
-}
-
-static Functions_3(void) {
-
 	add_func    (0X4EB980,0X4EBA7B);
 	set_func_flags(0X4EB980,0x5400);
 	set_frame_size(0X4EB980, 0X4, 0, 0);

@@ -1,8 +1,11 @@
 # Quest for Glory V: Dragon Fire – reverse engineering
 
-Goal: a standalone C codebase that can run the 1998 Sierra game, to become the basis of a ScummVM engine.
+Goal: a standalone C++ codebase that can run the 1998 Sierra game, to become the basis of a ScummVM engine.
+The code in `src/` so far is plain C99-style code (it also compiles as C++); new engine code will be C++
+(ScummVM style: C++11, no exceptions or RTTI in the final engine).
 QfG5 is a native Win32/C++ engine (not SCI); see [docs/architecture.md](docs/architecture.md) and
-[docs/formats.md](docs/formats.md) for what has been learned so far.
+[docs/formats.md](docs/formats.md) and [docs/room_api.md](docs/room_api.md) (how the room DLLs talk to the engine)
+for what has been learned so far.
 
 ## Layout
 

@@ -1,0 +1,111 @@
+# Room DLL ⇄ engine interface
+
+Every `WData\Rooms\RoomNNN.dll` exports one function:
+
+```c
+RoomObject *__cdecl Constructor(QGGame *game);     // game == QfG5.exe global g_game (0x568088)
+```
+
+Both directions of the contract go through vtables, so a port has to provide (a) a `QGGame` object whose vtable the
+room code can call, and (b) the calling sequence the engine uses on the returned room object. Header:
+[`src/qfg5_game_api.h`](../src/qfg5_game_api.h) (generated, see "Tools" below). Raw tables: `game_vtable.tsv`,
+`room_slot_usage.tsv`, `room_field_usage.tsv`, `room_vtables.tsv`.
+
+Calling convention for both vtables is MSVC `__thiscall`: `this` in ECX, arguments on the stack, callee pops.
+
+## Engine → room: the room object  (**verified in all 65 DLLs**)
+
+`Constructor` allocates the room object with the DLL's own heap (60 B – 1.6 KB; it differs per room), the object's
+first dword is its vtable (14 slots), the second dword is the saved `QGGame *`. The DLL also keeps the engine pointer
+in a global. The engine stores the returned pointer in `QGRoom+0x14` (`QGRoom_ctor`, 0x49ED20) and the current `QGRoom`
+is at `g_app+0xBC`.
+
+| Offset | Meaning | In how many DLLs |
+|---|---|---|
+| +0x00 | scalar deleting destructor | all |
+| +0x04 | `GetObjectIds(int **table, int *bytes)`: returns `this+8` and `0xA0` – a 40-entry array of object ids | all (22-byte stub, identical) |
+| +0x08 | `Init()` – builds the room (message trees, characters, scripts, regions) | all |
+| +0x0C | `Cleanup()` – `~QGRoom` calls it; destroys the 40 tracked objects via `game->FindObject(id)` | all |
+| +0x10, +0x14, +0x18, +0x1C | optional hooks (empty stubs in most rooms) | partly |
+| +0x20 | `OnEvent(type, data)` – engine caller `sub_4CB810` passes type `0x0F` | all |
+| +0x24 | optional hook, 2 args (called from `sub_460FB0`) | partly |
+| +0x28 … +0x34 | always empty | none |
+
+`docs/room_vtables.tsv` has the per-DLL pattern (`R` = method body, `.` = empty stub).
+
+Room `Init()` as seen in Room791 (sub_100017F0): `game->vtbl[0xC4](1000)`, `game->vtbl[0xC0](2,1000,1000)`, reads a
+value from `game->config+0xD0` (0�100 thresholds at 25/50/75, so a percentage; difficulty?), then `game->vtbl[0x11C](791)`, `(792)`, `(199)` to load message trees
+and stores the results in globals. Objects the room creates are tracked by id in its 40-slot table.
+
+## Room → engine: the QGGame object (**vtable layout verified; slot semantics partly guessed**)
+
+`g_game` is a 0x6A8 byte object created in `QGApp_Run` by `QGGame_ctor` (0x47B010), vtable `QGGame_vtbl` (0x50D718,
+162 slots, 0x000–0x284). Its constructor copies pointers to the other engine singletons into the object:
+
+| Field | Source global | What (confidence) |
+|---|---|---|
+| +0x54 | `g_app` | the QGApp (window, DirectX, `+0xBC` current QGRoom, `+0x144`…) |
+| +0x58 | `g_config` | QGConfig (config / difficulty values, e.g. `+0xD0`) |
+| +0x5C | `g_sys_567394` | 0xCB8-byte object, 13 virtual slots – the target of `Say`-style slots |
+| +0x60 | `g_sys_568054` | 0x30-byte object (near `QGInventoryItem` code – inventory?) |
+| +0x64 | `g_sys_5684BC` | 0xE4 bytes |
+| +0x68 | `g_sys_568F60` | 0x458 bytes |
+| +0x6C | `g_sys_5687A0` | 0x1810 bytes, 37 virtual slots |
+| +0x70 | `g_resMgr` | 0x24 bytes; resource/effect list head (+0x10) |
+| +0x74 | `g_soundMgr` (?) | 0x80 bytes (sound, `4Cxxxx`) |
+| +0x78 | `g_moviePlayer` (?) | `QG_PlayMovie` is called on it |
+| +0x7C | `g_worldMgr` | 0x640 bytes (`QGWorldMgr`) |
+| +0x84 | `g_navMgr` | 0x1020 bytes: regions, entry points, path finding |
+| +0x88 | `g_sys_566540` | 0x50 bytes, reset on every room change |
+| +0x80 | *(set later)* | the most used field after the vptr (242 accesses, 31 DLLs); assigned in `sub_4305C0` from an object created via `g_app+0x144`. Probably the hero. |
+| +0x24 | *(set later)* | object created by slot +0xC0 and destroyed by +0xC4 (transition/effect?) |
+| +0x690 | | current room number |
+
+### The vtable is mostly factories
+
+Of the 162 slots (`docs/game_vtable.tsv`): 15 allocate a `QGPage` (UI/dialog pages), 10 a `QGElement` (UI widgets),
+13 a `QGEffect`, 5 a `QGScript`, one each `QGGraphic`, `QGFreeModel`, `QGMessageTree`, `QGTimer`; 15 `operator_new`
+factories (characters, sounds, …); 17 thin forwarders into `g_navMgr` / other singletons; the rest are implementations.
+The room code therefore never allocates engine objects itself – it asks `game->vtbl[slot](…)` and gets an object
+whose own vtable it then calls (the object slots `+0x2C, +0x40, +0x44, +0x48` etc. are visible in the survey under the
+`E+nn` paths in `ida_engine_uses.py` output).
+
+Rooms call **64** of the 162 slots. The ones that matter most (`room_slot_usage.tsv`, 65 DLLs, 11 of which the survey
+could not follow, so counts are lower bounds):
+
+| Slot | Name (confidence) | Calls | DLLs | Notes |
+|---|---|---|---|---|
+| +0x02C | `NewScript(arg)` (verified) | 296 | 28 | 0x3C-byte `QGScript` from `g_heap_QGScript` |
+| +0x134 | `Say(tree, noun, verb, cond, …)` (guess) | 169 | 23 | 9 args; looks the line up in a `QGMessageTree` and plays it |
+| +0x004 | `FindObject(id)` (verified) | 149 | 31 | world manager lookup by object id |
+| +0x01C | `GetEntryPoint(entry, pos*, orient*, region*)` (verified) | 99 | 20 | nav manager |
+| +0x0BC / +0x0B4 | `GetSound(id)` / `NewSound(a,b)` (guess) | 71 / 69 | 14 / 20 | sound manager |
+| +0x11C | `NewMessageTree(id)` (verified) | 62 | 26 | `Init` loads trees for room id and neighbours |
+| +0x0C0 / +0x0C4 | `StartTransition(a,b,c)` / `EndTransition(ms)` (guess) | 61 / 30 | 22 | |
+| +0x0DC, +0x0D4, +0x0D8 | `NewCharacter…` (verified creation, naming guess) | 38/25/24 | 7/12/12 | 0x620-byte character objects |
+| +0x13C | `RunDialogPage` (verified forwarder) | 34 | 13 | → `sub_43C590` ("Dialog page interrupted talker(s)") |
+| +0x184 | `SetRoomContext(a,b,c,d)` | 21 | 21 | called with zeros from `QGRoom_ctor` |
+| +0x020 / +0x024 / +0x028 | `EnableRegion / DisableRegion / SetRegionFlag(index)` (verified) | 27 / 11 / 22 | | `g_navMgr` region table: stride 0x48 at +0x54, count at +0x50 |
+
+Resource ids are `roomNumber*1000 + n` (see `QGRoom_ctor`, which preloads `QGEffect(200088…)` for room 200).
+
+## What this means for the port
+
+* The engine object and ~64 slots (plus the objects those slots return) must be implemented to run *any* room.
+* Because rooms are native code, they cannot be loaded as-is into ScummVM; the realistic plan is to translate each
+  room DLL to C++ against the same `QGGame` API (the natural shape is an abstract `QGGame` class with these virtuals
+  and a `Room` base class with the 14-slot interface above) (which can be stubbed first and checked against the DLLs with a
+  trace harness).
+* The next effort should be: (1) identify the object classes returned by the top slots (`QGScript`,
+  `QGMessageTree`, character) and their vtable slots; (2) the same survey for the `E+0x80` object (hero?),
+  `E+0x54` (`g_app`) and `E+0x6C`; (3) decode the SPK payloads these objects load.
+
+## Tools
+
+* `tools/ida_engine_uses.py` (per room DLL): follows the engine pointer and writes `eu_<dll>.tsv`
+* `tools/ida_room_vtable.py` (per room DLL): vtable of the returned room object → `rv_<dll>.tsv`
+* `tools/aggregate_room_survey.py <dir>`: writes `docs/room_*.tsv`
+* `tools/ida_gen_vtable_ann.py`: classifies the QGGame vtable → `annotations/21_game_vtable.tsv`, `docs/game_vtable.tsv`
+* `tools/gen_game_api.py`: writes `src/qfg5_game_api.h`
+* Running a DLL survey: copy a DLL to its own empty directory and run
+  `idat -A -c -S"…\tools\ida_engine_uses.py" RoomNNN.dll` with `QFG5_OUT` set (65 DLLs ≈ 5 min with 6 in parallel).

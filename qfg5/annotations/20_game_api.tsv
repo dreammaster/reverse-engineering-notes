@@ -1,0 +1,34 @@
+# addr	name	decl	comment
+566B20	g_heap_QGEffect	-	Class heap for QGEffect objects (also used by the room loader to preload effect resources)
+566C88	g_heap_QGFileInfo	-	Class heap
+566CC0	g_heap_QGGraphic	-	Class heap
+567048	g_heap_QGPage	-	Class heap
+567068	g_heap_QGElement	-	Class heap
+5673B0	g_heap_QGInventoryItem	-	Class heap
+5687B0	g_heap_QGScript	-	Class heap (0x3C byte QGScript objects, ctor sub_4B7030)
+568808	g_heap_Sound	-	Class heap for sound objects (G2)
+568F68	g_heap_QGTimer	-	Class heap
+5691A8	g_heap_QGMessageTree	-	Class heap
+5691D0	g_heap_QGFreeModel	-	Class heap
+5691F0	g_heap_QG2DObject	-	Class heap
+568088	g_game	-	The engine interface object handed to every room DLL's Constructor(). Class QGGame, created in QGApp_Run (0x6A8 bytes, ctor QGGame_ctor)
+47B010	QGGame_ctor	-	Sets vtable QGGame_vtbl and caches the subsystem singletons at +0x54..+0x88 (see docs/room_api.md)
+50D718	QGGame_vtbl	-	162 slots; most are factories (alloc from class heap + construct) or thin forwarders to a subsystem
+569210	g_worldMgr	-	0x640 byte object built by sub_4D7B70, cached at QGGame+0x7C. Probably QGWorldMgr (adjacent to string 'QGWorldMgr::CreateObject')
+5687A4	g_config	-	QGConfig (0xE0 bytes, QGConfig_ctor), QGGame+0x58
+5680B0	g_navMgr	-	0x1020 byte object built by sub_485A50 (regions / path finding / entry points), QGGame+0x84
+5680B4	g_moviePlayer	-	0x18 byte object; QGApp_Run calls QG_PlayMovie on it (?), QGGame+0x78
+56882C	g_soundMgr	-	0x80 byte object built by sub_4C1370 (sound, G2) (?), QGGame+0x74
+567394	g_sys_567394	-	0xCB8 byte object built by sub_46F180, QGGame+0x5C (role unknown)
+568054	g_sys_568054	-	0x30 byte object built by sub_474750 (near QGInventoryItem code), QGGame+0x60 (inventory?)
+5684BC	g_sys_5684BC	-	0xE4 byte object built by sub_493D50, QGGame+0x64
+568F60	g_sys_568F60	-	0x458 byte object built by sub_4CCC80, QGGame+0x68
+5687A0	g_sys_5687A0	-	0x1810 byte object built by sub_49FCF0 (37 virtual slots), QGGame+0x6C
+566C28	g_resMgr	-	0x24 byte object built by sub_44D240; +0x10 is a list head that the room loader appends preloaded QGEffect resources to; QGGame+0x70 (?)
+566540	g_sys_566540	-	0x50 byte object built by sub_41D060, QGGame+0x88; room loader resets its fields on every room change
+566E00	g_sys_566E00	-	0x188 byte object built by sub_4655E0
+566520	g_sys_566520	-	0x18 byte object built by sub_41B670
+5691C8	g_sys_5691C8	-	0x1F44 byte object built by sub_4D64F0
+569198	g_sys_569198	-	0x18 byte object (unknown_libname_2 ctor)
+569618	g_sys_569618	-	built by sub_4DED10(0x40000)
+4415C0	QGEffect_ctor	-	QGEffect(resourceId)
