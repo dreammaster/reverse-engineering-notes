@@ -257,6 +257,9 @@ for s in sorted(used):
         decls.append("static const Var<uint16_t> %s_hi(0x%X);" % (s, ea + 2))
 open(os.path.join(out_dir, "symbols.inc"), "w").write(NL.join(decls) + NL)
 
+# seg098 (resident code area) is named by the code that addresses the line buffer of the commset text; its data is in the data segment seg157 (see src/gateway/image.cpp)
+SEG_FIXES = {"seg098": 0x7099}
+segments.update(SEG_FIXES)
 segs = sorted(set(re.findall(r"\bSEG\((\w+)\)", alltext)))
 open(os.path.join(out_dir, "segments.inc"), "w").write(NL.join("#define SEG_%s 0x%X" % (s, segments[s]) for s in segs if s in segments) + NL)
 

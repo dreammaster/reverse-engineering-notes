@@ -40,7 +40,44 @@ bool loadImage(const Common::Bytes &d) {
 	g_mem[0xD1323] = 0x6D;
 	g_mem[0xD1324] = 0xA0;
 	g_mem[0xD1325] = 0x6D;
-	g_sp = 0x8000;     // top of the emulated stack segment (0xE0000..0xE7FFF), the heap follows at 0xE8000
+	// More of the same: the words in the data segment that name the data segment of an overlay point into the resident code area (paragraphs 0x4643..0x4D8F), not to the data.
+	// The data of an overlay (class UNK in the disassembly) is the segment that follows the code segment of the functions using the word (confirmed by the tables found
+	// at 0xB0464 (D1876), 0xB13B0 (D187C) and 0x6DA00 (D1322)); a segment before them is used when the next one is code. The tables are in the order of the words.
+	static const struct { uint32_t at; uint16 paragraph; } kDataSegments[] = {
+	{0xD11AE, 0x5E6F},
+	{0xD135C, 0x7099},
+	{0xD13A0, 0x7099},
+	{0xD13B8, 0x73D6},
+	{0xD1412, 0x7567},
+	{0xD1472, 0x7853},
+	{0xD14B0, 0x7A9E},
+	{0xD1524, 0x859F},
+	{0xD1542, 0x859F},
+	{0xD1584, 0x88B8},
+	{0xD1598, 0x89FD},
+	{0xD15EC, 0x8D80},
+	{0xD161C, 0x93C8},
+	{0xD167A, 0x973B},
+	{0xD169C, 0x992A},
+	{0xD1700, 0x9ECD},
+	{0xD1746, 0xA1FF},
+	{0xD1776, 0xA38A},
+	{0xD181C, 0xAB07},
+	{0xD1876, 0xB035},
+	{0xD187C, 0xB13B},
+	{0xD18E6, 0xB501},
+	{0xD1918, 0xB6F1},
+	{0xD194E, 0xB91E},
+	{0xD1970, 0xBA7C},
+	{0xD1980, 0xBD3F},
+	{0xD19F4, 0xBE32},
+	{0xD1A88, 0xC690}
+	};
+	for (size_t i = 0; i < sizeof kDataSegments / sizeof kDataSegments[0]; i++) {
+		g_mem[kDataSegments[i].at] = (byte)(kDataSegments[i].paragraph & 0xFF);
+		g_mem[kDataSegments[i].at + 1] = (byte)(kDataSegments[i].paragraph >> 8);
+	}
+	g_sp = 0x8000;   // top of the emulated stack segment (0xE0000..0xE7FFF), the heap follows at 0xE8000
 	return true;
 }
 

@@ -444,6 +444,9 @@ static intptr_t host_get_message(const intptr_t *a, int n) {
 	static uint32_t cacheAt = 0;
 	const uint32_t base = 0x109000, size = 0x6000;
 	std::string s = textOf(v);
+	static const bool dbg = getenv("GW_MSGDBG") != 0;
+	if (dbg)
+		fprintf(stderr, "[msg] %04X len %d: %.60s\n", (unsigned)(v & 0xFFFF), (int)s.size(), s.c_str());
 	if (cacheAt + s.size() + 1 > size)
 		cacheAt = 0;
 	::memcpy(&g_mem[base + cacheAt], s.c_str(), s.size() + 1);

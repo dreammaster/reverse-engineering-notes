@@ -646,6 +646,9 @@ static intptr_t nextKey(bool remove, bool blocking) {
 	if (!blocking && !remove && ++g_idlePolls < kGap)
 		return 0;
 	uint16_t k = g_keys[g_keyPos];
+	static const bool kdbg = getenv("GW_KEYDBG") != 0;
+	if (kdbg && remove)
+		fprintf(stderr, "[key] %04X at %u of %u\n", (unsigned)k, (unsigned)g_keyPos, (unsigned)g_keys.size());
 	if (remove) {
 		g_keyPos++;
 		g_idlePolls = 0;
