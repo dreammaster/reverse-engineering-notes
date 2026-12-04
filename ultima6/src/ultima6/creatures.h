@@ -106,6 +106,7 @@ private:
 	void turn(int actor, int px, int py);
 	void turnInner(int actor, int px, int py);
 	void assault(int actor, int px, int py);
+	void berserk(int actor, int px, int py);
 	void wander(int actor, int px, int py);
 	void work(int actor);
 	int workApproach(int actor);

@@ -1075,49 +1075,65 @@ void Creatures::turnInner(int actor, int px, int py) {
 		vineGrow(actor, dir);
 		return;
 	}
-	if (wt == 0x0E) { // wt_immobile: five moves passed (its blows at enemies in reach are not done)
+	// wt_immobile (2F2DE, 0xE): one that is on a side tries sixteen squares of the 9 x 9 about it, chosen at random (two numbers, 0-8 each, for each), and strikes the first on which stands
+	// somebody it may attack (attackable_actor_at) who is on a side, not its own (10 moves); otherwise five moves pass
+	if (wt == 0x0E) {
+		int sides = _world.game == GameId::Ultima6 ? a.status[actor] & 0x60 : 0; // (the spin-offs' own tables do not say this)
+		if (sides) {
+			for (int i = 0; i < 16; ++i) {
+				int tx = (int)(_rng.next() % 9) + o.x - 4;
+				int ty = (int)(_rng.next() % 9) + o.y - 4;
+				int foe = _combat.targetAt(actor, tx, ty);
+				if (foe < 0 || (a.status[foe] & 0x60) == sides || !(a.status[foe] & 0x60))
+					continue;
+				_combat.attack(actor, foe);
+				_world.spendMoves(actor, 10);
+				return;
+			}
+		}
 		_world.spendMoves(actor, 5);
 		return;
 	}
-	// wt_combat_retreat (2EEC2, worktypes 7, 9, 0x13, 0x9A): too far from the leader (more than 7) it stops; otherwise it keeps away from the nearest other actor (the point
-	// opposite to it) when that one is within 8 squares (worktype 7) or 3 (the others), fighting back when cornered (except 9 and 0x9A), or wanders; a retreating (7) creature
-	// recovers a hit point one turn in four and returns to its combat worktype once it has a quarter of its hit points
+	// wt_combat_retreat (2EEC2, worktypes 7, 9, 0x13, 0x9A): more than 7 squares from the party (square_distance) its moves are gone; with no target (wt_0x99) it wanders (and no more is
+	// done); with a target within 8 squares in both directions (worktype 7) or 3 (the others) it steps to the point opposite to it, and if that step fails (the moves it cost are given back)
+	// it fights as wt_combat_assault does, except worktypes 9 and 0x9A; further off, one on the party's side (status bits 0x60 = 0x40) goes to the party's centre (except worktypes 9 and 0x9A),
+	// the others wander. A retreating creature (7) then, one turn in four, recovers a hit point and, once it has a quarter of its hit points, returns to the worktype it had (12f1)
 	if (wt == 7 || wt == 9 || wt == 0x13 || wt == 0x9A) {
 		if (std::max(std::abs((int)o.x - px), std::abs((int)o.y - py)) > 7) {
-			a.worktype[actor] = 0;
+			a.moves[actor] = 0;
 			return;
 		}
 		int foe = pickTarget(actor);
 		if (foe < 0) {
-			if (_rng.next() % 8 == 0)
-				stepDir(actor, (_rng.next() % 4) * 2);
-			else
-				_world.spendMoves(actor, 5);
-		} else {
-			const World::Obj &t = _world.objects[_world.actorObject(foe)];
-			int dx = (int)t.x - (int)o.x, dy = (int)t.y - (int)o.y, range = wt == 7 ? 8 : 3;
-			if (std::abs(dx) < range && std::abs(dy) < range) {
-				if (!stepToward(actor, o.x - dx, o.y - dy) && wt != 9 && wt != 0x9A && std::max(std::abs(dx), std::abs(dy)) <= 1) {
-					_combat.attack(actor, foe);
-					_world.spendMoves(actor, 10);
-				}
-			} else if ((a.status[actor] & 0x60) == 0x40 && wt != 9 && wt != 0x9A) {
-				stepToward(actor, px, py);
-			} else {
-				_world.spendMoves(actor, 5);
-			}
+			wander(actor, px, py);
+			return;
 		}
-		if (wt == 7 && _rng.next() % 4 == 0) {
+		const World::Obj &t = _world.objects[_world.actorObject(foe)];
+		int dx = (int)t.x - (int)o.x, dy = (int)t.y - (int)o.y, range = wt == 7 ? 8 : 3;
+		if (std::abs(dx) < range && std::abs(dy) < range) {
+			uint8_t saved = a.moves[actor];
+			if (!stepToward(actor, o.x - dx, o.y - dy)) {
+				a.moves[actor] = saved;
+				if (a.worktype[actor] != 0x9A && a.worktype[actor] != 9)
+					assault(actor, px, py);
+			}
+		} else if ((a.status[actor] & 0x60) == 0x40 && wt != 9 && wt != 0x9A) {
+			stepToward(actor, _f.partyX, _f.partyY);
+		} else {
+			wander(actor, px, py);
+		}
+		if (a.worktype[actor] == 7 && _rng.next() % 4 == 0) {
 			int most = std::max(1, std::min(255, a.level[actor] * 30));
 			if (most > a.hp[actor])
 				++a.hp[actor];
 			if (a.hp[actor] * 4 / most > 0)
-				a.worktype[actor] = a.unknown12f1[actor] ? a.unknown12f1[actor] : 8;
+				a.worktype[actor] = a.unknown12f1[actor];
 		}
 		return;
 	}
-	// wt_combat_like (2F06F, 0xA) and wt_combat_unfriendly (2F1A7, 0xB): with a party member less than three squares away in both directions the actor comes towards the party
-	// (like) or, half the time, fights (unfriendly); otherwise half of the turns are a walk towards a spot ten squares off along a random axis and half five passed moves
+	// wt_combat_like (2F06F, 0xA) and wt_combat_unfriendly (2F1A7, 0xB): with a party member less than three squares away in both directions, one turn in two (like: it steps to the
+	// party's centre) or one in eight (unfriendly: it takes worktype 8 for good and fights as wt_combat_assault does) it acts; otherwise half the turns are five passed moves and half a walk
+	// towards a spot ten squares off, along an axis and in a direction chosen by chance
 	if (wt == 0x0A || wt == 0x0B) {
 		bool near = false;
 		for (int m = 0; m < a.partySize; ++m) {
@@ -1125,26 +1141,28 @@ void Creatures::turnInner(int actor, int px, int py) {
 			if (mk >= 0 && std::abs((int)_world.objects[mk].x - (int)o.x) < 3 && std::abs((int)_world.objects[mk].y - (int)o.y) < 3)
 				near = true;
 		}
-		if (near && _rng.next() % 2 == 0) {
+		if (near && _rng.next() % (wt == 0x0A ? 2 : 8) == 0) {
 			if (wt == 0x0A) {
-				stepToward(actor, px, py);
-				return;
-			}
-			wt = 8; // unfriendly: wt_combat_assault
-		} else {
-			if (_rng.next() % 2) {
-				int tx = o.x, ty = o.y;
-				int off = _rng.next() % 2 ? 10 : -10;
-				if (_rng.next() % 2)
-					tx += off;
-				else
-					ty += off;
-				stepToward(actor, tx, ty);
+				stepToward(actor, _f.partyX, _f.partyY);
 			} else {
-				_world.spendMoves(actor, 5);
+				a.worktype[actor] = 8;
+				assault(actor, px, py);
 			}
 			return;
 		}
+		if (_rng.next() % 2) {
+			int tx = o.x, ty = o.y;
+			bool horizontal = _rng.next() % 2 != 0;
+			int off = _rng.next() % 2 ? 10 : -10;
+			if (horizontal)
+				tx += off;
+			else
+				ty += off;
+			stepToward(actor, tx, ty);
+		} else {
+			_world.spendMoves(actor, 5);
+		}
+		return;
 	}
 	if (wt == 3)
 		combatFront(actor, px, py);
@@ -1152,6 +1170,8 @@ void Creatures::turnInner(int actor, int px, int py) {
 		combatRear(actor, px, py);
 	else if (wt == 5)
 		combatFlank(actor, px, py);
+	else if (wt == 6)
+		berserk(actor, px, py);
 	else
 		assault(actor, px, py);
 }
@@ -1192,6 +1212,44 @@ void Creatures::assault(int actor, int px, int py) {
 		return;
 	}
 	wander(actor, px, py);
+}
+
+// wt_combat_berserk (2EC2A, worktype 6): the strongest (strength + dexterity + intelligence) of the actors within 8 squares that it may fight; none, it fights as wt_combat_assault does. One within the
+// weapon's reach with a clear line is struck (10 moves); one in reach without is gone round by a quarter turn about it; one out of reach is walked up to; when the step fails (the moves
+// it cost are given back) it fights as wt_combat_assault does. Five moves more are paid at the end, whatever was done.
+void Creatures::berserk(int actor, int px, int py) {
+	ObjList &a = _world.actors;
+	const World::Obj o = _world.objects[_world.actorObject(actor)];
+	int target = pickTarget(actor, true);
+	if (target < 0) {
+		assault(actor, px, py);
+		_world.spendMoves(actor, 5);
+		return;
+	}
+	const World::Obj &t = _world.objects[_world.actorObject(target)];
+	int dx = std::abs((int)t.x - (int)o.x), dy = std::abs((int)t.y - (int)o.y);
+	int range = Combat::rangeOf(_combat.weaponType(actor)), gx = t.x, gy = t.y;
+	if (dx < 8 && dy < 8 && DIST[dx][dy] <= range) {
+		if (lineOfFire(actor, t.x, t.y, range)) {
+			_combat.attack(actor, target);
+			_world.spendMoves(actor, 10);
+			_world.spendMoves(actor, 5);
+			return;
+		}
+		if (_rng.next() % 2) {
+			gx = o.x - ((int)t.y - o.y);
+			gy = o.y + ((int)t.x - o.x);
+		} else {
+			gx = ((int)t.y - o.y) + o.x;
+			gy = o.y - ((int)t.x - o.x);
+		}
+	}
+	uint8_t saved = a.moves[actor];
+	if (!stepToward(actor, gx, gy)) {
+		a.moves[actor] = saved;
+		assault(actor, px, py);
+	}
+	_world.spendMoves(actor, 5);
 }
 
 // wt_work (29134): one turn in eight a step, otherwise five moves passed; the step is along the axis the worker is further off its place on (a signed random number,

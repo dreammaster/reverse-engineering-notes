@@ -212,7 +212,7 @@ void Game::useObject(int idx) {
 		for (; di < 6; ++di) {
 			std::vector<int> there;
 			_world.objectsAt((o.x + CX[dir] * di) & mask, (o.y + CY[dir] * di) & mask, z, there);
-			if (!there.empty() && _world.objects[there[0]].actor >= 0)
+			if (!there.empty() && _world.objects[there.back()].actor >= 0) // (the top thing of a square is the last of objectsAt)
 				break;
 		}
 		std::vector<std::pair<int, int>> path;
@@ -225,7 +225,7 @@ void Game::useObject(int idx) {
 		std::vector<int> top;
 		_world.objectsAt(ex & mask, ey & mask, z, top);
 		if (!top.empty()) {
-			int hit = top[0];
+			int hit = top.back();
 			if (_world.objects[hit].actor >= 0)
 				_combat.applyDamage(actingActor(), _world.objects[hit].actor, 1 + (int)(_rng.next() % 60));
 			else if (!_world.isStackable(_world.objects[hit].type))
@@ -821,7 +821,8 @@ void Game::useFishingPole() {
 int Game::attackableThing(int tx, int ty) const {
 	std::vector<int> there;
 	_world.objectsAt(tx, ty, z, there);
-	for (int i : there) {
+	for (size_t n = there.size(); n-- > 0;) { // (the top thing of a square is the last of objectsAt)
+		int i = there[n];
 		const World::Obj &o = _world.objects[i];
 		if (o.deleted || o.actor >= 0 || (o.status & 0x02) || (o.type == 0x165 && o.frame == 0))
 			continue;
