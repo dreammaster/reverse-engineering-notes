@@ -4289,7 +4289,7 @@ loc_12725:                              ; CODE XREF: animate_tiles+7BD↓j
                 mov     cl, 0Ah
                 shr     ax, cl
                 push    ax
-                call    sub_1A5B1
+                call    find_dragon_piece
                 mov     [bp+var_2], ax
                 or      ax, ax
                 jge     short loc_1274E
@@ -4413,7 +4413,7 @@ loc_1285A:                              ; CODE XREF: animate_tiles+825↑j
                 xor     si, 1
                 mov     [bp+var_6], 1
                 push    di
-                call    sub_19613
+                call    find_rear_piece
                 mov     [bp+var_2], ax
                 or      ax, ax
                 jl      short loc_1289B
@@ -12083,7 +12083,7 @@ loc_162DA:                              ; CODE XREF: sub_16125+1AC↑j
                 push    ax
                 mov     ax, 4
                 push    ax
-                call    sub_19533
+                call    frame_for_direction
                 mov     dx, [bp+var_4]
                 shl     dx, 1
                 les     bx, basetile_ptr
@@ -17450,7 +17450,7 @@ loc_18960:                              ; CODE XREF: help_spell+3E↑j
 loc_189D2:                              ; CODE XREF: help_spell+72↑j
                 mov     word_3DF36, 0
                 push    [bp+var_2]
-                call    sub_22B02
+                call    resurrect_actor
                 jmp     short loc_189F7
 ; ---------------------------------------------------------------------------
 
@@ -19005,7 +19005,7 @@ loc_19529:                              ; CODE XREF: seg006:loc_194ED↑j
 
 ; Attributes: bp-based frame
 
-sub_19533       proc far                ; CODE XREF: sub_16125+1D8↑P
+frame_for_direction proc far            ; CODE XREF: sub_16125+1D8↑P
                                         ; sub_1D25C+C9↓P ...
 
 arg_0           = word ptr  6
@@ -19028,14 +19028,14 @@ arg_2           = word ptr  8
                 cmp     si, 184h
                 jnz     short loc_19563
 
-loc_1955C:                              ; CODE XREF: sub_19533+F↑j
-                                        ; sub_19533+15↑j ...
+loc_1955C:                              ; CODE XREF: frame_for_direction+F↑j
+                                        ; frame_for_direction+15↑j ...
                 mov     ax, di
                 sar     ax, 1
                 jmp     loc_1960D
 ; ---------------------------------------------------------------------------
 
-loc_19563:                              ; CODE XREF: sub_19533+27↑j
+loc_19563:                              ; CODE XREF: frame_for_direction+27↑j
                 cmp     si, 15Ch
                 jz      short loc_195B1
                 cmp     si, 15Dh
@@ -19057,7 +19057,7 @@ loc_19563:                              ; CODE XREF: sub_19533+27↑j
                 cmp     si, 174h
                 jle     short loc_195B1
 
-loc_1959F:                              ; CODE XREF: sub_19533+64↑j
+loc_1959F:                              ; CODE XREF: frame_for_direction+64↑j
                 cmp     si, 156h
                 jz      short loc_195B1
                 cmp     si, 15Ah
@@ -19065,13 +19065,13 @@ loc_1959F:                              ; CODE XREF: sub_19533+64↑j
                 cmp     si, 188h
                 jnz     short loc_195B5
 
-loc_195B1:                              ; CODE XREF: sub_19533+34↑j
-                                        ; sub_19533+3A↑j ...
+loc_195B1:                              ; CODE XREF: frame_for_direction+34↑j
+                                        ; frame_for_direction+3A↑j ...
                 mov     ax, di
                 jmp     short loc_1960D
 ; ---------------------------------------------------------------------------
 
-loc_195B5:                              ; CODE XREF: sub_19533+7C↑j
+loc_195B5:                              ; CODE XREF: frame_for_direction+7C↑j
                 cmp     si, 16Ah
                 jnz     short loc_195CC
                 mov     ax, di
@@ -19084,7 +19084,7 @@ loc_195B5:                              ; CODE XREF: sub_19533+7C↑j
                 jmp     short loc_1960D
 ; ---------------------------------------------------------------------------
 
-loc_195CC:                              ; CODE XREF: sub_19533+86↑j
+loc_195CC:                              ; CODE XREF: frame_for_direction+86↑j
                 cmp     si, 1A8h
                 jnz     short loc_195DD
                 mov     ax, di
@@ -19094,7 +19094,7 @@ loc_195CC:                              ; CODE XREF: sub_19533+86↑j
                 jmp     short loc_1960D
 ; ---------------------------------------------------------------------------
 
-loc_195DD:                              ; CODE XREF: sub_19533+9D↑j
+loc_195DD:                              ; CODE XREF: frame_for_direction+9D↑j
                 cmp     si, 16Bh
                 jnz     short loc_195EC
                 mov     ax, di
@@ -19104,43 +19104,43 @@ loc_195DD:                              ; CODE XREF: sub_19533+9D↑j
                 jmp     short loc_1960D
 ; ---------------------------------------------------------------------------
 
-loc_195EC:                              ; CODE XREF: sub_19533+AE↑j
+loc_195EC:                              ; CODE XREF: frame_for_direction+AE↑j
                 cmp     si, 178h
                 jl      short loc_195F8
                 cmp     si, 183h
                 jle     short loc_19604
 
-loc_195F8:                              ; CODE XREF: sub_19533+BD↑j
+loc_195F8:                              ; CODE XREF: frame_for_direction+BD↑j
                 cmp     si, 199h
                 jl      short loc_1960B
                 cmp     si, 19Ah
                 jg      short loc_1960B
 
-loc_19604:                              ; CODE XREF: sub_19533+C3↑j
+loc_19604:                              ; CODE XREF: frame_for_direction+C3↑j
                 mov     ax, di
                 shl     ax, 1
                 inc     ax
                 jmp     short loc_1960D
 ; ---------------------------------------------------------------------------
 
-loc_1960B:                              ; CODE XREF: sub_19533+C9↑j
-                                        ; sub_19533+CF↑j
+loc_1960B:                              ; CODE XREF: frame_for_direction+C9↑j
+                                        ; frame_for_direction+CF↑j
                 xor     ax, ax
 
-loc_1960D:                              ; CODE XREF: sub_19533+2D↑j
-                                        ; sub_19533+80↑j ...
+loc_1960D:                              ; CODE XREF: frame_for_direction+2D↑j
+                                        ; frame_for_direction+80↑j ...
                 pop     di
                 pop     si
                 pop     bp
                 retf    4
-sub_19533       endp
+frame_for_direction endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame
 
-sub_19613       proc far                ; CODE XREF: animate_tiles+841↑P
+find_rear_piece proc far                ; CODE XREF: animate_tiles+841↑P
                                         ; actor_frame_for_direction+409↓P ...
 
 var_C           = word ptr -0Ch
@@ -19163,7 +19163,7 @@ arg_0           = word ptr  6
                 jmp     loc_1979B
 ; ---------------------------------------------------------------------------
 
-loc_19628:                              ; CODE XREF: sub_19613+D↑j
+loc_19628:                              ; CODE XREF: find_rear_piece+D↑j
                 mov     [bp+var_2], si
                 mov     bx, si
                 shl     bx, 1
@@ -19179,8 +19179,8 @@ loc_19628:                              ; CODE XREF: sub_19613+D↑j
                 jmp     loc_1975A
 ; ---------------------------------------------------------------------------
 
-loc_1964B:                              ; CODE XREF: sub_19613+29↑j
-                                        ; sub_19613+2E↑j ...
+loc_1964B:                              ; CODE XREF: find_rear_piece+29↑j
+                                        ; find_rear_piece+2E↑j ...
                 mov     ax, si
                 mov     dx, 3
                 mul     dx
@@ -19224,7 +19224,7 @@ loc_1964B:                              ; CODE XREF: sub_19613+29↑j
                 jmp     short loc_196EE
 ; ---------------------------------------------------------------------------
 
-loc_196B9:                              ; CODE XREF: sub_19613+9A↑j
+loc_196B9:                              ; CODE XREF: find_rear_piece+9A↑j
                 cmp     [bp+var_8], 40h ; '@'
                 jnz     short loc_196C9
                 inc     [bp+var_C]
@@ -19232,7 +19232,7 @@ loc_196B9:                              ; CODE XREF: sub_19613+9A↑j
                 jmp     short loc_196EE
 ; ---------------------------------------------------------------------------
 
-loc_196C9:                              ; CODE XREF: sub_19613+AA↑j
+loc_196C9:                              ; CODE XREF: find_rear_piece+AA↑j
                 cmp     [bp+var_8], 20h ; ' '
                 jnz     short loc_196D9
                 inc     [bp+var_A]
@@ -19240,7 +19240,7 @@ loc_196C9:                              ; CODE XREF: sub_19613+AA↑j
                 jmp     short loc_196EE
 ; ---------------------------------------------------------------------------
 
-loc_196D9:                              ; CODE XREF: sub_19613+BA↑j
+loc_196D9:                              ; CODE XREF: find_rear_piece+BA↑j
                 cmp     [bp+var_8], 10h
                 jnz     short loc_196E9
                 dec     [bp+var_C]
@@ -19248,13 +19248,13 @@ loc_196D9:                              ; CODE XREF: sub_19613+BA↑j
                 jmp     short loc_196EE
 ; ---------------------------------------------------------------------------
 
-loc_196E9:                              ; CODE XREF: sub_19613+CA↑j
+loc_196E9:                              ; CODE XREF: find_rear_piece+CA↑j
                 mov     ax, si
                 jmp     loc_1979B
 ; ---------------------------------------------------------------------------
 
-loc_196EE:                              ; CODE XREF: sub_19613+A4↑j
-                                        ; sub_19613+B4↑j ...
+loc_196EE:                              ; CODE XREF: find_rear_piece+A4↑j
+                                        ; find_rear_piece+B4↑j ...
                 push    [bp+var_C]
                 push    [bp+var_A]
                 push    player_z
@@ -19263,7 +19263,7 @@ loc_196EE:                              ; CODE XREF: sub_19613+A4↑j
                 jmp     short loc_19754
 ; ---------------------------------------------------------------------------
 
-loc_19701:                              ; CODE XREF: sub_19613+143↓j
+loc_19701:                              ; CODE XREF: find_rear_piece+143↓j
                 mov     bx, di
                 shl     bx, 1
                 mov     ax, [bx+3548h]
@@ -19295,18 +19295,18 @@ loc_19701:                              ; CODE XREF: sub_19613+143↓j
                 jmp     short loc_19798
 ; ---------------------------------------------------------------------------
 
-loc_1974D:                              ; CODE XREF: sub_19613+FC↑j
-                                        ; sub_19613+133↑j
+loc_1974D:                              ; CODE XREF: find_rear_piece+FC↑j
+                                        ; find_rear_piece+133↑j
                 call    next_thing_on_square
                 mov     di, ax
 
-loc_19754:                              ; CODE XREF: sub_19613+EC↑j
+loc_19754:                              ; CODE XREF: find_rear_piece+EC↑j
                 or      di, di
                 jge     short loc_19701
                 jmp     short loc_19798
 ; ---------------------------------------------------------------------------
 
-loc_1975A:                              ; CODE XREF: sub_19613+35↑j
+loc_1975A:                              ; CODE XREF: find_rear_piece+35↑j
                 cmp     [bp+var_4], 19Dh
                 jnz     short loc_19798
                 cmp     si, 100h
@@ -19334,18 +19334,18 @@ loc_1975A:                              ; CODE XREF: sub_19613+35↑j
                 mov     ah, 0
                 mov     [bp+var_2], ax
 
-loc_19798:                              ; CODE XREF: sub_19613+138↑j
-                                        ; sub_19613+145↑j ...
+loc_19798:                              ; CODE XREF: find_rear_piece+138↑j
+                                        ; find_rear_piece+145↑j ...
                 mov     ax, [bp+var_2]
 
-loc_1979B:                              ; CODE XREF: sub_19613+12↑j
-                                        ; sub_19613+D8↑j
+loc_1979B:                              ; CODE XREF: find_rear_piece+12↑j
+                                        ; find_rear_piece+D8↑j
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf    2
-sub_19613       endp
+find_rear_piece endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -21320,8 +21320,8 @@ sub_1A17E       endp
 
 ; Attributes: bp-based frame
 
-sub_1A5B1       proc far                ; CODE XREF: animate_tiles+71C↑P
-                                        ; sub_1A62D+F1↓p ...
+find_dragon_piece proc far              ; CODE XREF: animate_tiles+71C↑P
+                                        ; move_creature_pieces+F1↓p ...
 
 var_2           = word ptr -2
 arg_0           = word ptr  6
@@ -21360,7 +21360,7 @@ arg_8           = word ptr  0Eh
                 jmp     short loc_1A61E
 ; ---------------------------------------------------------------------------
 
-loc_1A5F0:                              ; CODE XREF: sub_1A5B1+6F↓j
+loc_1A5F0:                              ; CODE XREF: find_dragon_piece+6F↓j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx+3548h]
@@ -21379,31 +21379,31 @@ loc_1A5F0:                              ; CODE XREF: sub_1A5B1+6F↓j
                 jmp     short loc_1A625
 ; ---------------------------------------------------------------------------
 
-loc_1A618:                              ; CODE XREF: sub_1A5B1+4D↑j
-                                        ; sub_1A5B1+61↑j
+loc_1A618:                              ; CODE XREF: find_dragon_piece+4D↑j
+                                        ; find_dragon_piece+61↑j
                 push    cs
                 call    near ptr next_thing_on_square
                 mov     si, ax
 
-loc_1A61E:                              ; CODE XREF: sub_1A5B1+3D↑j
+loc_1A61E:                              ; CODE XREF: find_dragon_piece+3D↑j
                 or      si, si
                 jge     short loc_1A5F0
                 mov     ax, 0FFFFh
 
-loc_1A625:                              ; CODE XREF: sub_1A5B1+65↑j
+loc_1A625:                              ; CODE XREF: find_dragon_piece+65↑j
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf    0Ah
-sub_1A5B1       endp
+find_dragon_piece endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame
 
-sub_1A62D       proc far                ; CODE XREF: consume_one+9C↓p
+move_creature_pieces proc far           ; CODE XREF: consume_one+9C↓p
                                         ; put_thing_on_square+2EA↓p ...
 
 var_E           = word ptr -0Eh
@@ -21477,7 +21477,7 @@ arg_6           = word ptr  0Ch
                 jnz     short loc_1A6C5
                 mov     [bp+var_8], 1A9h
 
-loc_1A6C5:                              ; CODE XREF: sub_1A62D+91↑j
+loc_1A6C5:                              ; CODE XREF: move_creature_pieces+91↑j
                 cmp     [bp+var_8], 19Bh
                 jnz     short loc_1A6E1
                 mov     bx, [bp+arg_6]
@@ -21489,12 +21489,12 @@ loc_1A6C5:                              ; CODE XREF: sub_1A62D+91↑j
                 shr     ax, 1
                 mov     [bp+var_2], ax
 
-loc_1A6E1:                              ; CODE XREF: sub_1A62D+9D↑j
+loc_1A6E1:                              ; CODE XREF: move_creature_pieces+9D↑j
                 xor     si, si
                 jmp     loc_1A7FC
 ; ---------------------------------------------------------------------------
 
-loc_1A6E6:                              ; CODE XREF: sub_1A62D+1D4↓j
+loc_1A6E6:                              ; CODE XREF: move_creature_pieces+1D4↓j
                 cmp     [bp+var_8], 1A9h
                 jz      short loc_1A706
                 test    si, 1
@@ -21502,7 +21502,7 @@ loc_1A6E6:                              ; CODE XREF: sub_1A62D+1D4↓j
                 jmp     loc_1A7FB
 ; ---------------------------------------------------------------------------
 
-loc_1A6F6:                              ; CODE XREF: sub_1A62D+C4↑j
+loc_1A6F6:                              ; CODE XREF: move_creature_pieces+C4↑j
                 mov     ax, [bp+var_6]
                 mov     dl, [si+75Eh]
                 mov     dh, 0
@@ -21511,8 +21511,8 @@ loc_1A6F6:                              ; CODE XREF: sub_1A62D+C4↑j
                 jmp     loc_1A7FB
 ; ---------------------------------------------------------------------------
 
-loc_1A706:                              ; CODE XREF: sub_1A62D+BE↑j
-                                        ; sub_1A62D+D4↑j
+loc_1A706:                              ; CODE XREF: move_creature_pieces+BE↑j
+                                        ; move_creature_pieces+D4↑j
                 cmp     [bp+var_8], 19Bh
                 jnz     short loc_1A726
                 push    [bp+arg_4]
@@ -21523,12 +21523,12 @@ loc_1A706:                              ; CODE XREF: sub_1A62D+BE↑j
                 shl     ax, 1
                 push    ax
                 push    cs
-                call    near ptr sub_1A5B1
+                call    near ptr find_dragon_piece
                 mov     di, ax
                 jmp     loc_1A7CE
 ; ---------------------------------------------------------------------------
 
-loc_1A726:                              ; CODE XREF: sub_1A62D+DE↑j
+loc_1A726:                              ; CODE XREF: move_creature_pieces+DE↑j
                 mov     al, [si+1A2h]
                 cbw
                 add     ax, [bp+arg_4]
@@ -21544,7 +21544,7 @@ loc_1A726:                              ; CODE XREF: sub_1A62D+DE↑j
                 jmp     loc_1A7C7
 ; ---------------------------------------------------------------------------
 
-loc_1A744:                              ; CODE XREF: sub_1A62D+19E↓j
+loc_1A744:                              ; CODE XREF: move_creature_pieces+19E↓j
                 mov     bx, di
                 shl     bx, 1
                 mov     ax, [bx+3548h]
@@ -21584,7 +21584,7 @@ loc_1A744:                              ; CODE XREF: sub_1A62D+19E↓j
                 cmp     ax, si
                 jz      short loc_1A7CE
 
-loc_1A7A7:                              ; CODE XREF: sub_1A62D+164↑j
+loc_1A7A7:                              ; CODE XREF: move_creature_pieces+164↑j
                 cmp     [bp+var_8], 1A9h
                 jz      short loc_1A7C1
                 mov     ax, [bp+var_4]
@@ -21595,20 +21595,20 @@ loc_1A7A7:                              ; CODE XREF: sub_1A62D+164↑j
                 test    dx, ax
                 jnz     short loc_1A7CE
 
-loc_1A7C1:                              ; CODE XREF: sub_1A62D+14D↑j
-                                        ; sub_1A62D+15D↑j ...
+loc_1A7C1:                              ; CODE XREF: move_creature_pieces+14D↑j
+                                        ; move_creature_pieces+15D↑j ...
                 push    cs
                 call    near ptr next_thing_on_square
                 mov     di, ax
 
-loc_1A7C7:                              ; CODE XREF: sub_1A62D+114↑j
+loc_1A7C7:                              ; CODE XREF: move_creature_pieces+114↑j
                 or      di, di
                 jl      short loc_1A7CE
                 jmp     loc_1A744
 ; ---------------------------------------------------------------------------
 
-loc_1A7CE:                              ; CODE XREF: sub_1A62D+F6↑j
-                                        ; sub_1A62D+178↑j ...
+loc_1A7CE:                              ; CODE XREF: move_creature_pieces+F6↑j
+                                        ; move_creature_pieces+178↑j ...
                 or      di, di
                 jl      short loc_1A7FB
                 cmp     [bp+arg_0], 0
@@ -21618,7 +21618,7 @@ loc_1A7CE:                              ; CODE XREF: sub_1A62D+F6↑j
                 jmp     short loc_1A7FB
 ; ---------------------------------------------------------------------------
 
-loc_1A7E0:                              ; CODE XREF: sub_1A62D+1A9↑j
+loc_1A7E0:                              ; CODE XREF: move_creature_pieces+1A9↑j
                 push    di
                 mov     al, [si+1A2h]
                 cbw
@@ -21631,23 +21631,23 @@ loc_1A7E0:                              ; CODE XREF: sub_1A62D+1A9↑j
                 push    [bp+var_A]
                 call    put_thing_on_square
 
-loc_1A7FB:                              ; CODE XREF: sub_1A62D+C6↑j
-                                        ; sub_1A62D+D6↑j ...
+loc_1A7FB:                              ; CODE XREF: move_creature_pieces+C6↑j
+                                        ; move_creature_pieces+D6↑j ...
                 inc     si
 
-loc_1A7FC:                              ; CODE XREF: sub_1A62D+B6↑j
+loc_1A7FC:                              ; CODE XREF: move_creature_pieces+B6↑j
                 cmp     si, 8
                 jge     short loc_1A804
                 jmp     loc_1A6E6
 ; ---------------------------------------------------------------------------
 
-loc_1A804:                              ; CODE XREF: sub_1A62D+1D2↑j
+loc_1A804:                              ; CODE XREF: move_creature_pieces+1D2↑j
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf    8
-sub_1A62D       endp
+move_creature_pieces endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -22351,7 +22351,7 @@ loc_1ACD5:                              ; CODE XREF: consume_one+5C↑j
                 mov     ax, 1
                 push    ax
                 push    cs
-                call    near ptr sub_1A62D
+                call    near ptr move_creature_pieces
                 jmp     loc_1ADAF
 ; ---------------------------------------------------------------------------
 
@@ -22883,7 +22883,7 @@ sub_1AFFA       endp
 ; Attributes: bp-based frame
 
 actor_restore_from_body proc far        ; CODE XREF: help_spell+75↑P
-                                        ; sub_22B02+10↓P
+                                        ; resurrect_actor+10↓P
 
 var_2           = word ptr -2
 arg_0           = word ptr  6
@@ -23467,7 +23467,7 @@ loc_1B550:                              ; CODE XREF: put_thing_on_square+2CA↑j
                 xor     ax, ax
                 push    ax
                 push    cs
-                call    near ptr sub_1A62D
+                call    near ptr move_creature_pieces
                 jmp     short loc_1B578
 ; ---------------------------------------------------------------------------
 
@@ -27718,7 +27718,7 @@ loc_1D306:                              ; CODE XREF: sub_1D25C+194↓j
                 push    ax
                 mov     ax, 4
                 push    ax
-                call    sub_19533
+                call    frame_for_direction
                 mov     dx, [bp+var_4]
                 shl     dx, 1
                 les     bx, basetile_ptr
@@ -29499,7 +29499,7 @@ loc_1E007:                              ; CODE XREF: sub_1DF45+83↑j
                 push    ax
                 mov     ax, 4
                 push    ax
-                call    sub_19533
+                call    frame_for_direction
                 mov     dx, [bp+var_8]
                 shl     dx, 1
                 les     bx, basetile_ptr
@@ -31625,7 +31625,7 @@ sub_1EF3B       endp
 
 ; int __fastcall __far join_party(int, int, int, int)
 join_party      proc far                ; CODE XREF: conv_read_value+37C↓p
-                                        ; sub_22B02+202↓P
+                                        ; resurrect_actor+202↓P
 
 arg_0           = word ptr  6
 
@@ -34623,7 +34623,7 @@ loc_20752:                              ; CODE XREF: conv_execute_command+548↑
 
 loc_20758:                              ; CODE XREF: conv_execute_command+559↑j
                 push    [bp+var_E]
-                call    sub_22B02
+                call    resurrect_actor
                 jmp     loc_208EB       ; jumptable 00020207 cases 162,167
 ; ---------------------------------------------------------------------------
 
@@ -34818,11 +34818,11 @@ loc_208A1:                              ; CODE XREF: conv_execute_command+1C↑j
                 mov     ah, 0
                 and     ax, 7
                 push    ax
-                call    sub_19533
+                call    frame_for_direction
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_34AC1
+                call    mount_horse
                 jmp     short loc_208EB ; jumptable 00020207 cases 162,167
 ; ---------------------------------------------------------------------------
 
@@ -39471,7 +39471,7 @@ spell_effect_result endp ; sp-analysis failed
 
 ; Attributes: bp-based frame
 
-sub_22B02       proc far                ; CODE XREF: help_spell+CF↑P
+resurrect_actor proc far                ; CODE XREF: help_spell+CF↑P
                                         ; conv_execute_command+570↑P ...
 
 var_8           = word ptr -8
@@ -39529,17 +39529,17 @@ arg_0           = word ptr  6
                 shl     bx, 1
                 mov     [bx-640Bh], ax
 
-loc_22B80:                              ; CODE XREF: sub_22B02+4A↑j
+loc_22B80:                              ; CODE XREF: resurrect_actor+4A↑j
                 mov     di, 1
                 jmp     loc_22CBE
 ; ---------------------------------------------------------------------------
 
-loc_22B86:                              ; CODE XREF: sub_22B02+1C1↓j
+loc_22B86:                              ; CODE XREF: resurrect_actor+1C1↓j
                 mov     [bp+var_6], 0
                 jmp     loc_22CAA
 ; ---------------------------------------------------------------------------
 
-loc_22B8E:                              ; CODE XREF: sub_22B02+1B2↓j
+loc_22B8E:                              ; CODE XREF: resurrect_actor+1B2↓j
                 mov     ax, si
                 mov     dx, 3
                 mul     dx
@@ -39568,7 +39568,7 @@ loc_22B8E:                              ; CODE XREF: sub_22B02+1B2↓j
                 jmp     loc_22C90
 ; ---------------------------------------------------------------------------
 
-loc_22BD0:                              ; CODE XREF: sub_22B02+C9↑j
+loc_22BD0:                              ; CODE XREF: resurrect_actor+C9↑j
                 mov     ax, si
                 mov     dx, 3
                 mul     dx
@@ -39597,7 +39597,7 @@ loc_22BD0:                              ; CODE XREF: sub_22B02+C9↑j
                 jmp     loc_22C90
 ; ---------------------------------------------------------------------------
 
-loc_22C12:                              ; CODE XREF: sub_22B02+10B↑j
+loc_22C12:                              ; CODE XREF: resurrect_actor+10B↑j
                 mov     ax, si
                 mov     dx, 3
                 mul     dx
@@ -39649,8 +39649,8 @@ loc_22C12:                              ; CODE XREF: sub_22B02+10B↑j
                 or      ax, ax
                 jz      short loc_22CA7
 
-loc_22C90:                              ; CODE XREF: sub_22B02+CB↑j
-                                        ; sub_22B02+10D↑j ...
+loc_22C90:                              ; CODE XREF: resurrect_actor+CB↑j
+                                        ; resurrect_actor+10D↑j ...
                 push    si
                 push    [bp+var_4]
                 push    [bp+var_2]
@@ -39660,10 +39660,10 @@ loc_22C90:                              ; CODE XREF: sub_22B02+CB↑j
                 jmp     short loc_22CB7
 ; ---------------------------------------------------------------------------
 
-loc_22CA7:                              ; CODE XREF: sub_22B02+18C↑j
+loc_22CA7:                              ; CODE XREF: resurrect_actor+18C↑j
                 inc     [bp+var_6]
 
-loc_22CAA:                              ; CODE XREF: sub_22B02+89↑j
+loc_22CAA:                              ; CODE XREF: resurrect_actor+89↑j
                 mov     ax, di
                 shl     ax, 1
                 inc     ax
@@ -39672,20 +39672,20 @@ loc_22CAA:                              ; CODE XREF: sub_22B02+89↑j
                 jmp     loc_22B8E
 ; ---------------------------------------------------------------------------
 
-loc_22CB7:                              ; CODE XREF: sub_22B02+1A3↑j
-                                        ; sub_22B02+1B0↑j
+loc_22CB7:                              ; CODE XREF: resurrect_actor+1A3↑j
+                                        ; resurrect_actor+1B0↑j
                 cmp     [bp+var_8], 0
                 jnz     short loc_22CC6
                 inc     di
 
-loc_22CBE:                              ; CODE XREF: sub_22B02+81↑j
+loc_22CBE:                              ; CODE XREF: resurrect_actor+81↑j
                 cmp     di, 5
                 jge     short loc_22CC6
                 jmp     loc_22B86
 ; ---------------------------------------------------------------------------
 
-loc_22CC6:                              ; CODE XREF: sub_22B02+1B9↑j
-                                        ; sub_22B02+1BF↑j
+loc_22CC6:                              ; CODE XREF: resurrect_actor+1B9↑j
+                                        ; resurrect_actor+1BF↑j
                 cmp     [bp+var_8], 0
                 jnz     short loc_22CFC
                 push    si
@@ -39708,19 +39708,19 @@ loc_22CC6:                              ; CODE XREF: sub_22B02+1B9↑j
                 push    player_z
                 call    put_thing_on_square
 
-loc_22CFC:                              ; CODE XREF: sub_22B02+1C8↑j
+loc_22CFC:                              ; CODE XREF: resurrect_actor+1C8↑j
                 test    byte ptr [si-6055h], 80h
                 jz      short loc_22D09
                 push    si              ; int
                 call    join_party
 
-loc_22D09:                              ; CODE XREF: sub_22B02+1FF↑j
+loc_22D09:                              ; CODE XREF: resurrect_actor+1FF↑j
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf    2
-sub_22B02       endp
+resurrect_actor endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -39861,7 +39861,7 @@ loc_22E1A:                              ; CODE XREF: spell_resurrect+E8↑j
 loc_22E3B:                              ; CODE XREF: spell_resurrect+11A↑j
                 push    word_48F03
                 push    cs
-                call    near ptr sub_22B02
+                call    near ptr resurrect_actor
                 push    word_3E62C
                 push    ds
                 mov     ax, offset aS_8 ; "\n%s\n"
@@ -47481,7 +47481,7 @@ loc_267D0:                              ; CODE XREF: actor_frame_for_direction+3
 
 loc_267DA:                              ; CODE XREF: actor_frame_for_direction+401↑j
                 push    [bp+arg_2]
-                call    sub_19613
+                call    find_rear_piece
                 mov     [bp+var_A], ax
                 or      ax, ax
                 jge     short loc_267EC
@@ -48025,7 +48025,7 @@ loc_26C42:                              ; CODE XREF: actor_frame_for_direction+8
                 shl     ax, 1
                 push    ax
                 push    si
-                call    sub_1A5B1
+                call    find_dragon_piece
                 mov     [bp+var_A], ax
                 or      ax, ax
                 jl      short loc_26C8B
@@ -57979,7 +57979,7 @@ loc_2B637:                              ; CODE XREF: body_for_dead+85↑j
 
 loc_2B661:                              ; CODE XREF: body_for_dead+B8↑j
                 push    si
-                call    sub_19613
+                call    find_rear_piece
                 push    ax
                 call    consume_one
 
@@ -59768,7 +59768,7 @@ loc_2C3A9:                              ; CODE XREF: actor_dies+BC↑j
                 push    ax
                 mov     ax, 1
                 push    ax
-                call    sub_1A62D
+                call    move_creature_pieces
                 mov     bx, si
                 shl     bx, 1
                 mov     word ptr [bx+3548h], 19Fh
@@ -61463,7 +61463,7 @@ loc_2D083:                              ; CODE XREF: person_of_thing+26↑j
 
 loc_2D08C:                              ; CODE XREF: person_of_thing+3B↑j
                 push    si
-                call    sub_19613
+                call    find_rear_piece
                 mov     si, ax
                 jmp     loc_2D133
 ; ---------------------------------------------------------------------------
@@ -77968,7 +77968,7 @@ sub_34919       endp
 
 ; Attributes: bp-based frame
 
-sub_34AC1       proc far                ; CODE XREF: conv_execute_command+6E8↑P
+mount_horse     proc far                ; CODE XREF: conv_execute_command+6E8↑P
                                         ; use_horse+E2↓p
 
 var_8           = word ptr -8
@@ -78034,7 +78034,7 @@ arg_8           = word ptr  0Eh
                 jmp     short loc_34B81
 ; ---------------------------------------------------------------------------
 
-loc_34B46:                              ; CODE XREF: sub_34AC1+54↑j
+loc_34B46:                              ; CODE XREF: mount_horse+54↑j
                 mov     al, byte ptr player_z
                 mov     cl, 4
                 shl     al, cl
@@ -78060,7 +78060,7 @@ loc_34B46:                              ; CODE XREF: sub_34AC1+54↑j
                 push    ax
                 call    make_object_if_can_stand
 
-loc_34B81:                              ; CODE XREF: sub_34AC1+83↑j
+loc_34B81:                              ; CODE XREF: mount_horse+83↑j
                 call    refresh_map_view
                 call    idle_redraw
                 pop     di
@@ -78068,7 +78068,7 @@ loc_34B81:                              ; CODE XREF: sub_34AC1+83↑j
                 mov     sp, bp
                 pop     bp
                 retf    0Ah
-sub_34AC1       endp
+mount_horse     endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -78188,7 +78188,7 @@ loc_34C11:                              ; CODE XREF: use_horse+6E↑j
                 mov     ax, 1
                 push    ax
                 push    cs
-                call    near ptr sub_34AC1
+                call    near ptr mount_horse
 
 loc_34C78:                              ; CODE XREF: use_horse+25↑j
                                         ; use_horse+48↑j ...
@@ -78267,7 +78267,7 @@ arg_0           = word ptr  6
                 mov     ah, 0
                 and     ax, 7
                 push    ax
-                call    sub_19533
+                call    frame_for_direction
                 mov     [bp+var_16], ax
                 mov     cl, 0Ah
                 shl     ax, cl
