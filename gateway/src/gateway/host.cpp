@@ -220,6 +220,18 @@ intptr_t hostCall(const char *name, const intptr_t *args, int nargs) {
 				args = patched;
 			}
 			uint32_t picStart = *(uint32_t *)&g_mem[0xD22C6];
+			if (!strcmp(name, "Surface_draw") && getenv("GW_NOUNDBG")) {          // debugging: the noun list buffer
+				fprintf(stderr, "[noun] items %04X:%04X buf:", *(uint16_t *)&g_mem[0xCBCD4], *(uint16_t *)&g_mem[0xCBCD2]);
+				for (int i = 0; i < 48; i++)
+					fprintf(stderr, " %02X", g_mem[0x5B12C + i]);
+				fprintf(stderr, "%c[lb] wins %04X %04X map", 10, *(uint16_t *)&g_mem[0xCBCF8], *(uint16_t *)&g_mem[0xCBCFA]);
+				for (int i = 0; i < 6; i++)
+					fprintf(stderr, " %04X", *(uint16_t *)&g_mem[0xC7F20 + 0xB1E0 + i * 2]);
+				fprintf(stderr, "%c[lb] ptrs", 10);
+				for (int i = 0; i < 4; i++)
+					fprintf(stderr, " %04X:%04X", *(uint16_t *)&g_mem[0xC7F20 + 0xB1F4 + i * 4 + 2], *(uint16_t *)&g_mem[0xC7F20 + 0xB1F4 + i * 4]);
+				fprintf(stderr, "%c", 10);
+			}
 			if (!strcmp(name, "Surface_draw") && getenv("GW_DRAWDBG")) {          // debugging: the surface a draw reads
 				uint32_t hdr = (((uint32_t)args[5] & 0xFFFF) << 4) + ((uint32_t)args[4] & 0xFFFF);
 				uint32_t dp = *(uint32_t *)&g_mem[hdr + 0x18];

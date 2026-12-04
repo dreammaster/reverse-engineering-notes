@@ -306,10 +306,11 @@ void fault(const char *what, uint8_t op) {
 }
 
 /** the arguments of a call that is about to be made: the words at the top of the stack */
-bool tryBridge(uint32_t target, bool farCall, uint16_t retIp) {
+bool tryBridge(uint32_t target, bool farCall, uint16_t retIp, bool csPushed = false) {
 	uint16_t args[20];
+	const uint16_t skip = csPushed ? 2 : 0;          // `push cs / call near` into a far procedure: the code segment word on top of the stack belongs to the call, not to the arguments
 	for (int i = 0; i < 20; i++)
-		args[i] = rw(c.ss, (uint16_t)(c.sp + 2 * i));
+		args[i] = rw(c.ss, (uint16_t)(c.sp + skip + 2 * i));
 	intptr_t result = 0;
 	g_sp = c.sp;          // frames of the generated code go below the live stack of the interpreted code
 	(void)farCall;
@@ -319,6 +320,8 @@ bool tryBridge(uint32_t target, bool farCall, uint16_t retIp) {
 	c.ax = (uint16_t)result;
 	if (result > 0xFFFF || result < -0x8000)          // a dword result (dx:ax); a word result leaves dx alone
 		c.dx = (uint16_t)((uint32_t)result >> 16);
+	if (csPushed)
+		c.sp = (uint16_t)(c.sp + 2);
 	if (farCall)
 		c.sp = (uint16_t)(c.sp + emuPopBytes(target));       // `retf N` of the callee
 	else
@@ -326,9 +329,10 @@ bool tryBridge(uint32_t target, bool farCall, uint16_t retIp) {
 	return true;
 }
 
-void doCallNear(uint16_t target) {
+void doCallNear(uint16_t target, bool direct = false) {
 	uint32_t t = lin(c.cs, target);
-	if (tryBridge(t, false, c.ip))
+	bool csPushed = direct && g_mem[lin(c.cs, (uint16_t)(c.ip - 4))] == 0x0E;          // push cs before an `E8 rel16`
+	if (tryBridge(t, false, c.ip, csPushed))
 		return;
 	push(c.ip);
 	c.ip = target;
@@ -773,7 +777,7 @@ void step() {
 	case 0xE5: { uint8_t p = fetch8(); c.ax = (uint16_t)(hwIn(p) | (hwIn((uint8_t)(p + 1)) << 8)); return; }
 	case 0xE6: hwOut(fetch8(), (uint8_t)c.ax); return;
 	case 0xE7: { uint8_t p = fetch8(); hwOut(p, (uint8_t)c.ax); hwOut((uint8_t)(p + 1), (uint8_t)(c.ax >> 8)); return; }
-	case 0xE8: { int16_t d = (int16_t)fetch16(); doCallNear((uint16_t)(c.ip + d)); return; }
+	case 0xE8: { int16_t d = (int16_t)fetch16(); doCallNear((uint16_t)(c.ip + d), true); return; }
 	case 0xE9: { int16_t d = (int16_t)fetch16(); c.ip = (uint16_t)(c.ip + d); return; }
 	case 0xEA: { uint16_t off = fetch16(), seg = fetch16(); c.cs = seg; c.ip = off; return; }
 	case 0xEB: { int8_t d = (int8_t)fetch8(); c.ip = (uint16_t)(c.ip + d); return; }

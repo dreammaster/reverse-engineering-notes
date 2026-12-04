@@ -197,6 +197,11 @@ def fix_dec_condition(body):
     return NL.join(lines)
 
 
+def fix_signed_byte_compare(body):
+    """`mov al, [x] / cbw / cmp ax, 0FFFFh`: the decompiler compares the sign extended byte (an int) with 0xFFFF as a 65535; the word compare is on the 16-bit value"""
+    return re.sub(r"\(\(int8\)\(([^()]*(?:\([^()]*\)[^()]*)*)\)\) (==|!=) 0xFFFF", r"((uint16)(int8)(\1)) \2 0xFFFF", body)
+
+
 def convert(fname, text):
     m = SIG.search(text)
     sig_end = text.index(NL, m.start()) if m else 0
@@ -279,6 +284,7 @@ def convert(fname, text):
     # `cmp byte ptr [..], 0 / jge`: a signed byte compare; the decompiler widened the unsigned byte (mem8) to int16 (e.g. the font flag bytes that are 0xFF)
     body = re.sub(r"\(int16\)\((mem8\((?:[^()]|\([^()]*\))*\))\) (>=|<=|<|>) 0\b", r"(int16)(int8)(\1) \2 0", body)
     body = fix_dec_condition(body)
+    body = fix_signed_byte_compare(body)
     for k, v in RENAME.items():
         if k.endswith("?"):      # (the other names are renamed where they are declared and defined; their uses in the body keep the original spelling)
             body = body.replace(k, v)
