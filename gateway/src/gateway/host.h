@@ -29,6 +29,9 @@ void setNextSetjmp(int code);
 /** Prints what the game wrote and the host functions that were missing, to stdout / stderr (called when a run ends). */
 void hostReport();
 void flushOpenFiles();
+void soundTimerTick();
+void soundNoteTick();
+bool soundEnabled();
 /** Folder with the game's data files (file functions of the host open files there). */
 void setGameFolder(const std::string &folder);
 /** C library / DOS level host functions (host_io.cpp), called by installHost. */

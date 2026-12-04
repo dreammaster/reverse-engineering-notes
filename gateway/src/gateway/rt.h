@@ -140,6 +140,9 @@ inline void *memcpy(intptr_t dlo, intptr_t dhi, intptr_t slo, intptr_t shi, intp
 inline void *memset(intptr_t lo, intptr_t hi, int v, intptr_t n) { return ::memset(resolve(farPtr((uint16_t)hi, lo)), v, (size_t)n); }
 inline void *memset(intptr_t dst, int v, intptr_t n) { return ::memset(resolve(dst), v, (size_t)n); }
 
+/** the BIOS timer tick counter (18.2 Hz) as the generated code reads it: it advances with every few reads, so that delay loops end */
+uint16_t biosTicks();
+
 /** function entry tracing of the generated code (GW_TRACE_FN=1 in gw_run) */
 extern bool g_traceFn;
 void traceEnter(const char *name, intptr_t a0, intptr_t a1);

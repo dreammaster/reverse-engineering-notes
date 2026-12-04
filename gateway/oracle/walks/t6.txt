@@ -1,0 +1,10 @@
+o foo
+nw
+o foo
+n
+o foo
+e
+o foo
+look
+o foo
+nw

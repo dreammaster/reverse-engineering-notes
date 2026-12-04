@@ -445,17 +445,21 @@ static FILE *soundLog() {
 	}
 	return f;
 }
+static unsigned g_soundTick = 0;
+void soundNoteTick() {
+	g_soundTick++;
+}
 bool soundEnabled() {
 	return getenv("GW_SOUND") != 0;
 }
 static intptr_t io_opl2_write(const intptr_t *a, int n) {
 	if (FILE *f = soundLog())
-		fprintf(f, "opl %02x %02x\n", (unsigned)(a[0] & 0xFF), (unsigned)(n > 1 ? a[1] & 0xFF : 0));
+		fprintf(f, "%u opl %02x %02x\n", g_soundTick, (unsigned)(a[0] & 0xFF), (unsigned)(n > 1 ? a[1] & 0xFF : 0));
 	return 0;
 }
 static intptr_t io_midi_byte(const intptr_t *a, int) {
 	if (FILE *f = soundLog())
-		fprintf(f, "midi %02x\n", (unsigned)(a[0] & 0xFF));
+		fprintf(f, "%u midi %02x\n", g_soundTick, (unsigned)(a[0] & 0xFF));
 	return 0;
 }
 /** sub_1CD72 = Opl2 detection (status port tests): the card is there when sound is enabled */
@@ -531,6 +535,11 @@ static intptr_t io_ftime(const intptr_t *a, int n) {
 	p[5] = (byte)((t.msec >> 8) & 0xFF);
 	p[6] = p[7] = p[8] = p[9] = 0;
 	return 0;
+}
+/** _clock(): processor time in ticks; a virtual clock that advances with every read (delay loops of the game wait for it) */
+static intptr_t io_clock(const intptr_t *, int) {
+	static unsigned reads = 0;
+	return (intptr_t)(++reads / 50);
 }
 /** _time(time_t far *): the seconds since 1970 (GW_TIME=<seconds> fixes the clock for reproducible runs), also stored through the pointer when there is one */
 static intptr_t io_time(const intptr_t *a, int n) {
@@ -615,6 +624,8 @@ static void inputExhausted() {
  * taken: the game's "drain the keyboard buffer" loops then find nothing (a typed-ahead script must not be eaten by them), while its wait loops, which poll
  * all the time, get the key. */
 static intptr_t nextKey(bool remove, bool blocking) {
+	if (!blocking && !remove && soundEnabled())
+		soundTimerTick();      // the music advances while the game waits for keys
 	const unsigned kGap = 40;
 	if (g_keyPos >= g_keys.size()) {
 		// the script is over: a program that is paused ("- MORE -") only gets a few space keys so that the text it was printing reaches the transcript, then the run ends
@@ -679,6 +690,16 @@ static intptr_t io_int86(const intptr_t *a, int n) {
 		} else if (ah == 0x30) {
 			out[0] = 5;
 		}
+	} else if (intno == 0x33) {                                   // the mouse driver (DOSBox has one; the game then polls positions instead of emulating the mouse with the keyboard)
+		unsigned fn = ax;
+		if (fn == 0) {
+			out[0] = 0xFFFF;      // installed
+			out[1] = 2;           // two buttons
+		} else if (fn == 3) {
+			out[1] = 0;           // no button pressed
+			out[2] = 0;
+			out[3] = 0;           // position
+		}
 	} else if (intno == 0x16) {
 		out[0] = (uint16_t)nextKey((ax >> 8) == 0, (ax >> 8) == 0);
 	}
@@ -708,6 +729,22 @@ void flushOpenFiles() {
 		if (g_open[i].used && g_open[i].writing)
 			g_files.save(g_open[i].name, g_open[i].data);
 }
+/** interrupt vectors: the mouse driver (0x33) exists, pointing at a byte that is not an iret (the game tests for 0xCF), the others are 0 until the program sets them */
+static uint32_t g_vectors[256];
+static intptr_t io_getvect(const intptr_t *a, int) {
+	unsigned n = (unsigned)(a[0] & 0xFF);
+	if (n == 0x33 && g_vectors[n] == 0) {
+		g_mem[0xD7E00] = 0x90;
+		return farPtr(0xD7E0, 0);
+	}
+	return (intptr_t)g_vectors[n];
+}
+static intptr_t io_setvect(const intptr_t *a, int n) {
+	ArgCursor c(a, n);
+	unsigned v = (unsigned)(c.word() & 0xFF);
+	g_vectors[v] = (uint32_t)c.ptr();
+	return 0;
+}
 static intptr_t io_exit(const intptr_t *a, int) {
 	hostReport();
 	exit((int)a[0]);
@@ -723,8 +760,8 @@ void installIO() {
 	registerHost("atoi_0", io_atoi);
 	registerHost("atoi", io_atoi);
 	registerHost("exit", io_exit);
-	registerHost("__dos_getvect", io_fixed_zero);
-	registerHost("__dos_setvect", io_fixed_zero);
+	registerHost("__dos_getvect", io_getvect);
+	registerHost("__dos_setvect", io_setvect);
 	registerHost("_fopen", io_fopen);
 	registerHost("_fclose", io_fclose);
 	registerHost("__filbuf", io_filbuf);
@@ -784,7 +821,7 @@ void installIO() {
 	registerHost("_chkstk", io_nop);
 	registerHost("_time", io_time);
 	registerHost("_ftime", io_ftime);
-	registerHost("_clock", io_time);
+	registerHost("_clock", io_clock);
 }
 
 } // namespace GW

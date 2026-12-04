@@ -133,6 +133,8 @@ def convert(fname, text):
     body = re.sub(r"\b(var_[0-9A-F]+)_\+2\b", r"\1_hi", body)
     body = re.sub(r"\b(arg_[0-9A-F]+x*)_\+2\b", r"\1_hi", body)
     body = re.sub(r"\b((?:byte|word|dword|unk|off|seg)_[0-9A-Fa-f]+|_[A-Za-z]\w*)_\+2\b", r"\1_hi", body)
+    # `X_+1 = v;`: a store into the high byte of a word variable
+    body = re.sub(r"^([ \t]*)(var_[0-9A-F]+|(?:byte|word|dword|unk|off|seg)_[0-9A-Fa-f]+)_\+1 = (.*);$", r"\g<1>\g<2> = (\g<2> & 0xFF) | (((\g<3>) & 0xFF) << 8);", body, flags=re.M)
     # `X_+1`: the byte behind the first one of a word variable = its high byte (read access)
     body = re.sub(r"\b(var_[0-9A-F]+|(?:byte|word|dword|unk|off|seg)_[0-9A-Fa-f]+)_\+1\b(?!\s*=[^=])", r"((\g<1> >> 8) & 0xFF)", body)
     # a call to a code address without a name (`call far ptr 48Eh:0A7Eh`): the function at that linear address (sub_<ea>)
@@ -208,6 +210,8 @@ def convert(fname, text):
     # `TextRef_fromWords(F(args), hi(F(args)))`: both words of one call result, the call expression was repeated: call it once
     body = re.sub(r"TextRef_fromWords\((\w+)\(([^()]*(?:\([^()]*\)[^()]*)*)\), hi\(\1\(\2\)\)\)",
                   lambda m: "[&] { intptr_t r_ = %s(%s); return TextRef_fromWords(r_, hi(r_)); }()" % (m.group(1), m.group(2)), body)
+    # the BIOS timer tick counter (0040:006C, kept in a far pointer variable): delay loops of the original wait for it to change; the port has no timer interrupt, so it is a host function
+    body = body.replace("mem16(mem16(seg_D0FB6, (&dword_4DA92 + 2)), mem16(seg_D0FB6, dword_4DA92))", "biosTicks()")
     body = apply_manual_fixes(fname, body)
     return head + sig + NL.join([""] + pre) + body
 

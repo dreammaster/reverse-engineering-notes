@@ -1,4 +1,3 @@
-Commset_show
 Logic_call
 Logics_saveOrRestoreHandler
 Screen_setVTable
@@ -80,3 +79,4 @@ get_master
 sub_4A46B
 sub_93BCE
 thunk_sub_BDF6C
+Commset_show

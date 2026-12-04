@@ -316,6 +316,33 @@ static intptr_t host_Logics_savedLogicHandler(const intptr_t *a, int) {
 	}
 }
 
+/** The timer interrupt of the sound driver (seg029:006E, assembler with iret and port writes, so it is not generated): once per tick it counts, and while a track
+ *  is playing (word_C8582 bits 0x80 and 0x10) it calls Sound_serviceTick, the sequencer step; the programming of the timer chip (tempo) is skipped. The caller decides
+ *  when ticks happen (see nextKey in host_io.cpp: one per keyboard poll). */
+void soundTimerTick() {
+	auto rd = [&](uint32_t at) { return (uint16_t)(g_mem[at] | (g_mem[at + 1] << 8)); };
+	auto wr = [&](uint32_t at, uint32_t v) { g_mem[at] = (uint8_t)v; g_mem[at + 1] = (uint8_t)(v >> 8); };
+	soundNoteTick();
+	wr(0xC866E, rd(0xC866E) + 1);
+	uint32_t acc = rd(0xC8596) + 0x187u;
+	wr(0xC8596, acc);
+	wr(0xC8598, rd(0xC8598) + (acc >> 16));
+	if ((rd(0xC8582) & 0x80) && (rd(0xC8582) & 0x10) && rd(0xC866E) == 1 && rd(0xC85A2) == 0 && rd(0xC859E) != 0) {
+		intptr_t r = Sound_serviceTick();
+		wr(0xD2104, (uint16_t)r);
+		if ((uint16_t)r == 0)
+			wr(0xC85A0, 0);
+	}
+	if (rd(0xC85A0) != rd(0xC859E))
+		wr(0xC859E, rd(0xC85A0));
+	wr(0xC866E, rd(0xC866E) - 1);
+}
+
+uint16_t biosTicks() {
+	static unsigned reads = 0;
+	return (uint16_t)(++reads / 64);
+}
+
 static const Early::Messages *g_msgs = 0;
 void setMessages(const Early::Messages *m) {
 	g_msgs = m;
@@ -619,6 +646,9 @@ void installHost() {
 	registerHost("sub_2AA24", host_return_zero);
 	registerHost("loc_4A55D_3", host_return_zero);
 	registerHost("rtlink_check_filenames", host_return_zero);
+	registerHost("Sound_setTimerRate", host_return_zero);
+	registerHost("sub_1CC58", host_return_zero);
+	registerHost("sub_1CCB5", host_return_zero);
 	registerHost("kill_handle", host_return_zero);
 	registerHost("kill_pointer", host_return_zero);
 	registerHost("sub_1AA0C", host_near_malloc);
