@@ -103,6 +103,17 @@ int main() {
 		int bow = shipAt(r, g2.x + 1, g2.y), stern = shipAt(r, g2.x - 1, g2.y);
 		CHECK(bow >= 0 && r.objects[bow].frame == 3 && stern >= 0 && r.objects[stern].frame == 19);
 	}
+	// a blow at the party's ship takes the ship's hit points, not the Avatar's; when they are gone the pieces vanish and the party is on a raft of 10 hit points
+	{
+		int me = w.actorObject(1);
+		int hp0 = w.objects[me].quantity, av = w.actors.hp[1];
+		CHECK(w.objects[me].type == 0x19C && hp0 > 20);
+		g.hurtForTest(0, 1, 20);
+		CHECK(w.objects[me].quantity == hp0 - 20 && w.actors.hp[1] == av && w.objects[me].type == 0x19C);
+		g.hurtForTest(0, 1, 255);
+		CHECK(w.objects[me].type == 0x19F && w.objects[me].quantity == 10 && w.actors.hp[1] == av);
+		CHECK(shipAt(w, g.x + 1, g.y) < 0 && shipAt(w, g.x - 1, g.y) < 0 && shipAt(w, g.x, g.y - 1) < 0 && shipAt(w, g.x, g.y + 1) < 0);
+	}
 	// out at sea: using one's own vehicle ("U", Enter) says "Only next to land."; a skiff boards a ship and is stowed in it, and is launched from it again away from land
 	{
 		World w;

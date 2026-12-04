@@ -52,6 +52,7 @@ public:
 	std::function<void(int, int)> onBurn;
 	/** Called once an actor has died (the dream scenes of Martian Dreams count the deaths, sub_19300). */
 	std::function<bool(int, int)> beforeHurt; // (attacker, defender): true when the blow is taken by the game (a person the story keeps alive)
+	std::function<bool(int, int)> onShipHit; // (defender, damage): the blow at the leader's body when the party is aboard a ship; true when the ship took it (its hit points, its sinking)
 	std::function<void(int)> onDying; // called as an actor is about to die (its body is still as it was)
 	std::function<void(int)> onDeath;
 

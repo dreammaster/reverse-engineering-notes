@@ -894,6 +894,8 @@ bool Combat::applyDamage(int attacker, int defender, int damage) {
 	int type = _world.objects[kd].type;
 	if (type == 0x1A7 || damage < 0)
 		return false; // a balloon takes nothing
+	if (type == 0x19C && onShipHit && onShipHit(defender, damage)) // the party's own ship: actor 0 takes the blow
+		return false;
 	if ((type == 0x19E || type == 0x19F) && a.partySize > 0) {
 		// a boat that is hit passes the blow on to a random member of the party (sub_2C2E5 2C350)
 		int member = a.partyRoster[a.partySize > 1 ? roll(0, a.partySize - 1) : 0];

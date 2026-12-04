@@ -59,6 +59,23 @@ Game::Game(World &world) : scroll(22, 14, 17, 10), _world(world), _renderer(worl
 		_combat.onBurn = [this](int bx, int by) { seBurn(bx, by); };
 	}
 	_combat.noMagic = &_noMagic;
+	_combat.onShipHit = [this](int defender, int damage) { // actor_dies 2C3A9 for the party's own ship (actor 0 in the original; here the leader's body): the ship's hit points go down; when they are gone its pieces vanish and the party is on a raft of 10 hit points
+		if (_world.game != GameId::Ultima6 || defender != 1 || !_aboard || _leaderObject < 0 || _world.objects[_leaderObject].type != 0x19C)
+			return false;
+		World::Obj &me = _world.objects[_leaderObject];
+		if (damage < _shipQuantity) {
+			_shipQuantity -= damage;
+			me.quantity = (uint8_t)_shipQuantity;
+			return true;
+		}
+		_world.moveParts(_leaderObject, me.x, me.y, true);
+		me.type = 0x19F;
+		me.frame = 0;
+		_shipQuantity = 10;
+		me.quantity = 10;
+		_shipBow = _shipStern = -1;
+		return true;
+	};
 	_creatures.castCharge = [this](int caster, int spellIndex, int target, int tx, int ty) { // perform_attack's cast_spell_effect: no words, no cost, no "Success"
 		const Magic::SpellInfo *spell = Magic::byIndex(spellIndex);
 		if (!spell)
