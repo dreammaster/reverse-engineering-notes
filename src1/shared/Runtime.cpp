@@ -224,6 +224,56 @@ void Runtime::delayTicks(uint16 n) {
 	}
 }
 
+// tileLookup's miss path: the next free slot from ES:6 on (a slot is free when its flag byte is <= 0 as a signed byte); ES:6 moves on past it.
+// Returns -1 (and leaves ES:6 alone) when every slot is locked.
+int Runtime::pickTileSlot() {
+	const unsigned slots = video.ctx.tileSlots;
+	byte *table = &tileStoreBlocks[0][0];
+	const unsigned last = slots * 6 - 6;
+	unsigned si = (unsigned)(tileStoreCtx[4] | (tileStoreCtx[5] << 8));
+	int slot = -1;
+	for (unsigned n = 0; n < slots; n++) {
+		if ((signed char)table[si] <= 0) {
+			slot = (int)(si / 6);
+			break;
+		}
+		si += 6;
+		if (si > last)
+			si = 0;
+	}
+	if (slot < 0)
+		return -1;
+	unsigned next = si + 6;
+	if (next > last)
+		next = 0;
+	tileStoreCtx[4] = (byte)next;
+	tileStoreCtx[5] = (byte)(next >> 8);
+	return slot;
+}
+
+// tileOp AL=5: forget the slot that holds tile (file, index) -- its flag becomes 0, its file FFh and its index FFFFh. A tile that is not in the
+// cache is looked up like any other, so the miss still moves the ES:6 pointer on. The epilogue flushes a pending mouse movement like AL=1's.
+void Runtime::dropTile(byte file, uint16 index) {
+	const unsigned slots = video.ctx.tileSlots;
+	if (!tileStoreBlocks[0].empty() && slots * 6 <= tileStoreBlocks[0].size()) {
+		byte *table = &tileStoreBlocks[0][0];
+		bool found = false;
+		for (unsigned i = 0; i < slots && !found; i++) {
+			byte *e = table + i * 6;
+			if (e[1] == file && (uint16)(e[2] | (e[3] << 8)) == index) {
+				e[0] = 0;
+				e[1] = 0xFF;
+				e[2] = e[3] = 0xFF;
+				found = true;
+			}
+		}
+		if (!found)
+			pickTileSlot();
+	}
+	if (video.ctx.mouseFlags & 0x80)
+		vid(0x2B);
+}
+
 // tileOp AL=1: draw a 32x32 tile with putImage (rows 32, 4 bytes wide, mask FFh) through the driver's tile cache, as the original's tileOp
 // does (tileLookup / tileLoad): a tile already in a slot is drawn from the slot's buffer; otherwise the next free slot from ES:6 on takes
 // it (a slot is free when its flag byte is <= 0 as a signed byte) and its record is read into the buffer. What the cache holds is what the
@@ -251,24 +301,9 @@ bool Runtime::drawTile(byte file, uint16 index) {
 			}
 		}
 		if (slot < 0) {                                   // a miss: pick the victim slot, then load
-			const unsigned last = slots * 6 - 6;
-			unsigned si = (unsigned)(tileStoreCtx[4] | (tileStoreCtx[5] << 8));
-			for (unsigned n = 0; n < slots; n++) {
-				if ((signed char)table[si] <= 0) {
-					slot = (int)(si / 6);
-					break;
-				}
-				si += 6;
-				if (si > last)
-					si = 0;
-			}
+			slot = pickTileSlot();
 			if (slot < 0)
 				return false;                             // every slot is locked
-			unsigned next = si + 6;
-			if (next > last)
-				next = 0;
-			tileStoreCtx[4] = (byte)next;
-			tileStoreCtx[5] = (byte)(next >> 8);
 			if (!raw)
 				return false;
 			byte *e = table + slot * 6;

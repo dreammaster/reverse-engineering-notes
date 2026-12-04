@@ -172,6 +172,8 @@ public:
 	// ---- tiles (tileOp) ----
 	/** tileOp AL=1: draw tile (file, index) at (ctx.x1, ctx.y1) on the current draw page. Returns false if the tile does not exist. */
 	bool drawTile(byte file, uint16 index);
+	/** tileOp AL=5: drop the cached copy of tile (file, index) (the party strip does so after storing a portrait tile in BATPIC.DAT). */
+	void dropTile(byte file, uint16 index);
 	/** Draw `count` consecutive tiles left to right, advancing ctx.x1 by 32 each (drawTileRun). */
 	void drawTileRun(byte file, uint16 firstIndex, int count);
 
@@ -184,6 +186,7 @@ public:
 	void vid(byte ah, byte al = 0) { video.call(ah, al); }
 
 private:
+	int pickTileSlot();
 	byte _palRec[4][17];
 	bool _palLoaded;
 	int _palCurrent;       ///< the record the last command 1..4 chose (the fade commands go back to it)

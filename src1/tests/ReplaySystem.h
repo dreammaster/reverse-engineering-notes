@@ -118,6 +118,9 @@ public:
 		_stack.push_back(a);
 	}
 	void programEnded() {
+		// the original's mouse events up to the program's last call happened while it ran, polled or not (the button release that
+		// ended PROG11's wait may come after its last poll); the next program must not find the button still down
+		applyMouse(0, true);
 		if (!_stack.empty())
 			_stack.pop_back();
 	}

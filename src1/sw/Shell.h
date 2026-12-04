@@ -61,6 +61,16 @@ private:
 	void calibrateDelays();                   // sub_10B08
 	void openDataFilesAndClear();             // sub_105AF
 	void flushPartyAndRefresh();              // sub_1082E
+	void drawPartyStrip(byte *rec);           // drawPartyStrip: render one party member (the record at ds:46Eh) and store its portrait
+	void composeSimple(const byte *rec);      // sub_10F33
+	void composeCharacter(const byte *rec);   // sub_10D3B
+	void copyLayers(const byte *rec);         // sub_11078
+	void shieldTile(const byte *rec, int row);// sub_10F9D
+	bool weaponTables(const byte *rec);       // sub_1101D
+	void drawStripTile();                     // sub_10D1F: the tile at (0,0), then a keyed copy to (_destX, _destY)
+	void drawWeaponTile(uint16 tile);         // sub_1105E
+	void drawKeyed();                         // drawTileKeyed
+	uint16 exeWord(uint32_t dsOffset) const;
 	void showSharewareMessage(bool afterPlay);// sub_10984 / sub_10A46
 	void showEndScreen();                     // sub_103AB
 	int runProgram(int program);              // execProgram + the parameter block
@@ -77,6 +87,15 @@ private:
 	Shared::Params _params;
 	std::string _message;
 	bool _stopped;      // a program that is not implemented yet was requested
+
+	// the party strip code's variables in SW.EXE's data segment
+	byte _tileFile;          // ds:0EDAh  the tile (file, index) tileOp works on
+	uint16 _tileIndex;       // ds:0ED8h
+	uint16 _scratchX, _scratchY;   // ds:0ECFh, 0ED1h  where the tile was drawn (source of the keyed copy)
+	uint16 _destX, _destY;   // ds:0ED3h, 0ED5h  where the keyed copy goes
+	uint16 _portraitTile;    // ds:1DAEh  the extra tile copyLayers leaves for the next layer
+	uint16 _weaponA, _weaponB, _weaponShift;   // ds:1DB0h, 1DB2h, 1DB4h
+	bool _stripInit;
 };
 
 } // namespace Sw
