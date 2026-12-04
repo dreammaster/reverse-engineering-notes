@@ -1,6 +1,7 @@
 /* Host implementation of the C library / DOS level functions the original program calls: files, strings, memory blocks, time.
  * Pointer arguments of the generated code arrive either as one merged far pointer (segment << 16 | offset) or as two words (offset, segment): see ArgCursor.
  */
+#include "gateway/cpu86.h"
 #include <cctype>
 #include <cstdio>
 #include <cstdlib>
@@ -280,6 +281,13 @@ static intptr_t io_lseek(const intptr_t *a, int n) {
 		return -1;
 	f->pos = (size_t)at;
 	return (intptr_t)at;
+}
+
+/** fsetpos(handle, offset lo, offset hi): the DOS level seek from the start of the file (not the stdio fseek on a FILE) */
+static intptr_t io_fsetpos(const intptr_t *a, int) {
+	intptr_t b[4] = {a[0], a[1], a[2], 0};
+	io_lseek(b, 4);
+	return 0;
 }
 
 static intptr_t io_strlen(const intptr_t *a, int n) {
@@ -624,6 +632,16 @@ static void inputExhausted() {
  * taken: the game's "drain the keyboard buffer" loops then find nothing (a typed-ahead script must not be eaten by them), while its wait loops, which poll
  * all the time, get the key. */
 static intptr_t nextKey(bool remove, bool blocking) {
+	if (blocking && remove) {
+		static const char *dir = getenv("GW_SHOTDIR");      // debugging: the screen every time the game waits for a key (GW_SHOTDIR=<folder>)
+		static int n = 0;
+		if (dir) {
+			char path[512];
+			snprintf(path, sizeof path, "%s/wait%03d.ppm", dir, n++);
+			hwSavePPM(path);
+			fprintf(stderr, "[key] blocking read %d%c", n - 1, 10);
+		}
+	}
 	if (!blocking && !remove && soundEnabled())
 		soundTimerTick();      // the music advances while the game waits for keys
 	const unsigned kGap = 40;
@@ -705,6 +723,22 @@ static intptr_t io_int86(const intptr_t *a, int n) {
 		}
 	} else if (intno == 0x16) {
 		out[0] = (uint16_t)nextKey((ax >> 8) == 0, (ax >> 8) == 0);
+	} else if (intno == 0x10) {                                   // the video BIOS: the virtual EGA/VGA card
+		if (getenv("GW_INTDBG"))
+			fprintf(stderr, "[int86 in at %05X] %04X %04X %04X %04X" "%c", (unsigned)((uint8_t *)in - g_mem), in[0], in[1], in[2], in[3], 10);
+		Cpu cpu = {};
+		cpu.ax = in[0];
+		cpu.bx = in[1];
+		cpu.cx = in[2];
+		cpu.dx = in[3];
+		cpu.si = in[4];
+		cpu.di = in[5];
+		cpu.es = kDataSeg;
+		hwInterrupt(cpu, 0x10);
+		out[0] = cpu.ax;
+		out[1] = cpu.bx;
+		out[2] = cpu.cx;
+		out[3] = cpu.dx;
 	}
 	return out[0];
 }
@@ -722,6 +756,14 @@ static intptr_t io_get_keypress(const intptr_t *, int) {
 	return (k & 0xFF) ? (intptr_t)(k & 0xFF) : (intptr_t)((k >> 8) | 0x100);
 }
 
+/** _inp(port) / _outp(port, value): the ports of the virtual video card */
+static intptr_t io_inp(const intptr_t *a, int) {
+	return hwIn((uint16_t)a[0]);
+}
+static intptr_t io_outp(const intptr_t *a, int) {
+	hwOut((uint16_t)a[0], (uint8_t)a[1]);
+	return (intptr_t)(a[1] & 0xFF);
+}
 static intptr_t io_atoi(const intptr_t *a, int n) {
 	ArgCursor c(a, n);
 	return (intptr_t)atoi((const char *)resolve(c.ptr()));
@@ -760,6 +802,8 @@ void installIO() {
 	registerHost("__bios_keybrd", io_bios_keybrd);
 	registerHost("_int86", io_int86);
 	registerHost("get_keypress", io_get_keypress);
+	registerHost("_inp", io_inp);
+	registerHost("_outp", io_outp);
 	registerHost("atoi_0", io_atoi);
 	registerHost("atoi", io_atoi);
 	registerHost("exit", io_exit);
@@ -773,7 +817,7 @@ void installIO() {
 	registerHost("_fputc", io_fputc);
 	registerHost("_fgetc", io_fgetc);
 	registerHost("fseek", io_fseek);
-	registerHost("fsetpos", io_fseek);
+	registerHost("fsetpos", io_fsetpos);
 	registerHost("_fflush", io_fixed_zero);
 	registerHost("_open", io_open);
 	registerHost("_close", io_close);

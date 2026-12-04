@@ -58,7 +58,7 @@ names = re.findall(r"^(\S+)\s+proc (?:near|far)", open(G.lift_handlers.ASM, enco
 ctx = decomp_gen.Ctx()
 funcs = collections.OrderedDict()
 for n in names:
-    if n in funcs or n in exclude or not re.match(r"^[A-Za-z_][A-Za-z_0-9]*$", n):
+    if n in funcs or n in exclude or not re.match(r"^[A-Za-z_][A-Za-z_0-9]*\??$", n):
         continue
     try:
         funcs[n] = function_text(ctx, n)
@@ -67,6 +67,40 @@ for n in names:
 
 SIG = re.compile(r"^(?:int|void|intptr_t|long)\s+([A-Za-z_][A-Za-z_0-9]*)\(([^)]*)\)\s*\{", re.M)
 TYPES = {1: "uint8_t", 2: "uint16_t", 4: "uint32_t"}
+
+
+_ASM_TEXT = {}
+
+
+def asm_text(fname):
+    """the disassembly of one procedure (the text between `name proc` and `name endp`)"""
+    if not _ASM_TEXT:
+        cur = None
+        buf = []
+        for line in open(G.lift_handlers.ASM, encoding="utf-8", errors="replace"):
+            m = re.match(r"^(\S+)\s+proc (?:near|far)", line)
+            if m:
+                cur = m.group(1)
+                buf = _ASM_TEXT.setdefault(cur, [])
+            if cur is not None:
+                buf.append(line)      # (up to the next procedure: a procedure whose stack analysis failed continues behind its `endp`)
+    return "".join(_ASM_TEXT.get(fname, []))
+
+
+def byte_locals(fname):
+    """offsets (negative, from bp) of the stack variables a procedure without declarations (the decompiler gives them all the size of a word) accesses as bytes:
+    `byte ptr [bp-0Dh]`, or a byte register stored to / loaded from [bp-0Ch]"""
+    t = asm_text(fname)
+    if re.search(r"^var_[0-9A-F]+\s+= ", t, re.M):
+        return set()
+    found = set()
+    for m in re.finditer(r"byte ptr \[bp-([0-9A-F]+)h\]", t):
+        found.add(-int(m.group(1), 16))
+    for m in re.finditer(r"mov\s+(?:\[bp-([0-9A-F]+)h\],\s*[a-d][lh]|[a-d][lh],\s*\[bp-([0-9A-F]+)h\])", t):
+        found.add(-int(m.group(1) or m.group(2), 16))
+    for m in re.finditer(r"(?:word ptr \[bp-([0-9A-F]+)h\]|mov\s+\[bp-([0-9A-F]+)h\],\s*(?:[a-d]x|[sd]i)|mov\s+(?:[a-d]x|[sd]i),\s*\[bp-([0-9A-F]+)h\])", t):
+        found.discard(-int(m.group(1) or m.group(2) or m.group(3), 16))
+    return found
 
 
 def local_decls(fname, body):
@@ -81,6 +115,8 @@ def local_decls(fname, body):
             m = re.match(r"var_([0-9A-F]+)", v)
             off = -int(m.group(1), 16)
         sz = sz if sz in TYPES else 2
+        if sz == 2 and off is not None and off in byte_locals(fname) and not re.search(r"%s_hi" % v, body):
+            sz = 1      # a procedure the decompiler could not analyse has no declared locals: all are words, but the code accesses this one as a byte
         low = min(low, off)
         if sz == 4 and re.search(r"\b%s_hi\b" % v, body):
             sz = 2      # a pointer kept in two words: the variable itself is the low word (a 32-bit value would be used as a whole offset)
@@ -99,7 +135,7 @@ def local_decls(fname, body):
 
 NPARAMS = 20
 CONFLICTS = set()
-RENAME = {"errno": "g_errno", "_errno": "g__errno", "main": "gw_main"}      # names that clash with the C library of the host
+RENAME = {"errno": "g_errno", "_errno": "g__errno", "main": "gw_main", "scene_update?": "scene_update", "thunk_scene_update?": "thunk_scene_update"}      # names that clash with the C library of the host, or are no C identifiers
 
 
 # Corrections of structuring mistakes of the decompiler (a `break` where the original returns): function -> [(regular expression, replacement)]. Every pattern must
@@ -111,6 +147,14 @@ MANUAL_FIXES = {
     "Parser_proc6": [(r"(goto L48;\s*\} else \{\s*)break;", r"\g<1>return 0;")],
     # The oracle runs in the graphics layout, where the cutscene screens (sub_7179E: the tech's monologue ...) print into a window other than the text window
     # that the transcript follows; the port has the text layout only (one window, so the ids coincide): the cutscene text stays out of the transcript.
+    # `mov al, byte ptr [bp+arg_0]; sub ah, ah`: the video mode is the low byte of the argument (the high byte holds flags)
+    # `mov al, byte ptr [bp+arg_0]; sub ah, ah` lost its low-byte mask: the picture number within the file is the low byte of the argument
+    "load_picture": [(r"fsetpos\(([^;]*?), arg_0 \* 0xC, sext\(arg_0 \* 0xC\)\)", r"fsetpos(\g<1>, (arg_0 & 0xFF) * 0xC, 0)")],
+    "graphics_init": [(r"var_2 = arg_0;", "var_2 = arg_0 & 0xFF;"), (r"if \(\(arg_0 != 4 \|\|", "if ((var_2 != 4 ||")],
+    # the arguments of `call j_PictureDecoder_load2` (an RTLink far-call thunk whose stack effect the decompiler could not follow): decoder (seg091:0), copy function
+    # (seg040:2Ah / 6Ah), read function (seg040:6); PictureDecoder_load2 is interpreted (its helpers take their arguments in registers)
+    "PictureDecoder_load": [(r"(word_D22C4 = 0x80;\s*dword_D22C6 = arg_0;\s*dword_D22C6_hi = arg_2;\s*var_2 = )PictureDecoder_load2\(\);", r"\g<1>PictureDecoder_load2(0, SEG(seg091), 0x6A, SEG(seg040), 6, SEG(seg040));"),
+                            (r"(L3:;\s*dword_D22C6 = arg_0;\s*dword_D22C6_hi = arg_2;\s*var_2 = )PictureDecoder_load2\(\);", r"\g<1>PictureDecoder_load2(0, SEG(seg091), 0x2A, SEG(seg040), 6, SEG(seg040));")],
     "sub_7179E": [(r"\A", "struct NoLog_ { NoLog_() { g_noLog++; } ~NoLog_() { g_noLog--; } } noLog_; ")],
     "LogFile_write": [(r"if \(arg_0 == word_C979E\) \{", "if (arg_0 == word_C979E && !g_noLog) {")],
 }
@@ -124,6 +168,25 @@ def apply_manual_fixes(fname, body):
             print("manual fix for %s matched %d times: %s" % (fname, n, pat))
     return body
 
+
+
+def fix_dec_condition(body):
+    """`dec si / jnz`: the decompiler states the zero test of the result in terms of the value before the decrement (`si != 1`), but the register variable has already been
+    decremented in place when the condition is evaluated (`si--; ... if (si != 1)`): the test is on the decremented value, i.e. against 0"""
+    lines = body.split(NL)
+    for i, l in enumerate(lines):
+        m = re.match(r"^\s*([a-z][a-z0-9_]*)--;\s*$", l)
+        if not m or m.group(1).startswith(("var_", "arg_")):
+            continue
+        v = m.group(1)
+        for j in range(i + 1, min(i + 8, len(lines))):
+            c = re.match(r"^(\s*if \(%s) (==|!=) 1(\) \{)$" % re.escape(v), lines[j])
+            if c:
+                lines[j] = "%s %s 0%s" % (c.group(1), c.group(2), c.group(3))
+                break
+            if re.match(r"^\s*%s\s*(=|--|\+\+)" % re.escape(v), lines[j]):
+                break
+    return NL.join(lines)
 
 
 def convert(fname, text):
@@ -205,8 +268,12 @@ def convert(fname, text):
     pre += [TAB + d for d in decl]
     pre += [TAB + "intptr_t %s = 0;" % t for t in extra]
     body = body.replace("g.exeText(", "exeText(")
+    # `cmp byte ptr [..], 0 / jge`: a signed byte compare; the decompiler widened the unsigned byte (mem8) to int16 (e.g. the font flag bytes that are 0xFF)
+    body = re.sub(r"\(int16\)\((mem8\((?:[^()]|\([^()]*\))*\))\) (>=|<=|<|>) 0\b", r"(int16)(int8)(\1) \2 0", body)
+    body = fix_dec_condition(body)
     for k, v in RENAME.items():
-        body = re.sub(r"%s" % k, v, body)
+        if k.endswith("?"):      # (the other names are renamed where they are declared and defined; their uses in the body keep the original spelling)
+            body = body.replace(k, v)
     body = re.sub(r"\bTextRef (p[0-9]+_\w+(?:, p[0-9]+_\w+)*);", r"intptr_t \1;", body)
     body = body.replace("TextRef::fromWords(", "TextRef_fromWords(")
     # `TextRef_fromWords(F(args), hi(F(args)))`: both words of one call result, the call expression was repeated: call it once
@@ -313,5 +380,31 @@ for n in body_txt:
     elif re.match(r"^sub_[0-9A-F]+$", n):        # a function created from orphan code (gw_decomp_setup.ORPHAN_PROCS): the name carries the address
         ft.append("{0x%s, (void *)(GenFn)&%s, \"%s\"}," % (n[4:], n, n))
 open(os.path.join(out_dir, "functable.inc"), "w").write(NL.join(ft) + NL)
+# the functions that were not generated (hand written assembly, runtime library, drivers): the interpreter of cpu86.cpp runs them
+kinds = dict(re.findall(r"^(\S+)\s+proc (near|far)", open(G.lift_handlers.ASM, encoding="utf-8", errors="replace").read(), re.M))
+emu = []
+for n in names:
+    if n in funcs or n not in kinds:
+        continue
+    m_ = re.match(r"^sub_([0-9A-F]+)$", n)
+    ea_ = symbols[n][0] if n in symbols else (int(m_.group(1), 16) if m_ else None)
+    if ea_ is None:
+        continue
+    para = 0
+    for st_, sz_, nm_ in segspans:
+        if st_ <= ea_ < st_ + max(sz_, 1):
+            para = st_ >> 4
+            break
+    # a result that the generated code uses as a dword (dx:ax) -> hi(r)
+    dword = False
+    for fm in re.finditer(r"\b(r[0-9]+_[0-9]+) = %s\(" % re.escape(n), alltext):
+        if re.search(r"\bhi\(%s\)" % fm.group(1), alltext):
+            dword = True
+    emu.append('{0x%X, 0x%X, "%s", %s, %s},' % (ea_, para, RENAME.get(n, n), "true" if kinds[n] == "far" else "false", "true" if dword else "false"))
+open(os.path.join(out_dir, "emutable.inc"), "w").write(NL.join(emu) + NL)
+print("%d interpreted functions" % len(emu))
 print("%d host functions" % len(host), "TextWindow_add" in funcs, len(called), "TextWindow_add" in called)
 print("%d functions, %d data symbols, %d unresolved identifiers: %s" % (len(body_txt), len(decls), len(unknown), unknown[:12]))
+
+import gen_pops
+print("%d procedures pop their arguments" % gen_pops.write(out_dir, G.lift_handlers.ASM, symdir))

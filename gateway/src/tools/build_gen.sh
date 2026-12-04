@@ -14,6 +14,8 @@ CXX="g++ -std=c++11 -O0 -w -fexceptions -fno-rtti $INC"
 if [ ! -f "$OUT/functions.o" ] || [ "$OUT/functions.cpp" -nt "$OUT/functions.o" ] || [ "$SRC/gateway/rt.h" -nt "$OUT/functions.o" ]; then $CXX -c "$OUT/functions.cpp" -o "$OUT/functions.o" & fi
 $CXX -c "$SRC/gateway/host.cpp" -o "$OUT/host.o" &
 $CXX -c "$SRC/gateway/host_io.cpp" -o "$OUT/host_io.o" &
+$CXX -c "$SRC/gateway/cpu86.cpp" -o "$OUT/cpu86.o" &
+$CXX -c "$SRC/gateway/hw.cpp" -o "$OUT/hw.o" &
 $CXX -c "$SRC/../../xanth/src/common/files.cpp" -o "$OUT/files.o" &
 $CXX -c "$SRC/gateway/image.cpp" -o "$OUT/image.o" &
 $CXX -c "$SRC/../../xanth/src/legend/messages.cpp" -o "$OUT/messages.o" &

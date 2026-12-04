@@ -4,9 +4,11 @@
 #include <cctype>
 #include <cstdlib>
 #include <cstdio>
+#include <cstring>
 #include <map>
 
 #include "gateway/args.h"
+#include "gateway/cpu86.h"
 #include "gateway/rt.h"
 #include "segments.inc"
 #include "symbols.inc"
@@ -15,6 +17,8 @@
 namespace GW {
 
 uint8_t g_mem[kImageSize];
+static const uint32_t kHeapStart = 0xD8000, kHeapEnd = 0x10FFE0;
+static uint32_t g_heapNext = kHeapStart;
 uint32_t g_sp = 0x8000;
 
 static std::map<std::string, HostFn> &registry() {
@@ -36,6 +40,19 @@ const std::set<std::string> &hostMissing() {
 static std::string g_out;
 void hostReport() {
 	flushOpenFiles();
+	if (getenv("GW_HWDBG"))
+		fprintf(stderr, "[hw] heap next %05X%c", (unsigned)g_heapNext, 10);
+	if (getenv("GW_HWDBG"))
+		fprintf(stderr, "[hw] word_4DAA4 %04X word_4DAA6 %04X%c", g_mem[0x4DAA4] | (g_mem[0x4DAA5] << 8), g_mem[0x4DAA6] | (g_mem[0x4DAA7] << 8), 10);
+	if (getenv("GW_HWDBG")) {
+		uint32_t fp = 0xD2122 + 0x1A;
+		fprintf(stderr, "[hw] font ptr %02X%02X:%02X%02X record at %05X:", g_mem[0xD2121], g_mem[0xD2120], g_mem[0xD211F], g_mem[0xD211E], fp);
+		for (int i = 0; i < 32; i++)
+			fprintf(stderr, " %02X", g_mem[fp + i]);
+		fprintf(stderr, "%c", 10);
+	}
+	if (const char *shot = getenv("GW_SHOT"))          // GW_SHOT=<file.ppm>: the video memory at the end of the run
+		hwSavePPM(shot);
 	if (getenv("GW_ECHO") && getenv("GW_LOG") && getenv("GW_GAME")) {      // GW_ECHO=1: the transcript the game wrote (GW_LOG) also goes to the console
 		std::string path = std::string(getenv("GW_GAME")) + "/" + getenv("GW_LOG");
 		if (FILE *f = fopen(path.c_str(), "rb")) {
@@ -84,12 +101,86 @@ void traceEnter(const char *name, intptr_t a0, intptr_t a1) {
 			fprintf(stderr, " %02X", g_mem[0x4DD20 + i]);
 		fprintf(stderr, "\n");
 	}
+	static const bool fontDbg = getenv("GW_FONTDBG") != 0;      // debugging: the characters drawn and the font record they use
+	if (fontDbg && !strcmp(name, "Font_writeChar")) {
+		uint32_t rec = ((uint32_t)(g_mem[0xD2120] | (g_mem[0xD2121] << 8)) << 4) + (g_mem[0xD211E] | (g_mem[0xD211F] << 8));
+		fprintf(stderr, "[font] char %02X rec %05X:", (unsigned)(a0 & 0xFFFF), rec);
+		for (int i = 0; i < 28; i++)
+			fprintf(stderr, " %02X", g_mem[rec + i]);
+		uint32_t h = ((uint32_t)(g_mem[rec + 0x18] | (g_mem[rec + 0x19] << 8)) << 4) + (g_mem[rec + 0x16] | (g_mem[rec + 0x17] << 8));
+		uint32_t d = ((uint32_t)(g_mem[h + 2] | (g_mem[h + 3] << 8)) << 4) + (g_mem[h] | (g_mem[h + 1] << 8));
+		fprintf(stderr, " | handle at %05X -> data %05X:", h, d);
+		for (int i = 0; i < 16; i++)
+			fprintf(stderr, " %02X", g_mem[d + i]);
+		fprintf(stderr, "%c", 10);
+	}
+	if (fontDbg && (!strcmp(name, "Font_writeString") || !strcmp(name, "Font_writeSubstring"))) {
+		uint32_t at = ((uint32_t)(a1 & 0xFFFF) << 4) + (uint32_t)(a0 & 0xFFFF);
+		fprintf(stderr, "[font] %s %04X:%04X '", name, (unsigned)(a1 & 0xFFFF), (unsigned)(a0 & 0xFFFF));
+		for (int i = 0; i < 40 && g_mem[at + i]; i++)
+			fputc(g_mem[at + i] >= 32 && g_mem[at + i] < 127 ? g_mem[at + i] : '.', stderr);
+		fprintf(stderr, "'%c", 10);
+	}
 	if (logDbg && !strcmp(name, "LogFile_write"))
 		fprintf(stderr, "[log] '%s'\n", textOf(a1).c_str());
 	if (g_fnTraceLeft == 0)
 		return;
 	g_fnTraceLeft--;
 	fprintf(stderr, "[fn] %s %llx %llx\n", name, (unsigned long long)a0, (unsigned long long)a1);
+}
+
+/* The non-generated functions the interpreter (cpu86.cpp) runs: emutable.inc lists every function of the disassembly the generator did not turn into C++. The host
+ * implementations registered above win; the others are interpreted when they are on the allow list (GW_EMU=all: every one, GW_EMU=none: none). */
+static const EmuFn kEmuTable[] = {
+#include "emutable.inc"
+	{0, 0, 0, false, false}};
+const EmuFn *emuFind(uint32_t ea) {
+	static std::map<uint32_t, const EmuFn *> index;
+	if (index.empty())
+		for (const EmuFn *e = kEmuTable; e->name; e++)
+			index[e->ea] = e;
+	std::map<uint32_t, const EmuFn *>::const_iterator it = index.find(ea);
+	return it == index.end() ? 0 : it->second;
+}
+const EmuFn *emuFindName(const char *name) {
+	static std::map<std::string, const EmuFn *> index;
+	static const EmuFn kAliases[] = {
+	    {0x2142A, 0x2078, "PictureDecoder_load2", true, false},      // `call j_PictureDecoder_load2`: the RTLink thunk of seg030:0CAA
+	    {0, 0, 0, false, false}};
+	if (index.empty()) {
+		for (const EmuFn *e = kEmuTable; e->name; e++)
+			index[e->name] = e;
+		for (const EmuFn *e = kAliases; e->name; e++)
+			index[e->name] = e;
+	}
+	std::map<std::string, const EmuFn *>::const_iterator it = index.find(name);
+	return it == index.end() ? 0 : it->second;
+}
+/** the graphics library (0x2A4E0..0x2D0FF) is hand written assembly with register conventions (results in the carry flag, es:di ...) and its routines share their
+ *  frame with callees: interpreted code interprets it even where the decompiler produced a function */
+static bool emuForcedAt(uint32_t ea) {
+	return ea == 0x170F6 || (ea >= 0x21352 && ea < 0x21900) /* the picture decoder */ || (ea >= 0x2A4E0 && ea < 0x2D100);
+}
+static bool emuForced(const char *name) {
+	return !strcmp(name, "sub_2A6F8");
+}
+
+/** the hardware dependent routines of the original: the picture decoder's assembly part, the EGA/VGA initialisation, palette and blits, the graphics library */
+static bool emuAllowed(const char *name) {
+	static const char *mode = getenv("GW_EMU");
+	if (mode && !strcmp(mode, "none"))
+		return false;
+	if (mode && !strcmp(mode, "all"))
+		return true;
+	const EmuFn *f = emuFindName(name);
+	if (!f)
+		return false;
+	if (registry().count(name))           // a host implementation wins
+		return false;
+	if (emuForced(name))
+		return true;
+	uint32_t ea = f->ea;
+	return ea == 0x170F6 || (ea >= 0x21352 && ea < 0x21900) || (ea >= 0x22600 && ea < 0x23500) || (ea >= 0x2A4E0 && ea < 0x2D100);
 }
 
 static unsigned long g_calls = 0;
@@ -105,6 +196,38 @@ intptr_t hostCall(const char *name, const intptr_t *args, int nargs) {
 		g_trace = false;
 	if (g_trace)
 		g_traceLeft--;
+	if (const EmuFn *ef = emuFindName(name))
+		if (emuAllowed(name)) {
+			static const bool names = getenv("GW_EMUNAMES") != 0;
+			if (g_trace || names)
+				fprintf(stderr, "[emu] %s\n", name);
+			intptr_t patched[20];
+			if (!strcmp(name, "init_graphics") && getenv("GW_FORCEVIDEO")) {         // debugging: another video index than the game's own choice
+				for (int i = 0; i < 20; i++)
+					patched[i] = i < nargs ? args[i] : 0;
+				patched[0] = atoi(getenv("GW_FORCEVIDEO"));
+				args = patched;
+			}
+			uint32_t picStart = *(uint32_t *)&g_mem[0xD22C6];
+			intptr_t r = emuCall(ef->seg, (uint16_t)(ef->ea - ((uint32_t)ef->seg << 4)), ef->farProc, ef->dwordRet, args, nargs > 20 ? 20 : nargs);
+			if (!strcmp(name, "PictureDecoder_load2") && getenv("GW_DUMPPIC")) {       // debugging: the destination of the decoder (dword_D22C6 at its end) is dumped
+				static int n = 0;
+				uint32_t d = *(uint32_t *)&g_mem[0xD22C6];
+				uint32_t end = ((d >> 16) << 4) + (d & 0xFFFF);
+				char fn[300];
+				snprintf(fn, sizeof(fn), "%s/pic%02d.bin", getenv("GW_DUMPPIC"), n++);
+				if (FILE *f = fopen(fn, "wb")) {
+					fprintf(f, "%u%c", (unsigned)end, 10);
+					uint32_t start = ((picStart >> 16) << 4) + (picStart & 0xFFFF);
+				fprintf(f, "%u" "%c", start, 10);
+				fwrite(&g_mem[start], 1, 0x8000, f);
+					fclose(f);
+				}
+			}
+			if (names)
+				fprintf(stderr, "[emu] %s(%llx, %llx) = %llx" "%c", name, (long long)args[0], (long long)args[1], (long long)r, 10);
+			return r;
+		}
 	std::map<std::string, HostFn>::iterator it = registry().find(name);
 	if (it == registry().end()) {
 		if (missing().insert(name).second && g_trace)
@@ -151,6 +274,46 @@ intptr_t callIndirectImpl(intptr_t fp, const intptr_t *args, int nargs) {
 	char name[32];
 	snprintf(name, sizeof name, "indirect@%05X", ea);
 	return hostCall(name, args, nargs);
+}
+
+static const struct { uint32_t ea; uint16_t pop; } kPops[] = {
+#include "pops.inc"
+	{0, 0}};
+/** the bytes of arguments the function at ea removes on its return (`ret N`) */
+unsigned emuPopBytes(uint32_t ea) {
+	static std::map<uint32_t, uint16_t> index;
+	if (index.empty())
+		for (int i = 0; kPops[i].ea; i++)
+			index[kPops[i].ea] = kPops[i].pop;
+	std::map<uint32_t, uint16_t>::const_iterator it = index.find(ea);
+	return it == index.end() ? 0 : it->second;
+}
+
+/** a call from interpreted code: generated functions and host functions are called as C++, everything else is interpreted */
+bool emuBridge(uint32_t target, const uint16_t *a, intptr_t *result) {
+	intptr_t w[20];
+	for (int i = 0; i < 20; i++)
+		w[i] = a[i];
+	for (const FuncEntry *e = kFuncTable; e->fn; e++)
+		if (e->ea == target) {
+			if (emuForcedAt(target) || emuForced(e->name))
+				return false;
+			if (g_trace)
+				fprintf(stderr, "[emu->gen] %s\n", e->name);
+			*result = ((GenFn)e->fn)(w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7], w[8], w[9], w[10], w[11], w[12], w[13], w[14], w[15], w[16], w[17], w[18], w[19]);
+			return true;
+		}
+	const EmuFn *f = emuFind(target);
+	if (f && !emuAllowed(f->name)) {
+		std::map<std::string, HostFn>::iterator it = registry().find(f->name);
+		if (it != registry().end()) {
+			if (g_trace)
+				fprintf(stderr, "[emu->host] %s\n", f->name);
+			*result = it->second(w, 20);
+			return true;
+		}
+	}
+	return false;
 }
 
 /* sub_12497(entity) (0x12497): the handler index of an entity. The entity table (paragraph in word seg_D107C, 6 bytes per entity from +0xBA) holds a type byte
@@ -454,7 +617,7 @@ static intptr_t host_get_message(const intptr_t *a, int n) {
 	if (!(hiw >= 0xF000 && hiw <= 0xF0FF))
 		return v;
 	static uint32_t cacheAt = 0;
-	const uint32_t base = 0x109000, size = 0x6000;
+	const uint32_t base = 0x8800, size = 0x6000;
 	std::string s = textOf(v);
 	static const bool dbg = getenv("GW_MSGDBG") != 0;
 	if (dbg)
@@ -467,8 +630,14 @@ static intptr_t host_get_message(const intptr_t *a, int n) {
 	return p;
 }
 
-/* DOS memory: one heap block of 128 KB at 0xE8000..0x107FFF, handed out in paragraphs */
-static uint32_t g_heapNext = 0xE8000;
+/* DOS memory: one heap block 0xD8000..0x10FFE0 (the largest range that far pointers can reach behind the image), handed out in paragraphs. The paragraphs 0xF000..0xF0FF
+ * are message ids (get_message): a block never reaches into them. */
+static uint32_t heapSkipMessageIds(uint32_t at, uint32_t size) {
+	if (at < 0xF1000 && at + size > 0xF0000)
+		return 0xF1000;
+	return at;
+}
+
 static intptr_t host_get_max_memory(const intptr_t *, int) {
 	// (the generated init_memory subtracts 0x800 with a borrow tested on the low word: keep the low word above 0x800)
 	return 0x1F000;
@@ -476,8 +645,8 @@ static intptr_t host_get_max_memory(const intptr_t *, int) {
 static intptr_t host_allocate_mem(const intptr_t *a, int n) {
 	ArgCursor c(a, n);
 	uint32_t size = (uint32_t)c.dword();
-	uint32_t at = g_heapNext;
-	if (at + size > 0x108000)
+	uint32_t at = heapSkipMessageIds(g_heapNext, size);
+	if (at + size > kHeapEnd)
 		return 0;
 	g_heapNext = (at + size + 15) & ~15u;
 	return farPtrFromLinear(at);
@@ -488,9 +657,9 @@ static uint32_t heapAlloc(uint32_t bytes) {
 	bytes = (bytes + 15) & ~15u;
 	if (bytes == 0)
 		bytes = 16;
-	if (g_heapNext + bytes > 0x108000)
+	uint32_t at = heapSkipMessageIds(g_heapNext, bytes);
+	if (at + bytes > kHeapEnd)
 		return 0;
-	uint32_t at = g_heapNext;
 	g_heapNext += bytes;
 	::memset(&g_mem[at], 0, bytes);
 	return at;
@@ -517,7 +686,10 @@ static intptr_t host_lock_handle(const intptr_t *a, int n) {
 	return (intptr_t)(g_mem[slot] | (g_mem[slot + 1] << 8) | (g_mem[slot + 2] << 16) | ((uint32_t)g_mem[slot + 3] << 24));
 }
 static intptr_t host_free_block(const intptr_t *, int) {
-	return (intptr_t)(0x108000 - g_heapNext);
+	{
+		uint32_t paragraphs = (kHeapEnd - g_heapNext) >> 4;          // the memory manager counts in paragraphs
+		return (intptr_t)(paragraphs > 0xFFFF ? 0xFFFF : paragraphs);
+	}
 }
 /** sub_1AA0C(size) = the C library's near malloc: a block in the data segment (returns its offset, 0 when exhausted). The original grew the segment with DOS; here a bump
     allocator over the unused tail of the 64 KB data segment (linear 0xD5E00..0xD7C00) */
@@ -645,15 +817,7 @@ void installHost() {
 	registerHost("unlock_handle", host_return_zero);
 	registerHost("delete_handle", host_return_zero);
 	// graphics, sound and hardware probes: the port is text only (see docs/playable-plan.md); they report "nothing there"
-	registerHost("Image_allocateSurface", host_return_zero);
-	registerHost("Screen_drawLine", host_return_zero);
-	registerHost("Screen_fillRect", host_return_zero);
-	registerHost("Screen_setEGAPalette", host_return_zero);
-	registerHost("Screen_waitForVerticalRetrace", host_return_zero);
 	registerHost("Stream_selectHandler", host_return_zero);
-	registerHost("Surface_draw", host_return_zero);
-	registerHost("Surface_draw2", host_return_zero);
-	registerHost("Video_ClearScreen", host_return_zero);
 	registerHost("nullsub_2", host_return_zero);
 	registerHost("scene_update", host_return_zero);
 	registerHost("thunk_scene_update", host_return_zero);
@@ -675,7 +839,6 @@ void installHost() {
 	registerHost("memmgr_info", host_return_zero);
 	registerHost("Memory_Release", host_return_zero);
 	registerHost("allocate_mem", host_allocate_mem);
-	registerHost("init_graphics", host_init_graphics);
 	registerHost("get_message", host_get_message);
 	installIO();
 	registerHost("TextWindow_add", host_TextWindow_add);

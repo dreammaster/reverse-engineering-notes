@@ -17,7 +17,7 @@ bool loadImage(const Common::Bytes &d) {
 		return false;
 	size_t bodySize = d.size() - headerBytes;
 	size_t base = (size_t)kLoadParagraph * 16;
-	if (base + bodySize > kStackBase)
+	if (base + bodySize > 0xD8000u)
 		return false;
 	::memset(g_mem, 0, sizeof g_mem);
 	::memcpy(&g_mem[base], &d[headerBytes], bodySize);
@@ -44,7 +44,10 @@ bool loadImage(const Common::Bytes &d) {
 	// The data of an overlay (class UNK in the disassembly) is the segment that follows the code segment of the functions using the word (confirmed by the tables found
 	// at 0xB0464 (D1876), 0xB13B0 (D187C) and 0x6DA00 (D1322)); a segment before them is used when the next one is code. The tables are in the order of the words.
 	static const struct { uint32_t at; uint16 paragraph; } kDataSegments[] = {
+	{0xD116A, 0x5E6F},      // Scene_draw: the button layout table (positions of the buttons of the main screen, seg130)
+	{0xD11A4, 0x5E97},      // sub_5E4AA: records of (id, dword) at +0x9B0 (seg131)
 	{0xD11AE, 0x5E6F},
+	{0xD14F4, 0x8107},      // sub_80E90: 12 message ids at the end of seg176 (the table starts at paragraph 0x8107)
 	{0xD135C, 0x7099},
 	{0xD13A0, 0x0800},      // scratch buffer of the commset text line (the segment word seg098, see SEG_FIXES in gen_cpp.py), in unused low memory
 	{0xD13B8, 0x73D6},
@@ -77,7 +80,7 @@ bool loadImage(const Common::Bytes &d) {
 		g_mem[kDataSegments[i].at] = (byte)(kDataSegments[i].paragraph & 0xFF);
 		g_mem[kDataSegments[i].at + 1] = (byte)(kDataSegments[i].paragraph >> 8);
 	}
-	g_sp = 0x8000;   // top of the emulated stack segment (0xE0000..0xE7FFF), the heap follows at 0xE8000
+	g_sp = 0x7E00;   // top of the emulated stack segment (0x100..0x7FFF); the scratch buffer of seg098 follows at 0x8000, the message cache at 0x8800, the heap is 0xD8000..0x10FFE0
 	return true;
 }
 

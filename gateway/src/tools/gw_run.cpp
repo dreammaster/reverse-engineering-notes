@@ -96,6 +96,8 @@ int main(int argc, char **argv) {
 	if (!strcmp(fn, "parse")) {
 		// debugging: run startup, put a command in the input buffer (seg126:0x2E0) and call Parser_parseWord on it a few times
 		const char *args[9] = {"GATEMAIN", "0", "258", "9", "2", "816", "1", "7", "544"};
+		if (getenv("GW_VIDEOARG"))      // debugging: the video word (gw.bat: 258 = VGA 640x480; 257 = EGA)
+			args[2] = getenv("GW_VIDEOARG");
 		uint32_t seg = 0x1081, strAt = 0x40;
 		for (int i = 0; i < 9; i++) {
 			::memcpy(GW::at(seg * 16 + strAt), args[i], strlen(args[i]) + 1);
