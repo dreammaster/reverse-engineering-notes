@@ -113,9 +113,11 @@ bool ActorManager::squareShut(int x, int y, int z) const {
 
 // sub_263D4: the frame an actor's sprite takes when it faces direction `dir` (0 north, 1 northeast, 2 east ... 7 northwest); its walking animation alternates by the flag 0x80 of the
 // movement flags, and each kind of creature has its own frame layout (4 frames for each direction for people, 12 for type 0x16A, 3 for 0x16B, 2 for the animals, 1 for boats ...)
-// APPROX(6): the parts of ships (0x19B, 0x19C) and of the big creatures (>= 0x1AA) that move together with a vehicle (word_3EFF3) are not turned here, and the creature 0x164 takes its
+// The big creatures (>= 0x1AA, the horse) turn only in a step (`moving`, word_3EFF3), their rear piece (sub_19613) being put behind them again; the dragon (0x19B) turns its four pieces
+// (sub_1A5B1) and shows the head the way it faces.
+// APPROX(6): the parts of ships (0x19C) that move together with a vehicle (word_3EFF3) are not turned here (the party's ship has its own), and the creature 0x164 takes its
 // frame from a counter instead of a random number
-void ActorManager::face(int actor, int dir) {
+void ActorManager::face(int actor, int dir, bool moving) {
 	int k = _world.actorObject(actor);
 	if (k < 0 || dir < 0 || dir > 7)
 		return;
@@ -198,7 +200,8 @@ void ActorManager::face(int actor, int dir) {
 	} else if (type == 0x15C || type == 0x15D || type == 0x15E || type == 0x156 || type == 0x166 || type == 0x169 || type >= 0x1AA || type == 0x15F || type == 0x15A ||
 			   (type >= 0x16F && type <= 0x174) || type == 0x188) {
 		di = si >> 1;
-		if (!(type >= 0x1AA)) {
+		const bool turns = !(type >= 0x1AA) || moving;
+		if (turns) {
 			int d = dir;
 			if (d & 1) {
 				static const int DXT[8] = {0, 1, 1, 1, 0, -1, -1, -1}, DYT[8] = {-1, -1, 0, 1, 1, 1, 0, -1};
@@ -212,7 +215,48 @@ void ActorManager::face(int actor, int dir) {
 			else
 				di = (((d >> 1) - di + 1) & 3) > 1 ? (di + 2) & 3 : di;
 		}
-		o.frame = (uint8_t)(di * 2 + ((si & 1) ? 0 : 1));
+		const int oldFrame = o.frame;
+		o.frame = (uint8_t)(di * 2 + (!turns ? (si & 1) : (si & 1) ? 0 : 1));
+		if (type >= 0x1AA && moving) { // the rear piece (sub_19613) takes the new facing and is put behind the creature again
+			static const uint8_t SIDE[4] = {0x80, 0x40, 0x20, 0x10}; // the flags of the tile: where the rear piece is
+			static const int DXS[4] = {0, 1, 0, -1}, DYS[4] = {-1, 0, 1, 0};
+			int hf = _world.flags.flags1[(_world.baseTile.firstTile[type] + oldFrame) & (TileFlags::TILES - 1)] & 0xF0, side = -1;
+			for (int s = 0; s < 4; ++s)
+				if (hf == SIDE[s])
+					side = s;
+			if (side >= 0) {
+				int mask = o.z == 0 ? 0x3FF : 0xFF;
+				std::vector<int> there;
+				_world.objectsAt((o.x + DXS[side]) & mask, (o.y + DYS[side]) & mask, o.z, there);
+				for (int i : there) {
+					World::Obj &p = _world.objects[i];
+					if (p.type != type || p.actor >= 0 || !(_world.flags.flags1[(_world.baseTile.firstTile[p.type] + p.frame) & (TileFlags::TILES - 1)] & SIDE[(side + 2) & 3]))
+						continue;
+					p.frame = (uint8_t)((p.frame & 8) ? (o.frame & 7) + 8 : (o.frame & 7) ^ 4);
+					_world.moveObject(i, (o.x - DXS[di & 3]) & mask, (o.y - DYS[di & 3]) & mask, o.z);
+					break;
+				}
+			}
+		}
+	} else if (type == 0x19B) { // the dragon: its head faces the way it goes, the four pieces about it are the ones for that facing (ds:17CE)
+		static const uint8_t DRAGON[16] = {8, 32, 16, 24, 26, 10, 34, 18, 20, 28, 12, 36, 38, 22, 30, 14};
+		static const int DX8[8] = {0, 1, 1, 1, 0, -1, -1, -1}, DY8[8] = {-1, -1, 0, 1, 1, 1, 0, -1};
+		if (si < 8) {
+			int mask = o.z == 0 ? 0x3FF : 0xFF;
+			for (int e = 0; e < 4; ++e) {
+				int d = e * 2;
+				std::vector<int> there;
+				_world.objectsAt((o.x + DX8[d]) & mask, (o.y + DY8[d]) & mask, o.z, there);
+				for (int i : there) {
+					World::Obj &p = _world.objects[i];
+					if (p.type == 0x19B && (p.frame & 0x3E) == DRAGON[(d >> 1) + ((si & 6) << 1)]) {
+						p.frame = (uint8_t)DRAGON[((dir & 6) << 1) + e];
+						break;
+					}
+				}
+			}
+			o.frame = (uint8_t)(dir & 6);
+		}
 	} else if (type == 0x162 || type == 0x167 || type == 0x19E || type == 0x184) {
 		o.frame = (uint8_t)turn(si);
 	} else if (type == 0x1A8) {
@@ -269,7 +313,7 @@ bool ActorManager::step(int actor, int objIndex, int tx, int ty, int z) {
 	int nx = cx - R + c % W, ny = cy - R + c / W;
 	int dx = nx - o.x, dy = ny - o.y;
 	_world.moveObject(objIndex, nx & mask, ny & mask, z);
-	face(actor, directionOf(dx, dy));
+	face(actor, directionOf(dx, dy), true);
 	return true;
 }
 
@@ -520,7 +564,7 @@ void ActorManager::follow(int actor, int destX, int destY, int px, int py, int p
 	if (_movement.check(nx, ny, o.z, k, rules).passable) {
 		_world.moveObject(k, nx, ny, o.z);
 		a.movementFlags[actor] = (uint8_t)((a.movementFlags[actor] & ~7) | dir);
-		face(actor, dir);
+		face(actor, dir, true);
 		if ((entry >> 2) <= ++_rep[slot]) {
 			++_index[slot];
 			_rep[slot] = 0;

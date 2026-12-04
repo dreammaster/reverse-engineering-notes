@@ -125,7 +125,7 @@ void Game::followLeader(int mode) {
 				}
 				if (best >= 0) {
 					_world.moveObject(k, (fx + DX[best]) & mask, (fy + DY[best]) & mask, z);
-					_actors.face(si, best);
+					_actors.face(si, best, true);
 				}
 			}
 			a.moves[si] = (uint8_t)saved;

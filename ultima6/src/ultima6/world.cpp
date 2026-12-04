@@ -722,6 +722,7 @@ void World::moveObject(int index, int x, int y, int z) {
 		if (it != _byPosition.end())
 			_byPosition.erase(it);
 	}
+	int fromX = o.x, fromY = o.y;
 	o.x = x;
 	o.y = y;
 	o.z = z;
@@ -730,6 +731,52 @@ void World::moveObject(int index, int x, int y, int z) {
 		auto at = std::upper_bound(_byPosition.begin(), _byPosition.end(), e,
 								   [](const std::pair<uint32_t, int> &a, const std::pair<uint32_t, int> &b) { return a.first < b.first; });
 		_byPosition.insert(at, e);
+		if (game == GameId::Ultima6 && o.actor >= 0 && (o.type == 0x176 || o.type == 0x19B || o.type >= 0x1AA)) // put_thing_on_square: its pieces go with it
+			moveParts(index, fromX, fromY, false);
+	}
+}
+
+// sub_1A62D: for each of the eight directions (the giant's pieces) or the four it points to (the flags 0x80 north, 0x40 east, 0x20 south, 0x10 west of the tile of its picture, and the
+// dragon's), the piece on the square next to where the creature was is looked for among the things there: for the giant one of type 0x1A9 whose frame / 4 is that direction, for the dragon one
+// of type 0x19B whose frame is the one the table at ds:17CE gives for the way the head faces, for the others one of the creature's own type (not a person) whose tile points back. It goes
+// to the same side of where the creature is now.
+void World::moveParts(int head, int fromX, int fromY, bool remove) {
+	static const int DX[8] = {0, 1, 1, 1, 0, -1, -1, -1}, DY[8] = {-1, -1, 0, 1, 1, 1, 0, -1};
+	static const uint8_t SIDE[8] = {0x80, 0, 0x40, 0, 0x20, 0, 0x10, 0};
+	static const uint8_t DRAGON[16] = {8, 32, 16, 24, 26, 10, 34, 18, 20, 28, 12, 36, 38, 22, 30, 14};
+	const Obj h = objects[head];
+	const int want = h.type == 0x176 ? 0x1A9 : h.type;
+	const int mask = h.z == 0 ? 0x3FF : 0xFF;
+	auto flagsOf = [&](int type, int frame) { return flags.flags1[(baseTile.firstTile[type & (BaseTile::TYPES - 1)] + frame) & (TileFlags::TILES - 1)]; };
+	const int headFlags = flagsOf(h.type, h.frame);
+	for (int d = 0; d < 8; ++d) {
+		if (want != 0x1A9 && ((d & 1) || !(SIDE[d] & headFlags)))
+			continue;
+		std::vector<int> there;
+		objectsAt((fromX + DX[d]) & mask, (fromY + DY[d]) & mask, h.z, there);
+		int found = -1;
+		for (int i : there) {
+			const Obj &c = objects[i];
+			if (i == head)
+				continue;
+			if (want == 0x19B) {
+				if (c.type == 0x19B && (c.frame & 0x3E) == DRAGON[(d >> 1) + ((h.frame & 6) << 1)]) {
+					found = i;
+					break;
+				}
+			} else if (c.actor < 0 && c.type == want) {
+				if (want == 0x1A9 ? (c.frame >> 2) == d : (flagsOf(c.type, c.frame) & SIDE[d ^ 4]) != 0) {
+					found = i;
+					break;
+				}
+			}
+		}
+		if (found < 0)
+			continue;
+		if (remove)
+			deleteObject(found);
+		else
+			moveObject(found, (h.x + DX[d]) & mask, (h.y + DY[d]) & mask, h.z);
 	}
 }
 

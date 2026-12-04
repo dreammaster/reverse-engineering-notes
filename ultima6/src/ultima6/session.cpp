@@ -475,13 +475,13 @@ bool Game::step(int dir) {
 			continue;
 		if (_world.objects[mk].x == nx && _world.objects[mk].y == ny && _world.objects[mk].z == z) {
 			_world.moveObject(mk, oldX, oldY, z);
-			_actors.face(member, (dir + 4) & 7);
+			_actors.face(member, (dir + 4) & 7, true);
 		}
 	}
 	x = nx;
 	y = ny;
 	_world.moveObject(_leaderObject, x, y, z);
-	_actors.face(_world.actors.partyRoster[_solo >= 0 ? _solo : 0], dir);
+	_actors.face(_world.actors.partyRoster[_solo >= 0 ? _solo : 0], dir, true);
 	// party_move 27C11: what a step costs a vessel. A ship goes by the wind (if there is any) through the table at ds:180A, a skiff by the current (tiles 8-15) through ds:1812
 	static const uint8_t SHIP_COST[8] = {10, 5, 3, 4, 5, 4, 3, 5}, SKIFF_COST[8] = {3, 4, 5, 7, 10, 7, 5, 4};
 	if (vehicle == 0x19C) {

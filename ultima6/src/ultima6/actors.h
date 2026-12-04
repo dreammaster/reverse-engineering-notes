@@ -41,7 +41,7 @@ public:
 	void act(int actor, int px, int py, int pz);
 
 	/** Sets the frame of an actor's sprite for a step in direction 0-7 (0 north, 1 northeast, 2 east, 3 southeast, 4 south ... 7 northwest), sub_263D4. */
-	void face(int actor, int direction);
+	void face(int actor, int direction, bool moving = false); // moving: word_3EFF3, set by the steps (actor_step, party_move, diagonal_step, followers_take_places): the big creatures turn only then
 	/** The direction 0-7 of a step by (dx, dy), -1 for none. */
 	static int directionOf(int dx, int dy);
 

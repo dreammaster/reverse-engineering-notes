@@ -165,6 +165,9 @@ public:
 
 	/** Puts an object on another map position (keeping the position index in step). */
 	void moveObject(int index, int x, int y, int z);
+	/** sub_1A62D (Ultima VI): the pieces of a big creature (the giant 0x176, the dragon 0x19B, the horse and the rest from 0x1AA) are objects about it, found by the way its picture points.
+	 * Moves them with the creature from (fromX, fromY) to where it is now, or (remove) deletes them. */
+	void moveParts(int head, int fromX, int fromY, bool remove);
 
 private:
 	bool fail(const std::string &msg) {

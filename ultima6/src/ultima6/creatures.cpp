@@ -787,7 +787,7 @@ bool Creatures::stepDir(int actor, int dir) {
 		return false;
 	_world.moveObject(k, nx, ny, o.z);
 	_world.actors.movementFlags[actor] = (uint8_t)((_world.actors.movementFlags[actor] & ~7) | dir); // the way it faces
-	_actors.face(actor, dir);
+	_actors.face(actor, dir, true);
 	return true;
 }
 
@@ -807,7 +807,7 @@ bool Creatures::stepDiag(int actor, int vertical, int horizontal) {
 	if (!open || !_movement.check(nx, ny, o.z, k, rules).passable)
 		return false;
 	_world.moveObject(k, nx, ny, o.z);
-	_actors.face(actor, dir);
+	_actors.face(actor, dir, true);
 	return true;
 }
 
