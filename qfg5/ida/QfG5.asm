@@ -10648,7 +10648,7 @@ sub_408200      proc near               ; CODE XREF: sub_409170+88↓p
                 push    esi
                 push    edi
                 mov     esi, [eax+58h]
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 add     esi, 20h ; ' '
                 mov     ecx, [eax+8]
                 test    ecx, ecx
@@ -11774,7 +11774,7 @@ loc_408F56:                             ; CODE XREF: sub_408810+5C6↑j
                 mov     al, byte_5633A8
                 test    al, al
                 jz      short loc_408F9A
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 mov     ecx, [eax+8]
                 test    ecx, ecx
                 jz      short loc_408F88
@@ -19168,7 +19168,7 @@ sub_40DA30      endp
 
 
 sub_40DCE0      proc near               ; CODE XREF: sub_40E970+CB↓p
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 push    ebx
                 xor     ebx, ebx
                 push    ebp
@@ -25357,7 +25357,7 @@ arg_0           = dword ptr  4
                 push    eax
                 mov     large fs:0, esp
                 push    ecx
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 push    ebx
                 xor     eax, eax
                 push    ebp
@@ -45946,7 +45946,7 @@ QGApp_ctor      proc near               ; CODE XREF: WinMain+118↓p
                 mov     dword ptr [ecx+158h], offset off_5083E4
                 mov     [ecx+15Ch], esi
                 mov     [ecx+160h], esi
-                mov     dword ptr [ecx], offset off_5083D0
+                mov     dword ptr [ecx], offset QGApp_vtbl
                 mov     [ecx+120h], esi
                 mov     [ecx+124h], esi
                 mov     dword ptr [ecx+128h], 280h
@@ -46046,7 +46046,7 @@ var_4           = dword ptr -4
                 push    esi
                 mov     esi, ecx
                 mov     [esp+14h+var_10], esi
-                mov     dword ptr [esi], offset off_5083D0
+                mov     dword ptr [esi], offset QGApp_vtbl
                 mov     ecx, [esi+15Ch]
                 mov     [esp+14h+var_4], 3
                 test    ecx, ecx
@@ -46302,7 +46302,7 @@ loc_41ED0C:                             ; CODE XREF: QGApp_Run+148↑j
 ;   } // starts at 41ECFD
 ;   try {
                 mov     byte ptr [ebp+var_4], bl
-                mov     g_stateLog, eax
+                mov     g_net, eax
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 mov     ecx, eax
                 add     esp, 4
@@ -46378,7 +46378,7 @@ loc_41ED8D:                             ; CODE XREF: QGApp_Run+1C9↑j
 ;   try {
                 mov     byte ptr [ebp+var_4], 8
                 jz      short loc_41EDB3
-                call    sub_474750
+                call    QGInventory_ctor
                 jmp     short loc_41EDB5
 ; ---------------------------------------------------------------------------
 
@@ -47432,7 +47432,7 @@ loc_41F51E:                             ; CODE XREF: QGApp_PostRun+1FC↑j
                 add     esp, 4
 
 loc_41F538:                             ; CODE XREF: QGApp_PostRun+216↑j
-                mov     esi, g_stateLog
+                mov     esi, g_net
                 test    esi, esi
                 jz      short loc_41F552
                 mov     ecx, esi
@@ -48618,7 +48618,7 @@ loc_4200FD:                             ; CODE XREF: QGApp_dtor+163E↑j
 
 
 sub_420100      proc near               ; CODE XREF: QGApp_PostRun+83↑p
-                                        ; sub_494C90+389↓p ...
+                                        ; QGNet_HandleMessage+389↓p ...
 
 arg_0           = dword ptr  4
 
@@ -48690,7 +48690,13 @@ loc_42017D:                             ; CODE XREF: .text:00420172↑j
 ; ---------------------------------------------------------------------------
                 align 10h
 
-loc_420190:                             ; DATA XREF: .rdata:off_5083E4↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_420190      proc near               ; DATA XREF: .rdata:off_5083E4↓o
+
+arg_0           = byte ptr  4
+
                 push    esi
                 mov     esi, ecx
                 mov     ecx, [esi+4]
@@ -48698,7 +48704,7 @@ loc_420190:                             ; DATA XREF: .rdata:off_5083E4↓o
                 test    ecx, ecx
                 jz      short loc_4201AD
 
-loc_4201A0:                             ; CODE XREF: .text:004201AB↓j
+loc_4201A0:                             ; CODE XREF: sub_420190+1B↓j
                 mov     eax, [ecx]
                 push    1
                 call    dword ptr [eax]
@@ -48706,17 +48712,19 @@ loc_4201A0:                             ; CODE XREF: .text:004201AB↓j
                 test    ecx, ecx
                 jnz     short loc_4201A0
 
-loc_4201AD:                             ; CODE XREF: .text:0042019E↑j
-                test    byte ptr [esp+8], 1
+loc_4201AD:                             ; CODE XREF: sub_420190+E↑j
+                test    [esp+4+arg_0], 1
                 jz      short loc_4201BD
                 push    esi
                 call    operator_delete ; Frees ptr-0x20 via Heap_Free
                 add     esp, 4
 
-loc_4201BD:                             ; CODE XREF: .text:004201B2↑j
+loc_4201BD:                             ; CODE XREF: sub_420190+22↑j
                 mov     eax, esi
                 pop     esi
                 retn    4
+sub_420190      endp
+
 ; ---------------------------------------------------------------------------
                 align 10h
 
@@ -49211,11 +49219,11 @@ loc_42074E:                             ; CODE XREF: sub_420730+10↑j
                 mov     edx, [esi+14h]
                 lea     ecx, [esp+4+arg_0]
                 push    ecx
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 push    4
                 push    6
                 push    edx
-                call    QGStateLog_Post
+                call    QGNet_Post
                 pop     esi
                 retn    4
 sub_420730      endp
@@ -49235,12 +49243,12 @@ arg_0           = dword ptr  4
                 lea     edx, [esp+arg_0]
                 mov     [esp+arg_0], eax
                 mov     eax, [ecx+14h]
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 push    edx
                 push    4
                 push    2
                 push    eax
-                call    QGStateLog_Post
+                call    QGNet_Post
                 retn    4
 sub_420770      endp
 
@@ -49272,11 +49280,11 @@ loc_4207BE:                             ; CODE XREF: sub_4207A0+10↑j
                 mov     edx, [esi+14h]
                 lea     ecx, [esp+4+arg_0]
                 push    ecx
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 push    4
                 push    0
                 push    edx
-                call    QGStateLog_Post
+                call    QGNet_Post
                 pop     esi
                 retn    4
 sub_4207A0      endp
@@ -49309,11 +49317,11 @@ loc_4207FE:                             ; CODE XREF: sub_4207E0+10↑j
                 mov     edx, [esi+14h]
                 lea     ecx, [esp+4+arg_0]
                 push    ecx
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 push    4
                 push    1
                 push    edx
-                call    QGStateLog_Post
+                call    QGNet_Post
                 pop     esi
                 retn    4
 sub_4207E0      endp
@@ -49333,12 +49341,12 @@ arg_0           = dword ptr  4
                 lea     edx, [esp+arg_0]
                 mov     [esp+arg_0], eax
                 mov     eax, [ecx+14h]
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 push    edx
                 push    4
                 push    3
                 push    eax
-                call    QGStateLog_Post
+                call    QGNet_Post
                 retn    4
 sub_420820      endp
 
@@ -49370,11 +49378,11 @@ loc_42086E:                             ; CODE XREF: sub_420850+10↑j
                 mov     edx, [esi+14h]
                 lea     ecx, [esp+4+arg_0]
                 push    ecx
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 push    4
                 push    4
                 push    edx
-                call    QGStateLog_Post
+                call    QGNet_Post
                 pop     esi
                 retn    4
 sub_420850      endp
@@ -49407,13 +49415,13 @@ arg_0           = qword ptr  4
 
 loc_4208B0:                             ; CODE XREF: sub_420890+10↑j
                 mov     eax, [esi+14h]
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 lea     edx, [esp+4+arg_0]
                 push    edx
                 push    4
                 push    8
                 push    eax
-                call    QGStateLog_Post
+                call    QGNet_Post
                 pop     esi
                 retn    8
 sub_420890      endp
@@ -49453,13 +49461,13 @@ arg_0           = dword ptr  4
 
 loc_420907:                             ; CODE XREF: sub_4208D0+27↑j
                 mov     eax, [esi+14h]
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 lea     edx, [esp+10h+var_C]
                 push    edx
                 push    0Ch
                 push    7
                 push    eax
-                call    QGStateLog_Post
+                call    QGNet_Post
                 pop     esi
                 add     esp, 0Ch
                 retn    4
@@ -49502,13 +49510,13 @@ arg_8           = dword ptr  0Ch
 
 loc_420963:                             ; CODE XREF: sub_420930+23↑j
                 mov     eax, [esi+14h]
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 lea     edx, [esp+10h+var_C]
                 push    edx
                 push    0Ch
                 push    7
                 push    eax
-                call    QGStateLog_Post
+                call    QGNet_Post
                 pop     esi
                 add     esp, 0Ch
                 retn    0Ch
@@ -57496,7 +57504,7 @@ sub_4256A0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4256E0      proc near               ; CODE XREF: sub_42DF30+22↓p
+sub_4256E0      proc near               ; CODE XREF: QGCharacter_ctor_id+22↓p
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -58334,7 +58342,7 @@ sub_425F50      endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; QGCharacter slot +0x30: posts state-log command 0x0F for object [this+0x24] (a setter whose change is logged/replicated)
+; QGCharacter slot +0x30: posts network message 0x0F for object [this+0x24] (a setter whose change is replicated to the other players)
 
 QGCharacter_Set_cmd0F proc near         ; DATA XREF: .rdata:00508AF0↓o
                                         ; .rdata:00508C88↓o ...
@@ -58345,12 +58353,12 @@ arg_0           = dword ptr  4
                 lea     edx, [esp+arg_0]
                 mov     [esp+arg_0], eax
                 mov     eax, [ecx+24h]
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 push    edx
                 push    4
                 push    0Fh
                 push    eax
-                call    QGStateLog_Post
+                call    QGNet_Post
                 retn    4
 QGCharacter_Set_cmd0F endp
 
@@ -58359,7 +58367,7 @@ QGCharacter_Set_cmd0F endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; QGCharacter slot +0x34: posts state-log command 0x0E for object [this+0x24] (a setter whose change is logged/replicated)
+; QGCharacter slot +0x34: posts network message 0x0E for object [this+0x24] (a setter whose change is replicated to the other players)
 
 QGCharacter_Set_cmd0E proc near         ; DATA XREF: .rdata:00508AF4↓o
                                         ; .rdata:00508C8C↓o ...
@@ -58370,12 +58378,12 @@ arg_0           = dword ptr  4
                 lea     edx, [esp+arg_0]
                 mov     [esp+arg_0], eax
                 mov     eax, [ecx+24h]
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 push    edx
                 push    4
                 push    0Eh
                 push    eax
-                call    QGStateLog_Post
+                call    QGNet_Post
                 retn    4
 QGCharacter_Set_cmd0E endp
 
@@ -58384,7 +58392,7 @@ QGCharacter_Set_cmd0E endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; QGCharacter slot +0x38: posts state-log command 0x0D for object [this+0x24] (a setter whose change is logged/replicated)
+; QGCharacter slot +0x38: posts network message 0x0D for object [this+0x24] (a setter whose change is replicated to the other players)
 
 ; int __stdcall QGCharacter_Set_cmd0D(double)
 QGCharacter_Set_cmd0D proc near         ; DATA XREF: .rdata:00508AF8↓o
@@ -58403,8 +58411,8 @@ arg_0           = qword ptr  4
                 push    4
                 push    0Dh
                 push    ecx
-                mov     ecx, g_stateLog
-                call    QGStateLog_Post
+                mov     ecx, g_net
+                call    QGNet_Post
                 pop     esi
                 retn    8
 QGCharacter_Set_cmd0D endp
@@ -58424,12 +58432,12 @@ arg_0           = dword ptr  4
                 lea     edx, [esp+arg_0]
                 mov     [esp+arg_0], eax
                 mov     eax, [ecx+14h]
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 push    edx
                 push    4
                 push    11h
                 push    eax
-                call    QGStateLog_Post
+                call    QGNet_Post
                 retn    4
 sub_426080      endp
 
@@ -58438,7 +58446,7 @@ sub_426080      endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; QGCharacter slot +0x3C: posts state-log command 0x0C for object [this+0x24] (a setter whose change is logged/replicated)
+; QGCharacter slot +0x3C: posts network message 0x0C for object [this+0x24] (a setter whose change is replicated to the other players)
 
 QGCharacter_Set_cmd0C proc near         ; DATA XREF: .rdata:00508AFC↓o
                                         ; .rdata:00508C94↓o ...
@@ -58451,11 +58459,11 @@ arg_0           = dword ptr  4
                 push    edx
                 mov     [esp+4+arg_0], eax
                 mov     eax, [ecx+24h]
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 push    4
                 push    0Ch
                 push    eax
-                call    QGStateLog_Post
+                call    QGNet_Post
                 retn    4
 QGCharacter_Set_cmd0C endp
 
@@ -58464,7 +58472,7 @@ QGCharacter_Set_cmd0C endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; QGCharacter slot +0x40: posts state-log command 0x14 for object [this+0x24] (a setter whose change is logged/replicated)
+; QGCharacter slot +0x40: posts network message 0x14 for object [this+0x24] (a setter whose change is replicated to the other players)
 
 QGCharacter_Set_cmd14 proc near         ; DATA XREF: .rdata:00508B00↓o
                                         ; .rdata:00508C98↓o ...
@@ -58475,12 +58483,12 @@ arg_0           = dword ptr  4
                 lea     edx, [esp+arg_0]
                 mov     [esp+arg_0], eax
                 mov     eax, [ecx+24h]
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 push    edx
                 push    4
                 push    14h
                 push    eax
-                call    QGStateLog_Post
+                call    QGNet_Post
                 retn    4
 QGCharacter_Set_cmd14 endp
 
@@ -58489,7 +58497,7 @@ QGCharacter_Set_cmd14 endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; QGCharacter slot +0x44: posts state-log command 0x13 for object [this+0x24] (a setter whose change is logged/replicated)
+; QGCharacter slot +0x44: posts network message 0x13 for object [this+0x24] (a setter whose change is replicated to the other players)
 
 ; int __stdcall QGCharacter_Set_cmd13(double, double, double, double, double, double)
 QGCharacter_Set_cmd13 proc near         ; DATA XREF: .rdata:00508B04↓o
@@ -58607,8 +58615,8 @@ loc_4261F6:                             ; CODE XREF: QGCharacter_Set_cmd13+DE↑
                 push    0Ch
                 push    13h
                 push    ecx
-                mov     ecx, g_stateLog
-                call    QGStateLog_Post
+                mov     ecx, g_net
+                call    QGNet_Post
                 pop     esi
                 add     esp, 0Ch
                 retn    30h ; '0'
@@ -58619,7 +58627,7 @@ QGCharacter_Set_cmd13 endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; QGCharacter slot +0x48: posts state-log command 0x12 for object [this+0x24] (a setter whose change is logged/replicated)
+; QGCharacter slot +0x48: posts network message 0x12 for object [this+0x24] (a setter whose change is replicated to the other players)
 
 ; int __stdcall QGCharacter_Set_cmd12(double, double)
 QGCharacter_Set_cmd12 proc near         ; DATA XREF: .rdata:00508B08↓o
@@ -58662,8 +58670,8 @@ loc_42625E:                             ; CODE XREF: QGCharacter_Set_cmd12+36↑
                 push    8
                 push    12h
                 push    ecx
-                mov     ecx, g_stateLog
-                call    QGStateLog_Post
+                mov     ecx, g_net
+                call    QGNet_Post
                 retn    10h
 QGCharacter_Set_cmd12 endp
 
@@ -58672,7 +58680,7 @@ QGCharacter_Set_cmd12 endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; QGCharacter slot +0x4C: posts state-log command 0x10 for object [this+0x24] (a setter whose change is logged/replicated)
+; QGCharacter slot +0x4C: posts network message 0x10 for object [this+0x24] (a setter whose change is replicated to the other players)
 
 QGCharacter_Set_cmd10 proc near         ; DATA XREF: .rdata:00508B0C↓o
                                         ; .rdata:00508CA4↓o ...
@@ -58691,12 +58699,12 @@ arg_8           = dword ptr  0Ch
                 lea     edx, [esp+arg_0]
                 mov     [esp+arg_0], eax
                 mov     eax, [ecx+24h]
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 push    edx
                 push    4
                 push    10h
                 push    eax
-                call    QGStateLog_Post
+                call    QGNet_Post
                 retn    0Ch
 QGCharacter_Set_cmd10 endp
 
@@ -58705,7 +58713,7 @@ QGCharacter_Set_cmd10 endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; QGCharacter slot +0x60: posts state-log command 0x1A for object [this+0x24] (a setter whose change is logged/replicated)
+; QGCharacter slot +0x60: posts network message 0x1A for object [this+0x24] (a setter whose change is replicated to the other players)
 
 QGCharacter_Set_cmd1A proc near         ; DATA XREF: .rdata:00508B20↓o
                                         ; .rdata:00508CB8↓o ...
@@ -58760,8 +58768,8 @@ loc_426319:                             ; CODE XREF: QGCharacter_Set_cmd1A+50↑
                 push    4
                 push    1Ah
                 push    ecx
-                mov     ecx, g_stateLog
-                call    QGStateLog_Post
+                mov     ecx, g_net
+                call    QGNet_Post
                 retn    0Ch
 QGCharacter_Set_cmd1A endp
 
@@ -58770,7 +58778,7 @@ QGCharacter_Set_cmd1A endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; QGCharacter slot +0x64: posts state-log command 0x0A for object [this+0x24] (a setter whose change is logged/replicated)
+; QGCharacter slot +0x64: posts network message 0x0A for object [this+0x24] (a setter whose change is replicated to the other players)
 
 QGCharacter_Set_cmd0A proc near         ; DATA XREF: .rdata:00508B24↓o
                                         ; .rdata:00508CBC↓o ...
@@ -58781,12 +58789,12 @@ arg_0           = dword ptr  4
                 lea     edx, [esp+arg_0]
                 mov     [esp+arg_0], eax
                 mov     eax, [ecx+24h]
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 push    edx
                 push    4
                 push    0Ah
                 push    eax
-                call    QGStateLog_Post
+                call    QGNet_Post
                 retn    4
 QGCharacter_Set_cmd0A endp
 
@@ -70548,7 +70556,7 @@ byte_42DEBC     db      0,     4,     4,     4
 
 ; =============== S U B R O U T I N E =======================================
 
-; QGCharacter slot +0x2C: posts state-log command 0x1C for object [this+0x24] (a setter whose change is logged/replicated)
+; QGCharacter slot +0x2C: posts network message 0x1C for object [this+0x24] (a setter whose change is replicated to the other players)
 
 QGCharacter_Set_cmd1C proc near         ; DATA XREF: .rdata:00508AEC↓o
                                         ; .rdata:00508C84↓o ...
@@ -70566,12 +70574,12 @@ arg_0           = word ptr  4
                 mov     ax, [esp+4+arg_0]
                 mov     [esp+4+var_2], ax
                 mov     eax, [ecx+24h]
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 push    edx
                 push    4
                 push    1Ch
                 push    eax
-                call    QGStateLog_Post
+                call    QGNet_Post
                 pop     ecx
                 retn    4
 QGCharacter_Set_cmd1C endp
@@ -70581,8 +70589,9 @@ QGCharacter_Set_cmd1C endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; world object kind 0: QGCharacter (0x620 bytes) built from a network/object id (the NewCharacter factory uses sub_42DFC0)
 
-sub_42DF30      proc near               ; CODE XREF: QGWorldMgr_CreateObject+54↓p
+QGCharacter_ctor_id proc near           ; CODE XREF: QGWorldMgr_CreateObject+54↓p
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -70618,7 +70627,7 @@ arg_0           = dword ptr  4
                 add     esp, 10h
                 retn    4
 ; } // starts at 42DF30
-sub_42DF30      endp
+QGCharacter_ctor_id endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -70760,7 +70769,7 @@ loc_42E0A1:                             ; CODE XREF: std::strstreambuf::~strstre
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_42E0D0      proc near               ; CODE XREF: sub_42DF30+52↑p
+sub_42E0D0      proc near               ; CODE XREF: QGCharacter_ctor_id+52↑p
                                         ; QGCharacter_ctor+59↑p
 
 var_10          = dword ptr -10h
@@ -71955,7 +71964,7 @@ sub_42EA80      endp
 ; START OF FUNCTION CHUNK FOR sub_420230
 ;   ADDITIONAL PARENT FUNCTION sub_420300
 ;   ADDITIONAL PARENT FUNCTION sub_4203B0
-;   ADDITIONAL PARENT FUNCTION sub_474750
+;   ADDITIONAL PARENT FUNCTION QGInventory_ctor
 ;   ADDITIONAL PARENT FUNCTION sub_474860
 
 loc_42EB00:                             ; CODE XREF: sub_420230+D626F↓j
@@ -74735,7 +74744,7 @@ loc_430BFB:                             ; CODE XREF: sub_4305C0+13D↑j
                 push    0
                 push    eax
                 call    sub_474A40
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 mov     ecx, [eax+8]
                 test    ecx, ecx
                 jz      loc_430D40
@@ -74984,7 +74993,7 @@ loc_430E94:                             ; CODE XREF: sub_4305C0+87A↑j
                 test    eax, eax
                 mov     [esp+2Ch+var_4], 1Bh
                 jz      short loc_430ED5
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 mov     edx, [ecx+1Ch]
                 mov     ecx, [ecx+18h]
                 push    edx
@@ -75721,7 +75730,7 @@ loc_431635:                             ; CODE XREF: sub_4312C0+2CD↑j
 
 loc_431645:                             ; CODE XREF: sub_4312C0+37A↑j
                 mov     eax, [ebx+50h]
-                mov     edx, g_stateLog
+                mov     edx, g_net
                 neg     eax
                 mov     esi, [edx+8]
                 sbb     eax, eax
@@ -97649,14 +97658,20 @@ QGApp_UpdateDisplay endp
 ; ---------------------------------------------------------------------------
                 align 10h
 
-loc_43EF20:                             ; DATA XREF: .rdata:off_5083D0↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_43EF20      proc near               ; DATA XREF: .rdata:QGApp_vtbl↓o
+
+arg_0           = dword ptr  4
+
                 mov     eax, [ecx+140h]
                 test    eax, eax
                 jz      short loc_43EFA6
                 mov     eax, [ecx+130h]
                 push    edi
                 push    esi
-                mov     esi, [esp+0Ch]
+                mov     esi, [esp+8+arg_0]
                 mov     edx, eax
                 sub     edx, [esi]
                 mov     edi, edx
@@ -97698,8 +97713,8 @@ loc_43EF20:                             ; DATA XREF: .rdata:off_5083D0↓o
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_43EFA6:                             ; CODE XREF: .text:0043EF28↑j
-                mov     eax, [esp+4]
+loc_43EFA6:                             ; CODE XREF: sub_43EF20+8↑j
+                mov     eax, [esp+arg_0]
                 mov     edx, [eax]
                 mov     [ecx+130h], edx
                 mov     edx, [eax+4]
@@ -97710,6 +97725,8 @@ loc_43EFA6:                             ; CODE XREF: .text:0043EF28↑j
                 mov     [ecx+13Ch], eax
                 mov     dword ptr [ecx+140h], 1
                 retn    4
+sub_43EF20      endp
+
 ; ---------------------------------------------------------------------------
                 align 10h
 
@@ -111814,7 +111831,7 @@ sub_447DA0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_447F50      proc near               ; CODE XREF: sub_494C90+813↓p
+sub_447F50      proc near               ; CODE XREF: QGNet_HandleMessage+813↓p
 
 var_2C          = dword ptr -2Ch
 var_28          = dword ptr -28h
@@ -112335,8 +112352,9 @@ sub_448440      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (?) world object kind 6: 0x90 bytes, base sub_4D72C0, code lives next to the QGEffect code
 
-sub_448470      proc near               ; CODE XREF: QGWorldMgr_CreateObject+18C↓p
+QGWorldObj6_ctor proc near              ; CODE XREF: QGWorldMgr_CreateObject+18C↓p
 
 arg_0           = dword ptr  4
 
@@ -112345,12 +112363,12 @@ arg_0           = dword ptr  4
                 push    eax
                 mov     esi, ecx
                 push    6
-                call    sub_4D72C0
+                call    QGWorldObject_baseA
                 mov     dword ptr [esi], offset off_509CF0
                 mov     eax, esi
                 pop     esi
                 retn    4
-sub_448470      endp
+QGWorldObj6_ctor endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -112387,7 +112405,7 @@ arg_8           = dword ptr  0Ch
                 push    eax
                 mov     esi, ecx
                 push    6
-                call    sub_4D7320
+                call    QGWorldObject_baseC
                 mov     eax, [esp+4+arg_4]
                 mov     dword ptr [esi], offset off_509CF0
                 fild    [esp+4+arg_8]
@@ -112898,7 +112916,7 @@ loc_44891E:                             ; CODE XREF: sub_4488B0+20↑j
                 push    edx
                 push    ebx
                 call    sub_4D8450
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 mov     ecx, [eax+8]
                 test    ecx, ecx
                 jz      loc_448AC8
@@ -112996,7 +113014,7 @@ loc_448A96:                             ; CODE XREF: sub_4488B0+1D4↑j
                 push    eax
                 push    ebx
                 call    sub_4D8450
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 mov     ecx, [eax+8]
                 test    ecx, ecx
                 jz      short loc_448AC8
@@ -113680,8 +113698,9 @@ sub_448F90      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; world object kind 7: 0x210 bytes, base sub_4D7320
 
-sub_449100      proc near               ; CODE XREF: QGGame_v230_NewObj+45↓p
+QGWorldObj7_ctor proc near              ; CODE XREF: QGGame_v230_NewObj+45↓p
                                         ; QGGame_v22C_NewObj+45↓p ...
 
 var_10          = dword ptr -10h
@@ -113710,7 +113729,7 @@ arg_8           = dword ptr  0Ch
                 push    0FFFFFFFFh
                 push    7
                 mov     [esp+2Ch+var_10], esi
-                call    sub_4D7320
+                call    QGWorldObject_baseC
                 mov     ecx, [esp+20h+arg_0]
                 mov     edx, [esp+20h+arg_4]
                 xor     ebp, ebp
@@ -113723,7 +113742,7 @@ arg_8           = dword ptr  0Ch
                 mov     ebx, 8
                 add     esi, 0B0h
 
-loc_449165:                             ; CODE XREF: sub_449100+D8↓j
+loc_449165:                             ; CODE XREF: QGWorldObj7_ctor+D8↓j
                 mov     [esi-40h], ebx
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 push    3
@@ -113768,7 +113787,7 @@ loc_449165:                             ; CODE XREF: sub_449100+D8↓j
                 add     esp, 10h
                 retn    0Ch
 ; } // starts at 449100
-sub_449100      endp
+QGWorldObj7_ctor endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -119087,7 +119106,7 @@ sub_44CAB0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_44CEC0      proc near               ; CODE XREF: sub_494C90+104F↓p
+sub_44CEC0      proc near               ; CODE XREF: QGNet_HandleMessage+104F↓p
 
 var_20          = dword ptr -20h
 var_1C          = dword ptr -1Ch
@@ -120328,7 +120347,7 @@ loc_44D9C2:                             ; CODE XREF: sub_44D940+79↑j
                 lea     eax, [esp+40h+var_28]
                 shr     ecx, 1Fh
                 add     edx, ecx
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 push    eax
                 mov     [esp+44h+var_10], dx
                 mov     dx, [esp+44h+arg_10]
@@ -120336,7 +120355,7 @@ loc_44D9C2:                             ; CODE XREF: sub_44D940+79↑j
                 push    14h
                 push    0FFFFFFFDh
                 mov     [esp+50h+var_E], dx
-                call    sub_494B20
+                call    QGNet_SendMessage
                 mov     ecx, [esp+3Ch+var_C]
                 pop     edi
                 mov     large fs:0, ecx
@@ -120378,7 +120397,7 @@ sub_44DA20      endp
 
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_44DA50      proc near               ; CODE XREF: sub_494C90+FB3↓p
+sub_44DA50      proc near               ; CODE XREF: QGNet_HandleMessage+FB3↓p
 
 var_604         = qword ptr -604h
 var_5E4         = dword ptr -5E4h
@@ -124834,7 +124853,7 @@ loc_45113A:                             ; CODE XREF: sub_450F10+181↑j
                 lea     ecx, [esp+0B4h+var_6C]
                 push    18h
                 push    ecx
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 mov     word ptr [esp+0BCh+var_5C+2], ax
                 mov     ax, [esp+0BCh+arg_C]
                 push    1
@@ -124845,7 +124864,7 @@ loc_45113A:                             ; CODE XREF: sub_450F10+181↑j
                 mov     word ptr [esp+0C8h+var_5C], si
                 mov     word ptr [esp+0C8h+var_5C+4], bp
                 mov     word ptr [esp+0C8h+var_5C+6], ax
-                call    sub_494B20
+                call    QGNet_SendMessage
                 mov     ecx, dword ptr [esp+0B4h+var_C]
                 pop     edi
                 pop     esi
@@ -125434,11 +125453,11 @@ arg_C           = qword ptr  10h
                 mov     dx, [esp+44h+arg_8]
                 push    1
                 mov     [esp+48h+var_18], ecx
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 push    16h
                 push    0FFFFFFFDh
                 mov     [esp+50h+var_10], dx
-                call    sub_494B20
+                call    QGNet_SendMessage
                 mov     ecx, [esp+3Ch+var_C]
                 mov     large fs:0, ecx
                 add     esp, 3Ch
@@ -125457,14 +125476,14 @@ sub_451790      proc near               ; DATA XREF: .rdata:00509ECC↓o
 var_4           = byte ptr -4
 
                 push    ecx
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 lea     eax, [esp+4+var_4]
                 push    4
                 push    eax
                 push    1
                 push    17h
                 push    0FFFFFFFDh
-                call    sub_494B20
+                call    QGNet_SendMessage
                 pop     ecx
                 retn
 sub_451790      endp
@@ -125563,7 +125582,7 @@ sub_4517B0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_451870      proc near               ; CODE XREF: sub_494C90+10F4↓p
+sub_451870      proc near               ; CODE XREF: QGNet_HandleMessage+10F4↓p
 
 var_20          = dword ptr -20h
 var_1C          = dword ptr -1Ch
@@ -135586,7 +135605,7 @@ loc_45754E:                             ; CODE XREF: sub_457080+4C7↑j
                 xor     eax, eax
 
 loc_457550:                             ; CODE XREF: sub_457080+4CC↑j
-                mov     edx, g_stateLog
+                mov     edx, g_net
                 mov     ebx, 12Ch
                 mov     ebp, 4
                 mov     ecx, [edx+8]
@@ -136991,7 +137010,7 @@ loc_45848C:                             ; CODE XREF: sub_458370+FC↑j
                 jz      short loc_4584EF
                 cmp     ebx, 8000h
                 jz      short loc_4584EF
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 cmp     [ecx+8], edx
                 jz      short loc_4584F3
 
@@ -148600,7 +148619,7 @@ loc_45F103:                             ; CODE XREF: QG_DrawDebugInfo+C1↑j
                                         ; QG_DrawDebugInfo+D1↑j
                 cmp     dword ptr [esi+68h], 2
                 jz      loc_460677
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 cmp     [ecx+8], ebp
                 jz      short loc_45F11D
                 call    sub_494700
@@ -148730,7 +148749,7 @@ loc_45F281:                             ; CODE XREF: QG_DrawDebugInfo+1BE↑j
                 jz      short loc_45F2BD
 
 loc_45F2AF:                             ; CODE XREF: QG_DrawDebugInfo+289↑j
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 cmp     [eax+8], ebp
                 jnz     short loc_45F2BD
                 xor     eax, eax
@@ -150155,7 +150174,7 @@ loc_4605A0:                             ; CODE XREF: QG_DrawDebugInfo+CD6↑j
                 jz      loc_460659
                 cmp     [esp+0CCh+var_98], ebp
                 jz      short loc_4605C3
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 cmp     [eax+8], ebp
                 jz      loc_460659
 
@@ -150294,7 +150313,7 @@ loc_46070E:                             ; CODE XREF: QG_DrawDebugInfo+1672↑j
 ; ---------------------------------------------------------------------------
 
 loc_46075B:                             ; CODE XREF: QG_DrawDebugInfo+16F3↑j
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 cmp     [eax+8], ebp
                 jz      loc_45F741
                 cmp     [esi+70h], ebp
@@ -151211,7 +151230,7 @@ sub_4610A0      endp
 
 sub_4610B0      proc near               ; CODE XREF: sub_4610A0↑j
                 call    ds:GetTickCount
-                mov     dword_566CB8, eax
+                mov     g_rngD, eax
                 retn
 sub_4610B0      endp
 
@@ -151235,7 +151254,7 @@ sub_4610C0      endp
 sub_4610D0      proc near               ; CODE XREF: sub_4610C0↑j
                 call    ds:GetTickCount
                 not     eax
-                mov     dword_566CB4, eax
+                mov     g_rngC, eax
                 retn
 sub_4610D0      endp
 
@@ -151259,7 +151278,7 @@ sub_4610E0      endp
 sub_4610F0      proc near               ; CODE XREF: sub_4610E0↑j
                 call    ds:GetTickCount
                 inc     eax
-                mov     dword_566CB0, eax
+                mov     g_rngB, eax
                 retn
 sub_4610F0      endp
 
@@ -151284,7 +151303,7 @@ sub_461110      proc near               ; CODE XREF: sub_461100↑j
                 call    ds:GetTickCount
                 not     eax
                 inc     eax
-                mov     dword_566CAC, eax
+                mov     g_rngA, eax
                 retn
 sub_461110      endp
 
@@ -151293,80 +151312,82 @@ sub_461110      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x08 Random(n) -> [0, n): 4-word PRNG at g_rngA..D: A=A*0x16DA7C95+1, B=1-B*0x7058C113, C=C*0x562EF535+1, D=1-D*0x44BF19D3; result = (((A+B+C+D)>>16) * n) >> 16
 
-sub_461120      proc near               ; DATA XREF: .rdata:005083D8↓o
+QGApp_Random    proc near               ; DATA XREF: .rdata:005083D8↓o
 
 arg_0           = dword ptr  4
 
-                mov     eax, dword_566CB8
+                mov     eax, g_rngD
                 mov     edx, 1
                 imul    eax, 44BF19D3h
                 sub     edx, eax
-                mov     eax, dword_566CB0
+                mov     eax, g_rngB
                 imul    eax, 7058C113h
-                mov     ecx, dword_566CB4
+                mov     ecx, g_rngC
                 push    esi
                 mov     esi, 1
                 imul    ecx, 562EF535h
                 sub     esi, eax
-                mov     eax, dword_566CAC
+                mov     eax, g_rngA
                 imul    eax, 16DA7C95h
                 inc     ecx
                 inc     eax
-                mov     dword_566CAC, eax
+                mov     g_rngA, eax
                 add     eax, esi
                 add     eax, ecx
-                mov     dword_566CB0, esi
+                mov     g_rngB, esi
                 add     eax, edx
-                mov     dword_566CB8, edx
+                mov     g_rngD, edx
                 shr     eax, 10h
                 imul    eax, [esp+4+arg_0]
-                mov     dword_566CB4, ecx
+                mov     g_rngC, ecx
                 pop     esi
                 shr     eax, 10h
                 retn    4
-sub_461120      endp
+QGApp_Random    endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x0C RandomInclusive(n) -> [0, n]: same generator as Random with n+1
 
-sub_461190      proc near               ; DATA XREF: .rdata:005083DC↓o
+QGApp_RandomInclusive proc near         ; DATA XREF: .rdata:005083DC↓o
 
 arg_0           = dword ptr  4
 
-                mov     eax, dword_566CB8
+                mov     eax, g_rngD
                 mov     edx, 1
                 imul    eax, 44BF19D3h
                 sub     edx, eax
-                mov     eax, dword_566CB0
+                mov     eax, g_rngB
                 imul    eax, 7058C113h
-                mov     ecx, dword_566CB4
+                mov     ecx, g_rngC
                 push    esi
                 mov     esi, 1
                 imul    ecx, 562EF535h
                 sub     esi, eax
-                mov     eax, dword_566CAC
+                mov     eax, g_rngA
                 imul    eax, 16DA7C95h
                 inc     ecx
                 inc     eax
-                mov     dword_566CAC, eax
+                mov     g_rngA, eax
                 add     eax, esi
                 add     eax, ecx
-                mov     dword_566CB4, ecx
+                mov     g_rngC, ecx
                 mov     ecx, [esp+4+arg_0]
                 add     eax, edx
                 shr     eax, 10h
                 inc     ecx
-                mov     dword_566CB0, esi
+                mov     g_rngB, esi
                 imul    eax, ecx
-                mov     dword_566CB8, edx
+                mov     g_rngD, edx
                 pop     esi
                 shr     eax, 10h
                 retn    4
-sub_461190      endp
+QGApp_RandomInclusive endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -152203,7 +152224,7 @@ loc_461A4E:                             ; CODE XREF: sub_4616F0+342↑j
                 call    dword ptr [edx]
                 push    edi
                 call    operator_delete ; Frees ptr-0x20 via Heap_Free
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 add     esp, 4
                 push    1
                 call    sub_493E90
@@ -156580,7 +156601,7 @@ loc_46430E:                             ; CODE XREF: sub_4642A0+83↓j
                 inc     eax
                 cmp     eax, 4
                 jl      short loc_46430E
-                mov     edx, g_stateLog
+                mov     edx, g_net
                 lea     ecx, [esp+704h+var_6E8]
                 mov     eax, [edx+8]
                 test    eax, eax
@@ -159577,7 +159598,7 @@ loc_4661D5:                             ; CODE XREF: sub_465DB0+420↑j
                 mov     ecx, ebp
                 mov     byte ptr [esp+0C0h+var_4], 0
                 call    sub_4674D0
-                mov     edx, g_stateLog
+                mov     edx, g_net
                 xor     ecx, ecx
                 mov     esi, [edx+8]
                 test    esi, esi
@@ -162585,7 +162606,7 @@ sub_467F70      proc near               ; CODE XREF: sub_467FC0+8↓p
                 mov     eax, [esi+40h]
                 add     eax, 0B0h
                 jz      short loc_467F8B
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 push    0
                 push    eax
                 call    sub_4965B0
@@ -162977,12 +162998,12 @@ loc_468374:                             ; CODE XREF: sub_468020+360↓j
                 add     eax, 4
                 dec     ecx
                 jnz     short loc_468374
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 cmp     [ecx+8], ebx
                 jz      short loc_4683A1
                 mov     ecx, esi
                 call    sub_468410
-                mov     edx, g_stateLog
+                mov     edx, g_net
                 mov     dword ptr [edx+4Ch], 1
 
 loc_4683A1:                             ; CODE XREF: sub_468020+36B↑j
@@ -163029,7 +163050,7 @@ loc_4683DF:                             ; CODE XREF: .text:004683CD↑j
 sub_4683F0      proc near               ; CODE XREF: .text:004683C3↑p
                 mov     dword ptr [ecx], offset off_50ABA0
                 mov     dword ptr [ecx+10h], offset off_50AB9C
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 mov     dword ptr [eax+4Ch], 0
                 jmp     sub_467380
 sub_4683F0      endp
@@ -163120,7 +163141,7 @@ loc_46846C:                             ; CODE XREF: sub_468410+54↑j
                 add     esi, 4
                 dec     edi
                 jnz     short loc_468446
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 mov     esi, [ecx+2Ch]
                 cmp     esi, ebx
                 jz      loc_468606
@@ -163282,7 +163303,7 @@ var_4           = dword ptr -4
                 push    0FFFFFFFFh
                 push    offset SEH_468620
                 push    eax
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 mov     large fs:0, esp
                 sub     esp, 30h
                 push    ebx
@@ -163306,7 +163327,7 @@ var_4           = dword ptr -4
                 mov     [esp+4Ch+var_3C], 1
 
 loc_46867A:                             ; CODE XREF: sub_468620+4D↑j
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 mov     esi, [ecx+2Ch]
                 mov     eax, [ecx+1Ch]
                 cmp     esi, ebx
@@ -163317,7 +163338,7 @@ loc_46867A:                             ; CODE XREF: sub_468620+4D↑j
 ; ---------------------------------------------------------------------------
 
 loc_468693:                             ; CODE XREF: sub_468620+C7↓j
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
 
 loc_468699:                             ; CODE XREF: sub_468620+71↑j
                 mov     eax, [esi+4D8h]
@@ -169354,7 +169375,7 @@ loc_46CC32:                             ; CODE XREF: sub_46C9C0+26D↑j
                 mov     ecx, edi
                 push    edx
                 call    sub_4674D0
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 push    0D4h
                 push    offset g_heap_QGElement
                 mov     ecx, [eax+8]
@@ -169791,7 +169812,7 @@ loc_46D131:                             ; CODE XREF: sub_46C9C0+76D↑j
 
 loc_46D141:                             ; CODE XREF: sub_46C9C0+77C↑j
                 mov     [edi+50h], eax
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 mov     byte ptr [esp+54h+var_4], 0
                 mov     edx, [ecx+40h]
                 test    edx, edx
@@ -170160,7 +170181,7 @@ loc_46D471:                             ; CODE XREF: sub_46D460+D↑j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     edx, [ecx]
                 call    dword ptr [edx+4]
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 mov     eax, [ecx+8]
                 test    eax, eax
                 jz      short loc_46D4A9
@@ -179874,7 +179895,7 @@ sub_473E40      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_474020      proc near               ; CODE XREF: sub_474AE0+137↓p
+sub_474020      proc near               ; CODE XREF: QGInventory_AddItem+137↓p
                                         ; sub_474DC0+3F↓p ...
 
 arg_0           = dword ptr  4
@@ -180643,8 +180664,9 @@ sub_4744F0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (?) world object kind 2: 0x78 bytes, base sub_4D72C0, vtbl 0x50D588 (next to the QGInventoryItem code)
 
-sub_4745E0      proc near               ; CODE XREF: QGWorldMgr_CreateObject+9A↓p
+QGWorldItem_ctor proc near              ; CODE XREF: QGWorldMgr_CreateObject+9A↓p
 
 arg_0           = dword ptr  4
 
@@ -180653,12 +180675,12 @@ arg_0           = dword ptr  4
                 push    eax
                 mov     esi, ecx
                 push    2
-                call    sub_4D72C0
+                call    QGWorldObject_baseA
                 mov     dword ptr [esi], offset off_50D588
                 mov     eax, esi
                 pop     esi
                 retn    4
-sub_4745E0      endp
+QGWorldItem_ctor endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -180699,7 +180721,7 @@ arg_8           = dword ptr  0Ch
                 push    ecx
                 push    2
                 mov     ecx, esi
-                call    sub_4D7320
+                call    QGWorldObject_baseC
                 mov     edx, [esp+4+arg_8]
                 mov     dword ptr [esi], offset off_50D588
                 mov     [esi+70h], edx
@@ -180884,8 +180906,9 @@ sub_474740      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; QGInventory (g_inventory, QGGame+0x60, 0x30 bytes): builds QGGraphic panels and a QGMessageTree for item text; vtbl 0x50D5D0 (8 slots)
 
-sub_474750      proc near               ; CODE XREF: QGApp_Run+1EC↑p
+QGInventory_ctor proc near              ; CODE XREF: QGApp_Run+1EC↑p
 
 var_14          = dword ptr -14h
 var_10          = dword ptr -10h
@@ -180917,7 +180940,7 @@ var_4           = dword ptr -4
                 push    58h ; 'X'
                 push    offset g_heap_QGGraphic
                 mov     byte ptr [esp+24h+var_4], 3
-                mov     dword ptr [esi], offset off_50D5D0
+                mov     dword ptr [esi], offset QGInventory_vtbl
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
                 add     esp, 8
                 add     eax, 20h ; ' '
@@ -180932,10 +180955,10 @@ var_4           = dword ptr -4
                 jmp     short loc_4747C6
 ; ---------------------------------------------------------------------------
 
-loc_4747C4:                             ; CODE XREF: sub_474750+62↑j
+loc_4747C4:                             ; CODE XREF: QGInventory_ctor+62↑j
                 xor     eax, eax
 
-loc_4747C6:                             ; CODE XREF: sub_474750+72↑j
+loc_4747C6:                             ; CODE XREF: QGInventory_ctor+72↑j
                 push    58h ; 'X'
                 push    offset g_heap_QGGraphic
                 mov     byte ptr [esp+24h+var_4], 3
@@ -180954,10 +180977,10 @@ loc_4747C6:                             ; CODE XREF: sub_474750+72↑j
                 jmp     short loc_4747FD
 ; ---------------------------------------------------------------------------
 
-loc_4747FB:                             ; CODE XREF: sub_474750+99↑j
+loc_4747FB:                             ; CODE XREF: QGInventory_ctor+99↑j
                 xor     eax, eax
 
-loc_4747FD:                             ; CODE XREF: sub_474750+A9↑j
+loc_4747FD:                             ; CODE XREF: QGInventory_ctor+A9↑j
                 push    14h
                 push    offset g_heap_QGMessageTree
                 mov     byte ptr [esp+24h+var_4], 3
@@ -180974,10 +180997,10 @@ loc_4747FD:                             ; CODE XREF: sub_474750+A9↑j
                 jmp     short loc_47482F
 ; ---------------------------------------------------------------------------
 
-loc_47482D:                             ; CODE XREF: sub_474750+D0↑j
+loc_47482D:                             ; CODE XREF: QGInventory_ctor+D0↑j
                 xor     eax, eax
 
-loc_47482F:                             ; CODE XREF: sub_474750+DB↑j
+loc_47482F:                             ; CODE XREF: QGInventory_ctor+DB↑j
                 mov     [esi+2Ch], eax
                 xor     eax, eax
                 mov     [esi+10h], eax
@@ -180993,7 +181016,7 @@ loc_47482F:                             ; CODE XREF: sub_474750+DB↑j
                 add     esp, 14h
                 retn
 ; } // starts at 474750
-sub_474750      endp
+QGInventory_ctor endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -181020,7 +181043,7 @@ var_4           = dword ptr -4
                 push    esi
                 mov     esi, ecx
                 mov     [esp+14h+var_10], esi
-                mov     dword ptr [esi], offset off_50D5D0
+                mov     dword ptr [esi], offset QGInventory_vtbl
                 mov     [esp+14h+var_4], 2
                 mov     eax, 0C7Ch
 
@@ -181085,7 +181108,7 @@ sub_474860      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_474910      proc near               ; DATA XREF: .rdata:off_50D5D0↓o
+sub_474910      proc near               ; DATA XREF: .rdata:QGInventory_vtbl↓o
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -181177,8 +181200,9 @@ jpt_474931      dd offset loc_474938    ; DATA XREF: sub_474910+21↑r
 
 ; =============== S U B R O U T I N E =======================================
 
+; (?) slot +0x04 SetSlot(index, value, notify): this[0x10+index*4] = value (9 slots); if notify calls sub_4B0720 on the QGPlayer
 
-sub_4749B0      proc near               ; DATA XREF: .rdata:0050D5D4↓o
+QGInventory_SetSlot proc near           ; DATA XREF: .rdata:0050D5D4↓o
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -181194,9 +181218,9 @@ arg_8           = dword ptr  0Ch
                 mov     ecx, [eax+144h]
                 call    sub_4B0720
 
-locret_4749D4:                          ; CODE XREF: sub_4749B0+12↑j
+locret_4749D4:                          ; CODE XREF: QGInventory_SetSlot+12↑j
                 retn    0Ch
-sub_4749B0      endp
+QGInventory_SetSlot endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -181238,8 +181262,9 @@ sub_4749E0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (?) slot +0x0C GetItemInfo(id): &table[id - 0x18AED] in the 0x14-byte item table at 0x50ACA8
 
-sub_474A20      proc near               ; DATA XREF: .rdata:0050D5DC↓o
+QGInventory_GetItemInfo proc near       ; DATA XREF: .rdata:0050D5DC↓o
 
 arg_0           = dword ptr  4
 
@@ -181248,7 +181273,7 @@ arg_0           = dword ptr  4
                 lea     ecx, [eax+eax*4]
                 lea     eax, ds:50ACA8h[ecx*4]
                 retn    4
-sub_474A20      endp
+QGInventory_GetItemInfo endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -181346,8 +181371,9 @@ sub_474A40      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x10 AddItem(...): allocates QGInventoryItem(s) from g_heap_QGInventoryItem, announces via g_talkMgr (21 uses / 9 DLLs)
 
-sub_474AE0      proc near               ; DATA XREF: .rdata:0050D5E0↓o
+QGInventory_AddItem proc near           ; DATA XREF: .rdata:0050D5E0↓o
 
 var_C           = dword ptr -0Ch
 var_4           = dword ptr -4
@@ -181377,21 +181403,21 @@ arg_8           = dword ptr  0Ch
                 test    esi, esi
                 jz      short loc_474B6E
 
-loc_474B16:                             ; CODE XREF: sub_474AE0+47↓j
+loc_474B16:                             ; CODE XREF: QGInventory_AddItem+47↓j
                 cmp     [esi+14h], ebx
                 jnz     short loc_474B22
                 mov     eax, [esi+1Ch]
                 test    eax, eax
                 jz      short loc_474B2B
 
-loc_474B22:                             ; CODE XREF: sub_474AE0+39↑j
+loc_474B22:                             ; CODE XREF: QGInventory_AddItem+39↑j
                 mov     esi, [esi+8]
                 test    esi, esi
                 jnz     short loc_474B16
                 jmp     short loc_474B6E
 ; ---------------------------------------------------------------------------
 
-loc_474B2B:                             ; CODE XREF: sub_474AE0+40↑j
+loc_474B2B:                             ; CODE XREF: QGInventory_AddItem+40↑j
                 cmp     dword ptr [esi+14h], 18C7Ch
                 jge     short loc_474B6E
                 mov     edx, [esi+18h]
@@ -181411,12 +181437,12 @@ loc_474B2B:                             ; CODE XREF: sub_474AE0+40↑j
                 mov     ecx, esi
                 call    dword ptr [edx]
 
-loc_474B56:                             ; CODE XREF: sub_474AE0+6C↑j
+loc_474B56:                             ; CODE XREF: QGInventory_AddItem+6C↑j
                 xor     esi, esi
                 jmp     short loc_474B6E
 ; ---------------------------------------------------------------------------
 
-loc_474B5A:                             ; CODE XREF: sub_474AE0+60↑j
+loc_474B5A:                             ; CODE XREF: QGInventory_AddItem+60↑j
                 lea     ecx, [eax-0FFFFh]
                 mov     edx, ecx
                 sar     edx, 1Fh
@@ -181425,8 +181451,8 @@ loc_474B5A:                             ; CODE XREF: sub_474AE0+60↑j
                 sub     eax, edx
                 mov     [esi+18h], eax
 
-loc_474B6E:                             ; CODE XREF: sub_474AE0+34↑j
-                                        ; sub_474AE0+49↑j ...
+loc_474B6E:                             ; CODE XREF: QGInventory_AddItem+34↑j
+                                        ; QGInventory_AddItem+49↑j ...
                 test    ebp, ebp
                 jle     loc_474C1C
                 test    esi, esi
@@ -181447,10 +181473,10 @@ loc_474B6E:                             ; CODE XREF: sub_474AE0+34↑j
                 jmp     short loc_474BA4
 ; ---------------------------------------------------------------------------
 
-loc_474BA2:                             ; CODE XREF: sub_474AE0+B4↑j
+loc_474BA2:                             ; CODE XREF: QGInventory_AddItem+B4↑j
                 xor     eax, eax
 
-loc_474BA4:                             ; CODE XREF: sub_474AE0+C0↑j
+loc_474BA4:                             ; CODE XREF: QGInventory_AddItem+C0↑j
                 mov     edx, [edi+0Ch]
                 lea     ecx, [edi+4]
                 test    edx, edx
@@ -181466,7 +181492,7 @@ loc_474BA4:                             ; CODE XREF: sub_474AE0+C0↑j
                 jmp     short loc_474BFB
 ; ---------------------------------------------------------------------------
 
-loc_474BCF:                             ; CODE XREF: sub_474AE0+D6↑j
+loc_474BCF:                             ; CODE XREF: QGInventory_AddItem+D6↑j
                 mov     [ecx+8], eax
                 mov     [ecx+4], eax
                 mov     [eax+0Ch], ecx
@@ -181474,12 +181500,12 @@ loc_474BCF:                             ; CODE XREF: sub_474AE0+D6↑j
                 jmp     short loc_474BFB
 ; ---------------------------------------------------------------------------
 
-loc_474BE0:                             ; CODE XREF: sub_474AE0+98↑j
+loc_474BE0:                             ; CODE XREF: QGInventory_AddItem+98↑j
                 mov     ecx, g_talkMgr
                 xor     eax, eax
                 lea     edx, [ecx+0C7Ch]
 
-loc_474BEE:                             ; CODE XREF: sub_474AE0+119↓j
+loc_474BEE:                             ; CODE XREF: QGInventory_AddItem+119↓j
                 cmp     [edx], esi
                 jz      short loc_474C1C
                 inc     eax
@@ -181487,12 +181513,12 @@ loc_474BEE:                             ; CODE XREF: sub_474AE0+119↓j
                 cmp     eax, 9
                 jl      short loc_474BEE
 
-loc_474BFB:                             ; CODE XREF: sub_474AE0+ED↑j
-                                        ; sub_474AE0+FE↑j
+loc_474BFB:                             ; CODE XREF: QGInventory_AddItem+ED↑j
+                                        ; QGInventory_AddItem+FE↑j
                 xor     eax, eax
                 lea     edx, [ecx+0C7Ch]
 
-loc_474C03:                             ; CODE XREF: sub_474AE0+12F↓j
+loc_474C03:                             ; CODE XREF: QGInventory_AddItem+12F↓j
                 cmp     dword ptr [edx], 0
                 jz      short loc_474C15
                 inc     eax
@@ -181503,18 +181529,18 @@ loc_474C03:                             ; CODE XREF: sub_474AE0+12F↓j
                 jmp     short loc_474C77
 ; ---------------------------------------------------------------------------
 
-loc_474C15:                             ; CODE XREF: sub_474AE0+126↑j
+loc_474C15:                             ; CODE XREF: QGInventory_AddItem+126↑j
                 push    esi
                 push    eax
                 call    sub_474020
 
-loc_474C1C:                             ; CODE XREF: sub_474AE0+90↑j
-                                        ; sub_474AE0+110↑j
+loc_474C1C:                             ; CODE XREF: QGInventory_AddItem+90↑j
+                                        ; QGInventory_AddItem+110↑j
                 mov     eax, esi
                 jmp     short loc_474C77
 ; ---------------------------------------------------------------------------
 
-loc_474C20:                             ; CODE XREF: sub_474AE0+21↑j
+loc_474C20:                             ; CODE XREF: QGInventory_AddItem+21↑j
                 push    24h ; '$'
                 push    offset g_heap_QGInventoryItem
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -181533,10 +181559,10 @@ loc_474C20:                             ; CODE XREF: sub_474AE0+21↑j
                 jmp     short loc_474C56
 ; ---------------------------------------------------------------------------
 
-loc_474C54:                             ; CODE XREF: sub_474AE0+15E↑j
+loc_474C54:                             ; CODE XREF: QGInventory_AddItem+15E↑j
                 xor     eax, eax
 
-loc_474C56:                             ; CODE XREF: sub_474AE0+172↑j
+loc_474C56:                             ; CODE XREF: QGInventory_AddItem+172↑j
                 mov     edx, [edi+0Ch]
                 lea     ecx, [edi+4]
                 test    edx, edx
@@ -181548,15 +181574,15 @@ loc_474C56:                             ; CODE XREF: sub_474AE0+172↑j
                 jmp     short loc_474C74
 ; ---------------------------------------------------------------------------
 
-loc_474C6E:                             ; CODE XREF: sub_474AE0+17E↑j
+loc_474C6E:                             ; CODE XREF: QGInventory_AddItem+17E↑j
                 mov     [ecx+8], eax
                 mov     [ecx+4], eax
 
-loc_474C74:                             ; CODE XREF: sub_474AE0+18C↑j
+loc_474C74:                             ; CODE XREF: QGInventory_AddItem+18C↑j
                 mov     [eax+0Ch], ecx
 
-loc_474C77:                             ; CODE XREF: sub_474AE0+133↑j
-                                        ; sub_474AE0+13E↑j
+loc_474C77:                             ; CODE XREF: QGInventory_AddItem+133↑j
+                                        ; QGInventory_AddItem+13E↑j
                 mov     ecx, [esp+1Ch+var_C]
                 pop     edi
                 pop     esi
@@ -181566,7 +181592,7 @@ loc_474C77:                             ; CODE XREF: sub_474AE0+133↑j
                 add     esp, 0Ch
                 retn    0Ch
 ; } // starts at 474AE0
-sub_474AE0      endp
+QGInventory_AddItem endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -181638,8 +181664,9 @@ sub_474C90      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x18 FindItem(id, kind): walks the item list at this+8 (next at node+8) matching node+0x14 == id and node+0x1C == kind; returns the item or 0 (31 uses / 13 DLLs)
 
-sub_474D10      proc near               ; DATA XREF: .rdata:0050D5E8↓o
+QGInventory_FindItem proc near          ; DATA XREF: .rdata:0050D5E8↓o
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -181650,23 +181677,23 @@ arg_4           = dword ptr  8
                 mov     ecx, [esp+arg_4]
                 mov     edx, [esp+arg_0]
 
-loc_474D1F:                             ; CODE XREF: sub_474D10+1E↓j
+loc_474D1F:                             ; CODE XREF: QGInventory_FindItem+1E↓j
                 cmp     [eax+14h], edx
                 jnz     short loc_474D29
                 cmp     [eax+1Ch], ecx
                 jz      short locret_474D32
 
-loc_474D29:                             ; CODE XREF: sub_474D10+12↑j
+loc_474D29:                             ; CODE XREF: QGInventory_FindItem+12↑j
                 mov     eax, [eax+8]
                 test    eax, eax
                 jnz     short loc_474D1F
 
-loc_474D30:                             ; CODE XREF: sub_474D10+5↑j
+loc_474D30:                             ; CODE XREF: QGInventory_FindItem+5↑j
                 xor     eax, eax
 
-locret_474D32:                          ; CODE XREF: sub_474D10+17↑j
+locret_474D32:                          ; CODE XREF: QGInventory_FindItem+17↑j
                 retn    8
-sub_474D10      endp
+QGInventory_FindItem endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -182198,34 +182225,36 @@ sub_475060      endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
+; START OF FUNCTION CHUNK FOR sub_47AEB0
 
 loc_475110:                             ; CODE XREF: .text:0047AEA3↓j
-                                        ; .text:0047AEB3↓j
+                                        ; sub_47AEB0+3↓j
                                         ; DATA XREF: ...
                 push    esi
                 mov     esi, ecx
                 call    sub_475140
-                test    byte ptr [esp+8], 1
+                test    [esp+4+arg_0], 1
                 jz      short loc_47512F
                 test    esi, esi
                 jz      short loc_47512F
                 lea     eax, [esi-20h]
-                push    eax
+                push    eax             ; hMem
                 call    Heap_Free       ; Heap_Free(block header)
                 add     esp, 4
 
-loc_47512F:                             ; CODE XREF: .text:0047511D↑j
-                                        ; .text:00475121↑j
+loc_47512F:                             ; CODE XREF: sub_47AEB0-5D93↑j
+                                        ; sub_47AEB0-5D8F↑j
                 mov     eax, esi
                 pop     esi
                 retn    4
+; END OF FUNCTION CHUNK FOR sub_47AEB0
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_475140      proc near               ; CODE XREF: .text:00475113↑p
+sub_475140      proc near               ; CODE XREF: sub_47AEB0-5D9D↑p
 
 var_C           = dword ptr -0Ch
 var_4           = dword ptr -4
@@ -190605,9 +190634,19 @@ loc_47AEA0:                             ; DATA XREF: .rdata:off_50D5F8↓o
 ; ---------------------------------------------------------------------------
                 align 10h
 
-loc_47AEB0:                             ; DATA XREF: .rdata:off_50D5F0↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_47AEB0      proc near               ; DATA XREF: .rdata:off_50D5F0↓o
+
+arg_0           = byte ptr  4
+
+; FUNCTION CHUNK AT 00475110 SIZE 00000025 BYTES
+
                 sub     ecx, 20h ; ' '
                 jmp     loc_475110
+sub_47AEB0      endp
+
 ; ---------------------------------------------------------------------------
                 align 10h
 
@@ -190787,7 +190826,7 @@ QGGame_ctor     proc near               ; CODE XREF: QGApp_Run+39C↑p
                 mov     [eax+5Ch], ecx
                 mov     edx, g_inventory
                 mov     [eax+60h], edx
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 mov     [eax+64h], ecx
                 mov     edx, g_fontMgr
                 mov     [eax+68h], edx
@@ -193018,7 +193057,7 @@ sub_47C2A0      endp
 
 
 sub_47C2C0      proc near               ; CODE XREF: sub_47C2A0+18↑p
-                                        ; QGGame_StartTransition+BE↓p ...
+                                        ; QGGame_StartMusic+BE↓p ...
 
 var_14          = qword ptr -14h
 var_C           = dword ptr -0Ch
@@ -193470,9 +193509,9 @@ sub_47C2C0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; slot +0xC0 (?): big (1876 bytes) setup of a screen/effect object stored in QGGame+0x24; rooms call it as (2, 1000, 1000) from Init
+; slot +0xC0 StartMusic(track, a, b): stops the QGSound held at QGGame+0x24, creates a new QGSound (resource ids 0x11171, 0x11173 ... chosen by the track number) with callback sub_47C2A0, Loads it and plays it. Rooms call it in Init (61 uses / 22 DLLs)
 
-QGGame_StartTransition proc near        ; DATA XREF: .rdata:0050D7D8↓o
+QGGame_StartMusic proc near             ; DATA XREF: .rdata:0050D7D8↓o
 
 var_28          = dword ptr -28h
 var_1C          = qword ptr -1Ch
@@ -193511,7 +193550,7 @@ arg_8           = dword ptr  0Ch
                 test    eax, eax
                 jnz     loc_47CE3F
 
-loc_47C742:                             ; CODE XREF: QGGame_StartTransition+33↑j
+loc_47C742:                             ; CODE XREF: QGGame_StartMusic+33↑j
                 mov     ecx, [esi+24h]
                 mov     edx, [ecx]
                 call    dword ptr [edx+8]
@@ -193537,7 +193576,7 @@ loc_47C742:                             ; CODE XREF: QGGame_StartTransition+33�
                 jmp     short loc_47C783
 ; ---------------------------------------------------------------------------
 
-loc_47C777:                             ; CODE XREF: QGGame_StartTransition+4C↑j
+loc_47C777:                             ; CODE XREF: QGGame_StartMusic+4C↑j
                 mov     ecx, [esi+24h]
                 cmp     ecx, ebx
                 jz      short loc_47C783
@@ -193545,11 +193584,11 @@ loc_47C777:                             ; CODE XREF: QGGame_StartTransition+4C�
                 push    ebp
                 call    dword ptr [eax]
 
-loc_47C783:                             ; CODE XREF: QGGame_StartTransition+75↑j
-                                        ; QGGame_StartTransition+7C↑j
+loc_47C783:                             ; CODE XREF: QGGame_StartMusic+75↑j
+                                        ; QGGame_StartMusic+7C↑j
                 mov     [esi+24h], ebx
 
-loc_47C786:                             ; CODE XREF: QGGame_StartTransition+2E↑j
+loc_47C786:                             ; CODE XREF: QGGame_StartMusic+2E↑j
                 fld     qword ptr [esi+0F8h]
                 cmp     edi, ebx
                 mov     [esi+0Ch], edi
@@ -193564,10 +193603,10 @@ loc_47C786:                             ; CODE XREF: QGGame_StartTransition+2E�
                 jmp     short loc_47C7B2
 ; ---------------------------------------------------------------------------
 
-loc_47C7B0:                             ; CODE XREF: QGGame_StartTransition+A9↑j
+loc_47C7B0:                             ; CODE XREF: QGGame_StartMusic+A9↑j
                 xor     eax, eax
 
-loc_47C7B2:                             ; CODE XREF: QGGame_StartTransition+AE↑j
+loc_47C7B2:                             ; CODE XREF: QGGame_StartMusic+AE↑j
                 cmp     eax, 0E6h
                 jle     short loc_47C7C8
                 push    ebx
@@ -193577,7 +193616,7 @@ loc_47C7B2:                             ; CODE XREF: QGGame_StartTransition+AE�
                 jmp     loc_47CE3F
 ; ---------------------------------------------------------------------------
 
-loc_47C7C8:                             ; CODE XREF: QGGame_StartTransition+B7↑j
+loc_47C7C8:                             ; CODE XREF: QGGame_StartMusic+B7↑j
                 fcom    ds:dbl_50D6D8
                 fnstsw  ax
                 test    ah, 1
@@ -193603,10 +193642,10 @@ loc_47C7C8:                             ; CODE XREF: QGGame_StartTransition+B7�
                 jmp     short loc_47C810
 ; ---------------------------------------------------------------------------
 
-loc_47C80E:                             ; CODE XREF: QGGame_StartTransition+FD↑j
+loc_47C80E:                             ; CODE XREF: QGGame_StartMusic+FD↑j
                 xor     eax, eax
 
-loc_47C810:                             ; CODE XREF: QGGame_StartTransition+10C↑j
+loc_47C810:                             ; CODE XREF: QGGame_StartMusic+10C↑j
                 mov     edx, [eax+10h]
                 lea     ecx, [eax+10h]
                 push    esi
@@ -193621,8 +193660,8 @@ loc_47C810:                             ; CODE XREF: QGGame_StartTransition+10C�
                 jmp     loc_47CE3F
 ; ---------------------------------------------------------------------------
 
-loc_47C83A:                             ; CODE XREF: QGGame_StartTransition+D3↑j
-                                        ; QGGame_StartTransition+E0↑j ...
+loc_47C83A:                             ; CODE XREF: QGGame_StartMusic+D3↑j
+                                        ; QGGame_StartMusic+E0↑j ...
                 fcom    ds:dbl_50D6E8
                 fnstsw  ax
                 test    ah, 1
@@ -193632,7 +193671,7 @@ loc_47C83A:                             ; CODE XREF: QGGame_StartTransition+D3�
                 test    ah, 1
                 jz      short loc_47C8AC
 
-loc_47C854:                             ; CODE XREF: QGGame_StartTransition+145↑j
+loc_47C854:                             ; CODE XREF: QGGame_StartMusic+145↑j
                 cmp     [esi+20h], ebx
                 jz      short loc_47C8AC
                 push    28h ; '('
@@ -193650,10 +193689,10 @@ loc_47C854:                             ; CODE XREF: QGGame_StartTransition+145�
                 jmp     short loc_47C882
 ; ---------------------------------------------------------------------------
 
-loc_47C880:                             ; CODE XREF: QGGame_StartTransition+16F↑j
+loc_47C880:                             ; CODE XREF: QGGame_StartMusic+16F↑j
                 xor     eax, eax
 
-loc_47C882:                             ; CODE XREF: QGGame_StartTransition+17E↑j
+loc_47C882:                             ; CODE XREF: QGGame_StartMusic+17E↑j
                 mov     edx, [eax+10h]
                 lea     ecx, [eax+10h]
                 push    esi
@@ -193668,8 +193707,8 @@ loc_47C882:                             ; CODE XREF: QGGame_StartTransition+17E�
                 jmp     loc_47CE3F
 ; ---------------------------------------------------------------------------
 
-loc_47C8AC:                             ; CODE XREF: QGGame_StartTransition+152↑j
-                                        ; QGGame_StartTransition+157↑j
+loc_47C8AC:                             ; CODE XREF: QGGame_StartMusic+152↑j
+                                        ; QGGame_StartMusic+157↑j
                 fcom    ds:dbl_50D6D0
                 fnstsw  ax
                 test    ah, 1
@@ -193691,10 +193730,10 @@ loc_47C8AC:                             ; CODE XREF: QGGame_StartTransition+152�
                 jmp     short loc_47C8EB
 ; ---------------------------------------------------------------------------
 
-loc_47C8E9:                             ; CODE XREF: QGGame_StartTransition+1D8↑j
+loc_47C8E9:                             ; CODE XREF: QGGame_StartMusic+1D8↑j
                 xor     eax, eax
 
-loc_47C8EB:                             ; CODE XREF: QGGame_StartTransition+1E7↑j
+loc_47C8EB:                             ; CODE XREF: QGGame_StartMusic+1E7↑j
                 mov     edx, [eax+10h]
                 lea     ecx, [eax+10h]
                 push    esi
@@ -193716,8 +193755,8 @@ loc_47C8EB:                             ; CODE XREF: QGGame_StartTransition+1E7�
                 jmp     loc_47CE3F
 ; ---------------------------------------------------------------------------
 
-loc_47C92E:                             ; CODE XREF: QGGame_StartTransition+1B7↑j
-                                        ; QGGame_StartTransition+1BC↑j
+loc_47C92E:                             ; CODE XREF: QGGame_StartMusic+1B7↑j
+                                        ; QGGame_StartMusic+1BC↑j
                 fcomp   ds:dbl_50D6D8
                 fnstsw  ax
                 test    ah, 1
@@ -193738,10 +193777,10 @@ loc_47C92E:                             ; CODE XREF: QGGame_StartTransition+1B7�
                 jmp     short loc_47C973
 ; ---------------------------------------------------------------------------
 
-loc_47C971:                             ; CODE XREF: QGGame_StartTransition+260↑j
+loc_47C971:                             ; CODE XREF: QGGame_StartMusic+260↑j
                 xor     eax, eax
 
-loc_47C973:                             ; CODE XREF: QGGame_StartTransition+26F↑j
+loc_47C973:                             ; CODE XREF: QGGame_StartMusic+26F↑j
                 lea     ecx, [eax+10h]
                 mov     [esi+24h], eax
                 push    esi
@@ -193765,7 +193804,7 @@ loc_47C973:                             ; CODE XREF: QGGame_StartTransition+26F�
                 jmp     loc_47CE3F
 ; ---------------------------------------------------------------------------
 
-loc_47C9BD:                             ; CODE XREF: QGGame_StartTransition+98↑j
+loc_47C9BD:                             ; CODE XREF: QGGame_StartMusic+98↑j
                 cmp     edi, ebp
                 fstp    st
                 jnz     short loc_47C9F3
@@ -193783,7 +193822,7 @@ loc_47C9BD:                             ; CODE XREF: QGGame_StartTransition+98�
                 jmp     loc_47CE07
 ; ---------------------------------------------------------------------------
 
-loc_47C9F3:                             ; CODE XREF: QGGame_StartTransition+2C1↑j
+loc_47C9F3:                             ; CODE XREF: QGGame_StartMusic+2C1↑j
                 cmp     edi, 2
                 jnz     short loc_47CA28
                 push    28h ; '('
@@ -193800,7 +193839,7 @@ loc_47C9F3:                             ; CODE XREF: QGGame_StartTransition+2C1�
                 jmp     loc_47CE07
 ; ---------------------------------------------------------------------------
 
-loc_47CA28:                             ; CODE XREF: QGGame_StartTransition+2F6↑j
+loc_47CA28:                             ; CODE XREF: QGGame_StartMusic+2F6↑j
                 cmp     edi, 3
                 jnz     short loc_47CA5D
                 push    28h ; '('
@@ -193817,7 +193856,7 @@ loc_47CA28:                             ; CODE XREF: QGGame_StartTransition+2F6�
                 jmp     loc_47CE07
 ; ---------------------------------------------------------------------------
 
-loc_47CA5D:                             ; CODE XREF: QGGame_StartTransition+32B↑j
+loc_47CA5D:                             ; CODE XREF: QGGame_StartMusic+32B↑j
                 cmp     edi, 4
                 jz      loc_47CDC4
                 cmp     edi, 5
@@ -193840,7 +193879,7 @@ loc_47CA5D:                             ; CODE XREF: QGGame_StartTransition+32B�
                 jmp     loc_47CE07
 ; ---------------------------------------------------------------------------
 
-loc_47CAAD:                             ; CODE XREF: QGGame_StartTransition+37B↑j
+loc_47CAAD:                             ; CODE XREF: QGGame_StartMusic+37B↑j
                 cmp     edi, 10h
                 jnz     short loc_47CAE2
                 push    28h ; '('
@@ -193857,7 +193896,7 @@ loc_47CAAD:                             ; CODE XREF: QGGame_StartTransition+37B�
                 jmp     loc_47CE07
 ; ---------------------------------------------------------------------------
 
-loc_47CAE2:                             ; CODE XREF: QGGame_StartTransition+3B0↑j
+loc_47CAE2:                             ; CODE XREF: QGGame_StartMusic+3B0↑j
                 cmp     edi, 11h
                 jnz     short loc_47CB17
                 push    28h ; '('
@@ -193874,7 +193913,7 @@ loc_47CAE2:                             ; CODE XREF: QGGame_StartTransition+3B0�
                 jmp     loc_47CE07
 ; ---------------------------------------------------------------------------
 
-loc_47CB17:                             ; CODE XREF: QGGame_StartTransition+3E5↑j
+loc_47CB17:                             ; CODE XREF: QGGame_StartMusic+3E5↑j
                 cmp     edi, 8
                 jnz     short loc_47CB4C
                 push    28h ; '('
@@ -193891,7 +193930,7 @@ loc_47CB17:                             ; CODE XREF: QGGame_StartTransition+3E5�
                 jmp     loc_47CE07
 ; ---------------------------------------------------------------------------
 
-loc_47CB4C:                             ; CODE XREF: QGGame_StartTransition+41A↑j
+loc_47CB4C:                             ; CODE XREF: QGGame_StartMusic+41A↑j
                 cmp     edi, 9
                 jnz     short loc_47CB81
                 push    28h ; '('
@@ -193908,7 +193947,7 @@ loc_47CB4C:                             ; CODE XREF: QGGame_StartTransition+41A�
                 jmp     loc_47CE07
 ; ---------------------------------------------------------------------------
 
-loc_47CB81:                             ; CODE XREF: QGGame_StartTransition+44F↑j
+loc_47CB81:                             ; CODE XREF: QGGame_StartMusic+44F↑j
                 cmp     edi, 0Bh
                 jnz     short loc_47CBB6
                 push    28h ; '('
@@ -193925,7 +193964,7 @@ loc_47CB81:                             ; CODE XREF: QGGame_StartTransition+44F�
                 jmp     loc_47CE07
 ; ---------------------------------------------------------------------------
 
-loc_47CBB6:                             ; CODE XREF: QGGame_StartTransition+484↑j
+loc_47CBB6:                             ; CODE XREF: QGGame_StartMusic+484↑j
                 cmp     edi, 0Ah
                 jnz     short loc_47CC1D
                 push    28h ; '('
@@ -193942,10 +193981,10 @@ loc_47CBB6:                             ; CODE XREF: QGGame_StartTransition+484�
                 jmp     short loc_47CBE6
 ; ---------------------------------------------------------------------------
 
-loc_47CBE4:                             ; CODE XREF: QGGame_StartTransition+4D3↑j
+loc_47CBE4:                             ; CODE XREF: QGGame_StartMusic+4D3↑j
                 xor     eax, eax
 
-loc_47CBE6:                             ; CODE XREF: QGGame_StartTransition+4E2↑j
+loc_47CBE6:                             ; CODE XREF: QGGame_StartMusic+4E2↑j
                 mov     edx, [eax]
                 or      edi, 0FFFFFFFFh
                 push    111E1h
@@ -193967,7 +194006,7 @@ loc_47CBE6:                             ; CODE XREF: QGGame_StartTransition+4E2�
                 jmp     loc_47CD2A
 ; ---------------------------------------------------------------------------
 
-loc_47CC1D:                             ; CODE XREF: QGGame_StartTransition+4B9↑j
+loc_47CC1D:                             ; CODE XREF: QGGame_StartMusic+4B9↑j
                 cmp     edi, 0Ch
                 jnz     loc_47CCE9
                 push    28h ; '('
@@ -193984,10 +194023,10 @@ loc_47CC1D:                             ; CODE XREF: QGGame_StartTransition+4B9�
                 jmp     short loc_47CC51
 ; ---------------------------------------------------------------------------
 
-loc_47CC4F:                             ; CODE XREF: QGGame_StartTransition+53E↑j
+loc_47CC4F:                             ; CODE XREF: QGGame_StartMusic+53E↑j
                 xor     eax, eax
 
-loc_47CC51:                             ; CODE XREF: QGGame_StartTransition+54D↑j
+loc_47CC51:                             ; CODE XREF: QGGame_StartMusic+54D↑j
                 mov     edx, [eax]
                 or      edi, 0FFFFFFFFh
                 push    1123Fh
@@ -194032,10 +194071,10 @@ loc_47CC51:                             ; CODE XREF: QGGame_StartTransition+54D�
                 jmp     short loc_47CCCD
 ; ---------------------------------------------------------------------------
 
-loc_47CCCB:                             ; CODE XREF: QGGame_StartTransition+5BA↑j
+loc_47CCCB:                             ; CODE XREF: QGGame_StartMusic+5BA↑j
                 xor     eax, eax
 
-loc_47CCCD:                             ; CODE XREF: QGGame_StartTransition+5C9↑j
+loc_47CCCD:                             ; CODE XREF: QGGame_StartMusic+5C9↑j
                 mov     ecx, [eax+1Ch]
                 mov     edx, [eax]
                 push    ebx
@@ -194047,7 +194086,7 @@ loc_47CCCD:                             ; CODE XREF: QGGame_StartTransition+5C9�
                 jmp     loc_47CE3F
 ; ---------------------------------------------------------------------------
 
-loc_47CCE9:                             ; CODE XREF: QGGame_StartTransition+520↑j
+loc_47CCE9:                             ; CODE XREF: QGGame_StartMusic+520↑j
                 cmp     edi, 0Dh
                 jnz     short loc_47CD4E
                 push    28h ; '('
@@ -194064,10 +194103,10 @@ loc_47CCE9:                             ; CODE XREF: QGGame_StartTransition+520�
                 jmp     short loc_47CD19
 ; ---------------------------------------------------------------------------
 
-loc_47CD17:                             ; CODE XREF: QGGame_StartTransition+606↑j
+loc_47CD17:                             ; CODE XREF: QGGame_StartMusic+606↑j
                 xor     eax, eax
 
-loc_47CD19:                             ; CODE XREF: QGGame_StartTransition+615↑j
+loc_47CD19:                             ; CODE XREF: QGGame_StartMusic+615↑j
                 mov     edx, [eax]
                 push    ebx
                 mov     [esp+2Ch+var_4], 0FFFFFFFFh
@@ -194075,7 +194114,7 @@ loc_47CD19:                             ; CODE XREF: QGGame_StartTransition+615�
                 push    ebx
                 mov     ecx, eax
 
-loc_47CD2A:                             ; CODE XREF: QGGame_StartTransition+518↑j
+loc_47CD2A:                             ; CODE XREF: QGGame_StartMusic+518↑j
                 call    dword ptr [edx+44h]
                 mov     ecx, [esi+24h]
                 mov     eax, [ecx]
@@ -194091,19 +194130,19 @@ loc_47CD2A:                             ; CODE XREF: QGGame_StartTransition+518�
                 jmp     loc_47CE3F
 ; ---------------------------------------------------------------------------
 
-loc_47CD4E:                             ; CODE XREF: QGGame_StartTransition+5EC↑j
+loc_47CD4E:                             ; CODE XREF: QGGame_StartMusic+5EC↑j
                 cmp     edi, 0Eh
                 jnz     short loc_47CD60
 
-loc_47CD53:                             ; CODE XREF: QGGame_StartTransition+239↑j
-                                        ; QGGame_StartTransition+242↑j
+loc_47CD53:                             ; CODE XREF: QGGame_StartMusic+239↑j
+                                        ; QGGame_StartMusic+242↑j
                 push    ebp
                 mov     ecx, esi
                 call    sub_47C2C0
                 jmp     loc_47CE3F
 ; ---------------------------------------------------------------------------
 
-loc_47CD60:                             ; CODE XREF: QGGame_StartTransition+651↑j
+loc_47CD60:                             ; CODE XREF: QGGame_StartMusic+651↑j
                 cmp     edi, 0Fh
                 jnz     short loc_47CD92
                 push    28h ; '('
@@ -194120,7 +194159,7 @@ loc_47CD60:                             ; CODE XREF: QGGame_StartTransition+651�
                 jmp     short loc_47CE07
 ; ---------------------------------------------------------------------------
 
-loc_47CD92:                             ; CODE XREF: QGGame_StartTransition+663↑j
+loc_47CD92:                             ; CODE XREF: QGGame_StartMusic+663↑j
                 cmp     edi, 12h
                 jnz     loc_47CE3F
                 push    28h ; '('
@@ -194137,8 +194176,8 @@ loc_47CD92:                             ; CODE XREF: QGGame_StartTransition+663�
                 jmp     short loc_47CE07
 ; ---------------------------------------------------------------------------
 
-loc_47CDC4:                             ; CODE XREF: QGGame_StartTransition+360↑j
-                                        ; QGGame_StartTransition+369↑j ...
+loc_47CDC4:                             ; CODE XREF: QGGame_StartMusic+360↑j
+                                        ; QGGame_StartMusic+369↑j ...
                 push    28h ; '('
                 mov     dword ptr [esp+2Ch+var_1C+4], 111E9h
                 mov     [esp+2Ch+var_14], 111EAh
@@ -194157,12 +194196,12 @@ loc_47CDC4:                             ; CODE XREF: QGGame_StartTransition+360�
                 jmp     short loc_47CE07
 ; ---------------------------------------------------------------------------
 
-loc_47CE05:                             ; CODE XREF: QGGame_StartTransition+2DB↑j
-                                        ; QGGame_StartTransition+310↑j ...
+loc_47CE05:                             ; CODE XREF: QGGame_StartMusic+2DB↑j
+                                        ; QGGame_StartMusic+310↑j ...
                 xor     eax, eax
 
-loc_47CE07:                             ; CODE XREF: QGGame_StartTransition+2EE↑j
-                                        ; QGGame_StartTransition+323↑j ...
+loc_47CE07:                             ; CODE XREF: QGGame_StartMusic+2EE↑j
+                                        ; QGGame_StartMusic+323↑j ...
                 mov     edx, [eax]
                 or      edi, 0FFFFFFFFh
                 push    edi
@@ -194187,8 +194226,8 @@ loc_47CE07:                             ; CODE XREF: QGGame_StartTransition+2EE�
                 push    ebx
                 call    dword ptr [eax+48h]
 
-loc_47CE3F:                             ; CODE XREF: QGGame_StartTransition+3C↑j
-                                        ; QGGame_StartTransition+C3↑j ...
+loc_47CE3F:                             ; CODE XREF: QGGame_StartMusic+3C↑j
+                                        ; QGGame_StartMusic+C3↑j ...
                 mov     ecx, [esp+28h+var_C]
                 pop     edi
                 pop     esi
@@ -194198,16 +194237,16 @@ loc_47CE3F:                             ; CODE XREF: QGGame_StartTransition+3C�
                 add     esp, 18h
                 retn    0Ch
 ; } // starts at 47C700
-QGGame_StartTransition endp
+QGGame_StartMusic endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
-; slot +0xC4 (?): tears down the object at QGGame+0x24 (called as (1000) from Init)
+; slot +0xC4 StopMusic(fadeMs): fades out (QGSound slot +0x48) and releases the QGSound at QGGame+0x24, then clears the field (30 uses / 22 DLLs); Init calls it before StartMusic
 
-QGGame_EndTransition proc near          ; DATA XREF: .rdata:0050D7DC↓o
+QGGame_StopMusic proc near              ; DATA XREF: .rdata:0050D7DC↓o
 
 arg_0           = dword ptr  4
 
@@ -194234,10 +194273,10 @@ arg_0           = dword ptr  4
                 call    dword ptr [eax+48h]
                 mov     dword ptr [esi+24h], 0
 
-loc_47CE9A:                             ; CODE XREF: QGGame_EndTransition+8↑j
+loc_47CE9A:                             ; CODE XREF: QGGame_StopMusic+8↑j
                 pop     esi
                 retn    4
-QGGame_EndTransition endp
+QGGame_StopMusic endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -195011,7 +195050,7 @@ arg_C           = dword ptr  10h
                 mov     ecx, [esp+1Ch+arg_0]
                 push    ecx
                 mov     ecx, eax
-                call    sub_4D7800
+                call    QGFreeModel_ctor
                 mov     esi, eax
                 jmp     short loc_47D3FE
 ; ---------------------------------------------------------------------------
@@ -198939,7 +198978,7 @@ arg_14          = dword ptr  18h
                 push    edx
                 push    ecx
                 mov     ecx, eax
-                call    sub_449100
+                call    QGWorldObj7_ctor
                 mov     esi, eax
                 jmp     short loc_47F5A0
 ; ---------------------------------------------------------------------------
@@ -199017,7 +199056,7 @@ arg_1C          = dword ptr  20h
                 push    edx
                 push    ecx
                 mov     ecx, eax
-                call    sub_449100
+                call    QGWorldObj7_ctor
                 mov     esi, eax
                 jmp     short loc_47F640
 ; ---------------------------------------------------------------------------
@@ -200777,7 +200816,7 @@ loc_480412:                             ; CODE XREF: sub_480270+134↑j
                 mov     eax, [esp+30h+arg_0]
                 mov     ecx, [edi+78h]
                 mov     [edi+84h], eax
-                mov     edx, g_stateLog
+                mov     edx, g_net
                 cmp     ecx, [edx+1Ch]
                 jnz     loc_48069C
                 mov     eax, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
@@ -201641,7 +201680,7 @@ loc_480C29:                             ; CODE XREF: sub_480AE0+E8↑j
                 mov     ecx, [esi+1Ch]
                 push    eax
                 call    sub_4DF910
-                mov     edx, g_stateLog
+                mov     edx, g_net
                 mov     ecx, [esi+78h]
                 sub     ecx, [edx+1Ch]
                 neg     ecx
@@ -232522,7 +232561,7 @@ sub_494320      endp
 
 
 sub_4944B0      proc near               ; CODE XREF: sub_494700+11D↓p
-                                        ; sub_494C90+31↓p ...
+                                        ; QGNet_HandleMessage+31↓p ...
 
 arg_0           = dword ptr  4
 
@@ -232609,7 +232648,7 @@ arg_0           = dword ptr  4
                 push    edx
                 mov     ecx, esi
                 mov     [esp+2Ch+var_4], ax
-                call    sub_494B20
+                call    QGNet_SendMessage
                 jmp     short loc_49456A
 ; ---------------------------------------------------------------------------
 
@@ -232830,7 +232869,7 @@ loc_4946EA:                             ; CODE XREF: sub_4946D0+9↑j
                 push    1
                 push    1Bh
                 push    eax
-                call    sub_494B20
+                call    QGNet_SendMessage
                 retn    4
 sub_4946D0      endp
 
@@ -233016,7 +233055,7 @@ loc_4948A9:                             ; CODE XREF: sub_494700+9B↑j
                 push    edx
                 push    eax
                 mov     ecx, ebx
-                call    sub_494C90
+                call    QGNet_HandleMessage
                 jmp     loc_49473B
 ; ---------------------------------------------------------------------------
 
@@ -233154,7 +233193,7 @@ loc_4949B7:                             ; CODE XREF: sub_494700+2AC↑j
                 push    1
                 push    0Ah
                 push    eax
-                call    sub_494B20
+                call    QGNet_SendMessage
                 push    esi
                 call    operator_delete ; Frees ptr-0x20 via Heap_Free
                 mov     eax, [esp+58h+var_44]
@@ -233215,7 +233254,7 @@ loc_494ADE:                             ; CODE XREF: sub_494700+3D2↑j
                 push    5
                 push    ecx
                 mov     ecx, ebx
-                call    sub_494B20
+                call    QGNet_SendMessage
 
 loc_494AF5:                             ; CODE XREF: sub_494700+266↑j
                                         ; sub_494700+35A↑j ...
@@ -233241,8 +233280,9 @@ sub_494700      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (?) sends a message of a given type (called as (type, 1, flag...) from QGNet_HandleMessage for replies)
 
-sub_494B20      proc near               ; CODE XREF: sub_44D940+C7↑p
+QGNet_SendMessage proc near             ; CODE XREF: sub_44D940+C7↑p
                                         ; sub_450F10+2C4↑p ...
 
 var_4           = dword ptr -4
@@ -233267,10 +233307,10 @@ arg_10          = dword ptr  14h
                 jmp     short loc_494B47
 ; ---------------------------------------------------------------------------
 
-loc_494B3F:                             ; CODE XREF: sub_494B20+14↑j
+loc_494B3F:                             ; CODE XREF: QGNet_SendMessage+14↑j
                 mov     [esp+14h+var_4], 0
 
-loc_494B47:                             ; CODE XREF: sub_494B20+1D↑j
+loc_494B47:                             ; CODE XREF: QGNet_SendMessage+1D↑j
                 mov     eax, [esi+1Ch]
                 mov     ecx, [esp+14h+arg_0]
                 cmp     ecx, eax
@@ -233281,7 +233321,7 @@ loc_494B47:                             ; CODE XREF: sub_494B20+1D↑j
                 test    edx, edx
                 jnz     loc_494C6F
 
-loc_494B66:                             ; CODE XREF: sub_494B20+39↑j
+loc_494B66:                             ; CODE XREF: QGNet_SendMessage+39↑j
                 test    ecx, ecx
                 jnz     short loc_494BB7
                 mov     ebx, [esp+14h+arg_C]
@@ -233290,12 +233330,12 @@ loc_494B66:                             ; CODE XREF: sub_494B20+39↑j
                 push    ebp
                 push    eax
                 mov     ecx, esi
-                call    sub_494C90
+                call    QGNet_HandleMessage
                 mov     edi, [esi+2Ch]
                 test    edi, edi
                 jz      loc_494C81
 
-loc_494B87:                             ; CODE XREF: sub_494B20+8D↓j
+loc_494B87:                             ; CODE XREF: QGNet_SendMessage+8D↓j
                 mov     eax, [edi+4D8h]
                 mov     ecx, [esi+1Ch]
                 cmp     eax, ecx
@@ -233308,9 +233348,9 @@ loc_494B87:                             ; CODE XREF: sub_494B20+8D↓j
                 push    ebp
                 push    eax
                 mov     ecx, esi
-                call    sub_494B20
+                call    QGNet_SendMessage
 
-loc_494BA8:                             ; CODE XREF: sub_494B20+72↑j
+loc_494BA8:                             ; CODE XREF: QGNet_SendMessage+72↑j
                 mov     edi, [edi+8]
                 test    edi, edi
                 jnz     short loc_494B87
@@ -233322,7 +233362,7 @@ loc_494BA8:                             ; CODE XREF: sub_494B20+72↑j
                 retn    14h
 ; ---------------------------------------------------------------------------
 
-loc_494BB7:                             ; CODE XREF: sub_494B20+48↑j
+loc_494BB7:                             ; CODE XREF: QGNet_SendMessage+48↑j
                 cmp     ecx, 0FFFFFFFDh
                 jnz     short loc_494C1C
                 mov     ebx, [esp+14h+arg_C]
@@ -233331,12 +233371,12 @@ loc_494BB7:                             ; CODE XREF: sub_494B20+48↑j
                 push    ebp
                 push    eax
                 mov     ecx, esi
-                call    sub_494C90
+                call    QGNet_HandleMessage
                 mov     edi, [esi+2Ch]
                 test    edi, edi
                 jz      loc_494C81
 
-loc_494BD9:                             ; CODE XREF: sub_494B20+F2↓j
+loc_494BD9:                             ; CODE XREF: QGNet_SendMessage+F2↓j
                 mov     eax, [edi+4D8h]
                 mov     ecx, [esi+20h]
                 cmp     eax, ecx
@@ -233348,7 +233388,7 @@ loc_494BD9:                             ; CODE XREF: sub_494B20+F2↓j
                 cmp     ecx, edx
                 jnz     short loc_494C0D
 
-loc_494BF9:                             ; CODE XREF: sub_494B20+C4↑j
+loc_494BF9:                             ; CODE XREF: QGNet_SendMessage+C4↑j
                 mov     ecx, [esp+14h+arg_10]
                 mov     edx, [esp+14h+arg_8]
                 push    ecx
@@ -233357,10 +233397,10 @@ loc_494BF9:                             ; CODE XREF: sub_494B20+C4↑j
                 push    ebp
                 push    eax
                 mov     ecx, esi
-                call    sub_494B20
+                call    QGNet_SendMessage
 
-loc_494C0D:                             ; CODE XREF: sub_494B20+C9↑j
-                                        ; sub_494B20+D7↑j
+loc_494C0D:                             ; CODE XREF: QGNet_SendMessage+C9↑j
+                                        ; QGNet_SendMessage+D7↑j
                 mov     edi, [edi+8]
                 test    edi, edi
                 jnz     short loc_494BD9
@@ -233372,7 +233412,7 @@ loc_494C0D:                             ; CODE XREF: sub_494B20+C9↑j
                 retn    14h
 ; ---------------------------------------------------------------------------
 
-loc_494C1C:                             ; CODE XREF: sub_494B20+9A↑j
+loc_494C1C:                             ; CODE XREF: QGNet_SendMessage+9A↑j
                 mov     edx, [esp+14h+arg_C]
                 mov     eax, [esp+14h+arg_4]
                 mov     [edx], eax
@@ -233396,7 +233436,7 @@ loc_494C1C:                             ; CODE XREF: sub_494B20+9A↑j
                 retn    14h
 ; ---------------------------------------------------------------------------
 
-loc_494C4E:                             ; CODE XREF: sub_494B20+10B↑j
+loc_494C4E:                             ; CODE XREF: QGNet_SendMessage+10B↑j
                 mov     ebx, [esp+14h+arg_10]
                 mov     eax, [esi+4]
                 push    ebx
@@ -233417,34 +233457,35 @@ loc_494C4E:                             ; CODE XREF: sub_494B20+10B↑j
                 retn    14h
 ; ---------------------------------------------------------------------------
 
-loc_494C6F:                             ; CODE XREF: sub_494B20+30↑j
-                                        ; sub_494B20+40↑j
+loc_494C6F:                             ; CODE XREF: QGNet_SendMessage+30↑j
+                                        ; QGNet_SendMessage+40↑j
                 mov     edx, [esp+14h+arg_C]
                 mov     ecx, [esp+14h+arg_4]
                 push    edx
                 push    ecx
                 push    eax
                 mov     ecx, esi
-                call    sub_494C90
+                call    QGNet_HandleMessage
 
-loc_494C81:                             ; CODE XREF: sub_494B20+61↑j
-                                        ; sub_494B20+B3↑j
+loc_494C81:                             ; CODE XREF: QGNet_SendMessage+61↑j
+                                        ; QGNet_SendMessage+B3↑j
                 pop     edi
                 pop     esi
                 pop     ebp
                 pop     ebx
                 pop     ecx
                 retn    14h
-sub_494B20      endp
+QGNet_SendMessage endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; receives a multiplayer message: switch on 29 message types 0x00..0x1C (docs/net_messages.tsv): 0x0A create world object, 0x0B..0x13 object updates, 0x1C ... Strings: version mismatch with host
 
-sub_494C90      proc near               ; CODE XREF: sub_494700+1B8↑p
-                                        ; sub_494B20+57↑p ...
+QGNet_HandleMessage proc near           ; CODE XREF: sub_494700+1B8↑p
+                                        ; QGNet_SendMessage+57↑p ...
 
 var_368         = dword ptr -368h
 var_360         = dword ptr -360h
@@ -233536,10 +233577,10 @@ arg_8           = dword ptr  0Ch
                 jmp     short loc_494CF0
 ; ---------------------------------------------------------------------------
 
-loc_494CE8:                             ; CODE XREF: sub_494C90+4D↑j
+loc_494CE8:                             ; CODE XREF: QGNet_HandleMessage+4D↑j
                 mov     [esp+348h+pExceptionObject], 0FFFFFFFFh
 
-loc_494CF0:                             ; CODE XREF: sub_494C90+56↑j
+loc_494CF0:                             ; CODE XREF: QGNet_HandleMessage+56↑j
                 test    ebp, ebp
                 jz      loc_495FAC
                 mov     ebx, [esp+348h+arg_4]
@@ -233549,7 +233590,7 @@ loc_494CF0:                             ; CODE XREF: sub_494C90+56↑j
                 jmp     ds:jpt_494D0F[ebx*4] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_494D16:                             ; CODE XREF: sub_494C90+7F↑j
+loc_494D16:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                                         ; DATA XREF: .text:jpt_494D0F↓o
                 mov     eax, [esp+348h+arg_0] ; jumptable 00494D0F case 0
                 lea     edx, [esp+348h+var_334]
@@ -233559,11 +233600,11 @@ loc_494D16:                             ; CODE XREF: sub_494C90+7F↑j
                 push    1
                 push    eax
                 mov     ecx, esi
-                call    sub_494B20
+                call    QGNet_SendMessage
                 jmp     loc_495FAC
 ; ---------------------------------------------------------------------------
 
-loc_494D35:                             ; CODE XREF: sub_494C90+7F↑j
+loc_494D35:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                                         ; DATA XREF: .text:jpt_494D0F↓o
                 mov     ecx, [eax+0ECh] ; jumptable 00494D0F case 1
                 mov     eax, [ebp+56Ch]
@@ -233572,7 +233613,7 @@ loc_494D35:                             ; CODE XREF: sub_494C90+7F↑j
                 jmp     loc_495FAC
 ; ---------------------------------------------------------------------------
 
-loc_494D4E:                             ; CODE XREF: sub_494C90+7F↑j
+loc_494D4E:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                                         ; DATA XREF: .text:jpt_494D0F↓o
                 mov     edx, [eax+144h] ; jumptable 00494D0F case 2
                 mov     eax, [esp+348h+var_32C]
@@ -233585,7 +233626,7 @@ loc_494D4E:                             ; CODE XREF: sub_494C90+7F↑j
                 jmp     loc_495FAC
 ; ---------------------------------------------------------------------------
 
-loc_494D77:                             ; CODE XREF: sub_494C90+7F↑j
+loc_494D77:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                                         ; DATA XREF: .text:jpt_494D0F↓o
                 mov     eax, [esi+44h]  ; jumptable 00494D0F case 3
                 test    eax, eax
@@ -233599,7 +233640,7 @@ loc_494D77:                             ; CODE XREF: sub_494C90+7F↑j
                 jmp     loc_495FAC
 ; ---------------------------------------------------------------------------
 
-loc_494D97:                             ; CODE XREF: sub_494C90+EC↑j
+loc_494D97:                             ; CODE XREF: QGNet_HandleMessage+EC↑j
                 mov     eax, [esi+48h]
                 test    eax, eax
                 jz      short loc_494DB7
@@ -233612,7 +233653,7 @@ loc_494D97:                             ; CODE XREF: sub_494C90+EC↑j
                 jmp     loc_495FAC
 ; ---------------------------------------------------------------------------
 
-loc_494DB7:                             ; CODE XREF: sub_494C90+10C↑j
+loc_494DB7:                             ; CODE XREF: QGNet_HandleMessage+10C↑j
                 mov     edx, [esp+348h+arg_8]
                 mov     ecx, esi
                 add     edx, 4
@@ -233622,7 +233663,7 @@ loc_494DB7:                             ; CODE XREF: sub_494C90+10C↑j
                 jmp     loc_495FAC
 ; ---------------------------------------------------------------------------
 
-loc_494DCF:                             ; CODE XREF: sub_494C90+7F↑j
+loc_494DCF:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                                         ; DATA XREF: .text:jpt_494D0F↓o
                 mov     eax, [esi+40h]  ; jumptable 00494D0F case 4
                 test    eax, eax
@@ -233638,7 +233679,7 @@ loc_494DCF:                             ; CODE XREF: sub_494C90+7F↑j
                 jmp     loc_495FAC
 ; ---------------------------------------------------------------------------
 
-loc_494E06:                             ; CODE XREF: sub_494C90+7F↑j
+loc_494E06:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                                         ; DATA XREF: .text:jpt_494D0F↓o
                 mov     eax, [esi+48h]  ; jumptable 00494D0F case 6
                 test    eax, eax
@@ -233653,7 +233694,7 @@ loc_494E06:                             ; CODE XREF: sub_494C90+7F↑j
                 jmp     loc_495FAC
 ; ---------------------------------------------------------------------------
 
-loc_494E32:                             ; CODE XREF: sub_494C90+7F↑j
+loc_494E32:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                                         ; DATA XREF: .text:jpt_494D0F↓o
                 mov     eax, [esp+348h+arg_8] ; jumptable 00494D0F case 5
                 mov     cx, [eax+0Ah]
@@ -233674,7 +233715,7 @@ loc_494E32:                             ; CODE XREF: sub_494C90+7F↑j
                 jmp     short loc_494EA3
 ; ---------------------------------------------------------------------------
 
-loc_494E77:                             ; CODE XREF: sub_494C90+1BB↑j
+loc_494E77:                             ; CODE XREF: QGNet_HandleMessage+1BB↑j
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
                 add     esp, 8
                 add     eax, 20h ; ' '
@@ -233687,12 +233728,12 @@ loc_494E77:                             ; CODE XREF: sub_494C90+1BB↑j
                 jmp     short loc_494EA3
 ; ---------------------------------------------------------------------------
 
-loc_494EA1:                             ; CODE XREF: sub_494C90+1D7↑j
-                                        ; sub_494C90+201↑j
+loc_494EA1:                             ; CODE XREF: QGNet_HandleMessage+1D7↑j
+                                        ; QGNet_HandleMessage+201↑j
                 xor     eax, eax
 
-loc_494EA3:                             ; CODE XREF: sub_494C90+1E5↑j
-                                        ; sub_494C90+20F↑j
+loc_494EA3:                             ; CODE XREF: QGNet_HandleMessage+1E5↑j
+                                        ; QGNet_HandleMessage+20F↑j
                 mov     ecx, g_talkMgr
                 push    1
                 push    eax
@@ -233701,7 +233742,7 @@ loc_494EA3:                             ; CODE XREF: sub_494C90+1E5↑j
                 jmp     loc_495FAC
 ; ---------------------------------------------------------------------------
 
-loc_494EC1:                             ; CODE XREF: sub_494C90+1B2↑j
+loc_494EC1:                             ; CODE XREF: QGNet_HandleMessage+1B2↑j
                 fld     dword ptr [eax+4]
                 mov     edx, g_game
                 xor     ecx, ecx
@@ -233721,7 +233762,7 @@ loc_494EC1:                             ; CODE XREF: sub_494C90+1B2↑j
                 jmp     loc_495FAC
 ; ---------------------------------------------------------------------------
 
-loc_494F08:                             ; CODE XREF: sub_494C90+7F↑j
+loc_494F08:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                                         ; DATA XREF: .text:jpt_494D0F↓o
                 mov     eax, [esi+48h]  ; jumptable 00494D0F case 7
                 test    eax, eax
@@ -233735,7 +233776,7 @@ loc_494F08:                             ; CODE XREF: sub_494C90+7F↑j
                 jmp     loc_495FAC
 ; ---------------------------------------------------------------------------
 
-loc_494F31:                             ; CODE XREF: sub_494C90+7F↑j
+loc_494F31:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                                         ; DATA XREF: .text:jpt_494D0F↓o
                 mov     eax, [ebp+24h]  ; jumptable 00494D0F case 8
                 mov     esi, [esp+348h+arg_8]
@@ -233744,7 +233785,7 @@ loc_494F31:                             ; CODE XREF: sub_494C90+7F↑j
                 movsx   edx, word ptr [esi+6]
                 mov     [ebp+24h], edx
 
-loc_494F47:                             ; CODE XREF: sub_494C90+2AE↑j
+loc_494F47:                             ; CODE XREF: QGNet_HandleMessage+2AE↑j
                 mov     eax, [ebp+10h]
                 add     ebp, 10h
                 lea     ecx, [esi+8]
@@ -233761,7 +233802,7 @@ loc_494F47:                             ; CODE XREF: sub_494C90+2AE↑j
                 jmp     loc_495FAC
 ; ---------------------------------------------------------------------------
 
-loc_494F75:                             ; CODE XREF: sub_494C90+7F↑j
+loc_494F75:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                                         ; DATA XREF: .text:jpt_494D0F↓o
                 mov     ebx, [esp+348h+arg_8] ; jumptable 00494D0F case 9
                 movsx   eax, word ptr [ebx+4]
@@ -233775,7 +233816,7 @@ loc_494F75:                             ; CODE XREF: sub_494C90+7F↑j
                 test    eax, eax
                 jz      short loc_494FDE
 
-loc_494F9E:                             ; CODE XREF: sub_494C90+327↓j
+loc_494F9E:                             ; CODE XREF: QGNet_HandleMessage+327↓j
                 cmp     eax, ebp
                 jz      short loc_494FB2
                 mov     edx, [eax+4E0h]
@@ -233783,14 +233824,14 @@ loc_494F9E:                             ; CODE XREF: sub_494C90+327↓j
                 cmp     edx, ecx
                 jz      short loc_494FBB
 
-loc_494FB2:                             ; CODE XREF: sub_494C90+310↑j
+loc_494FB2:                             ; CODE XREF: QGNet_HandleMessage+310↑j
                 mov     eax, [eax+8]
                 test    eax, eax
                 jnz     short loc_494F9E
                 jmp     short loc_494FDE
 ; ---------------------------------------------------------------------------
 
-loc_494FBB:                             ; CODE XREF: sub_494C90+320↑j
+loc_494FBB:                             ; CODE XREF: QGNet_HandleMessage+320↑j
                 mov     edx, [eax+4D8h]
                 lea     ecx, [esp+348h+var_334]
                 push    4
@@ -233800,10 +233841,10 @@ loc_494FBB:                             ; CODE XREF: sub_494C90+320↑j
                 push    edx
                 mov     ecx, esi
                 mov     dword ptr [eax+4DCh], 1
-                call    sub_494B20
+                call    QGNet_SendMessage
 
-loc_494FDE:                             ; CODE XREF: sub_494C90+305↑j
-                                        ; sub_494C90+30C↑j ...
+loc_494FDE:                             ; CODE XREF: QGNet_HandleMessage+305↑j
+                                        ; QGNet_HandleMessage+30C↑j ...
                 mov     eax, [esp+348h+arg_0]
                 mov     ecx, [esi+1Ch]
                 cmp     eax, ecx
@@ -233812,7 +233853,7 @@ loc_494FDE:                             ; CODE XREF: sub_494C90+305↑j
                 test    edi, edi
                 jz      loc_4950DE
 
-loc_494FF7:                             ; CODE XREF: sub_494C90+393↓j
+loc_494FF7:                             ; CODE XREF: QGNet_HandleMessage+393↓j
                 mov     eax, [edi+28h]
                 test    eax, eax
                 jz      short loc_49500E
@@ -233823,7 +233864,7 @@ loc_494FF7:                             ; CODE XREF: sub_494C90+393↓j
                 push    eax
                 call    dword ptr [edx+20h]
 
-loc_49500E:                             ; CODE XREF: sub_494C90+36C↑j
+loc_49500E:                             ; CODE XREF: QGNet_HandleMessage+36C↑j
                 mov     ecx, [edi+1Ch]
                 lea     eax, [edi+10h]
                 test    ecx, ecx
@@ -233831,14 +233872,14 @@ loc_49500E:                             ; CODE XREF: sub_494C90+36C↑j
                 push    eax
                 call    sub_420100
 
-loc_49501E:                             ; CODE XREF: sub_494C90+386↑j
+loc_49501E:                             ; CODE XREF: QGNet_HandleMessage+386↑j
                 mov     edi, [edi+8]
                 test    edi, edi
                 jnz     short loc_494FF7
                 jmp     loc_4950DE
 ; ---------------------------------------------------------------------------
 
-loc_49502A:                             ; CODE XREF: sub_494C90+35A↑j
+loc_49502A:                             ; CODE XREF: QGNet_HandleMessage+35A↑j
                 mov     eax, [ebp+28h]
                 test    eax, eax
                 jz      short loc_495041
@@ -233849,7 +233890,7 @@ loc_49502A:                             ; CODE XREF: sub_494C90+35A↑j
                 push    eax
                 call    dword ptr [edx+20h]
 
-loc_495041:                             ; CODE XREF: sub_494C90+39F↑j
+loc_495041:                             ; CODE XREF: QGNet_HandleMessage+39F↑j
                 mov     ecx, [ebp+1Ch]
                 lea     edi, [ebp+10h]
                 test    ecx, ecx
@@ -233857,7 +233898,7 @@ loc_495041:                             ; CODE XREF: sub_494C90+39F↑j
                 push    edi
                 call    sub_420100
 
-loc_495051:                             ; CODE XREF: sub_494C90+3B9↑j
+loc_495051:                             ; CODE XREF: QGNet_HandleMessage+3B9↑j
                 mov     edx, [edi]
                 lea     eax, [ebx+0Ch]
                 push    eax
@@ -233897,15 +233938,15 @@ loc_495051:                             ; CODE XREF: sub_494C90+3B9↑j
                 push    8
                 push    ecx
                 mov     ecx, esi
-                call    sub_494B20
+                call    QGNet_SendMessage
                 push    edi
                 call    operator_delete ; Frees ptr-0x20 via Heap_Free
                 mov     ebx, [esp+34Ch+arg_8]
                 mov     ebp, [esp+34Ch+var_330]
                 add     esp, 4
 
-loc_4950DE:                             ; CODE XREF: sub_494C90+361↑j
-                                        ; sub_494C90+395↑j ...
+loc_4950DE:                             ; CODE XREF: QGNet_HandleMessage+361↑j
+                                        ; QGNet_HandleMessage+395↑j ...
                 mov     ax, [ebx+4]
                 cmp     ax, 384h
                 jz      short loc_495100
@@ -233918,7 +233959,7 @@ loc_4950DE:                             ; CODE XREF: sub_494C90+361↑j
                 push    edx             ; pExceptionObject
                 call    sub_4D7BF0
 
-loc_495100:                             ; CODE XREF: sub_494C90+456↑j
+loc_495100:                             ; CODE XREF: QGNet_HandleMessage+456↑j
                 mov     eax, [esi+40h]
                 test    eax, eax
                 jz      loc_495FAC
@@ -233928,17 +233969,17 @@ loc_495100:                             ; CODE XREF: sub_494C90+456↑j
                 jz      short loc_495128
                 movsx   ecx, word ptr [ebx+4]
 
-loc_495118:                             ; CODE XREF: sub_494C90+496↓j
+loc_495118:                             ; CODE XREF: QGNet_HandleMessage+496↓j
                 cmp     [eax+4E0h], ecx
                 jnz     short loc_495121
                 inc     edx
 
-loc_495121:                             ; CODE XREF: sub_494C90+48E↑j
+loc_495121:                             ; CODE XREF: QGNet_HandleMessage+48E↑j
                 mov     eax, [eax+8]
                 test    eax, eax
                 jnz     short loc_495118
 
-loc_495128:                             ; CODE XREF: sub_494C90+482↑j
+loc_495128:                             ; CODE XREF: QGNet_HandleMessage+482↑j
                 cmp     edx, 1
                 jnz     loc_495FAC
                 mov     ecx, [esp+348h+arg_0]
@@ -233950,11 +233991,11 @@ loc_495128:                             ; CODE XREF: sub_494C90+482↑j
                 push    ecx
                 mov     ecx, esi
                 mov     [ebp+4DCh], edx
-                call    sub_494B20
+                call    QGNet_SendMessage
                 jmp     loc_495FAC
 ; ---------------------------------------------------------------------------
 
-loc_495155:                             ; CODE XREF: sub_494C90+7F↑j
+loc_495155:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                                         ; DATA XREF: .text:jpt_494D0F↓o
                 mov     eax, [eax+144h] ; jumptable 00494D0F case 10
                 mov     esi, [esp+348h+arg_8]
@@ -233983,7 +234024,7 @@ loc_495155:                             ; CODE XREF: sub_494C90+7F↑j
                 push    edx
                 call    QGWorldMgr_CreateObject ; 'QGWorldMgr::CreateObject'
 
-loc_4951AD:                             ; CODE XREF: sub_494C90+4F6↑j
+loc_4951AD:                             ; CODE XREF: QGNet_HandleMessage+4F6↑j
                 cmp     word ptr [esi+6], 0
                 jnz     loc_495FAC
                 movsx   ecx, word ptr [esi+4]
@@ -234000,7 +234041,7 @@ loc_4951AD:                             ; CODE XREF: sub_494C90+4F6↑j
                 jmp     loc_495FAC
 ; ---------------------------------------------------------------------------
 
-loc_4951DF:                             ; CODE XREF: sub_494C90+538↑j
+loc_4951DF:                             ; CODE XREF: QGNet_HandleMessage+538↑j
                 mov     edx, [esp+348h+var_32C]
                 xor     eax, eax
                 push    eax
@@ -234010,7 +234051,7 @@ loc_4951DF:                             ; CODE XREF: sub_494C90+538↑j
                 jmp     loc_495FAC
 ; ---------------------------------------------------------------------------
 
-loc_4951F3:                             ; CODE XREF: sub_494C90+7F↑j
+loc_4951F3:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                                         ; DATA XREF: .text:jpt_494D0F↓o
                 mov     ebx, [esp+348h+arg_8] ; jumptable 00494D0F case 11
                 movsx   eax, word ptr [ebx+8]
@@ -234055,7 +234096,7 @@ loc_4951F3:                             ; CODE XREF: sub_494C90+7F↑j
                 dec     ecx
                 sub     edx, eax
 
-loc_49529A:                             ; CODE XREF: sub_494C90+614↓j
+loc_49529A:                             ; CODE XREF: QGNet_HandleMessage+614↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edx+ecx]
@@ -234084,18 +234125,18 @@ loc_49529A:                             ; CODE XREF: sub_494C90+614↓j
                 test    cl, cl
                 jz      short loc_4952EC
 
-loc_4952E4:                             ; CODE XREF: sub_494C90+65A↓j
+loc_4952E4:                             ; CODE XREF: QGNet_HandleMessage+65A↓j
                 mov     cl, [edx+1]
                 inc     edx
                 test    cl, cl
                 jnz     short loc_4952E4
 
-loc_4952EC:                             ; CODE XREF: sub_494C90+652↑j
+loc_4952EC:                             ; CODE XREF: QGNet_HandleMessage+652↑j
                 mov     esi, eax
                 lea     ecx, [edx-1]
                 sub     esi, edx
 
-loc_4952F3:                             ; CODE XREF: sub_494C90+66D↓j
+loc_4952F3:                             ; CODE XREF: QGNet_HandleMessage+66D↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [esi+ecx]
@@ -234129,7 +234170,7 @@ loc_4952F3:                             ; CODE XREF: sub_494C90+66D↓j
                 jmp     loc_4954E8
 ; ---------------------------------------------------------------------------
 
-loc_49538F:                             ; CODE XREF: sub_494C90+5D8↑j
+loc_49538F:                             ; CODE XREF: QGNet_HandleMessage+5D8↑j
                 mov     ecx, g_game
                 mov     eax, g_inventory
                 mov     edx, [ecx]
@@ -234211,11 +234252,11 @@ loc_49538F:                             ; CODE XREF: sub_494C90+5D8↑j
                 jmp     short loc_4954B0
 ; ---------------------------------------------------------------------------
 
-loc_4954AA:                             ; CODE XREF: sub_494C90+7FD↑j
+loc_4954AA:                             ; CODE XREF: QGNet_HandleMessage+7FD↑j
                 mov     edi, [esp+348h+var_338]
                 xor     eax, eax
 
-loc_4954B0:                             ; CODE XREF: sub_494C90+818↑j
+loc_4954B0:                             ; CODE XREF: QGNet_HandleMessage+818↑j
                 mov     ecx, g_resMgr
                 mov     byte ptr [esp+348h+var_4], 2
                 add     ecx, 4
@@ -234230,19 +234271,19 @@ loc_4954B0:                             ; CODE XREF: sub_494C90+818↑j
                 jmp     short loc_4954E8
 ; ---------------------------------------------------------------------------
 
-loc_4954D9:                             ; CODE XREF: sub_494C90+836↑j
+loc_4954D9:                             ; CODE XREF: QGNet_HandleMessage+836↑j
                 mov     [ecx+8], eax
                 mov     [ecx+4], eax
                 mov     [eax+0Ch], ecx
                 jmp     short loc_4954E8
 ; ---------------------------------------------------------------------------
 
-loc_4954E4:                             ; CODE XREF: sub_494C90+7C2↑j
-                                        ; sub_494C90+7DD↑j
+loc_4954E4:                             ; CODE XREF: QGNet_HandleMessage+7C2↑j
+                                        ; QGNet_HandleMessage+7DD↑j
                 mov     edi, [esp+348h+var_338]
 
-loc_4954E8:                             ; CODE XREF: sub_494C90+6FA↑j
-                                        ; sub_494C90+847↑j ...
+loc_4954E8:                             ; CODE XREF: QGNet_HandleMessage+6FA↑j
+                                        ; QGNet_HandleMessage+847↑j ...
                 mov     ecx, g_inventory
                 mov     edx, [edi+70h]
                 push    0
@@ -234257,8 +234298,8 @@ loc_4954E8:                             ; CODE XREF: sub_494C90+6FA↑j
                 call    dword ptr [edx+28h]
                 mov     [esp+348h+var_4], 0FFFFFFFFh
 
-loc_495512:                             ; CODE XREF: sub_494C90+597↑j
-                                        ; sub_494C90+5A4↑j ...
+loc_495512:                             ; CODE XREF: QGNet_HandleMessage+597↑j
+                                        ; QGNet_HandleMessage+5A4↑j ...
                 movsx   eax, word ptr [ebx+0Ah]
                 mov     ecx, g_worldMgr
                 push    eax
@@ -234267,7 +234308,7 @@ loc_495512:                             ; CODE XREF: sub_494C90+597↑j
                 jmp     loc_495FAC
 ; ---------------------------------------------------------------------------
 
-loc_495528:                             ; CODE XREF: sub_494C90+7F↑j
+loc_495528:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                                         ; DATA XREF: .text:jpt_494D0F↓o
                 mov     eax, [esp+348h+arg_8] ; jumptable 00494D0F case 12
                 mov     ebp, [ebp+24h]
@@ -234285,11 +234326,11 @@ loc_495528:                             ; CODE XREF: sub_494C90+7F↑j
                 push    0
                 mov     ecx, esi
                 mov     word ptr [esp+35Ch+var_31C+2], ax
-                call    sub_494B20
+                call    QGNet_SendMessage
                 jmp     loc_495FAC
 ; ---------------------------------------------------------------------------
 
-loc_49556B:                             ; CODE XREF: sub_494C90+7F↑j
+loc_49556B:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                                         ; DATA XREF: .text:jpt_494D0F↓o
                 mov     eax, g_worldMgr ; jumptable 00494D0F case 13
                 mov     ebp, [esp+348h+arg_8]
@@ -234319,10 +234360,10 @@ loc_49556B:                             ; CODE XREF: sub_494C90+7F↑j
                 jmp     short loc_4955BF
 ; ---------------------------------------------------------------------------
 
-loc_4955B7:                             ; CODE XREF: sub_494C90+91C↑j
+loc_4955B7:                             ; CODE XREF: QGNet_HandleMessage+91C↑j
                 mov     [esp+348h+var_338], 0
 
-loc_4955BF:                             ; CODE XREF: sub_494C90+925↑j
+loc_4955BF:                             ; CODE XREF: QGNet_HandleMessage+925↑j
                 mov     ecx, [esp+348h+var_338]
                 mov     eax, [ecx]
                 mov     [esp+348h+var_334], eax
@@ -234355,22 +234396,22 @@ loc_4955BF:                             ; CODE XREF: sub_494C90+925↑j
                 jmp     short loc_495623
 ; ---------------------------------------------------------------------------
 
-loc_495621:                             ; CODE XREF: sub_494C90+98A↑j
+loc_495621:                             ; CODE XREF: QGNet_HandleMessage+98A↑j
                 xor     eax, eax
 
-loc_495623:                             ; CODE XREF: sub_494C90+98F↑j
+loc_495623:                             ; CODE XREF: QGNet_HandleMessage+98F↑j
                 mov     ecx, [esp+348h+var_32C]
                 push    eax
                 mov     ecx, [ecx+14h]
                 mov     edx, [ecx]
                 call    dword ptr [edx+30h]
 
-loc_495630:                             ; CODE XREF: sub_494C90+982↑j
+loc_495630:                             ; CODE XREF: QGNet_HandleMessage+982↑j
                 mov     ebp, [esi+2Ch]
                 test    ebp, ebp
                 jz      loc_495AE5
 
-loc_49563B:                             ; CODE XREF: sub_494C90+9CB↓j
+loc_49563B:                             ; CODE XREF: QGNet_HandleMessage+9CB↓j
                 mov     eax, [ebp+4D8h]
                 mov     ecx, [esi+1Ch]
                 cmp     eax, ecx
@@ -234381,9 +234422,9 @@ loc_49563B:                             ; CODE XREF: sub_494C90+9CB↓j
                 push    0Ah
                 push    eax
                 mov     ecx, esi
-                call    sub_494B20
+                call    QGNet_SendMessage
 
-loc_495656:                             ; CODE XREF: sub_494C90+9B6↑j
+loc_495656:                             ; CODE XREF: QGNet_HandleMessage+9B6↑j
                 mov     ebp, [ebp+8]
                 test    ebp, ebp
                 jnz     short loc_49563B
@@ -234393,7 +234434,7 @@ loc_495656:                             ; CODE XREF: sub_494C90+9B6↑j
                 jmp     loc_495FAC
 ; ---------------------------------------------------------------------------
 
-loc_49566B:                             ; CODE XREF: sub_494C90+7F↑j
+loc_49566B:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                                         ; DATA XREF: .text:jpt_494D0F↓o
                 mov     ebp, [esp+348h+arg_8] ; jumptable 00494D0F case 14
                 movsx   eax, word ptr [ebp+16h]
@@ -234426,10 +234467,10 @@ loc_49566B:                             ; CODE XREF: sub_494C90+7F↑j
                 jmp     short loc_4956CE
 ; ---------------------------------------------------------------------------
 
-loc_4956C6:                             ; CODE XREF: sub_494C90+A2B↑j
+loc_4956C6:                             ; CODE XREF: QGNet_HandleMessage+A2B↑j
                 mov     [esp+348h+var_338], 0
 
-loc_4956CE:                             ; CODE XREF: sub_494C90+A34↑j
+loc_4956CE:                             ; CODE XREF: QGNet_HandleMessage+A34↑j
                 mov     ecx, [esp+348h+var_338]
                 mov     eax, [ecx]
                 mov     [esp+348h+var_334], eax
@@ -234462,22 +234503,22 @@ loc_4956CE:                             ; CODE XREF: sub_494C90+A34↑j
                 jmp     short loc_495731
 ; ---------------------------------------------------------------------------
 
-loc_49572F:                             ; CODE XREF: sub_494C90+A98↑j
+loc_49572F:                             ; CODE XREF: QGNet_HandleMessage+A98↑j
                 xor     eax, eax
 
-loc_495731:                             ; CODE XREF: sub_494C90+A9D↑j
+loc_495731:                             ; CODE XREF: QGNet_HandleMessage+A9D↑j
                 mov     edx, [esp+348h+var_32C]
                 push    eax
                 mov     ecx, [edx+14h]
                 mov     edx, [ecx]
                 call    dword ptr [edx+30h]
 
-loc_49573E:                             ; CODE XREF: sub_494C90+A90↑j
+loc_49573E:                             ; CODE XREF: QGNet_HandleMessage+A90↑j
                 mov     ebp, [esi+2Ch]
                 test    ebp, ebp
                 jz      loc_495AE5
 
-loc_495749:                             ; CODE XREF: sub_494C90+AD9↓j
+loc_495749:                             ; CODE XREF: QGNet_HandleMessage+AD9↓j
                 mov     eax, [ebp+4D8h]
                 mov     ecx, [esi+1Ch]
                 cmp     eax, ecx
@@ -234488,9 +234529,9 @@ loc_495749:                             ; CODE XREF: sub_494C90+AD9↓j
                 push    0Ah
                 push    eax
                 mov     ecx, esi
-                call    sub_494B20
+                call    QGNet_SendMessage
 
-loc_495764:                             ; CODE XREF: sub_494C90+AC4↑j
+loc_495764:                             ; CODE XREF: QGNet_HandleMessage+AC4↑j
                 mov     ebp, [ebp+8]
                 test    ebp, ebp
                 jnz     short loc_495749
@@ -234500,7 +234541,7 @@ loc_495764:                             ; CODE XREF: sub_494C90+AC4↑j
                 jmp     loc_495FAC
 ; ---------------------------------------------------------------------------
 
-loc_495779:                             ; CODE XREF: sub_494C90+7F↑j
+loc_495779:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                                         ; DATA XREF: .text:jpt_494D0F↓o
                 mov     eax, g_worldMgr ; jumptable 00494D0F case 15
                 mov     ebp, [esp+348h+arg_8]
@@ -234552,7 +234593,7 @@ loc_495779:                             ; CODE XREF: sub_494C90+7F↑j
                 test    ebp, ebp
                 jz      loc_495AE5
 
-loc_495819:                             ; CODE XREF: sub_494C90+BA9↓j
+loc_495819:                             ; CODE XREF: QGNet_HandleMessage+BA9↓j
                 mov     eax, [ebp+4D8h]
                 mov     ecx, [esi+1Ch]
                 cmp     eax, ecx
@@ -234563,9 +234604,9 @@ loc_495819:                             ; CODE XREF: sub_494C90+BA9↓j
                 push    0Ah
                 push    eax
                 mov     ecx, esi
-                call    sub_494B20
+                call    QGNet_SendMessage
 
-loc_495834:                             ; CODE XREF: sub_494C90+B94↑j
+loc_495834:                             ; CODE XREF: QGNet_HandleMessage+B94↑j
                 mov     ebp, [ebp+8]
                 test    ebp, ebp
                 jnz     short loc_495819
@@ -234575,7 +234616,7 @@ loc_495834:                             ; CODE XREF: sub_494C90+B94↑j
                 jmp     loc_495FAC
 ; ---------------------------------------------------------------------------
 
-loc_495849:                             ; CODE XREF: sub_494C90+7F↑j
+loc_495849:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                                         ; DATA XREF: .text:jpt_494D0F↓o
                 mov     eax, g_worldMgr ; jumptable 00494D0F case 16
                 mov     edi, [esp+348h+arg_8]
@@ -234641,7 +234682,7 @@ loc_495849:                             ; CODE XREF: sub_494C90+7F↑j
                 test    edi, edi
                 jz      loc_495A0B
 
-loc_49592A:                             ; CODE XREF: sub_494C90+CBA↓j
+loc_49592A:                             ; CODE XREF: QGNet_HandleMessage+CBA↓j
                 mov     eax, [edi+4D8h]
                 mov     ecx, [esi+1Ch]
                 cmp     eax, ecx
@@ -234652,9 +234693,9 @@ loc_49592A:                             ; CODE XREF: sub_494C90+CBA↓j
                 push    0Ah
                 push    eax
                 mov     ecx, esi
-                call    sub_494B20
+                call    QGNet_SendMessage
 
-loc_495945:                             ; CODE XREF: sub_494C90+CA5↑j
+loc_495945:                             ; CODE XREF: QGNet_HandleMessage+CA5↑j
                 mov     edi, [edi+8]
                 test    edi, edi
                 jnz     short loc_49592A
@@ -234664,7 +234705,7 @@ loc_495945:                             ; CODE XREF: sub_494C90+CA5↑j
                 jmp     loc_495FAC
 ; ---------------------------------------------------------------------------
 
-loc_49595A:                             ; CODE XREF: sub_494C90+7F↑j
+loc_49595A:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                                         ; DATA XREF: .text:jpt_494D0F↓o
                 mov     edi, [esp+348h+arg_8] ; jumptable 00494D0F case 17
                 xor     edx, edx
@@ -234712,7 +234753,7 @@ loc_49595A:                             ; CODE XREF: sub_494C90+7F↑j
                 test    edi, edi
                 jz      short loc_495A0B
 
-loc_4959E9:                             ; CODE XREF: sub_494C90+D79↓j
+loc_4959E9:                             ; CODE XREF: QGNet_HandleMessage+D79↓j
                 mov     eax, [edi+4D8h]
                 mov     ecx, [esi+1Ch]
                 cmp     eax, ecx
@@ -234723,22 +234764,22 @@ loc_4959E9:                             ; CODE XREF: sub_494C90+D79↓j
                 push    0Ah
                 push    eax
                 mov     ecx, esi
-                call    sub_494B20
+                call    QGNet_SendMessage
 
-loc_495A04:                             ; CODE XREF: sub_494C90+D64↑j
+loc_495A04:                             ; CODE XREF: QGNet_HandleMessage+D64↑j
                 mov     edi, [edi+8]
                 test    edi, edi
                 jnz     short loc_4959E9
 
-loc_495A0B:                             ; CODE XREF: sub_494C90+C94↑j
-                                        ; sub_494C90+D57↑j
+loc_495A0B:                             ; CODE XREF: QGNet_HandleMessage+C94↑j
+                                        ; QGNet_HandleMessage+D57↑j
                 push    ebp
                 call    operator_delete ; Frees ptr-0x20 via Heap_Free
                 add     esp, 4
                 jmp     loc_495FAC
 ; ---------------------------------------------------------------------------
 
-loc_495A19:                             ; CODE XREF: sub_494C90+7F↑j
+loc_495A19:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                                         ; DATA XREF: .text:jpt_494D0F↓o
                 mov     eax, g_worldMgr ; jumptable 00494D0F case 18
                 mov     edi, [esp+348h+arg_8]
@@ -234786,7 +234827,7 @@ loc_495A19:                             ; CODE XREF: sub_494C90+7F↑j
                 test    ebx, ebx
                 jz      short loc_495AE5
 
-loc_495AC3:                             ; CODE XREF: sub_494C90+E53↓j
+loc_495AC3:                             ; CODE XREF: QGNet_HandleMessage+E53↓j
                 mov     eax, [ebx+4D8h]
                 mov     ecx, [esi+1Ch]
                 cmp     eax, ecx
@@ -234797,22 +234838,22 @@ loc_495AC3:                             ; CODE XREF: sub_494C90+E53↓j
                 push    0Ah
                 push    eax
                 mov     ecx, esi
-                call    sub_494B20
+                call    QGNet_SendMessage
 
-loc_495ADE:                             ; CODE XREF: sub_494C90+E3E↑j
+loc_495ADE:                             ; CODE XREF: QGNet_HandleMessage+E3E↑j
                 mov     ebx, [ebx+8]
                 test    ebx, ebx
                 jnz     short loc_495AC3
 
-loc_495AE5:                             ; CODE XREF: sub_494C90+9A5↑j
-                                        ; sub_494C90+AB3↑j ...
+loc_495AE5:                             ; CODE XREF: QGNet_HandleMessage+9A5↑j
+                                        ; QGNet_HandleMessage+AB3↑j ...
                 push    edi
                 call    operator_delete ; Frees ptr-0x20 via Heap_Free
                 add     esp, 4
                 jmp     loc_495FAC
 ; ---------------------------------------------------------------------------
 
-loc_495AF3:                             ; CODE XREF: sub_494C90+7F↑j
+loc_495AF3:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                                         ; DATA XREF: .text:jpt_494D0F↓o
                 mov     edi, [esp+348h+arg_8] ; jumptable 00494D0F case 19
                 mov     edx, [esi+18h]
@@ -234826,20 +234867,20 @@ loc_495AF3:                             ; CODE XREF: sub_494C90+7F↑j
                 jmp     short loc_495B29
 ; ---------------------------------------------------------------------------
 
-loc_495B14:                             ; CODE XREF: sub_494C90+E7D↑j
+loc_495B14:                             ; CODE XREF: QGNet_HandleMessage+E7D↑j
                 xor     eax, eax
                 jmp     short loc_495B29
 ; ---------------------------------------------------------------------------
 
-loc_495B18:                             ; CODE XREF: sub_494C90+E73↑j
+loc_495B18:                             ; CODE XREF: QGNet_HandleMessage+E73↑j
                 push    ecx             ; int
                 movsx   ecx, word ptr [edi+4]
                 push    ecx             ; pExceptionObject
                 mov     ecx, g_worldMgr
                 call    sub_4D82B0
 
-loc_495B29:                             ; CODE XREF: sub_494C90+E82↑j
-                                        ; sub_494C90+E86↑j
+loc_495B29:                             ; CODE XREF: QGNet_HandleMessage+E82↑j
+                                        ; QGNet_HandleMessage+E86↑j
                 test    eax, eax
                 jz      loc_495FAC
                 mov     edx, [eax]
@@ -234857,7 +234898,7 @@ loc_495B29:                             ; CODE XREF: sub_494C90+E82↑j
                 test    ebp, ebp
                 jz      loc_495FAC
 
-loc_495B59:                             ; CODE XREF: sub_494C90+EF2↓j
+loc_495B59:                             ; CODE XREF: QGNet_HandleMessage+EF2↓j
                 mov     eax, [ebp+4D8h]
                 mov     ecx, [esi+1Ch]
                 cmp     eax, ecx
@@ -234871,16 +234912,16 @@ loc_495B59:                             ; CODE XREF: sub_494C90+EF2↓j
                 push    1
                 push    13h
                 push    eax
-                call    sub_494B20
+                call    QGNet_SendMessage
 
-loc_495B7D:                             ; CODE XREF: sub_494C90+ED4↑j
+loc_495B7D:                             ; CODE XREF: QGNet_HandleMessage+ED4↑j
                 mov     ebp, [ebp+8]
                 test    ebp, ebp
                 jnz     short loc_495B59
                 jmp     loc_495FAC
 ; ---------------------------------------------------------------------------
 
-loc_495B89:                             ; CODE XREF: sub_494C90+7F↑j
+loc_495B89:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                                         ; DATA XREF: .text:jpt_494D0F↓o
                 mov     edi, [esp+348h+arg_8] ; jumptable 00494D0F case 20
                 mov     ecx, [esp+348h+pExceptionObject]
@@ -234936,7 +234977,7 @@ loc_495B89:                             ; CODE XREF: sub_494C90+7F↑j
                 jmp     loc_495FAC
 ; ---------------------------------------------------------------------------
 
-loc_495C4D:                             ; CODE XREF: sub_494C90+7F↑j
+loc_495C4D:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                                         ; DATA XREF: .text:jpt_494D0F↓o
                 mov     esi, [esp+348h+arg_8] ; jumptable 00494D0F case 21
                 mov     ecx, [esp+348h+pExceptionObject]
@@ -234979,10 +235020,10 @@ loc_495C4D:                             ; CODE XREF: sub_494C90+7F↑j
                 jmp     short loc_495CE8
 ; ---------------------------------------------------------------------------
 
-loc_495CE6:                             ; CODE XREF: sub_494C90+1012↑j
+loc_495CE6:                             ; CODE XREF: QGNet_HandleMessage+1012↑j
                 xor     eax, eax
 
-loc_495CE8:                             ; CODE XREF: sub_494C90+1054↑j
+loc_495CE8:                             ; CODE XREF: QGNet_HandleMessage+1054↑j
                 mov     ecx, g_resMgr
                 add     ecx, 4
                 mov     edx, [ecx+8]
@@ -234996,14 +235037,14 @@ loc_495CE8:                             ; CODE XREF: sub_494C90+1054↑j
                 jmp     loc_495FAC
 ; ---------------------------------------------------------------------------
 
-loc_495D0C:                             ; CODE XREF: sub_494C90+1066↑j
+loc_495D0C:                             ; CODE XREF: QGNet_HandleMessage+1066↑j
                 mov     [ecx+8], eax
                 mov     [ecx+4], eax
                 mov     [eax+0Ch], ecx
                 jmp     loc_495FAC
 ; ---------------------------------------------------------------------------
 
-loc_495D1A:                             ; CODE XREF: sub_494C90+7F↑j
+loc_495D1A:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                                         ; DATA XREF: .text:jpt_494D0F↓o
                 mov     eax, [ebp+28h]  ; jumptable 00494D0F case 22
                 test    eax, eax
@@ -235034,7 +235075,7 @@ loc_495D1A:                             ; CODE XREF: sub_494C90+7F↑j
                 jmp     loc_495FAC
 ; ---------------------------------------------------------------------------
 
-loc_495D8E:                             ; CODE XREF: sub_494C90+7F↑j
+loc_495D8E:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                                         ; DATA XREF: .text:jpt_494D0F↓o
                 mov     ecx, [ebp+51Ch] ; jumptable 00494D0F case 23
                 test    ecx, ecx
@@ -235043,12 +235084,12 @@ loc_495D8E:                             ; CODE XREF: sub_494C90+7F↑j
                 push    1
                 call    dword ptr [edx]
 
-loc_495D9E:                             ; CODE XREF: sub_494C90+1106↑j
+loc_495D9E:                             ; CODE XREF: QGNet_HandleMessage+1106↑j
                 mov     dword ptr [ebp+51Ch], 0
                 jmp     loc_495FAC
 ; ---------------------------------------------------------------------------
 
-loc_495DAD:                             ; CODE XREF: sub_494C90+7F↑j
+loc_495DAD:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                                         ; DATA XREF: .text:jpt_494D0F↓o
                 mov     edi, [esp+348h+arg_8] ; jumptable 00494D0F case 24
                 mov     ecx, [esi+18h]
@@ -235090,7 +235131,7 @@ loc_495DAD:                             ; CODE XREF: sub_494C90+7F↑j
                 jmp     loc_495FAC
 ; ---------------------------------------------------------------------------
 
-loc_495E42:                             ; CODE XREF: sub_494C90+7F↑j
+loc_495E42:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                                         ; DATA XREF: .text:jpt_494D0F↓o
                 mov     edi, [esp+348h+arg_8] ; jumptable 00494D0F case 25
                 mov     ecx, [esi+18h]
@@ -235148,7 +235189,7 @@ loc_495E42:                             ; CODE XREF: sub_494C90+7F↑j
                 jmp     loc_495FAC
 ; ---------------------------------------------------------------------------
 
-loc_495F14:                             ; CODE XREF: sub_494C90+7F↑j
+loc_495F14:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                                         ; DATA XREF: .text:jpt_494D0F↓o
                 mov     eax, [esp+348h+arg_8] ; jumptable 00494D0F case 26
                 movsx   ecx, word ptr [eax+6]
@@ -235160,7 +235201,7 @@ loc_495F14:                             ; CODE XREF: sub_494C90+7F↑j
                 jmp     short loc_495FAC
 ; ---------------------------------------------------------------------------
 
-loc_495F32:                             ; CODE XREF: sub_494C90+7F↑j
+loc_495F32:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                                         ; DATA XREF: .text:jpt_494D0F↓o
                 mov     eax, [esp+348h+arg_0] ; jumptable 00494D0F case 27
                 mov     ecx, [esi+20h]
@@ -235171,7 +235212,7 @@ loc_495F32:                             ; CODE XREF: sub_494C90+7F↑j
                 jmp     short loc_495FAC
 ; ---------------------------------------------------------------------------
 
-loc_495F49:                             ; CODE XREF: sub_494C90+7F↑j
+loc_495F49:                             ; CODE XREF: QGNet_HandleMessage+7F↑j
                                         ; DATA XREF: .text:jpt_494D0F↓o
                 mov     ecx, g_game     ; jumptable 00494D0F case 28
                 lea     eax, [esp+348h+var_318]
@@ -235193,14 +235234,14 @@ loc_495F49:                             ; CODE XREF: sub_494C90+7F↑j
                 jz      short def_494D0F ; jumptable 00494D0F default case
                 mov     [esi+60h], eax
 
-def_494D0F:                             ; CODE XREF: sub_494C90+79↑j
-                                        ; sub_494C90+12F4↑j
+def_494D0F:                             ; CODE XREF: QGNet_HandleMessage+79↑j
+                                        ; QGNet_HandleMessage+12F4↑j
                 mov     esi, [esi+38h]  ; jumptable 00494D0F default case
                 test    esi, esi
                 jz      short loc_495FAC
                 mov     ebp, [esp+348h+arg_0]
 
-loc_495F97:                             ; CODE XREF: sub_494C90+131A↓j
+loc_495F97:                             ; CODE XREF: QGNet_HandleMessage+131A↓j
                 mov     eax, [esi]
                 push    edi
                 push    ebx
@@ -235213,8 +235254,8 @@ loc_495F97:                             ; CODE XREF: sub_494C90+131A↓j
                 test    esi, esi
                 jnz     short loc_495F97
 
-loc_495FAC:                             ; CODE XREF: sub_494C90+62↑j
-                                        ; sub_494C90+A0↑j ...
+loc_495FAC:                             ; CODE XREF: QGNet_HandleMessage+62↑j
+                                        ; QGNet_HandleMessage+A0↑j ...
                 mov     ecx, [esp+348h+var_C]
                 pop     edi
                 pop     esi
@@ -235224,11 +235265,11 @@ loc_495FAC:                             ; CODE XREF: sub_494C90+62↑j
                 add     esp, 338h
                 retn    0Ch
 ; } // starts at 494C90
-sub_494C90      endp
+QGNet_HandleMessage endp
 
 ; ---------------------------------------------------------------------------
                 align 4
-jpt_494D0F      dd offset loc_494D16    ; DATA XREF: sub_494C90+7F↑r
+jpt_494D0F      dd offset loc_494D16    ; DATA XREF: QGNet_HandleMessage+7F↑r
                 dd offset loc_494D35    ; jump table for switch statement
                 dd offset loc_494D4E
                 dd offset loc_494D77
@@ -235262,8 +235303,8 @@ jpt_494D0F      dd offset loc_494D16    ; DATA XREF: sub_494C90+7F↑r
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_496040      proc near               ; CODE XREF: sub_494C90+BDB↑p
-                                        ; sub_494C90+DA7↑p ...
+sub_496040      proc near               ; CODE XREF: QGNet_HandleMessage+BDB↑p
+                                        ; QGNet_HandleMessage+DA7↑p ...
 
 var_4           = dword ptr -4
 arg_0           = dword ptr  4
@@ -235310,7 +235351,7 @@ arg_8           = word ptr  0Ch
                 push    0Ch
                 push    1
                 mov     [esp+20h+var_4], ax
-                call    sub_494B20
+                call    QGNet_SendMessage
                 add     esp, 0Ch
                 retn    0Ch
 sub_496070      endp
@@ -235378,7 +235419,7 @@ loc_4960DF:                             ; CODE XREF: sub_4960B0+1F↑j
                 push    0Dh
                 push    1
                 mov     [esp+3Ch+var_2], dx
-                call    sub_494B20
+                call    QGNet_SendMessage
                 pop     edi
                 pop     esi
                 pop     ebx
@@ -235453,7 +235494,7 @@ loc_49615F:                             ; CODE XREF: sub_496130+1F↑j
                 push    0Eh
                 push    1
                 mov     [esp+40h+var_4], ax
-                call    sub_494B20
+                call    QGNet_SendMessage
                 pop     edi
                 pop     esi
                 pop     ebx
@@ -235497,7 +235538,7 @@ arg_10          = word ptr  14h
                 push    0Fh
                 push    1
                 mov     [esp+24h+var_4], ax
-                call    sub_494B20
+                call    QGNet_SendMessage
                 add     esp, 10h
                 retn    14h
 sub_4961B0      endp
@@ -235580,7 +235621,7 @@ arg_28          = word ptr  2Ch
                 push    1
                 mov     ecx, esi
                 mov     [esp+54h+var_10], ax
-                call    sub_494B20
+                call    QGNet_SendMessage
                 mov     ecx, [esp+40h+var_C]
                 pop     esi
                 mov     large fs:0, ecx
@@ -235631,7 +235672,7 @@ arg_14          = word ptr  18h
                 push    11h
                 push    1
                 mov     [esp+24h+var_2], dx
-                call    sub_494B20
+                call    QGNet_SendMessage
                 add     esp, 10h
                 retn    18h
 sub_4962D0      endp
@@ -235692,7 +235733,7 @@ arg_8           = dword ptr  0Ch
                 push    1
                 mov     ecx, esi
                 mov     [esp+48h+var_10], dx
-                call    sub_494B20
+                call    QGNet_SendMessage
                 mov     ecx, [esp+34h+var_C]
                 pop     esi
                 mov     large fs:0, ecx
@@ -235706,9 +235747,9 @@ sub_496330      endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; Post(objectId, cmd, size, data*) on g_stateLog (g_stateLog): allocates a record {short room(g_app+0xBC)->+8; short obj; short cmd; short len; data[]} and queues it
+; Post(objectId, cmd, size, data*) on g_net: allocates a network message {short room(g_app+0xBC)->+8; short obj; short cmd; short len; data[]} and sends it to the other players (Sierra Network multiplayer)
 
-QGStateLog_Post proc near               ; CODE XREF: sub_420730+31↑p
+QGNet_Post      proc near               ; CODE XREF: sub_420730+31↑p
                                         ; sub_420770+1B↑p ...
 
 arg_0           = word ptr  4
@@ -235735,10 +235776,10 @@ arg_C           = dword ptr  10h
                 jmp     short loc_4963EF
 ; ---------------------------------------------------------------------------
 
-loc_4963EC:                             ; CODE XREF: QGStateLog_Post+25↑j
+loc_4963EC:                             ; CODE XREF: QGNet_Post+25↑j
                 or      eax, 0FFFFFFFFh
 
-loc_4963EF:                             ; CODE XREF: QGStateLog_Post+2A↑j
+loc_4963EF:                             ; CODE XREF: QGNet_Post+2A↑j
                 mov     cx, [esp+10h+arg_0]
                 mov     dx, [esp+10h+arg_4]
                 mov     [esi+4], ax
@@ -235751,21 +235792,21 @@ loc_4963EF:                             ; CODE XREF: QGStateLog_Post+2A↑j
                 mov     ecx, [esp+10h+arg_C]
                 sub     ecx, eax
 
-loc_496416:                             ; CODE XREF: QGStateLog_Post+5D↓j
+loc_496416:                             ; CODE XREF: QGNet_Post+5D↓j
                 mov     dl, [ecx+eax]
                 mov     [eax], dl
                 inc     eax
                 dec     edi
                 jnz     short loc_496416
 
-loc_49641F:                             ; CODE XREF: QGStateLog_Post+4E↑j
+loc_49641F:                             ; CODE XREF: QGNet_Post+4E↑j
                 push    ebp
                 push    esi
                 push    1
                 push    13h
                 push    1
                 mov     ecx, ebx
-                call    sub_494B20
+                call    QGNet_SendMessage
                 push    esi
                 call    operator_delete ; Frees ptr-0x20 via Heap_Free
                 add     esp, 4
@@ -235774,7 +235815,7 @@ loc_49641F:                             ; CODE XREF: QGStateLog_Post+4E↑j
                 pop     ebp
                 pop     ebx
                 retn    10h
-QGStateLog_Post endp
+QGNet_Post      endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -235782,7 +235823,7 @@ QGStateLog_Post endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_496440      proc near               ; CODE XREF: sub_494C90+135↑p
+sub_496440      proc near               ; CODE XREF: QGNet_HandleMessage+135↑p
                                         ; .text:004BC9AD↓p
 
 var_E8          = dword ptr -0E8h
@@ -235978,7 +236019,7 @@ arg_4           = dword ptr  8
                 push    3
                 push    edx
                 mov     ecx, esi
-                call    sub_494B20
+                call    QGNet_SendMessage
                 pop     edi
                 pop     esi
                 pop     ebx
@@ -236014,7 +236055,7 @@ arg_4           = dword ptr  8
                 push    eax
                 push    4
                 push    edx
-                call    sub_494B20
+                call    QGNet_SendMessage
                 add     esp, 0Ch
                 retn    8
 sub_496610      endp
@@ -236048,7 +236089,7 @@ arg_0           = dword ptr  4
                 push    1
                 push    0
                 push    edi
-                call    sub_494B20
+                call    QGNet_SendMessage
 
 loc_496689:                             ; CODE XREF: sub_496650+10↑j
                 pop     edi
@@ -236126,7 +236167,7 @@ arg_0           = dword ptr  4
                 push    18h
                 push    0FFFFFFFDh
                 mov     [esp+58h+var_10], si
-                call    sub_494B20
+                call    QGNet_SendMessage
                 mov     ecx, [esp+44h+var_C]
                 pop     edi
                 mov     large fs:0, ecx
@@ -236214,7 +236255,7 @@ arg_4           = dword ptr  8
                 push    0FFFFFFFDh
                 mov     ecx, edi
                 mov     [esp+5Ch+var_10], dx
-                call    sub_494B20
+                call    QGNet_SendMessage
                 mov     ecx, [esp+48h+var_C]
                 pop     edi
                 mov     large fs:0, ecx
@@ -236230,7 +236271,7 @@ sub_496740      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_496810      proc near               ; CODE XREF: QGHeroChar_UseSkillAndLog+1E↓p
+sub_496810      proc near               ; CODE XREF: QGHeroChar_UseSkillNet+1E↓p
 
 var_8           = byte ptr -8
 var_4           = word ptr -4
@@ -236250,7 +236291,7 @@ var_2           = word ptr -2
                 push    1Ch
                 push    0
                 mov     [esp+1Ch+var_2], ax
-                call    sub_494B20
+                call    QGNet_SendMessage
                 add     esp, 8
                 retn
 sub_496810      endp
@@ -236364,7 +236405,7 @@ loc_4968D1:                             ; CODE XREF: sub_496850+7D↑j
                 mov     edi, eax
 
 loc_496967:                             ; CODE XREF: sub_496850+105↑j
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 mov     ebp, [edi]
                 push    0
                 push    0
@@ -237633,12 +237674,12 @@ arg_0           = dword ptr  4
                 push    eax
                 mov     ecx, [eax]
                 call    dword ptr [ecx+8]
-                mov     edx, g_stateLog
+                mov     edx, g_net
                 mov     eax, [edx+4]
                 push    eax
                 mov     ecx, [eax]
                 call    dword ptr [ecx+8]
-                mov     edx, g_stateLog
+                mov     edx, g_net
                 add     edx, 4
                 push    edx             ; ppv
                 push    offset riid     ; riid
@@ -237807,7 +237848,7 @@ loc_497AE0:                             ; CODE XREF: sub_4978B0+157↑j
 
 loc_497AE8:                             ; CODE XREF: sub_4978B0+14C↑j
                                         ; sub_4978B0+22E↑j
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 push    ebp
                 push    ebx
                 mov     eax, [eax+4]
@@ -237850,7 +237891,7 @@ loc_497B2E:                             ; CODE XREF: sub_4978B0+26F↑j
                 mov     [esp+94h+var_40], ecx
                 mov     ecx, ds:dword_50E084
                 mov     [esp+94h+var_3C], eax
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 add     edx, 0B0h
                 mov     [esp+94h+var_5C], 50h ; 'P'
                 mov     [esp+94h+var_58], 40h ; '@'
@@ -237863,7 +237904,7 @@ loc_497B2E:                             ; CODE XREF: sub_4978B0+26F↑j
                 push    eax
                 call    dword ptr [ecx+60h]
                 xor     eax, eax
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 mov     [esp+90h+var_6C], eax
                 mov     [esp+90h+var_6C], 10h
                 mov     [esp+90h+var_68], eax
@@ -237885,23 +237926,23 @@ loc_497B2E:                             ; CODE XREF: sub_4978B0+26F↑j
                 push    ecx
                 push    eax
                 call    dword ptr [edx+18h]
-                mov     edx, g_stateLog
+                mov     edx, g_net
                 mov     eax, [esp+90h+var_74]
                 mov     edi, 1
                 push    84h
                 mov     [edx+1Ch], eax
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 push    offset g_heap_QGPage
                 mov     [ecx+20h], edi
                 mov     edx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     ecx, [esp+98h+var_74]
                 mov     eax, [edx+144h]
                 mov     [eax+4D8h], ecx
-                mov     edx, g_stateLog
+                mov     edx, g_net
                 mov     [edx+8], edi
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 mov     [eax+0Ch], ebp
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 mov     [ecx+40h], edi
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
                 add     esp, 8
@@ -237932,7 +237973,7 @@ loc_497C5A:                             ; CODE XREF: sub_4978B0+3A6↑j
 loc_497C83:                             ; CODE XREF: sub_4978B0+28↑j
                 cmp     eax, [esi+44h]
                 jnz     short loc_497CDB
-                mov     edx, g_stateLog
+                mov     edx, g_net
                 push    1
                 push    1F4h
                 push    0
@@ -237940,11 +237981,11 @@ loc_497C83:                             ; CODE XREF: sub_4978B0+28↑j
                 push    0
                 mov     ecx, [eax+1Ch]
                 mov     byte ptr [ecx+4Ah], 0
-                mov     edx, g_stateLog
+                mov     edx, g_net
                 mov     ecx, [edx+5Ch]
                 mov     eax, [ecx]
                 call    dword ptr [eax+48h]
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 mov     dword ptr [ecx+5Ch], 0
                 mov     ecx, g_talkMgr
                 call    sub_4735F0
@@ -238153,12 +238194,12 @@ loc_497E16:                             ; CODE XREF: sub_4978B0+4CC↑j
                 mov     edx, [eax]
                 push    eax
                 call    dword ptr [edx]
-                mov     edx, g_stateLog
+                mov     edx, g_net
                 mov     eax, [edx+4]
                 push    eax
                 mov     ecx, [eax]
                 call    dword ptr [ecx+8]
-                mov     edx, g_stateLog
+                mov     edx, g_net
                 add     edx, 4
                 push    edx             ; ppv
                 push    offset riid     ; riid
@@ -238204,7 +238245,7 @@ loc_497E16:                             ; CODE XREF: sub_4978B0+4CC↑j
                 push    edi
                 push    eax
                 call    dword ptr [ecx+38h]
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 push    0
                 push    ebx
                 mov     eax, [eax+4]
@@ -238216,7 +238257,7 @@ loc_497E16:                             ; CODE XREF: sub_4978B0+4CC↑j
                 add     esp, 4
                 push    edi
                 call    operator_delete ; Frees ptr-0x20 via Heap_Free
-                mov     edx, g_stateLog
+                mov     edx, g_net
                 add     esp, 4
                 mov     eax, [edx+4]
                 lea     edx, [esp+90h+var_80]
@@ -238229,7 +238270,7 @@ loc_497E16:                             ; CODE XREF: sub_4978B0+4CC↑j
                 mov     eax, [esp+90h+var_80]
                 push    eax
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 mov     edi, eax
                 add     esp, 4
                 mov     eax, [ecx+4]
@@ -238782,7 +238823,7 @@ loc_4983E4:                             ; CODE XREF: sub_498350+90↑j
                 mov     edi, eax
 
 loc_49847A:                             ; CODE XREF: sub_498350+118↑j
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 mov     ebp, [edi]
                 push    0
                 push    0
@@ -240299,12 +240340,12 @@ loc_4995D8:                             ; CODE XREF: sub_4994C0+113↑j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     eax, [ecx]
                 call    dword ptr [eax+4]
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 mov     eax, [ecx+4]
                 push    eax
                 mov     edx, [eax]
                 call    dword ptr [edx+8]
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 add     eax, 4
                 push    eax             ; ppv
                 push    offset riid     ; riid
@@ -240545,7 +240586,7 @@ loc_4998D9:                             ; CODE XREF: sub_4994C0+2FA↑j
 
 loc_4998E1:                             ; CODE XREF: sub_4994C0+25F↑j
                                         ; sub_4994C0+2ED↑j ...
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 push    0
                 push    edi
                 mov     eax, [eax+4]
@@ -240572,7 +240613,7 @@ loc_4998E1:                             ; CODE XREF: sub_4994C0+25F↑j
                 mov     [esp+0D4h+var_44], eax
                 mov     eax, ds:dword_50E084
                 mov     [esp+0D4h+var_40], ecx
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 mov     [esp+0D4h+var_5C], 50h ; 'P'
                 mov     [esp+0D4h+var_3C], edx
                 mov     [esp+0D4h+var_38], eax
@@ -241088,7 +241129,7 @@ loc_499EDC:                             ; CODE XREF: sub_499E70+61↑j
                 mov     [esp+88h+var_48], eax
 
 loc_499EFA:                             ; CODE XREF: sub_499E70+6A↑j
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 mov     ebx, 1
                 push    ebx
                 mov     eax, [ecx+4]
@@ -241107,7 +241148,7 @@ loc_499EFA:                             ; CODE XREF: sub_499E70+6A↑j
                 mov     [esp+8Ch+var_64], eax
                 mov     [esp+8Ch+var_60], edx
                 mov     [esp+8Ch+var_60], eax
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 push    edi
                 push    edi
                 lea     edx, [esp+94h+var_6C]
@@ -241120,32 +241161,32 @@ loc_499EFA:                             ; CODE XREF: sub_499E70+6A↑j
                 push    edx
                 push    eax
                 call    dword ptr [ecx+18h]
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 mov     ecx, [esp+88h+arg_0]
                 push    10h
                 push    edi
                 mov     [eax+1Ch], ecx
-                mov     edx, g_stateLog
+                mov     edx, g_net
                 push    offset sub_499440
                 mov     [edx+20h], ebx
                 mov     eax, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     edx, [esp+94h+arg_0]
                 mov     ecx, [eax+144h]
                 mov     [ecx+4D8h], edx
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 lea     edx, [esp+94h+var_54]
                 mov     eax, [eax+4]
                 push    edx
                 push    eax
                 mov     ecx, [eax]
                 call    dword ptr [ecx+30h]
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 push    80h
                 push    offset g_heap_QGPage
                 mov     [eax+8], ebx
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 mov     [ecx+0Ch], edi
-                mov     edx, g_stateLog
+                mov     edx, g_net
                 mov     [edx+40h], edi
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
                 add     esp, 8
@@ -241176,7 +241217,7 @@ loc_499FEF:                             ; CODE XREF: sub_499E70+17B↑j
 loc_49A018:                             ; CODE XREF: sub_499E70+33↑j
                 cmp     ebp, [esi+44h]
                 jnz     short loc_49A06D
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 push    1
                 push    1F4h
                 push    0
@@ -241184,11 +241225,11 @@ loc_49A018:                             ; CODE XREF: sub_499E70+33↑j
                 push    0
                 mov     edx, [ecx+1Ch]
                 mov     byte ptr [edx+4Ah], 0
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 mov     ecx, [eax+5Ch]
                 mov     edx, [ecx]
                 call    dword ptr [edx+48h]
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 mov     dword ptr [eax+5Ch], 0
                 mov     ecx, g_talkMgr
                 call    sub_4735F0
@@ -241551,12 +241592,12 @@ loc_49A31E:                             ; CODE XREF: sub_499E70+4B8↓j
                 mov     ecx, esi
                 push    eax
                 call    ebx
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 mov     eax, [ecx+4]
                 push    eax
                 mov     edx, [eax]
                 call    dword ptr [edx+8]
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 add     eax, 4
                 push    eax             ; ppv
                 push    offset riid     ; riid
@@ -241617,7 +241658,7 @@ loc_49A31E:                             ; CODE XREF: sub_499E70+4B8↓j
                 push    edi
                 push    eax
                 call    dword ptr [ecx+38h]
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 push    0
                 push    ebp
                 mov     eax, [eax+4]
@@ -241629,7 +241670,7 @@ loc_49A31E:                             ; CODE XREF: sub_499E70+4B8↓j
                 add     esp, 4
                 push    edi
                 call    operator_delete ; Frees ptr-0x20 via Heap_Free
-                mov     edx, g_stateLog
+                mov     edx, g_net
                 add     esp, 4
                 mov     eax, [edx+4]
                 lea     edx, [esp+88h+arg_0]
@@ -241642,7 +241683,7 @@ loc_49A31E:                             ; CODE XREF: sub_499E70+4B8↓j
                 mov     eax, [esp+88h+arg_0]
                 push    eax
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 mov     edi, eax
                 add     esp, 4
                 mov     eax, [ecx+4]
@@ -241822,11 +241863,11 @@ var_4           = dword ptr -4
                 call    sub_4672E0
                 mov     dword ptr [esi], offset off_50E158
                 mov     dword ptr [esi+10h], offset off_50E150
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 push    28h ; '('
                 mov     [esp+54h+var_4], edi
                 mov     dword ptr [eax+44h], 1
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 mov     [ecx+58h], esi
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -241841,7 +241882,7 @@ var_4           = dword ptr -4
                 mov     edi, eax
 
 loc_49A61C:                             ; CODE XREF: sub_49A5A0+6A↑j
-                mov     edx, g_stateLog
+                mov     edx, g_net
                 mov     ebp, [edi]
                 push    0
                 push    0
@@ -242274,23 +242315,23 @@ var_4           = dword ptr -4
                 mov     [esp+18h+var_10], esi
                 mov     dword ptr [esi], offset off_50E158
                 mov     dword ptr [esi+10h], offset off_50E150
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 xor     ebx, ebx
                 push    1
                 push    1F4h
                 mov     [eax+44h], ebx
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 push    ebx
                 push    ebx
                 mov     edx, [ecx+5Ch]
                 mov     [esp+28h+var_4], ebx
                 mov     eax, [edx+1Ch]
                 mov     [eax+4Ah], bl
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 mov     ecx, [ecx+5Ch]
                 mov     edx, [ecx]
                 call    dword ptr [edx+48h]
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 mov     ecx, esi
                 mov     [esp+18h+var_4], 0FFFFFFFFh
                 mov     [eax+5Ch], ebx
@@ -242595,7 +242636,7 @@ sub_49AE00      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_49AE70      proc near               ; CODE XREF: sub_494C90+FD↑p
+sub_49AE70      proc near               ; CODE XREF: QGNet_HandleMessage+FD↑p
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -242748,7 +242789,7 @@ loc_49B001:                             ; CODE XREF: sub_49AFD0+12↑j
                 add     esi, 10h
                 dec     ebx
                 jnz     short loc_49AFDD
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 mov     eax, [ecx+2Ch]
                 test    eax, eax
                 jz      short loc_49B033
@@ -242864,14 +242905,14 @@ arg_0           = dword ptr  4
                 mov     ecx, g_talkMgr
                 push    0
                 call    sub_4CEBF0
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 lea     eax, [esp+4+arg_0]
                 push    4
                 push    eax
                 push    1
                 push    6
                 push    0
-                call    sub_494B20
+                call    QGNet_SendMessage
                 pop     esi
                 retn    4
 ; ---------------------------------------------------------------------------
@@ -242882,7 +242923,7 @@ loc_49B0F1:                             ; CODE XREF: sub_49B0B0+A↑j
                 mov     ecx, g_talkMgr
                 push    esi
                 call    sub_473650
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 call    sub_494320
                 pop     esi
                 retn    4
@@ -242895,7 +242936,7 @@ loc_49B111:                             ; CODE XREF: sub_49B0B0+44↑j
                 push    0
                 add     ecx, 0B0h
                 push    ecx
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 call    sub_4965B0
                 mov     ecx, [esi+4Ch]
                 push    offset dword_5630F8
@@ -242953,12 +242994,12 @@ var_4           = dword ptr -4
                 call    sub_4672E0
                 mov     dword ptr [esi], offset off_50E180
                 mov     dword ptr [esi+10h], offset off_50E17C
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 push    58h ; 'X'
                 push    offset g_heap_QGGraphic
                 mov     [esp+58h+var_4], ebx
                 mov     dword ptr [eax+48h], 1
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 mov     [ecx+58h], esi
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
                 add     esp, 8
@@ -243334,23 +243375,23 @@ var_4           = dword ptr -4
                 mov     [esp+18h+var_10], esi
                 mov     dword ptr [esi], offset off_50E180
                 mov     dword ptr [esi+10h], offset off_50E17C
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 xor     ebx, ebx
                 push    1
                 push    1F4h
                 mov     [eax+48h], ebx
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 push    ebx
                 push    ebx
                 mov     edx, [ecx+5Ch]
                 mov     [esp+28h+var_4], ebx
                 mov     eax, [edx+1Ch]
                 mov     [eax+4Ah], bl
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 mov     ecx, [ecx+5Ch]
                 mov     edx, [ecx]
                 call    dword ptr [edx+48h]
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 mov     ecx, esi
                 mov     [esp+18h+var_4], 0FFFFFFFFh
                 mov     [eax+5Ch], ebx
@@ -243648,7 +243689,7 @@ sub_49B8F0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_49B950      proc near               ; CODE XREF: sub_494C90+11D↑p
+sub_49B950      proc near               ; CODE XREF: QGNet_HandleMessage+11D↑p
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -243878,7 +243919,7 @@ arg_0           = dword ptr  4
                 mov     ecx, g_talkMgr
                 push    esi
                 call    sub_473650
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 call    sub_494320
                 pop     esi
                 retn    4
@@ -243888,7 +243929,7 @@ loc_49BB87:                             ; CODE XREF: sub_49BB60+A↑j
                 cmp     eax, [esi+44h]
                 jnz     short loc_49BBB6
                 mov     eax, [esi+48h]
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 add     eax, 0B0h
                 push    0
                 push    eax
@@ -244159,7 +244200,7 @@ sub_49BE20      proc near               ; CODE XREF: sub_4D2B50+36↓p
                 mov     dword ptr [eax+8], 0
                 mov     dword ptr [eax+0Ch], 0
                 mov     dword ptr [eax], offset off_50E1D0
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 add     ecx, 34h ; '4'
                 mov     edx, [ecx+8]
                 test    edx, edx
@@ -244250,8 +244291,8 @@ sub_49BE90      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_49BEF0      proc near               ; CODE XREF: sub_494C90+1E0↑p
-                                        ; sub_494C90+20A↑p
+sub_49BEF0      proc near               ; CODE XREF: QGNet_HandleMessage+1E0↑p
+                                        ; QGNet_HandleMessage+20A↑p
 
 var_40          = dword ptr -40h
 var_3C          = dword ptr -3Ch
@@ -244503,7 +244544,7 @@ arg_0           = dword ptr  4
                 push    ecx
                 mov     ecx, g_talkMgr
                 call    sub_473650
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 mov     edx, [ecx+1Ch]
                 push    edx
                 call    sub_4946D0
@@ -244518,7 +244559,7 @@ sub_49C150      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_49C180      proc near               ; CODE XREF: sub_494C90+6C1↑p
+sub_49C180      proc near               ; CODE XREF: QGNet_HandleMessage+6C1↑p
 
 var_104         = dword ptr -104h
 var_100         = byte ptr -100h
@@ -247975,7 +248016,7 @@ var_4           = dword ptr -4
                 push    ebp
                 push    esi
                 mov     esi, ecx
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 xor     ebx, ebx
                 xor     eax, eax
                 push    edi
@@ -249764,7 +249805,7 @@ loc_49F37C:                             ; CODE XREF: QGRoom_dtor+BE↑j
 loc_49F381:                             ; CODE XREF: QGRoom_dtor+CA↑j
                 test    ecx, ecx
                 jz      short loc_49F39B
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 push    edx
                 mov     eax, [ecx]
                 call    dword ptr [eax]
@@ -250475,7 +250516,7 @@ loc_49F8F7:                             ; CODE XREF: QGRoom_Create+83↑j
                 mov     ebp, [edx]
                 cmp     ebp, 104h
                 jnz     short loc_49F938
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 mov     ebp, [eax+24h]
                 add     ebp, 104h
 
@@ -250502,14 +250543,14 @@ loc_49F938:                             ; CODE XREF: QGRoom_Create+B8↑j
                 lea     eax, [esi+0Ch]
                 push    eax
                 call    dword ptr [edx+10h]
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 push    ebx
                 push    esi
                 push    1
                 xor     ebx, ebx
                 push    9
                 push    ebx
-                call    sub_494B20
+                call    QGNet_SendMessage
                 push    esi
                 call    operator_delete ; Frees ptr-0x20 via Heap_Free
                 add     esp, 4
@@ -250815,8 +250856,8 @@ loc_49FBD7:                             ; CODE XREF: sub_49C550+3675↑j
 
 ; void __thiscall Concurrency::details::_AutoDeleter<Concurrency::details::_TaskProcHandle>::~_AutoDeleter<Concurrency::details::_TaskProcHandle>(void *)
 ??1?$_AutoDeleter@U_TaskProcHandle@details@Concurrency@@@details@Concurrency@@QAE@XZ proc near
-                                        ; CODE XREF: sub_474750+89371↓j
-                                        ; sub_474750+8937C↓j ...
+                                        ; CODE XREF: QGInventory_ctor+89371↓j
+                                        ; QGInventory_ctor+8937C↓j ...
                 mov     ecx, [ecx]
                 test    ecx, ecx
                 jz      short locret_49FBFC
@@ -265617,7 +265658,7 @@ arg_C           = dword ptr  10h
                 mov     [esi+4ECh], ebx
                 mov     [esi+4F0h], ebx
                 mov     [esi+55Ch], ebx
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 add     eax, 28h ; '('
                 mov     ecx, [eax+8]
                 cmp     ecx, ebx
@@ -267968,8 +268009,8 @@ loc_4AD02E:                             ; CODE XREF: sub_4ACFE0+34↑j
                 push    4
                 push    100h
                 push    ecx
-                mov     ecx, g_stateLog
-                call    QGStateLog_Post
+                mov     ecx, g_net
+                call    QGNet_Post
 
 loc_4AD05B:                             ; CODE XREF: sub_4ACFE0+38↑j
                                         ; sub_4ACFE0+50↑j
@@ -268001,8 +268042,8 @@ var_4           = dword ptr -4
                 push    4
                 push    100h
                 push    ecx
-                mov     ecx, g_stateLog
-                call    QGStateLog_Post
+                mov     ecx, g_net
+                call    QGNet_Post
 
 loc_4AD092:                             ; CODE XREF: sub_4AD060+B↑j
                 pop     ecx
@@ -272283,7 +272324,7 @@ arg_0           = dword ptr  4
                 test    ebx, ebx
                 jz      short loc_4B021B
                 lea     eax, [esi-10h]
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 neg     eax
                 sbb     eax, eax
                 push    edi
@@ -272852,7 +272893,7 @@ sub_4B06B0      endp
 
 
 sub_4B0720      proc near               ; CODE XREF: sub_474910+75↑p
-                                        ; sub_4749B0+1F↑p ...
+                                        ; QGInventory_SetSlot+1F↑p ...
 
 var_C           = byte ptr -0Ch
 
@@ -272902,8 +272943,8 @@ loc_4B0768:                             ; CODE XREF: sub_4B0720+41↑j
                 push    0Ah
                 push    101h
                 push    ecx
-                mov     ecx, g_stateLog
-                call    QGStateLog_Post
+                mov     ecx, g_net
+                call    QGNet_Post
 
 loc_4B0793:                             ; CODE XREF: sub_4B0720+56↑j
                 pop     edi
@@ -275045,7 +275086,7 @@ loc_4B1C22:                             ; CODE XREF: sub_4B1A00+21A↑j
                 push    3FB99999h
                 push    9999999Ah
                 mov     ecx, eax
-                call    sub_449100
+                call    QGWorldObj7_ctor
                 jmp     short loc_4B1C95
 ; ---------------------------------------------------------------------------
 
@@ -275091,7 +275132,7 @@ loc_4B1C95:                             ; CODE XREF: sub_4B1A00+291↑j
                 push    3FB99999h
                 push    9999999Ah
                 mov     ecx, eax
-                call    sub_449100
+                call    QGWorldObj7_ctor
                 jmp     short loc_4B1D2E
 ; ---------------------------------------------------------------------------
 
@@ -282883,7 +282924,7 @@ loc_4B6E03:                             ; CODE XREF: sub_4B6B20+33A↓j
                 jz      short loc_4B6E93
 
 loc_4B6E2A:                             ; CODE XREF: sub_4B6B20+2EC↑j
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 mov     eax, [ecx+8]
                 test    eax, eax
                 jnz     short loc_4B6E58
@@ -293990,7 +294031,7 @@ sub_4BC360      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4BC450      proc near               ; CODE XREF: sub_494B20+121↑p
+sub_4BC450      proc near               ; CODE XREF: QGNet_SendMessage+121↑p
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -294678,7 +294719,7 @@ sub_4BC910      endp
 
 loc_4BC9A0:                             ; DATA XREF: QGSigs_Init+220↑o
                 mov     eax, [esp+4]
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 push    eax
                 push    0
                 call    sub_496440
@@ -302641,7 +302682,7 @@ QGSound_SetPosition endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; QGSound slot +0x48: (?) FadeTo(double, int, bool) -> sub_4BF8C0 which calls Play (sub_4BF840) and sub_4BF990. Most used sound slot: 66 uses / 13 DLLs
+; QGSound slot +0x48: (?) FadeTo(a, b, ms) (QGGame_StopMusic calls it with (0, 0, ms)) -> sub_4BF8C0 which calls Play (sub_4BF840) and sub_4BF990. Most used sound slot: 66 uses / 13 DLLs
 
 ; int __stdcall QGSound_FadeTo(double, int, int)
 QGSound_FadeTo  proc near               ; DATA XREF: .rdata:0050F4B0↓o
@@ -307072,7 +307113,7 @@ loc_4C366F:                             ; CODE XREF: sub_4C3620+10B↓j
 loc_4C3678:                             ; CODE XREF: sub_4C3620+3C↑j
                                         ; sub_4C3620+4D↑j
                 mov     ecx, [edx]
-                mov     esi, g_stateLog
+                mov     esi, g_net
                 test    ecx, ecx
                 jz      short loc_4C36B0
 
@@ -307380,7 +307421,7 @@ loc_4C393E:                             ; CODE XREF: QGHeroChar_UseSkill+2C6↓j
 
 loc_4C3942:                             ; CODE XREF: QGHeroChar_UseSkill+7D↑j
                                         ; QGHeroChar_UseSkill+2ED↓j ...
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 mov     eax, [ecx+8]
                 test    eax, eax
                 jz      loc_4C3A74
@@ -307537,9 +307578,9 @@ QGHeroChar_UseSkill endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; slot +0xC0: calls UseSkill(id), and if it returned true and g_stateLog+8 is set calls sub_496810 (9 uses)
+; slot +0xC0: calls UseSkill(id), and if it returned true and the network session is active (g_net+8) calls sub_496810 to tell the other players (9 uses)
 
-QGHeroChar_UseSkillAndLog proc near     ; DATA XREF: .rdata:0050A4E0↓o
+QGHeroChar_UseSkillNet proc near        ; DATA XREF: .rdata:0050A4E0↓o
 
 arg_0           = dword ptr  4
 
@@ -307549,21 +307590,21 @@ arg_0           = dword ptr  4
                 call    dword ptr [eax+98h]
                 test    eax, eax
                 jz      short loc_4C3B1B
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 mov     eax, [ecx+8]
                 test    eax, eax
                 jz      short loc_4C3B13
                 call    sub_496810
 
-loc_4C3B13:                             ; CODE XREF: QGHeroChar_UseSkillAndLog+1C↑j
+loc_4C3B13:                             ; CODE XREF: QGHeroChar_UseSkillNet+1C↑j
                 mov     eax, 1
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_4C3B1B:                             ; CODE XREF: QGHeroChar_UseSkillAndLog+F↑j
+loc_4C3B1B:                             ; CODE XREF: QGHeroChar_UseSkillNet+F↑j
                 xor     eax, eax
                 retn    4
-QGHeroChar_UseSkillAndLog endp
+QGHeroChar_UseSkillNet endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -310414,7 +310455,7 @@ loc_4C5375:                             ; CODE XREF: sub_4C5050+316↑j
 loc_4C5381:                             ; CODE XREF: sub_4C5050+23C↑j
                 cmp     ebx, 16h
                 jnz     short loc_4C5405
-                mov     edx, g_stateLog
+                mov     edx, g_net
                 mov     eax, [edx+8]
                 test    eax, eax
                 jz      short loc_4C53BD
@@ -311405,7 +311446,7 @@ arg_4           = dword ptr  0Ch
                 mov     ebp, esp
                 and     esp, 0FFFFFFF8h
                 sub     esp, 0Ch
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 push    ebx
                 push    esi
                 mov     esi, ecx
@@ -312529,7 +312570,7 @@ loc_4C689D:                             ; CODE XREF: sub_4C6080+7E2↑j
                 mov     ecx, g_game
 
 loc_4C68A3:                             ; CODE XREF: sub_4C6080+7F2↑j
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 mov     edx, [eax+8]
                 test    edx, edx
                 jnz     loc_4C6A49
@@ -314253,7 +314294,7 @@ loc_4C7CA9:                             ; CODE XREF: sub_4C7590+710↑j
                 mov     eax, [esp+134h+var_110]
                 test    eax, eax
                 jz      loc_4C7DA3
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 mov     eax, [ecx+8]
                 test    eax, eax
                 jnz     loc_4C7DA3
@@ -324910,7 +324951,7 @@ arg_0           = dword ptr  4
                 mov     esi, [esp+3Ch+arg_0]
                 cmp     esi, 3
                 jnz     short loc_4CE9C4
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 call    sub_493FA0
                 test    eax, eax
                 jnz     short loc_4CE99E
@@ -324946,7 +324987,7 @@ loc_4CE9C4:                             ; CODE XREF: sub_4CE8B0+BE↑j
                                         ; sub_4CE8B0+F6↑j
                 test    esi, esi
                 jnz     short loc_4CE9E7
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 push    esi
                 call    sub_493E90
                 mov     ecx, [esp+3Ch+var_C]
@@ -324960,7 +325001,7 @@ loc_4CE9C4:                             ; CODE XREF: sub_4CE8B0+BE↑j
 loc_4CE9E7:                             ; CODE XREF: sub_4CE8B0+116↑j
                 cmp     esi, 1
                 jnz     short loc_4CEA25
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 push    esi
                 call    sub_493F60
                 push    2BCh
@@ -324980,7 +325021,7 @@ loc_4CE9E7:                             ; CODE XREF: sub_4CE8B0+116↑j
 loc_4CEA25:                             ; CODE XREF: sub_4CE8B0+13A↑j
                 cmp     esi, 2
                 jnz     short loc_4CEA8F
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 push    0
                 call    sub_493F60
                 push    2BCh
@@ -325019,7 +325060,7 @@ loc_4CEA66:                             ; CODE XREF: sub_4CE8B0+173↑j
 loc_4CEA8F:                             ; CODE XREF: sub_4CE8B0+178↑j
                 cmp     esi, 4
                 jnz     short loc_4CEAE1
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 push    330h
                 push    offset g_heap_QGPage
                 mov     dword ptr [eax+40h], 1
@@ -325186,7 +325227,7 @@ arg_0           = dword ptr  4
                 mov     eax, [esp+14h+arg_0]
                 cmp     eax, esi
                 jnz     loc_4CECBF
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 cmp     [eax+8], esi
                 jz      short loc_4CEC7C
                 mov     ecx, [eax+24h]
@@ -325232,7 +325273,7 @@ loc_4CEC7C:                             ; CODE XREF: sub_4CEBF0+50↑j
 ; ---------------------------------------------------------------------------
 
 loc_4CECBF:                             ; CODE XREF: sub_4CEBF0+42↑j
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 push    1
                 call    sub_493E90
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
@@ -330331,7 +330372,7 @@ arg_0           = word ptr  4
 arg_4           = word ptr  8
 
                 sub     esp, 0Ch
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 push    esi
                 mov     esi, ecx
                 mov     dx, [esp+10h+arg_0]
@@ -330370,7 +330411,7 @@ arg_0           = word ptr  4
 arg_4           = word ptr  8
 
                 sub     esp, 14h
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 push    14h
                 mov     edx, [eax+1Ch]
                 mov     ax, [esp+18h+arg_4]
@@ -332559,7 +332600,7 @@ loc_4D39EC:                             ; CODE XREF: sub_4D36F0+2E6↑j
                 push    ecx
                 mov     ecx, esi
                 call    sub_4D53F0
-                mov     edx, g_stateLog
+                mov     edx, g_net
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     eax, [edx+1Ch]
                 mov     edx, [ecx+144h]
@@ -332602,7 +332643,7 @@ loc_4D39EC:                             ; CODE XREF: sub_4D36F0+2E6↑j
                 mov     ebx, esi
 
 loc_4D3ADA:                             ; CODE XREF: sub_4D36F0+449↓j
-                mov     edx, g_stateLog
+                mov     edx, g_net
                 mov     ecx, [edx+1Ch]
                 push    ecx
                 push    eax
@@ -332803,7 +332844,7 @@ loc_4D3D76:                             ; CODE XREF: sub_4D36F0+66E↑j
 
 loc_4D3D8A:                             ; CODE XREF: sub_4D36F0+659↑j
                                         ; sub_4D36F0+663↑j ...
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 mov     dx, [esi+2C4h]
                 mov     ecx, [eax+1Ch]
                 mov     eax, [esi+7Ch]
@@ -333732,7 +333773,7 @@ loc_4D46AD:                             ; CODE XREF: sub_4D4630+70↑j
                 jle     short loc_4D4743
 
 loc_4D46D0:                             ; CODE XREF: sub_4D4630+111↓j
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 mov     edx, [ecx+1Ch]
                 lea     ecx, [ebp-40h]
                 push    edx
@@ -333750,7 +333791,7 @@ loc_4D46D0:                             ; CODE XREF: sub_4D4630+111↓j
                 add     esi, ecx
                 test    al, al
                 jz      short loc_4D4711
-                mov     edx, g_stateLog
+                mov     edx, g_net
                 mov     ecx, [edi+78h]
                 cmp     ecx, [edx+1Ch]
                 jnz     short loc_4D4711
@@ -334151,7 +334192,7 @@ var_8           = dword ptr -8
 var_4           = word ptr -4
 arg_0           = dword ptr  4
 
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 sub     esp, 10h
                 push    esi
                 push    edi
@@ -334227,7 +334268,7 @@ arg_0           = dword ptr  4
 
                 push    ebp
                 mov     ebp, ecx
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 push    edi
                 mov     edi, [esp+8+arg_0]
                 mov     edx, [ecx+1Ch]
@@ -334328,7 +334369,7 @@ arg_0           = dword ptr  4
                 push    0FFFFFFFFh
                 push    offset SEH_4D4BB0
                 push    eax
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 mov     large fs:0, esp
                 sub     esp, 1Ch
                 push    ebx
@@ -334368,7 +334409,7 @@ loc_4D4C00:                             ; CODE XREF: sub_4D4BB0+3E↑j
 
 loc_4D4C1C:                             ; CODE XREF: sub_4D4BB0+2E↑j
                                         ; sub_4D4BB0+5E↑j
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 mov     eax, [edi+4]
                 cmp     eax, [ecx+1Ch]
                 jz      loc_4D4DC9
@@ -334391,7 +334432,7 @@ loc_4D4C1C:                             ; CODE XREF: sub_4D4BB0+2E↑j
                 jz      loc_4D4D0D
 
 loc_4D4C67:                             ; CODE XREF: sub_4D4BB0+A2↑j
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 mov     ecx, [eax+1Ch]
                 mov     ax, [esi+2C8h]
                 cmp     ax, 384h
@@ -334538,7 +334579,7 @@ arg_0           = dword ptr  4
                 push    0FFFFFFFFh
                 push    offset SEH_4D4DE0
                 push    eax
-                mov     edx, g_stateLog
+                mov     edx, g_net
                 mov     large fs:0, esp
                 sub     esp, 8
                 push    esi
@@ -334684,7 +334725,7 @@ arg_0           = dword ptr  4
                 mov     edi, eax
                 test    edi, edi
                 jz      short loc_4D4FA4
-                mov     edx, g_stateLog
+                mov     edx, g_net
                 mov     eax, [edx+40h]
                 test    eax, eax
                 jz      short loc_4D4F9C
@@ -334726,7 +334767,7 @@ arg_8           = dword ptr  0Ch
 arg_C           = dword ptr  10h
 arg_10          = dword ptr  14h
 
-                mov     eax, g_stateLog
+                mov     eax, g_net
                 push    esi
                 mov     edx, [eax+8]
                 test    edx, edx
@@ -334742,7 +334783,7 @@ arg_10          = dword ptr  14h
                 push    edx
                 push    ecx
                 mov     ecx, eax
-                call    sub_494B20
+                call    QGNet_SendMessage
                 pop     esi
                 retn    14h
 ; ---------------------------------------------------------------------------
@@ -334789,13 +334830,13 @@ arg_8           = dword ptr  0Ch
                 push    ebx
                 push    esi
                 mov     esi, ecx
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 push    eax
                 call    sub_4944B0
                 xor     bl, bl
                 test    eax, eax
                 jnz     short loc_4D503B
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 mov     eax, [ecx+8]
                 test    eax, eax
                 jnz     loc_4D50C7
@@ -338080,8 +338121,9 @@ sub_4D6950      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (?) common world-object base used by kinds 3 and 5
 
-sub_4D6970      proc near               ; CODE XREF: sub_4D6A50+24↓p
+QGWorldObject_baseB proc near           ; CODE XREF: QG2DObject_ctor+24↓p
                                         ; sub_4D6B20+25↓p ...
 
 arg_0           = dword ptr  4
@@ -338099,7 +338141,7 @@ arg_4           = dword ptr  8
                 mov     [eax+14h], edx
                 mov     [eax+18h], ecx
                 retn    8
-sub_4D6970      endp
+QGWorldObject_baseB endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -338212,8 +338254,9 @@ sub_4D6A30      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; world object kind 3: QG2DObject (0x88 bytes, heap g_heap_QG2DObject), base sub_4D6970
 
-sub_4D6A50      proc near               ; CODE XREF: QGWorldMgr_CreateObject+DC↓p
+QG2DObject_ctor proc near               ; CODE XREF: QGWorldMgr_CreateObject+DC↓p
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -338237,7 +338280,7 @@ arg_0           = dword ptr  4
                 push    eax
                 push    3
                 mov     [esp+1Ch+var_10], esi
-                call    sub_4D6970
+                call    QGWorldObject_baseB
                 mov     [esp+14h+var_4], 0
                 mov     dword ptr [esi+1Ch], offset off_5071A8
                 mov     dword ptr [esi+24h], 0
@@ -338261,7 +338304,7 @@ arg_0           = dword ptr  4
                 add     esp, 10h
                 retn    4
 ; } // starts at 4D6A50
-sub_4D6A50      endp
+QG2DObject_ctor endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -338322,7 +338365,7 @@ arg_10          = dword ptr  14h
                 push    eax
                 push    3
                 mov     [esp+20h+var_10], esi
-                call    sub_4D6970
+                call    QGWorldObject_baseB
                 xor     edi, edi
                 mov     dword ptr [esi+1Ch], offset off_5071A8
                 mov     [esp+18h+var_4], edi
@@ -338500,13 +338543,13 @@ arg_2           = word ptr  6
                 lea     edx, [esp+arg_0]
                 mov     [esp+arg_0], ax
                 mov     eax, [ecx+14h]
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 push    edx
                 push    4
                 push    0
                 push    eax
                 mov     [esp+10h+arg_2], 0
-                call    QGStateLog_Post
+                call    QGNet_Post
                 retn    4
 sub_4D6CC0      endp
 
@@ -338535,13 +338578,13 @@ arg_8           = word ptr  0Ch
                 lea     edx, [esp+8+var_8]
                 mov     [esp+8+var_4], ax
                 mov     eax, [ecx+14h]
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 push    edx
                 push    8
                 push    1
                 push    eax
                 mov     [esp+18h+var_2], 0
-                call    QGStateLog_Post
+                call    QGNet_Post
                 add     esp, 8
                 retn    0Ch
 sub_4D6CF0      endp
@@ -339206,9 +339249,10 @@ j_nullsub_2     endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (?) common world-object base used by kinds 2 and 6
 
-sub_4D72C0      proc near               ; CODE XREF: sub_448470+A↑p
-                                        ; sub_4745E0+A↑p ...
+QGWorldObject_baseA proc near           ; CODE XREF: QGWorldObj6_ctor+A↑p
+                                        ; QGWorldItem_ctor+A↑p ...
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -339220,7 +339264,7 @@ arg_4           = dword ptr  8
                 mov     ecx, [esp+8+arg_0]
                 push    ecx
                 mov     ecx, esi
-                call    sub_4D6970
+                call    QGWorldObject_baseB
                 xor     eax, eax
                 mov     [esi+20h], eax
                 mov     [esi+6Ch], eax
@@ -339231,7 +339275,7 @@ arg_4           = dword ptr  8
                 mov     eax, esi
                 pop     esi
                 retn    8
-sub_4D72C0      endp
+QGWorldObject_baseA endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -339255,9 +339299,10 @@ loc_4D7318:                             ; CODE XREF: .text:004D730D↑j
 
 ; =============== S U B R O U T I N E =======================================
 
+; (?) common world-object base used by kinds 4 and 7
 
-sub_4D7320      proc near               ; CODE XREF: sub_4484B0+F↑p
-                                        ; sub_449100+29↑p ...
+QGWorldObject_baseC proc near           ; CODE XREF: sub_4484B0+F↑p
+                                        ; QGWorldObj7_ctor+29↑p ...
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -339270,7 +339315,7 @@ arg_8           = dword ptr  0Ch
                 mov     ecx, [esp+8+arg_0]
                 push    ecx
                 mov     ecx, esi
-                call    sub_4D6970
+                call    QGWorldObject_baseB
                 mov     edx, [esp+4+arg_8]
                 xor     eax, eax
                 mov     [esi+20h], eax
@@ -339287,7 +339332,7 @@ arg_8           = dword ptr  0Ch
                 mov     eax, esi
                 pop     esi
                 retn    0Ch
-sub_4D7320      endp
+QGWorldObject_baseC endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -339855,8 +339900,9 @@ sub_4D7720      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; world object kind 4: QGFreeModel (0x78 bytes, heap g_heap_QGFreeModel), base sub_4D7320
 
-sub_4D7800      proc near               ; CODE XREF: QGGame_v10C_NewQGFreeModel+43↑p
+QGFreeModel_ctor proc near              ; CODE XREF: QGGame_v10C_NewQGFreeModel+43↑p
                                         ; QGWorldMgr_CreateObject+11B↓p
 
 arg_0           = dword ptr  4
@@ -339867,14 +339913,14 @@ arg_0           = dword ptr  4
                 push    0FFFFFFFFh
                 mov     esi, ecx
                 push    4
-                call    sub_4D7320
+                call    QGWorldObject_baseC
                 mov     dword ptr [esi+70h], offset off_510E34
                 mov     dword ptr [esi], offset off_510DF0
                 mov     dword ptr [esi+70h], offset off_510DEC
                 mov     eax, esi
                 pop     esi
                 retn    4
-sub_4D7800      endp
+QGFreeModel_ctor endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -340009,7 +340055,7 @@ arg_4           = dword ptr  8
                 mov     ecx, [esp+8+arg_0]
                 push    ecx
                 mov     ecx, esi
-                call    sub_4D72C0
+                call    QGWorldObject_baseA
                 mov     dword ptr [esi], offset off_510E38
                 mov     eax, esi
                 pop     esi
@@ -340061,7 +340107,7 @@ arg_8           = dword ptr  0Ch
                 push    ecx
                 push    edx
                 mov     ecx, esi
-                call    sub_4D7320
+                call    QGWorldObject_baseC
                 mov     dword ptr [esi], offset off_510E38
                 mov     eax, esi
                 pop     esi
@@ -340174,8 +340220,9 @@ sub_4D7A20      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; world object kind 5: 0x20 bytes
 
-sub_4D7A60      proc near               ; CODE XREF: QGWorldMgr_CreateObject+154↓p
+QGWorldObj5_ctor proc near              ; CODE XREF: QGWorldMgr_CreateObject+154↓p
 
 arg_0           = dword ptr  4
 
@@ -340184,12 +340231,12 @@ arg_0           = dword ptr  4
                 push    eax
                 mov     esi, ecx
                 push    5
-                call    sub_4D6970
+                call    QGWorldObject_baseB
                 mov     dword ptr [esi], offset off_510E80
                 mov     eax, esi
                 pop     esi
                 retn    4
-sub_4D7A60      endp
+QGWorldObj5_ctor endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -340225,7 +340272,7 @@ arg_4           = dword ptr  8
                 push    eax
                 mov     esi, ecx
                 push    5
-                call    sub_4D6970
+                call    QGWorldObject_baseB
                 mov     ecx, [esp+4+arg_4]
                 mov     dword ptr [esi], offset off_510E80
                 mov     [esi+1Ch], ecx
@@ -340259,12 +340306,12 @@ arg_0           = dword ptr  4
                 lea     edx, [esp+arg_0]
                 mov     [esp+arg_0], eax
                 mov     eax, [ecx+14h]
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 push    edx
                 push    4
                 push    0
                 push    eax
-                call    QGStateLog_Post
+                call    QGNet_Post
                 retn    4
 sub_4D7AE0      endp
 
@@ -340414,7 +340461,7 @@ sub_4D7BC0      endp
 
 
 ; int __stdcall sub_4D7BF0(int pExceptionObject, int, int)
-sub_4D7BF0      proc near               ; CODE XREF: sub_494C90+46B↑p
+sub_4D7BF0      proc near               ; CODE XREF: QGNet_HandleMessage+46B↑p
                                         ; QGWorldMgr_CreateObject+2A3↓p ...
 
 pExceptionObject= dword ptr  4
@@ -340474,7 +340521,7 @@ sub_4D7BF0      endp
 
 ; 'QGWorldMgr::CreateObject'
 
-QGWorldMgr_CreateObject proc near       ; CODE XREF: sub_494C90+518↑p
+QGWorldMgr_CreateObject proc near       ; CODE XREF: QGNet_HandleMessage+518↑p
                                         ; sub_4D85C0+94↓p
 
 var_50          = qword ptr -50h
@@ -340524,7 +340571,7 @@ loc_4D7C92:                             ; CODE XREF: QGWorldMgr_CreateObject+2B�
                 mov     ecx, [esp+44h+arg_8]
                 push    ecx
                 mov     ecx, eax
-                call    sub_42DF30
+                call    QGCharacter_ctor_id
                 jmp     short loc_4D7CBD
 ; ---------------------------------------------------------------------------
 
@@ -340551,7 +340598,7 @@ loc_4D7CD5:                             ; CODE XREF: QGWorldMgr_CreateObject+2B�
                 mov     edx, [esp+44h+arg_8]
                 mov     ecx, eax
                 push    edx
-                call    sub_4745E0
+                call    QGWorldItem_ctor
                 mov     [esp+44h+var_4], 0FFFFFFFFh
                 mov     esi, eax
                 jmp     loc_4D7EEA
@@ -340570,7 +340617,7 @@ loc_4D7D0E:                             ; CODE XREF: QGWorldMgr_CreateObject+2B�
                 mov     ecx, [esp+44h+arg_8]
                 push    ecx
                 mov     ecx, eax
-                call    sub_4D6A50
+                call    QG2DObject_ctor
                 mov     [esp+44h+var_4], 0FFFFFFFFh
                 mov     esi, eax
                 jmp     loc_4D7EEA
@@ -340589,7 +340636,7 @@ loc_4D7D50:                             ; CODE XREF: QGWorldMgr_CreateObject+2B�
                 mov     edx, [esp+44h+arg_8]
                 mov     ecx, eax
                 push    edx
-                call    sub_4D7800
+                call    QGFreeModel_ctor
                 mov     [esp+44h+var_4], 0FFFFFFFFh
                 mov     esi, eax
                 jmp     loc_4D7EEA
@@ -340607,7 +340654,7 @@ loc_4D7D8F:                             ; CODE XREF: QGWorldMgr_CreateObject+2B�
                 mov     ecx, [esp+44h+arg_8]
                 push    ecx
                 mov     ecx, eax
-                call    sub_4D7A60
+                call    QGWorldObj5_ctor
                 mov     [esp+44h+var_4], 0FFFFFFFFh
                 mov     esi, eax
                 jmp     loc_4D7EEA
@@ -340625,7 +340672,7 @@ loc_4D7DC8:                             ; CODE XREF: QGWorldMgr_CreateObject+2B�
                 mov     edx, [esp+44h+arg_8]
                 mov     ecx, eax
                 push    edx
-                call    sub_448470
+                call    QGWorldObj6_ctor
                 mov     [esp+44h+var_4], 0FFFFFFFFh
                 mov     esi, eax
                 jmp     loc_4D7EEA
@@ -340645,7 +340692,7 @@ loc_4D7E00:                             ; CODE XREF: QGWorldMgr_CreateObject+2B�
                 mov     ecx, eax
                 sub     esp, 8
                 fstp    [esp+50h+var_50]
-                call    sub_449100
+                call    QGWorldObj7_ctor
                 mov     [esp+44h+var_4], 0FFFFFFFFh
                 mov     esi, eax
                 jmp     loc_4D7EEA
@@ -340757,7 +340804,7 @@ jpt_4D7C8B      dd offset loc_4D7C92    ; DATA XREF: QGWorldMgr_CreateObject+2B�
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4D7F40      proc near               ; CODE XREF: sub_494C90+88E↑p
+sub_4D7F40      proc near               ; CODE XREF: QGNet_HandleMessage+88E↑p
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -340796,8 +340843,8 @@ sub_4D7F40      endp
 
 
 ; int __stdcall sub_4D7F80(int pExceptionObject, int, int, int, int, int)
-sub_4D7F80      proc near               ; CODE XREF: sub_494C90+915↑p
-                                        ; sub_494C90+A24↑p ...
+sub_4D7F80      proc near               ; CODE XREF: QGNet_HandleMessage+915↑p
+                                        ; QGNet_HandleMessage+A24↑p ...
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -340891,8 +340938,8 @@ sub_4D7F80      endp
 
 
 ; int __stdcall sub_4D8040(int pExceptionObject, int, int, int, int, int)
-sub_4D8040      proc near               ; CODE XREF: sub_494C90+B2C↑p
-                                        ; sub_494C90+D01↑p ...
+sub_4D8040      proc near               ; CODE XREF: QGNet_HandleMessage+B2C↑p
+                                        ; QGNet_HandleMessage+D01↑p ...
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -340967,7 +341014,7 @@ sub_4D8040      endp
 
 
 ; int __stdcall sub_4D80E0(int pExceptionObject, int, int, int, int, int, int, int, int, int, int, int)
-sub_4D80E0      proc near               ; CODE XREF: sub_494C90+C32↑p
+sub_4D80E0      proc near               ; CODE XREF: QGNet_HandleMessage+C32↑p
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -341068,7 +341115,7 @@ sub_4D80E0      endp
 
 
 ; int __stdcall sub_4D81C0(int pExceptionObject, int, int, int)
-sub_4D81C0      proc near               ; CODE XREF: sub_494C90+DCF↑p
+sub_4D81C0      proc near               ; CODE XREF: QGNet_HandleMessage+DCF↑p
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -341313,7 +341360,7 @@ arg_10          = dword ptr  14h
                 push    edx
                 push    eax
                 push    ecx
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 call    sub_4960B0
                 retn    14h
 sub_4D8350      endp
@@ -341343,7 +341390,7 @@ arg_10          = dword ptr  14h
                 push    edx
                 push    eax
                 push    ecx
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 call    sub_4961B0
                 retn    14h
 sub_4D8380      endp
@@ -341389,7 +341436,7 @@ arg_28          = word ptr  2Ch
                 push    edx             ; int
                 push    eax             ; int
                 push    ecx             ; __int16
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 call    sub_496210
                 retn    2Ch ; ','
 sub_4D83B0      endp
@@ -341420,7 +341467,7 @@ arg_14          = dword ptr  18h
                 mov     edx, [esp+0Ch+arg_0]
                 push    eax
                 push    ecx
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 push    edx
                 call    sub_4962D0
                 retn    18h
@@ -341443,7 +341490,7 @@ arg_8           = dword ptr  0Ch
                 mov     edx, [esp+arg_0]
                 push    eax
                 push    ecx
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 push    edx
                 call    sub_496330
                 retn    0Ch
@@ -341467,7 +341514,7 @@ arg_8           = dword ptr  0Ch
                 mov     edx, [esp+arg_0]
                 push    eax
                 push    ecx
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 push    edx
                 call    sub_496070
                 retn    0Ch
@@ -341848,10 +341895,10 @@ loc_4D873C:                             ; CODE XREF: .text:004D8731↑j
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_4D6B20
-;   ADDITIONAL PARENT FUNCTION sub_4D6A50
+;   ADDITIONAL PARENT FUNCTION QG2DObject_ctor
 ;   ADDITIONAL PARENT FUNCTION sub_4D6BF0
 
-loc_4D8750:                             ; CODE XREF: sub_4D6A50+2F0F9↓j
+loc_4D8750:                             ; CODE XREF: QG2DObject_ctor+2F0F9↓j
                                         ; sub_4D6B20+2F069↓j ...
 ; __unwind { // SEH_4D6BF0
                 mov     dword ptr [ecx], offset off_510DA0
@@ -341867,7 +341914,7 @@ loc_4D8750:                             ; CODE XREF: sub_4D6A50+2F0F9↓j
 ; Attributes: library function
 
 ; void __thiscall unknown_libname_3(void *)
-unknown_libname_3 proc near             ; DATA XREF: sub_4D6A50+4B↑o
+unknown_libname_3 proc near             ; DATA XREF: QG2DObject_ctor+4B↑o
                                         ; sub_4D6B20+46↑o
                 mov     eax, ecx
                 mov     dword ptr [eax], 0
@@ -342006,7 +342053,7 @@ var_4           = dword ptr -4
                 push    ebp
                 push    esi
                 mov     esi, ecx
-                mov     ecx, g_stateLog
+                mov     ecx, g_net
                 xor     ebp, ebp
                 xor     eax, eax
                 push    edi
@@ -393446,7 +393493,7 @@ SEH_42DB70:                             ; DATA XREF: sub_42DB70+8↑o
 ; END OF FUNCTION CHUNK FOR sub_42DB70
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_42DF30
+; START OF FUNCTION CHUNK FOR QGCharacter_ctor_id
 
 loc_4F6B20:                             ; DATA XREF: .rdata:stru_513B90↓o
 ; __unwind { // SEH_42DF30
@@ -393454,11 +393501,11 @@ loc_4F6B20:                             ; DATA XREF: .rdata:stru_513B90↓o
                 jmp     sub_425850
 ; ---------------------------------------------------------------------------
 
-SEH_42DF30:                             ; DATA XREF: sub_42DF30+2↑o
+SEH_42DF30:                             ; DATA XREF: QGCharacter_ctor_id+2↑o
                 mov     eax, offset stru_513B70
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F6B20
-; END OF FUNCTION CHUNK FOR sub_42DF30
+; END OF FUNCTION CHUNK FOR QGCharacter_ctor_id
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR QGCharacter_ctor
@@ -399851,7 +399898,7 @@ SEH_448E90:                             ; DATA XREF: sub_448E90+2↑o
 ; END OF FUNCTION CHUNK FOR sub_448E90
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_449100
+; START OF FUNCTION CHUNK FOR QGWorldObj7_ctor
 
 loc_4F9810:                             ; DATA XREF: .rdata:stru_5162A0↓o
 ; __unwind { // SEH_449100
@@ -399859,11 +399906,11 @@ loc_4F9810:                             ; DATA XREF: .rdata:stru_5162A0↓o
                 jmp     sub_4D7370
 ; ---------------------------------------------------------------------------
 
-SEH_449100:                             ; DATA XREF: sub_449100+2↑o
+SEH_449100:                             ; DATA XREF: QGWorldObj7_ctor+2↑o
                 mov     eax, offset stru_516280
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F9810
-; END OF FUNCTION CHUNK FOR sub_449100
+; END OF FUNCTION CHUNK FOR QGWorldObj7_ctor
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_449270
@@ -409051,7 +409098,7 @@ SEH_4744F0:                             ; DATA XREF: sub_4744F0+2↑o
 ; END OF FUNCTION CHUNK FOR sub_4744F0
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_474750
+; START OF FUNCTION CHUNK FOR QGInventory_ctor
 
 loc_4FDAB0:                             ; DATA XREF: .rdata:stru_5196D8↓o
 ; __unwind { // SEH_474750
@@ -409102,11 +409149,11 @@ unknown_libname_90:                     ; DATA XREF: .rdata:00519708↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_474750:                             ; DATA XREF: sub_474750+2↑o
+SEH_474750:                             ; DATA XREF: QGInventory_ctor+2↑o
                 mov     eax, offset stru_5196B8
                 jmp     ___CxxFrameHandler
 ; } // starts at 4FDAB0
-; END OF FUNCTION CHUNK FOR sub_474750
+; END OF FUNCTION CHUNK FOR QGInventory_ctor
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_474860
@@ -409137,7 +409184,7 @@ SEH_474860:                             ; DATA XREF: sub_474860+2↑o
 ; END OF FUNCTION CHUNK FOR sub_474860
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_474AE0
+; START OF FUNCTION CHUNK FOR QGInventory_AddItem
 
 loc_4FDB40:                             ; DATA XREF: .rdata:stru_519768↓o
 ; __unwind { // SEH_474AE0
@@ -409156,11 +409203,11 @@ loc_4FDB4B:                             ; DATA XREF: .rdata:00519770↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_474AE0:                             ; DATA XREF: sub_474AE0+8↑o
+SEH_474AE0:                             ; DATA XREF: QGInventory_AddItem+8↑o
                 mov     eax, offset stru_519748
                 jmp     ___CxxFrameHandler
 ; } // starts at 4FDB40
-; END OF FUNCTION CHUNK FOR sub_474AE0
+; END OF FUNCTION CHUNK FOR QGInventory_AddItem
 ; ---------------------------------------------------------------------------
 ; START OF FUNCTION CHUNK FOR sub_474C90
 
@@ -411466,7 +411513,7 @@ SEH_47C2C0:                             ; DATA XREF: sub_47C2C0+8↑o
 ; END OF FUNCTION CHUNK FOR sub_47C2C0
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR QGGame_StartTransition
+; START OF FUNCTION CHUNK FOR QGGame_StartMusic
 
 loc_4FEC50:                             ; DATA XREF: .rdata:stru_51A520↓o
 ; __unwind { // SEH_47C700
@@ -411629,11 +411676,11 @@ loc_4FED21:                             ; DATA XREF: .rdata:0051A558↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_47C700:                             ; DATA XREF: QGGame_StartTransition+8↑o
+SEH_47C700:                             ; DATA XREF: QGGame_StartMusic+8↑o
                 mov     eax, offset stru_51A500
                 jmp     ___CxxFrameHandler
 ; } // starts at 4FEC50
-; END OF FUNCTION CHUNK FOR QGGame_StartTransition
+; END OF FUNCTION CHUNK FOR QGGame_StartMusic
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR QGGame_NewCharacterD4
@@ -415819,7 +415866,7 @@ SEH_494700:                             ; DATA XREF: sub_494700+8↑o
 ; END OF FUNCTION CHUNK FOR sub_494700
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_494C90
+; START OF FUNCTION CHUNK FOR QGNet_HandleMessage
 
 loc_500D70:                             ; DATA XREF: .rdata:stru_51C7F8↓o
 ; __unwind { // SEH_494C90
@@ -415893,7 +415940,7 @@ loc_500DEA:                             ; DATA XREF: .rdata:0051C848↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_500E06:                          ; CODE XREF: sub_494C90+6C165↑j
+locret_500E06:                          ; CODE XREF: QGNet_HandleMessage+6C165↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -415907,11 +415954,11 @@ loc_500E12:                             ; DATA XREF: .rdata:0051C858↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_494C90:                             ; DATA XREF: sub_494C90+2↑o
+SEH_494C90:                             ; DATA XREF: QGNet_HandleMessage+2↑o
                 mov     eax, offset stru_51C7D8
                 jmp     ___CxxFrameHandler
 ; } // starts at 500D70
-; END OF FUNCTION CHUNK FOR sub_494C90
+; END OF FUNCTION CHUNK FOR QGNet_HandleMessage
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_496210
@@ -426581,7 +426628,7 @@ SEH_4D6800:                             ; DATA XREF: QG_ThrowFatal+2↑o
 ; END OF FUNCTION CHUNK FOR QG_ThrowFatal
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4D6A50
+; START OF FUNCTION CHUNK FOR QG2DObject_ctor
 
 loc_505B30:                             ; DATA XREF: .rdata:stru_520BB0↓o
 ; __unwind { // SEH_4D6A50
@@ -426607,11 +426654,11 @@ loc_505B4E:                             ; DATA XREF: .rdata:00520BC8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4D6A50:                             ; DATA XREF: sub_4D6A50+2↑o
+SEH_4D6A50:                             ; DATA XREF: QG2DObject_ctor+2↑o
                 mov     eax, offset stru_520B90
                 jmp     ___CxxFrameHandler
 ; } // starts at 505B30
-; END OF FUNCTION CHUNK FOR sub_4D6A50
+; END OF FUNCTION CHUNK FOR QG2DObject_ctor
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_4D6B20
@@ -430032,13 +430079,14 @@ dbl_5083B8      dq 1.5                  ; DATA XREF: sub_41E7D0+6↑r
                 dd 0
                 dd 40000000h
 dbl_5083C8      dq 3.0                  ; DATA XREF: sub_41E8B0+8↑r
-off_5083D0      dd offset loc_43EF20    ; DATA XREF: QGApp_ctor+37↑o
+QGApp_vtbl      dd offset sub_43EF20    ; DATA XREF: QGApp_ctor+37↑o
                                         ; QGApp_dtor+1D↑o
+                                        ; QGApp vtable. Rooms call +0x08 Random (43 uses / 16 DLLs), +0x10 Autosave (26 / 17), +0x0C RandomInclusive (21 / 10), +0x34 (5)
                 dd offset QGApp_UpdateDisplay ; Blits back buffer to the primary surface ('UpdateDisplay: Blt failed.')
-                dd offset sub_461120
-                dd offset sub_461190
+                dd offset QGApp_Random
+                dd offset QGApp_RandomInclusive
                 dd offset QG_Autosave   ; Writes DATA\Autosave.QG5
-off_5083E4      dd offset loc_420190    ; DATA XREF: QGApp_ctor+21↑o
+off_5083E4      dd offset sub_420190    ; DATA XREF: QGApp_ctor+21↑o
                                         ; QGApp_dtor+33↑o ...
 off_5083E8      dd offset loc_420150    ; DATA XREF: QGApp_ctor+B↑o
                                         ; QGApp_dtor+5C↑o ...
@@ -430404,13 +430452,13 @@ off_508AC0      dd offset loc_425780    ; DATA XREF: sub_4256E0+62↑o
 off_508B30      dd offset loc_42D050    ; DATA XREF: sub_4256E0+21↑o
                                         ; sub_4257A0+21↑o ...
                 dd offset G2Node_Unlink
-off_508B38      dd offset sub_423D50    ; DATA XREF: sub_42DF30+48↑o
+off_508B38      dd offset sub_423D50    ; DATA XREF: QGCharacter_ctor_id+48↑o
                                         ; QGCharacter_ctor+4F↑o ...
                 align 10h
-off_508B40      dd offset loc_42EBE0    ; DATA XREF: sub_42DF30+3E↑o
+off_508B40      dd offset loc_42EBE0    ; DATA XREF: QGCharacter_ctor_id+3E↑o
                                         ; QGCharacter_ctor+45↑o ...
                 dd offset sub_42C820
-off_508B48      dd offset loc_42EBD0    ; DATA XREF: sub_42DF30+37↑o
+off_508B48      dd offset loc_42EBD0    ; DATA XREF: QGCharacter_ctor_id+37↑o
                                         ; QGCharacter_ctor+3E↑o ...
                 dd offset G2Node_Unlink
                 dd offset ?do_always_noconv@codecvt_base@std@@MBE_NXZ ; std::codecvt_base::do_always_noconv(void)
@@ -430479,7 +430527,7 @@ off_508B48      dd offset loc_42EBD0    ; DATA XREF: sub_42DF30+37↑o
                 dd offset sub_4208D0
                 dd offset sub_420930
                 align 8
-QGCharacter_vtbl dd offset sub_42DFA0   ; DATA XREF: sub_42DF30+31↑o
+QGCharacter_vtbl dd offset sub_42DFA0   ; DATA XREF: QGCharacter_ctor_id+31↑o
                                         ; QGCharacter_ctor+38↑o ...
                                         ; QGCharacter vtable (29 slots seen). Object 0x620 bytes (QGGame_NewCharacter, ctor sub_42DFC0 after base sub_4257A0)
                 dd offset G2Node_Unlink
@@ -431202,9 +431250,9 @@ dbl_509838      dq 86400.0              ; DATA XREF: sub_4484B0+78↑r
 dbl_509840      dq 0.001                ; DATA XREF: sub_4488B0+2D↑r
 dbl_509848      dq -0.001               ; DATA XREF: sub_4488B0+C4↑r
 dbl_509850      dq 100.0                ; DATA XREF: sub_4488B0+1BD↑r
-dbl_509858      dq 0.00001              ; DATA XREF: sub_449100+A4↑r
-dbl_509860      dq -0.1                 ; DATA XREF: sub_449100+C9↑r
-dbl_509868      dq 0.2                  ; DATA XREF: sub_449100+CF↑r
+dbl_509858      dq 0.00001              ; DATA XREF: QGWorldObj7_ctor+A4↑r
+dbl_509860      dq -0.1                 ; DATA XREF: QGWorldObj7_ctor+C9↑r
+dbl_509868      dq 0.2                  ; DATA XREF: QGWorldObj7_ctor+CF↑r
                                         ; sub_450F10+93↑r
 dbl_509870      dq 127.0                ; DATA XREF: sub_449430+E0↑r
 dbl_509878      dq 0.000064             ; DATA XREF: sub_449680+C1↑r
@@ -431542,7 +431590,7 @@ off_509CE0      dd offset loc_448160    ; DATA XREF: sub_447F50+3F↑o
                 dd offset G2Node_Unlink
                 dd offset sub_448200
                 dd offset sub_448440
-off_509CF0      dd offset loc_448490    ; DATA XREF: sub_448470+F↑o
+off_509CF0      dd offset loc_448490    ; DATA XREF: QGWorldObj6_ctor+F↑o
                                         ; sub_4484B0+18↑o ...
                 dd offset G2Node_Unlink
                 dd offset ?do_always_noconv@codecvt_base@std@@MBE_NXZ ; std::codecvt_base::do_always_noconv(void)
@@ -431583,7 +431631,7 @@ off_509D68      dd offset loc_448F40    ; DATA XREF: sub_448E90+35↑o
                 dd offset G2Node_Unlink
                 dd offset sub_448F90
                 dd offset nullsub_1
-off_509D78      dd offset loc_449200    ; DATA XREF: sub_449100+3E↑o
+off_509D78      dd offset loc_449200    ; DATA XREF: QGWorldObj7_ctor+3E↑o
                                         ; sub_449220↑o
                 dd offset G2Node_Unlink
                 dd offset sub_484030
@@ -432087,7 +432135,7 @@ QGHeroChar_vtbl dd offset sub_4C3CD0    ; DATA XREF: sub_4616F0+3E↑o
                 dd offset sub_4C4870
                 dd offset sub_461FC0
                 dd offset sub_4C4B90
-                dd offset QGHeroChar_UseSkillAndLog
+                dd offset QGHeroChar_UseSkillNet
                 dd offset sub_4C6060
                 dd offset sub_4C5C80
                 dd offset sub_4C8830
@@ -432618,7 +432666,7 @@ dword_50D4E0    dd 66666666h, 3FE66666h, 0
 off_50D580      dd offset loc_47AEE0    ; DATA XREF: sub_4744F0+92↑o
                                         ; sub_4744F0+68D3↑o ...
                 dd offset G2Node_Unlink
-off_50D588      dd offset loc_474600    ; DATA XREF: sub_4745E0+F↑o
+off_50D588      dd offset loc_474600    ; DATA XREF: QGWorldItem_ctor+F↑o
                                         ; sub_474620+1F↑o ...
                 dd offset G2Node_Unlink
                 dd offset ?do_always_noconv@codecvt_base@std@@MBE_NXZ ; std::codecvt_base::do_always_noconv(void)
@@ -432637,16 +432685,17 @@ off_50D588      dd offset loc_474600    ; DATA XREF: sub_4745E0+F↑o
                 dd offset sub_42B560
                 dd offset sub_42B570
                 align 10h
-off_50D5D0      dd offset sub_474910    ; DATA XREF: sub_474750+48↑o
+QGInventory_vtbl dd offset sub_474910   ; DATA XREF: QGInventory_ctor+48↑o
                                         ; sub_474860+1D↑o
-                dd offset sub_4749B0
+                                        ; QGInventory vtable
+                dd offset QGInventory_SetSlot
                 dd offset sub_4749E0
-                dd offset sub_474A20
-                dd offset sub_474AE0
+                dd offset QGInventory_GetItemInfo
+                dd offset QGInventory_AddItem
                 dd offset sub_474C90
-                dd offset sub_474D10
+                dd offset QGInventory_FindItem
                 dd offset sub_474DC0
-off_50D5F0      dd offset loc_47AEB0    ; DATA XREF: sub_475060+4E↑o
+off_50D5F0      dd offset sub_47AEB0    ; DATA XREF: sub_475060+4E↑o
                                         ; sub_475140+22↑o
                 align 8
 off_50D5F8      dd offset loc_47AEA0    ; DATA XREF: sub_475060+48↑o
@@ -432705,9 +432754,9 @@ dbl_50D6B8      dq 0.0001388888888888889
 dbl_50D6C0      dq 1.0                  ; DATA XREF: QGGame_v008_Impl+138↑r
                                         ; QGGame_v008_Impl+1AD↑r
 dbl_50D6C8      dq 15900.0              ; DATA XREF: sub_47C2C0+150↑r
-                                        ; QGGame_StartTransition+147↑r
+                                        ; QGGame_StartMusic+147↑r
 dbl_50D6D0      dq 68700.0              ; DATA XREF: sub_47C2C0+173↑r
-                                        ; QGGame_StartTransition+D5↑r ...
+                                        ; QGGame_StartMusic+D5↑r ...
 dbl_50D6D8      dq 17400.0              ; DATA XREF: sub_47C2C0+184↑r
                                         ; sub_47C2C0:loc_47C482↑r ...
 dbl_50D6E0      dq 13.88888             ; DATA XREF: sub_47C2C0+1DB↑r
@@ -432770,8 +432819,8 @@ QGGame_vtbl     dd offset QGGame_v000_Impl ; DATA XREF: QGGame_ctor+2↑o
                 dd offset QGGame_NewSound
                 dd offset QGGame_GetSoundsLength
                 dd offset QGGame_GetSound
-                dd offset QGGame_StartTransition
-                dd offset QGGame_EndTransition
+                dd offset QGGame_StartMusic
+                dd offset QGGame_StopMusic
                 dd offset QGGame_v0C8_Impl
                 dd offset nullsub_2
                 dd offset QGGame_v0D0_Impl
@@ -434932,7 +434981,7 @@ word_510C00     dw 0                    ; DATA XREF: sub_494700+2FE↑r
 word_510D0A     dw 0                    ; DATA XREF: sub_4D8240+2D↑o
                                         ; sub_4D85C0+B0↑o
                 align 10h
-off_510D10      dd offset loc_4D69A0    ; DATA XREF: sub_4D6970+18↑o
+off_510D10      dd offset loc_4D69A0    ; DATA XREF: QGWorldObject_baseB+18↑o
                 dd offset G2Node_Unlink
                 dd offset __purecall
                 dd offset sub_484040
@@ -434949,13 +434998,13 @@ off_510D10      dd offset loc_4D69A0    ; DATA XREF: sub_4D6970+18↑o
 off_510D48      dd offset loc_4D86E0    ; DATA XREF: sub_4D69C0+3↑o
                                         ; .text:004D86E9↑o
                 dd offset G2Node_Unlink
-off_510D50      dd offset loc_4D86C0    ; DATA XREF: sub_4D6A50+73↑o
+off_510D50      dd offset loc_4D86C0    ; DATA XREF: QG2DObject_ctor+73↑o
                                         ; sub_4D6B20+6E↑o ...
                 align 8
-off_510D58      dd offset loc_4D86B0    ; DATA XREF: sub_4D6A50+6C↑o
+off_510D58      dd offset loc_4D86B0    ; DATA XREF: QG2DObject_ctor+6C↑o
                                         ; sub_4D6B20+67↑o ...
                 dd offset sub_407D10
-off_510D60      dd offset loc_4D6AF0    ; DATA XREF: sub_4D6A50+66↑o
+off_510D60      dd offset loc_4D6AF0    ; DATA XREF: QG2DObject_ctor+66↑o
                                         ; sub_4D6B20+61↑o ...
                 dd offset G2Node_Unlink
                 dd offset ?do_always_noconv@codecvt_base@std@@MBE_NXZ ; std::codecvt_base::do_always_noconv(void)
@@ -434972,11 +435021,11 @@ off_510D60      dd offset loc_4D6AF0    ; DATA XREF: sub_4D6A50+66↑o
                 dd offset sub_4D6CA0
                 dd offset sub_4D6CF0
                 dd offset sub_4D6CC0
-off_510DA0      dd offset loc_4D8770    ; DATA XREF: sub_4D6A50+3F↑o
+off_510DA0      dd offset loc_4D8770    ; DATA XREF: QG2DObject_ctor+3F↑o
                                         ; sub_4D6B20+3A↑o ...
                 align 8
-off_510DA8      dd offset loc_4D7300    ; DATA XREF: sub_4D72C0+23↑o
-                                        ; sub_4D7320+33↑o ...
+off_510DA8      dd offset loc_4D7300    ; DATA XREF: QGWorldObject_baseA+23↑o
+                                        ; QGWorldObject_baseC+33↑o ...
                 dd offset G2Node_Unlink
                 dd offset __purecall
                 dd offset sub_4D73F0
@@ -434993,9 +435042,9 @@ off_510DA8      dd offset loc_4D7300    ; DATA XREF: sub_4D72C0+23↑o
                 dd offset sub_42B540
                 dd offset sub_42B560
                 dd offset sub_42B570
-off_510DEC      dd offset loc_4D86D0    ; DATA XREF: sub_4D7800+1E↑o
+off_510DEC      dd offset loc_4D86D0    ; DATA XREF: QGFreeModel_ctor+1E↑o
                                         ; sub_4D7860+11↑o
-off_510DF0      dd offset loc_4D7830    ; DATA XREF: sub_4D7800+18↑o
+off_510DF0      dd offset loc_4D7830    ; DATA XREF: QGFreeModel_ctor+18↑o
                                         ; sub_4D7860+9↑o
                 dd offset G2Node_Unlink
                 dd offset sub_484030
@@ -435013,7 +435062,7 @@ off_510DF0      dd offset loc_4D7830    ; DATA XREF: sub_4D7800+18↑o
                 dd offset sub_42B540
                 dd offset sub_42B560
                 dd offset sub_42B570
-off_510E34      dd offset loc_4D87A0    ; DATA XREF: sub_4D7800+11↑o
+off_510E34      dd offset loc_4D87A0    ; DATA XREF: QGFreeModel_ctor+11↑o
                                         ; sub_4D7860+17↑o ...
 off_510E38      dd offset sub_4D7960    ; DATA XREF: sub_4D7940+14↑o
                                         ; sub_4D7980+19↑o ...
@@ -435034,7 +435083,7 @@ off_510E38      dd offset sub_4D7960    ; DATA XREF: sub_4D7940+14↑o
                 dd offset sub_42B560
                 dd offset sub_42B570
                 align 10h
-off_510E80      dd offset loc_4D7A80    ; DATA XREF: sub_4D7A60+F↑o
+off_510E80      dd offset loc_4D7A80    ; DATA XREF: QGWorldObj5_ctor+F↑o
                                         ; sub_4D7AA0+13↑o ...
                 dd offset G2Node_Unlink
                 dd offset ?do_always_noconv@codecvt_base@std@@MBE_NXZ ; std::codecvt_base::do_always_noconv(void)
@@ -436604,7 +436653,7 @@ stru_513B60     UnwindMapEntry <-1, offset loc_4F6B00>
                                         ; DATA XREF: .rdata:stru_513B40↑o
                 UnwindMapEntry <-1, offset loc_4F6B08>
 stru_513B70     FuncInfoV1 <19930520h, 1, offset stru_513B90, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_42DF30:SEH_42DF30↑o
+                                        ; DATA XREF: QGCharacter_ctor_id:SEH_42DF30↑o
                 align 10h
 stru_513B90     UnwindMapEntry <-1, offset loc_4F6B20>
                                         ; DATA XREF: .rdata:stru_513B70↑o
@@ -437866,7 +437915,7 @@ stru_516270     UnwindMapEntry <-1, offset loc_4F97F0>
                                         ; DATA XREF: .rdata:stru_516250↑o
                 UnwindMapEntry <0, offset loc_4F97F8>
 stru_516280     FuncInfoV1 <19930520h, 1, offset stru_5162A0, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_449100:SEH_449100↑o
+                                        ; DATA XREF: QGWorldObj7_ctor:SEH_449100↑o
                 align 10h
 stru_5162A0     UnwindMapEntry <-1, offset loc_4F9810>
                                         ; DATA XREF: .rdata:stru_516280↑o
@@ -439545,7 +439594,7 @@ stru_5196A8     UnwindMapEntry <-1, offset loc_4FDA70>
                                         ; DATA XREF: .rdata:stru_519688↑o
                 UnwindMapEntry <0, offset loc_4FDA78>
 stru_5196B8     FuncInfoV1 <19930520h, 7, offset stru_5196D8, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_474750:SEH_474750↑o
+                                        ; DATA XREF: QGInventory_ctor:SEH_474750↑o
                 align 8
 stru_5196D8     UnwindMapEntry <-1, offset loc_4FDAB0>
                                         ; DATA XREF: .rdata:stru_5196B8↑o
@@ -439563,7 +439612,7 @@ stru_519730     UnwindMapEntry <-1, offset loc_4FDB10>
                 UnwindMapEntry <0, offset loc_4FDB1B>
                 UnwindMapEntry <1, offset loc_4FDB26>
 stru_519748     FuncInfoV1 <19930520h, 2, offset stru_519768, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_474AE0:SEH_474AE0↑o
+                                        ; DATA XREF: QGInventory_AddItem:SEH_474AE0↑o
                 align 8
 stru_519768     UnwindMapEntry <-1, offset loc_4FDB40>
                                         ; DATA XREF: .rdata:stru_519748↑o
@@ -440031,7 +440080,7 @@ stru_51A4D8     UnwindMapEntry <-1, offset loc_4FEC00>
                 UnwindMapEntry <-1, offset unknown_libname_121> ; Microsoft VisualC 2-14/net runtime
                 UnwindMapEntry <-1, offset loc_4FEC21>
 stru_51A500     FuncInfoV1 <19930520h, 20, offset stru_51A520, 0, 0, 0, 0>
-                                        ; DATA XREF: QGGame_StartTransition:SEH_47C700↑o
+                                        ; DATA XREF: QGGame_StartMusic:SEH_47C700↑o
                 align 10h
 stru_51A520     UnwindMapEntry <-1, offset loc_4FEC50>
                                         ; DATA XREF: .rdata:stru_51A500↑o
@@ -441204,7 +441253,7 @@ stru_51C7C0     UnwindMapEntry <-1, offset loc_500D48>
                 UnwindMapEntry <-1, offset loc_500D53>
                 UnwindMapEntry <-1, offset loc_500D40>
 stru_51C7D8     FuncInfoV1 <19930520h, 13, offset stru_51C7F8, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_494C90:SEH_494C90↑o
+                                        ; DATA XREF: QGNet_HandleMessage:SEH_494C90↑o
                 align 8
 stru_51C7F8     UnwindMapEntry <-1, offset loc_500D70>
                                         ; DATA XREF: .rdata:stru_51C7D8↑o
@@ -443417,7 +443466,7 @@ stru_520B68     FuncInfoV1 <19930520h, 1, offset stru_520B88, 0, 0, 0, 0>
 stru_520B88     UnwindMapEntry <-1, offset loc_505B10>
                                         ; DATA XREF: .rdata:stru_520B68↑o
 stru_520B90     FuncInfoV1 <19930520h, 4, offset stru_520BB0, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4D6A50:SEH_4D6A50↑o
+                                        ; DATA XREF: QG2DObject_ctor:SEH_4D6A50↑o
                 align 10h
 stru_520BB0     UnwindMapEntry <-1, offset loc_505B30>
                                         ; DATA XREF: .rdata:stru_520B90↑o
@@ -452421,7 +452470,7 @@ aNormalFlagsOnl db '*** Normal Flags Only ***',0
                 align 4
 asc_54A038      db ' (',0               ; DATA XREF: sub_472230+4B3↑o
                 align 4
-asc_54A03C      db '.',0                ; DATA XREF: sub_494C90+6AC↑o
+asc_54A03C      db '.',0                ; DATA XREF: QGNet_HandleMessage+6AC↑o
                 align 10h
 asc_54A040      db ':',0                ; DATA XREF: sub_45B4C0+25F↑o
                 align 4
@@ -458352,10 +458401,10 @@ aQfg5ExeSigs    db 'qfg5.exe sigs',0    ; DATA XREF: sub_493FA0+B6↑o
 aConnectionLost db 'Connection lost.',0 ; DATA XREF: sub_494700+F3↑o
                 align 4
 aYouAreRunningA_0 db 'You are running an older version of the game than the host is.',0
-                                        ; DATA XREF: sub_494C90+203↑o
+                                        ; DATA XREF: QGNet_HandleMessage+203↑o
                 align 4
 aYouAreRunningA db 'You are running a newer version of the game than the host is.',0
-                                        ; DATA XREF: sub_494C90+1D9↑o
+                                        ; DATA XREF: QGNet_HandleMessage+1D9↑o
                 align 4
 asc_55DA64      db ':  ',0              ; DATA XREF: sub_496440:loc_496503↑o
 a4              db '4',0                ; DATA XREF: sub_496850+8E1↑o
@@ -460916,14 +460965,18 @@ byte_566CA4     db ?                    ; DATA XREF: sub_45B8D0↑r
                 align 4
 dword_566CA8    dd ?                    ; DATA XREF: sub_45CEC0+77↑w
                                         ; sub_45EA00+43↑r ...
-dword_566CAC    dd ?                    ; DATA XREF: sub_461110+9↑w
-                                        ; sub_461120+31↑r ...
-dword_566CB0    dd ?                    ; DATA XREF: sub_4610F0+7↑w
-                                        ; sub_461120+12↑r ...
-dword_566CB4    dd ?                    ; DATA XREF: sub_4610D0+8↑w
-                                        ; sub_461120+1D↑r ...
-dword_566CB8    dd ?                    ; DATA XREF: sub_4610B0+6↑w
-                                        ; sub_461120↑r ...
+g_rngA          dd ?                    ; DATA XREF: sub_461110+9↑w
+                                        ; QGApp_Random+31↑r ...
+                                        ; PRNG state word 0 (seeded with -GetTickCount() by sub_461110)
+g_rngB          dd ?                    ; DATA XREF: sub_4610F0+7↑w
+                                        ; QGApp_Random+12↑r ...
+                                        ; PRNG state word 1 (seeded with GetTickCount()+1 by sub_4610F0)
+g_rngC          dd ?                    ; DATA XREF: sub_4610D0+8↑w
+                                        ; QGApp_Random+1D↑r ...
+                                        ; PRNG state word 2 (starts at 0)
+g_rngD          dd ?                    ; DATA XREF: sub_4610B0+6↑w
+                                        ; QGApp_Random↑r ...
+                                        ; PRNG state word 3 (starts at 0)
                 align 10h
 g_heap_QGGraphic dd 7 dup(?)            ; DATA XREF: sub_407070+56↑o
                                         ; sub_412C60+29↑o ...
@@ -461375,7 +461428,7 @@ byte_568050     db ?                    ; DATA XREF: sub_474490↑r
                 align 4
 g_inventory     dd ?                    ; DATA XREF: QGApp_Run+1FD↑w
                                         ; QGApp_PostRun:loc_41F4D0↑r ...
-                                        ; (?) 0x30 byte inventory list object built by sub_474750 (next to QGInventoryItem code), QGGame+0x60; used by QGHeroChar_AddInventoryItem
+                                        ; QGInventory: 0x30 byte inventory object built by QGInventory_ctor (sub_474750), QGGame+0x60; item list at +8, QGInventoryItem objects; used by QGHeroChar_AddInventoryItem
 dword_568058    dd ?                    ; DATA XREF: sub_4769E0+1091↑r
                                         ; sub_478420+38↑w ...
 dword_56805C    dd ?                    ; DATA XREF: sub_478420:loc_478460↑w
@@ -461424,9 +461477,9 @@ dword_5680D8    dd ?                    ; DATA XREF: sub_494700:loc_494868↑r
                 dd 0F7h dup(?)
 dword_5684B8    dd ?                    ; DATA XREF: sub_493FA0+48↑r
                                         ; sub_493FA0+CF↑r ...
-g_stateLog      dd ?                    ; DATA XREF: sub_408200+A↑r
+g_net           dd ?                    ; DATA XREF: sub_408200+A↑r
                                         ; sub_408810+75B↑r ...
-                                        ; QGStateLog: 0xE4 byte state-change log built by sub_493D50, QGGame+0x64. QGStateLog_Post queues {room,obj,cmd,len,data} records (see docs/classes.md)
+                                        ; QGNet: 0xE4 byte multiplayer session object built by sub_493D50, QGGame+0x64. QGNet_Post sends {room,obj,cmd,len,data} messages; sub_494C90 (QGNet_HandleMessage) receives 29 message types (docs/net_messages.tsv)
 dword_5684C0    dd 2 dup(?)             ; DATA XREF: sub_49C550+4D0↑o
 dword_5684C8    dd 80h dup(?)           ; DATA XREF: sub_41F240+59↑o
                                         ; sub_49C550+153↑o

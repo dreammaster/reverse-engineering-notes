@@ -8,8 +8,8 @@
 47C1E0	QGGame_NewSound	-	slot +0xB4: new 0x28 byte QGSound, ctor QGSound_ctor(a, b) (see docs/classes.md). 69 uses / 20 DLLs
 47C260	QGGame_GetSoundsLength	-	slot +0xB8 (?): sum of sound[ids[i]]->+0x14 for i<count via g_soundMgr (+0x74) sub_4C14D0
 47C250	QGGame_GetSound	-	slot +0xBC (?): sub_4C14D0(g_soundMgr, id) -> sound info (71 uses / 14 DLLs)
-47C700	QGGame_StartTransition	-	slot +0xC0 (?): big (1876 bytes) setup of a screen/effect object stored in QGGame+0x24; rooms call it as (2, 1000, 1000) from Init
-47CE60	QGGame_EndTransition	-	slot +0xC4 (?): tears down the object at QGGame+0x24 (called as (1000) from Init)
+47C700	QGGame_StartMusic	-	slot +0xC0 StartMusic(track, a, b): stops the QGSound held at QGGame+0x24, creates a new QGSound (resource ids 0x11171, 0x11173 ... chosen by the track number) with callback sub_47C2A0, Loads it and plays it. Rooms call it in Init (61 uses / 22 DLLs)
+47CE60	QGGame_StopMusic	-	slot +0xC4 StopMusic(fadeMs): fades out (QGSound slot +0x48) and releases the QGSound at QGGame+0x24, then clears the field (30 uses / 22 DLLs); Init calls it before StartMusic
 47CEB0	QGGame_NewCharacterD4	-	slot +0xD4: new object (sub_42E8A0), places it via g_navMgr entry point and adds it to the scene list (sub_49F5E0)
 47D060	QGGame_NewCharacterD8	-	slot +0xD8: character variant, id from g_worldMgr counter
 47CF80	QGGame_NewCharacter	-	slot +0xDC: new 0x620 byte QGCharacter-family object (ctor sub_42DFC0(id from g_worldMgr counter, arg)), copies a name to +0xC0, positions it at an entry point

@@ -58,8 +58,8 @@ enum QGGameSlot {
 	QGGAME_VF_NewSound = 0xB4,  /* args=2 target=0x0047C1E0 */
 	QGGAME_VF_GetSoundsLength = 0xB8,  /* args=2 target=0x0047C260 */
 	QGGAME_VF_GetSound = 0xBC,  /* args=1 target=0x0047C250 */
-	QGGAME_VF_StartTransition = 0xC0,  /* args=3 target=0x0047C700 */
-	QGGAME_VF_EndTransition = 0xC4,  /* args=1 target=0x0047CE60 */
+	QGGAME_VF_StartMusic = 0xC0,  /* args=3 target=0x0047C700 */
+	QGGAME_VF_StopMusic = 0xC4,  /* args=1 target=0x0047CE60 */
 	QGGAME_VF_0C8_Impl = 0xC8,  /* args=0 target=0x0047CEA0 */
 	QGGAME_VF_0CC_Nop = 0xCC,  /* args=0 target=0x0047E680 */
 	QGGAME_VF_0D0_Impl = 0xD0,  /* args=0 target=0x0047F9E0 */

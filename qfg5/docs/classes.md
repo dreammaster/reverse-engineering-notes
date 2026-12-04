@@ -60,13 +60,21 @@ buffer wrapper) whose byte `+0x4A` is the playing flag – rooms test it directl
 +0x2C `Load` (reads the resource through `QGFile`), +0x34 `Play`, +0x40 `SetLoop` (?), +0x44 `SetPosition` (?),
 +0x48 `FadeTo(double, int, bool)` (?), +0x14 `IsPlaying`.
 
-## QGCharacter and the state log
+## QGCharacter and the network session (`g_net`)
 
-`QGCharacter` (0x620 bytes, ctor `sub_42DFC0`) setters in slots +0x2C..+0x64 do not change anything locally first:
-each posts `(objectId = this+0x24, cmd, size, payload)` to `g_stateLog` (`QGStateLog_Post`, `sub_4963C0`) which
-builds a record `{short room (g_app+0xBC)->+8, short obj, short cmd, short len, data[]}` and queues it. So
-`g_stateLog` is a **state-change log** (savegame/replay or multiplayer sync - `Sierra Network` is in the exe;
-purpose not yet verified). Commands seen: 0x0A, 0x0C..0x10, 0x12..0x14, 0x1A, 0x1C.
+`QGCharacter` (0x620 bytes, ctor `sub_42DFC0`) setters in slots +0x2C..+0x64 do not only change local state: each posts
+`(objectId = this+0x24, cmd, size, payload)` to `g_net` (`QGNet_Post`, `sub_4963C0`), which builds a message
+`{short room (g_app+0xBC)->+8, short obj, short cmd, short len, data[]}` and sends it. `g_net` (QGGame+0x64, ctor
+`sub_493D50`, 0xE4 bytes) is the **multiplayer session** (Sierra Network): its strings are "Connection lost.", the version
+mismatch messages and `qfg5.exe sigs`. The receiving side `QGNet_HandleMessage` (0x494C90) switches on 29 message types
+([`net_messages.tsv`](net_messages.tsv)); 0x0A creates a world object. For a single-player port all `QGNet_Post` calls can be
+no-ops. Commands seen from character setters: 0x0A, 0x0C..0x14, 0x1A, 0x1C.
+
+`QGCharacter::ExecuteCommand` (0x422840) is the order interpreter the script step types `PostCmd*` feed: codes below 0x100
+go through a virtual handler (+0x44), codes 0x100..0x12D are a 46-case switch
+([`character_commands.tsv`](character_commands.tsv)): 0x100 walk to a point (?), 0x101 walk to the target object (?),
+0x102/0x107 set the facing from the pending heading (?). It is reached through the vtable slot +0x70 of the *secondary*
+vtable embedded at +0x10 of `QGPlayer`/`QGCharacter` objects.
 
 ## QGTalkMgr (`g_talkMgr`, QGGame+0x5C) - the target of `Say`
 
@@ -99,9 +107,34 @@ Slots +0x24/+0x28/+0x2C: find talker slot / current talker / clear current talke
   * +0x68 is a 16-case random-roll routine on another object (combat/stat check?), not decoded yet.
   * +0x8C/+0x90/+0x94 are tiny base-class (`QGActor`, ctor `sub_4C1E40`) predicates over the state word at `+0x160`.
 
+## World objects (`FindObject()` results)
+
+`QGGame_FindObject` (+0x04) looks an id up in `g_worldMgr` and returns a world object. `QGWorldMgr_CreateObject` (0x4D7C60,
+used by the network receive path) shows the object *kinds*: 0 = QGCharacter (0x620 bytes), 2 = a 0x78 byte item-like object
+(`sub_4745E0`), 3 = QG2DObject (0x88, own heap), 4 = QGFreeModel (0x78, own heap), 5 = 0x20 bytes, 6 = 0x90 bytes (near the
+effect code), 7 = 0x210 bytes. Rooms mostly find their characters; slot +0x3C (35 uses / 10 DLLs) is the QGCharacter
+setter that posts network command 0x0C.
+
+## QGApp (`g_app`, QGGame+0x54) services used by rooms
+
+`room_engine_subobjects.tsv` (`E+54`): vtable slots +0x08 `Random(n)` (43 uses / 16 DLLs), +0x10 `Autosave` (26 / 17),
++0x0C `RandomInclusive(n)` (21 / 10); fields `+0x144` = the `QGPlayer` (104 uses!), `+0xBC` = current `QGRoom`, `+0xC0`, `+0x114`.
+
+**The random number generator** (needed for a faithful port): four state words `g_rngA..D` (0x566CAC..0x566CB8), seeded at
+startup from `GetTickCount()` (A = -tick, B = tick + 1, C = D = 0), so it is *not* deterministic. One step:
+
+```
+A = A * 0x16DA7C95 + 1;   B = 1 - B * 0x7058C113;   C = C * 0x562EF535 + 1;   D = 1 - D * 0x44BF19D3;
+r = (((A + B + C + D) >> 16) * n) >> 16      // uint32 arithmetic; Random(n) -> [0, n), RandomInclusive(n) uses n + 1
+```
+
+## QGInventory (`g_inventory`, QGGame+0x60)
+
+0x30 bytes, vtbl 0x50D5D0 (8 slots), ctor `sub_474750`. Rooms use `FindItem(id, kind)` (+0x18, 31 uses / 13 DLLs) and
+`AddItem` (+0x10, 21 / 9). Items are `QGInventoryItem` objects on a linked list at `+8`; item ids start at 0x18AED and index a
+0x14-byte-stride table at 0x50ACA8 (`GetItemInfo`, +0x0C).
+
 ## Objects whose class is still open
 
-* `FindObject()` results (`R4` in `room_object_usage.tsv`): slot +0x3C (35 uses), fields +0xE0, +0x334, +0x33C.
-* `QGGame+0x54` (`g_app`), `+0x6C` (`g_sys_5687A0`, 0x1810 bytes, 37 slots) and `+0x74` (`g_soundMgr`) sub-objects used by rooms
-  (see `room_engine_subobjects.tsv`).
-* `QGGame+0x24` (the effect object created by slot +0xC0).
+* `QGGame+0x6C` (`g_sys_5687A0`, 0x1810 bytes, 37 slots) and `+0x70` (`g_resMgr`) sub-objects used by rooms.
+* (`QGGame+0x24` is solved: the current music `QGSound`, slots +0xC0 `StartMusic` / +0xC4 `StopMusic`.)

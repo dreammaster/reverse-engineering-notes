@@ -1,0 +1,36 @@
+# QGCharacter_ExecuteCommand switch summary (case	summary)
+0x100	calls=sub_423E50,sub_424170 this=+37C lines=16
+0x101	calls=sub_423E50,sub_424170 this=+450,+37C,+330,+2B0 lines=19
+0x102	this=+2B8,+2BC,+2C0,+2C4 lines=7
+0x104	calls=sub_423690 this=+30,+438,+38,+440,+40,+448 lines=33
+0x105	this=+450,+4A4,+4B0,+438,+4B4,+43C,+4B8,+440 lines=41
+0x106	this=+450,+2B8,+438,+440,+448,+44C,+2B0 lines=28
+0x107	this=+2B8,+2BC,+2C0,+2C4 lines=9
+0x108	calls=sub_423690 this=+30,+438,+38,+440,+40,+448 lines=33
+0x109	this=+284 lines=4
+0x10A	this=+284 lines=4
+0x10B	this=+284 lines=4
+0x10C	this=+284 lines=4
+0x10D	calls=sub_423AD0,sub_422FC0 lines=16
+0x10E	vcalls=+0C0h this=+450,+4A4,+4B0,+2B8 lines=20
+0x10F	calls=sub_423C40 push=1Dh lines=8
+0x110	calls=sub_423C40 push=1Eh lines=8
+0x111	this=+450,+4A4,+4B0,+438,+4B4,+43C,+4B8,+440 lines=41
+0x112	this=+450,+4A4,+4B0,+438,+4B4,+43C,+4B8,+440 lines=41
+0x113	vcalls=+50h this=+4B0,+438,+4B4,+43C,+4B8,+440,+4BC,+444 push=113h lines=23
+0x117	vcalls=+50h this=+48,+4C,+2B8,+270,+2BC push=117h lines=20
+0x119	calls=sub_423AD0,sub_422FC0 lines=16
+0x11A	calls=sub_43AB10 this=+2A0 push=0 lines=18
+0x11C	calls=sub_423C40 push=2 lines=8
+0x11D	calls=sub_43AB10 this=+2A0 push=0 lines=18
+0x11E	calls=sub_423C40,QG_ThrowFatal,sub_422FC0 this=+270,+278 push=3,0 lines=82
+0x121	 lines=6
+0x122	this=+2E0 lines=8
+0x123	vcalls=+0Ch g=g_app this=+2E0 push=0FFh lines=12
+0x124	vcalls=+0C8h this=+450,+2E0 lines=15
+0x125	this=+450,+2E0 lines=12
+0x129	vcalls=+4,+2D0h this=+2E0 lines=15
+0x12A	this=+2E0 lines=7
+0x12B	this=+2E0 lines=9
+0x12C	this=+30C,+2E0 lines=9
+0x12D	this=+30C,+2E0 lines=18

@@ -1,0 +1,14 @@
+# addr	name	decl	comment   (hand-written; (?) = best guess)
+5083D0	QGApp_vtbl	-	QGApp vtable. Rooms call +0x08 Random (43 uses / 16 DLLs), +0x10 Autosave (26 / 17), +0x0C RandomInclusive (21 / 10), +0x34 (5)
+461120	QGApp_Random	-	slot +0x08 Random(n) -> [0, n): 4-word PRNG at g_rngA..D: A=A*0x16DA7C95+1, B=1-B*0x7058C113, C=C*0x562EF535+1, D=1-D*0x44BF19D3; result = (((A+B+C+D)>>16) * n) >> 16
+461190	QGApp_RandomInclusive	-	slot +0x0C RandomInclusive(n) -> [0, n]: same generator as Random with n+1
+566CAC	g_rngA	-	PRNG state word 0 (seeded with -GetTickCount() by sub_461110)
+566CB0	g_rngB	-	PRNG state word 1 (seeded with GetTickCount()+1 by sub_4610F0)
+566CB4	g_rngC	-	PRNG state word 2 (starts at 0)
+566CB8	g_rngD	-	PRNG state word 3 (starts at 0)
+474750	QGInventory_ctor	-	QGInventory (g_inventory, QGGame+0x60, 0x30 bytes): builds QGGraphic panels and a QGMessageTree for item text; vtbl 0x50D5D0 (8 slots)
+50D5D0	QGInventory_vtbl	-	QGInventory vtable
+4749B0	QGInventory_SetSlot	-	(?) slot +0x04 SetSlot(index, value, notify): this[0x10+index*4] = value (9 slots); if notify calls sub_4B0720 on the QGPlayer
+474A20	QGInventory_GetItemInfo	-	(?) slot +0x0C GetItemInfo(id): &table[id - 0x18AED] in the 0x14-byte item table at 0x50ACA8
+474AE0	QGInventory_AddItem	-	slot +0x10 AddItem(...): allocates QGInventoryItem(s) from g_heap_QGInventoryItem, announces via g_talkMgr (21 uses / 9 DLLs)
+474D10	QGInventory_FindItem	-	slot +0x18 FindItem(id, kind): walks the item list at this+8 (next at node+8) matching node+0x14 == id and node+0x1C == kind; returns the item or 0 (31 uses / 13 DLLs)

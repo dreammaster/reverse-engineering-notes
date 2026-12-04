@@ -1,0 +1,30 @@
+# sub_494C90 switch summary (case	summary)
+0x000	calls=sub_494B20 push=4,1,1 lines=14
+0x001	 lines=9
+0x002	vcalls=+34h lines=13
+0x003	calls=sub_49AE70,sub_49B950,sub_496440 this=+44,+58,+48 lines=37
+0x004	g=g_game this=+40 lines=16
+0x005	calls=Heap_Alloc,sub_49BEF0,sub_473520 g=g_heap_QGPage,g_talkMgr,g_game,g_app this=+18,+24 push=44h,1 lines=68
+0x006	calls=sub_473650,sub_4CEBF0 g=g_talkMgr this=+48,+58 push=0 lines=15
+0x007	this=+48,+58 lines=14
+0x008	calls=sub_49F5E0 vcalls=+14h push=0 lines=26
+0x009	calls=sub_494B20,sub_420100,operator_new,operator_delete,sub_4D7BF0 vcalls=+20h,+20h,+14h,+0Ch,+10h g=g_app,g_worldMgr this=+2C,+1C,+40 push=4,1,2,0,0 lines=193
+0x00A	calls=sub_4D82B0,QGWorldMgr_CreateObject vcalls=+30h,+30h g=g_worldMgr this=+0A,+0C lines=56
+0x00B	calls=sub_4D82B0,sub_49C180,sub_474EB0,sub_4CD5C0,Heap_Alloc,sub_447F50 vcalls=+4,+0Ch,+4,+14h,+120h,+0Ch g=g_worldMgr,g_app,g_talkMgr,g_inventory push=1,0,0,36h,1 lines=257
+0x00C	calls=sub_494B20 push=0Ch,1,0Bh,0 lines=22
+0x00D	calls=sub_4D7F80,operator_new,sub_494B20,operator_delete vcalls=+0Ch,+10h,+30h g=g_worldMgr this=+2C,+1C push=1,0Ah lines=104
+0x00E	calls=sub_4D82B0,sub_4D7F80,operator_new,sub_494B20,operator_delete vcalls=+0Ch,+10h,+30h g=g_worldMgr this=+2C,+1C push=1,0Ah lines=107
+0x00F	calls=sub_4D8040,operator_new,sub_494B20,operator_delete vcalls=+0Ch,+10h g=g_worldMgr this=+2C,+1C push=1,0Ah lines=75
+0x010	calls=sub_496040,sub_4D80E0,operator_new,sub_494B20,operator_delete vcalls=+0Ch,+10h g=g_worldMgr this=+2C,+1C push=1,0Ah lines=89
+0x011	calls=sub_4D8040,operator_new,sub_494B20,operator_delete vcalls=+0Ch,+10h g=g_worldMgr this=+2C,+1C push=1,0Ah lines=74
+0x012	calls=sub_496040,sub_4D81C0,operator_new,sub_494B20,operator_delete vcalls=+0Ch,+10h g=g_worldMgr this=+2C,+1C push=1,0Ah lines=74
+0x013	calls=sub_4D82B0,sub_494B20 vcalls=+18h g=g_worldMgr this=+18,+40,+2C,+1C push=1,13h lines=68
+0x014	calls=sub_4D82B0,sub_496040,sub_44DA50 g=g_worldMgr,g_resMgr this=+3A8,+3AC,+3B0,+3B4,+3B8,+3BC lines=56
+0x015	calls=sub_4D82B0,Heap_Alloc,sub_496040,sub_44CEC0 g=g_worldMgr,g_heap_QGEffect,g_resMgr this=+10,+12,+14,+16 push=48h lines=67
+0x016	calls=sub_496040,sub_451870 g=g_resMgr this=+10,+1C,+20 lines=31
+0x017	push=1 lines=14
+0x018	calls=sub_4D82B0,sub_496040 g=g_worldMgr this=+18,+30,+34,+38,+3C,+40,+44,+48 lines=42
+0x019	calls=sub_4D82B0,sub_496040 vcalls=+14h g=g_worldMgr this=+18,+30,+34,+38,+3C,+40,+44,+48 lines=58
+0x01A	calls=sub_4D82B0 g=g_worldMgr lines=12
+0x01B	calls=sub_494320 this=+20 lines=11
+0x01C	calls=sub_4D82B0 vcalls=+38h,+8 g=g_game,g_worldMgr this=+60,+38 push=1 lines=51

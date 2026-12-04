@@ -110,7 +110,7 @@
 4C1140	QGSound_Play	-	QGSound slot +0x34: sets impl+0x4A (playing) = 1 and starts playback (sub_4BF840); frees itself if it was not already playing (?)
 4C1190	QGSound_SetLoop	-	QGSound slot +0x40: (?) [impl+0x88] = arg (31 uses / 17 DLLs)
 4C11A0	QGSound_SetPosition	-	QGSound slot +0x44: (?) [impl+0x98/0x9C] = double arg; re-applies via sub_4BF990 (reads/pans/volume). 45 uses / 18 DLLs
-4C11D0	QGSound_FadeTo	-	QGSound slot +0x48: (?) FadeTo(double, int, bool) -> sub_4BF8C0 which calls Play (sub_4BF840) and sub_4BF990. Most used sound slot: 66 uses / 13 DLLs
+4C11D0	QGSound_FadeTo	-	QGSound slot +0x48: (?) FadeTo(a, b, ms) (QGGame_StopMusic calls it with (0, 0, ms)) -> sub_4BF8C0 which calls Play (sub_4BF840) and sub_4BF990. Most used sound slot: 66 uses / 13 DLLs
 4C1200	QGSound_Reset	-	QGSound slot +0x4C: impl+0xC8 = 0, this+0x20 = 0
 4C1D00	QGSound_IsPlaying	-	QGSound slot +0x14: returns impl+0x4A
 4C1D20	QGSound_IsLooping	-	(?) returns impl+0x88 != 0
@@ -118,16 +118,16 @@
 4C1D50	QGSound_GetFlagB0	-	returns byte impl+0xB0
 508C58	QGCharacter_vtbl	-	QGCharacter vtable (29 slots seen). Object 0x620 bytes (QGGame_NewCharacter, ctor sub_42DFC0 after base sub_4257A0)
 42DFC0	QGCharacter_ctor	-	QGCharacter ctor (0x620 bytes)
-4963C0	QGStateLog_Post	-	Post(objectId, cmd, size, data*) on g_stateLog (g_stateLog): allocates a record {short room(g_app+0xBC)->+8; short obj; short cmd; short len; data[]} and queues it
-42DEF0	QGCharacter_Set_cmd1C	-	QGCharacter slot +0x2C: posts state-log command 0x1C for object [this+0x24] (a setter whose change is logged/replicated)
-425FF0	QGCharacter_Set_cmd0F	-	QGCharacter slot +0x30: posts state-log command 0x0F for object [this+0x24] (a setter whose change is logged/replicated)
-426020	QGCharacter_Set_cmd0E	-	QGCharacter slot +0x34: posts state-log command 0x0E for object [this+0x24] (a setter whose change is logged/replicated)
-426050	QGCharacter_Set_cmd0D	-	QGCharacter slot +0x38: posts state-log command 0x0D for object [this+0x24] (a setter whose change is logged/replicated)
-4260B0	QGCharacter_Set_cmd0C	-	QGCharacter slot +0x3C: posts state-log command 0x0C for object [this+0x24] (a setter whose change is logged/replicated)
-4260E0	QGCharacter_Set_cmd14	-	QGCharacter slot +0x40: posts state-log command 0x14 for object [this+0x24] (a setter whose change is logged/replicated)
-426110	QGCharacter_Set_cmd13	-	QGCharacter slot +0x44: posts state-log command 0x13 for object [this+0x24] (a setter whose change is logged/replicated)
-426220	QGCharacter_Set_cmd12	-	QGCharacter slot +0x48: posts state-log command 0x12 for object [this+0x24] (a setter whose change is logged/replicated)
-426280	QGCharacter_Set_cmd10	-	QGCharacter slot +0x4C: posts state-log command 0x10 for object [this+0x24] (a setter whose change is logged/replicated)
-4262C0	QGCharacter_Set_cmd1A	-	QGCharacter slot +0x60: posts state-log command 0x1A for object [this+0x24] (a setter whose change is logged/replicated)
-426340	QGCharacter_Set_cmd0A	-	QGCharacter slot +0x64: posts state-log command 0x0A for object [this+0x24] (a setter whose change is logged/replicated)
+4963C0	QGNet_Post	-	Post(objectId, cmd, size, data*) on g_net: allocates a network message {short room(g_app+0xBC)->+8; short obj; short cmd; short len; data[]} and sends it to the other players (Sierra Network multiplayer)
+42DEF0	QGCharacter_Set_cmd1C	-	QGCharacter slot +0x2C: posts network message 0x1C for object [this+0x24] (a setter whose change is replicated to the other players)
+425FF0	QGCharacter_Set_cmd0F	-	QGCharacter slot +0x30: posts network message 0x0F for object [this+0x24] (a setter whose change is replicated to the other players)
+426020	QGCharacter_Set_cmd0E	-	QGCharacter slot +0x34: posts network message 0x0E for object [this+0x24] (a setter whose change is replicated to the other players)
+426050	QGCharacter_Set_cmd0D	-	QGCharacter slot +0x38: posts network message 0x0D for object [this+0x24] (a setter whose change is replicated to the other players)
+4260B0	QGCharacter_Set_cmd0C	-	QGCharacter slot +0x3C: posts network message 0x0C for object [this+0x24] (a setter whose change is replicated to the other players)
+4260E0	QGCharacter_Set_cmd14	-	QGCharacter slot +0x40: posts network message 0x14 for object [this+0x24] (a setter whose change is replicated to the other players)
+426110	QGCharacter_Set_cmd13	-	QGCharacter slot +0x44: posts network message 0x13 for object [this+0x24] (a setter whose change is replicated to the other players)
+426220	QGCharacter_Set_cmd12	-	QGCharacter slot +0x48: posts network message 0x12 for object [this+0x24] (a setter whose change is replicated to the other players)
+426280	QGCharacter_Set_cmd10	-	QGCharacter slot +0x4C: posts network message 0x10 for object [this+0x24] (a setter whose change is replicated to the other players)
+4262C0	QGCharacter_Set_cmd1A	-	QGCharacter slot +0x60: posts network message 0x1A for object [this+0x24] (a setter whose change is replicated to the other players)
+426340	QGCharacter_Set_cmd0A	-	QGCharacter slot +0x64: posts network message 0x0A for object [this+0x24] (a setter whose change is replicated to the other players)
 4AFA30	QGPlayer_ctor	-	constructor of the 0x5B0 byte QGPlayer stored at g_app+0x144 (base sub_4AB280): input-lock counters +0x58C/+0x590, hero name at +0xC0, owns the QGHeroChar at +0x588

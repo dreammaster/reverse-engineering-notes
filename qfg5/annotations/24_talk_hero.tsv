@@ -20,7 +20,7 @@
 4C2D90	QGHeroChar_ctor	-	QGHeroChar: 0x448 bytes created by QGPlayer_ctor, stored in QGGame+0x80 (the most used game field: 210 room accesses). Base ctor sub_4C1E40; stats around +0x39C..+0x3D8, state flags +0x160
 50A420	QGHeroChar_vtbl	-	QGHeroChar vtable (57 slots)
 4C37E0	QGHeroChar_UseSkill	-	slot +0x98 UseSkill(id): looks id up in g_skillTable (stride 0x10: id, points, state mask), checks/sets the game flag bit (g_game+0x90 bitfield), adds points (extra at 1st/5th use of some skills) to the skill total at +0x3A0 (cap 1000), calls own slot +0x78, plays a sound (0xEDCD). 65 uses / 22 room DLLs: THE most used hero slot
-4C3AF0	QGHeroChar_UseSkillAndLog	-	slot +0xC0: calls UseSkill(id), and if it returned true and g_stateLog+8 is set calls sub_496810 (9 uses)
+4C3AF0	QGHeroChar_UseSkillNet	-	slot +0xC0: calls UseSkill(id), and if it returned true and the network session is active (g_net+8) calls sub_496810 to tell the other players (9 uses)
 4C5880	QGHeroChar_AddInventoryItem	-	slot +0x80 (?): allocates a QGInventoryItem (g_heap_QGInventoryItem) and appends it to g_inventory (23 uses / 11 DLLs)
 4C4630	QGHeroChar_v068	-	slot +0x68: 16 case switch with random rolls (g_app vtbl+8) on another object (arg) - combat/stat roll? 43 uses / 14 DLLs
 4C3B20	QGHeroChar_v078	-	slot +0x78 (1, n*3): stat/experience award helper called by UseSkill, compares against caps (0x1F4, 0x226)
@@ -28,3 +28,5 @@
 462000	QGActor_TestStateBit3	-	(?) (state (+0x160) >> 3) & 1
 462010	QGActor_HasSize	-	(?) returns [this+0x38] > 0 && [this+0x3C] > 0
 50F510	g_skillTable	-	table for QGHeroChar_UseSkill: 0x10 byte entries {id, points, state mask, ?}, zero terminated
+494C90	QGNet_HandleMessage	-	receives a multiplayer message: switch on 29 message types 0x00..0x1C (docs/net_messages.tsv): 0x0A create world object, 0x0B..0x13 object updates, 0x1C ... Strings: version mismatch with host
+494B20	QGNet_SendMessage	-	(?) sends a message of a given type (called as (type, 1, flag...) from QGNet_HandleMessage for replies)

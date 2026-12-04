@@ -1,0 +1,11 @@
+# addr	name	decl	comment   (hand-written from QGWorldMgr_CreateObject (kind switch); (?) = best guess)
+42DF30	QGCharacter_ctor_id	-	world object kind 0: QGCharacter (0x620 bytes) built from a network/object id (the NewCharacter factory uses sub_42DFC0)
+4745E0	QGWorldItem_ctor	-	(?) world object kind 2: 0x78 bytes, base sub_4D72C0, vtbl 0x50D588 (next to the QGInventoryItem code)
+4D6A50	QG2DObject_ctor	-	world object kind 3: QG2DObject (0x88 bytes, heap g_heap_QG2DObject), base sub_4D6970
+4D7800	QGFreeModel_ctor	-	world object kind 4: QGFreeModel (0x78 bytes, heap g_heap_QGFreeModel), base sub_4D7320
+4D7A60	QGWorldObj5_ctor	-	world object kind 5: 0x20 bytes
+448470	QGWorldObj6_ctor	-	(?) world object kind 6: 0x90 bytes, base sub_4D72C0, code lives next to the QGEffect code
+449100	QGWorldObj7_ctor	-	world object kind 7: 0x210 bytes, base sub_4D7320
+4D72C0	QGWorldObject_baseA	-	(?) common world-object base used by kinds 2 and 6
+4D6970	QGWorldObject_baseB	-	(?) common world-object base used by kinds 3 and 5
+4D7320	QGWorldObject_baseC	-	(?) common world-object base used by kinds 4 and 7

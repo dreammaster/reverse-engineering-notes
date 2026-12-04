@@ -48,7 +48,7 @@ and stores the results in globals. Objects the room creates are tracked by id in
 | +0x58 | `g_config` | QGConfig (config / difficulty values, e.g. `+0xD0`) |
 | +0x5C | `g_talkMgr` | `QGTalkMgr`: 0xCB8 bytes, conversation/caption UI, target of `Say` (see classes.md) |
 | +0x60 | `g_inventory` (?) | 0x30-byte object (near `QGInventoryItem` code – inventory?) |
-| +0x64 | `g_stateLog` | 0xE4 bytes, state-change log |
+| +0x64 | `g_net` | 0xE4 bytes, multiplayer session (QGNet) |
 | +0x68 | `g_fontMgr` (?) | 0x458 bytes |
 | +0x6C | `g_sys_5687A0` | 0x1810 bytes, 37 virtual slots |
 | +0x70 | `g_resMgr` | 0x24 bytes; resource/effect list head (+0x10) |
@@ -58,7 +58,7 @@ and stores the results in globals. Objects the room creates are tracked by id in
 | +0x84 | `g_navMgr` | 0x1020 bytes: regions, entry points, path finding |
 | +0x88 | `g_sys_566540` | 0x50 bytes, reset on every room change |
 | +0x80 | `QGHeroChar` | the hero character (0x448 bytes, owned by the `QGPlayer` at `g_app+0x144`); 210 accesses in 27 DLLs, `UseSkill` is slot +0x98 |
-| +0x24 | *(set later)* | object created by slot +0xC0 and destroyed by +0xC4 (transition/effect?) |
+| +0x24 | *(set later)* | the current music `QGSound`, created by slot +0xC0 (StartMusic) and released by +0xC4 (StopMusic) |
 | +0x690 | | current room number |
 
 ### The vtable is mostly factories
@@ -81,7 +81,7 @@ could not follow, so counts are lower bounds):
 | +0x01C | `GetEntryPoint(entry, pos*, orient*, region*)` (verified) | 99 | 20 | nav manager |
 | +0x0BC / +0x0B4 | `GetSound(id)` / `NewSound(a,b)` (guess) | 71 / 69 | 14 / 20 | sound manager |
 | +0x11C | `NewMessageTree(id)` (verified) | 62 | 26 | `Init` loads trees for room id and neighbours |
-| +0x0C0 / +0x0C4 | `StartTransition(a,b,c)` / `EndTransition(ms)` (guess) | 61 / 30 | 22 | |
+| +0x0C0 / +0x0C4 | `StartMusic(track,a,b)` / `StopMusic(fadeMs)` (verified) | 61 / 30 | 22 | |
 | +0x0DC, +0x0D4, +0x0D8 | `NewCharacter…` (verified creation, naming guess) | 38/25/24 | 7/12/12 | 0x620-byte character objects |
 | +0x13C | `RunDialogPage` (verified forwarder) | 34 | 13 | → `sub_43C590` ("Dialog page interrupted talker(s)") |
 | +0x184 | `SetRoomContext(a,b,c,d)` | 21 | 21 | called with zeros from `QGRoom_ctor` |

@@ -128,7 +128,7 @@ snd = {
     0x34: ("QGSound_Play", "sets impl+0x4A (playing) = 1 and starts playback (sub_4BF840); frees itself if it was not already playing (?)"),
     0x40: ("QGSound_SetLoop", "(?) [impl+0x88] = arg (31 uses / 17 DLLs)"),
     0x44: ("QGSound_SetPosition", "(?) [impl+0x98/0x9C] = double arg; re-applies via sub_4BF990 (reads/pans/volume). 45 uses / 18 DLLs"),
-    0x48: ("QGSound_FadeTo", "(?) FadeTo(double, int, bool) -> sub_4BF8C0 which calls Play (sub_4BF840) and sub_4BF990. Most used sound slot: 66 uses / 13 DLLs"),
+    0x48: ("QGSound_FadeTo", "(?) FadeTo(a, b, ms) (QGGame_StopMusic calls it with (0, 0, ms)) -> sub_4BF8C0 which calls Play (sub_4BF840) and sub_4BF990. Most used sound slot: 66 uses / 13 DLLs"),
     0x4C: ("QGSound_Reset", "impl+0xC8 = 0, this+0x20 = 0"),
     0xD00: ("QGSound_IsPlaying", ""),
 }
@@ -150,21 +150,21 @@ for k, sym in enumerate(sndv):
 cv = vtable("off_508C58", 29)
 add("off_508C58", "QGCharacter_vtbl", "QGCharacter vtable (29 slots seen). Object 0x620 bytes (QGGame_NewCharacter, ctor sub_42DFC0 after base sub_4257A0)")
 add("sub_42DFC0", "QGCharacter_ctor", "QGCharacter ctor (0x620 bytes)")
-add("sub_4963C0", "QGStateLog_Post", "Post(objectId, cmd, size, data*) on g_stateLog (g_stateLog): allocates a record {short room(g_app+0xBC)->+8; short obj; short cmd; short len; data[]} and queues it")
+add("sub_4963C0", "QGNet_Post", "Post(objectId, cmd, size, data*) on g_net: allocates a network message {short room(g_app+0xBC)->+8; short obj; short cmd; short len; data[]} and sends it to the other players (Sierra Network multiplayer)")
 for k, sym in enumerate(cv):
     off = 4 * k
     b = body(sym)
-    if any(x in ("call sub_4963C0", "call QGStateLog_Post") for x in b):
+    if any(x in ("call sub_4963C0", "call QGStateLog_Post", "call QGNet_Post") for x in b):
         pushes = [x.split(None, 1)[1].strip() for x in b if x.startswith("push")]
         cmd = None
         for i, x in enumerate(b):
-            if x in ("call sub_4963C0", "call QGStateLog_Post"):
+            if x in ("call sub_4963C0", "call QGStateLog_Post", "call QGNet_Post"):
                 pp = [y.split(None, 1)[1].strip() for y in b[:i] if y.startswith("push")]
                 if len(pp) >= 3:
                     c = pp[-2]; cmd = int(c[:-1], 16) if c.endswith("h") else (int(c) if c.isdigit() else None)
                 break
         if cmd is not None:
-            add(sym, "QGCharacter_Set_cmd%02X" % cmd, "QGCharacter slot +0x%02X: posts state-log command 0x%02X for object [this+0x24] (a setter whose change is logged/replicated)" % (off, cmd))
+            add(sym, "QGCharacter_Set_cmd%02X" % cmd, "QGCharacter slot +0x%02X: posts network message 0x%02X for object [this+0x24] (a setter whose change is replicated to the other players)" % (off, cmd))
 
 # ---------------------------------------------------------------- misc names
 add("sub_45EC00", "G2Node_Unlink", "G2Node base: unlink from owner list (+4 prev, +8 next, +0xC owner header: +4 head, +8 tail)")
