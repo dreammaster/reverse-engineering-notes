@@ -66046,7 +66046,7 @@ wt_immobile     endp
 
 ; Attributes: bp-based frame
 
-sub_2F3C2       proc far                ; CODE XREF: wt_tangle+12C↓p
+tangle_grow     proc far                ; CODE XREF: wt_tangle+12C↓p
                                         ; wt_tangle+152↓p ...
 
 var_A           = word ptr -0Ah
@@ -66093,7 +66093,7 @@ arg_2           = word ptr  8
                 jmp     loc_2F4DC
 ; ---------------------------------------------------------------------------
 
-loc_2F41A:                              ; CODE XREF: sub_2F3C2+53↑j
+loc_2F41A:                              ; CODE XREF: tangle_grow+53↑j
                 push    si
                 push    di
                 mov     ax, 1
@@ -66105,7 +66105,7 @@ loc_2F41A:                              ; CODE XREF: sub_2F3C2+53↑j
                 jmp     loc_2F4DC
 ; ---------------------------------------------------------------------------
 
-loc_2F42F:                              ; CODE XREF: sub_2F3C2+68↑j
+loc_2F42F:                              ; CODE XREF: tangle_grow+68↑j
                 mov     ax, 16Eh
                 push    ax
                 mov     ax, 20h ; ' '
@@ -66164,7 +66164,7 @@ loc_2F42F:                              ; CODE XREF: sub_2F3C2+68↑j
                 jmp     short loc_2F4DE
 ; ---------------------------------------------------------------------------
 
-loc_2F4BD:                              ; CODE XREF: sub_2F3C2+93↑j
+loc_2F4BD:                              ; CODE XREF: tangle_grow+93↑j
                 push    si
                 push    [bp+var_8]
                 push    [bp+var_6]
@@ -66176,17 +66176,17 @@ loc_2F4BD:                              ; CODE XREF: sub_2F3C2+93↑j
                 or      al, byte ptr [bp+var_4]
                 mov     es:[bx+si], al
 
-loc_2F4DC:                              ; CODE XREF: sub_2F3C2+55↑j
-                                        ; sub_2F3C2+6A↑j
+loc_2F4DC:                              ; CODE XREF: tangle_grow+55↑j
+                                        ; tangle_grow+6A↑j
                 xor     ax, ax
 
-loc_2F4DE:                              ; CODE XREF: sub_2F3C2+F9↑j
+loc_2F4DE:                              ; CODE XREF: tangle_grow+F9↑j
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf    4
-sub_2F3C2       endp
+tangle_grow     endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -66344,7 +66344,7 @@ loc_2F60F:                              ; CODE XREF: wt_tangle+124↑j
                 push    si
                 push    di
                 push    cs
-                call    near ptr sub_2F3C2
+                call    near ptr tangle_grow
                 or      ax, ax
                 jnz     short loc_2F64F
                 cmp     [bp+var_6], 0
@@ -66374,7 +66374,7 @@ loc_2F635:                              ; CODE XREF: wt_tangle+14B↑j
                 push    si
                 push    di
                 push    cs
-                call    near ptr sub_2F3C2
+                call    near ptr tangle_grow
                 or      ax, ax
                 jnz     short loc_2F64F
                 cmp     [bp+x], 0
@@ -66419,7 +66419,7 @@ loc_2F683:                              ; CODE XREF: wt_tangle:loc_2F626↑j
                 push    si
                 push    di
                 push    cs
-                call    near ptr sub_2F3C2
+                call    near ptr tangle_grow
                 jmp     short loc_2F690
 ; ---------------------------------------------------------------------------
 
