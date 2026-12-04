@@ -284636,7 +284636,7 @@ sub_4B7A50      endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; QGScript slot +0x0A8: adds a step of type 0x12 (target Set_cmd06(p50))
+; QGScript slot +0x0A8: adds a step of type 0x12: target(secondary)+0xE4 = QGCharacter_Set_cmd06(p50): net-posting character setter
 
 QGScript_CharSetCmd06 proc near         ; DATA XREF: .rdata:00508FE8↓o
                                         ; .rdata:0050DC98↓o ...
@@ -284668,7 +284668,7 @@ QGScript_CharSetCmd06 endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; QGScript slot +0x0AC: adds a step of type 0x13 (target Set_cmd11(p50))
+; QGScript slot +0x0AC: adds a step of type 0x13: target(secondary)+0xE8 = QGCharacter_Set_cmd11(p50): net-posting character setter
 
 QGScript_CharSetCmd11 proc near         ; DATA XREF: .rdata:00508FEC↓o
                                         ; .rdata:0050DC9C↓o ...
@@ -286790,9 +286790,9 @@ QGScript_Add_39 endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; QGScript slot +0x00C: typed helper, adds an atom of step type 0x3A (see docs/script_step_types.tsv)
+; QGScript slot +0x00C: adds a step of type 0x3A: atom's owning script (atom+0x38) -> QGScript_Cancel(p48 as byte)
 
-QGScript_Add_3A proc near               ; DATA XREF: .rdata:00508F4C↓o
+QGScript_ScriptCancel proc near         ; DATA XREF: .rdata:00508F4C↓o
                                         ; .rdata:0050DBFC↓o ...
 
 arg_0           = dword ptr  4
@@ -286814,16 +286814,16 @@ arg_8           = dword ptr  0Ch
                 push    edx
                 call    dword ptr [eax+3Ch]
                 retn    0Ch
-QGScript_Add_3A endp
+QGScript_ScriptCancel endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
-; QGScript slot +0x018: typed helper, adds an atom of step type 0x3B (see docs/script_step_types.tsv)
+; QGScript slot +0x018: adds a step of type 0x3B: atom's owning script (atom+0x38) -> QGScript_Rewind(p48, p50)
 
-QGScript_Add_3B_4B8810 proc near        ; DATA XREF: .rdata:00508F58↓o
+QGScript_ScriptRewind_4B8810 proc near  ; DATA XREF: .rdata:00508F58↓o
                                         ; .rdata:0050DC08↓o ...
 
 arg_0           = dword ptr  4
@@ -286845,16 +286845,16 @@ arg_8           = dword ptr  0Ch
                 push    edx
                 call    dword ptr [eax+3Ch]
                 retn    0Ch
-QGScript_Add_3B_4B8810 endp
+QGScript_ScriptRewind_4B8810 endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
-; QGScript slot +0x014: typed helper, adds an atom of step type 0x3B (see docs/script_step_types.tsv)
+; QGScript slot +0x014: adds a step of type 0x3B: atom's owning script (atom+0x38) -> QGScript_Rewind(p48, p50)
 
-QGScript_Add_3B proc near               ; DATA XREF: .rdata:00508F54↓o
+QGScript_ScriptRewind proc near         ; DATA XREF: .rdata:00508F54↓o
                                         ; .rdata:0050DC04↓o ...
 
 arg_0           = dword ptr  4
@@ -286875,7 +286875,7 @@ arg_8           = dword ptr  0Ch
                 push    edx
                 call    dword ptr [eax+3Ch]
                 retn    0Ch
-QGScript_Add_3B endp
+QGScript_ScriptRewind endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -287472,9 +287472,9 @@ QGScript_ShowDialogPage endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; QGScript slot +0x178: typed helper, adds an atom of step type 0x48 (see docs/script_step_types.tsv)
+; QGScript slot +0x178: adds a step of type 0x48: QGGame slot +0x1D8 NewObj(p48, p50, p58)
 
-QGScript_Add_48 proc near               ; DATA XREF: .rdata:005090B8↓o
+QGScript_GameNewObj proc near           ; DATA XREF: .rdata:005090B8↓o
                                         ; .rdata:0050DD68↓o ...
 
 arg_0           = dword ptr  4
@@ -287499,7 +287499,7 @@ arg_10          = dword ptr  14h
                 push    edx
                 call    dword ptr [eax+3Ch]
                 retn    14h
-QGScript_Add_48 endp
+QGScript_GameNewObj endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -288030,7 +288030,7 @@ QGScript_Add_22_4B8FD0 endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; QGScript slot +0x1A4: adds a step of type 0x16 (set follow target) (?)
+; QGScript slot +0x1A4: adds a step of type 0x16: target(secondary)+0xA0 = sub_429860(p50): sets/changes the character's follow target (field +0x528; 0 = the hero) (?)
 
 QGScript_CharFollow proc near           ; DATA XREF: .rdata:005090E4↓o
                                         ; .rdata:0050DD94↓o ...
@@ -288062,7 +288062,7 @@ QGScript_CharFollow endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; QGScript slot +0x1A8: adds a step of type 0x17 (clear follow) (?)
+; QGScript slot +0x1A8: adds a step of type 0x17: target(secondary)+0xA4 = sub_429AF0(): clears follow target/state (+0x528, +0x4A4) (?)
 
 QGScript_CharStopFollow proc near       ; DATA XREF: .rdata:005090E8↓o
                                         ; .rdata:0050DD98↓o ...
@@ -430708,10 +430708,10 @@ off_508F40      dd offset loc_432400    ; DATA XREF: sub_432360+3B↑o
                                         ; sub_432430+6↑o
                 dd offset G2Node_Unlink
                 dd offset QGScript_Start
-                dd offset QGScript_Add_3A
+                dd offset QGScript_ScriptCancel
                 dd offset QGScript_Cancel
-                dd offset QGScript_Add_3B
-                dd offset QGScript_Add_3B_4B8810
+                dd offset QGScript_ScriptRewind
+                dd offset QGScript_ScriptRewind_4B8810
                 dd offset QGScript_Rewind
                 dd offset sub_4B7320
                 dd offset sub_432480
@@ -430799,7 +430799,7 @@ off_508F40      dd offset loc_432400    ; DATA XREF: sub_432360+3B↑o
                 dd offset QGScript_Add_3C_4B8B70
                 dd offset QGScript_Add_3C_4B8B70
                 dd offset QGScript_ShowDialogPage
-                dd offset QGScript_Add_48
+                dd offset QGScript_GameNewObj
                 dd offset sub_4B8C60
                 dd offset sub_4B8CC0
                 dd offset QGScript_Add_4B
@@ -433105,10 +433105,10 @@ off_50DBF0      dd offset loc_4840F0    ; DATA XREF: sub_484050+36↑o
                                         ; sub_484120+3↑o
                 dd offset G2Node_Unlink
                 dd offset QGScript_Start
-                dd offset QGScript_Add_3A
+                dd offset QGScript_ScriptCancel
                 dd offset QGScript_Cancel
-                dd offset QGScript_Add_3B
-                dd offset QGScript_Add_3B_4B8810
+                dd offset QGScript_ScriptRewind
+                dd offset QGScript_ScriptRewind_4B8810
                 dd offset QGScript_Rewind
                 dd offset sub_4B7320
                 dd offset sub_484170
@@ -433196,7 +433196,7 @@ off_50DBF0      dd offset loc_4840F0    ; DATA XREF: sub_484050+36↑o
                 dd offset QGScript_Add_3C_4B8B70
                 dd offset QGScript_Add_3C_4B8B70
                 dd offset QGScript_ShowDialogPage
-                dd offset QGScript_Add_48
+                dd offset QGScript_GameNewObj
                 dd offset sub_4B8C60
                 dd offset sub_4B8CC0
                 dd offset QGScript_Add_4B
@@ -434281,10 +434281,10 @@ QGScript_vtbl   dd offset QGScript_dtor ; DATA XREF: QGScript_ctor+48↑o
                                         ; QGScript vtable, 135 slots (0x218 bytes of slots)
                 dd offset G2Node_Unlink
                 dd offset QGScript_Start
-                dd offset QGScript_Add_3A
+                dd offset QGScript_ScriptCancel
                 dd offset QGScript_Cancel
-                dd offset QGScript_Add_3B
-                dd offset QGScript_Add_3B_4B8810
+                dd offset QGScript_ScriptRewind
+                dd offset QGScript_ScriptRewind_4B8810
                 dd offset QGScript_Rewind
                 dd offset sub_4B7320
                 dd offset QGScript_Update
@@ -434372,7 +434372,7 @@ QGScript_vtbl   dd offset QGScript_dtor ; DATA XREF: QGScript_ctor+48↑o
                 dd offset QGScript_Add_3C_4B8B70
                 dd offset QGScript_Add_3C_4B8B70
                 dd offset QGScript_ShowDialogPage
-                dd offset QGScript_Add_48
+                dd offset QGScript_GameNewObj
                 dd offset sub_4B8C60
                 dd offset sub_4B8CC0
                 dd offset QGScript_Add_4B

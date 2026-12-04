@@ -2,10 +2,10 @@
 4B70F0	QGScript_dtor	-	QGScript slot +0x000: scalar deleting destructor; cancels every atom (sub_4BB8A0) and frees the atom array
 45EC00	G2Node_Unlink	-	G2Node base: unlink from owner list (+4 prev, +8 next, +0xC owner). Shared by QGScript/QGSound/QGCharacter
 4B7250	QGScript_Start	-	QGScript slot +0x008: appends the script to the active script list g_app+0x158, then calls Update(0)
-4B87E0	QGScript_Add_3A	-	QGScript slot +0x00C: typed helper, adds an atom of step type 0x3A (see docs/script_step_types.tsv)
+4B87E0	QGScript_ScriptCancel	-	QGScript slot +0x00C: adds a step of type 0x3A: atom's owning script (atom+0x38) -> QGScript_Cancel(p48 as byte)
 4B7290	QGScript_Cancel	-	QGScript slot +0x010: runs the per-atom cancel handler (sub_4BB8A0) on every pending atom
-4B8840	QGScript_Add_3B	-	QGScript slot +0x014: typed helper, adds an atom of step type 0x3B (see docs/script_step_types.tsv)
-4B8810	QGScript_Add_3B_4B8810	-	QGScript slot +0x018: typed helper, adds an atom of step type 0x3B (see docs/script_step_types.tsv)
+4B8840	QGScript_ScriptRewind	-	QGScript slot +0x014: adds a step of type 0x3B: atom's owning script (atom+0x38) -> QGScript_Rewind(p48, p50)
+4B8810	QGScript_ScriptRewind_4B8810	-	QGScript slot +0x018: adds a step of type 0x3B: atom's owning script (atom+0x38) -> QGScript_Rewind(p48, p50)
 4B7340	QGScript_Rewind	-	QGScript slot +0x01C: (?) re-times all atoms relative to now
 4B73C0	QGScript_Update	-	QGScript slot +0x024: Update(relative): fires every due atom; for each completed atom calls the callback at +0x24 (or G2Node slot 4 when none)
 4B7200	QGScript_SetCallback	-	QGScript slot +0x028: [this+0x24] = cb: int (*cb)(QGScriptAtom*) - room DLL function called when an atom fires. 146 uses / 24 DLLs
@@ -22,6 +22,8 @@
 4B81B0	QGScript_PostCmd10E	-	QGScript slot +0x094: adds a step of type 0x0F: posts target command 0x10E
 4B81E0	QGScript_PostCmd1C	-	QGScript slot +0x098: adds a step of type 0x10: posts target command 0x1C
 4B7A10	QGScript_Add_11	-	QGScript slot +0x0A0: typed helper, adds an atom of step type 0x11 (see docs/script_step_types.tsv)
+4B7A80	QGScript_CharSetCmd06	-	QGScript slot +0x0A8: adds a step of type 0x12: target(secondary)+0xE4 = QGCharacter_Set_cmd06(p50): net-posting character setter
+4B7AB0	QGScript_CharSetCmd11	-	QGScript slot +0x0AC: adds a step of type 0x13: target(secondary)+0xE8 = QGCharacter_Set_cmd11(p50): net-posting character setter
 4B7B30	QGScript_AddAtomString	-	QGScript slot +0x0B0: type 0x14 with a 0x400 byte string buffer copied from arg (operator_new)
 4B7B00	QGScript_Add_14	-	QGScript slot +0x0B4: typed helper, adds an atom of step type 0x14 (see docs/script_step_types.tsv)
 4B7AE0	QGScript_Add_14_4B7AE0	-	QGScript slot +0x0B8: typed helper, adds an atom of step type 0x14 (see docs/script_step_types.tsv)
@@ -62,13 +64,15 @@
 4B8A60	QGScript_Add_44	-	QGScript slot +0x164: typed helper, adds an atom of step type 0x44 (see docs/script_step_types.tsv)
 4B8B70	QGScript_Add_3C_4B8B70	-	QGScript slot +0x16C: typed helper, adds an atom of step type 0x3C (see docs/script_step_types.tsv)
 4B8BE0	QGScript_ShowDialogPage	-	QGScript slot +0x174: adds a step of type 0x47: game->NewQGPage (+0x138), then RunDialogPage (+0x13C)
-4B8C30	QGScript_Add_48	-	QGScript slot +0x178: typed helper, adds an atom of step type 0x48 (see docs/script_step_types.tsv)
+4B8C30	QGScript_GameNewObj	-	QGScript slot +0x178: adds a step of type 0x48: QGGame slot +0x1D8 NewObj(p48, p50, p58)
 4B8E50	QGScript_Add_4B	-	QGScript slot +0x184: typed helper, adds an atom of step type 0x4B (see docs/script_step_types.tsv)
 4B8D20	QGScript_DeleteObject_a	-	QGScript slot +0x190: adds a step of type 0x4C: delete *(Obj**)p48; *p48 = 0
 4B8D50	QGScript_DeleteObject_b	-	QGScript slot +0x194: adds a step of type 0x4D: same as 4C (variant)
 4B8D80	QGScript_DeleteObject_c	-	QGScript slot +0x198: adds a step of type 0x4E: same as 4C (variant)
 4B8F90	QGScript_Add_22	-	QGScript slot +0x19C: typed helper, adds an atom of step type 0x22 (see docs/script_step_types.tsv)
 4B8FD0	QGScript_Add_22_4B8FD0	-	QGScript slot +0x1A0: typed helper, adds an atom of step type 0x22 (see docs/script_step_types.tsv)
+4B9010	QGScript_CharFollow	-	QGScript slot +0x1A4: adds a step of type 0x16: target(secondary)+0xA0 = sub_429860(p50): sets/changes the character's follow target (field +0x528; 0 = the hero) (?)
+4B9040	QGScript_CharStopFollow	-	QGScript slot +0x1A8: adds a step of type 0x17: target(secondary)+0xA4 = sub_429AF0(): clears follow target/state (+0x528, +0x4A4) (?)
 4B9070	QGScript_Add_4F	-	QGScript slot +0x1AC: typed helper, adds an atom of step type 0x4F (see docs/script_step_types.tsv)
 4B90A0	QGScript_Add_50	-	QGScript slot +0x1B0: typed helper, adds an atom of step type 0x50 (see docs/script_step_types.tsv)
 4B90D0	QGScript_NewEffect_a	-	QGScript slot +0x1B4: adds a step of type 0x18: game->NewQGEffect (+0x21C)

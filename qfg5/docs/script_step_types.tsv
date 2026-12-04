@@ -59,8 +59,8 @@ type	name	helpers	summary
 0x37	CallFn1	0x134	calls the room function p48(arg); returns 1 = done (0x80000000), else the atom stays pending | vcalls=+48h f=+48 lines=8
 0x38	CallFn2	0x130	calls the room function p48(a, b); returns 1 = done, else pending | vcalls=+48h f=+48 lines=15
 0x39	-	0x138	lines=7
-0x3A	-	0x00c	vcalls=+10h f=+38,+48 lines=10
-0x3B	-	0x014 0x018	vcalls=+1Ch f=+38,+48 lines=11
+0x3A	ScriptCancel	0x00c	atom's owning script (atom+0x38) -> QGScript_Cancel(p48 as byte) | vcalls=+10h f=+38,+48 lines=10
+0x3B	ScriptRewind	0x014 0x018	atom's owning script (atom+0x38) -> QGScript_Rewind(p48, p50) | vcalls=+1Ch f=+38,+48 lines=11
 0x3C	-	0x13c 0x16c 0x170	vcalls=+70h f=+48 lines=30
 0x3D	SetFlag	0x140	sets game flag p48: bit (p48&31) of dword g_game+0x90+(p48>>5)*4  [the story flag bitfield] | g=g_game f=+48 lines=14
 0x3E	ClearFlag	0x144	clears game flag p48 | g=g_game f=+48 lines=17
@@ -73,7 +73,7 @@ type	name	helpers	summary
 0x45	-	-	vcalls=+70h f=+48 lines=30
 0x46	-	-	vcalls=+70h f=+48 lines=30
 0x47	ShowDialogPage	0x174	game->NewQGPage (+0x138), then RunDialogPage (+0x13C) | vcalls=+138h,+4,+13Ch g=g_game f=+58,+48,+70,+68,+50 lines=34
-0x48	-	0x178	vcalls=+1D8h g=g_game f=+58,+48 lines=13
+0x48	GameNewObj	0x178	QGGame slot +0x1D8 NewObj(p48, p50, p58) | vcalls=+1D8h g=g_game f=+58,+48 lines=13
 0x49	NewCharacterD4	-	game->NewCharacterD4 (+0xD4) | vcalls=+0D4h g=g_game f=+70,+68,+58 lines=15
 0x4A	NewCharacter	-	game->NewCharacter (+0xDC), deletes an old object first | calls=operator_delete vcalls=+0DCh g=g_game f=+70,+68,+58,+48 lines=27
 0x4B	-	0x184	vcalls=+110h g=g_game f=+20,+28,+30,+74,+70,+48 lines=27

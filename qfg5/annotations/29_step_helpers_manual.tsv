@@ -1,5 +1,0 @@
-# addr	name	decl	comment   (typed script helpers renamed after their step type got a name in tools/script_types.py; gen_class_ann cannot resolve them once renamed)
-4B7A80	QGScript_CharSetCmd06	-	QGScript slot +0x0A8: adds a step of type 0x12 (target Set_cmd06(p50))
-4B7AB0	QGScript_CharSetCmd11	-	QGScript slot +0x0AC: adds a step of type 0x13 (target Set_cmd11(p50))
-4B9010	QGScript_CharFollow	-	QGScript slot +0x1A4: adds a step of type 0x16 (set follow target) (?)
-4B9040	QGScript_CharStopFollow	-	QGScript slot +0x1A8: adds a step of type 0x17 (clear follow) (?)

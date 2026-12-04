@@ -45,4 +45,7 @@ TYPES = {
     0x13: ("CharSetCmd11", "target(secondary)+0xE8 = QGCharacter_Set_cmd11(p50): net-posting character setter"),
     0x16: ("CharFollow", "target(secondary)+0xA0 = sub_429860(p50): sets/changes the character's follow target (field +0x528; 0 = the hero) (?)"),
     0x17: ("CharStopFollow", "target(secondary)+0xA4 = sub_429AF0(): clears follow target/state (+0x528, +0x4A4) (?)"),
+    0x3A: ("ScriptCancel", "atom's owning script (atom+0x38) -> QGScript_Cancel(p48 as byte)"),
+    0x3B: ("ScriptRewind", "atom's owning script (atom+0x38) -> QGScript_Rewind(p48, p50)"),
+    0x48: ("GameNewObj", "QGGame slot +0x1D8 NewObj(p48, p50, p58)"),
 }

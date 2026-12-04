@@ -113225,7 +113225,7 @@ static Bytes_18(void) {
 	make_array	(0X4B87D7,	0X9);
 	create_insn	(x=0X4B87E0);
 	op_stkvar	(x,	1);
-	set_name	(0X4B87E0,	"QGScript_Add_3A");
+	set_name	(0X4B87E0,	"QGScript_ScriptCancel");
 	create_insn	(x=0X4B87EC);
 	op_hex		(x,	1);
 	create_insn	(x=0X4B87F5);
@@ -113235,7 +113235,7 @@ static Bytes_18(void) {
 	make_array	(0X4B8807,	0X9);
 	create_insn	(x=0X4B8810);
 	op_stkvar	(x,	1);
-	set_name	(0X4B8810,	"QGScript_Add_3B_4B8810");
+	set_name	(0X4B8810,	"QGScript_ScriptRewind_4B8810");
 	create_insn	(x=0X4B8821);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B8828);
@@ -113243,7 +113243,7 @@ static Bytes_18(void) {
 	make_array	(0X4B8833,	0XD);
 	create_insn	(x=0X4B8840);
 	op_stkvar	(x,	1);
-	set_name	(0X4B8840,	"QGScript_Add_3B");
+	set_name	(0X4B8840,	"QGScript_ScriptRewind");
 	create_insn	(x=0X4B884F);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B8856);
@@ -113452,7 +113452,7 @@ static Bytes_18(void) {
 	make_array	(0X4B8C2A,	0X6);
 	create_insn	(x=0X4B8C30);
 	op_stkvar	(x,	1);
-	set_name	(0X4B8C30,	"QGScript_Add_48");
+	set_name	(0X4B8C30,	"QGScript_GameNewObj");
 	create_insn	(x=0X4B8C39);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B8C40);
@@ -113874,8 +113874,6 @@ static Bytes_18(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B93C1);
 	op_stkvar	(x,	1);
-	create_insn	(x=0X4B93C5);
-	op_stkvar	(x,	1);
 }
 
 //------------------------------------------------------------------------
@@ -113885,6 +113883,8 @@ static Bytes_19(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X4B93C5);
+	op_stkvar	(x,	1);
 	make_array	(0X4B93D9,	0X7);
 	create_insn	(x=0X4B93E0);
 	op_stkvar	(x,	1);
@@ -119100,8 +119100,6 @@ static Bytes_19(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4C1867);
 	op_stkvar	(x,	0);
-	create_insn	(x=0X4C1870);
-	op_stkvar	(x,	1);
 }
 
 //------------------------------------------------------------------------
@@ -119111,6 +119109,8 @@ static Bytes_20(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X4C1870);
+	op_stkvar	(x,	1);
 	create_insn	(x=0X4C1874);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4C187E);
@@ -124937,8 +124937,6 @@ static Bytes_20(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4CC4B8);
 	op_stkvar	(x,	1);
-	create_insn	(x=0X4CC4CB);
-	op_stkvar	(x,	0);
 }
 
 //------------------------------------------------------------------------
@@ -124948,6 +124946,8 @@ static Bytes_21(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X4CC4CB);
+	op_stkvar	(x,	0);
 	create_insn	(x=0X4CC4D7);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4CC4DF);
@@ -130878,8 +130878,6 @@ static Bytes_21(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4D6CC5);
 	op_stkvar	(x,	1);
-	create_insn	(x=0X4D6CC9);
-	op_stkvar	(x,	0);
 }
 
 //------------------------------------------------------------------------
@@ -130889,6 +130887,8 @@ static Bytes_22(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X4D6CC9);
+	op_stkvar	(x,	0);
 	create_insn	(x=0X4D6CDD);
 	op_stkvar	(x,	0);
 	make_array	(0X4D6CEC,	0X4);
@@ -135884,8 +135884,6 @@ static Bytes_22(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4DDDDA);
 	op_stkvar	(x,	0);
-	create_insn	(x=0X4DDDDE);
-	op_stkvar	(x,	1);
 }
 
 //------------------------------------------------------------------------
@@ -135895,6 +135893,8 @@ static Bytes_23(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X4DDDDE);
+	op_stkvar	(x,	1);
 	create_insn	(x=0X4DDDE1);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4DDDEA);
@@ -142031,8 +142031,6 @@ static Bytes_23(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4E4D27);
 	op_stkvar	(x,	0);
-	create_insn	(x=0X4E4D2B);
-	op_hex		(x,	1);
 }
 
 //------------------------------------------------------------------------
@@ -142042,6 +142040,8 @@ static Bytes_24(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X4E4D2B);
+	op_hex		(x,	1);
 	create_insn	(x=0X4E4D32);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4E4D40);
@@ -148362,8 +148362,6 @@ static Bytes_24(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4EAD84);
 	op_stkvar	(x,	0);
-	create_insn	(x=0X4EAD88);
-	op_stkvar	(x,	1);
 }
 
 //------------------------------------------------------------------------
@@ -148373,6 +148371,8 @@ static Bytes_25(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X4EAD88);
+	op_stkvar	(x,	1);
 	create_insn	(x=0X4EAD9A);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4EADA1);
@@ -227839,11 +227839,11 @@ static Functions_2(void) {
 	set_frame_size(0X4B7A50, 0, 0, 0X14);
 	add_func    (0X4B7A80,0X4B7AA4);
 	set_func_flags(0X4B7A80,0x5400);
-	set_func_cmt(0X4B7A80,	"QGScript slot +0x0A8: adds a step of type 0x12 (target Set_cmd06(p50))", 0);
+	set_func_cmt(0X4B7A80,	"QGScript slot +0x0A8: adds a step of type 0x12: target(secondary)+0xE4 = QGCharacter_Set_cmd06(p50): net-posting character setter", 0);
 	set_frame_size(0X4B7A80, 0, 0, 0X10);
 	add_func    (0X4B7AB0,0X4B7AD4);
 	set_func_flags(0X4B7AB0,0x5400);
-	set_func_cmt(0X4B7AB0,	"QGScript slot +0x0AC: adds a step of type 0x13 (target Set_cmd11(p50))", 0);
+	set_func_cmt(0X4B7AB0,	"QGScript slot +0x0AC: adds a step of type 0x13: target(secondary)+0xE8 = QGCharacter_Set_cmd11(p50): net-posting character setter", 0);
 	set_frame_size(0X4B7AB0, 0, 0, 0X10);
 	add_func    (0X4B7AE0,0X4B7AFE);
 	set_func_flags(0X4B7AE0,0x5400);
@@ -228046,15 +228046,15 @@ static Functions_2(void) {
 	set_frame_size(0X4B87B0, 0, 0, 0X14);
 	add_func    (0X4B87E0,0X4B8807);
 	set_func_flags(0X4B87E0,0x5400);
-	set_func_cmt(0X4B87E0,	"QGScript slot +0x00C: typed helper, adds an atom of step type 0x3A (see docs/script_step_types.tsv)", 0);
+	set_func_cmt(0X4B87E0,	"QGScript slot +0x00C: adds a step of type 0x3A: atom's owning script (atom+0x38) -> QGScript_Cancel(p48 as byte)", 0);
 	set_frame_size(0X4B87E0, 0, 0, 0XC);
 	add_func    (0X4B8810,0X4B8833);
 	set_func_flags(0X4B8810,0x5400);
-	set_func_cmt(0X4B8810,	"QGScript slot +0x018: typed helper, adds an atom of step type 0x3B (see docs/script_step_types.tsv)", 0);
+	set_func_cmt(0X4B8810,	"QGScript slot +0x018: adds a step of type 0x3B: atom's owning script (atom+0x38) -> QGScript_Rewind(p48, p50)", 0);
 	set_frame_size(0X4B8810, 0, 0, 0XC);
 	add_func    (0X4B8840,0X4B8861);
 	set_func_flags(0X4B8840,0x5400);
-	set_func_cmt(0X4B8840,	"QGScript slot +0x014: typed helper, adds an atom of step type 0x3B (see docs/script_step_types.tsv)", 0);
+	set_func_cmt(0X4B8840,	"QGScript slot +0x014: adds a step of type 0x3B: atom's owning script (atom+0x38) -> QGScript_Rewind(p48, p50)", 0);
 	set_frame_size(0X4B8840, 0, 0, 0XC);
 	add_func    (0X4B8870,0X4B8891);
 	set_func_flags(0X4B8870,0x5400);
@@ -228115,7 +228115,7 @@ static Functions_2(void) {
 	set_frame_size(0X4B8BE0, 0X4, 0, 0X20);
 	add_func    (0X4B8C30,0X4B8C57);
 	set_func_flags(0X4B8C30,0x5400);
-	set_func_cmt(0X4B8C30,	"QGScript slot +0x178: typed helper, adds an atom of step type 0x48 (see docs/script_step_types.tsv)", 0);
+	set_func_cmt(0X4B8C30,	"QGScript slot +0x178: adds a step of type 0x48: QGGame slot +0x1D8 NewObj(p48, p50, p58)", 0);
 	set_frame_size(0X4B8C30, 0, 0, 0X14);
 	add_func    (0X4B8C60,0X4B8CBB);
 	set_func_flags(0X4B8C60,0x5400);
@@ -228155,11 +228155,11 @@ static Functions_2(void) {
 	set_frame_size(0X4B8FD0, 0XC, 0, 0X18);
 	add_func    (0X4B9010,0X4B9034);
 	set_func_flags(0X4B9010,0x5400);
-	set_func_cmt(0X4B9010,	"QGScript slot +0x1A4: adds a step of type 0x16 (set follow target) (?)", 0);
+	set_func_cmt(0X4B9010,	"QGScript slot +0x1A4: adds a step of type 0x16: target(secondary)+0xA0 = sub_429860(p50): sets/changes the character's follow target (field +0x528; 0 = the hero) (?)", 0);
 	set_frame_size(0X4B9010, 0, 0, 0X10);
 	add_func    (0X4B9040,0X4B9061);
 	set_func_flags(0X4B9040,0x5400);
-	set_func_cmt(0X4B9040,	"QGScript slot +0x1A8: adds a step of type 0x17 (clear follow) (?)", 0);
+	set_func_cmt(0X4B9040,	"QGScript slot +0x1A8: adds a step of type 0x17: target(secondary)+0xA4 = sub_429AF0(): clears follow target/state (+0x528, +0x4A4) (?)", 0);
 	set_frame_size(0X4B9040, 0, 0, 0XC);
 	add_func    (0X4B9070,0X4B9097);
 	set_func_flags(0X4B9070,0x5400);
@@ -228458,6 +228458,10 @@ static Functions_2(void) {
 	SetType(0X4BE5A0, "void __thiscall std__ios_base___ios_base(std::ios_base *__hidden this);");
 	set_frame_size(0X4BE5A0, 0X18, 0, 0);
 	set_name(0X504348, "??1ios_base@std@@UAE@XZ_2_SEH", SN_LOCAL);
+}
+
+static Functions_3(void) {
+
 	add_func    (0X4BE730,0X4BE7C1);
 	set_func_flags(0X4BE730,0x5404);
 	SetType(0X4BE730, "void __thiscall std__ios_base___ios_base(std::ios_base *__hidden this);");
@@ -228472,10 +228476,6 @@ static Functions_2(void) {
 	add_func    (0X4BEB60,0X4BEB75);
 	set_func_flags(0X4BEB60,0x5400);
 	set_frame_size(0X4BEB60, 0, 0, 0);
-}
-
-static Functions_3(void) {
-
 	add_func    (0X4BEB90,0X4BEBA5);
 	set_func_flags(0X4BEB90,0x5400);
 	SetType(0X4BEB90, "void __cdecl sub_4BEB90();");
@@ -231297,6 +231297,10 @@ static Functions_3(void) {
 	append_func_tail(0X4744F0,0X47ADC0,0X47AE15);
 	append_func_tail(0X475060,0X47AE20,0X47AE75);
 	append_func_tail(0X475140,0X47AE20,0X47AE75);
+}
+
+static Functions_4(void) {
+
 	append_func_tail(0X4769E0,0X47AE80,0X47AE9F);
 	append_func_tail(0X477AF0,0X47AE80,0X47AE9F);
 	append_func_tail(0X47FE80,0X4816A0,0X4816F5);
@@ -231313,10 +231317,6 @@ static Functions_3(void) {
 	append_func_tail(0X496850,0X49C240,0X49C25F);
 	append_func_tail(0X498350,0X49C240,0X49C25F);
 	append_func_tail(0X4991C0,0X49C240,0X49C25F);
-}
-
-static Functions_4(void) {
-
 	append_func_tail(0X498350,0X49C260,0X49C27F);
 	append_func_tail(0X4991C0,0X49C260,0X49C27F);
 	append_func_tail(0X49C550,0X49FB00,0X49FB55);
