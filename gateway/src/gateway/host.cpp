@@ -51,6 +51,17 @@ void hostReport() {
 			fprintf(stderr, " %02X", g_mem[fp + i]);
 		fprintf(stderr, "%c", 10);
 	}
+	if (getenv("GW_STRDBG")) {          // the status line buffers (data segment 0x852A / 0x8552)
+		uint32_t at = 0xC7F20 + 0x852A;
+		fprintf(stderr, "[str] 852A '");
+		for (int i = 0; i < 40 && g_mem[at + i]; i++)
+			fputc(g_mem[at + i] >= 32 && g_mem[at + i] < 127 ? g_mem[at + i] : '.', stderr);
+		at = 0xC7F20 + 0x8552;
+		fprintf(stderr, "' 8552 '");
+		for (int i = 0; i < 40 && g_mem[at + i]; i++)
+			fputc(g_mem[at + i] >= 32 && g_mem[at + i] < 127 ? g_mem[at + i] : '.', stderr);
+		fprintf(stderr, "'%c", 10);
+	}
 	if (const char *shot = getenv("GW_SHOT"))          // GW_SHOT=<file.ppm>: the video memory at the end of the run
 		hwSavePPM(shot);
 	if (getenv("GW_ECHO") && getenv("GW_LOG") && getenv("GW_GAME")) {      // GW_ECHO=1: the transcript the game wrote (GW_LOG) also goes to the console
@@ -209,6 +220,23 @@ intptr_t hostCall(const char *name, const intptr_t *args, int nargs) {
 				args = patched;
 			}
 			uint32_t picStart = *(uint32_t *)&g_mem[0xD22C6];
+			if (!strcmp(name, "Surface_draw") && getenv("GW_DRAWDBG")) {          // debugging: the surface a draw reads
+				uint32_t hdr = (((uint32_t)args[5] & 0xFFFF) << 4) + ((uint32_t)args[4] & 0xFFFF);
+				uint32_t dp = *(uint32_t *)&g_mem[hdr + 0x18];
+				uint32_t da = ((dp >> 16) << 4) + (dp & 0xFFFF);
+				fprintf(stderr, "[draw] y=%d x=%d mode=%d header at %05X:", (int)(int16_t)args[1], (int)(int16_t)args[2], (int)args[3], hdr);
+				for (int i = 0; i < 0x36; i++)
+					fprintf(stderr, " %02X", g_mem[hdr + i]);
+				fprintf(stderr, " | saved handle %02X%02X:%02X%02X slot ->", g_mem[hdr + 0x83], g_mem[hdr + 0x82], g_mem[hdr + 0x81], g_mem[hdr + 0x80]);
+				{
+					uint32_t sl = (((uint32_t)(g_mem[hdr + 0x82] | (g_mem[hdr + 0x83] << 8))) << 4) + (g_mem[hdr + 0x80] | (g_mem[hdr + 0x81] << 8));
+					fprintf(stderr, " %05X: %02X %02X %02X %02X", sl, g_mem[sl], g_mem[sl + 1], g_mem[sl + 2], g_mem[sl + 3]);
+				}
+				fprintf(stderr, " | data at %05X:", da);
+				for (int i = 0; i < 24; i++)
+					fprintf(stderr, " %02X", g_mem[da + i]);
+				fprintf(stderr, "%c", 10);
+			}
 			intptr_t r = emuCall(ef->seg, (uint16_t)(ef->ea - ((uint32_t)ef->seg << 4)), ef->farProc, ef->dwordRet, args, nargs > 20 ? 20 : nargs);
 			if (!strcmp(name, "PictureDecoder_load2") && getenv("GW_DUMPPIC")) {       // debugging: the destination of the decoder (dword_D22C6 at its end) is dumped
 				static int n = 0;
@@ -220,12 +248,12 @@ intptr_t hostCall(const char *name, const intptr_t *args, int nargs) {
 					fprintf(f, "%u%c", (unsigned)end, 10);
 					uint32_t start = ((picStart >> 16) << 4) + (picStart & 0xFFFF);
 				fprintf(f, "%u" "%c", start, 10);
-				fwrite(&g_mem[start], 1, 0x8000, f);
+				fwrite(&g_mem[start], 1, 0xC000, f);
 					fclose(f);
 				}
 			}
 			if (names)
-				fprintf(stderr, "[emu] %s(%llx, %llx) = %llx" "%c", name, (long long)args[0], (long long)args[1], (long long)r, 10);
+				fprintf(stderr, "[emu] %s(%llx, %llx, %llx, %llx, %llx, %llx) = %llx" "%c", name, (long long)args[0], (long long)args[1], (long long)args[2], (long long)args[3], (long long)args[4], (long long)args[5], (long long)r, 10);
 			return r;
 		}
 	std::map<std::string, HostFn>::iterator it = registry().find(name);
@@ -642,27 +670,93 @@ static intptr_t host_get_max_memory(const intptr_t *, int) {
 	// (the generated init_memory subtracts 0x800 with a borrow tested on the low word: keep the low word above 0x800)
 	return 0x1F000;
 }
+static uint32_t heapAlloc(uint32_t bytes);
 static intptr_t host_allocate_mem(const intptr_t *a, int n) {
 	ArgCursor c(a, n);
 	uint32_t size = (uint32_t)c.dword();
-	uint32_t at = heapSkipMessageIds(g_heapNext, size);
-	if (at + size > kHeapEnd)
-		return 0;
-	g_heapNext = (at + size + 15) & ~15u;
-	return farPtrFromLinear(at);
+	uint32_t at = heapAlloc(size);
+	return at ? farPtrFromLinear(at) : 0;
 }
 /** the original's handle manager is replaced by a bump allocator over the heap: a fixed handle is a pointer to the block, a movable handle a pointer to a
  * 4-byte master slot that holds the block's pointer (the generated code reads `*handle` directly); nothing is ever freed */
+static std::map<uint32_t, uint32_t> g_heapFree;     // free ranges below g_heapNext: start -> size
+static std::map<uint32_t, uint32_t> g_heapUsed;     // blocks handed out: start -> size
 static uint32_t heapAlloc(uint32_t bytes) {
 	bytes = (bytes + 15) & ~15u;
 	if (bytes == 0)
 		bytes = 16;
+	for (std::map<uint32_t, uint32_t>::iterator it = g_heapFree.begin(); it != g_heapFree.end(); ++it) {
+		if (it->second < bytes)
+			continue;
+		uint32_t at = it->first, rest = it->second - bytes;
+		g_heapFree.erase(it);
+		if (rest)
+			g_heapFree[at + bytes] = rest;
+		g_heapUsed[at] = bytes;
+		::memset(&g_mem[at], 0, bytes);
+		return at;
+	}
 	uint32_t at = heapSkipMessageIds(g_heapNext, bytes);
 	if (at + bytes > kHeapEnd)
 		return 0;
-	g_heapNext += bytes;
+	if (at > g_heapNext)
+		g_heapFree[g_heapNext] = at - g_heapNext;
+	g_heapNext = at + bytes;
+	g_heapUsed[at] = bytes;
 	::memset(&g_mem[at], 0, bytes);
 	return at;
+}
+/** returns a block to the heap (ranges that touch are merged; the end of the heap is given back to the bump pointer) */
+static void heapFree(uint32_t at) {
+	std::map<uint32_t, uint32_t>::iterator u = g_heapUsed.find(at);
+	if (u == g_heapUsed.end())
+		return;
+	uint32_t size = u->second;
+	g_heapUsed.erase(u);
+	std::map<uint32_t, uint32_t>::iterator n = g_heapFree.lower_bound(at);
+	if (n != g_heapFree.end() && n->first == at + size) {
+		size += n->second;
+		n = g_heapFree.erase(n);
+	}
+	if (n != g_heapFree.begin()) {
+		std::map<uint32_t, uint32_t>::iterator p = n;
+		--p;
+		if (p->first + p->second == at) {
+			at = p->first;
+			size += p->second;
+			g_heapFree.erase(p);
+		}
+	}
+	if (at + size == g_heapNext)
+		g_heapNext = at;
+	else
+		g_heapFree[at] = size;
+}
+static uint32_t heapLinear(intptr_t p) {
+	return linearOf((uint32_t)((p >> 16) & 0xFFFF), p & 0xFFFF);
+}
+/** kill_pointer(p): frees a fixed block */
+static intptr_t host_kill_pointer(const intptr_t *a, int n) {
+	ArgCursor c(a, n);
+	intptr_t p = c.ptr();
+	if (p)
+		heapFree(heapLinear(p));
+	return 0;
+}
+/** kill_handle(h): frees the block of a movable handle and its master slot */
+static intptr_t host_kill_handle(const intptr_t *a, int n) {
+	ArgCursor c(a, n);
+	intptr_t h = c.ptr();
+	if (!h)
+		return 0;
+	uint32_t slot = heapLinear(h);
+	if (g_heapUsed.find(slot) == g_heapUsed.end())
+		return 0;
+	uint32_t bp = (uint32_t)(g_mem[slot] | (g_mem[slot + 1] << 8) | (g_mem[slot + 2] << 16) | ((uint32_t)g_mem[slot + 3] << 24));
+	if (bp)
+		heapFree(heapLinear((intptr_t)bp));
+	heapFree(slot);
+	return 0;
 }
 static intptr_t host_new_fixed_handle(const intptr_t *a, int) {
 	uint32_t at = heapAlloc((uint32_t)(a[0] & 0xFFFF));
@@ -687,7 +781,11 @@ static intptr_t host_lock_handle(const intptr_t *a, int n) {
 }
 static intptr_t host_free_block(const intptr_t *, int) {
 	{
-		uint32_t paragraphs = (kHeapEnd - g_heapNext) >> 4;          // the memory manager counts in paragraphs
+		uint32_t largest = kHeapEnd - g_heapNext;
+		for (std::map<uint32_t, uint32_t>::iterator it = g_heapFree.begin(); it != g_heapFree.end(); ++it)
+			if (it->second > largest)
+				largest = it->second;
+		uint32_t paragraphs = largest >> 4;          // the memory manager counts in paragraphs
 		return (intptr_t)(paragraphs > 0xFFFF ? 0xFFFF : paragraphs);
 	}
 }
@@ -830,8 +928,8 @@ void installHost() {
 	registerHost("Sound_setTimerRate", host_return_zero);
 	registerHost("sub_1CC58", host_return_zero);
 	registerHost("sub_1CCB5", host_return_zero);
-	registerHost("kill_handle", host_return_zero);
-	registerHost("kill_pointer", host_return_zero);
+	registerHost("kill_handle", host_kill_handle);
+	registerHost("kill_pointer", host_kill_pointer);
 	registerHost("sub_1AA0C", host_near_malloc);
 	registerHost("get_largest_free_block_1", host_free_block);
 	registerHost("get_largest_free_block_2", host_free_block);

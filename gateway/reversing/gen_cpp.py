@@ -149,6 +149,14 @@ MANUAL_FIXES = {
     # that the transcript follows; the port has the text layout only (one window, so the ids coincide): the cutscene text stays out of the transcript.
     # `mov al, byte ptr [bp+arg_0]; sub ah, ah`: the video mode is the low byte of the argument (the high byte holds flags)
     # `mov al, byte ptr [bp+arg_0]; sub ah, ah` lost its low-byte mask: the picture number within the file is the low byte of the argument
+    # the second far pointer argument ([bp+0Ah], [bp+0Ch]) of the unanalysed procedure is named arg_4 / arg_6 (offset - 6), colliding with the first one (IDA: arg_2 / arg_4)
+    # `push cs / call sub_1621F`: IDA calls sub_1621F near although it returns with retf; the decompiler took the pushed cs for the first argument and dropped the last one (the width, [bp-2])
+    "Listbox_mouseButtonDown": [(r"sub_16CBE\(SEG_CS\)", "sub_16CBE(arg_4)")],
+    "sub_19A7E": [(r"fprint\(SEG_CS, var_8\)", "fprint(var_8)")],
+    "sub_1E2E3": [(r"sub_1E312\(SEG_CS, 0, 0xA120\)", "sub_1E312(0, 0xA120, 7)")],
+    "sub_1E2E4": [(r"sub_1E312\(SEG_CS, 0, 0xA120\)", "sub_1E312(0, 0xA120, 7)")],
+    "sub_16124": [(r"sub_1621F\(SEG_CS, word_D30F0, word_D30EE, \(intptr_t\)&var_74, SEG_SS\)", "sub_1621F(word_D30F0, word_D30EE, (intptr_t)&var_74, SEG_SS, var_2)")],
+    "sub_160E1": [(r"var_8 = arg_4;", "var_8 = p2;"), (r"var_6 = arg_6;", "var_6 = p3;"), (r"sub_1621F\(SEG_CS, word_D30F0, word_D30EE, \(intptr_t\)&var_74, SEG_SS\)", "sub_1621F(word_D30F0, word_D30EE, (intptr_t)&var_74, SEG_SS, var_2)")],
     "load_picture": [(r"fsetpos\(([^;]*?), arg_0 \* 0xC, sext\(arg_0 \* 0xC\)\)", r"fsetpos(\g<1>, (arg_0 & 0xFF) * 0xC, 0)")],
     "graphics_init": [(r"var_2 = arg_0;", "var_2 = arg_0 & 0xFF;"), (r"if \(\(arg_0 != 4 \|\|", "if ((var_2 != 4 ||")],
     # the arguments of `call j_PictureDecoder_load2` (an RTLink far-call thunk whose stack effect the decompiler could not follow): decoder (seg091:0), copy function
