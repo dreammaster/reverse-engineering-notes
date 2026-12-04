@@ -46,10 +46,10 @@ and stores the results in globals. Objects the room creates are tracked by id in
 |---|---|---|
 | +0x54 | `g_app` | the QGApp (window, DirectX, `+0xBC` current QGRoom, `+0x144`…) |
 | +0x58 | `g_config` | QGConfig (config / difficulty values, e.g. `+0xD0`) |
-| +0x5C | `g_sys_567394` | 0xCB8-byte object, 13 virtual slots – the target of `Say`-style slots |
-| +0x60 | `g_sys_568054` | 0x30-byte object (near `QGInventoryItem` code – inventory?) |
-| +0x64 | `g_sys_5684BC` | 0xE4 bytes |
-| +0x68 | `g_sys_568F60` | 0x458 bytes |
+| +0x5C | `g_talkMgr` | `QGTalkMgr`: 0xCB8 bytes, conversation/caption UI, target of `Say` (see classes.md) |
+| +0x60 | `g_inventory` (?) | 0x30-byte object (near `QGInventoryItem` code – inventory?) |
+| +0x64 | `g_stateLog` | 0xE4 bytes, state-change log |
+| +0x68 | `g_fontMgr` (?) | 0x458 bytes |
 | +0x6C | `g_sys_5687A0` | 0x1810 bytes, 37 virtual slots |
 | +0x70 | `g_resMgr` | 0x24 bytes; resource/effect list head (+0x10) |
 | +0x74 | `g_soundMgr` (?) | 0x80 bytes (sound, `4Cxxxx`) |
@@ -57,7 +57,7 @@ and stores the results in globals. Objects the room creates are tracked by id in
 | +0x7C | `g_worldMgr` | 0x640 bytes (`QGWorldMgr`) |
 | +0x84 | `g_navMgr` | 0x1020 bytes: regions, entry points, path finding |
 | +0x88 | `g_sys_566540` | 0x50 bytes, reset on every room change |
-| +0x80 | *(set later)* | the most used field after the vptr (242 accesses, 31 DLLs); assigned in `sub_4305C0` from an object created via `g_app+0x144`. Probably the hero. |
+| +0x80 | `QGHeroChar` | the hero character (0x448 bytes, owned by the `QGPlayer` at `g_app+0x144`); 210 accesses in 27 DLLs, `UseSkill` is slot +0x98 |
 | +0x24 | *(set later)* | object created by slot +0xC0 and destroyed by +0xC4 (transition/effect?) |
 | +0x690 | | current room number |
 
@@ -98,9 +98,8 @@ Resource ids are `roomNumber*1000 + n` (see `QGRoom_ctor`, which preloads `QGEff
   trace harness).
 * The classes behind the top factory slots (`QGScript`, `QGMessageTree`, `QGSound`, `QGCharacter`) are described in
   [`classes.md`](classes.md) (vtables named, step types in `script_step_types.tsv`).
-* The next effort should be: (1) name the remaining `QGScript` step types (`QGScriptAtom_Execute` cases), the
-  `FindObject()` world-object class and the `g_sys_567394` object behind `Say`; (2) the same survey for the
-  `E+0x80` object (hero?), `E+0x54` (`g_app`) and `E+0x6C`; (3) decode the SPK payloads these objects load.
+* The next effort should be: (1) name the remaining `QGScript` step types (`QGScriptAtom_Execute` cases) and the
+  `FindObject()` world-object class; (2) the same survey for `E+0x54` (`g_app`), `E+0x6C` and `E+0x74`; (3) decode the SPK payloads these objects load.
 
 ## Tools
 

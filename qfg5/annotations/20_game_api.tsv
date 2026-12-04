@@ -19,10 +19,10 @@
 5680B0	g_navMgr	-	0x1020 byte object built by sub_485A50 (regions / path finding / entry points), QGGame+0x84
 5680B4	g_moviePlayer	-	0x18 byte object; QGApp_Run calls QG_PlayMovie on it (?), QGGame+0x78
 56882C	g_soundMgr	-	0x80 byte object built by sub_4C1370 (sound, G2) (?), QGGame+0x74
-567394	g_sys_567394	-	0xCB8 byte object built by sub_46F180, QGGame+0x5C (role unknown)
-568054	g_sys_568054	-	0x30 byte object built by sub_474750 (near QGInventoryItem code), QGGame+0x60 (inventory?)
-5684BC	g_sys_5684BC	-	0xE4 byte object built by sub_493D50, QGGame+0x64
-568F60	g_sys_568F60	-	0x458 byte object built by sub_4CCC80, QGGame+0x68
+567394	g_talkMgr	-	QGTalkMgr: 0xCB8 byte conversation/caption UI object built by QGTalkMgr_ctor (sub_46F180), QGGame+0x5C. Target of the Say slots; holds the current message node (+0xA48) and speaker (+0xA4C), 9 talker slots at +0xC7C
+568054	g_inventory	-	(?) 0x30 byte inventory list object built by sub_474750 (next to QGInventoryItem code), QGGame+0x60; used by QGHeroChar_AddInventoryItem
+5684BC	g_stateLog	-	QGStateLog: 0xE4 byte state-change log built by sub_493D50, QGGame+0x64. QGStateLog_Post queues {room,obj,cmd,len,data} records (see docs/classes.md)
+568F60	g_fontMgr	-	(?) 0x458 byte font/text-metrics object built by sub_4CCC80, QGGame+0x68; QGTalkMgr_ShowText sizes caption boxes with sub_4CCEE0/4CCDC0/4CCE90
 5687A0	g_sys_5687A0	-	0x1810 byte object built by sub_49FCF0 (37 virtual slots), QGGame+0x6C
 566C28	g_resMgr	-	0x24 byte object built by sub_44D240; +0x10 is a list head that the room loader appends preloaded QGEffect resources to; QGGame+0x70 (?)
 566540	g_sys_566540	-	0x50 byte object built by sub_41D060, QGGame+0x88; room loader resets its fields on every room change

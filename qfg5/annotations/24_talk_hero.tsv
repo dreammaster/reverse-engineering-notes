@@ -1,0 +1,30 @@
+# addr	name	decl	comment   (hand-written; (?) = best guess)
+46F180	QGTalkMgr_ctor	-	QGTalkMgr (g_talkMgr, 0xCB8 bytes): builds 9+ QGGraphic panels (+0xC..+0x28), caption layout (0x1A0 high), list heads at +0x9C/+0xA8/+0xB4, talker array at +0xC7C
+50AC68	QGTalkMgr_vtbl	-	QGTalkMgr vtable, 13 slots
+46F8F0	QGTalkMgr_Reset	-	slot +0x00 (called first by Say): drains the node list at +0xAC (node vtbl+4 = Unlink) and lays out the caption panels (+0x1C/+0x20/+0x24)
+473740	QGTalkMgr_Show_a	-	slot +0x04: (?) shows a message node (+0x268 = mode) via sub_46FF20; slots +0x04/+0x08/+0x0C are variants
+473830	QGTalkMgr_Show_b	-	slot +0x08: (?) variant of +0x04
+473900	QGTalkMgr_Show_c	-	slot +0x0C: (?) variant of +0x04
+4739F0	QGTalkMgr_v010	-	slot +0x10: uses [this+8] and the QGPlayer at g_app+0x144
+473A70	QGTalkMgr_ShowText	-	slot +0x14 ShowText(const char *text, double color[3]): clears (+0x20), measures with g_fontMgr, centres the caption rect at +0xF8..+0x104 (top fixed at 8), copies colour to +0x118 and the text to +0x548. Say passes colour (1.0,1.0,1.0)
+473B90	QGTalkMgr_ShowTextAlt	-	slot +0x18: (?) like ShowText with a different position
+473CB0	QGTalkMgr_Clear	-	slot +0x20: (?) hides the current caption; called at the start of ShowText
+4740A0	QGTalkMgr_FindTalkerSlot	-	slot +0x24 FindTalkerSlot(obj): index (0..8) of obj in the talker array at +0xC7C, else falls through
+4740F0	QGTalkMgr_GetCurrentTalker	-	slot +0x28: talker obj for index +0xCA0 (0 if +0xC58 is set / none)
+474110	QGTalkMgr_ClearCurrentTalker	-	slot +0x2C: +0xCA0 = -1 then sub_473E40
+47DC40	QGGame_SayImpl	-	body of QGGame_Say: finds the node in the QGMessageTree (QGMessageTree_FindNode), maps noun codes 'F'..'I' (0x46..0x49), stores node at g_talkMgr+0xA48 / speaker at +0xA4C, shows the line (g_talkMgr slots +0x00, +0x04, +0x14) and starts the voice QGSound
+4AFA30	QGPlayer_ctor	-	QGPlayer: 0x5B0 bytes at g_app+0x144 (base sub_4AB280). +0x10 secondary vtable QGPlayer_sub_vtbl (slot +0xD8 returns [this+0x578+0x10] = the QGHeroChar), +0x58C/+0x590 input-lock counters, hero name copied to +0xC0, +0x588 QGHeroChar*
+50EAE0	QGPlayer_vtbl	-	QGPlayer vtable
+50E9D0	QGPlayer_sub_vtbl	-	secondary vtable at QGPlayer+0x10; +0xD8 = QGPlayer_GetHeroChar
+4B0970	QGPlayer_GetHeroChar	-	slot +0xD8 of the +0x10 vtable: returns the QGHeroChar (this+0x578, i.e. QGPlayer+0x588); QGGame+0x80 is set from it in sub_4305C0
+4C2D90	QGHeroChar_ctor	-	QGHeroChar: 0x448 bytes created by QGPlayer_ctor, stored in QGGame+0x80 (the most used game field: 210 room accesses). Base ctor sub_4C1E40; stats around +0x39C..+0x3D8, state flags +0x160
+50A420	QGHeroChar_vtbl	-	QGHeroChar vtable (57 slots)
+4C37E0	QGHeroChar_UseSkill	-	slot +0x98 UseSkill(id): looks id up in g_skillTable (stride 0x10: id, points, state mask), checks/sets the game flag bit (g_game+0x90 bitfield), adds points (extra at 1st/5th use of some skills) to the skill total at +0x3A0 (cap 1000), calls own slot +0x78, plays a sound (0xEDCD). 65 uses / 22 room DLLs: THE most used hero slot
+4C3AF0	QGHeroChar_UseSkillAndLog	-	slot +0xC0: calls UseSkill(id), and if it returned true and g_stateLog+8 is set calls sub_496810 (9 uses)
+4C5880	QGHeroChar_AddInventoryItem	-	slot +0x80 (?): allocates a QGInventoryItem (g_heap_QGInventoryItem) and appends it to g_inventory (23 uses / 11 DLLs)
+4C4630	QGHeroChar_v068	-	slot +0x68: 16 case switch with random rolls (g_app vtbl+8) on another object (arg) - combat/stat roll? 43 uses / 14 DLLs
+4C3B20	QGHeroChar_v078	-	slot +0x78 (1, n*3): stat/experience award helper called by UseSkill, compares against caps (0x1F4, 0x226)
+461FF0	QGActor_IsBusy	-	(?) state (+0x160) & 9 != 0
+462000	QGActor_TestStateBit3	-	(?) (state (+0x160) >> 3) & 1
+462010	QGActor_HasSize	-	(?) returns [this+0x38] > 0 && [this+0x3C] > 0
+50F510	g_skillTable	-	table for QGHeroChar_UseSkill: 0x10 byte entries {id, points, state mask, ?}, zero terminated

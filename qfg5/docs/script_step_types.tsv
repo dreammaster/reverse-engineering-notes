@@ -32,7 +32,7 @@ type	helpers	summary
 0x1C	0x0c0	vcalls=+8 f=+48 lines=4
 0x1D	0x0c4	vcalls=+28h f=+48 lines=6
 0x1E	0x0c8	vcalls=+28h f=+48 lines=6
-0x1F	0x0cc	calls=operator_delete,Heap_Alloc,sub_481C40,sub_473520,QG_ThrowFatal vcalls=+3Ch,+1F4h,+1F8h,+1F8h,+10h,+4 g=g_app,g_game,g_heap_QGPage,g_sys_567394 str=aUndefinedScrip,aQgscriptatomEx f=+50,+48,+58,+54,+68,+70,+5C,+6C lines=776
+0x1F	0x0cc	calls=operator_delete,Heap_Alloc,sub_481C40,sub_473520,QG_ThrowFatal vcalls=+3Ch,+1F4h,+1F8h,+1F8h,+10h,+4 g=g_app,g_game,g_heap_QGPage,g_talkMgr str=aUndefinedScrip,aQgscriptatomEx f=+50,+48,+58,+54,+68,+70,+5C,+6C lines=776
 0x20	0x114	calls=sub_4DF810 f=+48 lines=5
 0x21	-	calls=sub_416840 f=+50,+58,+68,+70,+48 lines=29
 0x22	0x19c 0x1a0	vcalls=+44h,+48h f=+58,+48,+6C,+68,+14,+50,+10 lines=26
@@ -61,7 +61,7 @@ type	helpers	summary
 0x39	0x138	lines=7
 0x3A	0x00c	vcalls=+10h f=+38,+48 lines=5
 0x3B	0x014 0x018	vcalls=+1Ch f=+38,+48 lines=6
-0x3C	0x13c 0x16c 0x170	calls=operator_delete,Heap_Alloc,sub_481C40,sub_473520,QG_ThrowFatal vcalls=+3Ch,+1F4h,+1F8h,+1F8h,+10h,+4 g=g_app,g_game,g_heap_QGPage,g_sys_567394 str=aUndefinedScrip,aQgscriptatomEx f=+50,+48,+58,+54,+68,+70,+5C,+6C lines=776
+0x3C	0x13c 0x16c 0x170	calls=operator_delete,Heap_Alloc,sub_481C40,sub_473520,QG_ThrowFatal vcalls=+3Ch,+1F4h,+1F8h,+1F8h,+10h,+4 g=g_app,g_game,g_heap_QGPage,g_talkMgr str=aUndefinedScrip,aQgscriptatomEx f=+50,+48,+58,+54,+68,+70,+5C,+6C lines=776
 0x3D	0x140	g=g_game f=+48 lines=9
 0x3E	0x144	g=g_game f=+48 lines=12
 0x3F	0x148	g=g_game f=+48 lines=9
@@ -70,8 +70,8 @@ type	helpers	summary
 0x42	-	vcalls=+8 g=g_sys_5687A0 f=+50,+58,+68,+48,+70 lines=47
 0x43	0x160	calls=sub_4D8380 g=g_app,g_worldMgr f=+48 lines=11
 0x44	0x164	calls=sub_4D8450 g=g_app,g_worldMgr f=+48 lines=9
-0x45	-	calls=operator_delete,Heap_Alloc,sub_481C40,sub_473520,QG_ThrowFatal vcalls=+3Ch,+1F4h,+1F8h,+1F8h,+10h,+4 g=g_app,g_game,g_heap_QGPage,g_sys_567394 str=aUndefinedScrip,aQgscriptatomEx f=+50,+48,+58,+54,+68,+70,+5C,+6C lines=776
-0x46	-	calls=operator_delete,Heap_Alloc,sub_481C40,sub_473520,QG_ThrowFatal vcalls=+3Ch,+1F4h,+1F8h,+1F8h,+10h,+4 g=g_app,g_game,g_heap_QGPage,g_sys_567394 str=aUndefinedScrip,aQgscriptatomEx f=+50,+48,+58,+54,+68,+70,+5C,+6C lines=776
+0x45	-	calls=operator_delete,Heap_Alloc,sub_481C40,sub_473520,QG_ThrowFatal vcalls=+3Ch,+1F4h,+1F8h,+1F8h,+10h,+4 g=g_app,g_game,g_heap_QGPage,g_talkMgr str=aUndefinedScrip,aQgscriptatomEx f=+50,+48,+58,+54,+68,+70,+5C,+6C lines=776
+0x46	-	calls=operator_delete,Heap_Alloc,sub_481C40,sub_473520,QG_ThrowFatal vcalls=+3Ch,+1F4h,+1F8h,+1F8h,+10h,+4 g=g_app,g_game,g_heap_QGPage,g_talkMgr str=aUndefinedScrip,aQgscriptatomEx f=+50,+48,+58,+54,+68,+70,+5C,+6C lines=776
 0x47	0x174	vcalls=+138h,+4,+13Ch g=g_game f=+58,+48,+70,+68,+50 lines=29
 0x48	0x178	vcalls=+1D8h g=g_game f=+58,+48 lines=8
 0x49	-	vcalls=+0D4h g=g_game f=+70,+68,+58 lines=15
@@ -94,7 +94,7 @@ type	helpers	summary
 0x5A	-	lines=2
 0x5B	-	lines=2
 0x5C	-	lines=2
-0x5D	0x1f0	g=g_sys_567394 f=+48 lines=3
+0x5D	0x1f0	g=g_talkMgr f=+48 lines=3
 0x5E	0x1f4 0x1f8 0x1fc	g=g_navMgr f=+48 lines=7
 0x5F	-	f=+48 lines=2
 0x60	-	vcalls=+10h g=g_app,g_resMgr f=+20,+24,+48,+58,+50,+54,+28,+30 lines=115

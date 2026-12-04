@@ -243,7 +243,7 @@ loc_4011A4:                             ; CODE XREF: sub_401090+E6↑j
 loc_4011C4:                             ; CODE XREF: sub_401090+84↑j
                 cmp     bl, 20h ; ' '
                 jnz     loc_4010D4
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    1
                 call    sub_471FB0
                 mov     ecx, [esp+14h+var_C]
@@ -983,7 +983,7 @@ loc_401927:                             ; CODE XREF: sub_401770+17D↑j
                 push    0
                 call    dword ptr [ecx+44h]
                 mov     edx, dword_562DF8
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 add     esp, 8
                 push    edx
                 call    sub_473650
@@ -1294,7 +1294,7 @@ loc_401C42:                             ; CODE XREF: sub_401BF0+4E↑j
                 mov     ecx, [esp+44h+arg_0]
                 mov     dword_562DF8, eax
                 mov     [eax+44h], ecx
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 mov     ecx, [esp+44h+arg_4]
                 or      esi, 0FFFFFFFFh
                 mov     eax, [edx+0C68h]
@@ -5374,7 +5374,7 @@ loc_404BB6:                             ; CODE XREF: sub_404AF0+D5↓j
                 dec     esi
                 jnz     short loc_404BB6
                 mov     edx, dword_563060
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    edx
                 call    sub_473650
                 xor     esi, esi
@@ -7454,7 +7454,7 @@ loc_40617F:                             ; CODE XREF: sub_405DA0+3CA↑j
                 cmp     ecx, dword_563030
                 jnz     short loc_4061A2
                 mov     eax, dword_563064
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 call    sub_473650
                 mov     dword_563064, 0
@@ -8086,10 +8086,10 @@ loc_40686F:                             ; CODE XREF: sub_406830+39↑j
 loc_406889:                             ; CODE XREF: sub_406830+3D↑j
                 test    ebp, ebp
                 jz      loc_4069A7
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    5
                 call    sub_4CCEE0
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 mov     edi, eax
                 push    5
                 push    ebp
@@ -8109,7 +8109,7 @@ loc_406889:                             ; CODE XREF: sub_406830+3D↑j
                 mov     edx, ecx
                 sar     edx, 1Fh
                 and     edx, ecx
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 sub     eax, edx
                 mov     ebx, eax
                 push    ebx
@@ -9056,7 +9056,7 @@ var_4           = dword ptr -4
                 mov     dword ptr [esi], offset off_507180
                 mov     dword ptr [esi+10h], offset off_507178
                 mov     dword ptr [esi+40h], offset off_507170
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 push    58h ; 'X'
                 push    offset g_heap_QGGraphic
                 mov     ebp, [eax+0C68h]
@@ -10071,7 +10071,7 @@ loc_407CC8:                             ; CODE XREF: sub_407B10+C↑j
                 mov     dword ptr [esi+7Ch], 1
 
 loc_407CCF:                             ; CODE XREF: sub_407B10+1B6↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    esi
                 call    sub_4736B0
                 mov     ecx, [esi+48h]
@@ -10151,7 +10151,7 @@ arg_0           = dword ptr  4
                 cmp     al, 1Bh
                 jnz     short loc_407D67
                 push    ecx
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_4736B0
                 retn    4
 ; ---------------------------------------------------------------------------
@@ -10648,7 +10648,7 @@ sub_408200      proc near               ; CODE XREF: sub_409170+88↓p
                 push    esi
                 push    edi
                 mov     esi, [eax+58h]
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 add     esi, 20h ; ' '
                 mov     ecx, [eax+8]
                 test    ecx, ecx
@@ -10861,7 +10861,7 @@ loc_4084C0:                             ; DATA XREF: sub_408200+92↑o
                 mov     al, byte_5633A8
                 test    al, al
                 jnz     short loc_40854B
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 push    1
                 push    0
                 push    0
@@ -10869,7 +10869,7 @@ loc_4084C0:                             ; DATA XREF: sub_408200+92↑o
                 push    0A0h
                 mov     eax, [ecx]
                 call    dword ptr [eax+4]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    1
                 push    0
                 push    0
@@ -11644,7 +11644,7 @@ loc_408DA8:                             ; CODE XREF: sub_408810+56E↑j
                 cmp     ebx, dword_563378
                 jnz     short loc_408DD0
                 mov     eax, dword_5633DC
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 call    sub_473650
                 mov     dword_5633DC, 0
@@ -11774,7 +11774,7 @@ loc_408F56:                             ; CODE XREF: sub_408810+5C6↑j
                 mov     al, byte_5633A8
                 test    al, al
                 jz      short loc_408F9A
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 mov     ecx, [eax+8]
                 test    ecx, ecx
                 jz      short loc_408F88
@@ -11810,11 +11810,11 @@ loc_408F9A:                             ; CODE XREF: sub_408810+759↑j
                 mov     [esi+0B8h], ecx
                 mov     edx, dword_563364
                 mov     [esi+0BCh], edx
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     ecx, dword_563364
                 mov     [eax+0CA8h], ecx
                 mov     edx, dword_5633DC
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    edx
                 call    sub_473650
                 mov     ecx, dword_568828
@@ -11861,7 +11861,7 @@ loc_4090A3:                             ; CODE XREF: sub_408810+88F↑j
                 mov     al, byte_5633A8
                 test    al, al
                 jnz     short loc_40910A
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 push    1
                 push    0
                 push    0
@@ -11870,7 +11870,7 @@ loc_4090A3:                             ; CODE XREF: sub_408810+88F↑j
                 mov     edx, [ecx]
                 call    dword ptr [edx+4]
                 mov     esi, eax
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 push    1
                 push    0
                 mov     ecx, [eax+0C68h]
@@ -11952,7 +11952,7 @@ var_4           = dword ptr -4
                 mov     large fs:0, esp
                 push    ecx
                 mov     eax, g_game
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     dword_56334C, eax
                 push    40h ; '@'
                 mov     edx, [ecx+0C68h]
@@ -12014,7 +12014,7 @@ loc_40922B:                             ; CODE XREF: sub_409210+7↑j
                 mov     eax, 78h ; 'x'
 
 loc_409230:                             ; CODE XREF: sub_409210+19↑j
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 push    1
                 push    eax
                 push    0
@@ -12023,7 +12023,7 @@ loc_409230:                             ; CODE XREF: sub_409210+19↑j
                 mov     edx, [ecx]
                 call    dword ptr [edx+4]
                 mov     esi, eax
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 push    1
                 push    0
                 mov     ecx, [eax+0C68h]
@@ -13616,7 +13616,7 @@ loc_40A3EB:                             ; CODE XREF: sub_409DF0+5ED↑j
 loc_40A403:                             ; CODE XREF: sub_409DF0+602↑j
                 call    sub_40A6C0
                 mov     eax, dword_563CBC
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 call    sub_473650
                 mov     dword_563CBC, esi
@@ -16236,7 +16236,7 @@ arg_0           = dword ptr  4
 
 loc_40BE58:                             ; CODE XREF: sub_40BE30+16↑j
                 mov     eax, dword_563D2C
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 call    sub_473650
                 mov     dword_563D2C, 0
@@ -17123,7 +17123,7 @@ loc_40C78B:                             ; CODE XREF: sub_40C640+60↑j
 
 loc_40C7AD:                             ; CODE XREF: sub_40C640+15B↑j
                 mov     eax, dword_563D30
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 mov     byte_563D20, 1
                 call    sub_473650
@@ -17561,7 +17561,7 @@ sub_40CB70      proc near               ; CODE XREF: sub_40C930+D↑p
 loc_40CB8A:                             ; CODE XREF: sub_40CB70+8↑j
                 mov     ecx, dword_563D60
                 push    ecx
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_473650
                 mov     dword_563D60, 0
                 retn
@@ -17918,7 +17918,7 @@ loc_40CF2E:                             ; CODE XREF: sub_40CEF0+26↑j
                 mov     ecx, dword_563E44
                 mov     dword_563E2C, 1
                 push    ecx
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_473650
                 mov     dword_563E44, ebx
                 pop     edi
@@ -19168,7 +19168,7 @@ sub_40DA30      endp
 
 
 sub_40DCE0      proc near               ; CODE XREF: sub_40E970+CB↓p
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 push    ebx
                 xor     ebx, ebx
                 push    ebp
@@ -20064,7 +20064,7 @@ loc_40E600:                             ; CODE XREF: sub_40E060+564↑j
 ; ---------------------------------------------------------------------------
 
 loc_40E615:                             ; CODE XREF: sub_40E060+5AB↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 call    sub_473650
                 mov     dword_563ED0, ebx
@@ -21374,7 +21374,7 @@ loc_40F2C9:                             ; CODE XREF: sub_40F170+140↑j
                 mov     ecx, dword_563F38
                 mov     esi, dword_550934
                 push    ecx
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_473650
                 test    esi, esi
                 mov     dword_563F38, 0
@@ -21662,7 +21662,7 @@ sub_40F490      endp
 
 
 sub_40F570      proc near               ; DATA XREF: .rdata:00507328↓o
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     dword ptr [eax+0E8h], 1
                 jmp     sub_467730
 sub_40F570      endp
@@ -21688,7 +21688,7 @@ sub_40F590      endp
 
 sub_40F5A0      proc near               ; CODE XREF: sub_40F600+88↓p
                 mov     eax, dword_563F4C
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    1
                 push    eax
                 call    sub_473520
@@ -21712,9 +21712,9 @@ arg_0           = dword ptr  4
                 jnz     short locret_40F5F4
                 mov     ecx, dword_563F4C
                 push    ecx
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_473650
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     dword_563F4C, 0
                 mov     edx, [ecx]
                 jmp     dword ptr [edx]
@@ -21746,7 +21746,7 @@ var_4           = dword ptr -4
                 mov     large fs:0, esp
                 push    ecx
                 mov     eax, g_game
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     dword_563F40, eax
                 push    40h ; '@'
                 mov     edx, [ecx+0C68h]
@@ -23524,7 +23524,7 @@ loc_4108AF:                             ; CODE XREF: sub_4107B0+EF↑j
                 mov     [edx+308h], eax
                 mov     ecx, dword_563FCC
                 push    ecx
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_473650
                 mov     dword_563FCC, 0
 
@@ -24362,7 +24362,7 @@ arg_0           = dword ptr  4
 ; ---------------------------------------------------------------------------
 
 loc_4112B6:                             ; CODE XREF: sub_411270+27↑j
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     ecx, [eax+4Ch]
                 mov     edx, [eax+50h]
                 cmp     ecx, 6Bh ; 'k'
@@ -24558,7 +24558,7 @@ var_4           = dword ptr -4
                 call    dword ptr [eax+14h]
                 mov     ecx, esi
                 call    sub_467790
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_412A20
                 mov     edx, [eax]
                 sub     esp, 8
@@ -24697,7 +24697,7 @@ loc_411574:                             ; CODE XREF: sub_4114D0+98↑j
                 push    edx
                 mov     [esp+44h+var_20], esi
                 call    sub_4CD1E0
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 add     esp, 4
                 push    eax
                 mov     eax, dword_564404
@@ -24988,7 +24988,7 @@ loc_411894:                             ; CODE XREF: sub_411790+3AF↓j
                 mov     [eax+54h], ebp
                 mov     edx, [ebx]
                 mov     edi, ecx
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    edi
                 push    edx
                 mov     [esp+44h+var_10], ebp
@@ -25071,7 +25071,7 @@ loc_4119C7:                             ; CODE XREF: sub_411790+18C↑j
                 push    edx
                 mov     eax, [ecx]
                 call    dword ptr [eax+16Ch]
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    2
                 push    edi
                 push    offset byte_563FD8
@@ -25110,7 +25110,7 @@ loc_411A34:                             ; CODE XREF: sub_411790+291↑j
                 jz      short loc_411A34
 
 loc_411A40:                             ; CODE XREF: sub_411790+2A2↑j
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    2
                 push    edi
                 push    offset byte_563FD8
@@ -25357,7 +25357,7 @@ arg_0           = dword ptr  4
                 push    eax
                 mov     large fs:0, esp
                 push    ecx
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 push    ebx
                 xor     eax, eax
                 push    ebp
@@ -25397,11 +25397,11 @@ loc_411CBC:                             ; CODE XREF: sub_411C50+68↑j
                 mov     [esp+30h+var_4], 0FFFFFFFFh
                 mov     dword_5663B4, eax
                 call    dword ptr [edx+4]
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    5
                 mov     dword_564404, eax
                 call    sub_4CCEE0
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 mov     dword_5643E0, eax
                 add     eax, 4
                 push    5
@@ -25415,7 +25415,7 @@ loc_411CBC:                             ; CODE XREF: sub_411C50+68↑j
                 add     ecx, 8
                 add     eax, 50h ; 'P'
                 mov     dword_56635C, ecx
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    2
                 mov     dword_566350, 50h ; 'P'
                 mov     dword_566354, 4
@@ -26476,7 +26476,7 @@ loc_412837:                             ; CODE XREF: sub_412630+1F9↑j
 loc_41284D:                             ; CODE XREF: sub_412630+20F↑j
                 mov     ecx, dword_5663C4
                 push    ecx
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_473650
                 mov     dword_5663C4, ebx
 
@@ -26620,7 +26620,7 @@ arg_0           = dword ptr  4
                 mov     large fs:0, esp
                 push    ecx
                 mov     eax, g_game
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    esi
                 mov     dword_563FD0, eax
                 mov     edx, [ecx+0C68h]
@@ -28332,7 +28332,7 @@ loc_413B74:                             ; CODE XREF: sub_4135E0+586↑j
 loc_413B8C:                             ; CODE XREF: sub_4135E0+59B↑j
                 call    sub_413E40
                 mov     eax, dword_566490
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 call    sub_473650
                 mov     dword_566490, esi
@@ -31980,14 +31980,14 @@ loc_41621C:                             ; CODE XREF: sub_415F30+2E8↑j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     [esp+54h+var_14], 0
                 mov     [esp+54h+var_10], 0
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 lea     eax, [esp+54h+var_24]
                 add     edx, 0C6Ch
                 push    eax
                 push    edx
                 mov     byte ptr [esp+5Ch+var_4], 9
                 call    sub_43F000
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 lea     ebp, [esi+98h]
                 push    50h ; 'P'
                 push    offset g_heap_QGElement
@@ -32384,9 +32384,9 @@ loc_4167AA:                             ; CODE XREF: sub_415F30+863↑j
                 lea     ecx, [eax+eax*4]
                 shl     ecx, 3
                 mov     [esi+14Ch], ecx
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 mov     dword ptr [edx+0CB0h], 1
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_471FB0
                 mov     ecx, [esp+54h+var_C]
                 mov     eax, esi
@@ -32740,10 +32740,10 @@ var_4           = dword ptr -4
                 mov     [esp+18h+var_10], esi
                 mov     dword ptr [esi], offset off_5075C8
                 mov     dword ptr [esi+10h], offset off_5075C0
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     [esp+18h+var_4], 2
                 mov     dword ptr [eax+0CB0h], 0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     edx, [ecx]
                 call    dword ptr [edx]
                 mov     eax, [esi+0B8h]
@@ -32900,7 +32900,7 @@ var_4           = dword ptr -4
                 mov     [esp+38h+var_24], ecx
 
 loc_416BCC:                             ; CODE XREF: sub_416B90+16B↓j
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 xor     esi, esi
                 mov     [esp+38h+var_4], esi
                 mov     eax, [edx+0C70h]
@@ -33073,7 +33073,7 @@ arg_0           = dword ptr  4
                 mov     eax, [esi+94h]
                 test    eax, eax
                 jnz     short loc_416DED
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     ecx, [eax+4Ch]
                 mov     [esp+1Ch+var_14], ecx
                 mov     edx, [eax+50h]
@@ -33437,14 +33437,14 @@ var_4           = dword ptr -4
                 mov     eax, [esi+150h]
                 test    eax, eax
                 jz      short loc_4170E4
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    esi
                 call    sub_473650
                 jmp     loc_417CB1
 ; ---------------------------------------------------------------------------
 
 loc_4170E4:                             ; CODE XREF: sub_4170A0+31↑j
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     ecx, [eax+4Ch]
                 mov     dword ptr [esp+0B4h+var_94], ecx
                 mov     edx, [eax+50h]
@@ -33551,7 +33551,7 @@ loc_41723B:                             ; CODE XREF: sub_4170A0+C1↑j
                 mov     ebp, 3
                 cmp     eax, edi
                 jnz     short loc_4172A7
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     eax, [ecx+5Ch]
                 test    eax, eax
                 jz      short loc_41726C
@@ -34572,7 +34572,7 @@ loc_417DAE:                             ; CODE XREF: sub_417D70+25↑j
                 mov     [esp+40h+var_10], 3FF00000h
                 mov     dword ptr [edx+44h], 0
                 mov     [esi+90h], eax
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 mov     ecx, [esi+0B0h]
                 mov     edi, [esp+40h+arg_0]
                 mov     [esp+40h+var_4], 0
@@ -34585,7 +34585,7 @@ loc_417DAE:                             ; CODE XREF: sub_417D70+25↑j
                 push    8
                 push    0Fh
                 call    dword ptr [edx+4]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 call    dword ptr [ebp+14h]
                 mov     ecx, [esi+0B0h]
@@ -34711,7 +34711,7 @@ loc_417F5F:                             ; CODE XREF: sub_417F30+27↑j
                 mov     dword ptr [eax+3Ch], 8
                 mov     ecx, dword_5664B8
                 mov     [ecx+90h], esi
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     edx, [ecx]
                 call    dword ptr [edx+20h]
                 mov     ecx, g_soundMgr
@@ -34833,7 +34833,7 @@ arg_0           = dword ptr  4
                 add     esp, 8
                 test    al, al
                 jnz     short loc_41811B
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 mov     eax, g_game
                 mov     ebx, [esi+0B4h]
                 push    edi
@@ -37136,7 +37136,7 @@ loc_419AF0:                             ; CODE XREF: sub_418FA0+B4C↑j
                 mov     ecx, esi
                 mov     [esp+64h+var_4], 20h ; ' '
                 call    sub_4674D0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0
                 push    esi
                 call    sub_473520
@@ -37344,7 +37344,7 @@ arg_0           = dword ptr  4
                 mov     ecx, [esi+50h]
                 push    1
                 call    sub_418090
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    esi
                 call    sub_473650
                 pop     esi
@@ -37357,7 +37357,7 @@ loc_419D46:                             ; CODE XREF: sub_419D20+A↑j
                 mov     eax, [esi+50h]
                 push    esi
                 mov     dword ptr [eax+150h], 1
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_473650
 
 loc_419D64:                             ; CODE XREF: sub_419D20+29↑j
@@ -37393,7 +37393,7 @@ var_4           = dword ptr -4
                 call    sub_4672E0
                 mov     dword ptr [esi], offset off_507618
                 mov     dword ptr [esi+10h], offset off_507614
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     dword_5664BC, esi
                 push    14h
                 push    offset g_heap_QGMessageTree
@@ -37669,7 +37669,7 @@ loc_419FB4:                             ; CODE XREF: sub_419F90+20↑j
 
 loc_41A010:                             ; CODE XREF: sub_419F90+52↑j
                 mov     eax, dword_5664BC
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 call    sub_473650
                 push    158h
@@ -37692,7 +37692,7 @@ loc_41A05E:                             ; CODE XREF: sub_419F90+BC↑j
                 xor     eax, eax
 
 loc_41A060:                             ; CODE XREF: sub_419F90+CC↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    1
                 push    eax
                 mov     [esp+14h+var_4], 0FFFFFFFFh
@@ -37723,7 +37723,7 @@ arg_0           = dword ptr  4
                 mov     esi, [esp+4+arg_0]
                 cmp     esi, eax
                 jnz     short loc_41A0B3
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_4735F0
                 mov     dword_5664BC, 0
 
@@ -38593,7 +38593,7 @@ sub_41A830      endp
 
 sub_41A840      proc near               ; CODE XREF: sub_41A9A0+95↓p
                 mov     eax, dword_566514
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    1
                 push    eax
                 call    sub_473520
@@ -38608,7 +38608,7 @@ sub_41A840      endp
 
 sub_41A860      proc near               ; CODE XREF: sub_41A6B0+13↑p
                                         ; sub_41A890+ED↓p
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_4735F0
                 mov     eax, dword_5664FC
                 xor     ecx, ecx
@@ -38750,7 +38750,7 @@ var_4           = dword ptr -4
                 mov     large fs:0, esp
                 push    ecx
                 mov     eax, g_game
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     dword_5664D0, eax
                 push    44h ; 'D'
                 mov     edx, [ecx+0C68h]
@@ -43803,7 +43803,7 @@ loc_41D62C:                             ; CODE XREF: sub_41D4B0+160↑j
                 push    eax
                 mov     ecx, esi
                 call    dword ptr [ebp+4]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     eax, edi
                 neg     eax
                 mov     edx, [ecx]
@@ -45019,7 +45019,7 @@ loc_41E135:                             ; CODE XREF: sub_41E100+29↑j
                 mov     [esp+0C4h+var_5C], 3FF00000h
                 mov     [esp+0C4h+var_58], 0
                 mov     [esp+0C4h+var_54], 3FF00000h
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 lea     edx, [esp+0C4h+var_68]
                 xor     ebx, ebx
                 push    edx
@@ -46125,7 +46125,7 @@ loc_41EB60:                             ; CODE XREF: sub_41EB40+18↑j
 loc_41EB84:                             ; CODE XREF: sub_41EB40+2A↑j
                 push    1               ; bShow
                 call    ds:ShowCursor
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0
                 call    sub_4CE790
 
@@ -46142,7 +46142,7 @@ sub_41EB40      endp
 sub_41EBA0      proc near               ; DATA XREF: sub_41EB40+34↑o
                 push    1               ; bShow
                 call    ds:ShowCursor
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0
                 call    sub_4CE790
                 retn
@@ -46302,7 +46302,7 @@ loc_41ED0C:                             ; CODE XREF: QGApp_Run+148↑j
 ;   } // starts at 41ECFD
 ;   try {
                 mov     byte ptr [ebp+var_4], bl
-                mov     g_sys_5684BC, eax
+                mov     g_stateLog, eax
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 mov     ecx, eax
                 add     esp, 4
@@ -46356,7 +46356,7 @@ loc_41ED62:                             ; CODE XREF: QGApp_Run+19E↑j
 ;   try {
                 mov     byte ptr [ebp+var_4], 7
                 jz      short loc_41ED8B
-                call    sub_46F180
+                call    QGTalkMgr_ctor
                 jmp     short loc_41ED8D
 ; ---------------------------------------------------------------------------
 
@@ -46368,7 +46368,7 @@ loc_41ED8D:                             ; CODE XREF: QGApp_Run+1C9↑j
 ;   } // starts at 41ED7E
 ;   try {
                 mov     byte ptr [ebp+var_4], bl
-                mov     g_sys_567394, eax
+                mov     g_talkMgr, eax
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 mov     ecx, eax
                 add     esp, 4
@@ -46390,7 +46390,7 @@ loc_41EDB5:                             ; CODE XREF: QGApp_Run+1F1↑j
 ;   } // starts at 41EDA6
 ;   try {
                 mov     byte ptr [ebp+var_4], bl
-                mov     g_sys_568054, eax
+                mov     g_inventory, eax
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 mov     ecx, eax
                 add     esp, 4
@@ -46412,7 +46412,7 @@ loc_41EDE0:                             ; CODE XREF: QGApp_Run+21C↑j
 ;   } // starts at 41EDD1
 ;   try {
                 mov     byte ptr [ebp+var_4], bl
-                mov     g_sys_568F60, eax
+                mov     g_fontMgr, eax
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 mov     ecx, eax
                 add     esp, 4
@@ -46620,7 +46620,7 @@ loc_41EF65:                             ; CODE XREF: QGApp_Run+3A1↑j
                 jnz     short loc_41EF98
                 push    1               ; bShow
                 call    ds:ShowCursor
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    ebx
                 call    sub_4CE790
                 jmp     short loc_41EFB4
@@ -46684,7 +46684,7 @@ loc_41EFF6:                             ; CODE XREF: QGApp_Run+40A↑j
 ; ---------------------------------------------------------------------------
 
 loc_41F017:                             ; CODE XREF: QGApp_Run+448↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_471D20
                 mov     ecx, edi
                 call    QG_DrawDebugInfo ; Prints 'Position: (' / 'Orientation:' / 'Memory used:' debug overlay
@@ -47217,7 +47217,7 @@ sub_41F300      endp
 ; Called from WinMain after QGApp_Run, before destroy
 
 QGApp_PostRun   proc near               ; CODE XREF: WinMain+345↓p
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 push    ebx
                 push    esi
                 mov     ebx, ecx
@@ -47235,7 +47235,7 @@ loc_41F329:                             ; CODE XREF: QGApp_PostRun+23↓j
                 jnz     short loc_41F329
 
 loc_41F335:                             ; CODE XREF: QGApp_PostRun+17↑j
-                mov     esi, g_sys_567394
+                mov     esi, g_talkMgr
                 mov     ecx, [esi+0A0h]
                 test    ecx, ecx
                 jz      short loc_41F355
@@ -47382,7 +47382,7 @@ loc_41F49C:                             ; CODE XREF: QGApp_PostRun+17A↑j
                 add     esp, 4
 
 loc_41F4B6:                             ; CODE XREF: QGApp_PostRun+194↑j
-                mov     esi, g_sys_568F60
+                mov     esi, g_fontMgr
                 test    esi, esi
                 jz      short loc_41F4D0
                 mov     ecx, esi
@@ -47392,7 +47392,7 @@ loc_41F4B6:                             ; CODE XREF: QGApp_PostRun+194↑j
                 add     esp, 4
 
 loc_41F4D0:                             ; CODE XREF: QGApp_PostRun+1AE↑j
-                mov     esi, g_sys_568054
+                mov     esi, g_inventory
                 test    esi, esi
                 jz      short loc_41F4EA
                 mov     ecx, esi
@@ -47402,7 +47402,7 @@ loc_41F4D0:                             ; CODE XREF: QGApp_PostRun+1AE↑j
                 add     esp, 4
 
 loc_41F4EA:                             ; CODE XREF: QGApp_PostRun+1C8↑j
-                mov     esi, g_sys_567394
+                mov     esi, g_talkMgr
                 test    esi, esi
                 jz      short loc_41F504
                 mov     ecx, esi
@@ -47432,7 +47432,7 @@ loc_41F51E:                             ; CODE XREF: QGApp_PostRun+1FC↑j
                 add     esp, 4
 
 loc_41F538:                             ; CODE XREF: QGApp_PostRun+216↑j
-                mov     esi, g_sys_5684BC
+                mov     esi, g_stateLog
                 test    esi, esi
                 jz      short loc_41F552
                 mov     ecx, esi
@@ -48293,7 +48293,7 @@ loc_41FD98:                             ; CODE XREF: QGApp_WndProc+91↑j
                 mov     [esp+48h+var_4], ebx
                 mov     eax, [ecx]
                 call    dword ptr [eax]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     [esp+44h+var_4], 0FFFFFFFFh
                 cmp     ecx, ebx
                 jz      short loc_41FDE5
@@ -48471,16 +48471,16 @@ loc_41FFA4:                             ; CODE XREF: QGApp_WndProc+26B↑j
                 jz      def_41FF6B      ; jumptable 0041FF6B default case, cases 515,517,518
                 cmp     [ecx+68h], ebx
                 jnz     def_41FF6B      ; jumptable 0041FF6B default case, cases 515,517,518
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 or      eax, 0FFFFFFFFh
                 cmp     [ecx+0CA0h], eax
                 jz      short loc_41FFEF
                 mov     [ecx+0CA0h], eax
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 cmp     [ecx+0CA4h], ebx
                 jz      short loc_41FFE5
                 call    sub_472140
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
 
 loc_41FFE5:                             ; CODE XREF: QGApp_WndProc+2D8↑j
                 call    sub_473E40
@@ -48501,7 +48501,7 @@ loc_420004:                             ; CODE XREF: QGApp_WndProc+26B↑j
                                         ; DATA XREF: .text:jpt_41FF6B↓o
                 cmp     eax, ebx        ; jumptable 0041FF6B case 519
                 jz      def_41FF6B      ; jumptable 0041FF6B default case, cases 515,517,518
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     [eax+60h], edi
                 jmp     short def_41FF6B ; jumptable 0041FF6B default case, cases 515,517,518
 ; ---------------------------------------------------------------------------
@@ -48527,7 +48527,7 @@ loc_420045:                             ; CODE XREF: QGApp_WndProc+26B↑j
                                         ; DATA XREF: .text:jpt_41FF6B↓o
                 cmp     eax, ebx        ; jumptable 0041FF6B case 520
                 jz      short def_41FF6B ; jumptable 0041FF6B default case, cases 515,517,518
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     [eax+60h], ebx
                 jmp     short def_41FF6B ; jumptable 0041FF6B default case, cases 515,517,518
 ; ---------------------------------------------------------------------------
@@ -48542,7 +48542,7 @@ loc_420053:                             ; CODE XREF: QGApp_WndProc+26B↑j
                 shr     eax, 10h
                 mov     [esp+44h+var_24], ecx
                 mov     [esp+44h+var_20], eax
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 lea     edx, [esp+44h+var_24]
                 push    edx
                 mov     [esp+48h+var_4], 3
@@ -49211,7 +49211,7 @@ loc_42074E:                             ; CODE XREF: sub_420730+10↑j
                 mov     edx, [esi+14h]
                 lea     ecx, [esp+4+arg_0]
                 push    ecx
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 push    4
                 push    6
                 push    edx
@@ -49235,7 +49235,7 @@ arg_0           = dword ptr  4
                 lea     edx, [esp+arg_0]
                 mov     [esp+arg_0], eax
                 mov     eax, [ecx+14h]
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 push    edx
                 push    4
                 push    2
@@ -49272,7 +49272,7 @@ loc_4207BE:                             ; CODE XREF: sub_4207A0+10↑j
                 mov     edx, [esi+14h]
                 lea     ecx, [esp+4+arg_0]
                 push    ecx
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 push    4
                 push    0
                 push    edx
@@ -49309,7 +49309,7 @@ loc_4207FE:                             ; CODE XREF: sub_4207E0+10↑j
                 mov     edx, [esi+14h]
                 lea     ecx, [esp+4+arg_0]
                 push    ecx
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 push    4
                 push    1
                 push    edx
@@ -49333,7 +49333,7 @@ arg_0           = dword ptr  4
                 lea     edx, [esp+arg_0]
                 mov     [esp+arg_0], eax
                 mov     eax, [ecx+14h]
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 push    edx
                 push    4
                 push    3
@@ -49370,7 +49370,7 @@ loc_42086E:                             ; CODE XREF: sub_420850+10↑j
                 mov     edx, [esi+14h]
                 lea     ecx, [esp+4+arg_0]
                 push    ecx
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 push    4
                 push    4
                 push    edx
@@ -49407,7 +49407,7 @@ arg_0           = qword ptr  4
 
 loc_4208B0:                             ; CODE XREF: sub_420890+10↑j
                 mov     eax, [esi+14h]
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 lea     edx, [esp+4+arg_0]
                 push    edx
                 push    4
@@ -49453,7 +49453,7 @@ arg_0           = dword ptr  4
 
 loc_420907:                             ; CODE XREF: sub_4208D0+27↑j
                 mov     eax, [esi+14h]
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 lea     edx, [esp+10h+var_C]
                 push    edx
                 push    0Ch
@@ -49502,7 +49502,7 @@ arg_8           = dword ptr  0Ch
 
 loc_420963:                             ; CODE XREF: sub_420930+23↑j
                 mov     eax, [esi+14h]
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 lea     edx, [esp+10h+var_C]
                 push    edx
                 push    0Ch
@@ -50312,7 +50312,7 @@ arg_0           = dword ptr  4
                 jz      loc_4211D2
                 mov     esi, [edi+34Ch]
                 mov     dword ptr [edi+274h], 1
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 neg     esi
                 sbb     esi, esi
                 and     esi, 2
@@ -50323,7 +50323,7 @@ arg_0           = dword ptr  4
                 mov     eax, [esp+18h+arg_0]
                 test    eax, eax
                 jz      loc_4211FC
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 cmp     esi, 4
                 jge     short loc_421136
                 mov     eax, [ecx+esi*4+8Ch]
@@ -50421,7 +50421,7 @@ loc_4211DC:                             ; CODE XREF: sub_421090+22↑j
                 mov     dword ptr [edi+274h], 1
 
 loc_4211F0:                             ; CODE XREF: sub_421090+154↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    edi
                 mov     edx, [ecx]
                 call    dword ptr [edx+10h]
@@ -58345,7 +58345,7 @@ arg_0           = dword ptr  4
                 lea     edx, [esp+arg_0]
                 mov     [esp+arg_0], eax
                 mov     eax, [ecx+24h]
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 push    edx
                 push    4
                 push    0Fh
@@ -58370,7 +58370,7 @@ arg_0           = dword ptr  4
                 lea     edx, [esp+arg_0]
                 mov     [esp+arg_0], eax
                 mov     eax, [ecx+24h]
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 push    edx
                 push    4
                 push    0Eh
@@ -58403,7 +58403,7 @@ arg_0           = qword ptr  4
                 push    4
                 push    0Dh
                 push    ecx
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 call    QGStateLog_Post
                 pop     esi
                 retn    8
@@ -58424,7 +58424,7 @@ arg_0           = dword ptr  4
                 lea     edx, [esp+arg_0]
                 mov     [esp+arg_0], eax
                 mov     eax, [ecx+14h]
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 push    edx
                 push    4
                 push    11h
@@ -58451,7 +58451,7 @@ arg_0           = dword ptr  4
                 push    edx
                 mov     [esp+4+arg_0], eax
                 mov     eax, [ecx+24h]
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 push    4
                 push    0Ch
                 push    eax
@@ -58475,7 +58475,7 @@ arg_0           = dword ptr  4
                 lea     edx, [esp+arg_0]
                 mov     [esp+arg_0], eax
                 mov     eax, [ecx+24h]
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 push    edx
                 push    4
                 push    14h
@@ -58607,7 +58607,7 @@ loc_4261F6:                             ; CODE XREF: QGCharacter_Set_cmd13+DE↑
                 push    0Ch
                 push    13h
                 push    ecx
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 call    QGStateLog_Post
                 pop     esi
                 add     esp, 0Ch
@@ -58662,7 +58662,7 @@ loc_42625E:                             ; CODE XREF: QGCharacter_Set_cmd12+36↑
                 push    8
                 push    12h
                 push    ecx
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 call    QGStateLog_Post
                 retn    10h
 QGCharacter_Set_cmd12 endp
@@ -58691,7 +58691,7 @@ arg_8           = dword ptr  0Ch
                 lea     edx, [esp+arg_0]
                 mov     [esp+arg_0], eax
                 mov     eax, [ecx+24h]
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 push    edx
                 push    4
                 push    10h
@@ -58760,7 +58760,7 @@ loc_426319:                             ; CODE XREF: QGCharacter_Set_cmd1A+50↑
                 push    4
                 push    1Ah
                 push    ecx
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 call    QGStateLog_Post
                 retn    0Ch
 QGCharacter_Set_cmd1A endp
@@ -58781,7 +58781,7 @@ arg_0           = dword ptr  4
                 lea     edx, [esp+arg_0]
                 mov     [esp+arg_0], eax
                 mov     eax, [ecx+24h]
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 push    edx
                 push    4
                 push    0Ah
@@ -59870,7 +59870,7 @@ loc_426E66:                             ; CODE XREF: sub_426A80+29↑j
 
 loc_426EA9:                             ; CODE XREF: sub_426A80+41D↑j
                                         ; sub_426A80+422↑j
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     ecx, g_game
                 push    edi
                 push    7Ah ; 'z'
@@ -59922,7 +59922,7 @@ loc_426F31:                             ; CODE XREF: sub_426A80+49C↑j
                 xor     eax, eax
 
 loc_426F33:                             ; CODE XREF: sub_426A80+4AF↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0
                 push    eax
                 mov     [esp+1Ch+var_4], 0FFFFFFFFh
@@ -59932,7 +59932,7 @@ loc_426F33:                             ; CODE XREF: sub_426A80+4AF↑j
 
 loc_426F4B:                             ; CODE XREF: sub_426A80+468↑j
                                         ; sub_426A80+47C↑j
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     ecx, g_game
                 push    edi
                 push    79h ; 'y'
@@ -65526,7 +65526,7 @@ loc_42AA4B:                             ; CODE XREF: sub_42A950+DC↑j
 ; ---------------------------------------------------------------------------
 
 loc_42AAA8:                             ; CODE XREF: sub_42A950+12C↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    offset aNoSpfleePoints ; "No spFlee points set--fleeing to entry "...
                 mov     eax, [ecx]
                 call    dword ptr [eax+1Ch]
@@ -66948,7 +66948,7 @@ loc_42B9E9:                             ; CODE XREF: sub_42B580+465↑j
                 mov     ecx, [eax+84h]
                 test    ecx, ecx
                 jnz     loc_42BAEE
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     ecx, g_game
                 push    1
                 mov     dword_5665C0, 0Dh
@@ -70027,7 +70027,7 @@ loc_42D948:                             ; CODE XREF: sub_42D860+BD↑j
                 jz      loc_42DA2D
 
 loc_42D972:                             ; CODE XREF: sub_42D860+F9↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    ebp
                 call    sub_471FB0
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
@@ -70566,7 +70566,7 @@ arg_0           = word ptr  4
                 mov     ax, [esp+4+arg_0]
                 mov     [esp+4+var_2], ax
                 mov     eax, [ecx+24h]
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 push    edx
                 push    4
                 push    1Ch
@@ -72264,7 +72264,7 @@ arg_0           = dword ptr  8
                 mov     edx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 cmp     [edx+5E4h], ebx
                 jnz     loc_430291
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 push    14h
                 push    offset g_heap_QGMessageTree
                 mov     ecx, [eax+0C68h]
@@ -74177,7 +74177,7 @@ var_4           = dword ptr -4
                 push    eax
                 mov     large fs:0, esp
                 sub     esp, 10h
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 push    ebx
                 push    ebp
                 push    esi
@@ -74253,7 +74253,7 @@ loc_43068F:                             ; CODE XREF: sub_4305C0+B8↑j
                 xor     eax, eax
 
 loc_430691:                             ; CODE XREF: sub_4305C0+CD↑j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], ebp
@@ -74288,7 +74288,7 @@ loc_4306EB:                             ; CODE XREF: sub_4305C0+117↑j
                 xor     eax, eax
 
 loc_4306ED:                             ; CODE XREF: sub_4305C0+129↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     [esp+2Ch+var_4], ebp
                 mov     [ecx+0C7Ch], eax
                 jmp     loc_430BFB
@@ -74316,12 +74316,12 @@ loc_430734:                             ; CODE XREF: sub_4305C0+160↑j
                 xor     eax, eax
 
 loc_430736:                             ; CODE XREF: sub_4305C0+172↑j
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], ebp
                 mov     [edx+0C7Ch], eax
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 call    sub_474A40
                 push    24h ; '$'
                 push    offset g_heap_QGInventoryItem
@@ -74361,12 +74361,12 @@ loc_4307BF:                             ; CODE XREF: sub_4305C0+1EB↑j
                 xor     eax, eax
 
 loc_4307C1:                             ; CODE XREF: sub_4305C0+1FD↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], ebp
                 mov     [ecx+0C7Ch], eax
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 call    sub_474A40
                 push    24h ; '$'
                 push    offset g_heap_QGInventoryItem
@@ -74388,7 +74388,7 @@ loc_430811:                             ; CODE XREF: sub_4305C0+23D↑j
                 xor     eax, eax
 
 loc_430813:                             ; CODE XREF: sub_4305C0+24F↑j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], ebp
@@ -74431,12 +74431,12 @@ loc_43088F:                             ; CODE XREF: sub_4305C0+2BC↑j
                 xor     eax, eax
 
 loc_430891:                             ; CODE XREF: sub_4305C0+2CD↑j
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], ebp
                 mov     [edx+0C7Ch], eax
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 call    sub_474A40
                 push    24h ; '$'
                 push    offset g_heap_QGInventoryItem
@@ -74458,12 +74458,12 @@ loc_4308E1:                             ; CODE XREF: sub_4305C0+30D↑j
                 xor     eax, eax
 
 loc_4308E3:                             ; CODE XREF: sub_4305C0+31F↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], ebp
                 mov     [ecx+0C80h], eax
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 call    sub_474A40
                 push    24h ; '$'
                 push    offset g_heap_QGInventoryItem
@@ -74485,7 +74485,7 @@ loc_430933:                             ; CODE XREF: sub_4305C0+35F↑j
                 xor     eax, eax
 
 loc_430935:                             ; CODE XREF: sub_4305C0+371↑j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], ebp
@@ -74510,7 +74510,7 @@ loc_430979:                             ; CODE XREF: sub_4305C0+3A5↑j
                 xor     eax, eax
 
 loc_43097B:                             ; CODE XREF: sub_4305C0+3B7↑j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], ebp
@@ -74553,12 +74553,12 @@ loc_4309F8:                             ; CODE XREF: sub_4305C0+424↑j
                 xor     eax, eax
 
 loc_4309FA:                             ; CODE XREF: sub_4305C0+436↑j
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], ebp
                 mov     [edx+0C7Ch], eax
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 call    sub_474A40
                 push    24h ; '$'
                 push    offset g_heap_QGInventoryItem
@@ -74580,12 +74580,12 @@ loc_430A4A:                             ; CODE XREF: sub_4305C0+476↑j
                 xor     eax, eax
 
 loc_430A4C:                             ; CODE XREF: sub_4305C0+488↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], ebp
                 mov     [ecx+0C80h], eax
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 call    sub_474A40
                 push    24h ; '$'
                 push    offset g_heap_QGInventoryItem
@@ -74607,7 +74607,7 @@ loc_430A9C:                             ; CODE XREF: sub_4305C0+4C8↑j
                 xor     eax, eax
 
 loc_430A9E:                             ; CODE XREF: sub_4305C0+4DA↑j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], ebp
@@ -74632,7 +74632,7 @@ loc_430AE2:                             ; CODE XREF: sub_4305C0+50E↑j
                 xor     eax, eax
 
 loc_430AE4:                             ; CODE XREF: sub_4305C0+520↑j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], ebp
@@ -74674,12 +74674,12 @@ loc_430B61:                             ; CODE XREF: sub_4305C0+58D↑j
                 xor     eax, eax
 
 loc_430B63:                             ; CODE XREF: sub_4305C0+59F↑j
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], ebp
                 mov     [edx+0C7Ch], eax
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 call    sub_474A40
                 push    24h ; '$'
                 push    offset g_heap_QGInventoryItem
@@ -74701,7 +74701,7 @@ loc_430BAF:                             ; CODE XREF: sub_4305C0+5DB↑j
                 xor     eax, eax
 
 loc_430BB1:                             ; CODE XREF: sub_4305C0+5ED↑j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], ebp
@@ -74731,11 +74731,11 @@ loc_430BF7:                             ; CODE XREF: sub_4305C0+1C8↑j
                 mov     [esp+2Ch+var_4], ebp
 
 loc_430BFB:                             ; CODE XREF: sub_4305C0+13D↑j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0
                 push    eax
                 call    sub_474A40
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 mov     ecx, [eax+8]
                 test    ecx, ecx
                 jz      loc_430D40
@@ -74759,7 +74759,7 @@ loc_430C47:                             ; CODE XREF: sub_4305C0+673↑j
                 xor     eax, eax
 
 loc_430C49:                             ; CODE XREF: sub_4305C0+685↑j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], ebp
@@ -74784,7 +74784,7 @@ loc_430C8D:                             ; CODE XREF: sub_4305C0+6B9↑j
                 xor     eax, eax
 
 loc_430C8F:                             ; CODE XREF: sub_4305C0+6CB↑j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], ebp
@@ -74809,7 +74809,7 @@ loc_430CD3:                             ; CODE XREF: sub_4305C0+6FF↑j
                 xor     eax, eax
 
 loc_430CD5:                             ; CODE XREF: sub_4305C0+711↑j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], ebp
@@ -74842,7 +74842,7 @@ loc_430D2C:                             ; CODE XREF: sub_4305C0+758↑j
                 xor     eax, eax
 
 loc_430D2E:                             ; CODE XREF: sub_4305C0+76A↑j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], ebp
@@ -74870,7 +74870,7 @@ loc_430D72:                             ; CODE XREF: sub_4305C0+79E↑j
                 xor     eax, eax
 
 loc_430D74:                             ; CODE XREF: sub_4305C0+7B0↑j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], ebp
@@ -74895,7 +74895,7 @@ loc_430DB8:                             ; CODE XREF: sub_4305C0+7E4↑j
                 xor     eax, eax
 
 loc_430DBA:                             ; CODE XREF: sub_4305C0+7F6↑j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], ebp
@@ -74923,7 +74923,7 @@ loc_430DF7:                             ; CODE XREF: sub_4305C0+819↑j
 
 loc_430E19:                             ; CODE XREF: sub_4305C0+84B↑j
                                         ; sub_4305C0+852↑j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0
                 push    edx
                 push    eax
@@ -74964,7 +74964,7 @@ loc_430E76:                             ; CODE XREF: sub_4305C0+8A2↑j
                 xor     eax, eax
 
 loc_430E78:                             ; CODE XREF: sub_4305C0+8B4↑j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], ebp
@@ -74984,7 +74984,7 @@ loc_430E94:                             ; CODE XREF: sub_4305C0+87A↑j
                 test    eax, eax
                 mov     [esp+2Ch+var_4], 1Bh
                 jz      short loc_430ED5
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 mov     edx, [ecx+1Ch]
                 mov     ecx, [ecx+18h]
                 push    edx
@@ -74993,7 +74993,7 @@ loc_430E94:                             ; CODE XREF: sub_4305C0+87A↑j
                 push    edx
                 push    ecx
                 mov     ecx, eax
-                call    QGHero_ctor
+                call    QGPlayer_ctor
                 jmp     short loc_430ED7
 ; ---------------------------------------------------------------------------
 
@@ -75151,12 +75151,12 @@ loc_431065:                             ; CODE XREF: sub_4305C0+A91↑j
                 xor     eax, eax
 
 loc_431067:                             ; CODE XREF: sub_4305C0+AA3↑j
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], 0FFFFFFFFh
                 mov     [edx+0C80h], eax
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 call    sub_474A40
 
 loc_431089:                             ; CODE XREF: sub_4305C0+A71↑j
@@ -75226,26 +75226,26 @@ loc_4310FD:                             ; CODE XREF: sub_4305C0+B20↑j
                 jl      short loc_4310D4
                 test    byte ptr [esp+2Ch+var_18], 2
                 jz      short loc_431167
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0
                 push    18C80h
                 mov     eax, [ecx]
                 call    dword ptr [eax+18h]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0
                 push    18C8Ah
                 mov     [ecx+0C80h], eax
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     edx, [ecx]
                 call    dword ptr [edx+18h]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0
                 push    18C87h
                 mov     [ecx+0C84h], eax
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     edx, [ecx]
                 call    dword ptr [edx+18h]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     [ecx+0C88h], eax
 
 loc_431167:                             ; CODE XREF: sub_4305C0+AE5↑j
@@ -75265,14 +75265,14 @@ loc_431167:                             ; CODE XREF: sub_4305C0+AE5↑j
                 mov     edx, [ecx]
                 mov     esi, [edi+124h]
                 call    dword ptr [edx+4]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    edi
                 call    sub_473650
                 test    esi, esi
                 jnz     short loc_4311D3
                 mov     ecx, g_worldMgr
                 call    sub_4D8830
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    esi
                 call    sub_4CEBF0
                 mov     ecx, [esp+2Ch+var_C]
@@ -75323,7 +75323,7 @@ loc_43123B:                             ; CODE XREF: sub_4305C0+C44↑j
 
 loc_43123D:                             ; CODE XREF: sub_4305C0+C4D↑j
                                         ; sub_4305C0+C79↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    1
                 push    eax
                 mov     [esp+34h+var_4], 0FFFFFFFFh
@@ -75410,13 +75410,13 @@ arg_0           = dword ptr  4
                 mov     ebx, ecx
                 cmp     edi, 0FFFFFFFFh
                 jz      loc_43172B
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     ecx, g_game
                 mov     ebp, [eax+0C68h]
                 mov     edx, [ecx]
                 mov     [esp+20h+var_10], ebp
                 call    dword ptr [edx+120h]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     [esp+20h+arg_0], eax
                 mov     eax, [ecx]
                 call    dword ptr [eax+20h]
@@ -75472,10 +75472,10 @@ loc_431330:                             ; CODE XREF: sub_4312C0+62↑j
 loc_431394:                             ; CODE XREF: sub_4312C0+58↑j
                 cmp     edi, [ebx+48h]
                 jnz     short loc_4313B7
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    ebx
                 call    sub_473650
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0
                 call    sub_4CE790
                 jmp     loc_43172B
@@ -75721,7 +75721,7 @@ loc_431635:                             ; CODE XREF: sub_4312C0+2CD↑j
 
 loc_431645:                             ; CODE XREF: sub_4312C0+37A↑j
                 mov     eax, [ebx+50h]
-                mov     edx, g_sys_5684BC
+                mov     edx, g_stateLog
                 neg     eax
                 mov     esi, [edx+8]
                 sbb     eax, eax
@@ -75957,7 +75957,7 @@ arg_4           = dword ptr  8
                 push    ebp
                 push    esi
                 push    edi
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 xor     edi, edi
                 mov     [esp+6CCh+var_4], edi
                 mov     esi, [eax+0C68h]
@@ -75997,7 +75997,7 @@ loc_431875:                             ; CODE XREF: sub_431830+41↑j
                 call    QGFile_Close    ; QGFile::Close: frees buffer, CloseHandle
                 push    edi
                 lea     ecx, [esp+6D0h+var_454]
-                call    sub_4C2D90
+                call    QGHeroChar_ctor
                 lea     ecx, [ebp+12Ch]
                 push    64h ; 'd'       ; int
                 lea     edx, [esp+6D0h+FileName]
@@ -76010,7 +76010,7 @@ loc_431875:                             ; CODE XREF: sub_431830+41↑j
                 cmp     eax, edi
                 mov     [ebp+50h], eax
                 jle     loc_431A3C
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     esi, 5
                 mov     ecx, [eax+0C68h]
                 mov     eax, [esp+6CCh+var_2F4]
@@ -78653,7 +78653,7 @@ var_4           = dword ptr -4
                 mov     esi, ecx
                 mov     [esp+14h+var_10], esi
                 mov     dword ptr [esi], offset off_5092A8
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0
                 mov     [esp+18h+var_4], 1
                 mov     eax, [ecx]
@@ -78938,7 +78938,7 @@ loc_4332C0:                             ; CODE XREF: sub_433250+157↓j
                 mov     ecx, [esi+2Ch]
                 push    1
                 push    ecx
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_473520
                 mov     eax, [esi+8Ch]
                 test    eax, eax
@@ -79056,13 +79056,13 @@ loc_4333D1:                             ; CODE XREF: sub_433250+17D↑j
                 mov     [esp+18h+var_4], ebx
                 mov     [esi+2Ch], eax
                 jz      loc_4332C0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 call    sub_473650
                 mov     eax, [esi+24h]
                 test    eax, eax
                 jnz     short loc_433423
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 mov     ecx, g_game
                 push    0
                 push    ebx
@@ -79159,7 +79159,7 @@ loc_4334BC:                             ; CODE XREF: sub_433450+68↑j
                 push    offset sub_433520
                 mov     [esp+1Ch+var_4], 0FFFFFFFFh
                 call    dword ptr [edx+4]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    1
                 push    esi
                 call    sub_473520
@@ -79172,7 +79172,7 @@ loc_4334BC:                             ; CODE XREF: sub_433450+68↑j
 ; ---------------------------------------------------------------------------
 
 loc_4334F2:                             ; CODE XREF: sub_433450+2E↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0
                 call    sub_471FB0
                 mov     ecx, [esp+14h+arg_4]
@@ -79217,7 +79217,7 @@ arg_4           = dword ptr  8
                 mov     eax, [esi+10h]
                 test    eax, eax
                 jz      short loc_43356E
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0
                 call    sub_471FB0
                 test    esi, esi
@@ -79256,7 +79256,7 @@ loc_4335A2:                             ; CODE XREF: sub_433520+76↑j
 
 loc_4335A4:                             ; CODE XREF: sub_433520+80↑j
                 mov     [esi+2Ch], eax
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    1
                 push    eax
                 mov     [esp+18h+var_4], 0FFFFFFFFh
@@ -79421,7 +79421,7 @@ loc_43371A:                             ; CODE XREF: sub_433600+115↑j
                 mov     [esp+48h+var_34], 1B3h
                 mov     [esp+48h+var_30], 170h
                 mov     [esp+48h+var_3C], ebx
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 push    3
                 push    0
                 push    1D4C0h
@@ -79673,7 +79673,7 @@ var_4           = dword ptr -4
                 mov     dword ptr [esi], offset off_509338
                 mov     dword ptr [esi+10h], offset off_509330
                 mov     dword ptr [edi], offset off_509328
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     [esp+18h+var_4], 2
                 mov     eax, [ecx]
                 call    dword ptr [eax+20h]
@@ -79903,7 +79903,7 @@ arg_0           = dword ptr  4
 loc_433BEE:                             ; CODE XREF: sub_433BD0+6↑j
                 cmp     al, 20h ; ' '
                 jnz     short loc_433C02
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    1
                 call    sub_471FB0
                 retn    4
@@ -79935,7 +79935,7 @@ arg_0           = dword ptr  4
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     eax, [ecx]
                 call    dword ptr [eax+4]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    edi
                 call    sub_473650
                 pop     edi
@@ -80005,7 +80005,7 @@ loc_433CB9:                             ; CODE XREF: sub_433C10+A2↑j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     edx, [ecx]
                 call    dword ptr [edx+4]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    edi
                 call    sub_473650
 
@@ -80059,7 +80059,7 @@ arg_0           = dword ptr  4
                 lea     ecx, [eax-18AEDh]
                 xor     ebx, ebx
                 mov     [esi+58h], eax
-                mov     edx, g_sys_568054
+                mov     edx, g_inventory
                 lea     ecx, [ecx+ecx*4]
                 push    1
                 push    1
@@ -80086,7 +80086,7 @@ arg_0           = dword ptr  4
 
 loc_433D64:                             ; CODE XREF: sub_433CE0+6C↑j
                                         ; sub_433CE0+7D↑j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    1
                 push    5
                 push    edi
@@ -80129,7 +80129,7 @@ loc_433D9C:                             ; CODE XREF: sub_433CE0+B1↑j
                 push    eax
                 push    offset dword_54C8D8
                 call    sub_4CD270
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 add     esp, 8
                 mov     ecx, [edx+0C68h]
                 push    1
@@ -80176,7 +80176,7 @@ loc_433D9C:                             ; CODE XREF: sub_433CE0+B1↑j
                 push    eax
                 push    ecx
                 call    sub_4CD270
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 mov     eax, [esi+88h]
                 add     esp, 8
                 mov     edi, [edx+0C68h]
@@ -80685,7 +80685,7 @@ var_4           = dword ptr -4
                 and     edx, 6Dh
                 push    0
                 push    edx
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 push    0
                 push    74h ; 't'
                 mov     edx, [edx+0C68h]
@@ -80774,7 +80774,7 @@ loc_4344C5:                             ; CODE XREF: sub_434380+EF↑j
 loc_4344E3:                             ; CODE XREF: sub_434380+C3↑j
                                         ; sub_434380+130↑j ...
                 mov     eax, [esi+98h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0
                 push    eax
                 mov     eax, [esi+80h]
@@ -80817,7 +80817,7 @@ loc_434547:                             ; CODE XREF: sub_434380+1A6↑j
 
 loc_43456F:                             ; CODE XREF: sub_434380+33↑j
                 mov     edx, [esi+80h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0
                 mov     edx, [edx+10h]
                 mov     eax, [ecx]
@@ -80837,7 +80837,7 @@ loc_43456F:                             ; CODE XREF: sub_434380+33↑j
                 cmp     eax, 18C7Ch
                 jge     short loc_4345CA
                 mov     edi, [esi+98h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 neg     edi
                 mov     edx, [ecx]
                 push    0
@@ -80904,7 +80904,7 @@ loc_434642:                             ; CODE XREF: sub_434380+1D3↑j
                 mov     ecx, [esi+50h]
                 mov     edx, [ecx]
                 call    dword ptr [edx+10h]
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 push    1
                 push    0
                 push    0
@@ -81049,7 +81049,7 @@ loc_43479A:                             ; CODE XREF: sub_434720+54↑j
                 mov     [esp+40h+var_2C], 140h
                 mov     [esp+40h+var_28], 67h ; 'g'
                 mov     [esp+40h+var_34], ebx
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 lea     edx, [esp+40h+var_24]
                 push    1
                 push    edx
@@ -81107,7 +81107,7 @@ loc_43484F:                             ; CODE XREF: sub_434720+12A↑j
                 mov     [esp+40h+var_2C], 6Eh ; 'n'
                 mov     [esp+40h+var_28], 96h
                 mov     [esp+40h+var_34], ebx
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 lea     eax, [esp+40h+var_24]
                 push    0
                 push    eax
@@ -81482,7 +81482,7 @@ loc_434BA0:                             ; CODE XREF: sub_434B00+7A↑j
                 mov     [esp+44h+var_2C], 140h
                 mov     [esp+44h+var_28], 67h ; 'g'
                 mov     [esp+44h+var_34], ebx
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 lea     edx, [esp+44h+var_24]
                 push    1
                 push    edx
@@ -81540,7 +81540,7 @@ loc_434C70:                             ; CODE XREF: sub_434B00+16B↑j
                 mov     [esp+44h+var_2C], 6Eh ; 'n'
                 mov     [esp+44h+var_28], 96h
                 mov     [esp+44h+var_34], ebx
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 lea     eax, [esp+44h+var_24]
                 push    0
                 push    eax
@@ -81666,7 +81666,7 @@ loc_434DD2:                             ; CODE XREF: sub_434DA0+3D↓j
                 jnz     short loc_434DD2
 
 loc_434DDF:                             ; CODE XREF: sub_434DA0+30↑j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     ebx, [ecx+8]
                 cmp     ebx, edi
                 jz      loc_434F31
@@ -81694,7 +81694,7 @@ loc_434E1E:                             ; CODE XREF: sub_434DA0+70↑j
                 cmp     eax, edi
                 mov     [esi+18h], eax
                 jz      loc_434F22
-                mov     eax, g_sys_568054
+                mov     eax, g_inventory
                 xor     edx, edx
                 add     eax, 10h
 
@@ -81933,7 +81933,7 @@ loc_435039:                             ; CODE XREF: sub_434F70+89↑j
                                         ; sub_434F70+AD↑j
                 mov     dword ptr [esi+0DCh], 0
                 mov     eax, g_game
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 mov     ecx, [eax+80h]
                 mov     ebp, [edx+0C68h]
                 mov     edx, [ecx]
@@ -82999,7 +82999,7 @@ loc_435E67:                             ; CODE XREF: sub_434F70+E63↑j
 loc_435E7A:                             ; CODE XREF: sub_434F70+E42↑j
                 push    28h ; '('
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 add     esp, 4
                 mov     edi, eax
                 mov     ecx, [ecx+2Ch]
@@ -83306,7 +83306,7 @@ arg_0           = dword ptr  4
                 push    edi
                 cmp     ebx, [esi+4Ch]
                 jnz     short loc_4361AD
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 xor     ebp, ebp
                 push    ebp
                 call    sub_471FB0
@@ -83634,7 +83634,7 @@ loc_4364F7:                             ; CODE XREF: sub_4364C0+30↑j
                 mov     ecx, [eax+24h]
                 mov     eax, [eax+10h]
                 test    ecx, ecx
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    eax
                 setnz   bl
                 mov     edx, [ecx]
@@ -83848,7 +83848,7 @@ loc_436723:                             ; CODE XREF: sub_4366C0+5B↑j
                 add     eax, [ecx+560h]
                 cmp     eax, edi
                 jge     short loc_436779
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 mov     eax, [ecx]
                 push    0
                 push    0FFFFFFFFh
@@ -84577,7 +84577,7 @@ var_4           = dword ptr -4
                 mov     eax, [esi+54h]
                 test    eax, eax
                 jz      loc_436E86
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     edx, [esi+50h]
                 push    edi
                 mov     eax, [ecx+24h]
@@ -84773,7 +84773,7 @@ var_4           = dword ptr -4
                 mov     eax, [esi+60h]
                 cmp     [eax+20h], edi
                 jz      loc_437A91
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 cmp     [eax+44h], edi
                 jnz     loc_437A91
                 mov     ebx, [esi]
@@ -84805,8 +84805,8 @@ loc_436F7C:                             ; CODE XREF: sub_436F00+5E↑j
                 mov     [esi+5Ch], eax
                 jg      loc_437A91
                 mov     edx, [esi+60h]
-                mov     eax, g_sys_568054
-                mov     ecx, g_sys_567394
+                mov     eax, g_inventory
+                mov     ecx, g_talkMgr
                 push    1
                 mov     ebx, [edx+10h]
                 mov     ebp, [eax+2Ch]
@@ -84831,7 +84831,7 @@ loc_436F7C:                             ; CODE XREF: sub_436F00+5E↑j
                 mov     ecx, ebp
                 mov     [esp+0ACh+var_8C], eax
                 call    eax
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    6
                 push    eax
                 mov     [esp+0A4h+var_7C], eax
@@ -84845,7 +84845,7 @@ loc_436F7C:                             ; CODE XREF: sub_436F00+5E↑j
                 mov     [esp+9Ch+var_80], 60h ; '`'
 
 loc_43702C:                             ; CODE XREF: sub_436F00+122↑j
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    5
                 call    sub_4CCEE0
                 mov     ecx, [esp+9Ch+var_80]
@@ -91169,13 +91169,13 @@ loc_43AF6B:                             ; CODE XREF: sub_43AF10+4D↑j
                 jnz     short loc_43AF55
 
 loc_43AF72:                             ; CODE XREF: sub_43AF10+43↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0
                 mov     eax, [ecx]
                 call    dword ptr [eax+30h]
                 mov     ecx, esi
                 call    sub_43AD00
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     eax, [esi+50h]
                 test    eax, eax
                 mov     ebp, [ecx+0C68h]
@@ -91560,12 +91560,12 @@ loc_43B347:                             ; CODE XREF: sub_43B320+A↑j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     eax, [ecx]
                 call    dword ptr [eax+4]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    esi
                 call    sub_473650
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 call    sub_461CC0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    1
                 call    sub_4CEBF0
                 pop     esi
@@ -91578,7 +91578,7 @@ loc_43B37F:                             ; CODE XREF: sub_43B320+2A↑j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     edx, [ecx]
                 call    dword ptr [edx+4]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    4
                 call    sub_4CE8B0
 
@@ -91727,7 +91727,7 @@ loc_43B475:                             ; CODE XREF: sub_43B3B0+C1↑j
                 sar     eax, 1
                 lea     edx, [eax+ecx-2Ch]
                 mov     [esp+54h+var_34], edx
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 push    3
                 push    0
                 push    1D4C0h
@@ -91815,7 +91815,7 @@ loc_43B5DF:                             ; CODE XREF: sub_43B3B0+22A↑j
                 push    edx
                 mov     byte ptr [esp+58h+var_4], 1
                 call    sub_4674D0
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    2
                 call    sub_4CCEE0
                 lea     ecx, [eax+1]
@@ -92080,7 +92080,7 @@ sub_43B890      proc near               ; CODE XREF: sub_43BB10+18A↓p
                 mov     [esi+90h], di
                 mov     [esi+8Eh], di
                 mov     [esi+8Ch], di
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    edi
                 mov     edx, [ecx]
                 call    dword ptr [edx+30h]
@@ -92223,7 +92223,7 @@ loc_43B9D5:                             ; CODE XREF: sub_43B950+74↑j
                 jl      short loc_43B98D
 
 loc_43B9DD:                             ; CODE XREF: sub_43B950+3B↑j
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 cmp     [eax+44h], esi
                 jnz     short loc_43BA30
                 mov     ecx, [eax+4Ch]
@@ -92364,7 +92364,7 @@ loc_43BAEE:                             ; CODE XREF: sub_43BAD0+6↑j
                                         ; sub_43BAD0+10↑j
                 cmp     al, 20h ; ' '
                 jnz     short locret_43BAFF
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    1
                 call    sub_471FB0
 
@@ -92395,7 +92395,7 @@ arg_4           = dword ptr  8
                 mov     eax, [esi+2D0h]
                 mov     [esi+2D0h], ebx
                 mov     [esp+10h+arg_4], eax
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     [eax+0A4Ch], ebx
                 mov     [eax+0A48h], ebx
                 mov     eax, [esp+10h+arg_0]
@@ -92516,7 +92516,7 @@ loc_43BC34:                             ; CODE XREF: sub_43BB10+107↑j
                 or      byte ptr [eax+12h], 1
 
 loc_43BC7B:                             ; CODE XREF: sub_43BB10+165↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    edi
                 call    sub_4736B0
                 pop     edi
@@ -92528,7 +92528,7 @@ loc_43BC7B:                             ; CODE XREF: sub_43BB10+165↑j
 
 loc_43BC8C:                             ; CODE XREF: sub_43BB10+132↑j
                                         ; sub_43BB10+13C↑j ...
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    edi
                 call    sub_4736B0
                 mov     ecx, edi
@@ -92579,7 +92579,7 @@ arg_0           = dword ptr  4
                 jz      short loc_43BCF4
                 cmp     [esp+128h+arg_0], eax
                 jnz     short loc_43BCF4
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    ebx
                 call    sub_471FB0
                 jmp     loc_43BEAF
@@ -92600,7 +92600,7 @@ loc_43BCF4:                             ; CODE XREF: sub_43BCB0+28↑j
                 mov     [esi+0F0h], ebx
 
 loc_43BD1C:                             ; CODE XREF: sub_43BCB0+5E↑j
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     ecx, [eax+4Ch]
                 mov     [esp+128h+var_114], ecx
                 mov     edx, [eax+50h]
@@ -92613,7 +92613,7 @@ loc_43BD1C:                             ; CODE XREF: sub_43BCB0+5E↑j
                 mov     edi, eax
                 cmp     edi, 0FFFFFFFFh
                 jz      loc_43BFEA
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    ebx
                 call    sub_471FB0
                 mov     ecx, [esi+0D4h]
@@ -92651,7 +92651,7 @@ loc_43BD1C:                             ; CODE XREF: sub_43BCB0+5E↑j
                 mov     ebp, eax
 
 loc_43BDD4:                             ; CODE XREF: sub_43BCB0+DB↑j
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     ecx, [eax+88h]
                 mov     eax, [eax+0A0h]
                 test    eax, eax
@@ -92728,7 +92728,7 @@ loc_43BE78:                             ; CODE XREF: sub_43BCB0+1D2↓j
                 test    eax, eax
                 mov     [ecx], al
                 jnz     short loc_43BE78
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 lea     eax, [esp+128h+var_10C]
                 push    eax
                 mov     edx, [ecx]
@@ -92748,7 +92748,7 @@ loc_43BEA7:                             ; CODE XREF: sub_43BCB0+17D↑j
                 jz      short loc_43BEC7
 
 loc_43BEAF:                             ; CODE XREF: sub_43BCB0+3F↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    esi
                 call    sub_4736B0
                 mov     ecx, esi
@@ -92786,7 +92786,7 @@ loc_43BEE4:                             ; CODE XREF: sub_43BCB0+224↑j
                 jz      short loc_43BF19
                 test    byte ptr [eax+12h], 1
                 jz      short loc_43BF19
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    esi
                 call    sub_4736B0
 
@@ -92861,7 +92861,7 @@ loc_43BFC5:                             ; CODE XREF: sub_43BCB0+29A↑j
                 mov     ecx, [ebp+0]
                 test    byte ptr [ecx+12h], 1
                 jz      short loc_43BFF7
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    esi
                 call    sub_4736B0
                 mov     [esi+64h], ebx
@@ -92872,7 +92872,7 @@ loc_43BFC5:                             ; CODE XREF: sub_43BCB0+29A↑j
 ; ---------------------------------------------------------------------------
 
 loc_43BFEA:                             ; CODE XREF: sub_43BCB0+97↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    1
                 call    sub_471FB0
 
@@ -93053,7 +93053,7 @@ loc_43C174:                             ; CODE XREF: sub_43C020+150↑j
                 mov     ebp, eax
 
 loc_43C17E:                             ; CODE XREF: sub_43C020+11C↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    edi
                 mov     edx, [ecx]
                 call    dword ptr [edx+10h]
@@ -93095,7 +93095,7 @@ loc_43C1E8:                             ; CODE XREF: sub_43C020+1B6↑j
 loc_43C1ED:                             ; CODE XREF: sub_43C020+1C6↑j
                 test    eax, eax
                 jz      loc_43C549
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     ecx, [esi+0D0h]
                 mov     edx, [esi+58h]
                 mov     [eax+0A4Ch], edx
@@ -93122,7 +93122,7 @@ loc_43C247:                             ; CODE XREF: sub_43C020+21F↑j
                 mov     [esp+4Ch+var_18], 3FF00000h
                 mov     [esp+4Ch+var_14], 0
                 mov     [esp+4Ch+var_10], 3FF00000h
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 lea     eax, [esp+4Ch+var_24]
                 push    eax
                 mov     eax, [esi+0D0h]
@@ -93201,7 +93201,7 @@ loc_43C347:                             ; CODE XREF: sub_43C020+211↑j
                 mov     [esp+4Ch+arg_0], edi
                 mov     [esp+4Ch+var_4], 4
                 jz      short loc_43C3B3
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0
                 push    0
                 push    1
@@ -93231,7 +93231,7 @@ loc_43C3B5:                             ; CODE XREF: sub_43C020+391↑j
                 push    offset sub_43BB10
                 mov     [esp+54h+var_4], 0FFFFFFFFh
                 call    dword ptr [edx+4]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0
                 push    edi
                 call    sub_473520
@@ -93251,7 +93251,7 @@ loc_43C3DF:                             ; CODE XREF: sub_43C020+332↑j
                 mov     [esp+4Ch+var_18], 3FF00000h
                 mov     [esp+4Ch+var_14], 0
                 mov     [esp+4Ch+var_10], 3FF00000h
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 lea     eax, [esp+4Ch+var_24]
                 push    eax
                 mov     eax, [esi+0D0h]
@@ -93405,13 +93405,13 @@ arg_8           = dword ptr  0Ch
 
                 push    esi
                 mov     esi, ecx
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    edi
                 push    0
                 call    sub_471FB0
                 test    eax, eax
                 jz      short loc_43C5B5
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    offset aDialogPageInte ; "Dialog page interrupted talker(s)"
                 mov     eax, [ecx]
                 call    dword ptr [eax+1Ch]
@@ -93439,7 +93439,7 @@ loc_43C5C7:                             ; CODE XREF: sub_43C590+2D↑j
                 push    edi
                 mov     ecx, esi
                 call    sub_43C750
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0
                 push    esi
                 call    sub_473520
@@ -93892,7 +93892,7 @@ loc_43C978:                             ; CODE XREF: sub_43C910+4C↑j
                 sub     edx, 2Eh ; '.'
                 push    edx
                 push    ecx
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 call    sub_4CCE00
                 test    ebx, ebx
                 mov     [esp+20h+arg_0], eax
@@ -94329,7 +94329,7 @@ loc_43CDAC:                             ; CODE XREF: sub_43CD00+9C↑j
                 mov     [eax+0D0h], ecx
 
 loc_43CDC6:                             ; CODE XREF: sub_43CD00+8C↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_4735F0
                 mov     ecx, [esp+20h+var_C]
                 mov     large fs:0, ecx
@@ -95852,7 +95852,7 @@ loc_43DDE1:                             ; CODE XREF: sub_43DB70+26D↑j
                 mov     ecx, [eax+0D0h]
                 and     ch, 0FDh
                 mov     [eax+0D0h], ecx
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_4735F0
                 jmp     short loc_43DE3D
 ; ---------------------------------------------------------------------------
@@ -96532,7 +96532,7 @@ loc_43E520:                             ; CODE XREF: sub_43E3F0+129↑j
                 mov     ecx, [ebp+68h]
                 mov     edx, [ecx]
                 call    dword ptr [edx+10h]
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     ebx, 222F5h
                 mov     [esp+48h+var_30], offset dword_5669C8
                 lea     esi, [ebp+7Ch]
@@ -97261,7 +97261,7 @@ loc_43EBCA:                             ; CODE XREF: sub_43EB70+24↑j
                 mov     eax, [esi+28h]
                 push    eax             ; hCursor
                 call    ds:SetCursor
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     [ecx+78h], edi
                 mov     ecx, g_soundMgr
                 mov     edx, [ecx]
@@ -112898,7 +112898,7 @@ loc_44891E:                             ; CODE XREF: sub_4488B0+20↑j
                 push    edx
                 push    ebx
                 call    sub_4D8450
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 mov     ecx, [eax+8]
                 test    ecx, ecx
                 jz      loc_448AC8
@@ -112996,7 +112996,7 @@ loc_448A96:                             ; CODE XREF: sub_4488B0+1D4↑j
                 push    eax
                 push    ebx
                 call    sub_4D8450
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 mov     ecx, [eax+8]
                 test    ecx, ecx
                 jz      short loc_448AC8
@@ -120328,7 +120328,7 @@ loc_44D9C2:                             ; CODE XREF: sub_44D940+79↑j
                 lea     eax, [esp+40h+var_28]
                 shr     ecx, 1Fh
                 add     edx, ecx
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 push    eax
                 mov     [esp+44h+var_10], dx
                 mov     dx, [esp+44h+arg_10]
@@ -124729,7 +124729,7 @@ loc_45103C:                             ; CODE XREF: sub_450F10+125↑j
 loc_45103E:                             ; CODE XREF: sub_450F10+12A↑j
                 cmp     ebx, eax
                 jnz     short loc_451088
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0
                 push    0FFFFFFFFh
                 push    ebp
@@ -124834,7 +124834,7 @@ loc_45113A:                             ; CODE XREF: sub_450F10+181↑j
                 lea     ecx, [esp+0B4h+var_6C]
                 push    18h
                 push    ecx
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 mov     word ptr [esp+0BCh+var_5C+2], ax
                 mov     ax, [esp+0BCh+arg_C]
                 push    1
@@ -125434,7 +125434,7 @@ arg_C           = qword ptr  10h
                 mov     dx, [esp+44h+arg_8]
                 push    1
                 mov     [esp+48h+var_18], ecx
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 push    16h
                 push    0FFFFFFFDh
                 mov     [esp+50h+var_10], dx
@@ -125457,7 +125457,7 @@ sub_451790      proc near               ; DATA XREF: .rdata:00509ECC↓o
 var_4           = byte ptr -4
 
                 push    ecx
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 lea     eax, [esp+4+var_4]
                 push    4
                 push    eax
@@ -127286,7 +127286,7 @@ var_4           = dword ptr -4
                 mov     eax, [esi+0ACh]
                 test    eax, eax
                 jz      loc_45292A
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     edi, [esi]
                 add     eax, 4Ch ; 'L'
                 push    eax
@@ -127841,14 +127841,14 @@ loc_452D2F:                             ; CODE XREF: sub_452D10+18↑j
                 push    edi
                 call    sub_4CD290
                 mov     eax, [esi+60h]
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 add     esp, 0Ch
                 push    eax
                 call    sub_4CCEE0
                 mov     ecx, [esi+60h]
                 mov     edi, eax
                 push    ecx
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    ebx
                 call    sub_4CCDC0
                 mov     ecx, [esi+64h]
@@ -128650,7 +128650,7 @@ loc_453481:                             ; CODE XREF: sub_453370+D2↑j
                 lea     ecx, [edx+88h]
                 call    sub_41E8D0
                 mov     eax, [esi+58h]
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    eax
                 call    sub_4CCEE0
                 mov     ecx, [esi+54h]
@@ -128775,7 +128775,7 @@ arg_0           = dword ptr  4
                 mov     [esi+60h], eax
                 lea     eax, [esi+0B0h]
                 mov     [esi+64h], ecx
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    edx
                 push    eax
                 call    sub_4CCDC0
@@ -128941,7 +128941,7 @@ loc_453737:                             ; CODE XREF: sub_453620+44↑j
                 mov     ecx, [esi+58h]
                 mov     edx, [esi+64h]
                 push    ecx
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 lea     eax, [esi+0B0h]
                 push    edx
                 push    eax
@@ -129278,7 +129278,7 @@ loc_453A7B:                             ; CODE XREF: sub_453960+DE↑j
                 push    eax
                 call    sub_4CD1E0
                 mov     edx, [esi+58h]
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 add     esp, 4
                 mov     ebp, eax
                 mov     [esp+54h+var_38], ebp
@@ -129308,7 +129308,7 @@ loc_453ACA:                             ; CODE XREF: sub_453960+23A↓j
                 sub     ecx, eax
                 lea     ebp, [edi+esi+0B0h]
                 push    ecx
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    ebp
                 call    sub_4CCE00
                 mov     ecx, [esi+4Ch]
@@ -129324,7 +129324,7 @@ loc_453ACA:                             ; CODE XREF: sub_453960+23A↓j
                 lea     ecx, [esp+58h+var_34]
                 push    eax
                 push    ecx
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    edx
                 push    ebx
                 push    ebp
@@ -129351,7 +129351,7 @@ loc_453ACA:                             ; CODE XREF: sub_453960+23A↓j
                 sub     eax, edi
                 push    edx
                 mov     [esi+6Ch], ecx
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    eax
                 push    ebp
                 call    sub_4CCDE0
@@ -129749,7 +129749,7 @@ loc_453E5C:                             ; CODE XREF: sub_453DF0+68↑j
                 mov     ecx, [esi+4Ch]
                 push    eax
                 push    ecx
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 call    sub_4CCDC0
                 mov     ecx, [edi+4]
                 mov     ebx, [esi+64h]
@@ -134666,7 +134666,7 @@ loc_456D45:                             ; CODE XREF: sub_456C10+141↓j
 
 loc_456D53:                             ; CODE XREF: sub_456C10+122↑j
                                         ; sub_456C10+133↑j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     eax, [ecx+10h]
                 test    eax, eax
                 jz      short loc_456D99
@@ -134795,7 +134795,7 @@ arg_C           = dword ptr  10h
                 mov     [esp+2Ch+var_18], 3FF00000h
                 mov     [esp+2Ch+var_14], 0
                 mov     [esp+2Ch+var_10], 3FF00000h
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 lea     esi, [esp+2Ch+var_24]
                 push    esi
                 push    eax
@@ -134935,12 +134935,12 @@ arg_0           = dword ptr  4
                 test    edi, edi
                 mov     ebp, ecx
                 jz      short loc_456FC2
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     edx, [edi+14h]
                 push    edx
                 mov     eax, [ecx]
                 call    dword ptr [eax+0Ch]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     esi, eax
                 cmp     word ptr [esi], 0Ah
                 mov     eax, [ecx+14h]
@@ -134966,7 +134966,7 @@ loc_456F92:                             ; CODE XREF: QGGame_v0E8_Impl+37↑j
                 call    dword ptr [edx+0Ch]
                 cmp     word ptr [eax], 7
                 jz      short loc_456FBD
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
 
 loc_456FB2:                             ; CODE XREF: QGGame_v0E8_Impl+47↑j
                                         ; QGGame_v0E8_Impl+4B↑j
@@ -135038,11 +135038,11 @@ arg_0           = dword ptr  4
                 mov     [esi+4], edi
                 mov     [esi+8], edi
                 mov     dword ptr [esi+14h], 9
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 cmp     [eax+70h], edi
                 jz      short loc_457076
                 mov     dword ptr [esi+14h], 0Dh
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     edx, [ecx]
                 call    dword ptr [edx+28h]
                 cmp     eax, edi
@@ -135295,7 +135295,7 @@ loc_4571F3:                             ; CODE XREF: sub_457080+16F↑j
                 test    eax, eax
                 mov     [esp+22Ch+var_204], ebp
                 jz      short loc_45720A
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     eax, [eax+14h]
                 push    eax
                 mov     edx, [ecx]
@@ -135485,14 +135485,14 @@ loc_457408:                             ; CODE XREF: sub_457080+E8↑j
 
 loc_45742A:                             ; CODE XREF: sub_457080+E8↑j
                                         ; DATA XREF: .text:jpt_457168↓o
-                mov     ecx, g_sys_567394 ; jumptable 00457168 case 14
+                mov     ecx, g_talkMgr  ; jumptable 00457168 case 14
                 mov     edx, [ecx]
                 call    dword ptr [edx+28h]
                 test    eax, eax
                 mov     [esp+22Ch+var_1F8], eax
                 jz      short loc_457456
                 mov     edx, [esp+22Ch+var_1F8]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     edx, [edx+14h]
                 mov     eax, [ecx]
                 push    edx
@@ -135556,7 +135556,7 @@ loc_4574D9:                             ; CODE XREF: sub_457080+437↑j
 
 loc_457503:                             ; CODE XREF: sub_457080+47C↑j
                                         ; DATA XREF: .text:jpt_4574FC↓o
-                mov     ecx, g_sys_568054 ; jumptable 004574FC case 16
+                mov     ecx, g_inventory ; jumptable 004574FC case 16
                 xor     esi, esi
                 push    1
                 push    18B4Bh
@@ -135565,7 +135565,7 @@ loc_457503:                             ; CODE XREF: sub_457080+47C↑j
                 call    dword ptr [edx+18h]
                 cmp     eax, esi
                 jnz     short loc_457539
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    1
                 push    18B4Ah
                 mov     eax, [ecx]
@@ -135586,7 +135586,7 @@ loc_45754E:                             ; CODE XREF: sub_457080+4C7↑j
                 xor     eax, eax
 
 loc_457550:                             ; CODE XREF: sub_457080+4CC↑j
-                mov     edx, g_sys_5684BC
+                mov     edx, g_stateLog
                 mov     ebx, 12Ch
                 mov     ebp, 4
                 mov     ecx, [edx+8]
@@ -135742,7 +135742,7 @@ loc_457718:                             ; CODE XREF: sub_457080+68F↑j
                 jz      short loc_45775E
                 test    byte ptr [edi+0E8h], 10h
                 jz      short loc_45775E
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     esi, 1
                 push    0
                 push    esi
@@ -136295,7 +136295,7 @@ loc_457DB1:                             ; CODE XREF: sub_457080+CE9↑j
 
 loc_457DDF:                             ; CODE XREF: sub_457080+47C↑j
                                         ; DATA XREF: .text:jpt_4574FC↓o
-                mov     ecx, g_sys_568054 ; jumptable 004574FC case 17
+                mov     ecx, g_inventory ; jumptable 004574FC case 17
                 push    0
                 push    1
                 push    18B11h
@@ -136538,8 +136538,8 @@ loc_45803A:                             ; CODE XREF: sub_457080+FAE↑j
 
 loc_45804C:                             ; CODE XREF: sub_457080+F68↑j
                                         ; sub_457080+F78↑j ...
-                mov     eax, g_sys_567394
-                mov     ecx, g_sys_568054
+                mov     eax, g_talkMgr
+                mov     ecx, g_inventory
                 push    1
                 push    1
                 mov     ebx, [eax+0C68h]
@@ -136576,7 +136576,7 @@ loc_45804C:                             ; CODE XREF: sub_457080+F68↑j
                 push    0
                 push    0C0000000h
                 call    dword ptr [eax+200h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     eax, [esp+22Ch+var_1F8]
                 push    1
                 push    eax
@@ -136991,7 +136991,7 @@ loc_45848C:                             ; CODE XREF: sub_458370+FC↑j
                 jz      short loc_4584EF
                 cmp     ebx, 8000h
                 jz      short loc_4584EF
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 cmp     [ecx+8], edx
                 jz      short loc_4584F3
 
@@ -137231,7 +137231,7 @@ loc_458690:                             ; CODE XREF: sub_4585F0+94↑j
 loc_4586A8:                             ; CODE XREF: sub_4585F0+A5↑j
                 mov     ecx, [ebx+280h]
                 call    sub_438600
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     edx, [ecx+64h]
                 test    edx, edx
                 jz      short loc_458734
@@ -137347,7 +137347,7 @@ loc_4587CC:                             ; CODE XREF: sub_4585F0+196↑j
 
 loc_458826:                             ; CODE XREF: sub_4585F0+1DA↑j
                                         ; sub_4585F0+1DE↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     eax, [ecx+70h]
                 mov     edx, [ecx]
                 mov     [esp+184h+Size], eax
@@ -137643,7 +137643,7 @@ loc_458BC9:                             ; CODE XREF: sub_4585F0+5CD↑j
                 mov     edx, dword ptr [esp+184h+var_144+4]
                 test    edx, edx
                 jz      short loc_458C2D
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     eax, dword ptr [esp+184h+var_13C]
                 cmp     eax, [ecx+10h]
                 jz      short loc_458C2D
@@ -138112,7 +138112,7 @@ loc_4591C8:                             ; CODE XREF: sub_4585F0+BCA↑j
                 mov     esi, 0Ah
 
 loc_4591D2:                             ; CODE XREF: sub_4585F0+BD6↑j
-                mov     eax, g_sys_568054
+                mov     eax, g_inventory
                 mov     edx, [eax+10h]
                 test    edx, edx
                 jz      loc_45926A
@@ -139004,7 +139004,7 @@ loc_459B0B:                             ; CODE XREF: sub_459980+153↑j
                 mov     edi, [esi+14h]
                 cmp     edi, 0Fh
                 jnz     loc_459C43
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     edx, [ecx]
                 call    dword ptr [edx+28h]
                 test    eax, eax
@@ -139361,7 +139361,7 @@ loc_459E57:                             ; CODE XREF: sub_459980+4C6↑j
                 call    dword ptr [edx+28h]
                 test    eax, eax
                 jz      short loc_459E86
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     eax, [eax+14h]
                 push    eax
                 mov     edx, [ecx]
@@ -139542,7 +139542,7 @@ loc_45A009:                             ; CODE XREF: sub_459980+5BC↑j
                 mov     ecx, [ecx+80h]
                 mov     edx, [ecx]
                 call    dword ptr [edx+68h]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     eax, [ecx]
                 call    dword ptr [eax+28h]
                 mov     edi, eax
@@ -139666,7 +139666,7 @@ loc_45A16F:                             ; CODE XREF: sub_459980+7B2↑j
                 mov     eax, [esi+14h]
                 cmp     eax, 0Fh
                 jnz     loc_45A22B
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     eax, [ecx]
                 call    dword ptr [eax+28h]
                 test    eax, eax
@@ -139951,8 +139951,8 @@ loc_45A408:                             ; CODE XREF: sub_459980+A09↑j
                 mov     [esp+4Ch+var_18], 3FF00000h
                 mov     [esp+4Ch+var_14], 0
                 mov     [esp+4Ch+var_10], 3FF00000h
-                mov     ecx, g_sys_568054
-                mov     eax, g_sys_567394
+                mov     ecx, g_inventory
+                mov     eax, g_talkMgr
                 lea     edx, [esp+4Ch+var_24]
                 mov     [esp+4Ch+var_4], 3
                 mov     edi, [ecx+2Ch]
@@ -139973,7 +139973,7 @@ loc_45A408:                             ; CODE XREF: sub_459980+A09↑j
                 mov     ecx, edi
                 push    edx
                 call    dword ptr [ebp+4]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 call    dword ptr [ebx+14h]
                 mov     ecx, [esp+4Ch+var_C]
@@ -140238,7 +140238,7 @@ loc_45A763:                             ; CODE XREF: sub_459980+9F7↑j
                 mov     ecx, [eax+80h]
                 mov     edx, [ecx]
                 call    dword ptr [edx+68h]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     eax, [ecx]
                 call    dword ptr [eax+28h]
                 mov     edi, eax
@@ -145117,7 +145117,7 @@ var_4           = dword ptr -4
                 mov     dword ptr [esi], offset off_50A3A8
                 mov     dword ptr [esi+10h], offset off_50A3A0
                 mov     dword ptr [esi+40h], offset off_50A398
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 push    58h ; 'X'
                 mov     dword_566CA8, esi
                 mov     ebp, [eax+0C68h]
@@ -145491,7 +145491,7 @@ loc_45D3F1:                             ; CODE XREF: sub_45CEC0+52C↑j
                 push    ecx
                 mov     ecx, esi
                 call    sub_4674D0
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    2
                 call    sub_4CCEE0
                 inc     eax
@@ -145731,7 +145731,7 @@ loc_45D69E:                             ; CODE XREF: sub_45D650+46↑j
                 add     esp, 8
 
 loc_45D729:                             ; CODE XREF: sub_45D650+CD↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     eax, [ecx+8]
                 test    eax, eax
                 jz      short loc_45D73A
@@ -145994,7 +145994,7 @@ loc_45D97B:                             ; CODE XREF: sub_45D8B0+B3↑j
                 dec     eax
                 mov     [esp+2Ch+var_18], eax
                 jnz     loc_45D90B
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     ecx, [eax+4Ch]
                 mov     eax, [eax+50h]
                 mov     [esp+2Ch+var_18], ecx
@@ -146204,7 +146204,7 @@ loc_45DB7D:                             ; CODE XREF: QGSave_BuildFileName+47↓j
                 call    dword ptr [edx+4]
 
 loc_45DBA6:                             ; CODE XREF: QGSave_BuildFileName+52↑j
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 or      ecx, 0FFFFFFFFh
                 mov     ebp, [eax+0C68h]
                 mov     [ebx+328h], edi
@@ -146879,7 +146879,7 @@ loc_45E153:                             ; CODE XREF: QGSave_BuildFileName+603↑
                 mov     eax, [esp+2C4h+arg_4]
                 test    eax, eax
                 jz      short loc_45E198
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    1
                 push    ebx
                 call    sub_473520
@@ -147152,7 +147152,7 @@ loc_45E442:                             ; CODE XREF: sub_45E370+75↑j
                 cmp     bl, 1Ch
                 jz      short loc_45E473
                 mov     edx, [esi+5Ch]
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 add     edx, 0B0h
                 push    2
                 push    edx
@@ -147253,7 +147253,7 @@ arg_0           = dword ptr  4
                 push    0FFFFFFFFh
                 push    offset SEH_45E530
                 push    eax
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     large fs:0, esp
                 sub     esp, 270h
                 push    ebx
@@ -147340,7 +147340,7 @@ loc_45E584:                             ; CODE XREF: QGSave_OpenFile+5E↓j
 ; ---------------------------------------------------------------------------
 
 loc_45E64D:                             ; CODE XREF: QGSave_OpenFile+B8↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    esi
                 call    sub_473650
                 mov     eax, [esp+28Ch+var_274]
@@ -147378,7 +147378,7 @@ loc_45E666:                             ; CODE XREF: QGSave_OpenFile+82↑j
 loc_45E6B6:                             ; CODE XREF: QGSave_OpenFile+166↑j
                 lea     ecx, [esp+28Ch+var_274]
                 call    QGFile_Close    ; QGFile::Close: frees buffer, CloseHandle
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    esi
                 call    sub_473650
 
@@ -147412,7 +147412,7 @@ loc_45E703:                             ; CODE XREF: QGSave_OpenFile+1DD↓j
                 cmp     eax, ebx
                 mov     [ecx], al
                 jnz     short loc_45E703
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    esi
                 call    sub_473650
                 jmp     loc_45E897
@@ -147521,7 +147521,7 @@ loc_45E805:                             ; CODE XREF: QGSave_OpenFile+2C9↑j
                 mov     dword ptr [eax+0Ch], 3FE99999h
                 mov     dword ptr [eax+14h], 3FF00000h
                 mov     dword ptr [esi+318h], 1
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 cmp     [eax+64h], ebx
                 jz      short loc_45E897
                 mov     ecx, [esi+50h]
@@ -147767,7 +147767,7 @@ loc_45EA2B:                             ; CODE XREF: sub_45EA00+27↑j
                 test    eax, eax
                 jnz     short loc_45EA6A
                 mov     eax, dword_566CA8
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 call    sub_473650
                 mov     ecx, [esp+278h+var_C]
@@ -148544,7 +148544,7 @@ var_4           = dword ptr -4
                 mov     eax, g_game
                 fadd    qword ptr [eax+598h]
                 fstp    qword ptr [eax+598h]
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     ecx, [esi+150h]
                 cmp     ecx, ebp
                 mov     ebx, [eax+88h]
@@ -148570,11 +148570,11 @@ loc_45F0AF:                             ; CODE XREF: QG_DrawDebugInfo+81↑j
 loc_45F0B5:                             ; CODE XREF: QG_DrawDebugInfo+75↑j
                 cmp     [esi+84h], ebp
                 jz      short loc_45F0E3
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 cmp     [eax+88h], ebp
                 jnz     short loc_45F0DB
                 mov     [esi+84h], ebp
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_471E80
 
 loc_45F0DB:                             ; CODE XREF: QG_DrawDebugInfo+A8↑j
@@ -148600,7 +148600,7 @@ loc_45F103:                             ; CODE XREF: QG_DrawDebugInfo+C1↑j
                                         ; QG_DrawDebugInfo+D1↑j
                 cmp     dword ptr [esi+68h], 2
                 jz      loc_460677
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 cmp     [ecx+8], ebp
                 jz      short loc_45F11D
                 call    sub_494700
@@ -148608,7 +148608,7 @@ loc_45F103:                             ; CODE XREF: QG_DrawDebugInfo+C1↑j
 loc_45F11D:                             ; CODE XREF: QG_DrawDebugInfo+F6↑j
                 mov     ecx, g_soundMgr
                 call    sub_4C1800
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 cmp     [ecx+0CA4h], ebp
                 jz      short loc_45F13B
                 call    sub_472140
@@ -148616,10 +148616,10 @@ loc_45F11D:                             ; CODE XREF: QG_DrawDebugInfo+F6↑j
 loc_45F13B:                             ; CODE XREF: QG_DrawDebugInfo+114↑j
                 cmp     [esi+0DCh], ebp
                 jz      short loc_45F1A2
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    ebp
                 call    sub_471FB0
-                mov     edi, g_sys_567394
+                mov     edi, g_talkMgr
                 mov     ecx, [edi+0A0h]
                 cmp     ecx, ebp
                 jz      short loc_45F16F
@@ -148639,7 +148639,7 @@ loc_45F16F:                             ; CODE XREF: QG_DrawDebugInfo+13D↑j
                 mov     ecx, [esi+0DCh]
                 push    1
                 push    ecx
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_473520
                 mov     [esi+0DCh], ebp
                 mov     [esi+0C8h], ebp
@@ -148654,7 +148654,7 @@ loc_45F1A2:                             ; CODE XREF: QG_DrawDebugInfo+121↑j
                 jnz     short loc_45F1E3
                 mov     ecx, esi
                 call    sub_461200
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    ebp
                 call    sub_4CE790
                 mov     [esi+0C8h], ebp
@@ -148684,7 +148684,7 @@ loc_45F21A:                             ; CODE XREF: QG_DrawDebugInfo+1EF↑j
                 xor     eax, eax
 
 loc_45F21C:                             ; CODE XREF: QG_DrawDebugInfo+1F8↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    1
                 push    eax
                 mov     [esp+0D4h+var_4], 0FFFFFFFFh
@@ -148719,7 +148719,7 @@ loc_45F281:                             ; CODE XREF: QG_DrawDebugInfo+1BE↑j
                                         ; QG_DrawDebugInfo+221↑j ...
                 mov     ecx, g_game
                 lea     ebx, [ecx+0F8h]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     [esp+0CCh+var_90], ebx
                 call    sub_473710
                 mov     edx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
@@ -148730,7 +148730,7 @@ loc_45F281:                             ; CODE XREF: QG_DrawDebugInfo+1BE↑j
                 jz      short loc_45F2BD
 
 loc_45F2AF:                             ; CODE XREF: QG_DrawDebugInfo+289↑j
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 cmp     [eax+8], ebp
                 jnz     short loc_45F2BD
                 xor     eax, eax
@@ -148755,7 +148755,7 @@ loc_45F2DB:                             ; CODE XREF: QG_DrawDebugInfo+2B0↑j
                 mov     [esp+0CCh+var_94], ebp
 
 loc_45F2DF:                             ; CODE XREF: QG_DrawDebugInfo+2B9↑j
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 mov     edi, [edx+88h]
                 cmp     edi, ebp
                 jz      short loc_45F2FC
@@ -148818,18 +148818,18 @@ loc_45F37C:                             ; CODE XREF: QG_DrawDebugInfo+368↓j
 loc_45F38C:                             ; CODE XREF: QG_DrawDebugInfo+362↑j
                 cmp     eax, ebp
                 jnz     short loc_45F3B3
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 or      ecx, 0FFFFFFFFh
                 cmp     [eax+0CA0h], ecx
                 jz      short loc_45F3E1
                 mov     [eax+0CA0h], ecx
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_473E40
                 jmp     short loc_45F3E1
 ; ---------------------------------------------------------------------------
 
 loc_45F3B3:                             ; CODE XREF: QG_DrawDebugInfo+36E↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 cmp     [ecx+eax*4+0C78h], ebp
                 jz      short loc_45F3E1
                 mov     ecx, [esi+144h]
@@ -148862,18 +148862,18 @@ loc_45F3ED:                             ; CODE XREF: QG_DrawDebugInfo+352↑j
                 jg      loc_45F4F8
                 cmp     [eax+590h], ebp
                 jg      loc_45F4F8
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     edi, 1
                 mov     ecx, [eax+38h]
                 mov     [ecx+44h], ebp
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 mov     eax, [edx+38h]
                 mov     [eax+3Ch], edi
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     ecx, [ecx+38h]
                 mov     edx, [ecx]
                 call    dword ptr [edx+4]
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     ecx, [eax+38h]
                 mov     edx, [eax+0B0h]
                 add     eax, 0A8h
@@ -148940,17 +148940,17 @@ loc_45F4F8:                             ; CODE XREF: QG_DrawDebugInfo+3E7↑j
                 jg      loc_45F5F2
                 cmp     [eax+590h], ebp
                 jg      loc_45F5F2
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     ecx, [eax+38h]
                 mov     [ecx+44h], ebp
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 mov     eax, [edx+38h]
                 mov     dword ptr [eax+3Ch], 1
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     ecx, [ecx+38h]
                 mov     edx, [ecx]
                 call    dword ptr [edx+4]
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     ecx, [eax+38h]
                 mov     edx, [eax+0B0h]
                 add     eax, 0A8h
@@ -149031,18 +149031,18 @@ loc_45F5F2:                             ; CODE XREF: QG_DrawDebugInfo+4DD↑j
                 jz      loc_45F73B
 
 loc_45F643:                             ; CODE XREF: QG_DrawDebugInfo+611↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     ebx, 1
                 mov     edx, [ecx+38h]
                 mov     dword ptr [edx+44h], 0
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     ecx, [eax+38h]
                 mov     [ecx+3Ch], ebx
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 mov     ecx, [edx+38h]
                 mov     eax, [ecx]
                 call    dword ptr [eax+4]
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     ecx, [eax+38h]
                 mov     edx, [eax+0B0h]
                 add     eax, 0A8h
@@ -149104,7 +149104,7 @@ loc_45F714:                             ; CODE XREF: QG_DrawDebugInfo+6E3↑j
                 xor     eax, eax
 
 loc_45F716:                             ; CODE XREF: QG_DrawDebugInfo+6F2↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    ebx
                 push    eax
                 mov     [esp+0D4h+var_4], edi
@@ -149270,7 +149270,7 @@ loc_45F8D2:                             ; CODE XREF: QG_DrawDebugInfo+2EA↑j
                 jz      loc_45FCF0
 
 loc_45F91E:                             ; CODE XREF: QG_DrawDebugInfo+8F0↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 cmp     [ecx+44h], ebp
                 jnz     loc_45FCF0
                 mov     eax, [edi+50h]
@@ -149287,7 +149287,7 @@ loc_45F93D:                             ; CODE XREF: QG_DrawDebugInfo+8E8↑j
                 jz      short loc_45F96F
                 cmp     [edi+104h], ebp
                 jnz     loc_45FCF0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 cmp     [ecx+44h], ebp
                 jnz     loc_45FCF0
                 mov     eax, [edi+54h]
@@ -149311,7 +149311,7 @@ loc_45F98A:                             ; CODE XREF: QG_DrawDebugInfo+95C↑j
                 mov     eax, [edi+58h]
                 cmp     eax, ebp
                 jz      loc_45FCF0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 cmp     [ecx+44h], ebp
                 jnz     loc_45FCF0
                 mov     edx, [edi]
@@ -149325,7 +149325,7 @@ loc_45F9B1:                             ; CODE XREF: QG_DrawDebugInfo+954↑j
                 mov     cl, [eax+6Fh]
                 test    cl, cl
                 jz      loc_45FCF0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    edi
                 call    sub_473650
                 push    120h
@@ -149350,20 +149350,20 @@ loc_45F9FE:                             ; CODE XREF: QG_DrawDebugInfo+8C1↑j
                 mov     cl, [eax+6Ch]
                 test    cl, cl
                 jz      loc_45FAFF
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    edi
                 call    sub_473650
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     ecx, [eax+38h]
                 mov     [ecx+44h], ebp
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 mov     eax, [edx+38h]
                 mov     dword ptr [eax+3Ch], 1
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     ecx, [ecx+38h]
                 mov     edx, [ecx]
                 call    dword ptr [edx+4]
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     ecx, [eax+38h]
                 mov     edx, [eax+0B0h]
                 add     eax, 0A8h
@@ -149424,20 +149424,20 @@ loc_45FAFF:                             ; CODE XREF: QG_DrawDebugInfo+9FC↑j
                 mov     cl, [eax+6Dh]
                 test    cl, cl
                 jz      loc_45FBE7
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    edi
                 call    sub_473650
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     ecx, [eax+38h]
                 mov     [ecx+44h], ebp
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 mov     eax, [edx+38h]
                 mov     dword ptr [eax+3Ch], 1
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     ecx, [ecx+38h]
                 mov     edx, [ecx]
                 call    dword ptr [edx+4]
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     ecx, [eax+38h]
                 mov     edx, [eax+0B0h]
                 add     eax, 0A8h
@@ -149498,20 +149498,20 @@ loc_45FBE7:                             ; CODE XREF: QG_DrawDebugInfo+AE4↑j
                 mov     cl, [eax+6Eh]
                 test    cl, cl
                 jz      loc_45FCF0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    edi
                 call    sub_473650
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     ecx, [eax+38h]
                 mov     [ecx+44h], ebp
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 mov     eax, [edx+38h]
                 mov     dword ptr [eax+3Ch], 1
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     ecx, [ecx+38h]
                 mov     edx, [ecx]
                 call    dword ptr [edx+4]
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     ecx, [eax+38h]
                 mov     edx, [eax+0B0h]
                 add     eax, 0A8h
@@ -149574,7 +149574,7 @@ loc_45FCC8:                             ; CODE XREF: QG_DrawDebugInfo+9CC↑j
 
 loc_45FCCA:                             ; CODE XREF: QG_DrawDebugInfo+9D9↑j
                                         ; QG_DrawDebugInfo+ADA↑j ...
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    1
                 push    eax
                 mov     [esp+0D4h+var_4], 0FFFFFFFFh
@@ -149654,7 +149654,7 @@ loc_45FD1B:                             ; CODE XREF: QG_DrawDebugInfo+CEC↑j
                 push    ebp
                 lea     edx, [esp+0D0h+var_BC]
                 push    ecx
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    edx
                 push    5
                 push    offset byte_5572D0
@@ -149731,7 +149731,7 @@ loc_45FE17:                             ; CODE XREF: QG_DrawDebugInfo+E00↓j
                 push    ebp
                 lea     edx, [esp+0D0h+var_BC]
                 push    ecx
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    edx
                 push    5
                 push    offset byte_5572E0
@@ -149773,7 +149773,7 @@ loc_45FF7F:                             ; CODE XREF: QG_DrawDebugInfo+F6E↓j
                 push    ebp
                 lea     edx, [esp+0D0h+var_BC]
                 push    ecx
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    edx
                 push    5
                 push    eax
@@ -149849,7 +149849,7 @@ loc_45FF7F:                             ; CODE XREF: QG_DrawDebugInfo+F6E↓j
                 push    ebp
                 lea     edx, [esp+0D0h+var_BC]
                 push    ecx
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    edx
                 push    5
                 push    offset byte_5572F0
@@ -149903,7 +149903,7 @@ loc_45FF7F:                             ; CODE XREF: QG_DrawDebugInfo+F6E↓j
                 push    ebp
                 lea     edx, [esp+0D0h+var_BC]
                 push    ecx
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    edx
                 push    5
                 push    offset dword_557300
@@ -149972,7 +149972,7 @@ loc_45FF7F:                             ; CODE XREF: QG_DrawDebugInfo+F6E↓j
                 push    2
                 lea     edx, [esp+0D0h+var_BC]
                 push    ecx
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    edx
                 push    5
                 push    offset aPosition ; "Position: ("
@@ -150005,7 +150005,7 @@ loc_45FF7F:                             ; CODE XREF: QG_DrawDebugInfo+F6E↓j
                 mov     [esp+0CCh+var_4], 1Fh
                 mov     [esp+0CCh+var_BC], eax
                 mov     [esp+0CCh+var_B8], ecx
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 lea     edx, [esp+0CCh+var_B4]
                 push    2
                 lea     eax, [esp+0D0h+var_BC]
@@ -150076,7 +150076,7 @@ loc_45FF7F:                             ; CODE XREF: QG_DrawDebugInfo+F6E↓j
                 push    eax
                 lea     ecx, [esp+0D4h+var_BC]
                 push    ecx
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    5
                 push    offset dword_557380
                 call    sub_4CCF00
@@ -150139,7 +150139,7 @@ loc_45FF7F:                             ; CODE XREF: QG_DrawDebugInfo+F6E↓j
                 push    2
                 lea     edx, [esp+0D0h+var_BC]
                 push    ecx
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    edx
                 push    5
                 push    offset dword_557390
@@ -150155,7 +150155,7 @@ loc_4605A0:                             ; CODE XREF: QG_DrawDebugInfo+CD6↑j
                 jz      loc_460659
                 cmp     [esp+0CCh+var_98], ebp
                 jz      short loc_4605C3
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 cmp     [eax+8], ebp
                 jz      loc_460659
 
@@ -150212,7 +150212,7 @@ loc_46064E:                             ; CODE XREF: QG_DrawDebugInfo+15A5↑j
 
 loc_460659:                             ; CODE XREF: QG_DrawDebugInfo+D01↑j
                                         ; QG_DrawDebugInfo+D09↑j ...
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_472230
                 mov     eax, [esi]
                 mov     ecx, esi
@@ -150261,7 +150261,7 @@ loc_4606D9:                             ; CODE XREF: QG_DrawDebugInfo+4C3↑j
 
 loc_4606DB:                             ; CODE XREF: QG_DrawDebugInfo+4D3↑j
                                         ; QG_DrawDebugInfo+5CD↑j ...
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    1
                 push    eax
                 mov     [esp+0D4h+var_4], 0FFFFFFFFh
@@ -150281,7 +150281,7 @@ loc_46070E:                             ; CODE XREF: QG_DrawDebugInfo+1672↑j
                 sub     ecx, [esi+10Ch]
                 cmp     ecx, 0C8h
                 jle     loc_45F741
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 xor     eax, eax
                 cmp     [ecx+0CA8h], ebp
                 setz    al
@@ -150294,7 +150294,7 @@ loc_46070E:                             ; CODE XREF: QG_DrawDebugInfo+1672↑j
 ; ---------------------------------------------------------------------------
 
 loc_46075B:                             ; CODE XREF: QG_DrawDebugInfo+16F3↑j
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 cmp     [eax+8], ebp
                 jz      loc_45F741
                 cmp     [esi+70h], ebp
@@ -150317,7 +150317,7 @@ loc_46079D:                             ; CODE XREF: QG_DrawDebugInfo+1772↑j
                 xor     eax, eax
 
 loc_46079F:                             ; CODE XREF: QG_DrawDebugInfo+177B↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    ebp
                 push    eax
                 mov     [esp+0D4h+var_4], 0FFFFFFFFh
@@ -150649,7 +150649,7 @@ arg_0           = dword ptr  4
                 push    ecx
                 mov     ecx, g_game
                 call    sub_457000
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     ebx, [esp+88h+arg_0]
                 mov     ecx, [eax+ebx*4+0C7Ch]
                 mov     [esp+88h+arg_0], ecx
@@ -150660,7 +150660,7 @@ arg_0           = dword ptr  4
                 jz      loc_460D23
                 cmp     esi, 18C7Ch
                 jge     loc_460C34
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 xor     edx, edx
                 lea     edi, [ecx+10h]
 
@@ -150681,7 +150681,7 @@ loc_460B1B:                             ; CODE XREF: sub_460A50+C0↑j
                 mov     [esp+8Ch+var_44], esi
                 call    dword ptr [eax+0Ch]
                 mov     cx, [eax+8]
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 mov     eax, [esp+88h+arg_0]
                 mov     [esp+88h+var_4E], cx
                 lea     ecx, [esp+88h+var_5C]
@@ -150690,11 +150690,11 @@ loc_460B1B:                             ; CODE XREF: sub_460A50+C0↑j
                 push    ecx
                 mov     ecx, g_game
                 call    sub_457080
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 mov     eax, ebx
                 shl     eax, 3
                 mov     dword ptr [edx+0C58h], 0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 sub     eax, ebx
                 push    4
                 push    3F889374h
@@ -150716,7 +150716,7 @@ loc_460BAF:                             ; CODE XREF: sub_460A50+C5↑j
                 push    edx
                 call    dword ptr [eax+4]
                 mov     eax, [esp+88h+arg_0]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     eax, [eax+14h]
                 mov     edx, [ecx]
                 push    eax
@@ -150752,7 +150752,7 @@ loc_460C1B:                             ; CODE XREF: sub_460A50+1A8↑j
 ; ---------------------------------------------------------------------------
 
 loc_460C34:                             ; CODE XREF: sub_460A50+AB↑j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    esi
                 mov     eax, [ecx]
                 call    dword ptr [eax+0Ch]
@@ -150782,7 +150782,7 @@ loc_460C34:                             ; CODE XREF: sub_460A50+AB↑j
                 mov     edx, [esp+88h+var_78]
                 mov     ecx, [esp+88h+arg_0]
                 mov     [esp+88h+var_18], eax
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     [esp+88h+var_14], edx
                 mov     [esp+88h+var_44], esi
                 mov     [esp+88h+var_4E], di
@@ -150792,11 +150792,11 @@ loc_460C34:                             ; CODE XREF: sub_460A50+AB↑j
                 mov     ecx, g_game
                 push    edx
                 call    sub_457080
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     ecx, ebx
                 shl     ecx, 3
                 mov     dword ptr [eax+0C58h], 0
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 sub     ecx, ebx
                 push    4
                 push    3F889374h
@@ -150830,7 +150830,7 @@ loc_460D23:                             ; CODE XREF: sub_460A50+93↑j
                 push    8
                 push    0AFh
                 call    dword ptr [eax+4]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 call    dword ptr [esi+14h]
 
@@ -150867,7 +150867,7 @@ arg_0           = dword ptr  4
                 push    0FFFFFFFFh
                 push    offset SEH_460DA0
                 push    eax
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     large fs:0, esp
                 sub     esp, 8
                 mov     dword ptr [eax+5Ch], 1
@@ -150888,7 +150888,7 @@ arg_0           = dword ptr  4
 
 loc_460DEC:                             ; CODE XREF: sub_460DA0+2C↑j
                 mov     edi, [esp+1Ch+arg_0]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    edi
                 call    sub_4713D0
                 test    eax, eax
@@ -150970,10 +150970,10 @@ sub_460EB0      proc near               ; CODE XREF: QGApp_WndProc+33E↑p
 arg_0           = dword ptr  4
 
                 mov     eax, [esp+arg_0]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 call    sub_471CB0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     dword ptr [ecx+5Ch], 0
                 retn    4
 sub_460EB0      endp
@@ -151014,7 +151014,7 @@ arg_0           = dword ptr  4
 
 loc_460F0D:                             ; CODE XREF: sub_460ED0+1D↑j
                 mov     esi, [esp+14h+arg_0]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    esi
                 call    sub_471D80
                 test    eax, eax
@@ -151034,7 +151034,7 @@ loc_460F38:                             ; CODE XREF: sub_460ED0+5C↑j
                 jnz     short loc_460F92
                 cmp     esi, 1Bh
                 jnz     short loc_460F92
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_471DE0
                 push    68h ; 'h'
                 push    offset g_heap_QGPage
@@ -151054,7 +151054,7 @@ loc_460F7A:                             ; CODE XREF: sub_460ED0+9D↑j
                 xor     eax, eax
 
 loc_460F7C:                             ; CODE XREF: sub_460ED0+A8↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0
                 push    eax
                 mov     [esp+1Ch+var_4], 0FFFFFFFFh
@@ -151469,9 +151469,9 @@ loc_4612D9:                             ; CODE XREF: sub_461200+D1↑j
                 mov     ecx, g_worldMgr
                 call    sub_4D8470
                 mov     [esi+84h], ebx
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 call    sub_475010
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_46FEB0
                 mov     ecx, g_sys_5691C8
                 cmp     ecx, ebx
@@ -151479,7 +151479,7 @@ loc_4612D9:                             ; CODE XREF: sub_461200+D1↑j
                 call    sub_4D6760
 
 loc_461315:                             ; CODE XREF: sub_461200+10E↑j
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     [eax+0A4Ch], ebx
                 mov     [eax+0A48h], ebx
                 mov     eax, g_game
@@ -151514,7 +151514,7 @@ var_98          = byte ptr -98h
 arg_0           = dword ptr  4
 
                 sub     esp, 0A4h
-                mov     eax, g_sys_568054
+                mov     eax, g_inventory
                 push    ebx
                 push    ebp
                 xor     ebp, ebp
@@ -151633,7 +151633,7 @@ loc_4614A7:                             ; CODE XREF: QGSave_WriteHeader+152↓j
                 dec     eax
                 dec     ecx
                 jnz     short loc_4614A7
-                mov     eax, g_sys_568054
+                mov     eax, g_inventory
                 mov     edi, [eax+8]
                 test    edi, edi
                 jz      short loc_4614FB
@@ -151700,7 +151700,7 @@ loc_4614FB:                             ; CODE XREF: QGSave_WriteHeader+15E↑j
                 mov     edi, 0C7Ch
 
 loc_46156F:                             ; CODE XREF: QGSave_WriteHeader+241↓j
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 xor     ebx, ebx
                 mov     eax, [eax+edi]
                 cmp     eax, ebx
@@ -151722,13 +151722,13 @@ loc_46158A:                             ; CODE XREF: QGSave_WriteHeader+224↑j
                 add     edi, 4
                 cmp     edi, 0CA0h
                 jl      short loc_46156F
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     ecx, esi
                 add     eax, 0CA0h
                 push    eax             ; lpBuffer
                 push    4               ; nNumberOfBytesToWrite
                 call    sub_45AC30
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 add     ecx, 70h ; 'p'
                 push    ecx             ; lpBuffer
                 push    4               ; nNumberOfBytesToWrite
@@ -151737,7 +151737,7 @@ loc_46158A:                             ; CODE XREF: QGSave_WriteHeader+224↑j
                 mov     edi, 10h
 
 loc_4615CF:                             ; CODE XREF: QGSave_WriteHeader+299↓j
-                mov     edx, g_sys_568054
+                mov     edx, g_inventory
                 mov     eax, [edx+edi]
                 cmp     eax, ebx
                 jz      short loc_4615E1
@@ -151908,7 +151908,7 @@ arg_0           = dword ptr  4
                 xor     ebx, ebx
                 mov     [esp+534h+var_E0], 0FFFFFFFFh
                 mov     [esp+534h+var_BC], ebx
-                mov     [esp+534h+var_4EC], offset off_50A420
+                mov     [esp+534h+var_4EC], offset QGHeroChar_vtbl
                 mov     esi, [esp+534h+arg_0]
                 lea     eax, [esp+534h+Buffer]
                 push    eax             ; lpBuffer
@@ -151960,7 +151960,7 @@ arg_0           = dword ptr  4
                 push    ebx
                 push    ecx
                 mov     ecx, eax
-                call    QGHero_ctor
+                call    QGPlayer_ctor
                 jmp     short loc_4617E2
 ; ---------------------------------------------------------------------------
 
@@ -152061,7 +152061,7 @@ loc_4618D1:                             ; CODE XREF: sub_4616F0+1DD↑j
                 push    4               ; int
                 mov     ecx, esi
                 call    QGFile_Read     ; QGFile::Read(size, buffer): reads in 0x32000 byte chunks via ReadFile, returns 1 on failure
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    ebx
                 push    edi
                 call    sub_474A40
@@ -152112,18 +152112,18 @@ loc_46198F:                             ; CODE XREF: sub_4616F0+2DF↓j
                 mov     eax, [esp+534h+var_524]
                 cmp     eax, ebx
                 jz      short loc_4619BD
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    ebx
                 push    eax
                 mov     edx, [ecx]
                 call    dword ptr [edx+18h]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     [ecx+edi], eax
                 jmp     short loc_4619C6
 ; ---------------------------------------------------------------------------
 
 loc_4619BD:                             ; CODE XREF: sub_4616F0+2B3↑j
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 mov     [edx+edi], ebx
 
 loc_4619C6:                             ; CODE XREF: sub_4616F0+2CB↑j
@@ -152135,7 +152135,7 @@ loc_4619C6:                             ; CODE XREF: sub_4616F0+2CB↑j
                 push    eax             ; lpBuffer
                 push    4               ; int
                 call    QGFile_Read     ; QGFile::Read(size, buffer): reads in 0x32000 byte chunks via ReadFile, returns 1 on failure
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     edx, [esp+534h+var_524]
                 lea     eax, [esp+534h+var_524]
                 mov     [ecx+0CA0h], edx
@@ -152143,10 +152143,10 @@ loc_4619C6:                             ; CODE XREF: sub_4616F0+2CB↑j
                 push    4               ; int
                 mov     ecx, esi
                 call    QGFile_Read     ; QGFile::Read(size, buffer): reads in 0x32000 byte chunks via ReadFile, returns 1 on failure
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     edx, [esp+534h+var_524]
                 mov     [ecx+70h], edx
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     ecx, [eax+70h]
                 neg     ecx
                 sbb     ecx, ecx
@@ -152163,13 +152163,13 @@ loc_461A1E:                             ; CODE XREF: sub_4616F0+362↓j
                 mov     eax, [esp+534h+var_524]
                 cmp     eax, ebx
                 jz      short loc_461A4E
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    1
                 push    ebx
                 push    eax
                 mov     edi, [ecx]
                 call    dword ptr [edi+18h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    eax
                 push    ebp
                 call    dword ptr [edi+4]
@@ -152203,7 +152203,7 @@ loc_461A4E:                             ; CODE XREF: sub_4616F0+342↑j
                 call    dword ptr [edx]
                 push    edi
                 call    operator_delete ; Frees ptr-0x20 via Heap_Free
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 add     esp, 4
                 push    1
                 call    sub_493E90
@@ -152549,7 +152549,7 @@ loc_461E54:                             ; CODE XREF: sub_461D60+C9↑j
                 mov     eax, [esp+44h+arg_4]
                 cmp     eax, ebx
                 jz      short loc_461E71
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     edx, [ecx]
                 call    dword ptr [edx]
 
@@ -152791,36 +152791,39 @@ sub_461FE0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (?) state (+0x160) & 9 != 0
 
-sub_461FF0      proc near               ; DATA XREF: .rdata:0050A4AC↓o
+QGActor_IsBusy  proc near               ; DATA XREF: .rdata:0050A4AC↓o
                 mov     eax, [ecx+160h]
                 and     al, 9
                 neg     al
                 sbb     eax, eax
                 neg     eax
                 retn
-sub_461FF0      endp
+QGActor_IsBusy  endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; (?) (state (+0x160) >> 3) & 1
 
-sub_462000      proc near               ; DATA XREF: .rdata:0050A4B0↓o
+QGActor_TestStateBit3 proc near         ; DATA XREF: .rdata:0050A4B0↓o
                 mov     eax, [ecx+160h]
                 shr     eax, 3
                 and     eax, 1
                 retn
-sub_462000      endp
+QGActor_TestStateBit3 endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; (?) returns [this+0x38] > 0 && [this+0x3C] > 0
 
-sub_462010      proc near               ; DATA XREF: .rdata:0050A4B4↓o
+QGActor_HasSize proc near               ; DATA XREF: .rdata:0050A4B4↓o
                 mov     eax, [ecx+38h]
                 test    eax, eax
                 jle     short loc_462024
@@ -152831,11 +152834,11 @@ sub_462010      proc near               ; DATA XREF: .rdata:0050A4B4↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_462024:                             ; CODE XREF: sub_462010+5↑j
-                                        ; sub_462010+C↑j
+loc_462024:                             ; CODE XREF: QGActor_HasSize+5↑j
+                                        ; QGActor_HasSize+C↑j
                 xor     eax, eax
                 retn
-sub_462010      endp
+QGActor_HasSize endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -153226,34 +153229,36 @@ sub_4623F0      endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
+; START OF FUNCTION CHUNK FOR sub_464190
 
 loc_4624E0:                             ; CODE XREF: .text:00464183↓j
-                                        ; .text:00464193↓j
+                                        ; sub_464190+3↓j
                                         ; DATA XREF: ...
                 push    esi
                 mov     esi, ecx
                 call    sub_462510
-                test    byte ptr [esp+8], 1
+                test    [esp+4+arg_0], 1
                 jz      short loc_4624FF
                 test    esi, esi
                 jz      short loc_4624FF
                 lea     eax, [esi-20h]
-                push    eax
+                push    eax             ; hMem
                 call    Heap_Free       ; Heap_Free(block header)
                 add     esp, 4
 
-loc_4624FF:                             ; CODE XREF: .text:004624ED↑j
-                                        ; .text:004624F1↑j
+loc_4624FF:                             ; CODE XREF: sub_464190-1CA3↑j
+                                        ; sub_464190-1C9F↑j
                 mov     eax, esi
                 pop     esi
                 retn    4
+; END OF FUNCTION CHUNK FOR sub_464190
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_462510      proc near               ; CODE XREF: .text:004624E3↑p
+sub_462510      proc near               ; CODE XREF: sub_464190-1CAD↑p
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -156355,9 +156360,19 @@ loc_464180:                             ; DATA XREF: .rdata:off_50A508↓o
 ; ---------------------------------------------------------------------------
                 align 10h
 
-loc_464190:                             ; DATA XREF: .rdata:off_50A504↓o
+; =============== S U B R O U T I N E =======================================
+
+
+sub_464190      proc near               ; DATA XREF: .rdata:off_50A504↓o
+
+arg_0           = byte ptr  4
+
+; FUNCTION CHUNK AT 004624E0 SIZE 00000025 BYTES
+
                 sub     ecx, 1Ch
                 jmp     loc_4624E0
+sub_464190      endp
+
 ; ---------------------------------------------------------------------------
                 align 10h
 
@@ -156565,7 +156580,7 @@ loc_46430E:                             ; CODE XREF: sub_4642A0+83↓j
                 inc     eax
                 cmp     eax, 4
                 jl      short loc_46430E
-                mov     edx, g_sys_5684BC
+                mov     edx, g_stateLog
                 lea     ecx, [esp+704h+var_6E8]
                 mov     eax, [edx+8]
                 test    eax, eax
@@ -157791,7 +157806,7 @@ arg_8           = dword ptr  0Ch
                 xor     ebx, ebx
                 mov     [esp+534h+var_E0], 0FFFFFFFFh
                 mov     [esp+534h+var_BC], ebp
-                mov     [esp+534h+var_4EC], offset off_50A420
+                mov     [esp+534h+var_4EC], offset QGHeroChar_vtbl
                 mov     esi, [esp+534h+arg_0]
                 lea     eax, [esp+534h+Buffer]
                 push    eax             ; lpBuffer
@@ -157914,7 +157929,7 @@ loc_46517F:                             ; CODE XREF: sub_464FF0+241↓j
                 push    edx             ; lpBuffer
                 push    4               ; int
                 call    QGFile_Read     ; QGFile::Read(size, buffer): reads in 0x32000 byte chunks via ReadFile, returns 1 on failure
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     edx, [esp+534h+var_51C]
                 push    edx
                 mov     eax, [ecx]
@@ -159270,7 +159285,7 @@ loc_465E2B:                             ; CODE XREF: sub_465DB0+69↑j
 
 loc_465E2D:                             ; CODE XREF: sub_465DB0+79↑j
                 mov     [ebp+28h], eax
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 push    50h ; 'P'
                 push    offset g_heap_QGElement
                 mov     edi, [eax+0C68h]
@@ -159562,7 +159577,7 @@ loc_4661D5:                             ; CODE XREF: sub_465DB0+420↑j
                 mov     ecx, ebp
                 mov     byte ptr [esp+0C0h+var_4], 0
                 call    sub_4674D0
-                mov     edx, g_sys_5684BC
+                mov     edx, g_stateLog
                 xor     ecx, ecx
                 mov     esi, [edx+8]
                 test    esi, esi
@@ -160264,7 +160279,7 @@ arg_0           = dword ptr  4
                 jz      loc_466C45
                 cmp     bl, 1Bh
                 jnz     short loc_466AC8
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    esi
                 call    sub_473650
                 pop     edi
@@ -160530,7 +160545,7 @@ loc_466C7D:                             ; CODE XREF: sub_466C60+6E↓j
                 add     ebx, 4
                 cmp     edi, eax
                 jl      short loc_466C7D
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    esi
                 call    sub_473650
                 pop     edi
@@ -160544,7 +160559,7 @@ loc_466CE2:                             ; CODE XREF: sub_466C60+C↑j
                 jnz     short loc_466CF9
 
 loc_466CE7:                             ; CODE XREF: sub_466C60+15↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    esi
                 call    sub_473650
                 pop     edi
@@ -160936,9 +160951,9 @@ loc_466FBC:                             ; CODE XREF: sub_466FA0+B↑j
                 mov     ecx, [esp+10h+arg_C]
                 push    5
                 mov     [esi+34h], ecx
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 call    sub_4CCEE0
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    5
                 push    edi
                 mov     [esp+18h+arg_0], eax
@@ -160956,7 +160971,7 @@ loc_466FBC:                             ; CODE XREF: sub_466FA0+B↑j
                 mov     edx, ecx
                 sar     edx, 1Fh
                 and     edx, ecx
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 sub     eax, edx
                 mov     ebx, eax
                 push    ebx
@@ -160974,7 +160989,7 @@ loc_46703A:                             ; CODE XREF: sub_466FA0+90↑j
                 test    eax, eax
                 jnz     short loc_46707C
                 mov     eax, [esp+10h+arg_4]
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    5
                 mov     ebp, [eax+4]
                 call    sub_4CCEE0
@@ -161112,7 +161127,7 @@ var_4           = dword ptr -4
                 xor     edi, edi
                 cmp     [esi+1Ch], edi
                 jz      loc_4672A7
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     eax, [esi]
                 add     ecx, 4Ch ; 'L'
                 push    ecx
@@ -161257,9 +161272,9 @@ sub_4672E0      proc near               ; CODE XREF: sub_401000+3↑p
                 inc     edx
                 mov     dword_5673A8, edx
                 mov     [eax+3Ch], edx
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 mov     [edx+64h], ecx
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 mov     [edx+6Ch], ecx
                 retn
 sub_4672E0      endp
@@ -161574,7 +161589,7 @@ arg_10          = dword ptr  14h
                 mov     edx, [esp+8+arg_0]
                 push    eax
                 push    ecx
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    edx
                 call    sub_4CCF00
                 mov     eax, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
@@ -161610,7 +161625,7 @@ arg_10          = dword ptr  14h
                 mov     edx, [esp+8+arg_0]
                 push    eax
                 push    ecx
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    edx
                 call    sub_4CD0D0
                 mov     eax, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
@@ -161666,12 +161681,12 @@ loc_467671:                             ; CODE XREF: sub_467640+1F↑j
 loc_46767C:                             ; CODE XREF: sub_467640+18↑j
                 test    edi, edi
                 jz      short loc_4676A7
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     eax, [edi]
                 push    ebx
                 push    ebp
                 mov     dword ptr [ecx+44h], 1
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 mov     ecx, edi
                 mov     [edx+48h], edi
                 call    dword ptr [eax+28h]
@@ -162252,7 +162267,7 @@ var_4           = dword ptr -4
                 call    sub_4672E0
                 mov     dword ptr [esi], offset off_50AB78
                 mov     dword ptr [esi+10h], offset off_50AB74
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 push    58h ; 'X'
                 push    offset g_heap_QGGraphic
                 mov     [esp+58h+var_4], edi
@@ -162570,13 +162585,13 @@ sub_467F70      proc near               ; CODE XREF: sub_467FC0+8↓p
                 mov     eax, [esi+40h]
                 add     eax, 0B0h
                 jz      short loc_467F8B
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 push    0
                 push    eax
                 call    sub_4965B0
 
 loc_467F8B:                             ; CODE XREF: sub_467F70+B↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    esi
                 call    sub_473650
                 pop     esi
@@ -162622,7 +162637,7 @@ loc_467FD0:                             ; CODE XREF: sub_467FC0+6↑j
                 cmp     al, 1Bh
                 jnz     short loc_467FE3
                 push    ecx
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_473650
                 retn    4
 ; ---------------------------------------------------------------------------
@@ -162655,7 +162670,7 @@ loc_468003:                             ; CODE XREF: sub_467FF0+9↑j
                 cmp     eax, [ecx+48h]
                 jnz     short locret_468014
                 push    ecx
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_473650
 
 locret_468014:                          ; CODE XREF: sub_467FF0+16↑j
@@ -162704,7 +162719,7 @@ var_4           = dword ptr -4
                 call    sub_4672E0
                 mov     dword ptr [esi], offset off_50ABA0
                 mov     dword ptr [esi+10h], offset off_50AB9C
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 push    58h ; 'X'
                 push    offset g_heap_QGGraphic
                 mov     [esp+58h+var_4], ebx
@@ -162962,12 +162977,12 @@ loc_468374:                             ; CODE XREF: sub_468020+360↓j
                 add     eax, 4
                 dec     ecx
                 jnz     short loc_468374
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 cmp     [ecx+8], ebx
                 jz      short loc_4683A1
                 mov     ecx, esi
                 call    sub_468410
-                mov     edx, g_sys_5684BC
+                mov     edx, g_stateLog
                 mov     dword ptr [edx+4Ch], 1
 
 loc_4683A1:                             ; CODE XREF: sub_468020+36B↑j
@@ -163014,7 +163029,7 @@ loc_4683DF:                             ; CODE XREF: .text:004683CD↑j
 sub_4683F0      proc near               ; CODE XREF: .text:004683C3↑p
                 mov     dword ptr [ecx], offset off_50ABA0
                 mov     dword ptr [ecx+10h], offset off_50AB9C
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 mov     dword ptr [eax+4Ch], 0
                 jmp     sub_467380
 sub_4683F0      endp
@@ -163105,7 +163120,7 @@ loc_46846C:                             ; CODE XREF: sub_468410+54↑j
                 add     esi, 4
                 dec     edi
                 jnz     short loc_468446
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 mov     esi, [ecx+2Ch]
                 cmp     esi, ebx
                 jz      loc_468606
@@ -163267,7 +163282,7 @@ var_4           = dword ptr -4
                 push    0FFFFFFFFh
                 push    offset SEH_468620
                 push    eax
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 mov     large fs:0, esp
                 sub     esp, 30h
                 push    ebx
@@ -163291,7 +163306,7 @@ var_4           = dword ptr -4
                 mov     [esp+4Ch+var_3C], 1
 
 loc_46867A:                             ; CODE XREF: sub_468620+4D↑j
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 mov     esi, [ecx+2Ch]
                 mov     eax, [ecx+1Ch]
                 cmp     esi, ebx
@@ -163302,7 +163317,7 @@ loc_46867A:                             ; CODE XREF: sub_468620+4D↑j
 ; ---------------------------------------------------------------------------
 
 loc_468693:                             ; CODE XREF: sub_468620+C7↓j
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
 
 loc_468699:                             ; CODE XREF: sub_468620+71↑j
                 mov     eax, [esi+4D8h]
@@ -163425,7 +163440,7 @@ arg_0           = dword ptr  4
                 mov     edx, [ecx+64h]
                 cmp     eax, edx
                 jnz     short locret_468866
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_4735F0
 
 locret_468866:                          ; CODE XREF: sub_468850+9↑j
@@ -163507,8 +163522,8 @@ arg_4           = dword ptr  8
                 mov     dword ptr [esi], offset off_50ABD8
                 mov     dword ptr [esi+10h], offset off_50ABD0
                 mov     dword ptr [esi+40h], offset off_50ABC8
-                mov     ecx, g_sys_567394
-                mov     eax, g_sys_568054
+                mov     ecx, g_talkMgr
+                mov     eax, g_inventory
                 mov     byte ptr [esp+0A0h+var_4], 3
                 mov     edx, [ecx+0C68h]
                 mov     ecx, [eax+2Ch]
@@ -163518,7 +163533,7 @@ arg_4           = dword ptr  8
                 mov     [esp+0A0h+var_58], ecx
                 mov     [esi+4Ch], eax
                 jl      short loc_468935
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 mov     eax, [edx+eax*4+0C7Ch]
                 mov     [esi+5Ch], eax
                 jmp     short loc_46895F
@@ -163528,7 +163543,7 @@ loc_468935:                             ; CODE XREF: sub_468870+B1↑j
                 mov     edx, [esp+0A0h+arg_4]
                 xor     eax, eax
                 mov     [esi+5Ch], edx
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 add     ecx, 0C7Ch
 
 loc_46894D:                             ; CODE XREF: sub_468870+E8↓j
@@ -164718,7 +164733,7 @@ loc_469963:                             ; CODE XREF: sub_468870+10EE↑j
                 mov     ebp, [edx+0Ch]
                 test    ebp, ebp
                 jz      loc_469A3D
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 mov     ecx, g_soundMgr
                 push    1F4h
                 fld     qword ptr [edx+0C60h]
@@ -164858,7 +164873,7 @@ loc_469B16:                             ; CODE XREF: sub_468870+128B↑j
 
 loc_469B39:                             ; CODE XREF: sub_468870+12B8↑j
                                         ; sub_468870+12BD↑j
-                mov     edx, g_sys_568054
+                mov     edx, g_inventory
                 xor     ebp, ebp
                 xor     ecx, ecx
                 add     edx, 10h
@@ -165682,8 +165697,8 @@ arg_0           = dword ptr  4
                 mov     dword ptr [esi], offset off_50ABD8
                 mov     dword ptr [esi+10h], offset off_50ABD0
                 mov     dword ptr [esi+40h], offset off_50ABC8
-                mov     eax, g_sys_568054
-                mov     ecx, g_sys_567394
+                mov     eax, g_inventory
+                mov     ecx, g_talkMgr
                 push    50h ; 'P'
                 mov     edi, [eax+2Ch]
                 mov     eax, [esp+54h+arg_0]
@@ -165846,7 +165861,7 @@ loc_46A6AA:                             ; CODE XREF: sub_46A430+275↑j
                 mov     ebp, [ebp+0Ch]
                 cmp     ebp, edi
                 jz      loc_46A76E
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     ecx, g_soundMgr
                 push    1F4h
                 fld     qword ptr [eax+0C60h]
@@ -166469,7 +166484,7 @@ arg_0           = byte ptr  4
                 cmp     [esp+arg_0], 1Bh
                 jnz     short locret_46AD93
                 push    ecx
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_473650
 
 locret_46AD93:                          ; CODE XREF: sub_46AD80+5↑j
@@ -166536,7 +166551,7 @@ arg_0           = dword ptr  4
                 mov     [esp+0B4h+var_58], ebx
                 mov     dword ptr [esp+0B4h+var_34], ebp
                 jnz     short loc_46ADF7
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    esi
                 call    sub_473650
                 jmp     loc_46B8DA
@@ -166563,14 +166578,14 @@ loc_46ADF7:                             ; CODE XREF: sub_46ADA0+44↑j
 
 loc_46AE4A:                             ; CODE XREF: sub_46ADA0+A3↑j
                                         ; DATA XREF: .text:jpt_46AE43↓o
-                mov     ecx, g_sys_568054 ; jumptable 0046AE43 case 1
+                mov     ecx, g_inventory ; jumptable 0046AE43 case 1
                 mov     eax, [esi+5Ch]
                 push    1
                 push    eax
                 mov     edx, [ecx]
                 call    dword ptr [edx]
                 mov     eax, [esi+5Ch]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     eax, [eax+14h]
                 mov     edx, [ecx]
                 push    eax
@@ -166588,7 +166603,7 @@ loc_46AE4A:                             ; CODE XREF: sub_46ADA0+A3↑j
 
 loc_46AE8A:                             ; CODE XREF: sub_46ADA0+A3↑j
                                         ; DATA XREF: .text:jpt_46AE43↓o
-                mov     ecx, g_sys_568054 ; jumptable 0046AE43 case 2
+                mov     ecx, g_inventory ; jumptable 0046AE43 case 2
                 mov     edx, [esi+58h]
                 push    1
                 push    ebp
@@ -166596,7 +166611,7 @@ loc_46AE8A:                             ; CODE XREF: sub_46ADA0+A3↑j
                 push    edx
                 call    dword ptr [eax+4]
                 mov     edx, [esi+5Ch]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     edx, [edx+14h]
                 mov     eax, [ecx]
                 push    edx
@@ -166624,7 +166639,7 @@ loc_46AECE:                             ; CODE XREF: sub_46ADA0+E8↑j
 
 def_46AE43:                             ; CODE XREF: sub_46ADA0+74↑j
                                         ; sub_46ADA0+80↑j ...
-                mov     ecx, g_sys_567394 ; jumptable 0046AE43 default case
+                mov     ecx, g_talkMgr  ; jumptable 0046AE43 default case
                 push    esi
                 call    sub_473650
                 jmp     loc_46B8DA
@@ -166636,7 +166651,7 @@ loc_46AEFA:                             ; CODE XREF: sub_46ADA0+130↑j
                 mov     ecx, eax
                 mov     edx, [eax]
                 call    dword ptr [edx+2Ch]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    esi
                 call    sub_473650
                 jmp     loc_46B8DA
@@ -166644,7 +166659,7 @@ loc_46AEFA:                             ; CODE XREF: sub_46ADA0+130↑j
 
 loc_46AF1B:                             ; CODE XREF: sub_46ADA0+A3↑j
                                         ; DATA XREF: .text:jpt_46AE43↓o
-                mov     ecx, g_sys_568054 ; jumptable 0046AE43 case 3
+                mov     ecx, g_inventory ; jumptable 0046AE43 case 3
                 mov     edx, [esi+50h]
                 push    edx
                 mov     eax, [ecx]
@@ -166683,7 +166698,7 @@ loc_46AF1B:                             ; CODE XREF: sub_46ADA0+A3↑j
                 mov     ecx, [esp+0B4h+var_A4]
                 mov     edx, [esi+5Ch]
                 mov     [esp+0B4h+var_5C], eax
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     dword ptr [esp+0B4h+var_2C], ecx
                 lea     ecx, [esp+0B4h+var_74]
                 mov     [esp+0B4h+var_66], bx
@@ -166693,17 +166708,17 @@ loc_46AF1B:                             ; CODE XREF: sub_46ADA0+A3↑j
                 push    ecx
                 mov     ecx, g_game
                 call    sub_457080
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 push    esi
                 mov     [edx+0C58h], ebp
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_473650
                 jmp     loc_46B8DA
 ; ---------------------------------------------------------------------------
 
 loc_46AFF5:                             ; CODE XREF: sub_46ADA0+A3↑j
                                         ; DATA XREF: .text:jpt_46AE43↓o
-                mov     ecx, g_sys_568054 ; jumptable 0046AE43 case 4
+                mov     ecx, g_inventory ; jumptable 0046AE43 case 4
                 mov     eax, [esi+50h]
                 push    eax
                 mov     [esp+0B8h+var_74], ebp
@@ -166712,7 +166727,7 @@ loc_46AFF5:                             ; CODE XREF: sub_46ADA0+A3↑j
                 mov     [esp+0B8h+var_5C], eax
                 call    dword ptr [edx+0Ch]
                 mov     ax, [eax+8]
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 mov     ecx, [esi+5Ch]
                 mov     [esp+0B4h+var_66], ax
                 mov     word ptr [esp+0B4h+var_64], bp
@@ -166725,10 +166740,10 @@ loc_46AFF5:                             ; CODE XREF: sub_46ADA0+A3↑j
                 mov     ecx, g_game
                 push    eax
                 call    sub_457080
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    esi
                 mov     [ecx+0C58h], ebp
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_473650
                 jmp     loc_46B8DA
 ; ---------------------------------------------------------------------------
@@ -166741,27 +166756,27 @@ loc_46B072:                             ; CODE XREF: sub_46ADA0+A3↑j
                 mov     edx, [esi+5Ch]
                 cmp     dword ptr [edx+18h], 1
                 jnz     short loc_46B08F
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     [ecx+eax*4+0C7Ch], ebp
 
 loc_46B08F:                             ; CODE XREF: sub_46ADA0+2D7↑j
                                         ; sub_46ADA0+2E0↑j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    ebp
                 push    0FFFFFFFFh
                 push    18B51h
                 mov     edx, [ecx]
                 call    dword ptr [edx+10h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    ebp
                 push    1
                 push    18B52h
                 mov     eax, [ecx]
                 call    dword ptr [eax+10h]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     ebx, eax
                 call    sub_473E40
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 xor     edi, edi
                 lea     eax, [ecx+0C7Ch]
 
@@ -166772,7 +166787,7 @@ loc_46B0D0:                             ; CODE XREF: sub_46ADA0+33B↓j
                 add     eax, 4
                 cmp     edi, 9
                 jl      short loc_46B0D0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    esi
                 call    sub_473650
                 jmp     loc_46B8DA
@@ -166800,7 +166815,7 @@ loc_46B125:                             ; CODE XREF: sub_46ADA0+378↑j
                 xor     eax, eax
 
 loc_46B127:                             ; CODE XREF: sub_46ADA0+383↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    ebp
                 push    eax
                 mov     [esp+0BCh+var_4], 0FFFFFFFFh
@@ -166920,7 +166935,7 @@ loc_46B213:                             ; CODE XREF: sub_46ADA0+46B↑j
                 call    dword ptr [eax]
 
 loc_46B223:                             ; CODE XREF: sub_46ADA0+47B↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0D4h
                 push    offset g_heap_QGElement
                 mov     ebx, [ecx+0C68h]
@@ -167299,13 +167314,13 @@ loc_46B709:                             ; CODE XREF: sub_46ADA0+914↑j
                 mov     eax, [esi+4Ch]
                 cmp     eax, ebp
                 jl      short loc_46B729
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     [ecx+eax*4+0C7Ch], ebp
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 mov     [edx+0CA0h], ebx
 
 loc_46B729:                             ; CODE XREF: sub_46ADA0+96E↑j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     edi, [esi+5Ch]
                 xor     eax, eax
                 lea     edx, [ecx+10h]
@@ -167427,10 +167442,10 @@ loc_46B872:                             ; CODE XREF: sub_46ADA0+ACE↑j
 
 loc_46B8A0:                             ; CODE XREF: sub_46ADA0+9D3↑j
                                         ; sub_46ADA0+9E3↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    esi
                 call    sub_473650
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_473E40
                 jmp     short loc_46B8DA
 ; ---------------------------------------------------------------------------
@@ -168589,7 +168604,7 @@ loc_46C467:                             ; CODE XREF: sub_46B910+B2E↑j
                 sub     edx, 38h ; '8'
                 mov     [esp+48h+var_30], 1
                 mov     [esp+48h+var_20], edx
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 push    3
                 push    ebp
                 push    1D4C0h
@@ -168804,7 +168819,7 @@ arg_8           = dword ptr  0Ch
                 cmp     dword ptr [esi+40h], 9
                 jge     loc_46C959
                 mov     edx, [esp+104h+arg_4]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    edi
                 push    ebp
                 mov     eax, [ecx]
@@ -168882,7 +168897,7 @@ loc_46C731:                             ; CODE XREF: sub_46C630+FD↑j
                 mov     ecx, esi
                 call    ebp
                 mov     eax, [esp+104h+arg_8]
-                mov     edx, g_sys_568054
+                mov     edx, g_inventory
                 add     eax, 0FFFE7513h
                 push    1
                 mov     ecx, [edx+2Ch]
@@ -168946,7 +168961,7 @@ loc_46C806:                             ; CODE XREF: sub_46C630+1D1↑j
                 mov     ecx, esi
                 mov     [esp+108h+arg_0], 0FFFFFFFFh
                 call    ebp
-                mov     eax, g_sys_568054
+                mov     eax, g_inventory
                 push    1
                 push    4
                 push    1Ch
@@ -169072,7 +169087,7 @@ arg_0           = byte ptr  4
 
 loc_46C98C:                             ; CODE XREF: sub_46C980+6↑j
                 push    ecx
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_473650
 
 locret_46C998:                          ; CODE XREF: sub_46C980+A↑j
@@ -169094,7 +169109,7 @@ arg_0           = dword ptr  4
                 cmp     eax, edx
                 jnz     short locret_46C9B7
                 push    ecx
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_473650
 
 locret_46C9B7:                          ; CODE XREF: sub_46C9A0+9↑j
@@ -169151,7 +169166,7 @@ arg_0           = dword ptr  4
                 push    offset g_heap_QGGraphic
                 mov     [esp+5Ch+var_4], ebx
                 mov     dword ptr [eax+84h], 1
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     [esp+5Ch+var_40], 0ADh
                 mov     esi, [ecx+0C68h]
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -169339,7 +169354,7 @@ loc_46CC32:                             ; CODE XREF: sub_46C9C0+26D↑j
                 mov     ecx, edi
                 push    edx
                 call    sub_4674D0
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 push    0D4h
                 push    offset g_heap_QGElement
                 mov     ecx, [eax+8]
@@ -169776,7 +169791,7 @@ loc_46D131:                             ; CODE XREF: sub_46C9C0+76D↑j
 
 loc_46D141:                             ; CODE XREF: sub_46C9C0+77C↑j
                 mov     [edi+50h], eax
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 mov     byte ptr [esp+54h+var_4], 0
                 mov     edx, [ecx+40h]
                 test    edx, edx
@@ -170104,7 +170119,7 @@ arg_0           = byte ptr  4
                 jnz     short locret_46D457
 
 loc_46D44C:                             ; CODE XREF: sub_46D440+6↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_4735F0
 
 locret_46D457:                          ; CODE XREF: sub_46D440+A↑j
@@ -170145,7 +170160,7 @@ loc_46D471:                             ; CODE XREF: sub_46D460+D↑j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     edx, [ecx]
                 call    dword ptr [edx+4]
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 mov     eax, [ecx+8]
                 test    eax, eax
                 jz      short loc_46D4A9
@@ -170166,7 +170181,7 @@ loc_46D4A9:                             ; CODE XREF: sub_46D460+3F↑j
 loc_46D4B8:                             ; CODE XREF: sub_46D460+27↑j
                 cmp     edi, 3
                 jnz     short loc_46D507
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0
                 call    sub_471FB0
                 mov     edx, [esi]
@@ -170181,7 +170196,7 @@ loc_46D4B8:                             ; CODE XREF: sub_46D460+27↑j
                 call    dword ptr [edx+0C4h]
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 call    sub_461200
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0
                 call    sub_4CE790
 
@@ -170306,7 +170321,7 @@ loc_46D612:                             ; CODE XREF: sub_46D510+F7↑j
                 xor     eax, eax
 
 loc_46D614:                             ; CODE XREF: sub_46D510+100↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    1
                 push    eax
                 mov     [esp+24h+var_4], esi
@@ -170357,7 +170372,7 @@ loc_46D693:                             ; CODE XREF: sub_46D510+178↑j
                 xor     eax, eax
 
 loc_46D695:                             ; CODE XREF: sub_46D510+181↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0
                 push    eax
                 mov     [esp+24h+var_4], esi
@@ -170368,7 +170383,7 @@ loc_46D695:                             ; CODE XREF: sub_46D510+181↑j
 loc_46D6AC:                             ; CODE XREF: sub_46D510+158↑j
                 cmp     eax, [ebp+48h]
                 jnz     loc_46D73F
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 push    1
                 push    0
                 push    0
@@ -170376,7 +170391,7 @@ loc_46D6AC:                             ; CODE XREF: sub_46D510+158↑j
                 push    0B3h
                 mov     eax, [ecx]
                 call    dword ptr [eax+4]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    1
                 push    0
                 push    0
@@ -170386,7 +170401,7 @@ loc_46D6AC:                             ; CODE XREF: sub_46D510+158↑j
                 mov     edx, [ecx]
                 call    dword ptr [edx+4]
                 mov     edi, eax
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 push    1
                 push    0
                 mov     ecx, [eax+0C68h]
@@ -170395,7 +170410,7 @@ loc_46D6AC:                             ; CODE XREF: sub_46D510+158↑j
                 mov     edx, [ecx]
                 call    dword ptr [edx+4]
                 mov     ebx, eax
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 push    1
                 push    0
                 mov     ecx, [eax+0C68h]
@@ -170415,7 +170430,7 @@ loc_46D6AC:                             ; CODE XREF: sub_46D510+158↑j
 
 loc_46D73F:                             ; CODE XREF: sub_46D510+72↑j
                                         ; sub_46D510+BD↑j ...
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    ebp
                 call    sub_473650
                 pop     ebx
@@ -170514,7 +170529,7 @@ loc_46D7B7:                             ; CODE XREF: sub_46D780+33↑j
                 lea     edx, [esp+278h+var_274]
                 push    edx
                 call    sub_4616F0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    1
                 call    sub_4CEBF0
 
@@ -170768,7 +170783,7 @@ loc_46DA1C:                             ; CODE XREF: sub_46D960+CB↓j
 ;   try {
                 mov     byte ptr [ebp+var_4], 6
                 call    sub_46DBE0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
 ;   } // starts at 46DA3B
 ;   try {
@@ -170846,7 +170861,7 @@ loc_46DACE:                             ; CODE XREF: sub_46D960+16A↑j
 
 loc_46DADF:                             ; CODE XREF: sub_46D960+153↑j
                                         ; sub_46D960+176↑j
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 mov     edi, [ebp+arg_4]
                 mov     ecx, [edx+edi*4+8Ch]
                 lea     eax, [edx+edi*4+8Ch]
@@ -170882,7 +170897,7 @@ loc_46DB1C:                             ; CODE XREF: sub_46D960+1B9↑j
                 call    dword ptr [edx]
 
 loc_46DB2D:                             ; CODE XREF: sub_46D960+17D↑j
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
 
 loc_46DB33:                             ; CODE XREF: sub_46D960+198↑j
                                         ; sub_46D960+1AC↑j ...
@@ -170926,7 +170941,7 @@ loc_46DB8B:                             ; CODE XREF: sub_46D960+226↑j
                 mov     [esi+54h], ebx
                 mov     [esi+50h], ebx
                 mov     [esi+4Ch], ebx
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 lea     eax, [ecx+0B4h]
                 mov     ecx, [ecx+0BCh]
                 cmp     ecx, ebx
@@ -171051,7 +171066,7 @@ loc_46DC68:                             ; CODE XREF: .text:0046DC5D↑j
 
 
 sub_46DC70      proc near               ; CODE XREF: sub_43C020+EA↑p
-                                        ; sub_47DC40+340↓p
+                                        ; QGGame_SayImpl+340↓p
 
 var_14          = dword ptr -14h
 var_10          = dword ptr -10h
@@ -171120,7 +171135,7 @@ loc_46DCF3:                             ; CODE XREF: sub_46DC70+7F↑j
                 call    dword ptr [edx+1Ch]
                 mov     [esi+24h], edi
                 mov     [esi+28h], edi
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 lea     eax, [ecx+0B4h]
                 mov     ecx, [ecx+0BCh]
                 cmp     ecx, edi
@@ -171209,7 +171224,7 @@ var_4           = dword ptr -4
                 add     ecx, 76h ; 'v'
                 mov     [esp+48h+var_2C], eax
                 mov     [esp+48h+var_28], ecx
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 lea     edx, [esp+48h+var_34]
                 push    edx
                 mov     byte ptr [esp+4Ch+var_4], 3
@@ -171219,7 +171234,7 @@ var_4           = dword ptr -4
 ; ---------------------------------------------------------------------------
 
 loc_46DDF2:                             ; CODE XREF: sub_46DD60+58↑j
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 cmp     [edx+88h], ebp
                 jz      short loc_46DE64
                 mov     [esp+48h+var_24], 0
@@ -171247,7 +171262,7 @@ loc_46DE60:                             ; CODE XREF: sub_46DD60+90↑j
                 mov     byte ptr [esp+48h+var_4], bl
 
 loc_46DE64:                             ; CODE XREF: sub_46DD60+9E↑j
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 xor     eax, eax
                 lea     ecx, [edx+8Ch]
 
@@ -171271,7 +171286,7 @@ loc_46DE8D:                             ; CODE XREF: sub_46DD60+114↑j
 ; ---------------------------------------------------------------------------
 
 loc_46DE9F:                             ; CODE XREF: sub_46DD60+46↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 cmp     [ecx+88h], ebp
                 jz      short loc_46DF17
                 mov     [esp+48h+var_24], 0
@@ -171676,7 +171691,7 @@ loc_46E6AB:                             ; CODE XREF: sub_46DFD0+6AE↑j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 xor     eax, eax
                 mov     esi, [ecx+120h]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 test    esi, esi
                 setz    al
                 mov     esi, eax
@@ -171697,7 +171712,7 @@ loc_46E6AB:                             ; CODE XREF: sub_46DFD0+6AE↑j
 ; ---------------------------------------------------------------------------
 
 loc_46E6F8:                             ; CODE XREF: sub_46DFD0+70A↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
 
 loc_46E6FE:                             ; CODE XREF: sub_46DFD0+6FE↑j
                 test    esi, esi
@@ -171822,7 +171837,7 @@ loc_46E848:                             ; CODE XREF: sub_46DFD0+869↑j
                 lea     ecx, [esp+60h+var_34]
                 push    eax
                 push    ecx
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 add     edx, 0B0h
                 push    5
                 push    edx
@@ -172315,7 +172330,7 @@ loc_46ED56:                             ; CODE XREF: sub_46ED30+3D↓j
                 mov     [esp+28h+var_18], 3FB99999h
                 mov     [esp+28h+var_14], 0
                 mov     [esp+28h+var_10], 3FF00000h
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 lea     eax, [esp+28h+var_24]
                 push    eax
                 push    offset byte_55D018
@@ -172357,7 +172372,7 @@ loc_46EE1C:                             ; CODE XREF: sub_46ED30+E8↑j
                 mov     [esp+30h+var_4], 0FFFFFFFFh
                 mov     [esi+24h], eax
                 call    dword ptr [edx+4]
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 mov     ecx, g_soundMgr
                 push    1F4h
                 fld     qword ptr [edx+0C60h]
@@ -172366,7 +172381,7 @@ loc_46EE1C:                             ; CODE XREF: sub_46ED30+E8↑j
                 fstp    [esp+34h+var_34]
                 push    0
                 call    dword ptr [eax+8]
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 mov     ecx, g_soundMgr
                 push    1F4h
                 fld     qword ptr [edx+0C60h]
@@ -172534,7 +172549,7 @@ sub_46EED0      endp
 
 
 sub_46F010      proc near               ; CODE XREF: sub_43C020+45D↑p
-                                        ; sub_47DC40+2D5↓p ...
+                                        ; QGGame_SayImpl+2D5↓p ...
 
 arg_0           = dword ptr  4
 
@@ -172706,8 +172721,9 @@ sub_46F040      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; QGTalkMgr (g_talkMgr, 0xCB8 bytes): builds 9+ QGGraphic panels (+0xC..+0x28), caption layout (0x1A0 high), list heads at +0x9C/+0xA8/+0xB4, talker array at +0xC7C
 
-sub_46F180      proc near               ; CODE XREF: QGApp_Run+1C4↑p
+QGTalkMgr_ctor  proc near               ; CODE XREF: QGApp_Run+1C4↑p
 
 var_14          = dword ptr -14h
 var_10          = dword ptr -10h
@@ -172754,13 +172770,13 @@ var_4           = dword ptr -4
                 lea     eax, [esi+148h]
                 mov     bl, 0Fh
                 mov     edx, offset dword_5630F8
-                mov     dword ptr [esi], offset off_50AC68
+                mov     dword ptr [esi], offset QGTalkMgr_vtbl
                 mov     byte ptr [esp+24h+var_4], bl
                 mov     [esi+8], ebp
                 lea     ecx, [eax-1]
                 sub     edx, eax
 
-loc_46F228:                             ; CODE XREF: sub_46F180+B2↓j
+loc_46F228:                             ; CODE XREF: QGTalkMgr_ctor+B2↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edx+ecx]
@@ -172783,10 +172799,10 @@ loc_46F228:                             ; CODE XREF: sub_46F180+B2↓j
                 jmp     short loc_46F263
 ; ---------------------------------------------------------------------------
 
-loc_46F261:                             ; CODE XREF: sub_46F180+CF↑j
+loc_46F261:                             ; CODE XREF: QGTalkMgr_ctor+CF↑j
                 xor     eax, eax
 
-loc_46F263:                             ; CODE XREF: sub_46F180+DF↑j
+loc_46F263:                             ; CODE XREF: QGTalkMgr_ctor+DF↑j
                 push    58h ; 'X'
                 push    offset g_heap_QGGraphic
                 mov     byte ptr [esp+2Ch+var_4], bl
@@ -172805,10 +172821,10 @@ loc_46F263:                             ; CODE XREF: sub_46F180+DF↑j
                 jmp     short loc_46F29B
 ; ---------------------------------------------------------------------------
 
-loc_46F299:                             ; CODE XREF: sub_46F180+107↑j
+loc_46F299:                             ; CODE XREF: QGTalkMgr_ctor+107↑j
                 xor     eax, eax
 
-loc_46F29B:                             ; CODE XREF: sub_46F180+117↑j
+loc_46F29B:                             ; CODE XREF: QGTalkMgr_ctor+117↑j
                 push    58h ; 'X'
                 push    offset g_heap_QGGraphic
                 mov     byte ptr [esp+2Ch+var_4], bl
@@ -172827,10 +172843,10 @@ loc_46F29B:                             ; CODE XREF: sub_46F180+117↑j
                 jmp     short loc_46F2D3
 ; ---------------------------------------------------------------------------
 
-loc_46F2D1:                             ; CODE XREF: sub_46F180+13F↑j
+loc_46F2D1:                             ; CODE XREF: QGTalkMgr_ctor+13F↑j
                 xor     eax, eax
 
-loc_46F2D3:                             ; CODE XREF: sub_46F180+14F↑j
+loc_46F2D3:                             ; CODE XREF: QGTalkMgr_ctor+14F↑j
                 push    58h ; 'X'
                 push    offset g_heap_QGGraphic
                 mov     byte ptr [esp+2Ch+var_4], bl
@@ -172849,10 +172865,10 @@ loc_46F2D3:                             ; CODE XREF: sub_46F180+14F↑j
                 jmp     short loc_46F30B
 ; ---------------------------------------------------------------------------
 
-loc_46F309:                             ; CODE XREF: sub_46F180+177↑j
+loc_46F309:                             ; CODE XREF: QGTalkMgr_ctor+177↑j
                 xor     eax, eax
 
-loc_46F30B:                             ; CODE XREF: sub_46F180+187↑j
+loc_46F30B:                             ; CODE XREF: QGTalkMgr_ctor+187↑j
                 push    58h ; 'X'
                 push    offset g_heap_QGGraphic
                 mov     byte ptr [esp+2Ch+var_4], bl
@@ -172871,10 +172887,10 @@ loc_46F30B:                             ; CODE XREF: sub_46F180+187↑j
                 jmp     short loc_46F341
 ; ---------------------------------------------------------------------------
 
-loc_46F33F:                             ; CODE XREF: sub_46F180+1AD↑j
+loc_46F33F:                             ; CODE XREF: QGTalkMgr_ctor+1AD↑j
                 xor     eax, eax
 
-loc_46F341:                             ; CODE XREF: sub_46F180+1BD↑j
+loc_46F341:                             ; CODE XREF: QGTalkMgr_ctor+1BD↑j
                 mov     edi, 28h ; '('
                 mov     [esi+10h], eax
                 mov     [eax+38h], edi
@@ -172901,10 +172917,10 @@ loc_46F341:                             ; CODE XREF: sub_46F180+1BD↑j
                 jmp     short loc_46F391
 ; ---------------------------------------------------------------------------
 
-loc_46F38F:                             ; CODE XREF: sub_46F180+1FD↑j
+loc_46F38F:                             ; CODE XREF: QGTalkMgr_ctor+1FD↑j
                 xor     eax, eax
 
-loc_46F391:                             ; CODE XREF: sub_46F180+20D↑j
+loc_46F391:                             ; CODE XREF: QGTalkMgr_ctor+20D↑j
                 push    58h ; 'X'
                 mov     [esi+14h], eax
                 push    offset g_heap_QGGraphic
@@ -172924,10 +172940,10 @@ loc_46F391:                             ; CODE XREF: sub_46F180+20D↑j
                 jmp     short loc_46F3CE
 ; ---------------------------------------------------------------------------
 
-loc_46F3CC:                             ; CODE XREF: sub_46F180+23A↑j
+loc_46F3CC:                             ; CODE XREF: QGTalkMgr_ctor+23A↑j
                 xor     eax, eax
 
-loc_46F3CE:                             ; CODE XREF: sub_46F180+24A↑j
+loc_46F3CE:                             ; CODE XREF: QGTalkMgr_ctor+24A↑j
                 push    58h ; 'X'
                 push    offset g_heap_QGGraphic
                 mov     byte ptr [esp+2Ch+var_4], bl
@@ -172946,10 +172962,10 @@ loc_46F3CE:                             ; CODE XREF: sub_46F180+24A↑j
                 jmp     short loc_46F404
 ; ---------------------------------------------------------------------------
 
-loc_46F402:                             ; CODE XREF: sub_46F180+270↑j
+loc_46F402:                             ; CODE XREF: QGTalkMgr_ctor+270↑j
                 xor     eax, eax
 
-loc_46F404:                             ; CODE XREF: sub_46F180+280↑j
+loc_46F404:                             ; CODE XREF: QGTalkMgr_ctor+280↑j
                 push    58h ; 'X'
                 push    offset g_heap_QGGraphic
                 mov     byte ptr [esp+2Ch+var_4], bl
@@ -172968,10 +172984,10 @@ loc_46F404:                             ; CODE XREF: sub_46F180+280↑j
                 jmp     short loc_46F43A
 ; ---------------------------------------------------------------------------
 
-loc_46F438:                             ; CODE XREF: sub_46F180+2A6↑j
+loc_46F438:                             ; CODE XREF: QGTalkMgr_ctor+2A6↑j
                 xor     eax, eax
 
-loc_46F43A:                             ; CODE XREF: sub_46F180+2B6↑j
+loc_46F43A:                             ; CODE XREF: QGTalkMgr_ctor+2B6↑j
                 mov     [esi+20h], eax
                 mov     [eax+38h], edi
                 mov     eax, [esi+20h]
@@ -172997,10 +173013,10 @@ loc_46F43A:                             ; CODE XREF: sub_46F180+2B6↑j
                 jmp     short loc_46F485
 ; ---------------------------------------------------------------------------
 
-loc_46F483:                             ; CODE XREF: sub_46F180+2F1↑j
+loc_46F483:                             ; CODE XREF: QGTalkMgr_ctor+2F1↑j
                 xor     eax, eax
 
-loc_46F485:                             ; CODE XREF: sub_46F180+301↑j
+loc_46F485:                             ; CODE XREF: QGTalkMgr_ctor+301↑j
                 push    58h ; 'X'
                 mov     [esi+24h], eax
                 push    offset g_heap_QGGraphic
@@ -173020,10 +173036,10 @@ loc_46F485:                             ; CODE XREF: sub_46F180+301↑j
                 jmp     short loc_46F4C2
 ; ---------------------------------------------------------------------------
 
-loc_46F4C0:                             ; CODE XREF: sub_46F180+32E↑j
+loc_46F4C0:                             ; CODE XREF: QGTalkMgr_ctor+32E↑j
                 xor     eax, eax
 
-loc_46F4C2:                             ; CODE XREF: sub_46F180+33E↑j
+loc_46F4C2:                             ; CODE XREF: QGTalkMgr_ctor+33E↑j
                 push    58h ; 'X'
                 push    offset g_heap_QGGraphic
                 mov     byte ptr [esp+2Ch+var_4], bl
@@ -173042,10 +173058,10 @@ loc_46F4C2:                             ; CODE XREF: sub_46F180+33E↑j
                 jmp     short loc_46F4F8
 ; ---------------------------------------------------------------------------
 
-loc_46F4F6:                             ; CODE XREF: sub_46F180+364↑j
+loc_46F4F6:                             ; CODE XREF: QGTalkMgr_ctor+364↑j
                 xor     eax, eax
 
-loc_46F4F8:                             ; CODE XREF: sub_46F180+374↑j
+loc_46F4F8:                             ; CODE XREF: QGTalkMgr_ctor+374↑j
                 push    58h ; 'X'
                 push    offset g_heap_QGGraphic
                 mov     byte ptr [esp+2Ch+var_4], bl
@@ -173064,10 +173080,10 @@ loc_46F4F8:                             ; CODE XREF: sub_46F180+374↑j
                 jmp     short loc_46F52E
 ; ---------------------------------------------------------------------------
 
-loc_46F52C:                             ; CODE XREF: sub_46F180+39A↑j
+loc_46F52C:                             ; CODE XREF: QGTalkMgr_ctor+39A↑j
                 xor     eax, eax
 
-loc_46F52E:                             ; CODE XREF: sub_46F180+3AA↑j
+loc_46F52E:                             ; CODE XREF: QGTalkMgr_ctor+3AA↑j
                 mov     [esi+30h], eax
                 mov     dword ptr [eax+30h], 22Ch
                 mov     dword ptr [eax+34h], 2
@@ -173091,10 +173107,10 @@ loc_46F52E:                             ; CODE XREF: sub_46F180+3AA↑j
                 jmp     short loc_46F584
 ; ---------------------------------------------------------------------------
 
-loc_46F582:                             ; CODE XREF: sub_46F180+3F0↑j
+loc_46F582:                             ; CODE XREF: QGTalkMgr_ctor+3F0↑j
                 xor     eax, eax
 
-loc_46F584:                             ; CODE XREF: sub_46F180+400↑j
+loc_46F584:                             ; CODE XREF: QGTalkMgr_ctor+400↑j
                 mov     [esi+34h], eax
                 mov     dword ptr [eax+30h], 233h
                 mov     dword ptr [eax+34h], 58h ; 'X'
@@ -173122,10 +173138,10 @@ loc_46F584:                             ; CODE XREF: sub_46F180+400↑j
                 jmp     short loc_46F5F3
 ; ---------------------------------------------------------------------------
 
-loc_46F5F1:                             ; CODE XREF: sub_46F180+461↑j
+loc_46F5F1:                             ; CODE XREF: QGTalkMgr_ctor+461↑j
                 xor     eax, eax
 
-loc_46F5F3:                             ; CODE XREF: sub_46F180+46F↑j
+loc_46F5F3:                             ; CODE XREF: QGTalkMgr_ctor+46F↑j
                 mov     edx, [eax]
                 mov     edi, 1
                 push    edi
@@ -173213,7 +173229,7 @@ loc_46F5F3:                             ; CODE XREF: sub_46F180+46F↑j
                 add     esp, 14h
                 retn
 ; } // starts at 46F180
-sub_46F180      endp
+QGTalkMgr_ctor  endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -173242,7 +173258,7 @@ var_4           = dword ptr -4
                 push    esi
                 mov     esi, ecx
                 mov     [esp+14h+var_10], esi
-                mov     dword ptr [esi], offset off_50AC68
+                mov     dword ptr [esi], offset QGTalkMgr_vtbl
                 mov     ecx, [esi+0Ch]
                 mov     [esp+14h+var_4], 0Fh
                 test    ecx, ecx
@@ -173429,8 +173445,9 @@ sub_46F750      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x00 (called first by Say): drains the node list at +0xAC (node vtbl+4 = Unlink) and lays out the caption panels (+0x1C/+0x20/+0x24)
 
-sub_46F8F0      proc near               ; DATA XREF: .rdata:off_50AC68↓o
+QGTalkMgr_Reset proc near               ; DATA XREF: .rdata:QGTalkMgr_vtbl↓o
 
 var_44          = dword ptr -44h
 var_40          = dword ptr -40h
@@ -173470,14 +173487,14 @@ var_4           = dword ptr -4
                 mov     [esp+54h+var_4], ebx
                 jz      short loc_46F934
 
-loc_46F925:                             ; CODE XREF: sub_46F8F0+42↓j
+loc_46F925:                             ; CODE XREF: QGTalkMgr_Reset+42↓j
                 mov     eax, [ecx]
                 call    dword ptr [eax+4]
                 mov     ecx, [esi+0ACh]
                 cmp     ecx, ebx
                 jnz     short loc_46F925
 
-loc_46F934:                             ; CODE XREF: sub_46F8F0+33↑j
+loc_46F934:                             ; CODE XREF: QGTalkMgr_Reset+33↑j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 cmp     [ecx+120h], ebx
                 jnz     loc_46FA55
@@ -173530,13 +173547,13 @@ loc_46F934:                             ; CODE XREF: sub_46F8F0+33↑j
                 jmp     short loc_46F9E4
 ; ---------------------------------------------------------------------------
 
-loc_46F9DA:                             ; CODE XREF: sub_46F8F0+E1↑j
+loc_46F9DA:                             ; CODE XREF: QGTalkMgr_Reset+E1↑j
                 cmp     edx, 19h
                 jnz     short loc_46F9E4
                 mov     eax, 2
 
-loc_46F9E4:                             ; CODE XREF: sub_46F8F0+E8↑j
-                                        ; sub_46F8F0+ED↑j
+loc_46F9E4:                             ; CODE XREF: QGTalkMgr_Reset+E8↑j
+                                        ; QGTalkMgr_Reset+ED↑j
                 shl     eax, 10h
                 mov     [ecx+44h], eax
                 mov     eax, [esi+28h]
@@ -173559,7 +173576,7 @@ loc_46F9E4:                             ; CODE XREF: sub_46F8F0+E8↑j
                 jmp     loc_46FB81
 ; ---------------------------------------------------------------------------
 
-loc_46FA55:                             ; CODE XREF: sub_46F8F0+50↑j
+loc_46FA55:                             ; CODE XREF: QGTalkMgr_Reset+50↑j
                 mov     eax, [esi+0Ch]
                 mov     [eax+30h], ebx
                 add     eax, 30h ; '0'
@@ -173608,13 +173625,13 @@ loc_46FA55:                             ; CODE XREF: sub_46F8F0+50↑j
                 jmp     short loc_46FAF3
 ; ---------------------------------------------------------------------------
 
-loc_46FAE9:                             ; CODE XREF: sub_46F8F0+1F0↑j
+loc_46FAE9:                             ; CODE XREF: QGTalkMgr_Reset+1F0↑j
                 cmp     edx, 19h
                 jnz     short loc_46FAF3
                 mov     eax, 2
 
-loc_46FAF3:                             ; CODE XREF: sub_46F8F0+1F7↑j
-                                        ; sub_46F8F0+1FC↑j
+loc_46FAF3:                             ; CODE XREF: QGTalkMgr_Reset+1F7↑j
+                                        ; QGTalkMgr_Reset+1FC↑j
                 shl     eax, 10h
                 mov     [ecx+44h], eax
                 mov     eax, [esi+18h]
@@ -173643,7 +173660,7 @@ loc_46FAF3:                             ; CODE XREF: sub_46F8F0+1F7↑j
                 mov     [esp+54h+var_2C], 49h ; 'I'
                 mov     [esp+54h+var_28], 69h ; 'i'
 
-loc_46FB81:                             ; CODE XREF: sub_46F8F0+160↑j
+loc_46FB81:                             ; CODE XREF: QGTalkMgr_Reset+160↑j
                 mov     ecx, esi
                 call    sub_473E40
                 mov     [esp+54h+var_44], ebx
@@ -173679,7 +173696,7 @@ loc_46FB81:                             ; CODE XREF: sub_46F8F0+160↑j
                 mov     [esp+54h+var_30], edx
                 mov     [esp+54h+var_28], ecx
 
-loc_46FBFB:                             ; CODE XREF: sub_46F8F0+2F0↑j
+loc_46FBFB:                             ; CODE XREF: QGTalkMgr_Reset+2F0↑j
                 mov     [esp+54h+var_24], 9999999Ah
                 mov     dword ptr [esp+54h+var_20], 3FE99999h
                 mov     dword ptr [esp+54h+var_1C], 9999999Ah
@@ -173704,7 +173721,7 @@ loc_46FBFB:                             ; CODE XREF: sub_46F8F0+2F0↑j
                 push    65h ; 'e'
                 mov     byte ptr [esp+74h+var_4], 3
                 call    dword ptr [edx+4]
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    eax
                 call    sub_4CCF00
                 mov     [esp+54h+var_24], 33333333h
@@ -173735,7 +173752,7 @@ loc_46FBFB:                             ; CODE XREF: sub_46F8F0+2F0↑j
                 mov     [esp+54h+var_30], edx
                 mov     [esp+54h+var_28], ecx
 
-loc_46FCE3:                             ; CODE XREF: sub_46F8F0+3E0↑j
+loc_46FCE3:                             ; CODE XREF: QGTalkMgr_Reset+3E0↑j
                 mov     [esp+54h+var_24], 9999999Ah
                 mov     dword ptr [esp+54h+var_20], 3FE99999h
                 mov     dword ptr [esp+54h+var_1C], 9999999Ah
@@ -173760,7 +173777,7 @@ loc_46FCE3:                             ; CODE XREF: sub_46F8F0+3E0↑j
                 push    65h ; 'e'
                 mov     byte ptr [esp+74h+var_4], 6
                 call    dword ptr [eax+4]
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    eax
                 call    sub_4CCF00
                 mov     [esp+54h+var_24], 33333333h
@@ -173809,7 +173826,7 @@ loc_46FCE3:                             ; CODE XREF: sub_46F8F0+3E0↑j
                 push    65h ; 'e'
                 mov     byte ptr [esp+74h+var_4], 8
                 call    dword ptr [eax+4]
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    eax
                 call    sub_4CCF00
                 mov     [esp+54h+var_24], 33333333h
@@ -173827,7 +173844,7 @@ loc_46FCE3:                             ; CODE XREF: sub_46F8F0+3E0↑j
                 call    sub_43F130
                 mov     byte ptr [esp+54h+var_4], bl
 
-loc_46FE82:                             ; CODE XREF: sub_46F8F0+4B3↑j
+loc_46FE82:                             ; CODE XREF: QGTalkMgr_Reset+4B3↑j
                 mov     ecx, esi
                 call    sub_46FF20
                 mov     ecx, [esp+54h+var_C]
@@ -173842,7 +173859,7 @@ loc_46FE82:                             ; CODE XREF: sub_46F8F0+4B3↑j
                 add     esp, 44h
                 retn
 ; } // starts at 46F8F0
-sub_46F8F0      endp
+QGTalkMgr_Reset endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -173888,7 +173905,7 @@ sub_46FEB0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_46FF20      proc near               ; CODE XREF: sub_46F8F0+594↑p
+sub_46FF20      proc near               ; CODE XREF: QGTalkMgr_Reset+594↑p
                                         ; sub_472230+11F3↓p ...
 
 var_68          = dword ptr -68h
@@ -174683,7 +174700,7 @@ loc_470D1C:                             ; CODE XREF: sub_46FF20+DF2↑j
                 push    65h ; 'e'
                 mov     byte ptr [esp+98h+var_4], 5
                 call    dword ptr [edx+4]
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    eax
                 call    sub_4CCF00
                 mov     dword ptr [ebp+0D8h], 1
@@ -174752,7 +174769,7 @@ loc_470E19:                             ; CODE XREF: sub_46FF20+EEF↑j
                 push    0D4h
                 mov     byte ptr [esp+98h+var_4], 7
                 call    dword ptr [edx+4]
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    eax
                 call    sub_4CCF00
                 mov     [ebp+0D8h], ebx
@@ -175324,8 +175341,8 @@ sub_471330      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_471340      proc near               ; DATA XREF: sub_46F180+1D0↑o
-                                        ; sub_46F180+2C4↑o
+sub_471340      proc near               ; DATA XREF: QGTalkMgr_ctor+1D0↑o
+                                        ; QGTalkMgr_ctor+2C4↑o
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -175363,7 +175380,7 @@ loc_471398:                             ; CODE XREF: sub_471340+47↑j
                 xor     eax, eax
 
 loc_47139A:                             ; CODE XREF: sub_471340+56↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    1
                 push    eax
                 mov     [esp+18h+var_4], 0FFFFFFFFh
@@ -176917,7 +176934,7 @@ var_4           = dword ptr -4
                 push    eax
                 mov     large fs:0, esp
                 sub     esp, 10h
-                mov     eax, g_sys_568054
+                mov     eax, g_inventory
                 push    esi
                 push    edi
                 mov     edi, ecx
@@ -177171,7 +177188,7 @@ loc_47236F:                             ; CODE XREF: sub_472230+12C↑j
                 sub     eax, edi
                 mov     [esi+7Ch], eax
                 mov     [esi+80h], ecx
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     edx, [esi+7Ch]
                 mov     edi, [ecx+28h]
                 mov     [edi+30h], edx
@@ -177232,12 +177249,12 @@ loc_4723FE:                             ; CODE XREF: sub_472230+FA↑j
                 jz      loc_4725AC
                 mov     edx, [esi+0A50h]
                 mov     edi, [edi]
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    7
                 push    edx
                 and     edi, 0FFFFFFFEh
                 call    sub_4CCDC0
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 mov     ebx, [esi+50h]
                 mov     ebp, eax
                 push    7
@@ -177319,7 +177336,7 @@ loc_4724F5:                             ; CODE XREF: sub_472230+2B1↑j
                 push    eax
                 push    7
                 push    ecx
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 mov     byte ptr [esp+128h+var_4], 4
                 call    sub_4CCF00
 
@@ -177392,7 +177409,7 @@ loc_47262E:                             ; CODE XREF: sub_472230+3FA↑j
                 jz      loc_4728A0
                 mov     edx, [eax+14h]
                 mov     ebp, [eax+18h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    1
                 lea     eax, [edx-18AEDh]
                 push    1
@@ -177478,7 +177495,7 @@ loc_47273C:                             ; CODE XREF: sub_472230+496↑j
                 lea     eax, [esp+114h+var_5C]
                 push    7
                 lea     ebx, [edx+ecx*8+14h]
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    eax
                 call    sub_4CCDC0
                 mov     ecx, [esp+114h+var_F0]
@@ -177486,7 +177503,7 @@ loc_47273C:                             ; CODE XREF: sub_472230+496↑j
                 add     edi, 3
                 push    7
                 mov     ebp, [ecx+0Ch]
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 and     edi, 0FFFFFFFCh
                 sub     ebp, 2
                 call    sub_4CCEE0
@@ -177570,7 +177587,7 @@ loc_4727DD:                             ; CODE XREF: sub_472230+592↑j
                 lea     ecx, [esp+120h+var_5C]
                 push    7
                 push    ecx
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 mov     byte ptr [esp+128h+var_4], 8
                 call    sub_4CCF00
                 mov     [esp+114h+var_4], 0FFFFFFFFh
@@ -177596,7 +177613,7 @@ loc_4728BA:                             ; CODE XREF: sub_472230+7D6↓j
                 mov     word ptr [esp+114h+var_F4], cx
                 mov     ecx, ebp
                 call    dword ptr [edx+0Ch]
-                mov     eax, g_sys_568054
+                mov     eax, g_inventory
                 mov     ecx, [esi+0C6Ch]
                 mov     edx, [esp+114h+var_D4]
                 sub     esp, 8
@@ -177638,7 +177655,7 @@ loc_4728BA:                             ; CODE XREF: sub_472230+7D6↓j
                 lea     ecx, [esp+120h+var_F4]
                 push    5
                 push    ecx
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 mov     byte ptr [esp+128h+var_4], 0Ah
                 call    sub_4CCF00
                 lea     edx, [esp+114h+var_BC]
@@ -177952,7 +177969,7 @@ loc_472CB3:                             ; CODE XREF: sub_472230+A79↑j
                 lea     ecx, [esp+118h+var_104]
                 push    eax
                 push    ecx
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 lea     edx, [esp+120h+var_7C]
                 push    5
                 push    edx
@@ -178216,7 +178233,7 @@ loc_472FC7:                             ; CODE XREF: sub_472230+D8D↑j
                 lea     ecx, [esp+120h+var_BC]
                 push    5
                 push    ecx
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 mov     byte ptr [esp+128h+var_4], 18h
                 call    sub_4CCF00
                 mov     [esp+114h+var_EC], 0
@@ -178238,7 +178255,7 @@ loc_472FC7:                             ; CODE XREF: sub_472230+D8D↑j
                 push    ecx
 
 loc_4730B7:                             ; CODE XREF: sub_472230+B7B↑j
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 call    sub_4CCF00
                 mov     [esp+114h+var_4], 0FFFFFFFFh
                 jmp     short loc_4730D1
@@ -178358,7 +178375,7 @@ loc_47322F:                             ; CODE XREF: sub_472230+FB0↑j
                 push    ecx
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 call    sub_43F2A0
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 lea     edx, [esi+118h]
                 push    1
                 push    edx
@@ -178439,7 +178456,7 @@ loc_4732B6:                             ; CODE XREF: sub_472230+EA9↑j
                 lea     ecx, [esi+948h]
                 push    7
                 push    ecx
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 mov     byte ptr [esp+128h+var_4], bl
                 call    sub_4CD0D0
                 mov     [esp+114h+var_4], 0FFFFFFFFh
@@ -178903,8 +178920,9 @@ sub_473710      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x04: (?) shows a message node (+0x268 = mode) via sub_46FF20; slots +0x04/+0x08/+0x0C are variants
 
-sub_473740      proc near               ; DATA XREF: .rdata:0050AC6C↓o
+QGTalkMgr_Show_a proc near              ; DATA XREF: .rdata:0050AC6C↓o
 
 arg_0           = dword ptr  4
 
@@ -178922,7 +178940,7 @@ arg_0           = dword ptr  4
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_47375C:                             ; CODE XREF: sub_473740+F↑j
+loc_47375C:                             ; CODE XREF: QGTalkMgr_Show_a+F↑j
                 cmp     eax, 1
                 jnz     short loc_473788
                 test    ebx, ebx
@@ -178931,10 +178949,10 @@ loc_47375C:                             ; CODE XREF: sub_473740+F↑j
                 jmp     short loc_47376C
 ; ---------------------------------------------------------------------------
 
-loc_47376A:                             ; CODE XREF: sub_473740+23↑j
+loc_47376A:                             ; CODE XREF: QGTalkMgr_Show_a+23↑j
                 xor     eax, eax
 
-loc_47376C:                             ; CODE XREF: sub_473740+28↑j
+loc_47376C:                             ; CODE XREF: QGTalkMgr_Show_a+28↑j
                 mov     esi, [eax+58Ch]
                 mov     ecx, [eax+588h]
                 test    esi, esi
@@ -178947,17 +178965,17 @@ loc_47376C:                             ; CODE XREF: sub_473740+28↑j
                 jmp     short loc_4737FA
 ; ---------------------------------------------------------------------------
 
-loc_473788:                             ; CODE XREF: sub_473740+1F↑j
+loc_473788:                             ; CODE XREF: QGTalkMgr_Show_a+1F↑j
                 test    ebx, ebx
                 jz      short loc_473791
                 lea     esi, [ebx-10h]
                 jmp     short loc_473793
 ; ---------------------------------------------------------------------------
 
-loc_473791:                             ; CODE XREF: sub_473740+4A↑j
+loc_473791:                             ; CODE XREF: QGTalkMgr_Show_a+4A↑j
                 xor     esi, esi
 
-loc_473793:                             ; CODE XREF: sub_473740+4F↑j
+loc_473793:                             ; CODE XREF: QGTalkMgr_Show_a+4F↑j
                 mov     eax, [esi+10h]
                 lea     ecx, [esi+10h]
                 call    dword ptr [eax+0D8h]
@@ -178969,7 +178987,7 @@ loc_473793:                             ; CODE XREF: sub_473740+4F↑j
                 test    edx, edx
                 jnz     short loc_4737CF
 
-loc_4737B5:                             ; CODE XREF: sub_473740+69↑j
+loc_4737B5:                             ; CODE XREF: QGTalkMgr_Show_a+69↑j
                 mov     edx, [ecx+14h]
                 mov     eax, [ecx+8]
                 lea     edx, [eax+edx*2]
@@ -178980,7 +178998,7 @@ loc_4737B5:                             ; CODE XREF: sub_473740+69↑j
                 add     edx, eax
                 mov     [ecx+48h], edx
 
-loc_4737CF:                             ; CODE XREF: sub_473740+73↑j
+loc_4737CF:                             ; CODE XREF: QGTalkMgr_Show_a+73↑j
                 mov     eax, [ebx+1Ch]
                 mov     edi, [ecx+48h]
                 cmp     eax, 4Dh ; 'M'
@@ -178989,10 +179007,10 @@ loc_4737CF:                             ; CODE XREF: sub_473740+73↑j
                 jmp     short loc_4737E5
 ; ---------------------------------------------------------------------------
 
-loc_4737DF:                             ; CODE XREF: sub_473740+98↑j
+loc_4737DF:                             ; CODE XREF: QGTalkMgr_Show_a+98↑j
                 mov     ecx, [esi+614h]
 
-loc_4737E5:                             ; CODE XREF: sub_473740+9D↑j
+loc_4737E5:                             ; CODE XREF: QGTalkMgr_Show_a+9D↑j
                 test    edi, edi
                 jle     short loc_4737F8
                 mov     eax, ecx
@@ -179004,20 +179022,20 @@ loc_4737E5:                             ; CODE XREF: sub_473740+9D↑j
                 jmp     short loc_4737FA
 ; ---------------------------------------------------------------------------
 
-loc_4737F8:                             ; CODE XREF: sub_473740+3A↑j
-                                        ; sub_473740+A7↑j
+loc_4737F8:                             ; CODE XREF: QGTalkMgr_Show_a+3A↑j
+                                        ; QGTalkMgr_Show_a+A7↑j
                 xor     eax, eax
 
-loc_4737FA:                             ; CODE XREF: sub_473740+46↑j
-                                        ; sub_473740+B6↑j
+loc_4737FA:                             ; CODE XREF: QGTalkMgr_Show_a+46↑j
+                                        ; QGTalkMgr_Show_a+B6↑j
                 test    eax, eax
                 jnz     short loc_473807
                 test    ecx, ecx
                 jz      short loc_473807
                 mov     eax, 1
 
-loc_473807:                             ; CODE XREF: sub_473740+BC↑j
-                                        ; sub_473740+C0↑j
+loc_473807:                             ; CODE XREF: QGTalkMgr_Show_a+BC↑j
+                                        ; QGTalkMgr_Show_a+C0↑j
                 mov     ecx, [ebx+264h]
                 mov     edx, [ecx+40h]
                 cmp     edx, eax
@@ -179025,23 +179043,24 @@ loc_473807:                             ; CODE XREF: sub_473740+BC↑j
                 jle     short loc_47381D
                 mov     dword ptr [ecx+4Ch], 1F4h
 
-loc_47381D:                             ; CODE XREF: sub_473740+D4↑j
+loc_47381D:                             ; CODE XREF: QGTalkMgr_Show_a+D4↑j
                 mov     [ecx+40h], eax
 
-loc_473820:                             ; CODE XREF: sub_473740+D2↑j
+loc_473820:                             ; CODE XREF: QGTalkMgr_Show_a+D2↑j
                 pop     edi
                 pop     esi
                 pop     ebx
                 retn    4
-sub_473740      endp
+QGTalkMgr_Show_a endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x08: (?) variant of +0x04
 
-sub_473830      proc near               ; DATA XREF: .rdata:0050AC70↓o
+QGTalkMgr_Show_b proc near              ; DATA XREF: .rdata:0050AC70↓o
 
 arg_0           = dword ptr  4
 
@@ -179059,17 +179078,17 @@ arg_0           = dword ptr  4
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_47384C:                             ; CODE XREF: sub_473830+F↑j
+loc_47384C:                             ; CODE XREF: QGTalkMgr_Show_b+F↑j
                 test    ebx, ebx
                 jz      short loc_473855
                 lea     edi, [ebx-10h]
                 jmp     short loc_473857
 ; ---------------------------------------------------------------------------
 
-loc_473855:                             ; CODE XREF: sub_473830+1E↑j
+loc_473855:                             ; CODE XREF: QGTalkMgr_Show_b+1E↑j
                 xor     edi, edi
 
-loc_473857:                             ; CODE XREF: sub_473830+23↑j
+loc_473857:                             ; CODE XREF: QGTalkMgr_Show_b+23↑j
                 mov     eax, [edi+10h]
                 lea     ecx, [edi+10h]
                 call    dword ptr [eax+0D8h]
@@ -179088,7 +179107,7 @@ loc_473857:                             ; CODE XREF: sub_473830+23↑j
                 jmp     short loc_4738B8
 ; ---------------------------------------------------------------------------
 
-loc_473881:                             ; CODE XREF: sub_473830+3B↑j
+loc_473881:                             ; CODE XREF: QGTalkMgr_Show_b+3B↑j
                 mov     eax, [ecx+158h]
                 test    eax, eax
                 jz      short loc_473895
@@ -179096,7 +179115,7 @@ loc_473881:                             ; CODE XREF: sub_473830+3B↑j
                 test    edx, edx
                 jnz     short loc_4738AF
 
-loc_473895:                             ; CODE XREF: sub_473830+59↑j
+loc_473895:                             ; CODE XREF: QGTalkMgr_Show_b+59↑j
                 mov     edx, [ecx+14h]
                 mov     eax, [ecx+8]
                 lea     edx, [eax+edx*2]
@@ -179107,11 +179126,11 @@ loc_473895:                             ; CODE XREF: sub_473830+59↑j
                 add     edx, eax
                 mov     [ecx+48h], edx
 
-loc_4738AF:                             ; CODE XREF: sub_473830+63↑j
+loc_4738AF:                             ; CODE XREF: QGTalkMgr_Show_b+63↑j
                 mov     esi, [ecx+48h]
                 mov     ecx, [edi+618h]
 
-loc_4738B8:                             ; CODE XREF: sub_473830+4F↑j
+loc_4738B8:                             ; CODE XREF: QGTalkMgr_Show_b+4F↑j
                 test    esi, esi
                 jle     short loc_4738CB
                 mov     eax, ecx
@@ -179123,18 +179142,18 @@ loc_4738B8:                             ; CODE XREF: sub_473830+4F↑j
                 jmp     short loc_4738CD
 ; ---------------------------------------------------------------------------
 
-loc_4738CB:                             ; CODE XREF: sub_473830+8A↑j
+loc_4738CB:                             ; CODE XREF: QGTalkMgr_Show_b+8A↑j
                 xor     eax, eax
 
-loc_4738CD:                             ; CODE XREF: sub_473830+99↑j
+loc_4738CD:                             ; CODE XREF: QGTalkMgr_Show_b+99↑j
                 test    eax, eax
                 jnz     short loc_4738DA
                 test    ecx, ecx
                 jz      short loc_4738DA
                 mov     eax, 1
 
-loc_4738DA:                             ; CODE XREF: sub_473830+9F↑j
-                                        ; sub_473830+A3↑j
+loc_4738DA:                             ; CODE XREF: QGTalkMgr_Show_b+9F↑j
+                                        ; QGTalkMgr_Show_b+A3↑j
                 mov     ecx, [ebx+264h]
                 mov     edx, [ecx+44h]
                 cmp     edx, eax
@@ -179142,23 +179161,24 @@ loc_4738DA:                             ; CODE XREF: sub_473830+9F↑j
                 jle     short loc_4738F0
                 mov     dword ptr [ecx+50h], 1F4h
 
-loc_4738F0:                             ; CODE XREF: sub_473830+B7↑j
+loc_4738F0:                             ; CODE XREF: QGTalkMgr_Show_b+B7↑j
                 mov     [ecx+44h], eax
 
-loc_4738F3:                             ; CODE XREF: sub_473830+B5↑j
+loc_4738F3:                             ; CODE XREF: QGTalkMgr_Show_b+B5↑j
                 pop     edi
                 pop     esi
                 pop     ebx
                 retn    4
-sub_473830      endp
+QGTalkMgr_Show_b endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x0C: (?) variant of +0x04
 
-sub_473900      proc near               ; DATA XREF: .rdata:0050AC74↓o
+QGTalkMgr_Show_c proc near              ; DATA XREF: .rdata:0050AC74↓o
 
 arg_0           = dword ptr  4
 
@@ -179176,17 +179196,17 @@ arg_0           = dword ptr  4
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_47391C:                             ; CODE XREF: sub_473900+F↑j
+loc_47391C:                             ; CODE XREF: QGTalkMgr_Show_c+F↑j
                 test    ebx, ebx
                 jz      short loc_473925
                 lea     edi, [ebx-10h]
                 jmp     short loc_473927
 ; ---------------------------------------------------------------------------
 
-loc_473925:                             ; CODE XREF: sub_473900+1E↑j
+loc_473925:                             ; CODE XREF: QGTalkMgr_Show_c+1E↑j
                 xor     edi, edi
 
-loc_473927:                             ; CODE XREF: sub_473900+23↑j
+loc_473927:                             ; CODE XREF: QGTalkMgr_Show_c+23↑j
                 mov     eax, [edi+10h]
                 lea     ecx, [edi+10h]
                 call    dword ptr [eax+0D8h]
@@ -179211,7 +179231,7 @@ loc_473927:                             ; CODE XREF: sub_473900+23↑j
                 jmp     short loc_4739A5
 ; ---------------------------------------------------------------------------
 
-loc_473963:                             ; CODE XREF: sub_473900+42↑j
+loc_473963:                             ; CODE XREF: QGTalkMgr_Show_c+42↑j
                 mov     edx, [ecx]
                 xor     esi, esi
                 call    dword ptr [edx+8]
@@ -179219,7 +179239,7 @@ loc_473963:                             ; CODE XREF: sub_473900+42↑j
                 jmp     short loc_4739A5
 ; ---------------------------------------------------------------------------
 
-loc_47396E:                             ; CODE XREF: sub_473900+3B↑j
+loc_47396E:                             ; CODE XREF: QGTalkMgr_Show_c+3B↑j
                 mov     eax, [ecx+158h]
                 test    eax, eax
                 jz      short loc_473982
@@ -179227,7 +179247,7 @@ loc_47396E:                             ; CODE XREF: sub_473900+3B↑j
                 test    edx, edx
                 jnz     short loc_47399C
 
-loc_473982:                             ; CODE XREF: sub_473900+76↑j
+loc_473982:                             ; CODE XREF: QGTalkMgr_Show_c+76↑j
                 mov     eax, [ecx+14h]
                 mov     edx, [ecx+8]
                 lea     edx, [edx+eax*2]
@@ -179238,12 +179258,12 @@ loc_473982:                             ; CODE XREF: sub_473900+76↑j
                 add     edx, eax
                 mov     [ecx+48h], edx
 
-loc_47399C:                             ; CODE XREF: sub_473900+80↑j
+loc_47399C:                             ; CODE XREF: QGTalkMgr_Show_c+80↑j
                 mov     esi, [ecx+48h]
                 mov     ecx, [edi+61Ch]
 
-loc_4739A5:                             ; CODE XREF: sub_473900+61↑j
-                                        ; sub_473900+6C↑j
+loc_4739A5:                             ; CODE XREF: QGTalkMgr_Show_c+61↑j
+                                        ; QGTalkMgr_Show_c+6C↑j
                 test    esi, esi
                 jle     short loc_4739B8
                 mov     eax, ecx
@@ -179255,18 +179275,18 @@ loc_4739A5:                             ; CODE XREF: sub_473900+61↑j
                 jmp     short loc_4739BA
 ; ---------------------------------------------------------------------------
 
-loc_4739B8:                             ; CODE XREF: sub_473900+A7↑j
+loc_4739B8:                             ; CODE XREF: QGTalkMgr_Show_c+A7↑j
                 xor     eax, eax
 
-loc_4739BA:                             ; CODE XREF: sub_473900+B6↑j
+loc_4739BA:                             ; CODE XREF: QGTalkMgr_Show_c+B6↑j
                 test    eax, eax
                 jnz     short loc_4739C7
                 test    ecx, ecx
                 jz      short loc_4739C7
                 mov     eax, 1
 
-loc_4739C7:                             ; CODE XREF: sub_473900+BC↑j
-                                        ; sub_473900+C0↑j
+loc_4739C7:                             ; CODE XREF: QGTalkMgr_Show_c+BC↑j
+                                        ; QGTalkMgr_Show_c+C0↑j
                 mov     ecx, [ebx+264h]
                 mov     edx, [ecx+48h]
                 cmp     edx, eax
@@ -179274,23 +179294,24 @@ loc_4739C7:                             ; CODE XREF: sub_473900+BC↑j
                 jle     short loc_4739DD
                 mov     dword ptr [ecx+54h], 1F4h
 
-loc_4739DD:                             ; CODE XREF: sub_473900+D4↑j
+loc_4739DD:                             ; CODE XREF: QGTalkMgr_Show_c+D4↑j
                 mov     [ecx+48h], eax
 
-loc_4739E0:                             ; CODE XREF: sub_473900+D2↑j
+loc_4739E0:                             ; CODE XREF: QGTalkMgr_Show_c+D2↑j
                 pop     edi
                 pop     esi
                 pop     ebx
                 retn    4
-sub_473900      endp
+QGTalkMgr_Show_c endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x10: uses [this+8] and the QGPlayer at g_app+0x144
 
-sub_4739F0      proc near               ; DATA XREF: .rdata:0050AC78↓o
+QGTalkMgr_v010  proc near               ; DATA XREF: .rdata:0050AC78↓o
 
 arg_0           = dword ptr  4
 
@@ -179310,10 +179331,10 @@ arg_0           = dword ptr  4
                 jmp     short loc_473A13
 ; ---------------------------------------------------------------------------
 
-loc_473A11:                             ; CODE XREF: sub_4739F0+1A↑j
+loc_473A11:                             ; CODE XREF: QGTalkMgr_v010+1A↑j
                 xor     eax, eax
 
-loc_473A13:                             ; CODE XREF: sub_4739F0+1F↑j
+loc_473A13:                             ; CODE XREF: QGTalkMgr_v010+1F↑j
                 mov     esi, [esp+10h+arg_0]
                 cmp     esi, eax
                 jnz     short loc_473A29
@@ -179326,7 +179347,7 @@ loc_473A13:                             ; CODE XREF: sub_4739F0+1F↑j
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_473A29:                             ; CODE XREF: sub_4739F0+29↑j
+loc_473A29:                             ; CODE XREF: QGTalkMgr_v010+29↑j
                 mov     eax, [esi+264h]
                 test    eax, eax
                 jz      short loc_473A5C
@@ -179348,22 +179369,23 @@ loc_473A29:                             ; CODE XREF: sub_4739F0+29↑j
                 mov     ecx, ebp
                 call    dword ptr [edi+0Ch]
 
-loc_473A5C:                             ; CODE XREF: sub_4739F0+B↑j
-                                        ; sub_4739F0+41↑j ...
+loc_473A5C:                             ; CODE XREF: QGTalkMgr_v010+B↑j
+                                        ; QGTalkMgr_v010+41↑j ...
                 pop     edi
                 pop     esi
                 pop     ebp
                 pop     ebx
                 retn    4
-sub_4739F0      endp
+QGTalkMgr_v010  endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x14 ShowText(const char *text, double color[3]): clears (+0x20), measures with g_fontMgr, centres the caption rect at +0xF8..+0x104 (top fixed at 8), copies colour to +0x118 and the text to +0x548. Say passes colour (1.0,1.0,1.0)
 
-sub_473A70      proc near               ; DATA XREF: .rdata:0050AC7C↓o
+QGTalkMgr_ShowText proc near            ; DATA XREF: .rdata:0050AC7C↓o
 
 var_4           = dword ptr -4
 arg_0           = dword ptr  4
@@ -179378,12 +179400,12 @@ arg_4           = dword ptr  8
                 mov     ebx, [esp+0Ch+arg_0]
                 test    ebx, ebx
                 jz      loc_473B85
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    edi
                 push    ebp
                 push    7
                 call    sub_4CCEE0
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 mov     ebp, eax
                 push    7
                 push    ebx
@@ -179396,7 +179418,7 @@ arg_4           = dword ptr  8
                 fsqrt
                 fmul    ds:dbl_50AA80
                 call    __ftol
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 mov     edi, eax
                 add     edi, 3
                 push    7
@@ -179433,7 +179455,7 @@ arg_4           = dword ptr  8
                 lea     ecx, [eax-1]
                 sub     edx, eax
 
-loc_473B54:                             ; CODE XREF: sub_473A70+EE↓j
+loc_473B54:                             ; CODE XREF: QGTalkMgr_ShowText+EE↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edx+ecx]
@@ -179449,20 +179471,21 @@ loc_473B54:                             ; CODE XREF: sub_473A70+EE↓j
                 mov     [esi+0F0h], edx
                 mov     [esi+0E8h], eax
 
-loc_473B85:                             ; CODE XREF: sub_473A70+10↑j
+loc_473B85:                             ; CODE XREF: QGTalkMgr_ShowText+10↑j
                 pop     esi
                 pop     ebx
                 pop     ecx
                 retn    8
-sub_473A70      endp
+QGTalkMgr_ShowText endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x18: (?) like ShowText with a different position
 
-sub_473B90      proc near               ; DATA XREF: .rdata:0050AC80↓o
+QGTalkMgr_ShowTextAlt proc near         ; DATA XREF: .rdata:0050AC80↓o
 
 var_4           = dword ptr -4
 arg_0           = dword ptr  4
@@ -179475,12 +179498,12 @@ arg_4           = dword ptr  8
                 mov     esi, ecx
                 test    ebx, ebx
                 jz      loc_473CA0
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    edi
                 push    ebp
                 push    7
                 call    sub_4CCEE0
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 mov     ebp, eax
                 push    7
                 push    ebx
@@ -179493,7 +179516,7 @@ arg_4           = dword ptr  8
                 fsqrt
                 fmul    ds:dbl_50AA88
                 call    __ftol
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 mov     edi, eax
                 add     edi, 3
                 push    7
@@ -179535,7 +179558,7 @@ arg_4           = dword ptr  8
                 lea     ecx, [eax-1]
                 sub     edx, eax
 
-loc_473C7E:                             ; CODE XREF: sub_473B90+F8↓j
+loc_473C7E:                             ; CODE XREF: QGTalkMgr_ShowTextAlt+F8↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edx+ecx]
@@ -179547,20 +179570,21 @@ loc_473C7E:                             ; CODE XREF: sub_473B90+F8↓j
                 mov     dword ptr [esi+0F4h], 1770h
                 pop     edi
 
-loc_473CA0:                             ; CODE XREF: sub_473B90+B↑j
+loc_473CA0:                             ; CODE XREF: QGTalkMgr_ShowTextAlt+B↑j
                 pop     esi
                 pop     ebx
                 pop     ecx
                 retn    8
-sub_473B90      endp
+QGTalkMgr_ShowTextAlt endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x20: (?) hides the current caption; called at the start of ShowText
 
-sub_473CB0      proc near               ; DATA XREF: .rdata:0050AC88↓o
+QGTalkMgr_Clear proc near               ; DATA XREF: .rdata:0050AC88↓o
 
 var_34          = dword ptr -34h
 var_30          = dword ptr -30h
@@ -179621,7 +179645,7 @@ var_4           = dword ptr -4
                 jmp     loc_473E21
 ; ---------------------------------------------------------------------------
 
-loc_473D4D:                             ; CODE XREF: sub_473CB0+7A↑j
+loc_473D4D:                             ; CODE XREF: QGTalkMgr_Clear+7A↑j
                 mov     [esp+38h+var_24], 0
                 mov     [esp+38h+var_20], 0
                 mov     [esp+38h+var_1C], 0
@@ -179635,7 +179659,7 @@ loc_473D4D:                             ; CODE XREF: sub_473CB0+7A↑j
                 jmp     loc_473E1B
 ; ---------------------------------------------------------------------------
 
-loc_473D90:                             ; CODE XREF: sub_473CB0+37↑j
+loc_473D90:                             ; CODE XREF: QGTalkMgr_Clear+37↑j
                 mov     ecx, esi
                 call    sub_473710
                 test    eax, eax
@@ -179665,22 +179689,22 @@ loc_473D90:                             ; CODE XREF: sub_473CB0+37↑j
                 push    edx
                 lea     eax, [esp+3Ch+var_34]
 
-loc_473E1B:                             ; CODE XREF: sub_473CB0+DB↑j
+loc_473E1B:                             ; CODE XREF: QGTalkMgr_Clear+DB↑j
                 push    eax
                 call    sub_43F000
 
-loc_473E21:                             ; CODE XREF: sub_473CB0+98↑j
-                                        ; sub_473CB0+E9↑j
+loc_473E21:                             ; CODE XREF: QGTalkMgr_Clear+98↑j
+                                        ; QGTalkMgr_Clear+E9↑j
                 mov     dword ptr [esi+0E4h], 0
 
-loc_473E2B:                             ; CODE XREF: sub_473CB0+23↑j
+loc_473E2B:                             ; CODE XREF: QGTalkMgr_Clear+23↑j
                 mov     ecx, [esp+38h+var_C]
                 pop     esi
                 mov     large fs:0, ecx
                 add     esp, 34h
                 retn
 ; } // starts at 473CB0
-sub_473CB0      endp
+QGTalkMgr_Clear endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -179728,7 +179752,7 @@ var_4           = dword ptr -4
                 xor     edi, edi
                 cmp     [ebp+0CB0h], edi
                 jnz     loc_47400D
-                mov     eax, g_sys_568054
+                mov     eax, g_inventory
                 mov     edx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     ecx, [eax+24h]
                 mov     esi, [eax+28h]
@@ -179814,7 +179838,7 @@ loc_473F33:                             ; CODE XREF: sub_473E40+CF↑j
                 lea     ecx, [esp+60h+var_40]
                 push    5
                 push    ecx
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 mov     byte ptr [esp+68h+var_4], 2
                 call    sub_4CCF00
                 mov     edi, [esp+54h+var_38]
@@ -179908,8 +179932,9 @@ sub_474020      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x24 FindTalkerSlot(obj): index (0..8) of obj in the talker array at +0xC7C, else falls through
 
-sub_4740A0      proc near               ; DATA XREF: .rdata:0050AC8C↓o
+QGTalkMgr_FindTalkerSlot proc near      ; DATA XREF: .rdata:0050AC8C↓o
 
 arg_0           = dword ptr  4
 
@@ -179918,7 +179943,7 @@ arg_0           = dword ptr  4
                 xor     eax, eax
                 lea     edx, [ecx+0C7Ch]
 
-loc_4740AD:                             ; CODE XREF: sub_4740A0+18↓j
+loc_4740AD:                             ; CODE XREF: QGTalkMgr_FindTalkerSlot+18↓j
                 cmp     [edx], esi
                 jz      short loc_4740BE
                 inc     eax
@@ -179929,26 +179954,27 @@ loc_4740AD:                             ; CODE XREF: sub_4740A0+18↓j
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_4740BE:                             ; CODE XREF: sub_4740A0+F↑j
+loc_4740BE:                             ; CODE XREF: QGTalkMgr_FindTalkerSlot+F↑j
                 mov     dword ptr [ecx+eax*4+0C7Ch], 0
                 mov     edx, [ecx+0CA0h]
                 cmp     edx, eax
                 jnz     short loc_4740DD
                 mov     dword ptr [ecx+0CA0h], 0FFFFFFFFh
 
-loc_4740DD:                             ; CODE XREF: sub_4740A0+31↑j
+loc_4740DD:                             ; CODE XREF: QGTalkMgr_FindTalkerSlot+31↑j
                 call    sub_473E40
                 pop     esi
                 retn    4
-sub_4740A0      endp
+QGTalkMgr_FindTalkerSlot endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x28: talker obj for index +0xCA0 (0 if +0xC58 is set / none)
 
-sub_4740F0      proc near               ; DATA XREF: .rdata:0050AC90↓o
+QGTalkMgr_GetCurrentTalker proc near    ; DATA XREF: .rdata:0050AC90↓o
                 mov     eax, [ecx+0C58h]
                 test    eax, eax
                 jnz     short locret_47410E
@@ -179959,23 +179985,24 @@ sub_4740F0      proc near               ; DATA XREF: .rdata:0050AC90↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_474107:                             ; CODE XREF: sub_4740F0+12↑j
+loc_474107:                             ; CODE XREF: QGTalkMgr_GetCurrentTalker+12↑j
                 mov     eax, [ecx+eax*4+0C7Ch]
 
-locret_47410E:                          ; CODE XREF: sub_4740F0+8↑j
+locret_47410E:                          ; CODE XREF: QGTalkMgr_GetCurrentTalker+8↑j
                 retn
-sub_4740F0      endp
+QGTalkMgr_GetCurrentTalker endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x2C: +0xCA0 = -1 then sub_473E40
 
-sub_474110      proc near               ; DATA XREF: .rdata:0050AC94↓o
+QGTalkMgr_ClearCurrentTalker proc near  ; DATA XREF: .rdata:0050AC94↓o
                 mov     dword ptr [ecx+0CA0h], 0FFFFFFFFh
                 jmp     sub_473E40
-sub_474110      endp
+QGTalkMgr_ClearCurrentTalker endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -180198,10 +180225,10 @@ locret_4742C4:                          ; CODE XREF: sub_46DC70+660B↑j
 ; END OF FUNCTION CHUNK FOR sub_46DC70
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_46F180
+; START OF FUNCTION CHUNK FOR QGTalkMgr_ctor
 ;   ADDITIONAL PARENT FUNCTION sub_46F750
 
-loc_4742D0:                             ; CODE XREF: sub_46F180+8E2EA↓j
+loc_4742D0:                             ; CODE XREF: QGTalkMgr_ctor+8E2EA↓j
                                         ; sub_46F750+8DEAA↓j
 ; __unwind { // SEH_46F750
                 push    esi
@@ -180211,7 +180238,7 @@ loc_4742D0:                             ; CODE XREF: sub_46F180+8E2EA↓j
                 test    ecx, ecx
                 jz      short loc_4742ED
 
-loc_4742E0:                             ; CODE XREF: sub_46F180+516B↓j
+loc_4742E0:                             ; CODE XREF: QGTalkMgr_ctor+516B↓j
                 mov     eax, [ecx]
                 push    1
                 call    dword ptr [eax]
@@ -180219,19 +180246,19 @@ loc_4742E0:                             ; CODE XREF: sub_46F180+516B↓j
                 test    ecx, ecx
                 jnz     short loc_4742E0
 
-loc_4742ED:                             ; CODE XREF: sub_46F180+515E↑j
+loc_4742ED:                             ; CODE XREF: QGTalkMgr_ctor+515E↑j
                 pop     esi
                 retn
 ; } // starts at 4742D0
-; END OF FUNCTION CHUNK FOR sub_46F180
+; END OF FUNCTION CHUNK FOR QGTalkMgr_ctor
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_49C550
-;   ADDITIONAL PARENT FUNCTION sub_46F180
+;   ADDITIONAL PARENT FUNCTION QGTalkMgr_ctor
 ;   ADDITIONAL PARENT FUNCTION sub_46F750
 ;   ADDITIONAL PARENT FUNCTION sub_49CBC0
 
-loc_4742F0:                             ; CODE XREF: sub_46F180+8E2F8↓j
+loc_4742F0:                             ; CODE XREF: QGTalkMgr_ctor+8E2F8↓j
                                         ; sub_46F750+8DEB8↓j ...
 ; __unwind { // SEH_49CBC0
                 push    esi
@@ -180256,10 +180283,10 @@ loc_47430D:                             ; CODE XREF: sub_49C550-28252↑j
 ; END OF FUNCTION CHUNK FOR sub_49C550
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_46F180
+; START OF FUNCTION CHUNK FOR QGTalkMgr_ctor
 ;   ADDITIONAL PARENT FUNCTION sub_46F750
 
-loc_474310:                             ; CODE XREF: sub_46F180+8E306↓j
+loc_474310:                             ; CODE XREF: QGTalkMgr_ctor+8E306↓j
                                         ; sub_46F750+8DEC6↓j
 ; __unwind { // SEH_46F750
                 push    esi
@@ -180269,7 +180296,7 @@ loc_474310:                             ; CODE XREF: sub_46F180+8E306↓j
                 test    ecx, ecx
                 jz      short loc_47432D
 
-loc_474320:                             ; CODE XREF: sub_46F180+51AB↓j
+loc_474320:                             ; CODE XREF: QGTalkMgr_ctor+51AB↓j
                 mov     eax, [ecx]
                 push    1
                 call    dword ptr [eax]
@@ -180277,11 +180304,11 @@ loc_474320:                             ; CODE XREF: sub_46F180+51AB↓j
                 test    ecx, ecx
                 jnz     short loc_474320
 
-loc_47432D:                             ; CODE XREF: sub_46F180+519E↑j
+loc_47432D:                             ; CODE XREF: QGTalkMgr_ctor+519E↑j
                 pop     esi
                 retn
 ; } // starts at 474310
-; END OF FUNCTION CHUNK FOR sub_46F180
+; END OF FUNCTION CHUNK FOR QGTalkMgr_ctor
 ; ---------------------------------------------------------------------------
                 align 10h
 
@@ -180533,7 +180560,7 @@ var_4           = dword ptr -4
                 lea     edi, [esi+10h]
                 mov     dword ptr [esi], offset off_50A410
                 mov     dword ptr [edi], offset off_50A408
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 xor     ebx, ebx
                 mov     [esp+1Ch+var_4], 1
                 xor     eax, eax
@@ -180553,11 +180580,11 @@ loc_474545:                             ; CODE XREF: sub_4744F0+48↑j
                 cmp     [edx+0CA0h], eax
                 jnz     short loc_47455D
                 mov     dword ptr [edx+0CA0h], 0FFFFFFFFh
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
 
 loc_47455D:                             ; CODE XREF: sub_4744F0+5B↑j
                 mov     [edx+eax*4+0C7Ch], ebx
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_473E40
 
 loc_47456F:                             ; CODE XREF: sub_4744F0+53↑j
@@ -180998,7 +181025,7 @@ var_4           = dword ptr -4
                 mov     eax, 0C7Ch
 
 loc_474890:                             ; CODE XREF: sub_474860+46↓j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 add     eax, 4
                 cmp     eax, 0CA0h
                 mov     dword ptr [ecx+eax-4], 0
@@ -181435,7 +181462,7 @@ loc_474BA4:                             ; CODE XREF: sub_474AE0+C0↑j
                 mov     [eax+4], edx
                 mov     [ecx+8], eax
                 mov     [eax+0Ch], ecx
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 jmp     short loc_474BFB
 ; ---------------------------------------------------------------------------
 
@@ -181443,12 +181470,12 @@ loc_474BCF:                             ; CODE XREF: sub_474AE0+D6↑j
                 mov     [ecx+8], eax
                 mov     [ecx+4], eax
                 mov     [eax+0Ch], ecx
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 jmp     short loc_474BFB
 ; ---------------------------------------------------------------------------
 
 loc_474BE0:                             ; CODE XREF: sub_474AE0+98↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 xor     eax, eax
                 lea     edx, [ecx+0C7Ch]
 
@@ -181748,7 +181775,7 @@ arg_4           = dword ptr  8
                 mov     eax, [edi]
                 push    ebp
                 call    dword ptr [eax+8]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 xor     eax, eax
                 lea     edx, [ecx+0C7Ch]
 
@@ -181816,7 +181843,7 @@ loc_474E63:                             ; CODE XREF: sub_474DC0+5F↑j
                 jnz     short loc_474EA5
                 test    ebx, ebx
                 jnz     short loc_474EA5
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 xor     esi, esi
                 lea     eax, [ecx+0C7Ch]
 
@@ -182298,7 +182325,7 @@ var_4           = dword ptr -4
                 mov     eax, [esi+58h]
                 test    eax, eax
                 jz      loc_4752AA
-                mov     eax, g_sys_568054
+                mov     eax, g_inventory
                 push    edi
                 mov     ecx, [eax+24h]
                 mov     edi, [eax+28h]
@@ -182731,7 +182758,7 @@ arg_0           = dword ptr  4
                 mov     edx, [ecx]
                 call    dword ptr [edx]
                 mov     eax, [edi+10Ch]
-                mov     ebp, g_sys_567394
+                mov     ebp, g_talkMgr
                 cmp     eax, ebx
                 mov     byte ptr [esp+40h+var_4], bl
                 jnz     loc_475E68
@@ -182846,12 +182873,12 @@ loc_4756E6:                             ; CODE XREF: sub_475570+172↑j
                 mov     eax, [edx+10Ch]
                 test    eax, eax
                 jz      short loc_475754
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0
                 push    ebx
                 mov     eax, [ecx]
                 call    dword ptr [eax+1Ch]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0
                 push    ebp
                 mov     edx, [ecx]
@@ -182859,7 +182886,7 @@ loc_4756E6:                             ; CODE XREF: sub_475570+172↑j
                 mov     ebx, eax
 
 loc_475754:                             ; CODE XREF: sub_475570+1C4↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    ebx
                 push    edi
                 call    sub_474020
@@ -182880,7 +182907,7 @@ loc_475754:                             ; CODE XREF: sub_475570+1C4↑j
 loc_475785:                             ; CODE XREF: sub_475570+209↑j
                                         ; sub_475570+20D↑j
                 mov     [ebp+edi*4+12Ch], ebx
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 lea     ecx, [edi+edi*4]
                 mov     eax, [edx+0C6Ch]
                 lea     ecx, [eax+ecx*8]
@@ -182917,7 +182944,7 @@ loc_4757D3:                             ; CODE XREF: sub_475570+1FA↑j
                 mov     ecx, [ebx+14h]
                 cmp     eax, ecx
                 jnz     short loc_475803
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    edx
                 push    eax
                 mov     esi, [ecx]
@@ -182971,7 +182998,7 @@ loc_475842:                             ; CODE XREF: sub_475570+2C5↑j
 ; ---------------------------------------------------------------------------
 
 loc_47584D:                             ; CODE XREF: sub_475570+2D0↑j
-                mov     esi, g_sys_567394
+                mov     esi, g_talkMgr
                 lea     edx, [edi+edi*4]
                 mov     esi, [esi+0C6Ch]
                 lea     edx, [esi+edx*8]
@@ -182989,7 +183016,7 @@ loc_475876:                             ; CODE XREF: sub_475570+2DB↑j
                 add     eax, 20h ; ' '
                 mov     [esp+40h+arg_0], eax
                 jz      short loc_4758CF
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 lea     ecx, [edi+edi*4]
                 mov     [esp+40h+var_28], 1
                 mov     esi, [edx+0C70h]
@@ -183066,7 +183093,7 @@ loc_475915:                             ; CODE XREF: sub_475570+178↑j
 
 loc_47593F:                             ; CODE XREF: sub_475570+3BB↑j
                 mov     ebx, [esp+40h+var_24]
-                mov     ebp, g_sys_567394
+                mov     ebp, g_talkMgr
 
 loc_475949:                             ; CODE XREF: sub_475570+3AD↑j
                 mov     eax, [edi+10Ch]
@@ -183119,7 +183146,7 @@ loc_4759C9:                             ; CODE XREF: sub_475570+44B↑j
 
 loc_4759CB:                             ; CODE XREF: sub_475570+457↑j
                 mov     eax, [esi+54h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     eax, [eax+14h]
                 mov     edx, [ecx]
                 push    eax
@@ -183157,7 +183184,7 @@ loc_475A17:                             ; CODE XREF: sub_475570+4A3↑j
                 call    dword ptr [edx+2Ch]
 
 loc_475A23:                             ; CODE XREF: sub_475570+480↑j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     edx, [esi+54h]
                 push    0
                 push    edx
@@ -183195,7 +183222,7 @@ loc_475A71:                             ; CODE XREF: sub_475570+532↓j
                 test    eax, eax
                 jnz     short loc_475AAD
                 mov     ebx, [esp+40h+var_24]
-                mov     ebp, g_sys_567394
+                mov     ebp, g_talkMgr
                 jmp     short loc_475A9D
 ; ---------------------------------------------------------------------------
 
@@ -183216,7 +183243,7 @@ loc_475AAD:                             ; CODE XREF: sub_475570+517↑j
                 mov     edx, [esi+54h]
                 push    ebx
                 push    ecx
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    edx
                 call    sub_474D40
                 mov     ebp, [esp+40h+arg_0]
@@ -183224,7 +183251,7 @@ loc_475AAD:                             ; CODE XREF: sub_475570+517↑j
                 lea     eax, [ebp+11Ch]
                 cmp     ecx, eax
                 jnz     loc_475B6F
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     esi, [esi+54h]
                 xor     edi, edi
                 lea     eax, [ecx+10h]
@@ -183277,7 +183304,7 @@ loc_475B40:                             ; CODE XREF: sub_475570+5CC↑j
                 call    dword ptr [edx+2Ch]
 
 loc_475B4C:                             ; CODE XREF: sub_475570+5A9↑j
-                mov     eax, g_sys_568054
+                mov     eax, g_inventory
                 mov     ecx, ebp
                 mov     dword ptr [eax+edi*4+10h], 0
                 call    sub_478C20
@@ -183407,7 +183434,7 @@ loc_475C5B:                             ; CODE XREF: sub_475570+6E7↑j
                 lea     eax, [edx+11Ch]
                 cmp     ecx, eax
                 jnz     loc_475D0C
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     esi, [esi+54h]
                 xor     edi, edi
                 lea     eax, [ecx+10h]
@@ -183460,7 +183487,7 @@ loc_475CDA:                             ; CODE XREF: sub_475570+766↑j
                 call    dword ptr [edx+2Ch]
 
 loc_475CE6:                             ; CODE XREF: sub_475570+743↑j
-                mov     eax, g_sys_568054
+                mov     eax, g_inventory
                 mov     ecx, [esp+40h+arg_0]
                 mov     dword ptr [eax+edi*4+10h], 0
                 call    sub_478C20
@@ -183499,13 +183526,13 @@ loc_475D3F:                             ; CODE XREF: sub_475570+7BC↑j
                 mov     ebx, [esp+40h+arg_0]
                 xor     ebp, ebp
                 mov     [ebx+edi*4+12Ch], ebp
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     [ecx+edi*4+0C7Ch], ebp
                 mov     edx, [esi+54h]
                 mov     eax, [edx+14h]
                 push    eax
                 call    sub_474EB0
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 add     esp, 4
                 cmp     [eax+0CA0h], edi
                 jnz     short loc_475D7F
@@ -183530,7 +183557,7 @@ loc_475DA8:                             ; CODE XREF: sub_475570+82E↑j
                 mov     eax, [ecx]
                 call    dword ptr [eax+38h]
                 mov     eax, [ebx+10Ch]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    eax
                 mov     eax, [esi+54h]
                 mov     edx, [ecx]
@@ -183780,7 +183807,7 @@ var_4           = dword ptr -4
                 mov     ecx, [esi+5Ch]
                 test    ecx, eax
                 jz      loc_4769BD
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 xor     ebp, ebp
                 cmp     [eax+44h], ebp
                 jnz     loc_4769BD
@@ -183795,7 +183822,7 @@ var_4           = dword ptr -4
                 jz      loc_4769AB
                 mov     dword ptr [esi+78h], 1
                 mov     eax, [esi+54h]
-                mov     edx, g_sys_568054
+                mov     edx, g_inventory
                 push    1
                 mov     ecx, [eax+14h]
                 push    1
@@ -183817,7 +183844,7 @@ var_4           = dword ptr -4
                 push    eax
                 push    edx
                 call    ebx
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    6
                 push    eax
                 mov     [esp+9Ch+var_78], eax
@@ -183829,7 +183856,7 @@ var_4           = dword ptr -4
                 mov     edx, ecx
                 sar     edx, 1Fh
                 and     edx, ecx
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 sub     eax, edx
                 mov     [esp+98h+var_7C], eax
                 call    sub_4CCEE0
@@ -183886,7 +183913,7 @@ loc_4760AA:                             ; CODE XREF: sub_475F60+141↑j
 
 loc_4760C7:                             ; CODE XREF: sub_475F60+153↑j
                                         ; sub_475F60+15A↑j
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     edx, [eax+88h]
                 mov     eax, [edx+104h]
                 mov     edx, [esp+94h+var_64]
@@ -184321,7 +184348,7 @@ loc_4767D9:                             ; CODE XREF: sub_475F60+65C↑j
                 mov     eax, [ecx+20h]
                 test    eax, eax
                 jz      loc_4769BD
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 push    1
                 push    0
                 push    0
@@ -184552,7 +184579,7 @@ arg_8           = dword ptr  0Ch
                 mov     [esp+0B8h+arg_4], edx
 
 loc_476A9F:                             ; CODE XREF: sub_4769E0+B0↑j
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 push    58h ; 'X'
                 push    offset g_heap_QGGraphic
                 mov     ecx, [eax+0C68h]
@@ -185611,7 +185638,7 @@ loc_4778A2:                             ; CODE XREF: sub_4769E0+D4F↑j
                 mov     [esp+0B8h+var_98], ecx
 
 loc_4778B9:                             ; CODE XREF: sub_4769E0+FA0↓j
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 add     edx, ecx
                 mov     edi, [edx+eax]
                 test    edi, edi
@@ -185623,7 +185650,7 @@ loc_4778B9:                             ; CODE XREF: sub_4769E0+FA0↓j
                 add     eax, 20h ; ' '
                 mov     [esp+0B8h+var_A4], eax
                 jz      short loc_477928
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 or      ebx, 800000h
                 mov     [esp+0B8h+var_A8], ebx
                 mov     edx, [ecx+0C70h]
@@ -185882,14 +185909,14 @@ loc_477B77:                             ; CODE XREF: sub_477AF0+68↑j
                 mov     eax, [esi+10Ch]
                 test    eax, eax
                 jnz     loc_477C2E
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     edx, [ecx+38h]
                 mov     dword ptr [edx+3Ch], 8
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     ecx, [eax+38h]
                 mov     edx, [ecx]
                 call    dword ptr [edx+4]
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     ecx, [eax+38h]
                 mov     edx, [eax+0B0h]
                 add     eax, 0A8h
@@ -186072,7 +186099,7 @@ loc_477D38:                             ; CODE XREF: sub_477CD0+59↑j
                 mov     eax, [edi+104h]
                 test    eax, eax
                 jnz     loc_477E28
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     esi, [ecx+8]
                 test    esi, esi
                 jz      loc_477FBB
@@ -186151,7 +186178,7 @@ loc_477E04:                             ; CODE XREF: sub_477CD0+130↑j
                 push    eax
                 mov     edx, [ecx]
                 call    dword ptr [edx+10h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 jmp     short loc_477E18
 ; ---------------------------------------------------------------------------
 
@@ -186181,7 +186208,7 @@ loc_477E4E:                             ; CODE XREF: sub_477CD0+16F↑j
                 mov     [esp+3Ch+var_24], 0
 
 loc_477E56:                             ; CODE XREF: sub_477CD0+17C↑j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     ebp, [ecx+8]
                 test    ebp, ebp
                 jz      loc_477FB7
@@ -186189,7 +186216,7 @@ loc_477E56:                             ; CODE XREF: sub_477CD0+17C↑j
 ; ---------------------------------------------------------------------------
 
 loc_477E69:                             ; CODE XREF: sub_477CD0+2E1↓j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
 
 loc_477E6F:                             ; CODE XREF: sub_477CD0+197↑j
                 mov     eax, [ebp+14h]
@@ -186205,7 +186232,7 @@ loc_477E6F:                             ; CODE XREF: sub_477CD0+197↑j
                 jl      loc_477FAC
                 cmp     si, 7
                 jg      loc_477FAC
-                mov     edx, g_sys_568054
+                mov     edx, g_inventory
                 xor     edi, edi
                 xor     ecx, ecx
                 add     edx, 10h
@@ -186491,7 +186518,7 @@ loc_4780C5:                             ; CODE XREF: sub_478070+67↓j
                 jnz     short loc_4780C5
 
 loc_4780D9:                             ; CODE XREF: sub_478070+53↑j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     esi, [ecx+8]
                 cmp     esi, ebp
                 jz      loc_47819E
@@ -186773,7 +186800,7 @@ loc_47834F:                             ; CODE XREF: sub_478200+EE↑j
 
 loc_478368:                             ; CODE XREF: sub_478200+1C3↓j
                 mov     eax, [esi+64h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     eax, [eax+14h]
                 mov     edx, [ecx]
                 push    eax
@@ -186904,7 +186931,7 @@ loc_478460:                             ; CODE XREF: sub_478420+36↑j
 
 loc_478466:                             ; CODE XREF: sub_478420+3E↑j
                 lea     eax, [edx-18AEDh]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    1
                 push    1
                 lea     eax, [eax+eax*4]
@@ -186931,7 +186958,7 @@ loc_478466:                             ; CODE XREF: sub_478420+3E↑j
 
 loc_4784C2:                             ; CODE XREF: sub_478420+8A↑j
                                         ; sub_478420+9B↑j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    1
                 push    5
                 push    edi
@@ -187101,7 +187128,7 @@ loc_4786E6:                             ; CODE XREF: sub_478420+292↑j
                 mov     eax, [esi+10Ch]
                 test    eax, eax
                 jz      short loc_47870D
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    eax
                 mov     eax, [esp+58h+arg_0]
                 mov     edx, [ecx]
@@ -187286,7 +187313,7 @@ arg_0           = dword ptr  4
                 mov     eax, [esi+0E4h]
                 test    eax, eax
                 jz      loc_478BFC
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     edi, [esi+10Ch]
                 push    edi
                 push    eax
@@ -187295,7 +187322,7 @@ arg_0           = dword ptr  4
                 mov     edi, eax
                 test    edi, edi
                 jnz     short loc_4788FE
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     edx, [esi+0E4h]
                 push    edi
                 push    edx
@@ -187477,7 +187504,7 @@ loc_478AFC:                             ; CODE XREF: sub_4788A0+103↑j
                                         ; sub_4788A0+10E↑j ...
                 test    ebp, ebp
                 jz      loc_478BFC
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0
                 push    ebp
                 mov     eax, [ecx]
@@ -187587,7 +187614,7 @@ loc_478BD3:                             ; CODE XREF: sub_4788A0+2D9↑j
                 call    sub_477CD0
 
 loc_478BE9:                             ; CODE XREF: sub_4788A0+339↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_473E40
                 push    ebp
                 mov     ecx, esi
@@ -187671,7 +187698,7 @@ var_4           = dword ptr -4
                 push    ebx
                 mov     ecx, esi
                 call    sub_4DF910
-                mov     eax, g_sys_568054
+                mov     eax, g_inventory
                 mov     ebx, 2
                 mov     edi, [eax+10h]
                 test    edi, edi
@@ -187747,7 +187774,7 @@ loc_478D8D:                             ; CODE XREF: sub_478C20+72↑j
                 call    sub_455BE0
 
 loc_478DAB:                             ; CODE XREF: sub_478C20+16B↑j
-                mov     eax, g_sys_568054
+                mov     eax, g_inventory
                 mov     edi, [eax+14h]
                 test    edi, edi
                 jz      loc_478EF4
@@ -187837,7 +187864,7 @@ loc_478EF4:                             ; CODE XREF: sub_478C20+195↑j
                 call    sub_455C50
 
 loc_478F12:                             ; CODE XREF: sub_478C20+2D2↑j
-                mov     edx, g_sys_568054
+                mov     edx, g_inventory
                 mov     edi, [edx+18h]
                 test    edi, edi
                 jz      loc_47911E
@@ -188018,7 +188045,7 @@ loc_47911E:                             ; CODE XREF: sub_478C20+2FD↑j
 
 loc_479160:                             ; CODE XREF: sub_478C20+342↑j
                                         ; sub_478C20+37A↑j ...
-                mov     eax, g_sys_568054
+                mov     eax, g_inventory
                 mov     edi, [eax+1Ch]
                 test    edi, edi
                 jz      loc_479248
@@ -188120,7 +188147,7 @@ loc_479267:                             ; CODE XREF: sub_478C20+4C↑j
                 push    11h
                 mov     ecx, esi
                 call    sub_4DFA90
-                mov     edx, g_sys_568054
+                mov     edx, g_inventory
                 mov     edi, [edx+10h]
                 test    edi, edi
                 jz      loc_4793CE
@@ -188199,7 +188226,7 @@ loc_4793CE:                             ; CODE XREF: sub_478C20+699↑j
                 call    sub_455BE0
 
 loc_4793EC:                             ; CODE XREF: sub_478C20+7AC↑j
-                mov     edx, g_sys_568054
+                mov     edx, g_inventory
                 mov     edi, [edx+14h]
                 test    edi, edi
                 jz      loc_47A12F
@@ -188299,7 +188326,7 @@ loc_479583:                             ; CODE XREF: sub_478C20+13BA↓j
                 mov     ebx, [esp+11Ch+var_108]
 
 loc_479587:                             ; CODE XREF: sub_478C20+152D↓j
-                mov     edx, g_sys_568054
+                mov     edx, g_inventory
                 mov     edi, [edx+18h]
                 test    edi, edi
                 jz      loc_479763
@@ -188449,7 +188476,7 @@ loc_479763:                             ; CODE XREF: sub_478C20+972↑j
 
 loc_479784:                             ; CODE XREF: sub_478C20+9AC↑j
                                         ; sub_478C20+9CE↑j ...
-                mov     eax, g_sys_568054
+                mov     eax, g_inventory
                 mov     edi, [eax+1Ch]
                 test    edi, edi
                 jz      loc_479DCF
@@ -188515,7 +188542,7 @@ loc_47985B:                             ; CODE XREF: sub_478C20+64A↑j
                 push    0
                 mov     ecx, esi
                 call    sub_4DF910
-                mov     edx, g_sys_568054
+                mov     edx, g_inventory
                 mov     edi, [edx+10h]
                 test    edi, edi
                 jz      loc_4799CC
@@ -188597,7 +188624,7 @@ loc_4799CC:                             ; CODE XREF: sub_478C20+C61↑j
                 call    sub_455BE0
 
 loc_4799D4:                             ; CODE XREF: sub_478C20+DAA↑j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     edi, [ecx+14h]
                 test    edi, edi
                 jz      loc_479AE2
@@ -188662,7 +188689,7 @@ loc_479AE2:                             ; CODE XREF: sub_478C20+DBF↑j
                 call    sub_455C50
 
 loc_479AEA:                             ; CODE XREF: sub_478C20+EC0↑j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     edi, [ecx+18h]
                 test    edi, edi
                 jz      loc_479CD0
@@ -188812,7 +188839,7 @@ loc_479CD0:                             ; CODE XREF: sub_478C20+ED5↑j
 
 loc_479CF1:                             ; CODE XREF: sub_478C20+F0F↑j
                                         ; sub_478C20+F31↑j ...
-                mov     edx, g_sys_568054
+                mov     edx, g_inventory
                 mov     edi, [edx+1Ch]
                 test    edi, edi
                 jz      loc_479DCF
@@ -189346,7 +189373,7 @@ var_4           = dword ptr -4
                 push    eax
                 mov     large fs:0, esp
                 sub     esp, 30h
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 push    ebx
                 push    ebp
                 push    esi
@@ -189361,7 +189388,7 @@ var_4           = dword ptr -4
                 mov     edx, [eax]
                 mov     ecx, eax
                 call    dword ptr [edx+9Ch]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     ebx, eax
                 mov     [esp+4Ch+var_3C], ebx
                 call    sub_474FD0
@@ -189593,7 +189620,7 @@ var_4           = dword ptr -4
 loc_47A552:                             ; CODE XREF: sub_47A4F0+103↓j
                 cmp     [esi+68h], edi
                 jz      loc_47A5EE
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     edx, [esi+64h]
                 xor     eax, eax
                 add     ecx, 0C7Ch
@@ -189650,7 +189677,7 @@ loc_47A5FD:                             ; CODE XREF: sub_47A4F0+57↑j
 
 loc_47A60C:                             ; CODE XREF: sub_47A4F0+49↑j
                                         ; sub_47A4F0+113↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_473E40
                 mov     edx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 lea     ecx, [edx+88h]
@@ -189756,7 +189783,7 @@ arg_0           = byte ptr  4
 
                 cmp     [esp+arg_0], 1Bh
                 jnz     short locret_47A72B
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     edx, [eax+44h]
                 test    edx, edx
                 jnz     short locret_47A72B
@@ -189797,7 +189824,7 @@ arg_0           = dword ptr  4
                 mov     edx, [esp+18h+arg_0]
                 push    ebx
                 push    ebp
-                mov     ebp, g_sys_567394
+                mov     ebp, g_talkMgr
                 push    esi
                 mov     esi, ecx
                 push    edi
@@ -189811,7 +189838,7 @@ arg_0           = dword ptr  4
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     eax, [ecx]
                 call    dword ptr [eax+4]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    esi
                 call    sub_473650
                 jmp     loc_47A9DC
@@ -190203,13 +190230,13 @@ loc_47AB34:                             ; CODE XREF: sub_47A730+2C4↑j
                 cmp     edx, [esi+5Ch]
                 jnz     loc_47ACA3
                 mov     eax, [esi+10Ch]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    eax
                 mov     eax, [esi+0E4h]
                 mov     edx, [ecx]
                 push    eax
                 call    dword ptr [edx+18h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     ebp, eax
                 push    ebx
                 push    ebp
@@ -190226,7 +190253,7 @@ loc_47AB34:                             ; CODE XREF: sub_47A730+2C4↑j
                 mov     [esp+28h+arg_0], eax
                 mov     [esp+28h+var_4], ebx
                 jz      short loc_47ABD0
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 lea     ecx, [edi+edi*4]
                 mov     [esp+28h+var_18], 1
                 mov     eax, [edx+0C70h]
@@ -190343,7 +190370,7 @@ loc_47ACA8:                             ; CODE XREF: sub_47A730+59A↓j
                 mov     edi, [esi+114h]
                 cmp     edi, ebx
                 jz      short loc_47ACCC
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     edx, [edi+64h]
                 push    ebx
                 push    edx
@@ -190360,7 +190387,7 @@ loc_47ACCC:                             ; CODE XREF: sub_47A730+580↑j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     edx, [ecx]
                 call    dword ptr [edx+4]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    esi
                 call    sub_473650
                 jmp     loc_47A9DC
@@ -190407,12 +190434,12 @@ loc_47AD4A:                             ; CODE XREF: sub_47A730+609↑j
                 xor     eax, eax
 
 loc_47AD4C:                             ; CODE XREF: sub_47A730+618↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    ebx
                 push    eax
                 mov     [esp+30h+var_4], 0FFFFFFFFh
                 call    sub_473520
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    esi
                 call    sub_473650
                 jmp     loc_47A9DC
@@ -190756,13 +190783,13 @@ QGGame_ctor     proc near               ; CODE XREF: QGApp_Run+39C↑p
                 mov     [eax+54h], ecx
                 mov     edx, g_config
                 mov     [eax+58h], edx
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     [eax+5Ch], ecx
-                mov     edx, g_sys_568054
+                mov     edx, g_inventory
                 mov     [eax+60h], edx
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 mov     [eax+64h], ecx
-                mov     edx, g_sys_568F60
+                mov     edx, g_fontMgr
                 mov     [eax+68h], edx
                 mov     ecx, g_sys_5687A0
                 mov     [eax+6Ch], ecx
@@ -194661,7 +194688,7 @@ QGGame_v0E0_Impl endp
 ; slot 59 (+0xEC) Fwd_sys_568054 args=0 heap=- subs=g_sys_568054
 
 QGGame_v0EC_Fwd_sys_568054 proc near    ; DATA XREF: .rdata:0050D804↓o
-                mov     eax, g_sys_568054
+                mov     eax, g_inventory
                 mov     eax, [eax+10h]
                 test    eax, eax
                 jnz     short loc_47D20D
@@ -194688,7 +194715,7 @@ QGGame_v0F0_Fwd_sys_568054 proc near    ; DATA XREF: .rdata:0050D808↓o
 
 arg_0           = dword ptr  4
 
-                mov     eax, g_sys_568054
+                mov     eax, g_inventory
                 push    esi
                 mov     esi, [esp+4+arg_0]
                 xor     edx, edx
@@ -195357,7 +195384,7 @@ arg_10          = dword ptr  14h
                 mov     [esp+28h+var_18], 3FF00000h
                 mov     [esp+28h+var_14], 0
                 mov     [esp+28h+var_10], 3FF00000h
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 lea     ecx, [esp+28h+var_24]
                 push    ecx
                 mov     ecx, [esp+2Ch+arg_0]
@@ -195373,7 +195400,7 @@ arg_10          = dword ptr  14h
                 mov     eax, [esp+38h+arg_4]
                 push    eax
                 call    dword ptr [edx+4]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 call    dword ptr [esi+14h]
                 mov     ecx, [esp+28h+var_C]
@@ -195423,7 +195450,7 @@ arg_10          = dword ptr  14h
                 mov     [esp+28h+var_18], 3FF00000h
                 mov     [esp+28h+var_14], 0
                 mov     [esp+28h+var_10], 3FF00000h
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 lea     ecx, [esp+28h+var_24]
                 push    ecx
                 mov     ecx, [esp+2Ch+arg_0]
@@ -195439,7 +195466,7 @@ arg_10          = dword ptr  14h
                 mov     eax, [esp+38h+arg_4]
                 push    eax
                 call    dword ptr [edx+4]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 call    dword ptr [esi+18h]
                 mov     ecx, [esp+28h+var_C]
@@ -195492,7 +195519,7 @@ arg_20          = dword ptr  24h
                 push    ebp
                 push    esi
                 mov     [esp+44h+var_38], ecx
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    edi
                 push    0
                 call    sub_471FB0
@@ -195520,7 +195547,7 @@ loc_47D834:                             ; CODE XREF: QGGame_v130_NewQGScript+3F�
                 mov     [esp+48h+var_18], 3FF00000h
                 mov     [esp+48h+var_14], 0
                 mov     [esp+48h+var_10], 3FF00000h
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 lea     edx, [esp+48h+var_24]
                 push    edx
                 mov     edx, [esp+4Ch+arg_18]
@@ -195760,8 +195787,8 @@ sub_47DA70      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_47DAB0      proc near               ; DATA XREF: sub_47DC40+218↓o
-                                        ; sub_47DC40+2E7↓o ...
+sub_47DAB0      proc near               ; DATA XREF: QGGame_SayImpl+218↓o
+                                        ; QGGame_SayImpl+2E7↓o ...
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -195772,7 +195799,7 @@ arg_4           = dword ptr  8
                 mov     edi, [esp+0Ch+arg_4]
                 xor     ebx, ebx
                 mov     [edi+698h], ebx
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     [eax+0A4Ch], ebx
                 mov     [eax+0A48h], ebx
                 cmp     [edi+4Ch], ebx
@@ -195840,7 +195867,7 @@ loc_47DB55:                             ; CODE XREF: sub_47DAB0+8E↑j
                 mov     ecx, g_game
                 push    edx
                 push    eax
-                call    sub_47DC40
+                call    QGGame_SayImpl
                 pop     edi
                 pop     esi
                 pop     ebx
@@ -195881,7 +195908,7 @@ arg_20          = dword ptr  24h
 
                 push    esi
                 mov     esi, ecx
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0
                 call    sub_471FB0
                 mov     eax, [esp+4+arg_10]
@@ -195905,7 +195932,7 @@ arg_20          = dword ptr  24h
                 mov     ecx, esi
                 mov     dword ptr [esi+44h], 0
                 mov     dword ptr [esi+48h], 0
-                call    sub_47DC40
+                call    QGGame_SayImpl
                 pop     esi
                 retn    24h ; '$'
 QGGame_Say      endp
@@ -195917,12 +195944,12 @@ QGGame_Say      endp
 
 
 sub_47DC00      proc near               ; CODE XREF: sub_47DAB0+D7↑p
-                                        ; sub_47DC40+605↓p
+                                        ; QGGame_SayImpl+605↓p
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
 
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    esi
                 push    0
                 mov     eax, [ecx]
@@ -195951,8 +195978,9 @@ sub_47DC00      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; body of QGGame_Say: finds the node in the QGMessageTree (QGMessageTree_FindNode), maps noun codes 'F'..'I' (0x46..0x49), stores node at g_talkMgr+0xA48 / speaker at +0xA4C, shows the line (g_talkMgr slots +0x00, +0x04, +0x14) and starts the voice QGSound
 
-sub_47DC40      proc near               ; CODE XREF: sub_47DAB0+C8↑p
+QGGame_SayImpl  proc near               ; CODE XREF: sub_47DAB0+C8↑p
                                         ; QGGame_Say+55↑p
 
 var_40          = dword ptr -40h
@@ -196024,22 +196052,22 @@ arg_10          = dword ptr  14h
                 cmp     dx, 49h ; 'I'
                 jnz     short loc_47DCCE
 
-loc_47DCC7:                             ; CODE XREF: sub_47DC40+7F↑j
+loc_47DCC7:                             ; CODE XREF: QGGame_SayImpl+7F↑j
                 add     edx, 1Fh
                 mov     [esp+50h+var_38], edx
 
-loc_47DCCE:                             ; CODE XREF: sub_47DC40+85↑j
+loc_47DCCE:                             ; CODE XREF: QGGame_SayImpl+85↑j
                 cmp     dx, 46h ; 'F'
                 mov     [esp+50h+var_3C], edx
                 jz      short loc_47DCDE
                 cmp     dx, 47h ; 'G'
                 jnz     short loc_47DCE5
 
-loc_47DCDE:                             ; CODE XREF: sub_47DC40+96↑j
+loc_47DCDE:                             ; CODE XREF: QGGame_SayImpl+96↑j
                 lea     ecx, [edx+2]
                 mov     [esp+50h+var_3C], ecx
 
-loc_47DCE5:                             ; CODE XREF: sub_47DC40+9C↑j
+loc_47DCE5:                             ; CODE XREF: QGGame_SayImpl+9C↑j
                 mov     eax, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     ecx, [eax+0BCh]
                 mov     eax, [ecx+58h]
@@ -196047,7 +196075,7 @@ loc_47DCE5:                             ; CODE XREF: sub_47DC40+9C↑j
                 test    eax, eax
                 jz      short loc_47DD3C
 
-loc_47DCFA:                             ; CODE XREF: sub_47DC40+DD↓j
+loc_47DCFA:                             ; CODE XREF: QGGame_SayImpl+DD↓j
                 mov     ecx, [eax+10h]
                 test    ecx, ecx
                 jnz     short loc_47DD18
@@ -196060,14 +196088,14 @@ loc_47DCFA:                             ; CODE XREF: sub_47DC40+DD↓j
                 mov     edx, [esp+50h+var_38]
                 xor     edi, edi
 
-loc_47DD18:                             ; CODE XREF: sub_47DC40+BF↑j
+loc_47DD18:                             ; CODE XREF: QGGame_SayImpl+BF↑j
                 mov     eax, [eax+8]
                 test    eax, eax
                 jnz     short loc_47DCFA
                 jmp     short loc_47DD3C
 ; ---------------------------------------------------------------------------
 
-loc_47DD21:                             ; CODE XREF: sub_47DC40+71↑j
+loc_47DD21:                             ; CODE XREF: QGGame_SayImpl+71↑j
                 mov     ecx, g_sys_569198
                 mov     eax, [ecx+78h]
                 test    eax, eax
@@ -196078,8 +196106,8 @@ loc_47DD21:                             ; CODE XREF: sub_47DC40+71↑j
                 jnz     short loc_47DD3C
                 lea     edi, [eax+10h]
 
-loc_47DD3C:                             ; CODE XREF: sub_47DC40+B8↑j
-                                        ; sub_47DC40+C9↑j ...
+loc_47DD3C:                             ; CODE XREF: QGGame_SayImpl+B8↑j
+                                        ; QGGame_SayImpl+C9↑j ...
                 mov     eax, [esi]
                 mov     [esi+44h], ebp
                 mov     [esi+48h], ebx
@@ -196088,7 +196116,7 @@ loc_47DD3C:                             ; CODE XREF: sub_47DC40+B8↑j
                 mov     dword ptr [ebp+2D4h], 0
                 mov     [esp+54h+var_3C], eax
                 call    dword ptr [eax+144h]
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 xor     edx, edx
                 mov     [eax+0A4Ch], ebx
                 mov     [eax+0A48h], ebp
@@ -196103,7 +196131,7 @@ loc_47DD3C:                             ; CODE XREF: sub_47DC40+B8↑j
                 push    1
                 call    dword ptr [eax]
 
-loc_47DD8F:                             ; CODE XREF: sub_47DC40+147↑j
+loc_47DD8F:                             ; CODE XREF: QGGame_SayImpl+147↑j
                 mov     eax, [esp+50h+arg_10]
                 test    eax, eax
                 jnz     short loc_47DDB4
@@ -196119,14 +196147,14 @@ loc_47DD8F:                             ; CODE XREF: sub_47DC40+147↑j
                 mov     ecx, ebx
                 call    dword ptr [edx+4]
 
-loc_47DDB4:                             ; CODE XREF: sub_47DC40+155↑j
+loc_47DDB4:                             ; CODE XREF: QGGame_SayImpl+155↑j
                 mov     [esp+50h+var_24], 0
                 mov     [esp+50h+var_20], 3FF00000h
                 mov     [esp+50h+var_1C], 0
                 mov     [esp+50h+var_18], 3FF00000h
                 mov     [esp+50h+var_14], 0
                 mov     [esp+50h+var_10], 3FF00000h
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 lea     edi, [esp+50h+var_24]
                 push    edi
                 push    eax
@@ -196161,10 +196189,10 @@ loc_47DDB4:                             ; CODE XREF: sub_47DC40+155↑j
                 jmp     short loc_47DE4E
 ; ---------------------------------------------------------------------------
 
-loc_47DE4C:                             ; CODE XREF: sub_47DC40+1FC↑j
+loc_47DE4C:                             ; CODE XREF: QGGame_SayImpl+1FC↑j
                 xor     eax, eax
 
-loc_47DE4E:                             ; CODE XREF: sub_47DC40+20A↑j
+loc_47DE4E:                             ; CODE XREF: QGGame_SayImpl+20A↑j
                 lea     ecx, [eax+10h]
                 mov     [esi+694h], eax
                 push    esi
@@ -196193,7 +196221,7 @@ loc_47DE4E:                             ; CODE XREF: sub_47DC40+20A↑j
                 jmp     loc_47E24F
 ; ---------------------------------------------------------------------------
 
-loc_47DEB3:                             ; CODE XREF: sub_47DC40+139↑j
+loc_47DEB3:                             ; CODE XREF: QGGame_SayImpl+139↑j
                 cmp     edi, edx
                 jz      loc_47DF51
                 mov     ecx, [edi+34Ch]
@@ -196203,7 +196231,7 @@ loc_47DEB3:                             ; CODE XREF: sub_47DC40+139↑j
                 jz      short loc_47DED7
                 mov     [esp+50h+var_38], 2
 
-loc_47DED7:                             ; CODE XREF: sub_47DC40+28D↑j
+loc_47DED7:                             ; CODE XREF: QGGame_SayImpl+28D↑j
                 cmp     eax, edx
                 jnz     short loc_47DF0A
                 push    60h ; '`'
@@ -196219,10 +196247,10 @@ loc_47DED7:                             ; CODE XREF: sub_47DC40+28D↑j
                 mov     ecx, eax
                 call    sub_46D960
 
-loc_47DF02:                             ; CODE XREF: sub_47DC40+2B3↑j
+loc_47DF02:                             ; CODE XREF: QGGame_SayImpl+2B3↑j
                 mov     [esp+50h+var_4], 0FFFFFFFFh
 
-loc_47DF0A:                             ; CODE XREF: sub_47DC40+299↑j
+loc_47DF0A:                             ; CODE XREF: QGGame_SayImpl+299↑j
                 movsx   edx, word ptr [ebp+0Ah]
                 mov     ecx, [edi+264h]
                 push    edx
@@ -196248,7 +196276,7 @@ loc_47DF0A:                             ; CODE XREF: sub_47DC40+299↑j
                 jmp     loc_47E24F
 ; ---------------------------------------------------------------------------
 
-loc_47DF51:                             ; CODE XREF: sub_47DC40+275↑j
+loc_47DF51:                             ; CODE XREF: QGGame_SayImpl+275↑j
                 or      edi, 0FFFFFFFFh
                 cmp     eax, edi
                 jz      loc_47E04A
@@ -196269,10 +196297,10 @@ loc_47DF51:                             ; CODE XREF: sub_47DC40+275↑j
                 jmp     short loc_47DF8B
 ; ---------------------------------------------------------------------------
 
-loc_47DF89:                             ; CODE XREF: sub_47DC40+334↑j
+loc_47DF89:                             ; CODE XREF: QGGame_SayImpl+334↑j
                 xor     edi, edi
 
-loc_47DF8B:                             ; CODE XREF: sub_47DC40+347↑j
+loc_47DF8B:                             ; CODE XREF: QGGame_SayImpl+347↑j
                 mov     eax, [edi+10h]
                 lea     ecx, [edi+10h]
                 push    esi
@@ -196312,14 +196340,14 @@ loc_47DF8B:                             ; CODE XREF: sub_47DC40+347↑j
                 mov     ecx, ebx
                 call    dword ptr [edx+4]
 
-loc_47DFF7:                             ; CODE XREF: sub_47DC40+3A0↑j
+loc_47DFF7:                             ; CODE XREF: QGGame_SayImpl+3A0↑j
                 mov     [esp+50h+var_24], 0
                 mov     [esp+50h+var_20], 3FF00000h
                 mov     [esp+50h+var_1C], 0
                 mov     [esp+50h+var_18], 3FF00000h
                 mov     [esp+50h+var_14], 0
                 mov     [esp+50h+var_10], 3FF00000h
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 lea     esi, [esp+50h+var_24]
                 push    esi
                 push    eax
@@ -196330,7 +196358,7 @@ loc_47DFF7:                             ; CODE XREF: sub_47DC40+3A0↑j
                 jmp     loc_47E24F
 ; ---------------------------------------------------------------------------
 
-loc_47E04A:                             ; CODE XREF: sub_47DC40+316↑j
+loc_47E04A:                             ; CODE XREF: QGGame_SayImpl+316↑j
                 mov     eax, [esi+44h]
                 mov     ebp, [esp+50h+arg_10]
                 cmp     word ptr [eax+8], 2
@@ -196346,7 +196374,7 @@ loc_47E04A:                             ; CODE XREF: sub_47DC40+316↑j
                 mov     [esp+50h+arg_4], ebx
                 mov     [esp+50h+var_4], 5
                 jz      short loc_47E0BC
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0
                 push    0
                 push    1
@@ -196366,17 +196394,17 @@ loc_47E04A:                             ; CODE XREF: sub_47DC40+316↑j
                 jmp     short loc_47E0BE
 ; ---------------------------------------------------------------------------
 
-loc_47E0BC:                             ; CODE XREF: sub_47DC40+447↑j
+loc_47E0BC:                             ; CODE XREF: QGGame_SayImpl+447↑j
                 xor     ebx, ebx
 
-loc_47E0BE:                             ; CODE XREF: sub_47DC40+47A↑j
+loc_47E0BE:                             ; CODE XREF: QGGame_SayImpl+47A↑j
                 mov     edx, [ebx+40h]
                 lea     ecx, [ebx+40h]
                 push    esi
                 push    offset sub_47DAB0
                 mov     [esp+58h+var_4], edi
                 call    dword ptr [edx+4]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0
                 push    ebx
                 call    sub_473520
@@ -196384,18 +196412,18 @@ loc_47E0BE:                             ; CODE XREF: sub_47DC40+47A↑j
                 jmp     loc_47E24F
 ; ---------------------------------------------------------------------------
 
-loc_47E0E9:                             ; CODE XREF: sub_47DC40+416↑j
+loc_47E0E9:                             ; CODE XREF: QGGame_SayImpl+416↑j
                 cmp     ebp, edx
                 jz      short loc_47E147
 
-loc_47E0ED:                             ; CODE XREF: sub_47DC40+41E↑j
+loc_47E0ED:                             ; CODE XREF: QGGame_SayImpl+41E↑j
                 mov     [esp+50h+var_24], 0
                 mov     [esp+50h+var_20], 3FF00000h
                 mov     [esp+50h+var_1C], 0
                 mov     [esp+50h+var_18], 3FF00000h
                 mov     [esp+50h+var_14], 0
                 mov     [esp+50h+var_10], 3FF00000h
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 lea     edx, [esp+50h+var_24]
                 push    edx
                 push    ebp
@@ -196410,7 +196438,7 @@ loc_47E0ED:                             ; CODE XREF: sub_47DC40+41E↑j
                 jmp     short loc_47E1C6
 ; ---------------------------------------------------------------------------
 
-loc_47E147:                             ; CODE XREF: sub_47DC40+4AB↑j
+loc_47E147:                             ; CODE XREF: QGGame_SayImpl+4AB↑j
                 mov     eax, [esp+50h+arg_0]
                 mov     ecx, [esp+50h+arg_C]
                 mov     edx, [esp+50h+arg_8]
@@ -196435,7 +196463,7 @@ loc_47E147:                             ; CODE XREF: sub_47DC40+4AB↑j
                 mov     [esp+50h+var_18], 3FF00000h
                 mov     [esp+50h+var_14], 0
                 mov     [esp+50h+var_10], 3FF00000h
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 lea     edx, [esp+50h+var_24]
                 push    edx
                 push    ebx
@@ -196444,8 +196472,8 @@ loc_47E147:                             ; CODE XREF: sub_47DC40+4AB↑j
                 call    dword ptr [eax+14h]
                 mov     [esp+50h+var_4], 0FFFFFFFFh
 
-loc_47E1C6:                             ; CODE XREF: sub_47DC40+505↑j
-                                        ; sub_47DC40+533↑j
+loc_47E1C6:                             ; CODE XREF: QGGame_SayImpl+505↑j
+                                        ; QGGame_SayImpl+533↑j
                 push    3Ch ; '<'
                 push    offset g_heap_QGScript
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -196460,10 +196488,10 @@ loc_47E1C6:                             ; CODE XREF: sub_47DC40+505↑j
                 jmp     short loc_47E1F3
 ; ---------------------------------------------------------------------------
 
-loc_47E1F1:                             ; CODE XREF: sub_47DC40+5A4↑j
+loc_47E1F1:                             ; CODE XREF: QGGame_SayImpl+5A4↑j
                 xor     eax, eax
 
-loc_47E1F3:                             ; CODE XREF: sub_47DC40+5AF↑j
+loc_47E1F3:                             ; CODE XREF: QGGame_SayImpl+5AF↑j
                 mov     edx, [eax]
                 lea     edi, [edi+edi*2]
                 push    0
@@ -196489,17 +196517,17 @@ loc_47E1F3:                             ; CODE XREF: sub_47DC40+5AF↑j
                 jmp     short loc_47E24F
 ; ---------------------------------------------------------------------------
 
-loc_47E242:                             ; CODE XREF: sub_47DC40+45↑j
+loc_47E242:                             ; CODE XREF: QGGame_SayImpl+45↑j
                 push    0
                 push    esi
                 call    sub_47DC00
                 add     esp, 8
 
-loc_47E24D:                             ; CODE XREF: sub_47DC40+5E↑j
+loc_47E24D:                             ; CODE XREF: QGGame_SayImpl+5E↑j
                 xor     eax, eax
 
-loc_47E24F:                             ; CODE XREF: sub_47DC40+26E↑j
-                                        ; sub_47DC40+30C↑j ...
+loc_47E24F:                             ; CODE XREF: QGGame_SayImpl+26E↑j
+                                        ; QGGame_SayImpl+30C↑j ...
                 mov     ecx, [esp+50h+var_C]
                 pop     edi
                 pop     esi
@@ -196509,7 +196537,7 @@ loc_47E24F:                             ; CODE XREF: sub_47DC40+26E↑j
                 add     esp, 40h
                 retn    14h
 ; } // starts at 47DC40
-sub_47DC40      endp
+QGGame_SayImpl  endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -196682,7 +196710,7 @@ QGGame_v140_Fwd_sys_567394 proc near    ; DATA XREF: .rdata:0050D858↓o
 
 arg_0           = dword ptr  4
 
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    esi
                 mov     esi, [esp+4+arg_0]
                 push    esi
@@ -196840,7 +196868,7 @@ loc_47E4F2:                             ; CODE XREF: QGGame_v154_NewQGPage+4E↑
                 mov     [esp+18h+var_4], 0FFFFFFFFh
                 push    eax
                 call    dword ptr [edx+4]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0
                 push    esi
                 call    sub_473520
@@ -196915,7 +196943,7 @@ loc_47E58B:                             ; CODE XREF: QGGame_v150_NewQGPage+57↑
                 mov     [esp+18h+var_4], 0FFFFFFFFh
                 push    edx
                 call    dword ptr [eax+4]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0
                 push    esi
                 call    sub_473520
@@ -196999,7 +197027,7 @@ loc_47E63D:                             ; CODE XREF: QGGame_v14C_NewQGPage+69↑
                 mov     [esp+18h+var_4], 0FFFFFFFFh
                 push    edx
                 call    dword ptr [eax+4]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0
                 push    esi
                 call    sub_473520
@@ -197409,7 +197437,7 @@ arg_8           = dword ptr  0Ch
                 mov     eax, [esp+18h+arg_4]
                 test    eax, eax
                 jz      short loc_47E986
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 push    0
                 push    0FFFFFFFFh
                 push    0
@@ -197464,7 +197492,7 @@ loc_47E9D4:                             ; CODE XREF: QGGame_v1D8_NewObj+A0↑j
                 call    dword ptr [edx+2Ch]
 
 loc_47E9E3:                             ; CODE XREF: QGGame_v1D8_NewObj+76↑j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0
                 neg     edi
                 mov     eax, [ecx]
@@ -197492,7 +197520,7 @@ QGGame_v1D8_NewObj endp
 ; slot 119 (+0x1DC) Fwd_sys_568054 args=0 heap=- subs=g_sys_568054
 
 QGGame_v1DC_Fwd_sys_568054 proc near    ; DATA XREF: .rdata:0050D8F4↓o
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0
                 push    18B47h
                 mov     eax, [ecx]
@@ -199211,7 +199239,7 @@ loc_47F7EA:                             ; CODE XREF: QGGame_v248_NewQGPage+38↑
                 xor     esi, esi
 
 loc_47F7EC:                             ; CODE XREF: QGGame_v248_NewQGPage+48↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0
                 push    esi
                 mov     [esp+1Ch+var_4], 0FFFFFFFFh
@@ -199264,7 +199292,7 @@ loc_47F85F:                             ; CODE XREF: QGGame_v250_NewQGPage+34↑
                 xor     eax, eax
 
 loc_47F861:                             ; CODE XREF: QGGame_v250_NewQGPage+3D↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    1
                 push    eax
                 mov     [esp+18h+var_4], 0FFFFFFFFh
@@ -199512,7 +199540,7 @@ arg_8           = dword ptr  0Ch
                 mov     edx, [esp+arg_0]
                 push    eax
                 push    ecx
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 push    edx
                 call    sub_4CCE00
                 retn    0Ch
@@ -200749,7 +200777,7 @@ loc_480412:                             ; CODE XREF: sub_480270+134↑j
                 mov     eax, [esp+30h+arg_0]
                 mov     ecx, [edi+78h]
                 mov     [edi+84h], eax
-                mov     edx, g_sys_5684BC
+                mov     edx, g_stateLog
                 cmp     ecx, [edx+1Ch]
                 jnz     loc_48069C
                 mov     eax, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
@@ -201613,7 +201641,7 @@ loc_480C29:                             ; CODE XREF: sub_480AE0+E8↑j
                 mov     ecx, [esi+1Ch]
                 push    eax
                 call    sub_4DF910
-                mov     edx, g_sys_5684BC
+                mov     edx, g_stateLog
                 mov     ecx, [esi+78h]
                 sub     ecx, [edx+1Ch]
                 neg     ecx
@@ -203357,7 +203385,7 @@ operator_delete endp
 
 
 sub_481C40      proc near               ; CODE XREF: sub_43C020+38A↑p
-                                        ; sub_47DC40+473↑p ...
+                                        ; QGGame_SayImpl+473↑p ...
 
 var_3C          = dword ptr -3Ch
 var_38          = dword ptr -38h
@@ -203788,7 +203816,7 @@ arg_0           = byte ptr  4
                 test    edx, edx
                 setnz   al
                 mov     [ecx+4C0h], eax
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_4735F0
                 retn    4
 ; ---------------------------------------------------------------------------
@@ -203796,7 +203824,7 @@ arg_0           = byte ptr  4
 loc_4820A9:                             ; CODE XREF: sub_482080+6↑j
                 cmp     al, 1Bh
                 jnz     short locret_4820B8
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_4735F0
 
 locret_4820B8:                          ; CODE XREF: sub_482080+2B↑j
@@ -203818,7 +203846,7 @@ arg_0           = dword ptr  4
                 cmp     eax, edx
                 jnz     short loc_4820E6
                 mov     dword ptr [ecx+4C0h], 1
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_4735F0
                 retn    4
 ; ---------------------------------------------------------------------------
@@ -203827,7 +203855,7 @@ loc_4820E6:                             ; CODE XREF: sub_4820C0+C↑j
                 cmp     eax, [ecx+4B4h]
                 jnz     short loc_482106
                 mov     dword ptr [ecx+4C0h], 2
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_4735F0
                 retn    4
 ; ---------------------------------------------------------------------------
@@ -203836,7 +203864,7 @@ loc_482106:                             ; CODE XREF: sub_4820C0+2C↑j
                 cmp     eax, [ecx+4B8h]
                 jnz     short locret_482123
                 mov     dword ptr [ecx+4C0h], 3
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_4735F0
 
 locret_482123:                          ; CODE XREF: sub_4820C0+4C↑j
@@ -213112,7 +213140,7 @@ loc_4875FA:                             ; CODE XREF: sub_487530+D9↓j
                 mov     ecx, eax
                 mov     byte ptr [esp+23Ch+var_4], 2
                 call    sub_46DBE0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 mov     byte ptr [esp+238h+var_4], 3
                 mov     edx, [ecx]
@@ -213146,7 +213174,7 @@ loc_48766B:                             ; CODE XREF: sub_487530+14D↓j
                 mov     ecx, eax
                 mov     byte ptr [esp+23Ch+var_4], 5
                 call    sub_46DBE0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 mov     byte ptr [esp+238h+var_4], 6
                 mov     edx, [ecx]
@@ -214260,7 +214288,7 @@ arg_38          = dword ptr  3Ch
                 mov     eax, [esi+100Ch]
                 test    eax, eax
                 jnz     short loc_487FF2
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    offset aNoValidBasisTa ; "No valid basis tables!!\n"
                 mov     eax, [ecx]
                 call    dword ptr [eax+1Ch]
@@ -214272,7 +214300,7 @@ loc_487FF2:                             ; CODE XREF: sub_487FB0+29↑j
                 mov     eax, [esp+19Ch+arg_4]
                 cmp     eax, 0FFFFFFFFh
                 jnz     short loc_488015
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    offset aPathtoStartReg ; "PathTo start region is NOT_A_REGION\n"
                 mov     edx, [ecx]
                 call    dword ptr [edx+1Ch]
@@ -214397,7 +214425,7 @@ loc_4880A2:                             ; CODE XREF: sub_487FB0+D8↑j
                 call    dword ptr [edx]
                 test    al, al
                 jnz     short loc_488176
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    offset aInvalidPathtoS ; "Invalid PathTo, start point not in star"...
                 mov     edx, [ecx]
                 call    dword ptr [edx+1Ch]
@@ -214458,7 +214486,7 @@ loc_48818C:                             ; CODE XREF: sub_487FB0+87↑j
                 call    sub_486E10
                 test    eax, eax
                 jnz     short loc_488216
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    offset aInvalidPathtoE ; "Invalid PathTo, end point not in end re"...
                 mov     edx, [ecx]
                 call    dword ptr [edx+1Ch]
@@ -214519,7 +214547,7 @@ loc_48826B:                             ; CODE XREF: sub_487FB0+2CA↓j
                 mov     ecx, eax
                 mov     byte ptr [esp+1A4h+var_4], 3
                 call    sub_487750
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 mov     byte ptr [esp+1A0h+var_4], 4
                 mov     edx, [ecx]
@@ -214608,7 +214636,7 @@ loc_4883E2:                             ; CODE XREF: sub_487FB0+408↑j
                 call    sub_488430
                 cmp     dword ptr [edi], 1
                 jg      short loc_48840B
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    offset aPathtoComputes ; "PathTo computes to zero move!\n"
                 mov     eax, [ecx]
                 call    dword ptr [eax+1Ch]
@@ -214687,7 +214715,7 @@ loc_488480:                             ; CODE XREF: sub_488430+3A↑j
 loc_488482:                             ; CODE XREF: sub_488430+4E↑j
                 test    al, al
                 jz      short loc_4884D6
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    offset aDuplicateNodes ; "Duplicate  nodes in Path removed!\n"
                 mov     edx, [ecx]
                 call    dword ptr [edx+1Ch]
@@ -215331,7 +215359,7 @@ loc_488B08:                             ; CODE XREF: sub_488500+176↑j
 ; ---------------------------------------------------------------------------
 
 loc_488B1E:                             ; CODE XREF: sub_488500+333↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    offset aMovetoUnoptimi ; "MoveTo unoptimized path length exceeded"...
                 mov     edx, [ecx]
                 call    dword ptr [edx+1Ch]
@@ -216034,7 +216062,7 @@ loc_4890DF:                             ; CODE XREF: sub_488F70+13B↑j
                 fstp    qword ptr [edx+ebx]
                 mov     [ebx+eax*4+0CE4h], ecx
                 mov     [ebx+1008h], eax
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     edx, [ecx]
                 call    dword ptr [edx+1Ch]
 
@@ -217311,7 +217339,7 @@ loc_48A01E:                             ; CODE XREF: sub_489140+1A6↑j
 ; ---------------------------------------------------------------------------
 
 loc_48A037:                             ; CODE XREF: sub_489140+B9E↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    offset aMovetoOptimize ; "MoveTo optimized path length exceeded!"...
                 mov     eax, [ecx]
                 call    dword ptr [eax+1Ch]
@@ -217534,7 +217562,7 @@ loc_48A197:                             ; CODE XREF: sub_48A0A0+DD↑j
                 call    dword ptr [edx]
                 test    al, al
                 jnz     short loc_48A25C
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    offset aInvalidStraigh ; "Invalid StraightPathTo, start point not"...
                 mov     edx, [ecx]
                 call    dword ptr [edx+1Ch]
@@ -218214,7 +218242,7 @@ arg_64          = qword ptr  68h
                 mov     [esp+1Ch+var_4], 1
                 cmp     ecx, 0FFFFFFFFh
                 jnz     short loc_48A833
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    offset aPathtoStartReg ; "PathTo start region is NOT_A_REGION\n"
                 mov     eax, [ecx]
                 call    dword ptr [eax+1Ch]
@@ -218998,7 +219026,7 @@ loc_48B011:                             ; CODE XREF: sub_48AFE0+40↓j
                 mov     ecx, eax
                 mov     byte ptr [esp+110h+var_4], 1
                 call    sub_46DBE0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 mov     byte ptr [esp+10Ch+var_4], 2
                 mov     edx, [ecx]
@@ -219032,7 +219060,7 @@ loc_48B080:                             ; CODE XREF: sub_48AFE0+AF↓j
                 mov     ecx, eax
                 mov     byte ptr [esp+110h+var_4], 4
                 call    sub_46DBE0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 mov     byte ptr [esp+10Ch+var_4], 5
                 mov     edx, [ecx]
@@ -219769,7 +219797,7 @@ loc_48B767:                             ; CODE XREF: sub_48B450+29E↑j
                 mov     ecx, eax
                 mov     byte ptr [esp+734h+var_4], 3
                 call    sub_46DBE0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 mov     byte ptr [esp+730h+var_4], 4
                 mov     edx, [ecx]
@@ -219779,7 +219807,7 @@ loc_48B767:                             ; CODE XREF: sub_48B450+29E↑j
 ; ---------------------------------------------------------------------------
 
 loc_48B7EB:                             ; CODE XREF: sub_48B450+327↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    offset aProjectileSPos ; "Projectile's position is not in its sta"...
                 mov     eax, [ecx]
                 call    dword ptr [eax+1Ch]
@@ -219941,7 +219969,7 @@ loc_48B978:                             ; CODE XREF: sub_48B450+3CE↑j
                 push    edx
                 lea     ecx, [esp+734h+var_574]
                 call    sub_46DBE0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 mov     byte ptr [esp+730h+var_4], 11h
                 mov     edx, [ecx]
@@ -220142,7 +220170,7 @@ loc_48BC39:                             ; CODE XREF: sub_48B450+707↑j
                 mov     ecx, eax
                 mov     byte ptr [esp+734h+var_4], 0Ah
                 call    sub_46DBE0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 mov     byte ptr [esp+730h+var_4], 0Bh
                 mov     edx, [ecx]
@@ -220239,7 +220267,7 @@ loc_48BDB7:                             ; CODE XREF: sub_48B450+7F7↑j
                 mov     ecx, eax
                 mov     byte ptr [esp+734h+var_4], 0Eh
                 call    sub_46DBE0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 mov     byte ptr [esp+730h+var_4], 0Fh
                 mov     edx, [ecx]
@@ -220548,7 +220576,7 @@ loc_48C209:                             ; CODE XREF: sub_48B450+DCB↓j
                 mov     ecx, eax
                 mov     byte ptr [esp+734h+var_4], 16h
                 call    sub_46DBE0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 mov     byte ptr [esp+730h+var_4], 17h
                 mov     edx, [ecx]
@@ -220597,7 +220625,7 @@ loc_48C2E6:                             ; CODE XREF: sub_48B450+EA8↓j
                 push    ecx
                 lea     ecx, [esp+734h+var_524]
                 call    sub_487750
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 mov     byte ptr [esp+730h+var_4], 19h
                 mov     edx, [ecx]
@@ -221006,7 +221034,7 @@ loc_48C7E4:                             ; CODE XREF: sub_48B450+13A6↓j
                 mov     ecx, eax
                 mov     byte ptr [esp+734h+var_4], 1Ch
                 call    sub_46DBE0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 mov     byte ptr [esp+730h+var_4], 1Dh
                 mov     edx, [ecx]
@@ -221085,7 +221113,7 @@ loc_48C90E:                             ; CODE XREF: sub_48B450+14D0↓j
                 push    edx
                 push    eax
                 call    sub_487750
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 mov     byte ptr [esp+730h+var_4], 22h ; '"'
                 mov     edx, [ecx]
@@ -221292,7 +221320,7 @@ loc_48CBF3:                             ; CODE XREF: sub_48B450+17B5↓j
                 test    eax, eax
                 mov     [esp+ecx+72Ch+var_434], al
                 jnz     short loc_48CBF3
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 lea     eax, [esp+72Ch+var_434]
                 push    eax
                 mov     byte ptr [esp+730h+var_4], 28h ; '('
@@ -221901,7 +221929,7 @@ loc_48D385:                             ; CODE XREF: sub_48B450+1F47↓j
                 mov     ecx, eax
                 mov     byte ptr [esp+734h+var_4], 30h ; '0'
                 call    sub_46DBE0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 mov     byte ptr [esp+730h+var_4], 31h ; '1'
                 mov     edx, [ecx]
@@ -222644,7 +222672,7 @@ loc_48DA45:                             ; CODE XREF: sub_48D620+405↑j
                 fstp    st
 
 loc_48DA47:                             ; CODE XREF: sub_48D620+37B↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    offset aInvalidConditi ; "Invalid condition 3!!\n"
                 mov     edx, [ecx]
                 call    dword ptr [edx+1Ch]
@@ -223090,7 +223118,7 @@ loc_48DE27:                             ; CODE XREF: sub_48DC30+18C↑j
 ; ---------------------------------------------------------------------------
 
 loc_48DE3D:                             ; CODE XREF: sub_48DC30+10C↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    offset aInlineofsightI ; "InLineOfSight -- Internal error!\n"
                 mov     eax, [ecx]
                 call    dword ptr [eax+1Ch]
@@ -223098,7 +223126,7 @@ loc_48DE3D:                             ; CODE XREF: sub_48DC30+10C↑j
 ; ---------------------------------------------------------------------------
 
 loc_48DE4F:                             ; CODE XREF: sub_48DC30+D1↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    offset aInlineofsightS ; "InLineOfSight -- start position too far"...
                 mov     edx, [ecx]
                 call    dword ptr [edx+1Ch]
@@ -226334,7 +226362,7 @@ loc_48FF25:                             ; CODE XREF: sub_48F7F0+645↑j
                 mov     ecx, eax
                 mov     byte ptr [esp+4D4h+var_4], 0Eh
                 call    sub_46DBE0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 mov     byte ptr [esp+4D0h+var_4], 0Fh
                 mov     edx, [ecx]
@@ -227037,7 +227065,7 @@ loc_49098C:                             ; CODE XREF: sub_48F7F0+11AE↓j
                 mov     ecx, eax
                 mov     byte ptr [esp+4D4h+var_4], 28h ; '('
                 call    sub_46DBE0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 mov     byte ptr [esp+4D0h+var_4], 29h ; ')'
                 mov     edx, [ecx]
@@ -227198,7 +227226,7 @@ loc_490B95:                             ; CODE XREF: sub_48F7F0+13B7↓j
                 mov     ecx, eax
                 mov     byte ptr [esp+4D4h+var_4], 1Fh
                 call    sub_46DBE0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 mov     byte ptr [esp+4D0h+var_4], 20h ; ' '
                 mov     edx, [ecx]
@@ -227802,7 +227830,7 @@ loc_491180:                             ; CODE XREF: sub_490E00+37C↑j
                 mov     ecx, eax
                 mov     byte ptr [esp+294h+var_4], 7
                 call    sub_46DBE0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 mov     byte ptr [esp+290h+var_4], 8
                 mov     edx, [ecx]
@@ -227888,7 +227916,7 @@ loc_49131C:                             ; CODE XREF: sub_490E00+52E↓j
                 mov     byte ptr [esp+28Ch+var_4], 12h
 
 loc_4913B1:                             ; CODE XREF: sub_490E00+514↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 mov     edx, [ecx]
                 call    dword ptr [edx+1Ch]
@@ -228425,7 +228453,7 @@ loc_491992:                             ; CODE XREF: sub_491460+524↑j
                 mov     ecx, eax
                 mov     byte ptr [esp+32Ch+var_4], 0Dh
                 call    sub_46DBE0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 mov     byte ptr [esp+328h+var_4], 0Eh
                 mov     edx, [ecx]
@@ -228473,7 +228501,7 @@ loc_491A64:                             ; CODE XREF: sub_491460+545↑j
                 mov     ecx, eax
                 mov     byte ptr [esp+32Ch+var_4], 11h
                 call    sub_46DBE0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 mov     byte ptr [esp+328h+var_4], 12h
                 mov     edx, [ecx]
@@ -228523,7 +228551,7 @@ loc_491B1D:                             ; CODE XREF: sub_491460+53D↑j
                 mov     ecx, eax
                 mov     byte ptr [esp+32Ch+var_4], 15h
                 call    sub_46DBE0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 mov     byte ptr [esp+328h+var_4], 16h
                 mov     edx, [ecx]
@@ -228577,7 +228605,7 @@ loc_491BEC:                             ; CODE XREF: sub_491460+796↓j
                 mov     ecx, eax
                 mov     byte ptr [esp+32Ch+var_4], 19h
                 call    sub_46DBE0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 mov     byte ptr [esp+328h+var_4], 1Ah
                 mov     edx, [ecx]
@@ -229213,7 +229241,7 @@ loc_492404:                             ; CODE XREF: sub_491460+FAE↓j
                 mov     ecx, eax
                 mov     byte ptr [esp+32Ch+var_4], 27h ; '''
                 call    sub_46DBE0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 mov     byte ptr [esp+328h+var_4], 28h ; '('
                 mov     edx, [ecx]
@@ -229316,7 +229344,7 @@ loc_49255B:                             ; CODE XREF: sub_491460+110D↓j
                 mov     byte ptr [esp+324h+var_4], 32h ; '2'
 
 loc_4925F3:                             ; CODE XREF: sub_491460+10F3↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 mov     edx, [ecx]
                 call    dword ptr [edx+1Ch]
@@ -230658,7 +230686,7 @@ arg_20          = byte ptr  24h
                 mov     ecx, [esp+2Ch+arg_0]
                 cmp     ecx, 0FFFFFFFFh
                 jnz     short loc_49334A
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    offset aPathexistsStar ; "PathExists start region is NOT_A_REGION"...
                 mov     eax, [ecx]
                 call    dword ptr [eax+1Ch]
@@ -230889,7 +230917,7 @@ loc_493538:                             ; CODE XREF: sub_493300+253↓j
 ; ---------------------------------------------------------------------------
 
 loc_493557:                             ; CODE XREF: sub_493300+248↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    offset aMovetoWillGene ; "MoveTo will generate-->unoptimized path"...
                 mov     edx, [ecx]
                 call    dword ptr [edx+1Ch]
@@ -231949,7 +231977,7 @@ loc_493F07:                             ; CODE XREF: sub_493E90+6A↑j
                 xor     eax, eax
 
 loc_493F09:                             ; CODE XREF: sub_493E90+75↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    1
                 push    eax
                 mov     [esp+18h+var_4], 0FFFFFFFFh
@@ -232323,7 +232351,7 @@ loc_4942E8:                             ; CODE XREF: sub_4941E0+F5↑j
                 xor     eax, eax
 
 loc_4942EA:                             ; CODE XREF: sub_4941E0+106↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    1
                 push    eax
                 mov     [esp+4Ch+var_4], 0FFFFFFFFh
@@ -232453,7 +232481,7 @@ loc_494454:                             ; CODE XREF: sub_494320+11D↑j
                 xor     eax, eax
 
 loc_494456:                             ; CODE XREF: sub_494320+132↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    1
                 push    eax
                 mov     [esp+50h+var_4], 0FFFFFFFFh
@@ -232474,7 +232502,7 @@ loc_49447E:                             ; CODE XREF: sub_494320+27↑j
                 call    dword ptr [edx+10h]
 
 loc_494487:                             ; CODE XREF: sub_494320+EE↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    edi
                 call    sub_4CE790
                 mov     ecx, [esp+48h+var_C]
@@ -232696,7 +232724,7 @@ loc_4945FC:                             ; CODE XREF: sub_494590+76↓j
                 test    eax, eax
                 mov     [ecx], al
                 jnz     short loc_4945FC
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    1
                 push    eax
                 push    eax
@@ -232734,7 +232762,7 @@ loc_49463E:                             ; CODE XREF: sub_494590+B8↓j
                 mov     [esp+70h+var_58], 3FF00000h
                 mov     [esp+70h+var_54], eax
                 mov     dword ptr [esp+70h+var_50], 3FF00000h
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 lea     edx, [esp+70h+var_64]
                 push    edx
                 lea     edx, [esp+74h+var_4C]
@@ -232907,7 +232935,7 @@ loc_494795:                             ; CODE XREF: sub_494700+6C↑j
                 mov     dword ptr [esp+54h+var_18], 3FF00000h
                 mov     [esp+54h+var_14], 0
                 mov     [esp+54h+var_10], 0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 lea     edx, [esp+54h+var_24]
                 push    edx
                 push    offset aConnectionLost ; "Connection lost."
@@ -233010,7 +233038,7 @@ loc_4948EB:                             ; CODE XREF: sub_494700+1E0↑j
                 xor     eax, eax
 
 loc_4948ED:                             ; CODE XREF: sub_494700+1E9↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    1
                 push    eax
                 mov     [esp+5Ch+var_4], edi
@@ -233617,9 +233645,9 @@ loc_494E06:                             ; CODE XREF: sub_494C90+7F↑j
                 jz      loc_495FAC
                 mov     ecx, [esi+58h]
                 push    ecx
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_473650
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0
                 call    sub_4CEBF0
                 jmp     loc_495FAC
@@ -233665,7 +233693,7 @@ loc_494EA1:                             ; CODE XREF: sub_494C90+1D7↑j
 
 loc_494EA3:                             ; CODE XREF: sub_494C90+1E5↑j
                                         ; sub_494C90+20F↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    1
                 push    eax
                 mov     [esp+350h+var_4], 0FFFFFFFFh
@@ -234013,7 +234041,7 @@ loc_4951F3:                             ; CODE XREF: sub_494C90+7F↑j
                 add     ebp, 18A24h
                 test    ax, ax
                 jnz     loc_49538F
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 push    1
                 push    0
                 push    0
@@ -234034,7 +234062,7 @@ loc_49529A:                             ; CODE XREF: sub_494C90+614↓j
                 test    eax, eax
                 mov     [ecx], al
                 jnz     short loc_49529A
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    1
                 push    1
                 push    ebp
@@ -234086,7 +234114,7 @@ loc_4952F3:                             ; CODE XREF: sub_494C90+66D↓j
                 lea     ecx, [esp+350h+var_20C]
                 mov     byte ptr [esp+350h+var_4], 3
                 call    sub_49C180
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 lea     esi, [esp+348h+var_2B4]
                 push    esi
                 push    eax
@@ -234103,11 +234131,11 @@ loc_4952F3:                             ; CODE XREF: sub_494C90+66D↓j
 
 loc_49538F:                             ; CODE XREF: sub_494C90+5D8↑j
                 mov     ecx, g_game
-                mov     eax, g_sys_568054
+                mov     eax, g_inventory
                 mov     edx, [ecx]
                 mov     esi, [eax+2Ch]
                 call    dword ptr [edx+120h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     ebx, [esi]
                 mov     edi, eax
                 push    1
@@ -234139,7 +234167,7 @@ loc_49538F:                             ; CODE XREF: sub_494C90+5D8↑j
                 mov     [esp+358h+var_300], 3FF00000h
                 mov     [esp+358h+var_2FC], 0
                 mov     [esp+358h+var_2F8], 3FF00000h
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 lea     eax, [esp+358h+var_30C]
                 push    eax
                 lea     eax, [esp+35Ch+var_21C]
@@ -234215,7 +234243,7 @@ loc_4954E4:                             ; CODE XREF: sub_494C90+7C2↑j
 
 loc_4954E8:                             ; CODE XREF: sub_494C90+6FA↑j
                                         ; sub_494C90+847↑j ...
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     edx, [edi+70h]
                 push    0
                 push    edx
@@ -235678,7 +235706,7 @@ sub_496330      endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; Post(objectId, cmd, size, data*) on g_stateLog (g_sys_5684BC): allocates a record {short room(g_app+0xBC)->+8; short obj; short cmd; short len; data[]} and queues it
+; Post(objectId, cmd, size, data*) on g_stateLog (g_stateLog): allocates a record {short room(g_app+0xBC)->+8; short obj; short cmd; short len; data[]} and queues it
 
 QGStateLog_Post proc near               ; CODE XREF: sub_420730+31↑p
                                         ; sub_420770+1B↑p ...
@@ -235801,7 +235829,7 @@ loc_49647C:                             ; CODE XREF: sub_496440+46↓j
 ; ---------------------------------------------------------------------------
 
 loc_496492:                             ; CODE XREF: sub_496440+2F↑j
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 push    1
                 push    0
                 push    0
@@ -235898,7 +235926,7 @@ loc_496571:                             ; CODE XREF: sub_496440+12D↑j
                 mov     ecx, eax
                 mov     byte ptr [esp+0E8h+var_4], 1
                 call    dword ptr [edx+2Ch]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 lea     edx, [esp+0E8h+var_E8]
                 push    edx
                 lea     edx, [esp+0ECh+var_CC]
@@ -236202,7 +236230,7 @@ sub_496740      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_496810      proc near               ; CODE XREF: sub_4C3AF0+1E↓p
+sub_496810      proc near               ; CODE XREF: QGHeroChar_UseSkillAndLog+1E↓p
 
 var_8           = byte ptr -8
 var_4           = word ptr -4
@@ -236336,7 +236364,7 @@ loc_4968D1:                             ; CODE XREF: sub_496850+7D↑j
                 mov     edi, eax
 
 loc_496967:                             ; CODE XREF: sub_496850+105↑j
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 mov     ebp, [edi]
                 push    0
                 push    0
@@ -236355,7 +236383,7 @@ loc_496967:                             ; CODE XREF: sub_496850+105↑j
                 push    0
                 mov     ecx, edi
                 call    dword ptr [ebp+48h]
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 push    180h
                 push    offset g_heap_QGElement
                 mov     edi, [edx+0C68h]
@@ -237605,12 +237633,12 @@ arg_0           = dword ptr  4
                 push    eax
                 mov     ecx, [eax]
                 call    dword ptr [ecx+8]
-                mov     edx, g_sys_5684BC
+                mov     edx, g_stateLog
                 mov     eax, [edx+4]
                 push    eax
                 mov     ecx, [eax]
                 call    dword ptr [ecx+8]
-                mov     edx, g_sys_5684BC
+                mov     edx, g_stateLog
                 add     edx, 4
                 push    edx             ; ppv
                 push    offset riid     ; riid
@@ -237779,7 +237807,7 @@ loc_497AE0:                             ; CODE XREF: sub_4978B0+157↑j
 
 loc_497AE8:                             ; CODE XREF: sub_4978B0+14C↑j
                                         ; sub_4978B0+22E↑j
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 push    ebp
                 push    ebx
                 mov     eax, [eax+4]
@@ -237822,7 +237850,7 @@ loc_497B2E:                             ; CODE XREF: sub_4978B0+26F↑j
                 mov     [esp+94h+var_40], ecx
                 mov     ecx, ds:dword_50E084
                 mov     [esp+94h+var_3C], eax
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 add     edx, 0B0h
                 mov     [esp+94h+var_5C], 50h ; 'P'
                 mov     [esp+94h+var_58], 40h ; '@'
@@ -237835,7 +237863,7 @@ loc_497B2E:                             ; CODE XREF: sub_4978B0+26F↑j
                 push    eax
                 call    dword ptr [ecx+60h]
                 xor     eax, eax
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 mov     [esp+90h+var_6C], eax
                 mov     [esp+90h+var_6C], 10h
                 mov     [esp+90h+var_68], eax
@@ -237857,23 +237885,23 @@ loc_497B2E:                             ; CODE XREF: sub_4978B0+26F↑j
                 push    ecx
                 push    eax
                 call    dword ptr [edx+18h]
-                mov     edx, g_sys_5684BC
+                mov     edx, g_stateLog
                 mov     eax, [esp+90h+var_74]
                 mov     edi, 1
                 push    84h
                 mov     [edx+1Ch], eax
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 push    offset g_heap_QGPage
                 mov     [ecx+20h], edi
                 mov     edx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     ecx, [esp+98h+var_74]
                 mov     eax, [edx+144h]
                 mov     [eax+4D8h], ecx
-                mov     edx, g_sys_5684BC
+                mov     edx, g_stateLog
                 mov     [edx+8], edi
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 mov     [eax+0Ch], ebp
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 mov     [ecx+40h], edi
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
                 add     esp, 8
@@ -237890,12 +237918,12 @@ loc_497C58:                             ; CODE XREF: sub_4978B0+39D↑j
                 xor     eax, eax
 
 loc_497C5A:                             ; CODE XREF: sub_4978B0+3A6↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    edi
                 push    eax
                 mov     [esp+98h+var_4], 0FFFFFFFFh
                 call    sub_473520
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    esi
                 call    sub_473650
                 jmp     loc_49804B
@@ -237904,7 +237932,7 @@ loc_497C5A:                             ; CODE XREF: sub_4978B0+3A6↑j
 loc_497C83:                             ; CODE XREF: sub_4978B0+28↑j
                 cmp     eax, [esi+44h]
                 jnz     short loc_497CDB
-                mov     edx, g_sys_5684BC
+                mov     edx, g_stateLog
                 push    1
                 push    1F4h
                 push    0
@@ -237912,15 +237940,15 @@ loc_497C83:                             ; CODE XREF: sub_4978B0+28↑j
                 push    0
                 mov     ecx, [eax+1Ch]
                 mov     byte ptr [ecx+4Ah], 0
-                mov     edx, g_sys_5684BC
+                mov     edx, g_stateLog
                 mov     ecx, [edx+5Ch]
                 mov     eax, [ecx]
                 call    dword ptr [eax+48h]
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 mov     dword ptr [ecx+5Ch], 0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_4735F0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0
                 call    sub_4CE790
                 jmp     loc_49804B
@@ -238125,12 +238153,12 @@ loc_497E16:                             ; CODE XREF: sub_4978B0+4CC↑j
                 mov     edx, [eax]
                 push    eax
                 call    dword ptr [edx]
-                mov     edx, g_sys_5684BC
+                mov     edx, g_stateLog
                 mov     eax, [edx+4]
                 push    eax
                 mov     ecx, [eax]
                 call    dword ptr [ecx+8]
-                mov     edx, g_sys_5684BC
+                mov     edx, g_stateLog
                 add     edx, 4
                 push    edx             ; ppv
                 push    offset riid     ; riid
@@ -238176,7 +238204,7 @@ loc_497E16:                             ; CODE XREF: sub_4978B0+4CC↑j
                 push    edi
                 push    eax
                 call    dword ptr [ecx+38h]
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 push    0
                 push    ebx
                 mov     eax, [eax+4]
@@ -238188,7 +238216,7 @@ loc_497E16:                             ; CODE XREF: sub_4978B0+4CC↑j
                 add     esp, 4
                 push    edi
                 call    operator_delete ; Frees ptr-0x20 via Heap_Free
-                mov     edx, g_sys_5684BC
+                mov     edx, g_stateLog
                 add     esp, 4
                 mov     eax, [edx+4]
                 lea     edx, [esp+90h+var_80]
@@ -238201,7 +238229,7 @@ loc_497E16:                             ; CODE XREF: sub_4978B0+4CC↑j
                 mov     eax, [esp+90h+var_80]
                 push    eax
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 mov     edi, eax
                 add     esp, 4
                 mov     eax, [ecx+4]
@@ -238754,7 +238782,7 @@ loc_4983E4:                             ; CODE XREF: sub_498350+90↑j
                 mov     edi, eax
 
 loc_49847A:                             ; CODE XREF: sub_498350+118↑j
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 mov     ebp, [edi]
                 push    0
                 push    0
@@ -238773,7 +238801,7 @@ loc_49847A:                             ; CODE XREF: sub_498350+118↑j
                 push    0
                 mov     ecx, edi
                 call    dword ptr [ebp+48h]
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 push    180h
                 push    offset g_heap_QGElement
                 mov     edi, [edx+0C68h]
@@ -240203,7 +240231,7 @@ loc_49950E:                             ; CODE XREF: sub_4994C0+46↑j
 ; ---------------------------------------------------------------------------
 
 loc_499518:                             ; CODE XREF: sub_4994C0+32↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    180h
                 push    offset g_heap_QGElement
                 mov     edi, [ecx+0C68h]
@@ -240271,12 +240299,12 @@ loc_4995D8:                             ; CODE XREF: sub_4994C0+113↑j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     eax, [ecx]
                 call    dword ptr [eax+4]
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 mov     eax, [ecx+4]
                 push    eax
                 mov     edx, [eax]
                 call    dword ptr [edx+8]
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 add     eax, 4
                 push    eax             ; ppv
                 push    offset riid     ; riid
@@ -240517,7 +240545,7 @@ loc_4998D9:                             ; CODE XREF: sub_4994C0+2FA↑j
 
 loc_4998E1:                             ; CODE XREF: sub_4994C0+25F↑j
                                         ; sub_4994C0+2ED↑j ...
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 push    0
                 push    edi
                 mov     eax, [eax+4]
@@ -240544,7 +240572,7 @@ loc_4998E1:                             ; CODE XREF: sub_4994C0+25F↑j
                 mov     [esp+0D4h+var_44], eax
                 mov     eax, ds:dword_50E084
                 mov     [esp+0D4h+var_40], ecx
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 mov     [esp+0D4h+var_5C], 50h ; 'P'
                 mov     [esp+0D4h+var_3C], edx
                 mov     [esp+0D4h+var_38], eax
@@ -241016,7 +241044,7 @@ arg_0           = dword ptr  4
                 push    0FFFFFFFFh
                 push    offset SEH_499E70
                 push    eax
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     large fs:0, esp
                 sub     esp, 6Ch
                 push    ebx
@@ -241060,7 +241088,7 @@ loc_499EDC:                             ; CODE XREF: sub_499E70+61↑j
                 mov     [esp+88h+var_48], eax
 
 loc_499EFA:                             ; CODE XREF: sub_499E70+6A↑j
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 mov     ebx, 1
                 push    ebx
                 mov     eax, [ecx+4]
@@ -241079,7 +241107,7 @@ loc_499EFA:                             ; CODE XREF: sub_499E70+6A↑j
                 mov     [esp+8Ch+var_64], eax
                 mov     [esp+8Ch+var_60], edx
                 mov     [esp+8Ch+var_60], eax
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 push    edi
                 push    edi
                 lea     edx, [esp+94h+var_6C]
@@ -241092,32 +241120,32 @@ loc_499EFA:                             ; CODE XREF: sub_499E70+6A↑j
                 push    edx
                 push    eax
                 call    dword ptr [ecx+18h]
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 mov     ecx, [esp+88h+arg_0]
                 push    10h
                 push    edi
                 mov     [eax+1Ch], ecx
-                mov     edx, g_sys_5684BC
+                mov     edx, g_stateLog
                 push    offset sub_499440
                 mov     [edx+20h], ebx
                 mov     eax, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     edx, [esp+94h+arg_0]
                 mov     ecx, [eax+144h]
                 mov     [ecx+4D8h], edx
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 lea     edx, [esp+94h+var_54]
                 mov     eax, [eax+4]
                 push    edx
                 push    eax
                 mov     ecx, [eax]
                 call    dword ptr [ecx+30h]
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 push    80h
                 push    offset g_heap_QGPage
                 mov     [eax+8], ebx
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 mov     [ecx+0Ch], edi
-                mov     edx, g_sys_5684BC
+                mov     edx, g_stateLog
                 mov     [edx+40h], edi
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
                 add     esp, 8
@@ -241134,12 +241162,12 @@ loc_499FED:                             ; CODE XREF: sub_499E70+172↑j
                 xor     eax, eax
 
 loc_499FEF:                             ; CODE XREF: sub_499E70+17B↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    ebx
                 push    eax
                 mov     [esp+90h+var_4], 0FFFFFFFFh
                 call    sub_473520
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    esi
                 call    sub_473650
                 jmp     loc_49A585
@@ -241148,7 +241176,7 @@ loc_499FEF:                             ; CODE XREF: sub_499E70+17B↑j
 loc_49A018:                             ; CODE XREF: sub_499E70+33↑j
                 cmp     ebp, [esi+44h]
                 jnz     short loc_49A06D
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 push    1
                 push    1F4h
                 push    0
@@ -241156,15 +241184,15 @@ loc_49A018:                             ; CODE XREF: sub_499E70+33↑j
                 push    0
                 mov     edx, [ecx+1Ch]
                 mov     byte ptr [edx+4Ah], 0
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 mov     ecx, [eax+5Ch]
                 mov     edx, [ecx]
                 call    dword ptr [edx+48h]
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 mov     dword ptr [eax+5Ch], 0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_4735F0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0
                 call    sub_4CE790
                 jmp     loc_49A585
@@ -241523,12 +241551,12 @@ loc_49A31E:                             ; CODE XREF: sub_499E70+4B8↓j
                 mov     ecx, esi
                 push    eax
                 call    ebx
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 mov     eax, [ecx+4]
                 push    eax
                 mov     edx, [eax]
                 call    dword ptr [edx+8]
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 add     eax, 4
                 push    eax             ; ppv
                 push    offset riid     ; riid
@@ -241589,7 +241617,7 @@ loc_49A31E:                             ; CODE XREF: sub_499E70+4B8↓j
                 push    edi
                 push    eax
                 call    dword ptr [ecx+38h]
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 push    0
                 push    ebp
                 mov     eax, [eax+4]
@@ -241601,7 +241629,7 @@ loc_49A31E:                             ; CODE XREF: sub_499E70+4B8↓j
                 add     esp, 4
                 push    edi
                 call    operator_delete ; Frees ptr-0x20 via Heap_Free
-                mov     edx, g_sys_5684BC
+                mov     edx, g_stateLog
                 add     esp, 4
                 mov     eax, [edx+4]
                 lea     edx, [esp+88h+arg_0]
@@ -241614,7 +241642,7 @@ loc_49A31E:                             ; CODE XREF: sub_499E70+4B8↓j
                 mov     eax, [esp+88h+arg_0]
                 push    eax
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 mov     edi, eax
                 add     esp, 4
                 mov     eax, [ecx+4]
@@ -241794,11 +241822,11 @@ var_4           = dword ptr -4
                 call    sub_4672E0
                 mov     dword ptr [esi], offset off_50E158
                 mov     dword ptr [esi+10h], offset off_50E150
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 push    28h ; '('
                 mov     [esp+54h+var_4], edi
                 mov     dword ptr [eax+44h], 1
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 mov     [ecx+58h], esi
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -241813,7 +241841,7 @@ var_4           = dword ptr -4
                 mov     edi, eax
 
 loc_49A61C:                             ; CODE XREF: sub_49A5A0+6A↑j
-                mov     edx, g_sys_5684BC
+                mov     edx, g_stateLog
                 mov     ebp, [edi]
                 push    0
                 push    0
@@ -241858,7 +241886,7 @@ loc_49A685:                             ; CODE XREF: sub_49A5A0+E1↑j
                 mov     [esi+30h], eax
                 mov     dword ptr [esi+34h], 280h
                 mov     dword ptr [esi+38h], 1E0h
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 push    180h
                 push    offset g_heap_QGElement
                 mov     byte ptr [esp+58h+var_4], 0
@@ -242246,23 +242274,23 @@ var_4           = dword ptr -4
                 mov     [esp+18h+var_10], esi
                 mov     dword ptr [esi], offset off_50E158
                 mov     dword ptr [esi+10h], offset off_50E150
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 xor     ebx, ebx
                 push    1
                 push    1F4h
                 mov     [eax+44h], ebx
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 push    ebx
                 push    ebx
                 mov     edx, [ecx+5Ch]
                 mov     [esp+28h+var_4], ebx
                 mov     eax, [edx+1Ch]
                 mov     [eax+4Ah], bl
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 mov     ecx, [ecx+5Ch]
                 mov     edx, [ecx]
                 call    dword ptr [edx+48h]
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 mov     ecx, esi
                 mov     [esp+18h+var_4], 0FFFFFFFFh
                 mov     [eax+5Ch], ebx
@@ -242720,7 +242748,7 @@ loc_49B001:                             ; CODE XREF: sub_49AFD0+12↑j
                 add     esi, 10h
                 dec     ebx
                 jnz     short loc_49AFDD
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 mov     eax, [ecx+2Ch]
                 test    eax, eax
                 jz      short loc_49B033
@@ -242830,13 +242858,13 @@ arg_0           = dword ptr  4
                 mov     esi, ecx
                 cmp     eax, [esi+40h]
                 jnz     short loc_49B0F1
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    esi
                 call    sub_473650
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0
                 call    sub_4CEBF0
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 lea     eax, [esp+4+arg_0]
                 push    4
                 push    eax
@@ -242851,10 +242879,10 @@ arg_0           = dword ptr  4
 loc_49B0F1:                             ; CODE XREF: sub_49B0B0+A↑j
                 cmp     eax, [esi+44h]
                 jnz     short loc_49B111
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    esi
                 call    sub_473650
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 call    sub_494320
                 pop     esi
                 retn    4
@@ -242867,7 +242895,7 @@ loc_49B111:                             ; CODE XREF: sub_49B0B0+44↑j
                 push    0
                 add     ecx, 0B0h
                 push    ecx
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 call    sub_4965B0
                 mov     ecx, [esi+4Ch]
                 push    offset dword_5630F8
@@ -242925,12 +242953,12 @@ var_4           = dword ptr -4
                 call    sub_4672E0
                 mov     dword ptr [esi], offset off_50E180
                 mov     dword ptr [esi+10h], offset off_50E17C
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 push    58h ; 'X'
                 push    offset g_heap_QGGraphic
                 mov     [esp+58h+var_4], ebx
                 mov     dword ptr [eax+48h], 1
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 mov     [ecx+58h], esi
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
                 add     esp, 8
@@ -242955,7 +242983,7 @@ loc_49B1D2:                             ; CODE XREF: sub_49B150+7E↑j
                 mov     [esi+30h], ebx
                 mov     dword ptr [esi+34h], 280h
                 mov     dword ptr [esi+38h], 1E0h
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 push    180h
                 push    offset g_heap_QGElement
                 mov     ebp, [edx+0C68h]
@@ -243306,23 +243334,23 @@ var_4           = dword ptr -4
                 mov     [esp+18h+var_10], esi
                 mov     dword ptr [esi], offset off_50E180
                 mov     dword ptr [esi+10h], offset off_50E17C
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 xor     ebx, ebx
                 push    1
                 push    1F4h
                 mov     [eax+48h], ebx
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 push    ebx
                 push    ebx
                 mov     edx, [ecx+5Ch]
                 mov     [esp+28h+var_4], ebx
                 mov     eax, [edx+1Ch]
                 mov     [eax+4Ah], bl
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 mov     ecx, [ecx+5Ch]
                 mov     edx, [ecx]
                 call    dword ptr [edx+48h]
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 mov     ecx, esi
                 mov     [esp+18h+var_4], 0FFFFFFFFh
                 mov     [eax+5Ch], ebx
@@ -243847,10 +243875,10 @@ arg_0           = dword ptr  4
                 mov     esi, ecx
                 cmp     eax, [esi+40h]
                 jnz     short loc_49BB87
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    esi
                 call    sub_473650
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 call    sub_494320
                 pop     esi
                 retn    4
@@ -243860,7 +243888,7 @@ loc_49BB87:                             ; CODE XREF: sub_49BB60+A↑j
                 cmp     eax, [esi+44h]
                 jnz     short loc_49BBB6
                 mov     eax, [esi+48h]
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 add     eax, 0B0h
                 push    0
                 push    eax
@@ -243919,7 +243947,7 @@ var_4           = dword ptr -4
                 call    sub_4672E0
                 mov     dword ptr [esi], offset off_50E1A8
                 mov     dword ptr [esi+10h], offset off_50E1A4
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 push    58h ; 'X'
                 push    offset g_heap_QGGraphic
                 mov     [esp+58h+var_4], ebx
@@ -244131,7 +244159,7 @@ sub_49BE20      proc near               ; CODE XREF: sub_4D2B50+36↓p
                 mov     dword ptr [eax+8], 0
                 mov     dword ptr [eax+0Ch], 0
                 mov     dword ptr [eax], offset off_50E1D0
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 add     ecx, 34h ; '4'
                 mov     edx, [ecx+8]
                 test    edx, edx
@@ -244262,7 +244290,7 @@ arg_0           = dword ptr  4
                 call    sub_4672E0
                 mov     dword ptr [esi], offset off_50E1F8
                 mov     dword ptr [esi+10h], offset off_50E1F0
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 push    58h ; 'X'
                 push    offset g_heap_QGGraphic
                 mov     [esp+58h+var_4], ebx
@@ -244473,9 +244501,9 @@ arg_0           = dword ptr  4
                 cmp     eax, edx
                 jnz     short locret_49C176
                 push    ecx
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_473650
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 mov     edx, [ecx+1Ch]
                 push    edx
                 call    sub_4946D0
@@ -245601,7 +245629,7 @@ loc_49CB23:                             ; CODE XREF: sub_49C550+5E2↓j
 ;   try {
                 mov     byte ptr [ebp+var_4], 18h
                 call    sub_46DBE0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
 ;   } // starts at 49CB42
 ;   try {
@@ -247947,7 +247975,7 @@ var_4           = dword ptr -4
                 push    ebp
                 push    esi
                 mov     esi, ecx
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 xor     ebx, ebx
                 xor     eax, eax
                 push    edi
@@ -248336,7 +248364,7 @@ loc_49E6AF:                             ; CODE XREF: sub_49E250+448↑j
                 xor     ebx, ebx
 
 loc_49E6BD:                             ; CODE XREF: sub_49E250+3FF↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_473710
                 test    eax, eax
                 jz      short loc_49E6E7
@@ -248422,7 +248450,7 @@ loc_49E77D:                             ; CODE XREF: sub_49E250+519↑j
                 jnz     short loc_49E758
 
 loc_49E781:                             ; CODE XREF: sub_49E250+506↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_473710
                 mov     edi, eax
                 neg     edi
@@ -249736,7 +249764,7 @@ loc_49F37C:                             ; CODE XREF: QGRoom_dtor+BE↑j
 loc_49F381:                             ; CODE XREF: QGRoom_dtor+CA↑j
                 test    ecx, ecx
                 jz      short loc_49F39B
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 push    edx
                 mov     eax, [ecx]
                 call    dword ptr [eax]
@@ -250402,18 +250430,18 @@ arg_8           = dword ptr  0Ch
                 push    esi
                 push    edi
                 mov     edi, ecx
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     eax, [ecx]
                 call    dword ptr [eax+20h]
                 mov     ecx, [edi+2Ch]
                 push    ecx             ; hCursor
                 call    ds:SetCursor
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 push    0
                 mov     dword ptr [edx+78h], 1
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_471FB0
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 call    sub_475040
                 mov     eax, [esp+30h+arg_8]
                 test    eax, eax
@@ -250447,7 +250475,7 @@ loc_49F8F7:                             ; CODE XREF: QGRoom_Create+83↑j
                 mov     ebp, [edx]
                 cmp     ebp, 104h
                 jnz     short loc_49F938
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 mov     ebp, [eax+24h]
                 add     ebp, 104h
 
@@ -250474,7 +250502,7 @@ loc_49F938:                             ; CODE XREF: QGRoom_Create+B8↑j
                 lea     eax, [esi+0Ch]
                 push    eax
                 call    dword ptr [edx+10h]
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 push    ebx
                 push    esi
                 push    1
@@ -265520,7 +265548,7 @@ sub_4AAF00      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4AB280      proc near               ; CODE XREF: QGHero_ctor+31↓p
+sub_4AB280      proc near               ; CODE XREF: QGPlayer_ctor+31↓p
                                         ; sub_4B07A0+E↓p
 
 var_10          = dword ptr -10h
@@ -265589,7 +265617,7 @@ arg_C           = dword ptr  10h
                 mov     [esi+4ECh], ebx
                 mov     [esi+4F0h], ebx
                 mov     [esi+55Ch], ebx
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 add     eax, 28h ; '('
                 mov     ecx, [eax+8]
                 cmp     ecx, ebx
@@ -267940,7 +267968,7 @@ loc_4AD02E:                             ; CODE XREF: sub_4ACFE0+34↑j
                 push    4
                 push    100h
                 push    ecx
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 call    QGStateLog_Post
 
 loc_4AD05B:                             ; CODE XREF: sub_4ACFE0+38↑j
@@ -267973,7 +268001,7 @@ var_4           = dword ptr -4
                 push    4
                 push    100h
                 push    ecx
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 call    QGStateLog_Post
 
 loc_4AD092:                             ; CODE XREF: sub_4AD060+B↑j
@@ -271430,9 +271458,9 @@ sub_4AFA10      endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; (?) constructor of the 0x5B0 byte object stored at g_app+0x144 (base sub_4AB280); +0x58C/+0x590 are input-lock counters. Probably the player/hero
+; QGPlayer: 0x5B0 bytes at g_app+0x144 (base sub_4AB280). +0x10 secondary vtable QGPlayer_sub_vtbl (slot +0xD8 returns [this+0x578+0x10] = the QGHeroChar), +0x58C/+0x590 input-lock counters, hero name copied to +0xC0, +0x588 QGHeroChar*
 
-QGHero_ctor     proc near               ; CODE XREF: sub_4305C0+90E↑p
+QGPlayer_ctor   proc near               ; CODE XREF: sub_4305C0+90E↑p
                                         ; sub_4616F0+E9↑p
 
 var_10          = dword ptr -10h
@@ -271467,8 +271495,8 @@ arg_8           = dword ptr  0Ch
                 lea     edi, [esi+10h]
                 push    448h
                 mov     [esp+1Ch+var_4], 0
-                mov     dword ptr [esi], offset off_50EAE0
-                mov     dword ptr [edi], offset off_50E9D0
+                mov     dword ptr [esi], offset QGPlayer_vtbl
+                mov     dword ptr [edi], offset QGPlayer_sub_vtbl
                 mov     dword ptr [esi+0B0h], offset off_50E9C8
                 mov     dword ptr [esi+0BCh], offset off_50E9C0
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
@@ -271483,14 +271511,14 @@ arg_8           = dword ptr  0Ch
                 sbb     edx, edx
                 and     edx, edi
                 push    edx
-                call    sub_4C2D90
+                call    QGHeroChar_ctor
                 jmp     short loc_4AFABF
 ; ---------------------------------------------------------------------------
 
-loc_4AFABD:                             ; CODE XREF: QGHero_ctor+79↑j
+loc_4AFABD:                             ; CODE XREF: QGPlayer_ctor+79↑j
                 xor     eax, eax
 
-loc_4AFABF:                             ; CODE XREF: QGHero_ctor+8B↑j
+loc_4AFABF:                             ; CODE XREF: QGPlayer_ctor+8B↑j
                 mov     ecx, [esp+18h+var_C]
                 mov     [esi+588h], eax
                 mov     dword ptr [esi+284h], 3
@@ -271502,27 +271530,29 @@ loc_4AFABF:                             ; CODE XREF: QGHero_ctor+8B↑j
                 add     esp, 10h
                 retn    0Ch
 ; } // starts at 4AFA30
-QGHero_ctor     endp
+QGPlayer_ctor   endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
+; START OF FUNCTION CHUNK FOR sub_4B08C0
 
-loc_4AFAF0:                             ; CODE XREF: .text:004B08C3↓j
+loc_4AFAF0:                             ; CODE XREF: sub_4B08C0+3↓j
                                         ; .text:004B08D6↓j
                                         ; DATA XREF: ...
                 push    esi
                 mov     esi, ecx
                 call    ??1strstreambuf@std@@UAE@XZ_6 ; std::strstreambuf::~strstreambuf(void)
-                test    byte ptr [esp+8], 1
+                test    [esp+4+arg_0], 1
                 jz      short loc_4AFB08
                 push    esi
                 call    operator_delete ; Frees ptr-0x20 via Heap_Free
                 add     esp, 4
 
-loc_4AFB08:                             ; CODE XREF: .text:004AFAFD↑j
+loc_4AFB08:                             ; CODE XREF: sub_4B08C0-DC3↑j
                 mov     eax, esi
                 pop     esi
                 retn    4
+; END OF FUNCTION CHUNK FOR sub_4B08C0
 ; ---------------------------------------------------------------------------
                 align 10h
 
@@ -271531,7 +271561,7 @@ loc_4AFB08:                             ; CODE XREF: .text:004AFAFD↑j
 ; Attributes: library function
 
 ; void __thiscall std::strstreambuf::~strstreambuf(std::strstreambuf *__hidden this)
-??1strstreambuf@std@@UAE@XZ_6 proc near ; CODE XREF: .text:004AFAF3↑p
+??1strstreambuf@std@@UAE@XZ_6 proc near ; CODE XREF: sub_4B08C0-DCD↑p
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -271550,8 +271580,8 @@ var_4           = dword ptr -4
                 mov     esi, ecx
                 push    edi
                 mov     [esp+18h+var_10], esi
-                mov     dword ptr [esi], offset off_50EAE0
-                mov     dword ptr [esi+10h], offset off_50E9D0
+                mov     dword ptr [esi], offset QGPlayer_vtbl
+                mov     dword ptr [esi+10h], offset QGPlayer_sub_vtbl
                 mov     dword ptr [esi+0B0h], offset off_50E9C8
                 mov     dword ptr [esi+0BCh], offset off_50E9C0
                 mov     edi, [esi+588h]
@@ -271630,13 +271660,13 @@ arg_4           = dword ptr  8
                 xor     esi, esi
                 cmp     eax, ebp
                 jz      short loc_4AFC14
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    eax
                 mov     edx, [ecx]
                 call    dword ptr [edx+0Ch]
                 test    byte ptr [eax+2], 20h
                 jnz     short loc_4AFC14
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    1
                 push    ebp
                 push    ebp
@@ -271648,7 +271678,7 @@ loc_4AFC14:                             ; CODE XREF: sub_4AFBB0+3C↑j
                                         ; sub_4AFBB0+4E↑j
                 cmp     [edi+564h], ebp
                 jz      short loc_4AFC31
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    1
                 push    ebp
                 push    1
@@ -271660,13 +271690,13 @@ loc_4AFC31:                             ; CODE XREF: sub_4AFBB0+6A↑j
                 mov     eax, [edi+568h]
                 cmp     eax, ebp
                 jz      short loc_4AFC62
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    eax
                 mov     edx, [ecx]
                 call    dword ptr [edx+0Ch]
                 test    byte ptr [eax+2], 20h
                 jnz     short loc_4AFC62
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    1
                 push    ebp
                 push    2
@@ -271678,7 +271708,7 @@ loc_4AFC62:                             ; CODE XREF: sub_4AFBB0+89↑j
                                         ; sub_4AFBB0+9B↑j
                 cmp     [edi+56Ch], ebp
                 jz      short loc_4AFC7F
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    1
                 push    ebp
                 push    3
@@ -271695,7 +271725,7 @@ loc_4AFC7F:                             ; CODE XREF: sub_4AFBB0+B8↑j
                 mov     [esp+30h+var_18], 3FF00000h
                 mov     [esp+30h+var_14], 0
                 mov     [esp+30h+var_10], 3FF00000h
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     [esp+30h+var_4], ebp
                 mov     ecx, [eax+0C68h]
                 mov     esi, [eax]
@@ -271707,7 +271737,7 @@ loc_4AFC7F:                             ; CODE XREF: sub_4AFBB0+B8↑j
                 push    8
                 push    0AFh
                 call    dword ptr [edx+4]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 call    dword ptr [esi+14h]
                 mov     [esp+30h+var_4], 0FFFFFFFFh
@@ -271973,7 +272003,7 @@ loc_4AFF23:                             ; CODE XREF: sub_4AFD80+19E↑j
                 and     ebx, 0FFFFFF98h
 
 loc_4AFF32:                             ; CODE XREF: sub_4AFD80+1AD↑j
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 cmp     [edx+60h], ebp
                 jz      short loc_4AFF40
                 or      bh, 20h
@@ -272253,7 +272283,7 @@ arg_0           = dword ptr  4
                 test    ebx, ebx
                 jz      short loc_4B021B
                 lea     eax, [esi-10h]
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 neg     eax
                 sbb     eax, eax
                 push    edi
@@ -272673,7 +272703,7 @@ loc_4B0562:                             ; CODE XREF: sub_4B0520+3B↑j
                 mov     [esp+3Ch+var_14], esi
                 mov     [esp+3Ch+var_10], eax
                 mov     dword ptr [esp+3Ch+var_2C], 2710h
-                mov     edx, g_sys_568054
+                mov     edx, g_inventory
                 mov     [esp+3Ch+var_4], 0
                 mov     eax, [edx+10h]
                 test    eax, eax
@@ -272826,7 +272856,7 @@ sub_4B0720      proc near               ; CODE XREF: sub_474910+75↑p
 
 var_C           = byte ptr -0Ch
 
-                mov     edx, g_sys_568054
+                mov     edx, g_inventory
                 sub     esp, 0Ch
                 lea     eax, [esp+0Ch+var_C]
                 push    ebx
@@ -272872,7 +272902,7 @@ loc_4B0768:                             ; CODE XREF: sub_4B0720+41↑j
                 push    0Ah
                 push    101h
                 push    ecx
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 call    QGStateLog_Post
 
 loc_4B0793:                             ; CODE XREF: sub_4B0720+56↑j
@@ -273009,9 +273039,19 @@ loc_4B08B0:                             ; DATA XREF: .rdata:off_50EAF0↓o
 ; ---------------------------------------------------------------------------
                 align 10h
 
-loc_4B08C0:                             ; DATA XREF: .rdata:off_50E9D0↓o
-                sub     ecx, 10h
+; =============== S U B R O U T I N E =======================================
+
+
+sub_4B08C0      proc near               ; DATA XREF: .rdata:QGPlayer_sub_vtbl↓o
+
+arg_0           = byte ptr  4
+
+; FUNCTION CHUNK AT 004AFAF0 SIZE 0000001E BYTES
+
+                sub     ecx, 10h        ; this
                 jmp     loc_4AFAF0
+sub_4B08C0      endp
+
 ; ---------------------------------------------------------------------------
                 align 10h
 
@@ -273089,11 +273129,12 @@ loc_4B095C:                             ; CODE XREF: .text:004B0951↑j
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0xD8 of the +0x10 vtable: returns the QGHeroChar (this+0x578, i.e. QGPlayer+0x588); QGGame+0x80 is set from it in sub_4305C0
 
-sub_4B0970      proc near               ; DATA XREF: .rdata:0050EAA8↓o
+QGPlayer_GetHeroChar proc near          ; DATA XREF: .rdata:0050EAA8↓o
                 mov     eax, [ecx+578h]
                 retn
-sub_4B0970      endp
+QGPlayer_GetHeroChar endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -282842,7 +282883,7 @@ loc_4B6E03:                             ; CODE XREF: sub_4B6B20+33A↓j
                 jz      short loc_4B6E93
 
 loc_4B6E2A:                             ; CODE XREF: sub_4B6B20+2EC↑j
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 mov     eax, [ecx+8]
                 test    eax, eax
                 jnz     short loc_4B6E58
@@ -290200,7 +290241,7 @@ loc_4BA14B:                             ; CODE XREF: QGScriptAtom_Execute+4A↑j
                 mov     dword ptr [esp+1B8h+var_1A4], edi
                 mov     byte ptr [esp+1B8h+var_4], 4
                 jz      short loc_4BA1A8
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0
                 push    0
                 push    1
@@ -290234,7 +290275,7 @@ loc_4BA1AA:                             ; CODE XREF: QGScriptAtom_Execute+896↑
                 call    operator_delete ; Frees ptr-0x20 via Heap_Free
                 add     esp, 4
                 mov     dword ptr [esi+48h], 0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0
                 push    edi
                 call    sub_473520
@@ -290905,7 +290946,7 @@ loc_4BA7A9:                             ; CODE XREF: QGScriptAtom_Execute+4A↑j
                 mov     [esp+1B8h+var_100], 3FF00000h
                 mov     [esp+1B8h+var_FC], 0
                 mov     [esp+1B8h+var_F8], 3FF00000h
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 lea     edx, [esp+1B8h+var_10C]
                 push    edx
                 mov     edx, [esi+48h]
@@ -291448,7 +291489,7 @@ loc_4BAD9E:                             ; CODE XREF: QGScriptAtom_Execute+1486�
 
 loc_4BADB6:                             ; CODE XREF: QGScriptAtom_Execute+4A↑j
                                         ; DATA XREF: .text:jpt_4B995A↓o
-                mov     ecx, g_sys_567394 ; jumptable 004B995A case 93
+                mov     ecx, g_talkMgr  ; jumptable 004B995A case 93
                 mov     eax, [esi+48h]
                 mov     [ecx+84h], eax
                 jmp     loc_4BB023      ; jumptable 004B995A cases 31,60,69,70
@@ -294637,7 +294678,7 @@ sub_4BC910      endp
 
 loc_4BC9A0:                             ; DATA XREF: QGSigs_Init+220↑o
                 mov     eax, [esp+4]
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 push    eax
                 push    0
                 call    sub_496440
@@ -297436,7 +297477,7 @@ loc_4BE34E:                             ; CODE XREF: QGNet_ReportWinsockError+B7
                 mov     [esp+114h+var_104], 0
                 mov     [esp+114h+var_100], 3FF00000h
                 call    sub_437E60
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 lea     eax, [esp+10Ch+var_EC]
                 mov     byte ptr [esp+10Ch+var_4], 2
@@ -297458,7 +297499,7 @@ loc_4BE34E:                             ; CODE XREF: QGNet_ReportWinsockError+B7
                 mov     [esp+114h+var_FC], 0
                 mov     [esp+114h+var_F8], 3FF00000h
                 call    sub_437E60
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 lea     eax, [esp+10Ch+var_88]
                 mov     byte ptr [esp+10Ch+var_4], 3
@@ -304578,7 +304619,7 @@ loc_4C2063:                             ; CODE XREF: sub_4C1F50+10F↑j
                 add     eax, 0B9h
                 push    0
                 mov     [edi], eax
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    18AF8h
                 mov     edx, [ecx]
                 mov     edi, [ecx+10h]
@@ -304613,13 +304654,13 @@ loc_4C20C4:                             ; CODE XREF: sub_4C1F50+161↑j
                 mov     eax, [esp+14h+arg_0]
                 test    eax, eax
                 jz      short loc_4C2105
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0
                 push    0FFFFFFFFh
                 push    18AF8h
                 mov     edx, [ecx]
                 call    dword ptr [edx+10h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0
                 push    1
                 push    18AF6h
@@ -304627,7 +304668,7 @@ loc_4C20C4:                             ; CODE XREF: sub_4C1F50+161↑j
                 call    dword ptr [eax+10h]
                 test    edi, edi
                 jz      short loc_4C2105
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    1
                 push    eax
                 mov     edx, [ecx]
@@ -304845,7 +304886,7 @@ loc_4C2296:                             ; CODE XREF: sub_4C2190+8E↑j
 
 loc_4C22DD:                             ; CODE XREF: sub_4C2190+137↑j
                                         ; sub_4C2190+13C↑j ...
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     eax, [esi+24h]
                 push    0
                 push    eax
@@ -305145,7 +305186,7 @@ loc_4C25AF:                             ; CODE XREF: sub_4C2580+13↑j
                 mov     eax, edx
                 push    esi
                 mov     [ecx+4Ch], eax
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     edx, [ecx]
                 call    dword ptr [edx+10h]
                 pop     esi
@@ -305159,7 +305200,7 @@ loc_4C25CF:                             ; CODE XREF: sub_4C2580+38↑j
 
 loc_4C25D5:                             ; CODE XREF: sub_4C2580+51↑j
                 mov     [ecx+4Ch], eax
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    esi
                 mov     edx, [ecx]
                 call    dword ptr [edx+10h]
@@ -305199,7 +305240,7 @@ loc_4C2609:                             ; CODE XREF: sub_4C25F0+13↑j
 loc_4C260F:                             ; CODE XREF: sub_4C25F0+17↑j
                                         ; sub_4C25F0+1B↑j
                 mov     [ecx+50h], edx
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     ecx, [ecx+158h]
                 mov     edx, [eax]
                 push    ecx
@@ -305250,7 +305291,7 @@ loc_4C265B:                             ; CODE XREF: sub_4C2630+25↑j
 loc_4C2661:                             ; CODE XREF: sub_4C2630+29↑j
                                         ; sub_4C2630+2D↑j
                 mov     [ecx+54h], eax
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     ecx, [ecx+158h]
                 mov     edx, [eax]
                 push    ecx
@@ -306117,9 +306158,10 @@ sub_4C2D30      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; QGHeroChar: 0x448 bytes created by QGPlayer_ctor, stored in QGGame+0x80 (the most used game field: 210 room accesses). Base ctor sub_4C1E40; stats around +0x39C..+0x3D8, state flags +0x160
 
-sub_4C2D90      proc near               ; CODE XREF: sub_431830+AD↑p
-                                        ; QGHero_ctor+86↑p
+QGHeroChar_ctor proc near               ; CODE XREF: sub_431830+AD↑p
+                                        ; QGPlayer_ctor+86↑p
 
 arg_0           = dword ptr  4
 
@@ -306132,13 +306174,13 @@ arg_0           = dword ptr  4
                 xor     edx, edx
                 mov     dword ptr [esi+40Ch], 0FFFFFFFFh
                 mov     [esi+430h], edx
-                mov     dword ptr [esi], offset off_50A420
+                mov     dword ptr [esi], offset QGHeroChar_vtbl
                 mov     dword_568F4C, edx
                 mov     [esi+160h], edx
                 lea     eax, [esi+8]
                 mov     ecx, 10h
 
-loc_4C2DCA:                             ; CODE XREF: sub_4C2D90+46↓j
+loc_4C2DCA:                             ; CODE XREF: QGHeroChar_ctor+46↓j
                 mov     [eax+2D4h], edx
                 mov     [eax], edx
                 add     eax, 4
@@ -306151,7 +306193,7 @@ loc_4C2DCA:                             ; CODE XREF: sub_4C2D90+46↓j
                 mov     [esi+324h], ecx
                 mov     ecx, 1Dh
 
-loc_4C2DF7:                             ; CODE XREF: sub_4C2D90+73↓j
+loc_4C2DF7:                             ; CODE XREF: QGHeroChar_ctor+73↓j
                 mov     [eax+174h], edx
                 mov     [eax], edx
                 add     eax, 4
@@ -306187,7 +306229,7 @@ loc_4C2DF7:                             ; CODE XREF: sub_4C2D90+73↓j
                 pop     edi
                 pop     esi
                 retn    4
-sub_4C2D90      endp
+QGHeroChar_ctor endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -306214,7 +306256,7 @@ var_4           = dword ptr -4
                 push    esi
                 mov     esi, ecx
                 mov     [esp+14h+var_10], esi
-                mov     dword ptr [esi], offset off_50A420
+                mov     dword ptr [esi], offset QGHeroChar_vtbl
                 mov     ecx, dword_568F4C
                 mov     [esp+14h+var_4], 0
                 test    ecx, ecx
@@ -306828,7 +306870,7 @@ loc_4C3477:                             ; CODE XREF: sub_4C3420+3B↑j
                 mov     [edi+54h], esi
 
 loc_4C347A:                             ; CODE XREF: sub_4C3420+55↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     edx, [edi+158h]
                 push    edx
                 mov     eax, [ecx]
@@ -306921,7 +306963,7 @@ loc_4C351F:                             ; CODE XREF: sub_4C34E0+2E↑j
                 mov     [esp+28h+var_18], 3FF00000h
                 mov     [esp+28h+var_14], 0
                 mov     [esp+28h+var_10], 3FF00000h
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 lea     edx, [esp+28h+var_24]
                 push    edx
                 mov     edx, [eax]
@@ -306937,7 +306979,7 @@ loc_4C351F:                             ; CODE XREF: sub_4C34E0+2E↑j
                 mov     ecx, eax
                 mov     [esp+3Ch+var_4], 0
                 call    dword ptr [edx+4]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 call    dword ptr [esi+18h]
                 mov     ecx, [esp+28h+var_C]
@@ -306955,7 +306997,7 @@ loc_4C35A3:                             ; CODE XREF: sub_4C34E0+45↑j
                 mov     [esp+28h+var_14], 0
                 mov     [esp+28h+var_10], 3FF00000h
                 lea     ecx, [esp+28h+var_24]
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 push    ecx
                 mov     ecx, [esp+2Ch+arg_C]
                 mov     esi, [edx]
@@ -306970,7 +307012,7 @@ loc_4C35A3:                             ; CODE XREF: sub_4C34E0+45↑j
                 mov     ecx, eax
                 mov     [esp+3Ch+var_4], 1
                 call    dword ptr [edx+4]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 call    dword ptr [esi+14h]
 
@@ -307007,7 +307049,7 @@ arg_4           = dword ptr  8
                 jz      short loc_4C365E
                 mov     edi, [esp+10h+arg_0]
                 xor     al, al
-                mov     edx, offset dword_50F510
+                mov     edx, offset g_skillTable
                 mov     byte_568F58, al
                 mov     dword_568F54, edx
                 mov     dword_568850, 0
@@ -307030,7 +307072,7 @@ loc_4C366F:                             ; CODE XREF: sub_4C3620+10B↓j
 loc_4C3678:                             ; CODE XREF: sub_4C3620+3C↑j
                                         ; sub_4C3620+4D↑j
                 mov     ecx, [edx]
-                mov     esi, g_sys_5684BC
+                mov     esi, g_stateLog
                 test    ecx, ecx
                 jz      short loc_4C36B0
 
@@ -307199,8 +307241,9 @@ sub_4C37B0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x98 UseSkill(id): looks id up in g_skillTable (stride 0x10: id, points, state mask), checks/sets the game flag bit (g_game+0x90 bitfield), adds points (extra at 1st/5th use of some skills) to the skill total at +0x3A0 (cap 1000), calls own slot +0x78, plays a sound (0xEDCD). 65 uses / 22 room DLLs: THE most used hero slot
 
-sub_4C37E0      proc near               ; DATA XREF: .rdata:0050A4B8↓o
+QGHeroChar_UseSkill proc near           ; DATA XREF: .rdata:0050A4B8↓o
 
 var_C           = dword ptr -0Ch
 var_8           = dword ptr -8
@@ -307212,17 +307255,17 @@ arg_0           = dword ptr  4
                 push    ebp
                 push    esi
                 mov     esi, ecx
-                mov     ecx, ds:dword_50F510
+                mov     ecx, ds:g_skillTable
                 xor     ebp, ebp
                 push    edi
                 mov     edi, [esp+1Ch+arg_0]
                 cmp     ecx, ebp
-                mov     eax, offset dword_50F510
+                mov     eax, offset g_skillTable
                 mov     [esp+1Ch+var_8], ebp
                 mov     [esp+1Ch+var_C], ebp
                 jz      short loc_4C382E
 
-loc_4C3806:                             ; CODE XREF: sub_4C37E0+4C↓j
+loc_4C3806:                             ; CODE XREF: QGHeroChar_UseSkill+4C↓j
                 cmp     ecx, edi
                 jnz     short loc_4C3824
                 mov     edx, [eax+8]
@@ -307235,15 +307278,15 @@ loc_4C3806:                             ; CODE XREF: sub_4C37E0+4C↓j
                 jnz     short loc_4C3824
                 mov     [esp+1Ch+var_8], eax
 
-loc_4C3824:                             ; CODE XREF: sub_4C37E0+28↑j
-                                        ; sub_4C37E0+3E↑j
+loc_4C3824:                             ; CODE XREF: QGHeroChar_UseSkill+28↑j
+                                        ; QGHeroChar_UseSkill+3E↑j
                 mov     ecx, [eax+10h]
                 add     eax, 10h
                 cmp     ecx, ebp
                 jnz     short loc_4C3806
 
-loc_4C382E:                             ; CODE XREF: sub_4C37E0+24↑j
-                                        ; sub_4C37E0+3A↑j
+loc_4C382E:                             ; CODE XREF: QGHeroChar_UseSkill+24↑j
+                                        ; QGHeroChar_UseSkill+3A↑j
                 cmp     [eax], ebp
                 jz      loc_4C3A82
                 mov     edx, g_game
@@ -307270,8 +307313,8 @@ loc_4C382E:                             ; CODE XREF: sub_4C37E0+24↑j
                 cmp     edi, 203h
                 jnz     short loc_4C38BC
 
-loc_4C388D:                             ; CODE XREF: sub_4C37E0+8B↑j
-                                        ; sub_4C37E0+93↑j ...
+loc_4C388D:                             ; CODE XREF: QGHeroChar_UseSkill+8B↑j
+                                        ; QGHeroChar_UseSkill+93↑j ...
                 mov     ebx, [edx+594h]
                 inc     ebx
                 mov     [edx+594h], ebx
@@ -307283,13 +307326,13 @@ loc_4C388D:                             ; CODE XREF: sub_4C37E0+8B↑j
                 jmp     short loc_4C38BC
 ; ---------------------------------------------------------------------------
 
-loc_4C38B2:                             ; CODE XREF: sub_4C37E0+C9↑j
+loc_4C38B2:                             ; CODE XREF: QGHeroChar_UseSkill+C9↑j
                 cmp     ebx, 5
                 jnz     short loc_4C38BC
                 mov     ebp, 28h ; '('
 
-loc_4C38BC:                             ; CODE XREF: sub_4C37E0+AB↑j
-                                        ; sub_4C37E0+D0↑j ...
+loc_4C38BC:                             ; CODE XREF: QGHeroChar_UseSkill+AB↑j
+                                        ; QGHeroChar_UseSkill+D0↑j ...
                 mov     ebx, 1
                 mov     [esp+1Ch+var_C], 1
                 shl     ebx, cl
@@ -307305,7 +307348,7 @@ loc_4C38BC:                             ; CODE XREF: sub_4C37E0+AB↑j
                 jle     short loc_4C38F9
                 mov     dword ptr [esi+3A0h], 3E8h
 
-loc_4C38F9:                             ; CODE XREF: sub_4C37E0+10D↑j
+loc_4C38F9:                             ; CODE XREF: QGHeroChar_UseSkill+10D↑j
                 mov     eax, [eax+4]
                 mov     edx, [esi]
                 mov     ecx, esi
@@ -307329,15 +307372,15 @@ loc_4C38F9:                             ; CODE XREF: sub_4C37E0+10D↑j
                 mov     ecx, ebp
                 call    dword ptr [ebx+2Ch]
 
-loc_4C3938:                             ; CODE XREF: sub_4C37E0+142↑j
+loc_4C3938:                             ; CODE XREF: QGHeroChar_UseSkill+142↑j
                 mov     edx, g_game
 
-loc_4C393E:                             ; CODE XREF: sub_4C37E0+2C6↓j
+loc_4C393E:                             ; CODE XREF: QGHeroChar_UseSkill+2C6↓j
                 mov     ebx, [esp+1Ch+arg_0]
 
-loc_4C3942:                             ; CODE XREF: sub_4C37E0+7D↑j
-                                        ; sub_4C37E0+2ED↓j ...
-                mov     ecx, g_sys_5684BC
+loc_4C3942:                             ; CODE XREF: QGHeroChar_UseSkill+7D↑j
+                                        ; QGHeroChar_UseSkill+2ED↓j ...
+                mov     ecx, g_stateLog
                 mov     eax, [ecx+8]
                 test    eax, eax
                 jz      loc_4C3A74
@@ -307346,7 +307389,7 @@ loc_4C3942:                             ; CODE XREF: sub_4C37E0+7D↑j
                 test    ebp, ebp
                 jz      short loc_4C3988
 
-loc_4C3962:                             ; CODE XREF: sub_4C37E0+1A6↓j
+loc_4C3962:                             ; CODE XREF: QGHeroChar_UseSkill+1A6↓j
                 cmp     ebp, edi
                 jnz     short loc_4C397E
                 mov     ecx, [eax+8]
@@ -307358,15 +307401,15 @@ loc_4C3962:                             ; CODE XREF: sub_4C37E0+1A6↓j
                 jnz     short loc_4C397E
                 mov     [esp+1Ch+var_8], eax
 
-loc_4C397E:                             ; CODE XREF: sub_4C37E0+184↑j
-                                        ; sub_4C37E0+198↑j
+loc_4C397E:                             ; CODE XREF: QGHeroChar_UseSkill+184↑j
+                                        ; QGHeroChar_UseSkill+198↑j
                 mov     ebp, [eax+10h]
                 add     eax, 10h
                 test    ebp, ebp
                 jnz     short loc_4C3962
 
-loc_4C3988:                             ; CODE XREF: sub_4C37E0+180↑j
-                                        ; sub_4C37E0+194↑j
+loc_4C3988:                             ; CODE XREF: QGHeroChar_UseSkill+180↑j
+                                        ; QGHeroChar_UseSkill+194↑j
                 cmp     dword ptr [eax], 0
                 jz      loc_4C3A3C
                 mov     ecx, [esp+1Ch+var_C]
@@ -307380,7 +307423,7 @@ loc_4C3988:                             ; CODE XREF: sub_4C37E0+180↑j
                 shr     ebx, cl
                 and     ebx, 1
 
-loc_4C39AF:                             ; CODE XREF: sub_4C37E0+1B7↑j
+loc_4C39AF:                             ; CODE XREF: QGHeroChar_UseSkill+1B7↑j
                 test    ebx, ebx
                 jnz     loc_4C3A74
                 mov     ecx, edi
@@ -307430,7 +307473,7 @@ loc_4C39AF:                             ; CODE XREF: sub_4C37E0+1B7↑j
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_4C3A3C:                             ; CODE XREF: sub_4C37E0+1AB↑j
+loc_4C3A3C:                             ; CODE XREF: QGHeroChar_UseSkill+1AB↑j
                 mov     eax, [esp+1Ch+var_8]
                 test    eax, eax
                 jz      short loc_4C3A74
@@ -307448,8 +307491,8 @@ loc_4C3A3C:                             ; CODE XREF: sub_4C37E0+1AB↑j
                 shl     eax, cl
                 or      [edx+esi], eax
 
-loc_4C3A74:                             ; CODE XREF: sub_4C37E0+16D↑j
-                                        ; sub_4C37E0+1D1↑j ...
+loc_4C3A74:                             ; CODE XREF: QGHeroChar_UseSkill+16D↑j
+                                        ; QGHeroChar_UseSkill+1D1↑j ...
                 mov     eax, [esp+1Ch+var_C]
                 pop     edi
                 pop     esi
@@ -307459,7 +307502,7 @@ loc_4C3A74:                             ; CODE XREF: sub_4C37E0+16D↑j
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_4C3A82:                             ; CODE XREF: sub_4C37E0+50↑j
+loc_4C3A82:                             ; CODE XREF: QGHeroChar_UseSkill+50↑j
                 cmp     [esp+1Ch+var_8], ebp
                 jz      short loc_4C3AD2
                 mov     edx, g_game
@@ -307483,19 +307526,20 @@ loc_4C3A82:                             ; CODE XREF: sub_4C37E0+50↑j
                 jmp     loc_4C3942
 ; ---------------------------------------------------------------------------
 
-loc_4C3AD2:                             ; CODE XREF: sub_4C37E0+2A6↑j
+loc_4C3AD2:                             ; CODE XREF: QGHeroChar_UseSkill+2A6↑j
                 mov     ebx, [esp+1Ch+arg_0]
                 mov     edx, g_game
                 jmp     loc_4C3942
-sub_4C37E0      endp
+QGHeroChar_UseSkill endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0xC0: calls UseSkill(id), and if it returned true and g_stateLog+8 is set calls sub_496810 (9 uses)
 
-sub_4C3AF0      proc near               ; DATA XREF: .rdata:0050A4E0↓o
+QGHeroChar_UseSkillAndLog proc near     ; DATA XREF: .rdata:0050A4E0↓o
 
 arg_0           = dword ptr  4
 
@@ -307505,27 +307549,28 @@ arg_0           = dword ptr  4
                 call    dword ptr [eax+98h]
                 test    eax, eax
                 jz      short loc_4C3B1B
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 mov     eax, [ecx+8]
                 test    eax, eax
                 jz      short loc_4C3B13
                 call    sub_496810
 
-loc_4C3B13:                             ; CODE XREF: sub_4C3AF0+1C↑j
+loc_4C3B13:                             ; CODE XREF: QGHeroChar_UseSkillAndLog+1C↑j
                 mov     eax, 1
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_4C3B1B:                             ; CODE XREF: sub_4C3AF0+F↑j
+loc_4C3B1B:                             ; CODE XREF: QGHeroChar_UseSkillAndLog+F↑j
                 xor     eax, eax
                 retn    4
-sub_4C3AF0      endp
+QGHeroChar_UseSkillAndLog endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x78 (1, n*3): stat/experience award helper called by UseSkill, compares against caps (0x1F4, 0x226)
 
-sub_4C3B20      proc near               ; DATA XREF: .rdata:0050A498↓o
+QGHeroChar_v078 proc near               ; DATA XREF: .rdata:0050A498↓o
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -307548,7 +307593,7 @@ arg_4           = dword ptr  8
                 retn    8
 ; ---------------------------------------------------------------------------
 
-loc_4C3B43:                             ; CODE XREF: sub_4C3B20+1A↑j
+loc_4C3B43:                             ; CODE XREF: QGHeroChar_v078+1A↑j
                 mov     eax, [esp+10h+arg_4]
                 cmp     ebp, 3
                 lea     ebx, [eax+eax]
@@ -307565,8 +307610,8 @@ loc_4C3B43:                             ; CODE XREF: sub_4C3B20+1A↑j
                 retn    8
 ; ---------------------------------------------------------------------------
 
-loc_4C3B6E:                             ; CODE XREF: sub_4C3B20+31↑j
-                                        ; sub_4C3B20+43↑j
+loc_4C3B6E:                             ; CODE XREF: QGHeroChar_v078+31↑j
+                                        ; QGHeroChar_v078+43↑j
                 cmp     ebp, 0Bh
                 jnz     short loc_4C3B7E
                 mov     edx, [esi]
@@ -307575,7 +307620,7 @@ loc_4C3B6E:                             ; CODE XREF: sub_4C3B20+31↑j
                 mov     ecx, esi
                 call    dword ptr [edx+18h]
 
-loc_4C3B7E:                             ; CODE XREF: sub_4C3B20+51↑j
+loc_4C3B7E:                             ; CODE XREF: QGHeroChar_v078+51↑j
                 mov     eax, ebx
                 sar     eax, 1Fh
                 mov     ecx, eax
@@ -307600,7 +307645,7 @@ loc_4C3B7E:                             ; CODE XREF: sub_4C3B20+51↑j
                 cmp     eax, ecx
                 jl      loc_4C3C74
 
-loc_4C3BC9:                             ; CODE XREF: sub_4C3B20+14E↓j
+loc_4C3BC9:                             ; CODE XREF: QGHeroChar_v078+14E↓j
                 mov     eax, [esi+160h]
                 mov     [esp+10h+arg_4], 1F4h
                 test    al, 1
@@ -307612,8 +307657,8 @@ loc_4C3BC9:                             ; CODE XREF: sub_4C3B20+14E↓j
                 cmp     ebp, 6
                 jz      short loc_4C3C34
 
-loc_4C3BE8:                             ; CODE XREF: sub_4C3B20+B9↑j
-                                        ; sub_4C3B20+BD↑j
+loc_4C3BE8:                             ; CODE XREF: QGHeroChar_v078+B9↑j
+                                        ; QGHeroChar_v078+BD↑j
                 test    al, 2
                 jz      short loc_4C3BF6
                 cmp     ebp, 1
@@ -307621,7 +307666,7 @@ loc_4C3BE8:                             ; CODE XREF: sub_4C3B20+B9↑j
                 cmp     ebp, 8
                 jz      short loc_4C3C34
 
-loc_4C3BF6:                             ; CODE XREF: sub_4C3B20+CA↑j
+loc_4C3BF6:                             ; CODE XREF: QGHeroChar_v078+CA↑j
                 test    al, 4
                 jz      short loc_4C3C08
                 test    al, 10h
@@ -307631,17 +307676,17 @@ loc_4C3BF6:                             ; CODE XREF: sub_4C3B20+CA↑j
                 cmp     ebp, 0Ch
                 jz      short loc_4C3C34
 
-loc_4C3C08:                             ; CODE XREF: sub_4C3B20+D8↑j
+loc_4C3C08:                             ; CODE XREF: QGHeroChar_v078+D8↑j
                 test    al, 10h
                 jz      short loc_4C3C15
 
-loc_4C3C0C:                             ; CODE XREF: sub_4C3B20+DC↑j
+loc_4C3C0C:                             ; CODE XREF: QGHeroChar_v078+DC↑j
                 test    ebp, ebp
                 jz      short loc_4C3C34
                 cmp     ebp, 0Bh
                 jz      short loc_4C3C34
 
-loc_4C3C15:                             ; CODE XREF: sub_4C3B20+EA↑j
+loc_4C3C15:                             ; CODE XREF: QGHeroChar_v078+EA↑j
                 test    al, 20h
                 jz      short loc_4C3C22
                 test    ebp, ebp
@@ -307649,7 +307694,7 @@ loc_4C3C15:                             ; CODE XREF: sub_4C3B20+EA↑j
                 cmp     ebp, 3
                 jz      short loc_4C3C34
 
-loc_4C3C22:                             ; CODE XREF: sub_4C3B20+F7↑j
+loc_4C3C22:                             ; CODE XREF: QGHeroChar_v078+F7↑j
                 test    al, 8
                 jz      short loc_4C3C3C
                 test    ebp, ebp
@@ -307659,12 +307704,12 @@ loc_4C3C22:                             ; CODE XREF: sub_4C3B20+F7↑j
                 cmp     ebp, 5
                 jnz     short loc_4C3C3C
 
-loc_4C3C34:                             ; CODE XREF: sub_4C3B20+C1↑j
-                                        ; sub_4C3B20+C6↑j ...
+loc_4C3C34:                             ; CODE XREF: QGHeroChar_v078+C1↑j
+                                        ; QGHeroChar_v078+C6↑j ...
                 mov     [esp+10h+arg_4], 226h
 
-loc_4C3C3C:                             ; CODE XREF: sub_4C3B20+104↑j
-                                        ; sub_4C3B20+112↑j
+loc_4C3C3C:                             ; CODE XREF: QGHeroChar_v078+104↑j
+                                        ; QGHeroChar_v078+112↑j
                 mov     edx, [esi+ebx]
                 push    5
                 sub     edx, ecx
@@ -307681,18 +307726,18 @@ loc_4C3C3C:                             ; CODE XREF: sub_4C3B20+104↑j
                 jle     short loc_4C3C66
                 mov     [esi+edi], eax
 
-loc_4C3C66:                             ; CODE XREF: sub_4C3B20+141↑j
+loc_4C3C66:                             ; CODE XREF: QGHeroChar_v078+141↑j
                 mov     ecx, [esi+edi]
                 mov     eax, [esi+ebx]
                 cmp     eax, ecx
                 jge     loc_4C3BC9
 
-loc_4C3C74:                             ; CODE XREF: sub_4C3B20+A3↑j
+loc_4C3C74:                             ; CODE XREF: QGHeroChar_v078+A3↑j
                 mov     eax, [esi+ebx]
                 test    eax, eax
                 jge     short loc_4C3CAD
 
-loc_4C3C7B:                             ; CODE XREF: sub_4C3B20+18B↓j
+loc_4C3C7B:                             ; CODE XREF: QGHeroChar_v078+18B↓j
                 mov     ebp, [esi+edi]
                 push    5
                 add     eax, ebp
@@ -307708,12 +307753,12 @@ loc_4C3C7B:                             ; CODE XREF: sub_4C3B20+18B↓j
                 jge     short loc_4C3CA6
                 mov     dword ptr [esi+edi], 64h ; 'd'
 
-loc_4C3CA6:                             ; CODE XREF: sub_4C3B20+17D↑j
+loc_4C3CA6:                             ; CODE XREF: QGHeroChar_v078+17D↑j
                 mov     eax, [esi+ebx]
                 test    eax, eax
                 jl      short loc_4C3C7B
 
-loc_4C3CAD:                             ; CODE XREF: sub_4C3B20+159↑j
+loc_4C3CAD:                             ; CODE XREF: QGHeroChar_v078+159↑j
                 mov     ecx, [esp+10h+arg_0]
                 mov     edx, [esi+edi]
                 xor     eax, eax
@@ -307724,7 +307769,7 @@ loc_4C3CAD:                             ; CODE XREF: sub_4C3B20+159↑j
                 pop     ebx
                 setnz   al
                 retn    8
-sub_4C3B20      endp
+QGHeroChar_v078 endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -307732,7 +307777,7 @@ sub_4C3B20      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4C3CD0      proc near               ; DATA XREF: .rdata:off_50A420↓o
+sub_4C3CD0      proc near               ; DATA XREF: .rdata:QGHeroChar_vtbl↓o
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -307762,7 +307807,7 @@ loc_4C3CED:                             ; CODE XREF: sub_4C3CD0+14↑j
 
 loc_4C3D03:                             ; CODE XREF: sub_4C3CD0+2C↑j
                                         ; DATA XREF: .text:jpt_4C3CFC↓o
-                mov     ecx, g_sys_568054 ; jumptable 004C3CFC case 0
+                mov     ecx, g_inventory ; jumptable 004C3CFC case 0
                 mov     ecx, [ecx+20h]
                 test    ecx, ecx
                 jz      short loc_4C3D1C
@@ -307788,7 +307833,7 @@ loc_4C3D1C:                             ; CODE XREF: sub_4C3CD0+3E↑j
 
 loc_4C3D41:                             ; CODE XREF: sub_4C3CD0+2C↑j
                                         ; DATA XREF: .text:jpt_4C3CFC↓o
-                mov     ecx, g_sys_568054 ; jumptable 004C3CFC case 2
+                mov     ecx, g_inventory ; jumptable 004C3CFC case 2
                 mov     eax, [ecx+18h]
                 test    eax, eax
                 jz      short loc_4C3D67
@@ -307841,7 +307886,7 @@ loc_4C3DB0:                             ; CODE XREF: sub_4C3CD0+C5↑j
 
 loc_4C3DB8:                             ; CODE XREF: sub_4C3CD0+2C↑j
                                         ; DATA XREF: .text:jpt_4C3CFC↓o
-                mov     ecx, g_sys_568054 ; jumptable 004C3CFC case 8
+                mov     ecx, g_inventory ; jumptable 004C3CFC case 8
                 mov     eax, [ecx+20h]
                 test    eax, eax
                 jz      short loc_4C3DD1
@@ -307900,7 +307945,7 @@ loc_4C3E0C:                             ; CODE XREF: sub_4C3CD0+126↑j
 
 loc_4C3E42:                             ; CODE XREF: sub_4C3CD0+2C↑j
                                         ; DATA XREF: .text:jpt_4C3CFC↓o
-                mov     eax, g_sys_568054 ; jumptable 004C3CFC case 4
+                mov     eax, g_inventory ; jumptable 004C3CFC case 4
                 mov     eax, [eax+20h]
                 test    eax, eax
                 jz      def_4C3CFC      ; jumptable 004C3CFC default case, cases 1,3,5,9
@@ -307912,7 +307957,7 @@ loc_4C3E42:                             ; CODE XREF: sub_4C3CD0+2C↑j
 
 loc_4C3E67:                             ; CODE XREF: sub_4C3CD0+2C↑j
                                         ; DATA XREF: .text:jpt_4C3CFC↓o
-                mov     ecx, g_sys_568054 ; jumptable 004C3CFC case 12
+                mov     ecx, g_inventory ; jumptable 004C3CFC case 12
                 mov     eax, [ecx+20h]
                 test    eax, eax
                 jz      short loc_4C3E80
@@ -307944,7 +307989,7 @@ loc_4C3E9D:                             ; CODE XREF: sub_4C3CD0+1C3↑j
 
 loc_4C3EB0:                             ; CODE XREF: sub_4C3CD0+2C↑j
                                         ; DATA XREF: .text:jpt_4C3CFC↓o
-                mov     ecx, g_sys_568054 ; jumptable 004C3CFC case 10
+                mov     ecx, g_inventory ; jumptable 004C3CFC case 10
                 mov     eax, [ecx+18h]
                 test    eax, eax
                 jz      short loc_4C3ED6
@@ -307997,7 +308042,7 @@ loc_4C3F1F:                             ; CODE XREF: sub_4C3CD0+234↑j
 
 loc_4C3F27:                             ; CODE XREF: sub_4C3CD0+2C↑j
                                         ; DATA XREF: .text:jpt_4C3CFC↓o
-                mov     ecx, g_sys_568054 ; jumptable 004C3CFC case 6
+                mov     ecx, g_inventory ; jumptable 004C3CFC case 6
                 mov     eax, [ecx+20h]
                 test    eax, eax
                 jz      short loc_4C3F49
@@ -308011,7 +308056,7 @@ loc_4C3F27:                             ; CODE XREF: sub_4C3CD0+2C↑j
 
 loc_4C3F49:                             ; CODE XREF: sub_4C3CD0+262↑j
                                         ; sub_4C3CD0+26B↑j
-                mov     edx, g_sys_568054
+                mov     edx, g_inventory
                 push    0
                 mov     ecx, esi
                 mov     eax, [edx+10h]
@@ -308023,7 +308068,7 @@ loc_4C3F49:                             ; CODE XREF: sub_4C3CD0+262↑j
 
 loc_4C3F63:                             ; CODE XREF: sub_4C3CD0+2C↑j
                                         ; DATA XREF: .text:jpt_4C3CFC↓o
-                mov     ecx, g_sys_568054 ; jumptable 004C3CFC case 11
+                mov     ecx, g_inventory ; jumptable 004C3CFC case 11
                 mov     eax, [ecx+20h]
                 test    eax, eax
                 jz      short loc_4C3F8B
@@ -308033,7 +308078,7 @@ loc_4C3F63:                             ; CODE XREF: sub_4C3CD0+2C↑j
                 push    eax
                 mov     ecx, esi
                 call    sub_4C1F10
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 add     edi, eax
 
 loc_4C3F8B:                             ; CODE XREF: sub_4C3CD0+29E↑j
@@ -308064,7 +308109,7 @@ loc_4C3F8B:                             ; CODE XREF: sub_4C3CD0+29E↑j
 
 loc_4C3FCE:                             ; CODE XREF: sub_4C3CD0+2D0↑j
                                         ; sub_4C3CD0+2D6↑j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
 
 loc_4C3FD4:                             ; CODE XREF: sub_4C3CD0+2C3↑j
                 test    ebp, ebp
@@ -308087,7 +308132,7 @@ loc_4C3FD4:                             ; CODE XREF: sub_4C3CD0+2C3↑j
 
 loc_4C4008:                             ; CODE XREF: sub_4C3CD0+2C↑j
                                         ; DATA XREF: .text:jpt_4C3CFC↓o
-                mov     ecx, g_sys_568054 ; jumptable 004C3CFC case 7
+                mov     ecx, g_inventory ; jumptable 004C3CFC case 7
                 mov     eax, [ecx+20h]
                 test    eax, eax
                 jz      short loc_4C402A
@@ -308101,13 +308146,13 @@ loc_4C4008:                             ; CODE XREF: sub_4C3CD0+2C↑j
 
 loc_4C402A:                             ; CODE XREF: sub_4C3CD0+343↑j
                                         ; sub_4C3CD0+34C↑j
-                mov     edx, g_sys_568054
+                mov     edx, g_inventory
                 push    0
                 mov     ecx, esi
                 mov     eax, [edx+14h]
                 push    eax
                 call    sub_4C1F10
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0
                 add     edi, eax
                 mov     edx, [ecx+18h]
@@ -308115,7 +308160,7 @@ loc_4C402A:                             ; CODE XREF: sub_4C3CD0+343↑j
                 push    edx
                 call    sub_4C1F10
                 add     edi, eax
-                mov     eax, g_sys_568054
+                mov     eax, g_inventory
                 push    0
                 mov     ecx, [eax+1Ch]
                 push    ecx
@@ -308270,7 +308315,7 @@ loc_4C4174:                             ; CODE XREF: sub_4C4100+62↑j
                 mov     ecx, esi
                 mov     dword_568F5C, edx
                 call    ebp
-                mov     eax, g_sys_568054
+                mov     eax, g_inventory
                 mov     eax, [eax+10h]
                 test    eax, eax
                 jz      short loc_4C41CC
@@ -308354,7 +308399,7 @@ var_4           = dword ptr -4
                 lea     eax, [esp+8+var_8]
                 push    esi
                 mov     esi, ecx
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    eax
                 mov     edx, [ecx+18h]
                 mov     ecx, esi
@@ -308366,7 +308411,7 @@ var_4           = dword ptr -4
                 mov     [esp+0Ch+var_8], 5
 
 loc_4C425C:                             ; CODE XREF: sub_4C4230+22↑j
-                mov     eax, g_sys_568054
+                mov     eax, g_inventory
                 mov     eax, [eax+14h]
                 test    eax, eax
                 jz      short loc_4C42A6
@@ -308396,7 +308441,7 @@ loc_4C428B:                             ; CODE XREF: sub_4C4230+44↑j
 
 loc_4C42A6:                             ; CODE XREF: sub_4C4230+36↑j
                                         ; sub_4C4230+3D↑j ...
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 lea     eax, [esp+0Ch+var_4]
                 push    eax
                 mov     edx, [ecx+1Ch]
@@ -308406,7 +308451,7 @@ loc_4C42A6:                             ; CODE XREF: sub_4C4230+36↑j
                 mov     eax, [esp+0Ch+var_8]
                 mov     ecx, [esp+0Ch+var_4]
                 add     eax, ecx
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     [esp+0Ch+var_8], eax
                 mov     ecx, [ecx+20h]
                 test    ecx, ecx
@@ -308813,8 +308858,9 @@ sub_4C4610      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x68: 16 case switch with random rolls (g_app vtbl+8) on another object (arg) - combat/stat roll? 43 uses / 14 DLLs
 
-sub_4C4630      proc near               ; DATA XREF: .rdata:0050A488↓o
+QGHeroChar_v068 proc near               ; DATA XREF: .rdata:0050A488↓o
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -308845,7 +308891,7 @@ arg_8           = dword ptr  0Ch
                 lea     ecx, [edi+eax+64h]
                 mov     [esp+10h+arg_4], ecx
 
-loc_4C467D:                             ; CODE XREF: sub_4C4630+33↑j
+loc_4C467D:                             ; CODE XREF: QGHeroChar_v068+33↑j
                 mov     edi, [esi]
                 push    ebp
                 push    ebx
@@ -308857,24 +308903,24 @@ loc_4C467D:                             ; CODE XREF: sub_4C4630+33↑j
                 jmp     ds:jpt_4C468C[ebx*4] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_4C4693:                             ; CODE XREF: sub_4C4630+5C↑j
+loc_4C4693:                             ; CODE XREF: QGHeroChar_v068+5C↑j
                                         ; DATA XREF: .text:jpt_4C468C↓o
                 mov     eax, 64h ; 'd'  ; jumptable 004C468C cases 0,3,9,10,13,14
                 jmp     short loc_4C46A6
 ; ---------------------------------------------------------------------------
 
-loc_4C469A:                             ; CODE XREF: sub_4C4630+5C↑j
+loc_4C469A:                             ; CODE XREF: QGHeroChar_v068+5C↑j
                                         ; DATA XREF: .text:jpt_4C468C↓o
                 mov     eax, 0C8h       ; jumptable 004C468C cases 6,11,15
                 jmp     short loc_4C46A6
 ; ---------------------------------------------------------------------------
 
-loc_4C46A1:                             ; CODE XREF: sub_4C4630+5C↑j
+loc_4C46A1:                             ; CODE XREF: QGHeroChar_v068+5C↑j
                                         ; DATA XREF: .text:jpt_4C468C↓o
                 mov     eax, 190h       ; jumptable 004C468C cases 2,7,8,12
 
-loc_4C46A6:                             ; CODE XREF: sub_4C4630+68↑j
-                                        ; sub_4C4630+6F↑j
+loc_4C46A6:                             ; CODE XREF: QGHeroChar_v068+68↑j
+                                        ; QGHeroChar_v068+6F↑j
                 lea     ecx, [eax+eax]
                 mov     eax, [esp+10h+arg_4]
                 push    0
@@ -308886,8 +308932,8 @@ loc_4C46A6:                             ; CODE XREF: sub_4C4630+68↑j
                 push    eax
                 call    dword ptr [edi+18h]
 
-def_4C468C:                             ; CODE XREF: sub_4C4630+5A↑j
-                                        ; sub_4C4630+5C↑j
+def_4C468C:                             ; CODE XREF: QGHeroChar_v068+5A↑j
+                                        ; QGHeroChar_v068+5C↑j
                                         ; DATA XREF: ...
                 cmp     ebx, 7          ; jumptable 004C468C default case, cases 1,4,5
                 jle     short loc_4C46DF
@@ -308904,8 +308950,8 @@ def_4C468C:                             ; CODE XREF: sub_4C4630+5A↑j
                 call    dword ptr [edx+8]
                 add     ebp, eax
 
-loc_4C46DF:                             ; CODE XREF: sub_4C4630+8F↑j
-                                        ; sub_4C4630+9E↑j
+loc_4C46DF:                             ; CODE XREF: QGHeroChar_v068+8F↑j
+                                        ; QGHeroChar_v068+9E↑j
                 mov     edx, [esp+10h+arg_4]
                 xor     eax, eax
                 cmp     ebp, edx
@@ -308917,7 +308963,7 @@ loc_4C46DF:                             ; CODE XREF: sub_4C4630+8F↑j
                 jmp     ds:jpt_4C46F6[eax*4] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_4C46FD:                             ; CODE XREF: sub_4C4630+C6↑j
+loc_4C46FD:                             ; CODE XREF: QGHeroChar_v068+C6↑j
                                         ; DATA XREF: .text:jpt_4C46F6↓o
                 mov     ebp, [edi+78h]  ; jumptable 004C46F6 case 6
                 push    14h
@@ -308929,7 +308975,7 @@ loc_4C46FD:                             ; CODE XREF: sub_4C4630+C6↑j
                 jmp     short loc_4C4767
 ; ---------------------------------------------------------------------------
 
-loc_4C470E:                             ; CODE XREF: sub_4C4630+C6↑j
+loc_4C470E:                             ; CODE XREF: QGHeroChar_v068+C6↑j
                                         ; DATA XREF: .text:jpt_4C46F6↓o
                 mov     ebp, [edi+78h]  ; jumptable 004C46F6 cases 7,12
                 push    14h
@@ -308941,7 +308987,7 @@ loc_4C470E:                             ; CODE XREF: sub_4C4630+C6↑j
                 jmp     short loc_4C4767
 ; ---------------------------------------------------------------------------
 
-loc_4C471F:                             ; CODE XREF: sub_4C4630+C6↑j
+loc_4C471F:                             ; CODE XREF: QGHeroChar_v068+C6↑j
                                         ; DATA XREF: .text:jpt_4C46F6↓o
                 mov     ebp, [edi+78h]  ; jumptable 004C46F6 cases 13,14
                 push    19h
@@ -308953,7 +308999,7 @@ loc_4C471F:                             ; CODE XREF: sub_4C4630+C6↑j
                 jmp     short loc_4C4767
 ; ---------------------------------------------------------------------------
 
-loc_4C4730:                             ; CODE XREF: sub_4C4630+C6↑j
+loc_4C4730:                             ; CODE XREF: QGHeroChar_v068+C6↑j
                                         ; DATA XREF: .text:jpt_4C46F6↓o
                 mov     ebp, [edi+78h]  ; jumptable 004C46F6 case 11
                 push    1Eh
@@ -308965,7 +309011,7 @@ loc_4C4730:                             ; CODE XREF: sub_4C4630+C6↑j
                 jmp     short loc_4C4767
 ; ---------------------------------------------------------------------------
 
-loc_4C4741:                             ; CODE XREF: sub_4C4630+C6↑j
+loc_4C4741:                             ; CODE XREF: QGHeroChar_v068+C6↑j
                                         ; DATA XREF: .text:jpt_4C46F6↓o
                 mov     ebp, [edi+78h]  ; jumptable 004C46F6 cases 9,15
                 push    14h
@@ -308976,7 +309022,7 @@ loc_4C4741:                             ; CODE XREF: sub_4C4630+C6↑j
                 jmp     short loc_4C4765
 ; ---------------------------------------------------------------------------
 
-loc_4C4750:                             ; CODE XREF: sub_4C4630+C6↑j
+loc_4C4750:                             ; CODE XREF: QGHeroChar_v068+C6↑j
                                         ; DATA XREF: .text:jpt_4C46F6↓o
                 mov     ebp, [edi+78h]  ; jumptable 004C46F6 case 10
                 push    0Fh
@@ -308989,16 +309035,16 @@ loc_4C4750:                             ; CODE XREF: sub_4C4630+C6↑j
                 call    ebp
                 push    8
 
-loc_4C4765:                             ; CODE XREF: sub_4C4630+11E↑j
+loc_4C4765:                             ; CODE XREF: QGHeroChar_v068+11E↑j
                 push    3
 
-loc_4C4767:                             ; CODE XREF: sub_4C4630+DC↑j
-                                        ; sub_4C4630+ED↑j ...
+loc_4C4767:                             ; CODE XREF: QGHeroChar_v068+DC↑j
+                                        ; QGHeroChar_v068+ED↑j ...
                 mov     ecx, esi
                 call    ebp
 
-def_4C46F6:                             ; CODE XREF: sub_4C4630+C4↑j
-                                        ; sub_4C4630+C6↑j
+def_4C46F6:                             ; CODE XREF: QGHeroChar_v068+C4↑j
+                                        ; QGHeroChar_v068+C6↑j
                                         ; DATA XREF: ...
                 cmp     ebx, 6          ; jumptable 004C46F6 default case, case 8
                 jz      short loc_4C47D5
@@ -309022,7 +309068,7 @@ def_4C46F6:                             ; CODE XREF: sub_4C4630+C4↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4C4797:                             ; CODE XREF: sub_4C4630+152↑j
+loc_4C4797:                             ; CODE XREF: QGHeroChar_v068+152↑j
                 cmp     ebx, 0Eh
                 jnz     short loc_4C47AF
                 push    3Ch ; '<'
@@ -309037,7 +309083,7 @@ loc_4C4797:                             ; CODE XREF: sub_4C4630+152↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4C47AF:                             ; CODE XREF: sub_4C4630+16A↑j
+loc_4C47AF:                             ; CODE XREF: QGHeroChar_v068+16A↑j
                 push    28h ; '('
                 push    ebx
                 mov     ecx, esi
@@ -309050,8 +309096,8 @@ loc_4C47AF:                             ; CODE XREF: sub_4C4630+16A↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4C47C2:                             ; CODE XREF: sub_4C4630+148↑j
-                                        ; sub_4C4630+14D↑j
+loc_4C47C2:                             ; CODE XREF: QGHeroChar_v068+148↑j
+                                        ; QGHeroChar_v068+14D↑j
                 push    1Eh
                 push    ebx
                 mov     ecx, esi
@@ -309064,8 +309110,8 @@ loc_4C47C2:                             ; CODE XREF: sub_4C4630+148↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4C47D5:                             ; CODE XREF: sub_4C4630+13E↑j
-                                        ; sub_4C4630+143↑j
+loc_4C47D5:                             ; CODE XREF: QGHeroChar_v068+13E↑j
+                                        ; QGHeroChar_v068+143↑j
                 push    14h
                 push    ebx
                 mov     ecx, esi
@@ -309078,8 +309124,8 @@ loc_4C47D5:                             ; CODE XREF: sub_4C4630+13E↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4C47E8:                             ; CODE XREF: sub_4C4630+C↑j
-                                        ; sub_4C4630+15↑j ...
+loc_4C47E8:                             ; CODE XREF: QGHeroChar_v068+C↑j
+                                        ; QGHeroChar_v068+15↑j ...
                 pop     edi
                 mov     [esp+0Ch+arg_4], 0
                 mov     eax, [esp+0Ch+arg_4]
@@ -309087,11 +309133,11 @@ loc_4C47E8:                             ; CODE XREF: sub_4C4630+C↑j
                 pop     ebp
                 pop     ebx
                 retn    0Ch
-sub_4C4630      endp
+QGHeroChar_v068 endp
 
 ; ---------------------------------------------------------------------------
                 align 4
-jpt_4C468C      dd offset loc_4C4693    ; DATA XREF: sub_4C4630+5C↑r
+jpt_4C468C      dd offset loc_4C4693    ; DATA XREF: QGHeroChar_v068+5C↑r
                 dd offset def_4C468C    ; jump table for switch statement
                 dd offset loc_4C46A1
                 dd offset loc_4C4693
@@ -309107,7 +309153,7 @@ jpt_4C468C      dd offset loc_4C4693    ; DATA XREF: sub_4C4630+5C↑r
                 dd offset loc_4C4693
                 dd offset loc_4C4693
                 dd offset loc_4C469A
-jpt_4C46F6      dd offset loc_4C46FD    ; DATA XREF: sub_4C4630+C6↑r
+jpt_4C46F6      dd offset loc_4C46FD    ; DATA XREF: QGHeroChar_v068+C6↑r
                 dd offset loc_4C470E    ; jump table for switch statement
                 dd offset def_4C46F6
                 dd offset loc_4C4741
@@ -309377,7 +309423,7 @@ loc_4C4A78:                             ; CODE XREF: sub_4C48F0+10E↑j
 ; ---------------------------------------------------------------------------
 
 loc_4C4A87:                             ; CODE XREF: sub_4C48F0+29↑j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0
                 push    18B75h
                 mov     edx, [ecx]
@@ -310129,7 +310175,7 @@ loc_4C5118:                             ; CODE XREF: sub_4C5050+62↑j
                 call    dword ptr [edi+0A8h]
                 test    eax, eax
                 jnz     loc_4C5289
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0
                 push    18B75h
                 mov     eax, [ecx]
@@ -310211,7 +310257,7 @@ loc_4C51D9:                             ; CODE XREF: sub_4C5050+159↑j
                 call    dword ptr [edx]
 
 loc_4C5216:                             ; CODE XREF: sub_4C5050+1BE↑j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    1
                 push    0
                 push    0
@@ -310229,7 +310275,7 @@ loc_4C5216:                             ; CODE XREF: sub_4C5050+1BE↑j
                 call    dword ptr [edi+0E0h]
 
 loc_4C5241:                             ; CODE XREF: sub_4C5050+1DD↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     eax, [esi+158h]
                 push    eax
                 mov     edx, [ecx]
@@ -310368,7 +310414,7 @@ loc_4C5375:                             ; CODE XREF: sub_4C5050+316↑j
 loc_4C5381:                             ; CODE XREF: sub_4C5050+23C↑j
                 cmp     ebx, 16h
                 jnz     short loc_4C5405
-                mov     edx, g_sys_5684BC
+                mov     edx, g_stateLog
                 mov     eax, [edx+8]
                 test    eax, eax
                 jz      short loc_4C53BD
@@ -310843,7 +310889,7 @@ loc_4C57AE:                             ; CODE XREF: sub_4C5760+47↑j
                 push    eax
                 mov     ecx, ebx
                 call    sub_4C5730
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 lea     esi, [edi+18C7Ch]
                 push    0
                 push    esi
@@ -310872,7 +310918,7 @@ loc_4C5806:                             ; CODE XREF: sub_4C5760+96↑j
                 xor     eax, eax
 
 loc_4C5808:                             ; CODE XREF: sub_4C5760+A4↑j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0
                 push    eax
                 mov     [esp+24h+var_4], 0FFFFFFFFh
@@ -310943,8 +310989,9 @@ sub_4C5850      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x80 (?): allocates a QGInventoryItem (g_heap_QGInventoryItem) and appends it to g_inventory (23 uses / 11 DLLs)
 
-sub_4C5880      proc near               ; DATA XREF: .rdata:0050A4A0↓o
+QGHeroChar_AddInventoryItem proc near   ; DATA XREF: .rdata:0050A4A0↓o
 
 var_18          = dword ptr -18h
 var_14          = dword ptr -14h
@@ -310975,7 +311022,7 @@ arg_0           = dword ptr  4
                 jge     short loc_4C58B1
                 add     eax, eax
 
-loc_4C58B1:                             ; CODE XREF: sub_4C5880+2D↑j
+loc_4C58B1:                             ; CODE XREF: QGHeroChar_AddInventoryItem+2D↑j
                 mov     edx, [esi]
                 push    eax
                 push    5
@@ -310991,7 +311038,7 @@ loc_4C58B1:                             ; CODE XREF: sub_4C5880+2D↑j
                 jz      loc_4C5BFE
                 mov     esi, offset dword_510470
 
-loc_4C58E5:                             ; CODE XREF: sub_4C5880+378↓j
+loc_4C58E5:                             ; CODE XREF: QGHeroChar_AddInventoryItem+378↓j
                 mov     edi, [esi-4]
                 mov     eax, [esp+28h+var_14]
                 cmp     eax, edi
@@ -311019,7 +311066,7 @@ loc_4C58E5:                             ; CODE XREF: sub_4C5880+378↓j
                 mov     eax, [esi-8]
                 cmp     eax, ebx
                 jle     short loc_4C59B5
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    ebx
                 push    eax
                 mov     edx, [ecx]
@@ -311043,11 +311090,11 @@ loc_4C58E5:                             ; CODE XREF: sub_4C5880+378↓j
                 jmp     short loc_4C5980
 ; ---------------------------------------------------------------------------
 
-loc_4C597E:                             ; CODE XREF: sub_4C5880+EC↑j
+loc_4C597E:                             ; CODE XREF: QGHeroChar_AddInventoryItem+EC↑j
                 xor     eax, eax
 
-loc_4C5980:                             ; CODE XREF: sub_4C5880+FC↑j
-                mov     ecx, g_sys_568054
+loc_4C5980:                             ; CODE XREF: QGHeroChar_AddInventoryItem+FC↑j
+                mov     ecx, g_inventory
                 push    ebx
                 push    eax
                 mov     [esp+30h+var_4], 0FFFFFFFFh
@@ -311064,7 +311111,7 @@ loc_4C5980:                             ; CODE XREF: sub_4C5880+FC↑j
                 jmp     loc_4C5BF0
 ; ---------------------------------------------------------------------------
 
-loc_4C59B5:                             ; CODE XREF: sub_4C5880+BB↑j
+loc_4C59B5:                             ; CODE XREF: QGHeroChar_AddInventoryItem+BB↑j
                 mov     cx, [esi+4]
                 mov     edx, [esp+28h+arg_0]
                 push    1
@@ -311076,14 +311123,14 @@ loc_4C59B5:                             ; CODE XREF: sub_4C5880+BB↑j
                 call    dword ptr [edx+0E0h]
                 cmp     dword ptr [esi], 145h
                 jnz     loc_4C5BF0
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    ebx
                 push    18B03h
                 mov     eax, [ecx]
                 call    dword ptr [eax+18h]
                 test    eax, eax
                 jnz     loc_4C5BF0
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 xor     ebp, ebp
                 mov     eax, [ecx+10h]
                 cmp     eax, ebx
@@ -311092,22 +311139,22 @@ loc_4C59B5:                             ; CODE XREF: sub_4C5880+BB↑j
                 jnz     short loc_4C5A12
                 mov     ebp, 1
 
-loc_4C5A12:                             ; CODE XREF: sub_4C5880+182↑j
-                                        ; sub_4C5880+18B↑j
+loc_4C5A12:                             ; CODE XREF: QGHeroChar_AddInventoryItem+182↑j
+                                        ; QGHeroChar_AddInventoryItem+18B↑j
                 mov     edx, [ecx]
                 push    ebx
                 push    18B01h
                 call    dword ptr [edx+18h]
                 test    eax, eax
                 jz      short loc_4C5A34
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    ebx
                 push    0FFFFFFFFh
                 push    18B01h
                 mov     eax, [ecx]
                 call    dword ptr [eax+10h]
 
-loc_4C5A34:                             ; CODE XREF: sub_4C5880+19F↑j
+loc_4C5A34:                             ; CODE XREF: QGHeroChar_AddInventoryItem+19F↑j
                 push    24h ; '$'
                 push    offset g_heap_QGInventoryItem
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -311125,18 +311172,18 @@ loc_4C5A34:                             ; CODE XREF: sub_4C5880+19F↑j
                 jmp     short loc_4C5A69
 ; ---------------------------------------------------------------------------
 
-loc_4C5A67:                             ; CODE XREF: sub_4C5880+1D2↑j
+loc_4C5A67:                             ; CODE XREF: QGHeroChar_AddInventoryItem+1D2↑j
                 xor     edi, edi
 
-loc_4C5A69:                             ; CODE XREF: sub_4C5880+1E5↑j
-                mov     ecx, g_sys_568054
+loc_4C5A69:                             ; CODE XREF: QGHeroChar_AddInventoryItem+1E5↑j
+                mov     ecx, g_inventory
                 push    ebx
                 push    edi
                 mov     [esp+30h+var_4], 0FFFFFFFFh
                 call    sub_474A40
                 cmp     ebp, ebx
                 jz      loc_4C5BF0
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    1
                 push    edi
                 mov     edx, [ecx]
@@ -311144,10 +311191,10 @@ loc_4C5A69:                             ; CODE XREF: sub_4C5880+1E5↑j
                 jmp     loc_4C5BF0
 ; ---------------------------------------------------------------------------
 
-loc_4C5A98:                             ; CODE XREF: sub_4C5880+6E↑j
+loc_4C5A98:                             ; CODE XREF: QGHeroChar_AddInventoryItem+6E↑j
                 mov     ebp, g_game
 
-loc_4C5A9E:                             ; CODE XREF: sub_4C5880+92↑j
+loc_4C5A9E:                             ; CODE XREF: QGHeroChar_AddInventoryItem+92↑j
                 cmp     [esp+28h+var_14], edi
                 jge     loc_4C5BF0
                 mov     eax, [esi]
@@ -311162,7 +311209,7 @@ loc_4C5A9E:                             ; CODE XREF: sub_4C5880+92↑j
                 mov     edx, [esi-8]
                 cmp     edx, ebx
                 jle     short loc_4C5AEF
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    ebx
                 push    edx
                 mov     eax, [ecx]
@@ -311176,17 +311223,17 @@ loc_4C5A9E:                             ; CODE XREF: sub_4C5880+92↑j
                 jmp     loc_4C5BAF
 ; ---------------------------------------------------------------------------
 
-loc_4C5AEF:                             ; CODE XREF: sub_4C5880+24B↑j
+loc_4C5AEF:                             ; CODE XREF: QGHeroChar_AddInventoryItem+24B↑j
                 cmp     eax, 145h
                 jnz     loc_4C5BAF
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    ebx
                 push    18B03h
                 mov     eax, [ecx]
                 call    dword ptr [eax+18h]
                 test    eax, eax
                 jz      loc_4C5BAF
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 xor     ebp, ebp
                 mov     eax, [ecx+10h]
                 cmp     eax, ebx
@@ -311195,14 +311242,14 @@ loc_4C5AEF:                             ; CODE XREF: sub_4C5880+24B↑j
                 jnz     short loc_4C5B30
                 mov     ebp, 1
 
-loc_4C5B30:                             ; CODE XREF: sub_4C5880+2A0↑j
-                                        ; sub_4C5880+2A9↑j
+loc_4C5B30:                             ; CODE XREF: QGHeroChar_AddInventoryItem+2A0↑j
+                                        ; QGHeroChar_AddInventoryItem+2A9↑j
                 mov     edx, [ecx]
                 push    ebx
                 push    0FFFFFFFFh
                 push    18B03h
                 call    dword ptr [edx+10h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    ebx
                 push    18B01h
                 mov     eax, [ecx]
@@ -311226,28 +311273,28 @@ loc_4C5B30:                             ; CODE XREF: sub_4C5880+2A0↑j
                 jmp     short loc_4C5B87
 ; ---------------------------------------------------------------------------
 
-loc_4C5B85:                             ; CODE XREF: sub_4C5880+2F2↑j
+loc_4C5B85:                             ; CODE XREF: QGHeroChar_AddInventoryItem+2F2↑j
                 xor     eax, eax
 
-loc_4C5B87:                             ; CODE XREF: sub_4C5880+303↑j
-                mov     ecx, g_sys_568054
+loc_4C5B87:                             ; CODE XREF: QGHeroChar_AddInventoryItem+303↑j
+                mov     ecx, g_inventory
                 push    ebx
                 push    eax
                 mov     [esp+30h+var_4], 0FFFFFFFFh
                 mov     edi, eax
                 call    sub_474A40
 
-loc_4C5B9E:                             ; CODE XREF: sub_4C5880+2D2↑j
+loc_4C5B9E:                             ; CODE XREF: QGHeroChar_AddInventoryItem+2D2↑j
                 cmp     ebp, ebx
                 jz      short loc_4C5BAF
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    1
                 push    edi
                 mov     edx, [ecx]
                 call    dword ptr [edx]
 
-loc_4C5BAF:                             ; CODE XREF: sub_4C5880+25C↑j
-                                        ; sub_4C5880+26A↑j ...
+loc_4C5BAF:                             ; CODE XREF: QGHeroChar_AddInventoryItem+25C↑j
+                                        ; QGHeroChar_AddInventoryItem+26A↑j ...
                 mov     ecx, [esi]
                 mov     edx, g_game
                 mov     eax, ecx
@@ -311270,15 +311317,15 @@ loc_4C5BAF:                             ; CODE XREF: sub_4C5880+25C↑j
                 push    1
                 call    dword ptr [edx+0E0h]
 
-loc_4C5BF0:                             ; CODE XREF: sub_4C5880+CC↑j
-                                        ; sub_4C5880+130↑j ...
+loc_4C5BF0:                             ; CODE XREF: QGHeroChar_AddInventoryItem+CC↑j
+                                        ; QGHeroChar_AddInventoryItem+130↑j ...
                 mov     eax, [esi+14h]
                 add     esi, 14h
                 cmp     eax, ebx
                 jnz     loc_4C58E5
 
-loc_4C5BFE:                             ; CODE XREF: sub_4C5880+46↑j
-                                        ; sub_4C5880+5A↑j
+loc_4C5BFE:                             ; CODE XREF: QGHeroChar_AddInventoryItem+46↑j
+                                        ; QGHeroChar_AddInventoryItem+5A↑j
                 mov     ecx, [esp+28h+var_C]
                 pop     edi
                 pop     esi
@@ -311288,7 +311335,7 @@ loc_4C5BFE:                             ; CODE XREF: sub_4C5880+46↑j
                 add     esp, 18h
                 retn    4
 ; } // starts at 4C5880
-sub_4C5880      endp
+QGHeroChar_AddInventoryItem endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -311358,7 +311405,7 @@ arg_4           = dword ptr  0Ch
                 mov     ebp, esp
                 and     esp, 0FFFFFFF8h
                 sub     esp, 0Ch
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 push    ebx
                 push    esi
                 mov     esi, ecx
@@ -311472,7 +311519,7 @@ loc_4C5DB2:                             ; CODE XREF: sub_4C5C80+113↑j
 loc_4C5DC8:                             ; CODE XREF: sub_4C5C80+DE↑j
                 cmp     ebx, 1
                 jle     short loc_4C5DF5
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     edi, [ecx+10h]
                 test    edi, edi
                 jz      short loc_4C5DF1
@@ -311706,7 +311753,7 @@ arg_0           = dword ptr  4
                 push    esi
                 test    eax, eax
                 jnz     short loc_4C5FB5
-                mov     eax, g_sys_568054
+                mov     eax, g_inventory
                 mov     eax, [eax+10h]
                 test    eax, eax
                 jz      short loc_4C5FFA
@@ -311881,7 +311928,7 @@ loc_4C60DE:                             ; CODE XREF: sub_4C6080+50↑j
                 mov     [esp+8Ch+var_7C], ebx
                 mov     ecx, [eax+270h]
                 mov     edx, [ecx+7Ch]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     [esp+8Ch+var_70], edx
                 call    sub_474FD0
                 mov     ebp, [esi]
@@ -311986,7 +312033,7 @@ loc_4C61FD:                             ; CODE XREF: sub_4C6080+100↑j
                 jz      loc_4C656C
                 test    byte ptr [ecx+0D4h], 80h
                 jz      loc_4C656C
-                mov     eax, g_sys_568054
+                mov     eax, g_inventory
                 mov     eax, [eax+20h]
                 test    eax, eax
                 jz      short loc_4C625E
@@ -312482,7 +312529,7 @@ loc_4C689D:                             ; CODE XREF: sub_4C6080+7E2↑j
                 mov     ecx, g_game
 
 loc_4C68A3:                             ; CODE XREF: sub_4C6080+7F2↑j
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 mov     edx, [eax+8]
                 test    edx, edx
                 jnz     loc_4C6A49
@@ -312863,7 +312910,7 @@ var_7           = byte ptr -7
 arg_0           = dword ptr  4
 arg_14          = dword ptr  18h
 
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 sub     esp, 18h
                 push    ebx
                 push    ebp
@@ -313005,7 +313052,7 @@ var_4           = dword ptr -4
                 push    eax
                 mov     large fs:0, esp
                 sub     esp, 8Ch
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 push    ebx
                 push    ebp
                 mov     ebp, g_game
@@ -313695,17 +313742,17 @@ var_4           = dword ptr -4
                 cmp     eax, edi
                 mov     byte ptr [esp+134h+var_4], 1
                 jz      short loc_4C760B
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 call    sub_473650
 
 loc_4C760B:                             ; CODE XREF: sub_4C7590+6D↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    1
                 mov     dword_568F50, ebx
                 call    sub_474120
                 mov     eax, g_game
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    14h
                 push    offset g_heap_QGMessageTree
                 mov     esi, [eax+80h]
@@ -314206,7 +314253,7 @@ loc_4C7CA9:                             ; CODE XREF: sub_4C7590+710↑j
                 mov     eax, [esp+134h+var_110]
                 test    eax, eax
                 jz      loc_4C7DA3
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 mov     eax, [ecx+8]
                 test    eax, eax
                 jnz     loc_4C7DA3
@@ -315021,7 +315068,7 @@ loc_4C86C3:                             ; CODE XREF: sub_4C8670+4B↑j
                 mov     ecx, [ecx+80h]
                 mov     edx, [ecx]
                 call    dword ptr [edx+5Ch]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0
                 call    sub_474120
                 mov     eax, esi
@@ -315142,7 +315189,7 @@ loc_4C87E6:                             ; CODE XREF: sub_4C8710+1E↑j
                 add     esp, 8
 
 loc_4C87FE:                             ; CODE XREF: sub_4C8710+E2↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_4735F0
 
 loc_4C8809:                             ; CODE XREF: sub_4C8710+D8↑j
@@ -315287,7 +315334,7 @@ loc_4C891A:                             ; CODE XREF: sub_4C8830+77↑j
                 test    eax, eax
                 mov     ebp, edx
                 jz      short loc_4C8961
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    eax
                 call    sub_473650
                 mov     dword_568F50, 0
@@ -315429,9 +315476,9 @@ arg_0           = dword ptr  4
                 mov     ecx, [esi+5Ch]
                 cmp     eax, ecx
                 jnz     short loc_4C8B0C
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_4735F0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_471DE0
                 push    68h ; 'h'
                 push    offset g_heap_QGPage
@@ -315451,7 +315498,7 @@ loc_4C8AE2:                             ; CODE XREF: sub_4C8A70+65↑j
                 xor     eax, eax
 
 loc_4C8AE4:                             ; CODE XREF: sub_4C8A70+70↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0
                 push    eax
                 mov     [esp+18h+var_4], 0FFFFFFFFh
@@ -315543,7 +315590,7 @@ loc_4C8BC5:                             ; CODE XREF: sub_4C8A70+9F↑j
                 add     esp, 8
 
 loc_4C8BDE:                             ; CODE XREF: sub_4C8A70+162↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_4735F0
                 mov     ecx, [esp+10h+var_C]
                 mov     large fs:0, ecx
@@ -315555,7 +315602,7 @@ loc_4C8BDE:                             ; CODE XREF: sub_4C8A70+162↑j
 loc_4C8BFB:                             ; CODE XREF: sub_4C8A70+158↑j
                 cmp     eax, [esi+58h]
                 jnz     short loc_4C8C15
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_4735F0
                 push    0
                 call    sub_40E970
@@ -315679,7 +315726,7 @@ var_4           = dword ptr -4
                 push    ebx
                 mov     ecx, esi
                 call    sub_4DF910
-                mov     eax, g_sys_568054
+                mov     eax, g_inventory
                 mov     ebx, 2
                 mov     ebp, [eax+10h]
                 test    ebp, ebp
@@ -315755,7 +315802,7 @@ loc_4C8DF7:                             ; CODE XREF: sub_4C8C90+6C↑j
                 call    sub_455BE0
 
 loc_4C8E15:                             ; CODE XREF: sub_4C8C90+165↑j
-                mov     eax, g_sys_568054
+                mov     eax, g_inventory
                 mov     ebp, [eax+14h]
                 test    ebp, ebp
                 jz      loc_4C8F58
@@ -315845,7 +315892,7 @@ loc_4C8F58:                             ; CODE XREF: sub_4C8C90+18F↑j
                 call    sub_455C50
 
 loc_4C8F76:                             ; CODE XREF: sub_4C8C90+2C6↑j
-                mov     edx, g_sys_568054
+                mov     edx, g_inventory
                 mov     ebp, [edx+18h]
                 test    ebp, ebp
                 jz      loc_4C9182
@@ -316026,7 +316073,7 @@ loc_4C9182:                             ; CODE XREF: sub_4C8C90+2F1↑j
 
 loc_4C91C4:                             ; CODE XREF: sub_4C8C90+336↑j
                                         ; sub_4C8C90+36E↑j ...
-                mov     eax, g_sys_568054
+                mov     eax, g_inventory
                 mov     ebp, [eax+1Ch]
                 test    ebp, ebp
                 jz      loc_4C92AC
@@ -316128,7 +316175,7 @@ loc_4C92CB:                             ; CODE XREF: sub_4C8C90+46↑j
                 push    11h
                 mov     ecx, esi
                 call    sub_4DFA90
-                mov     edx, g_sys_568054
+                mov     edx, g_inventory
                 mov     ebp, [edx+10h]
                 test    ebp, ebp
                 jz      loc_4C942C
@@ -316207,7 +316254,7 @@ loc_4C942C:                             ; CODE XREF: sub_4C8C90+68D↑j
                 call    sub_455BE0
 
 loc_4C944A:                             ; CODE XREF: sub_4C8C90+79A↑j
-                mov     edx, g_sys_568054
+                mov     edx, g_inventory
                 mov     ebp, [edx+14h]
                 test    ebp, ebp
                 jz      loc_4CA00F
@@ -316307,7 +316354,7 @@ loc_4C95D8:                             ; CODE XREF: sub_4C8C90+122A↓j
                 mov     ebx, [esp+114h+var_104]
 
 loc_4C95DC:                             ; CODE XREF: sub_4C8C90+139D↓j
-                mov     edx, g_sys_568054
+                mov     edx, g_inventory
                 mov     ebp, [edx+18h]
                 test    ebp, ebp
                 jz      loc_4C97B8
@@ -316457,7 +316504,7 @@ loc_4C97B8:                             ; CODE XREF: sub_4C8C90+957↑j
 
 loc_4C97D9:                             ; CODE XREF: sub_4C8C90+991↑j
                                         ; sub_4C8C90+9B3↑j ...
-                mov     eax, g_sys_568054
+                mov     eax, g_inventory
                 mov     ebp, [eax+1Ch]
                 test    ebp, ebp
                 jz      loc_4C9E29
@@ -316536,7 +316583,7 @@ loc_4C98C4:                             ; CODE XREF: sub_4C8C90+63E↑j
                 push    0
                 mov     ecx, esi
                 call    sub_4DF910
-                mov     edx, g_sys_568054
+                mov     edx, g_inventory
                 mov     ebp, [edx+10h]
                 test    ebp, ebp
                 jz      loc_4C9A27
@@ -316619,7 +316666,7 @@ loc_4C9A27:                             ; CODE XREF: sub_4C8C90+C5A↑j
                 or      ebx, 0FFFFFFFFh
 
 loc_4C9A32:                             ; CODE XREF: sub_4C8C90+D95↑j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     ebp, [ecx+14h]
                 test    ebp, ebp
                 jz      loc_4C9B39
@@ -316684,7 +316731,7 @@ loc_4C9B39:                             ; CODE XREF: sub_4C8C90+DAD↑j
                 call    sub_455C50
 
 loc_4C9B41:                             ; CODE XREF: sub_4C8C90+EA7↑j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 mov     ebp, [ecx+18h]
                 test    ebp, ebp
                 jz      loc_4C9D27
@@ -316838,7 +316885,7 @@ loc_4C9D27:                             ; CODE XREF: sub_4C8C90+EBC↑j
 
 loc_4C9D48:                             ; CODE XREF: sub_4C8C90+EF6↑j
                                         ; sub_4C8C90+F18↑j ...
-                mov     edx, g_sys_568054
+                mov     edx, g_inventory
                 mov     ebp, [edx+1Ch]
                 test    ebp, ebp
                 jz      loc_4C9E29
@@ -319241,7 +319288,7 @@ loc_4CB6B7:                             ; CODE XREF: sub_4CB4F0+1A7↑j
 
 loc_4CB6E5:                             ; CODE XREF: sub_4CB4F0+3B↑j
                                         ; DATA XREF: .text:jpt_4CB52B↓o
-                mov     eax, g_sys_568054 ; jumptable 004CB52B case 101519
+                mov     eax, g_inventory ; jumptable 004CB52B case 101519
                 mov     eax, [eax+10h]
                 test    eax, eax
                 jz      short loc_4CB712
@@ -319283,14 +319330,14 @@ loc_4CB712:                             ; CODE XREF: sub_4CB4F0+1FF↑j
 
 loc_4CB730:                             ; CODE XREF: sub_4CB4F0+3B↑j
                                         ; DATA XREF: .text:jpt_4CB52B↓o
-                mov     ecx, g_sys_568054 ; jumptable 004CB52B case 101518
+                mov     ecx, g_inventory ; jumptable 004CB52B case 101518
                 push    ebp
                 push    0
                 push    ebp
                 mov     edi, [ecx]
                 push    18B75h
                 call    dword ptr [edi+10h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    eax
                 push    0
                 call    dword ptr [edi+4]
@@ -319315,7 +319362,7 @@ loc_4CB730:                             ; CODE XREF: sub_4CB4F0+3B↑j
                 add     edx, ecx
                 push    eax
                 mov     [esi+39Ch], edx
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     edx, [ecx]
                 call    dword ptr [edx+0Ch]
                 mov     eax, [esp+14h+var_4]
@@ -319971,7 +320018,7 @@ arg_10          = dword ptr  14h
                 mov     [esp+40h+var_1C], eax
                 test    ecx, ecx
                 jz      loc_4CC313
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 lea     eax, [ecx+58h]
                 mov     ecx, [esp+40h+arg_10]
                 test    ecx, ecx
@@ -320826,7 +320873,7 @@ arg_14          = dword ptr  18h
                 mov     [esp+40h+var_1C], eax
                 test    ecx, ecx
                 jz      loc_4CCBA9
-                mov     ecx, g_sys_568F60
+                mov     ecx, g_fontMgr
                 lea     eax, [ecx+58h]
                 mov     ecx, [esp+40h+arg_14]
                 test    ecx, ecx
@@ -321651,7 +321698,7 @@ var_4           = dword ptr -4
                 push    eax
                 mov     large fs:0, esp
                 push    ecx
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 push    ebx
                 push    ebp
                 push    esi
@@ -323373,7 +323420,7 @@ var_4           = dword ptr -4
                 push    eax
                 mov     large fs:0, esp
                 sub     esp, 10h
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 push    ebx
                 push    ebp
                 push    esi
@@ -323730,7 +323777,7 @@ sub_4CDE00      proc near               ; CODE XREF: sub_4CDFA0+4B1↓p
                                         ; DATA XREF: sub_4CDFA0+4A1↓o
                 push    1               ; bShow
                 call    ds:ShowCursor
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    1
                 call    sub_4CE790
                 retn
@@ -323994,7 +324041,7 @@ loc_4CE034:                             ; CODE XREF: sub_4CDFA0+83↑j
 ; ---------------------------------------------------------------------------
 
 loc_4CE057:                             ; CODE XREF: sub_4CDFA0+A7↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    ebx
                 call    sub_4CE8B0
                 jmp     loc_4CE77A
@@ -324047,7 +324094,7 @@ loc_4CE0AF:                             ; CODE XREF: sub_4CDFA0+107↑j
                 mov     [esi+48h], ebx
                 mov     [esi+4Ch], ebx
                 mov     [esi+50h], ebx
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0D4h
                 push    offset g_heap_QGElement
                 mov     edi, [ecx+0C68h]
@@ -324311,7 +324358,7 @@ loc_4CE3A5:                             ; CODE XREF: sub_4CDFA0+3F4↑j
 ; ---------------------------------------------------------------------------
 
 loc_4CE3C8:                             ; CODE XREF: sub_4CDFA0+418↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    4
                 call    sub_4CE8B0
                 jmp     loc_4CE77A
@@ -324344,7 +324391,7 @@ loc_4CE3DA:                             ; CODE XREF: sub_4CDFA0+3AB↑j
                 call    dword ptr [eax+18h]
                 mov     [esi+6Ch], ebx
                 mov     [esi+70h], ebx
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    esi
                 call    sub_473650
                 mov     ecx, dword_568828
@@ -324450,7 +324497,7 @@ loc_4CE51D:                             ; CODE XREF: sub_4CDFA0+56C↑j
 ; ---------------------------------------------------------------------------
 
 loc_4CE540:                             ; CODE XREF: sub_4CDFA0+590↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    3
                 call    sub_4CE8B0
                 jmp     loc_4CE77A
@@ -324560,7 +324607,7 @@ loc_4CE652:                             ; CODE XREF: sub_4CDFA0+6A2↑j
                 push    2
 
 loc_4CE654:                             ; CODE XREF: sub_4CDFA0+620↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_4CE8B0
                 jmp     loc_4CE77A
 ; ---------------------------------------------------------------------------
@@ -324658,7 +324705,7 @@ loc_4CE70A:                             ; CODE XREF: sub_4CDFA0+759↑j
 ; ---------------------------------------------------------------------------
 
 loc_4CE72A:                             ; CODE XREF: sub_4CDFA0+77D↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    esi
                 call    sub_473650
                 push    698h
@@ -324678,7 +324725,7 @@ loc_4CE762:                             ; CODE XREF: sub_4CDFA0+7B7↑j
                 xor     eax, eax
 
 loc_4CE764:                             ; CODE XREF: sub_4CDFA0+7C0↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    1
                 push    eax
                 mov     [esp+3Ch+var_4], 0FFFFFFFFh
@@ -324727,7 +324774,7 @@ arg_0           = dword ptr  4
                 mov     ecx, [eax+5E4h]
                 test    ecx, ecx
                 jz      short loc_4CE7EB
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0
                 call    sub_4CE8B0
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
@@ -324780,7 +324827,7 @@ loc_4CE81E:                             ; CODE XREF: sub_4CE790+8A↑j
                 mov     eax, [edx+4Ch]
                 test    eax, eax
                 jz      short loc_4CE892
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    3
                 call    sub_4CE8B0
                 mov     ecx, [esi+88h]
@@ -324832,7 +324879,7 @@ arg_0           = dword ptr  4
                 sub     esp, 28h
                 push    ebp
                 mov     ebp, ecx
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    esi
                 call    sub_4735F0
                 mov     [esp+3Ch+var_34], 0
@@ -324863,7 +324910,7 @@ arg_0           = dword ptr  4
                 mov     esi, [esp+3Ch+arg_0]
                 cmp     esi, 3
                 jnz     short loc_4CE9C4
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 call    sub_493FA0
                 test    eax, eax
                 jnz     short loc_4CE99E
@@ -324899,7 +324946,7 @@ loc_4CE9C4:                             ; CODE XREF: sub_4CE8B0+BE↑j
                                         ; sub_4CE8B0+F6↑j
                 test    esi, esi
                 jnz     short loc_4CE9E7
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 push    esi
                 call    sub_493E90
                 mov     ecx, [esp+3Ch+var_C]
@@ -324913,7 +324960,7 @@ loc_4CE9C4:                             ; CODE XREF: sub_4CE8B0+BE↑j
 loc_4CE9E7:                             ; CODE XREF: sub_4CE8B0+116↑j
                 cmp     esi, 1
                 jnz     short loc_4CEA25
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 push    esi
                 call    sub_493F60
                 push    2BCh
@@ -324933,7 +324980,7 @@ loc_4CE9E7:                             ; CODE XREF: sub_4CE8B0+116↑j
 loc_4CEA25:                             ; CODE XREF: sub_4CE8B0+13A↑j
                 cmp     esi, 2
                 jnz     short loc_4CEA8F
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 push    0
                 call    sub_493F60
                 push    2BCh
@@ -324956,7 +325003,7 @@ loc_4CEA64:                             ; CODE XREF: sub_4CE8B0+169↑j
 
 loc_4CEA66:                             ; CODE XREF: sub_4CE8B0+173↑j
                                         ; sub_4CE8B0+1B2↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    1
                 push    eax
                 mov     [esp+44h+var_4], 0FFFFFFFFh
@@ -324972,7 +325019,7 @@ loc_4CEA66:                             ; CODE XREF: sub_4CE8B0+173↑j
 loc_4CEA8F:                             ; CODE XREF: sub_4CE8B0+178↑j
                 cmp     esi, 4
                 jnz     short loc_4CEAE1
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 push    330h
                 push    offset g_heap_QGPage
                 mov     dword ptr [eax+40h], 1
@@ -325094,7 +325141,7 @@ loc_4CEB9D:                             ; CODE XREF: sub_4CEB00+7D↑j
 ; ---------------------------------------------------------------------------
 
 loc_4CEBCB:                             ; CODE XREF: sub_4CEB00+4B↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    ebx
                 call    sub_4CE790
 
@@ -325121,7 +325168,7 @@ var_8           = dword ptr -8
 var_4           = dword ptr -4
 arg_0           = dword ptr  4
 
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 sub     esp, 0Ch
                 mov     eax, [ecx]
                 push    esi
@@ -325139,7 +325186,7 @@ arg_0           = dword ptr  4
                 mov     eax, [esp+14h+arg_0]
                 cmp     eax, esi
                 jnz     loc_4CECBF
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 cmp     [eax+8], esi
                 jz      short loc_4CEC7C
                 mov     ecx, [eax+24h]
@@ -325185,7 +325232,7 @@ loc_4CEC7C:                             ; CODE XREF: sub_4CEBF0+50↑j
 ; ---------------------------------------------------------------------------
 
 loc_4CECBF:                             ; CODE XREF: sub_4CEBF0+42↑j
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 push    1
                 call    sub_493E90
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
@@ -325436,7 +325483,7 @@ arg_4           = dword ptr  8
 
 ; __unwind { // SEH_4CEF20
                 mov     eax, large fs:0
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    0FFFFFFFFh
                 push    offset SEH_4CEF20
                 push    eax
@@ -325462,12 +325509,12 @@ loc_4CEF73:                             ; CODE XREF: sub_4CEF20+46↑j
                 xor     eax, eax
 
 loc_4CEF75:                             ; CODE XREF: sub_4CEF20+51↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    1
                 push    eax
                 mov     [esp+14h+var_4], 0FFFFFFFFh
                 call    sub_473520
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     dword ptr [ecx+8], 0
                 mov     ecx, [esp+0Ch+var_C]
                 mov     large fs:0, ecx
@@ -325498,7 +325545,7 @@ var_4           = dword ptr -4
                 mov     large fs:0, esp
                 push    ecx
                 push    ecx
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_473650
                 push    0FCh
                 push    offset g_heap_QGPage
@@ -325518,12 +325565,12 @@ loc_4CF000:                             ; CODE XREF: sub_4CEFB0+43↑j
                 xor     eax, eax
 
 loc_4CF002:                             ; CODE XREF: sub_4CEFB0+4E↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    1
                 push    eax
                 mov     [esp+18h+var_4], 0FFFFFFFFh
                 call    sub_473520
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     ecx, [esp+10h+var_C]
                 mov     dword ptr [eax+8], 0
                 mov     large fs:0, ecx
@@ -325554,7 +325601,7 @@ var_4           = dword ptr -4
                 mov     large fs:0, esp
                 push    ecx
                 push    ecx
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 call    sub_473650
                 push    0FCh
                 push    offset g_heap_QGPage
@@ -325574,12 +325621,12 @@ loc_4CF090:                             ; CODE XREF: sub_4CF040+43↑j
                 xor     eax, eax
 
 loc_4CF092:                             ; CODE XREF: sub_4CF040+4E↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    1
                 push    eax
                 mov     [esp+18h+var_4], 0FFFFFFFFh
                 call    sub_473520
-                mov     eax, g_sys_567394
+                mov     eax, g_talkMgr
                 mov     ecx, [esp+10h+var_C]
                 mov     dword ptr [eax+8], 0
                 mov     large fs:0, ecx
@@ -327238,7 +327285,7 @@ loc_4D0014:                             ; CODE XREF: QGOverland_LoadBitmap+FE↑
                 mov     [esp+0B0h+var_4], 0FFFFFFFFh
 
 loc_4D00DE:                             ; CODE XREF: QGOverland_LoadBitmap+13F↑j
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 mov     edx, [ecx]
                 call    dword ptr [edx]
                 mov     ecx, g_game
@@ -328392,14 +328439,14 @@ loc_4D0DF7:                             ; CODE XREF: sub_4D0930+360↑j
                 call    sub_4D2210
                 test    ax, ax
                 jz      loc_4D0F2C
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    1
                 push    18B4Ah
                 mov     edx, [ecx]
                 call    dword ptr [edx+18h]
                 test    eax, eax
                 jz      short loc_4D0E51
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 xor     edi, edi
                 push    edi
                 push    18B4Bh
@@ -328414,14 +328461,14 @@ loc_4D0E51:                             ; CODE XREF: sub_4D0930+506↑j
                 xor     edi, edi
 
 loc_4D0E53:                             ; CODE XREF: sub_4D0930+51F↑j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    1
                 push    18B4Bh
                 mov     edx, [ecx]
                 call    dword ptr [edx+18h]
                 test    eax, eax
                 jz      short loc_4D0EA4
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    edi
                 push    18B4Ah
                 mov     eax, [ecx]
@@ -330284,7 +330331,7 @@ arg_0           = word ptr  4
 arg_4           = word ptr  8
 
                 sub     esp, 0Ch
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 push    esi
                 mov     esi, ecx
                 mov     dx, [esp+10h+arg_0]
@@ -330323,7 +330370,7 @@ arg_0           = word ptr  4
 arg_4           = word ptr  8
 
                 sub     esp, 14h
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 push    14h
                 mov     edx, [eax+1Ch]
                 mov     ax, [esp+18h+arg_4]
@@ -330559,7 +330606,7 @@ arg_0           = dword ptr  8
                 mov     edi, [edx+58Ch]
                 test    edi, edi
                 jg      loc_4D2AF2
-                mov     edx, g_sys_567394
+                mov     edx, g_talkMgr
                 mov     edx, [edx+70h]
                 sub     edx, 0
                 jz      loc_4D2A61
@@ -332512,7 +332559,7 @@ loc_4D39EC:                             ; CODE XREF: sub_4D36F0+2E6↑j
                 push    ecx
                 mov     ecx, esi
                 call    sub_4D53F0
-                mov     edx, g_sys_5684BC
+                mov     edx, g_stateLog
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     eax, [edx+1Ch]
                 mov     edx, [ecx+144h]
@@ -332555,7 +332602,7 @@ loc_4D39EC:                             ; CODE XREF: sub_4D36F0+2E6↑j
                 mov     ebx, esi
 
 loc_4D3ADA:                             ; CODE XREF: sub_4D36F0+449↓j
-                mov     edx, g_sys_5684BC
+                mov     edx, g_stateLog
                 mov     ecx, [edx+1Ch]
                 push    ecx
                 push    eax
@@ -332756,7 +332803,7 @@ loc_4D3D76:                             ; CODE XREF: sub_4D36F0+66E↑j
 
 loc_4D3D8A:                             ; CODE XREF: sub_4D36F0+659↑j
                                         ; sub_4D36F0+663↑j ...
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 mov     dx, [esi+2C4h]
                 mov     ecx, [eax+1Ch]
                 mov     eax, [esi+7Ch]
@@ -333685,7 +333732,7 @@ loc_4D46AD:                             ; CODE XREF: sub_4D4630+70↑j
                 jle     short loc_4D4743
 
 loc_4D46D0:                             ; CODE XREF: sub_4D4630+111↓j
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 mov     edx, [ecx+1Ch]
                 lea     ecx, [ebp-40h]
                 push    edx
@@ -333703,7 +333750,7 @@ loc_4D46D0:                             ; CODE XREF: sub_4D4630+111↓j
                 add     esi, ecx
                 test    al, al
                 jz      short loc_4D4711
-                mov     edx, g_sys_5684BC
+                mov     edx, g_stateLog
                 mov     ecx, [edi+78h]
                 cmp     ecx, [edx+1Ch]
                 jnz     short loc_4D4711
@@ -334104,7 +334151,7 @@ var_8           = dword ptr -8
 var_4           = word ptr -4
 arg_0           = dword ptr  4
 
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 sub     esp, 10h
                 push    esi
                 push    edi
@@ -334180,7 +334227,7 @@ arg_0           = dword ptr  4
 
                 push    ebp
                 mov     ebp, ecx
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 push    edi
                 mov     edi, [esp+8+arg_0]
                 mov     edx, [ecx+1Ch]
@@ -334281,7 +334328,7 @@ arg_0           = dword ptr  4
                 push    0FFFFFFFFh
                 push    offset SEH_4D4BB0
                 push    eax
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 mov     large fs:0, esp
                 sub     esp, 1Ch
                 push    ebx
@@ -334321,7 +334368,7 @@ loc_4D4C00:                             ; CODE XREF: sub_4D4BB0+3E↑j
 
 loc_4D4C1C:                             ; CODE XREF: sub_4D4BB0+2E↑j
                                         ; sub_4D4BB0+5E↑j
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 mov     eax, [edi+4]
                 cmp     eax, [ecx+1Ch]
                 jz      loc_4D4DC9
@@ -334344,7 +334391,7 @@ loc_4D4C1C:                             ; CODE XREF: sub_4D4BB0+2E↑j
                 jz      loc_4D4D0D
 
 loc_4D4C67:                             ; CODE XREF: sub_4D4BB0+A2↑j
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 mov     ecx, [eax+1Ch]
                 mov     ax, [esi+2C8h]
                 cmp     ax, 384h
@@ -334491,7 +334538,7 @@ arg_0           = dword ptr  4
                 push    0FFFFFFFFh
                 push    offset SEH_4D4DE0
                 push    eax
-                mov     edx, g_sys_5684BC
+                mov     edx, g_stateLog
                 mov     large fs:0, esp
                 sub     esp, 8
                 push    esi
@@ -334637,7 +334684,7 @@ arg_0           = dword ptr  4
                 mov     edi, eax
                 test    edi, edi
                 jz      short loc_4D4FA4
-                mov     edx, g_sys_5684BC
+                mov     edx, g_stateLog
                 mov     eax, [edx+40h]
                 test    eax, eax
                 jz      short loc_4D4F9C
@@ -334679,7 +334726,7 @@ arg_8           = dword ptr  0Ch
 arg_C           = dword ptr  10h
 arg_10          = dword ptr  14h
 
-                mov     eax, g_sys_5684BC
+                mov     eax, g_stateLog
                 push    esi
                 mov     edx, [eax+8]
                 test    edx, edx
@@ -334742,13 +334789,13 @@ arg_8           = dword ptr  0Ch
                 push    ebx
                 push    esi
                 mov     esi, ecx
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 push    eax
                 call    sub_4944B0
                 xor     bl, bl
                 test    eax, eax
                 jnz     short loc_4D503B
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 mov     eax, [ecx+8]
                 test    eax, eax
                 jnz     loc_4D50C7
@@ -338453,7 +338500,7 @@ arg_2           = word ptr  6
                 lea     edx, [esp+arg_0]
                 mov     [esp+arg_0], ax
                 mov     eax, [ecx+14h]
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 push    edx
                 push    4
                 push    0
@@ -338488,7 +338535,7 @@ arg_8           = word ptr  0Ch
                 lea     edx, [esp+8+var_8]
                 mov     [esp+8+var_4], ax
                 mov     eax, [ecx+14h]
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 push    edx
                 push    8
                 push    1
@@ -340212,7 +340259,7 @@ arg_0           = dword ptr  4
                 lea     edx, [esp+arg_0]
                 mov     [esp+arg_0], eax
                 mov     eax, [ecx+14h]
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 push    edx
                 push    4
                 push    0
@@ -341266,7 +341313,7 @@ arg_10          = dword ptr  14h
                 push    edx
                 push    eax
                 push    ecx
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 call    sub_4960B0
                 retn    14h
 sub_4D8350      endp
@@ -341296,7 +341343,7 @@ arg_10          = dword ptr  14h
                 push    edx
                 push    eax
                 push    ecx
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 call    sub_4961B0
                 retn    14h
 sub_4D8380      endp
@@ -341342,7 +341389,7 @@ arg_28          = word ptr  2Ch
                 push    edx             ; int
                 push    eax             ; int
                 push    ecx             ; __int16
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 call    sub_496210
                 retn    2Ch ; ','
 sub_4D83B0      endp
@@ -341373,7 +341420,7 @@ arg_14          = dword ptr  18h
                 mov     edx, [esp+0Ch+arg_0]
                 push    eax
                 push    ecx
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 push    edx
                 call    sub_4962D0
                 retn    18h
@@ -341396,7 +341443,7 @@ arg_8           = dword ptr  0Ch
                 mov     edx, [esp+arg_0]
                 push    eax
                 push    ecx
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 push    edx
                 call    sub_496330
                 retn    0Ch
@@ -341420,7 +341467,7 @@ arg_8           = dword ptr  0Ch
                 mov     edx, [esp+arg_0]
                 push    eax
                 push    ecx
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 push    edx
                 call    sub_496070
                 retn    0Ch
@@ -341959,7 +342006,7 @@ var_4           = dword ptr -4
                 push    ebp
                 push    esi
                 mov     esi, ecx
-                mov     ecx, g_sys_5684BC
+                mov     ecx, g_stateLog
                 xor     ebp, ebp
                 xor     eax, eax
                 push    edi
@@ -341970,7 +342017,7 @@ var_4           = dword ptr -4
                 mov     [esp+0CCh+var_AC], eax
 
 loc_4D886C:                             ; CODE XREF: sub_4D8830+54↓j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    2
                 push    0FAh
                 push    18B47h
@@ -341978,13 +342025,13 @@ loc_4D886C:                             ; CODE XREF: sub_4D8830+54↓j
                 call    dword ptr [edx+10h]
                 dec     edi
                 jnz     short loc_4D886C
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    2
                 push    1
                 push    18B69h
                 mov     eax, [ecx]
                 call    dword ptr [eax+10h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    2
                 push    1
                 push    18B24h
@@ -341994,7 +342041,7 @@ loc_4D886C:                             ; CODE XREF: sub_4D8830+54↓j
                 mov     ebx, 14h
                 mov     ecx, [eax+144h]
                 mov     eax, [ecx+2Ch]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 cmp     eax, ebx
                 jz      short loc_4D88DB
                 mov     edx, [ecx]
@@ -342013,157 +342060,157 @@ loc_4D88DB:                             ; CODE XREF: sub_4D8830+99↑j
                 call    dword ptr [eax+10h]
 
 loc_4D88E9:                             ; CODE XREF: sub_4D8830+A9↑j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    3
                 push    0FAh
                 push    18B47h
                 mov     edx, [ecx]
                 call    dword ptr [edx+10h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    3
                 push    0FAh
                 push    18B47h
                 mov     eax, [ecx]
                 call    dword ptr [eax+10h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    3
                 push    1
                 push    18B30h
                 mov     edx, [ecx]
                 call    dword ptr [edx+10h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    3
                 push    1
                 push    18AF3h
                 mov     eax, [ecx]
                 call    dword ptr [eax+10h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    4
                 push    0FAh
                 push    18B47h
                 mov     edx, [ecx]
                 call    dword ptr [edx+10h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    4
                 push    0FAh
                 push    18B47h
                 mov     eax, [ecx]
                 call    dword ptr [eax+10h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    4
                 push    1
                 push    18B2Fh
                 mov     edx, [ecx]
                 call    dword ptr [edx+10h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    4
                 push    1
                 push    18B3Ah
                 mov     eax, [ecx]
                 call    dword ptr [eax+10h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    5
                 push    0FAh
                 push    18B47h
                 mov     edx, [ecx]
                 call    dword ptr [edx+10h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    5
                 push    0FAh
                 push    18B47h
                 mov     eax, [ecx]
                 call    dword ptr [eax+10h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    5
                 push    1
                 push    18B2Eh
                 mov     edx, [ecx]
                 call    dword ptr [edx+10h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    5
                 push    1
                 push    18B3Dh
                 mov     eax, [ecx]
                 call    dword ptr [eax+10h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    6
                 push    0FAh
                 push    18B47h
                 mov     edx, [ecx]
                 call    dword ptr [edx+10h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    6
                 mov     eax, [ecx]
                 push    0FAh
                 push    18B47h
                 call    dword ptr [eax+10h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    6
                 push    1
                 push    18B2Dh
                 mov     edx, [ecx]
                 call    dword ptr [edx+10h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    6
                 push    1
                 push    18B07h
                 mov     eax, [ecx]
                 call    dword ptr [eax+10h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    7
                 push    0FAh
                 push    18B47h
                 mov     edx, [ecx]
                 call    dword ptr [edx+10h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    7
                 push    0FAh
                 push    18B47h
                 mov     eax, [ecx]
                 call    dword ptr [eax+10h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    7
                 push    1
                 push    18B2Ch
                 mov     edx, [ecx]
                 call    dword ptr [edx+10h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    7
                 push    1
                 push    18B3Bh
                 mov     eax, [ecx]
                 call    dword ptr [eax+10h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    8
                 push    1
                 push    18AF3h
                 mov     edx, [ecx]
                 call    dword ptr [edx+10h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    8
                 push    1
                 push    18AF5h
                 mov     eax, [ecx]
                 call    dword ptr [eax+10h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    8
                 push    1
                 push    18AEEh
                 mov     edx, [ecx]
                 call    dword ptr [edx+10h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    9
                 push    1
                 push    18AF7h
                 mov     eax, [ecx]
                 call    dword ptr [eax+10h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    9
                 push    1
                 push    18AFFh
                 mov     edx, [ecx]
                 call    dword ptr [edx+10h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    9
                 push    1
                 push    18B02h
@@ -342172,7 +342219,7 @@ loc_4D88E9:                             ; CODE XREF: sub_4D8830+A9↑j
                 mov     edi, 5
 
 loc_4D8B14:                             ; CODE XREF: sub_4D8830+2F9↓j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0Ah
                 push    1
                 push    18B0Dh
@@ -342183,7 +342230,7 @@ loc_4D8B14:                             ; CODE XREF: sub_4D8830+2F9↓j
                 mov     edi, 5
 
 loc_4D8B30:                             ; CODE XREF: sub_4D8830+315↓j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0Ah
                 push    1
                 push    18B0Eh
@@ -342194,7 +342241,7 @@ loc_4D8B30:                             ; CODE XREF: sub_4D8830+315↓j
                 mov     edi, 5
 
 loc_4D8B4C:                             ; CODE XREF: sub_4D8830+331↓j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0Ah
                 push    1
                 push    18B0Fh
@@ -342205,7 +342252,7 @@ loc_4D8B4C:                             ; CODE XREF: sub_4D8830+331↓j
                 mov     edi, 5
 
 loc_4D8B68:                             ; CODE XREF: sub_4D8830+34D↓j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0Ah
                 push    1
                 push    18B10h
@@ -342213,31 +342260,31 @@ loc_4D8B68:                             ; CODE XREF: sub_4D8830+34D↓j
                 call    dword ptr [eax+10h]
                 dec     edi
                 jnz     short loc_4D8B68
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0Bh
                 push    1
                 push    18B32h
                 mov     edx, [ecx]
                 call    dword ptr [edx+10h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0Ch
                 push    1
                 push    18B3Bh
                 mov     eax, [ecx]
                 call    dword ptr [eax+10h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0Ch
                 push    1
                 push    18B3Ch
                 mov     edx, [ecx]
                 call    dword ptr [edx+10h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0Ch
                 push    1
                 push    18B3Dh
                 mov     eax, [ecx]
                 call    dword ptr [eax+10h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0Ch
                 push    1
                 push    18B3Eh
@@ -342246,7 +342293,7 @@ loc_4D8B68:                             ; CODE XREF: sub_4D8830+34D↓j
                 mov     edi, ebx
 
 loc_4D8BE5:                             ; CODE XREF: sub_4D8830+3CD↓j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0Dh
                 push    0FAh
                 push    18B47h
@@ -342257,7 +342304,7 @@ loc_4D8BE5:                             ; CODE XREF: sub_4D8830+3CD↓j
                 mov     edi, 4
 
 loc_4D8C04:                             ; CODE XREF: sub_4D8830+3EC↓j
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0Eh
                 push    0FAh
                 push    18B47h
@@ -342265,25 +342312,25 @@ loc_4D8C04:                             ; CODE XREF: sub_4D8830+3EC↓j
                 call    dword ptr [edx+10h]
                 dec     edi
                 jnz     short loc_4D8C04
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0Fh
                 push    1
                 push    18B3Fh
                 mov     eax, [ecx]
                 call    dword ptr [eax+10h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0Fh
                 push    1
                 push    18B42h
                 mov     edx, [ecx]
                 call    dword ptr [edx+10h]
-                mov     ecx, g_sys_568054
+                mov     ecx, g_inventory
                 push    0Fh
                 push    1
                 push    18B3Ah
                 mov     eax, [ecx]
                 call    dword ptr [eax+10h]
-                mov     ecx, g_sys_567394
+                mov     ecx, g_talkMgr
                 push    ebx
                 push    offset g_heap_QGMessageTree
                 mov     edi, [ecx+0C68h]
@@ -408118,7 +408165,7 @@ SEH_46F040:                             ; DATA XREF: sub_46F040+8↑o
 ; END OF FUNCTION CHUNK FOR sub_46F040
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_46F180
+; START OF FUNCTION CHUNK FOR QGTalkMgr_ctor
 
 loc_4FD440:                             ; DATA XREF: .rdata:stru_519130↓o
 ; __unwind { // SEH_46F180
@@ -408342,11 +408389,11 @@ loc_4FD5BB:                             ; DATA XREF: .rdata:00519220↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_46F180:                             ; DATA XREF: sub_46F180+2↑o
+SEH_46F180:                             ; DATA XREF: QGTalkMgr_ctor+2↑o
                 mov     eax, offset stru_519110
                 jmp     ___CxxFrameHandler
 ; } // starts at 4FD440
-; END OF FUNCTION CHUNK FOR sub_46F180
+; END OF FUNCTION CHUNK FOR QGTalkMgr_ctor
 ; ---------------------------------------------------------------------------
 ; START OF FUNCTION CHUNK FOR sub_46F750
 
@@ -408459,7 +408506,7 @@ SEH_46F750:                             ; DATA XREF: sub_46F750+2↑o
 ; END OF FUNCTION CHUNK FOR sub_46F750
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_46F8F0
+; START OF FUNCTION CHUNK FOR QGTalkMgr_Reset
 
 loc_4FD6C0:                             ; DATA XREF: .rdata:stru_5192E8↓o
 ; __unwind { // SEH_46F8F0              ; void *
@@ -408512,11 +408559,11 @@ loc_4FD708:                             ; DATA XREF: .rdata:00519330↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_46F8F0:                             ; DATA XREF: sub_46F8F0+2↑o
+SEH_46F8F0:                             ; DATA XREF: QGTalkMgr_Reset+2↑o
                 mov     eax, offset stru_5192C8
                 jmp     ___CxxFrameHandler
 ; } // starts at 4FD6C0
-; END OF FUNCTION CHUNK FOR sub_46F8F0
+; END OF FUNCTION CHUNK FOR QGTalkMgr_Reset
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_46FF20
@@ -408894,7 +408941,7 @@ SEH_472230:                             ; DATA XREF: sub_472230+E↑o
 ; END OF FUNCTION CHUNK FOR sub_472230
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_473CB0
+; START OF FUNCTION CHUNK FOR QGTalkMgr_Clear
 
 loc_4FD9F0:                             ; DATA XREF: .rdata:stru_519600↓o
 ; __unwind { // SEH_473CB0              ; void *
@@ -408917,11 +408964,11 @@ loc_4FDA08:                             ; DATA XREF: .rdata:00519618↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_473CB0:                             ; DATA XREF: sub_473CB0+8↑o
+SEH_473CB0:                             ; DATA XREF: QGTalkMgr_Clear+8↑o
                 mov     eax, offset stru_5195E0
                 jmp     ___CxxFrameHandler
 ; } // starts at 4FD9F0
-; END OF FUNCTION CHUNK FOR sub_473CB0
+; END OF FUNCTION CHUNK FOR QGTalkMgr_Clear
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_473E40
@@ -411773,7 +411820,7 @@ SEH_47D7E0:                             ; DATA XREF: QGGame_v130_NewQGScript+2�
 ; END OF FUNCTION CHUNK FOR QGGame_v130_NewQGScript
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_47DC40
+; START OF FUNCTION CHUNK FOR QGGame_SayImpl
 
 loc_4FEE90:                             ; DATA XREF: .rdata:stru_51A780↓o
 ; __unwind { // SEH_47DC40              ; void *
@@ -411836,11 +411883,11 @@ loc_4FEEDC:                             ; DATA XREF: .rdata:0051A7C0↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_47DC40:                             ; DATA XREF: sub_47DC40+2↑o
+SEH_47DC40:                             ; DATA XREF: QGGame_SayImpl+2↑o
                 mov     eax, offset stru_51A760
                 jmp     ___CxxFrameHandler
 ; } // starts at 4FEE90
-; END OF FUNCTION CHUNK FOR sub_47DC40
+; END OF FUNCTION CHUNK FOR QGGame_SayImpl
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR QGGame_v144_NewObj
@@ -421613,7 +421660,7 @@ SEH_4AF280:                             ; DATA XREF: sub_4AF280+2↑o
 ; END OF FUNCTION CHUNK FOR sub_4AF280
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR QGHero_ctor
+; START OF FUNCTION CHUNK FOR QGPlayer_ctor
 
 loc_503760:                             ; DATA XREF: .rdata:stru_51E8F0↓o
 ; __unwind { // SEH_4AFA30
@@ -421629,11 +421676,11 @@ loc_503768:                             ; DATA XREF: .rdata:0051E8F8↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_4AFA30:                             ; DATA XREF: QGHero_ctor+2↑o
+SEH_4AFA30:                             ; DATA XREF: QGPlayer_ctor+2↑o
                 mov     eax, offset stru_51E8D0
                 jmp     ___CxxFrameHandler
 ; } // starts at 503760
-; END OF FUNCTION CHUNK FOR QGHero_ctor
+; END OF FUNCTION CHUNK FOR QGPlayer_ctor
 ; ---------------------------------------------------------------------------
                 align 10h
 ; [00000012 BYTES: COLLAPSED CHUNK OF FUNCTION std::strstreambuf::~strstreambuf(void). PRESS NUMPAD+ TO EXPAND]
@@ -423851,7 +423898,7 @@ SEH_4C5760:                             ; DATA XREF: sub_4C5760+8↑o
 ; END OF FUNCTION CHUNK FOR sub_4C5760
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4C5880
+; START OF FUNCTION CHUNK FOR QGHeroChar_AddInventoryItem
 
 loc_5047A0:                             ; DATA XREF: .rdata:stru_51FC00↓o
 ; __unwind { // SEH_4C5880
@@ -423878,11 +423925,11 @@ unknown_libname_163:                    ; DATA XREF: .rdata:0051FC10↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_4C5880:                             ; DATA XREF: sub_4C5880+2↑o
+SEH_4C5880:                             ; DATA XREF: QGHeroChar_AddInventoryItem+2↑o
                 mov     eax, offset stru_51FBE0
                 jmp     ___CxxFrameHandler
 ; } // starts at 5047A0
-; END OF FUNCTION CHUNK FOR sub_4C5880
+; END OF FUNCTION CHUNK FOR QGHeroChar_AddInventoryItem
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_4C6080
@@ -431990,8 +432037,9 @@ off_50A410      dd offset loc_462030    ; DATA XREF: sub_4616F0+1CE↑o
 off_50A418      dd offset loc_462060    ; DATA XREF: sub_4616F0+1C7↑o
                                         ; .text:00462069↑o ...
                 align 10h
-off_50A420      dd offset sub_4C3CD0    ; DATA XREF: sub_4616F0+3E↑o
+QGHeroChar_vtbl dd offset sub_4C3CD0    ; DATA XREF: sub_4616F0+3E↑o
                                         ; sub_464FF0+37↑o ...
+                                        ; QGHeroChar vtable (57 slots)
                 dd offset sub_4C2580
                 dd offset sub_461F50
                 dd offset sub_4C3420
@@ -432017,19 +432065,19 @@ off_50A420      dd offset sub_4C3CD0    ; DATA XREF: sub_4616F0+3E↑o
                 dd offset sub_4C5C20
                 dd offset sub_461F90
                 dd offset sub_461FA0
-                dd offset sub_4C4630
+                dd offset QGHeroChar_v068
                 dd offset sub_4C5050
                 dd offset sub_461F60
                 dd offset sub_4CB810
-                dd offset sub_4C3B20
+                dd offset QGHeroChar_v078
                 dd offset sub_4C5560
-                dd offset sub_4C5880
+                dd offset QGHeroChar_AddInventoryItem
                 dd offset sub_4C5850
                 dd offset sub_4C5760
-                dd offset sub_461FF0
-                dd offset sub_462000
-                dd offset sub_462010
-                dd offset sub_4C37E0
+                dd offset QGActor_IsBusy
+                dd offset QGActor_TestStateBit3
+                dd offset QGActor_HasSize
+                dd offset QGHeroChar_UseSkill
                 dd offset sub_4C4610
                 dd offset sub_461FE0
                 dd offset sub_4C31D0
@@ -432039,7 +432087,7 @@ off_50A420      dd offset sub_4C3CD0    ; DATA XREF: sub_4616F0+3E↑o
                 dd offset sub_4C4870
                 dd offset sub_461FC0
                 dd offset sub_4C4B90
-                dd offset sub_4C3AF0
+                dd offset QGHeroChar_UseSkillAndLog
                 dd offset sub_4C6060
                 dd offset sub_4C5C80
                 dd offset sub_4C8830
@@ -432048,7 +432096,7 @@ off_50A420      dd offset sub_4C3CD0    ; DATA XREF: sub_4616F0+3E↑o
                 dd offset sub_4C8A60
                 dd offset sub_4C5F00
                 dd offset sub_4C34E0
-off_50A504      dd offset loc_464190    ; DATA XREF: sub_4623F0+57↑o
+off_50A504      dd offset sub_464190    ; DATA XREF: sub_4623F0+57↑o
                                         ; sub_462510+31↑o
 off_50A508      dd offset loc_464180    ; DATA XREF: sub_4623F0+50↑o
                                         ; sub_462510+2B↑o
@@ -432164,8 +432212,8 @@ dbl_50AA60      dq 0.06                 ; DATA XREF: sub_46F040+4F↑r
                 dd 3FE80000h
 dbl_50AA78      dq 36.0                 ; DATA XREF: sub_472230+8A1↑r
                                         ; sub_472230+B96↑r
-dbl_50AA80      dq 3.0                  ; DATA XREF: sub_473A70+49↑r
-dbl_50AA88      dq 4.0                  ; DATA XREF: sub_473B90+44↑r
+dbl_50AA80      dq 3.0                  ; DATA XREF: QGTalkMgr_ShowText+49↑r
+dbl_50AA88      dq 4.0                  ; DATA XREF: QGTalkMgr_ShowTextAlt+44↑r
 off_50AA90      dd offset loc_4743F0    ; DATA XREF: sub_466EA0+1F↑o
                                         ; sub_466F10+11↑o
                 align 8
@@ -432311,25 +432359,27 @@ off_50AC58      dd offset loc_46DC50    ; DATA XREF: sub_46D960+45↑o
 off_50AC60      dd offset loc_471C40    ; DATA XREF: sub_46DD60+1D7↑o
                                         ; .text:00471C49↑o ...
                 dd offset G2Node_Unlink
-off_50AC68      dd offset sub_46F8F0    ; DATA XREF: sub_46F180+96↑o
+QGTalkMgr_vtbl  dd offset QGTalkMgr_Reset
+                                        ; DATA XREF: QGTalkMgr_ctor+96↑o
                                         ; sub_46F750+1D↑o
-                dd offset sub_473740
-                dd offset sub_473830
-                dd offset sub_473900
-                dd offset sub_4739F0
-                dd offset sub_473A70
-                dd offset sub_473B90
+                                        ; QGTalkMgr vtable, 13 slots
+                dd offset QGTalkMgr_Show_a
+                dd offset QGTalkMgr_Show_b
+                dd offset QGTalkMgr_Show_c
+                dd offset QGTalkMgr_v010
+                dd offset QGTalkMgr_ShowText
+                dd offset QGTalkMgr_ShowTextAlt
                 dd offset nullsub_1
-                dd offset sub_473CB0
-                dd offset sub_4740A0
-                dd offset sub_4740F0
-                dd offset sub_474110
+                dd offset QGTalkMgr_Clear
+                dd offset QGTalkMgr_FindTalkerSlot
+                dd offset QGTalkMgr_GetCurrentTalker
+                dd offset QGTalkMgr_ClearCurrentTalker
                 dd offset sub_471080
-off_50AC9C      dd offset sub_473450    ; DATA XREF: sub_46F180+54↑o
+off_50AC9C      dd offset sub_473450    ; DATA XREF: QGTalkMgr_ctor+54↑o
                                         ; sub_46F750+121↑o ...
-off_50ACA0      dd offset loc_4721F0    ; DATA XREF: sub_46F180+3E↑o
+off_50ACA0      dd offset loc_4721F0    ; DATA XREF: QGTalkMgr_ctor+3E↑o
                                         ; sub_46F750+14A↑o ...
-off_50ACA4      dd offset loc_4721B0    ; DATA XREF: sub_46F180+28↑o
+off_50ACA4      dd offset loc_4721B0    ; DATA XREF: QGTalkMgr_ctor+28↑o
                                         ; sub_46F750+173↑o ...
                 dd 10003h, 2D00005h
 word_50ACB0     dw 3Ah                  ; DATA XREF: sub_433CE0+3E↑r
@@ -433720,14 +433770,15 @@ off_50E8A8      dd offset loc_4B08E0    ; DATA XREF: sub_4AB280+51↑o
 off_50E9B8      dd offset loc_4B0900    ; DATA XREF: sub_4AB280+21↑o
                                         ; sub_4AB3D0+10A↑o ...
                 dd offset G2Node_Unlink
-off_50E9C0      dd offset sub_423D50    ; DATA XREF: QGHero_ctor+5C↑o
+off_50E9C0      dd offset sub_423D50    ; DATA XREF: QGPlayer_ctor+5C↑o
                                         ; std::strstreambuf::~strstreambuf(void)+35↑o
                 align 8
-off_50E9C8      dd offset loc_4B08D0    ; DATA XREF: QGHero_ctor+52↑o
+off_50E9C8      dd offset loc_4B08D0    ; DATA XREF: QGPlayer_ctor+52↑o
                                         ; std::strstreambuf::~strstreambuf(void)+2B↑o
                 dd offset sub_42C820
-off_50E9D0      dd offset loc_4B08C0    ; DATA XREF: QGHero_ctor+4C↑o
+QGPlayer_sub_vtbl dd offset sub_4B08C0  ; DATA XREF: QGPlayer_ctor+4C↑o
                                         ; std::strstreambuf::~strstreambuf(void)+24↑o
+                                        ; secondary vtable at QGPlayer+0x10; +0xD8 = QGPlayer_GetHeroChar
                 dd offset G2Node_Unlink
                 dd offset sub_484030
                 dd offset sub_4AFBA0
@@ -433781,7 +433832,7 @@ off_50E9D0      dd offset loc_4B08C0    ; DATA XREF: QGHero_ctor+4C↑o
                 dd offset sub_425680
                 dd offset nullsub_7
                 dd offset sub_4CBA20
-                dd offset sub_4B0970
+                dd offset QGPlayer_GetHeroChar
                 dd offset sub_424E90
                 dd offset sub_4225D0
                 dd offset sub_420730
@@ -433795,8 +433846,9 @@ off_50E9D0      dd offset loc_4B08C0    ; DATA XREF: QGHero_ctor+4C↑o
                 dd offset sub_4208D0
                 dd offset sub_420930
                 align 10h
-off_50EAE0      dd offset loc_4AFAF0    ; DATA XREF: QGHero_ctor+46↑o
+QGPlayer_vtbl   dd offset loc_4AFAF0    ; DATA XREF: QGPlayer_ctor+46↑o
                                         ; std::strstreambuf::~strstreambuf(void)+1E↑o
+                                        ; QGPlayer vtable
                 dd offset G2Node_Unlink
                 dd offset sub_4ACFA0
 off_50EAEC      dd offset sub_423D50    ; DATA XREF: sub_4B07A0+2A↑o
@@ -434447,8 +434499,9 @@ dword_50F508    dd 0                    ; DATA XREF: sub_4C1E40+58↑r
                                         ; sub_4C2910+86↑r
 dword_50F50C    dd 0                    ; DATA XREF: sub_4C1E40+61↑r
                                         ; sub_4C2910+8F↑r
-dword_50F510    dd 186h                 ; DATA XREF: sub_4C3620+18↑o
-                                        ; sub_4C37E0+8↑r ...
+g_skillTable    dd 186h                 ; DATA XREF: sub_4C3620+18↑o
+                                        ; QGHeroChar_UseSkill+8↑r ...
+                                        ; table for QGHeroChar_UseSkill: 0x10 byte entries {id, points, state mask, ?}, zero terminated
 dword_50F514    dd 0Ah                  ; DATA XREF: sub_4C37B0↑r
                                         ; sub_4C37B0+D↑o
                 dd 2 dup(0Fh), 0B1h, 5, 0Fh, 10h, 28Eh, 5, 0Fh, 11h, 27Dh
@@ -434520,7 +434573,7 @@ dword_50F514    dd 0Ah                  ; DATA XREF: sub_4C37B0↑r
                 dd 263h, 32h, 0Fh, 3Fh, 2B4h, 0Ah, 0Fh, 8Dh, 2B5h, 5, 8
                 dd 8Eh, 4 dup(0)
 dword_5100F0    dd 186h                 ; DATA XREF: sub_4C3620+A5↑o
-                                        ; sub_4C37E0+173↑r ...
+                                        ; QGHeroChar_UseSkill+173↑r ...
                 dd 0Ah, 3Fh, 0Fh, 28Ah, 5, 3Fh, 0ABh, 27Dh, 5, 3Fh, 12h
                 dd 29Ch, 5, 3Fh, 13h, 2C3h, 5, 3Fh, 15h, 28Ch, 5, 3Fh
                 dd 16h, 2C6h, 0Ah, 3Fh, 17h, 24Fh, 14h, 3Fh, 24h, 280h
@@ -434558,8 +434611,8 @@ dword_5102E0    dd 18AEDh               ; DATA XREF: sub_4C1ED0↑r
 dword_510468    dd 0FFFFFFFFh           ; DATA XREF: sub_4C2D30:loc_4C2D5A↑r
                                         ; sub_4C2D30+36↑o ...
                 dd 0FAh
-dword_510470    dd 145h                 ; DATA XREF: sub_4C5880+53↑r
-                                        ; sub_4C5880+60↑o
+dword_510470    dd 145h                 ; DATA XREF: QGHeroChar_AddInventoryItem+53↑r
+                                        ; QGHeroChar_AddInventoryItem+60↑o
                 dd 0C000Ah, 0
                 dd 18CE0h, 113h, 146h, 0E000Dh, 0Ah, 0FFFFFFFFh, 12Ch
                 dd 14Ch, 1E001Dh, 0
@@ -439310,7 +439363,7 @@ stru_5190E8     FuncInfoV1 <19930520h, 1, offset stru_519108, 0, 0, 0, 0>
 stru_519108     UnwindMapEntry <-1, offset loc_4FD420>
                                         ; DATA XREF: .rdata:stru_5190E8↑o
 stru_519110     FuncInfoV1 <19930520h, 31, offset stru_519130, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_46F180:SEH_46F180↑o
+                                        ; DATA XREF: QGTalkMgr_ctor:SEH_46F180↑o
                 align 10h
 stru_519130     UnwindMapEntry <-1, offset loc_4FD440>
                                         ; DATA XREF: .rdata:stru_519110↑o
@@ -439365,7 +439418,7 @@ stru_519248     UnwindMapEntry <-1, offset loc_4FD5D0>
                 UnwindMapEntry <13, offset loc_4FD68B>
                 UnwindMapEntry <14, offset loc_4FD6A3>
 stru_5192C8     FuncInfoV1 <19930520h, 10, offset stru_5192E8, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_46F8F0:SEH_46F8F0↑o
+                                        ; DATA XREF: QGTalkMgr_Reset:SEH_46F8F0↑o
                 align 8
 stru_5192E8     UnwindMapEntry <-1, offset loc_4FD6C0>
                                         ; DATA XREF: .rdata:stru_5192C8↑o
@@ -439465,7 +439518,7 @@ stru_5194E0     UnwindMapEntry <-1, offset loc_4FD880>
                 UnwindMapEntry <-1, offset loc_4FD9C4>
                 UnwindMapEntry <30, offset loc_4FD9CF>
 stru_5195E0     FuncInfoV1 <19930520h, 4, offset stru_519600, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_473CB0:SEH_473CB0↑o
+                                        ; DATA XREF: QGTalkMgr_Clear:SEH_473CB0↑o
                 align 10h
 stru_519600     UnwindMapEntry <-1, offset loc_4FD9F0>
                                         ; DATA XREF: .rdata:stru_5195E0↑o
@@ -440060,7 +440113,7 @@ stru_51A748     UnwindMapEntry <-1, offset loc_4FEE60>
                 UnwindMapEntry <-1, offset loc_4FEE68>
                 UnwindMapEntry <-1, offset loc_4FEE73>
 stru_51A760     FuncInfoV1 <19930520h, 9, offset stru_51A780, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_47DC40:SEH_47DC40↑o
+                                        ; DATA XREF: QGGame_SayImpl:SEH_47DC40↑o
                 align 10h
 stru_51A780     UnwindMapEntry <-1, offset loc_4FEE90>
                                         ; DATA XREF: .rdata:stru_51A760↑o
@@ -442211,7 +442264,7 @@ stru_51E850     UnwindMapEntry <-1, offset loc_503660>
                 UnwindMapEntry <7, offset loc_503739>
                 UnwindMapEntry <14, offset loc_503741>
 stru_51E8D0     FuncInfoV1 <19930520h, 2, offset stru_51E8F0, 0, 0, 0, 0>
-                                        ; DATA XREF: QGHero_ctor:SEH_4AFA30↑o
+                                        ; DATA XREF: QGPlayer_ctor:SEH_4AFA30↑o
                 align 10h
 stru_51E8F0     UnwindMapEntry <-1, offset loc_503760>
                                         ; DATA XREF: .rdata:stru_51E8D0↑o
@@ -442854,7 +442907,7 @@ stru_51FBB8     FuncInfoV1 <19930520h, 1, offset stru_51FBD8, 0, 0, 0, 0>
 stru_51FBD8     UnwindMapEntry <-1, offset loc_504780>
                                         ; DATA XREF: .rdata:stru_51FBB8↑o
 stru_51FBE0     FuncInfoV1 <19930520h, 3, offset stru_51FC00, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4C5880:SEH_4C5880↑o
+                                        ; DATA XREF: QGHeroChar_AddInventoryItem:SEH_4C5880↑o
                 align 10h
 stru_51FC00     UnwindMapEntry <-1, offset loc_5047A0>
                                         ; DATA XREF: .rdata:stru_51FBE0↑o
@@ -461299,9 +461352,9 @@ dword_56738C    dd ?                    ; DATA XREF: sub_46DFD0+575↑w
 byte_567390     db ?                    ; DATA XREF: sub_46FF20+E↑r
                                         ; sub_46FF20+3F↑w ...
                 align 4
-g_sys_567394    dd ?                    ; DATA XREF: sub_401090+13D↑r
+g_talkMgr       dd ?                    ; DATA XREF: sub_401090+13D↑r
                                         ; sub_401770+1CA↑r ...
-                                        ; 0xCB8 byte object built by sub_46F180, QGGame+0x5C (role unknown)
+                                        ; QGTalkMgr: 0xCB8 byte conversation/caption UI object built by QGTalkMgr_ctor (sub_46F180), QGGame+0x5C. Target of the Say slots; holds the current message node (+0xA48) and speaker (+0xA4C), 9 talker slots at +0xC7C
 dword_567398    dd ?                    ; DATA XREF: sub_467860+16↑r
                                         ; sub_467860+26↑r ...
 dword_56739C    dd ?                    ; DATA XREF: sub_46DFD0+70C↑r
@@ -461320,9 +461373,9 @@ dword_5673D8    dd 31Eh dup(?)          ; DATA XREF: sub_475320+46↑o
 byte_568050     db ?                    ; DATA XREF: sub_474490↑r
                                         ; sub_474490+E↑w
                 align 4
-g_sys_568054    dd ?                    ; DATA XREF: QGApp_Run+1FD↑w
+g_inventory     dd ?                    ; DATA XREF: QGApp_Run+1FD↑w
                                         ; QGApp_PostRun:loc_41F4D0↑r ...
-                                        ; 0x30 byte object built by sub_474750 (near QGInventoryItem code), QGGame+0x60 (inventory?)
+                                        ; (?) 0x30 byte inventory list object built by sub_474750 (next to QGInventoryItem code), QGGame+0x60; used by QGHeroChar_AddInventoryItem
 dword_568058    dd ?                    ; DATA XREF: sub_4769E0+1091↑r
                                         ; sub_478420+38↑w ...
 dword_56805C    dd ?                    ; DATA XREF: sub_478420:loc_478460↑w
@@ -461371,9 +461424,9 @@ dword_5680D8    dd ?                    ; DATA XREF: sub_494700:loc_494868↑r
                 dd 0F7h dup(?)
 dword_5684B8    dd ?                    ; DATA XREF: sub_493FA0+48↑r
                                         ; sub_493FA0+CF↑r ...
-g_sys_5684BC    dd ?                    ; DATA XREF: sub_408200+A↑r
+g_stateLog      dd ?                    ; DATA XREF: sub_408200+A↑r
                                         ; sub_408810+75B↑r ...
-                                        ; 0xE4 byte object built by sub_493D50, QGGame+0x64
+                                        ; QGStateLog: 0xE4 byte state-change log built by sub_493D50, QGGame+0x64. QGStateLog_Post queues {room,obj,cmd,len,data} records (see docs/classes.md)
 dword_5684C0    dd 2 dup(?)             ; DATA XREF: sub_49C550+4D0↑o
 dword_5684C8    dd 80h dup(?)           ; DATA XREF: sub_41F240+59↑o
                                         ; sub_49C550+153↑o
@@ -461525,7 +461578,7 @@ byte_568F44     db ?                    ; DATA XREF: sub_4C7330+1↑r
                 align 4
 dword_568F48    dd ?                    ; DATA XREF: sub_4C3620+F5↑w
                                         ; sub_4C3620+112↑w ...
-dword_568F4C    dd ?                    ; DATA XREF: sub_4C2D90+26↑w
+dword_568F4C    dd ?                    ; DATA XREF: QGHeroChar_ctor+26↑w
                                         ; sub_4C2EC0+23↑r ...
 dword_568F50    dd ?                    ; DATA XREF: sub_4C7590+5E↑r
                                         ; sub_4C7590+83↑w ...
@@ -461535,9 +461588,9 @@ byte_568F58     db ?                    ; DATA XREF: sub_4C3620+1D↑w
                                         ; sub_4C3620:loc_4C365E↑r ...
                 align 4
 dword_568F5C    dd ?                    ; DATA XREF: sub_4C4100+8B↑w
-g_sys_568F60    dd ?                    ; DATA XREF: sub_406830+61↑r
+g_fontMgr       dd ?                    ; DATA XREF: sub_406830+61↑r
                                         ; sub_406830+6E↑r ...
-                                        ; 0x458 byte object built by sub_4CCC80, QGGame+0x68
+                                        ; (?) 0x458 byte font/text-metrics object built by sub_4CCC80, QGGame+0x68; QGTalkMgr_ShowText sizes caption boxes with sub_4CCEE0/4CCDC0/4CCE90
                 align 8
 g_heap_QGTimer  dd 7 dup(?)             ; DATA XREF: sub_44DA50+281↑o
                                         ; sub_44DA50+1286↑o ...
@@ -462358,8 +462411,8 @@ _idata          ends
                                         ; DATA XREF: ...
 ; UINT (__stdcall *GetDoubleClickTime)()
                 extrn GetDoubleClickTime:dword
-                                        ; CODE XREF: sub_46F180+4FF↑p
-                                        ; DATA XREF: sub_46F180+4FF↑r
+                                        ; CODE XREF: QGTalkMgr_ctor+4FF↑p
+                                        ; DATA XREF: QGTalkMgr_ctor+4FF↑r
 ; SHORT (__stdcall *GetAsyncKeyState)(int vKey)
                 extrn GetAsyncKeyState:dword ; CODE XREF: sub_465620+E↑p
                                         ; sub_465670+2F↑p ...

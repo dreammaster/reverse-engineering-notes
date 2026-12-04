@@ -118,7 +118,7 @@
 4C1D50	QGSound_GetFlagB0	-	returns byte impl+0xB0
 508C58	QGCharacter_vtbl	-	QGCharacter vtable (29 slots seen). Object 0x620 bytes (QGGame_NewCharacter, ctor sub_42DFC0 after base sub_4257A0)
 42DFC0	QGCharacter_ctor	-	QGCharacter ctor (0x620 bytes)
-4963C0	QGStateLog_Post	-	Post(objectId, cmd, size, data*) on g_stateLog (g_sys_5684BC): allocates a record {short room(g_app+0xBC)->+8; short obj; short cmd; short len; data[]} and queues it
+4963C0	QGStateLog_Post	-	Post(objectId, cmd, size, data*) on g_stateLog (g_stateLog): allocates a record {short room(g_app+0xBC)->+8; short obj; short cmd; short len; data[]} and queues it
 42DEF0	QGCharacter_Set_cmd1C	-	QGCharacter slot +0x2C: posts state-log command 0x1C for object [this+0x24] (a setter whose change is logged/replicated)
 425FF0	QGCharacter_Set_cmd0F	-	QGCharacter slot +0x30: posts state-log command 0x0F for object [this+0x24] (a setter whose change is logged/replicated)
 426020	QGCharacter_Set_cmd0E	-	QGCharacter slot +0x34: posts state-log command 0x0E for object [this+0x24] (a setter whose change is logged/replicated)
@@ -130,4 +130,4 @@
 426280	QGCharacter_Set_cmd10	-	QGCharacter slot +0x4C: posts state-log command 0x10 for object [this+0x24] (a setter whose change is logged/replicated)
 4262C0	QGCharacter_Set_cmd1A	-	QGCharacter slot +0x60: posts state-log command 0x1A for object [this+0x24] (a setter whose change is logged/replicated)
 426340	QGCharacter_Set_cmd0A	-	QGCharacter slot +0x64: posts state-log command 0x0A for object [this+0x24] (a setter whose change is logged/replicated)
-4AFA30	QGHero_ctor	-	(?) constructor of the 0x5B0 byte object stored at g_app+0x144 (base sub_4AB280); +0x58C/+0x590 are input-lock counters. Probably the player/hero
+4AFA30	QGPlayer_ctor	-	constructor of the 0x5B0 byte QGPlayer stored at g_app+0x144 (base sub_4AB280): input-lock counters +0x58C/+0x590, hero name at +0xC0, owns the QGHeroChar at +0x588

@@ -54,14 +54,45 @@ buffer wrapper) whose byte `+0x4A` is the playing flag – rooms test it directl
 ## QGCharacter and the state log
 
 `QGCharacter` (0x620 bytes, ctor `sub_42DFC0`) setters in slots +0x2C..+0x64 do not change anything locally first:
-each posts `(objectId = this+0x24, cmd, size, payload)` to `g_sys_5684BC` (`QGStateLog_Post`, `sub_4963C0`) which
+each posts `(objectId = this+0x24, cmd, size, payload)` to `g_stateLog` (`QGStateLog_Post`, `sub_4963C0`) which
 builds a record `{short room (g_app+0xBC)->+8, short obj, short cmd, short len, data[]}` and queues it. So
-`g_sys_5684BC` is a **state-change log** (savegame/replay or multiplayer sync - `Sierra Network` is in the exe;
+`g_stateLog` is a **state-change log** (savegame/replay or multiplayer sync - `Sierra Network` is in the exe;
 purpose not yet verified). Commands seen: 0x0A, 0x0C..0x10, 0x12..0x14, 0x1A, 0x1C.
+
+## QGTalkMgr (`g_talkMgr`, QGGame+0x5C) - the target of `Say`
+
+0xCB8 bytes, vtbl 0x50AC68 (13 slots), ctor `sub_46F180`. It is the **conversation/caption UI**: a set of `QGGraphic` panels
+(`+0xC..+0x28`, caption area 0x1A0 pixels high), lists of active nodes (`+0x9C`, `+0xA8`, `+0xB4`), the *current message
+node* (`+0xA48`) and *speaker* (`+0xA4C`), and a table of **9 talkers** at `+0xC7C` (current index `+0xCA0`).
+
+`QGGame_Say` (slot +0x134) is a wrapper: `g_talkMgr->sub_471FB0()` then `QGGame_SayImpl` (0x47DC40), which finds the
+node in the `QGMessageTree` (noun/verb/cond/seq), maps the speaker code letters `F..I` (0x46..0x49), stores node and
+speaker in the manager, shows the line (`Reset` slot +0x00, `Show` slot +0x04, `ShowText` slot +0x14) and starts the
+voice-over `QGSound`. `ShowText(text, double rgb[3])` measures the string with the font manager (`g_fontMgr`,
+QGGame+0x68, 0x458 bytes), centres the rectangle at `+0xF8..+0x104` and keeps the text at `+0x548`.
+Slots +0x24/+0x28/+0x2C: find talker slot / current talker / clear current talker. This matches the engine's own message
+"Dialog page interrupted talker(s)" (`RunDialogPage`, +0x13C).
+
+## QGPlayer and QGHeroChar (the hero)
+
+* `g_app+0x144` is a **QGPlayer** (0x5B0 bytes, ctor `QGPlayer_ctor` 0x4AFA30, base `sub_4AB280`): input-lock counters
+  `+0x58C/+0x590` (what `QGScript_LockControls` bumps), the hero's name at `+0xC0`, and at `+0x588` the character object.
+  Its secondary vtable (at `+0x10`) slot +0xD8 simply returns that object.
+* **`QGGame+0x80`** (the field rooms use most: 210 accesses in 27 DLLs) is that object, a **QGHeroChar**
+  (0x448 bytes, ctor `sub_4C2D90`, vtbl 0x50A420, 57 slots; set in `sub_4305C0`). Room usage
+  ([`room_engine_subobjects.tsv`](room_engine_subobjects.tsv), path `E+80`): slots +0x98 (65), +0x68 (43), +0x94 (29), +0x80 (23),
+  +0x90 (18), +0xC0 (9).
+  * **+0x98 `UseSkill(id)`** (verified): looks `id` up in the 0x10-byte-stride table `g_skillTable` (0x50F510), uses a game
+    flag bit (`g_game+0x90` bitfield) to detect first use, adds the table's points to the running skill total at `+0x3A0`
+    (capped at 1000), calls slot +0x78 and plays a sound. This is QfG's "learn by doing" mechanic. +0xC0 wraps it and
+    notifies the state log.
+  * +0x80 allocates a `QGInventoryItem` and appends it to `g_inventory` (QGGame+0x60) - probably `AddInventoryItem`.
+  * +0x68 is a 16-case random-roll routine on another object (combat/stat check?), not decoded yet.
+  * +0x8C/+0x90/+0x94 are tiny base-class (`QGActor`, ctor `sub_4C1E40`) predicates over the state word at `+0x160`.
 
 ## Objects whose class is still open
 
-* `g_app+0x144`: 0x5B0 byte object (ctor `sub_4AFA30`, base `sub_4AB280`); `+0x58C`/`+0x590` are input-lock counters;
-  game+0x80 is derived from it in `sub_4305C0`. Probably the player/hero; named `QGHero_ctor (?)`.
-* `g_sys_567394` (0xCB8 bytes, vtbl 0x50AC68, 13 slots) – target of the `Say`-style slots; role not yet pinned down.
-* Second-level objects in `room_object_usage.tsv` such as `RB4+1C`, `R138`, `R14`, `R118+144`.
+* `FindObject()` results (`R4` in `room_object_usage.tsv`): slot +0x3C (35 uses), fields +0xE0, +0x334, +0x33C.
+* `QGGame+0x54` (`g_app`), `+0x6C` (`g_sys_5687A0`, 0x1810 bytes, 37 slots) and `+0x74` (`g_soundMgr`) sub-objects used by rooms
+  (see `room_engine_subobjects.tsv`).
+* `QGGame+0x24` (the effect object created by slot +0xC0).
