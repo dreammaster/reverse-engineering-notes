@@ -6,8 +6,8 @@
  *   u32 magic    ' MGQ' (0x51474D20)
  *   u32 version  >= 3 (4 in every shipped file)
  *   u32 count
- *   u16 treeId   (stored at QGMessageTree+0xC; used to build voice file names, see sub_4D6130)
  *   u16 unknown
+ *   u16 treeId   (stored at QGMessageTree+0xC; equals the resource id; used to build voice file names, see sub_4D6130)
  *   count * record:
  *     u16 noun, verb, cond, seq        the key (QGMessageTree_CompareKey compares these four in order)
  *     u16 mode                         0/1 sequential, 2 random (QGMessageTree_NextIndex)
@@ -45,6 +45,10 @@ bool qgm_parse(const uint8_t *data, size_t size, QgmTree *out, std::string *err)
 
 /* In-place decoder of QGM text, exposed for tests. */
 void qgm_decode_text(uint8_t *p, size_t len);
+
+/* Voice file name of a message (sub_4D6130): prefix + treeId(3 base-36 digits) + noun(2) + verb(2) + '.' + cond(2) + seq(1).
+ * prefix 's' = lip-sync track (CDA.SPK type 9), 'a' = speech WAV (type 10); CDA lookups are case-insensitive. */
+std::string qgm_voice_name(char prefix, int treeId, int noun, int verb, int cond, int seq);
 
 /* Find a node (linear search; the engine uses a BST on the same key order). */
 const QgmNode *qgm_find(const QgmTree &t, int noun, int verb, int cond, int seq);

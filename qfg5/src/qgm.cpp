@@ -27,8 +27,8 @@ bool qgm_parse(const uint8_t *d, size_t size, QgmTree *out, std::string *err) {
 	out->version = rd32(d + 4);
 	if (out->version < 3) return fail("version < 3");
 	uint32_t count = rd32(d + 8);
-	out->treeId = rd16(d + 12);
-	out->unknown = rd16(d + 14);
+	out->unknown = rd16(d + 12);
+	out->treeId = rd16(d + 14);
 	out->nodes.clear();
 	size_t p = 16;
 	for (uint32_t i = 0; i < count; i++) {
@@ -63,6 +63,19 @@ bool qgm_parse(const uint8_t *d, size_t size, QgmTree *out, std::string *err) {
 	}
 	if (p != size) return fail("trailing data");
 	return true;
+}
+
+static void b36(std::string &o, unsigned n, int width) {
+	static const char dig[] = "0123456789abcdefghijklmnopqrstuvwxyz";
+	std::string t(width, '0');
+	for (int i = width - 1; i >= 0; i--) { t[i] = dig[n % 36]; n /= 36; }
+	o += t;
+}
+
+std::string qgm_voice_name(char prefix, int treeId, int noun, int verb, int cond, int seq) {
+	std::string o(1, prefix);
+	b36(o, treeId, 3); b36(o, noun, 2); b36(o, verb, 2); o += '.'; b36(o, cond, 2); b36(o, seq, 1);
+	return o;
 }
 
 const QgmNode *qgm_find(const QgmTree &t, int noun, int verb, int cond, int seq) {

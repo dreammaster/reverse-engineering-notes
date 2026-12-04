@@ -14,7 +14,8 @@ static int dumpTree(const char *label, const uint8_t *d, size_t n, bool text) {
 	if (text)
 		for (size_t i = 0; i < t.nodes.size(); i++) {
 			const QgmNode &x = t.nodes[i];
-			printf("  %d/%d/%d/%d\tmode %u\t%s\n", x.noun, x.verb, x.cond, x.seq, x.mode, x.text.c_str());
+			printf("  %d/%d/%d/%d\t%s\tmode %u\t%s\n", x.noun, x.verb, x.cond, x.seq,
+			       qgm_voice_name('a', t.treeId, x.noun, x.verb, x.cond, x.seq).c_str(), x.mode, x.text.c_str());
 		}
 	return 0;
 }

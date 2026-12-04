@@ -114,7 +114,7 @@ format, presumably localised/override versions). All 128 resources + 7 files par
 (called from `QGMessageTree_ctor` via `sub_4D5A40`, "Bad message file." on failure); header comment in `src/qgm.h`.
 
 ```
-u32 ' MGQ'  u32 version(3|4)  u32 count  u16 treeId  u16 unknown            (16 bytes)
+u32 ' MGQ'  u32 version(3|4)  u32 count  u16 unknown  u16 treeId            (16 bytes; treeId = the resource id)
 count * { u16 noun,verb,cond,seq  u16 mode  u16 subCount  u16 nameCount  u16 flags  u32 id  u32 textLen  u32 hasName
           [char name[13]]  char voiceNames[nameCount][13]  u8 text[textLen]  u32 trailer }
 ```
@@ -125,6 +125,12 @@ count * { u16 noun,verb,cond,seq  u16 mode  u16 subCount  u16 nameCount  u16 fla
 * `flags & 4`: text is obfuscated: per dword `x ^= 0x0F1ACC1D; x = ror(x, 15)`, trailing 1-3 bytes are bitwise inverted (version 3 files mask `flags &= 1`, so their text is plain).
   Text is Windows-1252, NUL-terminated inside `textLen`.
 * `mode` (`+0xC` of the node): 0/1 sequential, 2 random choice among the `subCount` sub-messages (`QGMessageTree_NextIndex`).
-* `treeId` (header `u16`) is not the resource id; it feeds `sub_4D6130`, which builds the base-36 voice file name (`A` + 4 base-36 digits..)
-  used to find the speech WAV/lip-sync pair in `CDA.SPK` (`voiceNames` hold the per-sub-message names; exact mapping still to verify).
+* `treeId` (header offset 14) **equals the resource id** of the tree (HDN trees report 0, 101, 160, ...). It is stored at `QGMessageTree+0xC`
+  and feeds `sub_4D6130(buf, noun, verb, cond, seq)`, which builds the voice file name
+  `<prefix><treeId: 3 base-36 digits><noun: 2><verb: 2>.<cond: 2><seq: 1>` (base 36 = `0-9a-z`, lookup in `CDA.SPK` is case-insensitive).
+  Prefix `s` selects the lip-sync/animation track (CDA type 9: 3750 of its 3894 names are produced by some tree node), prefix `a` the speech
+  WAV (CDA type 10: 3745 of 3880 names). The 144/135 unmatched names are not derivable from the trees (probably retired lines).
+  `qgm_voice_name()` / `tools/qgm.py` implement the builder.
+* `voiceNames` (per node, upper case, `A`-prefixed) are variant names stored in the tree (e.g. `A04J0108.021`, `.031`: the `cond` digits and
+  `seq` vary per sub-message); only about a third (1703 of 5279) exist in `CDA.SPK`, so the engine must tolerate missing voice files.
 * Message text is game content: `qgmdump --text` prints it but nothing here is committed.

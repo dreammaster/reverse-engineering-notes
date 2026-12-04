@@ -2,7 +2,7 @@
 """QGM message tree reader / dumper.   python tools/qgm.py <file.QGM | archive.SPK[:id]> [--text]
 
 QGM = ' MGQ' message tree (QGMessageTree loader sub_4D5AD0):
-  u32 magic ' MGQ' (0x51474D20), u32 version (>=3), u32 count, u16 treeId?, u16 unknown   (16 bytes)
+  u32 magic ' MGQ' (0x51474D20), u32 version (>=3), u32 count, u16 unknown, u16 treeId (= resource id)   (16 bytes)
   count * record:
      32 byte header: u16 noun, verb, cond, seq (the tree key), u16 mode (+0xC: 0/1 sequential, 2 random),
         u16 subCount (+0xE), u16 nameCount (+0x10), u16 flags (+0x12; bit 4 = text is encoded), u32 id (+0x14),
@@ -27,7 +27,7 @@ def decode(b):
 def parse(d):
     magic, ver, count = struct.unpack_from("<III", d, 0)
     if magic != 0x51474D20 or ver < 3: raise ValueError("not a QGM")
-    tree_id, unk = struct.unpack_from("<HH", d, 12)
+    unk, tree_id = struct.unpack_from("<HH", d, 12)
     p = 16; recs = []
     for i in range(count):
         h = struct.unpack_from("<8H4I"[:0] or "<16H", d, p)   # 16 shorts
@@ -46,6 +46,19 @@ def parse(d):
         recs.append(dict(noun=noun, verb=verb, cond=cond, seq=seq, mode=mode, sub=sub, id=rid, flags=flags, name=name, names=names,
                          text=text.split(b"\0")[0].decode("cp1252", "replace")))
     return dict(version=ver, count=count, tree_id=tree_id, unk=unk, end=p, size=len(d), records=recs)
+
+B36 = "0123456789abcdefghijklmnopqrstuvwxyz"
+
+def b36(n, width):
+    """Fixed width base 36 (sub_4D6380/sub_4D63C0); the engine writes the low digits."""
+    out = ""
+    for _ in range(width):
+        out = B36[n % 36] + out; n //= 36
+    return out
+
+def voice_name(tree_id, noun, verb, cond, seq, prefix="a"):
+    """Voice file name builder sub_4D6130. prefix 's' = lip-sync track (CDA type 9), 'a' = speech WAV (CDA type 10)."""
+    return prefix + b36(tree_id, 3) + b36(noun, 2) + b36(verb, 2) + "." + b36(cond, 2) + b36(seq, 1)
 
 def spk_resources(path):
     d = open(path, "rb").read()
