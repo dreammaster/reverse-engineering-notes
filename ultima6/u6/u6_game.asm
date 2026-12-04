@@ -20564,8 +20564,8 @@ trigger_trap_check endp
 
 ; Attributes: bp-based frame
 
-first_living_actor_at proc far          ; CODE XREF: sub_1A081+8A↓p
-                                        ; sub_1A081+BB↓p ...
+first_living_actor_at proc far          ; CODE XREF: update_slime_frames+8A↓p
+                                        ; update_slime_frames+BB↓p ...
 
 arg_0           = word ptr  6
 arg_2           = word ptr  8
@@ -20645,7 +20645,7 @@ first_living_actor_at endp
 
 ; Attributes: bp-based frame
 
-sub_1A081       proc far                ; CODE XREF: make_actor+118↓p
+update_slime_frames proc far            ; CODE XREF: make_actor+118↓p
                                         ; consume_one+1FA↓p ...
 
 var_E           = word ptr -0Eh
@@ -20665,7 +20665,7 @@ var_2           = word ptr -2
                 jmp     loc_1A16F
 ; ---------------------------------------------------------------------------
 
-loc_1A08F:                              ; CODE XREF: sub_1A081+F4↓j
+loc_1A08F:                              ; CODE XREF: update_slime_frames+F4↓j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx+3548h]
@@ -20675,13 +20675,13 @@ loc_1A08F:                              ; CODE XREF: sub_1A081+F4↓j
                 jmp     loc_1A16E
 ; ---------------------------------------------------------------------------
 
-loc_1A0A2:                              ; CODE XREF: sub_1A081+1C↑j
+loc_1A0A2:                              ; CODE XREF: update_slime_frames+1C↑j
                 test    byte ptr [si-6055h], 10h
                 jz      short loc_1A0AC
                 jmp     loc_1A16E
 ; ---------------------------------------------------------------------------
 
-loc_1A0AC:                              ; CODE XREF: sub_1A081+26↑j
+loc_1A0AC:                              ; CODE XREF: update_slime_frames+26↑j
                 mov     ax, si
                 mov     dx, 3
                 mul     dx
@@ -20704,7 +20704,7 @@ loc_1A0AC:                              ; CODE XREF: sub_1A081+26↑j
                 jmp     short loc_1A14C
 ; ---------------------------------------------------------------------------
 
-loc_1A0E7:                              ; CODE XREF: sub_1A081+CF↓j
+loc_1A0E7:                              ; CODE XREF: update_slime_frames+CF↓j
                 mov     bx, [bp+var_E]
                 mov     al, [bx+1A2h]
                 cbw
@@ -20724,7 +20724,7 @@ loc_1A0E7:                              ; CODE XREF: sub_1A081+CF↓j
                 jmp     short loc_1A141
 ; ---------------------------------------------------------------------------
 
-loc_1A112:                              ; CODE XREF: sub_1A081+C2↓j
+loc_1A112:                              ; CODE XREF: update_slime_frames+C2↓j
                 mov     bx, di
                 shl     bx, 1
                 mov     ax, [bx+3548h]
@@ -20738,8 +20738,8 @@ loc_1A112:                              ; CODE XREF: sub_1A081+C2↓j
                 jmp     short loc_1A145
 ; ---------------------------------------------------------------------------
 
-loc_1A131:                              ; CODE XREF: sub_1A081+9F↑j
-                                        ; sub_1A081+A6↑j
+loc_1A131:                              ; CODE XREF: update_slime_frames+9F↑j
+                                        ; update_slime_frames+A6↑j
                 mov     ax, di
                 inc     ax
                 push    ax
@@ -20749,15 +20749,15 @@ loc_1A131:                              ; CODE XREF: sub_1A081+9F↑j
                 call    near ptr first_living_actor_at
                 mov     di, ax
 
-loc_1A141:                              ; CODE XREF: sub_1A081+8F↑j
+loc_1A141:                              ; CODE XREF: update_slime_frames+8F↑j
                 or      di, di
                 jge     short loc_1A112
 
-loc_1A145:                              ; CODE XREF: sub_1A081+AE↑j
+loc_1A145:                              ; CODE XREF: update_slime_frames+AE↑j
                 shl     [bp+var_2], 1
                 add     [bp+var_E], 2
 
-loc_1A14C:                              ; CODE XREF: sub_1A081+64↑j
+loc_1A14C:                              ; CODE XREF: update_slime_frames+64↑j
                 cmp     [bp+var_E], 8
                 jl      short loc_1A0E7
                 mov     bx, si
@@ -20772,30 +20772,30 @@ loc_1A14C:                              ; CODE XREF: sub_1A081+64↑j
                 shl     bx, 1
                 mov     [bx+3548h], ax
 
-loc_1A16E:                              ; CODE XREF: sub_1A081+1E↑j
-                                        ; sub_1A081+28↑j
+loc_1A16E:                              ; CODE XREF: update_slime_frames+1E↑j
+                                        ; update_slime_frames+28↑j
                 inc     si
 
-loc_1A16F:                              ; CODE XREF: sub_1A081+B↑j
+loc_1A16F:                              ; CODE XREF: update_slime_frames+B↑j
                 cmp     si, 100h
                 jge     short loc_1A178
                 jmp     loc_1A08F
 ; ---------------------------------------------------------------------------
 
-loc_1A178:                              ; CODE XREF: sub_1A081+F2↑j
+loc_1A178:                              ; CODE XREF: update_slime_frames+F2↑j
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf
-sub_1A081       endp
+update_slime_frames endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame
 
-sub_1A17E       proc far                ; CODE XREF: consume_one+D7↓p
+move_serpent_pieces proc far            ; CODE XREF: consume_one+D7↓p
                                         ; put_thing_on_square+2BA↓p
 
 var_1A          = word ptr -1Ah
@@ -20855,27 +20855,27 @@ arg_6           = word ptr  0Ch
                 jmp     short loc_1A203
 ; ---------------------------------------------------------------------------
 
-loc_1A1DB:                              ; CODE XREF: sub_1A17E+54↑j
+loc_1A1DB:                              ; CODE XREF: move_serpent_pieces+54↑j
                 test    [bp+var_A], 40h
                 jz      short loc_1A1E9
                 mov     [bp+var_8], 6
                 jmp     short loc_1A203
 ; ---------------------------------------------------------------------------
 
-loc_1A1E9:                              ; CODE XREF: sub_1A17E+62↑j
+loc_1A1E9:                              ; CODE XREF: move_serpent_pieces+62↑j
                 test    [bp+var_A], 20h
                 jz      short loc_1A1F7
                 mov     [bp+var_8], 0
                 jmp     short loc_1A203
 ; ---------------------------------------------------------------------------
 
-loc_1A1F7:                              ; CODE XREF: sub_1A17E+70↑j
+loc_1A1F7:                              ; CODE XREF: move_serpent_pieces+70↑j
                 test    [bp+var_A], 10h
                 jz      short loc_1A203
                 mov     [bp+var_8], 2
 
-loc_1A203:                              ; CODE XREF: sub_1A17E+5B↑j
-                                        ; sub_1A17E+69↑j ...
+loc_1A203:                              ; CODE XREF: move_serpent_pieces+5B↑j
+                                        ; move_serpent_pieces+69↑j ...
                 mov     ax, [bp+var_8]
                 mov     [bp+var_6], ax
                 mov     ax, di
@@ -20911,7 +20911,7 @@ loc_1A203:                              ; CODE XREF: sub_1A17E+5B↑j
                 jmp     short loc_1A297
 ; ---------------------------------------------------------------------------
 
-loc_1A25D:                              ; CODE XREF: sub_1A17E+D1↑j
+loc_1A25D:                              ; CODE XREF: move_serpent_pieces+D1↑j
                 mov     ax, [bp+var_16]
                 cmp     ax, [bp+arg_4]
                 jge     short loc_1A271
@@ -20920,7 +20920,7 @@ loc_1A25D:                              ; CODE XREF: sub_1A17E+D1↑j
                 jmp     short loc_1A297
 ; ---------------------------------------------------------------------------
 
-loc_1A271:                              ; CODE XREF: sub_1A17E+E5↑j
+loc_1A271:                              ; CODE XREF: move_serpent_pieces+E5↑j
                 mov     ax, [bp+var_14]
                 cmp     ax, [bp+arg_2]
                 jle     short loc_1A285
@@ -20929,15 +20929,15 @@ loc_1A271:                              ; CODE XREF: sub_1A17E+E5↑j
                 jmp     short loc_1A297
 ; ---------------------------------------------------------------------------
 
-loc_1A285:                              ; CODE XREF: sub_1A17E+F9↑j
+loc_1A285:                              ; CODE XREF: move_serpent_pieces+F9↑j
                 mov     ax, [bp+var_14]
                 cmp     ax, [bp+arg_2]
                 jge     short loc_1A297
                 mov     [bp+var_6], 0
                 or      [bp+var_A], 80h
 
-loc_1A297:                              ; CODE XREF: sub_1A17E+DD↑j
-                                        ; sub_1A17E+F1↑j ...
+loc_1A297:                              ; CODE XREF: move_serpent_pieces+DD↑j
+                                        ; move_serpent_pieces+F1↑j ...
                 mov     bx, di
                 shl     bx, 1
                 mov     ax, [bx+3548h]
@@ -20960,7 +20960,7 @@ loc_1A297:                              ; CODE XREF: sub_1A17E+DD↑j
                 inc     ax
                 mov     [bp+var_10], ax
 
-loc_1A2C7:                              ; CODE XREF: sub_1A17E+2AD↓j
+loc_1A2C7:                              ; CODE XREF: move_serpent_pieces+2AD↓j
                 mov     bx, [bp+var_8]
                 mov     al, [bx+1A2h]
                 cbw
@@ -20979,13 +20979,13 @@ loc_1A2C7:                              ; CODE XREF: sub_1A17E+2AD↓j
                 jmp     loc_1A415
 ; ---------------------------------------------------------------------------
 
-loc_1A2EC:                              ; CODE XREF: sub_1A17E+29B↓j
+loc_1A2EC:                              ; CODE XREF: move_serpent_pieces+29B↓j
                 cmp     si, 100h
                 jge     short loc_1A2F5
                 jmp     loc_1A40F
 ; ---------------------------------------------------------------------------
 
-loc_1A2F5:                              ; CODE XREF: sub_1A17E+172↑j
+loc_1A2F5:                              ; CODE XREF: move_serpent_pieces+172↑j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx+3548h]
@@ -20995,7 +20995,7 @@ loc_1A2F5:                              ; CODE XREF: sub_1A17E+172↑j
                 jmp     loc_1A40F
 ; ---------------------------------------------------------------------------
 
-loc_1A308:                              ; CODE XREF: sub_1A17E+185↑j
+loc_1A308:                              ; CODE XREF: move_serpent_pieces+185↑j
                 mov     bx, si
                 shl     bx, 1
                 add     bx, 4EE4h
@@ -21008,7 +21008,7 @@ loc_1A308:                              ; CODE XREF: sub_1A17E+185↑j
                 jmp     loc_1A40F
 ; ---------------------------------------------------------------------------
 
-loc_1A320:                              ; CODE XREF: sub_1A17E+19D↑j
+loc_1A320:                              ; CODE XREF: move_serpent_pieces+19D↑j
                 mov     bx, si
                 shl     bx, 1
                 add     bx, 4EE4h
@@ -21021,7 +21021,7 @@ loc_1A320:                              ; CODE XREF: sub_1A17E+19D↑j
                 jmp     loc_1A40F
 ; ---------------------------------------------------------------------------
 
-loc_1A336:                              ; CODE XREF: sub_1A17E+1B3↑j
+loc_1A336:                              ; CODE XREF: move_serpent_pieces+1B3↑j
                 mov     ax, [bp+var_E]
                 mov     [bp+var_C], ax
                 mov     [bp+var_E], si
@@ -21087,27 +21087,27 @@ loc_1A336:                              ; CODE XREF: sub_1A17E+1B3↑j
                 jmp     short loc_1A401
 ; ---------------------------------------------------------------------------
 
-loc_1A3D9:                              ; CODE XREF: sub_1A17E+252↑j
+loc_1A3D9:                              ; CODE XREF: move_serpent_pieces+252↑j
                 test    [bp+var_4], 40h
                 jz      short loc_1A3E7
                 mov     [bp+var_8], 6
                 jmp     short loc_1A401
 ; ---------------------------------------------------------------------------
 
-loc_1A3E7:                              ; CODE XREF: sub_1A17E+260↑j
+loc_1A3E7:                              ; CODE XREF: move_serpent_pieces+260↑j
                 test    [bp+var_4], 20h
                 jz      short loc_1A3F5
                 mov     [bp+var_8], 0
                 jmp     short loc_1A401
 ; ---------------------------------------------------------------------------
 
-loc_1A3F5:                              ; CODE XREF: sub_1A17E+26E↑j
+loc_1A3F5:                              ; CODE XREF: move_serpent_pieces+26E↑j
                 test    [bp+var_4], 10h
                 jz      short loc_1A401
                 mov     [bp+var_8], 2
 
-loc_1A401:                              ; CODE XREF: sub_1A17E+259↑j
-                                        ; sub_1A17E+267↑j ...
+loc_1A401:                              ; CODE XREF: move_serpent_pieces+259↑j
+                                        ; move_serpent_pieces+267↑j ...
                 cmp     [bp+arg_0], 0
                 jz      short loc_1A41C
                 push    si
@@ -21115,20 +21115,20 @@ loc_1A401:                              ; CODE XREF: sub_1A17E+259↑j
                 jmp     short loc_1A41C
 ; ---------------------------------------------------------------------------
 
-loc_1A40F:                              ; CODE XREF: sub_1A17E+174↑j
-                                        ; sub_1A17E+187↑j ...
+loc_1A40F:                              ; CODE XREF: move_serpent_pieces+174↑j
+                                        ; move_serpent_pieces+187↑j ...
                 push    cs
                 call    near ptr next_thing_on_square
                 mov     si, ax
 
-loc_1A415:                              ; CODE XREF: sub_1A17E+16B↑j
+loc_1A415:                              ; CODE XREF: move_serpent_pieces+16B↑j
                 or      si, si
                 jl      short loc_1A41C
                 jmp     loc_1A2EC
 ; ---------------------------------------------------------------------------
 
-loc_1A41C:                              ; CODE XREF: sub_1A17E+287↑j
-                                        ; sub_1A17E+28F↑j ...
+loc_1A41C:                              ; CODE XREF: move_serpent_pieces+287↑j
+                                        ; move_serpent_pieces+28F↑j ...
                 or      si, si
                 jl      short loc_1A42E
                 mov     ax, [bp+var_2]
@@ -21138,21 +21138,21 @@ loc_1A41C:                              ; CODE XREF: sub_1A17E+287↑j
                 jmp     loc_1A2C7
 ; ---------------------------------------------------------------------------
 
-loc_1A42E:                              ; CODE XREF: sub_1A17E+2A0↑j
-                                        ; sub_1A17E+2AB↑j
+loc_1A42E:                              ; CODE XREF: move_serpent_pieces+2A0↑j
+                                        ; move_serpent_pieces+2AB↑j
                 cmp     [bp+arg_0], 0
                 jz      short loc_1A437
                 jmp     loc_1A5A9
 ; ---------------------------------------------------------------------------
 
-loc_1A437:                              ; CODE XREF: sub_1A17E+2B4↑j
+loc_1A437:                              ; CODE XREF: move_serpent_pieces+2B4↑j
                 mov     ax, [bp+var_C]
                 cmp     ax, di
                 jnz     short loc_1A441
                 jmp     loc_1A514
 ; ---------------------------------------------------------------------------
 
-loc_1A441:                              ; CODE XREF: sub_1A17E+2BE↑j
+loc_1A441:                              ; CODE XREF: move_serpent_pieces+2BE↑j
                 mov     bx, ax
                 shl     bx, 1
                 mov     ax, [bx+3548h]
@@ -21195,7 +21195,7 @@ loc_1A441:                              ; CODE XREF: sub_1A17E+2BE↑j
                 jmp     short loc_1A514
 ; ---------------------------------------------------------------------------
 
-loc_1A4B3:                              ; CODE XREF: sub_1A17E+319↑j
+loc_1A4B3:                              ; CODE XREF: move_serpent_pieces+319↑j
                 test    [bp+var_4], 40h
                 jz      short loc_1A4D4
                 mov     bx, [bp+var_C]
@@ -21209,7 +21209,7 @@ loc_1A4B3:                              ; CODE XREF: sub_1A17E+319↑j
                 jmp     short loc_1A514
 ; ---------------------------------------------------------------------------
 
-loc_1A4D4:                              ; CODE XREF: sub_1A17E+33A↑j
+loc_1A4D4:                              ; CODE XREF: move_serpent_pieces+33A↑j
                 test    [bp+var_4], 20h
                 jz      short loc_1A4F5
                 mov     bx, [bp+var_C]
@@ -21223,7 +21223,7 @@ loc_1A4D4:                              ; CODE XREF: sub_1A17E+33A↑j
                 jmp     short loc_1A514
 ; ---------------------------------------------------------------------------
 
-loc_1A4F5:                              ; CODE XREF: sub_1A17E+35B↑j
+loc_1A4F5:                              ; CODE XREF: move_serpent_pieces+35B↑j
                 test    [bp+var_4], 10h
                 jz      short loc_1A514
                 mov     bx, [bp+var_C]
@@ -21235,15 +21235,15 @@ loc_1A4F5:                              ; CODE XREF: sub_1A17E+35B↑j
                 shl     bx, 1
                 mov     [bx+3548h], ax
 
-loc_1A514:                              ; CODE XREF: sub_1A17E+2C0↑j
-                                        ; sub_1A17E+333↑j ...
+loc_1A514:                              ; CODE XREF: move_serpent_pieces+2C0↑j
+                                        ; move_serpent_pieces+333↑j ...
                 mov     ax, [bp+var_E]
                 cmp     ax, di
                 jnz     short loc_1A51E
                 jmp     loc_1A5A9
 ; ---------------------------------------------------------------------------
 
-loc_1A51E:                              ; CODE XREF: sub_1A17E+39B↑j
+loc_1A51E:                              ; CODE XREF: move_serpent_pieces+39B↑j
                 mov     ax, [bp+var_C]
                 cmp     ax, di
                 jz      short loc_1A54F
@@ -21265,7 +21265,7 @@ loc_1A51E:                              ; CODE XREF: sub_1A17E+39B↑j
                 jmp     short loc_1A577
 ; ---------------------------------------------------------------------------
 
-loc_1A54F:                              ; CODE XREF: sub_1A17E+3A5↑j
+loc_1A54F:                              ; CODE XREF: move_serpent_pieces+3A5↑j
                 mov     bx, [bp+var_E]
                 shl     bx, 1
                 mov     ax, [bx+3548h]
@@ -21283,7 +21283,7 @@ loc_1A54F:                              ; CODE XREF: sub_1A17E+3A5↑j
                 shl     bx, 1
                 mov     [bx+3548h], ax
 
-loc_1A577:                              ; CODE XREF: sub_1A17E+3CF↑j
+loc_1A577:                              ; CODE XREF: move_serpent_pieces+3CF↑j
                 push    [bp+var_E]
                 push    [bp+arg_4]
                 push    [bp+arg_2]
@@ -21306,14 +21306,14 @@ loc_1A577:                              ; CODE XREF: sub_1A17E+3CF↑j
                 pop     ax
                 mov     es:[bx+1], al
 
-loc_1A5A9:                              ; CODE XREF: sub_1A17E+2B6↑j
-                                        ; sub_1A17E+39D↑j
+loc_1A5A9:                              ; CODE XREF: move_serpent_pieces+2B6↑j
+                                        ; move_serpent_pieces+39D↑j
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf    8
-sub_1A17E       endp
+move_serpent_pieces endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -22057,7 +22057,7 @@ loc_1AB10:                              ; CODE XREF: make_actor+F8↑j
                 cmp     [bp+arg_6], 177h
                 jnz     short loc_1AB1B
                 push    cs
-                call    near ptr sub_1A081
+                call    near ptr update_slime_frames
 
 loc_1AB1B:                              ; CODE XREF: make_actor+33↑j
                                         ; make_actor+115↑j
@@ -22382,7 +22382,7 @@ loc_1AD10:                              ; CODE XREF: consume_one+A6↑j
                 mov     ax, 1
                 push    ax
                 push    cs
-                call    near ptr sub_1A17E
+                call    near ptr move_serpent_pieces
                 jmp     short loc_1ADAF
 ; ---------------------------------------------------------------------------
 
@@ -22512,7 +22512,7 @@ loc_1AE10:                              ; CODE XREF: consume_one+16A↑j
                 cmp     di, 177h
                 jnz     short loc_1AE62
                 push    cs
-                call    near ptr sub_1A081
+                call    near ptr update_slime_frames
 
 loc_1AE62:                              ; CODE XREF: consume_one+F↑j
                                         ; consume_one+4C↑j ...
@@ -23427,7 +23427,7 @@ loc_1B505:                              ; CODE XREF: put_thing_on_square+27D↑j
                 cmp     [bp+var_4], 177h
                 jnz     short loc_1B513
                 push    cs
-                call    near ptr sub_1A081
+                call    near ptr update_slime_frames
                 jmp     loc_1B578
 ; ---------------------------------------------------------------------------
 
@@ -23442,7 +23442,7 @@ loc_1B513:                              ; CODE XREF: put_thing_on_square+29B↑j
                 xor     ax, ax
                 push    ax
                 push    cs
-                call    near ptr sub_1A17E
+                call    near ptr move_serpent_pieces
                 jmp     short loc_1B578
 ; ---------------------------------------------------------------------------
 
@@ -58094,7 +58094,7 @@ loc_2B76B:                              ; CODE XREF: body_for_dead+E8↑j
                                         ; body_for_dead+14A↑j ...
                 cmp     di, 177h
                 jnz     short loc_2B776
-                call    sub_1A081
+                call    update_slime_frames
 
 loc_2B776:                              ; CODE XREF: body_for_dead+1CB↑j
                 cmp     di, 19Bh

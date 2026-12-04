@@ -733,6 +733,8 @@ void World::moveObject(int index, int x, int y, int z) {
 		_byPosition.insert(at, e);
 		if (game == GameId::Ultima6 && o.actor >= 0 && (o.type == 0x176 || o.type == 0x19B || o.type >= 0x1AA)) // put_thing_on_square: its pieces go with it
 			moveParts(index, fromX, fromY, false);
+		if (game == GameId::Ultima6 && o.actor >= 0 && o.type == 0x177)
+			updateSlimeFrames();
 	}
 }
 
@@ -740,6 +742,31 @@ void World::moveObject(int index, int x, int y, int z) {
 // dragon's), the piece on the square next to where the creature was is looked for among the things there: for the giant one of type 0x1A9 whose frame / 4 is that direction, for the dragon one
 // of type 0x19B whose frame is the one the table at ds:17CE gives for the way the head faces, for the others one of the creature's own type (not a person) whose tile points back. It goes
 // to the same side of where the creature is now.
+void World::updateSlimeFrames() {
+	static const int DX[4] = {0, 1, 0, -1}, DY[4] = {-1, 0, 1, 0};
+	auto slimeAt = [&](int x, int y, int z) { // first_living_actor_at from 0xE0, the first of the type
+		for (int a = 0xE0; a < ObjList::ACTORS; ++a) {
+			int k = actorObject(a);
+			if (k < 0 || objects[k].deleted || (actors.status[a] & 0x10) || !objects[k].onMap())
+				continue;
+			if (objects[k].x == x && objects[k].y == y && objects[k].z == z && objects[k].type == 0x177)
+				return true;
+		}
+		return false;
+	};
+	for (int a = 0xE0; a < ObjList::ACTORS; ++a) {
+		int k = actorObject(a);
+		if (k < 0 || objects[k].deleted || objects[k].type != 0x177 || (actors.status[a] & 0x10))
+			continue;
+		const int mask = objects[k].z == 0 ? 0x3FF : 0xFF;
+		int bits = 0;
+		for (int d = 0; d < 4; ++d)
+			if (slimeAt((objects[k].x + DX[d]) & mask, (objects[k].y + DY[d]) & mask, objects[k].z))
+				bits |= 1 << d;
+		objects[k].frame = (uint8_t)bits;
+	}
+}
+
 void World::moveParts(int head, int fromX, int fromY, bool remove) {
 	static const int DX[8] = {0, 1, 1, 1, 0, -1, -1, -1}, DY[8] = {-1, -1, 0, 1, 1, 1, 0, -1};
 	static const uint8_t SIDE[8] = {0x80, 0, 0x40, 0, 0x20, 0, 0x10, 0};

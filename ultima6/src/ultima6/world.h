@@ -168,6 +168,8 @@ public:
 	/** sub_1A62D (Ultima VI): the pieces of a big creature (the giant 0x176, the dragon 0x19B, the horse and the rest from 0x1AA) are objects about it, found by the way its picture points.
 	 * Moves them with the creature from (fromX, fromY) to where it is now, or (remove) deletes them. */
 	void moveParts(int head, int fromX, int fromY, bool remove);
+	/** sub_1A081 (Ultima VI): the picture of each living slime (0x177, the actors from 0xE0) shows which of the four squares about it hold another slime (frame bits 1 north, 2 east, 4 south, 8 west). */
+	void updateSlimeFrames();
 
 private:
 	bool fail(const std::string &msg) {

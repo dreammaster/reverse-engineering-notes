@@ -103,6 +103,16 @@ int main() {
 			}
 		}
 	}
+	// two slimes side by side show the joint between them (sub_1A081), and lose it when one is moved away
+	{
+		int a = g.makeCreatureAtForTest(0x177, 320, 300, 0), b = g.makeCreatureAtForTest(0x177, 321, 300, 0);
+		CHECK(a >= 0 && b >= 0);
+		if (a >= 0 && b >= 0) {
+			CHECK(w.objects[w.actorObject(a)].frame == 2 && w.objects[w.actorObject(b)].frame == 8);
+			w.moveObject(w.actorObject(b), 321, 303, 0);
+			CHECK(w.objects[w.actorObject(a)].frame == 0 && w.objects[w.actorObject(b)].frame == 0);
+		}
+	}
 	if (failures == 0)
 		std::printf("ok\n");
 	return failures ? 1 : 0;

@@ -177,6 +177,14 @@ void Creatures::makeU6Creature(int actor, int typeWordIn) {
 	if (k < 0)
 		return;
 	ObjList &a = _world.actors;
+	struct SlimeFrames { // make_actor ends by fitting the slimes' pictures together (sub_1A081)
+		World &w;
+		bool on;
+		~SlimeFrames() {
+			if (on)
+				w.updateSlimeFrames();
+		}
+	} slimeFrames{_world, type == 0x177};
 	int cls = -1;
 	const CreatureLoot *loot = nullptr;
 	for (size_t i = 0; i < sizeof(CREATURE_LOOT) / sizeof(CREATURE_LOOT[0]); ++i)

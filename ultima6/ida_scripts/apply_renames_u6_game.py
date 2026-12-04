@@ -301,6 +301,8 @@ FUNCTIONS = [
     (0x34AC1, "mount_horse", 'flag (1: the horse piece behind is made the rider piece, 0: a new one of frame + 8), frame, y, x, person: the person is put on the square as a horse with rider 0x1AF and the party is there'),
     (0x22B02, "resurrect_actor", 'a person raised from the body: not dead, 1 hit point, magic points, conditions off, experience cut by karma / 100 below karma 98, put on the first free square round the body (rings 1 to 4), joins the party if it was in it'),
     (0x19533, "frame_for_direction", 'the frame a thing of a type takes for facing direction arg (0-7): persons 2 * dir + 1, big creatures dir, ...'),
+    (0x1A081, "update_slime_frames", 'the picture of each living slime (0x177, actors 0xE0 up) shows which of the four squares about it hold another slime (frame bits 1 N, 2 E, 4 S, 8 W)'),
+    (0x1A17E, "move_serpent_pieces", 'the body of a silver serpent (0x19D): a chain of pieces behind the head follows it (arg_0 1: consumed); arguments flag, y, x, head'),
     (0x2B973, "armour_value", 'the armour value of one thing: table ds:1A87 (types) / ds:1ABB (values), 26 entries'),
     (0x2B2CC, "place_near", 'up to 8 tries at a square 2..8 around (two rolls of 1-4 each way less 5); not within 5 of the party when arg_0; can_actor_enter then moves it there'),
     (0x35F9B, "creature_class", 'index of an object type in the creature table of seg066, -1 if none'),

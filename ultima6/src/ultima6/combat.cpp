@@ -378,6 +378,8 @@ void Combat::dieInner(int actor) {
 	if (!leaveBody && !se && _world.game == GameId::Ultima6 && (body.type == 0x176 || body.type == 0x19B || body.type >= 0x1AA))
 		_world.moveParts(k, body.x, body.y, true); // consume_one: the pieces of what vanishes go with it
 	_world.deleteObject(k);
+	if (!se && _world.game == GameId::Ultima6 && body.type == 0x177)
+		_world.updateSlimeFrames(); // consume_one / body_for_dead: the slimes next to it lose their joint
 }
 
 bool Combat::attack(int attacker, int defender) {
