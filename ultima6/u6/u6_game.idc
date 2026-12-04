@@ -19945,6 +19945,7 @@ static Bytes_3(void) {
 	op_hex		(x,	1);
 	create_insn	(0X2BA30);
 	create_insn	(0X2BA3E);
+	set_name	(0X2BA3E,	"find_interferer");
 	create_insn	(x=0X2BA43);
 	op_stkvar	(x,	1);
 	create_insn	(0X2BA53);
@@ -21362,6 +21363,7 @@ static Bytes_3(void) {
 	create_insn	(x=0X2D792);
 	op_stkvar	(x,	1);
 	create_insn	(0X2D7B5);
+	set_name	(0X2D7B5,	"list_player_weapons");
 	create_insn	(0X2D7D8);
 	create_insn	(x=0X2D7DE);
 	op_hex		(x,	1);
@@ -21461,6 +21463,7 @@ static Bytes_3(void) {
 	create_insn	(x=0X2DBA5);
 	op_seg		(x,	1);
 	create_insn	(0X2DBDE);
+	set_name	(0X2DBDE,	"table_distance");
 	create_insn	(x=0X2DBE1);
 	op_hex		(x,	1);
 	create_insn	(x=0X2DBE6);
@@ -21486,6 +21489,7 @@ static Bytes_3(void) {
 	create_insn	(x=0X2DC28);
 	op_stkvar	(x,	1);
 	create_insn	(0X2DC33);
+	set_name	(0X2DC33,	"choose_weapon");
 	create_insn	(x=0X2DC36);
 	op_hex		(x,	1);
 	create_insn	(x=0X2DC3B);
@@ -24698,6 +24702,15 @@ static Bytes_3(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X31897);
 	op_hex		(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_4(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X31899);
 	op_hex		(x,	1);
 	create_insn	(x=0X318A7);
@@ -24710,15 +24723,6 @@ static Bytes_3(void) {
 	create_insn	(0X318D9);
 	create_insn	(x=0X318ED);
 	op_stkvar	(x,	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_4(void) {
-        auto x;
-#define id x
-
 	create_insn	(0X31900);
 	create_insn	(0X31917);
 	create_insn	(x=0X3191F);
@@ -30926,6 +30930,15 @@ static Bytes_4(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X39723);
 	op_stkvar	(x,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_5(void) {
+        auto x;
+#define id x
+
 	create_insn	(0X3972D);
 	create_insn	(0X3973F);
 	create_insn	(x=0X39744);
@@ -30937,15 +30950,6 @@ static Bytes_4(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X397AC);
 	op_stkvar	(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_5(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X397AF);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X397BB);
