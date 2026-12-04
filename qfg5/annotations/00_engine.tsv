@@ -1,0 +1,48 @@
+# addr	name	decl	comment
+41F5D0	WinMain	-	Registers class 'Quest for Glory V', creates QGApp (0x608 bytes), DirectDrawCreate, parses cmdline ('sigs' = network lobby launch, 'a...' = autorun), runs the game. Guards with mutexes QFG5Mutex/QFG5AutorunMutex.
+5665B8	g_app	-	Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
+41E960	QGApp_ctor	-	Constructs the app object created in WinMain
+41EAB0	QGApp_dtor	-	Called from WinMain tail before operator delete (assumed destructor)
+41EBC0	QGApp_Run	-	Allocates the 0x30D400 byte display buffer and main objects, runs the message pump. Catches QG exceptions: 'Bad room number.', 'Memory Exception.'
+41F310	QGApp_PostRun	-	Called from WinMain after QGApp_Run, before destroy
+41F950	QGApp_InitDirectX	-	Loads DDRAW.DLL / DINPUT.DLL, creates DirectDraw surfaces and DirectInput. Strings: "Couldn't CreateSurface" etc.
+41FD00	QGApp_WndProc	-	Window procedure for the game window (WM_ACTIVATE etc)
+481C00	operator_new	-	Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
+481C20	operator_delete	-	Frees ptr-0x20 via Heap_Free
+568090	g_theHeap	-	Main 'TheHeap' allocator object
+481780	TheHeap_Init	-	Initializes g_theHeap (string 'TheHeap')
+4817D0	Heap_ctor	-	Heap(size, name): sets [0xC]=size/4 [0x10]=size [0x14]=name. Used for per-class heaps (QGFileInfo, QGEffect, QGGraphic...)
+4818A0	Heap_Alloc	-	Heap_Alloc(heap, size)
+481A70	Heap_Free	-	Heap_Free(block header)
+4D6800	QG_ThrowFatal	-	throw QG::Fatal(const char *msg, const char *arg)
+4B5D60	QGConfig_ctor	-	Reads 4 byte QFG5.CFG from install dir; throws 'Config file missing.' / 'Error reading config file.'; then calls QGPrefs_Load
+4B6660	QGPrefs_Load	-	Loads WDATA\QFG5.PRF (version dword must be 0x12) else resets to defaults
+4B6750	QGPrefs_SetDefaults	-	Default preferences (called before/after reading QFG5.PRF)
+4B6040	QGDisk_VWin32Access	-	Opens \\.\vwin32 (Win9x raw disk access) (?purpose unverified)
+4BBCE0	QGSigs_Validate	-	Loads SNWValid.dll, calls SNWValidate with product QFG5_FINAL
+4BBDD0	QGSigs_Init	-	Loads SierraNW.DLL (SIGS network) and resolves its Send/Receive exports
+4BDC60	QGNet_ReportWinsockError	-	Maps WSA error codes to user messages
+493830	QG_PlayMovie	-	Builds DATA\MOV\NN.MOV path (also tries C:\INSTALL\DATA\MOV\) and plays via QuickTime
+4EB800	QuickTime_Load	-	LoadLibrary QuickTime.qts (QuickTime for Windows dispatcher, _CallComponent...)
+4EB760	QuickTime_CallComponent	-	theQuickTimeDispatcher thunk
+4B6FE0	QGScript_ctor	-	String 'QGScript'
+4B9910	QGScriptAtom_Execute	-	'QGScriptAtom::Execute()', 'Undefined Script Action'
+422840	QGCharacter_ExecuteCommand	-	'QGCharacter::ExecuteCommand' / 'Undefined command'
+4D5920	QGMessageTree_Init	-	String 'QGMessageTree'
+4D68C0	QG2DObject_Init	-	String 'QG2DObject'
+4D6920	QGFreeModel_Init	-	String 'QGFreeModel'
+4D7C60	QGWorldMgr_CreateObject	-	'QGWorldMgr::CreateObject'
+43FAA0	QGEffect_HeapInit	-	Heap for QGEffect objects
+4623A0	QGGraphic_HeapInit	-	Heap for QGGraphic objects
+466DF0	QGElement_HeapInit	-	Heap for QGElement objects
+466E50	QGPage_HeapInit	-	Heap for QGPage objects
+474460	QGInventoryItem_HeapInit	-	Heap for QGInventoryItem objects
+4CF7D0	QGTimer_HeapInit	-	Heap for QGTimer objects
+43EDA0	QGApp_UpdateDisplay	-	Blits back buffer to the primary surface ('UpdateDisplay: Blt failed.')
+45F020	QG_DrawDebugInfo	-	Prints 'Position: (' / 'Orientation:' / 'Memory used:' debug overlay
+461C20	QG_Autosave	-	Writes DATA\Autosave.QG5
+45DB40	QGSave_BuildFileName	-	Handles .SAV .CH5 .MP5 .QG5 saved game / character / multiplayer extensions
+45E530	QGSave_OpenFile	-	"Can't open that file.  Make sure filename is correct."
+461360	QGSave_WriteHeader	-	(?read or write, unverified) Writes the 'QG5P' character/save block
+4CFED0	QGOverland_LoadBitmap	-	Loads overland.bmp
+4D2C50	QGOverland_LoadRegions	-	Loads overland.rgn

@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.10)
+project(qfg5 C)
+set(CMAKE_C_STANDARD 99)
+add_library(qfg5core STATIC src/spk.c src/rooms.c)
+add_executable(spkdump src/tools/spkdump.c)
+target_link_libraries(spkdump qfg5core)
+add_executable(roomcheck src/tools/roomcheck.c)
+target_link_libraries(roomcheck qfg5core)

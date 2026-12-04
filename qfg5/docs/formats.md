@@ -1,0 +1,107 @@
+# Quest for Glory V (1998/99, GOG release) – file formats
+
+Everything here was derived from `QfG5.exe` (PE32, timestamp 1999-02-08, MSVC 6) and then
+validated against the GOG install (`D:\GOG Games\Quest for Glory 5`) with the tools in `src/tools`.
+Status legend: **verified** = parsed every file of that kind without error; **partial** = header only.
+
+## Install layout
+
+| Path | What |
+|------|------|
+| `QfG5.exe` | The engine ("G2"/"QG" C++ classes). Imports DirectDraw, DirectInput, DirectSound, DirectPlay (lobby), WinSock. |
+| `QfG5.cfg` | 4 byte file `2E 0D 0A 1A`, read by `QGConfig_ctor` (sub_4B5D60). Meaning unknown. |
+| `WDATA\QFG5.PRF` | Preferences, created on first run (dword version `0x12`). Not present in a fresh install. |
+| `WData\Rooms\RoomNNN.dll` | Native x86 room scripts (see below). 65 files. |
+| `DATA\*.SPK` | Resource archives (see below): `CDA` speech/animation, `CDN`, `HDN`, `HDNW` graphics/audio/data. |
+| `DATA\Qgm\*.QGM`, `DATA\RGD\*.RGD` | Loose message-tree and region files. |
+| `DATA\MOV\NN.MOV` | Cut scenes: ordinary QuickTime movies, played through `QuickTime.qts` (the QuickTime for Windows runtime, loaded by `QuickTime_Load`, sub_4EB800). |
+| `IMPORTS\*.sav`, `Characters\` | Imported save games (text, see below) / saved characters. |
+| `SierraNW.DLL`, `SNWValid.dll` | Sierra Network (SIGS) multiplayer DLLs; not shipped in the GOG install. |
+
+## SPK archives – **verified** (all four archives, 0 out of bounds, 0 overlaps)
+
+Reader: `src/spk.c`; check with `spkdump check <file>`. Engine function: `QGFileInfo_ReadSpkIndexes` (sub_45C690).
+
+```
+u32 magic       0xFFAACCEE
+u32 dataStart   0x90   (= 16 + 16*8)
+u32 numTypes    16
+u16 version     0x0200
+u16 numbered    1 = records have a numeric id (CDN, HDN, HDNW); 0 = records have a name (CDA)
+{ u32 type; u32 chunkOffset; } * numTypes     // 'type' is simply 0..15
+
+chunk (at chunkOffset):
+  u32 magic 0xFFEEFFEE
+  u32 size        // including these 16 bytes
+  u32 numRecords
+  u32 reserved    // 0x00404643 in every file: a stale pointer, ignored
+  numbered:  { u32 id;  u32 offset; u32 size; } * numRecords
+  named:     { char name[]\0;  u32 offset; u32 size; } * numRecords
+```
+
+`offset` is an absolute file position of the resource inside the same `.SPK`. The key of a resource is
+`(type, id)` – ids repeat across types (CDN has 265 ids present in several types).
+The engine keeps one list per type (0x1C bytes each, at `QGFileInfo+0x18`) and records which archive
+(index into the sorted archive-name list) each record came from, so a resource can live in any of the
+archives found in `DATA\`; later archives are expected to override earlier ones (not yet verified).
+
+Records cover 99.7% of each file's bytes (the rest is the index).
+
+### Resource types seen (first bytes of the data; meaning is a guess unless noted)
+
+| Archive | Type | Count | Leading bytes | Notes |
+|---------|------|------:|---------------|-------|
+| HDNW | 12 | 1365 | `TRIM`(1159) / `VOX8`(206) as LE dwords | wide-screen graphics? |
+| HDNW | 13 | 258 | same | |
+| HDNW | 14 | 5 | small ints | |
+| CDN  | 1  | 155 | small ints | per-room data (155 rooms/scenes) |
+| CDN  | 2  | 996 | small ints (0–3) | |
+| CDN  | 3  | 155 | `00 00 01 90` | ~450 KB each, background pictures? |
+| CDN  | 4  | 155 | ASCII `QFG5` | 1192 bytes each, per-room header |
+| CDN  | 5  | 122 | ASCII ` MGQ` | message trees (same format as `DATA\Qgm\*.QGM`) |
+| CDN  | 6,7,8,15 | 111/111/155/30 | | 16-bit pixel data (`7FFF`) in type 8 |
+| HDN  | 11 | 1132 | `RIFF` | WAVE audio, ordinary files |
+| HDN  | 3  | 1 | `BM`  | one Windows BMP (3.6 MB) |
+| HDN  | 2,5,6 | 36/6/1 | | |
+| CDA  | 9  | 3894 | `8E 00 ..` | small (≈600 byte) animation/lip-sync tracks? |
+| CDA  | 10 | 3880 | `RIFF` | WAVE audio – speech |
+
+Names in CDA look like `s05k0104.001`; types 9 and 10 hold the same names with different extensions.
+
+## Room DLLs – **verified mapping** (`src/rooms.c`, `roomcheck`)
+
+Room scripting is *not* bytecode: every `WDATA\ROOMS\ROOMnnn.DLL` is a native x86 DLL whose only export
+is `Constructor`. `QGRoomDll_Load` (sub_49EB50) builds the filename from the room number after applying
+this alias table, `LoadLibraryA`s it, and `QGRoomDll_GetConstructor` (sub_49ED10) resolves `Constructor`:
+
+| Room numbers | DLL |
+|---|---|
+| 581-589 / 591-599 / 601-609 / 611-619 / 621-629 | first number of each range |
+| 260-269 | 260 |
+| 800,801 / 805,806 | 790 / 795 |
+| 681 / 691 | 680 / 690 |
+| 701-705 | 700 |
+| 765 / 766 / 767 | 760 / 761 / 762 |
+| everything else | itself |
+
+The engine's own room-name table (115 rooms, `src/qfg5_rooms.h`) resolves to an existing DLL for 109 rooms. The
+six that do not (631-634 "Tinos/Naxos Interior 10/11", 706 "Combat Inland Far West", 707 "Combat Inland North")
+have no DLL in the GOG data – probably cut content. (The exe's own table also has a typo: two entries say 603.)
+
+A room DLL imports only `KERNEL32`. `Constructor(Engine *)` stores the engine pointer in a global, allocates a
+0xC8 byte room object from its own `GlobalAlloc` based heap and returns it; all game services are reached through
+the engine object / its vtables. Each DLL is 60-110 KB. Re-implementing the game means re-implementing these
+65 DLLs as C++ (one per room) on top of an engine API that still has to be recovered.
+
+## Game flags – **extracted**, index order assumed
+
+`src/qfg5_flags.h` (generated by `tools/gen_tables.py`) has all 727 named boolean flags (`f...` story flags,
+then 136 puzzle flags `pf...`) and the 3 integer variables (`vMonster1..3`), taken from the exe's debug name table at
+`0x5573D8` (32 byte slots). The flag number is assumed to equal the slot index; this must be confirmed against how
+the room DLLs index their flag arrays.
+
+## Saved games
+
+`.SAV` files are plain text (see `IMPORTS\Paladin.sav`: ` palad1.sav \nPaladin\n 050 050 057 2 d 5 5 356 ...` –
+hex numbers separated by spaces). Extensions the engine knows: `.SAV` `.CH5` (character) `.MP5` (multiplayer)
+`.QG5`; `DATA\Autosave.QG5` is written by `QG_Autosave`. Not yet decoded.

@@ -1,0 +1,13 @@
+# addr	name	decl	comment
+45AAA0	QGFile_Open	-	QGFile::Open(name, create, write): CreateFileA; handle at +0x160, +0x0 buffer ptr, +0x10 pos, +0x14 size (-1 when unbuffered), +0x18 base offset
+45AB70	QGFile_Read	-	QGFile::Read(size, buffer): reads in 0x32000 byte chunks via ReadFile, returns 1 on failure
+45AEB0	QGFile_Seek	-	QGFile::Seek(offset, whence 0/1/2) -> new position
+45AB30	QGFile_Close	-	QGFile::Close: frees buffer, CloseHandle
+45B8A0	QGFileInfo_HeapInit	-	Static init: heap 'QGFileInfo' (0x4820 bytes) in g_heapQGFileInfo
+566C88	g_heapQGFileInfo	-	Heap for QGFileInfo records
+45C690	QGFileInfo_ReadSpkIndexes	-	Finds *.spk under the DATA dirs and reads each index into the per-type tables. Reads the 16 byte header (magic 0xFFAACCEE), 16 x {type,offset}, then each 0xFFEEFFEE chunk of {id|name, offset, size} records. Format documented in docs/formats.md
+45CD10	QGFileInfo_AddFileName	-	Lower-cases the name and adds it to the list of known archive names (+0x1C0), returns its index; third arg set to 1 if it already existed
+45B8F0	QGFileInfo_AddRecord	-	Appends a record node to a per-type list/hash (type table at this+0x18, 0x1C bytes per type)
+45C2D0	QGFileInfo_Init	-	Builds search paths (calls ReadSpkIndexes); caller of sub_45C690 (?unverified role)
+49EB50	QGRoomDll_Load	-	Maps room number -> DLL (aliases: 581-589->581, 591-599->591, 601-609->601, 611-619->611, 621-629->621, 260-269->260, 800/801->790, 805/806->795, 681->680, 691->690, 701-705->700, 765-767->760-762), builds WDATA\ROOMS\ROOMnnn.DLL, LoadLibraryA; throws 'Room load failed.'
+49ED10	QGRoomDll_GetConstructor	-	GetProcAddress(hModule, 'Constructor') - the only export of every room DLL

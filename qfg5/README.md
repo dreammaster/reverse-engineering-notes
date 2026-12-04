@@ -1,0 +1,36 @@
+# Quest for Glory V: Dragon Fire – reverse engineering
+
+Goal: a standalone C codebase that can run the 1998 Sierra game, to become the basis of a ScummVM engine.
+QfG5 is a native Win32/C++ engine (not SCI); see [docs/architecture.md](docs/architecture.md) and
+[docs/formats.md](docs/formats.md) for what has been learned so far.
+
+## Layout
+
+| Path | Contents |
+|------|----------|
+| `ida/QfG5.asm`, `ida/QfG5.idc` | IDA 8.3 disassembly / name script of `QfG5.exe`, regenerated from the idb (committed). `ida/QfG5.idb` is local only. |
+| `annotations/*.tsv` | **Source of truth for names/types/comments** (`addr<TAB>name<TAB>decl<TAB>comment`). Applied to the idb by `tools/ida.py apply`. |
+| `tools/` | `ida.py` driver, `ida_apply.py`, helper IDAPython scripts, `gen_tables.py`, `fn.sh` (print one function from the asm). |
+| `src/` | The C code: `spk.c` (archive reader), `rooms.c` (room->DLL), generated `qfg5_flags.h` / `qfg5_rooms.h`, `tools/` (spkdump, roomcheck). |
+| `docs/` | Findings. |
+
+## Workflow
+
+```powershell
+python tools/ida.py create      # once: build ida/QfG5.idb from D:\GOG Games\Quest for Glory 5\QfG5.exe (~40 s)
+# ...edit annotations/*.tsv...
+python tools/ida.py apply       # applies names, rewrites ida/QfG5.asm and ida/QfG5.idc
+python tools/ida.py run tools/some_script.py   # run any IDAPython script headless against the idb
+tools/fn.sh sub_45C690          # read a function from the exported asm
+```
+
+Set `QFG5_EXE` / `IDAT` to override the exe and `idat.exe` locations.
+
+## Build and validate the C code
+
+```powershell
+cmake -S . -B build -G "MinGW Makefiles"; cmake --build build
+build\spkdump check "D:\GOG Games\Quest for Glory 5\DATA\HDNW.SPK"     # also CDN, HDN, CDA
+build\roomcheck "D:\GOG Games\Quest for Glory 5"
+python tools/gen_tables.py      # regenerate src/qfg5_flags.h and src/qfg5_rooms.h from the exe
+```
