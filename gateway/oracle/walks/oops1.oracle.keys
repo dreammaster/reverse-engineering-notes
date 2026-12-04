@@ -1,0 +1,19 @@
+{WAIT 4000}
+{SPACE}{NOENTER}
+{WAIT 5000}
+{F4}{NOENTER}
+script
+oops1.txt
+look
+take blorf
+oops rose
+x blorf
+o drawer
+open blorp
+oops drawer
+oops
+again
+g
+take desk
+o chair
+look at chair
