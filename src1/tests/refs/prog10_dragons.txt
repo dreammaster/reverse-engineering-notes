@@ -1,0 +1,59 @@
+wait 4
+key 0D
+wait 8
+key 0D
+wait 4
+ext 4D
+wait 1
+ext 4B
+wait 1
+ext 4D
+wait 1
+ext 4B
+wait 1
+ext 4D
+wait 1
+ext 4B
+wait 1
+ext 4D
+wait 1
+ext 4B
+wait 1
+ext 4D
+wait 1
+ext 4B
+wait 1
+ext 4D
+wait 1
+ext 4B
+wait 1
+ext 4D
+wait 1
+ext 4B
+wait 1
+ext 4D
+wait 1
+ext 4B
+wait 1
+ext 4D
+wait 1
+waitpc 2E7B 30
+wait 3
+shot d0
+moveto 113 326
+wait 1
+click l
+wait 2
+shot d1
+moveto 320 180
+wait 1
+click l
+wait 3
+shot d2
+waitpc 2E7B 10
+moveto 194 326
+wait 1
+click l
+wait 2
+shot d3
+quit
