@@ -4919,7 +4919,7 @@ loc_12C97:                              ; CODE XREF: idle_redraw+18↑j
                 push    si
                 mov     ax, 1
                 push    ax
-                call    sub_3914D
+                call    shake_screen
 
 loc_12CB4:                              ; CODE XREF: idle_redraw+30↑j
                 pop     si
@@ -5521,7 +5521,7 @@ sub_12F9B       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1312A       proc far                ; CODE XREF: command_loop+99F↓p
+volcano_rumble  proc far                ; CODE XREF: command_loop+99F↓p
                 push    si
                 push    di
                 cmp     word_3DB92, 1
@@ -5529,7 +5529,7 @@ sub_1312A       proc far                ; CODE XREF: command_loop+99F↓p
                 jmp     loc_131C7
 ; ---------------------------------------------------------------------------
 
-loc_13136:                              ; CODE XREF: sub_1312A+7↑j
+loc_13136:                              ; CODE XREF: volcano_rumble+7↑j
                 mov     bx, word_3DB92
                 shl     bx, 1
                 mov     si, [bx+3548h]
@@ -5546,16 +5546,16 @@ loc_13136:                              ; CODE XREF: sub_1312A+7↑j
                 or      ax, ax
                 jz      short loc_1316F
 
-loc_13160:                              ; CODE XREF: sub_1312A+1E↑j
+loc_13160:                              ; CODE XREF: volcano_rumble+1E↑j
                 mov     ax, 0Ah
                 push    ax
                 mov     ax, 2
                 push    ax
-                call    sub_3914D
+                call    shake_screen
                 jmp     short loc_131C1
 ; ---------------------------------------------------------------------------
 
-loc_1316F:                              ; CODE XREF: sub_1312A+34↑j
+loc_1316F:                              ; CODE XREF: volcano_rumble+34↑j
                 mov     ax, 0ABh
                 push    ax
                 xor     ax, ax
@@ -5589,17 +5589,17 @@ loc_1316F:                              ; CODE XREF: sub_1312A+34↑j
                 call    make_thing_on
                 mov     di, ax
                 push    di
-                call    sub_333BB
+                call    explode_powder_keg
 
-loc_131C1:                              ; CODE XREF: sub_1312A+24↑j
-                                        ; sub_1312A+43↑j
+loc_131C1:                              ; CODE XREF: volcano_rumble+24↑j
+                                        ; volcano_rumble+43↑j
                 mov     word_3DB92, 0
 
-loc_131C7:                              ; CODE XREF: sub_1312A+9↑j
+loc_131C7:                              ; CODE XREF: volcano_rumble+9↑j
                 pop     di
                 pop     si
                 retf
-sub_1312A       endp
+volcano_rumble  endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -5866,7 +5866,7 @@ loc_1337C:                              ; CODE XREF: advance_time+6C↑j
                 jz      short loc_13392
                 mov     word_404F4, 0
                 push    word_404F6
-                call    sub_333BB
+                call    explode_powder_keg
 
 loc_13392:                              ; CODE XREF: advance_time+75↑j
                                         ; advance_time+7C↑j
@@ -6113,7 +6113,7 @@ loc_13578:                              ; CODE XREF: advance_time+150↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
                 push    di
                 call    consume_one
                 mov     byte_3DB8B, 1
@@ -8200,7 +8200,7 @@ loc_145FD:                              ; CODE XREF: command_loop+98B↑j
                                         ; command_loop+992↑j
                 call    run_actor_turns
                 push    cs
-                call    near ptr sub_1312A
+                call    near ptr volcano_rumble
                 cmp     si, 80h
                 jz      short loc_14611
                 mov     byte_3DB8B, 1
@@ -17607,7 +17607,7 @@ loc_18AF8:                              ; CODE XREF: help_spell+1E3↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
                 call    idle_redraw
                 call    music_update
                 mov     byte_3DB8A, 1
@@ -21716,7 +21716,7 @@ make_object_if_can_stand endp
 
 ; Attributes: bp-based frame
 
-make_thing_on   proc far                ; CODE XREF: sub_1312A+8A↑P
+make_thing_on   proc far                ; CODE XREF: volcano_rumble+8A↑P
                                         ; place_moongates+A2↑P ...
 
 var_4           = word ptr -4
@@ -39397,7 +39397,7 @@ loc_22A62:                              ; CODE XREF: spell_effect_result+6A1↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
                 jmp     loc_22AFA
 ; ---------------------------------------------------------------------------
 
@@ -39455,7 +39455,7 @@ loc_22AEE:                              ; CODE XREF: spell_effect_result+67B↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
 
 loc_22AFA:                              ; CODE XREF: spell_effect_result+6A3↑j
                                         ; spell_effect_result+6C3↑j
@@ -39837,7 +39837,7 @@ loc_22DFB:                              ; CODE XREF: spell_resurrect+9B↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
                 jmp     short loc_22E65
 ; ---------------------------------------------------------------------------
 
@@ -39872,7 +39872,7 @@ loc_22E3B:                              ; CODE XREF: spell_resurrect+11A↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
                 mov     byte_4C402, 0
 
 loc_22E65:                              ; CODE XREF: spell_resurrect+107↑j
@@ -40533,7 +40533,7 @@ loc_2337A:                              ; CODE XREF: spell_lock+174↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
                 jmp     short loc_233AC
 ; ---------------------------------------------------------------------------
 
@@ -40551,7 +40551,7 @@ loc_23388:                              ; CODE XREF: spell_lock+48B↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
 
 loc_233AC:                              ; CODE XREF: spell_lock+4D2↑j
                                         ; spell_lock+4D9↑j
@@ -40846,7 +40846,7 @@ loc_23569:                              ; CODE XREF: spell_reappear+B2↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
                 mov     word_404BC, 0
                 jmp     short loc_23622
 ; ---------------------------------------------------------------------------
@@ -40870,7 +40870,7 @@ loc_23616:                              ; CODE XREF: spell_reappear+97↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
 
 loc_23622:                              ; CODE XREF: spell_reappear+148↑j
                 pop     di
@@ -41177,7 +41177,7 @@ loc_2385B:                              ; CODE XREF: spell_mass_kill+93↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
 
 loc_23867:                              ; CODE XREF: spell_mass_kill+20B↑j
                                         ; spell_mass_kill+21E↑j
@@ -41438,7 +41438,7 @@ loc_23A56:                              ; CODE XREF: spell_energy_field+90↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
 
 loc_23A62:                              ; CODE XREF: spell_energy_field+1BB↑j
                 pop     di
@@ -41715,7 +41715,7 @@ loc_23C35:                              ; CODE XREF: spell_confuse+15B↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
                 pop     di
                 pop     si
                 mov     sp, bp
@@ -41934,7 +41934,7 @@ loc_23DA1:                              ; CODE XREF: spell_summon_daemon+DF↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
                 jmp     short loc_23E1D
 ; ---------------------------------------------------------------------------
 
@@ -41955,7 +41955,7 @@ loc_23DF1:                              ; CODE XREF: spell_summon_daemon+106↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
 
 loc_23E1D:                              ; CODE XREF: spell_summon_daemon+132↑j
                 mov     al, [si-6055h]
@@ -41986,7 +41986,7 @@ loc_23E4D:                              ; CODE XREF: spell_summon_daemon+18B↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
 
 loc_23E5F:                              ; CODE XREF: spell_summon_daemon+185↑j
                 pop     di
@@ -42297,7 +42297,7 @@ loc_24106:                              ; CODE XREF: spell_telekinesis+103↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
 
 loc_24112:                              ; CODE XREF: spell_telekinesis+12C↑j
                                         ; spell_telekinesis+13E↑j ...
@@ -42389,7 +42389,7 @@ loc_241B0:                              ; CODE XREF: sub_2411A+53↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
                 jmp     short loc_241C7
 ; ---------------------------------------------------------------------------
 
@@ -42699,7 +42699,7 @@ loc_24422:                              ; CODE XREF: cmd_pickpocket+1D8↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
                 jmp     loc_2455E
 ; ---------------------------------------------------------------------------
 
@@ -42838,7 +42838,7 @@ loc_2457B:                              ; CODE XREF: cmd_pickpocket+117↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
 
 loc_24587:                              ; CODE XREF: cmd_pickpocket+333↑j
                 pop     di
@@ -42987,7 +42987,7 @@ loc_24687:                              ; CODE XREF: spell_insect_swarm+F3↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
                 pop     di
                 pop     si
                 mov     sp, bp
@@ -43154,7 +43154,7 @@ loc_247BF:                              ; CODE XREF: spell_web+A3↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
                 jmp     short loc_24808
 ; ---------------------------------------------------------------------------
 
@@ -43171,7 +43171,7 @@ loc_247FC:                              ; CODE XREF: spell_web+84↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
 
 loc_24808:                              ; CODE XREF: spell_web+13D↑j
                 pop     di
@@ -43307,7 +43307,7 @@ loc_24900:                              ; CODE XREF: spell_enchant+BF↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
                 jmp     loc_24A59
 ; ---------------------------------------------------------------------------
 
@@ -43662,7 +43662,7 @@ var_2           = word ptr -2
                 push    ax
                 mov     ax, 3
                 push    ax
-                call    sub_3914D
+                call    shake_screen
                 mov     di, player_x
                 add     di, 0FFFBh
                 jmp     loc_24CCC
@@ -43835,7 +43835,7 @@ loc_24D65:                              ; CODE XREF: spell_seance+5B↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
                 jmp     short loc_24DCA
 ; ---------------------------------------------------------------------------
 
@@ -43939,7 +43939,7 @@ loc_24E39:                              ; CODE XREF: spell_hail_storm+61↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
                 jmp     short loc_24E74
 ; ---------------------------------------------------------------------------
 
@@ -44055,7 +44055,7 @@ loc_24F27:                              ; CODE XREF: spell_death_wind+76↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
                 jmp     loc_25024
 ; ---------------------------------------------------------------------------
 
@@ -44536,7 +44536,7 @@ loc_252FC:                              ; CODE XREF: spell_wing_strike+2CB↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
 
 loc_2531A:                              ; CODE XREF: spell_wing_strike+2D4↑j
                 pop     di
@@ -45880,7 +45880,7 @@ loc_25C17:                              ; CODE XREF: cmd_cast+1A8↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
                 push    ds
                 mov     ax, offset aYourLevelIsNot ; "\n\nYour level is not high enough.\n"
                 push    ax
@@ -45899,7 +45899,7 @@ loc_25C4F:                              ; CODE XREF: cmd_cast+24C↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
                 push    ds
                 mov     ax, offset aNotEnoughMagic ; "\n\nNot enough magic points.\n"
                 push    ax
@@ -45920,7 +45920,7 @@ loc_25C74:                              ; CODE XREF: cmd_cast+272↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
                 push    ds
                 mov     ax, offset aNoReagents ; "\n\nNo Reagents.\n"
                 push    ax
@@ -48179,7 +48179,7 @@ loc_26D4E:                              ; CODE XREF: held_struggle+1C↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
                 push    ds
                 push    si
                 call    get_object_name
@@ -49932,7 +49932,7 @@ loc_27AC9:                              ; CODE XREF: party_move+16A↑j
                 push    ax
                 mov     ax, 137h
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
                 mov     ax, si
                 mov     dx, 3
                 mul     dx
@@ -59601,7 +59601,7 @@ loc_2C224:                              ; CODE XREF: wake_sleeper+10↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
                 call    draw_map_view
                 mov     word_3F000, 1
 
@@ -60339,7 +60339,7 @@ loc_2C869:                              ; CODE XREF: actor_dies+57C↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx+3548h]
@@ -61277,7 +61277,7 @@ loc_2CEE9:                              ; CODE XREF: damage_roll+186↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
                 push    [bp+var_24]
                 mov     ax, seg seg067
                 push    ax
@@ -61305,7 +61305,7 @@ loc_2CF35:                              ; CODE XREF: damage_roll+1F1↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
                 push    si
                 call    get_object_name
                 push    ax
@@ -61345,7 +61345,7 @@ loc_2CF92:                              ; CODE XREF: damage_roll+229↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
                 push    si
                 call    get_object_name
                 push    ax
@@ -62155,7 +62155,7 @@ loc_2D615:                              ; CODE XREF: perform_attack+4BB↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
 
 loc_2D645:                              ; CODE XREF: perform_attack+4E6↑j
                                         ; perform_attack+4FA↑j
@@ -62622,7 +62622,7 @@ loc_2D9AD:                              ; CODE XREF: sub_2D865+136↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
                 les     bx, objlist_18f1_ptr
                 mov     al, es:[bx+si]
                 mov     ah, 0
@@ -62653,7 +62653,7 @@ loc_2D9F3:                              ; CODE XREF: sub_2D865+15E↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
 
 loc_2DA1A:                              ; CODE XREF: sub_2D865+68↑j
                                         ; sub_2D865+96↑j ...
@@ -69768,7 +69768,7 @@ loc_30E43:                              ; CODE XREF: sub_30B6A+27F↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
                 push    ds
                 mov     ax, offset aItBroke ; "\nIt broke!\n"
                 push    ax
@@ -70409,7 +70409,7 @@ loc_31399:                              ; CODE XREF: cmd_get+40F↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
                 mov     [bp+var_6], 1
                 jmp     short loc_313F6
 ; ---------------------------------------------------------------------------
@@ -72704,7 +72704,7 @@ loc_3252D:                              ; CODE XREF: use_key_or_lockpick+105↑j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
                 push    ds
                 mov     ax, offset aKeyBroke ; "\nKey broke.\n"
                 push    ax
@@ -73384,7 +73384,7 @@ loc_329F5:                              ; CODE XREF: play_instrument+2C↓j
                 add     bx, 0FFD0h
                 shl     bx, 1
                 push    word ptr [bx+1CEEh]
-                call    sub_36E85
+                call    play_sound_effect
 
 loc_32A08:                              ; CODE XREF: play_instrument+9↑j
                 call    read_command_key
@@ -74505,7 +74505,7 @@ light_powder_keg endp
 ; Attributes: bp-based frame
 
 blow_up_door    proc far                ; CODE XREF: spell_mass_kill+201↑P
-                                        ; sub_333BB+E1↓p
+                                        ; explode_powder_keg+E1↓p
 
 var_2           = word ptr -2
 arg_0           = word ptr  6
@@ -74549,7 +74549,7 @@ loc_3328E:                              ; CODE XREF: blow_up_door+132↓j
                 call    compute_visibility
                 call    idle_redraw
                 push    si
-                call    sub_333BB
+                call    explode_powder_keg
 
 loc_332CB:                              ; CODE XREF: blow_up_door+32↑j
                 push    di
@@ -74681,7 +74681,7 @@ blow_up_door    endp
 
 ; Attributes: bp-based frame
 
-sub_333BB       proc far                ; CODE XREF: sub_1312A+92↑P
+explode_powder_keg proc far             ; CODE XREF: volcano_rumble+92↑P
                                         ; advance_time+88↑P ...
 
 var_8           = word ptr -8
@@ -74716,10 +74716,10 @@ arg_0           = word ptr  6
                 jmp     short loc_33439
 ; ---------------------------------------------------------------------------
 
-loc_333F9:                              ; CODE XREF: sub_333BB+10↑j
+loc_333F9:                              ; CODE XREF: explode_powder_keg+10↑j
                 mov     si, di
 
-loc_333FB:                              ; CODE XREF: sub_333BB+52↓j
+loc_333FB:                              ; CODE XREF: explode_powder_keg+52↓j
                 mov     ax, si
                 mov     dx, 3
                 mul     dx
@@ -74744,7 +74744,7 @@ loc_333FB:                              ; CODE XREF: sub_333BB+52↓j
                 and     ax, 3FFh
                 mov     [bp+var_6], ax
 
-loc_33439:                              ; CODE XREF: sub_333BB+3C↑j
+loc_33439:                              ; CODE XREF: explode_powder_keg+3C↑j
                 push    di
                 call    consume_one
                 push    [bp+var_8]
@@ -74757,7 +74757,7 @@ loc_33439:                              ; CODE XREF: sub_333BB+3C↑j
                 jmp     short loc_3348C
 ; ---------------------------------------------------------------------------
 
-loc_33456:                              ; CODE XREF: sub_333BB+D8↓j
+loc_33456:                              ; CODE XREF: explode_powder_keg+D8↓j
                 les     bx, [bp+var_4]
                 assume es:nothing
                 mov     bx, es:[bx]
@@ -74778,10 +74778,10 @@ loc_33456:                              ; CODE XREF: sub_333BB+D8↓j
                 push    ax
                 call    actor_dies
 
-loc_33488:                              ; CODE XREF: sub_333BB+B2↑j
+loc_33488:                              ; CODE XREF: explode_powder_keg+B2↑j
                 add     word ptr [bp+var_4], 2
 
-loc_3348C:                              ; CODE XREF: sub_333BB+99↑j
+loc_3348C:                              ; CODE XREF: explode_powder_keg+99↑j
                 les     bx, [bp+var_4]
                 cmp     word ptr es:[bx], 0
                 jge     short loc_33456
@@ -74796,7 +74796,7 @@ loc_3348C:                              ; CODE XREF: sub_333BB+99↑j
                 mov     sp, bp
                 pop     bp
                 retf    2
-sub_333BB       endp
+explode_powder_keg endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -79628,7 +79628,7 @@ use_rubber_ducky proc far               ; CODE XREF: cmd_use+65E↓p
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
                 retf
 use_rubber_ducky endp
 
@@ -82759,8 +82759,8 @@ seg015          segment byte public 'CODE' use16
 
 ; Attributes: bp-based frame
 
-sub_36E28       proc far                ; CODE XREF: sub_36E85+235↓p
-                                        ; sub_36E85+288↓p ...
+sub_36E28       proc far                ; CODE XREF: play_sound_effect+235↓p
+                                        ; play_sound_effect+288↓p ...
 
 var_4           = word ptr -4
 var_2           = word ptr -2
@@ -82820,7 +82820,7 @@ sub_36E28       endp
 
 ; Attributes: bp-based frame
 
-sub_36E85       proc far                ; CODE XREF: advance_time+293↑P
+play_sound_effect proc far              ; CODE XREF: advance_time+293↑P
                                         ; help_spell+20B↑P ...
 
 var_2           = word ptr -2
@@ -82838,19 +82838,19 @@ arg_2           = word ptr  8
                 jmp     loc_37253
 ; ---------------------------------------------------------------------------
 
-loc_36E9A:                              ; CODE XREF: sub_36E85+10↑j
+loc_36E9A:                              ; CODE XREF: play_sound_effect+10↑j
                 mov     ax, [bp+arg_2]
                 cmp     ax, 16h         ; switch 23 cases
                 jbe     short loc_36EA5
                 jmp     def_36EA9       ; jumptable 00036EA9 default case
 ; ---------------------------------------------------------------------------
 
-loc_36EA5:                              ; CODE XREF: sub_36E85+1B↑j
+loc_36EA5:                              ; CODE XREF: play_sound_effect+1B↑j
                 mov     bx, ax
                 shl     bx, 1
                 jmp     cs:jpt_36EA9[bx] ; switch jump
 ; ---------------------------------------------------------------------------
-jpt_36EA9       dw offset loc_370A1     ; DATA XREF: sub_36E85+24↑r
+jpt_36EA9       dw offset loc_370A1     ; DATA XREF: play_sound_effect+24↑r
                 dw offset loc_36EDC     ; jump table for switch statement
                 dw offset loc_3717D
                 dw offset loc_3719A
@@ -82875,8 +82875,8 @@ jpt_36EA9       dw offset loc_370A1     ; DATA XREF: sub_36E85+24↑r
                 dw offset loc_37233
 ; ---------------------------------------------------------------------------
 
-loc_36EDC:                              ; CODE XREF: sub_36E85+24↑j
-                                        ; DATA XREF: sub_36E85:jpt_36EA9↑o
+loc_36EDC:                              ; CODE XREF: play_sound_effect+24↑j
+                                        ; DATA XREF: play_sound_effect:jpt_36EA9↑o
                 push    di              ; jumptable 00036EA9 case 1
                 mov     ax, 0Ah
                 push    ax
@@ -82884,8 +82884,8 @@ loc_36EDC:                              ; CODE XREF: sub_36E85+24↑j
                 jmp     loc_37253
 ; ---------------------------------------------------------------------------
 
-loc_36EE9:                              ; CODE XREF: sub_36E85+24↑j
-                                        ; DATA XREF: sub_36E85:jpt_36EA9↑o
+loc_36EE9:                              ; CODE XREF: play_sound_effect+24↑j
+                                        ; DATA XREF: play_sound_effect:jpt_36EA9↑o
                 mov     ax, 1           ; jumptable 00036EA9 case 4
                 push    ax
                 mov     ax, 320h
@@ -82896,8 +82896,8 @@ loc_36EE9:                              ; CODE XREF: sub_36E85+24↑j
                 jmp     loc_37253
 ; ---------------------------------------------------------------------------
 
-loc_36EFD:                              ; CODE XREF: sub_36E85+24↑j
-                                        ; DATA XREF: sub_36E85:jpt_36EA9↑o
+loc_36EFD:                              ; CODE XREF: play_sound_effect+24↑j
+                                        ; DATA XREF: play_sound_effect:jpt_36EA9↑o
                 mov     ax, di          ; jumptable 00036EA9 case 5
                 mov     cl, 4
                 shl     ax, cl
@@ -82908,7 +82908,7 @@ loc_36EFD:                              ; CODE XREF: sub_36E85+24↑j
                 jmp     short loc_36F52
 ; ---------------------------------------------------------------------------
 
-loc_36F0E:                              ; CODE XREF: sub_36E85+D0↓j
+loc_36F0E:                              ; CODE XREF: play_sound_effect+D0↓j
                 xor     ax, ax
                 push    ax
                 mov     ax, 3
@@ -82931,11 +82931,11 @@ loc_36F0E:                              ; CODE XREF: sub_36E85+D0↓j
                 jmp     short loc_36F44
 ; ---------------------------------------------------------------------------
 
-loc_36F3F:                              ; CODE XREF: sub_36E85+97↑j
+loc_36F3F:                              ; CODE XREF: play_sound_effect+97↑j
                 call    sub_3BA00
 
-loc_36F44:                              ; CODE XREF: sub_36E85+B0↑j
-                                        ; sub_36E85+B8↑j
+loc_36F44:                              ; CODE XREF: play_sound_effect+B0↑j
+                                        ; play_sound_effect+B8↑j
                 mov     ax, 8
                 push    ax
                 mov     ax, 1
@@ -82943,14 +82943,14 @@ loc_36F44:                              ; CODE XREF: sub_36E85+B0↑j
                 call    sub_3B8AA
                 inc     si
 
-loc_36F52:                              ; CODE XREF: sub_36E85+87↑j
+loc_36F52:                              ; CODE XREF: play_sound_effect+87↑j
                 cmp     si, 28h ; '('
                 jl      short loc_36F0E
                 jmp     loc_370A1       ; jumptable 00036EA9 case 0
 ; ---------------------------------------------------------------------------
 
-loc_36F5A:                              ; CODE XREF: sub_36E85+24↑j
-                                        ; DATA XREF: sub_36E85:jpt_36EA9↑o
+loc_36F5A:                              ; CODE XREF: play_sound_effect+24↑j
+                                        ; DATA XREF: play_sound_effect:jpt_36EA9↑o
                 mov     ax, di          ; jumptable 00036EA9 case 16
                 shl     ax, 1
                 shl     ax, 1
@@ -82962,7 +82962,7 @@ loc_36F5A:                              ; CODE XREF: sub_36E85+24↑j
                 jmp     short loc_36FB1
 ; ---------------------------------------------------------------------------
 
-loc_36F6D:                              ; CODE XREF: sub_36E85+12F↓j
+loc_36F6D:                              ; CODE XREF: play_sound_effect+12F↓j
                 xor     ax, ax
                 push    ax
                 mov     ax, 1
@@ -82985,11 +82985,11 @@ loc_36F6D:                              ; CODE XREF: sub_36E85+12F↓j
                 jmp     short loc_36FA3
 ; ---------------------------------------------------------------------------
 
-loc_36F9E:                              ; CODE XREF: sub_36E85+F6↑j
-                                        ; sub_36E85+FB↑j
+loc_36F9E:                              ; CODE XREF: play_sound_effect+F6↑j
+                                        ; play_sound_effect+FB↑j
                 call    sub_3BA00
 
-loc_36FA3:                              ; CODE XREF: sub_36E85+117↑j
+loc_36FA3:                              ; CODE XREF: play_sound_effect+117↑j
                 mov     ax, 8
                 push    ax
                 mov     ax, 1
@@ -82997,14 +82997,14 @@ loc_36FA3:                              ; CODE XREF: sub_36E85+117↑j
                 call    sub_3B8AA
                 inc     si
 
-loc_36FB1:                              ; CODE XREF: sub_36E85+E6↑j
+loc_36FB1:                              ; CODE XREF: play_sound_effect+E6↑j
                 cmp     si, 28h ; '('
                 jl      short loc_36F6D
                 jmp     loc_370A1       ; jumptable 00036EA9 case 0
 ; ---------------------------------------------------------------------------
 
-loc_36FB9:                              ; CODE XREF: sub_36E85+24↑j
-                                        ; DATA XREF: sub_36E85:jpt_36EA9↑o
+loc_36FB9:                              ; CODE XREF: play_sound_effect+24↑j
+                                        ; DATA XREF: play_sound_effect:jpt_36EA9↑o
                 mov     ax, di          ; jumptable 00036EA9 case 6
                 shl     ax, 1
                 shl     ax, 1
@@ -83016,7 +83016,7 @@ loc_36FB9:                              ; CODE XREF: sub_36E85+24↑j
                 jmp     short loc_3700E
 ; ---------------------------------------------------------------------------
 
-loc_36FCC:                              ; CODE XREF: sub_36E85+18C↓j
+loc_36FCC:                              ; CODE XREF: play_sound_effect+18C↓j
                 xor     ax, ax
                 push    ax
                 mov     ax, 7
@@ -83039,11 +83039,11 @@ loc_36FCC:                              ; CODE XREF: sub_36E85+18C↓j
                 jmp     short loc_37000
 ; ---------------------------------------------------------------------------
 
-loc_36FFB:                              ; CODE XREF: sub_36E85+155↑j
+loc_36FFB:                              ; CODE XREF: play_sound_effect+155↑j
                 call    sub_3BA00
 
-loc_37000:                              ; CODE XREF: sub_36E85+16C↑j
-                                        ; sub_36E85+174↑j
+loc_37000:                              ; CODE XREF: play_sound_effect+16C↑j
+                                        ; play_sound_effect+174↑j
                 mov     ax, 8
                 push    ax
                 mov     ax, 1
@@ -83051,14 +83051,14 @@ loc_37000:                              ; CODE XREF: sub_36E85+16C↑j
                 call    sub_3B8AA
                 inc     si
 
-loc_3700E:                              ; CODE XREF: sub_36E85+145↑j
+loc_3700E:                              ; CODE XREF: play_sound_effect+145↑j
                 cmp     si, 28h ; '('
                 jl      short loc_36FCC
                 jmp     loc_370A1       ; jumptable 00036EA9 case 0
 ; ---------------------------------------------------------------------------
 
-loc_37016:                              ; CODE XREF: sub_36E85+24↑j
-                                        ; DATA XREF: sub_36E85:jpt_36EA9↑o
+loc_37016:                              ; CODE XREF: play_sound_effect+24↑j
+                                        ; DATA XREF: play_sound_effect:jpt_36EA9↑o
                 or      di, di          ; jumptable 00036EA9 case 7
                 jge     short loc_3702E
                 mov     ax, 1
@@ -83071,12 +83071,12 @@ loc_37016:                              ; CODE XREF: sub_36E85+24↑j
                 jmp     loc_37253
 ; ---------------------------------------------------------------------------
 
-loc_3702E:                              ; CODE XREF: sub_36E85+193↑j
+loc_3702E:                              ; CODE XREF: play_sound_effect+193↑j
                 xor     si, si
                 jmp     short loc_37070
 ; ---------------------------------------------------------------------------
 
-loc_37032:                              ; CODE XREF: sub_36E85+1EE↓j
+loc_37032:                              ; CODE XREF: play_sound_effect+1EE↓j
                 cmp     di, 13h
                 jle     short loc_37062
                 xor     ax, ax
@@ -83097,11 +83097,11 @@ loc_37032:                              ; CODE XREF: sub_36E85+1EE↓j
                 jmp     short loc_37062
 ; ---------------------------------------------------------------------------
 
-loc_3705D:                              ; CODE XREF: sub_36E85+1C0↑j
+loc_3705D:                              ; CODE XREF: play_sound_effect+1C0↑j
                 call    sub_3BA00
 
-loc_37062:                              ; CODE XREF: sub_36E85+1B0↑j
-                                        ; sub_36E85+1D6↑j
+loc_37062:                              ; CODE XREF: play_sound_effect+1B0↑j
+                                        ; play_sound_effect+1D6↑j
                 mov     ax, 8
                 push    ax
                 mov     ax, 1
@@ -83109,19 +83109,19 @@ loc_37062:                              ; CODE XREF: sub_36E85+1B0↑j
                 call    sub_3B8AA
                 inc     si
 
-loc_37070:                              ; CODE XREF: sub_36E85+1AB↑j
+loc_37070:                              ; CODE XREF: play_sound_effect+1AB↑j
                 cmp     si, 28h ; '('
                 jl      short loc_37032
                 jmp     short loc_370A1 ; jumptable 00036EA9 case 0
 ; ---------------------------------------------------------------------------
 
-loc_37077:                              ; CODE XREF: sub_36E85+24↑j
-                                        ; DATA XREF: sub_36E85:jpt_36EA9↑o
+loc_37077:                              ; CODE XREF: play_sound_effect+24↑j
+                                        ; DATA XREF: play_sound_effect:jpt_36EA9↑o
                 xor     si, si          ; jumptable 00036EA9 case 8
                 jmp     short loc_3709C
 ; ---------------------------------------------------------------------------
 
-loc_3707B:                              ; CODE XREF: sub_36E85+21A↓j
+loc_3707B:                              ; CODE XREF: play_sound_effect+21A↓j
                 mov     ax, 13h
                 push    ax
                 mov     ax, 0C8h
@@ -83136,18 +83136,18 @@ loc_3707B:                              ; CODE XREF: sub_36E85+21A↓j
                 call    sub_3B8AA
                 inc     si
 
-loc_3709C:                              ; CODE XREF: sub_36E85+1F4↑j
+loc_3709C:                              ; CODE XREF: play_sound_effect+1F4↑j
                 cmp     si, 28h ; '('
                 jl      short loc_3707B
 
-loc_370A1:                              ; CODE XREF: sub_36E85+24↑j
-                                        ; sub_36E85+D2↑j ...
+loc_370A1:                              ; CODE XREF: play_sound_effect+24↑j
+                                        ; play_sound_effect+D2↑j ...
                 call    sub_3BA00       ; jumptable 00036EA9 case 0
                 jmp     loc_37253
 ; ---------------------------------------------------------------------------
 
-loc_370A9:                              ; CODE XREF: sub_36E85+24↑j
-                                        ; DATA XREF: sub_36E85:jpt_36EA9↑o
+loc_370A9:                              ; CODE XREF: play_sound_effect+24↑j
+                                        ; DATA XREF: play_sound_effect:jpt_36EA9↑o
                 mov     ax, 4B0h        ; jumptable 00036EA9 case 9
                 push    ax
                 mov     ax, 7D0h
@@ -83161,8 +83161,8 @@ loc_370A9:                              ; CODE XREF: sub_36E85+24↑j
                 jmp     loc_37253
 ; ---------------------------------------------------------------------------
 
-loc_370C0:                              ; CODE XREF: sub_36E85+24↑j
-                                        ; DATA XREF: sub_36E85:jpt_36EA9↑o
+loc_370C0:                              ; CODE XREF: play_sound_effect+24↑j
+                                        ; DATA XREF: play_sound_effect:jpt_36EA9↑o
                 mov     ax, 1           ; jumptable 00036EA9 case 10
                 push    ax
                 mov     ax, 1B58h
@@ -83173,13 +83173,13 @@ loc_370C0:                              ; CODE XREF: sub_36E85+24↑j
                 jmp     loc_37253
 ; ---------------------------------------------------------------------------
 
-loc_370D4:                              ; CODE XREF: sub_36E85+24↑j
-                                        ; DATA XREF: sub_36E85:jpt_36EA9↑o
+loc_370D4:                              ; CODE XREF: play_sound_effect+24↑j
+                                        ; DATA XREF: play_sound_effect:jpt_36EA9↑o
                 xor     si, si          ; jumptable 00036EA9 case 11
                 jmp     short loc_370F4
 ; ---------------------------------------------------------------------------
 
-loc_370D8:                              ; CODE XREF: sub_36E85+272↓j
+loc_370D8:                              ; CODE XREF: play_sound_effect+272↓j
                 mov     ax, 1
                 push    ax
                 mov     ax, 15Eh
@@ -83193,14 +83193,14 @@ loc_370D8:                              ; CODE XREF: sub_36E85+272↓j
                 call    sub_3BA34
                 inc     si
 
-loc_370F4:                              ; CODE XREF: sub_36E85+251↑j
+loc_370F4:                              ; CODE XREF: play_sound_effect+251↑j
                 cmp     si, 14h
                 jl      short loc_370D8
                 jmp     loc_37253
 ; ---------------------------------------------------------------------------
 
-loc_370FC:                              ; CODE XREF: sub_36E85+24↑j
-                                        ; DATA XREF: sub_36E85:jpt_36EA9↑o
+loc_370FC:                              ; CODE XREF: play_sound_effect+24↑j
+                                        ; DATA XREF: play_sound_effect:jpt_36EA9↑o
                 mov     ax, 320h        ; jumptable 00036EA9 cases 12,13
                 push    ax
                 mov     ax, 7D0h
@@ -83214,8 +83214,8 @@ loc_370FC:                              ; CODE XREF: sub_36E85+24↑j
                 jmp     loc_37253
 ; ---------------------------------------------------------------------------
 
-loc_37113:                              ; CODE XREF: sub_36E85+24↑j
-                                        ; DATA XREF: sub_36E85:jpt_36EA9↑o
+loc_37113:                              ; CODE XREF: play_sound_effect+24↑j
+                                        ; DATA XREF: play_sound_effect:jpt_36EA9↑o
                 mov     ax, 7D0h        ; jumptable 00036EA9 case 14
                 push    ax
                 mov     ax, 0Ah
@@ -83224,13 +83224,13 @@ loc_37113:                              ; CODE XREF: sub_36E85+24↑j
                 jmp     loc_37253
 ; ---------------------------------------------------------------------------
 
-loc_37123:                              ; CODE XREF: sub_36E85+24↑j
-                                        ; DATA XREF: sub_36E85:jpt_36EA9↑o
+loc_37123:                              ; CODE XREF: play_sound_effect+24↑j
+                                        ; DATA XREF: play_sound_effect:jpt_36EA9↑o
                 mov     si, 7D0h        ; jumptable 00036EA9 case 15
                 jmp     short loc_3713A
 ; ---------------------------------------------------------------------------
 
-loc_37128:                              ; CODE XREF: sub_36E85+2B9↓j
+loc_37128:                              ; CODE XREF: play_sound_effect+2B9↓j
                 mov     ax, 28h ; '('
                 push    ax
                 mov     ax, 78h ; 'x'
@@ -83239,14 +83239,14 @@ loc_37128:                              ; CODE XREF: sub_36E85+2B9↓j
                 call    sub_3BA34
                 add     si, 3E8h
 
-loc_3713A:                              ; CODE XREF: sub_36E85+2A1↑j
+loc_3713A:                              ; CODE XREF: play_sound_effect+2A1↑j
                 cmp     si, 4E20h
                 jl      short loc_37128
                 jmp     loc_37253
 ; ---------------------------------------------------------------------------
 
-loc_37143:                              ; CODE XREF: sub_36E85+24↑j
-                                        ; DATA XREF: sub_36E85:jpt_36EA9↑o
+loc_37143:                              ; CODE XREF: play_sound_effect+24↑j
+                                        ; DATA XREF: play_sound_effect:jpt_36EA9↑o
                 mov     ax, 190h        ; jumptable 00036EA9 case 17
                 push    ax
                 mov     ax, 2EEh
@@ -83260,8 +83260,8 @@ loc_37143:                              ; CODE XREF: sub_36E85+24↑j
                 jmp     loc_37253
 ; ---------------------------------------------------------------------------
 
-loc_3715A:                              ; CODE XREF: sub_36E85+24↑j
-                                        ; DATA XREF: sub_36E85:jpt_36EA9↑o
+loc_3715A:                              ; CODE XREF: play_sound_effect+24↑j
+                                        ; DATA XREF: play_sound_effect:jpt_36EA9↑o
                 push    di              ; jumptable 00036EA9 case 20
                 mov     ax, 6
                 push    ax
@@ -83279,8 +83279,8 @@ loc_3715A:                              ; CODE XREF: sub_36E85+24↑j
                 jmp     loc_37253
 ; ---------------------------------------------------------------------------
 
-loc_3717D:                              ; CODE XREF: sub_36E85+24↑j
-                                        ; DATA XREF: sub_36E85:jpt_36EA9↑o
+loc_3717D:                              ; CODE XREF: play_sound_effect+24↑j
+                                        ; DATA XREF: play_sound_effect:jpt_36EA9↑o
                 mov     ax, di          ; jumptable 00036EA9 case 2
                 sar     ax, 1
                 push    ax
@@ -83296,8 +83296,8 @@ loc_3717D:                              ; CODE XREF: sub_36E85+24↑j
                 jmp     loc_37253
 ; ---------------------------------------------------------------------------
 
-loc_3719A:                              ; CODE XREF: sub_36E85+24↑j
-                                        ; DATA XREF: sub_36E85:jpt_36EA9↑o
+loc_3719A:                              ; CODE XREF: play_sound_effect+24↑j
+                                        ; DATA XREF: play_sound_effect:jpt_36EA9↑o
                 push    di              ; jumptable 00036EA9 case 3
                 mov     ax, 1
                 push    ax
@@ -83311,8 +83311,8 @@ loc_3719A:                              ; CODE XREF: sub_36E85+24↑j
                 jmp     loc_37253
 ; ---------------------------------------------------------------------------
 
-loc_371B3:                              ; CODE XREF: sub_36E85+24↑j
-                                        ; DATA XREF: sub_36E85:jpt_36EA9↑o
+loc_371B3:                              ; CODE XREF: play_sound_effect+24↑j
+                                        ; DATA XREF: play_sound_effect:jpt_36EA9↑o
                 mov     ax, di          ; jumptable 00036EA9 case 18
                 sar     ax, 1
                 push    ax
@@ -83328,8 +83328,8 @@ loc_371B3:                              ; CODE XREF: sub_36E85+24↑j
                 jmp     loc_37253
 ; ---------------------------------------------------------------------------
 
-loc_371D0:                              ; CODE XREF: sub_36E85+24↑j
-                                        ; DATA XREF: sub_36E85:jpt_36EA9↑o
+loc_371D0:                              ; CODE XREF: play_sound_effect+24↑j
+                                        ; DATA XREF: play_sound_effect:jpt_36EA9↑o
                 mov     ax, di          ; jumptable 00036EA9 case 19
                 sar     ax, 1
                 sar     ax, 1
@@ -83340,13 +83340,13 @@ loc_371D0:                              ; CODE XREF: sub_36E85+24↑j
                 jmp     short loc_37253
 ; ---------------------------------------------------------------------------
 
-loc_371E2:                              ; CODE XREF: sub_36E85+24↑j
-                                        ; DATA XREF: sub_36E85:jpt_36EA9↑o
+loc_371E2:                              ; CODE XREF: play_sound_effect+24↑j
+                                        ; DATA XREF: play_sound_effect:jpt_36EA9↑o
                 xor     si, si          ; jumptable 00036EA9 case 21
                 jmp     short loc_37214
 ; ---------------------------------------------------------------------------
 
-loc_371E6:                              ; CODE XREF: sub_36E85+392↓j
+loc_371E6:                              ; CODE XREF: play_sound_effect+392↓j
                 mov     ax, si
                 mov     cl, 4
                 shl     ax, cl
@@ -83370,7 +83370,7 @@ loc_371E6:                              ; CODE XREF: sub_36E85+392↓j
                 call    sub_3B956
                 inc     si
 
-loc_37214:                              ; CODE XREF: sub_36E85+35F↑j
+loc_37214:                              ; CODE XREF: play_sound_effect+35F↑j
                 cmp     si, 32h ; '2'
                 jl      short loc_371E6
                 mov     ax, 640h
@@ -83387,8 +83387,8 @@ loc_37214:                              ; CODE XREF: sub_36E85+35F↑j
                 jmp     short loc_37253
 ; ---------------------------------------------------------------------------
 
-loc_37233:                              ; CODE XREF: sub_36E85+24↑j
-                                        ; DATA XREF: sub_36E85:jpt_36EA9↑o
+loc_37233:                              ; CODE XREF: play_sound_effect+24↑j
+                                        ; DATA XREF: play_sound_effect:jpt_36EA9↑o
                 mov     ax, 1388h       ; jumptable 00036EA9 case 22
                 push    ax
                 mov     ax, 1F40h
@@ -83402,20 +83402,20 @@ loc_37233:                              ; CODE XREF: sub_36E85+24↑j
                 jmp     short loc_37253
 ; ---------------------------------------------------------------------------
 
-def_36EA9:                              ; CODE XREF: sub_36E85+1D↑j
+def_36EA9:                              ; CODE XREF: play_sound_effect+1D↑j
                 push    di              ; jumptable 00036EA9 default case
                 mov     ax, 64h ; 'd'
                 push    ax
                 call    sub_3BAB8
 
-loc_37253:                              ; CODE XREF: sub_36E85+12↑j
-                                        ; sub_36E85+61↑j ...
+loc_37253:                              ; CODE XREF: play_sound_effect+12↑j
+                                        ; play_sound_effect+61↑j ...
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf    4
-sub_36E85       endp
+play_sound_effect endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -83875,7 +83875,7 @@ loc_37548:                              ; CODE XREF: sub_37345:loc_37383↑j
                 shl     bx, 1
                 push    word ptr [bx+28C2h]
                 push    cs
-                call    near ptr sub_36E85
+                call    near ptr play_sound_effect
                 inc     si
 
 loc_37592:                              ; CODE XREF: sub_37345+21A↑j
@@ -85618,7 +85618,7 @@ loc_38300:                              ; CODE XREF: fly_missile+63E↑j
                 mov     ax, 10h
                 push    ax
                 push    si
-                call    sub_36E85
+                call    play_sound_effect
                 jmp     short loc_38342
 ; ---------------------------------------------------------------------------
 
@@ -85630,7 +85630,7 @@ loc_38320:                              ; CODE XREF: fly_missile+655↑j
                 mov     ax, [bp+var_254]
                 sub     ax, si
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
                 jmp     short loc_38342
 ; ---------------------------------------------------------------------------
 
@@ -85638,7 +85638,7 @@ loc_38338:                              ; CODE XREF: fly_missile+667↑j
                 mov     ax, 5
                 push    ax
                 push    si
-                call    sub_36E85
+                call    play_sound_effect
 
 loc_38342:                              ; CODE XREF: fly_missile+64F↑j
                                         ; fly_missile+661↑j ...
@@ -86177,7 +86177,7 @@ loc_38814:                              ; CODE XREF: fly_missile+B52↑j
                 xor     ax, ax
                 push    ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
                 cmp     [bp+arg_2], 0
                 jz      short loc_38834
                 test    di, 2
@@ -87348,7 +87348,7 @@ loc_3911F:                              ; CODE XREF: sub_38C40+4DA↑j
                 mov     ax, 7
                 push    ax
                 push    [bp+var_4]
-                call    sub_36E85
+                call    play_sound_effect
 
 loc_3912B:                              ; CODE XREF: sub_38C40+8C↑j
                 cmp     [bp+var_3E], 0
@@ -87377,8 +87377,8 @@ sub_38C40       endp
 
 ; Attributes: bp-based frame
 
-sub_3914D       proc far                ; CODE XREF: idle_redraw+43↑P
-                                        ; sub_1312A+3E↑P ...
+shake_screen    proc far                ; CODE XREF: idle_redraw+43↑P
+                                        ; volcano_rumble+3E↑P ...
 
 var_4           = word ptr -4
 var_2           = word ptr -2
@@ -87398,7 +87398,7 @@ arg_2           = word ptr  8
                 jmp     short loc_391BA
 ; ---------------------------------------------------------------------------
 
-loc_39164:                              ; CODE XREF: sub_3914D+70↓j
+loc_39164:                              ; CODE XREF: shake_screen+70↓j
                 mov     ax, 10h
                 sub     ax, si
                 push    ax
@@ -87432,10 +87432,10 @@ loc_39164:                              ; CODE XREF: sub_3914D+70↓j
                 push    ax
                 xor     ax, ax
                 push    ax
-                call    sub_36E85
+                call    play_sound_effect
                 inc     di
 
-loc_391BA:                              ; CODE XREF: sub_3914D+15↑j
+loc_391BA:                              ; CODE XREF: shake_screen+15↑j
                 cmp     di, [bp+arg_2]
                 jl      short loc_39164
                 call    idle_redraw
@@ -87444,7 +87444,7 @@ loc_391BA:                              ; CODE XREF: sub_3914D+15↑j
                 mov     sp, bp
                 pop     bp
                 retf    4
-sub_3914D       endp
+shake_screen    endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -93245,7 +93245,7 @@ seg026          segment byte public 'CODE' use16
 ; Attributes: bp-based frame
 
 sub_3B8AA       proc far                ; CODE XREF: sub_36E28+40↑P
-                                        ; sub_36E85+C7↑P ...
+                                        ; play_sound_effect+C7↑P ...
 
 arg_0           = word ptr  6
 arg_2           = word ptr  8
@@ -93590,7 +93590,7 @@ seg030          segment byte public 'CODE' use16
 
 
 sub_3BA00       proc far                ; CODE XREF: sub_36E28:loc_36E78↑P
-                                        ; sub_36E85:loc_36F3F↑P ...
+                                        ; play_sound_effect:loc_36F3F↑P ...
                 in      al, 61h         ; PC/XT PPI port B bits:
                                         ; 0: Tmr 2 gate ═╦═► OR 03H=spkr ON
                                         ; 1: Tmr 2 data ═╝  AND 0fcH=spkr OFF
@@ -93619,7 +93619,7 @@ sub_3BA00       endp
 ; Attributes: bp-based frame
 
 sub_3BA08       proc far                ; CODE XREF: sub_36E28+34↑P
-                                        ; sub_36E85+B3↑P ...
+                                        ; play_sound_effect+B3↑P ...
 
 arg_0           = word ptr  6
 
@@ -93679,7 +93679,7 @@ seg031          segment byte public 'CODE' use16
 ; Attributes: bp-based frame
 
 sub_3BA34       proc far                ; CODE XREF: sub_21145+36↑P
-                                        ; sub_36E85+70↑P ...
+                                        ; play_sound_effect+70↑P ...
 
 arg_0           = word ptr  6
 arg_2           = word ptr  8
@@ -93792,8 +93792,8 @@ seg032          segment byte public 'CODE' use16
 
 ; Attributes: bp-based frame
 
-sub_3BAB8       proc far                ; CODE XREF: sub_36E85+5C↑P
-                                        ; sub_36E85+296↑P ...
+sub_3BAB8       proc far                ; CODE XREF: play_sound_effect+5C↑P
+                                        ; play_sound_effect+296↑P ...
 
 arg_0           = word ptr  6
 arg_2           = word ptr  8
@@ -96210,8 +96210,8 @@ word_3DB8E      dw 0                    ; DATA XREF: animate_tiles+111↑r
                                         ; animate_tiles:loc_128CA↑w ...
 word_3DB90      dw 1                    ; DATA XREF: idle_redraw:loc_12C7F↑r
                                         ; set_control_member+6D↑w ...
-word_3DB92      dw 0                    ; DATA XREF: sub_1312A+2↑r
-                                        ; sub_1312A:loc_13136↑r ...
+word_3DB92      dw 0                    ; DATA XREF: volcano_rumble+2↑r
+                                        ; volcano_rumble:loc_13136↑r ...
                 db  80h
                 db    0
                 db  40h ; @

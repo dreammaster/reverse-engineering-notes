@@ -345,6 +345,10 @@ FUNCTIONS = [
     (0x39F44, "squares_around_enterable", 'all the squares around must be enterable'),
     (0x39F89, "random_beast_band", 'a band of 1 to 8 beasts of one kind'),
     (0x3A0E7, "rest_heal", "a night's rest mends half of what a member is short of"),
+    (0x1312A, "volcano_rumble", 'after a command with the flag of advance_time set: a volcano or fumarole in view shakes the screen, a fumarole sometimes erupts (explode_powder_keg)'),
+    (0x36E85, "play_sound_effect", 'sound effect (switch on arg_2, 0 to 22; arg_0 a parameter) through the PC speaker when sound is on; several of them roll random numbers'),
+    (0x3914D, "shake_screen", 'the screen is thrown about (strength, times) with the rumble effect each time'),
+    (0x333BB, "explode_powder_keg", 'the keg goes (from where it lies or from its carrier): the blast hurts the people about it for 1-60 and blow_up_door follows'),
 ]
 
 # (ea, new_name, note)  -- data; DS-relative addresses go through ds()
