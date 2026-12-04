@@ -64,6 +64,9 @@ public:
 		work(actor);
 	}
 
+	void attackForTest(int actor, int target, int weaponObj) { // perform_attack as the turns call it, for the tests
+		performAttack(actor, target, weaponObj);
+	}
 	int count() const; // living temporary actors
 	/** For the tests that run the original beside the engine: what each try of an egg's thing at a square about the egg found (whether the thing may stand there), in order. */
 	std::vector<int> *placeLog = nullptr;
@@ -77,6 +80,8 @@ public:
 
 	/** The worktypes of Martian Dreams that its own code acts on (actor_worktype_act, sub_29CE2): called first, true when it did the turn. */
 	std::function<bool(int)> ownTurn;
+	/** perform_attack for the spell charges (0x150) and spellbooks (0x39) held in the hands: casts spell `spell` of `caster` on `target` (at tx, ty); true when it worked. Set by the game. */
+	std::function<bool(int, int, int, int, int)> castCharge;
 	/** Martian Dreams: whether the party is in a dream (no "You hear something" there). */
 	std::function<bool()> dreaming;
 	int spawn(int type, int worktype, int x, int y, int z, bool exact = false);
@@ -99,6 +104,14 @@ public:
 
 private:
 	bool stepDir(int actor, int dir);
+	/** perform_attack (2D13D) as the turns of the fighters call it: `weaponObj` is what sub_2DC33 chose (-1 for the bare hands). Returns at once, silently, when the shot cannot be made. */
+	void performAttack(int actor, int target, int weaponObj);
+	int pickWeapon(int actor, int target) { // sub_2DC33 (Ultima VI only; the spin-offs fight with the best weapon of the attack itself)
+		return _world.game == GameId::Ultima6 ? _combat.chooseWeapon(actor, target) : -1;
+	}
+	int weaponReach(int actor, int weaponObj) { // weapon_range of what was chosen
+		return Combat::rangeOf(_world.game == GameId::Ultima6 ? _combat.typeOfWeapon(actor, weaponObj) : _combat.weaponType(actor));
+	}
 	bool vineGrow(int actor, int dir);
 	bool stepDiag(int actor, int vertical, int horizontal);
 	bool stepToward(int actor, int tx, int ty);

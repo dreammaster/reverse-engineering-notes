@@ -70,6 +70,16 @@ public:
 	static int seAmmo(int weapon);
 	static int rangeOf(int type); // 1 for the weapons that are not in the range table
 
+	/** byte_404B9 (the storm cloak is worn): no spell charge or spellbook is used in a fight. Set by the game. */
+	const bool *noMagic = nullptr;
+	/**
+	 * sub_2DC33 (Ultima VI): the weapon `attacker` fights `target` with, as an object index (-1 for its bare hands): of the things in its hands a spell charge (0x150) or spellbook (0x39) is
+	 * chosen one time in four (when magic works and a number from 0 to its spell is below 16), else the one that does most damage (over none) among those that reach as far as the target is.
+	 * `target` -1 only uses up the random numbers the same way.
+	 */
+	int chooseWeapon(int attacker, int target);
+	/** The type of what chooseWeapon found: the object's, or the attacker's own when -1. */
+	int typeOfWeapon(int attacker, int weaponObj) const;
 	/** The weapon an actor fights with: the best readied weapon's type, or its own type when unarmed. */
 	int weaponType(int actor) const;
 	/** sub_1B4BF: the readied weapon that does most of those that reach `distance` squares; the actor's own kind when none does. */
@@ -91,7 +101,7 @@ public:
 	/** One attack; prints what happened. True if the defender died. */
 	bool attack(int attacker, int defender);
 	/** The same with a chosen weapon type (the attacker's own type for bare hands, the ship for cannons). */
-	bool attackWith(int attacker, int defender, int weapon, bool commanded = false);
+	bool attackWith(int attacker, int defender, int weapon, bool commanded = false, int weaponObj = -1);
 	/** Savage Empire's attack_with_weapon (sub_2B47D) and the flight of sub_29B5A: `weapon` (a type; the attacker's own for bare hands) at the square (tx, ty): 2 out of range, 3 not possible, else 0. `aimed` is the actor a fighter has chosen (target_object); -1 takes what stands there. */
 	int seAttack(int attacker, int weapon, int tx, int ty, bool commanded, int aimed = -1);
 	int seTargetObject(int attacker, int x, int y, int &victim) const; // sub_28E5B: the living actor on a square, else the topmost thing (its object index); -1 for none

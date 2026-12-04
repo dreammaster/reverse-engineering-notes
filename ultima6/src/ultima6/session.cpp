@@ -58,6 +58,20 @@ Game::Game(World &world) : scroll(22, 14, 17, 10), _world(world), _renderer(worl
 		_combat.onHurtThing = [this](int thing, int damage) { seHurtThing(thing, damage); };
 		_combat.onBurn = [this](int bx, int by) { seBurn(bx, by); };
 	}
+	_combat.noMagic = &_noMagic;
+	_creatures.castCharge = [this](int caster, int spellIndex, int target, int tx, int ty) { // perform_attack's cast_spell_effect: no words, no cost, no "Success"
+		const Magic::SpellInfo *spell = Magic::byIndex(spellIndex);
+		if (!spell)
+			return false;
+		const Magic::SpellInfo *saved = _spell;
+		_spell = spell;
+		_spellQuiet = true;
+		bool done = spellSpecial(*spell, caster, tx, ty, target);
+		if (!done)
+			done = _magic.cast(caster, *spell, target);
+		_spell = saved;
+		return done;
+	};
 	if (_world.game == GameId::MartianDreams)
 		_creatures.ownTurn = [this](int actor) { return mdWorktype(actor); };
 		_creatures.dreaming = [this]() { return _mdDreaming; };
@@ -760,6 +774,11 @@ void Game::command(int key) {
 	case 'C':
 		message("Cast-");
 		if (!_magic.checkBook(_world.actors.partyRoster[_member]) || !_magic.checkSpells(_world.actors.partyRoster[_member])) {
+			prompt();
+			break;
+		}
+		if (_noMagic && _world.game == GameId::Ultima6) { // cmd_cast 25A0F
+			message("No magic at this time!\n");
 			prompt();
 			break;
 		}

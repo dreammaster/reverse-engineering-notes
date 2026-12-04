@@ -3,6 +3,7 @@
 #include "ultima6/stats_view.h"
 
 #include <algorithm>
+#include <cstdio>
 #include <cstdlib>
 
 namespace Ultima6 {
@@ -1055,7 +1056,7 @@ void Creatures::turnInner(int actor, int px, int py) {
 			const World::Obj &t = _world.objects[_world.actorObject(foe)];
 			int dx = (int)t.x - (int)o.x, dy = (int)t.y - (int)o.y;
 			if (std::abs(dx) < 2 && std::abs(dy) < 2 && _rng.next() % 2) {
-				_combat.attack(actor, foe);
+				performAttack(actor, foe, -1);
 				_world.spendMoves(actor, 10);
 				return;
 			}
@@ -1089,7 +1090,7 @@ void Creatures::turnInner(int actor, int px, int py) {
 				int foe = _combat.targetAt(actor, tx, ty);
 				if (foe < 0 || (a.status[foe] & 0x60) == sides || !(a.status[foe] & 0x60))
 					continue;
-				_combat.attack(actor, foe);
+				performAttack(actor, foe, pickWeapon(actor, foe));
 				_world.spendMoves(actor, 10);
 				return;
 			}
@@ -1190,13 +1191,14 @@ void Creatures::assault(int actor, int px, int py) {
 	const World::Obj o = _world.objects[_world.actorObject(actor)];
 	int wt = a.worktype[actor];
 	int target = wt == 0x0C || wt == 0x8F ? -1 : pickTarget(actor, wt == 6);
+	int weapon = wt == 0x0C || wt == 0x8F ? -1 : pickWeapon(actor, target); // sub_2DC33, also when there is nobody to fight
 	if (target >= 0) {
 		const World::Obj &t = _world.objects[_world.actorObject(target)];
 		int dx = std::abs((int)t.x - (int)o.x), dy = std::abs((int)t.y - (int)o.y);
-		int range = Combat::rangeOf(_combat.weaponType(actor)), gx = t.x, gy = t.y;
+		int range = weaponReach(actor, weapon), gx = t.x, gy = t.y;
 		if (dx < 8 && dy < 8 && DIST[dx][dy] <= range) {
 			if (lineOfFire(actor, t.x, t.y, range)) {
-				_combat.attack(actor, target);
+				performAttack(actor, target, weapon);
 				_world.spendMoves(actor, 10);
 				return;
 			}
@@ -1222,6 +1224,77 @@ void Creatures::assault(int actor, int px, int py) {
 	wander(actor, px, py);
 }
 
+// perform_attack (2D13D-2D7AD) for the actors of Ultima VI that act by themselves: a bow wants an arrow (0x37) and a crossbow a bolt (0x38) in the pack, else nothing is done; the attacker turns to the
+// target (the longer way: west, east, north or south; a ship turns about its own way; the kinds 0x170-0x174 take the next pose of their frame); a shot (a missile) is stopped, silently, by the one
+// next to the shooter that struck it (sub_2BA3E); a spell charge (0x150) or spellbook (0x39) casts its spell on the target (a wisp's 0x81 teleports it near the party), a spellbook costing
+// its circle (from its spell number) in magic points and a level at least that; else the blow is the weapon's (attackWith).
+// APPROX(18): the interfering test does not know of Time Stop
+void Creatures::performAttack(int actor, int target, int weaponObj) {
+	if (_world.game != GameId::Ultima6) {
+		_combat.attack(actor, target);
+		return;
+	}
+	ObjList &a = _world.actors;
+	int ka = _world.actorObject(actor), kd = _world.actorObject(target);
+	if (ka < 0 || kd < 0)
+		return;
+	int type = _combat.typeOfWeapon(actor, weaponObj);
+	auto holds = [&](int what) {
+		std::vector<int> inv;
+		_world.inventory(actor, inv, false);
+		for (int i : inv)
+			if (_world.objects[i].type == what)
+				return true;
+		return false;
+	};
+	if (((type == 0x29 || type == 0x36) && !holds(0x37)) || ((type == 0x2A || type == 0x32) && !holds(0x38)))
+		return;
+	int dx = (int)_world.objects[kd].x - (int)_world.objects[ka].x, dy = (int)_world.objects[kd].y - (int)_world.objects[ka].y;
+	int dir = std::abs(dx) > std::abs(dy) ? (dx < 0 ? 6 : 2) : (dy < 0 ? 0 : 4);
+	int own = _world.objects[ka].type;
+	if (own == 0x19C) {
+		if (((a.movementFlags[actor] & 6) ^ dir) & 2)
+			dir = a.movementFlags[actor] & 7;
+		else
+			dir ^= 2;
+	}
+	a.movementFlags[actor] = (uint8_t)((a.movementFlags[actor] & 0xF8) | dir);
+	_actors.face(actor, dir);
+	if (own >= 0x170 && own <= 0x174) {
+		World::Obj &o = _world.objects[ka];
+		o.frame = (uint8_t)((o.frame & 0x0C) + 2);
+	}
+	if (type != 0x28 && type != 0x2F && _combat.isMissile(actor, target, type) && _combat.interferer(actor, false) >= 0)
+		return;
+	if (weaponObj >= 0 && (type == 0x150 || type == 0x39)) {
+		int quality = _world.objects[weaponObj].quality;
+		if (quality == 0x81 && own == 0x175) { // the wisp: put on the party's square and then near it; nothing of the kind is done if there is no room
+			int ox = _world.objects[ka].x, oy = _world.objects[ka].y, oz = _world.objects[ka].z;
+			_world.moveObject(ka, _turnPx, _turnPy, _fz);
+			if (placeNear(ka, false, true)) {
+				_scroll.print("Wisp teleports!" + std::string(1, (char)10));
+			} else {
+				_world.moveObject(ka, ox, oy, oz);
+			}
+			return;
+		}
+		if (type == 0x39) {
+			int circle = quality / 16 + 1;
+			if (a.unknown13f1[actor] < circle || a.level[actor] < circle)
+				return;
+			a.unknown13f1[actor] = (uint8_t)(a.unknown13f1[actor] - circle);
+		}
+		if (castCharge && castCharge(actor, quality, target, _world.objects[kd].x, _world.objects[kd].y)) {
+			if (quality == 0x50)
+				_scroll.print(_combat.nameOf(target) + " is charmed." + std::string(1, (char)10));
+			else if (quality == 0x45)
+				_scroll.print(_combat.nameOf(target) + " is paralyzed." + std::string(1, (char)10));
+		}
+		return;
+	}
+	_combat.attackWith(actor, target, type, false, weaponObj);
+}
+
 // wt_combat_berserk (2EC2A, worktype 6): the strongest (strength + dexterity + intelligence) of the actors within 8 squares that it may fight; none, it fights as wt_combat_assault does. One within the
 // weapon's reach with a clear line is struck (10 moves); one in reach without is gone round by a quarter turn about it; one out of reach is walked up to; when the step fails (the moves
 // it cost are given back) it fights as wt_combat_assault does. Five moves more are paid at the end, whatever was done.
@@ -1236,10 +1309,11 @@ void Creatures::berserk(int actor, int px, int py) {
 	}
 	const World::Obj &t = _world.objects[_world.actorObject(target)];
 	int dx = std::abs((int)t.x - (int)o.x), dy = std::abs((int)t.y - (int)o.y);
-	int range = Combat::rangeOf(_combat.weaponType(actor)), gx = t.x, gy = t.y;
+	int weapon = pickWeapon(actor, target);
+	int range = weaponReach(actor, weapon), gx = t.x, gy = t.y;
 	if (dx < 8 && dy < 8 && DIST[dx][dy] <= range) {
 		if (lineOfFire(actor, t.x, t.y, range)) {
-			_combat.attack(actor, target);
+			performAttack(actor, target, weapon);
 			_world.spendMoves(actor, 10);
 			_world.spendMoves(actor, 5);
 			return;
@@ -1743,11 +1817,11 @@ void Creatures::combatFlank(int actor, int px, int py) {
 		return;
 	}
 	int tx = X(foe), ty = Y(foe);
-	int weapon = _combat.weaponType(actor), range = Combat::rangeOf(weapon);
+	int weapon = pickWeapon(actor, foe), range = weaponReach(actor, weapon);
 	int adx = std::abs(tx - ax), ady = std::abs(ty - ay);
 	if (adx < 8 && ady < 8 && DIST[adx][ady] <= range) {
 		if (lineOfFire(actor, tx, ty, range)) {
-			_combat.attack(actor, foe);
+			performAttack(actor, foe, weapon);
 			_world.spendMoves(actor, 10);
 			return;
 		}

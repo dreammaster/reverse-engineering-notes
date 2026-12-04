@@ -7,6 +7,7 @@
 #include "ultima6/stats_view.h"
 
 #include <algorithm>
+#include <cstdio>
 
 namespace Ultima6 {
 namespace Ultima6 {
@@ -136,6 +137,40 @@ int Combat::weaponType(int actor) const {
 	if (best >= 0)
 		return best;
 	int k = _world.actorObject(actor);
+	return k >= 0 ? _world.objects[k].type : 0;
+}
+
+int Combat::chooseWeapon(int attacker, int target) {
+	int range = 9;
+	int ka = _world.actorObject(attacker), kd = target >= 0 ? _world.actorObject(target) : -1;
+	if (ka >= 0 && kd >= 0) {
+		int dx = std::abs((int)_world.objects[ka].x - (int)_world.objects[kd].x), dy = std::abs((int)_world.objects[ka].y - (int)_world.objects[kd].y);
+		range = dx < 8 && dy < 8 ? distance(dx, dy) : 9; // sub_2DBDE
+	}
+	std::vector<int> inv;
+	_world.inventory(attacker, inv, false);
+	int best = -1, bestDamage = 0;
+	for (int i : inv) {
+		const World::Obj &o = _world.objects[i];
+		if (o.location() != ObjRecord::READIED)
+			continue;
+		if (_world.game == GameId::Ultima6 && (o.type == 0x39 || o.type == 0x150)) {
+			if (roll(0, 3) == 0 && !(noMagic && *noMagic) && roll(0, o.quality) < 16)
+				return i;
+		}
+		int d = weaponDamageOf(o.type);
+		if (d > bestDamage && rangeOf(o.type) >= range) {
+			bestDamage = d;
+			best = i;
+		}
+	}
+	return best;
+}
+
+int Combat::typeOfWeapon(int attacker, int weaponObj) const {
+	if (weaponObj >= 0)
+		return _world.objects[weaponObj].type;
+	int k = _world.actorObject(attacker);
 	return k >= 0 ? _world.objects[k].type : 0;
 }
 
@@ -474,7 +509,8 @@ static bool seInvulnerable(const World &w, int actor) {
 	return actor == 0x1F || actor == 0x2F || actor == 0x37 || actor == 0x21 || actor == 0x0B || actor == 0x19 || actor == 0x23;
 }
 
-bool Combat::attackWith(int attacker, int defender, int weapon, bool commanded) {
+bool Combat::attackWith(int attacker, int defender, int weapon, bool commanded, int weaponObj) {
+	(void)weaponObj;
 	int ka = _world.actorObject(attacker), kd = _world.actorObject(defender);
 	if (ka < 0 || kd < 0)
 		return false;

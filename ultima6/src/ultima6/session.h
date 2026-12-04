@@ -105,6 +105,15 @@ public:
 		_quake = true;
 		volcanoRumble();
 	}
+	void performAttackForTest(int actor, int target, int weaponObj) {
+		_creatures.attackForTest(actor, target, weaponObj);
+	}
+	int chooseWeaponForTest(int actor, int target) {
+		return _combat.chooseWeapon(actor, target);
+	}
+	void setNoMagicForTest(bool on) {
+		_noMagic = on;
+	}
 	void actForTest(int actor) { // one turn of a creature (Creatures::act) with the party where it is, for the tests
 		_creatures.act(actor, x, y, z);
 	}
@@ -343,6 +352,7 @@ private:
 	void moveShipParts(int h);
 	int _shipBow = -1, _shipStern = -1, _shipQuality = 0, _shipQuantity = 150; // the parts of the ship being sailed, and the number and hit points of its middle part
 	std::vector<std::pair<int, int>> _stowed; // the skiffs and rafts stowed in the vehicle (type, frame): children of the vehicle actor 0 that stay with it from one vehicle to the next
+	bool _noMagic = false;    // byte_404B9: a storm cloak (0x51) is worn: "No magic at this time!"
 	bool _aboard = false;     // the party is on a skiff or raft: the leader's body has the vehicle's type
 	int _footType = 0;        // the leader's own type while aboard
 	int _footFrame = 0;

@@ -337,7 +337,7 @@ void Game::timePlayed(int &years, int &months, int &days) const {
 
 // cmd_ready: "Ready-" and the name; only things with a place can be readied ("Can't be readied!"); the readied weights must stay within ten times the strength ("Too heavy!"); the place
 // (Equipment::target) must be free ("No place to put!"). A ring of invisibility (0x102) makes its wearer invisible.
-// APPROX(72): the storm cloak's light (type 0x51 sets byte_404B9 to 0x14) is not set up
+// the storm cloak (0x51) stops the casting (byte_404B9, "No magic at this time!"); its storm on the screen (redraw_screen 12A54) is not drawn
 void Game::readyObject(int idx) {
 	int actor = _world.actors.partyRoster[_member];
 	World::Obj &o = _world.objects[idx];
@@ -376,6 +376,8 @@ void Game::readyObject(int idx) {
 		return;
 	}
 	o.status = (uint8_t)((o.status & ~ObjRecord::LOCATION_MASK) | ObjRecord::READIED);
+	if (o.type == 0x51 && _world.game == GameId::Ultima6)
+		_noMagic = true; // cmd_ready 1E889: byte_404B9 = 0x14
 	if (o.type == 0x102) {
 		int k = _world.actorObject(actor);
 		if (k >= 0)
@@ -392,6 +394,8 @@ void Game::unreadyObject(int idx) {
 		message("\nMagical energy prevents you from removing the amulet.\n");
 	} else {
 		o.status = (uint8_t)((o.status & ~ObjRecord::LOCATION_MASK) | ObjRecord::IN_INVENTORY);
+		if (o.type == 0x51 && _world.game == GameId::Ultima6)
+			_noMagic = false; // sub_1E937
 		if (o.type == 0x102) { // the invisibility ring is off
 			int k = _world.actorObject(_world.actors.partyRoster[_member]);
 			if (k >= 0)
@@ -649,8 +653,12 @@ void Game::partyHazards(int only, int minutes) {
 				if (_rng.next() % 1001 == 734)
 					vanished = "ring";
 			} else if (t.type == 0x51) {
-				if (_rng.next() % 1001 == 588)
+				if (_rng.next() % 1001 == 588) {
 					vanished = "cloak";
+					_noMagic = false;
+				} else if (_world.game == GameId::Ultima6) {
+					_noMagic = true; // advance_time 13573 and 13763
+				}
 			}
 			if (vanished) {
 				if (t.type == 0x102 && k >= 0)
