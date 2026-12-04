@@ -6649,7 +6649,7 @@ static Bytes_1(void) {
 	op_hex		(x,	1);
 	create_insn	(0X19F9E);
 	create_insn	(0X19FA2);
-	set_name	(0X19FA2,	"trigger_trap_check");
+	set_name	(0X19FA2,	"find_thing_in_holder");
 	create_insn	(x=0X19FA7);
 	op_stkvar	(x,	0);
 	create_insn	(0X19FB2);
@@ -16835,6 +16835,7 @@ static Bytes_2(void) {
 	op_stkvar	(x,	0);
 	create_insn	(0X27226);
 	create_insn	(0X2722E);
+	set_name	(0X2722E,	"board_vehicle");
 	create_insn	(x=0X27231);
 	op_hex		(x,	1);
 	create_insn	(x=0X27236);
@@ -16959,6 +16960,7 @@ static Bytes_2(void) {
 	op_stkvar	(x,	1);
 	create_insn	(0X2747C);
 	create_insn	(0X274B5);
+	set_name	(0X274B5,	"disembark_vehicle");
 	create_insn	(x=0X274B8);
 	op_hex		(x,	1);
 	create_insn	(x=0X274D1);
@@ -18266,10 +18268,6 @@ static Bytes_2(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X29204);
 	op_stkvar	(x,	0);
-	create_insn	(x=0X2920F);
-	op_stkvar	(x,	1);
-	create_insn	(x=0X29212);
-	op_stkvar	(x,	1);
 }
 
 //------------------------------------------------------------------------
@@ -18279,6 +18277,10 @@ static Bytes_3(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X2920F);
+	op_stkvar	(x,	1);
+	create_insn	(x=0X29212);
+	op_stkvar	(x,	1);
 	create_insn	(x=0X29215);
 	op_hex		(x,	1);
 	create_insn	(x=0X29229);
@@ -24708,10 +24710,6 @@ static Bytes_3(void) {
 	create_insn	(0X318D9);
 	create_insn	(x=0X318ED);
 	op_stkvar	(x,	0);
-	create_insn	(0X31900);
-	create_insn	(0X31917);
-	create_insn	(x=0X3191F);
-	op_stkvar	(x,	0);
 }
 
 //------------------------------------------------------------------------
@@ -24721,6 +24719,10 @@ static Bytes_4(void) {
         auto x;
 #define id x
 
+	create_insn	(0X31900);
+	create_insn	(0X31917);
+	create_insn	(x=0X3191F);
+	op_stkvar	(x,	0);
 	create_insn	(0X31929);
 	create_insn	(x=0X3192A);
 	op_plain_offset	(x,	1,	0X3D850);
@@ -27022,6 +27024,7 @@ static Bytes_4(void) {
 	create_insn	(x=0X3484B);
 	op_hex		(x,	1);
 	create_insn	(0X34854);
+	set_name	(0X34854,	"shore_is_enterable");
 	create_insn	(x=0X34859);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X3485C);
@@ -27058,6 +27061,7 @@ static Bytes_4(void) {
 	op_stkvar	(x,	1);
 	create_insn	(0X3490B);
 	create_insn	(0X34919);
+	set_name	(0X34919,	"use_vehicle");
 	create_insn	(x=0X3491C);
 	op_hex		(x,	1);
 	create_insn	(x=0X34921);
@@ -30933,6 +30937,15 @@ static Bytes_4(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X397AC);
 	op_stkvar	(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_5(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X397AF);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X397BB);
@@ -30944,15 +30957,6 @@ static Bytes_4(void) {
 	create_insn	(0X397DC);
 	create_insn	(x=0X397E0);
 	op_hex		(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_5(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X397E6);
 	op_hex		(x,	1);
 	create_insn	(0X397F2);
