@@ -110,6 +110,10 @@ void Game::minutePassed() {
 		seAdvanceTime(1);
 		return;
 	}
+	if (_world.game == GameId::Ultima6) {
+		u6AdvanceTime(1);
+		return;
+	}
 	// Time Stop (byte_404BA, advance_time 1330F-1334C): while it lasts the whole minute is skipped, the clock included; the minute it runs out goes on as usual
 	if (_timeStop > 1) {
 		--_timeStop;
@@ -224,10 +228,75 @@ void Game::advanceTime(int minutes) {
 			_actors.scheduleUpdate(x, y, z);
 		return;
 	}
+	if (_world.game == GameId::Ultima6) { // advance_time takes all the minutes at once
+		u6AdvanceTime(minutes);
+		_actors.scheduleUpdate(x, y, z);
+		return;
+	}
 	for (int i = 0; i < minutes && !_dead; ++i) {
 		minutePassed();
 		_actors.scheduleUpdate(x, y, z);
 	}
+}
+
+// advance_time (sub_13305) for `minutes` minutes taken at once (the one a minute of the turns is the same with 1): Time Stop and the timers count down by the minutes; a lit powder
+// keg goes off; one roll of 1 in 8 (a flag of the screen); then actor by actor what a member holds in its hands takes all the minutes together (a roll for a torch, a ring) and its conditions
+// are done once for each minute; then the clock goes on by the minutes, an hour at a time (the schedules, magic points), and the wind once.
+void Game::u6AdvanceTime(int minutes) {
+	if (_timeStop > 0) {
+		if (_timeStop > minutes) {
+			_timeStop -= minutes;
+			return;
+		}
+		_timeStop = 0;
+	}
+	for (int t = 0; t < 16; ++t) {
+		uint8_t &timer = _world.actors.globals[0x12 + t];
+		if (timer)
+			timer = timer > minutes ? (uint8_t)(timer - minutes) : 0;
+	}
+	if (_kegTimer > minutes) {
+		_kegTimer -= minutes;
+	} else if (_kegTimer > 0) {
+		_kegTimer = 0;
+		explodeKeg();
+	}
+	_rng.next(); // random_range(0, 7) for the flag of the screen
+	for (int actor = 0; actor < ObjList::ACTORS; ++actor) {
+		partyHazards(actor, minutes);
+		for (int m = 0; m < minutes; ++m)
+			actorStatusDecay(actor);
+	}
+	bool hourPassed = false;
+	for (int m = 0; m < minutes; ++m) {
+		gameClock.advance(1);
+		if (gameClock.minute != 0)
+			continue;
+		hourPassed = true;
+		_actors.hourChanged(gameClock);
+		if (_restCooldown > 0)
+			--_restCooldown;
+		ObjList &al = _world.actors;
+		for (int mm = 0; mm < al.partySize; ++mm) { // advance_time 137D4: every hour the people with magic recover as many magic points as their level
+			int actor = al.partyRoster[mm];
+			int ko = _world.actorObject(actor);
+			int ot = ko >= 0 ? _world.objects[ko].type : 0;
+			if (ot != 0x19A && ot != 0x17A && ot != 0x179 && ot != 0x182)
+				continue;
+			int most = ActorStats::maxMagic(_world, actor);
+			if (most)
+				al.unknown13f1[actor] = (uint8_t)std::min<int>(most, al.unknown13f1[actor] + al.level[actor]);
+		}
+		if (gameClock.hour == 0)
+			_fishedToday = false; // the fish bite again each day
+	}
+	if (hourPassed)
+		updateMoons();
+	windChanges();
+	_creatures.despawn(x, y, z);
+	_creatures.checkEggs(x, y, z, gameClock.hour);
+	if (_world.actors.hp[1] == 0 && (_world.actors.status[1] & 0x10))
+		avatarDied();
 }
 
 // sub_2AB7A (after every command): the schedule-walkers first, then actors act in the order of the moves they have left until it is the player-controlled

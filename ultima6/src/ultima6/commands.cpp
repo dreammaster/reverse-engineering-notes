@@ -576,7 +576,7 @@ void Game::stealItem(int idx) {
 // What a minute does to the party (as the original's time advance does it): poison hurts now and then, swamps poison, fire, traps and
 // force fields burn, and the lit torch that is carried burns down.
 // APPROX(9): not the original's exact behaviour, see docs/approximations.md
-void Game::partyHazards(int only) {
+void Game::partyHazards(int only, int minutes) {
 	if (_world.game == GameId::MartianDreams || _world.game == GameId::SavageEmpire)
 		return; // sub_22B27 does it (md_hazards.cpp): the tiles are those of Mars; Savage Empire's advance of time (seAdvanceTime) has its own
 	ObjList &a = _world.actors;
@@ -589,7 +589,7 @@ void Game::partyHazards(int only) {
 			continue;
 		const World::Obj &o = _world.objects[k];
 		const CreatureStats *cs = Combat::stats(o.type);
-		if (_world.game != GameId::MartianDreams && _world.game != GameId::Ultima6 && (a.status[actor] & 0x08) && !(a.status[actor] & 0x01) && _rng.next() % 8 == 0) // poisoned and not protected: 1 hp now and then (sub_13305 13716)
+		if (minutes == 1 && _world.game != GameId::MartianDreams && _world.game != GameId::Ultima6 && (a.status[actor] & 0x08) && !(a.status[actor] & 0x01) && _rng.next() % 8 == 0) // poisoned and not protected: 1 hp now and then (sub_13305 13716)
 			_combat.applyDamage(actor, actor, 1);
 		// the tiles on the square
 		int mask = o.z == 0 ? 0x3FF : 0xFF;
@@ -601,6 +601,8 @@ void Game::partyHazards(int only) {
 			if (_world.objects[i].actor < 0)
 				tiles.push_back(_world.baseTile.firstTile[_world.objects[i].type] + _world.objects[i].frame);
 		for (int t : tiles) {
+			if (minutes != 1)
+				break; // time that passes at once (resting) is not a step on the squares
 			if (t == 1166 && !(a.status[actor] & 0x04)) { // a sleep field
 				a.status[actor] |= 0x04;
 				message(_combat.nameOf(actor) + " falls asleep!\n");
@@ -632,8 +634,8 @@ void Game::partyHazards(int only) {
 			const char *vanished = nullptr;
 			if (t.type == 0x5A && (t.frame & 1)) {
 				if (_rng.next() % 2) {
-					if (t.quantity > 1) {
-						--t.quantity;
+					if (t.quantity > minutes) {
+						t.quantity = (uint8_t)(t.quantity - minutes);
 					} else {
 						message("A torch burned out.\n");
 						_world.deleteObject(i);
@@ -643,7 +645,7 @@ void Game::partyHazards(int only) {
 				if (_rng.next() % 1001 == 429)
 					vanished = "ring";
 			} else if (t.type == 0x101) {
-				a.hp[actor] = (uint8_t)std::min<int>(ActorStats::maxHealth(_world, actor), a.hp[actor] + 1);
+				a.hp[actor] = (uint8_t)std::min<int>(ActorStats::maxHealth(_world, actor), a.hp[actor] + minutes);
 				if (_rng.next() % 1001 == 734)
 					vanished = "ring";
 			} else if (t.type == 0x51) {

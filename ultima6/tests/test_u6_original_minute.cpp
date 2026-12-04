@@ -66,10 +66,10 @@ int main() {
 	o.stub(0x2CC0E, 6, [](Cpu8086 &) {});
 	o.stub(0x1CB82, 0, [](Cpu8086 &) {});
 	o.stub(0x12C6C, 0, [](Cpu8086 &) {});
-	int calls = 0;
+	int calls = 0, minutes = 1;
 	o.stub(0x3B8F9, 4, [&](Cpu8086 &c) {
 		int hi = (int16_t)c.read16(c.ss, (uint16_t)(c.sp + 4)), lo = (int16_t)c.read16(c.ss, (uint16_t)(c.sp + 6));
-		if (calls++ == 0) { // the roll at the start of advance_time (a flag of the redraw) has no counterpart in the engine
+		if (calls++ == 0 && minutes == 1) { // the roll at the start of advance_time (a flag of the redraw) has no counterpart in the engine
 			c.ax = 1;
 			return;
 		}
@@ -82,7 +82,10 @@ int main() {
 			actor = a;
 	int ka = w.actorObject(actor);
 	int failures = 0, runs = 0, changed = 0;
-	for (int seed = 1; seed <= 1500; ++seed) {
+	for (int run = 0; run < 1500 * 5; ++run) { // a minute (the decay alone), then several minutes taken at once (all of advance_time of the engine)
+		const int LENGTHS[5] = {1, 2, 3, 7, 20};
+		int seed = run % 1500 + 1;
+		minutes = LENGTHS[run / 1500];
 		BorlandRandom pat((uint16_t)(seed * 7 + 3));
 		int st = pat.next() & 0x0F;                  // 1 protected, 2 paralysed, 4 asleep, 8 poisoned
 		int os = (pat.next() & 7) << 5 | ((pat.next() & 1) ? 4 : 0) | ((pat.next() & 1) ? 2 : 0); // 0x80 0x40 0x20, charm 4, invisible 2
@@ -125,11 +128,20 @@ int main() {
 		calls = 0;
 		rngO.seed((uint16_t)seed);
 		g.seedRandom((uint16_t)seed);
-		if (!o.call(0x13305, {1})) {
+		if (!o.call(0x13305, {(uint16_t)minutes})) {
 			std::printf("the original stopped: %s at %04X:%04X%c", o.cpu.error() ? o.cpu.error() : "?", o.cpu.cs, o.cpu.ip, 10);
 			return 1;
 		}
-		g.decayForTest();
+		if (minutes == 1) {
+			g.decayForTest();
+		} else { // the party is left out (the original has none): the one person is what is compared
+			int size = w.actors.partySize;
+			w.actors.partySize = 0;
+			g.gameClock.minute = 10;
+			g.gameClock.hour = 12;
+			g.advanceTimeForTest(minutes);
+			w.actors.partySize = size;
+		}
 		int oSt = o.cpu.read8(o.DS_SEG, (uint16_t)(0x9FAB + actor)), oOs = o.cpu.read8(o.DS_SEG, (uint16_t)(0xA0AB + actor)), oHp = o.cpu.read8(o.DS_SEG, (uint16_t)(0x66E4 + actor)),
 			oTy = o.cpu.read16(o.DS_SEG, (uint16_t)(0x3548 + 2 * actor));
 		int eTy = w.objects[ka].type | (w.objects[ka].frame << 10);
