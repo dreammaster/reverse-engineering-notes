@@ -105,3 +105,26 @@ then 136 puzzle flags `pf...`) and the 3 integer variables (`vMonster1..3`), tak
 `.SAV` files are plain text (see `IMPORTS\Paladin.sav`: ` palad1.sav \nPaladin\n 050 050 057 2 d 5 5 356 ...` –
 hex numbers separated by spaces). Extensions the engine knows: `.SAV` `.CH5` (character) `.MP5` (multiplayer)
 `.QG5`; `DATA\Autosave.QG5` is written by `QG_Autosave`. Not yet decoded.
+
+## Message trees (QGM) – **verified** (`src/qgm.cpp`, `qgmdump`, `tools/qgm.py`)
+
+Type 5 resources of `CDN.SPK` (122 trees: rooms and conversations, ids = room numbers) and `HDN.SPK` (6 trees: 0, 101, 160, 162,
+**199 = shared tree loaded by 51 of 65 rooms**, 997) and the loose `DATA\Qgm\*.QGM` files (160, 161, 163, 225, 250, 525, 997; same
+format, presumably localised/override versions). All 128 resources + 7 files parse with no leftover bytes. Loader: `sub_4D5AD0`
+(called from `QGMessageTree_ctor` via `sub_4D5A40`, "Bad message file." on failure); header comment in `src/qgm.h`.
+
+```
+u32 ' MGQ'  u32 version(3|4)  u32 count  u16 treeId  u16 unknown            (16 bytes)
+count * { u16 noun,verb,cond,seq  u16 mode  u16 subCount  u16 nameCount  u16 flags  u32 id  u32 textLen  u32 hasName
+          [char name[13]]  char voiceNames[nameCount][13]  u8 text[textLen]  u32 trailer }
+```
+
+* The key `(noun, verb, cond, seq)` is what `QGMessageTree_GetValue/FindNode` and `QGGame_Say` look up; `GetValue` returns the node's text.
+  Conventions seen: `verb 4, cond 1, seq 1` in the shared tree 199 is the **display name** of noun *n* (nouns = characters/items; e.g. `GetValue(0x1B, 4, 1, 1)` at room init).
+  Room trees hold look/talk lines: `verb 1, cond 0` = description text of noun *n* (Room791 loads trees 791, 792, 199).
+* `flags & 4`: text is obfuscated: per dword `x ^= 0x0F1ACC1D; x = ror(x, 15)`, trailing 1-3 bytes are bitwise inverted (version 3 files mask `flags &= 1`, so their text is plain).
+  Text is Windows-1252, NUL-terminated inside `textLen`.
+* `mode` (`+0xC` of the node): 0/1 sequential, 2 random choice among the `subCount` sub-messages (`QGMessageTree_NextIndex`).
+* `treeId` (header `u16`) is not the resource id; it feeds `sub_4D6130`, which builds the base-36 voice file name (`A` + 4 base-36 digits..)
+  used to find the speech WAV/lip-sync pair in `CDA.SPK` (`voiceNames` hold the per-sub-message names; exact mapping still to verify).
+* Message text is game content: `qgmdump --text` prints it but nothing here is committed.
