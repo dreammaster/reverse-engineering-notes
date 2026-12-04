@@ -78,8 +78,8 @@ void traceEnter(const char *name, intptr_t a0, intptr_t a1) {
 	watchWord(name);
 	static const bool logDbg = getenv("GW_LOGDBG") != 0;      // debugging: the text that reaches the transcript
 	static const bool lineDbg = getenv("GW_LINEDBG") != 0;      // debugging: the input line buffer at every parse
-	if (lineDbg && !strcmp(name, "Parser_parseLine")) {
-		fprintf(stderr, "[line]");
+	if (lineDbg && (!strcmp(name, "Parser_parseLine") || !strcmp(name, "Parser_parseWord"))) {
+		fprintf(stderr, "[line %s pos=%d]", name, g_mem[0x4DE20]);
 		for (int i = 0; i < 24; i++)
 			fprintf(stderr, " %02X", g_mem[0x4DD20 + i]);
 		fprintf(stderr, "\n");
