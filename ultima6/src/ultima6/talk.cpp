@@ -339,11 +339,8 @@ bool Talk::horsed(int npc) {
 }
 
 void Talk::mount(int npc) {
-	int k = _world.actorObject(npc);
-	if (k >= 0) {
-		_world.objects[k].type = 0x1AF;
-		_world.objects[k].frame = 0;
-	}
+	if (onMount)
+		onMount(npc);
 }
 
 void Talk::addKarma(int n) {

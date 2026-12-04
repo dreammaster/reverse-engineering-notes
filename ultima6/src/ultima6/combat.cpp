@@ -375,6 +375,8 @@ void Combat::dieInner(int actor) {
 			break;
 		}
 	}
+	if (!leaveBody && !se && _world.game == GameId::Ultima6 && (body.type == 0x176 || body.type == 0x19B || body.type >= 0x1AA))
+		_world.moveParts(k, body.x, body.y, true); // consume_one: the pieces of what vanishes go with it
 	_world.deleteObject(k);
 }
 

@@ -1077,6 +1077,21 @@ void Game::changeLevel(int nx, int ny, int nz) {
 bool Game::useHorse(int tx, int ty) {
 	World::Obj &me = _world.objects[_leaderObject];
 	if (me.type == 0x1AF && tx == x && ty == y) {
+		{ // the rear piece (a 0x1AF behind the rider) goes: "Rear horse???" when it is not there
+			static const int RDX[8] = {0, 1, 1, 1, 0, -1, -1, -1}, RDY[8] = {-1, -1, 0, 1, 1, 1, 0, -1};
+			int d = me.frame & 6, bm = z == 0 ? 0x3FF : 0xFF, rear = -1;
+			std::vector<int> behind;
+			_world.objectsAt((x - RDX[d]) & bm, (y - RDY[d]) & bm, z, behind);
+			for (int b : behind)
+				if (_world.objects[b].type == 0x1AF && _world.objects[b].actor < 0) {
+					rear = b;
+					break;
+				}
+			if (rear >= 0)
+				_world.deleteObject(rear);
+			else
+				message("\nRear horse???\n");
+		}
 		// rear_horse (34CAE): the rider is himself again, facing the way he did, and a horse is put on the first square of the nine around that can be entered (x the outer
 		// loop, y the inner, the middle one left out); the dismounting is done even if there is no room, and the horse is then lost
 		ObjList &a = _world.actors;
@@ -1117,18 +1132,67 @@ bool Game::useHorse(int tx, int ty) {
 			message("\nYou're already on a horse!\n");
 			return true;
 		}
-		if (o.actor >= 0xE0 || true) {
-			_world.actors.baseObjFrame[1] = (uint16_t)me.type;
-			me.type = 0x1AF;
-			_world.deleteObject(i);
-			_world.actors.hp[o.actor] = 0;
-			_world.moveObject(_leaderObject, tx, ty, z);
-			x = tx;
-			y = ty;
+		if (o.actor < 0xE0) { // use_horse: only the horses of the eggs (the temporary actors) can be boarded
+			message("\nNot boardable!\n");
+			return true;
+		}
+		{
+			int horse = o.actor, frame = o.frame, member = _world.actors.partyRoster[_solo >= 0 ? _solo : 0];
+			if (member != 1 || _leaderObject < 0)
+				return false;
+			_world.actors.baseObjFrame[member] = (uint16_t)me.type;
+			_world.deleteObject(i); // (the horse becomes a 0x58 first, so consume_one leaves its rear piece alone)
+			_world.actors.hp[horse] = 0;
+			mountAt(member, tx, ty, frame, true);
 			return true;
 		}
 	}
 	return false;
+}
+
+// sub_34AC1: the person is put on the square (hx, hy) and becomes a horse with rider (0x1AF) facing `frame`; its rear piece is the thing on top of the square behind it (use_horse: the
+// horse's own, which becomes a 0x1AF as it is), or a new one (the script command) of frame + 8 where it may stand
+void Game::mountAt(int actor, int hx, int hy, int frame, bool existingRear) {
+	static const int RDX[8] = {0, 1, 1, 1, 0, -1, -1, -1}, RDY[8] = {-1, -1, 0, 1, 1, 1, 0, -1};
+	int k = _world.actorObject(actor);
+	if (k < 0)
+		return;
+	_world.moveObject(k, hx, hy, z);
+	_world.objects[k].type = 0x1AF;
+	_world.objects[k].frame = (uint8_t)frame;
+	x = hx;
+	y = hy;
+	int d = frame & 6, bm = z == 0 ? 0x3FF : 0xFF;
+	int bx = (hx - RDX[d]) & bm, by = (hy - RDY[d]) & bm;
+	if (existingRear) {
+		std::vector<int> behind;
+		_world.objectsAt(bx, by, z, behind);
+		for (int b : behind)
+			if (_world.objects[b].actor < 0 && _world.objects[b].type == 0x1AE) {
+				_world.objects[b].type = 0x1AF;
+				break;
+			}
+		return;
+	}
+	World::Obj r;
+	r.status = 0;
+	r.x = (uint16_t)bx;
+	r.y = (uint16_t)by;
+	r.z = (uint8_t)z;
+	r.type = 0x1AF;
+	r.frame = (uint8_t)(frame + 8);
+	r.quantity = 1;
+	r.quality = 0;
+	r.actor = -1;
+	r.parent = -1;
+	_world.objects.push_back(r);
+	int made = (int)_world.objects.size() - 1;
+	MoveRules rules;
+	rules.partyMayShuffle = false;
+	if (!_movement.check(bx, by, z, made, rules).passable)
+		_world.objects.pop_back();
+	else
+		_world.addToMap(made);
 }
 
 // cmd_rest's conditions (89459..): in the order the original tests them; each yields the text printed after "Rest-".

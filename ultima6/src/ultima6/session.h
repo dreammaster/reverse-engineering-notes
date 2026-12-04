@@ -321,6 +321,7 @@ private:
 	void useStaff(int staff);
 	std::string restCheck();
 	bool useHorse(int tx, int ty);
+	void mountAt(int actor, int hx, int hy, int frame, bool existingRear); // sub_34AC1
 	bool handleKeyInner(int key);
 	void minutePassed();
 	bool boardOrLeave(int tx, int ty);

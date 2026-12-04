@@ -80,6 +80,29 @@ int main() {
 		for (size_t i = 0; i < before.size(); ++i)
 			CHECK(w.objects[before[i]].x == at[i].first + 1 && w.objects[before[i]].y == at[i].second);
 	}
+	// a horse made by an egg (a temporary actor) can be boarded: the rider takes its place and its facing, its rear piece becomes the rider's, and the rear follows a step
+	{
+		w.moveObject(w.actorObject(1), 300, 310, 0);
+		g.x = 300;
+		g.y = 310;
+		g.z = 0;
+		int horse = g.makeCreatureAtForTest(0x1AE, 301, 310, 0);
+		CHECK(horse >= 0xE0);
+		if (horse >= 0xE0) {
+			g.handleKey('u');
+			g.handleKey(KEY_RIGHT);
+			int me = w.actorObject(1);
+			CHECK(w.objects[me].type == 0x1AF && w.objects[me].x == 301 && w.objects[me].y == 310);
+			std::vector<int> rear = piecesAround(w, 0x1AF, 301, 310, 0);
+			rear.erase(std::remove(rear.begin(), rear.end(), me), rear.end());
+			CHECK(rear.size() == 1);
+			if (rear.size() == 1) {
+				CHECK(w.objects[rear[0]].x == 302 && w.objects[rear[0]].y == 310);
+				g.handleKey(KEY_LEFT);
+				CHECK(w.objects[me].x == 300 && w.objects[rear[0]].x == 301 && w.objects[rear[0]].y == 310);
+			}
+		}
+	}
 	if (failures == 0)
 		std::printf("ok\n");
 	return failures ? 1 : 0;

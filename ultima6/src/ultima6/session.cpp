@@ -587,6 +587,11 @@ void Game::startTalk(int actor) {
 		return;
 	}
 	t->onNearby = [this](int npc) { return memberNear(npc); };
+	t->onMount = [this](int npc) { // the script command 0x9C: sub_34AC1 (0, the way it faces, the party's square, the person)
+		int k = _world.actorObject(npc);
+		if (k >= 0)
+			mountAt(npc, x, y, _world.actors.movementFlags[npc] & 7, false);
+	};
 	t->onSleep = [this]() {
 		// the script command 0x9E (conv_execute_command 207C8): each member of the party who is near is healed as a night's rest heals (rest_heal), the screen fades, and the clock goes on an hour at a
 		// time until it is five in the morning (nothing is done when it is five already)

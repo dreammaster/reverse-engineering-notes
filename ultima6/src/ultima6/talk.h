@@ -57,6 +57,7 @@ public:
 	std::function<void()> onSleep;
 	/** member_near (sub_1EE03): whether a person is within four squares of the party; set by the game. */
 	std::function<bool(int)> onNearby;
+	std::function<void(int)> onMount; // the script command "horse" (sub_34AC1 with 0): the person is put on a horse where the party is
 	/** Martian Dreams: the game's story events (the script command 0xD1) and the moving of an object by its index (0xC8). */
 	std::function<void(int)> onEvent;
 	std::function<void(int, int)> onMoveObject;
