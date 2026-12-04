@@ -2,6 +2,8 @@
 """Summarise the 99 step types handled by QGScriptAtom_Execute (reads ida/QfG5.asm).
 Writes docs/script_step_types.tsv: type<TAB>helper vtable slots (QGScript)<TAB>summary of what the case touches."""
 import re, collections, subprocess, sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from script_types import TYPES
 here = os.path.dirname(os.path.abspath(__file__)); root = os.path.join(here, "..")
 asm = open(os.path.join(root, "ida/QfG5.asm"), encoding="latin1").read().split("\n")
 start = next(i for i, l in enumerate(asm) if re.match(r"QGScriptAtom_Execute\s+proc near", l))
@@ -18,7 +20,7 @@ def expand(s):
     return out
 for l in body:
     m = re.search(r"jumptable \w+ cases? ([\d,\- ]+)", l)
-    if m:
+    if m and not re.match(r"\s*j\w+\s", l):      # `jmp loc ; jumptable .. cases` is a jump TO a case, not its start
         cur = expand(m.group(1))
         for c in cur: cases.setdefault(c, [])
     if cur:
@@ -34,7 +36,7 @@ for l in out.splitlines():
 with open(os.path.join(root, "docs/script_step_types.tsv"), "w", newline="\n") as o:
     o.write("# QGScriptAtom_Execute (0x4B9910) switch: step type -> QGScript helper slots that create it, and what the case touches\n")
     o.write("# (calls = direct callees, vcalls = indirect calls through [reg+off], g = globals, f = fields of [esi+x] i.e. the atom, strings)\n")
-    o.write("type\thelpers\tsummary\n")
+    o.write("type\tname\thelpers\tsummary\n")
     for t in range(0x63):
         ls = cases.get(t, [])
         calls = []; vc = []; g = []; strs = []; fl = []
@@ -58,5 +60,6 @@ with open(os.path.join(root, "docs/script_step_types.tsv"), "w", newline="\n") a
         if strs: summ.append("str=" + ",".join(strs[:2]))
         if fl: summ.append("f=" + ",".join(fl[:8]))
         summ.append("lines=%d" % len(ls))
-        o.write("0x%02X\t%s\t%s\n" % (t, " ".join(steps.get(t, [])) or "-", " ".join(summ)))
+        o.write("0x%02X\t%s\t%s\t%s\n" % (t, TYPES[t][0] if t in TYPES else "-", " ".join(steps.get(t, [])) or "-",
+                                          (TYPES[t][1] + " | " if t in TYPES else "") + " ".join(summ)))
 print("ok")

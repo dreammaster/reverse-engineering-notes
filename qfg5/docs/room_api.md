@@ -98,8 +98,8 @@ Resource ids are `roomNumber*1000 + n` (see `QGRoom_ctor`, which preloads `QGEff
   trace harness).
 * The classes behind the top factory slots (`QGScript`, `QGMessageTree`, `QGSound`, `QGCharacter`) are described in
   [`classes.md`](classes.md) (vtables named, step types in `script_step_types.tsv`).
-* The next effort should be: (1) name the remaining `QGScript` step types (`QGScriptAtom_Execute` cases) and the
-  `FindObject()` world-object class; (2) the same survey for `E+0x54` (`g_app`), `E+0x6C` and `E+0x74`; (3) decode the SPK payloads these objects load.
+* The next effort should be: (1) decode the target-object command codes (`PostCmd*` step types, `target->vtbl[0x70]`) and the
+  `FindObject()` world-object class; name the remaining ~60 step types; (2) the same survey for `E+0x54` (`g_app`), `E+0x6C` and `E+0x74`; (3) decode the SPK payloads these objects load.
 
 ## Tools
 

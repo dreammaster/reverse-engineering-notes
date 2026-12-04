@@ -30,6 +30,15 @@ with `SetCallback` (slot +0x28, the most used slot after +0xD0): a plain functio
 * Slot +0x3C `AddAtom(time, delay, type, p48, p50, p58, p68, p70)` creates an atom; the other ~120 slots are thin
   typed helpers that call it with a constant `type` (0x00..0x62) – see [`script_step_types.tsv`](script_step_types.tsv),
   which also lists, per type, what `QGScriptAtom_Execute` (0x4B9910, a 99 case switch) touches.
+* [`script_step_types.tsv`](script_step_types.tsv) names the types verified so far (helper names in the asm are
+  `QGScript_<Name>`; source of truth `tools/script_types.py`). Execution model of `QGScriptAtom_Execute`: each case either
+  acts directly or builds a *command* `{code, params}` and posts it to the target object (`target->vtbl[0x70](&cmd, 0)`,
+  completion handler `sub_4BB630` stored in `target+0x318/+0x31C`) and returns status `0xB0000000` (pending) until that
+  handler finishes the atom. Direct cases: `Say` (0x28, calls `QGGame_Say`), `CallFn1/CallFn2` (0x37/0x38: **call a function
+  pointer in the room DLL**, 1 = done), `SetFlag/ClearFlag/ToggleFlag` (0x3D-0x3F), `SetVar` (0x40), `SetRegionState`
+  (0x5E, navMgr), `GameLock` (0x33), `LockControls/UnlockControls` (0x31/0x32), `NewCharacter` (0x49/0x4A), `ShowDialogPage` (0x47).
+  Only about 12 helper slots are used by rooms (see `room_object_usage.tsv`); the other helpers are used by the engine itself.
+* **Story flags**: `SetFlag` etc. show that flag *n* is bit `n & 31` of the dword at `g_game + 0x90 + (n >> 5) * 4`.
 * Verified: type 0x31 (slot +0xD0, `LockControls`) increments the input-lock counter at `*(g_app+0x144)+0x58C`
   and type 0x32 (+0xD4, `UnlockControls`) decrements it. Rooms bracket every cutscene with them.
 * `QGScriptAtom_Cancel` (0x4BB8A0) undoes an atom that never ran (input locks, objects it created).

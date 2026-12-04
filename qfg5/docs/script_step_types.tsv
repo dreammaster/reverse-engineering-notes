@@ -1,102 +1,102 @@
 # QGScriptAtom_Execute (0x4B9910) switch: step type -> QGScript helper slots that create it, and what the case touches
 # (calls = direct callees, vcalls = indirect calls through [reg+off], g = globals, f = fields of [esi+x] i.e. the atom, strings)
-type	helpers	summary
-0x00	0x040	f=+58,+48 lines=15
-0x01	-	f=+50,+58,+68,+48 lines=19
-0x02	0x04c	f=+48,+58 lines=12
-0x03	0x050	vcalls=+1Ch g=g_game f=+58,+48 lines=30
-0x04	-	vcalls=+0Ch g=g_navMgr f=+50,+58,+70,+68,+48 lines=37
-0x05	0x05c	f=+48,+58 lines=16
-0x06	0x060	vcalls=+1Ch g=g_game f=+58 lines=20
-0x07	-	calls=sub_48DE80 g=g_navMgr f=+48,+50,+54,+58,+5C,+68,+6C,+70 lines=31
-0x08	0x070	calls=sub_47F980 f=+48,+58 lines=34
-0x09	0x074 0x078	vcalls=+0DCh f=+48 lines=5
-0x0A	-	vcalls=+0F0h f=+48 lines=4
-0x0B	-	vcalls=+0F4h f=+48 lines=4
-0x0C	-	vcalls=+0E8h f=+48 lines=4
-0x0D	-	f=+48 lines=2
-0x0E	0x090	f=+50,+54 lines=6
-0x0F	0x094	lines=1
-0x10	0x098	lines=1
-0x11	0x0a0	f=+70,+54,+58,+50,+5C,+68,+6C lines=17
-0x12	0x0a8	vcalls=+0E4h f=+48 lines=4
-0x13	0x0ac	vcalls=+0E8h f=+48 lines=4
-0x14	0x0b4 0x0b8	f=+48 lines=6
-0x15	-	vcalls=+0D8h,+6Ch f=+48,+68,+58 lines=38
-0x16	0x1a4	vcalls=+0A0h f=+48 lines=4
-0x17	0x1a8	vcalls=+0A4h f=+48 lines=3
-0x18	0x1b4	vcalls=+21Ch g=g_game f=+50,+54,+58,+5C,+68,+6C,+70,+48 lines=23
-0x19	0x214	vcalls=+108h f=+50,+58,+68,+48 lines=19
-0x1A	0x218	calls=sub_47F980,sub_42EC10 vcalls=+0C0h,+70h f=+48,+50 lines=35
-0x1B	0x0bc	vcalls=+4 f=+48 lines=4
-0x1C	0x0c0	vcalls=+8 f=+48 lines=4
-0x1D	0x0c4	vcalls=+28h f=+48 lines=6
-0x1E	0x0c8	vcalls=+28h f=+48 lines=6
-0x1F	0x0cc	calls=operator_delete,Heap_Alloc,sub_481C40,sub_473520,QG_ThrowFatal vcalls=+3Ch,+1F4h,+1F8h,+1F8h,+10h,+4 g=g_app,g_game,g_heap_QGPage,g_talkMgr str=aUndefinedScrip,aQgscriptatomEx f=+50,+48,+58,+54,+68,+70,+5C,+6C lines=776
-0x20	0x114	calls=sub_4DF810 f=+48 lines=5
-0x21	-	calls=sub_416840 f=+50,+58,+68,+70,+48 lines=29
-0x22	0x19c 0x1a0	vcalls=+44h,+48h f=+58,+48,+6C,+68,+14,+50,+10 lines=26
-0x23	-	calls=Heap_Alloc,sub_445060 g=g_heap_QGEffect,g_resMgr f=+74,+58,+70,+68,+6C,+48,+20 lines=85
-0x24	0x1b8	vcalls=+220h g=g_game f=+50,+54,+58,+5C,+68,+6C,+70,+48 lines=23
-0x25	-	vcalls=+4 f=+48,+50 lines=17
-0x26	0x0ec	f=+58,+48 lines=8
-0x27	0x0f0	vcalls=+4,+38h f=+48,+58,+68,+50 lines=18
-0x28	0x0f4	vcalls=+134h g=g_game f=+70,+68,+58,+50,+48 lines=24
-0x29	0x0f8	vcalls=+130h g=g_game f=+58,+68,+50,+48,+70 lines=24
-0x2A	-	f=+48 lines=2
-0x2B	-	lines=4
-0x2C	0x108	calls=ecx,operator_new,QGSound_ctor vcalls=+44h,+40h,+4,+2Ch f=+58,+48,+50,+68,+70 lines=82
-0x2D	-	vcalls=+48h f=+58,+68,+50,+48 lines=35
-0x2E	0x110	f=+58 lines=3
-0x2F	0x0e0	calls=operator_new vcalls=+10h g=g_game,g_app f=+70,+48,+50,+58,+68 lines=100
-0x30	0x118	calls=sub_4C14D0 g=g_soundMgr f=+48 lines=4
-0x31	0x0d0	g=g_app lines=3
-0x32	0x0d4	g=g_app f=+48 lines=20
-0x33	0x0d8 0x0dc	g=g_game f=+48 lines=7
-0x34	0x11c	vcalls=+4,+8 f=+48 lines=10
-0x35	0x120	vcalls=+228h,+4,+21Ch f=+48 lines=21
-0x36	0x124 0x128 0x12c	vcalls=+2E4h,+4,+2D0h f=+48,+58 lines=58
-0x37	0x134	vcalls=+48h f=+48 lines=8
-0x38	0x130	vcalls=+48h f=+48 lines=8
-0x39	0x138	lines=7
-0x3A	0x00c	vcalls=+10h f=+38,+48 lines=5
-0x3B	0x014 0x018	vcalls=+1Ch f=+38,+48 lines=6
-0x3C	0x13c 0x16c 0x170	calls=operator_delete,Heap_Alloc,sub_481C40,sub_473520,QG_ThrowFatal vcalls=+3Ch,+1F4h,+1F8h,+1F8h,+10h,+4 g=g_app,g_game,g_heap_QGPage,g_talkMgr str=aUndefinedScrip,aQgscriptatomEx f=+50,+48,+58,+54,+68,+70,+5C,+6C lines=776
-0x3D	0x140	g=g_game f=+48 lines=9
-0x3E	0x144	g=g_game f=+48 lines=12
-0x3F	0x148	g=g_game f=+48 lines=9
-0x40	0x14c 0x150	f=+48,+58,+50 lines=9
-0x41	0x15c	vcalls=+38h g=g_game f=+48,+68,+58 lines=12
-0x42	-	vcalls=+8 g=g_sys_5687A0 f=+50,+58,+68,+48,+70 lines=47
-0x43	0x160	calls=sub_4D8380 g=g_app,g_worldMgr f=+48 lines=11
-0x44	0x164	calls=sub_4D8450 g=g_app,g_worldMgr f=+48 lines=9
-0x45	-	calls=operator_delete,Heap_Alloc,sub_481C40,sub_473520,QG_ThrowFatal vcalls=+3Ch,+1F4h,+1F8h,+1F8h,+10h,+4 g=g_app,g_game,g_heap_QGPage,g_talkMgr str=aUndefinedScrip,aQgscriptatomEx f=+50,+48,+58,+54,+68,+70,+5C,+6C lines=776
-0x46	-	calls=operator_delete,Heap_Alloc,sub_481C40,sub_473520,QG_ThrowFatal vcalls=+3Ch,+1F4h,+1F8h,+1F8h,+10h,+4 g=g_app,g_game,g_heap_QGPage,g_talkMgr str=aUndefinedScrip,aQgscriptatomEx f=+50,+48,+58,+54,+68,+70,+5C,+6C lines=776
-0x47	0x174	vcalls=+138h,+4,+13Ch g=g_game f=+58,+48,+70,+68,+50 lines=29
-0x48	0x178	vcalls=+1D8h g=g_game f=+58,+48 lines=8
-0x49	-	vcalls=+0D4h g=g_game f=+70,+68,+58 lines=15
-0x4A	-	calls=operator_delete vcalls=+0DCh g=g_game f=+70,+68,+58,+48 lines=22
-0x4B	0x184	vcalls=+110h g=g_game f=+20,+28,+30,+74,+70,+48 lines=20
-0x4C	0x190	f=+48 lines=11
-0x4D	0x194	f=+48 lines=11
-0x4E	0x198	f=+48 lines=11
-0x4F	0x1ac	vcalls=+8 f=+48,+58 lines=6
-0x50	0x1b0	f=+48,+58 lines=5
-0x51	0x1c8	calls=sub_4BB230 g=g_app f=+50,+54,+58,+68 lines=37
-0x52	0x1c4	calls=sub_4BB440 g=g_app f=+50,+58 lines=17
-0x53	-	f=+50,+54,+68 lines=11
-0x54	-	f=+50,+54,+68 lines=11
-0x55	-	f=+50,+54,+68 lines=11
-0x56	-	f=+50,+54,+68 lines=11
-0x57	0x1c0	lines=2
-0x58	0x1bc	lines=2
-0x59	-	lines=2
-0x5A	-	lines=2
-0x5B	-	lines=2
-0x5C	-	lines=2
-0x5D	0x1f0	g=g_talkMgr f=+48 lines=3
-0x5E	0x1f4 0x1f8 0x1fc	g=g_navMgr f=+48 lines=7
-0x5F	-	f=+48 lines=2
-0x60	-	vcalls=+10h g=g_app,g_resMgr f=+20,+24,+48,+58,+50,+54,+28,+30 lines=115
-0x61	0x20c	vcalls=+14h g=g_resMgr lines=3
-0x62	0x210	calls=sub_4BB230 g=g_app f=+58 lines=11
+type	name	helpers	summary
+0x00	PostCmd1B	0x040	posts target command 0x1B (target->vtbl[0x70](&cmd,0), completion handler sub_4BB630 stored in target+0x318/+0x31C); the script then waits (status 0xB0000000) | f=+58,+48 lines=20
+0x01	PostCmd104	-	posts target command 0x104 with 3 doubles (p50, p58, p68) | f=+50,+58,+68,+48 lines=24
+0x02	PostCmd105	0x04c	posts target command 0x105 | f=+48,+58 lines=17
+0x03	PostCmd107_EntryPoint	0x050	GetEntryPoint (game slot +0x1C) then posts target command 0x107 | vcalls=+1Ch g=g_game f=+58,+48 lines=30
+0x04	PostCmd100_Nav	-	(?) navMgr based command 0x100 | vcalls=+0Ch g=g_navMgr f=+50,+58,+70,+68,+48 lines=42
+0x05	PostCmd101	0x05c	posts target command 0x101 | f=+48,+58 lines=28
+0x06	PostCmd102_EntryPoint	0x060	GetEntryPoint then posts target command 0x102 | vcalls=+1Ch g=g_game f=+58 lines=25
+0x07	-	-	calls=sub_48DE80 g=g_navMgr f=+48,+50,+54,+58,+5C,+68,+6C,+70 lines=36
+0x08	-	0x070	calls=sub_47F980 f=+48,+58 lines=39
+0x09	-	0x074 0x078	vcalls=+0DCh f=+48 lines=16
+0x0A	-	-	vcalls=+0F0h f=+48 lines=9
+0x0B	-	-	vcalls=+0F4h f=+48 lines=9
+0x0C	-	-	vcalls=+0E8h f=+48 lines=9
+0x0D	SetTargetField280	-	target+0x280 = param | f=+48 lines=7
+0x0E	PostCmd10D	0x090	posts target command 0x10D (p50, p54) | f=+50,+54 lines=11
+0x0F	PostCmd10E	0x094	posts target command 0x10E | lines=6
+0x10	PostCmd1C	0x098	posts target command 0x1C | lines=6
+0x11	-	0x0a0	f=+70,+54,+58,+50,+5C,+68,+6C lines=40
+0x12	-	0x0a8	vcalls=+0E4h f=+48 lines=9
+0x13	-	0x0ac	vcalls=+0E8h f=+48 lines=9
+0x14	-	0x0b4 0x0b8	calls=operator_delete vcalls=+1F4h,+1F8h,+1F8h g=g_game f=+48,+68,+58,+50 lines=47
+0x15	-	-	vcalls=+0D8h,+6Ch,+8,+8 g=g_resMgr f=+48,+68,+58,+50,+70 lines=77
+0x16	-	0x1a4	vcalls=+0A0h f=+48 lines=9
+0x17	-	0x1a8	vcalls=+0A4h f=+48 lines=8
+0x18	NewEffect_a	0x1b4	game->NewQGEffect (+0x21C) | vcalls=+21Ch g=g_game f=+50,+54,+58,+5C,+68,+6C,+70,+48 lines=28
+0x19	-	0x214	vcalls=+108h f=+50,+58,+68,+48 lines=24
+0x1A	-	0x218	calls=sub_47F980,sub_42EC10 vcalls=+0C0h,+70h f=+48,+50 lines=40
+0x1B	CallTarget20_v04	0x0bc	target->+0x20 object, vtbl slot +4 (G2Node_Unlink on a QGSound?) | vcalls=+4 f=+48 lines=9
+0x1C	CallTarget20_v08	0x0c0	target->+0x20 object, vtbl slot +8 | vcalls=+8 f=+48 lines=9
+0x1D	CallTarget20_v28	0x0c4	target->+0x20 object, vtbl slot +0x28 | vcalls=+28h f=+48 lines=11
+0x1E	CallTarget20_v28b	0x0c8	target->+0x20 object, vtbl slot +0x28 (variant) | vcalls=+28h f=+48 lines=11
+0x1F	-	0x0cc	vcalls=+70h f=+48 lines=30
+0x20	-	0x114	calls=sub_4DF810 f=+48 lines=10
+0x21	-	-	calls=sub_416840 f=+50,+58,+68,+70,+48 lines=34
+0x22	-	0x19c 0x1a0	vcalls=+44h,+48h f=+58,+48,+6C,+68,+14,+50,+10 lines=31
+0x23	-	-	calls=Heap_Alloc,sub_445060 g=g_heap_QGEffect,g_resMgr f=+74,+58,+70,+68,+6C,+48,+20 lines=90
+0x24	NewEffect_b	0x1b8	game->NewQGEffect (+0x220) | vcalls=+220h g=g_game f=+50,+54,+58,+5C,+68,+6C,+70,+48 lines=28
+0x25	-	-	vcalls=+4 g=g_app f=+48,+50 lines=42
+0x26	-	0x0ec	f=+58,+48 lines=13
+0x27	-	0x0f0	vcalls=+4,+38h,+3Ch f=+48,+58,+68,+50 lines=31
+0x28	Say	0x0f4	game->Say (QGGame slot +0x134) with the atom's parameters, then waits (0xB0000000) | vcalls=+134h g=g_game f=+70,+68,+58,+50,+48 lines=29
+0x29	GameCall130	0x0f8	game->vtbl[0x130] (QGGame_v130, 9 args, creates a QGScript) with the atom's parameters, then waits | vcalls=+130h g=g_game f=+58,+68,+50,+48,+70 lines=29
+0x2A	-	-	calls=Heap_Alloc,sub_481C40,operator_delete,sub_473520 vcalls=+4,+4 g=g_heap_QGPage,g_talkMgr f=+48 lines=56
+0x2B	-	-	lines=4
+0x2C	-	0x108	calls=ecx,operator_new,QGSound_ctor vcalls=+44h,+40h,+4,+2Ch f=+58,+48,+50,+68,+70 lines=87
+0x2D	-	-	vcalls=+48h f=+58,+68,+50,+48 lines=40
+0x2E	-	0x110	vcalls=+44h,+40h,+4,+2Ch f=+58,+50,+68 lines=32
+0x2F	-	0x0e0	calls=operator_new,operator_delete vcalls=+10h,+10h g=g_game,g_app f=+70,+48,+50,+58,+68,+54,+5C,+6C lines=149
+0x30	SoundMgrOp	0x118	(?) g_soundMgr->sub_4C14D0(target) | calls=sub_4C14D0 g=g_soundMgr f=+48 lines=9
+0x31	LockControls	0x0d0	++QGPlayer(g_app+0x144)->+0x58C input lock counter | g=g_app lines=8
+0x32	UnlockControls	0x0d4	--the input lock counter (clamped at 0) | g=g_app f=+48 lines=27
+0x33	GameLock	0x0d8 0x0dc	p48 != 0: ++g_game+8, else --g_game+8 (game busy/pause counter) | g=g_game f=+48 lines=18
+0x34	-	0x11c	vcalls=+4,+8 f=+48 lines=15
+0x35	EffectOnTarget	0x120	(?) game->NewQGEffect variants (+0x228/+0x21C) attached to target | vcalls=+228h,+4,+21Ch f=+48 lines=26
+0x36	-	0x124 0x128 0x12c	vcalls=+2E4h,+4,+2D0h f=+48,+58 lines=63
+0x37	CallFn1	0x134	calls the room function p48(arg); returns 1 = done (0x80000000), else the atom stays pending | vcalls=+48h f=+48 lines=8
+0x38	CallFn2	0x130	calls the room function p48(a, b); returns 1 = done, else pending | vcalls=+48h f=+48 lines=15
+0x39	-	0x138	lines=7
+0x3A	-	0x00c	vcalls=+10h f=+38,+48 lines=10
+0x3B	-	0x014 0x018	vcalls=+1Ch f=+38,+48 lines=11
+0x3C	-	0x13c 0x16c 0x170	vcalls=+70h f=+48 lines=30
+0x3D	SetFlag	0x140	sets game flag p48: bit (p48&31) of dword g_game+0x90+(p48>>5)*4  [the story flag bitfield] | g=g_game f=+48 lines=14
+0x3E	ClearFlag	0x144	clears game flag p48 | g=g_game f=+48 lines=17
+0x3F	ToggleFlag	0x148	toggles game flag p48 | g=g_game f=+48 lines=14
+0x40	SetVar	0x14c 0x150	*(char*)p48 = (char)p58; if p50 then *(int*)p50 = p58 (writes room variables) | f=+48,+58,+50 lines=17
+0x41	AppCall	0x15c	game->vtbl[0x38] (forwarder into g_app) with {p48, p58, p68} | vcalls=+38h g=g_game f=+48,+68,+58 lines=17
+0x42	-	-	vcalls=+8 g=g_sys_5687A0 f=+50,+58,+68,+48,+70 lines=52
+0x43	-	0x160	calls=sub_4D8380 g=g_app,g_worldMgr f=+48 lines=16
+0x44	-	0x164	calls=sub_4D8450 g=g_app,g_worldMgr f=+48 lines=14
+0x45	-	-	vcalls=+70h f=+48 lines=30
+0x46	-	-	vcalls=+70h f=+48 lines=30
+0x47	ShowDialogPage	0x174	game->NewQGPage (+0x138), then RunDialogPage (+0x13C) | vcalls=+138h,+4,+13Ch g=g_game f=+58,+48,+70,+68,+50 lines=34
+0x48	-	0x178	vcalls=+1D8h g=g_game f=+58,+48 lines=13
+0x49	NewCharacterD4	-	game->NewCharacterD4 (+0xD4) | vcalls=+0D4h g=g_game f=+70,+68,+58 lines=15
+0x4A	NewCharacter	-	game->NewCharacter (+0xDC), deletes an old object first | calls=operator_delete vcalls=+0DCh g=g_game f=+70,+68,+58,+48 lines=27
+0x4B	-	0x184	vcalls=+110h g=g_game f=+20,+28,+30,+74,+70,+48 lines=27
+0x4C	DeleteObject_a	0x190	delete *(Obj**)p48; *p48 = 0 | f=+48 lines=16
+0x4D	DeleteObject_b	0x194	same as 4C (variant) | f=+48 lines=16
+0x4E	DeleteObject_c	0x198	same as 4C (variant) | f=+48 lines=16
+0x4F	-	0x1ac	vcalls=+8 f=+48,+58 lines=14
+0x50	-	0x1b0	f=+48,+58 lines=10
+0x51	-	0x1c8	calls=sub_4BB230 g=g_app f=+58 lines=15
+0x52	-	0x1c4	calls=sub_4BB440 g=g_app f=+58 lines=15
+0x53	-	-	f=+68 lines=8
+0x54	-	-	f=+68 lines=8
+0x55	-	-	f=+68,+58 lines=13
+0x56	-	-	f=+68,+58 lines=13
+0x57	-	0x1c0	f=+50,+54 lines=12
+0x58	-	0x1bc	f=+50 lines=9
+0x59	-	-	f=+50,+54 lines=11
+0x5A	-	-	f=+50,+54 lines=11
+0x5B	-	-	f=+50,+54 lines=11
+0x5C	-	-	f=+50,+54 lines=11
+0x5D	SetTalkMgrField84	0x1f0	g_talkMgr+0x84 = p48 | g=g_talkMgr f=+48 lines=8
+0x5E	SetRegionState	0x1f4 0x1f8 0x1fc	navMgr region [p48] flags (+0x40, stride 0x48): param > 0 enable, < 0 flag 0x1000, == 0 clear 0x1001 | g=g_navMgr f=+48 lines=44
+0x5F	-	-	calls=operator_delete vcalls=+14h g=g_talkMgr f=+48 lines=28
+0x60	-	-	vcalls=+10h g=g_app,g_resMgr f=+20,+24,+48,+58,+50,+54,+28,+30 lines=151
+0x61	ResMgrOp14	0x20c	g_resMgr->vtbl[0x14]() | calls=QG_ThrowFatal vcalls=+14h g=g_resMgr str=aUndefinedScrip,aQgscriptatomEx lines=21
+0x62	-	0x210	calls=sub_4BB230 g=g_app f=+58 lines=16

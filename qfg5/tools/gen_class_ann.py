@@ -6,7 +6,9 @@
 Writes annotations/23_classes.tsv (applied by `ida.py apply`) and src/qfg5_classes.h.
 Classes (see docs/classes.md):  G2Node, QGScript / QGScriptAtom, QGMessageTree, QGSound, QGCharacter.
 """
-import os, re, collections
+import os, re, collections, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from script_types import TYPES
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 asm = open(os.path.join(root, "ida/QfG5.asm"), encoding="latin1").read().split("\n")
 
@@ -71,6 +73,12 @@ manual_script = {
     0x03C: ("QGScript_AddAtom", "AddAtom(time, delay, type, p48, p50, p58, p68, p70) -> QGScriptAtom*; appends a 0x78 byte atom. All typed helpers below funnel here"),
     0x0B0: ("QGScript_AddAtomString", "type 0x14 with a 0x400 byte string buffer copied from arg (operator_new)"),
     0x0D0: ("QGScript_LockControls", "atom 0x31: ++g_app->hero(+0x144)->+0x58C (input lock count). THE most used script helper (182 uses / 26 DLLs)"),
+    0x0D8: ("QGScript_GameLockDec", "atom 0x33 with p48 = 0: --g_game+8 (game busy counter)"),
+    0x0DC: ("QGScript_GameLockInc", "atom 0x33 with p48 = 1: ++g_game+8"),
+    0x1F4: ("QGScript_SetRegionState_1", "atom 0x5E mode +1 on navMgr region p48: enable (set bit 0, clear 0x1000). 14 uses / 1 DLL"),
+    0x1F8: ("QGScript_SetRegionState_0", "atom 0x5E mode 0: clear flags 0x1001. 20 uses / 5 DLLs"),
+    0x1FC: ("QGScript_SetRegionState_m1", "atom 0x5E mode -1: set flag 0x1000"),
+    0x13C: ("QGScript_Add_3C", "atom 0x3C (shared with 0x45/0x46: slots +0x16C/+0x170): calls target vtbl+0x70 (generic command). 18 uses / 3 DLLs"),
     0x0D4: ("QGScript_UnlockControls", "atom 0x32: --lock counter (clamped at 0) and re-enables input when it reaches 0 (12 uses)"),
 }
 step_const = {}
@@ -89,8 +97,13 @@ for k, sym in enumerate(sv):
             break
     step_const[off] = typ
     if typ is not None:
-        add(sym, "QGScript_Add_%02X" % typ if off not in (0x170,) else "QGScript_Add_%02X_b" % typ,
-            "QGScript slot +0x%03X: typed helper, adds an atom of step type 0x%02X (see docs/script_step_types.tsv)" % (off, typ))
+        if typ in TYPES:
+            nm, desc = TYPES[typ]
+            add(sym, "QGScript_Add" + nm if not nm[0].isupper() else "QGScript_" + nm,
+                "QGScript slot +0x%03X: adds a step of type 0x%02X: %s" % (off, typ, desc))
+        else:
+            add(sym, "QGScript_Add_%02X" % typ,
+                "QGScript slot +0x%03X: typed helper, adds an atom of step type 0x%02X (see docs/script_step_types.tsv)" % (off, typ))
 add("off_50F0E0", "QGScript_vtbl", "QGScript vtable, 135 slots (0x218 bytes of slots)")
 add("off_50F0C0", "QGScriptAtom_vtbl", "QGScriptAtom vtable (0x78 byte step records of a QGScript; slot 2 = QGScriptAtom_Execute 0x4B9910)")
 add("sub_4B7030", "QGScript_ctor", "QGScript(int numAtoms): 0x3C bytes - +4/+8/+0xC G2Node links, +0x10/+0x1C secondary vtables, +0x20,+0x24 callback, +0x28 atoms*, +0x2C next free atom*, +0x30 capacity, +0x34 count; atoms are 0x78 bytes")
@@ -235,7 +248,10 @@ enum QGScriptSlot {
         a = addr(sym)
         nm = None
         if off in manual_script: nm = manual_script[off][0]
-        elif step_const.get(off) is not None: nm = "Add_%02X" % step_const[off] + ("_b" if off == 0x170 else "")
+        elif step_const.get(off) is not None:
+            t = step_const[off]
+            nm = ("Add" + TYPES[t][0]) if t in TYPES else "Add_%02X" % t
+            nm = nm.replace("AddAdd", "Add")
         if nm:
             f.write("\tQGSCRIPT_VF_%s_%03X = 0x%03X,\n" % (nm.replace("QGScript_", ""), off, off))
     f.write("""	QGSCRIPT_NUM_SLOTS = %d
