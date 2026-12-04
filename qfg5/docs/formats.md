@@ -20,7 +20,7 @@ Status legend: **verified** = parsed every file of that kind without error; **pa
 
 ## SPK archives – **verified** (all four archives, 0 out of bounds, 0 overlaps)
 
-Reader: `src/spk.c`; check with `spkdump check <file>`. Engine function: `QGFileInfo_ReadSpkIndexes` (sub_45C690).
+Reader: `src/spk.cpp`; check with `spkdump check <file>`. Engine function: `QGFileInfo_ReadSpkIndexes` (sub_45C690).
 
 ```
 u32 magic       0xFFAACCEE
@@ -68,7 +68,7 @@ Records cover 99.7% of each file's bytes (the rest is the index).
 
 Names in CDA look like `s05k0104.001`; types 9 and 10 hold the same names with different extensions.
 
-## Room DLLs – **verified mapping** (`src/rooms.c`, `roomcheck`)
+## Room DLLs – **verified mapping** (`src/rooms.cpp`, `roomcheck`)
 
 Room scripting is *not* bytecode: every `WDATA\ROOMS\ROOMnnn.DLL` is a native x86 DLL whose only export
 is `Constructor`. `QGRoomDll_Load` (sub_49EB50) builds the filename from the room number after applying

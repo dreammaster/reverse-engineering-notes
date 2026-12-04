@@ -1,7 +1,7 @@
 # Quest for Glory V: Dragon Fire – reverse engineering
 
 Goal: a standalone C++ codebase that can run the 1998 Sierra game, to become the basis of a ScummVM engine.
-The code in `src/` so far is plain C99-style code (it also compiles as C++); new engine code will be C++
+The code in `src/` is C++ (currently written in a plain C-like style)
 (ScummVM style: C++11, no exceptions or RTTI in the final engine).
 QfG5 is a native Win32/C++ engine (not SCI); see [docs/architecture.md](docs/architecture.md) and
 [docs/formats.md](docs/formats.md) and [docs/room_api.md](docs/room_api.md) (how the room DLLs talk to the engine)
@@ -14,7 +14,7 @@ for what has been learned so far.
 | `ida/QfG5.asm`, `ida/QfG5.idc` | IDA 8.3 disassembly / name script of `QfG5.exe`, regenerated from the idb (committed). `ida/QfG5.idb` is local only. |
 | `annotations/*.tsv` | **Source of truth for names/types/comments** (`addr<TAB>name<TAB>decl<TAB>comment`). Applied to the idb by `tools/ida.py apply`. |
 | `tools/` | `ida.py` driver, `ida_apply.py`, helper IDAPython scripts, `gen_tables.py`, `fn.sh` (print one function from the asm). |
-| `src/` | The C code: `spk.c` (archive reader), `rooms.c` (room->DLL), generated `qfg5_flags.h` / `qfg5_rooms.h`, `tools/` (spkdump, roomcheck). |
+| `src/` | The C++ code: `spk.cpp` (archive reader), `rooms.cpp` (room->DLL), generated `qfg5_flags.h` / `qfg5_rooms.h`, `tools/` (spkdump, roomcheck). |
 | `docs/` | Findings. |
 
 ## Workflow
