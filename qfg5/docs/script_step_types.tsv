@@ -19,12 +19,12 @@ type	name	helpers	summary
 0x0F	PostCmd10E	0x094	posts target command 0x10E | lines=6
 0x10	PostCmd1C	0x098	posts target command 0x1C | lines=6
 0x11	-	0x0a0	f=+70,+54,+58,+50,+5C,+68,+6C lines=40
-0x12	-	0x0a8	vcalls=+0E4h f=+48 lines=9
-0x13	-	0x0ac	vcalls=+0E8h f=+48 lines=9
+0x12	CharSetCmd06	0x0a8	target(secondary)+0xE4 = QGCharacter_Set_cmd06(p50): net-posting character setter | vcalls=+0E4h f=+48 lines=9
+0x13	CharSetCmd11	0x0ac	target(secondary)+0xE8 = QGCharacter_Set_cmd11(p50): net-posting character setter | vcalls=+0E8h f=+48 lines=9
 0x14	-	0x0b4 0x0b8	calls=operator_delete vcalls=+1F4h,+1F8h,+1F8h g=g_game f=+48,+68,+58,+50 lines=47
 0x15	-	-	vcalls=+0D8h,+6Ch,+8,+8 g=g_resMgr f=+48,+68,+58,+50,+70 lines=77
-0x16	-	0x1a4	vcalls=+0A0h f=+48 lines=9
-0x17	-	0x1a8	vcalls=+0A4h f=+48 lines=8
+0x16	CharFollow	0x1a4	target(secondary)+0xA0 = sub_429860(p50): sets/changes the character's follow target (field +0x528; 0 = the hero) (?) | vcalls=+0A0h f=+48 lines=9
+0x17	CharStopFollow	0x1a8	target(secondary)+0xA4 = sub_429AF0(): clears follow target/state (+0x528, +0x4A4) (?) | vcalls=+0A4h f=+48 lines=8
 0x18	NewEffect_a	0x1b4	game->NewQGEffect (+0x21C) | vcalls=+21Ch g=g_game f=+50,+54,+58,+5C,+68,+6C,+70,+48 lines=28
 0x19	-	0x214	vcalls=+108h f=+50,+58,+68,+48 lines=24
 0x1A	-	0x218	calls=sub_47F980,sub_42EC10 vcalls=+0C0h,+70h f=+48,+50 lines=40
@@ -41,7 +41,7 @@ type	name	helpers	summary
 0x25	-	-	vcalls=+4 g=g_app f=+48,+50 lines=42
 0x26	-	0x0ec	f=+58,+48 lines=13
 0x27	-	0x0f0	vcalls=+4,+38h,+3Ch f=+48,+58,+68,+50 lines=31
-0x28	Say	0x0f4	game->Say (QGGame slot +0x134) with the atom's parameters, then waits (0xB0000000) | vcalls=+134h g=g_game f=+70,+68,+58,+50,+48 lines=29
+0x28	Say	0x0f4	QGGame_Say(tree=p48, noun=p50>>24, verb=(p50>>12)&0x3FF, cond=p50&0x3FF, onDone=QGScript_StepDone, ctx=atom, text=p58, p68, p70), then waits (0xB0000000) | vcalls=+134h g=g_game f=+70,+68,+58,+50,+48 lines=29
 0x29	GameCall130	0x0f8	game->vtbl[0x130] (QGGame_v130, 9 args, creates a QGScript) with the atom's parameters, then waits | vcalls=+130h g=g_game f=+58,+68,+50,+48,+70 lines=29
 0x2A	-	-	calls=Heap_Alloc,sub_481C40,operator_delete,sub_473520 vcalls=+4,+4 g=g_heap_QGPage,g_talkMgr f=+48 lines=56
 0x2B	-	-	lines=4

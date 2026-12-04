@@ -49196,8 +49196,9 @@ sub_420550      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; QGCharacter-family net setter: posts {room, obj=[this+0x14], cmd 0x6, len, value} via QGNet_Post (lazily assigns the object id through vtbl+0x18). Shared by QGCharacter/QGPlayer secondary vtables
 
-sub_420730      proc near               ; DATA XREF: .rdata:00508974↓o
+QGCharacter_Set_cmd06 proc near         ; DATA XREF: .rdata:00508974↓o
                                         ; .rdata:00508A94↓o ...
 
 arg_0           = dword ptr  4
@@ -49215,7 +49216,7 @@ arg_0           = dword ptr  4
                 push    6
                 call    dword ptr [edx+18h]
 
-loc_42074E:                             ; CODE XREF: sub_420730+10↑j
+loc_42074E:                             ; CODE XREF: QGCharacter_Set_cmd06+10↑j
                 mov     edx, [esi+14h]
                 lea     ecx, [esp+4+arg_0]
                 push    ecx
@@ -49226,15 +49227,16 @@ loc_42074E:                             ; CODE XREF: sub_420730+10↑j
                 call    QGNet_Post
                 pop     esi
                 retn    4
-sub_420730      endp
+QGCharacter_Set_cmd06 endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; QGCharacter-family net setter: posts {room, obj=[this+0x14], cmd 0x2, len, value} via QGNet_Post (lazily assigns the object id through vtbl+0x18). Shared by QGCharacter/QGPlayer secondary vtables
 
-sub_420770      proc near               ; DATA XREF: .rdata:0050897C↓o
+QGCharacter_Set_cmd02 proc near         ; DATA XREF: .rdata:0050897C↓o
                                         ; .rdata:00508A9C↓o ...
 
 arg_0           = dword ptr  4
@@ -49250,15 +49252,16 @@ arg_0           = dword ptr  4
                 push    eax
                 call    QGNet_Post
                 retn    4
-sub_420770      endp
+QGCharacter_Set_cmd02 endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; QGCharacter-family net setter: posts {room, obj=[this+0x14], cmd 0x0, len, value} via QGNet_Post (lazily assigns the object id through vtbl+0x18). Shared by QGCharacter/QGPlayer secondary vtables
 
-sub_4207A0      proc near               ; DATA XREF: .rdata:00508980↓o
+QGCharacter_Set_cmd00 proc near         ; DATA XREF: .rdata:00508980↓o
                                         ; .rdata:00508AA0↓o ...
 
 arg_0           = dword ptr  4
@@ -49276,7 +49279,7 @@ arg_0           = dword ptr  4
                 push    0
                 call    dword ptr [edx+18h]
 
-loc_4207BE:                             ; CODE XREF: sub_4207A0+10↑j
+loc_4207BE:                             ; CODE XREF: QGCharacter_Set_cmd00+10↑j
                 mov     edx, [esi+14h]
                 lea     ecx, [esp+4+arg_0]
                 push    ecx
@@ -49287,15 +49290,16 @@ loc_4207BE:                             ; CODE XREF: sub_4207A0+10↑j
                 call    QGNet_Post
                 pop     esi
                 retn    4
-sub_4207A0      endp
+QGCharacter_Set_cmd00 endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; QGCharacter-family net setter: posts {room, obj=[this+0x14], cmd 0x1, len, value} via QGNet_Post (lazily assigns the object id through vtbl+0x18). Shared by QGCharacter/QGPlayer secondary vtables
 
-sub_4207E0      proc near               ; DATA XREF: .rdata:00508984↓o
+QGCharacter_Set_cmd01 proc near         ; DATA XREF: .rdata:00508984↓o
                                         ; .rdata:00508AA4↓o ...
 
 arg_0           = dword ptr  4
@@ -49313,7 +49317,7 @@ arg_0           = dword ptr  4
                 push    1
                 call    dword ptr [edx+18h]
 
-loc_4207FE:                             ; CODE XREF: sub_4207E0+10↑j
+loc_4207FE:                             ; CODE XREF: QGCharacter_Set_cmd01+10↑j
                 mov     edx, [esi+14h]
                 lea     ecx, [esp+4+arg_0]
                 push    ecx
@@ -49324,15 +49328,16 @@ loc_4207FE:                             ; CODE XREF: sub_4207E0+10↑j
                 call    QGNet_Post
                 pop     esi
                 retn    4
-sub_4207E0      endp
+QGCharacter_Set_cmd01 endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; QGCharacter-family net setter: posts {room, obj=[this+0x14], cmd 0x3, len, value} via QGNet_Post (lazily assigns the object id through vtbl+0x18). Shared by QGCharacter/QGPlayer secondary vtables
 
-sub_420820      proc near               ; DATA XREF: .rdata:00508988↓o
+QGCharacter_Set_cmd03 proc near         ; DATA XREF: .rdata:00508988↓o
                                         ; .rdata:00508AA8↓o ...
 
 arg_0           = dword ptr  4
@@ -49348,15 +49353,16 @@ arg_0           = dword ptr  4
                 push    eax
                 call    QGNet_Post
                 retn    4
-sub_420820      endp
+QGCharacter_Set_cmd03 endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; QGCharacter-family net setter: posts {room, obj=[this+0x14], cmd 0x4, len, value} via QGNet_Post (lazily assigns the object id through vtbl+0x18). Shared by QGCharacter/QGPlayer secondary vtables
 
-sub_420850      proc near               ; DATA XREF: .rdata:0050898C↓o
+QGCharacter_Set_cmd04 proc near         ; DATA XREF: .rdata:0050898C↓o
                                         ; .rdata:00508AAC↓o ...
 
 arg_0           = dword ptr  4
@@ -49374,7 +49380,7 @@ arg_0           = dword ptr  4
                 push    4
                 call    dword ptr [edx+18h]
 
-loc_42086E:                             ; CODE XREF: sub_420850+10↑j
+loc_42086E:                             ; CODE XREF: QGCharacter_Set_cmd04+10↑j
                 mov     edx, [esi+14h]
                 lea     ecx, [esp+4+arg_0]
                 push    ecx
@@ -49385,16 +49391,17 @@ loc_42086E:                             ; CODE XREF: sub_420850+10↑j
                 call    QGNet_Post
                 pop     esi
                 retn    4
-sub_420850      endp
+QGCharacter_Set_cmd04 endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; QGCharacter-family net setter: posts {room, obj=[this+0x14], cmd 0x8, len, value} via QGNet_Post (lazily assigns the object id through vtbl+0x18). Shared by QGCharacter/QGPlayer secondary vtables
 
-; int __stdcall sub_420890(double)
-sub_420890      proc near               ; DATA XREF: .rdata:00508990↓o
+; int __stdcall QGCharacter_Set_cmd08(double)
+QGCharacter_Set_cmd08 proc near         ; DATA XREF: .rdata:00508990↓o
                                         ; .rdata:00508AB0↓o ...
 
 arg_0           = qword ptr  4
@@ -49413,7 +49420,7 @@ arg_0           = qword ptr  4
                 mov     ecx, esi
                 call    dword ptr [eax+18h]
 
-loc_4208B0:                             ; CODE XREF: sub_420890+10↑j
+loc_4208B0:                             ; CODE XREF: QGCharacter_Set_cmd08+10↑j
                 mov     eax, [esi+14h]
                 mov     ecx, g_net
                 lea     edx, [esp+4+arg_0]
@@ -49424,15 +49431,16 @@ loc_4208B0:                             ; CODE XREF: sub_420890+10↑j
                 call    QGNet_Post
                 pop     esi
                 retn    8
-sub_420890      endp
+QGCharacter_Set_cmd08 endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; QGCharacter-family net setter: posts {room, obj=[this+0x14], cmd 0x7, len, value} via QGNet_Post (lazily assigns the object id through vtbl+0x18). Shared by QGCharacter/QGPlayer secondary vtables
 
-sub_4208D0      proc near               ; DATA XREF: .rdata:00508994↓o
+QGCharacter_Set_cmd07 proc near         ; DATA XREF: .rdata:00508994↓o
                                         ; .rdata:00508AB4↓o ...
 
 var_C           = dword ptr -0Ch
@@ -49459,7 +49467,7 @@ arg_0           = dword ptr  4
                 mov     ecx, esi
                 call    dword ptr [eax+18h]
 
-loc_420907:                             ; CODE XREF: sub_4208D0+27↑j
+loc_420907:                             ; CODE XREF: QGCharacter_Set_cmd07+27↑j
                 mov     eax, [esi+14h]
                 mov     ecx, g_net
                 lea     edx, [esp+10h+var_C]
@@ -49471,7 +49479,7 @@ loc_420907:                             ; CODE XREF: sub_4208D0+27↑j
                 pop     esi
                 add     esp, 0Ch
                 retn    4
-sub_4208D0      endp
+QGCharacter_Set_cmd07 endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -58422,8 +58430,9 @@ QGCharacter_Set_cmd0D endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; QGCharacter-family net setter: posts {room, obj=[this+0x14], cmd 0x11, len, value} via QGNet_Post (lazily assigns the object id through vtbl+0x18). Shared by QGCharacter/QGPlayer secondary vtables
 
-sub_426080      proc near               ; DATA XREF: .rdata:00508A98↓o
+QGCharacter_Set_cmd11 proc near         ; DATA XREF: .rdata:00508A98↓o
                                         ; .rdata:00508C30↓o ...
 
 arg_0           = dword ptr  4
@@ -58439,7 +58448,7 @@ arg_0           = dword ptr  4
                 push    eax
                 call    QGNet_Post
                 retn    4
-sub_426080      endp
+QGCharacter_Set_cmd11 endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -101052,7 +101061,7 @@ sub_440B90      endp
 
 
 ; int __stdcall sub_440FA0(double, double, double, double, int)
-sub_440FA0      proc near               ; CODE XREF: QGGame_v200_NewQGEffect+6B↓p
+sub_440FA0      proc near               ; CODE XREF: QGGame_NewQGEffect+6B↓p
 
 var_20          = dword ptr -20h
 var_1C          = byte ptr -1Ch
@@ -195826,8 +195835,9 @@ sub_47DA70      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Say completion callback used by QGGame_SayImpl: clears QGGame+0x698 and g_talkMgr+0xA48/0xA4C, then continues with QGGame+0x4C
 
-sub_47DAB0      proc near               ; DATA XREF: QGGame_SayImpl+218↓o
+QGGame_SayDone  proc near               ; DATA XREF: QGGame_SayImpl+218↓o
                                         ; QGGame_SayImpl+2E7↓o ...
 
 arg_0           = dword ptr  4
@@ -195852,7 +195862,7 @@ arg_4           = dword ptr  8
                 call    dword ptr [eax]
                 mov     [edi+694h], ebx
 
-loc_47DAEB:                             ; CODE XREF: sub_47DAB0+2D↑j
+loc_47DAEB:                             ; CODE XREF: QGGame_SayDone+2D↑j
                 mov     ecx, g_soundMgr
                 push    1F4h
                 push    3FF00000h
@@ -195868,7 +195878,7 @@ loc_47DAEB:                             ; CODE XREF: sub_47DAB0+2D↑j
                 push    1
                 call    dword ptr [eax+8]
 
-loc_47DB1A:                             ; CODE XREF: sub_47DAB0+23↑j
+loc_47DB1A:                             ; CODE XREF: QGGame_SayDone+23↑j
                 mov     esi, [edi+44h]
                 xor     edx, edx
                 cmp     esi, ebx
@@ -195892,7 +195902,7 @@ loc_47DB1A:                             ; CODE XREF: sub_47DAB0+23↑j
                 push    edx
                 call    QGMessageTree_FindNode
 
-loc_47DB55:                             ; CODE XREF: sub_47DAB0+8E↑j
+loc_47DB55:                             ; CODE XREF: QGGame_SayDone+8E↑j
                 cmp     eax, ebx
                 jz      short loc_47DB81
                 cmp     [eax+0Ch], bx
@@ -195914,8 +195924,8 @@ loc_47DB55:                             ; CODE XREF: sub_47DAB0+8E↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_47DB81:                             ; CODE XREF: sub_47DAB0+71↑j
-                                        ; sub_47DAB0+81↑j ...
+loc_47DB81:                             ; CODE XREF: QGGame_SayDone+71↑j
+                                        ; QGGame_SayDone+81↑j ...
                 mov     ecx, [esp+0Ch+arg_0]
                 push    ecx
                 push    edi
@@ -195925,14 +195935,14 @@ loc_47DB81:                             ; CODE XREF: sub_47DAB0+71↑j
                 pop     esi
                 pop     ebx
                 retn
-sub_47DAB0      endp
+QGGame_SayDone  endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
-; slot +0x134 (?): (tree, noun, verb, cond, ...9 args) stores talker params in QGGame+0x3C..0x50 and plays the message (sub_47DC40 looks the line up in the QGMessageTree). 165 uses / 22 DLLs
+; slot +0x134 Say(tree, noun, verb, cond, onDone, ctx, text, talkerFlag, extra): resets g_talkMgr (sub_471FB0), stores onDone/ctx in QGGame+0x3C/+0x40, talkerFlag/extra in +0x4C/+0x50, then QGGame_SayImpl(tree, noun, verb, cond, text) looks the QGMessageTree node up and speaks it; onDone(ctx_or_node, ctx) fires at the end. Layout verified from QGScriptAtom_Execute case 0x28 (p48=tree, p50=noun<<24|verb<<12|cond, p58=text, p68, p70). 165 uses / many DLLs
 
 QGGame_Say      proc near               ; DATA XREF: .rdata:0050D84C↓o
 
@@ -195983,7 +195993,7 @@ QGGame_Say      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_47DC00      proc near               ; CODE XREF: sub_47DAB0+D7↑p
+sub_47DC00      proc near               ; CODE XREF: QGGame_SayDone+D7↑p
                                         ; QGGame_SayImpl+605↓p
 
 arg_0           = dword ptr  4
@@ -196020,7 +196030,7 @@ sub_47DC00      endp
 
 ; body of QGGame_Say: finds the node in the QGMessageTree (QGMessageTree_FindNode), maps noun codes 'F'..'I' (0x46..0x49), stores node at g_talkMgr+0xA48 / speaker at +0xA4C, shows the line (g_talkMgr slots +0x00, +0x04, +0x14) and starts the voice QGSound
 
-QGGame_SayImpl  proc near               ; CODE XREF: sub_47DAB0+C8↑p
+QGGame_SayImpl  proc near               ; CODE XREF: QGGame_SayDone+C8↑p
                                         ; QGGame_Say+55↑p
 
 var_40          = dword ptr -40h
@@ -196236,7 +196246,7 @@ loc_47DE4E:                             ; CODE XREF: QGGame_SayImpl+20A↑j
                 lea     ecx, [eax+10h]
                 mov     [esi+694h], eax
                 push    esi
-                push    offset sub_47DAB0
+                push    offset QGGame_SayDone
                 mov     eax, [ecx]
                 mov     [esp+58h+var_4], edi
                 call    dword ptr [eax+4]
@@ -196299,7 +196309,7 @@ loc_47DF0A:                             ; CODE XREF: QGGame_SayImpl+299↑j
                 mov     ecx, [esp+50h+arg_0]
                 mov     edx, [esp+50h+arg_C]
                 push    esi
-                push    offset sub_47DAB0
+                push    offset QGGame_SayDone
                 push    eax
                 mov     eax, [esp+5Ch+arg_8]
                 push    ecx
@@ -196344,7 +196354,7 @@ loc_47DF8B:                             ; CODE XREF: QGGame_SayImpl+347↑j
                 mov     eax, [edi+10h]
                 lea     ecx, [edi+10h]
                 push    esi
-                push    offset sub_47DAB0
+                push    offset QGGame_SayDone
                 mov     [esp+58h+var_4], 0FFFFFFFFh
                 call    dword ptr [eax+4]
                 movsx   ecx, word ptr [ebp+0Ah]
@@ -196441,7 +196451,7 @@ loc_47E0BE:                             ; CODE XREF: QGGame_SayImpl+47A↑j
                 mov     edx, [ebx+40h]
                 lea     ecx, [ebx+40h]
                 push    esi
-                push    offset sub_47DAB0
+                push    offset QGGame_SayDone
                 mov     [esp+58h+var_4], edi
                 call    dword ptr [edx+4]
                 mov     ecx, g_talkMgr
@@ -196545,7 +196555,7 @@ loc_47E1F3:                             ; CODE XREF: QGGame_SayImpl+5AF↑j
                 call    dword ptr [edx+13Ch]
                 mov     eax, [esi+698h]
                 push    esi
-                push    offset sub_47DAB0
+                push    offset QGGame_SayDone
                 mov     edx, [eax+10h]
                 lea     ecx, [eax+10h]
                 call    dword ptr [edx+4]
@@ -198046,10 +198056,10 @@ QGGame_v1FC_NewQGEffect endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; slot 128 (+0x200) NewQGEffect args=9 heap=QGEffect subs=-
+; slot +0x200 NewQGEffect(graphicId, angle, d2, d3, d4): int + 4 doubles (9 stack dwords). graphicId is a QGGraphic resource id whose decimal digit (id/100)%10 picks the layer in the current room's list (g_app+0xBC +0x1C); angle (radians, 0 or pi/2 in traces) is used through cos/sin as a direction -> a directional (scrolling/particle) effect. 63 calls / 14 DLLs
 
-; int __stdcall QGGame_v200_NewQGEffect(double, double, double, double, int)
-QGGame_v200_NewQGEffect proc near       ; DATA XREF: .rdata:0050D918↓o
+; int __stdcall QGGame_NewQGEffect(double, double, double, double, int)
+QGGame_NewQGEffect proc near            ; DATA XREF: .rdata:0050D918↓o
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -198102,10 +198112,10 @@ arg_20          = dword ptr  24h
                 jmp     short loc_47EE74
 ; ---------------------------------------------------------------------------
 
-loc_47EE72:                             ; CODE XREF: QGGame_v200_NewQGEffect+3A↑j
+loc_47EE72:                             ; CODE XREF: QGGame_NewQGEffect+3A↑j
                 xor     eax, eax
 
-loc_47EE74:                             ; CODE XREF: QGGame_v200_NewQGEffect+70↑j
+loc_47EE74:                             ; CODE XREF: QGGame_NewQGEffect+70↑j
                 mov     ecx, [esi+70h]
                 add     ecx, 10h
                 mov     edx, [ecx+8]
@@ -198118,11 +198128,11 @@ loc_47EE74:                             ; CODE XREF: QGGame_v200_NewQGEffect+70�
                 jmp     short loc_47EE95
 ; ---------------------------------------------------------------------------
 
-loc_47EE8F:                             ; CODE XREF: QGGame_v200_NewQGEffect+7F↑j
+loc_47EE8F:                             ; CODE XREF: QGGame_NewQGEffect+7F↑j
                 mov     [ecx+8], eax
                 mov     [ecx+4], eax
 
-loc_47EE95:                             ; CODE XREF: QGGame_v200_NewQGEffect+8D↑j
+loc_47EE95:                             ; CODE XREF: QGGame_NewQGEffect+8D↑j
                 mov     [eax+0Ch], ecx
                 mov     ecx, [esp+14h+var_C]
                 mov     large fs:0, ecx
@@ -198130,7 +198140,7 @@ loc_47EE95:                             ; CODE XREF: QGGame_v200_NewQGEffect+8D�
                 add     esp, 10h
                 retn    24h ; '$'
 ; } // starts at 47EE00
-QGGame_v200_NewQGEffect endp
+QGGame_NewQGEffect endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -235750,8 +235760,8 @@ sub_496330      endp
 
 ; Post(objectId, cmd, size, data*) on g_net: allocates a network message {short room(g_app+0xBC)->+8; short obj; short cmd; short len; data[]} and sends it to the other players (Sierra Network multiplayer)
 
-QGNet_Post      proc near               ; CODE XREF: sub_420730+31↑p
-                                        ; sub_420770+1B↑p ...
+QGNet_Post      proc near               ; CODE XREF: QGCharacter_Set_cmd06+31↑p
+                                        ; QGCharacter_Set_cmd02+1B↑p ...
 
 arg_0           = word ptr  4
 arg_4           = word ptr  8
@@ -284626,9 +284636,9 @@ sub_4B7A50      endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; QGScript slot +0x0A8: typed helper, adds an atom of step type 0x12 (see docs/script_step_types.tsv)
+; QGScript slot +0x0A8: adds a step of type 0x12 (target Set_cmd06(p50))
 
-QGScript_Add_12 proc near               ; DATA XREF: .rdata:00508FE8↓o
+QGScript_CharSetCmd06 proc near         ; DATA XREF: .rdata:00508FE8↓o
                                         ; .rdata:0050DC98↓o ...
 
 arg_0           = dword ptr  4
@@ -284651,16 +284661,16 @@ arg_C           = dword ptr  10h
                 push    edx
                 call    dword ptr [eax+3Ch]
                 retn    10h
-QGScript_Add_12 endp
+QGScript_CharSetCmd06 endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
-; QGScript slot +0x0AC: typed helper, adds an atom of step type 0x13 (see docs/script_step_types.tsv)
+; QGScript slot +0x0AC: adds a step of type 0x13 (target Set_cmd11(p50))
 
-QGScript_Add_13 proc near               ; DATA XREF: .rdata:00508FEC↓o
+QGScript_CharSetCmd11 proc near         ; DATA XREF: .rdata:00508FEC↓o
                                         ; .rdata:0050DC9C↓o ...
 
 arg_0           = dword ptr  4
@@ -284683,7 +284693,7 @@ arg_C           = dword ptr  10h
                 push    edx
                 call    dword ptr [eax+3Ch]
                 retn    10h
-QGScript_Add_13 endp
+QGScript_CharSetCmd11 endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -285924,7 +285934,7 @@ QGScript_Add_27 endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; QGScript slot +0x0F4: adds a step of type 0x28: game->Say (QGGame slot +0x134) with the atom's parameters, then waits (0xB0000000)
+; QGScript slot +0x0F4: adds a step of type 0x28: QGGame_Say(tree=p48, noun=p50>>24, verb=(p50>>12)&0x3FF, cond=p50&0x3FF, onDone=QGScript_StepDone, ctx=atom, text=p58, p68, p70), then waits (0xB0000000)
 
 QGScript_Say    proc near               ; DATA XREF: .rdata:00509034↓o
                                         ; .rdata:0050DCE4↓o ...
@@ -288020,9 +288030,9 @@ QGScript_Add_22_4B8FD0 endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; QGScript slot +0x1A4: typed helper, adds an atom of step type 0x16 (see docs/script_step_types.tsv)
+; QGScript slot +0x1A4: adds a step of type 0x16 (set follow target) (?)
 
-QGScript_Add_16 proc near               ; DATA XREF: .rdata:005090E4↓o
+QGScript_CharFollow proc near           ; DATA XREF: .rdata:005090E4↓o
                                         ; .rdata:0050DD94↓o ...
 
 arg_0           = dword ptr  4
@@ -288045,16 +288055,16 @@ arg_C           = dword ptr  10h
                 push    edx
                 call    dword ptr [eax+3Ch]
                 retn    10h
-QGScript_Add_16 endp
+QGScript_CharFollow endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
-; QGScript slot +0x1A8: typed helper, adds an atom of step type 0x17 (see docs/script_step_types.tsv)
+; QGScript slot +0x1A8: adds a step of type 0x17 (clear follow) (?)
 
-QGScript_Add_17 proc near               ; DATA XREF: .rdata:005090E8↓o
+QGScript_CharStopFollow proc near       ; DATA XREF: .rdata:005090E8↓o
                                         ; .rdata:0050DD98↓o ...
 
 arg_0           = dword ptr  4
@@ -288075,7 +288085,7 @@ arg_8           = dword ptr  0Ch
                 push    edx
                 call    dword ptr [eax+3Ch]
                 retn    0Ch
-QGScript_Add_17 endp
+QGScript_CharStopFollow endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -289513,7 +289523,7 @@ loc_4B9976:                             ; CODE XREF: QGScriptAtom_Execute+4A↑j
                 mov     ecx, [esi+48h]
                 push    esi
                 add     ecx, 10h
-                push    offset sub_4BB630
+                push    offset QGScript_StepDone
                 mov     edx, [ecx]
                 call    dword ptr [edx+4]
                 mov     ebp, 0B0000000h
@@ -289566,7 +289576,7 @@ loc_4B9A03:                             ; CODE XREF: QGScriptAtom_Execute+4A↑j
                 mov     ecx, [esi+48h]  ; jumptable 004B995A case 39
                 push    esi
                 add     ecx, 1Ch
-                push    offset sub_4BB630
+                push    offset QGScript_StepDone
                 mov     eax, [ecx]
                 call    dword ptr [eax+4]
                 mov     eax, [esi+58h]
@@ -290224,7 +290234,7 @@ loc_4BA0B8:                             ; CODE XREF: QGScriptAtom_Execute+4A↑j
                 mov     ax, [esi+50h]
                 push    esi
                 and     eax, 3FFh
-                push    offset sub_4BB630
+                push    offset QGScript_StepDone
                 push    eax
                 mov     eax, ebx
                 mov     edx, [ecx]
@@ -290245,7 +290255,7 @@ loc_4BA101:                             ; CODE XREF: QGScriptAtom_Execute+4A↑j
                                         ; DATA XREF: .text:jpt_4B995A↓o
                 mov     eax, [esi+58h]  ; jumptable 004B995A case 41
                 push    esi
-                push    offset sub_4BB630
+                push    offset QGScript_StepDone
                 push    eax
                 mov     ax, [esi+68h]
                 mov     ecx, g_game
@@ -290310,7 +290320,7 @@ loc_4BA1AA:                             ; CODE XREF: QGScriptAtom_Execute+896↑
                 mov     edx, [edi+40h]
                 lea     ecx, [edi+40h]
                 push    esi
-                push    offset sub_4BB630
+                push    offset QGScript_StepDone
                 mov     byte ptr [esp+1C0h+var_4], 0
                 call    dword ptr [edx+4]
                 mov     eax, [esi+48h]
@@ -290338,7 +290348,7 @@ loc_4BA1F1:                             ; CODE XREF: QGScriptAtom_Execute+4A↑j
                 mov     eax, [eax]
                 test    eax, eax
                 jz      short loc_4BA21B
-                cmp     dword ptr [eax+18h], offset sub_4BB630
+                cmp     dword ptr [eax+18h], offset QGScript_StepDone
                 jnz     short loc_4BA21B
                 mov     ecx, [eax+18h]
                 add     eax, 10h
@@ -290396,7 +290406,7 @@ loc_4BA256:                             ; CODE XREF: QGScriptAtom_Execute+942↑
                 mov     eax, [edi+10h]
                 lea     ecx, [edi+10h]
                 push    esi
-                push    offset sub_4BB630
+                push    offset QGScript_StepDone
                 call    dword ptr [eax+4]
                 mov     ecx, edi
                 call    dword ptr [ebp+2Ch]
@@ -290476,7 +290486,7 @@ loc_4BA30B:                             ; CODE XREF: QGScriptAtom_Execute+4A↑j
                 call    dword ptr [edx+40h]
                 mov     ecx, [esi+58h]
                 push    esi
-                push    offset sub_4BB630
+                push    offset QGScript_StepDone
                 mov     eax, [ecx]
                 mov     edx, [eax+10h]
                 lea     ecx, [eax+10h]
@@ -290512,7 +290522,7 @@ loc_4BA384:                             ; CODE XREF: QGScriptAtom_Execute+4A↑j
                                         ; DATA XREF: .text:jpt_4B995A↓o
                 mov     eax, [esi+48h]  ; jumptable 004B995A case 52
                 push    esi
-                push    offset sub_4BB630
+                push    offset QGScript_StepDone
                 mov     edx, [eax+10h]
                 lea     ecx, [eax+10h]
                 call    dword ptr [edx+4]
@@ -290539,7 +290549,7 @@ loc_4BA3C2:                             ; CODE XREF: QGScriptAtom_Execute+A9F↑
                 mov     eax, [edi+10h]
                 lea     ecx, [edi+10h]
                 push    esi
-                push    offset sub_4BB630
+                push    offset QGScript_StepDone
                 call    dword ptr [eax+4]
                 mov     edx, [edi]
                 push    0
@@ -290602,7 +290612,7 @@ loc_4BA42F:                             ; CODE XREF: QGScriptAtom_Execute+ADC↑
                 mov     eax, [edi+10h]
                 lea     ecx, [edi+10h]
                 push    esi
-                push    offset sub_4BB630
+                push    offset QGScript_StepDone
                 call    dword ptr [eax+4]
                 mov     edx, [edi]
                 push    0
@@ -291020,7 +291030,7 @@ loc_4BA835:                             ; CODE XREF: QGScriptAtom_Execute+4A↑j
                 mov     edi, eax
                 mov     eax, [edi+40h]
                 push    esi
-                push    offset sub_4BB630
+                push    offset QGScript_StepDone
                 lea     ecx, [edi+40h]
                 call    dword ptr [eax+4]
                 mov     eax, [esi+70h]
@@ -291404,7 +291414,7 @@ loc_4BAC02:                             ; CODE XREF: QGScriptAtom_Execute+4A↑j
                                         ; DATA XREF: .text:jpt_4B995A↓o
                 mov     eax, [esi+48h]  ; jumptable 004B995A case 26
                 mov     [eax+31Ch], esi
-                mov     dword ptr [eax+318h], offset sub_4BB630
+                mov     dword ptr [eax+318h], offset QGScript_StepDone
                 mov     ecx, [esi+50h]
                 push    ecx
                 lea     ecx, [esp+1BCh+var_34]
@@ -291765,7 +291775,7 @@ loc_4BB023:                             ; CODE XREF: QGScriptAtom_Execute+4A↑j
                 mov     dword ptr [esp+1B8h+var_158+4], edx
                 mov     [esp+1B8h+var_150], edx
                 mov     [eax+31Ch], esi
-                mov     dword ptr [eax+318h], offset sub_4BB630
+                mov     dword ptr [eax+318h], offset QGScript_StepDone
                 mov     ecx, [esi+48h]
                 push    edx
                 lea     edx, [esp+1BCh+var_15C]
@@ -292311,8 +292321,9 @@ jpt_4BB457      dd offset loc_4BB45E    ; DATA XREF: sub_4BB440+17↑r
 
 ; =============== S U B R O U T I N E =======================================
 
+; completion callback passed to async game calls (Say etc.): callback(arg0, atom) calls atom->vtbl[+8](0x80000000) i.e. marks the step done; types 0x27/0x2B/0x2C get extra handling
 
-sub_4BB630      proc near               ; DATA XREF: QGScriptAtom_Execute+72↑o
+QGScript_StepDone proc near             ; DATA XREF: QGScriptAtom_Execute+72↑o
                                         ; QGScriptAtom_Execute+FA↑o ...
 
 arg_0           = dword ptr  4
@@ -292334,15 +292345,15 @@ arg_4           = dword ptr  8
                 cmp     eax, 2Ch ; ','
                 jnz     short loc_4BB663
 
-loc_4BB658:                             ; CODE XREF: sub_4BB630+1C↑j
-                                        ; sub_4BB630+21↑j
+loc_4BB658:                             ; CODE XREF: QGScript_StepDone+1C↑j
+                                        ; QGScript_StepDone+21↑j
                 mov     edx, [edi]
                 push    0
                 push    0
                 mov     ecx, edi
                 call    dword ptr [edx+4]
 
-loc_4BB663:                             ; CODE XREF: sub_4BB630+26↑j
+loc_4BB663:                             ; CODE XREF: QGScript_StepDone+26↑j
                 cmp     dword ptr [esi+3Ch], 2Bh ; '+'
                 jnz     short loc_4BB689
                 mov     eax, [esi+70h]
@@ -292355,14 +292366,14 @@ loc_4BB663:                             ; CODE XREF: sub_4BB630+26↑j
                 mov     ecx, edi
                 call    dword ptr [eax]
 
-loc_4BB67C:                             ; CODE XREF: sub_4BB630+42↑j
+loc_4BB67C:                             ; CODE XREF: QGScript_StepDone+42↑j
                 mov     eax, [esi+58h]
                 test    eax, eax
                 jz      short loc_4BB689
                 mov     dword ptr [eax], 0
 
-loc_4BB689:                             ; CODE XREF: sub_4BB630+37↑j
-                                        ; sub_4BB630+3E↑j ...
+loc_4BB689:                             ; CODE XREF: QGScript_StepDone+37↑j
+                                        ; QGScript_StepDone+3E↑j ...
                 mov     eax, [esi+58h]
                 test    eax, eax
                 jz      short loc_4BB6A6
@@ -292372,17 +292383,17 @@ loc_4BB689:                             ; CODE XREF: sub_4BB630+37↑j
                 cmp     esi, 28h ; '('
                 jnz     short loc_4BB6A6
 
-loc_4BB69D:                             ; CODE XREF: sub_4BB630+66↑j
+loc_4BB69D:                             ; CODE XREF: QGScript_StepDone+66↑j
                 push    eax
                 call    operator_delete ; Frees ptr-0x20 via Heap_Free
                 add     esp, 4
 
-loc_4BB6A6:                             ; CODE XREF: sub_4BB630+5E↑j
-                                        ; sub_4BB630+6B↑j
+loc_4BB6A6:                             ; CODE XREF: QGScript_StepDone+5E↑j
+                                        ; QGScript_StepDone+6B↑j
                 pop     edi
                 pop     esi
                 retn
-sub_4BB630      endp
+QGScript_StepDone endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -292391,7 +292402,7 @@ sub_4BB630      endp
 
 
 sub_4BB6B0      proc near               ; DATA XREF: .rdata:0050F0D0↓o
-                mov     eax, offset sub_4BB630
+                mov     eax, offset QGScript_StepDone
                 retn
 sub_4BB6B0      endp
 
@@ -412192,7 +412203,7 @@ SEH_47ED80:                             ; DATA XREF: QGGame_v1FC_NewQGEffect+2�
 ; END OF FUNCTION CHUNK FOR QGGame_v1FC_NewQGEffect
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR QGGame_v200_NewQGEffect
+; START OF FUNCTION CHUNK FOR QGGame_NewQGEffect
 
 unknown_libname_136:                    ; DATA XREF: .rdata:stru_51AA30↓o
 ; __unwind { // SEH_47EE00              ; Microsoft VisualC 2-14/net runtime
@@ -412203,11 +412214,11 @@ unknown_libname_136:                    ; DATA XREF: .rdata:stru_51AA30↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_47EE00:                             ; DATA XREF: QGGame_v200_NewQGEffect+2↑o
+SEH_47EE00:                             ; DATA XREF: QGGame_NewQGEffect+2↑o
                 mov     eax, offset stru_51AA10
                 jmp     ___CxxFrameHandler
 ; } // starts at 4FF0C0
-; END OF FUNCTION CHUNK FOR QGGame_v200_NewQGEffect
+; END OF FUNCTION CHUNK FOR QGGame_NewQGEffect
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR QGGame_v204_Impl
@@ -430334,15 +430345,15 @@ off_508890      dd offset loc_4202E0    ; DATA XREF: sub_420230+70↑o
                 dd offset sub_4CBA10
                 dd offset sub_424E90
                 dd offset sub_4225D0
-                dd offset sub_420730
+                dd offset QGCharacter_Set_cmd06
                 dd offset nullsub_1
-                dd offset sub_420770
-                dd offset sub_4207A0
-                dd offset sub_4207E0
-                dd offset sub_420820
-                dd offset sub_420850
-                dd offset sub_420890
-                dd offset sub_4208D0
+                dd offset QGCharacter_Set_cmd02
+                dd offset QGCharacter_Set_cmd00
+                dd offset QGCharacter_Set_cmd01
+                dd offset QGCharacter_Set_cmd03
+                dd offset QGCharacter_Set_cmd04
+                dd offset QGCharacter_Set_cmd08
+                dd offset QGCharacter_Set_cmd07
                 dd offset sub_420930
 off_50899C      dd offset loc_42CA20    ; DATA XREF: sub_420230+49↑o
                                         ; sub_420300+50↑o ...
@@ -430411,15 +430422,15 @@ off_5089B0      dd offset loc_42EBF0    ; DATA XREF: sub_4256E0+68↑o
                 dd offset sub_42CAB0
                 dd offset sub_424E90
                 dd offset sub_4225D0
-                dd offset sub_420730
-                dd offset sub_426080
-                dd offset sub_420770
-                dd offset sub_4207A0
-                dd offset sub_4207E0
-                dd offset sub_420820
-                dd offset sub_420850
-                dd offset sub_420890
-                dd offset sub_4208D0
+                dd offset QGCharacter_Set_cmd06
+                dd offset QGCharacter_Set_cmd11
+                dd offset QGCharacter_Set_cmd02
+                dd offset QGCharacter_Set_cmd00
+                dd offset QGCharacter_Set_cmd01
+                dd offset QGCharacter_Set_cmd03
+                dd offset QGCharacter_Set_cmd04
+                dd offset QGCharacter_Set_cmd08
+                dd offset QGCharacter_Set_cmd07
                 dd offset sub_420930
                 align 10h
 off_508AC0      dd offset loc_425780    ; DATA XREF: sub_4256E0+62↑o
@@ -430518,15 +430529,15 @@ off_508B48      dd offset loc_42EBD0    ; DATA XREF: QGCharacter_ctor_id+37↑o
                 dd offset sub_42CAB0
                 dd offset sub_424E90
                 dd offset sub_4225D0
-                dd offset sub_420730
-                dd offset sub_426080
-                dd offset sub_420770
-                dd offset sub_4207A0
-                dd offset sub_4207E0
-                dd offset sub_420820
-                dd offset sub_420850
-                dd offset sub_420890
-                dd offset sub_4208D0
+                dd offset QGCharacter_Set_cmd06
+                dd offset QGCharacter_Set_cmd11
+                dd offset QGCharacter_Set_cmd02
+                dd offset QGCharacter_Set_cmd00
+                dd offset QGCharacter_Set_cmd01
+                dd offset QGCharacter_Set_cmd03
+                dd offset QGCharacter_Set_cmd04
+                dd offset QGCharacter_Set_cmd08
+                dd offset QGCharacter_Set_cmd07
                 dd offset sub_420930
                 align 8
 QGCharacter_vtbl dd offset sub_42DFA0   ; DATA XREF: QGCharacter_ctor_id+31↑o
@@ -430623,15 +430634,15 @@ off_508CD8      dd offset loc_42EBB0    ; DATA XREF: sub_42E8A0+38↑o
                 dd offset sub_42CAB0
                 dd offset sub_424E90
                 dd offset sub_4225D0
-                dd offset sub_420730
-                dd offset sub_426080
-                dd offset sub_420770
-                dd offset sub_4207A0
-                dd offset sub_4207E0
-                dd offset sub_420820
-                dd offset sub_420850
-                dd offset sub_420890
-                dd offset sub_4208D0
+                dd offset QGCharacter_Set_cmd06
+                dd offset QGCharacter_Set_cmd11
+                dd offset QGCharacter_Set_cmd02
+                dd offset QGCharacter_Set_cmd00
+                dd offset QGCharacter_Set_cmd01
+                dd offset QGCharacter_Set_cmd03
+                dd offset QGCharacter_Set_cmd04
+                dd offset QGCharacter_Set_cmd08
+                dd offset QGCharacter_Set_cmd07
                 dd offset sub_420930
                 align 8
 off_508DE8      dd offset loc_42E920    ; DATA XREF: sub_42E8A0+32↑o
@@ -430736,8 +430747,8 @@ off_508F40      dd offset loc_432400    ; DATA XREF: sub_432360+3B↑o
                 dd offset sub_4B7A50
                 dd offset QGScript_Add_11
                 dd offset sub_4B7960
-                dd offset QGScript_Add_12
-                dd offset QGScript_Add_13
+                dd offset QGScript_CharSetCmd06
+                dd offset QGScript_CharSetCmd11
                 dd offset QGScript_AddAtomString
                 dd offset QGScript_Add_14
                 dd offset QGScript_Add_14_4B7AE0
@@ -430799,8 +430810,8 @@ off_508F40      dd offset loc_432400    ; DATA XREF: sub_432360+3B↑o
                 dd offset QGScript_DeleteObject_c
                 dd offset QGScript_Add_22
                 dd offset QGScript_Add_22_4B8FD0
-                dd offset QGScript_Add_16
-                dd offset QGScript_Add_17
+                dd offset QGScript_CharFollow
+                dd offset QGScript_CharStopFollow
                 dd offset QGScript_Add_4F
                 dd offset QGScript_Add_50
                 dd offset QGScript_NewEffect_a
@@ -432902,7 +432913,7 @@ QGGame_vtbl     dd offset QGGame_WorldLookup
                 dd offset QGGame_v1F4_NewQGPage
                 dd offset QGGame_v1F8_NewQGScript
                 dd offset QGGame_v1FC_NewQGEffect
-                dd offset QGGame_v200_NewQGEffect
+                dd offset QGGame_NewQGEffect
                 dd offset QGGame_v204_Impl
                 dd offset QGGame_v208_NewQGEffect
                 dd offset QGGame_v20C_NewQGEffect
@@ -433133,8 +433144,8 @@ off_50DBF0      dd offset loc_4840F0    ; DATA XREF: sub_484050+36↑o
                 dd offset sub_4B7A50
                 dd offset QGScript_Add_11
                 dd offset sub_4B7960
-                dd offset QGScript_Add_12
-                dd offset QGScript_Add_13
+                dd offset QGScript_CharSetCmd06
+                dd offset QGScript_CharSetCmd11
                 dd offset QGScript_AddAtomString
                 dd offset QGScript_Add_14
                 dd offset QGScript_Add_14_4B7AE0
@@ -433196,8 +433207,8 @@ off_50DBF0      dd offset loc_4840F0    ; DATA XREF: sub_484050+36↑o
                 dd offset QGScript_DeleteObject_c
                 dd offset QGScript_Add_22
                 dd offset QGScript_Add_22_4B8FD0
-                dd offset QGScript_Add_16
-                dd offset QGScript_Add_17
+                dd offset QGScript_CharFollow
+                dd offset QGScript_CharStopFollow
                 dd offset QGScript_Add_4F
                 dd offset QGScript_Add_50
                 dd offset QGScript_NewEffect_a
@@ -433808,15 +433819,15 @@ off_50E8A8      dd offset loc_4B08E0    ; DATA XREF: sub_4AB280+51↑o
                 dd offset sub_4CBA10
                 dd offset sub_424E90
                 dd offset sub_4225D0
-                dd offset sub_420730
+                dd offset QGCharacter_Set_cmd06
                 dd offset nullsub_1
-                dd offset sub_420770
-                dd offset sub_4207A0
-                dd offset sub_4207E0
-                dd offset sub_420820
-                dd offset sub_420850
-                dd offset sub_420890
-                dd offset sub_4208D0
+                dd offset QGCharacter_Set_cmd02
+                dd offset QGCharacter_Set_cmd00
+                dd offset QGCharacter_Set_cmd01
+                dd offset QGCharacter_Set_cmd03
+                dd offset QGCharacter_Set_cmd04
+                dd offset QGCharacter_Set_cmd08
+                dd offset QGCharacter_Set_cmd07
                 dd offset sub_420930
                 align 8
 off_50E9B8      dd offset loc_4B0900    ; DATA XREF: sub_4AB280+21↑o
@@ -433887,15 +433898,15 @@ QGPlayer_sub_vtbl dd offset sub_4B08C0  ; DATA XREF: QGPlayer_ctor+4C↑o
                 dd offset QGPlayer_GetHeroChar
                 dd offset sub_424E90
                 dd offset sub_4225D0
-                dd offset sub_420730
+                dd offset QGCharacter_Set_cmd06
                 dd offset nullsub_1
-                dd offset sub_420770
-                dd offset sub_4207A0
-                dd offset sub_4207E0
-                dd offset sub_420820
-                dd offset sub_420850
-                dd offset sub_420890
-                dd offset sub_4208D0
+                dd offset QGCharacter_Set_cmd02
+                dd offset QGCharacter_Set_cmd00
+                dd offset QGCharacter_Set_cmd01
+                dd offset QGCharacter_Set_cmd03
+                dd offset QGCharacter_Set_cmd04
+                dd offset QGCharacter_Set_cmd08
+                dd offset QGCharacter_Set_cmd07
                 dd offset sub_420930
                 align 10h
 QGPlayer_vtbl   dd offset loc_4AFAF0    ; DATA XREF: QGPlayer_ctor+46↑o
@@ -433966,15 +433977,15 @@ off_50EAF8      dd offset loc_4B08A0    ; DATA XREF: sub_4B07A0+19↑o
                 dd offset sub_4CBA10
                 dd offset sub_424E90
                 dd offset sub_4225D0
-                dd offset sub_420730
+                dd offset QGCharacter_Set_cmd06
                 dd offset nullsub_1
-                dd offset sub_420770
-                dd offset sub_4207A0
-                dd offset sub_4207E0
-                dd offset sub_420820
-                dd offset sub_420850
-                dd offset sub_420890
-                dd offset sub_4208D0
+                dd offset QGCharacter_Set_cmd02
+                dd offset QGCharacter_Set_cmd00
+                dd offset QGCharacter_Set_cmd01
+                dd offset QGCharacter_Set_cmd03
+                dd offset QGCharacter_Set_cmd04
+                dd offset QGCharacter_Set_cmd08
+                dd offset QGCharacter_Set_cmd07
                 dd offset sub_420930
                 align 8
 off_50EC08      dd offset loc_4B07F0    ; DATA XREF: sub_4B07A0+13↑o
@@ -434309,8 +434320,8 @@ QGScript_vtbl   dd offset QGScript_dtor ; DATA XREF: QGScript_ctor+48↑o
                 dd offset sub_4B7A50
                 dd offset QGScript_Add_11
                 dd offset sub_4B7960
-                dd offset QGScript_Add_12
-                dd offset QGScript_Add_13
+                dd offset QGScript_CharSetCmd06
+                dd offset QGScript_CharSetCmd11
                 dd offset QGScript_AddAtomString
                 dd offset QGScript_Add_14
                 dd offset QGScript_Add_14_4B7AE0
@@ -434372,8 +434383,8 @@ QGScript_vtbl   dd offset QGScript_dtor ; DATA XREF: QGScript_ctor+48↑o
                 dd offset QGScript_DeleteObject_c
                 dd offset QGScript_Add_22
                 dd offset QGScript_Add_22_4B8FD0
-                dd offset QGScript_Add_16
-                dd offset QGScript_Add_17
+                dd offset QGScript_CharFollow
+                dd offset QGScript_CharStopFollow
                 dd offset QGScript_Add_4F
                 dd offset QGScript_Add_50
                 dd offset QGScript_NewEffect_a
@@ -440259,7 +440270,7 @@ stru_51AA08     UnwindMapEntry <-1, offset unknown_libname_135>
                                         ; DATA XREF: .rdata:stru_51A9E8↑o
                                         ; Microsoft VisualC 2-14/net runtime
 stru_51AA10     FuncInfoV1 <19930520h, 1, offset stru_51AA30, 0, 0, 0, 0>
-                                        ; DATA XREF: QGGame_v200_NewQGEffect:SEH_47EE00↑o
+                                        ; DATA XREF: QGGame_NewQGEffect:SEH_47EE00↑o
                 align 10h
 stru_51AA30     UnwindMapEntry <-1, offset unknown_libname_136>
                                         ; DATA XREF: .rdata:stru_51AA10↑o

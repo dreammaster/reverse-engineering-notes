@@ -138,7 +138,7 @@ enum QGGameSlot {
 	QGGAME_VF_1F4_NewQGPage = 0x1F4,  /* args=3 target=0x0047ED10 heap=QGPage */
 	QGGAME_VF_1F8_NewQGScript = 0x1F8,  /* args=3 target=0x0047EC00 heap=QGScript/QGPage */
 	QGGAME_VF_1FC_NewQGEffect = 0x1FC,  /* args=1 target=0x0047ED80 heap=QGEffect */
-	QGGAME_VF_200_NewQGEffect = 0x200,  /* args=9 target=0x0047EE00 heap=QGEffect */
+	QGGAME_VF_NewQGEffect = 0x200,  /* args=9 target=0x0047EE00 heap=QGEffect */
 	QGGAME_VF_204_Impl = 0x204,  /* args=6 target=0x0047EEB0 */
 	QGGAME_VF_208_NewQGEffect = 0x208,  /* args=10 target=0x0047EF40 heap=QGEffect */
 	QGGAME_VF_20C_NewQGEffect = 0x20C,  /* args=4 target=0x0047F000 heap=QGEffect */

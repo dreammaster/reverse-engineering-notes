@@ -16,7 +16,7 @@ TYPES = {
     0x1C: ("CallTarget20_v08", "target->+0x20 object, vtbl slot +8"),
     0x1D: ("CallTarget20_v28", "target->+0x20 object, vtbl slot +0x28"),
     0x1E: ("CallTarget20_v28b", "target->+0x20 object, vtbl slot +0x28 (variant)"),
-    0x28: ("Say", "game->Say (QGGame slot +0x134) with the atom's parameters, then waits (0xB0000000)"),
+    0x28: ("Say", "QGGame_Say(tree=p48, noun=p50>>24, verb=(p50>>12)&0x3FF, cond=p50&0x3FF, onDone=QGScript_StepDone, ctx=atom, text=p58, p68, p70), then waits (0xB0000000)"),
     0x29: ("GameCall130", "game->vtbl[0x130] (QGGame_v130, 9 args, creates a QGScript) with the atom's parameters, then waits"),
     0x30: ("SoundMgrOp", "(?) g_soundMgr->sub_4C14D0(target)"),
     0x31: ("LockControls", "++QGPlayer(g_app+0x144)->+0x58C input lock counter"),
@@ -41,4 +41,8 @@ TYPES = {
     0x18: ("NewEffect_a", "game->NewQGEffect (+0x21C)"),
     0x24: ("NewEffect_b", "game->NewQGEffect (+0x220)"),
     0x35: ("EffectOnTarget", "(?) game->NewQGEffect variants (+0x228/+0x21C) attached to target"),
+    0x12: ("CharSetCmd06", "target(secondary)+0xE4 = QGCharacter_Set_cmd06(p50): net-posting character setter"),
+    0x13: ("CharSetCmd11", "target(secondary)+0xE8 = QGCharacter_Set_cmd11(p50): net-posting character setter"),
+    0x16: ("CharFollow", "target(secondary)+0xA0 = sub_429860(p50): sets/changes the character's follow target (field +0x528; 0 = the hero) (?)"),
+    0x17: ("CharStopFollow", "target(secondary)+0xA4 = sub_429AF0(): clears follow target/state (+0x528, +0x4A4) (?)"),
 }

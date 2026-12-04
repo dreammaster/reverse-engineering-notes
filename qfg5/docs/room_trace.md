@@ -66,3 +66,18 @@ Every `QGScript` step helper starts with `(when, delay, ...)`:
 * `NewQGEffect`/`NewObj` factories take many double arguments (pairs of dwords); their semantics (position, scale, speed) are not named yet.
 * Rooms still stopping early typically dereference a field of an actor/page/effect mock (`[obj+0x20]`, `[obj+0x2C]`, `[obj+0x54]`)
   that is expected to hold a sub-object; see `tools/trace_crash.py <Room>`.
+
+## Argument layouts decoded from the traces + disassembly
+
+* `QGGame_Say(tree, noun, verb, cond, onDone, ctx, text, p68, p70)` (slot +0x134, 9 args): the script step 0x28 stores
+  `p48 = tree`, `p50 = noun<<24 | verb<<12 | cond` (the `seq` of the message key is chosen by `QGMessageTree_NextIndex`),
+  `p58 = text` (optional 0x400 byte copy) and calls it with `onDone = QGScript_StepDone`, `ctx = atom`. `QGGame_Say` resets the
+  talk manager, keeps `onDone/ctx` in `QGGame+0x3C/+0x40` and `p68/p70` in `+0x4C/+0x50`, then `QGGame_SayImpl(tree, noun, verb, cond, text)`
+  finds the node and speaks it; `p68 != 0` selects the character-speech path (speaker's `+0x264` object) instead of the caption path (?).
+* `QGGame_NewQGEffect(graphicId, angle, d2, d3, d4)`: one int and four doubles (9 stack dwords). `graphicId` is a QGGraphic resource
+  id whose decimal digit `(id/100)%10` selects the layer in the current room; `angle` (0 or pi/2 in traces) feeds `cos/sin`
+  for the direction, so this is a directional scrolling/particle effect.
+* The character setters seen in traces (`QGCharacter_Set_cmd06/02/00/01/03/04/08/07/11`, plus the earlier 0A..1C) all post
+  `{room, obj, cmd, len, value}` through `QGNet_Post`; they sit in the *secondary* vtable (`+0x10`) of QGCharacter and QGPlayer, which is why
+  `mkObj()` builds a second table for them. Script step types 0x12/0x13 call `Set_cmd06/11` on their target.
+* `QGScript_AddStep` / `Time_ApplyJitter`: see above.
