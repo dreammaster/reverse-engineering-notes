@@ -83070,11 +83070,8 @@ Game_showEndingMessage endp ; sp-analysis failed
 
 
 sub_312DB       proc far                ; CODE XREF: sub_7005F:loc_70132↓P
-
-; FUNCTION CHUNK AT 01C2 SIZE 00000013 BYTES
-
                 call    near ptr rtlink_thunk
-                jmp     loc_81052
+                jmp     sub_81052
 sub_312DB       endp ; sp-analysis failed
 
 ; ---------------------------------------------------------------------------
@@ -282690,9 +282687,18 @@ seg164          ends
 seg165          segment byte public 'CODE' use16
                 assume cs:seg165
                 assume es:nothing, ss:nothing, ds:dseg, fs:nothing, gs:nothing
+
+; =============== S U B R O U T I N E =======================================
+
+; Attributes: bp-based frame
+
+sub_76870       proc far
+
+arg_0           = word ptr  6
+
                 push    bp
                 mov     bp, sp
-                push    word ptr [bp+6]
+                push    [bp+arg_0]
                 mov     ax, 22h ; '"'
                 push    ax
                 call    thunk_printObj
@@ -282707,7 +282713,13 @@ seg165          segment byte public 'CODE' use16
                 add     sp, 8
                 pop     bp
                 retf
-; ---------------------------------------------------------------------------
+sub_76870       endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_76896       proc far
                 mov     es, seg_D144E
                 assume es:dseg
                 cmp     es:byte_CD058, 0
@@ -282716,10 +282728,10 @@ seg165          segment byte public 'CODE' use16
                 jmp     short loc_768AA
 ; ---------------------------------------------------------------------------
 
-loc_768A7:                              ; CODE XREF: seg165:0030↑j
+loc_768A7:                              ; CODE XREF: sub_76896+A↑j
                 mov     ax, 4EFCh
 
-loc_768AA:                              ; CODE XREF: seg165:0035↑j
+loc_768AA:                              ; CODE XREF: sub_76896+F↑j
                 push    ds
                 push    ax
                 mov     ax, 7401h
@@ -282741,6 +282753,8 @@ loc_768AA:                              ; CODE XREF: seg165:0035↑j
                 call    Score_add
                 add     sp, 2
                 retf
+sub_76896       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -305581,6 +305595,11 @@ seg175          ends
 seg176          segment byte public 'CODE' use16
                 assume cs:seg176
                 assume es:nothing, ss:nothing, ds:dseg, fs:nothing, gs:nothing
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_80E90       proc far
                 call    _rand
                 cwd
                 mov     cx, 0Ch
@@ -305593,6 +305612,8 @@ seg176          segment byte public 'CODE' use16
                 mov     ax, es:[bx+0]
                 mov     dx, es:[bx+2]
                 retf
+sub_80E90       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -305824,7 +305845,7 @@ Logics_warnBeckerDamage endp
 
 ; Attributes: bp-based frame
 
-Logics_tallyBeckerJudgment proc far     ; CODE XREF: sub_312DB+4FD78↓p
+Logics_tallyBeckerJudgment proc far     ; CODE XREF: sub_81052+1↓p
                                         ; Logics_printBeckerJudgment+366↓P ...
 
 var_4           = word ptr -4
@@ -305868,10 +305889,11 @@ loc_8104B:                              ; CODE XREF: Logics_tallyBeckerJudgment+
                 retf
 Logics_tallyBeckerJudgment endp
 
-; ---------------------------------------------------------------------------
-; START OF FUNCTION CHUNK FOR sub_312DB
 
-loc_81052:                              ; CODE XREF: sub_312DB+3↑J
+; =============== S U B R O U T I N E =======================================
+
+
+sub_81052       proc far                ; CODE XREF: sub_312DB+3↑J
                 push    cs
                 call    near ptr Logics_tallyBeckerJudgment
                 or      ax, ax
@@ -305880,13 +305902,14 @@ loc_81052:                              ; CODE XREF: sub_312DB+3↑J
                 jmp     short loc_81062
 ; ---------------------------------------------------------------------------
 
-loc_8105F:                              ; CODE XREF: sub_312DB+4FD7D↑j
+loc_8105F:                              ; CODE XREF: sub_81052+6↑j
                 mov     ax, offset aStranger ; "stranger"
 
-loc_81062:                              ; CODE XREF: sub_312DB+4FD82↑j
+loc_81062:                              ; CODE XREF: sub_81052+B↑j
                 mov     dx, ds
                 retf
-; END OF FUNCTION CHUNK FOR sub_312DB
+sub_81052       endp
+
 ; ---------------------------------------------------------------------------
                 db 90h
                 db 0Bh dup(0), 80h, 0, 0F0h, 1, 80h, 0, 0F0h, 2, 80h, 0
@@ -384202,7 +384225,11 @@ locret_A3BC3:                           ; CODE XREF: sub_A3B95+2A↑j
                 retf
 sub_A3B95       endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_A3BC4       proc far
                 mov     es, seg_D1792
                 cmp     es:word_CBD8E, 214h
                 jnz     short loc_A3BE7
@@ -384217,12 +384244,18 @@ sub_A3B95       endp
                 jmp     short locret_A3BE9
 ; ---------------------------------------------------------------------------
 
-loc_A3BE7:                              ; CODE XREF: seg213:023F↑j
+loc_A3BE7:                              ; CODE XREF: sub_A3BC4+B↑j
                 sub     ax, ax
 
-locret_A3BE9:                           ; CODE XREF: seg213:0255↑j
+locret_A3BE9:                           ; CODE XREF: sub_A3BC4+21↑j
                 retf
-; ---------------------------------------------------------------------------
+sub_A3BC4       endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+
+sub_A3BEA       proc far
                 mov     es, seg_D1792
                 cmp     es:word_CBD8E, 214h
                 jnz     short locret_A3C0B
@@ -384235,8 +384268,10 @@ locret_A3BE9:                           ; CODE XREF: seg213:0255↑j
                 call    thunk_sub_5E0A0
                 add     sp, 6
 
-locret_A3C0B:                           ; CODE XREF: seg213:0265↑j
+locret_A3C0B:                           ; CODE XREF: sub_A3BEA+B↑j
                 retf
+sub_A3BEA       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -487575,7 +487610,7 @@ word_CD600      dw 0                    ; DATA XREF: Logics_printBeckerJudgment+
                 dd aParroo              ; "parroo"
 aUnknownThing   db 'unknown thing',0    ; DATA XREF: getThingName:loc_80F29↑o
 aFriend         db 'friend',0
-aStranger       db 'stranger',0         ; DATA XREF: sub_312DB:loc_8105F↑o
+aStranger       db 'stranger',0         ; DATA XREF: sub_81052:loc_8105F↑o
 aExplodeRs      db 'explode.rs',0
 aOpen_2         db 'open',0
 aClosed_0       db 'closed',0
@@ -495913,8 +495948,8 @@ seg_D144A       dw seg seg126           ; DATA XREF: sub_75EFE+B9↑r
                                         ; sub_75EFE+13D↑r ...
 seg_D144C       dw seg seg126           ; DATA XREF: sub_760F0:loc_76165↑r
                                         ; sub_760F0:loc_7619C↑r ...
-seg_D144E       dw seg dseg             ; DATA XREF: seg165:0026↑r
-seg_D1450       dw seg dseg             ; DATA XREF: seg165:005C↑r
+seg_D144E       dw seg dseg             ; DATA XREF: sub_76896↑r
+seg_D1450       dw seg dseg             ; DATA XREF: sub_76896+36↑r
 seg_D1452       dw seg seg126           ; DATA XREF: sub_76960:loc_769E9↑r
                                         ; sub_76A79:loc_76ABA↑r ...
 seg_D1454       dw seg seg126           ; DATA XREF: sub_76A79+61↑r
@@ -496052,7 +496087,7 @@ seg_D14EE       dw seg dseg             ; DATA XREF: sub_8014E+BC↑r
                                         ; sub_8014E+42C↑r
 seg_D14F0       dw seg dseg             ; DATA XREF: sub_8014E+455↑r
 seg_D14F2       dw seg seg126           ; DATA XREF: sub_30D27+4FD6C↑r
-seg_D14F4       dw seg seg102           ; DATA XREF: seg176:0011↑r
+seg_D14F4       dw seg seg102           ; DATA XREF: sub_80E90+11↑r
 seg_D14F6       dw seg dseg             ; DATA XREF: Logics_warnBeckerDamage+24↑r
 seg_D14F8       dw seg seg126           ; DATA XREF: sub_810A0:loc_810D6↑r
                                         ; sub_810A0:loc_81232↑r ...
@@ -496607,8 +496642,8 @@ seg_D178E       dw seg seg126           ; DATA XREF: sub_A3B7A↑r
                                         ; sub_A3B95↑r ...
 seg_D1790       dw seg dseg             ; DATA XREF: sub_A3B7A+8↑r
                                         ; sub_A3B95+8↑r ...
-seg_D1792       dw seg dseg             ; DATA XREF: seg213:0234↑r
-                                        ; seg213:025A↑r
+seg_D1792       dw seg dseg             ; DATA XREF: sub_A3BC4↑r
+                                        ; sub_A3BEA↑r
 seg_D1794       dw seg dseg             ; DATA XREF: sub_A3E55:loc_A3E6E↑r
                                         ; sub_A3E55:loc_A3E9A↑r
 seg_D1796       dw seg dseg             ; DATA XREF: sub_A3E55+BF↑r

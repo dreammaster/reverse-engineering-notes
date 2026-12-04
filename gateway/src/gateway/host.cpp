@@ -648,7 +648,6 @@ void installHost() {
 	registerHost("rtlink_check_filenames2", host_return_zero);
 	registerHost("rtlink_thunk", host_return_zero);
 	registerHost("sub_2AA24", host_return_zero);
-	registerHost("loc_4A55D_3", host_return_zero);
 	registerHost("rtlink_check_filenames", host_return_zero);
 	registerHost("Sound_setTimerRate", host_return_zero);
 	registerHost("sub_1CC58", host_return_zero);

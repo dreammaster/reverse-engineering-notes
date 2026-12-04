@@ -222,6 +222,29 @@ body_txt = collections.OrderedDict()
 for n, t in funcs.items():
     body_txt[n] = convert(n, t)
 
+# RTLink polymorphic slots: a far call into the overlay area means the routine at the same offset of the overlay that contains the call site (rtlink_slots.py)
+import rtlink_slots
+addr_name = {}
+for n_ in funcs:
+    m_ = re.match(r"^sub_([0-9A-F]+)$", n_)
+    ea_ = symbols[n_][0] if n_ in symbols else (int(m_.group(1), 16) if m_ else None)
+    if ea_ is not None:
+        addr_name[ea_] = n_
+slot_re = re.compile(r"\b(%s)\(" % "|".join(rtlink_slots.SLOTS))
+for n, t in list(body_txt.items()):
+    m_ =re.match(r"^sub_([0-9A-F]+)$", n)
+    site = symbols[n][0] if n in symbols else (int(m_.group(1), 16) if m_ else None)
+    if site is None or not slot_re.search(t):
+        continue
+    def slot_call(m, site=site, n=n):
+        target = rtlink_slots.resolve(site, m.group(1))
+        if target is None or target not in addr_name:
+            if target is not None:
+                print("slot call %s in %s: no function at %05X" % (m.group(1), n, target))
+            return m.group(0)
+        return "%s(" % RENAME.get(addr_name[target], addr_name[target])
+    body_txt[n] = slot_re.sub(slot_call, t)
+
 # ---------------------------------------------------------------------------------------------------------- what the code references
 alltext = NL.join(body_txt.values())
 used = set(re.findall(r"\b((?:byte|word|dword|unk|off|seg|stru|asc|flt|qword)_[0-9A-Fa-f]+|_[A-Za-z]\w*)\b", alltext))

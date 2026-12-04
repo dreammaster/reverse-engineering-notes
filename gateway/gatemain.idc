@@ -66631,6 +66631,8 @@ static Bytes_11(void) {
 	op_plain_offset	(x,	128,	0X75AE0);
 	make_array	(0X76868,	0X8);
 	create_insn	(0X76870);
+	create_insn	(x=0X76873);
+	op_stkvar	(x,	0);
 	create_insn	(x=0X7687F);
 	op_hex		(x,	1);
 	create_insn	(x=0X76891);
@@ -123388,7 +123390,7 @@ static Functions_2(void) {
 	add_func    (0X312D1,0X312D9);
 	set_func_flags(0X312D1,0x1403);
 	add_func    (0X312DB,0X312E3);
-	set_func_flags(0X312DB,0x5402);
+	set_func_flags(0X312DB,0x5002);
 	set_frame_size(0X312DB, 0, 0, 0);
 	add_func    (0X312E5,0X312ED);
 	set_func_flags(0X312E5,0x5402);
@@ -125010,6 +125012,12 @@ static Functions_2(void) {
 	add_func    (0X767F6,0X76827);
 	set_func_flags(0X767F6,0x5412);
 	set_frame_size(0X767F6, 0, 2, 0);
+	add_func    (0X76870,0X76896);
+	set_func_flags(0X76870,0x5412);
+	set_frame_size(0X76870, 0, 2, 0);
+	add_func    (0X76896,0X768E3);
+	set_func_flags(0X76896,0x5402);
+	set_frame_size(0X76896, 0, 0, 0);
 	add_func    (0X768E3,0X76926);
 	set_func_flags(0X768E3,0x5412);
 	set_frame_size(0X768E3, 0X4, 2, 0);
@@ -125481,6 +125489,9 @@ static Functions_2(void) {
 	add_func    (0X809E1,0X80A62);
 	set_func_flags(0X809E1,0x5402);
 	set_frame_size(0X809E1, 0, 0, 0);
+	add_func    (0X80E90,0X80EB0);
+	set_func_flags(0X80E90,0x5402);
+	set_frame_size(0X80E90, 0, 0, 0);
 	add_func    (0X80EB0,0X80F32);
 	set_func_flags(0X80EB0,0x5412);
 	set_frame_size(0X80EB0, 0X2, 2, 0);
@@ -125496,6 +125507,9 @@ static Functions_2(void) {
 	add_func    (0X81010,0X81052);
 	set_func_flags(0X81010,0x5412);
 	set_frame_size(0X81010, 0X4, 2, 0);
+	add_func    (0X81052,0X81065);
+	set_func_flags(0X81052,0x5402);
+	set_frame_size(0X81052, 0, 0, 0);
 	add_func    (0X810A0,0X812AB);
 	set_func_flags(0X810A0,0x5412);
 	set_frame_size(0X810A0, 0, 2, 0);
@@ -126413,6 +126427,10 @@ static Functions_2(void) {
 	add_func    (0X953E9,0X95402);
 	set_func_flags(0X953E9,0x5412);
 	set_frame_size(0X953E9, 0, 2, 0);
+}
+
+static Functions_3(void) {
+
 	add_func    (0X95402,0X95446);
 	set_func_flags(0X95402,0x5402);
 	set_frame_size(0X95402, 0, 0, 0);
@@ -126425,10 +126443,6 @@ static Functions_2(void) {
 	add_func    (0X957DC,0X95972);
 	set_func_flags(0X957DC,0x5412);
 	set_frame_size(0X957DC, 0, 2, 0);
-}
-
-static Functions_3(void) {
-
 	add_func    (0X95A10,0X95A30);
 	set_func_flags(0X95A10,0x5402);
 	set_frame_size(0X95A10, 0, 0, 0);
@@ -127028,6 +127042,12 @@ static Functions_3(void) {
 	add_func    (0XA3B95,0XA3BC4);
 	set_func_flags(0XA3B95,0x5402);
 	set_frame_size(0XA3B95, 0, 0, 0);
+	add_func    (0XA3BC4,0XA3BEA);
+	set_func_flags(0XA3BC4,0x5402);
+	set_frame_size(0XA3BC4, 0, 0, 0);
+	add_func    (0XA3BEA,0XA3C0C);
+	set_func_flags(0XA3BEA,0x5402);
+	set_frame_size(0XA3BEA, 0, 0, 0);
 	add_func    (0XA3C0C,0XA3D98);
 	set_func_flags(0XA3C0C,0x5412);
 	set_frame_size(0XA3C0C, 0X10, 2, 0);
@@ -128855,7 +128875,6 @@ static Functions_3(void) {
 	append_func_tail(0X31105,0X77BF8,0X77D79);
 	append_func_tail(0X30D27,0X80A62,0X80AF8);
 	append_func_tail(0X30D1D,0X80AF8,0X80B9C);
-	append_func_tail(0X312DB,0X81052,0X81065);
 	append_func_tail(0X313AD,0X84E92,0X84ED6);
 	append_func_tail(0X313B7,0X85931,0X859CB);
 	append_func_tail(0X312E5,0X859CB,0X859E7);

@@ -39,7 +39,10 @@ for seg_ea in idautils.Segments():
 
 # entry points the generated program was seen to call indirectly although they are no function (found by running it); bytes there are not even code items yet
 EXTRA_ENDS = {0x69E59: 0x69F13}      # explicit end of entry points IDA cannot size by itself
-EXTRA_ENTRIES = [0x6A671, 0x6A33F, 0x69F33, 0x69F13, 0x69F23, 0x69E59]
+EXTRA_ENTRIES = [0x6A671, 0x6A33F, 0x69F33, 0x69F13, 0x69F23, 0x69E59,
+                 # targets of the RTLink "polymorphic slot" far calls (offsets 0, 0x26, 0x1C2, 0x234, 0x25A of the overlay area), resolved per call site by
+                 # reversing/gen_cpp.py (see rtlink_slots.py): code of the base segment of the overlay that was loaded when the call was made
+                 0x76870, 0x76896, 0x80E90, 0x81052, 0xA3BC4, 0xA3BEA]
 # function pointer tables of the engine: every target must be a function (the generated code reaches them through indirect calls)
 def add_table(base, stride, count, what):
     for i in range(count):
