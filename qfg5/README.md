@@ -4,7 +4,7 @@ Goal: a standalone C++ codebase that can run the 1998 Sierra game, to become the
 The code in `src/` is C++ (currently written in a plain C-like style)
 (ScummVM style: C++11, no exceptions or RTTI in the final engine).
 QfG5 is a native Win32/C++ engine (not SCI); see [docs/architecture.md](docs/architecture.md) and
-[docs/formats.md](docs/formats.md) and [docs/room_api.md](docs/room_api.md) (how the room DLLs talk to the engine)
+[docs/formats.md](docs/formats.md) and [docs/room_api.md](docs/room_api.md) (how the room DLLs talk to the engine) and [docs/classes.md](docs/classes.md) (the script, message-tree, sound and character classes)
 for what has been learned so far.
 
 ## Layout

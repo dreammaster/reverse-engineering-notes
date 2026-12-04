@@ -19551,7 +19551,10 @@ static Bytes_3(void) {
 	create_insn	(x=0X423D07);
 	op_hex		(x,	1);
 	make_array	(0X423D43,	0XD);
-	create_insn	(0X423D50);
+	create_insn	(x=0X423D50);
+	op_stkvar	(x,	1);
+	create_insn	(x=0X423D77);
+	op_stkvar	(x,	1);
 	make_array	(0X423D91,	0XF);
 	create_insn	(x=0X423DA0);
 	op_hex		(x,	1);
@@ -20718,6 +20721,7 @@ static Bytes_3(void) {
 	make_array	(0X425FE7,	0X9);
 	create_insn	(x=0X425FF0);
 	op_stkvar	(x,	1);
+	set_name	(0X425FF0,	"QGCharacter_Set_cmd0F");
 	create_insn	(x=0X425FF4);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X425FF8);
@@ -20725,6 +20729,7 @@ static Bytes_3(void) {
 	make_array	(0X426013,	0XD);
 	create_insn	(x=0X426020);
 	op_stkvar	(x,	1);
+	set_name	(0X426020,	"QGCharacter_Set_cmd0E");
 	create_insn	(x=0X426024);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X426028);
@@ -20732,6 +20737,7 @@ static Bytes_3(void) {
 	make_array	(0X426043,	0XD);
 	create_insn	(x=0X426050);
 	op_stkvar	(x,	1);
+	set_name	(0X426050,	"QGCharacter_Set_cmd0D");
 	create_insn	(x=0X42605F);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X426063);
@@ -20746,6 +20752,7 @@ static Bytes_3(void) {
 	make_array	(0X4260A3,	0XD);
 	create_insn	(x=0X4260B0);
 	op_stkvar	(x,	1);
+	set_name	(0X4260B0,	"QGCharacter_Set_cmd0C");
 	create_insn	(x=0X4260B4);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4260B8);
@@ -20755,6 +20762,7 @@ static Bytes_3(void) {
 	make_array	(0X4260D8,	0X8);
 	create_insn	(x=0X4260E0);
 	op_stkvar	(x,	1);
+	set_name	(0X4260E0,	"QGCharacter_Set_cmd14");
 	create_insn	(x=0X4260E4);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4260E8);
@@ -20762,6 +20770,7 @@ static Bytes_3(void) {
 	make_array	(0X426103,	0XD);
 	create_insn	(x=0X426110);
 	op_stkvar	(x,	1);
+	set_name	(0X426110,	"QGCharacter_Set_cmd13");
 	create_insn	(x=0X42611A);
 	op_hex		(x,	1);
 	create_insn	(x=0X426122);
@@ -20822,6 +20831,7 @@ static Bytes_3(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X426220);
 	op_stkvar	(x,	1);
+	set_name	(0X426220,	"QGCharacter_Set_cmd12");
 	create_insn	(x=0X42622C);
 	op_hex		(x,	1);
 	create_insn	(x=0X426231);
@@ -20843,6 +20853,7 @@ static Bytes_3(void) {
 	make_array	(0X42627D,	0X3);
 	create_insn	(x=0X426280);
 	op_stkvar	(x,	1);
+	set_name	(0X426280,	"QGCharacter_Set_cmd10");
 	create_insn	(x=0X426284);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X426288);
@@ -20858,6 +20869,7 @@ static Bytes_3(void) {
 	make_array	(0X4262B5,	0XB);
 	create_insn	(x=0X4262C0);
 	op_stkvar	(x,	1);
+	set_name	(0X4262C0,	"QGCharacter_Set_cmd1A");
 	create_insn	(x=0X4262CE);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4262DC);
@@ -20875,6 +20887,7 @@ static Bytes_3(void) {
 	make_array	(0X426334,	0XC);
 	create_insn	(x=0X426340);
 	op_stkvar	(x,	1);
+	set_name	(0X426340,	"QGCharacter_Set_cmd0A");
 	create_insn	(x=0X426344);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X426348);
@@ -24208,6 +24221,7 @@ static Bytes_3(void) {
 	make_array	(0X42DEBC,	0X26);
 	make_array	(0X42DEE2,	0XE);
 	create_insn	(0X42DEF0);
+	set_name	(0X42DEF0,	"QGCharacter_Set_cmd1C");
 	create_insn	(x=0X42DEFF);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X42DF03);
@@ -24246,11 +24260,13 @@ static Bytes_3(void) {
 	make_array	(0X42DF9B,	0X5);
 	create_insn	(0X42DFA0);
 	create_insn	(x=0X42DFA8);
+	op_stkvar	(x,	0);
 	op_hex		(x,	1);
 	create_insn	(x=0X42DFB5);
 	op_hex		(x,	1);
 	make_array	(0X42DFBE,	0X2);
 	create_insn	(0X42DFC0);
+	set_name	(0X42DFC0,	"QGCharacter_ctor");
 	create_insn	(x=0X42DFC2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -24484,6 +24500,15 @@ static Bytes_3(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X42E878);
 	op_stkvar	(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_4(void) {
+        auto x;
+#define id x
+
 	create_insn	(0X42E88B);
 	create_insn	(x=0X42E88D);
 	op_stkvar	(x,	1);
@@ -24527,15 +24552,6 @@ static Bytes_3(void) {
 	create_insn	(x=0X42E946);
 	op_plain_offset	(x,	1,	0);
 	op_plain_offset	(x,	129,	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_4(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X42E94D);
 	op_plain_offset	(x,	1,	0);
 	op_plain_offset	(x,	129,	0);
@@ -30601,6 +30617,15 @@ static Bytes_4(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X437B73);
 	op_stkvar	(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_5(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X437B77);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X437B87);
@@ -30642,15 +30667,6 @@ static Bytes_4(void) {
 	create_insn	(x=0X437C83);
 	op_plain_offset	(x,	1,	0);
 	op_plain_offset	(x,	129,	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_5(void) {
-        auto x;
-#define id x
-
 	make_array	(0X437CD5,	0XB);
 	create_insn	(0X437CE0);
 	create_insn	(x=0X437CE9);
@@ -36519,6 +36535,15 @@ static Bytes_5(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X44218A);
 	op_stkvar	(x,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_6(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X44219B);
 	op_hex		(x,	1);
 	create_insn	(x=0X44219E);
@@ -36559,15 +36584,6 @@ static Bytes_5(void) {
 	create_insn	(x=0X442252);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_6(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X44226B);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X44226F);
@@ -42429,6 +42445,15 @@ static Bytes_6(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X44B766);
 	op_stkvar	(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_7(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X44B775);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X44B78D);
@@ -42477,15 +42502,6 @@ static Bytes_6(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X44B7FC);
 	op_stkvar	(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_7(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X44B800);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X44B807);
@@ -48309,6 +48325,15 @@ static Bytes_7(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X454ED4);
 	op_stkvar	(x,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_8(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X454EDC);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X454EE4);
@@ -48357,15 +48382,6 @@ static Bytes_7(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X454FA8);
 	op_stkvar	(x,	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_8(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X454FBA);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X454FC1);
@@ -54167,6 +54183,7 @@ static Bytes_8(void) {
 	op_plain_offset	(x,	129,	0);
 	make_array	(0X45EBF5,	0XB);
 	create_insn	(0X45EC00);
+	set_name	(0X45EC00,	"G2Node_Unlink");
 	create_insn	(0X45EC50);
 	create_insn	(x=0X45EC56);
 	op_plain_offset	(x,	1,	0);
@@ -54177,6 +54194,15 @@ static Bytes_8(void) {
 	op_plain_offset	(x,	129,	0);
 	create_insn	(0X45EC90);
 	make_array	(0X45EC98,	0X8);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_9(void) {
+        auto x;
+#define id x
+
 	create_insn	(0X45ECA0);
 	make_array	(0X45ECA8,	0X8);
 	create_insn	(0X45ECB0);
@@ -54226,15 +54252,6 @@ static Bytes_8(void) {
 	op_hex		(x,	1);
 	make_array	(0X45EE15,	0XB);
 	create_insn	(0X45EE20);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_9(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X45EE29);
 	op_plain_offset	(x,	1,	0);
 	op_plain_offset	(x,	129,	0);
@@ -60277,6 +60294,15 @@ static Bytes_9(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X46890D);
 	op_stkvar	(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_10(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X468916);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X46891A);
@@ -60329,15 +60355,6 @@ static Bytes_9(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X468A3B);
 	op_stkvar	(x,	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_10(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X468A43);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X468A4B);
@@ -66370,6 +66387,15 @@ static Bytes_10(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X47294A);
 	op_stkvar	(x,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_11(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X472952);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X47295A);
@@ -66422,15 +66448,6 @@ static Bytes_10(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X472A59);
 	op_hex		(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_11(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X472AF2);
 	op_hex		(x,	1);
 	create_insn	(x=0X472AF9);
@@ -66787,6 +66804,7 @@ static Bytes_11(void) {
 	op_plain_offset	(x,	1,	0);
 	op_plain_offset	(x,	129,	0);
 	create_insn	(x=0X47346D);
+	op_stkvar	(x,	0);
 	op_hex		(x,	1);
 	create_insn	(x=0X47347A);
 	op_hex		(x,	1);
@@ -72361,6 +72379,15 @@ static Bytes_11(void) {
 	op_stkvar	(x,	0);
 	set_cmt	(0X47CC40,	"int",	0);
 	set_cmt	(0X47CC41,	"int",	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_12(void) {
+        auto x;
+#define id x
+
 	set_cmt	(0X47CC46,	"int",	0);
 	create_insn	(0X47CC4F);
 	create_insn	(x=0X47CC53);
@@ -72410,15 +72437,6 @@ static Bytes_11(void) {
 	create_insn	(0X47CD92);
 	create_insn	(x=0X47CDA2);
 	op_hex		(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_12(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X47CDA5);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X47CDAB);
@@ -78122,6 +78140,15 @@ static Bytes_12(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X485E00);
 	op_hex		(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_13(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X485E0A);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X485E17);
@@ -78172,15 +78199,6 @@ static Bytes_12(void) {
 	set_cmt	(0X485EB4,	"double",	0);
 	create_insn	(x=0X485EB5);
 	op_stkvar	(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_13(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X485EBE);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X485EC2);
@@ -84169,6 +84187,15 @@ static Bytes_13(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X48D1A7);
 	op_stkvar	(x,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_14(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X48D1AE);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X48D1B8);
@@ -84224,15 +84251,6 @@ static Bytes_13(void) {
 	create_insn	(x=0X48D2C6);
 	op_stkvar	(x,	1);
 	create_insn	(0X48D2D2);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_14(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X48D2D5);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X48D2DE);
@@ -90155,6 +90173,15 @@ static Bytes_14(void) {
 	create_insn	(0X49438D);
 	create_insn	(x=0X494392);
 	op_stkvar	(x,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_15(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X494396);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X49439A);
@@ -90208,15 +90235,6 @@ static Bytes_14(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4944A1);
 	op_hex		(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_15(void) {
-        auto x;
-#define id x
-
 	make_array	(0X4944A5,	0XB);
 	create_insn	(0X4944B0);
 	create_insn	(x=0X4944B7);
@@ -91318,6 +91336,7 @@ static Bytes_15(void) {
 	op_hex		(x,	1);
 	make_array	(0X4963B1,	0XF);
 	create_insn	(0X4963C0);
+	set_name	(0X4963C0,	"QGStateLog_Post");
 	create_insn	(x=0X4963C4);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4963DA);
@@ -96288,6 +96307,15 @@ static Bytes_15(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X49D3B6);
 	op_stkvar	(x,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_16(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X49D3BA);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X49D3BE);
@@ -96346,15 +96374,6 @@ static Bytes_15(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X49D50B);
 	op_hex		(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_16(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X49D523);
 	op_hex		(x,	1);
 	create_insn	(x=0X49D528);
@@ -102430,6 +102449,15 @@ static Bytes_16(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4A694B);
 	op_stkvar	(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_17(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X4A69A9);
 	op_stkvar	(x,	0);
 	set_cmt	(0X4A69AD,	"int",	0);
@@ -102481,15 +102509,6 @@ static Bytes_16(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4A6A99);
 	op_stkvar	(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_17(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X4A6AA0);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4A6AA9);
@@ -108172,6 +108191,7 @@ static Bytes_17(void) {
 	op_stkvar	(x,	1);
 	make_array	(0X4AFA27,	0X9);
 	create_insn	(0X4AFA30);
+	set_name	(0X4AFA30,	"QGHero_ctor");
 	create_insn	(x=0X4AFA32);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -108396,6 +108416,15 @@ static Bytes_17(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4B00E3);
 	op_stkvar	(x,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_18(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X4B00E7);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4B00EF);
@@ -108442,15 +108471,6 @@ static Bytes_17(void) {
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
 	set_name	(0X4B0194,	"jpt_4B0038");
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_18(void) {
-        auto x;
-#define id x
-
 	make_array	(0X4B01C4,	0XC);
 	create_insn	(0X4B01D0);
 	create_insn	(x=0X4B01D7);
@@ -112093,7 +112113,7 @@ static Bytes_18(void) {
 	create_insn	(0X4B6FD0);
 	make_array	(0X4B6FDA,	0X6);
 	create_insn	(0X4B6FE0);
-	set_name	(0X4B6FE0,	"QGScript_ctor");
+	set_name	(0X4B6FE0,	"QGScript_HeapInit");
 	create_insn	(x=0X4B6FE5);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -112111,6 +112131,7 @@ static Bytes_18(void) {
 	create_insn	(0X4B7010);
 	make_array	(0X4B7025,	0XB);
 	create_insn	(0X4B7030);
+	set_name	(0X4B7030,	"QGScript_ctor");
 	create_insn	(x=0X4B7032);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -112151,8 +112172,11 @@ static Bytes_18(void) {
 	op_hex		(x,	1);
 	make_array	(0X4B70E4,	0XC);
 	create_insn	(0X4B70F0);
+	set_name	(0X4B70F0,	"QGScript_dtor");
 	create_insn	(x=0X4B70F8);
+	op_stkvar	(x,	0);
 	op_hex		(x,	1);
+	set_cmt	(0X4B7106,	"hMem",	0);
 	create_insn	(x=0X4B710C);
 	op_hex		(x,	1);
 	make_array	(0X4B7115,	0XB);
@@ -112191,14 +112215,17 @@ static Bytes_18(void) {
 	make_array	(0X4B71FE,	0X2);
 	create_insn	(x=0X4B7200);
 	op_stkvar	(x,	1);
+	set_name	(0X4B7200,	"QGScript_SetCallback");
 	make_array	(0X4B720A,	0X6);
 	create_insn	(0X4B7210);
 	create_insn	(x=0X4B721E);
 	op_stkvar	(x,	1);
 	create_insn	(0X4B7250);
+	set_name	(0X4B7250,	"QGScript_Start");
 	create_insn	(0X4B7278);
 	make_array	(0X4B7289,	0X7);
 	create_insn	(0X4B7290);
+	set_name	(0X4B7290,	"QGScript_Cancel");
 	create_insn	(0X4B72DC);
 	create_insn	(x=0X4B72EF);
 	op_stkvar	(x,	1);
@@ -112208,6 +112235,7 @@ static Bytes_18(void) {
 	op_stkvar	(x,	1);
 	make_array	(0X4B7331,	0XF);
 	create_insn	(0X4B7340);
+	set_name	(0X4B7340,	"QGScript_Rewind");
 	create_insn	(x=0X4B7343);
 	op_hex		(x,	1);
 	create_insn	(x=0X4B7348);
@@ -112224,6 +112252,7 @@ static Bytes_18(void) {
 	op_stkvar	(x,	0);
 	make_array	(0X4B73B6,	0XA);
 	create_insn	(0X4B73C0);
+	set_name	(0X4B73C0,	"QGScript_Update");
 	create_insn	(x=0X4B73DC);
 	op_hex		(x,	1);
 	create_insn	(x=0X4B73E8);
@@ -112287,6 +112316,7 @@ static Bytes_18(void) {
 	op_stkvar	(x,	1);
 	make_array	(0X4B77C8,	0X8);
 	create_insn	(0X4B77D0);
+	set_name	(0X4B77D0,	"QGScript_AddAtom");
 	create_insn	(x=0X4B77D4);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B77E4);
@@ -112321,11 +112351,13 @@ static Bytes_18(void) {
 	make_array	(0X4B78CE,	0X2);
 	create_insn	(x=0X4B78D0);
 	op_stkvar	(x,	1);
+	set_name	(0X4B78D0,	"QGScript_LockControls");
 	create_insn	(x=0X4B78E3);
 	op_stkvar	(x,	1);
 	make_array	(0X4B78EE,	0X2);
 	create_insn	(x=0X4B78F0);
 	op_stkvar	(x,	1);
+	set_name	(0X4B78F0,	"QGScript_UnlockControls");
 	create_insn	(x=0X4B78FF);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B7906);
@@ -112333,11 +112365,13 @@ static Bytes_18(void) {
 	make_array	(0X4B7911,	0XF);
 	create_insn	(x=0X4B7920);
 	op_stkvar	(x,	1);
+	set_name	(0X4B7920,	"QGScript_Add_33");
 	create_insn	(x=0X4B7933);
 	op_stkvar	(x,	1);
 	make_array	(0X4B793E,	0X2);
 	create_insn	(x=0X4B7940);
 	op_stkvar	(x,	1);
+	set_name	(0X4B7940,	"QGScript_Add_33_4B7940");
 	create_insn	(x=0X4B7953);
 	op_stkvar	(x,	1);
 	make_array	(0X4B795E,	0X2);
@@ -112386,6 +112420,7 @@ static Bytes_18(void) {
 	make_array	(0X4B7A0D,	0X3);
 	create_insn	(x=0X4B7A10);
 	op_stkvar	(x,	1);
+	set_name	(0X4B7A10,	"QGScript_Add_11");
 	create_insn	(x=0X4B7A17);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B7A1E);
@@ -112412,6 +112447,7 @@ static Bytes_18(void) {
 	make_array	(0X4B7A73,	0XD);
 	create_insn	(x=0X4B7A80);
 	op_stkvar	(x,	1);
+	set_name	(0X4B7A80,	"QGScript_Add_12");
 	create_insn	(x=0X4B7A8D);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B7A92);
@@ -112421,6 +112457,7 @@ static Bytes_18(void) {
 	make_array	(0X4B7AA4,	0XC);
 	create_insn	(x=0X4B7AB0);
 	op_stkvar	(x,	1);
+	set_name	(0X4B7AB0,	"QGScript_Add_13");
 	create_insn	(x=0X4B7ABD);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B7AC2);
@@ -112430,11 +112467,13 @@ static Bytes_18(void) {
 	make_array	(0X4B7AD4,	0XC);
 	create_insn	(x=0X4B7AE0);
 	op_stkvar	(x,	1);
+	set_name	(0X4B7AE0,	"QGScript_Add_14_4B7AE0");
 	create_insn	(x=0X4B7AF3);
 	op_stkvar	(x,	1);
 	make_array	(0X4B7AFE,	0X2);
 	create_insn	(x=0X4B7B00);
 	op_stkvar	(x,	1);
+	set_name	(0X4B7B00,	"QGScript_Add_14");
 	create_insn	(x=0X4B7B07);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B7B0C);
@@ -112447,6 +112486,7 @@ static Bytes_18(void) {
 	op_stkvar	(x,	1);
 	make_array	(0X4B7B2D,	0X3);
 	create_insn	(0X4B7B30);
+	set_name	(0X4B7B30,	"QGScript_AddAtomString");
 	create_insn	(x=0X4B7B3D);
 	op_hex		(x,	1);
 	create_insn	(x=0X4B7B45);
@@ -112463,6 +112503,7 @@ static Bytes_18(void) {
 	make_array	(0X4B7B85,	0XB);
 	create_insn	(x=0X4B7B90);
 	op_stkvar	(x,	1);
+	set_name	(0X4B7B90,	"QGScript_Add_1B");
 	create_insn	(x=0X4B7B9F);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B7BA6);
@@ -112470,6 +112511,7 @@ static Bytes_18(void) {
 	make_array	(0X4B7BB1,	0XF);
 	create_insn	(x=0X4B7BC0);
 	op_stkvar	(x,	1);
+	set_name	(0X4B7BC0,	"QGScript_Add_1C");
 	create_insn	(x=0X4B7BCF);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B7BD6);
@@ -112477,6 +112519,7 @@ static Bytes_18(void) {
 	make_array	(0X4B7BE1,	0XF);
 	create_insn	(x=0X4B7BF0);
 	op_stkvar	(x,	1);
+	set_name	(0X4B7BF0,	"QGScript_Add_1D");
 	create_insn	(x=0X4B7BFD);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B7C02);
@@ -112486,6 +112529,7 @@ static Bytes_18(void) {
 	make_array	(0X4B7C14,	0XC);
 	create_insn	(x=0X4B7C20);
 	op_stkvar	(x,	1);
+	set_name	(0X4B7C20,	"QGScript_Add_1E");
 	create_insn	(x=0X4B7C2D);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B7C32);
@@ -112495,6 +112539,7 @@ static Bytes_18(void) {
 	make_array	(0X4B7C44,	0XC);
 	create_insn	(x=0X4B7C50);
 	op_stkvar	(x,	1);
+	set_name	(0X4B7C50,	"QGScript_Add_1F");
 	create_insn	(x=0X4B7C5D);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B7C62);
@@ -112504,6 +112549,7 @@ static Bytes_18(void) {
 	make_array	(0X4B7C74,	0XC);
 	create_insn	(x=0X4B7C80);
 	op_stkvar	(x,	1);
+	set_name	(0X4B7C80,	"QGScript_Add_00");
 	create_insn	(x=0X4B7C89);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B7C90);
@@ -112548,6 +112594,7 @@ static Bytes_18(void) {
 	make_array	(0X4B7D32,	0XE);
 	create_insn	(x=0X4B7D40);
 	op_stkvar	(x,	1);
+	set_name	(0X4B7D40,	"QGScript_Add_03");
 	create_insn	(x=0X4B7D49);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B7D50);
@@ -112559,6 +112606,7 @@ static Bytes_18(void) {
 	make_array	(0X4B7D67,	0X9);
 	create_insn	(x=0X4B7D70);
 	op_stkvar	(x,	1);
+	set_name	(0X4B7D70,	"QGScript_Add_02");
 	create_insn	(x=0X4B7D7D);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B7D82);
@@ -112606,6 +112654,7 @@ static Bytes_18(void) {
 	make_array	(0X4B7E35,	0XB);
 	create_insn	(x=0X4B7E40);
 	op_stkvar	(x,	1);
+	set_name	(0X4B7E40,	"QGScript_Add_05");
 	create_insn	(x=0X4B7E4D);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B7E52);
@@ -112615,6 +112664,7 @@ static Bytes_18(void) {
 	make_array	(0X4B7E64,	0XC);
 	create_insn	(x=0X4B7E70);
 	op_stkvar	(x,	1);
+	set_name	(0X4B7E70,	"QGScript_Add_06");
 	create_insn	(x=0X4B7E79);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B7E80);
@@ -112675,6 +112725,7 @@ static Bytes_18(void) {
 	make_array	(0X4B7F65,	0XB);
 	create_insn	(x=0X4B7F70);
 	op_stkvar	(x,	1);
+	set_name	(0X4B7F70,	"QGScript_Add_08");
 	create_insn	(x=0X4B7F79);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B7F80);
@@ -112686,6 +112737,7 @@ static Bytes_18(void) {
 	make_array	(0X4B7F97,	0X9);
 	create_insn	(x=0X4B7FA0);
 	op_stkvar	(x,	1);
+	set_name	(0X4B7FA0,	"QGScript_Add_09");
 	create_insn	(x=0X4B7FAF);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B7FB6);
@@ -112693,6 +112745,7 @@ static Bytes_18(void) {
 	make_array	(0X4B7FC1,	0XF);
 	create_insn	(x=0X4B7FD0);
 	op_stkvar	(x,	1);
+	set_name	(0X4B7FD0,	"QGScript_Add_09_4B7FD0");
 	create_insn	(x=0X4B7FDF);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B7FE6);
@@ -112736,6 +112789,7 @@ static Bytes_18(void) {
 	make_array	(0X4B80B4,	0XC);
 	create_insn	(x=0X4B80C0);
 	op_stkvar	(x,	1);
+	set_name	(0X4B80C0,	"QGScript_Add_0E");
 	create_insn	(x=0X4B80CF);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B80D6);
@@ -112784,6 +112838,7 @@ static Bytes_18(void) {
 	make_array	(0X4B81A2,	0XE);
 	create_insn	(x=0X4B81B0);
 	op_stkvar	(x,	1);
+	set_name	(0X4B81B0,	"QGScript_Add_0F");
 	create_insn	(x=0X4B81BD);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B81C2);
@@ -112793,6 +112848,7 @@ static Bytes_18(void) {
 	make_array	(0X4B81D4,	0XC);
 	create_insn	(x=0X4B81E0);
 	op_stkvar	(x,	1);
+	set_name	(0X4B81E0,	"QGScript_Add_10");
 	create_insn	(x=0X4B81EF);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B81F6);
@@ -112811,6 +112867,7 @@ static Bytes_18(void) {
 	make_array	(0X4B823A,	0X6);
 	create_insn	(x=0X4B8240);
 	op_stkvar	(x,	1);
+	set_name	(0X4B8240,	"QGScript_Add_26");
 	create_insn	(x=0X4B8249);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B8250);
@@ -112822,6 +112879,7 @@ static Bytes_18(void) {
 	make_array	(0X4B8267,	0X9);
 	create_insn	(x=0X4B8270);
 	op_stkvar	(x,	1);
+	set_name	(0X4B8270,	"QGScript_Add_27");
 	create_insn	(x=0X4B8277);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B827C);
@@ -112834,6 +112892,7 @@ static Bytes_18(void) {
 	op_stkvar	(x,	1);
 	make_array	(0X4B829A,	0X6);
 	create_insn	(0X4B82A0);
+	set_name	(0X4B82A0,	"QGScript_Add_28");
 	create_insn	(x=0X4B82A1);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B82B6);
@@ -112861,6 +112920,7 @@ static Bytes_18(void) {
 	op_stkvar	(x,	1);
 	make_array	(0X4B8316,	0XA);
 	create_insn	(0X4B8320);
+	set_name	(0X4B8320,	"QGScript_Add_29");
 	create_insn	(x=0X4B8321);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B8336);
@@ -112938,6 +112998,7 @@ static Bytes_18(void) {
 	make_array	(0X4B8487,	0X9);
 	create_insn	(x=0X4B8490);
 	op_stkvar	(x,	1);
+	set_name	(0X4B8490,	"QGScript_Add_2C");
 	create_insn	(x=0X4B8497);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B849E);
@@ -112965,6 +113026,7 @@ static Bytes_18(void) {
 	make_array	(0X4B8517,	0X9);
 	create_insn	(x=0X4B8520);
 	op_stkvar	(x,	1);
+	set_name	(0X4B8520,	"QGScript_Add_2E");
 	create_insn	(x=0X4B8527);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B852E);
@@ -113005,6 +113067,7 @@ static Bytes_18(void) {
 	make_array	(0X4B85AD,	0X3);
 	create_insn	(x=0X4B85B0);
 	op_stkvar	(x,	1);
+	set_name	(0X4B85B0,	"QGScript_Add_2F");
 	create_insn	(x=0X4B85C3);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B85CB);
@@ -113014,6 +113077,7 @@ static Bytes_18(void) {
 	make_array	(0X4B85FC,	0X4);
 	create_insn	(x=0X4B8600);
 	op_stkvar	(x,	1);
+	set_name	(0X4B8600,	"QGScript_Add_20");
 	create_insn	(x=0X4B860D);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B8612);
@@ -113023,6 +113087,7 @@ static Bytes_18(void) {
 	make_array	(0X4B8624,	0XC);
 	create_insn	(x=0X4B8630);
 	op_stkvar	(x,	1);
+	set_name	(0X4B8630,	"QGScript_Add_30");
 	create_insn	(x=0X4B863F);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B8646);
@@ -113030,6 +113095,7 @@ static Bytes_18(void) {
 	make_array	(0X4B8651,	0XF);
 	create_insn	(x=0X4B8660);
 	op_stkvar	(x,	1);
+	set_name	(0X4B8660,	"QGScript_Add_34");
 	create_insn	(x=0X4B866F);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B8676);
@@ -113037,6 +113103,7 @@ static Bytes_18(void) {
 	make_array	(0X4B8681,	0XF);
 	create_insn	(x=0X4B8690);
 	op_stkvar	(x,	1);
+	set_name	(0X4B8690,	"QGScript_Add_35");
 	create_insn	(x=0X4B869D);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B86A2);
@@ -113046,6 +113113,7 @@ static Bytes_18(void) {
 	make_array	(0X4B86B4,	0XC);
 	create_insn	(x=0X4B86C0);
 	op_stkvar	(x,	1);
+	set_name	(0X4B86C0,	"QGScript_Add_36_4B86C0");
 	create_insn	(x=0X4B86CD);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B86D2);
@@ -113055,6 +113123,7 @@ static Bytes_18(void) {
 	make_array	(0X4B86E4,	0XC);
 	create_insn	(x=0X4B86F0);
 	op_stkvar	(x,	1);
+	set_name	(0X4B86F0,	"QGScript_Add_36_4B86F0");
 	create_insn	(x=0X4B86FD);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B8702);
@@ -113064,6 +113133,7 @@ static Bytes_18(void) {
 	make_array	(0X4B8714,	0XC);
 	create_insn	(x=0X4B8720);
 	op_stkvar	(x,	1);
+	set_name	(0X4B8720,	"QGScript_Add_36");
 	create_insn	(x=0X4B872D);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B8732);
@@ -113073,6 +113143,7 @@ static Bytes_18(void) {
 	make_array	(0X4B8744,	0XC);
 	create_insn	(x=0X4B8750);
 	op_stkvar	(x,	1);
+	set_name	(0X4B8750,	"QGScript_Add_37");
 	create_insn	(x=0X4B875F);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B8766);
@@ -113080,6 +113151,7 @@ static Bytes_18(void) {
 	make_array	(0X4B8771,	0XF);
 	create_insn	(x=0X4B8780);
 	op_stkvar	(x,	1);
+	set_name	(0X4B8780,	"QGScript_Add_38");
 	create_insn	(x=0X4B878D);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B8792);
@@ -113089,6 +113161,7 @@ static Bytes_18(void) {
 	make_array	(0X4B87A4,	0XC);
 	create_insn	(x=0X4B87B0);
 	op_stkvar	(x,	1);
+	set_name	(0X4B87B0,	"QGScript_Add_39");
 	create_insn	(x=0X4B87B9);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B87C0);
@@ -113100,6 +113173,7 @@ static Bytes_18(void) {
 	make_array	(0X4B87D7,	0X9);
 	create_insn	(x=0X4B87E0);
 	op_stkvar	(x,	1);
+	set_name	(0X4B87E0,	"QGScript_Add_3A");
 	create_insn	(x=0X4B87EC);
 	op_hex		(x,	1);
 	create_insn	(x=0X4B87F5);
@@ -113109,6 +113183,7 @@ static Bytes_18(void) {
 	make_array	(0X4B8807,	0X9);
 	create_insn	(x=0X4B8810);
 	op_stkvar	(x,	1);
+	set_name	(0X4B8810,	"QGScript_Add_3B_4B8810");
 	create_insn	(x=0X4B8821);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B8828);
@@ -113116,6 +113191,7 @@ static Bytes_18(void) {
 	make_array	(0X4B8833,	0XD);
 	create_insn	(x=0X4B8840);
 	op_stkvar	(x,	1);
+	set_name	(0X4B8840,	"QGScript_Add_3B");
 	create_insn	(x=0X4B884F);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B8856);
@@ -113123,6 +113199,7 @@ static Bytes_18(void) {
 	make_array	(0X4B8861,	0XF);
 	create_insn	(x=0X4B8870);
 	op_stkvar	(x,	1);
+	set_name	(0X4B8870,	"QGScript_Add_3C");
 	create_insn	(x=0X4B887F);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B8886);
@@ -113130,6 +113207,7 @@ static Bytes_18(void) {
 	make_array	(0X4B8891,	0XF);
 	create_insn	(x=0X4B88A0);
 	op_stkvar	(x,	1);
+	set_name	(0X4B88A0,	"QGScript_Add_3D");
 	create_insn	(x=0X4B88AF);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B88B6);
@@ -113137,6 +113215,7 @@ static Bytes_18(void) {
 	make_array	(0X4B88C1,	0XF);
 	create_insn	(x=0X4B88D0);
 	op_stkvar	(x,	1);
+	set_name	(0X4B88D0,	"QGScript_Add_3E");
 	create_insn	(x=0X4B88DF);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B88E6);
@@ -113144,6 +113223,7 @@ static Bytes_18(void) {
 	make_array	(0X4B88F1,	0XF);
 	create_insn	(x=0X4B8900);
 	op_stkvar	(x,	1);
+	set_name	(0X4B8900,	"QGScript_Add_3F");
 	create_insn	(x=0X4B890F);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B8916);
@@ -113151,6 +113231,7 @@ static Bytes_18(void) {
 	make_array	(0X4B8921,	0XF);
 	create_insn	(x=0X4B8930);
 	op_stkvar	(x,	1);
+	set_name	(0X4B8930,	"QGScript_Add_40_4B8930");
 	create_insn	(x=0X4B893B);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B8940);
@@ -113160,6 +113241,7 @@ static Bytes_18(void) {
 	make_array	(0X4B8954,	0XC);
 	create_insn	(x=0X4B8960);
 	op_stkvar	(x,	1);
+	set_name	(0X4B8960,	"QGScript_Add_40");
 	create_insn	(x=0X4B896C);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B8973);
@@ -113186,6 +113268,7 @@ static Bytes_18(void) {
 	make_array	(0X4B89C9,	0X7);
 	create_insn	(x=0X4B89D0);
 	op_stkvar	(x,	1);
+	set_name	(0X4B89D0,	"QGScript_Add_41");
 	create_insn	(x=0X4B89D7);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B89DC);
@@ -113208,6 +113291,7 @@ static Bytes_18(void) {
 	make_array	(0X4B8A2C,	0X4);
 	create_insn	(x=0X4B8A30);
 	op_stkvar	(x,	1);
+	set_name	(0X4B8A30,	"QGScript_Add_43");
 	create_insn	(x=0X4B8A3D);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B8A42);
@@ -113217,6 +113301,7 @@ static Bytes_18(void) {
 	make_array	(0X4B8A54,	0XC);
 	create_insn	(x=0X4B8A60);
 	op_stkvar	(x,	1);
+	set_name	(0X4B8A60,	"QGScript_Add_44");
 	create_insn	(x=0X4B8A6F);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B8A76);
@@ -113273,6 +113358,7 @@ static Bytes_18(void) {
 	make_array	(0X4B8B66,	0XA);
 	create_insn	(x=0X4B8B70);
 	op_stkvar	(x,	1);
+	set_name	(0X4B8B70,	"QGScript_Add_3C_4B8B70");
 	create_insn	(x=0X4B8B83);
 	op_stkvar	(x,	1);
 	make_array	(0X4B8B8E,	0X2);
@@ -113288,6 +113374,7 @@ static Bytes_18(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B8BE0);
 	op_stkvar	(x,	1);
+	set_name	(0X4B8BE0,	"QGScript_Add_47");
 	create_insn	(x=0X4B8BE6);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B8BEA);
@@ -113313,6 +113400,7 @@ static Bytes_18(void) {
 	make_array	(0X4B8C2A,	0X6);
 	create_insn	(x=0X4B8C30);
 	op_stkvar	(x,	1);
+	set_name	(0X4B8C30,	"QGScript_Add_48");
 	create_insn	(x=0X4B8C39);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B8C40);
@@ -113362,6 +113450,7 @@ static Bytes_18(void) {
 	make_array	(0X4B8D1B,	0X5);
 	create_insn	(x=0X4B8D20);
 	op_stkvar	(x,	1);
+	set_name	(0X4B8D20,	"QGScript_Add_4C");
 	create_insn	(x=0X4B8D2F);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B8D36);
@@ -113369,6 +113458,7 @@ static Bytes_18(void) {
 	make_array	(0X4B8D41,	0XF);
 	create_insn	(x=0X4B8D50);
 	op_stkvar	(x,	1);
+	set_name	(0X4B8D50,	"QGScript_Add_4D");
 	create_insn	(x=0X4B8D5F);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B8D66);
@@ -113376,6 +113466,7 @@ static Bytes_18(void) {
 	make_array	(0X4B8D71,	0XF);
 	create_insn	(x=0X4B8D80);
 	op_stkvar	(x,	1);
+	set_name	(0X4B8D80,	"QGScript_Add_4E");
 	create_insn	(x=0X4B8D8F);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B8D96);
@@ -113424,6 +113515,7 @@ static Bytes_18(void) {
 	make_array	(0X4B8E4E,	0X2);
 	create_insn	(x=0X4B8E50);
 	op_stkvar	(x,	1);
+	set_name	(0X4B8E50,	"QGScript_Add_4B");
 	create_insn	(x=0X4B8E5D);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B8E62);
@@ -113498,6 +113590,7 @@ static Bytes_18(void) {
 	make_array	(0X4B8F83,	0XD);
 	create_insn	(x=0X4B8F90);
 	op_stkvar	(x,	1);
+	set_name	(0X4B8F90,	"QGScript_Add_22");
 	create_insn	(x=0X4B8F9D);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B8FA2);
@@ -113511,6 +113604,7 @@ static Bytes_18(void) {
 	make_array	(0X4B8FC2,	0XE);
 	create_insn	(x=0X4B8FD0);
 	op_stkvar	(x,	1);
+	set_name	(0X4B8FD0,	"QGScript_Add_22_4B8FD0");
 	create_insn	(x=0X4B8FDD);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B8FE2);
@@ -113524,6 +113618,7 @@ static Bytes_18(void) {
 	make_array	(0X4B9002,	0XE);
 	create_insn	(x=0X4B9010);
 	op_stkvar	(x,	1);
+	set_name	(0X4B9010,	"QGScript_Add_16");
 	create_insn	(x=0X4B901D);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B9022);
@@ -113533,6 +113628,7 @@ static Bytes_18(void) {
 	make_array	(0X4B9034,	0XC);
 	create_insn	(x=0X4B9040);
 	op_stkvar	(x,	1);
+	set_name	(0X4B9040,	"QGScript_Add_17");
 	create_insn	(x=0X4B904F);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B9056);
@@ -113540,6 +113636,7 @@ static Bytes_18(void) {
 	make_array	(0X4B9061,	0XF);
 	create_insn	(x=0X4B9070);
 	op_stkvar	(x,	1);
+	set_name	(0X4B9070,	"QGScript_Add_4F");
 	create_insn	(x=0X4B9079);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B9080);
@@ -113551,6 +113648,7 @@ static Bytes_18(void) {
 	make_array	(0X4B9097,	0X9);
 	create_insn	(x=0X4B90A0);
 	op_stkvar	(x,	1);
+	set_name	(0X4B90A0,	"QGScript_Add_50");
 	create_insn	(x=0X4B90A9);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B90B0);
@@ -113562,6 +113660,7 @@ static Bytes_18(void) {
 	make_array	(0X4B90C7,	0X9);
 	create_insn	(x=0X4B90D0);
 	op_stkvar	(x,	1);
+	set_name	(0X4B90D0,	"QGScript_Add_18");
 	create_insn	(x=0X4B90D7);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B90E2);
@@ -113573,6 +113672,7 @@ static Bytes_18(void) {
 	make_array	(0X4B911B,	0X5);
 	create_insn	(x=0X4B9120);
 	op_stkvar	(x,	1);
+	set_name	(0X4B9120,	"QGScript_Add_19");
 	create_insn	(x=0X4B9127);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B912C);
@@ -113586,6 +113686,7 @@ static Bytes_18(void) {
 	make_array	(0X4B914A,	0X6);
 	create_insn	(x=0X4B9150);
 	op_stkvar	(x,	1);
+	set_name	(0X4B9150,	"QGScript_Add_1A");
 	create_insn	(x=0X4B915D);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B9162);
@@ -113599,6 +113700,7 @@ static Bytes_18(void) {
 	make_array	(0X4B9182,	0XE);
 	create_insn	(x=0X4B9190);
 	op_stkvar	(x,	1);
+	set_name	(0X4B9190,	"QGScript_Add_24");
 	create_insn	(x=0X4B9197);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B91A2);
@@ -113610,6 +113712,7 @@ static Bytes_18(void) {
 	make_array	(0X4B91DB,	0X5);
 	create_insn	(x=0X4B91E0);
 	op_stkvar	(x,	1);
+	set_name	(0X4B91E0,	"QGScript_Add_51");
 	create_insn	(x=0X4B91EC);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B91F3);
@@ -113628,6 +113731,7 @@ static Bytes_18(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B9230);
 	op_stkvar	(x,	1);
+	set_name	(0X4B9230,	"QGScript_Add_52");
 	create_insn	(x=0X4B923C);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B9243);
@@ -113645,6 +113749,7 @@ static Bytes_18(void) {
 	make_array	(0X4B9279,	0X7);
 	create_insn	(x=0X4B9280);
 	op_stkvar	(x,	1);
+	set_name	(0X4B9280,	"QGScript_Add_57");
 	create_insn	(x=0X4B928C);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B9293);
@@ -113662,6 +113767,7 @@ static Bytes_18(void) {
 	make_array	(0X4B92C9,	0X7);
 	create_insn	(x=0X4B92D0);
 	op_stkvar	(x,	1);
+	set_name	(0X4B92D0,	"QGScript_Add_58");
 	create_insn	(x=0X4B92DC);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B92E3);
@@ -113868,6 +113974,7 @@ static Bytes_18(void) {
 	create_insn	(0X4B96CF);
 	create_insn	(x=0X4B96E0);
 	op_stkvar	(x,	1);
+	set_name	(0X4B96E0,	"QGScript_Add_5D");
 	create_insn	(x=0X4B96EF);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B96F6);
@@ -113875,6 +113982,16 @@ static Bytes_18(void) {
 	make_array	(0X4B9701,	0XF);
 	create_insn	(x=0X4B9710);
 	op_stkvar	(x,	1);
+	set_name	(0X4B9710,	"QGScript_Add_5E");
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_19(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X4B971F);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B9726);
@@ -113882,6 +113999,7 @@ static Bytes_18(void) {
 	make_array	(0X4B9731,	0XF);
 	create_insn	(x=0X4B9740);
 	op_stkvar	(x,	1);
+	set_name	(0X4B9740,	"QGScript_Add_5E_4B9740");
 	create_insn	(x=0X4B974F);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B9756);
@@ -113889,6 +114007,7 @@ static Bytes_18(void) {
 	make_array	(0X4B9761,	0XF);
 	create_insn	(x=0X4B9770);
 	op_stkvar	(x,	1);
+	set_name	(0X4B9770,	"QGScript_Add_5E_4B9770");
 	create_insn	(x=0X4B977F);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B9786);
@@ -113924,11 +114043,13 @@ static Bytes_18(void) {
 	make_array	(0X4B9896,	0XA);
 	create_insn	(x=0X4B98A0);
 	op_stkvar	(x,	1);
+	set_name	(0X4B98A0,	"QGScript_Add_61");
 	create_insn	(x=0X4B98B3);
 	op_stkvar	(x,	1);
 	make_array	(0X4B98BE,	0X2);
 	create_insn	(x=0X4B98C0);
 	op_stkvar	(x,	1);
+	set_name	(0X4B98C0,	"QGScript_Add_62");
 	create_insn	(x=0X4B98CB);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4B98D2);
@@ -114122,15 +114243,6 @@ static Bytes_18(void) {
 	create_insn	(0X4B9D2E);
 	create_insn	(x=0X4B9D3E);
 	op_stkvar	(x,	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_19(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X4B9D45);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4B9D4C);
@@ -114997,6 +115109,7 @@ static Bytes_19(void) {
 	make_array	(0X4BB754,	0XC);
 	create_insn	(x=0X4BB760);
 	op_hex		(x,	1);
+	set_name	(0X4BB760,	"QGScript_EvalPosition");
 	create_insn	(x=0X4BB765);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4BB76D);
@@ -115054,6 +115167,7 @@ static Bytes_19(void) {
 	op_hex		(x,	1);
 	make_array	(0X4BB895,	0XB);
 	create_insn	(0X4BB8A0);
+	set_name	(0X4BB8A0,	"QGScriptAtom_Cancel");
 	set_cmt	(0X4BB8CD,	"switch 10 cases",	0);
 	create_insn	(0X4BB8CD);
 	create_insn	(x=0X4BB8D7);
@@ -115154,12 +115268,14 @@ static Bytes_19(void) {
 	create_insn	(x=0X4BBB69);
 	op_hex		(x,	1);
 	make_array	(0X4BBB73,	0XD);
-	create_insn	(0X4BBB80);
+	create_insn	(x=0X4BBB80);
+	op_stkvar	(x,	1);
 	create_insn	(x=0X4BBB87);
 	op_hex		(x,	1);
 	create_insn	(x=0X4BBB89);
 	op_plain_offset	(x,	1,	0);
 	op_plain_offset	(x,	129,	0);
+	set_cmt	(0X4BBB98,	"hMem",	0);
 	create_insn	(x=0X4BBB9E);
 	op_hex		(x,	1);
 	make_array	(0X4BBBA7,	0X9);
@@ -118504,6 +118620,7 @@ static Bytes_19(void) {
 	op_hex		(x,	1);
 	make_array	(0X4C0DB8,	0X8);
 	create_insn	(0X4C0DC0);
+	set_name	(0X4C0DC0,	"QGSound_ctor");
 	create_insn	(x=0X4C0DC2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -118571,7 +118688,9 @@ static Bytes_19(void) {
 	create_insn	(x=0X4C0F1A);
 	op_hex		(x,	1);
 	create_insn	(0X4C0F20);
+	set_name	(0X4C0F20,	"QGSound_dtor");
 	create_insn	(x=0X4C0F28);
+	op_stkvar	(x,	0);
 	op_hex		(x,	1);
 	create_insn	(x=0X4C0F35);
 	op_hex		(x,	1);
@@ -118653,24 +118772,30 @@ static Bytes_19(void) {
 	op_hex		(x,	1);
 	make_array	(0X4C10FD,	0X3);
 	create_insn	(0X4C1100);
+	set_name	(0X4C1100,	"QGSound_v028");
 	make_array	(0X4C1108,	0X8);
 	create_insn	(0X4C1110);
+	set_name	(0X4C1110,	"QGSound_Load");
 	make_array	(0X4C1118,	0X8);
 	create_insn	(x=0X4C1120);
 	op_stkvar	(x,	1);
+	set_name	(0X4C1120,	"QGSound_v030");
 	create_insn	(x=0X4C112B);
 	op_stkvar	(x,	1);
 	make_array	(0X4C113C,	0X4);
 	create_insn	(0X4C1140);
+	set_name	(0X4C1140,	"QGSound_Play");
 	make_array	(0X4C1169,	0X7);
 	create_insn	(0X4C1170);
 	make_array	(0X4C1178,	0X8);
 	create_insn	(0X4C1180);
 	make_array	(0X4C1188,	0X8);
 	create_insn	(0X4C1190);
+	set_name	(0X4C1190,	"QGSound_SetLoop");
 	create_insn	(x=0X4C1193);
 	op_stkvar	(x,	1);
 	create_insn	(0X4C11A0);
+	set_name	(0X4C11A0,	"QGSound_SetPosition");
 	create_insn	(x=0X4C11A3);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4C11A7);
@@ -118678,6 +118803,7 @@ static Bytes_19(void) {
 	make_array	(0X4C11C1,	0XF);
 	create_insn	(x=0X4C11D0);
 	op_stkvar	(x,	1);
+	set_name	(0X4C11D0,	"QGSound_FadeTo");
 	create_insn	(x=0X4C11D8);
 	op_stkvar	(x,	1);
 	set_cmt	(0X4C11E2,	"char",	0);
@@ -118689,6 +118815,7 @@ static Bytes_19(void) {
 	set_cmt	(0X4C11ED,	"double",	0);
 	make_array	(0X4C11F6,	0XA);
 	create_insn	(0X4C1200);
+	set_name	(0X4C1200,	"QGSound_Reset");
 	create_insn	(x=0X4C1210);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4C1216);
@@ -119026,14 +119153,18 @@ static Bytes_19(void) {
 	create_insn	(0X4C1CE0);
 	make_array	(0X4C1CFE,	0X2);
 	create_insn	(0X4C1D00);
+	set_name	(0X4C1D00,	"QGSound_IsPlaying");
 	make_array	(0X4C1D0B,	0X5);
 	create_insn	(0X4C1D10);
 	make_array	(0X4C1D1A,	0X6);
 	create_insn	(0X4C1D20);
+	set_name	(0X4C1D20,	"QGSound_IsLooping");
 	make_array	(0X4C1D33,	0XD);
 	create_insn	(0X4C1D40);
+	set_name	(0X4C1D40,	"QGSound_GetPosition");
 	make_array	(0X4C1D4A,	0X6);
 	create_insn	(0X4C1D50);
+	set_name	(0X4C1D50,	"QGSound_GetFlagB0");
 	make_array	(0X4C1D5E,	0X2);
 	create_insn	(0X4C1D60);
 	create_insn	(x=0X4C1D69);
@@ -119070,6 +119201,15 @@ static Bytes_19(void) {
 	op_plain_offset	(x,	1,	0);
 	op_plain_offset	(x,	129,	0);
 	make_array	(0X4C1EC7,	0X9);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_20(void) {
+        auto x;
+#define id x
+
 	create_insn	(0X4C1ED0);
 	create_insn	(x=0X4C1EDC);
 	op_plain_offset	(x,	1,	0);
@@ -119435,15 +119575,6 @@ static Bytes_19(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4C2B80);
 	op_stkvar	(x,	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_20(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X4C2B88);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4C2B90);
@@ -124958,6 +125089,15 @@ static Bytes_20(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4CC874);
 	op_stkvar	(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_21(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X4CC87F);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4CC883);
@@ -125350,15 +125490,6 @@ static Bytes_20(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4CD052);
 	op_hex		(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_21(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X4CD05B);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4CD05F);
@@ -129870,12 +130001,16 @@ static Bytes_21(void) {
 	create_insn	(0X4D5950);
 	make_array	(0X4D5965,	0XB);
 	create_insn	(0X4D5970);
+	set_name	(0X4D5970,	"QGMessageTree_dtor");
 	create_insn	(x=0X4D5978);
+	op_stkvar	(x,	0);
 	op_hex		(x,	1);
+	set_cmt	(0X4D5986,	"hMem",	0);
 	create_insn	(x=0X4D598C);
 	op_hex		(x,	1);
 	make_array	(0X4D5995,	0XB);
 	create_insn	(0X4D59A0);
+	set_name	(0X4D59A0,	"QGMessageTree_ctor");
 	create_insn	(x=0X4D59A2);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -130053,6 +130188,7 @@ static Bytes_21(void) {
 	make_array	(0X4D5D53,	0XD);
 	create_insn	(x=0X4D5D60);
 	op_stkvar	(x,	1);
+	set_name	(0X4D5D60,	"QGMessageTree_GetValue");
 	create_insn	(x=0X4D5D64);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4D5D69);
@@ -130072,6 +130208,7 @@ static Bytes_21(void) {
 	make_array	(0X4D5DFE,	0X2);
 	create_insn	(x=0X4D5E00);
 	op_stkvar	(x,	1);
+	set_name	(0X4D5E00,	"QGMessageTree_NextIndex");
 	create_insn	(x=0X4D5E04);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4D5E0D);
@@ -130111,6 +130248,7 @@ static Bytes_21(void) {
 	make_array	(0X4D5FB6,	0XA);
 	create_insn	(x=0X4D5FC0);
 	op_hex		(x,	1);
+	set_name	(0X4D5FC0,	"QGMessageTree_FindNode");
 	create_insn	(x=0X4D5FC6);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4D5FCE);
@@ -130278,6 +130416,7 @@ static Bytes_21(void) {
 	make_array	(0X4D645C,	0X4);
 	create_insn	(x=0X4D6460);
 	op_stkvar	(x,	1);
+	set_name	(0X4D6460,	"QGMessageTree_CompareKey");
 	create_insn	(x=0X4D6464);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4D6474);
@@ -130405,12 +130544,14 @@ static Bytes_21(void) {
 	op_plain_offset	(x,	1,	0);
 	op_plain_offset	(x,	129,	0);
 	make_array	(0X4D67C7,	0X9);
-	create_insn	(0X4D67D0);
+	create_insn	(x=0X4D67D0);
+	op_stkvar	(x,	1);
 	create_insn	(x=0X4D67D7);
 	op_hex		(x,	1);
 	create_insn	(x=0X4D67D9);
 	op_plain_offset	(x,	1,	0);
 	op_plain_offset	(x,	129,	0);
+	set_cmt	(0X4D67E8,	"hMem",	0);
 	create_insn	(x=0X4D67EE);
 	op_hex		(x,	1);
 	make_array	(0X4D67F7,	0X9);
@@ -130879,6 +131020,15 @@ static Bytes_21(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4D725D);
 	op_stkvar	(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_22(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X4D726A);
 	op_hex		(x,	1);
 	create_insn	(0X4D726E);
@@ -131242,15 +131392,6 @@ static Bytes_21(void) {
 	create_insn	(x=0X4D7CAD);
 	op_stkvar	(x,	1);
 	create_insn	(0X4D7CBB);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_22(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X4D7CBF);
 	op_stkvar	(x,	0);
 	set_cmt	(0X4D7CD5,	"jumptable 004D7C8B case 2",	1);
@@ -135885,6 +136026,15 @@ static Bytes_22(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4DE403);
 	op_stkvar	(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_23(void) {
+        auto x;
+#define id x
+
 	create_insn	(0X4DE415);
 	create_insn	(x=0X4DE42E);
 	op_stkvar	(x,	1);
@@ -136288,15 +136438,6 @@ static Bytes_22(void) {
 	op_plain_offset	(x,	128,	0);
 	create_insn	(x=0X4DED9C);
 	op_stkvar	(x,	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_23(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X4DEDA6);
 	op_plain_offset	(x,	1,	0);
 	op_plain_offset	(x,	129,	0);
@@ -142043,6 +142184,15 @@ static Bytes_23(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X4E5043);
 	op_stkvar	(x,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_24(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X4E5047);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4E504B);
@@ -142461,15 +142611,6 @@ static Bytes_23(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4E5604);
 	op_stkvar	(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_24(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X4E560B);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4E5612);
@@ -148377,6 +148518,15 @@ static Bytes_24(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4EB0A1);
 	op_stkvar	(x,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_25(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X4EB0B6);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4EB0C0);
@@ -148745,15 +148895,6 @@ static Bytes_24(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X4EB95D);
 	op_stkvar	(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_25(void) {
-        auto x;
-#define id x
-
 	set_cmt	(0X4EB961,	"lpLibFileName",	0);
 	create_insn	(x=0X4EB96E);
 	op_hex		(x,	1);
@@ -153317,6 +153458,15 @@ static Bytes_25(void) {
 	set_cmt	(0X4F0135,	" - internal hardware - UNDEFINED OPCODE (80286+)",	0);
 	create_insn	(x=0X4F0135);
 	op_hex		(x,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_26(void) {
+        auto x;
+#define id x
+
 	set_cmt	(0X4F0137,	"jumptable 004EFD1D case 58",	1);
 	create_insn	(x=0X4F0137);
 	op_stkvar	(x,	1);
@@ -153659,15 +153809,6 @@ static Bytes_25(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X4F0619);
 	op_stkvar	(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_26(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X4F061D);
 	op_hex		(x,	1);
 	create_insn	(x=0X4F0629);
@@ -158353,6 +158494,15 @@ static Bytes_26(void) {
 	set_cmt	(0X4F6437,	"void *",	0);
 	create_insn	(0X4F6442);
 	set_cmt	(0X4F6445,	"void *",	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_27(void) {
+        auto x;
+#define id x
+
 	create_insn	(0X4F6450);
 	set_cmt	(0X4F6453,	"void *",	0);
 	create_insn	(0X4F645E);
@@ -158636,15 +158786,6 @@ static Bytes_26(void) {
 	make_array	(0X4F6A22,	0XE);
 	set_cmt	(0X4F6A30,	"void *",	0);
 	create_insn	(0X4F6A30);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_27(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X4F6A38);
 	op_plain_offset	(x,	1,	0);
 	op_plain_offset	(x,	129,	0);
@@ -163002,6 +163143,15 @@ static Bytes_27(void) {
 	create_insn	(0X4FBE2E);
 	create_insn	(x=0X4FBE34);
 	op_hex		(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_28(void) {
+        auto x;
+#define id x
+
 	set_cmt	(0X4FBE41,	"void *",	0);
 	create_insn	(0X4FBE49);
 	create_insn	(0X4FBE4A);
@@ -163343,15 +163493,6 @@ static Bytes_27(void) {
 	create_insn	(x=0X4FC548);
 	op_hex		(x,	1);
 	set_cmt	(0X4FC555,	"void *",	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_28(void) {
-        auto x;
-#define id x
-
 	create_insn	(0X4FC55D);
 	create_insn	(0X4FC55E);
 	create_insn	(x=0X4FC561);
@@ -167485,6 +167626,15 @@ static Bytes_28(void) {
 	create_insn	(0X501598);
 	create_insn	(x=0X50159B);
 	op_hex		(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_29(void) {
+        auto x;
+#define id x
+
 	set_cmt	(0X5015A8,	"void *",	0);
 	create_insn	(0X5015B0);
 	create_insn	(0X5015B1);
@@ -167816,15 +167966,6 @@ static Bytes_28(void) {
 	op_hex		(x,	1);
 	set_cmt	(0X501C57,	"void *",	0);
 	create_insn	(0X501C5F);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_29(void) {
-        auto x;
-#define id x
-
 	create_insn	(0X501C60);
 	create_insn	(0X501C6B);
 	create_insn	(x=0X501C6E);
@@ -172131,6 +172272,15 @@ static Bytes_29(void) {
 	create_dword	(x=0X507228);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_30(void) {
+        auto x;
+#define id x
+
 	make_array	(0X50722C,	0X4);
 	create_double	(0X507230);
 	create_double	(0X507238);
@@ -172505,15 +172655,6 @@ static Bytes_29(void) {
 	create_dword	(x=0X5075D8);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_30(void) {
-        auto x;
-#define id x
-
 	create_dword	(x=0X5075DC);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -173882,9 +174023,11 @@ static Bytes_30(void) {
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
 	make_array	(0X508C54,	0X4);
+	set_cmt	(0X508C58,	"QGCharacter vtable (29 slots seen). Object 0x620 bytes (QGGame_NewCharacter, ctor sub_42DFC0 after base sub_4257A0)",	0);
 	create_dword	(x=0X508C58);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
+	set_name	(0X508C58,	"QGCharacter_vtbl");
 	create_dword	(x=0X508C5C);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -177742,6 +177885,15 @@ static Bytes_30(void) {
 	create_dword	(x=0X50AB2C);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_31(void) {
+        auto x;
+#define id x
+
 	create_dword	(x=0X50AB30);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -178108,15 +178260,6 @@ static Bytes_30(void) {
 	make_array	(0X50B1F8,	0X5);
 	create_dword	(0X50B20C);
 	make_array	(0X50B20C,	0X5);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_31(void) {
-        auto x;
-#define id x
-
 	create_dword	(0X50B220);
 	make_array	(0X50B220,	0X5);
 	create_dword	(0X50B234);
@@ -181915,9 +182058,11 @@ static Bytes_31(void) {
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
 	make_array	(0X50F0BC,	0X4);
+	set_cmt	(0X50F0C0,	"QGScriptAtom vtable (0x78 byte step records of a QGScript; slot 2 = QGScriptAtom_Execute 0x4B9910)",	0);
 	create_dword	(x=0X50F0C0);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
+	set_name	(0X50F0C0,	"QGScriptAtom_vtbl");
 	create_dword	(x=0X50F0C4);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -181939,9 +182084,11 @@ static Bytes_31(void) {
 	create_dword	(x=0X50F0DC);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
+	set_cmt	(0X50F0E0,	"QGScript vtable, 135 slots (0x218 bytes of slots)",	0);
 	create_dword	(x=0X50F0E0);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
+	set_name	(0X50F0E0,	"QGScript_vtbl");
 	create_dword	(x=0X50F0E4);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -182480,9 +182627,11 @@ static Bytes_31(void) {
 	create_dword	(x=0X50F464);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
+	set_cmt	(0X50F468,	"QGSound vtable (23 slots). Object: G2Node base, +0x10 secondary vtable, +0x1C impl (0x200 or 0x174 bytes: playing flag at impl+0x4A)",	0);
 	create_dword	(x=0X50F468);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
+	set_name	(0X50F468,	"QGSound_vtbl");
 	create_dword	(x=0X50F46C);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -183076,9 +183225,11 @@ static Bytes_31(void) {
 	create_dword	(x=0X510BE4);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
+	set_cmt	(0X510BE8,	"QGMessageTree vtable: +0 dtor, +4 GetValue, +8 NextIndex",	0);
 	create_dword	(x=0X510BE8);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
+	set_name	(0X510BE8,	"QGMessageTree_vtbl");
 	create_dword	(x=0X510BEC);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -183310,6 +183461,15 @@ static Bytes_31(void) {
 	create_dword	(x=0X510E30);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_32(void) {
+        auto x;
+#define id x
+
 	create_dword	(x=0X510E34);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -183669,15 +183829,6 @@ static Bytes_31(void) {
 	create_double	(0X5112F0);
 	create_double	(0X5112F8);
 	create_double	(0X511300);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_32(void) {
-        auto x;
-#define id x
-
 	create_double	(0X511308);
 	create_double	(0X511310);
 	create_strlit	(0X511318,	0XF);
@@ -186017,6 +186168,15 @@ static Bytes_32(void) {
 	MakeStruct	(0X517080,	"UnwindMapEntry");
 	MakeStruct	(0X517088,	"FuncInfoV1");
 	make_array	(0X5170A4,	0X4);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_33(void) {
+        auto x;
+#define id x
+
 	MakeStruct	(0X5170A8,	"UnwindMapEntry");
 	MakeStruct	(0X5170B0,	"UnwindMapEntry");
 	MakeStruct	(0X5170B8,	"FuncInfoV1");
@@ -186206,15 +186366,6 @@ static Bytes_32(void) {
 	MakeStruct	(0X517868,	"FuncInfoV1");
 	make_array	(0X517884,	0X4);
 	MakeStruct	(0X517888,	"UnwindMapEntry");
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_33(void) {
-        auto x;
-#define id x
-
 	MakeStruct	(0X517890,	"UnwindMapEntry");
 	MakeStruct	(0X517898,	"FuncInfoV1");
 	make_array	(0X5178B4,	0X4);
@@ -188512,6 +188663,15 @@ static Bytes_33(void) {
 	MakeStruct	(0X51CE00,	"FuncInfoV1");
 	make_array	(0X51CE1C,	0X4);
 	MakeStruct	(0X51CE20,	"UnwindMapEntry");
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_34(void) {
+        auto x;
+#define id x
+
 	MakeStruct	(0X51CE28,	"FuncInfoV1");
 	make_array	(0X51CE44,	0X4);
 	MakeStruct	(0X51CE48,	"UnwindMapEntry");
@@ -188694,15 +188854,6 @@ static Bytes_33(void) {
 	MakeStruct	(0X51D4F0,	"FuncInfoV1");
 	make_array	(0X51D50C,	0X4);
 	MakeStruct	(0X51D510,	"UnwindMapEntry");
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_34(void) {
-        auto x;
-#define id x
-
 	MakeStruct	(0X51D518,	"FuncInfoV1");
 	make_array	(0X51D534,	0X4);
 	MakeStruct	(0X51D538,	"UnwindMapEntry");
@@ -191301,6 +191452,15 @@ static Bytes_34(void) {
 	make_array	(0X5234E4,	0X6);
 	create_dword	(0X5234FC);
 	make_array	(0X5234FC,	0X5);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_35(void) {
+        auto x;
+#define id x
+
 	create_dword	(0X523510);
 	make_array	(0X523510,	0X3);
 	create_dword	(0X52351C);
@@ -191657,15 +191817,6 @@ static Bytes_34(void) {
 	make_array	(0X524178,	0X3);
 	create_dword	(0X524184);
 	make_array	(0X524184,	0X7);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_35(void) {
-        auto x;
-#define id x
-
 	create_dword	(0X5241A0);
 	make_array	(0X5241A0,	0X3);
 	create_dword	(0X5241AC);
@@ -196170,6 +196321,15 @@ static Bytes_35(void) {
 	create_dword	(x=0X52E300);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_36(void) {
+        auto x;
+#define id x
+
 	create_dword	(0X52E304);
 	make_array	(0X52E304,	0X2);
 	create_dword	(0X52E30C);
@@ -196534,15 +196694,6 @@ static Bytes_35(void) {
 	make_array	(0X52F094,	0X8);
 	create_dword	(0X52F0B4);
 	make_array	(0X52F0B4,	0X10);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_36(void) {
-        auto x;
-#define id x
-
 	create_dword	(0X52F0F4);
 	make_array	(0X52F0F4,	0X5);
 	create_dword	(0X52F108);
@@ -201054,6 +201205,15 @@ static Bytes_36(void) {
 	make_array	(0X538F2C,	0X5);
 	create_dword	(0X538F40);
 	make_array	(0X538F40,	0X4);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_37(void) {
+        auto x;
+#define id x
+
 	create_dword	(0X538F50);
 	make_array	(0X538F50,	0X4);
 	create_dword	(0X538F60);
@@ -201423,15 +201583,6 @@ static Bytes_36(void) {
 	make_array	(0X539B60,	0X4);
 	create_dword	(0X539B70);
 	make_array	(0X539B70,	0X3);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_37(void) {
-        auto x;
-#define id x
-
 	create_dword	(0X539B7C);
 	make_array	(0X539B7C,	0X5);
 	create_dword	(0X539B90);
@@ -205923,6 +206074,15 @@ static Bytes_37(void) {
 	create_dword	(0X549DC8);
 	create_dword	(0X549DCC);
 	make_array	(0X549DCC,	0X4);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_38(void) {
+        auto x;
+#define id x
+
 	create_dword	(x=0X549DDC);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -206250,15 +206410,6 @@ static Bytes_37(void) {
 	make_array	(0X54A7A0,	0X2);
 	create_dword	(0X54A7A8);
 	make_array	(0X54A7A8,	0X4);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_38(void) {
-        auto x;
-#define id x
-
 	create_dword	(x=0X54A7B8);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -210540,6 +210691,15 @@ static Bytes_38(void) {
 	make_array	(0X553C84,	0X8);
 	create_dword	(0X553CA4);
 	make_array	(0X553CA4,	0X6);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_39(void) {
+        auto x;
+#define id x
+
 	create_dword	(x=0X553CBC);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -210914,15 +211074,6 @@ static Bytes_38(void) {
 	make_array	(0X5547C8,	0X4);
 	create_dword	(0X5547D8);
 	make_array	(0X5547D8,	0X6);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_39(void) {
-        auto x;
-#define id x
-
 	create_dword	(0X5547F0);
 	make_array	(0X5547F0,	0X2);
 	create_dword	(x=0X5547F8);
@@ -214716,6 +214867,15 @@ static Bytes_39(void) {
 	make_array	(0X55B028,	0X4);
 	create_strlit	(0X55B038,	0X10);
 	set_name	(0X55B038,	"aFsoldicediamon");
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_40(void) {
+        auto x;
+#define id x
+
 	create_dword	(0X55B048);
 	make_array	(0X55B048,	0X4);
 	create_strlit	(0X55B058,	0XF);
@@ -214998,15 +215158,6 @@ static Bytes_39(void) {
 	make_array	(0X55B7A4,	0X5);
 	create_strlit	(0X55B7B8,	0XB);
 	set_name	(0X55B7B8,	"aFtsjulanar");
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_40(void) {
-        auto x;
-#define id x
-
 	create_dword	(0X55B7C4);
 	make_array	(0X55B7C4,	0X5);
 	create_strlit	(0X55B7D8,	0X9);
@@ -219033,6 +219184,15 @@ static Bytes_40(void) {
 	create_byte	(0X5686D0);
 	make_array	(0X5686D1,	0X7);
 	create_dword	(0X5686D8);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_41(void) {
+        auto x;
+#define id x
+
 	create_dword	(0X5686DC);
 	create_dword	(0X5686E0);
 	create_dword	(0X5686E4);
@@ -219325,15 +219485,6 @@ static Bytes_40(void) {
 	set_name	(0X56A000,	"__IMPORT_DESCRIPTOR_KERNEL32");
 	set_cmt	(0X56A004,	"Time stamp",	0);
 	create_dword	(0X56A004);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_41(void) {
-        auto x;
-#define id x
-
 	set_cmt	(0X56A008,	"Forwarder Chain",	0);
 	create_dword	(0X56A008);
 	set_cmt	(0X56A00C,	"DLL Name",	0);
@@ -220820,14 +220971,14 @@ static Functions_0(void) {
 	set_func_flags(0X4062F0,0x5400);
 	set_frame_size(0X4062F0, 0, 0, 0);
 	add_func    (0X406300,0X40633D);
-	set_func_flags(0X406300,0x5444);
+	set_func_flags(0X406300,0x5404);
 	set_frame_size(0X406300, 0, 0, 0);
 	add_func    (0X406350,0X40635A);
-	set_func_flags(0X406350,0x5444);
+	set_func_flags(0X406350,0x5404);
 	set_func_cmt(0X406350,	"Microsoft VisualC 2-14/net runtime", 1);
 	set_frame_size(0X406350, 0, 0, 0);
 	add_func    (0X406360,0X406631);
-	set_func_flags(0X406360,0x5444);
+	set_func_flags(0X406360,0x5404);
 	set_frame_size(0X406360, 0, 0, 0);
 	add_func    (0X406650,0X406664);
 	set_func_flags(0X406650,0x5400);
@@ -220876,7 +221027,7 @@ static Functions_0(void) {
 	set_func_flags(0X407D10,0x5400);
 	set_frame_size(0X407D10, 0, 0, 0X8);
 	add_func    (0X407D30,0X407D50);
-	set_func_flags(0X407D30,0x5444);
+	set_func_flags(0X407D30,0x5404);
 	SetType(0X407D30, "void *__thiscall std__locale__facet___scalar_deleting_destructor_(std::locale::facet *__hidden this, unsigned int);");
 	set_frame_size(0X407D30, 0X4, 0, 0X4);
 	add_func    (0X407D50,0X407D70);
@@ -221426,7 +221577,7 @@ static Functions_0(void) {
 	SetType(0X4150C0, "void __thiscall sub_4150C0(void *);");
 	set_frame_size(0X4150C0, 0XE0, 0, 0);
 	add_func    (0X415310,0X4153D3);
-	set_func_flags(0X415310,0x5444);
+	set_func_flags(0X415310,0x5404);
 	SetType(0X415310, "void __thiscall std__ios_base___ios_base(std::ios_base *__hidden this);");
 	set_frame_size(0X415310, 0X18, 0, 0);
 	add_func    (0X4153E0,0X41544F);
@@ -221505,7 +221656,7 @@ static Functions_0(void) {
 	SetType(0X4169F0, "int __thiscall sub_4169F0(std::ios_base *this, char);");
 	set_frame_size(0X4169F0, 0XC, 0, 0X4);
 	add_func    (0X416A50,0X416B8C);
-	set_func_flags(0X416A50,0x5444);
+	set_func_flags(0X416A50,0x5404);
 	SetType(0X416A50, "void __thiscall std__strstreambuf___strstreambuf(std::strstreambuf *__hidden this);");
 	set_frame_size(0X416A50, 0X30, 0, 0);
 	add_func    (0X416B90,0X416D14);
@@ -221576,7 +221727,7 @@ static Functions_0(void) {
 	set_func_flags(0X419D70,0x5400);
 	set_frame_size(0X419D70, 0X18, 0, 0);
 	add_func    (0X419EC0,0X419F31);
-	set_func_flags(0X419EC0,0x5444);
+	set_func_flags(0X419EC0,0x5404);
 	SetType(0X419EC0, "void __thiscall std__strstreambuf___strstreambuf(std::strstreambuf *__hidden this);");
 	set_frame_size(0X419EC0, 0X14, 0, 0);
 	add_func    (0X419F40,0X419F58);
@@ -221622,7 +221773,7 @@ static Functions_0(void) {
 	set_func_flags(0X41A4E0,0x5400);
 	set_frame_size(0X41A4E0, 0X2C, 0, 0X4);
 	add_func    (0X41A5F0,0X41A671);
-	set_func_flags(0X41A5F0,0x5444);
+	set_func_flags(0X41A5F0,0x5404);
 	SetType(0X41A5F0, "void __thiscall std__strstreambuf___strstreambuf(std::strstreambuf *__hidden this);");
 	set_frame_size(0X41A5F0, 0X18, 0, 0);
 	add_func    (0X41A680,0X41A685);
@@ -221797,7 +221948,7 @@ static Functions_0(void) {
 	set_func_flags(0X41CF70,0x5400);
 	set_frame_size(0X41CF70, 0, 0, 0);
 	add_func    (0X41CF90,0X41CFB0);
-	set_func_flags(0X41CF90,0x5444);
+	set_func_flags(0X41CF90,0x5404);
 	SetType(0X41CF90, "void *__thiscall std__locale__facet___scalar_deleting_destructor_(std::locale::facet *__hidden this, unsigned int);");
 	set_frame_size(0X41CF90, 0X4, 0, 0X4);
 	add_func    (0X41CFB0,0X41D013);
@@ -222173,6 +222324,9 @@ static Functions_0(void) {
 	add_func    (0X423C60,0X423D43);
 	set_func_flags(0X423C60,0x5400);
 	set_frame_size(0X423C60, 0X8, 0, 0X4);
+	add_func    (0X423D50,0X423D91);
+	set_func_flags(0X423D50,0x5400);
+	set_frame_size(0X423D50, 0, 0, 0X8);
 	add_func    (0X423DA0,0X423DEA);
 	set_func_flags(0X423DA0,0x5400);
 	set_frame_size(0X423DA0, 0X14, 0, 0X8);
@@ -222305,39 +222459,49 @@ static Functions_0(void) {
 	set_frame_size(0X425F50, 0X10, 0, 0X8);
 	add_func    (0X425FF0,0X426013);
 	set_func_flags(0X425FF0,0x5400);
+	set_func_cmt(0X425FF0,	"QGCharacter slot +0x30: posts state-log command 0x0F for object [this+0x24] (a setter whose change is logged/replicated)", 0);
 	set_frame_size(0X425FF0, 0, 0, 0X4);
 	add_func    (0X426020,0X426043);
 	set_func_flags(0X426020,0x5400);
+	set_func_cmt(0X426020,	"QGCharacter slot +0x34: posts state-log command 0x0E for object [this+0x24] (a setter whose change is logged/replicated)", 0);
 	set_frame_size(0X426020, 0, 0, 0X4);
 	add_func    (0X426050,0X42607C);
 	set_func_flags(0X426050,0x5400);
-	SetType(0X426050, "int __stdcall sub_426050(double);");
+	SetType(0X426050, "int __stdcall QGCharacter_Set_cmd0D(double);");
+	set_func_cmt(0X426050,	"QGCharacter slot +0x38: posts state-log command 0x0D for object [this+0x24] (a setter whose change is logged/replicated)", 0);
 	set_frame_size(0X426050, 0, 0, 0X8);
 	add_func    (0X426080,0X4260A3);
 	set_func_flags(0X426080,0x5400);
 	set_frame_size(0X426080, 0, 0, 0X4);
 	add_func    (0X4260B0,0X4260D8);
 	set_func_flags(0X4260B0,0x5400);
+	set_func_cmt(0X4260B0,	"QGCharacter slot +0x3C: posts state-log command 0x0C for object [this+0x24] (a setter whose change is logged/replicated)", 0);
 	set_frame_size(0X4260B0, 0, 0, 0X4);
 	add_func    (0X4260E0,0X426103);
 	set_func_flags(0X4260E0,0x5400);
+	set_func_cmt(0X4260E0,	"QGCharacter slot +0x40: posts state-log command 0x14 for object [this+0x24] (a setter whose change is logged/replicated)", 0);
 	set_frame_size(0X4260E0, 0, 0, 0X4);
 	add_func    (0X426110,0X42621F);
 	set_func_flags(0X426110,0x5400);
-	SetType(0X426110, "int __stdcall sub_426110(double, double, double, double, double, double);");
+	SetType(0X426110, "int __stdcall QGCharacter_Set_cmd13(double, double, double, double, double, double);");
+	set_func_cmt(0X426110,	"QGCharacter slot +0x44: posts state-log command 0x13 for object [this+0x24] (a setter whose change is logged/replicated)", 0);
 	set_frame_size(0X426110, 0XC, 0, 0X30);
 	add_func    (0X426220,0X42627D);
 	set_func_flags(0X426220,0x5400);
-	SetType(0X426220, "int __stdcall sub_426220(double, double);");
+	SetType(0X426220, "int __stdcall QGCharacter_Set_cmd12(double, double);");
+	set_func_cmt(0X426220,	"QGCharacter slot +0x48: posts state-log command 0x12 for object [this+0x24] (a setter whose change is logged/replicated)", 0);
 	set_frame_size(0X426220, 0, 0, 0X10);
 	add_func    (0X426280,0X4262B5);
 	set_func_flags(0X426280,0x5400);
+	set_func_cmt(0X426280,	"QGCharacter slot +0x4C: posts state-log command 0x10 for object [this+0x24] (a setter whose change is logged/replicated)", 0);
 	set_frame_size(0X426280, 0, 0, 0XC);
 	add_func    (0X4262C0,0X426334);
 	set_func_flags(0X4262C0,0x5400);
+	set_func_cmt(0X4262C0,	"QGCharacter slot +0x60: posts state-log command 0x1A for object [this+0x24] (a setter whose change is logged/replicated)", 0);
 	set_frame_size(0X4262C0, 0, 0, 0XC);
 	add_func    (0X426340,0X426363);
 	set_func_flags(0X426340,0x5400);
+	set_func_cmt(0X426340,	"QGCharacter slot +0x64: posts state-log command 0x0A for object [this+0x24] (a setter whose change is logged/replicated)", 0);
 	set_frame_size(0X426340, 0, 0, 0X4);
 	add_func    (0X426370,0X426388);
 	set_func_flags(0X426370,0x5400);
@@ -222415,7 +222579,7 @@ static Functions_0(void) {
 	set_func_flags(0X42A560,0x5400);
 	set_frame_size(0X42A560, 0, 0, 0X4);
 	add_func    (0X42A58F,0X42A594);
-	set_func_flags(0X42A58F,0x5444);
+	set_func_flags(0X42A58F,0x5404);
 	set_frame_size(0X42A58F, 0, 0, 0X4);
 	add_func    (0X42A5A0,0X42A711);
 	set_func_flags(0X42A5A0,0x5c10);
@@ -222497,15 +222661,20 @@ static Functions_0(void) {
 	set_frame_size(0X42DB70, 0X50, 4, 0);
 	add_func    (0X42DEF0,0X42DF2A);
 	set_func_flags(0X42DEF0,0x5400);
+	set_func_cmt(0X42DEF0,	"QGCharacter slot +0x2C: posts state-log command 0x1C for object [this+0x24] (a setter whose change is logged/replicated)", 0);
 	set_frame_size(0X42DEF0, 0X4, 0, 0X4);
 	add_func    (0X42DF30,0X42DF9B);
 	set_func_flags(0X42DF30,0x5400);
 	set_frame_size(0X42DF30, 0X14, 0, 0X4);
+	add_func    (0X42DFA0,0X42DFBE);
+	set_func_flags(0X42DFA0,0x5400);
+	set_frame_size(0X42DFA0, 0X4, 0, 0X4);
 	add_func    (0X42DFC0,0X42E03B);
 	set_func_flags(0X42DFC0,0x5400);
+	set_func_cmt(0X42DFC0,	"QGCharacter ctor (0x620 bytes)", 0);
 	set_frame_size(0X42DFC0, 0X14, 0, 0X8);
 	add_func    (0X42E040,0X42E0C1);
-	set_func_flags(0X42E040,0x5444);
+	set_func_flags(0X42E040,0x5404);
 	SetType(0X42E040, "void __thiscall std__strstreambuf___strstreambuf(std::strstreambuf *__hidden this);");
 	set_frame_size(0X42E040, 0X18, 0, 0);
 	set_name(0X4F6B68, "??1strstreambuf@std@@UAE@XZ_2_SEH", SN_LOCAL);
@@ -222513,7 +222682,7 @@ static Functions_0(void) {
 	set_func_flags(0X42E0D0,0x5400);
 	set_frame_size(0X42E0D0, 0X18, 0, 0);
 	add_func    (0X42E170,0X42E179);
-	set_func_flags(0X42E170,0x5444);
+	set_func_flags(0X42E170,0x5404);
 	SetType(0X42E170, "int *__cdecl _errno();");
 	set_frame_size(0X42E170, 0, 0, 0);
 	add_func    (0X42E180,0X42E1BD);
@@ -222865,7 +223034,7 @@ static Functions_0(void) {
 	set_func_flags(0X437D50,0x5400);
 	set_frame_size(0X437D50, 0, 0, 0X4);
 	add_func    (0X437E10,0X437E16);
-	set_func_flags(0X437E10,0x5444);
+	set_func_flags(0X437E10,0x5404);
 	SetType(0X437E10, "int __cdecl _RTC_NumErrors();");
 	set_frame_size(0X437E10, 0, 0, 0);
 	add_func    (0X437E60,0X437E91);
@@ -223501,7 +223670,7 @@ static Functions_0(void) {
 	set_func_flags(0X448560,0x5400);
 	set_frame_size(0X448560, 0, 0, 0);
 	add_func    (0X448570,0X448579);
-	set_func_flags(0X448570,0x5444);
+	set_func_flags(0X448570,0x5404);
 	SetType(0X448570, "int *__cdecl _errno_0();");
 	set_frame_size(0X448570, 0, 0, 0);
 	add_func    (0X448580,0X44859B);
@@ -223566,7 +223735,7 @@ static Functions_0(void) {
 	SetType(0X449680, "int __stdcall sub_449680(int, int, int, double);");
 	set_frame_size(0X449680, 0X58, 0, 0X14);
 	add_func    (0X449980,0X4499F7);
-	set_func_flags(0X449980,0x5444);
+	set_func_flags(0X449980,0x5404);
 	SetType(0X449980, "void __thiscall std__strstreambuf___strstreambuf(std::strstreambuf *__hidden this);");
 	set_frame_size(0X449980, 0X14, 0, 0);
 	set_name(0X4F98D9, "??1strstreambuf@std@@UAE@XZ_3_SEH", SN_LOCAL);
@@ -223603,6 +223772,10 @@ static Functions_0(void) {
 	add_func    (0X44B910,0X44BA05);
 	set_func_flags(0X44B910,0x5400);
 	set_frame_size(0X44B910, 0X2C, 0, 0X14);
+}
+
+static Functions_1(void) {
+
 	add_func    (0X44BA40,0X44BA52);
 	set_func_flags(0X44BA40,0x5400);
 	set_frame_size(0X44BA40, 0, 0, 0);
@@ -223690,10 +223863,6 @@ static Functions_0(void) {
 	add_func    (0X44D940,0X44DA1F);
 	set_func_flags(0X44D940,0x5400);
 	set_frame_size(0X44D940, 0X3C, 0, 0X14);
-}
-
-static Functions_1(void) {
-
 	add_func    (0X44DA20,0X44DA41);
 	set_func_flags(0X44DA20,0x5400);
 	set_frame_size(0X44DA20, 0X4, 0, 0X4);
@@ -223867,7 +224036,7 @@ static Functions_1(void) {
 	set_func_flags(0X453C80,0x5400);
 	set_frame_size(0X453C80, 0X4, 0, 0X4);
 	add_func    (0X453D90,0X453D93);
-	set_func_flags(0X453D90,0x5440);
+	set_func_flags(0X453D90,0x5400);
 	set_frame_size(0X453D90, 0, 0, 0X8);
 	add_func    (0X453DA0,0X453DE6);
 	set_func_flags(0X453DA0,0x5400);
@@ -223954,7 +224123,7 @@ static Functions_1(void) {
 	set_func_flags(0X4551C0,0x5400);
 	set_frame_size(0X4551C0, 0X6C, 0, 0X8);
 	add_func    (0X455760,0X455863);
-	set_func_flags(0X455760,0x5444);
+	set_func_flags(0X455760,0x5404);
 	SetType(0X455760, "void __thiscall std__strstreambuf___strstreambuf(std::strstreambuf *__hidden this);");
 	set_frame_size(0X455760, 0X18, 0, 0);
 	set_name(0X4FADC8, "??1strstreambuf@std@@UAE@XZ_4_SEH", SN_LOCAL);
@@ -224004,7 +224173,7 @@ static Functions_1(void) {
 	set_func_flags(0X456620,0x5400);
 	set_frame_size(0X456620, 0X20, 0, 0X8);
 	add_func    (0X4566E0,0X456793);
-	set_func_flags(0X4566E0,0x5444);
+	set_func_flags(0X4566E0,0x5404);
 	SetType(0X4566E0, "void __thiscall std__ios_base___ios_base(std::ios_base *__hidden this);");
 	set_frame_size(0X4566E0, 0X18, 0, 0);
 	set_name(0X4FAF73, "??1ios_base@std@@UAE@XZ_0_SEH", SN_LOCAL);
@@ -224288,6 +224457,7 @@ static Functions_1(void) {
 	set_frame_size(0X45EB80, 0, 0, 0);
 	add_func    (0X45EC00,0X45EC4F);
 	set_func_flags(0X45EC00,0x5400);
+	set_func_cmt(0X45EC00,	"G2Node base: unlink from owner list (+4 prev, +8 next, +0xC owner). Shared by QGScript/QGSound/QGCharacter", 0);
 	set_frame_size(0X45EC00, 0, 0, 0);
 	add_func    (0X45ED20,0X45EDD6);
 	set_func_flags(0X45ED20,0x5400);
@@ -224939,6 +225109,9 @@ static Functions_1(void) {
 	add_func    (0X472230,0X47344E);
 	set_func_flags(0X472230,0x5c00);
 	set_frame_size(0X472230, 0X12C, 4, 0);
+	add_func    (0X473450,0X473483);
+	set_func_flags(0X473450,0x5400);
+	set_frame_size(0X473450, 0X4, 0, 0X4);
 	add_func    (0X473490,0X4734FC);
 	set_func_flags(0X473490,0x5400);
 	set_frame_size(0X473490, 0X48, 0, 0X8);
@@ -225162,7 +225335,7 @@ static Functions_1(void) {
 	set_func_flags(0X47A160,0x5400);
 	set_frame_size(0X47A160, 0X2C, 0, 0X4);
 	add_func    (0X47A240,0X47A243);
-	set_func_flags(0X47A240,0x5440);
+	set_func_flags(0X47A240,0x5400);
 	set_func_cmt(0X47A240,	"slot 19 (+0x4C) Nop args=1 heap=- subs=-", 0);
 	set_frame_size(0X47A240, 0, 0, 0X4);
 	add_func    (0X47A250,0X47A28A);
@@ -225366,7 +225539,7 @@ static Functions_1(void) {
 	set_frame_size(0X47C160, 0X10, 0, 0XC);
 	add_func    (0X47C1E0,0X47C245);
 	set_func_flags(0X47C1E0,0x5400);
-	set_func_cmt(0X47C1E0,	"slot +0xB4 (?): new 0x28 byte object, ctor sub_4C0DC0(a, b) (sound-system class, 4Cxxxx)", 0);
+	set_func_cmt(0X47C1E0,	"slot +0xB4: new 0x28 byte QGSound, ctor QGSound_ctor(a, b) (see docs/classes.md). 69 uses / 20 DLLs", 0);
 	set_frame_size(0X47C1E0, 0X10, 0, 0X8);
 	add_func    (0X47C250,0X47C260);
 	set_func_flags(0X47C250,0x5400);
@@ -225535,7 +225708,7 @@ static Functions_1(void) {
 	set_func_cmt(0X47E5D0,	"slot 83 (+0x14C) NewQGPage args=7 heap=QGPage subs=g_sys_567394", 0);
 	set_frame_size(0X47E5D0, 0X14, 0, 0X1C);
 	add_func    (0X47E680,0X47E681);
-	set_func_flags(0X47E680,0x5440);
+	set_func_flags(0X47E680,0x5400);
 	set_func_cmt(0X47E680,	"slot 111 (+0x1BC) Nop args=0 heap=- subs=-", 0);
 	set_frame_size(0X47E680, 0, 0, 0);
 	add_func    (0X47E690,0X47E6FB);
@@ -225843,7 +226016,7 @@ static Functions_1(void) {
 	set_func_flags(0X47FE80,0x5400);
 	set_frame_size(0X47FE80, 0X80, 0, 0X10);
 	add_func    (0X480190,0X480265);
-	set_func_flags(0X480190,0x5444);
+	set_func_flags(0X480190,0x5404);
 	SetType(0X480190, "void __thiscall std__strstreambuf___strstreambuf(std::strstreambuf *__hidden this);");
 	set_frame_size(0X480190, 0X18, 0, 0);
 	set_name(0X4FF3DE, "??1strstreambuf@std@@UAE@XZ_5_SEH", SN_LOCAL);
@@ -225969,11 +226142,11 @@ static Functions_1(void) {
 	set_func_flags(0X4822C0,0x5400);
 	set_frame_size(0X4822C0, 0X38, 0, 0X4);
 	add_func    (0X4824B0,0X4824CE);
-	set_func_flags(0X4824B0,0x5444);
+	set_func_flags(0X4824B0,0x5404);
 	SetType(0X4824B0, "void *__thiscall std__locale___Locimp___scalar_deleting_destructor_(std::locale::_Locimp *__hidden this, unsigned int);");
 	set_frame_size(0X4824B0, 0X4, 0, 0X4);
 	add_func    (0X4824D0,0X4825C6);
-	set_func_flags(0X4824D0,0x5444);
+	set_func_flags(0X4824D0,0x5404);
 	SetType(0X4824D0, "void __thiscall std__locale___Locimp____Locimp(std::locale::_Locimp *__hidden this);");
 	set_frame_size(0X4824D0, 0X18, 0, 0);
 	set_name(0X4FF784, "??1_Locimp@locale@std@@UAE@XZ_SEH", SN_LOCAL);
@@ -226070,6 +226243,10 @@ static Functions_1(void) {
 	add_func    (0X4835F0,0X483628);
 	set_func_flags(0X4835F0,0x5400);
 	set_frame_size(0X4835F0, 0X4, 0, 0X4);
+}
+
+static Functions_2(void) {
+
 	add_func    (0X483630,0X483820);
 	set_func_flags(0X483630,0x5400);
 	set_frame_size(0X483630, 0X150, 0, 0X8);
@@ -226167,10 +226344,6 @@ static Functions_1(void) {
 	add_func    (0X484A60,0X484AA7);
 	set_func_flags(0X484A60,0x5400);
 	set_frame_size(0X484A60, 0X4, 0, 0X24);
-}
-
-static Functions_2(void) {
-
 	add_func    (0X484AB0,0X484AF7);
 	set_func_flags(0X484AB0,0x5400);
 	set_frame_size(0X484AB0, 0X4, 0, 0X24);
@@ -226248,12 +226421,12 @@ static Functions_2(void) {
 	set_func_flags(0X485A50,0x5400);
 	set_frame_size(0X485A50, 0X4, 0, 0);
 	add_func    (0X485AE0,0X485B6E);
-	set_func_flags(0X485AE0,0x5444);
+	set_func_flags(0X485AE0,0x5404);
 	SetType(0X485AE0, "void __thiscall std__ios_base___ios_base(std::ios_base *__hidden this);");
 	set_frame_size(0X485AE0, 0X18, 0, 0);
 	set_name(0X4FFBB9, "??1ios_base@std@@UAE@XZ_1_SEH", SN_LOCAL);
 	add_func    (0X485B70,0X485CAA);
-	set_func_flags(0X485B70,0x5444);
+	set_func_flags(0X485B70,0x5404);
 	set_frame_size(0X485B70, 0X18, 0, 0X4);
 	add_func    (0X485CB0,0X485DA8);
 	set_func_flags(0X485CB0,0x5c10);
@@ -226498,7 +226671,7 @@ static Functions_2(void) {
 	set_func_flags(0X493770,0x5400);
 	set_frame_size(0X493770, 0X3C, 0, 0XC);
 	add_func    (0X493800,0X493809);
-	set_func_flags(0X493800,0x5444);
+	set_func_flags(0X493800,0x5404);
 	set_func_cmt(0X493800,	"Microsoft VisualC 2-14/net runtime", 1);
 	set_frame_size(0X493800, 0, 0, 0);
 	add_func    (0X493810,0X493826);
@@ -226591,6 +226764,7 @@ static Functions_2(void) {
 	set_frame_size(0X496330, 0X34, 0, 0XC);
 	add_func    (0X4963C0,0X49643E);
 	set_func_flags(0X4963C0,0x5400);
+	set_func_cmt(0X4963C0,	"Post(objectId, cmd, size, data*) on g_stateLog (g_sys_5684BC): allocates a record {short room(g_app+0xBC)->+8; short obj; short cmd; short len; data[]} and queues it", 0);
 	set_frame_size(0X4963C0, 0X10, 0, 0X10);
 	add_func    (0X496440,0X4965AC);
 	set_func_flags(0X496440,0x5400);
@@ -226755,18 +226929,18 @@ static Functions_2(void) {
 	set_func_flags(0X49C180,0x5400);
 	set_frame_size(0X49C180, 0X108, 0, 0X8);
 	add_func    (0X49C2E0,0X49C2E3);
-	set_func_flags(0X49C2E0,0x5440);
+	set_func_flags(0X49C2E0,0x5400);
 	set_func_cmt(0X49C2E0,	"slot 18 (+0x48) Nop args=1 heap=- subs=-", 0);
 	set_frame_size(0X49C2E0, 0, 0, 0X4);
 	add_func    (0X49C3E0,0X49C3E1);
-	set_func_flags(0X49C3E0,0x5440);
+	set_func_flags(0X49C3E0,0x5400);
 	SetType(0X49C3E0, "void __thiscall nullsub_3(void *);");
 	set_frame_size(0X49C3E0, 0, 0, 0);
 	add_func    (0X49C550,0X49CB8F);
 	set_func_flags(0X49C550,0x5410);
 	set_frame_size(0X49C550, 0XDC, 4, 0X8);
 	add_func    (0X49CB90,0X49CB91);
-	set_func_flags(0X49CB90,0x5440);
+	set_func_flags(0X49CB90,0x5400);
 	SetType(0X49CB90, "void __cdecl nullsub_4();");
 	set_frame_size(0X49CB90, 0, 0, 0);
 	add_func    (0X49CBC0,0X49CD5D);
@@ -226859,11 +227033,11 @@ static Functions_2(void) {
 	set_func_cmt(0X49F870,	"allocates a QGRoom (0x68 bytes) and runs QGRoom_ctor", 0);
 	set_frame_size(0X49F870, 0X30, 0, 0XC);
 	add_func    (0X49FBE0,0X49FBEC);
-	set_func_flags(0X49FBE0,0x5444);
+	set_func_flags(0X49FBE0,0x5404);
 	SetType(0X49FBE0, "void __thiscall std___Timevec____Timevec(std::_Timevec *__hidden this);");
 	set_frame_size(0X49FBE0, 0, 0, 0);
 	add_func    (0X49FBF0,0X49FBFD);
-	set_func_flags(0X49FBF0,0x5444);
+	set_func_flags(0X49FBF0,0x5404);
 	SetType(0X49FBF0, "void __thiscall Concurrency__details___AutoDeleter_Concurrency__details___TaskProcHandle_____AutoDeleter_Concurrency__details___TaskProcHandle_(void *);");
 	set_frame_size(0X49FBF0, 0, 0, 0);
 	add_func    (0X49FCB0,0X49FCE3);
@@ -226873,7 +227047,7 @@ static Functions_2(void) {
 	set_func_flags(0X49FCF0,0x5c10);
 	set_frame_size(0X49FCF0, 0X24, 4, 0);
 	add_func    (0X49FE20,0X49FE23);
-	set_func_flags(0X49FE20,0x5444);
+	set_func_flags(0X49FE20,0x5404);
 	SetType(0X49FE20, "Iostream_init *__thiscall Iostream_init__Iostream_init(Iostream_init *__hidden this);");
 	set_frame_size(0X49FE20, 0, 0, 0);
 	add_func    (0X49FE30,0X49FE60);
@@ -227072,9 +227246,10 @@ static Functions_2(void) {
 	set_frame_size(0X4AFA10, 0, 0, 0X8);
 	add_func    (0X4AFA30,0X4AFAEE);
 	set_func_flags(0X4AFA30,0x5400);
+	set_func_cmt(0X4AFA30,	"(?) constructor of the 0x5B0 byte object stored at g_app+0x144 (base sub_4AB280); +0x58C/+0x590 are input-lock counters. Probably the player/hero", 0);
 	set_frame_size(0X4AFA30, 0X18, 0, 0XC);
 	add_func    (0X4AFB10,0X4AFB91);
-	set_func_flags(0X4AFB10,0x5444);
+	set_func_flags(0X4AFB10,0x5404);
 	SetType(0X4AFB10, "void __thiscall std__strstreambuf___strstreambuf(std::strstreambuf *__hidden this);");
 	set_frame_size(0X4AFB10, 0X18, 0, 0);
 	set_name(0X503788, "??1strstreambuf@std@@UAE@XZ_6_SEH", SN_LOCAL);
@@ -227148,7 +227323,7 @@ static Functions_2(void) {
 	set_func_flags(0X4B1000,0x5480);
 	set_frame_size(0X4B1000, 0, 0, 0);
 	add_func    (0X4B1010,0X4B1015);
-	set_func_flags(0X4B1010,0x54c0);
+	set_func_flags(0X4B1010,0x5480);
 	set_frame_size(0X4B1010, 0, 0, 0);
 	add_func    (0X4B1020,0X4B102B);
 	set_func_flags(0X4B1020,0x5400);
@@ -227438,30 +227613,40 @@ static Functions_2(void) {
 	set_frame_size(0X4B7010, 0, 0, 0);
 	add_func    (0X4B7030,0X4B70E4);
 	set_func_flags(0X4B7030,0x5400);
+	set_func_cmt(0X4B7030,	"QGScript(int numAtoms): 0x3C bytes - +4/+8/+0xC G2Node links, +0x10/+0x1C secondary vtables, +0x20,+0x24 callback, +0x28 atoms*, +0x2C next free atom*, +0x30 capacity, +0x34 count; atoms are 0x78 bytes", 0);
 	set_frame_size(0X4B7030, 0X1C, 0, 0X4);
+	add_func    (0X4B70F0,0X4B7115);
+	set_func_flags(0X4B70F0,0x5400);
+	set_func_cmt(0X4B70F0,	"QGScript slot +0x000: scalar deleting destructor; cancels every atom (sub_4BB8A0) and frees the atom array", 0);
+	set_frame_size(0X4B70F0, 0X4, 0, 0X4);
 	add_func    (0X4B7120,0X4B71FE);
 	set_func_flags(0X4B7120,0x5400);
 	set_frame_size(0X4B7120, 0X20, 0, 0);
 	add_func    (0X4B7200,0X4B720A);
 	set_func_flags(0X4B7200,0x5400);
+	set_func_cmt(0X4B7200,	"QGScript slot +0x028: [this+0x24] = cb: int (*cb)(QGScriptAtom*) - room DLL function called when an atom fires. 146 uses / 24 DLLs", 0);
 	set_frame_size(0X4B7200, 0, 0, 0X4);
 	add_func    (0X4B7210,0X4B724F);
 	set_func_flags(0X4B7210,0x5400);
 	set_frame_size(0X4B7210, 0X8, 0, 0X8);
 	add_func    (0X4B7250,0X4B7289);
 	set_func_flags(0X4B7250,0x5400);
+	set_func_cmt(0X4B7250,	"QGScript slot +0x008: appends the script to the active script list g_app+0x158, then calls Update(0)", 0);
 	set_frame_size(0X4B7250, 0, 0, 0);
 	add_func    (0X4B7290,0X4B731F);
 	set_func_flags(0X4B7290,0x5400);
+	set_func_cmt(0X4B7290,	"QGScript slot +0x010: runs the per-atom cancel handler (sub_4BB8A0) on every pending atom", 0);
 	set_frame_size(0X4B7290, 0X10, 0, 0X4);
 	add_func    (0X4B7320,0X4B7331);
 	set_func_flags(0X4B7320,0x5400);
 	set_frame_size(0X4B7320, 0, 0, 0X4);
 	add_func    (0X4B7340,0X4B73B6);
 	set_func_flags(0X4B7340,0x5c10);
+	set_func_cmt(0X4B7340,	"QGScript slot +0x01C: (?) re-times all atoms relative to now", 0);
 	set_frame_size(0X4B7340, 0X10, 4, 0X8);
 	add_func    (0X4B73C0,0X4B7651);
 	set_func_flags(0X4B73C0,0x5400);
+	set_func_cmt(0X4B73C0,	"QGScript slot +0x024: Update(relative): fires every due atom; for each completed atom calls the callback at +0x24 (or G2Node slot 4 when none)", 0);
 	set_frame_size(0X4B73C0, 0X14, 0, 0X4);
 	add_func    (0X4B7660,0X4B7776);
 	set_func_flags(0X4B7660,0x5400);
@@ -227477,63 +227662,80 @@ static Functions_2(void) {
 	set_frame_size(0X4B77B0, 0, 0, 0X8);
 	add_func    (0X4B77D0,0X4B7872);
 	set_func_flags(0X4B77D0,0x5400);
+	set_func_cmt(0X4B77D0,	"QGScript slot +0x03C: AddAtom(time, delay, type, p48, p50, p58, p68, p70) -> QGScriptAtom*; appends a 0x78 byte atom. All typed helpers below funnel here", 0);
 	set_frame_size(0X4B77D0, 0XC, 0, 0X20);
 	add_func    (0X4B7880,0X4B78CE);
 	set_func_flags(0X4B7880,0x5400);
 	set_frame_size(0X4B7880, 0XC, 0, 0X18);
 	add_func    (0X4B78D0,0X4B78EE);
 	set_func_flags(0X4B78D0,0x5400);
+	set_func_cmt(0X4B78D0,	"QGScript slot +0x0D0: atom 0x31: ++g_app->hero(+0x144)->+0x58C (input lock count). THE most used script helper (182 uses / 26 DLLs)", 0);
 	set_frame_size(0X4B78D0, 0, 0, 0X8);
 	add_func    (0X4B78F0,0X4B7911);
 	set_func_flags(0X4B78F0,0x5400);
+	set_func_cmt(0X4B78F0,	"QGScript slot +0x0D4: atom 0x32: --lock counter (clamped at 0) and re-enables input when it reaches 0 (12 uses)", 0);
 	set_frame_size(0X4B78F0, 0, 0, 0XC);
 	add_func    (0X4B7920,0X4B793E);
 	set_func_flags(0X4B7920,0x5400);
+	set_func_cmt(0X4B7920,	"QGScript slot +0x0D8: typed helper, adds an atom of step type 0x33 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B7920, 0, 0, 0X8);
 	add_func    (0X4B7940,0X4B795E);
 	set_func_flags(0X4B7940,0x5400);
+	set_func_cmt(0X4B7940,	"QGScript slot +0x0DC: typed helper, adds an atom of step type 0x33 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B7940, 0, 0, 0X8);
 	add_func    (0X4B7960,0X4B7A0D);
 	set_func_flags(0X4B7960,0x5400);
 	set_frame_size(0X4B7960, 0X3C, 0, 0X14);
 	add_func    (0X4B7A10,0X4B7A45);
 	set_func_flags(0X4B7A10,0x5400);
+	set_func_cmt(0X4B7A10,	"QGScript slot +0x0A0: typed helper, adds an atom of step type 0x11 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B7A10, 0XC, 0, 0X1C);
 	add_func    (0X4B7A50,0X4B7A73);
 	set_func_flags(0X4B7A50,0x5400);
 	set_frame_size(0X4B7A50, 0, 0, 0X14);
 	add_func    (0X4B7A80,0X4B7AA4);
 	set_func_flags(0X4B7A80,0x5400);
+	set_func_cmt(0X4B7A80,	"QGScript slot +0x0A8: typed helper, adds an atom of step type 0x12 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B7A80, 0, 0, 0X10);
 	add_func    (0X4B7AB0,0X4B7AD4);
 	set_func_flags(0X4B7AB0,0x5400);
+	set_func_cmt(0X4B7AB0,	"QGScript slot +0x0AC: typed helper, adds an atom of step type 0x13 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B7AB0, 0, 0, 0X10);
 	add_func    (0X4B7AE0,0X4B7AFE);
 	set_func_flags(0X4B7AE0,0x5400);
+	set_func_cmt(0X4B7AE0,	"QGScript slot +0x0B8: typed helper, adds an atom of step type 0x14 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B7AE0, 0, 0, 0X8);
 	add_func    (0X4B7B00,0X4B7B2D);
 	set_func_flags(0X4B7B00,0x5400);
+	set_func_cmt(0X4B7B00,	"QGScript slot +0x0B4: typed helper, adds an atom of step type 0x14 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B7B00, 0, 0, 0X14);
 	add_func    (0X4B7B30,0X4B7B85);
 	set_func_flags(0X4B7B30,0x5400);
+	set_func_cmt(0X4B7B30,	"QGScript slot +0x0B0: type 0x14 with a 0x400 byte string buffer copied from arg (operator_new)", 0);
 	set_frame_size(0X4B7B30, 0X4, 0, 0X14);
 	add_func    (0X4B7B90,0X4B7BB1);
 	set_func_flags(0X4B7B90,0x5400);
+	set_func_cmt(0X4B7B90,	"QGScript slot +0x0BC: typed helper, adds an atom of step type 0x1B (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B7B90, 0, 0, 0XC);
 	add_func    (0X4B7BC0,0X4B7BE1);
 	set_func_flags(0X4B7BC0,0x5400);
+	set_func_cmt(0X4B7BC0,	"QGScript slot +0x0C0: typed helper, adds an atom of step type 0x1C (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B7BC0, 0, 0, 0XC);
 	add_func    (0X4B7BF0,0X4B7C14);
 	set_func_flags(0X4B7BF0,0x5400);
+	set_func_cmt(0X4B7BF0,	"QGScript slot +0x0C4: typed helper, adds an atom of step type 0x1D (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B7BF0, 0, 0, 0X10);
 	add_func    (0X4B7C20,0X4B7C44);
 	set_func_flags(0X4B7C20,0x5400);
+	set_func_cmt(0X4B7C20,	"QGScript slot +0x0C8: typed helper, adds an atom of step type 0x1E (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B7C20, 0, 0, 0X10);
 	add_func    (0X4B7C50,0X4B7C74);
 	set_func_flags(0X4B7C50,0x5400);
+	set_func_cmt(0X4B7C50,	"QGScript slot +0x0CC: typed helper, adds an atom of step type 0x1F (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B7C50, 0, 0, 0X10);
 	add_func    (0X4B7C80,0X4B7CA7);
 	set_func_flags(0X4B7C80,0x5400);
+	set_func_cmt(0X4B7C80,	"QGScript slot +0x040: typed helper, adds an atom of step type 0x00 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B7C80, 0, 0, 0X14);
 	add_func    (0X4B7CB0,0X4B7CD0);
 	set_func_flags(0X4B7CB0,0x5400);
@@ -227543,9 +227745,11 @@ static Functions_2(void) {
 	set_frame_size(0X4B7CD0, 0X38, 0, 0X10);
 	add_func    (0X4B7D40,0X4B7D67);
 	set_func_flags(0X4B7D40,0x5400);
+	set_func_cmt(0X4B7D40,	"QGScript slot +0x050: typed helper, adds an atom of step type 0x03 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B7D40, 0, 0, 0X14);
 	add_func    (0X4B7D70,0X4B7D94);
 	set_func_flags(0X4B7D70,0x5400);
+	set_func_cmt(0X4B7D70,	"QGScript slot +0x04C: typed helper, adds an atom of step type 0x02 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B7D70, 0, 0, 0X10);
 	add_func    (0X4B7DA0,0X4B7DC3);
 	set_func_flags(0X4B7DA0,0x5400);
@@ -227555,9 +227759,11 @@ static Functions_2(void) {
 	set_frame_size(0X4B7DD0, 0X38, 0, 0X10);
 	add_func    (0X4B7E40,0X4B7E64);
 	set_func_flags(0X4B7E40,0x5400);
+	set_func_cmt(0X4B7E40,	"QGScript slot +0x05C: typed helper, adds an atom of step type 0x05 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B7E40, 0, 0, 0X10);
 	add_func    (0X4B7E70,0X4B7E97);
 	set_func_flags(0X4B7E70,0x5400);
+	set_func_cmt(0X4B7E70,	"QGScript slot +0x060: typed helper, adds an atom of step type 0x06 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B7E70, 0, 0, 0X14);
 	add_func    (0X4B7EA0,0X4B7EC3);
 	set_func_flags(0X4B7EA0,0x5400);
@@ -227570,12 +227776,15 @@ static Functions_2(void) {
 	set_frame_size(0X4B7F00, 0X38, 0, 0X10);
 	add_func    (0X4B7F70,0X4B7F97);
 	set_func_flags(0X4B7F70,0x5400);
+	set_func_cmt(0X4B7F70,	"QGScript slot +0x070: typed helper, adds an atom of step type 0x08 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B7F70, 0, 0, 0X14);
 	add_func    (0X4B7FA0,0X4B7FC1);
 	set_func_flags(0X4B7FA0,0x5400);
+	set_func_cmt(0X4B7FA0,	"QGScript slot +0x074: typed helper, adds an atom of step type 0x09 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B7FA0, 0, 0, 0XC);
 	add_func    (0X4B7FD0,0X4B7FF1);
 	set_func_flags(0X4B7FD0,0x5400);
+	set_func_cmt(0X4B7FD0,	"QGScript slot +0x078: typed helper, adds an atom of step type 0x09 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B7FD0, 0, 0, 0XC);
 	add_func    (0X4B8000,0X4B8024);
 	set_func_flags(0X4B8000,0x5400);
@@ -227591,30 +227800,37 @@ static Functions_2(void) {
 	set_frame_size(0X4B8090, 0, 0, 0X10);
 	add_func    (0X4B80C0,0X4B80EF);
 	set_func_flags(0X4B80C0,0x5400);
+	set_func_cmt(0X4B80C0,	"QGScript slot +0x090: typed helper, adds an atom of step type 0x0E (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B80C0, 0X10, 0, 0X14);
 	add_func    (0X4B80F0,0X4B81A2);
 	set_func_flags(0X4B80F0,0x5400);
 	set_frame_size(0X4B80F0, 0X78, 0, 0X14);
 	add_func    (0X4B81B0,0X4B81D4);
 	set_func_flags(0X4B81B0,0x5400);
+	set_func_cmt(0X4B81B0,	"QGScript slot +0x094: typed helper, adds an atom of step type 0x0F (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B81B0, 0, 0, 0X10);
 	add_func    (0X4B81E0,0X4B8201);
 	set_func_flags(0X4B81E0,0x5400);
+	set_func_cmt(0X4B81E0,	"QGScript slot +0x098: typed helper, adds an atom of step type 0x10 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B81E0, 0, 0, 0XC);
 	add_func    (0X4B8210,0X4B823A);
 	set_func_flags(0X4B8210,0x5400);
 	set_frame_size(0X4B8210, 0, 0, 0X10);
 	add_func    (0X4B8240,0X4B8267);
 	set_func_flags(0X4B8240,0x5400);
+	set_func_cmt(0X4B8240,	"QGScript slot +0x0EC: typed helper, adds an atom of step type 0x26 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B8240, 0, 0, 0X14);
 	add_func    (0X4B8270,0X4B829A);
 	set_func_flags(0X4B8270,0x5400);
+	set_func_cmt(0X4B8270,	"QGScript slot +0x0F0: typed helper, adds an atom of step type 0x27 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B8270, 0, 0, 0X18);
 	add_func    (0X4B82A0,0X4B8316);
 	set_func_flags(0X4B82A0,0x5400);
+	set_func_cmt(0X4B82A0,	"QGScript slot +0x0F4: typed helper, adds an atom of step type 0x28 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B82A0, 0X8, 0, 0X24);
 	add_func    (0X4B8320,0X4B83AB);
 	set_func_flags(0X4B8320,0x5400);
+	set_func_cmt(0X4B8320,	"QGScript slot +0x0F8: typed helper, adds an atom of step type 0x29 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B8320, 0X8, 0, 0X24);
 	add_func    (0X4B83B0,0X4B83FF);
 	set_func_flags(0X4B83B0,0x5400);
@@ -227627,12 +227843,14 @@ static Functions_2(void) {
 	set_frame_size(0X4B8440, 0X10, 0, 0X18);
 	add_func    (0X4B8490,0X4B84BE);
 	set_func_flags(0X4B8490,0x5400);
+	set_func_cmt(0X4B8490,	"QGScript slot +0x108: typed helper, adds an atom of step type 0x2C (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B8490, 0X10, 0, 0X18);
 	add_func    (0X4B84C0,0X4B8517);
 	set_func_flags(0X4B84C0,0x5400);
 	set_frame_size(0X4B84C0, 0X10, 0, 0X14);
 	add_func    (0X4B8520,0X4B854B);
 	set_func_flags(0X4B8520,0x5400);
+	set_func_cmt(0X4B8520,	"QGScript slot +0x110: typed helper, adds an atom of step type 0x2E (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B8520, 0X10, 0, 0X14);
 	add_func    (0X4B8550,0X4B85AD);
 	set_func_flags(0X4B8550,0x5400);
@@ -227640,78 +227858,101 @@ static Functions_2(void) {
 	set_frame_size(0X4B8550, 0X24, 0, 0X14);
 	add_func    (0X4B85B0,0X4B85FC);
 	set_func_flags(0X4B85B0,0x5400);
+	set_func_cmt(0X4B85B0,	"QGScript slot +0x0E0: typed helper, adds an atom of step type 0x2F (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B85B0, 0X14, 0, 0X10);
 	add_func    (0X4B8600,0X4B8624);
 	set_func_flags(0X4B8600,0x5400);
+	set_func_cmt(0X4B8600,	"QGScript slot +0x114: typed helper, adds an atom of step type 0x20 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B8600, 0, 0, 0X10);
 	add_func    (0X4B8630,0X4B8651);
 	set_func_flags(0X4B8630,0x5400);
+	set_func_cmt(0X4B8630,	"QGScript slot +0x118: typed helper, adds an atom of step type 0x30 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B8630, 0, 0, 0XC);
 	add_func    (0X4B8660,0X4B8681);
 	set_func_flags(0X4B8660,0x5400);
+	set_func_cmt(0X4B8660,	"QGScript slot +0x11C: typed helper, adds an atom of step type 0x34 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B8660, 0, 0, 0XC);
 	add_func    (0X4B8690,0X4B86B4);
 	set_func_flags(0X4B8690,0x5400);
+	set_func_cmt(0X4B8690,	"QGScript slot +0x120: typed helper, adds an atom of step type 0x35 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B8690, 0, 0, 0X10);
 	add_func    (0X4B86C0,0X4B86E4);
 	set_func_flags(0X4B86C0,0x5400);
+	set_func_cmt(0X4B86C0,	"QGScript slot +0x12C: typed helper, adds an atom of step type 0x36 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B86C0, 0, 0, 0X10);
 	add_func    (0X4B86F0,0X4B8714);
 	set_func_flags(0X4B86F0,0x5400);
+	set_func_cmt(0X4B86F0,	"QGScript slot +0x128: typed helper, adds an atom of step type 0x36 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B86F0, 0, 0, 0X10);
 	add_func    (0X4B8720,0X4B8744);
 	set_func_flags(0X4B8720,0x5400);
+	set_func_cmt(0X4B8720,	"QGScript slot +0x124: typed helper, adds an atom of step type 0x36 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B8720, 0, 0, 0X10);
 	add_func    (0X4B8750,0X4B8771);
 	set_func_flags(0X4B8750,0x5400);
+	set_func_cmt(0X4B8750,	"QGScript slot +0x134: typed helper, adds an atom of step type 0x37 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B8750, 0, 0, 0XC);
 	add_func    (0X4B8780,0X4B87A4);
 	set_func_flags(0X4B8780,0x5400);
+	set_func_cmt(0X4B8780,	"QGScript slot +0x130: typed helper, adds an atom of step type 0x38 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B8780, 0, 0, 0X10);
 	add_func    (0X4B87B0,0X4B87D7);
 	set_func_flags(0X4B87B0,0x5400);
+	set_func_cmt(0X4B87B0,	"QGScript slot +0x138: typed helper, adds an atom of step type 0x39 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B87B0, 0, 0, 0X14);
 	add_func    (0X4B87E0,0X4B8807);
 	set_func_flags(0X4B87E0,0x5400);
+	set_func_cmt(0X4B87E0,	"QGScript slot +0x00C: typed helper, adds an atom of step type 0x3A (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B87E0, 0, 0, 0XC);
 	add_func    (0X4B8810,0X4B8833);
 	set_func_flags(0X4B8810,0x5400);
+	set_func_cmt(0X4B8810,	"QGScript slot +0x018: typed helper, adds an atom of step type 0x3B (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B8810, 0, 0, 0XC);
 	add_func    (0X4B8840,0X4B8861);
 	set_func_flags(0X4B8840,0x5400);
+	set_func_cmt(0X4B8840,	"QGScript slot +0x014: typed helper, adds an atom of step type 0x3B (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B8840, 0, 0, 0XC);
 	add_func    (0X4B8870,0X4B8891);
 	set_func_flags(0X4B8870,0x5400);
+	set_func_cmt(0X4B8870,	"QGScript slot +0x13C: typed helper, adds an atom of step type 0x3C (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B8870, 0, 0, 0XC);
 	add_func    (0X4B88A0,0X4B88C1);
 	set_func_flags(0X4B88A0,0x5400);
+	set_func_cmt(0X4B88A0,	"QGScript slot +0x140: typed helper, adds an atom of step type 0x3D (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B88A0, 0, 0, 0XC);
 	add_func    (0X4B88D0,0X4B88F1);
 	set_func_flags(0X4B88D0,0x5400);
+	set_func_cmt(0X4B88D0,	"QGScript slot +0x144: typed helper, adds an atom of step type 0x3E (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B88D0, 0, 0, 0XC);
 	add_func    (0X4B8900,0X4B8921);
 	set_func_flags(0X4B8900,0x5400);
+	set_func_cmt(0X4B8900,	"QGScript slot +0x148: typed helper, adds an atom of step type 0x3F (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B8900, 0, 0, 0XC);
 	add_func    (0X4B8930,0X4B8954);
 	set_func_flags(0X4B8930,0x5400);
+	set_func_cmt(0X4B8930,	"QGScript slot +0x150: typed helper, adds an atom of step type 0x40 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B8930, 0, 0, 0X10);
 	add_func    (0X4B8960,0X4B8985);
 	set_func_flags(0X4B8960,0x5400);
+	set_func_cmt(0X4B8960,	"QGScript slot +0x14C: typed helper, adds an atom of step type 0x40 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B8960, 0, 0, 0X10);
 	add_func    (0X4B8990,0X4B89C9);
 	set_func_flags(0X4B8990,0x5400);
 	set_frame_size(0X4B8990, 0X4, 0, 0X20);
 	add_func    (0X4B89D0,0X4B89FA);
 	set_func_flags(0X4B89D0,0x5400);
+	set_func_cmt(0X4B89D0,	"QGScript slot +0x15C: typed helper, adds an atom of step type 0x41 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B89D0, 0, 0, 0X18);
 	add_func    (0X4B8A00,0X4B8A2C);
 	set_func_flags(0X4B8A00,0x5400);
 	set_frame_size(0X4B8A00, 0X4, 0, 0X10);
 	add_func    (0X4B8A30,0X4B8A54);
 	set_func_flags(0X4B8A30,0x5400);
+	set_func_cmt(0X4B8A30,	"QGScript slot +0x160: typed helper, adds an atom of step type 0x43 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B8A30, 0, 0, 0X10);
 	add_func    (0X4B8A60,0X4B8A81);
 	set_func_flags(0X4B8A60,0x5400);
+	set_func_cmt(0X4B8A60,	"QGScript slot +0x164: typed helper, adds an atom of step type 0x44 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B8A60, 0, 0, 0XC);
 	add_func    (0X4B8A90,0X4B8B66);
 	set_func_flags(0X4B8A90,0x5400);
@@ -227719,15 +227960,18 @@ static Functions_2(void) {
 	set_frame_size(0X4B8A90, 0X40, 0, 0X20);
 	add_func    (0X4B8B70,0X4B8B8E);
 	set_func_flags(0X4B8B70,0x5400);
+	set_func_cmt(0X4B8B70,	"QGScript slot +0x16C: typed helper, adds an atom of step type 0x3C (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B8B70, 0, 0, 0XC);
 	add_func    (0X4B8B90,0X4B8BDF);
 	set_func_flags(0X4B8B90,0x5400);
 	set_frame_size(0X4B8B90, 0X4, 0, 0XC);
 	add_func    (0X4B8BE0,0X4B8C2A);
 	set_func_flags(0X4B8BE0,0x5400);
+	set_func_cmt(0X4B8BE0,	"QGScript slot +0x174: typed helper, adds an atom of step type 0x47 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B8BE0, 0X4, 0, 0X20);
 	add_func    (0X4B8C30,0X4B8C57);
 	set_func_flags(0X4B8C30,0x5400);
+	set_func_cmt(0X4B8C30,	"QGScript slot +0x178: typed helper, adds an atom of step type 0x48 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B8C30, 0, 0, 0X14);
 	add_func    (0X4B8C60,0X4B8CBB);
 	set_func_flags(0X4B8C60,0x5400);
@@ -227737,63 +227981,81 @@ static Functions_2(void) {
 	set_frame_size(0X4B8CC0, 0X4, 0, 0X1C);
 	add_func    (0X4B8D20,0X4B8D41);
 	set_func_flags(0X4B8D20,0x5400);
+	set_func_cmt(0X4B8D20,	"QGScript slot +0x190: typed helper, adds an atom of step type 0x4C (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B8D20, 0, 0, 0XC);
 	add_func    (0X4B8D50,0X4B8D71);
 	set_func_flags(0X4B8D50,0x5400);
+	set_func_cmt(0X4B8D50,	"QGScript slot +0x194: typed helper, adds an atom of step type 0x4D (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B8D50, 0, 0, 0XC);
 	add_func    (0X4B8D80,0X4B8DA1);
 	set_func_flags(0X4B8D80,0x5400);
+	set_func_cmt(0X4B8D80,	"QGScript slot +0x198: typed helper, adds an atom of step type 0x4E (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B8D80, 0, 0, 0XC);
 	add_func    (0X4B8DB0,0X4B8E4E);
 	set_func_flags(0X4B8DB0,0x5400);
 	set_frame_size(0X4B8DB0, 0X44, 0, 0X1C);
 	add_func    (0X4B8E50,0X4B8EA9);
 	set_func_flags(0X4B8E50,0x5400);
+	set_func_cmt(0X4B8E50,	"QGScript slot +0x184: typed helper, adds an atom of step type 0x4B (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B8E50, 0XC, 0, 0X1C);
 	add_func    (0X4B8EB0,0X4B8F83);
 	set_func_flags(0X4B8EB0,0x5400);
 	set_frame_size(0X4B8EB0, 0X44, 0, 0X20);
 	add_func    (0X4B8F90,0X4B8FC2);
 	set_func_flags(0X4B8F90,0x5400);
+	set_func_cmt(0X4B8F90,	"QGScript slot +0x19C: typed helper, adds an atom of step type 0x22 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B8F90, 0XC, 0, 0X18);
 	add_func    (0X4B8FD0,0X4B9002);
 	set_func_flags(0X4B8FD0,0x5400);
+	set_func_cmt(0X4B8FD0,	"QGScript slot +0x1A0: typed helper, adds an atom of step type 0x22 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B8FD0, 0XC, 0, 0X18);
 	add_func    (0X4B9010,0X4B9034);
 	set_func_flags(0X4B9010,0x5400);
+	set_func_cmt(0X4B9010,	"QGScript slot +0x1A4: typed helper, adds an atom of step type 0x16 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B9010, 0, 0, 0X10);
 	add_func    (0X4B9040,0X4B9061);
 	set_func_flags(0X4B9040,0x5400);
+	set_func_cmt(0X4B9040,	"QGScript slot +0x1A8: typed helper, adds an atom of step type 0x17 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B9040, 0, 0, 0XC);
 	add_func    (0X4B9070,0X4B9097);
 	set_func_flags(0X4B9070,0x5400);
+	set_func_cmt(0X4B9070,	"QGScript slot +0x1AC: typed helper, adds an atom of step type 0x4F (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B9070, 0, 0, 0X14);
 	add_func    (0X4B90A0,0X4B90C7);
 	set_func_flags(0X4B90A0,0x5400);
+	set_func_cmt(0X4B90A0,	"QGScript slot +0x1B0: typed helper, adds an atom of step type 0x50 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B90A0, 0, 0, 0X14);
 	add_func    (0X4B90D0,0X4B911B);
 	set_func_flags(0X4B90D0,0x5400);
+	set_func_cmt(0X4B90D0,	"QGScript slot +0x1B4: typed helper, adds an atom of step type 0x18 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B90D0, 0X10, 0, 0X14);
 	add_func    (0X4B9120,0X4B914A);
 	set_func_flags(0X4B9120,0x5400);
+	set_func_cmt(0X4B9120,	"QGScript slot +0x214: typed helper, adds an atom of step type 0x19 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B9120, 0, 0, 0X18);
 	add_func    (0X4B9150,0X4B9182);
 	set_func_flags(0X4B9150,0x5400);
+	set_func_cmt(0X4B9150,	"QGScript slot +0x218: typed helper, adds an atom of step type 0x1A (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B9150, 0XC, 0, 0X18);
 	add_func    (0X4B9190,0X4B91DB);
 	set_func_flags(0X4B9190,0x5400);
+	set_func_cmt(0X4B9190,	"QGScript slot +0x1B8: typed helper, adds an atom of step type 0x24 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B9190, 0X10, 0, 0X14);
 	add_func    (0X4B91E0,0X4B9230);
 	set_func_flags(0X4B91E0,0x5400);
+	set_func_cmt(0X4B91E0,	"QGScript slot +0x1C8: typed helper, adds an atom of step type 0x51 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B91E0, 0X14, 0, 0X24);
 	add_func    (0X4B9230,0X4B9279);
 	set_func_flags(0X4B9230,0x5400);
+	set_func_cmt(0X4B9230,	"QGScript slot +0x1C4: typed helper, adds an atom of step type 0x52 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B9230, 0X14, 0, 0X20);
 	add_func    (0X4B9280,0X4B92C9);
 	set_func_flags(0X4B9280,0x5400);
+	set_func_cmt(0X4B9280,	"QGScript slot +0x1C0: typed helper, adds an atom of step type 0x57 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B9280, 0X14, 0, 0X20);
 	add_func    (0X4B92D0,0X4B9319);
 	set_func_flags(0X4B92D0,0x5400);
+	set_func_cmt(0X4B92D0,	"QGScript slot +0x1BC: typed helper, adds an atom of step type 0x58 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B92D0, 0X14, 0, 0X20);
 	add_func    (0X4B9320,0X4B9379);
 	set_func_flags(0X4B9320,0x5400);
@@ -227825,15 +228087,19 @@ static Functions_2(void) {
 	set_frame_size(0X4B9620, 0XC, 0, 0X2C);
 	add_func    (0X4B96E0,0X4B9701);
 	set_func_flags(0X4B96E0,0x5400);
+	set_func_cmt(0X4B96E0,	"QGScript slot +0x1F0: typed helper, adds an atom of step type 0x5D (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B96E0, 0, 0, 0XC);
 	add_func    (0X4B9710,0X4B9731);
 	set_func_flags(0X4B9710,0x5400);
+	set_func_cmt(0X4B9710,	"QGScript slot +0x1F4: typed helper, adds an atom of step type 0x5E (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B9710, 0, 0, 0XC);
 	add_func    (0X4B9740,0X4B9761);
 	set_func_flags(0X4B9740,0x5400);
+	set_func_cmt(0X4B9740,	"QGScript slot +0x1F8: typed helper, adds an atom of step type 0x5E (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B9740, 0, 0, 0XC);
 	add_func    (0X4B9770,0X4B9791);
 	set_func_flags(0X4B9770,0x5400);
+	set_func_cmt(0X4B9770,	"QGScript slot +0x1FC: typed helper, adds an atom of step type 0x5E (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B9770, 0, 0, 0XC);
 	add_func    (0X4B97A0,0X4B980D);
 	set_func_flags(0X4B97A0,0x5400);
@@ -227843,9 +228109,11 @@ static Functions_2(void) {
 	set_frame_size(0X4B9810, 0X14, 0, 0X1C);
 	add_func    (0X4B98A0,0X4B98BE);
 	set_func_flags(0X4B98A0,0x5400);
+	set_func_cmt(0X4B98A0,	"QGScript slot +0x20C: typed helper, adds an atom of step type 0x61 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B98A0, 0, 0, 0X8);
 	add_func    (0X4B98C0,0X4B98F9);
 	set_func_flags(0X4B98C0,0x5400);
+	set_func_cmt(0X4B98C0,	"QGScript slot +0x210: typed helper, adds an atom of step type 0x62 (see docs/script_step_types.tsv)", 0);
 	set_frame_size(0X4B98C0, 0X10, 0, 0X1C);
 	add_func    (0X4B9900,0X4B990C);
 	set_func_flags(0X4B9900,0x5400);
@@ -227877,9 +228145,11 @@ static Functions_2(void) {
 	set_frame_size(0X4BB740, 0, 0, 0X8);
 	add_func    (0X4BB760,0X4BB895);
 	set_func_flags(0X4BB760,0x5400);
+	set_func_cmt(0X4BB760,	"(?) interpolation helper used by Update for the 0x88000000.. timing modes", 0);
 	set_frame_size(0X4BB760, 0X18, 0, 0X8);
 	add_func    (0X4BB8A0,0X4BB933);
 	set_func_flags(0X4BB8A0,0x5400);
+	set_func_cmt(0X4BB8A0,	"per-atom cancel/cleanup: undoes input locks (types 0x2B..0x33) and releases objects created by the atom", 0);
 	set_frame_size(0X4BB8A0, 0, 0, 0);
 	add_func    (0X4BB960,0X4BBA76);
 	set_func_flags(0X4BB960,0x5400);
@@ -227887,6 +228157,9 @@ static Functions_2(void) {
 	add_func    (0X4BBB00,0X4BBB07);
 	set_func_flags(0X4BBB00,0x5400);
 	set_frame_size(0X4BBB00, 0, 0, 0);
+	add_func    (0X4BBB80,0X4BBBA7);
+	set_func_flags(0X4BBB80,0x5400);
+	set_frame_size(0X4BBB80, 0X4, 0, 0X4);
 	add_func    (0X4BBBB0,0X4BBC09);
 	set_func_flags(0X4BBBB0,0x5400);
 	set_frame_size(0X4BBBB0, 0X8, 0, 0);
@@ -228036,12 +228309,12 @@ static Functions_2(void) {
 	set_func_flags(0X4BE550,0x5400);
 	set_frame_size(0X4BE550, 0X8, 0, 0X4);
 	add_func    (0X4BE5A0,0X4BE631);
-	set_func_flags(0X4BE5A0,0x5444);
+	set_func_flags(0X4BE5A0,0x5404);
 	SetType(0X4BE5A0, "void __thiscall std__ios_base___ios_base(std::ios_base *__hidden this);");
 	set_frame_size(0X4BE5A0, 0X18, 0, 0);
 	set_name(0X504348, "??1ios_base@std@@UAE@XZ_2_SEH", SN_LOCAL);
 	add_func    (0X4BE730,0X4BE7C1);
-	set_func_flags(0X4BE730,0x5444);
+	set_func_flags(0X4BE730,0x5404);
 	SetType(0X4BE730, "void __thiscall std__ios_base___ios_base(std::ios_base *__hidden this);");
 	set_frame_size(0X4BE730, 0X18, 0, 0);
 	set_name(0X504368, "??1ios_base@std@@UAE@XZ_3_SEH", SN_LOCAL);
@@ -228176,14 +228449,19 @@ static Functions_2(void) {
 	set_func_flags(0X4C0D00,0x5400);
 	set_frame_size(0X4C0D00, 0X4, 0, 0X4);
 	add_func    (0X4C0D20,0X4C0DB8);
-	set_func_flags(0X4C0D20,0x5444);
+	set_func_flags(0X4C0D20,0x5404);
 	SetType(0X4C0D20, "void __thiscall std__ios_base___ios_base(std::ios_base *__hidden this);");
 	set_frame_size(0X4C0D20, 0X18, 0, 0);
 	set_name(0X504538, "??1ios_base@std@@UAE@XZ_4_SEH", SN_LOCAL);
 	add_func    (0X4C0DC0,0X4C0F20);
-	set_func_flags(0X4C0DC0,0x5444);
-	SetType(0X4C0DC0, "int __thiscall sub_4C0DC0(int, int, int);");
+	set_func_flags(0X4C0DC0,0x5404);
+	SetType(0X4C0DC0, "int __thiscall QGSound_ctor(int, int, int);");
+	set_func_cmt(0X4C0DC0,	"QGSound(a, b): 0x28 bytes from g_heap_Sound's factory QGGame_NewSound; allocates the impl at +0x1C (sub_4BEE00 when b == 0, else sub_4BED10)", 0);
 	set_frame_size(0X4C0DC0, 0X1C, 0, 0X8);
+	add_func    (0X4C0F20,0X4C0F3E);
+	set_func_flags(0X4C0F20,0x5400);
+	set_func_cmt(0X4C0F20,	"QGSound slot +0x00: scalar deleting destructor", 0);
+	set_frame_size(0X4C0F20, 0X4, 0, 0X4);
 	add_func    (0X4C0F40,0X4C1050);
 	set_func_flags(0X4C0F40,0x5400);
 	SetType(0X4C0F40, "int __thiscall sub_4C0F40(int, int);");
@@ -228193,15 +228471,19 @@ static Functions_2(void) {
 	set_frame_size(0X4C1050, 0X18, 0, 0);
 	add_func    (0X4C1100,0X4C1108);
 	set_func_flags(0X4C1100,0x5400);
+	set_func_cmt(0X4C1100,	"QGSound slot +0x28: forwards to the sound impl (+0x1C): sub_4BFCA0", 0);
 	set_frame_size(0X4C1100, 0, 0, 0);
 	add_func    (0X4C1110,0X4C1118);
 	set_func_flags(0X4C1110,0x5400);
+	set_func_cmt(0X4C1110,	"QGSound slot +0x2C: (?) forwards to sub_4BF6E0 on the impl: QGFile_Seek/Read the sound data and build the buffers. 60 uses / 20 DLLs", 0);
 	set_frame_size(0X4C1110, 0, 0, 0);
 	add_func    (0X4C1120,0X4C113C);
 	set_func_flags(0X4C1120,0x5400);
+	set_func_cmt(0X4C1120,	"QGSound slot +0x30: (?) forwards (arg, flag) to impl sub_4BF800", 0);
 	set_frame_size(0X4C1120, 0, 0, 0X8);
 	add_func    (0X4C1140,0X4C1169);
 	set_func_flags(0X4C1140,0x5400);
+	set_func_cmt(0X4C1140,	"QGSound slot +0x34: sets impl+0x4A (playing) = 1 and starts playback (sub_4BF840); frees itself if it was not already playing (?)", 0);
 	set_frame_size(0X4C1140, 0X8, 0, 0);
 	add_func    (0X4C1170,0X4C1178);
 	set_func_flags(0X4C1170,0x5400);
@@ -228211,16 +228493,20 @@ static Functions_2(void) {
 	set_frame_size(0X4C1180, 0, 0, 0);
 	add_func    (0X4C1190,0X4C11A0);
 	set_func_flags(0X4C1190,0x5400);
+	set_func_cmt(0X4C1190,	"QGSound slot +0x40: (?) [impl+0x88] = arg (31 uses / 17 DLLs)", 0);
 	set_frame_size(0X4C1190, 0, 0, 0X4);
 	add_func    (0X4C11A0,0X4C11C1);
 	set_func_flags(0X4C11A0,0x5400);
+	set_func_cmt(0X4C11A0,	"QGSound slot +0x44: (?) [impl+0x98/0x9C] = double arg; re-applies via sub_4BF990 (reads/pans/volume). 45 uses / 18 DLLs", 0);
 	set_frame_size(0X4C11A0, 0, 0, 0X8);
 	add_func    (0X4C11D0,0X4C11F6);
 	set_func_flags(0X4C11D0,0x5400);
-	SetType(0X4C11D0, "int __stdcall sub_4C11D0(double, int, int);");
+	SetType(0X4C11D0, "int __stdcall QGSound_FadeTo(double, int, int);");
+	set_func_cmt(0X4C11D0,	"QGSound slot +0x48: (?) FadeTo(double, int, bool) -> sub_4BF8C0 which calls Play (sub_4BF840) and sub_4BF990. Most used sound slot: 66 uses / 13 DLLs", 0);
 	set_frame_size(0X4C11D0, 0, 0, 0X10);
 	add_func    (0X4C1200,0X4C120F);
 	set_func_flags(0X4C1200,0x5400);
+	set_func_cmt(0X4C1200,	"QGSound slot +0x4C: impl+0xC8 = 0, this+0x20 = 0", 0);
 	set_frame_size(0X4C1200, 0, 0, 0);
 	add_func    (0X4C1210,0X4C1248);
 	set_func_flags(0X4C1210,0x5400);
@@ -228235,12 +228521,12 @@ static Functions_2(void) {
 	set_func_flags(0X4C1370,0x5400);
 	set_frame_size(0X4C1370, 0X1C, 0, 0);
 	add_func    (0X4C1430,0X4C14CB);
-	set_func_flags(0X4C1430,0x5444);
+	set_func_flags(0X4C1430,0x5404);
 	SetType(0X4C1430, "void __thiscall std__ios_base___ios_base(std::ios_base *__hidden this);");
 	set_frame_size(0X4C1430, 0X18, 0, 0);
 	set_name(0X504696, "??1ios_base@std@@UAE@XZ_5_SEH", SN_LOCAL);
 	add_func    (0X4C14D0,0X4C1604);
-	set_func_flags(0X4C14D0,0x5444);
+	set_func_flags(0X4C14D0,0x5404);
 	set_frame_size(0X4C14D0, 0X18, 0, 0X4);
 	add_func    (0X4C1610,0X4C1647);
 	set_func_flags(0X4C1610,0x5400);
@@ -228301,18 +228587,22 @@ static Functions_2(void) {
 	set_frame_size(0X4C1CE0, 0, 0, 0);
 	add_func    (0X4C1D00,0X4C1D0B);
 	set_func_flags(0X4C1D00,0x5400);
+	set_func_cmt(0X4C1D00,	"QGSound slot +0x14: returns impl+0x4A", 0);
 	set_frame_size(0X4C1D00, 0, 0, 0);
 	add_func    (0X4C1D10,0X4C1D1A);
 	set_func_flags(0X4C1D10,0x5400);
 	set_frame_size(0X4C1D10, 0, 0, 0);
 	add_func    (0X4C1D20,0X4C1D33);
 	set_func_flags(0X4C1D20,0x5400);
+	set_func_cmt(0X4C1D20,	"(?) returns impl+0x88 != 0", 0);
 	set_frame_size(0X4C1D20, 0, 0, 0);
 	add_func    (0X4C1D40,0X4C1D4A);
 	set_func_flags(0X4C1D40,0x5400);
+	set_func_cmt(0X4C1D40,	"(?) returns double impl+0x98", 0);
 	set_frame_size(0X4C1D40, 0, 0, 0);
 	add_func    (0X4C1D50,0X4C1D5E);
 	set_func_flags(0X4C1D50,0x5400);
+	set_func_cmt(0X4C1D50,	"returns byte impl+0xB0", 0);
 	set_frame_size(0X4C1D50, 0, 0, 0);
 	add_func    (0X4C1E10,0X4C1E39);
 	set_func_flags(0X4C1E10,0x5400);
@@ -228402,6 +228692,10 @@ static Functions_2(void) {
 	add_func    (0X4C2EC0,0X4C2F1A);
 	set_func_flags(0X4C2EC0,0x5400);
 	set_frame_size(0X4C2EC0, 0X14, 0, 0);
+}
+
+static Functions_3(void) {
+
 	add_func    (0X4C2F20,0X4C3100);
 	set_func_flags(0X4C2F20,0x5400);
 	set_frame_size(0X4C2F20, 0X10, 0, 0X4);
@@ -228542,7 +228836,7 @@ static Functions_2(void) {
 	set_func_flags(0X4C8710,0x5400);
 	set_frame_size(0X4C8710, 0X10, 0, 0X4);
 	add_func    (0X4C8820,0X4C8826);
-	set_func_flags(0X4C8820,0x5444);
+	set_func_flags(0X4C8820,0x5404);
 	SetType(0X4C8820, "int __cdecl _RTC_NumErrors_0();");
 	set_frame_size(0X4C8820, 0, 0, 0);
 	add_func    (0X4C8830,0X4C8A35);
@@ -228591,10 +228885,10 @@ static Functions_2(void) {
 	set_func_flags(0X4CBA20,0x5400);
 	set_frame_size(0X4CBA20, 0, 0, 0X4);
 	add_func    (0X4CBA30,0X4CBA33);
-	set_func_flags(0X4CBA30,0x5440);
+	set_func_flags(0X4CBA30,0x5400);
 	set_frame_size(0X4CBA30, 0, 0, 0X8);
 	add_func    (0X4CBA40,0X4CBA48);
-	set_func_flags(0X4CBA40,0x5444);
+	set_func_flags(0X4CBA40,0x5404);
 	SetType(0X4CBA40, "BOOL __stdcall DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpvReserved);");
 	set_frame_size(0X4CBA40, 0, 0, 0XC);
 	define_local_var(0X4CBA40, 0X4CBA48, "[bp+0X4]", "hinstDLL");
@@ -228739,7 +229033,7 @@ static Functions_2(void) {
 	set_func_flags(0X4CECE0,0x5400);
 	set_frame_size(0X4CECE0, 0X1C, 0, 0);
 	add_func    (0X4CEE60,0X4CEF1F);
-	set_func_flags(0X4CEE60,0x5444);
+	set_func_flags(0X4CEE60,0x5404);
 	SetType(0X4CEE60, "void __thiscall filebuf___filebuf(filebuf *__hidden this);");
 	set_frame_size(0X4CEE60, 0X28, 0, 0);
 	set_name(0X505588, "??1filebuf@@UAE@XZ_SEH", SN_LOCAL);
@@ -228983,8 +229277,13 @@ static Functions_2(void) {
 	set_func_flags(0X4D5950,0x5400);
 	SetType(0X4D5950, "void __cdecl sub_4D5950();");
 	set_frame_size(0X4D5950, 0, 0, 0);
+	add_func    (0X4D5970,0X4D5995);
+	set_func_flags(0X4D5970,0x5400);
+	set_func_cmt(0X4D5970,	"scalar deleting destructor", 0);
+	set_frame_size(0X4D5970, 0X4, 0, 0X4);
 	add_func    (0X4D59A0,0X4D59ED);
 	set_func_flags(0X4D59A0,0x5400);
+	set_func_cmt(0X4D59A0,	"QGMessageTree: binary search tree of message nodes (root at +8, left +0x2DC, right +0x2E0)", 0);
 	set_frame_size(0X4D59A0, 0X14, 0, 0X4);
 	add_func    (0X4D59F0,0X4D5A36);
 	set_func_flags(0X4D59F0,0x5400);
@@ -229003,6 +229302,7 @@ static Functions_2(void) {
 	set_frame_size(0X4D5D40, 0, 0, 0X4);
 	add_func    (0X4D5D60,0X4D5D8B);
 	set_func_flags(0X4D5D60,0x5400);
+	set_func_cmt(0X4D5D60,	"GetValue(noun, verb, cond, seq) -> node->+0x2D8 (0 if the key is missing). 65 uses / 22 DLLs", 0);
 	set_frame_size(0X4D5D60, 0, 0, 0X10);
 	add_func    (0X4D5D90,0X4D5DBA);
 	set_func_flags(0X4D5D90,0x5400);
@@ -229012,6 +229312,7 @@ static Functions_2(void) {
 	set_frame_size(0X4D5DC0, 0, 0, 0X4);
 	add_func    (0X4D5E00,0X4D5ECB);
 	set_func_flags(0X4D5E00,0x5400);
+	set_func_cmt(0X4D5E00,	"NextIndex(noun, verb, cond, short *type): picks which sub-message of the node to play; node +0xC type 0 = sequential (wraps to 0), 1 = sequential (wraps to 1), 2 = random (g_app vtbl+8 rand); +0xE count, +0x2C8 current", 0);
 	set_frame_size(0X4D5E00, 0X8, 0, 0X10);
 	add_func    (0X4D5ED0,0X4D5EF7);
 	set_func_flags(0X4D5ED0,0x5400);
@@ -229024,6 +229325,7 @@ static Functions_2(void) {
 	set_frame_size(0X4D5F40, 0X10, 0, 0XC);
 	add_func    (0X4D5FC0,0X4D6051);
 	set_func_flags(0X4D5FC0,0x5400);
+	set_func_cmt(0X4D5FC0,	"FindNode(noun, verb, cond, seq): descends the tree comparing 4 shorts (sub_4D6460 = CompareKey); nodes are 0x2E4 bytes", 0);
 	set_frame_size(0X4D5FC0, 0X2E4, 0, 0X10);
 	add_func    (0X4D6060,0X4D60BA);
 	set_func_flags(0X4D6060,0x5400);
@@ -229051,6 +229353,7 @@ static Functions_2(void) {
 	set_frame_size(0X4D63C0, 0XC, 0, 0XC);
 	add_func    (0X4D6460,0X4D64E6);
 	set_func_flags(0X4D6460,0x5400);
+	set_func_cmt(0X4D6460,	"compares the 4 short key (noun, verb, cond, seq) with a node", 0);
 	set_frame_size(0X4D6460, 0X4, 0, 0X8);
 	add_func    (0X4D64F0,0X4D6512);
 	set_func_flags(0X4D64F0,0x5400);
@@ -229077,6 +229380,9 @@ static Functions_2(void) {
 	add_func    (0X4D67C0,0X4D67C7);
 	set_func_flags(0X4D67C0,0x5400);
 	set_frame_size(0X4D67C0, 0, 0, 0);
+	add_func    (0X4D67D0,0X4D67F7);
+	set_func_flags(0X4D67D0,0x5400);
+	set_frame_size(0X4D67D0, 0X4, 0, 0X4);
 	add_func    (0X4D6800,0X4D6847);
 	set_func_flags(0X4D6800,0x5401);
 	set_func_cmt(0X4D6800,	"throw QG::Fatal(const char *msg, const char *arg)", 0);
@@ -229084,10 +229390,10 @@ static Functions_2(void) {
 	set_frame_size(0X4D6800, 0X1C, 0, 0);
 	define_local_var(0X4D6800, 0X4D6847, "[bp-0X1C]", "pExceptionObject");
 	add_func    (0X4D6860,0X4D6861);
-	set_func_flags(0X4D6860,0x5440);
+	set_func_flags(0X4D6860,0x5400);
 	set_frame_size(0X4D6860, 0, 0, 0);
 	add_func    (0X4D6880,0X4D6881);
-	set_func_flags(0X4D6880,0x5440);
+	set_func_flags(0X4D6880,0x5400);
 	set_frame_size(0X4D6880, 0, 0, 0);
 	add_func    (0X4D68B0,0X4D68BA);
 	set_func_flags(0X4D68B0,0x5400);
@@ -229126,7 +229432,7 @@ static Functions_2(void) {
 	set_func_flags(0X4D6A30,0x5400);
 	set_frame_size(0X4D6A30, 0, 0, 0X8);
 	add_func    (0X4D6A40,0X4D6A43);
-	set_func_flags(0X4D6A40,0x5444);
+	set_func_flags(0X4D6A40,0x5404);
 	SetType(0X4D6A40, "bool __thiscall std__codecvt_base__do_always_noconv(std::codecvt_base *__hidden this);");
 	set_frame_size(0X4D6A40, 0, 0, 0);
 	add_func    (0X4D6A50,0X4D6AE1);
@@ -229138,10 +229444,6 @@ static Functions_2(void) {
 	add_func    (0X4D6BF0,0X4D6C79);
 	set_func_flags(0X4D6BF0,0x5400);
 	set_frame_size(0X4D6BF0, 0X18, 0, 0);
-}
-
-static Functions_3(void) {
-
 	add_func    (0X4D6C80,0X4D6C99);
 	set_func_flags(0X4D6C80,0x5400);
 	set_frame_size(0X4D6C80, 0, 0, 0);
@@ -229179,7 +229481,7 @@ static Functions_3(void) {
 	set_func_flags(0X4D7170,0x5400);
 	set_frame_size(0X4D7170, 0X24, 0, 0);
 	add_func    (0X4D72B0,0X4D72B5);
-	set_func_flags(0X4D72B0,0x54c0);
+	set_func_flags(0X4D72B0,0x5480);
 	set_frame_size(0X4D72B0, 0, 0, 0);
 	add_func    (0X4D72C0,0X4D72F6);
 	set_func_flags(0X4D72C0,0x5400);
@@ -229365,12 +229667,12 @@ static Functions_3(void) {
 	SetType(0X4D8690, "void __thiscall sub_4D8690(void *);");
 	set_frame_size(0X4D8690, 0X4, 0, 0);
 	add_func    (0X4D8760,0X4D8769);
-	set_func_flags(0X4D8760,0x5444);
+	set_func_flags(0X4D8760,0x5404);
 	SetType(0X4D8760, "void __thiscall unknown_libname_3(void *);");
 	set_func_cmt(0X4D8760,	"Microsoft VisualC 2-14/net runtime", 1);
 	set_frame_size(0X4D8760, 0, 0, 0);
 	add_func    (0X4D87D0,0X4D87E1);
-	set_func_flags(0X4D87D0,0x5444);
+	set_func_flags(0X4D87D0,0x5404);
 	SetType(0X4D87D0, "exception *__thiscall exception__exception(exception *__hidden this);");
 	set_frame_size(0X4D87D0, 0, 0, 0);
 	add_func    (0X4D8830,0X4DC82D);
@@ -229485,12 +229787,12 @@ static Functions_3(void) {
 	set_func_flags(0X4DDFE0,0x5400);
 	set_frame_size(0X4DDFE0, 0X20, 0, 0X8);
 	add_func    (0X4DE0F0,0X4DE17D);
-	set_func_flags(0X4DE0F0,0x5444);
+	set_func_flags(0X4DE0F0,0x5404);
 	SetType(0X4DE0F0, "void __thiscall std__ios_base___ios_base(std::ios_base *__hidden this);");
 	set_frame_size(0X4DE0F0, 0X18, 0, 0);
 	set_name(0X506758, "??1ios_base@std@@UAE@XZ_6_SEH", SN_LOCAL);
 	add_func    (0X4DE180,0X4DE294);
-	set_func_flags(0X4DE180,0x5444);
+	set_func_flags(0X4DE180,0x5404);
 	set_frame_size(0X4DE180, 0X10, 0, 0X4);
 	add_func    (0X4DE2A0,0X4DE31B);
 	set_func_flags(0X4DE2A0,0x5400);
@@ -229526,12 +229828,12 @@ static Functions_3(void) {
 	set_func_flags(0X4DEBD0,0x5400);
 	set_frame_size(0X4DEBD0, 0X14, 0, 0X4);
 	add_func    (0X4DEC70,0X4DED0C);
-	set_func_flags(0X4DEC70,0x5444);
+	set_func_flags(0X4DEC70,0x5404);
 	SetType(0X4DEC70, "void __thiscall std__ios_base___ios_base(std::ios_base *__hidden this);");
 	set_frame_size(0X4DEC70, 0X18, 0, 0);
 	set_name(0X506828, "??1ios_base@std@@UAE@XZ_7_SEH", SN_LOCAL);
 	add_func    (0X4DED10,0X4DED7E);
-	set_func_flags(0X4DED10,0x5444);
+	set_func_flags(0X4DED10,0x5404);
 	set_frame_size(0X4DED10, 0X10, 0, 0XC);
 	add_func    (0X4DED80,0X4DEDFD);
 	set_func_flags(0X4DED80,0x5400);
@@ -229573,7 +229875,7 @@ static Functions_3(void) {
 	set_func_flags(0X4DF490,0x5400);
 	set_frame_size(0X4DF490, 0X20, 0, 0X8);
 	add_func    (0X4DF5A0,0X4DF656);
-	set_func_flags(0X4DF5A0,0x5444);
+	set_func_flags(0X4DF5A0,0x5404);
 	SetType(0X4DF5A0, "void __thiscall std__ios_base___ios_base(std::ios_base *__hidden this);");
 	set_frame_size(0X4DF5A0, 0X18, 0, 0);
 	set_name(0X5069ED, "??1ios_base@std@@UAE@XZ_8_SEH", SN_LOCAL);
@@ -229685,18 +229987,18 @@ static Functions_3(void) {
 	define_local_var(0X4EB610, 0X4EB637, "[bp+0X8]", "Src");
 	define_local_var(0X4EB610, 0X4EB637, "[bp+0XC]", "Size");
 	add_func    (0X4EB640,0X4EB646);
-	set_func_flags(0X4EB640,0x54c0);
+	set_func_flags(0X4EB640,0x5480);
 	SetType(0X4EB640, "SOCKET __stdcall socket(int af, int type, int protocol);");
 	set_frame_size(0X4EB640, 0, 0, 0XC);
 	define_local_var(0X4EB640, 0X4EB646, "[bp+0X8]", "type");
 	define_local_var(0X4EB640, 0X4EB646, "[bp+0XC]", "protocol");
 	add_func    (0X4EB646,0X4EB64C);
-	set_func_flags(0X4EB646,0x54c0);
+	set_func_flags(0X4EB646,0x5480);
 	SetType(0X4EB646, "int __stdcall closesocket(SOCKET s);");
 	set_frame_size(0X4EB646, 0, 0, 0X4);
 	define_local_var(0X4EB646, 0X4EB64C, "[bp+0X4]", "s");
 	add_func    (0X4EB64C,0X4EB652);
-	set_func_flags(0X4EB64C,0x54c0);
+	set_func_flags(0X4EB64C,0x5480);
 	SetType(0X4EB64C, "int __stdcall recvfrom(SOCKET s, char *buf, int len, int flags, struct sockaddr *from, int *fromlen);");
 	set_frame_size(0X4EB64C, 0, 0, 0X18);
 	define_local_var(0X4EB64C, 0X4EB652, "[bp+0X4]", "s");
@@ -229706,19 +230008,19 @@ static Functions_3(void) {
 	define_local_var(0X4EB64C, 0X4EB652, "[bp+0X14]", "from");
 	define_local_var(0X4EB64C, 0X4EB652, "[bp+0X18]", "fromlen");
 	add_func    (0X4EB652,0X4EB658);
-	set_func_flags(0X4EB652,0x54c0);
+	set_func_flags(0X4EB652,0x5480);
 	SetType(0X4EB652, "int __stdcall bind(SOCKET s, const struct sockaddr *name, int namelen);");
 	set_frame_size(0X4EB652, 0, 0, 0XC);
 	define_local_var(0X4EB652, 0X4EB658, "[bp+0X4]", "s");
 	define_local_var(0X4EB652, 0X4EB658, "[bp+0X8]", "name");
 	define_local_var(0X4EB652, 0X4EB658, "[bp+0XC]", "namelen");
 	add_func    (0X4EB658,0X4EB65E);
-	set_func_flags(0X4EB658,0x54c0);
+	set_func_flags(0X4EB658,0x5480);
 	SetType(0X4EB658, "u_short __stdcall htons(u_short hostshort);");
 	set_frame_size(0X4EB658, 0, 0, 0X4);
 	define_local_var(0X4EB658, 0X4EB65E, "[bp+0X4]", "hostshort");
 	add_func    (0X4EB65E,0X4EB664);
-	set_func_flags(0X4EB65E,0x54c0);
+	set_func_flags(0X4EB65E,0x5480);
 	SetType(0X4EB65E, "int __stdcall sendto(SOCKET s, const char *buf, int len, int flags, const struct sockaddr *to, int tolen);");
 	set_frame_size(0X4EB65E, 0, 0, 0X18);
 	define_local_var(0X4EB65E, 0X4EB664, "[bp+0X4]", "s");
@@ -229728,7 +230030,7 @@ static Functions_3(void) {
 	define_local_var(0X4EB65E, 0X4EB664, "[bp+0X14]", "to");
 	define_local_var(0X4EB65E, 0X4EB664, "[bp+0X18]", "tolen");
 	add_func    (0X4EB664,0X4EB66A);
-	set_func_flags(0X4EB664,0x54c0);
+	set_func_flags(0X4EB664,0x5480);
 	SetType(0X4EB664, "int __stdcall WSAGetLastError();");
 	set_frame_size(0X4EB664, 0, 0, 0);
 	add_func    (0X4EB670,0X4EB68A);
@@ -229816,210 +230118,210 @@ static Functions_3(void) {
 	set_func_flags(0X4EBCD0,0x5400);
 	set_frame_size(0X4EBCD0, 0, 0, 0);
 	add_func    (0X4EBCEA,0X4EBCF0);
-	set_func_flags(0X4EBCEA,0x54c0);
+	set_func_flags(0X4EBCEA,0x5480);
 	SetType(0X4EBCEA, "HRESULT __stdcall DirectDrawCreate(GUID *lpGUID, LPDIRECTDRAW *lplpDD, IUnknown *pUnkOuter);");
 	set_frame_size(0X4EBCEA, 0, 0, 0XC);
 	define_local_var(0X4EBCEA, 0X4EBCF0, "[bp+0X4]", "lpGUID");
 	define_local_var(0X4EBCEA, 0X4EBCF0, "[bp+0X8]", "lplpDD");
 	define_local_var(0X4EBCEA, 0X4EBCF0, "[bp+0XC]", "pUnkOuter");
 	add_func    (0X4EBCF0,0X4EBCF6);
-	set_func_flags(0X4EBCF0,0x54c0);
+	set_func_flags(0X4EBCF0,0x5480);
 	set_frame_size(0X4EBCF0, 0, 0, 0X14);
 	add_func    (0X4EBCF6,0X4EBCFC);
-	set_func_flags(0X4EBCF6,0x54c0);
+	set_func_flags(0X4EBCF6,0x5480);
 	SetType(0X4EBCF6, "HRESULT __stdcall DirectSoundCreate(LPCGUID pcGuidDevice, LPDIRECTSOUND *ppDS, LPUNKNOWN pUnkOuter);");
 	set_frame_size(0X4EBCF6, 0, 0, 0XC);
 	define_local_var(0X4EBCF6, 0X4EBCFC, "[bp+0X4]", "pcGuidDevice");
 	define_local_var(0X4EBCF6, 0X4EBCFC, "[bp+0X8]", "ppDS");
 	define_local_var(0X4EBCF6, 0X4EBCFC, "[bp+0XC]", "pUnkOuter");
 	add_func    (0X4EBD00,0X4EBD2D);
-	set_func_flags(0X4EBD00,0x5454);
+	set_func_flags(0X4EBD00,0x5414);
 	SetType(0X4EBD00, "void __stdcall _JumpToContinuation(void *, struct EHRegistrationNode *);");
 	set_frame_size(0X4EBD00, 0X10, 4, 0X8);
 	add_func    (0X4EBD40,0X4EBD47);
-	set_func_flags(0X4EBD40,0x1444);
+	set_func_flags(0X4EBD40,0x1404);
 	set_func_cmt(0X4EBD40,	"?_CallMemberFunction0@@YGXPAX0@Z\ndoubtful name", 1);
 	set_frame_size(0X4EBD40, 0, 0, 0);
 	add_func    (0X4EBD50,0X4EBDA6);
-	set_func_flags(0X4EBD50,0x5454);
+	set_func_flags(0X4EBD50,0x5414);
 	SetType(0X4EBD50, "void __stdcall _UnwindNestedFrames(PVOID TargetFrame, PEXCEPTION_RECORD ExceptionRecord);");
 	set_frame_size(0X4EBD50, 0X14, 4, 0X8);
 	define_local_var(0X4EBD50, 0X4EBDA6, "[bp-0X4]", "TargetIp");
 	define_local_var(0X4EBD50, 0X4EBDA6, "[bp+0X8]", "TargetFrame");
 	define_local_var(0X4EBD50, 0X4EBDA6, "[bp+0XC]", "ExceptionRecord");
 	add_func    (0X4EBDB0,0X4EBDEC);
-	set_func_flags(0X4EBDB0,0x5454);
+	set_func_flags(0X4EBDB0,0x5414);
 	SetType(0X4EBDB0, "int __cdecl __CxxFrameHandler(PEXCEPTION_RECORD ExceptionRecord, struct EHRegistrationNode *, struct _CONTEXT *, void *);");
 	set_frame_size(0X4EBDB0, 0X10, 4, 0);
 	define_local_var(0X4EBDB0, 0X4EBDEC, "[bp+0X8]", "ExceptionRecord");
 	add_func    (0X4EBDF0,0X4EBE4B);
-	set_func_flags(0X4EBDF0,0x5454);
+	set_func_flags(0X4EBDF0,0x5414);
 	SetType(0X4EBDF0, "void *__cdecl _CallCatchBlock2(struct EHRegistrationNode *, const struct _s_FuncInfo *, void *, int, unsigned int);");
 	set_frame_size(0X4EBDF0, 0X14, 4, 0);
 	add_func    (0X4EBE50,0X4EBE7A);
-	set_func_flags(0X4EBE50,0x545c);
+	set_func_flags(0X4EBE50,0x541c);
 	SetType(0X4EBE50, "enum _EXCEPTION_DISPOSITION __cdecl CatchGuardHandler(PEXCEPTION_RECORD ExceptionRecord, PVOID TargetFrame, struct _CONTEXT *, void *);");
 	set_frame_size(0X4EBE50, 0, 4, 0);
 	define_local_var(0X4EBE50, 0X4EBE7A, "[bp+0X8]", "ExceptionRecord");
 	define_local_var(0X4EBE50, 0X4EBE7A, "[bp+0XC]", "TargetFrame");
 	add_func    (0X4EBE80,0X4EBF4A);
-	set_func_flags(0X4EBE80,0x5454);
+	set_func_flags(0X4EBE80,0x5414);
 	SetType(0X4EBE80, "int __cdecl _CallSETranslator(struct EHExceptionRecord *, struct EHRegistrationNode *, void *, void *, const struct _s_FuncInfo *, int, struct EHRegistrationNode *);");
 	set_frame_size(0X4EBE80, 0X40, 4, 0);
 	add_func    (0X4EBF50,0X4EBFD1);
-	set_func_flags(0X4EBF50,0x545c);
+	set_func_flags(0X4EBF50,0x541c);
 	SetType(0X4EBF50, "enum _EXCEPTION_DISPOSITION __cdecl TranslatorGuardHandler(PEXCEPTION_RECORD ExceptionRecord, PVOID TargetFrame, struct _CONTEXT *, void *);");
 	set_frame_size(0X4EBF50, 0XC, 4, 0);
 	define_local_var(0X4EBF50, 0X4EBFD1, "[bp+0X8]", "ExceptionRecord");
 	define_local_var(0X4EBF50, 0X4EBFD1, "[bp+0XC]", "TargetFrame");
 	add_func    (0X4EBFE0,0X4EC05F);
-	set_func_flags(0X4EBFE0,0x5444);
+	set_func_flags(0X4EBFE0,0x5404);
 	SetType(0X4EBFE0, "const struct _s_TryBlockMapEntry *__cdecl _GetRangeOfTrysToCheck(const struct _s_FuncInfo *, int, int, unsigned int *, unsigned int *);");
 	set_frame_size(0X4EBFE0, 0X14, 0, 0);
 	add_func    (0X4EC060,0X4EC080);
-	set_func_flags(0X4EC060,0x5454);
+	set_func_flags(0X4EC060,0x5414);
 	SetType(0X4EC060, "int __cdecl _global_unwind2(PVOID TargetFrame);");
 	set_frame_size(0X4EC060, 0X10, 4, 0);
 	define_local_var(0X4EC060, 0X4EC080, "[bp+0X8]", "TargetFrame");
 	add_func    (0X4EC080,0X4EC0A2);
-	set_func_flags(0X4EC080,0x544c);
+	set_func_flags(0X4EC080,0x540c);
 	set_frame_size(0X4EC080, 0, 0, 0);
 	add_func    (0X4EC0A2,0X4EC10A);
-	set_func_flags(0X4EC0A2,0x5444);
+	set_func_flags(0X4EC0A2,0x5404);
 	set_frame_size(0X4EC0A2, 0X14, 0, 0);
 	add_func    (0X4EC10A,0X4EC12D);
-	set_func_flags(0X4EC10A,0x5444);
+	set_func_flags(0X4EC10A,0x5404);
 	SetType(0X4EC10A, "int __cdecl _abnormal_termination();");
 	set_frame_size(0X4EC10A, 0, 0, 0);
 	add_func    (0X4EC12D,0X4EC136);
-	set_func_flags(0X4EC12D,0x5444);
+	set_func_flags(0X4EC12D,0x5404);
 	set_frame_size(0X4EC12D, 0X4, 0, 0X4);
 	add_func    (0X4EC136,0X4EC14E);
-	set_func_flags(0X4EC136,0x5444);
+	set_func_flags(0X4EC136,0x5404);
 	set_frame_size(0X4EC136, 0X4, 0, 0X4);
 	add_func    (0X4EC150,0X4EC167);
-	set_func_flags(0X4EC150,0x5444);
+	set_func_flags(0X4EC150,0x5404);
 	set_frame_size(0X4EC150, 0, 0, 0);
 	add_func    (0X4EC170,0X4EC1A8);
-	set_func_flags(0X4EC170,0x5444);
+	set_func_flags(0X4EC170,0x5404);
 	set_frame_size(0X4EC170, 0, 0, 0);
 	add_func    (0X4EC1B0,0X4EC1D7);
-	set_func_flags(0X4EC1B0,0x5454);
+	set_func_flags(0X4EC1B0,0x5414);
 	set_frame_size(0X4EC1B0, 0XC, 4, 0);
 	add_func    (0X4EC1E0,0X4EC25E);
-	set_func_flags(0X4EC1E0,0x5444);
+	set_func_flags(0X4EC1E0,0x5404);
 	SetType(0X4EC1E0, "_onexit_t __cdecl _onexit(_onexit_t Func);");
 	set_frame_size(0X4EC1E0, 0X4, 0, 0);
 	define_local_var(0X4EC1E0, 0X4EC25E, "[bp+0X4]", "Func");
 	add_func    (0X4EC260,0X4EC275);
-	set_func_flags(0X4EC260,0x5444);
+	set_func_flags(0X4EC260,0x5404);
 	SetType(0X4EC260, "int __cdecl atexit(void (__cdecl *)());");
 	set_frame_size(0X4EC260, 0, 0, 0);
 	define_local_var(0X4EC260, 0X4EC275, "[bp+0X4]", "Func");
 	add_func    (0X4EC280,0X4EC2B6);
-	set_func_flags(0X4EC280,0x5444);
+	set_func_flags(0X4EC280,0x5404);
 	set_frame_size(0X4EC280, 0, 0, 0);
 	add_func    (0X4EC2C0,0X4EC350);
-	set_func_flags(0X4EC2C0,0x5454);
+	set_func_flags(0X4EC2C0,0x5414);
 	SetType(0X4EC2C0, "void __stdcall _eh_vector_destructor_iterator_(void *, unsigned int, int, void (__thiscall *)(void *));");
 	set_frame_size(0X4EC2C0, 0X28, 4, 0X10);
 	define_local_var(0X4EC2C0, 0X4EC350, "[bp-0X18]", "ms_exc");
 	add_func    (0X4EC370,0X4EC3DA);
-	set_func_flags(0X4EC370,0x5454);
+	set_func_flags(0X4EC370,0x5414);
 	SetType(0X4EC370, "void __stdcall __ArrayUnwind(void *, unsigned int, int, void (__thiscall *)(void *));");
 	set_frame_size(0X4EC370, 0X24, 4, 0X10);
 	define_local_var(0X4EC370, 0X4EC3DA, "[bp-0X18]", "ms_exc");
 	add_func    (0X4EC3E0,0X4EC3F7);
-	set_func_flags(0X4EC3E0,0x5444);
+	set_func_flags(0X4EC3E0,0x5404);
 	SetType(0X4EC3E0, "void __thiscall type_info___type_info(type_info *__hidden this);");
 	set_frame_size(0X4EC3E0, 0, 0, 0);
 	add_func    (0X4EC400,0X4EC41E);
-	set_func_flags(0X4EC400,0x5444);
+	set_func_flags(0X4EC400,0x5404);
 	SetType(0X4EC400, "void *__thiscall type_info___scalar_deleting_destructor_(type_info *__hidden this, unsigned int);");
 	set_frame_size(0X4EC400, 0X4, 0, 0X4);
 	add_func    (0X4EC420,0X4EC44F);
-	set_func_flags(0X4EC420,0x5444);
+	set_func_flags(0X4EC420,0x5404);
 	set_frame_size(0X4EC420, 0, 0, 0);
 	add_func    (0X4EC450,0X4EC4DC);
-	set_func_flags(0X4EC450,0x5454);
+	set_func_flags(0X4EC450,0x5414);
 	SetType(0X4EC450, "void __stdcall _eh_vector_constructor_iterator_(void *, unsigned int, int, void (__thiscall *)(void *), void (__thiscall *)(void *));");
 	set_frame_size(0X4EC450, 0X2C, 4, 0X14);
 	define_local_var(0X4EC450, 0X4EC4DC, "[bp-0X18]", "ms_exc");
 	add_func    (0X4EC4F0,0X4EC504);
-	set_func_flags(0X4EC4F0,0x5444);
+	set_func_flags(0X4EC4F0,0x5404);
 	set_frame_size(0X4EC4F0, 0X8, 0, 0);
 	add_func    (0X4EC504,0X4EC50D);
-	set_func_flags(0X4EC504,0x5444);
+	set_func_flags(0X4EC504,0x5404);
 	SetType(0X4EC504, "double __cdecl acos(double X);");
 	set_frame_size(0X4EC504, 0, 0, 0);
 	define_local_var(0X4EC504, 0X4EC50D, "[bp+0X4]", "X");
 	add_func    (0X4EC50D,0X4EC5BB);
-	set_func_flags(0X4EC50D,0x5444);
+	set_func_flags(0X4EC50D,0x5404);
 	set_frame_size(0X4EC50D, 0X4, 0, 0);
 	add_func    (0X4EC5C0,0X4EC5F0);
-	set_func_flags(0X4EC5C0,0x5444);
+	set_func_flags(0X4EC5C0,0x5404);
 	set_frame_size(0X4EC5C0, 0, 0, 0);
 	add_func    (0X4EC5F0,0X4EC602);
-	set_func_flags(0X4EC5F0,0x5445);
+	set_func_flags(0X4EC5F0,0x5405);
 	SetType(0X4EC5F0, "void __cdecl __noreturn exit(int Code);");
 	set_frame_size(0X4EC5F0, 0, 0, 0);
 	define_local_var(0X4EC5F0, 0X4EC602, "[bp+0X4]", "Code");
 	add_func    (0X4EC610,0X4EC622);
-	set_func_flags(0X4EC610,0x5445);
+	set_func_flags(0X4EC610,0x5405);
 	SetType(0X4EC610, "void __cdecl __noreturn _exit(int Code);");
 	set_frame_size(0X4EC610, 0, 0, 0);
 	define_local_var(0X4EC610, 0X4EC622, "[bp+0X4]", "Code");
 	add_func    (0X4EC630,0X4EC6D4);
-	set_func_flags(0X4EC630,0x544c);
+	set_func_flags(0X4EC630,0x540c);
 	SetType(0X4EC630, "int __cdecl doexit(UINT uExitCode, int, int);");
 	set_frame_size(0X4EC630, 0XC, 0, 0);
 	define_local_var(0X4EC630, 0X4EC6D4, "[bp+0X4]", "uExitCode");
 	add_func    (0X4EC6E0,0X4EC700);
-	set_func_flags(0X4EC6E0,0x544c);
+	set_func_flags(0X4EC6E0,0x540c);
 	SetType(0X4EC6E0, "void __cdecl _initterm(_PVFV *First, _PVFV *Last);");
 	set_frame_size(0X4EC6E0, 0X8, 0, 0);
 	define_local_var(0X4EC6E0, 0X4EC700, "[bp+0X4]", "First");
 	define_local_var(0X4EC6E0, 0X4EC700, "[bp+0X8]", "Last");
 	add_func    (0X4EC700,0X4EC780);
-	set_func_flags(0X4EC700,0x5444);
+	set_func_flags(0X4EC700,0x5404);
 	SetType(0X4EC700, "char *__cdecl strstr(const char *Str, const char *SubStr);");
 	set_frame_size(0X4EC700, 0XC, 0, 0);
 	define_local_var(0X4EC700, 0X4EC780, "[bp+0X4]", "Str");
 	define_local_var(0X4EC700, 0X4EC780, "[bp+0X8]", "SubStr");
 	add_func    (0X4EC780,0X4EC836);
-	set_func_flags(0X4EC780,0x5444);
+	set_func_flags(0X4EC780,0x5404);
 	SetType(0X4EC780, "char *__cdecl _strlwr(char *String);");
 	set_frame_size(0X4EC780, 0X4, 0, 0);
 	define_local_var(0X4EC780, 0X4EC836, "[bp+0X4]", "String");
 	add_func    (0X4EC840,0X4EC847);
-	set_func_flags(0X4EC840,0x1445);
+	set_func_flags(0X4EC840,0x1405);
 	add_func    (0X4EC850,0X4EC880);
-	set_func_flags(0X4EC850,0x5444);
+	set_func_flags(0X4EC850,0x5404);
 	SetType(0X4EC850, "int __cdecl _isnan(double X);");
 	set_frame_size(0X4EC850, 0, 0, 0);
 	define_local_var(0X4EC850, 0X4EC880, "[bp+0X4]", "X");
 	add_func    (0X4EC880,0X4EC91B);
-	set_func_flags(0X4EC880,0x5444);
+	set_func_flags(0X4EC880,0x5404);
 	SetType(0X4EC880, "int __cdecl _fpclass(double X);");
 	set_frame_size(0X4EC880, 0, 0, 0);
 	define_local_var(0X4EC880, 0X4EC91B, "[bp+0X4]", "X");
 	add_func    (0X4EC920,0X4EC92A);
-	set_func_flags(0X4EC920,0x5444);
+	set_func_flags(0X4EC920,0x5404);
 	SetType(0X4EC920, "double __cdecl fmod(double X, double Y);");
 	set_frame_size(0X4EC920, 0, 0, 0);
 	define_local_var(0X4EC920, 0X4EC92A, "[bp+0X4]", "X");
 	define_local_var(0X4EC920, 0X4EC92A, "[bp+0XC]", "Y");
 	add_func    (0X4EC92A,0X4EC934);
-	set_func_flags(0X4EC92A,0x5444);
+	set_func_flags(0X4EC92A,0x5404);
 	set_frame_size(0X4EC92A, 0, 0, 0);
 	add_func    (0X4EC960,0X4ECC95);
-	set_func_flags(0X4EC960,0x5456);
+	set_func_flags(0X4EC960,0x5416);
 	SetType(0X4EC960, "void *__cdecl memcpy(void *, const void *Src, size_t Size);");
 	set_frame_size(0X4EC960, 0X8, 4, 0);
 	define_local_var(0X4EC960, 0X4ECC95, "[bp+0XC]", "Src");
 	define_local_var(0X4EC960, 0X4ECC95, "[bp+0X10]", "Size");
 	add_func    (0X4ECCA0,0X4ECCE7);
-	set_func_flags(0X4ECCA0,0x5445);
+	set_func_flags(0X4ECCA0,0x5405);
 	SetType(0X4ECCA0, "void __stdcall __noreturn _CxxThrowException(void *pExceptionObject, _ThrowInfo *pThrowInfo);");
 	set_frame_size(0X4ECCA0, 0X28, 0, 0X8);
 	define_local_var(0X4ECCA0, 0X4ECCE7, "[bp-0X20]", "dwExceptionCode");
@@ -230029,102 +230331,102 @@ static Functions_3(void) {
 	define_local_var(0X4ECCA0, 0X4ECCE7, "[bp+0X4]", "pExceptionObject");
 	define_local_var(0X4ECCA0, 0X4ECCE7, "[bp+0X8]", "pThrowInfo");
 	add_func    (0X4ECCF0,0X4ECD89);
-	set_func_flags(0X4ECCF0,0x5444);
+	set_func_flags(0X4ECCF0,0x5404);
 	SetType(0X4ECCF0, "int __cdecl atol(const char *String);");
 	set_frame_size(0X4ECCF0, 0X10, 0, 0);
 	define_local_var(0X4ECCF0, 0X4ECD89, "[bp+0X4]", "String");
 	add_func    (0X4ECD90,0X4ECD9E);
-	set_func_flags(0X4ECD90,0x5444);
+	set_func_flags(0X4ECD90,0x5404);
 	SetType(0X4ECD90, "int __cdecl atoi(const char *String);");
 	set_frame_size(0X4ECD90, 0, 0, 0);
 	define_local_var(0X4ECD90, 0X4ECD9E, "[bp+0X4]", "String");
 	add_func    (0X4ECDA0,0X4ECE99);
-	set_func_flags(0X4ECDA0,0x5444);
+	set_func_flags(0X4ECDA0,0x5404);
 	SetType(0X4ECDA0, "double __cdecl floor(double X);");
 	set_frame_size(0X4ECDA0, 0X20, 0, 0);
 	define_local_var(0X4ECDA0, 0X4ECE99, "[bp+0X4]", "X");
 	add_func    (0X4ECEA0,0X4ECEB9);
-	set_func_flags(0X4ECEA0,0x5444);
+	set_func_flags(0X4ECEA0,0x5404);
 	set_frame_size(0X4ECEA0, 0X10, 0, 0);
 	add_func    (0X4ECEB9,0X4ECEC2);
-	set_func_flags(0X4ECEB9,0x5444);
+	set_func_flags(0X4ECEB9,0x5404);
 	SetType(0X4ECEB9, "double __cdecl pow(double X, double Y);");
 	set_frame_size(0X4ECEB9, 0, 0, 0);
 	define_local_var(0X4ECEB9, 0X4ECEC2, "[bp+0X4]", "X");
 	define_local_var(0X4ECEB9, 0X4ECEC2, "[bp+0XC]", "Y");
 	add_func    (0X4ECEC2,0X4ED095);
-	set_func_flags(0X4ECEC2,0x5444);
+	set_func_flags(0X4ECEC2,0x5404);
 	set_frame_size(0X4ECEC2, 0X8C, 0, 0);
 	define_local_var(0X4ECEC2, 0X4ED095, "[bp-0X84]", "X");
 	add_func    (0X4ED095,0X4ED0BD);
-	set_func_flags(0X4ED095,0x5444);
+	set_func_flags(0X4ED095,0x5404);
 	set_frame_size(0X4ED095, 0, 0, 0);
 	add_func    (0X4ED0C0,0X4ED255);
-	set_func_flags(0X4ED0C0,0x5455);
+	set_func_flags(0X4ED0C0,0x5415);
 	set_frame_size(0X4ED0C0, 0X74, 4, 0);
 	define_local_var(0X4ED0C0, 0X4ED255, "[bp-0X68]", "Code");
 	define_local_var(0X4ED0C0, 0X4ED255, "[bp-0X5C]", "StartupInfo");
 	define_local_var(0X4ED0C0, 0X4ED255, "[bp-0X18]", "ms_exc");
 	add_func    (0X4ED260,0X4ED286);
-	set_func_flags(0X4ED260,0x5445);
+	set_func_flags(0X4ED260,0x5405);
 	set_frame_size(0X4ED260, 0, 0, 0);
 	add_func    (0X4ED290,0X4ED357);
-	set_func_flags(0X4ED290,0x5444);
+	set_func_flags(0X4ED290,0x5404);
 	SetType(0X4ED290, "int __cdecl __InternalCxxFrameHandler(PEXCEPTION_RECORD ExceptionRecord, struct EHRegistrationNode *, struct _CONTEXT *, void *, struct _s_FuncInfo *, unsigned int, PVOID TargetFrame, char);");
 	set_frame_size(0X4ED290, 0X4, 0, 0);
 	define_local_var(0X4ED290, 0X4ED357, "[bp+0X4]", "ExceptionRecord");
 	define_local_var(0X4ED290, 0X4ED357, "[bp+0X1C]", "TargetFrame");
 	add_func    (0X4ED360,0X4ED610);
-	set_func_flags(0X4ED360,0x544c);
+	set_func_flags(0X4ED360,0x540c);
 	SetType(0X4ED360, "void __cdecl FindHandler(PEXCEPTION_RECORD ExceptionRecord, struct EHRegistrationNode *, struct _CONTEXT *, void *, const struct _s_FuncInfo *, char, unsigned int, PVOID TargetFrame);");
 	set_frame_size(0X4ED360, 0X34, 0, 0);
 	define_local_var(0X4ED360, 0X4ED610, "[bp+0X4]", "ExceptionRecord");
 	define_local_var(0X4ED360, 0X4ED610, "[bp+0X20]", "TargetFrame");
 	add_func    (0X4ED610,0X4ED6DE);
-	set_func_flags(0X4ED610,0x544c);
+	set_func_flags(0X4ED610,0x540c);
 	SetType(0X4ED610, "void __cdecl FindHandlerForForeignException(PEXCEPTION_RECORD ExceptionRecord, struct EHRegistrationNode *, struct _CONTEXT *, void *, const struct _s_FuncInfo *, int, unsigned int, PVOID TargetFrame);");
 	set_frame_size(0X4ED610, 0X10, 0, 0);
 	define_local_var(0X4ED610, 0X4ED6DE, "[bp+0X4]", "ExceptionRecord");
 	define_local_var(0X4ED610, 0X4ED6DE, "[bp+0X20]", "TargetFrame");
 	add_func    (0X4ED6E0,0X4ED795);
-	set_func_flags(0X4ED6E0,0x5454);
+	set_func_flags(0X4ED6E0,0x5414);
 	set_frame_size(0X4ED6E0, 0X28, 4, 0);
 	define_local_var(0X4ED6E0, 0X4ED795, "[bp-0X18]", "ms_exc");
 	add_func    (0X4ED7A0,0X4ED7B6);
-	set_func_flags(0X4ED7A0,0x544c);
+	set_func_flags(0X4ED7A0,0x540c);
 	set_func_cmt(0X4ED7A0,	"?FrameUnwindFilter@@YAHPAU_EXCEPTION_POINTERS@@@Z\ndoubtful name", 1);
 	set_frame_size(0X4ED7A0, 0, 0, 0);
 	add_func    (0X4ED7C0,0X4ED849);
-	set_func_flags(0X4ED7C0,0x544c);
+	set_func_flags(0X4ED7C0,0x540c);
 	SetType(0X4ED7C0, "void __cdecl CatchIt(PEXCEPTION_RECORD ExceptionRecord, struct EHRegistrationNode *, struct _CONTEXT *, void *, const struct _s_FuncInfo *, const struct _s_HandlerType *, const struct _s_CatchableType *, const struct _s_TryBlockMapEntry *, int, PVOID TargetFrame);");
 	set_frame_size(0X4ED7C0, 0X10, 0, 0);
 	define_local_var(0X4ED7C0, 0X4ED849, "[bp+0X4]", "ExceptionRecord");
 	define_local_var(0X4ED7C0, 0X4ED849, "[bp+0X28]", "TargetFrame");
 	add_func    (0X4ED850,0X4ED984);
-	set_func_flags(0X4ED850,0x545c);
+	set_func_flags(0X4ED850,0x541c);
 	SetType(0X4ED850, "void *__cdecl CallCatchBlock(struct EHExceptionRecord *, struct EHRegistrationNode *, struct _CONTEXT *, const struct _s_FuncInfo *, void *, int, unsigned int);");
 	set_frame_size(0X4ED850, 0X38, 4, 0);
 	define_local_var(0X4ED850, 0X4ED984, "[bp-0X18]", "ms_exc");
 	add_func    (0X4ED9A0,0X4ED9CD);
-	set_func_flags(0X4ED9A0,0x544c);
+	set_func_flags(0X4ED9A0,0x540c);
 	SetType(0X4ED9A0, "int __cdecl ExFilterRethrow(struct _EXCEPTION_POINTERS *);");
 	set_frame_size(0X4ED9A0, 0, 0, 0);
 	add_func    (0X4ED9D0,0X4EDBD1);
-	set_func_flags(0X4ED9D0,0x545c);
+	set_func_flags(0X4ED9D0,0x541c);
 	SetType(0X4ED9D0, "void __cdecl BuildCatchObject(struct EHExceptionRecord *, struct EHRegistrationNode *, const struct _s_HandlerType *, const struct _s_CatchableType *);");
 	set_frame_size(0X4ED9D0, 0X28, 4, 0);
 	define_local_var(0X4ED9D0, 0X4EDBD1, "[bp-0X18]", "ms_exc");
 	add_func    (0X4EDBE0,0X4EDC55);
-	set_func_flags(0X4EDBE0,0x5454);
+	set_func_flags(0X4EDBE0,0x5414);
 	SetType(0X4EDBE0, "void __cdecl _DestructExceptionObject(struct EHExceptionRecord *, char);");
 	set_frame_size(0X4EDBE0, 0X24, 4, 0);
 	define_local_var(0X4EDBE0, 0X4EDC55, "[bp-0X18]", "ms_exc");
 	add_func    (0X4EDC60,0X4EDC85);
-	set_func_flags(0X4EDC60,0x544c);
+	set_func_flags(0X4EDC60,0x540c);
 	SetType(0X4EDC60, "void *__cdecl AdjustPointer(void *, const struct PMD *);");
 	set_frame_size(0X4EDC60, 0X4, 0, 0);
 	add_func    (0X4EDC90,0X4EDCDC);
-	set_func_flags(0X4EDC90,0x5454);
+	set_func_flags(0X4EDC90,0x5414);
 	set_frame_size(0X4EDC90, 0X8, 4, 0XC);
 	add_func    (0X4EDCE0,0X4EDD54);
 	set_func_flags(0X4EDCE0,0x5411);
@@ -230135,130 +230437,130 @@ static Functions_3(void) {
 	set_frame_size(0X4EDD70, 0X24, 4, 0);
 	define_local_var(0X4EDD70, 0X4EDDE4, "[bp-0X18]", "ms_exc");
 	add_func    (0X4EDE00,0X4EDE13);
-	set_func_flags(0X4EDE00,0x5444);
+	set_func_flags(0X4EDE00,0x5404);
 	set_frame_size(0X4EDE00, 0, 0, 0);
 	add_func    (0X4EDE20,0X4EDE70);
-	set_func_flags(0X4EDE20,0x5454);
+	set_func_flags(0X4EDE20,0x5414);
 	set_frame_size(0X4EDE20, 0X18, 4, 0);
 	add_func    (0X4EDE70,0X4EDE99);
-	set_func_flags(0X4EDE70,0x5444);
+	set_func_flags(0X4EDE70,0x5404);
 	set_frame_size(0X4EDE70, 0, 0, 0);
 	add_func    (0X4EDEA0,0X4EDEFD);
-	set_func_flags(0X4EDEA0,0x5444);
+	set_func_flags(0X4EDEA0,0x5404);
 	set_frame_size(0X4EDEA0, 0X4, 0, 0);
 	add_func    (0X4EDF70,0X4EDF8C);
-	set_func_flags(0X4EDF70,0x5444);
+	set_func_flags(0X4EDF70,0x5404);
 	set_frame_size(0X4EDF70, 0, 0, 0);
 	add_func    (0X4EDF90,0X4EDFE2);
-	set_func_flags(0X4EDF90,0x5444);
+	set_func_flags(0X4EDF90,0x5404);
 	set_frame_size(0X4EDF90, 0X8, 0, 0);
 	add_func    (0X4EDFF0,0X4EE12C);
-	set_func_flags(0X4EDFF0,0x5444);
+	set_func_flags(0X4EDFF0,0x5404);
 	set_frame_size(0X4EDFF0, 0XC, 0, 0);
 	add_func    (0X4EE130,0X4EE229);
-	set_func_flags(0X4EE130,0x5444);
+	set_func_flags(0X4EE130,0x5404);
 	set_frame_size(0X4EE130, 0X10, 0, 0);
 	add_func    (0X4EE230,0X4EE2DE);
-	set_func_flags(0X4EE230,0x5444);
+	set_func_flags(0X4EE230,0x5404);
 	set_frame_size(0X4EE230, 0X10, 0, 0);
 	add_func    (0X4EE2E0,0X4EE30B);
-	set_func_flags(0X4EE2E0,0x544c);
+	set_func_flags(0X4EE2E0,0x540c);
 	set_frame_size(0X4EE2E0, 0, 0, 0);
 	add_func    (0X4EE310,0X4EE336);
-	set_func_flags(0X4EE310,0x544c);
+	set_func_flags(0X4EE310,0x540c);
 	set_frame_size(0X4EE310, 0, 0, 0);
 	add_func    (0X4EE340,0X4EE3A5);
-	set_func_flags(0X4EE340,0x5444);
+	set_func_flags(0X4EE340,0x5404);
 	set_frame_size(0X4EE340, 0, 0, 0);
 	add_func    (0X4EE3B0,0X4EE3D9);
-	set_func_flags(0X4EE3B0,0x544c);
+	set_func_flags(0X4EE3B0,0x540c);
 	set_frame_size(0X4EE3B0, 0X4, 0, 0);
 	define_local_var(0X4EE3B0, 0X4EE3D9, "[bp+0X4]", "Src");
 	add_func    (0X4EE3E0,0X4EE57A);
-	set_func_flags(0X4EE3E0,0x5444);
+	set_func_flags(0X4EE3E0,0x5404);
 	SetType(0X4EE3E0, "void *__cdecl realloc(void *Block, size_t Size);");
 	set_frame_size(0X4EE3E0, 0X18, 0, 0);
 	define_local_var(0X4EE3E0, 0X4EE57A, "[bp+0X4]", "lpMem");
 	define_local_var(0X4EE3E0, 0X4EE57A, "[bp+0X8]", "dwBytes");
 	add_func    (0X4EE580,0X4EE5BB);
-	set_func_flags(0X4EE580,0x5444);
+	set_func_flags(0X4EE580,0x5404);
 	SetType(0X4EE580, "size_t __cdecl _msize(void *Block);");
 	set_frame_size(0X4EE580, 0X8, 0, 0);
 	define_local_var(0X4EE580, 0X4EE5BB, "[bp+0X4]", "lpMem");
 	add_func    (0X4EE5C0,0X4EE5D4);
-	set_func_flags(0X4EE5C0,0x5444);
+	set_func_flags(0X4EE5C0,0x5404);
 	SetType(0X4EE5C0, "void *__cdecl malloc(size_t Size);");
 	set_frame_size(0X4EE5C0, 0, 0, 0);
 	define_local_var(0X4EE5C0, 0X4EE5D4, "[bp+0X4]", "Size");
 	add_func    (0X4EE5E0,0X4EE624);
-	set_func_flags(0X4EE5E0,0x5444);
+	set_func_flags(0X4EE5E0,0x5404);
 	SetType(0X4EE5E0, "int __cdecl _nh_malloc(size_t Size, int);");
 	set_frame_size(0X4EE5E0, 0X8, 0, 0);
 	define_local_var(0X4EE5E0, 0X4EE624, "[bp+0X4]", "Size");
 	add_func    (0X4EE630,0X4EE668);
-	set_func_flags(0X4EE630,0x5444);
+	set_func_flags(0X4EE630,0x5404);
 	set_frame_size(0X4EE630, 0X4, 0, 0);
 	add_func    (0X4EE678,0X4EE735);
-	set_func_flags(0X4EE678,0x5454);
+	set_func_flags(0X4EE678,0x5414);
 	SetType(0X4EE678, "int __cdecl _except_handler3(int, PVOID TargetFrame, int);");
 	set_frame_size(0X4EE678, 0X18, 4, 0);
 	define_local_var(0X4EE678, 0X4EE735, "[bp+0XC]", "TargetFrame");
 	add_func    (0X4EE735,0X4EE750);
-	set_func_flags(0X4EE735,0x5444);
+	set_func_flags(0X4EE735,0x5404);
 	set_frame_size(0X4EE735, 0X4, 0, 0X4);
 	add_func    (0X4EE750,0X4EE79A);
-	set_func_flags(0X4EE750,0x5444);
+	set_func_flags(0X4EE750,0x5404);
 	SetType(0X4EE750, "void __cdecl free(void *Block);");
 	set_frame_size(0X4EE750, 0X8, 0, 0);
 	define_local_var(0X4EE750, 0X4EE79A, "[bp+0X4]", "lpMem");
 	add_func    (0X4EE7A0,0X4EE807);
-	set_func_flags(0X4EE7A0,0x1444);
+	set_func_flags(0X4EE7A0,0x1404);
 	add_func    (0X4EE807,0X4EE893);
-	set_func_flags(0X4EE807,0x1444);
+	set_func_flags(0X4EE807,0x1404);
 	add_func    (0X4EE959,0X4EE963);
-	set_func_flags(0X4EE959,0x5444);
+	set_func_flags(0X4EE959,0x5404);
 	set_frame_size(0X4EE959, 0, 0, 0);
 	add_func    (0X4EE969,0X4EE96A);
-	set_func_flags(0X4EE969,0x544c);
+	set_func_flags(0X4EE969,0x540c);
 	set_frame_size(0X4EE969, 0, 0, 0);
 	add_func    (0X4EE970,0X4EE987);
-	set_func_flags(0X4EE970,0x5454);
+	set_func_flags(0X4EE970,0x5414);
 	set_frame_size(0X4EE970, 0X20, 4, 0);
 	add_func    (0X4EE987,0X4EE9C3);
-	set_func_flags(0X4EE987,0x5454);
+	set_func_flags(0X4EE987,0x5414);
 	set_frame_size(0X4EE987, 0X20, 4, 0);
 	add_func    (0X4EE9D0,0X4EE9E5);
-	set_func_flags(0X4EE9D0,0x5444);
+	set_func_flags(0X4EE9D0,0x5404);
 	set_frame_size(0X4EE9D0, 0, 0, 0);
 	add_func    (0X4EE9E5,0X4EE9FC);
-	set_func_flags(0X4EE9E5,0x5444);
+	set_func_flags(0X4EE9E5,0x5404);
 	set_frame_size(0X4EE9E5, 0, 0, 0);
 	add_func    (0X4EE9FC,0X4EEA15);
-	set_func_flags(0X4EE9FC,0x5444);
+	set_func_flags(0X4EE9FC,0x5404);
 	set_frame_size(0X4EE9FC, 0, 0, 0);
 	add_func    (0X4EEA15,0X4EEA58);
-	set_func_flags(0X4EEA15,0x5444);
+	set_func_flags(0X4EEA15,0x5404);
 	set_frame_size(0X4EEA15, 0XA, 0, 0);
 	add_func    (0X4EEA58,0X4EEA6E);
-	set_func_flags(0X4EEA58,0x5444);
+	set_func_flags(0X4EEA58,0x5404);
 	set_frame_size(0X4EEA58, 0, 0, 0);
 	add_func    (0X4EEAA5,0X4EEAB9);
-	set_func_flags(0X4EEAA5,0x5444);
+	set_func_flags(0X4EEAA5,0x5404);
 	set_frame_size(0X4EEAA5, 0X8, 0, 0);
 	add_func    (0X4EEAB9,0X4EEB5C);
-	set_func_flags(0X4EEAB9,0x5444);
+	set_func_flags(0X4EEAB9,0x5404);
 	set_frame_size(0X4EEAB9, 0X8, 0, 0);
 	add_func    (0X4EEB70,0X4EEB76);
-	set_func_flags(0X4EEB70,0x5444);
+	set_func_flags(0X4EEB70,0x5404);
 	SetType(0X4EEB70, "char *__cdecl strchr(const char *Str, int Val);");
 	set_frame_size(0X4EEB70, 0, 0, 0);
 	define_local_var(0X4EEB70, 0X4EEB76, "[bp+0X4]", "Str");
 	define_local_var(0X4EEB70, 0X4EEB76, "[bp+0X8]", "Val");
 	add_func    (0X4EEB76,0X4EEC2C);
-	set_func_flags(0X4EEB76,0x5444);
+	set_func_flags(0X4EEB76,0x5404);
 	set_frame_size(0X4EEB76, 0X4, 0, 0);
 	add_func    (0X4EEC30,0X4EEE4C);
-	set_func_flags(0X4EEC30,0x5444);
+	set_func_flags(0X4EEC30,0x5404);
 	SetType(0X4EEC30, "int __cdecl __crtLCMapStringA(LCID Locale, DWORD dwMapFlags, LPCSTR lpSrcStr, LPCWCH lpWideCharStr, LPSTR lpDestStr, int cchDest, UINT CodePage);");
 	set_frame_size(0X4EEC30, 0X10, 0, 0);
 	define_local_var(0X4EEC30, 0X4EEE4C, "[bp+0X4]", "Locale");
@@ -230269,318 +230571,318 @@ static Functions_3(void) {
 	define_local_var(0X4EEC30, 0X4EEE4C, "[bp+0X18]", "cchDest");
 	define_local_var(0X4EEC30, 0X4EEE4C, "[bp+0X1C]", "CodePage");
 	add_func    (0X4EEE50,0X4EEE7F);
-	set_func_flags(0X4EEE50,0x544c);
+	set_func_flags(0X4EEE50,0x540c);
 	set_frame_size(0X4EEE50, 0X8, 0, 0);
 	add_func    (0X4EEE80,0X4EEEB9);
-	set_func_flags(0X4EEE80,0x5444);
+	set_func_flags(0X4EEE80,0x5404);
 	set_frame_size(0X4EEE80, 0X8, 0, 0);
 	add_func    (0X4EEEC0,0X4EEF1C);
-	set_func_flags(0X4EEEC0,0x5444);
+	set_func_flags(0X4EEEC0,0x5404);
 	set_frame_size(0X4EEEC0, 0, 0, 0);
 	add_func    (0X4EEF20,0X4EF020);
-	set_func_flags(0X4EEF20,0x5444);
+	set_func_flags(0X4EEF20,0x5404);
 	SetType(0X4EEF20, "int __cdecl _decomp(double, int);");
 	set_frame_size(0X4EEF20, 0, 0, 0);
 	add_func    (0X4EF020,0X4EF06F);
-	set_func_flags(0X4EF020,0x5444);
+	set_func_flags(0X4EF020,0x5404);
 	SetType(0X4EF020, "int __cdecl _handle_qnan1(int, double, int);");
 	set_frame_size(0X4EF020, 0, 0, 0);
 	add_func    (0X4EF070,0X4EF12C);
-	set_func_flags(0X4EF070,0x5444);
+	set_func_flags(0X4EF070,0x5404);
 	SetType(0X4EF070, "int __cdecl _except1(char, int, int, int, double, int);");
 	set_frame_size(0X4EF070, 0X60, 0, 0);
 	define_local_var(0X4EF070, 0X4EF12C, "[bp-0X58]", "Arguments");
 	add_func    (0X4EF130,0X4EF454);
-	set_func_flags(0X4EF130,0x5444);
+	set_func_flags(0X4EF130,0x5404);
 	SetType(0X4EF130, "int __cdecl _raise_exc(ULONG_PTR Arguments, int, char, int, int, int);");
 	set_frame_size(0X4EF130, 0X10, 0, 0);
 	define_local_var(0X4EF130, 0X4EF454, "[bp+0X4]", "Arguments");
 	add_func    (0X4EF470,0X4EF7A0);
-	set_func_flags(0X4EF470,0x5c54);
+	set_func_flags(0X4EF470,0x5c14);
 	set_frame_size(0X4EF470, 0X20, 4, 0);
 	add_func    (0X4EF7A0,0X4EF84D);
-	set_func_flags(0X4EF7A0,0x5444);
+	set_func_flags(0X4EF7A0,0x5404);
 	SetType(0X4EF7A0, "int __cdecl _umatherr(int Value, int, int, int, int, int, double, int);");
 	set_frame_size(0X4EF7A0, 0X20, 0, 0);
 	define_local_var(0X4EF7A0, 0X4EF84D, "[bp+0X4]", "Value");
 	add_func    (0X4EF850,0X4EF876);
-	set_func_flags(0X4EF850,0x5444);
+	set_func_flags(0X4EF850,0x5404);
 	SetType(0X4EF850, "errno_t __cdecl _set_errno(int Value);");
 	set_frame_size(0X4EF850, 0, 0, 0);
 	define_local_var(0X4EF850, 0X4EF876, "[bp+0X4]", "Value");
 	add_func    (0X4EF880,0X4EF8A5);
-	set_func_flags(0X4EF880,0x544c);
+	set_func_flags(0X4EF880,0x540c);
 	set_frame_size(0X4EF880, 0, 0, 0);
 	add_func    (0X4EF8B0,0X4EF8E7);
-	set_func_flags(0X4EF8B0,0x5444);
+	set_func_flags(0X4EF8B0,0x5404);
 	set_frame_size(0X4EF8B0, 0, 0, 0);
 	add_func    (0X4EF8F0,0X4EF900);
-	set_func_flags(0X4EF8F0,0x5454);
+	set_func_flags(0X4EF8F0,0x5414);
 	set_frame_size(0X4EF8F0, 0X2, 4, 0);
 	add_func    (0X4EF900,0X4EF911);
-	set_func_flags(0X4EF900,0x5454);
+	set_func_flags(0X4EF900,0x5414);
 	set_frame_size(0X4EF900, 0X2, 4, 0);
 	add_func    (0X4EF920,0X4EF948);
-	set_func_flags(0X4EF920,0x5454);
+	set_func_flags(0X4EF920,0x5414);
 	set_frame_size(0X4EF920, 0X4, 4, 0);
 	add_func    (0X4EF950,0X4EF9A9);
-	set_func_flags(0X4EF950,0x5454);
+	set_func_flags(0X4EF950,0x5414);
 	set_frame_size(0X4EF950, 0X8, 4, 0);
 	add_func    (0X4EF9B0,0X4EF9EE);
-	set_func_flags(0X4EF9B0,0x5454);
+	set_func_flags(0X4EF9B0,0x5414);
 	set_frame_size(0X4EF9B0, 0X2A4, 4, 0);
 	add_func    (0X4EF9EE,0X4EFA24);
-	set_func_flags(0X4EF9EE,0x5454);
+	set_func_flags(0X4EF9EE,0x5414);
 	set_frame_size(0X4EF9EE, 0X2A4, 4, 0);
 	add_func    (0X4EFA24,0X4EFA5E);
-	set_func_flags(0X4EFA24,0x5454);
+	set_func_flags(0X4EFA24,0x5414);
 	SetType(0X4EFA24, "int __cdecl _ctrandisp2(double, double);");
 	set_frame_size(0X4EFA24, 0X2A4, 4, 0);
 	add_func    (0X4EFA5E,0X4EFA65);
-	set_func_flags(0X4EFA5E,0x144c);
+	set_func_flags(0X4EFA5E,0x140c);
 	add_func    (0X4EFA65,0X4EFB95);
-	set_func_flags(0X4EFA65,0x544c);
+	set_func_flags(0X4EFA65,0x540c);
 	set_frame_size(0X4EFA65, 0, 0, 0);
 	add_func    (0X4EFB95,0X4EFBC1);
-	set_func_flags(0X4EFB95,0x5454);
+	set_func_flags(0X4EFB95,0x5414);
 	SetType(0X4EFB95, "int __cdecl _ctrandisp1(double);");
 	set_frame_size(0X4EFB95, 0X2A4, 4, 0);
 	add_func    (0X4EFBC1,0X4EFBFD);
-	set_func_flags(0X4EFBC1,0x5454);
+	set_func_flags(0X4EFBC1,0x5414);
 	SetType(0X4EFBC1, "int __cdecl _fload(double);");
 	set_frame_size(0X4EFBC1, 0X10, 4, 0);
 	add_func    (0X4EFC00,0X4EFD17);
-	set_func_flags(0X4EFC00,0x5444);
+	set_func_flags(0X4EFC00,0x5404);
 	SetType(0X4EFC00, "int __cdecl unknown_libname_4(_TBYTE, _TBYTE, int, int);");
 	set_func_cmt(0X4EFC00,	"Microsoft VisualC 2-14/net runtime", 1);
 	set_frame_size(0X4EFC00, 0, 0, 0);
 	add_func    (0X4EFD17,0X4F01B6);
-	set_func_flags(0X4EFD17,0x5444);
+	set_func_flags(0X4EFD17,0x5404);
 	SetType(0X4EFD17, "int __cdecl unknown_libname_5(int, int, _TBYTE, int, int, _TBYTE);");
 	set_func_cmt(0X4EFD17,	"Microsoft VisualC 2-14/net runtime", 1);
 	set_frame_size(0X4EFD17, 0X2C, 0, 0);
 	add_func    (0X4F01B6,0X4F01C9);
-	set_func_flags(0X4F01B6,0x5444);
+	set_func_flags(0X4F01B6,0x5404);
 	set_func_cmt(0X4F01B6,	"Microsoft VisualC 2-14/net runtime", 1);
 	set_frame_size(0X4F01B6, 0X2C, 0, 0);
 	add_func    (0X4F01C9,0X4F01DC);
-	set_func_flags(0X4F01C9,0x5444);
+	set_func_flags(0X4F01C9,0x5404);
 	set_func_cmt(0X4F01C9,	"Microsoft VisualC 2-14/net runtime", 1);
 	set_frame_size(0X4F01C9, 0X2C, 0, 0);
 	add_func    (0X4F03DC,0X4F03F1);
-	set_func_flags(0X4F03DC,0x5444);
+	set_func_flags(0X4F03DC,0x5404);
 	set_func_cmt(0X4F03DC,	"Microsoft VisualC 2-14/net runtime", 1);
 	set_frame_size(0X4F03DC, 0X30, 0, 0);
 	add_func    (0X4F03F1,0X4F0406);
-	set_func_flags(0X4F03F1,0x5444);
+	set_func_flags(0X4F03F1,0x5404);
 	set_func_cmt(0X4F03F1,	"Microsoft VisualC 2-14/net runtime", 1);
 	set_frame_size(0X4F03F1, 0X30, 0, 0);
 	add_func    (0X4F0406,0X4F060C);
-	set_func_flags(0X4F0406,0x5444);
+	set_func_flags(0X4F0406,0x5404);
 	set_func_cmt(0X4F0406,	"Microsoft VisualC 2-14/net runtime", 1);
 	set_frame_size(0X4F0406, 0X28, 0, 0);
 	add_func    (0X4F060C,0X4F06BE);
-	set_func_flags(0X4F060C,0x5444);
+	set_func_flags(0X4F060C,0x5404);
 	set_func_cmt(0X4F060C,	"Microsoft VisualC 2-14/net runtime", 1);
 	set_frame_size(0X4F060C, 0X34, 0, 0);
 	add_func    (0X4F06BE,0X4F08C4);
-	set_func_flags(0X4F06BE,0x5444);
+	set_func_flags(0X4F06BE,0x5404);
 	set_func_cmt(0X4F06BE,	"Microsoft VisualC 2-14/net runtime", 1);
 	set_frame_size(0X4F06BE, 0X28, 0, 0);
 	add_func    (0X4F08C4,0X4F0979);
-	set_func_flags(0X4F08C4,0x5444);
+	set_func_flags(0X4F08C4,0x5404);
 	set_func_cmt(0X4F08C4,	"Microsoft VisualC 2-14/net runtime", 1);
 	set_frame_size(0X4F08C4, 0X34, 0, 0);
 	add_func    (0X4F0990,0X4F09E3);
-	set_func_flags(0X4F0990,0x5444);
+	set_func_flags(0X4F0990,0x5404);
 	SetType(0X4F0990, "LONG __stdcall __CxxUnhandledExceptionFilter(struct _EXCEPTION_POINTERS *ExceptionInfo);");
 	set_frame_size(0X4F0990, 0X4, 0, 0X4);
 	define_local_var(0X4F0990, 0X4F09E3, "[bp+0X4]", "ExceptionInfo");
 	add_func    (0X4F09F0,0X4F0A01);
-	set_func_flags(0X4F09F0,0x5444);
+	set_func_flags(0X4F09F0,0x5404);
 	SetType(0X4F09F0, "void __cdecl __CxxSetUnhandledExceptionFilter();");
 	set_frame_size(0X4F09F0, 0, 0, 0);
 	add_func    (0X4F0A10,0X4F0A1D);
-	set_func_flags(0X4F0A10,0x5444);
+	set_func_flags(0X4F0A10,0x5404);
 	SetType(0X4F0A10, "void __cdecl __CxxRestoreUnhandledExceptionFilter();");
 	set_frame_size(0X4F0A10, 0, 0, 0);
 	add_func    (0X4F0A20,0X4F0AB3);
-	set_func_flags(0X4F0A20,0x5444);
+	set_func_flags(0X4F0A20,0x5404);
 	SetType(0X4F0A20, "int __cdecl _isctype(int C, int Type);");
 	set_frame_size(0X4F0A20, 0X4, 0, 0);
 	define_local_var(0X4F0A20, 0X4F0AB3, "[bp-0X4]", "CharType");
 	define_local_var(0X4F0A20, 0X4F0AB3, "[bp+0X4]", "C");
 	define_local_var(0X4F0A20, 0X4F0AB3, "[bp+0X8]", "Type");
 	add_func    (0X4F0AC0,0X4F0AF4);
-	set_func_flags(0X4F0AC0,0x5444);
+	set_func_flags(0X4F0AC0,0x5404);
 	set_frame_size(0X4F0AC0, 0, 0, 0X10);
 	add_func    (0X4F0B00,0X4F0B15);
-	set_func_flags(0X4F0B00,0x5454);
+	set_func_flags(0X4F0B00,0x5414);
 	SetType(0X4F0B00, "int __cdecl _frnd(double);");
 	set_frame_size(0X4F0B00, 0X8, 4, 0);
 	add_func    (0X4F0C07,0X4F0C08);
-	set_func_flags(0X4F0C07,0x544c);
+	set_func_flags(0X4F0C07,0x540c);
 	set_frame_size(0X4F0C07, 0, 0, 0);
 	add_func    (0X4F0C52,0X4F0C53);
-	set_func_flags(0X4F0C52,0x544c);
+	set_func_flags(0X4F0C52,0x540c);
 	set_frame_size(0X4F0C52, 0, 0, 0);
 	add_func    (0X4F0C7E,0X4F0CC1);
-	set_func_flags(0X4F0C7E,0x5444);
+	set_func_flags(0X4F0C7E,0x5404);
 	set_frame_size(0X4F0C7E, 0, 0, 0);
 	add_func    (0X4F0CC1,0X4F0CE6);
-	set_func_flags(0X4F0CC1,0x5444);
+	set_func_flags(0X4F0CC1,0x5404);
 	set_frame_size(0X4F0CC1, 0, 0, 0);
 	add_func    (0X4F0CE6,0X4F0CE7);
-	set_func_flags(0X4F0CE6,0x544c);
+	set_func_flags(0X4F0CE6,0x540c);
 	set_frame_size(0X4F0CE6, 0, 0, 0);
 	add_func    (0X4F0CE7,0X4F0CEE);
-	set_func_flags(0X4F0CE7,0x544c);
+	set_func_flags(0X4F0CE7,0x540c);
 	set_frame_size(0X4F0CE7, 0, 0, 0);
 	add_func    (0X4F0CEE,0X4F0CF5);
-	set_func_flags(0X4F0CEE,0x544c);
+	set_func_flags(0X4F0CEE,0x540c);
 	set_frame_size(0X4F0CEE, 0, 0, 0);
 	add_func    (0X4F0CF5,0X4F0D27);
-	set_func_flags(0X4F0CF5,0x544c);
+	set_func_flags(0X4F0CF5,0x540c);
 	set_frame_size(0X4F0CF5, 0X8C, 0, 0);
 	define_local_var(0X4F0CF5, 0X4F0D27, "[bp-0X84]", "X");
 	add_func    (0X4F0D30,0X4F0F51);
-	set_func_flags(0X4F0D30,0x5444);
+	set_func_flags(0X4F0D30,0x5404);
 	SetType(0X4F0D30, "int __cdecl _powhlp(double, double X, int);");
 	set_frame_size(0X4F0D30, 0, 0, 0);
 	define_local_var(0X4F0D30, 0X4F0F51, "[bp+0XC]", "X");
 	add_func    (0X4F0F60,0X4F0FE1);
-	set_func_flags(0X4F0F60,0x5444);
+	set_func_flags(0X4F0F60,0x5404);
 	SetType(0X4F0F60, "int __cdecl _d_inttype(double X);");
 	set_frame_size(0X4F0F60, 0X10, 0, 0);
 	define_local_var(0X4F0F60, 0X4F0FE1, "[bp+0X4]", "X");
 	add_func    (0X4F0FF0,0X4F112E);
-	set_func_flags(0X4F0FF0,0x5444);
+	set_func_flags(0X4F0FF0,0x5404);
 	SetType(0X4F0FF0, "int __cdecl _XcptFilter(int, struct _EXCEPTION_POINTERS *ExceptionInfo);");
 	set_frame_size(0X4F0FF0, 0XC, 0, 0);
 	define_local_var(0X4F0FF0, 0X4F112E, "[bp+0X8]", "ExceptionInfo");
 	add_func    (0X4F1130,0X4F1175);
-	set_func_flags(0X4F1130,0x544c);
+	set_func_flags(0X4F1130,0x540c);
 	set_frame_size(0X4F1130, 0X4, 0, 0);
 	add_func    (0X4F1180,0X4F1192);
-	set_func_flags(0X4F1180,0x5444);
+	set_func_flags(0X4F1180,0x5404);
 	SetType(0X4F1180, "int __cdecl _ismbblead(unsigned int Ch);");
 	set_frame_size(0X4F1180, 0, 0, 0);
 	add_func    (0X4F11A0,0X4F11DA);
-	set_func_flags(0X4F11A0,0x544c);
+	set_func_flags(0X4F11A0,0x540c);
 	set_frame_size(0X4F11A0, 0, 0, 0);
 	add_func    (0X4F11E0,0X4F12CE);
-	set_func_flags(0X4F11E0,0x5444);
+	set_func_flags(0X4F11E0,0x5404);
 	set_frame_size(0X4F11E0, 0X14, 0, 0);
 	add_func    (0X4F12D0,0X4F136E);
-	set_func_flags(0X4F12D0,0x5444);
+	set_func_flags(0X4F12D0,0x5404);
 	set_frame_size(0X4F12D0, 0X10, 0, 0);
 	add_func    (0X4F1370,0X4F157F);
-	set_func_flags(0X4F1370,0x544c);
+	set_func_flags(0X4F1370,0x540c);
 	set_frame_size(0X4F1370, 0X10, 0, 0);
 	add_func    (0X4F1580,0X4F16D6);
-	set_func_flags(0X4F1580,0x5444);
+	set_func_flags(0X4F1580,0x5404);
 	set_frame_size(0X4F1580, 0X10, 0, 0);
 	add_func    (0X4F16E0,0X4F18CA);
-	set_func_flags(0X4F16E0,0x5444);
+	set_func_flags(0X4F16E0,0x5404);
 	SetType(0X4F16E0, "int __cdecl _setmbcp(int CodePage);");
 	set_frame_size(0X4F16E0, 0X24, 0, 0);
 	define_local_var(0X4F16E0, 0X4F18CA, "[bp-0X14]", "CPInfo");
 	define_local_var(0X4F16E0, 0X4F18CA, "[bp+0X4]", "CodePage");
 	add_func    (0X4F18D0,0X4F191D);
-	set_func_flags(0X4F18D0,0x544c);
+	set_func_flags(0X4F18D0,0x540c);
 	set_frame_size(0X4F18D0, 0, 0, 0);
 	add_func    (0X4F1920,0X4F1958);
-	set_func_flags(0X4F1920,0x544c);
+	set_func_flags(0X4F1920,0x540c);
 	set_frame_size(0X4F1920, 0, 0, 0);
 	add_func    (0X4F1980,0X4F19AD);
-	set_func_flags(0X4F1980,0x544c);
+	set_func_flags(0X4F1980,0x540c);
 	set_frame_size(0X4F1980, 0X4, 0, 0);
 	add_func    (0X4F19B0,0X4F19BB);
-	set_func_flags(0X4F19B0,0x5444);
+	set_func_flags(0X4F19B0,0x5404);
 	set_frame_size(0X4F19B0, 0, 0, 0);
 	add_func    (0X4F19C0,0X4F1BB8);
-	set_func_flags(0X4F19C0,0x5444);
+	set_func_flags(0X4F19C0,0x5404);
 	set_frame_size(0X4F19C0, 0X58, 0, 0);
 	define_local_var(0X4F19C0, 0X4F1BB8, "[bp-0X44]", "StartupInfo");
 	add_func    (0X4F1BC0,0X4F1BF7);
-	set_func_flags(0X4F1BC0,0x5444);
+	set_func_flags(0X4F1BC0,0x5404);
 	set_frame_size(0X4F1BC0, 0, 0, 0);
 	add_func    (0X4F1C00,0X4F1C3D);
-	set_func_flags(0X4F1C00,0x5444);
+	set_func_flags(0X4F1C00,0x5404);
 	set_frame_size(0X4F1C00, 0, 0, 0);
 	add_func    (0X4F1C40,0X4F1E16);
-	set_func_flags(0X4F1C40,0x5444);
+	set_func_flags(0X4F1C40,0x5404);
 	set_frame_size(0X4F1C40, 0X1B8, 0, 0);
 	define_local_var(0X4F1C40, 0X4F1E16, "[bp-0X1A8]", "NumberOfBytesWritten");
 	define_local_var(0X4F1C40, 0X4F1E16, "[bp-0X104]", "Filename");
 	add_func    (0X4F1E20,0X4F1E40);
-	set_func_flags(0X4F1E20,0x5444);
+	set_func_flags(0X4F1E20,0x5404);
 	SetType(0X4F1E20, "int __cdecl _ValidateRead(const void *lp, UINT_PTR ucb);");
 	set_frame_size(0X4F1E20, 0X4, 0, 0);
 	define_local_var(0X4F1E20, 0X4F1E40, "[bp+0X4]", "lp");
 	define_local_var(0X4F1E20, 0X4F1E40, "[bp+0X8]", "ucb");
 	add_func    (0X4F1E40,0X4F1E60);
-	set_func_flags(0X4F1E40,0x5444);
+	set_func_flags(0X4F1E40,0x5404);
 	SetType(0X4F1E40, "int __cdecl _ValidateWrite(void *lp, UINT_PTR ucb);");
 	set_frame_size(0X4F1E40, 0X4, 0, 0);
 	define_local_var(0X4F1E40, 0X4F1E60, "[bp+0X4]", "lp");
 	define_local_var(0X4F1E40, 0X4F1E60, "[bp+0X8]", "ucb");
 	add_func    (0X4F1E60,0X4F1E7B);
-	set_func_flags(0X4F1E60,0x5444);
+	set_func_flags(0X4F1E60,0x5404);
 	SetType(0X4F1E60, "int __cdecl _ValidateExecute(FARPROC lpfn);");
 	set_frame_size(0X4F1E60, 0X4, 0, 0);
 	define_local_var(0X4F1E60, 0X4F1E7B, "[bp+0X4]", "lpfn");
 	add_func    (0X4F1E80,0X4F1E9B);
-	set_func_flags(0X4F1E80,0x5445);
+	set_func_flags(0X4F1E80,0x5405);
 	SetType(0X4F1E80, "void __cdecl __noreturn abort();");
 	set_frame_size(0X4F1E80, 0, 0, 0);
 	add_func    (0X4F1EA0,0X4F1EDB);
-	set_func_flags(0X4F1EA0,0x5454);
+	set_func_flags(0X4F1EA0,0x5414);
 	SetType(0X4F1EA0, "unsigned int __cdecl _control87(unsigned int NewValue, unsigned int Mask);");
 	set_frame_size(0X4F1EA0, 0X8, 4, 0);
 	define_local_var(0X4F1EA0, 0X4F1EDB, "[bp+0X8]", "NewValue");
 	define_local_var(0X4F1EA0, 0X4F1EDB, "[bp+0XC]", "Mask");
 	add_func    (0X4F1EE0,0X4F1EF8);
-	set_func_flags(0X4F1EE0,0x5444);
+	set_func_flags(0X4F1EE0,0x5404);
 	SetType(0X4F1EE0, "unsigned int __cdecl _controlfp(unsigned int NewValue, unsigned int Mask);");
 	set_frame_size(0X4F1EE0, 0, 0, 0);
 	define_local_var(0X4F1EE0, 0X4F1EF8, "[bp+0X4]", "NewValue");
 	define_local_var(0X4F1EE0, 0X4F1EF8, "[bp+0X8]", "Mask");
 	add_func    (0X4F1F00,0X4F1F96);
-	set_func_flags(0X4F1F00,0x544c);
+	set_func_flags(0X4F1F00,0x540c);
 	set_frame_size(0X4F1F00, 0X4, 0, 0);
 	add_func    (0X4F1FA0,0X4F202B);
-	set_func_flags(0X4F1FA0,0x544c);
+	set_func_flags(0X4F1FA0,0x540c);
 	set_frame_size(0X4F1FA0, 0, 0, 0);
 	add_func    (0X4F2030,0X4F212C);
-	set_func_flags(0X4F2030,0x5444);
+	set_func_flags(0X4F2030,0x5404);
 	SetType(0X4F2030, "int __cdecl tolower(int C);");
 	set_frame_size(0X4F2030, 0XC, 0, 0);
 	define_local_var(0X4F2030, 0X4F212C, "[bp-0X8]", "DestStr");
 	define_local_var(0X4F2030, 0X4F212C, "[bp+0X4]", "C");
 	add_func    (0X4F2130,0X4F2196);
-	set_func_flags(0X4F2130,0x5444);
+	set_func_flags(0X4F2130,0x5404);
 	set_frame_size(0X4F2130, 0X4, 0, 0);
 	add_func    (0X4F21A0,0X4F2209);
-	set_func_flags(0X4F21A0,0x5444);
+	set_func_flags(0X4F21A0,0x5404);
 	set_frame_size(0X4F21A0, 0XC, 0, 0);
 	add_func    (0X4F2210,0X4F22AD);
-	set_func_flags(0X4F2210,0x5444);
+	set_func_flags(0X4F2210,0x5404);
 	set_frame_size(0X4F2210, 0X14, 0, 0);
 	add_func    (0X4F22B0,0X4F22CD);
-	set_func_flags(0X4F22B0,0x5444);
+	set_func_flags(0X4F22B0,0x5404);
 	set_frame_size(0X4F22B0, 0X4, 0, 0);
 	add_func    (0X4F22D0,0X4F22DF);
-	set_func_flags(0X4F22D0,0x5444);
+	set_func_flags(0X4F22D0,0x5404);
 	set_frame_size(0X4F22D0, 0, 0, 0);
 	add_func    (0X4F22E0,0X4F22FD);
-	set_func_flags(0X4F22E0,0x5444);
+	set_func_flags(0X4F22E0,0x5404);
 	set_frame_size(0X4F22E0, 0, 0, 0);
 	add_func    (0X4F2300,0X4F23B1);
-	set_func_flags(0X4F2300,0x5444);
+	set_func_flags(0X4F2300,0x5404);
 	set_frame_size(0X4F2300, 0X18, 0, 0);
 	add_func    (0X4F23C0,0X4F258F);
-	set_func_flags(0X4F23C0,0x5444);
+	set_func_flags(0X4F23C0,0x5404);
 	set_frame_size(0X4F23C0, 0X28, 0, 0);
 	add_func    (0X4F2590,0X4F25A8);
 	set_func_flags(0X4F2590,0x5400);
@@ -230595,60 +230897,60 @@ static Functions_3(void) {
 	set_func_flags(0X4F2610,0x5400);
 	set_frame_size(0X4F2610, 0XC, 0, 0);
 	add_func    (0X4F2650,0X4F26E1);
-	set_func_flags(0X4F2650,0x5444);
+	set_func_flags(0X4F2650,0x5404);
 	set_frame_size(0X4F2650, 0X10, 0, 0);
 	add_func    (0X4F26F0,0X4F2763);
-	set_func_flags(0X4F26F0,0x5444);
+	set_func_flags(0X4F26F0,0x5404);
 	set_frame_size(0X4F26F0, 0XC, 0, 0);
 	add_func    (0X4F2770,0X4F282E);
-	set_func_flags(0X4F2770,0x5444);
+	set_func_flags(0X4F2770,0x5404);
 	set_frame_size(0X4F2770, 0X10, 0, 0);
 	add_func    (0X4F2830,0X4F2837);
-	set_func_flags(0X4F2830,0x1445);
+	set_func_flags(0X4F2830,0x1405);
 	add_func    (0X4F2840,0X4F2860);
-	set_func_flags(0X4F2840,0x5444);
+	set_func_flags(0X4F2840,0x5404);
 	SetType(0X4F2840, "int __cdecl _callnewh(size_t Size);");
 	set_frame_size(0X4F2840, 0, 0, 0);
 	define_local_var(0X4F2840, 0X4F2860, "[bp+0X4]", "Size");
 	add_func    (0X4F2860,0X4F29C2);
-	set_func_flags(0X4F2860,0x5444);
+	set_func_flags(0X4F2860,0x5404);
 	set_frame_size(0X4F2860, 0XC, 0, 0);
 	add_func    (0X4F29D0,0X4F2A2B);
-	set_func_flags(0X4F29D0,0x5444);
+	set_func_flags(0X4F29D0,0x5404);
 	SetType(0X4F29D0, "int __cdecl __sbh_release_region(LPVOID lpMem);");
 	set_frame_size(0X4F29D0, 0X4, 0, 0);
 	define_local_var(0X4F29D0, 0X4F2A2B, "[bp+0X4]", "lpMem");
 	add_func    (0X4F2A30,0X4F2AFD);
-	set_func_flags(0X4F2A30,0x5444);
+	set_func_flags(0X4F2A30,0x5404);
 	set_frame_size(0X4F2A30, 0X10, 0, 0);
 	add_func    (0X4F2B00,0X4F2B59);
-	set_func_flags(0X4F2B00,0x5444);
+	set_func_flags(0X4F2B00,0x5404);
 	set_frame_size(0X4F2B00, 0, 0, 0);
 	add_func    (0X4F2B60,0X4F2BB3);
-	set_func_flags(0X4F2B60,0x5444);
+	set_func_flags(0X4F2B60,0x5404);
 	set_frame_size(0X4F2B60, 0X4, 0, 0);
 	add_func    (0X4F2BC0,0X4F2DF3);
-	set_func_flags(0X4F2BC0,0x5444);
+	set_func_flags(0X4F2BC0,0x5404);
 	set_frame_size(0X4F2BC0, 0X14, 0, 0);
 	add_func    (0X4F2E00,0X4F2F72);
-	set_func_flags(0X4F2E00,0x5444);
+	set_func_flags(0X4F2E00,0x5404);
 	set_frame_size(0X4F2E00, 0X10, 0, 0);
 	add_func    (0X4F2F80,0X4F3044);
-	set_func_flags(0X4F2F80,0x5444);
+	set_func_flags(0X4F2F80,0x5404);
 	set_frame_size(0X4F2F80, 0X10, 0, 0);
 	add_func    (0X4F3050,0X4F3150);
-	set_func_flags(0X4F3050,0x5444);
+	set_func_flags(0X4F3050,0x5404);
 	set_frame_size(0X4F3050, 0X64, 0, 0);
 	define_local_var(0X4F3050, 0X4F3150, "[bp-0X58]", "Arguments");
 	add_func    (0X4F3170,0X4F326E);
-	set_func_flags(0X4F3170,0x5444);
+	set_func_flags(0X4F3170,0x5404);
 	SetType(0X4F3170, "char *__cdecl strncpy(char *Destination, const char *Source, size_t Count);");
 	set_frame_size(0X4F3170, 0X4, 0, 0);
 	define_local_var(0X4F3170, 0X4F326E, "[bp+0X4]", "Destination");
 	define_local_var(0X4F3170, 0X4F326E, "[bp+0X8]", "Source");
 	define_local_var(0X4F3170, 0X4F326E, "[bp+0XC]", "Count");
 	add_func    (0X4F3270,0X4F339D);
-	set_func_flags(0X4F3270,0x5444);
+	set_func_flags(0X4F3270,0x5404);
 	SetType(0X4F3270, "int __cdecl __crtGetStringTypeA(DWORD dwInfoType, LPCSTR lpSrcStr, int cchSrc, LPWORD lpCharType, UINT CodePage, LCID Locale);");
 	set_frame_size(0X4F3270, 0X14, 0, 0);
 	define_local_var(0X4F3270, 0X4F339D, "[bp-0X2]", "CharType");
@@ -230659,51 +230961,51 @@ static Functions_3(void) {
 	define_local_var(0X4F3270, 0X4F339D, "[bp+0X14]", "CodePage");
 	define_local_var(0X4F3270, 0X4F339D, "[bp+0X18]", "Locale");
 	add_func    (0X4F33A0,0X4F342F);
-	set_func_flags(0X4F33A0,0x5444);
+	set_func_flags(0X4F33A0,0x5404);
 	set_frame_size(0X4F33A0, 0XC, 0, 0);
 	add_func    (0X4F3430,0X4F3573);
-	set_func_flags(0X4F3430,0x5444);
+	set_func_flags(0X4F3430,0x5404);
 	SetType(0X4F3430, "int __cdecl raise(int Signal);");
 	set_frame_size(0X4F3430, 0X10, 0, 0);
 	define_local_var(0X4F3430, 0X4F3573, "[bp+0X4]", "Signal");
 	add_func    (0X4F35B0,0X4F35F7);
-	set_func_flags(0X4F35B0,0x544c);
+	set_func_flags(0X4F35B0,0x540c);
 	set_frame_size(0X4F35B0, 0X4, 0, 0);
 	add_func    (0X4F3600,0X4F3623);
-	set_func_flags(0X4F3600,0x5444);
+	set_func_flags(0X4F3600,0x5404);
 	set_frame_size(0X4F3600, 0X4, 0, 0);
 	add_func    (0X4F3630,0X4F3698);
-	set_func_flags(0X4F3630,0x5444);
+	set_func_flags(0X4F3630,0x5404);
 	set_frame_size(0X4F3630, 0X8, 0, 0);
 	add_func    (0X4F36A0,0X4F36CE);
-	set_func_flags(0X4F36A0,0x5444);
+	set_func_flags(0X4F36A0,0x5404);
 	set_frame_size(0X4F36A0, 0X8, 0, 0);
 	add_func    (0X4F36D0,0X4F36FD);
-	set_func_flags(0X4F36D0,0x5444);
+	set_func_flags(0X4F36D0,0x5404);
 	set_frame_size(0X4F36D0, 0X8, 0, 0);
 	add_func    (0X4F3700,0X4F37F1);
-	set_func_flags(0X4F3700,0x5444);
+	set_func_flags(0X4F3700,0x5404);
 	set_frame_size(0X4F3700, 0X1C, 0, 0);
 	add_func    (0X4F3800,0X4F3E60);
-	set_func_flags(0X4F3800,0x5444);
+	set_func_flags(0X4F3800,0x5404);
 	set_frame_size(0X4F3800, 0X70, 0, 0);
 	add_func    (0X4F3F90,0X4F4312);
-	set_func_flags(0X4F3F90,0x5444);
+	set_func_flags(0X4F3F90,0x5404);
 	set_frame_size(0X4F3F90, 0X30, 0, 0);
 	add_func    (0X4F4320,0X4F43B8);
-	set_func_flags(0X4F4320,0x5444);
+	set_func_flags(0X4F4320,0x5404);
 	SetType(0X4F4320, "void *__cdecl calloc(size_t Count, size_t Size);");
 	set_frame_size(0X4F4320, 0X10, 0, 0);
 	define_local_var(0X4F4320, 0X4F43B8, "[bp+0X4]", "Count");
 	define_local_var(0X4F4320, 0X4F43B8, "[bp+0X8]", "Size");
 	add_func    (0X4F43C0,0X4F4678);
-	set_func_flags(0X4F43C0,0x5444);
+	set_func_flags(0X4F43C0,0x5404);
 	set_frame_size(0X4F43C0, 0X34, 0, 0);
 	add_func    (0X4F4680,0X4F470A);
-	set_func_flags(0X4F4680,0x5444);
+	set_func_flags(0X4F4680,0x5404);
 	set_frame_size(0X4F4680, 0X18, 0, 0);
 	add_func    (0X4F4710,0X4F4716);
-	set_func_flags(0X4F4710,0x54c0);
+	set_func_flags(0X4F4710,0x5480);
 	SetType(0X4F4710, "void __stdcall RtlUnwind(PVOID TargetFrame, PVOID TargetIp, PEXCEPTION_RECORD ExceptionRecord, PVOID ReturnValue);");
 	set_frame_size(0X4F4710, 0, 0, 0X10);
 	define_local_var(0X4F4710, 0X4F4716, "[bp+0X4]", "TargetFrame");
@@ -231295,6 +231597,10 @@ static Functions_3(void) {
 	append_func_tail(0X454070,0X4FAA90,0X4FAAA5);
 	append_func_tail(0X454110,0X4FAAB0,0X4FAAC5);
 	append_func_tail(0X454220,0X4FAAD0,0X4FAAF8);
+}
+
+static Functions_4(void) {
+
 	append_func_tail(0X454350,0X4FAB00,0X4FAB1D);
 	append_func_tail(0X4543D0,0X4FAB20,0X4FAB32);
 	append_func_tail(0X454610,0X4FAB40,0X4FAB52);
@@ -231857,6 +232163,7 @@ static Functions(void) {
 	Functions_1();
 	Functions_2();
 	Functions_3();
+	Functions_4();
 }
 
 //------------------------------------------------------------------------

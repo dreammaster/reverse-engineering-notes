@@ -5,7 +5,7 @@
 47B640	QGGame_DisableRegion	-	slot +0x24 DisableRegion(index): clears flag bits 0x1001
 47B670	QGGame_SetRegionFlag1000	-	slot +0x28 SetRegionFlag(index): sets flag 0x1000
 47B6A0	QGGame_NewScript	-	slot +0x2C NewScript(arg): allocates a 0x3C byte QGScript from g_heap_QGScript, ctor sub_4B7030. Most used slot (289 uses / 27 DLLs)
-47C1E0	QGGame_NewSound	-	slot +0xB4 (?): new 0x28 byte object, ctor sub_4C0DC0(a, b) (sound-system class, 4Cxxxx)
+47C1E0	QGGame_NewSound	-	slot +0xB4: new 0x28 byte QGSound, ctor QGSound_ctor(a, b) (see docs/classes.md). 69 uses / 20 DLLs
 47C260	QGGame_GetSoundsLength	-	slot +0xB8 (?): sum of sound[ids[i]]->+0x14 for i<count via g_soundMgr (+0x74) sub_4C14D0
 47C250	QGGame_GetSound	-	slot +0xBC (?): sub_4C14D0(g_soundMgr, id) -> sound info (71 uses / 14 DLLs)
 47C700	QGGame_StartTransition	-	slot +0xC0 (?): big (1876 bytes) setup of a screen/effect object stored in QGGame+0x24; rooms call it as (2, 1000, 1000) from Init

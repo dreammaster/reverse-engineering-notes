@@ -96,9 +96,11 @@ Resource ids are `roomNumber*1000 + n` (see `QGRoom_ctor`, which preloads `QGEff
   room DLL to C++ against the same `QGGame` API (the natural shape is an abstract `QGGame` class with these virtuals
   and a `Room` base class with the 14-slot interface above) (which can be stubbed first and checked against the DLLs with a
   trace harness).
-* The next effort should be: (1) identify the object classes returned by the top slots (`QGScript`,
-  `QGMessageTree`, character) and their vtable slots; (2) the same survey for the `E+0x80` object (hero?),
-  `E+0x54` (`g_app`) and `E+0x6C`; (3) decode the SPK payloads these objects load.
+* The classes behind the top factory slots (`QGScript`, `QGMessageTree`, `QGSound`, `QGCharacter`) are described in
+  [`classes.md`](classes.md) (vtables named, step types in `script_step_types.tsv`).
+* The next effort should be: (1) name the remaining `QGScript` step types (`QGScriptAtom_Execute` cases), the
+  `FindObject()` world-object class and the `g_sys_567394` object behind `Say`; (2) the same survey for the
+  `E+0x80` object (hero?), `E+0x54` (`g_app`) and `E+0x6C`; (3) decode the SPK payloads these objects load.
 
 ## Tools
 
@@ -107,5 +109,6 @@ Resource ids are `roomNumber*1000 + n` (see `QGRoom_ctor`, which preloads `QGEff
 * `tools/aggregate_room_survey.py <dir>`: writes `docs/room_*.tsv`
 * `tools/ida_gen_vtable_ann.py`: classifies the QGGame vtable → `annotations/21_game_vtable.tsv`, `docs/game_vtable.tsv`
 * `tools/gen_game_api.py`: writes `src/qfg5_game_api.h`
-* Running a DLL survey: copy a DLL to its own empty directory and run
-  `idat -A -c -S"…\tools\ida_engine_uses.py" RoomNNN.dll` with `QFG5_OUT` set (65 DLLs ≈ 5 min with 6 in parallel).
+* `tools/survey_rooms.py <script> <outdir>`: runs one of the survey scripts over all 65 DLLs (6 in parallel, about 5 min)
+* `tools/ida_obj_uses.py` + `tools/aggregate_object_survey.py`: second-level survey (objects returned by factory slots) -> `room_object_usage.tsv`
+* `tools/gen_class_ann.py`: names the class vtables -> `annotations/23_classes.tsv`, `src/qfg5_classes.h`; `tools/exec_cases.py`: `script_step_types.tsv`

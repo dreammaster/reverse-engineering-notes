@@ -1,0 +1,157 @@
+# Objects returned to rooms by QGGame slots (path R<slot>; 'R2C+10' = object stored at field +0x10 of it), what rooms call on them.
+# kind vcall = call [vtable+off]; field = [obj+off] read/write (off 0 = vtable load). Counts are lower bounds (linear scan).
+path	class	kind	offset	uses	dlls
+R2C	QGScript	field	0x0	341	28
+R2C	QGScript	vcall	0xD0	182	26
+R2C	QGScript	vcall	0x28	146	24
+R2C	QGScript	vcall	0x3C	46	13
+R2C	QGScript	vcall	0x8	42	20
+R2C	QGScript	vcall	0x54	23	6
+R2C	QGScript	vcall	0x1F8	20	5
+R2C	QGScript	vcall	0x118	18	4
+R2C	QGScript	vcall	0x13C	17	3
+R2C	QGScript	vcall	0x84	15	2
+R2C	QGScript	vcall	0x104	15	10
+R2C	QGScript	vcall	0x1F4	14	1
+R2C	QGScript	vcall	0xD4	12	8
+R2C	QGScript	vcall	0xF4	11	7
+R2C	QGScript	vcall	0x70	9	3
+R2C	QGScript	vcall	0x108	9	5
+R2C	QGScript	vcall	0x40	8	4
+R2C	QGScript	vcall	0x130	7	4
+R2C	QGScript	vcall	0x15C	7	6
+R2C	QGScript	vcall	0x218	7	1
+R2C	QGScript	vcall	0x60	5	3
+R2C	QGScript	vcall	0xF0	5	4
+R2C	QGScript	vcall	0x158	4	2
+R2C	QGScript	vcall	0x74	3	2
+R2C	QGScript	vcall	0xA4	3	1
+R2C	QGScript	vcall	0x44	2	2
+R2C	QGScript	vcall	0x150	2	2
+R2C	QGScript	vcall	0xD8	2	1
+RB4	QGSound	field	0x0	276	20
+RB4	QGSound	vcall	0x48	66	13
+RB4	QGSound	vcall	0x2C	60	20
+RB4	QGSound	field	0x1C	52	11
+RB4	QGSound	vcall	0x44	45	18
+RB4	QGSound	vcall	0x40	31	17
+RB4	QGSound	field	0x4	18	5
+RB4	QGSound	field	0x10	15	5
+RB4	QGSound	vcall	0x0	14	9
+RB4	QGSound	vcall	0x58	14	1
+RB4	QGSound	field	0x4A	13	2
+RB4	QGSound	vcall	0x30	11	5
+RB4	QGSound	vcall	0x8	10	3
+RB4	QGSound	field	0x8	10	5
+RB4	QGSound	field	0xC	8	4
+RB4	QGSound	vcall	0x4C	6	3
+RB4	QGSound	vcall	0x50	5	4
+RB4	QGSound	vcall	0x4	5	1
+RB4	QGSound	field	0xFFFFFFF4	5	5
+RB4	QGSound	field	0x14	2	2
+R11C	QGMessageTree	field	0x0	129	26
+R11C	QGMessageTree	vcall	0x4	65	22
+R11C	QGMessageTree	vcall	0x0	60	26
+R11C	QGMessageTree	field	0x4	6	3
+R11C	QGMessageTree	field	0x8	5	5
+R11C	QGMessageTree	field	0xFFFFFFF4	3	3
+R4	FindObject() result	field	0x0	56	13
+R4	FindObject() result	vcall	0x3C	35	10
+R4	FindObject() result	field	0x10	15	1
+R4	FindObject() result	field	0xE0	10	7
+R4	FindObject() result	field	0x50	8	1
+R4	FindObject() result	field	0x334	7	1
+R4	FindObject() result	vcall	0xE8	7	1
+R4	FindObject() result	field	0x30	6	1
+R4	FindObject() result	field	0x33C	6	1
+R4	FindObject() result	field	0x1C	6	3
+R4	FindObject() result	field	0x390	5	1
+R4	FindObject() result	field	0x2EC	3	1
+R4	FindObject() result	vcall	0x38	3	1
+R4	FindObject() result	field	0x144	3	1
+R4	FindObject() result	vcall	0x0	3	3
+R4	FindObject() result	vcall	0x28	2	1
+R4	FindObject() result	vcall	0xD8	2	1
+R4	FindObject() result	field	0x268	2	1
+R4	FindObject() result	field	0x4A	2	1
+RD8	QGCharacter	field	0x0	26	2
+RD8	QGCharacter	field	0x2EC	19	1
+RD8	QGCharacter	vcall	0x3C	19	1
+RD8	QGCharacter	field	0x10	18	2
+RD8	QGCharacter	field	0x33C	18	11
+RD8	QGCharacter	field	0xE0	6	2
+RD8	QGCharacter	field	0x30	6	1
+RD8	QGCharacter	field	0x24	4	1
+RD8	QGCharacter	vcall	0xE8	3	1
+RD8	QGCharacter	field	0x334	2	1
+RD8	QGCharacter	vcall	0x38	2	1
+R2C.vt	?	field	0x3C	39	13
+R2C.vt	?	field	0xF0	14	9
+R2C.vt	?	field	0x108	9	4
+R2C.vt	?	field	0xF4	7	4
+R2C.vt	?	field	0x118	7	2
+R2C.vt	?	field	0x40	5	3
+R2C.vt	?	field	0x54	4	1
+R2C.vt	?	field	0x7C	4	1
+R2C.vt	?	field	0x1F4	4	3
+R2C.vt	?	field	0x70	3	1
+R2C.vt	?	field	0x60	3	2
+R2C.vt	?	field	0x1F8	2	2
+RD4	QGCharacter	field	0x0	19	8
+RD4	QGCharacter	field	0x4	11	2
+RD4	QGCharacter	field	0x8	8	2
+RD4	QGCharacter	vcall	0x0	8	8
+RD4	QGCharacter	field	0x4A	7	1
+RD4	QGCharacter	field	0xE0	6	1
+RD4	QGCharacter	field	0x30	5	5
+RD4	QGCharacter	vcall	0x4	4	1
+RD4	QGCharacter	field	0xC	3	1
+RD4	QGCharacter	field	0xFFFFFFF4	2	2
+R0	?	field	0x0	38	11
+R0	?	vcall	0x38	36	10
+R0	?	vcall	0x3C	2	1
+RB4+1C	QGSound	field	0x4A	50	11
+RB4+1C	QGSound	field	0x90	2	1
+RB4+1C	QGSound	field	0x94	2	1
+R118+144	?	field	0x50	8	1
+R118+144	?	field	0x10	7	1
+R118+144	?	field	0x5A4	7	1
+R118+144	?	field	0x40	5	1
+R118+144	?	field	0x280	3	1
+R118+144	?	field	0x0	2	1
+R118+144	?	vcall	0xD8	2	1
+RDC	QGCharacter	field	0x0	7	1
+RDC	QGCharacter	field	0x10	5	5
+RDC	QGCharacter	field	0x24	4	4
+RDC	QGCharacter	field	0x4	2	1
+RDC	QGCharacter	field	0x50	2	1
+RDC	QGCharacter	vcall	0x4	2	1
+RDC	QGCharacter	vcall	0x8	2	1
+R14	?	field	0x0	11	2
+R14	?	field	0x44	6	2
+R14	?	vcall	0x14	6	2
+R14	?	vcall	0x0	5	2
+R138	?	field	0x54	24	13
+R118	?	field	0x0	4	1
+R118	?	field	0xBC	3	1
+R118	?	vcall	0x0	3	1
+RD8+24	QGCharacter	field	0x0	3	1
+RD8+24	QGCharacter	field	0x4	3	1
+RD8+24	QGCharacter	field	0x8	2	1
+R230	?	field	0x0	5	1
+R230	?	vcall	0x0	4	1
+R4+30	FindObject() result	field	0x0	4	1
+R4+30	FindObject() result	field	0x50	2	1
+R4+30	FindObject() result	vcall	0x4	2	1
+R4+30	FindObject() result	vcall	0x8	2	1
+RD4+30	QGCharacter	field	0x0	5	5
+RD4+30	QGCharacter	vcall	0x4C	5	5
+RD8+30	QGCharacter	field	0x0	6	1
+RD8+30	QGCharacter	vcall	0x4	3	1
+R80	?	field	0x0	2	1
+R80	?	vcall	0x8	2	1
+R1C0	?	field	0x0	2	1
+RB4+4	QGSound	field	0x8	5	5
+R118+144+280	?	field	0x20	2	1
+R118+144+280	?	field	0x24	2	1
+R70	?	field	0x40	5	5

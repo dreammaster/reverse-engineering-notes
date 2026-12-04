@@ -65,9 +65,27 @@ def apply_all():
             n_ok += 1
     log("applied %d annotations, %d problems" % (n_ok, n_bad))
 
+def unhide():
+    """Collapsed ('hidden') functions are written to the .asm as a one-line placeholder; expand them all."""
+    n = 0
+    for fea in idautils.Functions():
+        f = ida_funcs.get_func(fea)
+        if f and (f.flags & ida_funcs.FUNC_HIDDEN):
+            f.flags &= ~ida_funcs.FUNC_HIDDEN
+            ida_funcs.update_func(f)
+            n += 1
+    r = ida_bytes.get_next_hidden_range(0)
+    while r:
+        start = r.start_ea
+        ida_bytes.del_hidden_range(start)
+        n += 1
+        r = ida_bytes.get_next_hidden_range(start)
+    log("unhid %d collapsed functions/ranges" % n)
+
 def export():
     out = os.path.join(ROOT, "ida")
     ida_auto.auto_wait()
+    unhide()
     for ext, kind in (("idc", ida_loader.OFILE_IDC), ("asm", ida_loader.OFILE_ASM)):
         p = os.path.join(out, "QfG5." + ext)
         f = idc.gen_file(kind, p, 0, idaapi.BADADDR, 0)

@@ -1,2 +1,5 @@
 ida/ida.log
 build/
+ida/survey/
+ida/survey_run.log
+ida/vtable_*.txt

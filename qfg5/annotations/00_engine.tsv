@@ -25,7 +25,7 @@
 493830	QG_PlayMovie	-	Builds DATA\MOV\NN.MOV path (also tries C:\INSTALL\DATA\MOV\) and plays via QuickTime
 4EB800	QuickTime_Load	-	LoadLibrary QuickTime.qts (QuickTime for Windows dispatcher, _CallComponent...)
 4EB760	QuickTime_CallComponent	-	theQuickTimeDispatcher thunk
-4B6FE0	QGScript_ctor	-	String 'QGScript'
+4B6FE0	QGScript_HeapInit	-	String 'QGScript'
 4B9910	QGScriptAtom_Execute	-	'QGScriptAtom::Execute()', 'Undefined Script Action'
 422840	QGCharacter_ExecuteCommand	-	'QGCharacter::ExecuteCommand' / 'Undefined command'
 4D5920	QGMessageTree_Init	-	String 'QGMessageTree'
