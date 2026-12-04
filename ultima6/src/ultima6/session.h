@@ -108,6 +108,9 @@ public:
 	void performAttackForTest(int actor, int target, int weaponObj) {
 		_creatures.attackForTest(actor, target, weaponObj);
 	}
+	bool hurtForTest(int attacker, int defender, int damage) { // applyDamage, for the tests
+		return _combat.applyDamage(attacker, defender, damage);
+	}
 	int chooseWeaponForTest(int actor, int target) {
 		return _combat.chooseWeapon(actor, target);
 	}

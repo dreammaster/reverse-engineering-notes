@@ -900,6 +900,15 @@ bool Combat::applyDamage(int attacker, int defender, int damage) {
 		if (member != defender)
 			return applyDamage(attacker, member, damage);
 	}
+	if (_world.game == GameId::Ultima6 && type == 0x19C && defender > 1 && damage >= a.hp[defender]) {
+		// a ship that is sunk (sub_2C2E5 2C3A9): its pieces vanish (move_creature_pieces with 1), it becomes a raft (0x19F, frame 0) with 10 hit points and stays alive: no experience, no word
+		_world.moveParts(kd, _world.objects[kd].x, _world.objects[kd].y, true);
+		_world.objects[kd].type = 0x19F;
+		_world.objects[kd].frame = 0;
+		a.baseObjFrame[defender] = 0x19F;
+		a.hp[defender] = 10;
+		return false;
+	}
 	if (damage >= a.hp[defender]) {
 		const CreatureStats *foe = stats(type);
 		// sub_2C2E5 2C3FC-2C490: killing somebody who is on no side costs 5 karma; killing one of the evil side (status 0x20) earns a quarter of the sum of the creature's numbers
