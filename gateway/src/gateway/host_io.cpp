@@ -584,6 +584,7 @@ static intptr_t io_time(const intptr_t *a, int n) {
 }
 
 /* ---- keyboard: the commands come from a script (one line = the characters typed followed by Enter, `{SPACE}` and `{F4}` for special keys) */
+static const uint16_t kShotMarker = 0xFFFF;
 static std::vector<uint16_t> g_keys;
 static size_t g_keyPos = 0;
 static unsigned g_idlePolls = 0;
@@ -602,6 +603,8 @@ void setKeyScript(const std::string &text) {
 			line.erase(line.size() - 1);
 		if (!line.empty() && line[0] == '#')
 			continue;
+		if (line.compare(0, 6, "{WAIT ") == 0)      // (idle polls of the oracle's DOSBox: the port needs no delay)
+			continue;
 		bool enter = true;
 		if (line.size() >= 9 && line.compare(line.size() - 9, 9, "{NOENTER}") == 0) {
 			enter = false;
@@ -617,6 +620,9 @@ void setKeyScript(const std::string &text) {
 			} else if (line.compare(k, 5, "{ESC}") == 0) {
 				g_keys.push_back(0x011B);
 				k += 4;
+			} else if (line.compare(k, 6, "{SHOT}") == 0) {          // a screenshot of the game waiting for the next key (the oracle's {SHOT}), GW_SHOTS=<folder>
+				g_keys.push_back(kShotMarker);
+				k += 5;
 			} else {
 				g_keys.push_back((uint16_t)(unsigned char)line[k]);
 			}
@@ -636,6 +642,18 @@ static void inputExhausted() {
  * taken: the game's "drain the keyboard buffer" loops then find nothing (a typed-ahead script must not be eaten by them), while its wait loops, which poll
  * all the time, get the key. */
 static intptr_t nextKey(bool remove, bool blocking) {
+	static unsigned markerPolls = 0;          // a screenshot is taken when the game waits: a blocking read, or enough polls without a key (the oracle's {WAIT n} idle polls)
+	while (g_keyPos < g_keys.size() && g_keys[g_keyPos] == kShotMarker && (blocking || ++markerPolls >= 3000)) {
+		markerPolls = 0;
+		static int shots = 0;
+		if (const char *dir = getenv("GW_SHOTS")) {
+			char path[512];
+			snprintf(path, sizeof path, "%s/shot%03d.ppm", dir, shots);
+			hwSavePPM(path);
+		}
+		shots++;
+		g_keyPos++;
+	}
 	if (blocking && remove) {
 		static const char *dir = getenv("GW_SHOTDIR");      // debugging: the screen every time the game waits for a key (GW_SHOTDIR=<folder>)
 		static int n = 0;
@@ -665,6 +683,8 @@ static intptr_t nextKey(bool remove, bool blocking) {
 			inputExhausted();
 		return 0;
 	}
+	if (g_keys[g_keyPos] == kShotMarker)
+		return 0;          // (the screenshot is waiting for the game to poll a few thousand times)
 	if (!blocking && !remove && ++g_idlePolls < kGap)
 		return 0;
 	uint16_t k = g_keys[g_keyPos];

@@ -1,0 +1,15 @@
+# graphics layout screenshots: the title card, the first room with "- MORE -", after the key, after "look"
+# (the oracle needs the {WAIT n} idle polls before each {SHOT}; the port ignores them)
+{WAIT 4000}
+{SPACE}{NOENTER}
+{WAIT 20000}
+{SHOT}{NOENTER}
+{WAIT 20000}
+{SPACE}{NOENTER}
+{WAIT 20000}
+{SHOT}{NOENTER}
+{WAIT 20000}
+look
+{WAIT 20000}
+{SHOT}{NOENTER}
+{WAIT 20000}

@@ -3,9 +3,9 @@ Screenshot tool for the graphics layout (PPM = what the oracle's {SHOT} token an
 
     python shotcmp.py png <in.ppm> <out.png>           convert
     python shotcmp.py crop <in.ppm> <out.png> x0 y0 x1 y1 [scale]   a magnified part of the screen
-    python shotcmp.py cmp <a.ppm> <b.ppm> [diff.png]   count differing pixels, report the bounding box of the differences,
+    python shotcmp.py cmp <a.ppm> <b.ppm> [diff.png] [--ignore x0,y0,x1,y1 ...]   count differing pixels, report the bounding box of the differences,
                                                        optionally write a PNG with the differing pixels in red over a dimmed copy of a
-                                                       (both sides are reduced to 5-6-5 bits per colour first: the oracle's DOSBox renders VGA in 16 bit colour)
+                                                       (--ignore: rectangles of animated pictures that depend on the clock; both sides are reduced to 5-6-5 bits per colour first: the oracle's DOSBox renders VGA in 16 bit colour)
 
 Exit code 0 = identical, 1 = different.
 """
@@ -72,6 +72,13 @@ def main():
         write_png(sys.argv[3], (x1 - x0) * k, (y1 - y0) * k, bytes(out))
         return 0
     if len(sys.argv) >= 4 and sys.argv[1] == "cmp":
+        args = sys.argv[2:]
+        ignore = []
+        while "--ignore" in args:
+            k = args.index("--ignore")
+            ignore.append([int(v) for v in args[k + 1].split(",")])
+            del args[k:k + 2]
+        sys.argv = sys.argv[:2] + args
         wa, ha, a = read_ppm(sys.argv[2])
         wb, hb, b = read_ppm(sys.argv[3])
         a, b = quant565(a), quant565(b)
@@ -85,7 +92,7 @@ def main():
         for y in range(ha):
             for x in range(wa):
                 i = (y * wa + x) * 3
-                if a[i:i + 3] != b[i:i + 3]:
+                if a[i:i + 3] != b[i:i + 3] and not any(r[0] <= x <= r[2] and r[1] <= y <= r[3] for r in ignore):
                     count += 1
                     x0, y0, x1, y1 = min(x0, x), min(y0, y), max(x1, x), max(y1, y)
                     out[i:i + 3] = b"\xff\x00\x00"
