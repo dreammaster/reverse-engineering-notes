@@ -126,13 +126,13 @@ original's `gatemain_start` on the generated code: memory manager, graphics init
 host layer has the C library's file functions (a FILE structure per open file at 0x10F000 so the generated getc/`__filbuf` path works), keyboard from the
 script, printf/TextWindow_add formatting and DOS memory (one 128 KB heap at 0xE8000). Memory map of the image: original program 0x10000..0xD5D30, stack
 0xE0000..0xE7FFF, heap 0xE8000..0x107FFF, argv 0x10810, message text cache 0x109000..0x10EFFF, FILE structures 0x10F000. Addresses above 1 MB are far
-pointers with segment 0xFFFF (see `farPtrFromLinear`). Build output goes to `c:\dev\legend	emp\gwgen` (git-ignored and whitelisted for the virus scanner).
+pointers with segment 0xFFFF (see `farPtrFromLinear`). Build output goes to `c:\dev\legend\temp\gwgen` (git-ignored and whitelisted for the virus scanner).
 Debugging a hang: start the exe in the background and `gdb -p <pid> -batch -ex "thread 1" -ex "bt 14"` shows the generated function it is in.
 
 ## Status 2026-12-01: the game plays
 
 `gw_run <gatemain_decoded.exe> run` with a key script plays the real game on the generated code: room descriptions, `look`, `open drawer`, `take all`
 (with the score notification), `examine`, `inventory`, `score` (with the account balance), movement (`e`, `n`) all print the original's text. Build with
-`python c:\dev\legend	emputobuild.py` (regenerate, build, auto-exclude functions whose C++ does not compile). What is left: compare transcripts with the
+`python c:\dev\legend\temputobuild.py` (regenerate, build, auto-exclude functions whose C++ does not compile). What is left: compare transcripts with the
 oracle (DOSBox) command by command, restore savegames into the image (start from milestones), the remaining host stubs (graphics/sound/`open_file`,
 `__aFlshl`, `__dos_findfirst`), walkthrough command scripts (prose walkthroughs only: walkthroughking.com/text/gateway.aspx, `HINTBOOK.TXT`), and Gateway II.

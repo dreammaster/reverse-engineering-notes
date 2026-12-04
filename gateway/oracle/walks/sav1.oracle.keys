@@ -1,0 +1,15 @@
+{WAIT 4000}
+{SPACE}{NOENTER}
+{WAIT 5000}
+{F4}{NOENTER}
+script
+sav1.txt
+look
+restore
+1
+look
+inventory
+score
+save
+2
+look

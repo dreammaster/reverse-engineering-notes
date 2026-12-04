@@ -1,7 +1,7 @@
 #!/bin/sh
 # Generates the C++ for the decompiled functions of a game into a build directory and builds the harness gw_run against it.
 #   build_gen.sh <build dir> [gen_cpp options]       e.g. build_gen.sh "$TEMP/gwgen" --exclude bad_functions.txt
-# The generated code is not committed (it is produced from the disassembly). Build directories belong under c:\dev\legend	emp (git-ignored, whitelisted
+# The generated code is not committed (it is produced from the disassembly). Build directories belong under c:\dev\legend\temp (git-ignored, whitelisted
 # for executables in the virus scanner) - not in the user's Local/Temp.
 set -e
 OUT="$1"; shift
