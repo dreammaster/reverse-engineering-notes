@@ -1,0 +1,339 @@
+wait 4
+key 0D
+wait 8
+key 0D
+wait 8
+ext 4B
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 4D
+wait 1
+ext 4D
+wait 1
+ext 4D
+wait 1
+ext 4D
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 48
+wait 1
+ext 48
+wait 1
+ext 4B
+wait 1
+ext 4B
+wait 1
+ext 4B
+wait 1
+ext 4B
+wait 1
+ext 4B
+wait 1
+ext 4B
+wait 1
+ext 4B
+wait 1
+ext 4B
+wait 1
+ext 4B
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 4D
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+ext 50
+wait 1
+waitpc 2E7B 30
+wait 3
+shot a0
+ext 50
+wait 3
+shot a1
+ext 50
+wait 3
+shot a2
+key 20
+wait 3
+shot a3
+key 0D
+wait 3
+shot a4
+moveto 320 125
+wait 1
+click l
+wait 3
+ext 50
+wait 3
+shot a5
+wait 1
+moveto 235 326
+wait 1
+click l
+wait 1
+moveto 322 222
+wait 1
+click l
+wait 4
+shot z1
+ext 50
+wait 3
+shot y1
+wait 1
+moveto 235 326
+wait 1
+click l
+wait 1
+moveto 322 222
+wait 1
+click l
+wait 4
+shot z2
+ext 50
+wait 3
+shot y2
+wait 1
+moveto 235 326
+wait 1
+click l
+wait 1
+moveto 322 222
+wait 1
+click l
+wait 4
+shot z3
+ext 50
+wait 3
+shot y3
+wait 1
+moveto 235 326
+wait 1
+click l
+wait 1
+moveto 322 222
+wait 1
+click l
+wait 4
+shot z4
+ext 50
+wait 3
+shot y4
+wait 1
+moveto 235 326
+wait 1
+click l
+wait 1
+moveto 322 222
+wait 1
+click l
+wait 4
+shot z5
+ext 50
+wait 3
+shot y5
+wait 1
+moveto 235 326
+wait 1
+click l
+wait 1
+moveto 322 222
+wait 1
+click l
+wait 4
+shot z6
+ext 50
+wait 3
+shot y6
+wait 10
+shot zend
+wait 1
+moveto 320 158
+wait 1
+click l
+wait 2
+moveto 152 326
+wait 1
+click l
+wait 1
+moveto 322 190
+wait 1
+click l
+wait 4
+shot s1320
+wait 1
+moveto 258 222
+wait 1
+click l
+wait 2
+moveto 152 326
+wait 1
+click l
+wait 1
+moveto 322 190
+wait 1
+click l
+wait 4
+shot s1258
+wait 1
+moveto 385 190
+wait 1
+click l
+wait 2
+moveto 152 326
+wait 1
+click l
+wait 1
+moveto 322 190
+wait 1
+click l
+wait 4
+shot s1385
+wait 1
+moveto 320 158
+wait 1
+click l
+wait 2
+moveto 152 326
+wait 1
+click l
+wait 1
+moveto 322 190
+wait 1
+click l
+wait 4
+shot s2320
+wait 1
+moveto 258 222
+wait 1
+click l
+wait 2
+moveto 152 326
+wait 1
+click l
+wait 1
+moveto 322 190
+wait 1
+click l
+wait 4
+shot s2258
+wait 1
+moveto 385 190
+wait 1
+click l
+wait 2
+moveto 152 326
+wait 1
+click l
+wait 1
+moveto 322 190
+wait 1
+click l
+wait 4
+shot s2385
+wait 1
+moveto 320 158
+wait 1
+click l
+wait 2
+moveto 152 326
+wait 1
+click l
+wait 1
+moveto 322 190
+wait 1
+click l
+wait 4
+shot s3320
+wait 1
+moveto 258 222
+wait 1
+click l
+wait 2
+moveto 152 326
+wait 1
+click l
+wait 1
+moveto 322 190
+wait 1
+click l
+wait 4
+shot s3258
+wait 5
+shot w1
+moveto 320 160
+wait 1
+click l
+wait 3
+shot w2
+moveto 320 174
+wait 1
+click l
+wait 3
+shot w3
+moveto 395 326
+wait 1
+click l
+wait 3
+shot w4
+key 1B
+wait 4
+shot w5
+moveto 70 326
+wait 1
+click l
+wait 4
+shot w6
+wait 3
+moveto 320 200
+wait 1
+click l
+wait 3
+shot w7
+quit
