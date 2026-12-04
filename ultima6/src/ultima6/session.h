@@ -335,11 +335,14 @@ private:
 	bool handleKeyInner(int key);
 	void minutePassed();
 	bool boardOrLeave(int tx, int ty);
+	bool useVehicle(int tx, int ty); // Ultima VI's use_vehicle (34919)
+	int dropVehicle(int type, int frame, int quality, int quantity); // sub_274B5: the vehicle thing made on the party's square
 	bool shipParts(int part, int &mid, int &bow, int &stern);
 	int shipHeading(int dir) const;
 	void shipEnds(int mx, int my, int h, int &bx, int &by, int &sx, int &sy) const;
 	void moveShipParts(int h);
 	int _shipBow = -1, _shipStern = -1, _shipQuality = 0, _shipQuantity = 150; // the parts of the ship being sailed, and the number and hit points of its middle part
+	std::vector<std::pair<int, int>> _stowed; // the skiffs and rafts stowed in the vehicle (type, frame): children of the vehicle actor 0 that stay with it from one vehicle to the next
 	bool _aboard = false;     // the party is on a skiff or raft: the leader's body has the vehicle's type
 	int _footType = 0;        // the leader's own type while aboard
 	int _footFrame = 0;

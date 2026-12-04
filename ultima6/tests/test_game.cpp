@@ -218,9 +218,9 @@ int main() {
 			g7.handleKey(KEY_RIGHT);
 			CHECK(w7.objects[w7.actorObject(1)].type == type);
 			CHECK(g7.x == bx && g7.y == by);
-			g7.handleKey('u'); // ashore again, to the west where the Avatar stood (land)
-			g7.handleKey(KEY_LEFT);
-			CHECK(w7.objects[w7.actorObject(1)].type == 0x19A);
+			g7.handleKey('u'); // ashore again: the own square, where the land is at the side (the party stays on the square, the boat is left there)
+			g7.handleKey(KEY_ENTER);
+			CHECK(w7.objects[w7.actorObject(1)].type == 0x19A && g7.x == bx && g7.y == by);
 		}
 	}
 

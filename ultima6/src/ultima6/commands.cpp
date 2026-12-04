@@ -706,11 +706,193 @@ bool Game::shipParts(int part, int &mid, int &bow, int &stern) {
 	return bow >= 0 && stern >= 0;
 }
 
+// sub_274B5: the vehicle the party leaves is made as a thing on the party's square (a ship, a balloon; a skiff or raft that is to be stowed is not)
+int Game::dropVehicle(int type, int frame, int quality, int quantity) {
+	World::Obj boat;
+	boat.status = 0;
+	boat.x = _world.objects[_leaderObject].x;
+	boat.y = _world.objects[_leaderObject].y;
+	boat.z = _world.objects[_leaderObject].z;
+	boat.type = (uint16_t)type;
+	boat.frame = (uint8_t)frame;
+	boat.quantity = (uint8_t)quantity;
+	boat.quality = (uint8_t)quality;
+	boat.actor = -1;
+	boat.parent = -1;
+	_world.objects.push_back(boat);
+	_world.addToMap((int)_world.objects.size() - 1);
+	return (int)_world.objects.size() - 1;
+}
+
+// use_vehicle (34919) with cmd_use's refusal sub_35785 before it: using the vehicle the party is aboard (its own square) leaves it, where there is land at its side (shore_is_enterable:
+// the two sides of a ship, all eight squares round another vehicle); the party stays on its square and the vehicle is left there (a balloon becomes the deflated 0x1A4). Away from land a
+// ship with a skiff or raft stowed in it launches that and the party boards it; otherwise "Only next to land.". Using another vehicle boards it (board_vehicle): while aboard only a ship from a skiff
+// (the skiff is stowed in the ship), "Not while aboard ship!" for the rest; a ship needs its deed and the middle part must be within a square. No "Boarded." or "Disembarked." is said.
+bool Game::useVehicle(int tx, int ty) {
+	static const int DX[8] = {0, 1, 1, 1, 0, -1, -1, -1}, DY[8] = {-1, -1, 0, 1, 1, 1, 0, -1};
+	World::Obj &me = _world.objects[_leaderObject];
+	bool own = _aboard && tx == x && ty == y;
+	int pick = -1;
+	if (!own) {
+		std::vector<int> here;
+		_world.objectsAt(tx, ty, z, here);
+		for (int i : here) {
+			const World::Obj &v = _world.objects[i];
+			if (v.actor < 0 && (v.type == 414 || v.type == 415 || v.type == 412 || v.type == 423)) {
+				pick = i;
+				break;
+			}
+		}
+		if (pick < 0)
+			return false;
+	}
+	int mid = pick, bow = -1, stern = -1;
+	if (!own && _world.objects[pick].type == 0x19C) {
+		if (!shipParts(pick, mid, bow, stern)) {
+			message("\nNot usable\n");
+			return true;
+		}
+	}
+	message(Describe::object(_world, own ? me : _world.objects[mid]) + "\n");
+	if (!own && _aboard && !(me.type == 0x19E && _world.objects[mid].type == 0x19C)) { // sub_35785
+		message("\nNot while aboard ship!\n");
+		return true;
+	}
+	if (_solo >= 0) {
+		message("Not in solo mode!\n");
+		return true;
+	}
+	if (own) {
+		auto enter = [&](int sx, int sy) { // can_actor_enter for the leader on foot
+			int vehicleType = me.type, vehicleFrame = me.frame;
+			me.type = (uint16_t)_footType;
+			me.frame = (uint8_t)_footFrame;
+			MoveRules rules;
+			int mask = z == 0 ? 0x3FF : 0xFF;
+			bool ok = _movement.check(sx & mask, sy & mask, z, _leaderObject, rules).passable;
+			me.type = (uint16_t)vehicleType;
+			me.frame = (uint8_t)vehicleFrame;
+			return ok;
+		};
+		bool land = false;
+		if (me.type == 0x19C) {
+			int di = me.frame & 2;
+			land = enter(x + DX[(di + 2) & 7], y + DY[(di + 2) & 7]) || enter(x + DX[(di + 6) & 7], y + DY[(di + 6) & 7]);
+		} else {
+			for (int k = 0; k < 8 && !land; ++k)
+				land = enter(x + DX[k], y + DY[k]);
+		}
+		const ObjList &a = _world.actors;
+		if (land) {
+			int type = me.type;
+			int made = dropVehicle(type, me.frame, type == 0x19C ? _shipQuality : 0, type == 0x19C ? _shipQuantity : 1);
+			if (type == 0x1A7) { // the balloon is spent
+				_world.objects[made].type = 0x1A4;
+				_world.objects[made].frame = 0;
+			}
+			me.type = (uint16_t)_footType;
+			me.frame = (uint8_t)_footFrame;
+			_aboard = false;
+			_shipBow = _shipStern = -1;
+			for (int i = 0; i < a.partySize; ++i) {
+				int k = _world.actorObject(a.partyRoster[i]);
+				if (k >= 0) {
+					_world.objects[k].status &= ~0x02;
+					_world.moveObject(k, x, y, z);
+				}
+			}
+			chooseMusic();
+			return true;
+		}
+		size_t found = _stowed.size();
+		for (size_t i = 0; i < _stowed.size() && found == _stowed.size(); ++i)
+			if (_stowed[i].first == 0x19E)
+				found = i;
+		if (me.type == 0x19C && found != _stowed.size()) { // the skiff is launched and boarded (sub_274B5 with 0)
+			for (size_t i = 0; i < _stowed.size(); ++i) {
+				if (_stowed[i].first == 0x19E || _stowed[i].first == 0x19F) {
+					found = i;
+					break;
+				}
+			}
+			dropVehicle(0x19C, me.frame, _shipQuality, _shipQuantity);
+			me.type = (uint16_t)_stowed[found].first;
+			me.frame = (uint8_t)_stowed[found].second;
+			_stowed.erase(_stowed.begin() + (long)found);
+			_shipBow = _shipStern = -1;
+			chooseMusic();
+			return true;
+		}
+		message("\nOnly next to land.\n");
+		return true;
+	}
+	const World::Obj &b = _world.objects[mid];
+	if ((b.type == 0x19C || b.type == 0x19E) && b.quality != 0) {
+		bool deed = false;
+		for (int m = 0; m < _world.actors.partySize && !deed; ++m) {
+			std::vector<int> inv;
+			_world.inventory(_world.actors.partyRoster[m], inv, true);
+			for (int k : inv)
+				deed |= _world.objects[k].type == 0x95 && _world.objects[k].quality == b.quality;
+		}
+		if (!deed) {
+			message("\nA deed is required.\n");
+			return true;
+		}
+	}
+	if (std::abs(x - (int)b.x) > 1 || std::abs(y - (int)b.y) > 1) {
+		message("\nOut of range!\n");
+		return true;
+	}
+	if (_aboard) { // board_vehicle leaves the vehicle first: a skiff or raft goes into the new one
+		_stowed.push_back(std::make_pair((int)me.type, (int)me.frame));
+		me.type = (uint16_t)_footType;
+		me.frame = (uint8_t)_footFrame;
+		_aboard = false;
+	}
+	if (_combatMode) { // sub_2B1AC: the fight is over (the members follow again, the dead ones stay)
+		_combatMode = false;
+		ObjList &al = _world.actors;
+		for (int m = 1; m < al.partySize; ++m) {
+			int actor = al.partyRoster[m];
+			int k = _world.actorObject(actor);
+			if (al.status[actor] & 0x10)
+				al.worktype[actor] = 0;
+			else if (!(k >= 0 && (_world.objects[k].status & 0x04)))
+				al.worktype[actor] = 1;
+		}
+	}
+	_footType = me.type;
+	_footFrame = me.frame;
+	me.type = b.type;
+	me.frame = b.frame;
+	_shipQuality = b.quality;
+	_shipQuantity = b.quantity;
+	_shipBow = bow;
+	_shipStern = stern;
+	int vx = b.x, vy = b.y;
+	_world.deleteObject(mid);
+	_aboard = true;
+	chooseMusic();
+	const ObjList &a = _world.actors;
+	for (int m = 1; m < a.partySize; ++m) {
+		int k = _world.actorObject(a.partyRoster[m]);
+		if (k >= 0)
+			_world.objects[k].status |= 0x02; // aboard, out of sight
+	}
+	_world.moveObject(_leaderObject, vx, vy, z);
+	x = vx;
+	y = vy;
+	return true;
+}
+
 // Skiffs (414), rafts (415), ships (412) and balloons (423): using one boards it, with the whole party aboard; using the shore from aboard puts the party ashore.
 // A ship needs its deed (a deed, type 0x95, whose quality is the ship's) if it has a number, and is sailed as its middle part with the bow and stern following it
-// (use_boat 34919, sub_2722E, sub_274B5; the stowing of a skiff in a ship and the launching of a skiff from one are not done).
+// (use_boat 34919, sub_2722E, sub_274B5 are Ultima VI's useVehicle above; this is what Martian Dreams and Savage Empire still use).
 // APPROX(30): not the original's exact behaviour, see docs/approximations.md
 bool Game::boardOrLeave(int tx, int ty) {
+	if (_world.game == GameId::Ultima6)
+		return useVehicle(tx, ty);
 	std::vector<int> here;
 	_world.objectsAt(tx, ty, z, here);
 	World::Obj &me = _world.objects[_leaderObject];

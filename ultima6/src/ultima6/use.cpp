@@ -93,6 +93,16 @@ void Game::useObject(int idx) {
 		message("\nNot usable\n");
 		return;
 	}
+	if (_aboard && _world.game == GameId::Ultima6) { // sub_35785: aboard, the vehicles and a few other things (ds:1D59) are not to be used, but the vehicle itself and a ship from a skiff
+		static const int NOT_ABOARD[10] = {0x1A7, 0x10E, 0xDD, 0x1A4, 0x1AE, 0x131, 0x19F, 0x19C, 0x19E, 0x4E};
+		bool listed = false;
+		for (int t : NOT_ABOARD)
+			listed |= t == (int)o.type;
+		if (listed && idx != _leaderObject && !(_world.objects[_leaderObject].type == 0x19E && o.type == 0x19C)) {
+			message("\nNot while aboard ship!\n");
+			return;
+		}
+	}
 	if (!carried && !_telekinesis) {
 		// within one square of the acting member, else "Out of range!"
 		int a = _world.actorObject(actingActor());

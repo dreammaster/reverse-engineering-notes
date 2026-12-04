@@ -66,7 +66,7 @@ int main() {
 	w.addToInventory(1, 0x95, 7, 1);
 	g.handleKey('u');
 	g.handleKey(toward);
-	CHECK(logText(g).find("Boarded.") != std::string::npos);
+	CHECK(logText(g).find("Boarded.") == std::string::npos); // (the original says nothing)
 	CHECK(shipAt(w, 316, 444) < 0 || w.objects[shipAt(w, 316, 444)].actor >= 0); // the middle is now the party's
 	CHECK(g.x == 316 && g.y == 444);
 	// sail north as far as the water allows, then check the ship has stayed in one piece
@@ -82,6 +82,100 @@ int main() {
 		int b2 = shipAt(w, g.x + 1, g.y), s2 = shipAt(w, g.x - 1, g.y);
 		CHECK(b2 >= 0 && w.objects[b2].frame == 3);
 		CHECK(s2 >= 0 && w.objects[s2].frame == 19);
+	}
+	// out at sea: using one's own vehicle ("U", Enter) says "Only next to land."; a skiff boards a ship and is stowed in it, and is launched from it again away from land
+	{
+		World w;
+		w.load("u6/game");
+		Game g(w);
+		int ox = -1, oy = -1;
+		for (int cy = 600; cy < 1000 && ox < 0; cy += 4)
+			for (int cx = 8; cx < 1000 && ox < 0; cx += 4) {
+				bool sea = true;
+				for (int dy = -4; dy <= 4 && sea; ++dy)
+					for (int dx = -4; dx <= 4 && sea; ++dx)
+						sea = !g.canWalk(cx + dx, cy + dy, 0);
+				if (sea) {
+					ox = cx;
+					oy = cy;
+				}
+			}
+		CHECK(ox >= 0);
+		std::printf("sea at %d,%d\n", ox, oy);
+		if (ox >= 0) {
+			auto make = [&](int type, int frame, int quality, int x, int y) {
+				World::Obj o;
+				o.status = 0;
+				o.x = (uint16_t)x;
+				o.y = (uint16_t)y;
+				o.z = 0;
+				o.type = (uint16_t)type;
+				o.frame = (uint8_t)frame;
+				o.quantity = 1;
+				o.quality = (uint8_t)quality;
+				o.actor = -1;
+				o.parent = -1;
+				w.objects.push_back(o);
+				w.addToMap((int)w.objects.size() - 1);
+				return (int)w.objects.size() - 1;
+			};
+			// the party on foot (the Avatar alone) beside a skiff
+			g.x = ox;
+			g.y = oy;
+			w.moveObject(w.actorObject(1), ox, oy, 0);
+			make(0x19E, 1, 0, ox + 1, oy);
+			g.handleKey('u');
+			g.handleKey(KEY_RIGHT);
+			CHECK(g.x == ox + 1 && w.objects[w.actorObject(1)].type == 0x19E);
+			// away from land the skiff cannot be left
+			g.log.clear();
+			g.handleKey('u');
+			g.handleKey(KEY_ENTER);
+			CHECK(logText(g).find("Only next to land.") != std::string::npos);
+			CHECK(w.objects[w.actorObject(1)].type == 0x19E && g.x == ox + 1);
+			// the ship beside it: boarding it stows the skiff
+			make(0x19C, 1, 0, ox + 2, oy - 1);
+			make(0x19C, 9, 0, ox + 2, oy);
+			make(0x19C, 17, 0, ox + 2, oy + 1);
+			g.handleKey('u');
+			g.handleKey(KEY_RIGHT);
+			CHECK(g.x == ox + 2 && w.objects[w.actorObject(1)].type == 0x19C);
+			// another skiff cannot be boarded from the ship
+			int skiff2 = make(0x19E, 1, 0, ox + 3, oy);
+			g.log.clear();
+			g.handleKey('u');
+			g.handleKey(KEY_RIGHT);
+			CHECK(logText(g).find("Not while aboard ship!") != std::string::npos && w.objects[w.actorObject(1)].type == 0x19C);
+			w.deleteObject(skiff2);
+			// out at sea the ship launches the stowed skiff and the party boards it: the ship stays behind
+			g.handleKey('u');
+			g.handleKey(KEY_ENTER);
+			CHECK(w.objects[w.actorObject(1)].type == 0x19E && g.x == ox + 2);
+			int ships = 0;
+			for (size_t i = 0; i < w.objects.size(); ++i) {
+				const World::Obj &o = w.objects[i];
+				ships += !o.deleted && o.type == 0x19C && o.x == ox + 2 && o.actor < 0 && o.onMap();
+			}
+			CHECK(ships == 3);
+			// and nothing is stowed any more: using the skiff on its own square says the same
+			g.log.clear();
+			g.handleKey('u');
+			g.handleKey(KEY_ENTER);
+			CHECK(logText(g).find("Only next to land.") != std::string::npos);
+			// with land at its side the party leaves the skiff: it stays where it is, on the party's square
+			w.moveObject(w.actorObject(1), 300, 310, 0);
+			g.x = 300;
+			g.y = 310;
+			g.handleKey('u');
+			g.handleKey(KEY_ENTER);
+			CHECK(w.objects[w.actorObject(1)].type != 0x19E);
+			int skiffs = 0;
+			for (size_t i = 0; i < w.objects.size(); ++i) {
+				const World::Obj &o = w.objects[i];
+				skiffs += !o.deleted && o.type == 0x19E && o.x == 300 && o.y == 310 && o.actor < 0 && o.onMap();
+			}
+			CHECK(skiffs == 1 && g.x == 300 && g.y == 310);
+		}
 	}
 	if (failures == 0)
 		std::printf("ok\n");
