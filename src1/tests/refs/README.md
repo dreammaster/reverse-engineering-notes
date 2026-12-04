@@ -90,3 +90,9 @@ More PROG9 conversations (all from `make_start_state.ps1 -From <game_asm> -To <d
 
 Not covered: `flushPartyAndRefresh` at start-up with a chosen party (game state 2 skips it, and a new game starts with an empty party), more than three members.
 
+
+`prog10_party.txt` (name `party`, game directory `game_asm` like `prog10_ants.txt`): the ants fight; the fight bar's first icon (x = 70, the back arrow) switches to the main icon page, and the first icon there opens PROG5 (the party member sheet, started from PROG10), which is shown for a while. 5,691 of 5,691 calls.
+
+`prog10_spells.txt` (name `spells`, same game directory): the cast icon (x = 194) opens the spell list (Heal at y = 133, Sleep at y = 147); Sleep cast on an ant ("The ant is ASLEEP." -- PROG8 runs), then Heal on a party member. 5,761 of 5,761 calls. Both with `-Max 100000000000`.
+
+Not reached: a *won* fight (loot chest, experience, level-up). With a party of 250 HP (`edit_party.ps1` on `game_asm`: `1054=250,1055=0,1056=250,1057=0` and the same for 1154.. / 1254..) five of the seven ants die to sword attacks (icon x = 152 then a click on the ant) and the first one leaves a chest, but the last two ants then stop taking damage while the active member (the third) cannot act on them -- the turn order is not visible to a script, and the fight did not end in 40 further attacks.
