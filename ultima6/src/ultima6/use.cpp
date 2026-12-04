@@ -838,6 +838,18 @@ int Game::attackableThing(int tx, int ty) const {
 // 10 karma) and anything else is gone, what it held lying where it stood
 void Game::hurtThing(int idx, int damage) {
 	World::Obj o = _world.objects[idx];
+	if (o.type == 0x16E) { // a piece of a tangle vine: the vine (the high byte of its quantity) dies, with no body: no hit points, dead, no worktype, "Tangle vine killed!"
+		int vine = o.quality;
+		ObjList &al = _world.actors;
+		al.hp[vine] = 0;
+		al.status[vine] |= 0x10;
+		int vk = _world.actorObject(vine);
+		if (vk >= 0)
+			_world.objects[vk].status &= ~0x02;
+		al.worktype[vine] = 0;
+		message("Tangle vine killed!\n");
+		return;
+	}
 	if (_world.isStackable(o.type) || o.quantity == 0)
 		return;
 	if (o.type >= 0x129 && o.type <= 0x12C && o.frame >= 0x0C)

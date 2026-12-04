@@ -819,6 +819,23 @@ bool Creatures::stepDiag(int actor, int vertical, int horizontal) {
 	return true;
 }
 
+// sub_2F3C2: a tangle vine (0x16E) grows a step in a direction (0, 2, 4 or 6): not straight back the way it came (the facing in the low three bits of its flags), and only if the step works
+// (sub_29046); it leaves a piece of itself (a thing 0x16E whose quantity high byte is the vine) on the square it left, whose frame comes from the table at ds:1BB8 by the way it came and the
+// way it goes, and the head takes a frame for the new direction, one of four chosen at random
+bool Creatures::vineGrow(int actor, int dir) {
+	static const uint8_t FRAMES[18] = {1, 3, 1, 4, 5, 0, 4, 0, 1, 2, 1, 5, 2, 0, 3, 0, 119, 97};
+	dir &= 6;
+	int k = _world.actorObject(actor);
+	const World::Obj o = _world.objects[k];
+	int came = _world.actors.movementFlags[actor] & 7;
+	if ((dir ^ came) == 4 || !stepDir(actor, dir))
+		return false;
+	int piece = makeThingOn(o.x, o.y, o.z, actor << 8, 0x20, 0x16E);
+	_world.objects[piece].frame = FRAMES[came * 2 + (dir >> 1)];
+	_world.objects[k].frame = FRAMES[(int)(_rng.next() % 4) + dir * 2];
+	return true;
+}
+
 // sub_29317: a step towards a square. The side to step to along each axis comes from the signs of the differences (a random one when it is zero); whether to try the
 // vertical or the horizontal step first is chosen at random in proportion to the distances (near the target, by which is longer); then the straight steps, the
 // diagonal one and finally, now and then, a step the other way are tried until one works. Every try costs the moves of leaving the square.
@@ -1026,18 +1043,36 @@ void Creatures::turnInner(int actor, int px, int py) {
 		}
 		return;
 	}
-	// wt_tangle (2F4E6, 0xD): a vine strikes a target within one square one time in two (10 moves); APPROX(67): what it does further away is not traced
+	// wt_tangle (2F4E6, 0xD): the target of wt_0x99; within one square in both directions a vine strikes one time in two (10 moves). Within four squares, one time in four it grows towards
+	// the target (sub_2F3C2: along the longer axis, else along the other); and then, or when it has no target in range, three turns in four it does nothing (its moves are gone) and one
+	// in four it grows in a random direction (the way it faces is turned about)
 	if (wt == 0x0D) {
 		int foe = pickTarget(actor);
 		if (foe >= 0) {
 			const World::Obj &t = _world.objects[_world.actorObject(foe)];
-			if (std::abs((int)t.x - (int)o.x) < 2 && std::abs((int)t.y - (int)o.y) < 2 && _rng.next() % 2) {
+			int dx = (int)t.x - (int)o.x, dy = (int)t.y - (int)o.y;
+			if (std::abs(dx) < 2 && std::abs(dy) < 2 && _rng.next() % 2) {
 				_combat.attack(actor, foe);
 				_world.spendMoves(actor, 10);
 				return;
 			}
+			if (std::abs(dx) < 5 && std::abs(dy) < 5 && _rng.next() % 4 == 0) {
+				bool along = std::abs(dx) > std::abs(dy);
+				int first = along ? (dx > 0 ? 2 : 6) : (dy > 0 ? 4 : 0), second = along ? (dy > 0 ? 4 : 0) : (dx > 0 ? 2 : 6);
+				if (!vineGrow(actor, first)) {
+					vineGrow(actor, second);
+					return;
+				}
+			}
 		}
-		_world.spendMoves(actor, 5);
+		if (_rng.next() % 4 != 0) {
+			a.moves[actor] = 0;
+			return;
+		}
+		int dir = (int)(_rng.next() % 4) * 2;
+		if ((a.movementFlags[actor] & 7) == dir)
+			dir ^= 4;
+		vineGrow(actor, dir);
 		return;
 	}
 	if (wt == 0x0E) { // wt_immobile: five moves passed (its blows at enemies in reach are not done)

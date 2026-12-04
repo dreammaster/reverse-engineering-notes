@@ -105,6 +105,12 @@ public:
 		_quake = true;
 		volcanoRumble();
 	}
+	void actForTest(int actor) { // one turn of a creature (Creatures::act) with the party where it is, for the tests
+		_creatures.act(actor, x, y, z);
+	}
+	void hurtThingForTest(int idx, int damage) { // actor_dies for a thing, for the tests
+		hurtThing(idx, damage);
+	}
 	void decayForTest() { // actorStatusDecay for the tests
 		actorStatusDecay();
 	}

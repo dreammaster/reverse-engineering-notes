@@ -156,6 +156,41 @@ int main() {
 			}
 		}
 	}
+	// a tangle vine (0x16E, worktype 0xD) with nobody about: three turns in four nothing (its moves are gone), one in four it grows a step in a random direction (never straight back), leaving a
+	// piece of itself (a thing 0x16E, the vine in the high byte of its quantity) on the square it left
+	{
+		int vine = g.makeCreatureAtForTest(0x16E, 360, 300, 0);
+		CHECK(vine >= 0);
+		if (vine >= 0) {
+			int vk = w.actorObject(vine);
+			w.actors.worktype[vine] = 0x0D;
+			size_t before = w.objects.size();
+			int grew = 0;
+			for (int turn = 0; turn < 300; ++turn) {
+				int ox = w.objects[vk].x, oy = w.objects[vk].y, came = w.actors.movementFlags[vine] & 7;
+				w.actors.moves[vine] = 20;
+				g.actForTest(vine);
+				int nx = w.objects[vk].x, ny = w.objects[vk].y;
+				if (nx != ox || ny != oy) {
+					++grew;
+					CHECK(std::abs(nx - ox) + std::abs(ny - oy) == 1);
+					int dir = (nx > ox ? 2 : nx < ox ? 6 : ny > oy ? 4 : 0);
+					CHECK((dir ^ came) != 4);
+					CHECK((w.actors.movementFlags[vine] & 7) == dir);
+					bool found = false;
+					for (size_t i = before; i < w.objects.size(); ++i)
+						if (!w.objects[i].deleted && w.objects[i].type == 0x16E && w.objects[i].actor < 0 && w.objects[i].x == ox && w.objects[i].y == oy && w.objects[i].quality == vine)
+							found = true;
+					CHECK(found);
+				}
+			}
+			CHECK(grew > 5 && grew < 100); // under a quarter of the turns (one in four, and a roll of the way it faces sends it back, which is not allowed), fewer where it was blocked
+			int pieces = 0;
+			for (size_t i = before; i < w.objects.size(); ++i)
+				pieces += !w.objects[i].deleted && w.objects[i].type == 0x16E && w.objects[i].actor < 0;
+			CHECK(pieces == grew);
+		}
+	}
 	if (failures == 0)
 		std::printf("ok\n");
 	return failures ? 1 : 0;

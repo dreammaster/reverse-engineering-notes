@@ -99,6 +99,7 @@ public:
 
 private:
 	bool stepDir(int actor, int dir);
+	bool vineGrow(int actor, int dir);
 	bool stepDiag(int actor, int vertical, int horizontal);
 	bool stepToward(int actor, int tx, int ty);
 	int pickTarget(int actor, bool strongest = false);

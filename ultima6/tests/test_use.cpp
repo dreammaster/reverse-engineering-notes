@@ -699,6 +699,23 @@ int main() {
 		CHECK(ww.objects[door].deleted);
 	}
 
+	// A piece of a tangle vine (a thing 0x16E whose quantity high byte is the vine) that is hurt kills the vine (actor_dies for a thing): no hit points, dead, no worktype
+	{
+		World ww;
+		ww.load("u6/game");
+		Game gw(ww);
+		int vine = gw.makeCreatureAtForTest(0x16E, gw.x + 2, gw.y + 3, 0);
+		CHECK(vine >= 0);
+		if (vine >= 0) {
+			ww.actors.worktype[vine] = 0x0D;
+			int piece = put(ww, 0x16E, 1, gw.x + 7, gw.y, 0);
+			ww.objects[piece].quality = (uint8_t)vine;
+			gw.hurtThingForTest(piece, 5);
+			CHECK(ww.actors.hp[vine] == 0 && (ww.actors.status[vine] & 0x10) && ww.actors.worktype[vine] == 0);
+			CHECK(logText(gw).find("Tangle vine killed!") != std::string::npos);
+		}
+	}
+
 	// A volcano (0x133) in view shakes the screen when advance_time sets the flag (sub_1312A, sub_3914D): ten times two random numbers; nothing in view, nothing rolled
 	{
 		World ww;
