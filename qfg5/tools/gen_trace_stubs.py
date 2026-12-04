@@ -15,7 +15,7 @@ asm = open(os.path.join(root, "ida/QfG5.asm"), encoding="latin1").read().split("
 funcs = {}
 name = None
 for l in asm:
-    m = re.match(r"(\w+)\s+proc near", l)
+    m = re.match(r"([^\s;]+)\s+proc near", l)
     if m:
         name = m.group(1); funcs[name] = []
         continue
@@ -33,7 +33,7 @@ def retn_of(sym, depth=0):
         m = re.match(r"retn(?: ([0-9A-F]+)h?)?$", c)
         if m:
             vals.add(int(m.group(1), 16) if m.group(1) else 0)
-        m = re.match(r"jmp (\w+)$", c)
+        m = re.match(r"jmp ([^\s;]+)$", c)
         if m and m.group(1) in funcs: tail = m.group(1)
     if vals: return max(vals)
     if tail: return retn_of(tail, depth + 1)
@@ -47,8 +47,8 @@ def vtable(label, max_slots):
     for l in asm[i:]:
         first = False
         if l.strip().startswith(";") or not l.strip(): continue
-        m = re.search(r"^\w*\s+dd offset (\w+)|^\s+dd offset (\w+)", l)
-        if m: m = re.search(r"dd offset (\w+)", l)
+        m = re.search(r"^[^\s;]*\s+dd offset ", l)
+        if m: m = re.search(r"dd offset ([^\s;]+)", l)
         if not m: break
         out.append(m.group(1))
         if len(out) >= max_slots: break
@@ -70,6 +70,7 @@ CLASSES = [
     ("INV", "QGInventory", ["QGInventory_vtbl", "off_50D5D0"], 8),
     ("TALK", "QGTalkMgr", ["QGTalkMgr_vtbl", "off_50AC68"], 13),
     ("PLAYER", "QGPlayer", ["QGPlayer_vtbl", "off_50EAE0"], 64),
+    ("CSUB", "QGCharacter_sub", ["off_508B48"], 68),
     ("PSUB", "QGPlayer_sub", ["QGPlayer_sub_vtbl", "off_50E9D0"], 70),
 ]
 game_names = {}
@@ -96,7 +97,7 @@ for cid, cname, labels, n in CLASSES:
     rows = []
     for k, sym in enumerate(syms):
         r = retn_of(sym)
-        nargs = (r // 4) if r is not None else 0
+        nargs = (r // 4) if r is not None else (1 if k == 0 else 0)   # unknown slot 0 = scalar deleting destructor(flag)
         nm = game_names.get(4 * k) if cid == "GAME" else None
         if nm is None: nm = sym
         rows.append((nm, nargs, r is None))

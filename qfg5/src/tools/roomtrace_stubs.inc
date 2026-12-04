@@ -783,7 +783,7 @@ static const StubInfo tbl_CHAR[] = {
 	{"sub_424970", 2, 0, (void *)s_CHAR_62},
 	{"sub_4249B0", 1, 0, (void *)s_CHAR_63},
 };
-static uint32_t __attribute__((thiscall)) s_PAGE_0(void *self) { uint32_t v[] = {0}; return onCall(CLS_PAGE, 0, self, v, 0); }
+static uint32_t __attribute__((thiscall)) s_PAGE_0(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_PAGE, 0, self, v, 1); }
 static uint32_t __attribute__((thiscall)) s_PAGE_1(void *self) { uint32_t v[] = {0}; return onCall(CLS_PAGE, 1, self, v, 0); }
 static uint32_t __attribute__((thiscall)) s_PAGE_2(void *self) { uint32_t v[] = {0}; return onCall(CLS_PAGE, 2, self, v, 0); }
 static uint32_t __attribute__((thiscall)) s_PAGE_3(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_PAGE, 3, self, v, 1); }
@@ -797,7 +797,7 @@ static uint32_t __attribute__((thiscall)) s_PAGE_10(void *self) { uint32_t v[] =
 static uint32_t __attribute__((thiscall)) s_PAGE_11(void *self, uint32_t a1, uint32_t a2) { uint32_t v[] = {a1, a2}; return onCall(CLS_PAGE, 11, self, v, 2); }
 static uint32_t __attribute__((thiscall)) s_PAGE_12(void *self) { uint32_t v[] = {0}; return onCall(CLS_PAGE, 12, self, v, 0); }
 static const StubInfo tbl_PAGE[] = {
-	{"loc_43B780", 0, 1, (void *)s_PAGE_0},
+	{"loc_43B780", 1, 1, (void *)s_PAGE_0},
 	{"G2Node_Unlink", 0, 0, (void *)s_PAGE_1},
 	{"sub_43CB10", 0, 0, (void *)s_PAGE_2},
 	{"sub_467460", 1, 0, (void *)s_PAGE_3},
@@ -811,13 +811,13 @@ static const StubInfo tbl_PAGE[] = {
 	{"sub_407D10", 2, 0, (void *)s_PAGE_11},
 	{"loc_43E930", 0, 1, (void *)s_PAGE_12},
 };
-static uint32_t __attribute__((thiscall)) s_EFFECT_0(void *self) { uint32_t v[] = {0}; return onCall(CLS_EFFECT, 0, self, v, 0); }
+static uint32_t __attribute__((thiscall)) s_EFFECT_0(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_EFFECT, 0, self, v, 1); }
 static uint32_t __attribute__((thiscall)) s_EFFECT_1(void *self) { uint32_t v[] = {0}; return onCall(CLS_EFFECT, 1, self, v, 0); }
 static uint32_t __attribute__((thiscall)) s_EFFECT_2(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_EFFECT, 2, self, v, 1); }
 static uint32_t __attribute__((thiscall)) s_EFFECT_3(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_EFFECT, 3, self, v, 1); }
 static uint32_t __attribute__((thiscall)) s_EFFECT_4(void *self) { uint32_t v[] = {0}; return onCall(CLS_EFFECT, 4, self, v, 0); }
 static const StubInfo tbl_EFFECT[] = {
-	{"loc_4411F0", 0, 1, (void *)s_EFFECT_0},
+	{"loc_4411F0", 1, 1, (void *)s_EFFECT_0},
 	{"G2Node_Unlink", 0, 0, (void *)s_EFFECT_1},
 	{"nullsub_1", 1, 0, (void *)s_EFFECT_2},
 	{"sub_441290", 1, 0, (void *)s_EFFECT_3},
@@ -1001,7 +1001,7 @@ static const StubInfo tbl_TALK[] = {
 	{"QGTalkMgr_ClearCurrentTalker", 0, 0, (void *)s_TALK_11},
 	{"sub_471080", 1, 0, (void *)s_TALK_12},
 };
-static uint32_t __attribute__((thiscall)) s_PLAYER_0(void *self) { uint32_t v[] = {0}; return onCall(CLS_PLAYER, 0, self, v, 0); }
+static uint32_t __attribute__((thiscall)) s_PLAYER_0(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_PLAYER, 0, self, v, 1); }
 static uint32_t __attribute__((thiscall)) s_PLAYER_1(void *self) { uint32_t v[] = {0}; return onCall(CLS_PLAYER, 1, self, v, 0); }
 static uint32_t __attribute__((thiscall)) s_PLAYER_2(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_PLAYER, 2, self, v, 1); }
 static uint32_t __attribute__((thiscall)) s_PLAYER_3(void *self, uint32_t a1, uint32_t a2) { uint32_t v[] = {a1, a2}; return onCall(CLS_PLAYER, 3, self, v, 2); }
@@ -1066,7 +1066,7 @@ static uint32_t __attribute__((thiscall)) s_PLAYER_61(void *self) { uint32_t v[]
 static uint32_t __attribute__((thiscall)) s_PLAYER_62(void *self) { uint32_t v[] = {0}; return onCall(CLS_PLAYER, 62, self, v, 0); }
 static uint32_t __attribute__((thiscall)) s_PLAYER_63(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_PLAYER, 63, self, v, 1); }
 static const StubInfo tbl_PLAYER[] = {
-	{"loc_4AFAF0", 0, 1, (void *)s_PLAYER_0},
+	{"loc_4AFAF0", 1, 1, (void *)s_PLAYER_0},
 	{"G2Node_Unlink", 0, 0, (void *)s_PLAYER_1},
 	{"sub_4ACFA0", 1, 0, (void *)s_PLAYER_2},
 	{"sub_423D50", 2, 0, (void *)s_PLAYER_3},
@@ -1131,7 +1131,143 @@ static const StubInfo tbl_PLAYER[] = {
 	{"sub_4225D0", 0, 0, (void *)s_PLAYER_62},
 	{"sub_420730", 1, 0, (void *)s_PLAYER_63},
 };
-static uint32_t __attribute__((thiscall)) s_PSUB_0(void *self) { uint32_t v[] = {0}; return onCall(CLS_PSUB, 0, self, v, 0); }
+static uint32_t __attribute__((thiscall)) s_CSUB_0(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_CSUB, 0, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_CSUB_1(void *self) { uint32_t v[] = {0}; return onCall(CLS_CSUB, 1, self, v, 0); }
+static uint32_t __attribute__((thiscall)) s_CSUB_2(void *self) { uint32_t v[] = {0}; return onCall(CLS_CSUB, 2, self, v, 0); }
+static uint32_t __attribute__((thiscall)) s_CSUB_3(void *self) { uint32_t v[] = {0}; return onCall(CLS_CSUB, 3, self, v, 0); }
+static uint32_t __attribute__((thiscall)) s_CSUB_4(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_CSUB, 4, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_CSUB_5(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_CSUB, 5, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_CSUB_6(void *self, uint32_t a1, uint32_t a2) { uint32_t v[] = {a1, a2}; return onCall(CLS_CSUB, 6, self, v, 2); }
+static uint32_t __attribute__((thiscall)) s_CSUB_7(void *self, uint32_t a1, uint32_t a2) { uint32_t v[] = {a1, a2}; return onCall(CLS_CSUB, 7, self, v, 2); }
+static uint32_t __attribute__((thiscall)) s_CSUB_8(void *self, uint32_t a1, uint32_t a2) { uint32_t v[] = {a1, a2}; return onCall(CLS_CSUB, 8, self, v, 2); }
+static uint32_t __attribute__((thiscall)) s_CSUB_9(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_CSUB, 9, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_CSUB_10(void *self) { uint32_t v[] = {0}; return onCall(CLS_CSUB, 10, self, v, 0); }
+static uint32_t __attribute__((thiscall)) s_CSUB_11(void *self) { uint32_t v[] = {0}; return onCall(CLS_CSUB, 11, self, v, 0); }
+static uint32_t __attribute__((thiscall)) s_CSUB_12(void *self) { uint32_t v[] = {0}; return onCall(CLS_CSUB, 12, self, v, 0); }
+static uint32_t __attribute__((thiscall)) s_CSUB_13(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_CSUB, 13, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_CSUB_14(void *self, uint32_t a1, uint32_t a2) { uint32_t v[] = {a1, a2}; return onCall(CLS_CSUB, 14, self, v, 2); }
+static uint32_t __attribute__((thiscall)) s_CSUB_15(void *self) { uint32_t v[] = {0}; return onCall(CLS_CSUB, 15, self, v, 0); }
+static uint32_t __attribute__((thiscall)) s_CSUB_16(void *self) { uint32_t v[] = {0}; return onCall(CLS_CSUB, 16, self, v, 0); }
+static uint32_t __attribute__((thiscall)) s_CSUB_17(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_CSUB, 17, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_CSUB_18(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_CSUB, 18, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_CSUB_19(void *self, uint32_t a1, uint32_t a2) { uint32_t v[] = {a1, a2}; return onCall(CLS_CSUB, 19, self, v, 2); }
+static uint32_t __attribute__((thiscall)) s_CSUB_20(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_CSUB, 20, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_CSUB_21(void *self, uint32_t a1, uint32_t a2) { uint32_t v[] = {a1, a2}; return onCall(CLS_CSUB, 21, self, v, 2); }
+static uint32_t __attribute__((thiscall)) s_CSUB_22(void *self, uint32_t a1, uint32_t a2) { uint32_t v[] = {a1, a2}; return onCall(CLS_CSUB, 22, self, v, 2); }
+static uint32_t __attribute__((thiscall)) s_CSUB_23(void *self) { uint32_t v[] = {0}; return onCall(CLS_CSUB, 23, self, v, 0); }
+static uint32_t __attribute__((thiscall)) s_CSUB_24(void *self) { uint32_t v[] = {0}; return onCall(CLS_CSUB, 24, self, v, 0); }
+static uint32_t __attribute__((thiscall)) s_CSUB_25(void *self) { uint32_t v[] = {0}; return onCall(CLS_CSUB, 25, self, v, 0); }
+static uint32_t __attribute__((thiscall)) s_CSUB_26(void *self, uint32_t a1, uint32_t a2) { uint32_t v[] = {a1, a2}; return onCall(CLS_CSUB, 26, self, v, 2); }
+static uint32_t __attribute__((thiscall)) s_CSUB_27(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_CSUB, 27, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_CSUB_28(void *self, uint32_t a1, uint32_t a2) { uint32_t v[] = {a1, a2}; return onCall(CLS_CSUB, 28, self, v, 2); }
+static uint32_t __attribute__((thiscall)) s_CSUB_29(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_CSUB, 29, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_CSUB_30(void *self, uint32_t a1, uint32_t a2) { uint32_t v[] = {a1, a2}; return onCall(CLS_CSUB, 30, self, v, 2); }
+static uint32_t __attribute__((thiscall)) s_CSUB_31(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_CSUB, 31, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_CSUB_32(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_CSUB, 32, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_CSUB_33(void *self, uint32_t a1, uint32_t a2) { uint32_t v[] = {a1, a2}; return onCall(CLS_CSUB, 33, self, v, 2); }
+static uint32_t __attribute__((thiscall)) s_CSUB_34(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_CSUB, 34, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_CSUB_35(void *self, uint32_t a1, uint32_t a2) { uint32_t v[] = {a1, a2}; return onCall(CLS_CSUB, 35, self, v, 2); }
+static uint32_t __attribute__((thiscall)) s_CSUB_36(void *self, uint32_t a1, uint32_t a2) { uint32_t v[] = {a1, a2}; return onCall(CLS_CSUB, 36, self, v, 2); }
+static uint32_t __attribute__((thiscall)) s_CSUB_37(void *self, uint32_t a1, uint32_t a2) { uint32_t v[] = {a1, a2}; return onCall(CLS_CSUB, 37, self, v, 2); }
+static uint32_t __attribute__((thiscall)) s_CSUB_38(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_CSUB, 38, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_CSUB_39(void *self, uint32_t a1, uint32_t a2) { uint32_t v[] = {a1, a2}; return onCall(CLS_CSUB, 39, self, v, 2); }
+static uint32_t __attribute__((thiscall)) s_CSUB_40(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_CSUB, 40, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_CSUB_41(void *self) { uint32_t v[] = {0}; return onCall(CLS_CSUB, 41, self, v, 0); }
+static uint32_t __attribute__((thiscall)) s_CSUB_42(void *self, uint32_t a1, uint32_t a2) { uint32_t v[] = {a1, a2}; return onCall(CLS_CSUB, 42, self, v, 2); }
+static uint32_t __attribute__((thiscall)) s_CSUB_43(void *self, uint32_t a1, uint32_t a2) { uint32_t v[] = {a1, a2}; return onCall(CLS_CSUB, 43, self, v, 2); }
+static uint32_t __attribute__((thiscall)) s_CSUB_44(void *self, uint32_t a1, uint32_t a2) { uint32_t v[] = {a1, a2}; return onCall(CLS_CSUB, 44, self, v, 2); }
+static uint32_t __attribute__((thiscall)) s_CSUB_45(void *self, uint32_t a1, uint32_t a2) { uint32_t v[] = {a1, a2}; return onCall(CLS_CSUB, 45, self, v, 2); }
+static uint32_t __attribute__((thiscall)) s_CSUB_46(void *self) { uint32_t v[] = {0}; return onCall(CLS_CSUB, 46, self, v, 0); }
+static uint32_t __attribute__((thiscall)) s_CSUB_47(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_CSUB, 47, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_CSUB_48(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_CSUB, 48, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_CSUB_49(void *self, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5) { uint32_t v[] = {a1, a2, a3, a4, a5}; return onCall(CLS_CSUB, 49, self, v, 5); }
+static uint32_t __attribute__((thiscall)) s_CSUB_50(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_CSUB, 50, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_CSUB_51(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_CSUB, 51, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_CSUB_52(void *self, uint32_t a1, uint32_t a2) { uint32_t v[] = {a1, a2}; return onCall(CLS_CSUB, 52, self, v, 2); }
+static uint32_t __attribute__((thiscall)) s_CSUB_53(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_CSUB, 53, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_CSUB_54(void *self) { uint32_t v[] = {0}; return onCall(CLS_CSUB, 54, self, v, 0); }
+static uint32_t __attribute__((thiscall)) s_CSUB_55(void *self) { uint32_t v[] = {0}; return onCall(CLS_CSUB, 55, self, v, 0); }
+static uint32_t __attribute__((thiscall)) s_CSUB_56(void *self) { uint32_t v[] = {0}; return onCall(CLS_CSUB, 56, self, v, 0); }
+static uint32_t __attribute__((thiscall)) s_CSUB_57(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_CSUB, 57, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_CSUB_58(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_CSUB, 58, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_CSUB_59(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_CSUB, 59, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_CSUB_60(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_CSUB, 60, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_CSUB_61(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_CSUB, 61, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_CSUB_62(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_CSUB, 62, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_CSUB_63(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_CSUB, 63, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_CSUB_64(void *self, uint32_t a1, uint32_t a2) { uint32_t v[] = {a1, a2}; return onCall(CLS_CSUB, 64, self, v, 2); }
+static uint32_t __attribute__((thiscall)) s_CSUB_65(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_CSUB, 65, self, v, 1); }
+static uint32_t __attribute__((thiscall)) s_CSUB_66(void *self, uint32_t a1, uint32_t a2, uint32_t a3) { uint32_t v[] = {a1, a2, a3}; return onCall(CLS_CSUB, 66, self, v, 3); }
+static const StubInfo tbl_CSUB[] = {
+	{"loc_42EBD0", 1, 1, (void *)s_CSUB_0},
+	{"G2Node_Unlink", 0, 0, (void *)s_CSUB_1},
+	{"?do_always_noconv@codecvt_base@std@@MBE_NXZ", 0, 0, (void *)s_CSUB_2},
+	{"__errno", 0, 0, (void *)s_CSUB_3},
+	{"sub_42E180", 1, 0, (void *)s_CSUB_4},
+	{"sub_42E1C0", 1, 0, (void *)s_CSUB_5},
+	{"sub_42E200", 2, 0, (void *)s_CSUB_6},
+	{"sub_425D40", 2, 0, (void *)s_CSUB_7},
+	{"sub_425F50", 2, 0, (void *)s_CSUB_8},
+	{"sub_420FD0", 1, 0, (void *)s_CSUB_9},
+	{"sub_427340", 0, 0, (void *)s_CSUB_10},
+	{"sub_4B1000", 0, 0, (void *)s_CSUB_11},
+	{"sub_428A10", 0, 0, (void *)s_CSUB_12},
+	{"sub_4D73D0", 1, 0, (void *)s_CSUB_13},
+	{"sub_42B540", 2, 0, (void *)s_CSUB_14},
+	{"sub_42B560", 0, 0, (void *)s_CSUB_15},
+	{"sub_42B570", 0, 0, (void *)s_CSUB_16},
+	{"sub_423C60", 1, 0, (void *)s_CSUB_17},
+	{"sub_424BA0", 1, 0, (void *)s_CSUB_18},
+	{"sub_424AD0", 2, 0, (void *)s_CSUB_19},
+	{"sub_428A20", 1, 0, (void *)s_CSUB_20},
+	{"sub_4AF280", 2, 0, (void *)s_CSUB_21},
+	{"nullsub_7", 2, 0, (void *)s_CSUB_22},
+	{"sub_4AB8D0", 0, 0, (void *)s_CSUB_23},
+	{"sub_42D020", 0, 0, (void *)s_CSUB_24},
+	{"sub_42D040", 0, 0, (void *)s_CSUB_25},
+	{"sub_422480", 2, 0, (void *)s_CSUB_26},
+	{"sub_422FA0", 1, 0, (void *)s_CSUB_27},
+	{"sub_42A950", 2, 0, (void *)s_CSUB_28},
+	{"sub_422F10", 1, 0, (void *)s_CSUB_29},
+	{"sub_424970", 2, 0, (void *)s_CSUB_30},
+	{"sub_4249B0", 1, 0, (void *)s_CSUB_31},
+	{"sub_4249E0", 1, 0, (void *)s_CSUB_32},
+	{"sub_424A10", 2, 0, (void *)s_CSUB_33},
+	{"sub_424C10", 1, 0, (void *)s_CSUB_34},
+	{"sub_424C40", 2, 0, (void *)s_CSUB_35},
+	{"sub_424D30", 2, 0, (void *)s_CSUB_36},
+	{"sub_424CC0", 2, 0, (void *)s_CSUB_37},
+	{"sub_424DF0", 1, 0, (void *)s_CSUB_38},
+	{"sub_424E20", 2, 0, (void *)s_CSUB_39},
+	{"sub_429860", 1, 0, (void *)s_CSUB_40},
+	{"sub_429AF0", 0, 0, (void *)s_CSUB_41},
+	{"sub_42E320", 2, 0, (void *)s_CSUB_42},
+	{"sub_4250E0", 2, 0, (void *)s_CSUB_43},
+	{"sub_42A070", 2, 0, (void *)s_CSUB_44},
+	{"sub_427020", 2, 0, (void *)s_CSUB_45},
+	{"sub_427310", 0, 0, (void *)s_CSUB_46},
+	{"sub_424F50", 1, 0, (void *)s_CSUB_47},
+	{"sub_425510", 1, 0, (void *)s_CSUB_48},
+	{"sub_4CB050", 5, 0, (void *)s_CSUB_49},
+	{"sub_4256A0", 1, 0, (void *)s_CSUB_50},
+	{"sub_425680", 1, 0, (void *)s_CSUB_51},
+	{"sub_42E5C0", 2, 0, (void *)s_CSUB_52},
+	{"sub_42D030", 1, 0, (void *)s_CSUB_53},
+	{"sub_42CAB0", 0, 0, (void *)s_CSUB_54},
+	{"sub_424E90", 0, 0, (void *)s_CSUB_55},
+	{"sub_4225D0", 0, 0, (void *)s_CSUB_56},
+	{"sub_420730", 1, 0, (void *)s_CSUB_57},
+	{"sub_426080", 1, 0, (void *)s_CSUB_58},
+	{"sub_420770", 1, 0, (void *)s_CSUB_59},
+	{"sub_4207A0", 1, 0, (void *)s_CSUB_60},
+	{"sub_4207E0", 1, 0, (void *)s_CSUB_61},
+	{"sub_420820", 1, 0, (void *)s_CSUB_62},
+	{"sub_420850", 1, 0, (void *)s_CSUB_63},
+	{"sub_420890", 2, 0, (void *)s_CSUB_64},
+	{"sub_4208D0", 1, 0, (void *)s_CSUB_65},
+	{"sub_420930", 3, 0, (void *)s_CSUB_66},
+};
+static uint32_t __attribute__((thiscall)) s_PSUB_0(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_PSUB, 0, self, v, 1); }
 static uint32_t __attribute__((thiscall)) s_PSUB_1(void *self) { uint32_t v[] = {0}; return onCall(CLS_PSUB, 1, self, v, 0); }
 static uint32_t __attribute__((thiscall)) s_PSUB_2(void *self) { uint32_t v[] = {0}; return onCall(CLS_PSUB, 2, self, v, 0); }
 static uint32_t __attribute__((thiscall)) s_PSUB_3(void *self) { uint32_t v[] = {0}; return onCall(CLS_PSUB, 3, self, v, 0); }
@@ -1199,7 +1335,7 @@ static uint32_t __attribute__((thiscall)) s_PSUB_64(void *self, uint32_t a1, uin
 static uint32_t __attribute__((thiscall)) s_PSUB_65(void *self, uint32_t a1) { uint32_t v[] = {a1}; return onCall(CLS_PSUB, 65, self, v, 1); }
 static uint32_t __attribute__((thiscall)) s_PSUB_66(void *self, uint32_t a1, uint32_t a2, uint32_t a3) { uint32_t v[] = {a1, a2, a3}; return onCall(CLS_PSUB, 66, self, v, 3); }
 static const StubInfo tbl_PSUB[] = {
-	{"sub_4B08C0", 0, 1, (void *)s_PSUB_0},
+	{"sub_4B08C0", 1, 1, (void *)s_PSUB_0},
 	{"G2Node_Unlink", 0, 0, (void *)s_PSUB_1},
 	{"sub_484030", 0, 0, (void *)s_PSUB_2},
 	{"sub_4AFBA0", 0, 0, (void *)s_PSUB_3},
@@ -1280,5 +1416,6 @@ static const ClassInfo classes[] = {
 	{"QGInventory", tbl_INV, 8},
 	{"QGTalkMgr", tbl_TALK, 13},
 	{"QGPlayer", tbl_PLAYER, 64},
+	{"QGCharacter_sub", tbl_CSUB, 67},
 	{"QGPlayer_sub", tbl_PSUB, 67},
 };

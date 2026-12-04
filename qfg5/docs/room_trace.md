@@ -23,7 +23,7 @@ Objects returned to the room are mocks of the right class (`NewScript` -> QGScri
 `NewMessageTree` -> QGMessageTree, `NewCharacter*` and `FindObject` -> QGCharacter, `NewQGPage`/`NewQGEffect`), so the room's
 follow-up calls go through the real slot layout and are logged with the class and slot name.
 
-Limits: the mock engine is only as complete as the fields rooms read directly. Currently 23 of the 65 rooms run `Init()` to
+Limits: the mock engine is only as complete as the fields rooms read directly. Currently 30 of the 65 rooms run `Init()` to
 the end; the others stop at the first object field the mock lacks (their traces still cover everything before it). The usual
 cause is a pointer field of QGPlayer, g_app or a returned object that the room dereferences (`trace_crash.py` shows where).
 Add the field to `main()` / `mkObj()` and rerun.
@@ -47,3 +47,22 @@ Add the field to `main()` / `mkObj()` and rerun.
 * Rooms keep `&QGPlayer->secondary` (`g_app+0x144`, +0x10) in a global and call its vtable (`+0xE4(6)`, `+0xF4(0)`, ...);
   `[secondary+0x20]` is another object whose `+0x4C(vecA, vecB, 1)` takes two double[3] vectors and whose `+0xA8/+0xC0` hold vec3s
   (camera/look-at: `Camera LookAt` in the traces).
+
+## Script step helpers (verified by the traces)
+
+Every `QGScript` step helper starts with `(when, delay, ...)`:
+
+* `QGScript_AddAtom(when, delay, type, target, p48, p50, p58, p68, p70)` stores `when` in the atom (+0x18 and +0x08); `when == 0`
+  means "derive it from `delay`" via `Time_ApplyJitter` (`delay` is packed: low 24 bits ms, high 8 bits a random jitter
+  fraction). Rooms pass `0`, `0xC0000000` (most helpers) or `0xE0000000` for `when`, so these are symbolic start anchors
+  (the exact distinction is still open).
+* The helpers (`+0x40`...) are thin wrappers around `QGScript_AddStep(when, delay, type, target, params[6]*, extra)`
+  (0x4B7880), e.g. slot `+0x54` = step type 4 with `(when, delay, target, n)`.
+* `target` arguments are engine objects (the mock QGCharacter pointers show up as `a3`), not ids.
+* `QGScript_SetCallback(fn)` takes a function **inside the room DLL**; `NewScript(n)` takes a small int (3, 5, 0xF, 0x32 ...).
+
+## Open
+
+* `NewQGEffect`/`NewObj` factories take many double arguments (pairs of dwords); their semantics (position, scale, speed) are not named yet.
+* Rooms still stopping early typically dereference a field of an actor/page/effect mock (`[obj+0x20]`, `[obj+0x2C]`, `[obj+0x54]`)
+  that is expected to hold a sub-object; see `tools/trace_crash.py <Room>`.

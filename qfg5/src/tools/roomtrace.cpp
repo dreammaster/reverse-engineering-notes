@@ -11,7 +11,7 @@
 #include <map>
 #include <string>
 
-enum { CLS_GAME, CLS_SCRIPT, CLS_SOUND, CLS_TREE, CLS_CHAR, CLS_PAGE, CLS_EFFECT, CLS_APP, CLS_HERO, CLS_INV, CLS_TALK, CLS_PLAYER, CLS_PSUB, NCLS };
+enum { CLS_GAME, CLS_SCRIPT, CLS_SOUND, CLS_TREE, CLS_CHAR, CLS_PAGE, CLS_EFFECT, CLS_APP, CLS_HERO, CLS_INV, CLS_TALK, CLS_PLAYER, CLS_CSUB, CLS_PSUB, NCLS };
 struct StubInfo { const char *name; int nargs; int unk; void *fn; };
 struct ClassInfo { const char *name; const StubInfo *tbl; int n; };
 
@@ -26,32 +26,52 @@ static int g_depth;
 
 struct Obj { int cls; int id; };
 static std::map<void *, Obj> g_objs;
-static bool g_quietNew;
+static bool g_quietNew, g_inChar;
+static void *mkObj(int cls, const char *what = "", int subCls = -1);
 static int g_nextId = 1;
 
 static uint32_t __attribute__((thiscall)) s_unknown(void *self) {
 	fprintf(g_log, "  !! call through UNKNOWN vtable slot (self=%p)\n", self);
 	fflush(g_log);
 	fflush(g_log);
-	ExitProcess(0);   // skip CRT/DLL teardown (the room DLL's atexit code would call into the mock engine)
 	return 0;
 }
 
 static uint32_t __attribute__((thiscall)) s_cam_look(void *self, uint32_t a, uint32_t b, uint32_t c) {
 	fprintf(g_log, "%*sCamera +0x4C LookAt(%p, %p, %u)\n", g_depth * 2, "", (void *)a, (void *)b, c);
 	fflush(g_log);
-	ExitProcess(0);   // skip CRT/DLL teardown (the room DLL's atexit code would call into the mock engine)
 	return 0;
 }
 
+static void *mkCam() {   // object at actor+0x30: vec3 fields at +0xA8/+0xC0, vtbl+0x4C(vecA, vecB, 1)
+	void *cam = calloc(1, 0x1000);
+	void **cvt = (void **)calloc(260, sizeof(void *));
+	for (int i = 0; i < 260; i++) cvt[i] = (void *)s_unknown;
+	cvt[0x4C / 4] = (void *)s_cam_look;
+	*(void ***)cam = cvt;
+	return cam;
+}
+
 // Allocate a mock object of class `cls`: byte block (zeroed, large) with the stub vtable in the first dword.
-static void *mkObj(int cls, const char *what = "", int subCls = -1) {
+static void *mkObj(int cls, const char *what, int subCls) {
 	enum { SIZE = 0x1000 };
 	uint8_t *b = (uint8_t *)calloc(1, SIZE);
 	void **vt = (void **)calloc(260, sizeof(void *));
 	for (int i = 0; i < 260; i++) vt[i] = (void *)s_unknown;
 	for (int i = 0; i < classes[cls].n; i++) vt[i] = classes[cls].tbl[i].fn;
 	*(void ***)b = vt;
+	if (cls == CLS_CHAR && !g_inChar) {   // character fields rooms dereference: +0x30 is another object with a vtable
+		g_inChar = true;
+		*(void **)(b + 0x30) = mkCam();
+		g_inChar = false;
+	}
+	if ((cls == CLS_CHAR || cls == CLS_PAGE || cls == CLS_EFFECT) && !g_inChar) {   // +0x20: a nested object of the same family
+		g_inChar = true;
+		*(void **)(b + 0x20) = mkObj(cls, "obj+0x20", cls == CLS_CHAR ? CLS_CSUB : -1);
+		g_inChar = false;
+	}
+	if (cls == CLS_HERO) *(void **)(b + 0x30) = mkCam();
+	if (cls == CLS_HERO || cls == CLS_CHAR || cls == CLS_PLAYER) *(void **)(b + 0x280) = calloc(1, 0x1000);   // plain struct (e.g. int at +0x7C compared with 0x8000)
 	if (cls == CLS_SOUND) *(void **)(b + 0x1C) = calloc(1, 0x400);   // sound impl (+0x4A etc. written directly by rooms)
 	// objects with a secondary vtable at +0x10 (G2Node-derived): point it at the same table
 	*(void ***)(b + 0x10) = vt;
@@ -60,12 +80,14 @@ static void *mkObj(int cls, const char *what = "", int subCls = -1) {
 		for (int i = 0; i < 260; i++) vt2[i] = (void *)s_unknown;
 		for (int i = 0; i < classes[subCls].n; i++) vt2[i] = classes[subCls].tbl[i].fn;
 		*(void ***)(b + 0x10) = vt2;
+		if (subCls == CLS_PSUB) {
 		void *cam = calloc(1, 0x1000);              // the object at player+0x30 (a camera: vec3s at +0xA8/+0xC0, vtbl+0x4C = 3 args)
 		void **cvt = (void **)calloc(260, sizeof(void *));
 		for (int i = 0; i < 260; i++) cvt[i] = (void *)s_unknown;
 		cvt[0x4C / 4] = (void *)s_cam_look;
 		*(void ***)cam = cvt;
 		*(void **)(b + 0x30) = cam;
+		}
 	}
 	Obj o = {cls, g_nextId++};
 	g_objs[b] = o;
@@ -85,7 +107,8 @@ static int returnClass(int off) {
 	case 0x11C: return CLS_TREE;
 	case 0x138: case 0x150: return CLS_PAGE;
 	case 0x200: return CLS_EFFECT;
-	case 0xD4: case 0xD8: case 0xDC: return CLS_CHAR;
+	case 0xD4: case 0xD8: case 0xDC: return CLS_CHAR;   // (created with the CSUB secondary vtable, see onCall)
+	case 0x10C: case 0x114: case 0x118: case 0x144: case 0x1C0: case 0x224: case 0x14:
 	case 0x1D8: case 0x22C: case 0x230: return CLS_PAGE;   // NewObj: kind decided by arguments; PAGE is a placeholder
 	default: return -1;
 	}
@@ -107,17 +130,26 @@ static uint32_t onCall(int cls, int slot, void *self, uint32_t *v, int n) {
 	if (cls == CLS_GAME) {
 		int rc = returnClass(slot * 4);
 		if (rc >= 0) {
-			ret = (uint32_t)(uintptr_t)mkObj(rc, si.name);
+			ret = (uint32_t)(uintptr_t)mkObj(rc, si.name, rc == CLS_CHAR ? CLS_CSUB : -1);
 		} else if (slot * 4 == 0x4) {   // FindObject(id): one CHAR mock per id
 			static std::map<uint32_t, void *> byId;
 			void *&o = byId[v[0]];
-			if (!o) o = mkObj(CLS_CHAR, "FindObject");
+			if (!o) o = mkObj(CLS_CHAR, "FindObject", CLS_CSUB);
 			ret = (uint32_t)(uintptr_t)o;
 		}
+	}
+	if (cls == CLS_GAME && slot * 4 == 0x1C && n == 4) {   // GetEntryPoint(entry, double pos[3]*, out*, out*): fill outputs with zeros
+		if (v[1]) memset((void *)(uintptr_t)v[1], 0, 24);
+		uint32_t lo = v[2] < v[3] ? v[2] : v[3], d = v[2] < v[3] ? v[3] - v[2] : v[2] - v[3];
+		if (d == 8) memset((void *)(uintptr_t)lo, 0, 16);
+		else if (d == 4) memset((void *)(uintptr_t)lo, 0, 8);
+		else { if (v[2]) memset((void *)(uintptr_t)v[2], 0, 4); if (v[3]) memset((void *)(uintptr_t)v[3], 0, 4); }
+		ret = 1;
 	}
 	if (cls == CLS_APP && slot == 2 && n == 1)
 		ret = v[0] ? (uint32_t)(rand() % v[0]) : 0;   // Random(n)
 	if (cls == CLS_HERO) ret = 1;
+	if (cls == CLS_TREE && slot == 1) ret = (uint32_t)(uintptr_t)"MockText";   // GetValue(noun, verb, cond, seq) returns a C string
 	g_quietNew = false;
 	fprintf(g_log, " -> 0x%X", ret);
 	if (cls == CLS_GAME && g_objs.count((void *)(uintptr_t)ret)) {
@@ -157,6 +189,7 @@ int main(int argc, char **argv) {
 	if (argc < 2) { fprintf(stderr, "usage: roomtrace <RoomNNN.dll> [steps]\n"); return 1; }
 	int steps = argc > 2 ? atoi(argv[2]) : 1;
 	g_log = stdout;
+	setvbuf(stdout, nullptr, _IONBF, 0);
 	SetUnhandledExceptionFilter(crashHandler);
 
 	// Fake QGGame: 0x6A8 bytes, vtable of stubs, sub-objects in the cached-singleton fields.

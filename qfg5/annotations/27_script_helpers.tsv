@@ -1,0 +1,3 @@
+# addr	name	decl	comment   (hand-written; (?) = best guess)
+4B7880	QGScript_AddStep	-	AddStep(when, delay, type, target, params[6]*, extra): calls AddAtom (slot +0x3C) with (when, delay, type, target, 0,0,0, extra) then copies the 6 dwords at params to atom+0x50,+0x54,+0x58,+0x5C,+0x68,+0x6C. Most QGScript step helpers (+0x40...) are thin wrappers around it. Verified by room traces (docs/room_trace.md)
+43AB10	Time_ApplyJitter	-	Time_ApplyJitter(packedDelay, flag): low 24 bits = delay in ms, high 8 bits = jitter fraction (x/256); returns delay +/- jitter*rand (g_app slot +0x0C RandomInclusive(0xFF)), sign from bit 0, shifted right by RandomInclusive(3) bits if flag. QGScript_AddAtom uses it when 'when' == 0

@@ -49879,7 +49879,7 @@ loc_420C7D:                             ; CODE XREF: sub_420BF0+11↑j
                 jz      short loc_420CAD
                 push    0
                 push    eax
-                call    sub_43AB10
+                call    Time_ApplyJitter
                 add     esp, 8
                 neg     eax
                 mov     [esi+288h], eax
@@ -50566,7 +50566,7 @@ loc_421348:                             ; CODE XREF: sub_421210+11C↑j
                 mov     eax, [esi+294h]
                 push    edi
                 push    eax
-                call    sub_43AB10
+                call    Time_ApplyJitter
                 add     esp, 8
                 mov     [esi+288h], eax
                 jmp     short loc_4213DF
@@ -50585,7 +50585,7 @@ loc_421375:                             ; CODE XREF: sub_421210+D6↑j
                 mov     eax, [esi+298h]
                 push    edi
                 push    eax
-                call    sub_43AB10
+                call    Time_ApplyJitter
                 add     esp, 8
                 neg     eax
                 mov     [esi+288h], eax
@@ -50597,7 +50597,7 @@ loc_4213B0:                             ; CODE XREF: sub_421210+85↑j
                 mov     ecx, [esi+298h]
                 push    edi
                 push    ecx
-                call    sub_43AB10
+                call    Time_ApplyJitter
                 mov     edx, [esi+270h]
                 add     esp, 8
                 neg     eax
@@ -52892,7 +52892,7 @@ loc_422C34:                             ; CODE XREF: QGCharacter_ExecuteCommand+
                 jz      short loc_422C4E
                 push    0
                 push    edi
-                call    sub_43AB10
+                call    Time_ApplyJitter
                 add     esp, 8
                 mov     [esi+2A0h], eax
                 jmp     loc_422E1C
@@ -56835,7 +56835,7 @@ loc_425097:                             ; CODE XREF: sub_425070+1C↑j
                 mov     edx, [esi+298h]
                 push    0
                 push    edx
-                call    sub_43AB10
+                call    Time_ApplyJitter
                 add     esp, 8
                 neg     eax
                 mov     [esi+288h], eax
@@ -60525,7 +60525,7 @@ loc_427527:                             ; CODE XREF: sub_427340+1E0↑j
 loc_42757E:                             ; CODE XREF: sub_427340+224↑j
                 push    1
                 push    40008CA0h
-                call    sub_43AB10
+                call    Time_ApplyJitter
                 add     esp, 8
 
 loc_42758D:                             ; CODE XREF: sub_427340+23C↑j
@@ -60716,7 +60716,7 @@ loc_427792:                             ; CODE XREF: sub_427340+3D6↑j
                 mov     edx, [esi+544h]
                 push    1
                 push    edx
-                call    sub_43AB10
+                call    Time_ApplyJitter
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 add     esp, 8
                 add     eax, [ecx+0ECh]
@@ -60982,14 +60982,14 @@ loc_427AD8:                             ; CODE XREF: sub_427340+791↑j
                 push    ecx
                 mov     [esp+0B4h+var_90], ecx
                 sar     ebx, 2
-                call    sub_43AB10
+                call    Time_ApplyJitter
                 mov     edx, [esp+0B4h+var_90]
                 add     esp, 8
                 sub     eax, ebx
                 push    1
                 push    edx
                 mov     dword ptr [esp+0B4h+var_98], eax
-                call    sub_43AB10
+                call    Time_ApplyJitter
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 sub     eax, ebx
                 add     esp, 8
@@ -61763,7 +61763,7 @@ loc_428433:                             ; CODE XREF: sub_427340+10B0↑j
                 mov     eax, [esi+544h]
                 push    1
                 push    eax
-                call    sub_43AB10
+                call    Time_ApplyJitter
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     edi, dword ptr [esp+0B4h+var_98]
                 mov     edx, [esi]
@@ -61907,7 +61907,7 @@ loc_4285CD:                             ; CODE XREF: sub_427340+1284↑j
                 mov     edx, [esi+544h]
                 push    1
                 push    edx
-                call    sub_43AB10
+                call    Time_ApplyJitter
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 add     esp, 8
                 add     eax, [ecx+0ECh]
@@ -66052,7 +66052,7 @@ loc_42B04F:                             ; CODE XREF: sub_42A950+216↑j
                 call    dword ptr [eax+44h]
                 push    1
                 push    ebx
-                call    sub_43AB10
+                call    Time_ApplyJitter
                 add     esp, 8
                 mov     [esi+2A0h], eax
                 jmp     loc_42A9AD
@@ -67427,7 +67427,7 @@ loc_42BF3D:                             ; CODE XREF: sub_42B580+9AC↑j
                 jge     short loc_42BF64
                 push    0
                 push    66001388h
-                call    sub_43AB10
+                call    Time_ApplyJitter
                 add     esp, 8
                 mov     dword_5665C4, eax
                 mov     dword_5665C0, 114h
@@ -67573,7 +67573,7 @@ loc_42C0E3:                             ; CODE XREF: sub_42B580+B55↑j
                 jge     short loc_42C107
                 push    0
                 push    66001388h
-                call    sub_43AB10
+                call    Time_ApplyJitter
                 add     esp, 8
                 mov     dword_5665C4, eax
                 mov     dword_5665C0, 114h
@@ -67839,7 +67839,7 @@ loc_42C36E:                             ; CODE XREF: sub_42C1A0+19E↑j
                 mov     ecx, [esi+520h]
                 push    1
                 push    ecx
-                call    sub_43AB10
+                call    Time_ApplyJitter
                 mov     edx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 add     esp, 8
                 mov     ecx, [edx+0ECh]
@@ -67868,7 +67868,7 @@ loc_42C3EA:                             ; CODE XREF: sub_42C1A0+193↑j
                 call    dword ptr [eax+70h]
                 push    1
                 push    edi
-                call    sub_43AB10
+                call    Time_ApplyJitter
                 mov     ecx, [esi+550h]
                 mov     [esi+2B0h], eax
                 mov     edx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
@@ -70289,7 +70289,7 @@ loc_42DBC3:                             ; CODE XREF: sub_42DB70+4F↑j
                 mov     ecx, [edi+520h]
                 push    1
                 push    ecx
-                call    sub_43AB10
+                call    Time_ApplyJitter
                 fld     qword ptr [edi+5A8h]
                 fcom    ds:dbl_5085C8
                 mov     ecx, eax
@@ -77219,7 +77219,7 @@ arg_C           = dword ptr  10h
                 push    ecx
                 mov     ecx, esi
                 mov     [esp+54h+var_4], 0
-                call    sub_4B7880
+                call    QGScript_AddStep
                 mov     ecx, [esp+3Ch+var_C]
                 mov     large fs:0, ecx
                 pop     edi
@@ -77313,7 +77313,7 @@ arg_C           = dword ptr  10h
                 push    11h
                 push    edx
                 push    eax
-                call    sub_4B7880
+                call    QGScript_AddStep
                 retn    10h
 sub_432670      endp
 
@@ -77425,7 +77425,7 @@ arg_8           = dword ptr  0Ch
                 push    1
                 push    eax
                 push    edx
-                call    sub_4B7880
+                call    QGScript_AddStep
                 retn    0Ch
 sub_432730      endp
 
@@ -77472,7 +77472,7 @@ arg_8           = dword ptr  0Ch
                 push    ecx
                 mov     ecx, esi
                 mov     [esp+50h+var_4], 0
-                call    sub_4B7880
+                call    QGScript_AddStep
                 mov     ecx, [esp+38h+var_C]
                 pop     esi
                 mov     large fs:0, ecx
@@ -77563,7 +77563,7 @@ arg_C           = dword ptr  10h
                 push    4
                 push    edx
                 push    eax
-                call    sub_4B7880
+                call    QGScript_AddStep
                 retn    10h
 sub_432830      endp
 
@@ -77612,7 +77612,7 @@ arg_8           = dword ptr  0Ch
                 push    edx
                 mov     ecx, esi
                 mov     [esp+50h+var_4], 0
-                call    sub_4B7880
+                call    QGScript_AddStep
                 mov     ecx, [esp+38h+var_C]
                 pop     esi
                 mov     large fs:0, ecx
@@ -77703,7 +77703,7 @@ arg_C           = dword ptr  10h
                 push    7
                 push    edx
                 push    eax
-                call    sub_4B7880
+                call    QGScript_AddStep
                 retn    10h
 sub_432930      endp
 
@@ -77752,7 +77752,7 @@ arg_8           = dword ptr  0Ch
                 push    edx
                 mov     ecx, esi
                 mov     [esp+50h+var_4], 0
-                call    sub_4B7880
+                call    QGScript_AddStep
                 mov     ecx, [esp+38h+var_C]
                 pop     esi
                 mov     large fs:0, ecx
@@ -88241,7 +88241,7 @@ loc_439412:                             ; CODE XREF: sub_438720+8BC↑j
                 push    ebp
                 mov     eax, [edx+74h]
                 push    eax
-                call    sub_43AB10
+                call    Time_ApplyJitter
                 add     esp, 8
                 mov     [esi+1Ch], eax
                 mov     [esp+0ECh+var_88+4], 0
@@ -88560,7 +88560,7 @@ loc_439720:                             ; CODE XREF: sub_4395C0+F4↑j
                 jz      short loc_439747
                 push    ebx
                 push    eax
-                call    sub_43AB10
+                call    Time_ApplyJitter
                 mov     edx, [esi+18h]
                 add     esp, 8
                 neg     eax
@@ -90647,8 +90647,9 @@ sub_43AA90      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Time_ApplyJitter(packedDelay, flag): low 24 bits = delay in ms, high 8 bits = jitter fraction (x/256); returns delay +/- jitter*rand (g_app slot +0x0C RandomInclusive(0xFF)), sign from bit 0, shifted right by RandomInclusive(3) bits if flag. QGScript_AddAtom uses it when 'when' == 0
 
-sub_43AB10      proc near               ; CODE XREF: sub_420BF0+AB↑p
+Time_ApplyJitter proc near              ; CODE XREF: sub_420BF0+AB↑p
                                         ; sub_421210+155↑p ...
 
 arg_0           = dword ptr  4
@@ -90676,7 +90677,7 @@ arg_4           = dword ptr  8
                 jz      short loc_43AB4B
                 neg     ebx
 
-loc_43AB4B:                             ; CODE XREF: sub_43AB10+37↑j
+loc_43AB4B:                             ; CODE XREF: Time_ApplyJitter+37↑j
                 mov     eax, [esp+0Ch+arg_4]
                 test    eax, eax
                 jz      short loc_43AB64
@@ -90687,16 +90688,16 @@ loc_43AB4B:                             ; CODE XREF: sub_43AB10+37↑j
                 mov     ecx, eax
                 sar     ebx, cl
 
-loc_43AB64:                             ; CODE XREF: sub_43AB10+41↑j
+loc_43AB64:                             ; CODE XREF: Time_ApplyJitter+41↑j
                 add     esi, ebx
                 pop     ebx
 
-loc_43AB67:                             ; CODE XREF: sub_43AB10+19↑j
+loc_43AB67:                             ; CODE XREF: Time_ApplyJitter+19↑j
                 mov     eax, esi
                 pop     edi
                 pop     esi
                 retn
-sub_43AB10      endp
+Time_ApplyJitter endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -208900,7 +208901,7 @@ arg_C           = dword ptr  10h
                 push    7
                 push    edx
                 push    eax
-                call    sub_4B7880
+                call    QGScript_AddStep
                 retn    10h
 sub_484D50      endp
 
@@ -208929,7 +208930,7 @@ arg_C           = dword ptr  10h
                 push    21h ; '!'
                 push    edx
                 push    eax
-                call    sub_4B7880
+                call    QGScript_AddStep
                 retn    10h
 sub_484D80      endp
 
@@ -208978,7 +208979,7 @@ arg_8           = dword ptr  0Ch
                 push    edx
                 mov     ecx, esi
                 mov     [esp+50h+var_4], 0
-                call    sub_4B7880
+                call    QGScript_AddStep
                 mov     ecx, [esp+38h+var_C]
                 pop     esi
                 mov     large fs:0, ecx
@@ -266312,7 +266313,7 @@ loc_4AB861:                             ; CODE XREF: sub_4AB780+C4↑j
                 jnz     short loc_4AB8BF
                 push    0
                 push    eax
-                call    sub_43AB10
+                call    Time_ApplyJitter
                 neg     eax
                 add     esp, 8
                 mov     ecx, esi
@@ -283671,7 +283672,7 @@ loc_4B735A:                             ; CODE XREF: QGScript_Rewind+6B↓j
                 mov     eax, [esi+0Ch]
                 push    0
                 push    eax
-                call    sub_43AB10
+                call    Time_ApplyJitter
                 mov     ecx, [esi+18h]
                 add     esp, 8
                 test    ecx, ecx
@@ -283842,7 +283843,7 @@ loc_4B74CD:                             ; CODE XREF: QGScript_Update+E4↑j
                                         ; QGScript_Update+106↑j
                 push    0
                 push    ecx
-                call    sub_43AB10
+                call    Time_ApplyJitter
                 add     esp, 8
                 mov     ebx, eax
 
@@ -284084,7 +284085,7 @@ loc_4B76B3:                             ; CODE XREF: sub_4B7660+10↑j
                 jz      short loc_4B76E2
                 push    0
                 push    eax
-                call    sub_43AB10
+                call    Time_ApplyJitter
                 add     esp, 8
                 mov     [esi+14h], eax
 
@@ -284254,7 +284255,7 @@ arg_1C          = dword ptr  20h
                 jnz     short loc_4B77F9
                 push    edi
                 push    ebx
-                call    sub_43AB10
+                call    Time_ApplyJitter
                 add     esp, 8
 
 loc_4B77F9:                             ; CODE XREF: QGScript_AddAtom+1D↑j
@@ -284306,8 +284307,9 @@ QGScript_AddAtom endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; AddStep(when, delay, type, target, params[6]*, extra): calls AddAtom (slot +0x3C) with (when, delay, type, target, 0,0,0, extra) then copies the 6 dwords at params to atom+0x50,+0x54,+0x58,+0x5C,+0x68,+0x6C. Most QGScript step helpers (+0x40...) are thin wrappers around it. Verified by room traces (docs/room_trace.md)
 
-sub_4B7880      proc near               ; CODE XREF: sub_432570+62↑p
+QGScript_AddStep proc near              ; CODE XREF: sub_432570+62↑p
                                         ; sub_432670+1D↑p ...
 
 arg_0           = dword ptr  4
@@ -284346,7 +284348,7 @@ arg_14          = dword ptr  18h
                 mov     ecx, [ecx+14h]
                 mov     [eax+6Ch], ecx
                 retn    18h
-sub_4B7880      endp
+QGScript_AddStep endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -284514,7 +284516,7 @@ arg_10          = dword ptr  14h
                 push    ecx
                 mov     ecx, esi
                 mov     [esp+54h+var_4], 0
-                call    sub_4B7880
+                call    QGScript_AddStep
                 mov     ecx, [esp+3Ch+var_C]
                 mov     large fs:0, ecx
                 pop     edi
@@ -284615,7 +284617,7 @@ arg_10          = dword ptr  14h
                 push    11h
                 push    edx
                 push    eax
-                call    sub_4B7880
+                call    QGScript_AddStep
                 retn    14h
 sub_4B7A50      endp
 
@@ -285022,7 +285024,7 @@ arg_C           = dword ptr  10h
                 push    1
                 push    eax
                 push    edx
-                call    sub_4B7880
+                call    QGScript_AddStep
                 retn    10h
 sub_4B7CB0      endp
 
@@ -285069,7 +285071,7 @@ arg_C           = dword ptr  10h
                 push    ecx
                 mov     ecx, esi
                 mov     [esp+50h+var_4], 0
-                call    sub_4B7880
+                call    QGScript_AddStep
                 mov     ecx, [esp+38h+var_C]
                 pop     esi
                 mov     large fs:0, ecx
@@ -285170,7 +285172,7 @@ arg_10          = dword ptr  14h
                 push    4
                 push    edx
                 push    eax
-                call    sub_4B7880
+                call    QGScript_AddStep
                 retn    14h
 sub_4B7DA0      endp
 
@@ -285221,7 +285223,7 @@ arg_C           = dword ptr  10h
                 push    edx
                 mov     ecx, esi
                 mov     [esp+50h+var_4], 0
-                call    sub_4B7880
+                call    QGScript_AddStep
                 mov     ecx, [esp+38h+var_C]
                 pop     esi
                 mov     large fs:0, ecx
@@ -285322,7 +285324,7 @@ arg_10          = dword ptr  14h
                 push    7
                 push    edx
                 push    eax
-                call    sub_4B7880
+                call    QGScript_AddStep
                 retn    14h
 sub_4B7EA0      endp
 
@@ -285352,7 +285354,7 @@ arg_10          = dword ptr  14h
                 push    21h ; '!'
                 push    edx
                 push    eax
-                call    sub_4B7880
+                call    QGScript_AddStep
                 retn    14h
 sub_4B7ED0      endp
 
@@ -285403,7 +285405,7 @@ arg_C           = dword ptr  10h
                 push    edx
                 mov     ecx, esi
                 mov     [esp+50h+var_4], 0
-                call    sub_4B7880
+                call    QGScript_AddStep
                 mov     ecx, [esp+38h+var_C]
                 pop     esi
                 mov     large fs:0, ecx
@@ -287312,7 +287314,7 @@ arg_1C          = dword ptr  20h
                 push    eax
                 push    ecx
                 mov     ecx, edi
-                call    sub_4B7880
+                call    QGScript_AddStep
                 mov     ecx, [esp+40h+var_C]
                 pop     edi
                 pop     esi
@@ -292417,7 +292419,7 @@ arg_0           = dword ptr  4
                 mov     eax, [esi+14h]
                 push    0
                 push    eax
-                call    sub_43AB10
+                call    Time_ApplyJitter
                 add     esp, 8
                 mov     [esi+8], eax
                 jmp     short loc_4BB728
@@ -292432,7 +292434,7 @@ loc_4BB6F5:                             ; CODE XREF: sub_4BB6C0+19↑j
                 jz      short loc_4BB718
                 push    0
                 push    eax
-                call    sub_43AB10
+                call    Time_ApplyJitter
                 add     esp, 8
                 mov     [esi+14h], eax
 
@@ -292506,7 +292508,7 @@ arg_4           = dword ptr  8
                 jnz     short loc_4BB788
                 push    0
                 push    eax
-                call    sub_43AB10
+                call    Time_ApplyJitter
                 add     esp, 8
                 mov     [edi], eax
 
@@ -304903,7 +304905,7 @@ loc_4C2296:                             ; CODE XREF: sub_4C2190+8E↑j
                 mov     [esi+4], eax
                 add     eax, 80000000h
                 push    eax
-                call    sub_43AB10
+                call    Time_ApplyJitter
                 mov     ecx, eax
                 mov     eax, [esi+4]
                 cdq
