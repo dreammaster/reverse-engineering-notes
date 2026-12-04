@@ -792,6 +792,8 @@ bool Game::useVehicle(int tx, int ty) {
 			}
 			me.type = (uint16_t)_footType;
 			me.frame = (uint8_t)_footFrame;
+			me.quality = 0;
+			me.quantity = 1;
 			_aboard = false;
 			_shipBow = _shipStern = -1;
 			for (int i = 0; i < a.partySize; ++i) {
@@ -817,6 +819,8 @@ bool Game::useVehicle(int tx, int ty) {
 			}
 			dropVehicle(0x19C, me.frame, _shipQuality, _shipQuantity);
 			me.type = (uint16_t)_stowed[found].first;
+			me.quality = 0;
+			me.quantity = 1;
 			me.frame = (uint8_t)_stowed[found].second;
 			_stowed.erase(_stowed.begin() + (long)found);
 			_shipBow = _shipStern = -1;
@@ -866,6 +870,8 @@ bool Game::useVehicle(int tx, int ty) {
 	_footFrame = me.frame;
 	me.type = b.type;
 	me.frame = b.frame;
+	me.quality = b.quality;
+	me.quantity = b.quantity;
 	_shipQuality = b.quality;
 	_shipQuantity = b.quantity;
 	_shipBow = bow;

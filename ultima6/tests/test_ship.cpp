@@ -83,6 +83,26 @@ int main() {
 		CHECK(b2 >= 0 && w.objects[b2].frame == 3);
 		CHECK(s2 >= 0 && w.objects[s2].frame == 19);
 	}
+	// a game saved aboard comes back aboard: the ship's number is kept and the ends still follow
+	{
+		for (int a = 0xE0; a < 256; ++a) { // (what hatched on the way is hostile and stops a save)
+			int k = w.actorObject(a);
+			if (k >= 0 && !w.objects[k].deleted)
+				w.deleteObject(k);
+		}
+		g.saveDir = "build/test_ship_save";
+		CHECK(g.save());
+		World r;
+		CHECK(r.load("u6/game", nullptr, g.saveDir));
+		Game g2(r);
+		CHECK(r.objects[r.actorObject(1)].type == 0x19C && r.objects[r.actorObject(1)].quality == 7);
+		int before = g2.x;
+		for (int i = 0; i < 3; ++i)
+			g2.step(2);
+		CHECK(g2.x != before);
+		int bow = shipAt(r, g2.x + 1, g2.y), stern = shipAt(r, g2.x - 1, g2.y);
+		CHECK(bow >= 0 && r.objects[bow].frame == 3 && stern >= 0 && r.objects[stern].frame == 19);
+	}
 	// out at sea: using one's own vehicle ("U", Enter) says "Only next to land."; a skiff boards a ship and is stowed in it, and is launched from it again away from land
 	{
 		World w;

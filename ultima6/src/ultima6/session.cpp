@@ -74,6 +74,19 @@ Game::Game(World &world) : scroll(22, 14, 17, 10), _world(world), _renderer(worl
 		scroll.setColours(0, world.paper.pixels[170 * world.paper.width + 200]); // black on the colour of the frame's message area
 	world.avatarPosition(x, y, z);
 	_leaderObject = world.actorObject(1);
+	if (world.game == GameId::Ultima6 && _leaderObject >= 0) { // a game saved aboard: the leader's body is the vehicle (its quality and quantity are the ship's number and hit points)
+		World::Obj &me = world.objects[_leaderObject];
+		if (me.type == 0x19C || me.type == 0x19E || me.type == 0x19F || me.type == 0x1A7) {
+			_aboard = true;
+			_footType = 0x19A;
+			_footFrame = 0;
+			_shipQuality = me.quality;
+			_shipQuantity = me.quantity;
+			int mid;
+			if (me.type == 0x19C)
+				shipParts(_leaderObject, mid, _shipBow, _shipStern);
+		}
+	}
 	chooseMusic();
 	if (world.game == GameId::SavageEmpire)
 		seChooseSong(); // the game starts: music_choose
