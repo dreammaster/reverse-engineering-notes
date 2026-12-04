@@ -112,6 +112,16 @@ typedef int8_t int8;
 typedef int16_t int16;
 typedef int32_t int32;
 typedef uint8_t uint8;
+/** the high byte of a word argument (`arg_1` = byte at bp+7 when the word at bp+6 is `arg_0`): reads and writes go to the parameter word */
+struct HiByteRef {
+	intptr_t &w;
+	explicit HiByteRef(intptr_t &word) : w(word) {}
+	operator uint8_t() const { return (uint8_t)((w >> 8) & 0xFF); }
+	HiByteRef &operator=(int v) {
+		w = (w & ~(intptr_t)0xFF00) | (intptr_t)((v & 0xFF) << 8);
+		return *this;
+	}
+};
 typedef uint16_t uint16;
 typedef uint32_t uint32;
 static const uint32_t DS = kDataSeg;

@@ -64,6 +64,8 @@ static std::string cstr(intptr_t p) {
 static intptr_t io_fopen(const intptr_t *a, int n) {
 	ArgCursor c(a, n);
 	std::string name = cstr(c.ptr()), mode = cstr(c.ptr());
+	if (getenv("GW_FILEDBG"))
+		fprintf(stderr, "[fopen] %s (%s)\n", name.c_str(), mode.c_str());
 	OpenFile f;
 	f.used = true;
 	f.pos = 0;
@@ -185,6 +187,8 @@ static intptr_t io_open(const intptr_t *a, int n) {
 	f.pos = 0;
 	f.name = cstr(name);
 	f.writing = (flags & 3) != 0;
+	if (getenv("GW_FILEDBG"))
+		fprintf(stderr, "[open] %s\n", f.name.c_str());
 	if (!f.writing && !g_files.load(f.name, f.data))
 		return -1;
 	(void)args;

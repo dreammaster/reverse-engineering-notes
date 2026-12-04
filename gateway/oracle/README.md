@@ -34,6 +34,13 @@ ignored. `{WAIT n}` on its own line = skip n idle polls before the next key.
 `{ESC} {ENTER} {TAB} {BS} {SPACE} {LBRACE}`, arrows, `{HOME} {END} {PGUP}
 {PGDN} {INS} {DEL}`, `{F1}`..`{F10}`.
 
+## Screenshots ({SHOT})
+
+`{SHOT}{NOENTER}` (a key script token) makes the patched DOSBox write the next rendered frame as a binary PPM (640x480) to `shotNNN.ppm` in the folder named by
+`DOSBOX_SHOTDIR` (`run_original.ps1 -ShotDir <folder>`); the patch is `docs/dosbox-shot.patch` (DOSBox is built without libpng, so these are PPM files). DOSBox renders the
+VGA in 16 bit colour, so colours are reduced to 5-6-5 bits (`src/tools/shotcmp.py cmp` does that on both sides before comparing). Place `{WAIT n}` (idle polls, tens of
+thousands for a second or more of real time) before a `{SHOT}`. `src/tools/shotcmp.py` also converts (`png`) and magnifies (`crop`) screenshots.
+
 ## Findings
 
 * The game waits for keys by polling INT 16h AH=1 (`Events_isKeyPending`) and

@@ -94,11 +94,11 @@ def byte_locals(fname):
     if re.search(r"^var_[0-9A-F]+\s+= ", t, re.M):
         return set()
     found = set()
-    for m in re.finditer(r"byte ptr \[bp-([0-9A-F]+)h\]", t):
+    for m in re.finditer(r"byte ptr \[bp-([0-9][0-9A-F]*)h?\]", t):
         found.add(-int(m.group(1), 16))
-    for m in re.finditer(r"mov\s+(?:\[bp-([0-9A-F]+)h\],\s*[a-d][lh]|[a-d][lh],\s*\[bp-([0-9A-F]+)h\])", t):
+    for m in re.finditer(r"mov\s+(?:\[bp-([0-9][0-9A-F]*)h?\],\s*[a-d][lh]\b|[a-d][lh],\s*\[bp-([0-9][0-9A-F]*)h?\])", t):
         found.add(-int(m.group(1) or m.group(2), 16))
-    for m in re.finditer(r"(?:word ptr \[bp-([0-9A-F]+)h\]|mov\s+\[bp-([0-9A-F]+)h\],\s*(?:[a-d]x|[sd]i)|mov\s+(?:[a-d]x|[sd]i),\s*\[bp-([0-9A-F]+)h\])", t):
+    for m in re.finditer(r"(?:word ptr \[bp-([0-9][0-9A-F]*)h?\]|mov\s+\[bp-([0-9][0-9A-F]*)h?\],\s*(?:[a-d]x|[sd]i)\b|mov\s+(?:[a-d]x|[sd]i),\s*\[bp-([0-9][0-9A-F]*)h?\])", t):
         found.discard(-int(m.group(1) or m.group(2) or m.group(3), 16))
     return found
 
@@ -115,7 +115,7 @@ def local_decls(fname, body):
             m = re.match(r"var_([0-9A-F]+)", v)
             off = -int(m.group(1), 16)
         sz = sz if sz in TYPES else 2
-        if sz == 2 and off is not None and off in byte_locals(fname) and not re.search(r"%s_hi" % v, body):
+        if sz == 2 and off is not None and off in byte_locals(fname) and not re.search(r"\b%s_hi\b" % v, body):
             sz = 1      # a procedure the decompiler could not analyse has no declared locals: all are words, but the code accesses this one as a byte
         low = min(low, off)
         if sz == 4 and re.search(r"\b%s_hi\b" % v, body):
@@ -202,6 +202,46 @@ def fix_signed_byte_compare(body):
     return re.sub(r"\(\(int8\)\(([^()]*(?:\([^()]*\)[^()]*)*)\)\) (==|!=) 0xFFFF", r"((uint16)(int8)(\1)) \2 0xFFFF", body)
 
 
+def fix_abs_idiom(body):
+    """`cwd / xor ax, dx / sub ax, dx` (absolute value) and the signed division by a power of two built on it: the decompiler writes ((E ^ sext(E)) - sext(E)) with E as an
+    unsigned 16-bit word expression (0xFFFC + 4 stays 0x10000, and a word above 0x7FFF is not negative); E has to be a signed 16-bit value there"""
+    out = []
+    pos = 0
+    key = " ^ (sext("
+    while True:
+        i = body.find(key, pos)
+        if i < 0:
+            break
+        a = i + len(key)
+        depth = 1
+        j = a
+        while j < len(body) and depth:
+            depth += {"(": 1, ")": -1}.get(body[j], 0)
+            j += 1
+        E = body[a:j - 1]
+        left = body[:i]
+        if left.endswith("(" + E + ")"):
+            start = i - len(E) - 2
+        elif left.endswith(E):
+            start = i - len(E)
+        else:
+            out.append(body[pos:j])
+            pos = j
+            continue
+        end = j + 1                 # behind the `)` that closes `(sext(E)`
+        nxt = body.find("(sext(" + E + "))", end)
+        while nxt >= 0 and re.match(r"^[\) \-\^>0-9\(]*$", body[end:nxt]):
+            end = nxt + len("(sext(" + E + "))")
+            nxt = body.find("(sext(" + E + "))", end)
+        span = body[start:end].replace(E, "(int16)(" + E + ")")
+        span = span.replace("(int16)((int16)(", "(int16)((int16)(")
+        out.append(body[pos:start])
+        out.append(span)
+        pos = end
+    out.append(body[pos:])
+    return "".join(out)
+
+
 def convert(fname, text):
     m = SIG.search(text)
     sig_end = text.index(NL, m.start()) if m else 0
@@ -263,7 +303,9 @@ def convert(fname, text):
             if hi:
                 argpre.append(TAB + "Loc<uint16_t> %s_hi(bp + %d);" % (a, 8 + 2 * idx))
         else:
-            if locs.get(a, (2, None, None))[0] == 1:
+            if locs.get(a, (2, None, None))[0] == 1 and (off - 6) % 2 == 1:
+                pre.append(TAB + "HiByteRef %s(p%d); (void)%s;" % (a, idx, a))      # the high byte of the word argument before it (`or byte ptr [bp+7], 80h`)
+            elif locs.get(a, (2, None, None))[0] == 1:
                 pre.append(TAB + "uint8_t %s = (uint8_t)p%d; (void)%s;" % (a, idx, a))      # a byte argument (`mov al, [bp+arg]`): only the low byte of the pushed word counts
             else:
                 pre.append(TAB + "intptr_t &%s = p%d; (void)%s;" % (a, idx, a))
@@ -285,6 +327,7 @@ def convert(fname, text):
     body = re.sub(r"\(int16\)\((mem8\((?:[^()]|\([^()]*\))*\))\) (>=|<=|<|>) 0\b", r"(int16)(int8)(\1) \2 0", body)
     body = fix_dec_condition(body)
     body = fix_signed_byte_compare(body)
+    body = fix_abs_idiom(body)
     for k, v in RENAME.items():
         if k.endswith("?"):      # (the other names are renamed where they are declared and defined; their uses in the body keep the original spelling)
             body = body.replace(k, v)

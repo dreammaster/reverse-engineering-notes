@@ -1,7 +1,7 @@
 # Runs the original Gateway under the patched DOSBox with a scripted key file.
 #
 #   run_original.ps1 -Keys walk.keys [-Game c:\dev\legend\gateway\game] [-Dosbox <dosbox.exe>]
-#                    [-Gap 3000] [-TimeoutSec 600] [-Screenshot out.png]
+#                    [-Gap 3000] [-TimeoutSec 600] [-Screenshot out.png] [-ShotDir <folder for {SHOT} screenshots (PPM)>]
 #
 # The key file format and the DOSBox patch are described in oracle/README.md.
 # The game's own SCRIPT transcript (see README) is the text record of the run.
@@ -12,6 +12,7 @@ param(
     [int]$Gap = 3000,
     [int]$TimeoutSec = 600,
     [string]$Screenshot = "",
+    [string]$ShotDir = "",
     [string]$Args = "0 258 9 2 816 1 7 544",
     [string]$Exe = "GATEMAIN.EXE",
     [switch]$KeepOpen,
@@ -51,6 +52,7 @@ $(if (-not $KeepOpen) { "exit" })
 
 $env:DOSBOX_KEYS = $keysFull
 $env:DOSBOX_KEYMODE = "poll"
+if ($ShotDir) { New-Item -ItemType Directory -Force $ShotDir | Out-Null; $env:DOSBOX_SHOTDIR = (Resolve-Path $ShotDir).Path }
 $env:DOSBOX_KEYGAP = "$Gap"
 $env:DOSBOX_KEYEXIT = $(if ($NoExit) { "0" } else { "1" })
 Push-Location $work
