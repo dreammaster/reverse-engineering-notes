@@ -5,11 +5,7 @@ open drawer
 take all
 read book
 put card in slot
-1
-n
-n
-0
-0
+{ESC}{NOENTER}
 e
 n
 n
