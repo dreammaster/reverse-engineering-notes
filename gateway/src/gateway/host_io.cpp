@@ -3,6 +3,7 @@
  */
 #include "gateway/cpu86.h"
 #include <algorithm>
+#include <chrono>
 #include <cctype>
 #include <cstring>
 #include <dirent.h>
@@ -16,6 +17,7 @@
 #include "gateway/host.h"
 #include "gateway/args.h"
 #include "gateway/rt.h"
+#include "gateway/sound.h"
 
 namespace GW {
 
@@ -831,9 +833,24 @@ static intptr_t nextKey(bool remove, bool blocking) {
 			g_ui->pump(false);
 			if (g_ui->key(k, remove))
 				return k;
+			if (g_keyPos < g_keys.size()) {          // testing: the keys of GW_KEYS are typed for the player, one every 400 ms
+				static std::chrono::steady_clock::time_point last = std::chrono::steady_clock::now();
+				std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
+				while (g_keyPos < g_keys.size() && g_keys[g_keyPos] == kShotMarker)
+					g_keyPos++;
+				if (g_keyPos < g_keys.size() && now - last >= std::chrono::milliseconds(400)) {
+					k = g_keys[g_keyPos];
+					if (remove) {
+						g_keyPos++;
+						last = now;
+					}
+					return k;
+				}
+			}
 			if (!blocking)
 				return 0;
 			g_ui->pump(true);
+			soundPoll(true);          // (the music goes on while the game waits for the player)
 		}
 	}
 	static unsigned markerPolls = 0;          // a screenshot is taken when the game waits: a blocking read, or enough polls without a key (the oracle's {WAIT n} idle polls)

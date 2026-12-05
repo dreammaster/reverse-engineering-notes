@@ -18,8 +18,8 @@ bool soundEnabled();
 void setSoundEnabled(bool on);
 /** starts the output device (called when the game runs) */
 void soundStart();
-/** called at every host function call: runs the timer ticks that are due */
-void soundPoll();
+/** called at every host function call (and by the loops that wait for the player: force = true): runs the timer ticks that are due */
+void soundPoll(bool force = false);
 /** the end of a run: flushes the WAV file */
 void soundStop();
 /** port I/O of the sound hardware; false when the port is not one of its */

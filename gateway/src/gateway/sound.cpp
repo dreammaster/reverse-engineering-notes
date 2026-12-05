@@ -611,11 +611,11 @@ static void timerTick() {
 	g_s.busy = 0;
 }
 
-void soundPoll() {
+void soundPoll(bool force) {
 	if (!g_s.running)
 		return;
 	g_s.polls++;
-	if (getenv("GW_SOUNDWAV") == 0 && (g_s.polls & 31))
+	if (!force && getenv("GW_SOUNDWAV") == 0 && (g_s.polls & 31))
 		return;
 	double now = nowUs();
 	if (getenv("GW_SOUNDDBG") && g_s.polls % 5000 == 0) {
