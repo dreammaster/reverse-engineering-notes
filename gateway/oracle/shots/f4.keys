@@ -1,0 +1,25 @@
+# text layout (F4): the title screens, F4, then a few commands with a screenshot after each
+{WAIT 4000}
+{SPACE}{NOENTER}
+{WAIT 20000}
+{SPACE}{NOENTER}
+{WAIT 20000}
+{F4}{NOENTER}
+{WAIT 20000}
+{SHOT}{NOENTER}
+{WAIT 8000}
+open drawer
+{WAIT 20000}
+{SHOT}{NOENTER}
+{WAIT 8000}
+take all
+{WAIT 20000}
+{SHOT}{NOENTER}
+{WAIT 8000}
+read book
+{WAIT 20000}
+{SHOT}{NOENTER}
+{WAIT 8000}
+e
+{WAIT 20000}
+{SHOT}{NOENTER}

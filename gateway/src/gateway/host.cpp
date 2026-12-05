@@ -42,6 +42,17 @@ const std::set<std::string> &hostMissing() {
 static std::string g_out;
 static int g_noOut = 0;           // > 0 while the original's save/restore dialog (a window of its own, not the story) runs
 void hostReport() {
+	if (const char *de = getenv("GW_DUMPEND")) {          // debugging: GW_DUMPEND=<hex linear address>,<hex length>: hex dump of the image when the run ends
+		unsigned long st = strtoul(de, 0, 16), n = 0x40;
+		if (const char *c = strchr(de, ','))
+			n = strtoul(c + 1, 0, 16);
+		for (unsigned long i = 0; i < n; i++) {
+			if (i % 16 == 0)
+				fprintf(stderr, "%c%05lX:", 10, st + i);
+			fprintf(stderr, " %02X", g_mem[st + i]);
+		}
+		fprintf(stderr, "%c", 10);
+	}
 	flushOpenFiles();
 	soundStop();
 	if (getenv("GW_HWDBG"))

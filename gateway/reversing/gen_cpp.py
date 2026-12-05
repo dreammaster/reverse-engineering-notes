@@ -227,6 +227,101 @@ def fix_signed_byte_compare(body):
     return re.sub(r"\(\(int8\)\(([^()]*(?:\([^()]*\)[^()]*)*)\)\) (==|!=) 0xFFFF", r"((uint16)(int8)(\1)) \2 0xFFFF", body)
 
 
+def _match_close(body, i):
+    """index of the `)` that closes the `(` at body[i], or -1"""
+    depth = 0
+    for j in range(i, len(body)):
+        c = body[j]
+        if c == "(":
+            depth += 1
+        elif c == ")":
+            depth -= 1
+            if depth == 0:
+                return j
+    return -1
+
+
+def _match_open(body, j):
+    """index of the `(` that belongs to the `)` at body[j], or -1"""
+    depth = 0
+    for i in range(j, -1, -1):
+        c = body[i]
+        if c == ")":
+            depth += 1
+        elif c == "(":
+            depth -= 1
+            if depth == 0:
+                return i
+    return -1
+
+
+def _has_arith(group):
+    """true when the parenthesised text does 16-bit arithmetic at its top level (a +, - or * between operands)"""
+    depth = 0
+    for k in range(len(group)):
+        c = group[k]
+        if c == "(":
+            depth += 1
+        elif c == ")":
+            depth -= 1
+        elif depth == 1 and c in "+-*" and group[k - 1] == " " and group[k + 1:k + 2] == " ":
+            return True
+    return False
+
+
+def fix_wrapped_compare(body):
+    """a signed 16-bit compare (`cmp ax, bx / jg`): the decompiler casts one operand with (int16) and leaves the other one as the int that the C++ arithmetic produced,
+    so a sum or difference that wrapped around 16 bits (a left window edge of -4 is the word 0xFFFC) is compared as 65532 instead of -4; wrap the plain side as well"""
+    pos = 0
+    out = []
+    pat = re.compile(r" (<=|>=|<|>) (?=\()")
+    while True:
+        m = pat.search(body, pos)
+        if not m:
+            break
+        r = m.end()
+        e = _match_close(body, r)
+        right = body[r:e + 1] if e > 0 else ""
+        nxt = body[e + 1:e + 4] if e > 0 else ""
+        ok = e > 0 and re.match(r"^(\)| &&| \|\||;)", nxt) and not re.match(r"^\((?:u?int\d+|intptr_t)\)", right) and _has_arith(right)
+        left_signed = False
+        if ok:
+            j = m.start() - 1
+            if body[j] == ")":
+                i = _match_open(body, j)
+                left_signed = i >= 7 and body[i - 7:i] == "(int16)"
+            else:
+                left_signed = re.search(r"\(int16\)\w+$", body[:m.start()]) is not None
+        if ok and left_signed:
+            out.append(body[pos:r])
+            out.append("(int16)" + right)
+            pos = e + 1
+        else:
+            out.append(body[pos:m.end()])
+            pos = m.end()
+    out.append(body[pos:])
+    body = "".join(out)
+    # the mirror: a plain parenthesised sum or difference on the left of a compare with an (int16) operand
+    pos = 0
+    out = []
+    pat = re.compile(r" (<=|>=|<|>) \(int16\)")
+    while True:
+        m = pat.search(body, pos)
+        if not m:
+            break
+        j = m.start() - 1
+        i = _match_open(body, j) if body[j] == ")" else -1
+        if i > 0 and body[i - 1] in " (" and _has_arith(body[i:j + 1]) and not body[i + 1:i + 8] == "(int16)" and body[max(0, i - 7):i] != "(int16)":
+            out.append(body[pos:i])
+            out.append("(int16)" + body[i:m.end()])
+            pos = m.end()
+        else:
+            out.append(body[pos:m.end()])
+            pos = m.end()
+    out.append(body[pos:])
+    return "".join(out)
+
+
 def fix_abs_idiom(body):
     """`cwd / xor ax, dx / sub ax, dx` (absolute value) and the signed division by a power of two built on it: the decompiler writes ((E ^ sext(E)) - sext(E)) with E as an
     unsigned 16-bit word expression (0xFFFC + 4 stays 0x10000, and a word above 0x7FFF is not negative); E has to be a signed 16-bit value there"""
@@ -352,6 +447,7 @@ def convert(fname, text):
     body = re.sub(r"\(int16\)\((mem8\((?:[^()]|\([^()]*\))*\))\) (>=|<=|<|>) 0\b", r"(int16)(int8)(\1) \2 0", body)
     body = fix_dec_condition(body)
     body = fix_signed_byte_compare(body)
+    body = fix_wrapped_compare(body)
     body = fix_abs_idiom(body)
     # the first byte of the commset text line buffer (seg_D13A0:0): IDA took the displacement 0 of `cmp byte ptr es:[0], 0` for a label of the code segment (loc_4830D+3)
     body = body.replace("(&loc_4830D + 3)", "0")
