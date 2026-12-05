@@ -114,6 +114,15 @@ public:
 	int chooseWeaponForTest(int actor, int target) {
 		return _combat.chooseWeapon(actor, target);
 	}
+	void useObjectForTest(int idx) {
+		useObject(idx);
+	}
+	void setDrunkForTest(int n) {
+		_drunk = n;
+	}
+	int drunkForTest() const {
+		return _drunk;
+	}
 	void setTimeStopForTest(int minutes) {
 		_timeStop = minutes;
 	}
@@ -403,6 +412,7 @@ private:
 	unsigned _animTick = 0;    // word_3DB88
 	uint8_t _palTick = 0;      // byte_3DA22
 	int _timeStop = 0; // minutes of time stop left (byte_404BA)
+	int _drunk = 0;    // the drunkenness counter (byte_404C0): wine, mead and ale raise it, an hour lowers it, above 3 a step may stagger ("Hic!")
 	void toggleCombat();
 	void helpParty();
 	void avatarDied();

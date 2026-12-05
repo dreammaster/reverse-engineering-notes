@@ -324,6 +324,8 @@ void Game::u6AdvanceTime(int minutes) {
 		if (gameClock.minute != 0)
 			continue;
 		hourPassed = true;
+		if (_drunk > 0) // advance_time 137BF: an hour sobers one
+			--_drunk;
 		_actors.hourChanged(gameClock);
 		if (_restCooldown > 0)
 			--_restCooldown;
@@ -479,6 +481,10 @@ void Game::windChanges() {
 }
 
 bool Game::step(int dir) {
+	if (_world.game == GameId::Ultima6 && dir >= 0 && _drunk > 3 && _rng.next() % 2 != 0) { // party_move 278C8: drunk, a step may go the wrong way
+		message("Hic!\n");
+		dir = (int)(_rng.next() % 8);
+	}
 	dir = vehicleDirection(dir);
 	// sub_28167: dizzy from a bad berry (byte_41136, the counter in globals[0x16] that counts down with the minutes) half the steps go in a random direction
 	if (_world.game == GameId::MartianDreams && dir >= 0 && _world.actors.globals.size() > 0x16 && _world.actors.globals[0x16] && seRoll(0, 1)) {

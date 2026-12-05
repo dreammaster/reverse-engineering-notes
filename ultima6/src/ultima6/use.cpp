@@ -36,7 +36,7 @@ static bool isFood(int type) {
 
 static bool isSearchable(int type) {
 	switch (type) {
-	case 0x73: case 0x74: case 0x75: case 0xBA: case 0xC0: case 0x10E: case 0x19C: case 0x19E: case 0x19F: case 0x1A7:
+	case 0xBA: case 0xC0: case 0x10E: case 0x19C: case 0x19E: case 0x19F: case 0x1A7:
 		return true;
 	default:
 		return false;
@@ -143,6 +143,10 @@ void Game::useObject(int idx) {
 	} else if (isFood(type)) {
 		message("\nYou eat the food.\n");
 		consumeOne(idx);
+	} else if (_world.game == GameId::Ultima6 && (type == 0x73 || type == 0x74 || type == 0x75)) { // use_drink (344FF): one is used up, the drunkenness goes up
+		consumeOne(idx);
+		_drunk = (_drunk + 1) & 0xFF;
+		message("\nYou drink it.\n");
 	} else if (isSearchable(type)) {
 		if (!carried)
 			searchHere(idx);

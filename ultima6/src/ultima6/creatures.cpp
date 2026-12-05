@@ -938,7 +938,7 @@ int Creatures::pickTarget(int actor, bool strongest) {
 
 // One action of a creature the turn scheduler has picked (actor_worktype_act, 29BDA): wt_immobile (0xE), wt_wander (0xC, 0x8F) and wt_combat_assault (the rest here, 2DF2E):
 // a target of the other side is fought when it is in reach (the distance table at ds:196C against the weapon's range, 10 moves for a blow) and approached otherwise;
-// with no target the creature wanders, or (worktype 3) passes. APPROX(57): the line-of-fire test (sub_2BB2F) and the side step it causes are left out.
+// with no target the creature wanders, or (worktype 3) passes.
 void Creatures::act(int actor, int px, int py, int pz) {
 	(void)pz;
 	ObjList &a = _world.actors;
