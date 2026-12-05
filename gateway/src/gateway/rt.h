@@ -17,7 +17,11 @@ namespace GW {
 
 enum {
 	kImageSize = 0x110000,           // image of the original program (< 0xD6000); the heap behind it; the emulated stack and a scratch area in the low memory
+#ifdef GW_GAME2
+	kDataSeg = 0xA510,               // paragraph of the default data segment (dseg) of Gateway II
+#else
 	kDataSeg = 0xC7F2,               // paragraph of the default data segment (dseg) of Gateway
+#endif
 	kStackBase = 0x00100             // linear address of the emulated stack segment (0x100..0x80FF; the stack starts at offset 0x7E00)
 };
 static const intptr_t kStackTag = (intptr_t)1 << 40;

@@ -393,6 +393,7 @@ bool emuBridge(uint32_t target, const uint16_t *a, intptr_t *result) {
 	return false;
 }
 
+#ifndef GW_GAME2          // (the logic handler tables of Gateway: hand written because the decompiler failed on them; Gateway II has its own addresses)
 /* sub_12497(entity) (0x12497): the handler index of an entity. The entity table (paragraph in word seg_D107C, 6 bytes per entity from +0xBA) holds a type byte
  * (1..8) and a far pointer to the type's record; the index is a word of that record at a type dependent offset. */
 static uint32_t entityHandlerIndex(uint32_t entity) {
@@ -568,9 +569,12 @@ static intptr_t host_Logics_savedLogicHandler(const intptr_t *a, int) {
 	}
 }
 
+#endif
+
 /** The timer interrupt of the sound driver (seg029:006E, assembler with iret and port writes, so it is not generated): once per tick it counts, and while a track
  *  is playing (word_C8582 bits 0x80 and 0x10) it calls Sound_serviceTick, the sequencer step; the programming of the timer chip (tempo) is skipped. The caller decides
  *  when ticks happen (see nextKey in host_io.cpp: one per keyboard poll). */
+#ifndef GW_GAME2
 void soundTimerTick() {
 	auto rd = [&](uint32_t at) { return (uint16_t)(g_mem[at] | (g_mem[at + 1] << 8)); };
 	auto wr = [&](uint32_t at, uint32_t v) { g_mem[at] = (uint8_t)v; g_mem[at + 1] = (uint8_t)(v >> 8); };
@@ -589,6 +593,10 @@ void soundTimerTick() {
 		wr(0xC859E, rd(0xC85A0));
 	wr(0xC866E, rd(0xC866E) - 1);
 }
+
+#else
+void soundTimerTick() {}
+#endif
 
 uint16_t biosTicks() {
 	static unsigned reads = 0;
@@ -984,7 +992,11 @@ void installHost() {
 	registerHost("indirect@A3E20", host_indirect_A3E20);
 	registerHost("_setjmp", host_setjmp);
 	registerHost("_longjmp", host_longjmp);
+#ifdef GW_GAME2
+	registerHost("thunk_sub_601C8", host_noop_startup);
+#else
 	registerHost("thunk_gatemain_start", host_noop_startup);
+#endif
 	registerHost("_printf", host_printf);
 	registerHost("_sprintf", host_sprintf);
 	registerHost("sprintf", host_sprintf);
@@ -1027,10 +1039,12 @@ void installHost() {
 	registerHost("get_message", host_get_message);
 	installIO();
 	registerHost("TextWindow_add", host_TextWindow_add);
+#ifndef GW_GAME2
 	registerHost("Logic_call", host_Logic_call);
 	registerHost("sub_5FC4A", host_sub_5FC4A);
 	registerHost("Logics_savedLogicHandler", host_Logics_savedLogicHandler);
 	registerHost("sub_12497", host_sub_12497);
+#endif
 }
 
 } // namespace GW

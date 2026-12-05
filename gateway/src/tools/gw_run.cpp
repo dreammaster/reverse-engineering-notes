@@ -18,6 +18,12 @@
 #include "symbols.inc"
 #include "protos.inc"
 
+#ifdef GW_GAME2
+#define GW_START_FN sub_601C8          // the counterpart of gatemain_start (called first by main through a thunk)
+#else
+#define GW_START_FN gatemain_start
+#endif
+
 static bool readAll(const char *path, Common::Bytes &out) {
 	FILE *f = fopen(path, "rb");
 	if (!f)
@@ -126,6 +132,7 @@ int main(int argc, char **argv) {
 	for (int i = 0; a < argc && i < 12; a++, i++)
 		v[i] = (intptr_t)strtol(argv[a], 0, 0);
 	intptr_t r = 0;
+#ifndef GW_GAME2          // (debugging modes that know Gateway's addresses)
 	if (!strcmp(fn, "parse")) {
 		// debugging: run startup, put a command in the input buffer (seg126:0x2E0) and call Parser_parseWord on it a few times
 		const char *args[9] = {"GATEMAIN", "0", "258", "9", "2", "816", "1", "7", "544"};
@@ -248,6 +255,7 @@ int main(int argc, char **argv) {
 		printf("\n");
 		return 0;
 	}
+#endif
 	if (!strcmp(fn, "start") || !strcmp(fn, "run") || !strcmp(fn, "play")) {
 		// argv of gatemain_start (gw.bat: GATEMAIN.EXE 0 258 9 2 816 1 7 544) built at 1081:0
 		const char *args[9] = {"GATEMAIN", "0", "258", "9", "2", "816", "1", "7", "544"};
@@ -258,11 +266,13 @@ int main(int argc, char **argv) {
 			GW::mem16(seg, i * 4 + 2) = (uint16_t)seg;
 			strAt += (uint32_t)strlen(args[i]) + 1;
 		}
-		r = gatemain_start(9, 0, seg);
+		r = GW_START_FN(9, 0, seg);
+#ifndef GW_GAME2
 		if (getenv("GW_LOG")) {      // the game's own transcript (what its SCRIPT command writes): LogFile_open(window 1 = the text window, file name)
 			::memcpy(GW::at(0x10A00), getenv("GW_LOG"), strlen(getenv("GW_LOG")) + 1);
 			sub_285FE(1, 0, 0x10A0);      // window 1 is what the game's own text window (word_CBCF6) turns out to be once main has set it up (not yet at this point)
 		}
+#endif
 		if (!strcmp(fn, "run") || !strcmp(fn, "play")) {
 			for (;;) {
 				try {
