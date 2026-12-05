@@ -134,3 +134,15 @@ EXEC_DIV_NEW = """                if not signed and dx != K(0):
                     st.flags = None
                     return
 """
+
+
+# Operand `es:3AC8h` (a direct address behind a segment override) was not understood by parse_operand.
+DECOMP_DIRECT_OLD = """        return Op("mem", seg=seg, base=[], disp=d, sym=m.group(1), size=size)
+    raise Unsupported("operand " + text)
+"""
+DECOMP_DIRECT_NEW = """        return Op("mem", seg=seg, base=[], disp=d, sym=m.group(1), size=size)
+    m = re.match(r"^[0-9][0-9A-Fa-f]*h?$", s)
+    if m:
+        return Op("mem", seg=seg, base=[], disp=parse_int(s), sym=None, size=size)
+    raise Unsupported("operand " + text)
+"""

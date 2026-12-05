@@ -156,3 +156,17 @@ PCM at 1193182 / divisor Hz and mixes them into the output (`GW_FXTEST=<file.RS>
 track is active (`word_C8582` bit 0x40), so with the AdLib music they are rare; the sample rate and level mapping are inferred from the data, not verified by ear.
 Not done: the Sound Blaster / PC speaker hardware paths themselves (`Stream_selectHandler` stays a stub), the volume/mute keys check, listening tests (the WAV was checked by
 spectrum/level only; the OPL2 envelope/KSL constants are approximations).
+
+## Gateway II groundwork (2026-12-05)
+
+* `gateway2/ida_scripts/symbols.tsv` / `segments.tsv` (from `dump_symbols.py`, run on a copy of homemain.idb in temp so the tracked idb stays untouched) are the inputs of
+  `gen_cpp.py --asm ../../gateway2/homemain.asm --syms ../../gateway2/ida_scripts <out dir>`: 2650 functions, 1296 data symbols; `g++ -fsyntax-only` reports 16
+  errors in a handful of functions (`p` undeclared in 12 places, a `Var` called like a function, `802h_10C4h`-style literals, `arg_0_`) which the exclusion list of
+  `build_gen.sh` would drop.
+* The decompiler wrapper now understands a direct address behind a segment override (`mov al, es:3AC8h`, the older compiler's code): `main` of Gateway II
+  decompiles. Its first call `thunk_sub_601C8(argv, envp)` is the counterpart of `gatemain_start`; the data segment is `A510` (Gateway: `C7F2`) and the image is
+  smaller (ends near 0xB0840).
+* What the host layer still hard-codes for Gateway: `kDataSeg` (rt.h), the overlay data segment table of image.cpp (`kDataSegments`, found by hand per game), the
+  addresses and function names in host.cpp (`sub_14111`, `Logics_getLogicHandlerBit`, `word_CBB0E`, the sound timer words ...) and gw_run.cpp (`gatemain_start`,
+  `Parser_parseWord`, `seg_D125C`). Compiling host.cpp / gw_run.cpp against the Gateway II output gives 8 + 9 errors, all of that kind: the next step is to move these
+  constants into a per-game header chosen by a define.

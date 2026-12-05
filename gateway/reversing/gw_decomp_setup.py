@@ -44,8 +44,10 @@ def _load_patched(name, replacements, append=""):
 
 _argv = sys.argv
 sys.argv = [sys.argv[0]]
-import lift_handlers
 import gw_patches
+# a direct address with a segment override (`mov al, es:3AC8h`, the older compiler of Gateway II) is a memory operand without symbol or registers
+decomp = _load_patched("decomp", [(gw_patches.DECOMP_DIRECT_OLD, gw_patches.DECOMP_DIRECT_NEW)])
+import lift_handlers
 decomp_exec = _load_patched("decomp_exec", [(gw_patches.EXEC_REPMOV_OLD, gw_patches.EXEC_REPMOV_NEW), (gw_patches.EXEC_DIV_OLD, gw_patches.EXEC_DIV_NEW)])
 
 # dead store elimination matched stack variables by name only (see gw_patches.py)
