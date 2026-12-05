@@ -20,6 +20,8 @@ struct Cpu {
 extern Cpu g_cpu;
 
 /** runs the function at cs:ip with cdecl style arguments (one word each) and returns ax (dx:ax when dwordRet) */
+/** a call of the interpreted code to a C library helper that works on registers (__aFlshl: dx:ax <<= cl); true = done */
+bool emuRegisterHelper(uint32_t target, uint16_t &ax, uint16_t &dx, uint16_t cx);
 intptr_t emuCall(uint16_t entryCs, uint16_t entryIp, bool farCall, bool dwordRet, const intptr_t *args, int nargs);
 
 /** a call of the interpreted code to `target` (linear): true when it was done by C++ (a generated or host function; the result goes to result), false to interpret it */

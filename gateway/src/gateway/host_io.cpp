@@ -2,7 +2,11 @@
  * Pointer arguments of the generated code arrive either as one merged far pointer (segment << 16 | offset) or as two words (offset, segment): see ArgCursor.
  */
 #include "gateway/cpu86.h"
+#include <algorithm>
 #include <cctype>
+#include <cstring>
+#include <dirent.h>
+#include <sys/stat.h>
 #include <cstdio>
 #include <cstdlib>
 #include <ctime>
@@ -72,7 +76,7 @@ static intptr_t io_fopen(const intptr_t *a, int n) {
 	f.name = name;
 	f.writing = mode.find('w') != std::string::npos || mode.find('a') != std::string::npos;
 	if (!f.writing) {
-		if (!g_files.load(name, f.data))
+		if (!g_files.load(name, f.data) && !g_files.loadSaved(name, f.data))      // (saved games are created after the folder was scanned)
 			return 0;
 	}
 	return addFile(f);
@@ -227,9 +231,167 @@ static intptr_t io_open_file(const intptr_t *a, int n) {
 	intptr_t h = io_open(b, 3);
 	return h < 0 ? 0 : h;
 }
-/** __dos_findfirst(name, attributes, dta): "no such file" (the only use asks whether a leftover swap file exists) */
-static intptr_t io_findfirst(const intptr_t *, int) {
-	return 2;
+/** __dos_findfirst(name, attributes, dta) / __dos_findnext(dta): the files of the game folder that match the pattern (the folder of the pattern is ignored), one find_t
+ * per call: 21 reserved bytes, attribute (byte), time, date (words), size (dword), name (13 bytes). 0 = found, 2 = no (more) files. */
+static std::vector<std::string> g_found;
+static size_t g_foundPos = 0;
+static bool wildcardMatch(const char *pat, const char *name) {
+	for (; *pat; pat++, name++) {
+		if (*pat == '*') {
+			while (pat[1] == '*')
+				pat++;
+			for (const char *n = name;; n++) {
+				if (wildcardMatch(pat + 1, n))
+					return true;
+				if (!*n)
+					return false;
+			}
+		}
+		if (!*name || (*pat != '?' && toupper((unsigned char)*pat) != toupper((unsigned char)*name)))
+			return false;
+	}
+	return *name == 0;
+}
+static intptr_t findFill(uint8_t *dta) {
+	if (g_foundPos >= g_found.size())
+		return 2;
+	const std::string &name = g_found[g_foundPos++];
+	::memset(dta, 0, 43);
+	struct stat st;
+	uint32_t size = 0;
+	uint16_t dosTime = 0, dosDate = 0x21;
+	if (stat((g_gameFolder + "/" + name).c_str(), &st) == 0) {
+		size = (uint32_t)st.st_size;
+		time_t t = st.st_mtime;
+		if (struct tm *tm = localtime(&t)) {
+			dosTime = (uint16_t)((tm->tm_hour << 11) | (tm->tm_min << 5) | (tm->tm_sec / 2));
+			dosDate = (uint16_t)(((tm->tm_year - 80) << 9) | ((tm->tm_mon + 1) << 5) | tm->tm_mday);
+		}
+	}
+	dta[21] = 0;
+	::memcpy(dta + 22, &dosTime, 2);
+	::memcpy(dta + 24, &dosDate, 2);
+	::memcpy(dta + 26, &size, 4);
+	for (size_t i = 0; i < 12 && i < name.size(); i++)
+		dta[30 + i] = (uint8_t)toupper((unsigned char)name[i]);
+	return 0;
+}
+/** __makepath(buffer, drive, dir, fname, ext): drive + ':' , dir (with a trailing separator), fname, ext (with a leading '.') */
+static intptr_t io_makepath(const intptr_t *a, int n) {
+	ArgCursor c(a, n);
+	uint8_t *buf = resolve(c.ptr());
+	uint8_t *drive = resolve(c.ptr());
+	uint8_t *dir = resolve(c.ptr());
+	uint8_t *fname = resolve(c.ptr());
+	uint8_t *ext = resolve(c.ptr());
+	std::string out;
+	if (drive && drive[0]) {
+		out += (char)drive[0];
+		out += ':';
+	}
+	if (dir && dir[0]) {
+		out += (const char *)dir;
+		char last = out[out.size() - 1];
+		if (last != '\\' && last != '/')
+			out += '\\';
+	}
+	if (fname)
+		out += (const char *)fname;
+	if (ext && ext[0]) {
+		if (ext[0] != '.')
+			out += '.';
+		out += (const char *)ext;
+	}
+	::memcpy(buf, out.c_str(), out.size() + 1);
+	return 0;
+}
+/** __splitpath(path, drive, dir, fname, ext): the parts of a DOS path (any destination may be null): "C:", directory with its trailing separator, up to 8 characters of name, extension with its dot */
+static intptr_t io_splitpath(const intptr_t *a, int n) {
+	ArgCursor c(a, n);
+	uint8_t *src = resolve(c.ptr());
+	uint8_t *drive = resolve(c.ptr());
+	uint8_t *dir = resolve(c.ptr());
+	uint8_t *fname = resolve(c.ptr());
+	uint8_t *ext = resolve(c.ptr());
+	std::string path = (const char *)src;
+	std::string d, dr, f, e;
+	if (path.size() >= 2 && path[1] == ':') {
+		dr = path.substr(0, 2);
+		path.erase(0, 2);
+	}
+	size_t slash = path.find_last_of("\\/");
+	size_t start = slash == std::string::npos ? 0 : slash + 1;
+	d = path.substr(0, start);
+	std::string name = path.substr(start);
+	size_t dot = name.find_last_of('.');
+	if (dot == std::string::npos) {
+		f = name;
+	} else {
+		f = name.substr(0, dot);
+		e = name.substr(dot);
+	}
+	if (getenv("GW_FINDDBG"))
+		fprintf(stderr, "[splitpath] '%s' -> drive '%s' dir '%s' name '%s' ext '%s'\n", (const char *)src, dr.c_str(), d.c_str(), f.c_str(), e.c_str());
+	if (drive)
+		::memcpy(drive, dr.c_str(), dr.size() + 1);
+	if (dir)
+		::memcpy(dir, d.substr(0, 0x81).c_str(), std::min<size_t>(d.size(), 0x81) + 1);
+	if (fname)
+		::memcpy(fname, f.substr(0, 8).c_str(), std::min<size_t>(f.size(), 8) + 1);
+	if (ext)
+		::memcpy(ext, e.substr(0, 4).c_str(), std::min<size_t>(e.size(), 4) + 1);
+	return 0;
+}
+/** remove(name): deletes the file of the game folder (any letter case); 0 = done, -1 = no such file */
+static intptr_t io_remove(const intptr_t *a, int n) {
+	ArgCursor c(a, n);
+	std::string name = cstr(c.ptr());
+	size_t cut = name.find_last_of("\\/:");
+	if (cut != std::string::npos)
+		name = name.substr(cut + 1);
+	intptr_t result = -1;
+	if (DIR *d = opendir(g_gameFolder.empty() ? "." : g_gameFolder.c_str())) {
+		while (struct dirent *e = readdir(d))
+			if (e->d_name[0] != '.' && wildcardMatch(name.c_str(), e->d_name)) {
+				if (::remove((g_gameFolder + "/" + e->d_name).c_str()) == 0)
+					result = 0;
+				break;
+			}
+		closedir(d);
+	}
+	if (getenv("GW_FILEDBG"))
+		fprintf(stderr, "[remove] %s -> %d\n", name.c_str(), (int)result);
+	return result;
+}
+static intptr_t io_findfirst(const intptr_t *a, int n) {
+	ArgCursor c(a, n);
+	if (getenv("GW_FINDDBG"))
+		for (int k = 0; k < n && k < 6; k++)
+			fprintf(stderr, "[findfirst arg %d] %llx\n", k, (long long)a[k]);
+	std::string pattern = (const char *)resolve(c.ptr());
+	c.word();          // attributes
+	uint8_t *dta = resolve(c.ptr());
+	if (getenv("GW_FINDDBG"))
+		fprintf(stderr, "[findfirst] raw pattern '%s'\n", pattern.c_str());
+	size_t cut = pattern.find_last_of("\\/:");
+	if (cut != std::string::npos)
+		pattern = pattern.substr(cut + 1);
+	g_found.clear();
+	g_foundPos = 0;
+	if (DIR *d = opendir(g_gameFolder.empty() ? "." : g_gameFolder.c_str())) {
+		while (struct dirent *e = readdir(d))
+			if (e->d_name[0] != '.' && strlen(e->d_name) <= 12 && wildcardMatch(pattern.c_str(), e->d_name))
+				g_found.push_back(e->d_name);
+		closedir(d);
+	}
+	std::sort(g_found.begin(), g_found.end());
+	if (getenv("GW_FINDDBG"))
+		fprintf(stderr, "[findfirst] pattern '%s' folder '%s': %u files, dta at %p\n", pattern.c_str(), g_gameFolder.c_str(), (unsigned)g_found.size(), (void *)(dta - g_mem));
+	return findFill(dta);
+}
+static intptr_t io_findnext(const intptr_t *a, int n) {
+	ArgCursor c(a, n);
+	return findFill(resolve(c.ptr()));
 }
 static intptr_t io_close(const intptr_t *a, int) {
 	OpenFile *f = fdOf(a[0]);
@@ -938,7 +1100,12 @@ void installIO() {
 	registerHost("sub_21AE8", io_file_close);
 	registerHost("sub_21B54", io_file_tell);
 	registerHost("open_file", io_open_file);
+	registerHost("__makepath", io_makepath);
+	registerHost("__splitpath", io_splitpath);
+	registerHost("_remove", io_remove);
+	registerHost("remove", io_remove);
 	registerHost("__dos_findfirst", io_findfirst);
+	registerHost("__dos_findnext", io_findnext);
 	registerHost("Opl2_writeRegister", io_opl2_write);
 	registerHost("Midi_sendByte", io_midi_byte);
 	registerHost("sub_1CD72", io_opl2_detect);

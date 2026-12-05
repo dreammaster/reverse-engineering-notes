@@ -44,6 +44,7 @@ bool loadImage(const Common::Bytes &d) {
 	// The data of an overlay (class UNK in the disassembly) is the segment that follows the code segment of the functions using the word (confirmed by the tables found
 	// at 0xB0464 (D1876), 0xB13B0 (D187C) and 0x6DA00 (D1322)); a segment before them is used when the next one is code. The tables are in the order of the words.
 	static const struct { uint32_t at; uint16 paragraph; } kDataSegments[] = {
+	{0xD124E, 0x641B},      // prompt_for_filename: the result record (47 bytes at 0x254) is copied to seg144 and returned as a pointer into it (seg144 = 0x641B)
 	{0xD116A, 0x5E6F},      // Scene_draw: the button layout table (positions of the buttons of the main screen, seg130)
 	{0xD11A4, 0x5E97},      // sub_5E4AA: records of (id, dword) at +0x9B0 (seg131)
 	{0xD11AE, 0x5E6F},

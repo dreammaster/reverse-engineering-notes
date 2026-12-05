@@ -301,7 +301,7 @@ def convert(fname, text):
             asz = locs.get(a, (2, None, None))[0]
             argpre.append(TAB + "Loc<%s> %s(bp + %d);" % ("uint8_t" if asz == 1 else "uint16_t", a, off))      # byte arguments (arg_1 = high byte of the word at bp+6) at their own address
             if hi:
-                argpre.append(TAB + "Loc<uint16_t> %s_hi(bp + %d);" % (a, 8 + 2 * idx))
+                argpre.append(TAB + "Loc<uint16_t> %s_hi(bp + %d);" % (a, off + 2))      # (not from the clamped parameter index: the arguments beyond the 20 words live only in the stack frame)
         else:
             if locs.get(a, (2, None, None))[0] == 1 and (off - 6) % 2 == 1:
                 pre.append(TAB + "HiByteRef %s(p%d); (void)%s;" % (a, idx, a))      # the high byte of the word argument before it (`or byte ptr [bp+7], 80h`)

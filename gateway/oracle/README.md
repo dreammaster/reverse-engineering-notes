@@ -41,6 +41,10 @@ ignored. `{WAIT n}` on its own line = skip n idle polls before the next key.
 VGA in 16 bit colour, so colours are reduced to 5-6-5 bits (`src/tools/shotcmp.py cmp` does that on both sides before comparing). Place `{WAIT n}` (idle polls, tens of
 thousands for a second or more of real time) before a `{SHOT}`. `src/tools/shotcmp.py` also converts (`png`) and magnifies (`crop`) screenshots.
 
+`oracle/run_shots.sh <keys> [build] [--oracle]` runs the walk on the port (and the original) and compares every shot. The game folder's save files (`GATE*.SAV`) matter: with
+any save present the game starts with the dialog "Do you want to RESTORE?" (a space answers No) before the title screen. `run_shots.sh` therefore hides the saves unless the key
+script has the line `# NEEDS SAVES`, and puts the original files back after each run (the walks save games themselves). `shots/sav2.keys` walks the save and restore dialogs.
+
 ## Findings
 
 * The game waits for keys by polling INT 16h AH=1 (`Events_isKeyPending`) and

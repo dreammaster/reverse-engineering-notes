@@ -1,0 +1,49 @@
+# graphics layout: the save and restore dialogs (a screenshot at every point where the game waits for a key)
+# NEEDS SAVES
+# with saves the game starts with the dialog "Do you want to RESTORE?" (a space answers No), then the title screen (a key or a delay)
+{WAIT 5000}
+{SHOT}{NOENTER}
+{WAIT 3000}
+{SPACE}{NOENTER}
+{WAIT 3000}
+{SHOT}{NOENTER}
+{WAIT 3000}
+{SPACE}{NOENTER}
+{WAIT 20000}
+{SHOT}{NOENTER}
+{WAIT 8000}
+{SPACE}{NOENTER}
+{WAIT 20000}
+{SHOT}{NOENTER}
+{WAIT 8000}
+save
+{WAIT 20000}
+{SHOT}{NOENTER}
+{WAIT 8000}
+7
+{WAIT 20000}
+{SHOT}{NOENTER}
+{WAIT 8000}
+{SPACE}{NOENTER}
+{WAIT 20000}
+{SHOT}{NOENTER}
+{WAIT 8000}
+take all
+{WAIT 20000}
+{SHOT}{NOENTER}
+{WAIT 8000}
+restore
+{WAIT 20000}
+{SHOT}{NOENTER}
+{WAIT 8000}
+7
+{WAIT 20000}
+{SHOT}{NOENTER}
+{WAIT 8000}
+{SPACE}{NOENTER}
+{WAIT 20000}
+{SHOT}{NOENTER}
+{WAIT 8000}
+inventory
+{WAIT 20000}
+{SHOT}{NOENTER}

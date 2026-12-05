@@ -23,6 +23,7 @@ enum {
 static const intptr_t kStackTag = (intptr_t)1 << 40;
 
 extern uint8_t g_mem[kImageSize];
+extern uint32_t g_bridgeArgs;     // linear address of the live arguments of a call from the interpreted code (0 = none): the callee's frame then lies directly below them
 extern uint32_t g_sp;                // emulated stack pointer (offset in the stack segment)
 
 inline uint8_t *at(uint32_t linear) { return &g_mem[linear]; }
@@ -91,6 +92,13 @@ struct Frame {
 	uint32_t saved, bp;
 	/** `bytes` of locals below bp; `above` bytes (return address + arguments) above it */
 	explicit Frame(uint32_t bytes, uint32_t above = 0) : saved(g_sp) {
+		if (g_bridgeArgs) {          // called from the interpreted code: the arguments (any number of words, by value structures too) are where the caller pushed them
+			bp = g_bridgeArgs - 6;
+			g_bridgeArgs = 0;
+			g_sp = (bp - kStackBase) - bytes;
+			memset(&g_mem[bp - bytes], 0, bytes);
+			return;
+		}
 		g_sp -= bytes + above;
 		bp = kStackBase + g_sp + bytes;      // locals are at negative offsets from bp, like in the original
 		memset(&g_mem[bp - bytes], 0, bytes + above);

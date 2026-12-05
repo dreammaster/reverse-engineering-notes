@@ -295,6 +295,8 @@ uint32_t shiftOp(int op, uint32_t v, int count, int bits) {
 }
 
 /* ---------------------------------------------------------------- calls */
+bool g_siIsStack = false;          // the last `lea si, [bp+x]` (cleared by the next string operation)
+uint16_t g_stackSi = 0;
 bool g_halt = false;
 unsigned long g_steps = 0;
 int g_fault = 0;
@@ -311,11 +313,19 @@ bool tryBridge(uint32_t target, bool farCall, uint16_t retIp, bool csPushed = fa
 	const uint16_t skip = csPushed ? 2 : 0;          // `push cs / call near` into a far procedure: the code segment word on top of the stack belongs to the call, not to the arguments
 	for (int i = 0; i < 20; i++)
 		args[i] = rw(c.ss, (uint16_t)(c.sp + skip + 2 * i));
+	if (emuRegisterHelper(target, c.ax, c.dx, c.cx)) {          // the compiler's helpers that take their operands in registers
+		if (csPushed)
+			c.sp = (uint16_t)(c.sp + 2);
+		return true;
+	}
 	intptr_t result = 0;
 	g_sp = c.sp;          // frames of the generated code go below the live stack of the interpreted code
+	g_bridgeArgs = kStackBase + (uint32_t)c.sp + skip;
 	(void)farCall;
 	(void)retIp;
-	if (!emuBridge(target, args, &result))
+	bool bridged = emuBridge(target, args, &result);
+	g_bridgeArgs = 0;
+	if (!bridged)
 		return false;
 	c.ax = (uint16_t)result;
 	if (result > 0xFFFF || result < -0x8000)          // a dword result (dx:ax); a word result leaves dx alone
@@ -356,6 +366,9 @@ void softInt(int n) {
 void stringOp(uint8_t op, int rep, int bits) {
 	int step = (bits == 8 ? 1 : 2) * (c.df ? -1 : 1);
 	int srcSeg = g_segOverride >= 0 ? g_segOverride : 3;
+	if (g_segOverride < 0 && g_siIsStack && c.si == g_stackSi)          // movs from a stack variable whose address came from `lea si, [bp+x]`
+		srcSeg = 2;
+	g_siIsStack = false;
 	for (;;) {
 		if (rep && c.cx == 0)
 			return;
@@ -654,6 +667,11 @@ void step() {
 		uint8_t modrm = fetch8();
 		Operand o = decodeModRM(modrm);
 		*kRegs[(modrm >> 3) & 7] = o.off;
+		if (((modrm >> 3) & 7) == 6) {          // lea si, [bp + ...]: the address of a stack variable, which the original reached through DS too (DS = SS there)
+			uint8_t rm = modrm & 7;
+			g_siIsStack = (modrm >> 6) != 3 && (rm == 2 || rm == 3 || (rm == 6 && (modrm >> 6) != 0));
+			g_stackSi = c.si;
+		}
 		return;
 	}
 	case 0x8E: {

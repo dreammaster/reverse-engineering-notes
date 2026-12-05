@@ -20,6 +20,7 @@ uint8_t g_mem[kImageSize];
 static const uint32_t kHeapStart = 0xD8000, kHeapEnd = 0x10FFE0;
 static uint32_t g_heapNext = kHeapStart;
 uint32_t g_sp = 0x8000;
+uint32_t g_bridgeArgs = 0;
 
 static std::map<std::string, HostFn> &registry() {
 	static std::map<std::string, HostFn> r;
@@ -38,6 +39,7 @@ const std::set<std::string> &hostMissing() {
 	return missing();
 }
 static std::string g_out;
+static int g_noOut = 0;           // > 0 while the original's save/restore dialog (a window of its own, not the story) runs
 void hostReport() {
 	flushOpenFiles();
 	if (getenv("GW_HWDBG"))
@@ -186,6 +188,8 @@ static bool emuAllowed(const char *name) {
 	const EmuFn *f = emuFindName(name);
 	if (!f)
 		return false;
+	if (!strcmp(name, "prompt_for_filename") && hwVideoMode() == 0x12)      // the save/restore dialog of the graphics layout is the original's (the host's line prompt is for the text layout)
+		return true;
 	if (registry().count(name))           // a host implementation wins
 		return false;
 	if (emuForced(name))
@@ -256,7 +260,12 @@ intptr_t hostCall(const char *name, const intptr_t *args, int nargs) {
 					fprintf(stderr, " %02X", g_mem[da + i]);
 				fprintf(stderr, "%c", 10);
 			}
+			const bool dialog = !strcmp(name, "prompt_for_filename");
+			if (dialog)
+				g_noOut++, g_noLog++;
 			intptr_t r = emuCall(ef->seg, (uint16_t)(ef->ea - ((uint32_t)ef->seg << 4)), ef->farProc, ef->dwordRet, args, nargs > 20 ? 20 : nargs);
+			if (dialog)
+				g_noOut--, g_noLog--;
 			if (!strcmp(name, "PictureDecoder_load2") && getenv("GW_DUMPPIC")) {       // debugging: the destination of the decoder (dword_D22C6 at its end) is dumped
 				static int n = 0;
 				uint32_t d = *(uint32_t *)&g_mem[0xD22C6];
@@ -338,6 +347,18 @@ unsigned emuPopBytes(uint32_t ea) {
 }
 
 /** a call from interpreted code: generated functions and host functions are called as C++, everything else is interpreted */
+bool emuRegisterHelper(uint32_t target, uint16_t &ax, uint16_t &dx, uint16_t cx) {
+	const EmuFn *f = emuFind(target);
+	if (!f || strcmp(f->name, "__aFlshl"))
+		return false;
+	uint32_t x = ((uint32_t)dx << 16) | ax;
+	unsigned n = cx & 0xFF;
+	x = n >= 32 ? 0 : x << n;
+	ax = (uint16_t)x;
+	dx = (uint16_t)(x >> 16);
+	return true;
+}
+
 bool emuBridge(uint32_t target, const uint16_t *a, intptr_t *result) {
 	intptr_t w[20];
 	for (int i = 0; i < 20; i++)
@@ -357,6 +378,7 @@ bool emuBridge(uint32_t target, const uint16_t *a, intptr_t *result) {
 		if (it != registry().end()) {
 			if (g_trace)
 				fprintf(stderr, "[emu->host] %s\n", f->name);
+			g_bridgeArgs = 0;          // (a host function that calls generated code must not hand them the live arguments)
 			*result = it->second(w, 20);
 			return true;
 		}
@@ -653,7 +675,7 @@ static std::string formatText(const std::string &fmt, ArgCursor &c) {
 static intptr_t host_TextWindow_add(const intptr_t *a, int n) {
 	ArgCursor c(a, n);
 	std::string fmt = textOf(c.ptr());
-	g_out += formatText(fmt, c);
+	if (!g_noOut) g_out += formatText(fmt, c);
 	return 0;
 }
 
@@ -875,12 +897,27 @@ static intptr_t host_sprintf(const intptr_t *a, int n) {
 	return (intptr_t)t.size();
 }
 
+/** vsprintf(buffer, format, arglist): the arguments are the words behind the far pointer `arglist` (the caller's frame: `&arg` of a variadic function) */
+static intptr_t host_vsprintf(const intptr_t *a, int n) {
+	ArgCursor c(a, n);
+	intptr_t dst = c.ptr();
+	std::string fmt = textOf(c.ptr());
+	const uint8_t *va = resolve(c.ptr());
+	intptr_t words[24];
+	for (int i = 0; i < 24; i++)
+		words[i] = (intptr_t)(uint16_t)(va[2 * i] | (va[2 * i + 1] << 8));
+	ArgCursor vc(words, 24);
+	std::string t = formatText(fmt, vc);
+	::memcpy(resolve(dst), t.c_str(), t.size() + 1);
+	return (intptr_t)t.size();
+}
+
 /** printf(format, args...): the format is a far pointer; formatted like TextWindow_add into the output */
 static intptr_t host_printf(const intptr_t *a, int n) {
 	ArgCursor c(a, n);
 	std::string fmt = textOf(c.ptr());
 	std::string t = formatText(fmt, c);
-	g_out += t;
+	if (!g_noOut) g_out += t;
 	if (g_trace)
 		fprintf(stderr, "[printf] %s", t.c_str());
 	return 0;
@@ -908,13 +945,13 @@ static intptr_t host_noop_startup(const intptr_t *, int) {
 
 /** TextWindow_addChar(c) / TextWindow_addDirect(text far, window): the window's own formatting (word wrap, MORE prompts, fonts) is not reproduced; the text goes to the output */
 static intptr_t host_TextWindow_addChar(const intptr_t *a, int) {
-	g_out += (char)(a[0] & 0xFF);
+	if (!g_noOut) g_out += (char)(a[0] & 0xFF);
 	return 0;
 }
 static intptr_t host_TextWindow_addDirect(const intptr_t *a, int n) {
 	ArgCursor c(a, n);
 	c.word();                       // the window number comes first (cdecl: the last pushed argument is the first parameter)
-	g_out += textOf(c.ptr());
+	if (!g_noOut) g_out += textOf(c.ptr());
 	return 0;
 }
 
@@ -944,6 +981,7 @@ void installHost() {
 	registerHost("_printf", host_printf);
 	registerHost("_sprintf", host_sprintf);
 	registerHost("sprintf", host_sprintf);
+	registerHost("_vsprintf", host_vsprintf);
 	registerHost("printf", host_printf);
 	registerHost("get_max_memory", host_get_max_memory);
 	registerHost("init_memory", host_return_zero);
