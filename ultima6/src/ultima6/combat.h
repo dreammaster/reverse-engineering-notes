@@ -73,6 +73,7 @@ public:
 
 	/** byte_404B9 (the storm cloak is worn): no spell charge or spellbook is used in a fight. Set by the game. */
 	const bool *noMagic = nullptr;
+	const int *timeStop = nullptr; // minutes of Time Stop left (byte_404BA)
 	/**
 	 * sub_2DC33 (Ultima VI): the weapon `attacker` fights `target` with, as an object index (-1 for its bare hands): of the things in its hands a spell charge (0x150) or spellbook (0x39) is
 	 * chosen one time in four (when magic works and a number from 0 to its spell is below 16), else the one that does most damage (over none) among those that reach as far as the target is.

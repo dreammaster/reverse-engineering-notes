@@ -114,6 +114,9 @@ public:
 	int chooseWeaponForTest(int actor, int target) {
 		return _combat.chooseWeapon(actor, target);
 	}
+	void setTimeStopForTest(int minutes) {
+		_timeStop = minutes;
+	}
 	void setNoMagicForTest(bool on) {
 		_noMagic = on;
 	}

@@ -1228,7 +1228,6 @@ void Creatures::assault(int actor, int px, int py) {
 // target (the longer way: west, east, north or south; a ship turns about its own way; the kinds 0x170-0x174 take the next pose of their frame); a shot (a missile) is stopped, silently, by the one
 // next to the shooter that struck it (sub_2BA3E); a spell charge (0x150) or spellbook (0x39) casts its spell on the target (a wisp's 0x81 teleports it near the party), a spellbook costing
 // its circle (from its spell number) in magic points and a level at least that; else the blow is the weapon's (attackWith).
-// APPROX(18): the interfering test does not know of Time Stop
 void Creatures::performAttack(int actor, int target, int weaponObj) {
 	if (_world.game != GameId::Ultima6) {
 		_combat.attack(actor, target);
@@ -1264,7 +1263,7 @@ void Creatures::performAttack(int actor, int target, int weaponObj) {
 		World::Obj &o = _world.objects[ka];
 		o.frame = (uint8_t)((o.frame & 0x0C) + 2);
 	}
-	if (type != 0x28 && type != 0x2F && _combat.isMissile(actor, target, type) && _combat.interferer(actor, false) >= 0)
+	if (type != 0x28 && type != 0x2F && _combat.isMissile(actor, target, type) && _combat.interferer(actor, _combat.timeStop && *_combat.timeStop > 0) >= 0)
 		return;
 	if (weaponObj >= 0 && (type == 0x150 || type == 0x39)) {
 		int quality = _world.objects[weaponObj].quality;

@@ -5,6 +5,7 @@
 
 #include <cstdio>
 #include <cstdlib>
+#include <string>
 
 using namespace Ultima6;
 using ::Ultima6::Ultima6::Game;
@@ -104,6 +105,21 @@ int main() {
 		for (int i = 0; i < 60 && w.actors.hp[1] == hp; ++i)
 			g.performAttackForTest(c, 1, charge);
 		CHECK(w.actors.hp[1] < hp);
+		// a shot from next to the one who struck the shooter is stopped (find_interferer), unless time is stopped and that one is not immune to it
+		w.moveObject(w.actorObject(c), lx + 1, ly, 0);
+		w.actors.unknown18f1[c] = 1;
+		w.actors.hp[1] = 200;
+		hp = w.actors.hp[1];
+		for (int i = 0; i < 40; ++i)
+			g.performAttackForTest(c, 1, bow);
+		CHECK(w.actors.hp[1] == hp);
+		give(w, c, 0x37, 0, 60, false);
+		w.actors.status[1] &= 0x7F; // (not immune to the stopped time)
+		g.setTimeStopForTest(5);
+		for (int i = 0; i < 40; ++i)
+			g.performAttackForTest(c, 1, bow);
+		CHECK(w.actors.hp[1] < hp);
+		g.setTimeStopForTest(0);
 	}
 	if (failures == 0)
 		std::printf("ok\n");
