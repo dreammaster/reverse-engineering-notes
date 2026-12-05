@@ -146,6 +146,11 @@ MANUAL_FIXES = {
     # open_file returns the handle in ax; the decompiler also used dx (unchanged name pointer) and repeated the call inside the expression (opened the file twice)
     "open_file2": [(r"return TextRef_fromWords\(var_52, hi\(open_file\([^;]*\)\)\);", "return var_52;", 2)],
     "Parser_proc6": [(r"(goto L48;\s*\} else \{\s*)break;", r"\g<1>return 0;")],
+    # `mov ax, <id> / mov dx, 0F000h / jmp <epilogue>`: a handler that returns a message id (a far pointer with the segment 0F000h in dx:ax); the decompiler returned ax only
+    "sub_79D17": [(r"return 0x4842;", "return TextRef_fromWords(0x4842, 0xF000);")],
+    "sub_7BC9A": [(r"return 0x4C3F;", "return TextRef_fromWords(0x4C3F, 0xF000);"), (r"return 0x4C40;", "return TextRef_fromWords(0x4C40, 0xF000);")],
+    "sub_A1DE7": [(r"return 0x40BB;", "return TextRef_fromWords(0x40BB, 0xF000);")],
+    "sub_B287C": [(r"return 0x183C;", "return TextRef_fromWords(0x183C, 0xF000);")],
     # The oracle runs in the graphics layout, where the cutscene screens (sub_7179E: the tech's monologue ...) print into a window other than the text window
     # that the transcript follows; the port has the text layout only (one window, so the ids coincide): the cutscene text stays out of the transcript.
     # `mov al, byte ptr [bp+arg_0]; sub ah, ah`: the video mode is the low byte of the argument (the high byte holds flags)

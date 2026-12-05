@@ -75,11 +75,53 @@ w
 w
 look
 dive
+e
+e
+e
+tie beast with vine
 look
+w
+w
+n
+w
+w
+s
 e
-e
+throw shard into water
 e
 look
+turn knob
+pull lever
+press button
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
 wait
-wait
 look
+d
+look
+sw
+look
+u
+sit
+@orbit
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+@return
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+look
+i
+save
+5

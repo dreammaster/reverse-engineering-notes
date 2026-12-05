@@ -1,0 +1,39 @@
+# SPACES 2
+# NEEDS SAVES (newest slot: after World 3)
+restore
+{ENTER}{NOENTER}
+look
+s
+u
+sit
+@dial 7518
+@go
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+wait
+look
+open hatch
+d
+look
+s
+n
+w
+take pickaxe
+e
+ne
+look at pile of rocks
+nw
+shake hands with Becker
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+wait
+look
