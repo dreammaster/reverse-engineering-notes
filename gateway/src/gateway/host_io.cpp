@@ -1118,6 +1118,11 @@ void installIO() {
 	registerHost("sub_21AE8", io_file_close);
 	registerHost("sub_21B54", io_file_tell);
 	registerHost("open_file", io_open_file);
+#ifdef GW_GAME2          // the same routines under the names of Gateway II's disassembly (the runtime functions are not named there)
+	registerHost("sub_206E4", io_file_close);
+	registerHost("sub_20750", io_file_tell);
+	registerHost("sub_1AD98", io_bios_keybrd);
+#endif
 	registerHost("__makepath", io_makepath);
 	registerHost("__splitpath", io_splitpath);
 	registerHost("_remove", io_remove);

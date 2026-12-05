@@ -29,6 +29,8 @@ static const intptr_t kStackTag = (intptr_t)1 << 40;
 extern uint8_t g_mem[kImageSize];
 extern uint32_t g_bridgeArgs;     // linear address of the live arguments of a call from the interpreted code (0 = none): the callee's frame then lies directly below them
 extern uint32_t g_sp;                // emulated stack pointer (offset in the stack segment)
+/** called by every backward jump of generated code: lets the host run the timer interrupt of the sound driver now and then (a loop that waits for it calls no host function) */
+void loopTick();
 
 inline uint8_t *at(uint32_t linear) { return &g_mem[linear]; }
 

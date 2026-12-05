@@ -149,6 +149,9 @@ void traceEnter(const char *name, intptr_t a0, intptr_t a1) {
 static const EmuFn kEmuTable[] = {
 #include "emutable.inc"
 	{0, 0, 0, false, false}};
+const EmuFn *emuTable() {
+	return kEmuTable;
+}
 const EmuFn *emuFind(uint32_t ea) {
 	static std::map<uint32_t, const EmuFn *> index;
 	if (index.empty())
@@ -173,7 +176,16 @@ const EmuFn *emuFindName(const char *name) {
 }
 /** the graphics library (0x2A4E0..0x2D0FF) is hand written assembly with register conventions (results in the carry flag, es:di ...) and its routines share their
  *  frame with callees: interpreted code interprets it even where the decompiler produced a function */
-static bool emuForcedAt(uint32_t ea) {
+#ifdef GW_GAME2
+/** Gateway II: the picture decoder and its helpers, the file layer and the graphics library (0x25610..0x2F800), the C runtime (0x18372..0x1C000: printf, malloc ...) */
+static bool emuRangeG2(uint32_t ea) {
+	return (ea >= 0x18372 && ea < 0x1C080) || (ea >= 0x1F8E1 && ea < 0x20500) || (ea >= 0x208EB && ea < 0x2F800);
+}
+#endif
+bool emuForcedAt(uint32_t ea) {
+#ifdef GW_GAME2
+	return (ea >= 0x1F8E1 && ea < 0x20500) || (ea >= 0x25610 && ea < 0x2F800);
+#endif
 	if (soundEnabled() && ((ea >= 0x1CAF6 && ea < 0x1CC00) || (ea >= 0x1CD72 && ea < 0x1D500)))      // the AdLib driver's register level code
 		return true;
 	return ea == 0x170F6 || (ea >= 0x21352 && ea < 0x21900) /* the picture decoder */ || (ea >= 0x2A4E0 && ea < 0x2D100);
@@ -203,13 +215,29 @@ static bool emuAllowed(const char *name) {
 	if (!strcmp(name, "Commset_show"))           // the modal CommNet screen (mouse cursor, menus): drawn by the interpreted graphics library
 		return true;
 	uint32_t ea = f->ea;
+#ifdef GW_GAME2
+	return emuRangeG2(ea);
+#endif
 	return ea == 0x170F6 || (ea >= 0x21352 && ea < 0x21900) || (ea >= 0x22600 && ea < 0x23500) || (ea >= 0x2A4E0 && ea < 0x2D100);
 }
 
 static unsigned long g_calls = 0;
+void loopTick() {
+	static unsigned long n = 0;
+	if (soundEnabled() && (++n & 0xFFF) == 0)
+		soundPoll(true);
+}
+static const char *g_lastCall = "";
+unsigned long hostCallCount() {
+	return g_calls;
+}
+const char *hostLastCall() {
+	return g_lastCall;
+}
 static unsigned long g_traceLeft = getenv("GW_TRACE_LINES") ? strtoul(getenv("GW_TRACE_LINES"), 0, 10) : 400;
 intptr_t hostCall(const char *name, const intptr_t *args, int nargs) {
 	soundPoll();
+	g_lastCall = name;
 	static unsigned long limit = getenv("GW_MAXCALLS") ? strtoul(getenv("GW_MAXCALLS"), 0, 10) : 5000000UL;
 	if (++g_calls > limit) {
 		fprintf(stderr, "[host] call limit reached (last: %s)\n", name);
@@ -791,6 +819,20 @@ static void heapFree(uint32_t at) {
 		g_heapNext = at;
 	else
 		g_heapFree[at] = size;
+}
+/** DOS memory services of the interpreted C runtime (int 21h 48h/49h): blocks of paragraphs from the same heap; a segment number must fit in 16 bits */
+bool dosAllocate(uint16_t paragraphs, uint16_t &segment) {
+	uint32_t at = heapAlloc((uint32_t)paragraphs * 16);
+	if (!at || at >= 0xFFFF0) {
+		if (at)
+			heapFree(at);
+		return false;
+	}
+	segment = (uint16_t)(at >> 4);
+	return true;
+}
+void dosFree(uint16_t segment) {
+	heapFree((uint32_t)segment << 4);
 }
 static uint32_t heapLinear(intptr_t p) {
 	return linearOf((uint32_t)((p >> 16) & 0xFFFF), p & 0xFFFF);

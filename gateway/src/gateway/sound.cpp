@@ -14,6 +14,7 @@
 #endif
 
 #include "host.h"
+#include "cpu86.h"
 
 namespace GW {
 
@@ -724,7 +725,7 @@ static intptr_t host_Stream_processChunk(const intptr_t *a, int n) {
 	while ((size_t)pos + 1 < len) {
 		size_t i = (size_t)pos;
 		double f = pos - (double)i, v = data[i] * (1 - f) + data[i + 1] * f;
-		g_fx.push_back((int16_t)((v - divisor / 2.0) / (divisor / 2.0) * 9000.0));
+		g_fx.push_back((int16_t)((v - (divisor - 3) / 2.0) / ((divisor - 5) / 2.0) * 9000.0));      // (counts are 1 .. divisor - 4)
 		pos += step;
 	}
 	unlockSound();
@@ -747,6 +748,30 @@ static void fxTest() {
 			host_Stream_processChunk(a, 2);
 		}
 	}
+}
+
+void startWatchdog() {
+	const char *w = getenv("GW_WATCHDOG");
+	if (!w)
+		return;
+	static unsigned secs = (unsigned)atoi(w);
+	CreateThread(0, 0, [](LPVOID) -> DWORD {
+		unsigned long last = hostCallCount();
+		unsigned still = 0;
+		for (;;) {
+			Sleep(1000);
+			unsigned long now = hostCallCount();
+			still = now == last ? still + 1 : 0;
+			last = now;
+			if (still >= secs) {
+				fprintf(stderr, "[watchdog] no host call for %u s after '%s' (call %lu); interpreter at %04X:%04X ax=%04X bx=%04X cx=%04X dx=%04X%c", secs, hostLastCall(), now,
+				        g_cpu.cs, g_cpu.ip, g_cpu.ax, g_cpu.bx, g_cpu.cx, g_cpu.dx, 10);
+				if (getenv("GW_WATCHDOG_TRAP"))
+					__builtin_trap();          // (under gdb: the stack of the main thread shows the loop)
+				exit(9);
+			}
+		}
+	}, 0, 0, 0);
 }
 
 void soundInstallHost() {

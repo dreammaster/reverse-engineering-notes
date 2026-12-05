@@ -31,6 +31,9 @@ bool emuBridge(uint32_t target, const uint16_t *stackArgs, intptr_t *result);
 
 /** hardware: software interrupts, port I/O and video memory (segment 0xA000) */
 void hwInterrupt(Cpu &cpu, int n);
+/** DOS memory of the host heap (int 21h 48h/49h) */
+bool dosAllocate(uint16_t paragraphs, uint16_t &segment);
+void dosFree(uint16_t segment);
 uint8_t hwIn(uint16_t port);
 void hwOut(uint16_t port, uint8_t v);
 bool hwIsVideoSegment(uint16_t seg);
@@ -52,6 +55,10 @@ struct EmuFn {
 };
 const EmuFn *emuFind(uint32_t ea);
 const EmuFn *emuFindName(const char *name);
+/** the whole table (ends with an entry without a name) */
+const EmuFn *emuTable();
+/** true for the code ranges that are interpreted even where a generated function exists (the graphics library, the picture decoder ...) */
+bool emuForcedAt(uint32_t ea);
 
 } // namespace GW
 

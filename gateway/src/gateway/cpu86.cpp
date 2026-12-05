@@ -313,6 +313,11 @@ bool tryBridge(uint32_t target, bool farCall, uint16_t retIp, bool csPushed = fa
 	const uint16_t skip = csPushed ? 2 : 0;          // `push cs / call near` into a far procedure: the code segment word on top of the stack belongs to the call, not to the arguments
 	for (int i = 0; i < 20; i++)
 		args[i] = rw(c.ss, (uint16_t)(c.sp + skip + 2 * i));
+	static const EmuFn *chk = emuFindName("_chkstk");
+	if (chk && target == chk->ea) {          // the stack probe also reserves the locals: sp -= ax (the overflow test is left out)
+		c.sp = (uint16_t)(c.sp + skip - c.ax);
+		return true;
+	}
 	if (emuRegisterHelper(target, c.ax, c.dx, c.cx)) {          // the compiler's helpers that take their operands in registers
 		if (csPushed)
 			c.sp = (uint16_t)(c.sp + 2);

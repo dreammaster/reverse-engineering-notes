@@ -9,6 +9,7 @@
 #include <string>
 
 #include "gateway/sound.h"
+#include "gateway/cpu86.h"
 #include "gateway/host.h"
 #include "gateway/image.h"
 #include "gateway/rt.h"
@@ -63,6 +64,47 @@ int main(int argc, char **argv) {
 	}
 	if (!strcmp(argv[a], "play") && !getenv("GW_NOSOUND"))
 		GW::setSoundEnabled(true);          // (the player hears the music)
+	if (const char *dof = getenv("GW_DATAONLY")) {          // test: GW_DATAONLY=<gw_extract folder>,<segments.tsv>: every code segment that is not in the folder and holds no interpreted routine is zeroed
+		std::string spec(dof), folder = spec.substr(0, spec.find(',')), tsv = spec.find(',') == std::string::npos ? "" : spec.substr(spec.find(',') + 1);
+		std::set<std::string> kept;
+		if (FILE *m = fopen((folder + "/segments.txt").c_str(), "r")) {
+			char line[256], nm[64];
+			while (fgets(line, sizeof line, m))
+				if (sscanf(line, "%63s", nm) == 1)
+					kept.insert(nm);
+			fclose(m);
+		}
+		unsigned zeroed = 0;
+		if (FILE *t = fopen(tsv.c_str(), "r")) {
+			char line[256], nm[64], cls[64];
+			unsigned para, size;
+			while (fgets(line, sizeof line, t)) {
+				if (sscanf(line, "%63s %x %x %63s", nm, &para, &size, cls) != 4 || strcmp(cls, "CODE") || kept.count(nm))
+					continue;
+				bool emu = false;
+				for (const GW::EmuFn *e = GW::emuTable(); e->name; e++)
+					if (e->ea >= (uint32_t)para * 16 && e->ea < (uint32_t)para * 16 + size)
+						emu = true;
+				for (uint32_t ea = (uint32_t)para * 16; ea < (uint32_t)para * 16 + size; ea += 16)
+					if (GW::emuForcedAt(ea))
+						emu = true;
+				if (!emu) {
+					static unsigned idx = 0;          // (debugging: GW_DATAONLY_RANGE=lo,hi wipes only the segments lo .. hi-1 of the candidates)
+					const char *rg = getenv("GW_DATAONLY_RANGE");
+					unsigned lo = 0, hi = 100000;
+					if (rg)
+						sscanf(rg, "%u,%u", &lo, &hi);
+					if (idx >= lo && idx < hi) {
+						::memset(GW::g_mem + (size_t)para * 16, 0xCC, size);
+						zeroed++;
+					}
+					idx++;
+				}
+			}
+			fclose(t);
+		}
+		fprintf(stderr, "[dataonly] %u code segments wiped%c", zeroed, 10);
+	}
 	if (const char *dm = getenv("GW_DUMPMEM")) {          // debugging: GW_DUMPMEM=<linear start hex>,<length hex>: hex dump of the loaded image
 		unsigned long st = strtoul(dm, 0, 16), n = 0x100;
 		if (const char *c = strchr(dm, ','))
@@ -75,6 +117,7 @@ int main(int argc, char **argv) {
 		fprintf(stderr, "%c", 10);
 		return 0;
 	}
+	GW::startWatchdog();
 	GW::installHost();
 	GW::soundStart();
 	const bool play = !strcmp(argv[a], "play");          // interactive: a window with the screen, the keyboard and the mouse of the player (Windows)
@@ -258,15 +301,21 @@ int main(int argc, char **argv) {
 #endif
 	if (!strcmp(fn, "start") || !strcmp(fn, "run") || !strcmp(fn, "play")) {
 		// argv of gatemain_start (gw.bat: GATEMAIN.EXE 0 258 9 2 816 1 7 544) built at 1081:0
+#ifdef GW_GAME2          // HOME.EXE starts HOMEMAIN.EXE with the settings of LEGEND.INI as arguments, the last one is the folder of the game data
+		const char *args[10] = {"HOMEMAIN", "0", "258", "9", "2", "816", "1", "7", "544", "C:\\"};
+		const int argc = 10;
+#else
 		const char *args[9] = {"GATEMAIN", "0", "258", "9", "2", "816", "1", "7", "544"};
+		const int argc = 9;
+#endif
 		uint32_t seg = 0x1081, strAt = 0x40;
-		for (int i = 0; i < 9; i++) {
+		for (int i = 0; i < argc; i++) {
 			::memcpy(GW::at(seg * 16 + strAt), args[i], strlen(args[i]) + 1);
 			GW::mem16(seg, i * 4) = (uint16_t)strAt;
 			GW::mem16(seg, i * 4 + 2) = (uint16_t)seg;
 			strAt += (uint32_t)strlen(args[i]) + 1;
 		}
-		r = GW_START_FN(9, 0, seg);
+		r = GW_START_FN(argc, 0, seg);
 #ifndef GW_GAME2
 		if (getenv("GW_LOG")) {      // the game's own transcript (what its SCRIPT command writes): LogFile_open(window 1 = the text window, file name)
 			::memcpy(GW::at(0x10A00), getenv("GW_LOG"), strlen(getenv("GW_LOG")) + 1);

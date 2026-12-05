@@ -177,6 +177,22 @@ MANUAL_FIXES = {
 }
 
 
+def pump_loops(body):
+    """a backward `goto Lk;` closes a loop: it calls loopTick() first, which now and then lets the host run what the original's interrupts do meanwhile (the timer interrupt
+    of the sound driver counts down the values that a loop of the game waits for: without a host call in the loop nothing would ever change them)"""
+    seen = set()
+    out = []
+    for line in body.split(NL):
+        m = re.match(r"^(\s*)L(\d+):;", line)
+        if m:
+            seen.add(m.group(2))
+        g = re.match(r"^(\s*)goto L(\d+);\s*$", line)
+        if g and g.group(2) in seen:
+            line = "%s{ loopTick(); goto L%s; }" % (g.group(1), g.group(2))
+        out.append(line)
+    return NL.join(out)
+
+
 def apply_manual_fixes(fname, body):
     for fix in MANUAL_FIXES.get(fname, ()):
         pat, rep = fix[0], fix[1]
@@ -353,6 +369,7 @@ def convert(fname, text):
     # the BIOS timer tick counter (0040:006C, kept in a far pointer variable): delay loops of the original wait for it to change; the port has no timer interrupt, so it is a host function
     body = body.replace("mem16(mem16(seg_D0FB6, (&dword_4DA92 + 2)), mem16(seg_D0FB6, dword_4DA92))", "biosTicks()")
     body = apply_manual_fixes(fname, body)
+    body = pump_loops(body)
     return head + sig + NL.join([""] + pre) + body
 
 

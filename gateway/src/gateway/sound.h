@@ -21,7 +21,11 @@ void soundStart();
 /** called at every host function call (and by the loops that wait for the player: force = true): runs the timer ticks that are due */
 void soundPoll(bool force = false);
 /** the end of a run: flushes the WAV file */
+/** debugging: GW_WATCHDOG=<seconds> starts a thread that reports the position of the interpreter and the last host call when the run stops calling the host */
+void startWatchdog();
 void soundStop();
+/** debugging: GW_WATCHDOG=<seconds> starts a thread that reports the position of the interpreter and the last host call when the run stops calling the host */
+void startWatchdog();
 /** port I/O of the sound hardware; false when the port is not one of its */
 bool soundIn(uint16_t port, uint8_t &value);
 bool soundOut(uint16_t port, uint8_t value);

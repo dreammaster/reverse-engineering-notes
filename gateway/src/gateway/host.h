@@ -28,6 +28,9 @@ struct LongJmp {
 void setNextSetjmp(int code);
 /** Prints what the game wrote and the host functions that were missing, to stdout / stderr (called when a run ends). */
 void hostReport();
+/** debugging: the number of host calls so far and the name of the last one (a watchdog reports where a run stands when it does not call the host any more) */
+unsigned long hostCallCount();
+const char *hostLastCall();
 void flushOpenFiles();
 void soundTimerTick();
 void soundNoteTick();

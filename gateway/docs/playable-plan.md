@@ -150,10 +150,13 @@ per host call, default 10) - the screen and transcript comparisons are unaffecte
 Two decompiler faults found on the way (manual fixes in gen_cpp.py): `Sound_loadAndStartTrack` lost `mov al, byte ptr [x]` low byte masks (the seek offset of the
 track header), `sub_1E694` (MIDI set tempo) lost the shifts of the three tempo bytes and called `sub_1E312` with the pushed `cs` as an extra argument, and
 `sub_1E60C` filled a stack buffer through `[si]` with DS (the port's stack segment is separate).
-Digitized effects: `Stream_loadFile("zap.rs")` reads the file in chunks (a 32 byte header per chunk: +6 timer divisor 0x48, +7 sample count; samples = pulse widths
-1..divisor-1 of the speaker timer channel, 0 ends) and `Stream_processChunk` (hand written, never generated) plays each; the port's host version converts the counts to
-PCM at 1193182 / divisor Hz and mixes them into the output (`GW_FXTEST=<file.RS>` queues one file in a WAV run). The original only starts an effect while no music
-track is active (`word_C8582` bit 0x40), so with the AdLib music they are rare; the sample rate and level mapping are inferred from the data, not verified by ear.
+Digitized effects (.RS, checked on all 31 files of the game): every file is exactly one chunk: `"STEVE"`, version 2, +6 the timer divisor (72 = 0x48), +7 the byte
+count (word), 2 zero bytes and a fixed 21 byte preamble up to the 32 byte header; then the samples (1 .. divisor-4 = the pulse width loaded into the speaker's timer
+channel, silence about 31..36), the last byte 0 ends. So it is unsigned PCM of about 6 bits at 1193182 / 72 = 16572 Hz - not the 8-11 kHz headerless raw data one finds
+described for RealSound. For ScummVM: skip 32 bytes, stop at the 0, `(v - 34.5) * 255 / 67 + 128` as unsigned 8 bit at 16572 Hz (a raw audio stream). `src/tools/rs2wav.py`
+converts a file (and prints the header fields with `--info`). `Stream_loadFile("zap.rs")` reads the file and `Stream_processChunk` (hand written, never generated) plays
+it; the port's host version converts the counts the same way and mixes them into the output (`GW_FXTEST=<file.RS>` queues one file in a WAV run). The original only starts
+an effect while no music track is active (`word_C8582` bit 0x40), so with the AdLib music they are rare.
 Not done: the Sound Blaster / PC speaker hardware paths themselves (`Stream_selectHandler` stays a stub), the volume/mute keys check, listening tests (the WAV was checked by
 spectrum/level only; the OPL2 envelope/KSL constants are approximations).
 
@@ -170,3 +173,16 @@ spectrum/level only; the OPL2 envelope/KSL constants are approximations).
   addresses and function names in host.cpp (`sub_14111`, `Logics_getLogicHandlerBit`, `word_CBB0E`, the sound timer words ...) and gw_run.cpp (`gatemain_start`,
   `Parser_parseWord`, `seg_D125C`). Compiling host.cpp / gw_run.cpp against the Gateway II output gives 8 + 9 errors, all of that kind: the next step is to move these
   constants into a per-game header chosen by a define.
+
+## Extracting the data of the executable (2026-12-05)
+
+`src/tools/gw_extract.cpp` (`gw_extract <gatemain_decoded.exe> <ida_scripts/segments.tsv> <folder> [--all]`) loads the decoded executable the way the port does (relocations and
+the fixes of the flattening problems of image.cpp are applied) and writes every segment that is not code, plus the 14 code segments the generated functions read as data (string
+constants and tables between instructions: the list `kCodeUsedAsData`, found by scanning the generated code for `SEG(seg...)`), as `<segment>.bin` with a manifest `segments.txt`
+(`name paragraph size class file`): 112 files, 305094 bytes. A byte of a segment file at offset X is the byte at `SEG(name):X` of the generated code. Each game gets its own
+tool (the segments and patches differ); a ScummVM `devtools/create_legend` would run it per game and zip the folders into `legend.dat`.
+
+Test that the files suffice: `GW_DATAONLY=<folder>,<segments.tsv>` makes gw_run overwrite every code segment that is not in the folder and holds no interpreted routine (the
+`emuTable` functions and the forced ranges: the graphics library, the picture decoder) with 0xCC before running. The first Gateway walkthrough walk (63 commands) and the whole
+gfx4 screenshot walk (302 screens) are identical with 94 code segments wiped. What still reads code bytes is the interpreter: the graphics library, the picture decoder, the
+sound drivers; they have to become C++ before ScummVM (the data of these routines, e.g. the palette and pattern tables inside them, then moves into the data files too).

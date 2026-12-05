@@ -295,6 +295,8 @@ void hwInterrupt(Cpu &c, int n) {
 	static const bool intDbg = getenv("GW_INTDBG") != 0;
 	if (intDbg)
 		fprintf(stderr, "[int %02X] ax=%04X bx=%04X cx=%04X dx=%04X%c", n, c.ax, c.bx, c.cx, c.dx, 10);
+	if (intDbg && n == 0x21 && ah == 0x40 && c.cx < 200)          // debugging: what the program writes (the C runtime's error messages go to handle 2)
+		fprintf(stderr, "[dos write] '%.*s'%c", (int)c.cx, (const char *)&g_mem[((uint32_t)c.ds << 4) + c.dx], 10);
 	switch (n) {
 	case 0x10:
 		switch (ah) {
@@ -381,7 +383,23 @@ void hwInterrupt(Cpu &c, int n) {
 	case 0x21:
 		switch (ah) {
 		case 0x30: c.ax = 0x0005; break;
+		case 0x02: if (getenv("GW_CONSOLE")) fputc((int)(c.dx & 0xFF), stderr); break;          // DOS console output (debugging: GW_CONSOLE=1 shows it)
+		case 0x09: if (getenv("GW_CONSOLE")) for (uint32_t at = ((uint32_t)c.ds << 4) + c.dx; g_mem[at] != '$'; at++) fputc(g_mem[at], stderr); break;
 		case 0x35: c.es = 0; c.bx = 0; break;
+		case 0x48: {                     // allocate memory (the C runtime's far heap)
+			uint16_t seg = 0;
+			if (dosAllocate(c.bx, seg)) {
+				c.ax = seg;
+				c.cf = false;
+			} else {
+				c.ax = 8;
+				c.bx = 0x1000;
+				c.cf = true;
+			}
+			break;
+		}
+		case 0x49: dosFree(c.es); c.cf = false; break;
+		case 0x4A: c.cf = false; break;      // resize: the blocks are not moved; asked sizes are assumed to fit
 		default: break;
 		}
 		break;
