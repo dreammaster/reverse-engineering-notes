@@ -401,7 +401,6 @@ void Game::useObject(int idx) {
 			message("\nTorch is lit.\n");
 		}
 	} else {
-		// APPROX(47): the other handlers of the table are not written yet
 		message("\nNot usable\n");
 	}
 	_world.spendMoves(actingActor(), 5); // the common tail of cmd_use: spend_moves(5)
