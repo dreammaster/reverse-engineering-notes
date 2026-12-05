@@ -1,0 +1,162 @@
+# SPACES 2
+open drawer
+take all
+read book
+put card in slot
+{ESC}{NOENTER}
+e
+n
+n
+take rose
+flip lever
+wait
+wait
+wait
+wait
+put screwdriver in toolbox
+wait
+wait
+put wrench in toolbox
+wait
+wait
+put pliers in toolbox
+wait
+s
+s
+nw
+give rose to receptionist
+read magazine
+give book to receptionist
+turn on dataman
+{ESC}{NOENTER}
+u
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+sit
+wear collar
+press button
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+take drink
+give drink to bartender
+give drink to bartender
+give drink to bartender
+give drink to bartender
+give drink to bartender
+put drink in scanner
+open collar
+take pin
+d
+se
+n
+d
+n
+w
+get gun
+open vent
+press button
+wait
+put gun in vent
+e
+s
+w
+open vent
+press button
+wait
+take gun
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+wait
+wait
+wait
+wait
+e
+u
+s
+e
+sit down
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+drink drink
+wait
+wait
+wait
+buy thom a drink
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+buy thom a drink
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+buy nubar a drink
+wait
+wait
+wait
+wait
+wait
+wait
+play trivia
+3{NOENTER}
+3{NOENTER}
