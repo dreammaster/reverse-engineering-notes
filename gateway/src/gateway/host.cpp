@@ -10,6 +10,7 @@
 #include "gateway/args.h"
 #include "gateway/cpu86.h"
 #include "gateway/rt.h"
+#include "gateway/sound.h"
 #include "segments.inc"
 #include "symbols.inc"
 #include "protos.inc"
@@ -42,6 +43,7 @@ static std::string g_out;
 static int g_noOut = 0;           // > 0 while the original's save/restore dialog (a window of its own, not the story) runs
 void hostReport() {
 	flushOpenFiles();
+	soundStop();
 	if (getenv("GW_HWDBG"))
 		fprintf(stderr, "[hw] heap next %05X%c", (unsigned)g_heapNext, 10);
 	if (getenv("GW_HWDBG"))
@@ -172,6 +174,8 @@ const EmuFn *emuFindName(const char *name) {
 /** the graphics library (0x2A4E0..0x2D0FF) is hand written assembly with register conventions (results in the carry flag, es:di ...) and its routines share their
  *  frame with callees: interpreted code interprets it even where the decompiler produced a function */
 static bool emuForcedAt(uint32_t ea) {
+	if (soundEnabled() && ((ea >= 0x1CAF6 && ea < 0x1CC00) || (ea >= 0x1CD72 && ea < 0x1D500)))      // the AdLib driver's register level code
+		return true;
 	return ea == 0x170F6 || (ea >= 0x21352 && ea < 0x21900) /* the picture decoder */ || (ea >= 0x2A4E0 && ea < 0x2D100);
 }
 static bool emuForced(const char *name) {
@@ -192,6 +196,8 @@ static bool emuAllowed(const char *name) {
 		return true;
 	if (registry().count(name))           // a host implementation wins
 		return false;
+	if (soundEnabled() && ((f->ea >= 0x1CAF6 && f->ea < 0x1CC00) || (f->ea >= 0x1CD72 && f->ea < 0x1D500)))      // the AdLib driver code runs against the emulated chip
+		return true;
 	if (emuForced(name))
 		return true;
 	if (!strcmp(name, "Commset_show"))           // the modal CommNet screen (mouse cursor, menus): drawn by the interpreted graphics library
@@ -203,6 +209,7 @@ static bool emuAllowed(const char *name) {
 static unsigned long g_calls = 0;
 static unsigned long g_traceLeft = getenv("GW_TRACE_LINES") ? strtoul(getenv("GW_TRACE_LINES"), 0, 10) : 400;
 intptr_t hostCall(const char *name, const intptr_t *args, int nargs) {
+	soundPoll();
 	static unsigned long limit = getenv("GW_MAXCALLS") ? strtoul(getenv("GW_MAXCALLS"), 0, 10) : 5000000UL;
 	if (++g_calls > limit) {
 		fprintf(stderr, "[host] call limit reached (last: %s)\n", name);
@@ -996,15 +1003,19 @@ void installHost() {
 	registerHost("nullsub_2", host_return_zero);
 	registerHost("scene_update", host_return_zero);
 	registerHost("thunk_scene_update", host_return_zero);
-	registerHost("sub_1CE20", host_return_zero);
+	if (!soundEnabled()) {
+		registerHost("sub_1CE20", host_return_zero);          // (the sound hardware is not emulated: the AdLib detection fails)
+		registerHost("Sound_setTimerRate", host_return_zero);
+		registerHost("sub_1CC58", host_return_zero);
+		registerHost("sub_1CCB5", host_return_zero);
+	} else {
+		soundInstallHost();
+	}
 	registerHost("sub_2D83B", host_return_zero);
 	registerHost("rtlink_check_filenames2", host_return_zero);
 	registerHost("rtlink_thunk", host_return_zero);
 	registerHost("sub_2AA24", host_return_zero);
 	registerHost("rtlink_check_filenames", host_return_zero);
-	registerHost("Sound_setTimerRate", host_return_zero);
-	registerHost("sub_1CC58", host_return_zero);
-	registerHost("sub_1CCB5", host_return_zero);
 	registerHost("kill_handle", host_kill_handle);
 	registerHost("kill_pointer", host_kill_pointer);
 	registerHost("sub_1AA0C", host_near_malloc);

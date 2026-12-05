@@ -136,3 +136,19 @@ Debugging a hang: start the exe in the background and `gdb -p <pid> -batch -ex "
 `python c:\dev\legend\temputobuild.py` (regenerate, build, auto-exclude functions whose C++ does not compile). What is left: compare transcripts with the
 oracle (DOSBox) command by command, restore savegames into the image (start from milestones), the remaining host stubs (graphics/sound/`open_file`,
 `__aFlshl`, `__dos_findfirst`), walkthrough command scripts (prose walkthroughs only: walkthroughking.com/text/gateway.aspx, `HINTBOOK.TXT`), and Gateway II.
+
+## Sound (2026-12-05): AdLib music
+
+`src/gateway/sound.cpp` emulates what the original's sound code runs against (`gw.bat` selects sound mode 9 = AdLib): the OPL2 chip behind ports 388h/389h
+(registers, two operator FM synthesis, the status/timer bits that the detection routine `sub_1CD72` tests) and the timer interrupt that drives the MIDI
+sequencer (the original's INT 8 handler at 0x1CCC4: a delay counter in PIT interrupts, at 0 it calls `sub_1E7D4`, which returns the delay to the next event;
+`Sound_setTimerRate` programs the PIT reload value). The driver itself (`Opl2_*`, `sub_1CD72`, `sub_1CE20`, `Opl2_loadOperatorPatch` ...) runs interpreted
+(`emuAllowed`), the generated sequencer (`Sound_*`, `Midi_*`, `sub_1E7D4`) calls it as in the original.
+Output: with `gw_run play` a Win32 waveOut device (`-lwinmm`); `GW_SOUNDWAV=<file>` renders the same into a WAV file in virtual time (`GW_SOUNDUS` = microseconds
+per host call, default 10) - the screen and transcript comparisons are unaffected; `GW_SOUND=1` turns the real-time device on in `run` mode, `GW_NOSOUND=1` off in
+`play`; `GW_SOUNDDBG=1` prints port writes and sequencer steps. The earlier register-log prototype of host_io.cpp remains for `GW_SOUNDLOG` without the emulation.
+Two decompiler faults found on the way (manual fixes in gen_cpp.py): `Sound_loadAndStartTrack` lost `mov al, byte ptr [x]` low byte masks (the seek offset of the
+track header), `sub_1E694` (MIDI set tempo) lost the shifts of the three tempo bytes and called `sub_1E312` with the pushed `cs` as an extra argument, and
+`sub_1E60C` filled a stack buffer through `[si]` with DS (the port's stack segment is separate).
+Not done: the digitized effects (`.RS` files, `Stream_*` / `SoundBlaster_*`), the PC speaker, the volume/mute keys check, listening tests (the WAV was checked by
+spectrum/level only; the OPL2 envelope/KSL constants are approximations).

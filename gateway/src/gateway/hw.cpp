@@ -13,6 +13,7 @@
 #include "gateway/cpu86.h"
 #include <time.h>
 #include "gateway/rt.h"
+#include "gateway/sound.h"
 
 namespace GW {
 
@@ -216,6 +217,11 @@ void hwVideoWrite(uint16_t seg, uint16_t off, uint8_t val) {
 }
 
 uint8_t hwIn(uint16_t port) {
+	{
+		uint8_t sv;
+		if (soundIn(port, sv))
+			return sv;
+	}
 	switch (port) {
 	case 0x3C0: return v.attrIndex;
 	case 0x3C1: return v.attr[v.attrIndex & 31];
@@ -247,6 +253,8 @@ uint8_t hwIn(uint16_t port) {
 }
 
 void hwOut(uint16_t port, uint8_t val) {
+	if (soundOut(port, val))
+		return;
 	switch (port) {
 	case 0x3C0:
 		if (!v.attrFlip) {

@@ -151,6 +151,15 @@ MANUAL_FIXES = {
     # `mov al, byte ptr [bp+arg_0]; sub ah, ah` lost its low-byte mask: the picture number within the file is the low byte of the argument
     # the second far pointer argument ([bp+0Ah], [bp+0Ch]) of the unanalysed procedure is named arg_4 / arg_6 (offset - 6), colliding with the first one (IDA: arg_2 / arg_4)
     # `push cs / call sub_1621F`: IDA calls sub_1621F near although it returns with retf; the decompiler took the pushed cs for the first argument and dropped the last one (the width, [bp-2])
+    # `mov al, byte ptr [bp+var_1C] / mov [bp+var_6], ax` (ah = 0 from the high byte just read): the track number is the low byte of the word (the file number is the high byte)
+    "Sound_loadAndStartTrack": [(r"var_6 = (var_1C|word_C8580);", r"var_6 = \1 & 0xFF;", 2)],
+    # the MIDI set-tempo event: three bytes are shifted into a dword (`mov dh,dl / mov dl,ah / mov ah,al / sub al,al` = shl 8), which the decompiler lost, and `push cs / call
+    # sub_1E312` (the callee returns with retf) became an extra first argument; the call is sub_1E312(division, tempo lo, tempo hi)
+    "sub_1E694": [(r"(?s)var_4 = \(Midi_peekByte\(0\)\) & 0xFF;.*?return sub_1E312\(SEG_CS, word_D209A, r4_5 & 0xFF\);",
+                   "{ uint32_t tempo_ = ((uint32_t)(Midi_peekByte(0) & 0xFF) << 16) | ((uint32_t)(Midi_peekByte(1) & 0xFF) << 8) | (uint32_t)(Midi_peekByte(2) & 0xFF);\n"
+                   "\t\tword_D20A0 += 3;\n\t\treturn sub_1E312(word_D209A, tempo_ & 0xFFFF, tempo_ >> 16); }")],
+    # the timbre copy loop of the sysex handler fills a buffer on the stack through `mov [si], ax` (the original has DS = SS; the port's stack segment is a segment of its own)
+    "sub_1E60C": [(r"mem16\(DS, si\) = mem8\(arg_2_hi", "mem16(SEG_SS, si) = mem8(arg_2_hi")],
     "Listbox_mouseButtonDown": [(r"sub_16CBE\(SEG_CS\)", "sub_16CBE(arg_4)")],
     "sub_19A7E": [(r"fprint\(SEG_CS, var_8\)", "fprint(var_8)")],
     "sub_1E2E3": [(r"sub_1E312\(SEG_CS, 0, 0xA120\)", "sub_1E312(0, 0xA120, 7)")],

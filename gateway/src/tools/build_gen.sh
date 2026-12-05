@@ -16,6 +16,7 @@ $CXX -c "$SRC/gateway/host.cpp" -o "$OUT/host.o" &
 $CXX -c "$SRC/gateway/host_io.cpp" -o "$OUT/host_io.o" &
 $CXX -c "$SRC/gateway/cpu86.cpp" -o "$OUT/cpu86.o" &
 $CXX -c "$SRC/gateway/hw.cpp" -o "$OUT/hw.o" &
+$CXX -c "$SRC/gateway/sound.cpp" -o "$OUT/sound.o" &
 $CXX -c "$SRC/../../xanth/src/common/files.cpp" -o "$OUT/files.o" &
 $CXX -c "$SRC/gateway/image.cpp" -o "$OUT/image.o" &
 $CXX -c "$SRC/../../xanth/src/legend/messages.cpp" -o "$OUT/messages.o" &
@@ -23,5 +24,5 @@ $CXX -c "$SRC/gateway/savegame.cpp" -o "$OUT/savegame.o" &
 $CXX -c "$SRC/tools/gw_run.cpp" -o "$OUT/gw_run.o" &
 $CXX -c "$SRC/frontend/win32ui.cpp" -o "$OUT/win32ui.o" &
 wait
-g++ -o "$OUT/gw_run.exe" "$OUT"/*.o -lgdi32 -luser32
+g++ -o "$OUT/gw_run.exe" "$OUT"/*.o -lgdi32 -luser32 -lwinmm
 echo built "$OUT/gw_run.exe"

@@ -8,6 +8,7 @@
 #include <cstring>
 #include <string>
 
+#include "gateway/sound.h"
 #include "gateway/host.h"
 #include "gateway/image.h"
 #include "gateway/rt.h"
@@ -54,7 +55,22 @@ int main(int argc, char **argv) {
 		fprintf(stderr, "cannot load the image\n");
 		return 1;
 	}
+	if (!strcmp(argv[a], "play") && !getenv("GW_NOSOUND"))
+		GW::setSoundEnabled(true);          // (the player hears the music)
+	if (const char *dm = getenv("GW_DUMPMEM")) {          // debugging: GW_DUMPMEM=<linear start hex>,<length hex>: hex dump of the loaded image
+		unsigned long st = strtoul(dm, 0, 16), n = 0x100;
+		if (const char *c = strchr(dm, ','))
+			n = strtoul(c + 1, 0, 16);
+		for (unsigned long i = 0; i < n; i++) {
+			if (i % 16 == 0)
+				fprintf(stderr, "%c%05lX:", 10, st + i);
+			fprintf(stderr, " %02X", GW::g_mem[st + i]);
+		}
+		fprintf(stderr, "%c", 10);
+		return 0;
+	}
 	GW::installHost();
+	GW::soundStart();
 	const bool play = !strcmp(argv[a], "play");          // interactive: a window with the screen, the keyboard and the mouse of the player (Windows)
 	std::string folder;
 	if (play) {
