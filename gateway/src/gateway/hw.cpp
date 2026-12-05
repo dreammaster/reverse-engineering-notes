@@ -377,7 +377,7 @@ void hwInterrupt(Cpu &c, int n) {
 		break;
 	case 0x1A:
 		if (ah == 0) {
-			uint16_t t = (uint16_t)((uint64_t)clock() * 18 / CLOCKS_PER_SEC);
+			uint16_t t = getenv("GW_TIME") ? (uint16_t)(hostVirtualMs() * 18 / 1000) : (uint16_t)((uint64_t)clock() * 18 / CLOCKS_PER_SEC);
 			c.dx = t;
 			c.cx = 0;
 			c.ax = 0;

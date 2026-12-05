@@ -1,0 +1,140 @@
+# SPACES 2
+# NEEDS SAVES (restores the state saved after the green badge: slot 2)
+restore
+{ENTER}{NOENTER}
+w
+w
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+sleep
+get all
+e
+n
+d
+s
+w
+wait
+wait
+wait
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+wait
+wait
+wait
+look at green badge
+read green badge
+e
+s
+s
+u
+sit
+@dial 6328
+g
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{WAIT 3000}
+{SHOT}{NOENTER}
+@info
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{WAIT 3000}
+{SHOT}{NOENTER}
+@land
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+look
+wear suit
+open hatch
+d
+e
+s
+wait
+take salamander
+n
+ne
+w
+wait
+wait
+wait
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+wait
+e
+sw
+s
+wait
+wait
+wait
+n
+e
+se
+d
+wait
+u
+put salamander in tank
+nw
+s
+wait
+take cylinder
+n
+ne
+n
+put cylinder in hole
+{SPACE}{NOENTER}
+4{NOENTER}
+4{NOENTER}
+3{NOENTER}
+2{NOENTER}
+5{NOENTER}
+{SPACE}{NOENTER}
+take all
+u
+put blue fan in red hole
+put yellow fan in blue hole
+put red fan in yellow hole
+d
+s
+s
+sw
+w
+u
+sit
+@orbit
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+@return
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+look
+save
+2
+look

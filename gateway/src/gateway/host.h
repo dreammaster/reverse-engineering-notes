@@ -21,6 +21,8 @@ void installHost();
 /** Names of host functions that were called but have no implementation (each reported once, call counts in hostMissingCalls). */
 const std::set<std::string> &hostMissing();
 void setHostTrace(bool on);
+/** the virtual clock of reproducible runs (GW_TIME set): milliseconds that advance with every read of a clock (host_io.cpp) */
+unsigned long long hostVirtualMs();
 /** thrown by the host's _longjmp; the harness catches it, stores the value for the next _setjmp and runs main again (startup is not repeated) */
 struct LongJmp {
 	int code;

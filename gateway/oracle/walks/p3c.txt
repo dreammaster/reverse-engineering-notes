@@ -1,0 +1,39 @@
+# SPACES 2
+# NEEDS SAVES (restores the state saved after the green badge: slot 2)
+restore
+{ENTER}{NOENTER}
+w
+w
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+sleep
+get all
+e
+n
+d
+s
+w
+wait
+wait
+wait
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+wait
+wait
+wait
+look at green badge
+read green badge
+e
+s
+s
+u
+sit
+@codebtn
+{WAIT 3000}
+{SHOT}{NOENTER}

@@ -696,6 +696,11 @@ static intptr_t io_rand(const intptr_t *, int) {
 static intptr_t io_nop(const intptr_t *, int) {
 	return 0;
 }
+/** the virtual clock of reproducible runs (GW_TIME set, no window): milliseconds that advance with every read of a clock (delay loops of the game wait for it); the real one makes the runs differ */
+unsigned long long hostVirtualMs() {
+	static unsigned long long reads = 0;
+	return ++reads / 50;
+}
 /** _ftime(struct timeb far *): time (4 bytes), millitm (2), timezone (2), dstflag (2) - real time, so the game's delay loops end */
 static intptr_t io_ftime(const intptr_t *a, int n) {
 	ArgCursor c(a, n);
@@ -704,9 +709,15 @@ static intptr_t io_ftime(const intptr_t *a, int n) {
 		long sec;
 		long msec;
 	} t;
-	clock_t ticks = clock();
-	t.sec = (long)time(0);
-	t.msec = (long)((ticks * 1000L / CLOCKS_PER_SEC) % 1000);
+	if (getenv("GW_TIME")) {          // reproducible runs: the virtual clock (hostVirtualMs) after the fixed start
+		unsigned long long vms = hostVirtualMs();
+		t.sec = (long)(strtoul(getenv("GW_TIME"), 0, 10) + 8 * 3600 + vms / 1000);
+		t.msec = (long)(vms % 1000);
+	} else {
+		clock_t ticks = clock();
+		t.sec = (long)time(0);
+		t.msec = (long)((ticks * 1000L / CLOCKS_PER_SEC) % 1000);
+	}
 	uint32_t sec = (uint32_t)t.sec;
 	::memcpy(p, &sec, 4);
 	p[4] = (byte)(t.msec & 0xFF);

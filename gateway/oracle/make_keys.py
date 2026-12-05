@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.join(d, ".."))
 import consolekeys
 
 
-CLICKS = {"@code": (107, 620), "@go": (653, 210), "@return": (653, 345), "@orbit": (870, 250), "@land": (870, 450)}      # per mille of the screen
+CLICKS = {"@code": (107, 620), "@go": (653, 210), "@return": (653, 345), "@orbit": (870, 250), "@land": (870, 450), "@info": (107, 850), "@view": (107, 735)}      # per mille of the screen
 
 
 def click(fx, fy):
@@ -35,6 +35,9 @@ def expand(cmds, codes, spaces=0):
     for c in cmds:
         if spaces and not c.startswith("{") and not c.startswith("@") and not c.endswith("{NOENTER}"):
             out += ["{SPACE}{NOENTER}"] * spaces
+        if c == "@codebtn":          # the CODE button (shows the list of course codes on the console screen)
+            out += click(*CLICKS["@code"]) + click(*CLICKS["@code"])
+            continue
         if c in CLICKS:          # @go @return @orbit @land: a click on that button of the ship console (the first click after a cutscene is lost, so a click on the CODE button comes first)
             out += click(*CLICKS["@code"]) + click(*CLICKS[c])
             continue
