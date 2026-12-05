@@ -55,6 +55,23 @@ int main(int argc, char **argv) {
 		return 1;
 	}
 	GW::installHost();
+	const bool play = !strcmp(argv[a], "play");          // interactive: a window with the screen, the keyboard and the mouse of the player (Windows)
+	std::string folder;
+	if (play) {
+		folder = argv[1];
+		size_t cut = folder.find_last_of("/\\");
+		folder = cut == std::string::npos ? "." : folder.substr(0, cut);
+		if (!getenv("GW_GAME"))
+			_putenv_s("GW_GAME", folder.c_str());
+		if (!getenv("GW_STRINGS"))
+			_putenv_s("GW_STRINGS", (folder + "/GATESTR.DAT").c_str());
+#ifdef _WIN32
+		GW::setHostUI(GW::createWin32UI("Gateway"));
+#else
+		fprintf(stderr, "play needs the Windows front end\n");
+		return 1;
+#endif
+	}
 	GW::g_traceFn = getenv("GW_TRACE_FN") != 0;
 	if (getenv("GW_GAME"))
 		GW::setGameFolder(getenv("GW_GAME"));
@@ -215,7 +232,7 @@ int main(int argc, char **argv) {
 		printf("\n");
 		return 0;
 	}
-	if (!strcmp(fn, "start") || !strcmp(fn, "run")) {
+	if (!strcmp(fn, "start") || !strcmp(fn, "run") || !strcmp(fn, "play")) {
 		// argv of gatemain_start (gw.bat: GATEMAIN.EXE 0 258 9 2 816 1 7 544) built at 1081:0
 		const char *args[9] = {"GATEMAIN", "0", "258", "9", "2", "816", "1", "7", "544"};
 		uint32_t seg = 0x1081, strAt = 0x40;
@@ -230,7 +247,7 @@ int main(int argc, char **argv) {
 			::memcpy(GW::at(0x10A00), getenv("GW_LOG"), strlen(getenv("GW_LOG")) + 1);
 			sub_285FE(1, 0, 0x10A0);      // window 1 is what the game's own text window (word_CBCF6) turns out to be once main has set it up (not yet at this point)
 		}
-		if (!strcmp(fn, "run")) {
+		if (!strcmp(fn, "run") || !strcmp(fn, "play")) {
 			for (;;) {
 				try {
 					r = gw_main();

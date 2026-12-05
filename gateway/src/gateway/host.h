@@ -43,6 +43,31 @@ void setMessages(const Early::Messages *m);
 /** Everything the game printed with TextWindow_add since the last clear (the original wraps it into its window; here it is plain text). */
 std::string &hostOutput();
 
+/** The interactive side of the host: what the player does (keyboard, mouse) and where the screen is shown. Without one the keys come from the key script
+ * (setKeyScript). The methods are called from the game's own thread, whenever it polls for input or waits for a key, so a front end that has a message loop
+ * pumps it in pump(). Mouse positions are in the virtual 640x480 screen. */
+struct HostUI {
+	virtual ~HostUI() {}
+	/** processes the pending events and repaints the screen when it is time; waits up to a few milliseconds for an event when wait is set (called all the time) */
+	virtual void pump(bool wait) = 0;
+	/** the oldest key as ax of INT 16h (scan code << 8 | ascii); remove = false only looks */
+	virtual bool key(uint16_t &k, bool remove) = 0;
+	/** position and buttons (bit 0 left, bit 1 right) */
+	virtual void mouse(int &x, int &y, int &buttons) = 0;
+	/** int 33h function 5 / 6: how often the button was pressed / released since the last call, and where the last time was (cleared by the call) */
+	virtual int mouseClicks(int button, bool release, int &x, int &y) = 0;
+	/** int 33h function 0Bh: the movement since the last call */
+	virtual void mouseMotion(int &dx, int &dy) = 0;
+	/** int 33h function 4: the game moves the pointer */
+	virtual void setMouse(int x, int y) = 0;
+};
+void setHostUI(HostUI *ui);
+HostUI *hostUI();
+#ifdef _WIN32
+/** a window showing the virtual screen (frontend/win32ui.cpp) */
+HostUI *createWin32UI(const char *title);
+#endif
+
 } // namespace GW
 
 #endif

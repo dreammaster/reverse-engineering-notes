@@ -548,8 +548,13 @@ static intptr_t io_ftime(const intptr_t *a, int n) {
 	p[6] = p[7] = p[8] = p[9] = 0;
 	return 0;
 }
+static HostUI *g_ui = 0;          // the interactive front end, if there is one (host.h)
 /** _clock(): processor time in ticks; a virtual clock that advances with every read (delay loops of the game wait for it) */
 static intptr_t io_clock(const intptr_t *, int) {
+	if (g_ui) {          // interactive: real time in milliseconds (the delays of the game, like the 300 of a double click, are then what they were)
+		static const clock_t start = clock();
+		return (intptr_t)((clock() - start) * 1000 / CLOCKS_PER_SEC);
+	}
 	static unsigned reads = 0;
 	return (intptr_t)(++reads / 50);
 }
@@ -589,6 +594,13 @@ static std::vector<uint16_t> g_keys;
 static size_t g_keyPos = 0;
 static unsigned g_idlePolls = 0;
 
+void setHostUI(HostUI *ui) {
+	g_ui = ui;
+}
+HostUI *hostUI() {
+	return g_ui;
+}
+
 void setKeyScript(const std::string &text) {
 	g_keys.clear();
 	g_keyPos = 0;
@@ -611,15 +623,23 @@ void setKeyScript(const std::string &text) {
 			line.erase(line.size() - 9);
 		}
 		for (size_t k = 0; k < line.size(); k++) {
-			if (line.compare(k, 7, "{SPACE}") == 0) {
-				g_keys.push_back(0x3920);
-				k += 6;
-			} else if (line.compare(k, 4, "{F4}") == 0) {
-				g_keys.push_back(0x3E00);
-				k += 3;
-			} else if (line.compare(k, 5, "{ESC}") == 0) {
-				g_keys.push_back(0x011B);
-				k += 4;
+			static const struct {
+				const char *name;
+				uint16_t key;
+			} special[] = {{"{SPACE}", 0x3920}, {"{ESC}", 0x011B}, {"{ENTER}", 0x1C0D}, {"{TAB}", 0x0F09}, {"{BS}", 0x0E08}, {"{UP}", 0x4800}, {"{DOWN}", 0x5000}, {"{LEFT}", 0x4B00},
+				{"{RIGHT}", 0x4D00}, {"{HOME}", 0x4700}, {"{END}", 0x4F00}, {"{PGUP}", 0x4900}, {"{PGDN}", 0x5100}, {"{INS}", 0x5200}, {"{DEL}", 0x5300}, {"{F1}", 0x3B00},
+				{"{F2}", 0x3C00}, {"{F3}", 0x3D00}, {"{F4}", 0x3E00}, {"{F5}", 0x3F00}, {"{F6}", 0x4000}, {"{F7}", 0x4100}, {"{F8}", 0x4200}, {"{F9}", 0x4300}, {"{F10}", 0x4400}};
+			bool found = false;
+			for (size_t t = 0; t < sizeof special / sizeof special[0]; t++) {
+				size_t len = strlen(special[t].name);
+				if (line.compare(k, len, special[t].name) == 0) {
+					g_keys.push_back(special[t].key);
+					k += len - 1;
+					found = true;
+					break;
+				}
+			}
+			if (found) {
 			} else if (line.compare(k, 6, "{SHOT}") == 0) {          // a screenshot of the game waiting for the next key (the oracle's {SHOT}), GW_SHOTS=<folder>
 				g_keys.push_back(kShotMarker);
 				k += 5;
@@ -642,6 +662,17 @@ static void inputExhausted() {
  * taken: the game's "drain the keyboard buffer" loops then find nothing (a typed-ahead script must not be eaten by them), while its wait loops, which poll
  * all the time, get the key. */
 static intptr_t nextKey(bool remove, bool blocking) {
+	if (g_ui) {          // interactive: the keys the player types (a blocking read waits for them)
+		uint16_t k;
+		for (;;) {
+			g_ui->pump(false);
+			if (g_ui->key(k, remove))
+				return k;
+			if (!blocking)
+				return 0;
+			g_ui->pump(true);
+		}
+	}
 	static unsigned markerPolls = 0;          // a screenshot is taken when the game waits: a blocking read, or enough polls without a key (the oracle's {WAIT n} idle polls)
 	while (g_keyPos < g_keys.size() && g_keys[g_keyPos] == kShotMarker && (blocking || ++markerPolls >= 3000)) {
 		markerPolls = 0;
@@ -702,6 +733,8 @@ static intptr_t io_bios_keybrd(const intptr_t *a, int) {
 	intptr_t cmd = a[0] & 0xFF;
 	if (cmd == 1)
 		return nextKey(false, false);
+	if (cmd == 2)
+		return 0;          // the shift key flags: none pressed (not a read: it must not wait for a key)
 	return nextKey(true, true);
 }
 
@@ -733,25 +766,57 @@ static intptr_t io_int86(const intptr_t *a, int n) {
 			}
 			out[0] = (uint16_t)(k & 0xFF);
 		} else if (ah == 0x0C) {                                   // flush the keyboard buffer (the script keeps its keys)
+			uint16_t dropped;
+			while (g_ui && g_ui->key(dropped, true)) {
+			}
 			out[0] = (uint16_t)(ax & 0xFF);
 		} else if (ah == 0x30) {
 			out[0] = 5;
 		}
 	} else if (intno == 0x33) {                                   // the mouse driver (DOSBox has one; the game then polls positions instead of emulating the mouse with the keyboard)
 		unsigned fn = ax;
+		static const bool mdbg = getenv("GW_MOUSEDBG") != 0;
+		if (mdbg && fn != 3 && fn != 11 && fn != 5)
+			fprintf(stderr, "[mouse] fn %u bx %u cx %u dx %u%c", fn, in[1], in[2], in[3], 10);
 		if (fn == 0) {
 			out[0] = 0xFFFF;      // installed
 			out[1] = 2;           // two buttons
 		} else if (fn == 3) {
-			out[1] = 0;           // no button pressed
-			out[2] = g_mouseX;    // position
-			out[3] = g_mouseY;
+			int x = g_mouseX, y = g_mouseY, buttons = 0;
+			if (g_ui)
+				g_ui->mouse(x, y, buttons);
+			static int lastButtons = 0;
+			if (mdbg && buttons != lastButtons)
+				fprintf(stderr, "[mouse] fn 3: buttons %d at %d,%d%c", lastButtons = buttons, x, y, 10);
+			out[1] = (uint16_t)buttons;
+			out[2] = (uint16_t)x;    // position
+			out[3] = (uint16_t)y;
 		} else if (fn == 4) {         // set the position
 			g_mouseX = in[2];
 			g_mouseY = in[3];
+			if (g_ui)
+				g_ui->setMouse(in[2], in[3]);
+		} else if ((fn == 5 || fn == 6) && g_ui) {      // presses / releases of a button since the last call
+			int x = 0, y = 0;
+			int count = g_ui->mouseClicks(in[1], fn == 6, x, y);
+			int px, py, buttons;
+			g_ui->mouse(px, py, buttons);
+			if (mdbg && count)
+				fprintf(stderr, "[mouse] fn %u button %u: %d at %d,%d%c", fn, in[1], count, x, y, 10);
+			out[0] = (uint16_t)buttons;
+			out[1] = (uint16_t)count;
+			out[2] = (uint16_t)x;
+			out[3] = (uint16_t)y;
+		} else if (fn == 0x0B && g_ui) {                // movement since the last call
+			int dx = 0, dy = 0;
+			g_ui->mouseMotion(dx, dy);
+			if (mdbg && (dx || dy))
+				fprintf(stderr, "[mouse] fn 11: moved %d,%d%c", dx, dy, 10);
+			out[2] = (uint16_t)dx;
+			out[3] = (uint16_t)dy;
 		}
 	} else if (intno == 0x16) {
-		out[0] = (uint16_t)nextKey((ax >> 8) == 0, (ax >> 8) == 0);
+		out[0] = (ax >> 8) == 2 ? 0 : (uint16_t)nextKey((ax >> 8) == 0, (ax >> 8) == 0);
 	} else if (intno == 0x10) {                                   // the video BIOS: the virtual EGA/VGA card
 		if (getenv("GW_INTDBG"))
 			fprintf(stderr, "[int86 in at %05X] %04X %04X %04X %04X" "%c", (unsigned)((uint8_t *)in - g_mem), in[0], in[1], in[2], in[3], 10);
@@ -787,6 +852,9 @@ static intptr_t io_get_keypress(const intptr_t *, int) {
 
 /** _inp(port) / _outp(port, value): the ports of the virtual video card */
 static intptr_t io_inp(const intptr_t *a, int) {
+	static unsigned reads = 0;
+	if (g_ui && (++reads & 0x3FF) == 0)
+		g_ui->pump(false);      // (the status port is polled for the vertical retrace: the window stays alive while the game draws)
 	return hwIn((uint16_t)a[0]);
 }
 static intptr_t io_outp(const intptr_t *a, int) {

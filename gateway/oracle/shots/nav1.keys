@@ -1,0 +1,29 @@
+# graphics layout, listbox navigation with the keyboard (the keyboard paths of the code the mouse also uses): arrows in the verb list, space to switch to the noun list, arrows, enter
+{WAIT 4000}
+{SPACE}{NOENTER}
+{WAIT 20000}
+{SHOT}{NOENTER}
+{WAIT 8000}
+{SPACE}{NOENTER}
+{WAIT 20000}
+{SHOT}{NOENTER}
+{WAIT 8000}
+{DOWN}{DOWN}{NOENTER}
+{WAIT 20000}
+{SHOT}{NOENTER}
+{WAIT 8000}
+{SPACE}{NOENTER}
+{WAIT 20000}
+{SHOT}{NOENTER}
+{WAIT 8000}
+{DOWN}{DOWN}{DOWN}{NOENTER}
+{WAIT 20000}
+{SHOT}{NOENTER}
+{WAIT 8000}
+{ENTER}{NOENTER}
+{WAIT 20000}
+{SHOT}{NOENTER}
+{WAIT 8000}
+{SPACE}{NOENTER}
+{WAIT 20000}
+{SHOT}{NOENTER}

@@ -719,8 +719,7 @@ static uint32_t heapAlloc(uint32_t bytes) {
 	uint32_t at = heapSkipMessageIds(g_heapNext, bytes);
 	if (at + bytes > kHeapEnd) {
 		if (getenv("GW_HEAPDBG"))          // debugging: the heap is exhausted
-			fprintf(stderr, "[heap] cannot allocate %u bytes (top %05X, used blocks %u, free ranges %u)
-", bytes, g_heapNext, (unsigned)g_heapUsed.size(), (unsigned)g_heapFree.size());
+			fprintf(stderr, "[heap] cannot allocate %u bytes (top %05X, used blocks %u, free ranges %u)\n", bytes, g_heapNext, (unsigned)g_heapUsed.size(), (unsigned)g_heapFree.size());
 		return 0;
 	}
 	if (at > g_heapNext)
