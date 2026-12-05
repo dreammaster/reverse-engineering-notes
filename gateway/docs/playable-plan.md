@@ -150,5 +150,9 @@ per host call, default 10) - the screen and transcript comparisons are unaffecte
 Two decompiler faults found on the way (manual fixes in gen_cpp.py): `Sound_loadAndStartTrack` lost `mov al, byte ptr [x]` low byte masks (the seek offset of the
 track header), `sub_1E694` (MIDI set tempo) lost the shifts of the three tempo bytes and called `sub_1E312` with the pushed `cs` as an extra argument, and
 `sub_1E60C` filled a stack buffer through `[si]` with DS (the port's stack segment is separate).
-Not done: the digitized effects (`.RS` files, `Stream_*` / `SoundBlaster_*`), the PC speaker, the volume/mute keys check, listening tests (the WAV was checked by
+Digitized effects: `Stream_loadFile("zap.rs")` reads the file in chunks (a 32 byte header per chunk: +6 timer divisor 0x48, +7 sample count; samples = pulse widths
+1..divisor-1 of the speaker timer channel, 0 ends) and `Stream_processChunk` (hand written, never generated) plays each; the port's host version converts the counts to
+PCM at 1193182 / divisor Hz and mixes them into the output (`GW_FXTEST=<file.RS>` queues one file in a WAV run). The original only starts an effect while no music
+track is active (`word_C8582` bit 0x40), so with the AdLib music they are rare; the sample rate and level mapping are inferred from the data, not verified by ear.
+Not done: the Sound Blaster / PC speaker hardware paths themselves (`Stream_selectHandler` stays a stub), the volume/mute keys check, listening tests (the WAV was checked by
 spectrum/level only; the OPL2 envelope/KSL constants are approximations).

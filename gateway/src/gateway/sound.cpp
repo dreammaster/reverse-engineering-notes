@@ -394,6 +394,23 @@ struct SoundState {
 };
 static SoundState g_s;
 
+/* the digitized effects (.RS files: the original plays them chunk by chunk through the PC speaker / Sound Blaster; the host converts the samples and mixes them in) */
+static std::vector<int16_t> g_fx;
+static size_t g_fxPos = 0;
+
+/** n mono samples of the music and the effects (the caller holds the lock) */
+static void mixOut(int16_t *out, int n) {
+	g_s.opl.generate(out, n);
+	for (int i = 0; i < n && g_fxPos < g_fx.size(); i++) {
+		int v = out[i] + g_fx[g_fxPos++];
+		out[i] = (int16_t)(v > 32767 ? 32767 : v < -32768 ? -32768 : v);
+	}
+	if (g_fxPos >= g_fx.size()) {
+		g_fx.clear();
+		g_fxPos = 0;
+	}
+}
+
 bool soundEnabled() {
 	if (!g_s.decided) {
 		g_s.decided = true;
@@ -477,7 +494,7 @@ static DWORD WINAPI audioThread(LPVOID) {
 			while (!(g_s.hdr[i].dwFlags & WHDR_DONE) && !g_s.stopThread)
 				Sleep(2);
 			EnterCriticalSection(&g_s.lock);
-			g_s.opl.generate(g_s.buf[i], 2048);
+			mixOut(g_s.buf[i], 2048);
 			LeaveCriticalSection(&g_s.lock);
 			g_s.hdr[i].dwFlags &= ~WHDR_DONE;
 			waveOutWrite(g_s.device, &g_s.hdr[i], sizeof(WAVEHDR));
@@ -487,6 +504,7 @@ static DWORD WINAPI audioThread(LPVOID) {
 }
 #endif
 
+static void fxTest();
 void soundStart() {
 	if (!soundEnabled() || g_s.running)
 		return;
@@ -494,6 +512,7 @@ void soundStart() {
 		g_s.wavPath = getenv("GW_SOUNDWAV");
 		g_s.running = true;
 		g_s.renderedUs = 0;
+		fxTest();
 		return;
 	}
 #ifdef _WIN32
@@ -628,7 +647,7 @@ void soundPoll(bool force) {
 		if (n > 0) {
 			size_t at = g_s.wav.size();
 			g_s.wav.resize(at + (size_t)n);
-			g_s.opl.generate(&g_s.wav[at], n);
+			mixOut(&g_s.wav[at], n);
 			g_s.renderedUs += (double)n * 1e6 / kRate;
 		}
 	}
@@ -678,7 +697,60 @@ static intptr_t host_setDelay(const intptr_t *a, int) {             // sub_1CCB5
 	return 0;
 }
 
+/** Stream_processChunk(chunk far pointer, flag): one chunk of a .RS file: a 32 byte header (+5 version, +6 the timer divisor of the sample rate (0x48: 16.6 kHz), +7 the number of
+ *  samples) and samples: the counts of the speaker's timer channel (1 .. divisor - 1 = the width of the pulse, so the level is (count - divisor / 2) / (divisor / 2)); 0 ends the data */
+static intptr_t host_Stream_processChunk(const intptr_t *a, int n) {
+	extern uint8_t g_mem[];
+	if (n < 2 || !g_s.running)
+		return 0;
+	uint32_t seg, off;
+	if (a[0] > 0xFFFF) {
+		seg = (uint32_t)(a[0] >> 16) & 0xFFFF;
+		off = (uint32_t)a[0] & 0xFFFF;
+	} else {
+		off = (uint32_t)a[0] & 0xFFFF;
+		seg = (uint32_t)a[1] & 0xFFFF;
+	}
+	const uint8_t *hdr = g_mem + seg * 16u + off;
+	unsigned divisor = hdr[6] ? hdr[6] : 0x48;
+	unsigned count = hdr[7] | (hdr[8] << 8);
+	const uint8_t *data = hdr + 0x20;
+	double step = (1193182.0 / divisor) / kRate;          // source samples per output sample
+	size_t len = 0;
+	while (len < count && data[len])
+		len++;
+	lockSound();
+	double pos = 0;
+	while ((size_t)pos + 1 < len) {
+		size_t i = (size_t)pos;
+		double f = pos - (double)i, v = data[i] * (1 - f) + data[i + 1] * f;
+		g_fx.push_back((int16_t)((v - divisor / 2.0) / (divisor / 2.0) * 9000.0));
+		pos += step;
+	}
+	unlockSound();
+	if (dbgOn())
+		fprintf(stderr, "[snd] effect chunk: %u samples at divisor %u%c", (unsigned)len, divisor, 10);
+	return 0;
+}
+
+/** testing: GW_FXTEST=<file.RS> queues the file as one chunk when the run starts */
+static void fxTest() {
+	extern uint8_t g_mem[];
+	if (const char *f = getenv("GW_FXTEST")) {
+		if (FILE *fp = fopen(f, "rb")) {
+			size_t n = fread(g_mem + 0xE9000, 1, 0x8000, fp);
+			fclose(fp);
+			g_mem[0xE9000 + n] = 0;
+			intptr_t a[2] = {(intptr_t)0xE9000, 0};
+			a[0] = 0;
+			a[1] = 0xE900;
+			host_Stream_processChunk(a, 2);
+		}
+	}
+}
+
 void soundInstallHost() {
+	registerHost("Stream_processChunk", host_Stream_processChunk);
 	registerHost("Sound_setTimerRate", host_Sound_setTimerRate);
 	registerHost("sub_1CC58", host_installTimer);
 	registerHost("sub_1CCA0", host_uninstallTimer);
