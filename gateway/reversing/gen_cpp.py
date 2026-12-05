@@ -57,8 +57,9 @@ for line in open(os.path.join(symdir, "segments.tsv")):
 names = re.findall(r"^(\S+)\s+proc (?:near|far)", open(G.lift_handlers.ASM, encoding="utf-8", errors="replace").read(), re.M)
 ctx = decomp_gen.Ctx()
 funcs = collections.OrderedDict()
+only = set(os.environ.get("GW_GEN_ONLY", "").split(",")) - {""}          # debugging: decompile only these functions
 for n in names:
-    if n in funcs or n in exclude or not re.match(r"^[A-Za-z_][A-Za-z_0-9]*\??$", n):
+    if (only and n not in only) or n in funcs or n in exclude or not re.match(r"^[A-Za-z_][A-Za-z_0-9]*\??$", n):
         continue
     try:
         funcs[n] = function_text(ctx, n)
@@ -466,6 +467,11 @@ def convert(fname, text):
     body = body.replace("mem16(mem16(seg_D0FB6, (&dword_4DA92 + 2)), mem16(seg_D0FB6, dword_4DA92))", "biosTicks()")
     body = apply_manual_fixes(fname, body)
     body = pump_loops(body)
+    # a word argument that the function uses as two bytes (`and byte ptr [bp+7], 0Fh` / `mov ax, [bp+6]`): the decompiler declared the low byte (arg_0) and the high byte (arg_1)
+    # and still writes the word's high byte as `arg_0 >> 8` (0 for a byte)
+    for lo_name, k in re.findall(r"uint8_t (arg_[0-9A-F]+) = \(uint8_t\)p(\d+);", NL.join(pre)):
+        for hi_name in re.findall(r"HiByteRef (arg_[0-9A-F]+)\(p%s\);" % k, NL.join(pre)):
+            body = re.sub(r"\b%s >> 8\b" % lo_name, hi_name, body)
     return head + sig + NL.join([""] + pre) + body
 
 

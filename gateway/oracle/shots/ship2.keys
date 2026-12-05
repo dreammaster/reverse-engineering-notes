@@ -1,0 +1,234 @@
+{WAIT 4000}
+{SPACE}{NOENTER}
+{WAIT 20000}
+{SPACE}{NOENTER}
+{WAIT 20000}
+{F4}{NOENTER}
+open drawer
+take all
+read book
+put card in slot
+{ESC}{NOENTER}
+e
+n
+n
+take rose
+flip lever
+wait
+wait
+wait
+wait
+put screwdriver in toolbox
+wait
+wait
+put wrench in toolbox
+wait
+wait
+put pliers in toolbox
+wait
+s
+s
+nw
+give rose to receptionist
+read magazine
+give book to receptionist
+turn on dataman
+{ESC}{NOENTER}
+u
+sit
+wear collar
+press button
+give drink to bartender
+put drink in scanner
+open collar
+take pin
+d
+se
+n
+d
+n
+w
+get gun
+open vent
+press button
+wait
+put gun in vent
+e
+s
+w
+open vent
+press button
+wait
+take gun
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+wait
+wait
+wait
+wait
+e
+u
+s
+e
+sit down
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+drink drink
+wait
+wait
+wait
+wait
+wait
+wait
+buy thom a drink
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+buy thom a drink
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+buy nubar a drink
+wait
+wait
+wait
+wait
+wait
+play game
+3
+3
+2
+4
+1
+1
+3
+2
+4
+3
+4
+w
+w
+s
+s
+put medallion in depression
+take fork
+put fork in device
+take hologram
+put hologram on pedestal
+take fork
+n
+n
+e
+sit down
+read memo
+wait
+wait
+wait
+wait
+wait
+ask terri about orion
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+read napkin
+wait
+wait
+wait
+w
+w
+sleep
+wait
+wait
+wait
+wait
+wait
+wait
+wait
+{SPACE}{NOENTER}
+get all
+inventory
+put card in slot
+{ESC}{NOENTER}
+e
+n
+d
+s
+s
+s
+u
+sit
+{WAIT 20000}
+{SHOT}{NOENTER}
+{WAIT 8000}
+{SPACE}{NOENTER}
+{WAIT 20000}
+{SHOT}{NOENTER}
+{WAIT 8000}
+c{NOENTER}
+{WAIT 20000}
+{SHOT}{NOENTER}
+{WAIT 8000}
+v{NOENTER}
+{WAIT 20000}
+{SHOT}{NOENTER}
+{WAIT 8000}
+i{NOENTER}
+{WAIT 20000}
+{SHOT}{NOENTER}
+{WAIT 8000}
+c{NOENTER}
+{WAIT 20000}
+{SHOT}{NOENTER}
+{WAIT 8000}

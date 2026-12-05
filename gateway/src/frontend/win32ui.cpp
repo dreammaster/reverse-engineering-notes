@@ -113,8 +113,8 @@ private:
 		int w, h;
 		if (!hwDumpIndexed(&w, &h, &_pixels[0], (int)_pixels.size()))
 			return;
-		uint32_t pal[16];
-		for (int i = 0; i < 16; i++) {
+		uint32_t pal[256];
+		for (int i = 0; i < 256; i++) {
 			uint8_t rgb[3];
 			hwPaletteRGB(i, rgb);
 			pal[i] = ((uint32_t)rgb[0] << 16) | ((uint32_t)rgb[1] << 8) | rgb[2];
@@ -122,7 +122,7 @@ private:
 		_w = w;
 		_h = h;
 		for (int i = 0; i < w * h; i++)
-			_frame[i] = pal[_pixels[i] & 15];
+			_frame[i] = pal[_pixels[i]];
 	}
 
 	/** where the picture goes in the window (4:3, centred) */

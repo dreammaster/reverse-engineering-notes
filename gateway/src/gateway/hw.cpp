@@ -14,6 +14,7 @@
 #include <time.h>
 #include "gateway/rt.h"
 #include "gateway/sound.h"
+#include "gateway/host.h"
 
 namespace GW {
 
@@ -158,7 +159,7 @@ uint8_t hwVideoRead(uint16_t seg, uint16_t off) {
 	if (seg == 0xB800)
 		return v.cga[off & 0x3FFF];
 	if (v.mode == 0x13)
-		return v.plane[off & 3][off >> 2];          // chain-4 layout is not modelled; mode 13h uses plane 0 linearly below
+		return v.plane[0][off];          // chain-4 layout is not modelled: mode 13h is plane 0, linearly (hwVideoWrite does the same)
 	for (int p = 0; p < 4; p++)
 		v.latch[p] = v.plane[p][off];
 	if (!(v.gc[5] & 8))
@@ -271,6 +272,8 @@ void hwOut(uint16_t port, uint8_t val) {
 	case 0x3C7: v.dacReadIndex = val; v.dacComp = 0; break;
 	case 0x3C8: v.dacWriteIndex = val; v.dacComp = 0; break;
 	case 0x3C9:
+		if (getenv("GW_DACDBG") && v.dacWriteIndex == (uint8_t)strtoul(getenv("GW_DACDBG"), 0, 10))          // debugging: writes of one DAC entry
+			fprintf(stderr, "[dac] %d comp %d = %02X (cs:ip %04X:%04X, last host call %s)%c", v.dacWriteIndex, v.dacComp, val, g_cpu.cs, g_cpu.ip, hostLastCall(), 10);
 		v.dac[v.dacWriteIndex][v.dacComp] = val & 0x3F;
 		if (++v.dacComp == 3) {
 			v.dacComp = 0;
@@ -422,12 +425,19 @@ uint8_t hwVideoMode() { return v.mode; }
 /** 640x200 / 640x350 EGA/VGA planar: one byte per pixel with the colour index 0..15 */
 bool hwDumpIndexed(int *width, int *height, uint8_t *pixels, int maxPixels) {
 	int w = 640, h = v.mode == 0x0E ? 200 : (v.mode == 0x10 ? 350 : (v.mode == 0x12 ? 480 : 200));
-	if (v.mode == 0x0D) {
+	if (v.mode == 0x0D || v.mode == 0x13) {
 		w = 320;
 		h = 200;
 	}
 	if (w * h > maxPixels)
 		return false;
+	if (v.mode == 0x13) {          // the ship console: 320x200 with 256 colours, one byte per pixel (mode 13h is modelled linearly in plane 0)
+		for (int i = 0; i < w * h; i++)
+			pixels[i] = v.plane[0][i];
+		*width = w;
+		*height = h;
+		return true;
+	}
 	uint16_t start = (uint16_t)((v.crt[0x0C] << 8) | v.crt[0x0D]);
 	int stride = w / 8;
 	for (int y = 0; y < h; y++)
@@ -463,21 +473,39 @@ bool hwSavePPM(const char *path) {
 			fprintf(stderr, " %02X%02X%02X", v.dac[v.attr[i] & 0x3F][0], v.dac[v.attr[i] & 0x3F][1], v.dac[v.attr[i] & 0x3F][2]);
 		fprintf(stderr, "\n");
 	}
+	if (getenv("GW_HWDBG") && v.mode == 0x13) {          // debugging: the palette index and DAC entry of the pixel GW_HWPIX=x,y
+		unsigned hist[256] = {0};
+		for (int i = 0; i < w * h; i++)
+			hist[px[i]]++;
+		fprintf(stderr, "[hw] palette indexes in use:");
+		for (int i = 0; i < 256; i++)
+			if (hist[i])
+				fprintf(stderr, " %d:%u(%02X%02X%02X)", i, hist[i], v.dac[i][0], v.dac[i][1], v.dac[i][2]);
+		fprintf(stderr, "%c", 10);
+		const char *pp = getenv("GW_HWPIX");
+		int px0 = 0, py0 = 0;
+		if (pp && sscanf(pp, "%d,%d", &px0, &py0) == 2) {
+			int idx = px[py0 * w + px0];
+			fprintf(stderr, "[hw] pixel %d,%d index %d dac %02X %02X %02X%c", px0, py0, idx, v.dac[idx][0], v.dac[idx][1], v.dac[idx][2], 10);
+		}
+	}
 	FILE *f = fopen(path, "wb");
 	if (!f)
 		return false;
-	fprintf(f, "P6 %d %d 255 ", w, h);
-	for (int i = 0; i < w * h; i++) {
-		uint8_t rgb[3];
-		hwPaletteRGB(px[i], rgb);
-		fwrite(rgb, 1, 3, f);
-	}
+	const int sx = v.mode == 0x13 ? 2 : 1;          // DOSBox shows the 320x200 modes doubled (640x400): the screenshots of both sides have the same size
+	fprintf(f, "P6 %d %d 255 ", w * sx, h * sx);
+	for (int y = 0; y < h * sx; y++)
+		for (int x = 0; x < w * sx; x++) {
+			uint8_t rgb[3];
+			hwPaletteRGB(px[(y / sx) * w + x / sx], rgb);
+			fwrite(rgb, 1, 3, f);
+		}
 	fclose(f);
 	return true;
 }
 
 void hwPaletteRGB(int index, uint8_t *rgb) {
-	const uint8_t *e = v.dac[v.attr[index & 15] & 0x3F];
+	const uint8_t *e = v.mode == 0x13 ? v.dac[index & 255] : v.dac[v.attr[index & 15] & 0x3F];
 	for (int k = 0; k < 3; k++)
 		rgb[k] = (uint8_t)((e[k] << 2) | (e[k] >> 4));
 }

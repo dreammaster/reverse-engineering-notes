@@ -7,6 +7,7 @@
 #include <cctype>
 #include <cstring>
 #include <dirent.h>
+#include <map>
 #include <sys/stat.h>
 #include <cstdio>
 #include <cstdlib>
@@ -755,6 +756,15 @@ static intptr_t io_time(const intptr_t *a, int n) {
 
 /* ---- keyboard: the commands come from a script (one line = the characters typed followed by Enter, `{SPACE}` and `{F4}` for special keys) */
 static const uint16_t kShotMarker = 0xFFFF;
+/** scripted mouse (headless runs): {MOVE fx fy} (per mille of the mouse range the program set), {MDOWN}, {MUP} (left button); a marker 0xFE00 | index in g_keys, performed when the program polls */
+struct MouseAction {
+	int kind, fx, fy;
+};
+static std::vector<MouseAction> g_mouseActions;
+static int g_sMx = 320, g_sMy = 100, g_sBtn = 0, g_rangeX = 639, g_rangeY = 199;
+static unsigned g_sPress[2] = {0, 0}, g_sRelease[2] = {0, 0};
+static int g_sPressX[2], g_sPressY[2], g_sReleaseX[2], g_sReleaseY[2];
+static std::map<size_t, unsigned> g_shotPolls;          // key script position of a {SHOT} -> the idle polls asked for by the {WAIT n} before it
 static std::vector<uint16_t> g_keys;
 static size_t g_keyPos = 0;
 static unsigned g_idlePolls = 0;
@@ -769,6 +779,9 @@ HostUI *hostUI() {
 void setKeyScript(const std::string &text) {
 	g_keys.clear();
 	g_keyPos = 0;
+	g_shotPolls.clear();
+	g_mouseActions.clear();
+	unsigned lastWait = 0;
 	size_t i = 0;
 	while (i < text.size()) {
 		size_t e = text.find('\n', i);
@@ -780,8 +793,20 @@ void setKeyScript(const std::string &text) {
 			line.erase(line.size() - 1);
 		if (!line.empty() && line[0] == '#')
 			continue;
-		if (line.compare(0, 6, "{WAIT ") == 0)      // (idle polls of the oracle's DOSBox: the port needs no delay)
+		if (line.compare(0, 6, "{WAIT ") == 0) {      // (idle polls of the oracle's DOSBox: the port needs no delay, but a screenshot waits as many polls as the oracle's)
+			lastWait = (unsigned)strtoul(line.c_str() + 6, 0, 10);
 			continue;
+		}
+		if (line.compare(0, 6, "{MOVE ") == 0 || line == "{MDOWN}" || line == "{MUP}") {
+			MouseAction ma = {line == "{MDOWN}" ? 1 : (line == "{MUP}" ? 2 : 0), 0, 0};
+			if (ma.kind == 0)
+				sscanf(line.c_str() + 6, "%d %d", &ma.fx, &ma.fy);
+			g_shotPolls[g_keys.size()] = lastWait;
+			lastWait = 0;
+			g_keys.push_back((uint16_t)(0xFE00 | g_mouseActions.size()));
+			g_mouseActions.push_back(ma);
+			continue;
+		}
 		bool enter = true;
 		if (line.size() >= 9 && line.compare(line.size() - 9, 9, "{NOENTER}") == 0) {
 			enter = false;
@@ -806,6 +831,8 @@ void setKeyScript(const std::string &text) {
 			}
 			if (found) {
 			} else if (line.compare(k, 6, "{SHOT}") == 0) {          // a screenshot of the game waiting for the next key (the oracle's {SHOT}), GW_SHOTS=<folder>
+				g_shotPolls[g_keys.size()] = lastWait;
+				lastWait = 0;
 				g_keys.push_back(kShotMarker);
 				k += 5;
 			} else {
@@ -814,6 +841,37 @@ void setKeyScript(const std::string &text) {
 		}
 		if (enter)
 			g_keys.push_back(0x1C0D);
+	}
+}
+
+/** performs the scripted mouse actions that are due (each after the idle polls of its {WAIT n}; the polls of the keyboard and of the mouse driver count) */
+static void scriptedMouse(bool blocking) {
+	while (g_keyPos < g_keys.size() && (g_keys[g_keyPos] & 0xFF00) == 0xFE00) {
+		static unsigned mousePolls = 0;
+		if (!blocking && ++mousePolls < g_shotPolls[g_keyPos])
+			return;
+		mousePolls = 0;
+		const MouseAction &ma = g_mouseActions[g_keys[g_keyPos] & 0xFF];
+		if (getenv("GW_KEYDBG"))
+			fprintf(stderr, "[key] mouse action %d %d %d at %u%c", ma.kind, ma.fx, ma.fy, (unsigned)g_keyPos, 10);
+		g_keyPos++;
+		if (ma.kind == 0) {
+			g_sMx = ma.fx * g_rangeX / 1000;
+			g_sMy = ma.fy * g_rangeY / 1000;
+		} else {
+			int b = 0;          // (the left button)
+			if (ma.kind == 1) {
+				g_sBtn |= 1;
+				g_sPress[b]++;
+				g_sPressX[b] = g_sMx;
+				g_sPressY[b] = g_sMy;
+			} else {
+				g_sBtn &= ~1;
+				g_sRelease[b]++;
+				g_sReleaseX[b] = g_sMx;
+				g_sReleaseY[b] = g_sMy;
+			}
+		}
 	}
 }
 
@@ -853,8 +911,11 @@ static intptr_t nextKey(bool remove, bool blocking) {
 			soundPoll(true);          // (the music goes on while the game waits for the player)
 		}
 	}
+	scriptedMouse(blocking);
+	if (g_keyPos < g_keys.size() && (g_keys[g_keyPos] & 0xFF00) == 0xFE00)
+		return 0;          // (the next mouse action still waits for its idle polls)
 	static unsigned markerPolls = 0;          // a screenshot is taken when the game waits: a blocking read, or enough polls without a key (the oracle's {WAIT n} idle polls)
-	while (g_keyPos < g_keys.size() && g_keys[g_keyPos] == kShotMarker && (blocking || ++markerPolls >= 3000)) {
+	while (g_keyPos < g_keys.size() && g_keys[g_keyPos] == kShotMarker && (blocking || ++markerPolls >= std::max(3000u, g_shotPolls[g_keyPos]))) {
 		markerPolls = 0;
 		static int shots = 0;
 		if (const char *dir = getenv("GW_SHOTS")) {
@@ -958,13 +1019,24 @@ static intptr_t io_int86(const intptr_t *a, int n) {
 		static const bool mdbg = getenv("GW_MOUSEDBG") != 0;
 		if (mdbg && fn != 3 && fn != 11 && fn != 5)
 			fprintf(stderr, "[mouse] fn %u bx %u cx %u dx %u%c", fn, in[1], in[2], in[3], 10);
+		if (!g_ui && (fn == 3 || fn == 5 || fn == 6 || fn == 0x0B))
+			scriptedMouse(false);
 		if (fn == 0) {
 			out[0] = 0xFFFF;      // installed
 			out[1] = 2;           // two buttons
+		} else if (fn == 7) {
+			g_rangeX = in[3];
+		} else if (fn == 8) {
+			g_rangeY = in[3];
 		} else if (fn == 3) {
 			int x = g_mouseX, y = g_mouseY, buttons = 0;
 			if (g_ui)
 				g_ui->mouse(x, y, buttons);
+			else {
+				x = g_sMx;
+				y = g_sMy;
+				buttons = g_sBtn;
+			}
 			static int lastButtons = 0;
 			if (mdbg && buttons != lastButtons)
 				fprintf(stderr, "[mouse] fn 3: buttons %d at %d,%d%c", lastButtons = buttons, x, y, 10);
@@ -974,8 +1046,18 @@ static intptr_t io_int86(const intptr_t *a, int n) {
 		} else if (fn == 4) {         // set the position
 			g_mouseX = in[2];
 			g_mouseY = in[3];
+			g_sMx = in[2];
+			g_sMy = in[3];
 			if (g_ui)
 				g_ui->setMouse(in[2], in[3]);
+		} else if ((fn == 5 || fn == 6) && !g_ui) {      // scripted mouse: presses / releases since the last call
+			unsigned bt = in[1] & 1;
+			unsigned &count = fn == 5 ? g_sPress[bt] : g_sRelease[bt];
+			out[0] = (uint16_t)g_sBtn;
+			out[1] = (uint16_t)count;
+			out[2] = (uint16_t)(fn == 5 ? g_sPressX[bt] : g_sReleaseX[bt]);
+			out[3] = (uint16_t)(fn == 5 ? g_sPressY[bt] : g_sReleaseY[bt]);
+			count = 0;
 		} else if ((fn == 5 || fn == 6) && g_ui) {      // presses / releases of a button since the last call
 			int x = 0, y = 0;
 			int count = g_ui->mouseClicks(in[1], fn == 6, x, y);

@@ -34,6 +34,15 @@ ignored. `{WAIT n}` on its own line = skip n idle polls before the next key.
 `{ESC} {ENTER} {TAB} {BS} {SPACE} {LBRACE}`, arrows, `{HOME} {END} {PGUP}
 {PGDN} {INS} {DEL}`, `{F1}`..`{F10}`.
 
+## Scripted mouse ({MOVE}, {MDOWN}, {MUP})
+
+The ship console (and other screens of the graphics layouts) are mouse driven. `docs/dosbox-mouse.patch` (on top of the key script patch; `bios_keyboard.cpp`, `mouse.cpp`) adds the
+tokens `{MOVE fx fy}` (the mouse position in per mille of the range the program set with INT 33h 7/8, e.g. `{MOVE 133 380}` = 13.3 % / 38 %), `{MDOWN}` and `{MUP}` (left button).
+They are performed when the program polls the keyboard (INT 16h) or the mouse driver (INT 33h 3/5/6/0Bh; a program waiting for the button to be released does not poll keys), after
+the idle polls of a `{WAIT n}` before them (press and release need a `{WAIT 3000}` between them). The port reads the same tokens from `GW_KEYS` (host_io.cpp, scripted mouse state
+for INT 33h when there is no window). DOSBox draws its own mouse cursor into the screenshots: `IGNORE` the rectangle around the position.
+The ship console is mode 13h (320x200, 256 colours); DOSBox's screenshots of it are 640x400 (every pixel doubled), the port's too (hwSavePPM).
+
 ## Screenshots ({SHOT})
 
 `{SHOT}{NOENTER}` (a key script token) makes the patched DOSBox write the next rendered frame as a binary PPM (640x480) to `shotNNN.ppm` in the folder named by

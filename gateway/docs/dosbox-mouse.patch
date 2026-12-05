@@ -1,0 +1,71 @@
+--- a/src/ints/bios_keyboard.cpp
++++ b/src/ints/bios_keyboard.cpp
+@@ -478,6 +478,10 @@
+ #include <stdlib.h>
+ #include <string.h>
+ #include <ctype.h>
++#include "mouse.h"
++/* scripted mouse: {MOVE fx fy} (per mille of the mouse range of the program), {MDOWN}, {MUP} (left button) */
++struct script_mouse_action { int kind; int fx, fy; };
++static std::vector<script_mouse_action> script_mouse;
+ 
+ static std::vector<Bit16u> script_keys;
+ static size_t script_pos=0;
+@@ -533,6 +537,14 @@
+ 			} else { script_waits.push_back(atoi(s.c_str()+6)); }
+ 			continue;
+ 		}
++		if (s.compare(0,1,"{")==0 && (s.compare(0,6,"{MOVE ")==0 || s=="{MDOWN}" || s=="{MUP}")) {   /* a mouse action, performed when the program polls (after the idle polls of a {WAIT n} before it) */
++			script_mouse_action ma; ma.kind=(s=="{MDOWN}")?1:((s=="{MUP}")?2:0); ma.fx=ma.fy=0;
++			if (ma.kind==0) sscanf(s.c_str()+6,"%d %d",&ma.fx,&ma.fy);
++			size_t at=script_keys.size();
++			script_keys.push_back((Bit16u)(0xFE00|script_mouse.size())); script_mouse.push_back(ma);
++			(void)at;
++			continue;
++		}
+ 		size_t startkey=script_keys.size();
+ 		bool enter=true;
+ 		if (s.size()>=9 && s.compare(s.size()-9,9,"{NOENTER}")==0) { enter=false; s.erase(s.size()-9); }
+@@ -556,6 +568,16 @@
+ 	LOG_MSG("DOSBOX_KEYS: %u keys from %s",(unsigned)script_keys.size(),fn); if (getenv("DOSBOX_KEYLOG")) { FILE *f=fopen(getenv("DOSBOX_KEYLOG"),"a"); if (f) { fprintf(f,"loaded %u keys poll=%d\n",(unsigned)script_keys.size(),script_poll); fclose(f);} }
+ }
+ 
++static bool script_feed(bool blocking);
++const char *Script_MouseInfo(void);
++/* the program polls the mouse driver (INT 33h 3/5/6/0Bh): the script's mouse actions are performed here too, a program that waits for the button to be released does not poll the keyboard */
++void Script_MousePoll(void) {
++	if (!script_loaded || !script_enabled || !script_poll || script_pos>=script_keys.size()) return;
++	if ((script_keys[script_pos]&0xFF00)!=0xFE00) return;
++	if (script_pos<script_waits.size() && script_waits[script_pos]>0) { script_waits[script_pos]--; return; }
++	script_feed(false);
++}
++
+ /* called when the program asks for a key and the BIOS buffer is empty; returns true if a key was added to the buffer */
+ static bool script_feed(bool blocking) {
+ 	if (!script_loaded) script_load();
+@@ -568,6 +590,12 @@
+ 		return false;
+ 	}
+ 	if (script_pos<script_waits.size() && script_waits[script_pos]>0) { script_waits[script_pos]--; return false; }
++	if ((script_keys[script_pos]&0xFF00)==0xFE00) {   /* a mouse action */
++		const script_mouse_action &ma=script_mouse[script_keys[script_pos]&0xFF];
++		if (ma.kind==0) Mouse_CursorMoved(0,0,ma.fx/1000.0f,ma.fy/1000.0f,false); else if (ma.kind==1) Mouse_ButtonPressed(0); else Mouse_ButtonReleased(0);
++		if (getenv("DOSBOX_KEYLOG")) { FILE *f=fopen(getenv("DOSBOX_KEYLOG"),"a"); if (f) { fprintf(f,"mouse action pos=%u kind=%d fx=%d fy=%d %s\n",(unsigned)script_pos,ma.kind,ma.fx,ma.fy,Script_MouseInfo()); fclose(f);} }
++		script_pos++; return false;
++	}
+ 	if (script_keys[script_pos]==0xffff) { CaptureState|=CAPTURE_IMAGE; script_pos++; return false; }   /* {SHOT}: screenshot of the next frame */
+ 	{ bool ok=BIOS_AddKeyToBuffer(script_keys[script_pos]); if (getenv("DOSBOX_KEYLOG")) { FILE *f=fopen(getenv("DOSBOX_KEYLOG"),"a"); if (f) { fprintf(f,"feed pos=%u key=%04x ok=%d blocking=%d\n",(unsigned)script_pos,script_keys[script_pos],ok,blocking); fclose(f);} } if (ok) script_pos++; return ok; }
+ }
+--- a/src/ints/mouse.cpp
++++ b/src/ints/mouse.cpp
+@@ -677,7 +677,10 @@
+ 	mouse.in_UIR = false;
+ }
+ 
++void Script_MousePoll(void);
++const char *Script_MouseInfo(void) { static char b[128]; sprintf(b,"x=%.1f y=%.1f range x %d..%d y %d..%d",mouse.x,mouse.y,(int)mouse.min_x,(int)mouse.max_x,(int)mouse.min_y,(int)mouse.max_y); return b; }
+ static Bitu INT33_Handler(void) {
++	if (reg_ax==0x03 || reg_ax==0x05 || reg_ax==0x06 || reg_ax==0x0b) Script_MousePoll();
+ //	LOG(LOG_MOUSE,LOG_NORMAL)("MOUSE: %04X %X %X %d %d",reg_ax,reg_bx,reg_cx,POS_X,POS_Y);
+ 	switch (reg_ax) {
+ 	case 0x00:	/* Reset Driver and Read Status */
