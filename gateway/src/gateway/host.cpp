@@ -190,6 +190,8 @@ static bool emuAllowed(const char *name) {
 		return false;
 	if (emuForced(name))
 		return true;
+	if (!strcmp(name, "Commset_show"))           // the modal CommNet screen (mouse cursor, menus): drawn by the interpreted graphics library
+		return true;
 	uint32_t ea = f->ea;
 	return ea == 0x170F6 || (ea >= 0x21352 && ea < 0x21900) || (ea >= 0x22600 && ea < 0x23500) || (ea >= 0x2A4E0 && ea < 0x2D100);
 }
@@ -275,7 +277,8 @@ intptr_t hostCall(const char *name, const intptr_t *args, int nargs) {
 		}
 	std::map<std::string, HostFn>::iterator it = registry().find(name);
 	if (it == registry().end()) {
-		if (missing().insert(name).second && g_trace)
+		static const bool reportMissing = getenv("GW_MISSING") != 0;          // debugging: every function that is neither generated nor a host function nor interpreted
+		if (missing().insert(name).second && (g_trace || reportMissing))
 			fprintf(stderr, "[host] unimplemented: %s (%d args)\n", name, nargs);
 		return 0;
 	}
@@ -714,8 +717,12 @@ static uint32_t heapAlloc(uint32_t bytes) {
 		return at;
 	}
 	uint32_t at = heapSkipMessageIds(g_heapNext, bytes);
-	if (at + bytes > kHeapEnd)
+	if (at + bytes > kHeapEnd) {
+		if (getenv("GW_HEAPDBG"))          // debugging: the heap is exhausted
+			fprintf(stderr, "[heap] cannot allocate %u bytes (top %05X, used blocks %u, free ranges %u)
+", bytes, g_heapNext, (unsigned)g_heapUsed.size(), (unsigned)g_heapFree.size());
 		return 0;
+	}
 	if (at > g_heapNext)
 		g_heapFree[g_heapNext] = at - g_heapNext;
 	g_heapNext = at + bytes;
@@ -915,7 +922,6 @@ static intptr_t host_TextWindow_addDirect(const intptr_t *a, int n) {
 void installHost() {
 	registerHost("TextWindow_addChar", host_TextWindow_addChar);
 	registerHost("TextWindow_addDirect", host_TextWindow_addDirect);
-	registerHost("TextWindow_showMorePrompt", host_return_zero);
 	registerHost("_setjmp", host_setjmp);
 	registerHost("_longjmp", host_longjmp);
 	registerHost("thunk_gatemain_start", host_noop_startup);
@@ -952,7 +958,6 @@ void installHost() {
 	registerHost("get_largest_free_block_2", host_free_block);
 	registerHost("compact_memory", host_return_zero);
 	registerHost("memmgr_info", host_return_zero);
-	registerHost("Memory_Release", host_return_zero);
 	registerHost("allocate_mem", host_allocate_mem);
 	registerHost("get_message", host_get_message);
 	installIO();

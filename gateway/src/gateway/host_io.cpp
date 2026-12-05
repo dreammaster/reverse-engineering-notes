@@ -706,6 +706,8 @@ static intptr_t io_bios_keybrd(const intptr_t *a, int) {
 }
 
 /** _int86(intno, in regs, out regs): REGS = ax, bx, cx, dx, si, di, cflag */
+static uint16_t g_mouseX = 320, g_mouseY = 240;          // DOSBox's mouse driver starts in the middle of the screen
+
 static intptr_t io_int86(const intptr_t *a, int n) {
 	ArgCursor c(a, n);
 	intptr_t intno = c.word() & 0xFF;
@@ -742,8 +744,11 @@ static intptr_t io_int86(const intptr_t *a, int n) {
 			out[1] = 2;           // two buttons
 		} else if (fn == 3) {
 			out[1] = 0;           // no button pressed
-			out[2] = 0;
-			out[3] = 0;           // position
+			out[2] = g_mouseX;    // position
+			out[3] = g_mouseY;
+		} else if (fn == 4) {         // set the position
+			g_mouseX = in[2];
+			g_mouseY = in[3];
 		}
 	} else if (intno == 0x16) {
 		out[0] = (uint16_t)nextKey((ax >> 8) == 0, (ax >> 8) == 0);

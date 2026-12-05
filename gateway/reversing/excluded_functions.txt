@@ -36,7 +36,6 @@ memmgr_info
 _sprintf
 _vsprintf
 thunk_gatemain_start
-TextWindow_showMorePrompt
 get_keypress
 _strlen
 _strlwr

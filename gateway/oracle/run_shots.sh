@@ -1,7 +1,7 @@
 #!/bin/sh
 # Screenshot comparison of the graphics layout:  run_shots.sh <keys file> [build folder] [--oracle]
 # Runs the port on the key script (GW_SHOTS) into temp/pshots; with --oracle the original runs first (patched DOSBox, PowerShell) into temp/oshots.
-# IGNORE="x0,y0,x1,y1 ..." lists rectangles of animated pictures (e.g. the blinking light of the first room: 285,57,300,72).
+# IGNORE="x0,y0,x1,y1 ..." lists rectangles of animated pictures (e.g. the blinking light of the first room: 285,57,300,72) and of the mouse cursor that DOSBox draws itself (318,238,335,260).
 # Then compares shotNNN.ppm of both with shotcmp.py (5-6-5 bit colours, see oracle/README.md).
 HERE="$(cd "$(dirname "$0")" && pwd)"
 KEYS="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"; BUILD="${2:-/c/dev/legend/temp/gwgen3}"

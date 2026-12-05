@@ -328,6 +328,11 @@ def convert(fname, text):
     body = fix_dec_condition(body)
     body = fix_signed_byte_compare(body)
     body = fix_abs_idiom(body)
+    # the first byte of the commset text line buffer (seg_D13A0:0): IDA took the displacement 0 of `cmp byte ptr es:[0], 0` for a label of the code segment (loc_4830D+3)
+    body = body.replace("(&loc_4830D + 3)", "0")
+    # `les bx, dword ptr X / mov ax, es:[bx]` with a far pointer held in a global (X, X_hi): `mem16(X_hi, X)` would take the overload for a variable that is a memory
+    # operand itself (reads X, not what X points to); the cast selects the pointer value (the undo snapshot buffer was written through the wrong address)
+    body = re.sub(r"\b(mem(?:8|16|32))\((\w+)_hi, \2\)", r"\1(\2_hi, (intptr_t)\2)", body)
     for k, v in RENAME.items():
         if k.endswith("?"):      # (the other names are renamed where they are declared and defined; their uses in the body keep the original spelling)
             body = body.replace(k, v)
