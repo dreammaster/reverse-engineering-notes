@@ -1,0 +1,84 @@
+# SPACES 2
+# NEEDS SAVES (newest slot: after World 1)
+restore
+{ENTER}{NOENTER}
+look
+s
+u
+sit
+@dial 8077
+@go
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+wait
+look
+wear suit
+open hatch
+d
+take pod
+e
+take worm
+wait
+shoot spider
+shoot spider
+w
+e
+take gun
+e
+throw worm in swamp
+e
+drop pod
+take rat
+take spike
+e
+drop rat
+open door
+e
+kill pufferslug with spike
+kill pufferslug with spike
+look
+turn knob
+pull lever
+press button
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+wait
+w
+w
+w
+w
+w
+look
+u
+sit
+@orbit
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+@return
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+look
+i
+save
+4
