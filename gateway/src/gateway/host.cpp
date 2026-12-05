@@ -919,9 +919,26 @@ static intptr_t host_TextWindow_addDirect(const intptr_t *a, int n) {
 	return 0;
 }
 
+/** seg215:0000 (called through a table): `cmp byte_CED1E, 1 / sbb ax, ax / neg ax` = 1 when the byte is 0 */
+static intptr_t host_indirect_A3E20(const intptr_t *, int) {
+	return g_mem[0xCED1E] == 0 ? 1 : 0;
+}
+
+/** Image_clearFrames(images far, count): clears the first byte (the "loaded" flag) of `count` Image records of 0x8C bytes */
+static intptr_t host_Image_clearFrames(const intptr_t *a, int n) {
+	ArgCursor c(a, n);
+	uint8_t *p = resolve(c.ptr());
+	int count = (int16_t)c.word();
+	for (int i = 0; i < count; i++)
+		p[i * 0x8C] = 0;
+	return 0;
+}
+
 void installHost() {
 	registerHost("TextWindow_addChar", host_TextWindow_addChar);
 	registerHost("TextWindow_addDirect", host_TextWindow_addDirect);
+	registerHost("Image_clearFrames", host_Image_clearFrames);
+	registerHost("indirect@A3E20", host_indirect_A3E20);
 	registerHost("_setjmp", host_setjmp);
 	registerHost("_longjmp", host_longjmp);
 	registerHost("thunk_gatemain_start", host_noop_startup);
