@@ -15,6 +15,7 @@ param(
     [string]$ShotDir = "",
     [string]$Args = "0 258 9 2 816 1 7 544",
     [string]$Exe = "GATEMAIN.EXE",
+    [string]$Cycles = $(if ($env:ORACLE_CYCLES) { $env:ORACLE_CYCLES } else { "max" }),      # "fixed 100000" etc. (ORACLE_CYCLES): with a fixed number the emulated time of a run does not depend on the host
     [switch]$KeepOpen,
     [switch]$NoExit
 )
@@ -34,7 +35,7 @@ memsize=16
 frameskip=0
 [cpu]
 core=normal
-cycles=max
+cycles=$Cycles
 [mixer]
 nosound=true
 [sblaster]

@@ -922,6 +922,13 @@ static intptr_t nextKey(bool remove, bool blocking) {
 			char path[512];
 			snprintf(path, sizeof path, "%s/shot%03d.ppm", dir, shots);
 			hwSavePPM(path);
+			if (getenv("GW_SHOTMEM")) {          // debugging: the data segment (64 KB) at every screenshot, to find the variables that a click changed
+				snprintf(path, sizeof path, "%s/shot%03d.mem", dir, shots);
+				if (FILE *mf = fopen(path, "wb")) {
+					fwrite(&g_mem[0xC7F20], 1, 0x10000, mf);
+					fclose(mf);
+				}
+			}
 		}
 		shots++;
 		g_keyPos++;
@@ -938,7 +945,7 @@ static intptr_t nextKey(bool remove, bool blocking) {
 	}
 	if (!blocking && !remove && legacySound())
 		soundTimerTick();      // the music advances while the game waits for keys
-	const unsigned kGap = 40;
+	static const unsigned kGap = getenv("GW_KEYGAP") ? (unsigned)atoi(getenv("GW_KEYGAP")) : 40;          // polls without a key before the next key of the script is reported (the original's DOSBOX_KEYGAP: 3000)
 	if (g_keyPos >= g_keys.size()) {
 		// the script is over: a program that is paused ("- MORE -") only gets a few space keys so that the text it was printing reaches the transcript, then the run ends
 		static int synthetic = 6;
@@ -957,7 +964,10 @@ static intptr_t nextKey(bool remove, bool blocking) {
 	}
 	if (g_keys[g_keyPos] == kShotMarker)
 		return 0;          // (the screenshot is waiting for the game to poll a few thousand times)
-	if (!blocking && !remove && ++g_idlePolls < kGap)
+	static const bool patientKeys = getenv("GW_PATIENT") != 0;      // (see patient() in host.cpp)
+	extern bool g_inCommandInput;
+	static const unsigned kPatientGap = getenv("GW_PATIENTGAP") ? (unsigned)atoi(getenv("GW_PATIENTGAP")) : 60000;
+	if (!blocking && !remove && ++g_idlePolls < (patientKeys && !g_inCommandInput ? kPatientGap : kGap))
 		return 0;
 	uint16_t k = g_keys[g_keyPos];
 	static const bool kdbg = getenv("GW_KEYDBG") != 0;

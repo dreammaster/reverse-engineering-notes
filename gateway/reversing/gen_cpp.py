@@ -472,6 +472,14 @@ def convert(fname, text):
     for lo_name, k in re.findall(r"uint8_t (arg_[0-9A-F]+) = \(uint8_t\)p(\d+);", NL.join(pre)):
         for hi_name in re.findall(r"HiByteRef (arg_[0-9A-F]+)\(p%s\);" % k, NL.join(pre)):
             body = re.sub(r"\b%s >> 8\b" % lo_name, hi_name, body)
+    # `call dword ptr [bp+arg_0]`: a far function pointer passed as two argument words (offset, segment); the decompiler named only the offset word
+    def far_arg(m):
+        k = re.search(r"\barg_%s = p(\d+);" % m.group(1)[4:], NL.join(pre))
+        if not k:
+            return m.group(0)
+        k = int(k.group(1))
+        return "callIndirect(((uint32_t)(p%d & 0xFFFF) << 16) | ((uint32_t)p%d & 0xFFFF))" % (k + 1, k)
+    body = re.sub(r"\bcallIndirect\((arg_[0-9A-F]+)\)", far_arg, body)
     return head + sig + NL.join([""] + pre) + body
 
 

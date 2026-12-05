@@ -137,7 +137,7 @@ int main(int argc, char **argv) {
 		return 1;
 #endif
 	}
-	GW::g_traceFn = getenv("GW_TRACE_FN") != 0;
+	GW::g_traceFn = getenv("GW_TRACE_FN") != 0 || getenv("GW_RANDSKIP") != 0 || getenv("GW_PATIENT") != 0;
 	if (getenv("GW_GAME"))
 		GW::setGameFolder(getenv("GW_GAME"));
 	if (getenv("GW_KEYS")) {

@@ -1,0 +1,44 @@
+--- a/src/dos/dos.cpp
++++ b/src/dos/dos.cpp
+@@ -78,6 +78,17 @@
+ #endif
+ 
+ #define DOSNAMEBUF 256
++static time_t script_fixed_time = 0;
++/** DOSBOX_TIME=<seconds>: the clock of DOS (as if UTC) starts at this value (at the first call of "get time" or "get date") and goes on with the emulated time
++    (the BIOS timer ticks). With a fixed number of cycles (cycles=fixed N) the emulated time of a run depends on the program only, so games that seed their
++    random numbers with the time play the same way every time (the real time of the host would change their random numbers from run to run). */
++static bool Script_FixedTime() {
++	static int init = 0; static bool on = false; static time_t base = 0; static Bit32u t0 = 0;
++	if (!init) { init = 1; const char *e = getenv("DOSBOX_TIME"); if (e && *e) { on = true; base = (time_t)strtoul(e, 0, 10); t0 = mem_readd(BIOS_TIMER); } }
++	if (on) script_fixed_time = base + (time_t)(((Bit32u)(mem_readd(BIOS_TIMER) - t0)) * 65536.0 / PIT_TICK_RATE);
++	return on;
++}
++
+ static Bitu DOS_21Handler(void) {
+ 	if (((reg_ah != 0x50) && (reg_ah != 0x51) && (reg_ah != 0x62) && (reg_ah != 0x64)) && (reg_ah<0x6c)) {
+ 		DOS_PSP psp(dos.psp());
+@@ -361,6 +372,11 @@
+ 		DOS_NewPSP(reg_dx,DOS_PSP(dos.psp()).GetSize());
+ 		break;
+ 	case 0x2a:		/* Get System Date */
++		if (Script_FixedTime()) {
++			time_t ft = script_fixed_time; struct tm *g = gmtime(&ft);
++			reg_al = (Bit8u)g->tm_wday; reg_cx = (Bit16u)(g->tm_year + 1900); reg_dh = (Bit8u)(g->tm_mon + 1); reg_dl = (Bit8u)g->tm_mday;
++			break;
++		}
+ 		{
+ 			int a = (14 - dos.date.month)/12;
+ 			int y = dos.date.year - a;
+@@ -381,6 +397,11 @@
+ 		reg_al=0;
+ 		break;
+ 	case 0x2c:		/* Get System Time */
++		if (Script_FixedTime()) {          // DOSBOX_TIME=<seconds>: a fixed clock (as if UTC), for reproducible runs of games that seed their random numbers with the time
++			time_t ft = script_fixed_time; struct tm *g = gmtime(&ft);
++			reg_ch = (Bit8u)g->tm_hour; reg_cl = (Bit8u)g->tm_min; reg_dh = (Bit8u)g->tm_sec; reg_dl = 0;
++			break;
++		}
+ //TODO Get time through bios calls date is fixed
+ 		{
+ /*	Calculate how many miliseconds have passed */

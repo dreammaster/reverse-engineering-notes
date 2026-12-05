@@ -100,7 +100,7 @@ void setHostTrace(bool on) {
 
 bool g_traceFn = false;
 int g_noLog = 0;
-static unsigned long g_fnTraceLeft = getenv("GW_TRACE_FN_LINES") ? strtoul(getenv("GW_TRACE_FN_LINES"), 0, 10) : 20000;
+static unsigned long g_fnTraceLeft = getenv("GW_TRACE_FN_LINES") ? strtoul(getenv("GW_TRACE_FN_LINES"), 0, 10) : (getenv("GW_TRACE_FN") ? 20000 : 0);
 /** GW_WATCH=<hex linear address>: reports the function entry after which the word at that address changed (needs GW_TRACE_FN=1 to be active) */
 static void watchWord(const char *name) {
 	static const char *w = getenv("GW_WATCH");
@@ -117,8 +117,43 @@ static void watchWord(const char *name) {
 }
 
 static std::string textOf(intptr_t v);
+/** GW_RANDSKIP=<n>: harness for comparisons with the original, whose random numbers run differently (it draws some more of them while it waits for the clock):
+    after the game's srand the generator is advanced by n numbers (the 32-bit state of the C library at word_CB7C0), so a course code table, which is made of the next
+    random numbers, comes out like the original's (find n with oracle/seedsearch.py; the seed is the low 16 bits of the clock: GW_TIME) */
+static void randSkip(const char *name) {
+	static const char *rs = getenv("GW_RANDSKIP");
+	static bool armed = false;
+	if (!rs)
+		return;
+	if (armed) {
+		armed = false;
+		uint32_t st = g_mem[0xCB7C0] | (g_mem[0xCB7C1] << 8) | (g_mem[0xCB7C2] << 16) | ((uint32_t)g_mem[0xCB7C3] << 24);
+		for (long i = strtol(rs, 0, 10); i > 0; i--)
+			st = st * 214013u + 2531011u;
+		g_mem[0xCB7C0] = (uint8_t)st; g_mem[0xCB7C1] = (uint8_t)(st >> 8); g_mem[0xCB7C2] = (uint8_t)(st >> 16); g_mem[0xCB7C3] = (uint8_t)(st >> 24);
+	}
+	if (!strcmp(name, "_srand"))
+		armed = true;
+}
+
+/** GW_PATIENT=1: the keys of a script are typed like a patient player types them: at the command prompt as soon as the game asks, but while the game shows
+    something else (a cutscene, a pause, a text it prints with delays) only after a long time without a key being taken (see nextKey in host_io.cpp). Whether the
+    game is reading a command is told by the function entries: InputWindow_getLine starts the input, Parser_parseLineSetup (the next command's parse) ends it. */
+bool g_inCommandInput = false;
+static void patient(const char *name) {
+	static const bool on = getenv("GW_PATIENT") != 0;
+	if (!on)
+		return;
+	if (name[0] == 'I' && !strcmp(name, "InputWindow_getLine"))
+		g_inCommandInput = true;
+	else if (name[0] == 'P' && !strcmp(name, "Parser_parseLineSetup"))
+		g_inCommandInput = false;
+}
+
 void traceEnter(const char *name, intptr_t a0, intptr_t a1) {
 	watchWord(name);
+	randSkip(name);
+	patient(name);
 	static const bool logDbg = getenv("GW_LOGDBG") != 0;      // debugging: the text that reaches the transcript
 	static const bool lineDbg = getenv("GW_LINEDBG") != 0;      // debugging: the input line buffer at every parse
 	if (lineDbg && (!strcmp(name, "Parser_parseLine") || !strcmp(name, "Parser_parseWord"))) {
@@ -376,6 +411,8 @@ intptr_t callIndirectImpl(intptr_t fp, const intptr_t *args, int nargs) {
 	}
 	char name[32];
 	snprintf(name, sizeof name, "indirect@%05X", ea);
+	if (getenv("GW_INDIRECTDBG"))
+		fprintf(stderr, "[indirect] %s%c", name, 10);
 	return hostCall(name, args, nargs);
 }
 
@@ -468,6 +505,9 @@ static intptr_t host_Logic_call(const intptr_t *a, int) {
 	// stored as offset:segment words -> the far pointer value segment << 16 | offset
 	fp = (intptr_t)(((uint32_t)(g_mem[at + 2] | (g_mem[at + 3] << 8)) << 16) | (uint32_t)(g_mem[at] | (g_mem[at + 1] << 8)));
 	const intptr_t arg = a[1];
+	static const bool logicDbg = getenv("GW_LOGICDBG") != 0;      // debugging: every logic handler call (entity, action, handler index, far pointer)
+	if (logicDbg)
+		fprintf(stderr, "[logic] entity %u action %u -> handler %u at %04X:%04X\n", entity, (unsigned)(a[1] & 0xFFFF), k + 1, (unsigned)((uint32_t)fp >> 16), (unsigned)((uint32_t)fp & 0xFFFF));
 	return callIndirect(fp, arg);
 }
 
