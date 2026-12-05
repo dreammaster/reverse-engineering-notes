@@ -7633,7 +7633,7 @@ loc_14191:                              ; CODE XREF: command_loop+519↑j
                 call    scroll_printf
                 pop     cx
                 pop     cx
-                call    sub_2B1AC
+                call    end_combat
                 jmp     loc_145DD
 ; ---------------------------------------------------------------------------
 
@@ -7743,7 +7743,7 @@ loc_1427E:                              ; CODE XREF: command_loop+609↑j
 
 loc_14285:                              ; CODE XREF: command_loop+609↑j
                                         ; DATA XREF: command_loop:jpt_1426D↑o
-                call    sub_30B6A       ; jumptable 0001426D case 134
+                call    cmd_drop        ; jumptable 0001426D case 134
                 jmp     short def_1426D ; jumptable 0001426D default case
 ; ---------------------------------------------------------------------------
 
@@ -8837,7 +8837,7 @@ loc_14A13:                              ; CODE XREF: sub_149D7+2F↑j
 ; ---------------------------------------------------------------------------
 
 loc_14A56:                              ; CODE XREF: sub_149D7+76↑j
-                call    sub_2B1AC
+                call    end_combat
 
 loc_14A5B:                              ; CODE XREF: sub_149D7+7D↑j
                 xor     ax, ax
@@ -17087,7 +17087,7 @@ arg_0           = word ptr  6
                 mov     di, [bp+arg_0]
                 cmp     byte_40512, 0
                 jz      short loc_186F2
-                call    sub_2B1AC
+                call    end_combat
 
 loc_186F2:                              ; CODE XREF: climb_ladder+D↑j
                 cmp     player_z, 0
@@ -17282,7 +17282,7 @@ arg_0           = word ptr  6
                 mov     si, [bp+arg_0]
                 cmp     byte_40512, 0
                 jz      short loc_1888D
-                call    sub_2B1AC
+                call    end_combat
 
 loc_1888D:                              ; CODE XREF: gate_moonstone_place+C↑j
                 mov     ax, si
@@ -17568,7 +17568,7 @@ loc_18AAE:                              ; CODE XREF: help_spell+195↑j
                 cmp     si, 40h ; '@'
                 jl      short loc_18AA3
                 call    enter_party_mode
-                call    sub_2B1AC
+                call    end_combat
                 mov     ax, 133h
                 push    ax
                 mov     ax, 160h
@@ -28564,7 +28564,7 @@ contents_weight endp
 ; Attributes: bp-based frame
 
 compute_carried_weight proc far         ; CODE XREF: cmd_pickpocket+232↓P
-                                        ; sub_30B6A+19A↓P ...
+                                        ; cmd_drop+19A↓P ...
 
 var_2           = word ptr -2
 arg_0           = word ptr  6
@@ -30241,7 +30241,7 @@ sub_1E55E       endp
 ; Attributes: bp-based frame
 
 sub_1E644       proc far                ; CODE XREF: cmd_unready+5F↓p
-                                        ; sub_30B6A+170↓P ...
+                                        ; cmd_drop+170↓P ...
 
 arg_0           = word ptr  6
 
@@ -48965,7 +48965,7 @@ loc_27328:                              ; CODE XREF: board_vehicle+20↑j
 ; ---------------------------------------------------------------------------
 
 loc_2732F:                              ; CODE XREF: board_vehicle+FC↑j
-                call    sub_2B1AC
+                call    end_combat
                 mov     al, byte_404A4
                 cmp     al, party_size
                 jnz     short loc_2736F
@@ -53976,7 +53976,7 @@ loc_29922:                              ; CODE XREF: sub_298D0+4D↑j
                 call    sub_39231
                 cmp     byte_40512, 0
                 jz      short loc_29942
-                call    sub_2B1AC
+                call    end_combat
 
 loc_29942:                              ; CODE XREF: sub_298D0+6B↑j
                 mov     ax, 0E7h
@@ -57253,7 +57253,7 @@ begin_combat    endp
 
 ; Attributes: bp-based frame
 
-sub_2B1AC       proc far                ; CODE XREF: command_loop+543↑P
+end_combat      proc far                ; CODE XREF: command_loop+543↑P
                                         ; sub_149D7:loc_14A56↑P ...
 
 var_4           = word ptr -4
@@ -57272,15 +57272,15 @@ var_2           = word ptr -2
                 jmp     short loc_2B1CE
 ; ---------------------------------------------------------------------------
 
-loc_2B1C9:                              ; CODE XREF: sub_2B1AC+14↑j
+loc_2B1C9:                              ; CODE XREF: end_combat+14↑j
                 mov     [bp+var_2], 0
 
-loc_2B1CE:                              ; CODE XREF: sub_2B1AC+1B↑j
+loc_2B1CE:                              ; CODE XREF: end_combat+1B↑j
                 mov     [bp+var_4], 0
                 jmp     short loc_2B241
 ; ---------------------------------------------------------------------------
 
-loc_2B1D5:                              ; CODE XREF: sub_2B1AC+9D↓j
+loc_2B1D5:                              ; CODE XREF: end_combat+9D↓j
                 mov     bx, [bp+var_4]
                 mov     al, [bx+3533h]
                 mov     ah, 0
@@ -57296,7 +57296,7 @@ loc_2B1D5:                              ; CODE XREF: sub_2B1AC+9D↓j
                 jmp     short loc_2B23E
 ; ---------------------------------------------------------------------------
 
-loc_2B1FC:                              ; CODE XREF: sub_2B1AC+39↑j
+loc_2B1FC:                              ; CODE XREF: end_combat+39↑j
                 mov     bx, [bp+var_4]
                 mov     al, [bx+3533h]
                 mov     ah, 0
@@ -57320,11 +57320,11 @@ loc_2B1FC:                              ; CODE XREF: sub_2B1AC+39↑j
                 add     bx, dx
                 mov     es:[bx], al
 
-loc_2B23E:                              ; CODE XREF: sub_2B1AC+4E↑j
-                                        ; sub_2B1AC+60↑j ...
+loc_2B23E:                              ; CODE XREF: end_combat+4E↑j
+                                        ; end_combat+60↑j ...
                 inc     [bp+var_4]
 
-loc_2B241:                              ; CODE XREF: sub_2B1AC+27↑j
+loc_2B241:                              ; CODE XREF: end_combat+27↑j
                 mov     al, party_size
                 mov     ah, 0
                 cmp     ax, [bp+var_4]
@@ -57335,12 +57335,12 @@ loc_2B241:                              ; CODE XREF: sub_2B1AC+27↑j
                 jmp     short loc_2B260
 ; ---------------------------------------------------------------------------
 
-loc_2B259:                              ; CODE XREF: sub_2B1AC+A4↑j
+loc_2B259:                              ; CODE XREF: end_combat+A4↑j
                 mov     al, byte_40513
                 cbw
                 mov     [bp+var_4], ax
 
-loc_2B260:                              ; CODE XREF: sub_2B1AC+AB↑j
+loc_2B260:                              ; CODE XREF: end_combat+AB↑j
                 mov     bx, [bp+var_4]
                 mov     al, [bx+3533h]
                 mov     ah, 0
@@ -57378,12 +57378,12 @@ loc_2B260:                              ; CODE XREF: sub_2B1AC+AB↑j
                 jnz     short loc_2B2C7
                 call    music_update
 
-loc_2B2C7:                              ; CODE XREF: sub_2B1AC+114↑j
+loc_2B2C7:                              ; CODE XREF: end_combat+114↑j
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf
-sub_2B1AC       endp
+end_combat      endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -61562,7 +61562,7 @@ person_of_thing endp
 
 ; Attributes: bp-based frame
 
-perform_attack  proc far                ; CODE XREF: sub_2D865+155↓p
+perform_attack  proc far                ; CODE XREF: attack_with_weapon+155↓p
                                         ; wt_combat_assault+102↓p ...
 
 var_16          = word ptr -16h
@@ -62442,7 +62442,7 @@ list_player_weapons endp
 
 ; Attributes: bp-based frame
 
-sub_2D865       proc far                ; CODE XREF: cmd_attack+E7↓p
+attack_with_weapon proc far             ; CODE XREF: cmd_attack+E7↓p
 
 var_4           = word ptr -4
 var_2           = word ptr -2
@@ -62464,13 +62464,13 @@ var_2           = word ptr -2
                 jmp     short loc_2D895
 ; ---------------------------------------------------------------------------
 
-loc_2D888:                              ; CODE XREF: sub_2D865+1C↑j
+loc_2D888:                              ; CODE XREF: attack_with_weapon+1C↑j
                 mov     bx, word_3F277
                 shl     bx, 1
                 mov     ax, [bx-13F2h]
                 mov     [bp+var_4], ax
 
-loc_2D895:                              ; CODE XREF: sub_2D865+21↑j
+loc_2D895:                              ; CODE XREF: attack_with_weapon+21↑j
                 mov     bx, [bp+var_4]
                 shl     bx, 1
                 mov     di, [bx+3548h]
@@ -62480,7 +62480,7 @@ loc_2D895:                              ; CODE XREF: sub_2D865+21↑j
                 cmp     di, 36h ; '6'
                 jnz     short loc_2D8D0
 
-loc_2D8AC:                              ; CODE XREF: sub_2D865+40↑j
+loc_2D8AC:                              ; CODE XREF: attack_with_weapon+40↑j
                 push    si
                 mov     ax, 37h ; '7'
                 push    ax
@@ -62499,14 +62499,14 @@ loc_2D8AC:                              ; CODE XREF: sub_2D865+40↑j
                 jmp     loc_2DA1A
 ; ---------------------------------------------------------------------------
 
-loc_2D8D0:                              ; CODE XREF: sub_2D865+45↑j
-                                        ; sub_2D865+57↑j
+loc_2D8D0:                              ; CODE XREF: attack_with_weapon+45↑j
+                                        ; attack_with_weapon+57↑j
                 cmp     di, 2Ah ; '*'
                 jz      short loc_2D8DA
                 cmp     di, 32h ; '2'
                 jnz     short loc_2D8FE
 
-loc_2D8DA:                              ; CODE XREF: sub_2D865+6E↑j
+loc_2D8DA:                              ; CODE XREF: attack_with_weapon+6E↑j
                 push    si
                 mov     ax, 38h ; '8'
                 push    ax
@@ -62525,8 +62525,8 @@ loc_2D8DA:                              ; CODE XREF: sub_2D865+6E↑j
                 jmp     loc_2DA1A
 ; ---------------------------------------------------------------------------
 
-loc_2D8FE:                              ; CODE XREF: sub_2D865+73↑j
-                                        ; sub_2D865+85↑j
+loc_2D8FE:                              ; CODE XREF: attack_with_weapon+73↑j
+                                        ; attack_with_weapon+85↑j
                 mov     [bp+var_2], 0
                 cmp     word_48F03, 0
                 jl      short loc_2D93B
@@ -62543,7 +62543,7 @@ loc_2D8FE:                              ; CODE XREF: sub_2D865+73↑j
                 jmp     short loc_2D97A
 ; ---------------------------------------------------------------------------
 
-loc_2D922:                              ; CODE XREF: sub_2D865+AA↑j
+loc_2D922:                              ; CODE XREF: attack_with_weapon+AA↑j
                 push    word_48F03
                 call    get_object_name
                 push    ax
@@ -62555,7 +62555,7 @@ loc_2D922:                              ; CODE XREF: sub_2D865+AA↑j
                 jmp     short loc_2D97A
 ; ---------------------------------------------------------------------------
 
-loc_2D93B:                              ; CODE XREF: sub_2D865+A3↑j
+loc_2D93B:                              ; CODE XREF: attack_with_weapon+A3↑j
                 cmp     word_48F2F, 0
                 jz      short loc_2D953
                 mov     ax, seg seg067
@@ -62568,7 +62568,7 @@ loc_2D93B:                              ; CODE XREF: sub_2D865+A3↑j
                 jmp     short loc_2D97A
 ; ---------------------------------------------------------------------------
 
-loc_2D953:                              ; CODE XREF: sub_2D865+DB↑j
+loc_2D953:                              ; CODE XREF: attack_with_weapon+DB↑j
                 push    word_48EFF
                 push    word_48F01
                 push    player_z
@@ -62583,15 +62583,15 @@ loc_2D953:                              ; CODE XREF: sub_2D865+DB↑j
                 call    scroll_printf
                 add     sp, 6
 
-loc_2D97A:                              ; CODE XREF: sub_2D865+BB↑j
-                                        ; sub_2D865+D4↑j ...
+loc_2D97A:                              ; CODE XREF: attack_with_weapon+BB↑j
+                                        ; attack_with_weapon+D4↑j ...
                 mov     ax, word_48F03
                 cmp     ax, si
                 jnz     short loc_2D984
                 jmp     loc_2DA1A
 ; ---------------------------------------------------------------------------
 
-loc_2D984:                              ; CODE XREF: sub_2D865+11A↑j
+loc_2D984:                              ; CODE XREF: attack_with_weapon+11A↑j
                 push    ds
                 mov     ax, 1BD0h
                 push    ax
@@ -62608,7 +62608,7 @@ loc_2D984:                              ; CODE XREF: sub_2D865+11A↑j
                 call    near ptr attackable_actor_at
                 mov     word_48F03, ax
 
-loc_2D9AD:                              ; CODE XREF: sub_2D865+136↑j
+loc_2D9AD:                              ; CODE XREF: attack_with_weapon+136↑j
                 push    si
                 push    word_48EFF
                 push    word_48F01
@@ -62638,7 +62638,7 @@ loc_2D9AD:                              ; CODE XREF: sub_2D865+136↑j
                 jmp     short loc_2DA1A
 ; ---------------------------------------------------------------------------
 
-loc_2D9F3:                              ; CODE XREF: sub_2D865+15E↑j
+loc_2D9F3:                              ; CODE XREF: attack_with_weapon+15E↑j
                 cmp     [bp+var_2], 2
                 jnz     short loc_2DA1A
                 mov     ax, seg seg067
@@ -62655,8 +62655,8 @@ loc_2D9F3:                              ; CODE XREF: sub_2D865+15E↑j
                 push    ax
                 call    play_sound_effect
 
-loc_2DA1A:                              ; CODE XREF: sub_2D865+68↑j
-                                        ; sub_2D865+96↑j ...
+loc_2DA1A:                              ; CODE XREF: attack_with_weapon+68↑j
+                                        ; attack_with_weapon+96↑j ...
                 inc     word_3F277
                 mov     ax, word_3F277
                 cmp     ax, word_3F275
@@ -62688,7 +62688,7 @@ loc_2DA1A:                              ; CODE XREF: sub_2D865+68↑j
                 mov     byte_3DCE4, al
                 mov     byte_3DCE3, al
 
-loc_2DA61:                              ; CODE XREF: sub_2D865+1F2↑j
+loc_2DA61:                              ; CODE XREF: attack_with_weapon+1F2↑j
                 mov     bx, word_3F277
                 shl     bx, 1
                 push    word ptr [bx-13F2h]
@@ -62703,18 +62703,18 @@ loc_2DA61:                              ; CODE XREF: sub_2D865+1F2↑j
                 jmp     short loc_2DA93
 ; ---------------------------------------------------------------------------
 
-loc_2DA83:                              ; CODE XREF: sub_2D865+1C0↑j
+loc_2DA83:                              ; CODE XREF: attack_with_weapon+1C0↑j
                 mov     word_3DD0E, 0
                 mov     byte_3DCE2, 0
                 call    sub_1483B
 
-loc_2DA93:                              ; CODE XREF: sub_2D865+21C↑j
+loc_2DA93:                              ; CODE XREF: attack_with_weapon+21C↑j
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf
-sub_2D865       endp
+attack_with_weapon endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -62830,7 +62830,7 @@ loc_2DB5F:                              ; CODE XREF: cmd_attack+BC↑j
 loc_2DB7F:                              ; CODE XREF: cmd_attack+DB↑j
                                         ; cmd_attack+108↓j
                 push    cs
-                call    near ptr sub_2D865
+                call    near ptr attack_with_weapon
                 cmp     word_3DD0E, 1
                 jnz     short loc_2DB9C
                 call    sub_13A67
@@ -66590,8 +66590,8 @@ sub_2F712       endp
 
 ; Attributes: bp-based frame
 
-container_accepts_item proc far         ; CODE XREF: sub_30B6A+126↓p
-                                        ; sub_30B6A+2F9↓p ...
+container_accepts_item proc far         ; CODE XREF: cmd_drop+126↓p
+                                        ; cmd_drop+2F9↓p ...
 
 arg_0           = word ptr  6
 arg_2           = word ptr  8
@@ -66670,7 +66670,7 @@ container_accepts_item endp
 
 ; Attributes: bp-based frame
 
-sub_2F7BC       proc far                ; CODE XREF: sub_30B6A+23B↓p
+sub_2F7BC       proc far                ; CODE XREF: cmd_drop+23B↓p
 
 arg_0           = word ptr  6
 
@@ -69182,8 +69182,8 @@ cmd_look        endp
 
 ; Attributes: bp-based frame
 
-surface_at      proc far                ; CODE XREF: sub_30B6A+10E↓p
-                                        ; sub_30B6A+309↓p ...
+surface_at      proc far                ; CODE XREF: cmd_drop+10E↓p
+                                        ; cmd_drop+309↓p ...
 
 arg_0           = word ptr  6
 arg_2           = word ptr  8
@@ -69263,7 +69263,7 @@ surface_at      endp
 
 ; Attributes: bp-based frame
 
-ask_quantity    proc far                ; CODE XREF: sub_30B6A+90↓p
+ask_quantity    proc far                ; CODE XREF: cmd_drop+90↓p
                                         ; cmd_move+401↓p
 
 var_E           = byte ptr -0Eh
@@ -69429,7 +69429,7 @@ ask_quantity    endp
 
 ; Attributes: bp-based frame
 
-sub_30B6A       proc far                ; CODE XREF: command_loop:loc_14285↑P
+cmd_drop        proc far                ; CODE XREF: command_loop:loc_14285↑P
 
 var_16          = word ptr -16h
 var_14          = word ptr -14h
@@ -69457,8 +69457,8 @@ var_2           = word ptr -2
                 cmp     ax, word_4BF59
                 jnz     short loc_30BA0
 
-loc_30B8C:                              ; CODE XREF: sub_30B6A+D↑j
-                                        ; sub_30B6A+18↑j
+loc_30B8C:                              ; CODE XREF: cmd_drop+D↑j
+                                        ; cmd_drop+18↑j
                 push    word_3E636
                 push    ds
                 mov     ax, offset aS_15 ; "%s\n"
@@ -69468,7 +69468,7 @@ loc_30B8C:                              ; CODE XREF: sub_30B6A+D↑j
                 jmp     loc_30F7F
 ; ---------------------------------------------------------------------------
 
-loc_30BA0:                              ; CODE XREF: sub_30B6A+20↑j
+loc_30BA0:                              ; CODE XREF: cmd_drop+20↑j
                 push    ds
                 push    word_48F03
                 call    get_object_name
@@ -69501,7 +69501,7 @@ loc_30BA0:                              ; CODE XREF: sub_30B6A+20↑j
                 jmp     loc_30F76
 ; ---------------------------------------------------------------------------
 
-loc_30BF5:                              ; CODE XREF: sub_30B6A+86↑j
+loc_30BF5:                              ; CODE XREF: cmd_drop+86↑j
                 push    word_48F03
                 push    cs
                 call    near ptr ask_quantity
@@ -69511,7 +69511,7 @@ loc_30BF5:                              ; CODE XREF: sub_30B6A+86↑j
                 jmp     loc_30F7F
 ; ---------------------------------------------------------------------------
 
-loc_30C07:                              ; CODE XREF: sub_30B6A+98↑j
+loc_30C07:                              ; CODE XREF: cmd_drop+98↑j
                 push    ds
                 mov     ax, offset aLocation ; "Location: "
                 push    ax
@@ -69526,7 +69526,7 @@ loc_30C07:                              ; CODE XREF: sub_30B6A+98↑j
                 call    sub_16125
                 mov     byte_3DCE2, 1
 
-loc_30C2D:                              ; CODE XREF: sub_30B6A+B4↑j
+loc_30C2D:                              ; CODE XREF: cmd_drop+B4↑j
                 call    read_command_key
                 mov     ax, 0Ah         ; int
                 push    ax              ; int
@@ -69563,8 +69563,8 @@ loc_30C2D:                              ; CODE XREF: sub_30B6A+B4↑j
                 or      ax, ax
                 jz      short loc_30CB0
 
-loc_30C97:                              ; CODE XREF: sub_30B6A+103↑j
-                                        ; sub_30B6A+113↑j ...
+loc_30C97:                              ; CODE XREF: cmd_drop+103↑j
+                                        ; cmd_drop+113↑j ...
                 push    di
                 mov     ax, 0B6AFh
                 push    ax
@@ -69578,8 +69578,8 @@ loc_30C97:                              ; CODE XREF: sub_30B6A+103↑j
                 or      ax, ax
                 jnz     short loc_30CC4
 
-loc_30CB0:                              ; CODE XREF: sub_30B6A+EA↑j
-                                        ; sub_30B6A+F1↑j ...
+loc_30CB0:                              ; CODE XREF: cmd_drop+EA↑j
+                                        ; cmd_drop+F1↑j ...
                 push    word_3E638
                 push    ds
                 mov     ax, offset aS_19 ; "\n%s\n"
@@ -69589,7 +69589,7 @@ loc_30CB0:                              ; CODE XREF: sub_30B6A+EA↑j
                 jmp     loc_30F7F
 ; ---------------------------------------------------------------------------
 
-loc_30CC4:                              ; CODE XREF: sub_30B6A+144↑j
+loc_30CC4:                              ; CODE XREF: cmd_drop+144↑j
                 push    si
                 push    di
                 call    sub_1E937
@@ -69611,8 +69611,8 @@ loc_30CC4:                              ; CODE XREF: sub_30B6A+144↑j
                 mov     byte ptr [bx-1907h], 0
                 mov     word_4BF3E, 0
 
-loc_30D03:                              ; CODE XREF: sub_30B6A+16D↑j
-                                        ; sub_30B6A+188↑j
+loc_30D03:                              ; CODE XREF: cmd_drop+16D↑j
+                                        ; cmd_drop+188↑j
                 push    di
                 call    compute_carried_weight
                 push    di
@@ -69678,8 +69678,8 @@ loc_30D03:                              ; CODE XREF: sub_30B6A+16D↑j
                 jmp     loc_30E5E
 ; ---------------------------------------------------------------------------
 
-loc_30DA1:                              ; CODE XREF: sub_30B6A+20C↑j
-                                        ; sub_30B6A+232↑j
+loc_30DA1:                              ; CODE XREF: cmd_drop+20C↑j
+                                        ; cmd_drop+232↑j
                 push    [bp+var_16]
                 push    cs
                 call    near ptr sub_2F7BC
@@ -69688,7 +69688,7 @@ loc_30DA1:                              ; CODE XREF: sub_30B6A+20C↑j
                 jmp     loc_30E5E
 ; ---------------------------------------------------------------------------
 
-loc_30DAF:                              ; CODE XREF: sub_30B6A+240↑j
+loc_30DAF:                              ; CODE XREF: cmd_drop+240↑j
                 cmp     [bp+var_4], 0
                 jz      short loc_30DEB
                 cmp     [bp+var_4], 2
@@ -69708,11 +69708,11 @@ loc_30DAF:                              ; CODE XREF: sub_30B6A+240↑j
                 jmp     short loc_30DDD
 ; ---------------------------------------------------------------------------
 
-loc_30DD7:                              ; CODE XREF: sub_30B6A+24F↑j
+loc_30DD7:                              ; CODE XREF: cmd_drop+24F↑j
                 mov     ax, [bp+var_6]
                 mov     [bp+var_8], ax
 
-loc_30DDD:                              ; CODE XREF: sub_30B6A+26B↑j
+loc_30DDD:                              ; CODE XREF: cmd_drop+26B↑j
                 push    di
                 push    [bp+var_16]
                 push    [bp+var_8]
@@ -69720,7 +69720,7 @@ loc_30DDD:                              ; CODE XREF: sub_30B6A+26B↑j
                 jmp     short loc_30E43
 ; ---------------------------------------------------------------------------
 
-loc_30DEB:                              ; CODE XREF: sub_30B6A+249↑j
+loc_30DEB:                              ; CODE XREF: cmd_drop+249↑j
                 cmp     [bp+var_16], 1A1h
                 jnz     short loc_30E0A
                 mov     bx, si
@@ -69734,7 +69734,7 @@ loc_30DEB:                              ; CODE XREF: sub_30B6A+249↑j
                 jmp     short loc_30E26
 ; ---------------------------------------------------------------------------
 
-loc_30E0A:                              ; CODE XREF: sub_30B6A+286↑j
+loc_30E0A:                              ; CODE XREF: cmd_drop+286↑j
                 cmp     [bp+var_16], 7Bh ; '{'
                 jnz     short loc_30E3D
                 mov     bx, si
@@ -69746,7 +69746,7 @@ loc_30E0A:                              ; CODE XREF: sub_30B6A+286↑j
                 shl     bx, 1
                 mov     [bx+3548h], ax
 
-loc_30E26:                              ; CODE XREF: sub_30B6A+29E↑j
+loc_30E26:                              ; CODE XREF: cmd_drop+29E↑j
                 push    si
                 push    [bp+var_14]
                 push    [bp+var_12]
@@ -69758,12 +69758,12 @@ loc_30E26:                              ; CODE XREF: sub_30B6A+29E↑j
                 jmp     short loc_30E43
 ; ---------------------------------------------------------------------------
 
-loc_30E3D:                              ; CODE XREF: sub_30B6A+2A4↑j
+loc_30E3D:                              ; CODE XREF: cmd_drop+2A4↑j
                 push    si
                 call    consume_one
 
-loc_30E43:                              ; CODE XREF: sub_30B6A+27F↑j
-                                        ; sub_30B6A+2D1↑j
+loc_30E43:                              ; CODE XREF: cmd_drop+27F↑j
+                                        ; cmd_drop+2D1↑j
                 mov     ax, 0Fh
                 push    ax
                 xor     ax, ax
@@ -69778,8 +69778,8 @@ loc_30E43:                              ; CODE XREF: sub_30B6A+27F↑j
                 jmp     loc_30F6C
 ; ---------------------------------------------------------------------------
 
-loc_30E5E:                              ; CODE XREF: sub_30B6A+234↑j
-                                        ; sub_30B6A+242↑j
+loc_30E5E:                              ; CODE XREF: cmd_drop+234↑j
+                                        ; cmd_drop+242↑j
                 push    [bp+var_E]
                 push    si
                 push    cs
@@ -69810,11 +69810,11 @@ loc_30E5E:                              ; CODE XREF: sub_30B6A+234↑j
                 jmp     short loc_30EA8
 ; ---------------------------------------------------------------------------
 
-loc_30EA2:                              ; CODE XREF: sub_30B6A+31A↑j
+loc_30EA2:                              ; CODE XREF: cmd_drop+31A↑j
                 mov     ax, [bp+var_6]
                 mov     [bp+var_8], ax
 
-loc_30EA8:                              ; CODE XREF: sub_30B6A+336↑j
+loc_30EA8:                              ; CODE XREF: cmd_drop+336↑j
                 push    [bp+var_E]
                 push    [bp+var_16]
                 push    [bp+var_8]
@@ -69825,11 +69825,11 @@ loc_30EA8:                              ; CODE XREF: sub_30B6A+336↑j
                 jmp     loc_30F49
 ; ---------------------------------------------------------------------------
 
-loc_30EC1:                              ; CODE XREF: sub_30B6A+352↑j
+loc_30EC1:                              ; CODE XREF: cmd_drop+352↑j
                 jmp     loc_30F42
 ; ---------------------------------------------------------------------------
 
-loc_30EC4:                              ; CODE XREF: sub_30B6A+314↑j
+loc_30EC4:                              ; CODE XREF: cmd_drop+314↑j
                 push    si
                 push    [bp+var_E]
                 mov     ax, 8
@@ -69838,14 +69838,14 @@ loc_30EC4:                              ; CODE XREF: sub_30B6A+314↑j
                 jmp     loc_30F67
 ; ---------------------------------------------------------------------------
 
-loc_30ED4:                              ; CODE XREF: sub_30B6A+2FE↑j
-                                        ; sub_30B6A+30E↑j
+loc_30ED4:                              ; CODE XREF: cmd_drop+2FE↑j
+                                        ; cmd_drop+30E↑j
                 cmp     [bp+var_4], 0
                 jnz     short loc_30EDD
                 jmp     loc_30F57
 ; ---------------------------------------------------------------------------
 
-loc_30EDD:                              ; CODE XREF: sub_30B6A+36E↑j
+loc_30EDD:                              ; CODE XREF: cmd_drop+36E↑j
                 cmp     [bp+var_4], 2
                 jnz     short loc_30EFF
                 mov     bx, si
@@ -69862,11 +69862,11 @@ loc_30EDD:                              ; CODE XREF: sub_30B6A+36E↑j
                 jmp     short loc_30F05
 ; ---------------------------------------------------------------------------
 
-loc_30EFF:                              ; CODE XREF: sub_30B6A+377↑j
+loc_30EFF:                              ; CODE XREF: cmd_drop+377↑j
                 mov     ax, [bp+var_6]
                 mov     [bp+var_8], ax
 
-loc_30F05:                              ; CODE XREF: sub_30B6A+393↑j
+loc_30F05:                              ; CODE XREF: cmd_drop+393↑j
                 mov     al, byte ptr player_z
                 mov     cl, 4
                 shl     al, cl
@@ -69891,12 +69891,12 @@ loc_30F05:                              ; CODE XREF: sub_30B6A+393↑j
                 call    make_object_if_can_stand
                 mov     [bp+var_10], ax
 
-loc_30F42:                              ; CODE XREF: sub_30B6A:loc_30EC1↑j
+loc_30F42:                              ; CODE XREF: cmd_drop:loc_30EC1↑j
                 push    [bp+var_10]
                 push    cs
                 call    near ptr sub_2F82E
 
-loc_30F49:                              ; CODE XREF: sub_30B6A+354↑j
+loc_30F49:                              ; CODE XREF: cmd_drop+354↑j
                 push    di
                 push    [bp+var_16]
                 push    [bp+var_8]
@@ -69904,35 +69904,35 @@ loc_30F49:                              ; CODE XREF: sub_30B6A+354↑j
                 jmp     short loc_30F6C
 ; ---------------------------------------------------------------------------
 
-loc_30F57:                              ; CODE XREF: sub_30B6A+370↑j
+loc_30F57:                              ; CODE XREF: cmd_drop+370↑j
                 push    si
                 push    [bp+var_14]
                 push    [bp+var_12]
                 push    player_z
                 call    put_thing_on_square
 
-loc_30F67:                              ; CODE XREF: sub_30B6A+367↑j
+loc_30F67:                              ; CODE XREF: cmd_drop+367↑j
                 push    si
                 push    cs
                 call    near ptr sub_2F82E
 
-loc_30F6C:                              ; CODE XREF: sub_30B6A+2F1↑j
-                                        ; sub_30B6A+3EB↑j
+loc_30F6C:                              ; CODE XREF: cmd_drop+2F1↑j
+                                        ; cmd_drop+3EB↑j
                 call    compute_visibility
                 mov     byte_3DB8A, 0
 
-loc_30F76:                              ; CODE XREF: sub_30B6A+88↑j
+loc_30F76:                              ; CODE XREF: cmd_drop+88↑j
                 push    word_4BF59
                 call    sub_1E272
 
-loc_30F7F:                              ; CODE XREF: sub_30B6A+33↑j
-                                        ; sub_30B6A+9A↑j ...
+loc_30F7F:                              ; CODE XREF: cmd_drop+33↑j
+                                        ; cmd_drop+9A↑j ...
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf
-sub_30B6A       endp ; sp-analysis failed
+cmd_drop        endp ; sp-analysis failed
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -98271,7 +98271,7 @@ word_3E634      dw 1418h                ; DATA XREF: spell_effect_result:loc_22A
 word_3E636      dw 1420h                ; DATA XREF: spell_effect_result:loc_22446↑r
                                         ; spell_resurrect+4F↑r ...
 word_3E638      dw 1428h                ; DATA XREF: spell_energy_field+1C3↑r
-                                        ; sub_30B6A:loc_30CB0↑r ...
+                                        ; cmd_drop:loc_30CB0↑r ...
 word_3E63A      dw 1435h                ; DATA XREF: spell_xray+53↑r
                                         ; wizard_eye+15B↑r ...
 word_3E63C      dw 143Ah                ; DATA XREF: spell_effect_result:loc_22402↑r
@@ -100311,7 +100311,7 @@ word_3F002      dw 1                    ; DATA XREF: can_actor_enter:loc_261E5�
 word_3F004      dw 0                    ; DATA XREF: can_actor_enter+17F↑r
                                         ; can_actor_enter+36C↑r ...
 word_3F006      dw 0                    ; DATA XREF: round_start_party_centre:loc_2A7CA↑w
-                                        ; sub_2B1AC+9↑w ...
+                                        ; end_combat+9↑w ...
                 db    0
                 db 0FFh
                 db    1
@@ -100894,7 +100894,7 @@ word_3F1BA      dw 0FFFFh               ; DATA XREF: line_of_fire+8↑w
 word_3F275      dw 0                    ; DATA XREF: list_player_weapons+16↑w
                                         ; list_player_weapons+3A↑r ...
 word_3F277      dw 0                    ; DATA XREF: list_player_weapons+13↑w
-                                        ; sub_2D865:loc_2D888↑r ...
+                                        ; attack_with_weapon:loc_2D888↑r ...
                 db 0AEh
                 db    1
                 db  86h
@@ -101321,8 +101321,8 @@ aSIsCharmed     db '%s is charmed.',0Ah,0
                                         ; DATA XREF: perform_attack+40F↑o
 aSIsParalyzed   db '%s is paralyzed.',0Ah,0
                                         ; DATA XREF: perform_attack+441↑o
-aS_14           db '%s.',0Ah,0          ; DATA XREF: sub_2D865+C8↑o
-                                        ; sub_2D865+109↑o
+aS_14           db '%s.',0Ah,0          ; DATA XREF: attack_with_weapon+C8↑o
+                                        ; attack_with_weapon+109↑o
                 db  2Dh ; -
                 db    0
                 db  62h ; b
@@ -101691,7 +101691,7 @@ aS_14           db '%s.',0Ah,0          ; DATA XREF: sub_2D865+C8↑o
                 db  4Eh ; N
                 db    0
 aS_15           db '%s',0Ah,0           ; DATA XREF: show_person+2F8↑o
-                                        ; sub_30B6A+27↑o ...
+                                        ; cmd_drop+27↑o ...
                 db  61h ; a
                 db  20h
                 db    0
@@ -101749,11 +101749,11 @@ aHowMany        db 'How many? ',0       ; DATA XREF: ask_quantity+73↑o
 aD_3            db '%d',0Ah,0           ; DATA XREF: ask_quantity+CB↑o
 a0              db '0   ',0Ah,0         ; DATA XREF: ask_quantity+F5↑o
                                         ; use_crystal_ball+F7↑o
-aLocation       db 'Location: ',0       ; DATA XREF: sub_30B6A+9E↑o
-aS_19           db 0Ah                  ; DATA XREF: sub_30B6A+14B↑o
+aLocation       db 'Location: ',0       ; DATA XREF: cmd_drop+9E↑o
+aS_19           db 0Ah                  ; DATA XREF: cmd_drop+14B↑o
                                         ; cmd_get+228↑o ...
                 db '%s',0Ah,0
-aItBroke        db 0Ah                  ; DATA XREF: sub_30B6A+2E6↑o
+aItBroke        db 0Ah                  ; DATA XREF: cmd_drop+2E6↑o
                 db 'It broke!',0Ah,0
 aS_20           db 0Ah                  ; DATA XREF: cmd_get+127↑o
                                         ; cmd_move+97↑o ...
@@ -102246,7 +102246,7 @@ byte_4010C      db 0                    ; DATA XREF: advance_time+58D↑w
 byte_4010D      db 0                    ; DATA XREF: actor_worktype_act+3B5↑w
                                         ; actor_worktype_act+3B9↑r ...
 word_4010E      dw 1                    ; DATA XREF: sub_37345:def_37383↑r
-word_40110      dw 0                    ; DATA XREF: sub_2B1AC+10F↑r
+word_40110      dw 0                    ; DATA XREF: end_combat+10F↑r
                                         ; choose_music_track:loc_3774B↑r ...
                 db  2Ch ; ,
                 db  0Ch

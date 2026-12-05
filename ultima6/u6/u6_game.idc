@@ -19559,6 +19559,7 @@ static Bytes_3(void) {
 	op_hex		(x,	1);
 	create_insn	(0X2B145);
 	create_insn	(0X2B1AC);
+	set_name	(0X2B1AC,	"end_combat");
 	create_insn	(x=0X2B1AF);
 	op_hex		(x,	1);
 	create_insn	(x=0X2B1C2);
@@ -21387,6 +21388,7 @@ static Bytes_3(void) {
 	create_insn	(x=0X2D85F);
 	op_hex		(x,	1);
 	create_insn	(0X2D865);
+	set_name	(0X2D865,	"attack_with_weapon");
 	create_insn	(x=0X2D868);
 	op_hex		(x,	1);
 	create_insn	(x=0X2D883);
@@ -24113,6 +24115,7 @@ static Bytes_3(void) {
 	set_cmt	(0X30B55,	"int",	0);
 	create_insn	(0X30B5D);
 	create_insn	(0X30B6A);
+	set_name	(0X30B6A,	"cmd_drop");
 	create_insn	(x=0X30B6D);
 	op_hex		(x,	1);
 	create_insn	(x=0X30B7D);
@@ -24677,6 +24680,15 @@ static Bytes_3(void) {
 	create_insn	(x=0X317FF);
 	op_hex		(x,	1);
 	create_insn	(0X3180A);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_4(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X3180C);
 	op_hex		(x,	1);
 	create_insn	(x=0X31815);
@@ -24687,15 +24699,6 @@ static Bytes_3(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X31824);
 	op_hex		(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_4(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X31832);
 	op_hex		(x,	1);
 	create_insn	(0X31850);
@@ -30911,12 +30914,6 @@ static Bytes_4(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X396D5);
 	op_stkvar	(x,	1);
-	create_insn	(x=0X396D8);
-	op_stkvar	(x,	1);
-	create_insn	(x=0X396DD);
-	op_stkvar	(x,	0);
-	create_insn	(x=0X396E5);
-	op_stkvar	(x,	0);
 }
 
 //------------------------------------------------------------------------
@@ -30926,6 +30923,12 @@ static Bytes_5(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X396D8);
+	op_stkvar	(x,	1);
+	create_insn	(x=0X396DD);
+	op_stkvar	(x,	0);
+	create_insn	(x=0X396E5);
+	op_stkvar	(x,	0);
 	create_insn	(x=0X396F3);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X396F6);

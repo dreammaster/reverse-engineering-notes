@@ -323,6 +323,10 @@ FUNCTIONS = [
     (0x1E45A, "inventory_scroll_down", 'the inventory list scrolls four down'),
     (0x1E48E, "inventory_scroll_up", 'the inventory list scrolls four up'),
 
+    (0x2B1AC, "end_combat", 'Break off combat!: the party follows again'),
+    (0x30B6A, "cmd_drop", 'the Drop command'),
+    (0x2D865, "attack_with_weapon", 'cmd_attack: one weapon at the chosen square (names the target, out of range, perform_attack)'),
+
     (0x2DC33, "choose_weapon", 'the weapon an acting person chooses: the best that reaches the target, a spell charge one time in four'),
     (0x2D7B5, "list_player_weapons", 'the weapons of the attack command that the player may choose from'),
     (0x2C20F, "wake_sleeper", 'a sleeper wakes when hit'),
