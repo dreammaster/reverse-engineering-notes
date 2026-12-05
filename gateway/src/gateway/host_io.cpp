@@ -848,7 +848,8 @@ void setKeyScript(const std::string &text) {
 static void scriptedMouse(bool blocking) {
 	while (g_keyPos < g_keys.size() && (g_keys[g_keyPos] & 0xFF00) == 0xFE00) {
 		static unsigned mousePolls = 0;
-		if (!blocking && ++mousePolls < g_shotPolls[g_keyPos])
+		static const unsigned waitDiv = getenv("GW_WAITDIV") ? std::max(1, atoi(getenv("GW_WAITDIV"))) : 1;          // GW_WAITDIV=n: the port needs far fewer idle polls between mouse actions than the oracle's DOSBox (a poll costs about a millisecond here)
+		if (!blocking && ++mousePolls < g_shotPolls[g_keyPos] / waitDiv)
 			return;
 		mousePolls = 0;
 		const MouseAction &ma = g_mouseActions[g_keys[g_keyPos] & 0xFF];
@@ -925,7 +926,10 @@ static intptr_t nextKey(bool remove, bool blocking) {
 			if (getenv("GW_SHOTMEM")) {          // debugging: the data segment (64 KB) at every screenshot, to find the variables that a click changed
 				snprintf(path, sizeof path, "%s/shot%03d.mem", dir, shots);
 				if (FILE *mf = fopen(path, "wb")) {
-					fwrite(&g_mem[0xC7F20], 1, 0x10000, mf);
+					if (getenv("GW_SHOTMEMFULL"))
+						fwrite(&g_mem[0], 1, kImageSize, mf);          // the whole image
+					else
+						fwrite(&g_mem[0xC7F20], 1, 0x10000, mf);
 					fclose(mf);
 				}
 			}

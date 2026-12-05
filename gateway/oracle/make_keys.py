@@ -24,17 +24,20 @@ import consolekeys
 
 
 def expand(cmds, codes, spaces=0):
-    out, dials = [], (0, 0, 0, 0)
+    out, dials, fresh = [], (0, 0, 0, 0), False
     for c in cmds:
         if spaces and not c.startswith("{") and not c.startswith("@") and not c.endswith("{NOENTER}"):
             out += ["{SPACE}{NOENTER}"] * spaces
         if c.startswith("@code ") or c.startswith("@dial "):
             code = (codes[int(c.split()[1]) - 1] if int(c.split()[1]) <= len(codes) else "0000") if c.startswith("@code ") else c.split()[1]
+            if fresh:          # the first click on the console is lost (the first dial would stay a digit short): a click on the CODE button first
+                out += ["{MOVE 107 620}", "{WAIT 3000}", "{MDOWN}", "{WAIT 3000}", "{MUP}", "{WAIT 8000}"]
+                fresh = False
             out += consolekeys.dial_lines(code, dials)
             dials = tuple(int(x) for x in code)
         else:
             if c == "sit":          # the console starts with all four dials at 0 every time
-                dials = (0, 0, 0, 0)
+                dials, fresh = (0, 0, 0, 0), True
             out.append(c)
     return out
 
