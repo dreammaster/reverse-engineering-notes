@@ -14027,14 +14027,14 @@ loc_17193:                              ; CODE XREF: read_command_key+37↑j
 loc_17199:                              ; CODE XREF: read_command_key+37↑j
                                         ; DATA XREF: read_command_key:jpt_170D0↑o
                 push    word_3DD03      ; jumptable 000170D0 case 149
-                call    sub_1E48E
+                call    inventory_scroll_up
                 jmp     short loc_17200
 ; ---------------------------------------------------------------------------
 
 loc_171A4:                              ; CODE XREF: read_command_key+37↑j
                                         ; DATA XREF: read_command_key:jpt_170D0↑o
                 push    word_3DD03      ; jumptable 000170D0 case 150
-                call    sub_1E45A
+                call    inventory_scroll_down
                 jmp     short loc_17200
 ; ---------------------------------------------------------------------------
 
@@ -28128,7 +28128,7 @@ loc_1D671:                              ; CODE XREF: draw_stats_panel+184↑j
                 shl     bx, 1
                 push    word ptr [bx-640Bh]
                 push    si
-                call    sub_2B4D1
+                call    get_actor_level
                 push    ax
                 push    ds
                 mov     ax, offset aDD  ; "%d%/%d"
@@ -29385,7 +29385,7 @@ sub_1DF06       endp
 ; Attributes: bp-based frame
 
 sub_1DF45       proc far                ; CODE XREF: sub_1E272+3B↓p
-                                        ; sub_1E45A+24↓p ...
+                                        ; inventory_scroll_down+24↓p ...
 
 var_A           = word ptr -0Ah
 var_8           = word ptr -8
@@ -30001,7 +30001,7 @@ sub_1E2B5       endp
 
 ; Attributes: bp-based frame
 
-sub_1E45A       proc far                ; CODE XREF: read_command_key+10F↑P
+inventory_scroll_down proc far          ; CODE XREF: read_command_key+10F↑P
                 push    bp
                 mov     bp, sp
                 mov     ax, 0B6BEh
@@ -30021,17 +30021,17 @@ sub_1E45A       proc far                ; CODE XREF: read_command_key+10F↑P
                 push    ax
                 call    sub_17494
 
-loc_1E48A:                              ; CODE XREF: sub_1E45A+1C↑j
+loc_1E48A:                              ; CODE XREF: inventory_scroll_down+1C↑j
                 pop     bp
                 retf    2
-sub_1E45A       endp
+inventory_scroll_down endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame
 
-sub_1E48E       proc far                ; CODE XREF: read_command_key+104↑P
+inventory_scroll_up proc far            ; CODE XREF: read_command_key+104↑P
                 push    bp
                 mov     bp, sp
                 mov     ax, 0B6BEh
@@ -30046,10 +30046,10 @@ sub_1E48E       proc far                ; CODE XREF: read_command_key+104↑P
                 push    ax
                 call    sub_17494
 
-loc_1E4B3:                              ; CODE XREF: sub_1E48E+11↑j
+loc_1E4B3:                              ; CODE XREF: inventory_scroll_up+11↑j
                 pop     bp
                 retf    2
-sub_1E48E       endp
+inventory_scroll_up endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -32667,7 +32667,7 @@ loc_1F7B5:                              ; CODE XREF: conv_read_value+101↑j
                 les     bx, actor_level_ptr
                 add     es:[bx+di], al
                 push    di
-                call    sub_2B4D1
+                call    get_actor_level
                 cwd
                 mov     bx, si
                 add     bx, 0FFFEh
@@ -52536,17 +52536,17 @@ walk_to_schedule_place endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_28F37       proc far                ; CODE XREF: wt_work+5D↓p
+random_offset   proc far                ; CODE XREF: wt_work+5D↓p
                                         ; wt_work+66↓p ...
                 push    si
                 xor     si, si
                 jmp     short loc_28F3D
 ; ---------------------------------------------------------------------------
 
-loc_28F3C:                              ; CODE XREF: sub_28F37+14↓j
+loc_28F3C:                              ; CODE XREF: random_offset+14↓j
                 inc     si
 
-loc_28F3D:                              ; CODE XREF: sub_28F37+3↑j
+loc_28F3D:                              ; CODE XREF: random_offset+3↑j
                 xor     ax, ax
                 push    ax
                 mov     ax, 1
@@ -52565,11 +52565,11 @@ loc_28F3D:                              ; CODE XREF: sub_28F37+3↑j
                 neg     ax
                 mov     si, ax
 
-loc_28F63:                              ; CODE XREF: sub_28F37+24↑j
+loc_28F63:                              ; CODE XREF: random_offset+24↑j
                 mov     ax, si
                 pop     si
                 retf
-sub_28F37       endp
+random_offset   endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -52868,12 +52868,12 @@ loc_2918D:                              ; CODE XREF: wt_work+55↑j
                 sub     ax, dx
                 push    ax
                 push    cs
-                call    near ptr sub_28F37
+                call    near ptr random_offset
                 pop     dx
                 cmp     dx, ax
                 jge     short loc_291AE
                 push    cs
-                call    near ptr sub_28F37
+                call    near ptr random_offset
                 cmp     ax, di
                 jle     short loc_291A6
                 mov     ax, 2
@@ -52890,7 +52890,7 @@ loc_291A9:                              ; CODE XREF: wt_work+70↑j
 
 loc_291AE:                              ; CODE XREF: wt_work+63↑j
                 push    cs
-                call    near ptr sub_28F37
+                call    near ptr random_offset
                 cmp     ax, [bp+var_4]
                 jle     short loc_291BC
                 mov     ax, 4
@@ -57723,7 +57723,7 @@ loc_2B4C4:                              ; CODE XREF: seg012:04CF↑j
 
 ; Attributes: bp-based frame
 
-sub_2B4D1       proc far                ; CODE XREF: draw_stats_panel+1F5↑P
+get_actor_level proc far                ; CODE XREF: draw_stats_panel+1F5↑P
                                         ; conv_read_value+62B↑P
 
 arg_0           = word ptr  6
@@ -57736,7 +57736,7 @@ arg_0           = word ptr  6
                 mov     ah, 0
                 pop     bp
                 retf    2
-sub_2B4D1       endp
+get_actor_level endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -70597,7 +70597,7 @@ move_blocked    endp
 
 ; Attributes: bp-based frame
 
-sub_314F9       proc far                ; CODE XREF: cmd_move+733↓p
+outermost_holder proc far               ; CODE XREF: cmd_move+733↓p
                                         ; cmd_move+739↓p
 
 arg_0           = word ptr  6
@@ -70607,7 +70607,7 @@ arg_0           = word ptr  6
                 push    si
                 mov     si, [bp+arg_0]
 
-loc_31500:                              ; CODE XREF: sub_314F9+19↓j
+loc_31500:                              ; CODE XREF: outermost_holder+19↓j
                 mov     ax, si
                 mov     dx, 3
                 mul     dx
@@ -70619,7 +70619,7 @@ loc_31500:                              ; CODE XREF: sub_314F9+19↓j
                 pop     si
                 pop     bp
                 retf    2
-sub_314F9       endp
+outermost_holder endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -71442,11 +71442,11 @@ loc_31C24:                              ; CODE XREF: cmd_move+6F8↑j
 loc_31C49:                              ; CODE XREF: cmd_move+71D↑j
                 push    word_48F03
                 push    cs
-                call    near ptr sub_314F9
+                call    near ptr outermost_holder
                 push    ax
                 push    si
                 push    cs
-                call    near ptr sub_314F9
+                call    near ptr outermost_holder
                 pop     dx
                 cmp     dx, ax
                 jz      short loc_31C6B
@@ -77177,7 +77177,7 @@ use_fishing_pole endp
 
 ; Attributes: bp-based frame
 
-sub_344FF       proc far                ; CODE XREF: cmd_use+447↓p
+use_drink       proc far                ; CODE XREF: cmd_use+447↓p
 
 arg_0           = word ptr  6
 
@@ -77195,10 +77195,10 @@ arg_0           = word ptr  6
                 jnz     short loc_34527
                 call    sub_1DF45
 
-loc_34527:                              ; CODE XREF: sub_344FF+21↑j
+loc_34527:                              ; CODE XREF: use_drink+21↑j
                 pop     bp
                 retf    2
-sub_344FF       endp
+use_drink       endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -80424,7 +80424,7 @@ cmd_use_types   db  3Eh ; >
 ; ---------------------------------------------------------------------------
                 push    word_48F03
                 push    cs
-                call    near ptr sub_344FF
+                call    near ptr use_drink
                 jmp     loc_35F2C
 ; ---------------------------------------------------------------------------
                 mov     bx, word_48F03

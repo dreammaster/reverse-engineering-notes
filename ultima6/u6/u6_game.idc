@@ -10141,7 +10141,9 @@ static Bytes_1(void) {
 	create_insn	(0X1E38D);
 	create_insn	(0X1E42B);
 	create_insn	(0X1E45A);
+	set_name	(0X1E45A,	"inventory_scroll_down");
 	create_insn	(0X1E48E);
+	set_name	(0X1E48E,	"inventory_scroll_up");
 	create_insn	(0X1E4B7);
 	create_insn	(x=0X1E4EC);
 	op_hex		(x,	1);
@@ -12159,12 +12161,6 @@ static Bytes_1(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X20B4B);
 	op_hex		(x,	1);
-	create_insn	(x=0X20B6F);
-	op_hex		(x,	1);
-	create_insn	(x=0X20B7E);
-	op_plain_offset	(x,	1,	0X3D850);
-	op_plain_offset	(x,	129,	0X3D850);
-	create_insn	(0X20B8C);
 }
 
 //------------------------------------------------------------------------
@@ -12174,6 +12170,12 @@ static Bytes_2(void) {
         auto x;
 #define id x
 
+	create_insn	(x=0X20B6F);
+	op_hex		(x,	1);
+	create_insn	(x=0X20B7E);
+	op_plain_offset	(x,	1,	0X3D850);
+	op_plain_offset	(x,	129,	0X3D850);
+	create_insn	(0X20B8C);
 	create_insn	(x=0X20B8F);
 	op_stkvar	(x,	1);
 	create_insn	(0X20B97);
@@ -18122,6 +18124,7 @@ static Bytes_2(void) {
 	create_insn	(x=0X28F28);
 	op_stkvar	(x,	1);
 	create_insn	(0X28F37);
+	set_name	(0X28F37,	"random_offset");
 	create_insn	(0X28F3C);
 	create_insn	(0X28F67);
 	set_name	(0X28F67,	"party_step_cost");
@@ -18258,6 +18261,15 @@ static Bytes_2(void) {
 	set_name	(0X291E0,	"diagonal_step");
 	create_insn	(x=0X291E3);
 	op_hex		(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_3(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X291E8);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X291ED);
@@ -18268,15 +18280,6 @@ static Bytes_2(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X29204);
 	op_stkvar	(x,	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_3(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X2920F);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X29212);
@@ -19676,6 +19679,7 @@ static Bytes_3(void) {
 	create_insn	(x=0X2B4C2);
 	op_hex		(x,	1);
 	create_insn	(0X2B4D1);
+	set_name	(0X2B4D1,	"get_actor_level");
 	create_insn	(x=0X2B4D8);
 	op_stkvar	(x,	1);
 	create_insn	(0X2B4E4);
@@ -24532,6 +24536,7 @@ static Bytes_3(void) {
 	op_stkvar	(x,	0);
 	create_insn	(0X314EE);
 	create_insn	(0X314F9);
+	set_name	(0X314F9,	"outermost_holder");
 	create_insn	(x=0X314FD);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X3150D);
@@ -24682,6 +24687,15 @@ static Bytes_3(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X31824);
 	op_hex		(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_4(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X31832);
 	op_hex		(x,	1);
 	create_insn	(0X31850);
@@ -24702,15 +24716,6 @@ static Bytes_3(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X31897);
 	op_hex		(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_4(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X31899);
 	op_hex		(x,	1);
 	create_insn	(x=0X318A7);
@@ -26888,6 +26893,7 @@ static Bytes_4(void) {
 	op_plain_offset	(x,	1,	0X3D850);
 	op_plain_offset	(x,	129,	0X3D850);
 	create_insn	(0X344FF);
+	set_name	(0X344FF,	"use_drink");
 	create_insn	(x=0X34502);
 	op_stkvar	(x,	0);
 	create_insn	(0X3452B);
@@ -30911,6 +30917,15 @@ static Bytes_4(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X396E5);
 	op_stkvar	(x,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_5(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X396F3);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X396F6);
@@ -30930,15 +30945,6 @@ static Bytes_4(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X39723);
 	op_stkvar	(x,	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_5(void) {
-        auto x;
-#define id x
-
 	create_insn	(0X3972D);
 	create_insn	(0X3973F);
 	create_insn	(x=0X39744);

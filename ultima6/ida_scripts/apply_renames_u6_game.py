@@ -316,6 +316,13 @@ FUNCTIONS = [
     (0x2BB89, "fire_missile", 'the missiles of an attack'),
     (0x2BA3E, "find_interferer", 'the thing that interferes with a shot ("interferes!")'),
     (0x2DBDE, "table_distance", 'the distance of two squares by the table at ds:196C (9 from 8 on)'),
+    (0x2B4D1, "get_actor_level", 'the level byte of an actor'),
+    (0x314F9, "outermost_holder", 'follows the parent links of a thing in a container or a pack to the thing that holds it all'),
+    (0x28F37, "random_offset", 'a small random step: the count of heads before the first tail, with a random sign'),
+    (0x344FF, "use_drink", 'a drink is used up and the drunkenness counter (byte_404C0) goes up'),
+    (0x1E45A, "inventory_scroll_down", 'the inventory list scrolls four down'),
+    (0x1E48E, "inventory_scroll_up", 'the inventory list scrolls four up'),
+
     (0x2DC33, "choose_weapon", 'the weapon an acting person chooses: the best that reaches the target, a spell charge one time in four'),
     (0x2D7B5, "list_player_weapons", 'the weapons of the attack command that the player may choose from'),
     (0x2C20F, "wake_sleeper", 'a sleeper wakes when hit'),
