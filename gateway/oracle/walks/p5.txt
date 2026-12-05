@@ -6,7 +6,7 @@ look
 s
 u
 sit
-@dial 8077
+@dial 2027
 @go
 {SPACE}{NOENTER}
 {SPACE}{NOENTER}

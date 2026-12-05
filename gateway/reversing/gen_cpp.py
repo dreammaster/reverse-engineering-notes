@@ -465,6 +465,13 @@ def convert(fname, text):
                   lambda m: "[&] { intptr_t r_ = %s(%s); return TextRef_fromWords(r_, hi(r_)); }()" % (m.group(1), m.group(2)), body)
     # the BIOS timer tick counter (0040:006C, kept in a far pointer variable): delay loops of the original wait for it to change; the port has no timer interrupt, so it is a host function
     body = body.replace("mem16(mem16(seg_D0FB6, (&dword_4DA92 + 2)), mem16(seg_D0FB6, dword_4DA92))", "biosTicks()")
+    # the nine description handlers of the logic tables (sub_79D17 ... sub_93462) return the address of the shared text buffer (DS:0BD82) in dx:ax (`mov dx, seg dseg`); the decompiler
+    # kept only ax, so the caller read the text from segment 0 (the sentence "Hundreds of small black luminescent insects ..." of the temple court was missing)
+    body = re.sub(r"\breturn 0xBD82;", "return DSEGFAR(0xBD82);", body)
+    # a text argument that two branches of the original push as (offset, segment) (`mov ax, 142Ah / mov dx, 0F000h / push dx / jmp` and `mov ax, 4CEEh / push ds / push ax`) became one dword variable
+    # (pN_txt): the call passed it as a single argument (the callee read the segment from its next argument: nothing was printed), and the near strings lost their data segment
+    body = re.sub(r"(\bp\d+_txt = )TextRef\((0x[0-9A-Fa-f]+|p\d+_ax)\);", r"\1DSEGFAR(\2);", body)
+    body = re.sub(r"\bTextWindow_add\((p\d+_txt)\);", r"TextWindow_add(lo(\1), hi(\1));", body)
     body = apply_manual_fixes(fname, body)
     body = pump_loops(body)
     # a word argument that the function uses as two bytes (`and byte ptr [bp+7], 0Fh` / `mov ax, [bp+6]`): the decompiler declared the low byte (arg_0) and the high byte (arg_1)

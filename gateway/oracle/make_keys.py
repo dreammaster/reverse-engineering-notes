@@ -30,7 +30,7 @@ def click(fx, fy):
     return ["{MOVE %d %d}" % (fx, fy), "{WAIT 3000}", "{MDOWN}", "{WAIT 3000}", "{MUP}", "{WAIT 8000}"]
 
 
-def expand(cmds, codes, spaces=0):
+def expand(cmds, codes, spaces=0, codemap=None):
     out, dials, fresh = [], (0, 0, 0, 0), False
     for c in cmds:
         if spaces and not c.startswith("{") and not c.startswith("@") and not c.endswith("{NOENTER}"):
@@ -43,6 +43,8 @@ def expand(cmds, codes, spaces=0):
             continue
         if c.startswith("@code ") or c.startswith("@dial "):
             code = (codes[int(c.split()[1]) - 1] if int(c.split()[1]) <= len(codes) else "0000") if c.startswith("@code ") else c.split()[1]
+            if codemap and code in codemap:          # the codes of the Part 2 worlds differ between the original and the port (`@dial` names the port's code, walks/oracle.codemap maps it)
+                code = codemap[code]
             if fresh:          # the first click on the console is lost (the first dial would stay a digit short): a click on the CODE button first
                 out += ["{MOVE 107 620}", "{WAIT 3000}", "{MDOWN}", "{WAIT 3000}", "{MUP}", "{WAIT 8000}"]
                 fresh = False
@@ -61,7 +63,12 @@ if os.path.exists(os.path.join(d, name + ".codes")):
         if ":" in l and not l.startswith("#"):
             k, v = l.split(":", 1)
             codes[k.strip()] = v.split()
-oracle = ["{WAIT 4000}", "{SPACE}{NOENTER}", "{WAIT 20000}", "{SPACE}{NOENTER}", "{WAIT 20000}", "{F4}{NOENTER}", "script", name + ".txt"] + expand(cmds, codes["oracle"], spaces)
+codemap = {}
+if os.path.exists(os.path.join(d, "oracle.codemap")):
+    for l in open(os.path.join(d, "oracle.codemap")):
+        if len(l.split()) == 2 and not l.startswith("#"):
+            codemap[l.split()[0]] = l.split()[1]
+oracle = ["{WAIT 4000}", "{SPACE}{NOENTER}", "{WAIT 20000}", "{SPACE}{NOENTER}", "{WAIT 20000}", "{F4}{NOENTER}", "script", name + ".txt"] + expand(cmds, codes["oracle"], spaces, codemap)
 port = ["{SPACE}{NOENTER}", "{SPACE}{NOENTER}", "{F4}{NOENTER}"] + expand(cmds, codes["port"], spaces)      # F4: the text only layout (no MORE prompts), like the oracle script
 open(os.path.join(d, name + ".oracle.keys"), "w", newline="\n").write("\n".join(oracle) + "\n")
 open(os.path.join(d, name + ".port.keys"), "w", newline="\n").write("\n".join(port) + "\n")

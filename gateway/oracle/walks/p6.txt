@@ -1,0 +1,85 @@
+# SPACES 2
+# NEEDS SAVES (newest slot: after World 2)
+restore
+{ENTER}{NOENTER}
+look
+s
+u
+sit
+@dial 5334
+@go
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+wait
+look
+wear suit
+open hatch
+d
+e
+e
+take stone
+n
+e
+take all
+wait
+wait
+wait
+wait
+e
+n
+take bowl
+s
+w
+w
+n
+w
+look
+i
+put small stone in bowl
+w
+put berries in bowl
+e
+e
+s
+e
+sleep
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+look
+wait
+wait
+e
+n
+drop bowl
+s
+w
+wait
+e
+se
+n
+hit shard with branch
+take shard
+s
+nw
+w
+w
+w
+look
+dive
+look
+e
+e
+e
+look
+wait
+wait
+look

@@ -1,0 +1,95 @@
+# SPACES 2
+# NEEDS SAVES (newest slot: dock_o, saved at the Dock after the Part 2 briefing)
+restore
+{ENTER}{NOENTER}
+look
+u
+sit
+@dial 7811
+@go
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SHOT}{NOENTER}
+{SPACE}{NOENTER}
+wait
+look
+wear suit
+open hatch
+d
+w
+take all
+e
+take prism
+put clear prism in tray
+stand on plate
+look
+e
+take bug
+w
+stand on plate
+take all
+w
+put clear prism in tray
+put bright cube in socket
+put bug in depression
+take all
+e
+put bright cube in socket
+put clear prism in tray
+stand on plate
+e
+ne
+se
+e
+nw
+s
+w
+se
+n
+look
+put pyramid on stand
+look
+s
+look
+turn knob
+pull lever
+press button
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+wait
+w
+look
+stand on plate
+look
+u
+sit
+@orbit
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+@return
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+{SPACE}{NOENTER}
+look
+i
+save
+3
