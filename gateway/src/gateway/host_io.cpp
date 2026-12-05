@@ -803,8 +803,12 @@ void setKeyScript(const std::string &text) {
 				sscanf(line.c_str() + 6, "%d %d", &ma.fx, &ma.fy);
 			g_shotPolls[g_keys.size()] = lastWait;
 			lastWait = 0;
-			g_keys.push_back((uint16_t)(0xFE00 | g_mouseActions.size()));
-			g_mouseActions.push_back(ma);
+			size_t idx = 0;          // (the marker holds an index below 256: equal actions share one)
+			while (idx < g_mouseActions.size() && !(g_mouseActions[idx].kind == ma.kind && g_mouseActions[idx].fx == ma.fx && g_mouseActions[idx].fy == ma.fy))
+				idx++;
+			if (idx == g_mouseActions.size())
+				g_mouseActions.push_back(ma);
+			g_keys.push_back((uint16_t)(0xFE00 | (idx & 0xFF)));
 			continue;
 		}
 		bool enter = true;

@@ -23,11 +23,21 @@ sys.path.insert(0, os.path.join(d, ".."))
 import consolekeys
 
 
+CLICKS = {"@code": (107, 620), "@go": (653, 210), "@return": (653, 345), "@orbit": (870, 250), "@land": (870, 450)}      # per mille of the screen
+
+
+def click(fx, fy):
+    return ["{MOVE %d %d}" % (fx, fy), "{WAIT 3000}", "{MDOWN}", "{WAIT 3000}", "{MUP}", "{WAIT 8000}"]
+
+
 def expand(cmds, codes, spaces=0):
     out, dials, fresh = [], (0, 0, 0, 0), False
     for c in cmds:
         if spaces and not c.startswith("{") and not c.startswith("@") and not c.endswith("{NOENTER}"):
             out += ["{SPACE}{NOENTER}"] * spaces
+        if c in CLICKS:          # @go @return @orbit @land: a click on that button of the ship console (the first click after a cutscene is lost, so a click on the CODE button comes first)
+            out += click(*CLICKS["@code"]) + click(*CLICKS[c])
+            continue
         if c.startswith("@code ") or c.startswith("@dial "):
             code = (codes[int(c.split()[1]) - 1] if int(c.split()[1]) <= len(codes) else "0000") if c.startswith("@code ") else c.split()[1]
             if fresh:          # the first click on the console is lost (the first dial would stay a digit short): a click on the CODE button first
