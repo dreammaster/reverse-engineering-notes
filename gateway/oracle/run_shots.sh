@@ -15,7 +15,7 @@ restore_saves() { rm -f "$GAME"/GATE*.SAV; cp $SAVES/* "$GAME"/ 2>/dev/null; }
 hide_saves
 if [ "$3" = "--oracle" ]; then
 	rm -rf $T/oshots
-	powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "& '$(cygpath -w "$HERE")\run_original.ps1' -Keys '$(cygpath -w "$KEYS")' -ShotDir '$(cygpath -w $T/oshots)'"
+	powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "& '$(cygpath -w "$HERE")\run_original.ps1' -Keys '$(cygpath -w "$KEYS")' -ShotDir '$(cygpath -w $T/oshots)' -TimeoutSec ${TIMEOUT:-600}"
 	restore_saves
 	hide_saves
 fi
