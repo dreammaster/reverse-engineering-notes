@@ -21,6 +21,7 @@ add_library(legend STATIC
 	legend/rgn.cpp
 	legend/messages.cpp
 	legend/audiofiles.cpp
+	legend/adlibmusic.cpp
 	legend/font.cpp
 	legend/surface.cpp
 	legend/draw.cpp
@@ -66,7 +67,7 @@ add_test(NAME graphics COMMAND test_graphics)
 
 if(WIN32)
 	add_executable(xanth_win32 frontend/win32main.cpp)
-	target_link_libraries(xanth_win32 xanth_engine gdi32 user32)
+	target_link_libraries(xanth_win32 xanth_engine gdi32 user32 winmm)
 endif()
 
 add_executable(xanth_play tools/playcli.cpp)
@@ -80,6 +81,10 @@ target_link_libraries(test_screen xanth_engine)
 add_executable(test_flame tests/test_flame.cpp)
 target_link_libraries(test_flame xanth_engine)
 add_test(NAME flame COMMAND test_flame)
+
+add_executable(test_music tests/test_music.cpp)
+target_link_libraries(test_music xanth_engine)
+add_test(NAME music COMMAND test_music)
 
 add_executable(test_conversation tests/test_conversation.cpp)
 target_link_libraries(test_conversation xanth_engine)
@@ -107,4 +112,4 @@ if(EXISTS "${XANTH_ROOT}/game_out/restart.dat")
 	list(APPEND XANTH_TEST_ENV "XANTH_RESTART=${XANTH_ROOT}/game_out/restart.dat")
 endif()
 add_test(NAME screen COMMAND test_screen)
-set_tests_properties(formats objects state grammar scan graphics screen conversation flame PROPERTIES ENVIRONMENT "${XANTH_TEST_ENV}")
+set_tests_properties(formats objects state grammar scan graphics screen conversation flame music PROPERTIES ENVIRONMENT "${XANTH_TEST_ENV}")

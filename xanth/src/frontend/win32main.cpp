@@ -1,8 +1,11 @@
 // A Windows frontend for trying the standalone game: one window (3x the 320x200 screen), the mouse and keyboard as the original uses them.
 // Usage: xanth_win32 <game folder>. (An SDL2 frontend is the portable one; this needs nothing but the Windows API.)
 #include <windows.h>
+#include <mmsystem.h>
 
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <memory>
 
 #include "common/files.h"
@@ -13,7 +16,66 @@ namespace {
 
 const int kScale = 3;
 
+// The music goes to the default wave device in a ring of small buffers that are refilled from the display's music whenever the device has played one (the game is
+// one thread: refill() is called from the 50 ms timer that also advances the animations).
+class Audio {
+public:
+	Audio() : _dev(NULL) { memset(_hdr, 0, sizeof(_hdr)); }
+	~Audio() { close(); }
+
+	bool open() {
+		WAVEFORMATEX f;
+		memset(&f, 0, sizeof(f));
+		f.wFormatTag = WAVE_FORMAT_PCM;
+		f.nChannels = 1;
+		f.nSamplesPerSec = 44100;
+		f.wBitsPerSample = 16;
+		f.nBlockAlign = 2;
+		f.nAvgBytesPerSec = 88200;
+		if (waveOutOpen(&_dev, WAVE_MAPPER, &f, 0, 0, CALLBACK_NULL) != MMSYSERR_NOERROR) {
+			_dev = NULL;
+			return false;
+		}
+		for (int i = 0; i < kBuffers; i++) {
+			_data[i].assign(kSamples, 0);
+			_hdr[i].lpData = (LPSTR)&_data[i][0];
+			_hdr[i].dwBufferLength = kSamples * 2;
+			waveOutPrepareHeader(_dev, &_hdr[i], sizeof(WAVEHDR));
+			_hdr[i].dwFlags |= WHDR_DONE;            // (free to be filled)
+		}
+		return true;
+	}
+
+	void close() {
+		if (!_dev)
+			return;
+		waveOutReset(_dev);
+		for (int i = 0; i < kBuffers; i++)
+			waveOutUnprepareHeader(_dev, &_hdr[i], sizeof(WAVEHDR));
+		waveOutClose(_dev);
+		_dev = NULL;
+	}
+
+	/** Fills every buffer the device has finished with. */
+	void refill(Xanth::Display &display) {
+		if (!_dev)
+			return;
+		for (int i = 0; i < kBuffers; i++)
+			if (_hdr[i].dwFlags & WHDR_DONE) {
+				display.mixAudio(&_data[i][0], kSamples);
+				waveOutWrite(_dev, &_hdr[i], sizeof(WAVEHDR));
+			}
+	}
+
+private:
+	static const int kBuffers = 6, kSamples = 2205;      // 6 buffers of 50 ms
+	HWAVEOUT _dev;
+	WAVEHDR _hdr[kBuffers];
+	std::vector<int16_t> _data[kBuffers];
+};
+
 struct App : Xanth::InputSource {
+	Audio audio;
 	HWND window;
 	Xanth::Display *display;
 	Xanth::Interface *ui;
@@ -52,6 +114,7 @@ struct App : Xanth::InputSource {
 		if (lastTick)
 			display->advance((unsigned)(now - lastTick));
 		lastTick = now;
+		audio.refill(*display);
 		repaint();
 	}
 
@@ -159,6 +222,8 @@ int main(int argc, char **argv) {
 	g_app.display = &display;
 	g_app.ui = &ui;
 	display.setInput(&g_app);
+	if (!getenv("XANTH_NOMUSIC") && g_app.audio.open())
+		display.enableMusic(true);                       // (the AdLib arrangements of the logo, the flames and the credits)
 
 	WNDCLASSA wc;
 	memset(&wc, 0, sizeof(wc));

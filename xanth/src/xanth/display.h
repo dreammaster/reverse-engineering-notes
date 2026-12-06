@@ -7,6 +7,7 @@
 #define XANTH_DISPLAY_H
 
 #include "common/files.h"
+#include "legend/adlibmusic.h"
 #include "legend/rgn.h"
 #include "legend/surface.h"
 #include "legend/textwindow.h"
@@ -100,7 +101,17 @@ public:
 	virtual void flameFadeOut();
 	virtual bool flameEnd();
 	virtual void showTitle();
+	virtual void playMusic(int entry, bool loop);
+	virtual void stopMusic();
 	virtual int other(const char *name, const intptr_t *args, int count);
+
+	/** The music is off until a frontend that can play it turns it on (the scenes then wait for the music at the points the original synchronises with it). */
+	void enableMusic(bool on) { _musicOn = on; if (!on) stopMusic(); }
+	bool musicEnabled() const { return _musicOn; }
+	/** `n` mono samples (44100 Hz) of the music that plays, silence if none: a frontend calls this to fill its audio buffers. */
+	void mixAudio(int16_t *out, unsigned n) { _music.render(out, n); }
+	/** For a headless run: the samples of the music of the time that passes (in the game's own clock) are appended to `out` (nullptr: not any more). */
+	void captureAudio(std::vector<int16_t> *out) { _capture = out; _captureFrac = 0; }
 
 	/** Milliseconds the scenes have run (the clock() of the original); a test reads it to know how far a cutscene is. */
 	unsigned now() const { return _now; }
@@ -116,6 +127,17 @@ private:
 		bool running;                  // (the original keeps 0 in `time` for a layer that does not run)
 		std::vector<Legend::PicImage> frames;
 	};
+	/** The clock goes on by `ms`; the music of a capture is rendered for that time. */
+	void passTime(unsigned ms);
+	/** The music has passed the synchronisation point `n` of the original's table (200, 740 and 1065 hundredths of a second; true at once without music): the animations wait for it. */
+	bool musicReached(int n) const;
+	Legend::AdlibMusic _music;
+	bool _musicOn = false;
+	bool _musicActive = false;           // a tune was started and not stopped since
+	unsigned _musicStart = 0;            // the clock when it started
+	bool _flIntro = false;               // the flames of the intro (the credits follow, with their own music)
+	std::vector<int16_t> *_capture = nullptr;
+	double _captureFrac = 0;
 	/** The credits (sub_3F97D / sub_3F997): the lines scroll up a page in the back buffer (`stepMs` per pixel), the text of the credits is read from the original's files. */
 	void creditsRoll(unsigned stepMs);
 	/** Screen_FadeOut: the palette of the screen fades to black in 17 steps, then the palette is reset. */

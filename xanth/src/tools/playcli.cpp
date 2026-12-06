@@ -4,6 +4,7 @@
 // The same click script, as a HOST_MOUSE timeline, drives the oracle (see tools/compare_play.py).
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <memory>
 #include <sstream>
 #include <string>
@@ -12,6 +13,25 @@
 #include "common/files.h"
 #include "xanth/display.h"
 #include "xanth/interface.h"
+
+// XANTH_WAV=<file.wav>: the music is on and the audio of the time the scenes take (virtual time) is written as a 16-bit mono WAV when the program ends.
+static std::vector<int16_t> g_audio;
+static const char *g_wav = NULL;
+static void writeWav() {
+	FILE *f = fopen(g_wav, "wb");
+	if (!f)
+		return;
+	unsigned bytes = (unsigned)g_audio.size() * 2, rate = 44100, brate = rate * 2, riff = 36 + bytes;
+	unsigned char h[44] = {'R', 'I', 'F', 'F', 0, 0, 0, 0, 'W', 'A', 'V', 'E', 'f', 'm', 't', ' ', 16, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 16, 0, 'd', 'a', 't', 'a', 0, 0, 0, 0};
+	memcpy(h + 4, &riff, 4);
+	memcpy(h + 24, &rate, 4);
+	memcpy(h + 28, &brate, 4);
+	memcpy(h + 40, &bytes, 4);
+	fwrite(h, 1, 44, f);
+	if (!g_audio.empty())
+		fwrite(&g_audio[0], 2, g_audio.size(), f);
+	fclose(f);
+}
 
 struct Stepper : Xanth::InputSource {
 	int budget;
@@ -107,6 +127,12 @@ int main(int argc, char **argv) {
 	Xanth::Game game(display, messages, names);
 	display.attach(&game);
 	game.newGame();
+	if (getenv("XANTH_WAV")) {
+		g_wav = getenv("XANTH_WAV");
+		display.enableMusic(true);
+		display.captureAudio(&g_audio);
+		atexit(writeWav);
+	}
 	if (getenv("XANTH_SEED"))
 		game.setSeed((unsigned)atol(getenv("XANTH_SEED")));
 	Xanth::Interface ui(game, display);

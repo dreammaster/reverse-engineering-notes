@@ -3,6 +3,7 @@
 #include <cstdio>
 #include <cstdlib>
 
+#include "legend/audiofiles.h"
 #include "legend/draw.h"
 #include <algorithm>
 
@@ -771,7 +772,7 @@ void Display::drawFrame(const PicImage &f) {
 }
 
 void Display::advance(unsigned ms) {
-	_now += ms;
+	passTime(ms);
 	if (_flActive)
 		return;                                // (the room's animations are not drawn over a scene)
 	for (size_t i = 0; i < _anims.size(); i++) {
@@ -897,7 +898,7 @@ void Display::updateCompass() {
 void Display::sleepMs(unsigned ms) {
 	if (getenv("XANTH_TRACE"))
 		fprintf(stderr, "sleep %u\n", ms);
-	_now += ms;
+	passTime(ms);
 	if (_input && ms)
 		_input->wait(ms);
 }
@@ -995,7 +996,7 @@ bool Display::inputPending() {
 void Display::flameSleep(unsigned ms) {
 	unsigned before = _now;
 	if (!_input) {
-		_now += ms;
+		passTime(ms);
 		return;
 	}
 	for (;;) {
@@ -1007,7 +1008,7 @@ void Display::flameSleep(unsigned ms) {
 		break;
 	}
 	if (_now == before)
-		_now += ms;                         // (a frontend lets the clock go on by itself through advance(); a test does not)
+		passTime(ms);                       // (a frontend lets the clock go on by itself through advance(); a test does not)
 }
 
 void Display::flamePresent() {
@@ -1026,6 +1027,8 @@ void Display::flameDrawFrame(const PicImage &f) {
 }
 
 void Display::flameBegin(bool intro) {
+	_flIntro = intro;
+	playMusic(_game->state.v.flag_8532E_sword ? 0x302 : 0x30B, true);     // (sub_3F210 starts with the music: the sword changes the tune)
 	Common::Bytes d;
 	_flPics = PicFile();
 	if (!_files.load("XANTH_99.PIC", d) || !_flPics.load(d)) {
@@ -1152,6 +1155,9 @@ void Display::flameFadeOut() {
 bool Display::flameEnd() {
 	bool escape = _flEvent.type == InputEvent::Key && _flEvent.key == 27;
 	_flEvent.type = InputEvent::Timeout;
+	if (!(_flIntro && !escape))
+		stopMusic();                                   // (the original leaves the tune to the next one; the room music is not played yet)
+	_flIntro = false;
 	for (int r = 0; r < 5; r++)
 		_fl[r].frames.clear();
 	if (_flActive) {
@@ -1163,6 +1169,49 @@ bool Display::flameEnd() {
 		_screen.setPalette(_flShown);
 	}
 	return escape;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------- the music
+void Display::passTime(unsigned ms) {
+	_now += ms;
+	if (_capture && ms) {
+		_captureFrac += ms * (Legend::Opl2::Rate / 1000.0);
+		unsigned n = (unsigned)_captureFrac;
+		_captureFrac -= n;
+		size_t at = _capture->size();
+		_capture->resize(at + n);
+		if (n)
+			_music.render(&(*_capture)[at], n);
+	}
+}
+
+void Display::playMusic(int entry, bool loop) {
+	// play_music_entry?: the tune is the second arrangement (the AdLib one) of tune `entry & 255` of XANTH_<entry >> 8>.MUS
+	if (!_musicOn)
+		return;
+	char name[16];
+	snprintf(name, sizeof(name), "XANTH_%02d.MUS", (entry >> 8) & 0xFF);
+	Common::Bytes d, smf;
+	Legend::MusFile mus;
+	if (!_files.load(name, d) || !mus.load(d))
+		return;
+	const Legend::MusFile::Record *r = mus.tune((unsigned)entry & 0xFF, 1);
+	if (!r || !mus.midi(*r, smf) || !_music.load(smf))
+		return;
+	_music.start(loop);
+	_musicActive = true;
+	_musicStart = _now;
+}
+
+void Display::stopMusic() {
+	_music.stop();
+	_musicActive = false;
+}
+
+bool Display::musicReached(int n) const {
+	// sub_233D5: the time of the music (sub_23373, in hundredths of a second) is later than the entry of a table of the original (DS:0x836)
+	static const unsigned kSync[3] = {200, 740, 1065};
+	return !_musicActive || (_now - _musicStart) / 10 > kSync[n];
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------- the Legend logo and the credits
@@ -1206,6 +1255,7 @@ void Display::showTitle() {
 	memset(pal, 0, sizeof(pal));
 	memset(target, 0, sizeof(target));
 	_screen.setPalette(pal);
+	playMusic(0x20A, false);                                   // (the tune goes on after the logo, under the text screen that follows it)
 	bool blank = false;                                        // the palette was reset (the final black): no fade out at the end
 	PicImage back, palImg;
 	if (pics.decode(1, back))
@@ -1226,7 +1276,7 @@ void Display::showTitle() {
 				loaded++;
 			}
 			if (fade < 32) {
-				if (_now > next) {
+				if (_now > next && musicReached(0)) {                  // (the fade-in starts two seconds into the music)
 					fade++;
 					for (int i = 0; i < 768; i++)
 						pal[i] = (byte)(target[i] * fade / 32);
@@ -1239,11 +1289,15 @@ void Display::showTitle() {
 		if (inputPending() || failed) {
 			_screen.setPalette(pal);
 		} else {
+			while (!musicReached(1) && !inputPending())
+				flameSleep(5);
 			for (int i = 0; i < 46 && !inputPending(); i++) {          // (sub_2A022 over the loaded frames)
 				const PicImage &f = frames[i];
 				drawPicture(_screen, f.x, f.y, &f.pixels[0], f.width, f.height, (f.flags & 0x40) != 0);
 				flameSleep(50u * f.delayBase + (unsigned)(_game->_rand() % (50 * f.delayRandom + 1)));
 			}
+			while (!musicReached(2) && !inputPending())
+				flameSleep(5);
 			if (!inputPending())
 				playFrames(pics, 0x30, 10);
 			if (!inputPending()) {
@@ -1337,6 +1391,7 @@ void Display::creditsRoll(unsigned stepMs) {
 	_frameDrawn = false;
 	_screen.clear(0);
 	_screen.setPalette(pal);
+	playMusic(_game->state.v.flag_8532E_sword ? 0x302 : 0x10A, true);
 	Surface page(320, 200);
 	const Font &font = _ms.font13();
 	const int lh = font.lineHeight();
@@ -1389,6 +1444,7 @@ void Display::creditsRoll(unsigned stepMs) {
 		}
 	}
 	fadeScreenOut();                                           // sub_3F96D
+	stopMusic();
 	_screen.clear(0);
 	_flEvent.type = InputEvent::Timeout;
 }

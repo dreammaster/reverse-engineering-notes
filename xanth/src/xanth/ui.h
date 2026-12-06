@@ -67,6 +67,12 @@ public:
 	/** show_title: the Legend logo that opens the game (pictures 0x6200.. of XANTH_98.PIC: it fades in, three rows of frames play, the colours fade out). A key or click stops it. */
 	virtual void showTitle() {}
 
+	/** The music (play_music_entry?): `entry` holds the number of the file XANTH_nn.MUS in its high byte and the tune in its low byte; `loop`: it starts again when it ends. A new tune
+	 *  replaces the one that plays. A Ui without sound ignores it. */
+	virtual void playMusic(int entry, bool loop) { (void)entry; (void)loop; }
+	/** The music stops. */
+	virtual void stopMusic() {}
+
 	/** A routine of the original that draws, animates or plays; `name` is its name in the original (sub_XXXXX where nothing better is known), `args` the words it was called with. */
 	virtual int other(const char *name, const intptr_t *args, int count) = 0;
 };
