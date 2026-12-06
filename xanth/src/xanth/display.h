@@ -99,6 +99,7 @@ public:
 	virtual void flameTick();
 	virtual void flameFadeOut();
 	virtual bool flameEnd();
+	virtual void showTitle();
 	virtual int other(const char *name, const intptr_t *args, int count);
 
 	/** Milliseconds the scenes have run (the clock() of the original); a test reads it to know how far a cutscene is. */
@@ -115,6 +116,12 @@ private:
 		bool running;                  // (the original keeps 0 in `time` for a layer that does not run)
 		std::vector<Legend::PicImage> frames;
 	};
+	/** The credits (sub_3F97D / sub_3F997): the lines scroll up a page in the back buffer (`stepMs` per pixel), the text of the credits is read from the original's files. */
+	void creditsRoll(unsigned stepMs);
+	/** Screen_FadeOut: the palette of the screen fades to black in 17 steps, then the palette is reset. */
+	void fadeScreenOut();
+	/** Plays `count` frames from `first` of a picture file one after the other (sub_2A022: drawn, then the frame's own delay). */
+	void playFrames(const Legend::PicFile &pics, int first, int count);
 	void flameSleep(unsigned ms);
 	void flamePresent();
 	void flameDrawFrame(const Legend::PicImage &f);

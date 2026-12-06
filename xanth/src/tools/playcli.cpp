@@ -159,6 +159,11 @@ int main(int argc, char **argv) {
 			stepper.timed = true;
 			stepper.captureAt = (unsigned)y;
 			game.showCutscene(x);
+		} else if (op == "kc") {               // "kc STEP MS": the credits after the intro (STEP 50) or of the ending (STEP 140), the screen after MS milliseconds
+			stepper.timed = true;
+			stepper.captureAt = (unsigned)y;
+			const intptr_t none[5] = {0, 0, 0, 0, 0};
+			display.other(x >= 100 ? "sub_31257" : "sub_3124D", none, 5);
 		} else if (op == "t") {
 			int steps = 0;
 			a >> steps;

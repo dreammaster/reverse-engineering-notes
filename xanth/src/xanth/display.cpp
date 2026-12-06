@@ -1165,6 +1165,234 @@ bool Display::flameEnd() {
 	return escape;
 }
 
+// ---------------------------------------------------------------------------------------------------------------------------------------------- the Legend logo and the credits
+void Display::fadeScreenOut() {
+	// Screen_FadeOut: the palette times level / 64 for level 64, 60 .. 0, a vertical retrace (about 14 ms) apart, then the palette is reset
+	byte from[768], pal[768];
+	memcpy(from, _screen.palette, 768);
+	for (int level = 0x40; level >= 0; level -= 4) {
+		for (int i = 0; i < 768; i++)
+			pal[i] = (byte)(from[i] * level / 0x40);
+		_screen.setPalette(pal);
+		flameSleep(14);
+	}
+	memset(pal, 0, sizeof(pal));
+	_screen.setPalette(pal);
+}
+
+void Display::playFrames(const PicFile &pics, int first, int count) {
+	for (int i = 0; i < count && !inputPending(); i++) {
+		PicImage f;
+		if (!pics.decode(first + i, f))
+			return;
+		drawPicture(_screen, f.x, f.y, &f.pixels[0], f.width, f.height, (f.flags & 0x40) != 0);
+		flameSleep(50u * f.delayBase + (unsigned)(_game->_rand() % (50 * f.delayRandom + 1)));
+	}
+}
+
+void Display::showTitle() {
+	// show_title (overlay code at 0x3ECB1): the Legend logo. Picture 0x6200 of XANTH_98.PIC holds the palette, 0x6201 the dark background, 0x6202.. the frames of the
+	// animation (46, then 10 at 0x6230, then 20 at 0x623A). The palette fades in over 32 steps of 20 ms while the frames load, the frames play, the text colours (241..247)
+	// fade out, the last frames play and the screen is black for three seconds. A key or click ends it at any point.
+	Common::Bytes d;
+	PicFile pics;
+	if (!_files.load("XANTH_98.PIC", d) || !pics.load(d))
+		return;
+	_flEvent.type = InputEvent::Timeout;
+	_picNum = -1;
+	_frameDrawn = false;
+	_screen.clear(0);
+	byte pal[768], target[768];
+	memset(pal, 0, sizeof(pal));
+	memset(target, 0, sizeof(target));
+	_screen.setPalette(pal);
+	bool blank = false;                                        // the palette was reset (the final black): no fade out at the end
+	PicImage back, palImg;
+	if (pics.decode(1, back))
+		drawPicture(_screen, back.x, back.y, &back.pixels[0], back.width, back.height, false);
+	if (!inputPending()) {
+		if (pics.decode(0, palImg) && palImg.hasPalette)
+			memcpy(target, palImg.palette, 768);
+		int loaded = 0, fade = 0;
+		unsigned next = 0;
+		std::vector<PicImage> frames(46);
+		bool failed = false;
+		while (!(loaded >= 46 && fade >= 32) && !inputPending()) {
+			if (loaded < 46) {
+				if (!pics.decode(0x02 + loaded, frames[loaded])) {
+					failed = true;
+					break;
+				}
+				loaded++;
+			}
+			if (fade < 32) {
+				if (_now > next) {
+					fade++;
+					for (int i = 0; i < 768; i++)
+						pal[i] = (byte)(target[i] * fade / 32);
+					_screen.setPalette(pal);
+					next = _now + 20;
+				} else
+					flameSleep(5);
+			}
+		}
+		if (inputPending() || failed) {
+			_screen.setPalette(pal);
+		} else {
+			for (int i = 0; i < 46 && !inputPending(); i++) {          // (sub_2A022 over the loaded frames)
+				const PicImage &f = frames[i];
+				drawPicture(_screen, f.x, f.y, &f.pixels[0], f.width, f.height, (f.flags & 0x40) != 0);
+				flameSleep(50u * f.delayBase + (unsigned)(_game->_rand() % (50 * f.delayRandom + 1)));
+			}
+			if (!inputPending())
+				playFrames(pics, 0x30, 10);
+			if (!inputPending()) {
+				memcpy(pal, target, 768);
+				for (int level = 0x3F; level >= 0; level--) {          // the text colours 241..247 go dark
+					for (int i = 0x2D3; i <= 0x2E7; i++)
+						pal[i] = (byte)(target[i] * level / 64);
+					_screen.setPalette(pal);
+					flameSleep(14);
+				}
+			}
+			if (!inputPending())
+				playFrames(pics, 0x3A, 20);
+			if (!inputPending()) {
+				memset(pal, 0, sizeof(pal));                            // Screen__resetPalette, then delay(3000)
+				_screen.setPalette(pal);
+				blank = true;
+				flameSleep(3000);
+			}
+		}
+	}
+	if (!blank)
+		fadeScreenOut();
+	_screen.clear(0);
+	_flEvent.type = InputEvent::Timeout;                       // (Events_GetKey takes the key that ended it)
+}
+
+namespace {
+struct CreditLine {
+	int type;                                                  // low byte: 0 title, 1 heading (underlined), 2 name; high byte: the gap before it (see creditsRoll)
+	std::string text;
+};
+
+// The credits are data of the original's files, not of this source: a table of 6-byte records {type, offset, segment} in the data of the overlay (XANTH.OVL, from the
+// string "Legend Entertainment Company's" on) pointing at strings of the overlay itself (segment 0x3182) or of the program's data segment (0x38AF, XANTH.EXE).
+bool loadCredits(const Common::GameFiles &files, std::vector<CreditLine> &out) {
+	Common::Bytes ovl, exe;
+	if (!files.load("XANTH.OVL", ovl) || !files.load("XANTH.EXE", exe))
+		return false;
+	static const char kAnchor[] = "Legend Entertainment Company's";
+	static const char kDsAnchor[] = "Actors";                    // the string at offset 0x15CB of the data segment
+	const size_t anchorLen = sizeof(kAnchor) - 1, dsLen = sizeof(kDsAnchor) - 1;
+	size_t base = std::string::npos, ds = std::string::npos;
+	for (size_t i = 0; i + anchorLen < ovl.size(); i++)
+		if (!memcmp(&ovl[i], kAnchor, anchorLen) && ovl[i + anchorLen] == 0) {
+			base = i;
+			break;
+		}
+	for (size_t i = 1; i + dsLen < exe.size(); i++)
+		if (exe[i - 1] == 0 && !memcmp(&exe[i], kDsAnchor, dsLen) && exe[i + dsLen] == 0 && i >= 0x15CB) {
+			ds = i - 0x15CB;
+			break;
+		}
+	if (base == std::string::npos || ds == std::string::npos || base + 0x9B6 > ovl.size())
+		return false;
+	for (size_t rec = 0x69E; rec < 0x9B6; rec += 6) {
+		const byte *r = &ovl[base + rec];
+		int type = r[0] | (r[1] << 8), off = r[2] | (r[3] << 8), seg = r[4] | (r[5] << 8);
+		const Common::Bytes &from = seg == 0x38AF ? exe : ovl;
+		size_t at = (seg == 0x38AF ? ds : base) + off;
+		if (at >= from.size())
+			return false;
+		CreditLine l;
+		l.type = type;
+		while (at < from.size() && from[at])
+			l.text += (char)from[at++];
+		out.push_back(l);
+	}
+	return true;
+}
+} // namespace
+
+void Display::creditsRoll(unsigned stepMs) {
+	// sub_3F6D0 + sub_3F731: the palette of the flame picture, a 320x200 page in the back buffer that the lines scroll up one pixel per step; each step the window
+	// (rows 20..180) of the page is copied to the screen, the page moves up a pixel and the lines that are in the fading zones at the top and the bottom are drawn again.
+	std::vector<CreditLine> lines;
+	if (!loadCredits(_files, lines))
+		return;
+	Common::Bytes d;
+	PicFile pics;
+	byte pal[768];
+	memset(pal, 0, sizeof(pal));
+	if (_files.load("XANTH_99.PIC", d) && pics.load(d)) {
+		PicImage pi;
+		if (pics.decode(0x2A, pi) && pi.hasPalette)
+			memcpy(pal, pi.palette, 768);
+	}
+	static const byte kHeadingColours[16] = {0, 63, 60, 58, 56, 55, 53, 52, 50, 49, 46, 45, 43, 42, 40, 39};     // (byte_86712: the colours of headings, bright in the middle)
+	_flEvent.type = InputEvent::Timeout;
+	_picNum = -1;
+	_frameDrawn = false;
+	_screen.clear(0);
+	_screen.setPalette(pal);
+	Surface page(320, 200);
+	const Font &font = _ms.font13();
+	const int lh = font.lineHeight();
+	int scroll = 0xA0;
+	unsigned next = 0;
+	while (!inputPending() && scroll >= -1860) {
+		if (_now < next) {
+			flameSleep(std::min(next - _now, 10u));
+			continue;
+		}
+		scroll--;
+		memcpy(_screen.pixels() + 20 * 320, page.pixels() + 20 * 320, 161 * 320);        // (sub_3F652: the window of the page to the screen)
+		next = _now + stepMs;
+		memmove(page.pixels() + 20 * 320, page.pixels() + 21 * 320, 171 * 320);
+		int yp = scroll;
+		const int limit = 0xA4 - lh;
+		for (size_t i = 0; i < lines.size(); i++) {
+			if (yp >= 0xB4)
+				break;
+			int type = lines[i].type;
+			yp += type == 2 ? lh : type == 0x101 ? 0x28 : type == 0x201 ? 0x50 : 0x14;
+			int style = type & 0xFF;
+			int xp = 0, xEnd = 0;
+			auto colourAt = [&](int st, int y) {               // sub_3F606: the colour fades in over the first and last 16 rows of the window
+				int k = y - 0x14 < 16 ? y - 0x14 : (0xB4 - y < 16 ? 0xB4 - y : 15);
+				if (k < 0)
+					k = 0;
+				return (byte)(st == 2 ? k : kHeadingColours[k]);
+			};
+			if (!(yp >= 0x24 && limit >= yp)) {
+				const std::string &t = lines[i].text;
+				int w = font.textWidth(t);
+				size_t dash = t.find(" - ");
+				if (dash != std::string::npos)
+					xp = font.textWidth(t.substr(dash + 2)) - w + 0xA0;           // (what follows the dash starts at the middle)
+				else
+					xp = (0x13F - w) / 2;
+				xEnd = xp + w;
+				if (yp >= 0x14 && yp <= 0xB4)
+					font.drawText(page, xp, yp, t, colourAt(style, yp), -1);
+			}
+			if (style == 1) {                                  // a heading is underlined
+				yp += lh;
+				if ((yp < 0x24 || yp > 0xA4) && yp >= 0x14 && yp <= 0xB1) {
+					byte c = colourAt(2, yp);
+					for (int x = xp - 2; x <= xEnd; x++)
+						page.put(x, yp + 3, c);
+				}
+			}
+		}
+	}
+	fadeScreenOut();                                           // sub_3F96D
+	_screen.clear(0);
+	_flEvent.type = InputEvent::Timeout;
+}
+
 int Display::chooseCompanion(const int *ids, int count) {
 	if (!_input)
 		return ids[0];
@@ -1218,6 +1446,10 @@ int Display::other(const char *name, const intptr_t *args, int) {
 			_frameDrawn = false;
 			_picNum = -1;
 		}
+	} else if (!strcmp(name, "sub_3124D")) {
+		creditsRoll(50);                                // the credits after the intro (sub_3F97D)
+	} else if (!strcmp(name, "sub_31257")) {
+		creditsRoll(140);                               // the credits of the ending (sub_3F997; its voice track is not played)
 	} else if (!strcmp(name, "sub_29F77")) {
 		playSequence((int)args[0], (int)args[1], args[2] != 0);
 	} else if (!strcmp(name, "sub_29E46")) {

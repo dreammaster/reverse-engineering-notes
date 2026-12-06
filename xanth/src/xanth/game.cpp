@@ -234,6 +234,8 @@ int Game::showCutscene(int n) {
 	if (n >= 0 && n <= 5) {
 		// the intro and the demon scenes (showDemonConv): the texts over a dark screen with the flames behind them; the flames play first, the palette fades out at the end
 		static const int kScenes[6][2] = {{0, 10}, {10, 8}, {18, 12}, {30, 7}, {37, 7}, {44, 7}};     // {first record, count}
+		if (n == 0)
+			ui.showTitle();                                // (the Legend logo: the intro starts with it)
 		other("game_over_screen", 0xFFFF);
 		if (!ui.inputPending()) {
 			ui.flameBegin(n == 0);
