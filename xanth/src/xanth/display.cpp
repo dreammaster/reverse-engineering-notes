@@ -16,6 +16,15 @@ static const int kTextBottom = 151, kSavedTop = 149, kSavedBottom = 196;
 
 Display::Display(const Common::GameFiles &files) : _now(0), _files(files), _game(NULL), _screen(320, 200), _volume(10), _picNum(-1), _compass(0), _frameDrawn(false), _mouseX(160), _mouseY(100), _paging(false), _expanded(false), _input(NULL), _convPicW(0), _convPicH(0), _convBubbleRight(0), _convMenuBottom(0), _selectedVerb(-1), _inventoryCount(0), _inventoryScroll(0), _rgnFile(-1) {
 	memset(_drawn, 0, sizeof(_drawn));
+	memset(_flSaved, 0, sizeof(_flSaved));
+	memset(_flPal, 0, sizeof(_flPal));
+	memset(_flShown, 0, sizeof(_flShown));
+	_flActive = false;
+	_flFadeIn = 0;
+	_flFadeOut = -1;
+	_flNext = 0;
+	_flEvent.type = InputEvent::Timeout;
+	_flText.on = false;
 }
 
 bool Display::init() {
@@ -763,6 +772,8 @@ void Display::drawFrame(const PicImage &f) {
 
 void Display::advance(unsigned ms) {
 	_now += ms;
+	if (_flActive)
+		return;                                // (the room's animations are not drawn over a scene)
 	for (size_t i = 0; i < _anims.size(); i++) {
 		Animation &a = _anims[i];
 		if (a.cur < 0 || _now < a.next)
@@ -912,6 +923,35 @@ int Display::cutsceneText(const std::string &text, int x, int y, int x2, int col
 	// conv_handle_text: the words in the cutscene font with a black outline over whatever the scene shows; afterwards what was behind them is drawn back
 	if (getenv("XANTH_TRACE"))
 		fprintf(stderr, "cutscene text (%d,%d)-%d colour %d ms %d: %s\n", x, y, x2, colour, ms, text.c_str());
+	if (_flActive) {
+		// the text over the flames: the layers go on playing behind it (showDemonConv calls sub_31243 while it waits for the time or a click)
+		_flText.text = text;
+		_flText.x = x;
+		_flText.y = y;
+		_flText.x2 = x2;
+		_flText.colour = colour;
+		_flText.on = true;
+		flamePresent();
+		int key = 0;
+		unsigned end = _now + (unsigned)ms;
+		while (_now < end) {
+			flameTick();
+			if (_flEvent.type == InputEvent::Click) {
+				_flEvent.type = InputEvent::Timeout;
+				break;
+			}
+			if (_flEvent.type == InputEvent::Key) {
+				key = _flEvent.key;
+				_flEvent.type = InputEvent::Timeout;
+				break;
+			}
+			if (_flEvent.type == InputEvent::Quit)
+				break;
+		}
+		_flText.on = false;
+		flamePresent();
+		return key == 27 ? 1 : 0;
+	}
 	Surface saved = _screen;
 	TextWindow w;
 	w.setup(x, y, x2, 199, &_ms.font13(), colour, -1);
@@ -935,6 +975,194 @@ int Display::cutsceneText(const std::string &text, int x, int y, int x2, int col
 	}
 	_screen = saved;
 	return key == 27 ? 1 : 0;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------- the flames
+// The director of the original (overlay code sub_3F210 / sub_3F3E0 / sub_3F364) keeps a table of five layers in its work segment: a layer is a row of pictures
+// (XANTH_99.PIC) drawn one per pass, 100 ms apart, with a delay before the first one, and it starts when the layer it depends on is over. The intro plays all of them,
+// the demon scenes skip the second and third (their frame counters are set to "over" at the start). The first layer (the flame at the bottom) repeats for ever.
+// The palette (picture 0x632A) is faded in over 63 passes and out again in steps of 4 at the end.
+static const struct {
+	int dep;
+	unsigned delay;
+	int pic, count;
+} kFlameLayers[5] = {{-1, 0, 0x635E, 25}, {-1, 3000, 0x6300, 31}, {1, 1500, 0x631F, 11}, {2, 1000, 0x6345, 25}, {3, 1000, 0x632C, 25}};
+
+bool Display::inputPending() {
+	return _flEvent.type == InputEvent::Click || _flEvent.type == InputEvent::Key || _flEvent.type == InputEvent::Quit;
+}
+
+void Display::flameSleep(unsigned ms) {
+	unsigned before = _now;
+	if (!_input) {
+		_now += ms;
+		return;
+	}
+	for (;;) {
+		InputEvent e = _input->wait(ms);
+		if (e.type == InputEvent::Move)
+			continue;                       // (only the pointer: the wait goes on)
+		if (e.type == InputEvent::Click || e.type == InputEvent::Key || e.type == InputEvent::Quit)
+			_flEvent = e;
+		break;
+	}
+	if (_now == before)
+		_now += ms;                         // (a frontend lets the clock go on by itself through advance(); a test does not)
+}
+
+void Display::flamePresent() {
+	_screen = _flScene;
+	if (_flText.on) {
+		TextWindow w;
+		w.setup(_flText.x, _flText.y, _flText.x2, 199, &_ms.font13(), _flText.colour, -1);
+		w.setOutline(0);
+		w.print(_screen, _flText.text);
+	}
+	_screen.setPalette(_flShown);
+}
+
+void Display::flameDrawFrame(const PicImage &f) {
+	drawPicture(_flScene, f.x, f.y, &f.pixels[0], f.width, f.height, false);      // (Image_Draw: no exclusive-or for these pictures)
+}
+
+void Display::flameBegin(bool intro) {
+	Common::Bytes d;
+	_flPics = PicFile();
+	if (!_files.load("XANTH_99.PIC", d) || !_flPics.load(d)) {
+		_flActive = false;
+		return;
+	}
+	_flActive = true;
+	_flEvent.type = InputEvent::Timeout;
+	_flText.on = false;
+	_picNum = -1;
+	_frameDrawn = false;
+	_flScene.clear(0);
+	for (int r = 0; r < 5; r++) {
+		FlameLayer &l = _fl[r];
+		l.dep = kFlameLayers[r].dep;
+		l.delay = kFlameLayers[r].delay;
+		l.pic = kFlameLayers[r].pic;
+		l.count = kFlameLayers[r].count;
+		l.cur = 0;
+		l.time = 0;
+		l.running = false;
+		l.frames.clear();
+		if (r == 0 || (intro && r == 1)) {             // (the others are loaded when they start)
+			l.frames.resize(l.count);
+			for (int i = 0; i < l.count; i++)
+				if (!_flPics.decode((l.pic + i) & 255, l.frames[i]))
+					break;
+		}
+	}
+	if (!intro) {
+		_fl[1].cur = _fl[1].count;                     // the second and third layers are over before they begin
+		_fl[2].cur = _fl[2].count;
+	}
+	// the palette of the scene (picture 0x632A) is kept; the screen is black while the dark picture (0x632B) is drawn, and the palette fades in
+	PicImage pal, back;
+	memset(_flSaved, 0, sizeof(_flSaved));
+	if (_flPics.decode(0x2A, pal) && pal.hasPalette)
+		memcpy(_flSaved, pal.palette, 768);
+	memset(_flPal, 0, sizeof(_flPal));
+	memset(_flShown, 0, sizeof(_flShown));
+	if (_flPics.decode(0x2B, back))
+		drawPicture(_flScene, back.x, back.y, &back.pixels[0], back.width, back.height, false);
+	_flFadeIn = 0;
+	_flFadeOut = -1;
+	_fl[0].time = _now;                                // (the first layer runs from the start)
+	_fl[0].running = true;
+	_flNext = 0;
+	flamePresent();
+}
+
+bool Display::flameDone() {
+	return !_flActive || _fl[4].count <= _fl[4].cur;     // (sub_3F3C9)
+}
+
+void Display::flameTick() {
+	if (!_flActive)
+		return;
+	if (_now < _flNext) {                              // not yet: the original spins here, a Ui lets the time pass
+		flameSleep(std::min(_flNext - _now, 10u));
+		return;
+	}
+	flamePass();
+}
+
+void Display::flamePass() {
+	// sub_3F3E0: the screen shows what the last pass drew, with the palette the pass before computed (unless it is fully faded in and not fading out)
+	if (!(_flFadeIn >= 0x3F && _flFadeOut < 0))
+		memcpy(_flShown, _flPal, 768);
+	flamePresent();
+	_flNext = _now + 100;
+	// the palette for the next one
+	if (_flFadeOut >= 0) {
+		for (int i = 0; i < 768; i++)
+			_flPal[i] = (byte)(_flSaved[i] * _flFadeOut / 0x3F);
+		_flFadeOut -= 4;
+	} else if (_flFadeIn < 0x3F) {
+		_flFadeIn++;
+		for (int i = 0; i < 768; i++)
+			_flPal[i] = (byte)(_flSaved[i] * _flFadeIn / 0x3F);
+	}
+	// the layers, the last one first (so that the first layer is drawn on top)
+	for (int r = 4; r >= 0; r--) {
+		FlameLayer &l = _fl[r];
+		if (l.running) {
+			if (_now < l.time)
+				continue;
+			if (l.cur < (int)l.frames.size() && l.frames[l.cur].width)
+				flameDrawFrame(l.frames[l.cur]);
+			l.cur++;
+			if (l.count > l.cur)
+				continue;
+			if (r == 0)
+				l.cur = 0;                             // the first layer goes round again
+			else {
+				l.running = false;                     // the others stay over (cur == count) and free their pictures
+				l.frames.clear();
+			}
+			continue;
+		}
+		if (l.cur != 0)
+			continue;                                  // over (or never played)
+		if (l.dep >= 0 && _fl[l.dep].count > _fl[l.dep].cur)
+			continue;                                  // the layer it waits for is still playing
+		l.time = _now + l.delay;
+		l.running = true;
+		if (l.frames.empty()) {
+			l.frames.resize(l.count);
+			for (int i = 0; i < l.count; i++)
+				if (!_flPics.decode((l.pic + i) & 255, l.frames[i]))
+					break;
+		}
+	}
+	flamePresent();
+}
+
+void Display::flameFadeOut() {
+	if (!_flActive)
+		return;
+	_flFadeOut = 0x3F;
+	while (_flFadeOut >= 0 && !inputPending())
+		flameTick();
+}
+
+bool Display::flameEnd() {
+	bool escape = _flEvent.type == InputEvent::Key && _flEvent.key == 27;
+	_flEvent.type = InputEvent::Timeout;
+	for (int r = 0; r < 5; r++)
+		_fl[r].frames.clear();
+	if (_flActive) {
+		_flActive = false;
+		_flText.on = false;
+		_screen.clear(0);                              // (sub_3F364: Screen_FadeOut, then the text mode: the scene is gone)
+		_flScene.clear(0);
+		memset(_flShown, 0, sizeof(_flShown));
+		_screen.setPalette(_flShown);
+	}
+	return escape;
 }
 
 int Display::chooseCompanion(const int *ids, int count) {

@@ -51,6 +51,19 @@ public:
 	 *  away again after `ms` milliseconds or a click; returns 1 if the player pressed Escape (the rest of the cutscene is skipped). */
 	virtual int cutsceneText(const std::string &text, int x, int y, int x2, int colour, int ms) { (void)text; (void)x; (void)y; (void)x2; (void)colour; (void)ms; return 0; }
 
+	// ---- the flames behind the intro and the demon scenes (overlay code sub_3F210 / sub_3F3C9 / sub_3F3E0 / sub_3F364 of the original): five layers of picture sequences over a dark
+	// ---- picture, the palette fading in and out. showDemonConv drives them; the headless Ui has none and the scene is over at once.
+	/** sub_3F210 (sub_31225): the scene is set up, the palette is black and starts to fade in; `intro`: the intro scene (the second layer plays too). */
+	virtual void flameBegin(bool intro) { (void)intro; }
+	/** sub_3F3C9 (sub_31239): the last layer has played to its end. */
+	virtual bool flameDone() { return true; }
+	/** sub_3F3E0 (sub_31243): one pass of the director (the original calls it in a loop; a Ui lets time pass here). */
+	virtual void flameTick() {}
+	/** The end of showDemonConv: the palette fades out (unk_8BCE6 = 0x3F, then sub_31243 until it is below 0). */
+	virtual void flameFadeOut() {}
+	/** sub_3F364 (sub_3122F): the layers are freed and the screen goes black; true if the key waiting was Escape (Events_GetKey). */
+	virtual bool flameEnd() { return false; }
+
 	/** A routine of the original that draws, animates or plays; `name` is its name in the original (sub_XXXXX where nothing better is known), `args` the words it was called with. */
 	virtual int other(const char *name, const intptr_t *args, int count) = 0;
 };

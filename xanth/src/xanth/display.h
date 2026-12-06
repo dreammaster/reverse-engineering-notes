@@ -93,9 +93,46 @@ public:
 	virtual bool askYesNo(const std::string &) { return false; }
 	virtual int chooseCompanion(const int *ids, int count);
 	virtual int cutsceneText(const std::string &text, int x, int y, int x2, int colour, int ms);
+	virtual bool inputPending();
+	virtual void flameBegin(bool intro);
+	virtual bool flameDone();
+	virtual void flameTick();
+	virtual void flameFadeOut();
+	virtual bool flameEnd();
 	virtual int other(const char *name, const intptr_t *args, int count);
 
+	/** Milliseconds the scenes have run (the clock() of the original); a test reads it to know how far a cutscene is. */
+	unsigned now() const { return _now; }
+
 private:
+	// ---- the flames (see Ui::flameBegin): the director's table of five layers (at offset 0x300 of the work segment of the original: dependency, delay, picture, frame count ...)
+	struct FlameLayer {
+		int dep;                       // the layer that has to be over before this one starts (-1: none)
+		unsigned delay;                // ms from its start to its first frame
+		int pic, count;                // the first picture (XANTH_99.PIC entry) and the number of frames
+		int cur;                       // the next frame; a layer that has played to its end (or is not played) has cur == count
+		unsigned time;                 // when its next frame is due while it runs
+		bool running;                  // (the original keeps 0 in `time` for a layer that does not run)
+		std::vector<Legend::PicImage> frames;
+	};
+	void flameSleep(unsigned ms);
+	void flamePresent();
+	void flameDrawFrame(const Legend::PicImage &f);
+	void flamePass();
+	Legend::PicFile _flPics;             // XANTH_99.PIC, the pictures of the scene
+	FlameLayer _fl[5];
+	Legend::Surface _flScene;            // the flames without the text
+	byte _flSaved[768], _flPal[768], _flShown[768];   // the palette of the scene, the faded one the last pass computed (game_palette), and the one on the screen (the one the pass before computed)
+	bool _flActive;
+	int _flFadeIn, _flFadeOut;           // unk_8AD40 (0..0x3F) and unk_8BCE6 (-1 = no fade out): the palette is the saved one times level / 0x3F
+	unsigned _flNext;                    // the director works once per 100 ms
+	InputEvent _flEvent;                 // a click or key that came while the scene waited and nobody has taken yet (Quit or Timeout: none)
+	struct FlameText {
+		std::string text;
+		int x, y, x2, colour;
+		bool on;
+	} _flText;
+
 	/** sub_29F77: `count` pictures from `picNum` drawn one after the other (frame deltas exclusive-ored onto the screen), each followed by its delay; backwards when `reverse`. */
 	void playSequence(int picNum, int count, bool reverse);
 	void sleepMs(unsigned ms);

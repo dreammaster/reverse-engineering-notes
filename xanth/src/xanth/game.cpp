@@ -232,12 +232,27 @@ int Game::showCutscene(int n) {
 	v.show_text_with_voice = 1;
 	int scene = 1;                                    // word_8833E: the row of the colour table
 	if (n >= 0 && n <= 5) {
-		// the intro and the demon scenes: the texts over a dark screen with the flames (not drawn yet)
+		// the intro and the demon scenes (showDemonConv): the texts over a dark screen with the flames behind them; the flames play first, the palette fades out at the end
+		static const int kScenes[6][2] = {{0, 10}, {10, 8}, {18, 12}, {30, 7}, {37, 7}, {44, 7}};     // {first record, count}
 		other("game_over_screen", 0xFFFF);
 		if (!ui.inputPending()) {
-			static const int kScenes[6][2] = {{0, 10}, {10, 8}, {18, 12}, {30, 7}, {37, 7}, {44, 7}};     // {first record, count}
-			cutsceneTexts(*this, scene, kScenes[n][0], kScenes[n][1]);
+			ui.flameBegin(n == 0);
+			if (!ui.inputPending()) {
+				while (!ui.flameDone()) {
+					ui.flameTick();
+					if (ui.inputPending())
+						break;
+				}
+			}
+			if (!ui.inputPending()) {
+				cutsceneTexts(*this, scene, kScenes[n][0], kScenes[n][1]);
+				if (!ui.inputPending())
+					ui.flameFadeOut();
+			}
 		}
+		bool escape = ui.flameEnd();
+		if (n == 0 && !escape)
+			other("sub_3124D");                            // (the credits that follow the intro)
 	} else if (n >= 6 && n <= 10) {
 		scene = n == 10 ? 6 : n - 4;                       // 2..5 for the Kim scenes, 6 for the mer couple
 		static const int kPic[] = {0, 0, 0, 0, 0, 0, 0x5B00, 0x5C00, 0x5D00, 0x5E00, 0x5F00};

@@ -20,7 +20,23 @@ struct Stepper : Xanth::InputSource {
 	Xanth::Display *display;
 	std::vector<std::string> *actions;         // the script: what the game waits for (a "- MORE -", say) takes the next clicks and moves from here
 	size_t next;
-	Stepper() : budget(-1), display(NULL), actions(NULL), next(0) {}
+	bool timed;                                // "kt": the waits with a time limit just let that time pass (no key answers them) until `captureAt` ms have gone
+	unsigned virt, captureAt;
+	Stepper() : budget(-1), display(NULL), actions(NULL), next(0), timed(false), virt(0), captureAt(0) {}
+	virtual Xanth::InputEvent wait(unsigned ms) {
+		if (!timed)
+			return wait();
+		virt += ms;
+		if (virt >= captureAt) {
+			Legend::Surface shown;
+			display->render(shown);
+			shown.savePpm(out);
+			exit(0);
+		}
+		Xanth::InputEvent e;
+		e.type = Xanth::InputEvent::Timeout;
+		return e;
+	}
 	virtual Xanth::InputEvent wait() {
 		if (!queue.empty()) {
 			Xanth::InputEvent e = queue.front();
@@ -138,6 +154,10 @@ int main(int argc, char **argv) {
 			stepper.queue.push_back(e);
 		} else if (op == "k") {                // "k SCENE STEPS": cutscene SCENE; the screen after STEPS waits (frames and texts) is written
 			stepper.budget = y;
+			game.showCutscene(x);
+		} else if (op == "kt") {               // "kt SCENE MS": cutscene SCENE with its time passing by itself; the screen after MS milliseconds is written
+			stepper.timed = true;
+			stepper.captureAt = (unsigned)y;
 			game.showCutscene(x);
 		} else if (op == "t") {
 			int steps = 0;
