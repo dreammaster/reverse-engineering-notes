@@ -109,6 +109,35 @@ int main() {
 	ui.click(14, 188);
 	if (display.mapMode())
 		fail("the PICT button does not show the room");
+	// the maze (room 0xCD) is drawn cell by cell around the cell the player is in, only the cells that have been visited
+	{
+		game.state.v.current_room = 0xCD;
+		game.state.v.flag_852AA_exit_fn_12 = 4;
+		game.state.v.flag_852AC_exit_fn_12 = 4;
+		for (int c = 0; c < 9; c++)
+			game.exe16(0x84FC, 0x2C7E + c * 2) = c == 4 ? 0x10 : 0;       // (only the cell the player is in)
+		display.setMapMode(false);
+		display.setMapMode(true);
+		int alone = 0;
+		for (int y = 4; y <= 125; y++)
+			for (int x = 51; x <= 314; x++)
+				if (display.screen().get(x, y) == 10)
+					alone++;
+		for (int c = 0; c < 9; c++)
+			game.exe16(0x84FC, 0x2C7E + c * 2) = 0x3FF;                   // (every cell)
+		display.setMapMode(false);
+		display.setMapMode(true);
+		int all = 0;
+		for (int y = 4; y <= 125; y++)
+			for (int x = 51; x <= 314; x++)
+				if (display.screen().get(x, y) == 10)
+					all++;
+		printf("test_map: maze: %d pixels of the button colour with one cell visited, %d with all\n", alone, all);
+		if (display.screen().get(175, 65 - 11) != 0x10)
+			fail("the maze cell the player is in has no yellow frame");
+		if (all < alone * 4)
+			fail("the visited cells of the maze are not drawn");
+	}
 	printf("test_map: %s\n", g_failures ? "FAILED" : "ok");
 	return g_failures ? 1 : 0;
 }
