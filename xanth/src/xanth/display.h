@@ -103,11 +103,14 @@ public:
 	virtual void showTitle();
 	virtual void playMusic(int entry, bool loop);
 	virtual void stopMusic();
+	/** set_room_music?: the tune of the room the player is in. */
+	void roomMusic(int room);
 	virtual int other(const char *name, const intptr_t *args, int count);
 
-	/** The music is off until a frontend that can play it turns it on (the scenes then wait for the music at the points the original synchronises with it). */
-	void enableMusic(bool on) { _musicOn = on; if (!on) stopMusic(); }
-	bool musicEnabled() const { return _musicOn; }
+	/** There is no music until a frontend that can play it says so (the scenes then wait for the music at the points the original synchronises with it); the player can switch
+	 *  it off and on again in the Music/Voice dialog. */
+	void enableMusic(bool on) { _musicDevice = on; if (!on) stopMusic(); }
+	bool musicEnabled() const { return _musicDevice; }
 	/** `n` mono samples (44100 Hz) of the music that plays, silence if none: a frontend calls this to fill its audio buffers. */
 	void mixAudio(int16_t *out, unsigned n) { _music.render(out, n); }
 	/** For a headless run: the samples of the music of the time that passes (in the game's own clock) are appended to `out` (nullptr: not any more). */
@@ -132,10 +135,11 @@ private:
 	/** The music has passed the synchronisation point `n` of the original's table (200, 740 and 1065 hundredths of a second; true at once without music): the animations wait for it. */
 	bool musicReached(int n) const;
 	Legend::AdlibMusic _music;
-	bool _musicOn = false;
+	bool _musicDevice = false;           // a frontend plays the audio
+	bool _musicOn = true;                // the Music switch of the Music/Voice dialog
 	bool _musicActive = false;           // a tune was started and not stopped since
 	unsigned _musicStart = 0;            // the clock when it started
-	bool _flIntro = false;               // the flames of the intro (the credits follow, with their own music)
+	int _musicEntry = -1;                // the tune that plays (play_music_entry? does nothing for the one that plays already)
 	std::vector<int16_t> *_capture = nullptr;
 	double _captureFrac = 0;
 	/** The credits (sub_3F97D / sub_3F997): the lines scroll up a page in the back buffer (`stepMs` per pixel), the text of the credits is read from the original's files. */

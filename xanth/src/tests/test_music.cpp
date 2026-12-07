@@ -174,6 +174,33 @@ int main() {
 		fail("the music is missing in the logo or in the flames");
 	if (wavDir)
 		writeWav(std::string(wavDir) + "/intro.wav", pcm);
+	// the music of the rooms (set_room_music?): rooms of the table, the bedroom and a room that is not in it (the tune goes on)
+	{
+		Xanth::Display display(gf);
+		display.init();
+		Xanth::Game game(display, messages, names);
+		display.attach(&game);
+		game.newGame();
+		display.enableMusic(true);
+		std::vector<int16_t> room;
+		display.captureAudio(&room);
+		static const int kRooms[] = {0x22, 0x5A, 0x1F0, 0x13E};
+		for (size_t i = 0; i < sizeof(kRooms) / sizeof(kRooms[0]); i++) {
+			size_t before = room.size();
+			display.roomMusic(kRooms[i]);
+			display.advance(4000);
+			std::vector<int16_t> part(room.begin() + before, room.end());
+			char what[48];
+			snprintf(what, sizeof(what), "room %X plays no music", kRooms[i]);
+			if (measure(part).peak < 1000)
+				fail(what);
+		}
+		size_t before = room.size();
+		display.roomMusic(0x7777);                         // (not in the table: the tune of the last room goes on)
+		display.advance(2000);
+		if (measure(std::vector<int16_t>(room.begin() + before, room.end())).peak < 1000)
+			fail("the tune stops in a room that has none");
+	}
 	printf("test_music: %s\n", g_failures ? "FAILED" : "ok");
 	return g_failures ? 1 : 0;
 }

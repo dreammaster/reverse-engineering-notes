@@ -458,8 +458,9 @@ bool Display::soundOptions(bool &voiceOn, bool &textWithVoice, bool voiceAvailab
 		_screen.put(x, 54, 15);
 		_screen.put(x, 60, 15);
 	}
-	bool musicOn = false;
+	bool musicOn = _musicDevice && _musicOn;
 	int volume = _volume > 0 ? _volume : 10;
+	const int savedVolume = _volume;
 	bool voice = voiceOn, text = textWithVoice;
 	auto drawVolume = [&]() {
 		fillArea(_screen, 110, 55, 110 + volume * 9, 59, musicOn && volume > 1 ? 0x42 : 0x2D);
@@ -496,6 +497,7 @@ bool Display::soundOptions(bool &voiceOn, bool &textWithVoice, bool voiceAvailab
 					if (v >= 1 && v <= 10) {
 						volume = v;
 						_volume = v;
+						_music.setMasterVolume(v / 10.0);
 						drawVolume();
 					}
 				}
@@ -503,7 +505,11 @@ bool Display::soundOptions(bool &voiceOn, bool &textWithVoice, bool voiceAvailab
 				int k = e.key >= 'a' && e.key <= 'z' ? e.key - 32 : e.key;
 				button = k == 'O' || k == 13 ? 5 : k == 27 || k == 'C' ? 6 : k == 'M' ? 1 : k == 'S' ? 2 : k == 'V' ? 3 : k == 'T' ? 4 : 0;
 			}
-			if (button == 3 && voiceAvailable) {
+			if (button == 1 && _musicDevice) {
+				musicOn = !musicOn;
+				drawLed(38, musicOn);
+				drawVolume();
+			} else if (button == 3 && voiceAvailable) {
 				voice = !voice;
 				drawLed(101, voice);
 				if (!voice && !text) {
@@ -526,6 +532,16 @@ bool Display::soundOptions(bool &voiceOn, bool &textWithVoice, bool voiceAvailab
 	if (ok) {
 		voiceOn = voice;
 		textWithVoice = text;
+		if (_musicDevice && musicOn != _musicOn) {
+			_musicOn = musicOn;
+			if (musicOn)
+				roomMusic(_game->state.v.current_room);
+			else
+				stopMusic();
+		}
+	} else if (_volume != savedVolume) {
+		_volume = savedVolume;                         // (Cancel: the volume goes back)
+		_music.setMasterVolume((savedVolume > 0 ? savedVolume : 10) / 10.0);
 	}
 	_screen = saved;
 	return ok;
@@ -1027,7 +1043,6 @@ void Display::flameDrawFrame(const PicImage &f) {
 }
 
 void Display::flameBegin(bool intro) {
-	_flIntro = intro;
 	playMusic(_game->state.v.flag_8532E_sword ? 0x302 : 0x30B, true);     // (sub_3F210 starts with the music: the sword changes the tune)
 	Common::Bytes d;
 	_flPics = PicFile();
@@ -1155,9 +1170,6 @@ void Display::flameFadeOut() {
 bool Display::flameEnd() {
 	bool escape = _flEvent.type == InputEvent::Key && _flEvent.key == 27;
 	_flEvent.type = InputEvent::Timeout;
-	if (!(_flIntro && !escape))
-		stopMusic();                                   // (the original leaves the tune to the next one; the room music is not played yet)
-	_flIntro = false;
 	for (int r = 0; r < 5; r++)
 		_fl[r].frames.clear();
 	if (_flActive) {
@@ -1172,6 +1184,29 @@ bool Display::flameEnd() {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------- the music
+void Display::roomMusic(int room) {
+	// set_room_music? (the table of 66 records {room, entry, volume, loop} at DS-independent 0x33880 of the original): the bedroom and two others play the flames' tune (0x302 with
+	// the sword, 0x307 without); the other rooms of the table have a tune of their own; any other room leaves the tune that plays going
+	static const struct {
+		uint16 room, entry;
+	} kRooms[] = {
+		{0x5A, 0x107}, {0x5B, 0x304}, {0x63, 0x304}, {0x69, 0x105}, {0x79, 0x105}, {0x80, 0x106}, {0x8C, 0x306}, {0x94, 0x306}, {0x97, 0x306}, {0x98, 0x309}, {0x9A, 0x309},
+		{0x9C, 0x309}, {0x9D, 0x207}, {0xA9, 0x201}, {0xAE, 0x201}, {0xB8, 0x201}, {0xBE, 0x408}, {0xC5, 0x101}, {0xC7, 0x308}, {0xC9, 0x101}, {0xCD, 0x402}, {0xF3, 0x402},
+		{0xED, 0x403}, {0xF4, 0x205}, {0xF8, 0x204}, {0xFB, 0x204}, {0x102, 0x204}, {0x105, 0x406}, {0x107, 0x406}, {0x10C, 0x10C}, {0x112, 0x209}, {0x125, 0x206}, {0x132, 0x104},
+		{0x139, 0x108}, {0x13E, 0x30B}, {0x14F, 0x30A}, {0x158, 0x308}, {0x160, 0x30A}, {0x162, 0x303}, {0x166, 0x303}, {0x169, 0x405}, {0x170, 0x405}, {0x174, 0x30A}, {0x178, 0x10B},
+		{0x17A, 0x10B}, {0x17C, 0x10B}, {0x17F, 0x404}, {0x180, 0x202}, {0x184, 0x203}, {0x18A, 0x203}, {0x18D, 0x203}, {0x193, 0x407}, {0x197, 0x407}, {0x19A, 0x407}, {0x19C, 0x20C},
+		{0x1A4, 0x20C}, {0x1A8, 0x401}, {0x1AA, 0x401}, {0x1AE, 0x208}, {0x1B1, 0x208}, {0x1B8, 0x208}, {0x1BD, 0x103}, {0x1CE, 0x102}, {0x1D5, 0x301}, {0x1DE, 0x109}, {0x1F0, 0x103}};
+	if (room == 0x22 || room == 0x33 || room == 0x40) {
+		playMusic(_game->state.v.flag_8532E_sword ? 0x302 : 0x307, true);
+		return;
+	}
+	for (size_t i = 0; i < sizeof(kRooms) / sizeof(kRooms[0]); i++)
+		if (kRooms[i].room == room) {
+			playMusic(kRooms[i].entry, true);
+			return;
+		}
+}
+
 void Display::passTime(unsigned ms) {
 	_now += ms;
 	if (_capture && ms) {
@@ -1187,7 +1222,7 @@ void Display::passTime(unsigned ms) {
 
 void Display::playMusic(int entry, bool loop) {
 	// play_music_entry?: the tune is the second arrangement (the AdLib one) of tune `entry & 255` of XANTH_<entry >> 8>.MUS
-	if (!_musicOn)
+	if (!_musicDevice || !_musicOn || (_musicActive && _musicEntry == entry))
 		return;
 	char name[16];
 	snprintf(name, sizeof(name), "XANTH_%02d.MUS", (entry >> 8) & 0xFF);
@@ -1200,12 +1235,14 @@ void Display::playMusic(int entry, bool loop) {
 		return;
 	_music.start(loop);
 	_musicActive = true;
+	_musicEntry = entry;
 	_musicStart = _now;
 }
 
 void Display::stopMusic() {
 	_music.stop();
 	_musicActive = false;
+	_musicEntry = -1;
 }
 
 bool Display::musicReached(int n) const {
@@ -1444,7 +1481,6 @@ void Display::creditsRoll(unsigned stepMs) {
 		}
 	}
 	fadeScreenOut();                                           // sub_3F96D
-	stopMusic();
 	_screen.clear(0);
 	_flEvent.type = InputEvent::Timeout;
 }
@@ -1487,6 +1523,8 @@ int Display::other(const char *name, const intptr_t *args, int) {
 		_picNum = -1;
 		popupWindowEvent();
 		_game->call_object_handler(_game->state.v.current_room, 0x17);
+	} else if (!strcmp(name, "set_room_music")) {
+		roomMusic((int)args[0]);
 	} else if (!strcmp(name, "game_over_screen")) {
 		// a full-screen picture (the letter, the endings): no frame, the picture's own palette; the caller waits for a click and redraws the game
 		PicImage img;

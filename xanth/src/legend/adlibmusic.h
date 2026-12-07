@@ -28,6 +28,8 @@ public:
 	bool loaded() const { return !_events.empty(); }
 	/** Starts the loaded tune from its beginning (`loop`: again and again); `volume` is the master volume of the original (0..127). */
 	void start(bool loop, int volume = 127);
+	/** The volume the player sets (0..1), on top of the one the tune is started with. */
+	void setMasterVolume(double v) { _master = v < 0 ? 0 : v > 1 ? 1 : v; }
 	/** Stops at once. */
 	void stop();
 	/** True while the tune plays (and while its last notes fade out). */
@@ -67,7 +69,7 @@ private:
 	size_t _next;
 	double _tickPos, _ticksPerSample;
 	uint32 _samples, _tail;
-	double _gain;
+	double _gain, _master;
 	// the nine voices
 	int _inst[9], _vol[9], _note[9];
 	bool _keyOn[9];

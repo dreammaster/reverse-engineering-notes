@@ -28,7 +28,7 @@ uint32 be32(const byte *p) { return ((uint32)p[0] << 24) | ((uint32)p[1] << 16) 
 
 } // namespace
 
-AdlibMusic::AdlibMusic() : _division(480), _playing(false), _loop(false), _ended(false), _next(0), _tickPos(0), _ticksPerSample(0), _samples(0), _tail(0), _gain(1) {
+AdlibMusic::AdlibMusic() : _division(480), _playing(false), _loop(false), _ended(false), _next(0), _tickPos(0), _ticksPerSample(0), _samples(0), _tail(0), _gain(1), _master(1) {
 	memset(_inst, 0, sizeof(_inst));
 	memset(_vol, 0, sizeof(_vol));
 	memset(_note, 0, sizeof(_note));
@@ -299,9 +299,9 @@ void AdlibMusic::render(int16_t *out, unsigned n) {
 		if (_ended)
 			chunk = std::min(chunk, std::min(64u, kTail - _tail));
 		_opl.generate(out, (int)chunk);
-		if (_gain < 1.0)
+		if (_gain * _master < 1.0)
 			for (unsigned i = 0; i < chunk; i++)
-				out[i] = (int16_t)(out[i] * _gain);
+				out[i] = (int16_t)(out[i] * _gain * _master);
 		if (_ended) {
 			for (unsigned i = 0; i < chunk; i++) {
 				unsigned at = _tail + i;
