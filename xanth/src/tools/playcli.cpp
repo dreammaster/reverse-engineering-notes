@@ -190,6 +190,21 @@ int main(int argc, char **argv) {
 			stepper.captureAt = (unsigned)y;
 			const intptr_t none[5] = {0, 0, 0, 0, 0};
 			display.other(x >= 100 ? "sub_31257" : "sub_3124D", none, 5);
+		} else if (op == "hp") {               // "hp N": help page N (message N of the second block) with its time passing; the screen after y ms is written
+			stepper.timed = true;
+			stepper.captureAt = (unsigned)y;
+			display.helpPage(game.messages.string(0xF0010000u | (unsigned)x));
+		} else if (op == "key") {              // "key N": the key code N (decimal, F-keys are 315..320) goes to the interface
+			ui.key(x);
+		} else if (op == "hm") {               // "hm": the Help menu, the screen when it waits for the first time
+			stepper.budget = 0;
+			ui.help();
+		} else if (op == "tut") {              // "tut N MS": tutorial N (XANTH_0N.HLP) with its time passing; the screen after MS ms is written
+			stepper.timed = true;
+			stepper.captureAt = (unsigned)y;
+			char name[16];
+			snprintf(name, sizeof(name), "XANTH_%02d.HLP", x);
+			ui.tutorial(name);
 		} else if (op == "t") {
 			int steps = 0;
 			a >> steps;

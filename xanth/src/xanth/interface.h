@@ -28,6 +28,12 @@ public:
 	void setSaveFiles(const Common::GameFiles *files) { _files = files; }
 	/** A double click: the thing under the pointer gets its default verb (what the sentence line shows while hovering). */
 	void doubleClick(int x, int y);
+	/** A key (handle_key_event?): H and ? the help, Z and F1 WAIT, F2 the system menu, U and F4 UNDO, F5 and F6 quick save and restore (a letter in either case). F-keys are 0x13B..0x140. */
+	void key(int key);
+	/** The Help menu (show_help_dialog): what an adventure game is, the on-line tutorial and the two quick reviews (recordings of a game played, replayed here), the keyboard shortcuts and hints. */
+	void help();
+	/** A tutorial of the original (tutorial_start?): the game goes back to its start, the recording of the help file plays through the interface, and the game of the player comes back. */
+	void tutorial(const std::string &file);
 	/** True once the player chose Quit. */
 	bool quitRequested() const { return _quit; }
 
@@ -39,6 +45,11 @@ private:
 	std::string shortName(int obj);
 	int defaultVerb(int obj);
 	void diskMenu();
+	/** sub_1923E: what was chosen of a sentence so far is dropped. */
+	void dropSentence();
+	std::string message(unsigned id) const { return _game.messages.string(0xF0010000u | id); }
+	Common::Bytes _quickState;
+	bool _hasQuick = false;
 	std::vector<int> verbsOf(int obj);
 	void showObjectVerbs(int obj);
 	void undo();

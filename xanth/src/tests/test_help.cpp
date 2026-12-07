@@ -1,0 +1,189 @@
+// The Help menu of the original: the button dialog, the pages of text, and the tutorials (recordings of a game that are replayed through the interface).
+// Environment: XANTH_DATA (game files; skipped without).
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <deque>
+#include <string>
+#include <vector>
+
+#include "common/files.h"
+#include "xanth/display.h"
+#include "xanth/interface.h"
+
+static int g_failures = 0;
+
+static void fail(const char *what, const char *detail = "") {
+	printf("FAIL: %s %s\n", what, detail);
+	g_failures++;
+}
+
+/** Lets the time pass by itself; the events queued come first (what the player does). */
+struct Script : Xanth::InputSource {
+	std::deque<Xanth::InputEvent> events;
+	unsigned waits = 0;
+	void key(int k) {
+		Xanth::InputEvent e;
+		e.type = Xanth::InputEvent::Key;
+		e.key = k;
+		events.push_back(e);
+	}
+	void click(int x, int y) {
+		Xanth::InputEvent e;
+		e.type = Xanth::InputEvent::Click;
+		e.x = x;
+		e.y = y;
+		events.push_back(e);
+	}
+	virtual Xanth::InputEvent wait() {
+		waits++;
+		if (!events.empty()) {
+			Xanth::InputEvent e = events.front();
+			events.pop_front();
+			return e;
+		}
+		Xanth::InputEvent e;
+		e.type = Xanth::InputEvent::Quit;
+		return e;
+	}
+	virtual Xanth::InputEvent wait(unsigned) {
+		waits++;
+		if (!events.empty()) {
+			Xanth::InputEvent e = events.front();
+			events.pop_front();
+			return e;
+		}
+		Xanth::InputEvent e;
+		e.type = Xanth::InputEvent::Timeout;
+		return e;
+	}
+};
+
+int main() {
+	const char *dir = getenv("XANTH_DATA");
+	Common::GameFiles gf;
+	Common::Bytes dat, str;
+	if (!dir || !gf.setFolder(dir) || !gf.load("OBJECT.DAT", dat) || !gf.load("XANTHSTR.DAT", str)) {
+		printf("test_help: XANTH_DATA not set, skipped\n");
+		return 0;
+	}
+	Xanth::ObjectNames names;
+	Legend::MessageFile messages;
+	if (!names.load(dat) || !messages.load(str)) {
+		printf("test_help: cannot load OBJECT.DAT / XANTHSTR.DAT\n");
+		return 1;
+	}
+	Xanth::Display display(gf);
+	if (!display.init()) {
+		printf("test_help: cannot load the interface pictures and fonts\n");
+		return 1;
+	}
+	Xanth::Game game(display, messages, names);
+	display.attach(&game);
+	game.newGame();
+	Xanth::Interface ui(game, display);
+	ui.setSaveFiles(&gf);
+	ui.start();
+	Script input;
+	display.setInput(&input);
+
+	// a page of text stays for 50 ms a character and 1.5 s, and changes the screen only while it is there
+	{
+		std::string page = messages.string(0xF0010008);
+		size_t at = page.find(", ", page.find(", ", page.find(", ") + 2) + 2);        // (the text after the third comma and its blank)
+		size_t length = page.size() - (at + 2);
+		Legend::Surface before = display.screen(), during;
+		unsigned t0 = display.now();
+		display.helpPage(page);
+		unsigned took = display.now() - t0;
+		printf("test_help: a page of %u characters stayed %u ms\n", (unsigned)length, took);
+		if (took != (length + 30) * 50)
+			fail("the page does not stay for 50 ms a character and 1.5 s");
+		if (memcmp(before.pixels(), display.screen().pixels(), 320 * 200) != 0)
+			fail("the screen is not as before the page");
+		// Escape ends it at once and is told
+		input.key(27);
+		t0 = display.now();
+		if (display.helpPage(page) != 27)
+			fail("Escape does not end the page");
+		if (display.now() != t0)
+			fail("the page did not end at once");
+	}
+
+	// the button dialog: Escape = the last button, a click on a button = its number
+	{
+		std::vector<std::string> labels;
+		for (int i = 0; i < 7; i++)
+			labels.push_back("~Button " + std::to_string(i));
+		input.key(27);
+		if (display.buttonDialog("Help", labels) != 7)
+			fail("Escape does not choose the last button");
+		input.click(160, 32 + 18 + 16 * 3 + 5);
+		if (display.buttonDialog("Help", labels) != 4)
+			fail("a click on the fourth button does not choose it");
+		input.click(5, 5);
+		input.click(160, 32 + 18 + 5);
+		if (display.buttonDialog("Help", labels) != 1)
+			fail("a click beside the buttons ends the dialog");
+	}
+
+	// the help menu: the pages of "What is an adventure game?" go by with a key each (Escape on the first leaves the help), the last button leaves
+	{
+		input.click(160, 32 + 18 + 5);                   // What is an adventure game?
+		input.key(13);
+		input.key(13);
+		input.click(160, 32 + 18 + 16 * 6 + 5);          // Ok. I've had enough help.
+		unsigned left = (unsigned)input.events.size();
+		ui.help();
+		if (left == 0 || !input.events.empty())
+			fail("the menu did not take what the player did");
+	}
+
+	// a tutorial plays through the interface (the game goes back to its start for it) and gives the player's game back
+	if (gf.exists("XANTH_02.HLP")) {
+		input.events.clear();
+		Common::Bytes before, after;
+		game.state.save(before);
+		unsigned t0 = display.now();
+		ui.tutorial("XANTH_02.HLP");
+		unsigned took = display.now() - t0;
+		game.state.save(after);
+		printf("test_help: the movement tutorial took %u ms\n", took);
+		if (took < 5000 || took > 120000)
+			fail("the tutorial takes an unexpected time");
+		if (before != after)
+			fail("the game of the player is not back after the tutorial");
+
+		// Escape ends it: "Help aborted..." and the game is back
+		input.events.clear();
+		input.key(27);
+		t0 = display.now();
+		ui.tutorial("XANTH_02.HLP");
+		unsigned aborted = display.now() - t0;
+		printf("test_help: the aborted tutorial took %u ms\n", aborted);
+		game.state.save(after);
+		if (aborted >= took / 2)
+			fail("Escape does not end the tutorial");
+		if (before != after)
+			fail("the game is not back after an aborted tutorial");
+	}
+
+	// the keys: H is the help, F5 and F6 keep and bring back the game
+	{
+		input.events.clear();
+		input.key(27);
+		ui.key('h');
+		if (!input.events.empty())
+			fail("H does not open the help menu");
+		Common::Bytes kept, now;
+		ui.key(0x13F);
+		game.state.save(kept);
+		game.state.v.score = 77;
+		ui.key(0x140);
+		game.state.save(now);
+		if (kept != now)
+			fail("F6 does not bring back the game kept with F5");
+	}
+	printf("test_help: %s\n", g_failures ? "FAILED" : "ok");
+	return g_failures ? 1 : 0;
+}

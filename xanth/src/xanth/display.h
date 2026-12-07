@@ -8,6 +8,7 @@
 
 #include "common/files.h"
 #include "legend/adlibmusic.h"
+#include "legend/audiofiles.h"
 #include "legend/rgn.h"
 #include "legend/surface.h"
 #include "legend/textwindow.h"
@@ -66,11 +67,28 @@ public:
 	int popupMenu(const std::vector<std::string> &labels, const std::function<void(int)> &onChoose = nullptr);
 	/** The Status/Score box: a piece of marble over what is on the screen (the open menu) with the text in it, until a click or a key. */
 	void statusBox(const std::string &text);
+	/** DialogBtn_show: a titled column of buttons on the marble, centred (the Help menu): returns the number (1..n) of the button clicked, n for Escape. A label that starts with `~` is
+	 *  written at the left of its button, the others are centred. */
+	int buttonDialog(const std::string &title, const std::vector<std::string> &labels);
+	/** dialog_show: a page of help text in a box over the screen. `spec` is "x, y, width, text" (0 = centred, negative = from the right or bottom edge). It stays for 50 ms a
+	 *  character (and 1.5 s) or until a click or a key; returns the key (27 = Escape), 0 for a click or the time. The keys come from `input` (the game's by default). */
+	int helpPage(const std::string &spec, InputSource *input = nullptr);
+	/** sub_1F1D0: "Click" beside the pointer for 350 ms (a click of a tutorial). */
+	void clickLabel(int x, int y, InputSource *input);
+	/** The clock goes on by `ms` while `input` is asked (a frontend, a headless clock or a replay): returns the key, click or quit that came, a timeout when the time has passed. */
+	InputEvent pauseOn(InputSource *input, unsigned ms);
+	InputSource *input() const { return _input; }
 	/** The Music/Voice dialog (show_sound_options): toggles with a LED and On/Off each, the music volume bar, Ok and Cancel. Returns true if Ok was chosen. Without a sound device (the
 	 *  default) Music and Sound stay Off and Voice and Text only change when `voiceAvailable` is set. */
 	bool soundOptions(bool &voiceOn, bool &textWithVoice, bool voiceAvailable);
 	/** The compass arrow (0..9, bit i of the exit mask) under a point if it is lit, -1 otherwise. */
 	int compassAt(int x, int y) const;
+	/** True while the picture window shows the map of the rooms instead of the room (word_85016 = 1). */
+	bool mapMode() const;
+	/** sub_192A1: the picture window shows the map (`true`) or the room (`false`); the button at the bottom left changes with it. */
+	void setMapMode(bool map);
+	/** A click on the map (sub_42F00): the compass arrow (0..9) it stands for, -1 if the point is not on the map. The room's own icon is up (8) or down (9). */
+	int mapArrowAt(int x, int y) const;
 	/** A click on one of the four buttons (0 WAIT, 1 menu, 2 MAP, 3 UNDO): the original draws the button pressed and raised again, which leaves one pixel of its frame different. */
 	void pressButton(int button);
 	/** Marks a verb of the list (yellow) or none (-1). */
@@ -85,15 +103,16 @@ public:
 	virtual int printText(const std::string &text);
 	virtual int putChar(int ch);
 	virtual int showTextBox(const std::string &text);
-	virtual int playSound(const std::string &) { return 0; }
+	virtual int playSound(const std::string &file);
 	virtual int waitTicksOrClick(int ticks);
 	virtual void conversationBegin(int picNum);
-	virtual void conversationLine(const std::string &text, bool wait);
+	virtual void conversationLine(const std::string &text, bool wait, int voiceTrack);
+	virtual bool hasVoice(int track);
 	virtual int conversationMenu(const std::vector<std::string> &options, int initial);
 	virtual void conversationEnd();
 	virtual bool askYesNo(const std::string &) { return false; }
 	virtual int chooseCompanion(const int *ids, int count);
-	virtual int cutsceneText(const std::string &text, int x, int y, int x2, int colour, int ms);
+	virtual int cutsceneText(const std::string &text, int x, int y, int x2, int colour, int ms, int voiceTrack);
 	virtual bool inputPending();
 	virtual void flameBegin(bool intro);
 	virtual bool flameDone();
@@ -112,7 +131,9 @@ public:
 	void enableMusic(bool on) { _musicDevice = on; if (!on) stopMusic(); }
 	bool musicEnabled() const { return _musicDevice; }
 	/** `n` mono samples (44100 Hz) of the music that plays, silence if none: a frontend calls this to fill its audio buffers. */
-	void mixAudio(int16_t *out, unsigned n) { _music.render(out, n); }
+	void mixAudio(int16_t *out, unsigned n);
+	/** True if the CD's speech can be played (a frontend plays audio and XANTH_01.VOC is there): the Voice and Text switches of the dialog work then. */
+	bool voiceAvailable();
 	/** For a headless run: the samples of the music of the time that passes (in the game's own clock) are appended to `out` (nullptr: not any more). */
 	void captureAudio(std::vector<int16_t> *out) { _capture = out; _captureFrac = 0; }
 
@@ -120,6 +141,13 @@ public:
 	unsigned now() const { return _now; }
 
 private:
+	// ---- the map (xanth/mapview.cpp)
+	/** sub_42F8E: the marble background and the map of the rooms around the current one, centred at (183, 65), in the picture window. */
+	void drawMap();
+	/** sub_43597: the room `room` at (x, y) and, depth first, the rooms the player has been to that its exits lead to. */
+	void drawMapRooms(int room, int x, int y);
+	void mapLine(int x1, int y1, int x2, int y2, int colour);
+	void mapConnector(int x, int y, int dx, int dy, int lenX, int lenY);
 	// ---- the flames (see Ui::flameBegin): the director's table of five layers (at offset 0x300 of the work segment of the original: dependency, delay, picture, frame count ...)
 	struct FlameLayer {
 		int dep;                       // the layer that has to be over before this one starts (-1: none)
@@ -130,6 +158,23 @@ private:
 		bool running;                  // (the original keeps 0 in `time` for a layer that does not run)
 		std::vector<Legend::PicImage> frames;
 	};
+	// ---- the speech of the CD (voc_play_track): one track at a time, 8-bit PCM from XANTH_01.VOC
+	bool loadVoc();
+	bool playVoice(int track);
+	void stopVoice();
+	/** Plays a track and waits until it has ended or the player clicks or presses a key (voc_play_track without a callback). */
+	void playVoiceAndWait(int track);
+	Legend::VocFile _voc;
+	// the sound effects (realsound_play): one RealSound clip at a time, played over the music
+	Common::Bytes _fx;
+	double _fxPos = 0, _fxStep = 0;
+	bool _fxActive = false;
+	bool _soundOn = true;                // the Sound switch of the Music/Voice dialog
+	bool _vocTried = false, _vocOk = false;
+	Common::Bytes _voice;
+	double _voicePos = 0;
+	bool _voiceActive = false;
+	unsigned _voiceEnd = 0;              // the clock when the track has played (the audio is rendered when a frontend asks for it, the scenes go by the clock)
 	/** The clock goes on by `ms`; the music of a capture is rendered for that time. */
 	void passTime(unsigned ms);
 	/** The music has passed the synchronisation point `n` of the original's table (200, 740 and 1065 hundredths of a second; true at once without music): the animations wait for it. */
@@ -143,9 +188,11 @@ private:
 	std::vector<int16_t> *_capture = nullptr;
 	double _captureFrac = 0;
 	/** The credits (sub_3F97D / sub_3F997): the lines scroll up a page in the back buffer (`stepMs` per pixel), the text of the credits is read from the original's files. */
-	void creditsRoll(unsigned stepMs);
+	void creditsRoll(unsigned stepMs, int voiceTrack);
 	/** Screen_FadeOut: the palette of the screen fades to black in 17 steps, then the palette is reset. */
 	void fadeScreenOut();
+	/** title_show_copyright: the copyright lines that follow the logo. */
+	void showCopyright();
 	/** Plays `count` frames from `first` of a picture file one after the other (sub_2A022: drawn, then the frame's own delay). */
 	void playFrames(const Legend::PicFile &pics, int first, int count);
 	void flameSleep(unsigned ms);

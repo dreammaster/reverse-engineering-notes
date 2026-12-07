@@ -23,7 +23,7 @@ public:
 	bool load(const Common::GameFiles &files);
 
 	/** Draws the whole frame (RoomItem_Draw 0x10 without the text and the room picture) on `s` and sets its palette. */
-	void drawFrame(Legend::Surface &s) const;
+	void drawFrame(Legend::Surface &s, bool mapMode = false) const;
 	/** Draws a room picture (picNum = file number << 8 | entry) in the picture window and takes over its palette. `overlays` are further picture numbers
 	 *  (setup_pic_regions: the items of the room that are visible) whose pixels are exclusive-ored onto the picture at their own positions. */
 	bool drawRoomPicture(Legend::Surface &s, const Common::GameFiles &files, int picNum, const std::vector<int> &overlays = std::vector<int>()) const;
@@ -55,6 +55,12 @@ public:
 
 	/** The interface palette entries applied over a picture's palette (Screen_RestoreSubPalettes). */
 	void restoreSubPalettes(byte *palette768) const;
+	/** The palette of the game screen itself (the marble's with the interface colours): what the map is drawn in. */
+	void framePalette(byte *palette768) const;
+	/** The picture window filled with the marble again (the background of the map, show_background with the marble as the background picture). */
+	void drawMapBackground(Legend::Surface &s) const { restoreMarble(s, 51, 4, 314, 125); }
+	/** The MAP button shows "MAP" (picture 23) in the picture mode and "PICT" (picture 24) in the map mode (sub_1A6B3). */
+	void drawMapButton(Legend::Surface &s, bool mapMode) const;
 
 private:
 	Legend::Font _font1, _font10, _font13;

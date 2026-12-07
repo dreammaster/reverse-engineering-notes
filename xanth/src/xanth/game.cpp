@@ -150,8 +150,11 @@ int Game::show_compendium(int convNum, int picNum) {
 				break;
 			const ConvEntry &line = kConvLines[convId];
 			uint8 *flag = Conversation_GetEntry((int)convId, 0);
-			if (flag && (*flag & 1))
-				ui.conversationLine(textOf(line), line.next == 0xFFFF || line.next < 0x8000);
+			if (flag && (*flag & 1)) {
+				rt.voice_track = ui.hasVoice((int)convId) ? (uint16)convId : 0xFFFF;      // (a scripted line's text function sets an explicit track)
+				std::string text = textOf(line);
+				ui.conversationLine(text, line.next == 0xFFFF || line.next < 0x8000, rt.voice_track);
+			}
 			convId = line.next;
 		}
 	}
@@ -218,7 +221,7 @@ static bool cutsceneTexts(Game &g, int scene, int first, int count) {
 	for (int i = first; i < first + count; i++) {
 		const CutsceneText &t = kCutsceneTexts[i];
 		int colour = kCutsceneColours[((scene - 1) * 8 + t.colour) & 0x3F];
-		if (g.ui.cutsceneText(g.ResourceText_GetStr(t.message), t.x, t.y, t.x2, colour, t.ms))
+		if (g.ui.cutsceneText(g.ResourceText_GetStr(t.message), t.x, t.y, t.x2, colour, t.ms, t.voice))
 			return true;
 	}
 	return false;

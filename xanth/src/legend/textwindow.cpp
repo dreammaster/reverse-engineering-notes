@@ -123,7 +123,11 @@ int TextWindow::print(Surface &s, const std::string &t) {
 			msg = end + 1;
 			newLine(s);
 		} else if (end < t.size() && t[end] == '\t') {
-			msg = end + 1; // tab stops are not implemented
+			msg = end + 1;
+			// a tab goes to the next stop of the window (Font_tabWidth, 24 pixels), if more than a stop is left on the line
+			const int tabWidth = 24;
+			if (_x2 - _xpos - _left - xCenter > tabWidth)
+				_xpos = ((_xpos - xCenter) / tabWidth + 1) * tabWidth + xCenter;
 		} else {
 			msg = end;
 		}

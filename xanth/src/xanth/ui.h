@@ -35,8 +35,10 @@ public:
 	// ---- conversations (Conversation_Show)
 	/** Starts a conversation scene: the picture (file << 8 | entry) in a frame on the marble background. */
 	virtual void conversationBegin(int picNum) { (void)picNum; }
-	/** One line of speech (shown to the right of the picture); `wait`: wait for a click before going on. */
-	virtual void conversationLine(const std::string &text, bool wait) { (void)text; (void)wait; }
+	/** One line of speech (shown to the right of the picture); `wait`: wait for a click before going on; `voiceTrack`: the recording of the line (0xFFFF: none). */
+	virtual void conversationLine(const std::string &text, bool wait, int voiceTrack) { (void)text; (void)wait; (void)voiceTrack; }
+	/** voc_track_length > 0: the speech of the CD has a recording with this number (false without a sound device or the voice file). */
+	virtual bool hasVoice(int track) { (void)track; return false; }
 	/** A menu of replies below the picture; `initial` is the entry that starts highlighted; returns the entry chosen. */
 	virtual int conversationMenu(const std::vector<std::string> &options, int initial) { (void)options; return initial < 0 ? 0 : initial; }
 	/** The end of the conversation: the scene is taken down and the game screen comes back. */
@@ -48,8 +50,9 @@ public:
 	/** A key or mouse button is waiting (sub_6D201): the cutscenes then stop. */
 	virtual bool inputPending() { return false; }
 	/** One text of a cutscene (conv_handle_text and its wait): the words in the cutscene font and the colour of the palette in the rectangle from (x, y) to x2, then taken
-	 *  away again after `ms` milliseconds or a click; returns 1 if the player pressed Escape (the rest of the cutscene is skipped). */
-	virtual int cutsceneText(const std::string &text, int x, int y, int x2, int colour, int ms) { (void)text; (void)x; (void)y; (void)x2; (void)colour; (void)ms; return 0; }
+	 *  away again after `ms` milliseconds or a click; returns 1 if the player pressed Escape (the rest of the cutscene is skipped). With the CD's speech (`voiceTrack` can be played) the recording is
+	 *  played instead and the text stays until it has ended and 300 ms more. */
+	virtual int cutsceneText(const std::string &text, int x, int y, int x2, int colour, int ms, int voiceTrack) { (void)text; (void)x; (void)y; (void)x2; (void)colour; (void)ms; (void)voiceTrack; return 0; }
 
 	// ---- the flames behind the intro and the demon scenes (overlay code sub_3F210 / sub_3F3C9 / sub_3F3E0 / sub_3F364 of the original): five layers of picture sequences over a dark
 	// ---- picture, the palette fading in and out. showDemonConv drives them; the headless Ui has none and the scene is over at once.
@@ -97,7 +100,7 @@ public:
 	virtual int waitTicksOrClick(int) { return 0; }
 	virtual bool askYesNo(const std::string &) { return false; }
 	virtual int other(const char *name, const intptr_t *, int) { others.push_back(name); return 0; }
-	virtual int cutsceneText(const std::string &text, int, int, int, int, int) { log.push_back("cutscene_text|" + text); return 0; }
+	virtual int cutsceneText(const std::string &text, int, int, int, int, int, int) { log.push_back("cutscene_text|" + text); return 0; }
 	virtual int chooseCompanion(const int *ids, int count) {
 		int c = 0;
 		if (!picks.empty()) {
@@ -108,7 +111,7 @@ public:
 		return ids[c >= 0 && c < count ? c : 0];
 	}
 	virtual void conversationBegin(int picNum) { char b[32]; snprintf(b, sizeof(b), "conversation|%X", picNum); log.push_back(b); }
-	virtual void conversationLine(const std::string &text, bool) { log.push_back("conversation_line|" + text); }
+	virtual void conversationLine(const std::string &text, bool, int) { log.push_back("conversation_line|" + text); }
 	virtual int conversationMenu(const std::vector<std::string> &options, int initial) {
 		for (size_t i = 0; i < options.size(); i++)
 			log.push_back("conversation_option|" + options[i]);

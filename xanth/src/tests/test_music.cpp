@@ -201,6 +201,52 @@ int main() {
 		if (measure(std::vector<int16_t>(room.begin() + before, room.end())).peak < 1000)
 			fail("the tune stops in a room that has none");
 	}
+	// a sound effect (realsound_play) is mixed in: no music plays here, so any sound is the clip
+	{
+		Xanth::Display display(gf);
+		display.init();
+		Xanth::Game game(display, messages, names);
+		display.attach(&game);
+		game.newGame();
+		display.enableMusic(true);
+		std::vector<int16_t> fx;
+		display.captureAudio(&fx);
+		display.playSound("DOORBELL.RS");
+		display.advance(1500);
+		Stats st = measure(fx);
+		printf("test_music: DOORBELL.RS peak %d rms %.0f\n", st.peak, st.rms);
+		if (st.peak < 2000)
+			fail("the sound effect is silent");
+	}
+	// the speech of the ending credits (track 0x52D starts 3 s into the scroll): with the Voice option on the audio differs from the music alone
+	if (gf.exists("XANTH_01.VOC")) {
+		double rms[2] = {0, 0};
+		for (int voice = 0; voice < 2; voice++) {
+			Xanth::Display display(gf);
+			display.init();
+			Xanth::Game game(display, messages, names);
+			display.attach(&game);
+			game.newGame();
+			Clock clock;
+			display.setInput(&clock);
+			display.enableMusic(true);
+			game.state.v.voice_on = voice;
+			if (!display.hasVoice(0x52D)) {
+				fail("the recording 0x52D is not there");
+				break;
+			}
+			std::vector<int16_t> credits;
+			display.captureAudio(&credits);
+			intptr_t none[5] = {0, 0, 0, 0, 0};
+			display.other("sub_31257", none, 5);
+			size_t from = 44100 * 5, to = credits.size() < 44100 * 25 ? credits.size() : 44100 * 25;
+			if (to > from)
+				rms[voice] = measure(std::vector<int16_t>(credits.begin() + from, credits.begin() + to)).rms;
+		}
+		printf("test_music: ending credits rms without voice %.0f, with voice %.0f\n", rms[0], rms[1]);
+		if (rms[1] < rms[0] * 1.3)
+			fail("the speech of the ending credits is not heard");
+	}
 	printf("test_music: %s\n", g_failures ? "FAILED" : "ok");
 	return g_failures ? 1 : 0;
 }

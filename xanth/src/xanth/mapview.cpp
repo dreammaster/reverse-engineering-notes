@@ -1,0 +1,250 @@
+// The map of the rooms (the button at the bottom left, F3): the picture window shows the rooms the player has been to around the current one instead of the room.
+// sub_42F8E draws it (the marble as the background, the current room at (183, 65)), sub_43597 walks the exits depth first and sub_432D6 draws the connection between
+// two rooms; a click on the map walks in the direction of the click (sub_42F00).
+#include "xanth/display.h"
+
+#include <algorithm>
+#include <cstdlib>
+#include <vector>
+
+#include "legend/draw.h"
+#include "xanth/logic/logic.h"
+
+namespace Xanth {
+
+using namespace Legend;
+
+namespace {
+
+const int kClipX1 = 51, kClipY1 = 4, kClipX2 = 314, kClipY2 = 125;     // Gfx_SetBounds of the map
+
+/** The step of a compass direction code on the map (the table of the original's data segment: code, dx, dy; one record per direction 1..8, the stairs have none). */
+bool directionStep(int code, int &dx, int &dy) {
+	static const signed char kSteps[8][2] = {{0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}};
+	if (code < 1 || code > 8)
+		return false;
+	dx = kSteps[code - 1][0];
+	dy = kSteps[code - 1][1];
+	return true;
+}
+
+bool cellInside(int x, int y) {
+	return x - 12 >= 0x33 && y - 10 >= 4 && x + 12 <= 0x13A && y + 10 <= 0x7D;
+}
+
+} // namespace
+
+bool Display::mapMode() const {
+	return _game && _game->rt.word_85016 == 1;
+}
+
+void Display::setMapMode(bool map) {
+	if (!_game || map == mapMode())
+		return;
+	Runtime &rt = _game->rt;
+	if (!map)
+		rt.word_85018 = 1;
+	rt.word_85016 = map ? 1 : 0;
+	_game->RoomItem_Draw(0x20);
+	rt.word_85018 = 0;
+	_ms.drawMapButton(_screen, map);
+}
+
+int Display::mapArrowAt(int x, int y) const {
+	if (x < kClipX1 || x > kClipX2 || y < kClipY1 || y > kClipY2)
+		return -1;
+	int ay = (0x41 - y) * 6 / 5, ax = x - 0xB7;               // (up is positive, the map is a little wider than high)
+	if (abs(ax) <= 0x10 && abs(ay) <= 0x0A)
+		return ay > ax ? 9 : 8;                                // (the room's own icon: up or down)
+	int v;
+	if (ax == 0) {
+		v = 0;
+	} else {
+		int t = abs(ay) * 100 / abs(ax);
+		v = t < 0x29 ? 2 : t < 0xF1 ? 1 : 0;
+	}
+	if (ax >= 0) {
+		if (ay < 0 && v != 2)
+			v = 4 - v;
+	} else if (ay < 0) {
+		v += 4;
+	} else if (v != 0) {
+		v = 8 - v;
+	}
+	return v;
+}
+
+void Display::mapLine(int x1, int y1, int x2, int y2, int colour) {
+	// (a line between two points, both included, cut to the picture window)
+	int dx = abs(x2 - x1), dy = -abs(y2 - y1), sx = x1 < x2 ? 1 : -1, sy = y1 < y2 ? 1 : -1, err = dx + dy;
+	for (;;) {
+		if (x1 >= kClipX1 && x1 <= kClipX2 && y1 >= kClipY1 && y1 <= kClipY2)
+			_screen.put(x1, y1, (byte)colour);
+		if (x1 == x2 && y1 == y2)
+			break;
+		int e2 = 2 * err;
+		if (e2 >= dy) {
+			err += dy;
+			x1 += sx;
+		}
+		if (e2 <= dx) {
+			err += dx;
+			y1 += sy;
+		}
+	}
+}
+
+void Display::mapConnector(int X, int Y, int DX, int DY, int LX, int LY) {
+	// sub_432D6: the way between two rooms, a bar six pixels wide (light edge, four of the button colour, dark edge) or, on a diagonal, six lines
+	if (DX < 0)
+		X--;
+	if (DY < 0)
+		Y--;
+	if (LX > 0)
+		LX--;
+	if (LY > 0)
+		LY--;
+	if (DX != 0 && DY != 0) {
+		int x1 = X + 10 * DX, y1 = Y + 10 * DY, x2 = x1 + (30 * LX + 7) * DX, y2 = y1 + (25 * LY + 7) * DY;
+		mapLine(x1, y1, x2, y2, DY < 0 ? 15 : 6);
+		mapLine(x1 + DX, y1, x2, y2 - DY, 10);
+		mapLine(x1 + 2 * DX, y1, x2, y2 - 2 * DY, 10);
+		mapLine(x1 + 2 * DX, y1 - DY, x2, y2 - 3 * DY, 10);
+		mapLine(x1 + 2 * DX, y1 - 2 * DY, x2 + DX, y2 - 3 * DY, 10);
+		mapLine(x1 + 2 * DX, y1 - 3 * DY, x2 + 2 * DX, y2 - 3 * DY, DY < 0 ? 6 : 15);
+	} else if (DX != 0) {
+		int y = Y - 3, x1 = X + 12 * DX, x2 = x1 + (30 * LX + 5) * DX;
+		mapLine(x1, y, x2, y, 15);
+		for (int i = 1; i <= 4; i++)
+			mapLine(x1, y + i, x2, y + i, 10);
+		mapLine(x1, y + 5, x2, y + 5, 6);
+	} else {
+		int x = X - 3, y1 = Y + 10 * DY, y2 = y1 + (25 * LY + 4) * DY;
+		mapLine(x, y1, x, y2, 15);
+		for (int i = 1; i <= 4; i++)
+			mapLine(x + i, y1, x + i, y2, 10);
+		mapLine(x + 5, y1, x + 5, y2, 6);
+	}
+}
+
+void Display::drawMapRooms(int room, int x, int y) {
+	struct Frame {
+		int room, x, y, left, exit;
+	};
+	Game &g = *_game;
+	const int seg = g.rt.seg_8AA06;
+	std::vector<Frame> stack;
+	int cur = room, left = 0, exit = 0;
+	bool arrived = true;
+	// the length of a connection in cells (sub_4326F): one by default, the table of the original's data lists the longer ones
+	auto lengths = [&](int a, int b, int &lx, int &ly) {
+		lx = ly = 1;
+		for (int off = 0x26F0; g.exe16(0x3000, off) != 0; off += 6) {
+			int p = g.exe16(0x3000, off), q = g.exe16(0x3000, off + 2);
+			if ((p == a && q == b) || (q == a && p == b)) {
+				lx = g.exe8(0x3000, off + 4);
+				ly = g.exe8(0x3000, off + 5);
+				return;
+			}
+		}
+	};
+	while (cur) {
+		if (arrived) {
+			if (stack.empty()) {                                           // (the room the player is in has a yellow frame)
+				const int x1 = x - 13, y1 = y - 11, x2 = x + 12, y2 = y + 10;
+				mapLine(x1, y1, x2, y1, 0x10);
+				mapLine(x2, y1, x2, y2, 0x10);
+				mapLine(x2, y2, x1, y2, 0x10);
+				mapLine(x1, y2, x1, y1, 0x10);
+			}
+			if (cellInside(x, y)) {
+				int pic = (int16)g.object_get_prop_a(cur);
+				if (pic > 0) {
+					PicImage icon;
+					if (MainScreen::loadPicture(_files, pic, icon))
+						drawPicture(_screen, x - 12 + icon.x, y - 10 + icon.y, &icon.pixels[0], icon.width, icon.height, (icon.flags & 0x40) != 0);
+				} else {
+					buttonFrame(_screen, x - 12, y - 10, x + 11, y + 9, true);        // (a room without a picture is a plain button)
+				}
+			}
+			int first = g.sub_1B8C5(cur);
+			left = g.sub_1B877(cur);
+			if (!first || !left)
+				return;
+			exit = first - 1;
+			arrived = false;
+		}
+		const int at = 0x10FA + exit * 4;
+		const int code = g.exe8(seg, at), kind = g.exe8(seg, at + 1), arg = g.exe16(seg, at + 2);
+		int dx = 0, dy = 0;
+		directionStep(code, dx, dy);
+		int target = 0;
+		if (kind == 1) {
+			target = (int16)arg;
+		} else if (kind == 2) {
+			target = (int16)g.exe16(0x84FC, 0x84E + arg * 4);
+		} else if (kind == 4) {
+			uint8 saved = g.rt.byte_8BE1C;
+			g.rt.byte_8BE1C = (uint8)code;
+			target = (int16)g.sub_1FB15(arg, 1);
+			g.rt.byte_8BE1C = saved;
+		}
+		bool onPath = false;
+		for (size_t i = 0; i < stack.size(); i++)
+			if (stack[i].room == target)
+				onPath = true;
+		bool descend = false;
+		if (!onPath) {
+			if (target != 0 && (code == 9 || code == 10)) {                    // (stairs: a small arrow beside the room, the other floor is not drawn)
+				if (code == 9) {
+					mapLine(x + 14, y - 8, x + 15, y - 7, 15);
+					mapLine(x + 15, y - 7, x + 13, y - 7, 15);
+					mapLine(x + 13, y - 7, x + 14, y - 8, 15);
+				} else {
+					mapLine(x - 15, y + 7, x - 16, y + 6, 15);
+					mapLine(x - 16, y + 6, x - 14, y + 6, 15);
+					mapLine(x - 14, y + 6, x - 15, y + 7, 15);
+				}
+			} else if (target > 0 && target <= g.rt.object_count) {
+				int lx, ly;
+				lengths(target, cur, lx, ly);
+				if (cellInside(x, y) && (dx || dy))
+					mapConnector(x, y, dx, dy, lx, ly);
+				if (target != cur && g.object_has_attr(target, 5)) {            // (only rooms that have been visited)
+					Frame f = {cur, x, y, left, exit};
+					stack.push_back(f);
+					cur = target;
+					x += lx * dx * 30;
+					y += ly * dy * 25;
+					arrived = descend = true;
+				}
+			}
+		}
+		if (descend)
+			continue;
+		while (left == 1) {                                                    // (the last exit of a room: back to the room before)
+			if (stack.empty())
+				return;
+			Frame f = stack.back();
+			stack.pop_back();
+			cur = f.room;
+			x = f.x;
+			y = f.y;
+			left = f.left;
+			exit = f.exit;
+		}
+		exit++;
+		left--;
+	}
+}
+
+void Display::drawMap() {
+	_ms.drawMapBackground(_screen);
+	byte pal[768];
+	_ms.framePalette(pal);
+	_screen.setPalette(pal);
+	_ms.drawMapButton(_screen, true);
+	drawMapRooms(_game->state.v.current_room, 183, 65);
+}
+
+} // namespace Xanth

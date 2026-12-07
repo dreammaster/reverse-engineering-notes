@@ -179,6 +179,12 @@ LRESULT CALLBACK proc(HWND w, UINT msg, WPARAM wp, LPARAM lp) {
 		if (g_app.ui->quitRequested())
 			DestroyWindow(w);
 		return 0;
+	case WM_KEYDOWN:
+		g_app.ui->key(wp == VK_F1 ? 0x13B : wp == VK_F2 ? 0x13C : wp == VK_F3 ? 0x13D : wp == VK_F4 ? 0x13E : wp == VK_F5 ? 0x13F : wp == VK_F6 ? 0x140 : (int)wp);
+		g_app.repaint();
+		if (g_app.ui->quitRequested())
+			DestroyWindow(w);
+		return 0;
 	case WM_LBUTTONDBLCLK:
 		g_app.ui->doubleClick((short)LOWORD(lp) / kScale, (short)HIWORD(lp) / kScale);
 		g_app.repaint();
@@ -224,6 +230,8 @@ int main(int argc, char **argv) {
 	display.setInput(&g_app);
 	if (!getenv("XANTH_NOMUSIC") && g_app.audio.open())
 		display.enableMusic(true);                       // (the AdLib arrangements of the logo, the flames and the credits)
+	if (display.voiceAvailable())
+		game.state.v.voice_on = 1;                       // (the speech of the CD, when XANTH_01.VOC is there)
 
 	WNDCLASSA wc;
 	memset(&wc, 0, sizeof(wc));

@@ -33,7 +33,7 @@ bool Display::init() {
 }
 
 void Display::redrawAll() {
-	_ms.drawFrame(_screen);
+	_ms.drawFrame(_screen, mapMode());
 	_extraVerbs.clear();
 	_ms.drawVerbs(_screen, _verbs);
 	_expanded = false;
@@ -275,8 +275,10 @@ void Display::clearConversationBubble() {
 	_convBubbleRight = _convMenuBottom = 0;
 }
 
-void Display::conversationLine(const std::string &text, bool wait) {
+void Display::conversationLine(const std::string &text, bool wait, int voiceTrack) {
 	clearConversationBubble();
+	const bool voiced = voiceTrack != 0xFFFF && hasVoice(voiceTrack);
+	const bool showText = !voiced || _game->state.v.show_text_with_voice != 0;     // (a voiced line shows its text unless the Text switch is off)
 	const Font &font = _ms.font10();
 	int x1 = _convPicW + 8, x2 = 315;
 	int w = font.textWidth(text) + font.advance('M');
@@ -291,13 +293,17 @@ void Display::conversationLine(const std::string &text, bool wait) {
 	if (y1 < 4)
 		y1 = 4;
 	int y2 = y1 + textHeight;
-	bevelFrame(_screen, x1 - 1, y1 - 1, x1 + w + 1, y2 + 1);
-	fillArea(_screen, x1, y1, x1 + w, y2, 23);
-	TextWindow bubble;
-	bubble.setup(x1, y1, x1 + w, y2, &font, 15, -1);
-	bubble.print(_screen, text);
+	if (showText) {
+		bevelFrame(_screen, x1 - 1, y1 - 1, x1 + w + 1, y2 + 1);
+		fillArea(_screen, x1, y1, x1 + w, y2, 23);
+		TextWindow bubble;
+		bubble.setup(x1, y1, x1 + w, y2, &font, 15, -1);
+		bubble.print(_screen, text);
+		_convBubbleRight = x1 + w + 2;
+	}
 	(void)x2;
-	_convBubbleRight = x1 + w + 2;
+	if (voiced && _game->state.v.voice_on)
+		playVoiceAndWait(voiceTrack);
 	if (wait && _input) {
 		for (;;) {
 			InputEvent e = _input->wait();
@@ -459,6 +465,7 @@ bool Display::soundOptions(bool &voiceOn, bool &textWithVoice, bool voiceAvailab
 		_screen.put(x, 60, 15);
 	}
 	bool musicOn = _musicDevice && _musicOn;
+	bool soundOn = _musicDevice && _soundOn;
 	int volume = _volume > 0 ? _volume : 10;
 	const int savedVolume = _volume;
 	bool voice = voiceOn, text = textWithVoice;
@@ -476,7 +483,7 @@ bool Display::soundOptions(bool &voiceOn, bool &textWithVoice, bool voiceAvailab
 	};
 	drawVolume();
 	drawLed(38, musicOn);
-	drawLed(76, false);
+	drawLed(76, soundOn);
 	drawLed(101, voice);
 	drawLed(121, text);
 	bool ok = false;
@@ -505,7 +512,10 @@ bool Display::soundOptions(bool &voiceOn, bool &textWithVoice, bool voiceAvailab
 				int k = e.key >= 'a' && e.key <= 'z' ? e.key - 32 : e.key;
 				button = k == 'O' || k == 13 ? 5 : k == 27 || k == 'C' ? 6 : k == 'M' ? 1 : k == 'S' ? 2 : k == 'V' ? 3 : k == 'T' ? 4 : 0;
 			}
-			if (button == 1 && _musicDevice) {
+			if (button == 2 && _musicDevice) {
+				soundOn = !soundOn;
+				drawLed(76, soundOn);
+			} else if (button == 1 && _musicDevice) {
 				musicOn = !musicOn;
 				drawLed(38, musicOn);
 				drawVolume();
@@ -532,6 +542,8 @@ bool Display::soundOptions(bool &voiceOn, bool &textWithVoice, bool voiceAvailab
 	if (ok) {
 		voiceOn = voice;
 		textWithVoice = text;
+		if (_musicDevice)
+			_soundOn = soundOn;
 		if (_musicDevice && musicOn != _musicOn) {
 			_musicOn = musicOn;
 			if (musicOn)
@@ -567,6 +579,157 @@ void Display::statusBox(const std::string &text) {
 		}
 	}
 	_screen = saved;
+}
+
+InputEvent Display::pauseOn(InputSource *input, unsigned ms) {
+	InputEvent none;
+	none.type = InputEvent::Timeout;
+	if (!input) {
+		passTime(ms);
+		return none;
+	}
+	const unsigned end = _now + ms;
+	while (_now < end) {
+		unsigned before = _now, left = end - _now;
+		InputEvent e = input->wait(left);
+		if (e.type == InputEvent::Key || e.type == InputEvent::Click || e.type == InputEvent::Quit)
+			return e;
+		if (e.type == InputEvent::Timeout && _now == before)
+			passTime(left);                                  // (a clock without a frontend: the time passes here)
+	}
+	return none;
+}
+
+int Display::helpPage(const std::string &spec, InputSource *input) {
+	if (!input)
+		input = _input;
+	size_t c1 = spec.find(','), c2 = c1 == std::string::npos ? c1 : spec.find(',', c1 + 1), c3 = c2 == std::string::npos ? c2 : spec.find(',', c2 + 1);
+	if (c3 == std::string::npos)
+		return 0;                                            // ("Error: Bad help text.")
+	int x1 = atoi(spec.c_str()), y1 = atoi(spec.c_str() + c1 + 1), w = atoi(spec.c_str() + c2 + 1);
+	std::string text = spec.size() > c3 + 2 ? spec.substr(c3 + 2) : std::string();
+	const Font &font = _ms.font13();
+	if (font.textWidth(text) < w)
+		w = font.textWidth(text) + font.advance('M');        // (a short text gets a narrow box)
+	int x2;
+	if (x1 < 0) {
+		x2 = x1 + 319;
+		x1 = x2 - w;
+	} else {
+		if (x1 == 0)
+			x1 = (319 - w) / 2;
+		x2 = x1 + w;
+	}
+	Surface nothing(1, 1);
+	TextWindow probe;
+	probe.setup(x1, 0, x2, 4000, &font, 0, -1);
+	probe.print(nothing, text);
+	const int textY2 = probe.penY() + font.lineHeight() - font.yCenter() + 1;
+	int y2;
+	if (y1 < 0) {
+		y2 = y1 + 199;
+		y1 = y2 - textY2;
+	} else {
+		if (y1 == 0)
+			y1 = (199 - textY2) / 2;
+		y2 = y1 + textY2;
+	}
+	Surface saved = _screen;
+	buttonFrame(_screen, x1 - 2, y1 - 2, x2 + 2, y2 + 2, true);
+	buttonFrame(_screen, x1 - 1, y1 - 1, x2 + 1, y2 + 1, true);
+	TextWindow page;
+	page.setup(x1, y1, x2, y2 + font.lineHeight(), &font, 0, -1);
+	page.print(_screen, text);
+	InputEvent e = pauseOn(input, (unsigned)(text.size() + 30) * 50);
+	_screen = saved;
+	return e.type == InputEvent::Key ? e.key : e.type == InputEvent::Quit ? 27 : 0;
+}
+
+void Display::clickLabel(int x, int y, InputSource *input) {
+	const Font &font = _ms.font10();
+	const int w = font.textWidth("Click");
+	if (x + w + 10 < 319)
+		x += 5;
+	else
+		x -= w + 2;
+	if (y < 6)
+		x += 2;
+	else if (y + font.lineHeight() < 199)
+		y -= 4;
+	else
+		y -= font.lineHeight();
+	Surface saved = _screen;
+	font.drawTextOutlined(_screen, x, y, "Click", 15, 0);
+	pauseOn(input, 350);
+	_screen = saved;
+}
+
+int Display::buttonDialog(const std::string &title, const std::vector<std::string> &labels) {
+	const int n = (int)labels.size();
+	if (!n)
+		return 0;
+	const Font &font = _ms.font1();
+	const int titleW = title.empty() ? 0 : font.textWidth(title);
+	int maxW = 60;
+	for (int i = 0; i < n; i++)
+		maxW = std::max(maxW, font.textWidth(labels[i]) + 8);
+	const int width = std::max(maxW, titleW) + 10;
+	const int x1 = (320 - width) / 2, height = (titleW > 0 ? 18 : 4) + 16 * n;
+	const int y1 = (195 - height) / 2, x2 = x1 + width, y2 = y1 + height;
+	Surface saved = _screen;
+	_ms.restoreMarble(_screen, x1, y1, x2, y2);
+	raisedBevel(_screen, x1, y1, x2, y2);
+	raisedBevel(_screen, x1 + 1, y1 + 1, x2 - 1, y2 - 1);
+	if (titleW > 0)
+		font.drawText(_screen, x1 + (width - titleW) / 2, y1 + 4, title, 0);
+	const int bx = x1 + (width - maxW) / 2, top = y1 + (titleW > 0 ? 18 : 4);
+	auto draw = [&](int i, bool lit) {
+		const std::string &l = labels[i];
+		int by = top + 16 * i;
+		buttonFrame(_screen, bx, by, bx + maxW - 1, by + 11, true);
+		int tx = bx + 4;
+		std::string t = l;
+		if (!l.empty() && l[0] == '~') {
+			t = l.substr(1);
+			tx = bx + font.advance('M');
+		} else {
+			tx = bx + (maxW - font.textWidth(l)) / 2;
+		}
+		font.drawText(_screen, tx, by + 2, t, lit ? 16 : 0);
+	};
+	for (int i = 0; i < n; i++)
+		draw(i, false);
+	int result = n;
+	if (_input) {
+		int lit = -1;
+		for (;;) {
+			InputEvent e = _input->wait();
+			if (e.type == InputEvent::Quit || (e.type == InputEvent::Key && e.key == 27))
+				break;
+			int hit = -1;
+			if ((e.type == InputEvent::Move || e.type == InputEvent::Click) && e.x >= bx && e.x < bx + maxW)
+				for (int i = 0; i < n; i++)
+					if (e.y >= top + 16 * i && e.y <= top + 16 * i + 11)
+						hit = i;
+			if (e.type == InputEvent::Click && hit >= 0) {
+				result = hit + 1;
+				break;
+			}
+			if (e.type == InputEvent::Move && hit != lit) {
+				if (lit >= 0)
+					draw(lit, false);
+				lit = hit;
+				if (lit >= 0)
+					draw(lit, true);
+			}
+			if (e.type == InputEvent::Move || e.type == InputEvent::Click) {
+				_mouseX = e.x;
+				_mouseY = e.y;
+			}
+		}
+	}
+	_screen = saved;
+	return result;
 }
 
 int Display::popupMenu(const std::vector<std::string> &labels, const std::function<void(int)> &onChoose) {
@@ -789,8 +952,8 @@ void Display::drawFrame(const PicImage &f) {
 
 void Display::advance(unsigned ms) {
 	passTime(ms);
-	if (_flActive)
-		return;                                // (the room's animations are not drawn over a scene)
+	if (_flActive || mapMode())
+		return;                                // (the room's animations are not drawn over a scene or the map)
 	for (size_t i = 0; i < _anims.size(); i++) {
 		Animation &a = _anims[i];
 		if (a.cur < 0 || _now < a.next)
@@ -936,7 +1099,7 @@ void Display::playSequence(int picNum, int count, bool reverse) {
 	}
 }
 
-int Display::cutsceneText(const std::string &text, int x, int y, int x2, int colour, int ms) {
+int Display::cutsceneText(const std::string &text, int x, int y, int x2, int colour, int ms, int voiceTrack) {
 	// conv_handle_text: the words in the cutscene font with a black outline over whatever the scene shows; afterwards what was behind them is drawn back
 	if (getenv("XANTH_TRACE"))
 		fprintf(stderr, "cutscene text (%d,%d)-%d colour %d ms %d: %s\n", x, y, x2, colour, ms, text.c_str());
@@ -951,6 +1114,8 @@ int Display::cutsceneText(const std::string &text, int x, int y, int x2, int col
 		flamePresent();
 		int key = 0;
 		unsigned end = _now + (unsigned)ms;
+		if (playVoice(voiceTrack))
+			end = _voiceEnd + 300;                     // (conv_handle_text: the recording plays, then 300 ms more)
 		while (_now < end) {
 			flameTick();
 			if (_flEvent.type == InputEvent::Click) {
@@ -965,6 +1130,7 @@ int Display::cutsceneText(const std::string &text, int x, int y, int x2, int col
 			if (_flEvent.type == InputEvent::Quit)
 				break;
 		}
+		stopVoice();
 		_flText.on = false;
 		flamePresent();
 		return key == 27 ? 1 : 0;
@@ -977,6 +1143,8 @@ int Display::cutsceneText(const std::string &text, int x, int y, int x2, int col
 	int key = 0;
 	if (_input) {
 		unsigned left = ms;
+		if (playVoice(voiceTrack))
+			left = _voiceEnd - _now + 300;
 		while (left) {
 			InputEvent e = _input->wait(left);
 			if (e.type == InputEvent::Timeout || e.type == InputEvent::Quit)
@@ -990,6 +1158,7 @@ int Display::cutsceneText(const std::string &text, int x, int y, int x2, int col
 			}
 		}
 	}
+	stopVoice();
 	_screen = saved;
 	return key == 27 ? 1 : 0;
 }
@@ -1216,8 +1385,107 @@ void Display::passTime(unsigned ms) {
 		size_t at = _capture->size();
 		_capture->resize(at + n);
 		if (n)
-			_music.render(&(*_capture)[at], n);
+			mixAudio(&(*_capture)[at], n);
 	}
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------- the speech
+static const double kVoiceRate = 22050;        // (measured on the recordings: the rate is set by the original's sound driver)
+
+void Display::mixAudio(int16_t *out, unsigned n) {
+	_music.render(out, n);
+	for (unsigned i = 0; i < n && _fxActive; i++) {
+		size_t p = (size_t)_fxPos;
+		if (p >= _fx.size()) {
+			_fxActive = false;
+			break;
+		}
+		int v = out[i] + ((int)_fx[p] - 128) * 100;
+		out[i] = (int16_t)(v > 32767 ? 32767 : v < -32768 ? -32768 : v);
+		_fxPos += _fxStep;
+	}
+	const double step = kVoiceRate / Legend::Opl2::Rate;
+	for (unsigned i = 0; i < n && _voiceActive; i++) {
+		size_t p = (size_t)_voicePos;
+		if (p + 1 >= _voice.size()) {
+			_voiceActive = false;
+			break;
+		}
+		double f = _voicePos - (double)p;
+		int v = out[i] + (int)(((_voice[p] * (1 - f) + _voice[p + 1] * f) - 128.0) * 160.0);
+		out[i] = (int16_t)(v > 32767 ? 32767 : v < -32768 ? -32768 : v);
+		_voicePos += step;
+	}
+}
+
+int Display::playSound(const std::string &file) {
+	// realsound_play: the clip (a PC speaker recording, about 16.5 kHz) starts at once and plays while the game goes on
+	if (!_musicDevice || !_soundOn)
+		return 0;
+	Common::Bytes d;
+	Legend::RsFile rs;
+	if (!_files.load(file, d) || !rs.load(d) || !rs.sampleRate())
+		return 0;
+	_fx = rs.toPcm8();
+	_fxPos = 0;
+	_fxStep = rs.sampleRate() / (double)Legend::Opl2::Rate;
+	_fxActive = !_fx.empty();
+	return 0;
+}
+
+bool Display::loadVoc() {
+	if (_vocTried)
+		return _vocOk;
+	_vocTried = true;
+	Common::Bytes head, dir;
+	if (!_files.exists("XANTH_01.VOC") || !_files.loadPart("XANTH_01.VOC", 0, 2, head) || head.size() < 2)
+		return false;
+	unsigned count = head[0] | (head[1] << 8);
+	_vocOk = _files.loadPart("XANTH_01.VOC", 0, 2 + 4 * (size_t)count, dir) && _voc.load(dir);
+	return _vocOk;
+}
+
+bool Display::voiceAvailable() {
+	return _musicDevice && loadVoc();
+}
+
+bool Display::hasVoice(int track) {
+	return voiceAvailable() && track >= 0 && _voc.hasTrack((size_t)track);
+}
+
+bool Display::playVoice(int track) {
+	if (!hasVoice(track))
+		return false;
+	Common::Bytes b;
+	if (!_files.loadPart("XANTH_01.VOC", _voc.trackOffset((size_t)track), _voc.trackSize((size_t)track), b) || b.empty())
+		return false;
+	b.resize(Legend::VocFile::trimmedSize(&b[0], b.size()));
+	if (b.size() < 2)
+		return false;
+	_voice.swap(b);
+	_voicePos = 0;
+	_voiceActive = true;
+	_voiceEnd = _now + (unsigned)(_voice.size() * 1000.0 / kVoiceRate);
+	return true;
+}
+
+void Display::stopVoice() {
+	_voiceActive = false;
+	_voiceEnd = 0;
+}
+
+void Display::playVoiceAndWait(int track) {
+	if (!playVoice(track))
+		return;
+	while (_voiceActive && _now < _voiceEnd && _input) {
+		unsigned before = _now;
+		InputEvent e = _input->wait(20);
+		if (e.type == InputEvent::Click || e.type == InputEvent::Key || e.type == InputEvent::Quit)
+			break;                                 // (a click or a key ends the recording)
+		if (_now == before)
+			passTime(20);
+	}
+	stopVoice();
 }
 
 void Display::playMusic(int entry, bool loop) {
@@ -1359,7 +1627,55 @@ void Display::showTitle() {
 	if (!blank)
 		fadeScreenOut();
 	_screen.clear(0);
+	showCopyright();
 	_flEvent.type = InputEvent::Timeout;                       // (Events_GetKey takes the key that ended it)
+}
+
+void Display::showCopyright() {
+	// title_show_copyright: two centred lines in the cutscene font on a black screen (the text colour, palette entry 45, fades in and out in 64 steps of a retrace each with 750 ms
+	// between). The lines are text of the original's overlay (XANTH.OVL, the strings that precede the credits), read here so that no game text is part of the sources.
+	Common::Bytes ovl;
+	std::string lines[2];
+	if (!_files.load("XANTH.OVL", ovl))
+		return;
+	static const char kAnchor[] = "Copyright (c) 1994";
+	const size_t n = sizeof(kAnchor) - 1;
+	size_t at = std::string::npos;
+	for (size_t i = 0; i + n < ovl.size(); i++)
+		if (!memcmp(&ovl[i], kAnchor, n)) {
+			at = i;
+			break;
+		}
+	if (at == std::string::npos)
+		return;
+	for (int k = 0; k < 2; k++) {
+		while (at < ovl.size() && ovl[at])
+			lines[k] += (char)ovl[at++];
+		while (at < ovl.size() && !ovl[at])
+			at++;
+	}
+	_screen.clear(0);
+	_picNum = -1;
+	_frameDrawn = false;
+	byte pal[768];
+	memset(pal, 0, sizeof(pal));
+	_screen.setPalette(pal);
+	const Font &font = _ms.font13();
+	static const int kY[2] = {0x50, 0x5F};
+	for (int k = 0; k < 2; k++)
+		font.drawText(_screen, (320 - font.textWidth(lines[k])) / 2, kY[k], lines[k], 45, -1);
+	for (int level = 0; level <= 0x3F; level++) {
+		pal[45 * 3] = pal[45 * 3 + 1] = pal[45 * 3 + 2] = (byte)level;
+		_screen.setPalette(pal);
+		flameSleep(14);
+	}
+	flameSleep(750);
+	for (int level = 0x3F; level >= 0; level--) {
+		pal[45 * 3] = pal[45 * 3 + 1] = pal[45 * 3 + 2] = (byte)level;
+		_screen.setPalette(pal);
+		flameSleep(14);
+	}
+	_screen.clear(0);
 }
 
 namespace {
@@ -1407,7 +1723,7 @@ bool loadCredits(const Common::GameFiles &files, std::vector<CreditLine> &out) {
 }
 } // namespace
 
-void Display::creditsRoll(unsigned stepMs) {
+void Display::creditsRoll(unsigned stepMs, int voiceTrack) {
 	// sub_3F6D0 + sub_3F731: the palette of the flame picture, a 320x200 page in the back buffer that the lines scroll up one pixel per step; each step the window
 	// (rows 20..180) of the page is copied to the screen, the page moves up a pixel and the lines that are in the fading zones at the top and the bottom are drawn again.
 	std::vector<CreditLine> lines;
@@ -1434,7 +1750,14 @@ void Display::creditsRoll(unsigned stepMs) {
 	const int lh = font.lineHeight();
 	int scroll = 0xA0;
 	unsigned next = 0;
+	const unsigned started = _now;
+	bool voiceStarted = voiceTrack < 0;
 	while (!inputPending() && scroll >= -1860) {
+		if (!voiceStarted && _now >= started + 3000) {
+			voiceStarted = true;
+			if (_game->state.v.voice_on)
+				playVoice(voiceTrack);
+		}
 		if (_now < next) {
 			flameSleep(std::min(next - _now, 10u));
 			continue;
@@ -1481,6 +1804,7 @@ void Display::creditsRoll(unsigned stepMs) {
 		}
 	}
 	fadeScreenOut();                                           // sub_3F96D
+	stopVoice();
 	_screen.clear(0);
 	_flEvent.type = InputEvent::Timeout;
 }
@@ -1521,8 +1845,12 @@ int Display::other(const char *name, const intptr_t *args, int) {
 		if ((args[0] == 0x10 || args[0] == 0x20) && !_expanded)
 			drawInventory();
 		_picNum = -1;
-		popupWindowEvent();
-		_game->call_object_handler(_game->state.v.current_room, 0x17);
+		if (mapMode()) {                                // (the map instead of the room: no hotspots, no animations and no description)
+			drawMap();
+		} else {
+			popupWindowEvent();
+			_game->call_object_handler(_game->state.v.current_room, 0x17);
+		}
 	} else if (!strcmp(name, "set_room_music")) {
 		roomMusic((int)args[0]);
 	} else if (!strcmp(name, "game_over_screen")) {
@@ -1541,9 +1869,9 @@ int Display::other(const char *name, const intptr_t *args, int) {
 			_picNum = -1;
 		}
 	} else if (!strcmp(name, "sub_3124D")) {
-		creditsRoll(50);                                // the credits after the intro (sub_3F97D)
+		creditsRoll(50, -1);                            // the credits after the intro (sub_3F97D)
 	} else if (!strcmp(name, "sub_31257")) {
-		creditsRoll(140);                               // the credits of the ending (sub_3F997; its voice track is not played)
+		creditsRoll(140, 0x52D);                        // the credits of the ending (sub_3F997: the voice track starts 3 s into the scroll)
 	} else if (!strcmp(name, "sub_29F77")) {
 		playSequence((int)args[0], (int)args[1], args[2] != 0);
 	} else if (!strcmp(name, "sub_29E46")) {

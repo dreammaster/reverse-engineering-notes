@@ -1,5 +1,6 @@
 #include "xanth/interface.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 
@@ -186,8 +187,17 @@ void Interface::click(int x, int y) {
 		_display.pressButton(3);
 		return;
 	}
-	int arrow = _display.compassAt(x, y);
+	if (x >= 4 && x <= 24 && y >= 182 && y <= 195) {      // the MAP / PICT button: the picture window shows the map or the room
+		dropSentence();
+		_display.setMapMode(!_display.mapMode());
+		move(x, y);
+		return;
+	}
+	int arrow = _display.mapMode() ? _display.mapArrowAt(x, y) : -1;       // (a click on the map walks the way of the click)
+	if (arrow < 0)
+		arrow = _display.compassAt(x, y);
 	if (arrow >= 0) {
+		dropSentence();
 		_verb = 0x51;                               // walk: the direction code is the arrow number + 1
 		execute(arrow + 1, 0);
 		return;
@@ -199,14 +209,7 @@ void Interface::click(int x, int y) {
 		obj = _display.objectAt(x, y, true);
 	if (!obj) {                                  // a click on nothing: what was chosen so far is dropped (sub_1923E)
 		if (_verb || _dobj || _pendingObj) {
-			_verb = 0;
-			_dobj = 0;
-			_pendingObj = 0;
-			_fromDefault = false;
-			_selected = -1;
-			_extraIds.clear();
-			_display.setExtraVerbs(std::vector<std::string>());
-			_display.selectVerb(-1);
+			dropSentence();
 			move(x, y);
 		}
 		return;
@@ -246,6 +249,64 @@ std::string Interface::slotName(int slot) const {
 	return b;
 }
 
+void Interface::dropSentence() {
+	_verb = 0;
+	_dobj = 0;
+	_pendingObj = 0;
+	_fromDefault = false;
+	_selected = -1;
+	_extraIds.clear();
+	_display.setExtraVerbs(std::vector<std::string>());
+	_display.selectVerb(-1);
+}
+
+void Interface::key(int k) {
+	if (k >= 'a' && k <= 'z')
+		k -= 32;
+	switch (k) {
+	case 'H':
+	case '?':
+		dropSentence();
+		help();
+		break;
+	case 'Z':
+	case 0x13B:                                   // F1
+		dropSentence();
+		_verb = 80;
+		_display.pressButton(0);
+		execute(0, 0);
+		break;
+	case 0x13D:                                   // F3: the map
+		dropSentence();
+		_display.setMapMode(!_display.mapMode());
+		break;
+	case 0x13C:                                   // F2
+		dropSentence();
+		_display.pressButton(1);
+		diskMenu();
+		break;
+	case 'U':
+	case 0x13E:                                   // F4
+		dropSentence();
+		undo();
+		_display.pressButton(3);
+		break;
+	case 0x13F:                                   // F5: the game is kept in memory (write_game_state(2))
+		dropSentence();
+		_game.state.save(_quickState);
+		_hasQuick = true;
+		_game.RoomItem_Draw(0x10);
+		break;
+	case 0x140:                                   // F6
+		dropSentence();
+		if (_hasQuick && _game.state.load(_quickState))
+			_game.RoomItem_Draw(0x10);
+		break;
+	default:
+		break;
+	}
+}
+
 void Interface::undo() {
 	_display.beginCommand();
 	if (!_canUndo) {
@@ -269,6 +330,189 @@ void Interface::doubleClick(int x, int y) {
 	execute(obj, 0);
 }
 
+namespace {
+
+/** The recording of a tutorial (a help file of the original, the records "time type x y button" the original wrote while a game was played, and the pages of text between them),
+ *  as the input of the game: the events come when their time has come (the time after an event is the record's first number, in milliseconds), a page of text is shown where
+ *  it was recorded, Escape ends it. When it is over the input is the real one again. */
+class Replay : public InputSource {
+public:
+	Replay(Display &display, InputSource *real, const Common::Bytes &file, const std::string &abortedPage) : _display(display), _real(real), _aborted(abortedPage), _pos(0), _due(0), _done(false) {
+		std::vector<std::string> lines;
+		std::string line;
+		for (size_t i = 0; i < file.size(); i++) {
+			if (file[i] == '\n') {
+				lines.push_back(line);
+				line.clear();
+			} else if (file[i] != '\r') {
+				line += (char)file[i];
+			}
+		}
+		lines.push_back(line);
+		for (size_t i = 0; i < lines.size(); i++) {
+			unsigned long delta;
+			unsigned type;
+			int x, y, b;
+			if (sscanf(lines[i].c_str(), "%lu %x %d %d %d", &delta, &type, &x, &y, &b) != 5)
+				continue;
+			Rec r;
+			r.delta = (unsigned)delta;
+			r.type = (int)type;
+			r.x = x;
+			r.y = y;
+			r.b = b;
+			if (type == 0x4000 && i + 1 < lines.size()) {              // (the page of text is on the next line, without the blanks at its end)
+				r.text = lines[++i];
+				while (!r.text.empty() && (r.text[r.text.size() - 1] == ' ' || r.text[r.text.size() - 1] == '\t'))
+					r.text.erase(r.text.size() - 1);
+			}
+			_recs.push_back(r);
+		}
+	}
+	bool finished() const { return _done; }
+	virtual InputEvent wait() { return next(0xFFFFFFFFu); }
+	virtual InputEvent wait(unsigned ms) { return next(ms); }
+
+private:
+	struct Rec {
+		unsigned delta;
+		int type, x, y, b;
+		std::string text;
+	};
+
+	void abort() {
+		_display.helpPage(_aborted, _real);                      // ("Help aborted...")
+		_done = true;
+	}
+
+	InputEvent next(unsigned limit) {
+		InputEvent none;
+		none.type = InputEvent::Timeout;
+		for (;;) {
+			if (_done)
+				return !_real ? none : limit == 0xFFFFFFFFu ? _real->wait() : _real->wait(limit);
+			if (_due) {
+				unsigned step = std::min(_due, limit);
+				InputEvent k = _display.pauseOn(_real, step);           // (Escape and Ctrl-C end the tutorial, other keys and clicks do nothing)
+				if (k.type == InputEvent::Quit) {
+					_done = true;
+					return k;
+				}
+				if (k.type == InputEvent::Key && (k.key == 27 || k.key == 3)) {
+					abort();
+					return none;
+				}
+				_due -= step;
+				if (limit != 0xFFFFFFFFu)
+					limit -= step;
+				if (_due)
+					return none;
+			}
+			if (_pos >= _recs.size()) {
+				_done = true;
+				return none;
+			}
+			const Rec &r = _recs[_pos++];
+			_due = r.delta;
+			if (r.type == 0x8000) {
+				_done = true;
+				return none;
+			}
+			if (r.type == 0x4000) {
+				int key = _display.helpPage(r.text, _real);
+				if (key == 27 || key == 3) {
+					abort();
+					return none;
+				}
+				continue;
+			}
+			InputEvent e;
+			if (r.type & 1) {
+				e.type = InputEvent::Key;
+				e.key = r.b;
+				return e;
+			}
+			if (r.type & 0xE) {
+				e.x = std::max(0, std::min(319, r.x));
+				e.y = std::max(0, std::min(199, r.y));
+				_display.setMouse(e.x, e.y);
+				e.type = (r.type & 4) ? InputEvent::Click : InputEvent::Move;
+				if (r.type & 4)
+					_display.clickLabel(e.x, e.y, _real);
+				return e;
+			}
+		}
+	}
+
+	Display &_display;
+	InputSource *_real;
+	std::string _aborted;
+	std::vector<Rec> _recs;
+	size_t _pos;
+	unsigned _due;                       // ms to wait before the next record
+	bool _done;
+};
+
+} // namespace
+
+void Interface::tutorial(const std::string &file) {
+	Common::Bytes data;
+	if (!_files || !_files->load(file, data))
+		return;                                   // ("Error: Unable to open help file")
+	Common::Bytes mine;
+	_game.state.save(mine);                       // (write_game_state(4): the player's own game waits)
+	const int mode = _game.rt.word_85016;          // (the picture window shows the room while the tutorial plays; the player's own mode comes back)
+	_game.rt.word_85016 = 0;
+	_game.newGame();                              // (read_game_state(1): the game as it starts)
+	start();
+	dropSentence();
+	InputSource *real = _display.input();
+	Replay replay(_display, real, data, message(3));
+	_display.setInput(&replay);
+	while (!replay.finished() && !_quit) {
+		InputEvent e = replay.wait();
+		if (e.type == InputEvent::Move)
+			move(e.x, e.y);
+		else if (e.type == InputEvent::Click)
+			click(e.x, e.y);
+		else if (e.type == InputEvent::Key)
+			key(e.key);
+		else if (e.type == InputEvent::Quit)
+			break;
+	}
+	_display.setInput(real);
+	dropSentence();
+	_canUndo = false;
+	_game.rt.word_85016 = mode;
+	if (_game.state.load(mine)) {                 // (read_game_state(4))
+		_game.RoomItem_Draw(0x10);
+		move(_display.mouseX(), _display.mouseY());
+	}
+}
+
+void Interface::help() {
+	static const char *kButtons[] = {"~What is an adventure game?", "~On-line tutorial", "~Quick review: game commands", "~Quick review: movement", "~Keyboard shortcuts", "~Helpful hints",
+	                                 "~Ok. I've had enough help."};
+	static const char *kFiles[] = {"XANTH_00.HLP", "XANTH_01.HLP", "XANTH_02.HLP"};
+	// the pages of the other choices: messages 8-9, 0xA-0xD and 0xE-0x13 of the message file's second block
+	static const struct {
+		int first, last;
+	} kPages[] = {{8, 9}, {0xA, 0xD}, {0xE, 0x13}};
+	for (;;) {
+		int choice = _display.buttonDialog("Help", std::vector<std::string>(kButtons, kButtons + 7));
+		if (choice == 7)
+			return;
+		if (choice >= 2 && choice <= 4) {
+			tutorial(kFiles[choice - 2]);                  // (the original goes back to the main loop with the recording running)
+			return;
+		}
+		int which = choice == 1 ? 0 : choice == 5 ? 1 : 2;
+		for (int m = kPages[which].first; m <= kPages[which].last; m++)
+			if (_display.helpPage(message((unsigned)m)) == 27)
+				return;                                    // (Escape leaves the help altogether)
+	}
+}
+
 void Interface::diskMenu() {
 	static const char *kItems[] = {"Help", "Save", "Restore", "Restart", "Music/Voice", "Status/Score", "Quit", "Cancel"};
 	// the ranks of the Status/Score box, one per hundred points
@@ -277,7 +521,7 @@ void Interface::diskMenu() {
 	int choice = _display.popupMenu(std::vector<std::string>(kItems, kItems + 8), [&](int item) {
 		if (item == 4) {
 			bool voice = _game.state.v.voice_on != 0, text = _game.state.v.show_text_with_voice != 0;
-			if (_display.soundOptions(voice, text, false)) {
+			if (_display.soundOptions(voice, text, _display.voiceAvailable())) {
 				_game.state.v.voice_on = voice;
 				_game.state.v.show_text_with_voice = text;
 			}
@@ -290,6 +534,9 @@ void Interface::diskMenu() {
 	if (getenv("XANTH_TRACE"))
 		fprintf(stderr, "disk menu: %d\n", choice);
 	switch (choice) {
+	case 0:
+		help();
+		break;
 	case 1:
 		saveGame();
 		break;

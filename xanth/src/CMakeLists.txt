@@ -38,6 +38,7 @@ add_library(xanth_engine STATIC
 	xanth/game.cpp
 	xanth/mainscreen.cpp
 	xanth/display.cpp
+	xanth/mapview.cpp
 	xanth/verbs.cpp
 	xanth/interface.cpp
 	xanth/logic_support.cpp
@@ -86,6 +87,13 @@ add_executable(test_music tests/test_music.cpp)
 target_link_libraries(test_music xanth_engine)
 add_test(NAME music COMMAND test_music)
 
+add_executable(test_help tests/test_help.cpp)
+target_link_libraries(test_help xanth_engine)
+add_test(NAME help COMMAND test_help)
+add_executable(test_map tests/test_map.cpp)
+target_link_libraries(test_map xanth_engine)
+add_test(NAME map COMMAND test_map)
+
 add_executable(test_conversation tests/test_conversation.cpp)
 target_link_libraries(test_conversation xanth_engine)
 add_test(NAME conversation COMMAND test_conversation)
@@ -112,4 +120,4 @@ if(EXISTS "${XANTH_ROOT}/game_out/restart.dat")
 	list(APPEND XANTH_TEST_ENV "XANTH_RESTART=${XANTH_ROOT}/game_out/restart.dat")
 endif()
 add_test(NAME screen COMMAND test_screen)
-set_tests_properties(formats objects state grammar scan graphics screen conversation flame music PROPERTIES ENVIRONMENT "${XANTH_TEST_ENV}")
+set_tests_properties(formats objects state grammar scan graphics screen conversation flame music help PROPERTIES ENVIRONMENT "${XANTH_TEST_ENV}")

@@ -44,10 +44,18 @@ static void pic(Surface &s, const PicImage &p, int x, int y) {
 	drawPicture(s, x + p.x, y + p.y, &p.pixels[0], p.width, p.height, (p.flags & 0x40) != 0);
 }
 
-void MainScreen::drawFrame(Surface &s) const {
-	byte pal[768];
+void MainScreen::framePalette(byte *pal) const {
 	memcpy(pal, _marble.palette, 768);
 	restoreSubPalettes(pal);
+}
+
+void MainScreen::drawMapButton(Surface &s, bool mapMode) const {
+	pic(s, _buttons[mapMode ? 3 : 2], 4 + 2, 182 + 2);
+}
+
+void MainScreen::drawFrame(Surface &s, bool mapMode) const {
+	byte pal[768];
+	framePalette(pal);
 	s.setPalette(pal);
 
 	pic(s, _marble, 0, 0);
@@ -68,7 +76,7 @@ void MainScreen::drawFrame(Surface &s) const {
 	for (int i = 0; i < 4; i++) {
 		const int *b = kButtons[i];
 		buttonFrame(s, b[0], b[1], b[2], b[3], true);
-		pic(s, _buttons[kButtonPic[i]], b[0] + 2, b[1] + 2);
+		pic(s, _buttons[i == 2 && mapMode ? 3 : kButtonPic[i]], b[0] + 2, b[1] + 2);
 	}
 }
 
