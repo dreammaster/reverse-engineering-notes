@@ -96,3 +96,16 @@ parts that Nuvie moved into Lua/C++ (usecode, conversations, intro, character cr
 - Savage Empire Use: the table of 80 types and the handler list are extracted ([spinoffs.md](spinoffs.md)); the handlers are inline blocks whose pairing with the types needs checking before porting.
 - Goal 5: done for a first version, see `docs/scummvm.md` for what is checked and what is open.
 - Goal 6 (replace every approximation) is tracked entry by entry in [approximations.md](approximations.md).
+
+## 8. To revisit at the end (kept up to date as items are found)
+
+- **Ship turning broadside when it fires its cannons.** `perform_attack` 2D24F-2D293 sets the attacking ship's heading so that its side faces the target (when the target is ahead or astern the heading goes
+  a quarter turn, `dir ^ 2`; a target abeam leaves it) and calls `actor_frame_for_direction` (263D4). For a ship that function moves the bow and stern only when `word_3EFF3` is not 0 (263D4 268A3-26B03);
+  whether that flag is set while the party fires its cannons, and so whether the three parts turn together or only the middle one, is not settled from the disassembly. Settle it by running GAME.EXE on
+  `Cpu8086` (`tests/original_code.h`): put a party ship with parts on a square, call `perform_attack` with the ship as the attacker and read the parts' frames and squares. Then port it for the party's own
+  ship (`Game::attackAt` skips the turn for weapon 0x19C; `Game::moveShipParts(h)` turns the three parts) and for NPC ships (`Creatures::performAttack` turns the actor only: `ActorManager::face` leaves the
+  parts of a ship alone, APPROX(6)). Listed in approximations.md #45.
+- Skiffs and rafts stowed in the party's ship (`Game::_stowed`) are not saved (#45).
+- Blows at the party's ship are taken by the ship; the original passes some on to other party members (#45).
+- The boomerang's return flight and the missiles' animations (`fly_missile`) are not drawn (#18).
+- The remaining unnamed `sub_` routines of GAME.EXE (about 190) are to be named in the IDB as they are identified.
