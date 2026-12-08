@@ -83,6 +83,24 @@ int main() {
 		for (int c = 0; c < ViewGrid::CELLS; ++c)
 			ok = ok && view.light[r][c] == 4 && !view.hideThings[r][c] && view.tile[r][c] == (w.map.tile(0, 295 + c, 305 + r));
 	CHECK(ok);
+	// the crystal ball hurts a dull user (sub_323F1: a roll of 1-30 below half of 45 less the intelligence) and shows the questions to a clever one
+	int ball = w.addToInventory(1, 0x9B, 0, 1);
+	CHECK(ball >= 0);
+	w.actors.intelligence[1] = 1;
+	w.actors.status[1] &= ~0x04;
+	int hurt = 0, asked = 0;
+	for (int i = 0; i < 40; ++i) {
+		w.actors.hp[1] = 200;
+		g.log.clear();
+		g.useObjectForTest(ball);
+		std::string text;
+		for (const std::string &l : g.log)
+			text += l;
+		hurt += w.actors.hp[1] < 200;
+		asked += text.find("Enter degrees") != std::string::npos;
+		g.handleKey(27); // leaves the question (or does nothing)
+	}
+	CHECK(hurt > 10 && asked > 0 && hurt + asked >= 40);
 	if (failures == 0)
 		std::printf("ok\n");
 	return failures ? 1 : 0;

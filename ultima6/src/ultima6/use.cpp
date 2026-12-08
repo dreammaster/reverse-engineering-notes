@@ -344,8 +344,16 @@ void Game::useObject(int idx) {
 			}
 		}
 	} else if (type == 0x9B) {
-		// use_crystal_ball (34FC5): a place given by latitude and longitude is shown until a key is pressed. APPROX(61): the test at its start (`sub_323F1`, which can hurt the
-		// user with `print_wound_text`) is left out
+		// use_crystal_ball (34FC5): the user (trap_victim) is hurt, 1-10 points, when a roll of 1-30 is below half of 45 less its intelligence (sub_323F1: a clever user is safe);
+		// else a place given by latitude and longitude is shown until a key is pressed
+		{
+			int victim = actingActor();
+			if (1 + (int)(_rng.next() % 30) < (45 - _world.actors.intelligence[victim]) / 2) {
+				_combat.applyDamage(0, victim, 1 + (int)(_rng.next() % 10));
+				message("\n");
+				return;
+			}
+		}
 		message("\nEnter degrees followed by N, S, E or W.\n\nAt latitude=");
 		_textActive = true;
 		_textBuf.clear();
@@ -935,6 +943,7 @@ void Game::triggerTrap(int idx) {
 	} else if (which == 1) {
 		message("Poison!\n");
 		a.status[victim] |= 0x08;
+		_combat.wakeSleeper(victim); // (a sleeper wakes)
 	} else if (which == 2) {
 		message("Bomb!\n");
 		std::vector<int> hit;
@@ -949,8 +958,10 @@ void Game::triggerTrap(int idx) {
 		std::vector<int> hit;
 		blastActors(tx, ty, hit);
 		for (int t : hit)
-			if (t < 0x100)
+			if (t < 0x100) {
 				a.status[t] |= 0x08;
+				_combat.wakeSleeper(t);
+			}
 	}
 	for (size_t i = 0; i < _world.objects.size(); ++i) { // the trap is used up
 		const World::Obj &c = _world.objects[i];
