@@ -88,6 +88,24 @@ int main() {
 	if (ui.quitRequested())
 		fail("Start over quits");
 
+	// a death during a turn (event_fn_12, the event with id 13, ends in the dialog): after Start over the rest of the turn is not done, as the original longjmps to its main loop
+	{
+		game.newGame();
+		ui.start();
+		const int turn0 = game.state.v.turn_counter;
+		game.schedule_event(13, 0);
+		game.rt.word_85222 = 1;
+		input.click(10, 10);                              // (the text waits for a click)
+		input.click(kX, kStart);
+		game.executeCommand(0, 0, 0);
+		input.events.clear();
+		printf("test_system: turn counter %d before, %d after a restart inside a turn\n", turn0, game.state.v.turn_counter);
+		if (game.state.v.turn_counter != turn0)
+			fail("the turn goes on after a restart");
+		if (game.event_pending(13))
+			fail("the old event list is still there after a restart");
+	}
+
 	// Restore brings back the game kept
 	game.write_game_state(2);
 	game.state.v.score = 77;

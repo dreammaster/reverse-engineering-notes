@@ -565,10 +565,14 @@ void Display::gameOverDialog() {
 		int choice = buttonDialog(_game->messages.string(0xF0070003), std::vector<std::string>(kButtons, kButtons + 4));
 		if (choice == 1 || choice == 4) {
 			system(choice);
+			if (choice == 1)
+				_game->jumpToMainLoop();
 			return;
 		}
-		if (system(choice))                              // (Restore with nothing kept and Undo with nothing to undo: the dialog comes again)
+		if (system(choice)) {                            // (Restore with nothing kept and Undo with nothing to undo: the dialog comes again)
+			_game->jumpToMainLoop();
 			return;
+		}
 	}
 }
 
@@ -1933,14 +1937,19 @@ int Display::other(const char *name, const intptr_t *args, int) {
 		gameOverDialog();
 	} else if (!strcmp(name, "sub_2F51F")) {
 		system(1);                                      // start over
+		_game->jumpToMainLoop();
 		return 0xFFFF;
 	} else if (!strcmp(name, "read_game_state")) {
-		return system(args[0] == 1 ? 1 : args[0] == 2 ? 2 : 3) ? 0xFFFF : 0;
+		int did = system(args[0] == 1 ? 1 : args[0] == 2 ? 2 : 3);
+		if (did)
+			_game->jumpToMainLoop();
+		return did ? 0xFFFF : 0;
 	} else if (!strcmp(name, "write_game_state")) {
 		if (args[0] == 2)
 			system(6);
 	} else if (!strcmp(name, "sub_2F14B")) {
-		system(3);                                      // undo
+		if (system(3))                                  // undo
+			_game->jumpToMainLoop();
 		return 0xFFFF;
 	} else if (!strcmp(name, "sub_2F515")) {
 		system(4);                                      // quit

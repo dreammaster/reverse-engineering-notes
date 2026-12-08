@@ -167,7 +167,7 @@ int Game::show_compendium(int convNum, int picNum) {
 
 // ------------------------------------------------------------------------------------------------------------------------------ the turn
 int Game::call_object_handler(int obj, int phase) {
-	if (obj <= 0 || obj > rt.object_count)
+	if (obj <= 0 || obj > rt.object_count || _jumped)
 		return 0;
 	unsigned idx = (unsigned)state.objects.handlerIndex(obj);
 	if (idx == 0 || idx > 0x1C0)
@@ -461,10 +461,20 @@ void Game::executeCommand(int verb, int dobj, int iobj) {
 	rt.dobj_type = (uint16)typeOf(state.objects, dobj);
 	rt.iobj_type = (uint16)typeOf(state.objects, iobj);
 	rt.run_command_depth = 0;
+	_commandDepth++;
+	_jumped = false;
 	run_command(rt.selectedCommand, rt.dobj, rt.iobj);
 	call_object_handler(rt.player_obj, 7);
 	call_object_handler(v.current_room, 7);
-	advance_time(0, rt.word_85222);
+	if (!_jumped)
+		advance_time(0, rt.word_85222);
+	_commandDepth--;
+	if (_jumped) {                               // (a restart, restore or undo: the new game starts its turns afresh)
+		_jumped = false;
+		rt.word_85222 = 1;
+		rt.byte_850AB = 0;
+		return;
+	}
 	rt.word_85222 = 1;
 	v.turn_counter++;
 	rt.byte_850AB = 0;
@@ -549,6 +559,8 @@ int Game::advance_time(int mayInterrupt, int turns) {
 						int before = (int16)ev[at].b;
 						if (run_event(id))
 							fired++;
+						if (_jumped)                             // (the event list is another one now)
+							break;
 						if ((int16)rt.word_85222 > 1) {
 							if (turns < (int16)rt.word_85222)
 								turns = (int16)rt.word_85222;

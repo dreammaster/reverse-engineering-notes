@@ -93,6 +93,12 @@ public:
 	void executeCommand(int verb, int dobj, int iobj);
 	int run_command(int verb, int dobj, int iobj);
 	int call_object_handler(int obj, int phase);
+	/** The original's read_game_state ends in a longjmp to the main loop after a restart, restore or undo: what the turn had left to do is not done. The port cannot
+	 *  unwind the generated handlers, so it says so here: while a command runs, the handlers that have not run yet and the timed events are skipped, and the turn ends. */
+	void jumpToMainLoop() {
+		if (_commandDepth)
+			_jumped = true;
+	}
 	int exec_word_handler(int verb);
 	int go_to_room(int room);
 	int advance_time(int mayInterrupt, int turns);
@@ -225,6 +231,8 @@ public:
 	int random_percent(int percent) { return (_rand() % 100) < percent ? 1 : 0; }
 
 private:
+	int _commandDepth = 0;
+	bool _jumped = false;
 	std::string textOf(const struct ConvEntry &e);
 	int exitField(int room, int offset, int size) const;
 	std::string format(const std::string &fmt, const FmtArg *args);
