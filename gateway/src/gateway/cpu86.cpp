@@ -146,6 +146,9 @@ const RewriteEntry *rewriteEntry(uint32_t ea) {
 	return it == index.end() ? 0 : it->second;
 }
 
+bool g_rewriteSuspended = false;
+unsigned long g_emuCalls = 0;
+
 TransFn translatedOnly(uint32_t ea) {
 	static std::map<uint32_t, const TransEntry *> index;
 	if (index.empty())
@@ -162,7 +165,7 @@ TransFn transLookup(uint32_t ea, uint16_t cs) {
 	static bool noRewrite = noTrans || getenv("GW_NOREWRITE") != 0;
 	if (noTrans)
 		return 0;
-	if (!noRewrite)
+	if (!noRewrite && !g_rewriteSuspended)
 		if (const RewriteEntry *r = rewriteEntry(ea))
 			return r->fn;
 	if (index.empty())
@@ -845,6 +848,7 @@ static unsigned long g_traceLeft = getenv("GW_EMUTRACE") ? strtoul(getenv("GW_EM
 
 intptr_t emuCall(uint16_t entryCs, uint16_t entryIp, bool farCall, bool dwordRet, const intptr_t *args, int nargs) {
 	Cpu saved = c;
+	g_emuCalls++;
 	uint32_t savedSp = g_sp;
 	const uint32_t entry = lin(entryCs, entryIp);
 	if (g_cov)
@@ -923,6 +927,12 @@ intptr_t emuCall(uint16_t entryCs, uint16_t entryIp, bool farCall, bool dwordRet
 		for (uint32_t a = scratchLo; a < scratchHi; a++)
 			fprintf(stderr, " %02X", g_mem[a]);
 		fputc(10, stderr);
+	}
+	{
+		static unsigned long callNumber = 0;
+		static const unsigned long dumpAt = getenv("GW_EMUDUMPAT") ? strtoul(getenv("GW_EMUDUMPAT"), 0, 10) : 0;
+		if (++callNumber == dumpAt && getenv("GW_EMUDUMPFILE"))
+			hwVideoDump(getenv("GW_EMUDUMPFILE"));
 	}
 	if (g_hashOn && g_hashVideo)
 		g_hashVal = (g_hashVal ^ hwVideoHash()) * 0x100000001B3ULL;

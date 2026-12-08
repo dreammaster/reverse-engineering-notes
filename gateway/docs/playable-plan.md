@@ -236,3 +236,10 @@ stack pointer - must be identical (`GW_REWRITELOG=1` shows that a rewrite runs).
   of calls that are not rewritten: the original leaves bx/cx/dx behind that nobody uses). gfx4 walk (23211 calls, 302 screenshots, WAV, transcript) and p7 (110881 calls,
   WAV, transcript) are identical; `GW_REWRITELOG=1` shows which paths ran (planar lines, pixels through the translated driver, clipping, the fallback in p7).
   Left: the per-mode drivers themselves (pixel routines such as sub_2C28E, the CGA/Hercules/other fast routines, the surface/blit routines).
+* The EGA pixel routines (sub_2C28E for the 640 x 350 modes, sub_2C341 for the 800 pixel wide one) are the same `PlanarRaster::pixel` (template `planarPlotRoutine`).
+* `Surface_draw` (0x2AD0E; `blit.h`/`blit.cpp`): pictures on the EGA screen. `planSurfaceDraw` works out the clipping at the right and bottom edge, `blitPlanar` moves the
+  four source rows of a scanline (or the one row of a one bit picture) bit-shifted into the planes with a `PlanarTarget::combine(offset, bitMask, planeMask, data, function)`.
+  Other video modes and an unusual graphics controller state go to the translated routine. Picture data may cross the 1 MB limit (the offsets wrap around to the start of the
+  memory, as the translated routine does): `rewrite.cpp` copies such a 64K window. `GW_SELFTEST=1` draws 400 random pictures (small, shifted, partial last byte, one bit,
+  full screen) with the translated and the readable blit at the first call and reports differences (`GW_SELFTEST_DETAIL=1`: how many bytes and where).
+  Other debug aids: `GW_EMUDUMPAT=<call number>` + `GW_EMUDUMPFILE` dump the video planes after that call; `GW_REWRITELOG=1` logs the parameters of every Surface_draw.

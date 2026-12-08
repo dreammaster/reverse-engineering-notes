@@ -8,10 +8,12 @@
 #include "gateway/cpu86_ops.h"
 #include "gateway/dcl.h"
 #include "gateway/screen.h"
+#include "gateway/blit.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <vector>
 
 namespace GW {
 
@@ -155,6 +157,32 @@ void storeState(const ScreenState &s) {
 	}
 }
 
+/** the planar (EGA) frame buffer at A000:0: one byte holds 8 pixels of one plane; a pixel is combined with the pen colour by the write mode */
+class EmulatedPlanarRaster : public PlanarRaster {
+public:
+	EmulatedPlanarRaster() : _stride(0x50), _page(0), _color(0), _function(0) {}
+	uint16_t _stride;          // bytes per row
+	uint16_t _page;            // offset of the page that is drawn on
+	uint8_t _color;
+	int _function;
+	virtual void pixel(int16_t x, int16_t y) {
+		hwPlanarOp((uint16_t)(((uint16_t)x >> 3) + (uint16_t)((uint16_t)y * _stride) + _page), (uint8_t)(0x80 >> (x & 7)), _color, _function);
+	}
+	virtual void span(int16_t y, int16_t x0, int16_t x1, uint8_t pattern) {
+		const uint16_t row = (uint16_t)((uint16_t)y * _stride + _page);
+		const uint16_t first = (uint16_t)((uint16_t)x0 >> 3), last = (uint16_t)((uint16_t)x1 >> 3);
+		const uint8_t leftMask = (uint8_t)(0xFF >> (x0 & 7)), rightMask = (uint8_t)(0xFF << (7 - (x1 & 7)));
+		if (first == last) {
+			hwPlanarOp((uint16_t)(row + first), (uint8_t)(leftMask & rightMask & pattern), _color, _function);
+			return;
+		}
+		hwPlanarOp((uint16_t)(row + first), (uint8_t)(leftMask & pattern), _color, _function);
+		for (uint16_t b = (uint16_t)(first + 1); b != last; b++)
+			hwPlanarOp((uint16_t)(row + b), pattern, _color, _function);
+		hwPlanarOp((uint16_t)(row + last), (uint8_t)(rightMask & pattern), _color, _function);
+	}
+};
+
 /** the drivers are the translated routines of the original; they read the state from the emulated memory, so it is written back before and read again after a call */
 class EmulatedScreenDriver : public ScreenDriver {
 public:
@@ -225,6 +253,7 @@ public:
 		const uint32_t fast = fastRoutineOf(entry);
 		if (fast == kPlanarFillRoutine && hwPlanarReady()) {
 			_raster._stride = rw(c.ds, (uint16_t)(entry + 2));
+			_raster._page = 0;                    // (the fast line routine does not add the page offset)
 			return kLineDriverPlanar;
 		}
 		if (fast == fastRoutineOf((uint16_t)(kDriverTableOffset + kGenericDriverIndex * kDriverEntrySize)))
@@ -238,28 +267,7 @@ public:
 	}
 
 private:
-	/** the planar frame buffer (A000:0, one byte of 8 pixels per plane) */
-	struct Raster : PlanarRaster {
-		uint16_t _stride;
-		uint8_t _color;
-		int _function;
-		virtual void pixel(int16_t x, int16_t y) {
-			hwPlanarOp((uint16_t)(((uint16_t)x >> 3) + (uint16_t)((uint16_t)y * _stride)), (uint8_t)(0x80 >> (x & 7)), _color, _function);
-		}
-		virtual void span(int16_t y, int16_t x0, int16_t x1, uint8_t pattern) {
-			const uint16_t row = (uint16_t)((uint16_t)y * _stride);
-			const uint16_t first = (uint16_t)((uint16_t)x0 >> 3), last = (uint16_t)((uint16_t)x1 >> 3);
-			const uint8_t leftMask = (uint8_t)(0xFF >> (x0 & 7)), rightMask = (uint8_t)(0xFF << (7 - (x1 & 7)));
-			if (first == last) {
-				hwPlanarOp((uint16_t)(row + first), (uint8_t)(leftMask & rightMask & pattern), _color, _function);
-				return;
-			}
-			hwPlanarOp((uint16_t)(row + first), (uint8_t)(leftMask & pattern), _color, _function);
-			for (uint16_t b = (uint16_t)(first + 1); b != last; b++)
-				hwPlanarOp((uint16_t)(row + b), pattern, _color, _function);
-			hwPlanarOp((uint16_t)(row + last), (uint8_t)(rightMask & pattern), _color, _function);
-		}
-	} _raster;
+	EmulatedPlanarRaster _raster;
 };
 
 /** the routines keep ds, es, si and di (the original saves and restores them); bx, cx and dx are lost, which the callers (generated code) do not rely on */
@@ -268,6 +276,24 @@ struct KeepRegs {
 	KeepRegs() : si(c.si), di(c.di), ds(c.ds), es(c.es) {}
 	~KeepRegs() { c.si = si; c.di = di; c.ds = ds; c.es = es; }
 };
+
+/** the pixel routines of the EGA modes (sub_2C28E for the 640 x 350 modes, sub_2C341 for the 800 pixel wide one): pixel(x, y, colour); retf 6.  They are entered with the
+ *  graphics controller in the state the readable code expects (hwPlanarReady), else the translated routine runs. */
+template <unsigned Ea, unsigned Stride, bool UsesPage> void planarPlotRoutine(uint16_t spl) {
+	if (!hwPlanarReady()) {
+		translatedOnly(Ea)(spl);
+		return;
+	}
+	KeepRegs keep;
+	EmulatedPlanarRaster raster;
+	raster._stride = Stride;
+	raster._page = UsesPage ? rw(c.ds, kScreenStateOffset + 0x0A) : 0;
+	raster._color = (uint8_t)(farArg(0) & 0x0F);
+	raster._function = rw(c.ds, kScreenStateOffset + 0x16) & 3;
+	raster.pixel((int16_t)farArg(2), (int16_t)farArg(1));
+	c.ax = 0;
+	returnFar(6);
+}
 
 /** Screen_dispatchSpanFill(x0, y0, x1, y1); retf 8.  A video mode whose drivers the readable code does not know goes to the translated routine. */
 void screenSpanRoutine(uint16_t spl) {
@@ -301,6 +327,216 @@ void screenSpanRoutine(uint16_t spl) {
 	c.ax = screenSpan(s, driver, (int16_t)farArg(3), (int16_t)farArg(2), (int16_t)farArg(1), (int16_t)farArg(0));
 	storeState(s);
 	returnFar(8);
+}
+
+
+/* ------------------------------------------------------------------ Surface_draw: pictures on the EGA screen (blit.cpp) */
+
+enum {
+	kVideoInitDrawEa = 0x2AE22, kGetPixelOffsetEa = 0x2A933, kGetValidIndexEa = 0x2A597, kGetVideoEntryEa = 0x2A5C6,
+	kPlanarBlitEa = 0x2B000,                       // sub_2B000: the blit routine of the EGA modes in the video table
+	kPixelOffset80Ea = 0x2B584, kPixelOffset100Ea = 0x2B5B7,          // their pixel address routines: y * 0x50 (or 0x64) + x / 8
+	kDrawInitialised = 0x2AF9,                     // DS byte_CAA19: 1 once video_init_draw has filled in the blit routines
+	kDrawChecksMode = 0x18E2                       // DS word_C9802: 1 = refuse to draw when the BIOS video mode is not the one of the video table entry
+};
+
+/** calls a routine of the original by its address (the generated functions and host functions are bridged, the others run translated) */
+void callRoutine(uint32_t ea) {
+	const EmuFn *f = emuFind(ea);
+	const uint16_t seg = f ? f->seg : (uint16_t)(ea >> 4);
+	callFar(seg, (uint16_t)(ea - ((uint32_t)seg << 4)), 0);
+}
+
+class EmulatedPlanarTarget : public PlanarTarget {
+public:
+	virtual void combine(uint16_t offset, uint8_t bitMask, uint8_t planeMask, uint8_t data, int function) {
+		hwPlanarCombine(offset, bitMask, planeMask, data, function);
+	}
+};
+
+
+/** GW_SELFTEST=1: at the first Surface_draw the readable blit and the translated one draw random pictures (any position, size, function, colour or one bit, cut off at
+ *  the screen edges) on random screen contents; any difference is reported.  Covers what the walkthroughs do not. */
+void selfTestSurfaceDraw() {
+	static bool done = false;
+	if (done)
+		return;
+	done = true;
+	const uint16_t pictureSeg = 0xFB00, dataSeg = 0xFC00;
+	const size_t size = hwVideoSize();
+	std::vector<uint8_t> original(size), start(size), expected(size), actual(size);
+	hwVideoSave(&original[0]);
+	uint32_t seed = 12345;
+	struct Rng {
+		uint32_t &s;
+		unsigned next(unsigned n) { s = s * 1103515245u + 12345u; return (s >> 16) % n; }
+	} rng = {seed};
+	int failures = 0, trials = 0, drawn = 0;
+	for (int t = 0; t < 400; t++) {
+		const unsigned planes = rng.next(3) == 0 ? 1 : 4;
+		const bool big = t >= 300;                                          // full screen pictures
+		const unsigned bytes = big ? 60 + rng.next(21) : 1 + rng.next(12);
+		const unsigned validBits = 1 + rng.next(8);                          // bits of the last byte that belong to the picture
+		const unsigned width = (bytes - 1) * 8 + validBits;
+		const unsigned height = big ? 100 + rng.next(50) : 1 + rng.next(30);
+		const unsigned stride = bytes + rng.next(3);
+		const uint8_t lastMask = (uint8_t)(0xFF00 >> validBits);
+		uint8_t *h = &g_mem[lin(pictureSeg, 0)];
+		::memset(h, 0, 0x40);
+		h[0] = 0x00; h[1] = 0xCA;
+		h[0x0A] = (uint8_t)(width - 1); h[0x0B] = (uint8_t)((width - 1) >> 8);
+		h[0x0C] = (uint8_t)(height - 1); h[0x0D] = 0;
+		h[0x12] = (uint8_t)planes; h[0x14] = (uint8_t)stride;
+		h[0x18] = 0; h[0x19] = 0; h[0x1A] = (uint8_t)dataSeg; h[0x1B] = (uint8_t)(dataSeg >> 8);
+		h[0x2C] = (uint8_t)width; h[0x2D] = (uint8_t)(width >> 8);
+		h[0x2E] = (uint8_t)height; h[0x2F] = 0;
+		h[0x30] = (uint8_t)bytes; h[0x31] = 0;
+		h[0x32] = lastMask; h[0x33] = lastMask;
+		for (unsigned i = 0; i < planes * stride * height; i++)
+			g_mem[lin(dataSeg, (uint16_t)i)] = (uint8_t)rng.next(256);
+		for (size_t i = 0; i < size; i++)
+			start[i] = (uint8_t)rng.next(256);
+		const int x = big ? (int)rng.next(16) : (int)rng.next(720) - 40, y = big ? (int)rng.next(300) : (int)rng.next(400) - 20, function = (int)rng.next(4);
+		for (int run = 0; run < 2; run++) {
+			hwVideoRestore(&start[0]);
+			Cpu saved = c;
+			g_rewriteSuspended = run == 0;
+			push(pictureSeg);
+			push(0);
+			push((uint16_t)function);
+			push((uint16_t)x);
+			push((uint16_t)y);
+			push(0);
+			callFar(0x2AD0, 0x0E, 0);
+			g_rewriteSuspended = false;
+			c = saved;
+			hwVideoSave(run == 0 ? &expected[0] : &actual[0]);
+		}
+		trials++;
+		if (expected != start)
+			drawn++;
+		if (expected != actual) {
+			size_t at = 0;
+			while (expected[at] == actual[at])
+				at++;
+			fprintf(stderr, "[selftest] Surface_draw differs: x %d y %d function %d planes %u width %u (%u bytes, stride %u, last mask %02X) height %u; first difference plane %d offset %04X: %02X expected, %02X got%c",
+			        x, y, function, planes, width, bytes, stride, lastMask, height, (int)(at / 0x10000), (unsigned)(at % 0x10000), expected[at], actual[at], 10);
+			if (getenv("GW_SELFTEST_DETAIL")) {
+				size_t n = 0, lo = size, hi = 0;
+				for (size_t i = 0; i < size; i++)
+					if (expected[i] != actual[i]) {
+						n++;
+						if (i < lo) lo = i;
+						hi = i;
+					}
+				fprintf(stderr, "[selftest]   %u bytes differ, from plane %d offset %04X (row %u col %u) to plane %d offset %04X (row %u col %u)%c", (unsigned)n,
+				        (int)(lo / 0x10000), (unsigned)(lo % 0x10000), (unsigned)((lo % 0x10000) / 80), (unsigned)((lo % 0x10000) % 80),
+				        (int)(hi / 0x10000), (unsigned)(hi % 0x10000), (unsigned)((hi % 0x10000) / 80), (unsigned)((hi % 0x10000) % 80), 10);
+			}
+			if (++failures >= 10)
+				break;
+		}
+	}
+	hwVideoRestore(&original[0]);
+	fprintf(stderr, "[selftest] Surface_draw: %d trials (%d changed the screen), %d differences%c", trials, drawn, failures, 10);
+}
+
+/** Surface_draw(page, y, x, function, picture far pointer); retf 0Ch.  Pictures for the EGA modes are blitted by blit.cpp, everything else by the translated routine. */
+void surfaceDrawRoutine(uint16_t spl) {
+	if (g_mem[lin(c.ds, kDrawInitialised)] != 1)
+		callRoutine(kVideoInitDrawEa);
+	static const bool selfTest = getenv("GW_SELFTEST") != 0;
+	if (selfTest && hwPlanarReady())
+		selfTestSurfaceDraw();
+	const uint16_t page = farArg(0), y = farArg(1), x = farArg(2), function = farArg(3);
+	const uint16_t pictureOff = farArg(4), pictureSeg = farArg(5);
+	const uint16_t checksMode = rw(c.ds, kDrawChecksMode);
+	{
+		KeepRegs keep;
+		push(pictureSeg);
+		push(pictureOff);
+		push(0);
+		push(0);
+		push(0);
+		callRoutine(kGetPixelOffsetEa);
+		if (c.dx == 0) {                                            // (the picture is not valid: the error code is in ax)
+			returnFar(12);
+			return;
+		}
+		callRoutine(kGetValidIndexEa);
+		if ((int16_t)c.ax < 0) {
+			returnFar(12);
+			return;
+		}
+		push(c.ax);
+		c.cf = false;
+		callRoutine(kGetVideoEntryEa);
+		if (c.cf) {
+			c.ax = 0xFC19;
+			returnFar(12);
+			return;
+		}
+		const uint16_t entrySeg = c.dx, entry = c.ax;
+		if (checksMode == 1) {
+			c.ax = 0x0F00;
+			softInt(0x10);
+			if ((uint8_t)c.ax != rb(entrySeg, (uint16_t)(entry + 0x16))) {
+				c.ax = 0xFFF9;
+				returnFar(12);
+				return;
+			}
+		}
+		const uint32_t blitRoutine = lin(rw(entrySeg, (uint16_t)(entry + 0x2C)), rw(entrySeg, (uint16_t)(entry + 0x2A)));
+		const uint32_t pixelRoutine = lin(rw(entrySeg, (uint16_t)(entry + 0x28)), rw(entrySeg, (uint16_t)(entry + 0x26)));
+		ScreenInfo screen;
+		screen.bitsPerPixel = rb(entrySeg, (uint16_t)(entry + 0x17));
+		screen.width = (int16_t)rw(entrySeg, (uint16_t)(entry + 0x18));
+		screen.height = (int16_t)rw(entrySeg, (uint16_t)(entry + 0x1A));
+		screen.rowStride = rw(entrySeg, (uint16_t)(entry + 0x1C));
+		screen.pageSize = rw(entrySeg, (uint16_t)(entry + 0x22));
+		const bool known = blitRoutine == kPlanarBlitEa && hwPlanarReady() &&
+		                   ((pixelRoutine == kPixelOffset80Ea && screen.rowStride == 0x50) || (pixelRoutine == kPixelOffset100Ea && screen.rowStride == 0x64));
+		if (known) {
+			SurfaceInfo picture;
+			const uint32_t base = lin(pictureSeg, pictureOff);
+			picture.type = g_mem[base + 0x12];
+			picture.rowStride = (uint16_t)(g_mem[base + 0x14] | (g_mem[base + 0x15] << 8));
+			picture.width = (int16_t)(g_mem[base + 0x2C] | (g_mem[base + 0x2D] << 8));
+			picture.height = (int16_t)(g_mem[base + 0x2E] | (g_mem[base + 0x2F] << 8));
+			picture.bytesPerRow = (uint16_t)(g_mem[base + 0x30] | (g_mem[base + 0x31] << 8));
+			picture.edgeMask = (uint16_t)(g_mem[base + 0x32] | (g_mem[base + 0x33] << 8));
+			picture.dataOffset = (uint16_t)(g_mem[base + 0x18] | (g_mem[base + 0x19] << 8));
+			const uint16_t dataSeg = (uint16_t)(g_mem[base + 0x1A] | (g_mem[base + 0x1B] << 8));
+			PlanarBlit blit;
+			c.ax = 0;
+			if (planSurfaceDraw(picture, screen, (int16_t)x, (int16_t)y, page, function, blit)) {
+				static bool seen[2][2][2][4];
+				static const bool logCalls = getenv("GW_REWRITELOG") != 0;
+				const int fn = blit.function & 3;
+				bool &first = seen[blit.mono][(blit.x & 7) != 0][blit.lastByteMask != 0xFF][fn];
+				if (logCalls && !first) {
+					first = true;
+					fprintf(stderr, "[rewrite] Surface_draw: mono %d shifted %d partial last byte %d function %d (%dx%d bytes)%c", blit.mono, (blit.x & 7) != 0, blit.lastByteMask != 0xFF, fn, blit.rowBytes, blit.rows, 10);
+				}
+				if (logCalls)
+					fprintf(stderr, "[rewrite] call %lu Surface_draw x %d y %d page %u function %u: type %u stride %u width %d height %d bytes %u edge %04X data %04X:%04X; screen %dx%d rows of %u%c", g_emuCalls, (int16_t)x, (int16_t)y, page, function,
+					        picture.type, picture.rowStride, picture.width, picture.height, picture.bytesPerRow, picture.edgeMask, dataSeg, picture.dataOffset, screen.width, screen.height, screen.rowStride, 10);
+				EmulatedPlanarTarget target;
+				const uint32_t window = lin(dataSeg, 0);
+				if (window + 0x10000 <= 0x100000) {
+					blitPlanar(target, &g_mem[window], blit);
+				} else {                                          // (a window across the 1 MB limit: the addresses wrap around to the start of the memory as in real mode)
+					std::vector<uint8_t> copy(0x10000);
+					for (uint32_t i = 0; i < 0x10000; i++)
+						copy[i] = g_mem[(window + i) & 0xFFFFF];
+					blitPlanar(target, &copy[0], blit);
+				}
+			}
+			returnFar(12);
+			return;
+		}
+	}
+	translatedOnly(0x2AD0E)(spl);
 }
 
 /** Screen_fillRect(left, top, right, bottom, flags); retf 0Ah */
@@ -350,6 +586,9 @@ void rewriteStateRange(uint32_t *lo, uint32_t *len) {
 const RewriteEntry kRewriteTable[] = {
 #ifndef GW_GAME2          // (the addresses are those of Gateway; Gateway II has none yet)
     {0x2142A, pictureDecode, kLogAx | kLogSp, pictureDecodeScratch, "PictureDecoder_decode"},
+    {0x2AD0E, surfaceDrawRoutine, kLogAx | kLogSp, 0, "Surface_draw"},
+    {0x2C28E, planarPlotRoutine<0x2C28E, 0x50, true>, kLogAx | kLogSp, 0, "Screen_plotEga"},
+    {0x2C341, planarPlotRoutine<0x2C341, 0x64, false>, kLogAx | kLogSp, 0, "Screen_plotEga800"},
     {0x2C6D1, screenSpanRoutine, kLogAx | kLogSp, 0, "Screen_dispatchSpanFill"},
     {0x2CDCE, screenFillRectRoutine, kLogAx | kLogSp, 0, "Screen_fillRect"},
     {0x2C696, screenDrawLineRoutine, kLogAx | kLogSp, 0, "Screen_drawLine"},

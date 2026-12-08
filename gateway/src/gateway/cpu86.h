@@ -7,6 +7,7 @@
 #ifndef GATEWAY_CPU86_H
 #define GATEWAY_CPU86_H
 
+#include <stddef.h>
 #include <stdint.h>
 
 namespace GW {
@@ -44,8 +45,15 @@ uint8_t hwVideoMode();
 bool hwPlanarReady();
 /** for the pixels of the byte at `off` in mask: the colour is combined with the pixel by the function (0 replace, 1 and, 2 or, 3 xor) */
 void hwPlanarOp(uint16_t off, uint8_t mask, uint8_t color, int function);
+/** in the planes of planeMask the bits of the byte at off that are set in bitMask become function(data, old pixels) */
+void hwPlanarCombine(uint16_t off, uint8_t bitMask, uint8_t planeMask, uint8_t data, int function);
 /** a hash of the video memory and the graphics controller (the traces of GW_EMUHASHVIDEO) */
 uint64_t hwVideoHash();
+void hwVideoDump(const char *path);
+/** the planes of the planar modes, for tests that run a routine twice on the same screen */
+size_t hwVideoSize();
+void hwVideoSave(uint8_t *buffer);
+void hwVideoRestore(const uint8_t *buffer);
 /** the visible screen as colour indexes 0..15 (one byte per pixel) */
 bool hwDumpIndexed(int *width, int *height, uint8_t *pixels, int maxPixels);
 void hwPaletteRGB(int index, uint8_t *rgb);

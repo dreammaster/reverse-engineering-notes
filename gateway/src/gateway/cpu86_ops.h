@@ -285,6 +285,8 @@ extern uint32_t g_hashStateLo, g_hashStateLen;  // the state that rewritten rout
 void rewriteStateRange(uint32_t *lo, uint32_t *len);
 /** the translation of the routine at ea even where a rewrite replaces it (a rewrite can hand a case it does not handle to the original routine); 0 when there is none */
 TransFn translatedOnly(uint32_t ea);
+extern unsigned long g_emuCalls;               // the number of calls from the generated code into the original's routines so far
+extern bool g_rewriteSuspended;                 // true while a test runs the translated routines instead of the rewrites (transLookup)
 
 /** F6/F7 /4../7 (mul, imul, div, idiv) with the operand value d; false after a divide fault */
 inline bool mulDiv(int sub, int bits, uint32_t d) {

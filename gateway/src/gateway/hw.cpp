@@ -157,7 +157,7 @@ bool hwIsVideoSegment(uint16_t seg) { return seg == 0xA000 || seg == 0xB800; }
 
 bool hwPlanarReady() {
 	// a planar mode with the registers as the graphics library leaves them: write mode 0, no rotation, bit mask all, set/reset off, all planes enabled
-	return v.mode >= 0x0D && v.mode != 0x13 && v.gc[1] == 0 && v.gc[3] == 0 && (v.gc[5] & 0x0B) == 0 && v.gc[8] == 0xFF && (v.seq[2] & 0x0F) == 0x0F;
+	return v.mode >= 0x0D && v.mode != 0x13 && v.gc[1] == 0 && v.gc[3] == 0 && (v.gc[5] & 0x0B) == 0 && v.gc[8] == 0xFF && (v.seq[2] & 0x0F) == 0x0F && v.gc[7] == 0x0F;
 }
 
 void hwPlanarOp(uint16_t off, uint8_t mask, uint8_t color, int function) {
@@ -169,6 +169,29 @@ void hwPlanarOp(uint16_t off, uint8_t mask, uint8_t color, int function) {
 	}
 }
 
+void hwPlanarCombine(uint16_t off, uint8_t bitMask, uint8_t planeMask, uint8_t data, int function) {
+	for (int p = 0; p < 4; p++) {
+		if (!(planeMask & (1 << p)))
+			continue;
+		const uint8_t old = v.plane[p][off];
+		v.plane[p][off] = (uint8_t)((logicOp(data, old, function) & bitMask) | (old & ~bitMask));
+		v.latch[p] = old;
+	}
+}
+
+size_t hwVideoSize() { return sizeof v.plane; }
+void hwVideoSave(uint8_t *buffer) { ::memcpy(buffer, v.plane, sizeof v.plane); }
+void hwVideoRestore(const uint8_t *buffer) { ::memcpy(v.plane, buffer, sizeof v.plane); }
+
+void hwVideoDump(const char *path) {
+	FILE *f = fopen(path, "wb");
+	if (f) {
+		fwrite(v.plane, 1, sizeof v.plane, f);
+		fwrite(v.gc, 1, sizeof v.gc, f);
+		fclose(f);
+	}
+}
+
 uint64_t hwVideoHash() {
 	uint64_t h = 0xCBF29CE484222325ULL;
 	const uint64_t *w = (const uint64_t *)v.plane;
@@ -176,6 +199,8 @@ uint64_t hwVideoHash() {
 		h = (h ^ w[i]) * 0x100000001B3ULL;
 	for (int i = 0; i < 9; i++)
 		h = (h ^ v.gc[i]) * 0x100000001B3ULL;
+	for (int i = 0; i < 8; i++)
+		h = (h ^ v.seq[i]) * 0x100000001B3ULL;
 	return h;
 }
 
@@ -278,7 +303,7 @@ uint8_t hwIn(uint16_t port) {
 }
 
 void hwOut(uint16_t port, uint8_t val) {
-	if (g_hashOn && !(g_hashVideo && (port == 0x3CE || port == 0x3CF)))          // (the graphics controller is part of the video hash)
+	if (g_hashOn && !(g_hashVideo && (port == 0x3CE || port == 0x3CF || port == 0x3C4 || port == 0x3C5)))          // (the graphics controller and sequencer are part of the video hash)
 		hashMix(0xF0000 + port, val);
 	if (soundOut(port, val))
 		return;
