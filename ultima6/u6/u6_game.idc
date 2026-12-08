@@ -31218,6 +31218,7 @@ static Bytes_5(void) {
 	create_insn	(0X39C7A);
 	create_insn	(0X39C85);
 	create_insn	(0X39C8E);
+	set_name	(0X39C8E,	"is_rest_food");
 	create_insn	(0X39C96);
 	create_insn	(x=0X39C98);
 	op_hex		(x,	1);

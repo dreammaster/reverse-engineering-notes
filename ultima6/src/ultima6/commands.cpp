@@ -1443,7 +1443,7 @@ std::string Game::restCheck() {
 }
 
 // Rest: "How many hours? " takes a single digit 1-9 (anything else prints "0" and gives up); with a party "Who will guard? " asks for a member
-// (a digit) or none. APPROX(31): what the camp does afterwards is not traced (the campfire, "Mealtime!", food, sleeping, ambushes, healing).
+// (a digit) or none.
 // sub_39CB5: one of the foods in the hands of an actor (the 14 types of ds:2CCE) is eaten
 static bool eatsOne(World &w, int actor) {
 	static const int FOODS[14] = {0x80, 0x81, 0x82, 0x83, 0x84, 0x85, 0x87, 0x5F, 0xB8, 0x60, 0x109, 0xB4, 0xD1, 0xD2};

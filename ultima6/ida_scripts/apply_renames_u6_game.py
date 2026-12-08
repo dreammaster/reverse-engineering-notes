@@ -331,6 +331,7 @@ FUNCTIONS = [
     (0x1D25C, "draw_party_list_view", 'panel mode 0x91: the party members in rows (a picture, the name, the hit points), scrolling by byte_3E01C'),
     (0x1E2B5, "draw_inventory_view", 'panel mode 0x92: the person, the doll and the pack'),
 
+    (0x39C8E, "is_rest_food", 'whether a type is one of the 14 foods eaten at a rest (ds:2CCE)'),
     (0x2DC33, "choose_weapon", 'the weapon an acting person chooses: the best that reaches the target, a spell charge one time in four'),
     (0x2D7B5, "list_player_weapons", 'the weapons of the attack command that the player may choose from'),
     (0x2C20F, "wake_sleeper", 'a sleeper wakes when hit'),

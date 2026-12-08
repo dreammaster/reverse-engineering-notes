@@ -88979,7 +88979,7 @@ seg018          segment byte public 'CODE' use16
 
 ; Attributes: bp-based frame
 
-sub_39C8E       proc far                ; CODE XREF: eat_food+1E↓p
+is_rest_food    proc far                ; CODE XREF: eat_food+1E↓p
 
 arg_0           = word ptr  6
 
@@ -88990,7 +88990,7 @@ arg_0           = word ptr  6
                 jmp     short loc_39CA9
 ; ---------------------------------------------------------------------------
 
-loc_39C96:                              ; CODE XREF: sub_39C8E+1E↓j
+loc_39C96:                              ; CODE XREF: is_rest_food+1E↓j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx+2CCEh]
@@ -89000,19 +89000,19 @@ loc_39C96:                              ; CODE XREF: sub_39C8E+1E↓j
                 jmp     short loc_39CB0
 ; ---------------------------------------------------------------------------
 
-loc_39CA8:                              ; CODE XREF: sub_39C8E+13↑j
+loc_39CA8:                              ; CODE XREF: is_rest_food+13↑j
                 inc     si
 
-loc_39CA9:                              ; CODE XREF: sub_39C8E+6↑j
+loc_39CA9:                              ; CODE XREF: is_rest_food+6↑j
                 cmp     si, 0Eh
                 jl      short loc_39C96
                 xor     ax, ax
 
-loc_39CB0:                              ; CODE XREF: sub_39C8E+18↑j
+loc_39CB0:                              ; CODE XREF: is_rest_food+18↑j
                 pop     si
                 pop     bp
                 retf    2
-sub_39C8E       endp
+is_rest_food    endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -89041,7 +89041,7 @@ loc_39CC5:                              ; CODE XREF: eat_food+55↓j
                 and     di, 3FFh
                 push    di
                 push    cs
-                call    near ptr sub_39C8E
+                call    near ptr is_rest_food
                 or      ax, ax
                 jz      short loc_39CEC
                 push    [bp+arg_0]
