@@ -394,7 +394,7 @@ void Game::readyObject(int idx) {
 	}
 	o.status = (uint8_t)((o.status & ~ObjRecord::LOCATION_MASK) | ObjRecord::READIED);
 	if (o.type == 0x51 && _world.game == GameId::Ultima6)
-		_noMagic = true; // cmd_ready 1E889: byte_404B9 = 0x14
+		setNoMagicTimer(0x14); // cmd_ready 1E889: byte_404B9 = 0x14
 	if (o.type == 0x102) {
 		int k = _world.actorObject(actor);
 		if (k >= 0)
@@ -416,7 +416,7 @@ void Game::unreadyObject(int idx) {
 	} else {
 		o.status = (uint8_t)((o.status & ~ObjRecord::LOCATION_MASK) | ObjRecord::IN_INVENTORY);
 		if (o.type == 0x51 && _world.game == GameId::Ultima6)
-			_noMagic = false; // sub_1E937
+			setNoMagicTimer(0); // sub_1E937
 		if (o.type == 0x102) { // the invisibility ring is off
 			int k = _world.actorObject(_world.actors.partyRoster[_member]);
 			if (k >= 0)
@@ -676,9 +676,9 @@ void Game::partyHazards(int only, int minutes) {
 			} else if (t.type == 0x51) {
 				if (_rng.next() % 1001 == 588) {
 					vanished = "cloak";
-					_noMagic = false;
+					setNoMagicTimer(0);
 				} else if (_world.game == GameId::Ultima6) {
-					_noMagic = true; // advance_time 13573 and 13763
+					setNoMagicTimer(1); // advance_time 13573 and 13763
 				}
 			}
 			if (vanished) {

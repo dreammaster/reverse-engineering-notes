@@ -58,7 +58,7 @@ Game::Game(World &world) : scroll(22, 14, 17, 10), _world(world), _renderer(worl
 		_combat.onHurtThing = [this](int thing, int damage) { seHurtThing(thing, damage); };
 		_combat.onBurn = [this](int bx, int by) { seBurn(bx, by); };
 	}
-	_combat.noMagic = &_noMagic;
+	_combat.noMagic = [this]() { return noMagicNow(); };
 	_combat.timeStop = &_timeStop;
 	_combat.onShipHit = [this](int defender, int damage) { // actor_dies 2C3A9 for the party's own ship (actor 0 in the original; here the leader's body): the ship's hit points go down; when they are gone its pieces vanish and the party is on a raft of 10 hit points
 		if (_world.game != GameId::Ultima6 || defender != 1 || !_aboard || _leaderObject < 0 || _world.objects[_leaderObject].type != 0x19C)
@@ -803,7 +803,7 @@ void Game::command(int key) {
 			prompt();
 			break;
 		}
-		if (_noMagic && _world.game == GameId::Ultima6) { // cmd_cast 25A0F
+		if (noMagicNow()) { // cmd_cast 25A0F
 			message("No magic at this time!\n");
 			prompt();
 			break;
@@ -1385,6 +1385,16 @@ void Game::render(Framebuffer &screen) {
 		int vx = _eye ? _eyeX : x, vy = _eye ? _eyeY : y;
 		builder.build(vx, vy, z, light, view);
 		_renderer.draw(screen, vx, vy, z, view, al.globals[0x12 + Magic::TIMER_INFRAVISION] != 0);
+	}
+	if (noMagicNow()) { // redraw_screen 12A54-12AB5: while magic is out, a hundred dots of colour 8 are scattered over the map's square (8 to 0xA7) at every redraw
+		static unsigned dots = 12345;
+		for (int i = 0; i < 100; ++i) {
+			dots = dots * 1103515245u + 12345u;
+			int dx = 8 + (int)((dots >> 16) % 160);
+			dots = dots * 1103515245u + 12345u;
+			int dy = 8 + (int)((dots >> 16) % 160);
+			screen.pixels()[dy * Framebuffer::WIDTH + dx] = 8;
+		}
 	}
 	if (_actorView >= 0)
 		drawActorView(screen, _world, _actorView, _actorName);

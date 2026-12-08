@@ -72,7 +72,7 @@ public:
 	static int rangeOf(int type); // 1 for the weapons that are not in the range table
 
 	/** byte_404B9 (the storm cloak is worn): no spell charge or spellbook is used in a fight. Set by the game. */
-	const bool *noMagic = nullptr;
+	std::function<bool()> noMagic; // byte_404B9 (Ultima VI): no magic at this time
 	const int *timeStop = nullptr; // minutes of Time Stop left (byte_404BA)
 	/**
 	 * sub_2DC33 (Ultima VI): the weapon `attacker` fights `target` with, as an object index (-1 for its bare hands): of the things in its hands a spell charge (0x150) or spellbook (0x39) is

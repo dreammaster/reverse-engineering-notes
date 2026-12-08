@@ -536,17 +536,9 @@ bool Game::spellSpecial(const Magic::SpellInfo &spell, int caster, int tx, int t
 		return true;
 	}
 
-	case 86: { // Negate Magic: the fields and the conditions of everybody near are gone
-		std::vector<int> actors;
-		tx = x;
-		ty = y;
-		crowd(actors);
-		for (int t : actors) {
-			a.status[t] &= ~0x07;
-			_world.objects[_world.actorObject(t)].status &= ~(0x02 | 0x40);
-		}
+	case 86: // Negate Magic (cast_spell_effect 25900): byte_404B9 = 0x14, twenty minutes in which no one can cast ("No magic at this time!")
+		setNoMagicTimer(0x14);
 		return true;
-	}
 	case 70: { // Pickpocket (sub_24235): the one aimed at must be a person in the line of fire (range 8, else "Blocked"); then its things are shown and the Avatar picks one ("Which object: ")
 		if (target < 0 || target >= 0x100) {
 			message("\nNo effect\n");

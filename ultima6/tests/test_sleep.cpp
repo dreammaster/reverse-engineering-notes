@@ -101,6 +101,13 @@ int main() {
 		g.handleKey(27); // leaves the question (or does nothing)
 	}
 	CHECK(hurt > 10 && asked > 0 && hurt + asked >= 40);
+	// no magic (byte_404B9, a timer): set at 0x14 it runs out with the minutes
+	g.setNoMagicForTest(true);
+	CHECK(g.noMagicForTest());
+	g.advanceTime(10);
+	CHECK(g.noMagicForTest());
+	g.advanceTime(15);
+	CHECK(!g.noMagicForTest());
 	if (failures == 0)
 		std::printf("ok\n");
 	return failures ? 1 : 0;

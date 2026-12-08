@@ -155,7 +155,7 @@ int Combat::chooseWeapon(int attacker, int target) {
 		if (o.location() != ObjRecord::READIED)
 			continue;
 		if (_world.game == GameId::Ultima6 && (o.type == 0x39 || o.type == 0x150)) {
-			if (roll(0, 3) == 0 && !(noMagic && *noMagic) && roll(0, o.quality) < 16)
+			if (roll(0, 3) == 0 && !(noMagic && noMagic()) && roll(0, o.quality) < 16)
 				return i;
 		}
 		int d = weaponDamageOf(o.type);
