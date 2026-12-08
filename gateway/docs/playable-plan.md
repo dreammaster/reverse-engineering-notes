@@ -229,3 +229,10 @@ stack pointer - must be identical (`GW_REWRITELOG=1` shows that a rewrite runs).
   call (`rewriteStateRange`). gfx4 walk (23008 calls, 302 screenshots, WAV, transcript) and the World 4 walk p7 (110881 calls, WAV, transcript) are identical.
   Left below it: Screen_dispatchSpanFill (clipping, driver choice, Bresenham line with the pattern bits) and the per-video-mode routines; they share the stack frame of
   dispatchSpanFill through tail jumps, so they go together, and a readable version cannot reproduce the original's EGA port write sequence - they will be compared by pixels.
+* Screen_dispatchSpanFill (0x2C6D1: Cohen-Sutherland clipping, driver choice, the line made of single pixels with the rotating 16 bit pattern, and the fast line of the EGA
+  modes, sub_2CB40, as a Bresenham on a `PlanarRaster`) is readable C++ in `screen.cpp` too. A video mode it does not know (other fast routines, or a graphics controller
+  in an unusual state) is handed to the translated routine. Since the readable line cannot reproduce the original's port writes, the traces of this step use
+  `GW_EMUHASHVIDEO=1` (video memory and the graphics controller registers are hashed after every call instead of every write) and `GW_EMULOGMASK=0x81` (only ax and sp
+  of calls that are not rewritten: the original leaves bx/cx/dx behind that nobody uses). gfx4 walk (23211 calls, 302 screenshots, WAV, transcript) and p7 (110881 calls,
+  WAV, transcript) are identical; `GW_REWRITELOG=1` shows which paths ran (planar lines, pixels through the translated driver, clipping, the fallback in p7).
+  Left: the per-mode drivers themselves (pixel routines such as sub_2C28E, the CGA/Hercules/other fast routines, the surface/blit routines).

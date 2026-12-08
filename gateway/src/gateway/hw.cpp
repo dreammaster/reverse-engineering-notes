@@ -155,6 +155,30 @@ void writeChar(int col, int row, uint8_t ch, uint8_t attr) {
 
 bool hwIsVideoSegment(uint16_t seg) { return seg == 0xA000 || seg == 0xB800; }
 
+bool hwPlanarReady() {
+	// a planar mode with the registers as the graphics library leaves them: write mode 0, no rotation, bit mask all, set/reset off, all planes enabled
+	return v.mode >= 0x0D && v.mode != 0x13 && v.gc[1] == 0 && v.gc[3] == 0 && (v.gc[5] & 0x0B) == 0 && v.gc[8] == 0xFF && (v.seq[2] & 0x0F) == 0x0F;
+}
+
+void hwPlanarOp(uint16_t off, uint8_t mask, uint8_t color, int function) {
+	for (int p = 0; p < 4; p++) {
+		const uint8_t data = (color & (1 << p)) ? 0xFF : 0;
+		const uint8_t old = v.plane[p][off];
+		v.plane[p][off] = (uint8_t)((logicOp(data, old, function) & mask) | (old & ~mask));
+		v.latch[p] = old;          // (the read of a read-modify-write loads the latches)
+	}
+}
+
+uint64_t hwVideoHash() {
+	uint64_t h = 0xCBF29CE484222325ULL;
+	const uint64_t *w = (const uint64_t *)v.plane;
+	for (size_t i = 0; i < sizeof v.plane / 8; i++)
+		h = (h ^ w[i]) * 0x100000001B3ULL;
+	for (int i = 0; i < 9; i++)
+		h = (h ^ v.gc[i]) * 0x100000001B3ULL;
+	return h;
+}
+
 uint8_t hwVideoRead(uint16_t seg, uint16_t off) {
 	if (seg == 0xB800)
 		return v.cga[off & 0x3FFF];
@@ -254,7 +278,7 @@ uint8_t hwIn(uint16_t port) {
 }
 
 void hwOut(uint16_t port, uint8_t val) {
-	if (g_hashOn)
+	if (g_hashOn && !(g_hashVideo && (port == 0x3CE || port == 0x3CF)))          // (the graphics controller is part of the video hash)
 		hashMix(0xF0000 + port, val);
 	if (soundOut(port, val))
 		return;

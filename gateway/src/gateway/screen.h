@@ -34,6 +34,23 @@ struct ScreenState {
 
 enum { kScreenStateSize = 0x2C };
 
+/** how a video mode draws lines */
+enum LineDriverKind {
+	kLineDriverNone,         // no driver for the video mode: the line is refused (0xFFFA)
+	kLineDriverGeneric,      // lines are made of single pixels (ScreenDriver::plot)
+	kLineDriverPlanar,       // EGA/VGA planar modes: solid lines and horizontal lines with an 8 pixel pattern go through a PlanarRaster
+	kLineDriverOther         // something the readable code does not handle (the caller keeps the original routine)
+};
+
+/** the planar (EGA) frame buffer as the line drawer sees it: pixels get the pen colour combined with the old pixel by the write mode (replace, and, or, xor) */
+class PlanarRaster {
+public:
+	virtual ~PlanarRaster() {}
+	virtual void pixel(int16_t x, int16_t y) = 0;
+	/** the pixels x0..x1 of row y; pattern holds the 8 pixels of an aligned byte (bit 7 = leftmost), a pixel is set where its bit in pattern is */
+	virtual void span(int16_t y, int16_t x0, int16_t x1, uint8_t pattern) = 0;
+};
+
 /** what depends on the video mode */
 class ScreenDriver {
 public:
@@ -44,7 +61,17 @@ public:
 	virtual uint16_t plot(ScreenState &state, uint16_t x, uint16_t y, uint16_t value) = 0;
 	/** the 8 rows of a fill pattern (1..11; 0 is solid) */
 	virtual const uint8_t *pattern(unsigned index) = 0;
+	/** the way the current video mode draws lines */
+	virtual LineDriverKind lineDriver(const ScreenState &state) = 0;
+	/** the frame buffer for kLineDriverPlanar, drawing with the pen colour and write mode of the state */
+	virtual PlanarRaster &raster(const ScreenState &state) = 0;
 };
+
+/** clips the line to the rectangle (Cohen-Sutherland); false when nothing of it is inside */
+bool clipLine(const ScreenState &state, int16_t &x0, int16_t &y0, int16_t &x1, int16_t &y1);
+/** Screen_dispatchSpanFill: clips (when enabled) and draws a line with the pen colour, the line pattern (patternBits, one bit per pixel) and the drivers of the video mode;
+ *  returns 0, or 0xFFFA when the video mode has no driver */
+uint16_t screenSpan(ScreenState &state, ScreenDriver &driver, int16_t x0, int16_t y0, int16_t x1, int16_t y1);
 
 /** flags: 0 or 1 = outline only, 2 = fill, 3 = fill and outline */
 uint16_t screenFillRect(ScreenState &state, ScreenDriver &driver, uint16_t left, uint16_t top, uint16_t right, uint16_t bottom, int16_t flags);

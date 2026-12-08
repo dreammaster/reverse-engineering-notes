@@ -40,6 +40,12 @@ bool hwIsVideoSegment(uint16_t seg);
 uint8_t hwVideoRead(uint16_t seg, uint16_t off);
 void hwVideoWrite(uint16_t seg, uint16_t off, uint8_t v);
 uint8_t hwVideoMode();
+/** the planar graphics modes as the readable graphics code uses them (rewrite.cpp): ready = the graphics controller is in the state the original's routines leave it in */
+bool hwPlanarReady();
+/** for the pixels of the byte at `off` in mask: the colour is combined with the pixel by the function (0 replace, 1 and, 2 or, 3 xor) */
+void hwPlanarOp(uint16_t off, uint8_t mask, uint8_t color, int function);
+/** a hash of the video memory and the graphics controller (the traces of GW_EMUHASHVIDEO) */
+uint64_t hwVideoHash();
 /** the visible screen as colour indexes 0..15 (one byte per pixel) */
 bool hwDumpIndexed(int *width, int *height, uint8_t *pixels, int maxPixels);
 void hwPaletteRGB(int index, uint8_t *rgb);

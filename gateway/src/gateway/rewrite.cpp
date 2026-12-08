@@ -133,7 +133,11 @@ enum {
 	kVideoModeOffset = 0x18DC,          // DS word_C97FC: the video mode (0..4), which selects the driver
 	kDriverTableOffset = 0x2D9F,        // the driver tables: 0x14 bytes per video mode (the far pointer to the pixel routine at +4), ...
 	kCustomDriverTableOffset = 0x2E3F,  // ... and the same for the one custom driver
-	kSpanFillSeg = 0x2C66, kSpanFillOff = 0x71      // Screen_dispatchSpanFill (0x2C6D1): draws a line with the state, still the translated code
+	kSpanFillSeg = 0x2C66, kSpanFillOff = 0x71,     // Screen_dispatchSpanFill (0x2C6D1): draws a line with the state
+	kSetVTableOff = 0x144,                          // Screen_setVTable (0x2C7A4): fills in the fast routines of the driver tables
+	kVTableReady = 0x2D3D,                          // DS byte_CAC5D: 1 once the driver tables are filled in
+	kPlanarFillRoutine = 0x2CB40,                   // the fast line routine of the EGA modes (sub_2CB40), which the readable code replaces
+	kDriverEntrySize = 0x14, kGenericDriverIndex = 8
 };
 
 void loadState(ScreenState &s) {
@@ -165,6 +169,11 @@ public:
 		return c.ax;
 	}
 	virtual uint16_t plot(ScreenState &s, uint16_t x, uint16_t y, uint16_t value) {
+		static bool logged = getenv("GW_REWRITELOG") == 0;
+		if (!logged) {
+			logged = true;
+			fprintf(stderr, "[rewrite] first pixel plotted through the translated driver (%d,%d) mode %04X%c", (int16_t)x, (int16_t)y, rw(c.ds, kVideoModeOffset), 10);
+		}
 		uint16_t table, index;
 		if (s.customDriver == 1) {
 			table = kCustomDriverTableOffset;
@@ -191,6 +200,66 @@ public:
 	virtual const uint8_t *pattern(unsigned index) {
 		return &g_mem[lin(c.ds, (uint16_t)(kPatternTableOffset + index * 8))];
 	}
+	/** the driver table entry of the current video mode; false when there is none */
+	bool entryOf(const ScreenState &s, uint16_t &entry) const {
+		uint16_t table, index;
+		if (s.customDriver == 1) {
+			table = kCustomDriverTableOffset;
+			index = s.driverIndex;
+		} else {
+			table = kDriverTableOffset;
+			index = rw(c.ds, kVideoModeOffset);
+			if (index > 4)
+				return false;
+		}
+		entry = (uint16_t)(table + index * kDriverEntrySize);
+		return true;
+	}
+	uint32_t fastRoutineOf(uint16_t entry) const {
+		return lin(rw(c.ds, (uint16_t)(entry + 0x0E)), rw(c.ds, (uint16_t)(entry + 0x0C)));
+	}
+	virtual LineDriverKind lineDriver(const ScreenState &s) {
+		uint16_t entry;
+		if (!entryOf(s, entry))
+			return kLineDriverNone;
+		const uint32_t fast = fastRoutineOf(entry);
+		if (fast == kPlanarFillRoutine && hwPlanarReady()) {
+			_raster._stride = rw(c.ds, (uint16_t)(entry + 2));
+			return kLineDriverPlanar;
+		}
+		if (fast == fastRoutineOf((uint16_t)(kDriverTableOffset + kGenericDriverIndex * kDriverEntrySize)))
+			return kLineDriverGeneric;
+		return kLineDriverOther;
+	}
+	virtual PlanarRaster &raster(const ScreenState &s) {
+		_raster._color = (uint8_t)(s.penColor & 0x0F);
+		_raster._function = s.writeMode & 3;
+		return _raster;
+	}
+
+private:
+	/** the planar frame buffer (A000:0, one byte of 8 pixels per plane) */
+	struct Raster : PlanarRaster {
+		uint16_t _stride;
+		uint8_t _color;
+		int _function;
+		virtual void pixel(int16_t x, int16_t y) {
+			hwPlanarOp((uint16_t)(((uint16_t)x >> 3) + (uint16_t)((uint16_t)y * _stride)), (uint8_t)(0x80 >> (x & 7)), _color, _function);
+		}
+		virtual void span(int16_t y, int16_t x0, int16_t x1, uint8_t pattern) {
+			const uint16_t row = (uint16_t)((uint16_t)y * _stride);
+			const uint16_t first = (uint16_t)((uint16_t)x0 >> 3), last = (uint16_t)((uint16_t)x1 >> 3);
+			const uint8_t leftMask = (uint8_t)(0xFF >> (x0 & 7)), rightMask = (uint8_t)(0xFF << (7 - (x1 & 7)));
+			if (first == last) {
+				hwPlanarOp((uint16_t)(row + first), (uint8_t)(leftMask & rightMask & pattern), _color, _function);
+				return;
+			}
+			hwPlanarOp((uint16_t)(row + first), (uint8_t)(leftMask & pattern), _color, _function);
+			for (uint16_t b = (uint16_t)(first + 1); b != last; b++)
+				hwPlanarOp((uint16_t)(row + b), pattern, _color, _function);
+			hwPlanarOp((uint16_t)(row + last), (uint8_t)(rightMask & pattern), _color, _function);
+		}
+	} _raster;
 };
 
 /** the routines keep ds, es, si and di (the original saves and restores them); bx, cx and dx are lost, which the callers (generated code) do not rely on */
@@ -199,6 +268,40 @@ struct KeepRegs {
 	KeepRegs() : si(c.si), di(c.di), ds(c.ds), es(c.es) {}
 	~KeepRegs() { c.si = si; c.di = di; c.ds = ds; c.es = es; }
 };
+
+/** Screen_dispatchSpanFill(x0, y0, x1, y1); retf 8.  A video mode whose drivers the readable code does not know goes to the translated routine. */
+void screenSpanRoutine(uint16_t spl) {
+	if (g_mem[lin(c.ds, kVTableReady)] != 1)
+		callFar(kSpanFillSeg, kSetVTableOff, 0);
+	{
+		ScreenState s;
+		loadState(s);
+		EmulatedScreenDriver driver;
+		const LineDriverKind kind = driver.lineDriver(s);
+		static bool seen[4];
+		static const bool logCalls = getenv("GW_REWRITELOG") != 0;
+		if (logCalls && !seen[kind]) {
+			seen[kind] = true;
+			fprintf(stderr, "[rewrite] Screen_dispatchSpanFill: first line with the driver kind %d%c", (int)kind, 10);
+		}
+		static bool clipLogged = getenv("GW_REWRITELOG") == 0;
+		if (!clipLogged && s.clipEnabled == 1) {
+			clipLogged = true;
+			fprintf(stderr, "[rewrite] first line with clipping on%c", 10);
+		}
+		if (kind == kLineDriverOther) {
+			translatedOnly(0x2C6D1)(spl);
+			return;
+		}
+	}
+	KeepRegs keep;
+	ScreenState s;
+	loadState(s);
+	EmulatedScreenDriver driver;
+	c.ax = screenSpan(s, driver, (int16_t)farArg(3), (int16_t)farArg(2), (int16_t)farArg(1), (int16_t)farArg(0));
+	storeState(s);
+	returnFar(8);
+}
 
 /** Screen_fillRect(left, top, right, bottom, flags); retf 0Ah */
 void screenFillRectRoutine(uint16_t) {
@@ -247,6 +350,7 @@ void rewriteStateRange(uint32_t *lo, uint32_t *len) {
 const RewriteEntry kRewriteTable[] = {
 #ifndef GW_GAME2          // (the addresses are those of Gateway; Gateway II has none yet)
     {0x2142A, pictureDecode, kLogAx | kLogSp, pictureDecodeScratch, "PictureDecoder_decode"},
+    {0x2C6D1, screenSpanRoutine, kLogAx | kLogSp, 0, "Screen_dispatchSpanFill"},
     {0x2CDCE, screenFillRectRoutine, kLogAx | kLogSp, 0, "Screen_fillRect"},
     {0x2C696, screenDrawLineRoutine, kLogAx | kLogSp, 0, "Screen_drawLine"},
     {0x2C1BC, screenPlotRoutine, kLogSp, 0, "Screen_plot"},          // (ax is undefined for a pixel outside the clipping rectangle)

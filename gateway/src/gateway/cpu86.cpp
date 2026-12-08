@@ -16,6 +16,7 @@ static uint8_t *g_cov = 0;          // GW_EMUCOV: instruction addresses executed
 
 bool g_hashOn = getenv("GW_EMUHASH") != 0;
 uint64_t g_hashVal = 0xCBF29CE484222325ULL;
+bool g_hashVideo = getenv("GW_EMUHASHVIDEO") != 0;
 uint32_t g_hashSkipLo = 0, g_hashSkipLen = 0, g_hashStateLo = 0, g_hashStateLen = 0;
 static FILE *g_hashFile = 0;
 FILE *g_wlog = getenv("GW_EMUWLOG") ? fopen(getenv("GW_EMUWLOG"), "w") : 0;
@@ -143,6 +144,15 @@ const RewriteEntry *rewriteEntry(uint32_t ea) {
 			index[e->ea] = e;
 	std::map<uint32_t, const RewriteEntry *>::const_iterator it = index.find(ea);
 	return it == index.end() ? 0 : it->second;
+}
+
+TransFn translatedOnly(uint32_t ea) {
+	static std::map<uint32_t, const TransEntry *> index;
+	if (index.empty())
+		for (const TransEntry *e = kTransTable; e->fn; e++)
+			index[e->ea] = e;
+	std::map<uint32_t, const TransEntry *>::const_iterator it = index.find(ea);
+	return it == index.end() ? 0 : it->second->fn;
 }
 
 /** the C++ for the routine at a linear address: the readable rewrite (rewrite.cpp; GW_NOREWRITE=1: never) or else the translation (GW_NOTRANS=1: never) */
@@ -914,6 +924,8 @@ intptr_t emuCall(uint16_t entryCs, uint16_t entryIp, bool farCall, bool dwordRet
 			fprintf(stderr, " %02X", g_mem[a]);
 		fputc(10, stderr);
 	}
+	if (g_hashOn && g_hashVideo)
+		g_hashVal = (g_hashVal ^ hwVideoHash()) * 0x100000001B3ULL;
 	if (g_hashOn)
 		for (uint32_t a = g_hashStateLo; a < g_hashStateLo + g_hashStateLen; a++)          // (the state that rewritten routines keep in memory: compared at the end of every call)
 			g_hashVal = (g_hashVal ^ (((uint64_t)(0xE0000 + (a - g_hashStateLo)) << 20) + g_mem[a])) * 0x100000001B3ULL;
@@ -921,7 +933,8 @@ intptr_t emuCall(uint16_t entryCs, uint16_t entryIp, bool farCall, bool dwordRet
 	if (g_hashOn) {
 		if (!g_hashFile)
 			g_hashFile = fopen(getenv("GW_EMUHASH"), "w");
-		const unsigned m = rewrite ? rewrite->logMask : kLogAll;
+		static const unsigned defaultMask = getenv("GW_EMULOGMASK") ? (unsigned)strtoul(getenv("GW_EMULOGMASK"), 0, 0) : (unsigned)kLogAll;          // (a run that compares readable rewrites ignores the registers the original leaves behind)
+		const unsigned m = rewrite ? rewrite->logMask : defaultMask;
 		fprintf(g_hashFile, "%05X", entry);
 		if (m & kLogAx) fprintf(g_hashFile, " ax=%04X", c.ax);
 		if (m & kLogBx) fprintf(g_hashFile, " bx=%04X", c.bx);

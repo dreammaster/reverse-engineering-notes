@@ -29,6 +29,7 @@ inline uint8_t rb(uint16_t seg, uint16_t off) {
 extern bool g_hashOn;                 // GW_EMUHASH: a running hash of every memory write and port write of the interpreted/translated code
 extern uint64_t g_hashVal;
 extern uint32_t g_hashSkipLo, g_hashSkipLen, g_hashStateLo, g_hashStateLen;
+extern bool g_hashVideo;               // GW_EMUHASHVIDEO: video memory and graphics controller are compared as a whole at the end of every call, not write by write
 extern FILE *g_wlog;                  // GW_EMUWLOG: the writes themselves (to find where two runs diverge)
 inline void hashMix(uint32_t a, uint32_t b) {
 	if (g_wlog)
@@ -36,7 +37,7 @@ inline void hashMix(uint32_t a, uint32_t b) {
 	g_hashVal = (g_hashVal ^ (((uint64_t)a << 20) + b)) * 0x100000001B3ULL;
 }
 inline void wb(uint16_t seg, uint16_t off, uint8_t v) {
-	if (g_hashOn && (lin(seg, off) - kStackBase) >= 0x10000 && (lin(seg, off) - g_hashSkipLo) >= g_hashSkipLen && (lin(seg, off) - g_hashStateLo) >= g_hashStateLen)          // (not the stack: it holds uninitialised words that differ from run to run)
+	if (g_hashOn && !(g_hashVideo && hwIsVideoSegment(seg)) && (lin(seg, off) - kStackBase) >= 0x10000 && (lin(seg, off) - g_hashSkipLo) >= g_hashSkipLen && (lin(seg, off) - g_hashStateLo) >= g_hashStateLen)          // (not the stack: it holds uninitialised words that differ from run to run)
 		hashMix(lin(seg, off), v);
 	if (hwIsVideoSegment(seg)) {
 		hwVideoWrite(seg, off, v);
@@ -282,6 +283,8 @@ extern const RewriteEntry kRewriteTable[];      // ends with ea 0 (rewrite.cpp)
 extern uint32_t g_hashSkipLo, g_hashSkipLen;    // writes into this range are not hashed (set around a call of a routine with a scratch range)
 extern uint32_t g_hashStateLo, g_hashStateLen;  // the state that rewritten routines keep in memory (rewrite.cpp): its writes are not hashed one by one, its contents are at the end of every call
 void rewriteStateRange(uint32_t *lo, uint32_t *len);
+/** the translation of the routine at ea even where a rewrite replaces it (a rewrite can hand a case it does not handle to the original routine); 0 when there is none */
+TransFn translatedOnly(uint32_t ea);
 
 /** F6/F7 /4../7 (mul, imul, div, idiv) with the operand value d; false after a divide fault */
 inline bool mulDiv(int sub, int bits, uint32_t d) {
