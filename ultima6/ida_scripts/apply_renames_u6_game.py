@@ -332,6 +332,13 @@ FUNCTIONS = [
     (0x1E2B5, "draw_inventory_view", 'panel mode 0x92: the person, the doll and the pack'),
 
     (0x39C8E, "is_rest_food", 'whether a type is one of the 14 foods eaten at a rest (ds:2CCE)'),
+    (0x12CB6, "redraw_if_changed", 'when word_3F000 says the view changed: compute_visibility and idle_redraw'),
+    (0x1753A, "scroll_put_char", 'puts one character into the text window (control codes, scrolling)'),
+    (0x17938, "scroll_put_string", 'puts a far zero-ended string into the text window with scroll_put_char'),
+    (0x17C61, "scroll_print_wrapped_string", 'a far zero-ended string through scroll_print_wrapped'),
+    (0x1791E, "scroll_put_char_repeat", 'puts one character into the text window a number of times'),
+    (0x17494, "scroll_select_window", 'selects the text window descriptor (word_3DD2F) and copies its cursor'),
+
     (0x2DC33, "choose_weapon", 'the weapon an acting person chooses: the best that reaches the target, a spell charge one time in four'),
     (0x2D7B5, "list_player_weapons", 'the weapons of the attack command that the player may choose from'),
     (0x2C20F, "wake_sleeper", 'a sleeper wakes when hit'),
