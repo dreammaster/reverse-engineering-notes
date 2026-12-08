@@ -33,7 +33,65 @@ ne
 look at pile of rocks
 nw
 shake hands with Becker
-{SPACE}{NOENTER}
-{SPACE}{NOENTER}
 wait
+wait
+wait
+wait
+nw
+look
+take all
+u
+look
+open drawer
+take all
+read notebook
+read notebook
+read notebook
+read notebook
+read notebook
+read notebook
+read notebook
+read notebook
+read notebook
+read notebook
+read notebook
+look
+d
+se
+se
+se
+look
+open crib
+take all
+nw
+nw
+n
+n
+look
+look at pile of rocks
+ne
+take rope
+blow whistle
+se
+give magazine to Becker
+ask Becker about stand
+yes
+yes
+yes
+look
+play drum
+wait
+wait
+wait
+wait
+wait
+wait
+look
+drop leaves
+move small mat to ground
+ask about lens
+ask about actuator
+ask about lens cover
+ask about mine
+ask about ore
 look
