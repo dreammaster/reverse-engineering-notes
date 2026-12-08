@@ -30,6 +30,8 @@ $CXX -c "$SRC/gateway/host.cpp" -o "$OUT/host.o" &
 $CXX -c "$SRC/gateway/host_io.cpp" -o "$OUT/host_io.o" &
 $CXX -c "$SRC/gateway/cpu86.cpp" -o "$OUT/cpu86.o" &
 $CXX -c "$SRC/gateway/hw.cpp" -o "$OUT/hw.o" &
+$CXX -c "$SRC/gateway/rewrite.cpp" -o "$OUT/rewrite.o" &
+$CXX -c "$SRC/gateway/dcl.cpp" -o "$OUT/dcl.o" &
 $CXX -O2 -c "$SRC/gateway/sound.cpp" -o "$OUT/sound.o" &
 $CXX -c "$SRC/../../xanth/src/common/files.cpp" -o "$OUT/files.o" &
 $CXX -c "$SRC/gateway/image.cpp" -o "$OUT/image.o" &

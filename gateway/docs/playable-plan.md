@@ -210,3 +210,17 @@ the PC speaker / Sound Blaster paths). They stay interpreted until entries for t
 What is left before ScummVM: the output is a register level transliteration, correct but not readable. Each routine can now be rewritten as proper C++ one at a time
 (e.g. the picture decoder helpers, `Surface_draw` and the fills) with the translated routine as the oracle: run both on the same state and compare with the traces above.
 The data that these routines carry in the code segments (palette and pattern tables) is read through the same memory and goes into the data files with them.
+
+### Readable rewrites (started 2026-12-08)
+
+`src/gateway/rewrite.cpp` holds the routines that were rewritten by hand as proper C++ (`kRewriteTable`: entry address, adapter, the registers that count as results,
+the scratch memory the original uses as work area). An adapter is entered like a translated routine (arguments on the emulated stack, return address on top), reads
+its arguments, calls the readable code and sets the results; `transLookup` prefers it over the translation. The readable code itself has no connection to the
+emulated machine (`dcl.h`/`dcl.cpp`: sources and sinks as small interfaces), so an engine can use it as it is.
+
+Comparison with the translation: `GW_NOREWRITE=1` runs the translated routine, the default runs the rewrite; the `GW_EMUHASH` traces then list only the declared
+result registers and leave out the writes into the scratch range (`g_hashSkipLo/Len`), everything else - the data that the callbacks write, the return values, the
+stack pointer - must be identical (`GW_REWRITELOG=1` shows that a rewrite runs).
+* `PictureDecoder_decode` (0x2142A .. 0x218A7: the PKWARE DCL "implode" decoder with its table builders and bit reader, `dclExplode`): the gfx4 walk (36 pictures,
+  23008 traced calls) gives identical traces, 302 identical screenshots, identical WAV and transcript.
+
