@@ -103,8 +103,7 @@ parts that Nuvie moved into Lua/C++ (usecode, conversations, intro, character cr
   a quarter turn, `dir ^ 2`; a target abeam leaves it) and calls `actor_frame_for_direction` (263D4). For a ship that function moves the bow and stern only when `word_3EFF3` is not 0 (263D4 268A3-26B03);
   whether that flag is set while the party fires its cannons, and so whether the three parts turn together or only the middle one, is not settled from the disassembly. Settle it by running GAME.EXE on
   `Cpu8086` (`tests/original_code.h`): put a party ship with parts on a square, call `perform_attack` with the ship as the attacker and read the parts' frames and squares. Then port it for the party's own
-  ship (`Game::attackAt` skips the turn for weapon 0x19C; `Game::moveShipParts(h)` turns the three parts) and for NPC ships (`Creatures::performAttack` turns the actor only: `ActorManager::face` leaves the
-  parts of a ship alone, APPROX(6)). Listed in approximations.md #45.
+  ship (`Game::attackAt` skips the turn for weapon 0x19C; `Game::moveShipParts(h)` turns the three parts). NPC ships need nothing: the game's data has no ship among its actors (36 loose ship pieces, no actor of type 0x19C) and `make_creature` has no case that makes one, so only the party's ship ever fires. Listed in approximations.md #45.
 - Skiffs and rafts stowed in the party's ship (`Game::_stowed`) are not saved (#45).
 - Blows at the party's ship are taken by the ship; the original passes some on to other party members (#45).
 - The boomerang's return flight and the missiles' animations (`fly_missile`) are not drawn (#18).
