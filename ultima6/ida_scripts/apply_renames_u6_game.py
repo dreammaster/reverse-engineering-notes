@@ -327,6 +327,10 @@ FUNCTIONS = [
     (0x30B6A, "cmd_drop", 'the Drop command'),
     (0x2D865, "attack_with_weapon", 'cmd_attack: one weapon at the chosen square (names the target, out of range, perform_attack)'),
 
+    (0x13A67, "redraw_panel_view", 'redraws the right-hand panel by its mode word_3DD10: 0x90 stats, 0x91 the party list, 0x92 inventory, 0x9E a person'),
+    (0x1D25C, "draw_party_list_view", 'panel mode 0x91: the party members in rows (a picture, the name, the hit points), scrolling by byte_3E01C'),
+    (0x1E2B5, "draw_inventory_view", 'panel mode 0x92: the person, the doll and the pack'),
+
     (0x2DC33, "choose_weapon", 'the weapon an acting person chooses: the best that reaches the target, a spell charge one time in four'),
     (0x2D7B5, "list_player_weapons", 'the weapons of the attack command that the player may choose from'),
     (0x2C20F, "wake_sleeper", 'a sleeper wakes when hit'),

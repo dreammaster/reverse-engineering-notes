@@ -6691,7 +6691,7 @@ advance_time    endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_13A67       proc far                ; CODE XREF: command_loop+24↓p
+redraw_panel_view proc far              ; CODE XREF: command_loop+24↓p
                                         ; command_loop+196↓p ...
                 cmp     byte_3DB8A, 0
                 jz      short loc_13AE0
@@ -6701,12 +6701,12 @@ sub_13A67       proc far                ; CODE XREF: command_loop+24↓p
                 cbw
                 mov     word_3DD03, ax
 
-loc_13A7C:                              ; CODE XREF: sub_13A67+C↑j
+loc_13A7C:                              ; CODE XREF: redraw_panel_view+C↑j
                 mov     ax, word_3DD10
                 mov     cx, 4           ; switch 4 cases
                 mov     bx, 1AE4h
 
-loc_13A85:                              ; CODE XREF: sub_13A67+25↓j
+loc_13A85:                              ; CODE XREF: redraw_panel_view+25↓j
                 cmp     ax, cs:[bx]
                 jz      short loc_13A90
                 inc     bx
@@ -6715,7 +6715,7 @@ loc_13A85:                              ; CODE XREF: sub_13A67+25↓j
                 jmp     short def_13A90 ; jumptable 00013A90 default case
 ; ---------------------------------------------------------------------------
 
-loc_13A90:                              ; CODE XREF: sub_13A67+21↑j
+loc_13A90:                              ; CODE XREF: redraw_panel_view+21↑j
                 jmp     word ptr cs:[bx+8] ; switch jump
 ; ---------------------------------------------------------------------------
                 dw    90h,   91h,   92h,   9Eh ; value table for switch statement
@@ -6725,47 +6725,47 @@ jpt_13A90       dw offset loc_13AB1     ; jump table for switch statement
                 dw offset loc_13AC7
 ; ---------------------------------------------------------------------------
 
-loc_13AA4:                              ; CODE XREF: sub_13A67:loc_13A90↑j
-                                        ; DATA XREF: sub_13A67:jpt_13A90↑o
+loc_13AA4:                              ; CODE XREF: redraw_panel_view:loc_13A90↑j
+                                        ; DATA XREF: redraw_panel_view:jpt_13A90↑o
                 mov     al, byte_3E01C  ; jumptable 00013A90 case 145
                 mov     ah, 0
                 push    ax
-                call    sub_1D25C
+                call    draw_party_list_view
                 jmp     short def_13A90 ; jumptable 00013A90 default case
 ; ---------------------------------------------------------------------------
 
-loc_13AB1:                              ; CODE XREF: sub_13A67:loc_13A90↑j
-                                        ; DATA XREF: sub_13A67:jpt_13A90↑o
+loc_13AB1:                              ; CODE XREF: redraw_panel_view:loc_13A90↑j
+                                        ; DATA XREF: redraw_panel_view:jpt_13A90↑o
                 push    word_3DD03      ; jumptable 00013A90 case 144
                 call    draw_stats_panel
                 jmp     short def_13A90 ; jumptable 00013A90 default case
 ; ---------------------------------------------------------------------------
 
-loc_13ABC:                              ; CODE XREF: sub_13A67:loc_13A90↑j
-                                        ; DATA XREF: sub_13A67:jpt_13A90↑o
+loc_13ABC:                              ; CODE XREF: redraw_panel_view:loc_13A90↑j
+                                        ; DATA XREF: redraw_panel_view:jpt_13A90↑o
                 push    word_3DD03      ; jumptable 00013A90 case 146
-                call    sub_1E2B5
+                call    draw_inventory_view
                 jmp     short def_13A90 ; jumptable 00013A90 default case
 ; ---------------------------------------------------------------------------
 
-loc_13AC7:                              ; CODE XREF: sub_13A67:loc_13A90↑j
-                                        ; DATA XREF: sub_13A67:jpt_13A90↑o
+loc_13AC7:                              ; CODE XREF: redraw_panel_view:loc_13A90↑j
+                                        ; DATA XREF: redraw_panel_view:jpt_13A90↑o
                 mov     bx, word_3DD03  ; jumptable 00013A90 case 158
                 mov     al, [bx+3533h]
                 mov     ah, 0
                 push    ax
                 call    show_person
 
-def_13A90:                              ; CODE XREF: sub_13A67+27↑j
-                                        ; sub_13A67+48↑j ...
+def_13A90:                              ; CODE XREF: redraw_panel_view+27↑j
+                                        ; redraw_panel_view+48↑j ...
                 mov     ax, 1           ; jumptable 00013A90 default case
                 push    ax
                 call    sub_16125
 
-loc_13AE0:                              ; CODE XREF: sub_13A67+5↑j
+loc_13AE0:                              ; CODE XREF: redraw_panel_view+5↑j
                 mov     byte_3DB8A, 0
                 retf
-sub_13A67       endp
+redraw_panel_view endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -7004,7 +7004,7 @@ var_2           = word ptr -2
 
 loc_13C87:                              ; CODE XREF: command_loop+9DA↓j
                 push    cs
-                call    near ptr sub_13A67
+                call    near ptr redraw_panel_view
                 cmp     word_3DD0E, 0
                 jnz     short loc_13C98
                 mov     word_3DD14, 1
@@ -7162,7 +7162,7 @@ loc_13DE6:                              ; CODE XREF: command_loop+175↑j
                 mov     word_3DD03, ax
                 mov     byte_3DB8A, 1
                 push    cs
-                call    near ptr sub_13A67
+                call    near ptr redraw_panel_view
 
 loc_13DFD:                              ; CODE XREF: command_loop+16D↑j
                                         ; command_loop+180↑j
@@ -10150,7 +10150,7 @@ sub_15371       endp
 
 ; Attributes: bp-based frame
 
-sub_15497       proc far                ; CODE XREF: sub_1D25C+F4↓P
+sub_15497       proc far                ; CODE XREF: draw_party_list_view+F4↓P
                                         ; sub_1DB44+84↓P ...
 
 arg_0           = word ptr  6
@@ -11860,7 +11860,7 @@ sub_16016       endp
 ; Attributes: bp-based frame
 
 sub_16125       proc far                ; CODE XREF: redraw_screen+151↑P
-                                        ; sub_13A67+74↑P ...
+                                        ; redraw_panel_view+74↑P ...
 
 var_6           = word ptr -6
 var_4           = word ptr -4
@@ -12959,7 +12959,7 @@ loc_169A4:                              ; CODE XREF: sub_16399+601↑j
 loc_169AC:                              ; CODE XREF: sub_16399+609↑j
                 mov     word_3DD10, 92h
                 mov     byte_3DB8A, 1
-                call    sub_13A67
+                call    redraw_panel_view
 
 loc_169BC:                              ; CODE XREF: sub_16399+5F8↑j
                 mov     ax, 1
@@ -14311,7 +14311,7 @@ loc_1735E:                              ; CODE XREF: read_command_key+37↑j
                                         ; read_command_key+CA↑j ...
                 cmp     [bp+var_6], 0   ; jumptable 000170D0 case 166
                 jnz     short loc_17369
-                call    sub_13A67
+                call    redraw_panel_view
 
 loc_17369:                              ; CODE XREF: read_command_key+2C9↑j
                 cmp     [bp+var_6], 0
@@ -19006,7 +19006,7 @@ loc_19529:                              ; CODE XREF: seg006:loc_194ED↑j
 ; Attributes: bp-based frame
 
 frame_for_direction proc far            ; CODE XREF: sub_16125+1D8↑P
-                                        ; sub_1D25C+C9↓P ...
+                                        ; draw_party_list_view+C9↓P ...
 
 arg_0           = word ptr  6
 arg_2           = word ptr  8
@@ -27626,7 +27626,7 @@ seg007          segment byte public 'CODE' use16
 
 ; Attributes: bp-based frame
 
-sub_1D25C       proc far                ; CODE XREF: sub_13A67+43↑P
+draw_party_list_view proc far           ; CODE XREF: redraw_panel_view+43↑P
 
 var_8           = word ptr -8
 var_6           = word ptr -6
@@ -27678,7 +27678,7 @@ arg_0           = word ptr  6
                 push    ax              ; int
                 call    scroll_print_wrapped
 
-loc_1D2CF:                              ; CODE XREF: sub_1D25C+5B↑j
+loc_1D2CF:                              ; CODE XREF: draw_party_list_view+5B↑j
                 cmp     di, 10h
                 jge     short loc_1D2F8
                 mov     al, party_size
@@ -27696,8 +27696,8 @@ loc_1D2CF:                              ; CODE XREF: sub_1D25C+5B↑j
                 push    ax              ; int
                 call    scroll_print_wrapped
 
-loc_1D2F8:                              ; CODE XREF: sub_1D25C+76↑j
-                                        ; sub_1D25C+84↑j
+loc_1D2F8:                              ; CODE XREF: draw_party_list_view+76↑j
+                                        ; draw_party_list_view+84↑j
                 mov     ax, 0B6BEh
                 push    ax
                 call    sub_17494
@@ -27705,7 +27705,7 @@ loc_1D2F8:                              ; CODE XREF: sub_1D25C+76↑j
                 jmp     loc_1D3DE
 ; ---------------------------------------------------------------------------
 
-loc_1D306:                              ; CODE XREF: sub_1D25C+194↓j
+loc_1D306:                              ; CODE XREF: draw_party_list_view+194↓j
                 mov     al, [si+3533h]
                 mov     ah, 0
                 mov     [bp+var_2], ax
@@ -27755,7 +27755,7 @@ loc_1D306:                              ; CODE XREF: sub_1D25C+194↓j
                 jmp     short loc_1D391
 ; ---------------------------------------------------------------------------
 
-loc_1D37D:                              ; CODE XREF: sub_1D25C+113↑j
+loc_1D37D:                              ; CODE XREF: draw_party_list_view+113↑j
                 mov     bx, [bp+var_2]
                 cmp     byte ptr [bx+66E4h], 0Ah
                 jnb     short loc_1D391
@@ -27763,8 +27763,8 @@ loc_1D37D:                              ; CODE XREF: sub_1D25C+113↑j
                 mov     bx, word_3DD2F
                 mov     [bx+6], al
 
-loc_1D391:                              ; CODE XREF: sub_1D25C+11F↑j
-                                        ; sub_1D25C+129↑j
+loc_1D391:                              ; CODE XREF: draw_party_list_view+11F↑j
+                                        ; draw_party_list_view+129↑j
                 mov     bx, [bp+var_2]
                 mov     al, [bx+66E4h]
                 mov     ah, 0
@@ -27797,7 +27797,7 @@ loc_1D391:                              ; CODE XREF: sub_1D25C+11F↑j
                 add     sp, 6
                 inc     si
 
-loc_1D3DE:                              ; CODE XREF: sub_1D25C+A7↑j
+loc_1D3DE:                              ; CODE XREF: draw_party_list_view+A7↑j
                 mov     al, party_size
                 mov     ah, 0
                 cmp     ax, si
@@ -27809,8 +27809,8 @@ loc_1D3DE:                              ; CODE XREF: sub_1D25C+A7↑j
                 jmp     loc_1D306
 ; ---------------------------------------------------------------------------
 
-loc_1D3F3:                              ; CODE XREF: sub_1D25C+189↑j
-                                        ; sub_1D25C+192↑j
+loc_1D3F3:                              ; CODE XREF: draw_party_list_view+189↑j
+                                        ; draw_party_list_view+192↑j
                 mov     ax, 0B6D0h
                 push    ax
                 call    sub_17494
@@ -27821,7 +27821,7 @@ loc_1D3F3:                              ; CODE XREF: sub_1D25C+189↑j
                 mov     sp, bp
                 pop     bp
                 retf    2
-sub_1D25C       endp
+draw_party_list_view endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -27829,7 +27829,7 @@ sub_1D25C       endp
 ; Attributes: bp-based frame
 
 sub_1D40C       proc far                ; CODE XREF: sub_1595D:loc_15A2C↑P
-                                        ; sub_1E2B5+18E↓p
+                                        ; draw_inventory_view+18E↓p
 
 var_4           = word ptr -4
 var_2           = word ptr -2
@@ -27919,7 +27919,7 @@ sub_1D40C       endp
 
 ; Attributes: bp-based frame
 
-draw_stats_panel proc far               ; CODE XREF: sub_13A67+4E↑P
+draw_stats_panel proc far               ; CODE XREF: redraw_panel_view+4E↑P
 
 var_2           = word ptr -2
 arg_0           = word ptr  6
@@ -29765,7 +29765,7 @@ sub_1DF45       endp
 ; Attributes: bp-based frame
 
 sub_1E272       proc far                ; CODE XREF: read_command_key+154↑P
-                                        ; sub_1E2B5+18A↓p ...
+                                        ; draw_inventory_view+18A↓p ...
 
 arg_0           = word ptr  6
 
@@ -29817,7 +29817,7 @@ sub_1E272       endp
 
 ; Attributes: bp-based frame
 
-sub_1E2B5       proc far                ; CODE XREF: sub_13A67+59↑P
+draw_inventory_view proc far            ; CODE XREF: redraw_panel_view+59↑P
                                         ; conv_execute_command+69B↓P ...
                 push    bp
                 mov     bp, sp
@@ -29876,7 +29876,7 @@ sub_1E2B5       proc far                ; CODE XREF: sub_13A67+59↑P
                 call    scroll_printf
                 add     sp, 6
 
-loc_1E348:                              ; CODE XREF: sub_1E2B5+56↑j
+loc_1E348:                              ; CODE XREF: draw_inventory_view+56↑j
                 mov     ax, 0C0h
                 push    ax
                 mov     ax, 20h ; ' '
@@ -29908,7 +29908,7 @@ loc_1E348:                              ; CODE XREF: sub_1E2B5+56↑j
                 jmp     loc_1E415
 ; ---------------------------------------------------------------------------
 
-loc_1E38D:                              ; CODE XREF: sub_1E2B5+D3↑j
+loc_1E38D:                              ; CODE XREF: draw_inventory_view+D3↑j
                 cmp     word_3DD03, 0
                 jle     short loc_1E3AA
                 mov     word ptr video_driver_call, 2Dh ; '-'
@@ -29920,7 +29920,7 @@ loc_1E38D:                              ; CODE XREF: sub_1E2B5+D3↑j
                 push    ax
                 call    video_driver_call
 
-loc_1E3AA:                              ; CODE XREF: sub_1E2B5+DD↑j
+loc_1E3AA:                              ; CODE XREF: draw_inventory_view+DD↑j
                 mov     word ptr video_driver_call, 2Dh ; '-'
                 mov     ax, 180h
                 push    ax
@@ -29951,7 +29951,7 @@ loc_1E3AA:                              ; CODE XREF: sub_1E2B5+DD↑j
                 push    ax
                 call    video_driver_call
 
-loc_1E3F8:                              ; CODE XREF: sub_1E2B5+12B↑j
+loc_1E3F8:                              ; CODE XREF: draw_inventory_view+12B↑j
                 cmp     word_3DD03, 0
                 jz      short loc_1E415
                 mov     word ptr video_driver_call, 2Dh ; '-'
@@ -29963,8 +29963,8 @@ loc_1E3F8:                              ; CODE XREF: sub_1E2B5+12B↑j
                 push    ax
                 call    video_driver_call
 
-loc_1E415:                              ; CODE XREF: sub_1E2B5+D5↑j
-                                        ; sub_1E2B5+148↑j
+loc_1E415:                              ; CODE XREF: draw_inventory_view+D5↑j
+                                        ; draw_inventory_view+148↑j
                 cmp     word_4BF5D, 0
                 jnz     short loc_1E42B
                 mov     bx, word_3DD03
@@ -29974,11 +29974,11 @@ loc_1E415:                              ; CODE XREF: sub_1E2B5+D5↑j
                 jmp     short loc_1E431
 ; ---------------------------------------------------------------------------
 
-loc_1E42B:                              ; CODE XREF: sub_1E2B5+165↑j
+loc_1E42B:                              ; CODE XREF: draw_inventory_view+165↑j
                 mov     ax, word_4BF5D
                 mov     word_4BF59, ax
 
-loc_1E431:                              ; CODE XREF: sub_1E2B5+174↑j
+loc_1E431:                              ; CODE XREF: draw_inventory_view+174↑j
                 mov     bx, word_3DD03
                 mov     byte ptr [bx-1907h], 0
                 push    word_4BF59
@@ -29994,7 +29994,7 @@ loc_1E431:                              ; CODE XREF: sub_1E2B5+174↑j
                 pop     si
                 pop     bp
                 retf    2
-sub_1E2B5       endp
+draw_inventory_view endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -34782,7 +34782,7 @@ loc_2087D:                              ; CODE XREF: conv_execute_command+673↑
 loc_20883:                              ; CODE XREF: conv_execute_command+669↑j
                                         ; conv_execute_command+688↑j ...
                 push    word ptr [bp+arg_0]
-                call    sub_1E2B5
+                call    draw_inventory_view
                 jmp     short loc_208EB ; jumptable 00020207 cases 162,167
 ; ---------------------------------------------------------------------------
 
@@ -39751,7 +39751,7 @@ arg_0           = word ptr  6
                 mov     al, [bx+3533h]
                 mov     ah, 0
                 push    ax
-                call    sub_1E2B5
+                call    draw_inventory_view
                 mov     word_3DD0E, 1
                 call    read_command_key
                 mov     word_3DD10, di
@@ -42629,7 +42629,7 @@ loc_24358:                              ; CODE XREF: cmd_pickpocket+11E↑j
                 mov     al, byte ptr word_48F03
                 mov     byte ptr word_4BF5D, al
                 push    di
-                call    sub_1E2B5
+                call    draw_inventory_view
                 mov     word_3DD10, 92h
                 push    ds
                 mov     ax, offset aWhichObject ; "Which object: "
@@ -43208,7 +43208,7 @@ arg_0           = word ptr  6
                 mov     al, byte_404A4
                 mov     ah, 0
                 push    ax
-                call    sub_1E2B5
+                call    draw_inventory_view
                 push    word_3E63C
                 push    ds
                 mov     ax, 149Dh
@@ -45869,7 +45869,7 @@ loc_25C17:                              ; CODE XREF: cmd_cast+1A8↑j
                 mov     ax, word_4C3FB
                 mov     word_3DD10, ax
                 inc     byte_3DB8A
-                call    sub_13A67
+                call    redraw_panel_view
                 les     bx, actor_level_ptr
                 assume es:nothing
                 mov     al, es:[bx+di]
@@ -45958,7 +45958,7 @@ loc_25CD2:                              ; CODE XREF: cmd_cast+266↑j
                 mov     ax, word_4C3FB
                 mov     word_3DD10, ax
                 inc     byte_3DB8A
-                call    sub_13A67
+                call    redraw_panel_view
 
 loc_25CE7:                              ; CODE XREF: cmd_cast+31↑j
                                         ; cmd_cast+6D↑j ...
@@ -62833,7 +62833,7 @@ loc_2DB7F:                              ; CODE XREF: cmd_attack+DB↑j
                 call    near ptr attack_with_weapon
                 cmp     word_3DD0E, 1
                 jnz     short loc_2DB9C
-                call    sub_13A67
+                call    redraw_panel_view
                 call    read_command_key
                 mov     si, ax
                 cmp     si, 8Eh
@@ -67000,7 +67000,7 @@ read_number     endp
 
 ; Attributes: bp-based frame
 
-show_person     proc far                ; CODE XREF: sub_13A67+6B↑P
+show_person     proc far                ; CODE XREF: redraw_panel_view+6B↑P
                                         ; conv_execute_command+6AF↑P ...
 
 var_12          = word ptr -12h
@@ -88216,7 +88216,7 @@ load_conversation endp
 
 ; Attributes: bp-based frame
 
-sub_3973F       proc far                ; CODE XREF: sub_1E2B5+9B↑P
+sub_3973F       proc far                ; CODE XREF: draw_inventory_view+9B↑P
                                         ; show_person+220↑P ...
 
 arg_0           = word ptr  6
@@ -96489,7 +96489,7 @@ word_3DCFF      dw 1                    ; DATA XREF: sub_16399+8↑r
 word_3DD01      dw 1                    ; DATA XREF: sub_16399:loc_16471↑r
                                         ; read_text_line+D↑w ...
 word_3DD03      dw 0                    ; DATA XREF: advance_time+1DC↑r
-                                        ; sub_13A67+12↑w ...
+                                        ; redraw_panel_view+12↑w ...
 byte_3DD05      db 0                    ; DATA XREF: command_loop+585↑w
                                         ; sub_16399:loc_166A5↑r ...
 word_3DD06      dw 0                    ; DATA XREF: command_loop+590↑w
@@ -97166,7 +97166,7 @@ aErrorTooManyOb db 'Error-too many objects in region!',0Ah,0
                 db  67h ; g
                 db    0
                 db    0
-byte_3E01C      db 0                    ; DATA XREF: sub_13A67:loc_13AA4↑r
+byte_3E01C      db 0                    ; DATA XREF: redraw_panel_view:loc_13AA4↑r
                                         ; sub_1585F+22↑r ...
                 align 2
 byte_3E01E      db 0                    ; DATA XREF: sub_1595D+160↑r
@@ -97318,8 +97318,8 @@ byte_3E01E      db 0                    ; DATA XREF: sub_1595D+160↑r
                 db  4Ch ; L
                 db  54h ; T
                 db    0
-a3d             db '%3d',0Ah,0          ; DATA XREF: sub_1D25C+140↑o
-aS_3            db '%s',0Ah,0           ; DATA XREF: sub_1D25C+175↑o
+a3d             db '%3d',0Ah,0          ; DATA XREF: draw_party_list_view+140↑o
+aS_3            db '%s',0Ah,0           ; DATA XREF: draw_party_list_view+175↑o
                                         ; draw_stats_panel+81↑o ...
                 db  25h ; %
                 db  73h ; s
@@ -102641,8 +102641,8 @@ word_40110      dw 0                    ; DATA XREF: end_combat+10F↑r
 word_40298      dw 1                    ; DATA XREF: redraw_screen:loc_12C28↑r
                                         ; redraw_screen+2C5↑w ...
 word_4029A      dw 0Ch                  ; DATA XREF: scroll_print_wrapped+236↑r
-                                        ; sub_1D25C+12B↑r ...
-word_4029C      dw 0Ah                  ; DATA XREF: sub_1D25C+115↑r
+                                        ; draw_party_list_view+12B↑r ...
+word_4029C      dw 0Ah                  ; DATA XREF: draw_party_list_view+115↑r
                                         ; draw_stats_panel+17A↑r ...
 word_4029E      dw 9                    ; DATA XREF: sub_15CAD+63↑r
                                         ; sub_397A4+48↑r
@@ -103281,8 +103281,8 @@ word_404F8      dw 0                    ; DATA XREF: scroll_print_wrapped+1E↑r
                 db    0
 byte_40512      db 1                    ; DATA XREF: _main:loc_11F75↑r
                                         ; command_loop:loc_13E90↑r ...
-byte_40513      db 0FFh                 ; DATA XREF: sub_13A67+7↑r
-                                        ; sub_13A67+E↑r ...
+byte_40513      db 0FFh                 ; DATA XREF: redraw_panel_view+7↑r
+                                        ; redraw_panel_view+E↑r ...
 byte_40514      db 0                    ; DATA XREF: enter_party_mode+9↑r
                                         ; enter_party_mode:loc_13B7F↑r ...
 byte_40515      db 0FFh                 ; DATA XREF: load_world_data+3F6↑r
