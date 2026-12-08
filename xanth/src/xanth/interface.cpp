@@ -583,7 +583,8 @@ void Interface::diskMenu() {
 		start();
 		break;
 	case 6:
-		_quit = true;
+		if (_game.DialogBtn_show(0, 0, 0) == 1)     // (cmdQuit: "Quit?" with Yes and No)
+			_quit = true;
 		break;
 	default:
 		break;
