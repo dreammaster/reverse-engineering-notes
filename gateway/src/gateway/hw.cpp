@@ -10,7 +10,7 @@
 #include <string>
 #include <vector>
 
-#include "gateway/cpu86.h"
+#include "gateway/cpu86_ops.h"
 #include <time.h>
 #include "gateway/rt.h"
 #include "gateway/sound.h"
@@ -254,6 +254,8 @@ uint8_t hwIn(uint16_t port) {
 }
 
 void hwOut(uint16_t port, uint8_t val) {
+	if (g_hashOn)
+		hashMix(0xF0000 + port, val);
 	if (soundOut(port, val))
 		return;
 	switch (port) {

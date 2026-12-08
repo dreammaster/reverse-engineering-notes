@@ -1,4 +1,4 @@
-#include "gateway/cpu86.h"
+#include "gateway/cpu86_ops.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -6,139 +6,25 @@
 
 #include "gateway/rt.h"
 
+#include <map>
+
 namespace GW {
 
 Cpu g_cpu;
 
-namespace {
+static uint8_t *g_cov = 0;          // GW_EMUCOV: instruction addresses executed (1) and entry points called (2)
 
-Cpu &c = g_cpu;
+bool g_hashOn = getenv("GW_EMUHASH") != 0;
+uint64_t g_hashVal = 0xCBF29CE484222325ULL;
+static FILE *g_hashFile = 0;
+FILE *g_wlog = getenv("GW_EMUWLOG") ? fopen(getenv("GW_EMUWLOG"), "w") : 0;
 
-uint16_t *const kRegs[8] = {&c.ax, &c.cx, &c.dx, &c.bx, &c.sp, &c.bp, &c.si, &c.di};
-uint16_t *const kSegs[4] = {&c.es, &c.cs, &c.ss, &c.ds};
-
-inline uint32_t lin(uint16_t seg, uint16_t off) { return (((uint32_t)seg << 4) + off) & 0xFFFFF; }
-
-inline uint8_t rb(uint16_t seg, uint16_t off) {
-	if (hwIsVideoSegment(seg))
-		return hwVideoRead(seg, off);
-	return g_mem[lin(seg, off)];
-}
-inline void wb(uint16_t seg, uint16_t off, uint8_t v) {
-	if (hwIsVideoSegment(seg)) {
-		hwVideoWrite(seg, off, v);
-		return;
-	}
-	g_mem[lin(seg, off)] = v;
-}
-inline uint16_t rw(uint16_t seg, uint16_t off) { return (uint16_t)(rb(seg, off) | (rb(seg, (uint16_t)(off + 1)) << 8)); }
-inline void ww(uint16_t seg, uint16_t off, uint16_t v) {
-	wb(seg, off, (uint8_t)v);
-	wb(seg, (uint16_t)(off + 1), (uint8_t)(v >> 8));
-}
-
-inline void push(uint16_t v) {
-	c.sp = (uint16_t)(c.sp - 2);
-	ww(c.ss, c.sp, v);
-}
-inline uint16_t pop() {
-	uint16_t v = rw(c.ss, c.sp);
-	c.sp = (uint16_t)(c.sp + 2);
-	return v;
-}
-
-inline uint8_t fetch8() { return rb(c.cs, c.ip++); }
-inline uint16_t fetch16() {
-	uint16_t v = rw(c.cs, c.ip);
-	c.ip = (uint16_t)(c.ip + 2);
-	return v;
-}
-
-/* ---------------------------------------------------------------- flags */
-inline bool parity(uint8_t v) {
-	v ^= v >> 4;
-	v ^= v >> 2;
-	v ^= v >> 1;
-	return !(v & 1);
-}
-inline void setSZP(uint32_t r, int bits) {
-	uint32_t mask = bits == 8 ? 0xFF : 0xFFFF;
-	r &= mask;
-	c.zf = r == 0;
-	c.sf = (r >> (bits - 1)) & 1;
-	c.pf = parity((uint8_t)r);
-}
-
-uint32_t doAdd(uint32_t a, uint32_t b, uint32_t carry, int bits) {
-	uint32_t mask = bits == 8 ? 0xFF : 0xFFFF, sign = bits == 8 ? 0x80 : 0x8000;
-	uint32_t r = a + b + carry;
-	c.cf = r > mask;
-	c.af = ((a ^ b ^ r) & 0x10) != 0;
-	c.of = (~(a ^ b) & (a ^ r) & sign) != 0;
-	setSZP(r, bits);
-	return r & mask;
-}
-uint32_t doSub(uint32_t a, uint32_t b, uint32_t borrow, int bits) {
-	uint32_t mask = bits == 8 ? 0xFF : 0xFFFF, sign = bits == 8 ? 0x80 : 0x8000;
-	uint32_t r = a - b - borrow;
-	c.cf = (uint64_t)a < (uint64_t)b + borrow;
-	c.af = ((a ^ b ^ r) & 0x10) != 0;
-	c.of = ((a ^ b) & (a ^ r) & sign) != 0;
-	setSZP(r, bits);
-	return r & mask;
-}
-uint32_t doLogic(uint32_t r, int bits) {
-	uint32_t mask = bits == 8 ? 0xFF : 0xFFFF;
-	r &= mask;
-	c.cf = c.of = false;
-	c.af = false;
-	setSZP(r, bits);
-	return r;
-}
-
-uint32_t alu(int op, uint32_t a, uint32_t b, int bits) {
-	switch (op) {
-	case 0: return doAdd(a, b, 0, bits);
-	case 1: return doLogic(a | b, bits);
-	case 2: return doAdd(a, b, c.cf ? 1 : 0, bits);
-	case 3: return doSub(a, b, c.cf ? 1 : 0, bits);
-	case 4: return doLogic(a & b, bits);
-	case 5: return doSub(a, b, 0, bits);
-	case 6: return doLogic(a ^ b, bits);
-	default: doSub(a, b, 0, bits); return a;       // cmp
-	}
-}
-
-uint16_t packFlags() {
-	return (uint16_t)(0xF002 | (c.cf ? 1 : 0) | (c.pf ? 4 : 0) | (c.af ? 0x10 : 0) | (c.zf ? 0x40 : 0) | (c.sf ? 0x80 : 0) | (c.tf ? 0x100 : 0) | (c.ifl ? 0x200 : 0) |
-	                  (c.df ? 0x400 : 0) | (c.of ? 0x800 : 0));
-}
-void unpackFlags(uint16_t f) {
-	c.cf = f & 1;
-	c.pf = f & 4;
-	c.af = f & 0x10;
-	c.zf = f & 0x40;
-	c.sf = f & 0x80;
-	c.tf = f & 0x100;
-	c.ifl = f & 0x200;
-	c.df = f & 0x400;
-	c.of = f & 0x800;
-}
-
-bool cond(int cc) {
-	bool r;
-	switch (cc >> 1) {
-	case 0: r = c.of; break;
-	case 1: r = c.cf; break;
-	case 2: r = c.zf; break;
-	case 3: r = c.cf || c.zf; break;
-	case 4: r = c.sf; break;
-	case 5: r = c.pf; break;
-	case 6: r = c.sf != c.of; break;
-	default: r = c.zf || (c.sf != c.of); break;
-	}
-	return (cc & 1) ? !r : r;
-}
+int g_segOverride = -1;
+bool g_siIsStack = false;
+uint16_t g_stackSi = 0;
+bool g_halt = false;
+unsigned long g_steps = 0;
+int g_fault = 0;
 
 /* ---------------------------------------------------------------- operands */
 struct Operand {
@@ -146,8 +32,6 @@ struct Operand {
 	int idx;
 	uint16_t seg, off;
 };
-
-int g_segOverride = -1;       // 0 es, 1 cs, 2 ss, 3 ds
 
 Operand decodeModRM(uint8_t modrm) {
 	Operand o;
@@ -186,19 +70,6 @@ Operand decodeModRM(uint8_t modrm) {
 	return o;
 }
 
-inline uint8_t &reg8(int i) {
-	static uint8_t dummy;
-	(void)dummy;
-	uint16_t *r = kRegs[i & 3];
-	return i < 4 ? *reinterpret_cast<uint8_t *>(r) : *(reinterpret_cast<uint8_t *>(r) + 1);       // little endian host
-}
-inline uint32_t getReg(int i, int bits) { return bits == 8 ? reg8(i) : *kRegs[i]; }
-inline void setReg(int i, int bits, uint32_t v) {
-	if (bits == 8)
-		reg8(i) = (uint8_t)v;
-	else
-		*kRegs[i] = (uint16_t)v;
-}
 inline uint32_t getOp(const Operand &o, int bits) {
 	if (o.reg)
 		return getReg(o.idx, bits);
@@ -215,91 +86,8 @@ inline void setOp(const Operand &o, int bits, uint32_t v) {
 		ww(o.seg, o.off, (uint16_t)v);
 }
 
-uint32_t shiftOp(int op, uint32_t v, int count, int bits) {
-	uint32_t mask = bits == 8 ? 0xFF : 0xFFFF, sign = bits == 8 ? 0x80 : 0x8000;
-	count &= 31;
-	if (count == 0)
-		return v;
-	v &= mask;
-	switch (op) {
-	case 0: {      // rol
-		int n = count % bits;
-		uint32_t r = n ? ((v << n) | (v >> (bits - n))) & mask : v;
-		c.cf = r & 1;
-		if (count == 1)
-			c.of = ((r & sign) != 0) != c.cf;
-		return r;
-	}
-	case 1: {      // ror
-		int n = count % bits;
-		uint32_t r = n ? ((v >> n) | (v << (bits - n))) & mask : v;
-		c.cf = (r & sign) != 0;
-		if (count == 1)
-			c.of = ((r ^ (r << 1)) & sign) != 0;
-		return r;
-	}
-	case 2: {      // rcl
-		uint32_t r = v;
-		for (int i = 0; i < count; i++) {
-			bool out = (r & sign) != 0;
-			r = ((r << 1) | (c.cf ? 1 : 0)) & mask;
-			c.cf = out;
-		}
-		if (count == 1)
-			c.of = ((r & sign) != 0) != c.cf;
-		return r;
-	}
-	case 3: {      // rcr
-		uint32_t r = v;
-		if (count == 1)
-			c.of = ((v & sign) != 0) != c.cf;
-		for (int i = 0; i < count; i++) {
-			bool out = r & 1;
-			r = (r >> 1) | (c.cf ? sign : 0);
-			c.cf = out;
-		}
-		return r & mask;
-	}
-	case 4:
-	case 6: {      // shl
-		uint32_t r = count >= bits + 1 ? 0 : (v << count);
-		c.cf = count > bits ? false : ((v << (count - 1)) & sign) != 0;
-		r &= mask;
-		if (count == 1)
-			c.of = ((r & sign) != 0) != c.cf;
-		c.af = false;
-		setSZP(r, bits);
-		return r;
-	}
-	case 5: {      // shr
-		uint32_t r = count >= bits ? 0 : v >> count;
-		c.cf = count > bits ? false : ((v >> (count - 1)) & 1) != 0;
-		if (count == 1)
-			c.of = (v & sign) != 0;
-		c.af = false;
-		setSZP(r, bits);
-		return r;
-	}
-	default: {     // sar
-		int32_t sv = bits == 8 ? (int8_t)v : (int16_t)v;
-		int n = count >= bits ? bits - 1 : count;
-		int32_t r = sv >> n;
-		c.cf = count >= bits ? (sv < 0) : (((sv >> (count - 1)) & 1) != 0);
-		if (count == 1)
-			c.of = false;
-		c.af = false;
-		setSZP((uint32_t)r, bits);
-		return (uint32_t)r & mask;
-	}
-	}
-}
 
 /* ---------------------------------------------------------------- calls */
-bool g_siIsStack = false;          // the last `lea si, [bp+x]` (cleared by the next string operation)
-uint16_t g_stackSi = 0;
-bool g_halt = false;
-unsigned long g_steps = 0;
-int g_fault = 0;
 
 void fault(const char *what, uint8_t op) {
 	fprintf(stderr, "[emu] %s: opcode %02X at %04X:%04X (linear %05X)\n", what, op, c.cs, (uint16_t)(c.ip - 1), lin(c.cs, (uint16_t)(c.ip - 1)));
@@ -344,20 +132,115 @@ bool tryBridge(uint32_t target, bool farCall, uint16_t retIp, bool csPushed = fa
 	return true;
 }
 
+void step();
+
+/** the C++ translation of the routine at a linear address (emu_trans.cpp, generated by reversing/asm2cpp.py), 0 when it is interpreted (GW_NOTRANS=1: always) */
+TransFn transLookup(uint32_t ea, uint16_t cs) {
+	static std::map<uint32_t, const TransEntry *> index;
+	static bool disabled = getenv("GW_NOTRANS") != 0;
+	if (disabled)
+		return 0;
+	if (index.empty())
+		for (const TransEntry *e = kTransTable; e->fn; e++)
+			index[e->ea] = e;
+	std::map<uint32_t, const TransEntry *>::const_iterator it = index.find(ea);
+	return it == index.end() ? 0 : it->second->fn;
+}
+
+/** interprets from c.cs:c.ip until the routine whose return address is at spLimit returns */
+void interpLoop(uint16_t spLimit) {
+	while (!g_halt) {
+		uint16_t spBefore = c.sp;
+		uint8_t op0 = g_mem[lin(c.cs, c.ip)];
+		if (g_cov)
+			g_cov[lin(c.cs, c.ip)] |= 1;
+		step();
+		if ((op0 == 0xC3 || op0 == 0xCB || op0 == 0xC2 || op0 == 0xCA) && c.sp > spLimit && spBefore <= spLimit)
+			break;
+		if (++g_steps > 2000000000UL) {
+			fprintf(stderr, "[emu] step limit%c", 10);
+			break;
+		}
+	}
+}
+
+/** runs the routine at seg:off whose return address has just been pushed (c.sp points at it) */
+void runTarget(uint16_t seg, uint16_t off) {
+	if (TransFn f = transLookup(lin(seg, off), seg)) {
+		c.cs = seg;
+		f((uint16_t)c.sp);
+		return;
+	}
+	c.cs = seg;
+	c.ip = off;
+	interpLoop((uint16_t)c.sp);
+}
+
+void callNear(uint16_t target, uint16_t retIp, bool csPushed) {
+	uint32_t t = lin(c.cs, target);
+	if (g_cov)
+		g_cov[t] |= 2;
+	if (tryBridge(t, false, retIp, csPushed))
+		return;
+	push(retIp);
+	uint16_t cs0 = c.cs;
+	runTarget(c.cs, target);
+	if (c.ip != retIp || c.cs != cs0)
+		fprintf(stderr, "[emu] the routine at %04X:%04X returned to %04X:%04X, not to %04X:%04X%c", cs0, target, c.cs, c.ip, cs0, retIp, 10);
+}
+void callFar(uint16_t seg, uint16_t off, uint16_t retIp) {
+	uint32_t t = lin(seg, off);
+	if (g_cov)
+		g_cov[t] |= 2;
+	if (tryBridge(t, true, retIp))
+		return;
+	push(c.cs);
+	push(retIp);
+	uint16_t cs0 = c.cs;
+	runTarget(seg, off);
+	if (c.ip != retIp || c.cs != cs0)
+		fprintf(stderr, "[emu] the routine at %04X:%04X returned to %04X:%04X, not to %04X:%04X%c", seg, off, c.cs, c.ip, cs0, retIp, 10);
+}
+void jumpTo(uint16_t seg, uint16_t off, uint16_t spLimit) {
+	if (g_cov)
+		g_cov[lin(seg, off)] |= 2;
+	if (TransFn f = transLookup(lin(seg, off), seg)) {
+		c.cs = seg;
+		f(spLimit);
+		return;
+	}
+	c.cs = seg;
+	c.ip = off;
+	interpLoop(spLimit);
+}
+
 void doCallNear(uint16_t target, bool direct = false) {
 	uint32_t t = lin(c.cs, target);
+	if (g_cov)
+		g_cov[t] |= 2;
 	bool csPushed = direct && g_mem[lin(c.cs, (uint16_t)(c.ip - 4))] == 0x0E;          // push cs before an `E8 rel16`
 	if (tryBridge(t, false, c.ip, csPushed))
 		return;
 	push(c.ip);
+	if (TransFn f = transLookup(t, c.cs)) {
+		f((uint16_t)c.sp);
+		return;
+	}
 	c.ip = target;
 }
 void doCallFar(uint16_t seg, uint16_t off) {
 	uint32_t t = lin(seg, off);
+	if (g_cov)
+		g_cov[t] |= 2;
 	if (tryBridge(t, true, c.ip))
 		return;
 	push(c.cs);
 	push(c.ip);
+	if (TransFn f = transLookup(t, seg)) {
+		c.cs = seg;
+		f((uint16_t)c.sp);
+		return;
+	}
 	c.cs = seg;
 	c.ip = off;
 }
@@ -903,8 +786,8 @@ void step() {
 		}
 		case 2: doCallNear((uint16_t)getOp(o, 16)); return;
 		case 3: { uint16_t off = rw(o.seg, o.off), seg = rw(o.seg, (uint16_t)(o.off + 2)); doCallFar(seg, off); return; }
-		case 4: c.ip = (uint16_t)getOp(o, 16); return;
-		case 5: { uint16_t off = rw(o.seg, o.off), seg = rw(o.seg, (uint16_t)(o.off + 2)); c.cs = seg; c.ip = off; return; }
+		case 4: c.ip = (uint16_t)getOp(o, 16); if (g_cov) g_cov[lin(c.cs, c.ip)] |= 4; return;
+		case 5: { uint16_t off = rw(o.seg, o.off), seg = rw(o.seg, (uint16_t)(o.off + 2)); c.cs = seg; c.ip = off; if (g_cov) g_cov[lin(c.cs, c.ip)] |= 2; return; }
 		case 6: push((uint16_t)getOp(o, 16)); return;
 		default: fault("bad FF group", op); return;
 		}
@@ -915,20 +798,41 @@ void step() {
 	}
 }
 
-} // namespace
-
+/** GW_EMUCOV=<file>: the linear address of every instruction the interpreter executed, appended to <file> at exit (to measure what is left to convert to C++) */
+static struct CovInit {
+	CovInit() {
+		if (getenv("GW_EMUCOV"))
+			g_cov = (uint8_t *)calloc(0x100000, 1);
+	}
+	~CovInit() {
+		if (!g_cov)
+			return;
+		FILE *f = fopen(getenv("GW_EMUCOV"), "a");
+		if (f) {
+			for (uint32_t i = 0; i < 0x100000; i++)
+				if (g_cov[i])
+					fprintf(f, "%c%05X%c", (g_cov[i] & 2) ? 69 : ((g_cov[i] & 4) ? 74 : 73), i, 10);
+			fclose(f);
+		}
+	}
+} g_covInit;
 static unsigned long g_traceLeft = getenv("GW_EMUTRACE") ? strtoul(getenv("GW_EMUTRACE"), 0, 10) : 0;
 
 intptr_t emuCall(uint16_t entryCs, uint16_t entryIp, bool farCall, bool dwordRet, const intptr_t *args, int nargs) {
 	Cpu saved = c;
 	uint32_t savedSp = g_sp;
 	const uint32_t entry = lin(entryCs, entryIp);
+	if (g_cov)
+		g_cov[entry] |= 2;
 	c.ss = (uint16_t)SEG_SS;
 	c.sp = (uint16_t)g_sp;
 	c.ds = (uint16_t)kDataSeg;
 	c.df = false;
+	const bool hashing = g_hashOn;
+	g_hashOn = false;          // (for the traces: the arguments beyond the real ones are uninitialised locals of the generated code and differ from run to run)
 	for (int i = nargs - 1; i >= 0; i--)
 		push((uint16_t)args[i]);
+	g_hashOn = hashing;
 	uint16_t base = c.sp;
 	c.cs = entryCs;
 	c.ip = entryIp;
@@ -941,7 +845,10 @@ intptr_t emuCall(uint16_t entryCs, uint16_t entryIp, bool farCall, bool dwordRet
 	g_fault = 0;
 	g_sp = c.sp;
 	unsigned long callSteps = 0;
-	while (!g_halt) {
+	TransFn translated = transLookup(entry, entryCs);
+	if (translated)
+		translated((uint16_t)c.sp);
+	while (!translated && !g_halt) {
 		if (g_traceLeft) {
 			g_traceLeft--;
 			fprintf(stderr, "[emu] %04X:%04X ax=%04X bx=%04X cx=%04X dx=%04X si=%04X di=%04X bp=%04X sp=%04X ds=%04X es=%04X op=%02X\n", c.cs, c.ip, c.ax, c.bx, c.cx, c.dx, c.si, c.di,
@@ -949,6 +856,8 @@ intptr_t emuCall(uint16_t entryCs, uint16_t entryIp, bool farCall, bool dwordRet
 		}
 		uint16_t spBefore = c.sp;
 		uint8_t op0 = g_mem[lin(c.cs, c.ip)];
+		if (g_cov)
+			g_cov[lin(c.cs, c.ip)] |= 1;
 		step();
 		if ((op0 == 0xC3 || op0 == 0xCB || op0 == 0xC2 || op0 == 0xCA) && c.sp >= base && spBefore < base)
 			break;
@@ -962,6 +871,13 @@ intptr_t emuCall(uint16_t entryCs, uint16_t entryIp, bool farCall, bool dwordRet
 		}
 	}
 	intptr_t result = dwordRet ? (intptr_t)(((uint32_t)c.dx << 16) | c.ax) : (intptr_t)c.ax;
+	if (g_hashOn) {
+		if (!g_hashFile)
+			g_hashFile = fopen(getenv("GW_EMUHASH"), "w");
+		fprintf(g_hashFile, "%05X ax=%04X bx=%04X cx=%04X dx=%04X si=%04X di=%04X bp=%04X sp=%04X ds=%04X es=%04X f=%d%d%d%d%d%d%d h=%08X%08X%c", entry, c.ax, c.bx, c.cx, c.dx, c.si, c.di, c.bp, c.sp, c.ds, c.es, c.cf, c.pf, c.af, c.zf, c.sf, c.df, c.of,
+		        (uint32_t)(g_hashVal >> 32), (uint32_t)g_hashVal, 10);
+		fflush(g_hashFile);
+	}
 	static const bool stepDbg = getenv("GW_EMUNAMES") != 0;
 	if (stepDbg)
 		fprintf(stderr, "[emu] %05X ran %lu instructions%c", entry, callSteps, 10);

@@ -10,6 +10,19 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 SRC="$HERE/.."
 mkdir -p "$OUT"
 python "$SRC/../reversing/gen_cpp.py" "$OUT" "$@"
+if [ -z "$GW_DEFS" ]; then
+	# the interpreted routines of the original (graphics library, picture decoder, sound driver) as C++: asm2cpp.py translates them from the loaded image
+	GAMEDIR="$SRC/../game"; IDA="$SRC/../ida_scripts"
+	g++ -std=c++11 -O1 -w -I"$SRC" -I"$SRC/gateway" -I"$SRC/../../xanth/src" "$SRC/tools/gw_extract.cpp" "$SRC/gateway/image.cpp" -o "$OUT/gw_extract.exe"
+	mkdir -p "$OUT/extract"
+	GW_IMAGEOUT="$OUT/image.bin" "$OUT/gw_extract.exe" "$GAMEDIR/gatemain_decoded.exe" "$IDA/segments.tsv" "$OUT/extract" > /dev/null
+	python "$SRC/../reversing/asm2cpp.py" --image "$OUT/image.bin" --segments "$IDA/segments.tsv" --entries "$SRC/../reversing/emu_entries.txt" --names "$OUT/emutable.inc" --out "$OUT/emu_trans.cpp"
+	g++ -std=c++11 -O1 -w -fno-rtti -I"$SRC" -I"$SRC/gateway" -I"$OUT" -c "$OUT/emu_trans.cpp" -o "$OUT/emu_trans.o" &
+else
+	# Gateway II: no translation yet (the interpreter runs its routines); an empty table
+	printf '#include "gateway/cpu86_ops.h"%cnamespace GW { const TransEntry kTransTable[] = {{0, 0, 0}}; }%c' 10 10 > "$OUT/emu_trans.cpp"
+	g++ -std=c++11 -O1 -w -fno-rtti -I"$SRC" -I"$SRC/gateway" -I"$OUT" -c "$OUT/emu_trans.cpp" -o "$OUT/emu_trans.o" &
+fi
 INC="-I$OUT -I$SRC -I$SRC/gateway -I$SRC/../../xanth/src"
 CXX="g++ -std=c++11 -O0 -w -fexceptions -fno-rtti $GW_DEFS $INC"
 if [ ! -f "$OUT/functions.o" ] || [ "$OUT/functions.cpp" -nt "$OUT/functions.o" ] || [ "$SRC/gateway/rt.h" -nt "$OUT/functions.o" ]; then $CXX -c "$OUT/functions.cpp" -o "$OUT/functions.o" & fi

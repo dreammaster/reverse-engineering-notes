@@ -186,3 +186,27 @@ Test that the files suffice: `GW_DATAONLY=<folder>,<segments.tsv>` makes gw_run 
 `emuTable` functions and the forced ranges: the graphics library, the picture decoder) with 0xCC before running. The first Gateway walkthrough walk (63 commands) and the whole
 gfx4 screenshot walk (302 screens) are identical with 94 code segments wiped. What still reads code bytes is the interpreter: the graphics library, the picture decoder, the
 sound drivers; they have to become C++ before ScummVM (the data of these routines, e.g. the palette and pattern tables inside them, then moves into the data files too).
+
+## The interpreter is replaced by C++ (2026-12-08)
+
+The hand written assembly of the original (the graphics library 0x2A4E0..0x2D100, the picture decoder, the EGA/VGA initialisation, the save/restore dialog, the CommNet
+screen and the AdLib driver) no longer runs in the 8086 interpreter of `cpu86.cpp`. `reversing/asm2cpp.py` decodes the same machine code (from the loaded image,
+`GW_IMAGEOUT=<file> gw_extract ...`) and writes `emu_trans.cpp`: one C++ function per routine, every instruction executed with the interpreter's own helpers
+(`src/gateway/cpu86_ops.h`: registers, flags, memory access, string instructions, shifts, mul/div), so the effect is the same instruction for instruction. Calls go through
+`callNear`/`callFar` (bridge to generated and host functions, else the translated routine; the interpreter remains as a fallback for code that was not translated),
+the stack is the emulated one (routines that share frames with callees or tail jump with a live frame work unchanged), `ret` pops the return address and returns from the
+C++ function. `reversing/emu_entries.txt` lists the entry points (the routines of the emulation table in the interpreted ranges plus the entries found by running with
+`GW_EMUCOV=<file>`, which records every instruction and call target the interpreter executes). `src/tools/build_gen.sh` runs the whole chain; the generated file is not
+committed (like functions.cpp). `GW_NOTRANS=1` runs everything in the interpreter again.
+
+Check that the translation computes what the interpreter computes (`GW_EMUHASH=<file>` writes one line per call of an interpreted routine with registers, flags and a hash of
+every memory and port write of the routines - the stack is left out, it holds uninitialised words of the generated code's unused arguments):
+* gfx4 screenshot walk (302 screens): the traces of both modes are identical (20404 calls), all 302 screenshots are byte identical, the translated run executes no
+  interpreted instruction at all (`GW_EMUCOV` shows no `I` line).
+* World 4 walk (p7) with the AdLib emulation on: 110881 calls, the traces, the rendered WAV file and the transcript are identical, again without any interpreted instruction.
+Not covered by these runs: routines that nothing called (other video modes of the graphics library - CGA, Hercules, EGA variants, reachable only through the mode tables -,
+the PC speaker / Sound Blaster paths). They stay interpreted until entries for them are added (run with the mode forced, `GW_FORCEVIDEO`, and add the `E` lines).
+
+What is left before ScummVM: the output is a register level transliteration, correct but not readable. Each routine can now be rewritten as proper C++ one at a time
+(e.g. the picture decoder helpers, `Surface_draw` and the fills) with the translated routine as the oracle: run both on the same state and compare with the traces above.
+The data that these routines carry in the code segments (palette and pattern tables) is read through the same memory and goes into the data files with them.

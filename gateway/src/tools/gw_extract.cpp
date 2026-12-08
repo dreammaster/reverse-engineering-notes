@@ -57,6 +57,13 @@ int main(int argc, char **argv) {
 		fprintf(stderr, "cannot load the image\n");
 		return 1;
 	}
+	if (getenv("GW_IMAGEOUT")) {          // the loaded image as one file (input of the assembly to C++ translator reversing/asm2cpp.py)
+		FILE *o = fopen(getenv("GW_IMAGEOUT"), "wb");
+		if (o) {
+			fwrite(GW::g_mem, 1, 0xD6000, o);
+			fclose(o);
+		}
+	}
 	std::vector<Seg> segs;
 	f = fopen(argv[2], "r");
 	if (!f) {
