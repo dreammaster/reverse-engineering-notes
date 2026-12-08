@@ -523,6 +523,68 @@ int main() {
 		CHECK(text.find("Close the drawbridge.") != std::string::npos);
 	}
 
+	// a raised drawbridge (6, 7, 7, 8) is lowered over the squares down to the water's edge, which gets the landing (frames 0, 1, 2)
+	{
+		World wd;
+		wd.load("u6/game");
+		Game gd(wd);
+		auto edgeTile = [&](int tx, int ty) {
+			int t = wd.map.tile(0, tx, ty);
+			return t == 16 || t == 28 || t == 32 || t == 44 || t == 214;
+		};
+		int fx = -1, fy = -1, rows = 0;
+		for (int sy = 20; sy < 1000 && fx < 0; ++sy)
+			for (int sx = 20; sx < 1000 && fx < 0; ++sx) {
+				if (edgeTile(sx + 1, sy + 1))
+					continue;
+				int r = 1;
+				while (r < 5 && !edgeTile(sx + 1, sy + 1 + r))
+					++r;
+				if (r < 2 || r > 4 || !edgeTile(sx + 1, sy + 1 + r))
+					continue;
+				bool clear = true;
+				for (int dy = -1; dy <= r + 2 && clear; ++dy)
+					for (int dx = -1; dx <= 6 && clear; ++dx) {
+						std::vector<int> there;
+						wd.objectsAt(sx + dx, sy + dy, 0, there);
+						clear = there.empty();
+					}
+				if (clear) {
+					fx = sx;
+					fy = sy;
+					rows = r;
+				}
+			}
+		CHECK(fx >= 0);
+		if (fx >= 0) {
+			int f[4] = {6, 7, 7, 8};
+			for (int col = 0; col < 4; ++col) {
+				int p = put(wd, 0x10D, f[col], fx + col, fy, 0);
+				if (col == 0)
+					wd.objects[p].quality = 77;
+			}
+			int cx = gd.x + 1, cy = gd.y;
+			wd.moveObject(wd.actorObject(1), gd.x, gd.y, 0);
+			int crank = put(wd, 0x120, 0, cx, cy, 0);
+			wd.objects[crank].quality = 77;
+			gd.handleKey('u');
+			gd.handleKey(KEY_RIGHT);
+			int landing[3] = {0, 0, 0}, f3 = 0, f4 = 0, f5 = 0;
+			for (const World::Obj &o : wd.objects)
+				if (!o.deleted && o.type == 0x10D && o.x >= fx && o.x <= fx + 6) {
+					if (o.y == fy + 1 + rows && o.frame < 3)
+						++landing[o.frame];
+					else {
+						f3 += o.frame == 3;
+						f4 += o.frame == 4;
+						f5 += o.frame == 5;
+					}
+				}
+			CHECK(f3 == rows && f4 == rows && f5 == rows); // rows of 3, 4, 5 (the count of the pieces is 5: one 4 each)
+			CHECK(landing[0] == 1 && landing[1] == 1 && landing[2] == 1);
+		}
+	}
+
 	// the area spells of sub_23AD5 answer "Success" (guards the spell cases of spellSpecial, which once were lost in an edit)
 	{
 		static const char *const spells[] = {"asl", "vq", "qc", "axc"};

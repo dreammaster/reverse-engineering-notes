@@ -1701,7 +1701,7 @@ void Game::actorStatusDecay(int only) {
 // operate_drawbridge (339CD) with sub_335D7: the bridge pieces (type 0x10D) that have the crank's quality are looked for; the first one's frame says what is done. Frame 3 (the
 // flat bridge: rows of 3, 4 ... 4, 5 below the moat's edge) is raised into one row above of 6, 7 ... 7, 8 and the rest of its rows are taken away ("Close the drawbridge.";
 // "Can't close" if somebody stands on it); frame 6 is lowered again over the squares whose terrain is not one of 16, 28, 32, 44, 214 ("Open the drawbridge."; "Can't open" if
-// something stands there). APPROX(68): the displacement of whoever stands on the last square after lowering (`sub_1B26F`) and the animation/sound calls are not done
+// something stands there); the landing at the edge of the water is laid too. APPROX(68): the animation/sound calls are not done
 void Game::operateDrawbridge(int crank) {
 	int quality = _world.objects[crank].quality;
 	auto findAt = [&](int px, int py) {
@@ -1803,11 +1803,33 @@ void Game::operateDrawbridge(int crank) {
 				gone.push_back(findAt(col, y0));
 			for (int g : gone)
 				_world.deleteObject(g);
-			for (int row = y0 + 1; !edge(x0 + 1, row) && row < y0 + 64; ++row) {
+			int row = y0 + 1;
+			for (; !edge(x0 + 1, row) && row < y0 + 64; ++row) {
 				_world.objects[make(x0 + 1, row, 3)].quality = (uint8_t)quality;
 				for (int e = 0; e < count - 4; ++e)
 					make(x0 + 2 + e, row, 4);
 				make(x0 + 2 + (count - 4), row, 5);
+			}
+			// the landing at the water's edge (sub_335D7 3389E-339B9): frame 0, then frames 1 and 2 across, and whatever stands on those squares is put back on top of the piece
+			// (sub_334E9 finds the first thing that is not a bridge piece, put_thing_on_square lays it on its own square again)
+			auto relay = [&](int px, int py) {
+				std::vector<int> there;
+				_world.objectsAt(px, py, z, there);
+				for (int t : there)
+					if (_world.objects[t].type != 0x10D) {
+						_world.moveObject(t, _world.objects[t].x, _world.objects[t].y, z);
+						break;
+					}
+			};
+			if (edge(x0 + 1, row)) {
+				make(x0 + 1, row, 0);
+				relay(x0 + 1, row);
+				for (int e = 0; e < count - 4; ++e) {
+					make(x0 + 2 + e, row, 1);
+					relay(x0 + 2 + e, row);
+				}
+				make(x0 + 2 + (count - 4), row, 2);
+				relay(x0 + 2 + (count - 4), row);
 			}
 			code = 2;
 		}
