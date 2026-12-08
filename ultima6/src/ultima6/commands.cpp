@@ -148,7 +148,7 @@ void Game::attackWeapon() {
 
 // sub_2D865 and perform_attack: a bow wants arrows and a crossbow bolts ("Out of arrows!", "Out of bolts!"); the target is named ("pass." for oneself, "nothing!" for an empty square,
 // the terrain else); beyond the weapon's reach "Out of range!"; a weapon that hits costs one arrow or bolt either way. Then the next weapon is asked about, and the blows cost 10 moves.
-// APPROX(18): perform_attack's shots that go astray, the flight of missiles (`sub_2BB89`), thrown weapons breaking and the spell charges (0x150, 0x39) are not done
+// APPROX(18): the flight of missiles is World::boltPath, not sub_37CBD's own; the boomerang and the Zu Ylem's effect are not done (see docs/approximations.md row 18)
 void Game::attackAt(int tx, int ty) {
 	int attacker = _world.actors.partyRoster[_member];
 	int weaponIdx = _attackIndex < _attackWeapons.size() ? _attackWeapons[_attackIndex] : -1;

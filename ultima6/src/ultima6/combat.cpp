@@ -500,7 +500,7 @@ int Combat::targetAt(int attacker, int x, int y) const {
 // it landed. Missiles use up their things: a bow an arrow, a crossbow a bolt (the triple crossbow three), a thrown flask of oil is gone and sets a fire (0x13D) where it lands unless
 // the ground is impassable, a spear, axe or dagger thrown from afar is lost in whoever it hits and else lies where it landed (lost in water or lava), a wand burns out one time in a
 // hundred. A hit goes through `strike` unless the weapon is the 0x5B; the half damage and the glass sword are as in perform_attack 2D6EC-2D75D.
-// APPROX(18): the Zu Ylem's effect (sub_21B90), the boomerang's flight and the spell charges are not done
+// APPROX(18): the Zu Ylem's effect (sub_21B90) and the boomerang's flight are not done; the spell charges are cast by Creatures::performAttack
 // sub_2810D (Savage Empire): the kinds 0x126, 0x11F and 0x11E (by the shape the actor was given) and the story's people 0x1F, 0x2F, 0x37, 0x21, 0x0B, 0x19 and 0x23 cannot be hurt
 static bool seInvulnerable(const World &w, int actor) {
 	int base = w.actors.baseObjFrame[actor] & 0x3FF;

@@ -1850,7 +1850,6 @@ void Game::drawGem(Framebuffer &screen) const {
 // "Break off combat!" makes the living members followers (worktype 1) again and the dead ones motionless (0).
 // Nothing else starts or ends combat: the flag (byte_40512) is written only here, so the companions never fight unless the player says so; solo mode answers
 // "Not in solo mode!" to this key.
-// APPROX(65): the combat worktypes act as wt_combat_assault does (the originals, wt_combat_front 2E454, wt_combat_rear 2E4B9 and wt_combat_flank 2E7E2, are not traced)
 void Game::toggleCombat() {
 	ObjList &a = _world.actors;
 	if (!_combatMode && _aboard) {

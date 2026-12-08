@@ -1368,8 +1368,7 @@ void Game::render(Framebuffer &screen) {
 	}
 	if (light < 4 && lit)
 		light = 4;
-	if (!se && al.globals[0x12 + Magic::TIMER_LIGHT] > 100)
-		light = 7; // Great Light (APPROX(15): the original's radius for it is not traced)
+	// Great Light (timer 255) lights no more than Light (100): both only keep the ambient level at 4 or more (advance_time 139EC-13A00, byte_404AC); it just lasts longer
 	if (_peek) {
 		uint8_t dark[MapRenderer::CELLS * MapRenderer::CELLS];
 		_renderer.computeDarkness(x, y, z, light >= 7 ? 12 : 0, light, dark);
