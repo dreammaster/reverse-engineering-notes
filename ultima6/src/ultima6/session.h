@@ -125,6 +125,12 @@ public:
 	void changeLevelForTest(int nx, int ny, int nz) {
 		changeLevel(nx, ny, nz);
 	}
+	void readyForTest(int idx) {
+		readyObject(idx);
+	}
+	void unreadyForTest(int idx) {
+		unreadyObject(idx);
+	}
 	void fallAsleepForTest(int actor) {
 		_combat.fallAsleep(actor);
 	}

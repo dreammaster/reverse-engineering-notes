@@ -363,7 +363,9 @@ void Game::readyObject(int idx) {
 		return;
 	}
 	Equipment::Slots slots = Equipment::of(_world, actor);
-	if (slots.object[Equipment::target(_world, slots, cls)] >= 0) {
+	const bool u6 = _world.game == GameId::Ultima6;
+	const int place = u6 ? Equipment::readyTarget(slots, cls) : Equipment::target(_world, slots, cls);
+	if (slots.object[place] >= 0 || (u6 && place == 5 && slots.twoHanded)) { // (a two-handed thing leaves its mark, a 1, in slot 5)
 		message("\nNo place to put!\n");
 		prompt();
 		return;
@@ -373,6 +375,19 @@ void Game::readyObject(int idx) {
 		--o.quantity;
 		one.quantity = 1;
 		one.status = (uint8_t)((one.status & ~ObjRecord::LOCATION_MASK) | ObjRecord::READIED);
+		_world.objects.push_back(one);
+		prompt();
+		return;
+	}
+	if (_world.game == GameId::Ultima6 && o.type == 0x5A) { // cmd_ready 1E7F1-1E82B: a torch is not taken out of its stack: one is given (give_thing, readied, frame 0) and the stack loses one
+		World::Obj one = o;
+		one.quantity = 1;
+		one.frame = 0;
+		one.status = (uint8_t)((one.status & ~ObjRecord::LOCATION_MASK) | ObjRecord::READIED);
+		if (o.quantity > 1)
+			--o.quantity;
+		else
+			_world.deleteObject(idx);
 		_world.objects.push_back(one);
 		prompt();
 		return;
@@ -394,6 +409,10 @@ void Game::unreadyObject(int idx) {
 	message("Unready-" + Describe::object(_world, o) + "\n");
 	if (o.type == 0x4C) {
 		message("\nMagical energy prevents you from removing the amulet.\n");
+	} else if (_world.game == GameId::Ultima6 && o.type == 0x5A) { // cmd_unready 1EA1E-1EA4F: the torch in hand is used up and one is added to the stack in the pack (sub_1B701)
+		int holder = _world.actors.partyRoster[_member];
+		_world.deleteObject(idx);
+		_world.addToInventory(holder, 0x5A, 0, 1);
 	} else {
 		o.status = (uint8_t)((o.status & ~ObjRecord::LOCATION_MASK) | ObjRecord::IN_INVENTORY);
 		if (o.type == 0x51 && _world.game == GameId::Ultima6)

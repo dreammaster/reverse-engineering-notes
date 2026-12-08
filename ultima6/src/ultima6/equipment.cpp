@@ -91,20 +91,49 @@ int Equipment::slotClassOf(const World &world, int index) {
 	return slotClass(world.baseTile.firstTile[o.type] + o.frame);
 }
 
-// cmd_ready's choice of slot: a two-handed thing and a one-handed thing want the first hand, a shield the second; with a two-handed weapon in the first hand everything that goes in a
-// hand looks there and finds it taken; an arm piece goes to the first arm, else the second.
-// APPROX(72): the original keeps the state of the hands in word_4BF38, word_4BF3A and word_4BF3E, which a lit torch in the pack also sets (cmd_get, use_torch); here they are worked out
-// from what is readied
-int Equipment::target(const World &, const Slots &slots, int cls) {
+// weight_room (1DA30, sub_1DA30)'s choice of slot as it lays the readied things out one by one: word_4BF38, word_4BF3A and word_4BF3E are not state of their own but the contents of slots
+// 2, 3 and 5 of the table at ds:E6E4 (a lit torch taken by cmd_get or use_torch is written there too), and a two-handed thing leaves a 1 in slot 5. A two-handed thing is put in slot 2; a
+// one-handed thing in slot 2, or 5 when 2 is taken; a shield in slot 5, or 2 when 5 is taken (by a thing or by the two-handed one's mark); an arm piece in slot 3, or 6 when 3 is taken.
+int Equipment::target(const World &world, const Slots &slots, int cls) {
+	if (world.game != GameId::Ultima6) { // Martian Dreams and Savage Empire keep the state of the hands in their own words (APPROX(76)): a two-handed thing holds both
+		switch (cls) {
+		case 8:
+			return 2;
+		case 2:
+			return slots.twoHanded || slots.object[2] < 0 ? 2 : 5;
+		case 5:
+			return slots.twoHanded ? 2 : 5;
+		case 9:
+			return slots.object[3] < 0 ? 3 : 6;
+		default:
+			return cls;
+		}
+	}
 	switch (cls) {
 	case 8:
 		return 2;
 	case 2:
-		if (slots.twoHanded)
-			return 2;
 		return slots.object[2] < 0 ? 2 : 5;
 	case 5:
-		return slots.twoHanded ? 2 : 5;
+		return slots.twoHanded || slots.object[5] >= 0 ? 2 : 5;
+	case 9:
+		return slots.object[3] < 0 ? 3 : 6;
+	default:
+		return cls;
+	}
+}
+
+// cmd_ready 1E750-1E7BB: the same, with the extra conditions that make a readied thing look for a free hand: a two-handed thing finds slot 2 taken (then it asks for it, "No place to put!") or,
+// with a thing in slot 5, asks for slot 5; a one-handed thing goes to 5 only when 2 is taken and 5 is free; a shield goes to 2 only when 5 is taken and 2 is free.
+int Equipment::readyTarget(const Slots &slots, int cls) {
+	const bool taken2 = slots.object[2] >= 0, taken5 = slots.twoHanded || slots.object[5] >= 0;
+	switch (cls) {
+	case 8:
+		return taken2 ? 2 : taken5 ? 5 : 2;
+	case 2:
+		return taken2 && !taken5 ? 5 : 2;
+	case 5:
+		return taken5 && !taken2 ? 2 : 5;
 	case 9:
 		return slots.object[3] < 0 ? 3 : 6;
 	default:

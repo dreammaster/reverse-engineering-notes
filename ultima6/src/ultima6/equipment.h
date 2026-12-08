@@ -28,6 +28,8 @@ struct Equipment {
 	static Slots of(const World &world, int actor);
 	/** The slot cmd_ready would put an object into (the slot may be taken). */
 	static int target(const World &world, const Slots &slots, int cls);
+	/** cmd_ready's own choice for Ultima VI (1E750-1E7BB), which looks at what the hands hold slightly differently from the rebuilding of the slots. */
+	static int readyTarget(const Slots &slots, int cls);
 	/** The weight of what is readied, by the bare weights of the types (word_4BF44 of sub_1DA30). */
 	static int readiedWeight(const World &world, int actor);
 };

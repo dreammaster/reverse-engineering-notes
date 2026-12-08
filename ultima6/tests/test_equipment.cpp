@@ -73,6 +73,62 @@ int main() {
 		g.handleKey(KEY_ENTER);
 		CHECK(text(g).find("No place to put!") != std::string::npos, "a second helmet has no place");
 	}
+	// a torch is readied one at a time: the stack loses one, a single torch is in the hand; unreadied it goes back into the stack (cmd_ready 1E7F1, cmd_unready 1EA1E)
+	{
+		int stack = w.addToInventory(1, 0x5A, 0, 3);
+		CHECK(stack >= 0 && w.quantityOf(w.objects[stack]) == 3, "three torches");
+		g.readyForTest(stack);
+		int inHand = -1, left = 0;
+		std::vector<int> items;
+		w.inventory(1, items, false);
+		for (int i : items) {
+			if (w.objects[i].type != 0x5A || w.objects[i].deleted)
+				continue;
+			if (w.objects[i].location() == ObjRecord::READIED)
+				inHand = i;
+			else
+				left += w.quantityOf(w.objects[i]);
+		}
+		CHECK(inHand >= 0 && w.quantityOf(w.objects[inHand]) == 1, "one torch in the hand");
+		CHECK(left == 2, "two left in the pack");
+		g.unreadyForTest(inHand);
+		int total = 0, readied = 0;
+		items.clear();
+		w.inventory(1, items, false);
+		for (int i : items)
+			if (w.objects[i].type == 0x5A && !w.objects[i].deleted) {
+				total += w.quantityOf(w.objects[i]);
+				readied += w.objects[i].location() == ObjRecord::READIED;
+			}
+		CHECK(total == 3 && readied == 0, "all three back in the pack");
+	}
+	// a thing in the second hand stops a two-handed thing (cmd_ready 1E750: slot 5 is asked for); with the two-handed thing in hand a shield has no place either
+	{
+		int shieldType = typeOfTile(0x208), twoType = typeOfTile(0x228);
+		CHECK(shieldType >= 0 && twoType >= 0, "a shield and a two-handed type");
+		if (shieldType >= 0 && twoType >= 0) {
+			int shield = w.addToInventory(1, shieldType, 0, 1), two = w.addToInventory(1, twoType, 0, 1);
+			w.actors.strength[1] = 30;
+			g.log.clear();
+			g.readyForTest(shield);
+			CHECK(w.objects[shield].location() == ObjRecord::READIED, "the shield is readied");
+			g.log.clear();
+			g.readyForTest(two);
+			CHECK(text(g).find("No place to put!") != std::string::npos && w.objects[two].location() != ObjRecord::READIED, "no two-handed thing with a shield");
+			g.unreadyForTest(shield);
+			g.log.clear();
+			g.readyForTest(two);
+			CHECK(w.objects[two].location() == ObjRecord::READIED, "the two-handed thing alone");
+			int shield2 = w.addToInventory(1, shieldType, 0, 1);
+			if (shield2 == shield)
+				shield2 = -1;
+			g.log.clear();
+			if (shield2 >= 0) {
+				g.readyForTest(shield2);
+				CHECK(text(g).find("No place to put!") != std::string::npos, "no shield with a two-handed thing");
+			}
+		}
+	}
 	if (failures == 0)
 		std::printf("ok\n");
 	return failures ? 1 : 0;
