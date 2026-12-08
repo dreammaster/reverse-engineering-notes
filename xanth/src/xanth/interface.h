@@ -45,6 +45,9 @@ private:
 	std::string shortName(int obj);
 	int defaultVerb(int obj);
 	void diskMenu();
+	/** What the game asks of the system (Display::setSystemHook): start over, restore the game kept with F5, undo, quit, the score box, keep the game. */
+	int system(int what);
+	void showStatus();
 	/** sub_1923E: what was chosen of a sentence so far is dropped. */
 	void dropSentence();
 	std::string message(unsigned id) const { return _game.messages.string(0xF0010000u | id); }

@@ -10,6 +10,38 @@ namespace Xanth {
 
 Interface::Interface(Game &game, Display &display) : _game(game), _display(display), _files(NULL), _quit(false), _canUndo(false), _fromDefault(false), _defaultSel(-1), _putHover(false), _pendingObj(0), _selected(-1), _verb(0), _dobj(0) {
 	_verbIds = initialVerbs();
+	_display.setSystemHook([this](int what) { return system(what); });
+}
+
+int Interface::system(int what) {
+	switch (what) {
+	case 1:
+		_game.newGame();
+		start();
+		return 1;
+	case 2:
+		if (_hasQuick && _game.state.load(_quickState)) {
+			_game.RoomItem_Draw(0x10);
+			return 1;
+		}
+		return 0;
+	case 3: {
+		bool could = _canUndo;
+		undo();
+		return could ? 1 : 0;
+	}
+	case 4:
+		_quit = true;
+		return 1;
+	case 5:
+		showStatus();
+		return 1;
+	case 6:
+		_game.state.save(_quickState);
+		_hasQuick = true;
+		return 1;
+	}
+	return 0;
 }
 
 void Interface::start() {
@@ -513,11 +545,16 @@ void Interface::help() {
 	}
 }
 
-void Interface::diskMenu() {
-	static const char *kItems[] = {"Help", "Save", "Restore", "Restart", "Music/Voice", "Status/Score", "Quit", "Cancel"};
+void Interface::showStatus() {
 	// the ranks of the Status/Score box, one per hundred points
 	static const char *kRanks[] = {"Rank Amateur", "Never Done Nothin", "Nearly Neophyte", "Daring Dabbler", "Master of None", "Master Mundane", "Puzzle Master", "Adventuring Brute",
 	                               "Dragon Wrangler", "True Believer", "Hintbook Reader"};
+	int score = (int)_game.state.v.score;
+	_display.statusBox(" You have amassed " + std::to_string(score) + " of 1000 points,\n giving you the rank of " + kRanks[std::min(10, std::max(0, score / 100))] + ".");
+}
+
+void Interface::diskMenu() {
+	static const char *kItems[] = {"Help", "Save", "Restore", "Restart", "Music/Voice", "Status/Score", "Quit", "Cancel"};
 	int choice = _display.popupMenu(std::vector<std::string>(kItems, kItems + 8), [&](int item) {
 		if (item == 4) {
 			bool voice = _game.state.v.voice_on != 0, text = _game.state.v.show_text_with_voice != 0;
@@ -526,10 +563,8 @@ void Interface::diskMenu() {
 				_game.state.v.show_text_with_voice = text;
 			}
 		}
-		if (item == 5) {
-			int score = (int)_game.state.v.score;
-			_display.statusBox(" You have amassed " + std::to_string(score) + " of 1000 points,\n giving you the rank of " + kRanks[std::min(10, std::max(0, score / 100))] + ".");
-		}
+		if (item == 5)
+			showStatus();
 	});
 	if (getenv("XANTH_TRACE"))
 		fprintf(stderr, "disk menu: %d\n", choice);

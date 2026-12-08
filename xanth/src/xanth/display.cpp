@@ -559,6 +559,19 @@ bool Display::soundOptions(bool &voiceOn, bool &textWithVoice, bool voiceAvailab
 	return ok;
 }
 
+void Display::gameOverDialog() {
+	static const char *kButtons[] = {"Start over", "Restore", "Undo", "Quit"};
+	for (int guard = 0; guard < 100; guard++) {
+		int choice = buttonDialog(_game->messages.string(0xF0070003), std::vector<std::string>(kButtons, kButtons + 4));
+		if (choice == 1 || choice == 4) {
+			system(choice);
+			return;
+		}
+		if (system(choice))                              // (Restore with nothing kept and Undo with nothing to undo: the dialog comes again)
+			return;
+	}
+}
+
 void Display::statusBox(const std::string &text) {
 	// show_status_dialog: the window (84, 49)-(281, 71) with the same marble edges as the menu panel, the text in the font of the text window
 	const int x1 = 84, y1 = 49, x2 = 281, y2 = 71;
@@ -1910,6 +1923,42 @@ int Display::other(const char *name, const intptr_t *args, int) {
 		startAnimations();
 	} else if (!strcmp(name, "sub_2A207")) {
 		return addAnimation((int)args[0], (int)args[1], (int8)args[2], (unsigned)args[3]);
+	} else if (!strcmp(name, "Screen_FadeOut")) {
+		fadeScreenOut();
+	} else if (!strcmp(name, "DialogBtn_show")) {
+		// the dialog of the Quit command: "Quit?" with the original's default buttons (the only caller)
+		static const char *kYesNo[] = {"Yes", "No"};
+		return buttonDialog("Quit?", std::vector<std::string>(kYesNo, kYesNo + 2));
+	} else if (!strcmp(name, "sub_1EDBC")) {
+		gameOverDialog();
+	} else if (!strcmp(name, "sub_2F51F")) {
+		system(1);                                      // start over
+		return 0xFFFF;
+	} else if (!strcmp(name, "read_game_state")) {
+		return system(args[0] == 1 ? 1 : args[0] == 2 ? 2 : 3) ? 0xFFFF : 0;
+	} else if (!strcmp(name, "write_game_state")) {
+		if (args[0] == 2)
+			system(6);
+	} else if (!strcmp(name, "sub_2F14B")) {
+		system(3);                                      // undo
+		return 0xFFFF;
+	} else if (!strcmp(name, "sub_2F515")) {
+		system(4);                                      // quit
+	} else if (!strcmp(name, "sub_31261")) {
+		system(5);                                      // the score box of the ending
+	} else if (!strcmp(name, "sub_58F87")) {
+		// the end of the story with the wizard's help: a pause, then the conversation that follows
+		putChar(0x0B);
+		waitTicksOrClick(5000);
+		_game->show_compendium(0x16C, 0x5A03);
+	} else if (!strcmp(name, "sub_29608")) {
+		// a picture of a scene drawn where the picture says (sub_29608: the last picture of the sword's story, the palette of the picture comes with it)
+		PicImage img;
+		if (MainScreen::loadPicture(_files, (int)args[0], img)) {
+			if (img.hasPalette)
+				_screen.setPalette(img.palette);
+			drawPicture(_screen, img.x, img.y, &img.pixels[0], img.width, img.height, (img.flags & 0x40) != 0);
+		}
 	} else if (!strcmp(name, "clear_text_area")) {
 		_text.clear(_screen);
 		_turnText.clear();

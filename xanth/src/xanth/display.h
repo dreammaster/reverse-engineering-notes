@@ -65,6 +65,9 @@ public:
 	bool scrollInventory(int x, int y);
 	/** A popup menu of buttons on the marble, centred on the screen (the disk button's menu, a list of saved games): returns the index chosen, -1 for a click outside or Escape. */
 	int popupMenu(const std::vector<std::string> &labels, const std::function<void(int)> &onChoose = nullptr);
+	/** What the game asks of the system around it (the interface): 1 start over, 2 bring back the game kept with F5, 3 undo, 4 quit, 5 show the score, 6 keep the game (F5).
+	 *  Returns 1 if it was done, 0 if not (nothing kept, nothing to undo). */
+	void setSystemHook(const std::function<int(int)> &hook) { _systemHook = hook; }
 	/** The Status/Score box: a piece of marble over what is on the screen (the open menu) with the text in it, until a click or a key. */
 	void statusBox(const std::string &text);
 	/** DialogBtn_show: a titled column of buttons on the marble, centred (the Help menu): returns the number (1..n) of the button clicked, n for Escape. A label that starts with `~` is
@@ -249,6 +252,10 @@ private:
 	const Common::GameFiles &_files;
 	Game *_game;
 	MainScreen _ms;
+	std::function<int(int)> _systemHook;
+	int system(int what) { return _systemHook ? _systemHook(what) : 0; }
+	/** game_over_dialog (the loop of sub_1EDBC): "Start over / Restore / Undo / Quit" until one of them has been done. */
+	void gameOverDialog();
 	Legend::Surface _screen;
 	Legend::TextWindow _text;
 	std::vector<std::string> _verbs, _extraVerbs;

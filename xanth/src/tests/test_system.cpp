@@ -1,0 +1,116 @@
+// What the game asks of the system around it: the game-over dialog (Start over / Restore / Undo / Quit, which comes again until one of them has been done), the Quit
+// command's confirmation, and keeping and bringing back the game (write_game_state / read_game_state).
+// Environment: XANTH_DATA (game files; skipped without).
+#include <cstdio>
+#include <cstdlib>
+#include <deque>
+
+#include "common/files.h"
+#include "xanth/display.h"
+#include "xanth/interface.h"
+
+static int g_failures = 0;
+
+static void fail(const char *what) {
+	printf("FAIL: %s\n", what);
+	g_failures++;
+}
+
+struct Script : Xanth::InputSource {
+	std::deque<Xanth::InputEvent> events;
+	void click(int x, int y) {
+		Xanth::InputEvent e;
+		e.type = Xanth::InputEvent::Click;
+		e.x = x;
+		e.y = y;
+		events.push_back(e);
+	}
+	Xanth::InputEvent next(Xanth::InputEvent::Type otherwise) {
+		if (!events.empty()) {
+			Xanth::InputEvent e = events.front();
+			events.pop_front();
+			return e;
+		}
+		Xanth::InputEvent e;
+		e.type = otherwise;
+		return e;
+	}
+	virtual Xanth::InputEvent wait() { return next(Xanth::InputEvent::Quit); }
+	virtual Xanth::InputEvent wait(unsigned) { return next(Xanth::InputEvent::Timeout); }
+};
+
+int main() {
+	const char *dir = getenv("XANTH_DATA");
+	Common::GameFiles gf;
+	Common::Bytes dat, str;
+	if (!dir || !gf.setFolder(dir) || !gf.load("OBJECT.DAT", dat) || !gf.load("XANTHSTR.DAT", str)) {
+		printf("test_system: XANTH_DATA not set, skipped\n");
+		return 0;
+	}
+	Xanth::ObjectNames names;
+	Legend::MessageFile messages;
+	if (!names.load(dat) || !messages.load(str)) {
+		printf("test_system: cannot load OBJECT.DAT / XANTHSTR.DAT\n");
+		return 1;
+	}
+	Xanth::Display display(gf);
+	if (!display.init()) {
+		printf("test_system: cannot load the interface pictures and fonts\n");
+		return 1;
+	}
+	Xanth::Game game(display, messages, names);
+	display.attach(&game);
+	game.newGame();
+	Xanth::Interface ui(game, display);
+	ui.setSaveFiles(&gf);
+	ui.start();
+	Script input;
+	display.setInput(&input);
+
+	// the buttons of the game-over dialog, from the top: Start over, Restore, Undo, Quit
+	const int kX = 160, kStart = 79, kRestore = 95, kUndo = 111, kQuit = 127;
+
+	// keep the game, change it, bring it back
+	game.write_game_state(2);
+	game.state.v.score = 123;
+	if (game.read_game_state(2) == 0 || game.state.v.score == 123)
+		fail("the game kept with write_game_state does not come back");
+
+	// Undo with nothing to undo: the dialog comes again; then Start over begins the game anew
+	game.state.v.score = 55;
+	input.click(kX, kUndo);
+	input.click(kX, kStart);
+	game.sub_1EDBC();
+	if (!input.events.empty())
+		fail("the dialog did not come again after Undo had nothing to do");
+	if (game.state.v.score != 0)
+		fail("Start over does not begin the game anew");
+	if (ui.quitRequested())
+		fail("Start over quits");
+
+	// Restore brings back the game kept
+	game.write_game_state(2);
+	game.state.v.score = 77;
+	input.click(kX, kRestore);
+	game.sub_1EDBC();
+	if (game.state.v.score == 77)
+		fail("Restore does not bring back the game kept");
+
+	// Quit
+	input.click(kX, kQuit);
+	game.sub_1EDBC();
+	if (!ui.quitRequested())
+		fail("Quit does not quit");
+
+	// the confirmation of the Quit command: the buttons are Yes and No (a click on the first or the second gives 1 or 2)
+	input.click(160, 95);
+	int yes = game.DialogBtn_show(0, 0, 0);
+	input.click(160, 111);
+	int no = game.DialogBtn_show(0, 0, 0);
+	printf("test_system: Quit? answers %d and %d\n", yes, no);
+	if (yes != 1 || no != 2)
+		fail("the Quit confirmation does not answer 1 for Yes and 2 for No");
+
+	printf("test_system: %s\n", g_failures ? "FAILED" : "ok");
+	return g_failures ? 1 : 0;
+}

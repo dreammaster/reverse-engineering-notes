@@ -196,6 +196,9 @@ int main(int argc, char **argv) {
 			display.helpPage(game.messages.string(0xF0010000u | (unsigned)x));
 		} else if (op == "key") {              // "key N": the key code N (decimal, F-keys are 315..320) goes to the interface
 			ui.key(x);
+		} else if (op == "go") {               // "go": the game-over dialog, the screen when it waits for the first time
+			stepper.budget = 0;
+			game.sub_1EDBC();
 		} else if (op == "hm") {               // "hm": the Help menu, the screen when it waits for the first time
 			stepper.budget = 0;
 			ui.help();
