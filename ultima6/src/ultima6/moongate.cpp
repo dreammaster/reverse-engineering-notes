@@ -23,15 +23,17 @@ void Game::updateMoons() {
 }
 
 // sub_131CA: at each gate place within the 40 x 40 squares around the party a blue moon gate (type 0x55, frame 1) stands while one of the moons is below phase 15 and
-// is taken away when both are 15 or more. APPROX(55): the window is 20 squares each way around the party in place of the terrain cache's.
+// is taken away when both are 15 or more. The window is the terrain cache's (terrain_cache_x/y: the party's square less 16, rounded down to a multiple of 8, and 40 on): the original
+// calls it whenever the map view is refreshed (build_terrain_cache), that is after every step.
 void Game::placeGates() {
+	const int cacheX = (x - 16) & 0x3F8, cacheY = (y - 16) & 0x3F8;
 	const std::vector<uint8_t> &g = _world.actors.globals;
 	for (int n = 0; n < 8; ++n) {
 		size_t o = 0x2A + 6 * (size_t)n;
 		if (o + 6 > g.size())
 			break;
 		int gx = g[o] | (g[o + 1] << 8), gy = g[o + 2] | (g[o + 3] << 8), gz = g[o + 4] | (g[o + 5] << 8);
-		if (!(gx || gy || gz) || gz != z || std::abs(gx - x) >= 20 || std::abs(gy - y) >= 20)
+		if (!(gx || gy || gz) || gz != z || gx < cacheX || gx >= cacheX + 40 || gy < cacheY || gy >= cacheY + 40)
 			continue;
 		int existing = -1;
 		std::vector<int> here;

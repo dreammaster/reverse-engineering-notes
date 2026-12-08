@@ -547,6 +547,8 @@ bool Game::step(int dir) {
 		cost = SKIFF_COST[(dir - current) & 7];
 	}
 	followLeader();
+	if (_world.game == GameId::Ultima6)
+		placeGates(); // build_terrain_cache -> place_moongates at every refresh of the view
 	_rules.deniedPending = true;
 	_world.spendMoves(1, cost); // sub_28F67, counted on the square that was left
 	_creatures.checkEggs(x, y, z, gameClock.hour);

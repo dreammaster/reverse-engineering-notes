@@ -1993,7 +1993,7 @@ void Game::telescopeAt(int key) {
 
 // use_shovel (34656): "Direction:", then the square next to the user is dug at. On the surface at 707,835 a hole (type 0x134, quality 0x13) appears if there is none yet;
 // in the caves (levels 1-4, terrain tiles 108-111) one try in 32 finds a water fountain (0xEA) and one in ten a gold nugget (0x59); anything else fails.
-// APPROX(58): whether a hole already exists is looked for at that square only (`sub_334B1`'s arguments are not traced)
+// (sub_334B1(x, y, z, 0x134): a hole already there is looked for among the things on that square)
 void Game::digAt(int key) {
 	int item = _useItem;
 	_useItem = -1;
