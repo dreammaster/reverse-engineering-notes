@@ -61,6 +61,8 @@ public:
 			++_animTick;
 			++_palTick;
 		}
+		if (_xray > 0)
+			--_xray;
 	}
 
 	/** Moves the party leader one step in a direction (0 = north, clockwise); false if blocked. */
@@ -119,6 +121,12 @@ public:
 	}
 	void setDrunkForTest(int n) {
 		_drunk = n;
+	}
+	void fallAsleepForTest(int actor) {
+		_combat.fallAsleep(actor);
+	}
+	int xrayForTest() const {
+		return _xray;
 	}
 	int drunkForTest() const {
 		return _drunk;
@@ -465,6 +473,7 @@ private:
 	bool _eye = false;      // the Wizard Eye is being steered
 	int _eyeX = 0, _eyeY = 0, _eyeLeft = 0, _eyeObject = -1;
 	void eyeKey(int key);
+	int _xray = 0;      // the X-ray spell or potion (spell_xray): the map shows through the walls for 100 redraws of the idle game (APPROX 75: about eight a second, the host's animate())
 	bool _peek = false; // the map shows somewhere else (a telescope) until a key is pressed
 	int _peekX = 0, _peekY = 0;
 	void textKey(int key);

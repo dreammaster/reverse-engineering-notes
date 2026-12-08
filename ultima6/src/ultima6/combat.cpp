@@ -315,6 +315,49 @@ void Combat::die(int actor) {
 		onDeath(actor);
 }
 
+// body_for_dead (2B5A4): the picture a person or creature takes when it dies or lies down asleep (table ds:1A29, the type and the frame by race)
+static const uint16_t BODY[][2] = {{0x16F, 0x153}, {0x16B, 0x153}, {0x173, 0x153}, {0x172, 0x553}, {0x1A8, 0xD54}, {0x17C, 0x953}, {0x17B, 0x953}, {0x183, 0xD53}, {0x17A, 0xD53},
+	{0x17E, 0x1153}, {0x180, 0x1553}, {0x179, 0x1553}, {0x178, 0x1953}, {0x19A, 0x1D53}, {0x182, 0x1D53}, {0x188, 0x1D53}, {0x17D, 0x2153},
+	{0x181, 0x2153}, {0x187, 0x2153}, {0x17F, 0x2153}, {0x170, 0x2553}, {0x16A, 0xD55}};
+
+// body_for_dead for someone alive (a sleeper): what lies down takes the picture the table gives, unless its kind is of the flag 0x1000 (those leave no body); the pieces of ships and
+// the like (0x19B-0x19D, 0x1AA up) keep their picture as the base one. A rearing horse (0x1AF) is put back on its feet by the horse code, not here. Savage Empire's table (sub_28764) is its own.
+void Combat::lieDown(int actor) {
+	int k = _world.actorObject(actor);
+	if (k < 0 || _world.game == GameId::SavageEmpire)
+		return;
+	World::Obj &o = _world.objects[k];
+	int type = o.type;
+	if (type == 0x1AF)
+		return;
+	if (type == 0x19B || type >= 0x1AA || type == 0x19D || type == 0x19C)
+		_world.actors.baseObjFrame[actor] = (uint16_t)(o.type | (o.frame << 10));
+	const CreatureStats *own = stats(type);
+	if (own && (own->flags & 0x1000))
+		return;
+	for (const auto &row : BODY)
+		if (row[0] == type && type != 0x1AE) {
+			o.type = row[1] & 0x3FF;
+			o.frame = (uint8_t)(row[1] >> 10);
+			return;
+		}
+}
+
+// wake_sleeper (2C20F): the one noticed (movement flag 8); a sleeper takes its own picture again and is awake.
+void Combat::wakeSleeper(int actor) {
+	ObjList &a = _world.actors;
+	if (actor < 0x100)
+		a.movementFlags[actor] |= 8;
+	if (a.status[actor] & 4) {
+		a.status[actor] &= 0xFB;
+		int k = _world.actorObject(actor);
+		if (k >= 0) {
+			_world.objects[k].type = a.baseObjFrame[actor] & 0x3FF;
+			_world.objects[k].frame = (uint8_t)(a.baseObjFrame[actor] >> 10);
+		}
+	}
+}
+
 void Combat::dieInner(int actor) {
 	int k = _world.actorObject(actor);
 	if (k < 0)
@@ -329,9 +372,6 @@ void Combat::dieInner(int actor) {
 		return; // the Avatar's death (and the dream body's) is handled by the game
 	// what the dead become (sub_2B5A4): people turn into a body (type 0x153, its frame by race, table ds:1A29); creatures flagged 0x800 or 0x1000 vanish; the rest stay as they are
 	// APPROX(16): the original changes the actor's own object (its carried things stay with the actor); here a body object stands in its place and takes the things (or they are laid on the square for those that vanish)
-	static const uint16_t BODY[][2] = {{0x16F, 0x153}, {0x16B, 0x153}, {0x173, 0x153}, {0x172, 0x553}, {0x1A8, 0xD54}, {0x17C, 0x953}, {0x17B, 0x953}, {0x183, 0xD53}, {0x17A, 0xD53},
-									   {0x17E, 0x1153}, {0x180, 0x1553}, {0x179, 0x1553}, {0x178, 0x1953}, {0x19A, 0x1D53}, {0x182, 0x1D53}, {0x188, 0x1D53}, {0x17D, 0x2153},
-									   {0x181, 0x2153}, {0x187, 0x2153}, {0x17F, 0x2153}, {0x170, 0x2553}, {0x16A, 0xD55}};
 	// Savage Empire (sub_28764, the table at ds:0EA3): the people 0x136-0x146 become a body 0xF9 whose frame is the kind, the animals a carcass 0x118, a 0x12B a 0x6B
 	static const uint16_t SE_BODY[][2] = {{0x136, 0xF9}, {0x137, 0x4F9}, {0x138, 0x8F9}, {0x139, 0xCF9}, {0x13A, 0x10F9}, {0x13B, 0x14F9}, {0x13C, 0x18F9}, {0x13E, 0x1CF9}, {0x140, 0x20F9},
 										  {0x141, 0x24F9}, {0x142, 0x28F9}, {0x143, 0x2CF9}, {0x144, 0x30F9}, {0x145, 0x34F9}, {0x146, 0x38F9}, {0x13D, 0x3CF9}, {0x11B, 0x518}, {0x11C, 0xD18},

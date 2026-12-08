@@ -125,6 +125,15 @@ public:
 	/** sub_2A6AD (Savage Empire's kill_actor) and the like: the actor dies, whatever may protect it from blows. */
 	void die(int actor);
 
+	/** wake_sleeper (2C20F) then status 4 and body_for_dead (2B5A4): the actor falls asleep and lies down (Ultima VI / Martian Dreams; Savage Empire's sleepers are its own). */
+	void fallAsleep(int actor) {
+		wakeSleeper(actor);
+		_world.actors.status[actor] |= 0x04;
+		lieDown(actor);
+	}
+	void wakeSleeper(int actor); // wake_sleeper (2C20F)
+	void lieDown(int actor);     // body_for_dead (2B5A4) for someone alive
+
 	/** react_to_attack (sub_2CC0E): what a person on no side does when hurt by `attacker` (Ultima VI). */
 	void reactToAttack(int attacker, int target, int damage);
 	/** sub_2AF13 / sub_1A0E5: whether a blow of `weapon` by `attacker` hits `defender`. */

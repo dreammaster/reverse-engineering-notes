@@ -610,7 +610,7 @@ void Game::partyHazards(int only, int minutes) {
 			if (minutes != 1)
 				break; // time that passes at once (resting) is not a step on the squares
 			if (t == 1166 && !(a.status[actor] & 0x04)) { // a sleep field
-				a.status[actor] |= 0x04;
+				_combat.fallAsleep(actor); // apply_tile_damage: wake_sleeper, the status, body_for_dead
 				message(_combat.nameOf(actor) + " falls asleep!\n");
 			}
 			if (((t >= 2 && t <= 5) || t == 1165) && !(cs && (cs->flags & (1 << 12))) && !(a.status[actor] & 0x08)) {

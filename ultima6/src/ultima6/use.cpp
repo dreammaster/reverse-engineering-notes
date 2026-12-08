@@ -745,7 +745,7 @@ void Game::usePotionOn(int actor) {
 		if (cs && (cs->flags & 0x80)) {
 			noEffect = true;
 		} else {
-			a.status[actor] |= 0x04; // APPROX(47): sub_2B5A4's change of the sleeper's picture is not done
+			_combat.fallAsleep(actor); // (wake_sleeper, the status, body_for_dead: the figure lies down)
 		}
 		break;
 	case 5: // protection
@@ -760,7 +760,9 @@ void Game::usePotionOn(int actor) {
 		else
 			body.status |= 0x02;
 		break;
-	default: // 7: sub_241CC(0x49), a light that shows the hidden; APPROX(47): not done
+	default: // 7: spell_xray(0x49), the same as the spell: the map shows through the walls, then "Done"
+		_xray = 100;
+		message("\nDone\n");
 		break;
 	}
 	if (noEffect)

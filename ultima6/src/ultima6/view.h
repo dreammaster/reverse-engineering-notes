@@ -29,6 +29,12 @@ public:
 	/** The view of a party at (x, y, z) with the ambient light `ambient` (byte_404A5: 0 to 7). */
 	void build(int x, int y, int z, int ambient, ViewGrid &out);
 
+	/**
+	 * The view with the flag word_3DE38 set (the X-ray spell and potion, the telescope, the crystal ball): compute_visibility 18F98-19009 copies the raw terrain of the 11 x 11 squares
+	 * around (x, y) and lights them all (4), and draw_map_view (1CE8D) hides nothing on the walls.
+	 */
+	void buildAll(int x, int y, int z, ViewGrid &out);
+
 private:
 	enum { WIDTH = 40, SIZE = WIDTH * WIDTH + 2 * WIDTH };
 

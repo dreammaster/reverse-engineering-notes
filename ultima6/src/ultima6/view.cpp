@@ -106,6 +106,16 @@ void ViewBuilder::spread(int mode, int level, int y, int x) {
 	}
 }
 
+void ViewBuilder::buildAll(int px, int py, int pz, ViewGrid &out) {
+	const int mapMask = pz == 0 ? 0x3FF : 0xFF;
+	for (int r = 0; r < ViewGrid::CELLS; ++r)
+		for (int c = 0; c < ViewGrid::CELLS; ++c) {
+			out.tile[r][c] = (uint16_t)_world.map.tile(pz, (px - 5 + c) & mapMask, (py - 5 + r) & mapMask);
+			out.light[r][c] = 4;
+			out.hideThings[r][c] = false;
+		}
+}
+
 void ViewBuilder::build(int px, int py, int pz, int ambient, ViewGrid &out) {
 	const TileFlags &fl = _world.flags;
 	const int mapMask = pz == 0 ? 0x3FF : 0xFF;

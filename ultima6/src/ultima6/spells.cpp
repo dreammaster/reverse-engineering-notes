@@ -149,7 +149,7 @@ bool Game::spellSpecial(const Magic::SpellInfo &spell, int caster, int tx, int t
 			message("\nFailed\n");
 			return true;
 		}
-		a.status[target] |= 0x04;
+		_combat.fallAsleep(target);
 		return true;
 	}
 	case 32: // Curse
@@ -246,7 +246,7 @@ bool Game::spellSpecial(const Magic::SpellInfo &spell, int caster, int tx, int t
 				break;
 			case 38: // sub_21B90
 				if (!(cs && (cs->flags & 1)) && !_combat.resists(t, caster))
-					a.status[t] |= 0x04;
+					_combat.fallAsleep(t);
 				break;
 			case 54: // sub_2227B
 				dispelActor(t);
@@ -895,7 +895,8 @@ bool Game::spellSpecial(const Magic::SpellInfo &spell, int caster, int tx, int t
 		_spellQuiet = true;
 		return true;
 	}
-	case 73: // X-ray (sub_241CC): the walls turn transparent for a moment (not drawn here), then "Done"
+	case 73: // X-ray (spell_xray): the map shows through the walls for 100 redraws (word_3DE38), then "Done"
+		_xray = 100;
 		message("\nDone\n");
 		_spellQuiet = true;
 		return true;

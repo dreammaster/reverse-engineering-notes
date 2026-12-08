@@ -83,46 +83,6 @@ void MapRenderer::drawObject(const World::Obj &o, int cellX, int cellY) {
 	}
 }
 
-// APPROX(15): not the original's exact behaviour, see docs/approximations.md
-void MapRenderer::computeDarkness(int x, int y, int z, int hour, int partyLightRadius, uint8_t *out) const {
-	bool night = z != 0 || hour < 5 || hour >= 19;
-	int mask = z == 0 ? MapData::SURFACE_SIZE - 1 : MapData::DUNGEON_SIZE - 1;
-	int left = x - CELLS / 2, top = y - CELLS / 2;
-	std::vector<std::pair<int, int>> lights; // in cell coordinates, with radius in the second
-	std::vector<int> radius;
-	for (int i = 0; i < CELLS * CELLS; ++i)
-		out[i] = night ? 2 : 0;
-	if (!night)
-		return;
-	std::vector<int> here;
-	for (int cy = -3; cy < CELLS + 3; ++cy)
-		for (int cx = -3; cx < CELLS + 3; ++cx) {
-			_world.objectsAt((left + cx) & mask, (top + cy) & mask, z, here);
-			for (int idx : here) {
-				const World::Obj &o = _world.objects[idx];
-				bool lit = ((o.type == 90 || o.type == 122 || o.type == 145 || o.type == 164 || o.type == 206) && (o.frame & 1)) || o.type == 253;
-				if (lit && o.actor < 0) {
-					lights.push_back({cx, cy});
-					radius.push_back(3);
-				}
-			}
-		}
-	lights.push_back({CELLS / 2, CELLS / 2});
-	radius.push_back(partyLightRadius);
-	for (int cy = 0; cy < CELLS; ++cy)
-		for (int cx = 0; cx < CELLS; ++cx) {
-			int best = 2;
-			for (size_t n = 0; n < lights.size(); ++n) {
-				int d = std::max(std::abs(cx - lights[n].first), std::abs(cy - lights[n].second));
-				if (d <= radius[n])
-					best = 0;
-				else if (d == radius[n] + 1)
-					best = std::min(best, 1);
-			}
-			out[cy * CELLS + cx] = (uint8_t)best;
-		}
-}
-
 void MapRenderer::draw(Framebuffer &screen, int x, int y, int z, const uint8_t *darkness) {
 	composite(screen, x, y, z, nullptr, false, darkness);
 }

@@ -1369,10 +1369,13 @@ void Game::render(Framebuffer &screen) {
 	if (light < 4 && lit)
 		light = 4;
 	// Great Light (timer 255) lights no more than Light (100): both only keep the ambient level at 4 or more (advance_time 139EC-13A00, byte_404AC); it just lasts longer
-	if (_peek) {
-		uint8_t dark[MapRenderer::CELLS * MapRenderer::CELLS];
-		_renderer.computeDarkness(x, y, z, light >= 7 ? 12 : 0, light, dark);
-		_renderer.draw(screen, _peekX, _peekY, z, dark);
+	if (_peek || _xray > 0) {
+		// word_3DE38: the raw terrain, all of it lit, seen from the place looked at (a telescope, the crystal ball) or from the party (X-ray)
+		ViewGrid view;
+		ViewBuilder builder(_world);
+		int vx = _peek ? _peekX : x, vy = _peek ? _peekY : y;
+		builder.buildAll(vx, vy, z, view);
+		_renderer.draw(screen, vx, vy, z, view, false);
 	} else {
 		// sub_18F86 and sub_1CB82: what the party sees from where it is (a Wizard Eye from where the eye is)
 		ViewGrid view;
