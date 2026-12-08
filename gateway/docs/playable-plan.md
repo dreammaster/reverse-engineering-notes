@@ -223,4 +223,9 @@ result registers and leave out the writes into the scratch range (`g_hashSkipLo/
 stack pointer - must be identical (`GW_REWRITELOG=1` shows that a rewrite runs).
 * `PictureDecoder_decode` (0x2142A .. 0x218A7: the PKWARE DCL "implode" decoder with its table builders and bit reader, `dclExplode`): the gfx4 walk (36 pictures,
   23008 traced calls) gives identical traces, 302 identical screenshots, identical WAV and transcript.
-
+* The front end of the graphics library (`screen.h`/`screen.cpp`: `Screen_fillRect` 0x2CDCE, `Screen_drawLine` 0x2C696, the pixel routine 0x2C1BC) works on a plain `ScreenState`
+  struct and a `ScreenDriver` interface (line, pixel, fill patterns); `rewrite.cpp` implements the driver by calling the translated per-mode routines and keeps the state
+  (DS:2CEE) in step with the emulated memory. The traces do not hash the state block write by write (the rewrite stores it in one go) but compare its bytes at the end of every
+  call (`rewriteStateRange`). gfx4 walk (23008 calls, 302 screenshots, WAV, transcript) and the World 4 walk p7 (110881 calls, WAV, transcript) are identical.
+  Left below it: Screen_dispatchSpanFill (clipping, driver choice, Bresenham line with the pattern bits) and the per-video-mode routines; they share the stack frame of
+  dispatchSpanFill through tail jumps, so they go together, and a readable version cannot reproduce the original's EGA port write sequence - they will be compared by pixels.

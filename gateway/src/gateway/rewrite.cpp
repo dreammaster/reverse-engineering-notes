@@ -7,6 +7,7 @@
  */
 #include "gateway/cpu86_ops.h"
 #include "gateway/dcl.h"
+#include "gateway/screen.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -124,11 +125,131 @@ void pictureDecodeScratch(uint16_t retSp, uint32_t *lo, uint32_t *hi) {
 	*hi = *lo + kDecoderWorkArea;
 }
 
+/* ------------------------------------------------------------------ the front end of the graphics library (screen.cpp) */
+
+enum {
+	kScreenStateOffset = 0x2CEE,        // DS:2CEE, the drawing state
+	kPatternTableOffset = 0x2D3F,       // 12 fill patterns of 8 bytes
+	kVideoModeOffset = 0x18DC,          // DS word_C97FC: the video mode (0..4), which selects the driver
+	kDriverTableOffset = 0x2D9F,        // the driver tables: 0x14 bytes per video mode (the far pointer to the pixel routine at +4), ...
+	kCustomDriverTableOffset = 0x2E3F,  // ... and the same for the one custom driver
+	kSpanFillSeg = 0x2C66, kSpanFillOff = 0x71      // Screen_dispatchSpanFill (0x2C6D1): draws a line with the state, still the translated code
+};
+
+void loadState(ScreenState &s) {
+	const uint8_t *p = &g_mem[lin(c.ds, kScreenStateOffset)];
+	uint16_t *w = (uint16_t *)&s;
+	for (int i = 0; i < kScreenStateSize / 2; i++)
+		w[i] = (uint16_t)(p[2 * i] | (p[2 * i + 1] << 8));
+}
+void storeState(const ScreenState &s) {
+	uint8_t *p = &g_mem[lin(c.ds, kScreenStateOffset)];
+	const uint16_t *w = (const uint16_t *)&s;
+	for (int i = 0; i < kScreenStateSize / 2; i++) {
+		p[2 * i] = (uint8_t)w[i];
+		p[2 * i + 1] = (uint8_t)(w[i] >> 8);
+	}
+}
+
+/** the drivers are the translated routines of the original; they read the state from the emulated memory, so it is written back before and read again after a call */
+class EmulatedScreenDriver : public ScreenDriver {
+public:
+	virtual uint16_t drawLine(ScreenState &s, uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1) {
+		storeState(s);
+		push(x0);
+		push(y0);
+		push(x1);
+		push(y1);
+		callFar(kSpanFillSeg, kSpanFillOff, 0);
+		loadState(s);
+		return c.ax;
+	}
+	virtual uint16_t plot(ScreenState &s, uint16_t x, uint16_t y, uint16_t value) {
+		uint16_t table, index;
+		if (s.customDriver == 1) {
+			table = kCustomDriverTableOffset;
+			index = s.driverIndex;
+		} else {
+			table = kDriverTableOffset;
+			index = rw(c.ds, kVideoModeOffset);
+			if (index > 4)
+				return 0xFFFA;
+		}
+		const uint16_t entry = (uint16_t)(table + index * 0x14);
+		storeState(s);
+		push(x);
+		push(y);
+		push(value);
+		c.ax = x;
+		c.bx = y;
+		c.dx = index;
+		c.si = entry;
+		callFar(rw(c.ds, (uint16_t)(entry + 6)), rw(c.ds, (uint16_t)(entry + 4)), 0);
+		loadState(s);
+		return c.ax;
+	}
+	virtual const uint8_t *pattern(unsigned index) {
+		return &g_mem[lin(c.ds, (uint16_t)(kPatternTableOffset + index * 8))];
+	}
+};
+
+/** the routines keep ds, es, si and di (the original saves and restores them); bx, cx and dx are lost, which the callers (generated code) do not rely on */
+struct KeepRegs {
+	uint16_t si, di, ds, es;
+	KeepRegs() : si(c.si), di(c.di), ds(c.ds), es(c.es) {}
+	~KeepRegs() { c.si = si; c.di = di; c.ds = ds; c.es = es; }
+};
+
+/** Screen_fillRect(left, top, right, bottom, flags); retf 0Ah */
+void screenFillRectRoutine(uint16_t) {
+	KeepRegs keep;
+	ScreenState s;
+	loadState(s);
+	EmulatedScreenDriver driver;
+	c.ax = screenFillRect(s, driver, farArg(4), farArg(3), farArg(2), farArg(1), (int16_t)farArg(0));
+	storeState(s);
+	returnFar(10);
+}
+/** Screen_drawLine(x, y); retf 4 */
+void screenDrawLineRoutine(uint16_t) {
+	KeepRegs keep;
+	ScreenState s;
+	loadState(s);
+	EmulatedScreenDriver driver;
+	c.ax = screenDrawLine(s, driver, farArg(1), farArg(0));
+	storeState(s);
+	returnFar(4);
+}
+/** sub_2C1BC(x, y, value): sets a pixel; retf 6 */
+void screenPlotRoutine(uint16_t) {
+	KeepRegs keep;
+	ScreenState s;
+	loadState(s);
+	EmulatedScreenDriver driver;
+	c.ax = screenPlot(s, driver, farArg(2), farArg(1), farArg(0));
+	storeState(s);
+	returnFar(6);
+}
+
+
 } // namespace
+
+/** the drawing state of the screen layer is in the emulated data segment; its bytes are compared at the end of every call, not write by write (the rewrite stores it in one go) */
+void rewriteStateRange(uint32_t *lo, uint32_t *len) {
+#ifndef GW_GAME2
+	*lo = lin(kDataSeg, kScreenStateOffset);
+	*len = kScreenStateSize;
+#else
+	*lo = *len = 0;
+#endif
+}
 
 const RewriteEntry kRewriteTable[] = {
 #ifndef GW_GAME2          // (the addresses are those of Gateway; Gateway II has none yet)
     {0x2142A, pictureDecode, kLogAx | kLogSp, pictureDecodeScratch, "PictureDecoder_decode"},
+    {0x2CDCE, screenFillRectRoutine, kLogAx | kLogSp, 0, "Screen_fillRect"},
+    {0x2C696, screenDrawLineRoutine, kLogAx | kLogSp, 0, "Screen_drawLine"},
+    {0x2C1BC, screenPlotRoutine, kLogSp, 0, "Screen_plot"},          // (ax is undefined for a pixel outside the clipping rectangle)
 #endif
     {0, 0, 0, 0, 0}};
 

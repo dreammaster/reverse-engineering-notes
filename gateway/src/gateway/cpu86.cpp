@@ -16,7 +16,7 @@ static uint8_t *g_cov = 0;          // GW_EMUCOV: instruction addresses executed
 
 bool g_hashOn = getenv("GW_EMUHASH") != 0;
 uint64_t g_hashVal = 0xCBF29CE484222325ULL;
-uint32_t g_hashSkipLo = 0, g_hashSkipLen = 0;
+uint32_t g_hashSkipLo = 0, g_hashSkipLen = 0, g_hashStateLo = 0, g_hashStateLen = 0;
 static FILE *g_hashFile = 0;
 FILE *g_wlog = getenv("GW_EMUWLOG") ? fopen(getenv("GW_EMUWLOG"), "w") : 0;
 
@@ -843,6 +843,8 @@ intptr_t emuCall(uint16_t entryCs, uint16_t entryIp, bool farCall, bool dwordRet
 	c.sp = (uint16_t)g_sp;
 	c.ds = (uint16_t)kDataSeg;
 	c.df = false;
+	if (g_hashOn && g_hashStateLen == 0)
+		rewriteStateRange(&g_hashStateLo, &g_hashStateLen);
 	const bool hashing = g_hashOn;
 	g_hashOn = false;          // (for the traces: the arguments beyond the real ones are uninitialised locals of the generated code and differ from run to run)
 	for (int i = nargs - 1; i >= 0; i--)
@@ -863,11 +865,24 @@ intptr_t emuCall(uint16_t entryCs, uint16_t entryIp, bool farCall, bool dwordRet
 	TransFn translated = transLookup(entry, entryCs);
 	const RewriteEntry *rewrite = rewriteEntry(entry);          // (its log mask and scratch range count in both modes, so that the two can be compared)
 	const uint32_t savedSkipLo = g_hashSkipLo, savedSkipLen = g_hashSkipLen;
+	uint32_t scratchLo = 0, scratchHi = 0;
 	if (rewrite && rewrite->scratch) {
 		uint32_t lo = 0, hi = 0;
 		rewrite->scratch((uint16_t)c.sp, &lo, &hi);
+		scratchLo = lo;
+		scratchHi = hi;
 		g_hashSkipLo = lo;
 		g_hashSkipLen = hi - lo;
+	}
+	static const bool dumpState = getenv("GW_EMUSTATE") != 0;
+	if (dumpState && rewrite && scratchHi > scratchLo) {
+		fprintf(stderr, "[state] %05X args", entry);
+		for (int i = 0; i < 6; i++)
+			fprintf(stderr, " %04X", rw(c.ss, (uint16_t)(c.sp + 4 + 2 * i)));
+		fprintf(stderr, " before");
+		for (uint32_t a = scratchLo; a < scratchHi; a++)
+			fprintf(stderr, " %02X", g_mem[a]);
+		fputc(10, stderr);
 	}
 	if (translated)
 		translated((uint16_t)c.sp);
@@ -893,6 +908,15 @@ intptr_t emuCall(uint16_t entryCs, uint16_t entryIp, bool farCall, bool dwordRet
 			break;
 		}
 	}
+	if (dumpState && rewrite && scratchHi > scratchLo) {
+		fprintf(stderr, "[state] %05X h=%08X%08X after", entry, (uint32_t)(g_hashVal >> 32), (uint32_t)g_hashVal);
+		for (uint32_t a = scratchLo; a < scratchHi; a++)
+			fprintf(stderr, " %02X", g_mem[a]);
+		fputc(10, stderr);
+	}
+	if (g_hashOn)
+		for (uint32_t a = g_hashStateLo; a < g_hashStateLo + g_hashStateLen; a++)          // (the state that rewritten routines keep in memory: compared at the end of every call)
+			g_hashVal = (g_hashVal ^ (((uint64_t)(0xE0000 + (a - g_hashStateLo)) << 20) + g_mem[a])) * 0x100000001B3ULL;
 	intptr_t result = dwordRet ? (intptr_t)(((uint32_t)c.dx << 16) | c.ax) : (intptr_t)c.ax;
 	if (g_hashOn) {
 		if (!g_hashFile)
