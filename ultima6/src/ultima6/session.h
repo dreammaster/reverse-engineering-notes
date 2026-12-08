@@ -122,6 +122,9 @@ public:
 	void setDrunkForTest(int n) {
 		_drunk = n;
 	}
+	void changeLevelForTest(int nx, int ny, int nz) {
+		changeLevel(nx, ny, nz);
+	}
 	void fallAsleepForTest(int actor) {
 		_combat.fallAsleep(actor);
 	}

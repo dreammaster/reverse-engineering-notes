@@ -621,7 +621,7 @@ void Game::useLever(int idx) {
 }
 
 // climb_ladder (186DE): the squares come out exactly as the original computes them (surface chunk of the 4 x 4 around a dungeon ladder named by the quality bits); the sound, time
-// advance and the `sub_183B2` / `sub_185BE` bookkeeping are not done
+// advance and the gathering of the party at the ladder before it goes (`sub_183B2`: the members walk to the leader) are not done; the arrival (`sub_185BE`: the followers take their places) is, in changeLevel
 void Game::useLadder(int idx) {
 	const World::Obj o = _world.objects[idx];
 	int nx = o.x, ny = o.y, nz = o.z;
