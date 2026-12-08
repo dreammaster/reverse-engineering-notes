@@ -739,6 +739,7 @@ void Game::usePotionOn(int actor) {
 			noEffect = true;
 		} else {
 			a.status[actor] |= 0x08;
+			_combat.wakeSleeper(actor); // (use_potion 32FEB: the poison wakes a sleeper)
 		}
 		break;
 	case 4: // sleep
