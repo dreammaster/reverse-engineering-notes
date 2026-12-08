@@ -120,6 +120,13 @@ int main() {
 			g.performAttackForTest(c, 1, bow);
 		CHECK(w.actors.hp[1] < hp);
 		g.setTimeStopForTest(0);
+		// the Avatar's own blow turns it to the target and keeps the facing in its movement flags (perform_attack 2D293)
+		w.actors.hp[c] = 200;
+		w.actors.movementFlags[1] = (uint8_t)(w.actors.movementFlags[1] & 0xF8);
+		g.handleKey('A');
+		g.handleKey(KEY_RIGHT);
+		g.handleKey(KEY_ENTER);
+		CHECK((w.actors.movementFlags[1] & 7) == 2);
 	}
 	if (failures == 0)
 		std::printf("ok\n");

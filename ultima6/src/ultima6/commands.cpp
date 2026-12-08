@@ -255,7 +255,9 @@ void Game::attackAt(int tx, int ty) {
 		} else {
 			if (weapon != 0x19C) { // perform_attack 2D1DE: the attacker turns to the target, along the longer way (west, east, north or south)
 				int fx = _world.objects[k].x - _world.objects[_world.actorObject(attacker)].x, fy = _world.objects[k].y - _world.objects[_world.actorObject(attacker)].y;
-				_actors.face(attacker, std::abs(fx) > std::abs(fy) ? (fx < 0 ? 6 : 2) : (fy < 0 ? 0 : 4));
+				int fdir = std::abs(fx) > std::abs(fy) ? (fx < 0 ? 6 : 2) : (fy < 0 ? 0 : 4);
+				_world.actors.movementFlags[attacker] = (uint8_t)((_world.actors.movementFlags[attacker] & 0xF8) | fdir); // (the facing is kept in the movement flags, perform_attack 2D293)
+				_actors.face(attacker, fdir);
 			}
 			int opp = _combat.isMissile(attacker, target, weapon) ? _combat.interferer(attacker, _timeStop > 0) : -1;
 			if (opp >= 0) { // perform_attack 2D248 and sub_2D865 2D9B2: somebody next to the shooter, who struck it, stops the shot
