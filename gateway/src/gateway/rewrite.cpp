@@ -848,6 +848,71 @@ void windowScrollRoutine(uint16_t) {
 	returnFar(0);
 }
 
+/* ------------------------------------------------------------------ surface records (Image_allocateSurface, Memory_Release) */
+
+enum {
+	kLibraryDataSegment = 0xC7F2,       // the data segment of the library's code (the routines set DS to it)
+	kSurfaceSizeEa = 0x2A9C7,           // sub_2A9C7(width, height, mode): the size in bytes of a picture, a dword (more than 64K is too much)
+	kAllocateBlockEa = 0x242F8,         // new_handle(size): a far pointer to a new memory block, 0:0 when there is none
+	kFillSurfaceRecordEa = 0x2BBBA,     // sub_2BBBA(width, height, mode, block offset, block segment, record offset, record segment, flags): sets up the record
+	kFreeBlockEa = 0x2437E,             // kill_handle(offset, segment): frees a block, 0 when it worked
+	kSurfaceRecordSignature = 0xCA00,   // the first word of a surface record
+	kSurfaceRecordBlock = 0x18,         // the far pointer to the picture's memory block in it
+	kSurfaceRecordSize = 0x80,
+	kErrorNoMemory = -26, kErrorBadRecord = -28
+};
+
+/** calls a routine of the original with word arguments (the first is nearest to the return address); the stack is as it was afterwards, the result is dx:ax */
+uint32_t callWithWords(uint32_t ea, const uint16_t *args, int count) {
+	const uint16_t savedSp = c.sp;
+	for (int i = count - 1; i >= 0; i--)
+		push(args[i]);
+	callRoutine(ea);
+	c.sp = savedSp;
+	return ((uint32_t)c.dx << 16) | c.ax;
+}
+
+/** Image_allocateSurface(width, height, mode, record offset, record segment, flags); retf 12: allocates the memory of a picture and sets up its record; 0 or an error */
+void imageAllocateSurfaceRoutine(uint16_t) {
+	uint16_t arg[6];
+	for (int i = 0; i < 6; i++)
+		arg[i] = farArg(i);
+	KeepRegs keep;
+	c.ds = kLibraryDataSegment;
+	c.di = arg[3];
+	c.es = arg[4];
+	int16_t result = kErrorNoMemory;
+	const uint32_t size = callWithWords(kSurfaceSizeEa, arg, 3);
+	if ((size >> 16) == 0) {
+		const uint16_t bytes = (uint16_t)size;
+		const uint32_t block = callWithWords(kAllocateBlockEa, &bytes, 1);
+		if ((block >> 16) != 0) {
+			const uint16_t fill[8] = {arg[0], arg[1], arg[2], (uint16_t)block, (uint16_t)(block >> 16), arg[3], arg[4], arg[5]};
+			callWithWords(kFillSurfaceRecordEa, fill, 8);
+			result = 0;
+		}
+	}
+	c.ax = (uint16_t)result;
+	returnFar(12);
+}
+
+/** Memory_Release(record offset, record segment); retf 4: frees the memory of a picture and wipes its record; 0 or an error */
+void memoryReleaseRoutine(uint16_t) {
+	const uint16_t offset = farArg(0), segment = farArg(1);
+	KeepRegs keep;
+	c.ds = kLibraryDataSegment;
+	int16_t result = kErrorBadRecord;
+	if (rw(segment, offset) == kSurfaceRecordSignature) {
+		const uint16_t block[2] = {rw(segment, (uint16_t)(offset + kSurfaceRecordBlock)), rw(segment, (uint16_t)(offset + kSurfaceRecordBlock + 2))};
+		result = (int16_t)callWithWords(kFreeBlockEa, block, 2);
+		if (result == 0)
+			for (uint16_t i = 0; i < kSurfaceRecordSize; i++)
+				wb(segment, (uint16_t)(offset + i), 0xFF);
+	}
+	c.ax = (uint16_t)result;
+	returnFar(4);
+}
+
 /* ------------------------------------------------------------------ the AdLib driver's register level (opl2.cpp) */
 
 enum { kOpl2PatchSegmentVariable = 0x8FE6, kOpl2BuiltinPatchSegment = 0x401A, kOpl2UpdateChannelFrequencyEa = 0x1D7DA };
@@ -1124,6 +1189,8 @@ const RewriteEntry kRewriteTable[] = {
     {0x1D366, opl2LoadPatchBytesRoutine, kLogSp, 0, "Opl2_loadOperatorPatchBytes"},
     {0x1D448, opl2ApplyPatchRoutine, kLogSp, 0, "Opl2_applyOperatorSettings"},
     {0x1D492, opl2SetOperatorVolumeRoutine, kLogSp, 0, "Opl2_setOperatorVolume"},
+    {0x2BCA5, imageAllocateSurfaceRoutine, kLogAx | kLogSp, 0, "Image_allocateSurface"},
+    {0x2BD18, memoryReleaseRoutine, kLogAx | kLogSp, 0, "Memory_Release"},
     {0x2142A, pictureDecode, kLogAx | kLogSp, pictureDecodeScratch, "PictureDecoder_decode"},
     {0x2AD0E, surfaceDrawRoutine, kLogAx | kLogSp, 0, "Surface_draw"},
     {0x2AB1C, videoClearScreenRoutine, kLogAx | kLogSp, 0, "Video_ClearScreen"},

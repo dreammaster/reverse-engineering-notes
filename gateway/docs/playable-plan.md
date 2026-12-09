@@ -261,3 +261,6 @@ stack pointer - must be identical (`GW_REWRITELOG=1` shows that a rewrite runs).
   `GW_SELFTEST=1` runs all 12 routines from random driver variables, patch tables and arguments (720 trials) and compares the hash of the chip's port traffic
   (`g_oplTraffic`: writes and the number of status reads) and the memory of the driver. `GW_REWRITESKIP=<hex ea list>` switches single rewrites off to find which one
   makes a difference.
+* `Image_allocateSurface` (0x2BCA5) and `Memory_Release` (0x2BD18) are readable wrappers in `rewrite.cpp` (`callWithWords` calls the original's helpers - picture size, block
+  allocation, record set-up, block free - and leaves the stack as it was): too large a picture or no memory gives -26, a record without the 0xCA00 signature -28, a freed
+  record is wiped with 0xFF. gfx4 and p7 (99 and 77 calls) are identical.
