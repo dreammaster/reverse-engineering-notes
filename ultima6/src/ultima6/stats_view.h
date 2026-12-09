@@ -35,6 +35,9 @@ void drawStatsView(Framebuffer &screen, const World &world, int member);
 /** The objects the inventory panel lists for a member: readied ones first. */
 void inventoryItems(const World &world, int member, std::vector<int> &items);
 
+/** sub_1DF06: a weight in tenths of a stone as the whole stones the inventory shows (rounded at half a stone, but anything under one stone counts as one). */
+int weightInStones(int tenths);
+
 void drawInventoryView(Framebuffer &screen, const World &world, int member, int selected, std::vector<int> &items, int &scroll);
 
 /** The panel while talking: the speaker's portrait. */

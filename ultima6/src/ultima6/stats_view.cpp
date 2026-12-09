@@ -120,9 +120,15 @@ void drawActorView(Framebuffer &screen, const World &world, int actor, const std
 	Ui::drawText(screen, world.font, 176 + (17 - (int)name.size()) / 2 * 8, 8 + 10 * 8, name, 0x48);
 }
 
+// sub_1DF06: a weight in tenths of a stone as the whole stones shown: rounded at five tenths, but any weight under a stone counts as one
+int weightInStones(int tenths) {
+	int whole = tenths / 10, rest = tenths % 10;
+	return whole ? whole + (rest >= 5) : whole + (rest != 0);
+}
+
 // sub_1DF45 / sub_1DB44: the name at the top; the doll's eight places for what is readied (the frame tile 0x19B behind the thing, 0x19A for a free place, 0x185 for the hand a two-handed
 // weapon holds), the person in the corner, a pack of twelve places (four across, three down) that scrolls by rows of four with arrows when there is more, and the weights.
-// APPROX(28): the weights lines and the cursor are not the original's
+// APPROX(28): the cursor and the description line under the weights are not the original's
 void drawInventoryView(Framebuffer &screen, const World &world, int member, int selected, std::vector<int> &items, int &scroll) {
 	Ui::restorePaper(screen, world.paper, 176, 8, 136, 96);
 	const int FG = 0x48;
@@ -196,10 +202,14 @@ void drawInventoryView(Framebuffer &screen, const World &world, int member, int 
 		std::string d = Describe::object(world, o);
 		Ui::drawText(screen, world.font, 176, 88, d.substr(0, 17), FG);
 	}
+	// sub_1DF45 2BA-31F: row 9 of the window under the pack, "%d/%ds" at column 2 (what is readied against the strength) and at column 11 (everything carried against twice the strength),
+	// the weights in stones rounded by sub_1DF06
 	char buf[40];
-	int carried = world.carriedWeight(actor), most = world.actors.strength[actor] * 2 * 10;
-	std::snprintf(buf, sizeof buf, "%d.%d/%d.%d", carried / 10, carried % 10, most / 10, most % 10);
-	Ui::drawText(screen, world.font, 176, 96, buf, FG);
+	int strength = world.actors.strength[actor];
+	std::snprintf(buf, sizeof buf, "%d/%ds", weightInStones(Equipment::readiedWeight(world, actor)), strength);
+	Ui::drawText(screen, world.font, 176 + 2 * 8, 8 + 9 * 8, buf, FG);
+	std::snprintf(buf, sizeof buf, "%d/%ds", weightInStones(world.carriedWeight(actor)), strength * 2);
+	Ui::drawText(screen, world.font, 176 + 11 * 8, 8 + 9 * 8, buf, FG);
 }
 
 void drawTalkView(Framebuffer &screen, const World &world, int actor) {

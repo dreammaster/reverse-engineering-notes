@@ -2,6 +2,7 @@
 
 #include "ultima6/equipment.h"
 #include "ultima6/session.h"
+#include "ultima6/stats_view.h"
 
 #include <cstdio>
 #include <string>
@@ -11,6 +12,7 @@ using namespace Ultima6;
 using ::Ultima6::Ultima6::Equipment;
 using ::Ultima6::Ultima6::Game;
 using ::Ultima6::Ultima6::World;
+using ::Ultima6::Ultima6::weightInStones;
 
 static int failures = 0;
 
@@ -39,6 +41,10 @@ int main() {
 	CHECK(Equipment::slotClass(0x220) == 2, "one-handed");
 	CHECK(Equipment::slotClass(0x258) == 9, "arm");
 	CHECK(Equipment::slotClass(0x100) == -1, "not wearable");
+
+	// sub_1DF06: whole stones, rounded at five tenths, anything under one stone counts as one
+	CHECK(weightInStones(0) == 0 && weightInStones(1) == 1 && weightInStones(9) == 1 && weightInStones(10) == 1, "under a stone");
+	CHECK(weightInStones(14) == 1 && weightInStones(15) == 2 && weightInStones(24) == 2 && weightInStones(25) == 3, "rounding at five tenths");
 
 	static World w;
 	if (!w.load("u6/game")) {
