@@ -10001,7 +10001,7 @@ sub_152BD       endp
 ; Attributes: bp-based frame
 
 sub_15371       proc far                ; CODE XREF: sub_16125+200↓p
-                                        ; sub_1DF45+19C↓P
+                                        ; draw_inventory_panel+19C↓P
 
 var_4           = word ptr -4
 var_2           = word ptr -2
@@ -28812,7 +28812,7 @@ weight_room     endp
 
 ; Attributes: bp-based frame
 
-draw_equipment  proc far                ; CODE XREF: sub_1DF45+6E↓p
+draw_equipment  proc far                ; CODE XREF: draw_inventory_panel+6E↓p
                                         ; show_person+22C↓P ...
 
 var_4           = word ptr -4
@@ -29325,8 +29325,8 @@ draw_equipment  endp
 
 ; Attributes: bp-based frame
 
-sub_1DF06       proc far                ; CODE XREF: sub_1DF45+2BA↓p
-                                        ; sub_1DF45+306↓p
+weight_in_stones proc far               ; CODE XREF: draw_inventory_panel+2BA↓p
+                                        ; draw_inventory_panel+306↓p
 
 arg_0           = word ptr  6
 
@@ -29351,40 +29351,40 @@ arg_0           = word ptr  6
                 jmp     short loc_1DF2E
 ; ---------------------------------------------------------------------------
 
-loc_1DF2C:                              ; CODE XREF: sub_1DF06+1F↑j
+loc_1DF2C:                              ; CODE XREF: weight_in_stones+1F↑j
                 xor     ax, ax
 
-loc_1DF2E:                              ; CODE XREF: sub_1DF06+24↑j
+loc_1DF2E:                              ; CODE XREF: weight_in_stones+24↑j
                 add     ax, si
                 jmp     short loc_1DF3F
 ; ---------------------------------------------------------------------------
 
-loc_1DF32:                              ; CODE XREF: sub_1DF06+1A↑j
+loc_1DF32:                              ; CODE XREF: weight_in_stones+1A↑j
                 or      di, di
                 jz      short loc_1DF3B
                 mov     ax, 1
                 jmp     short loc_1DF3D
 ; ---------------------------------------------------------------------------
 
-loc_1DF3B:                              ; CODE XREF: sub_1DF06+2E↑j
+loc_1DF3B:                              ; CODE XREF: weight_in_stones+2E↑j
                 xor     ax, ax
 
-loc_1DF3D:                              ; CODE XREF: sub_1DF06+33↑j
+loc_1DF3D:                              ; CODE XREF: weight_in_stones+33↑j
                 add     ax, si
 
-loc_1DF3F:                              ; CODE XREF: sub_1DF06+2A↑j
+loc_1DF3F:                              ; CODE XREF: weight_in_stones+2A↑j
                 pop     di
                 pop     si
                 pop     bp
                 retf    2
-sub_1DF06       endp
+weight_in_stones endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame
 
-sub_1DF45       proc far                ; CODE XREF: rebuild_equipment+3B↓p
+draw_inventory_panel proc far           ; CODE XREF: rebuild_equipment+3B↓p
                                         ; inventory_scroll_down+24↓p ...
 
 var_A           = word ptr -0Ah
@@ -29405,8 +29405,8 @@ var_2           = word ptr -2
                 jmp     loc_1E26C
 ; ---------------------------------------------------------------------------
 
-loc_1DF5F:                              ; CODE XREF: sub_1DF45+E↑j
-                                        ; sub_1DF45+15↑j
+loc_1DF5F:                              ; CODE XREF: draw_inventory_panel+E↑j
+                                        ; draw_inventory_panel+15↑j
                 mov     ax, 0B0h
                 push    ax
                 mov     ax, 6
@@ -29457,7 +29457,7 @@ loc_1DF5F:                              ; CODE XREF: sub_1DF45+E↑j
                 jmp     short loc_1E007
 ; ---------------------------------------------------------------------------
 
-loc_1DFE3:                              ; CODE XREF: sub_1DF45+C9↓j
+loc_1DFE3:                              ; CODE XREF: draw_inventory_panel+C9↓j
                 mov     al, [di-5F55h]
                 mov     ah, 0
                 and     ax, 18h
@@ -29469,15 +29469,15 @@ loc_1DFE3:                              ; CODE XREF: sub_1DF45+C9↓j
                 cmp     ax, 8
                 jnz     short loc_1E000
 
-loc_1DFFF:                              ; CODE XREF: sub_1DF45+AA↑j
+loc_1DFFF:                              ; CODE XREF: draw_inventory_panel+AA↑j
                 inc     si
 
-loc_1E000:                              ; CODE XREF: sub_1DF45+B8↑j
+loc_1E000:                              ; CODE XREF: draw_inventory_panel+B8↑j
                 call    next_child_of
                 mov     di, ax
 
-loc_1E007:                              ; CODE XREF: sub_1DF45+83↑j
-                                        ; sub_1DF45+95↑j ...
+loc_1E007:                              ; CODE XREF: draw_inventory_panel+83↑j
+                                        ; draw_inventory_panel+95↑j ...
                 mov     al, byte_3E01E
                 mov     ah, 0
                 cmp     ax, si
@@ -29517,7 +29517,7 @@ loc_1E007:                              ; CODE XREF: sub_1DF45+83↑j
                 jmp     short loc_1E0A5
 ; ---------------------------------------------------------------------------
 
-loc_1E06B:                              ; CODE XREF: sub_1DF45+E1↑j
+loc_1E06B:                              ; CODE XREF: draw_inventory_panel+E1↑j
                 mov     bx, word_4BF59
                 shl     bx, 1
                 mov     ax, [bx+3548h]
@@ -29541,12 +29541,12 @@ loc_1E06B:                              ; CODE XREF: sub_1DF45+E1↑j
                 push    ax
                 call    sub_15497
 
-loc_1E0A5:                              ; CODE XREF: sub_1DF45+124↑j
+loc_1E0A5:                              ; CODE XREF: draw_inventory_panel+124↑j
                 xor     si, si
                 jmp     short loc_1E0F6
 ; ---------------------------------------------------------------------------
 
-loc_1E0A9:                              ; CODE XREF: sub_1DF45+1B8↓j
+loc_1E0A9:                              ; CODE XREF: draw_inventory_panel+1B8↓j
                 mov     al, [di-5F55h]
                 mov     ah, 0
                 and     ax, 18h
@@ -29558,7 +29558,7 @@ loc_1E0A9:                              ; CODE XREF: sub_1DF45+1B8↓j
                 cmp     ax, 8
                 jnz     short loc_1E0EF
 
-loc_1E0C5:                              ; CODE XREF: sub_1DF45+170↑j
+loc_1E0C5:                              ; CODE XREF: draw_inventory_panel+170↑j
                 push    di
                 mov     ax, si
                 and     ax, 3
@@ -29579,11 +29579,11 @@ loc_1E0C5:                              ; CODE XREF: sub_1DF45+170↑j
                 mov     [bx-18F1h], di
                 inc     si
 
-loc_1E0EF:                              ; CODE XREF: sub_1DF45+17E↑j
+loc_1E0EF:                              ; CODE XREF: draw_inventory_panel+17E↑j
                 call    next_child_of
                 mov     di, ax
 
-loc_1E0F6:                              ; CODE XREF: sub_1DF45+162↑j
+loc_1E0F6:                              ; CODE XREF: draw_inventory_panel+162↑j
                 or      di, di
                 jl      short loc_1E135
                 cmp     si, 0Ch
@@ -29591,7 +29591,7 @@ loc_1E0F6:                              ; CODE XREF: sub_1DF45+162↑j
                 jmp     short loc_1E135
 ; ---------------------------------------------------------------------------
 
-loc_1E101:                              ; CODE XREF: sub_1DF45+1F3↓j
+loc_1E101:                              ; CODE XREF: draw_inventory_panel+1F3↓j
                 mov     bx, si
                 shl     bx, 1
                 mov     word ptr [bx-18F1h], 0
@@ -29614,8 +29614,8 @@ loc_1E101:                              ; CODE XREF: sub_1DF45+1F3↓j
                 call    video_driver_call
                 inc     si
 
-loc_1E135:                              ; CODE XREF: sub_1DF45+1B3↑j
-                                        ; sub_1DF45+1BA↑j
+loc_1E135:                              ; CODE XREF: draw_inventory_panel+1B3↑j
+                                        ; draw_inventory_panel+1BA↑j
                 cmp     si, 0Ch
                 jl      short loc_1E101
                 mov     al, byte_4BF46
@@ -29635,7 +29635,7 @@ loc_1E135:                              ; CODE XREF: sub_1DF45+1B3↑j
                 jmp     short loc_1E174
 ; ---------------------------------------------------------------------------
 
-loc_1E161:                              ; CODE XREF: sub_1DF45+205↑j
+loc_1E161:                              ; CODE XREF: draw_inventory_panel+205↑j
                 mov     ax, 8
                 push    ax
                 push    ax
@@ -29644,7 +29644,7 @@ loc_1E161:                              ; CODE XREF: sub_1DF45+205↑j
                 push    ax              ; int
                 call    scroll_print_wrapped
 
-loc_1E174:                              ; CODE XREF: sub_1DF45+21A↑j
+loc_1E174:                              ; CODE XREF: draw_inventory_panel+21A↑j
                 cmp     byte_3E01E, 0
                 jnz     short loc_1E193
                 mov     ax, 8
@@ -29658,7 +29658,7 @@ loc_1E174:                              ; CODE XREF: sub_1DF45+21A↑j
                 jmp     short loc_1E1A9
 ; ---------------------------------------------------------------------------
 
-loc_1E193:                              ; CODE XREF: sub_1DF45+234↑j
+loc_1E193:                              ; CODE XREF: draw_inventory_panel+234↑j
                 mov     ax, 8
                 push    ax
                 mov     ax, 3
@@ -29668,13 +29668,13 @@ loc_1E193:                              ; CODE XREF: sub_1DF45+234↑j
                 push    ax              ; int
                 call    scroll_print_wrapped
 
-loc_1E1A9:                              ; CODE XREF: sub_1DF45+24C↑j
+loc_1E1A9:                              ; CODE XREF: draw_inventory_panel+24C↑j
                 mov     ax, word_4BF59
                 mov     [bp+var_4], ax
                 cmp     ax, 100h
                 jl      short loc_1E1CA
 
-loc_1E1B4:                              ; CODE XREF: sub_1DF45+283↓j
+loc_1E1B4:                              ; CODE XREF: draw_inventory_panel+283↓j
                 mov     ax, [bp+var_4]
                 mov     dx, 3
                 mul     dx
@@ -29684,7 +29684,7 @@ loc_1E1B4:                              ; CODE XREF: sub_1DF45+283↓j
                 cmp     ax, 100h
                 jge     short loc_1E1B4
 
-loc_1E1CA:                              ; CODE XREF: sub_1DF45+26D↑j
+loc_1E1CA:                              ; CODE XREF: draw_inventory_panel+26D↑j
                 mov     ax, 2
                 push    ax
                 mov     ax, 9
@@ -29707,7 +29707,7 @@ loc_1E1CA:                              ; CODE XREF: sub_1DF45+26D↑j
                 push    ax
                 push    word_4BF44
                 push    cs
-                call    near ptr sub_1DF06
+                call    near ptr weight_in_stones
                 push    ax
                 push    ds
                 mov     ax, offset aDDs ; "%d%/%ds"
@@ -29739,7 +29739,7 @@ loc_1E1CA:                              ; CODE XREF: sub_1DF45+26D↑j
                 add     ax, word_4BF44
                 push    ax
                 push    cs
-                call    near ptr sub_1DF06
+                call    near ptr weight_in_stones
                 push    ax
                 push    ds
                 mov     ax, offset aDDs ; "%d%/%ds"
@@ -29751,13 +29751,13 @@ loc_1E1CA:                              ; CODE XREF: sub_1DF45+26D↑j
                 push    [bp+var_A]
                 call    sub_14690
 
-loc_1E26C:                              ; CODE XREF: sub_1DF45+17↑j
+loc_1E26C:                              ; CODE XREF: draw_inventory_panel+17↑j
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf
-sub_1DF45       endp
+draw_inventory_panel endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -29806,7 +29806,7 @@ loc_1E2A5:                              ; CODE XREF: rebuild_equipment+1D↑j
                 push    cs
                 call    near ptr weight_room
                 push    cs
-                call    near ptr sub_1DF45
+                call    near ptr draw_inventory_panel
                 pop     si
                 pop     bp
                 retf    2
@@ -30016,7 +30016,7 @@ inventory_scroll_down proc far          ; CODE XREF: read_command_key+10F↑P
                 jge     short loc_1E48A
                 add     byte_3E01E, 4
                 push    cs
-                call    near ptr sub_1DF45
+                call    near ptr draw_inventory_panel
                 mov     ax, 0B6D0h
                 push    ax
                 call    scroll_select_window
@@ -30041,7 +30041,7 @@ inventory_scroll_up proc far            ; CODE XREF: read_command_key+104↑P
                 jb      short loc_1E4B3
                 sub     byte_3E01E, 4
                 push    cs
-                call    near ptr sub_1DF45
+                call    near ptr draw_inventory_panel
                 mov     ax, 0B6D0h
                 push    ax
                 call    scroll_select_window
@@ -72476,7 +72476,7 @@ loc_323B2:                              ; CODE XREF: use_door+C9↑j
                                         ; use_door+F4↑j ...
                 test    byte ptr [si-5F55h], 18h
                 jz      short loc_323BE
-                call    sub_1DF45
+                call    draw_inventory_panel
 
 loc_323BE:                              ; CODE XREF: use_door+16B↑j
                 pop     di
@@ -72748,7 +72748,7 @@ loc_32592:                              ; CODE XREF: use_key_or_lockpick+154↑j
 ; ---------------------------------------------------------------------------
 
 loc_3259D:                              ; CODE XREF: use_key_or_lockpick+17A↑j
-                call    sub_1DF45
+                call    draw_inventory_panel
                 jmp     loc_32659
 ; ---------------------------------------------------------------------------
 
@@ -73074,7 +73074,7 @@ loc_327DD:                              ; CODE XREF: use_torch+131↑j
 loc_3281A:                              ; CODE XREF: use_torch+5F↑j
                 cmp     word_3DD10, 92h
                 jnz     short loc_32827
-                call    sub_1DF45
+                call    draw_inventory_panel
 
 loc_32827:                              ; CODE XREF: use_torch+42↑j
                                         ; use_torch+1BF↑j
@@ -73135,7 +73135,7 @@ loc_32873:                              ; CODE XREF: use_gems+F↑j
                                         ; use_gems+3C↑j
                 cmp     word_3DD10, 92h
                 jnz     short loc_32880
-                call    sub_1DF45
+                call    draw_inventory_panel
 
 loc_32880:                              ; CODE XREF: use_gems+4A↑j
                 pop     di
@@ -73593,7 +73593,7 @@ loc_32B25:                              ; CODE XREF: bury_object+5C↑j
                 call    put_thing_on_square
                 cmp     word_3DD10, 92h
                 jnz     short loc_32BBF
-                call    sub_1DF45
+                call    draw_inventory_panel
                 jmp     short loc_32BBF
 ; ---------------------------------------------------------------------------
 
@@ -74024,7 +74024,7 @@ loc_32E93:                              ; CODE XREF: use_beehive+20↑j
                 push    ax
                 call    scroll_printf
                 add     sp, 6
-                call    sub_1DF45
+                call    draw_inventory_panel
 
 loc_32EBF:                              ; CODE XREF: use_beehive+2E↑j
                 pop     di
@@ -74480,7 +74480,7 @@ loc_33215:                              ; CODE XREF: light_powder_keg+1C↑j
 ; ---------------------------------------------------------------------------
 
 loc_33254:                              ; CODE XREF: light_powder_keg+5D↑j
-                call    sub_1DF45
+                call    draw_inventory_panel
                 jmp     short loc_3326C
 ; ---------------------------------------------------------------------------
 
@@ -77162,7 +77162,7 @@ loc_344DA:                              ; CODE XREF: use_fishing_pole+F9↑j
 loc_344EC:                              ; CODE XREF: use_fishing_pole+108↑j
                 cmp     word_3DD10, 92h
                 jnz     short loc_344F9
-                call    sub_1DF45
+                call    draw_inventory_panel
 
 loc_344F9:                              ; CODE XREF: use_fishing_pole+11C↑j
                 pop     di
@@ -77193,7 +77193,7 @@ arg_0           = word ptr  6
                 mov     sp, bp
                 cmp     word_3DD10, 92h
                 jnz     short loc_34527
-                call    sub_1DF45
+                call    draw_inventory_panel
 
 loc_34527:                              ; CODE XREF: use_drink+21↑j
                 pop     bp
@@ -77365,7 +77365,7 @@ loc_34643:                              ; CODE XREF: use_fountain+F7↑j
                                         ; use_fountain+10A↑j
                 cmp     word_3DD10, 92h
                 jnz     short loc_34650
-                call    sub_1DF45
+                call    draw_inventory_panel
 
 loc_34650:                              ; CODE XREF: use_fountain+11E↑j
                 pop     di
@@ -79448,7 +79448,7 @@ loc_35627:                              ; CODE XREF: use_food+33↑j
 loc_3562D:                              ; CODE XREF: use_food+52↑j
                 or      di, di
                 jz      short loc_35636
-                call    sub_1DF45
+                call    draw_inventory_panel
 
 loc_35636:                              ; CODE XREF: use_food+5C↑j
                 pop     di
@@ -90382,7 +90382,7 @@ loc_3A615:                              ; CODE XREF: cmd_rest+42F↑j
 loc_3A623:                              ; CODE XREF: cmd_rest+43C↑j
                 cmp     word_3DD10, 92h
                 jnz     short loc_3A630
-                call    sub_1DF45
+                call    draw_inventory_panel
 
 loc_3A630:                              ; CODE XREF: cmd_rest+44C↑j
                 xor     si, si
@@ -97334,10 +97334,10 @@ a3d_0           db '%3d',0              ; DATA XREF: draw_stats_panel+19F↑o
                                         ; __exec+B8↑o
 aLevExp         db 'Lev%/Exp',0         ; DATA XREF: draw_stats_panel+1D4↑o
 aDD             db '%d%/%d',0           ; DATA XREF: draw_stats_panel+1FC↑o
-asc_3E0FF       db '      ',0           ; DATA XREF: sub_1DF45+293↑o
-                                        ; sub_1DF45+2D9↑o
-aDDs            db '%d%/%ds',0          ; DATA XREF: sub_1DF45+2BF↑o
-                                        ; sub_1DF45+30B↑o
+asc_3E0FF       db '      ',0           ; DATA XREF: draw_inventory_panel+293↑o
+                                        ; draw_inventory_panel+2D9↑o
+aDDs            db '%d%/%ds',0          ; DATA XREF: draw_inventory_panel+2BF↑o
+                                        ; draw_inventory_panel+30B↑o
                 db  45h ; E
                 db  3Ah ; :
                 db    0

@@ -352,6 +352,8 @@ FUNCTIONS = [
     (0x1D766, "equipment_slot_class", 'the class of a readied-able thing: 0 head, 1 neck, 2 one hand, 4 body, 5 shield, 7 feet, 8 two hands, 9 ring/arm, -1 none'),
     (0x1E272, "rebuild_equipment", 'clears the slot table (ds:E6E4) and the pack list, then weight_room and the redraw'),
     (0x1DB44, "draw_equipment", 'draws the things of the eight slots (ds:E6E4) at their places in the inventory view'),
+    (0x1DF45, "draw_inventory_panel", 'the inventory panel: name, doll, person, the twelve pack places from the scroll row, the arrows and the two "%d/%ds" weights'),
+    (0x1DF06, "weight_in_stones", 'tenths of a stone to whole stones: rounded at five tenths, anything under a stone counts as one'),
     (0x17494, "scroll_select_window", 'selects the text window descriptor (word_3DD2F) and copies its cursor'),
 
     (0x2DC33, "choose_weapon", 'the weapon an acting person chooses: the best that reaches the target, a spell charge one time in four'),
