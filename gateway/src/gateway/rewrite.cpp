@@ -11,6 +11,7 @@
 #include "gateway/blit.h"
 #include "gateway/palette.h"
 #include "gateway/scroll.h"
+#include "gateway/opl2.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -847,6 +848,224 @@ void windowScrollRoutine(uint16_t) {
 	returnFar(0);
 }
 
+/* ------------------------------------------------------------------ the AdLib driver's register level (opl2.cpp) */
+
+enum { kOpl2PatchSegmentVariable = 0x8FE6, kOpl2BuiltinPatchSegment = 0x401A, kOpl2UpdateChannelFrequencyEa = 0x1D7DA };
+
+class EmulatedOpl2Host : public Opl2Host {
+public:
+	EmulatedOpl2Host() : lastRead(0), lastPort(0) {}
+	virtual uint8_t variable8(uint16_t offset) { return rb(c.ds, offset); }
+	virtual uint16_t variable16(uint16_t offset) { return rw(c.ds, offset); }
+	virtual void setVariable8(uint16_t offset, uint8_t value) { wb(c.ds, offset, value); }
+	virtual void setVariable16(uint16_t offset, uint16_t value) { ww(c.ds, offset, value); }
+	virtual uint8_t patch8(uint16_t offset) { return rb(rw(c.ds, kOpl2PatchSegmentVariable), offset); }
+	virtual uint8_t builtinPatch8(uint16_t offset) { return rb(kOpl2BuiltinPatchSegment, offset); }
+	virtual void setBuiltinPatch8(uint16_t offset, uint8_t value) { wb(kOpl2BuiltinPatchSegment, offset, value); }
+	virtual void portOut(uint16_t port, uint8_t value) { hwOut(port, value); }
+	virtual uint8_t portIn(uint16_t port) { lastPort = port; return lastRead = hwIn(port); }
+	virtual void callWriteRegister(uint8_t reg, uint8_t value) {          // (a host call of the generated code: it counts for the sound's time base)
+		const intptr_t args[2] = {reg, value};
+		hostCall("Opl2_writeRegister", args, 2);
+	}
+	virtual void updateChannelFrequency(uint16_t channel) {
+		push(channel);
+		callRoutine(kOpl2UpdateChannelFrequencyEa);
+		c.sp = (uint16_t)(c.sp + 2);
+	}
+	uint8_t lastRead;
+	uint16_t lastPort;
+};
+
+/** the values of a patch given as an array of words in memory (the low bytes count) or of bytes */
+class EmulatedPatchSource : public Opl2PatchSource {
+public:
+	EmulatedPatchSource(uint16_t seg, uint16_t off, unsigned stride) : _seg(seg), _off(off), _stride(stride) {}
+	virtual uint8_t value(unsigned index) { return rb(_seg, (uint16_t)(_off + index * _stride)); }
+private:
+	uint16_t _seg, _off;
+	unsigned _stride;
+};
+
+/** GW_SELFTEST=1: at the first register write both versions of every AdLib routine run from random driver state (random variables and patch tables, random arguments); the
+ *  chip port traffic (writes and the number of status reads), the memory of the driver, the result and the registers that the callers can see are compared. */
+void selfTestOpl2() {
+	static bool done = false;
+	if (done)
+		return;
+	done = true;
+	struct Case { uint32_t ea; const char *name; int args; };
+	static const Case cases[] = {
+		{0x1CAF6, "writeRegister", 2}, {0x1CD72, "detect", 0}, {0x1CE20, "initialise", 0}, {0x1CEC0, "setRhythmMode", 1}, {0x1CF1C, "enableWaveformSelect", 1},
+		{0x1CF6E, "setMasterVolume", 1}, {0x1CF90, "setDepths", 3}, {0x1D1FE, "loadDefaultPatches", 0}, {0x1D2FC, "loadPatch", 4}, {0x1D366, "loadPatchBytes", 4},
+		{0x1D448, "applyPatch", 1}, {0x1D492, "setOperatorVolume", 1}
+	};
+	struct Range { uint16_t seg; uint16_t from, to; };
+	const uint16_t patchSeg = rw(c.ds, kOpl2PatchSegmentVariable);
+	fprintf(stderr, "[selftest] AdLib: patch segment variable %04X, built in %04X%c", patchSeg, kOpl2BuiltinPatchSegment, 10);
+	const Range ranges[3] = {{c.ds, 0x9D30, 0x9D70}, {patchSeg, 0, 0x600}, {kOpl2BuiltinPatchSegment, 0, 0x600}};
+	std::vector<uint8_t> original[3];
+	for (int r = 0; r < 3; r++)
+		for (uint16_t a = ranges[r].from; a < ranges[r].to; a++)
+			original[r].push_back(rb(ranges[r].seg, a));
+	const uint16_t savedPort = rw(c.ds, 0xBCB0), savedVolume = rw(c.ds, 0xBCB2);
+	const bool hashing = g_hashOn;
+	const uint32_t savedStateLo = g_hashStateLo, savedStateLen = g_hashStateLen;
+	g_hashStateLen = 0;
+	uint32_t seed = 4242;
+	struct Rng {
+		uint32_t &s;
+		unsigned next(unsigned n) { s = s * 1103515245u + 12345u; return (s >> 16) % n; }
+	} rng = {seed};
+	int failures = 0, trials = 0;
+	for (int t = 0; t < 60 * (int)(sizeof cases / sizeof cases[0]) && failures < 20; t++) {
+		const Case &test = cases[t % (sizeof cases / sizeof cases[0])];
+		// the same random start for both versions: a variable area, tables and arguments
+		std::vector<uint8_t> start[3];
+		for (int r = 0; r < 3; r++)
+			for (uint16_t a = ranges[r].from; a < ranges[r].to; a++)
+				start[r].push_back((uint8_t)rng.next(256));
+		const bool rhythm = rng.next(2) != 0;
+		const uint16_t args[4] = {(uint16_t)rng.next(18), (uint16_t)(0x400 + rng.next(0x40)), kOpl2BuiltinPatchSegment, (uint16_t)rng.next(256)};
+		uint16_t argument[4] = {args[0], args[1], args[2], args[3]};
+		if (test.ea == 0x1CAF6) { argument[0] = (uint16_t)rng.next(256); argument[1] = (uint16_t)rng.next(256); }
+		if (test.ea == 0x1CF6E) argument[0] = (uint16_t)rng.next(20);
+		if (test.ea == 0x1CEC0 || test.ea == 0x1CF1C || test.ea == 0x1CF90) { argument[0] = (uint16_t)rng.next(2); argument[1] = (uint16_t)rng.next(2); argument[2] = (uint16_t)rng.next(2); }
+		uint64_t traffic[2];
+		std::vector<uint8_t> after[2][3];
+		uint16_t axAfter[2], bxAfter[2], cxAfter[2], dxAfter[2];
+		for (int run = 0; run < 2; run++) {
+			for (int r = 0; r < 3; r++)
+				for (uint16_t a = ranges[r].from; a < ranges[r].to; a++)
+					wb(ranges[r].seg, a, start[r][a - ranges[r].from]);
+			wb(c.ds, 0x9D33, rhythm ? 1 : 0);
+			ww(c.ds, 0xBCB0, savedPort);
+			ww(c.ds, 0xBCB2, savedVolume);
+			Cpu savedCpu = c;
+			g_oplTraffic = 1;
+			g_rewriteSuspended = run == 0;
+			for (int i = test.args - 1; i >= 0; i--)
+				push(argument[i]);
+			c.ax = 0x1234; c.bx = 0x2345; c.cx = 0x3456; c.dx = 0x4567;
+			callRoutine(test.ea);
+			g_rewriteSuspended = false;
+			axAfter[run] = c.ax; bxAfter[run] = c.bx; cxAfter[run] = c.cx; dxAfter[run] = c.dx;
+			c = savedCpu;
+			traffic[run] = g_oplTraffic;
+			for (int r = 0; r < 3; r++)
+				for (uint16_t a = ranges[r].from; a < ranges[r].to; a++)
+					after[run][r].push_back(rb(ranges[r].seg, a));
+		}
+		trials++;
+		bool memoryDiffers = false;
+		for (int r = 0; r < 3; r++)
+			memoryDiffers = memoryDiffers || after[0][r] != after[1][r];
+		if (traffic[0] != traffic[1] || memoryDiffers || (test.ea == 0x1CD72 && axAfter[0] != axAfter[1])) {
+			fprintf(stderr, "[selftest] AdLib %s differs (trial %d, rhythm %d, args %u %u %u %u): ports %s, memory %s, ax %04X/%04X bx %04X/%04X cx %04X/%04X dx %04X/%04X%c", test.name, t, rhythm,
+				argument[0], argument[1], argument[2], argument[3], traffic[0] != traffic[1] ? "differ" : "same", memoryDiffers ? "differs" : "same",
+				axAfter[0], axAfter[1], bxAfter[0], bxAfter[1], cxAfter[0], cxAfter[1], dxAfter[0], dxAfter[1], 10);
+			failures++;
+		}
+	}
+	for (int r = 0; r < 3; r++)
+		for (uint16_t a = ranges[r].from; a < ranges[r].to; a++)
+			wb(ranges[r].seg, a, original[r][a - ranges[r].from]);
+	ww(c.ds, 0xBCB0, savedPort);
+	ww(c.ds, 0xBCB2, savedVolume);
+	g_hashOn = hashing;
+	g_hashStateLo = savedStateLo;
+	g_hashStateLen = savedStateLen;
+	fprintf(stderr, "[selftest] AdLib: %d trials, %d differences%c", trials, failures, 10);
+}
+
+/** the AdLib routines: (entry, name) -> one adapter each; all return with a plain retf */
+void opl2WriteRegisterRoutine(uint16_t) {
+	static const bool selfTest = getenv("GW_SELFTEST") != 0;
+	if (selfTest)
+		selfTestOpl2();
+	const uint16_t reg = farArg(0), value = farArg(1);
+	EmulatedOpl2Host host;
+	Opl2Driver(host).writeRegister((uint8_t)reg, (uint8_t)value);
+	c.dx = rw(c.ds, 0xBCB0);
+	c.ax = (uint16_t)((value & 0xFF00) | host.lastRead);
+	returnFar(0);
+}
+void opl2DetectRoutine(uint16_t) {
+	KeepRegs keep;
+	EmulatedOpl2Host host;
+	c.ax = Opl2Driver(host).detect();
+	returnFar(0);
+}
+void opl2InitRoutine(uint16_t) {
+	KeepRegs keep;
+	EmulatedOpl2Host host;
+	Opl2Driver(host).initialise();
+	returnFar(0);
+}
+void opl2SetRhythmModeRoutine(uint16_t) {
+	const uint16_t on = farArg(0);
+	KeepRegs keep;
+	EmulatedOpl2Host host;
+	Opl2Driver(host).setRhythmMode(on);
+	returnFar(0);
+}
+void opl2EnableWaveformSelectRoutine(uint16_t) {
+	const uint16_t on = farArg(0);
+	KeepRegs keep;
+	EmulatedOpl2Host host;
+	Opl2Driver(host).enableWaveformSelect(on);
+	returnFar(0);
+}
+void opl2SetMasterVolumeRoutine(uint16_t) {
+	const uint16_t volume = farArg(0);
+	EmulatedOpl2Host host;
+	Opl2Driver(host).setMasterVolume(volume);
+	returnFar(0);
+}
+void opl2SetDepthsRoutine(uint16_t) {
+	const uint8_t tremolo = (uint8_t)farArg(0), vibrato = (uint8_t)farArg(1), noteSelect = (uint8_t)farArg(2);
+	EmulatedOpl2Host host;
+	Opl2Driver(host).setDepths(tremolo, vibrato, noteSelect);
+	returnFar(0);
+}
+void opl2LoadDefaultPatchesRoutine(uint16_t) {
+	KeepRegs keep;
+	EmulatedOpl2Host host;
+	Opl2Driver(host).loadDefaultPatches();
+	returnFar(0);
+}
+/** loadPatch(operator, far pointer to 13 words, extra): the values are the low bytes of words */
+void opl2LoadPatchRoutine(uint16_t) {
+	const uint16_t op = farArg(0), off = farArg(1), seg = farArg(2), extra = farArg(3);
+	KeepRegs keep;
+	EmulatedOpl2Host host;
+	EmulatedPatchSource source(seg, off, 2);
+	Opl2Driver(host).loadPatch(op, source, extra);
+	returnFar(0);
+}
+/** the same for 13 bytes */
+void opl2LoadPatchBytesRoutine(uint16_t) {
+	const uint16_t op = farArg(0), off = farArg(1), seg = farArg(2), extra = farArg(3);
+	KeepRegs keep;
+	EmulatedOpl2Host host;
+	EmulatedPatchSource source(seg, off, 1);
+	Opl2Driver(host).loadPatch(op, source, extra);
+	returnFar(0);
+}
+void opl2ApplyPatchRoutine(uint16_t) {
+	const uint16_t op = farArg(0);
+	EmulatedOpl2Host host;
+	Opl2Driver(host).applyPatch(op);
+	returnFar(0);
+}
+void opl2SetOperatorVolumeRoutine(uint16_t) {
+	const uint16_t op = farArg(0);
+	KeepRegs keep;
+	EmulatedOpl2Host host;
+	Opl2Driver(host).setOperatorVolume(op);
+	returnFar(0);
+}
+
 /** Screen_fillRect(left, top, right, bottom, flags); retf 0Ah */
 void screenFillRectRoutine(uint16_t) {
 	KeepRegs keep;
@@ -893,6 +1112,18 @@ void rewriteStateRange(uint32_t *lo, uint32_t *len) {
 
 const RewriteEntry kRewriteTable[] = {
 #ifndef GW_GAME2          // (the addresses are those of Gateway; Gateway II has none yet)
+    {0x1CAF6, opl2WriteRegisterRoutine, kLogSp, 0, "Opl2_writeRegister"},
+    {0x1CD72, opl2DetectRoutine, kLogAx | kLogSp, 0, "Opl2_detect"},
+    {0x1CE20, opl2InitRoutine, kLogSp, 0, "Opl2_initialise"},
+    {0x1CEC0, opl2SetRhythmModeRoutine, kLogSp, 0, "Opl2_setRhythmMode"},
+    {0x1CF1C, opl2EnableWaveformSelectRoutine, kLogSp, 0, "Opl2_enableWaveformSelect"},
+    {0x1CF6E, opl2SetMasterVolumeRoutine, kLogSp, 0, "Opl2_setMasterVolume"},
+    {0x1CF90, opl2SetDepthsRoutine, kLogSp, 0, "Opl2_setDepths"},
+    {0x1D1FE, opl2LoadDefaultPatchesRoutine, kLogSp, 0, "Opl2_loadDefaultPatches"},
+    {0x1D2FC, opl2LoadPatchRoutine, kLogSp, 0, "Opl2_loadOperatorPatch"},
+    {0x1D366, opl2LoadPatchBytesRoutine, kLogSp, 0, "Opl2_loadOperatorPatchBytes"},
+    {0x1D448, opl2ApplyPatchRoutine, kLogSp, 0, "Opl2_applyOperatorSettings"},
+    {0x1D492, opl2SetOperatorVolumeRoutine, kLogSp, 0, "Opl2_setOperatorVolume"},
     {0x2142A, pictureDecode, kLogAx | kLogSp, pictureDecodeScratch, "PictureDecoder_decode"},
     {0x2AD0E, surfaceDrawRoutine, kLogAx | kLogSp, 0, "Surface_draw"},
     {0x2AB1C, videoClearScreenRoutine, kLogAx | kLogSp, 0, "Video_ClearScreen"},

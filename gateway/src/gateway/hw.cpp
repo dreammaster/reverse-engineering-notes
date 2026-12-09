@@ -288,11 +288,15 @@ void hwVideoWrite(uint16_t seg, uint16_t off, uint8_t val) {
 	}
 }
 
+uint64_t g_oplTraffic = 1;
+
 uint8_t hwIn(uint16_t port) {
 	{
 		uint8_t sv;
-		if (soundIn(port, sv))
+		if (soundIn(port, sv)) {
+			g_oplTraffic = (g_oplTraffic ^ (0xF1000 + port)) * 0x100000001B3ULL;          // (every read of the status register advances the chip's clock: the number of them counts)
 			return sv;
+		}
 	}
 	switch (port) {
 	case 0x3C0: return v.attrIndex;
@@ -327,8 +331,10 @@ uint8_t hwIn(uint16_t port) {
 void hwOut(uint16_t port, uint8_t val) {
 	if (g_hashOn && !(g_hashVideo && (port == 0x3CE || port == 0x3CF || port == 0x3C4 || port == 0x3C5)))          // (the graphics controller and sequencer are part of the video hash)
 		hashMix(0xF0000 + port, val);
-	if (soundOut(port, val))
+	if (soundOut(port, val)) {
+		g_oplTraffic = (g_oplTraffic ^ (((uint64_t)port << 8) + val)) * 0x100000001B3ULL;
 		return;
+	}
 	switch (port) {
 	case 0x3C0:
 		if (!v.attrFlip) {

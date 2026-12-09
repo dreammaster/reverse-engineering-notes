@@ -36,6 +36,7 @@ $CXX -c "$SRC/gateway/screen.cpp" -o "$OUT/screen.o" &
 $CXX -c "$SRC/gateway/blit.cpp" -o "$OUT/blit.o" &
 $CXX -c "$SRC/gateway/palette.cpp" -o "$OUT/palette.o" &
 $CXX -c "$SRC/gateway/scroll.cpp" -o "$OUT/scroll.o" &
+$CXX -c "$SRC/gateway/opl2.cpp" -o "$OUT/opl2.o" &
 $CXX -O2 -c "$SRC/gateway/sound.cpp" -o "$OUT/sound.o" &
 $CXX -c "$SRC/../../xanth/src/common/files.cpp" -o "$OUT/files.o" &
 $CXX -c "$SRC/gateway/image.cpp" -o "$OUT/image.o" &

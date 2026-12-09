@@ -7,6 +7,7 @@
 #include "gateway/rt.h"
 
 #include <map>
+#include <string>
 
 namespace GW {
 
@@ -166,8 +167,18 @@ TransFn transLookup(uint32_t ea, uint16_t cs) {
 	if (noTrans)
 		return 0;
 	if (!noRewrite && !g_rewriteSuspended)
-		if (const RewriteEntry *r = rewriteEntry(ea))
-			return r->fn;
+		if (const RewriteEntry *r = rewriteEntry(ea)) {
+			static const char *skip = getenv("GW_REWRITESKIP");                  // (to find which rewrite makes a difference: a comma separated list of addresses in hex, e.g. 1D2FC,1D366)
+			char key[16];
+			snprintf(key, sizeof key, ",%X,", (unsigned)ea);
+			bool skipped = false;
+			if (skip) {
+				std::string list = std::string(",") + skip + ",";
+				skipped = list.find(key) != std::string::npos;
+			}
+			if (!skipped)
+				return r->fn;
+		}
 	if (index.empty())
 		for (const TransEntry *e = kTransTable; e->fn; e++)
 			index[e->ea] = e;
@@ -846,8 +857,11 @@ static struct CovInit {
 } g_covInit;
 static unsigned long g_traceLeft = getenv("GW_EMUTRACE") ? strtoul(getenv("GW_EMUTRACE"), 0, 10) : 0;
 
+static int g_emuDepth = 0;
+static const bool g_hashOuterOnly = getenv("GW_EMUHASHOUTER") != 0;          // (traces of rewrites that replace a chain of calls: only the outermost call is listed, its hash covers the nested ones)
 intptr_t emuCall(uint16_t entryCs, uint16_t entryIp, bool farCall, bool dwordRet, const intptr_t *args, int nargs) {
 	Cpu saved = c;
+	g_emuDepth++;
 	g_emuCalls++;
 	uint32_t savedSp = g_sp;
 	const uint32_t entry = lin(entryCs, entryIp);
@@ -934,13 +948,14 @@ intptr_t emuCall(uint16_t entryCs, uint16_t entryIp, bool farCall, bool dwordRet
 		if (++callNumber == dumpAt && getenv("GW_EMUDUMPFILE"))
 			hwVideoDump(getenv("GW_EMUDUMPFILE"));
 	}
-	if (g_hashOn && g_hashVideo)
+	const bool listed = !g_hashOuterOnly || g_emuDepth == 1;
+	if (g_hashOn && g_hashVideo && listed)
 		g_hashVal = (g_hashVal ^ hwVideoHash()) * 0x100000001B3ULL;
-	if (g_hashOn)
+	if (g_hashOn && listed)
 		for (uint32_t a = g_hashStateLo; a < g_hashStateLo + g_hashStateLen; a++)          // (the state that rewritten routines keep in memory: compared at the end of every call)
 			g_hashVal = (g_hashVal ^ (((uint64_t)(0xE0000 + (a - g_hashStateLo)) << 20) + g_mem[a])) * 0x100000001B3ULL;
 	intptr_t result = dwordRet ? (intptr_t)(((uint32_t)c.dx << 16) | c.ax) : (intptr_t)c.ax;
-	if (g_hashOn) {
+	if (g_hashOn && listed) {
 		if (!g_hashFile)
 			g_hashFile = fopen(getenv("GW_EMUHASH"), "w");
 		static const unsigned defaultMask = getenv("GW_EMULOGMASK") ? (unsigned)strtoul(getenv("GW_EMULOGMASK"), 0, 0) : (unsigned)kLogAll;          // (a run that compares readable rewrites ignores the registers the original leaves behind)
@@ -967,6 +982,7 @@ intptr_t emuCall(uint16_t entryCs, uint16_t entryIp, bool farCall, bool dwordRet
 		fprintf(stderr, "[emu] fault while running %05X\n", entry);
 	g_hashSkipLo = savedSkipLo;
 	g_hashSkipLen = savedSkipLen;
+	g_emuDepth--;
 	c = saved;
 	g_sp = savedSp;
 	return result;

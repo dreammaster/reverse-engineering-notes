@@ -28,6 +28,7 @@ inline uint8_t rb(uint16_t seg, uint16_t off) {
 }
 extern bool g_hashOn;                 // GW_EMUHASH: a running hash of every memory write and port write of the interpreted/translated code
 extern uint64_t g_hashVal;
+extern uint64_t g_oplTraffic;          // (hash of the ports of the sound chip: writes and the number of status reads; for the self tests)
 extern uint32_t g_hashSkipLo, g_hashSkipLen, g_hashStateLo, g_hashStateLen;
 extern bool g_hashVideo;               // GW_EMUHASHVIDEO: video memory and graphics controller are compared as a whole at the end of every call, not write by write
 extern FILE *g_wlog;                  // GW_EMUWLOG: the writes themselves (to find where two runs diverge)

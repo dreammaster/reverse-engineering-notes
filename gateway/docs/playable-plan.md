@@ -252,3 +252,12 @@ stack pointer - must be identical (`GW_REWRITELOG=1` shows that a rewrite runs).
 * `Screen_setEGAPalette` (0x22AFC; `palette.h`/`palette.cpp`): the colour list (EGA bytes, three bytes per colour, or the grey ramp of a monochrome display) becomes DAC
   component writes or attribute register writes on a `PaletteHardware`; the walks only use "type 2, DAC", so `GW_SELFTEST=1` loads 300 random palettes (every type, with and
   without DAC, monochrome or not) through both versions and compares the hash of all port writes.
+* The AdLib driver's register level (0x1CAF6 .. 0x1D492; `opl2.h`/`opl2.cpp`, `Opl2Driver` on an `Opl2Host` interface): register write with the chip's delay reads (6 + 35 status
+  reads), detection, reset, rhythm mode, waveform select, master volume, depths, loading and programming of the 18 operator patches. The state stays in the emulated data
+  segment (the generated sound code shares it), so the host reads and writes it directly. Two pitfalls: (1) in `GW_SOUNDWAV` mode the sound's virtual time counts host calls
+  (`soundPoll` in `hostCall`), and the original's generated child routines (setNoteSelect, feedback, attack/decay, sustain/release, modulation flags, waveform, rhythm
+  register) call `Opl2_writeRegister` as a host call, so the readable code writes through `Opl2Host::callWriteRegister` (a real `hostCall`) in exactly those places or the WAV
+  drifts; (2) the call trace of nested rewrites differs in structure, so `GW_EMUHASHOUTER=1` lists only the outermost emulated call (`ab2.sh` sets it).
+  `GW_SELFTEST=1` runs all 12 routines from random driver variables, patch tables and arguments (720 trials) and compares the hash of the chip's port traffic
+  (`g_oplTraffic`: writes and the number of status reads) and the memory of the driver. `GW_REWRITESKIP=<hex ea list>` switches single rewrites off to find which one
+  makes a difference.
