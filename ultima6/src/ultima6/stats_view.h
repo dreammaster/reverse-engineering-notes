@@ -38,6 +38,10 @@ void inventoryItems(const World &world, int member, std::vector<int> &items);
 /** sub_1DF06: a weight in tenths of a stone as the whole stones the inventory shows (rounded at half a stone, but anything under one stone counts as one). */
 int weightInStones(int tenths);
 
+/** sub_15371 / sub_152BD / sub_15250: the quantity of a thing in a pack place as 4 x 4 pixel digits at the foot of the 16 x 16 cell at (x, y), and the letter of a key. */
+void drawPackQuantity(Framebuffer &screen, int x, int y, int quantity);
+void drawPackKey(Framebuffer &screen, int x, int y, int quality);
+
 void drawInventoryView(Framebuffer &screen, const World &world, int member, int selected, std::vector<int> &items, int &scroll);
 
 /** The panel while talking: the speaker's portrait. */

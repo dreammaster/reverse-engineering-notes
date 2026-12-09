@@ -120,6 +120,35 @@ void drawActorView(Framebuffer &screen, const World &world, int actor, const std
 	Ui::drawText(screen, world.font, 176 + (17 - (int)name.size()) / 2 * 8, 8 + 10 * 8, name, 0x48);
 }
 
+// sub_15250: a 4 x 4 glyph of the table at ds:04E3 (digits 0-9, then the letters of the keys), the top left bit first, in the colour word_402A6 (0x48), at rows 11-14 of the 16 x 16 cell
+static const uint16_t GLYPHS[26] = {0xF6DE, 0x4924, 0xE7CE, 0xE59E, 0xB792, 0xF39E, 0xF3DE, 0xE4A4, 0xF7DE, 0xF79E, 0xF7DA, 0xD75C, 0xF24E, 0xD6DC, 0xF34E,
+									0xF348, 0xF2DE, 0xB7DA, 0xE92E, 0x24DE, 0xB75A, 0x924E, 0xBEDA, 0x03DA, 0x03DE, 0xF7C8};
+
+static void packGlyph(Framebuffer &screen, int x, int y, int glyph, int gx) {
+	if (glyph < 0 || glyph >= 26)
+		return;
+	unsigned bits = GLYPHS[glyph];
+	for (int row = 0; row < 4; ++row)
+		for (int col = 0; col < 4; ++col, bits = (bits << 1) & 0xFFFF)
+			if (bits & 0x8000) {
+				int px = x + gx + col, py = y + 11 + row;
+				if (px >= 0 && px < Framebuffer::WIDTH && py >= 0 && py < Framebuffer::HEIGHT)
+					screen.pixels()[py * Framebuffer::WIDTH + px] = 0x48;
+			}
+}
+
+void drawPackQuantity(Framebuffer &screen, int x, int y, int quantity) {
+	// sub_152BD: one to four digits (none from 10000), the last at the column the table at ds:0517 gives
+	static const int COLUMNS[4][4] = {{7, 0, 0, 0}, {9, 4, 0, 0}, {11, 7, 3, 0}, {13, 9, 5, 1}};
+	int digits = quantity < 10 ? 1 : quantity < 100 ? 2 : quantity < 1000 ? 3 : quantity < 10000 ? 4 : 0;
+	for (int k = 0; k < digits; ++k, quantity /= 10)
+		packGlyph(screen, x, y, quantity % 10, COLUMNS[digits - 1][k]);
+}
+
+void drawPackKey(Framebuffer &screen, int x, int y, int quality) {
+	packGlyph(screen, x, y, quality + 9, 7); // sub_15371 for type 0x40: the letter of the key
+}
+
 // sub_1DF06: a weight in tenths of a stone as the whole stones shown: rounded at five tenths, but any weight under a stone counts as one
 int weightInStones(int tenths) {
 	int whole = tenths / 10, rest = tenths % 10;
@@ -154,8 +183,14 @@ void drawInventoryView(Framebuffer &screen, const World &world, int member, int 
 		Ui::drawTile(screen, world, 0x19B, x, y);
 		Ui::drawTile(screen, world, tileOf(idx), x, y);
 		const World::Obj &o = world.objects[idx];
-		if (Describe::quantityKind(world, o.type) && world.quantityOf(o) > 1)
-			Ui::drawText(screen, world.font, x, y + 8, std::to_string(world.quantityOf(o) % 100), 0xFF);
+		if (world.game != GameId::Ultima6) {
+			if (Describe::quantityKind(world, o.type) && world.quantityOf(o) > 1)
+				Ui::drawText(screen, world.font, x, y + 8, std::to_string(world.quantityOf(o) % 100), 0xFF);
+		} else if (o.type == 0x40) { // sub_15371: a key shows the letter of its number, a thing that has a quantity the number, whatever it is (also 1)
+			drawPackKey(screen, x, y, o.quality);
+		} else if (Describe::quantityKind(world, o.type)) {
+			drawPackQuantity(screen, x, y, world.quantityOf(o));
+		}
 	};
 	drawDoll(screen, world, slots, 0, 0);
 	Ui::drawTile(screen, world, 0x19B, 272, 16);
