@@ -34,6 +34,8 @@ $CXX -c "$SRC/gateway/rewrite.cpp" -o "$OUT/rewrite.o" &
 $CXX -c "$SRC/gateway/dcl.cpp" -o "$OUT/dcl.o" &
 $CXX -c "$SRC/gateway/screen.cpp" -o "$OUT/screen.o" &
 $CXX -c "$SRC/gateway/blit.cpp" -o "$OUT/blit.o" &
+$CXX -c "$SRC/gateway/palette.cpp" -o "$OUT/palette.o" &
+$CXX -c "$SRC/gateway/scroll.cpp" -o "$OUT/scroll.o" &
 $CXX -O2 -c "$SRC/gateway/sound.cpp" -o "$OUT/sound.o" &
 $CXX -c "$SRC/../../xanth/src/common/files.cpp" -o "$OUT/files.o" &
 $CXX -c "$SRC/gateway/image.cpp" -o "$OUT/image.o" &

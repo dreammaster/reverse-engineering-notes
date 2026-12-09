@@ -47,6 +47,8 @@ bool hwPlanarReady();
 void hwPlanarOp(uint16_t off, uint8_t mask, uint8_t color, int function);
 /** in the planes of planeMask the bits of the byte at off that are set in bitMask become function(data, old pixels) */
 void hwPlanarCombine(uint16_t off, uint8_t bitMask, uint8_t planeMask, uint8_t data, int function);
+/** fills count bytes from offset (wrapping at 64K) of all planes with the colour; false (nothing done) unless the graphics controller is in the state the clearing routine of the original expects */
+bool hwPlanarFill(uint16_t offset, uint16_t count, uint8_t colour);
 /** a hash of the video memory and the graphics controller (the traces of GW_EMUHASHVIDEO) */
 uint64_t hwVideoHash();
 void hwVideoDump(const char *path);

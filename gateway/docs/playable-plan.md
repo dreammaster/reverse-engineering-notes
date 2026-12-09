@@ -243,3 +243,12 @@ stack pointer - must be identical (`GW_REWRITELOG=1` shows that a rewrite runs).
   memory, as the translated routine does): `rewrite.cpp` copies such a 64K window. `GW_SELFTEST=1` draws 400 random pictures (small, shifted, partial last byte, one bit,
   full screen) with the translated and the readable blit at the first call and reports differences (`GW_SELFTEST_DETAIL=1`: how many bytes and where).
   Other debug aids: `GW_EMUDUMPAT=<call number>` + `GW_EMUDUMPFILE` dump the video planes after that call; `GW_REWRITELOG=1` logs the parameters of every Surface_draw.
+* The text window scroller sub_23162 (`scroll.h`/`scroll.cpp`: a rectangle moves up by some pixel rows and the freed rows are cleared; layouts CGA with two banks, EGA 80 or
+  100 bytes per row through the latches, 320 pixels per row) works on a `ScrollTarget`; `GW_SELFTEST=1` scrolls 300 random rectangles of random video memory in every
+  layout through both versions and compares video memory, controller registers and the hash of all writes. (In adapters read all arguments before the first `push`:
+  `farArg` is relative to the current stack pointer; self tests call routines with `callRoutine(ea)`, not with a guessed segment:offset.)
+* `Video_ClearScreen` (0x2AB1C): the EGA modes' clear (map mask, write mode 2, latch copy) is `hwPlanarFill` in hw.cpp (all planes of a page with a colour; the registers and
+  latches end as the original leaves them); other modes and an unusual controller state use the translated routine.
+* `Screen_setEGAPalette` (0x22AFC; `palette.h`/`palette.cpp`): the colour list (EGA bytes, three bytes per colour, or the grey ramp of a monochrome display) becomes DAC
+  component writes or attribute register writes on a `PaletteHardware`; the walks only use "type 2, DAC", so `GW_SELFTEST=1` loads 300 random palettes (every type, with and
+  without DAC, monochrome or not) through both versions and compares the hash of all port writes.

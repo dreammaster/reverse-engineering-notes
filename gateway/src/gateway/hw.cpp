@@ -179,9 +179,31 @@ void hwPlanarCombine(uint16_t off, uint8_t bitMask, uint8_t planeMask, uint8_t d
 	}
 }
 
-size_t hwVideoSize() { return sizeof v.plane; }
-void hwVideoSave(uint8_t *buffer) { ::memcpy(buffer, v.plane, sizeof v.plane); }
-void hwVideoRestore(const uint8_t *buffer) { ::memcpy(v.plane, buffer, sizeof v.plane); }
+bool hwPlanarFill(uint16_t offset, uint16_t count, uint8_t colour) {
+	// the original sets map mask F, bit mask FF, write mode 2 (a byte of the colour into the first byte), function replace, then write mode 1 (the latches go to count bytes) and
+	// write mode 0 again: the registers end up as hwPlanarReady wants them, with the mode register 0 and the latches holding the colour
+	if (!hwPlanarReady() || v.gc[5] != 0 || v.seq[2] != 0x0F)
+		return false;
+	for (int p = 0; p < 4; p++) {
+		const uint8_t data = (colour & (1 << p)) ? 0xFF : 0;
+		for (unsigned i = 0; i < (count ? count : 1u); i++)
+			v.plane[p][(uint16_t)(offset + i)] = data;
+		v.latch[p] = data;
+	}
+	v.seqIndex = 2;                // (the index registers stay where the original leaves them: map mask, mode register)
+	v.gcIndex = 5;
+	return true;
+}
+
+size_t hwVideoSize() { return sizeof v.plane + sizeof v.cga; }
+void hwVideoSave(uint8_t *buffer) {
+	::memcpy(buffer, v.plane, sizeof v.plane);
+	::memcpy(buffer + sizeof v.plane, v.cga, sizeof v.cga);
+}
+void hwVideoRestore(const uint8_t *buffer) {
+	::memcpy(v.plane, buffer, sizeof v.plane);
+	::memcpy(v.cga, buffer + sizeof v.plane, sizeof v.cga);
+}
 
 void hwVideoDump(const char *path) {
 	FILE *f = fopen(path, "wb");

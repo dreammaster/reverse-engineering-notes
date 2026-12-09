@@ -9,6 +9,8 @@
 #include "gateway/dcl.h"
 #include "gateway/screen.h"
 #include "gateway/blit.h"
+#include "gateway/palette.h"
+#include "gateway/scroll.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -539,6 +541,312 @@ void surfaceDrawRoutine(uint16_t spl) {
 	translatedOnly(0x2AD0E)(spl);
 }
 
+enum { kClearInitialised = 0x2AFD, kClearPlanarEa = 0x2AC7B };      // DS byte_CAA1D: 1 once Video_InitClearScreen has filled in the clearing routines; sub_2AC7B: the one of the EGA modes
+
+/** Video_ClearScreen(page, colour); retf 4: fills a page of the screen with a colour.  The EGA modes are done with hwPlanarFill, everything else by the translated routine. */
+void videoClearScreenRoutine(uint16_t spl) {
+	if (g_mem[lin(c.ds, kClearInitialised)] != 1 || !hwPlanarReady()) {
+		translatedOnly(0x2AB1C)(spl);
+		return;
+	}
+	const uint16_t page = farArg(0), colour = farArg(1);
+	const uint16_t checksMode = rw(c.ds, kDrawChecksMode);
+	{
+	KeepRegs keep;
+	callRoutine(kGetValidIndexEa);
+	if ((int16_t)c.ax < 0) {
+		returnFar(4);
+		return;
+	}
+	push(c.ax);
+	c.cf = false;
+	callRoutine(kGetVideoEntryEa);
+	if (c.cf) {
+		c.ax = 0xFC19;
+		returnFar(4);
+		return;
+	}
+	const uint16_t entrySeg = c.dx, entry = c.ax;
+	if (checksMode == 1) {
+		c.ax = 0x0F00;
+		softInt(0x10);
+		if ((uint8_t)c.ax != rb(entrySeg, (uint16_t)(entry + 0x16))) {
+			c.ax = 0xFFF9;
+			returnFar(4);
+			return;
+		}
+	}
+	const uint32_t routine = lin(rw(entrySeg, (uint16_t)(entry + 0x3C)), rw(entrySeg, (uint16_t)(entry + 0x3A)));
+	const uint16_t videoSeg = rw(entrySeg, (uint16_t)(entry + 0x20));
+	const uint16_t count = (uint16_t)(rw(entrySeg, (uint16_t)(entry + 0x1C)) * rw(entrySeg, (uint16_t)(entry + 0x1A)));
+	const uint16_t offset = (uint16_t)(rw(entrySeg, (uint16_t)(entry + 0x22)) * page);
+	if (routine == kClearPlanarEa && videoSeg == 0xA000 && hwPlanarFill(offset, count, (uint8_t)colour)) {
+		static const bool logCalls = getenv("GW_REWRITELOG") != 0;
+		if (logCalls)
+			fprintf(stderr, "[rewrite] call %lu Video_ClearScreen page %u colour %u: %u bytes at %04X%c", g_emuCalls, page, colour, count, offset, 10);
+		c.ax = 0;
+		returnFar(4);
+		return;
+	}
+	}
+	translatedOnly(0x2AB1C)(spl);
+}
+
+/* ------------------------------------------------------------------ Screen_setEGAPalette (palette.cpp) */
+
+enum {
+	kPaletteTypeOffset = 0x0FCE, kPaletteEntriesOffset = 0x0FD2, kCardTypeOffset = 0xA242, kStatusPortOffset = 0xA240, kMonochromeSegmentOffset = 0x908A, kMonochromeFlagOffset = 0x3C,
+	kGreyTableOffset = 0x132A, kWaitForRetraceEa = 0x22954
+};
+
+class EmulatedPaletteSource : public PaletteSource {
+public:
+	EmulatedPaletteSource(uint16_t seg, uint16_t off) : _seg(seg), _off(off) {}
+	virtual uint8_t byteAt(uint16_t index) const { return rb(_seg, (uint16_t)(_off + index)); }
+	virtual uint8_t greyLevel(int component, uint16_t index) const { return rb(c.ds, (uint16_t)(kGreyTableOffset + component * 10 + index)); }
+private:
+	uint16_t _seg, _off;
+};
+
+class EmulatedPaletteHardware : public PaletteHardware {
+public:
+	virtual void waitForVerticalRetrace() { callRoutine(kWaitForRetraceEa); }
+	virtual void dacStart() { hwOut(0x3C8, 0); }
+	virtual void dacComponent(uint8_t value) { hwOut(0x3C9, value); }
+	virtual void attributeReset() { hwIn(rw(c.ds, kStatusPortOffset)); }
+	virtual void attribute(uint8_t index, uint8_t value) { hwOut(0x3C0, index); hwOut(0x3C0, value); }
+	virtual void attributeEnable() { hwOut(0x3C0, 0x20); }
+};
+
+/** GW_SELFTEST=1: at the first Screen_setEGAPalette the readable routine and the translated one load random palettes (every type, with and without DAC, monochrome or not)
+ *  and the hashes of all their port writes are compared. */
+void selfTestPalette() {
+	static bool done = false;
+	if (done)
+		return;
+	done = true;
+	const uint16_t dataSeg = 0xFB00, flagSeg = 0xFB80;
+	const uint16_t typeOff = kPaletteTypeOffset, cardOff = kCardTypeOffset, segOff = kMonochromeSegmentOffset;
+	uint8_t saved[0x100];
+	::memcpy(saved, &g_mem[lin(dataSeg, 0)], sizeof saved);
+	const uint16_t savedType = rw(c.ds, typeOff), savedCard = rw(c.ds, cardOff), savedSeg = rw(c.ds, segOff), savedFlag = rw(flagSeg, kMonochromeFlagOffset);
+	uint16_t savedEntries[5];
+	for (int i = 0; i < 5; i++)
+		savedEntries[i] = rw(c.ds, (uint16_t)(kPaletteEntriesOffset + 2 * i));
+	uint32_t seed = 4242;
+	struct Rng {
+		uint32_t &s;
+		unsigned next(unsigned n) { s = s * 1103515245u + 12345u; return (s >> 16) % n; }
+	} rng = {seed};
+	const bool hashing = g_hashOn;
+	const uint32_t savedStateLo = g_hashStateLo, savedStateLen = g_hashStateLen;
+	if (g_hashStateLen == 0)                       // (a call hashes the state block from its end on: set it up before the first one)
+		rewriteStateRange(&g_hashStateLo, &g_hashStateLen);
+	int failures = 0;
+	for (int t = -2; t < 300; t++) {                                        // (the first two trials only warm up: the first call of a routine sets up some state)
+		const unsigned type = rng.next(5);
+		const unsigned entries = type == 1 ? 1 + rng.next(40) : 3 + rng.next(90);
+		ww(c.ds, typeOff, (uint16_t)type);
+		ww(c.ds, cardOff, rng.next(2) ? 5 : 3);
+		ww(c.ds, segOff, flagSeg);
+		ww(flagSeg, kMonochromeFlagOffset, (uint16_t)rng.next(2));
+		for (int i = 0; i < 5; i++)
+			ww(c.ds, (uint16_t)(kPaletteEntriesOffset + 2 * i), (uint16_t)entries);
+		for (unsigned i = 0; i < 0x100; i++)
+			g_mem[lin(dataSeg, (uint16_t)i)] = (uint8_t)(rng.next(4) == 0 ? 0 : rng.next(256));
+		const unsigned offset = rng.next(8);
+		uint64_t result[2];
+		for (int run = 0; run < 2; run++) {
+			Cpu savedCpu = c;
+			g_hashOn = true;
+			g_hashVal = 1;
+			g_rewriteSuspended = run == 0;
+			push(dataSeg);
+			push((uint16_t)offset);
+			callRoutine(0x22AFC);
+			g_rewriteSuspended = false;
+			result[run] = g_hashVal;
+			c = savedCpu;
+		}
+		if (t >= 0 && result[0] != result[1]) {
+			fprintf(stderr, "[selftest] Screen_setEGAPalette differs (trial %d): type %u entries %u dac %d monochrome %d%c", t, type, entries, rw(c.ds, cardOff) == 5, rw(flagSeg, kMonochromeFlagOffset) != 0, 10);
+			if (getenv("GW_SELFTEST_DETAIL")) {
+				for (int run = 0; run < 2; run++) {
+					g_wlog = fopen(run == 0 ? "palA.txt" : "palB.txt", "w");
+					Cpu savedCpu = c;
+					g_hashOn = true;
+					g_rewriteSuspended = run == 0;
+					push(dataSeg);
+					push((uint16_t)offset);
+					callRoutine(0x22AFC);
+					g_rewriteSuspended = false;
+					c = savedCpu;
+					fclose(g_wlog);
+					g_wlog = 0;
+				}
+				fprintf(stderr, "[selftest]   hashes %016llX %016llX, data offset %u:", (unsigned long long)result[0], (unsigned long long)result[1], offset);
+				for (unsigned i = 0; i < 12; i++)
+					fprintf(stderr, " %02X", g_mem[lin(dataSeg, (uint16_t)(offset + i))]);
+				fprintf(stderr, "%c", 10);
+			}
+			if (++failures >= 10)
+				break;
+		}
+	}
+	g_hashOn = hashing;
+	g_hashStateLo = savedStateLo;
+	g_hashStateLen = savedStateLen;
+	ww(c.ds, typeOff, savedType);
+	ww(c.ds, cardOff, savedCard);
+	ww(c.ds, segOff, savedSeg);
+	ww(flagSeg, kMonochromeFlagOffset, savedFlag);
+	for (int i = 0; i < 5; i++)
+		ww(c.ds, (uint16_t)(kPaletteEntriesOffset + 2 * i), savedEntries[i]);
+	::memcpy(&g_mem[lin(dataSeg, 0)], saved, sizeof saved);
+	fprintf(stderr, "[selftest] Screen_setEGAPalette: 300 palettes, %d differences%c", failures, 10);
+}
+
+/** Screen_setEGAPalette(palette far pointer); retf */
+void screenSetPaletteRoutine(uint16_t) {
+	static const bool selfTest = getenv("GW_SELFTEST") != 0;
+	if (selfTest)
+		selfTestPalette();
+	const uint16_t off = farArg(0), seg = farArg(1);
+	KeepRegs keep;
+	PaletteSettings s;
+	s.type = rw(c.ds, kPaletteTypeOffset);
+	s.entries = rw(c.ds, (uint16_t)(kPaletteEntriesOffset + s.type * 2));
+	s.dac = rw(c.ds, kCardTypeOffset) == 5;
+	s.monochrome = rw(rw(c.ds, kMonochromeSegmentOffset), kMonochromeFlagOffset) != 0;
+	static bool logged[2][2][8];
+	static const bool logCalls = getenv("GW_REWRITELOG") != 0;
+	if (logCalls && s.type < 8 && !logged[s.dac][s.monochrome][s.type]) {
+		logged[s.dac][s.monochrome][s.type] = true;
+		fprintf(stderr, "[rewrite] Screen_setEGAPalette: type %u, %u entries, dac %d, monochrome %d%c", s.type, s.entries, s.dac, s.monochrome, 10);
+	}
+	EmulatedPaletteHardware hardware;
+	setPalette(s, EmulatedPaletteSource(seg, off), hardware);
+	returnFar(0);
+}
+
+/* ------------------------------------------------------------------ the text window scroller sub_23162 (scroll.cpp) */
+
+enum { kScrollEa = 0x23162, kPixelAddressEa = 0x228A6 };
+
+class EmulatedScrollTarget : public ScrollTarget {
+public:
+	explicit EmulatedScrollTarget(uint16_t seg) : _seg(seg) {}
+	virtual uint8_t read(uint16_t offset) { return rb(_seg, offset); }
+	virtual void write(uint16_t offset, uint8_t value) { wb(_seg, offset, value); }
+	virtual void copyThroughLatches() { hwOut(0x3CE, 5); hwOut(0x3CF, 1); }
+	virtual void writeNormally() { hwOut(0x3CE, 5); hwOut(0x3CF, 0); hwOut(0x3C4, 2); hwOut(0x3C5, 0x0F); }
+private:
+	uint16_t _seg;
+};
+
+/** GW_SELFTEST=1: at the first scroll both versions scroll random rectangles of random video memory in every layout (CGA, EGA 80 and 100 bytes per row, 320 pixels) with
+ *  any number of lines; the video memory, the controller registers and the hash of all writes are compared. */
+void selfTestWindowScroll() {
+	static bool done = false;
+	if (done)
+		return;
+	done = true;
+	const size_t size = hwVideoSize();
+	std::vector<uint8_t> original(size), start(size), after[2];
+	after[0].resize(size);
+	after[1].resize(size);
+	hwVideoSave(&original[0]);
+	const uint16_t savedType = rw(c.ds, kPaletteTypeOffset);
+	const bool hashing = g_hashOn;
+	const uint32_t savedStateLo = g_hashStateLo, savedStateLen = g_hashStateLen;
+	if (g_hashStateLen == 0)
+		rewriteStateRange(&g_hashStateLo, &g_hashStateLen);
+	uint32_t seed = 777;
+	struct Rng {
+		uint32_t &s;
+		unsigned next(unsigned n) { s = s * 1103515245u + 12345u; return (s >> 16) % n; }
+	} rng = {seed};
+	int failures = 0;
+	for (int t = -2; t < 300; t++) {
+		const unsigned type = rng.next(5);
+		ww(c.ds, kPaletteTypeOffset, (uint16_t)type);
+		for (size_t i = 0; i < size; i++)
+			start[i] = (uint8_t)rng.next(256);
+		const int lines = (int)rng.next(14) - 1, left = (int)rng.next(200), top = (int)rng.next(400);
+		const int right = left + (int)rng.next(120) - 5, bottom = top + (int)rng.next(40) - 3;
+		uint64_t result[2], videoHash[2];
+		for (int run = 0; run < 2; run++) {
+			hwVideoRestore(&start[0]);
+			Cpu savedCpu = c;
+			g_hashOn = true;
+			g_hashVal = 1;
+			g_rewriteSuspended = run == 0;
+			push((uint16_t)bottom);
+			push((uint16_t)right);
+			push((uint16_t)top);
+			push((uint16_t)left);
+			push((uint16_t)lines);
+			callRoutine(kScrollEa);
+			g_rewriteSuspended = false;
+			c = savedCpu;
+			result[run] = g_hashVal;
+			videoHash[run] = hwVideoHash();
+			hwVideoSave(&after[run][0]);
+		}
+		if (t >= 0 && (result[0] != result[1] || videoHash[0] != videoHash[1] || after[0] != after[1])) {
+			fprintf(stderr, "[selftest] window scroll differs (trial %d): type %u lines %d rectangle (%d, %d) - (%d, %d); writes %s, registers %s, memory %s%c", t, type, lines, left, top, right, bottom, result[0] != result[1] ? "differ" : "same", videoHash[0] != videoHash[1] ? "differ" : "same", after[0] != after[1] ? "differ" : "same", 10);
+			if (getenv("GW_SELFTEST_DETAIL") && failures == 0) {
+				for (int run = 0; run < 2; run++) {
+					hwVideoRestore(&start[0]);
+					g_wlog = fopen(run == 0 ? "scrollA.txt" : "scrollB.txt", "w");
+					Cpu savedCpu = c;
+					g_hashOn = true;
+					g_rewriteSuspended = run == 0;
+					push((uint16_t)bottom);
+					push((uint16_t)right);
+					push((uint16_t)top);
+					push((uint16_t)left);
+					push((uint16_t)lines);
+					callRoutine(kScrollEa);
+					g_rewriteSuspended = false;
+					c = savedCpu;
+					fclose(g_wlog);
+					g_wlog = 0;
+				}
+			}
+			if (++failures >= 10)
+				break;
+		}
+	}
+	g_hashOn = hashing;
+	g_hashStateLo = savedStateLo;
+	g_hashStateLen = savedStateLen;
+	ww(c.ds, kPaletteTypeOffset, savedType);
+	hwVideoRestore(&original[0]);
+	fprintf(stderr, "[selftest] window scroll: 300 scrolls, %d differences%c", failures, 10);
+}
+
+/** sub_23162(lines, left, top, right, bottom); retf (the caller removes the arguments) */
+void windowScrollRoutine(uint16_t) {
+	static const bool selfTest = getenv("GW_SELFTEST") != 0;
+	if (selfTest)
+		selfTestWindowScroll();
+	const int16_t lines = (int16_t)farArg(0), left = (int16_t)farArg(1), top = (int16_t)farArg(2), right = (int16_t)farArg(3), bottom = (int16_t)farArg(4);
+	KeepRegs keep;
+	push((uint16_t)top);
+	push((uint16_t)left);
+	callRoutine(kPixelAddressEa);
+	c.sp = (uint16_t)(c.sp + 4);
+	const uint16_t seg = c.dx, origin = c.ax;
+	const uint16_t type = rw(c.ds, kPaletteTypeOffset);
+	if (type <= 4) {
+		static const ScrollLayout layouts[5] = {kScrollCga, kScrollPlanar80, kScrollPlanar80, kScrollLinear320, kScrollPlanar100};
+		EmulatedScrollTarget target(seg);
+		scrollUp(layouts[type], lines, left, top, right, bottom, origin, target);
+	}
+	returnFar(0);
+}
+
 /** Screen_fillRect(left, top, right, bottom, flags); retf 0Ah */
 void screenFillRectRoutine(uint16_t) {
 	KeepRegs keep;
@@ -587,6 +895,9 @@ const RewriteEntry kRewriteTable[] = {
 #ifndef GW_GAME2          // (the addresses are those of Gateway; Gateway II has none yet)
     {0x2142A, pictureDecode, kLogAx | kLogSp, pictureDecodeScratch, "PictureDecoder_decode"},
     {0x2AD0E, surfaceDrawRoutine, kLogAx | kLogSp, 0, "Surface_draw"},
+    {0x2AB1C, videoClearScreenRoutine, kLogAx | kLogSp, 0, "Video_ClearScreen"},
+    {0x22AFC, screenSetPaletteRoutine, kLogSp, 0, "Screen_setEGAPalette"},
+    {kScrollEa, windowScrollRoutine, kLogSp, 0, "Window_scroll"},
     {0x2C28E, planarPlotRoutine<0x2C28E, 0x50, true>, kLogAx | kLogSp, 0, "Screen_plotEga"},
     {0x2C341, planarPlotRoutine<0x2C341, 0x64, false>, kLogAx | kLogSp, 0, "Screen_plotEga800"},
     {0x2C6D1, screenSpanRoutine, kLogAx | kLogSp, 0, "Screen_dispatchSpanFill"},
