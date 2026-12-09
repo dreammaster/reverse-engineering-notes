@@ -268,3 +268,10 @@ stack pointer - must be identical (`GW_REWRITELOG=1` shows that a rewrite runs).
   adapter and monitor limit tables, sets the BIOS mode and the driver, copies the mode's geometry from the five tables into the display variables and sets the clip window.
   `GW_SELFTEST=1` runs modes -1..5 through both versions and compares result, all memory (except the dead stack), video state and port hash; on the emulated machine only
   one adapter type exists, so the other adapter/monitor combinations are untested. gfx4 and p7 identical.
+* `sub_170F6(mode)` (0x170F6, `MenuRefresh` in `rewrite.cpp`): the item list of a text menu window. Per window tables (DS:B1D4..B20A: entry size, text length, rows, first item,
+  selected item, far pointer to the items, focus item, item count, flags) say what to show; the routine redraws what changed since the last call (DS:8832/8834/8836: window,
+  first item, selected item): the previously selected item plainly, the selected item (highlighted in mode 1), or all rows when the window or first item changed, and then the
+  dashed frame of the focus item (colour 0 erase, pattern 0xF0F0 in colour 15, pattern restored). An item's text is either the characters in the table (first word 0xFFFF) or a
+  list of string numbers joined by a separator. The original's stack frame is kept (the mouse routine writes the window origin onto it). gfx4 (465 calls) and p7 (9 calls) are
+  identical; `GW_REWRITELOG=1` shows the paths: the walks reach "all rows", "selection redraw (mode 0)" and "focus frame" only - the plain redraw of the old selection and the
+  highlighted print (mode 1) are untested.

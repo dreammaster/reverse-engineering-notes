@@ -1059,6 +1059,221 @@ void initGraphicsRoutine(uint16_t) {
 	returnFar(0);
 }
 
+/* ------------------------------------------------------------------ the item lists of the text windows (sub_170F6) */
+
+enum {
+	// the variables of the item menus: DS word/byte tables with one entry per menu window
+	kMenuCurrentWindow = 0x8572,        // the window handle that the mouse routine is asked about
+	kMenuLastWindow = 0x8832, kMenuLastFirst = 0x8834, kMenuLastSelected = 0x8836,   // what was drawn the last time (the first item and the selected item; -1 = nothing)
+	kMenuEntrySize = 0xB1D4,            // word: the number of words (or bytes) one item takes in its table
+	kMenuTextLength = 0xB1D8,           // word: the characters of an item that are shown
+	kMenuRows = 0xB1DC,                 // word: the number of rows shown
+	kMenuFirstItem = 0xB1EC,            // word: the first item shown
+	kMenuSelected = 0xB1F0,             // word: the selected item (drawn highlighted)
+	kMenuTable = 0xB1F4,                // far pointer (4 bytes per window): the items; first word 0xFFFF = the text is in the table, else word string numbers
+	kMenuFocusItem = 0xB1FC,            // byte: the item with the dashed frame (0 = none)
+	kMenuItemCount = 0xB1FE,            // word: the number of items
+	kMenuFlags = 0xB20A,                // byte: bit 0 = the first letter of an item is capitalised
+	kCharacterClass = 0x3707,           // byte per character: bit 1 = lower case
+	kStringTableSegment = 0x9B9C,       // word: the segment of the table of far string pointers (10 bytes per string, the pointer at +0x552)
+	kFontSegment = 0x9B96,              // word: the segment with the text window's font metrics (the row height at +0x38)
+	kJoinSelected = 0x883A, kPrefixOne = 0x883C, kJoinFocus = 0x883E, kPrefixTwo = 0x8840, kJoinAll = 0x8842, kPrefixThree = 0x8844,   // the strings between and before the words of an item
+	kMenuWindowIndexEa = 0x16930,       // sub_16930(window handle): the index of the menu window, -1 when there is none
+	kStringCopyEa = 0x1AD9A, kStringAppendEa = 0x1AD54,
+	kWindowOriginEa = 0x28D17,          // (window handle, far pointer to the column, far pointer to the row): the text origin of a window
+	kHideCursorEa = 0x24DE8, kRestoreCursorEa = 0x24CB0,
+	kClearTextEa = 0x16394, kPrintHighlightedEa = 0x1621F, kMoveTextCursorEa = 0x22E78, kPrintTextEa = 0x22F26,
+	kSetColourEa = 0x230D6, kMovePenEa = 0x2C666, kDrawLineToEa = 0x2C696, kSetLinePatternEa = 0x2BECC
+};
+
+/** one run of the item menu refresh: draws the items of the window that changed since last time and the dashed frame of the focus item */
+class MenuRefresh {
+public:
+	MenuRefresh(uint16_t mode, uint16_t bp) : _mode(mode), _bp(bp), _window(0), _entrySize(0), _textLength(0), _rows(0), _first(0), _selected(0), _row(0), _left(0), _top(0) {}
+	int16_t run();
+private:
+	uint16_t buffer1() const { return (uint16_t)(_bp - 0x62); }      // the item's text on the stack (as in the original's frame)
+	uint16_t buffer2() const { return (uint16_t)(_bp - 0x2A); }      // the text with its prefix
+	uint16_t windowWord(uint16_t table) const { return rw(c.ds, (uint16_t)(table + 2 * _window)); }
+	uint16_t windowByte(uint16_t table) const { return rb(c.ds, (uint16_t)(table + _window)); }
+	uint16_t tableOffset() const { return rw(c.ds, (uint16_t)(kMenuTable + 4 * _window)); }
+	uint16_t tableSegment() const { return rw(c.ds, (uint16_t)(kMenuTable + 4 * _window + 2)); }
+	void copyString(uint16_t destination, uint16_t segment, uint16_t offset) { const uint16_t a[4] = {destination, c.ss, offset, segment}; callWithWords(kStringCopyEa, a, 4); }
+	void appendString(uint16_t destination, uint16_t segment, uint16_t offset) { const uint16_t a[4] = {destination, c.ss, offset, segment}; callWithWords(kStringAppendEa, a, 4); }
+	/** the far string with the number that the item list gives (strings are 10 bytes apart in the table) */
+	void stringOf(uint16_t number, uint16_t &segment, uint16_t &offset) const {
+		const uint16_t at = (uint16_t)(10 * number), table = rw(c.ds, kStringTableSegment);
+		offset = rw(table, (uint16_t)(at + 0x552));
+		segment = rw(table, (uint16_t)(at + 0x554));
+	}
+	void buildItem(uint16_t item, uint16_t joiner);
+	void buildLine(uint16_t prefix);
+	void clearAndPrint(uint16_t row);
+	void printHighlighted(uint16_t row);
+	void drawItem(uint16_t item, uint16_t joiner, uint16_t prefix, bool highlight);
+	void drawFocusFrame();
+	uint16_t at(uint16_t offset) const { return (uint16_t)(offset); }
+
+	uint16_t _mode, _bp;
+	uint16_t _window, _entrySize, _textLength, _rows, _first, _selected;
+	uint16_t _row;                 // the row of the item that is drawn, relative to the first one
+	uint16_t _left, _top;          // the text origin of the window (from the mouse routine: column, row)
+};
+
+/** the text of an item into the first buffer: the characters in the table, or the strings with the numbers in the table, joined by the joiner string */
+void MenuRefresh::buildItem(uint16_t item, uint16_t joiner) {
+	uint16_t record = (uint16_t)(_entrySize * (uint16_t)(item + 1));
+	const uint16_t tableOff = tableOffset(), tableSeg = tableSegment();
+	if (rw(tableSeg, tableOff) == 0xFFFF) {
+		for (uint16_t i = 0; (int16_t)i < (int16_t)_textLength; i++)
+			wb(c.ss, (uint16_t)(buffer1() + i), rb(tableSeg, (uint16_t)((uint16_t)(tableOff + record) + i)));
+	} else {
+		uint16_t segment, offset;
+		stringOf(rw(tableSeg, (uint16_t)(tableOff + 2 * record)), segment, offset);
+		record++;
+		copyString(buffer1(), segment, offset);
+		for (uint16_t i = 1; (int16_t)_entrySize > (int16_t)i; i++) {
+			const uint16_t number = rw(tableSeg, (uint16_t)(tableOff + 2 * record));
+			if (number == 0)
+				break;
+			appendString(buffer1(), c.ds, joiner);
+			record++;
+			stringOf(number, segment, offset);
+			appendString(buffer1(), segment, offset);
+		}
+	}
+	if (windowByte(kMenuFlags) & 1) {                           // a capital first letter
+		const int8_t first = (int8_t)rb(c.ss, buffer1());
+		if (rb(c.ds, (uint16_t)(kCharacterClass + (int16_t)first)) & 2)
+			wb(c.ss, buffer1(), (uint8_t)(first - 0x20));
+	}
+	wb(c.ss, (uint16_t)(buffer1() + _textLength), 0);
+}
+
+/** the line to print: the prefix (only at the left edge of the window) and the item's text */
+void MenuRefresh::buildLine(uint16_t prefix) {
+	if (_left == 0)
+		copyString(buffer2(), c.ds, prefix);
+	else
+		wb(c.ss, buffer2(), 0);
+	appendString(buffer2(), c.ss, buffer1());
+	wb(c.ss, (uint16_t)(buffer2() + _textLength), 0);
+}
+
+void MenuRefresh::clearAndPrint(uint16_t row) {
+	const uint16_t x = (uint16_t)(_left + 1), y = (uint16_t)(_top + row + 1);
+	const uint16_t clear[3] = {x, y, _textLength};
+	callWithWords(kClearTextEa, clear, 3);
+	const uint16_t place[2] = {x, y};
+	callWithWords(kMoveTextCursorEa, place, 2);
+	const uint16_t text[2] = {buffer2(), c.ss};
+	callWithWords(kPrintTextEa, text, 2);
+}
+
+void MenuRefresh::printHighlighted(uint16_t row) {
+	const uint16_t args[5] = {(uint16_t)(_left + 1), (uint16_t)(_top + row + 1), buffer2(), c.ss, _textLength};
+	callWithWords(kPrintHighlightedEa, args, 5);
+}
+
+/** draws one item of the list (highlighted when it is the selected one and the mode asks for it) */
+void MenuRefresh::drawItem(uint16_t item, uint16_t joiner, uint16_t prefix, bool highlight) {
+	if ((int16_t)windowWord(kMenuItemCount) > (int16_t)item)
+		buildItem(item, joiner);
+	else
+		wb(c.ss, buffer1(), 0);
+	buildLine(prefix);
+	if (highlight)
+		printHighlighted(_row);
+	else
+		clearAndPrint(_row);
+}
+
+/** the dashed frame of the focus item: erased with the colour 0, then drawn with the pattern 0xF0F0 in colour 15 */
+void MenuRefresh::drawFocusFrame() {
+	const uint16_t height = rw(rw(c.ds, kFontSegment), 0x38);
+	const uint16_t top = (uint16_t)((uint16_t)(_top + _row) * height);
+	const uint16_t left = (uint16_t)(_left << 3), right = (uint16_t)((uint16_t)((uint16_t)(_left + _textLength) << 3) + 3);
+	const uint16_t from[2] = {top, left}, to[2] = {top, right};
+	uint16_t colour = 0;
+	callWithWords(kSetColourEa, &colour, 1);
+	callWithWords(kMovePenEa, from, 2);
+	callWithWords(kDrawLineToEa, to, 2);
+	const uint16_t dashed[2] = {1, 0xF0F0};
+	callWithWords(kSetLinePatternEa, dashed, 2);
+	colour = 0xF;
+	callWithWords(kSetColourEa, &colour, 1);
+	callWithWords(kMovePenEa, from, 2);
+	callWithWords(kDrawLineToEa, to, 2);
+	const uint16_t solid[2] = {1, 0xFFFF};
+	callWithWords(kSetLinePatternEa, solid, 2);
+}
+
+int16_t MenuRefresh::run() {
+	static const bool log = getenv("GW_REWRITELOG") != 0;
+	const uint16_t handle = rw(c.ds, kMenuCurrentWindow);
+	const int16_t window = (int16_t)callWithWords(kMenuWindowIndexEa, &handle, 1);
+	if (window < 0)
+		return window;
+	_window = (uint16_t)window;
+	_first = windowWord(kMenuFirstItem);
+	_selected = windowWord(kMenuSelected);
+	_rows = windowWord(kMenuRows);
+	_entrySize = windowWord(kMenuEntrySize);
+	_textLength = windowWord(kMenuTextLength);
+	const uint16_t origin[5] = {handle, (uint16_t)(_bp - 0x34), c.ss, (uint16_t)(_bp - 0x3A), c.ss};
+	callWithWords(kWindowOriginEa, origin, 5);
+	const uint16_t cursor = (uint16_t)callWithWords(kHideCursorEa, 0, 0);
+	// (the mouse routine wrote the origin onto the stack: the column at bp - 0x34, the row at bp - 0x3A)
+	_left = rw(c.ss, (uint16_t)(_bp - 0x34));
+	_top = rw(c.ss, (uint16_t)(_bp - 0x3A));
+	const bool sameMenu = window == (int16_t)rw(c.ds, kMenuLastWindow) && _first == rw(c.ds, kMenuLastFirst);
+	if (sameMenu) {
+		const uint16_t lastSelected = rw(c.ds, kMenuLastSelected);
+		if (_selected != lastSelected && (int16_t)lastSelected >= 0 && (int16_t)windowWord(kMenuItemCount) > (int16_t)lastSelected) {
+			if (log) fprintf(stderr, "[menu] plain redraw of the old selection%c", 10);
+			_row = (uint16_t)(lastSelected - _first);
+			drawItem(lastSelected, kJoinSelected, kPrefixOne, false);          // the previously selected item is drawn plainly again
+		}
+		if (log) fprintf(stderr, "[menu] redraw of the selection, mode %u%c", _mode, 10);
+		_row = (uint16_t)(_selected - _first);
+		drawItem(_selected, kJoinFocus, kPrefixTwo, _mode == 1);
+		const int16_t focus = (int8_t)windowByte(kMenuFocusItem);
+		if ((int16_t)rw(c.ds, kMenuLastSelected) == focus || (int16_t)_selected == focus)
+			ww(c.ds, kMenuLastFirst, 0xFFFF);                                  // the frame has to be drawn again
+	} else {
+		if (log) fprintf(stderr, "[menu] all rows%c", 10);
+		for (_row = 0; (int16_t)_row < (int16_t)_rows; _row++) {
+			const uint16_t item = (uint16_t)(_row + _first);
+			drawItem(item, kJoinAll, kPrefixThree, _selected == item && _mode == 1);
+		}
+	}
+	if (windowByte(kMenuFocusItem) != 0 && !(window == (int16_t)rw(c.ds, kMenuLastWindow) && _first == rw(c.ds, kMenuLastFirst))) {
+		_row = (uint16_t)((int8_t)windowByte(kMenuFocusItem) - (int16_t)_first);
+		if ((int16_t)_row >= 0 && (int16_t)_row <= (int16_t)_rows) {
+			if (log) fprintf(stderr, "[menu] focus frame%c", 10);
+			drawFocusFrame();
+		}
+	}
+	callWithWords(kRestoreCursorEa, &cursor, 1);
+	ww(c.ds, kMenuLastWindow, _window);
+	ww(c.ds, kMenuLastFirst, _first);
+	ww(c.ds, kMenuLastSelected, _selected);
+	return (int16_t)_selected;
+}
+
+/** sub_170F6(mode): refreshes the item list of the current menu window (mode 1 highlights the selected item); retf (the caller removes the argument) */
+void menuRefreshRoutine(uint16_t) {
+	const uint16_t mode = farArg(0);
+	const uint16_t entrySp = c.sp, savedSi = c.si;
+	const uint16_t bp = (uint16_t)(entrySp - 2);                  // the original's frame: saved bp, 0x6A bytes of locals, saved si
+	c.sp = (uint16_t)(bp - 0x6A - 2);
+	MenuRefresh menu(mode, bp);
+	c.ax = (uint16_t)menu.run();
+	c.si = savedSi;
+	c.sp = entrySp;
+	returnFar(0);
+}
+
 /* ------------------------------------------------------------------ the AdLib driver's register level (opl2.cpp) */
 
 enum { kOpl2PatchSegmentVariable = 0x8FE6, kOpl2BuiltinPatchSegment = 0x401A, kOpl2UpdateChannelFrequencyEa = 0x1D7DA };
@@ -1338,6 +1553,7 @@ const RewriteEntry kRewriteTable[] = {
     {0x2BCA5, imageAllocateSurfaceRoutine, kLogAx | kLogSp, 0, "Image_allocateSurface"},
     {0x2BD18, memoryReleaseRoutine, kLogAx | kLogSp, 0, "Memory_Release"},
     {0x2262E, initGraphicsRoutine, kLogAx | kLogSp, 0, "init_graphics"},
+    {0x170F6, menuRefreshRoutine, kLogAx | kLogSp, 0, "sub_170F6"},
     {0x2142A, pictureDecode, kLogAx | kLogSp, pictureDecodeScratch, "PictureDecoder_decode"},
     {0x2AD0E, surfaceDrawRoutine, kLogAx | kLogSp, 0, "Surface_draw"},
     {0x2AB1C, videoClearScreenRoutine, kLogAx | kLogSp, 0, "Video_ClearScreen"},
