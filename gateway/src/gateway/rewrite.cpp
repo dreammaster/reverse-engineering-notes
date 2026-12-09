@@ -913,6 +913,152 @@ void memoryReleaseRoutine(uint16_t) {
 	returnFar(4);
 }
 
+/* ------------------------------------------------------------------ init_graphics (0x2262E) */
+
+enum {
+	kVideoModeVariable = 0x0FCE,        // DS word_C8F4E.. : the video mode the library is set up for (0xFFFF while none; also what the palette routines read)
+	kHasEgaVariable = 0x0FD0,           // 1 when the adapter is an EGA or better with a colour (or monochrome) monitor of at least 350 lines
+	kModeLimitTable = 0x12E2,           // per adapter type: the highest mode it can show
+	kMonitorLimitTable = 0x12EE,        // per monitor type: the same
+	kDisplayTables = 0x12F8,            // five word tables, 10 bytes apart (width - 1, height - 1, x aspect, y aspect, and the flags' table), indexed by mode
+	kAdapterTypeVariable = 0xA242, kStatusPortVariable = 0xA240,
+	kHardwareQueryEa = 0x2A6F8,         // sub_2A6F8(far pointer to 8 bytes): the BIOS equipment data (byte 0 the adapter type, byte 1 the monitor)
+	kDetectEgaEa = 0x2A622,             // sub_2A622(): 1..5 for what kind of display is behind an EGA/VGA
+	kSetBiosModeEa = 0x2A4E6, kSetPaletteModeEa = 0x2A51C, kSetUpDriverEa = 0x2297C,
+	kSetClipEa = 0x2BFF2, kEnableClipEa = 0x2BFC0,
+	kDisplayFieldCount = 12
+};
+
+/** the display's variables: twelve words, each reached through a segment variable of its own (DS:9072 + 2 * index) at the given offset */
+const uint16_t kDisplayFieldOffsets[kDisplayFieldCount] = {0x3A, 0x3E, 0x40, 0x42, 0x38, 0x44, 0x46, 0x48, 0x4A, 0x4C, 0x4E, 0x50};
+enum { kFieldWidth, kFieldHeight, kFieldAspectX, kFieldAspectY, kFieldColumns, kFieldRows, kFieldBits, kFieldA, kFieldB, kFieldC, kFieldD, kFieldE };
+uint16_t displaySegment(int index) { return rw(c.ds, (uint16_t)(0x9072 + 2 * index)); }
+uint16_t displayField(int index) { return rw(displaySegment(index), kDisplayFieldOffsets[index]); }
+void setDisplayField(int index, uint16_t value) { ww(displaySegment(index), kDisplayFieldOffsets[index], value); }
+
+/** the part of init_graphics after the hardware has been looked at; false when the mode cannot be shown */
+bool initGraphicsDisplay(int16_t mode) {
+	const uint16_t entrySp = c.sp;
+	c.sp = (uint16_t)(c.sp - 10);                    // (the original's frame: 8 bytes for the hardware data, the saved bp)
+	const uint16_t frame = c.sp;
+	const uint16_t query[2] = {frame, c.ss};
+	callWithWords(kHardwareQueryEa, query, 2);
+	const uint16_t adapter = rb(c.ss, frame), monitor = rb(c.ss, (uint16_t)(frame + 1));
+	ww(c.ds, kAdapterTypeVariable, adapter);
+	int16_t useMode = mode;                          // the mode as the drivers know it (an EGA with 256K+ shows modes 4..7 as variants)
+	if (mode == 4 && adapter == 5 && monitor >= 4) {
+		switch (callWithWords(kDetectEgaEa, 0, 0) & 0xFFFF) {
+		case 1: case 5: useMode = 4; break;
+		case 2: useMode = 5; break;
+		case 3: useMode = 6; break;
+		case 4: useMode = 7; break;
+		default: c.sp = entrySp; return false;
+		}
+	}
+	const bool ega = (adapter == 4 || adapter == 5) && monitor >= 4;
+	ww(c.ds, kHasEgaVariable, ega ? 1 : 0);
+	if (mode != 3) {
+		if (!ega) { c.sp = entrySp; return false; }
+	} else {
+		if ((int16_t)rw(c.ds, (uint16_t)(kModeLimitTable + 2 * adapter)) < mode || (int16_t)rw(c.ds, (uint16_t)(kMonitorLimitTable + 2 * monitor)) < mode) { c.sp = entrySp; return false; }
+	}
+	ww(c.ds, kStatusPortVariable, monitor == 4 ? 0x3BA : 0x3DA);
+	const uint16_t biosMode = (uint16_t)useMode;
+	if (callWithWords(kSetBiosModeEa, &biosMode, 1) & 0xFFFF) { c.sp = entrySp; return false; }
+	const uint16_t one = 1;
+	if (callWithWords(kSetPaletteModeEa, &one, 1) & 0xFFFF) { c.sp = entrySp; return false; }
+	ww(c.ds, kVideoModeVariable, (uint16_t)mode);
+	callWithWords(kSetUpDriverEa, 0, 0);
+	const uint16_t at = (uint16_t)(2 * mode);
+	for (int i = 0; i < 4; i++)                      // width, height, aspect ratios from the tables
+		setDisplayField(i, rw(c.ds, (uint16_t)(kDisplayTables + 10 * i + at)));
+	const int16_t rowsValue = (int16_t)(displayField(kFieldHeight) + 1);
+	const int16_t divisor = (int16_t)displayField(kFieldAspectY);
+	const int16_t columns = divisor != 0 ? (int16_t)(rowsValue / divisor) : 0;
+	setDisplayField(kFieldColumns, (uint16_t)columns);
+	setDisplayField(kFieldRows, (uint16_t)(((int16_t)((uint16_t)columns - (columns < 0 ? 0xFFFF : 0))) >> 1));
+	setDisplayField(kFieldBits, rw(c.ds, (uint16_t)(kDisplayTables + 40 + at)));
+	static const uint16_t kFlags[3][5] = {{0, 0, 1, 1, 1}, {0, 2, 1, 0xFF, 0xFF}, {0xF, 2, 1, 0, 0xF}};
+	const uint16_t *flags = kFlags[mode == 0 ? 0 : mode == 3 ? 1 : 2];
+	for (int i = 0; i < 5; i++)
+		setDisplayField(kFieldA + i, flags[i]);
+	ww(c.ds, 0xA23E, flags[4]);
+	ww(c.ds, 0xA23C, flags[4]);
+	ww(c.ds, 0xA23A, 0);
+	ww(c.ds, 0x12DC, 0);
+	const uint16_t clip[4] = {displayField(kFieldHeight), displayField(kFieldWidth), 0, 0};
+	callWithWords(kSetClipEa, clip, 4);
+	const uint16_t enable = 1;
+	callWithWords(kEnableClipEa, &enable, 1);
+	c.sp = entrySp;
+	return true;
+}
+
+/** GW_SELFTEST=1: at the first call both versions set up every mode number (-1 .. 5) from the same machine state; all memory, the video state, the hash of the port writes and
+ *  the result are compared. */
+void selfTestInitGraphics() {
+	static bool done = false;
+	if (done)
+		return;
+	done = true;
+	std::vector<uint8_t> memory(g_mem, g_mem + 0x100000), after[2];
+	const size_t videoSize = hwVideoSize();
+	std::vector<uint8_t> video(videoSize), videoAfter[2];
+	hwVideoSave(&video[0]);
+	const bool hashing = g_hashOn;
+	int failures = 0;
+	for (int mode = -1; mode <= 5; mode++) {
+		uint64_t ports[2];
+		uint16_t result[2];
+		for (int run = 0; run < 2; run++) {
+			std::copy(memory.begin(), memory.end(), g_mem);
+			hwVideoRestore(&video[0]);
+			Cpu savedCpu = c;
+			g_hashOn = true;
+			g_hashVal = 1;
+			g_rewriteSuspended = run == 0;
+			push((uint16_t)mode);
+			callRoutine(0x2262E);
+			g_rewriteSuspended = false;
+			result[run] = c.ax;
+			c = savedCpu;
+			ports[run] = g_hashVal ^ hwVideoHash();
+			after[run].assign(g_mem, g_mem + 0x100000);
+			std::fill(after[run].begin() + lin(c.ss, 0), after[run].begin() + lin(c.ss, c.sp), 0);          // (the dead part of the stack holds the original's locals)
+			videoAfter[run].resize(videoSize);
+			hwVideoSave(&videoAfter[run][0]);
+		}
+		if (result[0] != result[1] || ports[0] != ports[1] || after[0] != after[1] || videoAfter[0] != videoAfter[1]) {
+			size_t first = 0;
+			while (first < after[0].size() && after[0][first] == after[1][first])
+				first++;
+			fprintf(stderr, "[selftest] init_graphics(%d) differs: result %u/%u, ports %s, memory %s (first at %05X), video %s%c", mode, result[0], result[1], ports[0] != ports[1] ? "differ" : "same",
+				after[0] != after[1] ? "differs" : "same", (unsigned)first, videoAfter[0] != videoAfter[1] ? "differs" : "same", 10);
+			failures++;
+		}
+	}
+	std::copy(memory.begin(), memory.end(), g_mem);
+	hwVideoRestore(&video[0]);
+	g_hashOn = hashing;
+	fprintf(stderr, "[selftest] init_graphics: 7 modes, %d differences%c", failures, 10);
+}
+
+/** init_graphics(mode) (0x2262E): 1 when the mode could be set up; retf (the caller removes the argument) */
+void initGraphicsRoutine(uint16_t) {
+	static const bool selfTest = getenv("GW_SELFTEST") != 0;
+	if (selfTest)
+		selfTestInitGraphics();
+	const int16_t mode = (int16_t)farArg(0);
+	const uint16_t savedSi = c.si;
+	ww(c.ds, kVideoModeVariable, 0xFFFF);
+	const bool done = mode >= 0 && mode <= 4 && initGraphicsDisplay(mode);
+	c.ax = done ? 1 : 0;
+	if (done)
+		c.es = displaySegment(kFieldHeight);
+	c.si = savedSi;
+	returnFar(0);
+}
+
 /* ------------------------------------------------------------------ the AdLib driver's register level (opl2.cpp) */
 
 enum { kOpl2PatchSegmentVariable = 0x8FE6, kOpl2BuiltinPatchSegment = 0x401A, kOpl2UpdateChannelFrequencyEa = 0x1D7DA };
@@ -1191,6 +1337,7 @@ const RewriteEntry kRewriteTable[] = {
     {0x1D492, opl2SetOperatorVolumeRoutine, kLogSp, 0, "Opl2_setOperatorVolume"},
     {0x2BCA5, imageAllocateSurfaceRoutine, kLogAx | kLogSp, 0, "Image_allocateSurface"},
     {0x2BD18, memoryReleaseRoutine, kLogAx | kLogSp, 0, "Memory_Release"},
+    {0x2262E, initGraphicsRoutine, kLogAx | kLogSp, 0, "init_graphics"},
     {0x2142A, pictureDecode, kLogAx | kLogSp, pictureDecodeScratch, "PictureDecoder_decode"},
     {0x2AD0E, surfaceDrawRoutine, kLogAx | kLogSp, 0, "Surface_draw"},
     {0x2AB1C, videoClearScreenRoutine, kLogAx | kLogSp, 0, "Video_ClearScreen"},

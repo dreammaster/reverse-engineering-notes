@@ -264,3 +264,7 @@ stack pointer - must be identical (`GW_REWRITELOG=1` shows that a rewrite runs).
 * `Image_allocateSurface` (0x2BCA5) and `Memory_Release` (0x2BD18) are readable wrappers in `rewrite.cpp` (`callWithWords` calls the original's helpers - picture size, block
   allocation, record set-up, block free - and leaves the stack as it was): too large a picture or no memory gives -26, a record without the 0xCA00 signature -28, a freed
   record is wiped with 0xFF. gfx4 and p7 (99 and 77 calls) are identical.
+* `init_graphics` (0x2262E): the readable version (`initGraphicsDisplay` in `rewrite.cpp`) asks the hardware (BIOS equipment data, EGA kind), checks the mode against the
+  adapter and monitor limit tables, sets the BIOS mode and the driver, copies the mode's geometry from the five tables into the display variables and sets the clip window.
+  `GW_SELFTEST=1` runs modes -1..5 through both versions and compares result, all memory (except the dead stack), video state and port hash; on the emulated machine only
+  one adapter type exists, so the other adapter/monitor combinations are untested. gfx4 and p7 identical.
