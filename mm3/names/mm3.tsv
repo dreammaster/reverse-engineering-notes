@@ -176,11 +176,17 @@
 14B93	_memset_0
 14BB2	_strncpy_0
 14BE3	_main
+15235	monstersRecover	end-of-round recovery: every monster with a non-zero state (Maze_monState: asleep, held, silenced...) gets monsterSavingThrow(id) and returns to state 0 on success
 15271	checkPartyDead
 152FC	isBitSet	(bitarray, index) -> bit; used by ifProc for game flags (action 20)
 1531F	addTime	minutes +1440/day, day wrap at 100 -> year (Xeen Party::addTime); resets blacksmith wares + bank interest on day change
 153EA	checkSkill	party skill test (ifProc action 99), by call
 15468	setBit	(bitarray, index, value)
+154B0	drawAutomapWrapped	wrap-mode (Maze_wrapMode != 0) version of the Wizard Eye map drawing
+15736	updateAutomap	called after each move by runMazeEvent: Cartographer (skill 4) marks the current cell visited, redraws light, draws the Wizard Eye overhead map
+15B50	scanObjectsAhead	counterpart of scanMonstersAhead for map objects (12-byte records at DGROUP A78Eh: y word, x word, ...): finds the objects in the view slots, sets the per-slot object flags and byte_34BB6 = index+1 of the object straight ahead (the container used by giveMultiTreasure)
+161AD	scanMonstersAhead	clears the per-row monster visibility bytes (34B92.. 32E37.. 3329D..) and scans the live monster list for monsters in view ahead of the party (called at the start of runMazeEvent, doCombat, moveMonsters, the draw functions)
+1693D	mapHasDayNight	1 when Party_map is < 6, 24-28, 41-104 or > 106 (towns and open-air maps), 0 for maps 6-23, 29-40, 105, 106 (dungeons, arena)
 16973	changeTime	per 480 minutes: condition ticks (poison/disease/insane...), then addTime (Xeen Party::changeTime)
 16DC0	chargeStep
 16DF4	statBonus
@@ -191,10 +197,15 @@
 16FB1	getStat
 170F7	drawParty	party status line (BinDiff .62/.82)
 1741A	MemFree	(BinDiff sim .66 conf .95, unverified)
+17439	drawRow4Sprites	scene list writer: objects, monsters and effect sprites of the 4th (farthest) row, scale flag 300h
+17F38	drawRow3Sprites	scene list writer for the 3rd row (scale 200h)
+1862A	drawRow2Sprites	scene list writer for the 2nd row (scale 100h)
+18BF1	drawRow1Sprites	scene list writer for the adjacent row (full size)
 19038	subtractHitPoints	hp at +125h; sets conditions +11Fh (unconscious) / +120h (dead), breaks armour (item ids 21h..29h, flag 80h)
 190C9	highlightChar
 1913E	getElementalCategory
 19159	getAttributeCategory	(BinDiff sim .89 conf .92, unverified)
+19174	shootAhead	'S' command: spellAttackAhead(0Bh), the ranged-weapon volley of the party (kind 0Bh is also used by Elemental Arrow)
 1918F	conditionMod
 193DC	mazeUpdateSlot	re-evaluates Maze_curSlot when the party's x/y leaves the 16x16 page, loading/saving neighbour pages and calling Map_load when the map id changes
 19608	runMazeEvent	6.7 KB event interpreter: "What's the Password?", "picks the lock", Hologram sequences (name from strings, unverified)
@@ -225,19 +236,31 @@
 1ADBF	evt_op30	event opcode 30: cutscene end (name from the Xeen opcode of the same number; operand layout verified against every shipped MAZEnn.EVT)
 1AEEC	evt_op13	event opcode 13: ? (name from the Xeen opcode of the same number; unverified)
 1AF03	evt_op18	event opcode 18: Exit (name from the Xeen opcode of the same number; operand layout verified against every shipped MAZEnn.EVT)
+1B16B	playSoundEffect	play sound effect n (all the 'mov ax, NN; call sub_1B16B' sites): ids below 97h need FX enabled (byte_36FE8), 97h and above (speech/music-like) need byte_36FE9; forwards to the sound driver
+1B198	checkDrawListOverflow	called with the end pointer of the scene draw list: length in words = (end - D66Eh)/2, remembers the maximum (word_29708) and shows a message window when it exceeds 7CFh words (the 4000-byte list buffer)
+1B2A3	moveMonsterBy	moveMonsterBy(monster index, dx, dy): moves a live monster if the target cell's occupancy plus its size (MONSTER_SIZE table DGROUP 1B20h) stays below 4, the monster is awake (state 0) and movement is enabled (byte_2884C); sets its moved flag
 1B358	moveMonsters	BinDiff .68/.87; calls monstersAttack
 1B669	drawView	indoor view refresh: calls sub_161AD, 1C195 then 1E407 (by call graph; events call it before showing text)
+1B6D1	drawHudPieces	scene list writer for the compass (Direction Sense) and the secret-door indicator (Spot Secret Doors)
+1B925	setPartyStartCell	sets Party_x/y from page header byte 13h (low nibble x, high nibble y) plus the page origin
 1B99E	mazeNeighbourSlot	maps a neighbour maze id to its loaded slot (1111h if not loaded)
+1B9C5	markCellVisited	sets the cell's bit in the page's 256-bit 'visited' bitmap (page slot + 320h) for the world cell (x,y) relative to the current slot; used by the Cartographer skill and the overhead map
+1BA82	isCellVisited	reads that visited bit; 0 outside the 32x32 world
+1BB33	mazeGetWordWrap	maze cell word at world (x,y) & mask, with Maze_wrapMode handling (returns 1111h outside the world when not wrapping)
 1BC15	mazeGetWordRel	args (dx, dy, mask): cell (x, y) relative to the current page's origin in the 32x32 world made of up to 4 pages of 16x16 (word at slot*340h + (y&15)*32 + (x&15)*2); returns the wall word & mask, 1111h if outside
 1BD67	mazeGetFlagsRel	same addressing, returns the cell flag byte (maze .DAT +200h) & mask
 1BE3E	mazeSetBits	args (x, y, field, value): clear the field's mask (table 16F8h) in the cell word, or in value << shift (88-byte field records at 159Ch)
+1BEE9	clearViewFlags	zeroes ~100 per-frame view/object visibility flag bytes before prepareIndoorView walks the cells
 1C13C	updateLight	per view update: consumes one Party_light when the cell has flag 08h and the map is dark; sets byte_36FB1 (0 lit / 4 dark)
 1C195	prepareIndoorView	5.9 KB, called first by drawView (by call graph, unverified)
+1DB3D	drawWallFaces	scene list writer: the wall face records (wl sheets) from the per-face flag bytes set by prepareIndoorView
 1E407	renderIndoorView	8 KB, advances the animation counters then draws the view (unverified)
 203FE	drawViewOutdoors	outdoor counterpart: calls 2045A (by call graph)
 2045A	renderOutdoorView	8 KB outdoor renderer (unverified)
 22524	allocFar	(size) -> far pointer in dx:ax (by use in readSaveHeader/sub_435A0)
+22534	dosAllocOrDie	bx = bytes; allocates (bx+15)>>4 paragraphs through DOS INT 21h/48h (last-fit strategy 5801h on DOS 3+), returns the segment in ax; on failure prints "Might and Magic ]I[ ran out of memory!" and exits (evidence: reads the code; called by allocFar and ccLoadMember)
 226C6	writeResource	(name, far buffer): writes a buffer into the open cc member of that name (used to save maze pages/evt/bin)
+22740	ccLoadMember	core of loadResourceByName: ax = name near ptr, bx = its segment, cx = destination segment (0 = allocate with dosAllocOrDie); hashes the name (rol 9 + char, the .CC filename hash), looks the id up in the open archive TOC, seeks and reads the member (stored, or LZHUF through the 4-byte header when the first four name characters differ from the 4-byte string at cs:0652h); returns the segment in bx and the size in DGROUP n (evidence: reads the code, same hash as tools/mm3_cc.py name_id)
 24ECC	rnd	rnd(lo, hi)
 24F53	vdrv_30_init	API 30h: module initialiser called by sub_24F1A with the game callback table (seg007:44h, :250h)
 24F65	vdrv_0C_showRaw	API 0Ch: loads a 320x200 raw image (name pointer) and displays it (control.raw, logy5.raw)
@@ -254,6 +277,7 @@
 24FD3	vdrv_1B_animateCursor	API 1Bh: advances/draws the mouse cursor animation (called while waiting for input)
 24FDD	loadResourceByName	takes a name (DGROUP near ptr), returns far pointer to the loaded cc member (dx:ax)
 24FF2	vdrv_00_transition	API 00h: screen copy/transition taking a far pointer
+24FFB	vdrv_2A_introFrame	one frame of the intro: 75-particle starfield (arrays at module data +0/96h/12Ch/1C2h/258h, colour table 0E62h) + draw list at the argument, then copy to screen
 2500F	ccOpen	(by use in readSaveHeader) opens the .cc file named by the argument; non-zero = failure
 25024	ccClose	(by use)
 25032	ccSeek	(by use) seek in the open cc file
@@ -264,8 +288,10 @@
 25238	setStartTime	(BinDiff sim .68 conf .97, unverified)
 2524D	getElapsedTime	(BinDiff sim .68 conf .97, unverified)
 25279	timeText	(BinDiff sim .67 conf .95, unverified)
+253D3	readKey	_bioskey wrapper: fills the shift/ctrl/alt words (word_28CE7..28CED), maps F-keys to codes C9h..D2h and keypad keys through the table at 0x8..; returns the command byte
 254BA	getCommand	waits for/reads input (keys and mouse) and returns a command code; 1.9 KB, ~50 callers (by use)
 25E20	ipause_5	(BinDiff sim .88 conf .92, unverified)
+25E66	delayFrames	delayFrames(n): calls vdrv_18_getMouse n times; each call waits for the 70 Hz retrace, so n = number of video frames (the intro and message delays use it)
 25FC3	openAndLoadCc	opens a .cc via ccOpen/Resources_openFile/loadResourceByName (by callees)
 260ED	saveGame	copies the current game file (DGROUP `path` = "mm3.cur") to the save slot file named in the 13-byte table at DGROUP E836h (slot byte_29116), 4000 bytes at a time
 2621D	loadGame	the reverse: copies the slot file over mm3.cur
@@ -275,8 +301,14 @@
 26447	loadSavedGame	copies MAZE.NAM -> Save_name, MAZE.CHR -> Roster_buffer, MAZE.PTY -> Party_state from the open .cc
 264ED	readSaveHeader	opens a save .cc, reads TOC, MAZE.NAM (31 bytes), MAZE.PTY (918 bytes) and MAZE.CHR; returns highest level among the party's roster slots
 26665	fileExists	(BinDiff sim .69 conf .97, unverified)
+26685	freeSpriteSlot	frees the far-pointer sprite resource in the slot and clears the slot
 266AB	getFiles
 26716	loadMonsterData	loads the 22 mon*.dat column files of mm3.cc into the Mon_* far pointers
+2693F	soundDriverInit	API 0 of the sound driver: init(port) (hooks INT 08h, programs the PIT, resets the FM chip)
+26952	soundDriverRestore	API 3: restore the old INT 08h vector, silence the chip
+26965	soundDriverMusic	API 6: music command: far pointer to a song buffer starts it, 0:0 stops, FFFF:FFFF queries/clears (mode word C0h = start flag?)
+26978	soundDriverCall	cmd 0FFFEh restarts the song clock, 0FFFFh returns song position (intro scenes are timed by it); other values = song/sfx numbers
+2698B	soundDriverSample	API 0Ch: digital sample player (Covox/Blaster drivers)
 2699E	__OVRGROUP
 269A0	__DGROUP
 269A9	__OVRINIT
@@ -299,10 +331,23 @@
 27A16	__INITEXTMEM
 27AEE	__EXITEXT
 27B42	__EXTCOPY
+27F86	j_exitGame	near thunk of exitGame (the thunk has no stub segment, so apply_names will not make it by itself)
 28780	segx
+2879A	Move_blocked	
 2879E	Party_newDay	byte
+28840	Current_slot	combat slot whose turn it is (FFh = none)
+28841	Party_dead	1 when checkPartyDead finds no party member able to act (all worstCondition values 11-15), 0 otherwise; runMazeEvent ends the script when it is set (evidence: checkPartyDead at 15270 sets it, evt_op13 tests it)
+28848	sfxDeviceAvailable	byte: sound effects available
+28849	musicDeviceAvailable	byte: music available (startSong and loadAndPlaySong test it)
 2884B	Maze_wrapMode	byte; non-zero = off-map cells wrap/return 0 instead of 1111h
+2884C	Monsters_moveFlag	
+2884D	View_lampPhase	byte 0-2; renderIndoorView increments it modulo 3 before drawing; lamp-wall faces (style 3) use frame 1 + this value (flicker) (evidence: renderIndoorView+0xAC, emulated with all three values)
+28855	WALL_MASKS	
+28875	View_animToggle	byte; flips (xor 1) on every step/turn in exploreLoop; renderIndoorView ORs it into the flags of most wall records (alternating mirrored blits: the shimmer of the walls) and into word_35D76 of the scene header (evidence: exploreLoop xor sites, drawWallFaces 'flags = n | byte_28875', checked by emulating renderIndoorView with it 0/1)
+29115	saveFileCount	byte: number of *.mm3 files found by getFiles
+29116	currentSaveIndex	byte: index of the current saved game in the 13-byte name table at E836h (FFh = none)
 29117	ELEMENTAL_RESISTANCES	indexed by elemental material (0A3h slot byte)
+2913C	ELEMENT_RESIST_BASE	by weapon element
 29161	METAL_DAMAGE_PERCENT	indexed by metal material (slot +0B6h): to-hit bonus
 29178	METAL_DAMAGE	indexed by metal material: flat damage
 2918F	METAL_LAC	indexed by item material (0B6h slot byte)
@@ -310,26 +355,39 @@
 29377	ARMOR_STRENGTHS	indexed by item id
 293C0	WEAPON_DAMAGE_BASE	indexed by item id: number of dice
 29409	WEAPON_DAMAGE_MULTIPLIER	indexed by item id: die size
+29452	EQUIP_FORBID	byte per item id: bit (class-2) set = that class cannot equip (Knight/Paladin unrestricted); table 5AB5 holds the class bits
 29551	BASE_HP_BY_CLASS	10 bytes, indexed by class (Xeen Res.BASE_HP_BY_CLASS)
 29650	STAT_VALUES	24 words, statBonus thresholds
 29680	STAT_BONUSES	24 signed bytes
 296AC	ATTRIBUTE_CATEGORIES	10 bytes thresholds for getAttributeCategory
 296C2	AGE_RANGES_ADJUST	2 modes x 10 words, added to might/endurance/speed/accuracy (mode 0) or intellect/personality (mode 1)
 296EA	AGE_RANGES	words, age thresholds for getStat
+2970E	STEP_DX	
+29834	STEP_WALL_ALONG	
 299BA	VIEW_DX	4 facings x 2Eh signed bytes: x offset of each visible cell relative to the party (46 entries per facing)
 29A72	VIEW_DY	4 facings x 2Eh signed bytes: y offset of each visible cell
 29B2C	VIEW_MASK	4 facings x 58h bytes (44 words): mask of the wall nibble for that cell side in the maze word (7000h/700h/70h/7)
 29C8C	VIEW_SHIFT	4 facings x 58h bytes: bit shift (words) matching VIEW_MASK (12/8/4/0)
 29DE8	MAZE_CLEAR_MASKS	words used by mazeSetBits to clear a wall field: FFF, FF0F, F0FF, FFF0, 100, 0, 8000, C000
+2A15C	MON_ANIM_FRAMES	byte per monster id: animation range (Map_load: rnd(0, value))
+2A210	MONSTER_SIZE	byte per monster id: how much of a cell's capacity (4) the monster fills
+2A26A	SPELL_SP_COST	word per spell id (0-76); <1 means |v| x character level
+2A306	SPELL_GEM_COST	word per spell id (0-76)
+2A3A2	XP_CLASS_MULT	10 words by class: experience multiplier (1500/2000/2000/1500/2000/1000/1500/1500/1500/2000)
 2ACF0	MAZE_SLOT_X	x origin (0 or 16) of each page slot, added to the party's x
 2ACF4	MAZE_SLOT_Y	y origin (0 or 16) of each page slot
 2AE3E	Maze_slotIds	4 bytes: maze id loaded in each slot (FFh = none), used by loadMazeDats
 2AE42	MAP_MONSTER_PICS	3 bytes per map (map 1 at +0): monster picture ids, names at DGROUP 5590h (%s.mon)
+2AF05	OBJECT_ANIM_FRAMES	byte per object picture slot id
+2C2F3	SCHOOL_COUNTS	3 schools x 17 bytes: spells per spell level
+2C326	SCHOOL_LISTS	3 schools (cleric, sorcerer, druid) x 36 spell ids, ordered by spell level; char.spells[] is indexed by position in this list
+2C391	TOWN_SPELL_CAP	byte per town 0-5: highest spell level the guild teaches (0,3,6,9,13,17)
 2CA63	TEMPLE_HEAL_COST	5 words indexed by temple/town map id 1..5 (entry 0 of the array is the previous table's last word)
 2CA6D	TEMPLE_DEAD_STONE_COST	5 words indexed by temple/town map id 1..5 (entry 0 of the array is the previous table's last word)
 2CA77	TEMPLE_ERADICATE_COST	5 words indexed by temple/town map id 1..5 (entry 0 of the array is the previous table's last word)
 2CA81	TEMPLE_UNCURSE_COST	5 words indexed by temple/town map id 1..5 (entry 0 of the array is the previous table's last word)
 2CA8B	TEMPLE_DONATE_COST	5 words indexed by temple/town map id 1..5 (entry 0 of the array is the previous table's last word)
+2CA96	TRAIN_MAX_LEVEL	byte table indexed by Party_map: highest level a town can train to (0,10,15,20,25,200)
 2D26C	Combat_target	byte, index of the monster being attacked
 2D9FA	ITEM_ELEMENT_NAMES	pointer table (40 entries: burning ... ectoplasmic) for the elemental material (char slot +0A3h)
 2DA72	ITEM_ATTR_NAMES	pointer table of attribute-enchantment prefixes 'might ... pirate' (slot +0C9h)
@@ -345,31 +403,69 @@
 2E199	RACE_SP_BONUSES	[race*2 + attrib]
 2E1A4	RACE_HP_BONUSES	indexed by race
 30FA0	__ctype
+315E4	Maze_occupancy	1024 bytes (32x32 world cells, y*32+x): summed sizes of the monsters standing in each cell; rebuilt by moveMonsters
 319EA	Combat_hitBonus	byte, hit chance bonus
 32E5A	Maze_evtData	far pointer to the loaded maze%02u.evt
+32E68	Town_closed	byte: 1 while it is night (Party_minutes < 300 or >= 1260, i.e. 21:00-05:00); town buildings refuse entry when set
+32E6A	Spr_fecpBrd	far pointer to fecp.brd (border ornaments), name at DGROUP 2E8Fh
 32E7A	Maze_textData	far pointer to the loaded text%02u.maz
+332A4	Weapon_element	element of the attacking weapon
 332AA	Combat_weaponDamage	word
+332CA	Spr_globalIcn	far pointer (offset, segment) to the sprite set global.icn: the view window frame / HUD pieces, loaded after the roster menu (name string at DGROUP 2E63h) (evidence: loader at rosterMenu+0x2E, HUD draw list of drawHudPieces)
+332DC	songBuffer	far pointer (word_332DC/word_332DE) to the 1890h-byte buffer the song files are loaded into (allocated by _main)
+33308	Spr_batBrd	far pointer to bat.brd (border), name at DGROUP 2E87h
 333B1	Combat_partySize	byte, size of the combat party (Engine_mode 2)
+333C0	Spr_hpbarsIcn	far pointer to hpbars.icn, name at DGROUP 2EA4h
+3343A	Spr_protectIcn	far pointer to protect.icn, name at DGROUP 2E98h
+33444	Speed_order	12 bytes: slots in turn order
 33460	Mon_y	word array, 170 entries: per-monster runtime state of the current map (filled by Map_load)
+33460	Maze_monY	word[170]: y of each live map monster (second byte of the record)
 335B4	Mon_x	word array, 170 entries: per-monster runtime state of the current map (filled by Map_load)
+335B4	Maze_monX	word[170]: x of each live map monster (first byte of its MAZEnn.BIN record; 20h-range values used for off-map)
 33708	Mon_counter	word array, 170 entries: per-monster runtime state of the current map (filled by Map_load)
+33708	Maze_monAnim	word[170]: animation phase of each live map monster (random start, wraps at the picture's frame count from table DGROUP 1A6Ch)
 3385C	Mon_dir	word array, 170 entries: per-monster runtime state of the current map (filled by Map_load)
+3385C	Maze_monPicSel	word[170]: picture selector of the monster record (b & 3 -> MAP_MONSTER_PICS)
 339B0	Mon_flags2	word array, 170 entries: per-monster runtime state of the current map (filled by Map_load)
+339B0	Maze_monField	word[170]: cleared at load, purpose not known
 33B04	Mon_hpCur	word array, 170 entries: per-monster runtime state of the current map (filled by Map_load)
+33B04	Maze_monHP	word[170]: current hit points (MONHP at load)
 33DAC	Mon_id	word array, 170 entries: per-monster runtime state of the current map (filled by Map_load)
+33DAC	Maze_monId	word[170]: monster id (index into the MON* tables)
 33F00	Mon_status	word array, 170 entries: per-monster runtime state of the current map (filled by Map_load)
+33F00	Maze_monState	word[170]: monster state (0 at load; tested by renderIndoorView/doMonsterTurn)
+340B4	SpellAttack_damage	damage set by an attack spell routine before spellAttackAhead
+340B9	Combat_gone	per combat slot: has acted this round
 340C6	Party_chars	active party records, stride 12Fh (303 bytes); +120h = Dead condition
+34B92	Monsters_row1	non-zero when monsters stand in the first cell ahead; set by scanMonstersAhead; runMazeEvent skips the square's script (jumps to its exit with byte_34BF0 = 1) when it is set, drawView starts combat (evidence: docs/engine-loop.md, runMazeEvent+11Bh). byte_34B93 / byte_34B94 are rows 2 and 3 -> Monsters_row2 / Monsters_row3
+34B96	Spr_terrainSheets	outdoor maps: 7 far pointers (4 bytes each, from +4 = 34B9A) to the terrain sheets named by the selector bytes 0-6 of the current page header through the name table at DGROUP 5A46h; the same table holds the four wall sheets on indoor maps (see Spr_wallSheet1) (evidence: loadMapGraphics outdoor branch, view_glue.c reproduces it and the renderer output matches the original)
+34B9A	Spr_wallSheet1	far pointer to the nearest wall sheet <env>wl1.vga; the table of the four sheets starts at DGROUP C4A6h = linear 34B96 (Spr_wallSheets, 4 bytes per sheet number n: n = 1,2,3,4 -> <env>wl<n>.vga), so 34B9E = wl2, 34BA2 = wl3, 34BA6 = wl4 (evidence: loadMapGraphics sprintf '%swl%u.vga', drawWallFaces set records, emulated)
+34BB9	Weapon_dice	
+34BF9	Weapon_spell	
 34C10	Engine_mode	byte; 9 skips the daily rest/reset handling (script in progress)
+34C22	Spr_restoreIcn	far pointer to restore.icn, name at DGROUP 2EAFh
+34C26	Spr_gargoyleBrd	far pointer to gargoyle.brd (border gargoyle frames), see Spr_globalIcn (name at DGROUP 2E6Eh)
 34C2E	Maze_curSlot	byte 0-3: which of the 4 loaded 16x16 pages (2x2 world) the party is in
+34C44	Maze_pages	
+35D57	Maze_startSlot	byte: slot (0-3) of the first loaded page whose header byte 13h (default start cell) is non-zero, FFh if none; set by loadMapData (evidence: loadMapData+0xDB)
+36CFE	SpellAttack_type	damage/effect type of the attack spell (0 phys, 2 fire, 3 elec, 4 cold, 5 poison, 6 energy, 7+ status effects)
+36FAC	SpellAttack_reach	0 one monster, 1 one group, 2 all monsters
+36FB6	Spr_grabberBrd	far pointer to grabber.brd (border), name at DGROUP 2E7Bh
 36FBA	Save_name	31 bytes, MAZE.NAM ("Default Characters")
 36FDA	Party_count	byte, number of characters in the party (first byte of MAZE.PTY)
+36FDA	Party_stateBase	start of the 918-byte MAZE.PTY block (same address as Party_count, +0); an older entry 'Party_state' at 370DA was +100h off and was removed
 36FE4	Party_facing	byte 0-3 (MAZE.PTY +0Ah)
 36FE5	Party_x	byte 0-15 within the page (+0Bh)
 36FE6	Party_y	byte (+0Ch)
 36FE7	Party_map	byte, current maze id (+0Dh)
+36FE8	Option_sfx	byte (MAZE.PTY +0Eh): sound effects on/off, toggled in controlPanel
+36FE9	Option_music	byte (+0Fh): music on/off (gates playSoundEffect ids >= 97h)
+36FEA	Option_delay	byte (+10h): 0-9 option cycled in controlPanel (probably the message/game delay)
+36FEB	Party_lastInn	byte (+11h): town number the party last slept in (townInn)
 36FEC	Party_levitate	byte (+12h) (action 69)
 36FEE	Party_wizardEye	byte (+14h) (action 79)
 36FEF	Party_walkOnWater	byte (+15h) (action 94)
+3731B	Party_eventFlags	53 bytes (MAZE.PTY +341h..+375h): byte flags set by events (mode 23); entries 0-9 are the availability flags of the hirelings (roster slots 20-29)
 37325	Party_day	byte, 0-99
 37326	Party_year	word
 37328	Party_light	word (MAZE.PTY +34Eh): light count (ifProc action 70)
@@ -384,7 +480,17 @@
 37344	Party_gold	dword (+36Ah) (by use: spent in shops, shared by awards)
 37348	Party_gems	dword (+36Eh) (by use: spell gem costs)
 37350	Party_gameFlags	32-byte bit array of event flags (MAZE.PTY +376h)
+37378	Weapon_sides	
+3737C	Spr_water	far pointer to water.vga (outdoor maps), loaded by loadMapGraphics (name at DGROUP 363Ch)
 37398	Roster_buffer	far pointer to the 30-character roster (MAZE.CHR, 2382h = 30 x 12Fh bytes)
+373A4	Evt_windowCount	number of message/NPC windows the running event script has opened (incremented by Display1/NPC, closed by vdrv_06_closeWindows(word_373A4) when the script ends) (evidence: runMazeEvent evt_op01, evt_op18)
+373B4	Spr_viewBackground	far pointer to the view background sprite set (day.vga / night.vga / <env>.sky), set by loadViewBackground; renderIndoorView copies it into the scene header word_35D60/62 (evidence: sub_43034 stores it; emulated renderIndoorView needs it non-zero or the draw list is empty)
+373B9	Combat_order	party member index per combat slot
+373CC	Spr_charpowIcn	far pointer to charpow.icn (spell effect sprites drawn by the row writers), name at DGROUP 2EBBh
+373D0	Maze_objectCount	byte, number of objects (MAZEnn.BIN object records, max 80)
+37462	Maze_monsterCount	byte, number of monsters of the loaded map (max 170); was misnamed Party_size from BinDiff
+37464	Mon_moved	
+3750E	Mon_shot	byte per monster: has made a ranged attack this turn
 3771E	Mon_spd	far pointer to the monspd.dat column (90 entries), loaded by loadMonsterData
 37722	Mon_gold	far pointer to the mongold.dat column (90 entries), loaded by loadMonsterData
 37726	Mon_gems	far pointer to the mongems.dat column (90 entries), loaded by loadMonsterData
@@ -407,23 +513,30 @@
 3776A	Mon_phys	far pointer to the monphys.dat column (90 entries), loaded by loadMonsterData
 3776E	Mon_ac	far pointer to the monac.dat column (90 entries), loaded by loadMonsterData
 37772	Mon_hp	far pointer to the monhp.dat column (90 entries), loaded by loadMonsterData
+378C0	bossKey	F10 'boss key': saves the screen to boss.$$$, goes to text mode (not reproduced in the port)
 379F2	monstersAttack	monster ranged attack: loads pow%d.icn by damage type, plays a sound, runs doMonsterTurn (verified by code reading)
 37EB2	openMm3Cc	opens mm3.cc, "Alert!" error box (from strings)
 380FE	getDiskFree	(BinDiff sim .69 conf .97, unverified)
+38147	textModeScreen	DOS text-mode screen (cprintf/clrscr/gotoxy with colours) used by the fatal-error and startup message paths
 38425	stopAttack	(BinDiff sim .62 conf .95, unverified)
 385BD	resetBlacksmithWares
+387C6	loadAndPlaySong	loads the song file named at ECE8h, copies it to the song buffer (word_332DC/E, 1890h bytes) and starts it if Option_music
+38821	startSong	startSong(name, mode): copies the song name to ECE8h and (if byte_28849) calls soundDriverMusic; mode 0 then loads it via sub_387C6
 388A9	introSequence	mm3theme.m, itit0-8.vga, comet.vga, itxt.vga, talk.vga, s%d.s, cr%d.vga (from strings)
 39437	protectionHandler
+3946E	pollSkipKey	returns 1 when ESC is pressed, Ctrl-Q (11h) exits via sub_39900; used by the intro scenes
 394A9	getEquipSlotName	"ring"/"medal" (from strings)
 3956E	equipItem	"You must remove %s to equip %s", "cannot equip two of the same items" (by string order, unverified)
+39900	exitGame	shuts down the video and sound modules (sub_250F8, sub_26952), sets text mode 3, prints "Thank you for playing Might and Magic ]I[" and ends the program with INT 21h/4Ch; used for fatal errors such as "Max Monsters Exceeded" (evidence: reads the code)
 3998B	endingCutscene	8.8 KB, only called for event opcode 30 (cutscene end) via runMazeEvent
 3BC30	subPartyTime
 3BCF6	indexEvents	walks the loaded maze%02u.evt records (len byte + len bytes) and fills the 10-byte index at DGROUP 92FCh: x, y, dir, line, offset; also indexes the text%02u.maz strings (offsets at DGROUP A6B6h)
+3BF4B	learnSpellDialog	event mode 67: choose a character and teach it the spell id ('%s learns a %s spell.')
 3C282	giveTake	Xeen Party::giveTake: (mode1, val1, mode2, val2, charIdx), switch on mode-8 (giveCharDamage for hp, items, gold...)
 3CFAD	setValue	Xeen Character::setValue: writes a character field by action number (+10h sex, +11h race, +13h class, +125h hp ...)
 3D32E	ifProc	event condition: (action, value, mode, charIndex) -> compares a character/party value; same action numbers as Xeen Scripts::ifProc (confirmed by the field offsets it reads)
 3D7D2	inputString	text entry used by ConfirmWord (word id, message, prompt) -> result; thunk 28025
-
+3D8C9	giveMultiTreasure	GiveMulti (event opcode 20) helper formerly named trapOrLockEvent by BinDiff: with an interacted container (byte_34BB6) first runs the open procedure (trap 1/4, thievery+d20 vs page header 12h), then pays up to three (mode, value) entries: 21 item id, 34 gold, 35 gems, 66 random item of level, 67 spell; other modes show the message
 3DD20	resetTemps
 3DF79	GiveBankInterest	(BinDiff sim .69 conf .97, unverified)
 3E0A0	showJoke	jester.bin "Joke of the Day"
@@ -449,16 +562,34 @@
 41B2B	confirmDialog	confirm.icn (by string)
 41CED	loadSaveDialog	loadSavedGame + saveMazeState (by callees)
 41F5D	controlPanel	cpanel.icn, load/save "*.mm3", quit confirmation, Mr. Wizard's help
+4231C	buildActiveEffects	builds the active-effects lines of the Game Information window: Light n, Fire/Elec/Cold/Poison-Acid resistance n, Levitate n, Walk on Water
+424AB	gameInformation	'Game Information' window (key I): weekday, time of day (am/pm) and the active party effects, then waits for a key (stub sub_2818A)
+4265B	showOverheadMap	full-screen overhead map: uses isCellVisited/mazeGetWordWrap and checkSkill(6) (Direction Sense) for the compass
+43034	loadViewBackground	loads the view background sprite set into word_373B4: day.vga or night.vga on town / open-air maps (picked by Town_closed, which it recomputes from the time), else '<env prefix>.sky' (evidence: reads the code; called by loadMapGraphics)
+430A8	loadMapGraphics	loads the environment graphics of map n: ENV table 30E2 -> town/cave/dung/castle tile set and the four '<env>wl<n>.vga' wall sheets for indoor maps, the seven terrain sheets named by the page header bytes 00-06 (name table 5A46) for outdoor maps
+432B9	loadMapData	loads the map's data files (MAZEnn.DAT/EVT/BIN through loadMazeDats and loadResourceByName) and resets the per-map state
+434D6	setWrapModeForMap	sets Maze_wrapMode = 1 (outdoor map: 10-minute steps, drawViewOutdoors, no bash) for maps 41-104 and >106, 0 otherwise (called with the map number while loading)
 435A0	saveMazeState	writes the current maze's .evt, .dat pages and .bin (monster/object positions) back to the open cc
 43698	Map_load	loads maze%02u.bin (monster + object lists, FFh-terminated), maze%02u.evt, text%02u.maz, the 5 monster/object .pic and 3 .mon resources
 43AF1	giveCharDamage	(BinDiff sim .78 conf .98, unverified)
 43E0C	giveTreasure	"Your backpacks are full"; hands out treasure (BinDiff giveTreasure .17 agrees)
+4432C	generateItem	random item generator (level 1-6, buffer, slot): rolls d100 twice to choose the item id range (written to slot id byte +DCh), then 1-3 enchantment levels (95% one, 4% two, 1% three) for metal/element/attribute/spell; used by resetBlacksmithWares (via stub sub_2826C) and treasure
 44ABA	dismissCharacter	"Too dangerous to dismiss here!"
 44DAC	_strcoll
+44DBE	pickSaveSlot	save slot picker (uses readSaveHeader, getCommand); returns slot or FFFFh; called from loadSaveDialog/controlPanel via stub sub_2825D
+45431	titleMenu	title screen and main menu (arg 0 = first call from _main: copyright dialogs then the menu with the two buttons; arg 1 = after exploreLoop returned: the menu again); _main loops titleMenu, then rosterMenu + exploreLoop (repeat while exploreLoop returns 2) (evidence: _main at 14D6F, reads the code)
+45790	questLog	quest log window: lists the active quests (QUEST.BIN 0-18) from the game flags 157+n (0-12), flag 170 clear (13) and start/done flag pairs (14-18); stub sub_282CA
+45BF3	spellGoldPrice	guild price of a spell: SP*100 (|SP|*500 if level scaled), shifted left once for half casters
 45C21	trainCharacter	"Come back when you're ..." / "You have learned all we can teach you" (from strings)
+45F29	guildSpellShop	guild spell purchase list (scroll.icn): offers the spells trainCharacter allows for the character, price spellGoldPrice
+46847	finishCreation	creation: name entry (10 chars) and construction of the 12Fh-byte record (racial resistances, spells, skills, age 18)
 46B2D	checkClasses	creation-time class eligibility: colours each class by whether the rolled stats meet its requirements (see rules.md, verified)
+46C21	rollAttributes	creation: seven attributes = sum of three rnd(10,79)/10, then checkClasses
+46C9B	showClassAvailability	creation: draws each class icon available or greyed from the rolled attributes
 46E49	createCharacter	dice.vga, create.raw, create.icn
 47900	formatNumber	sprintf("%lu") or "%luK" when the value is above 9999 into the given buffer (strings at DGROUP 43ACh/43B0h)
+47A33	townMenuInput	town building input: mouse/keyboard dispatcher returning a command code (C9h+n = party slot n, 1Bh = ESC)
+47B8D	townBuildingIntro	shared opening of every town building: loads the building's picture sprites, prints the intro text, sets the cursor and shows the entry window; returns non-zero to enter
 47ECE	bankDialog	deposit/withdraw gold and gems (arg 0 = party purse, non-zero = bank); window with 5 key commands (by code reading)
 4816C	townBank	bank.m, bank.icn, bank2.icn
 48466	townGuild	guild.m, spldesc.bin
@@ -513,11 +644,13 @@
 4C617	Spell_14_SuppressPoison	spell effect routine for 'Suppress Poison' (id 14, via spellsDialog's switch)
 4C678	Spell_15_ProtFromElements	spell effect routine for 'Prot. from Elements' (id 15, via spellsDialog's switch)
 4C6E6	Spell_16_TurnUndead	spell effect routine for 'Turn Undead' (id 16, via spellsDialog's switch)
+4C711	Spell_17_Jump	Jump: moves the party exactly two cells forward when both walls in between are open (mazeGetWordRel checks), refuses with showErrorMessage; reached via stub sub_28522 from spellsDialog outside combat
 4C7DE	Spell_18_AcidStream	spell effect routine for 'Acid Stream' (id 18, via spellsDialog's switch)
 4C809	Spell_19_SuppressDisease	spell effect routine for 'Suppress Disease' (id 19, via spellsDialog's switch)
 4C86A	Spell_20_Silence	spell effect routine for 'Silence' (id 20, via spellsDialog's switch)
 4C895	Spell_21_Blessed	spell effect routine for 'Blessed' (id 21, via spellsDialog's switch)
 4C8EA	Spell_22_Levitate	spell effect routine for 'Levitate' (id 22, via spellsDialog's switch)
+4C8FE	Spell_23_WizardEye	sets Party_wizardEye = 1 (enables the updateAutomap overhead display), via stub sub_285CC
 4C917	Spell_24_IdentifyMonster	spell effect routine for 'Identify Monster' (id 24, via spellsDialog's switch)
 4CA6E	Spell_25_HolyBonus	spell effect routine for 'Holy Bonus' (id 25, via spellsDialog's switch)
 4CAC3	Spell_26_PowerCure	spell effect routine for 'Power Cure' (id 26, via spellsDialog's switch)
@@ -575,6 +708,7 @@
 4E846	specialsDialog	None/All/+5 Might... list
 4EC37	getThievery
 4EFB6	bash	command B: bashes the square ahead (checks mazeGetWordRel, rolls vs getStat, mazeSetBits to open it, subtractHitPoints on failure); thunk 2863F
+4F24E	spellAttackAhead	damage spell/attack arrival: called by Flying Fist etc. through stub sub_2865D with the spell id; starts the attack on the monster ahead (calls attack, drawView, giveTreasure)
 4F74F	spellsDialog	spell casting menu (Engine_mode 3); 77-entry key table
 4FF60	castItemSpell	switch on an item's spell id (slot array at char+0EFh, ids 1-77, Xeen's alphabetical item-spell order); called from itemsDialog
 502D2	characterInfoDialog	character info; calls Awards_show (by callees)
@@ -586,7 +720,10 @@
 5152B	drawCharacterStats	prints age/AC/level/HP/SP/experience/skills of a character (calls getAge, getArmorClass, getMaxHP, ...; by callees)
 519A8	statColor
 519E5	characterStatsDialog	character stats screen with command loop (by callees)
+51C4A	canEquip	canEquip(class, item id, silent): class 0/1 always; else EQUIP_FORBID[item] & class bit must be 0, otherwise shows '%ss are not proficient with %s!'
 51D31	identifyOrFix	"Identify" / "Fix" (from strings)
+51E25	itemPrice	price of an inventory item: base (table DGROUP 0B16) x metal x extras / merchant divisor; reached via stub sub_28690
+52030	itemName	builds an item's display name: attribute + metal + element words, base name, 'of <spell>', cursed/broken tags (enchantments hidden while cursed or broken); stub sub_286C7
 60000	vdrv_api_00
 60003	vdrv_api_03
 60006	vdrv_api_06
@@ -604,111 +741,6 @@
 6002A	vdrv_api_2A
 6002D	vdrv_api_2D
 60030	vdrv_api_30
-43A6	TRAIN_MAX_LEVEL	byte table indexed by Party_map: highest level a town can train to (0,10,15,20,25,200)
-51E25	itemPrice	price of an inventory item: base (table DGROUP 0B16) x metal x extras / merchant divisor; reached via stub sub_28690
-1B9C5	markCellVisited	sets the cell's bit in the page's 256-bit 'visited' bitmap (page slot + 320h) for the world cell (x,y) relative to the current slot; used by the Cartographer skill and the overhead map
-1BA82	isCellVisited	reads that visited bit; 0 outside the 32x32 world
-1BB33	mazeGetWordWrap	maze cell word at world (x,y) & mask, with Maze_wrapMode handling (returns 1111h outside the world when not wrapping)
-15736	updateAutomap	called after each move by runMazeEvent: Cartographer (skill 4) marks the current cell visited, redraws light, draws the Wizard Eye overhead map
-154B0	drawAutomapWrapped	wrap-mode (Maze_wrapMode != 0) version of the Wizard Eye map drawing
-4432C	generateItem	random item generator (level 1-6, buffer, slot): rolls d100 twice to choose the item id range (written to slot id byte +DCh), then 1-3 enchantment levels (95% one, 4% two, 1% three) for metal/element/attribute/spell; used by resetBlacksmithWares (via stub sub_2826C) and treasure
-4265B	showOverheadMap	full-screen overhead map: uses isCellVisited/mazeGetWordWrap and checkSkill(6) (Direction Sense) for the compass
-44DBE	pickSaveSlot	save slot picker (uses readSaveHeader, getCommand); returns slot or FFFFh; called from loadSaveDialog/controlPanel via stub sub_2825D
-4F24E	spellAttackAhead	damage spell/attack arrival: called by Flying Fist etc. through stub sub_2865D with the spell id; starts the attack on the monster ahead (calls attack, drawView, giveTreasure)
-1B925	setPartyStartCell	sets Party_x/y from page header byte 13h (low nibble x, high nibble y) plus the page origin
-1BEE9	clearViewFlags	zeroes ~100 per-frame view/object visibility flag bytes before prepareIndoorView walks the cells
-1B7A	SPELL_SP_COST	word per spell id (0-76); <1 means |v| x character level
-1C16	SPELL_GEM_COST	word per spell id (0-76)
-3C36	SCHOOL_LISTS	3 schools (cleric, sorcerer, druid) x 36 spell ids, ordered by spell level; char.spells[] is indexed by position in this list
-3C03	SCHOOL_COUNTS	3 schools x 17 bytes: spells per spell level
-3CA1	TOWN_SPELL_CAP	byte per town 0-5: highest spell level the guild teaches (0,3,6,9,13,17)
-45BF3	spellGoldPrice	guild price of a spell: SP*100 (|SP|*500 if level scaled), shifted left once for half casters
-1CB2	XP_CLASS_MULT	10 words by class: experience multiplier (1500/2000/2000/1500/2000/1000/1500/1500/1500/2000)
-340B4	SpellAttack_damage	damage set by an attack spell routine before spellAttackAhead
-36CFE	SpellAttack_type	damage/effect type of the attack spell (0 phys, 2 fire, 3 elec, 4 cold, 5 poison, 6 energy, 7+ status effects)
-36FAC	SpellAttack_reach	0 one monster, 1 one group, 2 all monsters
-37462	Maze_monsterCount	byte, number of monsters of the loaded map (max 170); was misnamed Party_size from BinDiff
-373D0	Maze_objectCount	byte, number of objects (MAZEnn.BIN object records, max 80)
-33708	Maze_monAnim	word[170]: animation phase of each live map monster (random start, wraps at the picture's frame count from table DGROUP 1A6Ch)
-33F00	Maze_monState	word[170]: monster state (0 at load; tested by renderIndoorView/doMonsterTurn)
-339B0	Maze_monField	word[170]: cleared at load, purpose not known
-33B04	Maze_monHP	word[170]: current hit points (MONHP at load)
-33DAC	Maze_monId	word[170]: monster id (index into the MON* tables)
-3385C	Maze_monPicSel	word[170]: picture selector of the monster record (b & 3 -> MAP_MONSTER_PICS)
-19174	shootAhead	'S' command: spellAttackAhead(0Bh), the ranged-weapon volley of the party (kind 0Bh is also used by Elemental Arrow)
-161AD	scanMonstersAhead	clears the per-row monster visibility bytes (34B92.. 32E37.. 3329D..) and scans the live monster list for monsters in view ahead of the party (called at the start of runMazeEvent, doCombat, moveMonsters, the draw functions)
-1B16B	playSoundEffect	play sound effect n (all the 'mov ax, NN; call sub_1B16B' sites): ids below 97h need FX enabled (byte_36FE8), 97h and above (speech/music-like) need byte_36FE9; forwards to the sound driver
-4C711	Spell_17_Jump	Jump: moves the party exactly two cells forward when both walls in between are open (mazeGetWordRel checks), refuses with showErrorMessage; reached via stub sub_28522 from spellsDialog outside combat
-4C8FE	Spell_23_WizardEye	sets Party_wizardEye = 1 (enables the updateAutomap overhead display), via stub sub_285CC
-15235	monstersRecover	end-of-round recovery: every monster with a non-zero state (Maze_monState: asleep, held, silenced...) gets monsterSavingThrow(id) and returns to state 0 on success
-335B4	Maze_monX	word[170]: x of each live map monster (first byte of its MAZEnn.BIN record; 20h-range values used for off-map)
-33460	Maze_monY	word[170]: y of each live map monster (second byte of the record)
-1B2A3	moveMonsterBy	moveMonsterBy(monster index, dx, dy): moves a live monster if the target cell's occupancy plus its size (MONSTER_SIZE table DGROUP 1B20h) stays below 4, the monster is awake (state 0) and movement is enabled (byte_2884C); sets its moved flag
-315E4	Maze_occupancy	1024 bytes (32x32 world cells, y*32+x): summed sizes of the monsters standing in each cell; rebuilt by moveMonsters
-1B20	MONSTER_SIZE	byte per monster id: how much of a cell's capacity (4) the monster fills
-1693D	mapHasDayNight	1 when Party_map is < 6, 24-28, 41-104 or > 106 (towns and open-air maps), 0 for maps 6-23, 29-40, 105, 106 (dungeons, arena)
-32E68	Town_closed	byte: 1 while it is night (Party_minutes < 300 or >= 1260, i.e. 21:00-05:00); town buildings refuse entry when set
-1B198	checkDrawListOverflow	called with the end pointer of the scene draw list: length in words = (end - D66Eh)/2, remembers the maximum (word_29708) and shows a message window when it exceeds 7CFh words (the 4000-byte list buffer)
-D62	EQUIP_FORBID	byte per item id: bit (class-2) set = that class cannot equip (Knight/Paladin unrestricted); table 5AB5 holds the class bits
-51C4A	canEquip	canEquip(class, item id, silent): class 0/1 always; else EQUIP_FORBID[item] & class bit must be 0, otherwise shows '%ss are not proficient with %s!'
-3BF4B	learnSpellDialog	event mode 67: choose a character and teach it the spell id ('%s learns a %s spell.')
-36FE8	Option_sfx	byte (MAZE.PTY +0Eh): sound effects on/off, toggled in controlPanel
-36FE9	Option_music	byte (+0Fh): music on/off (gates playSoundEffect ids >= 97h)
-36FEA	Option_delay	byte (+10h): 0-9 option cycled in controlPanel (probably the message/game delay)
-36FEB	Party_lastInn	byte (+11h): town number the party last slept in (townInn)
-3D8C9	giveMultiTreasure	GiveMulti (event opcode 20) helper formerly named trapOrLockEvent by BinDiff: with an interacted container (byte_34BB6) first runs the open procedure (trap 1/4, thievery+d20 vs page header 12h), then pays up to three (mode, value) entries: 21 item id, 34 gold, 35 gems, 66 random item of level, 67 spell; other modes show the message
-434D6	setWrapModeForMap	sets Maze_wrapMode = 1 (outdoor map: 10-minute steps, drawViewOutdoors, no bash) for maps 41-104 and >106, 0 otherwise (called with the map number while loading)
-430A8	loadMapGraphics	loads the environment graphics of map n: ENV table 30E2 -> town/cave/dung/castle tile set and the four '<env>wl<n>.vga' wall sheets for indoor maps, the seven terrain sheets named by the page header bytes 00-06 (name table 5A46) for outdoor maps
-
-36FDA	Party_stateBase	start of the 918-byte MAZE.PTY block (same address as Party_count, +0); an older entry 'Party_state' at 370DA was +100h off and was removed
-3731B	Party_eventFlags	53 bytes (MAZE.PTY +341h..+375h): byte flags set by events (mode 23); entries 0-9 are the availability flags of the hirelings (roster slots 20-29)
-17439	drawRow4Sprites	scene list writer: objects, monsters and effect sprites of the 4th (farthest) row, scale flag 300h
-17F38	drawRow3Sprites	scene list writer for the 3rd row (scale 200h)
-1862A	drawRow2Sprites	scene list writer for the 2nd row (scale 100h)
-18BF1	drawRow1Sprites	scene list writer for the adjacent row (full size)
-1DB3D	drawWallFaces	scene list writer: the wall face records (wl sheets) from the per-face flag bytes set by prepareIndoorView
-1B6D1	drawHudPieces	scene list writer for the compass (Direction Sense) and the secret-door indicator (Spot Secret Doors)
-615B6	vdrv_printTextEngine	video module text engine behind API 2Dh: control codes 01-0Dh; code 05h runs a draw list (sub_61BB8)
-61BB8	vdrv_runDrawList	video module draw-list interpreter: FFFF,off,seg selects a sprite set (seg 0 ends), else records x,y,flags,frame
-61D70	vdrv_blitFrame	video module: draws one sprite frame (two layers) with the flag variants (mirror, scale 1-3, enlarge)
-45F29	guildSpellShop	guild spell purchase list (scroll.icn): offers the spells trainCharacter allows for the character, price spellGoldPrice
-46847	finishCreation	creation: name entry (10 chars) and construction of the 12Fh-byte record (racial resistances, spells, skills, age 18)
-46C21	rollAttributes	creation: seven attributes = sum of three rnd(10,79)/10, then checkClasses
-46C9B	showClassAvailability	creation: draws each class icon available or greyed from the rolled attributes
-47A33	townMenuInput	town building input: mouse/keyboard dispatcher returning a command code (C9h+n = party slot n, 1Bh = ESC)
-26685	freeSpriteSlot	frees the far-pointer sprite resource in the slot and clears the slot
-15B50	scanObjectsAhead	counterpart of scanMonstersAhead for map objects (12-byte records at DGROUP A78Eh: y word, x word, ...): finds the objects in the view slots, sets the per-slot object flags and byte_34BB6 = index+1 of the object straight ahead (the container used by giveMultiTreasure)
-52030	itemName	builds an item's display name: attribute + metal + element words, base name, 'of <spell>', cursed/broken tags (enchantments hidden while cursed or broken); stub sub_286C7
-47B8D	townBuildingIntro	shared opening of every town building: loads the building's picture sprites, prints the intro text, sets the cursor and shows the entry window; returns non-zero to enter
-38147	textModeScreen	DOS text-mode screen (cprintf/clrscr/gotoxy with colours) used by the fatal-error and startup message paths
-432B9	loadMapData	loads the map's data files (MAZEnn.DAT/EVT/BIN through loadMazeDats and loadResourceByName) and resets the per-map state
-45790	questLog	quest log window: lists the active quests (QUEST.BIN 0-18) from the game flags 157+n (0-12), flag 170 clear (13) and start/done flag pairs (14-18); stub sub_282CA
-424AB	gameInformation	'Game Information' window (key I): weekday, time of day (am/pm) and the active party effects, then waits for a key (stub sub_2818A)
-4231C	buildActiveEffects	builds the active-effects lines of the Game Information window: Light n, Fire/Elec/Cold/Poison-Acid resistance n, Levitate n, Walk on Water
-22534	dosAllocOrDie	bx = bytes; allocates (bx+15)>>4 paragraphs through DOS INT 21h/48h (last-fit strategy 5801h on DOS 3+), returns the segment in ax; on failure prints "Might and Magic ]I[ ran out of memory!" and exits (evidence: reads the code; called by allocFar and ccLoadMember)
-22740	ccLoadMember	core of loadResourceByName: ax = name near ptr, bx = its segment, cx = destination segment (0 = allocate with dosAllocOrDie); hashes the name (rol 9 + char, the .CC filename hash), looks the id up in the open archive TOC, seeks and reads the member (stored, or LZHUF through the 4-byte header when the first four name characters differ from the 4-byte string at cs:0652h); returns the segment in bx and the size in DGROUP n (evidence: reads the code, same hash as tools/mm3_cc.py name_id)
-27F86	j_exitGame	near thunk of exitGame (the thunk has no stub segment, so apply_names will not make it by itself)
-28841	Party_dead	1 when checkPartyDead finds no party member able to act (all worstCondition values 11-15), 0 otherwise; runMazeEvent ends the script when it is set (evidence: checkPartyDead at 15270 sets it, evt_op13 tests it)
-2884D	View_lampPhase	byte 0-2; renderIndoorView increments it modulo 3 before drawing; lamp-wall faces (style 3) use frame 1 + this value (flicker) (evidence: renderIndoorView+0xAC, emulated with all three values)
-28875	View_animToggle	byte; flips (xor 1) on every step/turn in exploreLoop; renderIndoorView ORs it into the flags of most wall records (alternating mirrored blits: the shimmer of the walls) and into word_35D76 of the scene header (evidence: exploreLoop xor sites, drawWallFaces 'flags = n | byte_28875', checked by emulating renderIndoorView with it 0/1)
-32E6A	Spr_fecpBrd	far pointer to fecp.brd (border ornaments), name at DGROUP 2E8Fh
-332CA	Spr_globalIcn	far pointer (offset, segment) to the sprite set global.icn: the view window frame / HUD pieces, loaded after the roster menu (name string at DGROUP 2E63h) (evidence: loader at rosterMenu+0x2E, HUD draw list of drawHudPieces)
-33308	Spr_batBrd	far pointer to bat.brd (border), name at DGROUP 2E87h
-333C0	Spr_hpbarsIcn	far pointer to hpbars.icn, name at DGROUP 2EA4h
-3343A	Spr_protectIcn	far pointer to protect.icn, name at DGROUP 2E98h
-34B92	Monsters_row1	non-zero when monsters stand in the first cell ahead; set by scanMonstersAhead; runMazeEvent skips the square's script (jumps to its exit with byte_34BF0 = 1) when it is set, drawView starts combat (evidence: docs/engine-loop.md, runMazeEvent+11Bh). byte_34B93 / byte_34B94 are rows 2 and 3 -> Monsters_row2 / Monsters_row3
-34B96	Spr_terrainSheets	outdoor maps: 7 far pointers (4 bytes each, from +4 = 34B9A) to the terrain sheets named by the selector bytes 0-6 of the current page header through the name table at DGROUP 5A46h; the same table holds the four wall sheets on indoor maps (see Spr_wallSheet1) (evidence: loadMapGraphics outdoor branch, view_glue.c reproduces it and the renderer output matches the original)
-34B9A	Spr_wallSheet1	far pointer to the nearest wall sheet <env>wl1.vga; the table of the four sheets starts at DGROUP C4A6h = linear 34B96 (Spr_wallSheets, 4 bytes per sheet number n: n = 1,2,3,4 -> <env>wl<n>.vga), so 34B9E = wl2, 34BA2 = wl3, 34BA6 = wl4 (evidence: loadMapGraphics sprintf '%swl%u.vga', drawWallFaces set records, emulated)
-34C22	Spr_restoreIcn	far pointer to restore.icn, name at DGROUP 2EAFh
-34C26	Spr_gargoyleBrd	far pointer to gargoyle.brd (border gargoyle frames), see Spr_globalIcn (name at DGROUP 2E6Eh)
-35D57	Maze_startSlot	byte: slot (0-3) of the first loaded page whose header byte 13h (default start cell) is non-zero, FFh if none; set by loadMapData (evidence: loadMapData+0xDB)
-36FB6	Spr_grabberBrd	far pointer to grabber.brd (border), name at DGROUP 2E7Bh
-3737C	Spr_water	far pointer to water.vga (outdoor maps), loaded by loadMapGraphics (name at DGROUP 363Ch)
-373A4	Evt_windowCount	number of message/NPC windows the running event script has opened (incremented by Display1/NPC, closed by vdrv_06_closeWindows(word_373A4) when the script ends) (evidence: runMazeEvent evt_op01, evt_op18)
-373B4	Spr_viewBackground	far pointer to the view background sprite set (day.vga / night.vga / <env>.sky), set by loadViewBackground; renderIndoorView copies it into the scene header word_35D60/62 (evidence: sub_43034 stores it; emulated renderIndoorView needs it non-zero or the draw list is empty)
-373CC	Spr_charpowIcn	far pointer to charpow.icn (spell effect sprites drawn by the row writers), name at DGROUP 2EBBh
-39900	exitGame	shuts down the video and sound modules (sub_250F8, sub_26952), sets text mode 3, prints "Thank you for playing Might and Magic ]I[" and ends the program with INT 21h/4Ch; used for fatal errors such as "Max Monsters Exceeded" (evidence: reads the code)
-43034	loadViewBackground	loads the view background sprite set into word_373B4: day.vga or night.vga on town / open-air maps (picked by Town_closed, which it recomputes from the time), else '<env prefix>.sky' (evidence: reads the code; called by loadMapGraphics)
 6069C	vdrv_rowTable	200 words: offset of each screen row (row * 320), built by vdrv_init
 60A00	vdrv_winDepth	word: number of open windows (the saved states are at 60A22h + 20h * n) (evidence: vdrv_openWindow / vdrv_closeWindows, verified by src/ui_text.c against the module)
 60A04	vdrv_winX	word: current window state, 16 words from 60A02h (saved on window open): x, y (60A06), width (60A08), height (60A0A), text colour index (60A0C), fill pattern word (60A0E), cursor x (60A10), cursor y (60A12), alignment byte 0 left / 1 right / 2 centre (60A14), stop flag byte 0 / 80h (60A15), text area left (60A16), right (60A18), top (60A1A), bottom (60A1C), default colour (60A1E), default fill (60A20). NOTE: inside the vdrv segment IDA shows many of these as DGROUP names (byte_290FF+1 = cursor x, word_290FD+1 = fill, byte_29262 = alt font ...); they are all module-segment (cs) fields -- set the segment register assumption of vdrv to cs
@@ -718,12 +750,15 @@ D62	EQUIP_FORBID	byte per item id: bit (class-2) set = that class cannot equip (
 60C20	vdrv_windowFill	word: fill pattern (two pixels) of newly opened windows (F0F0h)
 60E6B	vdrv_breakChars	10 bytes: characters a line may be broken at (newline, space, '-', '/' ...)
 60E92	vdrv_drawSprite	target of vdrv_api_15 / vdrv_15_drawSprite: frame argument -> offset table, calls vdrv_blitFrame for the frame's layers (evidence: vdrv_api_15 jumps here, reads the frame index table and calls vdrv_blitFrame)
+615B6	vdrv_printTextEngine	video module text engine behind API 2Dh: control codes 01-0Dh; code 05h runs a draw list (sub_61BB8)
 619C4	vdrv_measureChar	text engine: adds the width of the next character to bx (space 4 / 3 alt, control codes 08 and 0C handled), carry set and the character un-read when it ends the measured text (evidence: verified by src/ui_text.c)
 61A1C	vdrv_newLine	text engine: skips spaces, cursor to the left edge, down 10 rows (9 in the alternate font); when the text area is full either returns carry ('f' mode) or scrolls the text area up and clears the bottom rows with the fill pattern (evidence: verified by src/ui_text.c)
 61AF0	vdrv_selectTextColour	copies the 4 colour bytes of text colour index [60A0C] from vdrv_colourTable into vdrv_glyphColours
 61B08	vdrv_nextTextChar	text engine helper: returns the next character of the string (far pointer dword_60B2C) & 7Fh and advances the pointer (evidence: reads the code)
 61B16	vdrv_parseDigits	text engine helper: reads cx decimal digits from the string (space counts as 0), returns the number in ax, carry set when a non-digit is found; used for the 3-digit and 2-digit arguments of control codes 04h, 07h, 09h, 0Bh, 0Ch (evidence: reads the code)
+61BB8	vdrv_runDrawList	video module draw-list interpreter: FFFF,off,seg selects a sprite set (seg 0 ends), else records x,y,flags,frame
 61CDA	vdrv_fillWindowPattern	text engine: fills the text window area with the dither pattern selected by mode 1-4 (print code 'm' + digit) (evidence: reads the code)
+61D70	vdrv_blitFrame	video module: draws one sprite frame (two layers) with the flag variants (mirror, scale 1-3, enlarge)
 62820	vdrv_init	target of vdrv_api_30 (vdrv_30_init): stores the game's callback table, picks the video mode, builds the row-offset table at 069Ch, allocates 1110h bytes and loads the font member FO.T (id 8D92h; name string 'fo.t' at module offset 0E7Fh) (evidence: reads the code; the routine also contains copy-protection checksum loops)
 629F6	vdrv_shutdown	target of vdrv_api_12: frees the two screen/font buffers (word_609F8, word_609FE) and closes the cc file handle (evidence: reads the code)
 62A14	vdrv_waitRetrace	waits for the VGA vertical retrace (port 3DAh status polling)
@@ -732,21 +767,3 @@ D62	EQUIP_FORBID	byte per item id: bit (class-2) set = that class cannot equip (
 6361E	vdrv_closeWindowsImpl	target of vdrv_api_06: pops N windows: restores the saved background of the current window rectangle from the temp file (mm3.$$$) and the previous window state
 636CA	vdrv_fillTextArea	fills the text area (60A16..60A18 x 60A1A..60A1C) with the fill pattern word; the routine begins with clc, so the 'stc = whole window' variant below it is never reached
 6371C	vdrv_updateScreen	after drawing: copies the changed rectangle to the video memory, redraws the mouse cursor, and clears one of the update-region flags 60E6A (q) / 60E69 (k) / 60E68 (b) / 60E67 (d) (evidence: reads the code; only the flag clearing is visible in the screen buffer)
-24FFB	vdrv_2A_introFrame	one frame of the intro: 75-particle starfield (arrays at module data +0/96h/12Ch/1C2h/258h, colour table 0E62h) + draw list at the argument, then copy to screen
-26978	soundDriverCall	cmd 0FFFEh restarts the song clock, 0FFFFh returns song position (intro scenes are timed by it); other values = song/sfx numbers
-2693F	soundDriverInit	API 0 of the sound driver: init(port) (hooks INT 08h, programs the PIT, resets the FM chip)
-26952	soundDriverRestore	API 3: restore the old INT 08h vector, silence the chip
-26965	soundDriverMusic	API 6: music command: far pointer to a song buffer starts it, 0:0 stops, FFFF:FFFF queries/clears (mode word C0h = start flag?)
-2698B	soundDriverSample	API 0Ch: digital sample player (Covox/Blaster drivers)
-38821	startSong	startSong(name, mode): copies the song name to ECE8h and (if byte_28849) calls soundDriverMusic; mode 0 then loads it via sub_387C6
-387C6	loadAndPlaySong	loads the song file named at ECE8h, copies it to the song buffer (word_332DC/E, 1890h bytes) and starts it if Option_music
-25E66	delayFrames	delayFrames(n): calls vdrv_18_getMouse n times; each call waits for the 70 Hz retrace, so n = number of video frames (the intro and message delays use it)
-3946E	pollSkipKey	returns 1 when ESC is pressed, Ctrl-Q (11h) exits via sub_39900; used by the intro scenes
-253D3	readKey	_bioskey wrapper: fills the shift/ctrl/alt words (word_28CE7..28CED), maps F-keys to codes C9h..D2h and keypad keys through the table at 0x8..; returns the command byte
-378C0	bossKey	F10 'boss key': saves the screen to boss.$$$, goes to text mode (not reproduced in the port)
-29116	currentSaveIndex	byte: index of the current saved game in the 13-byte name table at E836h (FFh = none)
-29115	saveFileCount	byte: number of *.mm3 files found by getFiles
-332DC	songBuffer	far pointer (word_332DC/word_332DE) to the 1890h-byte buffer the song files are loaded into (allocated by _main)
-28848	sfxDeviceAvailable	byte: sound effects available
-28849	musicDeviceAvailable	byte: music available (startSong and loadAndPlaySong test it)
-45431	titleMenu	title screen and main menu (arg 0 = first call from _main: copyright dialogs then the menu with the two buttons; arg 1 = after exploreLoop returned: the menu again); _main loops titleMenu, then rosterMenu + exploreLoop (repeat while exploreLoop returns 2) (evidence: _main at 14D6F, reads the code)

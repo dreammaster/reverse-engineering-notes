@@ -14496,6 +14496,7 @@ static Bytes_2(void) {
 	create_word	(0X28796);
 	create_word	(0X28798);
 	create_byte	(0X2879A);
+	set_name	(0X2879A,	"Move_blocked");
 	create_byte	(0X2879B);
 	create_byte	(0X2879C);
 	create_byte	(0X2879D);
@@ -14541,7 +14542,9 @@ static Bytes_2(void) {
 	create_byte	(0X2883D);
 	create_byte	(0X2883E);
 	create_byte	(0X2883F);
+	set_cmt	(0X28840,	"combat slot whose turn it is (FFh = none)",	0);
 	create_byte	(0X28840);
+	set_name	(0X28840,	"Current_slot");
 	set_cmt	(0X28841,	"1 when checkPartyDead finds no party member able to act (all worstCondition values 11-15), 0 otherwise; runMazeEvent ends the script when it is set (evidence: checkPartyDead at 15270 sets it, evt_op13 tests it)",	0);
 	create_byte	(0X28841);
 	set_name	(0X28841,	"Party_dead");
@@ -14562,6 +14565,7 @@ static Bytes_2(void) {
 	create_byte	(0X2884B);
 	set_name	(0X2884B,	"Maze_wrapMode");
 	create_byte	(0X2884C);
+	set_name	(0X2884C,	"Monsters_moveFlag");
 	set_cmt	(0X2884D,	"byte 0-2; renderIndoorView increments it modulo 3 before drawing; lamp-wall faces (style 3) use frame 1 + this value (flicker) (evidence: renderIndoorView+0xAC, emulated with all three values)",	0);
 	create_byte	(0X2884D);
 	set_name	(0X2884D,	"View_lampPhase");
@@ -14569,7 +14573,8 @@ static Bytes_2(void) {
 	create_byte	(0X2884F);
 	create_byte	(0X28850);
 	create_byte	(0X28851);
-	make_array	(0X28851,	0X1C);
+	make_array	(0X28851,	0X4);
+	set_name	(0X28855,	"WALL_MASKS");
 	create_byte	(0X2886D);
 	create_byte	(0X2886E);
 	create_byte	(0X2886F);
@@ -14656,6 +14661,15 @@ static Bytes_2(void) {
 	create_byte	(0X28B65);
 	make_array	(0X28B65,	0X8);
 	create_byte	(0X28B6D);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_3(void) {
+        auto x;
+#define id x
+
 	create_byte	(0X28B6E);
 	make_array	(0X28B6E,	0X47);
 	create_word	(0X28BB5);
@@ -14670,15 +14684,6 @@ static Bytes_2(void) {
 	make_array	(0X28BE0,	0X107);
 	create_word	(0X28CE7);
 	create_word	(0X28CE9);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_3(void) {
-        auto x;
-#define id x
-
 	create_word	(0X28CEB);
 	create_word	(0X28CED);
 	create_word	(0X28CEF);
@@ -14783,7 +14788,9 @@ static Bytes_3(void) {
 	set_cmt	(0X29117,	"indexed by elemental material (0A3h slot byte)",	0);
 	set_name	(0X29117,	"ELEMENTAL_RESISTANCES");
 	create_byte	(0X29118);
-	make_array	(0X29118,	0X49);
+	make_array	(0X29118,	0X24);
+	set_cmt	(0X2913C,	"by weapon element",	0);
+	set_name	(0X2913C,	"ELEMENT_RESIST_BASE");
 	set_cmt	(0X29161,	"indexed by metal material (slot +0B6h): to-hit bonus",	0);
 	set_name	(0X29161,	"METAL_DAMAGE_PERCENT");
 	set_cmt	(0X29178,	"indexed by metal material: flat damage",	0);
@@ -14804,7 +14811,9 @@ static Bytes_3(void) {
 	set_cmt	(0X29409,	"indexed by item id: die size",	0);
 	set_name	(0X29409,	"WEAPON_DAMAGE_MULTIPLIER");
 	create_byte	(0X29421);
-	make_array	(0X29421,	0X130);
+	make_array	(0X29421,	0X31);
+	set_cmt	(0X29452,	"byte per item id: bit (class-2) set = that class cannot equip (Knight/Paladin unrestricted); table 5AB5 holds the class bits",	0);
+	set_name	(0X29452,	"EQUIP_FORBID");
 	set_cmt	(0X29551,	"10 bytes, indexed by class (Xeen Res.BASE_HP_BY_CLASS)",	0);
 	set_name	(0X29551,	"BASE_HP_BY_CLASS");
 	create_byte	(0X29556);
@@ -14844,7 +14853,9 @@ static Bytes_3(void) {
 	create_word	(0X2970A);
 	create_word	(0X2970C);
 	create_byte	(0X2970E);
-	make_array	(0X2970E,	0X1EA);
+	make_array	(0X2970E,	0X126);
+	set_name	(0X2970E,	"STEP_DX");
+	set_name	(0X29834,	"STEP_WALL_ALONG");
 	create_strlit	(0X298F8,	0X15);
 	set_name	(0X298F8,	"aWhatSThePasswo");
 	create_strlit	(0X2990D,	0X3E);
@@ -14873,9 +14884,19 @@ static Bytes_3(void) {
 	make_array	(0X29E18,	0X8D);
 	create_word	(0X29EA5);
 	create_byte	(0X29EA7);
-	make_array	(0X29EA7,	0X2D0);
+	make_array	(0X29EA7,	0X2B5);
+	set_cmt	(0X2A15C,	"byte per monster id: animation range (Map_load: rnd(0, value))",	0);
+	set_name	(0X2A15C,	"MON_ANIM_FRAMES");
 	create_byte	(0X2A177);
-	make_array	(0X2A177,	0X38B);
+	make_array	(0X2A177,	0X99);
+	set_cmt	(0X2A210,	"byte per monster id: how much of a cell's capacity (4) the monster fills",	0);
+	set_name	(0X2A210,	"MONSTER_SIZE");
+	set_cmt	(0X2A26A,	"word per spell id (0-76); <1 means |v| x character level",	0);
+	set_name	(0X2A26A,	"SPELL_SP_COST");
+	set_cmt	(0X2A306,	"word per spell id (0-76)",	0);
+	set_name	(0X2A306,	"SPELL_GEM_COST");
+	set_cmt	(0X2A3A2,	"10 words by class: experience multiplier (1500/2000/2000/1500/2000/1000/1500/1500/1500/2000)",	0);
+	set_name	(0X2A3A2,	"XP_CLASS_MULT");
 	create_byte	(0X2A502);
 	make_array	(0X2A502,	0X1C);
 	create_strlit	(0X2A51E,	0X33);
@@ -15013,6 +15034,8 @@ static Bytes_3(void) {
 	set_name	(0X2AE3E,	"Maze_slotIds");
 	set_cmt	(0X2AE42,	"3 bytes per map (map 1 at +0): monster picture ids, names at DGROUP 5590h (%s.mon)",	0);
 	set_name	(0X2AE42,	"MAP_MONSTER_PICS");
+	set_cmt	(0X2AF05,	"byte per object picture slot id",	0);
+	set_name	(0X2AF05,	"OBJECT_ANIM_FRAMES");
 	create_word	(0X2AF46);
 	create_word	(0X2AF48);
 	make_array	(0X2AF4A,	0X2);
@@ -15186,7 +15209,11 @@ static Bytes_3(void) {
 	create_strlit	(0X2C2B6,	0X2);
 	set_name	(0X2C2B6,	"aC_15");
 	create_byte	(0X2C2D6);
-	make_array	(0X2C2D6,	0X62);
+	make_array	(0X2C2D6,	0X1D);
+	set_cmt	(0X2C2F3,	"3 schools x 17 bytes: spells per spell level",	0);
+	set_name	(0X2C2F3,	"SCHOOL_COUNTS");
+	set_cmt	(0X2C326,	"3 schools (cleric, sorcerer, druid) x 36 spell ids, ordered by spell level; char.spells[] is indexed by position in this list",	0);
+	set_name	(0X2C326,	"SCHOOL_LISTS");
 	create_strlit	(0X2C338,	0X13);
 	set_name	(0X2C338,	"a04356Aefil");
 	create_byte	(0X2C34B);
@@ -15194,7 +15221,9 @@ static Bytes_3(void) {
 	create_strlit	(0X2C358,	0X17);
 	set_name	(0X2C358,	"a21789Bcghjk");
 	create_byte	(0X2C36F);
-	make_array	(0X2C36F,	0X38);
+	make_array	(0X2C36F,	0X22);
+	set_cmt	(0X2C391,	"byte per town 0-5: highest spell level the guild teaches (0,3,6,9,13,17)",	0);
+	set_name	(0X2C391,	"TOWN_SPELL_CAP");
 	create_word	(0X2C3A7);
 	create_word	(0X2C3A9);
 	create_byte	(0X2C3AB);
@@ -15272,6 +15301,8 @@ static Bytes_3(void) {
 	set_name	(0X2CA81,	"TEMPLE_UNCURSE_COST");
 	set_cmt	(0X2CA8B,	"5 words indexed by temple/town map id 1..5 (entry 0 of the array is the previous table's last word)",	0);
 	set_name	(0X2CA8B,	"TEMPLE_DONATE_COST");
+	set_cmt	(0X2CA96,	"byte table indexed by Party_map: highest level a town can train to (0,10,15,20,25,200)",	0);
+	set_name	(0X2CA96,	"TRAIN_MAX_LEVEL");
 	create_strlit	(0X2CBAF,	0X3D);
 	set_name	(0X2CBAF,	"a007sorryTheBan");
 	create_strlit	(0X2CBEC,	0X7);
@@ -17467,7 +17498,9 @@ static Bytes_3(void) {
 	create_byte	(0X332A1);
 	create_byte	(0X332A2);
 	create_byte	(0X332A3);
+	set_cmt	(0X332A4,	"element of the attacking weapon",	0);
 	create_byte	(0X332A4);
+	set_name	(0X332A4,	"Weapon_element");
 	create_byte	(0X332A5);
 	create_byte	(0X332A6);
 	create_byte	(0X332A7);
@@ -17600,7 +17633,9 @@ static Bytes_3(void) {
 	create_byte	(0X33441);
 	create_byte	(0X33442);
 	create_byte	(0X33443);
+	set_cmt	(0X33444,	"12 bytes: slots in turn order",	0);
 	make_array	(0X33444,	0XC);
+	set_name	(0X33444,	"Speed_order");
 	create_byte	(0X33450);
 	create_byte	(0X33451);
 	create_byte	(0X33452);
@@ -17656,8 +17691,10 @@ static Bytes_3(void) {
 	create_byte	(0X340B6);
 	create_byte	(0X340B7);
 	create_byte	(0X340B8);
+	set_cmt	(0X340B9,	"per combat slot: has acted this round",	0);
 	create_byte	(0X340B9);
 	make_array	(0X340B9,	0XC);
+	set_name	(0X340B9,	"Combat_gone");
 	create_byte	(0X340C5);
 	set_cmt	(0X340C6,	"active party records, stride 12Fh (303 bytes); +120h = Dead condition",	0);
 	create_byte	(0X340C6);
@@ -17722,6 +17759,7 @@ static Bytes_3(void) {
 	create_byte	(0X34BB7);
 	create_byte	(0X34BB8);
 	create_byte	(0X34BB9);
+	set_name	(0X34BB9,	"Weapon_dice");
 	create_byte	(0X34BBA);
 	create_byte	(0X34BBB);
 	make_array	(0X34BBB,	0XC);
@@ -17742,6 +17780,7 @@ static Bytes_3(void) {
 	create_byte	(0X34BF7);
 	create_byte	(0X34BF8);
 	create_byte	(0X34BF9);
+	set_name	(0X34BF9,	"Weapon_spell");
 	create_word	(0X34BFA);
 	create_word	(0X34BFC);
 	create_byte	(0X34BFE);
@@ -17784,7 +17823,8 @@ static Bytes_3(void) {
 	create_byte	(0X34C2E);
 	set_name	(0X34C2E,	"Maze_curSlot");
 	create_byte	(0X34C2F);
-	make_array	(0X34C2F,	0X31F);
+	make_array	(0X34C2F,	0X15);
+	set_name	(0X34C44,	"Maze_pages");
 	create_byte	(0X34F4E);
 	create_byte	(0X34F4F);
 	create_byte	(0X34F50);
@@ -17858,6 +17898,15 @@ static Bytes_3(void) {
 	set_cmt	(0X36FDA,	"start of the 918-byte MAZE.PTY block (same address as Party_count, +0); an older entry 'Party_state' at 370DA was +100h off and was removed",	0);
 	create_byte	(0X36FDA);
 	set_name	(0X36FDA,	"Party_stateBase");
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_4(void) {
+        auto x;
+#define id x
+
 	create_byte	(0X36FDB);
 	create_byte	(0X36FDC);
 	make_array	(0X36FDC,	0X8);
@@ -17916,15 +17965,6 @@ static Bytes_3(void) {
 	set_cmt	(0X3732E,	"word (+354h) (action 73)",	0);
 	create_word	(0X3732E);
 	set_name	(0X3732E,	"Party_coldResist");
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_4(void) {
-        auto x;
-#define id x
-
 	set_cmt	(0X37330,	"word (+356h) (action 17)",	0);
 	create_word	(0X37330);
 	set_name	(0X37330,	"Party_poisonResist");
@@ -17964,6 +18004,7 @@ static Bytes_4(void) {
 	create_byte	(0X37376);
 	create_byte	(0X37377);
 	create_byte	(0X37378);
+	set_name	(0X37378,	"Weapon_sides");
 	create_byte	(0X37379);
 	create_byte	(0X3737A);
 	set_cmt	(0X3737C,	"far pointer to water.vga (outdoor maps), loaded by loadMapGraphics (name at DGROUP 363Ch)",	0);
@@ -18014,8 +18055,10 @@ static Bytes_4(void) {
 	set_name	(0X373B4,	"Spr_viewBackground");
 	create_word	(0X373B6);
 	create_byte	(0X373B8);
+	set_cmt	(0X373B9,	"party member index per combat slot",	0);
 	create_byte	(0X373B9);
 	make_array	(0X373B9,	0X9);
+	set_name	(0X373B9,	"Combat_order");
 	create_byte	(0X373C2);
 	create_byte	(0X373C3);
 	create_byte	(0X373C4);
@@ -18051,7 +18094,10 @@ static Bytes_4(void) {
 	set_name	(0X37462,	"Maze_monsterCount");
 	create_byte	(0X37463);
 	create_byte	(0X37464);
-	make_array	(0X37464,	0X168);
+	make_array	(0X37464,	0XAA);
+	set_name	(0X37464,	"Mon_moved");
+	set_cmt	(0X3750E,	"byte per monster: has made a ranged attack this turn",	0);
+	set_name	(0X3750E,	"Mon_shot");
 	create_word	(0X375CC);
 	create_word	(0X375CE);
 	create_byte	(0X375D0);
@@ -22285,6 +22331,15 @@ static Bytes_4(void) {
 	create_insn	(x=0X3F368);
 	op_stkvar	(x,	1);
 	set_cmt	(0X3F391,	"char",	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_5(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X3F392);
 	op_plain_offset	(x,	1,	0X286F0);
 	op_plain_offset	(x,	129,	0X286F0);
@@ -22421,15 +22476,6 @@ static Bytes_4(void) {
 	set_cmt	(0X3F54F,	"buffer",	0);
 	create_insn	(x=0X3F555);
 	op_hex		(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_5(void) {
-        auto x;
-#define id x
-
 	set_cmt	(0X3F55B,	"jumptable 0003F4CF case 7",	1);
 	create_insn	(0X3F55B);
 	create_insn	(x=0X3F55F);
@@ -27887,6 +27933,15 @@ static Bytes_5(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X469B4);
 	op_stkvar	(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_6(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X469C8);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X469CB);
@@ -28022,15 +28077,6 @@ static Bytes_5(void) {
 	create_insn	(0X46BDD);
 	set_cmt	(0X46BDF,	"jumptable 00046B49 case 9",	1);
 	create_insn	(0X46BDF);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_6(void) {
-        auto x;
-#define id x
-
 	create_insn	(0X46BFA);
 	set_cmt	(0X46C00,	"jumptable 00046B49 default case",	1);
 	set_name	(0X46C00,	"def_46B49");
@@ -32927,6 +32973,15 @@ static Bytes_6(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4E39D);
 	op_stkvar	(x,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_7(void) {
+        auto x;
+#define id x
+
 	set_cmt	(0X4E3A6,	"format",	0);
 	create_insn	(0X4E3B5);
 	create_insn	(x=0X4E3B8);
@@ -33079,15 +33134,6 @@ static Bytes_6(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4E753);
 	op_stkvar	(x,	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_7(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X4E756);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X4E75C);

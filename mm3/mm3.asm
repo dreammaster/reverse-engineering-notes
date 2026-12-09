@@ -15070,7 +15070,7 @@ arg_4           = word ptr  0Ah
                 shl     bx, 1
                 cmp     word ptr [bx-47F0h], 0
                 jnz     short loc_1B34F
-                cmp     byte_2884C, 0
+                cmp     Monsters_moveFlag, 0
                 jz      short loc_1B34F
                 mov     bx, [bp+arg_4]
                 shl     bx, 1
@@ -15136,7 +15136,7 @@ var_2           = word ptr -2
                 push    si
                 push    di              ; n
                 mov     byte_2886F, 0
-                cmp     byte_2879A, 0
+                cmp     Move_blocked, 0
                 jz      short loc_1B374
                 mov     byte_2879B, 1
                 jmp     loc_1B663
@@ -26402,7 +26402,7 @@ loc_203B9:                              ; CODE XREF: renderIndoorView+1F9E↑j
                 push    ax
                 call    freeSpriteSlot
                 pop     cx
-                mov     byte_2879A, 0
+                mov     Move_blocked, 0
 
 loc_203DD:                              ; CODE XREF: renderIndoorView+1FBF↑j
                                         ; renderIndoorView+1FC5↑j
@@ -30383,7 +30383,7 @@ loc_22457:                              ; CODE XREF: renderOutdoorView+1FE9↑j
                 push    ax
                 call    freeSpriteSlot
                 pop     cx
-                mov     byte_2879A, 0
+                mov     Move_blocked, 0
 
 loc_2247B:                              ; CODE XREF: renderOutdoorView+200A↑j
                                         ; renderOutdoorView+2010↑j
@@ -32671,7 +32671,7 @@ loc_25565:                              ; CODE XREF: getCommand+40↑j
 loc_25598:                              ; CODE XREF: getCommand+B1↑j
                                         ; getCommand+B8↑j ...
                 call    drawView
-                mov     al, byte_2879A
+                mov     al, Move_blocked
                 mov     ah, 0
                 or      ax, ax
                 jnz     short loc_255B7
@@ -37515,7 +37515,7 @@ word_28796      dw 0                    ; DATA XREF: sub_10F77+72↑w
                                         ; __brk+1A↑r ...
 word_28798      dw 0                    ; DATA XREF: start+21↑w
                                         ; sub_10F77+36↑r ...
-byte_2879A      db 0                    ; DATA XREF: moveMonsters+D↑r
+Move_blocked    db 0                    ; DATA XREF: moveMonsters+D↑r
                                         ; renderIndoorView+1FD1↑w ...
 byte_2879B      db 0                    ; DATA XREF: moveMonsters+14↑w
                                         ; getCommand+EC↑r ...
@@ -37592,8 +37592,9 @@ byte_2883D      db 0                    ; DATA XREF: moveMonsterBy:loc_1B34F↑w
                 db 0
 byte_2883F      db 0                    ; DATA XREF: getCommand+137↑r
                                         ; getCommand+13E↑r ...
-byte_28840      db 0                    ; DATA XREF: nextChar:loc_4B03E↓r
+Current_slot    db 0                    ; DATA XREF: nextChar:loc_4B03E↓r
                                         ; nextChar+98↓w ...
+                                        ; combat slot whose turn it is (FFh = none)
 Party_dead      db 0                    ; DATA XREF: checkPartyDead:loc_152B7↑w
                                         ; checkPartyDead+60↑w ...
                                         ; 1 when checkPartyDead finds no party member able to act (all worstCondition values 11-15), 0 otherwise; runMazeEvent ends the script when it is set (evidence: checkPartyDead at 15270 sets it, evt_op13 tests it)
@@ -37619,7 +37620,7 @@ musicDeviceAvailable db 0               ; DATA XREF: seg001:loc_14E3D↑w
 Maze_wrapMode   db 0                    ; DATA XREF: updateAutomap+C7↑r
                                         ; chargeStep+B↑r ...
                                         ; byte; non-zero = off-map cells wrap/return 0 instead of 1111h
-byte_2884C      db 1                    ; DATA XREF: moveMonsterBy+4F↑r
+Monsters_moveFlag db 1                  ; DATA XREF: moveMonsterBy+4F↑r
 View_lampPhase  db 0                    ; DATA XREF: drawWallFaces+12E↑r
                                         ; drawWallFaces+265↑r ...
                                         ; byte 0-2; renderIndoorView increments it modulo 3 before drawing; lamp-wall faces (style 3) use frame 1 + this value (flicker) (evidence: renderIndoorView+0xAC, emulated with all three values)
@@ -37629,9 +37630,31 @@ byte_2884F      db 0FFh                 ; DATA XREF: sub_402AC+3↓r
                                         ; sub_402AC+8↓w ...
 byte_28850      db 0FFh                 ; DATA XREF: sub_40248+4↓r
                                         ; sub_40248+9↓w ...
-                db 1, 0, 3, 2, 0, 2 dup(80h), 2 dup(0), 2 dup(8), 0, 8
-                db 2 dup(0), 8, 0, 2 dup(80h), 2 dup(0), 2 dup(8), 0, 80h
-                db 2 dup(0), 80h
+                db 1, 0, 3, 2
+WALL_MASKS      db    0
+                db  80h
+                db  80h
+                db    0
+                db    0
+                db    8
+                db    8
+                db    0
+                db    8
+                db    0
+                db    0
+                db    8
+                db    0
+                db  80h
+                db  80h
+                db    0
+                db    0
+                db    8
+                db    8
+                db    0
+                db  80h
+                db    0
+                db    0
+                db  80h
 byte_2886D      db 0FFh                 ; DATA XREF: exploreLoop+F2↓r
                                         ; exploreLoop+100↓r ...
 byte_2886E      db 0                    ; DATA XREF: updateAutomap+2F↑w
@@ -37966,9 +37989,43 @@ ELEMENTAL_RESISTANCES:                  ; indexed by elemental material (0A3h sl
                 db 5, 7, 9, 0Ch, 0Fh, 14h, 19h, 1Eh, 5, 7, 9, 0Ch, 0Fh
                 db 14h, 19h, 5, 0Ah, 0Fh, 14h, 19h, 0Ah, 0Fh, 14h, 19h
                 db 28h, 5, 7, 9, 0Bh, 0Dh, 0Fh, 14h, 19h, 5, 0Ah, 14h
-                db 0, 2, 3, 4, 5, 0Ah, 0Fh, 14h, 1Eh, 2, 3, 4, 5, 0Ah
-                db 0Fh, 14h, 2, 4, 5, 0Ah, 14h, 2, 4, 8, 10h, 20h, 2, 3
-                db 4, 5, 0Ah, 0Fh, 14h, 1Eh, 5, 0Ah, 19h
+ELEMENT_RESIST_BASE db    0             ; by weapon element
+                db    2
+                db    3
+                db    4
+                db    5
+                db  0Ah
+                db  0Fh
+                db  14h
+                db  1Eh
+                db    2
+                db    3
+                db    4
+                db    5
+                db  0Ah
+                db  0Fh
+                db  14h
+                db    2
+                db    4
+                db    5
+                db  0Ah
+                db  14h
+                db    2
+                db    4
+                db    8
+                db  10h
+                db  20h
+                db    2
+                db    3
+                db    4
+                db    5
+                db  0Ah
+                db  0Fh
+                db  14h
+                db  1Eh
+                db    5
+                db  0Ah
+                db  19h
 METAL_DAMAGE_PERCENT db    0            ; indexed by metal material (slot +0B6h): to-hit bonus
                 db 0FDh
                 db 0FCh
@@ -38672,24 +38729,262 @@ WEAPON_DAMAGE_MULTIPLIER db    0        ; indexed by item id: die size
                 db    8
                 db    5
                 db    6
-                db 4, 5, 3, 5, 6, 7, 4 dup(2), 28h dup(0), 6 dup(76h)
-                db 0, 6, 3 dup(0EFh), 2, 4 dup(4), 6, 4 dup(46h), 7Eh
-                db 46h, 0, 4, 0EFh, 3 dup(56h), 4 dup(46h), 0, 4, 44h
-                db 64h, 74h, 7Dh, 2 dup(0FFh), 55h, 20h dup(0), 64h, 0
-                db 64h, 0, 64h, 0, 64h, 0, 64h, 0, 64h, 0, 64h, 0, 64h
-                db 0, 64h, 0, 64h, 0, 64h, 0, 64h, 0, 64h, 0, 64h, 0, 64h
-                db 0, 0C8h, 0, 0C8h, 0, 0C8h, 0, 0C8h, 0, 0C8h, 0, 0C8h
-                db 0, 0C8h, 0, 0C8h, 0, 0C8h, 0, 0C8h, 0, 0C8h, 0, 0C8h
-                db 0, 0C8h, 0, 0C8h, 0, 0C8h, 0, 2Ch, 1, 2Ch, 1, 2Ch, 1
-                db 2Ch, 1, 2Ch, 1, 2Ch, 1, 2Ch, 1, 2Ch, 1, 2Ch, 1, 2Ch
-                db 1, 90h, 1, 90h, 1, 90h, 1, 90h, 1, 90h, 1, 90h, 1, 90h
-                db 1, 90h, 1, 90h, 1, 90h, 1, 0F4h, 1, 0F4h, 1, 0F4h, 1
-                db 0F4h, 1, 0F4h, 1, 0F4h, 1, 0F4h, 1, 0F4h, 1, 0F4h, 1
-                db 0F4h, 1, 58h, 2, 58h, 2, 58h, 2, 58h, 2, 58h, 2, 58h
-                db 2, 58h, 2, 58h, 2, 58h, 2, 58h, 2, 58h, 2, 58h, 2, 58h
-                db 2, 58h, 2, 58h, 2, 7, 5, 14h, 2 dup(0), 7, 0, 2, 5
-                db 0Ah, 7, 0, 2, 5, 0Ah, 7, 0, 2, 5, 0Ah, 7, 5, 2, 5, 0
-                db 7, 0, 2, 14h, 0
+                db 4, 5, 3, 5, 6, 7, 4 dup(2), 27h dup(0)
+EQUIP_FORBID    db    0                 ; byte per item id: bit (class-2) set = that class cannot equip (Knight/Paladin unrestricted); table 5AB5 holds the class bits
+                db  76h ; v
+                db  76h ; v
+                db  76h ; v
+                db  76h ; v
+                db  76h ; v
+                db  76h ; v
+                db    0
+                db    6
+                db 0EFh
+                db 0EFh
+                db 0EFh
+                db    2
+                db    4
+                db    4
+                db    4
+                db    4
+                db    6
+                db  46h ; F
+                db  46h ; F
+                db  46h ; F
+                db  46h ; F
+                db  7Eh ; ~
+                db  46h ; F
+                db    0
+                db    4
+                db 0EFh
+                db  56h ; V
+                db  56h ; V
+                db  56h ; V
+                db  46h ; F
+                db  46h ; F
+                db  46h ; F
+                db  46h ; F
+                db    0
+                db    4
+                db  44h ; D
+                db  64h ; d
+                db  74h ; t
+                db  7Dh ; }
+                db 0FFh
+                db 0FFh
+                db  55h ; U
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db  64h ; d
+                db    0
+                db  64h ; d
+                db    0
+                db  64h ; d
+                db    0
+                db  64h ; d
+                db    0
+                db  64h ; d
+                db    0
+                db  64h ; d
+                db    0
+                db  64h ; d
+                db    0
+                db  64h ; d
+                db    0
+                db  64h ; d
+                db    0
+                db  64h ; d
+                db    0
+                db  64h ; d
+                db    0
+                db  64h ; d
+                db    0
+                db  64h ; d
+                db    0
+                db  64h ; d
+                db    0
+                db  64h ; d
+                db    0
+                db 0C8h
+                db    0
+                db 0C8h
+                db    0
+                db 0C8h
+                db    0
+                db 0C8h
+                db    0
+                db 0C8h
+                db    0
+                db 0C8h
+                db    0
+                db 0C8h
+                db    0
+                db 0C8h
+                db    0
+                db 0C8h
+                db    0
+                db 0C8h
+                db    0
+                db 0C8h
+                db    0
+                db 0C8h
+                db    0
+                db 0C8h
+                db    0
+                db 0C8h
+                db    0
+                db 0C8h
+                db    0
+                db  2Ch ; ,
+                db    1
+                db  2Ch ; ,
+                db    1
+                db  2Ch ; ,
+                db    1
+                db  2Ch ; ,
+                db    1
+                db  2Ch ; ,
+                db    1
+                db  2Ch ; ,
+                db    1
+                db  2Ch ; ,
+                db    1
+                db  2Ch ; ,
+                db    1
+                db  2Ch ; ,
+                db    1
+                db  2Ch ; ,
+                db    1
+                db  90h
+                db    1
+                db  90h
+                db    1
+                db  90h
+                db    1
+                db  90h
+                db    1
+                db  90h
+                db    1
+                db  90h
+                db    1
+                db  90h
+                db    1
+                db  90h
+                db    1
+                db  90h
+                db    1
+                db  90h
+                db    1
+                db 0F4h
+                db    1
+                db 0F4h
+                db    1
+                db 0F4h
+                db    1
+                db 0F4h
+                db    1
+                db 0F4h
+                db    1
+                db 0F4h
+                db    1
+                db 0F4h
+                db    1
+                db 0F4h
+                db    1
+                db 0F4h
+                db    1
+                db 0F4h
+                db    1
+                db  58h ; X
+                db    2
+                db  58h ; X
+                db    2
+                db  58h ; X
+                db    2
+                db  58h ; X
+                db    2
+                db  58h ; X
+                db    2
+                db  58h ; X
+                db    2
+                db  58h ; X
+                db    2
+                db  58h ; X
+                db    2
+                db  58h ; X
+                db    2
+                db  58h ; X
+                db    2
+                db  58h ; X
+                db    2
+                db  58h ; X
+                db    2
+                db  58h ; X
+                db    2
+                db  58h ; X
+                db    2
+                db  58h ; X
+                db    2
+                db    7
+                db    5
+                db  14h
+                db    0
+                db    0
+                db    7
+                db    0
+                db    2
+                db    5
+                db  0Ah
+                db    7
+                db    0
+                db    2
+                db    5
+                db  0Ah
+                db    7
+                db    0
+                db    2
+                db    5
+                db  0Ah
+                db    7
+                db    5
+                db    2
+                db    5
+                db    0
+                db    7
+                db    0
+                db    2
+                db  14h
+                db    0
 BASE_HP_BY_CLASS db  0Ah                ; 10 bytes, indexed by class (Xeen Res.BASE_HP_BY_CLASS)
                 db    8
                 db    7
@@ -38932,7 +39227,7 @@ word_2970A      dw 0                    ; DATA XREF: sub_1B223+19↑r
                                         ; sub_1B223+1F↑w
 word_2970C      dw 0                    ; DATA XREF: sub_3BC65+18↓r
                                         ; sub_3BC65+1E↓w
-                db 1, 0, 1, 0, 1, 3 dup(0), 6 dup(0FFh), 1, 0, 1, 0, 1
+STEP_DX         db 1, 0, 1, 0, 1, 3 dup(0), 6 dup(0FFh), 1, 0, 1, 0, 1
                 db 3 dup(0), 6 dup(0FFh), 1, 0, 1, 0, 1, 3 dup(0), 6 dup(0FFh)
                 db 1, 0, 1, 0, 1, 3 dup(0), 6 dup(0FFh), 1, 0, 1, 0, 1
                 db 3 dup(0), 6 dup(0FFh), 1, 0, 1, 0, 1, 3 dup(0), 6 dup(0FFh)
@@ -38942,19 +39237,203 @@ word_2970C      dw 0                    ; DATA XREF: sub_3BC65+18↓r
                 db 1, 0, 1, 0, 1, 3 dup(0), 6 dup(0FFh), 1, 0, 1, 0, 1
                 db 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1
                 db 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1
-                db 0, 3 dup(2), 1, 3 dup(3), 3 dup(2), 1, 3 dup(3), 3 dup(2)
-                db 1, 3 dup(3), 3 dup(2), 0, 3 dup(3), 3 dup(2), 0, 3 dup(3)
-                db 3 dup(2), 0, 3 dup(3), 3 dup(2), 0, 3 dup(3), 15h dup(1)
-                db 3 dup(2), 0, 3 dup(3), 15h dup(0), 0Dh, 25h, 73h, 0
-                db 3, 64h, 5, 25h, 70h, 3, 63h, 9, 2 dup(31h), 36h, 0Bh
-                db 30h, 32h, 38h, 25h, 73h, 3, 6Ch, 0, 3, 64h, 3, 63h
-                db 9, 2 dup(31h), 36h, 0Bh, 30h, 33h, 30h, 25h, 73h, 3
-                db 6Ch, 0, 3, 64h, 3, 63h, 9, 2 dup(31h), 36h, 0Bh, 30h
-                db 38h, 33h, 25h, 73h, 3, 6Ch, 0, 3, 63h, 0Bh, 30h, 31h
-                db 32h, 25h, 73h, 20h, 25h, 73h, 2Eh, 0, 45h, 6Eh, 74h
-                db 65h, 72h, 69h, 6Eh, 67h, 0, 4Ch, 65h, 61h, 76h, 69h
-                db 6Eh, 67h, 0, 54h, 68h, 65h, 20h, 41h, 72h, 65h, 6Eh
-                db 61h, 0
+                db 0
+STEP_WALL_ALONG db    2
+                db    2
+                db    2
+                db    1
+                db    3
+                db    3
+                db    3
+                db    2
+                db    2
+                db    2
+                db    1
+                db    3
+                db    3
+                db    3
+                db    2
+                db    2
+                db    2
+                db    1
+                db    3
+                db    3
+                db    3
+                db    2
+                db    2
+                db    2
+                db    0
+                db    3
+                db    3
+                db    3
+                db    2
+                db    2
+                db    2
+                db    0
+                db    3
+                db    3
+                db    3
+                db    2
+                db    2
+                db    2
+                db    0
+                db    3
+                db    3
+                db    3
+                db    2
+                db    2
+                db    2
+                db    0
+                db    3
+                db    3
+                db    3
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    2
+                db    2
+                db    2
+                db    0
+                db    3
+                db    3
+                db    3
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db  0Dh
+                db  25h ; %
+                db  73h ; s
+                db    0
+                db    3
+                db  64h ; d
+                db    5
+                db  25h ; %
+                db  70h ; p
+                db    3
+                db  63h ; c
+                db    9
+                db  31h ; 1
+                db  31h ; 1
+                db  36h ; 6
+                db  0Bh
+                db  30h ; 0
+                db  32h ; 2
+                db  38h ; 8
+                db  25h ; %
+                db  73h ; s
+                db    3
+                db  6Ch ; l
+                db    0
+                db    3
+                db  64h ; d
+                db    3
+                db  63h ; c
+                db    9
+                db  31h ; 1
+                db  31h ; 1
+                db  36h ; 6
+                db  0Bh
+                db  30h ; 0
+                db  33h ; 3
+                db  30h ; 0
+                db  25h ; %
+                db  73h ; s
+                db    3
+                db  6Ch ; l
+                db    0
+                db    3
+                db  64h ; d
+                db    3
+                db  63h ; c
+                db    9
+                db  31h ; 1
+                db  31h ; 1
+                db  36h ; 6
+                db  0Bh
+                db  30h ; 0
+                db  38h ; 8
+                db  33h ; 3
+                db  25h ; %
+                db  73h ; s
+                db    3
+                db  6Ch ; l
+                db    0
+                db    3
+                db  63h ; c
+                db  0Bh
+                db  30h ; 0
+                db  31h ; 1
+                db  32h ; 2
+                db  25h ; %
+                db  73h ; s
+                db  20h
+                db  25h ; %
+                db  73h ; s
+                db  2Eh ; .
+                db    0
+                db  45h ; E
+                db  6Eh ; n
+                db  74h ; t
+                db  65h ; e
+                db  72h ; r
+                db  69h ; i
+                db  6Eh ; n
+                db  67h ; g
+                db    0
+                db  4Ch ; L
+                db  65h ; e
+                db  61h ; a
+                db  76h ; v
+                db  69h ; i
+                db  6Eh ; n
+                db  67h ; g
+                db    0
+                db  54h ; T
+                db  68h ; h
+                db  65h ; e
+                db  20h
+                db  41h ; A
+                db  72h ; r
+                db  65h ; e
+                db  6Eh ; n
+                db  61h ; a
+                db    0
 aWhatSThePasswo db 'What',27h,'s the Password?',0
                                         ; DATA XREF: runMazeEvent:loc_1AAB0↑o
 a007youMustHave db 0Bh,'007You must have all six Hologram Sequencing Cards to enter!',0
@@ -39983,9 +40462,34 @@ word_29EA5      dw 10h                  ; DATA XREF: introSequence+907↓w
                 db 2, 1, 3, 2, 1, 3, 4, 2, 2 dup(0), 3, 2, 1, 2, 3, 2
                 db 1, 2, 1, 2, 1, 2, 1, 3, 2, 0, 2, 4, 3, 2, 0, 3, 0, 2
                 db 1, 2, 1, 0, 3, 2, 1, 2, 0, 4, 2, 1, 2, 4, 3, 2, 1, 2
-                db 0, 1, 2, 1, 0, 4, 2, 1, 2, 0Fh dup(0), 6, 4 dup(0Ch)
-                db 15h, 0Ch, 0Bh, 5, 3 dup(0Ch), 7, 4 dup(0Ch), 7, 6 dup(0Ch)
-                db 2 dup(6), 0Ch
+                db 0, 1, 2, 1, 0, 4, 2, 1, 2, 0Fh dup(0)
+MON_ANIM_FRAMES db    6                 ; byte per monster id: animation range (Map_load: rnd(0, value))
+                db  0Ch
+                db  0Ch
+                db  0Ch
+                db  0Ch
+                db  15h
+                db  0Ch
+                db  0Bh
+                db    5
+                db  0Ch
+                db  0Ch
+                db  0Ch
+                db    7
+                db  0Ch
+                db  0Ch
+                db  0Ch
+                db  0Ch
+                db    7
+                db  0Ch
+                db  0Ch
+                db  0Ch
+                db  0Ch
+                db  0Ch
+                db  0Ch
+                db    6
+                db    6
+                db  0Ch
                 db 6 dup(0Ch), 16h, 0Bh dup(0Ch), 6, 2 dup(0Ch), 5, 9 dup(0Ch)
                 db 3, 5 dup(0Ch), 15h, 5 dup(0Ch), 2 dup(16h), 2 dup(0Ch)
                 db 0Ah, 6 dup(0Ch), 0Bh, 3 dup(0Ch), 16h, 4 dup(0Ch), 1
@@ -39993,46 +40497,761 @@ word_29EA5      dw 10h                  ; DATA XREF: introSequence+907↓w
                 db 1, 4 dup(0), 1, 3 dup(0), 1, 5 dup(0), 1, 2 dup(0)
                 db 2 dup(1), 2 dup(0), 4 dup(1), 5 dup(0), 1, 0, 1, 3 dup(0)
                 db 1, 2 dup(0), 1, 0, 1, 0, 1, 0, 1, 0, 1, 7 dup(0), 2 dup(1)
-                db 0, 1, 0, 11h dup(1), 3, 6 dup(1), 2 dup(3), 29h dup(1)
-                db 2 dup(3), 5 dup(1), 3, 1, 3, 3 dup(1), 3, 6 dup(1)
-                db 3, 3 dup(1), 0, 1, 0, 1, 0, 2, 0, 1, 0, 2, 0, 2, 0
-                db 3, 0, 4 dup(0FFh), 3, 0, 4, 0, 3, 0, 4, 0, 4, 0, 2 dup(0FFh)
-                db 5, 0, 4, 0, 5, 0, 5, 0, 6, 0, 0FEh, 0FFh, 5, 0, 5, 0
-                db 5, 0, 0FEh, 0FFh, 0FEh, 0FFh, 6, 0, 0FEh, 0FFh, 6, 0
-                db 0FEh, 0FFh, 7, 0, 7, 0, 6, 0, 0FEh, 0FFh, 8, 0, 0FEh
-                db 0FFh, 6, 0, 8, 0, 0FEh, 0FFh, 0Ah, 0, 0Ah, 0, 8, 0
-                db 8, 0, 0Ch, 0, 0Ah, 0, 0Ah, 0, 0Ch, 0, 0Fh, 0, 0FDh
-                db 0FFh, 0Fh, 0, 19h, 0, 14h, 0, 1Eh, 0, 23h, 0, 0Fh, 0
-                db 0Fh, 0, 14h, 0, 19h, 0, 32h, 0, 28h, 0, 1Eh, 0, 0FDh
-                db 0FFh, 3Ch, 0, 3Ch, 0, 4Bh, 0, 1Eh, 0, 23h, 0, 64h, 0
-                db 64h, 0, 7Dh, 0, 28h, 0, 4Bh, 0, 96h, 0, 64h, 0, 0C8h
-                db 0, 0C8h, 11h dup(0), 1, 0, 1, 0, 1, 0, 1, 5 dup(0)
-                db 1, 3 dup(0), 2, 0, 2, 0Dh dup(0), 2, 5 dup(0), 3, 3 dup(0)
-                db 2, 0, 3, 0, 3, 5 dup(0), 2, 0, 2, 3 dup(0), 2, 5 dup(0)
-                db 4, 5 dup(0), 3, 7 dup(0), 4, 3 dup(0), 4, 0, 5, 0, 5
-                db 0, 5, 0, 5, 0, 5, 0, 5, 0, 0Ah, 0, 5, 0, 32h, 0, 8
-                db 0, 0Ah, 0, 0Ah, 0, 8, 0, 0Ah, 0, 0Ah, 0, 0Ah, 0, 0Ah
-                db 0, 14h, 0, 0Ah, 0, 0Ah, 0, 14h, 0, 14h, 0, 0Ah, 0, 0Ah
-                db 0, 0Ah, 0, 14h, 0, 14h, 0, 14h, 3 dup(0), 0DCh, 5, 0D0h
-                db 7, 0D0h, 7, 0DCh, 5, 0D0h, 7, 0E8h, 3, 0DCh, 5, 0DCh
-                db 5, 0DCh, 5, 0D0h, 7, 2, 5, 18h, 1Eh, 0Ah, 0Ch, 0Fh
-                db 8, 0, 2 dup(22h), 2 dup(23h), 2 dup(24h), 2 dup(2Ah)
-                db 0, 2Bh, 2Eh, 30h, 31h, 48h, 2 dup(49h), 46h, 0, 20h
-                db 1, 6, 0Dh, 10h, 16h, 19h, 14h, 0, 22h, 23h, 24h, 25h
-                db 26h, 27h, 28h, 29h, 0, 47h, 46h, 47h, 46h, 48h, 49h
-                db 46h, 2 dup(0), 1Fh, 3, 4, 9, 0Eh, 11h, 1Dh, 16h, 0
-                db 24h, 25h, 26h, 27h, 28h, 29h, 2 dup(2Ah), 0, 2Bh, 2Eh
-                db 30h, 2 dup(47h), 2 dup(46h), 2 dup(0), 1Fh, 0Bh, 1
-                db 0Dh, 1Ch, 17h, 3, 13h, 0, 23h, 24h, 25h, 26h, 27h, 28h
-                db 29h, 2Ah, 0, 2Bh, 2Eh, 30h, 47h, 2 dup(46h), 47h, 2 dup(0)
-                db 1Fh, 3, 0Eh, 12h, 15h, 1Ah, 18h, 16h, 0, 24h, 25h, 26h
-                db 27h, 28h, 29h, 2 dup(2Ah), 0, 2Bh, 2Eh, 30h, 46h, 47h
-                db 46h, 47h, 7 dup(0), 2 dup(1), 3, 0, 1, 3, 1, 3, 0, 1
-                db 3, 5 dup(0), 2 dup(1), 3, 2, 5 dup(0), 1, 3, 2, 1, 5 dup(0)
-                db 3, 1, 3, 1, 15h dup(0), 3 dup(2), 29h dup(0), 8 dup(5)
-                db 0, 3 dup(5), 6 dup(0), 8 dup(6), 0, 8 dup(6), 0, 3 dup(6)
-                db 6 dup(0), 8 dup(7), 0, 8 dup(7), 0, 3 dup(7), 0Dh dup(0)
-                db 0Ah, 0, 18h, 1Eh, 0Eh, 25h, 2 dup(0), 0Ah, 0
+                db 0, 1, 0
+MONSTER_SIZE    db    1                 ; byte per monster id: how much of a cell's capacity (4) the monster fills
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    3
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    3
+                db    3
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    3
+                db    3
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    3
+                db    1
+                db    3
+                db    1
+                db    1
+                db    1
+                db    3
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    1
+                db    3
+                db    1
+                db    1
+SPELL_SP_COST   db    1                 ; word per spell id (0-76); <1 means |v| x character level
+                db    0
+                db    1
+                db    0
+                db    1
+                db    0
+                db    2
+                db    0
+                db    1
+                db    0
+                db    2
+                db    0
+                db    2
+                db    0
+                db    3
+                db    0
+                db 0FFh
+                db 0FFh
+                db 0FFh
+                db 0FFh
+                db    3
+                db    0
+                db    4
+                db    0
+                db    3
+                db    0
+                db    4
+                db    0
+                db    4
+                db    0
+                db 0FFh
+                db 0FFh
+                db    5
+                db    0
+                db    4
+                db    0
+                db    5
+                db    0
+                db    5
+                db    0
+                db    6
+                db    0
+                db 0FEh
+                db 0FFh
+                db    5
+                db    0
+                db    5
+                db    0
+                db    5
+                db    0
+                db 0FEh
+                db 0FFh
+                db 0FEh
+                db 0FFh
+                db    6
+                db    0
+                db 0FEh
+                db 0FFh
+                db    6
+                db    0
+                db 0FEh
+                db 0FFh
+                db    7
+                db    0
+                db    7
+                db    0
+                db    6
+                db    0
+                db 0FEh
+                db 0FFh
+                db    8
+                db    0
+                db 0FEh
+                db 0FFh
+                db    6
+                db    0
+                db    8
+                db    0
+                db 0FEh
+                db 0FFh
+                db  0Ah
+                db    0
+                db  0Ah
+                db    0
+                db    8
+                db    0
+                db    8
+                db    0
+                db  0Ch
+                db    0
+                db  0Ah
+                db    0
+                db  0Ah
+                db    0
+                db  0Ch
+                db    0
+                db  0Fh
+                db    0
+                db 0FDh
+                db 0FFh
+                db  0Fh
+                db    0
+                db  19h
+                db    0
+                db  14h
+                db    0
+                db  1Eh
+                db    0
+                db  23h ; #
+                db    0
+                db  0Fh
+                db    0
+                db  0Fh
+                db    0
+                db  14h
+                db    0
+                db  19h
+                db    0
+                db  32h ; 2
+                db    0
+                db  28h ; (
+                db    0
+                db  1Eh
+                db    0
+                db 0FDh
+                db 0FFh
+                db  3Ch ; <
+                db    0
+                db  3Ch ; <
+                db    0
+                db  4Bh ; K
+                db    0
+                db  1Eh
+                db    0
+                db  23h ; #
+                db    0
+                db  64h ; d
+                db    0
+                db  64h ; d
+                db    0
+                db  7Dh ; }
+                db    0
+                db  28h ; (
+                db    0
+                db  4Bh ; K
+                db    0
+                db  96h
+                db    0
+                db  64h ; d
+                db    0
+                db 0C8h
+                db    0
+                db 0C8h
+                db    0
+                db    0
+                db    0
+SPELL_GEM_COST  db    0                 ; word per spell id (0-76)
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    1
+                db    0
+                db    1
+                db    0
+                db    1
+                db    0
+                db    1
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    1
+                db    0
+                db    0
+                db    0
+                db    2
+                db    0
+                db    2
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    2
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    3
+                db    0
+                db    0
+                db    0
+                db    2
+                db    0
+                db    3
+                db    0
+                db    3
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    2
+                db    0
+                db    2
+                db    0
+                db    0
+                db    0
+                db    2
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    4
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    3
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    4
+                db    0
+                db    0
+                db    0
+                db    4
+                db    0
+                db    5
+                db    0
+                db    5
+                db    0
+                db    5
+                db    0
+                db    5
+                db    0
+                db    5
+                db    0
+                db    5
+                db    0
+                db  0Ah
+                db    0
+                db    5
+                db    0
+                db  32h ; 2
+                db    0
+                db    8
+                db    0
+                db  0Ah
+                db    0
+                db  0Ah
+                db    0
+                db    8
+                db    0
+                db  0Ah
+                db    0
+                db  0Ah
+                db    0
+                db  0Ah
+                db    0
+                db  0Ah
+                db    0
+                db  14h
+                db    0
+                db  0Ah
+                db    0
+                db  0Ah
+                db    0
+                db  14h
+                db    0
+                db  14h
+                db    0
+                db  0Ah
+                db    0
+                db  0Ah
+                db    0
+                db  0Ah
+                db    0
+                db  14h
+                db    0
+                db  14h
+                db    0
+                db  14h
+                db    0
+                db    0
+                db    0
+XP_CLASS_MULT   db 0DCh                 ; 10 words by class: experience multiplier (1500/2000/2000/1500/2000/1000/1500/1500/1500/2000)
+                db    5
+                db 0D0h
+                db    7
+                db 0D0h
+                db    7
+                db 0DCh
+                db    5
+                db 0D0h
+                db    7
+                db 0E8h
+                db    3
+                db 0DCh
+                db    5
+                db 0DCh
+                db    5
+                db 0DCh
+                db    5
+                db 0D0h
+                db    7
+                db    2
+                db    5
+                db  18h
+                db  1Eh
+                db  0Ah
+                db  0Ch
+                db  0Fh
+                db    8
+                db    0
+                db  22h ; "
+                db  22h ; "
+                db  23h ; #
+                db  23h ; #
+                db  24h ; $
+                db  24h ; $
+                db  2Ah ; *
+                db  2Ah ; *
+                db    0
+                db  2Bh ; +
+                db  2Eh ; .
+                db  30h ; 0
+                db  31h ; 1
+                db  48h ; H
+                db  49h ; I
+                db  49h ; I
+                db  46h ; F
+                db    0
+                db  20h
+                db    1
+                db    6
+                db  0Dh
+                db  10h
+                db  16h
+                db  19h
+                db  14h
+                db    0
+                db  22h ; "
+                db  23h ; #
+                db  24h ; $
+                db  25h ; %
+                db  26h ; &
+                db  27h ; '
+                db  28h ; (
+                db  29h ; )
+                db    0
+                db  47h ; G
+                db  46h ; F
+                db  47h ; G
+                db  46h ; F
+                db  48h ; H
+                db  49h ; I
+                db  46h ; F
+                db    0
+                db    0
+                db  1Fh
+                db    3
+                db    4
+                db    9
+                db  0Eh
+                db  11h
+                db  1Dh
+                db  16h
+                db    0
+                db  24h ; $
+                db  25h ; %
+                db  26h ; &
+                db  27h ; '
+                db  28h ; (
+                db  29h ; )
+                db  2Ah ; *
+                db  2Ah ; *
+                db    0
+                db  2Bh ; +
+                db  2Eh ; .
+                db  30h ; 0
+                db  47h ; G
+                db  47h ; G
+                db  46h ; F
+                db  46h ; F
+                db    0
+                db    0
+                db  1Fh
+                db  0Bh
+                db    1
+                db  0Dh
+                db  1Ch
+                db  17h
+                db    3
+                db  13h
+                db    0
+                db  23h ; #
+                db  24h ; $
+                db  25h ; %
+                db  26h ; &
+                db  27h ; '
+                db  28h ; (
+                db  29h ; )
+                db  2Ah ; *
+                db    0
+                db  2Bh ; +
+                db  2Eh ; .
+                db  30h ; 0
+                db  47h ; G
+                db  46h ; F
+                db  46h ; F
+                db  47h ; G
+                db    0
+                db    0
+                db  1Fh
+                db    3
+                db  0Eh
+                db  12h
+                db  15h
+                db  1Ah
+                db  18h
+                db  16h
+                db    0
+                db  24h ; $
+                db  25h ; %
+                db  26h ; &
+                db  27h ; '
+                db  28h ; (
+                db  29h ; )
+                db  2Ah ; *
+                db  2Ah ; *
+                db    0
+                db  2Bh ; +
+                db  2Eh ; .
+                db  30h ; 0
+                db  46h ; F
+                db  47h ; G
+                db  46h ; F
+                db  47h ; G
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    1
+                db    1
+                db    3
+                db    0
+                db    1
+                db    3
+                db    1
+                db    3
+                db    0
+                db    1
+                db    3
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    1
+                db    1
+                db    3
+                db    2
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    1
+                db    3
+                db    2
+                db    1
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    3
+                db    1
+                db    3
+                db    1
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    2
+                db    2
+                db    2
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    5
+                db    5
+                db    5
+                db    5
+                db    5
+                db    5
+                db    5
+                db    5
+                db    0
+                db    5
+                db    5
+                db    5
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    6
+                db    6
+                db    6
+                db    6
+                db    6
+                db    6
+                db    6
+                db    6
+                db    0
+                db    6
+                db    6
+                db    6
+                db    6
+                db    6
+                db    6
+                db    6
+                db    6
+                db    0
+                db    6
+                db    6
+                db    6
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    7
+                db    7
+                db    7
+                db    7
+                db    7
+                db    7
+                db    7
+                db    7
+                db    0
+                db    7
+                db    7
+                db    7
+                db    7
+                db    7
+                db    7
+                db    7
+                db    7
+                db    0
+                db    7
+                db    7
+                db    7
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db  0Ah
+                db    0
+                db  18h
+                db  1Eh
+                db  0Eh
+                db  25h ; %
+                db    0
+                db    0
+                db  0Ah
+                db    0
                 db 4 dup(0), 1Ah, 23h, 25h, 29h, 5 dup(0), 12h, 25h, 29h
                 db 27h, 5 dup(0), 32h, 2Ch, 2Dh, 3Bh, 2 dup(0)
 a007sorryBossKe db 0Bh,'007Sorry,  Boss Key only works in',0Ah
@@ -40758,7 +41977,7 @@ unk_2AEF0       db  17h                 ; DATA XREF: ovl03:20D3↓w
                 db    1
                 db  1Ah
                 db  10h
-                db    4
+OBJECT_ANIM_FRAMES db    4              ; byte per object picture slot id
                 db    4
                 db    4
                 db    6
@@ -41519,18 +42738,105 @@ aC_15           db 3,'c'                ; DATA XREF: ovl07:loc_456B8↓o
                 align 2
                 db 4, 1, 2, 3, 0Ah, 9, 2, 3, 0Ah, 0Bh, 0Dh, 0Eh, 0, 1
                 db 2, 3, 0Fh, 10h, 11h, 12h, 4, 5, 6, 7, 8, 9, 0Ah, 0Bh
-                db 0Ch, 4, 2 dup(3), 0Ch dup(2), 2 dup(1), 4, 10h dup(2)
-                db 4, 0Bh dup(2), 3 dup(1), 3 dup(0), 1, 2, 3, 6, 7, 8
-                db 0Fh, 0Bh, 0Eh, 13h, 10h, 14h, 15h, 19h, 1Ah, 1Eh, 1Dh
+                db 0Ch
+SCHOOL_COUNTS   db    4                 ; 3 schools x 17 bytes: spells per spell level
+                db    3
+                db    3
+                db    2
+                db    2
+                db    2
+                db    2
+                db    2
+                db    2
+                db    2
+                db    2
+                db    2
+                db    2
+                db    2
+                db    2
+                db    1
+                db    1
+                db    4
+                db    2
+                db    2
+                db    2
+                db    2
+                db    2
+                db    2
+                db    2
+                db    2
+                db    2
+                db    2
+                db    2
+                db    2
+                db    2
+                db    2
+                db    2
+                db    2
+                db    4
+                db    2
+                db    2
+                db    2
+                db    2
+                db    2
+                db    2
+                db    2
+                db    2
+                db    2
+                db    2
+                db    2
+                db    1
+                db    1
+                db    1
+                db    0
+                db    0
+SCHOOL_LISTS    db    0                 ; 3 schools (cleric, sorcerer, druid) x 36 spell ids, ordered by spell level; char.spells[] is indexed by position in this list
+                db    1
+                db    2
+                db    3
+                db    6
+                db    7
+                db    8
+                db  0Fh
+                db  0Bh
+                db  0Eh
+                db  13h
+                db  10h
+                db  14h
+                db  15h
+                db  19h
+                db  1Ah
+                db  1Eh
+                db  1Dh
 a04356Aefil     db 27h,'#&(/04356<;@AEFIL',0
                 db 1, 4, 5, 9, 0Ah, 0Ch, 0Dh, 11h, 12h, 16h, 17h, 18h
                 db 1Ch
 a21789Bcghjk    db '!"%$*+-.21789:=>BCGHJK',0
                 db 1, 2, 4, 5, 6, 0Ch, 0Ah, 0Fh, 0Eh, 13h, 18h, 1Bh, 1Dh
                 db 1Fh, 20h, 1Ch, 26h, 27h, 29h, 24h, 2Ch, 2Fh, 30h, 34h
-                db 36h, 3Bh, 3Fh, 44h, 7 dup(0), 3, 6, 9, 0Dh, 11h, 3 dup(1Bh)
-                db 1Fh, 3 dup(1Bh), 1Ah, 14h, 1Bh, 1Eh, 1Ah, 14h, 1Bh
-                db 2 dup(0FFh)
+                db 36h, 3Bh, 3Fh, 44h, 6 dup(0)
+TOWN_SPELL_CAP  db    0                 ; byte per town 0-5: highest spell level the guild teaches (0,3,6,9,13,17)
+                db    3
+                db    6
+                db    9
+                db  0Dh
+                db  11h
+                db  1Bh
+                db  1Bh
+                db  1Bh
+                db  1Fh
+                db  1Bh
+                db  1Bh
+                db  1Bh
+                db  1Ah
+                db  14h
+                db  1Bh
+                db  1Eh
+                db  1Ah
+                db  14h
+                db  1Bh
+                db 0FFh
+                db 0FFh
 word_2C3A7      dw 0                    ; DATA XREF: createCharacter+2B↓w
 word_2C3A9      dw 0                    ; DATA XREF: createCharacter+28↓w
                 db 0Ch, 0, 0Bh, 3 dup(0), 7, 0
@@ -41816,7 +43122,7 @@ TEMPLE_DONATE_COST db 0F4h              ; 5 words indexed by temple/town map id 
                 db  64h ; d
                 db    0
                 db 0C8h
-                db    0
+TRAIN_MAX_LEVEL db    0                 ; byte table indexed by Party_map: highest level a town can train to (0,10,15,20,25,200)
                 db  0Ah
                 db  0Fh
                 db  14h
@@ -45253,8 +46559,9 @@ byte_332A2      db 0                    ; DATA XREF: scanMonstersAhead+20↑w
                                         ; scanMonstersAhead:loc_1687A↑r ...
 byte_332A3      db 0                    ; DATA XREF: scanObjectsAhead+58A↑r
                                         ; scanObjectsAhead+598↑r ...
-byte_332A4      db 0                    ; DATA XREF: attack2+107↓r
+Weapon_element  db 0                    ; DATA XREF: attack2+107↓r
                                         ; getMonsterResistance:loc_4A03B↓r ...
+                                        ; element of the attacking weapon
 byte_332A5      db 0                    ; DATA XREF: seg001:loc_14CA4↑w
                                         ; seg001:0260↑r
 byte_332A6      db 0                    ; DATA XREF: clearViewFlags+A8↑w
@@ -45490,6 +46797,7 @@ byte_33442      db 0                    ; DATA XREF: clearViewFlags+E3↑w
                                         ; prepareIndoorView:loc_1D36D↑w ...
 byte_33443      db 0                    ; DATA XREF: clearViewFlags+C2↑w
                                         ; prepareIndoorView:loc_1D807↑w ...
+Speed_order:                            ; 12 bytes: slots in turn order
                 align 10h
 byte_33450      db 0                    ; DATA XREF: clearViewFlags+BA↑w
                                         ; prepareIndoorView:loc_1CDE2↑w ...
@@ -48619,7 +49927,7 @@ byte_340B7      db 0                    ; DATA XREF: clearViewFlags+4F↑w
                                         ; prepareIndoorView:loc_1D5E0↑w ...
 byte_340B8      db 0                    ; DATA XREF: clearViewFlags+DA↑w
                                         ; prepareIndoorView:loc_1CCDC↑w ...
-                db 0Ch dup(0)
+Combat_gone     db 0Ch dup(0)           ; per combat slot: has acted this round
 byte_340C5      db 0                    ; DATA XREF: drawHudPieces+FA↑r
                                         ; clearViewFlags+24E↑w ...
 Party_chars     db 4Eh dup(0)           ; active party records, stride 12Fh (303 bytes); +120h = Dead condition
@@ -48696,7 +50004,7 @@ byte_34BB7      db 0                    ; DATA XREF: scanObjectsAhead+3E↑w
                                         ; scanObjectsAhead+137↑r ...
 byte_34BB8      db 0                    ; DATA XREF: clearViewFlags+40↑w
                                         ; prepareIndoorView:loc_1D86E↑w ...
-byte_34BB9      db 0                    ; DATA XREF: getWeaponDamage+F↓w
+Weapon_dice     db 0                    ; DATA XREF: getWeaponDamage+F↓w
                                         ; getWeaponDamage+A2↓w ...
 byte_34BBA      db 0                    ; DATA XREF: seg001:loc_14C9D↑w
                 db 0Ch dup(0)
@@ -48729,7 +50037,7 @@ byte_34BF7      db 0                    ; DATA XREF: clearViewFlags+19A↑w
                                         ; prepareIndoorView:loc_1C667↑w ...
 byte_34BF8      db 0                    ; DATA XREF: clearViewFlags+191↑w
                                         ; prepareIndoorView:loc_1C3C2↑w ...
-byte_34BF9      db 0                    ; DATA XREF: getWeaponDamage+19↓w
+Weapon_spell    db 0                    ; DATA XREF: getWeaponDamage+19↓w
                                         ; getWeaponDamage+64↓w
 word_34BFA      dw 0                    ; DATA XREF: setStartTime+10↑w
                                         ; getElapsedTime+18↑r
@@ -48799,7 +50107,785 @@ byte_34C2D      db 0                    ; DATA XREF: scanObjectsAhead+62D↑r
 Maze_curSlot    db 0                    ; DATA XREF: drawAutomapWrapped+50↑r
                                         ; drawAutomapWrapped+FF↑r ...
                                         ; byte 0-3: which of the 4 loaded 16x16 pages (2x2 world) the party is in
-                db 31Fh dup(0)
+                db 15h dup(0)
+Maze_pages      db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
 byte_34F4E      db 0                    ; DATA XREF: mazeUpdateSlot+83↑r
                                         ; mazeUpdateSlot+8A↑r
 byte_34F4F      db 0                    ; DATA XREF: mazeUpdateSlot+2A↑r
@@ -49017,7 +51103,7 @@ byte_37376      db 0                    ; DATA XREF: clearViewFlags+13C↑w
                                         ; prepareIndoorView+1166↑w ...
 byte_37377      db 0                    ; DATA XREF: clearViewFlags+12D↑w
                                         ; prepareIndoorView+AA9↑w ...
-byte_37378      db 0                    ; DATA XREF: getWeaponDamage+C↓w
+Weapon_sides    db 0                    ; DATA XREF: getWeaponDamage+C↓w
                                         ; getWeaponDamage+B3↓w ...
 byte_37379      db 0                    ; DATA XREF: clearViewFlags+1B8↑w
                                         ; prepareIndoorView:loc_1D2DB↑w ...
@@ -49110,7 +51196,7 @@ word_373B6      dw 0                    ; DATA XREF: renderIndoorView+165↑r
                                         ; renderOutdoorView+182↑r ...
 byte_373B8      db 0                    ; DATA XREF: sub_252CF+9D↑w
                                         ; getCommand+6D0↑r ...
-                db 9 dup(0)
+Combat_order    db 9 dup(0)             ; party member index per combat slot
 byte_373C2      db 0                    ; DATA XREF: clearViewFlags+23A↑w
                                         ; prepareIndoorView:loc_1D3E7↑w ...
 byte_373C3      db 0                    ; DATA XREF: clearViewFlags+142↑w
@@ -49165,7 +51251,197 @@ Maze_monsterCount db 0                  ; DATA XREF: monstersRecover:loc_15265�
                                         ; byte, number of monsters of the loaded map (max 170); was misnamed Party_size from BinDiff
 byte_37463      db 0                    ; DATA XREF: clearViewFlags+17D↑w
                                         ; prepareIndoorView:loc_1D4F9↑w ...
-                db 168h dup(0)
+Mon_moved       db 0AAh dup(0)
+Mon_shot        db    0                 ; byte per monster: has made a ranged attack this turn
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
 word_375CC      dw 0                    ; DATA XREF: runMazeEvent+47↑w
                                         ; runMazeEvent+C2↑w ...
 word_375CE      dw 0                    ; DATA XREF: runMazeEvent+44↑w
@@ -76222,7 +78498,7 @@ loc_43F45:                              ; CODE XREF: giveTreasure+32↑j
                 push    ax
                 call    freeSpriteSlot
                 pop     cx
-                mov     byte_2879A, 0
+                mov     Move_blocked, 0
                 call    drawView
                 mov     al, byte_37710
                 cbw
@@ -88315,7 +90591,7 @@ loc_49C7E:                              ; CODE XREF: attack2+B7↑j
                 add     di, ax
                 cmp     [bp+var_6], 0
                 jle     short loc_49CC3
-                mov     al, byte_332A4
+                mov     al, Weapon_element
                 cbw
                 push    ax
                 call    getElementalCategory
@@ -88839,13 +91115,13 @@ arg_0           = word ptr  6
                 jnz     short loc_4A091
 
 loc_4A03B:                              ; CODE XREF: getMonsterResistance+A↑j
-                mov     al, byte_332A4
+                mov     al, Weapon_element
                 cbw
                 mov     bx, ax
                 mov     al, [bx+0A4Ch]
                 mov     ah, 0
                 mov     di, ax
-                mov     al, byte_332A4
+                mov     al, Weapon_element
                 cbw
                 or      ax, ax
                 jnz     short loc_4A056
@@ -88854,7 +91130,7 @@ loc_4A03B:                              ; CODE XREF: getMonsterResistance+A↑j
 ; ---------------------------------------------------------------------------
 
 loc_4A056:                              ; CODE XREF: getMonsterResistance+25↑j
-                cmp     byte_332A4, 9
+                cmp     Weapon_element, 9
                 jge     short loc_4A06B
 
 loc_4A05D:                              ; CODE XREF: getMonsterResistance:loc_4A0BD↓j
@@ -88866,25 +91142,25 @@ loc_4A05D:                              ; CODE XREF: getMonsterResistance:loc_4A
 ; ---------------------------------------------------------------------------
 
 loc_4A06B:                              ; CODE XREF: getMonsterResistance+31↑j
-                cmp     byte_332A4, 10h
+                cmp     Weapon_element, 10h
                 jge     short loc_4A074
                 jmp     short loc_4A0BF ; jumptable 0004A09E case 3
 ; ---------------------------------------------------------------------------
 
 loc_4A074:                              ; CODE XREF: getMonsterResistance+46↑j
-                cmp     byte_332A4, 15h
+                cmp     Weapon_element, 15h
                 jge     short loc_4A07D
                 jmp     short loc_4A0CC ; jumptable 0004A09E case 4
 ; ---------------------------------------------------------------------------
 
 loc_4A07D:                              ; CODE XREF: getMonsterResistance+4F↑j
-                cmp     byte_332A4, 1Ah
+                cmp     Weapon_element, 1Ah
                 jge     short loc_4A086
                 jmp     short loc_4A0D9 ; jumptable 0004A09E case 5
 ; ---------------------------------------------------------------------------
 
 loc_4A086:                              ; CODE XREF: getMonsterResistance+58↑j
-                cmp     byte_332A4, 22h ; '"'
+                cmp     Weapon_element, 22h ; '"'
                 jge     short loc_4A08F
                 jmp     short loc_4A0E6 ; jumptable 0004A09E case 6
 ; ---------------------------------------------------------------------------
@@ -91346,9 +93622,9 @@ loc_4B02C:                              ; CODE XREF: nextChar+132↓j
                 mov     byte ptr [bx-4637h], 1
 
 loc_4B03E:                              ; CODE XREF: nextChar+86↑j
-                mov     al, byte_28840
+                mov     al, Current_slot
                 inc     al
-                mov     byte_28840, al
+                mov     Current_slot, al
                 cbw
                 mov     dl, Combat_partySize
                 mov     dh, 0
@@ -91357,7 +93633,7 @@ loc_4B03E:                              ; CODE XREF: nextChar+86↑j
                 cwd
                 pop     bx
                 idiv    bx
-                mov     byte_28840, dl
+                mov     Current_slot, dl
                 mov     al, dl
                 cbw
                 mov     bx, ax
@@ -91380,7 +93656,7 @@ loc_4B077:                              ; CODE XREF: nextChar+C7↑j
                 call    near ptr setSpeedTable
                 mov     al, 0FFh
                 mov     byte_2883F, al
-                mov     byte_28840, al
+                mov     Current_slot, al
                 mov     ax, 0Ch
                 push    ax              ; c
                 xor     ax, ax
@@ -91733,13 +94009,13 @@ arg_2           = word ptr  8
                 push    di
                 mov     si, [bp+arg_0]
                 mov     al, 0
-                mov     byte_37378, al
-                mov     byte_34BB9, al
+                mov     Weapon_sides, al
+                mov     Weapon_dice, al
                 cbw
                 mov     Combat_weaponDamage, ax
                 mov     Combat_hitBonus, al
-                mov     byte_34BF9, al
-                mov     byte_332A4, al
+                mov     Weapon_spell, al
+                mov     Weapon_element, al
                 xor     di, di
                 jmp     loc_4B361
 ; ---------------------------------------------------------------------------
@@ -91786,9 +94062,9 @@ loc_4B2D3:                              ; CODE XREF: getWeaponDamage:loc_4B2BC�
 loc_4B2DA:                              ; CODE XREF: getWeaponDamage+52↑j
                 mov     bx, di
                 mov     al, [bx+si+0A3h]
-                mov     byte_332A4, al
+                mov     Weapon_element, al
                 mov     al, [bx+si+0EFh]
-                mov     byte_34BF9, al
+                mov     Weapon_spell, al
                 mov     al, [bx+si+0B6h]
                 mov     ah, 0
                 mov     bx, ax
@@ -91810,19 +94086,19 @@ loc_4B2DA:                              ; CODE XREF: getWeaponDamage+52↑j
                 mov     ah, 0
                 mov     bx, ax
                 mov     al, [bx+0CD0h]
-                mov     byte_34BB9, al
+                mov     Weapon_dice, al
                 mov     bx, di
                 mov     al, [bx+si+0DCh]
                 mov     ah, 0
                 mov     bx, ax
                 mov     al, [bx+0D19h]
-                mov     byte_37378, al
+                mov     Weapon_sides, al
                 mov     [bp+var_2], 0
                 jmp     short loc_4B357
 ; ---------------------------------------------------------------------------
 
 loc_4B340:                              ; CODE XREF: getWeaponDamage+DB↓j
-                mov     al, byte_37378
+                mov     al, Weapon_sides
                 cbw
                 push    ax
                 mov     ax, 1
@@ -91834,7 +94110,7 @@ loc_4B340:                              ; CODE XREF: getWeaponDamage+DB↓j
                 inc     [bp+var_2]
 
 loc_4B357:                              ; CODE XREF: getWeaponDamage+BB↑j
-                mov     al, byte_34BB9
+                mov     al, Weapon_dice
                 cbw
                 cmp     ax, [bp+var_2]
                 jg      short loc_4B340
@@ -91976,7 +94252,7 @@ run             proc far                ; CODE XREF: j_run↑J
                 nop
                 push    cs
                 call    near ptr setSpeedTable
-                dec     byte_28840
+                dec     Current_slot
                 mov     byte_2883F, 0FFh
                 mov     byte_3771C, 1
 
@@ -92235,7 +94511,7 @@ var_2           = word ptr -2
                 sub     sp, 20h
                 push    si
                 push    di              ; n
-                cmp     byte_28840, 0FFh
+                cmp     Current_slot, 0FFh
                 jz      short loc_4B5C3
                 mov     ax, 1
                 jmp     short loc_4B5C5
@@ -92246,7 +94522,7 @@ loc_4B5C3:                              ; CODE XREF: setSpeedTable+D↑j
 
 loc_4B5C5:                              ; CODE XREF: setSpeedTable+12↑j
                 mov     [bp+var_8], ax
-                mov     al, byte_28840
+                mov     al, Current_slot
                 cbw
                 mov     bx, ax
                 mov     al, [bx-52ACh]
@@ -92423,7 +94699,7 @@ loc_4B738:                              ; CODE XREF: setSpeedTable+154↑j
                 jge     short loc_4B705
                 cmp     [bp+var_8], 0
                 jz      short loc_4B7AF
-                mov     al, byte_28840
+                mov     al, Current_slot
                 cbw
                 mov     bx, ax
                 mov     al, [bx-52ACh]
@@ -92474,7 +94750,7 @@ loc_4B78B:                              ; CODE XREF: setSpeedTable+1FE↓j
                 cmp     ax, [bp+var_6]
                 jnz     short loc_4B7A0
                 mov     al, byte ptr [bp+var_2]
-                mov     byte_28840, al
+                mov     Current_slot, al
                 jmp     short loc_4B7AF
 ; ---------------------------------------------------------------------------
 
@@ -92570,7 +94846,7 @@ loc_4B834:                              ; CODE XREF: doCombat+70↑j
                 push    cs
                 call    near ptr setSpeedTable
                 mov     al, 0FFh
-                mov     byte_28840, al
+                mov     Current_slot, al
                 mov     byte_2883F, al
                 mov     byte_2884E, al
                 push    cs
@@ -92953,7 +95229,7 @@ loc_4BAF0:                              ; CODE XREF: doCombat+336↑j
                 call    near ptr setSpeedTable
                 mov     al, 0FFh
                 mov     byte_2883F, al
-                mov     byte_28840, al
+                mov     Current_slot, al
                 push    cs
                 call    near ptr nextChar
                 mov     [bp+var_2], 0
@@ -100878,7 +103154,7 @@ loc_4F2EC:                              ; CODE XREF: spellAttackAhead+2C↑j
                 mov     word_34B8A, 0
 
 loc_4F2F7:                              ; CODE XREF: spellAttackAhead+8F↑j
-                mov     byte_2879A, 1
+                mov     Move_blocked, 1
                 push    word ptr [bp+format] ; format
                 mov     ax, 522Ch
                 push    ax
