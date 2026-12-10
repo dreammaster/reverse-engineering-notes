@@ -358,3 +358,9 @@ The same sweep for other room sets is less sharp (set/panorama pairing: a set ho
 `meshview CDN.SPK panoId out.png [maxFeet]` draws the walk mesh of a room over the full panorama strip (fill = flags: green enabled, orange starts disabled, blue linked; white outline, red = edge without neighbour, yellow crosses = entry points).
 For room 2000 the regions hug the plaza floor, the bridge and the stair flights , confirming the camera model, the (x, y, floorZ) interpretation and the polygon decode
 together; the streaks above the horizon are regions on elevated floors (stairs, balconies, rooftops) seen from the low camera.
+
+### ANM frame time (new)
+Header word `+0x20` of an ANM is the **duration of one frame in milliseconds**: 66 (978 files), 33 (326), 50 (53), 100 (6), 333 (1), 1000 (1) - i.e. 15 / 30 / 20 / 10 fps. (The earlier "0x42" note was this value.)
+The animations are **in place**: the pelvis/root translation oscillates but has no net drift (hero WALK, 31 frames x 33 ms = 1.02 s). The engine moves the character along the nav path itself and scales the speed from the
+animation (`sub_424170`: `vtbl[0xCC]() / [this+0x428] * [this+0x430]`, not yet decoded). `anm_ground_speed()` (src/model.cpp) estimates the ground speed from the boot parts while they touch the floor:
+hero WALK ~7.1 ft/s (plausible); the run cycles give inconsistent numbers (3.9 / 14.0 ft/s) because of flight phases, so only walk cycles should be trusted. `animspeed HDNW.SPK model anim...` prints it.

@@ -29,3 +29,6 @@ target_link_libraries(scripttest qfg5core)
 
 add_executable(gamedemo src/tools/gamedemo.cpp)
 target_link_libraries(gamedemo qfg5core)
+
+add_executable(animspeed src/tools/animspeed.cpp)
+target_link_libraries(animspeed qfg5core)

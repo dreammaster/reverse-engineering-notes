@@ -4,7 +4,7 @@
  * and implements ScriptHost for the steps that touch them.  Things the original does through character command codes (QGCharacter_ExecuteCommand) are only
  * modelled where the meaning is established; everything else is recorded in `unhandled()` and completes at once.
  *
- * ASSUMPTIONS (marked unverified): walking speed, speech duration, and the meaning of the PostCmd step types 0x03/0x04/0x06 (see docs/classes.md).
+ * ASSUMPTIONS (marked unverified): walking speed (7 ft/s ~ the hero WALK animation, see anm_ground_speed), speech duration, and the meaning of the PostCmd step types 0x03/0x04/0x06 (see docs/classes.md).
  */
 #ifndef QFG5_GAME_H
 #define QFG5_GAME_H

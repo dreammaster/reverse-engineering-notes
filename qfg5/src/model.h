@@ -49,11 +49,17 @@ struct AnmXform {
 struct AnmAnim {
 	std::string name;
 	uint32_t numParts, numFrames;
+	uint32_t frameMs;             /* header word 0x20: milliseconds per frame (33, 66, 50, 100, 333, 1000 in the shipped files) */
 	std::vector<AnmXform> xf;     /* [frame * numParts + part] */
 	const AnmXform &at(uint32_t frame, uint32_t part) const { return xf[(size_t)frame * numParts + part]; }
 };
 
 bool anm_parse(const uint8_t *data, size_t size, AnmAnim &out);
+
+/* Ground speed (feet per second) of a walk/run cycle estimated from the feet: mean horizontal speed of the 'boot' parts while they touch the floor (the animations are in place;
+   the engine moves the character itself). Returns 0 if the model has no boot parts. Model units are 12 per foot. ESTIMATE, see docs/classes.md. */
+struct MdlModel;
+double anm_ground_speed(const MdlModel &model, const AnmAnim &anim);
 
 /* world = m * v + t */
 inline void anm_apply(const AnmXform &x, const float *v, float *o) {

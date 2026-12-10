@@ -178,3 +178,16 @@ with the voice file name (`qgm_voice_name`) and finishes the pending atom when t
 **Assumptions to verify** (marked in the header): walking speed 6 ft/s (`walkSpeed`), speech duration 60 ms/char + 0.5 s (the real one comes from the voice WAV length in CDA.SPK, type 10), and the meanings of the
 `PostCmd` steps 0x03/0x06 (placing the target at entry point p58) and 0x04 (walking to it) - these follow the names `PostCmd107/102_EntryPoint` and `PostCmd100_Nav` and the character command table, not a verified decode of
 `QGCharacter_ExecuteCommand`. Every other step type is recorded in `Game::unhandled()` and completes immediately.
+
+## QGCharacter movement (partly decoded: `sub_4225F0`/`QGCharacter_ExecuteCommand` 0x422840, `sub_423E50`, `sub_424170`)
+
+* `ExecuteCommand(cmd*, arg)`: `cmd` = `{u32 code; u32 ?; u32/f64 ...}` (code at +0, 0x10-byte header, position data from `+0x10`). Codes below 0x100 are generic and go through the virtual handler +0x44; 0x100..0x12D are a 46-case
+  switch ([`character_commands.tsv`](character_commands.tsv)). The current command is kept at `+0x278`.
+* **Walk (0x100 / 0x101)**: `sub_423E50(pos double[3], region)` starts a walk: if the region is negative it asks `g_navMgr->vtbl[0x0C]` (`FindRegionAt`, args: pos, character fields `+0x98/+0x9C`, a flag that is 1 when `+0x2D8` is 0)
+  for the region of the target; then, unless the target is within a tolerance (`dbl_5085E8`) of the current position `(+0x30, +0x38)`, `sub_48F520` / `sub_48F670` on `g_navMgr` compute a **polyline of (x, y) points**
+  stored at `+0x458` (16 bytes per point, count `+0x460`, current index `+0x464`, the first point is overwritten with the current position, the walk-state flag `+0x37C` = 1). `sub_424170` advances to the next
+  waypoint every time one is reached (`+0x464++`), copies it to the steering target `+0x438`, and when the last one is reached finishes with `sub_423C40(0)`, switches the command code (`+0x278`) to 0x10D (stand) /
+  0x10E, and calls the completion callback at `+0x32C` (a room function, `callback(character)`).
+* Entry point commands (`PostCmd107/102_EntryPoint`, 0x107/0x102) copy `(+0x2B8, +0x2BC)` to `(+0x2C0, +0x2C4)` first (a saved heading), i.e. they place/turn the character rather than walk.
+* Speed: not a constant - see "ANM frame time" in formats.md (in-place animations, per-animation scale). The port keeps a per-object `walkSpeed` (7 ft/s for the hero walk).
+* Still undecoded: `FindRegionAt` / the nav path planner `sub_48F520` (it routes around obstacles with its own graph - the A* in `Nav::findPath` is a stand-in), turning rates, the animation selection per state, the follow commands.

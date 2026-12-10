@@ -2,7 +2,7 @@
 #include <math.h>
 #include <stdio.h>
 
-Game::Game() : walkSpeed(6.0), msPerChar(60.0), _clock(0), _inputLocks(0), _gameBusy(0) {
+Game::Game() : walkSpeed(7.0), msPerChar(60.0), _clock(0), _inputLocks(0), _gameBusy(0) {
 	for (int i = 0; i < 64; i++) _flags[i] = 0;
 }
 

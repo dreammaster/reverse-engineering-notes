@@ -1,4 +1,5 @@
 #include "model.h"
+#include <math.h>
 #include <string.h>
 
 /* file magics are the dwords 'TRIM' / 'VOX8' stored little endian, i.e. the bytes spell "MIRT" / "8XOV" */
@@ -106,6 +107,7 @@ bool anm_parse(const uint8_t *d, size_t size, AnmAnim &out) {
 	out.name = rdName(d + 8, 16);
 	out.numParts = rd32(d + 0x18);
 	out.numFrames = rd32(d + 0x1C);
+	out.frameMs = rd32(d + 0x20);
 	if (out.numParts == 0 || out.numParts > 1000 || out.numFrames > 100000 || size != 0x24 + (size_t)out.numParts * out.numFrames * 56)
 		return false;
 	out.xf.resize((size_t)out.numParts * out.numFrames);
@@ -118,4 +120,21 @@ bool anm_parse(const uint8_t *d, size_t size, AnmAnim &out) {
 			out.xf[i].m[j] = rdf(r + 20 + 4 * j);
 	}
 	return true;
+}
+
+double anm_ground_speed(const MdlModel &model, const AnmAnim &anim) {
+	double travel = 0;
+	size_t pairs = 0;
+	if (anim.numFrames < 2 || anim.frameMs == 0 || model.parts.size() != anim.numParts) return 0;
+	for (uint32_t p = 0; p < anim.numParts; p++) {
+		const std::string &n = model.parts[p].name;
+		if (n.find("boot") == std::string::npos) continue;
+		float zmin = 1e30f;
+		for (uint32_t f = 0; f < anim.numFrames; f++) zmin = fminf(zmin, anim.at(f, p).t[2]);
+		for (uint32_t f = 0; f + 1 < anim.numFrames; f++) {
+			const AnmXform &a = anim.at(f, p), &b = anim.at(f + 1, p);
+			if (a.t[2] < zmin + 0.6f && b.t[2] < zmin + 0.6f) { travel += hypot(b.t[0] - a.t[0], b.t[1] - a.t[1]); pairs++; }
+		}
+	}
+	return pairs ? travel / pairs / anim.frameMs * 1000.0 / 12.0 : 0;
 }
