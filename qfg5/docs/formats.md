@@ -339,8 +339,11 @@ Header = 24 u32 (`hdr[i]` at byte `4*i`):
 | 4, 5, 7, 17-22 | other tables not decoded (4/5: small lists of offsets and ids, 19-21: three 3600-byte tables) |
 
 **Region record** (72 bytes): f64 floorZ, f64 ceilZ (floor + 300 for open ground, e.g. +10 under bridges), f64 0.3 (step height), f64 0.8 (agent radius?), f64 0.342 (= sin 20 deg, max slope),
-f64 ~0 (-3e-5), u32 group id (6 for ~40 % of regions, unique otherwise), u32 vertex count, u32 offset of its polygon in the blob, u32 own index, u32 material, u32 material (copy).
-Material values are ASCII letters 97 'a' (990 regions), 100 'd', 81 'Q', 102 'f', 98 'b' (probably the footstep surface class). The **polygon** is `u32 n; u32 edge[n]` (indices into the edge table);
+f64 ~0 (-3e-5), u32 group id (6 for ~40 % of regions, unique otherwise), u32 vertex count, u32 offset of its polygon in the blob, u32 own index, u32 flags, u32 flags (copy).
+`flags` (record +0x40, the word the engine's `EnableRegion`/`DisableRegion`/`SetRegionFlag` slots modify): **bit 0 = enabled** (`Enable` sets it and clears 0x1000, `Disable` clears 0x1001, `SetRegionFlag` sets 0x1000);
+bit 1 is tested by the nav code that walks the link list in the extra block (`sub_488500`, `sub_488B30`), bit 4 by `sub_48B450`. Values seen: 0x61 (990 regions in set 200), 0x64, 0x51, 0x66, 0x62.
+Validated with the room-DLL traces: of 56 `EnableRegion(index)` calls the rooms make in `Init`, 39 hit regions whose bit 0 is clear in the RGD (e.g. rooms 210, 230, 240, 440, 450, 720: all of them), i.e. regions that start disabled
+and are opened by scripts (doors, quest areas); index = position in the region table. The **polygon** is `u32 n; u32 edge[n]` (indices into the edge table);
 vertex `i` of the polygon is the start vertex of edge `i`, and edge `i` leads to the **neighbour** record at its offset: `u32 count (1 or 0xFFFFFFFF for none); u32 region`
 (adjacency graph for path finding). So regions are the walk mesh: 3-4 sided polygons in (x,y) with a floor height; the engine standing position is inside one region.
 **Validated:** with `rgd_find_region` (point in polygon), all 69 entry points of set 200 lie inside their own region, and 2499 of 2628 entries over all 111 files (95 %; the rest sit on overlapping
@@ -352,6 +355,6 @@ distance is tightest (IQR 8 %) for `azimuth = pi - atan2(dy, dx)`, i.e. column =
 The same sweep for other room sets is less sharp (set/panorama pairing: a set holds several panoramas with different cameras - use the panorama's own NOD camera and that NOD's index).
 `tools/rgd_overlay.py set pano out.png` draws the entry points onto a panorama.
 
-`meshview CDN.SPK panoId out.png [maxFeet]` draws the walk mesh of a room over the full panorama strip (fill = material, white outline, red = edge without neighbour, yellow crosses = entry points).
-For room 2000 the regions hug the plaza floor, the bridge and the stair flights (purple = material `f`, green = `a`), confirming the camera model, the (x, y, floorZ) interpretation and the polygon decode
+`meshview CDN.SPK panoId out.png [maxFeet]` draws the walk mesh of a room over the full panorama strip (fill = flags: green enabled, orange starts disabled, blue linked; white outline, red = edge without neighbour, yellow crosses = entry points).
+For room 2000 the regions hug the plaza floor, the bridge and the stair flights , confirming the camera model, the (x, y, floorZ) interpretation and the polygon decode
 together; the streaks above the horizon are regions on elevated floors (stairs, balconies, rooftops) seen from the low camera.

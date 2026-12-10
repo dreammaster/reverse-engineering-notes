@@ -111,3 +111,14 @@ Resource ids are `roomNumber*1000 + n` (see `QGRoom_ctor`, which preloads `QGEff
 * `tools/survey_rooms.py <script> <outdir>`: runs one of the survey scripts over all 65 DLLs (6 in parallel, about 5 min)
 * `tools/ida_obj_uses.py` + `tools/aggregate_object_survey.py`: second-level survey (objects returned by factory slots) -> `room_object_usage.tsv`
 * `tools/gen_class_ann.py`: names the class vtables -> `annotations/23_classes.tsv`, `src/qfg5_classes.h`; `tools/exec_cases.py`: `script_step_types.tsv`
+
+## Rooms and the RGD walk data (decoded, see formats.md "RGD")
+
+* `GetEntryPoint(entry, double3 *pos, double *orient, int *region)` (slot +0x1C, `sub_48AFE0`) indexes the RGD **entry-point table** of the current room set
+  (`entry >= count` prints "... is greater than the number of entry points", negative prints "is negative"): `pos` = the 24-byte position record, `orient` = heading in radians, `region` = region index.
+  Rooms pass small constants (0x1A, 0xB, 0x3 ...) - the same ids that `NewCharacterD4` uses to place characters through `g_navMgr`.
+* `EnableRegion(i)` / `DisableRegion(i)` / `SetRegionFlag(i)` (slots +0x20/+0x24/+0x28) and the QGScript steps `SetRegionState` flip bits of the **flags word of region `i`** (72-byte record, +0x40):
+  bit 0 enabled, 0x1000 temporary flag. The room traces show scripts enabling regions that the RGD stores as disabled (39 of 56 calls; 0x241, 0x573-0x575 in room 210, 0x34-0x36 ...), so a room starts with only its base walk mesh and
+  quest scripts open or close doors and areas by region index.
+* Region indices are plain table indices (`< RgdFile::numRegions`), so a port can run these calls against `RgdFile::regions[i].flags` directly; `rgd_find_region` + the neighbour links give the point-in-mesh and adjacency
+  queries the path finder (`sub_4850D0`'s neighbours `sub_488500` / `sub_488B30`, which skip regions whose bit 1 is set and that are in the link list at nav `+0x38/+0x3C`) is built on.

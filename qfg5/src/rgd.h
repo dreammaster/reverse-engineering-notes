@@ -12,7 +12,8 @@ struct RgdRegion {
 	double floorZ, ceilZ;             /* ceil = floor + 300 for most (headroom), less under bridges etc. */
 	double stepHeight, radius, slope; /* constants 0.3, 0.8, 0.342 (= sin 20 deg) in every record */
 	uint32_t group;                   /* record word 12 (region group / zone id) */
-	uint32_t material;                /* record words 16/17 (equal): 97 'a', 100 'd', 81 'Q', 102 'f', 98 'b' - probably footstep surface */
+	uint32_t flags;                   /* record +0x40 (copy at +0x44): bit0 = enabled (EnableRegion/DisableRegion), bit1 = listed in the extra link table, bit4 tested by the path finder,
+	                                     0x1000 = SetRegionFlag; typical values 0x61, 0x64 (starts disabled), 0x51, 0x66, 0x62 */
 	std::vector<double> poly;         /* x,y pairs */
 	std::vector<int32_t> neighbour;
 };

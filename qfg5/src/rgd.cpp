@@ -36,7 +36,7 @@ bool rgd_parse(const uint8_t *d, size_t size, RgdFile &o) {
 		uint32_t w[6];
 		if (!rd(d, size, b, &r.floorZ, 8) || !rd(d, size, b + 8, &r.ceilZ, 8) || !rd(d, size, b + 16, &r.stepHeight, 8) || !rd(d, size, b + 24, &r.radius, 8) ||
 			!rd(d, size, b + 32, &r.slope, 8) || !rd(d, size, b + 48, w, 24)) return false;
-		r.group = w[0]; r.material = w[4];
+		r.group = w[0]; r.flags = w[4];
 		uint32_t cnt;
 		if (!rd(d, size, w[2], &cnt, 4) || cnt > 64) return false;
 		for (uint32_t k = 0; k < cnt; k++) {

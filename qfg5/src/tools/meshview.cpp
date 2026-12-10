@@ -1,6 +1,6 @@
 /* meshview: draw the RGD walk mesh of a room over its panorama strip.
  *   meshview <CDN.SPK> <panoId> <out.png> [onlyRegionsWithinFeet]
- * Regions are projected at their floor height through the panorama cylinder (src/pano.h): fill colour = material, outline white,
+ * Regions are projected at their floor height through the panorama cylinder (src/pano.h): fill colour = flags (green enabled, orange starts disabled, blue linked), outline white,
  * edges without a neighbour (the walkable boundary) red. Entry points are drawn as yellow crosses. */
 #include "../gfx.h"
 #include "../pano.h"
@@ -38,14 +38,10 @@ static bool proj(const PanoCamera &cam, double x, double y, double z, int firstC
 	return true;
 }
 
-static void matColor(uint32_t m, uint8_t c[3]) {
-	switch (m) {
-	case 97: c[0] = 60; c[1] = 200; c[2] = 80; break;     /* 'a' */
-	case 100: c[0] = 230; c[1] = 190; c[2] = 60; break;   /* 'd' */
-	case 81: c[0] = 80; c[1] = 160; c[2] = 255; break;    /* 'Q' */
-	case 102: c[0] = 220; c[1] = 90; c[2] = 220; break;   /* 'f' */
-	default: c[0] = 255; c[1] = 140; c[2] = 40; break;    /* 'b' and others */
-	}
+static void matColor(uint32_t flags, uint8_t c[3]) {
+	if (!(flags & 1)) { c[0] = 255; c[1] = 140; c[2] = 40; }          /* starts disabled: a script enables it later */
+	else if (flags & 2) { c[0] = 80; c[1] = 160; c[2] = 255; }        /* linked region */
+	else { c[0] = 60; c[1] = 200; c[2] = 80; }
 }
 
 int main(int argc, char **argv) {
@@ -89,7 +85,7 @@ int main(int argc, char **argv) {
 		for (size_t k = 1; k < n; k++) { mn = fmin(mn, sx[k]); mx = fmax(mx, sx[k]); }
 		if (mx - mn > 1000) continue;
 		uint8_t col[3];
-		matColor(r.material, col);
+		matColor(r.flags, col);
 		for (size_t t = 1; t + 1 < n; t++) {
 			double ax = sx[0], ay = sy[0], bx = sx[t], by = sy[t], dx = sx[t + 1], dy = sy[t + 1];
 			double den = (by - dy) * (ax - dx) + (dx - bx) * (ay - dy);
