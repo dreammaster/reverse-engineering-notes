@@ -36,7 +36,9 @@ bool rgd_parse(const uint8_t *d, size_t size, RgdFile &o) {
 		uint32_t w[6];
 		if (!rd(d, size, b, &r.floorZ, 8) || !rd(d, size, b + 8, &r.ceilZ, 8) || !rd(d, size, b + 16, &r.stepHeight, 8) || !rd(d, size, b + 24, &r.radius, 8) ||
 			!rd(d, size, b + 32, &r.slope, 8) || !rd(d, size, b + 48, w, 24)) return false;
-		r.group = w[0]; r.flags = w[4];
+		r.planeIndex = w[0];
+		if (w[0] >= o.positions.size() / 3) return false;
+		for (int k = 0; k < 3; k++) r.normal[k] = o.positions[(size_t)w[0] * 3 + k]; r.flags = w[4];
 		uint32_t cnt;
 		if (!rd(d, size, w[2], &cnt, 4) || cnt > 64) return false;
 		for (uint32_t k = 0; k < cnt; k++) {
@@ -58,14 +60,14 @@ int rgd_find_region(const RgdFile &f, double x, double y, double z, double maxSt
 	int best = -1;
 	for (size_t i = 0; i < f.regions.size(); i++) {
 		const RgdRegion &r = f.regions[i];
-		if (r.floorZ > z + maxStep || r.poly.size() < 6) continue;
+		if (r.poly.size() < 6 || r.floorAt(x, y) - z >= maxStep) continue;
 		bool in = false;
 		size_t n = r.poly.size() / 2;
 		for (size_t a = 0, b = n - 1; a < n; b = a++) {
 			double x1 = r.poly[2 * a], y1 = r.poly[2 * a + 1], x2 = r.poly[2 * b], y2 = r.poly[2 * b + 1];
 			if ((y1 > y) != (y2 > y) && x < (x2 - x1) * (y - y1) / (y2 - y1) + x1) in = !in;
 		}
-		if (in && (best < 0 || r.floorZ > f.regions[best].floorZ)) best = (int)i;
+		if (in && (best < 0 || r.floorAt(x, y) > f.regions[best].floorAt(x, y))) best = (int)i;
 	}
 	return best;
 }

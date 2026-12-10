@@ -29,10 +29,12 @@ public:
 	size_t numRegions() const { return _rgd.regions.size(); }
 	const RgdRegion &region(int i) const { return _rgd.regions[i]; }
 
-	/* Enabled region containing (x, y); with several levels the highest floor not above z + maxStep wins.  -1 if none. */
-	int findRegion(double x, double y, double z = 1e9, double maxStep = 1e9) const;
-	/* Floor height at (x, y) inside region r (the region's floorZ; the mesh is flat per polygon). */
-	double floorHeight(int r) const { return _rgd.regions[r].floorZ; }
+	/* Port of the nav manager's FindRegion (vtbl +0x0C, sub_4864F0): walks the regions from the last to the first, skipping those with the temporary flag 0x1000 (and, if onlyEnabled, the disabled ones),
+	   and returns the first whose polygon contains (x, y) and whose floor plane lies no more than maxStep above z; with none, the region nearest to the point (distance to its boundary / height gap).
+	   `snapped` (optional) receives the position on that region's floor. Returns -1 if there are no usable regions. */
+	int findRegion(double x, double y, double z = 1e9, double maxStep = 1e9, bool onlyEnabled = true, NavPoint *snapped = 0) const;
+	/* Height of the floor plane of region r at (x, y). */
+	double floorHeight(int r, double x, double y) const { return _rgd.regions[r].floorAt(x, y); }
 	/* Region across edge `edge` of region r, or -1 (also if that region is disabled). */
 	int neighbour(int r, int edge) const;
 

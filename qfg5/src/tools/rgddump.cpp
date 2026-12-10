@@ -3,6 +3,7 @@
 #include "../rgd.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <math.h>
 int main(int argc, char **argv) {
 	if (argc < 2) { fprintf(stderr, "usage: rgddump CDN.SPK [id]\n"); return 2; }
 	SpkArchive a; char err[128];
@@ -15,7 +16,7 @@ int main(int argc, char **argv) {
 		size_t sz = a.entries[i].size; uint8_t *d = spk_read(&a, &a.entries[i]);
 		RgdFile r; total++;
 		if (!d || !rgd_parse(d, sz, r)) { printf("%u: PARSE FAILED\n", id); bad++; free(d); continue; }
-		int inside = 0; for (size_t k = 0; k < r.entries.size(); k++) { int f = rgd_find_region(r, r.entries[k].pos[0], r.entries[k].pos[1]); inside += f == (int)r.entries[k].region || (f >= 0 && r.regions[f].floorZ <= r.entries[k].pos[2] + 1e-3); }
+		int inside = 0; for (size_t k = 0; k < r.entries.size(); k++) { int f = rgd_find_region(r, r.entries[k].pos[0], r.entries[k].pos[1]); inside += f == (int)r.entries[k].region || (f >= 0 && fabs(r.regions[f].floorAt(r.entries[k].pos[0], r.entries[k].pos[1]) - r.entries[k].pos[2]) < 0.01); }
 		printf("%u: entries inside their region (or a region at that spot): %d/%zu; regions %u positions %zu entries %zu\n", id, inside, r.entries.size(), r.numRegions, r.positions.size() / 3, r.entries.size());
 		if (argc > 2) for (size_t k = 0; k < r.entries.size(); k++) printf("  %3zu orient %7.3f region %4u pos (%.2f, %.2f, %.2f)\n", k, r.entries[k].orientation, r.entries[k].region, r.entries[k].pos[0], r.entries[k].pos[1], r.entries[k].pos[2]);
 		free(d);

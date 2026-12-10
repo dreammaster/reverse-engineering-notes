@@ -79,7 +79,7 @@ int main(int argc, char **argv) {
 		/* fill: sample the polygon in screen space via its triangle fan (skip if it wraps around the strip) */
 		double sx[64], sy[64];
 		bool ok = true;
-		for (size_t k = 0; k < n && ok; k++) ok = proj(cam, r.poly[2 * k], r.poly[2 * k + 1], r.floorZ, pano.firstColumn, sx[k], sy[k]);
+		for (size_t k = 0; k < n && ok; k++) ok = proj(cam, r.poly[2 * k], r.poly[2 * k + 1], r.floorAt(r.poly[2 * k], r.poly[2 * k + 1]), pano.firstColumn, sx[k], sy[k]);
 		if (!ok) continue;
 		double mn = sx[0], mx = sx[0];
 		for (size_t k = 1; k < n; k++) { mn = fmin(mn, sx[k]); mx = fmax(mx, sx[k]); }
@@ -103,7 +103,7 @@ int main(int argc, char **argv) {
 			double px = 0, py = 0;
 			for (int s = 0; s <= 16; s++) {
 				double wx = r.poly[2 * k] + (r.poly[2 * k2] - r.poly[2 * k]) * s / 16, wy = r.poly[2 * k + 1] + (r.poly[2 * k2 + 1] - r.poly[2 * k + 1]) * s / 16, ex, ey;
-				if (!proj(cam, wx, wy, r.floorZ, pano.firstColumn, ex, ey)) { s = 99; break; }
+				if (!proj(cam, wx, wy, r.floorAt(wx, wy), pano.firstColumn, ex, ey)) { s = 99; break; }
 				if (s && fabs(ex - px) < 200) line(out, px, py, ex, ey, r.neighbour[k] < 0 ? red : white);
 				px = ex; py = ey;
 			}

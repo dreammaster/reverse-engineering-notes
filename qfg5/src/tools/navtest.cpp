@@ -25,7 +25,7 @@ int main(int argc, char **argv) {
 		for (size_t k = 0; k < nav.numEntryPoints(); k++) {
 			NavPoint p; int r;
 			nav.getEntryPoint((int)k, &p, &o, &r);
-			if (nav.findRegion(p.x, p.y, p.z, 1.0) >= 0) in++;
+			if (nav.findRegion(p.x, p.y, p.z, 1.0) == r) in++;
 			std::vector<NavPoint> wp; std::vector<int> seq;
 			if (nav.findPath(p0, p, wp, &seq)) {
 				reach++;

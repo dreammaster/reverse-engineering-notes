@@ -191,3 +191,12 @@ with the voice file name (`qgm_voice_name`) and finishes the pending atom when t
 * Entry point commands (`PostCmd107/102_EntryPoint`, 0x107/0x102) copy `(+0x2B8, +0x2BC)` to `(+0x2C0, +0x2C4)` first (a saved heading), i.e. they place/turn the character rather than walk.
 * Speed: not a constant - see "ANM frame time" in formats.md (in-place animations, per-animation scale). The port keeps a per-object `walkSpeed` (7 ft/s for the hero walk).
 * Still undecoded: `FindRegionAt` / the nav path planner `sub_48F520` (it routes around obstacles with its own graph - the A* in `Nav::findPath` is a stand-in), turning rates, the animation selection per state, the follow commands.
+
+## Nav manager path planner (structure only)
+
+`g_navMgr` vtable at 0x50DF20: +0 `sub_487E20`, +4 `sub_485CB0`, +8 `sub_48A7E0` (PathTo variant used by `sub_48F670`), **+0x0C `sub_4864F0` FindRegion**, **+0x10 `sub_487FB0` PathTo** (used by `sub_48F520`; the character walk
+start `sub_423E50` calls it through these forwarders), +0x14 `sub_487A70`, +0x1C `sub_487530`, +0x28 `sub_48A9D0`, +0x2C `sub_48A0A0`, +0x30 `sub_48EC80`.
+`sub_487FB0` (PathTo) strings: "No valid basis tables!!", "PathTo start region is NOT_A_REGION", "Invalid PathTo, start point not in start region", "... end point not in end region", " to region ", "PathTo computes to zero move!".
+Call chain: validate the start/end region (`FindRegion`, `sub_486E10` = point in polygon) -> `sub_488500` (region route search: region-flag tests bit 1 / list at nav `+0x38/+0x3C`, bit 0 / 0x1000) -> `sub_488F70` / `sub_489140`
+(1300 lines of floating-point geometry: portal crossing and path shortening over precomputed "basis tables", probably the RGD tables at `hdr[19..21]`, 3600 bytes each = 30 x 30 x 4 bytes, `hdr[18]` = 30) -> `sub_488430` (copy the polyline out).
+The A* in `Nav::findPath` (region graph, edge midpoints) is therefore still a stand-in; porting `sub_488500`/`sub_489140` and decoding the 30 x 30 tables is the next step for exact character routes.

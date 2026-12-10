@@ -338,8 +338,8 @@ Header = 24 u32 (`hdr[i]` at byte `4*i`):
 | 8 | offset of a table `{u32 count; u32 0..count-1}` (identity list of regions, 202556) ends at the neighbour records (`hdr[8]+4+4*count` = first neighbour record) |
 | 4, 5, 7, 17-22 | other tables not decoded (4/5: small lists of offsets and ids, 19-21: three 3600-byte tables) |
 
-**Region record** (72 bytes): f64 floorZ, f64 ceilZ (floor + 300 for open ground, e.g. +10 under bridges), f64 0.3 (step height), f64 0.8 (agent radius?), f64 0.342 (= sin 20 deg, max slope),
-f64 ~0 (-3e-5), u32 group id (6 for ~40 % of regions, unique otherwise), u32 vertex count, u32 offset of its polygon in the blob, u32 own index, u32 flags, u32 flags (copy).
+**Region record** (72 bytes): f64 A, f64 B (plane constants of the floor and the ceiling), f64 0.3 (step height), f64 0.8 (agent radius?), f64 0.342 (= sin 20 deg, max slope),
+f64 ~0 (-3e-5), u32 **plane index** (into the position table: the unit plane normal `n`), u32 vertex count, u32 offset of its polygon in the blob, u32 own index, u32 flags, u32 flags (copy).
 `flags` (record +0x40, the word the engine's `EnableRegion`/`DisableRegion`/`SetRegionFlag` slots modify): **bit 0 = enabled** (`Enable` sets it and clears 0x1000, `Disable` clears 0x1001, `SetRegionFlag` sets 0x1000);
 bit 1 is tested by the nav code that walks the link list in the extra block (`sub_488500`, `sub_488B30`), bit 4 by `sub_48B450`. Values seen: 0x61 (990 regions in set 200), 0x64, 0x51, 0x66, 0x62.
 Validated with the room-DLL traces: of 56 `EnableRegion(index)` calls the rooms make in `Init`, 39 hit regions whose bit 0 is clear in the RGD (e.g. rooms 210, 230, 240, 440, 450, 720: all of them), i.e. regions that start disabled
@@ -364,3 +364,11 @@ Header word `+0x20` of an ANM is the **duration of one frame in milliseconds**: 
 The animations are **in place**: the pelvis/root translation oscillates but has no net drift (hero WALK, 31 frames x 33 ms = 1.02 s). The engine moves the character along the nav path itself and scales the speed from the
 animation (`sub_424170`: `vtbl[0xCC]() / [this+0x428] * [this+0x430]`, not yet decoded). `anm_ground_speed()` (src/model.cpp) estimates the ground speed from the boot parts while they touch the floor:
 hero WALK ~7.1 ft/s (plausible); the run cycles give inconsistent numbers (3.9 / 14.0 ft/s) because of flight phases, so only walk cycles should be trusted. `animspeed HDNW.SPK model anim...` prints it.
+
+### RGD regions are planes (corrected)
+A region is a polygon in (x, y) lying on a **plane**: the normal is `positions[planeIndex]` (record word `+0x30`; the first entries of the position table are unit vectors, which is what they were), the floor is
+`z = (A - nx*x - ny*y) / nz` and the ceiling `z = (B - nx*x - ny*y) / nz` with `A = floorZ`, `B = ceilZ` of the record. For flat regions `n = (0,0,1)` and `A` is the height; sloped regions (stairs, ramps) have the
+height gap that earlier looked like inconsistent floors. **Verified:** for all 69 entry points of set 200 the plane height at the entry's (x, y) equals the entry's z to 1e-4 (`RgdRegion::floorAt`).
+`Nav::findRegion` now ports the engine's FindRegion (`sub_4864F0`, nav vtbl +0x0C): regions are tried from the last to the first, regions with the temporary flag 0x1000 are skipped (and disabled ones when
+`onlyEnabled`), the first polygon containing (x, y) whose floor is less than `maxStep` above z (and z below the ceiling) wins; otherwise the nearest region (boundary distance / height gap) and the snapped position are returned.
+With it, 2584 of 2628 entry points resolve to their own region (was 2501) and 2301 are reachable from entry 0 with all regions enabled (was 2142).

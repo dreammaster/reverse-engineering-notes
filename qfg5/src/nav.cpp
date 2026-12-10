@@ -12,7 +12,7 @@ bool Nav::load(const uint8_t *d, size_t size) {
 		double cx = 0, cy = 0;
 		size_t n = r.poly.size() / 2;
 		for (size_t k = 0; k < n; k++) { cx += r.poly[2 * k]; cy += r.poly[2 * k + 1]; }
-		_centroid[i].x = n ? cx / n : 0; _centroid[i].y = n ? cy / n : 0; _centroid[i].z = r.floorZ;
+		_centroid[i].x = n ? cx / n : 0; _centroid[i].y = n ? cy / n : 0; _centroid[i].z = r.floorAt(_centroid[i].x, _centroid[i].y);
 	}
 	return true;
 }
@@ -40,14 +40,40 @@ static bool inPoly(const RgdRegion &r, double x, double y) {
 	return in;
 }
 
-int Nav::findRegion(double x, double y, double z, double maxStep) const {
-	int best = -1;
-	for (size_t i = 0; i < _rgd.regions.size(); i++) {
-		const RgdRegion &r = _rgd.regions[i];
-		if (!(_flags[i] & FLAG_ENABLED) || r.poly.size() < 6 || r.floorZ > z + maxStep) continue;
-		if (inPoly(r, x, y) && (best < 0 || r.floorZ > _rgd.regions[best].floorZ)) best = (int)i;
+static double distToPoly(const RgdRegion &r, double x, double y) {
+	double best = 1e30;
+	size_t n = r.poly.size() / 2;
+	for (size_t a = 0, b = n - 1; a < n; b = a++) {
+		double x1 = r.poly[2 * b], y1 = r.poly[2 * b + 1], dx = r.poly[2 * a] - x1, dy = r.poly[2 * a + 1] - y1;
+		double l2 = dx * dx + dy * dy, t = l2 > 0 ? ((x - x1) * dx + (y - y1) * dy) / l2 : 0;
+		t = t < 0 ? 0 : t > 1 ? 1 : t;
+		double ex = x - (x1 + t * dx), ey = y - (y1 + t * dy);
+		best = fmin(best, sqrt(ex * ex + ey * ey));
 	}
 	return best;
+}
+
+int Nav::findRegion(double x, double y, double z, double maxStep, bool onlyEnabled, NavPoint *snapped) const {
+	int nearest = -1;
+	double nd = 1e30;
+	for (int i = (int)_rgd.regions.size() - 1; i >= 0; i--) {
+		const RgdRegion &r = _rgd.regions[i];
+		if ((_flags[i] & FLAG_TEMP) || (onlyEnabled && !(_flags[i] & FLAG_ENABLED)) || r.poly.size() < 6) continue;
+		double fz = r.floorAt(x, y), cz = r.ceilAt(x, y);
+		if (inPoly(r, x, y)) {
+			if (z <= cz && fz - z < maxStep) {
+				if (snapped) { snapped->x = x; snapped->y = y; snapped->z = fz; }
+				return i;
+			}
+			double d = fabs(fz - z);   /* inside but at the wrong height: candidate by height gap */
+			if (d < nd) { nd = d; nearest = i; }
+		} else {
+			double d = distToPoly(r, x, y) + fabs(fz - z) * 0.0;
+			if (d < nd) { nd = d; nearest = i; }
+		}
+	}
+	if (nearest >= 0 && snapped) { snapped->x = x; snapped->y = y; snapped->z = _rgd.regions[nearest].floorAt(x, y); }
+	return nearest;
 }
 
 int Nav::neighbour(int r, int edge) const {
@@ -91,7 +117,8 @@ bool Nav::findPath(const NavPoint &from, const NavPoint &to, std::vector<NavPoin
 		int u = prev[v], e = prevEdge[v];
 		const RgdRegion &r = _rgd.regions[u];
 		size_t n = r.poly.size() / 2, e2 = (e + 1) % n;
-		NavPoint m = {(r.poly[2 * e] + r.poly[2 * e2]) / 2, (r.poly[2 * e + 1] + r.poly[2 * e2 + 1]) / 2, r.floorZ};
+		NavPoint m = {(r.poly[2 * e] + r.poly[2 * e2]) / 2, (r.poly[2 * e + 1] + r.poly[2 * e2 + 1]) / 2, 0};
+		m.z = r.floorAt(m.x, m.y);
 		mids.push_back(m);
 	}
 	seq.push_back(a);
