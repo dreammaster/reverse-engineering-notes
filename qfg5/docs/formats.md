@@ -230,3 +230,17 @@ One byte of depth per panorama pixel (bright = far; sky = 255-ish). Stream = `s8
 literals, `0` end) decoding to exactly `400 * columns` bytes (checked for 2000, 2001, 2002, 2100, 2400, 4200); element `k` belongs to
 panorama pixel `x = k % columns`, `y = k / columns`. The engine writes each byte duplicated into a 16-bit surface (`v * 0x0101`), which it
 then compares per pixel to the depth of 3-D objects to hide them behind scenery.
+
+## C++ decoders – `src/gfx.h`, `src/gfx.cpp`, `gfxdump`
+
+`gra_decode`, `nod_parse`, `img_decode`, `zzz_decode` (bounds checked, no exceptions) plus the `gfxdump` tool
+(`gfxdump gra|pano|zzz|nod <CDN.SPK> <id> out.png`, writes PNG without zlib). Checked against the Python tools pixel for pixel
+(panorama differs only by the RGB555 quantisation, max 7/255); all 155 panoramas + depth maps of CDN.SPK decode.
+
+Findings from the sweep:
+* RLE rows/columns may be **one pixel too long**: the engine writes rows linearly and the next row overwrites the extra pixel, so decoders must
+  truncate instead of failing (seen in IMG rooms 2100, 3400, 3500, 5501).
+* **Column-major GRA**: room overlay sprites (ids >= 200000 = `room*1000 + n`; frame `x,y` are positions on the panorama, e.g. 3548,149) store
+  `w` runs of `h` pixels instead of `h` runs of `w` (same convention as IMG). Header `w`/`h` stay the visible size. The sub-frame table of such
+  a sprite may start inside the previous sub-frame's stream (sub 0 = all transparent mask columns).
+* Frames can be empty (`w == 0`, no sub-frames).
