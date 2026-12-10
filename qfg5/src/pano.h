@@ -3,9 +3,9 @@
  *
  * Recovered from the viewer class built by sub_49C550 -> sub_41B770 (state), sub_41BEE0 (per column tables) and sub_41C160 (draw):
  *  - the IMG is a cylinder, `ppr = 636.62` columns (= pixels) per radian, 400 rows, horizon at row 200;
- *    absolute column C looks along azimuth  3pi/2 - C / ppr  (counter-clockwise from +x, world z is up);
+ *    absolute column C looks along world azimuth  C / ppr - pi/2  (atan2(dy,dx); validated with RGD entry points, see docs);
  *  - the game view is a pinhole camera at the NOD position looking at azimuth `heading`:
- *        screen x = vw/2 * (1 + A * F * tan(theta)),   theta = heading - azimuth(point)
+ *        screen x = vw/2 * (1 + A * F * tan(theta)),   theta = azimuth(point) - heading  (screen right = increasing azimuth)
  *        screen y = vh/2 - vh/2 * (ppr * F / 200) * dz / depth,   depth = rho * cos(theta)
  *    with the 640x416 game view (g_app+0x120..0x12C), zoom F = 1 (QGPanoView+0x88),
  *    A = vh * K / vw and K = 4 / (3 sin(pi/8)) = 3.4846 (dbl_566568);
@@ -35,7 +35,7 @@ struct PanoCamera {
 	double focalY() const { return vh / 2.0 * ppr * zoom / 200.0; }
 
 	/* azimuth (radians) of absolute cylinder column C (may be fractional) */
-	double columnAzimuth(double C) const { return 3 * M_PI / 2 - C / ppr; }
+	double columnAzimuth(double C) const { return C / ppr - M_PI / 2; }
 	double azimuthColumn(double az) const;   /* absolute column in [0, circ) */
 
 	/* world point (feet) -> screen; returns false if behind the camera. depth = distance along the view axis. */

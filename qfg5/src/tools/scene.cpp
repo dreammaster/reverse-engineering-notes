@@ -159,6 +159,7 @@ int main(int argc, char **argv) {
 			for (int k = 0; k < 3 && ok; k++) {
 				const float *q = &posed[p][3 * fc.v[k]];
 				double lx = q[0] / upf, ly = q[1] / upf, lz = (q[2] - minZ) / upf;
+				ly = -ly;   /* the panorama world is mirrored relative to the model space */
 				double w[3] = {hx + lx * cos(yaw) - ly * sin(yaw), hy + lx * sin(yaw) + ly * cos(yaw), lz};
 				double sx, sy, depth;
 				if (!cam.project(w, sx, sy, depth)) { ok = false; break; }
@@ -173,6 +174,7 @@ int main(int argc, char **argv) {
 			float ny = xf.m[3] * fc.normal[0] + xf.m[4] * fc.normal[1] + xf.m[5] * fc.normal[2];
 			float nz = xf.m[6] * fc.normal[0] + xf.m[7] * fc.normal[1] + xf.m[8] * fc.normal[2];
 			float len = sqrtf(nx * nx + ny * ny + nz * nz) + 1e-9f;
+			ny = -ny;
 			float wx = (float)(nx * cos(yaw) - ny * sin(yaw)), wy = (float)(nx * sin(yaw) + ny * cos(yaw));
 			float tcx = (float)(cam.cam[0] - hx), tcy = (float)(cam.cam[1] - hy), tl = sqrtf(tcx * tcx + tcy * tcy) + 1e-9f;
 			float shade = 0.55f + 0.5f * fmaxf(0.0f, (wx * tcx + wy * tcy) / (len * tl)) * 0.7f + 0.3f * fmaxf(0.0f, nz / len);

@@ -308,16 +308,34 @@ The room view object is built by `sub_49C550` (panorama class ctor) -> `sub_41B7
 `acos`/`tan`) and `sub_41C160` (per-frame draw). The 3-D objects are drawn with the same pinhole camera, so one model describes both.
 
 * IMG = cylinder, **636.62 columns (= px) per radian** for every room (`4000 / 2pi`), 400 rows, **horizon at row 200**. Absolute column `C` (file column + `firstColumn`)
-  looks along azimuth `3pi/2 - C / 636.62` (counter-clockwise from +x, z up). The IMG header doubles at +0x30/+0x38 (LE copy) are the azimuths of the first and last file column
-  (checked: `a0 = 3pi/2 - firstColumn*2pi/4000` for 7 rooms with partial arcs). Column 3000 = azimuth 0 (+x), column 2000 = +y, 1000 = -x, 0 = -y.
+  looks along world azimuth `C / 636.62 - pi/2` (`atan2(dy, dx)`; **screen right = increasing azimuth**, i.e. the world is mirrored vs. a right-handed top view). Verified with RGD entry points (see RGD). The IMG header doubles at +0x30/+0x38 (LE copy) are the azimuths of the first and last file column
+  (checked: `a0 = 3pi/2 - firstColumn*2pi/4000` for 7 rooms with partial arcs). Column 1000 = azimuth 0 (+x).
 * The game view is **640x416** (`g_app+0x120..0x12C` = 0,0,640,416; the bottom 64 pixels are UI), zoom `F = 1` (view object `+0x88`).
 * Per screen column `x`: `xi = (x - vw/2)/(vw/2)`, `tan(theta) = xi / (A*F)`, `A = vh*K/vw`, `K = 4/(3 sin(pi/8)) = 3.4846` (`dbl_566568`, from the init functions at
   `.data:0x522030..` with `dbl_566578 = pi`), so `A = 2.265`, **half horizontal FOV = 23.8 degrees**. Panorama column = `heading_column + theta * 636.62`.
   Vertical: panorama row = `200 + eta * 200 * cos(theta) / F` with `eta = (y - vh/2)/(vh/2)`.
-* Inverse (world point -> screen), as implemented by `PanoCamera::project`: `theta = heading - atan2(dy, dx)`, `depth = rho * cos(theta)`,
+* Inverse (world point -> screen), as implemented by `PanoCamera::project`: `theta = atan2(dy, dx) - heading`, `depth = rho * cos(theta)`,
   `x = vw/2 + (vw/2) A F tan(theta)`, `y = vh/2 - (vh/2) (636.62 F / 200) * dz / depth` (focal lengths 725 px horizontal, 662 px vertical).
 * Units: NOD camera position is in **feet** (z 6.07 = eye height of the 6.5 ft hero, whose model is in inches: ANM matrices include the 1.3 scale, 12 model units = 1 ft).
 * Validated: (1) ZZZ bytes on flat ground grow linearly with the predicted distance `rho = 636.62 * camZ / (row - 200)` inside a room, e.g. rooms 2600 and 3000 give
   `Z / rho = 3.9-4.0` (~ 255/66, near = 66); (2) the hero model placed 25 ft away stands on the floor with a plausible size in rooms 2000, 2200 and 2600.
 * Not verified: heading/handedness against room scripts (needs the RGD entry points and orientations), the exact ZZZ-byte-to-distance scale per room (the NOD doubles 0x38/0x40/0x48
   look related: `1 / (far - near)` is stored by the panorama class at `+0x18`), camera sway (`sub_41BAB0(4.0, 2.0, 0.0625)` sets a sine table), and zoom changes.
+
+## RGD (CDN type 6) – header and entry points decoded (`src/rgd.h`, `src/rgd.cpp`, `rgddump`)
+
+One file per room *set* (id 200 = panoramas 2000-2009; the panorama id is `set*10 + n`, the NOD records the same). All 111 files parse. Loader: `sub_485B70`; entry lookup `sub_48AFE0` ("... is greater than the number of entry points").
+Header = 24 u32 (`hdr[i]` at byte `4*i`):
+
+| word | meaning |
+|---|---|
+| 2 | region count (16-byte records at `hdr[3]`, not decoded yet) |
+| 6 | offset of the **entry-point table**: u32 count, then per entry 16 bytes at `off+8+16*i`: f64 orientation (radians), u32 position index, u32 region |
+| 15 / 16 | count / offset of the **position table**: 3 x f64 each |
+| 4, 7, 8, 11, 12, 13, 14, 17-22 | other tables (offsets `hdr[4,5,8,12,14,19,20,21]`, counts `3624, 3945, 926, 30 ...`) not decoded |
+
+Positions are world points in feet (the same coordinate system as the NOD camera); the first ones in room 200 are unit-length vectors (directions) rather than points.
+**Camera validation:** projecting the 67 entry points of room 200 through the panorama camera and sweeping azimuth sign/offset, the ZZZ depth of the projected ground pixel divided by the
+distance is tightest (IQR 8 %) for `azimuth = pi - atan2(dy, dx)`, i.e. column = `(atan2(dy,dx) + pi/2) * 636.62`: x-mirrored relative to the first guess, which `PanoCamera` now uses.
+The same sweep for other room sets is less sharp (set/panorama pairing: a set holds several panoramas with different cameras - use the panorama's own NOD camera and that NOD's index).
+`tools/rgd_overlay.py set pano out.png` draws the entry points onto a panorama.
