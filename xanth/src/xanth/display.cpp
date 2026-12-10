@@ -1955,6 +1955,8 @@ int Display::other(const char *name, const intptr_t *args, int) {
 		system(4);                                      // quit
 	} else if (!strcmp(name, "sub_31261")) {
 		system(5);                                      // the score box of the ending
+	} else if (!strcmp(name, "play_scream")) {
+		playSound(_game->random_percent(0x32) ? "scream1.rs" : "scream2.rs");
 	} else if (!strcmp(name, "sub_58F87")) {
 		// the end of the story with the wizard's help: a pause, then the conversation that follows
 		putChar(0x0B);
