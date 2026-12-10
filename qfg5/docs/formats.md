@@ -296,9 +296,28 @@ the model's. Frame timing, looping and blending are engine side (not yet analyse
   Untextured models (ROACH, `nuv == 0`) keep face uv index 0. File magics are the dwords `TRIM`/`VOX8`, i.e. the bytes `MIRT` / `8XOV`.
 * **Texture mapping (verified visually): texel = `(u * w, v * h)` with v NOT flipped** (a flipped v samples the empty atlas background on
   sleeves, trousers and chest). Palette index = texture byte, colours from the model palette. One texture per model is enough for the hero (512x256 atlas on the root part).
-* `scene HDNW.SPK CDN.SPK modelId animId frame roomId out.png [centerColumn [x groundY scale yawDeg]]` poses every part with the ANM
-  frame (`world = M*v + t`), draws the first part of each name (the alternate `face2`/`uppertorso`/`pelvis` parts are skipped),
-  and rasterises textured, normal-shaded triangles with a z-buffer over a 640x400 window of the room panorama (straight crop of the
-  cylinder, no lens model; camera on +x looking down -x, screen right = +y). The hero faces +x. Example: `scene ... 10 1000 6 2000 out.png 2300 330 380 3.6 20`
-  (hero, THROW01 frame 6, room 2000).
-* Not done: the panorama camera (how NOD camera/depth values map a world position to a column/row), occlusion with the ZZZ depth map, animation timing.
+* `scene HDNW.SPK CDN.SPK modelId animId frame roomId out.png [heroX heroY [yawDeg [headingDeg [zoom [unitsPerFoot]]]]]` poses every part with the ANM
+  frame (`world = M*v + t`), draws the first part of each name (the alternate `face2`/`uppertorso`/`pelvis` parts are skipped), and rasterises
+  perspective-correct textured, shaded triangles with a z-buffer into the 640x416 game view of the room, through the recovered panorama camera (below).
+  Example: `scene ... 10 1000 0 2000 out.png` puts the hero 25 ft in front of the room 2000 camera, standing on the floor.
+* Not done: occlusion with the ZZZ depth map, animation timing.
+
+## Panorama camera – **derived from the engine, partly validated** (`src/pano.h`, `src/pano.cpp`)
+
+The room view object is built by `sub_49C550` (panorama class ctor) -> `sub_41B770` (view state), `sub_41BEE0` (per screen column tables, 16.16 fixed point,
+`acos`/`tan`) and `sub_41C160` (per-frame draw). The 3-D objects are drawn with the same pinhole camera, so one model describes both.
+
+* IMG = cylinder, **636.62 columns (= px) per radian** for every room (`4000 / 2pi`), 400 rows, **horizon at row 200**. Absolute column `C` (file column + `firstColumn`)
+  looks along azimuth `3pi/2 - C / 636.62` (counter-clockwise from +x, z up). The IMG header doubles at +0x30/+0x38 (LE copy) are the azimuths of the first and last file column
+  (checked: `a0 = 3pi/2 - firstColumn*2pi/4000` for 7 rooms with partial arcs). Column 3000 = azimuth 0 (+x), column 2000 = +y, 1000 = -x, 0 = -y.
+* The game view is **640x416** (`g_app+0x120..0x12C` = 0,0,640,416; the bottom 64 pixels are UI), zoom `F = 1` (view object `+0x88`).
+* Per screen column `x`: `xi = (x - vw/2)/(vw/2)`, `tan(theta) = xi / (A*F)`, `A = vh*K/vw`, `K = 4/(3 sin(pi/8)) = 3.4846` (`dbl_566568`, from the init functions at
+  `.data:0x522030..` with `dbl_566578 = pi`), so `A = 2.265`, **half horizontal FOV = 23.8 degrees**. Panorama column = `heading_column + theta * 636.62`.
+  Vertical: panorama row = `200 + eta * 200 * cos(theta) / F` with `eta = (y - vh/2)/(vh/2)`.
+* Inverse (world point -> screen), as implemented by `PanoCamera::project`: `theta = heading - atan2(dy, dx)`, `depth = rho * cos(theta)`,
+  `x = vw/2 + (vw/2) A F tan(theta)`, `y = vh/2 - (vh/2) (636.62 F / 200) * dz / depth` (focal lengths 725 px horizontal, 662 px vertical).
+* Units: NOD camera position is in **feet** (z 6.07 = eye height of the 6.5 ft hero, whose model is in inches: ANM matrices include the 1.3 scale, 12 model units = 1 ft).
+* Validated: (1) ZZZ bytes on flat ground grow linearly with the predicted distance `rho = 636.62 * camZ / (row - 200)` inside a room, e.g. rooms 2600 and 3000 give
+  `Z / rho = 3.9-4.0` (~ 255/66, near = 66); (2) the hero model placed 25 ft away stands on the floor with a plausible size in rooms 2000, 2200 and 2600.
+* Not verified: heading/handedness against room scripts (needs the RGD entry points and orientations), the exact ZZZ-byte-to-distance scale per room (the NOD doubles 0x38/0x40/0x48
+  look related: `1 / (far - near)` is stored by the panorama class at `+0x18`), camera sway (`sub_41BAB0(4.0, 2.0, 0.0625)` sets a sine table), and zoom changes.
