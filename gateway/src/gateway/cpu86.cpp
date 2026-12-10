@@ -7,6 +7,7 @@
 #include "gateway/rt.h"
 
 #include <map>
+#include <set>
 #include <string>
 
 namespace GW {
@@ -183,6 +184,15 @@ TransFn transLookup(uint32_t ea, uint16_t cs) {
 		for (const TransEntry *e = kTransTable; e->fn; e++)
 			index[e->ea] = e;
 	std::map<uint32_t, const TransEntry *>::const_iterator it = index.find(ea);
+	static const char *covFile = getenv("GW_TRANSCOV");          // the translated routines that run (the ones the readable code still depends on): one line per routine when it first runs
+	if (covFile && it != index.end()) {
+		static std::set<uint32_t> seen;
+		if (seen.insert(ea).second)
+			if (FILE *f = fopen(covFile, "a")) {
+				fprintf(f, "%05X\n", (unsigned)ea);
+				fclose(f);
+			}
+	}
 	return it == index.end() ? 0 : it->second->fn;
 }
 

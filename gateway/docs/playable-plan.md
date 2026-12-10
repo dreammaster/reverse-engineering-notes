@@ -280,3 +280,6 @@ stack pointer - must be identical (`GW_REWRITELOG=1` shows that a rewrite runs).
   gfx4 and p7 identical.
 * Goal since 2026-12-10: the decoded executable must not be needed any more (build: the asm translation reads its code bytes; run time: the memory image). All translated
   routines get rewritten, the data segments come from `gw_extract` (-> legend.dat).
+* The video helpers of init_graphics (video table entries, BIOS mode, display detection through int 10h and the 6845/VGA registers, picture address and size, retrace wait, VGA
+  attribute palette) are readable C++; `GW_SELFTEST=1` runs 137 cases through both versions (registers, memory, video state, port writes). `GW_TRANSCOV=<file>` lists the translated
+  routines that actually run (what still has to be rewritten for a given walk).

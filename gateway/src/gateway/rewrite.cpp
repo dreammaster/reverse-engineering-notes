@@ -1100,6 +1100,454 @@ uint16_t displaySegment(int index) { return rw(c.ds, (uint16_t)(0x9072 + 2 * ind
 uint16_t displayField(int index) { return rw(displaySegment(index), kDisplayFieldOffsets[index]); }
 void setDisplayField(int index, uint16_t value) { ww(displaySegment(index), kDisplayFieldOffsets[index], value); }
 
+/* ------------------------------------------------------------------ the video helpers of init_graphics: video table entries, BIOS mode, display detection */
+
+enum {
+	kVideoIndexVariable = 0x18DC,       // DS: the number of the video table entry in use (0..7)
+	kBiosKindVariable = 0x18DE, kBiosExtraVariable = 0x18E0,    // what sub_2A51C(kind) did last: 1 = the graphics mode was set, 0 = text mode 3
+	kVideoTable = 0x2AFE,               // DS: eight entries
+	kVideoEntrySize = 0x3E,
+	kEntryBiosMode = 0x16,              // the BIOS mode number of an entry
+	kEntryBitsPerPixel = 0x17,          // bits per pixel (of one plane)
+	kEntryPlanes = 0x1E,
+	kSurfaceHeightField = 0x0A, kSurfaceWidthField = 0x0C,     // of a picture's record
+	kSurfacePlanesField = 0x12, kSurfaceBitsField = 0x13, kSurfaceStrideField = 0x14,
+	kErrorBadMode = -6, kErrorModeNotSet = -7, kErrorOutside = -27, kErrorNoEntry = -999
+};
+
+/** the video table entry (in the library's data segment) of a video mode number: 0 and the offset of the entry, or an error code */
+int16_t findVideoEntry(uint16_t index, uint16_t &entry) {
+	if (index > 7)
+		return kErrorBadMode;
+	entry = (uint16_t)(kVideoTable + kVideoEntrySize * index);
+	return rb(kLibraryDataSegment, entry) == (uint8_t)index ? 0 : kErrorNoEntry;
+}
+
+/** sub_2A4E6(index); retf 2: chooses the video table entry (0..7) that the other routines use; 0, or -6 */
+void setVideoIndexRoutine(uint16_t) {
+	const uint16_t index = farArg(0);
+	int16_t result = kErrorBadMode;
+	if (index <= 7) {
+		ww(kLibraryDataSegment, kVideoIndexVariable, index);
+		result = 0;
+	}
+	c.ax = (uint16_t)result;
+	returnFar(2);
+}
+
+/** sub_2A597(); plain retf: the video table entry in use, -6 when it is not a number from 0 to 7 */
+void validIndexRoutine(uint16_t) {
+	const int16_t index = (int16_t)rw(kLibraryDataSegment, kVideoIndexVariable);
+	c.ax = (uint16_t)(index >= 0 && index <= 7 ? index : kErrorBadMode);
+	returnFar(0);
+}
+
+/** sub_2A5C6(index); retf 2: dx:ax is the address of the video table entry and the carry flag is clear; when there is none ax is an error code and the carry flag is set */
+void videoEntryRoutine(uint16_t) {
+	const uint16_t index = farArg(0);
+	uint16_t entry = 0;
+	const int16_t result = findVideoEntry(index, entry);
+	if (index <= 7)
+		c.dx = kLibraryDataSegment;
+	c.ax = result == 0 ? entry : (uint16_t)result;
+	c.cf = result != 0;
+	returnFar(2);
+}
+
+/** sub_2A51C(kind); retf 2: kind 1 sets the BIOS video mode of the video table entry in use (when the BIOS is not in it yet), kind 0 text mode 3; 0 or an error */
+void setBiosModeRoutine(uint16_t) {
+	const uint16_t kind = farArg(0);
+	KeepRegs keep;
+	uint16_t entry = 0;
+	int16_t result = findVideoEntry(rw(kLibraryDataSegment, kVideoIndexVariable), entry);
+	if (result == 0) {
+		if (kind == 1) {
+			ww(kLibraryDataSegment, kBiosKindVariable, kind);
+			ww(kLibraryDataSegment, kBiosExtraVariable, 0);
+			c.ax = (uint16_t)((c.ax & 0xFF) | 0x0F00);              // int 10h function 0Fh: the current mode
+			softInt(0x10);
+			const uint8_t wanted = rb(kLibraryDataSegment, (uint16_t)(entry + kEntryBiosMode));
+			if ((uint8_t)c.ax != wanted) {
+				c.ax = wanted;
+				softInt(0x10);                                      // function 0: set the mode
+			}
+		} else if (kind == 0) {
+			ww(kLibraryDataSegment, kBiosKindVariable, 0);
+			ww(kLibraryDataSegment, kBiosExtraVariable, 0);
+			c.ax = 3;
+			softInt(0x10);
+		} else
+			result = kErrorModeNotSet;
+	}
+	c.ax = (uint16_t)result;
+	returnFar(2);
+}
+
+/** sub_2A622(): what kind of display is behind the EGA/VGA: 3 and 2 for the chipsets that tell (int 10h function 6Fh answers 5637h, or "VGA=" in the ROM), 1 a VGA with
+ *  extended registers (5 when the 6845 register 33h holds its values), 4 for "31" in the ROM, 0 otherwise */
+int16_t detectDisplayKind() {
+	c.ax = 0x6F00;
+	softInt(0x10);
+	if (c.bx == 0x5637)
+		return 3;
+	static const uint8_t kSignature[4] = {'V', 'G', 'A', '='};
+	bool signature = true;
+	for (int i = 0; i < 4; i++)
+		signature = signature && rb(0xC000, (uint16_t)(0x7D + i)) == kSignature[i];
+	if (signature)
+		return 2;
+	const uint16_t probe = 0x3CD;
+	const uint8_t saved = hwIn(probe);
+	hwOut(probe, 0xAA);
+	if (hwIn(probe) == 0xAA) {
+		hwOut(probe, 0x55);
+		if (hwIn(probe) == 0x55) {
+			hwOut(probe, saved);
+			const uint16_t crtc = 0x3D4;
+			hwOut(crtc, 0x33);
+			const uint8_t register33 = hwIn((uint16_t)(crtc + 1));
+			static const uint8_t kPatterns[2] = {0x0A, 0x05};
+			for (int i = 0; i < 2; i++) {
+				hwOut(crtc, 0x33);
+				hwOut((uint16_t)(crtc + 1), kPatterns[i]);
+				hwOut(crtc, 0x33);
+				if ((hwIn((uint16_t)(crtc + 1)) & 0x0F) != kPatterns[i])
+					return 1;
+			}
+			hwOut(crtc, 0x33);
+			hwOut((uint16_t)(crtc + 1), register33);
+			return 5;
+		}
+	}
+	return rb(0xC000, 0x40) == '3' && rb(0xC000, 0x41) == '1' ? 4 : 0;
+}
+
+void detectDisplayRoutine(uint16_t) {
+	KeepRegs keep;
+	const int16_t kind = detectDisplayKind();
+	c.ax = (uint16_t)kind;
+	returnFar(0);
+}
+
+/** the list of two displays that the hardware query fills in: adapter type and monitor type of each (0 = none) */
+struct DisplayList {
+	uint16_t segment, offset;
+	uint8_t adapter(int i) const { return rb(segment, (uint16_t)(offset + 2 * i)); }
+	uint8_t monitor(int i) const { return rb(segment, (uint16_t)(offset + 2 * i + 1)); }
+	void set(int i, uint8_t adapterType, uint8_t monitorType) const {
+		wb(segment, (uint16_t)(offset + 2 * i), adapterType);
+		wb(segment, (uint16_t)(offset + 2 * i + 1), monitorType);
+	}
+	/** sub_2A8FE: a display goes to the first free place */
+	void add(uint8_t adapterType, uint8_t monitorType) const { set(adapter(0) == 0 ? 0 : 1, adapterType, monitorType); }
+};
+
+/** sub_2A75D: the VGA BIOS (int 10h function 1Ah) names the active and the other display by a code; false when there is no such BIOS */
+bool vgaBiosDisplays(const DisplayList &list) {
+	c.ax = 0x1A00;
+	softInt(0x10);
+	if ((uint8_t)c.ax != 0x1A)
+		return false;
+	static const int8_t kTypes[13][2] = {{0, 0}, {1, 1}, {2, 2}, {-1, -1}, {3, 3}, {3, 1}, {-1, -1}, {5, 4}, {5, 5}, {-1, -1}, {4, 3}, {4, 4}, {4, 5}};
+	const uint8_t codes[2] = {(uint8_t)c.bx, (uint8_t)(c.bx >> 8)};
+	for (int i = 0; i < 2; i++)
+		if (codes[i] < 13 && kTypes[codes[i]][0] >= 0)
+			list.set(i, (uint8_t)kTypes[codes[i]][0], (uint8_t)kTypes[codes[i]][1]);
+	return true;
+}
+
+/** sub_2A842: the EGA BIOS (int 10h function 12h, subfunction 10h) knows the switches of an EGA; false when it does not answer.  `colour` is cleared for a monochrome monitor... */
+bool egaBiosDisplay(const DisplayList &list, bool &probeCga) {
+	c.bx = (uint16_t)((c.bx & 0xFF00) | 0x10);
+	c.ax = (uint16_t)((c.ax & 0xFF) | 0x1200);
+	softInt(0x10);
+	if ((uint8_t)c.bx == 0x10)
+		return false;
+	const uint8_t switches = (uint8_t)c.cx;
+	uint8_t monitor;
+	if (switches <= 1) monitor = 2;
+	else if (switches <= 3) monitor = 3;
+	else if (switches <= 5) monitor = 1;
+	else if (switches <= 7) monitor = 2;
+	else if (switches <= 9) monitor = 3;
+	else monitor = 1;
+	list.add(3, monitor);
+	if (monitor != 1)
+		probeCga = false;
+	return true;
+}
+
+/** sub_2A8A6: is there a 6845 at this port (a register that keeps what is written to it)? */
+bool has6845(uint16_t port) {
+	hwOut(port, 0x0F);
+	const uint8_t saved = hwIn((uint16_t)(port + 1));
+	hwOut((uint16_t)(port + 1), 0x66);
+	const uint8_t readBack = hwIn((uint16_t)(port + 1));
+	hwOut((uint16_t)(port + 1), saved);
+	return readBack == 0x66;
+}
+
+/** sub_2A8C3: when there are two displays, the one that shows the current BIOS mode (monochrome text mode 7 or not) comes first */
+void orderDisplays(const DisplayList &list) {
+	if (list.adapter(1) == 0)
+		return;
+	if ((int8_t)list.adapter(0) >= 4 || (int8_t)list.adapter(1) >= 4)
+		return;
+	c.ax = (uint16_t)((c.ax & 0xFF) | 0x0F00);
+	softInt(0x10);
+	const bool monochromeMode = ((uint8_t)c.ax & 7) == 7;
+	if (monochromeMode ? list.monitor(0) == 1 : list.monitor(0) != 1)
+		return;
+	const uint16_t first = rw(list.segment, list.offset);
+	ww(list.segment, list.offset, rw(list.segment, (uint16_t)(list.offset + 2)));
+	ww(list.segment, (uint16_t)(list.offset + 2), first);
+}
+
+/** sub_2A6F8(far pointer to the list); retf 4: finds the displays of the machine (adapter type, monitor type; two of them at most) through the BIOS and the 6845's registers */
+void hardwareQueryRoutine(uint16_t) {
+	const DisplayList list = {farArg(1), farArg(0)};
+	KeepRegs keep;
+	ww(list.segment, list.offset, 0);
+	ww(list.segment, (uint16_t)(list.offset + 2), 0);
+	bool probeEga = true, probeCga = true;
+	if (vgaBiosDisplays(list)) {
+		probeEga = probeCga = false;
+		for (int i = 0; i < 2; i++)
+			if (list.adapter(i) == 1) {                // (a monochrome adapter next to the VGA is not listed)
+				ww(list.segment, (uint16_t)(list.offset + 2 * i), 0);
+				break;
+			}
+	}
+	if (probeEga)
+		egaBiosDisplay(list, probeCga);
+	if (probeCga && has6845(0x3D4))
+		list.add(2, 2);
+	orderDisplays(list);
+	c.ax = 0;
+	returnFar(4);
+}
+
+/** sub_2A933(?, x, y, record far pointer); retf 10: the address of the pixel (x, y) in the memory block of a picture (dx:ax), or an error code (dx 0): -28 for a bad record, -27 outside */
+void surfacePixelAddressRoutine(uint16_t) {
+	const uint16_t x = farArg(1), y = farArg(2);
+	const FarPtr record = farPointerArg(3);
+	KeepRegs keep;
+	const uint16_t seg = record.segment, off = record.offset;
+	int16_t error = 0;
+	uint16_t address = 0, addressSegment = 0;
+	if (rw(seg, off) != kSurfaceRecordSignature)
+		error = kErrorBadRecord;
+	else if (y > rw(seg, (uint16_t)(off + kSurfaceHeightField)) || x > rw(seg, (uint16_t)(off + kSurfaceWidthField)))
+		error = kErrorOutside;
+	else {
+		const uint16_t rowPart = (uint16_t)((uint16_t)(rb(seg, (uint16_t)(off + kSurfaceBitsField)) * y) >> 3);
+		const uint16_t columnSize = (uint16_t)(rb(seg, (uint16_t)(off + kSurfacePlanesField)) * rw(seg, (uint16_t)(off + kSurfaceStrideField)));
+		const uint32_t sum = (uint32_t)columnSize * x + rowPart;
+		const uint32_t withOffset = (sum & 15) + rw(seg, (uint16_t)(off + kSurfaceRecordBlock));
+		address = (uint16_t)withOffset;
+		addressSegment = (uint16_t)((sum >> 4) + (withOffset >> 16) + rw(seg, (uint16_t)(off + kSurfaceRecordBlock + 2)));
+	}
+	c.ax = error != 0 ? (uint16_t)error : address;
+	c.dx = error != 0 ? 0 : addressSegment;
+	returnFar(10);
+}
+
+/** sub_2A9C7(width?, height?, mode index); retf 6: the size in bytes of a picture (dx:ax): the rows of height * bits per pixel bits rounded up to an even number of bytes, times the planes
+ *  and the width; -999 (dx 0xFFFF) for a mode without a video table entry */
+void surfaceSizeRoutine(uint16_t) {
+	const uint16_t width = farArg(0), height = farArg(1), index = farArg(2);
+	KeepRegs keep;
+	uint16_t entry = 0;
+	if (findVideoEntry(index, entry) != 0) {
+		c.ax = (uint16_t)kErrorNoEntry;
+		c.dx = 0xFFFF;
+	} else {
+		const uint32_t bits = (uint32_t)rb(kLibraryDataSegment, (uint16_t)(entry + kEntryBitsPerPixel)) * height;
+		uint16_t bytes = (uint16_t)(bits / 8);
+		if (bits % 8 != 0)
+			bytes++;
+		if (bytes & 1)
+			bytes++;
+		const uint16_t plane = (uint16_t)(bytes * rb(kLibraryDataSegment, (uint16_t)(entry + kEntryPlanes)));
+		const uint32_t size = (uint32_t)plane * width;
+		c.ax = (uint16_t)size;
+		c.dx = (uint16_t)(size >> 16);
+	}
+	returnFar(6);
+}
+
+/** waits for the start of the next vertical retrace: first until the display is out of the retrace, then until the next one begins (bit 3 of the status port) */
+void waitForRetraceStart() {
+	const uint16_t port = rw(c.ds, kStatusPortVariable);
+	uint8_t status;
+	do
+		status = hwIn(port);
+	while (status & 8);
+	do
+		status = hwIn(rw(c.ds, kStatusPortVariable));
+	while (!(status & 8));
+	c.ax = (uint16_t)((c.ax & 0xFF00) | status);
+	c.dx = port;
+}
+
+void waitForRetraceRoutine(uint16_t) {
+	waitForRetraceStart();
+	returnFar(0);
+}
+
+/** sub_2297C(): on a VGA in a graphics mode other than 3 the attribute controller's palette registers are set to the identity (register n shows colour n) during a retrace and the
+ *  video is turned on again */
+void resetAttributePaletteRoutine(uint16_t) {
+	const uint16_t mode = rw(c.ds, kVideoModeVariable);
+	if (rw(c.ds, kAdapterTypeVariable) == 5 && mode != 0 && mode != 3) {
+		waitForRetraceStart();
+		hwIn(rw(c.ds, kStatusPortVariable));                // (reading the status port makes the controller expect an index)
+		for (int i = 0; i < 16; i++) {
+			hwOut(0x3C0, (uint8_t)i);
+			hwOut(0x3C0, (uint8_t)i);
+		}
+		hwOut(0x3C0, 0x20);
+		c.ax = 0x20;
+		c.dx = 0x3C0;
+	}
+	returnFar(0);
+}
+
+/** GW_SELFTEST=1: at the first call of init_graphics, both versions of these routines run on the same inputs (the mode numbers around the valid ones, random pictures, the
+ *  detection with the BIOS of the emulation); the registers, all memory, the video state and the port writes must be the same. */
+void selfTestVideoHelpers() {
+	static bool done = false;
+	if (done)
+		return;
+	done = true;
+	struct Case {
+		uint32_t ea;
+		uint16_t args[6];
+		int count;
+		uint16_t bx;                      // 0: as it is
+		std::vector<std::pair<uint32_t, uint8_t> > pokes;
+	};
+	std::vector<Case> cases;
+	uint32_t seed = 7;
+	struct Rng {
+		uint32_t &s;
+		unsigned next(unsigned n) { s = s * 1103515245u + 12345u; return (s >> 16) % n; }
+	} rng = {seed};
+	const uint32_t base = lin(kLibraryDataSegment, 0);
+	const uint32_t scratch = 0xE0000;
+	struct Add {
+		std::vector<Case> &cases;
+		void operator()(uint32_t ea, int count, uint16_t a0, uint16_t a1, uint16_t a2, uint16_t a3 = 0, uint16_t a4 = 0, uint16_t bx = 0) {
+			Case k;
+			k.ea = ea;
+			k.args[0] = a0; k.args[1] = a1; k.args[2] = a2; k.args[3] = a3; k.args[4] = a4; k.args[5] = 0;
+			k.count = count;
+			k.bx = bx;
+			cases.push_back(k);
+		}
+	} add = {cases};
+	const uint16_t modes[] = {0xFFFF, 0, 1, 2, 3, 4, 5, 6, 7, 8, 0x100};
+	for (size_t i = 0; i < sizeof modes / sizeof modes[0]; i++) {
+		const uint16_t m = modes[i];
+		add(0x2A4E6, 1, m, 0, 0);
+		add(0x2A5C6, 1, m, 0, 0);
+		add(0x2A9C7, 3, (uint16_t)(1 + rng.next(700)), (uint16_t)(1 + rng.next(400)), m);
+		add(0x2A9C7, 3, (uint16_t)(1 + rng.next(700)), (uint16_t)(1 + rng.next(400)), m);
+		for (int kind = 0; kind < 3; kind++) {
+			add(0x2A51C, 1, (uint16_t)kind, 0, 0);
+			cases.back().pokes.push_back(std::make_pair(base + kVideoIndexVariable, (uint8_t)m));
+			cases.back().pokes.push_back(std::make_pair(base + kVideoIndexVariable + 1, (uint8_t)(m >> 8)));
+		}
+		add(0x2A597, 0, 0, 0, 0);
+		cases.back().pokes.push_back(std::make_pair(base + kVideoIndexVariable, (uint8_t)m));
+		cases.back().pokes.push_back(std::make_pair(base + kVideoIndexVariable + 1, (uint8_t)(m >> 8)));
+	}
+	for (int i = 0; i < 40; i++) {                       // pictures: a record of random sizes at E000:0000
+		add(0x2A933, 5, 0, (uint16_t)rng.next(700), (uint16_t)rng.next(500), 0, 0xE000);
+		Case &k = cases.back();
+		const uint16_t fields[][2] = {{0, (uint16_t)(i % 5 == 0 ? 0xCA01 : 0xCA00)}, {0x0A, (uint16_t)(300 + rng.next(200))}, {0x0C, (uint16_t)(500 + rng.next(300))},
+			{0x12, (uint16_t)(1 + rng.next(4))}, {0x13, (uint16_t)(1 + rng.next(8))}, {0x14, (uint16_t)(1 + rng.next(100))}, {0x18, (uint16_t)rng.next(65536)}, {0x1A, (uint16_t)rng.next(65536)}};
+		for (int f = 0; f < 8; f++) {
+			k.pokes.push_back(std::make_pair(scratch + fields[f][0], (uint8_t)fields[f][1]));
+			k.pokes.push_back(std::make_pair(scratch + fields[f][0] + 1, (uint8_t)(fields[f][1] >> 8)));
+		}
+	}
+	for (int i = 0; i < 3; i++) {
+		add(0x2A622, 0, 0, 0, 0, 0, 0, i == 0 ? 0x5637 : 0);
+		if (i == 2) {
+			static const char sig[] = "VGA=";
+			for (int j = 0; j < 4; j++)
+				cases.back().pokes.push_back(std::make_pair((uint32_t)(0xC0000 + 0x7D + j), (uint8_t)sig[j]));
+		}
+	}
+	add(0x2A6F8, 2, 0x0100, 0xE000, 0);
+	add(0x22954, 0, 0, 0, 0);
+	cases.back().pokes.push_back(std::make_pair(base + kStatusPortVariable, (uint8_t)0xDA));          // (init_graphics has not set the port yet)
+	cases.back().pokes.push_back(std::make_pair(base + kStatusPortVariable + 1, (uint8_t)3));
+	for (int i = 0; i < 4; i++) {
+		add(0x2297C, 0, 0, 0, 0);
+		cases.back().pokes.push_back(std::make_pair(base + kStatusPortVariable, (uint8_t)0xDA));
+		cases.back().pokes.push_back(std::make_pair(base + kStatusPortVariable + 1, (uint8_t)3));
+		cases.back().pokes.push_back(std::make_pair(base + kAdapterTypeVariable, (uint8_t)(i == 3 ? 4 : 5)));
+		cases.back().pokes.push_back(std::make_pair(base + kVideoModeVariable, (uint8_t)(i == 0 ? 0 : i == 1 ? 3 : 2)));
+	}
+	std::vector<uint8_t> memory(g_mem, g_mem + 0x100000);
+	const size_t videoSize = hwVideoSize();
+	std::vector<uint8_t> video(videoSize);
+	hwVideoSave(&video[0]);
+	const bool hashing = g_hashOn;
+	int failures = 0;
+	for (size_t t = 0; t < cases.size() && failures < 10; t++) {
+		const Case &k = cases[t];
+		static const bool detail = getenv("GW_SELFTEST_DETAIL") != 0;
+		if (detail)
+			fprintf(stderr, "[selftest] video helper case %d: %05X%c", (int)t, (unsigned)k.ea, 10);
+		uint32_t result[2];
+		bool carry[2];
+		uint64_t ports[2];
+		std::vector<uint8_t> after[2], videoAfter[2];
+		for (int run = 0; run < 2; run++) {
+			std::copy(memory.begin(), memory.end(), g_mem);
+			hwVideoRestore(&video[0]);
+			for (size_t p = 0; p < k.pokes.size(); p++)
+				g_mem[k.pokes[p].first] = k.pokes[p].second;
+			Cpu savedCpu = c;
+			if (k.bx)
+				c.bx = k.bx;
+			c.cf = false;
+			g_hashOn = true;
+			g_hashVal = 1;
+			g_rewriteSuspended = run == 0;
+			result[run] = callWithWords(k.ea, k.args, k.count);
+			g_rewriteSuspended = false;
+			carry[run] = c.cf;
+			ports[run] = g_hashVal ^ hwVideoHash();
+			c = savedCpu;
+			after[run].assign(g_mem, g_mem + 0x100000);
+			std::fill(after[run].begin() + lin(c.ss, 0), after[run].begin() + lin(c.ss, c.sp), 0);          // (the dead part of the stack)
+			videoAfter[run].resize(videoSize);
+			hwVideoSave(&videoAfter[run][0]);
+		}
+		const bool wantsDx = k.ea == 0x2A5C6 || k.ea == 0x2A933 || k.ea == 0x2A9C7;
+		const bool wantsCarry = k.ea == 0x2A5C6;
+		const bool same = (uint16_t)result[0] == (uint16_t)result[1] && (!wantsDx || (result[0] >> 16) == (result[1] >> 16)) && (!wantsCarry || carry[0] == carry[1]) &&
+			ports[0] == ports[1] && after[0] == after[1] && videoAfter[0] == videoAfter[1];
+		if (!same) {
+			size_t first = 0;
+			while (first < after[0].size() && after[0][first] == after[1][first])
+				first++;
+			fprintf(stderr, "[selftest] video helper %05X differs (case %d, args %04X %04X %04X): result %08X/%08X, carry %d/%d, ports %s, memory %s (first at %05X), video %s%c", (unsigned)k.ea, (int)t,
+				k.args[0], k.args[1], k.args[2], (unsigned)result[0], (unsigned)result[1], carry[0], carry[1], ports[0] != ports[1] ? "differ" : "same", after[0] != after[1] ? "differs" : "same",
+				(unsigned)first, videoAfter[0] != videoAfter[1] ? "differs" : "same", 10);
+			failures++;
+		}
+	}
+	std::copy(memory.begin(), memory.end(), g_mem);
+	hwVideoRestore(&video[0]);
+	g_hashOn = hashing;
+	fprintf(stderr, "[selftest] video helpers: %d cases, %d differences%c", (int)cases.size(), failures, 10);
+}
+
 /** the part of init_graphics after the hardware has been looked at; false when the mode cannot be shown */
 bool initGraphicsDisplay(int16_t mode) {
 	const uint16_t entrySp = c.sp;
@@ -1210,8 +1658,10 @@ void selfTestInitGraphics() {
 /** init_graphics(mode) (0x2262E): 1 when the mode could be set up; retf (the caller removes the argument) */
 void initGraphicsRoutine(uint16_t) {
 	static const bool selfTest = getenv("GW_SELFTEST") != 0;
-	if (selfTest)
+	if (selfTest) {
+		selfTestVideoHelpers();
 		selfTestInitGraphics();
+	}
 	const int16_t mode = (int16_t)farArg(0);
 	const uint16_t savedSi = c.si;
 	ww(c.ds, kVideoModeVariable, 0xFFFF);
@@ -1718,6 +2168,16 @@ const RewriteEntry kRewriteTable[] = {
     {0x1D492, opl2SetOperatorVolumeRoutine, kLogSp, 0, "Opl2_setOperatorVolume"},
     {0x2BCA5, imageAllocateSurfaceRoutine, kLogAx | kLogSp, 0, "Image_allocateSurface"},
     {0x2BD18, memoryReleaseRoutine, kLogAx | kLogSp, 0, "Memory_Release"},
+    {0x2A4E6, setVideoIndexRoutine, kLogAx | kLogSp, 0, "sub_2A4E6"},
+    {0x2A51C, setBiosModeRoutine, kLogAx | kLogSp, 0, "sub_2A51C"},
+    {0x2A597, validIndexRoutine, kLogAx | kLogSp, 0, "sub_2A597"},
+    {0x2A5C6, videoEntryRoutine, kLogAx | kLogDx | kLogSp, 0, "sub_2A5C6"},
+    {0x2A622, detectDisplayRoutine, kLogAx | kLogSp, 0, "sub_2A622"},
+    {0x2A6F8, hardwareQueryRoutine, kLogAx | kLogSp, 0, "sub_2A6F8"},
+    {0x2A933, surfacePixelAddressRoutine, kLogAx | kLogDx | kLogSp, 0, "sub_2A933"},
+    {0x2A9C7, surfaceSizeRoutine, kLogAx | kLogDx | kLogSp, 0, "sub_2A9C7"},
+    {0x22954, waitForRetraceRoutine, kLogSp, 0, "sub_22954"},
+    {0x2297C, resetAttributePaletteRoutine, kLogSp, 0, "sub_2297C"},
     {0x2262E, initGraphicsRoutine, kLogAx | kLogSp, 0, "init_graphics"},
     {0x170F6, menuRefreshRoutine, kLogAx | kLogSp, 0, "sub_170F6"},
     {0x1AD54, strcatRoutine, kLogAx | kLogDx | kLogSp, 0, "_strcat"},
