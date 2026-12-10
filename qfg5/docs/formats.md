@@ -200,3 +200,33 @@ Each room is a 360 degree pre-rendered cylinder. IMG: 0x40 byte header (first 16
 image is stored **transposed** (row = one column of the panorama). Colours come from the NOD palette: `NOD+0xA8`, 256 x RGBA8 -> RGB555
 (`sub_49C550`). NOD starts with `QFG5` and big-endian fields; doubles at `+0x98/+0xA0` (angle range) are read by the panorama class.
 All 4000 rows of room 2000 decode with no leftover bytes.
+
+## NOD header layout (type 4) – **partly verified** (`sub_49C550`, panorama class ctor; all 155 parse)
+
+1192 bytes: `'QFG5'`, big-endian `u32 size` (0x4A8, or 0xA8 in some), then a 0x50 byte block `B` (offsets 0x08..0x57) stored **big-endian**
+and, byte-swapped to little endian, copied at `0x58..0xA7` (the engine reads the LE copy; a port should read the LE copy). Palette at `0xA8`.
+Fields of the LE copy (offsets relative to 0x58):
+
+| Off | Type | Meaning |
+|---|---|---|
+| 0x00 | u32 | room-set number (resource id / 10, e.g. 200 for 2000-2002) |
+| 0x04 | u32 | node index inside the set; resource id = `set*10 + index` (`sub_49C550`: `[0x5C] + [0x58]*10`) |
+| 0x08, 0x0C | u32 | flags (0..9, 0/2/3 / 0..1): unknown |
+| 0x18 | u32 | 1 in most NODs (maybe "has depth map"); 0x14 is 1 for few |
+| 0x20, 0x28, 0x30 | f64 | camera position x, y, z in world units (e.g. 2000: -25.33, 12.83, 6.07) |
+| 0x38 | f64 | 200/160/225/...: unknown depth parameter |
+| 0x40 | f64 | 66 for most (22..500): near depth |
+| 0x48 | f64 | 100..1000: far depth (the panorama class stores `1/(far-near)`, `[esi+0x18]`) |
+
+`NOD+0x60` (LE copy `0x08` ... ) is also used as a loop count for per-node `QGGraphic` overlays in `sub_49C550` (not decoded).
+
+IMG header (0x40 bytes): BE `u32 width=400, columns, firstColumn, circumference(4000)`, BE doubles at `0x10/0x18` (start/end angle, e.g. 3pi/2 and
+-pi/2), then the LE copy (`width@0x20`, `columns@0x24`, ...). A room with fewer than 4000 columns covers only an arc of the
+4000-column cylinder (2001: 1435 columns starting at column 3816).
+
+## ZZZ depth maps (type 8) – **verified** (`tools/zzz.py`, sub_432F20)
+
+One byte of depth per panorama pixel (bright = far; sky = 255-ish). Stream = `s8 n` (`n>0` run of `n` copies of the next byte, `n<0` `-n`
+literals, `0` end) decoding to exactly `400 * columns` bytes (checked for 2000, 2001, 2002, 2100, 2400, 4200); element `k` belongs to
+panorama pixel `x = k % columns`, `y = k / columns`. The engine writes each byte duplicated into a 16-bit surface (`v * 0x0101`), which it
+then compares per pixel to the depth of 3-D objects to hide them behind scenery.
