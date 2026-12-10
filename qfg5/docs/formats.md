@@ -51,8 +51,8 @@ Records cover 99.7% of each file's bytes (the rest is the index).
 
 | Archive | Type | Count | Leading bytes | Notes |
 |---------|------|------:|---------------|-------|
-| HDNW | 12 | 1365 | `TRIM`(1159) / `VOX8`(206) as LE dwords | wide-screen graphics? |
-| HDNW | 13 | 258 | same | |
+| HDNW | 12 | 1365 | `TRIM`(1159) / `VOX8`(206) as LE dwords | ANM animations, see "MDL / ANM" below |
+| HDNW | 13 | 258 | `TRIM` (245) / `VOX8` (13) | MDL 3-D models, see below |
 | HDNW | 14 | 5 | small ints | |
 | CDN  | 1  | 155 | small ints | per-room data (155 rooms/scenes) |
 | CDN  | 2  | 996 | small ints (0â€“3) | |
@@ -244,3 +244,47 @@ Findings from the sweep:
   `w` runs of `h` pixels instead of `h` runs of `w` (same convention as IMG). Header `w`/`h` stay the visible size. The sub-frame table of such
   a sprite may start inside the previous sub-frame's stream (sub 0 = all transparent mask columns).
 * Frames can be empty (`w == 0`, no sub-frames).
+
+## MDL models (type 13, HDNW) – **verified** (`tools/mdl.py`; 242 `TRIM` models, 1837 parts, every part tiles exactly)
+
+A model is a set of rigid **parts** (hero: 23 = feet, boots, legs, face variants, hands, sleeves, torso, pelvis...) with one shared
+palette and textures attached to the first/root part. All little endian.
+
+```
+u32 'TRIM' (bytes "MIRT")   u32 hdrSize   u32 modelId   char name[16]
+u32 numParts@0x1C   u32 @0x20 (1/2)   u32 @0x24 (id*100)   u32 @0x28
+palette: 256 x 4 bytes at 0x2C  (byte 0 pad, bytes 1..3 = R,G,B)       // hero atlas renders correctly
+u32 partOffset[numParts]  ending exactly at hdrSize
+
+part (offsets relative to the part start):
+  0x00 char name[24]
+  0x18 f32 bboxMin[3]; f32 bboxSize[3]; f32 halfSize diag matrix[9]; f32 bboxCenter[3]      (no transform: parts are in one rest-pose space,
+       a part's real placement comes from the ANM)
+  0x60 u32 nVerts, nUVs, nFaces, offVerts, offUVs, offFaces, offNormals       (offVerts is 0x7C)
+  offVerts    nVerts * f32[3]
+  offUVs      nUVs   * f32[2]
+  offFaces    nFaces * { u32 v[3]; u32 uv[3]; u32 material; f32 normal[3] }   (40 bytes, uv indexes are per face corner)
+  offNormals  nVerts * i32[4]    per-vertex normal * 64 (fixed point) + pad
+  then, in the root part only, a texture block:
+     u32 K = 4 * numTextures;  numTextures-1 u32 offsets (from the block start) of textures 2..n
+     per texture: f32 width, f32 height, u32 log2w, log2h, wmask, hmask (24 bytes) + width*height palette indexes
+```
+Older parts (`offVerts == 0x78`, 4 models in 652 "TWO_ARMS") have a 6-entry table and no normals section. Textures seen: 512x256 (hero atlas), 256x256,
+128x512, 48x48 (non power of two: use the float size), up to 4 per part.
+Models are static meshes in a common rest pose; faces are small triangles (hero 2293 faces, with 3 alternate `face2`/`uppertorso`/`pelvis`
+parts that are probably expression / level-of-detail variants: only one of each name is drawn).
+Not yet decoded: the `VOX8` models stored in type 13 (13 of them, header 0x4xx, e.g. ROACH), 3 `TRIM` models with a different header (660-662), the
+meaning of header fields at 0x20-0x28 and of `material`.
+
+## ANM animations (type 12, HDNW) – **verified** (`tools/anm.py`; all 1365 resources, size = 0x24 + parts*frames*56)
+
+```
+u32 magic ('TRIM' 1159 files or 'VOX8' 206 files, same layout)   u32 hdrSize = 0x24   char name[16] ("THROW01", "DIE02", "BLOCK03")
+u32 numParts@0x18   u32 numFrames@0x1C   u32 @0x20 (0x42 in all samples)
+numFrames * numParts * record(56 bytes), frame major, record k drives model part k:
+   u32 flags (1)   u32 aux (0)   f32 translation[3]   f32 matrix[9] (row major, includes the model scale 1.3)
+   worldPoint = matrix * vertex + translation
+```
+Validated by applying `ANM 1000` frame 0 (`THROW01`, 24 frames) to model 10 (hero): the foot ends at z ~ 3 and the figure stands upright
+(`tools/mdl_view.py` renders textures and wireframes). Resource ids: `1000+` are hero animations (23 parts), the ANM part count must match
+the model's. Frame timing, looping and blending are engine side (not yet analysed); `x` at 0x20 may be a frame rate or duration.
