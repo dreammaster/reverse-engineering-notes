@@ -351,3 +351,7 @@ Positions are world points in feet (the same coordinate system as the NOD camera
 distance is tightest (IQR 8 %) for `azimuth = pi - atan2(dy, dx)`, i.e. column = `(atan2(dy,dx) + pi/2) * 636.62`: x-mirrored relative to the first guess, which `PanoCamera` now uses.
 The same sweep for other room sets is less sharp (set/panorama pairing: a set holds several panoramas with different cameras - use the panorama's own NOD camera and that NOD's index).
 `tools/rgd_overlay.py set pano out.png` draws the entry points onto a panorama.
+
+`meshview CDN.SPK panoId out.png [maxFeet]` draws the walk mesh of a room over the full panorama strip (fill = material, white outline, red = edge without neighbour, yellow crosses = entry points).
+For room 2000 the regions hug the plaza floor, the bridge and the stair flights (purple = material `f`, green = `a`), confirming the camera model, the (x, y, floorZ) interpretation and the polygon decode
+together; the streaks above the horizon are regions on elevated floors (stairs, balconies, rooftops) seen from the low camera.

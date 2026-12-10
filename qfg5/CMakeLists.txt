@@ -17,3 +17,6 @@ target_link_libraries(modelcheck qfg5core)
 
 add_executable(rgddump src/tools/rgddump.cpp)
 target_link_libraries(rgddump qfg5core)
+
+add_executable(meshview src/tools/meshview.cpp)
+target_link_libraries(meshview qfg5core)
