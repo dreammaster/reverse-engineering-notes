@@ -56,6 +56,14 @@ static int actorOfMember(const World &world, int member) {
 	return member >= 100 ? member - 100 : world.actors.partyRoster[member];
 }
 
+bool isContainerType(int type) { // sub_2F712: the nine types of ds:1C00
+	static const int HOLDERS[9] = {0x62, 0x63, 0x39, 0xBA, 0xBC, 0xBF, 0xC0, 0x153, 0x3E};
+	for (int h : HOLDERS)
+		if (type == h)
+			return true;
+	return false;
+}
+
 bool isPackContainer(const World &world, int idx) {
 	// sub_1595D: the click on a thing of the pack opens it if sub_2F712 (the nine types of ds:1C00) knows it, but not the 0x39, which is readied or used like anything else
 	static const int HOLDERS[9] = {0x62, 0x63, 0x39, 0xBA, 0xBC, 0xBF, 0xC0, 0x153, 0x3E};

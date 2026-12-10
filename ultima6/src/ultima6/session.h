@@ -479,6 +479,7 @@ private:
 	void moveItemStart(int idx);
 	void moveWhere(int count);
 	void moveGive(int target);
+	void moveInto(int dest);
 	bool moveBlocked(int idx, int x, int y, int dir);
 	bool memberNear(int actor) const;
 	bool _moveTarget = false; // "To " waits for the party member to receive the object chosen in the pack

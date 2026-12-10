@@ -2073,8 +2073,7 @@ void Game::digAt(int key) {
 }
 
 // The Move command (sub_3151B), first half: the top thing on the chosen square (a person counts); within one square of the party, else "Out of range!"; "To " asks where to.
-// APPROX(54): the cursor feedback of the original (sub_146A9, sub_263D4) is left out, and the inventory half (sub_3151B from loc_318D9) hands things only to party members: putting
-// things into and out of the containers of a pack (the pack view does not show them) is not done
+// APPROX(54): the cursor feedback of the original (sub_146A9, sub_263D4) is left out, and the inventory half (sub_3151B from loc_318D9) hands things to party members (`moveGive`) and into and out of containers (`moveInto`)
 void Game::moveSelect(int tx, int ty) {
 	std::vector<int> here;
 	_world.objectsAt(tx, ty, z, here);
@@ -2363,6 +2362,68 @@ void Game::moveGive(int target) {
 		o.parent = receiver;
 	}
 	_world.spendMoves(member, 5);
+	prompt();
+}
+
+// cmd_move 31C24-31EF2, the inventory half once the place is chosen: into a container of the pack (or, with the open one, out of it); the things that are refused and the words are the original's.
+// The place is chosen with the arrow keys and Enter (own: the original's cursor), '0' being the container that is open.
+void Game::moveInto(int dest) {
+	int idx = _dropItem, count = _dropCount;
+	_dropItem = -1;
+	_moveTarget = false;
+	if (dest < 0 || idx < 0 || !(_world.objects[dest].status & 0x18)) {
+		message("nobody.\n");
+		prompt();
+		return;
+	}
+	auto holderOf = [&](int i) { // outermost_holder: up through the containers to the person
+		while (_world.objects[i].location() == ObjRecord::IN_CONTAINER && _world.objects[i].parent >= 0)
+			i = _world.objects[i].parent;
+		return _world.objects[i].parent;
+	};
+	World::Obj &d = _world.objects[dest];
+	World::Obj &o = _world.objects[idx];
+	if (!isContainerType(d.type)) {
+		message("\n\nnot a container\n");
+	} else if (holderOf(dest) != holderOf(idx)) {
+		message("\n\nCan't move to another person's bag.\n");
+	} else if (o.location() == ObjRecord::READIED) {
+		message("\n\nYou have to unready it first.\n");
+	} else if (dest == idx) {
+		message("\n\nHow can a container go into itself!\n");
+	} else if (d.type == 0x39 && o.type != 0x3A) {
+		message("\n\nOnly spells can go into the spellbook.\n");
+	} else if (d.type == 0x3E && o.type != 0x49) {
+		message("\n\nOnly moonstones can go into the vortex cube.\n");
+	} else {
+		bool out = o.location() == ObjRecord::IN_CONTAINER && o.parent == dest;
+		if (out && d.type == 0x39 && o.type == 0x3A) {
+			message("\n\nSpells are not suppose to be taken out from the Spellbook.\n");
+			prompt();
+			return;
+		}
+		message(out ? "out of " : "into ");
+		_world.spendMoves(actingActor(), 5);
+		int recipient = dest; // where it goes: the container, or (out of it) what holds the container
+		if (out && d.location() != ObjRecord::IN_CONTAINER) {
+			int actor = d.parent, type = o.type, quality = o.quality, have = _world.quantityOf(o);
+			if (_world.isStackable(type)) {
+				_world.addToInventory(actor, type, quality, count);
+				if (count >= have)
+					_world.deleteObject(idx);
+				else
+					_world.setQuantity(o, have - count);
+			} else {
+				o.status = (uint8_t)((o.status & ~ObjRecord::LOCATION_MASK) | ObjRecord::IN_INVENTORY);
+				o.parent = actor;
+			}
+		} else {
+			if (out)
+				recipient = d.parent;
+			dropPlace(idx, count, 0, 0, recipient, false);
+		}
+		message(Describe::object(_world, d) + "\n");
+	}
 	prompt();
 }
 

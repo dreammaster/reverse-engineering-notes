@@ -444,12 +444,24 @@ bool Game::inventoryKey(int key) {
 		prompt();
 		return true;
 	}
-	if (_moveTarget) { // "To ": a party member by number, anything else is nobody
-		if (key >= '1' && key <= '8')
+	if (_moveTarget) { // "To ": a party member by number, a container of the pack chosen with the arrow keys and Enter (cmd_move 31C24: the cursor's click on it), '0' the one that is open (the click on its picture: out of it), anything else is nobody
+		bool arrow = key == KEY_LEFT || key == KEY_RIGHT || key == KEY_UP || key == KEY_DOWN;
+		if (key >= '1' && key <= '8') {
 			moveGive(key - '1');
-		else
+			return true;
+		}
+		if (key == KEY_ENTER && _world.game == GameId::Ultima6) {
+			moveInto(_selected < count ? _items[_selected] : -1);
+			return true;
+		}
+		if (key == '0' && _holder >= 0 && _world.game == GameId::Ultima6) {
+			moveInto(_holder);
+			return true;
+		}
+		if (!arrow) {
 			moveGive(-1);
-		return true;
+			return true;
+		}
 	}
 	switch (key) {
 	case KEY_LEFT:

@@ -189,6 +189,46 @@ int main() {
 		g.handleKey(KEY_ESC);
 		CHECK(text(g).find("Ready-") == std::string::npos, "and the next Escape leaves the inventory");
 	}
+	// cmd_move 31C24: a thing of the pack moved into a container of the pack ("into "), and with the container open out of it again ("out of ", '0' being the open container); a thing that is no container is refused
+	{
+		std::vector<int> mine;
+		w.inventory(1, mine, true);
+		for (int i : mine)
+			w.deleteObject(i);
+		int bag = w.addToInventory(1, 0x63, 0, 1);
+		int rope = w.addToInventory(1, 0x5A, 0, 1);
+		static Framebuffer fb;
+		g.handleKey(KEY_ESC);
+		g.handleKey('i');
+		g.render(fb);
+		const std::vector<int> &items = g.packItemsForTest();
+		CHECK(items.size() == 2, "a bag and a torch");
+		int at = items.size() == 2 && items[1] == rope ? 1 : 0; // the torch is the one to move
+		for (int n = 0; n < at; ++n)
+			g.handleKey(KEY_RIGHT);
+		g.log.clear();
+		g.handleKey('m');
+		g.handleKey(KEY_ENTER); // the torch itself: not a container
+		CHECK(text(g).find("not a container") != std::string::npos && w.objects[rope].location() == ObjRecord::IN_INVENTORY, "a torch is no container");
+		g.log.clear();
+		g.handleKey('m');
+		g.handleKey(KEY_LEFT);
+		g.render(fb);
+		g.handleKey(KEY_ENTER);
+		CHECK(text(g).find("into") != std::string::npos && w.objects[rope].location() == ObjRecord::IN_CONTAINER && w.objects[rope].parent == bag, "the torch goes into the bag");
+		g.handleKey(KEY_ENTER); // the bag opens
+		g.render(fb);
+		CHECK(g.holderForTest() == bag && g.packItemsForTest().size() == 1, "the bag shows the torch");
+		g.log.clear();
+		g.handleKey('m');
+		g.handleKey('0');
+		std::vector<int> back;
+		w.inventory(1, back, false);
+		int torches = 0;
+		for (int i : back)
+			torches += w.objects[i].type == 0x5A && w.objects[i].location() == ObjRecord::IN_INVENTORY;
+		CHECK(text(g).find("out of") != std::string::npos && torches == 1, "and out of it again (a stack joins the pack as a new thing)");
+	}
 	if (failures == 0)
 		std::printf("ok\n");
 	return failures ? 1 : 0;

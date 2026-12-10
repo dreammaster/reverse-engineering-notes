@@ -38,6 +38,9 @@ void inventoryItems(const World &world, int member, std::vector<int> &items, int
 /** sub_1595D / sub_2F712: a thing of the pack that a click opens to show what it holds (Ultima VI). */
 bool isPackContainer(const World &world, int idx);
 
+/** sub_2F712: the nine types of things that hold things (0x62, 0x63, 0x39, 0xBA, 0xBC, 0xBF, 0xC0, 0x153, 0x3E). */
+bool isContainerType(int type);
+
 /** sub_1DF06: a weight in tenths of a stone as the whole stones the inventory shows (rounded at half a stone, but anything under one stone counts as one). */
 int weightInStones(int tenths);
 
