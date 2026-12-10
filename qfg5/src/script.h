@@ -11,6 +11,7 @@
 
 #include <stdint.h>
 #include <vector>
+#include <deque>
 #include <functional>
 
 enum {
@@ -92,7 +93,7 @@ private:
 	ScriptHost *_host;
 	Callback _cb;
 	std::function<void(Script &)> _onComplete;
-	std::vector<ScriptAtom> _atoms;
+	std::deque<ScriptAtom> _atoms;   /* deque: atom pointers stay valid when atoms are added while the script runs */
 	bool _elapsedDone;
 	bool _cancelled = false;
 };

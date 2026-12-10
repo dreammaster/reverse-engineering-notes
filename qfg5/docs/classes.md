@@ -166,3 +166,15 @@ Derived from `QGScript_AddAtom` (0x4B77D0), `QGScript_Update` (0x4B73C0), `QGScr
   object creation) to `ScriptHost::execute`, which returns done or pending. `ScriptHost` is where `Nav`, the world objects and the sound/talk managers plug in. `scripttest` checks the timeline semantics (chains, pending atoms,
   callbacks overriding execution).
 * Unverified: `QGScript_Rewind` (the port re-times pending atoms), the jitter, the `+0x34` "waiting" handler called for status 0/0x20000000/0xB0000000, SetRegionState's second parameter (p50 assumed; the engine reads it from the atom).
+
+## Game host (C++: `src/game.h`, `src/game.cpp`, demo `gamedemo`)
+
+`Game` implements `ScriptHost` and is the seed of the engine's world: story flags (bit `n` of 64 dwords, as at `g_game+0x90`), room variables (SetVar), input-lock and game-busy counters, a `Nav` (RGD walk mesh +
+entry points + region switches), room `QgmTree`s, world objects (`createObject` = NewCharacter*, `findObject` = `QGGame_FindObject`, `placeAtEntry`, `walkTo` along `Nav::findPath`), the active scripts, and a clock
+(`update(ms)` advances scripts, walking and speech). `Say` (step 0x28) decodes `tree = p48`, `noun = p50>>24`, `verb = (p50>>12)&0x3FF`, `cond = p50&0x3FF`, looks the line up in the QGM tree and records a `DialogLine`
+with the voice file name (`qgm_voice_name`) and finishes the pending atom when the speech time is over.
+`gamedemo CDN.SPK [set from to]` runs a scripted scene on room set 200: lock controls -> hero walks entry 0 -> entry 7 (86 ft) -> chained `Say` ("Ohee, efhareesto. I cannot accept gifts while I am on duty.", tree 200)
+-> set flag -> unlock, with the chain/pending semantics of the interpreter (the Say starts 200 ms after the walk atom is finished).
+**Assumptions to verify** (marked in the header): walking speed 6 ft/s (`walkSpeed`), speech duration 60 ms/char + 0.5 s (the real one comes from the voice WAV length in CDA.SPK, type 10), and the meanings of the
+`PostCmd` steps 0x03/0x06 (placing the target at entry point p58) and 0x04 (walking to it) - these follow the names `PostCmd107/102_EntryPoint` and `PostCmd100_Nav` and the character command table, not a verified decode of
+`QGCharacter_ExecuteCommand`. Every other step type is recorded in `Game::unhandled()` and completes immediately.

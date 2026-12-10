@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.10)
 project(qfg5 CXX)
 set(CMAKE_CXX_STANDARD 11)
-add_library(qfg5core STATIC src/spk.cpp src/rooms.cpp src/qgm.cpp src/gfx.cpp src/model.cpp src/pano.cpp src/rgd.cpp src/nav.cpp src/script.cpp)
+add_library(qfg5core STATIC src/spk.cpp src/rooms.cpp src/qgm.cpp src/gfx.cpp src/model.cpp src/pano.cpp src/rgd.cpp src/nav.cpp src/script.cpp src/game.cpp)
 add_executable(spkdump src/tools/spkdump.cpp)
 target_link_libraries(spkdump qfg5core)
 add_executable(roomcheck src/tools/roomcheck.cpp)
@@ -26,3 +26,6 @@ target_link_libraries(navtest qfg5core)
 
 add_executable(scripttest src/tools/scripttest.cpp)
 target_link_libraries(scripttest qfg5core)
+
+add_executable(gamedemo src/tools/gamedemo.cpp)
+target_link_libraries(gamedemo qfg5core)
