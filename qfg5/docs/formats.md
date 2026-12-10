@@ -329,10 +329,22 @@ Header = 24 u32 (`hdr[i]` at byte `4*i`):
 
 | word | meaning |
 |---|---|
-| 2 | region count (16-byte records at `hdr[3]`, not decoded yet) |
+| 2 | region count; **region records** (72 bytes each) at `hdr[3]` |
 | 6 | offset of the **entry-point table**: u32 count, then per entry 16 bytes at `off+8+16*i`: f64 orientation (radians), u32 position index, u32 region |
-| 15 / 16 | count / offset of the **position table**: 3 x f64 each |
-| 4, 7, 8, 11, 12, 13, 14, 17-22 | other tables (offsets `hdr[4,5,8,12,14,19,20,21]`, counts `3624, 3945, 926, 30 ...`) not decoded |
+| 11 / 12 | count / offset of the **edge table**, 24 bytes each: f64 0.8, u32 vertex A, u32 vertex B (point indices), u32 offset of the neighbour record, u32 (0, 1, 2, 65537) |
+| 13 / 14 | count / offset of the **point table**: 2 x f64 (x, y) world feet |
+| 10 | 92 = start of the region polygon blob (up to `hdr[12]`) |
+| 15 / 16 | count / offset of the **position table**: 3 x f64 |
+| 8 | offset of a table `{u32 count; u32 0..count-1}` (identity list of regions, 202556) ends at the neighbour records (`hdr[8]+4+4*count` = first neighbour record) |
+| 4, 5, 7, 17-22 | other tables not decoded (4/5: small lists of offsets and ids, 19-21: three 3600-byte tables) |
+
+**Region record** (72 bytes): f64 floorZ, f64 ceilZ (floor + 300 for open ground, e.g. +10 under bridges), f64 0.3 (step height), f64 0.8 (agent radius?), f64 0.342 (= sin 20 deg, max slope),
+f64 ~0 (-3e-5), u32 group id (6 for ~40 % of regions, unique otherwise), u32 vertex count, u32 offset of its polygon in the blob, u32 own index, u32 material, u32 material (copy).
+Material values are ASCII letters 97 'a' (990 regions), 100 'd', 81 'Q', 102 'f', 98 'b' (probably the footstep surface class). The **polygon** is `u32 n; u32 edge[n]` (indices into the edge table);
+vertex `i` of the polygon is the start vertex of edge `i`, and edge `i` leads to the **neighbour** record at its offset: `u32 count (1 or 0xFFFFFFFF for none); u32 region`
+(adjacency graph for path finding). So regions are the walk mesh: 3-4 sided polygons in (x,y) with a floor height; the engine standing position is inside one region.
+**Validated:** with `rgd_find_region` (point in polygon), all 69 entry points of set 200 lie inside their own region, and 2499 of 2628 entries over all 111 files (95 %; the rest sit on overlapping
+levels or edges - region choice needs the z hint).
 
 Positions are world points in feet (the same coordinate system as the NOD camera); the first ones in room 200 are unit-length vectors (directions) rather than points.
 **Camera validation:** projecting the 67 entry points of room 200 through the panorama camera and sweeping azimuth sign/offset, the ZZZ depth of the projected ground pixel divided by the

@@ -23,5 +23,49 @@ bool rgd_parse(const uint8_t *d, size_t size, RgdFile &o) {
 		if (e.posIndex >= posN) return false;
 		memcpy(e.pos, &o.positions[(size_t)e.posIndex * 3], 24);
 	}
+	/* regions: 72-byte records at hdr[3]; edges: 24-byte records at hdr[12] {f64 0.8, u32 vertexA, u32 vertexB, u32 neighbourOffset, u32 0};
+	   points: 2 x f64 at hdr[14] (count hdr[13]) */
+	uint32_t nPts = o.hdr[13], nEdges = o.hdr[11];
+	std::vector<double> pts((size_t)nPts * 2);
+	for (uint32_t i = 0; i < nPts * 2; i++)
+		if (!rd(d, size, o.hdr[14] + (size_t)i * 8, &pts[i], 8)) return false;
+	o.regions.resize(o.numRegions);
+	for (uint32_t i = 0; i < o.numRegions; i++) {
+		RgdRegion &r = o.regions[i];
+		size_t b = o.hdr[3] + 72 * (size_t)i;
+		uint32_t w[6];
+		if (!rd(d, size, b, &r.floorZ, 8) || !rd(d, size, b + 8, &r.ceilZ, 8) || !rd(d, size, b + 16, &r.stepHeight, 8) || !rd(d, size, b + 24, &r.radius, 8) ||
+			!rd(d, size, b + 32, &r.slope, 8) || !rd(d, size, b + 48, w, 24)) return false;
+		r.group = w[0]; r.material = w[4];
+		uint32_t cnt;
+		if (!rd(d, size, w[2], &cnt, 4) || cnt > 64) return false;
+		for (uint32_t k = 0; k < cnt; k++) {
+			uint32_t ei, va, noff;
+			if (!rd(d, size, w[2] + 4 + 4 * (size_t)k, &ei, 4) || ei >= nEdges) return false;
+			if (!rd(d, size, o.hdr[12] + 24 * (size_t)ei + 8, &va, 4) || !rd(d, size, o.hdr[12] + 24 * (size_t)ei + 16, &noff, 4) || va >= nPts) return false;
+			r.poly.push_back(pts[2 * va]);
+			r.poly.push_back(pts[2 * va + 1]);
+			int32_t nb = -1;
+			uint32_t nc, nr;
+			if (noff != 0xFFFFFFFFu && rd(d, size, noff, &nc, 4) && nc >= 1 && rd(d, size, noff + 4, &nr, 4)) nb = (int32_t)nr;
+			r.neighbour.push_back(nb);
+		}
+	}
 	return true;
+}
+
+int rgd_find_region(const RgdFile &f, double x, double y, double z, double maxStep) {
+	int best = -1;
+	for (size_t i = 0; i < f.regions.size(); i++) {
+		const RgdRegion &r = f.regions[i];
+		if (r.floorZ > z + maxStep || r.poly.size() < 6) continue;
+		bool in = false;
+		size_t n = r.poly.size() / 2;
+		for (size_t a = 0, b = n - 1; a < n; b = a++) {
+			double x1 = r.poly[2 * a], y1 = r.poly[2 * a + 1], x2 = r.poly[2 * b], y2 = r.poly[2 * b + 1];
+			if ((y1 > y) != (y2 > y) && x < (x2 - x1) * (y - y1) / (y2 - y1) + x1) in = !in;
+		}
+		if (in && (best < 0 || r.floorZ > f.regions[best].floorZ)) best = (int)i;
+	}
+	return best;
 }
