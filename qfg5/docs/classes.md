@@ -148,3 +148,21 @@ r = (((A + B + C + D) >> 16) * n) >> 16      // uint32 arithmetic; Random(n) -> 
 * Caution about `room_engine_subobjects.tsv`: the second-level survey follows registers linearly, so some `E+xx` rows are false
   attributions. Example: the `E+70` `+0x1C`/`+0x20` accesses in Room220 are really `QGSound->+0x1C` (the sound impl, byte +0x4A cleared before a fade)
   and a plain getter, not `g_resMgr`. Treat low counts there as unverified; the room trace host (docs/room_trace.md) is the reliable source.
+
+## QGScript interpreter (C++ port: `src/script.h`, `src/script.cpp`, test `scripttest`)
+
+Derived from `QGScript_AddAtom` (0x4B77D0), `QGScript_Update` (0x4B73C0), `QGScriptAtom_Execute` (0x4B9910) and `QGScript_StepDone` (0x4BB640):
+
+* **AddAtom(timeCode, delay, type, p48, p50, p58, p68, p70)**: atom `+0x18` = timeCode (flags), `+0x08` (time) = timeCode if nonzero, else `Time_ApplyJitter(delay)` (low 24 bits = ms; the top byte is a jitter
+  percentage, `rand` based - not applied in the port), `+0x0C` = delay, `+0x3C` = type, `+0x48..+0x70` = the five parameters.
+* **Atom time/status** (`+0x08`): >= 0 = ms remaining; `0x80000000` done; `0x88/0x98/0xA8000000` wait on `QGScript_EvalPosition(0/1/2)` (movie/sound position, not decoded); `0x90000000` hold; `0xA0000000` wait until the atom
+  referenced by `+0x0C` is done; `0xB0000000` pending (an action was posted, `QGScript_StepDone` writes `0x80000000`); `0xC0000000` **chain**: wait for the first atom of the preceding run of atoms flagged `0x04000000`,
+  then count down `delay`; `0xE0000000` count down `delay` unconditionally; `0x20000000` accumulate only.
+* **Update(relative)**: walk the atoms in order. Done atoms are skipped; a pending atom does not block anything; a due atom (time 0 after subtracting the elapsed ms, `g_app+0x114`) fires: if the script has a **callback** (`SetCallback`, a
+  room DLL function) it is called with the atom, and its result is the new status (1 = done); otherwise `QGScriptAtom_Execute` runs (it returns `0x80000000` or `0xB0000000`). A callback that needs the default behaviour calls
+  the atom's Execute itself. An atom that is still waiting does **not** stop the script: it only makes the atoms chained to it (timing codes with bit `0x40000000`) be skipped, unless it carries flag `0x04000000`.
+  When the last atom is done the script's completion function (`+0x18`) runs and the script frees itself.
+* `Script::executeAtom` implements the directly handled steps (lock/unlock controls, game lock, CallFn1/2, cancel/rewind, set/clear/toggle flag, SetVar, SetRegionState) and forwards the rest (Say, character commands, effects,
+  object creation) to `ScriptHost::execute`, which returns done or pending. `ScriptHost` is where `Nav`, the world objects and the sound/talk managers plug in. `scripttest` checks the timeline semantics (chains, pending atoms,
+  callbacks overriding execution).
+* Unverified: `QGScript_Rewind` (the port re-times pending atoms), the jitter, the `+0x34` "waiting" handler called for status 0/0x20000000/0xB0000000, SetRegionState's second parameter (p50 assumed; the engine reads it from the atom).
