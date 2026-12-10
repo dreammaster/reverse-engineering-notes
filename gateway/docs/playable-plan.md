@@ -283,3 +283,4 @@ stack pointer - must be identical (`GW_REWRITELOG=1` shows that a rewrite runs).
 * The video helpers of init_graphics (video table entries, BIOS mode, display detection through int 10h and the 6845/VGA registers, picture address and size, retrace wait, VGA
   attribute palette) are readable C++; `GW_SELFTEST=1` runs 137 cases through both versions (registers, memory, video state, port writes). `GW_TRANSCOV=<file>` lists the translated
   routines that actually run (what still has to be rewritten for a given walk).
+- Screen library tables and state: the routine tables of the video modes (clear, draw, read), the driver table, clip/line-style/move setters, the clipping test and the register-convention pixel address routines are readable C++ in `rewrite_screen.inc`; `GW_SELFTEST=1` compares 217 cases with the translated routines. Translated routines that really run are listed with `GW_TRANSCOV=<file>`.

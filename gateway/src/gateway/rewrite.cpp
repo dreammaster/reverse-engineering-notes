@@ -17,6 +17,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <vector>
+#include <functional>
 
 namespace GW {
 
@@ -1413,6 +1414,8 @@ void resetAttributePaletteRoutine(uint16_t) {
 	returnFar(0);
 }
 
+#include "gateway/rewrite_screen.inc"
+
 /** GW_SELFTEST=1: at the first call of init_graphics, both versions of these routines run on the same inputs (the mode numbers around the valid ones, random pictures, the
  *  detection with the BIOS of the emulation); the registers, all memory, the video state and the port writes must be the same. */
 void selfTestVideoHelpers() {
@@ -1425,6 +1428,8 @@ void selfTestVideoHelpers() {
 		uint16_t args[6];
 		int count;
 		uint16_t bx;                      // 0: as it is
+		bool regs;                        // a register routine: ax, bx, cx are given (and ax, bx, cx, es compared)
+		uint16_t ax, cx;
 		std::vector<std::pair<uint32_t, uint8_t> > pokes;
 	};
 	std::vector<Case> cases;
@@ -1443,6 +1448,8 @@ void selfTestVideoHelpers() {
 			k.args[0] = a0; k.args[1] = a1; k.args[2] = a2; k.args[3] = a3; k.args[4] = a4; k.args[5] = 0;
 			k.count = count;
 			k.bx = bx;
+			k.regs = false;
+			k.ax = k.cx = 0;
 			cases.push_back(k);
 		}
 	} add = {cases};
@@ -1491,6 +1498,37 @@ void selfTestVideoHelpers() {
 		cases.back().pokes.push_back(std::make_pair(base + kAdapterTypeVariable, (uint8_t)(i == 3 ? 4 : 5)));
 		cases.back().pokes.push_back(std::make_pair(base + kVideoModeVariable, (uint8_t)(i == 0 ? 0 : i == 1 ? 3 : 2)));
 	}
+	for (int i = 0; i < 3; i++) {
+		add(i == 0 ? 0x2ABB4 : i == 1 ? 0x2AE22 : 0x2B3A0, 0, 0, 0, 0);
+	}
+	add(0x2C7A4, 0, 0, 0, 0);
+	for (int i = 0; i < 4; i++) {
+		add(0x2BFC0, 1, (uint16_t)i, 0, 0);
+		add(0x2BFF2, 4, (uint16_t)rng.next(400), (uint16_t)rng.next(640), (uint16_t)rng.next(100), (uint16_t)rng.next(100));
+		add(0x2BECC, 2, (uint16_t)rng.next(5), (uint16_t)rng.next(65536), 0);
+		add(0x2C666, 2, (uint16_t)rng.next(400), (uint16_t)rng.next(640), 0);
+	}
+	const uint32_t kRegisterRoutines[] = {0x2B584, 0x2B5B7, 0x2B5A5, 0x2B55C, 0x2C02E};
+	for (size_t r = 0; r < sizeof kRegisterRoutines / sizeof kRegisterRoutines[0]; r++)
+		for (int i = 0; i < 12; i++) {
+			add(kRegisterRoutines[r], 0, 0, 0, 0);
+			Case &k = cases.back();
+			k.regs = true;
+			k.ax = (uint16_t)(i < 6 ? rng.next(350) : rng.next(65536));
+			k.bx = (uint16_t)(i < 6 ? rng.next(800) : rng.next(65536));
+			if (k.bx == 0)
+				k.bx = 1;
+			k.cx = (uint16_t)rng.next(65536);
+			if (kRegisterRoutines[r] == 0x2C02E) {                       // the clipping rectangle
+				static const uint16_t kClip[4] = {100, 50, 500, 300};
+				for (int f = 0; f < 4; f++) {
+					k.pokes.push_back(std::make_pair(base + kScreenStateOffset + kStateClipLeft + 2 * f, (uint8_t)kClip[f]));
+					k.pokes.push_back(std::make_pair(base + kScreenStateOffset + kStateClipLeft + 2 * f + 1, (uint8_t)(kClip[f] >> 8)));
+				}
+				k.ax = (uint16_t)(40 + rng.next(520));
+				k.bx = (uint16_t)(20 + rng.next(330));
+			}
+		}
 	std::vector<uint8_t> memory(g_mem, g_mem + 0x100000);
 	const size_t videoSize = hwVideoSize();
 	std::vector<uint8_t> video(videoSize);
@@ -1504,6 +1542,7 @@ void selfTestVideoHelpers() {
 			fprintf(stderr, "[selftest] video helper case %d: %05X%c", (int)t, (unsigned)k.ea, 10);
 		uint32_t result[2];
 		bool carry[2];
+		uint16_t regsOut[2][4];
 		uint64_t ports[2];
 		std::vector<uint8_t> after[2], videoAfter[2];
 		for (int run = 0; run < 2; run++) {
@@ -1514,6 +1553,10 @@ void selfTestVideoHelpers() {
 			Cpu savedCpu = c;
 			if (k.bx)
 				c.bx = k.bx;
+			if (k.regs) {
+				c.ax = k.ax;
+				c.cx = k.cx;
+			}
 			c.cf = false;
 			g_hashOn = true;
 			g_hashVal = 1;
@@ -1521,6 +1564,7 @@ void selfTestVideoHelpers() {
 			result[run] = callWithWords(k.ea, k.args, k.count);
 			g_rewriteSuspended = false;
 			carry[run] = c.cf;
+			regsOut[run][0] = c.ax; regsOut[run][1] = c.bx; regsOut[run][2] = c.cx; regsOut[run][3] = c.es;
 			ports[run] = g_hashVal ^ hwVideoHash();
 			c = savedCpu;
 			after[run].assign(g_mem, g_mem + 0x100000);
@@ -1529,8 +1573,10 @@ void selfTestVideoHelpers() {
 			hwVideoSave(&videoAfter[run][0]);
 		}
 		const bool wantsDx = k.ea == 0x2A5C6 || k.ea == 0x2A933 || k.ea == 0x2A9C7;
-		const bool wantsCarry = k.ea == 0x2A5C6;
-		const bool same = (uint16_t)result[0] == (uint16_t)result[1] && (!wantsDx || (result[0] >> 16) == (result[1] >> 16)) && (!wantsCarry || carry[0] == carry[1]) &&
+		const bool wantsCarry = k.ea == 0x2A5C6 || k.ea == 0x2C02E;
+		const bool sameRegs = !k.regs || (regsOut[0][0] == regsOut[1][0] && regsOut[0][1] == regsOut[1][1] && regsOut[0][2] == regsOut[1][2] && regsOut[0][3] == regsOut[1][3]);
+		const bool noResult = k.ea == 0x2ABB4 || k.ea == 0x2AE22 || k.ea == 0x2B3A0;                  // (they leave the entry address in ax; no caller looks at it)
+		const bool same = sameRegs && (k.regs || noResult || (uint16_t)result[0] == (uint16_t)result[1]) && (!wantsDx || (result[0] >> 16) == (result[1] >> 16)) && (!wantsCarry || carry[0] == carry[1]) &&
 			ports[0] == ports[1] && after[0] == after[1] && videoAfter[0] == videoAfter[1];
 		if (!same) {
 			size_t first = 0;
@@ -2176,6 +2222,19 @@ const RewriteEntry kRewriteTable[] = {
     {0x2A6F8, hardwareQueryRoutine, kLogAx | kLogSp, 0, "sub_2A6F8"},
     {0x2A933, surfacePixelAddressRoutine, kLogAx | kLogDx | kLogSp, 0, "sub_2A933"},
     {0x2A9C7, surfaceSizeRoutine, kLogAx | kLogDx | kLogSp, 0, "sub_2A9C7"},
+    {0x2ABB4, initClearRoutinesRoutine, kLogSp, 0, "Video_InitClearScreen"},
+    {0x2AE22, initDrawRoutinesRoutine, kLogSp, 0, "video_init_draw"},
+    {0x2B3A0, initDraw2RoutinesRoutine, kLogSp, 0, "video_init_proc2"},
+    {0x2C7A4, initDriverTableRoutine, kLogSp, 0, "Screen_setVTable"},
+    {0x2BFC0, screenEnableClipRoutine, kLogAx | kLogSp, 0, "sub_2BFC0"},
+    {0x2BFF2, screenSetClipRoutine, kLogAx | kLogSp, 0, "sub_2BFF2"},
+    {0x2BECC, screenSetLineStyleRoutine, kLogAx | kLogSp, 0, "sub_2BECC"},
+    {0x2C666, screenMoveToRoutine, kLogAx | kLogSp, 0, "sub_2C666"},
+    {0x2C02E, screenOutsideClipRoutine, kLogAx | kLogBx | kLogSp, 0, "sub_2C02E"},
+    {0x2B584, pixelAddress80Routine, kLogAx | kLogBx | kLogCx | kLogEs | kLogSp, 0, "sub_2B584"},
+    {0x2B5B7, pixelAddress100Routine, kLogAx | kLogBx | kLogCx | kLogEs | kLogSp, 0, "sub_2B5B7"},
+    {0x2B5A5, pixelAddress320Routine, kLogAx | kLogBx | kLogEs | kLogSp, 0, "sub_2B5A5"},
+    {0x2B55C, pixelAddressCgaRoutine, kLogAx | kLogBx | kLogCx | kLogEs | kLogSp, 0, "sub_2B55C"},
     {0x22954, waitForRetraceRoutine, kLogSp, 0, "sub_22954"},
     {0x2297C, resetAttributePaletteRoutine, kLogSp, 0, "sub_2297C"},
     {0x2262E, initGraphicsRoutine, kLogAx | kLogSp, 0, "init_graphics"},
