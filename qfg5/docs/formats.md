@@ -288,3 +288,17 @@ numFrames * numParts * record(56 bytes), frame major, record k drives model part
 Validated by applying `ANM 1000` frame 0 (`THROW01`, 24 frames) to model 10 (hero): the foot ends at z ~ 3 and the figure stands upright
 (`tools/mdl_view.py` renders textures and wireframes). Resource ids: `1000+` are hero animations (23 parts), the ANM part count must match
 the model's. Frame timing, looping and blending are engine side (not yet analysed); `x` at 0x20 may be a frame rate or duration.
+
+## C++ model readers and the scene renderer – `src/model.*`, `scene`, `modelcheck`
+
+* `mdl_parse` / `anm_parse` (`src/model.h`): bounds checked ports of `tools/mdl.py` / `tools/anm.py`. `modelcheck HDNW.SPK` parses everything:
+  242 MDL (16 rejected: 13 `VOX8` + 3 odd headers), 1837 parts, 152641 faces, 310 textures, 1365 ANM, 29534 frames - identical to the Python tools.
+  Untextured models (ROACH, `nuv == 0`) keep face uv index 0. File magics are the dwords `TRIM`/`VOX8`, i.e. the bytes `MIRT` / `8XOV`.
+* **Texture mapping (verified visually): texel = `(u * w, v * h)` with v NOT flipped** (a flipped v samples the empty atlas background on
+  sleeves, trousers and chest). Palette index = texture byte, colours from the model palette. One texture per model is enough for the hero (512x256 atlas on the root part).
+* `scene HDNW.SPK CDN.SPK modelId animId frame roomId out.png [centerColumn [x groundY scale yawDeg]]` poses every part with the ANM
+  frame (`world = M*v + t`), draws the first part of each name (the alternate `face2`/`uppertorso`/`pelvis` parts are skipped),
+  and rasterises textured, normal-shaded triangles with a z-buffer over a 640x400 window of the room panorama (straight crop of the
+  cylinder, no lens model; camera on +x looking down -x, screen right = +y). The hero faces +x. Example: `scene ... 10 1000 6 2000 out.png 2300 330 380 3.6 20`
+  (hero, THROW01 frame 6, room 2000).
+* Not done: the panorama camera (how NOD camera/depth values map a world position to a column/row), occlusion with the ZZZ depth map, animation timing.
