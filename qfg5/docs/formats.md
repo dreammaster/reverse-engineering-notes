@@ -153,3 +153,50 @@ One track per speech line (`sâ€¦` name = the `aâ€¦` WAV with the first letter ch
   `R ` 3, `S ` 9, `AH` 6, `L ` 13, `AE`/`EH` 5, `M ` 2; `A0` is mostly 0 = mouth closed). So the engine drives the mouth from the viseme list.
 * Time units: viseme times are about 1/240 s (last key <= WAV length for 3718 of 3847 tracks); phoneme times are about 4x coarser
   (ratio vis/phoneme 3.8-4.2, likely 1/60 s, but only 2725 fit the WAV length so the phoneme unit is not pinned down).
+
+## SPK resource type names (corrected) – **verified**
+
+The earlier table of "guessed" meanings is superseded. The engine looks resources up by a 3-letter name (table `0x555E68`, 12 bytes
+per entry, lower case; `sub_45C230`), and the SPK type index is the position in that table:
+
+| SPK type | Name | Content |
+|---:|---|---|
+| 1 | FTR | small per-room tables (unknown) |
+| 2 | GRA | 2-D paletted graphics / sprites (QGGraphic), decoded below |
+| 3 | IMG | room panorama (360 degree cylinder strip), decoded below |
+| 4 | NOD | room node header `QFG5` (1192 bytes) incl. the room palette |
+| 5 | QGM | message trees |
+| 6 | RGD | region data (CDN 111 records) |
+| 7 | ROM | 16 byte records |
+| 8 | ZZZ | 16-bit per-room map (probably depth / z-buffer, 155 records) |
+| 9 | SNC | lip-sync tracks |
+| 10 | AUD | speech WAV |
+| 11 | WAV | sound WAV |
+| 12 | ANM | animations (`TRIM`/`VOX8`) |
+| 13 | MDL | 3-D models |
+| 14 | QGF | unknown (5 records) |
+| 15 | STR | strings (30 records) |
+
+(`ReadResource`, sub_4B68F0, takes a *different* enum, the order of the file-name prefix table at `0x55DAF0`:
+MDL ANM ROM NOD IMG ZZZ GRA QGM FTR WAV RGD MOV QGF STR AUD SNC; it is mapped to the type via the name.)
+Tools: `tools/spk.py` (Python reader), `tools/pe.py` (read exe bytes by virtual address).
+
+## GRA graphics (type 2) – **verified** (`tools/gra.py`, QGGraphic sub_4623F0/4625F0/4628E0)
+
+```
+u32 mode        0 raw, 1 raw + index map, 2 RLE, 3 RLE with transparency (index 0xFF), 4 RLE over a saved background
+u32 numFrames
+u16 palette[256]            RGB555 (the engine converts to 565 when the display is 565)
+u32 frameOff[numFrames]     at 0x208
+frame: i32 x, y, w, h; u32 numSub; u32 a; u32 b; u32 subOff[numSub]   (subOff relative to the frame start)
+```
+Raw rows are `w` rounded up to 4. RLE rows: `s8 n`; `n>0` run of `n` copies of the next byte; `n<0` `-n` literal bytes; `0` ends the row.
+Decoded 100000 = the 640x480 UI frame, 100020 = 4 frames x 15 sub-frames of an 80x64 portrait.
+
+## IMG panoramas (type 3) + NOD (type 4) – **verified** (`tools/img.py`)
+
+Each room is a 360 degree pre-rendered cylinder. IMG: 0x40 byte header (first 16 bytes big-endian, rest a LE copy: `width@0x20`=400,
+`height@0x24`=4000 or the room's circumference), then `height` RLE rows of `width` pixels (GRA mode 2 coding, `sub_432E80`), i.e. the
+image is stored **transposed** (row = one column of the panorama). Colours come from the NOD palette: `NOD+0xA8`, 256 x RGBA8 -> RGB555
+(`sub_49C550`). NOD starts with `QFG5` and big-endian fields; doubles at `+0x98/+0xA0` (angle range) are read by the panorama class.
+All 4000 rows of room 2000 decode with no leftover bytes.
