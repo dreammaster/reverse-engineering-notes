@@ -256,6 +256,9 @@ private:
 	int system(int what) { return _systemHook ? _systemHook(what) : 0; }
 	/** game_over_dialog (the loop of sub_1EDBC): "Start over / Restore / Undo / Quit" until one of them has been done. */
 	void gameOverDialog();
+	/** The matchsticks puzzle (xanth/puzzle_matchsticks.cpp, sub_69FF7 of the original): returns how many of the eleven figures are solved. `first`: the player has not been through them all yet. */
+	friend class MatchsticksPuzzle;
+	int matchsticks(bool first);
 	Legend::Surface _screen;
 	Legend::TextWindow _text;
 	std::vector<std::string> _verbs, _extraVerbs;
