@@ -275,3 +275,8 @@ stack pointer - must be identical (`GW_REWRITELOG=1` shows that a rewrite runs).
   list of string numbers joined by a separator. The original's stack frame is kept (the mouse routine writes the window origin onto it). gfx4 (465 calls) and p7 (9 calls) are
   identical; `GW_REWRITELOG=1` shows the paths: the walks reach "all rows", "selection redraw (mode 0)" and "focus frame" only - the plain redraw of the old selection and the
   highlighted print (mode 1) are untested.
+* The C library routines the asm code calls (`_strcpy`, `_strcat`, `_strcmp`, `_strlwr`, `_memset` with its huge-pointer segment crossing, the compiler's long shift helper) are
+  readable C++ on a `FarPtr` (offsets wrap within the segment). `GW_SELFTEST=1` runs 600 random calls (wrapping offsets, a memset across a segment end) through both versions;
+  gfx4 and p7 identical.
+* Goal since 2026-12-10: the decoded executable must not be needed any more (build: the asm translation reads its code bytes; run time: the memory image). All translated
+  routines get rewritten, the data segments come from `gw_extract` (-> legend.dat).

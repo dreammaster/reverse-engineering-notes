@@ -848,6 +848,170 @@ void windowScrollRoutine(uint16_t) {
 	returnFar(0);
 }
 
+/* ------------------------------------------------------------------ the C library routines of the original (strcpy, strcat, strcmp, strlwr, memset, long shift) */
+
+/** a far pointer in real mode: the offset wraps around within its segment */
+struct FarPtr {
+	uint16_t segment, offset;
+	uint8_t at(unsigned i) const { return rb(segment, (uint16_t)(offset + i)); }
+	void set(unsigned i, uint8_t value) const { wb(segment, (uint16_t)(offset + i), value); }
+	unsigned length() const { unsigned n = 0; while (at(n) != 0) n++; return n; }
+};
+/** the argument that starts at the given word of the argument list: offset, then segment */
+FarPtr farPointerArg(int index) {
+	FarPtr p = {farArg(index + 1), farArg(index)};
+	return p;
+}
+/** the C routines return their far pointer in dx:ax and leave no other registers changed (si, di, ds are saved) */
+void returnPointer(const FarPtr &p) {
+	c.ax = p.offset;
+	c.dx = p.segment;
+	returnFar(0);
+}
+
+/** GW_SELFTEST=1: at the first call of one of them every C library routine runs through both versions on random strings (in the memory behind the image, with
+ *  offsets that wrap and a memset that crosses into the next segment); memory and the returned registers are compared. */
+void selfTestCLibrary() {
+	static bool done = false;
+	if (done)
+		return;
+	done = true;
+	const uint32_t base = 0xE0000, size = 0x20000;
+	std::vector<uint8_t> original(g_mem + base, g_mem + base + size), start(size), after[2];
+	uint32_t seed = 99;
+	struct Rng {
+		uint32_t &s;
+		unsigned next(unsigned n) { s = s * 1103515245u + 12345u; return (s >> 16) % n; }
+	} rng = {seed};
+	static const uint8_t alphabet[] = {0, 0, 'a', 'B', 'z', 'Z', '@', '[', 0x80, 0xFF, 'A', '`', 'Y'};
+	struct Case { uint32_t ea; const char *name; int words; };
+	static const Case cases[] = {{0x1AD54, "strcat", 4}, {0x1AD9A, "strcpy", 4}, {0x1C2BC, "strcmp", 4}, {0x1C600, "strlwr", 2}, {0x1C650, "memset", 4}, {0x1BF64, "long shift", 0}};
+	int failures = 0, trials = 0;
+	for (int t = 0; t < 600 && failures < 10; t++) {
+		const Case &test = cases[t % 6];
+		for (uint32_t i = 0; i < size; i++)
+			start[i] = alphabet[rng.next(sizeof alphabet)];
+		// (the strings are short: a zero in the first 300 bytes of every buffer)
+		uint16_t words[4] = {0, 0xE000, 0, 0xF000};
+		words[0] = (uint16_t)(rng.next(4) == 0 ? 0xFF00 + rng.next(0xFF) : rng.next(0xFE00));
+		words[2] = (uint16_t)(rng.next(4) == 0 ? 0xFF00 + rng.next(0xFF) : rng.next(0xFE00));
+		if (test.ea == 0x1C650) {
+			words[1] = 0xE000;
+			words[2] = (uint16_t)rng.next(256);
+			words[3] = (uint16_t)(rng.next(3) == 0 ? rng.next(0x1000) : rng.next(0x300));
+			words[0] = (uint16_t)(0xFE00 + rng.next(0x100));
+		}
+		for (int b = 0; b < 2; b++) {                         // terminators near the start of the strings
+			const uint16_t seg = b == 0 ? 0xE000 : 0xF000, off = words[b == 0 ? 0 : 2];
+			if (test.ea == 0x1C650 && b == 1)
+				continue;
+			const unsigned at = (unsigned)(seg - 0xE000) * 16 + off + rng.next(250);
+			if (at < size)
+				start[at] = 0;
+			else
+				start[at - 0x10000 < size ? at - 0x10000 : 0] = 0;
+		}
+		uint16_t axIn = (uint16_t)rng.next(65536), dxIn = (uint16_t)rng.next(65536), cxIn = (uint16_t)rng.next(40);
+		uint16_t result[2][2];
+		for (int run = 0; run < 2; run++) {
+			std::copy(start.begin(), start.end(), g_mem + base);
+			Cpu savedCpu = c;
+			g_rewriteSuspended = run == 0;
+			for (int i = test.words - 1; i >= 0; i--)
+				push(words[i]);
+			c.ax = axIn; c.dx = dxIn; c.cx = cxIn;
+			callRoutine(test.ea);
+			g_rewriteSuspended = false;
+			result[run][0] = c.ax;
+			result[run][1] = c.dx;
+			c = savedCpu;
+			after[run].assign(g_mem + base, g_mem + base + size);
+		}
+		trials++;
+		const bool lookAtDx = test.ea != 0x1C2BC;
+		if (after[0] != after[1] || result[0][0] != result[1][0] || (lookAtDx && result[0][1] != result[1][1])) {
+			fprintf(stderr, "[selftest] C library %s differs (trial %d, args %04X %04X %04X %04X): memory %s, ax %04X/%04X dx %04X/%04X%c", test.name, t, words[0], words[1], words[2], words[3],
+				after[0] != after[1] ? "differs" : "same", result[0][0], result[1][0], result[0][1], result[1][1], 10);
+			failures++;
+		}
+	}
+	std::copy(original.begin(), original.end(), g_mem + base);
+	fprintf(stderr, "[selftest] C library: %d trials, %d differences%c", trials, failures, 10);
+}
+
+/** strcat(destination, source) */
+void strcatRoutine(uint16_t) {
+	static const bool selfTest = getenv("GW_SELFTEST") != 0;
+	if (selfTest)
+		selfTestCLibrary();
+	const FarPtr destination = farPointerArg(0), source = farPointerArg(2);
+	const unsigned end = destination.length(), count = source.length() + 1;
+	for (unsigned i = 0; i < count; i++)
+		destination.set(end + i, source.at(i));
+	returnPointer(destination);
+}
+
+/** strcpy(destination, source) */
+void strcpyRoutine(uint16_t) {
+	const FarPtr destination = farPointerArg(0), source = farPointerArg(2);
+	const unsigned count = source.length() + 1;
+	for (unsigned i = 0; i < count; i++)
+		destination.set(i, source.at(i));
+	returnPointer(destination);
+}
+
+/** strcmp(a, b): -1, 0 or 1 by the first differing byte (unsigned) */
+void strcmpRoutine(uint16_t) {
+	const FarPtr a = farPointerArg(0), b = farPointerArg(2);
+	int16_t result = 0;
+	for (unsigned i = 0;; i++) {
+		const uint8_t x = a.at(i), y = b.at(i);
+		if (x != y) {
+			result = x < y ? -1 : 1;
+			break;
+		}
+		if (x == 0)
+			break;
+	}
+	c.ax = (uint16_t)result;
+	returnFar(0);
+}
+
+/** strlwr(string): the upper case letters of the string become lower case; returns the string */
+void strlwrRoutine(uint16_t) {
+	const FarPtr string = farPointerArg(0);
+	for (unsigned i = 0; string.at(i) != 0; i++)
+		if (string.at(i) >= 'A' && string.at(i) <= 'Z')
+			string.set(i, (uint8_t)(string.at(i) + ('a' - 'A')));
+	returnPointer(string);
+}
+
+/** memset(destination, value, count): the destination may cross the end of a segment (the next segment follows 0x1000 paragraphs on, as with a huge pointer) */
+void memsetRoutine(uint16_t) {
+	const FarPtr destination = farPointerArg(0);
+	const uint8_t value = (uint8_t)farArg(2);
+	const unsigned count = farArg(3);
+	for (unsigned i = 0; i < count; i++) {
+		const unsigned at = destination.offset + i;
+		wb((uint16_t)(destination.segment + 0x1000 * (at >> 16)), (uint16_t)at, value);
+	}
+	returnPointer(destination);
+}
+
+/** the compiler's long shift left helper: dx:ax <<= cl (the arguments are in registers) */
+void longShiftLeftRoutine(uint16_t) {
+	uint32_t value = ((uint32_t)c.dx << 16) | c.ax;
+	for (uint16_t n = (uint16_t)(c.cx & 0xFF); n > 0; n--) {
+		c.cf = (value & 0x80000000u) != 0;
+		value <<= 1;
+	}
+	c.ax = (uint16_t)value;
+	c.dx = (uint16_t)(value >> 16);
+	c.cx = (uint16_t)(c.cx & 0xFF00);
+	c.ip = pop();
+	c.cs = pop();
+}
+
 /* ------------------------------------------------------------------ surface records (Image_allocateSurface, Memory_Release) */
 
 enum {
@@ -1407,8 +1571,10 @@ void selfTestOpl2() {
 /** the AdLib routines: (entry, name) -> one adapter each; all return with a plain retf */
 void opl2WriteRegisterRoutine(uint16_t) {
 	static const bool selfTest = getenv("GW_SELFTEST") != 0;
-	if (selfTest)
+	if (selfTest) {
 		selfTestOpl2();
+		selfTestCLibrary();          // (the first routine that runs in every walk; the C library is tested from here as well)
+	}
 	const uint16_t reg = farArg(0), value = farArg(1);
 	EmulatedOpl2Host host;
 	Opl2Driver(host).writeRegister((uint8_t)reg, (uint8_t)value);
@@ -1554,6 +1720,12 @@ const RewriteEntry kRewriteTable[] = {
     {0x2BD18, memoryReleaseRoutine, kLogAx | kLogSp, 0, "Memory_Release"},
     {0x2262E, initGraphicsRoutine, kLogAx | kLogSp, 0, "init_graphics"},
     {0x170F6, menuRefreshRoutine, kLogAx | kLogSp, 0, "sub_170F6"},
+    {0x1AD54, strcatRoutine, kLogAx | kLogDx | kLogSp, 0, "_strcat"},
+    {0x1AD9A, strcpyRoutine, kLogAx | kLogDx | kLogSp, 0, "_strcpy"},
+    {0x1C2BC, strcmpRoutine, kLogAx | kLogSp, 0, "_strcmp"},
+    {0x1C600, strlwrRoutine, kLogAx | kLogDx | kLogSp, 0, "_strlwr"},
+    {0x1C650, memsetRoutine, kLogAx | kLogDx | kLogSp, 0, "_memset"},
+    {0x1BF64, longShiftLeftRoutine, kLogAx | kLogCx | kLogDx | kLogSp, 0, "__aFlshl"},
     {0x2142A, pictureDecode, kLogAx | kLogSp, pictureDecodeScratch, "PictureDecoder_decode"},
     {0x2AD0E, surfaceDrawRoutine, kLogAx | kLogSp, 0, "Surface_draw"},
     {0x2AB1C, videoClearScreenRoutine, kLogAx | kLogSp, 0, "Video_ClearScreen"},
