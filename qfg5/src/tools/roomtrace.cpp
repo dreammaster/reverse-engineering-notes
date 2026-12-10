@@ -148,6 +148,7 @@ static uint32_t onCall(int cls, int slot, void *self, uint32_t *v, int n) {
 	}
 	if (cls == CLS_APP && slot == 2 && n == 1)
 		ret = v[0] ? (uint32_t)(rand() % v[0]) : 0;   // Random(n)
+	if (cls == CLS_CHAR && slot * 4 == 0xD8) ret = (uint32_t)(uintptr_t)mkObj(CLS_CHAR, "char+0xD8", CLS_CSUB);   // returns another character-like object (Room200)
 	if (cls == CLS_HERO) ret = 1;
 	if (cls == CLS_TREE && slot == 1) ret = (uint32_t)(uintptr_t)"MockText";   // GetValue(noun, verb, cond, seq) returns a C string
 	g_quietNew = false;

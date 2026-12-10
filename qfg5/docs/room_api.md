@@ -128,7 +128,13 @@ Resource ids are `roomNumber*1000 + n` (see `QGRoom_ctor`, which preloads `QGEff
 `Nav::load(rgd)` builds the room's navigation state from the RGD (`rgd.h`): `getEntryPoint` (slot +0x1C), `enableRegion` / `disableRegion` / `setRegionFlag` (slots +0x20/+0x24/+0x28, exact flag semantics of the original code),
 `findRegion(x, y, z, maxStep)` (enabled regions only, highest floor not above `z + maxStep`), `neighbour`, and `findPath` (A* over the region adjacency graph through enabled regions, waypoints at the midpoints of the crossed
 edges). `navtest CDN.SPK [rgdId [entryA entryB]]` exercises it. Findings:
-* Most entry points sit in regions that start **disabled** (0x64/0x66: 63 of 69 entry regions in set 200; only 5 are in enabled regions at load). The large plaza floors of room 200 are such regions - rooms enable them in `Init`
-  (`EnableRegion` calls), which the trace host could not run for room 200. Region state is therefore per room *visit*, set by scripts, not stored in the RGD.
-* With all regions enabled (`ENABLE_ALL=1`), 2501 of 2628 entry points (all 111 sets) lie in a region and 2142 are reachable from entry 0 (room 200: 66 of 69; entry 0 -> 7 is 86 ft for a 71 ft straight line).
-  The unreachable ones are probably separate levels (stairs / other floors joined through other mechanisms), not checked yet.
+* Most entry points sit in regions that are **disabled** (63 of 69 entry regions in set 200 have bit 0 clear), and this does *not* change in `Init`: applying the `EnableRegion`/`DisableRegion` calls the
+  traces recorded for the 30 rooms that finish `Init()`, still only 0-10 of the 15-73 entry points per room are in an enabled region (all 65 rooms: a few percent). So disabled regions are not "floors a script opens later"
+  but zones the player's walk logic treats as closed (NPC stand positions, arrival spots, trigger/doorway areas); scripts enable a few of them for quest events (the 56 traced `EnableRegion` calls).
+* The engine's own use (`sub_48B450` at 0x48CFC3, a loop over a region list): a region **passes** if bit 0 is set **or** the temporary bit 0x1000 is set (`SetRegionFlag`), otherwise the check fails - i.e. bit 0 = open,
+  0x1000 = "open for now" override. `Nav::findRegion` / `findPath` therefore use only enabled regions; entry-point lookup (`getEntryPoint`) is independent of flags.
+* With all regions enabled (`ENABLE_ALL=1`), 2501 of 2628 entry points (all 111 sets) lie in a region and 2142 are reachable from entry 0 (room 200: 66 of 69). The unreachable ones in room 200 (entries 1 and 4, and
+  one on a raised platform) are **isolated regions without any neighbour link** (a connected-component count over the adjacency graph gives 1180 of 1192 regions in one component and 11 singletons) - doorway/exit pads that
+  are entered by script, not by walking.
+* Room 200's `Init` could not be traced to the end (mock crash at rva 0x24B7, after a character `+0xD8` call); a static scan of `Room200.dll` shows no `EnableRegion`/`DisableRegion` call through the game object in its
+  `Init` at all (the only +0x24 calls take 3-4 arguments and are on other objects), so its regions change through QGScript `SetRegionState` steps or other rooms' code.

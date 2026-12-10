@@ -1,5 +1,5 @@
 /* navtest <CDN.SPK> [rgdId [entryA entryB]]: load the Nav of every RGD (or one) and check entry points / path finding.
- * ENABLE_ALL=1 first enables every region (rooms enable their quest regions in Init). Without ids it reports, per room set, how many entry points are in an enabled region and reachable from entry 0 through enabled regions. */
+ * ENABLE_ALL=1 first enables every region (entry points mostly sit in regions that stay disabled, see docs/room_api.md). Without ids it reports, per room set, how many entry points are in an enabled region and reachable from entry 0 through enabled regions. */
 #include "../nav.h"
 #include "../spk.h"
 #include <stdio.h>
