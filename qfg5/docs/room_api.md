@@ -122,3 +122,13 @@ Resource ids are `roomNumber*1000 + n` (see `QGRoom_ctor`, which preloads `QGEff
   quest scripts open or close doors and areas by region index.
 * Region indices are plain table indices (`< RgdFile::numRegions`), so a port can run these calls against `RgdFile::regions[i].flags` directly; `rgd_find_region` + the neighbour links give the point-in-mesh and adjacency
   queries the path finder (`sub_4850D0`'s neighbours `sub_488500` / `sub_488B30`, which skip regions whose bit 1 is set and that are in the link list at nav `+0x38/+0x3C`) is built on.
+
+### `Nav` (src/nav.h, src/nav.cpp) - the port of `g_navMgr`
+
+`Nav::load(rgd)` builds the room's navigation state from the RGD (`rgd.h`): `getEntryPoint` (slot +0x1C), `enableRegion` / `disableRegion` / `setRegionFlag` (slots +0x20/+0x24/+0x28, exact flag semantics of the original code),
+`findRegion(x, y, z, maxStep)` (enabled regions only, highest floor not above `z + maxStep`), `neighbour`, and `findPath` (A* over the region adjacency graph through enabled regions, waypoints at the midpoints of the crossed
+edges). `navtest CDN.SPK [rgdId [entryA entryB]]` exercises it. Findings:
+* Most entry points sit in regions that start **disabled** (0x64/0x66: 63 of 69 entry regions in set 200; only 5 are in enabled regions at load). The large plaza floors of room 200 are such regions - rooms enable them in `Init`
+  (`EnableRegion` calls), which the trace host could not run for room 200. Region state is therefore per room *visit*, set by scripts, not stored in the RGD.
+* With all regions enabled (`ENABLE_ALL=1`), 2501 of 2628 entry points (all 111 sets) lie in a region and 2142 are reachable from entry 0 (room 200: 66 of 69; entry 0 -> 7 is 86 ft for a 71 ft straight line).
+  The unreachable ones are probably separate levels (stairs / other floors joined through other mechanisms), not checked yet.
