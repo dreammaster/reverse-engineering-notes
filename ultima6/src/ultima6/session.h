@@ -125,6 +125,12 @@ public:
 	void changeLevelForTest(int nx, int ny, int nz) {
 		changeLevel(nx, ny, nz);
 	}
+	int holderForTest() const { // the container opened in the pack view
+		return _holder;
+	}
+	const std::vector<int> &packItemsForTest() const {
+		return _items;
+	}
 	void readyForTest(int idx) {
 		readyObject(idx);
 	}
@@ -483,6 +489,7 @@ private:
 	int _instrument = 0;       // play_instrument (329EA): the effect of the instrument being played; the digit keys are its notes until another key is pressed
 	int _actorView = -1;       // the person Look is showing (sub_2F969), until a key is pressed
 	std::string _actorName;
+	int _holder = -1;          // the container opened in the pack view (word_4BF59), -1 for the person
 	int _packScroll = 0;       // the first of the objects the pack view shows (a multiple of four)
 	bool _dropPending = false; // "Drop-" is waiting for the object to be chosen in the inventory
 	int _dropItem = -1;		// the object chosen, while "Location: " waits for its place

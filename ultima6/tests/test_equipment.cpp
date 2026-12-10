@@ -165,6 +165,30 @@ int main() {
 			}
 		}
 	}
+	// sub_1595D: Enter on a container of the pack opens it (the pack places show what lies in it, the weights count it), Escape goes back to the person, a locked chest stays shut
+	{
+		std::vector<int> mine;
+		w.inventory(1, mine, true);
+		for (int i : mine)
+			w.deleteObject(i);
+		int bag = w.addToInventory(1, 0x3E, 0, 1);
+		int a = w.addToInventory(1, 0x5A, 0, 1); // a torch in the pack, then moved into the bag
+		w.objects[a].status = (uint8_t)((w.objects[a].status & ~ObjRecord::LOCATION_MASK) | ObjRecord::IN_CONTAINER);
+		w.objects[a].parent = bag;
+		g.handleKey(KEY_ESC); // the inventory of the helmet test is still open
+		g.log.clear();
+		g.handleKey('i');
+		CHECK(g.holderForTest() == -1 && g.packItemsForTest().size() == 1 && g.packItemsForTest()[0] == bag, "the pack holds only the bag");
+		g.handleKey(KEY_ENTER);
+		static Framebuffer fb;
+		g.render(fb);
+		CHECK(g.holderForTest() == bag && g.packItemsForTest().size() == 1 && g.packItemsForTest()[0] == a, "the bag is open and shows the torch");
+		g.handleKey(KEY_ESC);
+		g.render(fb);
+		CHECK(g.holderForTest() == -1 && g.packItemsForTest()[0] == bag, "Escape goes back to the person");
+		g.handleKey(KEY_ESC);
+		CHECK(text(g).find("Ready-") == std::string::npos, "and the next Escape leaves the inventory");
+	}
 	if (failures == 0)
 		std::printf("ok\n");
 	return failures ? 1 : 0;

@@ -56,11 +56,29 @@ static int actorOfMember(const World &world, int member) {
 	return member >= 100 ? member - 100 : world.actors.partyRoster[member];
 }
 
-void inventoryItems(const World &world, int member, std::vector<int> &items) {
+bool isPackContainer(const World &world, int idx) {
+	// sub_1595D: the click on a thing of the pack opens it if sub_2F712 (the nine types of ds:1C00) knows it, but not the 0x39, which is readied or used like anything else
+	static const int HOLDERS[9] = {0x62, 0x63, 0x39, 0xBA, 0xBC, 0xBF, 0xC0, 0x153, 0x3E};
+	if (world.game != GameId::Ultima6 || idx < 0)
+		return false;
+	int type = world.objects[idx].type;
+	for (int h : HOLDERS)
+		if (type == h && type != 0x39)
+			return true;
+	return false;
+}
+
+void inventoryItems(const World &world, int member, std::vector<int> &items, int holder) {
 	int actor = actorOfMember(world, member);
 	Equipment::Slots slots = Equipment::of(world, actor);
 	std::vector<int> inv;
-	world.inventory(actor, inv, false);
+	if (holder >= 0) { // sub_1DF45 lists the children of word_4BF59, the container that was opened, in the pack places; the doll keeps what the person has readied
+		for (size_t i = 0; i < world.objects.size(); ++i)
+			if (!world.objects[i].deleted && world.objects[i].location() == ObjRecord::IN_CONTAINER && world.objects[i].parent == holder)
+				inv.push_back((int)i);
+	} else {
+		world.inventory(actor, inv, false);
+	}
 	items.clear();
 	for (int k = 0; k < Equipment::SLOTS; ++k)
 		if (slots.object[k] >= 0)
@@ -70,7 +88,7 @@ void inventoryItems(const World &world, int member, std::vector<int> &items) {
 		if (world.objects[i].location() != ObjRecord::READIED)
 			items.push_back(i);
 	for (int i : inv)
-		if (world.objects[i].location() == ObjRecord::READIED && std::find(items.begin(), items.begin() + equipped, i) == items.begin() + equipped)
+		if (holder < 0 && world.objects[i].location() == ObjRecord::READIED && std::find(items.begin(), items.begin() + equipped, i) == items.begin() + equipped)
 			items.push_back(i);
 }
 
@@ -158,7 +176,7 @@ int weightInStones(int tenths) {
 // sub_1DF45 / sub_1DB44: the name at the top; the doll's eight places for what is readied (the frame tile 0x19B behind the thing, 0x19A for a free place, 0x185 for the hand a two-handed
 // weapon holds), the person in the corner, a pack of twelve places (four across, three down) that scrolls by rows of four with arrows when there is more, and the weights.
 // APPROX(28): the cursor and the description line under the weights are not the original's
-void drawInventoryView(Framebuffer &screen, const World &world, int member, int selected, std::vector<int> &items, int &scroll) {
+void drawInventoryView(Framebuffer &screen, const World &world, int member, int selected, std::vector<int> &items, int &scroll, int holder) {
 	Ui::restorePaper(screen, world.paper, 176, 8, 136, 96);
 	const int FG = 0x48;
 	int actor = actorOfMember(world, member);
@@ -173,7 +191,7 @@ void drawInventoryView(Framebuffer &screen, const World &world, int member, int 
 	}
 	Ui::drawText(screen, world.font, 176 + (17 - (int)name.size()) / 2 * 8, 8, name, FG);
 
-	inventoryItems(world, member, items);
+	inventoryItems(world, member, items, holder);
 	Equipment::Slots slots = Equipment::of(world, actor);
 	int equipped = 0;
 	for (int o : slots.object)
@@ -194,7 +212,10 @@ void drawInventoryView(Framebuffer &screen, const World &world, int member, int 
 	};
 	drawDoll(screen, world, slots, 0, 0);
 	Ui::drawTile(screen, world, 0x19B, 272, 16);
-	Ui::drawTile(screen, world, dollTile(world, actor), 272, 16);
+	if (holder >= 0) // sub_1DF45 1E06B: the opened container takes the person's place in the corner
+		Ui::drawTile(screen, world, tileOf(holder), 272, 16);
+	else
+		Ui::drawTile(screen, world, dollTile(world, actor), 272, 16);
 
 	int packCount = (int)items.size() - equipped;
 	int row = selected >= equipped ? (selected - equipped) / 4 : -1;
@@ -243,7 +264,14 @@ void drawInventoryView(Framebuffer &screen, const World &world, int member, int 
 	int strength = world.actors.strength[actor];
 	std::snprintf(buf, sizeof buf, "%d/%ds", weightInStones(Equipment::readiedWeight(world, actor)), strength);
 	Ui::drawText(screen, world.font, 176 + 2 * 8, 8 + 9 * 8, buf, FG);
-	std::snprintf(buf, sizeof buf, "%d/%ds", weightInStones(world.carriedWeight(actor)), strength * 2);
+	int total = world.carriedWeight(actor);
+	if (holder >= 0) { // weight_room for a container leaves the readied weight and counts what lies in it: that and nothing else is the pack's
+		total = Equipment::readiedWeight(world, actor);
+		for (int i : items)
+			if (world.objects[i].location() == ObjRecord::IN_CONTAINER)
+				total += world.weightOf(i) + world.contentsWeight(i);
+	}
+	std::snprintf(buf, sizeof buf, "%d/%ds", weightInStones(total), strength * 2);
 	Ui::drawText(screen, world.font, 176 + 11 * 8, 8 + 9 * 8, buf, FG);
 }
 

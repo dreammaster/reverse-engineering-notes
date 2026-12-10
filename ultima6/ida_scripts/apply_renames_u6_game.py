@@ -354,6 +354,8 @@ FUNCTIONS = [
     (0x1DB44, "draw_equipment", 'draws the things of the eight slots (ds:E6E4) at their places in the inventory view'),
     (0x1DF45, "draw_inventory_panel", 'the inventory panel: name, doll, person, the twelve pack places from the scroll row, the arrows and the two "%d/%ds" weights'),
     (0x1DF06, "weight_in_stones", 'tenths of a stone to whole stones: rounded at five tenths, anything under a stone counts as one'),
+    (0x1595D, "panel_click_command", 'turns a mouse click in the right-hand panel into a command code: the buttons, the arrows, a click on a thing of the pack (0x9B: opens a container 0xA0, the ready command 0xA7)'),
+    (0x2F712, "is_container_type", '1 if the type is one of the nine of ds:1C00 that hold things (0x62, 0x63, 0x39, 0xBA, 0xBC, 0xBF, 0xC0, 0x153, 0x3E)'),
     (0x17494, "scroll_select_window", 'selects the text window descriptor (word_3DD2F) and copies its cursor'),
 
     (0x2DC33, "choose_weapon", 'the weapon an acting person chooses: the best that reaches the target, a spell charge one time in four'),

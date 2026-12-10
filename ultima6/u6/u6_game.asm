@@ -10511,7 +10511,7 @@ sub_15694       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_15747       proc far                ; CODE XREF: sub_1595D+1E0↓p
+sub_15747       proc far                ; CODE XREF: panel_click_command+1E0↓p
                                         ; sub_15D54+145↓p ...
                 push    si
                 mov     word_48F2F, 0
@@ -10780,7 +10780,7 @@ sub_158F7       endp
 
 ; Attributes: bp-based frame
 
-sub_1595D       proc far                ; CODE XREF: sub_15D54+184↓p
+panel_click_command proc far            ; CODE XREF: sub_15D54+184↓p
                                         ; sub_16399+6ED↓p ...
 
 var_2           = word ptr -2
@@ -10796,37 +10796,37 @@ var_2           = word ptr -2
                 jmp     loc_15C23
 ; ---------------------------------------------------------------------------
 
-loc_15971:                              ; CODE XREF: sub_1595D+F↑j
+loc_15971:                              ; CODE XREF: panel_click_command+F↑j
                 cmp     word_3DD03, si
                 jnz     short loc_1597A
                 jmp     loc_15A34
 ; ---------------------------------------------------------------------------
 
-loc_1597A:                              ; CODE XREF: sub_1595D+18↑j
+loc_1597A:                              ; CODE XREF: panel_click_command+18↑j
                 cmp     word_48EF3, 0F0h
                 jge     short loc_15985
                 jmp     loc_15A34
 ; ---------------------------------------------------------------------------
 
-loc_15985:                              ; CODE XREF: sub_1595D+23↑j
+loc_15985:                              ; CODE XREF: panel_click_command+23↑j
                 cmp     word_48EF3, 100h
                 jl      short loc_15990
                 jmp     loc_15A34
 ; ---------------------------------------------------------------------------
 
-loc_15990:                              ; CODE XREF: sub_1595D+2E↑j
+loc_15990:                              ; CODE XREF: panel_click_command+2E↑j
                 cmp     word_48EF5, 58h ; 'X'
                 jge     short loc_1599A
                 jmp     loc_15A34
 ; ---------------------------------------------------------------------------
 
-loc_1599A:                              ; CODE XREF: sub_1595D+38↑j
+loc_1599A:                              ; CODE XREF: panel_click_command+38↑j
                 cmp     word_48EF5, 68h ; 'h'
                 jl      short loc_159A4
                 jmp     loc_15A34
 ; ---------------------------------------------------------------------------
 
-loc_159A4:                              ; CODE XREF: sub_1595D+42↑j
+loc_159A4:                              ; CODE XREF: panel_click_command+42↑j
                 mov     bx, word_3DD03
                 mov     al, [bx+3533h]
                 mov     ah, 0
@@ -10848,7 +10848,7 @@ loc_159A4:                              ; CODE XREF: sub_1595D+42↑j
                 add     bx, ax
                 mov     byte ptr es:[bx], 2
 
-loc_159E1:                              ; CODE XREF: sub_1595D+6E↑j
+loc_159E1:                              ; CODE XREF: panel_click_command+6E↑j
                 cmp     byte_40512, 0
                 jz      short loc_15A2C
                 mov     al, byte_404A4
@@ -10874,14 +10874,14 @@ loc_159E1:                              ; CODE XREF: sub_1595D+6E↑j
                 add     bx, dx
                 mov     es:[bx], al
 
-loc_15A2C:                              ; CODE XREF: sub_1595D+89↑j
-                                        ; sub_1595D+94↑j ...
+loc_15A2C:                              ; CODE XREF: panel_click_command+89↑j
+                                        ; panel_click_command+94↑j ...
                 call    sub_1D40C
                 jmp     loc_15C23
 ; ---------------------------------------------------------------------------
 
-loc_15A34:                              ; CODE XREF: sub_1595D+1A↑j
-                                        ; sub_1595D+25↑j ...
+loc_15A34:                              ; CODE XREF: panel_click_command+1A↑j
+                                        ; panel_click_command+25↑j ...
                 cmp     word_48EF5, 58h ; 'X'
                 jl      short loc_15A9F
                 cmp     word_48EF3, 0C0h
@@ -10892,8 +10892,8 @@ loc_15A34:                              ; CODE XREF: sub_1595D+1A↑j
                 jmp     loc_15C23
 ; ---------------------------------------------------------------------------
 
-loc_15A51:                              ; CODE XREF: sub_1595D+E4↑j
-                                        ; sub_1595D+EC↑j
+loc_15A51:                              ; CODE XREF: panel_click_command+E4↑j
+                                        ; panel_click_command+EC↑j
                 cmp     word_48EF3, 0D0h
                 jl      short loc_15A6D
                 cmp     word_48EF3, 0E0h
@@ -10903,8 +10903,8 @@ loc_15A51:                              ; CODE XREF: sub_1595D+E4↑j
                 jmp     loc_15C23
 ; ---------------------------------------------------------------------------
 
-loc_15A6D:                              ; CODE XREF: sub_1595D+FA↑j
-                                        ; sub_1595D+102↑j
+loc_15A6D:                              ; CODE XREF: panel_click_command+FA↑j
+                                        ; panel_click_command+102↑j
                 cmp     word_48EF3, 0E0h
                 jl      short loc_15A83
                 cmp     word_48EF3, 0F0h
@@ -10913,25 +10913,25 @@ loc_15A6D:                              ; CODE XREF: sub_1595D+FA↑j
                 jmp     loc_15C23
 ; ---------------------------------------------------------------------------
 
-loc_15A83:                              ; CODE XREF: sub_1595D+116↑j
-                                        ; sub_1595D+11E↑j
+loc_15A83:                              ; CODE XREF: panel_click_command+116↑j
+                                        ; panel_click_command+11E↑j
                 cmp     word_48EF3, 0B0h
                 jge     short loc_15A8E
                 jmp     loc_15C23
 ; ---------------------------------------------------------------------------
 
-loc_15A8E:                              ; CODE XREF: sub_1595D+12C↑j
+loc_15A8E:                              ; CODE XREF: panel_click_command+12C↑j
                 cmp     word_48EF3, 0C0h
                 jl      short loc_15A99
                 jmp     loc_15C23
 ; ---------------------------------------------------------------------------
 
-loc_15A99:                              ; CODE XREF: sub_1595D+137↑j
+loc_15A99:                              ; CODE XREF: panel_click_command+137↑j
                 mov     si, 9Ah
                 jmp     loc_15C23
 ; ---------------------------------------------------------------------------
 
-loc_15A9F:                              ; CODE XREF: sub_1595D+DC↑j
+loc_15A9F:                              ; CODE XREF: panel_click_command+DC↑j
                 cmp     word_48EF3, 0F0h
                 jl      short loc_15AFC
                 cmp     word_48EF3, 0F8h
@@ -10945,25 +10945,25 @@ loc_15A9F:                              ; CODE XREF: sub_1595D+DC↑j
                 jmp     loc_15C23
 ; ---------------------------------------------------------------------------
 
-loc_15AC7:                              ; CODE XREF: sub_1595D+165↑j
+loc_15AC7:                              ; CODE XREF: panel_click_command+165↑j
                 mov     si, 95h
                 jmp     loc_15C23
 ; ---------------------------------------------------------------------------
 
-loc_15ACD:                              ; CODE XREF: sub_1595D+157↑j
-                                        ; sub_1595D+15E↑j
+loc_15ACD:                              ; CODE XREF: panel_click_command+157↑j
+                                        ; panel_click_command+15E↑j
                 cmp     word_48EF5, 48h ; 'H'
                 jge     short loc_15AD7
                 jmp     loc_15C23
 ; ---------------------------------------------------------------------------
 
-loc_15AD7:                              ; CODE XREF: sub_1595D+175↑j
+loc_15AD7:                              ; CODE XREF: panel_click_command+175↑j
                 cmp     word_48EF5, 50h ; 'P'
                 jl      short loc_15AE1
                 jmp     loc_15C23
 ; ---------------------------------------------------------------------------
 
-loc_15AE1:                              ; CODE XREF: sub_1595D+17F↑j
+loc_15AE1:                              ; CODE XREF: panel_click_command+17F↑j
                 mov     al, byte_4BF46
                 mov     ah, 0
                 mov     dl, byte_3E01E
@@ -10974,13 +10974,13 @@ loc_15AE1:                              ; CODE XREF: sub_1595D+17F↑j
                 jmp     loc_15C23
 ; ---------------------------------------------------------------------------
 
-loc_15AF6:                              ; CODE XREF: sub_1595D+194↑j
+loc_15AF6:                              ; CODE XREF: panel_click_command+194↑j
                 mov     si, 96h
                 jmp     loc_15C23
 ; ---------------------------------------------------------------------------
 
-loc_15AFC:                              ; CODE XREF: sub_1595D+148↑j
-                                        ; sub_1595D+150↑j
+loc_15AFC:                              ; CODE XREF: panel_click_command+148↑j
+                                        ; panel_click_command+150↑j
                 cmp     word_48EF3, 110h
                 jl      short loc_15B27
                 cmp     word_48EF3, 120h
@@ -10995,20 +10995,20 @@ loc_15AFC:                              ; CODE XREF: sub_1595D+148↑j
                 jmp     loc_15C23
 ; ---------------------------------------------------------------------------
 
-loc_15B27:                              ; CODE XREF: sub_1595D+1A5↑j
-                                        ; sub_1595D+1AD↑j ...
+loc_15B27:                              ; CODE XREF: panel_click_command+1A5↑j
+                                        ; panel_click_command+1AD↑j ...
                 cmp     word_3DD0E, 0
                 jz      short loc_15B31
                 jmp     loc_15C23
 ; ---------------------------------------------------------------------------
 
-loc_15B31:                              ; CODE XREF: sub_1595D+1CF↑j
+loc_15B31:                              ; CODE XREF: panel_click_command+1CF↑j
                 cmp     word_3DD12, 87h
                 jnz     short loc_15B3C
                 jmp     loc_15C23
 ; ---------------------------------------------------------------------------
 
-loc_15B3C:                              ; CODE XREF: sub_1595D+1DA↑j
+loc_15B3C:                              ; CODE XREF: panel_click_command+1DA↑j
                 push    cs
                 call    near ptr sub_15747
                 mov     [bp+var_2], ax
@@ -11017,30 +11017,30 @@ loc_15B3C:                              ; CODE XREF: sub_1595D+1DA↑j
                 jmp     loc_15C23
 ; ---------------------------------------------------------------------------
 
-loc_15B4D:                              ; CODE XREF: sub_1595D+1EB↑j
+loc_15B4D:                              ; CODE XREF: panel_click_command+1EB↑j
                 cmp     ax, 9Bh
                 jz      short loc_15B55
                 jmp     loc_15C19
 ; ---------------------------------------------------------------------------
 
-loc_15B55:                              ; CODE XREF: sub_1595D+1F3↑j
+loc_15B55:                              ; CODE XREF: panel_click_command+1F3↑j
                 mov     bx, word_48F03
                 shl     bx, 1
                 mov     di, [bx+3548h]
                 and     di, 3FFh
                 push    di
-                call    sub_2F712
+                call    is_container_type
                 or      ax, ax
                 jz      short loc_15B72
                 cmp     di, 39h ; '9'
                 jnz     short loc_15B78
 
-loc_15B72:                              ; CODE XREF: sub_1595D+20E↑j
+loc_15B72:                              ; CODE XREF: panel_click_command+20E↑j
                 mov     si, 0A7h
                 jmp     loc_15C23
 ; ---------------------------------------------------------------------------
 
-loc_15B78:                              ; CODE XREF: sub_1595D+213↑j
+loc_15B78:                              ; CODE XREF: panel_click_command+213↑j
                 cmp     di, 62h ; 'b'
                 jnz     short loc_15BC2
                 mov     bx, word_48F03
@@ -11073,8 +11073,8 @@ loc_15B78:                              ; CODE XREF: sub_1595D+213↑j
                 jmp     short loc_15C23
 ; ---------------------------------------------------------------------------
 
-loc_15BC2:                              ; CODE XREF: sub_1595D+21E↑j
-                                        ; sub_1595D+231↑j
+loc_15BC2:                              ; CODE XREF: panel_click_command+21E↑j
+                                        ; panel_click_command+231↑j
                 cmp     di, 62h ; 'b'
                 jnz     short loc_15C14
                 mov     bx, word_48F03
@@ -11106,26 +11106,26 @@ loc_15BC2:                              ; CODE XREF: sub_1595D+21E↑j
                 call    scroll_printf
                 add     sp, 6
 
-loc_15C14:                              ; CODE XREF: sub_1595D+268↑j
-                                        ; sub_1595D+27B↑j ...
+loc_15C14:                              ; CODE XREF: panel_click_command+268↑j
+                                        ; panel_click_command+27B↑j ...
                 mov     si, 0A0h
                 jmp     short loc_15C23
 ; ---------------------------------------------------------------------------
 
-loc_15C19:                              ; CODE XREF: sub_1595D+1F5↑j
+loc_15C19:                              ; CODE XREF: panel_click_command+1F5↑j
                 cmp     [bp+var_2], 9Ch
                 jnz     short loc_15C23
                 mov     si, 0A8h
 
-loc_15C23:                              ; CODE XREF: sub_1595D+11↑j
-                                        ; sub_1595D+D4↑j ...
+loc_15C23:                              ; CODE XREF: panel_click_command+11↑j
+                                        ; panel_click_command+D4↑j ...
                 mov     ax, si
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf
-sub_1595D       endp
+panel_click_command endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -11517,7 +11517,7 @@ loc_15ECF:                              ; CODE XREF: sub_15D54:loc_15EB3↑j
 loc_15ED7:                              ; CODE XREF: sub_15D54:loc_15EB3↑j
                                         ; DATA XREF: sub_15D54:jpt_15EB3↑o
                 push    cs              ; jumptable 00015EB3 case 146
-                call    near ptr sub_1595D
+                call    near ptr panel_click_command
                 mov     si, ax
                 or      si, si
                 jnz     short def_15DB9 ; jumptable 00015DB9 default case
@@ -13065,7 +13065,7 @@ loc_16A75:                              ; CODE XREF: sub_16399+6CF↑j
                 cmp     word_3DD10, 92h
                 jnz     short loc_16A8E
                 push    cs
-                call    near ptr sub_1595D
+                call    near ptr panel_click_command
                 mov     [bp+var_A], ax
                 jmp     short loc_16A95
 ; ---------------------------------------------------------------------------
@@ -13549,7 +13549,7 @@ loc_16E3D:                              ; CODE XREF: sub_16399+A9C↑j
                 mov     word_48EF3, 0F8h
                 mov     word_48EF5, 60h ; '`'
                 push    cs
-                call    near ptr sub_1595D
+                call    near ptr panel_click_command
 
 loc_16E4D:                              ; CODE XREF: sub_16399+C2F↓j
                 mov     [bp+var_A], 0
@@ -14596,7 +14596,7 @@ sub_174CF       endp
 ; Attributes: bp-based frame
 
 scroll_put_char proc far                ; CODE XREF: poll_key+48↑P
-                                        ; sub_1595D+25E↑P ...
+                                        ; panel_click_command+25E↑P ...
 
 var_6           = word ptr -6
 var_4           = word ptr -4
@@ -20506,7 +20506,7 @@ sub_19EF7       endp
 ; Attributes: bp-based frame
 
 find_thing_in_holder proc far           ; CODE XREF: apply_tile_damage+122↑P
-                                        ; sub_1595D+289↑P ...
+                                        ; panel_click_command+289↑P ...
 
 arg_0           = word ptr  6
 arg_2           = word ptr  8
@@ -27828,7 +27828,7 @@ draw_party_list_view endp
 
 ; Attributes: bp-based frame
 
-sub_1D40C       proc far                ; CODE XREF: sub_1595D:loc_15A2C↑P
+sub_1D40C       proc far                ; CODE XREF: panel_click_command:loc_15A2C↑P
                                         ; draw_inventory_view+18E↓p
 
 var_4           = word ptr -4
@@ -66549,7 +66549,7 @@ trap_y          endp
 
 ; Attributes: bp-based frame
 
-sub_2F712       proc far                ; CODE XREF: sub_1595D+207↑P
+is_container_type proc far              ; CODE XREF: panel_click_command+207↑P
                                         ; container_accepts_item+1E↓p ...
 
 arg_0           = word ptr  6
@@ -66561,7 +66561,7 @@ arg_0           = word ptr  6
                 jmp     short loc_2F72D
 ; ---------------------------------------------------------------------------
 
-loc_2F71A:                              ; CODE XREF: sub_2F712+1E↓j
+loc_2F71A:                              ; CODE XREF: is_container_type+1E↓j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx+1C00h]
@@ -66571,19 +66571,19 @@ loc_2F71A:                              ; CODE XREF: sub_2F712+1E↓j
                 jmp     short loc_2F734
 ; ---------------------------------------------------------------------------
 
-loc_2F72C:                              ; CODE XREF: sub_2F712+13↑j
+loc_2F72C:                              ; CODE XREF: is_container_type+13↑j
                 inc     si
 
-loc_2F72D:                              ; CODE XREF: sub_2F712+6↑j
+loc_2F72D:                              ; CODE XREF: is_container_type+6↑j
                 cmp     si, 9
                 jl      short loc_2F71A
                 xor     ax, ax
 
-loc_2F734:                              ; CODE XREF: sub_2F712+18↑j
+loc_2F734:                              ; CODE XREF: is_container_type+18↑j
                 pop     si
                 pop     bp
                 retf    2
-sub_2F712       endp
+is_container_type endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -66613,7 +66613,7 @@ loc_2F749:                              ; CODE XREF: container_accepts_item+B↑
                 and     si, 3FFh
                 push    si
                 push    cs
-                call    near ptr sub_2F712
+                call    near ptr is_container_type
                 or      ax, ax
                 jz      short loc_2F7B4
                 cmp     [bp+arg_0], 100h
@@ -71427,7 +71427,7 @@ loc_31C24:                              ; CODE XREF: cmd_move+6F8↑j
                 and     ax, 3FFh
                 push    ax
                 push    cs
-                call    near ptr sub_2F712
+                call    near ptr is_container_type
                 or      ax, ax
                 jnz     short loc_31C49
                 push    ds
@@ -71828,7 +71828,7 @@ cmd_move        endp
 
 ; Attributes: bp-based frame
 
-trigger_trap    proc far                ; CODE XREF: sub_1595D+297↑P
+trigger_trap    proc far                ; CODE XREF: panel_click_command+297↑P
                                         ; actor_dies+57F↑P ...
 
 var_8           = word ptr -8
@@ -96699,9 +96699,9 @@ aSavegameObjlis db 'savegame\objlist',0 ; DATA XREF: load_world_data+9F↑o
                                         ; save_objlist+60↑o
 aChunks         db 'chunks',0           ; DATA XREF: load_world_data+42C↑o
 aItSLocked      db 'It',27h,'s locked.',0Ah,0
-                                        ; DATA XREF: sub_1595D+234↑o
-aS              db 0Ah                  ; DATA XREF: sub_1595D+24E↑o
-                                        ; sub_1595D+2AB↑o
+                                        ; DATA XREF: panel_click_command+234↑o
+aS              db 0Ah                  ; DATA XREF: panel_click_command+24E↑o
+                                        ; panel_click_command+2AB↑o
                 db '%s:',0Ah
                 db '%>',0
                 db ' ,.:;!?',27h,'-"',0Ah,0
@@ -97169,8 +97169,8 @@ aErrorTooManyOb db 'Error-too many objects in region!',0Ah,0
 byte_3E01C      db 0                    ; DATA XREF: redraw_panel_view:loc_13AA4↑r
                                         ; sub_1585F+22↑r ...
                 align 2
-byte_3E01E      db 0                    ; DATA XREF: sub_1595D+160↑r
-                                        ; sub_1595D+189↑r ...
+byte_3E01E      db 0                    ; DATA XREF: panel_click_command+160↑r
+                                        ; panel_click_command+189↑r ...
                 db  31h ; 1
                 db    8
                 db  39h ; 9
@@ -97447,7 +97447,7 @@ aNothing_0      db 'nothing!',0Ah,0     ; DATA XREF: sub_1EBEC+B9↑o
                 db    0
 byte_3E1DA      db 0                    ; DATA XREF: conv_execute_command:loc_20294↑w
                                         ; conv_print_char:loc_20967↑r ...
-byte_3E1DB      db 0                    ; DATA XREF: sub_1595D+A↑r
+byte_3E1DB      db 0                    ; DATA XREF: panel_click_command+A↑r
                                         ; sub_16399:loc_169D2↑r ...
                 db  20h
                 db    0
@@ -150170,7 +150170,7 @@ word_4BF3E      dw ?                    ; DATA XREF: weight_room+89↑w
 word_4BF42      dw ?                    ; DATA XREF: sub_1E55E+BC↑r
 word_4BF44      dw ?                    ; DATA XREF: compute_carried_weight+1A↑w
                                         ; compute_carried_weight+69↑w ...
-byte_4BF46      db ?                    ; DATA XREF: sub_1595D:loc_15AE1↑r
+byte_4BF46      db ?                    ; DATA XREF: panel_click_command:loc_15AE1↑r
                                         ; sub_16399+86D↑r ...
 word_4BF47      dw ?                    ; DATA XREF: compute_carried_weight+D↑w
                                         ; compute_carried_weight+7D↑w ...

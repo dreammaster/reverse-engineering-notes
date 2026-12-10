@@ -33,7 +33,10 @@ void drawStatsView(Framebuffer &screen, const World &world, int member);
  * `selected` indexes the list returned in `items` (indices into World::objects).
  */
 /** The objects the inventory panel lists for a member: readied ones first. */
-void inventoryItems(const World &world, int member, std::vector<int> &items);
+void inventoryItems(const World &world, int member, std::vector<int> &items, int holder = -1);
+
+/** sub_1595D / sub_2F712: a thing of the pack that a click opens to show what it holds (Ultima VI). */
+bool isPackContainer(const World &world, int idx);
 
 /** sub_1DF06: a weight in tenths of a stone as the whole stones the inventory shows (rounded at half a stone, but anything under one stone counts as one). */
 int weightInStones(int tenths);
@@ -42,7 +45,7 @@ int weightInStones(int tenths);
 void drawPackQuantity(Framebuffer &screen, int x, int y, int quantity);
 void drawPackKey(Framebuffer &screen, int x, int y, int quality);
 
-void drawInventoryView(Framebuffer &screen, const World &world, int member, int selected, std::vector<int> &items, int &scroll);
+void drawInventoryView(Framebuffer &screen, const World &world, int member, int selected, std::vector<int> &items, int &scroll, int holder = -1);
 
 /** The panel while talking: the speaker's portrait. */
 void drawActorView(Framebuffer &screen, const World &world, int actor, const std::string &name);

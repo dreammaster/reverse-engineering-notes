@@ -555,6 +555,7 @@ bool Game::spellSpecial(const Magic::SpellInfo &spell, int caster, int tx, int t
 		_stealing = target;
 		_inventory = true;
 		_selected = 0;
+		_holder = -1;
 		message("Which object: ");
 		_spellQuiet = true;
 		return true;

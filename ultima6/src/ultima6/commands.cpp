@@ -427,7 +427,15 @@ void Game::unreadyObject(int idx) {
 }
 
 bool Game::inventoryKey(int key) {
-	inventoryItems(_world, _stealing >= 0 ? 100 + _stealing : _member, _items);
+	if (_holder >= 0) { // the container must still be in the member's hands, else the pack view shows the person again
+		int top = _holder; // up through the containers to the thing that a person holds
+		while (_world.objects[top].location() == ObjRecord::IN_CONTAINER && _world.objects[top].parent >= 0)
+			top = _world.objects[top].parent;
+		int loc = _world.objects[top].location();
+		if (_world.objects[_holder].deleted || _stealing >= 0 || (loc != ObjRecord::IN_INVENTORY && loc != ObjRecord::READIED))
+			_holder = -1;
+	}
+	inventoryItems(_world, _stealing >= 0 ? 100 + _stealing : _member, _items, _holder);
 	int count = (int)_items.size();
 	if (_stealing >= 0 && (key == KEY_ESC || key == KEY_SPACE)) { // "Which object: " and nothing is chosen
 		_stealing = -1;
@@ -485,6 +493,16 @@ bool Game::inventoryKey(int key) {
 		if (_selected < count) {
 			World::Obj &o = _world.objects[_items[_selected]];
 			int actor = _world.actors.partyRoster[_member];
+			if (isPackContainer(_world, _items[_selected]) && o.location() != ObjRecord::READIED) { // sub_1595D: a click on a container opens it (event 0xA0); a locked chest does not
+				if (o.type == 0x62 && (o.frame & 2)) {
+					message("It's locked.\n");
+				} else {
+					_holder = _items[_selected];
+					_selected = 0;
+					_packScroll = 0;
+				}
+				break;
+			}
 			if (_world.game == GameId::Ultima6 && o.type == 90 && (o.frame & 1)) { // a lit torch: put it out
 				int idx = _items[_selected];
 				_world.deleteObject(idx);
@@ -534,6 +552,13 @@ bool Game::inventoryKey(int key) {
 	case 'i':
 	case 'I':
 	case KEY_SPACE:
+		if (_holder >= 0) { // the way back up of event 0x9F: to the container it lies in, else to the person
+			const World::Obj &c = _world.objects[_holder];
+			_holder = c.location() == ObjRecord::IN_CONTAINER ? c.parent : -1;
+			_selected = 0;
+			_packScroll = 0;
+			break;
+		}
 		_inventory = false;
 		if (_dropPending) { // sub_17099 gave no object: "what?"
 			_dropPending = false;

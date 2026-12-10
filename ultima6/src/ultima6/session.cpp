@@ -885,12 +885,14 @@ void Game::command(int key) {
 	case 'I':
 		_inventory = true;
 		_selected = 0;
+		_holder = -1;
 		break;
 	case 'D':
 		message("Drop-");
 		_inventory = true; // the object is chosen in the inventory view (Enter or D takes the selected one)
 		_dropPending = true;
 		_selected = 0;
+		_holder = -1;
 		break;
 	case 1: // ctrl-A (sub_23C1A): the music on or off (Martian Dreams)
 		if (_world.game == GameId::MartianDreams) {
@@ -1086,6 +1088,7 @@ bool Game::handleKeyInner(int key) {
 			if (key != '0') {
 				_member = key - '1';
 				_selected = 0;
+				_holder = -1;
 			}
 		} else {
 			soloKey(key);
@@ -1401,7 +1404,7 @@ void Game::render(Framebuffer &screen) {
 	else if (_talk)
 		drawTalkView(screen, _world, _talk->portraitActor());
 	else if (_inventory)
-		drawInventoryView(screen, _world, _stealing >= 0 ? 100 + _stealing : _member, _selected, _items, _packScroll);
+		drawInventoryView(screen, _world, _stealing >= 0 ? 100 + _stealing : _member, _selected, _items, _packScroll, _stealing >= 0 ? -1 : _holder);
 	else
 		drawStatsView(screen, _world, _member);
 	if (_dreamShow) // a picture of a dream (sub_1F771): MDREAM.LZC's 128 x 118 shape in the right panel

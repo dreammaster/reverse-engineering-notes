@@ -73,7 +73,7 @@ parts that Nuvie moved into Lua/C++ (usecode, conversations, intro, character cr
       and an OPL2 model through waveOut), PC-speaker effects (hits, glass, spells), three path searches a turn.
 - [x] Martian Dreams / Savage Empire: the party panel as MD's `sub_30B61` lays it out.
 - [ ] Open for Ultima VI: the animated title / BOOTUP sequence (U.EXE `title_sequence`), the other ~50 sound-effect call sites, the hand logic of the equipment slots (#72), the horse's second
-      sprite part, containers in the pack view, solo mode, `cmd_look` darkness and the rest of the partial entries of [approximations.md](approximations.md).
+      sprite part, solo mode, `cmd_look` darkness and the rest of the partial entries of [approximations.md](approximations.md).
 - [ ] Open for Martian Dreams / Savage Empire: their own mechanics (barges, heat and cold, oxium and fuel lamps, dreams, the drawbridge text, powered levers: the strings of MD's `GAME.EXE`
       from file offset 0x33000 list them), usable-object lists, panel colours, music (MD.TIM / MUSIC.LZC, Roland and AdLib), intros and endings.
 - [x] Goal 5 is started: the engine runs inside ScummVM as the sub-engine `ultima6new` (see `docs/scummvm.md`); goal 6 (removing `nuvie/`, replacing every approximation) is not.
