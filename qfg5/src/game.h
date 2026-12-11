@@ -126,6 +126,14 @@ public:
 	}
 	void setTimeOfDay(double seconds);
 	double timeScale;
+
+	/* QGGame+0xAC: a word of session flags the rooms test and set directly (Room200: one bit per market NPC = "already met"; 0x800000 = override set by character command 0x45). Not saved here. */
+	uint32_t sessionFlagsAC() const {
+		return _flagsAC;
+	}
+	void setSessionFlagsAC(uint32_t mask, bool on) {
+		_flagsAC = on ? (_flagsAC | mask) : (_flagsAC & ~mask);
+	}
 	int callFn(uint32_t fn, uint32_t a, uint32_t b);
 	int execute(ScriptAtom &a);
 
@@ -166,6 +174,7 @@ private:
 	uint32_t _flags[64];
 	uint32_t _clock;
 	double _timeOfDay;
+	uint32_t _flagsAC;
 	int _inputLocks, _gameBusy;
 };
 

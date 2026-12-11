@@ -94,5 +94,12 @@ int main(int argc, char **argv) {
 		writePng(name, rd.width(), rd.height(), rd.rgba());
 		printf("%s: t=%.0f closed=%d\n", names[step], game.timeOfDay(), market.closed());
 	}
+	// flag bits: once the vendor (object 0x24) has been met, he is not spawned on the next opening
+	market.met(game, 0);
+	game.setTimeOfDay(19 * 3600.0);
+	market.update(game);
+	game.setTimeOfDay(9 * 3600.0);
+	market.update(game);
+	printf("after met(0x24): present = %d %d %d %d (expected 0 1 1 1)\n", game.actors()[0].present, game.actors()[1].present, game.actors()[2].present, game.actors()[3].present);
 	return 0;
 }
