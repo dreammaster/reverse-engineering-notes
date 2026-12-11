@@ -3568,6 +3568,7 @@ static Bytes_0(void) {
 	create_insn	(x=0X15C19);
 	op_stkvar	(x,	0);
 	create_insn	(0X15C2B);
+	set_name	(0X15C2B,	"spellbook_mouse_click");
 	create_insn	(0X15C6A);
 	create_insn	(x=0X15C89);
 	op_hex		(x,	1);
@@ -3673,6 +3674,7 @@ static Bytes_0(void) {
 	set_cmt	(0X15F10,	"jumptable 00015DB9 default case\njumptable 00015EB3 default case",	1);
 	set_name	(0X15F10,	"def_15DB9");
 	create_insn	(0X15F18);
+	set_name	(0X15F18,	"spell_from_typed_letters");
 	create_insn	(x=0X15F1B);
 	op_hex		(x,	1);
 	create_insn	(x=0X15F20);
@@ -3711,6 +3713,7 @@ static Bytes_0(void) {
 	create_insn	(x=0X15FC8);
 	op_stkvar	(x,	1);
 	create_insn	(0X15FD1);
+	set_name	(0X15FD1,	"spellbook_choose_spell");
 	create_insn	(x=0X15FD4);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X15FE1);
@@ -3722,6 +3725,7 @@ static Bytes_0(void) {
 	create_insn	(x=0X16004);
 	op_hex		(x,	1);
 	create_insn	(0X16016);
+	set_name	(0X16016,	"spellbook_direction_key");
 	create_insn	(0X1602B);
 	create_insn	(0X16044);
 	create_insn	(0X16066);
@@ -4245,6 +4249,7 @@ static Bytes_0(void) {
 	create_insn	(x=0X1704D);
 	op_stkvar	(x,	1);
 	create_insn	(0X17056);
+	set_name	(0X17056,	"spellbook_page_turned");
 	create_insn	(0X17099);
 	set_name	(0X17099,	"read_command_key");
 	create_insn	(x=0X1709C);
@@ -4423,6 +4428,7 @@ static Bytes_0(void) {
 	create_insn	(x=0X174A0);
 	op_stkvar	(x,	1);
 	create_insn	(0X174CF);
+	set_name	(0X174CF,	"scroll_set_cursor");
 	create_insn	(x=0X174D2);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X174D8);
@@ -5830,6 +5836,15 @@ static Bytes_0(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X19178);
 	op_stkvar	(x,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_1(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X1917E);
 	op_hex		(x,	1);
 	create_insn	(x=0X19186);
@@ -5854,15 +5869,6 @@ static Bytes_0(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X191BF);
 	op_stkvar	(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_1(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X191C6);
 	op_hex		(x,	1);
 	create_insn	(x=0X191C8);
@@ -12103,6 +12109,15 @@ static Bytes_1(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X20955);
 	op_stkvar	(x,	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_2(void) {
+        auto x;
+#define id x
+
 	set_cmt	(0X2095D,	"int",	0);
 	create_insn	(x=0X2095D);
 	op_stkvar	(x,	0);
@@ -12122,15 +12137,6 @@ static Bytes_1(void) {
 	op_stkvar	(x,	0);
 	create_insn	(x=0X20998);
 	op_stkvar	(x,	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_2(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X2099E);
 	op_stkvar	(x,	0);
 	create_insn	(0X209A7);
@@ -12397,6 +12403,7 @@ static Bytes_2(void) {
 	op_stkvar	(x,	0);
 	create_insn	(0X21378);
 	create_insn	(0X2137E);
+	set_name	(0X2137E,	"count_reagent_stack");
 	create_insn	(x=0X21385);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X21388);
@@ -12419,6 +12426,7 @@ static Bytes_2(void) {
 	create_insn	(x=0X213D2);
 	op_hex		(x,	1);
 	create_insn	(0X213E1);
+	set_name	(0X213E1,	"spellbook_build_masks");
 	create_insn	(x=0X213E4);
 	op_hex		(x,	1);
 	create_insn	(x=0X213E9);
@@ -12553,7 +12561,9 @@ static Bytes_2(void) {
 	op_stkvar	(x,	1);
 	create_insn	(0X2166B);
 	create_insn	(0X21671);
+	set_name	(0X21671,	"spellbook_draw_picture");
 	create_insn	(0X216F9);
+	set_name	(0X216F9,	"spellbook_row_reagents");
 	create_insn	(x=0X216FC);
 	op_hex		(x,	1);
 	create_insn	(x=0X21701);
@@ -12597,11 +12607,13 @@ static Bytes_2(void) {
 	create_insn	(x=0X2177F);
 	op_hex		(x,	1);
 	create_insn	(0X2178A);
+	set_name	(0X2178A,	"spellbook_row_of_spell");
 	create_insn	(0X21792);
 	create_insn	(x=0X21798);
 	op_stkvar	(x,	1);
 	create_insn	(0X217A1);
 	create_insn	(0X217AF);
+	set_name	(0X217AF,	"spellbook_pay_reagents");
 	create_insn	(x=0X217B2);
 	op_hex		(x,	1);
 	create_insn	(x=0X217B7);
@@ -12642,6 +12654,7 @@ static Bytes_2(void) {
 	create_insn	(x=0X21824);
 	op_stkvar	(x,	1);
 	create_insn	(0X21833);
+	set_name	(0X21833,	"spellbook_draw_page");
 	create_insn	(x=0X21836);
 	op_hex		(x,	1);
 	create_insn	(x=0X2183E);
@@ -18166,6 +18179,15 @@ static Bytes_2(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X28F9A);
 	op_hex		(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_3(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X28F9D);
 	op_stkvar	(x,	0);
 	create_insn	(x=0X28FA0);
@@ -18213,15 +18235,6 @@ static Bytes_2(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X29054);
 	op_hex		(x,	1);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_3(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X2906A);
 	op_hex		(x,	1);
 	create_insn	(x=0X29076);
@@ -24580,6 +24593,15 @@ static Bytes_3(void) {
 	set_cmt	(0X3155C,	"int",	0);
 	create_insn	(x=0X31566);
 	op_hex		(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_4(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X3156C);
 	op_hex		(x,	1);
 	create_insn	(x=0X31576);
@@ -24627,15 +24649,6 @@ static Bytes_3(void) {
 	create_insn	(x=0X31673);
 	op_plain_offset	(x,	1,	0X3D850);
 	op_plain_offset	(x,	129,	0X3D850);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_4(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X3167C);
 	op_hex		(x,	1);
 	create_insn	(x=0X3168C);
@@ -30801,6 +30814,15 @@ static Bytes_4(void) {
 	op_stkvar	(x,	1);
 	create_insn	(x=0X3919D);
 	op_stkvar	(x,	1);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_5(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X391BA);
 	op_stkvar	(x,	1);
 	create_insn	(0X391CC);
@@ -30852,15 +30874,6 @@ static Bytes_4(void) {
 	create_insn	(0X3945E);
 	create_insn	(0X394A9);
 	set_name	(0X394A9,	"load_portrait");
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_5(void) {
-        auto x;
-#define id x
-
 	create_insn	(x=0X394AC);
 	op_hex		(x,	1);
 	create_insn	(x=0X394B1);

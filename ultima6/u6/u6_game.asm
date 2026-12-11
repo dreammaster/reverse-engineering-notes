@@ -6655,7 +6655,7 @@ loc_13A13:                              ; CODE XREF: advance_time+707↑j
                 push    ax
                 mov     ax, 15h
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 mov     al, byte_404A3
                 cbw
                 mov     bx, ax
@@ -11131,7 +11131,7 @@ panel_click_command endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_15C2B       proc far                ; CODE XREF: sub_15D54+1A2↓p
+spellbook_mouse_click proc far          ; CODE XREF: sub_15D54+1A2↓p
                 push    si
                 push    di
                 xor     si, si
@@ -11155,8 +11155,8 @@ sub_15C2B       proc far                ; CODE XREF: sub_15D54+1A2↓p
                 jmp     short loc_15C9F
 ; ---------------------------------------------------------------------------
 
-loc_15C6A:                              ; CODE XREF: sub_15C2B+9↑j
-                                        ; sub_15C2B+10↑j ...
+loc_15C6A:                              ; CODE XREF: spellbook_mouse_click+9↑j
+                                        ; spellbook_mouse_click+10↑j ...
                 cmp     word_48EF3, 0B8h
                 jle     short loc_15CA8
                 cmp     word_48EF5, 10h
@@ -11176,19 +11176,19 @@ loc_15C6A:                              ; CODE XREF: sub_15C2B+9↑j
                 jg      short loc_15C9F
                 xor     si, si
 
-loc_15C9F:                              ; CODE XREF: sub_15C2B+35↑j
-                                        ; sub_15C2B+3D↑j ...
+loc_15C9F:                              ; CODE XREF: spellbook_mouse_click+35↑j
+                                        ; spellbook_mouse_click+3D↑j ...
                 mov     ax, 0FFFFh
                 mov     word_48F01, ax
                 mov     word_48EFF, ax
 
-loc_15CA8:                              ; CODE XREF: sub_15C2B+45↑j
-                                        ; sub_15C2B+4C↑j ...
+loc_15CA8:                              ; CODE XREF: spellbook_mouse_click+45↑j
+                                        ; spellbook_mouse_click+4C↑j ...
                 mov     ax, si
                 pop     di
                 pop     si
                 retf
-sub_15C2B       endp
+spellbook_mouse_click endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -11538,7 +11538,7 @@ loc_15ED7:                              ; CODE XREF: sub_15D54:loc_15EB3↑j
 loc_15EF5:                              ; CODE XREF: sub_15D54:loc_15EB3↑j
                                         ; DATA XREF: sub_15D54:jpt_15EB3↑o
                 push    cs              ; jumptable 00015EB3 case 161
-                call    near ptr sub_15C2B
+                call    near ptr spellbook_mouse_click
                 mov     si, ax
                 jmp     short def_15DB9 ; jumptable 00015DB9 default case
                                         ; jumptable 00015EB3 default case
@@ -11570,7 +11570,7 @@ sub_15D54       endp
 
 ; Attributes: bp-based frame
 
-sub_15F18       proc far                ; CODE XREF: sub_16399+509↓p
+spell_from_typed_letters proc far       ; CODE XREF: sub_16399+509↓p
 
 var_6           = word ptr -6
 var_4           = word ptr -4
@@ -11586,7 +11586,7 @@ var_2           = word ptr -2
                 jmp     short loc_15F90
 ; ---------------------------------------------------------------------------
 
-loc_15F29:                              ; CODE XREF: sub_15F18+7C↓j
+loc_15F29:                              ; CODE XREF: spell_from_typed_letters+7C↓j
                 mov     ax, si
                 mov     cl, al
                 and     cl, 0Fh
@@ -11606,7 +11606,7 @@ loc_15F29:                              ; CODE XREF: sub_15F18+7C↓j
                 jmp     short loc_15F73
 ; ---------------------------------------------------------------------------
 
-loc_15F57:                              ; CODE XREF: sub_15F18+5E↓j
+loc_15F57:                              ; CODE XREF: spell_from_typed_letters+5E↓j
                 mov     cl, [di]
                 add     cl, 0BFh
                 xor     dx, dx
@@ -11618,7 +11618,7 @@ loc_15F57:                              ; CODE XREF: sub_15F18+5E↓j
                 mov     [bp+var_4], ax
                 inc     di
 
-loc_15F73:                              ; CODE XREF: sub_15F18+3D↑j
+loc_15F73:                              ; CODE XREF: spell_from_typed_letters+3D↑j
                 cmp     byte ptr [di], 0
                 jnz     short loc_15F57
                 mov     dx, [bp+var_2]
@@ -11631,15 +11631,15 @@ loc_15F73:                              ; CODE XREF: sub_15F18+3D↑j
                 jmp     short loc_15F96
 ; ---------------------------------------------------------------------------
 
-loc_15F8F:                              ; CODE XREF: sub_15F18+29↑j
-                                        ; sub_15F18+6A↑j ...
+loc_15F8F:                              ; CODE XREF: spell_from_typed_letters+29↑j
+                                        ; spell_from_typed_letters+6A↑j ...
                 inc     si
 
-loc_15F90:                              ; CODE XREF: sub_15F18+F↑j
+loc_15F90:                              ; CODE XREF: spell_from_typed_letters+F↑j
                 cmp     si, 80h
                 jl      short loc_15F29
 
-loc_15F96:                              ; CODE XREF: sub_15F18+75↑j
+loc_15F96:                              ; CODE XREF: spell_from_typed_letters+75↑j
                 cmp     [bp+var_6], 0
                 jge     short loc_15FAB
                 mov     ax, seg seg067
@@ -11650,7 +11650,7 @@ loc_15F96:                              ; CODE XREF: sub_15F18+75↑j
                 pop     cx
                 pop     cx
 
-loc_15FAB:                              ; CODE XREF: sub_15F18+82↑j
+loc_15FAB:                              ; CODE XREF: spell_from_typed_letters+82↑j
                 push    ds
                 mov     ax, 5B4h
                 push    ax
@@ -11666,15 +11666,15 @@ loc_15FAB:                              ; CODE XREF: sub_15F18+82↑j
                 mov     sp, bp
                 pop     bp
                 retf
-sub_15F18       endp
+spell_from_typed_letters endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame
 
-sub_15FD1       proc far                ; CODE XREF: sub_16016+91↓p
-                                        ; sub_16016+105↓p ...
+spellbook_choose_spell proc far         ; CODE XREF: spellbook_direction_key+91↓p
+                                        ; spellbook_direction_key+105↓p ...
 
 arg_0           = byte ptr  6
 
@@ -11695,7 +11695,7 @@ arg_0           = byte ptr  6
                 pop     ax
                 mov     es:[bx+1], al
 
-loc_15FF6:                              ; CODE XREF: sub_15FD1+E↑j
+loc_15FF6:                              ; CODE XREF: spellbook_choose_spell+E↑j
                 cmp     word_4C3E8, 0
                 jz      short loc_16012
                 mov     al, [bp+arg_0]
@@ -11708,16 +11708,16 @@ loc_15FF6:                              ; CODE XREF: sub_15FD1+E↑j
                 pop     ax
                 mov     es:[bx+1], al
 
-loc_16012:                              ; CODE XREF: sub_15FD1+2A↑j
+loc_16012:                              ; CODE XREF: spellbook_choose_spell+2A↑j
                 pop     bp
                 retf    2
-sub_15FD1       endp
+spellbook_choose_spell endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_16016       proc far                ; CODE XREF: sub_16399+5D7↓p
+spellbook_direction_key proc far        ; CODE XREF: sub_16399+5D7↓p
                                         ; sub_16399+CA5↓p
                 push    si
                 push    di
@@ -11729,39 +11729,39 @@ sub_16016       proc far                ; CODE XREF: sub_16399+5D7↓p
                 jmp     short loc_1603C
 ; ---------------------------------------------------------------------------
 
-loc_1602B:                              ; CODE XREF: sub_16016+7↑j
-                                        ; sub_16016+E↑j
+loc_1602B:                              ; CODE XREF: spellbook_direction_key+7↑j
+                                        ; spellbook_direction_key+E↑j
                 cmp     word_48F29, 6
                 jnz     short loc_16044
                 cmp     byte_4C3FE, 0FFh
                 jz      short loc_16044
                 mov     di, 0A3h
 
-loc_1603C:                              ; CODE XREF: sub_16016+13↑j
+loc_1603C:                              ; CODE XREF: spellbook_direction_key+13↑j
                 mov     byte_3DCE6, 1
                 jmp     loc_16120
 ; ---------------------------------------------------------------------------
 
-loc_16044:                              ; CODE XREF: sub_16016+1A↑j
-                                        ; sub_16016+21↑j
+loc_16044:                              ; CODE XREF: spellbook_direction_key+1A↑j
+                                        ; spellbook_direction_key+21↑j
                 cmp     word_48F29, 0
                 jnz     short loc_160AC
                 mov     al, byte_4C403
                 mov     ah, 0
                 push    ax
-                call    sub_2178A
+                call    spellbook_row_of_spell
                 mov     si, ax
                 cmp     si, 0FFFFh
                 jnz     short loc_1605F
                 xor     si, si
 
-loc_1605F:                              ; CODE XREF: sub_16016+45↑j
+loc_1605F:                              ; CODE XREF: spellbook_direction_key+45↑j
                 or      si, si
                 jnz     short loc_16066
                 jmp     loc_1611E
 ; ---------------------------------------------------------------------------
 
-loc_16066:                              ; CODE XREF: sub_16016+4B↑j
+loc_16066:                              ; CODE XREF: spellbook_direction_key+4B↑j
                 mov     ax, 0B6BEh
                 push    ax
                 call    scroll_select_window
@@ -11770,14 +11770,14 @@ loc_16066:                              ; CODE XREF: sub_16016+4B↑j
                 mov     ax, si
                 inc     ax
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 mov     ax, 20h ; ' '
                 push    ax
                 call    scroll_put_char
                 xor     ax, ax
                 push    ax
                 push    si
-                call    sub_174CF
+                call    scroll_set_cursor
                 mov     ax, 1Ah
                 push    ax
                 call    scroll_put_char
@@ -11788,23 +11788,23 @@ loc_16066:                              ; CODE XREF: sub_16016+4B↑j
                 mov     ah, 0
                 push    ax
                 push    cs
-                call    near ptr sub_15FD1
+                call    near ptr spellbook_choose_spell
                 jmp     short loc_1611E
 ; ---------------------------------------------------------------------------
 
-loc_160AC:                              ; CODE XREF: sub_16016+33↑j
+loc_160AC:                              ; CODE XREF: spellbook_direction_key+33↑j
                 cmp     word_48F29, 4
                 jnz     short loc_1611E
                 mov     al, byte_4C403
                 mov     ah, 0
                 push    ax
-                call    sub_2178A
+                call    spellbook_row_of_spell
                 mov     si, ax
                 cmp     si, 0FFFFh
                 jnz     short loc_160C7
                 xor     si, si
 
-loc_160C7:                              ; CODE XREF: sub_16016+AD↑j
+loc_160C7:                              ; CODE XREF: spellbook_direction_key+AD↑j
                 mov     al, byte_4C3FA
                 mov     ah, 0
                 dec     ax
@@ -11820,7 +11820,7 @@ loc_160C7:                              ; CODE XREF: sub_16016+AD↑j
                 mov     ax, si
                 inc     ax
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 mov     ax, 20h ; ' '
                 push    ax
                 call    scroll_put_char
@@ -11830,7 +11830,7 @@ loc_160C7:                              ; CODE XREF: sub_16016+AD↑j
                 inc     ax
                 inc     ax
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 mov     ax, 1Ah
                 push    ax
                 call    scroll_put_char
@@ -11841,18 +11841,18 @@ loc_160C7:                              ; CODE XREF: sub_16016+AD↑j
                 mov     ah, 0
                 push    ax
                 push    cs
-                call    near ptr sub_15FD1
+                call    near ptr spellbook_choose_spell
 
-loc_1611E:                              ; CODE XREF: sub_16016+4D↑j
-                                        ; sub_16016+94↑j ...
+loc_1611E:                              ; CODE XREF: spellbook_direction_key+4D↑j
+                                        ; spellbook_direction_key+94↑j ...
                 xor     di, di
 
-loc_16120:                              ; CODE XREF: sub_16016+2B↑j
+loc_16120:                              ; CODE XREF: spellbook_direction_key+2B↑j
                 mov     ax, di
                 pop     di
                 pop     si
                 retf
-sub_16016       endp
+spellbook_direction_key endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -12745,7 +12745,7 @@ loc_167A5:                              ; CODE XREF: sub_16399+407↑j
                 mov     al, [bx+5]
                 mov     ah, 0
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 jmp     short loc_167FC
 ; ---------------------------------------------------------------------------
 
@@ -12762,7 +12762,7 @@ loc_167DB:                              ; CODE XREF: sub_16399+429↑j
                 mov     al, [bx-4955h]
                 mov     ah, 0
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
 
 loc_167FC:                              ; CODE XREF: sub_16399+440↑j
                 push    [bp+var_6]
@@ -12781,7 +12781,7 @@ loc_167FC:                              ; CODE XREF: sub_16399+440↑j
                 mov     al, [bx-4955h]
                 mov     ah, 0
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 jmp     loc_16DE4
 ; ---------------------------------------------------------------------------
 
@@ -12833,7 +12833,7 @@ loc_1688E:                              ; CODE XREF: sub_16399+4CD↑j
                 or      ax, word_3DD08
                 jz      short loc_168AA
                 push    cs
-                call    near ptr sub_15F18
+                call    near ptr spell_from_typed_letters
                 mov     [bp+var_2], ax
                 jmp     short loc_168E2
 ; ---------------------------------------------------------------------------
@@ -12898,10 +12898,10 @@ loc_1690A:                              ; CODE XREF: sub_16399+55A↑j
 loc_16926:                              ; CODE XREF: sub_16399+576↑j
                 push    word_4C3E6
                 push    word_4C3E8
-                call    sub_213E1
-                call    sub_21833
+                call    spellbook_build_masks
+                call    spellbook_draw_page
                 push    [bp+var_2]
-                call    sub_2178A
+                call    spellbook_row_of_spell
                 mov     word_48F03, ax
                 mov     ax, 0FFFFh
                 mov     word_48F01, ax
@@ -12930,7 +12930,7 @@ loc_16965:                              ; CODE XREF: sub_16399+4B9↑j
 
 loc_1696F:                              ; CODE XREF: sub_16399+5D1↑j
                 push    cs
-                call    near ptr sub_16016
+                call    near ptr spellbook_direction_key
                 mov     [bp+var_A], ax
                 jmp     loc_16DE9
 ; ---------------------------------------------------------------------------
@@ -13788,10 +13788,10 @@ loc_16FED:                              ; CODE XREF: sub_16399+C3D↑j
 loc_17009:                              ; CODE XREF: sub_16399+C59↑j
                 push    word_4C3E6
                 push    word_4C3E8
-                call    sub_213E1
-                call    sub_21833
+                call    spellbook_build_masks
+                call    spellbook_draw_page
                 push    [bp+var_2]
-                call    sub_2178A
+                call    spellbook_row_of_spell
                 mov     word_48F03, ax
                 mov     ax, 0FFFFh
                 mov     word_48F01, ax
@@ -13804,7 +13804,7 @@ loc_17036:                              ; CODE XREF: sub_16399+BEE↑j
                 cmp     [bp+var_A], 80h
                 jnz     short loc_17044
                 push    cs
-                call    near ptr sub_16016
+                call    near ptr spellbook_direction_key
                 mov     [bp+var_A], ax
 
 loc_17044:                              ; CODE XREF: sub_16399+29↑j
@@ -13827,8 +13827,8 @@ sub_16399       endp ; sp-analysis failed
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_17056       proc far                ; CODE XREF: read_command_key+2BB↓p
-                call    sub_21833
+spellbook_page_turned proc far          ; CODE XREF: read_command_key+2BB↓p
+                call    spellbook_draw_page
                 cmp     byte_3DCE6, 0
                 jz      short locret_17098
                 mov     byte_3DCE6, 0
@@ -13836,7 +13836,7 @@ sub_17056       proc far                ; CODE XREF: read_command_key+2BB↓p
                 mov     ah, 0
                 push    ax
                 push    cs
-                call    near ptr sub_15FD1
+                call    near ptr spellbook_choose_spell
                 mov     ax, 0B6BEh
                 push    ax
                 call    scroll_select_window
@@ -13844,7 +13844,7 @@ sub_17056       proc far                ; CODE XREF: read_command_key+2BB↓p
                 push    ax
                 mov     ax, 1
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 mov     ax, 1Ah
                 push    ax
                 call    scroll_put_char
@@ -13852,9 +13852,9 @@ sub_17056       proc far                ; CODE XREF: read_command_key+2BB↓p
                 push    ax
                 call    scroll_select_window
 
-locret_17098:                           ; CODE XREF: sub_17056+A↑j
+locret_17098:                           ; CODE XREF: spellbook_page_turned+A↑j
                 retf
-sub_17056       endp
+spellbook_page_turned endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -14181,7 +14181,7 @@ loc_17288:                              ; CODE XREF: read_command_key+1BD↑j
                 jge     short loc_17258
 
 loc_17291:                              ; CODE XREF: read_command_key+1B4↑j
-                call    sub_21833
+                call    spellbook_draw_page
                 jmp     loc_1735E       ; jumptable 000170D0 case 166
 ; ---------------------------------------------------------------------------
 
@@ -14299,7 +14299,7 @@ loc_1734A:                              ; CODE XREF: read_command_key+27F↑j
 loc_17353:                              ; CODE XREF: read_command_key+20C↑j
                                         ; read_command_key+266↑j ...
                 push    cs
-                call    near ptr sub_17056
+                call    near ptr spellbook_page_turned
                 jmp     short loc_1735E ; jumptable 000170D0 case 166
 ; ---------------------------------------------------------------------------
 
@@ -14537,8 +14537,8 @@ scroll_select_window endp
 
 ; Attributes: bp-based frame
 
-sub_174CF       proc far                ; CODE XREF: advance_time+71F↑P
-                                        ; sub_16016+60↑P ...
+scroll_set_cursor proc far              ; CODE XREF: advance_time+71F↑P
+                                        ; spellbook_direction_key+60↑P ...
 
 arg_0           = word ptr  6
 arg_2           = word ptr  8
@@ -14549,12 +14549,12 @@ arg_2           = word ptr  8
                 jge     short loc_174DD
                 mov     [bp+arg_2], 0
 
-loc_174DD:                              ; CODE XREF: sub_174CF+7↑j
+loc_174DD:                              ; CODE XREF: scroll_set_cursor+7↑j
                 cmp     [bp+arg_0], 0
                 jge     short loc_174E8
                 mov     [bp+arg_0], 0
 
-loc_174E8:                              ; CODE XREF: sub_174CF+12↑j
+loc_174E8:                              ; CODE XREF: scroll_set_cursor+12↑j
                 mov     bx, word_3DD2F
                 mov     al, [bx+2]
                 mov     ah, 0
@@ -14564,7 +14564,7 @@ loc_174E8:                              ; CODE XREF: sub_174CF+12↑j
                 mov     ah, 0
                 mov     [bp+arg_2], ax
 
-loc_174FE:                              ; CODE XREF: sub_174CF+25↑j
+loc_174FE:                              ; CODE XREF: scroll_set_cursor+25↑j
                 mov     bx, word_3DD2F
                 mov     al, [bx+3]
                 mov     ah, 0
@@ -14574,7 +14574,7 @@ loc_174FE:                              ; CODE XREF: sub_174CF+25↑j
                 mov     ah, 0
                 mov     [bp+arg_0], ax
 
-loc_17514:                              ; CODE XREF: sub_174CF+3B↑j
+loc_17514:                              ; CODE XREF: scroll_set_cursor+3B↑j
                 mov     ax, 0FFFFh
                 push    ax
                 call    scroll_put_char
@@ -14588,7 +14588,7 @@ loc_17514:                              ; CODE XREF: sub_174CF+3B↑j
                 call    scroll_put_char
                 pop     bp
                 retf    4
-sub_174CF       endp
+scroll_set_cursor endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -27673,7 +27673,7 @@ arg_0           = word ptr  6
                 push    ax
                 mov     ax, 3
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 mov     ax, 18h         ; int
                 push    ax              ; int
                 call    scroll_print_wrapped
@@ -27691,7 +27691,7 @@ loc_1D2CF:                              ; CODE XREF: draw_party_list_view+5B↑j
                 push    ax
                 mov     ax, 0Ch
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 mov     ax, 19h         ; int
                 push    ax              ; int
                 call    scroll_print_wrapped
@@ -27745,7 +27745,7 @@ loc_1D306:                              ; CODE XREF: draw_party_list_view+194↓
                 inc     ax
                 inc     ax
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 mov     bx, [bp+var_2]
                 test    byte ptr [bx-6055h], 8
                 jz      short loc_1D37D
@@ -27784,7 +27784,7 @@ loc_1D391:                              ; CODE XREF: draw_party_list_view+11F↑
                 shl     ax, 1
                 add     ax, 3
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 mov     ax, si
                 mov     dx, 0Eh
                 mul     dx
@@ -27890,7 +27890,7 @@ var_2           = word ptr -2
                 push    ax
                 mov     ax, 0Bh
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 les     bx, objlist_12f1_ptr
                 mov     al, es:[bx+si]
                 mov     ah, 0
@@ -27969,7 +27969,7 @@ arg_0           = word ptr  6
                 push    dx
                 xor     ax, ax
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 mov     ax, di
                 mov     dx, 0Eh
                 mul     dx
@@ -27995,7 +27995,7 @@ arg_0           = word ptr  6
                 push    ax
                 mov     ax, 2
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 mov     al, [si-73B6h]
                 mov     ah, 0
                 push    ax
@@ -28008,7 +28008,7 @@ arg_0           = word ptr  6
                 push    ax
                 mov     ax, 3
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 mov     al, [si+3316h]
                 mov     ah, 0
                 push    ax
@@ -28021,7 +28021,7 @@ arg_0           = word ptr  6
                 push    ax
                 mov     ax, 4
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 mov     al, [si+3433h]
                 mov     ah, 0
                 push    ax
@@ -28034,7 +28034,7 @@ arg_0           = word ptr  6
                 push    ax
                 mov     ax, 6
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 push    ds
                 mov     ax, offset aMagic ; "Magic"
                 push    ax
@@ -28045,7 +28045,7 @@ arg_0           = word ptr  6
                 push    ax
                 mov     ax, 7
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 push    si
                 call    max_magic_points
                 push    ax
@@ -28061,7 +28061,7 @@ arg_0           = word ptr  6
                 push    ax
                 mov     ax, 8
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 push    ds
                 mov     ax, offset aHealth ; "Health"
                 push    ax
@@ -28072,7 +28072,7 @@ arg_0           = word ptr  6
                 push    ax
                 mov     ax, 9
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 test    byte ptr [si-6055h], 8
                 jz      short loc_1D660
                 mov     al, byte ptr word_4029C
@@ -28112,7 +28112,7 @@ loc_1D671:                              ; CODE XREF: draw_stats_panel+184↑j
                 mov     ax, 0Ah
                 push    ax
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 push    ds
                 mov     ax, offset aLevExp ; "Lev%/Exp"
                 push    ax
@@ -28123,7 +28123,7 @@ loc_1D671:                              ; CODE XREF: draw_stats_panel+184↑j
                 push    ax
                 mov     ax, 0Bh
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 mov     bx, si
                 shl     bx, 1
                 push    word ptr [bx-640Bh]
@@ -29628,7 +29628,7 @@ loc_1E135:                              ; CODE XREF: draw_inventory_panel+1B3↑
                 mov     ax, 8
                 push    ax
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 mov     ax, 19h         ; int
                 push    ax              ; int
                 call    scroll_print_wrapped
@@ -29639,7 +29639,7 @@ loc_1E161:                              ; CODE XREF: draw_inventory_panel+205↑
                 mov     ax, 8
                 push    ax
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 mov     ax, 20h ; ' '   ; int
                 push    ax              ; int
                 call    scroll_print_wrapped
@@ -29651,7 +29651,7 @@ loc_1E174:                              ; CODE XREF: draw_inventory_panel+21A↑
                 push    ax
                 mov     ax, 3
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 mov     ax, 20h ; ' '   ; int
                 push    ax              ; int
                 call    scroll_print_wrapped
@@ -29663,7 +29663,7 @@ loc_1E193:                              ; CODE XREF: draw_inventory_panel+234↑
                 push    ax
                 mov     ax, 3
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 mov     ax, 18h         ; int
                 push    ax              ; int
                 call    scroll_print_wrapped
@@ -29689,7 +29689,7 @@ loc_1E1CA:                              ; CODE XREF: draw_inventory_panel+26D↑
                 push    ax
                 mov     ax, 9
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 push    ds
                 mov     ax, offset asc_3E0FF ; "      "
                 push    ax
@@ -29700,7 +29700,7 @@ loc_1E1CA:                              ; CODE XREF: draw_inventory_panel+26D↑
                 push    ax
                 mov     ax, 9
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 mov     bx, [bp+var_4]
                 mov     al, [bx-73B6h]
                 mov     ah, 0
@@ -29718,7 +29718,7 @@ loc_1E1CA:                              ; CODE XREF: draw_inventory_panel+26D↑
                 push    ax
                 mov     ax, 9
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 push    ds
                 mov     ax, offset asc_3E0FF ; "      "
                 push    ax
@@ -29729,7 +29729,7 @@ loc_1E1CA:                              ; CODE XREF: draw_inventory_panel+26D↑
                 push    ax
                 mov     ax, 9
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 mov     bx, [bp+var_4]
                 mov     al, [bx-73B6h]
                 mov     ah, 0
@@ -29864,7 +29864,7 @@ draw_inventory_view proc far            ; CODE XREF: redraw_panel_view+59↑P
                 push    dx
                 xor     ax, ax
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 mov     ax, word_3DD03
                 mov     dx, 0Eh
                 mul     dx
@@ -29886,7 +29886,7 @@ loc_1E348:                              ; CODE XREF: draw_inventory_view+56↑j
                 push    ax
                 mov     ax, 9
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 push    ds
                 mov     ax, 8BEh
                 push    ax
@@ -29896,7 +29896,7 @@ loc_1E348:                              ; CODE XREF: draw_inventory_view+56↑j
                 mov     ax, 9
                 push    ax
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 push    ds
                 mov     ax, 8C1h
                 push    ax
@@ -36267,7 +36267,7 @@ magic_arrow_misses endp
 
 ; Attributes: bp-based frame
 
-sub_2137E       proc far                ; CODE XREF: sub_216F9+4A↓p
+count_reagent_stack proc far            ; CODE XREF: spellbook_row_reagents+4A↓p
 
 arg_0           = word ptr  6
 arg_2           = word ptr  8
@@ -36284,7 +36284,7 @@ arg_4           = word ptr  0Ah
                 jmp     short loc_213CE
 ; ---------------------------------------------------------------------------
 
-loc_21390:                              ; CODE XREF: sub_2137E+59↓j
+loc_21390:                              ; CODE XREF: count_reagent_stack+59↓j
                 mov     bx, si
                 shl     bx, 1
                 mov     ax, [bx+3548h]
@@ -36310,32 +36310,32 @@ loc_21390:                              ; CODE XREF: sub_2137E+59↓j
                 mov     ah, 0
                 add     di, ax
 
-loc_213C6:                              ; CODE XREF: sub_2137E+20↑j
-                                        ; sub_2137E+35↑j
+loc_213C6:                              ; CODE XREF: count_reagent_stack+20↑j
+                                        ; count_reagent_stack+35↑j
                 mov     bx, si
                 shl     bx, 1
                 mov     si, [bx-4226h]
 
-loc_213CE:                              ; CODE XREF: sub_2137E+10↑j
+loc_213CE:                              ; CODE XREF: count_reagent_stack+10↑j
                 or      si, si
                 jl      short loc_213D9
                 test    byte ptr [si-5F55h], 18h
                 jnz     short loc_21390
 
-loc_213D9:                              ; CODE XREF: sub_2137E+52↑j
+loc_213D9:                              ; CODE XREF: count_reagent_stack+52↑j
                 mov     ax, di
                 pop     di
                 pop     si
                 pop     bp
                 retf    6
-sub_2137E       endp
+count_reagent_stack endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame
 
-sub_213E1       proc far                ; CODE XREF: sub_16399+595↑P
+spellbook_build_masks proc far          ; CODE XREF: sub_16399+595↑P
                                         ; sub_16399+C78↑P ...
 
 var_E           = word ptr -0Eh
@@ -36357,13 +36357,13 @@ var_2           = word ptr -2
                 jmp     short loc_21402
 ; ---------------------------------------------------------------------------
 
-loc_213F7:                              ; CODE XREF: sub_213E1+24↓j
+loc_213F7:                              ; CODE XREF: spellbook_build_masks+24↓j
                 mov     bx, di
                 shl     bx, 1
                 mov     word ptr [bx-1466h], 0
                 inc     di
 
-loc_21402:                              ; CODE XREF: sub_213E1+14↑j
+loc_21402:                              ; CODE XREF: spellbook_build_masks+14↑j
                 cmp     di, 8
                 jl      short loc_213F7
                 push    word_4C3E6
@@ -36372,7 +36372,7 @@ loc_21402:                              ; CODE XREF: sub_213E1+14↑j
                 jmp     short loc_21478
 ; ---------------------------------------------------------------------------
 
-loc_21415:                              ; CODE XREF: sub_213E1+9B↓j
+loc_21415:                              ; CODE XREF: spellbook_build_masks+9B↓j
                 mov     bx, [bp+var_E]
                 shl     bx, 1
                 add     bx, 4EE4h
@@ -36387,7 +36387,7 @@ loc_21415:                              ; CODE XREF: sub_213E1+9B↓j
                 jmp     short loc_2147E
 ; ---------------------------------------------------------------------------
 
-loc_21435:                              ; CODE XREF: sub_213E1+4B↑j
+loc_21435:                              ; CODE XREF: spellbook_build_masks+4B↑j
                 mov     bx, si
                 mov     cl, 4
                 sar     bx, cl
@@ -36403,7 +36403,7 @@ loc_21435:                              ; CODE XREF: sub_213E1+4B↑j
                 jnz     short loc_21458
                 mov     [bp+var_C], si
 
-loc_21458:                              ; CODE XREF: sub_213E1+72↑j
+loc_21458:                              ; CODE XREF: spellbook_build_masks+72↑j
                 mov     ax, si
                 mov     cl, al
                 and     cl, 0Fh
@@ -36415,15 +36415,15 @@ loc_21458:                              ; CODE XREF: sub_213E1+72↑j
                 shl     bx, 1
                 or      [bx-1466h], ax
 
-loc_21470:                              ; CODE XREF: sub_213E1+6C↑j
+loc_21470:                              ; CODE XREF: spellbook_build_masks+6C↑j
                 call    next_child_of
                 mov     [bp+var_E], ax
 
-loc_21478:                              ; CODE XREF: sub_213E1+32↑j
+loc_21478:                              ; CODE XREF: spellbook_build_masks+32↑j
                 cmp     [bp+var_E], 0
                 jge     short loc_21415
 
-loc_2147E:                              ; CODE XREF: sub_213E1+52↑j
+loc_2147E:                              ; CODE XREF: spellbook_build_masks+52↑j
                 mov     bx, word_4C3E6
                 shl     bx, 1
                 add     bx, 4EE4h
@@ -36449,14 +36449,14 @@ loc_2147E:                              ; CODE XREF: sub_213E1+52↑j
                 pop     ax
                 mov     es:[bx+1], al
 
-loc_214BB:                              ; CODE XREF: sub_213E1+AE↑j
-                                        ; sub_213E1+C3↑j
+loc_214BB:                              ; CODE XREF: spellbook_build_masks+AE↑j
+                                        ; spellbook_build_masks+C3↑j
                 cmp     word_4C3E8, 0
                 jnz     short loc_214C5
                 jmp     loc_2157E
 ; ---------------------------------------------------------------------------
 
-loc_214C5:                              ; CODE XREF: sub_213E1+DF↑j
+loc_214C5:                              ; CODE XREF: spellbook_build_masks+DF↑j
                 mov     [bp+var_C], 0
                 push    word_4C3E8
                 call    first_child_of
@@ -36464,7 +36464,7 @@ loc_214C5:                              ; CODE XREF: sub_213E1+DF↑j
                 jmp     short loc_2153B
 ; ---------------------------------------------------------------------------
 
-loc_214D8:                              ; CODE XREF: sub_213E1+15E↓j
+loc_214D8:                              ; CODE XREF: spellbook_build_masks+15E↓j
                 mov     bx, [bp+var_E]
                 shl     bx, 1
                 add     bx, 4EE4h
@@ -36479,7 +36479,7 @@ loc_214D8:                              ; CODE XREF: sub_213E1+15E↓j
                 jmp     short loc_21541
 ; ---------------------------------------------------------------------------
 
-loc_214F8:                              ; CODE XREF: sub_213E1+10E↑j
+loc_214F8:                              ; CODE XREF: spellbook_build_masks+10E↑j
                 mov     bx, si
                 mov     cl, 4
                 sar     bx, cl
@@ -36495,7 +36495,7 @@ loc_214F8:                              ; CODE XREF: sub_213E1+10E↑j
                 jnz     short loc_2151B
                 mov     [bp+var_C], si
 
-loc_2151B:                              ; CODE XREF: sub_213E1+135↑j
+loc_2151B:                              ; CODE XREF: spellbook_build_masks+135↑j
                 mov     ax, si
                 mov     cl, al
                 and     cl, 0Fh
@@ -36507,15 +36507,15 @@ loc_2151B:                              ; CODE XREF: sub_213E1+135↑j
                 shl     bx, 1
                 or      [bx-1466h], ax
 
-loc_21533:                              ; CODE XREF: sub_213E1+12F↑j
+loc_21533:                              ; CODE XREF: spellbook_build_masks+12F↑j
                 call    next_child_of
                 mov     [bp+var_E], ax
 
-loc_2153B:                              ; CODE XREF: sub_213E1+F5↑j
+loc_2153B:                              ; CODE XREF: spellbook_build_masks+F5↑j
                 cmp     [bp+var_E], 0
                 jge     short loc_214D8
 
-loc_21541:                              ; CODE XREF: sub_213E1+115↑j
+loc_21541:                              ; CODE XREF: spellbook_build_masks+115↑j
                 mov     bx, word_4C3E8
                 shl     bx, 1
                 add     bx, 4EE4h
@@ -36541,36 +36541,36 @@ loc_21541:                              ; CODE XREF: sub_213E1+115↑j
                 pop     ax
                 mov     es:[bx+1], al
 
-loc_2157E:                              ; CODE XREF: sub_213E1+E1↑j
-                                        ; sub_213E1+171↑j ...
+loc_2157E:                              ; CODE XREF: spellbook_build_masks+E1↑j
+                                        ; spellbook_build_masks+171↑j ...
                 cmp     [bp+var_2], 0
                 jz      short loc_21598
                 xor     di, di
                 jmp     short loc_21593
 ; ---------------------------------------------------------------------------
 
-loc_21588:                              ; CODE XREF: sub_213E1+1B5↓j
+loc_21588:                              ; CODE XREF: spellbook_build_masks+1B5↓j
                 mov     bx, di
                 shl     bx, 1
                 mov     word ptr [bx-1466h], 0FFFFh
                 inc     di
 
-loc_21593:                              ; CODE XREF: sub_213E1+1A5↑j
+loc_21593:                              ; CODE XREF: spellbook_build_masks+1A5↑j
                 cmp     di, 8
                 jl      short loc_21588
 
-loc_21598:                              ; CODE XREF: sub_213E1+1A1↑j
+loc_21598:                              ; CODE XREF: spellbook_build_masks+1A1↑j
                 xor     di, di
                 jmp     short loc_215A7
 ; ---------------------------------------------------------------------------
 
-loc_2159C:                              ; CODE XREF: sub_213E1+1C9↓j
+loc_2159C:                              ; CODE XREF: spellbook_build_masks+1C9↓j
                 mov     bx, di
                 shl     bx, 1
                 and     word ptr [bx-1466h], 3FFh
                 inc     di
 
-loc_215A7:                              ; CODE XREF: sub_213E1+1B9↑j
+loc_215A7:                              ; CODE XREF: spellbook_build_masks+1B9↑j
                 cmp     di, 8
                 jl      short loc_2159C
                 cmp     word_4C3E6, 0
@@ -36585,7 +36585,7 @@ loc_215A7:                              ; CODE XREF: sub_213E1+1B9↑j
                 jmp     short loc_215DB
 ; ---------------------------------------------------------------------------
 
-loc_215C8:                              ; CODE XREF: sub_213E1+1D0↑j
+loc_215C8:                              ; CODE XREF: spellbook_build_masks+1D0↑j
                 mov     bx, word_4C3E8
                 shl     bx, 1
                 add     bx, 4EE4h
@@ -36594,7 +36594,7 @@ loc_215C8:                              ; CODE XREF: sub_213E1+1D0↑j
                 mov     al, es:[bx+1]
                 mov     byte_4C403, al
 
-loc_215DB:                              ; CODE XREF: sub_213E1+1E5↑j
+loc_215DB:                              ; CODE XREF: spellbook_build_masks+1E5↑j
                 mov     byte_4C401, 0FFh
                 mov     [bp+var_6], 0
                 mov     al, byte_4C403
@@ -36607,12 +36607,12 @@ loc_215DB:                              ; CODE XREF: sub_213E1+1E5↑j
                 jmp     short loc_21660
 ; ---------------------------------------------------------------------------
 
-loc_215FA:                              ; CODE XREF: sub_213E1+287↓j
+loc_215FA:                              ; CODE XREF: spellbook_build_masks+287↓j
                 mov     [bp+var_8], 0
                 jmp     short loc_21657
 ; ---------------------------------------------------------------------------
 
-loc_21601:                              ; CODE XREF: sub_213E1+27A↓j
+loc_21601:                              ; CODE XREF: spellbook_build_masks+27A↓j
                 mov     bx, [bp+var_A]
                 shl     bx, 1
                 mov     ax, [bx-1466h]
@@ -36628,7 +36628,7 @@ loc_21601:                              ; CODE XREF: sub_213E1+27A↓j
                 mov     al, byte ptr [bp+var_6]
                 mov     byte_4C401, al
 
-loc_21629:                              ; CODE XREF: sub_213E1+240↑j
+loc_21629:                              ; CODE XREF: spellbook_build_masks+240↑j
                 mov     ax, [bp+var_A]
                 mov     cl, 4
                 shl     ax, cl
@@ -36646,41 +36646,41 @@ loc_21629:                              ; CODE XREF: sub_213E1+240↑j
                 jmp     short loc_2165D
 ; ---------------------------------------------------------------------------
 
-loc_21651:                              ; CODE XREF: sub_213E1+239↑j
-                                        ; sub_213E1+25A↑j
+loc_21651:                              ; CODE XREF: spellbook_build_masks+239↑j
+                                        ; spellbook_build_masks+25A↑j
                 inc     [bp+var_6]
 
-loc_21654:                              ; CODE XREF: sub_213E1+231↑j
+loc_21654:                              ; CODE XREF: spellbook_build_masks+231↑j
                 inc     [bp+var_8]
 
-loc_21657:                              ; CODE XREF: sub_213E1+21E↑j
+loc_21657:                              ; CODE XREF: spellbook_build_masks+21E↑j
                 cmp     [bp+var_8], 10h
                 jl      short loc_21601
 
-loc_2165D:                              ; CODE XREF: sub_213E1+267↑j
-                                        ; sub_213E1+26E↑j
+loc_2165D:                              ; CODE XREF: spellbook_build_masks+267↑j
+                                        ; spellbook_build_masks+26E↑j
                 inc     [bp+var_A]
 
-loc_21660:                              ; CODE XREF: sub_213E1+217↑j
+loc_21660:                              ; CODE XREF: spellbook_build_masks+217↑j
                 mov     ax, [bp+var_A]
                 cmp     ax, [bp+var_4]
                 jg      short loc_2166B
                 jmp     loc_215FA
 ; ---------------------------------------------------------------------------
 
-loc_2166B:                              ; CODE XREF: sub_213E1+285↑j
+loc_2166B:                              ; CODE XREF: spellbook_build_masks+285↑j
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf
-sub_213E1       endp
+spellbook_build_masks endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_21671       proc far                ; CODE XREF: spell_enchant+163↓p
+spellbook_draw_picture proc far         ; CODE XREF: spell_enchant+163↓p
                                         ; cmd_cast+71↓p ...
                 push    si
                 mov     ax, 0B0h
@@ -36727,14 +36727,14 @@ sub_21671       proc far                ; CODE XREF: spell_enchant+163↓p
                 call    sub_14690
                 pop     si
                 retf
-sub_21671       endp
+spellbook_draw_picture endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame
 
-sub_216F9       proc far                ; CODE XREF: sub_21833+18E↓p
+spellbook_row_reagents proc far         ; CODE XREF: spellbook_draw_page+18E↓p
 
 var_5           = byte ptr -5
 var_4           = word ptr -4
@@ -36759,13 +36759,13 @@ arg_4           = word ptr  0Ah
                 cmp     si, 70h ; 'p'
                 jnz     short loc_21782
 
-loc_21720:                              ; CODE XREF: sub_216F9+1B↑j
-                                        ; sub_216F9+20↑j
+loc_21720:                              ; CODE XREF: spellbook_row_reagents+1B↑j
+                                        ; spellbook_row_reagents+20↑j
                 mov     [bp+var_4], 0
                 jmp     short loc_21753
 ; ---------------------------------------------------------------------------
 
-loc_21727:                              ; CODE XREF: sub_216F9+5E↓j
+loc_21727:                              ; CODE XREF: spellbook_row_reagents+5E↓j
                 mov     al, [bp+var_5]
                 mov     cl, byte ptr [bp+var_4]
                 shr     al, cl
@@ -36778,17 +36778,17 @@ loc_21727:                              ; CODE XREF: sub_216F9+5E↓j
                 xor     ax, ax
                 push    ax
                 push    cs
-                call    near ptr sub_2137E
+                call    near ptr count_reagent_stack
                 mov     di, ax
                 cmp     di, [bp+var_2]
                 jge     short loc_21750
                 mov     [bp+var_2], di
 
-loc_21750:                              ; CODE XREF: sub_216F9+38↑j
-                                        ; sub_216F9+52↑j
+loc_21750:                              ; CODE XREF: spellbook_row_reagents+38↑j
+                                        ; spellbook_row_reagents+52↑j
                 inc     [bp+var_4]
 
-loc_21753:                              ; CODE XREF: sub_216F9+2C↑j
+loc_21753:                              ; CODE XREF: spellbook_row_reagents+2C↑j
                 cmp     [bp+var_4], 8
                 jl      short loc_21727
                 cmp     si, 7
@@ -36796,10 +36796,10 @@ loc_21753:                              ; CODE XREF: sub_216F9+2C↑j
                 cmp     si, 70h ; 'p'
                 jnz     short loc_21768
 
-loc_21763:                              ; CODE XREF: sub_216F9+63↑j
+loc_21763:                              ; CODE XREF: spellbook_row_reagents+63↑j
                 mov     [bp+var_2], 1
 
-loc_21768:                              ; CODE XREF: sub_216F9+68↑j
+loc_21768:                              ; CODE XREF: spellbook_row_reagents+68↑j
                 mov     al, byte ptr [bp+var_2]
                 mov     bx, [bp+arg_0]
                 mov     [bx-1442h], al
@@ -36810,21 +36810,21 @@ loc_21768:                              ; CODE XREF: sub_216F9+68↑j
                 call    scroll_printf
                 add     sp, 6
 
-loc_21782:                              ; CODE XREF: sub_216F9+25↑j
+loc_21782:                              ; CODE XREF: spellbook_row_reagents+25↑j
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf    6
-sub_216F9       endp
+spellbook_row_reagents endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame
 
-sub_2178A       proc far                ; CODE XREF: sub_16016+3B↑P
-                                        ; sub_16016+A3↑P ...
+spellbook_row_of_spell proc far         ; CODE XREF: spellbook_direction_key+3B↑P
+                                        ; spellbook_direction_key+A3↑P ...
 
 arg_0           = word ptr  6
 
@@ -36835,7 +36835,7 @@ arg_0           = word ptr  6
                 jmp     short loc_217A2
 ; ---------------------------------------------------------------------------
 
-loc_21792:                              ; CODE XREF: sub_2178A+1B↓j
+loc_21792:                              ; CODE XREF: spellbook_row_of_spell+1B↓j
                 mov     al, [si-144Ah]
                 mov     ah, 0
                 cmp     ax, [bp+arg_0]
@@ -36844,26 +36844,26 @@ loc_21792:                              ; CODE XREF: sub_2178A+1B↓j
                 jmp     short loc_217AA
 ; ---------------------------------------------------------------------------
 
-loc_217A1:                              ; CODE XREF: sub_2178A+11↑j
+loc_217A1:                              ; CODE XREF: spellbook_row_of_spell+11↑j
                 inc     si
 
-loc_217A2:                              ; CODE XREF: sub_2178A+6↑j
+loc_217A2:                              ; CODE XREF: spellbook_row_of_spell+6↑j
                 cmp     si, 8
                 jl      short loc_21792
                 mov     ax, 0FFFFh
 
-loc_217AA:                              ; CODE XREF: sub_2178A+15↑j
+loc_217AA:                              ; CODE XREF: spellbook_row_of_spell+15↑j
                 pop     si
                 pop     bp
                 retf    2
-sub_2178A       endp
+spellbook_row_of_spell endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame
 
-sub_217AF       proc far                ; CODE XREF: cmd_cast+2C1↓p
+spellbook_pay_reagents proc far         ; CODE XREF: cmd_cast+2C1↓p
 
 var_3           = byte ptr -3
 var_2           = word ptr -2
@@ -36883,7 +36883,7 @@ arg_4           = word ptr  0Ah
                 jmp     short loc_21818
 ; ---------------------------------------------------------------------------
 
-loc_217C8:                              ; CODE XREF: sub_217AF+6D↓j
+loc_217C8:                              ; CODE XREF: spellbook_pay_reagents+6D↓j
                 mov     al, [bp+var_3]
                 mov     cl, byte ptr [bp+var_2]
                 shr     al, cl
@@ -36895,7 +36895,7 @@ loc_217C8:                              ; CODE XREF: sub_217AF+6D↓j
                 jmp     short loc_21811
 ; ---------------------------------------------------------------------------
 
-loc_217DF:                              ; CODE XREF: sub_217AF+64↓j
+loc_217DF:                              ; CODE XREF: spellbook_pay_reagents+64↓j
                 mov     bx, [bp+var_2]
                 shl     bx, 1
                 mov     ax, [bx+0D34h]
@@ -36914,20 +36914,20 @@ loc_217DF:                              ; CODE XREF: sub_217AF+64↓j
                 jmp     short loc_21815
 ; ---------------------------------------------------------------------------
 
-loc_21809:                              ; CODE XREF: sub_217AF+49↑j
+loc_21809:                              ; CODE XREF: spellbook_pay_reagents+49↑j
                 mov     bx, si
                 shl     bx, 1
                 mov     si, [bx-4226h]
 
-loc_21811:                              ; CODE XREF: sub_217AF+2E↑j
+loc_21811:                              ; CODE XREF: spellbook_pay_reagents+2E↑j
                 or      si, si
                 jge     short loc_217DF
 
-loc_21815:                              ; CODE XREF: sub_217AF+23↑j
-                                        ; sub_217AF+58↑j
+loc_21815:                              ; CODE XREF: spellbook_pay_reagents+23↑j
+                                        ; spellbook_pay_reagents+58↑j
                 inc     [bp+var_2]
 
-loc_21818:                              ; CODE XREF: sub_217AF+17↑j
+loc_21818:                              ; CODE XREF: spellbook_pay_reagents+17↑j
                 cmp     [bp+var_2], 8
                 jl      short loc_217C8
                 cmp     [bp+arg_2], 7
@@ -36935,20 +36935,20 @@ loc_21818:                              ; CODE XREF: sub_217AF+17↑j
                 mov     bx, [bp+arg_0]
                 dec     byte ptr [bx-1442h]
 
-loc_2182B:                              ; CODE XREF: sub_217AF+73↑j
+loc_2182B:                              ; CODE XREF: spellbook_pay_reagents+73↑j
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf    6
-sub_217AF       endp
+spellbook_pay_reagents endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 ; Attributes: bp-based frame
 
-sub_21833       proc far                ; CODE XREF: sub_16399+59A↑P
+spellbook_draw_page proc far            ; CODE XREF: sub_16399+59A↑P
                                         ; sub_16399+C7D↑P ...
 
 var_16          = word ptr -16h
@@ -36976,7 +36976,7 @@ var_2           = word ptr -2
                 jz      short loc_21853
                 call    sub_3B076
 
-loc_21853:                              ; CODE XREF: sub_21833+19↑j
+loc_21853:                              ; CODE XREF: spellbook_draw_page+19↑j
                 mov     word ptr video_driver_call, 6
                 push    word_402A4
                 call    video_driver_call
@@ -37003,11 +37003,11 @@ loc_21853:                              ; CODE XREF: sub_21833+19↑j
                 jmp     short loc_2189E
 ; ---------------------------------------------------------------------------
 
-loc_21898:                              ; CODE XREF: sub_21833+6E↓j
+loc_21898:                              ; CODE XREF: spellbook_draw_page+6E↓j
                 mov     byte ptr [si-1453h], 0FFh
                 inc     si
 
-loc_2189E:                              ; CODE XREF: sub_21833+63↑j
+loc_2189E:                              ; CODE XREF: spellbook_draw_page+63↑j
                 cmp     si, 4
                 jl      short loc_21898
                 mov     [bp+var_14], 1
@@ -37018,12 +37018,12 @@ loc_2189E:                              ; CODE XREF: sub_21833+63↑j
                 jmp     loc_21A47
 ; ---------------------------------------------------------------------------
 
-loc_218BF:                              ; CODE XREF: sub_21833+21A↓j
+loc_218BF:                              ; CODE XREF: spellbook_draw_page+21A↓j
                 mov     [bp+var_A], 0
                 jmp     loc_21A3B
 ; ---------------------------------------------------------------------------
 
-loc_218C7:                              ; CODE XREF: sub_21833+20E↓j
+loc_218C7:                              ; CODE XREF: spellbook_draw_page+20E↓j
                 mov     bx, [bp+var_C]
                 shl     bx, 1
                 mov     ax, [bx-1466h]
@@ -37034,7 +37034,7 @@ loc_218C7:                              ; CODE XREF: sub_21833+20E↓j
                 jmp     loc_21A38
 ; ---------------------------------------------------------------------------
 
-loc_218DD:                              ; CODE XREF: sub_21833+A5↑j
+loc_218DD:                              ; CODE XREF: spellbook_draw_page+A5↑j
                 mov     al, byte_4C401
                 mov     ah, 0
                 cmp     ax, [bp+var_8]
@@ -37045,33 +37045,33 @@ loc_218DD:                              ; CODE XREF: sub_21833+A5↑j
                 mov     ax, [bp+var_C]
                 mov     [bp+var_2], ax
 
-loc_218F6:                              ; CODE XREF: sub_21833+BB↑j
+loc_218F6:                              ; CODE XREF: spellbook_draw_page+BB↑j
                 mov     di, [bp+var_C]
                 mov     ax, [bp+var_A]
                 mov     [bp+var_6], ax
                 jmp     loc_21A38
 ; ---------------------------------------------------------------------------
 
-loc_21902:                              ; CODE XREF: sub_21833+B2↑j
+loc_21902:                              ; CODE XREF: spellbook_draw_page+B2↑j
                 cmp     [bp+var_4], 0FFFFh
                 jnz     short loc_2190E
                 mov     ax, [bp+var_C]
                 mov     [bp+var_4], ax
 
-loc_2190E:                              ; CODE XREF: sub_21833+D3↑j
+loc_2190E:                              ; CODE XREF: spellbook_draw_page+D3↑j
                 cmp     [bp+var_16], 8
                 jl      short loc_21917
                 jmp     loc_219FD
 ; ---------------------------------------------------------------------------
 
-loc_21917:                              ; CODE XREF: sub_21833+DF↑j
+loc_21917:                              ; CODE XREF: spellbook_draw_page+DF↑j
                 mov     ax, [bp+var_C]
                 cmp     ax, [bp+var_4]
                 jz      short loc_21922
                 jmp     loc_219FD
 ; ---------------------------------------------------------------------------
 
-loc_21922:                              ; CODE XREF: sub_21833+EA↑j
+loc_21922:                              ; CODE XREF: spellbook_draw_page+EA↑j
                 cmp     ax, di
                 jnz     short loc_21939
                 mov     ax, [bp+var_A]
@@ -37081,8 +37081,8 @@ loc_21922:                              ; CODE XREF: sub_21833+EA↑j
                 jnz     short loc_21939
                 mov     byte_4C3FE, 2
 
-loc_21939:                              ; CODE XREF: sub_21833+F1↑j
-                                        ; sub_21833+F9↑j ...
+loc_21939:                              ; CODE XREF: spellbook_draw_page+F1↑j
+                                        ; spellbook_draw_page+F9↑j ...
                 mov     ax, [bp+var_C]
                 cmp     ax, [bp+var_2]
                 jle     short loc_2195D
@@ -37094,24 +37094,24 @@ loc_21939:                              ; CODE XREF: sub_21833+F1↑j
                 jmp     short loc_21955
 ; ---------------------------------------------------------------------------
 
-loc_21952:                              ; CODE XREF: sub_21833+119↑j
+loc_21952:                              ; CODE XREF: spellbook_draw_page+119↑j
                 mov     al, byte_4C3FE
 
-loc_21955:                              ; CODE XREF: sub_21833+11D↑j
+loc_21955:                              ; CODE XREF: spellbook_draw_page+11D↑j
                 mov     dx, di
                 sub     dl, al
                 mov     byte_4C3FD, dl
 
-loc_2195D:                              ; CODE XREF: sub_21833+10C↑j
-                                        ; sub_21833+112↑j
+loc_2195D:                              ; CODE XREF: spellbook_draw_page+10C↑j
+                                        ; spellbook_draw_page+112↑j
                 cmp     byte_4C3FD, 0FFh
                 jz      short loc_21970
                 cmp     byte_4C3FE, 0FFh
                 jnz     short loc_21970
                 mov     byte_4C3FE, 1
 
-loc_21970:                              ; CODE XREF: sub_21833+12F↑j
-                                        ; sub_21833+136↑j
+loc_21970:                              ; CODE XREF: spellbook_draw_page+12F↑j
+                                        ; spellbook_draw_page+136↑j
                 mov     ax, [bp+var_C]
                 mov     cl, 4
                 shl     ax, cl
@@ -37122,7 +37122,7 @@ loc_21970:                              ; CODE XREF: sub_21833+12F↑j
                 mov     [bx-144Ah], al
                 push    [bp+var_14]
                 push    [bp+var_12]
-                call    sub_174CF
+                call    scroll_set_cursor
                 mov     bx, [bp+var_E]
                 shl     bx, 1
                 push    word ptr [bx+0C24h]
@@ -37135,12 +37135,12 @@ loc_21970:                              ; CODE XREF: sub_21833+12F↑j
                 add     ax, 0Dh
                 push    ax
                 push    [bp+var_12]
-                call    sub_174CF
+                call    scroll_set_cursor
                 push    [bp+var_10]
                 push    [bp+var_E]
                 push    [bp+var_16]
                 push    cs
-                call    near ptr sub_216F9
+                call    near ptr spellbook_row_reagents
                 mov     al, byte_4C403
                 mov     ah, 0
                 cmp     ax, [bp+var_E]
@@ -37149,14 +37149,14 @@ loc_21970:                              ; CODE XREF: sub_21833+12F↑j
                 dec     ax
                 push    ax
                 push    [bp+var_12]
-                call    sub_174CF
+                call    scroll_set_cursor
                 mov     ax, 1Ah
                 push    ax
                 call    scroll_put_char
                 mov     bx, [bp+var_16]
                 or      byte ptr [bx-1442h], 80h
 
-loc_219EC:                              ; CODE XREF: sub_21833+199↑j
+loc_219EC:                              ; CODE XREF: spellbook_draw_page+199↑j
                 mov     di, [bp+var_C]
                 mov     ax, [bp+var_A]
                 mov     [bp+var_6], ax
@@ -37165,8 +37165,8 @@ loc_219EC:                              ; CODE XREF: sub_21833+199↑j
                 jmp     short loc_21A38
 ; ---------------------------------------------------------------------------
 
-loc_219FD:                              ; CODE XREF: sub_21833+E1↑j
-                                        ; sub_21833+EC↑j
+loc_219FD:                              ; CODE XREF: spellbook_draw_page+E1↑j
+                                        ; spellbook_draw_page+EC↑j
                 cmp     byte_4C3FF, 0FFh
                 jnz     short loc_21A18
                 mov     ax, [bp+var_C]
@@ -37177,13 +37177,13 @@ loc_219FD:                              ; CODE XREF: sub_21833+E1↑j
                 jle     short loc_21A18
                 mov     byte_4C3FF, 2
 
-loc_21A18:                              ; CODE XREF: sub_21833+1CF↑j
-                                        ; sub_21833+1D6↑j ...
+loc_21A18:                              ; CODE XREF: spellbook_draw_page+1CF↑j
+                                        ; spellbook_draw_page+1D6↑j ...
                 cmp     byte_4C3FF, 0FFh
                 jnz     short loc_21A24
                 mov     byte_4C3FF, 1
 
-loc_21A24:                              ; CODE XREF: sub_21833+1EA↑j
+loc_21A24:                              ; CODE XREF: spellbook_draw_page+1EA↑j
                 cmp     byte_4C400, 0FFh
                 jnz     short loc_21A38
                 mov     ax, [bp+var_C]
@@ -37192,33 +37192,33 @@ loc_21A24:                              ; CODE XREF: sub_21833+1EA↑j
                 mov     al, byte ptr [bp+var_C]
                 mov     byte_4C400, al
 
-loc_21A38:                              ; CODE XREF: sub_21833+A7↑j
-                                        ; sub_21833+CC↑j ...
+loc_21A38:                              ; CODE XREF: spellbook_draw_page+A7↑j
+                                        ; spellbook_draw_page+CC↑j ...
                 inc     [bp+var_A]
 
-loc_21A3B:                              ; CODE XREF: sub_21833+91↑j
+loc_21A3B:                              ; CODE XREF: spellbook_draw_page+91↑j
                 cmp     [bp+var_A], 10h
                 jge     short loc_21A44
                 jmp     loc_218C7
 ; ---------------------------------------------------------------------------
 
-loc_21A44:                              ; CODE XREF: sub_21833+20C↑j
+loc_21A44:                              ; CODE XREF: spellbook_draw_page+20C↑j
                 inc     [bp+var_C]
 
-loc_21A47:                              ; CODE XREF: sub_21833+89↑j
+loc_21A47:                              ; CODE XREF: spellbook_draw_page+89↑j
                 cmp     [bp+var_C], 8
                 jge     short loc_21A50
                 jmp     loc_218BF
 ; ---------------------------------------------------------------------------
 
-loc_21A50:                              ; CODE XREF: sub_21833+218↑j
+loc_21A50:                              ; CODE XREF: spellbook_draw_page+218↑j
                 mov     al, byte ptr [bp+var_16]
                 mov     byte_4C3FA, al
                 mov     si, 1
                 jmp     short loc_21AA7
 ; ---------------------------------------------------------------------------
 
-loc_21A5B:                              ; CODE XREF: sub_21833+277↓j
+loc_21A5B:                              ; CODE XREF: spellbook_draw_page+277↓j
                 cmp     byte ptr [si-1453h], 0FFh
                 jz      short loc_21A86
                 mov     word ptr video_driver_call, 2Dh ; '-'
@@ -37238,7 +37238,7 @@ loc_21A5B:                              ; CODE XREF: sub_21833+277↓j
                 jmp     short loc_21AA6
 ; ---------------------------------------------------------------------------
 
-loc_21A86:                              ; CODE XREF: sub_21833+22D↑j
+loc_21A86:                              ; CODE XREF: spellbook_draw_page+22D↑j
                 mov     word ptr video_driver_call, 2Dh ; '-'
                 mov     ax, 19Bh
                 push    ax
@@ -37253,17 +37253,17 @@ loc_21A86:                              ; CODE XREF: sub_21833+22D↑j
                 push    ax
                 call    video_driver_call
 
-loc_21AA6:                              ; CODE XREF: sub_21833+251↑j
+loc_21AA6:                              ; CODE XREF: spellbook_draw_page+251↑j
                 inc     si
 
-loc_21AA7:                              ; CODE XREF: sub_21833+226↑j
+loc_21AA7:                              ; CODE XREF: spellbook_draw_page+226↑j
                 cmp     si, 3
                 jl      short loc_21A5B
                 mov     ax, 0Bh
                 push    ax
                 mov     ax, 0Ah
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 mov     bx, [bp+var_4]
                 shl     bx, 1
                 push    word ptr [bx+0DC4h]
@@ -37276,7 +37276,7 @@ loc_21AA7:                              ; CODE XREF: sub_21833+226↑j
                 push    ax
                 mov     ax, 0Bh
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 push    ds
                 mov     ax, offset aLevel ; "level"
                 push    ax
@@ -37290,13 +37290,13 @@ loc_21AA7:                              ; CODE XREF: sub_21833+226↑j
                 jz      short loc_21AFD
                 call    sub_3B065
 
-loc_21AFD:                              ; CODE XREF: sub_21833+2C3↑j
+loc_21AFD:                              ; CODE XREF: spellbook_draw_page+2C3↑j
                 pop     di
                 pop     si
                 mov     sp, bp
                 pop     bp
                 retf
-sub_21833       endp
+spellbook_draw_page endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -43358,11 +43358,11 @@ loc_2495E:                              ; CODE XREF: spell_enchant+114↑j
                 mov     ax, [bp+var_6]
                 mov     word_4C3E8, ax
                 push    cs
-                call    near ptr sub_213E1
+                call    near ptr spellbook_build_masks
                 push    cs
-                call    near ptr sub_21671
+                call    near ptr spellbook_draw_picture
                 push    cs
-                call    near ptr sub_21833
+                call    near ptr spellbook_draw_page
                 mov     word_3DD10, 0A1h
                 push    ds
                 mov     ax, offset aWith ; "With: "
@@ -45630,7 +45630,7 @@ loc_25A1A:                              ; CODE XREF: cmd_cast+23↑j
                 mov     ah, 0
                 mov     di, ax
                 push    cs
-                call    near ptr sub_213E1
+                call    near ptr spellbook_build_masks
                 xor     si, si
                 jmp     short loc_25A3D
 ; ---------------------------------------------------------------------------
@@ -45660,9 +45660,9 @@ loc_25A42:                              ; CODE XREF: cmd_cast+54↑j
 
 loc_25A56:                              ; CODE XREF: cmd_cast+5F↑j
                 push    cs
-                call    near ptr sub_21671
+                call    near ptr spellbook_draw_picture
                 push    cs
-                call    near ptr sub_21833
+                call    near ptr spellbook_draw_page
                 mov     ax, word_3DD10
                 mov     word_4C3FB, ax
                 mov     word_3DD10, 0A1h
@@ -45815,7 +45815,7 @@ loc_25B9E:                              ; CODE XREF: cmd_cast+1D8↓j
                 mov     ax, si
                 inc     ax
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 mov     ax, 20h ; ' '
                 push    ax
                 call    scroll_put_char
@@ -45831,7 +45831,7 @@ loc_25BBB:                              ; CODE XREF: cmd_cast+1B6↑j
                 mov     ax, word_48F03
                 inc     ax
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 mov     ax, 1Ah
                 push    ax
                 call    scroll_put_char
@@ -45912,7 +45912,7 @@ loc_25C4F:                              ; CODE XREF: cmd_cast+24C↑j
 loc_25C74:                              ; CODE XREF: cmd_cast+272↑j
                 push    [bp+var_8]
                 push    cs
-                call    near ptr sub_2178A
+                call    near ptr spellbook_row_of_spell
                 mov     bx, ax
                 test    byte ptr [bx-1442h], 7Fh
                 jnz     short loc_25C9E
@@ -45935,7 +45935,7 @@ loc_25C9E:                              ; CODE XREF: cmd_cast+29C↑j
                 push    [bp+var_8]
                 push    word_48F03
                 push    cs
-                call    near ptr sub_217AF
+                call    near ptr spellbook_pay_reagents
                 mov     al, byte ptr [bp+var_6]
                 sub     [di-650Bh], al
                 push    di
@@ -60121,7 +60121,7 @@ loc_2C67C:                              ; CODE XREF: actor_dies+392↑j
                 inc     dx
                 inc     dx
                 push    dx
-                call    sub_174CF
+                call    scroll_set_cursor
                 test    byte ptr [si-6055h], 8
                 jz      short loc_2C6C7
                 mov     al, byte ptr word_4029C
@@ -67382,7 +67382,7 @@ loc_2FC43:                              ; CODE XREF: show_person+2CF↑j
                 push    dx
                 mov     ax, 0Ah
                 push    ax
-                call    sub_174CF
+                call    scroll_set_cursor
                 push    word ptr [bp+s]
                 push    ds
                 mov     ax, offset aS_15 ; "%s\n"
@@ -68909,9 +68909,9 @@ loc_3078F:                              ; CODE XREF: cmd_look+47D↑j
                 jl      short loc_30776
 
 loc_30795:                              ; CODE XREF: cmd_look+493↑j
-                call    sub_213E1
-                call    sub_21671
-                call    sub_21833
+                call    spellbook_build_masks
+                call    spellbook_draw_picture
+                call    spellbook_draw_page
                 mov     ax, word_3DD10
                 mov     [bp+var_10], ax
                 mov     word_3DD10, 0A1h
@@ -69366,7 +69366,7 @@ loc_30AAE:                              ; CODE XREF: ask_quantity+5B↑j
                 mov     ax, 0Ah
                 push    ax
                 push    [bp+var_6]
-                call    sub_174CF
+                call    scroll_set_cursor
                 push    di
                 push    ds
                 mov     ax, offset aD_3 ; "%d\n"
@@ -69390,7 +69390,7 @@ loc_30B36:                              ; CODE XREF: ask_quantity+DD↑j
                 mov     ax, 0Ah
                 push    ax
                 push    [bp+var_6]
-                call    sub_174CF
+                call    scroll_set_cursor
                 push    ds
                 mov     ax, offset a0   ; "0   \n"
                 push    ax
@@ -78743,7 +78743,7 @@ loc_350AF:                              ; CODE XREF: use_crystal_ball+A6↑j
                 mov     ax, 0Ch
                 push    ax
                 push    [bp+var_6]
-                call    sub_174CF
+                call    scroll_set_cursor
                 push    ds
                 mov     ax, offset a0   ; "0   \n"
                 push    ax
@@ -95871,7 +95871,7 @@ word_3D9E4      dw 0                    ; DATA XREF: load_file:loc_10E2B↑r
                 db 0EBh
                 db    1
 word_3D9E8      dw 1ECh                 ; DATA XREF: sub_113BB+1A↑r
-word_3D9EA      dw 1F6h                 ; DATA XREF: sub_21671+4F↑r
+word_3D9EA      dw 1F6h                 ; DATA XREF: spellbook_draw_picture+4F↑r
                 db    3
                 db    2
                 db  0Fh
@@ -96452,8 +96452,8 @@ byte_3DCE4      db 0                    ; DATA XREF: redraw_screen+187↑r
                                         ; command_loop+9C↑w ...
 byte_3DCE5      db 0                    ; DATA XREF: redraw_screen+162↑r
                                         ; command_loop+A2↑w ...
-byte_3DCE6      db 0                    ; DATA XREF: sub_16016:loc_1603C↑w
-                                        ; sub_17056+5↑r ...
+byte_3DCE6      db 0                    ; DATA XREF: spellbook_direction_key:loc_1603C↑w
+                                        ; spellbook_page_turned+5↑r ...
 byte_3DCE7      db 0                    ; DATA XREF: redraw_screen+147↑r
                                         ; command_loop+90↑w ...
 byte_3DCE8      db 0                    ; DATA XREF: scroll_put_char+48↑r
@@ -96493,9 +96493,9 @@ word_3DD03      dw 0                    ; DATA XREF: advance_time+1DC↑r
 byte_3DD05      db 0                    ; DATA XREF: command_loop+585↑w
                                         ; sub_16399:loc_166A5↑r ...
 word_3DD06      dw 0                    ; DATA XREF: command_loop+590↑w
-                                        ; sub_15F18+6C↑r ...
+                                        ; spell_from_typed_letters+6C↑r ...
 word_3DD08      dw 0                    ; DATA XREF: command_loop+58C↑w
-                                        ; sub_15F18+66↑r ...
+                                        ; spell_from_typed_letters+66↑r ...
 word_3DD0A      dw 0                    ; DATA XREF: sub_16399+6B↑r
                                         ; sub_16399+78↑w ...
 word_3DD0C      dw 0                    ; DATA XREF: sub_15694:loc_156C5↑r
@@ -99990,7 +99990,7 @@ word_3E644      dw 1464h                ; DATA XREF: unready_special+27↑r
                 db  25h ; %
                 db  73h ; s
                 db    0
-aLevel          db 'level',0            ; DATA XREF: sub_21833+2AA↑o
+aLevel          db 'level',0            ; DATA XREF: spellbook_draw_page+2AA↑o
                 db  0Ah
                 db    0
 aIsCharmed      db ' is charmed.',0Ah,0 ; DATA XREF: charm_actor+78↑o
@@ -151356,10 +151356,10 @@ conv_script_pos dw ?                    ; DATA XREF: conv_read_value+53↑r
                 db    ? ;
                 db    ? ;
                 db    ? ;
-word_4C3E6      dw ?                    ; DATA XREF: sub_15FD1+9↑r
-                                        ; sub_15FD1+13↑r ...
-word_4C3E8      dw ?                    ; DATA XREF: sub_15FD1:loc_15FF6↑r
-                                        ; sub_15FD1+2F↑r ...
+word_4C3E6      dw ?                    ; DATA XREF: spellbook_choose_spell+9↑r
+                                        ; spellbook_choose_spell+13↑r ...
+word_4C3E8      dw ?                    ; DATA XREF: spellbook_choose_spell:loc_15FF6↑r
+                                        ; spellbook_choose_spell+2F↑r ...
                 db    ? ;
                 db    ? ;
                 db    ? ;
@@ -151376,15 +151376,15 @@ word_4C3E8      dw ?                    ; DATA XREF: sub_15FD1:loc_15FF6↑r
                 db    ? ;
                 db    ? ;
                 db    ? ;
-byte_4C3FA      db ?                    ; DATA XREF: sub_15C2B+67↑r
-                                        ; sub_16016:loc_160C7↑r ...
+byte_4C3FA      db ?                    ; DATA XREF: spellbook_mouse_click+67↑r
+                                        ; spellbook_direction_key:loc_160C7↑r ...
 word_4C3FB      dw ?                    ; DATA XREF: cmd_cast+7B↑w
                                         ; cmd_cast+AC↑r ...
 byte_4C3FD      db ?                    ; DATA XREF: read_command_key+194↑r
                                         ; read_command_key:loc_17244↑r ...
-byte_4C3FE      db ?                    ; DATA XREF: sub_16016+1C↑r
+byte_4C3FE      db ?                    ; DATA XREF: spellbook_direction_key+1C↑r
                                         ; read_command_key:loc_17299↑r ...
-byte_4C3FF      db ?                    ; DATA XREF: sub_16016+9↑r
+byte_4C3FF      db ?                    ; DATA XREF: spellbook_direction_key+9↑r
                                         ; read_command_key:loc_17303↑r ...
 byte_4C400      db ?                    ; DATA XREF: read_command_key+1D8↑r
                                         ; read_command_key:loc_17288↑r ...
@@ -151392,13 +151392,13 @@ byte_4C401      db ?                    ; DATA XREF: read_command_key:loc_1720B�
                                         ; read_command_key+19D↑w ...
 byte_4C402      db ?                    ; DATA XREF: spell_magic_arrow+18↑w
                                         ; spell_magic_arrow+62↑w ...
-byte_4C403      db ?                    ; DATA XREF: sub_15FD1+6↑w
-                                        ; sub_16016+35↑r ...
+byte_4C403      db ?                    ; DATA XREF: spellbook_choose_spell+6↑w
+                                        ; spellbook_direction_key+35↑r ...
 byte_4C404      db ?                    ; DATA XREF: cmd_talk+A3↑r
                                         ; cmd_talk+CD↑r ...
 byte_4C405      db ?                    ; DATA XREF: sub_16399+8B5↑r
                                         ; sub_16399:loc_16C6C↑r ...
-byte_4C406      db ?                    ; DATA XREF: sub_17056+11↑r
+byte_4C406      db ?                    ; DATA XREF: spellbook_page_turned+11↑r
                 db    ? ;
                 db    ? ;
                 db    ? ;
