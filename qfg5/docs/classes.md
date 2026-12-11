@@ -200,3 +200,16 @@ start `sub_423E50` calls it through these forwarders), +0x14 `sub_487A70`, +0x1C
 Call chain: validate the start/end region (`FindRegion`, `sub_486E10` = point in polygon) -> `sub_488500` (region route search: region-flag tests bit 1 / list at nav `+0x38/+0x3C`, bit 0 / 0x1000) -> `sub_488F70` / `sub_489140`
 (1300 lines of floating-point geometry: portal crossing and path shortening over precomputed "basis tables", probably the RGD tables at `hdr[19..21]`, 3600 bytes each = 30 x 30 x 4 bytes, `hdr[18]` = 30) -> `sub_488430` (copy the polyline out).
 The A* in `Nav::findPath` (region graph, edge midpoints) is therefore still a stand-in; porting `sub_488500`/`sub_489140` and decoding the 30 x 30 tables is the next step for exact character routes.
+
+### Planner tables (verified on all 111 RGD files; `RgdFile::special/hop/link`, `navtest` with `CHECK_TABLES=1`)
+* `hdr[17]` (nav `+0x100C`) = "basis tables valid" (set in 110 of 111 files; PathTo prints "No valid basis tables!!" otherwise). `hdr[18]` = n hubs, `hdr[21]` = the hub region ids, `hdr[19]` = **hop matrix** (nav `+0x40`),
+  `hdr[20]` = **link matrix** (nav `+0x2C`), both n x n int32 (3600 bytes for n = 30).
+* **Hubs are exactly the regions whose flag word has bit 1 set** (1545 of 1545 over all files; `sub_488500` tests `flags & 2` and looks the region up in the hub list, -2 = not a hub).
+* **Link matrix**: -1 on the diagonal, -2 for unrelated pairs; a non-negative entry means the two hub regions are adjacent (529 of 532 links in all files are real neighbours; 3 are not - possibly one-way). The value itself is a small integer
+  (0-3 in set 200) that is **not** the edge index of the shared edge (tested both with and without boundary edges: 117 / 124 of 532 match), so it is something else (a portal/door number or a cost class) - open.
+* **Hop matrix**: `hop[i][i] = i`, values 0..n-1, rows are almost identical to each other (set 200: column 10 is 12 in nearly every row, column 9 is 9, 16 is 16 ...), only ~12 % agree with "first hub on the
+  shortest region-graph path" (hop count or centroid distance) and following it as a next-hop never terminates, so it is **not** a classic next-hop table: it behaves like a per-target *gateway* (the hub through which a target is
+  entered). Exact semantics open; `sub_488B30` (called when the start region is not a hub) and `sub_489140` consume it.
+* PathTo state (nav object): number of legs `+0x1008`, region id per leg `+0xCE8 + 4*k`, leg points as 16-byte (x, y) records from `+0x68`; `sub_488F70` then validates every consecutive pair of points with two line tests
+  (nav vtbl `+0x20` and `+0x2C`), and `sub_488430` copies the polyline to the caller.
+* Status: the planner (`sub_487FB0`) is **not ported**; `Nav::findPath` keeps the region-graph A*. Nav exposes `specialIndex`, `specialLinkEdge`, `specialHop` for experiments.

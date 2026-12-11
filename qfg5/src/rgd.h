@@ -26,7 +26,13 @@ struct RgdFile {
 	uint32_t hdr[24];                 /* raw header words */
 	uint32_t numRegions;              /* hdr[2]; 16-byte records at hdr[3] (not decoded) */
 	std::vector<double> positions;    /* 3 doubles each (hdr[15] of them at hdr[16]); points in feet, or unit vectors (rays) for early ones */
-	std::vector<RgdEntry> entries;    /* entry points (hdr[6]) */
+	std::vector<RgdEntry> entries;
+	/* path planner tables (hdr[17] != 0): `special` = the regions with flag bit 1 (hubs; hdr[21] lists them), `hop` and `link` = two n x n int32 matrices (hdr[19], hdr[20]) indexed by special index.
+	   link[i][j] >= 0: the special regions i and j are neighbours and the value is the edge of region i that leads to j; -1 on the diagonal, -2 otherwise. hop[i][j]: routing table, exact meaning not decoded. */
+	bool hasPlannerTables;
+	std::vector<uint32_t> special;
+	std::vector<int32_t> hop, link;
+	RgdFile() : numRegions(0), hasPlannerTables(false) {}    /* entry points (hdr[6]) */
 };
 
 /* region containing (x,y) with the highest floor not above z+maxStep (or any if z is NaN-free large); -1 if none */

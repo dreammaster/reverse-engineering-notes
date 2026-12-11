@@ -35,6 +35,13 @@ public:
 	int findRegion(double x, double y, double z = 1e9, double maxStep = 1e9, bool onlyEnabled = true, NavPoint *snapped = 0) const;
 	/* Height of the floor plane of region r at (x, y). */
 	double floorHeight(int r, double x, double y) const { return _rgd.regions[r].floorAt(x, y); }
+	/* Planner hubs ('special' regions = flag bit 1, listed in the RGD): index of region r in that list or -1; link edge between two hubs or -1. */
+	int specialIndex(int r) const { for (size_t i = 0; i < _rgd.special.size(); i++) if ((int)_rgd.special[i] == r) return (int)i; return -1; }
+	size_t numSpecial() const { return _rgd.special.size(); }
+	int specialLinkEdge(int i, int j) const { size_t n = _rgd.special.size(); return (i < 0 || j < 0 || i >= (int)n || j >= (int)n) ? -2 : _rgd.link[(size_t)i * n + j]; }
+	int specialHop(int i, int j) const { size_t n = _rgd.special.size(); return (i < 0 || j < 0 || i >= (int)n || j >= (int)n) ? -2 : _rgd.hop[(size_t)i * n + j]; }
+	const RgdFile &rgd() const { return _rgd; }
+
 	/* Region across edge `edge` of region r, or -1 (also if that region is disabled). */
 	int neighbour(int r, int edge) const;
 

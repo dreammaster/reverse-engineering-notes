@@ -53,6 +53,14 @@ bool rgd_parse(const uint8_t *d, size_t size, RgdFile &o) {
 			r.neighbour.push_back(nb);
 		}
 	}
+	o.hasPlannerTables = false;
+	if (o.hdr[17] && o.hdr[18] && o.hdr[18] < 4096) {
+		uint32_t n = o.hdr[18];
+		o.special.resize(n); o.hop.resize((size_t)n * n); o.link.resize((size_t)n * n);
+		bool ok = rd(d, size, o.hdr[21], &o.special[0], 4u * n) && rd(d, size, o.hdr[19], &o.hop[0], 4u * n * n) && rd(d, size, o.hdr[20], &o.link[0], 4u * n * n);
+		o.hasPlannerTables = ok;
+		if (!ok) { o.special.clear(); o.hop.clear(); o.link.clear(); }
+	}
 	return true;
 }
 
