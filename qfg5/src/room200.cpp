@@ -30,15 +30,24 @@ void Room200Market::update(Game &game) {
 		apply(game, c);
 }
 
-uint32_t Room200Market::metBit(int index) {
+uint32_t Room200Market::killedBit(int index) {
 	// Init order of the NPC blocks: 0x25 -> 0x1000000, 0x26 -> 0x2000000, 0x24 -> 0x4000000, 0x27 -> 0x8000000 (index = object - 0x24)
 	static const uint32_t bits[4] = {0x4000000, 0x1000000, 0x2000000, 0x8000000};
 	return bits[index & 3];
 }
 
-void Room200Market::met(Game &game, int index) {
-	if (index >= 0 && index < 4)
-		game.setSessionFlagsAC(metBit(index), true);
+Room200Market::SayKey Room200Market::killLine(int index) {
+	// Say(tree, noun, verb = 8 (kill), cond) as pushed by the handler; texts: 201/1/8/95 "Your spell has extremely gruesome results." (0x25 juggler), 201/25/8/95 "You utterly destroy the poor, innocent musician." (0x26),
+	// 203/1/8/87 "You disintegrate this doggy." (0x27); the vendor's call is Say(202, 8, 8, 84), whose key is not in the tree (the Katta line is 202/13/8/84: "You completely obliterate this kind Katta.")
+	static const SayKey keys[4] = {{202, 8, 8, 84}, {201, 1, 8, 95}, {201, 25, 8, 95}, {203, 1, 8, 87}};
+	return keys[index & 3];
+}
+
+void Room200Market::killed(Game &game, int index) {
+	if (index < 0 || index >= 4)
+		return;
+	game.setSessionFlagsAC(killedBit(index), true);
+	game.setActorPresent(_npc[index], false);
 }
 
 void Room200Market::dismiss(Game &game, int index) {
@@ -52,11 +61,11 @@ void Room200Market::apply(Game &game, bool closed) {
 	static const int kStallRegions[] = {0x32, 0x0E, 0x33, 0x34, 0x14, 0x42, 0x4F};
 	_closed = closed;
 	for (int i = 0; i < 4; i++) {
-		// Vendors are out only during opening hours and are spawned once per visit, unless already met (bit set in QGGame+0xAC, not cleared again)
+		// Vendors are out only during opening hours and are spawned once per visit, unless already killed (bit set in QGGame+0xAC, not cleared again)
 		if (closed) {
 			game.setActorPresent(_npc[i], false);
 			_spawned[i] = false;
-		} else if (!_spawned[i] && !(game.sessionFlagsAC() & 0x800000) && !(game.sessionFlagsAC() & metBit(i))) {
+		} else if (!_spawned[i] && !(game.sessionFlagsAC() & 0x800000) && !(game.sessionFlagsAC() & killedBit(i))) {
 			_spawned[i] = true;
 			game.setActorPresent(_npc[i], true);
 		}

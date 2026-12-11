@@ -19,10 +19,14 @@ public:
 	void update(Game &game);   /* call every frame: switches the state when the time of day crosses an opening hour */
 	/* The room's market NPCs: present only inside opening hours (the originals also test one global flag bit each; those bits are not mapped yet, so `dismiss` stands in for them). */
 	void dismiss(Game &game, int index);
-	/* The room's shared NPC event handler (0x10006D50): the first time the player deals with NPC `index` (0..3 = objects 0x24-0x27) it sets that NPC's bit in QGGame+0xAC,
-	   so the NPC is not spawned again on later visits; the NPC stays for the current visit. */
-	void met(Game &game, int index);
-	static uint32_t metBit(int index);
+	/* The room's shared NPC event handler (0x10006D50) is the "character killed" callback: it sends the NPC command 0x1A (die), sets that NPC's bit in QGGame+0xAC
+	   (so it is never spawned again this session) and Says the kill line (killLine). `index` 0..3 = objects 0x24-0x27. The actor is hidden (the death animation is not played yet). */
+	struct SayKey {
+		int tree, noun, verb, cond;   // message tree id, noun/verb/cond of the QGM key (sequence 1)
+	};
+	static SayKey killLine(int index);
+	void killed(Game &game, int index);   // see above
+	static uint32_t killedBit(int index);
 	bool closed() const {
 		return _closed;
 	}
