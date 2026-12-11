@@ -11,6 +11,39 @@ void Game::setNav(const uint8_t *rgd, size_t size) {
 	_nav.load(rgd, size);
 }
 
+int Game::newGraphic(uint32_t id) {
+	GameGraphic g;
+	g.id = id;
+	_graphics.push_back(g);
+	return (int)_graphics.size();
+}
+
+void Game::viewAddGraphic(int h) {
+	if (h >= 1 && h <= (int)_graphics.size() && _graphics[h - 1].id)
+		_graphics[h - 1].attached = true;
+}
+
+void Game::graphicDraw(int h, bool on) {
+	if (h < 1 || h > (int)_graphics.size() || !_graphics[h - 1].id)
+		return;
+	GameGraphic &g = _graphics[h - 1];
+	if (on && !g.shown)
+		g.startMs = _clock;
+	g.shown = on;
+}
+
+void Game::graphicSetSub(int h, uint32_t sub) {
+	if (h < 1 || h > (int)_graphics.size() || !_graphics[h - 1].id)
+		return;
+	_graphics[h - 1].animate = false;
+	_graphics[h - 1].sub = sub;
+}
+
+void Game::deleteGraphic(int h) {
+	if (h >= 1 && h <= (int)_graphics.size())
+		_graphics[h - 1] = GameGraphic();
+}
+
 void Game::flagSet(uint32_t n, bool v) {
 	if (n >= 32 * 64)
 		return;

@@ -38,6 +38,17 @@ struct DialogLine {
 	uint32_t startMs, endMs;
 };
 
+/* A QGGraphic created by a room (QGGame slot +0x14 NewQGGraphic): a GRA resource id plus the state the room drives through the panorama view
+ * (slot +0x1C AddGraphic = attached) and QGGraphic slot +0x14 Draw(1) = shown. Multi-frame graphics loop through their sub-frames while shown. */
+struct GameGraphic {
+	uint32_t id;
+	bool attached, shown;
+	uint32_t startMs;     /* clock value when it was last shown (animation phase) */
+	uint32_t sub;         /* fixed sub-frame when `animate` is off */
+	bool animate;
+	GameGraphic() : id(0), attached(false), shown(false), startMs(0), sub(0), animate(true) {}
+};
+
 class Game : public ScriptHost {
 public:
 	Game();
@@ -54,6 +65,16 @@ public:
 	WorldObject *findObject(uint32_t id);                            /* QGGame_FindObject */
 	bool placeAtEntry(uint32_t obj, int entry);
 	bool walkTo(uint32_t obj, const NavPoint &to, ScriptAtom *finish = 0);   /* path through enabled regions (Nav::findPath); false if unreachable */
+
+	/* Room host API for graphics (what Room200/Room210 do: NewQGGraphic, view->AddGraphic, graphic->Draw(1), graphic destructor). Handles are stable indexes (>= 1). */
+	int newGraphic(uint32_t id);
+	void viewAddGraphic(int handle);
+	void graphicDraw(int handle, bool on);
+	void graphicSetSub(int handle, uint32_t sub);   /* freeze on one sub-frame */
+	void deleteGraphic(int handle);                 /* destructor: detaches and forgets it */
+	const std::vector<GameGraphic> &graphics() const {
+		return _graphics;
+	}
 
 	Script &newScript();                                              /* QGGame::NewScript + Start */
 	void update(uint32_t elapsedMs);                                  /* advance the clock: scripts, walking, speech */
@@ -108,6 +129,7 @@ private:
 	std::map<uint32_t, WorldObject> _objects;
 	std::vector<std::unique_ptr<Script> > _scripts;
 	std::vector<DialogLine> _dialog;
+	std::vector<GameGraphic> _graphics;   /* index = handle - 1; deleted ones have id 0 */
 	std::vector<std::string> _unhandled;
 	std::map<uint32_t, uint32_t> _vars;
 	std::vector<std::pair<uint32_t, ScriptAtom *> > _speaking;   /* endMs, atom */

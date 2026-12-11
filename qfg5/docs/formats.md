@@ -397,3 +397,8 @@ With it, 2584 of 2628 entry points resolve to their own region (was 2501) and 23
   (Room200 at 0x100026xx: `NewQGGraphic(0x30D40..0x30D42)`, and 200097-200099 only in one state branch, `edi == 0x136`). NOD+0x60 is the count of overlays the viewer itself instantiates at load (`id = k + 100 * index`).
   So the "script step" is not a QGScript step: it is a direct room-code call of two engine objects; a faithful port needs a `RoomHost` API with `newGraphic(id)`, `viewAddGraphic(g)` and `graphicDraw(g, on)` that the Renderer maps to `setOverlay`/`clearOverlays`.
 * Rooms use `NewQGEffect(id, angle, ...)` (slot +0x200) for water-like looping overlays that scroll (ids `set*1000 + 0..8` of rooms 210, 230, 390, 580-620, 680, 730, 735, 760): directional effects, not decoded.
+
+### Room-host graphics API (`Game::newGraphic/viewAddGraphic/graphicDraw/graphicSetSub/deleteGraphic`, `roomview.h`)
+Mirrors what Room200/Room210 do with the engine: `NewQGGraphic(id)` -> handle, view `AddGraphic` (attached), `Draw(1)` (shown), destructor (`deleteGraphic`). `syncOverlays(game, GraphicCache, renderer)` maps every attached+shown graphic to
+`Renderer::setOverlay(slot=handle-1, gra, sub)`, with sub = `(game clock - shown time) / frame delay` for animated ones. `roomdemo HDNW.SPK CDN.SPK 2000 out 58 200098 200099 200096` renders before / after / 500 ms later:
+the open stall becomes the closed stall once the graphics are shown (verified visually, hero still depth-sorted in front).
