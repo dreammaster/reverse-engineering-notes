@@ -517,3 +517,30 @@ Sound resources are RIFF WAVE files. The effects of HDN.SPK (type 11, 1132 files
 Objects map to a class (`byte_509478[objId]`: 0x24..0x27 = 4..7); `off_556AA0[class]` is the class record and `dword_556C10[class]` the animation table: one chain pointer per controller state (0..24, null = none, terminator 0xFFFFFFFC). A chain is a list of blocks `{next, entryCount, anim, speed, startFrame, entries...}`; `anim` is the model-local animation index (= animation id - objId*100, e.g. 3701 -> 1), speed 1 forward / -1 backward / 0 hold, then entries `{frame, opcode, args}` (opcodes 0x3E8..0x403, e.g. 0x3E8 stop, 0x3E9 negate speed, 0x3F6 set value, 0x3FF play sound ids, 0x403 three args - interpreted by `sub_4395C0`, only partly decoded). `sub_43A9A0(state, block)` starts `block` of the state's chain (`sub_43AA20` walks `block` links).
 Rest pose = state 0 (held at its start frame): vendor WELCOME f0, juggler FOLD1 f20, musician END_SONG f27 (second block loops it), dog CLAWS1 f0 / DRINK1. The vendor, musician and dog have no idle timer at all: they only hold the rest pose. The idle timer is in the character tick (`sub_421210`): when `[char+0x288]` counts up through 0 it posts command 6 (state 0x17 'active', block = rand(class record +0x94)) and sets the timer to `jitter([+0x294])`; when that counts down to 0 it posts command 7 (state 0x18 'end') and sets `-jitter([+0x298])`. Net message 7 (`sub_420930`) sets +0x298 (wait) and +0x294 (active); Room200 sends it only for the juggler: wait 0x80001388 = 5000 ms +-50%, active 0x66001770 = 6000 ms +-40% (`Time_ApplyJitter`: base = v & 0xFFFFFF, +-(v>>24)*base/256 scaled by rand(255)/256, sign from the low bit of a second rand). Juggler states: 0x17 = FOLD1 backward from frame 20 (with 0x403/0x3F6/0x3F0 entries), 0x18 = ENDJUG1 forward (stop at frame 20).
 Port: `Game::setActorRest(h, anim, frame)` (kHold at `restFrame`) for all four, and `setActorIdleCycle` + `stepIdle` for the juggler. Inferred: JUGGLE4 loops during the active period (it is in no table), ENDJUG1 plays once at its end, then back to FOLD1 f20. The 0x403/0x3F6 entries and the sounds 0xEBBC/0xEBBD (musician) / 0xEAA1/0xEAA2 (dog) are not applied.
+
+#### Sequence entry opcodes (`sub_4395C0`, switch on opcode - 0x3E8; entry = `{frame, opcode, args}`)
+An entry fires when the playhead reaches its `frame` (forward: playhead >= frame, backward: <=; entries already passed are skipped, entries are consumed in list order and the list restarts with the block); `frame` values above the animation length are clamped to it. After the last entry the pointer wraps to the block's first entry.
+| opcode | args | effect |
+|---|---|---|
+| 0x3E8 | - | stop: speed = 0 (the last frame stays) |
+| 0x3E9 | - | reverse: speed = -speed |
+| 0x3EA | - | character `+0x70` (region) = -1 |
+| 0x3EB | - | character virtual `+0xDC` () |
+| 0x3EC / 0x3ED | - | character virtual `+0xF0(0)` / `(1)` |
+| 0x3EE | - | idle timer `+0x288` = 0 (fidget due now) |
+| 0x3EF | - | idle timer = -jitter(`+0x298`) (restart the wait) |
+| 0x3F0 | frame | jump the playhead to `frame` (clamped to length-1) |
+| 0x3F1 | block | restart the chain at block `block` (`sub_43AA20`) |
+| 0x3F2 | state | set the controller state (virtual `+4`) |
+| 0x3F3 / 0x3F4 | n | model virtual `+0x28(n, 0)` / `(n, 1)` (model sub-state, e.g. dog 0x3F4 8) |
+| 0x3F5 | - | not defined: fatal 'Undefined Special Frame Command' |
+| 0x3F6 | ms | model frame delay (`model+0xC` sub-object `+0x20`) = ms (0x3C = 60) |
+| 0x3F7 / 0x3F8 / 0x3FA | n | walk speeds `+0xA0` / `+0xA8` / `+0xC0` = n * 0.0001 (0 = default 0.0); 0x3F9 sets character `+0x88` likewise |
+| 0x3FB..0x3FD | n | subtract n * dbl_509570 from the character's `+0x30` / `+0x38` / `+0x40` (x / y / z offset) |
+| 0x3FE | n | call the controller callback `[+0x10](character, n)` (the room DLL's handler) |
+| 0x3FF | count, ids... | play a sound: one of `ids[rand(count)]` at the character (`QGSound`) |
+| 0x400 | state, block | switch to the table entry `state` (block -1 = current block) |
+| 0x401 | cmd, arg | execute character command `{cmd, arg, 0, 0}` (virtual `+0x14`) |
+| 0x402 | 0 / 1 | 0: speed from the region (`sqrt(gravity-free walk` constant, `dbl_509580` = -2.0 times region gravity times the class height); 1: restore class default (`+0x20/+0x24` of the class record) |
+| 0x403 | anim, speed, start | switch to the next block in the chain playing `anim` at `speed` from frame `start` (-1 = keep the playhead) |
+The unresolved part is the order in which `sub_438720` hands the playhead (including the out-of-range value -1 at the end of a backward animation) to these entries; the juggler's list `{-1: 0x403 (anim 0, -1, 15)}, {10: 0x403 (anim 2, 1, 0)}, {0: 0x3F6 60}, {11: 0x3F0 0}` is not time sorted, so the interpreter needs the real playhead stepping to be replayed. Not implemented in the port.
