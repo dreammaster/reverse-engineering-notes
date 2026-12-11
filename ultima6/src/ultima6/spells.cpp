@@ -44,7 +44,7 @@ void Game::helpParty() {
 // The spells that act on objects, on a square or on many people at once (cast_spell_effect, 25495..; its first-level jump table at 254BA sends each spell index to a
 // group of handlers, only some of which have been read). Returns whether the spell was dealt with here; otherwise Magic::cast works it on the actor.
 // APPROX(56): the spells that were read in the original (the Create Food, Sleep, Kill, Charm, Dispel, Reveal, Fear, Confuse, mass, wind, field, Web, trap, Wing Strike and Slime groups) follow it;
-// the animations and sounds are left out. Still own: Enchant's choice of the spell is typed instead of picked from the book's pages (docs/approximations.md #56, #69, #70)
+// the animations and sounds are left out. (docs/approximations.md #56, #69, #70)
 bool Game::spellSpecial(const Magic::SpellInfo &spell, int caster, int tx, int ty, int target) {
 	ObjList &a = _world.actors;
 	int index = spell.index();
