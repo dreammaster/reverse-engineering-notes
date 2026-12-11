@@ -441,3 +441,11 @@ animation-set loader not yet found (candidates: the code after `sub_4225F0` sett
 * `byte_508470[id]` is the **monster number** table (`sub_41E100` prints "Invalid monster number" for ids > 0x6E or entries of 0); it is for monsters (ids 0x0A-0x72), not the market NPCs.
 * None of these tables contain MDL/ANM resource ids, so the model/animation selection happens through a path not found statically (resource lookups go through the QGFileInfo per-type tables; the controller methods at vtable 0x509590 are the remaining candidates).
   The cheapest next evidence is dynamic: run the spawn in a harness and log the resource ids requested.
+
+### How 3-D models are requested (static trace; the choke point for a future harness hook)
+* The only code that reads MDL/ANM resources is `sub_41F200` (type 0 for tag `'MODL'` = 0x4D4F444C, type 1 for `'MINA'` = 0x414E494D), registered as a callback with the 3-D library object `g_sys_569618` in `QGApp_Run`. Everything else asks the library for `'MODL'` + id:
+  `sub_4DEA80(id)` -> `sub_4DEE00` -> `sub_4DF660` (the 0x78-byte model-instance constructor). Callers of `sub_4DF660`: `sub_4148A0`/`sub_4551C0`/`sub_455870/940/A90` (UI: character sheet model viewer, `sub_4551C0(10, rect)` = hero model 10),
+  `sub_480270` (**table lookup**, below) and `sub_4822C0(id)` (callers: spell/effect objects `sub_4833F0` with literal ids such as 0x0E; UI viewers with 0x320/0x2B6/0x2B7/0x2B9; `sub_4D7720/4D7500/4D7890` = QGFreeModel bodies).
+* `sub_480270(key)` scans a **8-entry table at 0x55D070** (0x50-byte entries, key then model number): keys 10, 11 -> model 10 (hero, two variants), 20 -> 20, 25 -> 25, 115, 126, 127, 128 -> the same numbers (monster/boss models); an unknown key does nothing. It is reached through the vtable command handler `sub_47FDB0` (commands 1-3 of the 3-D object).
+* Result: object ids 0x24-0x27 are **not** keys of that table, and no static caller computes a model id from an object id. The market NPC bodies must therefore be bound by a command sent to the character's 3-D object (`sub_47FDB0` vtable 0x50DA28) from code I have not located, or by data in the room callbacks (0x10005700 ...).
+* Next evidence has to be dynamic (log `sub_4DEA80`'s id during a spawn) or come from the room DLL callback code; the harness needs a fake world manager first.
