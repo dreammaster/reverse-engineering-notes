@@ -429,3 +429,8 @@ pointer/constant), **`slot` = the entry point index in the room's nav data** (0x
 The call then runs `sub_42E8A0` (QGCharacter construction) -> `sub_425AA0` (appearance setup) and adds the object to the scene (`sub_49F5E0`). The follow-up calls in the trace (`sub_42B540(tree, n)`, `sub_420930`, `sub_4207A0/sub_420730` ...) set the message-tree noun (dialogue identity) and flags.
 **Not resolved: which model/animation an object id uses.** `sub_425AA0` reads an appearance object at `character+0x280` (built by `sub_438150`), and a byte table `byte_508470[id]` (ids 0x0A-0x72 -> small indexes; 0x24-0x27 map to 0, so it is not the model id). Finding where `+0x280` gets its model id (probably a per-object table or a character resource) is the next step before NPCs can be drawn.
 Placement is already usable: `Nav` entry points (`rgd`) give the position for a spawn slot.
+
+### Object id -> model: static attempt (negative result so far)
+`sub_438150` maps a character's object id through `byte_509478[id]` to a **class record** (`off_556AA0[class]`, 64-bit doubles: speeds/physics limits such as 6.0, 1.0/1.25, 2.0; not a model id). Market NPCs 0x24, 0x25, 0x26, 0x27 are classes 4, 5, 6, 7 (0x2A-0x2D share class 9; 0x46-0x49 share class 40).
+`byte_508470[id]` (used for `character+0x278 == 3`) is a different small table (0x24-0x27 -> 0). Neither holds the model or animation ids. HDNW has 242 MDL and 1365 ANM resources (models 10, 20, 21, 25, 26, 30-52...), so the model for object 0x24-0x27 must come from a table or an
+animation-set loader not yet found (candidates: the code after `sub_4225F0` setting `character+0x278/+0x27C/+0x280`, or a resource-name lookup). Running the original spawn needs a fake QGGame/worldMgr/navMgr in `navtrace`; not done.
