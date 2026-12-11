@@ -10,9 +10,9 @@
 #include <stddef.h>
 
 /* Returns the number nnn of the DLL (ROOMnnn.DLL) that implements 'room'. */
-int qg_room_dll_number(int room);
+int qgRoomDllNumber(int room);
 
 /* Writes "WDATA\ROOMS\ROOMnnn.DLL" for 'room' into buf (the engine uses a backslash). */
-void qg_room_dll_path(int room, char *buf, size_t size);
+void qgRoomDllPath(int room, char *buf, size_t size);
 
 #endif

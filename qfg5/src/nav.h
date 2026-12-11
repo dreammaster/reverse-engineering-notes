@@ -8,7 +8,9 @@
 #include "rgd.h"
 #include <vector>
 
-struct NavPoint { double x, y, z; };
+struct NavPoint {
+	double x, y, z;
+};
 
 class Nav {
 public:
@@ -18,30 +20,58 @@ public:
 
 	/* QGGame slot +0x1C.  Returns false for an invalid id (the engine prints "... is greater than the number of entry points" / "is negative"). */
 	bool getEntryPoint(int id, NavPoint *pos, double *orientation, int *region) const;
-	size_t numEntryPoints() const { return _rgd.entries.size(); }
+	size_t numEntryPoints() const {
+		return _rgd.entries.size();
+	}
 
 	/* QGGame slots +0x20/+0x24/+0x28: Enable sets bit 0 and clears 0x1000, Disable clears 0x1001, SetFlag1000 sets 0x1000. */
 	void enableRegion(int i);
 	void disableRegion(int i);
 	void setRegionFlag(int i);
-	void openAll() { for (size_t i = 0; i < _flags.size(); i++) _flags[i] &= ~(uint32_t)(FLAG_CLOSED | FLAG_TEMP); }   /* test helper, not an engine call */
+	void openAll() {
+		for (size_t i = 0; i < _flags.size(); i++)
+			_flags[i] &= ~(uint32_t)(FLAG_CLOSED | FLAG_TEMP);    /* test helper, not an engine call */
+	}
 	/* Flag bit 0 CLOSES a region for walking (verified live with navtrace: PathTo/StraightPathTo/FindRegion skip regions with bit0 set; entry points and hubs have it clear). Script \"EnableRegion\" sets it. */
-	bool regionOpen(int i) const { return i >= 0 && i < (int)_flags.size() && !(_flags[i] & (FLAG_CLOSED | FLAG_TEMP)); }
-	size_t numRegions() const { return _rgd.regions.size(); }
-	const RgdRegion &region(int i) const { return _rgd.regions[i]; }
+	bool regionOpen(int i) const {
+		return i >= 0 && i < (int)_flags.size() && !(_flags[i] & (FLAG_CLOSED | FLAG_TEMP));
+	}
+	size_t numRegions() const {
+		return _rgd.regions.size();
+	}
+	const RgdRegion &region(int i) const {
+		return _rgd.regions[i];
+	}
 
 	/* Port of the nav manager's FindRegion (vtbl +0x0C, sub_4864F0): walks the regions from the last to the first, skipping those with the temporary flag 0x1000 (and, if onlyOpen, the closed ones (bit 0)),
 	   and returns the first whose polygon contains (x, y) and whose floor plane lies no more than maxStep above z; with none, the region nearest to the point (distance to its boundary / height gap).
 	   `snapped` (optional) receives the position on that region's floor. Returns -1 if there are no usable regions. */
 	int findRegion(double x, double y, double z = 1e9, double maxStep = 1e9, bool onlyOpen = true, NavPoint *snapped = 0) const;
 	/* Height of the floor plane of region r at (x, y). */
-	double floorHeight(int r, double x, double y) const { return _rgd.regions[r].floorAt(x, y); }
+	double floorHeight(int r, double x, double y) const {
+		return _rgd.regions[r].floorAt(x, y);
+	}
 	/* Planner hubs ('special' regions = flag bit 1, listed in the RGD): index of region r in that list or -1; link edge between two hubs or -1. */
-	int specialIndex(int r) const { for (size_t i = 0; i < _rgd.special.size(); i++) if ((int)_rgd.special[i] == r) return (int)i; return -1; }
-	size_t numSpecial() const { return _rgd.special.size(); }
-	int specialLinkEdge(int i, int j) const { size_t n = _rgd.special.size(); return (i < 0 || j < 0 || i >= (int)n || j >= (int)n) ? -2 : _rgd.link[(size_t)i * n + j]; }
-	int specialHop(int i, int j) const { size_t n = _rgd.special.size(); return (i < 0 || j < 0 || i >= (int)n || j >= (int)n) ? -2 : _rgd.hop[(size_t)i * n + j]; }
-	const RgdFile &rgd() const { return _rgd; }
+	int specialIndex(int r) const {
+		for (size_t i = 0; i < _rgd.special.size(); i++)
+			if ((int)_rgd.special[i] == r)
+				return (int)i;
+		return -1;
+	}
+	size_t numSpecial() const {
+		return _rgd.special.size();
+	}
+	int specialLinkEdge(int i, int j) const {
+		size_t n = _rgd.special.size();
+		return (i < 0 || j < 0 || i >= (int)n || j >= (int)n) ? -2 : _rgd.link[(size_t)i * n + j];
+	}
+	int specialHop(int i, int j) const {
+		size_t n = _rgd.special.size();
+		return (i < 0 || j < 0 || i >= (int)n || j >= (int)n) ? -2 : _rgd.hop[(size_t)i * n + j];
+	}
+	const RgdFile &rgd() const {
+		return _rgd;
+	}
 
 	/* Region across edge `edge` of region r, or -1 (also if that region is disabled). */
 	int neighbour(int r, int edge) const;

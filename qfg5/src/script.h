@@ -44,7 +44,9 @@ struct ScriptAtom {
 	uint32_t type;        /* +0x3C */
 	uint32_t p48, p50, p58, p68, p70;
 	Script *owner;
-	bool done() const { return (uint32_t)time == 0x80000000u; }
+	bool done() const {
+		return (uint32_t)time == 0x80000000u;
+	}
 };
 
 /* What the engine provides to atoms.  Methods return the new atom status: ST_DONE (finished) or ST_PENDING (the host completes it later with Script::stepDone). */
@@ -53,14 +55,20 @@ public:
 	virtual ~ScriptHost() {}
 	virtual bool flagTest(uint32_t n) = 0;
 	virtual void flagSet(uint32_t n, bool v) = 0;
-	virtual void flagToggle(uint32_t n) { flagSet(n, !flagTest(n)); }
+	virtual void flagToggle(uint32_t n) {
+		flagSet(n, !flagTest(n));
+	}
 	virtual void setVar(uint32_t addrOrId, uint32_t addr2, uint32_t value) = 0;   /* SetVar: *(char*)p48 = p58; if p50 *(int*)p50 = p58 */
 	virtual void lockControls(int delta) = 0;                                      /* +1 / -1, clamped at 0 */
 	virtual void gameLock(bool on) = 0;
 	virtual void setRegionState(int region, int param) = 0;                        /* param > 0 enable, < 0 flag 0x1000, == 0 disable */
 	virtual int callFn(uint32_t fn, uint32_t a, uint32_t b) = 0;                   /* room function pointer ids; 1 = done */
 	virtual int execute(ScriptAtom &a) = 0;                                        /* everything else (Say, character commands, effects ...): ST_DONE or ST_PENDING */
-	virtual int evalPosition(int mode, ScriptAtom &a) { (void)mode; (void)a; return 1; }
+	virtual int evalPosition(int mode, ScriptAtom &a) {
+		(void)mode;
+		(void)a;
+		return 1;
+	}
 };
 
 class Script {
@@ -71,25 +79,40 @@ public:
 
 	/* QGScript_AddAtom(timeCode, delay, type, p48, p50, p58, p68, p70).  timeCode 0: time = delay (the original adds random jitter from the delay's top byte; not applied). */
 	ScriptAtom &addAtom(uint32_t timeCode, uint32_t delay, uint32_t type, uint32_t p48 = 0, uint32_t p50 = 0, uint32_t p58 = 0, uint32_t p68 = 0, uint32_t p70 = 0);
-	void setCallback(const Callback &cb) { _cb = cb; }
-	void setCompletion(const std::function<void(Script &)> &f) { _onComplete = f; }
+	void setCallback(const Callback &cb) {
+		_cb = cb;
+	}
+	void setCompletion(const std::function<void(Script &)> &f) {
+		_onComplete = f;
+	}
 
 	/* QGScript_Update(relative): elapsedMs of game time since the last call.  Returns true while the script is still running; false once all atoms are done. */
 	bool update(uint32_t elapsedMs, bool relative = true);
 	/* QGScript_StepDone: the host (or a finished action) completes a pending atom. */
 	void stepDone(ScriptAtom &a);
-	void cancel() { _atoms.clear(); _cancelled = true; }
+	void cancel() {
+		_atoms.clear();
+		_cancelled = true;
+	}
 	void rewind(uint32_t a, uint32_t b);   /* QGScript_Rewind: re-times all atoms (semantics unverified) */
 
 	/* QGScriptAtom_Execute: the type switch.  Room callbacks call this for atoms they do not handle themselves. */
 	int executeAtom(ScriptAtom &a);
 
-	size_t size() const { return _atoms.size(); }
-	ScriptAtom &atom(size_t i) { return _atoms[i]; }
-	bool cancelled() const { return _cancelled; }
+	size_t size() const {
+		return _atoms.size();
+	}
+	ScriptAtom &atom(size_t i) {
+		return _atoms[i];
+	}
+	bool cancelled() const {
+		return _cancelled;
+	}
 
 private:
-	void setStatus(ScriptAtom &a, int32_t s) { a.time = s; }
+	void setStatus(ScriptAtom &a, int32_t s) {
+		a.time = s;
+	}
 	ScriptHost *_host;
 	Callback _cb;
 	std::function<void(Script &)> _onComplete;

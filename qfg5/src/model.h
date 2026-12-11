@@ -38,7 +38,7 @@ struct MdlModel {
 	std::vector<MdlPart> parts;
 };
 
-bool mdl_parse(const uint8_t *data, size_t size, MdlModel &out);
+bool mdlParse(const uint8_t *data, size_t size, MdlModel &out);
 
 struct AnmXform {
 	float t[3];
@@ -51,18 +51,20 @@ struct AnmAnim {
 	uint32_t numParts, numFrames;
 	uint32_t frameMs;             /* header word 0x20: milliseconds per frame (33, 66, 50, 100, 333, 1000 in the shipped files) */
 	std::vector<AnmXform> xf;     /* [frame * numParts + part] */
-	const AnmXform &at(uint32_t frame, uint32_t part) const { return xf[(size_t)frame * numParts + part]; }
+	const AnmXform &at(uint32_t frame, uint32_t part) const {
+		return xf[(size_t)frame * numParts + part];
+	}
 };
 
-bool anm_parse(const uint8_t *data, size_t size, AnmAnim &out);
+bool anmParse(const uint8_t *data, size_t size, AnmAnim &out);
 
 /* Ground speed (feet per second) of a walk/run cycle estimated from the feet: mean horizontal speed of the 'boot' parts while they touch the floor (the animations are in place;
    the engine moves the character itself). Returns 0 if the model has no boot parts. Model units are 12 per foot. ESTIMATE, see docs/classes.md. */
 struct MdlModel;
-double anm_ground_speed(const MdlModel &model, const AnmAnim &anim);
+double anmGroundSpeed(const MdlModel &model, const AnmAnim &anim);
 
 /* world = m * v + t */
-inline void anm_apply(const AnmXform &x, const float *v, float *o) {
+inline void anmApply(const AnmXform &x, const float *v, float *o) {
 	o[0] = x.m[0] * v[0] + x.m[1] * v[1] + x.m[2] * v[2] + x.t[0];
 	o[1] = x.m[3] * v[0] + x.m[4] * v[1] + x.m[5] * v[2] + x.t[1];
 	o[2] = x.m[6] * v[0] + x.m[7] * v[1] + x.m[8] * v[2] + x.t[2];

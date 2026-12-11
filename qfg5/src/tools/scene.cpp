@@ -14,10 +14,13 @@
 static const int W = 640, H = 416;
 
 static uint8_t *load(SpkArchive &ar, uint32_t type, uint32_t id, size_t &size) {
-	const SpkEntry *e = spk_find_id(&ar, type, id);
-	if (!e) { fprintf(stderr, "resource %u/%u not found\n", type, id); return NULL; }
+	const SpkEntry *e = spkFindId(&ar, type, id);
+	if (!e) {
+		fprintf(stderr, "resource %u/%u not found\n", type, id);
+		return NULL;
+	}
 	size = e->size;
-	return spk_read(&ar, e);
+	return spkRead(&ar, e);
 }
 
 struct Canvas {
@@ -26,16 +29,22 @@ struct Canvas {
 };
 
 /* screen vertex with perspective-correct attributes: ow = 1/depth, uow = u/depth, vow = v/depth */
-struct Vtx { float sx, sy, ow, uow, vow; };
+struct Vtx {
+	float sx, sy, ow, uow, vow;
+};
 
 static void tri(Canvas &c, const Vtx &a, const Vtx &b, const Vtx &d, const MdlTexture *tex, const uint8_t pal[256][3], float shade) {
 	float minx = fminf(a.sx, fminf(b.sx, d.sx)), maxx = fmaxf(a.sx, fmaxf(b.sx, d.sx));
 	float miny = fminf(a.sy, fminf(b.sy, d.sy)), maxy = fmaxf(a.sy, fmaxf(b.sy, d.sy));
 	int x0 = (int)floorf(minx), x1 = (int)ceilf(maxx), y0 = (int)floorf(miny), y1 = (int)ceilf(maxy);
-	if (x0 < 0) x0 = 0;
-	if (y0 < 0) y0 = 0;
-	if (x1 >= W) x1 = W - 1;
-	if (y1 >= H) y1 = H - 1;
+	if (x0 < 0)
+		x0 = 0;
+	if (y0 < 0)
+		y0 = 0;
+	if (x1 >= W)
+		x1 = W - 1;
+	if (y1 >= H)
+		y1 = H - 1;
 	float den = (b.sy - d.sy) * (a.sx - d.sx) + (d.sx - b.sx) * (a.sy - d.sy);
 	if (fabsf(den) < 1e-9f)
 		return;
@@ -72,29 +81,48 @@ int main(int argc, char **argv) {
 	}
 	SpkArchive hd, cd;
 	char err[128];
-	if (spk_open(&hd, argv[1], err, sizeof(err)) || spk_open(&cd, argv[2], err, sizeof(err))) { fprintf(stderr, "%s\n", err); return 1; }
+	if (spkOpen(&hd, argv[1], err, sizeof(err)) || spkOpen(&cd, argv[2], err, sizeof(err))) {
+		fprintf(stderr, "%s\n", err);
+		return 1;
+	}
 	uint32_t modelId = atoi(argv[3]), animId = atoi(argv[4]), frame = atoi(argv[5]), room = atoi(argv[6]);
 
 	size_t sz;
 	MdlModel model;
 	AnmAnim anim;
 	uint8_t *d = load(hd, 13, modelId, sz);
-	if (!d || !mdl_parse(d, sz, model)) { fprintf(stderr, "model parse failed\n"); return 1; }
+	if (!d || !mdlParse(d, sz, model)) {
+		fprintf(stderr, "model parse failed\n");
+		return 1;
+	}
 	free(d);
 	d = load(hd, 12, animId, sz);
-	if (!d || !anm_parse(d, sz, anim)) { fprintf(stderr, "anim parse failed\n"); return 1; }
+	if (!d || !anmParse(d, sz, anim)) {
+		fprintf(stderr, "anim parse failed\n");
+		return 1;
+	}
 	free(d);
-	if (anim.numParts != model.parts.size() || frame >= anim.numFrames) { fprintf(stderr, "anim has %u parts x %u frames, model %zu parts\n", anim.numParts, anim.numFrames, model.parts.size()); return 1; }
+	if (anim.numParts != model.parts.size() || frame >= anim.numFrames) {
+		fprintf(stderr, "anim has %u parts x %u frames, model %zu parts\n", anim.numParts, anim.numFrames, model.parts.size());
+		return 1;
+	}
 
-	uint8_t *nd = load(cd, 4, room, sz); size_t nsz = sz;
+	uint8_t *nd = load(cd, 4, room, sz);
+	size_t nsz = sz;
 	uint8_t *im = load(cd, 3, room, sz);
-	NodInfo ni; ImgPano pano;
-	if (!nd || !im || !nod_parse(nd, nsz, ni) || !img_decode(im, sz, pano)) { fprintf(stderr, "room panorama not available\n"); return 1; }
-	free(nd); free(im);
+	NodInfo ni;
+	ImgPano pano;
+	if (!nd || !im || !nodParse(nd, nsz, ni) || !imgDecode(im, sz, pano)) {
+		fprintf(stderr, "room panorama not available\n");
+		return 1;
+	}
+	free(nd);
+	free(im);
 
 	PanoCamera cam;
 	cam.img = &pano;
-	for (int i = 0; i < 3; i++) cam.cam[i] = ni.camera[i];
+	for (int i = 0; i < 3; i++)
+		cam.cam[i] = ni.camera[i];
 	const double D2R = M_PI / 180;
 	/* default hero position: 25 feet along the middle of the arc */
 	double midAz = cam.columnAzimuth(pano.firstColumn + pano.columns / 2.0);
@@ -104,12 +132,14 @@ int main(int argc, char **argv) {
 	cam.heading = argc > 11 ? atof(argv[11]) * D2R : atan2(hy - cam.cam[1], hx - cam.cam[0]);
 	cam.zoom = argc > 12 ? atof(argv[12]) : 1.0;
 	double upf = argc > 13 ? atof(argv[13]) : 12.0;   /* model units per foot (assumption: inches) */
-	cam.vw = W; cam.vh = H;
+	cam.vw = W;
+	cam.vh = H;
 
 	Canvas c;
 	c.rgba.assign((size_t)W * H * 4, 0);
 	c.invDepth.assign((size_t)W * H, 0.0f);
-	for (size_t i = 3; i < c.rgba.size(); i += 4) c.rgba[i] = 255;
+	for (size_t i = 3; i < c.rgba.size(); i += 4)
+		c.rgba[i] = 255;
 
 	/* background through the camera */
 	for (int y = 0; y < H; y++)
@@ -125,12 +155,15 @@ int main(int argc, char **argv) {
 			uint8_t r, g, b;
 			rgb555(ni.palette[pano.pix[(size_t)ci * pano.height + ri]], r, g, b);
 			uint8_t *o = &c.rgba[((size_t)y * W + x) * 4];
-			o[0] = r; o[1] = g; o[2] = b;
+			o[0] = r;
+			o[1] = g;
+			o[2] = b;
 		}
 
 	const MdlTexture *tex = NULL;
 	for (size_t i = 0; i < model.parts.size() && !tex; i++)
-		if (!model.parts[i].textures.empty()) tex = &model.parts[i].textures[0];
+		if (!model.parts[i].textures.empty())
+			tex = &model.parts[i].textures[0];
 
 	/* pose all parts into model space, find the lowest point (feet on the ground z = 0), then yaw + move to the world position */
 	std::vector<std::vector<float> > posed(model.parts.size());
@@ -139,8 +172,9 @@ int main(int argc, char **argv) {
 		const MdlPart &pt = model.parts[p];
 		posed[p].resize(pt.verts.size());
 		for (size_t i = 0; i + 2 < pt.verts.size(); i += 3) {
-			anm_apply(anim.at(frame, (uint32_t)p), &pt.verts[i], &posed[p][i]);
-			if (posed[p][i + 2] < minZ) minZ = posed[p][i + 2];
+			anmApply(anim.at(frame, (uint32_t)p), &pt.verts[i], &posed[p][i]);
+			if (posed[p][i + 2] < minZ)
+				minZ = posed[p][i + 2];
 		}
 	}
 	std::vector<std::string> seen;
@@ -148,8 +182,10 @@ int main(int argc, char **argv) {
 	for (size_t p = 0; p < model.parts.size(); p++) {
 		const MdlPart &pt = model.parts[p];
 		bool dup = false;
-		for (size_t k = 0; k < seen.size(); k++) dup |= seen[k] == pt.name;
-		if (dup) continue;
+		for (size_t k = 0; k < seen.size(); k++)
+			dup |= seen[k] == pt.name;
+		if (dup)
+			continue;
 		seen.push_back(pt.name);
 		const AnmXform &xf = anim.at(frame, (uint32_t)p);
 		for (size_t f = 0; f < pt.faces.size(); f++) {
@@ -162,13 +198,19 @@ int main(int argc, char **argv) {
 				ly = -ly;   /* the panorama world is mirrored relative to the model space */
 				double w[3] = {hx + lx * cos(yaw) - ly * sin(yaw), hy + lx * sin(yaw) + ly * cos(yaw), lz};
 				double sx, sy, depth;
-				if (!cam.project(w, sx, sy, depth)) { ok = false; break; }
+				if (!cam.project(w, sx, sy, depth)) {
+					ok = false;
+					break;
+				}
 				float ow = (float)(1.0 / depth);
-				v[k].sx = (float)sx; v[k].sy = (float)sy; v[k].ow = ow;
+				v[k].sx = (float)sx;
+				v[k].sy = (float)sy;
+				v[k].ow = ow;
 				v[k].uow = (pt.uvs.empty() ? 0 : pt.uvs[2 * fc.uv[k]]) * ow;
 				v[k].vow = (pt.uvs.empty() ? 0 : pt.uvs[2 * fc.uv[k] + 1]) * ow;
 			}
-			if (!ok) continue;
+			if (!ok)
+				continue;
 			/* normal -> world; shade by its direction to the camera and a fixed light from above */
 			float nx = xf.m[0] * fc.normal[0] + xf.m[1] * fc.normal[1] + xf.m[2] * fc.normal[2];
 			float ny = xf.m[3] * fc.normal[0] + xf.m[4] * fc.normal[1] + xf.m[5] * fc.normal[2];
@@ -186,8 +228,9 @@ int main(int argc, char **argv) {
 	double feet[3] = {hx, hy, 0};
 	bool vis = cam.project(feet, sx0, sy0, dp);
 	printf("room %u camera (%.2f, %.2f, %.2f), hero at (%.2f, %.2f) yaw %.0f, heading %.0f, feet on screen %s (%.0f, %.0f) depth %.1f ft\nmodel %s: drawn %zu triangles, anim %s frame %u/%u\n",
-		room, cam.cam[0], cam.cam[1], cam.cam[2], hx, hy, yaw / D2R, cam.heading / D2R, vis ? "at" : "off", sx0, sy0, dp, model.name.c_str(), drawn, anim.name.c_str(), frame, anim.numFrames);
+	       room, cam.cam[0], cam.cam[1], cam.cam[2], hx, hy, yaw / D2R, cam.heading / D2R, vis ? "at" : "off", sx0, sy0, dp, model.name.c_str(), drawn, anim.name.c_str(), frame, anim.numFrames);
 	bool ok = writePng(argv[7], W, H, c.rgba);
-	spk_close(&hd); spk_close(&cd);
+	spkClose(&hd);
+	spkClose(&cd);
 	return ok ? 0 : 1;
 }

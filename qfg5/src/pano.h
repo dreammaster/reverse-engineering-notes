@@ -28,14 +28,24 @@ struct PanoCamera {
 	double zoom;               /* F */
 	double heading;            /* azimuth of the view centre, radians */
 
-	PanoCamera() : img(0), ppr(4000.0 / (2 * M_PI)), vw(640), vh(416), zoom(1.0), heading(0) { cam[0] = cam[1] = cam[2] = 0; }
+	PanoCamera() : img(0), ppr(4000.0 / (2 * M_PI)), vw(640), vh(416), zoom(1.0), heading(0) {
+		cam[0] = cam[1] = cam[2] = 0;
+	}
 
-	double aspectA() const { return vh * (4.0 / (3.0 * sin(M_PI / 8))) / vw; }
-	double focalX() const { return vw / 2.0 * aspectA() * zoom; }
-	double focalY() const { return vh / 2.0 * ppr * zoom / 200.0; }
+	double aspectA() const {
+		return vh * (4.0 / (3.0 * sin(M_PI / 8))) / vw;
+	}
+	double focalX() const {
+		return vw / 2.0 * aspectA() * zoom;
+	}
+	double focalY() const {
+		return vh / 2.0 * ppr * zoom / 200.0;
+	}
 
 	/* azimuth (radians) of absolute cylinder column C (may be fractional) */
-	double columnAzimuth(double C) const { return C / ppr - M_PI / 2; }
+	double columnAzimuth(double C) const {
+		return C / ppr - M_PI / 2;
+	}
 	double azimuthColumn(double az) const;   /* absolute column in [0, circ) */
 
 	/* world point (feet) -> screen; returns false if behind the camera. depth = distance along the view axis. */

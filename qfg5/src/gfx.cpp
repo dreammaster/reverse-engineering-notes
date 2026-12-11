@@ -1,9 +1,15 @@
 #include "gfx.h"
 #include <string.h>
 
-static uint32_t rd32(const uint8_t *p) { return p[0] | (p[1] << 8) | (p[2] << 16) | ((uint32_t)p[3] << 24); }
-static uint32_t rd32be(const uint8_t *p) { return p[3] | (p[2] << 8) | (p[1] << 16) | ((uint32_t)p[0] << 24); }
-static uint16_t rd16(const uint8_t *p) { return (uint16_t)(p[0] | (p[1] << 8)); }
+static uint32_t rd32(const uint8_t *p) {
+	return p[0] | (p[1] << 8) | (p[2] << 16) | ((uint32_t)p[3] << 24);
+}
+static uint32_t rd32be(const uint8_t *p) {
+	return p[3] | (p[2] << 8) | (p[1] << 16) | ((uint32_t)p[0] << 24);
+}
+static uint16_t rd16(const uint8_t *p) {
+	return (uint16_t)(p[0] | (p[1] << 8));
+}
 static double rdDouble(const uint8_t *p) {
 	uint64_t v = (uint64_t)rd32(p) | ((uint64_t)rd32(p + 4) << 32);
 	double d;
@@ -33,7 +39,7 @@ static bool rleRow(const uint8_t *d, size_t size, size_t &p, std::vector<uint8_t
 	}
 }
 
-bool gra_decode(const uint8_t *d, size_t size, GraImage &out, bool columnMajor) {
+bool graDecode(const uint8_t *d, size_t size, GraImage &out, bool columnMajor) {
 	if (size < 0x20C)
 		return false;
 	out.mode = rd32(d);
@@ -93,7 +99,7 @@ bool gra_decode(const uint8_t *d, size_t size, GraImage &out, bool columnMajor) 
 	return true;
 }
 
-bool nod_parse(const uint8_t *d, size_t size, NodInfo &out) {
+bool nodParse(const uint8_t *d, size_t size, NodInfo &out) {
 	if (size < 0x4A8 || memcmp(d, "QFG5", 4) != 0)
 		return false;
 	const uint8_t *h = d + 0x58;   /* little endian copy of the big endian block at 0x08 */
@@ -113,7 +119,7 @@ bool nod_parse(const uint8_t *d, size_t size, NodInfo &out) {
 	return true;
 }
 
-bool img_decode(const uint8_t *d, size_t size, ImgPano &out) {
+bool imgDecode(const uint8_t *d, size_t size, ImgPano &out) {
 	if (size < 0x40)
 		return false;
 	out.height = rd32(d + 0x20);
@@ -134,7 +140,7 @@ bool img_decode(const uint8_t *d, size_t size, ImgPano &out) {
 	return true;
 }
 
-bool zzz_decode(const uint8_t *d, size_t size, uint32_t columns, uint32_t height, std::vector<uint8_t> &depth) {
+bool zzzDecode(const uint8_t *d, size_t size, uint32_t columns, uint32_t height, std::vector<uint8_t> &depth) {
 	std::vector<uint8_t> flat;
 	size_t total = (size_t)columns * height, p = 0;
 	flat.reserve(total);

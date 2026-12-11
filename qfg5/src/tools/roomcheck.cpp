@@ -13,7 +13,7 @@ int main(int argc, char **argv) {
 	for (i = 0; i < QG_NUM_ROOMS; i++) {
 		char rel[64], full[512];
 		FILE *f;
-		qg_room_dll_path(qgRooms[i].number, rel, sizeof(rel));
+		qgRoomDllPath(qgRooms[i].number, rel, sizeof(rel));
 		snprintf(full, sizeof(full), "%s\\%s", argv[1], rel);
 		f = fopen(full, "rb");
 		if (!f) {

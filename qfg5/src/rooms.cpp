@@ -1,7 +1,9 @@
 #include "rooms.h"
 #include <stdio.h>
 
-typedef struct { int first, last, dll; } RoomAlias;
+typedef struct {
+	int first, last, dll;
+} RoomAlias;
 
 /* In the order the engine tests them. */
 static const RoomAlias aliases[] = {
@@ -13,7 +15,7 @@ static const RoomAlias aliases[] = {
 	{ 765, 765, 760 }, { 766, 766, 761 }, { 767, 767, 762 }
 };
 
-int qg_room_dll_number(int room) {
+int qgRoomDllNumber(int room) {
 	size_t i;
 	for (i = 0; i < sizeof(aliases) / sizeof(aliases[0]); i++)
 		if (room >= aliases[i].first && room <= aliases[i].last)
@@ -21,6 +23,6 @@ int qg_room_dll_number(int room) {
 	return room;
 }
 
-void qg_room_dll_path(int room, char *buf, size_t size) {
-	snprintf(buf, size, "WDATA\\ROOMS\\ROOM%03d.DLL", qg_room_dll_number(room));
+void qgRoomDllPath(int room, char *buf, size_t size) {
+	snprintf(buf, size, "WDATA\\ROOMS\\ROOM%03d.DLL", qgRoomDllNumber(room));
 }

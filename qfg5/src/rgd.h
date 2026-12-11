@@ -5,18 +5,26 @@
 #include <stddef.h>
 #include <vector>
 
-struct RgdEntry { double orientation; uint32_t posIndex, region; double pos[3]; };
+struct RgdEntry {
+	double orientation;
+	uint32_t posIndex, region;
+	double pos[3];
+};
 
 /* Walk region: convex-ish polygon in (x,y) with a floor height. Edge i runs from vertex i to i+1; neighbour[i] is the region across it or -1. */
 struct RgdRegion {
 	double floorZ, ceilZ;             /* plane constants A (floor) and B (ceiling): z = (A - nx*x - ny*y) / nz; for flat regions A is the height; B = A + 300 for open ground */
 	double normal[3];                 /* unit plane normal = positions[planeIndex] */
-	double floorAt(double x, double y) const { return (floorZ - normal[0] * x - normal[1] * y) / normal[2]; }
-	double ceilAt(double x, double y) const { return (ceilZ - normal[0] * x - normal[1] * y) / normal[2]; }
+	double floorAt(double x, double y) const {
+		return (floorZ - normal[0] * x - normal[1] * y) / normal[2];
+	}
+	double ceilAt(double x, double y) const {
+		return (ceilZ - normal[0] * x - normal[1] * y) / normal[2];
+	}
 	double stepHeight, radius, slope; /* constants 0.3, 0.8, 0.342 (= sin 20 deg) in every record */
 	uint32_t planeIndex;              /* record word 12: index into the position table of the plane normal */
 	uint32_t flags;                   /* record +0x40 (copy at +0x44): bit0 = enabled (EnableRegion/DisableRegion), bit1 = listed in the extra link table, bit4 tested by the path finder,
-	                                     0x1000 = SetRegionFlag; typical values 0x61, 0x64 (starts disabled), 0x51, 0x66, 0x62 */
+                                         0x1000 = SetRegionFlag; typical values 0x61, 0x64 (starts disabled), 0x51, 0x66, 0x62 */
 	std::vector<double> poly;         /* x,y pairs */
 	std::vector<int32_t> neighbour;
 	std::vector<std::vector<int32_t> > neighbours;   /* all regions across each edge (788 edges in the game data have 2, 13 have 3); neighbour[i] = first or -1 */
@@ -38,6 +46,6 @@ struct RgdFile {
 };
 
 /* region containing (x,y) with the highest floor not above z+maxStep (or any if z is NaN-free large); -1 if none */
-int rgd_find_region(const RgdFile &f, double x, double y, double z = 1e9, double maxStep = 1e9);
-bool rgd_parse(const uint8_t *d, size_t size, RgdFile &out);
+int rgdFindRegion(const RgdFile &f, double x, double y, double z = 1e9, double maxStep = 1e9);
+bool rgdParse(const uint8_t *d, size_t size, RgdFile &out);
 #endif

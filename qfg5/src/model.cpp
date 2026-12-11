@@ -4,7 +4,9 @@
 
 /* file magics are the dwords 'TRIM' / 'VOX8' stored little endian, i.e. the bytes spell "MIRT" / "8XOV" */
 
-static uint32_t rd32(const uint8_t *p) { return p[0] | (p[1] << 8) | (p[2] << 16) | ((uint32_t)p[3] << 24); }
+static uint32_t rd32(const uint8_t *p) {
+	return p[0] | (p[1] << 8) | (p[2] << 16) | ((uint32_t)p[3] << 24);
+}
 static float rdf(const uint8_t *p) {
 	uint32_t v = rd32(p);
 	float f;
@@ -18,7 +20,7 @@ static std::string rdName(const uint8_t *p, size_t n) {
 	return std::string((const char *)p, l);
 }
 
-bool mdl_parse(const uint8_t *d, size_t size, MdlModel &out) {
+bool mdlParse(const uint8_t *d, size_t size, MdlModel &out) {
 	if (size < 0x430 || memcmp(d, "MIRT", 4) != 0)
 		return false;
 	uint32_t hs = rd32(d + 4);
@@ -81,10 +83,16 @@ bool mdl_parse(const uint8_t *d, size_t size, MdlModel &out) {
 					pos.push_back(te + rd32(d + te + 4 * i));
 				bool ok = true;
 				for (size_t q = 0; q < pos.size() && ok; q++) {
-					if (pos[q] + 24 > end) { ok = false; break; }
+					if (pos[q] + 24 > end) {
+						ok = false;
+						break;
+					}
 					float fw = rdf(d + pos[q]), fh = rdf(d + pos[q] + 4);
 					int w = (int)fw, h = (int)fh;
-					if (w < 1 || h < 1 || w > 1024 || h > 1024 || pos[q] + 24 + (size_t)w * h > end) { ok = false; break; }
+					if (w < 1 || h < 1 || w > 1024 || h > 1024 || pos[q] + 24 + (size_t)w * h > end) {
+						ok = false;
+						break;
+					}
 					MdlTexture t;
 					t.w = w;
 					t.h = h;
@@ -99,7 +107,7 @@ bool mdl_parse(const uint8_t *d, size_t size, MdlModel &out) {
 	return true;
 }
 
-bool anm_parse(const uint8_t *d, size_t size, AnmAnim &out) {
+bool anmParse(const uint8_t *d, size_t size, AnmAnim &out) {
 	if (size < 0x24 || (memcmp(d, "MIRT", 4) != 0 && memcmp(d, "8XOV", 4) != 0))
 		return false;
 	if (rd32(d + 4) != 0x24)
@@ -122,18 +130,24 @@ bool anm_parse(const uint8_t *d, size_t size, AnmAnim &out) {
 	return true;
 }
 
-double anm_ground_speed(const MdlModel &model, const AnmAnim &anim) {
+double anmGroundSpeed(const MdlModel &model, const AnmAnim &anim) {
 	double travel = 0;
 	size_t pairs = 0;
-	if (anim.numFrames < 2 || anim.frameMs == 0 || model.parts.size() != anim.numParts) return 0;
+	if (anim.numFrames < 2 || anim.frameMs == 0 || model.parts.size() != anim.numParts)
+		return 0;
 	for (uint32_t p = 0; p < anim.numParts; p++) {
 		const std::string &n = model.parts[p].name;
-		if (n.find("boot") == std::string::npos) continue;
+		if (n.find("boot") == std::string::npos)
+			continue;
 		float zmin = 1e30f;
-		for (uint32_t f = 0; f < anim.numFrames; f++) zmin = fminf(zmin, anim.at(f, p).t[2]);
+		for (uint32_t f = 0; f < anim.numFrames; f++)
+			zmin = fminf(zmin, anim.at(f, p).t[2]);
 		for (uint32_t f = 0; f + 1 < anim.numFrames; f++) {
 			const AnmXform &a = anim.at(f, p), &b = anim.at(f + 1, p);
-			if (a.t[2] < zmin + 0.6f && b.t[2] < zmin + 0.6f) { travel += hypot(b.t[0] - a.t[0], b.t[1] - a.t[1]); pairs++; }
+			if (a.t[2] < zmin + 0.6f && b.t[2] < zmin + 0.6f) {
+				travel += hypot(b.t[0] - a.t[0], b.t[1] - a.t[1]);
+				pairs++;
+			}
 		}
 	}
 	return pairs ? travel / pairs / anim.frameMs * 1000.0 / 12.0 : 0;

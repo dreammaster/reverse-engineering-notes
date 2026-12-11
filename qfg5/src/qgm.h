@@ -41,16 +41,16 @@ struct QgmTree {
 };
 
 /* Decode an in-memory ' MGQ' file. Returns false (and a message in err) on malformed data. */
-bool qgm_parse(const uint8_t *data, size_t size, QgmTree *out, std::string *err);
+bool qgmParse(const uint8_t *data, size_t size, QgmTree *out, std::string *err);
 
 /* In-place decoder of QGM text, exposed for tests. */
-void qgm_decode_text(uint8_t *p, size_t len);
+void qgmDecodeText(uint8_t *p, size_t len);
 
 /* Voice file name of a message (sub_4D6130): prefix + treeId(3 base-36 digits) + noun(2) + verb(2) + '.' + cond(2) + seq(1).
  * prefix 's' = lip-sync track (CDA.SPK type 9), 'a' = speech WAV (type 10); CDA lookups are case-insensitive. */
-std::string qgm_voice_name(char prefix, int treeId, int noun, int verb, int cond, int seq);
+std::string qgmVoiceName(char prefix, int treeId, int noun, int verb, int cond, int seq);
 
 /* Find a node (linear search; the engine uses a BST on the same key order). */
-const QgmNode *qgm_find(const QgmTree &t, int noun, int verb, int cond, int seq);
+const QgmNode *qgmFind(const QgmTree &t, int noun, int verb, int cond, int seq);
 
 #endif

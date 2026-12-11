@@ -1,0 +1,14 @@
+# ScummVM code formatting conventions (https://wiki.scummvm.org/index.php?title=Code_Formatting_Conventions)
+indent=tab=4
+style=attach
+pad-oper
+pad-header
+align-pointer=name
+align-reference=name
+unpad-paren
+indent-preproc-block
+indent-preproc-define
+indent-preproc-cond
+convert-tabs
+break-one-line-headers
+suffix=none

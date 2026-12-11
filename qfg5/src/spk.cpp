@@ -4,15 +4,19 @@
 #include <ctype.h>
 
 #ifdef _WIN32
-#define seek64 _fseeki64
-#define tell64 _ftelli64
+	#define seek64 _fseeki64
+	#define tell64 _ftelli64
 #else
-#define seek64 fseeko
-#define tell64 ftello
+	#define seek64 fseeko
+	#define tell64 ftello
 #endif
 
-static uint32_t rd32(const uint8_t *p) { return p[0] | (p[1] << 8) | (p[2] << 16) | ((uint32_t)p[3] << 24); }
-static uint16_t rd16(const uint8_t *p) { return (uint16_t)(p[0] | (p[1] << 8)); }
+static uint32_t rd32(const uint8_t *p) {
+	return p[0] | (p[1] << 8) | (p[2] << 16) | ((uint32_t)p[3] << 24);
+}
+static uint16_t rd16(const uint8_t *p) {
+	return (uint16_t)(p[0] | (p[1] << 8));
+}
 
 static int fail(char *err, size_t n, const char *msg, unsigned a, unsigned b) {
 	if (err && n)
@@ -20,7 +24,7 @@ static int fail(char *err, size_t n, const char *msg, unsigned a, unsigned b) {
 	return -1;
 }
 
-int spk_open(SpkArchive *ar, const char *path, char *err, size_t errSize) {
+int spkOpen(SpkArchive *ar, const char *path, char *err, size_t errSize) {
 	uint8_t hdr[16];
 	size_t cap = 0;
 	uint32_t i, j;
@@ -34,25 +38,25 @@ int spk_open(SpkArchive *ar, const char *path, char *err, size_t errSize) {
 	seek64(ar->fp, 0, SEEK_SET);
 
 	if (fread(hdr, 1, 16, ar->fp) != 16 || rd32(hdr) != SPK_MAGIC) {
-		spk_close(ar);
+		spkClose(ar);
 		return fail(err, errSize, "bad SPK magic", 0, 0);
 	}
 	ar->numTypes = rd32(hdr + 8);
 	ar->version = rd16(hdr + 12);
 	ar->numbered = rd16(hdr + 14);
 	if (ar->numTypes > SPK_MAX_TYPES) {
-		spk_close(ar);
+		spkClose(ar);
 		return fail(err, errSize, "too many types", ar->numTypes, 0);
 	}
 
 	for (i = 0; i < ar->numTypes; i++) {
 		uint8_t t[8];
 		if (fread(t, 1, 8, ar->fp) != 8) {
-			spk_close(ar);
+			spkClose(ar);
 			return fail(err, errSize, "truncated type table", i, 0);
 		}
 		if (rd32(t) != i) {
-			spk_close(ar);
+			spkClose(ar);
 			return fail(err, errSize, "unexpected type index", rd32(t), i);
 		}
 		ar->typeOffsets[i] = rd32(t + 4);
@@ -64,19 +68,21 @@ int spk_open(SpkArchive *ar, const char *path, char *err, size_t errSize) {
 
 		seek64(ar->fp, ar->typeOffsets[i], SEEK_SET);
 		if (fread(ch, 1, 16, ar->fp) != 16) {
-			spk_close(ar);
+			spkClose(ar);
 			return fail(err, errSize, "truncated chunk header", i, 0);
 		}
-		magic = rd32(ch); size = rd32(ch + 4); count = rd32(ch + 8);
+		magic = rd32(ch);
+		size = rd32(ch + 4);
+		count = rd32(ch + 8);
 		if (magic != SPK_CHUNK_MAGIC || size < 16) {
-			spk_close(ar);
+			spkClose(ar);
 			return fail(err, errSize, "bad chunk header", i, magic);
 		}
 		size -= 16;
 		body = (uint8_t *)malloc(size ? size : 1);
 		if (!body || fread(body, 1, size, ar->fp) != size) {
 			free(body);
-			spk_close(ar);
+			spkClose(ar);
 			return fail(err, errSize, "truncated chunk body", i, size);
 		}
 		ar->typeCounts[i] = count;
@@ -88,7 +94,7 @@ int spk_open(SpkArchive *ar, const char *path, char *err, size_t errSize) {
 				SpkEntry *ne = (SpkEntry *)realloc(ar->entries, ncap * sizeof(SpkEntry));
 				if (!ne) {
 					free(body);
-					spk_close(ar);
+					spkClose(ar);
 					return fail(err, errSize, "out of memory", 0, 0);
 				}
 				ar->entries = ne;
@@ -113,7 +119,7 @@ int spk_open(SpkArchive *ar, const char *path, char *err, size_t errSize) {
 				e->name = (char *)malloc(len + 1);
 				if (!e->name) {
 					free(body);
-					spk_close(ar);
+					spkClose(ar);
 					return fail(err, errSize, "out of memory", 0, 0);
 				}
 				memcpy(e->name, body + pos, len);
@@ -126,7 +132,7 @@ int spk_open(SpkArchive *ar, const char *path, char *err, size_t errSize) {
 			continue;
 overrun:
 			free(body);
-			spk_close(ar);
+			spkClose(ar);
 			return fail(err, errSize, "record overruns chunk", i, j);
 		}
 		free(body);
@@ -134,7 +140,7 @@ overrun:
 	return 0;
 }
 
-void spk_close(SpkArchive *ar) {
+void spkClose(SpkArchive *ar) {
 	size_t i;
 	if (ar->entries)
 		for (i = 0; i < ar->numEntries; i++)
@@ -145,7 +151,7 @@ void spk_close(SpkArchive *ar) {
 	memset(ar, 0, sizeof(*ar));
 }
 
-const SpkEntry *spk_find_id(const SpkArchive *ar, uint32_t type, uint32_t id) {
+const SpkEntry *spkFindId(const SpkArchive *ar, uint32_t type, uint32_t id) {
 	size_t i;
 	for (i = 0; i < ar->numEntries; i++)
 		if (ar->entries[i].type == type && ar->entries[i].id == id)
@@ -153,24 +159,24 @@ const SpkEntry *spk_find_id(const SpkArchive *ar, uint32_t type, uint32_t id) {
 	return NULL;
 }
 
-static int stricmp_ascii(const char *a, const char *b) {
+static int stricmpAscii(const char *a, const char *b) {
 	for (; *a && *b; a++, b++) {
-		int ca = tolower((unsigned char)*a), cb = tolower((unsigned char)*b);
+		int ca = tolower((unsigned char) * a), cb = tolower((unsigned char) * b);
 		if (ca != cb)
 			return ca - cb;
 	}
-	return tolower((unsigned char)*a) - tolower((unsigned char)*b);
+	return tolower((unsigned char) * a) - tolower((unsigned char) * b);
 }
 
-const SpkEntry *spk_find_name(const SpkArchive *ar, const char *name) {
+const SpkEntry *spkFindName(const SpkArchive *ar, const char *name) {
 	size_t i;
 	for (i = 0; i < ar->numEntries; i++)
-		if (ar->entries[i].name && !stricmp_ascii(ar->entries[i].name, name))
+		if (ar->entries[i].name && !stricmpAscii(ar->entries[i].name, name))
 			return &ar->entries[i];
 	return NULL;
 }
 
-uint8_t *spk_read(const SpkArchive *ar, const SpkEntry *e) {
+uint8_t *spkRead(const SpkArchive *ar, const SpkEntry *e) {
 	uint8_t *buf = (uint8_t *)malloc(e->size ? e->size : 1);
 	if (!buf)
 		return NULL;

@@ -57,14 +57,14 @@ typedef struct SpkArchive {
 
 /* Open an archive and read its index.  Returns 0 on success, else a negative
  * value and writes a message to 'err' (if not NULL). */
-int spk_open(SpkArchive *ar, const char *path, char *err, size_t errSize);
-void spk_close(SpkArchive *ar);
+int spkOpen(SpkArchive *ar, const char *path, char *err, size_t errSize);
+void spkClose(SpkArchive *ar);
 
 /* Lookup. Return NULL if not found. */
-const SpkEntry *spk_find_id(const SpkArchive *ar, uint32_t type, uint32_t id);
-const SpkEntry *spk_find_name(const SpkArchive *ar, const char *name);
+const SpkEntry *spkFindId(const SpkArchive *ar, uint32_t type, uint32_t id);
+const SpkEntry *spkFindName(const SpkArchive *ar, const char *name);
 
 /* Read a whole resource into a newly malloc'ed buffer (caller frees). */
-uint8_t *spk_read(const SpkArchive *ar, const SpkEntry *e);
+uint8_t *spkRead(const SpkArchive *ar, const SpkEntry *e);
 
 #endif

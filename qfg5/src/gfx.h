@@ -37,7 +37,7 @@ struct GraImage {
 
 /* columnMajor: room overlay sprites (ids >= 200000, positioned in panorama coordinates) store w runs of h pixels
  * (like the panorama columns); 'subs' are then still returned as w*h pixels, row-major. */
-bool gra_decode(const uint8_t *data, size_t size, GraImage &out, bool columnMajor = false);
+bool graDecode(const uint8_t *data, size_t size, GraImage &out, bool columnMajor = false);
 
 /* ---- NOD ---- */
 struct NodInfo {
@@ -48,7 +48,7 @@ struct NodInfo {
 	double unknown38, nearDepth, farDepth;
 };
 
-bool nod_parse(const uint8_t *data, size_t size, NodInfo &out);
+bool nodParse(const uint8_t *data, size_t size, NodInfo &out);
 
 /* ---- IMG ---- */
 struct ImgPano {
@@ -59,10 +59,10 @@ struct ImgPano {
 	std::vector<uint8_t> pix;   /* palette indexes, pix[column * height + y] */
 };
 
-bool img_decode(const uint8_t *data, size_t size, ImgPano &out);
+bool imgDecode(const uint8_t *data, size_t size, ImgPano &out);
 
 /* ---- ZZZ ---- */
 /* depth[y * columns + x] for the panorama of 'columns' x 'height' pixels (pass the IMG's values). */
-bool zzz_decode(const uint8_t *data, size_t size, uint32_t columns, uint32_t height, std::vector<uint8_t> &depth);
+bool zzzDecode(const uint8_t *data, size_t size, uint32_t columns, uint32_t height, std::vector<uint8_t> &depth);
 
 #endif
