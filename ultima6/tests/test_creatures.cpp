@@ -1,6 +1,7 @@
 // Eggs hatching and the creatures' turns on the real world (skipped when the game data is absent).
 
 #include "ultima6/combat.h"
+#include "ultima6/movement.h"
 #include "ultima6/session.h"
 
 #include <cstdio>
@@ -39,6 +40,35 @@ int main() {
 				embryoType = c.type;
 				break;
 			}
+	}
+	// sub_29046 is always called with word_3F004 set: an actor does not step onto a square that hurts (fire, lava ...), though the passability check alone lets it
+	{
+		int found = -1, fx = 0, fy = 0;
+		for (int y = 100; y < 900 && found < 0; ++y)
+			for (int x = 100; x < 900 && found < 0; ++x) {
+				int t = w.map.tile(0, x, y) & (TileFlags::TILES - 1), l = w.map.tile(0, x - 1, y) & (TileFlags::TILES - 1);
+				if ((w.flags.flags1[t] & 0x0A) == 0x08 && !(w.flags.flags1[l] & 0x0A)) {
+					std::vector<int> here, there;
+					w.objectsAt(x, y, 0, here);
+					w.objectsAt(x - 1, y, 0, there);
+					if (here.empty() && there.empty()) {
+						found = 1;
+						fx = x;
+						fy = y;
+					}
+				}
+			}
+		CHECK(found >= 0);
+		if (found >= 0) {
+			int actor = 20, k = w.actorObject(actor);
+			CHECK(k >= 0);
+			if (k >= 0) {
+				w.moveObject(k, fx - 1, fy, 0);
+				w.actors.hp[actor] = 30;
+				bool moved = g.actorStepForTest(actor, 2);
+				CHECK(!moved && w.objects[k].x == fx - 1);
+			}
+		}
 	}
 	CHECK(egg >= 0);
 	if (egg >= 0) {

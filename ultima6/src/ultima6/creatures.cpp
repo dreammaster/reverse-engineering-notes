@@ -792,6 +792,7 @@ bool Creatures::stepDir(int actor, int dir) {
 	int nx = (o.x + DX[dir]) & mask, ny = (o.y + DY[dir]) & mask;
 	MoveRules rules;
 	rules.partyMayShuffle = _shuffle;
+	rules.avoidDamage = true; // every caller of sub_29046 passes 1: word_3F004 is set while the square is tried, so that no one walks onto a square that hurts
 	if (!_movement.check(nx, ny, o.z, k, rules).passable)
 		return false;
 	_world.moveObject(k, nx, ny, o.z);
@@ -811,8 +812,10 @@ bool Creatures::stepDiag(int actor, int vertical, int horizontal) {
 	int mask = o.z == 0 ? 0x3FF : 0xFF;
 	int nx = (o.x + DX[dir]) & mask, ny = (o.y + DY[dir]) & mask;
 	MoveRules rules;
-	rules.partyMayShuffle = _shuffle;
+	rules.avoidDamage = true; // word_3F004 = 1 for the three tries (291E0)
+	rules.partyMayShuffle = true; // word_3F002 = 1 for the two squares it cuts across, 0 for the square it ends on
 	bool open = _movement.check(nx, o.y, o.z, k, rules).passable || _movement.check(o.x, ny, o.z, k, rules).passable;
+	rules.partyMayShuffle = false;
 	if (!open || !_movement.check(nx, ny, o.z, k, rules).passable)
 		return false;
 	_world.moveObject(k, nx, ny, o.z);

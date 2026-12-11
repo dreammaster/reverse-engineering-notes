@@ -125,6 +125,9 @@ public:
 	void changeLevelForTest(int nx, int ny, int nz) {
 		changeLevel(nx, ny, nz);
 	}
+	bool actorStepForTest(int actor, int dir) { // sub_29046: one step of an actor
+		return _creatures.step(actor, dir);
+	}
 	int holderForTest() const { // the container opened in the pack view
 		return _holder;
 	}
