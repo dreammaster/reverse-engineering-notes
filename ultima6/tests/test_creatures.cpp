@@ -70,6 +70,29 @@ int main() {
 			}
 		}
 	}
+	// actor_step 2908D: a party member in combat mode does not step to a square more than eight from the leader, out of combat it does
+	{
+		int member = w.actors.partyRoster[1], k = w.actorObject(member);
+		CHECK(k >= 0);
+		if (k >= 0) {
+			int lx = w.objects[w.actorObject(w.actors.partyRoster[0])].x, ly = w.objects[w.actorObject(w.actors.partyRoster[0])].y;
+			g.x = lx;
+			g.y = ly;
+			w.actors.status[member] |= 0x80;
+			w.moveObject(k, lx + 8, ly, 0);
+			g.combatModeForTest(true);
+			bool moved = g.actorStepForTest(member, 2);
+			CHECK(!moved && w.objects[k].x == lx + 8);
+			g.combatModeForTest(false);
+			w.moveObject(k, lx + 8, ly, 0);
+			bool free = g.actorStepForTest(member, 6) || g.actorStepForTest(member, 0) || g.actorStepForTest(member, 4); // (nearer is always allowed; any open way will do)
+			CHECK(free);
+			w.moveObject(k, lx + 8, ly, 0);
+			g.combatModeForTest(true);
+			CHECK(g.actorStepForTest(member, 6) || g.actorStepForTest(member, 0) || g.actorStepForTest(member, 4));
+			g.combatModeForTest(false);
+		}
+	}
 	CHECK(egg >= 0);
 	if (egg >= 0) {
 		int ex = w.objects[egg].x, ey = w.objects[egg].y;

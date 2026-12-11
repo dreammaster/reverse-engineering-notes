@@ -59,6 +59,7 @@ Game::Game(World &world) : scroll(22, 14, 17, 10), _world(world), _renderer(worl
 		_combat.onBurn = [this](int bx, int by) { seBurn(bx, by); };
 	}
 	_combat.noMagic = [this]() { return noMagicNow(); };
+	_creatures.combatMode = [this]() { return _combatMode; };
 	_combat.timeStop = &_timeStop;
 	_combat.onShipHit = [this](int defender, int damage) { // actor_dies 2C3A9 for the party's own ship (actor 0 in the original; here the leader's body): the ship's hit points go down; when they are gone its pieces vanish and the party is on a raft of 10 hit points
 		if (_world.game != GameId::Ultima6 || defender != 1 || !_aboard || _leaderObject < 0 || _world.objects[_leaderObject].type != 0x19C)

@@ -96,6 +96,13 @@ public:
 		return stepToward(actor, x, y);
 	}
 	bool ambush(int px, int py, int pz);
+	/** The party's place for the steps that follow (the turns set it themselves). */
+	void setPartyPlace(int px, int py) {
+		_turnPx = px;
+		_turnPy = py;
+	}
+	/** byte_40512: the party is in combat mode (set by the game). */
+	std::function<bool()> combatMode;
 	/** sub_29301: one step in a direction (0 north .. 7 north-west); true if it moved. */
 	bool step(int actor, int dir) {
 		return stepDir(actor, dir);

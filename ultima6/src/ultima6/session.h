@@ -126,7 +126,11 @@ public:
 		changeLevel(nx, ny, nz);
 	}
 	bool actorStepForTest(int actor, int dir) { // sub_29046: one step of an actor
+		_creatures.setPartyPlace(x, y);
 		return _creatures.step(actor, dir);
+	}
+	void combatModeForTest(bool on) {
+		_combatMode = on;
 	}
 	int holderForTest() const { // the container opened in the pack view
 		return _holder;

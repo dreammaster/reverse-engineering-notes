@@ -790,6 +790,8 @@ bool Creatures::stepDir(int actor, int dir) {
 	_world.spendMoves(actor, _world.moveCost(o.x, o.y, o.z));
 	int mask = o.z == 0 ? 0x3FF : 0xFF;
 	int nx = (o.x + DX[dir]) & mask, ny = (o.y + DY[dir]) & mask;
+	if ((_world.actors.status[actor] & 0x80) && combatMode && combatMode() && (std::abs(_turnPx - nx) > 8 || std::abs(_turnPy - ny) > 8)) // actor_step 2908D: in combat a party member does not step more than eight squares from the leader (the cost is paid)
+		return false;
 	MoveRules rules;
 	rules.partyMayShuffle = _shuffle;
 	rules.avoidDamage = true; // every caller of sub_29046 passes 1: word_3F004 is set while the square is tried, so that no one walks onto a square that hurts
