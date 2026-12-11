@@ -72,10 +72,24 @@ struct GameFragment {
 	double yaw, tumble;   /* heading and tumble angle (radians) */
 	double spin;          /* tumble rate, radians per ms */
 	int32_t lifeMs;       /* remaining lifetime */
-	bool green;           /* object classes 0x53..0x55 bleed green (trail colour) */
-	GameFragment() : objId(0), part(0), anim(0), poseMs(0), animStartMs(0), yaw(0), tumble(0), spin(0), lifeMs(0), green(false) {
+	bool blue;            /* object classes 0x53..0x55 bleed blue (0.1, 0.4, 1.0) */
+	GameFragment() : objId(0), part(0), anim(0), poseMs(0), animStartMs(0), yaw(0), tumble(0), spin(0), lifeMs(0), blue(false) {
 		for (int i = 0; i < 3; i++)
 			pos[i] = vel[i] = 0;
+	}
+};
+
+/* One particle of the 2-D/3-D effects system (g_sys_5687A0, 0x400 slots of 0x108 bytes, built by sub_49FCF0): type 0 = a single z-tested pixel, type 2 = a round blob of radius `size` feet.
+   Per frame: vel += acc * dt; pos += vel * dt (sub_49FED0). */
+struct GameParticle {
+	double pos[3], vel[3], acc[3];
+	double color[3];      /* 0..1 */
+	double size;
+	int32_t lifeMs;
+	uint8_t type;
+	GameParticle() : size(1.0), lifeMs(0), type(0) {
+		for (int i = 0; i < 3; i++)
+			pos[i] = vel[i] = acc[i] = color[i] = 0;
 	}
 };
 
@@ -123,6 +137,12 @@ public:
 	int killActor(int handle);
 	const std::vector<GameFragment> &fragments() const {
 		return _fragments;
+	}
+	/* Particle effects (QGSys slots +0 / +4 'blood burst' and +0x4C / +0x50 'trail'): a pool of 1024. `rgb` = 0 uses the default red (0.8, 0, 0). */
+	void spawnBurst(const double pos[3], const double *rgb, int count);                      /* effect 0xC8 uses count 200 */
+	void spawnTrail(const double pos[3], const double vel[3], uint32_t ms, const double *rgb);   /* ms = half the frame time, as the caller passes it */
+	const std::vector<GameParticle> &particles() const {
+		return _particles;
 	}
 	std::function<int(uint32_t objId)> partCount;
 	std::function<void(uint32_t id, const double pos[3])> effectHook, soundHook;
@@ -204,6 +224,9 @@ private:
 	std::vector<std::unique_ptr<Script> > _scripts;
 	std::vector<DialogLine> _dialog;
 	std::vector<GameFragment> _fragments;
+	std::vector<GameParticle> _particles;
+	bool addParticle(const GameParticle &p);
+	void stepParticles(uint32_t dt);
 	uint32_t _rng;
 	uint32_t rnd(uint32_t n);
 	void stepFragments(uint32_t dt);

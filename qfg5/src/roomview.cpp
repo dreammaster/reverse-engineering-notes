@@ -103,6 +103,12 @@ void drawFragments(const Game &game, ActorCache &cache, Renderer &renderer) {
 	}
 }
 
+void drawParticles(const Game &game, Renderer &renderer) {
+	const std::vector<GameParticle> &ps = game.particles();
+	for (size_t i = 0; i < ps.size(); i++)
+		renderer.drawParticle(ps[i].pos, ps[i].type, ps[i].color, ps[i].size);
+}
+
 void attachActorModels(Game &game, ActorCache &cache) {
 	game.partCount = [&cache](uint32_t id) {
 		const MdlModel *m = cache.model(id);

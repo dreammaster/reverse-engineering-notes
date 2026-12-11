@@ -136,6 +136,31 @@ void Renderer::triangle(const Vtx &a, const Vtx &b, const Vtx &d, const MdlTextu
 		}
 }
 
+void Renderer::drawParticle(const double pos[3], int type, const double rgb[3], double size) {
+	double sx, sy, depth;
+	if (!_cam.project(pos, sx, sy, depth))
+		return;
+	float ow = (float)(1.0 / depth);
+	uint8_t col[3];
+	for (int k = 0; k < 3; k++)
+		col[k] = (uint8_t)(fmax(0.0, fmin(1.0, rgb[k])) * 255.0);
+	double rad = type == 2 ? size * _cam.focalX() / depth : 0.0;
+	int x0 = (int)floor(sx - rad), x1 = (int)floor(sx + rad), y0 = (int)floor(sy - rad), y1 = (int)floor(sy + rad);
+	for (int y = y0; y <= y1; y++)
+		for (int x = x0; x <= x1; x++) {
+			if (x < 0 || y < 0 || x >= _w || y >= _h)
+				continue;
+			double dx = x + 0.5 - sx, dy = y + 0.5 - sy;
+			if (type == 2 && dx * dx + dy * dy > rad * rad + 0.25)
+				continue;
+			float &zb = _invDepth[(size_t)y * _w + x];
+			if (ow <= zb)
+				continue;
+			uint8_t *o = &_rgba[((size_t)y * _w + x) * 4];
+			memcpy(o, col, 3);
+		}
+}
+
 size_t Renderer::drawModel(const MdlModel &model, const AnmAnim &anim, uint32_t frame, const double pos[3], double yaw, double upf, int onlyPart, double tumble) {
 	if (anim.numParts != model.parts.size() || frame >= anim.numFrames)
 		return 0;

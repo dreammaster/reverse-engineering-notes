@@ -112,15 +112,17 @@ int main(int argc, char **argv) {
 		printf("fragments after kill: %d\n", (int)game.fragments().size());
 		const uint32_t at[4] = {0, 300, 600, 1500};
 		for (int k = 0; k < 4; k++) {
-			game.update(k ? at[k] - at[k - 1] : 0);
+			for (uint32_t t = k ? at[k - 1] : 0; t < at[k]; t += 16)   // 16 ms frames like the original's frame loop
+				game.update(16);
 			syncOverlays(game, cache, rd);
 			rd.beginFrame();
 			drawActors(game, actors, rd);
 			drawFragments(game, actors, rd);
+			drawParticles(game, rd);
 			char name[512];
 			snprintf(name, sizeof(name), "%s_kill%d.png", argv[4], k);
 			writePng(name, rd.width(), rd.height(), rd.rgba());
-			printf("t+%u ms: %d fragments left\n", at[k], (int)game.fragments().size());
+			printf("t+%u ms: %d fragments, %d particles\n", at[k], (int)game.fragments().size(), (int)game.particles().size());
 		}
 	}
 	market.killed(game, 0);

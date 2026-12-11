@@ -48,6 +48,9 @@ void drawActors(const Game &game, ActorCache &cache, Renderer &renderer);
 /* Also draws the flying body parts of killed characters (Game::fragments): one model part each, frozen in the death pose and tumbling. */
 void drawFragments(const Game &game, ActorCache &cache, Renderer &renderer);
 
+/* Draws the effects particles (blood bursts and trails). */
+void drawParticles(const Game &game, Renderer &renderer);
+
 /* Lets Game::killActor ask how many parts a character model has. */
 void attachActorModels(Game &game, ActorCache &cache);
 
