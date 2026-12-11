@@ -122,6 +122,55 @@ int Nav::neighbour(int r, int edge) const {
 	return (n >= 0 && n < (int)_flags.size() && !(_flags[n] & FLAG_CLOSED)) ? n : -1;
 }
 
+bool Nav::walkStraight(int start, double ax, double ay, double bx, double by, double maxStep) const {
+	int r = start;
+	double tCur = 0;
+	for (int guard = 0; guard < 400; guard++) {
+		const RgdRegion &g = _rgd.regions[r];
+		if (inPoly(g, bx, by))
+			return true;
+		size_t n = g.poly.size() / 2;
+		double bestT = 2;
+		int bestE = -1;
+		double dx = bx - ax, dy = by - ay;
+		for (size_t e = 0; e < n; e++) {
+			size_t e2 = (e + 1) % n;
+			double ex = g.poly[2 * e2] - g.poly[2 * e], ey = g.poly[2 * e2 + 1] - g.poly[2 * e + 1];
+			double den = dx * ey - dy * ex;
+			if (fabs(den) < 1e-12)
+				continue;
+			double wx = g.poly[2 * e] - ax, wy = g.poly[2 * e + 1] - ay;
+			double t = (wx * ey - wy * ex) / den, u = (wx * dy - wy * dx) / den;
+			if (u < -1e-9 || u > 1 + 1e-9 || t <= tCur + 1e-9 || t >= bestT)
+				continue;
+			bestT = t;
+			bestE = (int)e;
+		}
+		if (bestE < 0 || bestT > 1)
+			return false;
+		double cx = ax + dx * bestT, cy = ay + dy * bestT;
+		double len = sqrt(dx * dx + dy * dy);
+		double px = cx + dx / len * 1e-4, py = cy + dy / len * 1e-4;
+		int next = -1;
+		for (size_t m = 0; m < g.neighbours[bestE].size(); m++) {
+			int v = g.neighbours[bestE][m];
+			if (v < 0 || v >= (int)_flags.size() || (_flags[v] & (FLAG_CLOSED | FLAG_TEMP)))
+				continue;
+			if (!inPoly(_rgd.regions[v], px, py))
+				continue;
+			if (fabs(_rgd.regions[v].floorAt(cx, cy) - g.floorAt(cx, cy)) > maxStep)
+				continue;
+			next = v;
+			break;
+		}
+		if (next < 0)
+			return false;
+		r = next;
+		tCur = bestT;
+	}
+	return false;
+}
+
 bool Nav::findPath(const NavPoint &from, const NavPoint &to, std::vector<NavPoint> &wp, std::vector<int> *outRegions) const {
 	wp.clear();
 	int a = findRegion(from.x, from.y, from.z, 1.0), b = findRegion(to.x, to.y, to.z, 1.0);
@@ -245,6 +294,25 @@ bool Nav::findPath(const NavPoint &from, const NavPoint &to, std::vector<NavPoin
 			}
 		}
 		pts.push_back({to.x, to.y});
+	}
+	/* shortcut pass: from each point jump to the furthest later point that is visible by a straight walk over open regions */
+	{
+		std::vector<P2> out;
+		size_t i = 0;
+		out.push_back(pts[0]);
+		while (i + 1 < pts.size()) {
+			int ri = findRegion(pts[i].x, pts[i].y, from.z + 50, 1e9, true);
+			size_t j = pts.size() - 1;
+			if (ri >= 0) {
+				while (j > i + 1 && !walkStraight(ri, pts[i].x, pts[i].y, pts[j].x, pts[j].y))
+					j--;
+			} else {
+				j = i + 1;
+			}
+			out.push_back(pts[j]);
+			i = j;
+		}
+		pts = out;
 	}
 	/* heights: look the point up in the region sequence (nearest region containing it, else the plane of the region it was taken from) */
 	wp.push_back(from);

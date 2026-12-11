@@ -47,6 +47,8 @@ public:
 	   and returns the first whose polygon contains (x, y) and whose floor plane lies no more than maxStep above z; with none, the region nearest to the point (distance to its boundary / height gap).
 	   `snapped` (optional) receives the position on that region's floor. Returns -1 if there are no usable regions. */
 	int findRegion(double x, double y, double z = 1e9, double maxStep = 1e9, bool onlyOpen = true, NavPoint *snapped = 0) const;
+	/* Straight walk (engine: StraightPathTo, sub_48A450/48A500): follow the segment a->b from region `start` across open neighbour regions whose floor is at most maxStep away at the crossing. */
+	bool walkStraight(int start, double ax, double ay, double bx, double by, double maxStep = 1.0) const;
 	/* Height of the floor plane of region r at (x, y). */
 	double floorHeight(int r, double x, double y) const {
 		return _rgd.regions[r].floorAt(x, y);
