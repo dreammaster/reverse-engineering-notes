@@ -32,11 +32,46 @@ void Game::setActorPresent(int h, bool present) {
 		_actors[h - 1].present = present;
 }
 
-void Game::playActorAnim(int h, uint32_t animId) {
+void Game::playActorAnim(int h, uint32_t animId, GameActor::PlayMode mode) {
 	if (h < 1 || h > (int)_actors.size() || !_actors[h - 1].objId)
 		return;
 	_actors[h - 1].anim = animId;
 	_actors[h - 1].animStartMs = _clock;
+	_actors[h - 1].mode = mode;
+}
+
+void Game::setActorIdle(int h, uint32_t base, const std::vector<uint32_t> &fidgets) {
+	if (h < 1 || h > (int)_actors.size() || !_actors[h - 1].objId)
+		return;
+	GameActor &a = _actors[h - 1];
+	a.idleBase = base;
+	a.idleFidgets = fidgets;
+	if (base)
+		playActorAnim(h, base, GameActor::kLoop);
+	else if (!fidgets.empty())
+		playActorAnim(h, fidgets[0], GameActor::kHold);
+	a.idleNextMs = _clock + 4000 + rnd(6000);
+}
+
+/* Idle director: a present actor with fidgets plays one of them once when its timer is due, then returns to its base (looping animation, or the held rest pose). */
+void Game::stepIdle() {
+	for (size_t i = 0; i < _actors.size(); i++) {
+		GameActor &a = _actors[i];
+		if (!a.objId || !a.present || a.idleFidgets.empty())
+			continue;
+		uint32_t len = animLengthMs ? animLengthMs(a.anim) : 0;
+		bool playingFidget = a.anim != a.idleBase && a.mode == GameActor::kOnce;
+		if (playingFidget && _clock - a.animStartMs >= len) {
+			// the fidget is over: back to the base
+			if (a.idleBase)
+				playActorAnim((int)i + 1, a.idleBase, GameActor::kLoop);
+			else
+				playActorAnim((int)i + 1, a.idleFidgets[0], GameActor::kHold);
+			a.idleNextMs = _clock + 4000 + rnd(6000);
+		} else if (!playingFidget && _clock >= a.idleNextMs) {
+			playActorAnim((int)i + 1, a.idleFidgets[rnd((uint32_t)a.idleFidgets.size())], GameActor::kOnce);
+		}
+	}
 }
 
 void Game::deleteActor(int h) {
@@ -368,6 +403,7 @@ void Game::update(uint32_t dt) {
 	setTimeOfDay(_timeOfDay + dt * timeScale / 1000.0);
 	stepFragments(dt);
 	stepParticles(dt);
+	stepIdle();
 	/* walking */
 	for (std::map<uint32_t, WorldObject>::iterator it = _objects.begin(); it != _objects.end(); ++it) {
 		WorldObject &o = it->second;

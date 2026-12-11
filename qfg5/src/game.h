@@ -57,7 +57,17 @@ struct GameActor {
 	bool present;         /* spawned and visible */
 	uint32_t anim;        /* current animation id (objId * 100 + n) */
 	uint32_t animStartMs; /* clock value when `anim` started */
-	GameActor() : objId(0), entrySlot(0), present(false), anim(0), animStartMs(0) {}
+	enum PlayMode {
+		kLoop,            /* repeat */
+		kOnce,            /* play once, then hold the last frame */
+		kHold             /* hold the first frame (the rest pose) */
+	};
+	PlayMode mode;
+	/* Idle director (ASSUMPTION, see docs/formats.md): `idleBase` plays in the background (0 = hold the rest pose of the first fidget); every 4-10 s one of `idleFidgets` plays once. */
+	uint32_t idleBase;
+	std::vector<uint32_t> idleFidgets;
+	uint32_t idleNextMs;  /* clock value of the next change */
+	GameActor() : objId(0), entrySlot(0), present(false), anim(0), animStartMs(0), mode(kLoop), idleBase(0), idleNextMs(0) {}
 };
 
 /* A body part flung out when a character dies (QGCharacter command 0x1A, class at 0x50EFD8 built by sub_4B5710): a copy of the character showing a single model part. */
@@ -126,7 +136,10 @@ public:
 	/* Actors (characters spawned by the room). Handles are stable indexes (>= 1). */
 	int spawnActor(uint32_t objId, int entrySlot);
 	void setActorPresent(int handle, bool present);
-	void playActorAnim(int handle, uint32_t animId);   /* restarts the animation */
+	void playActorAnim(int handle, uint32_t animId, GameActor::PlayMode mode = GameActor::kLoop);   /* restarts the animation */
+	/* Starts the idle director for an actor (see GameActor). */
+	void setActorIdle(int handle, uint32_t base, const std::vector<uint32_t> &fidgets);
+	std::function<uint32_t(uint32_t animId)> animLengthMs;   /* supplied by the view layer: duration of one pass of an animation */
 	void deleteActor(int handle);
 	const std::vector<GameActor> &actors() const {
 		return _actors;
@@ -227,6 +240,7 @@ private:
 	std::vector<GameParticle> _particles;
 	bool addParticle(const GameParticle &p);
 	void stepParticles(uint32_t dt);
+	void stepIdle();
 	uint32_t _rng;
 	uint32_t rnd(uint32_t n);
 	void stepFragments(uint32_t dt);

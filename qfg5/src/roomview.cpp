@@ -83,7 +83,8 @@ void drawActors(const Game &game, ActorCache &cache, Renderer &renderer) {
 		if (!m || !an || an->numFrames == 0 || !game.nav().getEntryPoint(a.entrySlot, &p, &orient, 0))
 			continue;
 		uint32_t frameMs = an->frameMs ? an->frameMs : 66;
-		uint32_t frame = ((game.now() - a.animStartMs) / frameMs) % an->numFrames;
+		uint32_t step = (game.now() - a.animStartMs) / frameMs;
+		uint32_t frame = a.mode == GameActor::kLoop ? step % an->numFrames : a.mode == GameActor::kHold ? 0 : (step < an->numFrames ? step : an->numFrames - 1);
 		double pos[3] = {p.x, p.y, p.z};
 		renderer.drawModel(*m, *an, frame, pos, orient);
 	}
@@ -110,6 +111,10 @@ void drawParticles(const Game &game, Renderer &renderer) {
 }
 
 void attachActorModels(Game &game, ActorCache &cache) {
+	game.animLengthMs = [&cache](uint32_t id) {
+		const AnmAnim *a = cache.anim(id);
+		return a ? a->numFrames * (a->frameMs ? a->frameMs : 66) : 0;
+	};
 	game.partCount = [&cache](uint32_t id) {
 		const MdlModel *m = cache.model(id);
 		return m ? (int)m->parts.size() : 0;

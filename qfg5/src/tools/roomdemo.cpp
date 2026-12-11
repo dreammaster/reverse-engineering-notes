@@ -98,6 +98,20 @@ int main(int argc, char **argv) {
 	// flag bits: once the vendor (object 0x24) has been met, he is not spawned on the next opening
 	attachActorModels(game, actors);
 	{
+		// idle director: run 40 s at noon and print every animation change
+		game.setTimeOfDay(12 * 3600.0);
+		market.update(game);
+		uint32_t last[4] = {0, 0, 0, 0};
+		for (uint32_t t = 0; t < 40000; t += 16) {
+			game.update(16);
+			for (int i = 0; i < 4; i++)
+				if (game.actors()[i].present && game.actors()[i].anim != last[i]) {
+					last[i] = game.actors()[i].anim;
+					printf("idle t=%5u ms: actor %d -> anim %u (mode %d)\n", t, i, last[i], (int)game.actors()[i].mode);
+				}
+		}
+	}
+	{
 		NavPoint ep;
 		const int slots[4] = {4, 3, 0x16, 1};
 		for (int i = 0; i < 4; i++)
