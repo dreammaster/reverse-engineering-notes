@@ -382,3 +382,13 @@ With it, 2584 of 2628 entry points resolve to their own region (was 2501) and 23
 * `walkdemo HDNW.SPK CDN.SPK panoId entryA entryB prefix [frames [animName]]` walks the hero along `Nav::findPath` at the walk animation's ground speed (7.06 ft/s, anim 1023 `WALK`, 31 frames at 33 ms) and writes PNG frames with the camera
   following the hero. Verified visually on room 2000 (entry 0 -> 7: past a bench, up the bridge).
 * Not done yet: overlay sprites (GRA ids >= 200000, with the per-pixel depth question), shading via the engine's LUTs, shadows, more than one model, animation blending, the UI layer.
+
+### Room overlay sprites (verified placement, `Renderer::setOverlay`, `overlaylist`)
+* Id scheme: GRA ids `set*1000 + 100*panoIndex + k` (set 200: panoramas 2000-2002; `sub_49C550` builds `QGGraphic`s with id `k + 100*index` for k below the count in the NOD). `overlaylist CDN.SPK from to` lists them
+  (`COMPARE=<panoId>`, `SEARCH=1`, `WIDE=1`, `CROP=out.png` compare an overlay with the panorama).
+* **Placement: the header x is mirrored - the true first panorama column is `circumference - (x + w)`; y is the panorama row** (found by an offset search: 200000 and 200001 then equal the panorama pixel for pixel in 87 % of their area;
+  the remaining differences are the animation). Content is not mirrored. Column-major decode, mode 3 = index 0xFF transparent.
+* The low ids (k = 0..5 of panorama 0: 200000-200002 have 8-9 sub-frames at 100-125 ms = **animated water / waterfall patches**, 200003-200005 single patches) are painted into the panorama; `Renderer` composites them into its background
+  (so the ZZZ depth is unchanged) and `walkdemo` animates them by `sub = t / delay`.
+* Unresolved: the high ids (200087-200099, 200194-200199, 200297-200299; mostly mode 0, 1 sub, large, delay 1000) do **not** match panorama 2000 at any offset (200096 shows a curtained building where the panorama shows an awning),
+  so they are state variants or belong to a different layer (cut-scene / story-state changes?); they are not drawn yet. Their linkage to the room scripts (probably SetOverlay-like script steps) is still to find.

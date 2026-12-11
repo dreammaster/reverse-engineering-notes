@@ -2,7 +2,7 @@
 #include <math.h>
 #include <string.h>
 
-Renderer::Renderer(int w, int h) : _w(w), _h(h), _nod(0), _pano(0), _zzz(0), _depthScale(1.0) {
+Renderer::Renderer(int w, int h) : _w(w), _h(h), _nod(0), _pano(0), _zzz(0), _depthScale(1.0), _bgDirty(true) {
 	_cam.vw = w;
 	_cam.vh = h;
 	_rgba.assign((size_t)w * h * 4, 0);
@@ -17,9 +17,59 @@ void Renderer::setRoom(const NodInfo *nod, const ImgPano *pano, const std::vecto
 	for (int i = 0; i < 3; i++)
 		_cam.cam[i] = nod->camera[i];
 	_depthScale = nod->unknown38 / 255.0;
+	_bgDirty = true;
+}
+
+void Renderer::clearOverlays() {
+	_overlays.clear();
+	_bgDirty = true;
+}
+
+void Renderer::setOverlay(int slot, const GraImage *gra, uint32_t sub) {
+	if (slot < 0 || slot > 4096)
+		return;
+	if ((size_t)slot >= _overlays.size()) {
+		Overlay none = {0, 0};
+		_overlays.resize(slot + 1, none);
+	}
+	if (_overlays[slot].gra != gra || _overlays[slot].sub != sub) {
+		_overlays[slot].gra = gra;
+		_overlays[slot].sub = sub;
+		_bgDirty = true;
+	}
+}
+
+void Renderer::rebuildBackground() {
+	size_t n = (size_t)_pano->columns * _pano->height;
+	_bg.resize(n * 3);
+	for (size_t i = 0; i < n; i++)
+		rgb555(_nod->palette[_pano->pix[i]], _bg[3 * i], _bg[3 * i + 1], _bg[3 * i + 2]);
+	int circ = (int)_pano->circumference;
+	for (size_t k = 0; k < _overlays.size(); k++) {
+		const GraImage *g = _overlays[k].gra;
+		if (!g || g->frames.empty() || g->frames[0].subs.empty())
+			continue;
+		const GraFrame &f = g->frames[0];
+		const std::vector<uint8_t> &px = f.subs[_overlays[k].sub % f.subs.size()];
+		int x0 = circ - (f.x + f.w);
+		for (int y = 0; y < f.h; y++)
+			for (int x = 0; x < f.w; x++) {
+				uint8_t idx = px[(size_t)y * f.w + x];
+				if (g->mode >= 3 && idx == GRA_TRANSPARENT)
+					continue;
+				int col = (((x0 + x) % circ) + circ) % circ - (int)_pano->firstColumn, row = f.y + y;
+				if (col < 0 || col >= (int)_pano->columns || row < 0 || row >= (int)_pano->height)
+					continue;
+				uint8_t *o = &_bg[((size_t)col * _pano->height + row) * 3];
+				rgb555(g->palette[idx], o[0], o[1], o[2]);
+			}
+	}
+	_bgDirty = false;
 }
 
 void Renderer::beginFrame() {
+	if (_bgDirty)
+		rebuildBackground();
 	for (int y = 0; y < _h; y++)
 		for (int x = 0; x < _w; x++) {
 			uint8_t *o = &_rgba[((size_t)y * _w + x) * 4];
@@ -31,7 +81,7 @@ void Renderer::beginFrame() {
 			if (ci < 0 || ci >= (int)_pano->columns || ri < 0 || ri >= (int)_pano->height) {
 				o[0] = o[1] = o[2] = 16;
 			} else {
-				rgb555(_nod->palette[_pano->pix[(size_t)ci * _pano->height + ri]], o[0], o[1], o[2]);
+				memcpy(o, &_bg[((size_t)ci * _pano->height + ri) * 3], 3);
 				if (_zzz) {
 					double rho = (*_zzz)[(size_t)ri * _pano->columns + ci] * _depthScale;
 					double theta = _cam.columnAzimuth(col) - _cam.heading;

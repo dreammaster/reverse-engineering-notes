@@ -100,6 +100,18 @@ int main(int argc, char **argv) {
 	Renderer rd(640, 416);
 	rd.setRoom(&ni, &ip, &zzz);
 
+	/* animated room overlays: ids set*1000 + 100*(pano % 10) + k */
+	std::vector<GraImage> overlays;
+	overlays.reserve(16);
+	for (uint32_t k = 0; k < 16; k++) {
+		size_t osz;
+		uint8_t *od = load(cd, 2, set * 1000 + 100 * (pano % 10) + k, osz);
+		GraImage g;
+		if (od && graDecode(od, osz, g, true) && g.frames.size() && g.frames[0].subs.size() > 1)
+			overlays.push_back(g);
+		free(od);
+	}
+	fprintf(stderr, "%zu animated overlays\n", overlays.size());
 	double total = 0;
 	for (size_t i = 1; i < wp.size(); i++)
 		total += hypot(wp[i].x - wp[i - 1].x, wp[i].y - wp[i - 1].y);
@@ -123,6 +135,10 @@ int main(int argc, char **argv) {
 		double pos[3] = {wp[i - 1].x + (wp[i].x - wp[i - 1].x) *u, wp[i - 1].y + (wp[i].y - wp[i - 1].y) *u, wp[i - 1].z + (wp[i].z - wp[i - 1].z) *u};
 		double yaw = atan2(wp[i].y - wp[i - 1].y, wp[i].x - wp[i - 1].x);
 		rd.setHeading(atan2(pos[1] - ni.camera[1], pos[0] - ni.camera[0]));
+		for (size_t k = 0; k < overlays.size(); k++) {
+			uint32_t delay = overlays[k].frames[0].delay ? overlays[k].frames[0].delay : 100;
+			rd.setOverlay((int)k, &overlays[k], (uint32_t)(t * 1000.0 / delay));
+		}
 		rd.beginFrame();
 		uint32_t af = (uint32_t)(t * 1000.0 / frameMs) % walk.numFrames;
 		rd.drawModel(model, walk, af, pos, yaw);

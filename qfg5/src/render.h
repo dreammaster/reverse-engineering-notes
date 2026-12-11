@@ -32,6 +32,12 @@ public:
 		return _cam;
 	}
 
+	/* Room overlay sprites (GRA ids >= 200000, column-major, decoded with graDecode(..., true)). They are painted into the panorama itself: header x is mirrored, the true first
+	   column is `circumference - (x + w)` (verified against the panorama: ids 200000/200001 match it to 87 % there), y is the panorama row. Sub-frames are animation frames.
+	   Transparent pixels (index 0xFF in modes >= 3) leave the panorama as it is. The GraImage must outlive the renderer. */
+	void clearOverlays();
+	void setOverlay(int slot, const GraImage *gra, uint32_t sub);   /* slot = any small integer; sub-frame index */
+
 	/* Clears the frame: draws the background and resets the depth buffer from the ZZZ map. */
 	void beginFrame();
 
@@ -61,6 +67,14 @@ private:
 	const std::vector<uint8_t> *_zzz;
 	double _depthScale;
 	std::vector<uint8_t> _rgba;
+	struct Overlay {
+		const GraImage *gra;
+		uint32_t sub;
+	};
+	std::vector<Overlay> _overlays;
+	std::vector<uint8_t> _bg;           /* panorama + overlays, RGB, [column * height + row] * 3 */
+	bool _bgDirty;
+	void rebuildBackground();
 	std::vector<float> _invDepth;   /* 1 / distance along the view axis; larger = nearer */
 };
 
