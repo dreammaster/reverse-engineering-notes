@@ -10,6 +10,7 @@
 #define QFG5_GAME_H
 
 #include "nav.h"
+#include "npcseq.h"
 #include "qgm.h"
 #include "script.h"
 #include <map>
@@ -69,8 +70,10 @@ struct GameActor {
 	uint32_t waitSpec, activeSpec;
 	uint32_t activeAnim, endAnim, restAnim;
 	uint32_t cyclePhase;  /* 0 = none, 1 = waiting, 2 = active, 3 = ending */
+	bool seqOn;           /* the sequence player drives the animation frame */
+	SeqPlayer seq;
 	uint32_t cycleNextMs; /* clock value of the next phase change */
-	GameActor() : objId(0), entrySlot(0), present(false), anim(0), animStartMs(0), mode(kLoop), restFrame(0), waitSpec(0), activeSpec(0), activeAnim(0), endAnim(0), restAnim(0), cyclePhase(0), cycleNextMs(0) {}
+	GameActor() : objId(0), entrySlot(0), present(false), anim(0), animStartMs(0), mode(kLoop), restFrame(0), waitSpec(0), activeSpec(0), activeAnim(0), endAnim(0), restAnim(0), cyclePhase(0), seqOn(false), cycleNextMs(0) {}
 };
 
 /* A body part flung out when a character dies (QGCharacter command 0x1A, class at 0x50EFD8 built by sub_4B5710): a copy of the character showing a single model part. */
@@ -143,7 +146,10 @@ public:
 	/* Starts the idle director for an actor (see GameActor). */
 	void setActorRest(int handle, uint32_t anim, uint32_t frame);   /* hold `frame` of `anim` */
 	void setActorIdleCycle(int handle, uint32_t waitSpec, uint32_t activeSpec, uint32_t activeAnim, uint32_t endAnim);
+	bool seqStart(int handle, int state, int block);   /* start block of a controller state of the actor's class sequences */
+	void setActorClass(int handle, int cls);
 	uint32_t jitter(uint32_t spec);   /* Time_ApplyJitter: base ms +- (spec>>24)/256 of it */
+	std::function<uint32_t(uint32_t animId)> animFrames;     /* frame count of an animation */
 	std::function<uint32_t(uint32_t animId)> animLengthMs;   /* supplied by the view layer: duration of one pass of an animation */
 	void deleteActor(int handle);
 	const std::vector<GameActor> &actors() const {
@@ -246,6 +252,9 @@ private:
 	bool addParticle(const GameParticle &p);
 	void stepParticles(uint32_t dt);
 	void stepIdle();
+	void stepSeq(uint32_t dt);
+	void seqSetAnim(GameActor &a, int anim, int speed, int start);
+	void seqEntries(GameActor &a, int *frame);
 	uint32_t _rng;
 	uint32_t rnd(uint32_t n);
 	void stepFragments(uint32_t dt);

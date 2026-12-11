@@ -21,6 +21,8 @@ void Room200Market::init(Game &game) {
 	// Rest poses are the controller's state 0 (class tables 4..7): vendor WELCOME frame 0, juggler FOLD1 frame 20, musician END_SONG last frame, dog CLAWS1 frame 0.
 	// Only the juggler has the idle timer (net message 7: wait 5000 ms +-50%, active 6000 ms +-40%); its active/end animations are inferred from the state 0x17/0x18 sequences (FOLD1 reversed, ENDJUG1)
 	// and the animation names (JUGGLE4 while active).
+	for (int i = 0; i < 4; i++)
+		game.setActorClass(_npc[i], 4 + i);
 	game.setActorRest(_npc[0], 3600, 0);
 	game.setActorRest(_npc[1], 3701, 20);
 	game.setActorRest(_npc[2], 3801, 27);

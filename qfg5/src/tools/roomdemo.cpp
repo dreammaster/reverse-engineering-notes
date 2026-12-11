@@ -75,6 +75,7 @@ int main(int argc, char **argv) {
 	GraphicCache cache(&cd);
 	Room200Market market;
 	game.setTimeOfDay(12 * 3600);
+	attachActorModels(game, actors);
 	market.init(game);
 	const double times[4] = {12 * 3600, 19 * 3600, 6 * 3600, 6.75 * 3600};
 	const char *names[4] = {"noon", "evening", "dawn", "morning"};
@@ -96,7 +97,6 @@ int main(int argc, char **argv) {
 		printf("%s: t=%.0f closed=%d\n", names[step], game.timeOfDay(), market.closed());
 	}
 	// flag bits: once the vendor (object 0x24) has been met, he is not spawned on the next opening
-	attachActorModels(game, actors);
 	{
 		// idle director: run 40 s at noon and print every animation change
 		game.setTimeOfDay(12 * 3600.0);
@@ -107,7 +107,7 @@ int main(int argc, char **argv) {
 			for (int i = 0; i < 4; i++)
 				if (game.actors()[i].present && game.actors()[i].anim != last[i]) {
 					last[i] = game.actors()[i].anim;
-					printf("idle t=%5u ms: actor %d -> anim %u (mode %d)\n", t, i, last[i], (int)game.actors()[i].mode);
+					printf("idle t=%5u ms: actor %d -> anim %u frame %d speed %d\n", t, i, last[i], game.actors()[i].seq.frame, game.actors()[i].seq.speed);
 				}
 		}
 	}

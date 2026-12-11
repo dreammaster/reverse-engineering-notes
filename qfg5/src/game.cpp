@@ -49,42 +49,44 @@ uint32_t Game::jitter(uint32_t spec) {
 	return (rnd(256) & 1) ? base - r : base + r;
 }
 
+void Game::setActorClass(int h, int cls) {
+	if (h >= 1 && h <= (int)_actors.size() && _actors[h - 1].objId)
+		_actors[h - 1].seq.states = npcSeqStates(cls);
+}
+
+/* Rest pose = state 0 of the class sequences. */
 void Game::setActorRest(int h, uint32_t anim, uint32_t frame) {
 	if (h < 1 || h > (int)_actors.size() || !_actors[h - 1].objId)
 		return;
-	_actors[h - 1].restFrame = frame;
-	playActorAnim(h, anim, GameActor::kHold);
+	if (!seqStart(h, 0, 0)) {
+		_actors[h - 1].restFrame = frame;
+		playActorAnim(h, anim, GameActor::kHold);
+	}
 }
 
-void Game::setActorIdleCycle(int h, uint32_t waitSpec, uint32_t activeSpec, uint32_t activeAnim, uint32_t endAnim) {
+void Game::setActorIdleCycle(int h, uint32_t waitSpec, uint32_t activeSpec, uint32_t, uint32_t) {
 	if (h < 1 || h > (int)_actors.size() || !_actors[h - 1].objId)
 		return;
 	GameActor &a = _actors[h - 1];
 	a.waitSpec = waitSpec;
 	a.activeSpec = activeSpec;
-	a.activeAnim = activeAnim;
-	a.endAnim = endAnim;
-	a.restAnim = a.anim;
 	a.cyclePhase = 1;
 	a.cycleNextMs = _clock + jitter(waitSpec);
 }
 
-/* Idle timer of the character tick: wait, active sequence, end sequence, back to the rest pose. */
+/* Idle timer of the character tick (sub_421210): wait -> command 6 (state 0x17) -> command 7 (state 0x18) -> wait. */
 void Game::stepIdle() {
 	for (size_t i = 0; i < _actors.size(); i++) {
 		GameActor &a = _actors[i];
-		if (!a.objId || !a.present || !a.cyclePhase)
+		if (!a.objId || !a.present || !a.cyclePhase || _clock < a.cycleNextMs)
 			continue;
 		int h = (int)i + 1;
-		if (a.cyclePhase == 1 && _clock >= a.cycleNextMs) {
-			playActorAnim(h, a.activeAnim, GameActor::kLoop);
+		if (a.cyclePhase == 1) {
+			seqStart(h, 23, 0);
 			a.cyclePhase = 2;
 			a.cycleNextMs = _clock + jitter(a.activeSpec);
-		} else if (a.cyclePhase == 2 && _clock >= a.cycleNextMs) {
-			playActorAnim(h, a.endAnim, GameActor::kOnce);
-			a.cyclePhase = 3;
-		} else if (a.cyclePhase == 3 && _clock - a.animStartMs >= (animLengthMs ? animLengthMs(a.anim) : 0)) {
-			playActorAnim(h, a.restAnim, GameActor::kHold);
+		} else {
+			seqStart(h, 24, 0);
 			a.cyclePhase = 1;
 			a.cycleNextMs = _clock + jitter(a.waitSpec);
 		}
@@ -421,6 +423,7 @@ void Game::update(uint32_t dt) {
 	stepFragments(dt);
 	stepParticles(dt);
 	stepIdle();
+	stepSeq(dt);
 	/* walking */
 	for (std::map<uint32_t, WorldObject>::iterator it = _objects.begin(); it != _objects.end(); ++it) {
 		WorldObject &o = it->second;
