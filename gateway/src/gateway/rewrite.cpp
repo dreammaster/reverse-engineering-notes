@@ -445,13 +445,25 @@ void selfTestSurfaceDraw() {
 	fprintf(stderr, "[selftest] Surface_draw: %d trials (%d changed the screen), %d differences%c", trials, drawn, failures, 10);
 }
 
-/** Surface_draw(page, y, x, function, picture far pointer); retf 0Ch.  Pictures for the EGA modes are blitted by blit.cpp, everything else by the translated routine. */
+/** what Surface_draw hands to the drivers of the modes that blit.cpp does not do (rewrite_surface.inc) */
+struct DrawRequest {
+	uint16_t page, y, x, function;
+	uint16_t entry;                                // the video table entry (in the library's data segment)
+	uint16_t pictureSegment, pictureOffset;
+	uint32_t blitRoutine;                          // the entry's blit routine (linear address)
+};
+void drawWithLibraryDriver(const DrawRequest &request);
+void selfTestSurfaceRoutines();
+
+/** Surface_draw(page, y, x, function, picture far pointer); retf 0Ch.  Pictures for the EGA modes are blitted by blit.cpp, the other modes by their drivers (rewrite_surface.inc). */
 void surfaceDrawRoutine(uint16_t spl) {
 	if (g_mem[lin(c.ds, kDrawInitialised)] != 1)
 		callRoutine(kVideoInitDrawEa);
 	static const bool selfTest = getenv("GW_SELFTEST") != 0;
-	if (selfTest && hwPlanarReady())
+	if (selfTest && hwPlanarReady()) {
 		selfTestSurfaceDraw();
+		selfTestSurfaceRoutines();                    // (after the other one: it would else run inside one of the comparisons, and it uses the memory)
+	}
 	const uint16_t page = farArg(0), y = farArg(1), x = farArg(2), function = farArg(3);
 	const uint16_t pictureOff = farArg(4), pictureSeg = farArg(5);
 	const uint16_t checksMode = rw(c.ds, kDrawChecksMode);
@@ -539,59 +551,19 @@ void surfaceDrawRoutine(uint16_t spl) {
 			returnFar(12);
 			return;
 		}
-	}
-	translatedOnly(0x2AD0E)(spl);
-}
-
-enum { kClearInitialised = 0x2AFD, kClearPlanarEa = 0x2AC7B };      // DS byte_CAA1D: 1 once Video_InitClearScreen has filled in the clearing routines; sub_2AC7B: the one of the EGA modes
-
-/** Video_ClearScreen(page, colour); retf 4: fills a page of the screen with a colour.  The EGA modes are done with hwPlanarFill, everything else by the translated routine. */
-void videoClearScreenRoutine(uint16_t spl) {
-	if (g_mem[lin(c.ds, kClearInitialised)] != 1 || !hwPlanarReady()) {
-		translatedOnly(0x2AB1C)(spl);
-		return;
-	}
-	const uint16_t page = farArg(0), colour = farArg(1);
-	const uint16_t checksMode = rw(c.ds, kDrawChecksMode);
-	{
-	KeepRegs keep;
-	callRoutine(kGetValidIndexEa);
-	if ((int16_t)c.ax < 0) {
-		returnFar(4);
-		return;
-	}
-	push(c.ax);
-	c.cf = false;
-	callRoutine(kGetVideoEntryEa);
-	if (c.cf) {
-		c.ax = 0xFC19;
-		returnFar(4);
-		return;
-	}
-	const uint16_t entrySeg = c.dx, entry = c.ax;
-	if (checksMode == 1) {
-		c.ax = 0x0F00;
-		softInt(0x10);
-		if ((uint8_t)c.ax != rb(entrySeg, (uint16_t)(entry + 0x16))) {
-			c.ax = 0xFFF9;
-			returnFar(4);
-			return;
-		}
-	}
-	const uint32_t routine = lin(rw(entrySeg, (uint16_t)(entry + 0x3C)), rw(entrySeg, (uint16_t)(entry + 0x3A)));
-	const uint16_t videoSeg = rw(entrySeg, (uint16_t)(entry + 0x20));
-	const uint16_t count = (uint16_t)(rw(entrySeg, (uint16_t)(entry + 0x1C)) * rw(entrySeg, (uint16_t)(entry + 0x1A)));
-	const uint16_t offset = (uint16_t)(rw(entrySeg, (uint16_t)(entry + 0x22)) * page);
-	if (routine == kClearPlanarEa && videoSeg == 0xA000 && hwPlanarFill(offset, count, (uint8_t)colour)) {
-		static const bool logCalls = getenv("GW_REWRITELOG") != 0;
-		if (logCalls)
-			fprintf(stderr, "[rewrite] call %lu Video_ClearScreen page %u colour %u: %u bytes at %04X%c", g_emuCalls, page, colour, count, offset, 10);
+		DrawRequest request;
+		request.page = page;
+		request.y = y;
+		request.x = x;
+		request.function = function;
+		request.entry = entry;
+		request.pictureSegment = pictureSeg;
+		request.pictureOffset = pictureOff;
+		request.blitRoutine = blitRoutine;
+		drawWithLibraryDriver(request);
 		c.ax = 0;
-		returnFar(4);
-		return;
+		returnFar(12);
 	}
-	}
-	translatedOnly(0x2AB1C)(spl);
 }
 
 /* ------------------------------------------------------------------ Screen_setEGAPalette (palette.cpp) */
@@ -1415,6 +1387,8 @@ void resetAttributePaletteRoutine(uint16_t) {
 }
 
 #include "gateway/rewrite_screen.inc"
+#include "gateway/rewrite_surface.inc"
+#include "gateway/rewrite_drivers.inc"
 
 /** GW_SELFTEST=1: at the first call of init_graphics, both versions of these routines run on the same inputs (the mode numbers around the valid ones, random pictures, the
  *  detection with the BIOS of the emulation); the registers, all memory, the video state and the port writes must be the same. */
@@ -2248,6 +2222,11 @@ const RewriteEntry kRewriteTable[] = {
     {0x2142A, pictureDecode, kLogAx | kLogSp, pictureDecodeScratch, "PictureDecoder_decode"},
     {0x2AD0E, surfaceDrawRoutine, kLogAx | kLogSp, 0, "Surface_draw"},
     {0x2AB1C, videoClearScreenRoutine, kLogAx | kLogSp, 0, "Video_ClearScreen"},
+    {0x2BBBA, surfaceRecordRoutine, kLogAx | kLogSp, 0, "sub_2BBBA"},
+    {0x2B256, surfaceReadRoutine, kLogAx | kLogSp, 0, "Surface_draw2"},
+    {0x2B6D4, surfaceCopyRoutine, kLogAx | kLogSp, 0, "sub_2B6D4"},
+    {0x2C055, clipLineRoutine, kLogAx | kLogBx | kLogCx | kLogDx | kLogSp, 0, "sub_2C055"},
+    {0x2C2EB, plotLinearRoutine, kLogAx | kLogSp, 0, "sub_2C2EB"},
     {0x22AFC, screenSetPaletteRoutine, kLogSp, 0, "Screen_setEGAPalette"},
     {kScrollEa, windowScrollRoutine, kLogSp, 0, "Window_scroll"},
     {0x2C28E, planarPlotRoutine<0x2C28E, 0x50, true>, kLogAx | kLogSp, 0, "Screen_plotEga"},
