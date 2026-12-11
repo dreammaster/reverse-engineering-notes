@@ -509,6 +509,8 @@ bool Game::inventoryKey(int key) {
 				if (o.type == 0x62 && (o.frame & 2)) {
 					message("It's locked.\n");
 				} else {
+					if (o.type == 0x62 && o.frame == 1 && trapIn(_items[_selected])) // a trapped chest goes off as it is opened (sub_1595D 15BC2), then opens all the same
+						triggerTrap(_items[_selected]);
 					_holder = _items[_selected];
 					_selected = 0;
 					_packScroll = 0;

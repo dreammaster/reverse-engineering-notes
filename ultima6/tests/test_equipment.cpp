@@ -229,6 +229,37 @@ int main() {
 			torches += w.objects[i].type == 0x5A && w.objects[i].location() == ObjRecord::IN_INVENTORY;
 		CHECK(text(g).find("out of") != std::string::npos && torches == 1, "and out of it again (a stack joins the pack as a new thing)");
 	}
+	// sub_1595D 15BC2: a chest of the pack that is shut (frame 1) and trapped goes off as it is opened and then opens; a locked one (frame 2) does not open
+	{
+		std::vector<int> mine;
+		w.inventory(1, mine, true);
+		for (int i : mine)
+			w.deleteObject(i);
+		int chest = w.addToInventory(1, 0x62, 0, 1);
+		w.objects[chest].frame = 1;
+		w.objects.push_back(w.objects[chest]);
+		int trap = (int)w.objects.size() - 1;
+		w.objects[trap].type = 0x151;
+		w.objects[trap].quality = 0x16;
+		w.objects[trap].frame = 0;
+		w.objects[trap].status = (uint8_t)((w.objects[trap].status & ~ObjRecord::LOCATION_MASK) | ObjRecord::IN_CONTAINER);
+		w.objects[trap].parent = chest;
+		g.handleKey(KEY_ESC);
+		g.handleKey('i');
+		static Framebuffer fb;
+		g.render(fb);
+		g.log.clear();
+		g.handleKey(KEY_ENTER);
+		std::string said = text(g);
+		CHECK(said.find("Acid!") != std::string::npos || said.find("Poison!") != std::string::npos || said.find("Bomb!") != std::string::npos || said.find("Gas!") != std::string::npos, "the trap goes off");
+		CHECK(w.objects[trap].deleted && g.holderForTest() == chest, "the trap is used up and the chest is open");
+		g.handleKey(KEY_ESC);
+		w.objects[chest].frame = 2;
+		g.render(fb);
+		g.log.clear();
+		g.handleKey(KEY_ENTER);
+		CHECK(text(g).find("It's locked.") != std::string::npos && g.holderForTest() == -1, "a locked chest stays shut");
+	}
 	if (failures == 0)
 		std::printf("ok\n");
 	return failures ? 1 : 0;

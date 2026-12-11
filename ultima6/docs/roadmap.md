@@ -45,9 +45,9 @@ parts that Nuvie moved into Lua/C++ (usecode, conversations, intro, character cr
       with character creation, containers, skiffs and rafts. See [u6_systems.md](u6_systems.md) for the state of each system.
 - [x] Since then: the Use command (`use.cpp`), Move, moon gates and the Orb, books and signs, shrines, fountains, buckets, fishing, the ending, the introduction (slide show), more spells.
 - [x] Also since: wind and rafts/balloons, combat mode (key B), retreat/guard/work/tangle worktypes, field/Peer/Tremor and other spells (about 85 % of the 64 listed), gems, telescope, crystal ball, silver horn, cannon, Drop.
-- [ ] Not yet (U6): the drawbridge crank (`sub_335D7`), multi-part ships and ship cannons, `wt_combat_rear/flank/berserk/like/unfriendly`, `wt_walk_path`, the remaining spells (Detect Magic/Trap, Trap, Untrap,
-      Help, Animate, Wing Strike, Web, Enchant, Gate Travel, Seance, X-ray, Slime), alcohol, the rest of the original's mouse interface (party panel, inventory view), sound effects, the scene songs of the game (approximation 107 plays the place's songs), the animated introduction and title
-      sequence, and replacing every entry of [approximations.md](approximations.md) (see its numbered list).
+- [ ] Not yet (U6): everything that was listed here earlier is ported since (the drawbridge, ships and cannons, the combat worktypes, the walking worktype, the spells, alcohol, the sound effects); what remains is
+      the original's mouse interface (the party panel's buttons, clicking people to give things), the ship turning broadside, the scene songs, the animated introduction and title sequence, and replacing every
+      entry of [approximations.md](approximations.md) (see its numbered list) and the items of section 8.
 
 ## 4. Martian Dreams and Savage Empire
 
