@@ -56,7 +56,7 @@ int main(int argc, char **argv) {
 							uint8_t idx = f.subs[s][(size_t)y * f.w + x];
 							if (g.mode >= 3 && idx == GRA_TRANSPARENT)
 								continue;
-							int cx = (f.x + x) % (int)ip.circumference - (int)ip.firstColumn, cy = f.y + y;
+							int cx = (((int)ip.circumference - (f.x + f.w) + x) % (int)ip.circumference) - (int)ip.firstColumn, cy = f.y + y;   /* mirrored header x */
 							if (cx < 0 || cx >= (int)ip.columns || cy < 0 || cy >= (int)ip.height)
 								continue;
 							uint8_t pr, pg, pb, orr, og, ob;

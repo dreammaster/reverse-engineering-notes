@@ -89,6 +89,23 @@ int main(int argc, char **argv) {
 	if (getenv("DEPTHSCALE"))
 		rd.setDepthScale(atof(getenv("DEPTHSCALE")));
 
+	std::vector<GraImage> ovs;   /* OVERLAYS=200098,200099: paint room overlay sprites (sub-frame 0) into the panorama */
+	if (getenv("OVERLAYS")) {
+		ovs.reserve(32);
+		for (const char *q = getenv("OVERLAYS"); *q;) {
+			uint32_t oid = (uint32_t)strtoul(q, (char **)&q, 10);
+			size_t osz;
+			uint8_t *od = load(cd, 2, oid, osz);
+			GraImage g;
+			if (od && graDecode(od, osz, g, true)) {
+				ovs.push_back(g);
+				rd.setOverlay((int)ovs.size() - 1, &ovs.back(), 0);
+			}
+			free(od);
+			if (*q == ',')
+				q++;
+		}
+	}
 	rd.beginFrame();
 	double hero[3] = {hx, hy, 0};
 	size_t drawn = rd.drawModel(model, anim, frame, hero, yaw, upf);
