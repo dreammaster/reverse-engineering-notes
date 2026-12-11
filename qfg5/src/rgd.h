@@ -27,8 +27,9 @@ struct RgdFile {
 	uint32_t numRegions;              /* hdr[2]; 16-byte records at hdr[3] (not decoded) */
 	std::vector<double> positions;    /* 3 doubles each (hdr[15] of them at hdr[16]); points in feet, or unit vectors (rays) for early ones */
 	std::vector<RgdEntry> entries;
-	/* path planner tables (hdr[17] != 0): `special` = the regions with flag bit 1 (hubs; hdr[21] lists them), `hop` and `link` = two n x n int32 matrices (hdr[19], hdr[20]) indexed by special index.
-	   link[i][j] >= 0: the special regions i and j are neighbours and the value is the edge of region i that leads to j; -1 on the diagonal, -2 otherwise. hop[i][j]: routing table, exact meaning not decoded. */
+	/* path planner tables (hdr[17] != 0): `special` = hub regions (flag bit 1; hdr[21]); `hop` and `link` = n x n int32 matrices (hdr[19], hdr[20]), both indexed [target][current] (verified against the engine's route builder sub_488500):
+	   link[next][cur] >= 0: hub `next` is adjacent to hub `cur`; the value is the index into cur's polygon edge list of the edge that leads to it (the route passes through that edge's midpoint); -1 on the diagonal, -2 otherwise.
+	   hop[target][cur]: the next hub to go to from hub `cur` on the way to hub `target` (not necessarily adjacent: the stretch in between is routed over ordinary regions). */
 	bool hasPlannerTables;
 	std::vector<uint32_t> special;
 	std::vector<int32_t> hop, link;

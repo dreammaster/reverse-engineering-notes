@@ -205,11 +205,19 @@ The A* in `Nav::findPath` (region graph, edge midpoints) is therefore still a st
 * `hdr[17]` (nav `+0x100C`) = "basis tables valid" (set in 110 of 111 files; PathTo prints "No valid basis tables!!" otherwise). `hdr[18]` = n hubs, `hdr[21]` = the hub region ids, `hdr[19]` = **hop matrix** (nav `+0x40`),
   `hdr[20]` = **link matrix** (nav `+0x2C`), both n x n int32 (3600 bytes for n = 30).
 * **Hubs are exactly the regions whose flag word has bit 1 set** (1545 of 1545 over all files; `sub_488500` tests `flags & 2` and looks the region up in the hub list, -2 = not a hub).
-* **Link matrix**: -1 on the diagonal, -2 for unrelated pairs; a non-negative entry means the two hub regions are adjacent (529 of 532 links in all files are real neighbours; 3 are not - possibly one-way). The value itself is a small integer
-  (0-3 in set 200) that is **not** the edge index of the shared edge (tested both with and without boundary edges: 117 / 124 of 532 match), so it is something else (a portal/door number or a cost class) - open.
-* **Hop matrix**: `hop[i][i] = i`, values 0..n-1, rows are almost identical to each other (set 200: column 10 is 12 in nearly every row, column 9 is 9, 16 is 16 ...), only ~12 % agree with "first hub on the
-  shortest region-graph path" (hop count or centroid distance) and following it as a next-hop never terminates, so it is **not** a classic next-hop table: it behaves like a per-target *gateway* (the hub through which a target is
-  entered). Exact semantics open; `sub_488B30` (called when the start region is not a hub) and `sub_489140` consume it.
+* **Link matrix** `link[next][cur]` (indexed target-major!): -1 on the diagonal, -2 for unrelated pairs; a non-negative value means hub `next` is adjacent to hub `cur`, and the value is the **index into `cur`'s polygon edge list of the shared edge**
+  (529 of 532 links over all files; the 3 outliers are unexplained). The route passes through that edge's midpoint (the engine averages the two edge vertices).
+* **Hop matrix** `hop[target][cur]`: the **next hub** to head for from hub `cur` on the way to hub `target` (following it terminates for 78 % of all pairs, the rest are different connected components / default 0). Consecutive hubs are *not* necessarily
+  adjacent (only 12 of 870 pairs are in set 200); the stretch between them is bridged by the local search `sub_488B30`, which is not decoded. The tables are therefore only an acceleration structure: a region-graph shortest path gives the same
+  connectivity.
+* **Route builder `sub_488500`** (traced live with `navtrace`, TRACE_ROUTE=1): raw leg list = [start point, area centroid of the start region (nav `+0x4C` table, one (x,y) per region = polygon *area centroid*), (if start is not a hub: its hub's centroid), then per
+  hub step: portal edge midpoint + next hub centroid ..., end region centroid, end point]. Region id per leg alongside. Example set 200, 52 -> 1191: `r52(-30.94,-40.75) r52(-30.91,-40.54) r52(-31.12,-44.25 portal) r1191(-24.80,-48.59) r1191(end)`.
+  `sub_488F70` then runs `StraightPathTo` (nav vtbl `+0x2C`, sub_48A0A0: args startPos*, startRegion*, 3 doubles, 2 flags, endPos*, endRegion*, out*, 0) on every consecutive leg pair and truncates the list at the first failing one (message
+  "PathTo cut short!"); `sub_489140` smooths the remainder with a g_config(+0xD0)-dependent tolerance and `sub_488430` hands out the polyline.
+* **Ground-truth harness** `src/tools/navtrace.cpp` (32-bit MinGW, not in CMake): maps QfG5.exe at 0x400000, replaces operator new/delete (heap) and fakes g_talkMgr (the message sink, prints the engine's text) and g_config, constructs the real nav manager and
+  calls the original PathTo. Result so far: the route builder reproduces the structure above for all 870 hub pairs of set 200, but every StraightPathTo from a portal/centroid across a region boundary fails in the harness, so PathTo always returns only the
+  first leg(s) ("cut short"). Cause not found (suspects: argument flags of the real caller `sub_48F520`, state the character code sets up, or something in the region-crossing test); the harness therefore validates the table semantics and the leg
+  construction, not yet the final smoothed polyline.
 * PathTo state (nav object): number of legs `+0x1008`, region id per leg `+0xCE8 + 4*k`, leg points as 16-byte (x, y) records from `+0x68`; `sub_488F70` then validates every consecutive pair of points with two line tests
   (nav vtbl `+0x20` and `+0x2C`), and `sub_488430` copies the polyline to the caller.
-* Status: the planner (`sub_487FB0`) is **not ported**; `Nav::findPath` keeps the region-graph A*. Nav exposes `specialIndex`, `specialLinkEdge`, `specialHop` for experiments.
+* Status: the planner (`sub_487FB0`) is **not ported**; `Nav::findPath` keeps the region-graph A*. Nav exposes `specialIndex`, `specialLinkEdge(i,j)` (= link[i][j]), `specialHop(i,j)` (= hop[i][j]) for experiments; mind the [target][cur] indexing.
