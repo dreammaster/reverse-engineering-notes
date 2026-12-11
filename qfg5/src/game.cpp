@@ -87,31 +87,22 @@ int Game::killActor(int h) {
 	return n;
 }
 
-/* Fragment flight (sub_4B5A30 / sub_4B0B80): lifetime counts down; it is removed when it runs out, or when it has nearly stopped (|vz| < 0.005) within 0.05 ft of the floor. The gravity is read from the nav room (+0x28),
-   which is not decoded: 32.174 ft/s^2 and a bounce factor of 0.8 (the double at fragment +0xE8) are assumptions. */
+/* Fragment flight (sub_4B5A30 / sub_4B0B80): lifetime counts down; it is removed when it runs out, or when it has nearly stopped (|vz| < 0.005) within 0.05 ft of the floor. In the air the vertical speed gets the nav region's
+   gravity (RGD region record +0x28, -3.2152e-05 ft/ms^2) times the frame time; touching the floor puts the physics step into its 'on the floor' state (it slides along the plane and stops), so the fragment is removed on landing
+   (there is no bounce: the 0.8 stored at fragment +0xE8 is never read by the step). */
 void Game::stepFragments(uint32_t dt) {
-	const double kGravity = 32.174 / 1e6;   /* feet per ms^2 */
 	for (size_t i = 0; i < _fragments.size();) {
 		GameFragment &f = _fragments[i];
 		f.lifeMs -= (int32_t)dt;
 		bool dead = f.lifeMs < 0;
 		if (!dead) {
 			f.tumble += f.spin * dt;
-			f.vel[2] -= kGravity * dt;
+			int r = _nav.findRegion(f.pos[0], f.pos[1], f.pos[2] + 2.0);
+			f.vel[2] += (r >= 0 ? _nav.gravity(r) : -3.2152e-05) * dt;
 			for (int k = 0; k < 3; k++)
 				f.pos[k] += f.vel[k] * dt;
-			int r = _nav.findRegion(f.pos[0], f.pos[1], f.pos[2] + 2.0);
-			if (r >= 0) {
-				double floorZ = _nav.floorHeight(r, f.pos[0], f.pos[1]);
-				if (f.pos[2] < floorZ) {
-					f.pos[2] = floorZ;
-					if (fabs(f.vel[2]) < 0.005)
-						dead = true;
-					f.vel[2] = -f.vel[2] * 0.8;
-					f.vel[0] *= 0.8;
-					f.vel[1] *= 0.8;
-				}
-			}
+			if (r >= 0 && f.pos[2] <= _nav.floorHeight(r, f.pos[0], f.pos[1]) && f.vel[2] < 0)
+				dead = true;   // landed
 		}
 		if (dead)
 			_fragments.erase(_fragments.begin() + i);

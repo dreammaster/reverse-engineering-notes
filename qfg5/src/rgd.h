@@ -21,6 +21,7 @@ struct RgdRegion {
 	double ceilAt(double x, double y) const {
 		return (ceilZ - normal[0] * x - normal[1] * y) / normal[2];
 	}
+	double gravity;                   /* record +0x28: vertical acceleration in feet per ms^2; -3.2152e-05 (= -32.15 ft/s^2) in all but a few regions (0 in rgds 420/440/450/460/790/791/795, -1e-7 in 690/691) */
 	double stepHeight, radius, slope; /* constants 0.3, 0.8, 0.342 (= sin 20 deg) in every record */
 	uint32_t planeIndex;              /* record word 12: index into the position table of the plane normal */
 	uint32_t flags;                   /* record +0x40 (copy at +0x44): bit0 = enabled (EnableRegion/DisableRegion), bit1 = listed in the extra link table, bit4 tested by the path finder,

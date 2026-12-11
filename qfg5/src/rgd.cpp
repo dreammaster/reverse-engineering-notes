@@ -42,7 +42,7 @@ bool rgdParse(const uint8_t *d, size_t size, RgdFile &o) {
 		size_t b = o.hdr[3] + 72 * (size_t)i;
 		uint32_t w[6];
 		if (!rd(d, size, b, &r.floorZ, 8) || !rd(d, size, b + 8, &r.ceilZ, 8) || !rd(d, size, b + 16, &r.stepHeight, 8) || !rd(d, size, b + 24, &r.radius, 8) ||
-		        !rd(d, size, b + 32, &r.slope, 8) || !rd(d, size, b + 48, w, 24))
+		        !rd(d, size, b + 32, &r.slope, 8) || !rd(d, size, b + 40, &r.gravity, 8) || !rd(d, size, b + 48, w, 24))
 			return false;
 		r.planeIndex = w[0];
 		if (w[0] >= o.positions.size() / 3)

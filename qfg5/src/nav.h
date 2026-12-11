@@ -50,6 +50,9 @@ public:
 	/* Straight walk (engine: StraightPathTo, sub_48A450/48A500): follow the segment a->b from region `start` across open neighbour regions whose floor is at most maxStep away at the crossing. */
 	bool walkStraight(int start, double ax, double ay, double bx, double by, double maxStep = 1.0) const;
 	/* Height of the floor plane of region r at (x, y). */
+	double gravity(int r) const {
+		return _rgd.regions[r].gravity;
+	}
 	double floorHeight(int r, double x, double y) const {
 		return _rgd.regions[r].floorAt(x, y);
 	}
