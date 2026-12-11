@@ -98,6 +98,10 @@ public:
 		return _actors;
 	}
 
+	/* QGGame slot +0x134 Say(tree, noun, verb, cond, onDone, ...) called by room code: speaks the line with key noun/verb/cond/1 of the message tree (loaded with addTree) and calls `onDone` when its time is up.
+	   Returns false if the tree or key is missing (the engine reports that too; onDone is then not called). The line appears in dialog() with its voice file name. */
+	bool say(int tree, int noun, int verb, int cond, std::function<void()> onDone = std::function<void()>());
+
 	Script &newScript();                                              /* QGGame::NewScript + Start */
 	void update(uint32_t elapsedMs);                                  /* advance the clock: scripts, walking, speech */
 	uint32_t now() const {
@@ -161,6 +165,7 @@ public:
 
 private:
 	bool say(ScriptAtom &a);
+	bool queueLine(int tree, int noun, int verb, int cond, ScriptAtom *atom, std::function<void()> onDone);
 	Nav _nav;
 	std::map<int, QgmTree> _trees;
 	std::map<uint32_t, WorldObject> _objects;
@@ -170,7 +175,12 @@ private:
 	std::vector<GameGraphic> _graphics;   /* index = handle - 1; deleted ones have id 0 */
 	std::vector<std::string> _unhandled;
 	std::map<uint32_t, uint32_t> _vars;
-	std::vector<std::pair<uint32_t, ScriptAtom *> > _speaking;   /* endMs, atom */
+	struct Speaking {
+		uint32_t endMs;
+		ScriptAtom *atom;             /* script Say step to complete, or 0 */
+		std::function<void()> onDone; /* room Say callback (QGGame_Say onDone), or empty */
+	};
+	std::vector<Speaking> _speaking;
 	uint32_t _flags[64];
 	uint32_t _clock;
 	double _timeOfDay;

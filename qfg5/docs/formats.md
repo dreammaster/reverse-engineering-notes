@@ -472,3 +472,8 @@ Not done: the four global flag bits that dismiss each NPC permanently (`Room200M
   (The +0xB0 word gets 0x4000000/0x8000000 for events 0x0F / 0x44 in a second handler - not mapped.)
 * Port: `Game::sessionFlagsAC/setSessionFlagsAC`, `Room200Market::killed(game, index)` (sets the bit, hides the actor; the death animation and the Say are not played yet), `Room200Market::killLine(index)` (the Say key), and the spawn condition `!closed && !(flags & (killed bit | 0x800000))`.
   `roomdemo` checks it: after killed(0x24) the vendor is not respawned at the next opening. (Earlier text called these "met" bits; that was a misreading before the Say keys were looked up.)
+
+### Room Say API (`Game::say(tree, noun, verb, cond, onDone)`)
+Room code's `QGGame_Say` (slot +0x134) is now available to ported rooms: it looks up the QGM key `noun/verb/cond/1` in a tree registered with `Game::addTree`, appends a `DialogLine` (text + voice file name such as `a05l0p08.2n1`, duration = `msPerChar * length + 500` ms)
+and calls the optional `onDone` when the time is up (script Say steps and room Say share `Game::queueLine`; a missing key returns false and calls nothing, like the engine's "missing line" report).
+`Room200Market::killed` uses it for the kill lines: the musician says `201/25/8/95` "You utterly destroy the poor, innocent musician." (voice `a05l0p08.2n1`) and the vendor `202/13/8/84` "You completely obliterate this kind Katta." (voice `a05m0d08.2c1`; the original handler asks for noun 8, which has no such key - port falls back to noun 13).

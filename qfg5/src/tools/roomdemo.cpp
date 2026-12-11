@@ -2,6 +2,7 @@
  * Drives the room-host graphics API like Room200 does (newGraphic, viewAddGraphic, graphicDraw(1)) and renders the view twice with the hero standing in it:
  * <prefix>_before.png (nothing shown) and <prefix>_after.png (the given graphics shown); the game clock then advances 500 ms and <prefix>_later.png shows the animation phase. */
 #include "../game.h"
+#include "../qgm.h"
 #include "../model.h"
 #include "../render.h"
 #include "../room200.h"
@@ -100,6 +101,22 @@ int main(int argc, char **argv) {
 	market.update(game);
 	game.setTimeOfDay(9 * 3600.0);
 	market.update(game);
-	printf("after killed(0x24): present = %d %d %d %d (expected 0 1 1 1)\n", game.actors()[0].present, game.actors()[1].present, game.actors()[2].present, game.actors()[3].present);
+	{
+		// kill lines need the message trees: load 200-203 like Room200's NewMessageTree calls
+		for (int t = 200; t <= 203; t++) {
+			size_t qsz;
+			uint8_t *qd = load(cd, 5, t, qsz);
+			QgmTree tree;
+			std::string qerr;
+			if (qd && qgmParse(qd, qsz, &tree, &qerr))
+				game.addTree(t, tree);
+		}
+		market.killed(game, 2);   // the musician
+		market.killed(game, 0);   // the vendor
+		game.update(5000);
+		for (size_t i = 0; i < game.dialog().size(); i++)
+			printf("Say %d/%d/%d/%d [%s]: %s\n", game.dialog()[i].tree, game.dialog()[i].noun, game.dialog()[i].verb, game.dialog()[i].cond, game.dialog()[i].voice.c_str(), game.dialog()[i].text.c_str());
+	}
+	printf("after killed(0x24): present = %d %d %d %d (expected 0 1 0 1: vendor and musician killed)\n", game.actors()[0].present, game.actors()[1].present, game.actors()[2].present, game.actors()[3].present);
 	return 0;
 }

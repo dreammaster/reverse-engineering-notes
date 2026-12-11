@@ -149,10 +149,11 @@ Script &Game::newScript() {
 	return *_scripts.back();
 }
 
-bool Game::say(ScriptAtom &a) {
-	/* QGScriptAtom_Execute case 0x28: tree = p48, noun = p50 >> 24, verb = (p50 >> 12) & 0x3FF, cond = p50 & 0x3FF */
-	int tree = (int)a.p48, noun = (int)(a.p50 >> 24), verb = (int)((a.p50 >> 12) & 0x3FF), cond = (int)(a.p50 & 0x3FF);
+bool Game::queueLine(int tree, int noun, int verb, int cond, ScriptAtom *atom, std::function<void()> onDone) {
 	std::map<int, QgmTree>::iterator t = _trees.find(tree);
+	const QgmNode *n = t == _trees.end() ? 0 : qgmFind(t->second, noun, verb, cond, 1);
+	if (!n)
+		return false;
 	DialogLine d;
 	d.tree = tree;
 	d.noun = noun;
@@ -160,15 +161,25 @@ bool Game::say(ScriptAtom &a) {
 	d.cond = cond;
 	d.seq = 1;
 	d.startMs = _clock;
-	const QgmNode *n = t == _trees.end() ? 0 : qgmFind(t->second, noun, verb, cond, 1);
-	if (!n)
-		return false;
 	d.text = n->text;
 	d.voice = qgmVoiceName('a', tree, noun, verb, cond, 1);
 	d.endMs = _clock + (uint32_t)(msPerChar * (double)d.text.size() + 500);
 	_dialog.push_back(d);
-	_speaking.push_back(std::make_pair(d.endMs, &a));
+	Speaking sp;
+	sp.endMs = d.endMs;
+	sp.atom = atom;
+	sp.onDone = onDone;
+	_speaking.push_back(sp);
 	return true;
+}
+
+bool Game::say(ScriptAtom &a) {
+	/* QGScriptAtom_Execute case 0x28: tree = p48, noun = p50 >> 24, verb = (p50 >> 12) & 0x3FF, cond = p50 & 0x3FF */
+	return queueLine((int)a.p48, (int)(a.p50 >> 24), (int)((a.p50 >> 12) & 0x3FF), (int)(a.p50 & 0x3FF), &a, std::function<void()>());
+}
+
+bool Game::say(int tree, int noun, int verb, int cond, std::function<void()> onDone) {
+	return queueLine(tree, noun, verb, cond, 0, onDone);
 }
 
 int Game::execute(ScriptAtom &a) {
@@ -230,9 +241,13 @@ void Game::update(uint32_t dt) {
 	}
 	/* speech */
 	for (size_t i = 0; i < _speaking.size();) {
-		if (_clock >= _speaking[i].first) {
-			_speaking[i].second->time = ST_DONE;
+		if (_clock >= _speaking[i].endMs) {
+			Speaking sp = _speaking[i];
 			_speaking.erase(_speaking.begin() + i);
+			if (sp.atom)
+				sp.atom->time = ST_DONE;
+			if (sp.onDone)
+				sp.onDone();
 		} else
 			i++;
 	}
