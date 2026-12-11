@@ -228,6 +228,10 @@ uint16_t screenSpan(ScreenState &s, ScreenDriver &d, int16_t x0, int16_t y0, int
 		drawLinePlanar(d.raster(s), (uint8_t)bits, x0, y0, x1, y1);
 		return 0;
 	}
+	if (kind == kLineDriverLinear && (s.lineWidth >> 1) == 0 && bits == 0xFFFF && s.writeMode == 0) {
+		d.linearLine(s, x0, y0, x1, y1);
+		return 0;
+	}
 	drawLineGeneric(s, d, x0, y0, x1, y1);
 	return 0;
 }

@@ -127,5 +127,27 @@ void selfTestDriverRoutines() {
 			return callWithWords(kPlotLinear, args, 3) & 0xFFFF;
 		});
 	}
-	fprintf(stderr, "[selftest] line clipper and 320 pixel wide plot: %d cases, %d differences%c", t.cases(), t.failures(), 10);
+	for (int trial = 0; trial < 500; trial++) {                      // (Screen_dispatchSpanFill in the 320 x 200 mode: solid lines of the fast routine, lines of the other write modes and patterns)
+		const uint16_t x0 = (uint16_t)rng.next(330), y0 = (uint16_t)rng.next(210), colour = (uint16_t)rng.next(256);
+		const uint16_t kind = (uint16_t)rng.next(10);
+		const uint16_t x1 = kind == 0 ? x0 : (uint16_t)rng.next(330), y1 = kind == 1 ? y0 : (uint16_t)rng.next(210);
+		const uint16_t function = kind == 2 ? (uint16_t)(1 + rng.next(3)) : 0, bits = kind == 3 ? (uint16_t)rng.next(0x10000) : 0xFFFF;
+		const uint16_t clip = kind == 4 ? 1 : 0;
+		t.run("320 wide line", trial, [&]() {
+			ww(kLibraryDataSegment, kVideoModeOffset, 3);
+			ww(kLibraryDataSegment, state, 0);
+			ww(kLibraryDataSegment, state + 0x0C, colour);
+			ww(kLibraryDataSegment, state + kStateFunction, function);
+			ww(kLibraryDataSegment, state + kStateClipEnabled, clip);
+			ww(kLibraryDataSegment, state + kStateClipLeft, 20);
+			ww(kLibraryDataSegment, state + kStateClipTop, 10);
+			ww(kLibraryDataSegment, state + kStateClipRight, 250);
+			ww(kLibraryDataSegment, state + kStateClipBottom, 150);
+			ww(kLibraryDataSegment, state + kStatePatternBits, bits);
+			ww(kLibraryDataSegment, state + kStateLineWidth, 0);
+			const uint16_t args[4] = {y1, x1, y0, x0};
+			return callWithWords(0x2C6D1, args, 4) & 0xFFFF;
+		});
+	}
+	fprintf(stderr, "[selftest] line clipper, 320 pixel wide plot and lines: %d cases, %d differences%c", t.cases(), t.failures(), 10);
 }

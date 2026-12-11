@@ -39,7 +39,8 @@ enum LineDriverKind {
 	kLineDriverNone,         // no driver for the video mode: the line is refused (0xFFFA)
 	kLineDriverGeneric,      // lines are made of single pixels (ScreenDriver::plot)
 	kLineDriverPlanar,       // EGA/VGA planar modes: solid lines and horizontal lines with an 8 pixel pattern go through a PlanarRaster
-	kLineDriverOther         // something the readable code does not handle (the caller keeps the original routine)
+	kLineDriverOther,        // something the readable code does not handle (the caller keeps the original routine)
+	kLineDriverLinear        // the 320 x 200 mode with a byte per pixel: solid lines of the write mode 0 go through ScreenDriver::linearLine
 };
 
 /** the planar (EGA) frame buffer as the line drawer sees it: pixels get the pen colour combined with the old pixel by the write mode (replace, and, or, xor) */
@@ -65,6 +66,8 @@ public:
 	virtual LineDriverKind lineDriver(const ScreenState &state) = 0;
 	/** the frame buffer for kLineDriverPlanar, drawing with the pen colour and write mode of the state */
 	virtual PlanarRaster &raster(const ScreenState &state) = 0;
+	/** kLineDriverLinear: a solid line of the pen colour (x0, y0) - (x1, y1) */
+	virtual void linearLine(const ScreenState &, int16_t, int16_t, int16_t, int16_t) {}
 };
 
 /** clips the line to the rectangle (Cohen-Sutherland); false when nothing of it is inside */

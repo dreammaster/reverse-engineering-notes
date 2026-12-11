@@ -142,6 +142,7 @@ enum {
 	kSpanFillSeg = 0x2C66, kSpanFillOff = 0x71,     // Screen_dispatchSpanFill (0x2C6D1): draws a line with the state
 	kSetVTableOff = 0x144,                          // Screen_setVTable (0x2C7A4): fills in the fast routines of the driver tables
 	kVTableReady = 0x2D3D,                          // DS byte_CAC5D: 1 once the driver tables are filled in
+	kLinearFillRoutine = 0x2CCD9,                   // the fast line routine of the 320 x 200 mode (sub_2CCD9)
 	kPlanarFillRoutine = 0x2CB40,                   // the fast line routine of the EGA modes (sub_2CB40), which the readable code replaces
 	kDriverEntrySize = 0x14, kGenericDriverIndex = 8
 };
@@ -188,6 +189,67 @@ public:
 };
 
 /** the drivers are the translated routines of the original; they read the state from the emulated memory, so it is written back before and read again after a call */
+/** the offset of a pixel in the 320 x 200 mode (sub_2B5A5: x + 320 * y, with the byte swap of the original for the row) */
+static uint16_t linearOffset(uint16_t x, uint16_t y) {
+	const uint16_t swapped = (uint16_t)((y >> 8) | (y << 8));
+	return (uint16_t)(x + swapped + (swapped >> 2));
+}
+
+/** a solid line in the 320 x 200 mode (the readable form of sub_2CCD9, which the original uses when the write mode is 0): vertical and horizontal lines are filled, the others
+ *  are Bresenham lines that step along the longer of the two axes */
+static void drawLinearLine(int16_t sx0, int16_t sy0, int16_t sx1, int16_t sy1, uint8_t colour) {
+	const uint16_t kSegment = 0xA000, kRowBytes = 320;
+	uint16_t x0 = (uint16_t)sx0, y0 = (uint16_t)sy0, x1 = (uint16_t)sx1, y1 = (uint16_t)sy1;
+	uint16_t across = (uint16_t)(x1 - x0);
+	if (across == 0) {                                          // vertical: from the upper end down
+		int rows = (int)(int16_t)y1 - (int)(int16_t)y0;
+		uint16_t top = y0;
+		if (rows < 0) {
+			rows = -rows;
+			top = y1;
+		}
+		uint16_t at = linearOffset(x0, top);
+		for (uint16_t n = (uint16_t)(rows + 1); n != 0; n--) {
+			wb(kSegment, at, colour);
+			at = (uint16_t)(at + kRowBytes);
+		}
+		return;
+	}
+	if (across & 0x8000) {                                      // from the left end
+		std::swap(x0, x1);
+		std::swap(y0, y1);
+		across = (uint16_t)-across;
+	}
+	uint16_t down = (uint16_t)(y1 - y0);
+	uint16_t at = linearOffset(x0, y0);
+	if (down == 0) {                                            // horizontal
+		for (uint16_t n = (uint16_t)(across + 1); n != 0; n--)
+			wb(kSegment, at++, colour);
+		return;
+	}
+	uint16_t rowStep = kRowBytes;
+	if (down & 0x8000) {
+		down = (uint16_t)-down;
+		rowStep = (uint16_t)-kRowBytes;
+	}
+	const bool steep = (int16_t)down > (int16_t)across;
+	uint16_t major = steep ? down : across, minor = steep ? across : down;
+	const uint16_t stepMinor = (uint16_t)(2 * minor), stepBoth = (uint16_t)(2 * minor - 2 * major);
+	uint16_t error = (uint16_t)(stepMinor - major);
+	for (uint16_t n = (uint16_t)(major + 1); n != 0; n--) {
+		wb(kSegment, at, colour);
+		const bool moveMinor = (error & 0x8000) == 0;           // (the error is not negative: the line moves along the shorter axis as well)
+		error = (uint16_t)(error + (moveMinor ? stepBoth : stepMinor));
+		if (!steep) {
+			at++;
+			if (moveMinor)
+				at = (uint16_t)(at + rowStep);
+		} else {
+			at = (uint16_t)(at + rowStep + (moveMinor ? 1 : 0));
+		}
+	}
+}
+
 class EmulatedScreenDriver : public ScreenDriver {
 public:
 	virtual uint16_t drawLine(ScreenState &s, uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1) {
@@ -262,7 +324,12 @@ public:
 		}
 		if (fast == fastRoutineOf((uint16_t)(kDriverTableOffset + kGenericDriverIndex * kDriverEntrySize)))
 			return kLineDriverGeneric;
+		if (fast == kLinearFillRoutine)
+			return kLineDriverLinear;
 		return kLineDriverOther;
+	}
+	virtual void linearLine(const ScreenState &s, int16_t x0, int16_t y0, int16_t x1, int16_t y1) {
+		drawLinearLine(x0, y0, x1, y1, (uint8_t)s.penColor);
 	}
 	virtual PlanarRaster &raster(const ScreenState &s) {
 		_raster._color = (uint8_t)(s.penColor & 0x0F);
@@ -308,7 +375,7 @@ void screenSpanRoutine(uint16_t spl) {
 		loadState(s);
 		EmulatedScreenDriver driver;
 		const LineDriverKind kind = driver.lineDriver(s);
-		static bool seen[4];
+		static bool seen[5];
 		static const bool logCalls = getenv("GW_REWRITELOG") != 0;
 		if (logCalls && !seen[kind]) {
 			seen[kind] = true;
