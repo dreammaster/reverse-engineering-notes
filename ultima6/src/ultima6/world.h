@@ -63,6 +63,9 @@ public:
 	 */
 	bool save(const std::string &saveDir);
 
+	/** The skiffs and rafts stowed in the party's ship (type, frame): the original keeps them as things carried by the vehicle actor 0; they are saved so and found again by load(). */
+	std::vector<std::pair<int, int>> stowed;
+
 	const std::string &error() const {
 		return _error;
 	}

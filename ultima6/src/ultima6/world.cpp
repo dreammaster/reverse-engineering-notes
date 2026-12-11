@@ -204,6 +204,14 @@ bool World::load(const std::string &dir, const NewCharacter *newGame, const std:
 		}
 	}
 
+	// what the vehicle actor 0 carries are the skiffs and rafts stowed in the party's ship (the original keeps them as its children): the game keeps them as a list
+	stowed.clear();
+	for (Obj &o : objects)
+		if (game == GameId::Ultima6 && !o.deleted && o.location() == ObjRecord::IN_INVENTORY && o.parent == 0 && (o.type == 0x19E || o.type == 0x19F)) {
+			stowed.push_back(std::make_pair((int)o.type, (int)o.frame));
+			o.deleted = true;
+		}
+
 	_actorObject.assign(ObjList::ACTORS, -1);
 	// The actors' bodies: objects 0-255 of the original. An actor without a type is not in the world.
 	for (int a = 0; a < ObjList::ACTORS; ++a) {
@@ -712,6 +720,17 @@ bool World::save(const std::string &saveDir) {
 			r[5] = (o.type | (o.frame << 10)) >> 8;
 			r[6] = o.quantity;
 			r[7] = o.quality;
+		}
+		if (b == 0 && !stowed.empty()) {
+			// the skiffs and rafts stowed in the ship are things carried by the vehicle actor 0 (the original's children of it)
+			for (const auto &sw : stowed) {
+				uint16_t tf = (uint16_t)(sw.first | (sw.second << 10));
+				uint8_t rec[ObjBlock::RECORD_SIZE] = {(uint8_t)ObjRecord::IN_INVENTORY, 0, 0, 0, (uint8_t)(tf & 0xFF), (uint8_t)(tf >> 8), 1, 0};
+				out.insert(out.end(), rec, rec + ObjBlock::RECORD_SIZE);
+			}
+			size_t count = (out.size() - 2) / ObjBlock::RECORD_SIZE;
+			out[0] = count & 0xFF;
+			out[1] = (count >> 8) & 0xFF;
 		}
 		std::string name = b < 64 ? ObjBlock::surfaceFileName((int)(b % 8), (int)(b / 8)) : ObjBlock::dungeonFileName((int)(b - 63));
 		if (!writeFile(joinPath(saveDir, name), out))

@@ -111,6 +111,24 @@ int main() {
 	CHECK(r2.save("build/test_save_dir2"));
 	CHECK(readFile("build/test_save_dir/OBJLIST", a) && readFile("build/test_save_dir2/OBJLIST", b) && a == b);
 
+	// the skiffs and rafts stowed in the ship are saved as things the vehicle actor 0 carries, and found again
+	{
+		static World sw;
+		CHECK(sw.load("u6/game"));
+		sw.stowed = {{0x19E, 9}, {0x19F, 11}};
+		CHECK(sw.save("build/test_stowed_dir"));
+		static World sr;
+		CHECK(sr.load("u6/game", nullptr, "build/test_stowed_dir"));
+		CHECK(sr.stowed == sw.stowed);
+		CHECK(liveObjects(sr) == liveObjects(sw)); // (they are not left among the things of the map)
+		static World sr2;
+		CHECK(sr2.load("u6/game", nullptr, "build/test_stowed_dir"));
+		CHECK(sr2.save("build/test_stowed_dir2"));
+		static World sr3;
+		CHECK(sr3.load("u6/game", nullptr, "build/test_stowed_dir2"));
+		CHECK(sr3.stowed == sw.stowed);
+	}
+
 	if (failures == 0)
 		std::printf("ok\n");
 	return failures ? 1 : 0;

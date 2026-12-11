@@ -102,7 +102,7 @@ parts that Nuvie moved into Lua/C++ (usecode, conversations, intro, character cr
 - ~~Ship turning broadside when it fires its cannons.~~ **Settled from the disassembly (no change needed):** `actor_frame_for_direction` (263D4) turns a ship (type 0x19C) only when `word_3EFF3` is not 0 (268A3: otherwise it jumps to the
   generic tail that leaves a ship alone and resets the flag at 26CB6). The flag is set to 1 only in `party_move` (twice), `followers_take_places`, `actor_step` and `diagonal_step`, directly before the
   call, and every exit clears it, so `perform_attack`'s call (2D24F-2D293) leaves the ship as it is. `Game::attackAt`, which skips the turn for weapon 0x19C, is therefore exact.
-- Skiffs and rafts stowed in the party's ship (`Game::_stowed`) are not saved (#45).
-- Blows at the party's ship are taken by the ship; the original passes some on to other party members (#45).
+- ~~Skiffs and rafts stowed in the party's ship are not saved.~~ Done: `World::stowed` is saved as things carried by actor 0 and found again by `load` (`tests/test_save.cpp`).
+- ~~Blows at the party's ship: the original passes some on to other party members.~~ Settled: `actor_dies` (2C2E5) does that for the types 0x19E / 0x19F (a raft or skiff the party is aboard), a ship (0x19C) takes the hit points itself and sinks into a raft with 10; the port does both.
 - The boomerang's return flight and the missiles' animations (`fly_missile`) are not drawn (#18).
 - The remaining unnamed `sub_` routines of GAME.EXE (about 190) are to be named in the IDB as they are identified.

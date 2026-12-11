@@ -406,7 +406,7 @@ private:
 	void shipEnds(int mx, int my, int h, int &bx, int &by, int &sx, int &sy) const;
 	void moveShipParts(int h);
 	int _shipBow = -1, _shipStern = -1, _shipQuality = 0, _shipQuantity = 150; // the parts of the ship being sailed, and the number and hit points of its middle part
-	std::vector<std::pair<int, int>> _stowed; // the skiffs and rafts stowed in the vehicle (type, frame): children of the vehicle actor 0 that stay with it from one vehicle to the next
+	std::vector<std::pair<int, int>> &_stowed = _world.stowed; // the skiffs and rafts stowed in the vehicle (type, frame): children of the vehicle actor 0 that stay with it from one vehicle to the next
 	// byte_404B9 is the timer at globals[0x1F] (index 13 of the timers from 0x12): a storm cloak (0x51) worn sets it to 1 at each advance of time (0x14 when it is readied), the Negate Magic
 	// spell to 0x14; while it is not 0 no one casts ("No magic at this time!") and the people do not use spell charges
 	bool noMagicNow() const {
