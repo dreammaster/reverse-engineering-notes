@@ -20,7 +20,7 @@ public:
 	/* The room's market NPCs: present only inside opening hours (the originals also test one global flag bit each; those bits are not mapped yet, so `dismiss` stands in for them). */
 	void dismiss(Game &game, int index);
 	/* The room's shared NPC event handler (0x10006D50) is the "character killed" callback: it sends the NPC command 0x1A (die), sets that NPC's bit in QGGame+0xAC
-	   (so it is never spawned again this session) and Says the kill line (killLine). `index` 0..3 = objects 0x24-0x27. The actor is hidden (the death animation is not played yet). */
+	   (so it is never spawned again this session) and Says the kill line (killLine). `index` 0..3 = objects 0x24-0x27. The actor is replaced by flying body-part fragments (Game::killActor). */
 	struct SayKey {
 		int tree, noun, verb, cond;   // message tree id, noun/verb/cond of the QGM key (sequence 1)
 	};

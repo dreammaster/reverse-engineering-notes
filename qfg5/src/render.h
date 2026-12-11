@@ -42,7 +42,7 @@ public:
 	void beginFrame();
 
 	/* Draws the model posed with anim frame `frame`, feet at (pos[0], pos[1], pos[2]), facing azimuth `yaw`. Returns the number of triangles rasterised. */
-	size_t drawModel(const MdlModel &model, const AnmAnim &anim, uint32_t frame, const double pos[3], double yaw, double unitsPerFoot = 12.0);
+	size_t drawModel(const MdlModel &model, const AnmAnim &anim, uint32_t frame, const double pos[3], double yaw, double unitsPerFoot = 12.0, int onlyPart = -1, double tumble = 0);
 
 	int width() const {
 		return _w;

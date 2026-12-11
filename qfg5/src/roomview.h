@@ -45,6 +45,12 @@ private:
    animation frame from the game clock (looping). */
 void drawActors(const Game &game, ActorCache &cache, Renderer &renderer);
 
+/* Also draws the flying body parts of killed characters (Game::fragments): one model part each, frozen in the death pose and tumbling. */
+void drawFragments(const Game &game, ActorCache &cache, Renderer &renderer);
+
+/* Lets Game::killActor ask how many parts a character model has. */
+void attachActorModels(Game &game, ActorCache &cache);
+
 /* Voice recordings: CDA.SPK type 10 resources named like the QGM voice file names (e.g. a05k0108.041). They are RIFF WAVE files with MS-ADPCM (format 2, mono, 22050 Hz). */
 class VoiceBank {
 public:

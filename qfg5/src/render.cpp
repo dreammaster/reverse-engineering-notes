@@ -136,7 +136,7 @@ void Renderer::triangle(const Vtx &a, const Vtx &b, const Vtx &d, const MdlTextu
 		}
 }
 
-size_t Renderer::drawModel(const MdlModel &model, const AnmAnim &anim, uint32_t frame, const double pos[3], double yaw, double upf) {
+size_t Renderer::drawModel(const MdlModel &model, const AnmAnim &anim, uint32_t frame, const double pos[3], double yaw, double upf, int onlyPart, double tumble) {
 	if (anim.numParts != model.parts.size() || frame >= anim.numFrames)
 		return 0;
 	const MdlTexture *tex = 0;
@@ -157,12 +157,30 @@ size_t Renderer::drawModel(const MdlModel &model, const AnmAnim &anim, uint32_t 
 		}
 	}
 	double cy = cos(yaw), sy = sin(yaw);
+	/* a single part (a flying body fragment) tumbles about its own centre */
+	double pcx = 0, pcy = 0, pcz = 0, ct = cos(tumble), st = sin(tumble);
+	if (onlyPart >= 0 && onlyPart < (int)model.parts.size()) {
+		const std::vector<float> &q = posed[onlyPart];
+		size_t n = q.size() / 3;
+		for (size_t i = 0; i < n; i++) {
+			pcx += q[3 * i] / upf;
+			pcy += -q[3 * i + 1] / upf;
+			pcz += (q[3 * i + 2] - minZ) / upf;
+		}
+		if (n) {
+			pcx /= n;
+			pcy /= n;
+			pcz /= n;
+		}
+	}
 	size_t drawn = 0;
 	std::vector<std::string> seen;
 	for (size_t p = 0; p < model.parts.size(); p++) {
 		const MdlPart &pt = model.parts[p];
+		if (onlyPart >= 0 && (int)p != onlyPart)
+			continue;
 		bool dup = false;
-		for (size_t k = 0; k < seen.size(); k++)
+		for (size_t k = 0; k < seen.size() && onlyPart < 0; k++)
 			dup |= seen[k] == pt.name;
 		if (dup)
 			continue;
@@ -175,6 +193,11 @@ size_t Renderer::drawModel(const MdlModel &model, const AnmAnim &anim, uint32_t 
 			for (int k = 0; k < 3 && ok; k++) {
 				const float *q = &posed[p][3 * fc.v[k]];
 				double lx = q[0] / upf, ly = -q[1] / upf, lz = (q[2] - minZ) / upf;   /* the panorama world is mirrored relative to the model space */
+				if (onlyPart >= 0) {
+					double dx = lx - pcx, dz = lz - pcz;
+					lx = pcx + dx * ct + dz * st;
+					lz = pcz - dx * st + dz * ct;
+				}
 				double w[3] = {pos[0] + lx *cy - ly * sy, pos[1] + lx *sy + ly * cy, pos[2] + lz};
 				double sx, sy2, depth;
 				if (!_cam.project(w, sx, sy2, depth)) {

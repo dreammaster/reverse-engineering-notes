@@ -60,6 +60,25 @@ struct GameActor {
 	GameActor() : objId(0), entrySlot(0), present(false), anim(0), animStartMs(0) {}
 };
 
+/* A body part flung out when a character dies (QGCharacter command 0x1A, class at 0x50EFD8 built by sub_4B5710): a copy of the character showing a single model part. */
+struct GameFragment {
+	uint32_t objId;       /* model of the dead character (0 = free slot) */
+	int part;             /* the one model part this fragment shows */
+	uint32_t anim;        /* pose the part is frozen in */
+	uint32_t poseMs;      /* clock value the pose is taken at (animation phase when it died) */
+	uint32_t animStartMs;
+	double pos[3];        /* feet origin of the copy, feet (x, y, up) */
+	double vel[3];        /* feet per ms */
+	double yaw, tumble;   /* heading and tumble angle (radians) */
+	double spin;          /* tumble rate, radians per ms */
+	int32_t lifeMs;       /* remaining lifetime */
+	bool green;           /* object classes 0x53..0x55 bleed green (trail colour) */
+	GameFragment() : objId(0), part(0), anim(0), poseMs(0), animStartMs(0), yaw(0), tumble(0), spin(0), lifeMs(0), green(false) {
+		for (int i = 0; i < 3; i++)
+			pos[i] = vel[i] = 0;
+	}
+};
+
 class Game : public ScriptHost {
 public:
 	Game();
@@ -98,6 +117,15 @@ public:
 	const std::vector<GameActor> &actors() const {
 		return _actors;
 	}
+
+	/* QGCharacter command 0x1A (die): the actor is removed and its body flies apart - one GameFragment per model part (partCount(objId), supplied by the view layer; 16 if not set), plus the death effect 0xC8 and sound 0xEBBF
+	   reported through effectHook/soundHook at the actor's position. Returns the number of fragments. */
+	int killActor(int handle);
+	const std::vector<GameFragment> &fragments() const {
+		return _fragments;
+	}
+	std::function<int(uint32_t objId)> partCount;
+	std::function<void(uint32_t id, const double pos[3])> effectHook, soundHook;
 
 	/* QGGame slot +0x134 Say(tree, noun, verb, cond, onDone, ...) called by room code: speaks the line with key noun/verb/cond/1 of the message tree (loaded with addTree) and calls `onDone` when its time is up.
 	   Returns false if the tree or key is missing (the engine reports that too; onDone is then not called). The line appears in dialog() with its voice file name. */
@@ -175,6 +203,10 @@ private:
 	std::map<uint32_t, WorldObject> _objects;
 	std::vector<std::unique_ptr<Script> > _scripts;
 	std::vector<DialogLine> _dialog;
+	std::vector<GameFragment> _fragments;
+	uint32_t _rng;
+	uint32_t rnd(uint32_t n);
+	void stepFragments(uint32_t dt);
 	std::vector<GameActor> _actors;       /* index = handle - 1; deleted ones have objId 0 */
 	std::vector<GameGraphic> _graphics;   /* index = handle - 1; deleted ones have id 0 */
 	std::vector<std::string> _unhandled;

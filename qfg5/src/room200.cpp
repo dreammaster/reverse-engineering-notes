@@ -47,7 +47,7 @@ void Room200Market::killed(Game &game, int index) {
 	if (index < 0 || index >= 4)
 		return;
 	game.setSessionFlagsAC(killedBit(index), true);
-	game.setActorPresent(_npc[index], false);
+	game.killActor(_npc[index]);   // command 0x1A: the body flies apart
 	SayKey k = killLine(index);
 	// FIXME: the original asks for noun 8 for the vendor, which the message tree does not have (the Katta line is noun 13); the original probably reports a missing line, we speak the intended one.
 	if (!game.say(k.tree, k.noun, k.verb, k.cond) && index == 0)

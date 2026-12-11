@@ -5,6 +5,12 @@
 Game::Game() : timeScale(1.0), walkSpeed(7.0), msPerChar(60.0), _clock(0), _timeOfDay(12 * 3600.0), _flagsAC(0), _inputLocks(0), _gameBusy(0) {
 	for (int i = 0; i < 64; i++)
 		_flags[i] = 0;
+	_rng = 0x2545F491;
+}
+
+uint32_t Game::rnd(uint32_t n) {
+	_rng = _rng * 1664525u + 1013904223u;
+	return n ? (_rng >> 8) % n : 0;
 }
 
 void Game::setNav(const uint8_t *rgd, size_t size) {
@@ -36,6 +42,82 @@ void Game::playActorAnim(int h, uint32_t animId) {
 void Game::deleteActor(int h) {
 	if (h >= 1 && h <= (int)_actors.size())
 		_actors[h - 1] = GameActor();
+}
+
+/* Command 0x1A, QGAnimController::Execute case 26 (sub_439BC0 at 0x43A599): state 0x8000 (dead), effect 0xC8 at the body, sound 0xEBBF, and one fragment object per model part (sub_4386A0 -> sub_4B5710):
+   start 3 + 0.004 * rand(255) feet above the body, heading rand(255) steps of a circle at 0.015 - 0.0001 * rand(63) ft/ms, upward speed 0.02 - 0.00015 * rand(127) ft/ms, random initial tumble,
+   lifetime 5000 + rand(2048) ms; stepFragments does the flight. */
+int Game::killActor(int h) {
+	if (h < 1 || h > (int)_actors.size() || !_actors[h - 1].objId || !_actors[h - 1].present)
+		return 0;
+	GameActor a = _actors[h - 1];
+	_actors[h - 1].present = false;
+	NavPoint p;
+	double orient = 0;
+	if (!_nav.getEntryPoint(a.entrySlot, &p, &orient, 0))
+		return 0;
+	double at[3] = {p.x, p.y, p.z};
+	if (effectHook)
+		effectHook(0xC8, at);
+	if (soundHook)
+		soundHook(0xEBBF, at);
+	int n = partCount ? partCount(a.objId) : 16;
+	const double kTwoPi = 6.283185307179586;
+	for (int i = 0; i < n; i++) {
+		GameFragment f;
+		f.objId = a.objId;
+		f.part = i;
+		f.anim = a.anim;
+		f.animStartMs = a.animStartMs;
+		f.poseMs = _clock;
+		f.pos[0] = p.x;
+		f.pos[1] = p.y;
+		f.pos[2] = p.z + 3.0 + 0.004 * rnd(255);
+		double dir = kTwoPi * rnd(255) / 255.0, speed = 0.015 - 0.0001 * rnd(63);
+		f.vel[0] = cos(dir) * speed;
+		f.vel[1] = sin(dir) * speed;
+		f.vel[2] = 0.02 - 0.00015 * rnd(127);
+		f.yaw = orient;
+		f.tumble = kTwoPi * rnd(255) / 255.0;
+		f.spin = 0.02;
+		f.lifeMs = 5000 + (int32_t)rnd(0x7FF);
+		f.green = a.objId >= 0x53 && a.objId <= 0x55;
+		_fragments.push_back(f);
+	}
+	return n;
+}
+
+/* Fragment flight (sub_4B5A30 / sub_4B0B80): lifetime counts down; it is removed when it runs out, or when it has nearly stopped (|vz| < 0.005) within 0.05 ft of the floor. The gravity is read from the nav room (+0x28),
+   which is not decoded: 32.174 ft/s^2 and a bounce factor of 0.8 (the double at fragment +0xE8) are assumptions. */
+void Game::stepFragments(uint32_t dt) {
+	const double kGravity = 32.174 / 1e6;   /* feet per ms^2 */
+	for (size_t i = 0; i < _fragments.size();) {
+		GameFragment &f = _fragments[i];
+		f.lifeMs -= (int32_t)dt;
+		bool dead = f.lifeMs < 0;
+		if (!dead) {
+			f.tumble += f.spin * dt;
+			f.vel[2] -= kGravity * dt;
+			for (int k = 0; k < 3; k++)
+				f.pos[k] += f.vel[k] * dt;
+			int r = _nav.findRegion(f.pos[0], f.pos[1], f.pos[2] + 2.0);
+			if (r >= 0) {
+				double floorZ = _nav.floorHeight(r, f.pos[0], f.pos[1]);
+				if (f.pos[2] < floorZ) {
+					f.pos[2] = floorZ;
+					if (fabs(f.vel[2]) < 0.005)
+						dead = true;
+					f.vel[2] = -f.vel[2] * 0.8;
+					f.vel[0] *= 0.8;
+					f.vel[1] *= 0.8;
+				}
+			}
+		}
+		if (dead)
+			_fragments.erase(_fragments.begin() + i);
+		else
+			i++;
+	}
 }
 
 int Game::newGraphic(uint32_t id) {
@@ -211,6 +293,7 @@ int Game::execute(ScriptAtom &a) {
 void Game::update(uint32_t dt) {
 	_clock += dt;
 	setTimeOfDay(_timeOfDay + dt * timeScale / 1000.0);
+	stepFragments(dt);
 	/* walking */
 	for (std::map<uint32_t, WorldObject>::iterator it = _objects.begin(); it != _objects.end(); ++it) {
 		WorldObject &o = it->second;

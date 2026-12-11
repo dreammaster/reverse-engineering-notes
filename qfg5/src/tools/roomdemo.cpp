@@ -96,6 +96,33 @@ int main(int argc, char **argv) {
 		printf("%s: t=%.0f closed=%d\n", names[step], game.timeOfDay(), market.closed());
 	}
 	// flag bits: once the vendor (object 0x24) has been met, he is not spawned on the next opening
+	attachActorModels(game, actors);
+	{
+		NavPoint ep;
+		const int slots[4] = {4, 3, 0x16, 1};
+		for (int i = 0; i < 4; i++)
+			if (game.nav().getEntryPoint(slots[i], &ep, 0, 0))
+				printf("npc %d bearing from camera: %.0f deg\n", i, atan2(ep.y - ni.camera[1], ep.x - ni.camera[0]) * 180 / M_PI);
+	}
+	game.setTimeOfDay(12 * 3600.0);
+	market.update(game);
+	{
+		// kill the musician (object 0x26) and render the body parts flying
+		market.killed(game, 2);
+		printf("fragments after kill: %d\n", (int)game.fragments().size());
+		const uint32_t at[4] = {0, 300, 600, 1500};
+		for (int k = 0; k < 4; k++) {
+			game.update(k ? at[k] - at[k - 1] : 0);
+			syncOverlays(game, cache, rd);
+			rd.beginFrame();
+			drawActors(game, actors, rd);
+			drawFragments(game, actors, rd);
+			char name[512];
+			snprintf(name, sizeof(name), "%s_kill%d.png", argv[4], k);
+			writePng(name, rd.width(), rd.height(), rd.rgba());
+			printf("t+%u ms: %d fragments left\n", at[k], (int)game.fragments().size());
+		}
+	}
 	market.killed(game, 0);
 	game.setTimeOfDay(19 * 3600.0);
 	market.update(game);
@@ -116,7 +143,7 @@ int main(int argc, char **argv) {
 		VoiceBank voices(&ca);
 		if (haveVoices)
 			attachVoices(game, voices);
-		market.killed(game, 2);   // the musician
+		market.killed(game, 2);   // the musician (already dead: no second death, the Say still happens)
 		market.killed(game, 0);   // the vendor
 		game.update(5000);
 		if (haveVoices) {

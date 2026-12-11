@@ -89,6 +89,27 @@ void drawActors(const Game &game, ActorCache &cache, Renderer &renderer) {
 	}
 }
 
+void drawFragments(const Game &game, ActorCache &cache, Renderer &renderer) {
+	const std::vector<GameFragment> &fs = game.fragments();
+	for (size_t i = 0; i < fs.size(); i++) {
+		const GameFragment &f = fs[i];
+		const MdlModel *m = cache.model(f.objId);
+		const AnmAnim *an = cache.anim(f.anim);
+		if (!m || !an || an->numFrames == 0)
+			continue;
+		uint32_t frameMs = an->frameMs ? an->frameMs : 66;
+		uint32_t frame = ((f.poseMs - f.animStartMs) / frameMs) % an->numFrames;
+		renderer.drawModel(*m, *an, frame, f.pos, f.yaw, 12.0, f.part, f.tumble);
+	}
+}
+
+void attachActorModels(Game &game, ActorCache &cache) {
+	game.partCount = [&cache](uint32_t id) {
+		const MdlModel *m = cache.model(id);
+		return m ? (int)m->parts.size() : 0;
+	};
+}
+
 static uint32_t rd16(const uint8_t *p) {
 	return p[0] | (p[1] << 8);
 }
