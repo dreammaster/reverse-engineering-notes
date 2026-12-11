@@ -2,7 +2,7 @@
 #include <math.h>
 #include <stdio.h>
 
-Game::Game() : walkSpeed(7.0), msPerChar(60.0), _clock(0), _inputLocks(0), _gameBusy(0) {
+Game::Game() : timeScale(1.0), walkSpeed(7.0), msPerChar(60.0), _clock(0), _timeOfDay(12 * 3600.0), _inputLocks(0), _gameBusy(0) {
 	for (int i = 0; i < 64; i++)
 		_flags[i] = 0;
 }
@@ -57,6 +57,10 @@ void Game::setVar(uint32_t a, uint32_t b, uint32_t v) {
 	_vars[a] = v & 0xFF;
 	if (b)
 		_vars[b] = v;
+}
+
+void Game::setTimeOfDay(double seconds) {
+	_timeOfDay = fmod(fmod(seconds, 86400.0) + 86400.0, 86400.0);
 }
 
 void Game::setRegionState(int r, int p) {
@@ -166,6 +170,7 @@ int Game::execute(ScriptAtom &a) {
 
 void Game::update(uint32_t dt) {
 	_clock += dt;
+	setTimeOfDay(_timeOfDay + dt * timeScale / 1000.0);
 	/* walking */
 	for (std::map<uint32_t, WorldObject>::iterator it = _objects.begin(); it != _objects.end(); ++it) {
 		WorldObject &o = it->second;

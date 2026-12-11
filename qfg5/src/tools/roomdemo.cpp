@@ -4,6 +4,7 @@
 #include "../game.h"
 #include "../model.h"
 #include "../render.h"
+#include "../room200.h"
 #include "../roomview.h"
 #include "pngout.h"
 #include <math.h>
@@ -20,7 +21,7 @@ static uint8_t *load(SpkArchive &ar, uint32_t type, uint32_t id, size_t &size) {
 
 int main(int argc, char **argv) {
 	if (argc < 7) {
-		fprintf(stderr, "usage: roomdemo HDNW.SPK CDN.SPK panoId outPrefix headingDeg graphicId...\n");
+		fprintf(stderr, "usage: roomdemo HDNW.SPK CDN.SPK panoId outPrefix headingDeg (ignored; Room200Market chooses the graphics)\n");
 		return 2;
 	}
 	SpkArchive hd, cd;
@@ -61,28 +62,28 @@ int main(int argc, char **argv) {
 	double dist = 22;
 	double hero[3] = {ni.camera[0] + dist * cos(heading), ni.camera[1] + dist * sin(heading), 0};
 
+	/* Room200 market stall driven by the game clock: renders at 12:00, 19:00 (closed) and again at 06:00 + 45 min (opens at 06:30) */
 	Game game;
 	GraphicCache cache(&cd);
-	int handles[32], n = 0;
-	for (int i = 6; i < argc && n < 32; i++)
-		handles[n++] = game.newGraphic(atoi(argv[i]));
-	for (int i = 0; i < n; i++)
-		game.viewAddGraphic(handles[i]);   /* attached but not shown yet */
-
-	const char *names[3] = {"before", "after", "later"};
-	for (int step = 0; step < 3; step++) {
-		if (step == 1)
-			for (int i = 0; i < n; i++)
-				game.graphicDraw(handles[i], true);
-		if (step == 2)
-			game.update(500);
+	Room200Market market;
+	game.setTimeOfDay(12 * 3600);
+	market.init(game);
+	const double times[4] = {12 * 3600, 19 * 3600, 6 * 3600, 6.75 * 3600};
+	const char *names[4] = {"noon", "evening", "dawn", "morning"};
+	for (int step = 0; step < 4; step++) {
+		if (step == 3)
+			game.setTimeOfDay(6.5 * 3600 - 1);   // then let the clock run across 06:30
+		else
+			game.setTimeOfDay(times[step]);
+		game.update(step == 3 ? 2000 : 16);
+		market.update(game);
 		syncOverlays(game, cache, rd);
 		rd.beginFrame();
 		rd.drawModel(model, anim, 0, hero, heading + M_PI);
 		char name[512];
 		snprintf(name, sizeof(name), "%s_%s.png", argv[4], names[step]);
 		writePng(name, rd.width(), rd.height(), rd.rgba());
-		printf("%s: %d graphics attached, shown %d\n", names[step], n, step ? n : 0);
+		printf("%s: t=%.0f closed=%d\n", names[step], game.timeOfDay(), market.closed());
 	}
 	return 0;
 }

@@ -97,6 +97,13 @@ public:
 		_gameBusy += on ? 1 : -1;
 	}
 	void setRegionState(int r, int p);
+
+	/* time of day in seconds (0..86400), the double at QGGame+0xF8 that Room200 compares with 23400 and 64800; advances with the clock at timeScale game seconds per real second (the original ratio is not known) */
+	double timeOfDay() const {
+		return _timeOfDay;
+	}
+	void setTimeOfDay(double seconds);
+	double timeScale;
 	int callFn(uint32_t fn, uint32_t a, uint32_t b);
 	int execute(ScriptAtom &a);
 
@@ -135,6 +142,7 @@ private:
 	std::vector<std::pair<uint32_t, ScriptAtom *> > _speaking;   /* endMs, atom */
 	uint32_t _flags[64];
 	uint32_t _clock;
+	double _timeOfDay;
 	int _inputLocks, _gameBusy;
 };
 
