@@ -384,6 +384,7 @@ private:
 	Magic _magic;
 	const Magic::SpellInfo *_spell = nullptr; // the spell being cast, waiting for its target
 	Magic::BookView _book;                    // cmd_cast: the spellbook's page
+	int _enchantStaff = -1;                   // spell_enchant: the staff the page is shown for (the spell chosen goes into it)
 	int _castTyped = 0;                       // byte_3DD05: how many letters of a spell's words have been typed (four at most)
 	int _castWord[4] = {};                    // ds:B6DB: the letters (0 = A)
 	uint32_t _castLetters = 0;                // word_3DD06/08: the set of them

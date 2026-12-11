@@ -644,8 +644,8 @@ bool Game::spellSpecial(const Magic::SpellInfo &spell, int caster, int tx, int t
 		helpParty();
 		_spellQuiet = true;
 		return true;
-	case 97: { // Enchant (sub_24810): only a staff (0x4E) can be enchanted, and one that holds ten things is full; the spell to put in is asked for ("With: ", the original shows the spellbook's
-		// pages to choose from; here it is typed as when casting) and a charge (0x150, the quality being the spell) is put in the staff
+	case 97: { // Enchant (sub_24810): only a staff (0x4E) can be enchanted, and one that holds ten things is full; the spell to put in is asked for ("With: ", with the spellbook's
+		// page to choose from) and a charge (0x150, the quality being the spell) is put in the staff
 		if (object < 0) {
 			message("nothing\n");
 		} else {
@@ -660,12 +660,17 @@ bool Game::spellSpecial(const Magic::SpellInfo &spell, int caster, int tx, int t
 			if (inside == 10) {
 				message("\nIt's full\n");
 			} else {
+				// spell_enchant 24968-249A5: the page of the spellbook is shown and "With: " asked; the spell chosen (arrow keys, or its letters typed) goes into the staff
+				int caster = _world.actors.partyRoster[_member];
+				_book = Magic::BookView();
+				_magic.findBooks(caster, _book.book);
+				_magic.buildView(_book);
+				_magic.layoutView(_book, caster);
 				message("With: ");
-				_useItem = object;
-				_textActive = true;
-				_textBuf.clear();
-				_textMax = 8;
-				_textPurpose = 7;
+				_enchantStaff = object;
+				_pending = 'C';
+				_castTyped = 0;
+				_castLetters = 0;
 			}
 		}
 		_spellQuiet = true;

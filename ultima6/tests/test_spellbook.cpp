@@ -148,6 +148,52 @@ int main() {
 		// the cost: a circle one spell takes a point of magic and one of each reagent
 		CHECK(w3.actors.unknown13f1[1] <= 98, "the magic points are paid at once");
 	}
+	// Enchant (spell_enchant) shows the same page: Enter takes the chosen spell, Escape takes none
+	for (int variant = 0; variant < 2; ++variant) {
+		World w5;
+		w5.load("u6/game");
+		Game g(w5);
+		giveBook(w5, {255});
+		reagents(w5);
+		w5.actors.level[1] = 8;
+		w5.actors.unknown13f1[1] = 99;
+		World::Obj staff;
+		staff.status = 0;
+		staff.x = (uint16_t)(g.x + 1);
+		staff.y = (uint16_t)g.y;
+		staff.z = 0;
+		staff.type = 0x4E;
+		staff.frame = 0;
+		staff.quantity = 1;
+		staff.quality = 0;
+		staff.actor = -1;
+		staff.parent = -1;
+		w5.objects.push_back(staff);
+		w5.addToMap((int)w5.objects.size() - 1);
+		int staffIndex = (int)w5.objects.size() - 1;
+		g.handleKey('c');
+		for (char c : std::string("ioy"))
+			g.handleKey(c);
+		g.handleKey(KEY_ENTER);
+		g.handleKey(KEY_RIGHT);
+		g.handleKey(KEY_ENTER);
+		const Magic::BookView &v = g.bookViewForTest();
+		CHECK(text(g).find("With: ") != std::string::npos && v.rows == 8, "the page is shown at With:");
+		g.handleKey(KEY_DOWN);
+		g.handleKey(KEY_DOWN);
+		g.handleKey(variant ? KEY_ESC : KEY_ENTER);
+		int charges = 0, which = -1;
+		for (const World::Obj &o : w5.objects)
+			if (!o.deleted && o.type == 0x150 && o.parent == staffIndex) {
+				++charges;
+				which = o.quality;
+			}
+		if (variant) {
+			CHECK(charges == 0 && text(g).find("none\n") != std::string::npos, "Escape: none");
+		} else {
+			CHECK(charges == 1 && which == 99, "the page opens at Enchant, the spell cast last; two rows down is the spell that goes into the staff");
+		}
+	}
 	// the page is drawn over the panel: the picture's pixels, the marker's glyph, the names
 	{
 		World w4;

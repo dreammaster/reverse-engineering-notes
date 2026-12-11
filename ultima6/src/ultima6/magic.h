@@ -63,6 +63,8 @@ public:
 	static const SpellInfo *find(int circle, const std::string &invocation);
 	static const SpellInfo *byIndex(int index);
 
+	/** The readied spellbooks of the caster (the first two), in `books` (-1 for none); false if there is none. */
+	bool findBooks(int caster, int *books);
 	/** check_spellbook (25D19-25D79): the readied spellbooks (type 57, at most two) of the caster, in `books`; prints "No spellbook is readied." if there is none. */
 	bool checkBook(int caster, int *books = nullptr);
 	/** sub_213E1: the masks of the spells the books hold and the page that shows the book's chosen spell. */

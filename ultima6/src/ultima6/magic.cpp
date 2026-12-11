@@ -50,7 +50,7 @@ bool Magic::checkSpells(int caster) {
 static const char *const WORDS[26] = {"An", "Bet", "Corp", "Des", "Ex", "Flam", "Grav", "Hur", "In", "Jux", "Kal", "Lor", "Mani",
 									  "Nox", "Ort", "Por", "Quas", "Rel", "Sanct", "Tym", "Uus", "Vas", "Wis", "Xen", "Ylem", "Zu"}; // ds:0BF0 table
 
-bool Magic::checkBook(int caster, int *books) {
+bool Magic::findBooks(int caster, int *books) {
 	// check_spellbook: the readied books among what the caster holds (status & 0x18 == 0x18, type 57); the first two count
 	std::vector<int> inv;
 	_world.inventory(caster, inv, false);
@@ -62,15 +62,18 @@ bool Magic::checkBook(int caster, int *books) {
 			else if (found[1] < 0)
 				found[1] = i;
 		}
-	if (found[0] < 0) {
-		_scroll.print("No spellbook is readied.\n");
-		return false;
-	}
 	if (books) {
 		books[0] = found[0];
 		books[1] = found[1];
 	}
-	return true;
+	return found[0] >= 0;
+}
+
+bool Magic::checkBook(int caster, int *books) {
+	if (findBooks(caster, books))
+		return true;
+	_scroll.print("No spellbook is readied.\n");
+	return false;
 }
 
 // the spells inside a book (what lies in it, in the order of the objects)
@@ -118,7 +121,7 @@ void Magic::buildView(BookView &v) {
 	}
 	for (uint16_t &m : v.masks)
 		m = (uint16_t)((all ? 0xFFFF : m) & 0x3FF);
-	v.selected = _world.objects[v.book[0] >= 0 ? v.book[0] : v.book[1]].quality;
+	v.selected = v.book[0] >= 0 || v.book[1] >= 0 ? _world.objects[v.book[0] >= 0 ? v.book[0] : v.book[1]].quality : 0;
 	// the page that holds the chosen spell: the first page of its circle, or the second if it is the ninth or tenth
 	v.skip = 0xFF;
 	int seen = 0, circle = v.selected / 16;

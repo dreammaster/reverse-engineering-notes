@@ -561,12 +561,10 @@ int World::addToInventory(int actor, int type, int quality, int quantity) {
 	o.frame = 0;
 	o.actor = -1;
 	o.parent = actor;
-	if (stack) {
+	o.quantity = 1;
+	o.quality = (uint8_t)quality; // (it was left undefined for a stack: whatever the stack held in memory)
+	if (stack)
 		setQuantity(o, quantity);
-	} else {
-		o.quantity = 1;
-		o.quality = quality;
-	}
 	objects.push_back(o);
 	return (int)objects.size() - 1;
 }

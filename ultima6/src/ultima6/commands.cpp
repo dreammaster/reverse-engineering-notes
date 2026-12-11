@@ -1161,6 +1161,29 @@ void Game::castKey(int key) {
 	const Magic::SpellInfo *spell = spellIndex >= 0 ? Magic::byIndex(spellIndex) : nullptr;
 	bool typed = _castTyped > 0;
 	_castTyped = 0;
+	if (_enchantStaff >= 0) { // spell_enchant 249A7-24A59: the spell's words are shown and a charge of it (0x150, the quality being the spell) is put in the staff
+		int staff = _enchantStaff;
+		_enchantStaff = -1;
+		if (!spell) {
+			message("none\n");
+		} else {
+			message(Magic::words(*spell));
+			World::Obj charge;
+			charge.status = ObjRecord::IN_CONTAINER;
+			charge.x = charge.y = 0;
+			charge.z = 0;
+			charge.type = 0x150;
+			charge.frame = 0;
+			charge.quantity = 1;
+			charge.quality = (uint8_t)spell->index();
+			charge.actor = -1;
+			charge.parent = staff;
+			_world.objects.push_back(charge);
+		}
+		message("\n");
+		prompt();
+		return;
+	}
 	if (!spell) {
 		message("nothing\n");
 		prompt();

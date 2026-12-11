@@ -663,7 +663,6 @@ int main() {
 			ww.actors.level[1] = 8;
 			ww.actors.unknown13f1[1] = 99;
 			gw.handleKey('c');
-			gw.handleKey('7');
 			gw.handleKey('g');
 			gw.handleKey('h');
 			gw.handleKey(KEY_ENTER);
@@ -703,7 +702,6 @@ int main() {
 			return std::make_pair(n, ex);
 		};
 		gw.handleKey('c');
-		gw.handleKey('7');
 		gw.handleKey('p');
 		gw.handleKey('o');
 		gw.handleKey('w');
@@ -853,7 +851,6 @@ int main() {
 		ww.inventory(victim, theirs, false);
 		int karma = ww.actors.globals[8];
 		gw.handleKey('c');
-		gw.handleKey('5');
 		gw.handleKey('p');
 		gw.handleKey('y');
 		gw.handleKey(KEY_ENTER);
@@ -890,7 +887,6 @@ int main() {
 		ww.actors.status[buddy] |= 0x08;
 		gw.advanceTime(60 * 12); // midday has passed
 		gw.handleKey('c');
-		gw.handleKey('1');
 		gw.handleKey('k');
 		gw.handleKey('l');
 		gw.handleKey(KEY_ENTER);
@@ -900,7 +896,7 @@ int main() {
 		CHECK(held);
 	}
 
-	// Enchant (sub_24810): a staff on the ground takes the spell typed at "With: " as a charge (0x150) whose quality is the spell
+	// Enchant (sub_24810): a staff on the ground takes the spell chosen at "With: " (here typed by its letters) as a charge (0x150) whose quality is the spell
 	{
 		World ww;
 		ww.load("u6/game");
@@ -920,14 +916,13 @@ int main() {
 		ww.actors.unknown13f1[1] = 99;
 		int staff = put(ww, 0x4E, 0, gw.x + 1, gw.y, 0);
 		gw.handleKey('c');
-		gw.handleKey('7');
 		gw.handleKey('i');
 		gw.handleKey('o');
 		gw.handleKey('y');
 		gw.handleKey(KEY_ENTER);
 		gw.handleKey(KEY_RIGHT);
 		gw.handleKey(KEY_ENTER);
-		for (char c : std::string("1imy"))
+		for (char c : std::string("imy"))
 			gw.handleKey(c);
 		gw.handleKey(KEY_ENTER);
 		int charges = 0, spellIndex = -1;
@@ -980,7 +975,6 @@ int main() {
 			ww.actors.level[1] = 8;
 			ww.actors.unknown13f1[1] = 99;
 			gw.handleKey('c');
-			gw.handleKey('6');
 			gw.handleKey('v');
 			gw.handleKey('i');
 			gw.handleKey('s');
@@ -1033,7 +1027,6 @@ int main() {
 			ww.actors.level[1] = 8;
 			ww.actors.unknown13f1[1] = 99;
 			gw.handleKey('c');
-			gw.handleKey('4');
 			gw.handleKey('i');
 			gw.handleKey('f');
 			gw.handleKey('g');
@@ -1091,7 +1084,6 @@ int main() {
 			ww.actors.level[1] = 8;
 			ww.actors.unknown13f1[1] = 99;
 			gw.handleKey('c');
-			gw.handleKey('6');
 			gw.handleKey('i');
 			gw.handleKey('d');
 			gw.handleKey('p');
@@ -1157,7 +1149,6 @@ int main() {
 			};
 			for (int round = 0; round < 2; ++round) {
 				gw.handleKey('c');
-				gw.handleKey('2');
 				gw.handleKey(round ? 'a' : 'i');
 				gw.handleKey('j');
 				gw.handleKey(KEY_ENTER);

@@ -1442,30 +1442,6 @@ void Game::textKey(int key) {
 			_textBuf.clear();
 		_textActive = false;
 		message("\n");
-		if (_textPurpose == 7) { // Enchant: the spell for the staff, as the words of casting (a circle number and the letters)
-			int staff = _useItem;
-			_useItem = -1;
-			const Magic::SpellInfo *spell = _textBuf.size() > 1 ? Magic::find(_textBuf[0] - '0', _textBuf.substr(1)) : nullptr;
-			int caster = actingActor();
-			if (staff < 0 || !spell || !_magic.bookHas(caster, spell->index())) {
-				message("none\n");
-			} else {
-				message(Magic::words(*spell) + "\n");
-				World::Obj charge;
-				charge.status = ObjRecord::IN_CONTAINER;
-				charge.x = charge.y = 0;
-				charge.z = 0;
-				charge.type = 0x150;
-				charge.frame = 0;
-				charge.quantity = 1;
-				charge.quality = (uint8_t)spell->index();
-				charge.actor = -1;
-				charge.parent = staff;
-				_world.objects.push_back(charge);
-			}
-			prompt();
-			return;
-		}
 		if (_textPurpose == 6) { // Gate Travel
 			int n = _textBuf.empty() ? 0 : std::atoi(_textBuf.c_str()); // sub_2F895 reads the digits (up to four were typed)
 			if (n >= 1 && n <= 8)
