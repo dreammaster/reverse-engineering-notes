@@ -153,7 +153,8 @@ int main(int argc, char **argv) {
 			game.say(201, 1, 8, 95);
 			game.say(200, 5, 16, 0);   // a05k050g.001: a recorded line
 			uint32_t probe = voices.durationMs("a05l0108.0n1");
-			printf("voice a05l0108.0n1: %u ms\n", probe);
+			PcmAudio pcm;
+			printf("voice a05l0108.0n1: %u ms (decoded %u ms)\n", probe, voices.decode("a05l0108.0n1", &pcm) ? pcm.durationMs() : 0);
 		}
 		for (size_t i = 0; i < game.dialog().size(); i++)
 			printf("Say %d/%d/%d/%d [%s] %s %u ms: %s\n", game.dialog()[i].tree, game.dialog()[i].noun, game.dialog()[i].verb, game.dialog()[i].cond, game.dialog()[i].voice.c_str(), game.dialog()[i].hasVoice ? "voiced" : "estimated", game.dialog()[i].endMs - game.dialog()[i].startMs, game.dialog()[i].text.c_str());

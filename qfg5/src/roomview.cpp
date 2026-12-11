@@ -164,6 +164,14 @@ uint8_t *VoiceBank::read(const std::string &name, size_t *size) {
 	return spkRead(_cda, e);
 }
 
+bool VoiceBank::decode(const std::string &name, PcmAudio *out) {
+	size_t sz = 0;
+	uint8_t *d = read(name, &sz);
+	bool ok = d && wavDecode(d, sz, out);
+	free(d);
+	return ok;
+}
+
 uint32_t VoiceBank::durationMs(const std::string &name) {
 	std::map<std::string, uint32_t>::iterator it = _durations.find(name);
 	if (it != _durations.end())

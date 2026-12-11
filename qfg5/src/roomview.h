@@ -6,6 +6,7 @@
 #define QFG5_ROOMVIEW_H
 
 #include "game.h"
+#include "audio.h"
 #include "gfx.h"
 #include "model.h"
 #include "render.h"
@@ -63,6 +64,8 @@ public:
 	uint32_t durationMs(const std::string &name);
 	/* the raw WAVE file bytes (caller frees with free()), or 0 */
 	uint8_t *read(const std::string &name, size_t *size);
+	/* the decoded 16-bit PCM of a recording (audio.h); false if there is none */
+	bool decode(const std::string &name, PcmAudio *out);
 
 private:
 	SpkArchive *_cda;
