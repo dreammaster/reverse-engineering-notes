@@ -12,7 +12,7 @@ struct NavPoint { double x, y, z; };
 
 class Nav {
 public:
-	enum { FLAG_ENABLED = 0x1, FLAG_TEMP = 0x1000 };
+	enum { FLAG_CLOSED = 0x1, FLAG_TEMP = 0x1000 };
 
 	bool load(const uint8_t *rgdData, size_t size);
 
@@ -24,15 +24,16 @@ public:
 	void enableRegion(int i);
 	void disableRegion(int i);
 	void setRegionFlag(int i);
-	void enableAll() { for (size_t i = 0; i < _flags.size(); i++) enableRegion((int)i); }   /* test helper, not an engine call */
-	bool regionEnabled(int i) const { return i >= 0 && i < (int)_flags.size() && (_flags[i] & FLAG_ENABLED); }
+	void openAll() { for (size_t i = 0; i < _flags.size(); i++) _flags[i] &= ~(uint32_t)(FLAG_CLOSED | FLAG_TEMP); }   /* test helper, not an engine call */
+	/* Flag bit 0 CLOSES a region for walking (verified live with navtrace: PathTo/StraightPathTo/FindRegion skip regions with bit0 set; entry points and hubs have it clear). Script \"EnableRegion\" sets it. */
+	bool regionOpen(int i) const { return i >= 0 && i < (int)_flags.size() && !(_flags[i] & (FLAG_CLOSED | FLAG_TEMP)); }
 	size_t numRegions() const { return _rgd.regions.size(); }
 	const RgdRegion &region(int i) const { return _rgd.regions[i]; }
 
-	/* Port of the nav manager's FindRegion (vtbl +0x0C, sub_4864F0): walks the regions from the last to the first, skipping those with the temporary flag 0x1000 (and, if onlyEnabled, the disabled ones),
+	/* Port of the nav manager's FindRegion (vtbl +0x0C, sub_4864F0): walks the regions from the last to the first, skipping those with the temporary flag 0x1000 (and, if onlyOpen, the closed ones (bit 0)),
 	   and returns the first whose polygon contains (x, y) and whose floor plane lies no more than maxStep above z; with none, the region nearest to the point (distance to its boundary / height gap).
 	   `snapped` (optional) receives the position on that region's floor. Returns -1 if there are no usable regions. */
-	int findRegion(double x, double y, double z = 1e9, double maxStep = 1e9, bool onlyEnabled = true, NavPoint *snapped = 0) const;
+	int findRegion(double x, double y, double z = 1e9, double maxStep = 1e9, bool onlyOpen = true, NavPoint *snapped = 0) const;
 	/* Height of the floor plane of region r at (x, y). */
 	double floorHeight(int r, double x, double y) const { return _rgd.regions[r].floorAt(x, y); }
 	/* Planner hubs ('special' regions = flag bit 1, listed in the RGD): index of region r in that list or -1; link edge between two hubs or -1. */

@@ -15,7 +15,6 @@ int main(int argc, char **argv) {
 	uint8_t *rgd = e ? spk_read(&cd, e) : 0;
 	if (!rgd) { fprintf(stderr, "no RGD %d\n", set); return 1; }
 	g.setNav(rgd, e->size);
-	g.nav().enableAll();   /* entry-point regions are disabled by default; see docs/room_api.md */
 	const SpkEntry *q = spk_find_id(&cd, 5, set);
 	QgmTree tree;
 	std::string qerr;

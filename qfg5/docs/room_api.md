@@ -138,3 +138,10 @@ edges). `navtest CDN.SPK [rgdId [entryA entryB]]` exercises it. Findings:
   are entered by script, not by walking.
 * Room 200's `Init` could not be traced to the end (mock crash at rva 0x24B7, after a character `+0xD8` call); a static scan of `Room200.dll` shows no `EnableRegion`/`DisableRegion` call through the game object in its
   `Init` at all (the only +0x24 calls take 3-4 arguments and are on other objects), so its regions change through QGScript `SetRegionState` steps or other rooms' code.
+
+### Correction: region flag bit 0 CLOSES a region (verified with `navtrace`, 2026-12)
+The earlier reading "bit 0 = enabled" was inverted. The original `FindRegion`, `PathTo` and `StraightPathTo` (sub_48A500) skip regions whose flag word has **bit 0 set** (and 0x1000), and with the original RGD flags the engine
+finds paths between all 870 hub pairs of set 200; forcing bit 0 on every region makes every region-crossing walk fail. So: bit 0 clear = walkable (all entry points, hubs, normal floor), bit 0 set = closed (990 of 1192 regions in set 200,
+flag value 0x61/0x51: blockers/scenery volumes that scripts can toggle), `EnableRegion` sets bit 0 (closes), `DisableRegion` clears it (opens), 0x1000 = temporary override that also removes a region from walking.
+`Nav` now uses `FLAG_CLOSED`, `regionOpen`, `openAll` (OPEN_ALL=1 in navtest); the "entries are in disabled regions" puzzle above is just this. With default flags 2415 of 2628 entry points lie in open regions and 2317 are reachable from entry 0.
+Edges can have 2-3 neighbour regions (801 of ~110k edges); `RgdRegion::neighbours` holds them all.

@@ -19,6 +19,7 @@ struct RgdRegion {
 	                                     0x1000 = SetRegionFlag; typical values 0x61, 0x64 (starts disabled), 0x51, 0x66, 0x62 */
 	std::vector<double> poly;         /* x,y pairs */
 	std::vector<int32_t> neighbour;
+	std::vector<std::vector<int32_t> > neighbours;   /* all regions across each edge (788 edges in the game data have 2, 13 have 3); neighbour[i] = first or -1 */
 };
 
 struct RgdFile {

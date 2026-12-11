@@ -51,6 +51,9 @@ bool rgd_parse(const uint8_t *d, size_t size, RgdFile &o) {
 			uint32_t nc, nr;
 			if (noff != 0xFFFFFFFFu && rd(d, size, noff, &nc, 4) && nc >= 1 && rd(d, size, noff + 4, &nr, 4)) nb = (int32_t)nr;
 			r.neighbour.push_back(nb);
+			std::vector<int32_t> all;
+			if (noff != 0xFFFFFFFFu && rd(d, size, noff, &nc, 4) && nc <= 16) for (uint32_t m = 0; m < nc; m++) { uint32_t x; if (rd(d, size, noff + 4 + 4 * (size_t)m, &x, 4)) all.push_back((int32_t)x); }
+			r.neighbours.push_back(all);
 		}
 	}
 	o.hasPlannerTables = false;

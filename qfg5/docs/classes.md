@@ -214,10 +214,12 @@ The A* in `Nav::findPath` (region graph, edge midpoints) is therefore still a st
   hub step: portal edge midpoint + next hub centroid ..., end region centroid, end point]. Region id per leg alongside. Example set 200, 52 -> 1191: `r52(-30.94,-40.75) r52(-30.91,-40.54) r52(-31.12,-44.25 portal) r1191(-24.80,-48.59) r1191(end)`.
   `sub_488F70` then runs `StraightPathTo` (nav vtbl `+0x2C`, sub_48A0A0: args startPos*, startRegion*, 3 doubles, 2 flags, endPos*, endRegion*, out*, 0) on every consecutive leg pair and truncates the list at the first failing one (message
   "PathTo cut short!"); `sub_489140` smooths the remainder with a g_config(+0xD0)-dependent tolerance and `sub_488430` hands out the polyline.
-* **Ground-truth harness** `src/tools/navtrace.cpp` (32-bit MinGW, not in CMake): maps QfG5.exe at 0x400000, replaces operator new/delete (heap) and fakes g_talkMgr (the message sink, prints the engine's text) and g_config, constructs the real nav manager and
-  calls the original PathTo. Result so far: the route builder reproduces the structure above for all 870 hub pairs of set 200, but every StraightPathTo from a portal/centroid across a region boundary fails in the harness, so PathTo always returns only the
-  first leg(s) ("cut short"). Cause not found (suspects: argument flags of the real caller `sub_48F520`, state the character code sets up, or something in the region-crossing test); the harness therefore validates the table semantics and the leg
-  construction, not yet the final smoothed polyline.
+* **Ground-truth harness** `src/tools/navtrace.cpp` (32-bit MinGW, not in CMake): maps QfG5.exe at 0x400000, replaces operator new/delete and fakes g_talkMgr (prints the engine's messages) and g_config, constructs the real nav manager and calls the original
+  PathTo; hooks (TRACE_ROUTE / TRACE_STRAIGHT / TRACE_WALK) log the raw leg list, every StraightPathTo and every region visited by the ray walker (sub_48A450 loop over sub_48A500 / sub_487180 = ray exit edge of the current region, then the open neighbour
+  across it, with step-height checks).
+  **Result: all 870 hub pairs of set 200 route successfully.** (My first attempts failed only because I had set flag bit 0 on every region; bit 0 closes regions, see room_api.md.) `navtest` with `COMPARE=<navtrace output>` compares lengths against
+  `Nav::findPath` (region A* + funnel smoothing + all neighbours of multi-neighbour edges): mean ratio 1.02, min 0.86, 870/870 found. The outliers (up to 4x longer) are steep "ladder-like" regions (e.g. 70 -> 39 climbs region 41, floor 0.46 -> 9.9 ft
+  over 1.4 ft) where the engine's final straight-line smoothing (sub_489140) accepts a segment that the neighbour graph does not contain.
 * PathTo state (nav object): number of legs `+0x1008`, region id per leg `+0xCE8 + 4*k`, leg points as 16-byte (x, y) records from `+0x68`; `sub_488F70` then validates every consecutive pair of points with two line tests
   (nav vtbl `+0x20` and `+0x2C`), and `sub_488430` copies the polyline to the caller.
 * Status: the planner (`sub_487FB0`) is **not ported**; `Nav::findPath` keeps the region-graph A*. Nav exposes `specialIndex`, `specialLinkEdge(i,j)` (= link[i][j]), `specialHop(i,j)` (= hop[i][j]) for experiments; mind the [target][cur] indexing.

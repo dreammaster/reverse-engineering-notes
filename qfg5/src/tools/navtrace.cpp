@@ -135,6 +135,37 @@ static void installRouteHook() {
 	patchJmp(0x488500, (void *)routeHook); *(uint8_t *)0x488505 = 0x90;
 }
 
+typedef int (__attribute__((thiscall)) *WalkFn)(void *, int, int, int, int, int, int, int, int, int, int, int, int, int, int);
+static WalkFn g_origWalk;
+static int __attribute__((thiscall)) walkHook(void *self, int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13) {
+	int r = g_origWalk(self, a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13);
+	if (getenv("TRACE_WALK")) {
+		double *sp = (double *)a0, *ep = (double *)a1;
+		fprintf(stderr, "    walk (%.2f,%.2f,%.2f)->(%.2f,%.2f,%.2f) ret=%d  outRegion=%d\n", sp[0], sp[1], sp[2], ep[0], ep[1], ep[2], r, *(int *)a12);
+	}
+	return r;
+}
+static void installWalkHook() {
+	uint8_t *tramp = (uint8_t *)VirtualAlloc(0, 32, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+	memcpy(tramp, (void *)0x48A450, 6); tramp[6] = 0xE9; *(int32_t *)(tramp + 7) = (int32_t)(0x48A456 - ((uintptr_t)tramp + 11));
+	g_origWalk = (WalkFn)tramp;
+	patchJmp(0x48A450, (void *)walkHook); *(uint8_t *)0x48A455 = 0x90;
+}
+
+typedef int (__attribute__((thiscall)) *RayFn)(void *, double *, double *, uint8_t *, int *, int *, int, int);
+static RayFn g_origRay;
+static int __attribute__((thiscall)) rayHook(void *self, double *p0, double *p1, uint8_t *reg, int *x, int *y, int e0, int e1) {
+	int r = g_origRay(self, p0, p1, reg, x, y, e0, e1);
+	if (getenv("TRACE_WALK")) fprintf(stderr, "      ray (%.3f,%.3f)->(%.3f,%.3f) in region idx %d: ret=%d x=%d y=%d\n", p0[0], p0[1], p1[0], p1[1], (int)((reg - *(uint8_t **)((uint8_t *)self + 0x54)) / 72), r, *x, *y);
+	return r;
+}
+static void installRayHook() {
+	uint8_t *tramp = (uint8_t *)VirtualAlloc(0, 32, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+	memcpy(tramp, (void *)0x487180, 6); tramp[6] = 0xE9; *(int32_t *)(tramp + 7) = (int32_t)(0x487186 - ((uintptr_t)tramp + 11));
+	g_origRay = (RayFn)tramp;
+	patchJmp(0x487180, (void *)rayHook); *(uint8_t *)0x487185 = 0x90;
+}
+
 int main(int argc, char **argv) {
 	AddVectoredExceptionHandler(1, crashH);
 	setvbuf(stderr, 0, _IONBF, 0);
@@ -163,7 +194,7 @@ int main(int argc, char **argv) {
 	fprintf(stderr, "ctor done\n");
 	if (!((LoadFn)0x485B70)(nav, raw)) { fprintf(stderr, "engine refused the RGD\n"); return 1; }
 	fprintf(stderr, "loaded\n");
-	installRouteHook();
+	installRouteHook(); installWalkHook(); installRayHook();
 	g_origStraight = *(StraightFn *)0x50DF4C; *(StraightFn *)0x50DF4C = (StraightFn)straightHook;
 
 	/* queries: "reg A B" region ids (positions = polygon centroids on the floor plane); "hubs" = every ordered pair of hub regions; "regs N" = N random region pairs */
