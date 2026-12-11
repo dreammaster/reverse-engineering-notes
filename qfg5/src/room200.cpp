@@ -18,13 +18,14 @@ void Room200Market::init(Game &game) {
 		_npc[i] = game.spawnActor(objs[i][0], objs[i][1]);
 		game.setActorPresent(_npc[i], false);
 	}
-	// Idle sets guessed from the animation names (the engine's own selection is in its class tables, not decoded): vendor 3600 WELCOME / 3601 SCRATCH, juggler 3702 JUGGLE4 looping,
-	// musician 3800 PLAY looping with 3802/3803 FIDGET, dog 3900 CLAWS1, 3901 DRINK1, 3902 NOSERUB1, 3903 WAG1, 3904 WAG2
-	static const uint32_t kVendor[] = {3600, 3601}, kMusician[] = {3802, 3803}, kDog[] = {3900, 3901, 3902, 3903, 3904};
-	game.setActorIdle(_npc[0], 0, std::vector<uint32_t>(kVendor, kVendor + 2));
-	game.setActorIdle(_npc[1], 3702, std::vector<uint32_t>());
-	game.setActorIdle(_npc[2], 3800, std::vector<uint32_t>(kMusician, kMusician + 2));
-	game.setActorIdle(_npc[3], 0, std::vector<uint32_t>(kDog, kDog + 5));
+	// Rest poses are the controller's state 0 (class tables 4..7): vendor WELCOME frame 0, juggler FOLD1 frame 20, musician END_SONG last frame, dog CLAWS1 frame 0.
+	// Only the juggler has the idle timer (net message 7: wait 5000 ms +-50%, active 6000 ms +-40%); its active/end animations are inferred from the state 0x17/0x18 sequences (FOLD1 reversed, ENDJUG1)
+	// and the animation names (JUGGLE4 while active).
+	game.setActorRest(_npc[0], 3600, 0);
+	game.setActorRest(_npc[1], 3701, 20);
+	game.setActorRest(_npc[2], 3801, 27);
+	game.setActorRest(_npc[3], 3900, 0);
+	game.setActorIdleCycle(_npc[1], 0x80001388, 0x66001770, 3702, 3700);
 	_created = true;
 	apply(game, isClosedAt(game.timeOfDay()));
 }

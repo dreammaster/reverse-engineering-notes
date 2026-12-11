@@ -63,11 +63,14 @@ struct GameActor {
 		kHold             /* hold the first frame (the rest pose) */
 	};
 	PlayMode mode;
-	/* Idle director (ASSUMPTION, see docs/formats.md): `idleBase` plays in the background (0 = hold the rest pose of the first fidget); every 4-10 s one of `idleFidgets` plays once. */
-	uint32_t idleBase;
-	std::vector<uint32_t> idleFidgets;
-	uint32_t idleNextMs;  /* clock value of the next change */
-	GameActor() : objId(0), entrySlot(0), present(false), anim(0), animStartMs(0), mode(kLoop), idleBase(0), idleNextMs(0) {}
+	/* The rest pose is the controller's state 0: one animation held at a frame. */
+	uint32_t restFrame;
+	/* Idle timer (character tick sub_421210, configured by net message 7): waits `waitSpec`, then runs the active sequence (state 0x17) for `activeSpec`, then the end sequence (state 0x18). Specs are the engine's packed ms | jitter<<24. */
+	uint32_t waitSpec, activeSpec;
+	uint32_t activeAnim, endAnim, restAnim;
+	uint32_t cyclePhase;  /* 0 = none, 1 = waiting, 2 = active, 3 = ending */
+	uint32_t cycleNextMs; /* clock value of the next phase change */
+	GameActor() : objId(0), entrySlot(0), present(false), anim(0), animStartMs(0), mode(kLoop), restFrame(0), waitSpec(0), activeSpec(0), activeAnim(0), endAnim(0), restAnim(0), cyclePhase(0), cycleNextMs(0) {}
 };
 
 /* A body part flung out when a character dies (QGCharacter command 0x1A, class at 0x50EFD8 built by sub_4B5710): a copy of the character showing a single model part. */
@@ -138,7 +141,9 @@ public:
 	void setActorPresent(int handle, bool present);
 	void playActorAnim(int handle, uint32_t animId, GameActor::PlayMode mode = GameActor::kLoop);   /* restarts the animation */
 	/* Starts the idle director for an actor (see GameActor). */
-	void setActorIdle(int handle, uint32_t base, const std::vector<uint32_t> &fidgets);
+	void setActorRest(int handle, uint32_t anim, uint32_t frame);   /* hold `frame` of `anim` */
+	void setActorIdleCycle(int handle, uint32_t waitSpec, uint32_t activeSpec, uint32_t activeAnim, uint32_t endAnim);
+	uint32_t jitter(uint32_t spec);   /* Time_ApplyJitter: base ms +- (spec>>24)/256 of it */
 	std::function<uint32_t(uint32_t animId)> animLengthMs;   /* supplied by the view layer: duration of one pass of an animation */
 	void deleteActor(int handle);
 	const std::vector<GameActor> &actors() const {

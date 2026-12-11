@@ -40,36 +40,53 @@ void Game::playActorAnim(int h, uint32_t animId, GameActor::PlayMode mode) {
 	_actors[h - 1].mode = mode;
 }
 
-void Game::setActorIdle(int h, uint32_t base, const std::vector<uint32_t> &fidgets) {
+uint32_t Game::jitter(uint32_t spec) {
+	uint32_t base = spec & 0xFFFFFF;
+	uint32_t range = ((spec >> 24) * base) >> 8;
+	if (!range)
+		return base;
+	uint32_t r = (rnd(256) * range) >> 8;
+	return (rnd(256) & 1) ? base - r : base + r;
+}
+
+void Game::setActorRest(int h, uint32_t anim, uint32_t frame) {
+	if (h < 1 || h > (int)_actors.size() || !_actors[h - 1].objId)
+		return;
+	_actors[h - 1].restFrame = frame;
+	playActorAnim(h, anim, GameActor::kHold);
+}
+
+void Game::setActorIdleCycle(int h, uint32_t waitSpec, uint32_t activeSpec, uint32_t activeAnim, uint32_t endAnim) {
 	if (h < 1 || h > (int)_actors.size() || !_actors[h - 1].objId)
 		return;
 	GameActor &a = _actors[h - 1];
-	a.idleBase = base;
-	a.idleFidgets = fidgets;
-	if (base)
-		playActorAnim(h, base, GameActor::kLoop);
-	else if (!fidgets.empty())
-		playActorAnim(h, fidgets[0], GameActor::kHold);
-	a.idleNextMs = _clock + 4000 + rnd(6000);
+	a.waitSpec = waitSpec;
+	a.activeSpec = activeSpec;
+	a.activeAnim = activeAnim;
+	a.endAnim = endAnim;
+	a.restAnim = a.anim;
+	a.cyclePhase = 1;
+	a.cycleNextMs = _clock + jitter(waitSpec);
 }
 
-/* Idle director: a present actor with fidgets plays one of them once when its timer is due, then returns to its base (looping animation, or the held rest pose). */
+/* Idle timer of the character tick: wait, active sequence, end sequence, back to the rest pose. */
 void Game::stepIdle() {
 	for (size_t i = 0; i < _actors.size(); i++) {
 		GameActor &a = _actors[i];
-		if (!a.objId || !a.present || a.idleFidgets.empty())
+		if (!a.objId || !a.present || !a.cyclePhase)
 			continue;
-		uint32_t len = animLengthMs ? animLengthMs(a.anim) : 0;
-		bool playingFidget = a.anim != a.idleBase && a.mode == GameActor::kOnce;
-		if (playingFidget && _clock - a.animStartMs >= len) {
-			// the fidget is over: back to the base
-			if (a.idleBase)
-				playActorAnim((int)i + 1, a.idleBase, GameActor::kLoop);
-			else
-				playActorAnim((int)i + 1, a.idleFidgets[0], GameActor::kHold);
-			a.idleNextMs = _clock + 4000 + rnd(6000);
-		} else if (!playingFidget && _clock >= a.idleNextMs) {
-			playActorAnim((int)i + 1, a.idleFidgets[rnd((uint32_t)a.idleFidgets.size())], GameActor::kOnce);
+		int h = (int)i + 1;
+		if (a.cyclePhase == 1 && _clock >= a.cycleNextMs) {
+			playActorAnim(h, a.activeAnim, GameActor::kLoop);
+			a.cyclePhase = 2;
+			a.cycleNextMs = _clock + jitter(a.activeSpec);
+		} else if (a.cyclePhase == 2 && _clock >= a.cycleNextMs) {
+			playActorAnim(h, a.endAnim, GameActor::kOnce);
+			a.cyclePhase = 3;
+		} else if (a.cyclePhase == 3 && _clock - a.animStartMs >= (animLengthMs ? animLengthMs(a.anim) : 0)) {
+			playActorAnim(h, a.restAnim, GameActor::kHold);
+			a.cyclePhase = 1;
+			a.cycleNextMs = _clock + jitter(a.waitSpec);
 		}
 	}
 }
