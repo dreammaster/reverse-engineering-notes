@@ -798,20 +798,31 @@ void Game::command(int key) {
 			_pending = 'T';
 		}
 		break;
-	case 'C':
+	case 'C': { // check_spellbook and cmd_cast 25A0F-25A56: a readied book, magic that works, spells in the books; the page is shown and a spell chosen with the arrows or typed
 		message("Cast-");
-		if (!_magic.checkBook(_world.actors.partyRoster[_member]) || !_magic.checkSpells(_world.actors.partyRoster[_member])) {
+		int caster = _world.actors.partyRoster[_member];
+		_book = Magic::BookView();
+		if (!_magic.checkBook(caster, _book.book)) {
 			prompt();
 			break;
 		}
-		if (noMagicNow()) { // cmd_cast 25A0F
+		if (noMagicNow()) {
 			message("No magic at this time!\n");
 			prompt();
 			break;
 		}
+		_magic.buildView(_book);
+		if (_book.empty()) {
+			message("No spells in the spellbook!\n");
+			prompt();
+			break;
+		}
+		_magic.layoutView(_book, caster);
 		_pending = 'C';
-		_invocation.clear();
+		_castTyped = 0;
+		_castLetters = 0;
 		break;
+	}
 	case 'A':
 		message("Attack");
 		if (_aboard && _world.objects[_leaderObject].type != 0x19C) { // cmd_attack: only a ship can fight
@@ -1400,7 +1411,9 @@ void Game::render(Framebuffer &screen) {
 			screen.pixels()[dy * Framebuffer::WIDTH + dx] = 8;
 		}
 	}
-	if (_actorView >= 0)
+	if (_pending == 'C' && _world.game == GameId::Ultima6)
+		drawSpellbookView(screen, _world, _book);
+	else if (_actorView >= 0)
 		drawActorView(screen, _world, _actorView, _actorName);
 	else if (_talk)
 		drawTalkView(screen, _world, _talk->portraitActor());

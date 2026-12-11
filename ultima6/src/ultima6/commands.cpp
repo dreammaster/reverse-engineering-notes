@@ -5,6 +5,7 @@
 #include "ultima6/stats_view.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cstdlib>
 
 namespace Ultima6 {
@@ -1110,44 +1111,64 @@ void Game::moveShipParts(int h) {
 	}
 }
 
-// Cast: the circle (a digit) and the syllables' letters, then Enter; spells that need a target then ask for one with the cursor.
-// APPROX(23): not the original's exact behaviour, see docs/approximations.md
+// cmd_cast 25A56-25CE7 with the keys of sub_16399: the page of the spellbook is on the panel; north and south move the marker, east and west turn the page, Enter casts the spell the
+// marker is at, or, after typing the letters of its words (up to four, each shown as its syllable), the spell they stand for; Space and Escape give up. Spells that need a target then ask
+// for one with the cursor.
+// APPROX(23): the keys are the keyboard's own, the original is played with the mouse; the effects of the spells are approximated (APPROX 24)
 void Game::castKey(int key) {
-	if (key == KEY_ESC) {
-		_pending = 0;
-		message("\n");
-		prompt();
+	int caster = _world.actors.partyRoster[_member];
+	if (key == KEY_UP || key == KEY_DOWN || key == KEY_LEFT || key == KEY_RIGHT) {
+		_magic.viewDirection(_book, caster, key == KEY_UP ? 0 : key == KEY_RIGHT ? 2 : key == KEY_DOWN ? 4 : 6);
 		return;
 	}
-	if (key == KEY_BACKSPACE) {
-		if (!_invocation.empty()) {
-			_invocation.erase(_invocation.size() - 1);
-			message("\b");
+	if (key == KEY_BACKSPACE || key == 127) {
+		if (_castTyped > 0) {
+			--_castTyped;
+			message(std::string(Magic::syllable(_castWord[_castTyped]).size() + 1, '\b'));
 		}
 		return;
 	}
-	if (key != KEY_ENTER) {
-		if (key >= 'a' && key <= 'z' + 0 && !_invocation.empty() && _invocation.size() < 8) {
-			_invocation += (char)key;
-			message(std::string(1, (char)key));
-		} else if (key >= '1' && key <= '8' && _invocation.empty()) {
-			_invocation += (char)key;
-			message(std::string(1, (char)key));
+	if (key != KEY_ENTER && key != KEY_ESC && key != ' ') {
+		int letter = std::toupper(key) - 'A';
+		if (key < 128 && letter >= 0 && letter < 26 && _castTyped < 4) {
+			_castWord[_castTyped++] = letter;
+			message(Magic::syllable(letter) + " ");
 		}
 		return;
 	}
 	_pending = 0;
-	message("\n");
-	int caster = _world.actors.partyRoster[_member];
-	const Magic::SpellInfo *spell = _invocation.size() > 1 ? Magic::find(_invocation[0] - '0', _invocation.substr(1)) : nullptr;
+	int spellIndex = -1;
+	if (key == KEY_ENTER) {
+		if (_castTyped) { // sub_15F18: the spell whose letters these are, among the spells of the books
+			_castLetters = 0;
+			for (int i = 0; i < _castTyped; ++i)
+				_castLetters |= 1u << _castWord[i];
+			spellIndex = _magic.spellOfLetters(_book, _castLetters);
+			if (spellIndex < 0)
+				message("\nThat spell is not in thy spellbook!\n");
+			message("\n");
+		} else {
+			spellIndex = _world.objects[_book.book[0] >= 0 ? _book.book[0] : _book.book[1]].quality;
+		}
+		if (spellIndex >= 0) {
+			_magic.chooseSpell(_book, spellIndex);
+			_magic.buildView(_book);
+			_magic.layoutView(_book, caster);
+			if (Magic::viewRow(_book, spellIndex) < 0)
+				spellIndex = -1;
+		}
+	}
+	const Magic::SpellInfo *spell = spellIndex >= 0 ? Magic::byIndex(spellIndex) : nullptr;
+	bool typed = _castTyped > 0;
+	_castTyped = 0;
 	if (!spell) {
-		message("That spell is not in thy spellbook!\n");
+		message("nothing\n");
 		prompt();
 		return;
 	}
-	// cmd_cast: the spell and its words are printed first, then the level, magic points and reagents are checked, then they are paid
-	// (before the target is chosen), then the effect asks for its target
-	message(_magic.announce(*spell));
+	// the spell and its words are printed first (only its name if the words were typed), then the level, magic points and reagents are checked, then they are paid (before the target is
+	// chosen), then the effect asks for its target
+	message(typed ? std::string("(") + spell->name + ")" : _magic.announce(*spell));
 	if (!_magic.checkCost(caster, *spell)) {
 		message("\n");
 		prompt();

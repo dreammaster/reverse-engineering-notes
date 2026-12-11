@@ -86,6 +86,7 @@ public:
 	Font font;
 	LookData look;
 	Picture paper;  // PAPER.BMP: the play screen's frame
+	Picture spellPage; // NEWMAGIC.BMP (Ultima VI): the spellbook's page, 144 x 82
 	Bytes portraits[3]; // PORTRAIT.A, .B and .Z
 	Schedule schedule;  // SCHEDULE
 	/** The conversation script of an actor (CONVERSE.A/B for Ultima VI, TALK.LZC for the spin-offs); false if it cannot talk. */

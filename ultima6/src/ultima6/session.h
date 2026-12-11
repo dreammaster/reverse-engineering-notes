@@ -132,6 +132,9 @@ public:
 	void combatModeForTest(bool on) {
 		_combatMode = on;
 	}
+	const Magic::BookView &bookViewForTest() const { // the spellbook's page while casting
+		return _book;
+	}
 	int holderForTest() const { // the container opened in the pack view
 		return _holder;
 	}
@@ -380,7 +383,10 @@ private:
 	Creatures _creatures;
 	Magic _magic;
 	const Magic::SpellInfo *_spell = nullptr; // the spell being cast, waiting for its target
-	std::string _invocation;                  // circle digit and syllables typed so far
+	Magic::BookView _book;                    // cmd_cast: the spellbook's page
+	int _castTyped = 0;                       // byte_3DD05: how many letters of a spell's words have been typed (four at most)
+	int _castWord[4] = {};                    // ds:B6DB: the letters (0 = A)
+	uint32_t _castLetters = 0;                // word_3DD06/08: the set of them
 	void castKey(int key);
 	int _stealing = -1; // the person whose things are on show for the Pickpocket spell
 	void stealItem(int idx);

@@ -199,7 +199,6 @@ int main() {
 		w3.addToInventory(1, 67, 0, 5);
 		w3.addToInventory(1, 68, 0, 5);
 		g3.handleKey('c');
-		g3.handleKey('1');
 		g3.handleKey('i');
 		g3.handleKey('m');
 		g3.handleKey('y');

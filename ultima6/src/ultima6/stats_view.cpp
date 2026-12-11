@@ -181,6 +181,35 @@ int weightInStones(int tenths) {
 	return whole ? whole + (rest >= 5) : whole + (rest != 0);
 }
 
+// sub_21671 and sub_21833: the picture (NEWMAGIC.BMP, 144 x 82) at (168, 6) over a cleared 144 x 98 area, its page cleared again (176-303, 14-79), then in the text window's cells (8 x 8 from
+// (176, 8)): the marker (character 0x1A) in column 0, the spell's name in column 1 and the reagents on hand in column 14 of each row from 1; the arrows (tile 0x19B plus 1 or 2 where the
+// page can turn, a bare 0x19B where it cannot) at (192, 88) and (208, 88); and the circle's name in column 11 of row 10 above "level" in column 10 of row 11.
+void drawSpellbookView(Framebuffer &screen, const World &world, const Magic::BookView &view) {
+	const int bg = 0x31, fg = 0x48;
+	screen.fillRect(168, 6, 144, 98, (uint8_t)bg);
+	if (!world.spellPage.pixels.empty())
+		screen.blit(168, 6, &world.spellPage.pixels[0], world.spellPage.width, world.spellPage.height, world.spellPage.width);
+	screen.fillRect(176, 14, 128, 66, (uint8_t)bg);
+	for (int r = 0; r < view.rows; ++r) {
+		int y = 8 + 8 * (r + 1);
+		const Magic::SpellInfo *s = Magic::byIndex(view.slots[r]);
+		Ui::drawText(screen, world.font, 184, y, s ? s->name : "", fg, bg);
+		if (s && (s->reagents || view.slots[r] == 7 || view.slots[r] == 0x70)) {
+			char num[8];
+			std::snprintf(num, sizeof num, "%d", view.counts[r] & 0x7F);
+			Ui::drawText(screen, world.font, 176 + 8 * 14, y, num, fg, bg);
+		}
+		if (view.counts[r] & 0x80)
+			Ui::drawText(screen, world.font, 176, y, std::string(1, (char)0x1A), fg, bg);
+	}
+	for (int i = 1; i < 3; ++i)
+		Ui::drawTile(screen, world, 0x19B + (view.flags[i] != 255 ? i : 0), 176 + 16 * (i + 0), 88);
+	static const char *const CIRCLE[8] = {"1ST", "2ND", "3RD", "4TH", "5TH", "6TH", "7TH", "8TH"};
+	if (view.firstCircle >= 0 && view.firstCircle < 8)
+		Ui::drawText(screen, world.font, 176 + 8 * 11, 8 + 8 * 10, CIRCLE[view.firstCircle], fg, bg);
+	Ui::drawText(screen, world.font, 176 + 8 * 10, 8 + 8 * 11, "level", fg, bg);
+}
+
 // sub_1DF45 / sub_1DB44: the name at the top; the doll's eight places for what is readied (the frame tile 0x19B behind the thing, 0x19A for a free place, 0x185 for the hand a two-handed
 // weapon holds), the person in the corner, a pack of twelve places (four across, three down) that scrolls by rows of four with arrows when there is more, and the weights.
 // APPROX(28): the cursor and the description line under the weights are not the original's

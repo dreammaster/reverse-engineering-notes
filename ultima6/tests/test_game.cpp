@@ -184,7 +184,6 @@ int main() {
 			if (!w6.objects[i].deleted && w6.objects[i].parent == 1 && w6.objects[i].type == 68)
 				ginseng = w6.quantityOf(w6.objects[i]);
 		g6.handleKey('c');
-		g6.handleKey('1');
 		g6.handleKey('i');
 		g6.handleKey('m');
 		g6.handleKey(KEY_ENTER);

@@ -69,6 +69,7 @@ bool World::load(const std::string &dir, const NewCharacter *newGame, const std:
 			return fail("U6.CH");
 		if (!paper.load(joinPath(dir, "PAPER.BMP")))
 			return fail("PAPER.BMP");
+		spellPage.load(joinPath(dir, "NEWMAGIC.BMP")); // (the book shows without its picture if it is missing)
 		if (!readFile(joinPath(dir, "MAPTILES.VGA"), raw) || !lzwDecompress(raw, 0, mapTiles))
 			return fail("MAPTILES.VGA");
 		if (!readFile(joinPath(dir, "MASKTYPE.VGA"), raw) || !lzwDecompress(raw, 0, maskType))
