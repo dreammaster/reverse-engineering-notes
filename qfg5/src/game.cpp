@@ -163,7 +163,9 @@ bool Game::queueLine(int tree, int noun, int verb, int cond, ScriptAtom *atom, s
 	d.startMs = _clock;
 	d.text = n->text;
 	d.voice = qgmVoiceName('a', tree, noun, verb, cond, 1);
-	d.endMs = _clock + (uint32_t)(msPerChar * (double)d.text.size() + 500);
+	uint32_t voiceMs = voiceDurationMs ? voiceDurationMs(d.voice) : 0;
+	d.endMs = _clock + (voiceMs ? voiceMs + 300 : (uint32_t)(msPerChar * (double)d.text.size() + 500));   /* recorded voice + a short pause, else a reading-time estimate */
+	d.hasVoice = voiceMs != 0;
 	_dialog.push_back(d);
 	Speaking sp;
 	sp.endMs = d.endMs;

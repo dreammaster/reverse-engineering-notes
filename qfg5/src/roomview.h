@@ -10,6 +10,7 @@
 #include "model.h"
 #include "render.h"
 #include "spk.h"
+#include <string>
 #include <map>
 #include <memory>
 
@@ -43,5 +44,26 @@ private:
 /* Draws every present actor of `game` into the renderer's current frame (call after Renderer::beginFrame): model = object id, position and yaw from the nav entry point,
    animation frame from the game clock (looping). */
 void drawActors(const Game &game, ActorCache &cache, Renderer &renderer);
+
+/* Voice recordings: CDA.SPK type 10 resources named like the QGM voice file names (e.g. a05k0108.041). They are RIFF WAVE files with MS-ADPCM (format 2, mono, 22050 Hz). */
+class VoiceBank {
+public:
+	explicit VoiceBank(SpkArchive *cda) : _cda(cda) {}
+	bool has(const std::string &name) const;
+	/* duration in milliseconds from the WAVE `fact` sample count (else data size / average byte rate); 0 if there is no such recording or the header is bad */
+	uint32_t durationMs(const std::string &name);
+	/* the raw WAVE file bytes (caller frees with free()), or 0 */
+	uint8_t *read(const std::string &name, size_t *size);
+
+private:
+	SpkArchive *_cda;
+	std::map<std::string, uint32_t> _durations;
+};
+
+/* Duration in ms of an in-memory RIFF WAVE file (0 if malformed). */
+uint32_t wavDurationMs(const uint8_t *data, size_t size);
+
+/* Makes game.say() use the recorded durations. */
+void attachVoices(Game &game, VoiceBank &bank);
 
 #endif

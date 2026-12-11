@@ -477,3 +477,10 @@ Not done: the four global flag bits that dismiss each NPC permanently (`Room200M
 Room code's `QGGame_Say` (slot +0x134) is now available to ported rooms: it looks up the QGM key `noun/verb/cond/1` in a tree registered with `Game::addTree`, appends a `DialogLine` (text + voice file name such as `a05l0p08.2n1`, duration = `msPerChar * length + 500` ms)
 and calls the optional `onDone` when the time is up (script Say steps and room Say share `Game::queueLine`; a missing key returns false and calls nothing, like the engine's "missing line" report).
 `Room200Market::killed` uses it for the kill lines: the musician says `201/25/8/95` "You utterly destroy the poor, innocent musician." (voice `a05l0p08.2n1`) and the vendor `202/13/8/84` "You completely obliterate this kind Katta." (voice `a05m0d08.2c1`; the original handler asks for noun 8, which has no such key - port falls back to noun 13).
+
+### Voices (CDA.SPK type 10, `VoiceBank`, `wavDurationMs`)
+* CDA.SPK holds 3880 type-10 resources named exactly like the QGM voice file names (`a05k050g.001`, `a05l0108.0n1`, ...). Each is a **RIFF WAVE, MS-ADPCM** (format tag 2, mono, 22050 Hz, block align 0x200, `fact` chunk = sample count),
+  e.g. `a05l0108.0n1` = 103634 samples = 4699 ms. Duration = `fact` samples / rate (fallback: data bytes / average byte rate).
+* Only 3745 of the 13161 QGM lines have a recording; the rest (narrator lines such as the kill lines `a05l0p08.2n1`, `a05m0d08.2c1`) are text-only. `Game::voiceDurationMs` (set with `attachVoices(game, bank)`) gives the recorded duration + 300 ms for a spoken line (`DialogLine::hasVoice`);
+  lines without a recording keep the `msPerChar` estimate. Example: the guard line `200/5/16/0` "Ohee, efhareesto. I cannot accept gifts while I am on duty." is voiced and lasts 4058 ms.
+* `VoiceBank::read` returns the raw WAVE bytes (MS-ADPCM; decoding to PCM, which ScummVM's `Audio::makeADPCMStream(..., kADPCMMS)` already does, is not needed for timing).

@@ -36,6 +36,7 @@ struct DialogLine {
 	std::string text, voice;
 	int tree, noun, verb, cond, seq;
 	uint32_t startMs, endMs;
+	bool hasVoice;   /* a recording exists and set the duration */
 };
 
 /* A QGGraphic created by a room (QGGame slot +0x14 NewQGGraphic): a GRA resource id plus the state the room drives through the panorama view
@@ -158,6 +159,9 @@ public:
 		return _unhandled;
 	}
 	std::function<int(uint32_t fn, uint32_t a, uint32_t b)> onCallFn;   /* room DLL function table (translated rooms) */
+
+	/* Voice lookup supplied by the host (see roomview.h VoiceBank): duration in ms of the recorded voice file for a line, or 0 if the line has no recording; used instead of the msPerChar estimate. */
+	std::function<uint32_t(const std::string &voice)> voiceDurationMs;
 
 	/* tunables (assumptions, feet per second and ms per character) */
 	double walkSpeed;

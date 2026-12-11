@@ -111,11 +111,23 @@ int main(int argc, char **argv) {
 			if (qd && qgmParse(qd, qsz, &tree, &qerr))
 				game.addTree(t, tree);
 		}
+		SpkArchive ca;
+		bool haveVoices = spkOpen(&ca, argc > 6 ? argv[6] : "", err, sizeof(err)) == 0;
+		VoiceBank voices(&ca);
+		if (haveVoices)
+			attachVoices(game, voices);
 		market.killed(game, 2);   // the musician
 		market.killed(game, 0);   // the vendor
 		game.update(5000);
+		if (haveVoices) {
+			// also report a line that is known to be recorded, to show the voice duration path
+			game.say(201, 1, 8, 95);
+			game.say(200, 5, 16, 0);   // a05k050g.001: a recorded line
+			uint32_t probe = voices.durationMs("a05l0108.0n1");
+			printf("voice a05l0108.0n1: %u ms\n", probe);
+		}
 		for (size_t i = 0; i < game.dialog().size(); i++)
-			printf("Say %d/%d/%d/%d [%s]: %s\n", game.dialog()[i].tree, game.dialog()[i].noun, game.dialog()[i].verb, game.dialog()[i].cond, game.dialog()[i].voice.c_str(), game.dialog()[i].text.c_str());
+			printf("Say %d/%d/%d/%d [%s] %s %u ms: %s\n", game.dialog()[i].tree, game.dialog()[i].noun, game.dialog()[i].verb, game.dialog()[i].cond, game.dialog()[i].voice.c_str(), game.dialog()[i].hasVoice ? "voiced" : "estimated", game.dialog()[i].endMs - game.dialog()[i].startMs, game.dialog()[i].text.c_str());
 	}
 	printf("after killed(0x24): present = %d %d %d %d (expected 0 1 0 1: vendor and musician killed)\n", game.actors()[0].present, game.actors()[1].present, game.actors()[2].present, game.actors()[3].present);
 	return 0;

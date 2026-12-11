@@ -1,5 +1,6 @@
 #include "roomview.h"
 #include <stdlib.h>
+#include <string.h>
 
 const GraImage *GraphicCache::get(uint32_t id) {
 	std::map<uint32_t, std::unique_ptr<GraImage> >::iterator it = _cache.find(id);
@@ -86,4 +87,70 @@ void drawActors(const Game &game, ActorCache &cache, Renderer &renderer) {
 		double pos[3] = {p.x, p.y, p.z};
 		renderer.drawModel(*m, *an, frame, pos, orient);
 	}
+}
+
+static uint32_t rd16(const uint8_t *p) {
+	return p[0] | (p[1] << 8);
+}
+
+static uint32_t rd32(const uint8_t *p) {
+	return p[0] | (p[1] << 8) | (p[2] << 16) | ((uint32_t)p[3] << 24);
+}
+
+uint32_t wavDurationMs(const uint8_t *d, size_t size) {
+	if (size < 12 || memcmp(d, "RIFF", 4) || memcmp(d + 8, "WAVE", 4))
+		return 0;
+	uint32_t rate = 0, avgBytes = 0, samples = 0, dataBytes = 0;
+	size_t pos = 12;
+	while (pos + 8 <= size) {
+		uint32_t len = rd32(d + pos + 4);
+		const uint8_t *c = d + pos + 8;
+		if (!memcmp(d + pos, "fmt ", 4) && len >= 12 && pos + 8 + 12 <= size) {
+			rate = rd32(c + 4);
+			avgBytes = rd32(c + 8);
+		} else if (!memcmp(d + pos, "fact", 4) && len >= 4 && pos + 12 <= size) {
+			samples = rd32(c);
+		} else if (!memcmp(d + pos, "data", 4)) {
+			dataBytes = len;
+			break;
+		}
+		pos += 8 + len + (len & 1);
+	}
+	if (samples && rate)
+		return (uint32_t)((uint64_t)samples * 1000 / rate);
+	if (dataBytes && avgBytes)
+		return (uint32_t)((uint64_t)dataBytes * 1000 / avgBytes);
+	return 0;
+}
+
+bool VoiceBank::has(const std::string &name) const {
+	const SpkEntry *e = spkFindName(_cda, name.c_str());
+	return e && e->type == 10;
+}
+
+uint8_t *VoiceBank::read(const std::string &name, size_t *size) {
+	const SpkEntry *e = spkFindName(_cda, name.c_str());
+	if (!e || e->type != 10)
+		return 0;
+	if (size)
+		*size = e->size;
+	return spkRead(_cda, e);
+}
+
+uint32_t VoiceBank::durationMs(const std::string &name) {
+	std::map<std::string, uint32_t>::iterator it = _durations.find(name);
+	if (it != _durations.end())
+		return it->second;
+	size_t sz = 0;
+	uint8_t *d = read(name, &sz);
+	uint32_t ms = d ? wavDurationMs(d, sz) : 0;
+	free(d);
+	_durations[name] = ms;
+	return ms;
+}
+
+void attachVoices(Game &game, VoiceBank &bank) {
+	game.voiceDurationMs = [&bank](const std::string & name) {
+		return bank.durationMs(name);
+	};
 }
