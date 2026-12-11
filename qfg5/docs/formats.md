@@ -541,6 +541,6 @@ An entry fires when the playhead reaches its `frame` (forward: playhead >= frame
 | 0x3FF | count, ids... | play a sound: one of `ids[rand(count)]` at the character (`QGSound`) |
 | 0x400 | state, block | switch to the table entry `state` (block -1 = current block) |
 | 0x401 | cmd, arg | execute character command `{cmd, arg, 0, 0}` (virtual `+0x14`) |
-| 0x402 | 0 / 1 | 0: speed from the region (`sqrt(gravity-free walk` constant, `dbl_509580` = -2.0 times region gravity times the class height); 1: restore class default (`+0x20/+0x24` of the class record) |
+| 0x402 | 0 / 1 | 0: set `+0x88` from the region gravity (`sqrt(dbl_509580 * gravity * height)`, height = arg*0.1 or the character's `+0x20`); 1: copy the class record's `+0x20/+0x24` to `+0xA0/+0xA4` (reading of the float code, unchecked) |
 | 0x403 | anim, speed, start | switch to the next block in the chain playing `anim` at `speed` from frame `start` (-1 = keep the playhead) |
 The unresolved part is the order in which `sub_438720` hands the playhead (including the out-of-range value -1 at the end of a backward animation) to these entries; the juggler's list `{-1: 0x403 (anim 0, -1, 15)}, {10: 0x403 (anim 2, 1, 0)}, {0: 0x3F6 60}, {11: 0x3F0 0}` is not time sorted, so the interpreter needs the real playhead stepping to be replayed. Not implemented in the port.
