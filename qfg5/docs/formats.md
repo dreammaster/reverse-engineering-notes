@@ -372,3 +372,13 @@ height gap that earlier looked like inconsistent floors. **Verified:** for all 6
 `Nav::findRegion` now ports the engine's FindRegion (`sub_4864F0`, nav vtbl +0x0C): regions are tried from the last to the first, regions with the temporary flag 0x1000 are skipped (and disabled ones when
 `onlyEnabled`), the first polygon containing (x, y) whose floor is less than `maxStep` above z (and z below the ceiling) wins; otherwise the nearest region (boundary distance / height gap) and the snapped position are returned.
 With it, 2584 of 2628 entry points resolve to their own region (was 2501) and 2301 are reachable from entry 0 with all regions enabled (was 2142).
+
+## Renderer (`src/render.h/.cpp`, tools `scene`, `walkdemo`, `zcalib`)
+`Renderer` composes a 640x416 game view: panorama background through `PanoCamera`, a per-pixel depth buffer built from the ZZZ map, and depth-tested textured models (`drawModel(model, anim, frame, feetPos, yaw)`).
+* ZZZ byte -> distance: **hypothesis `rho = byte * NOD.unknown38 / 255` feet** (horizontal distance from the camera), converted to view-axis depth `rho * cos(theta)` per column. Evidence: in rooms 2000 and 2100 the hero is hidden correctly by a plant, a stair rail, a bench, a bridge parapet and reeds,
+  and not clipped on open floor; `zcalib` (floor-row ratio of ZZZ byte to ground distance) is too noisy (rooms differ 0.8 - 3.0) to prove the scale per room, so `Renderer::setDepthScale` / `DEPTHSCALE=` in `scene` allow experiments.
+  A model may sink 0.75 ft into the background so feet on the floor are not clipped.
+* Panorama column lookup wraps modulo the circumference (a missing column showed as a dark seam at azimuth 0 otherwise).
+* `walkdemo HDNW.SPK CDN.SPK panoId entryA entryB prefix [frames [animName]]` walks the hero along `Nav::findPath` at the walk animation's ground speed (7.06 ft/s, anim 1023 `WALK`, 31 frames at 33 ms) and writes PNG frames with the camera
+  following the hero. Verified visually on room 2000 (entry 0 -> 7: past a bench, up the bridge).
+* Not done yet: overlay sprites (GRA ids >= 200000, with the per-pixel depth question), shading via the engine's LUTs, shadows, more than one model, animation blending, the UI layer.

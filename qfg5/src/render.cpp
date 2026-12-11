@@ -1,0 +1,155 @@
+#include "render.h"
+#include <math.h>
+#include <string.h>
+
+Renderer::Renderer(int w, int h) : _w(w), _h(h), _nod(0), _pano(0), _zzz(0), _depthScale(1.0) {
+	_cam.vw = w;
+	_cam.vh = h;
+	_rgba.assign((size_t)w * h * 4, 0);
+	_invDepth.assign((size_t)w * h, 0.0f);
+}
+
+void Renderer::setRoom(const NodInfo *nod, const ImgPano *pano, const std::vector<uint8_t> *zzz) {
+	_nod = nod;
+	_pano = pano;
+	_zzz = zzz;
+	_cam.img = pano;
+	for (int i = 0; i < 3; i++)
+		_cam.cam[i] = nod->camera[i];
+	_depthScale = nod->unknown38 / 255.0;
+}
+
+void Renderer::beginFrame() {
+	for (int y = 0; y < _h; y++)
+		for (int x = 0; x < _w; x++) {
+			uint8_t *o = &_rgba[((size_t)y * _w + x) * 4];
+			o[3] = 255;
+			float inv = 0.0f;
+			double col, row;
+			_cam.screenToPano(x + 0.5, y + 0.5, col, row);
+			int circ = (int)_pano->circumference, ci = ((int)floor(col + 0.5) - (int)_pano->firstColumn + circ) % circ, ri = (int)floor(row);
+			if (ci < 0 || ci >= (int)_pano->columns || ri < 0 || ri >= (int)_pano->height) {
+				o[0] = o[1] = o[2] = 16;
+			} else {
+				rgb555(_nod->palette[_pano->pix[(size_t)ci * _pano->height + ri]], o[0], o[1], o[2]);
+				if (_zzz) {
+					double rho = (*_zzz)[(size_t)ri * _pano->columns + ci] * _depthScale;
+					double theta = _cam.columnAzimuth(col) - _cam.heading;
+					double axis = rho * cos(theta);
+					if (axis > 0.1)
+						inv = (float)(1.0 / axis);
+				}
+			}
+			_invDepth[(size_t)y * _w + x] = inv;
+		}
+}
+
+void Renderer::triangle(const Vtx &a, const Vtx &b, const Vtx &d, const MdlTexture *tex, const uint8_t pal[256][3], float shade) {
+	int x0 = (int)floorf(fminf(a.sx, fminf(b.sx, d.sx))), x1 = (int)ceilf(fmaxf(a.sx, fmaxf(b.sx, d.sx)));
+	int y0 = (int)floorf(fminf(a.sy, fminf(b.sy, d.sy))), y1 = (int)ceilf(fmaxf(a.sy, fmaxf(b.sy, d.sy)));
+	if (x0 < 0)
+		x0 = 0;
+	if (y0 < 0)
+		y0 = 0;
+	if (x1 >= _w)
+		x1 = _w - 1;
+	if (y1 >= _h)
+		y1 = _h - 1;
+	float den = (b.sy - d.sy) * (a.sx - d.sx) + (d.sx - b.sx) * (a.sy - d.sy);
+	if (fabsf(den) < 1e-9f)
+		return;
+	for (int y = y0; y <= y1; y++)
+		for (int x = x0; x <= x1; x++) {
+			float px = x + 0.5f, py = y + 0.5f;
+			float l0 = ((b.sy - d.sy) * (px - d.sx) + (d.sx - b.sx) * (py - d.sy)) / den;
+			float l1 = ((d.sy - a.sy) * (px - d.sx) + (a.sx - d.sx) * (py - d.sy)) / den;
+			float l2 = 1 - l0 - l1;
+			if (l0 < -0.001f || l1 < -0.001f || l2 < -0.001f)
+				continue;
+			float ow = l0 * a.ow + l1 * b.ow + l2 * d.ow;
+			float &zb = _invDepth[(size_t)y * _w + x];
+			/* nearer than what is there; the model may sink 0.75 ft into scenery so feet on the floor are not clipped */
+			if (ow <= zb / (1.0f + 0.75f * zb))
+				continue;
+			zb = ow;
+			float u = (l0 * a.uow + l1 * b.uow + l2 * d.uow) / ow, v = (l0 * a.vow + l1 * b.vow + l2 * d.vow) / ow;
+			uint8_t col[3] = {200, 200, 200};
+			if (tex) {
+				int tx = (int)floorf(u * tex->w), ty = (int)floorf(v * tex->h);
+				tx = ((tx % tex->w) + tex->w) % tex->w;
+				ty = ((ty % tex->h) + tex->h) % tex->h;
+				memcpy(col, pal[tex->pix[(size_t)ty * tex->w + tx]], 3);
+			}
+			uint8_t *o = &_rgba[((size_t)y * _w + x) * 4];
+			for (int k = 0; k < 3; k++)
+				o[k] = (uint8_t)fminf(255.0f, col[k] * shade);
+		}
+}
+
+size_t Renderer::drawModel(const MdlModel &model, const AnmAnim &anim, uint32_t frame, const double pos[3], double yaw, double upf) {
+	if (anim.numParts != model.parts.size() || frame >= anim.numFrames)
+		return 0;
+	const MdlTexture *tex = 0;
+	for (size_t i = 0; i < model.parts.size() && !tex; i++)
+		if (!model.parts[i].textures.empty())
+			tex = &model.parts[i].textures[0];
+
+	/* pose every part, find the lowest point so the feet stand on pos[2] */
+	std::vector<std::vector<float> > posed(model.parts.size());
+	float minZ = 1e30f;
+	for (size_t p = 0; p < model.parts.size(); p++) {
+		const MdlPart &pt = model.parts[p];
+		posed[p].resize(pt.verts.size());
+		for (size_t i = 0; i + 2 < pt.verts.size(); i += 3) {
+			anmApply(anim.at(frame, (uint32_t)p), &pt.verts[i], &posed[p][i]);
+			if (posed[p][i + 2] < minZ)
+				minZ = posed[p][i + 2];
+		}
+	}
+	double cy = cos(yaw), sy = sin(yaw);
+	size_t drawn = 0;
+	std::vector<std::string> seen;
+	for (size_t p = 0; p < model.parts.size(); p++) {
+		const MdlPart &pt = model.parts[p];
+		bool dup = false;
+		for (size_t k = 0; k < seen.size(); k++)
+			dup |= seen[k] == pt.name;
+		if (dup)
+			continue;
+		seen.push_back(pt.name);
+		const AnmXform &xf = anim.at(frame, (uint32_t)p);
+		for (size_t f = 0; f < pt.faces.size(); f++) {
+			const MdlFace &fc = pt.faces[f];
+			Vtx v[3];
+			bool ok = true;
+			for (int k = 0; k < 3 && ok; k++) {
+				const float *q = &posed[p][3 * fc.v[k]];
+				double lx = q[0] / upf, ly = -q[1] / upf, lz = (q[2] - minZ) / upf;   /* the panorama world is mirrored relative to the model space */
+				double w[3] = {pos[0] + lx *cy - ly * sy, pos[1] + lx *sy + ly * cy, pos[2] + lz};
+				double sx, sy2, depth;
+				if (!_cam.project(w, sx, sy2, depth)) {
+					ok = false;
+					break;
+				}
+				float ow = (float)(1.0 / depth);
+				v[k].sx = (float)sx;
+				v[k].sy = (float)sy2;
+				v[k].ow = ow;
+				v[k].uow = (pt.uvs.empty() ? 0 : pt.uvs[2 * fc.uv[k]]) * ow;
+				v[k].vow = (pt.uvs.empty() ? 0 : pt.uvs[2 * fc.uv[k] + 1]) * ow;
+			}
+			if (!ok)
+				continue;
+			float nx = xf.m[0] * fc.normal[0] + xf.m[1] * fc.normal[1] + xf.m[2] * fc.normal[2];
+			float ny = -(xf.m[3] * fc.normal[0] + xf.m[4] * fc.normal[1] + xf.m[5] * fc.normal[2]);
+			float nz = xf.m[6] * fc.normal[0] + xf.m[7] * fc.normal[1] + xf.m[8] * fc.normal[2];
+			float len = sqrtf(nx * nx + ny * ny + nz * nz) + 1e-9f;
+			float wx = (float)(nx * cy - ny * sy), wy = (float)(nx * sy + ny * cy);
+			float tcx = (float)(_cam.cam[0] - pos[0]), tcy = (float)(_cam.cam[1] - pos[1]), tl = sqrtf(tcx * tcx + tcy * tcy) + 1e-9f;
+			float shade = 0.55f + 0.5f * fmaxf(0.0f, (wx * tcx + wy * tcy) / (len * tl)) * 0.7f + 0.3f * fmaxf(0.0f, nz / len);
+			triangle(v[0], v[1], v[2], tex, model.palette, shade);
+			drawn++;
+		}
+	}
+	return drawn;
+}

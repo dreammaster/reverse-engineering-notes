@@ -1,0 +1,67 @@
+/*
+ * Software renderer for a QfG5 room view (640x416): the panorama seen through the PanoCamera (pano.h) as background, a depth buffer derived from the room's ZZZ depth map,
+ * and textured, depth-tested 3-D models (model.h) in room coordinates (feet, z up).  Output is RGBA8.
+ *
+ * ASSUMPTIONS (unverified, see docs/formats.md): ZZZ byte -> distance is `rho = byte * depthScale` with depthScale = NodInfo.unknown38 / 255 (distance from the camera in feet,
+ * measured horizontally); models are 12 units per foot with their local y mirrored to the panorama's world; shading is a fixed approximation of the engine's lookup-table shading.
+ */
+#ifndef QFG5_RENDER_H
+#define QFG5_RENDER_H
+
+#include "gfx.h"
+#include "model.h"
+#include "pano.h"
+#include <vector>
+
+class Renderer {
+public:
+	Renderer(int w = 640, int h = 416);
+
+	/* The room data must outlive the renderer. `zzz` may be 0 (no occlusion). */
+	void setRoom(const NodInfo *nod, const ImgPano *pano, const std::vector<uint8_t> *zzz);
+	void setHeading(double radians) {
+		_cam.heading = radians;
+	}
+	void setZoom(double z) {
+		_cam.zoom = z;
+	}
+	void setDepthScale(double s) {
+		_depthScale = s;
+	}
+	PanoCamera &camera() {
+		return _cam;
+	}
+
+	/* Clears the frame: draws the background and resets the depth buffer from the ZZZ map. */
+	void beginFrame();
+
+	/* Draws the model posed with anim frame `frame`, feet at (pos[0], pos[1], pos[2]), facing azimuth `yaw`. Returns the number of triangles rasterised. */
+	size_t drawModel(const MdlModel &model, const AnmAnim &anim, uint32_t frame, const double pos[3], double yaw, double unitsPerFoot = 12.0);
+
+	int width() const {
+		return _w;
+	}
+	int height() const {
+		return _h;
+	}
+	const std::vector<uint8_t> &rgba() const {
+		return _rgba;
+	}
+
+private:
+	struct Vtx {
+		float sx, sy, ow, uow, vow;
+	};
+	void triangle(const Vtx &a, const Vtx &b, const Vtx &c, const MdlTexture *tex, const uint8_t pal[256][3], float shade);
+
+	int _w, _h;
+	PanoCamera _cam;
+	const NodInfo *_nod;
+	const ImgPano *_pano;
+	const std::vector<uint8_t> *_zzz;
+	double _depthScale;
+	std::vector<uint8_t> _rgba;
+	std::vector<float> _invDepth;   /* 1 / distance along the view axis; larger = nearer */
+};
+
+#endif
