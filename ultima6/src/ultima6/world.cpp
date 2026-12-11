@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <cstring>
 #include <functional>
+#include <map>
 
 namespace Ultima6 {
 namespace Ultima6 {
@@ -233,6 +234,16 @@ bool World::load(const std::string &dir, const NewCharacter *newGame, const std:
 	}
 	std::stable_sort(_byPosition.begin(), _byPosition.end(),
 					 [](const std::pair<uint32_t, int> &a, const std::pair<uint32_t, int> &b) { return a.first < b.first; });
+	// The files hold the original's chain: the first thing of a square is the one on top (add_block_objects keeps the file's order of equal squares; sub_1C93C puts each thing it
+	// draws in front of those already in the cell, draw_map_view takes them in chain order, redraw_screen draws a cell's list from the front: the first of the chain ends up
+	// last, on top; put_thing_on_square puts a new thing in front of the square's chain). Here the top thing of a square is the last of objectsAt, so every square's run is turned round.
+	for (size_t a = 0; a < _byPosition.size();) {
+		size_t b = a + 1;
+		while (b < _byPosition.size() && _byPosition[b].first == _byPosition[a].first)
+			++b;
+		std::reverse(_byPosition.begin() + a, _byPosition.begin() + b);
+		a = b;
+	}
 	return true;
 }
 
@@ -652,6 +663,30 @@ bool World::save(const std::string &saveDir) {
 	}
 	for (size_t b = 0; b < members.size(); ++b) {
 		std::vector<size_t> &m = members[b];
+		// the file holds the chain of the original: the top thing of a square first (see load): the things of a square change places among the ones that they occupy
+		{
+			std::map<uint32_t, std::vector<size_t>> slots; // position -> places in m
+			for (size_t n = 0; n < m.size(); ++n) {
+				const Obj &o = objects[m[n]];
+				if (o.onMap())
+					slots[positionKey(o.x, o.y, o.z)].push_back(n);
+			}
+			std::vector<int> here;
+			for (auto &s : slots) {
+				if (s.second.size() < 2)
+					continue;
+				const Obj &o0 = objects[m[s.second[0]]];
+				objectsAt(o0.x, o0.y, o0.z, here);
+				std::vector<size_t> order; // the things of the block, bottom first
+				for (int k : here)
+					if (std::find(m.begin(), m.end(), (size_t)k) != m.end())
+						order.push_back((size_t)k);
+				if (order.size() != s.second.size())
+					continue;
+				for (size_t n = 0; n < order.size(); ++n)
+					m[s.second[n]] = order[order.size() - 1 - n];
+			}
+		}
 		std::vector<int> indexInBlock(objects.size(), -1);
 		for (size_t n = 0; n < m.size(); ++n)
 			indexInBlock[m[n]] = (int)n;

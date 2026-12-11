@@ -100,9 +100,9 @@ int Game::seMake(int type, int x, int y, int z, int quantity, int quality) {
 int Game::seFind(int type, int x, int y) const {
 	std::vector<int> here;
 	_world.objectsAt(x, y, z, here);
-	for (int i : here)
-		if (_world.objects[i].type == type && !_world.objects[i].deleted)
-			return i;
+	for (size_t n = here.size(); n-- > 0;) // (the first of the original's chain is the last of objectsAt)
+		if (_world.objects[here[n]].type == type && !_world.objects[here[n]].deleted)
+			return here[n];
 	return -1;
 }
 
@@ -651,7 +651,7 @@ void Game::seAction(uint32_t sub, int idx) {
 				int sx = (px + dx - 1) & mask, sy = (py + dy - 1) & mask;
 				std::vector<int> here;
 				_world.objectsAt(sx, sy, z, here);
-				int top = here.empty() ? -1 : (int)_world.objects[here.front()].type;
+				int top = here.empty() ? -1 : (int)_world.objects[here.back()].type;
 				if (top == 0xE5) { // a tar pit
 					seFill(idx, 0x8B, 10);
 					o.frame = (uint8_t)(o.frame + 1);

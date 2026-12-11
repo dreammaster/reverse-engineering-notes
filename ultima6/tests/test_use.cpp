@@ -98,14 +98,14 @@ int main() {
 		CHECK(logText(g).find("magically locked!") != std::string::npos);
 	}
 
-	// a door with a chest in front of it in the list ("first object of the square", sub_19C1A) is "Not now!"
+	// a door with a plate lying on it (the first object of the square's chain is the top one, sub_19C1A, the last of objectsAt) is "Not now!"
 	{
 		std::vector<int> there;
 		w.objectsAt(px + 1, py, 0, there);
 		for (int i : there)
 			w.deleteObject(i);
-		put(w, 0x62, 1, px + 1, py, 0);
 		int door = put(w, 297, 1, px + 1, py, 0);
+		put(w, 119, 0, px + 1, py, 0);
 		g.log.clear();
 		useEast(w, g, px, py);
 		CHECK(logText(g).find("Not now!") != std::string::npos);

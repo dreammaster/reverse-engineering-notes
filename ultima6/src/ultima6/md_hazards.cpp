@@ -129,7 +129,8 @@ void Game::mdHazard(int actor) {
 		return;
 	std::vector<int> here;
 	_world.objectsAt(me.x, me.y, me.z, here);
-	for (int h : here) {
+	for (size_t n = here.size(); n-- > 0;) { // (from the first of the original's chain, the last of objectsAt)
+		int h = here[n];
 		const World::Obj &o = _world.objects[h];
 		if (h == k || o.deleted)
 			continue;

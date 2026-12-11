@@ -117,7 +117,7 @@ void Game::useObject(int idx) {
 		std::vector<int> there;
 		_world.objectsAt(o.x, o.y, o.z, there);
 		if (!there.empty()) {
-			const World::Obj &top = _world.objects[there.front()]; // sub_19C1A: the first object of the square in the chain (the order they are listed in)
+			const World::Obj &top = _world.objects[there.back()]; // sub_19C1A: the first object of the square in the chain, the top one (the last of objectsAt)
 			bool notNow;
 			if (type == 0x14E) {
 				notNow = top.type != 0x14E;
