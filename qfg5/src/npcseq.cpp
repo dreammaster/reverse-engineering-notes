@@ -43,7 +43,7 @@ bool Game::seqStart(int h, int state, int block) {
 		return false;
 	GameActor &a = _actors[h - 1];
 	SeqPlayer &p = a.seq;
-	if (!p.states || state < 0 || state >= 25 || !p.states[state].blocks)
+	if (!p.states || state < 0 || state >= 26 || !p.states[state].blocks)
 		return false;
 	if (block < 0 || block >= p.states[state].numBlocks)
 		block = p.states[state].numBlocks - 1;
@@ -177,6 +177,10 @@ void Game::stepSeq(uint32_t dt) {
 			if (p.frame < 0) {
 				p.frame = 0;
 				p.speed = 0;
+			}
+			if (p.speed == 0 && a.seqWaiting) {
+				a.seqWaiting->time = ST_DONE;
+				a.seqWaiting = nullptr;
 			}
 		}
 	}

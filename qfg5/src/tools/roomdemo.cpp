@@ -112,6 +112,29 @@ int main(int argc, char **argv) {
 		}
 	}
 	{
+		// musician reactions through script step PostCmd1B (state 25: block 4 ALARM, 6 THANKS, 3 start playing again)
+		game.soundHook = [&game](uint32_t id, const double *) {
+			printf("sound %u at %u ms\n", id, game.now());
+		};
+		Script &sc = game.newScript();
+		sc.addAtom(0, 0, 0, 0x26, 25, 4);
+		sc.addAtom(0xC0000000, 0, 0, 0x26, 25, 6);
+		sc.addAtom(0xC0000000, 0, 0, 0x26, 25, 3);
+		uint32_t t0 = game.now();
+		for (uint32_t t = 0; t < 12000; t += 16) {
+			game.update(16);
+			const GameActor &m = game.actors()[2];
+			static uint32_t lastAnim = 0;
+			static int lastSpeed = 99;
+			if (m.anim != lastAnim || m.seq.speed != lastSpeed) {
+				lastAnim = m.anim;
+				lastSpeed = m.seq.speed;
+				printf("musician t=%5u: anim %u frame %d speed %d\n", game.now() - t0, m.anim, m.seq.frame, m.seq.speed);
+			}
+		}
+		game.soundHook = nullptr;
+	}
+	{
 		NavPoint ep;
 		const int slots[4] = {4, 3, 0x16, 1};
 		for (int i = 0; i < 4; i++)

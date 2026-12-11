@@ -49,6 +49,25 @@ uint32_t Game::jitter(uint32_t spec) {
 	return (rnd(256) & 1) ? base - r : base + r;
 }
 
+bool Game::postSeq(uint32_t objId, int state, int block, ScriptAtom *finish) {
+	for (size_t i = 0; i < _actors.size(); i++) {
+		GameActor &a = _actors[i];
+		if (a.objId != objId || !a.present)
+			continue;
+		if (a.seqWaiting) {   // a new command replaces the running one
+			a.seqWaiting->time = ST_DONE;
+			a.seqWaiting = nullptr;
+		}
+		if (!seqStart((int)i + 1, state, block))
+			return false;
+		if (a.seq.speed == 0)
+			return false;
+		a.seqWaiting = finish;
+		return true;
+	}
+	return false;
+}
+
 void Game::setActorClass(int h, int cls) {
 	if (h >= 1 && h <= (int)_actors.size() && _actors[h - 1].objId)
 		_actors[h - 1].seq.states = npcSeqStates(cls);
@@ -398,6 +417,8 @@ int Game::execute(ScriptAtom &a) {
 	switch (a.type) {
 	case STEP_SAY:
 		return say(a) ? ST_PENDING : ST_DONE;      /* the engine also reports a missing line */
+	case 0x00:   /* PostCmd1B: p48 = target object, p50 = controller state, p58 = block (-1 = current) */
+		return postSeq(a.p48, (int)a.p50, (int)a.p58, &a) ? ST_PENDING : ST_DONE;
 	case 0x03:   /* PostCmd107_EntryPoint (hypothesis: place the target at entry point p58) */
 	case 0x06:   /* PostCmd102_EntryPoint */
 		placeAtEntry(a.p48, (int)a.p58);
