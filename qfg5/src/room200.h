@@ -12,9 +12,12 @@ class Room200Market {
 public:
 	Room200Market() : _closed(false), _created(false) {
 		_gfx[0] = _gfx[1] = _gfx[2] = 0;
+		_npc[0] = _npc[1] = _npc[2] = _npc[3] = 0;
 	}
 	void init(Game &game);     /* creates the graphics and applies the initial state */
 	void update(Game &game);   /* call every frame: switches the state when the time of day crosses an opening hour */
+	/* The room's market NPCs: present only inside opening hours (the originals also test one global flag bit each; those bits are not mapped yet, so `dismiss` stands in for them). */
+	void dismiss(Game &game, int index);
 	bool closed() const {
 		return _closed;
 	}
@@ -23,6 +26,7 @@ private:
 	void apply(Game &game, bool closed);
 	bool _closed, _created;
 	int _gfx[3];
+	int _npc[4];   /* actor handles for objects 0x24-0x27 */
 };
 
 #endif

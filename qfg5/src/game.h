@@ -49,6 +49,16 @@ struct GameGraphic {
 	GameGraphic() : id(0), attached(false), shown(false), startMs(0), sub(0), animate(true) {}
 };
 
+/* A 3-D character placed in the room by NewCharacterD4(objId, ..., entrySlot, handler): the model number is the object id and its animations are id*100 + n (docs/formats.md). */
+struct GameActor {
+	uint32_t objId;
+	int entrySlot;        /* nav entry point that gives the position and facing */
+	bool present;         /* spawned and visible */
+	uint32_t anim;        /* current animation id (objId * 100 + n) */
+	uint32_t animStartMs; /* clock value when `anim` started */
+	GameActor() : objId(0), entrySlot(0), present(false), anim(0), animStartMs(0) {}
+};
+
 class Game : public ScriptHost {
 public:
 	Game();
@@ -58,6 +68,9 @@ public:
 		_trees[id] = t;
 	}
 	Nav &nav() {
+		return _nav;
+	}
+	const Nav &nav() const {
 		return _nav;
 	}
 
@@ -74,6 +87,15 @@ public:
 	void deleteGraphic(int handle);                 /* destructor: detaches and forgets it */
 	const std::vector<GameGraphic> &graphics() const {
 		return _graphics;
+	}
+
+	/* Actors (characters spawned by the room). Handles are stable indexes (>= 1). */
+	int spawnActor(uint32_t objId, int entrySlot);
+	void setActorPresent(int handle, bool present);
+	void playActorAnim(int handle, uint32_t animId);   /* restarts the animation */
+	void deleteActor(int handle);
+	const std::vector<GameActor> &actors() const {
+		return _actors;
 	}
 
 	Script &newScript();                                              /* QGGame::NewScript + Start */
@@ -136,6 +158,7 @@ private:
 	std::map<uint32_t, WorldObject> _objects;
 	std::vector<std::unique_ptr<Script> > _scripts;
 	std::vector<DialogLine> _dialog;
+	std::vector<GameActor> _actors;       /* index = handle - 1; deleted ones have objId 0 */
 	std::vector<GameGraphic> _graphics;   /* index = handle - 1; deleted ones have id 0 */
 	std::vector<std::string> _unhandled;
 	std::map<uint32_t, uint32_t> _vars;

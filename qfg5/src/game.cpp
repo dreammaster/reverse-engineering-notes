@@ -11,6 +11,33 @@ void Game::setNav(const uint8_t *rgd, size_t size) {
 	_nav.load(rgd, size);
 }
 
+int Game::spawnActor(uint32_t objId, int entrySlot) {
+	GameActor a;
+	a.objId = objId;
+	a.entrySlot = entrySlot;
+	a.anim = objId * 100;
+	a.animStartMs = _clock;
+	_actors.push_back(a);
+	return (int)_actors.size();
+}
+
+void Game::setActorPresent(int h, bool present) {
+	if (h >= 1 && h <= (int)_actors.size() && _actors[h - 1].objId)
+		_actors[h - 1].present = present;
+}
+
+void Game::playActorAnim(int h, uint32_t animId) {
+	if (h < 1 || h > (int)_actors.size() || !_actors[h - 1].objId)
+		return;
+	_actors[h - 1].anim = animId;
+	_actors[h - 1].animStartMs = _clock;
+}
+
+void Game::deleteActor(int h) {
+	if (h >= 1 && h <= (int)_actors.size())
+		_actors[h - 1] = GameActor();
+}
+
 int Game::newGraphic(uint32_t id) {
 	GameGraphic g;
 	g.id = id;

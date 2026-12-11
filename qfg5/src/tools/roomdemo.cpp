@@ -57,13 +57,20 @@ int main(int argc, char **argv) {
 
 	Renderer rd(640, 416);
 	rd.setRoom(&ni, &ip, &zzz);
-	double heading = atof(argv[5]) * M_PI / 180;
+	double heading = atof(argv[5]) * M_PI / 180;   // view direction for the frames
 	rd.setHeading(heading);
 	double dist = 22;
 	double hero[3] = {ni.camera[0] + dist * cos(heading), ni.camera[1] + dist * sin(heading), 0};
 
 	/* Room200 market stall driven by the game clock: renders at 12:00, 19:00 (closed) and again at 06:00 + 45 min (opens at 06:30) */
 	Game game;
+	{
+		size_t rsz;
+		uint8_t *rg = load(cd, 6, pano / 10, rsz);
+		if (rg)
+			game.setNav(rg, rsz);
+	}
+	ActorCache actors(&hd);
 	GraphicCache cache(&cd);
 	Room200Market market;
 	game.setTimeOfDay(12 * 3600);
@@ -79,7 +86,9 @@ int main(int argc, char **argv) {
 		market.update(game);
 		syncOverlays(game, cache, rd);
 		rd.beginFrame();
-		rd.drawModel(model, anim, 0, hero, heading + M_PI);
+		drawActors(game, actors, rd);
+		if (step < 0)
+			rd.drawModel(model, anim, 0, hero, heading + M_PI);
 		char name[512];
 		snprintf(name, sizeof(name), "%s_%s.png", argv[4], names[step]);
 		writePng(name, rd.width(), rd.height(), rd.rgba());

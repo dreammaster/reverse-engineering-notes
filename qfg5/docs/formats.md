@@ -456,3 +456,8 @@ animation-set loader not yet found (candidates: the code after `sub_4225F0` sett
 Rendering them at the spawn entry points of Room200 (`npcdemo HDNW.SPK CDN.SPK 2000 out`; entry points 4, 3, 0x16, 1 with the entry orientation as yaw): object 0x24 = a robed vendor standing behind the stall counter, 0x26 = the musician sitting on the bench with his instrument; 0x25 is the juggler, 0x27 the animal (claws / drink / wag = a dog).
 So `NewCharacterD4(0x24..0x27, ..., slot, handler)` needs no model table; the model and animation block follow from the object id. (The 8-entry table at 0x55D070 is only for the player-character variants and monsters.)
 `animlist HDNW.SPK [parts]` lists every animation with its name, part count and frame count.
+
+### Actors wired in (`Game::spawnActor/setActorPresent/playActorAnim/deleteActor`, `ActorCache`, `drawActors`)
+`Room200Market::init` spawns the four market NPCs (objects 0x24-0x27 at entry slots 4, 3, 0x16, 1) and `apply` makes them present only inside opening hours (06:30-18:00), together with the open/closed stall graphics and regions.
+`drawActors(game, ActorCache, renderer)` draws every present actor: model = object id, animation `objId*100` (first of its block; looping on the game clock), position and yaw from the nav entry point. `roomdemo` shows noon (vendor behind the open stall) vs 19:00 (curtains drawn, vendor gone).
+Not done: the four global flag bits that dismiss each NPC permanently (`Room200Market::dismiss` stands in), per-NPC behaviour (the room callbacks 0x10005700 etc. handle dialogue events), choosing idle animations other than the first of each block, moving NPCs.
