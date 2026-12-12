@@ -78592,7 +78592,7 @@ sub_432F20      endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; QGMenuDlg: +0x0C mode, +0x38 entry list (nodes 0x28 bytes: +0x10..+0x1C four ints), +0x44 owner object, +0x8C owner context (room ctx +0x130)
+; QGMenuDlg = the item list / trade dialog (shop windows and inventory-style lists): +0x0C mode word, +0x38 entry list (nodes 0x28 bytes: +0x10..+0x1C four ints), +0x44 owner object, +0x8C owner context (room ctx +0x130)
 
 QGMenuDlg_ctor  proc near               ; CODE XREF: QGGame_NewMenuDlg+3F↓p
 
@@ -79177,7 +79177,7 @@ loc_433476:                             ; CODE XREF: sub_433450+22↑j
                 push    ecx
                 push    edi
                 mov     ecx, eax
-                call    sub_434F70
+                call    QGMenuDlg_HandleInput
                 mov     esi, eax
                 jmp     short loc_4334BC
 ; ---------------------------------------------------------------------------
@@ -80054,8 +80054,9 @@ sub_433C10      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (?) item description pane: looks the item up in g_itemTable (price/power words, name text from the item tree 101), builds the text and the QGElement widgets
 
-sub_433CE0      proc near               ; CODE XREF: sub_434F70+1122↓p
+QGMenuDlg_ShowItemInfo proc near        ; CODE XREF: QGMenuDlg_HandleInput+1122↓p
 
 var_60          = dword ptr -60h
 var_5C          = dword ptr -5Ch
@@ -80117,8 +80118,8 @@ arg_0           = dword ptr  4
                 jz      short loc_433D64
                 mov     edi, 8
 
-loc_433D64:                             ; CODE XREF: sub_433CE0+6C↑j
-                                        ; sub_433CE0+7D↑j
+loc_433D64:                             ; CODE XREF: QGMenuDlg_ShowItemInfo+6C↑j
+                                        ; QGMenuDlg_ShowItemInfo+7D↑j
                 mov     ecx, g_inventory
                 push    1
                 push    5
@@ -80140,7 +80141,7 @@ loc_433D64:                             ; CODE XREF: sub_433CE0+6C↑j
                 call    operator_delete ; Frees ptr-0x20 via Heap_Free
                 add     esp, 4
 
-loc_433D9C:                             ; CODE XREF: sub_433CE0+B1↑j
+loc_433D9C:                             ; CODE XREF: QGMenuDlg_ShowItemInfo+B1↑j
                 push    edi
                 call    sub_4CD1E0
                 add     esp, 4
@@ -80259,15 +80260,15 @@ loc_433D9C:                             ; CODE XREF: sub_433CE0+B1↑j
                 jmp     short loc_433F2E
 ; ---------------------------------------------------------------------------
 
-loc_433F2C:                             ; CODE XREF: sub_433CE0+21B↑j
+loc_433F2C:                             ; CODE XREF: QGMenuDlg_ShowItemInfo+21B↑j
                 xor     eax, eax
 
-loc_433F2E:                             ; CODE XREF: sub_433CE0+24A↑j
+loc_433F2E:                             ; CODE XREF: QGMenuDlg_ShowItemInfo+24A↑j
                 test    bl, 1
                 jz      short loc_433F36
                 and     ebx, 0FFFFFFFEh
 
-loc_433F36:                             ; CODE XREF: sub_433CE0+251↑j
+loc_433F36:                             ; CODE XREF: QGMenuDlg_ShowItemInfo+251↑j
                 mov     edx, [esi]
                 push    eax
                 mov     ecx, esi
@@ -80305,20 +80306,20 @@ loc_433F36:                             ; CODE XREF: sub_433CE0+251↑j
                 jmp     short loc_433FD2
 ; ---------------------------------------------------------------------------
 
-loc_433FD0:                             ; CODE XREF: sub_433CE0+284↑j
+loc_433FD0:                             ; CODE XREF: QGMenuDlg_ShowItemInfo+284↑j
                 xor     eax, eax
 
-loc_433FD2:                             ; CODE XREF: sub_433CE0+2EE↑j
+loc_433FD2:                             ; CODE XREF: QGMenuDlg_ShowItemInfo+2EE↑j
                 test    bl, 4
                 jz      short loc_433FDA
                 and     ebx, 0FFFFFFFBh
 
-loc_433FDA:                             ; CODE XREF: sub_433CE0+2F5↑j
+loc_433FDA:                             ; CODE XREF: QGMenuDlg_ShowItemInfo+2F5↑j
                 test    bl, 2
                 jz      short loc_433FE2
                 and     ebx, 0FFFFFFFDh
 
-loc_433FE2:                             ; CODE XREF: sub_433CE0+2FD↑j
+loc_433FE2:                             ; CODE XREF: QGMenuDlg_ShowItemInfo+2FD↑j
                 or      ebp, 0FFFFFFFFh
                 push    eax
                 mov     ecx, esi
@@ -80363,7 +80364,7 @@ loc_433FE2:                             ; CODE XREF: sub_433CE0+2FD↑j
                 jmp     short loc_4340DE
 ; ---------------------------------------------------------------------------
 
-loc_43409C:                             ; CODE XREF: sub_433CE0+32A↑j
+loc_43409C:                             ; CODE XREF: QGMenuDlg_ShowItemInfo+32A↑j
                 xor     eax, eax
                 mov     ecx, esi
                 push    eax
@@ -80373,7 +80374,7 @@ loc_43409C:                             ; CODE XREF: sub_433CE0+32A↑j
                 jmp     short loc_4340DE
 ; ---------------------------------------------------------------------------
 
-loc_4340AC:                             ; CODE XREF: sub_433CE0+1F7↑j
+loc_4340AC:                             ; CODE XREF: QGMenuDlg_ShowItemInfo+1F7↑j
                 mov     edx, [esi+58h]
                 push    edx
                 call    sub_452A80
@@ -80387,7 +80388,7 @@ loc_4340AC:                             ; CODE XREF: sub_433CE0+1F7↑j
                 sub     edx, eax
                 lea     ecx, [eax-1]
 
-loc_4340CF:                             ; CODE XREF: sub_433CE0+3F9↓j
+loc_4340CF:                             ; CODE XREF: QGMenuDlg_ShowItemInfo+3F9↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edx+ecx]
@@ -80396,8 +80397,8 @@ loc_4340CF:                             ; CODE XREF: sub_433CE0+3F9↓j
                 jnz     short loc_4340CF
                 or      ebp, 0FFFFFFFFh
 
-loc_4340DE:                             ; CODE XREF: sub_433CE0+3BA↑j
-                                        ; sub_433CE0+3CA↑j
+loc_4340DE:                             ; CODE XREF: QGMenuDlg_ShowItemInfo+3BA↑j
+                                        ; QGMenuDlg_ShowItemInfo+3CA↑j
                 mov     edx, [esi]
                 mov     ecx, esi
                 call    dword ptr [edx+14h]
@@ -80420,7 +80421,7 @@ loc_4340DE:                             ; CODE XREF: sub_433CE0+3BA↑j
                 push    ebx
                 call    dword ptr [edx+48h]
 
-loc_43411A:                             ; CODE XREF: sub_433CE0+41B↑j
+loc_43411A:                             ; CODE XREF: QGMenuDlg_ShowItemInfo+41B↑j
                 push    28h ; '('
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -80435,10 +80436,10 @@ loc_43411A:                             ; CODE XREF: sub_433CE0+41B↑j
                 jmp     short loc_434141
 ; ---------------------------------------------------------------------------
 
-loc_43413F:                             ; CODE XREF: sub_433CE0+452↑j
+loc_43413F:                             ; CODE XREF: QGMenuDlg_ShowItemInfo+452↑j
                 xor     eax, eax
 
-loc_434141:                             ; CODE XREF: sub_433CE0+45D↑j
+loc_434141:                             ; CODE XREF: QGMenuDlg_ShowItemInfo+45D↑j
                 mov     edx, [eax]
                 mov     ecx, eax
                 mov     [esp+70h+var_4], ebp
@@ -80456,7 +80457,7 @@ loc_434141:                             ; CODE XREF: sub_433CE0+45D↑j
                 jmp     short loc_4341A0
 ; ---------------------------------------------------------------------------
 
-loc_434168:                             ; CODE XREF: sub_433CE0+47E↑j
+loc_434168:                             ; CODE XREF: QGMenuDlg_ShowItemInfo+47E↑j
                 mov     eax, [ecx]
                 push    ebp
                 call    dword ptr [eax+40h]
@@ -80475,7 +80476,7 @@ loc_434168:                             ; CODE XREF: sub_433CE0+47E↑j
                 jmp     short loc_4341A3
 ; ---------------------------------------------------------------------------
 
-loc_43418E:                             ; CODE XREF: sub_433CE0+413↑j
+loc_43418E:                             ; CODE XREF: QGMenuDlg_ShowItemInfo+413↑j
                 cmp     ecx, ebx
                 jz      short loc_4341A3
                 mov     edx, [ecx]
@@ -80485,11 +80486,11 @@ loc_43418E:                             ; CODE XREF: sub_433CE0+413↑j
                 push    ebx
                 call    dword ptr [edx+48h]
 
-loc_4341A0:                             ; CODE XREF: sub_433CE0+486↑j
+loc_4341A0:                             ; CODE XREF: QGMenuDlg_ShowItemInfo+486↑j
                 mov     [esi+68h], ebx
 
-loc_4341A3:                             ; CODE XREF: sub_433CE0+4AC↑j
-                                        ; sub_433CE0+4B0↑j
+loc_4341A3:                             ; CODE XREF: QGMenuDlg_ShowItemInfo+4AC↑j
+                                        ; QGMenuDlg_ShowItemInfo+4B0↑j
                 mov     ecx, g_soundMgr
                 push    1F4h
                 push    3FD33333h
@@ -80498,7 +80499,7 @@ loc_4341A3:                             ; CODE XREF: sub_433CE0+4AC↑j
                 push    1
                 call    dword ptr [eax+8]
 
-loc_4341BF:                             ; CODE XREF: sub_433CE0+426↑j
+loc_4341BF:                             ; CODE XREF: QGMenuDlg_ShowItemInfo+426↑j
                 mov     ecx, [esp+70h+var_C]
                 pop     edi
                 pop     esi
@@ -80508,7 +80509,7 @@ loc_4341BF:                             ; CODE XREF: sub_433CE0+426↑j
                 add     esp, 60h
                 retn    4
 ; } // starts at 433CE0
-sub_433CE0      endp
+QGMenuDlg_ShowItemInfo endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -81880,8 +81881,9 @@ sub_434DA0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (?) the dialog's 1375-line input / drawing routine (not decoded)
 
-sub_434F70      proc near               ; CODE XREF: sub_433450+61↑p
+QGMenuDlg_HandleInput proc near         ; CODE XREF: sub_433450+61↑p
 
 var_58          = dword ptr -58h
 var_54          = dword ptr -54h
@@ -81943,7 +81945,7 @@ arg_4           = dword ptr  8
                 jnz     short loc_434FEA
                 mov     ecx, 1
 
-loc_434FEA:                             ; CODE XREF: sub_434F70+73↑j
+loc_434FEA:                             ; CODE XREF: QGMenuDlg_HandleInput+73↑j
                 mov     [esi+98h], ecx
                 mov     ecx, [esi+84h]
                 cmp     [ecx+0Ch], ebx
@@ -81962,8 +81964,8 @@ loc_434FEA:                             ; CODE XREF: sub_434F70+73↑j
                 add     eax, [ecx+560h]
                 mov     [esi+90h], eax
 
-loc_435039:                             ; CODE XREF: sub_434F70+89↑j
-                                        ; sub_434F70+AD↑j
+loc_435039:                             ; CODE XREF: QGMenuDlg_HandleInput+89↑j
+                                        ; QGMenuDlg_HandleInput+AD↑j
                 mov     dword ptr [esi+0DCh], 0
                 mov     eax, g_game
                 mov     edx, g_talkMgr
@@ -82019,21 +82021,21 @@ loc_435039:                             ; CODE XREF: sub_434F70+89↑j
                 jmp     short loc_43511D
 ; ---------------------------------------------------------------------------
 
-loc_43511B:                             ; CODE XREF: sub_434F70+12E↑j
+loc_43511B:                             ; CODE XREF: QGMenuDlg_HandleInput+12E↑j
                 xor     eax, eax
 
-loc_43511D:                             ; CODE XREF: sub_434F70+1A9↑j
+loc_43511D:                             ; CODE XREF: QGMenuDlg_HandleInput+1A9↑j
                 test    bl, 2
                 jz      short loc_435125
                 and     ebx, 0FFFFFFFDh
 
-loc_435125:                             ; CODE XREF: sub_434F70+1B0↑j
+loc_435125:                             ; CODE XREF: QGMenuDlg_HandleInput+1B0↑j
                 test    bl, 1
                 mov     [esp+68h+var_4], 1
                 jz      short loc_435135
                 and     ebx, 0FFFFFFFEh
 
-loc_435135:                             ; CODE XREF: sub_434F70+1C0↑j
+loc_435135:                             ; CODE XREF: QGMenuDlg_HandleInput+1C0↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -82059,16 +82061,16 @@ loc_435135:                             ; CODE XREF: sub_434F70+1C0↑j
                 jmp     short loc_435188
 ; ---------------------------------------------------------------------------
 
-loc_435186:                             ; CODE XREF: sub_434F70+1ED↑j
+loc_435186:                             ; CODE XREF: QGMenuDlg_HandleInput+1ED↑j
                 xor     eax, eax
 
-loc_435188:                             ; CODE XREF: sub_434F70+214↑j
+loc_435188:                             ; CODE XREF: QGMenuDlg_HandleInput+214↑j
                 test    bl, 4
                 mov     [esp+68h+var_4], 4
                 jz      short loc_435198
                 and     ebx, 0FFFFFFFBh
 
-loc_435198:                             ; CODE XREF: sub_434F70+223↑j
+loc_435198:                             ; CODE XREF: QGMenuDlg_HandleInput+223↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -82125,21 +82127,21 @@ loc_435198:                             ; CODE XREF: sub_434F70+223↑j
                 jmp     short loc_435268
 ; ---------------------------------------------------------------------------
 
-loc_435266:                             ; CODE XREF: sub_434F70+277↑j
+loc_435266:                             ; CODE XREF: QGMenuDlg_HandleInput+277↑j
                 xor     eax, eax
 
-loc_435268:                             ; CODE XREF: sub_434F70+2F4↑j
+loc_435268:                             ; CODE XREF: QGMenuDlg_HandleInput+2F4↑j
                 test    bl, 10h
                 jz      short loc_435270
                 and     ebx, 0FFFFFFEFh
 
-loc_435270:                             ; CODE XREF: sub_434F70+2FB↑j
+loc_435270:                             ; CODE XREF: QGMenuDlg_HandleInput+2FB↑j
                 test    bl, 8
                 mov     [esp+68h+var_4], 6
                 jz      short loc_435280
                 and     ebx, 0FFFFFFF7h
 
-loc_435280:                             ; CODE XREF: sub_434F70+30B↑j
+loc_435280:                             ; CODE XREF: QGMenuDlg_HandleInput+30B↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -82165,16 +82167,16 @@ loc_435280:                             ; CODE XREF: sub_434F70+30B↑j
                 jmp     short loc_4352D5
 ; ---------------------------------------------------------------------------
 
-loc_4352D3:                             ; CODE XREF: sub_434F70+336↑j
+loc_4352D3:                             ; CODE XREF: QGMenuDlg_HandleInput+336↑j
                 xor     eax, eax
 
-loc_4352D5:                             ; CODE XREF: sub_434F70+361↑j
+loc_4352D5:                             ; CODE XREF: QGMenuDlg_HandleInput+361↑j
                 test    bl, 20h
                 mov     [esp+68h+var_4], 9
                 jz      short loc_4352E5
                 and     ebx, 0FFFFFFDFh
 
-loc_4352E5:                             ; CODE XREF: sub_434F70+370↑j
+loc_4352E5:                             ; CODE XREF: QGMenuDlg_HandleInput+370↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -82214,21 +82216,21 @@ loc_4352E5:                             ; CODE XREF: sub_434F70+370↑j
                 jmp     short loc_43538A
 ; ---------------------------------------------------------------------------
 
-loc_435388:                             ; CODE XREF: sub_434F70+39B↑j
+loc_435388:                             ; CODE XREF: QGMenuDlg_HandleInput+39B↑j
                 xor     eax, eax
 
-loc_43538A:                             ; CODE XREF: sub_434F70+416↑j
+loc_43538A:                             ; CODE XREF: QGMenuDlg_HandleInput+416↑j
                 test    bl, 80h
                 jz      short loc_435392
                 and     bl, 7Fh
 
-loc_435392:                             ; CODE XREF: sub_434F70+41D↑j
+loc_435392:                             ; CODE XREF: QGMenuDlg_HandleInput+41D↑j
                 test    bl, 40h
                 mov     [esp+68h+var_4], 0Bh
                 jz      short loc_4353A2
                 and     ebx, 0FFFFFFBFh
 
-loc_4353A2:                             ; CODE XREF: sub_434F70+42D↑j
+loc_4353A2:                             ; CODE XREF: QGMenuDlg_HandleInput+42D↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -82254,16 +82256,16 @@ loc_4353A2:                             ; CODE XREF: sub_434F70+42D↑j
                 jmp     short loc_4353FA
 ; ---------------------------------------------------------------------------
 
-loc_4353F8:                             ; CODE XREF: sub_434F70+45B↑j
+loc_4353F8:                             ; CODE XREF: QGMenuDlg_HandleInput+45B↑j
                 xor     eax, eax
 
-loc_4353FA:                             ; CODE XREF: sub_434F70+486↑j
+loc_4353FA:                             ; CODE XREF: QGMenuDlg_HandleInput+486↑j
                 test    bh, 1
                 mov     [esp+68h+var_4], 0Eh
                 jz      short loc_43540A
                 and     bh, 0FEh
 
-loc_43540A:                             ; CODE XREF: sub_434F70+495↑j
+loc_43540A:                             ; CODE XREF: QGMenuDlg_HandleInput+495↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -82305,21 +82307,21 @@ loc_43540A:                             ; CODE XREF: sub_434F70+495↑j
                 jmp     short loc_4354C0
 ; ---------------------------------------------------------------------------
 
-loc_4354BE:                             ; CODE XREF: sub_434F70+4C6↑j
+loc_4354BE:                             ; CODE XREF: QGMenuDlg_HandleInput+4C6↑j
                 xor     eax, eax
 
-loc_4354C0:                             ; CODE XREF: sub_434F70+54C↑j
+loc_4354C0:                             ; CODE XREF: QGMenuDlg_HandleInput+54C↑j
                 test    bh, 4
                 jz      short loc_4354C8
                 and     bh, 0FBh
 
-loc_4354C8:                             ; CODE XREF: sub_434F70+553↑j
+loc_4354C8:                             ; CODE XREF: QGMenuDlg_HandleInput+553↑j
                 test    bh, 2
                 mov     [esp+68h+var_4], 10h
                 jz      short loc_4354D8
                 and     bh, 0FDh
 
-loc_4354D8:                             ; CODE XREF: sub_434F70+563↑j
+loc_4354D8:                             ; CODE XREF: QGMenuDlg_HandleInput+563↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -82366,22 +82368,22 @@ loc_4354D8:                             ; CODE XREF: sub_434F70+563↑j
                 jmp     short loc_43558B
 ; ---------------------------------------------------------------------------
 
-loc_435587:                             ; CODE XREF: sub_434F70+599↑j
+loc_435587:                             ; CODE XREF: QGMenuDlg_HandleInput+599↑j
                 xor     ebp, ebp
                 xor     eax, eax
 
-loc_43558B:                             ; CODE XREF: sub_434F70+615↑j
+loc_43558B:                             ; CODE XREF: QGMenuDlg_HandleInput+615↑j
                 test    bh, 10h
                 jz      short loc_435593
                 and     bh, 0EFh
 
-loc_435593:                             ; CODE XREF: sub_434F70+61E↑j
+loc_435593:                             ; CODE XREF: QGMenuDlg_HandleInput+61E↑j
                 test    bh, 8
                 mov     [esp+68h+var_4], 13h
                 jz      short loc_4355A3
                 and     bh, 0F7h
 
-loc_4355A3:                             ; CODE XREF: sub_434F70+62E↑j
+loc_4355A3:                             ; CODE XREF: QGMenuDlg_HandleInput+62E↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -82441,21 +82443,21 @@ loc_4355A3:                             ; CODE XREF: sub_434F70+62E↑j
                 jmp     short loc_435682
 ; ---------------------------------------------------------------------------
 
-loc_435680:                             ; CODE XREF: sub_434F70+691↑j
+loc_435680:                             ; CODE XREF: QGMenuDlg_HandleInput+691↑j
                 xor     eax, eax
 
-loc_435682:                             ; CODE XREF: sub_434F70+70E↑j
+loc_435682:                             ; CODE XREF: QGMenuDlg_HandleInput+70E↑j
                 test    bh, 40h
                 jz      short loc_43568A
                 and     bh, 0BFh
 
-loc_43568A:                             ; CODE XREF: sub_434F70+715↑j
+loc_43568A:                             ; CODE XREF: QGMenuDlg_HandleInput+715↑j
                 test    bh, 20h
                 mov     [esp+68h+var_4], 16h
                 jz      short loc_43569A
                 and     bh, 0DFh
 
-loc_43569A:                             ; CODE XREF: sub_434F70+725↑j
+loc_43569A:                             ; CODE XREF: QGMenuDlg_HandleInput+725↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -82481,16 +82483,16 @@ loc_43569A:                             ; CODE XREF: sub_434F70+725↑j
                 jmp     short loc_4356EF
 ; ---------------------------------------------------------------------------
 
-loc_4356ED:                             ; CODE XREF: sub_434F70+750↑j
+loc_4356ED:                             ; CODE XREF: QGMenuDlg_HandleInput+750↑j
                 xor     eax, eax
 
-loc_4356EF:                             ; CODE XREF: sub_434F70+77B↑j
+loc_4356EF:                             ; CODE XREF: QGMenuDlg_HandleInput+77B↑j
                 test    bh, 80h
                 mov     [esp+68h+var_4], 19h
                 jz      short loc_4356FF
                 and     bh, 7Fh
 
-loc_4356FF:                             ; CODE XREF: sub_434F70+78A↑j
+loc_4356FF:                             ; CODE XREF: QGMenuDlg_HandleInput+78A↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -82529,21 +82531,21 @@ loc_4356FF:                             ; CODE XREF: sub_434F70+78A↑j
                 jmp     short loc_4357A2
 ; ---------------------------------------------------------------------------
 
-loc_4357A0:                             ; CODE XREF: sub_434F70+7B5↑j
+loc_4357A0:                             ; CODE XREF: QGMenuDlg_HandleInput+7B5↑j
                 xor     eax, eax
 
-loc_4357A2:                             ; CODE XREF: sub_434F70+82E↑j
+loc_4357A2:                             ; CODE XREF: QGMenuDlg_HandleInput+82E↑j
                 test    ebx, 20000h
                 jz      short loc_4357B0
                 and     ebx, 0FFFDFFFFh
 
-loc_4357B0:                             ; CODE XREF: sub_434F70+838↑j
+loc_4357B0:                             ; CODE XREF: QGMenuDlg_HandleInput+838↑j
                 test    ebx, 10000h
                 mov     [esp+68h+var_4], 1Bh
                 jz      short loc_4357C6
                 and     ebx, 0FFFEFFFFh
 
-loc_4357C6:                             ; CODE XREF: sub_434F70+84E↑j
+loc_4357C6:                             ; CODE XREF: QGMenuDlg_HandleInput+84E↑j
                 mov     [esi+0D4h], eax
                 mov     eax, [esi+90h]
                 lea     ecx, [esp+68h+var_3C]
@@ -82586,16 +82588,16 @@ loc_4357C6:                             ; CODE XREF: sub_434F70+84E↑j
                 jmp     short loc_43585D
 ; ---------------------------------------------------------------------------
 
-loc_43585B:                             ; CODE XREF: sub_434F70+8B2↑j
+loc_43585B:                             ; CODE XREF: QGMenuDlg_HandleInput+8B2↑j
                 xor     eax, eax
 
-loc_43585D:                             ; CODE XREF: sub_434F70+8E9↑j
+loc_43585D:                             ; CODE XREF: QGMenuDlg_HandleInput+8E9↑j
                 test    ebx, 40000h
                 mov     [esp+68h+var_4], 1Fh
                 jz      short loc_435873
                 and     ebx, 0FFFBFFFFh
 
-loc_435873:                             ; CODE XREF: sub_434F70+8FB↑j
+loc_435873:                             ; CODE XREF: QGMenuDlg_HandleInput+8FB↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -82625,16 +82627,16 @@ loc_435873:                             ; CODE XREF: sub_434F70+8FB↑j
                 jmp     short loc_4358DA
 ; ---------------------------------------------------------------------------
 
-loc_4358D8:                             ; CODE XREF: sub_434F70+92F↑j
+loc_4358D8:                             ; CODE XREF: QGMenuDlg_HandleInput+92F↑j
                 xor     eax, eax
 
-loc_4358DA:                             ; CODE XREF: sub_434F70+966↑j
+loc_4358DA:                             ; CODE XREF: QGMenuDlg_HandleInput+966↑j
                 test    ebx, 80000h
                 mov     [esp+68h+var_4], 21h ; '!'
                 jz      short loc_4358F0
                 and     ebx, 0FFF7FFFFh
 
-loc_4358F0:                             ; CODE XREF: sub_434F70+978↑j
+loc_4358F0:                             ; CODE XREF: QGMenuDlg_HandleInput+978↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -82660,16 +82662,16 @@ loc_4358F0:                             ; CODE XREF: sub_434F70+978↑j
                 jmp     short loc_43594B
 ; ---------------------------------------------------------------------------
 
-loc_435949:                             ; CODE XREF: sub_434F70+9A9↑j
+loc_435949:                             ; CODE XREF: QGMenuDlg_HandleInput+9A9↑j
                 xor     eax, eax
 
-loc_43594B:                             ; CODE XREF: sub_434F70+9D7↑j
+loc_43594B:                             ; CODE XREF: QGMenuDlg_HandleInput+9D7↑j
                 test    ebx, 100000h
                 mov     [esp+68h+var_4], 23h ; '#'
                 jz      short loc_435961
                 and     ebx, 0FFEFFFFFh
 
-loc_435961:                             ; CODE XREF: sub_434F70+9E9↑j
+loc_435961:                             ; CODE XREF: QGMenuDlg_HandleInput+9E9↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -82711,21 +82713,21 @@ loc_435961:                             ; CODE XREF: sub_434F70+9E9↑j
                 jmp     short loc_435A1A
 ; ---------------------------------------------------------------------------
 
-loc_435A18:                             ; CODE XREF: sub_434F70+A1D↑j
+loc_435A18:                             ; CODE XREF: QGMenuDlg_HandleInput+A1D↑j
                 xor     eax, eax
 
-loc_435A1A:                             ; CODE XREF: sub_434F70+AA6↑j
+loc_435A1A:                             ; CODE XREF: QGMenuDlg_HandleInput+AA6↑j
                 test    ebx, 400000h
                 jz      short loc_435A28
                 and     ebx, 0FFBFFFFFh
 
-loc_435A28:                             ; CODE XREF: sub_434F70+AB0↑j
+loc_435A28:                             ; CODE XREF: QGMenuDlg_HandleInput+AB0↑j
                 test    ebx, 200000h
                 mov     [esp+68h+var_4], 25h ; '%'
                 jz      short loc_435A3E
                 and     ebx, 0FFDFFFFFh
 
-loc_435A3E:                             ; CODE XREF: sub_434F70+AC6↑j
+loc_435A3E:                             ; CODE XREF: QGMenuDlg_HandleInput+AC6↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -82771,21 +82773,21 @@ loc_435A3E:                             ; CODE XREF: sub_434F70+AC6↑j
                 jmp     short loc_435AF0
 ; ---------------------------------------------------------------------------
 
-loc_435AEE:                             ; CODE XREF: sub_434F70+AFF↑j
+loc_435AEE:                             ; CODE XREF: QGMenuDlg_HandleInput+AFF↑j
                 xor     eax, eax
 
-loc_435AF0:                             ; CODE XREF: sub_434F70+B7C↑j
+loc_435AF0:                             ; CODE XREF: QGMenuDlg_HandleInput+B7C↑j
                 test    ebx, 1000000h
                 jz      short loc_435AFE
                 and     ebx, 0FEFFFFFFh
 
-loc_435AFE:                             ; CODE XREF: sub_434F70+B86↑j
+loc_435AFE:                             ; CODE XREF: QGMenuDlg_HandleInput+B86↑j
                 test    ebx, 800000h
                 mov     [esp+68h+var_4], 28h ; '('
                 jz      short loc_435B14
                 and     ebx, 0FF7FFFFFh
 
-loc_435B14:                             ; CODE XREF: sub_434F70+B9C↑j
+loc_435B14:                             ; CODE XREF: QGMenuDlg_HandleInput+B9C↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -82793,7 +82795,7 @@ loc_435B14:                             ; CODE XREF: sub_434F70+B9C↑j
                 call    sub_4674D0
                 xor     ebp, ebp
 
-loc_435B29:                             ; CODE XREF: sub_434F70+64C↑j
+loc_435B29:                             ; CODE XREF: QGMenuDlg_HandleInput+64C↑j
                 mov     eax, [esi+80h]
                 cmp     dword ptr [eax+10h], 18C7Ch
                 jge     loc_435FA6
@@ -82819,16 +82821,16 @@ loc_435B29:                             ; CODE XREF: sub_434F70+64C↑j
                 jmp     short loc_435B92
 ; ---------------------------------------------------------------------------
 
-loc_435B90:                             ; CODE XREF: sub_434F70+BEC↑j
+loc_435B90:                             ; CODE XREF: QGMenuDlg_HandleInput+BEC↑j
                 xor     eax, eax
 
-loc_435B92:                             ; CODE XREF: sub_434F70+C1E↑j
+loc_435B92:                             ; CODE XREF: QGMenuDlg_HandleInput+C1E↑j
                 test    ebx, 2000000h
                 mov     [esp+68h+var_4], 2Bh ; '+'
                 jz      short loc_435BA8
                 and     ebx, 0FDFFFFFFh
 
-loc_435BA8:                             ; CODE XREF: sub_434F70+C30↑j
+loc_435BA8:                             ; CODE XREF: QGMenuDlg_HandleInput+C30↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -82865,21 +82867,21 @@ loc_435BA8:                             ; CODE XREF: sub_434F70+C30↑j
                 jmp     short loc_435C4D
 ; ---------------------------------------------------------------------------
 
-loc_435C4B:                             ; CODE XREF: sub_434F70+C5E↑j
+loc_435C4B:                             ; CODE XREF: QGMenuDlg_HandleInput+C5E↑j
                 xor     eax, eax
 
-loc_435C4D:                             ; CODE XREF: sub_434F70+CD9↑j
+loc_435C4D:                             ; CODE XREF: QGMenuDlg_HandleInput+CD9↑j
                 test    ebx, 8000000h
                 jz      short loc_435C5B
                 and     ebx, 0F7FFFFFFh
 
-loc_435C5B:                             ; CODE XREF: sub_434F70+CE3↑j
+loc_435C5B:                             ; CODE XREF: QGMenuDlg_HandleInput+CE3↑j
                 test    ebx, 4000000h
                 mov     [esp+68h+var_4], 2Dh ; '-'
                 jz      short loc_435C71
                 and     ebx, 0FBFFFFFFh
 
-loc_435C71:                             ; CODE XREF: sub_434F70+CF9↑j
+loc_435C71:                             ; CODE XREF: QGMenuDlg_HandleInput+CF9↑j
                 mov     edx, [esi+98h]
                 mov     [esi+0D8h], eax
                 lea     eax, [esp+68h+var_3C]
@@ -82922,16 +82924,16 @@ loc_435C71:                             ; CODE XREF: sub_434F70+CF9↑j
                 jmp     short loc_435D08
 ; ---------------------------------------------------------------------------
 
-loc_435D06:                             ; CODE XREF: sub_434F70+D62↑j
+loc_435D06:                             ; CODE XREF: QGMenuDlg_HandleInput+D62↑j
                 xor     eax, eax
 
-loc_435D08:                             ; CODE XREF: sub_434F70+D94↑j
+loc_435D08:                             ; CODE XREF: QGMenuDlg_HandleInput+D94↑j
                 test    ebx, 10000000h
                 mov     [esp+68h+var_4], 31h ; '1'
                 jz      short loc_435D1E
                 and     ebx, 0EFFFFFFFh
 
-loc_435D1E:                             ; CODE XREF: sub_434F70+DA6↑j
+loc_435D1E:                             ; CODE XREF: QGMenuDlg_HandleInput+DA6↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -82960,16 +82962,16 @@ loc_435D1E:                             ; CODE XREF: sub_434F70+DA6↑j
                 jmp     short loc_435D80
 ; ---------------------------------------------------------------------------
 
-loc_435D7E:                             ; CODE XREF: sub_434F70+DDA↑j
+loc_435D7E:                             ; CODE XREF: QGMenuDlg_HandleInput+DDA↑j
                 xor     eax, eax
 
-loc_435D80:                             ; CODE XREF: sub_434F70+E0C↑j
+loc_435D80:                             ; CODE XREF: QGMenuDlg_HandleInput+E0C↑j
                 test    ebx, 20000000h
                 mov     [esp+68h+var_4], 33h ; '3'
                 jz      short loc_435D96
                 and     ebx, 0DFFFFFFFh
 
-loc_435D96:                             ; CODE XREF: sub_434F70+E1E↑j
+loc_435D96:                             ; CODE XREF: QGMenuDlg_HandleInput+E1E↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -83020,7 +83022,7 @@ loc_435D96:                             ; CODE XREF: sub_434F70+E1E↑j
                 jmp     loc_435FB8
 ; ---------------------------------------------------------------------------
 
-loc_435E67:                             ; CODE XREF: sub_434F70+E63↑j
+loc_435E67:                             ; CODE XREF: QGMenuDlg_HandleInput+E63↑j
                 xor     eax, eax
                 mov     ecx, esi
                 push    eax
@@ -83029,7 +83031,7 @@ loc_435E67:                             ; CODE XREF: sub_434F70+E63↑j
                 jmp     loc_435FB8
 ; ---------------------------------------------------------------------------
 
-loc_435E7A:                             ; CODE XREF: sub_434F70+E42↑j
+loc_435E7A:                             ; CODE XREF: QGMenuDlg_HandleInput+E42↑j
                 push    28h ; '('
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 mov     ecx, g_inventory
@@ -83099,22 +83101,22 @@ loc_435E7A:                             ; CODE XREF: sub_434F70+E42↑j
                 jmp     short loc_435F76
 ; ---------------------------------------------------------------------------
 
-loc_435F70:                             ; CODE XREF: sub_434F70+F95↑j
+loc_435F70:                             ; CODE XREF: QGMenuDlg_HandleInput+F95↑j
                 mov     ebx, [esp+68h+var_50]
                 xor     eax, eax
 
-loc_435F76:                             ; CODE XREF: sub_434F70+FFE↑j
+loc_435F76:                             ; CODE XREF: QGMenuDlg_HandleInput+FFE↑j
                 test    bl, 2
                 jz      short loc_435F7E
                 and     ebx, 0FFFFFFFDh
 
-loc_435F7E:                             ; CODE XREF: sub_434F70+1009↑j
+loc_435F7E:                             ; CODE XREF: QGMenuDlg_HandleInput+1009↑j
                 test    bl, 1
                 mov     [esp+68h+var_4], 38h ; '8'
                 jz      short loc_435F8E
                 and     ebx, 0FFFFFFFEh
 
-loc_435F8E:                             ; CODE XREF: sub_434F70+1019↑j
+loc_435F8E:                             ; CODE XREF: QGMenuDlg_HandleInput+1019↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -83125,17 +83127,17 @@ loc_435F8E:                             ; CODE XREF: sub_434F70+1019↑j
                 jmp     short loc_435FBC
 ; ---------------------------------------------------------------------------
 
-loc_435FA6:                             ; CODE XREF: sub_434F70+BC6↑j
-                                        ; sub_434F70+BD0↑j
+loc_435FA6:                             ; CODE XREF: QGMenuDlg_HandleInput+BC6↑j
+                                        ; QGMenuDlg_HandleInput+BD0↑j
                 mov     [esi+0D8h], ebp
                 mov     [esi+0B4h], ebp
                 mov     [esi+0B0h], ebp
 
-loc_435FB8:                             ; CODE XREF: sub_434F70+EF2↑j
-                                        ; sub_434F70+F05↑j
+loc_435FB8:                             ; CODE XREF: QGMenuDlg_HandleInput+EF2↑j
+                                        ; QGMenuDlg_HandleInput+F05↑j
                 mov     ebx, [esp+68h+var_50]
 
-loc_435FBC:                             ; CODE XREF: sub_434F70+1034↑j
+loc_435FBC:                             ; CODE XREF: QGMenuDlg_HandleInput+1034↑j
                 mov     ecx, esi
                 call    sub_436600
                 mov     eax, [esi+84h]
@@ -83146,10 +83148,10 @@ loc_435FBC:                             ; CODE XREF: sub_434F70+1034↑j
                 mov     ebp, 55h ; 'U'
                 jz      short loc_435FE2
 
-loc_435FDD:                             ; CODE XREF: sub_434F70+105C↑j
+loc_435FDD:                             ; CODE XREF: QGMenuDlg_HandleInput+105C↑j
                 mov     ebp, 70h ; 'p'
 
-loc_435FE2:                             ; CODE XREF: sub_434F70+106B↑j
+loc_435FE2:                             ; CODE XREF: QGMenuDlg_HandleInput+106B↑j
                 push    0D4h
                 push    offset g_heap_QGElement
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -83181,10 +83183,10 @@ loc_435FE2:                             ; CODE XREF: sub_434F70+106B↑j
                 jmp     short loc_436048
 ; ---------------------------------------------------------------------------
 
-loc_436046:                             ; CODE XREF: sub_434F70+108D↑j
+loc_436046:                             ; CODE XREF: QGMenuDlg_HandleInput+108D↑j
                 xor     eax, eax
 
-loc_436048:                             ; CODE XREF: sub_434F70+10D4↑j
+loc_436048:                             ; CODE XREF: QGMenuDlg_HandleInput+10D4↑j
                 push    eax
                 mov     ecx, esi
                 mov     [esp+6Ch+var_4], 0
@@ -83203,7 +83205,7 @@ loc_436048:                             ; CODE XREF: sub_434F70+10D4↑j
                 sub     edi, edx
                 lea     ecx, [edx-1]
 
-loc_43607C:                             ; CODE XREF: sub_434F70+1116↓j
+loc_43607C:                             ; CODE XREF: QGMenuDlg_HandleInput+1116↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edi+ecx]
@@ -83214,7 +83216,7 @@ loc_43607C:                             ; CODE XREF: sub_434F70+1116↓j
                 mov     ecx, [eax+10h]
                 push    ecx
                 mov     ecx, esi
-                call    sub_433CE0
+                call    QGMenuDlg_ShowItemInfo
                 mov     ecx, [esp+68h+var_C]
                 mov     eax, esi
                 pop     edi
@@ -83225,7 +83227,7 @@ loc_43607C:                             ; CODE XREF: sub_434F70+1116↓j
                 add     esp, 58h
                 retn    8
 ; } // starts at 434F70
-sub_434F70      endp
+QGMenuDlg_HandleInput endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -83756,7 +83758,7 @@ sub_4364C0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_436600      proc near               ; CODE XREF: sub_434F70+104E↑p
+sub_436600      proc near               ; CODE XREF: QGMenuDlg_HandleInput+104E↑p
                                         ; sub_436150+132↑p ...
                 mov     eax, [ecx+98h]
                 mov     edx, 1
@@ -127538,7 +127540,7 @@ sub_452A20      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_452A80      proc near               ; CODE XREF: sub_433CE0+3D0↑p
+sub_452A80      proc near               ; CODE XREF: QGMenuDlg_ShowItemInfo+3D0↑p
                                         ; sub_478420+299↓p
 
 var_18          = dword ptr -18h
@@ -127997,7 +127999,7 @@ sub_452DF0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_452E20      proc near               ; CODE XREF: sub_433CE0+3A9↑p
+sub_452E20      proc near               ; CODE XREF: QGMenuDlg_ShowItemInfo+3A9↑p
                                         ; sub_43AF10+303↑p ...
 
 arg_0           = dword ptr  4
@@ -128408,7 +128410,7 @@ sub_453070      endp
 
 
 sub_4531D0      proc near               ; CODE XREF: sub_42EC50+8CD↑p
-                                        ; sub_434F70+829↑p ...
+                                        ; QGMenuDlg_HandleInput+829↑p ...
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -322493,7 +322495,7 @@ sub_4CD0D0      endp
 
 
 sub_4CD1E0      proc near               ; CODE XREF: sub_4114D0+169↑p
-                                        ; sub_433CE0+BD↑p ...
+                                        ; QGMenuDlg_ShowItemInfo+BD↑p ...
 
 arg_0           = dword ptr  4
 
@@ -322676,8 +322678,8 @@ sub_4CD290      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4CD2B0      proc near               ; CODE XREF: sub_433CE0+178↑p
-                                        ; sub_434F70+F5B↑p ...
+sub_4CD2B0      proc near               ; CODE XREF: QGMenuDlg_ShowItemInfo+178↑p
+                                        ; QGMenuDlg_HandleInput+F5B↑p ...
 
 var_11          = byte ptr -11h
 var_10          = byte ptr -10h
@@ -395197,7 +395199,7 @@ SEH_4339F0:                             ; DATA XREF: sub_4339F0+2↑o
 ; END OF FUNCTION CHUNK FOR sub_4339F0
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_433CE0
+; START OF FUNCTION CHUNK FOR QGMenuDlg_ShowItemInfo
 
 loc_4F7790:                             ; DATA XREF: .rdata:stru_5143E8↓o
 ; __unwind { // SEH_433CE0
@@ -395217,7 +395219,7 @@ loc_4F779B:                             ; DATA XREF: .rdata:005143F0↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F77B1:                          ; CODE XREF: sub_433CE0+C3AC3↑j
+locret_4F77B1:                          ; CODE XREF: QGMenuDlg_ShowItemInfo+C3AC3↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395238,7 +395240,7 @@ loc_4F77BD:                             ; DATA XREF: .rdata:00514400↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F77D3:                          ; CODE XREF: sub_433CE0+C3AE5↑j
+locret_4F77D3:                          ; CODE XREF: QGMenuDlg_ShowItemInfo+C3AE5↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395251,7 +395253,7 @@ loc_4F77D4:                             ; DATA XREF: .rdata:00514408↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F77EA:                          ; CODE XREF: sub_433CE0+C3AFC↑j
+locret_4F77EA:                          ; CODE XREF: QGMenuDlg_ShowItemInfo+C3AFC↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395272,7 +395274,7 @@ loc_4F77F6:                             ; DATA XREF: .rdata:00514418↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F780C:                          ; CODE XREF: sub_433CE0+C3B1E↑j
+locret_4F780C:                          ; CODE XREF: QGMenuDlg_ShowItemInfo+C3B1E↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395285,7 +395287,7 @@ loc_4F780D:                             ; DATA XREF: .rdata:00514420↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7823:                          ; CODE XREF: sub_433CE0+C3B35↑j
+locret_4F7823:                          ; CODE XREF: QGMenuDlg_ShowItemInfo+C3B35↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395297,11 +395299,11 @@ loc_4F7824:                             ; DATA XREF: .rdata:00514428↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_433CE0:                             ; DATA XREF: sub_433CE0+2↑o
+SEH_433CE0:                             ; DATA XREF: QGMenuDlg_ShowItemInfo+2↑o
                 mov     eax, offset stru_5143C8
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F7790
-; END OF FUNCTION CHUNK FOR sub_433CE0
+; END OF FUNCTION CHUNK FOR QGMenuDlg_ShowItemInfo
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_4341E0
@@ -395586,7 +395588,7 @@ SEH_434DA0:                             ; DATA XREF: sub_434DA0+2↑o
 ; END OF FUNCTION CHUNK FOR sub_434DA0
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_434F70
+; START OF FUNCTION CHUNK FOR QGMenuDlg_HandleInput
 
 loc_4F7A20:                             ; DATA XREF: .rdata:stru_5145D8↓o
 ; __unwind { // SEH_434F70
@@ -395611,7 +395613,7 @@ loc_4F7A33:                             ; DATA XREF: .rdata:005145E8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7A49:                          ; CODE XREF: sub_434F70+C2ACB↑j
+locret_4F7A49:                          ; CODE XREF: QGMenuDlg_HandleInput+C2ACB↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395624,7 +395626,7 @@ loc_4F7A4A:                             ; DATA XREF: .rdata:005145F0↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7A60:                          ; CODE XREF: sub_434F70+C2AE2↑j
+locret_4F7A60:                          ; CODE XREF: QGMenuDlg_HandleInput+C2AE2↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395645,7 +395647,7 @@ loc_4F7A6C:                             ; DATA XREF: .rdata:00514600↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7A82:                          ; CODE XREF: sub_434F70+C2B04↑j
+locret_4F7A82:                          ; CODE XREF: QGMenuDlg_HandleInput+C2B04↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395666,7 +395668,7 @@ loc_4F7A8E:                             ; DATA XREF: .rdata:00514610↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7AA4:                          ; CODE XREF: sub_434F70+C2B26↑j
+locret_4F7AA4:                          ; CODE XREF: QGMenuDlg_HandleInput+C2B26↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395679,7 +395681,7 @@ loc_4F7AA5:                             ; DATA XREF: .rdata:00514618↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7ABB:                          ; CODE XREF: sub_434F70+C2B3D↑j
+locret_4F7ABB:                          ; CODE XREF: QGMenuDlg_HandleInput+C2B3D↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395700,7 +395702,7 @@ loc_4F7AC7:                             ; DATA XREF: .rdata:00514628↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7ADD:                          ; CODE XREF: sub_434F70+C2B5F↑j
+locret_4F7ADD:                          ; CODE XREF: QGMenuDlg_HandleInput+C2B5F↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395721,7 +395723,7 @@ loc_4F7AE9:                             ; DATA XREF: .rdata:00514638↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7AFF:                          ; CODE XREF: sub_434F70+C2B81↑j
+locret_4F7AFF:                          ; CODE XREF: QGMenuDlg_HandleInput+C2B81↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395734,7 +395736,7 @@ loc_4F7B00:                             ; DATA XREF: .rdata:00514640↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7B18:                          ; CODE XREF: sub_434F70+C2B9A↑j
+locret_4F7B18:                          ; CODE XREF: QGMenuDlg_HandleInput+C2B9A↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395755,7 +395757,7 @@ loc_4F7B24:                             ; DATA XREF: .rdata:00514650↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7B3C:                          ; CODE XREF: sub_434F70+C2BBE↑j
+locret_4F7B3C:                          ; CODE XREF: QGMenuDlg_HandleInput+C2BBE↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395776,7 +395778,7 @@ loc_4F7B48:                             ; DATA XREF: .rdata:00514660↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7B60:                          ; CODE XREF: sub_434F70+C2BE2↑j
+locret_4F7B60:                          ; CODE XREF: QGMenuDlg_HandleInput+C2BE2↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395789,7 +395791,7 @@ loc_4F7B61:                             ; DATA XREF: .rdata:00514668↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7B79:                          ; CODE XREF: sub_434F70+C2BFB↑j
+locret_4F7B79:                          ; CODE XREF: QGMenuDlg_HandleInput+C2BFB↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395810,7 +395812,7 @@ loc_4F7B85:                             ; DATA XREF: .rdata:00514678↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7B9D:                          ; CODE XREF: sub_434F70+C2C1F↑j
+locret_4F7B9D:                          ; CODE XREF: QGMenuDlg_HandleInput+C2C1F↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395823,7 +395825,7 @@ loc_4F7B9E:                             ; DATA XREF: .rdata:00514680↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7BB6:                          ; CODE XREF: sub_434F70+C2C38↑j
+locret_4F7BB6:                          ; CODE XREF: QGMenuDlg_HandleInput+C2C38↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395844,7 +395846,7 @@ loc_4F7BC2:                             ; DATA XREF: .rdata:00514690↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7BDA:                          ; CODE XREF: sub_434F70+C2C5C↑j
+locret_4F7BDA:                          ; CODE XREF: QGMenuDlg_HandleInput+C2C5C↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395857,7 +395859,7 @@ loc_4F7BDB:                             ; DATA XREF: .rdata:00514698↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7BF3:                          ; CODE XREF: sub_434F70+C2C75↑j
+locret_4F7BF3:                          ; CODE XREF: QGMenuDlg_HandleInput+C2C75↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395878,7 +395880,7 @@ loc_4F7BFF:                             ; DATA XREF: .rdata:005146A8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7C17:                          ; CODE XREF: sub_434F70+C2C99↑j
+locret_4F7C17:                          ; CODE XREF: QGMenuDlg_HandleInput+C2C99↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395899,7 +395901,7 @@ loc_4F7C23:                             ; DATA XREF: .rdata:005146B8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7C3B:                          ; CODE XREF: sub_434F70+C2CBD↑j
+locret_4F7C3B:                          ; CODE XREF: QGMenuDlg_HandleInput+C2CBD↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395912,7 +395914,7 @@ loc_4F7C3C:                             ; DATA XREF: .rdata:005146C0↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7C54:                          ; CODE XREF: sub_434F70+C2CD6↑j
+locret_4F7C54:                          ; CODE XREF: QGMenuDlg_HandleInput+C2CD6↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395938,7 +395940,7 @@ loc_4F7C68:                             ; DATA XREF: .rdata:005146D8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7C80:                          ; CODE XREF: sub_434F70+C2D02↑j
+locret_4F7C80:                          ; CODE XREF: QGMenuDlg_HandleInput+C2D02↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395959,7 +395961,7 @@ loc_4F7C8C:                             ; DATA XREF: .rdata:005146E8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7CA4:                          ; CODE XREF: sub_434F70+C2D26↑j
+locret_4F7CA4:                          ; CODE XREF: QGMenuDlg_HandleInput+C2D26↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395980,7 +395982,7 @@ loc_4F7CB0:                             ; DATA XREF: .rdata:005146F8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7CC8:                          ; CODE XREF: sub_434F70+C2D4A↑j
+locret_4F7CC8:                          ; CODE XREF: QGMenuDlg_HandleInput+C2D4A↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -396001,7 +396003,7 @@ loc_4F7CD4:                             ; DATA XREF: .rdata:00514708↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7CEC:                          ; CODE XREF: sub_434F70+C2D6E↑j
+locret_4F7CEC:                          ; CODE XREF: QGMenuDlg_HandleInput+C2D6E↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -396014,7 +396016,7 @@ loc_4F7CED:                             ; DATA XREF: .rdata:00514710↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7D05:                          ; CODE XREF: sub_434F70+C2D87↑j
+locret_4F7D05:                          ; CODE XREF: QGMenuDlg_HandleInput+C2D87↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -396035,7 +396037,7 @@ loc_4F7D11:                             ; DATA XREF: .rdata:00514720↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7D29:                          ; CODE XREF: sub_434F70+C2DAB↑j
+locret_4F7D29:                          ; CODE XREF: QGMenuDlg_HandleInput+C2DAB↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -396048,7 +396050,7 @@ loc_4F7D2A:                             ; DATA XREF: .rdata:00514728↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7D42:                          ; CODE XREF: sub_434F70+C2DC4↑j
+locret_4F7D42:                          ; CODE XREF: QGMenuDlg_HandleInput+C2DC4↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -396069,7 +396071,7 @@ loc_4F7D4E:                             ; DATA XREF: .rdata:00514738↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7D66:                          ; CODE XREF: sub_434F70+C2DE8↑j
+locret_4F7D66:                          ; CODE XREF: QGMenuDlg_HandleInput+C2DE8↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -396090,7 +396092,7 @@ loc_4F7D72:                             ; DATA XREF: .rdata:00514748↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7D8A:                          ; CODE XREF: sub_434F70+C2E0C↑j
+locret_4F7D8A:                          ; CODE XREF: QGMenuDlg_HandleInput+C2E0C↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -396103,7 +396105,7 @@ loc_4F7D8B:                             ; DATA XREF: .rdata:00514750↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7DA3:                          ; CODE XREF: sub_434F70+C2E25↑j
+locret_4F7DA3:                          ; CODE XREF: QGMenuDlg_HandleInput+C2E25↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -396129,7 +396131,7 @@ loc_4F7DB7:                             ; DATA XREF: .rdata:00514768↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7DCF:                          ; CODE XREF: sub_434F70+C2E51↑j
+locret_4F7DCF:                          ; CODE XREF: QGMenuDlg_HandleInput+C2E51↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -396150,7 +396152,7 @@ loc_4F7DDB:                             ; DATA XREF: .rdata:00514778↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7DF3:                          ; CODE XREF: sub_434F70+C2E75↑j
+locret_4F7DF3:                          ; CODE XREF: QGMenuDlg_HandleInput+C2E75↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -396171,7 +396173,7 @@ loc_4F7DFF:                             ; DATA XREF: .rdata:00514788↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7E17:                          ; CODE XREF: sub_434F70+C2E99↑j
+locret_4F7E17:                          ; CODE XREF: QGMenuDlg_HandleInput+C2E99↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -396184,7 +396186,7 @@ loc_4F7E18:                             ; DATA XREF: .rdata:00514790↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7E30:                          ; CODE XREF: sub_434F70+C2EB2↑j
+locret_4F7E30:                          ; CODE XREF: QGMenuDlg_HandleInput+C2EB2↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -396205,7 +396207,7 @@ loc_4F7E3C:                             ; DATA XREF: .rdata:005147A0↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7E52:                          ; CODE XREF: sub_434F70+C2ED4↑j
+locret_4F7E52:                          ; CODE XREF: QGMenuDlg_HandleInput+C2ED4↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -396218,7 +396220,7 @@ loc_4F7E53:                             ; DATA XREF: .rdata:005147A8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7E69:                          ; CODE XREF: sub_434F70+C2EEB↑j
+locret_4F7E69:                          ; CODE XREF: QGMenuDlg_HandleInput+C2EEB↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -396239,15 +396241,15 @@ loc_4F7E75:                             ; DATA XREF: .rdata:005147B8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7E8B:                          ; CODE XREF: sub_434F70+C2F0D↑j
+locret_4F7E8B:                          ; CODE XREF: QGMenuDlg_HandleInput+C2F0D↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_434F70:                             ; DATA XREF: sub_434F70+2↑o
+SEH_434F70:                             ; DATA XREF: QGMenuDlg_HandleInput+2↑o
                 mov     eax, offset stru_5145B8
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F7A20
-; END OF FUNCTION CHUNK FOR sub_434F70
+; END OF FUNCTION CHUNK FOR QGMenuDlg_HandleInput
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_436150
@@ -431020,13 +431022,13 @@ off_5093A8      dd offset loc_434D50    ; DATA XREF: sub_434B00+36↑o
                 dd offset sub_433BD0
                 dd offset sub_433C10
                 align 10h
-off_5093D0      dd offset loc_437C50    ; DATA XREF: sub_434F70+47↑o
+off_5093D0      dd offset loc_437C50    ; DATA XREF: QGMenuDlg_HandleInput+47↑o
                                         ; sub_4360E0+D↑o
                 dd offset sub_407D10
-off_5093D8      dd offset loc_437C40    ; DATA XREF: sub_434F70+40↑o
+off_5093D8      dd offset loc_437C40    ; DATA XREF: QGMenuDlg_HandleInput+40↑o
                                         ; sub_4360E0+6↑o
                 align 10h
-off_5093E0      dd offset loc_4360B0    ; DATA XREF: sub_434F70+3A↑o
+off_5093E0      dd offset loc_4360B0    ; DATA XREF: QGMenuDlg_HandleInput+3A↑o
                                         ; sub_4360E0↑o
                 dd offset G2Node_Unlink
                 dd offset __RTC_NumErrors
@@ -432467,7 +432469,7 @@ off_50ACA0      dd offset loc_4721F0    ; DATA XREF: QGTalkMgr_ctor+3E↑o
 off_50ACA4      dd offset loc_4721B0    ; DATA XREF: QGTalkMgr_ctor+28↑o
                                         ; sub_46F750+173↑o ...
 g_itemTable     dd 10003h, 2D00005h     ; item table: 0x14 bytes per item, index = item id - 0x18AED: {type|flags<<16, price<<16|power, name noun (tree 101), icon, aux}; src/inventory_items.inc
-word_50ACB0     dw 3Ah                  ; DATA XREF: sub_433CE0+3E↑r
+word_50ACB0     dw 3Ah                  ; DATA XREF: QGMenuDlg_ShowItemInfo+3E↑r
                                         ; sub_468870+179↑r ...
                 align 4
                 dd 0EAB0h, 0ED49h, 10003h, 2BC000Ah, 3Bh, 0EAB1h, 0ED49h
@@ -436962,7 +436964,7 @@ stru_5143B0     UnwindMapEntry <-1, offset loc_4F7740>
                 UnwindMapEntry <0, offset loc_4F7748>
                 UnwindMapEntry <1, offset loc_4F776F>
 stru_5143C8     FuncInfoV1 <19930520h, 9, offset stru_5143E8, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_433CE0:SEH_433CE0↑o
+                                        ; DATA XREF: QGMenuDlg_ShowItemInfo:SEH_433CE0↑o
                 align 8
 stru_5143E8     UnwindMapEntry <-1, offset loc_4F7790>
                                         ; DATA XREF: .rdata:stru_5143C8↑o
@@ -437026,7 +437028,7 @@ stru_5145A8     UnwindMapEntry <-1, offset loc_4F79F0>
                                         ; DATA XREF: .rdata:stru_514588↑o
                 UnwindMapEntry <0, offset loc_4F79FB>
 stru_5145B8     FuncInfoV1 <19930520h, 61, offset stru_5145D8, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_434F70:SEH_434F70↑o
+                                        ; DATA XREF: QGMenuDlg_HandleInput:SEH_434F70↑o
                 align 8
 stru_5145D8     UnwindMapEntry <-1, offset loc_4F7A20>
                                         ; DATA XREF: .rdata:stru_5145B8↑o
@@ -452516,7 +452518,7 @@ asc_54A040      db ':',0                ; DATA XREF: sub_45B4C0+25F↑o
                 align 4
 asc_54A044      db 0Dh,0Ah,0            ; DATA XREF: .data:00560A8C↓o
                 align 4
-asc_54A048      db '  ',0               ; DATA XREF: sub_434F70+F42↑o
+asc_54A048      db '  ',0               ; DATA XREF: QGMenuDlg_HandleInput+F42↑o
                                         ; sub_46C630+277↑o
                 align 10h
 ; class G2::TooManySounds `RTTI Type Descriptor'
@@ -453279,7 +453281,7 @@ word_54C8C8     dw 4                    ; DATA XREF: sub_409DF0+DD↑r
                 dw 4
                 dd 30003h, 40004h, 30003h
 dword_54C8D8    dd 0A0Ah                ; DATA XREF: sub_40B130+58↑o
-                                        ; sub_433CE0+FB↑o ...
+                                        ; QGMenuDlg_ShowItemInfo+FB↑o ...
 asc_54C8DC      db 0Ah                  ; DATA XREF: sub_40B130+51↑o
                 db '   ',0
                 align 8

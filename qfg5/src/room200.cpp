@@ -165,6 +165,56 @@ bool Room200Market::jugglerEvent(Game &game, int event, int verb) {
 	return true;
 }
 
+static int dialogMode(const Room200Market::Story &st) {
+	int mode = 2;
+	if ((st.flagsC8 & 0x200) || (st.flagsA4 & 0x20000))
+		mode = 1;
+	if ((st.flagsC8 & 0x200) && (st.flagsA4 & 0x20000))
+		mode = 0;
+	return mode;
+}
+
+std::vector<Room200Market::TradeEntry> Room200Market::vendorBuyList(int *mode) {
+	std::vector<TradeEntry> l;
+	*mode = dialogMode(story);
+	l.push_back({0x18B35, 10, -1, -1});     // bead necklace
+	l.push_back({0x18B42, 40, -1, -1});     // jewelry
+	if (!(story.flags98 & 0x4000))
+		l.push_back({0x18B3C, 200, 1, 0x4E});   // good luck charm
+	if (!inventory.find(0x18B37) && !(story.flagsB0 & 0xC0000000u) && !(story.flagsB4 & 1))
+		l.push_back({0x18B37, 500, 1, -1});     // Hera's ring
+	return l;
+}
+
+std::vector<Room200Market::TradeEntry> Room200Market::vendorSellList(int *mode) {
+	std::vector<TradeEntry> l;
+	*mode = dialogMode(story);
+	// the original adds each entry with count -1 and then removes what the hero does not own (FindItem fails): same result
+	struct {
+		int item, price, count, aux;
+	} wares[] = {{0x18B35, 5, -1, -1}, {0x18B42, 20, -1, -1}, {0x18B3C, 100, 1, 0x1E4}, {0x18B37, 250, -1, -1}, {0x18B5A, 1, -1, -1}};
+	for (auto &w : wares) {
+		if (inventory.find(w.item))
+			l.push_back({w.item, w.price, w.count, w.aux});
+	}
+	return l;
+}
+
+std::vector<Room200Market::TradeEntry> Room200Market::dogWaresList(int *mode) {
+	std::vector<TradeEntry> l;
+	*mode = 2;
+	if ((story.flagsB8 & 4) || inventory.find(0x18B55))
+		*mode = 1;
+	if ((story.flagsB8 & 4) && inventory.find(0x18B55))
+		*mode = 0;
+	l.push_back({0x18B11, 20, -1, -1});     // amphora
+	l.push_back({0x18B45, 50, 1, 0x28E});   // map
+	l.push_back({0x18B55, 100, 1, 0x251});  // balloon painting
+	if ((story.flagsD8 & 8) && !(story.flagsD8 & 0x400000))
+		l.push_back({0x18B66, 100, 1, 0x256});   // imitation blackbird
+	return l;
+}
+
 bool Room200Market::vendorEvent(Game &game, int event, int verb) {
 	const int kTree = 202;
 	if (event == 9) {

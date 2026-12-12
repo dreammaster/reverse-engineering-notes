@@ -6,6 +6,7 @@
 #ifndef QFG5_ROOM200_H
 #define QFG5_ROOM200_H
 
+#include <vector>
 #include "hero.h"
 #include "inventory.h"
 #include "game.h"
@@ -35,11 +36,11 @@ public:
 	bool musicianEvent(Game &game, int event, int verb);
 	/* Story state the NPC handlers read (QGGame flag words and a few hero fields); the port has no hero or story engine yet, so the caller sets them. */
 	struct Story {
-		uint32_t flagsA4, flagsB0, flagsBC, flagsC0, flagsC8, flagsC4, flags98, flagsAC, flagsD4, flagsD8;
+		uint32_t flagsA4, flagsB0, flagsBC, flagsC0, flagsC8, flagsC4, flagsB4, flagsB8, flags98, flagsAC, flagsD4, flagsD8;
 		bool shopBusy;        /* [QGGame+0x64]+8: another conversation / shop is active */
 		bool soundPlaying;    /* sound 0x18B40 is playing */
 		int heroType;         /* QGHeroChar +0x2C: 10, 20 or 25 pick the greeting */
-		Story() : flagsA4(0), flagsB0(0), flagsBC(0), flagsC0(0), flagsC8(0), flagsC4(0), flags98(0), flagsAC(0), flagsD4(0), flagsD8(0), shopBusy(false), soundPlaying(false), heroType(0) {}
+		Story() : flagsA4(0), flagsB0(0), flagsBC(0), flagsC0(0), flagsC8(0), flagsC4(0), flagsB4(0), flagsB8(0), flags98(0), flagsAC(0), flagsD4(0), flagsD8(0), shopBusy(false), soundPlaying(false), heroType(0) {}
 	};
 	Story story;
 	/* The fruit seller's handler (object 0x25, callback 0x10005700; tree 201, noun 23 for looking, nouns 3 and 12-15 for the greeting). Event 9 look, 13 talk (greeting picked from the story flags,
@@ -54,6 +55,16 @@ public:
 	   verb events of type 0x4F ('use item on her', only during opening hours 06:30-18:00 and while the 0x800000 flag is clear): gifts 9 flower / 0x11 anchovies (first time each: 100 points, flags C4 0x40000 / 0x80000)
 	   and 0x12 basket (100 points and UseSkill 0xB1), refusals for item verbs 0xA-0x10 (202/8/verb/0), 0x61 (202/14/8/0x52), 0x34 jewellery and 0x86 shell (open the trade dialog, not ported), anything else 202/8/8/0x2A.
 	   `*verb` is the item verb. Returns true when the event was handled. */
+	/* The trade dialogs (QGGame slot +0x80 = QGMenuDlg, fed by AddEntry(item, price, count, aux)): which wares are listed. `mode` is the dialog's mode word (0..2). */
+	struct TradeEntry {
+		int item;
+		int price;    /* drachmas each */
+		int count;    /* -1 = every one the hero has / unlimited, 1 = a single item */
+		int aux;      /* -1 or a message / flag id */
+	};
+	std::vector<TradeEntry> vendorBuyList(int *mode);    /* 0x10009B40: what the vendor sells */
+	std::vector<TradeEntry> vendorSellList(int *mode);         /* 0x10009D90: what the hero may sell her (half price, only items owned) */
+	std::vector<TradeEntry> dogWaresList(int *mode);           /* 0x10009FD0: Wolfie's wares */
 	bool vendorEvent(Game &game, int event, int verb = 0);
 	int conversationState() const {
 		return _conv;

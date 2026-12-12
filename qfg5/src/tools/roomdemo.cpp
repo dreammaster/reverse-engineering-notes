@@ -149,6 +149,17 @@ int main(int argc, char **argv) {
 		market.jugglerEvent(game, 14, 0x11);
 		market.jugglerEvent(game, 14, 5);
 		market.vendorEvent(game, 9);
+		{
+			int m;
+			market.inventory.add(0x18B35, 1);
+			market.inventory.add(0x18B5A, 3);
+			for (auto &e : market.vendorBuyList(&m))
+				printf("vendor sells %s item 0x%X at %d\n", e.count == 1 ? "one" : "any", e.item, e.price);
+			for (auto &e : market.vendorSellList(&m))
+				printf("vendor buys item 0x%X at %d\n", e.item, e.price);
+			for (auto &e : market.dogWaresList(&m))
+				printf("dog sells item 0x%X at %d\n", e.item, e.price);
+		}
 		for (int vb : {
 		            9, 0x11, 0x12, 0x0C, 0x61, 0x55
 		        })
