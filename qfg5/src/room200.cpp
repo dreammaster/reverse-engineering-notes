@@ -245,6 +245,56 @@ bool Room200Market::confirmTrade(Game &game, TradeEntry &e, int qty, bool buying
 	return true;
 }
 
+bool Room200Market::lineChosen(int tree, int cond) {
+	switch (tree) {
+	case 201:   // the juggler
+		if (cond == 15)
+			story.flagsB0 |= 0x4000000;
+		else if (cond == 68)
+			story.flagsB0 |= 0x8000000;
+		else if (cond == 69)
+			story.flagsB0 |= 0x10000000;
+		break;
+	case 202:   // the vendor
+		if (cond == 9)
+			story.flagsC4 |= 0x8000;
+		else if (cond == 18)
+			story.flagsC4 |= 0x10000;
+		else if (cond == 26)
+			story.flagsC4 |= 0x20000;
+		break;
+	case 203:   // the dog
+		if (cond == 23)
+			story.flagsD4 |= 0x80000000u;
+		else if (cond == 16)
+			story.flagsD4 |= 0x40000000u;
+		else if (cond == 30)
+			story.flagsD8 |= 1;
+		else if (cond == 37)
+			story.flagsD8 |= 2;
+		else if (cond == 44)
+			story.flagsD8 |= 4;
+		else if (cond == 48 || cond == 52)
+			return false;
+		else if (cond == 53)
+			return (story.flagsC0 & 0x400) != 0;
+		break;
+	}
+	return true;
+}
+
+bool Room200Market::lineDone(int tree, int cond) {
+	if (cond != 0x4F)
+		return false;
+	if (tree == 201)
+		story.flagsD0 |= 0x800000;
+	else if (tree == 202)
+		story.flagsD0 |= 0x10000000;
+	else if (tree == 203)
+		story.flagsD0 |= 0x40000000;
+	return false;
+}
+
 bool Room200Market::vendorEvent(Game &game, int event, int verb) {
 	const int kTree = 202;
 	if (event == 9) {

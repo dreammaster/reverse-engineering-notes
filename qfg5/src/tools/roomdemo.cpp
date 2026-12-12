@@ -150,6 +150,17 @@ int main(int argc, char **argv) {
 		market.jugglerEvent(game, 14, 5);
 		market.vendorEvent(game, 9);
 		{
+			Room200Market::Story st0 = market.story;
+			bool a = market.lineChosen(203, 48), b = market.lineChosen(203, 53);
+			market.story.flagsC0 |= 0x400;
+			bool c = market.lineChosen(203, 53);
+			market.lineChosen(203, 30);
+			market.lineChosen(202, 18);
+			market.lineDone(202, 0x4F);
+			printf("lines: 48 %d, 53 %d then %d; D8 %X C4 %X D0 %X\n", a, b, c, market.story.flagsD8, market.story.flagsC4, market.story.flagsD0);
+			market.story = st0;
+		}
+		{
 			int m;
 			market.inventory.add(0x18B35, 1);
 			market.inventory.add(0x18B5A, 3);

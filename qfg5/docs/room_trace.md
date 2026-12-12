@@ -81,3 +81,7 @@ Every `QGScript` step helper starts with `(when, delay, ...)`:
   `{room, obj, cmd, len, value}` through `QGNet_Post`; they sit in the *secondary* vtable (`+0x10`) of QGCharacter and QGPlayer, which is why
   `mkObj()` builds a second table for them. Script step types 0x12/0x13 call `Set_cmd06/11` on their target.
 * `QGScript_AddStep` / `Time_ApplyJitter`: see above.
+
+## Probe mode (callback sweeps)
+
+`QFG5_PROBE=<file of 'tree noun verb cond' lines> QFG5_PROBE_CB=<hex RVA> [QFG5_PROBE_MODE=<arg>] roomtrace.exe RoomNNN.dll 0` skips `Init()` and calls the room callback at that RVA (cdecl `(node, mode)`) for each line with the room's globals pointed at mock objects, once with the game flag bytes `0x90..0x110` and the room context zeroed and once all-ones. It prints the return values, the game bytes the callback changed, and, if the two returns differ, the single flag bits that flip the result. See formats.md "The room's message-line callback".

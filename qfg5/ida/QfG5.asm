@@ -79177,7 +79177,7 @@ loc_433476:                             ; CODE XREF: sub_433450+22↑j
                 push    ecx
                 push    edi
                 mov     ecx, eax
-                call    QGMenuDlg_HandleInput
+                call    QGShopDlg_ctor
                 mov     esi, eax
                 jmp     short loc_4334BC
 ; ---------------------------------------------------------------------------
@@ -79954,7 +79954,7 @@ sub_433BD0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_433C10      proc near               ; CODE XREF: sub_436150+53↓p
+sub_433C10      proc near               ; CODE XREF: QGShopDlg_HandleMouse+53↓p
                                         ; DATA XREF: .rdata:00509358↓o ...
 
 arg_0           = dword ptr  4
@@ -80056,7 +80056,7 @@ sub_433C10      endp
 
 ; (?) item description pane: looks the item up in g_itemTable (price/power words, name text from the item tree 101), builds the text and the QGElement widgets
 
-QGMenuDlg_ShowItemInfo proc near        ; CODE XREF: QGMenuDlg_HandleInput+1122↓p
+QGMenuDlg_ShowItemInfo proc near        ; CODE XREF: QGShopDlg_ctor+1122↓p
 
 var_60          = dword ptr -60h
 var_5C          = dword ptr -5Ch
@@ -80674,8 +80674,8 @@ sub_434300      endp
 
 ; confirm button (ported as Room200Market::confirmTrade): total = unit price (+0x90) * quantity (+0x98); buy: purse + savings (QGGame+0x560) must cover it (else tree 160 noun 0x74, cond 0x6D if several); pays purse-above-50 first, then savings, then the rest; AddItem, entry count -= quantity, aux is a skill (UseSkill) or a game flag bit; sell: Pay(-total), removes the item
 
-QGMenuDlg_ConfirmTrade proc near        ; CODE XREF: sub_4366C0+C5↓p
-                                        ; sub_4366C0+2BD↓p
+QGMenuDlg_ConfirmTrade proc near        ; CODE XREF: QGShopDlg_UpdateTotals+C5↓p
+                                        ; QGShopDlg_UpdateTotals+2BD↓p
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -81882,9 +81882,9 @@ sub_434DA0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; (?) the dialog's 1375-line input / drawing routine (not decoded)
+; constructor of the item-list/shop dialog derived from QGMenuDlg (vtable 0x5093E0, base ctor sub_433600): builds the QGElement widgets (quantity +/- buttons, OK, item panes); 1375 lines of UI layout
 
-QGMenuDlg_HandleInput proc near         ; CODE XREF: sub_433450+61↑p
+QGShopDlg_ctor  proc near               ; CODE XREF: sub_433450+61↑p
 
 var_58          = dword ptr -58h
 var_54          = dword ptr -54h
@@ -81932,7 +81932,7 @@ arg_4           = dword ptr  8
                 mov     [esp+6Ch+var_50], ebx
                 call    sub_433600
                 mov     ecx, [esp+68h+arg_4]
-                mov     dword ptr [esi], offset off_5093E0
+                mov     dword ptr [esi], offset QGShopDlg_vtbl
                 mov     dword ptr [esi+10h], offset off_5093D8
                 mov     dword ptr [esi+40h], offset off_5093D0
                 mov     [esi+80h], ecx
@@ -81946,7 +81946,7 @@ arg_4           = dword ptr  8
                 jnz     short loc_434FEA
                 mov     ecx, 1
 
-loc_434FEA:                             ; CODE XREF: QGMenuDlg_HandleInput+73↑j
+loc_434FEA:                             ; CODE XREF: QGShopDlg_ctor+73↑j
                 mov     [esi+98h], ecx
                 mov     ecx, [esi+84h]
                 cmp     [ecx+0Ch], ebx
@@ -81965,8 +81965,8 @@ loc_434FEA:                             ; CODE XREF: QGMenuDlg_HandleInput+73↑
                 add     eax, [ecx+560h]
                 mov     [esi+90h], eax
 
-loc_435039:                             ; CODE XREF: QGMenuDlg_HandleInput+89↑j
-                                        ; QGMenuDlg_HandleInput+AD↑j
+loc_435039:                             ; CODE XREF: QGShopDlg_ctor+89↑j
+                                        ; QGShopDlg_ctor+AD↑j
                 mov     dword ptr [esi+0DCh], 0
                 mov     eax, g_game
                 mov     edx, g_talkMgr
@@ -82022,21 +82022,21 @@ loc_435039:                             ; CODE XREF: QGMenuDlg_HandleInput+89↑
                 jmp     short loc_43511D
 ; ---------------------------------------------------------------------------
 
-loc_43511B:                             ; CODE XREF: QGMenuDlg_HandleInput+12E↑j
+loc_43511B:                             ; CODE XREF: QGShopDlg_ctor+12E↑j
                 xor     eax, eax
 
-loc_43511D:                             ; CODE XREF: QGMenuDlg_HandleInput+1A9↑j
+loc_43511D:                             ; CODE XREF: QGShopDlg_ctor+1A9↑j
                 test    bl, 2
                 jz      short loc_435125
                 and     ebx, 0FFFFFFFDh
 
-loc_435125:                             ; CODE XREF: QGMenuDlg_HandleInput+1B0↑j
+loc_435125:                             ; CODE XREF: QGShopDlg_ctor+1B0↑j
                 test    bl, 1
                 mov     [esp+68h+var_4], 1
                 jz      short loc_435135
                 and     ebx, 0FFFFFFFEh
 
-loc_435135:                             ; CODE XREF: QGMenuDlg_HandleInput+1C0↑j
+loc_435135:                             ; CODE XREF: QGShopDlg_ctor+1C0↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -82062,16 +82062,16 @@ loc_435135:                             ; CODE XREF: QGMenuDlg_HandleInput+1C0�
                 jmp     short loc_435188
 ; ---------------------------------------------------------------------------
 
-loc_435186:                             ; CODE XREF: QGMenuDlg_HandleInput+1ED↑j
+loc_435186:                             ; CODE XREF: QGShopDlg_ctor+1ED↑j
                 xor     eax, eax
 
-loc_435188:                             ; CODE XREF: QGMenuDlg_HandleInput+214↑j
+loc_435188:                             ; CODE XREF: QGShopDlg_ctor+214↑j
                 test    bl, 4
                 mov     [esp+68h+var_4], 4
                 jz      short loc_435198
                 and     ebx, 0FFFFFFFBh
 
-loc_435198:                             ; CODE XREF: QGMenuDlg_HandleInput+223↑j
+loc_435198:                             ; CODE XREF: QGShopDlg_ctor+223↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -82128,21 +82128,21 @@ loc_435198:                             ; CODE XREF: QGMenuDlg_HandleInput+223�
                 jmp     short loc_435268
 ; ---------------------------------------------------------------------------
 
-loc_435266:                             ; CODE XREF: QGMenuDlg_HandleInput+277↑j
+loc_435266:                             ; CODE XREF: QGShopDlg_ctor+277↑j
                 xor     eax, eax
 
-loc_435268:                             ; CODE XREF: QGMenuDlg_HandleInput+2F4↑j
+loc_435268:                             ; CODE XREF: QGShopDlg_ctor+2F4↑j
                 test    bl, 10h
                 jz      short loc_435270
                 and     ebx, 0FFFFFFEFh
 
-loc_435270:                             ; CODE XREF: QGMenuDlg_HandleInput+2FB↑j
+loc_435270:                             ; CODE XREF: QGShopDlg_ctor+2FB↑j
                 test    bl, 8
                 mov     [esp+68h+var_4], 6
                 jz      short loc_435280
                 and     ebx, 0FFFFFFF7h
 
-loc_435280:                             ; CODE XREF: QGMenuDlg_HandleInput+30B↑j
+loc_435280:                             ; CODE XREF: QGShopDlg_ctor+30B↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -82168,16 +82168,16 @@ loc_435280:                             ; CODE XREF: QGMenuDlg_HandleInput+30B�
                 jmp     short loc_4352D5
 ; ---------------------------------------------------------------------------
 
-loc_4352D3:                             ; CODE XREF: QGMenuDlg_HandleInput+336↑j
+loc_4352D3:                             ; CODE XREF: QGShopDlg_ctor+336↑j
                 xor     eax, eax
 
-loc_4352D5:                             ; CODE XREF: QGMenuDlg_HandleInput+361↑j
+loc_4352D5:                             ; CODE XREF: QGShopDlg_ctor+361↑j
                 test    bl, 20h
                 mov     [esp+68h+var_4], 9
                 jz      short loc_4352E5
                 and     ebx, 0FFFFFFDFh
 
-loc_4352E5:                             ; CODE XREF: QGMenuDlg_HandleInput+370↑j
+loc_4352E5:                             ; CODE XREF: QGShopDlg_ctor+370↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -82217,21 +82217,21 @@ loc_4352E5:                             ; CODE XREF: QGMenuDlg_HandleInput+370�
                 jmp     short loc_43538A
 ; ---------------------------------------------------------------------------
 
-loc_435388:                             ; CODE XREF: QGMenuDlg_HandleInput+39B↑j
+loc_435388:                             ; CODE XREF: QGShopDlg_ctor+39B↑j
                 xor     eax, eax
 
-loc_43538A:                             ; CODE XREF: QGMenuDlg_HandleInput+416↑j
+loc_43538A:                             ; CODE XREF: QGShopDlg_ctor+416↑j
                 test    bl, 80h
                 jz      short loc_435392
                 and     bl, 7Fh
 
-loc_435392:                             ; CODE XREF: QGMenuDlg_HandleInput+41D↑j
+loc_435392:                             ; CODE XREF: QGShopDlg_ctor+41D↑j
                 test    bl, 40h
                 mov     [esp+68h+var_4], 0Bh
                 jz      short loc_4353A2
                 and     ebx, 0FFFFFFBFh
 
-loc_4353A2:                             ; CODE XREF: QGMenuDlg_HandleInput+42D↑j
+loc_4353A2:                             ; CODE XREF: QGShopDlg_ctor+42D↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -82257,16 +82257,16 @@ loc_4353A2:                             ; CODE XREF: QGMenuDlg_HandleInput+42D�
                 jmp     short loc_4353FA
 ; ---------------------------------------------------------------------------
 
-loc_4353F8:                             ; CODE XREF: QGMenuDlg_HandleInput+45B↑j
+loc_4353F8:                             ; CODE XREF: QGShopDlg_ctor+45B↑j
                 xor     eax, eax
 
-loc_4353FA:                             ; CODE XREF: QGMenuDlg_HandleInput+486↑j
+loc_4353FA:                             ; CODE XREF: QGShopDlg_ctor+486↑j
                 test    bh, 1
                 mov     [esp+68h+var_4], 0Eh
                 jz      short loc_43540A
                 and     bh, 0FEh
 
-loc_43540A:                             ; CODE XREF: QGMenuDlg_HandleInput+495↑j
+loc_43540A:                             ; CODE XREF: QGShopDlg_ctor+495↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -82308,21 +82308,21 @@ loc_43540A:                             ; CODE XREF: QGMenuDlg_HandleInput+495�
                 jmp     short loc_4354C0
 ; ---------------------------------------------------------------------------
 
-loc_4354BE:                             ; CODE XREF: QGMenuDlg_HandleInput+4C6↑j
+loc_4354BE:                             ; CODE XREF: QGShopDlg_ctor+4C6↑j
                 xor     eax, eax
 
-loc_4354C0:                             ; CODE XREF: QGMenuDlg_HandleInput+54C↑j
+loc_4354C0:                             ; CODE XREF: QGShopDlg_ctor+54C↑j
                 test    bh, 4
                 jz      short loc_4354C8
                 and     bh, 0FBh
 
-loc_4354C8:                             ; CODE XREF: QGMenuDlg_HandleInput+553↑j
+loc_4354C8:                             ; CODE XREF: QGShopDlg_ctor+553↑j
                 test    bh, 2
                 mov     [esp+68h+var_4], 10h
                 jz      short loc_4354D8
                 and     bh, 0FDh
 
-loc_4354D8:                             ; CODE XREF: QGMenuDlg_HandleInput+563↑j
+loc_4354D8:                             ; CODE XREF: QGShopDlg_ctor+563↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -82369,22 +82369,22 @@ loc_4354D8:                             ; CODE XREF: QGMenuDlg_HandleInput+563�
                 jmp     short loc_43558B
 ; ---------------------------------------------------------------------------
 
-loc_435587:                             ; CODE XREF: QGMenuDlg_HandleInput+599↑j
+loc_435587:                             ; CODE XREF: QGShopDlg_ctor+599↑j
                 xor     ebp, ebp
                 xor     eax, eax
 
-loc_43558B:                             ; CODE XREF: QGMenuDlg_HandleInput+615↑j
+loc_43558B:                             ; CODE XREF: QGShopDlg_ctor+615↑j
                 test    bh, 10h
                 jz      short loc_435593
                 and     bh, 0EFh
 
-loc_435593:                             ; CODE XREF: QGMenuDlg_HandleInput+61E↑j
+loc_435593:                             ; CODE XREF: QGShopDlg_ctor+61E↑j
                 test    bh, 8
                 mov     [esp+68h+var_4], 13h
                 jz      short loc_4355A3
                 and     bh, 0F7h
 
-loc_4355A3:                             ; CODE XREF: QGMenuDlg_HandleInput+62E↑j
+loc_4355A3:                             ; CODE XREF: QGShopDlg_ctor+62E↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -82444,21 +82444,21 @@ loc_4355A3:                             ; CODE XREF: QGMenuDlg_HandleInput+62E�
                 jmp     short loc_435682
 ; ---------------------------------------------------------------------------
 
-loc_435680:                             ; CODE XREF: QGMenuDlg_HandleInput+691↑j
+loc_435680:                             ; CODE XREF: QGShopDlg_ctor+691↑j
                 xor     eax, eax
 
-loc_435682:                             ; CODE XREF: QGMenuDlg_HandleInput+70E↑j
+loc_435682:                             ; CODE XREF: QGShopDlg_ctor+70E↑j
                 test    bh, 40h
                 jz      short loc_43568A
                 and     bh, 0BFh
 
-loc_43568A:                             ; CODE XREF: QGMenuDlg_HandleInput+715↑j
+loc_43568A:                             ; CODE XREF: QGShopDlg_ctor+715↑j
                 test    bh, 20h
                 mov     [esp+68h+var_4], 16h
                 jz      short loc_43569A
                 and     bh, 0DFh
 
-loc_43569A:                             ; CODE XREF: QGMenuDlg_HandleInput+725↑j
+loc_43569A:                             ; CODE XREF: QGShopDlg_ctor+725↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -82484,16 +82484,16 @@ loc_43569A:                             ; CODE XREF: QGMenuDlg_HandleInput+725�
                 jmp     short loc_4356EF
 ; ---------------------------------------------------------------------------
 
-loc_4356ED:                             ; CODE XREF: QGMenuDlg_HandleInput+750↑j
+loc_4356ED:                             ; CODE XREF: QGShopDlg_ctor+750↑j
                 xor     eax, eax
 
-loc_4356EF:                             ; CODE XREF: QGMenuDlg_HandleInput+77B↑j
+loc_4356EF:                             ; CODE XREF: QGShopDlg_ctor+77B↑j
                 test    bh, 80h
                 mov     [esp+68h+var_4], 19h
                 jz      short loc_4356FF
                 and     bh, 7Fh
 
-loc_4356FF:                             ; CODE XREF: QGMenuDlg_HandleInput+78A↑j
+loc_4356FF:                             ; CODE XREF: QGShopDlg_ctor+78A↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -82532,21 +82532,21 @@ loc_4356FF:                             ; CODE XREF: QGMenuDlg_HandleInput+78A�
                 jmp     short loc_4357A2
 ; ---------------------------------------------------------------------------
 
-loc_4357A0:                             ; CODE XREF: QGMenuDlg_HandleInput+7B5↑j
+loc_4357A0:                             ; CODE XREF: QGShopDlg_ctor+7B5↑j
                 xor     eax, eax
 
-loc_4357A2:                             ; CODE XREF: QGMenuDlg_HandleInput+82E↑j
+loc_4357A2:                             ; CODE XREF: QGShopDlg_ctor+82E↑j
                 test    ebx, 20000h
                 jz      short loc_4357B0
                 and     ebx, 0FFFDFFFFh
 
-loc_4357B0:                             ; CODE XREF: QGMenuDlg_HandleInput+838↑j
+loc_4357B0:                             ; CODE XREF: QGShopDlg_ctor+838↑j
                 test    ebx, 10000h
                 mov     [esp+68h+var_4], 1Bh
                 jz      short loc_4357C6
                 and     ebx, 0FFFEFFFFh
 
-loc_4357C6:                             ; CODE XREF: QGMenuDlg_HandleInput+84E↑j
+loc_4357C6:                             ; CODE XREF: QGShopDlg_ctor+84E↑j
                 mov     [esi+0D4h], eax
                 mov     eax, [esi+90h]
                 lea     ecx, [esp+68h+var_3C]
@@ -82589,16 +82589,16 @@ loc_4357C6:                             ; CODE XREF: QGMenuDlg_HandleInput+84E�
                 jmp     short loc_43585D
 ; ---------------------------------------------------------------------------
 
-loc_43585B:                             ; CODE XREF: QGMenuDlg_HandleInput+8B2↑j
+loc_43585B:                             ; CODE XREF: QGShopDlg_ctor+8B2↑j
                 xor     eax, eax
 
-loc_43585D:                             ; CODE XREF: QGMenuDlg_HandleInput+8E9↑j
+loc_43585D:                             ; CODE XREF: QGShopDlg_ctor+8E9↑j
                 test    ebx, 40000h
                 mov     [esp+68h+var_4], 1Fh
                 jz      short loc_435873
                 and     ebx, 0FFFBFFFFh
 
-loc_435873:                             ; CODE XREF: QGMenuDlg_HandleInput+8FB↑j
+loc_435873:                             ; CODE XREF: QGShopDlg_ctor+8FB↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -82628,16 +82628,16 @@ loc_435873:                             ; CODE XREF: QGMenuDlg_HandleInput+8FB�
                 jmp     short loc_4358DA
 ; ---------------------------------------------------------------------------
 
-loc_4358D8:                             ; CODE XREF: QGMenuDlg_HandleInput+92F↑j
+loc_4358D8:                             ; CODE XREF: QGShopDlg_ctor+92F↑j
                 xor     eax, eax
 
-loc_4358DA:                             ; CODE XREF: QGMenuDlg_HandleInput+966↑j
+loc_4358DA:                             ; CODE XREF: QGShopDlg_ctor+966↑j
                 test    ebx, 80000h
                 mov     [esp+68h+var_4], 21h ; '!'
                 jz      short loc_4358F0
                 and     ebx, 0FFF7FFFFh
 
-loc_4358F0:                             ; CODE XREF: QGMenuDlg_HandleInput+978↑j
+loc_4358F0:                             ; CODE XREF: QGShopDlg_ctor+978↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -82663,16 +82663,16 @@ loc_4358F0:                             ; CODE XREF: QGMenuDlg_HandleInput+978�
                 jmp     short loc_43594B
 ; ---------------------------------------------------------------------------
 
-loc_435949:                             ; CODE XREF: QGMenuDlg_HandleInput+9A9↑j
+loc_435949:                             ; CODE XREF: QGShopDlg_ctor+9A9↑j
                 xor     eax, eax
 
-loc_43594B:                             ; CODE XREF: QGMenuDlg_HandleInput+9D7↑j
+loc_43594B:                             ; CODE XREF: QGShopDlg_ctor+9D7↑j
                 test    ebx, 100000h
                 mov     [esp+68h+var_4], 23h ; '#'
                 jz      short loc_435961
                 and     ebx, 0FFEFFFFFh
 
-loc_435961:                             ; CODE XREF: QGMenuDlg_HandleInput+9E9↑j
+loc_435961:                             ; CODE XREF: QGShopDlg_ctor+9E9↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -82714,21 +82714,21 @@ loc_435961:                             ; CODE XREF: QGMenuDlg_HandleInput+9E9�
                 jmp     short loc_435A1A
 ; ---------------------------------------------------------------------------
 
-loc_435A18:                             ; CODE XREF: QGMenuDlg_HandleInput+A1D↑j
+loc_435A18:                             ; CODE XREF: QGShopDlg_ctor+A1D↑j
                 xor     eax, eax
 
-loc_435A1A:                             ; CODE XREF: QGMenuDlg_HandleInput+AA6↑j
+loc_435A1A:                             ; CODE XREF: QGShopDlg_ctor+AA6↑j
                 test    ebx, 400000h
                 jz      short loc_435A28
                 and     ebx, 0FFBFFFFFh
 
-loc_435A28:                             ; CODE XREF: QGMenuDlg_HandleInput+AB0↑j
+loc_435A28:                             ; CODE XREF: QGShopDlg_ctor+AB0↑j
                 test    ebx, 200000h
                 mov     [esp+68h+var_4], 25h ; '%'
                 jz      short loc_435A3E
                 and     ebx, 0FFDFFFFFh
 
-loc_435A3E:                             ; CODE XREF: QGMenuDlg_HandleInput+AC6↑j
+loc_435A3E:                             ; CODE XREF: QGShopDlg_ctor+AC6↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -82774,21 +82774,21 @@ loc_435A3E:                             ; CODE XREF: QGMenuDlg_HandleInput+AC6�
                 jmp     short loc_435AF0
 ; ---------------------------------------------------------------------------
 
-loc_435AEE:                             ; CODE XREF: QGMenuDlg_HandleInput+AFF↑j
+loc_435AEE:                             ; CODE XREF: QGShopDlg_ctor+AFF↑j
                 xor     eax, eax
 
-loc_435AF0:                             ; CODE XREF: QGMenuDlg_HandleInput+B7C↑j
+loc_435AF0:                             ; CODE XREF: QGShopDlg_ctor+B7C↑j
                 test    ebx, 1000000h
                 jz      short loc_435AFE
                 and     ebx, 0FEFFFFFFh
 
-loc_435AFE:                             ; CODE XREF: QGMenuDlg_HandleInput+B86↑j
+loc_435AFE:                             ; CODE XREF: QGShopDlg_ctor+B86↑j
                 test    ebx, 800000h
                 mov     [esp+68h+var_4], 28h ; '('
                 jz      short loc_435B14
                 and     ebx, 0FF7FFFFFh
 
-loc_435B14:                             ; CODE XREF: QGMenuDlg_HandleInput+B9C↑j
+loc_435B14:                             ; CODE XREF: QGShopDlg_ctor+B9C↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -82796,7 +82796,7 @@ loc_435B14:                             ; CODE XREF: QGMenuDlg_HandleInput+B9C�
                 call    sub_4674D0
                 xor     ebp, ebp
 
-loc_435B29:                             ; CODE XREF: QGMenuDlg_HandleInput+64C↑j
+loc_435B29:                             ; CODE XREF: QGShopDlg_ctor+64C↑j
                 mov     eax, [esi+80h]
                 cmp     dword ptr [eax+10h], 18C7Ch
                 jge     loc_435FA6
@@ -82822,16 +82822,16 @@ loc_435B29:                             ; CODE XREF: QGMenuDlg_HandleInput+64C�
                 jmp     short loc_435B92
 ; ---------------------------------------------------------------------------
 
-loc_435B90:                             ; CODE XREF: QGMenuDlg_HandleInput+BEC↑j
+loc_435B90:                             ; CODE XREF: QGShopDlg_ctor+BEC↑j
                 xor     eax, eax
 
-loc_435B92:                             ; CODE XREF: QGMenuDlg_HandleInput+C1E↑j
+loc_435B92:                             ; CODE XREF: QGShopDlg_ctor+C1E↑j
                 test    ebx, 2000000h
                 mov     [esp+68h+var_4], 2Bh ; '+'
                 jz      short loc_435BA8
                 and     ebx, 0FDFFFFFFh
 
-loc_435BA8:                             ; CODE XREF: QGMenuDlg_HandleInput+C30↑j
+loc_435BA8:                             ; CODE XREF: QGShopDlg_ctor+C30↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -82868,21 +82868,21 @@ loc_435BA8:                             ; CODE XREF: QGMenuDlg_HandleInput+C30�
                 jmp     short loc_435C4D
 ; ---------------------------------------------------------------------------
 
-loc_435C4B:                             ; CODE XREF: QGMenuDlg_HandleInput+C5E↑j
+loc_435C4B:                             ; CODE XREF: QGShopDlg_ctor+C5E↑j
                 xor     eax, eax
 
-loc_435C4D:                             ; CODE XREF: QGMenuDlg_HandleInput+CD9↑j
+loc_435C4D:                             ; CODE XREF: QGShopDlg_ctor+CD9↑j
                 test    ebx, 8000000h
                 jz      short loc_435C5B
                 and     ebx, 0F7FFFFFFh
 
-loc_435C5B:                             ; CODE XREF: QGMenuDlg_HandleInput+CE3↑j
+loc_435C5B:                             ; CODE XREF: QGShopDlg_ctor+CE3↑j
                 test    ebx, 4000000h
                 mov     [esp+68h+var_4], 2Dh ; '-'
                 jz      short loc_435C71
                 and     ebx, 0FBFFFFFFh
 
-loc_435C71:                             ; CODE XREF: QGMenuDlg_HandleInput+CF9↑j
+loc_435C71:                             ; CODE XREF: QGShopDlg_ctor+CF9↑j
                 mov     edx, [esi+98h]
                 mov     [esi+0D8h], eax
                 lea     eax, [esp+68h+var_3C]
@@ -82925,16 +82925,16 @@ loc_435C71:                             ; CODE XREF: QGMenuDlg_HandleInput+CF9�
                 jmp     short loc_435D08
 ; ---------------------------------------------------------------------------
 
-loc_435D06:                             ; CODE XREF: QGMenuDlg_HandleInput+D62↑j
+loc_435D06:                             ; CODE XREF: QGShopDlg_ctor+D62↑j
                 xor     eax, eax
 
-loc_435D08:                             ; CODE XREF: QGMenuDlg_HandleInput+D94↑j
+loc_435D08:                             ; CODE XREF: QGShopDlg_ctor+D94↑j
                 test    ebx, 10000000h
                 mov     [esp+68h+var_4], 31h ; '1'
                 jz      short loc_435D1E
                 and     ebx, 0EFFFFFFFh
 
-loc_435D1E:                             ; CODE XREF: QGMenuDlg_HandleInput+DA6↑j
+loc_435D1E:                             ; CODE XREF: QGShopDlg_ctor+DA6↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -82963,16 +82963,16 @@ loc_435D1E:                             ; CODE XREF: QGMenuDlg_HandleInput+DA6�
                 jmp     short loc_435D80
 ; ---------------------------------------------------------------------------
 
-loc_435D7E:                             ; CODE XREF: QGMenuDlg_HandleInput+DDA↑j
+loc_435D7E:                             ; CODE XREF: QGShopDlg_ctor+DDA↑j
                 xor     eax, eax
 
-loc_435D80:                             ; CODE XREF: QGMenuDlg_HandleInput+E0C↑j
+loc_435D80:                             ; CODE XREF: QGShopDlg_ctor+E0C↑j
                 test    ebx, 20000000h
                 mov     [esp+68h+var_4], 33h ; '3'
                 jz      short loc_435D96
                 and     ebx, 0DFFFFFFFh
 
-loc_435D96:                             ; CODE XREF: QGMenuDlg_HandleInput+E1E↑j
+loc_435D96:                             ; CODE XREF: QGShopDlg_ctor+E1E↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -83023,7 +83023,7 @@ loc_435D96:                             ; CODE XREF: QGMenuDlg_HandleInput+E1E�
                 jmp     loc_435FB8
 ; ---------------------------------------------------------------------------
 
-loc_435E67:                             ; CODE XREF: QGMenuDlg_HandleInput+E63↑j
+loc_435E67:                             ; CODE XREF: QGShopDlg_ctor+E63↑j
                 xor     eax, eax
                 mov     ecx, esi
                 push    eax
@@ -83032,7 +83032,7 @@ loc_435E67:                             ; CODE XREF: QGMenuDlg_HandleInput+E63�
                 jmp     loc_435FB8
 ; ---------------------------------------------------------------------------
 
-loc_435E7A:                             ; CODE XREF: QGMenuDlg_HandleInput+E42↑j
+loc_435E7A:                             ; CODE XREF: QGShopDlg_ctor+E42↑j
                 push    28h ; '('
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 mov     ecx, g_inventory
@@ -83102,22 +83102,22 @@ loc_435E7A:                             ; CODE XREF: QGMenuDlg_HandleInput+E42�
                 jmp     short loc_435F76
 ; ---------------------------------------------------------------------------
 
-loc_435F70:                             ; CODE XREF: QGMenuDlg_HandleInput+F95↑j
+loc_435F70:                             ; CODE XREF: QGShopDlg_ctor+F95↑j
                 mov     ebx, [esp+68h+var_50]
                 xor     eax, eax
 
-loc_435F76:                             ; CODE XREF: QGMenuDlg_HandleInput+FFE↑j
+loc_435F76:                             ; CODE XREF: QGShopDlg_ctor+FFE↑j
                 test    bl, 2
                 jz      short loc_435F7E
                 and     ebx, 0FFFFFFFDh
 
-loc_435F7E:                             ; CODE XREF: QGMenuDlg_HandleInput+1009↑j
+loc_435F7E:                             ; CODE XREF: QGShopDlg_ctor+1009↑j
                 test    bl, 1
                 mov     [esp+68h+var_4], 38h ; '8'
                 jz      short loc_435F8E
                 and     ebx, 0FFFFFFFEh
 
-loc_435F8E:                             ; CODE XREF: QGMenuDlg_HandleInput+1019↑j
+loc_435F8E:                             ; CODE XREF: QGShopDlg_ctor+1019↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+6Ch+var_4], 0
@@ -83128,17 +83128,17 @@ loc_435F8E:                             ; CODE XREF: QGMenuDlg_HandleInput+1019�
                 jmp     short loc_435FBC
 ; ---------------------------------------------------------------------------
 
-loc_435FA6:                             ; CODE XREF: QGMenuDlg_HandleInput+BC6↑j
-                                        ; QGMenuDlg_HandleInput+BD0↑j
+loc_435FA6:                             ; CODE XREF: QGShopDlg_ctor+BC6↑j
+                                        ; QGShopDlg_ctor+BD0↑j
                 mov     [esi+0D8h], ebp
                 mov     [esi+0B4h], ebp
                 mov     [esi+0B0h], ebp
 
-loc_435FB8:                             ; CODE XREF: QGMenuDlg_HandleInput+EF2↑j
-                                        ; QGMenuDlg_HandleInput+F05↑j
+loc_435FB8:                             ; CODE XREF: QGShopDlg_ctor+EF2↑j
+                                        ; QGShopDlg_ctor+F05↑j
                 mov     ebx, [esp+68h+var_50]
 
-loc_435FBC:                             ; CODE XREF: QGMenuDlg_HandleInput+1034↑j
+loc_435FBC:                             ; CODE XREF: QGShopDlg_ctor+1034↑j
                 mov     ecx, esi
                 call    sub_436600
                 mov     eax, [esi+84h]
@@ -83149,10 +83149,10 @@ loc_435FBC:                             ; CODE XREF: QGMenuDlg_HandleInput+1034�
                 mov     ebp, 55h ; 'U'
                 jz      short loc_435FE2
 
-loc_435FDD:                             ; CODE XREF: QGMenuDlg_HandleInput+105C↑j
+loc_435FDD:                             ; CODE XREF: QGShopDlg_ctor+105C↑j
                 mov     ebp, 70h ; 'p'
 
-loc_435FE2:                             ; CODE XREF: QGMenuDlg_HandleInput+106B↑j
+loc_435FE2:                             ; CODE XREF: QGShopDlg_ctor+106B↑j
                 push    0D4h
                 push    offset g_heap_QGElement
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -83184,10 +83184,10 @@ loc_435FE2:                             ; CODE XREF: QGMenuDlg_HandleInput+106B�
                 jmp     short loc_436048
 ; ---------------------------------------------------------------------------
 
-loc_436046:                             ; CODE XREF: QGMenuDlg_HandleInput+108D↑j
+loc_436046:                             ; CODE XREF: QGShopDlg_ctor+108D↑j
                 xor     eax, eax
 
-loc_436048:                             ; CODE XREF: QGMenuDlg_HandleInput+10D4↑j
+loc_436048:                             ; CODE XREF: QGShopDlg_ctor+10D4↑j
                 push    eax
                 mov     ecx, esi
                 mov     [esp+6Ch+var_4], 0
@@ -83206,7 +83206,7 @@ loc_436048:                             ; CODE XREF: QGMenuDlg_HandleInput+10D4�
                 sub     edi, edx
                 lea     ecx, [edx-1]
 
-loc_43607C:                             ; CODE XREF: QGMenuDlg_HandleInput+1116↓j
+loc_43607C:                             ; CODE XREF: QGShopDlg_ctor+1116↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edi+ecx]
@@ -83228,7 +83228,7 @@ loc_43607C:                             ; CODE XREF: QGMenuDlg_HandleInput+1116�
                 add     esp, 58h
                 retn    8
 ; } // starts at 434F70
-QGMenuDlg_HandleInput endp
+QGShopDlg_ctor  endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -83260,7 +83260,7 @@ loc_4360CF:                             ; CODE XREF: .text:004360BD↑j
 
 
 sub_4360E0      proc near               ; CODE XREF: .text:004360B3↑p
-                mov     dword ptr [ecx], offset off_5093E0
+                mov     dword ptr [ecx], offset QGShopDlg_vtbl
                 mov     dword ptr [ecx+10h], offset off_5093D8
                 mov     dword ptr [ecx+40h], offset off_5093D0
                 jmp     sub_4339F0
@@ -83317,8 +83317,9 @@ sub_436100      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (?) vtable +0x20: hit-tests the widgets (+0xA0..+0xB4 ids), quantity +/- via sub_4364C0, refreshes the price (sub_4366C0); no price negotiation anywhere in the dialog
 
-sub_436150      proc near               ; DATA XREF: .rdata:00509400↓o
+QGShopDlg_HandleMouse proc near         ; DATA XREF: .rdata:00509400↓o
 
 var_1C          = byte ptr -1Ch
 var_C           = dword ptr -0Ch
@@ -83352,14 +83353,14 @@ arg_0           = dword ptr  4
                 mov     ecx, [esi+84h]
                 mov     dword ptr [ecx+28h], 1
 
-loc_4361A0:                             ; CODE XREF: sub_436150+41↑j
+loc_4361A0:                             ; CODE XREF: QGShopDlg_HandleMouse+41↑j
                 push    ebx
                 mov     ecx, esi
                 call    sub_433C10
                 jmp     loc_43649C
 ; ---------------------------------------------------------------------------
 
-loc_4361AD:                             ; CODE XREF: sub_436150+25↑j
+loc_4361AD:                             ; CODE XREF: QGShopDlg_HandleMouse+25↑j
                 mov     edx, [esi+0A4h]
                 xor     ebp, ebp
                 cmp     [edx+0B0h], ebp
@@ -83371,7 +83372,7 @@ loc_4361AD:                             ; CODE XREF: sub_436150+25↑j
                 push    ebp
                 call    dword ptr [eax+20h]
 
-loc_4361CE:                             ; CODE XREF: sub_436150+76↑j
+loc_4361CE:                             ; CODE XREF: QGShopDlg_HandleMouse+76↑j
                 mov     eax, [esi+0A0h]
                 mov     [esi+24h], ebp
                 cmp     eax, ebp
@@ -83406,7 +83407,7 @@ loc_4361CE:                             ; CODE XREF: sub_436150+76↑j
                 mov     eax, [ecx]
                 call    dword ptr [eax+10h]
 
-loc_436257:                             ; CODE XREF: sub_436150+C9↑j
+loc_436257:                             ; CODE XREF: QGShopDlg_HandleMouse+C9↑j
                 mov     eax, [esi+98h]
                 cmp     eax, 1
                 jle     short loc_436280
@@ -83419,12 +83420,12 @@ loc_436257:                             ; CODE XREF: sub_436150+C9↑j
                 mov     eax, [ecx]
                 call    dword ptr [eax+10h]
 
-loc_436280:                             ; CODE XREF: sub_436150+110↑j
+loc_436280:                             ; CODE XREF: QGShopDlg_HandleMouse+110↑j
                 mov     ecx, esi
                 call    sub_436600
 
-loc_436287:                             ; CODE XREF: sub_436150+89↑j
-                                        ; sub_436150+AC↑j ...
+loc_436287:                             ; CODE XREF: QGShopDlg_HandleMouse+89↑j
+                                        ; QGShopDlg_HandleMouse+AC↑j ...
                 mov     eax, [esi+0D8h]
                 cmp     eax, ebp
                 jz      short loc_4362B1
@@ -83439,12 +83440,12 @@ loc_436287:                             ; CODE XREF: sub_436150+89↑j
                 mov     ecx, esi
                 call    sub_4364C0
 
-loc_4362B1:                             ; CODE XREF: sub_436150+13F↑j
-                                        ; sub_436150+157↑j
+loc_4362B1:                             ; CODE XREF: QGShopDlg_HandleMouse+13F↑j
+                                        ; QGShopDlg_HandleMouse+157↑j
                 cmp     ebx, [esi+0A4h]
                 jnz     short loc_436313
                 mov     ecx, esi
-                call    sub_4366C0
+                call    QGShopDlg_UpdateTotals
                 test    eax, eax
                 jz      loc_43649C
                 mov     ecx, [esi+0A4h]
@@ -83457,7 +83458,7 @@ loc_4362B1:                             ; CODE XREF: sub_436150+13F↑j
                 mov     ecx, [esi+0ACh]
                 mov     [ecx+18h], ebp
 
-loc_4362ED:                             ; CODE XREF: sub_436150+189↑j
+loc_4362ED:                             ; CODE XREF: QGShopDlg_HandleMouse+189↑j
                 cmp     [esi+0D8h], ebp
                 jz      short loc_436307
                 mov     edx, [esi+0B0h]
@@ -83465,14 +83466,14 @@ loc_4362ED:                             ; CODE XREF: sub_436150+189↑j
                 mov     eax, [esi+0B4h]
                 mov     [eax+18h], ebp
 
-loc_436307:                             ; CODE XREF: sub_436150+1A3↑j
+loc_436307:                             ; CODE XREF: QGShopDlg_HandleMouse+1A3↑j
                 mov     edx, [esi]
                 mov     ecx, esi
                 call    dword ptr [edx+14h]
                 jmp     loc_43649C
 ; ---------------------------------------------------------------------------
 
-loc_436313:                             ; CODE XREF: sub_436150+167↑j
+loc_436313:                             ; CODE XREF: QGShopDlg_HandleMouse+167↑j
                 mov     edi, [esi+0D8h]
                 cmp     ebx, edi
                 jnz     short loc_436343
@@ -83483,7 +83484,7 @@ loc_436313:                             ; CODE XREF: sub_436150+167↑j
                 push    ebp
                 call    dword ptr [eax+20h]
 
-loc_43632A:                             ; CODE XREF: sub_436150+1D2↑j
+loc_43632A:                             ; CODE XREF: QGShopDlg_HandleMouse+1D2↑j
                 cmp     edi, ebp
                 mov     [esi+24h], edi
                 jz      loc_43649C
@@ -83494,7 +83495,7 @@ loc_43632A:                             ; CODE XREF: sub_436150+1D2↑j
                 jmp     loc_43649C
 ; ---------------------------------------------------------------------------
 
-loc_436343:                             ; CODE XREF: sub_436150+1CB↑j
+loc_436343:                             ; CODE XREF: QGShopDlg_HandleMouse+1CB↑j
                 cmp     ebx, [esi+0B0h]
                 jnz     short loc_43635F
                 mov     eax, [esi+98h]
@@ -83505,7 +83506,7 @@ loc_436343:                             ; CODE XREF: sub_436150+1CB↑j
                 jmp     loc_43649C
 ; ---------------------------------------------------------------------------
 
-loc_43635F:                             ; CODE XREF: sub_436150+1F9↑j
+loc_43635F:                             ; CODE XREF: QGShopDlg_HandleMouse+1F9↑j
                 cmp     ebx, [esi+0B4h]
                 jnz     short loc_43637B
                 mov     ecx, [esi+98h]
@@ -83516,7 +83517,7 @@ loc_43635F:                             ; CODE XREF: sub_436150+1F9↑j
                 jmp     loc_43649C
 ; ---------------------------------------------------------------------------
 
-loc_43637B:                             ; CODE XREF: sub_436150+215↑j
+loc_43637B:                             ; CODE XREF: QGShopDlg_HandleMouse+215↑j
                 mov     edi, [esi+0D4h]
                 cmp     ebx, edi
                 jnz     short loc_4363AB
@@ -83527,7 +83528,7 @@ loc_43637B:                             ; CODE XREF: sub_436150+215↑j
                 push    ebp
                 call    dword ptr [edx+20h]
 
-loc_436392:                             ; CODE XREF: sub_436150+23A↑j
+loc_436392:                             ; CODE XREF: QGShopDlg_HandleMouse+23A↑j
                 cmp     edi, ebp
                 mov     [esi+24h], edi
                 jz      loc_43649C
@@ -83538,7 +83539,7 @@ loc_436392:                             ; CODE XREF: sub_436150+23A↑j
                 jmp     loc_43649C
 ; ---------------------------------------------------------------------------
 
-loc_4363AB:                             ; CODE XREF: sub_436150+233↑j
+loc_4363AB:                             ; CODE XREF: QGShopDlg_HandleMouse+233↑j
                 cmp     ebx, [esi+0A8h]
                 jnz     short loc_436408
                 mov     edx, [esi+90h]
@@ -83565,7 +83566,7 @@ loc_4363AB:                             ; CODE XREF: sub_436150+233↑j
                 jmp     short loc_436477
 ; ---------------------------------------------------------------------------
 
-loc_436408:                             ; CODE XREF: sub_436150+261↑j
+loc_436408:                             ; CODE XREF: QGShopDlg_HandleMouse+261↑j
                 cmp     ebx, [esi+0ACh]
                 jnz     loc_43649C
                 mov     ecx, [esi+90h]
@@ -83577,7 +83578,7 @@ loc_436408:                             ; CODE XREF: sub_436150+261↑j
                 jge     short loc_436432
                 mov     [esi+90h], edi
 
-loc_436432:                             ; CODE XREF: sub_436150+2DA↑j
+loc_436432:                             ; CODE XREF: QGShopDlg_HandleMouse+2DA↑j
                 mov     ecx, [esi+90h]
                 lea     edx, [esp+2Ch+var_1C]
                 push    ecx
@@ -83597,7 +83598,7 @@ loc_436432:                             ; CODE XREF: sub_436150+2DA↑j
                 cmp     eax, edi
                 jle     short loc_436495
 
-loc_436477:                             ; CODE XREF: sub_436150+2B6↑j
+loc_436477:                             ; CODE XREF: QGShopDlg_HandleMouse+2B6↑j
                 imul    eax, [esi+90h]
                 mov     ecx, [esi+0CCh]
                 push    eax
@@ -83607,13 +83608,13 @@ loc_436477:                             ; CODE XREF: sub_436150+2B6↑j
                 mov     eax, [ecx]
                 call    dword ptr [eax+10h]
 
-loc_436495:                             ; CODE XREF: sub_436150+2B0↑j
-                                        ; sub_436150+325↑j
+loc_436495:                             ; CODE XREF: QGShopDlg_HandleMouse+2B0↑j
+                                        ; QGShopDlg_HandleMouse+325↑j
                 mov     ecx, esi
                 call    sub_436600
 
-loc_43649C:                             ; CODE XREF: sub_436150+58↑j
-                                        ; sub_436150+6B↑j ...
+loc_43649C:                             ; CODE XREF: QGShopDlg_HandleMouse+58↑j
+                                        ; QGShopDlg_HandleMouse+6B↑j ...
                 mov     ecx, [esp+2Ch+var_C]
                 pop     edi
                 pop     esi
@@ -83623,7 +83624,7 @@ loc_43649C:                             ; CODE XREF: sub_436150+58↑j
                 add     esp, 1Ch
                 retn    4
 ; } // starts at 436150
-sub_436150      endp
+QGShopDlg_HandleMouse endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -83631,8 +83632,8 @@ sub_436150      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4364C0      proc near               ; CODE XREF: sub_436150+15C↑p
-                                        ; sub_436150+205↑p ...
+sub_4364C0      proc near               ; CODE XREF: QGShopDlg_HandleMouse+15C↑p
+                                        ; QGShopDlg_HandleMouse+205↑p ...
 
 var_1C          = byte ptr -1Ch
 var_C           = dword ptr -0Ch
@@ -83759,8 +83760,8 @@ sub_4364C0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_436600      proc near               ; CODE XREF: QGMenuDlg_HandleInput+104E↑p
-                                        ; sub_436150+132↑p ...
+sub_436600      proc near               ; CODE XREF: QGShopDlg_ctor+104E↑p
+                                        ; QGShopDlg_HandleMouse+132↑p ...
                 mov     eax, [ecx+98h]
                 mov     edx, 1
                 push    esi
@@ -83830,8 +83831,9 @@ sub_436600      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (?) recomputes and draws unit price * quantity and the money (GetMoney + savings)
 
-sub_4366C0      proc near               ; CODE XREF: sub_436150+16B↑p
+QGShopDlg_UpdateTotals proc near        ; CODE XREF: QGShopDlg_HandleMouse+16B↑p
 
 var_8           = dword ptr -8
 var_4           = dword ptr -4
@@ -83862,7 +83864,7 @@ var_4           = dword ptr -4
                 jmp     loc_436BDC
 ; ---------------------------------------------------------------------------
 
-loc_436704:                             ; CODE XREF: sub_4366C0+14↑j
+loc_436704:                             ; CODE XREF: QGShopDlg_UpdateTotals+14↑j
                 mov     ecx, [eax+0Ch]
                 test    ecx, ecx
                 jz      short loc_436773
@@ -83873,10 +83875,10 @@ loc_436704:                             ; CODE XREF: sub_4366C0+14↑j
                 jmp     short loc_436723
 ; ---------------------------------------------------------------------------
 
-loc_43671D:                             ; CODE XREF: sub_4366C0+53↑j
+loc_43671D:                             ; CODE XREF: QGShopDlg_UpdateTotals+53↑j
                 mov     edi, [esi+8Ch]
 
-loc_436723:                             ; CODE XREF: sub_4366C0+5B↑j
+loc_436723:                             ; CODE XREF: QGShopDlg_UpdateTotals+5B↑j
                 mov     ecx, g_game
                 mov     edx, [ecx]
                 call    dword ptr [edx+1DCh]
@@ -83906,10 +83908,10 @@ loc_436723:                             ; CODE XREF: sub_4366C0+5B↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_436773:                             ; CODE XREF: sub_4366C0+49↑j
+loc_436773:                             ; CODE XREF: QGShopDlg_UpdateTotals+49↑j
                 mov     ecx, g_game
 
-loc_436779:                             ; CODE XREF: sub_4366C0+7F↑j
+loc_436779:                             ; CODE XREF: QGShopDlg_UpdateTotals+7F↑j
                 mov     eax, [esi+0A0h]
                 test    eax, eax
                 jnz     short loc_436792
@@ -83923,7 +83925,7 @@ loc_436779:                             ; CODE XREF: sub_4366C0+7F↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_436792:                             ; CODE XREF: sub_4366C0+C1↑j
+loc_436792:                             ; CODE XREF: QGShopDlg_UpdateTotals+C1↑j
                 mov     eax, [esi+90h]
                 mov     edi, [esi+94h]
                 xor     edx, edx
@@ -83943,11 +83945,11 @@ loc_436792:                             ; CODE XREF: sub_4366C0+C1↑j
                 test    ebx, ebx
                 jnz     short loc_436808
 
-loc_4367C6:                             ; CODE XREF: sub_4366C0+FC↑j
+loc_4367C6:                             ; CODE XREF: QGShopDlg_UpdateTotals+FC↑j
                 cmp     eax, edi
                 jle     short loc_436808
 
-loc_4367CA:                             ; CODE XREF: sub_4366C0+100↑j
+loc_4367CA:                             ; CODE XREF: QGShopDlg_UpdateTotals+100↑j
                 mov     eax, [edx+6Ch]
                 test    eax, eax
                 jz      loc_436A99
@@ -83975,8 +83977,8 @@ loc_4367CA:                             ; CODE XREF: sub_4366C0+100↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_436808:                             ; CODE XREF: sub_4366C0+EB↑j
-                                        ; sub_4366C0+EF↑j ...
+loc_436808:                             ; CODE XREF: QGShopDlg_UpdateTotals+EB↑j
+                                        ; QGShopDlg_UpdateTotals+EF↑j ...
                 mov     [esi+94h], eax
                 mov     eax, g_game
                 mov     ebx, [esi+84h]
@@ -84008,30 +84010,30 @@ loc_436808:                             ; CODE XREF: sub_4366C0+EB↑j
                 jmp     ds:jpt_436863[eax*4] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_43686A:                             ; CODE XREF: sub_4366C0+1A3↑j
+loc_43686A:                             ; CODE XREF: QGShopDlg_UpdateTotals+1A3↑j
                                         ; DATA XREF: .text:jpt_436863↓o
                 add     edi, 0Ah        ; jumptable 00436863 case 0
                 jmp     short def_436863 ; jumptable 00436863 default case, case 2
 ; ---------------------------------------------------------------------------
 
-loc_43686F:                             ; CODE XREF: sub_4366C0+1A3↑j
+loc_43686F:                             ; CODE XREF: QGShopDlg_UpdateTotals+1A3↑j
                                         ; DATA XREF: .text:jpt_436863↓o
                 add     edi, 5          ; jumptable 00436863 case 1
                 jmp     short def_436863 ; jumptable 00436863 default case, case 2
 ; ---------------------------------------------------------------------------
 
-loc_436874:                             ; CODE XREF: sub_4366C0+1A3↑j
+loc_436874:                             ; CODE XREF: QGShopDlg_UpdateTotals+1A3↑j
                                         ; DATA XREF: .text:jpt_436863↓o
                 sub     edi, 5          ; jumptable 00436863 case 3
                 jmp     short def_436863 ; jumptable 00436863 default case, case 2
 ; ---------------------------------------------------------------------------
 
-loc_436879:                             ; CODE XREF: sub_4366C0+1A3↑j
+loc_436879:                             ; CODE XREF: QGShopDlg_UpdateTotals+1A3↑j
                                         ; DATA XREF: .text:jpt_436863↓o
                 sub     edi, 0Ah        ; jumptable 00436863 case 4
 
-def_436863:                             ; CODE XREF: sub_4366C0+1A1↑j
-                                        ; sub_4366C0+1A3↑j ...
+def_436863:                             ; CODE XREF: QGShopDlg_UpdateTotals+1A1↑j
+                                        ; QGShopDlg_UpdateTotals+1A3↑j ...
                 mov     eax, [esi+9Ch]  ; jumptable 00436863 default case, case 2
                 cmp     eax, 3
                 jg      short loc_4368D5
@@ -84059,12 +84061,12 @@ def_436863:                             ; CODE XREF: sub_4366C0+1A1↑j
                 jmp     short loc_4368DF
 ; ---------------------------------------------------------------------------
 
-loc_4368D5:                             ; CODE XREF: sub_4366C0+1C5↑j
+loc_4368D5:                             ; CODE XREF: QGShopDlg_UpdateTotals+1C5↑j
                 mov     ebp, [esi+8Ch]
                 mov     [esp+18h+var_8], ebp
 
-loc_4368DF:                             ; CODE XREF: sub_4366C0+20C↑j
-                                        ; sub_4366C0+213↑j
+loc_4368DF:                             ; CODE XREF: QGShopDlg_UpdateTotals+20C↑j
+                                        ; QGShopDlg_UpdateTotals+213↑j
                 mov     ecx, [ebx+0Ch]
                 test    ecx, ecx
                 jz      short loc_4368F8
@@ -84074,13 +84076,13 @@ loc_4368DF:                             ; CODE XREF: sub_4366C0+20C↑j
                 test    ecx, ecx
                 jnz     loc_43698E
 
-loc_4368F8:                             ; CODE XREF: sub_4366C0+224↑j
+loc_4368F8:                             ; CODE XREF: QGShopDlg_UpdateTotals+224↑j
                 mov     eax, [esi+90h]
                 mov     edx, [esp+18h+var_8]
                 cmp     eax, edx
                 jg      loc_43698A
 
-loc_43690A:                             ; CODE XREF: sub_4366C0+22E↑j
+loc_43690A:                             ; CODE XREF: QGShopDlg_UpdateTotals+22E↑j
                 mov     ecx, [esi+0D0h]
                 push    eax
                 mov     [esi+8Ch], eax
@@ -84110,7 +84112,7 @@ loc_43690A:                             ; CODE XREF: sub_4366C0+22E↑j
                 mov     edx, [ecx]
                 call    dword ptr [edx+10h]
 
-loc_436974:                             ; CODE XREF: sub_4366C0+270↑j
+loc_436974:                             ; CODE XREF: QGShopDlg_UpdateTotals+270↑j
                 mov     ecx, esi
                 call    sub_436600
                 mov     ecx, esi
@@ -84123,11 +84125,11 @@ loc_436974:                             ; CODE XREF: sub_4366C0+270↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_43698A:                             ; CODE XREF: sub_4366C0+244↑j
+loc_43698A:                             ; CODE XREF: QGShopDlg_UpdateTotals+244↑j
                 test    ecx, ecx
                 jz      short loc_4369A0
 
-loc_43698E:                             ; CODE XREF: sub_4366C0+232↑j
+loc_43698E:                             ; CODE XREF: QGShopDlg_UpdateTotals+232↑j
                 mov     eax, [esi+80h]
                 mov     eax, [eax+14h]
                 cdq
@@ -84137,12 +84139,12 @@ loc_43698E:                             ; CODE XREF: sub_4366C0+232↑j
                 jmp     short loc_4369AC
 ; ---------------------------------------------------------------------------
 
-loc_4369A0:                             ; CODE XREF: sub_4366C0+2CC↑j
+loc_4369A0:                             ; CODE XREF: QGShopDlg_UpdateTotals+2CC↑j
                 mov     edx, [esi+80h]
                 mov     eax, [edx+14h]
                 lea     eax, [edi+eax*2]
 
-loc_4369AC:                             ; CODE XREF: sub_4366C0+2DE↑j
+loc_4369AC:                             ; CODE XREF: QGShopDlg_UpdateTotals+2DE↑j
                 test    ecx, ecx
                 jz      short loc_4369C0
                 cmp     [esi+90h], eax
@@ -84150,17 +84152,17 @@ loc_4369AC:                             ; CODE XREF: sub_4366C0+2DE↑j
                 test    ecx, ecx
                 jnz     loc_436AA6
 
-loc_4369C0:                             ; CODE XREF: sub_4366C0+2EE↑j
+loc_4369C0:                             ; CODE XREF: QGShopDlg_UpdateTotals+2EE↑j
                 cmp     [esi+90h], eax
                 jle     loc_436AA6
 
-loc_4369CC:                             ; CODE XREF: sub_4366C0+2F6↑j
+loc_4369CC:                             ; CODE XREF: QGShopDlg_UpdateTotals+2F6↑j
                 mov     eax, [esp+18h+var_4]
                 test    eax, eax
                 jz      short loc_4369DA
                 inc     dword ptr [esi+0DCh]
 
-loc_4369DA:                             ; CODE XREF: sub_4366C0+312↑j
+loc_4369DA:                             ; CODE XREF: QGShopDlg_UpdateTotals+312↑j
                 mov     eax, [esi+0DCh]
                 dec     eax             ; switch 4 cases
                 cmp     eax, 3
@@ -84168,21 +84170,21 @@ loc_4369DA:                             ; CODE XREF: sub_4366C0+312↑j
                 jmp     ds:jpt_4369E6[eax*4] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_4369ED:                             ; CODE XREF: sub_4366C0+326↑j
+loc_4369ED:                             ; CODE XREF: QGShopDlg_UpdateTotals+326↑j
                                         ; DATA XREF: .text:jpt_4369E6↓o
                 mov     ecx, [ebx+70h]  ; jumptable 004369E6 case 1
                 mov     [ebx+4Ch], ecx
                 jmp     short def_4369E6 ; jumptable 004369E6 default case
 ; ---------------------------------------------------------------------------
 
-loc_4369F5:                             ; CODE XREF: sub_4366C0+326↑j
+loc_4369F5:                             ; CODE XREF: QGShopDlg_UpdateTotals+326↑j
                                         ; DATA XREF: .text:jpt_4369E6↓o
                 mov     edx, [ebx+74h]  ; jumptable 004369E6 case 2
                 mov     [ebx+4Ch], edx
                 jmp     short def_4369E6 ; jumptable 004369E6 default case
 ; ---------------------------------------------------------------------------
 
-loc_4369FD:                             ; CODE XREF: sub_4366C0+326↑j
+loc_4369FD:                             ; CODE XREF: QGShopDlg_UpdateTotals+326↑j
                                         ; DATA XREF: .text:jpt_4369E6↓o
                 mov     eax, [ebx+78h]  ; jumptable 004369E6 case 3
                 mov     [ebx+4Ch], eax
@@ -84191,14 +84193,14 @@ loc_4369FD:                             ; CODE XREF: sub_4366C0+326↑j
                 test    eax, eax
                 jnz     short def_4369E6 ; jumptable 004369E6 default case
 
-loc_436A10:                             ; CODE XREF: sub_4366C0+326↑j
+loc_436A10:                             ; CODE XREF: QGShopDlg_UpdateTotals+326↑j
                                         ; DATA XREF: .text:jpt_4369E6↓o
                 mov     eax, [ebx+7Ch]  ; jumptable 004369E6 case 4
                 test    eax, eax
                 jz      short loc_436A1A
                 mov     [ebx+4Ch], eax
 
-loc_436A1A:                             ; CODE XREF: sub_4366C0+355↑j
+loc_436A1A:                             ; CODE XREF: QGShopDlg_UpdateTotals+355↑j
                 mov     ecx, g_game
                 push    0FFFFFFECh
                 mov     ecx, [ecx+80h]
@@ -84211,12 +84213,12 @@ loc_436A1A:                             ; CODE XREF: sub_4366C0+355↑j
                 dec     ecx
                 mov     [eax+34h], ecx
 
-loc_436A42:                             ; CODE XREF: sub_4366C0+37C↑j
+loc_436A42:                             ; CODE XREF: QGShopDlg_UpdateTotals+37C↑j
                 mov     eax, [esi+84h]
                 mov     dword ptr [eax+10h], 1
 
-def_4369E6:                             ; CODE XREF: sub_4366C0+324↑j
-                                        ; sub_4366C0+333↑j ...
+def_4369E6:                             ; CODE XREF: QGShopDlg_UpdateTotals+324↑j
+                                        ; QGShopDlg_UpdateTotals+333↑j ...
                 mov     edx, [esi+84h]  ; jumptable 004369E6 default case
                 mov     eax, [edx+4Ch]
                 test    eax, eax
@@ -84238,13 +84240,13 @@ def_4369E6:                             ; CODE XREF: sub_4366C0+324↑j
                 push    edx
                 call    dword ptr [edi+134h]
 
-loc_436A88:                             ; CODE XREF: sub_4366C0+39A↑j
+loc_436A88:                             ; CODE XREF: QGShopDlg_UpdateTotals+39A↑j
                 mov     eax, [esi+84h]
                 mov     ecx, [eax+10h]
                 test    ecx, ecx
                 jz      loc_436BF4
 
-loc_436A99:                             ; CODE XREF: sub_4366C0+10F↑j
+loc_436A99:                             ; CODE XREF: QGShopDlg_UpdateTotals+10F↑j
                 mov     eax, 1
                 pop     edi
                 pop     esi
@@ -84254,8 +84256,8 @@ loc_436A99:                             ; CODE XREF: sub_4366C0+10F↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_436AA6:                             ; CODE XREF: sub_4366C0+2FA↑j
-                                        ; sub_4366C0+306↑j
+loc_436AA6:                             ; CODE XREF: QGShopDlg_UpdateTotals+2FA↑j
+                                        ; QGShopDlg_UpdateTotals+306↑j
                 mov     eax, [esi+9Ch]
                 cmp     eax, 5
                 jge     short loc_436ADD
@@ -84270,14 +84272,14 @@ loc_436AA6:                             ; CODE XREF: sub_4366C0+2FA↑j
                 jnz     short loc_436ACD
                 mov     eax, [esp+18h+var_8]
 
-loc_436ACD:                             ; CODE XREF: sub_4366C0+407↑j
+loc_436ACD:                             ; CODE XREF: QGShopDlg_UpdateTotals+407↑j
                 mov     ecx, [esi+8Ch]
                 add     ecx, eax
                 sar     ecx, 1
                 mov     [esi+8Ch], ecx
 
-loc_436ADD:                             ; CODE XREF: sub_4366C0+3EF↑j
-                                        ; sub_4366C0+3F7↑j
+loc_436ADD:                             ; CODE XREF: QGShopDlg_UpdateTotals+3EF↑j
+                                        ; QGShopDlg_UpdateTotals+3F7↑j
                 mov     eax, [esi+9Ch]
                 dec     eax             ; switch 4 cases
                 cmp     eax, 3
@@ -84285,20 +84287,20 @@ loc_436ADD:                             ; CODE XREF: sub_4366C0+3EF↑j
                 jmp     ds:jpt_436AE9[eax*4] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_436AF0:                             ; CODE XREF: sub_4366C0+429↑j
+loc_436AF0:                             ; CODE XREF: QGShopDlg_UpdateTotals+429↑j
                                         ; DATA XREF: .text:jpt_436AE9↓o
                 mov     edx, [ebx+50h]  ; jumptable 00436AE9 case 1
                 jmp     short loc_436B32
 ; ---------------------------------------------------------------------------
 
-loc_436AF5:                             ; CODE XREF: sub_4366C0+429↑j
+loc_436AF5:                             ; CODE XREF: QGShopDlg_UpdateTotals+429↑j
                                         ; DATA XREF: .text:jpt_436AE9↓o
                 mov     eax, [ebx+54h]  ; jumptable 00436AE9 case 2
                 mov     [ebx+4Ch], eax
                 jmp     short loc_436B35
 ; ---------------------------------------------------------------------------
 
-loc_436AFD:                             ; CODE XREF: sub_4366C0+429↑j
+loc_436AFD:                             ; CODE XREF: QGShopDlg_UpdateTotals+429↑j
                                         ; DATA XREF: .text:jpt_436AE9↓o
                 mov     ecx, [ebx+58h]  ; jumptable 00436AE9 case 3
                 mov     [ebx+4Ch], ecx
@@ -84307,7 +84309,7 @@ loc_436AFD:                             ; CODE XREF: sub_4366C0+429↑j
                 test    eax, eax
                 jnz     short loc_436B35
 
-loc_436B10:                             ; CODE XREF: sub_4366C0+429↑j
+loc_436B10:                             ; CODE XREF: QGShopDlg_UpdateTotals+429↑j
                                         ; DATA XREF: .text:jpt_436AE9↓o
                 mov     eax, [ebx+0Ch]  ; jumptable 00436AE9 case 4
                 test    eax, eax
@@ -84315,10 +84317,10 @@ loc_436B10:                             ; CODE XREF: sub_4366C0+429↑j
                 jnz     short loc_436B1D
                 mov     eax, [esp+18h+var_8]
 
-loc_436B1D:                             ; CODE XREF: sub_4366C0+457↑j
+loc_436B1D:                             ; CODE XREF: QGShopDlg_UpdateTotals+457↑j
                 mov     [esi+8Ch], eax
 
-def_436AE9:                             ; CODE XREF: sub_4366C0+427↑j
+def_436AE9:                             ; CODE XREF: QGShopDlg_UpdateTotals+427↑j
                 mov     eax, [ebx+5Ch]  ; jumptable 00436AE9 default case
                 test    eax, eax
                 jz      short loc_436B2F
@@ -84326,21 +84328,21 @@ def_436AE9:                             ; CODE XREF: sub_4366C0+427↑j
                 jmp     short loc_436B35
 ; ---------------------------------------------------------------------------
 
-loc_436B2F:                             ; CODE XREF: sub_4366C0+468↑j
+loc_436B2F:                             ; CODE XREF: QGShopDlg_UpdateTotals+468↑j
                 mov     edx, [ebx+58h]
 
-loc_436B32:                             ; CODE XREF: sub_4366C0+433↑j
+loc_436B32:                             ; CODE XREF: QGShopDlg_UpdateTotals+433↑j
                 mov     [ebx+4Ch], edx
 
-loc_436B35:                             ; CODE XREF: sub_4366C0+43B↑j
-                                        ; sub_4366C0+44E↑j ...
+loc_436B35:                             ; CODE XREF: QGShopDlg_UpdateTotals+43B↑j
+                                        ; QGShopDlg_UpdateTotals+44E↑j ...
                 mov     ecx, [esi+8Ch]
                 mov     eax, 1
                 cmp     ecx, eax
                 jge     short loc_436B4A
                 mov     [esi+8Ch], eax
 
-loc_436B4A:                             ; CODE XREF: sub_4366C0+482↑j
+loc_436B4A:                             ; CODE XREF: QGShopDlg_UpdateTotals+482↑j
                 mov     ecx, [esi+0D0h]
                 mov     edx, [esi+8Ch]
                 push    edx
@@ -84370,7 +84372,7 @@ loc_436B4A:                             ; CODE XREF: sub_4366C0+482↑j
                 mov     edx, [ecx]
                 call    dword ptr [edx+10h]
 
-loc_436BB4:                             ; CODE XREF: sub_4366C0+4B0↑j
+loc_436BB4:                             ; CODE XREF: QGShopDlg_UpdateTotals+4B0↑j
                 mov     ecx, esi
                 call    sub_436600
                 mov     esi, [esi+84h]
@@ -84385,7 +84387,7 @@ loc_436BB4:                             ; CODE XREF: sub_4366C0+4B0↑j
                 push    esi
                 push    offset sub_434300
 
-loc_436BDC:                             ; CODE XREF: sub_4366C0+3F↑j
+loc_436BDC:                             ; CODE XREF: QGShopDlg_UpdateTotals+3F↑j
                 mov     di, [eax+4]
                 push    edi
                 mov     di, [eax+2]
@@ -84396,8 +84398,8 @@ loc_436BDC:                             ; CODE XREF: sub_4366C0+3F↑j
                 push    eax
                 call    dword ptr [edx+134h]
 
-loc_436BF4:                             ; CODE XREF: sub_4366C0+1B↑j
-                                        ; sub_4366C0+3D3↑j ...
+loc_436BF4:                             ; CODE XREF: QGShopDlg_UpdateTotals+1B↑j
+                                        ; QGShopDlg_UpdateTotals+3D3↑j ...
                 pop     edi
                 pop     esi
                 pop     ebp
@@ -84405,20 +84407,20 @@ loc_436BF4:                             ; CODE XREF: sub_4366C0+1B↑j
                 pop     ebx
                 add     esp, 8
                 retn
-sub_4366C0      endp
+QGShopDlg_UpdateTotals endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
-jpt_436863      dd offset loc_43686A    ; DATA XREF: sub_4366C0+1A3↑r
+jpt_436863      dd offset loc_43686A    ; DATA XREF: QGShopDlg_UpdateTotals+1A3↑r
                 dd offset loc_43686F    ; jump table for switch statement
                 dd offset def_436863
                 dd offset loc_436874
                 dd offset loc_436879
-jpt_4369E6      dd offset loc_4369ED    ; DATA XREF: sub_4366C0+326↑r
+jpt_4369E6      dd offset loc_4369ED    ; DATA XREF: QGShopDlg_UpdateTotals+326↑r
                 dd offset loc_4369F5    ; jump table for switch statement
                 dd offset loc_4369FD
                 dd offset loc_436A10
-jpt_436AE9      dd offset loc_436AF0    ; DATA XREF: sub_4366C0+429↑r
+jpt_436AE9      dd offset loc_436AF0    ; DATA XREF: QGShopDlg_UpdateTotals+429↑r
                 dd offset loc_436AF5    ; jump table for switch statement
                 dd offset loc_436AFD
                 dd offset loc_436B10
@@ -128412,7 +128414,7 @@ sub_453070      endp
 
 
 sub_4531D0      proc near               ; CODE XREF: sub_42EC50+8CD↑p
-                                        ; QGMenuDlg_HandleInput+829↑p ...
+                                        ; QGShopDlg_ctor+829↑p ...
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -322682,7 +322684,7 @@ sub_4CD290      endp
 
 
 sub_4CD2B0      proc near               ; CODE XREF: QGMenuDlg_ShowItemInfo+178↑p
-                                        ; QGMenuDlg_HandleInput+F5B↑p ...
+                                        ; QGShopDlg_ctor+F5B↑p ...
 
 var_11          = byte ptr -11h
 var_10          = byte ptr -10h
@@ -322830,8 +322832,8 @@ sub_4CD320      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4CD3B0      proc near               ; CODE XREF: sub_436150+9C↑p
-                                        ; sub_436150+147↑p ...
+sub_4CD3B0      proc near               ; CODE XREF: QGShopDlg_HandleMouse+9C↑p
+                                        ; QGShopDlg_HandleMouse+147↑p ...
 
 arg_0           = dword ptr  4
 
@@ -395591,7 +395593,7 @@ SEH_434DA0:                             ; DATA XREF: sub_434DA0+2↑o
 ; END OF FUNCTION CHUNK FOR sub_434DA0
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR QGMenuDlg_HandleInput
+; START OF FUNCTION CHUNK FOR QGShopDlg_ctor
 
 loc_4F7A20:                             ; DATA XREF: .rdata:stru_5145D8↓o
 ; __unwind { // SEH_434F70
@@ -395616,7 +395618,7 @@ loc_4F7A33:                             ; DATA XREF: .rdata:005145E8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7A49:                          ; CODE XREF: QGMenuDlg_HandleInput+C2ACB↑j
+locret_4F7A49:                          ; CODE XREF: QGShopDlg_ctor+C2ACB↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395629,7 +395631,7 @@ loc_4F7A4A:                             ; DATA XREF: .rdata:005145F0↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7A60:                          ; CODE XREF: QGMenuDlg_HandleInput+C2AE2↑j
+locret_4F7A60:                          ; CODE XREF: QGShopDlg_ctor+C2AE2↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395650,7 +395652,7 @@ loc_4F7A6C:                             ; DATA XREF: .rdata:00514600↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7A82:                          ; CODE XREF: QGMenuDlg_HandleInput+C2B04↑j
+locret_4F7A82:                          ; CODE XREF: QGShopDlg_ctor+C2B04↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395671,7 +395673,7 @@ loc_4F7A8E:                             ; DATA XREF: .rdata:00514610↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7AA4:                          ; CODE XREF: QGMenuDlg_HandleInput+C2B26↑j
+locret_4F7AA4:                          ; CODE XREF: QGShopDlg_ctor+C2B26↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395684,7 +395686,7 @@ loc_4F7AA5:                             ; DATA XREF: .rdata:00514618↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7ABB:                          ; CODE XREF: QGMenuDlg_HandleInput+C2B3D↑j
+locret_4F7ABB:                          ; CODE XREF: QGShopDlg_ctor+C2B3D↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395705,7 +395707,7 @@ loc_4F7AC7:                             ; DATA XREF: .rdata:00514628↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7ADD:                          ; CODE XREF: QGMenuDlg_HandleInput+C2B5F↑j
+locret_4F7ADD:                          ; CODE XREF: QGShopDlg_ctor+C2B5F↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395726,7 +395728,7 @@ loc_4F7AE9:                             ; DATA XREF: .rdata:00514638↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7AFF:                          ; CODE XREF: QGMenuDlg_HandleInput+C2B81↑j
+locret_4F7AFF:                          ; CODE XREF: QGShopDlg_ctor+C2B81↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395739,7 +395741,7 @@ loc_4F7B00:                             ; DATA XREF: .rdata:00514640↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7B18:                          ; CODE XREF: QGMenuDlg_HandleInput+C2B9A↑j
+locret_4F7B18:                          ; CODE XREF: QGShopDlg_ctor+C2B9A↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395760,7 +395762,7 @@ loc_4F7B24:                             ; DATA XREF: .rdata:00514650↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7B3C:                          ; CODE XREF: QGMenuDlg_HandleInput+C2BBE↑j
+locret_4F7B3C:                          ; CODE XREF: QGShopDlg_ctor+C2BBE↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395781,7 +395783,7 @@ loc_4F7B48:                             ; DATA XREF: .rdata:00514660↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7B60:                          ; CODE XREF: QGMenuDlg_HandleInput+C2BE2↑j
+locret_4F7B60:                          ; CODE XREF: QGShopDlg_ctor+C2BE2↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395794,7 +395796,7 @@ loc_4F7B61:                             ; DATA XREF: .rdata:00514668↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7B79:                          ; CODE XREF: QGMenuDlg_HandleInput+C2BFB↑j
+locret_4F7B79:                          ; CODE XREF: QGShopDlg_ctor+C2BFB↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395815,7 +395817,7 @@ loc_4F7B85:                             ; DATA XREF: .rdata:00514678↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7B9D:                          ; CODE XREF: QGMenuDlg_HandleInput+C2C1F↑j
+locret_4F7B9D:                          ; CODE XREF: QGShopDlg_ctor+C2C1F↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395828,7 +395830,7 @@ loc_4F7B9E:                             ; DATA XREF: .rdata:00514680↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7BB6:                          ; CODE XREF: QGMenuDlg_HandleInput+C2C38↑j
+locret_4F7BB6:                          ; CODE XREF: QGShopDlg_ctor+C2C38↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395849,7 +395851,7 @@ loc_4F7BC2:                             ; DATA XREF: .rdata:00514690↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7BDA:                          ; CODE XREF: QGMenuDlg_HandleInput+C2C5C↑j
+locret_4F7BDA:                          ; CODE XREF: QGShopDlg_ctor+C2C5C↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395862,7 +395864,7 @@ loc_4F7BDB:                             ; DATA XREF: .rdata:00514698↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7BF3:                          ; CODE XREF: QGMenuDlg_HandleInput+C2C75↑j
+locret_4F7BF3:                          ; CODE XREF: QGShopDlg_ctor+C2C75↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395883,7 +395885,7 @@ loc_4F7BFF:                             ; DATA XREF: .rdata:005146A8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7C17:                          ; CODE XREF: QGMenuDlg_HandleInput+C2C99↑j
+locret_4F7C17:                          ; CODE XREF: QGShopDlg_ctor+C2C99↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395904,7 +395906,7 @@ loc_4F7C23:                             ; DATA XREF: .rdata:005146B8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7C3B:                          ; CODE XREF: QGMenuDlg_HandleInput+C2CBD↑j
+locret_4F7C3B:                          ; CODE XREF: QGShopDlg_ctor+C2CBD↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395917,7 +395919,7 @@ loc_4F7C3C:                             ; DATA XREF: .rdata:005146C0↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7C54:                          ; CODE XREF: QGMenuDlg_HandleInput+C2CD6↑j
+locret_4F7C54:                          ; CODE XREF: QGShopDlg_ctor+C2CD6↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395943,7 +395945,7 @@ loc_4F7C68:                             ; DATA XREF: .rdata:005146D8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7C80:                          ; CODE XREF: QGMenuDlg_HandleInput+C2D02↑j
+locret_4F7C80:                          ; CODE XREF: QGShopDlg_ctor+C2D02↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395964,7 +395966,7 @@ loc_4F7C8C:                             ; DATA XREF: .rdata:005146E8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7CA4:                          ; CODE XREF: QGMenuDlg_HandleInput+C2D26↑j
+locret_4F7CA4:                          ; CODE XREF: QGShopDlg_ctor+C2D26↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -395985,7 +395987,7 @@ loc_4F7CB0:                             ; DATA XREF: .rdata:005146F8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7CC8:                          ; CODE XREF: QGMenuDlg_HandleInput+C2D4A↑j
+locret_4F7CC8:                          ; CODE XREF: QGShopDlg_ctor+C2D4A↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -396006,7 +396008,7 @@ loc_4F7CD4:                             ; DATA XREF: .rdata:00514708↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7CEC:                          ; CODE XREF: QGMenuDlg_HandleInput+C2D6E↑j
+locret_4F7CEC:                          ; CODE XREF: QGShopDlg_ctor+C2D6E↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -396019,7 +396021,7 @@ loc_4F7CED:                             ; DATA XREF: .rdata:00514710↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7D05:                          ; CODE XREF: QGMenuDlg_HandleInput+C2D87↑j
+locret_4F7D05:                          ; CODE XREF: QGShopDlg_ctor+C2D87↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -396040,7 +396042,7 @@ loc_4F7D11:                             ; DATA XREF: .rdata:00514720↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7D29:                          ; CODE XREF: QGMenuDlg_HandleInput+C2DAB↑j
+locret_4F7D29:                          ; CODE XREF: QGShopDlg_ctor+C2DAB↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -396053,7 +396055,7 @@ loc_4F7D2A:                             ; DATA XREF: .rdata:00514728↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7D42:                          ; CODE XREF: QGMenuDlg_HandleInput+C2DC4↑j
+locret_4F7D42:                          ; CODE XREF: QGShopDlg_ctor+C2DC4↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -396074,7 +396076,7 @@ loc_4F7D4E:                             ; DATA XREF: .rdata:00514738↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7D66:                          ; CODE XREF: QGMenuDlg_HandleInput+C2DE8↑j
+locret_4F7D66:                          ; CODE XREF: QGShopDlg_ctor+C2DE8↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -396095,7 +396097,7 @@ loc_4F7D72:                             ; DATA XREF: .rdata:00514748↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7D8A:                          ; CODE XREF: QGMenuDlg_HandleInput+C2E0C↑j
+locret_4F7D8A:                          ; CODE XREF: QGShopDlg_ctor+C2E0C↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -396108,7 +396110,7 @@ loc_4F7D8B:                             ; DATA XREF: .rdata:00514750↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7DA3:                          ; CODE XREF: QGMenuDlg_HandleInput+C2E25↑j
+locret_4F7DA3:                          ; CODE XREF: QGShopDlg_ctor+C2E25↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -396134,7 +396136,7 @@ loc_4F7DB7:                             ; DATA XREF: .rdata:00514768↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7DCF:                          ; CODE XREF: QGMenuDlg_HandleInput+C2E51↑j
+locret_4F7DCF:                          ; CODE XREF: QGShopDlg_ctor+C2E51↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -396155,7 +396157,7 @@ loc_4F7DDB:                             ; DATA XREF: .rdata:00514778↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7DF3:                          ; CODE XREF: QGMenuDlg_HandleInput+C2E75↑j
+locret_4F7DF3:                          ; CODE XREF: QGShopDlg_ctor+C2E75↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -396176,7 +396178,7 @@ loc_4F7DFF:                             ; DATA XREF: .rdata:00514788↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7E17:                          ; CODE XREF: QGMenuDlg_HandleInput+C2E99↑j
+locret_4F7E17:                          ; CODE XREF: QGShopDlg_ctor+C2E99↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -396189,7 +396191,7 @@ loc_4F7E18:                             ; DATA XREF: .rdata:00514790↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7E30:                          ; CODE XREF: QGMenuDlg_HandleInput+C2EB2↑j
+locret_4F7E30:                          ; CODE XREF: QGShopDlg_ctor+C2EB2↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -396210,7 +396212,7 @@ loc_4F7E3C:                             ; DATA XREF: .rdata:005147A0↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7E52:                          ; CODE XREF: QGMenuDlg_HandleInput+C2ED4↑j
+locret_4F7E52:                          ; CODE XREF: QGShopDlg_ctor+C2ED4↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -396223,7 +396225,7 @@ loc_4F7E53:                             ; DATA XREF: .rdata:005147A8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7E69:                          ; CODE XREF: QGMenuDlg_HandleInput+C2EEB↑j
+locret_4F7E69:                          ; CODE XREF: QGShopDlg_ctor+C2EEB↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -396244,18 +396246,18 @@ loc_4F7E75:                             ; DATA XREF: .rdata:005147B8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F7E8B:                          ; CODE XREF: QGMenuDlg_HandleInput+C2F0D↑j
+locret_4F7E8B:                          ; CODE XREF: QGShopDlg_ctor+C2F0D↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_434F70:                             ; DATA XREF: QGMenuDlg_HandleInput+2↑o
+SEH_434F70:                             ; DATA XREF: QGShopDlg_ctor+2↑o
                 mov     eax, offset stru_5145B8
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F7A20
-; END OF FUNCTION CHUNK FOR QGMenuDlg_HandleInput
+; END OF FUNCTION CHUNK FOR QGShopDlg_ctor
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_436150
+; START OF FUNCTION CHUNK FOR QGShopDlg_HandleMouse
 
 loc_4F7EA0:                             ; DATA XREF: .rdata:stru_5147E0↓o
 ; __unwind { // SEH_436150              ; void *
@@ -396273,11 +396275,11 @@ loc_4F7EB0:                             ; DATA XREF: .rdata:005147F0↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_436150:                             ; DATA XREF: sub_436150+8↑o
+SEH_436150:                             ; DATA XREF: QGShopDlg_HandleMouse+8↑o
                 mov     eax, offset stru_5147C0
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F7EA0
-; END OF FUNCTION CHUNK FOR sub_436150
+; END OF FUNCTION CHUNK FOR QGShopDlg_HandleMouse
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_4364C0
@@ -430968,9 +430970,9 @@ off_5092D8      dd offset loc_437C60    ; DATA XREF: QGMenuDlg_AddEntry+43↑o
                 dd offset G2Node_Unlink
                 dd 33333333h, 3FE33333h, 2 dup(0)
                 dd 9999999Ah, 3FD99999h
-dbl_5092F8      dq -0.025               ; DATA XREF: sub_4366C0+181↑r
-dbl_509300      dq -0.01                ; DATA XREF: sub_4366C0+1E7↑r
-dbl_509308      dq 0.01                 ; DATA XREF: sub_4366C0+1F4↑r
+dbl_5092F8      dq -0.025               ; DATA XREF: QGShopDlg_UpdateTotals+181↑r
+dbl_509300      dq -0.01                ; DATA XREF: QGShopDlg_UpdateTotals+1E7↑r
+dbl_509308      dq 0.01                 ; DATA XREF: QGShopDlg_UpdateTotals+1F4↑r
                 dd 66666666h, 3FE66666h, 0
                 dd 3FE00000h, 33333333h, 3FD33333h
 off_509328      dd offset loc_437BF0    ; DATA XREF: sub_433600+5A↑o
@@ -431025,14 +431027,15 @@ off_5093A8      dd offset loc_434D50    ; DATA XREF: sub_434B00+36↑o
                 dd offset sub_433BD0
                 dd offset sub_433C10
                 align 10h
-off_5093D0      dd offset loc_437C50    ; DATA XREF: QGMenuDlg_HandleInput+47↑o
+off_5093D0      dd offset loc_437C50    ; DATA XREF: QGShopDlg_ctor+47↑o
                                         ; sub_4360E0+D↑o
                 dd offset sub_407D10
-off_5093D8      dd offset loc_437C40    ; DATA XREF: QGMenuDlg_HandleInput+40↑o
+off_5093D8      dd offset loc_437C40    ; DATA XREF: QGShopDlg_ctor+40↑o
                                         ; sub_4360E0+6↑o
                 align 10h
-off_5093E0      dd offset loc_4360B0    ; DATA XREF: QGMenuDlg_HandleInput+3A↑o
+QGShopDlg_vtbl  dd offset loc_4360B0    ; DATA XREF: QGShopDlg_ctor+3A↑o
                                         ; sub_4360E0↑o
+                                        ; QGShopDlg vtable: +0x20 sub_436150 mouse/hit-test handling, +0x5C sub_436F00 tooltip
                 dd offset G2Node_Unlink
                 dd offset __RTC_NumErrors
                 dd offset sub_467460
@@ -431040,7 +431043,7 @@ off_5093E0      dd offset loc_4360B0    ; DATA XREF: QGMenuDlg_HandleInput+3A↑
                 dd offset sub_433B70
                 dd offset sub_467790
                 dd offset sub_436100
-                dd offset sub_436150
+                dd offset QGShopDlg_HandleMouse
 off_509404      dd offset loc_437BD0    ; DATA XREF: sub_436C40+4E↑o
                                         ; sub_436D00+22↑o
 off_509408      dd offset loc_437BC0    ; DATA XREF: sub_436C40+48↑o
@@ -437031,7 +437034,7 @@ stru_5145A8     UnwindMapEntry <-1, offset loc_4F79F0>
                                         ; DATA XREF: .rdata:stru_514588↑o
                 UnwindMapEntry <0, offset loc_4F79FB>
 stru_5145B8     FuncInfoV1 <19930520h, 61, offset stru_5145D8, 0, 0, 0, 0>
-                                        ; DATA XREF: QGMenuDlg_HandleInput:SEH_434F70↑o
+                                        ; DATA XREF: QGShopDlg_ctor:SEH_434F70↑o
                 align 8
 stru_5145D8     UnwindMapEntry <-1, offset loc_4F7A20>
                                         ; DATA XREF: .rdata:stru_5145B8↑o
@@ -437096,7 +437099,7 @@ stru_5145D8     UnwindMapEntry <-1, offset loc_4F7A20>
                 UnwindMapEntry <0, offset loc_4F7E6A>
                 UnwindMapEntry <59, offset loc_4F7E75>
 stru_5147C0     FuncInfoV1 <19930520h, 3, offset stru_5147E0, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_436150:SEH_436150↑o
+                                        ; DATA XREF: QGShopDlg_HandleMouse:SEH_436150↑o
                 align 10h
 stru_5147E0     UnwindMapEntry <-1, offset loc_4F7EA0>
                                         ; DATA XREF: .rdata:stru_5147C0↑o
@@ -452521,7 +452524,7 @@ asc_54A040      db ':',0                ; DATA XREF: sub_45B4C0+25F↑o
                 align 4
 asc_54A044      db 0Dh,0Ah,0            ; DATA XREF: .data:00560A8C↓o
                 align 4
-asc_54A048      db '  ',0               ; DATA XREF: QGMenuDlg_HandleInput+F42↑o
+asc_54A048      db '  ',0               ; DATA XREF: QGShopDlg_ctor+F42↑o
                                         ; sub_46C630+277↑o
                 align 10h
 ; class G2::TooManySounds `RTTI Type Descriptor'

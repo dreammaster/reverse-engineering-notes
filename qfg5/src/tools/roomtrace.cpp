@@ -203,6 +203,8 @@ static uint32_t onCall(int cls, int slot, void *self, uint32_t *v, int n) {
 		ret = v[0] ? (uint32_t)(rand() % v[0]) : 0;   // Random(n)
 	if (cls == CLS_CHAR && slot * 4 == 0xD8)
 		ret = (uint32_t)(uintptr_t)mkObj(CLS_CHAR, "char+0xD8", CLS_CSUB);   // returns another character-like object (Room200)
+	if (cls == CLS_PSUB && slot * 4 == 0xD8)
+		ret = (uint32_t)(uintptr_t) * (void **)(g_game + 0x80);   // QGPlayer_GetHeroChar
 	if (cls == CLS_HERO)
 		ret = 1;
 	if (cls == CLS_TREE && slot == 1)
@@ -241,6 +243,82 @@ static LONG WINAPI crashHandler(EXCEPTION_POINTERS *e) {
 	g_unwound = 1;
 	ExitProcess(2);
 	return EXCEPTION_EXECUTE_HANDLER;
+}
+
+// QFG5_PROBE=<triples file> QFG5_PROBE_CB=<rva>: call a room's message-line callback (mode 1) for each "tree noun verb cond" line under several
+// game flag presets and print the result and the changed game bytes. Used to decode the market's topic filter (0x10008090).
+static int gMode = 1;
+static void probeCallback(HMODULE h, const char *file, uint32_t rva) {
+	typedef int(__cdecl * CbFn)(void *, int, int);
+	CbFn cb = (CbFn)((uint8_t *)h + rva);
+	if (getenv("QFG5_PROBE_MODE"))
+		gMode = atoi(getenv("QFG5_PROBE_MODE"));
+	uint8_t *base = (uint8_t *)h;
+	void *trees[6];
+	for (int i = 0; i < 6; i++)
+		trees[i] = calloc(1, 0x80);
+	uint8_t *ctx = (uint8_t *)calloc(1, 0x1000);
+	*(void **)(base + 0x17970) = g_game;
+	*(void **)(base + 0x17a4c) = ctx;
+	*(void **)(base + 0x17a50) = trees[2];   // 202
+	*(void **)(base + 0x17a54) = trees[1];   // 201
+	*(void **)(base + 0x17a58) = trees[4];
+	*(void **)(base + 0x17a5c) = trees[3];   // 203
+	*(void **)(base + 0x17978) = trees[0];   // 200
+	uint8_t *player = (uint8_t *) * (void **)((uint8_t *) * (void **)(g_game + 0x54) + 0x144);
+	*(void **)(base + 0x1797c) = player;
+	// (these are the module's own globals, at its preferred base 0x10000000: RVA = VA - 0x10000000)
+	FILE *f = fopen(file, "r");
+	if (!f)
+		return;
+	char line[256];
+	const int kFlagLo = 0x90, kFlagHi = 0x110;
+	while (fgets(line, sizeof line, f)) {
+		int tree, noun, verb, cond;
+		if (sscanf(line, "%d %d %d %d", &tree, &noun, &verb, &cond) != 4)
+			continue;
+		void *t = tree == 200 ? trees[0] : tree == 201 ? trees[1] : tree == 202 ? trees[2] : tree == 203 ? trees[3] : trees[4];
+		uint8_t msg[0x40];
+		memset(msg, 0, sizeof msg);
+		*(void **)msg = t;
+		*(uint16_t *)(msg + 0xC) = (uint16_t)noun;
+		*(uint16_t *)(msg + 0xE) = (uint16_t)verb;
+		*(uint16_t *)(msg + 0x10) = (uint16_t)cond;
+		int rets[2] = {0, 0};
+		printf("%d/%d/%d/%d", tree, noun, verb, cond);
+		for (int preset = 0; preset < 2; preset++) {
+			memset(g_game + kFlagLo, preset ? 0xFF : 0, kFlagHi - kFlagLo);
+			memset(ctx, preset ? 0xFF : 0, 0x200);
+			uint8_t before[0x80];
+			memcpy(before, g_game + kFlagLo, kFlagHi - kFlagLo);
+			int r = cb(msg, gMode, 0);
+			rets[preset] = r;
+			printf("  [%d] ret=%d", preset, r);
+			for (int i = 0; i < kFlagHi - kFlagLo; i++)
+				if (g_game[kFlagLo + i] != before[i])
+					printf(" +%X:%02X->%02X", kFlagLo + i, before[i], g_game[kFlagLo + i]);
+		}
+		if (rets[0] != rets[1]) {   // which single bit decides?
+			for (int pre = 0; pre < 2; pre++) {
+				for (int bit = 0; bit < (kFlagHi - kFlagLo) * 8; bit++) {
+					memset(g_game + kFlagLo, pre ? 0xFF : 0, kFlagHi - kFlagLo);
+					memset(ctx, pre ? 0xFF : 0, 0x200);
+					g_game[kFlagLo + bit / 8] ^= (uint8_t)(1 << (bit % 8));
+					if (cb(msg, gMode, 0) != rets[pre])
+						printf(" {%s game+0x%X bit %d}", pre ? "clear" : "set", kFlagLo + bit / 8, bit % 8);
+				}
+				for (int bit = 0; bit < 0x200 * 8; bit++) {   // room context
+					memset(g_game + kFlagLo, pre ? 0xFF : 0, kFlagHi - kFlagLo);
+					memset(ctx, pre ? 0xFF : 0, 0x200);
+					ctx[bit / 8] ^= (uint8_t)(1 << (bit % 8));
+					if (cb(msg, gMode, 0) != rets[pre])
+						printf(" {%s ctx+0x%X bit %d}", pre ? "clear" : "set", bit / 8, bit % 8);
+				}
+			}
+		}
+		printf("\n");
+	}
+	fclose(f);
 }
 
 int main(int argc, char **argv) {
@@ -300,6 +378,11 @@ int main(int argc, char **argv) {
 	if (!room)
 		return 1;
 	void **vt = (void **)room[0];
+	if (getenv("QFG5_PROBE")) {
+		probeCallback(h, getenv("QFG5_PROBE"), (uint32_t)strtoul(getenv("QFG5_PROBE_CB"), 0, 16));
+		fflush(stdout);
+		ExitProcess(0);
+	}
 	if (steps >= 1) {
 		fprintf(g_log, "== Init()\n");
 		g_depth = 1;

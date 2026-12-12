@@ -8,9 +8,12 @@
 433250	QGMenuDlg_Show	-	slot +0x24 Show: builds a QGPage (0xA4 bytes) for the entries and a QGMessageTree callback (sub_434300 / sub_433450)
 4CA120	QGCharacter_UseItemOn	-	(?) item-use handler: switch on (itemId - 0x18C7C) over the key items; not the shop (the earlier guess was wrong)
 433CE0	QGMenuDlg_ShowItemInfo	-	(?) item description pane: looks the item up in g_itemTable (price/power words, name text from the item tree 101), builds the text and the QGElement widgets
-434F70	QGMenuDlg_HandleInput	-	(?) the dialog's 1375-line input / drawing routine (not decoded)
+434F70	QGShopDlg_ctor	-	constructor of the item-list/shop dialog derived from QGMenuDlg (vtable 0x5093E0, base ctor sub_433600): builds the QGElement widgets (quantity +/- buttons, OK, item panes); 1375 lines of UI layout
 47E930	QGGame_Pay	-	slot +0x1D8 Pay(amount, showMessage, playSound) (ported as Inventory::pay): fails if amount > GetMoney (message tree 160 noun 80 verb 4 "You don't have enough money"), else plays sound 0xEB8C and AddItem(0x18B47, -amount); negative amounts add money
 47EA20	QGGame_GetMoney	-	slot +0x1DC GetMoney (Inventory::money): the count of the Drachmas item 0x18B47 (the purse); the bank account is QGGame+0x560
 434380	QGMenuDlg_ConfirmTrade	-	confirm button (ported as Room200Market::confirmTrade): total = unit price (+0x90) * quantity (+0x98); buy: purse + savings (QGGame+0x560) must cover it (else tree 160 noun 0x74, cond 0x6D if several); pays purse-above-50 first, then savings, then the rest; AddItem, entry count -= quantity, aux is a skill (UseSkill) or a game flag bit; sell: Pay(-total), removes the item
 4C37B0	QGHeroChar_IsSkillId	-	(Hero::isSkillId) is the id in g_skillTable?
 436F00	QGMenuDlg_DrawTooltip	-	(?) vtable +0x5C: the item tooltip (name text, price) drawn after a hover delay (+0x5C counts down from 0xFA ms)
+5093E0	QGShopDlg_vtbl	-	QGShopDlg vtable: +0x20 sub_436150 mouse/hit-test handling, +0x5C sub_436F00 tooltip
+436150	QGShopDlg_HandleMouse	-	(?) vtable +0x20: hit-tests the widgets (+0xA0..+0xB4 ids), quantity +/- via sub_4364C0, refreshes the price (sub_4366C0); no price negotiation anywhere in the dialog
+4366C0	QGShopDlg_UpdateTotals	-	(?) recomputes and draws unit price * quantity and the money (GetMoney + savings)
