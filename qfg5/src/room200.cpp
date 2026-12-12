@@ -65,6 +65,40 @@ void Room200Market::killed(Game &game, int index) {
 		game.say(k.tree, 13, k.verb, k.cond);
 }
 
+bool Room200Market::musicianEvent(Game &game, int event, int verb) {
+	if (_npc[2] < 1 || _npc[2] > (int)game.actors().size() || !game.actors()[_npc[2] - 1].present)
+		return false;
+	const int kTree = 201, kNoun = 25, kObj = 0x26, kState = 25;
+	if (event == 9 || event == 13) {   // look / touch: noun 25, verb 1 or 4, cond 0 (Say via QGGame +0x128)
+		game.say(kTree, kNoun, event == 9 ? 1 : 4, 0);
+		return true;
+	}
+	if (event != 14)
+		return false;
+	if (verb == 9 || verb == 0x2F) {
+		if (verb == 9 && game.soundHook)
+			game.soundHook(0x18B2A, 0);   // coin sound
+		_gifts++;                           // (every 10th gift the original also calls hero slot +0x80(50), not ported)
+		Script &s = game.newScript();
+		if (_bubble) {
+			// the bubble already exists: she plays "thanks" (PLAYTHNX, block 7) after 500 ms, then PLAY loops (block 2)
+			s.addAtom(0, 500, 0, kObj, kState, 7);
+			s.addAtom(0xC0000000, 0, 0, kObj, kState, 2);
+		} else {
+			// first gift: the bubble appears (1500 ms), THANKS (block 6), then she starts playing again (block 3)
+			_bubble = true;
+			s.addAtom(0, 0, 0, kObj, kState, 6);
+			s.addAtom(0xC0000000, 0, 0, kObj, kState, 3);
+		}
+		game.say(kTree, kNoun, verb, 0);
+		return true;
+	}
+	if (verb == 0x61)
+		return false;
+	game.say(kTree, kNoun, 0x10, 0);   // refuses
+	return true;
+}
+
 void Room200Market::dismiss(Game &game, int index) {
 	if (index >= 0 && index < 4) {
 		game.deleteActor(_npc[index]);

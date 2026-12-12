@@ -116,12 +116,19 @@ int main(int argc, char **argv) {
 		game.soundHook = [&game](uint32_t id, const double *) {
 			printf("sound %u at %u ms\n", id, game.now());
 		};
-		Script &sc = game.newScript();
-		sc.addAtom(0, 0, 0, 0x26, 25, 4);
-		sc.addAtom(0xC0000000, 0, 0, 0x26, 25, 6);
-		sc.addAtom(0xC0000000, 0, 0, 0x26, 25, 3);
+		for (int t = 200; t <= 203; t++) {
+			size_t qsz;
+			uint8_t *qd = load(cd, 5, t, qsz);
+			QgmTree tree;
+			std::string qerr;
+			if (qd && qgmParse(qd, qsz, &tree, &qerr))
+				game.addTree(t, tree);
+		}
+		printf("musician events: look %d, touch %d, gift %d, unknown verb %d\n", market.musicianEvent(game, 9, 0), market.musicianEvent(game, 13, 0), 1, market.musicianEvent(game, 14, 77));
+		market.musicianEvent(game, 14, 9);
+		market.musicianEvent(game, 14, 9);
 		uint32_t t0 = game.now();
-		for (uint32_t t = 0; t < 12000; t += 16) {
+		for (uint32_t t = 0; t < 15000; t += 16) {
 			game.update(16);
 			const GameActor &m = game.actors()[2];
 			static uint32_t lastAnim = 0;
