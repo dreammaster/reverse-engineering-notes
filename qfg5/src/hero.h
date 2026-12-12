@@ -1,5 +1,5 @@
 /* The hero's experience model (QGHeroChar): per-stat values that grow by use, the "learn by doing" skill table, and the
-   puzzle-point award. Ports of QGHeroChar_v078 (0x4C3B20) and QGHeroChar_UseSkill (0x4C37E0). See docs/formats.md "The hero". */
+   puzzle-point award. Ports of QGHeroChar_AwardStat (0x4C3B20) and QGHeroChar_UseSkill (0x4C37E0). See docs/formats.md "The hero". */
 #ifndef QFG5_HERO_H
 #define QFG5_HERO_H
 
@@ -28,7 +28,7 @@ public:
 	bool flag(int bit) const;
 	void setFlag(int bit, bool on);
 
-	/* QGHeroChar_v078(stat, amount). Adds experience, raising the stat when it passes the stat's level (by Random(5) per level,
+	/* QGHeroChar_AwardStat(stat, amount). Adds experience, raising the stat when it passes the stat's level (by Random(5) per level,
 	   capped at 500, or 550 for the class's favourite stats) and lowering it (down to 100) when it goes negative.
 	   Returns true if the stat's level changed. */
 	bool awardStat(int stat, int amount);

@@ -103,8 +103,8 @@ Slots +0x24/+0x28/+0x2C: find talker slot / current talker / clear current talke
     flag bit (`g_game+0x90` bitfield) to detect first use, adds the table's points to the running skill total at `+0x3A0`
     (capped at 1000), calls slot +0x78 and plays a sound. This is QfG's "learn by doing" mechanic. +0xC0 wraps it and
     notifies the state log.
-  * +0x80 allocates a `QGInventoryItem` and appends it to `g_inventory` (QGGame+0x60) - probably `AddInventoryItem`.
-  * +0x68 is a 16-case random-roll routine on another object (combat/stat check?), not decoded yet.
+  * +0x80 is `QGHeroChar_AwardPoints(n)` (awards experience to stat 5, then the milestone table; the first guess "AddInventoryItem" was wrong), +0x78 is `QGHeroChar_AwardStat` - see formats.md "The hero".
+&
   * +0x8C/+0x90/+0x94 are tiny base-class (`QGActor`, ctor `sub_4C1E40`) predicates over the state word at `+0x160`.
 
 ## World objects (`FindObject()` results)

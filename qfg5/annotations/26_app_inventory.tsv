@@ -10,5 +10,12 @@
 50D5D0	QGInventory_vtbl	-	QGInventory vtable
 4749B0	QGInventory_SetSlot	-	(?) slot +0x04 SetSlot(index, value, notify): this[0x10+index*4] = value (9 slots); if notify calls sub_4B0720 on the QGPlayer
 474A20	QGInventory_GetItemInfo	-	(?) slot +0x0C GetItemInfo(id): &table[id - 0x18AED] in the 0x14-byte item table at 0x50ACA8
-474AE0	QGInventory_AddItem	-	slot +0x10 AddItem(...): allocates QGInventoryItem(s) from g_heap_QGInventoryItem, announces via g_talkMgr (21 uses / 9 DLLs)
+474AE0	QGInventory_AddItem	-	slot +0x10 AddItem(id, count, kind) (ported as Inventory::add): adds to the stack with the same id and kind 0 (negative count removes, stack <= 0 is deleted, cap 0xFFFF, ids >= 0x18C7C never stack) or creates one; money is the item 0x18B47 (Drachmas). Giving an item in a room is AddItem(id, -1)
 474D10	QGInventory_FindItem	-	slot +0x18 FindItem(id, kind): walks the item list at this+8 (next at node+8) matching node+0x14 == id and node+0x1C == kind; returns the item or 0 (31 uses / 13 DLLs)
+50ACA8	g_itemTable	-	item table: 0x14 bytes per item, index = item id - 0x18AED: {type|flags<<16, price<<16|power, name noun (tree 101), icon, aux}; src/inventory_items.inc
+4744B0	QGInventoryItem_ctor	-	QGInventoryItem(id, count, kind): list node (+0x14 id, +0x18 count, +0x1C kind), 0x24 bytes in g_heap_QGInventoryItem
+474A40	QGInventory_InsertStack	-	(stack, flag): appends a new stack to the item list, or merges the count into an existing one with the same id and kind (count capped at 0xFFFF)
+474C90	QGInventory_AddItemSound	-	slot +0x14 AddItemWithSound(id, count, kind): plays sound 0xEB36 then calls AddItem
+474910	QGInventory_dtor	-	slot +0x00 (?) deleting destructor
+4749E0	QGInventory_v008	-	slot +0x08 (?) removes a stack from the list (called by AddItem when a count drops to 0)
+474DC0	QGInventory_v01C	-	slot +0x1C (?) not decoded

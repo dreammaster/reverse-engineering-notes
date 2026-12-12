@@ -49744,7 +49744,7 @@ loc_420B34:                             ; CODE XREF: sub_420A90+10D↓j
                 push    ecx
                 push    edx
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_420B6B
 ; ---------------------------------------------------------------------------
 
@@ -74274,7 +74274,7 @@ def_43061E:                             ; CODE XREF: sub_4305C0+5C↑j
                 push    0C8h
                 push    18B47h
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_430691
 ; ---------------------------------------------------------------------------
 
@@ -74286,7 +74286,7 @@ loc_430691:                             ; CODE XREF: sub_4305C0+CD↑j
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], ebp
-                call    sub_474A40
+                call    QGInventory_InsertStack
                 mov     eax, [esp+2Ch+var_1C]
                 mov     eax, [eax+120h]
                 dec     eax             ; switch 5 cases
@@ -74309,7 +74309,7 @@ loc_4306BD:                             ; CODE XREF: sub_4305C0+F6↑j
                 push    1
                 push    18AF6h
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_4306ED
 ; ---------------------------------------------------------------------------
 
@@ -74337,7 +74337,7 @@ loc_430702:                             ; CODE XREF: sub_4305C0+F6↑j
                 push    1
                 push    18AF6h
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_430736
 ; ---------------------------------------------------------------------------
 
@@ -74351,7 +74351,7 @@ loc_430736:                             ; CODE XREF: sub_4305C0+172↑j
                 mov     [esp+34h+var_4], ebp
                 mov     [edx+0C7Ch], eax
                 mov     ecx, g_inventory
-                call    sub_474A40
+                call    QGInventory_InsertStack
                 push    24h ; '$'
                 push    offset g_heap_QGInventoryItem
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -74364,7 +74364,7 @@ loc_430736:                             ; CODE XREF: sub_4305C0+172↑j
                 push    1
                 push    18AF2h
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     loc_430BF7
 ; ---------------------------------------------------------------------------
 
@@ -74382,7 +74382,7 @@ loc_43078D:                             ; CODE XREF: sub_4305C0+F6↑j
                 push    1
                 push    18B03h
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_4307C1
 ; ---------------------------------------------------------------------------
 
@@ -74396,7 +74396,7 @@ loc_4307C1:                             ; CODE XREF: sub_4305C0+1FD↑j
                 mov     [esp+34h+var_4], ebp
                 mov     [ecx+0C7Ch], eax
                 mov     ecx, g_inventory
-                call    sub_474A40
+                call    QGInventory_InsertStack
                 push    24h ; '$'
                 push    offset g_heap_QGInventoryItem
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -74409,7 +74409,7 @@ loc_4307C1:                             ; CODE XREF: sub_4305C0+1FD↑j
                 push    1
                 push    18AEEh
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_430813
 ; ---------------------------------------------------------------------------
 
@@ -74421,7 +74421,7 @@ loc_430813:                             ; CODE XREF: sub_4305C0+24F↑j
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], ebp
-                call    sub_474A40
+                call    QGInventory_InsertStack
                 push    24h ; '$'
                 push    offset g_heap_QGInventoryItem
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -74434,7 +74434,7 @@ loc_430813:                             ; CODE XREF: sub_4305C0+24F↑j
                 push    1
                 push    18AF0h
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     loc_430BF7
 ; ---------------------------------------------------------------------------
 
@@ -74452,7 +74452,7 @@ loc_43085E:                             ; CODE XREF: sub_4305C0+F6↑j
                 push    edi
                 push    18AFCh
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_430891
 ; ---------------------------------------------------------------------------
 
@@ -74466,7 +74466,7 @@ loc_430891:                             ; CODE XREF: sub_4305C0+2CD↑j
                 mov     [esp+34h+var_4], ebp
                 mov     [edx+0C7Ch], eax
                 mov     ecx, g_inventory
-                call    sub_474A40
+                call    QGInventory_InsertStack
                 push    24h ; '$'
                 push    offset g_heap_QGInventoryItem
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -74479,7 +74479,7 @@ loc_430891:                             ; CODE XREF: sub_4305C0+2CD↑j
                 push    1
                 push    18B28h
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_4308E3
 ; ---------------------------------------------------------------------------
 
@@ -74493,7 +74493,7 @@ loc_4308E3:                             ; CODE XREF: sub_4305C0+31F↑j
                 mov     [esp+34h+var_4], ebp
                 mov     [ecx+0C80h], eax
                 mov     ecx, g_inventory
-                call    sub_474A40
+                call    QGInventory_InsertStack
                 push    24h ; '$'
                 push    offset g_heap_QGInventoryItem
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -74506,7 +74506,7 @@ loc_4308E3:                             ; CODE XREF: sub_4305C0+31F↑j
                 push    1
                 push    18B01h
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_430935
 ; ---------------------------------------------------------------------------
 
@@ -74518,7 +74518,7 @@ loc_430935:                             ; CODE XREF: sub_4305C0+371↑j
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], ebp
-                call    sub_474A40
+                call    QGInventory_InsertStack
                 push    24h ; '$'
                 push    offset g_heap_QGInventoryItem
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -74531,7 +74531,7 @@ loc_430935:                             ; CODE XREF: sub_4305C0+371↑j
                 push    1
                 push    18AFAh
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_43097B
 ; ---------------------------------------------------------------------------
 
@@ -74543,7 +74543,7 @@ loc_43097B:                             ; CODE XREF: sub_4305C0+3B7↑j
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], ebp
-                call    sub_474A40
+                call    QGInventory_InsertStack
                 push    24h ; '$'
                 push    offset g_heap_QGInventoryItem
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -74556,7 +74556,7 @@ loc_43097B:                             ; CODE XREF: sub_4305C0+3B7↑j
                 push    1
                 push    18AF2h
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     loc_430BF7
 ; ---------------------------------------------------------------------------
 
@@ -74574,7 +74574,7 @@ loc_4309C6:                             ; CODE XREF: sub_4305C0+F6↑j
                 push    1
                 push    18AFDh
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_4309FA
 ; ---------------------------------------------------------------------------
 
@@ -74588,7 +74588,7 @@ loc_4309FA:                             ; CODE XREF: sub_4305C0+436↑j
                 mov     [esp+34h+var_4], ebp
                 mov     [edx+0C7Ch], eax
                 mov     ecx, g_inventory
-                call    sub_474A40
+                call    QGInventory_InsertStack
                 push    24h ; '$'
                 push    offset g_heap_QGInventoryItem
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -74601,7 +74601,7 @@ loc_4309FA:                             ; CODE XREF: sub_4305C0+436↑j
                 push    5
                 push    18AFEh
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_430A4C
 ; ---------------------------------------------------------------------------
 
@@ -74615,7 +74615,7 @@ loc_430A4C:                             ; CODE XREF: sub_4305C0+488↑j
                 mov     [esp+34h+var_4], ebp
                 mov     [ecx+0C80h], eax
                 mov     ecx, g_inventory
-                call    sub_474A40
+                call    QGInventory_InsertStack
                 push    24h ; '$'
                 push    offset g_heap_QGInventoryItem
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -74628,7 +74628,7 @@ loc_430A4C:                             ; CODE XREF: sub_4305C0+488↑j
                 push    1
                 push    18AEDh
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_430A9E
 ; ---------------------------------------------------------------------------
 
@@ -74640,7 +74640,7 @@ loc_430A9E:                             ; CODE XREF: sub_4305C0+4DA↑j
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], ebp
-                call    sub_474A40
+                call    QGInventory_InsertStack
                 push    24h ; '$'
                 push    offset g_heap_QGInventoryItem
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -74653,7 +74653,7 @@ loc_430A9E:                             ; CODE XREF: sub_4305C0+4DA↑j
                 push    1
                 push    18AF0h
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_430AE4
 ; ---------------------------------------------------------------------------
 
@@ -74665,7 +74665,7 @@ loc_430AE4:                             ; CODE XREF: sub_4305C0+520↑j
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], ebp
-                call    sub_474A40
+                call    QGInventory_InsertStack
                 push    24h ; '$'
                 push    offset g_heap_QGInventoryItem
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -74678,7 +74678,7 @@ loc_430AE4:                             ; CODE XREF: sub_4305C0+520↑j
                 push    1
                 push    18AF4h
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     loc_430BF7
 ; ---------------------------------------------------------------------------
 
@@ -74695,7 +74695,7 @@ def_4306B6:                             ; CODE XREF: sub_4305C0+F0↑j
                 push    1
                 push    18B01h
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_430B63
 ; ---------------------------------------------------------------------------
 
@@ -74709,7 +74709,7 @@ loc_430B63:                             ; CODE XREF: sub_4305C0+59F↑j
                 mov     [esp+34h+var_4], ebp
                 mov     [edx+0C7Ch], eax
                 mov     ecx, g_inventory
-                call    sub_474A40
+                call    QGInventory_InsertStack
                 push    24h ; '$'
                 push    offset g_heap_QGInventoryItem
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -74722,7 +74722,7 @@ loc_430B63:                             ; CODE XREF: sub_4305C0+59F↑j
                 push    1
                 push    18AEDh
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_430BB1
 ; ---------------------------------------------------------------------------
 
@@ -74734,7 +74734,7 @@ loc_430BB1:                             ; CODE XREF: sub_4305C0+5ED↑j
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], ebp
-                call    sub_474A40
+                call    QGInventory_InsertStack
                 push    24h ; '$'
                 push    offset g_heap_QGInventoryItem
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -74747,7 +74747,7 @@ loc_430BB1:                             ; CODE XREF: sub_4305C0+5ED↑j
                 push    1
                 push    18AF0h
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_430BF7
 ; ---------------------------------------------------------------------------
 
@@ -74763,7 +74763,7 @@ loc_430BFB:                             ; CODE XREF: sub_4305C0+13D↑j
                 mov     ecx, g_inventory
                 push    0
                 push    eax
-                call    sub_474A40
+                call    QGInventory_InsertStack
                 mov     eax, g_net
                 mov     ecx, [eax+8]
                 test    ecx, ecx
@@ -74780,7 +74780,7 @@ loc_430BFB:                             ; CODE XREF: sub_4305C0+13D↑j
                 push    1
                 push    18B46h
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_430C49
 ; ---------------------------------------------------------------------------
 
@@ -74792,7 +74792,7 @@ loc_430C49:                             ; CODE XREF: sub_4305C0+685↑j
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], ebp
-                call    sub_474A40
+                call    QGInventory_InsertStack
                 push    24h ; '$'
                 push    offset g_heap_QGInventoryItem
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -74805,7 +74805,7 @@ loc_430C49:                             ; CODE XREF: sub_4305C0+685↑j
                 push    1
                 push    18B4Ah
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_430C8F
 ; ---------------------------------------------------------------------------
 
@@ -74817,7 +74817,7 @@ loc_430C8F:                             ; CODE XREF: sub_4305C0+6CB↑j
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], ebp
-                call    sub_474A40
+                call    QGInventory_InsertStack
                 push    24h ; '$'
                 push    offset g_heap_QGInventoryItem
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -74830,7 +74830,7 @@ loc_430C8F:                             ; CODE XREF: sub_4305C0+6CB↑j
                 push    1
                 push    18B4Bh
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_430CD5
 ; ---------------------------------------------------------------------------
 
@@ -74842,7 +74842,7 @@ loc_430CD5:                             ; CODE XREF: sub_4305C0+711↑j
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], ebp
-                call    sub_474A40
+                call    QGInventory_InsertStack
                 mov     ecx, [esp+2Ch+var_1C]
                 mov     eax, [ecx+120h]
                 cmp     eax, ebx
@@ -74863,7 +74863,7 @@ loc_430CFA:                             ; CODE XREF: sub_4305C0+733↑j
                 push    1
                 push    18B22h
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_430D2E
 ; ---------------------------------------------------------------------------
 
@@ -74875,7 +74875,7 @@ loc_430D2E:                             ; CODE XREF: sub_4305C0+76A↑j
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], ebp
-                call    sub_474A40
+                call    QGInventory_InsertStack
 
 loc_430D40:                             ; CODE XREF: sub_4305C0+94↑j
                                         ; sub_4305C0+653↑j ...
@@ -74891,7 +74891,7 @@ loc_430D40:                             ; CODE XREF: sub_4305C0+94↑j
                 push    1
                 push    18B29h
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_430D74
 ; ---------------------------------------------------------------------------
 
@@ -74903,7 +74903,7 @@ loc_430D74:                             ; CODE XREF: sub_4305C0+7B0↑j
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], ebp
-                call    sub_474A40
+                call    QGInventory_InsertStack
                 push    24h ; '$'
                 push    offset g_heap_QGInventoryItem
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -74916,7 +74916,7 @@ loc_430D74:                             ; CODE XREF: sub_4305C0+7B0↑j
                 push    5
                 push    18B20h
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_430DBA
 ; ---------------------------------------------------------------------------
 
@@ -74928,7 +74928,7 @@ loc_430DBA:                             ; CODE XREF: sub_4305C0+7F6↑j
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], ebp
-                call    sub_474A40
+                call    QGInventory_InsertStack
                 mov     eax, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     ecx, [eax+5F8h]
                 test    ecx, ecx
@@ -74985,7 +74985,7 @@ loc_430E41:                             ; CODE XREF: sub_4305C0+8D2↓j
                 push    ecx
                 push    edx
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_430E78
 ; ---------------------------------------------------------------------------
 
@@ -74997,7 +74997,7 @@ loc_430E78:                             ; CODE XREF: sub_4305C0+8B4↑j
                 push    0
                 push    eax
                 mov     [esp+34h+var_4], ebp
-                call    sub_474A40
+                call    QGInventory_InsertStack
 
 loc_430E8A:                             ; CODE XREF: sub_4305C0+886↑j
                 mov     eax, [esi+8]
@@ -75172,7 +75172,7 @@ loc_431024:                             ; CODE XREF: sub_4305C0+9EC↑j
                 push    1
                 push    18B28h
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_431067
 ; ---------------------------------------------------------------------------
 
@@ -75186,7 +75186,7 @@ loc_431067:                             ; CODE XREF: sub_4305C0+AA3↑j
                 mov     [esp+34h+var_4], 0FFFFFFFFh
                 mov     [edx+0C80h], eax
                 mov     ecx, g_inventory
-                call    sub_474A40
+                call    QGInventory_InsertStack
 
 loc_431089:                             ; CODE XREF: sub_4305C0+A71↑j
                 push    8
@@ -152106,7 +152106,7 @@ loc_4618D1:                             ; CODE XREF: sub_4616F0+1DD↑j
                 mov     ecx, g_inventory
                 push    ebx
                 push    edi
-                call    sub_474A40
+                call    QGInventory_InsertStack
                 mov     edx, [esp+534h+var_518]
                 inc     ebp
                 and     edx, 0FFFFh
@@ -167339,7 +167339,7 @@ loc_46B6AC:                             ; CODE XREF: sub_46ADA0+904↑j
                 mov     edx, [ecx+14h]
                 mov     ecx, eax
                 push    edx
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 mov     [esp+0B4h+var_4], ebx
                 mov     [esi+5Ch], eax
                 jmp     short loc_46B759
@@ -167603,7 +167603,7 @@ loc_46B99B:                             ; CODE XREF: sub_46B910+7C↑j
                 push    5
                 push    18B0Dh
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_46B9E9
 ; ---------------------------------------------------------------------------
 
@@ -167642,7 +167642,7 @@ loc_46BA16:                             ; CODE XREF: sub_46B910+FE↑j
                 push    1
                 push    18AF8h
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_46BA49
 ; ---------------------------------------------------------------------------
 
@@ -167721,7 +167721,7 @@ loc_46BAE1:                             ; CODE XREF: sub_46B910+1B5↑j
                 push    eax
                 push    18AFCh
                 mov     ecx, esi
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_46BB22
 ; ---------------------------------------------------------------------------
 
@@ -167798,7 +167798,7 @@ loc_46BBC5:                             ; CODE XREF: sub_46B910+299↑j
                 push    3
                 push    18B48h
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_46BBFE
 ; ---------------------------------------------------------------------------
 
@@ -167836,7 +167836,7 @@ loc_46BC25:                             ; CODE XREF: sub_46B910+310↑j
                 push    5
                 push    18B49h
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_46BC5B
 ; ---------------------------------------------------------------------------
 
@@ -167907,7 +167907,7 @@ loc_46BC9B:                             ; CODE XREF: sub_46B910+37C↑j
                 push    eax
                 push    18B0Ch
                 mov     ecx, esi
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_46BD12
 ; ---------------------------------------------------------------------------
 
@@ -167965,7 +167965,7 @@ loc_46BD5A:                             ; CODE XREF: sub_46B910+38E↑j
                 push    eax
                 push    18B09h
                 mov     ecx, esi
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_46BDAE
 ; ---------------------------------------------------------------------------
 
@@ -168013,7 +168013,7 @@ loc_46BDDC:                             ; CODE XREF: sub_46B910+44D↑j
                 push    eax
                 push    18B0Bh
                 mov     ecx, esi
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_46BE30
 ; ---------------------------------------------------------------------------
 
@@ -168081,7 +168081,7 @@ loc_46BE96:                             ; CODE XREF: sub_46B910+551↑j
                 push    eax
                 push    18B5Ch
                 mov     ecx, esi
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_46BEEA
 ; ---------------------------------------------------------------------------
 
@@ -168139,7 +168139,7 @@ loc_46BF18:                             ; CODE XREF: sub_46B910+589↑j
                 push    eax
                 push    18B0Bh
                 mov     ecx, esi
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_46BF8F
 ; ---------------------------------------------------------------------------
 
@@ -168180,7 +168180,7 @@ loc_46BFBD:                             ; CODE XREF: sub_46B910+637↑j
                 push    eax
                 push    18B5Ch
                 mov     ecx, esi
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_46BFFC
 ; ---------------------------------------------------------------------------
 
@@ -168238,7 +168238,7 @@ loc_46C02A:                             ; CODE XREF: sub_46B910+60B↑j
                 push    eax
                 push    18B09h
                 mov     ecx, esi
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_46C0A1
 ; ---------------------------------------------------------------------------
 
@@ -168279,7 +168279,7 @@ loc_46C0CF:                             ; CODE XREF: sub_46B910+749↑j
                 push    eax
                 push    18B5Ch
                 mov     ecx, esi
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_46C10E
 ; ---------------------------------------------------------------------------
 
@@ -168333,7 +168333,7 @@ loc_46C13C:                             ; CODE XREF: sub_46B910+71D↑j
                 push    eax
                 push    18B5Ch
                 mov     ecx, esi
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     loc_46C2DC
 ; ---------------------------------------------------------------------------
 
@@ -168354,7 +168354,7 @@ loc_46C1AA:                             ; CODE XREF: sub_46B910+85B↑j
                 push    eax
                 push    18B0Bh
                 mov     ecx, esi
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_46C1E2
 ; ---------------------------------------------------------------------------
 
@@ -168427,7 +168427,7 @@ loc_46C260:                             ; CODE XREF: sub_46B910+92F↑j
                 push    eax
                 push    18B0Bh
                 mov     ecx, esi
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_46C2DC
 ; ---------------------------------------------------------------------------
 
@@ -168451,7 +168451,7 @@ loc_46C29D:                             ; CODE XREF: sub_46B910+92F↑j
                 push    eax
                 push    18B09h
                 mov     ecx, esi
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_46C2DC
 ; ---------------------------------------------------------------------------
 
@@ -179917,7 +179917,7 @@ sub_473E40      endp
 
 
 sub_474020      proc near               ; CODE XREF: QGInventory_AddItem+137↓p
-                                        ; sub_474DC0+3F↓p ...
+                                        ; QGInventory_v01C+3F↓p ...
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -180546,8 +180546,9 @@ sub_474490      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; QGInventoryItem(id, count, kind): list node (+0x14 id, +0x18 count, +0x1C kind), 0x24 bytes in g_heap_QGInventoryItem
 
-sub_4744B0      proc near               ; CODE XREF: sub_420A90+D2↑p
+QGInventoryItem_ctor proc near          ; CODE XREF: sub_420A90+D2↑p
                                         ; sub_4305C0+C8↑p ...
 
 arg_0           = dword ptr  4
@@ -180570,7 +180571,7 @@ arg_8           = dword ptr  0Ch
                 mov     [eax+1Ch], edx
                 mov     [eax+20h], ecx
                 retn    0Ch
-sub_4744B0      endp
+QGInventoryItem_ctor endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -181128,8 +181129,9 @@ sub_474860      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x00 (?) deleting destructor
 
-sub_474910      proc near               ; DATA XREF: .rdata:QGInventory_vtbl↓o
+QGInventory_dtor proc near              ; DATA XREF: .rdata:QGInventory_vtbl↓o
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -181152,7 +181154,7 @@ arg_4           = dword ptr  8
                 jmp     ds:jpt_474931[eax*4] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_474938:                             ; CODE XREF: sub_474910+21↑j
+loc_474938:                             ; CODE XREF: QGInventory_dtor+21↑j
                                         ; DATA XREF: .text:jpt_474931↓o
                 mov     eax, [esi+14h]  ; jumptable 00474931 case 2
                 mov     [esi+10h], edi
@@ -181168,34 +181170,34 @@ loc_474938:                             ; CODE XREF: sub_474910+21↑j
                 jmp     short def_474931 ; jumptable 00474931 default case
 ; ---------------------------------------------------------------------------
 
-loc_474959:                             ; CODE XREF: sub_474910+21↑j
+loc_474959:                             ; CODE XREF: QGInventory_dtor+21↑j
                                         ; DATA XREF: .text:jpt_474931↓o
                 mov     [esi+18h], edi  ; jumptable 00474931 case 4
                 jmp     short def_474931 ; jumptable 00474931 default case
 ; ---------------------------------------------------------------------------
 
-loc_47495E:                             ; CODE XREF: sub_474910+21↑j
+loc_47495E:                             ; CODE XREF: QGInventory_dtor+21↑j
                                         ; DATA XREF: .text:jpt_474931↓o
                 mov     [esi+1Ch], edi  ; jumptable 00474931 case 5
                 jmp     short def_474931 ; jumptable 00474931 default case
 ; ---------------------------------------------------------------------------
 
-loc_474963:                             ; CODE XREF: sub_474910+21↑j
+loc_474963:                             ; CODE XREF: QGInventory_dtor+21↑j
                                         ; DATA XREF: .text:jpt_474931↓o
                 mov     [esi+20h], edi  ; jumptable 00474931 case 6
                 jmp     short def_474931 ; jumptable 00474931 default case
 ; ---------------------------------------------------------------------------
 
-loc_474968:                             ; CODE XREF: sub_474910+21↑j
+loc_474968:                             ; CODE XREF: QGInventory_dtor+21↑j
                                         ; DATA XREF: .text:jpt_474931↓o
                 mov     dword ptr [esi+10h], 0 ; jumptable 00474931 case 7
 
-loc_47496F:                             ; CODE XREF: sub_474910+21↑j
+loc_47496F:                             ; CODE XREF: QGInventory_dtor+21↑j
                                         ; DATA XREF: .text:jpt_474931↓o
                 mov     [esi+14h], edi  ; jumptable 00474931 case 3
 
-def_474931:                             ; CODE XREF: sub_474910+1F↑j
-                                        ; sub_474910+30↑j ...
+def_474931:                             ; CODE XREF: QGInventory_dtor+1F↑j
+                                        ; QGInventory_dtor+30↑j ...
                 mov     eax, [esp+0Ch+arg_4] ; jumptable 00474931 default case
                 test    eax, eax
                 jz      short loc_47498A
@@ -181203,15 +181205,15 @@ def_474931:                             ; CODE XREF: sub_474910+1F↑j
                 mov     ecx, [eax+144h]
                 call    sub_4B0720
 
-loc_47498A:                             ; CODE XREF: sub_474910+68↑j
+loc_47498A:                             ; CODE XREF: QGInventory_dtor+68↑j
                 pop     edi
                 pop     esi
                 pop     ebx
                 retn    8
-sub_474910      endp
+QGInventory_dtor endp
 
 ; ---------------------------------------------------------------------------
-jpt_474931      dd offset loc_474938    ; DATA XREF: sub_474910+21↑r
+jpt_474931      dd offset loc_474938    ; DATA XREF: QGInventory_dtor+21↑r
                 dd offset loc_47496F    ; jump table for switch statement
                 dd offset loc_474959
                 dd offset loc_47495E
@@ -181248,8 +181250,9 @@ QGInventory_SetSlot endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x08 (?) removes a stack from the list (called by AddItem when a count drops to 0)
 
-sub_4749E0      proc near               ; DATA XREF: .rdata:0050D5D8↓o
+QGInventory_v008 proc near              ; DATA XREF: .rdata:0050D5D8↓o
 
 arg_0           = dword ptr  4
 
@@ -181258,7 +181261,7 @@ arg_0           = dword ptr  4
                 xor     eax, eax
                 lea     edx, [ecx+10h]
 
-loc_4749EA:                             ; CODE XREF: sub_4749E0+15↓j
+loc_4749EA:                             ; CODE XREF: QGInventory_v008+15↓j
                 cmp     [edx], esi
                 jz      short loc_4749FB
                 inc     eax
@@ -181269,14 +181272,14 @@ loc_4749EA:                             ; CODE XREF: sub_4749E0+15↓j
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_4749FB:                             ; CODE XREF: sub_4749E0+C↑j
+loc_4749FB:                             ; CODE XREF: QGInventory_v008+C↑j
                 mov     dword ptr [ecx+eax*4+10h], 0
                 mov     eax, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     ecx, [eax+144h]
                 call    sub_4B0720
                 pop     esi
                 retn    4
-sub_4749E0      endp
+QGInventory_v008 endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -181301,8 +181304,9 @@ QGInventory_GetItemInfo endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (stack, flag): appends a new stack to the item list, or merges the count into an existing one with the same id and kind (count capped at 0xFFFF)
 
-sub_474A40      proc near               ; CODE XREF: sub_4305C0+DE↑p
+QGInventory_InsertStack proc near       ; CODE XREF: sub_4305C0+DE↑p
                                         ; sub_4305C0+18F↑p ...
 
 arg_0           = dword ptr  4
@@ -181319,25 +181323,25 @@ arg_4           = dword ptr  8
                 test    eax, eax
                 jz      short loc_474A72
 
-loc_474A57:                             ; CODE XREF: sub_474A40+D↑j
+loc_474A57:                             ; CODE XREF: QGInventory_InsertStack+D↑j
                 mov     eax, [edi+8]
                 test    eax, eax
                 jz      short loc_474A72
                 mov     esi, [ecx+14h]
 
-loc_474A61:                             ; CODE XREF: sub_474A40+30↓j
+loc_474A61:                             ; CODE XREF: QGInventory_InsertStack+30↓j
                 cmp     [eax+14h], esi
                 jnz     short loc_474A6B
                 cmp     [eax+1Ch], edx
                 jz      short loc_474AA2
 
-loc_474A6B:                             ; CODE XREF: sub_474A40+24↑j
+loc_474A6B:                             ; CODE XREF: QGInventory_InsertStack+24↑j
                 mov     eax, [eax+8]
                 test    eax, eax
                 jnz     short loc_474A61
 
-loc_474A72:                             ; CODE XREF: sub_474A40+15↑j
-                                        ; sub_474A40+1C↑j
+loc_474A72:                             ; CODE XREF: QGInventory_InsertStack+15↑j
+                                        ; QGInventory_InsertStack+1C↑j
                 mov     edx, [edi+0Ch]
                 lea     eax, [edi+4]
                 test    edx, edx
@@ -181353,7 +181357,7 @@ loc_474A72:                             ; CODE XREF: sub_474A40+15↑j
                 retn    8
 ; ---------------------------------------------------------------------------
 
-loc_474A92:                             ; CODE XREF: sub_474A40+3A↑j
+loc_474A92:                             ; CODE XREF: QGInventory_InsertStack+3A↑j
                 mov     [eax+8], ecx
                 mov     [eax+4], ecx
                 mov     [ecx+0Ch], eax
@@ -181363,7 +181367,7 @@ loc_474A92:                             ; CODE XREF: sub_474A40+3A↑j
                 retn    8
 ; ---------------------------------------------------------------------------
 
-loc_474AA2:                             ; CODE XREF: sub_474A40+29↑j
+loc_474AA2:                             ; CODE XREF: QGInventory_InsertStack+29↑j
                 mov     edx, [ecx+18h]
                 mov     esi, [eax+18h]
                 add     edx, esi
@@ -181380,19 +181384,19 @@ loc_474AA2:                             ; CODE XREF: sub_474A40+29↑j
                 push    1
                 call    dword ptr [eax]
 
-loc_474AC8:                             ; CODE XREF: sub_474A40+80↑j
+loc_474AC8:                             ; CODE XREF: QGInventory_InsertStack+80↑j
                 pop     edi
                 pop     esi
                 mov     eax, 1
                 retn    8
-sub_474A40      endp
+QGInventory_InsertStack endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
-; slot +0x10 AddItem(...): allocates QGInventoryItem(s) from g_heap_QGInventoryItem, announces via g_talkMgr (21 uses / 9 DLLs)
+; slot +0x10 AddItem(id, count, kind) (ported as Inventory::add): adds to the stack with the same id and kind 0 (negative count removes, stack <= 0 is deleted, cap 0xFFFF, ids >= 0x18C7C never stack) or creates one; money is the item 0x18B47 (Drachmas). Giving an item in a room is AddItem(id, -1)
 
 QGInventory_AddItem proc near           ; DATA XREF: .rdata:0050D5E0↓o
 
@@ -181490,7 +181494,7 @@ loc_474B6E:                             ; CODE XREF: QGInventory_AddItem+34↑j
                 push    ebp
                 push    ebx
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_474BA4
 ; ---------------------------------------------------------------------------
 
@@ -181576,7 +181580,7 @@ loc_474C20:                             ; CODE XREF: QGInventory_AddItem+21↑j
                 push    ecx
                 push    edx
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_474C56
 ; ---------------------------------------------------------------------------
 
@@ -181620,8 +181624,9 @@ QGInventory_AddItem endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x14 AddItemWithSound(id, count, kind): plays sound 0xEB36 then calls AddItem
 
-sub_474C90      proc near               ; DATA XREF: .rdata:0050D5E4↓o
+QGInventory_AddItemSound proc near      ; DATA XREF: .rdata:0050D5E4↓o
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -181655,10 +181660,10 @@ arg_8           = dword ptr  0Ch
                 jmp     short loc_474CD5
 ; ---------------------------------------------------------------------------
 
-loc_474CD3:                             ; CODE XREF: sub_474C90+31↑j
+loc_474CD3:                             ; CODE XREF: QGInventory_AddItemSound+31↑j
                 xor     eax, eax
 
-loc_474CD5:                             ; CODE XREF: sub_474C90+41↑j
+loc_474CD5:                             ; CODE XREF: QGInventory_AddItemSound+41↑j
                 mov     edx, [eax]
                 mov     ecx, eax
                 mov     [esp+14h+var_4], 0FFFFFFFFh
@@ -181678,7 +181683,7 @@ loc_474CD5:                             ; CODE XREF: sub_474C90+41↑j
                 add     esp, 10h
                 retn    0Ch
 ; } // starts at 474C90
-sub_474C90      endp
+QGInventory_AddItemSound endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -181802,8 +181807,9 @@ sub_474D40      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; slot +0x1C (?) not decoded
 
-sub_474DC0      proc near               ; DATA XREF: .rdata:0050D5EC↓o
+QGInventory_v01C proc near              ; DATA XREF: .rdata:0050D5EC↓o
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -181827,7 +181833,7 @@ arg_4           = dword ptr  8
                 xor     eax, eax
                 lea     edx, [ecx+0C7Ch]
 
-loc_474DED:                             ; CODE XREF: sub_474DC0+38↓j
+loc_474DED:                             ; CODE XREF: QGInventory_v01C+38↓j
                 cmp     [edx], ebp
                 jz      short loc_474DFC
                 inc     eax
@@ -181837,13 +181843,13 @@ loc_474DED:                             ; CODE XREF: sub_474DC0+38↓j
                 jmp     short loc_474E04
 ; ---------------------------------------------------------------------------
 
-loc_474DFC:                             ; CODE XREF: sub_474DC0+2F↑j
+loc_474DFC:                             ; CODE XREF: QGInventory_v01C+2F↑j
                 push    0
                 push    eax
                 call    sub_474020
 
-loc_474E04:                             ; CODE XREF: sub_474DC0+13↑j
-                                        ; sub_474DC0+17↑j ...
+loc_474E04:                             ; CODE XREF: QGInventory_v01C+13↑j
+                                        ; QGInventory_v01C+17↑j ...
                 mov     edx, [ebp+0]
                 mov     ecx, ebp
                 call    dword ptr [edx+4]
@@ -181851,7 +181857,7 @@ loc_474E04:                             ; CODE XREF: sub_474DC0+13↑j
                 push    ebp
                 mov     ecx, edi
                 mov     [ebp+1Ch], ebx
-                call    sub_474A40
+                call    QGInventory_InsertStack
                 test    ebx, ebx
                 mov     [esp+10h+arg_4], eax
                 jz      short loc_474E63
@@ -181860,7 +181866,7 @@ loc_474E04:                             ; CODE XREF: sub_474DC0+13↑j
                 jz      short loc_474E63
                 mov     ebp, 0FAh
 
-loc_474E2D:                             ; CODE XREF: sub_474DC0+9D↓j
+loc_474E2D:                             ; CODE XREF: QGInventory_v01C+9D↓j
                 cmp     [esi+1Ch], ebx
                 jnz     short loc_474E58
                 cmp     dword ptr [esi+14h], 18B47h
@@ -181877,15 +181883,15 @@ loc_474E2D:                             ; CODE XREF: sub_474DC0+9D↓j
                 call    dword ptr [edx+10h]
                 mov     [esi+18h], ebp
 
-loc_474E58:                             ; CODE XREF: sub_474DC0+70↑j
-                                        ; sub_474DC0+79↑j ...
+loc_474E58:                             ; CODE XREF: QGInventory_v01C+70↑j
+                                        ; QGInventory_v01C+79↑j ...
                 mov     esi, [esi+8]
                 test    esi, esi
                 jnz     short loc_474E2D
                 mov     ebp, [esp+10h+arg_0]
 
-loc_474E63:                             ; CODE XREF: sub_474DC0+5F↑j
-                                        ; sub_474DC0+66↑j
+loc_474E63:                             ; CODE XREF: QGInventory_v01C+5F↑j
+                                        ; QGInventory_v01C+66↑j
                 mov     eax, [esp+10h+arg_4]
                 test    eax, eax
                 jnz     short loc_474EA5
@@ -181895,7 +181901,7 @@ loc_474E63:                             ; CODE XREF: sub_474DC0+5F↑j
                 xor     esi, esi
                 lea     eax, [ecx+0C7Ch]
 
-loc_474E7D:                             ; CODE XREF: sub_474DC0+C9↓j
+loc_474E7D:                             ; CODE XREF: QGInventory_v01C+C9↓j
                 cmp     dword ptr [eax], 0
                 jz      short loc_474E95
                 inc     esi
@@ -181910,7 +181916,7 @@ loc_474E7D:                             ; CODE XREF: sub_474DC0+C9↓j
                 retn    8
 ; ---------------------------------------------------------------------------
 
-loc_474E95:                             ; CODE XREF: sub_474DC0+C0↑j
+loc_474E95:                             ; CODE XREF: QGInventory_v01C+C0↑j
                 push    ebp
                 push    esi
                 call    sub_474020
@@ -181922,15 +181928,15 @@ loc_474E95:                             ; CODE XREF: sub_474DC0+C0↑j
                 retn    8
 ; ---------------------------------------------------------------------------
 
-loc_474EA5:                             ; CODE XREF: sub_474DC0+A9↑j
-                                        ; sub_474DC0+AD↑j
+loc_474EA5:                             ; CODE XREF: QGInventory_v01C+A9↑j
+                                        ; QGInventory_v01C+AD↑j
                 pop     edi
                 pop     esi
                 pop     ebp
                 or      eax, 0FFFFFFFFh
                 pop     ebx
                 retn    8
-sub_474DC0      endp
+QGInventory_v01C endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -272915,7 +272921,7 @@ sub_4B06B0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4B0720      proc near               ; CODE XREF: sub_474910+75↑p
+sub_4B0720      proc near               ; CODE XREF: QGInventory_dtor+75↑p
                                         ; QGInventory_SetSlot+1F↑p ...
 
 var_C           = byte ptr -0Ch
@@ -280303,7 +280309,7 @@ loc_4B53E9:                             ; CODE XREF: sub_4B52D0+102↑j
                 push    1
                 push    ecx
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_4B541F
 ; ---------------------------------------------------------------------------
 
@@ -306195,11 +306201,11 @@ loc_4C2D54:                             ; CODE XREF: sub_4C2D30+15↑j
                 add     esi, 18C7Ch
 
 loc_4C2D5A:                             ; CODE XREF: sub_4C2D30+22↑j
-                mov     ecx, ds:dword_510468
+                mov     ecx, ds:g_milestoneTable
                 xor     eax, eax
                 test    ecx, ecx
                 jz      short loc_4C2D7A
-                mov     edx, offset dword_510468
+                mov     edx, offset g_milestoneTable
 
 loc_4C2D6B:                             ; CODE XREF: sub_4C2D30+48↓j
                 cmp     ecx, esi
@@ -307634,9 +307640,9 @@ QGHeroChar_UseSkillNet endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; slot +0x78 (1, n*3): stat/experience award helper called by UseSkill, compares against caps (0x1F4, 0x226)
+; slot +0x78 AwardStat(stat, amount) (ported as Hero::awardStat): stat level at +8+4*stat, experience at +0x228+4*stat, running total +0x3A8; experience >= level raises the level by Random(5) (cap 500, 550 for the class's favourite stats by the class word +0x160), negative experience lowers it (floor 100)
 
-QGHeroChar_v078 proc near               ; DATA XREF: .rdata:0050A498↓o
+QGHeroChar_AwardStat proc near          ; DATA XREF: .rdata:0050A498↓o
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -307659,7 +307665,7 @@ arg_4           = dword ptr  8
                 retn    8
 ; ---------------------------------------------------------------------------
 
-loc_4C3B43:                             ; CODE XREF: QGHeroChar_v078+1A↑j
+loc_4C3B43:                             ; CODE XREF: QGHeroChar_AwardStat+1A↑j
                 mov     eax, [esp+10h+arg_4]
                 cmp     ebp, 3
                 lea     ebx, [eax+eax]
@@ -307676,8 +307682,8 @@ loc_4C3B43:                             ; CODE XREF: QGHeroChar_v078+1A↑j
                 retn    8
 ; ---------------------------------------------------------------------------
 
-loc_4C3B6E:                             ; CODE XREF: QGHeroChar_v078+31↑j
-                                        ; QGHeroChar_v078+43↑j
+loc_4C3B6E:                             ; CODE XREF: QGHeroChar_AwardStat+31↑j
+                                        ; QGHeroChar_AwardStat+43↑j
                 cmp     ebp, 0Bh
                 jnz     short loc_4C3B7E
                 mov     edx, [esi]
@@ -307686,7 +307692,7 @@ loc_4C3B6E:                             ; CODE XREF: QGHeroChar_v078+31↑j
                 mov     ecx, esi
                 call    dword ptr [edx+18h]
 
-loc_4C3B7E:                             ; CODE XREF: QGHeroChar_v078+51↑j
+loc_4C3B7E:                             ; CODE XREF: QGHeroChar_AwardStat+51↑j
                 mov     eax, ebx
                 sar     eax, 1Fh
                 mov     ecx, eax
@@ -307711,7 +307717,7 @@ loc_4C3B7E:                             ; CODE XREF: QGHeroChar_v078+51↑j
                 cmp     eax, ecx
                 jl      loc_4C3C74
 
-loc_4C3BC9:                             ; CODE XREF: QGHeroChar_v078+14E↓j
+loc_4C3BC9:                             ; CODE XREF: QGHeroChar_AwardStat+14E↓j
                 mov     eax, [esi+160h]
                 mov     [esp+10h+arg_4], 1F4h
                 test    al, 1
@@ -307723,8 +307729,8 @@ loc_4C3BC9:                             ; CODE XREF: QGHeroChar_v078+14E↓j
                 cmp     ebp, 6
                 jz      short loc_4C3C34
 
-loc_4C3BE8:                             ; CODE XREF: QGHeroChar_v078+B9↑j
-                                        ; QGHeroChar_v078+BD↑j
+loc_4C3BE8:                             ; CODE XREF: QGHeroChar_AwardStat+B9↑j
+                                        ; QGHeroChar_AwardStat+BD↑j
                 test    al, 2
                 jz      short loc_4C3BF6
                 cmp     ebp, 1
@@ -307732,7 +307738,7 @@ loc_4C3BE8:                             ; CODE XREF: QGHeroChar_v078+B9↑j
                 cmp     ebp, 8
                 jz      short loc_4C3C34
 
-loc_4C3BF6:                             ; CODE XREF: QGHeroChar_v078+CA↑j
+loc_4C3BF6:                             ; CODE XREF: QGHeroChar_AwardStat+CA↑j
                 test    al, 4
                 jz      short loc_4C3C08
                 test    al, 10h
@@ -307742,17 +307748,17 @@ loc_4C3BF6:                             ; CODE XREF: QGHeroChar_v078+CA↑j
                 cmp     ebp, 0Ch
                 jz      short loc_4C3C34
 
-loc_4C3C08:                             ; CODE XREF: QGHeroChar_v078+D8↑j
+loc_4C3C08:                             ; CODE XREF: QGHeroChar_AwardStat+D8↑j
                 test    al, 10h
                 jz      short loc_4C3C15
 
-loc_4C3C0C:                             ; CODE XREF: QGHeroChar_v078+DC↑j
+loc_4C3C0C:                             ; CODE XREF: QGHeroChar_AwardStat+DC↑j
                 test    ebp, ebp
                 jz      short loc_4C3C34
                 cmp     ebp, 0Bh
                 jz      short loc_4C3C34
 
-loc_4C3C15:                             ; CODE XREF: QGHeroChar_v078+EA↑j
+loc_4C3C15:                             ; CODE XREF: QGHeroChar_AwardStat+EA↑j
                 test    al, 20h
                 jz      short loc_4C3C22
                 test    ebp, ebp
@@ -307760,7 +307766,7 @@ loc_4C3C15:                             ; CODE XREF: QGHeroChar_v078+EA↑j
                 cmp     ebp, 3
                 jz      short loc_4C3C34
 
-loc_4C3C22:                             ; CODE XREF: QGHeroChar_v078+F7↑j
+loc_4C3C22:                             ; CODE XREF: QGHeroChar_AwardStat+F7↑j
                 test    al, 8
                 jz      short loc_4C3C3C
                 test    ebp, ebp
@@ -307770,12 +307776,12 @@ loc_4C3C22:                             ; CODE XREF: QGHeroChar_v078+F7↑j
                 cmp     ebp, 5
                 jnz     short loc_4C3C3C
 
-loc_4C3C34:                             ; CODE XREF: QGHeroChar_v078+C1↑j
-                                        ; QGHeroChar_v078+C6↑j ...
+loc_4C3C34:                             ; CODE XREF: QGHeroChar_AwardStat+C1↑j
+                                        ; QGHeroChar_AwardStat+C6↑j ...
                 mov     [esp+10h+arg_4], 226h
 
-loc_4C3C3C:                             ; CODE XREF: QGHeroChar_v078+104↑j
-                                        ; QGHeroChar_v078+112↑j
+loc_4C3C3C:                             ; CODE XREF: QGHeroChar_AwardStat+104↑j
+                                        ; QGHeroChar_AwardStat+112↑j
                 mov     edx, [esi+ebx]
                 push    5
                 sub     edx, ecx
@@ -307792,18 +307798,18 @@ loc_4C3C3C:                             ; CODE XREF: QGHeroChar_v078+104↑j
                 jle     short loc_4C3C66
                 mov     [esi+edi], eax
 
-loc_4C3C66:                             ; CODE XREF: QGHeroChar_v078+141↑j
+loc_4C3C66:                             ; CODE XREF: QGHeroChar_AwardStat+141↑j
                 mov     ecx, [esi+edi]
                 mov     eax, [esi+ebx]
                 cmp     eax, ecx
                 jge     loc_4C3BC9
 
-loc_4C3C74:                             ; CODE XREF: QGHeroChar_v078+A3↑j
+loc_4C3C74:                             ; CODE XREF: QGHeroChar_AwardStat+A3↑j
                 mov     eax, [esi+ebx]
                 test    eax, eax
                 jge     short loc_4C3CAD
 
-loc_4C3C7B:                             ; CODE XREF: QGHeroChar_v078+18B↓j
+loc_4C3C7B:                             ; CODE XREF: QGHeroChar_AwardStat+18B↓j
                 mov     ebp, [esi+edi]
                 push    5
                 add     eax, ebp
@@ -307819,12 +307825,12 @@ loc_4C3C7B:                             ; CODE XREF: QGHeroChar_v078+18B↓j
                 jge     short loc_4C3CA6
                 mov     dword ptr [esi+edi], 64h ; 'd'
 
-loc_4C3CA6:                             ; CODE XREF: QGHeroChar_v078+17D↑j
+loc_4C3CA6:                             ; CODE XREF: QGHeroChar_AwardStat+17D↑j
                 mov     eax, [esi+ebx]
                 test    eax, eax
                 jl      short loc_4C3C7B
 
-loc_4C3CAD:                             ; CODE XREF: QGHeroChar_v078+159↑j
+loc_4C3CAD:                             ; CODE XREF: QGHeroChar_AwardStat+159↑j
                 mov     ecx, [esp+10h+arg_0]
                 mov     edx, [esi+edi]
                 xor     eax, eax
@@ -307835,7 +307841,7 @@ loc_4C3CAD:                             ; CODE XREF: QGHeroChar_v078+159↑j
                 pop     ebx
                 setnz   al
                 retn    8
-QGHeroChar_v078 endp
+QGHeroChar_AwardStat endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -309673,7 +309679,7 @@ loc_4C4BEC:                             ; CODE XREF: sub_4C4B90+53↑j
                 lea     eax, [edi+edi*4]
                 shl     edx, 1
                 mov     [ebx], edx
-                mov     eax, ds:dword_510468[eax*4]
+                mov     eax, ds:g_milestoneTable[eax*4]
                 add     eax, 0FFFE7320h ; switch 8 cases
                 cmp     eax, 7
                 ja      def_4C4C14      ; jumptable 004C4C14 default case
@@ -310254,7 +310260,7 @@ loc_4C5118:                             ; CODE XREF: sub_4C5050+62↑j
                 jz      loc_4C54C5
                 lea     ecx, [ebp+ebp*4+0]
                 mov     eax, 4Dh ; 'M'
-                cmp     ds:dword_510468[ecx*4], 18CE6h
+                cmp     ds:g_milestoneTable[ecx*4], 18CE6h
                 jnz     short loc_4C5189
                 cmp     dword ptr [esi+50h], 0Ah
                 jl      short loc_4C5189
@@ -310380,7 +310386,7 @@ loc_4C5289:                             ; CODE XREF: sub_4C5050+EB↑j
                 cmp     ebp, 0FFFFFFFFh
                 jz      loc_4C5381
                 lea     ecx, [ebp+ebp*4+0]
-                cmp     ds:dword_510468[ecx*4], 18CE4h
+                cmp     ds:g_milestoneTable[ecx*4], 18CE4h
                 jnz     short loc_4C52DE
                 push    18CE4h
                 mov     ecx, esi
@@ -310976,7 +310982,7 @@ loc_4C57AE:                             ; CODE XREF: sub_4C5760+47↑j
                 push    1
                 push    esi
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_4C5808
 ; ---------------------------------------------------------------------------
 
@@ -310988,7 +310994,7 @@ loc_4C5808:                             ; CODE XREF: sub_4C5760+A4↑j
                 push    0
                 push    eax
                 mov     [esp+24h+var_4], 0FFFFFFFFh
-                call    sub_474A40
+                call    QGInventory_InsertStack
 
 loc_4C581E:                             ; CODE XREF: sub_4C5760+76↑j
                 cmp     edi, 1Ch
@@ -311055,9 +311061,9 @@ sub_4C5850      endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; slot +0x80 (?): allocates a QGInventoryItem (g_heap_QGInventoryItem) and appends it to g_inventory (23 uses / 11 DLLs)
+; slot +0x80 AwardPoints(n) (ported as Hero::awardPoints; the old name AddInventoryItem was wrong): QGHeroChar_AwardStat(5, n*5, doubled if negative), then walks the milestone table g_milestoneTable (0x510468, 20-byte entries {item id, threshold, flag bit, message words}) against this+0x1C: reaching a threshold sets the game flag bit and gives the item (QGInventory_AddItem), falling below clears both. 23 uses / 11 DLLs
 
-QGHeroChar_AddInventoryItem proc near   ; DATA XREF: .rdata:0050A4A0↓o
+QGHeroChar_AwardPoints proc near        ; DATA XREF: .rdata:0050A4A0↓o
 
 var_18          = dword ptr -18h
 var_14          = dword ptr -14h
@@ -311088,7 +311094,7 @@ arg_0           = dword ptr  4
                 jge     short loc_4C58B1
                 add     eax, eax
 
-loc_4C58B1:                             ; CODE XREF: QGHeroChar_AddInventoryItem+2D↑j
+loc_4C58B1:                             ; CODE XREF: QGHeroChar_AwardPoints+2D↑j
                 mov     edx, [esi]
                 push    eax
                 push    5
@@ -311104,7 +311110,7 @@ loc_4C58B1:                             ; CODE XREF: QGHeroChar_AddInventoryItem
                 jz      loc_4C5BFE
                 mov     esi, offset dword_510470
 
-loc_4C58E5:                             ; CODE XREF: QGHeroChar_AddInventoryItem+378↓j
+loc_4C58E5:                             ; CODE XREF: QGHeroChar_AwardPoints+378↓j
                 mov     edi, [esi-4]
                 mov     eax, [esp+28h+var_14]
                 cmp     eax, edi
@@ -311152,19 +311158,19 @@ loc_4C58E5:                             ; CODE XREF: QGHeroChar_AddInventoryItem
                 push    1
                 push    ecx
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_4C5980
 ; ---------------------------------------------------------------------------
 
-loc_4C597E:                             ; CODE XREF: QGHeroChar_AddInventoryItem+EC↑j
+loc_4C597E:                             ; CODE XREF: QGHeroChar_AwardPoints+EC↑j
                 xor     eax, eax
 
-loc_4C5980:                             ; CODE XREF: QGHeroChar_AddInventoryItem+FC↑j
+loc_4C5980:                             ; CODE XREF: QGHeroChar_AwardPoints+FC↑j
                 mov     ecx, g_inventory
                 push    ebx
                 push    eax
                 mov     [esp+30h+var_4], 0FFFFFFFFh
-                call    sub_474A40
+                call    QGInventory_InsertStack
                 mov     dx, [esi+4]
                 mov     eax, [esp+28h+arg_0]
                 mov     ecx, [esp+28h+var_18]
@@ -311177,7 +311183,7 @@ loc_4C5980:                             ; CODE XREF: QGHeroChar_AddInventoryItem
                 jmp     loc_4C5BF0
 ; ---------------------------------------------------------------------------
 
-loc_4C59B5:                             ; CODE XREF: QGHeroChar_AddInventoryItem+BB↑j
+loc_4C59B5:                             ; CODE XREF: QGHeroChar_AwardPoints+BB↑j
                 mov     cx, [esi+4]
                 mov     edx, [esp+28h+arg_0]
                 push    1
@@ -311205,8 +311211,8 @@ loc_4C59B5:                             ; CODE XREF: QGHeroChar_AddInventoryItem
                 jnz     short loc_4C5A12
                 mov     ebp, 1
 
-loc_4C5A12:                             ; CODE XREF: QGHeroChar_AddInventoryItem+182↑j
-                                        ; QGHeroChar_AddInventoryItem+18B↑j
+loc_4C5A12:                             ; CODE XREF: QGHeroChar_AwardPoints+182↑j
+                                        ; QGHeroChar_AwardPoints+18B↑j
                 mov     edx, [ecx]
                 push    ebx
                 push    18B01h
@@ -311220,7 +311226,7 @@ loc_4C5A12:                             ; CODE XREF: QGHeroChar_AddInventoryItem
                 mov     eax, [ecx]
                 call    dword ptr [eax+10h]
 
-loc_4C5A34:                             ; CODE XREF: QGHeroChar_AddInventoryItem+19F↑j
+loc_4C5A34:                             ; CODE XREF: QGHeroChar_AwardPoints+19F↑j
                 push    24h ; '$'
                 push    offset g_heap_QGInventoryItem
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -311233,20 +311239,20 @@ loc_4C5A34:                             ; CODE XREF: QGHeroChar_AddInventoryItem
                 push    1
                 push    18B03h
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 mov     edi, eax
                 jmp     short loc_4C5A69
 ; ---------------------------------------------------------------------------
 
-loc_4C5A67:                             ; CODE XREF: QGHeroChar_AddInventoryItem+1D2↑j
+loc_4C5A67:                             ; CODE XREF: QGHeroChar_AwardPoints+1D2↑j
                 xor     edi, edi
 
-loc_4C5A69:                             ; CODE XREF: QGHeroChar_AddInventoryItem+1E5↑j
+loc_4C5A69:                             ; CODE XREF: QGHeroChar_AwardPoints+1E5↑j
                 mov     ecx, g_inventory
                 push    ebx
                 push    edi
                 mov     [esp+30h+var_4], 0FFFFFFFFh
-                call    sub_474A40
+                call    QGInventory_InsertStack
                 cmp     ebp, ebx
                 jz      loc_4C5BF0
                 mov     ecx, g_inventory
@@ -311257,10 +311263,10 @@ loc_4C5A69:                             ; CODE XREF: QGHeroChar_AddInventoryItem
                 jmp     loc_4C5BF0
 ; ---------------------------------------------------------------------------
 
-loc_4C5A98:                             ; CODE XREF: QGHeroChar_AddInventoryItem+6E↑j
+loc_4C5A98:                             ; CODE XREF: QGHeroChar_AwardPoints+6E↑j
                 mov     ebp, g_game
 
-loc_4C5A9E:                             ; CODE XREF: QGHeroChar_AddInventoryItem+92↑j
+loc_4C5A9E:                             ; CODE XREF: QGHeroChar_AwardPoints+92↑j
                 cmp     [esp+28h+var_14], edi
                 jge     loc_4C5BF0
                 mov     eax, [esi]
@@ -311289,7 +311295,7 @@ loc_4C5A9E:                             ; CODE XREF: QGHeroChar_AddInventoryItem
                 jmp     loc_4C5BAF
 ; ---------------------------------------------------------------------------
 
-loc_4C5AEF:                             ; CODE XREF: QGHeroChar_AddInventoryItem+24B↑j
+loc_4C5AEF:                             ; CODE XREF: QGHeroChar_AwardPoints+24B↑j
                 cmp     eax, 145h
                 jnz     loc_4C5BAF
                 mov     ecx, g_inventory
@@ -311308,8 +311314,8 @@ loc_4C5AEF:                             ; CODE XREF: QGHeroChar_AddInventoryItem
                 jnz     short loc_4C5B30
                 mov     ebp, 1
 
-loc_4C5B30:                             ; CODE XREF: QGHeroChar_AddInventoryItem+2A0↑j
-                                        ; QGHeroChar_AddInventoryItem+2A9↑j
+loc_4C5B30:                             ; CODE XREF: QGHeroChar_AwardPoints+2A0↑j
+                                        ; QGHeroChar_AwardPoints+2A9↑j
                 mov     edx, [ecx]
                 push    ebx
                 push    0FFFFFFFFh
@@ -311335,22 +311341,22 @@ loc_4C5B30:                             ; CODE XREF: QGHeroChar_AddInventoryItem
                 push    1
                 push    18B01h
                 mov     ecx, eax
-                call    sub_4744B0
+                call    QGInventoryItem_ctor
                 jmp     short loc_4C5B87
 ; ---------------------------------------------------------------------------
 
-loc_4C5B85:                             ; CODE XREF: QGHeroChar_AddInventoryItem+2F2↑j
+loc_4C5B85:                             ; CODE XREF: QGHeroChar_AwardPoints+2F2↑j
                 xor     eax, eax
 
-loc_4C5B87:                             ; CODE XREF: QGHeroChar_AddInventoryItem+303↑j
+loc_4C5B87:                             ; CODE XREF: QGHeroChar_AwardPoints+303↑j
                 mov     ecx, g_inventory
                 push    ebx
                 push    eax
                 mov     [esp+30h+var_4], 0FFFFFFFFh
                 mov     edi, eax
-                call    sub_474A40
+                call    QGInventory_InsertStack
 
-loc_4C5B9E:                             ; CODE XREF: QGHeroChar_AddInventoryItem+2D2↑j
+loc_4C5B9E:                             ; CODE XREF: QGHeroChar_AwardPoints+2D2↑j
                 cmp     ebp, ebx
                 jz      short loc_4C5BAF
                 mov     ecx, g_inventory
@@ -311359,8 +311365,8 @@ loc_4C5B9E:                             ; CODE XREF: QGHeroChar_AddInventoryItem
                 mov     edx, [ecx]
                 call    dword ptr [edx]
 
-loc_4C5BAF:                             ; CODE XREF: QGHeroChar_AddInventoryItem+25C↑j
-                                        ; QGHeroChar_AddInventoryItem+26A↑j ...
+loc_4C5BAF:                             ; CODE XREF: QGHeroChar_AwardPoints+25C↑j
+                                        ; QGHeroChar_AwardPoints+26A↑j ...
                 mov     ecx, [esi]
                 mov     edx, g_game
                 mov     eax, ecx
@@ -311383,15 +311389,15 @@ loc_4C5BAF:                             ; CODE XREF: QGHeroChar_AddInventoryItem
                 push    1
                 call    dword ptr [edx+0E0h]
 
-loc_4C5BF0:                             ; CODE XREF: QGHeroChar_AddInventoryItem+CC↑j
-                                        ; QGHeroChar_AddInventoryItem+130↑j ...
+loc_4C5BF0:                             ; CODE XREF: QGHeroChar_AwardPoints+CC↑j
+                                        ; QGHeroChar_AwardPoints+130↑j ...
                 mov     eax, [esi+14h]
                 add     esi, 14h
                 cmp     eax, ebx
                 jnz     loc_4C58E5
 
-loc_4C5BFE:                             ; CODE XREF: QGHeroChar_AddInventoryItem+46↑j
-                                        ; QGHeroChar_AddInventoryItem+5A↑j
+loc_4C5BFE:                             ; CODE XREF: QGHeroChar_AwardPoints+46↑j
+                                        ; QGHeroChar_AwardPoints+5A↑j
                 mov     ecx, [esp+28h+var_C]
                 pop     edi
                 pop     esi
@@ -311401,7 +311407,7 @@ loc_4C5BFE:                             ; CODE XREF: QGHeroChar_AddInventoryItem
                 add     esp, 18h
                 retn    4
 ; } // starts at 4C5880
-QGHeroChar_AddInventoryItem endp
+QGHeroChar_AwardPoints endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -409234,7 +409240,7 @@ SEH_474AE0:                             ; DATA XREF: QGInventory_AddItem+8↑o
 ; } // starts at 4FDB40
 ; END OF FUNCTION CHUNK FOR QGInventory_AddItem
 ; ---------------------------------------------------------------------------
-; START OF FUNCTION CHUNK FOR sub_474C90
+; START OF FUNCTION CHUNK FOR QGInventory_AddItemSound
 
 unknown_libname_91:                     ; DATA XREF: .rdata:stru_519798↓o
 ; __unwind { // SEH_474C90              ; Microsoft VisualC 2-14/net runtime
@@ -409245,11 +409251,11 @@ unknown_libname_91:                     ; DATA XREF: .rdata:stru_519798↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_474C90:                             ; DATA XREF: sub_474C90+2↑o
+SEH_474C90:                             ; DATA XREF: QGInventory_AddItemSound+2↑o
                 mov     eax, offset stru_519778
                 jmp     ___CxxFrameHandler
 ; } // starts at 4FDB60
-; END OF FUNCTION CHUNK FOR sub_474C90
+; END OF FUNCTION CHUNK FOR QGInventory_AddItemSound
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_474EB0
@@ -423970,7 +423976,7 @@ SEH_4C5760:                             ; DATA XREF: sub_4C5760+8↑o
 ; END OF FUNCTION CHUNK FOR sub_4C5760
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR QGHeroChar_AddInventoryItem
+; START OF FUNCTION CHUNK FOR QGHeroChar_AwardPoints
 
 loc_5047A0:                             ; DATA XREF: .rdata:stru_51FC00↓o
 ; __unwind { // SEH_4C5880
@@ -423997,11 +424003,11 @@ unknown_libname_163:                    ; DATA XREF: .rdata:0051FC10↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_4C5880:                             ; DATA XREF: QGHeroChar_AddInventoryItem+2↑o
+SEH_4C5880:                             ; DATA XREF: QGHeroChar_AwardPoints+2↑o
                 mov     eax, offset stru_51FBE0
                 jmp     ___CxxFrameHandler
 ; } // starts at 5047A0
-; END OF FUNCTION CHUNK FOR QGHeroChar_AddInventoryItem
+; END OF FUNCTION CHUNK FOR QGHeroChar_AwardPoints
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_4C6080
@@ -432102,10 +432108,10 @@ dbl_50A3F8      dq 4.0                  ; DATA XREF: sub_460830+6D↑r
                                         ; sub_460830+E4↑r
                 dd 2 dup(0)
 off_50A408      dd offset loc_462090    ; DATA XREF: sub_4616F0+1D4↑o
-                                        ; sub_4744B0+2C↑o ...
+                                        ; QGInventoryItem_ctor+2C↑o ...
                 align 10h
 off_50A410      dd offset loc_462030    ; DATA XREF: sub_4616F0+1CE↑o
-                                        ; sub_4744B0+26↑o ...
+                                        ; QGInventoryItem_ctor+26↑o ...
                 dd offset G2Node_Unlink
 off_50A418      dd offset loc_462060    ; DATA XREF: sub_4616F0+1C7↑o
                                         ; .text:00462069↑o ...
@@ -432142,9 +432148,9 @@ QGHeroChar_vtbl dd offset sub_4C3CD0    ; DATA XREF: sub_4616F0+3E↑o
                 dd offset sub_4C5050
                 dd offset sub_461F60
                 dd offset sub_4CB810
-                dd offset QGHeroChar_v078
+                dd offset QGHeroChar_AwardStat
                 dd offset sub_4C5560
-                dd offset QGHeroChar_AddInventoryItem
+                dd offset QGHeroChar_AwardPoints
                 dd offset sub_4C5850
                 dd offset sub_4C5760
                 dd offset QGActor_IsBusy
@@ -432454,7 +432460,7 @@ off_50ACA0      dd offset loc_4721F0    ; DATA XREF: QGTalkMgr_ctor+3E↑o
                                         ; sub_46F750+14A↑o ...
 off_50ACA4      dd offset loc_4721B0    ; DATA XREF: QGTalkMgr_ctor+28↑o
                                         ; sub_46F750+173↑o ...
-                dd 10003h, 2D00005h
+g_itemTable     dd 10003h, 2D00005h     ; item table: 0x14 bytes per item, index = item id - 0x18AED: {type|flags<<16, price<<16|power, name noun (tree 101), icon, aux}; src/inventory_items.inc
 word_50ACB0     dw 3Ah                  ; DATA XREF: sub_433CE0+3E↑r
                                         ; sub_468870+179↑r ...
                 align 4
@@ -432710,16 +432716,17 @@ off_50D588      dd offset loc_474600    ; DATA XREF: QGWorldItem_ctor+F↑o
                 dd offset sub_42B560
                 dd offset sub_42B570
                 align 10h
-QGInventory_vtbl dd offset sub_474910   ; DATA XREF: QGInventory_ctor+48↑o
+QGInventory_vtbl dd offset QGInventory_dtor
+                                        ; DATA XREF: QGInventory_ctor+48↑o
                                         ; sub_474860+1D↑o
                                         ; QGInventory vtable
                 dd offset QGInventory_SetSlot
-                dd offset sub_4749E0
+                dd offset QGInventory_v008
                 dd offset QGInventory_GetItemInfo
                 dd offset QGInventory_AddItem
-                dd offset sub_474C90
+                dd offset QGInventory_AddItemSound
                 dd offset QGInventory_FindItem
-                dd offset sub_474DC0
+                dd offset QGInventory_v01C
 off_50D5F0      dd offset sub_47AEB0    ; DATA XREF: sub_475060+4E↑o
                                         ; sub_475140+22↑o
                 align 8
@@ -434683,11 +434690,12 @@ dword_5102E0    dd 18AEDh               ; DATA XREF: sub_4C1ED0↑r
                 dd 18BB4h, 50032h, 18BB5h, 0D0014h, 18BB6h, 0F0014h, 18BB7h
                 dd 0C0028h, 18BB8h, 140014h, 18BB9h, 0C000Ah, 18BBAh, 0FFFECh
                 dd 18BBBh, 0F000Ah, 18BBCh, 140032h, 2 dup(0)
-dword_510468    dd 0FFFFFFFFh           ; DATA XREF: sub_4C2D30:loc_4C2D5A↑r
+g_milestoneTable dd 0FFFFFFFFh          ; DATA XREF: sub_4C2D30:loc_4C2D5A↑r
                                         ; sub_4C2D30+36↑o ...
+                                        ; milestone table used by QGHeroChar_AwardPoints: 20-byte entries {item id, threshold, flag bit, message words, ?}, thresholds 250, 275, 300 ... (compared with hero +0x1C)
                 dd 0FAh
-dword_510470    dd 145h                 ; DATA XREF: QGHeroChar_AddInventoryItem+53↑r
-                                        ; QGHeroChar_AddInventoryItem+60↑o
+dword_510470    dd 145h                 ; DATA XREF: QGHeroChar_AwardPoints+53↑r
+                                        ; QGHeroChar_AwardPoints+60↑o
                 dd 0C000Ah, 0
                 dd 18CE0h, 113h, 146h, 0E000Dh, 0Ah, 0FFFFFFFFh, 12Ch
                 dd 14Ch, 1E001Dh, 0
@@ -439644,7 +439652,7 @@ stru_519768     UnwindMapEntry <-1, offset loc_4FDB40>
                                         ; DATA XREF: .rdata:stru_519748↑o
                 UnwindMapEntry <-1, offset loc_4FDB4B>
 stru_519778     FuncInfoV1 <19930520h, 1, offset stru_519798, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_474C90:SEH_474C90↑o
+                                        ; DATA XREF: QGInventory_AddItemSound:SEH_474C90↑o
                 align 8
 stru_519798     UnwindMapEntry <-1, offset unknown_libname_91>
                                         ; DATA XREF: .rdata:stru_519778↑o
@@ -442982,7 +442990,7 @@ stru_51FBB8     FuncInfoV1 <19930520h, 1, offset stru_51FBD8, 0, 0, 0, 0>
 stru_51FBD8     UnwindMapEntry <-1, offset loc_504780>
                                         ; DATA XREF: .rdata:stru_51FBB8↑o
 stru_51FBE0     FuncInfoV1 <19930520h, 3, offset stru_51FC00, 0, 0, 0, 0>
-                                        ; DATA XREF: QGHeroChar_AddInventoryItem:SEH_4C5880↑o
+                                        ; DATA XREF: QGHeroChar_AwardPoints:SEH_4C5880↑o
                 align 10h
 stru_51FC00     UnwindMapEntry <-1, offset loc_5047A0>
                                         ; DATA XREF: .rdata:stru_51FBE0↑o
