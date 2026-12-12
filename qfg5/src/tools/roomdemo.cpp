@@ -293,6 +293,30 @@ int main(int argc, char **argv) {
 			attachVoices(game, voices);
 		market.killed(game, 2);   // the musician (already dead: no second death, the Say still happens)
 		market.killed(game, 0);   // the vendor
+		{
+			// sub-message cycling (QGMessageTree_NextIndex): 201/16/29/11 has two lines, mode 0 = 1, 2, silent, 1 ...
+			size_t base = game.dialog().size();
+			int seen[6];
+			for (int i = 0; i < 6; i++) {
+				size_t before = game.dialog().size();
+				game.say(201, 16, 29, 11);
+				seen[i] = game.dialog().size() > before ? game.dialog().back().seq : 0;
+			}
+			printf("201/16/29/11 six times: seq %d %d %d %d %d %d (expected 1 2 0 1 2 0), dialog +%zu\n", seen[0], seen[1], seen[2], seen[3], seen[4], seen[5], game.dialog().size() - base);
+			Room200Market::Story st1 = market.story;
+			market.story.flagsC8 |= 0x100;
+			market.story.flagsC8 &= ~0x100u;   // the balloon picture runs once per game: clear the bit again
+			int opened = -1, firstItem = 0;
+			market.openTrade = [&](const std::vector<Room200Market::TradeEntry> &w, int mode) {
+				opened = (int)w.size();
+				firstItem = w.empty() ? 0 : w[0].item;
+				(void)mode;
+			};
+			market.jugglerEvent(game, 14, 0x17);
+			game.update(20000);
+			printf("juggler balloon picture: talkCounter %d, stand opened with %d wares (first 0x%X)\n", market.talkCounter, opened, firstItem);
+			market.story = st1;
+		}
 		game.update(5000);
 		if (haveVoices) {
 			// also report a line that is known to be recorded, to show the voice duration path

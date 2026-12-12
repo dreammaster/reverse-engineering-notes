@@ -336597,7 +336597,7 @@ sub_4D5DC0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; NextIndex(noun, verb, cond, short *type): picks which sub-message of the node to play; node +0xC type 0 = sequential (wraps to 0), 1 = sequential (wraps to 1), 2 = random (g_app vtbl+8 rand); +0xE count, +0x2C8 current
+; NextIndex(noun, verb, cond, short *type): sub-message selector used by QGGame_SayImpl (returns the seq to speak; <= 0 = nothing is said and onDone fires at once). Node (key seq 1) +0xC mode, +0xE count, +0x2C8 cursor (initialised to 1 by the loader): mode 0 returns the cursor then advances, wrapping to 0 (one silent turn) after count; mode 1 wraps to 1; mode 2 = random 1..count
 
 QGMessageTree_NextIndex proc near       ; DATA XREF: .rdata:00510BF0↓o
 

@@ -98,7 +98,7 @@
 4D59A0	QGMessageTree_ctor	-	QGMessageTree: binary search tree of message nodes (root at +8, left +0x2DC, right +0x2E0)
 4D5970	QGMessageTree_dtor	-	scalar deleting destructor
 4D5D60	QGMessageTree_GetValue	-	GetValue(noun, verb, cond, seq) -> node->+0x2D8 (0 if the key is missing). 65 uses / 22 DLLs
-4D5E00	QGMessageTree_NextIndex	-	NextIndex(noun, verb, cond, short *type): picks which sub-message of the node to play; node +0xC type 0 = sequential (wraps to 0), 1 = sequential (wraps to 1), 2 = random (g_app vtbl+8 rand); +0xE count, +0x2C8 current
+4D5E00	QGMessageTree_NextIndex	-	NextIndex(noun, verb, cond, short *type): sub-message selector used by QGGame_SayImpl (returns the seq to speak; <= 0 = nothing is said and onDone fires at once). Node (key seq 1) +0xC mode, +0xE count, +0x2C8 cursor (initialised to 1 by the loader): mode 0 returns the cursor then advances, wrapping to 0 (one silent turn) after count; mode 1 wraps to 1; mode 2 = random 1..count
 4D5FC0	QGMessageTree_FindNode	-	FindNode(noun, verb, cond, seq): descends the tree comparing 4 shorts (sub_4D6460 = CompareKey); nodes are 0x2E4 bytes
 4D6460	QGMessageTree_CompareKey	-	compares the 4 short key (noun, verb, cond, seq) with a node
 50F468	QGSound_vtbl	-	QGSound vtable (23 slots). Object: G2Node base, +0x10 secondary vtable, +0x1C impl (0x200 or 0x174 bytes: playing flag at impl+0x4A)

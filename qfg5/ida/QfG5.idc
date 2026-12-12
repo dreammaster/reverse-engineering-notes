@@ -229515,7 +229515,7 @@ static Functions_3(void) {
 	set_frame_size(0X4D5DC0, 0, 0, 0X4);
 	add_func    (0X4D5E00,0X4D5ECB);
 	set_func_flags(0X4D5E00,0x5400);
-	set_func_cmt(0X4D5E00,	"NextIndex(noun, verb, cond, short *type): picks which sub-message of the node to play; node +0xC type 0 = sequential (wraps to 0), 1 = sequential (wraps to 1), 2 = random (g_app vtbl+8 rand); +0xE count, +0x2C8 current", 0);
+	set_func_cmt(0X4D5E00,	"NextIndex(noun, verb, cond, short *type): sub-message selector used by QGGame_SayImpl (returns the seq to speak; <= 0 = nothing is said and onDone fires at once). Node (key seq 1) +0xC mode, +0xE count, +0x2C8 cursor (initialised to 1 by the loader): mode 0 returns the cursor then advances, wrapping to 0 (one silent turn) after count; mode 1 wraps to 1; mode 2 = random 1..count", 0);
 	set_frame_size(0X4D5E00, 0X8, 0, 0X10);
 	add_func    (0X4D5ED0,0X4D5EF7);
 	set_func_flags(0X4D5ED0,0x5400);
@@ -231151,6 +231151,10 @@ static Functions_3(void) {
 	set_func_flags(0X4F3050,0x5404);
 	set_frame_size(0X4F3050, 0X64, 0, 0);
 	define_local_var(0X4F3050, 0X4F3150, "[bp-0X58]", "Arguments");
+}
+
+static Functions_4(void) {
+
 	add_func    (0X4F3170,0X4F326E);
 	set_func_flags(0X4F3170,0x5404);
 	SetType(0X4F3170, "char *__cdecl strncpy(char *Destination, const char *Source, size_t Count);");
@@ -231158,10 +231162,6 @@ static Functions_3(void) {
 	define_local_var(0X4F3170, 0X4F326E, "[bp+0X4]", "Destination");
 	define_local_var(0X4F3170, 0X4F326E, "[bp+0X8]", "Source");
 	define_local_var(0X4F3170, 0X4F326E, "[bp+0XC]", "Count");
-}
-
-static Functions_4(void) {
-
 	add_func    (0X4F3270,0X4F339D);
 	set_func_flags(0X4F3270,0x5404);
 	SetType(0X4F3270, "int __cdecl __crtGetStringTypeA(DWORD dwInfoType, LPCSTR lpSrcStr, int cchSrc, LPWORD lpCharType, UINT CodePage, LCID Locale);");

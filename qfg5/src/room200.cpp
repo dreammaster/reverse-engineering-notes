@@ -162,7 +162,15 @@ bool Room200Market::jugglerEvent(Game &game, int event, int verb) {
 		if (story.flagsC8 & 0x100)
 			return false;
 		story.flagsC8 |= 0x100;
-		game.say(kTree, 1, 0x17, 0);   // the balloon picture; its follow-up lines (seq 2-5) run in callback 0x1000A240, not ported
+		// the balloon picture: the line cycles through its sub-messages (Game::nextSeq); when it ends callback 0x1000A240 clears the counter and opens the food stand dialog
+		++talkCounter;
+		game.say(kTree, 1, 0x17, 0, [this]() {
+			talkCounter = 0;
+			int mode;
+			std::vector<TradeEntry> wares = jugglerWaresList(&mode);
+			if (openTrade)
+				openTrade(wares, mode);
+		});
 		return true;
 	}
 	if (verb == 0x61)
@@ -178,6 +186,19 @@ static int dialogMode(const Room200Market::Story &st) {
 	if ((st.flagsC8 & 0x200) && (st.flagsA4 & 0x20000))
 		mode = 0;
 	return mode;
+}
+
+std::vector<Room200Market::TradeEntry> Room200Market::jugglerWaresList(int *mode) {
+	std::vector<TradeEntry> l;
+	*mode = 1;
+	l.push_back({0x18B20, 1, -1, -1});    // fruit
+	l.push_back({0x18B17, 5, -1, -1});
+	l.push_back({0x18B1D, 10, -1, -1});   // artichoke pizza
+	l.push_back({0x18B1A, 15, -1, -1});
+	l.push_back({0x18B18, 20, -1, -1});
+	if ((story.flagsC8 & 0x100) && !(story.flags98 & 0x400))
+		l.push_back({0x18B59, 100, 1, 0x4A});
+	return l;
 }
 
 std::vector<Room200Market::TradeEntry> Room200Market::vendorBuyList(int *mode) {

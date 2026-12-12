@@ -6,6 +6,7 @@
 #ifndef QFG5_ROOM200_H
 #define QFG5_ROOM200_H
 
+#include <functional>
 #include <vector>
 #include "hero.h"
 #include "inventory.h"
@@ -13,7 +14,7 @@
 
 class Room200Market {
 public:
-	Room200Market() : _closed(false), _created(false), _conv(0), _bubble(false), _gifts(0) {
+	Room200Market() : talkCounter(0), _closed(false), _created(false), _conv(0), _bubble(false), _gifts(0) {
 		_gfx[0] = _gfx[1] = _gfx[2] = 0;
 		_npc[0] = _npc[1] = _npc[2] = _npc[3] = 0;
 		_spawned[0] = _spawned[1] = _spawned[2] = _spawned[3] = false;
@@ -66,6 +67,13 @@ public:
 	/* The dialog's confirm button (QGMenuDlg sub_434380): unit price * quantity; buying needs purse + savings (else tree 160 noun 0x74 line, cond 0x6D for several items), gives the item(s)
 	   and counts the entry down; selling needs the item. A skill id in `aux` is used (UseSkill), any other aux sets that game flag bit. Returns true when the trade happened. */
 	bool confirmTrade(Game &game, TradeEntry &entry, int quantity, bool buying);
+	/* Marrak's food stand (0x10009770): fruit 1, 0x18B17 5, pizza 10, 0x18B1A 15, 0x18B18 20 drachmas (unlimited), plus the basket-quest item 0x18B59 for 100 (count 1, aux 0x4A) once
+	   flag C8 & 0x100 is set and 98 & 0x400 is not. Dialog mode 1. */
+	std::vector<TradeEntry> jugglerWaresList(int *mode);
+	/* Called when the original would open a trade dialog (QGGame slot +0x80) with the given wares; the host shows it and calls confirmTrade per purchase. */
+	std::function<void(const std::vector<TradeEntry> &, int)> openTrade;
+	/* Hero field +0x58C (the player's 'talking' counter): incremented when the juggler starts the balloon-picture line, cleared when it ends. */
+	int talkCounter;
 	std::vector<TradeEntry> vendorBuyList(int *mode);    /* 0x10009B40: what the vendor sells */
 	std::vector<TradeEntry> vendorSellList(int *mode);         /* 0x10009D90: what the hero may sell her (half price, only items owned) */
 	std::vector<TradeEntry> dogWaresList(int *mode);           /* 0x10009FD0: Wolfie's wares */

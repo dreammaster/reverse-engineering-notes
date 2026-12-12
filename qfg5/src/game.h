@@ -177,6 +177,11 @@ public:
 	/* QGGame slot +0x134 Say(tree, noun, verb, cond, onDone, ...) called by room code: speaks the line with key noun/verb/cond/1 of the message tree (loaded with addTree) and calls `onDone` when its time is up.
 	   Returns false if the tree or key is missing (the engine reports that too; onDone is then not called). The line appears in dialog() with its voice file name. */
 	bool say(int tree, int noun, int verb, int cond, std::function<void()> onDone = std::function<void()>());
+	/* Which sub-message (seq) the next Say of a key speaks: QGMessageTree_NextIndex. The key's first node holds the mode (0 = 1..n then one silent turn, 1 = 1..n looping, 2 = random)
+	   and n (subCount); the cursor per key starts at 1 and lives as long as the Game (the original keeps it in the tree node). Returns 0 for a silent turn, -1 if the key does not exist.
+	   With `lineCycling` off every Say speaks seq 1. */
+	int nextSeq(int tree, int noun, int verb, int cond);
+	bool lineCycling;
 
 	Script &newScript();                                              /* QGGame::NewScript + Start */
 	void update(uint32_t elapsedMs);                                  /* advance the clock: scripts, walking, speech */
@@ -259,6 +264,7 @@ private:
 	void seqSetAnim(GameActor &a, int anim, int speed, int start);
 	void seqEntries(GameActor &a, int *frame);
 	uint32_t _rng;
+	std::map<std::vector<int>, int> _seqCursor;
 	uint32_t rnd(uint32_t n);
 	void stepFragments(uint32_t dt);
 	std::vector<GameActor> _actors;       /* index = handle - 1; deleted ones have objId 0 */

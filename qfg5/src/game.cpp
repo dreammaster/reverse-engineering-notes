@@ -2,7 +2,7 @@
 #include <math.h>
 #include <stdio.h>
 
-Game::Game() : timeScale(1.0), walkSpeed(7.0), msPerChar(60.0), _clock(0), _timeOfDay(12 * 3600.0), _flagsAC(0), _inputLocks(0), _gameBusy(0) {
+Game::Game() : timeScale(1.0), walkSpeed(7.0), msPerChar(60.0), _clock(0), _timeOfDay(12 * 3600.0), _flagsAC(0), lineCycling(true), _inputLocks(0), _gameBusy(0) {
 	for (int i = 0; i < 64; i++)
 		_flags[i] = 0;
 	_rng = 0x2545F491;
@@ -381,9 +381,48 @@ Script &Game::newScript() {
 	return *_scripts.back();
 }
 
-bool Game::queueLine(int tree, int noun, int verb, int cond, ScriptAtom *atom, std::function<void()> onDone) {
+int Game::nextSeq(int tree, int noun, int verb, int cond) {
 	std::map<int, QgmTree>::iterator t = _trees.find(tree);
 	const QgmNode *n = t == _trees.end() ? 0 : qgmFind(t->second, noun, verb, cond, 1);
+	if (!n)
+		return -1;
+	if (!lineCycling)
+		return 1;
+	std::vector<int> key(4);
+	key[0] = tree;
+	key[1] = noun;
+	key[2] = verb;
+	key[3] = cond;
+	std::map<std::vector<int>, int>::iterator c = _seqCursor.find(key);
+	int cur = c == _seqCursor.end() ? 1 : c->second;
+	int count = n->subCount;
+	int res = cur;
+	if (n->mode == 2) {
+		res = cur = 1 + (int)rnd(count > 0 ? count : 1);
+	} else if (n->mode == 1) {
+		cur++;
+		if (cur > count)
+			cur = 1;
+	} else {
+		cur++;
+		if (cur > count)
+			cur = 0;
+	}
+	_seqCursor[key] = cur;
+	return res;
+}
+
+bool Game::queueLine(int tree, int noun, int verb, int cond, ScriptAtom *atom, std::function<void()> onDone) {
+	int seq = nextSeq(tree, noun, verb, cond);
+	if (seq < 0)
+		return false;
+	if (seq == 0) {   /* a silent turn: the engine resets the talk manager and finishes the line at once (sub_47DC00) */
+		if (onDone)
+			onDone();
+		return false;
+	}
+	std::map<int, QgmTree>::iterator t = _trees.find(tree);
+	const QgmNode *n = qgmFind(t->second, noun, verb, cond, seq);
 	if (!n)
 		return false;
 	DialogLine d;
@@ -391,10 +430,10 @@ bool Game::queueLine(int tree, int noun, int verb, int cond, ScriptAtom *atom, s
 	d.noun = noun;
 	d.verb = verb;
 	d.cond = cond;
-	d.seq = 1;
+	d.seq = seq;
 	d.startMs = _clock;
 	d.text = n->text;
-	d.voice = qgmVoiceName('a', tree, noun, verb, cond, 1);
+	d.voice = qgmVoiceName('a', tree, noun, verb, cond, seq);
 	uint32_t voiceMs = voiceDurationMs ? voiceDurationMs(d.voice) : 0;
 	d.endMs = _clock + (voiceMs ? voiceMs + 300 : (uint32_t)(msPerChar * (double)d.text.size() + 500));   /* recorded voice + a short pause, else a reading-time estimate */
 	d.hasVoice = voiceMs != 0;
