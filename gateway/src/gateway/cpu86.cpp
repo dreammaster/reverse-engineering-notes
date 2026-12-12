@@ -160,6 +160,13 @@ TransFn translatedOnly(uint32_t ea) {
 	return it == index.end() ? 0 : it->second->fn;
 }
 
+/** GW_LISTMISSING=1: the translated routines that have no readable rewrite (what the build still needs asm2cpp for) */
+void listMissingRewrites() {
+	for (const TransEntry *e = kTransTable; e->fn; e++)
+		if (!rewriteEntry(e->ea) && !emuFind(e->ea))
+			fprintf(stderr, "[missing] %05X%c", (unsigned)e->ea, 10);
+}
+
 /** the C++ for the routine at a linear address: the readable rewrite (rewrite.cpp; GW_NOREWRITE=1: never) or else the translation (GW_NOTRANS=1: never) */
 TransFn transLookup(uint32_t ea, uint16_t cs) {
 	static std::map<uint32_t, const TransEntry *> index;

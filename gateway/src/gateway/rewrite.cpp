@@ -348,11 +348,22 @@ struct KeepRegs {
 	~KeepRegs() { c.si = si; c.di = di; c.ds = ds; c.es = es; }
 };
 
+/** the drawing routines of a video mode that the readable code does not know (the port reports a VGA card, the game never selects these): the original runs the translated routine
+ *  when the build has one, else the port stops */
+void drawWithTranslation(uint32_t ea, uint16_t spl) {
+	if (TransFn translated = translatedOnly(ea)) {
+		translated(spl);
+		return;
+	}
+	fprintf(stderr, "[rewrite] the video mode needs the routine %05X, which has no readable version%c", (unsigned)ea, 10);
+	exit(5);
+}
+
 /** the pixel routines of the EGA modes (sub_2C28E for the 640 x 350 modes, sub_2C341 for the 800 pixel wide one): pixel(x, y, colour); retf 6.  They are entered with the
  *  graphics controller in the state the readable code expects (hwPlanarReady), else the translated routine runs. */
 template <unsigned Ea, unsigned Stride, bool UsesPage> void planarPlotRoutine(uint16_t spl) {
 	if (!hwPlanarReady()) {
-		translatedOnly(Ea)(spl);
+		drawWithTranslation(Ea, spl);
 		return;
 	}
 	KeepRegs keep;
@@ -387,7 +398,7 @@ void screenSpanRoutine(uint16_t spl) {
 			fprintf(stderr, "[rewrite] first line with clipping on%c", 10);
 		}
 		if (kind == kLineDriverOther) {
-			translatedOnly(0x2C6D1)(spl);
+			drawWithTranslation(0x2C6D1, spl);
 			return;
 		}
 	}

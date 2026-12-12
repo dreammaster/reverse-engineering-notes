@@ -121,6 +121,10 @@ int main(int argc, char **argv) {
 		fprintf(stderr, "%c", 10);
 		return 0;
 	}
+	if (getenv("GW_LISTMISSING")) {
+		GW::listMissingRewrites();
+		return 0;
+	}
 	GW::startWatchdog();
 	GW::installHost();
 	GW::soundStart();

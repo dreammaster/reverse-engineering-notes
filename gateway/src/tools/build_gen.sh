@@ -10,8 +10,9 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 SRC="$HERE/.."
 mkdir -p "$OUT"
 python "$SRC/../reversing/gen_cpp.py" "$OUT" "$@"
-if [ -z "$GW_DEFS" ]; then
-	# the interpreted routines of the original (graphics library, picture decoder, sound driver) as C++: asm2cpp.py translates them from the loaded image
+if [ -z "$GW_DEFS" ] && [ -n "$GW_TRANS" ]; then
+	# GW_TRANS=1: the interpreted routines of the original (graphics library, picture decoder, sound driver) as C++, translated instruction by instruction by asm2cpp.py from the
+	# loaded image.  Not needed any more for Gateway (every routine has a readable version in src/gateway/rewrite*.cpp/.inc); it is kept as the reference for A/B runs.
 	GAMEDIR="$SRC/../game"; IDA="$SRC/../ida_scripts"
 	g++ -std=c++11 -O1 -w -I"$SRC" -I"$SRC/gateway" -I"$SRC/../../xanth/src" "$SRC/tools/gw_extract.cpp" "$SRC/gateway/image.cpp" -o "$OUT/gw_extract.exe"
 	mkdir -p "$OUT/extract"
@@ -19,7 +20,7 @@ if [ -z "$GW_DEFS" ]; then
 	python "$SRC/../reversing/asm2cpp.py" --image "$OUT/image.bin" --segments "$IDA/segments.tsv" --entries "$SRC/../reversing/emu_entries.txt" --names "$OUT/emutable.inc" --out "$OUT/emu_trans.cpp"
 	g++ -std=c++11 -O1 -w -fno-rtti -I"$SRC" -I"$SRC/gateway" -I"$OUT" -c "$OUT/emu_trans.cpp" -o "$OUT/emu_trans.o" &
 else
-	# Gateway II: no translation yet (the interpreter runs its routines); an empty table
+	# no translation: the readable rewrites (Gateway) or the interpreter (Gateway II) run the routines that are not generated; an empty table
 	printf '#include "gateway/cpu86_ops.h"%cnamespace GW { const TransEntry kTransTable[] = {{0, 0, 0}}; }%c' 10 10 > "$OUT/emu_trans.cpp"
 	g++ -std=c++11 -O1 -w -fno-rtti -I"$SRC" -I"$SRC/gateway" -I"$OUT" -c "$OUT/emu_trans.cpp" -o "$OUT/emu_trans.o" &
 fi

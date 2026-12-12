@@ -73,6 +73,7 @@ const EmuFn *emuFind(uint32_t ea);
 const EmuFn *emuFindName(const char *name);
 /** the whole table (ends with an entry without a name) */
 const EmuFn *emuTable();
+void listMissingRewrites();          // GW_LISTMISSING=1 of gw_run: the translated routines without a readable rewrite
 /** true for the code ranges that are interpreted even where a generated function exists (the graphics library, the picture decoder ...) */
 bool emuForcedAt(uint32_t ea);
 
