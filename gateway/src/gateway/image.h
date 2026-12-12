@@ -13,6 +13,10 @@ enum { kLoadParagraph = 0x1000 };
 /** Loads a decoded exe into g_mem. False if the file is not a plausible MZ executable that fits. */
 bool loadImage(const Common::Bytes &decodedExe);
 
+/** Loads the image from the folder that gw_extract wrote (segments.txt and one file per segment: the data of the game, no code): the segments are put at their paragraphs.
+ *  False if the manifest or a file is missing. */
+bool loadImageFromFolder(const char *folder);
+
 } // namespace GW
 
 #endif

@@ -58,7 +58,13 @@ int main(int argc, char **argv) {
 		return 2;
 	}
 	Common::Bytes exe;
-	if (!readAll(argv[a++], exe) || !GW::loadImage(exe)) {
+	const std::string source = argv[a++];
+	bool fromFolder = false;
+	if (FILE *manifest = fopen((source + "/segments.txt").c_str(), "r")) {          // a folder written by gw_extract: the data of the game, no executable needed
+		fclose(manifest);
+		fromFolder = true;
+	}
+	if (fromFolder ? !GW::loadImageFromFolder(source.c_str()) : (!readAll(source.c_str(), exe) || !GW::loadImage(exe))) {
 		fprintf(stderr, "cannot load the image\n");
 		return 1;
 	}
@@ -134,6 +140,10 @@ int main(int argc, char **argv) {
 		folder = argv[1];
 		size_t cut = folder.find_last_of("/\\");
 		folder = cut == std::string::npos ? "." : folder.substr(0, cut);
+		if (fromFolder && !getenv("GW_GAME")) {
+			fprintf(stderr, "with a folder of extracted data GW_GAME must name the folder of the game files\n");
+			return 1;
+		}
 		if (!getenv("GW_GAME"))
 			_putenv_s("GW_GAME", folder.c_str());
 		if (!getenv("GW_STRINGS"))

@@ -2,6 +2,9 @@
 
 #include "gateway/rt.h"
 
+#include <stdio.h>
+#include <string>
+
 namespace GW {
 
 static uint16 rd16(const Common::Bytes &d, size_t o) {
@@ -83,6 +86,42 @@ bool loadImage(const Common::Bytes &d) {
 	}
 	g_sp = 0x7E00;   // top of the emulated stack segment (0x100..0x7FFF); the scratch buffer of seg098 follows at 0x8000, the message cache at 0x8800, the heap is 0xD8000..0x10FFE0
 	return true;
+}
+
+bool loadImageFromFolder(const char *folder) {
+	const std::string dir(folder);
+	FILE *manifest = fopen((dir + "/segments.txt").c_str(), "r");
+	if (!manifest)
+		return false;
+	::memset(g_mem, 0, sizeof g_mem);
+	char line[512];
+	unsigned loaded = 0;
+	while (fgets(line, sizeof line, manifest)) {
+		char name[64], cls[64], file[256];
+		unsigned paragraph, size;
+		if (sscanf(line, "%63s %x %x %63s %255s", name, &paragraph, &size, cls, file) != 5)
+			continue;
+		const size_t at = (size_t)paragraph * 16;
+		if (at + size > sizeof g_mem) {
+			fclose(manifest);
+			return false;
+		}
+		FILE *f = fopen((dir + "/" + file).c_str(), "rb");
+		if (!f) {
+			fclose(manifest);
+			return false;
+		}
+		const size_t got = fread(&g_mem[at], 1, size, f);
+		fclose(f);
+		if (got != size) {
+			fclose(manifest);
+			return false;
+		}
+		loaded++;
+	}
+	fclose(manifest);
+	g_sp = 0x7E00;          // (as loadImage)
+	return loaded != 0;
 }
 
 } // namespace GW
