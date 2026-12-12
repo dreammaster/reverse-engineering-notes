@@ -18,7 +18,7 @@ void Room200Market::init(Game &game) {
 		_npc[i] = game.spawnActor(objs[i][0], objs[i][1]);
 		game.setActorPresent(_npc[i], false);
 	}
-	// Rest poses are the controller's state 0 (class tables 4..7): vendor WELCOME frame 0, juggler FOLD1 frame 20, musician END_SONG last frame, dog CLAWS1 frame 0.
+	// Rest poses are the controller's state 0 (class tables 4..7): vendor WELCOME frame 0, juggler FOLD1 frame 20, musician END_SONG last frame, dog DRINK1 (posture 1).
 	// Only the juggler has the idle timer (net message 7: wait 5000 ms +-50%, active 6000 ms +-40%); its active/end animations are inferred from the state 0x17/0x18 sequences (FOLD1 reversed, ENDJUG1)
 	// and the animation names (JUGGLE4 while active).
 	for (int i = 0; i < 4; i++)
@@ -27,6 +27,7 @@ void Room200Market::init(Game &game) {
 	game.setActorRest(_npc[1], 3701, 20);
 	game.setActorRest(_npc[2], 3801, 27);
 	game.setActorRest(_npc[3], 3900, 0);
+	game.setActorPosture(_npc[3], 1);   // the dog: net message 6 (SetState) with 1 = block 1 of its rest chain, DRINK1
 	game.setActorIdleCycle(_npc[1], 0x80001388, 0x66001770, 3702, 3700);
 	_created = true;
 	apply(game, isClosedAt(game.timeOfDay()));

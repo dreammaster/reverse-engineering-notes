@@ -150,6 +150,7 @@ public:
 	bool seqStart(int handle, int state, int block);
 	bool postSeq(uint32_t objId, int state, int block, ScriptAtom *finish);   /* script step PostCmd1B: command 0x1B, state | block << 16 */   /* start block of a controller state of the actor's class sequences */
 	void setActorClass(int handle, int cls);
+	void setActorPosture(int handle, int posture);   /* net message 6 (SetState): the posture is the block of the state-0 chain */
 	uint32_t jitter(uint32_t spec);   /* Time_ApplyJitter: base ms +- (spec>>24)/256 of it */
 	std::function<uint32_t(uint32_t animId)> animFrames;     /* frame count of an animation */
 	std::function<uint32_t(uint32_t animId)> animLengthMs;   /* supplied by the view layer: duration of one pass of an animation */

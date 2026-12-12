@@ -73,6 +73,10 @@ void Game::setActorClass(int h, int cls) {
 		_actors[h - 1].seq.states = npcSeqStates(cls);
 }
 
+void Game::setActorPosture(int h, int posture) {
+	seqStart(h, 0, posture);
+}
+
 /* Rest pose = state 0 of the class sequences. */
 void Game::setActorRest(int h, uint32_t anim, uint32_t frame) {
 	if (h < 1 || h > (int)_actors.size() || !_actors[h - 1].objId)
