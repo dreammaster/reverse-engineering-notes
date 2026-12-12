@@ -149,6 +149,10 @@ int main(int argc, char **argv) {
 		market.jugglerEvent(game, 14, 0x11);
 		market.jugglerEvent(game, 14, 5);
 		market.vendorEvent(game, 9);
+		for (int vb : {
+		            9, 0x11, 0x12, 0x0C, 0x61, 0x55
+		        })
+			market.vendorEvent(game, 14, vb);
 		{
 			int v;
 			market.story = Room200Market::Story();

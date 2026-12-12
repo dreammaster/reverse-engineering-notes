@@ -1,0 +1,9 @@
+# addr	name	decl	comment
+# QGGame slot +0x80 builds this dialog; Room200 uses it for the market trade list (0x10009D90) and the Ask-about menus (0x10009301..)
+47BC10	QGGame_NewMenuDlg	-	slot +0x80 NewMenuDlg(mode, ownerCtx): allocates a 0x94 byte QGMenuDlg (sub_432FC0)
+432FC0	QGMenuDlg_ctor	-	QGMenuDlg: +0x0C mode, +0x38 entry list (nodes 0x28 bytes: +0x10..+0x1C four ints), +0x44 owner object, +0x8C owner context (room ctx +0x130)
+5092A8	QGMenuDlg_vtbl	-	QGMenuDlg vtable: +0x08 SetPos, +0x0C, +0x20 AddEntry(a, b, c, d), +0x24 Show
+4330F0	QGMenuDlg_SetPos	-	slot +0x08 (x, y)
+433190	QGMenuDlg_AddEntry	-	slot +0x20 AddEntry(id, price?, ?, ?): appends a 0x28 byte node (the room adds the items the hero can trade: 0x18B35 bead necklace 5, 0x18B42 jewelry 20, 0x18B3C, 0x18B37 250, 0x18B5A shell 1)
+433250	QGMenuDlg_Show	-	slot +0x24 Show: builds a QGPage (0xA4 bytes) for the entries and a QGMessageTree callback (sub_434300 / sub_433450)
+4CA120	QGCharacter_UseItemOn	-	(?) item-use handler: switch on (itemId - 0x18C7C) over the key items; not the shop (the earlier guess was wrong)

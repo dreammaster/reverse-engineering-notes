@@ -165,11 +165,57 @@ bool Room200Market::jugglerEvent(Game &game, int event, int verb) {
 	return true;
 }
 
-bool Room200Market::vendorEvent(Game &game, int event) {
-	if (event != 9)
+bool Room200Market::vendorEvent(Game &game, int event, int verb) {
+	const int kTree = 202;
+	if (event == 9) {
+		game.say(kTree, 8, 1, 0);
+		return true;
+	}
+	if (event != 14 || _closed || (story.flagsAC & 0x800000))
 		return false;
-	game.say(202, 8, 1, 0);
-	return true;
+	switch (verb) {
+	case 9:
+		if (!(story.flagsC4 & 0x40000)) {
+			story.flagsC4 |= 0x40000;
+			hero.awardPoints(100);
+		}
+		inventory.add(0x18B2A, -1);
+		game.say(kTree, 8, verb, 0);
+		break;
+	case 0x11:
+		if (!(story.flagsC4 & 0x80000)) {
+			story.flagsC4 |= 0x80000;
+			hero.awardPoints(100);
+		}
+		inventory.add(0x18B1E, -1);
+		game.say(kTree, 8, verb, 0);
+		break;
+	case 0x12:
+		hero.awardPoints(100);
+		inventory.add(0x18B4F, -1);
+		hero.useSkill(0xB1);
+		game.say(kTree, 8, 0x12, 0);   // (the original runs this in a locked-controls script, with an unexplained atom 0x6E after it)
+		break;
+	case 0x0A:
+	case 0x0B:
+	case 0x0C:
+	case 0x0D:
+	case 0x0E:
+	case 0x0F:
+	case 0x10:
+		game.say(kTree, 8, verb, 0);
+		break;
+	case 0x61:
+		game.say(kTree, 14, 8, 0x52);
+		break;
+	case 0x34:
+	case 0x86:
+		break;   // the trade dialog (QGGame slot +0x80) is not ported
+	default:
+		game.say(kTree, 8, 8, 0x2A);
+		break;
+	}
+	return false;   // the original returns 0 for all of these (the line is spoken by the handler itself)
 }
 
 bool Room200Market::dogEvent(Game &game, int event, int *verb) {
@@ -240,7 +286,7 @@ bool Room200Market::dogEvent(Game &game, int event, int *verb) {
 	default:
 		game.say(kTree, 1, 0x12, 0);
 		return true;
-	}
+	}
 }
 
 void Room200Market::dismiss(Game &game, int index) {
