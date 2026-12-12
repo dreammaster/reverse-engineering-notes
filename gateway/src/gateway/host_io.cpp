@@ -772,7 +772,8 @@ struct MouseAction {
 	int kind, fx, fy;
 };
 static std::vector<MouseAction> g_mouseActions;
-static int g_sMx = 320, g_sMy = 100, g_sBtn = 0, g_rangeX = 639, g_rangeY = 199;
+static int g_sMx = 320, g_sMy = 240, g_sBtn = 0, g_rangeX = 639, g_rangeY = 479;
+static bool g_sPlaced = false;          // the scripted mouse has been moved (or set) by the program or the script: until then it rests in the middle of the range, where DOSBox's driver starts
 static unsigned g_sPress[2] = {0, 0}, g_sRelease[2] = {0, 0};
 static int g_sPressX[2], g_sPressY[2], g_sReleaseX[2], g_sReleaseY[2];
 static std::map<size_t, unsigned> g_shotPolls;          // key script position of a {SHOT} -> the idle polls asked for by the {WAIT n} before it
@@ -874,6 +875,7 @@ static void scriptedMouse(bool blocking) {
 		if (ma.kind == 0) {
 			g_sMx = ma.fx * g_rangeX / 1000;
 			g_sMy = ma.fy * g_rangeY / 1000;
+			g_sPlaced = true;
 		} else {
 			int b = 0;          // (the left button)
 			if (ma.kind == 1) {
@@ -1055,8 +1057,12 @@ static intptr_t io_int86(const intptr_t *a, int n) {
 			out[1] = 2;           // two buttons
 		} else if (fn == 7) {
 			g_rangeX = in[3];
+			if (!g_sPlaced)
+				g_sMx = (g_rangeX + 1) / 2;
 		} else if (fn == 8) {
 			g_rangeY = in[3];
+			if (!g_sPlaced)
+				g_sMy = (g_rangeY + 1) / 2;
 		} else if (fn == 3) {
 			int x = g_mouseX, y = g_mouseY, buttons = 0;
 			if (g_ui)
@@ -1077,6 +1083,7 @@ static intptr_t io_int86(const intptr_t *a, int n) {
 			g_mouseY = in[3];
 			g_sMx = in[2];
 			g_sMy = in[3];
+			g_sPlaced = true;
 			if (g_ui)
 				g_ui->setMouse(in[2], in[3]);
 		} else if ((fn == 5 || fn == 6) && !g_ui) {      // scripted mouse: presses / releases since the last call

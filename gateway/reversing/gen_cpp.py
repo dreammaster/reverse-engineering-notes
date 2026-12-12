@@ -166,6 +166,12 @@ MANUAL_FIXES = {
                    "\t\tword_D20A0 += 3;\n\t\treturn sub_1E312(word_D209A, tempo_ & 0xFFFF, tempo_ >> 16); }")],
     # the timbre copy loop of the sysex handler fills a buffer on the stack through `mov [si], ax` (the original has DS = SS; the port's stack segment is a segment of its own)
     "sub_1E60C": [(r"mem16\(DS, si\) = mem8\(arg_2_hi", "mem16(SEG_SS, si) = mem8(arg_2_hi")],
+    # Windows_ReserveRegions: the next region id is the highest id in use + 1; the unused slots hold 0xFF, which the original skips (`mov al, [bx] / cbw / cmp ax, counter / jl`: -1 is
+    # below any counter), but the byte local was compared unsigned (255), so the counter wrapped to 0 and the regions of the room reused the ids of the list boxes (white boxes)
+    "Windows_ReserveRegions": [(r"if \(\(int16\)var_6 < byte_C9710\)", "if ((int16)(int8)var_6 < byte_C9710)")],
+    # sub_71756 (wait for a key, a click or the clock to reach a 32-bit time): the high word of the time is an argument that holds a 16-bit value in a wider variable, and the original compares it
+    # signed as a word; the port must too, or a time whose high word is 0x8000 or more (the clock of the C library counts from a base that the port starts at 0) never arrives
+    "sub_71756": [(r"< arg_2\)", "< (int16)arg_2)"), (r"> arg_2\)", "> (int16)arg_2)")],
     "Listbox_mouseButtonDown": [(r"sub_16CBE\(SEG_CS\)", "sub_16CBE(arg_4)")],
     "sub_19A7E": [(r"fprint\(SEG_CS, var_8\)", "fprint(var_8)")],
     "sub_1E2E3": [(r"sub_1E312\(SEG_CS, 0, 0xA120\)", "sub_1E312(0, 0xA120, 7)")],
