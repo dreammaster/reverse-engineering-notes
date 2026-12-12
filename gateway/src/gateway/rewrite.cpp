@@ -1456,6 +1456,7 @@ void resetAttributePaletteRoutine(uint16_t) {
 #include "gateway/rewrite_screen.inc"
 #include "gateway/rewrite_surface.inc"
 #include "gateway/rewrite_drivers.inc"
+#include "gateway/rewrite_commset.inc"
 
 /** GW_SELFTEST=1: at the first call of init_graphics, both versions of these routines run on the same inputs (the mode numbers around the valid ones, random pictures, the
  *  detection with the BIOS of the emulation); the registers, all memory, the video state and the port writes must be the same. */
@@ -2294,6 +2295,7 @@ const RewriteEntry kRewriteTable[] = {
     {0x2B6D4, surfaceCopyRoutine, kLogAx | kLogSp, 0, "sub_2B6D4"},
     {0x2C055, clipLineRoutine, kLogAx | kLogBx | kLogCx | kLogDx | kLogSp, 0, "sub_2C055"},
     {0x2C2EB, plotLinearRoutine, kLogAx | kLogSp, 0, "sub_2C2EB"},
+    {kCommsetShowEa, commsetShowRoutine, kLogSp, 0, "Commset_show"},
     {0x22AFC, screenSetPaletteRoutine, kLogSp, 0, "Screen_setEGAPalette"},
     {kScrollEa, windowScrollRoutine, kLogSp, 0, "Window_scroll"},
     {0x2C28E, planarPlotRoutine<0x2C28E, 0x50, true>, kLogAx | kLogSp, 0, "Screen_plotEga"},
