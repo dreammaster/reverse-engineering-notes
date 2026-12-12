@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.10)
 project(qfg5 CXX)
 set(CMAKE_CXX_STANDARD 11)
-add_library(qfg5core STATIC src/spk.cpp src/rooms.cpp src/qgm.cpp src/gfx.cpp src/model.cpp src/pano.cpp src/rgd.cpp src/nav.cpp src/script.cpp src/game.cpp src/render.cpp src/roomview.cpp src/room200.cpp src/audio.cpp src/npcseq.cpp src/hero.cpp)
+add_library(qfg5core STATIC src/spk.cpp src/rooms.cpp src/qgm.cpp src/gfx.cpp src/model.cpp src/pano.cpp src/rgd.cpp src/nav.cpp src/script.cpp src/game.cpp src/render.cpp src/roomview.cpp src/room200.cpp src/audio.cpp src/npcseq.cpp src/hero.cpp src/inventory.cpp)
 add_executable(spkdump src/tools/spkdump.cpp)
 target_link_libraries(spkdump qfg5core)
 add_executable(roomcheck src/tools/roomcheck.cpp)
@@ -49,3 +49,6 @@ target_link_libraries(wavdump qfg5core)
 
 add_executable(herotest src/tools/herotest.cpp)
 target_link_libraries(herotest qfg5core)
+
+add_executable(inventorytest src/tools/inventorytest.cpp)
+target_link_libraries(inventorytest qfg5core)

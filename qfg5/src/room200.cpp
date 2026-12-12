@@ -76,9 +76,8 @@ bool Room200Market::musicianEvent(Game &game, int event, int verb) {
 	if (event != 14)
 		return false;
 	if (verb == 9 || verb == 0x2F) {
-		if (verb == 9 && game.soundHook)
-			game.soundHook(0x18B2A, 0);   // coin sound
-		_gifts++;                           // (every 10th gift the original also calls hero slot +0x80(50), not ported)
+		inventory.add(0x18B2A, -1);   // the given item is used up
+		_gifts++;                           // (every 10th gift the original also calls hero slot +0x80(50))
 		Script &s = game.newScript();
 		if (_bubble) {
 			// the bubble already exists: she plays "thanks" (PLAYTHNX, block 7) after 500 ms, then PLAY loops (block 2)
@@ -145,11 +144,12 @@ bool Room200Market::jugglerEvent(Game &game, int event, int verb) {
 	if (event != 14)
 		return false;
 	if (verb == 0x11) {
-		if (game.soundHook)
-			game.soundHook(0x18B1E, 0);
+		inventory.add(0x18B1E, -1);   // the given item is used up
 		game.say(kTree, 1, 0x11, 0);
-		if (!(story.flagsB0 & 0x20000000))
-			story.flagsB0 |= 0x20000000;   // first time: hero slot +0x80(100), not ported
+		if (!(story.flagsB0 & 0x20000000)) {
+			story.flagsB0 |= 0x20000000;   // first time: hero slot +0x80(100)
+			hero.awardPoints(100);
+		}
 		return true;
 	}
 	if (verb == 0x17) {
@@ -211,8 +211,7 @@ bool Room200Market::dogEvent(Game &game, int event, int *verb) {
 			story.flagsD8 |= 0x20;   // first gift: hero slot +0x80(50)
 			hero.awardPoints(50);
 		}
-		if (game.soundHook)
-			game.soundHook(0x18B1D, 0);
+		inventory.add(0x18B1D, -1);   // the given item is used up
 		game.say(kTree, 1, 0x0F, 0);
 		return true;
 	case 0x13:
@@ -220,15 +219,13 @@ bool Room200Market::dogEvent(Game &game, int event, int *verb) {
 			story.flagsD8 |= 0x10;
 			hero.awardPoints(50);
 		}
-		if (game.soundHook)
-			game.soundHook(0x18B20, 0);
+		inventory.add(0x18B20, -1);   // the given item is used up
 		game.say(kTree, 1, 0x13, 0);
 		return true;
 	case 0x6E:
 		if (!(story.flagsD8 & 8)) {
 			hero.useSkill(0x243);   // the statue
-			if (game.soundHook)
-				game.soundHook(0x18B32, 0);
+			inventory.add(0x18B32, -1);   // the given item is used up
 			game.say(kTree, 1, 0x6E, 0);
 		} else {
 			*verb = 0xB9;   // already done: the verb is replaced and the default handler runs
@@ -244,7 +241,7 @@ bool Room200Market::dogEvent(Game &game, int event, int *verb) {
 		game.say(kTree, 1, 0x12, 0);
 		return true;
 	}
-}
+}
 
 void Room200Market::dismiss(Game &game, int index) {
 	if (index >= 0 && index < 4) {
