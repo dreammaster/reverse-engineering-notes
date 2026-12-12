@@ -302,5 +302,7 @@ read at run time from the strings in the data segment of the player's `GATE.EXE`
 * `GW_INTRO_SHOTS=<folder>` saves the screen at the main steps (a picture drawn, a page, before its pause) as `introNNN.ppm`. Against the oracle's screenshots of the original
   intro (GATE.EXE run in DOSBox, one screenshot per key) all 18 pages are pixel-identical (colour differences of the DAC rounding only), and the game screen after Esc is identical to
   the one of a normal start.
-* Not done: the music of the introduction (`sub_18E06` of GATE.EXE loads a track through the sound driver of GATE, which is not the one of GATEMAIN) and the white screen with the
-  picture that GATE.EXE shows between the introduction and the loading of the game (it needs video mode 0, which the port does not set up).
+* Music: `sub_18E06` of GATE.EXE is the same routine as the game's `Sound_loadAndStartTrack` (the sound variables sit 0x9E350 higher in GATEMAIN); `show_intro` sets the track word to 0x401 (music file 4, track 1),
+  the volume 0x7F and calls it. `startMusic` does the same after `Sound_selectDevice` with the settings the game is started with; `Sound_stopTrack` ends it when the intro does.
+  Rendered with `GW_SOUNDWAV` the intro produces audio and the game after Esc sounds like a normal start (not compared against the original's recording).
+* Not done: the white screen with the picture that GATE.EXE shows between the introduction and the loading of the game (it needs video mode 0, which the port does not set up).

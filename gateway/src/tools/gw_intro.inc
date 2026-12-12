@@ -411,6 +411,22 @@ static void startUp() {
 	graphics_init(258);
 	Windows_Reset();
 	Font_init();
+	// the sound device, from the settings that the game is started with (gw.bat: "9 2 816"); GATE.EXE finds them itself
+	_soundMode = 9;
+	word_C85A6 = 2;
+	word_C85A8 = 816;
+	Sound_selectDevice(9, 2, 816);
+}
+
+/** the music of the introduction: track 1 of music file 4, at full volume (show_intro sets the variables of the sound driver and calls sub_18E06) */
+static void startMusic() {
+	const intptr_t sixteen[1] = {0x10};
+	word_C8580 = 0x401;
+	word_C857C = 0x7F;
+	word_C857E = 1;
+	word_C856E = 0;
+	word_C8578 = (uint16_t)GW::hostCall("get_largest_free_block_2", sixteen, 1);
+	Sound_loadAndStartTrack();
 }
 
 /** the whole introduction on a machine that has just been loaded; false when GATE.EXE is not there to take the text from */
@@ -421,7 +437,9 @@ static bool run(const std::string &gameFolder) {
 		return false;
 	}
 	startUp();
+	startMusic();
 	Show(script).run();
+	Sound_stopTrack();
 	return true;
 }
 
