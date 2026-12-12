@@ -126,6 +126,28 @@ int main(int argc, char **argv) {
 		}
 		printf("musician events: look %d, touch %d, gift %d, unknown verb %d\n", market.musicianEvent(game, 9, 0), market.musicianEvent(game, 13, 0), 1, market.musicianEvent(game, 14, 77));
 		market.musicianEvent(game, 14, 9);
+		for (int ev = 9; ev <= 13; ev += 4) {
+			for (int st = 0; st < 5; st++) {
+				market.story = Room200Market::Story();
+				market.story.heroType = 20;
+				if (st == 0)
+					market.story.flagsA4 = 0, market.story.flagsB0 = 0;
+				if (st == 1)
+					market.story.flagsC0 = 0x400, market.story.flagsB0 = 0x4000000;
+				if (st == 2)
+					market.story.flagsA4 = 0x20000, market.story.flagsB0 = 0x4000000;
+				if (st == 3)
+					market.story.flagsB0 = 0x4000000;
+				if (st == 4)
+					market.story.shopBusy = true;
+				market.jugglerEvent(game, ev, 0);
+				printf("juggler event %d story %d -> conversation state %d\n", ev, st, market.conversationState());
+				if (ev == 9)
+					break;
+			}
+		}
+		market.jugglerEvent(game, 14, 0x11);
+		market.jugglerEvent(game, 14, 5);
 		market.musicianEvent(game, 14, 9);
 		uint32_t t0 = game.now();
 		for (uint32_t t = 0; t < 15000; t += 16) {

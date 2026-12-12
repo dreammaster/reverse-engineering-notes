@@ -99,6 +99,72 @@ bool Room200Market::musicianEvent(Game &game, int event, int verb) {
 	return true;
 }
 
+bool Room200Market::jugglerEvent(Game &game, int event, int verb) {
+	const int kTree = 201;
+	if (event == 9) {
+		game.say(kTree, 23, 1, 0);
+		return true;
+	}
+	if (event == 13) {
+		// greeting state from the story flags (room +0x100)
+		if (story.shopBusy)
+			_conv = 5;
+		else if ((story.flagsA4 & 0x20000) && !(story.flagsB0 & 0x10000000))
+			_conv = 3;
+		else if ((story.flagsC0 & 0x400) && !(story.flagsC0 & 0x800) && !(story.flagsB0 & 0x8000000))
+			_conv = 2;
+		else if (!(story.flagsB0 & 0x4000000))
+			_conv = 1;
+		else
+			_conv = 4;
+		// the greeting lines (noun, verb 8, cond); the follow-up menu page (Ask about ...) is not ported
+		switch (_conv) {
+		case 1:
+			game.say(kTree, 3, 8, 8);
+			break;
+		case 2:
+			game.say(kTree, 12, 8, 0x42);
+			break;
+		case 3:
+			game.say(kTree, 13, 8, 0x43);
+			break;
+		case 4:
+			game.say(kTree, 14, 8, story.soundPlaying ? 0x48 : 0x0D);
+			break;
+		case 5:
+			if (story.heroType == 10)
+				game.say(kTree, 15, 8, 0x49);
+			else if (story.heroType == 20)
+				game.say(kTree, 15, 8, 0x4A);
+			else if (story.heroType == 25)
+				game.say(kTree, 15, 8, 0x4B);
+			break;
+		}
+		return true;
+	}
+	if (event != 14)
+		return false;
+	if (verb == 0x11) {
+		if (game.soundHook)
+			game.soundHook(0x18B1E, 0);
+		game.say(kTree, 1, 0x11, 0);
+		if (!(story.flagsB0 & 0x20000000))
+			story.flagsB0 |= 0x20000000;   // first time: hero slot +0x80(100), not ported
+		return true;
+	}
+	if (verb == 0x17) {
+		if (story.flagsC8 & 0x100)
+			return false;
+		story.flagsC8 |= 0x100;
+		game.say(kTree, 1, 0x17, 0);   // the balloon picture; its follow-up lines (seq 2-5) run in callback 0x1000A240, not ported
+		return true;
+	}
+	if (verb == 0x61)
+		return false;
+	game.say(kTree, 1, 8, 1);   // refuses the gift (three variants by sequence)
+	return true;
+}
+
 void Room200Market::dismiss(Game &game, int index) {
 	if (index >= 0 && index < 4) {
 		game.deleteActor(_npc[index]);

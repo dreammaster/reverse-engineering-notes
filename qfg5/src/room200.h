@@ -10,7 +10,7 @@
 
 class Room200Market {
 public:
-	Room200Market() : _closed(false), _created(false), _bubble(false), _gifts(0) {
+	Room200Market() : _closed(false), _created(false), _conv(0), _bubble(false), _gifts(0) {
 		_gfx[0] = _gfx[1] = _gfx[2] = 0;
 		_npc[0] = _npc[1] = _npc[2] = _npc[3] = 0;
 		_spawned[0] = _spawned[1] = _spawned[2] = _spawned[3] = false;
@@ -31,6 +31,21 @@ public:
 	   event's verb and plays her sequences (state 25) through PostCmd1B steps. Verbs 9 and 0x2F (the gifts she thanks with a song) and every verb not handled otherwise (refusal, verb 0x10) are
 	   ported; verb 0x61 (the money handling with the hero's inventory and rolls) is not. Returns false if the event is not handled here. */
 	bool musicianEvent(Game &game, int event, int verb);
+	/* Story state the NPC handlers read (QGGame flag words and a few hero fields); the port has no hero or story engine yet, so the caller sets them. */
+	struct Story {
+		uint32_t flagsA4, flagsB0, flagsBC, flagsC0, flagsC8;
+		bool shopBusy;        /* [QGGame+0x64]+8: another conversation / shop is active */
+		bool soundPlaying;    /* sound 0x18B40 is playing */
+		int heroType;         /* QGHeroChar +0x2C: 10, 20 or 25 pick the greeting */
+		Story() : flagsA4(0), flagsB0(0), flagsBC(0), flagsC0(0), flagsC8(0), shopBusy(false), soundPlaying(false), heroType(0) {}
+	};
+	Story story;
+	/* The fruit seller's handler (object 0x25, callback 0x10005700; tree 201, noun 23 for looking, nouns 3 and 12-15 for the greeting). Event 9 look, 13 talk (greeting picked from the story flags,
+	   `conversationState`), 14 verb: 0x11 (fruit gift), 0x17 (the balloon picture), others refuse (201/1/8/1). Verb 0x61 (haggling / theft) is not ported (returns false). */
+	bool jugglerEvent(Game &game, int event, int verb);
+	int conversationState() const {
+		return _conv;
+	}
 	bool closed() const {
 		return _closed;
 	}
@@ -38,6 +53,7 @@ public:
 private:
 	void apply(Game &game, bool closed);
 	bool _closed, _created;
+	int _conv;
 	bool _bubble;          /* the note bubble above the musician (room +0x11C): created by the first gift */
 	int _gifts;            /* gifts so far (QGGame+0x66C) */
 	bool _spawned[4];
