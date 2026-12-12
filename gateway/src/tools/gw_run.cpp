@@ -88,12 +88,16 @@ int main(int argc, char **argv) {
 				for (uint32_t ea = (uint32_t)para * 16; ea < (uint32_t)para * 16 + size; ea += 16)
 					if (GW::emuForcedAt(ea))
 						emu = true;
+				if (getenv("GW_DATAONLY_ALL"))          // (every routine is C++ now: the translated and interpreted code is not needed either)
+					emu = false;
 				if (!emu) {
 					static unsigned idx = 0;          // (debugging: GW_DATAONLY_RANGE=lo,hi wipes only the segments lo .. hi-1 of the candidates)
 					const char *rg = getenv("GW_DATAONLY_RANGE");
 					unsigned lo = 0, hi = 100000;
 					if (rg)
 						sscanf(rg, "%u,%u", &lo, &hi);
+					if (getenv("GW_DATAONLY_LIST"))
+						fprintf(stderr, "[dataonly] %u %s %X %X%c", idx, nm, para, size, 10);
 					if (idx >= lo && idx < hi) {
 						::memset(GW::g_mem + (size_t)para * 16, 0xCC, size);
 						zeroed++;

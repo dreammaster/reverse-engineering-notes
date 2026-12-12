@@ -28,7 +28,7 @@ uint32_t g_sp;
 }
 
 /** code segments that the generated functions use as data (SEG(name) in generated code, found by scanning functions.cpp; checked by the data-only run of gw_run) */
-static const char *const kCodeUsedAsData[] = {"seg022", "seg024", "seg029", "seg037", "seg040", "seg041", "seg062", "seg092", "seg098", "seg127", "seg134", "seg149", "seg154", "seg242", 0};
+static const char *const kCodeUsedAsData[] = {"seg022", "seg024", "seg029", "seg030", "seg037", "seg040", "seg041", "seg045", "seg062", "seg092", "seg098", "seg127", "seg134", "seg149", "seg154", "seg242", 0};
 
 struct Seg {
 	std::string name;
