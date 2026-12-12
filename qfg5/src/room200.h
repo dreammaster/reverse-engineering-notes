@@ -33,16 +33,19 @@ public:
 	bool musicianEvent(Game &game, int event, int verb);
 	/* Story state the NPC handlers read (QGGame flag words and a few hero fields); the port has no hero or story engine yet, so the caller sets them. */
 	struct Story {
-		uint32_t flagsA4, flagsB0, flagsBC, flagsC0, flagsC8;
+		uint32_t flagsA4, flagsB0, flagsBC, flagsC0, flagsC8, flags98, flagsAC, flagsD4, flagsD8;
 		bool shopBusy;        /* [QGGame+0x64]+8: another conversation / shop is active */
 		bool soundPlaying;    /* sound 0x18B40 is playing */
 		int heroType;         /* QGHeroChar +0x2C: 10, 20 or 25 pick the greeting */
-		Story() : flagsA4(0), flagsB0(0), flagsBC(0), flagsC0(0), flagsC8(0), shopBusy(false), soundPlaying(false), heroType(0) {}
+		Story() : flagsA4(0), flagsB0(0), flagsBC(0), flagsC0(0), flagsC8(0), flags98(0), flagsAC(0), flagsD4(0), flagsD8(0), shopBusy(false), soundPlaying(false), heroType(0) {}
 	};
 	Story story;
 	/* The fruit seller's handler (object 0x25, callback 0x10005700; tree 201, noun 23 for looking, nouns 3 and 12-15 for the greeting). Event 9 look, 13 talk (greeting picked from the story flags,
 	   `conversationState`), 14 verb: 0x11 (fruit gift), 0x17 (the balloon picture), others refuse (201/1/8/1). Verb 0x61 (haggling / theft) is not ported (returns false). */
 	bool jugglerEvent(Game &game, int event, int verb);
+	/* The dog's handler (object 0x27 = Wolfie, callback 0x100063F0; tree 203, noun 1). Event 9 look, 13 talk (seven greeting states from the story flags), 14 verbs 0xF / 0x13 / 0x6E (gifts: first-time
+	   flag + reward, sound, then the default line noun 1 / verb), 0x61 (hero line, not spoken here) and the refusals 0xC / other (203/1/12 and 203/1/18). `*verb` may be rewritten (0x6E -> 0xB9). */
+	bool dogEvent(Game &game, int event, int *verb);
 	int conversationState() const {
 		return _conv;
 	}

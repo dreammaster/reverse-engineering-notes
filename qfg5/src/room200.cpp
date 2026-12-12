@@ -165,6 +165,76 @@ bool Room200Market::jugglerEvent(Game &game, int event, int verb) {
 	return true;
 }
 
+bool Room200Market::dogEvent(Game &game, int event, int *verb) {
+	const int kTree = 203;
+	if (event == 9) {
+		game.say(kTree, 1, 1, 0);
+		return true;
+	}
+	if (event == 13) {
+		if (story.shopBusy)
+			_conv = 7;
+		else if ((story.flagsD8 & 8) && !(story.flagsD8 & 0x400000) && !(story.flagsD8 & 4))
+			_conv = 5;
+		else if ((story.flags98 & 0x20) && !(story.flagsD8 & 2))
+			_conv = 4;
+		else if ((story.flagsC0 & 4) && !(story.flagsD8 & 1))
+			_conv = 3;
+		else if ((story.flagsAC & 0x40) && !(story.flagsD4 & 0x80000000u))
+			_conv = 2;
+		else if (!(story.flagsD4 & 0x40000000))
+			_conv = 1;
+		else
+			_conv = 6;
+		static const int kConds[8] = {0, 3, 0x12, 0x19, 0, 0x27, 0x2E, 0};
+		int cond = kConds[_conv];   // states 1-3, 5, 6; 4 and 7 depend on a flag / the hero type
+		if (_conv == 4)
+			cond = (story.flagsD8 & 0x80) ? 0x21 : 0x20;
+		else if (_conv == 7)
+			cond = story.heroType == 10 ? 0x36 : story.heroType == 20 ? 0x37 : story.heroType == 25 ? 0x38 : 0;
+		if (cond)
+			game.say(kTree, 1, 8, cond);
+		return true;
+	}
+	if (event != 14)
+		return false;
+	switch (*verb) {
+	case 0x0F:
+		if (!(story.flagsD8 & 0x20))
+			story.flagsD8 |= 0x20;   // first gift: hero slot +0x80(50), not ported
+		if (game.soundHook)
+			game.soundHook(0x18B1D, 0);
+		game.say(kTree, 1, 0x0F, 0);
+		return true;
+	case 0x13:
+		if (!(story.flagsD8 & 0x10))
+			story.flagsD8 |= 0x10;
+		if (game.soundHook)
+			game.soundHook(0x18B20, 0);
+		game.say(kTree, 1, 0x13, 0);
+		return true;
+	case 0x6E:
+		if (!(story.flagsD8 & 8)) {
+			// the statue: UseSkill(0x243) on the hero, not ported
+			if (game.soundHook)
+				game.soundHook(0x18B32, 0);
+			game.say(kTree, 1, 0x6E, 0);
+		} else {
+			*verb = 0xB9;   // already done: the verb is replaced and the default handler runs
+			game.say(kTree, 1, 0xB9, 0);
+		}
+		return true;
+	case 0x61:
+		return false;   // the hero's own line (200-tree noun 0x40, cond 0x15) is not spoken here
+	case 0x0C:
+		game.say(kTree, 1, 0x0C, 0);
+		return true;
+	default:
+		game.say(kTree, 1, 0x12, 0);
+		return true;
+	}
+}
+
 void Room200Market::dismiss(Game &game, int index) {
 	if (index >= 0 && index < 4) {
 		game.deleteActor(_npc[index]);

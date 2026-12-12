@@ -148,6 +148,44 @@ int main(int argc, char **argv) {
 		}
 		market.jugglerEvent(game, 14, 0x11);
 		market.jugglerEvent(game, 14, 5);
+		{
+			int v;
+			market.story = Room200Market::Story();
+			market.dogEvent(game, 9, &v);
+			for (int st = 0; st < 7; st++) {
+				market.story = Room200Market::Story();
+				market.story.heroType = 20;
+				switch (st) {
+				case 0:
+					break;
+				case 1:
+					market.story.flagsD4 = 0x40000000;
+					break;
+				case 2:
+					market.story.flagsD4 = 0x40000000, market.story.flagsAC = 0x40;
+					break;
+				case 3:
+					market.story.flagsD4 = 0x40000000, market.story.flags98 = 0x20;
+					break;
+				case 4:
+					market.story.flagsD8 = 8;
+					break;
+				case 5:
+					market.story.flagsD4 = 0x40000000, market.story.flagsC0 = 4;
+					break;
+				case 6:
+					market.story.shopBusy = true;
+					break;
+				}
+				market.dogEvent(game, 13, &v);
+				printf("dog talk story %d -> state %d\n", st, market.conversationState());
+			}
+			int verbs[5] = {0x0F, 0x13, 0x6E, 0x0C, 0x55};
+			for (int i = 0; i < 5; i++) {
+				v = verbs[i];
+				market.dogEvent(game, 14, &v);
+			}
+		}
 		market.musicianEvent(game, 14, 9);
 		uint32_t t0 = game.now();
 		for (uint32_t t = 0; t < 15000; t += 16) {
