@@ -6,6 +6,7 @@
 #ifndef QFG5_ROOM200_H
 #define QFG5_ROOM200_H
 
+#include "hero.h"
 #include "game.h"
 
 class Room200Market {
@@ -45,6 +46,7 @@ public:
 	bool jugglerEvent(Game &game, int event, int verb);
 	/* The dog's handler (object 0x27 = Wolfie, callback 0x100063F0; tree 203, noun 1). Event 9 look, 13 talk (seven greeting states from the story flags), 14 verbs 0xF / 0x13 / 0x6E (gifts: first-time
 	   flag + reward, sound, then the default line noun 1 / verb), 0x61 (hero line, not spoken here) and the refusals 0xC / other (203/1/12 and 203/1/18). `*verb` may be rewritten (0x6E -> 0xB9). */
+	Hero hero;   /* the hero's experience model (QGGame+0x80) */
 	bool dogEvent(Game &game, int event, int *verb);
 	/* The vendor (object 0x24, noun 8 of tree 202) has no event handler of its own: NewCharacterD4 gets callback 0 and Init stores the shared 'killed' callback 0x10006D50 in character +0x324 (all four NPCs do).
 	   Looking at her is the engine default (INFERRED): Say(tree 202, noun 8, verb 1, cond 0). Buying and haggling are the engine's trade code (verb 8 lines, conds 41-66). */

@@ -1,0 +1,114 @@
+#include "hero.h"
+
+namespace {
+
+struct SkillEntry {
+	int id;
+	int points;
+	uint32_t mask;
+};
+
+const SkillEntry kSkills[] = {
+#include "hero_skills.inc"
+};
+
+} // namespace
+
+Hero::Hero() : random(0), randomCtx(0), classFlags(0), statTotal(0), skillTotal(0), specialUses(0) {
+	for (int i = 0; i < kNumStats; i++)
+		value[i] = experience[i] = 0;
+	for (int i = 0; i < kNumFlagWords; i++)
+		flags[i] = 0;
+}
+
+uint32_t Hero::rnd(uint32_t n) {
+	return random ? random(randomCtx, n) : 0;
+}
+
+bool Hero::flag(int bit) const {
+	return (flags[bit >> 5] >> (bit & 31)) & 1;
+}
+
+void Hero::setFlag(int bit, bool on) {
+	if (on)
+		flags[bit >> 5] |= 1u << (bit & 31);
+	else
+		flags[bit >> 5] &= ~(1u << (bit & 31));
+}
+
+bool Hero::awardStat(int stat, int amount) {
+	if (stat < 0 || stat >= kNumStats)
+		return false;
+	int level = value[stat];
+	if (!level)
+		return false;
+	amount *= 2;
+	int mag = amount < 0 ? -amount : amount;
+	statTotal += (mag + 19) / 20;
+	experience[stat] += amount;
+	if (experience[stat] >= level) {
+		uint32_t c = classFlags;
+		int cap = 500;
+		bool fav = false;
+		if ((c & 1) && !(c & 0x28))
+			fav = stat == 0 || stat == 6;
+		if (!fav && (c & 2))
+			fav = stat == 1 || stat == 8;
+		if (!fav && (c & 4) && !(c & 0x10))
+			fav = stat == 2 || stat == 12;
+		if (!fav && (c & 0x10))
+			fav = stat == 0 || stat == 11;
+		if (!fav && (c & 0x20))
+			fav = stat == 0 || stat == 3;
+		if (!fav && (c & 8))
+			fav = stat == 0 || stat == 3 || stat == 5;
+		if (fav)
+			cap = 550;
+		do {
+			experience[stat] -= value[stat];
+			value[stat] += rnd(5);
+			if (value[stat] > cap)
+				value[stat] = cap;
+		} while (experience[stat] >= value[stat]);
+	}
+	while (experience[stat] < 0) {
+		experience[stat] += value[stat];
+		value[stat] -= rnd(5);
+		if (value[stat] < 100)
+			value[stat] = 100;
+	}
+	return value[stat] != level;
+}
+
+bool Hero::useSkill(int id) {
+	const SkillEntry *e = 0;
+	for (const SkillEntry &s : kSkills) {
+		if (s.id == id && !(classFlags & 0xF & ~s.mask)) {
+			e = &s;
+			break;
+		}
+	}
+	if (!e || flag(id))
+		return false;
+	int bonus = 0;
+	if (id == 0xF5 || id == 0xEA || id == 0x138 || id == 0x14D || id == 0x203) {
+		specialUses++;
+		if (specialUses == 1)
+			bonus = 10;
+		else if (specialUses == 5)
+			bonus = 40;
+	}
+	setFlag(id, true);
+	skillTotal += e->points + bonus;
+	if (skillTotal > 1000)
+		skillTotal = 1000;
+	awardStat(1, e->points * 3);
+	return true;
+}
+
+void Hero::awardPoints(int n) {
+	int amount = n * 5;
+	if (amount < 0)
+		amount *= 2;
+	awardStat(5, amount);
+}

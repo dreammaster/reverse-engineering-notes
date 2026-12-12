@@ -207,22 +207,26 @@ bool Room200Market::dogEvent(Game &game, int event, int *verb) {
 		return false;
 	switch (*verb) {
 	case 0x0F:
-		if (!(story.flagsD8 & 0x20))
-			story.flagsD8 |= 0x20;   // first gift: hero slot +0x80(50), not ported
+		if (!(story.flagsD8 & 0x20)) {
+			story.flagsD8 |= 0x20;   // first gift: hero slot +0x80(50)
+			hero.awardPoints(50);
+		}
 		if (game.soundHook)
 			game.soundHook(0x18B1D, 0);
 		game.say(kTree, 1, 0x0F, 0);
 		return true;
 	case 0x13:
-		if (!(story.flagsD8 & 0x10))
+		if (!(story.flagsD8 & 0x10)) {
 			story.flagsD8 |= 0x10;
+			hero.awardPoints(50);
+		}
 		if (game.soundHook)
 			game.soundHook(0x18B20, 0);
 		game.say(kTree, 1, 0x13, 0);
 		return true;
 	case 0x6E:
 		if (!(story.flagsD8 & 8)) {
-			// the statue: UseSkill(0x243) on the hero, not ported
+			hero.useSkill(0x243);   // the statue
 			if (game.soundHook)
 				game.soundHook(0x18B32, 0);
 			game.say(kTree, 1, 0x6E, 0);
