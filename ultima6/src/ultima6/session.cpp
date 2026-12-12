@@ -318,6 +318,8 @@ void Game::u6AdvanceTime(int minutes) {
 		partyHazards(actor, minutes);
 		for (int m = 0; m < minutes; ++m)
 			actorStatusDecay(actor);
+		tileHazard(actor); // sub_12F9B once for each call of advance_time, whatever the minutes; then the flag of what was dealt with goes
+		_world.actors.movementFlags[actor] &= 0xF7;
 	}
 	bool hourPassed = false;
 	for (int m = 0; m < minutes; ++m) {

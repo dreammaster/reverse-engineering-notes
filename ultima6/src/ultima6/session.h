@@ -419,6 +419,8 @@ private:
 	bool _aboard = false;     // the party is on a skiff or raft: the leader's body has the vehicle's type
 	int _footType = 0;        // the leader's own type while aboard
 	int _footFrame = 0;
+	void tileHazard(int actor);                       // sub_12F9B: the square under an actor hurts it
+	void applyTileDamage(int actor, int tile);        // apply_tile_damage (12CD2)
 	void partyHazards(int only = -1, int minutes = 1); // (only: the one actor to do; minutes: how many minutes advance_time was asked for, what is held in the hands takes them at once)
 	void u6AdvanceTime(int minutes);                  // advance_time (sub_13305) of Ultima VI
 	void castAt(int tx, int ty);

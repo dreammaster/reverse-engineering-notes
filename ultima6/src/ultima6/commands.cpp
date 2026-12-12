@@ -652,40 +652,8 @@ void Game::partyHazards(int only, int minutes) {
 		int k = _world.actorObject(actor);
 		if (k < 0 || _world.objects[k].deleted || a.hp[actor] == 0)
 			continue;
-		const World::Obj &o = _world.objects[k];
-		const CreatureStats *cs = Combat::stats(o.type);
 		if (minutes == 1 && _world.game != GameId::MartianDreams && _world.game != GameId::Ultima6 && (a.status[actor] & 0x08) && !(a.status[actor] & 0x01) && _rng.next() % 8 == 0) // poisoned and not protected: 1 hp now and then (sub_13305 13716)
 			_combat.applyDamage(actor, actor, 1);
-		// the tiles on the square
-		int mask = o.z == 0 ? 0x3FF : 0xFF;
-		std::vector<int> tiles;
-		tiles.push_back(_world.map.tile(o.z, o.x & mask, o.y & mask));
-		std::vector<int> here;
-		_world.objectsAt(o.x, o.y, o.z, here);
-		for (int i : here)
-			if (_world.objects[i].actor < 0)
-				tiles.push_back(_world.baseTile.firstTile[_world.objects[i].type] + _world.objects[i].frame);
-		for (int t : tiles) {
-			if (minutes != 1)
-				break; // time that passes at once (resting) is not a step on the squares
-			if (t == 1166 && !(a.status[actor] & 0x04)) { // a sleep field
-				_combat.fallAsleep(actor); // apply_tile_damage: wake_sleeper, the status, body_for_dead
-				message(_combat.nameOf(actor) + " falls asleep!\n");
-			}
-			if (((t >= 2 && t <= 5) || t == 1165) && !(cs && (cs->flags & (1 << 12))) && !(a.status[actor] & 0x08)) {
-				a.status[actor] |= 0x08;
-				message(_combat.nameOf(actor) + " poisoned!\n");
-			} else if ((t >= 220 && t <= 223) || t == 890 || t == 1124 || t == 1125 || t == 1130 || t == 1131 || t == 1164 || t == 1193) {
-				int dmg = t == 1164 ? 1 + _rng.next() % 30 : 1 + _rng.next() % 8;
-				if (cs && (cs->flags & (1 << 10)))
-					dmg *= 2;
-				_combat.applyDamage(actor, actor, dmg);
-			} else if (t == 732 || t == 1010) {
-				_combat.applyDamage(actor, actor, 1 + _rng.next() % 30);
-			} else if (t == 562 || t == 731 || (t >= 1458 && t <= 1463)) {
-				_combat.applyDamage(actor, actor, 1 + _rng.next() % 8);
-			}
-		}
 		// a lit torch in hand burns down
 		std::vector<int> inv;
 		_world.inventory(actor, inv, false);
@@ -729,6 +697,140 @@ void Game::partyHazards(int only, int minutes) {
 				message(std::string("A ") + vanished + " has vanished!\n");
 			}
 		}
+	}
+}
+
+// sub_12F9B (advance_time calls it once for each actor): an actor on the level of the party and within the 40 x 40 squares round it, that is not a balloon, boat or ship, not of a class
+// that flies over the squares (flag 0x100) and has not been dealt with already (movement flag 8), is hurt by the square it stands on if the terrain has the flag 8 of the first set of tile
+// flags, else by the first thing there, from the top, that has it (which is shown by it: the invisible bit goes).
+void Game::tileHazard(int actor) {
+	ObjList &a = _world.actors;
+	int k = _world.actorObject(actor);
+	if (k < 0 || _world.objects[k].deleted)
+		return;
+	const World::Obj &me = _world.objects[k];
+	int type = me.type;
+	if (type == 0x1A7 || type == 0x19E || type == 0x19F || type == 0x19C)
+		return;
+	int cls = MovementClasses::classOf(type);
+	if (cls >= 0 && (MovementClasses::flags(cls) & 0x100))
+		return;
+	if (a.movementFlags[actor] & 8 || me.z != z)
+		return;
+	const int mask = z == 0 ? 0x3FF : 0xFF;
+	const int ox = (x - 16) & 0x3F8, oy = (y - 16) & 0x3F8;
+	const int ax = me.x & 0x3FF, ay = me.y & 0x3FF;
+	if (((ax - ox) & mask) >= 0x28 || ((ay - oy) & mask) >= 0x28)
+		return;
+	int terrain = _world.map.tile(z, ax & mask, ay & mask) & 0xFF;
+	if (_world.flags.flags1[terrain & (TileFlags::TILES - 1)] & 8) {
+		applyTileDamage(actor, terrain);
+		return;
+	}
+	std::vector<int> here;
+	_world.objectsAt(ax, ay, z, here);
+	for (size_t n = here.size(); n-- > 0;) { // (from the top)
+		int i = here[n];
+		if (i == k || _world.objects[i].deleted)
+			continue;
+		int tile = _world.baseTile.firstTile[_world.objects[i].type] + _world.objects[i].frame;
+		if (_world.flags.flags1[tile & (TileFlags::TILES - 1)] & 8) {
+			_world.objects[i].status &= 0xFD;
+			applyTileDamage(actor, tile);
+			return;
+		}
+	}
+}
+
+// apply_tile_damage (sub_12CD2, 12CD2-12F8F): what the tile does to the actor. Swamps (2-5) and the poison field (1165) poison one who does not wear swamp boots (0x1C), is not protected
+// (status 1) and is not of a class that is proof against poison (class flag 4); fire, lava and the like (220-223, 890, 1124, 1125, 1130, 1131, 1164, 1193; the class flag 8 is proof
+// against them) take 1-8 hit points, 1-30 for 1164, twice for the class flag 0x10; 562, 731 and 1458-1463 (not for a 0x16E) 1-8 and 732 and 1010 1-30 from one not protected; a web (564)
+// holds one who is not protected when his strength is less than a roll of 1-30, unless it is a spider (0x169); the sleep field (1167) puts to sleep one who is not protected, not of a
+// class with the flag 1 and not asleep already.
+void Game::applyTileDamage(int actor, int tile) {
+	ObjList &a = _world.actors;
+	a.movementFlags[actor] |= 8;
+	if (a.status[actor] & 0x10)
+		return;
+	int k = _world.actorObject(actor);
+	if (k < 0)
+		return;
+	int type = _world.objects[k].type;
+	int cls = MovementClasses::classOf(type);
+	const int cflags = cls >= 0 ? MovementClasses::flags(cls) : 0;
+	const bool protectedActor = a.status[actor] & 1;
+	auto roll = [&](int lo, int hi) { return lo + (int)(_rng.next() % (unsigned)(hi - lo + 1)); };
+	switch (tile) {
+	case 2:
+	case 3:
+	case 4:
+	case 5:
+	case 1165: {
+		if (tile != 1165) {
+			std::vector<int> held;
+			_world.inventory(actor, held, false);
+			for (int i : held)
+				if (_world.objects[i].type == 0x1C && _world.objects[i].location() == ObjRecord::READIED)
+					return; // swamp boots
+		}
+		if (protectedActor || (cflags & 4) || (a.status[actor] & 8))
+			return;
+		message(_combat.nameOf(actor) + " poisoned!\n");
+		_combat.wakeSleeper(actor);
+		a.status[actor] |= 8;
+		break;
+	}
+	case 220:
+	case 221:
+	case 222:
+	case 223:
+	case 890:
+	case 1124:
+	case 1125:
+	case 1130:
+	case 1131:
+	case 1164:
+	case 1193: {
+		if (protectedActor || (cflags & 8))
+			return;
+		int dmg = tile == 1164 ? roll(1, 30) : roll(1, 8);
+		if (cflags & 0x10)
+			dmg *= 2;
+		_combat.applyDamage(actor, actor, dmg);
+		break;
+	}
+	case 1458:
+	case 1459:
+	case 1460:
+	case 1461:
+	case 1462:
+	case 1463:
+		if (type == 0x16E)
+			return;
+		// fall through
+	case 562:
+	case 731:
+		if (!protectedActor)
+			_combat.applyDamage(actor, actor, roll(1, 8));
+		break;
+	case 732:
+	case 1010:
+		if (!protectedActor)
+			_combat.applyDamage(actor, actor, roll(1, 30));
+		break;
+	case 564: // a web
+		if (protectedActor || _combat.adjustedStrength(actor) >= roll(1, 30) || type == 0x169)
+			return;
+		a.status[actor] |= 2;
+		message(_combat.nameOf(actor) + " is stuck in a web!\n");
+		break;
+	case 1167: // the sleep field
+		if (protectedActor || (cflags & 1) || (a.status[actor] & 4))
+			return;
+		_combat.fallAsleep(actor);
+		break;
+	default:
+		break;
 	}
 }
 
