@@ -37,6 +37,8 @@ static bool readAll(const char *path, Common::Bytes &out) {
 	return true;
 }
 
+#include "gw_intro.inc"
+
 /** Writes a savegame's data into the image (entity records and SaveField blobs at the addresses of the tables, the extra word and the queue). */
 static void restoreSave(const Gateway::SaveGame &sg) {
 	const Gateway::SaveLayout &L = sg.layout();
@@ -170,6 +172,19 @@ int main(int argc, char **argv) {
 		if (sp && readAll(sp, sd) && messages.load(sd, Early::Messages::kGateway))
 			GW::setMessages(&messages);
 	}
+#ifndef GW_GAME2
+	// the introduction of GATE.EXE, native, before the game: on in the interactive mode (GW_NOINTRO=1 leaves it out), for `run` with GW_INTRO=1; the game then starts
+	// from a freshly loaded image (what DOS does when GATE.EXE starts GATEMAIN.EXE)
+	if ((!strcmp(argv[a], "play") && !getenv("GW_NOINTRO")) || (!strcmp(argv[a], "run") && getenv("GW_INTRO"))) {
+		const char *gameFolder = getenv("GW_GAME");
+		if (Intro::run(gameFolder ? gameFolder : ".")) {
+			if (fromFolder ? !GW::loadImageFromFolder(source.c_str()) : !GW::loadImage(exe)) {
+				fprintf(stderr, "cannot load the image again\n");
+				return 1;
+			}
+		}
+	}
+#endif
 	for (;;) {
 		if (!strcmp(argv[a], "-s") && a + 1 < argc) {
 			Common::Bytes f;
