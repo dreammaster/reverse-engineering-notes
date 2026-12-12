@@ -11,6 +11,7 @@
 #include <map>
 #include <string>
 
+static uint32_t gHeroClass = 1, gHeroStat13 = 1, gHeroOther = 1;   // probe: hero class word and stat 13 as seen by the room
 enum { CLS_GAME, CLS_SCRIPT, CLS_SOUND, CLS_TREE, CLS_CHAR, CLS_PAGE, CLS_EFFECT, CLS_APP, CLS_HERO, CLS_INV, CLS_TALK, CLS_PLAYER, CLS_CSUB, CLS_PSUB, NCLS };
 struct StubInfo {
 	const char *name;
@@ -205,8 +206,13 @@ static uint32_t onCall(int cls, int slot, void *self, uint32_t *v, int n) {
 		ret = (uint32_t)(uintptr_t)mkObj(CLS_CHAR, "char+0xD8", CLS_CSUB);   // returns another character-like object (Room200)
 	if (cls == CLS_PSUB && slot * 4 == 0xD8)
 		ret = (uint32_t)(uintptr_t) * (void **)(g_game + 0x80);   // QGPlayer_GetHeroChar
-	if (cls == CLS_HERO)
-		ret = 1;
+	if (cls == CLS_HERO) {
+		ret = gHeroOther;
+		if (slot * 4 == 0x58)
+			ret = gHeroClass;   // GetClassWord (+0x160)
+		if (slot * 4 == 0x28 && n == 1)
+			ret = v[0] == 13 ? gHeroStat13 : 1;   // GetStat(n)
+	}
 	if (cls == CLS_TREE && slot == 1)
 		ret = (uint32_t)(uintptr_t)"MockText";   // GetValue(noun, verb, cond, seq) returns a C string
 	g_quietNew = false;
@@ -251,6 +257,12 @@ static int gMode = 1;
 static void probeCallback(HMODULE h, const char *file, uint32_t rva) {
 	typedef int(__cdecl * CbFn)(void *, int, int);
 	CbFn cb = (CbFn)((uint8_t *)h + rva);
+	if (getenv("QFG5_HERO_CLASS"))
+		gHeroClass = (uint32_t)strtoul(getenv("QFG5_HERO_CLASS"), 0, 0);
+	if (getenv("QFG5_HERO_OTHER"))
+		gHeroOther = (uint32_t)strtoul(getenv("QFG5_HERO_OTHER"), 0, 0);
+	if (getenv("QFG5_HERO_STAT13"))
+		gHeroStat13 = (uint32_t)strtoul(getenv("QFG5_HERO_STAT13"), 0, 0);
 	if (getenv("QFG5_PROBE_MODE"))
 		gMode = atoi(getenv("QFG5_PROBE_MODE"));
 	uint8_t *base = (uint8_t *)h;

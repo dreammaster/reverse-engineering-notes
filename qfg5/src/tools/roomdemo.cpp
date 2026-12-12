@@ -151,13 +151,22 @@ int main(int argc, char **argv) {
 		market.vendorEvent(game, 9);
 		{
 			Room200Market::Story st0 = market.story;
-			bool a = market.lineChosen(203, 48), b = market.lineChosen(203, 53);
-			market.story.flagsC0 |= 0x400;
-			bool c = market.lineChosen(203, 53);
-			market.lineChosen(203, 30);
-			market.lineChosen(202, 18);
+			Room200Market::Story &st = market.story;
+			bool balloon0 = market.lineChosen(203, 1, 29, 48), invaders0 = market.lineChosen(203, 1, 29, 52);
+			st.flags94 |= 0x400;
+			bool balloon1 = market.lineChosen(203, 1, 29, 48);
+			st.flagsC0 |= 0x400;
+			bool invaders1 = market.lineChosen(203, 1, 29, 52), rites = market.lineChosen(203, 1, 29, 53);
+			market.lineChosen(203, 1, 29, 30);
+			market.lineChosen(202, 11, 29, 18);
+			bool sign0 = market.lineChosen(202, 13, 4, 79);
 			market.lineDone(202, 0x4F);
-			printf("lines: 48 %d, 53 %d then %d; D8 %X C4 %X D0 %X\n", a, b, c, market.story.flagsD8, market.story.flagsC4, market.story.flagsD0);
+			bool sign1 = market.lineChosen(202, 13, 4, 79);
+			market.hero.classFlags = 1;
+			bool lock0 = market.lineChosen(205, 3, 4, 11);
+			market.hero.classFlags = 4;
+			bool lock1 = market.lineChosen(205, 3, 4, 11);
+			printf("lines: balloon %d/%d invaders %d/%d rites %d sign %d/%d lock %d/%d; D8 %X C4 %X D0 %X\n", balloon0, balloon1, invaders0, invaders1, rites, sign0, sign1, lock0, lock1, st.flagsD8, st.flagsC4, st.flagsD0);
 			market.story = st0;
 		}
 		{

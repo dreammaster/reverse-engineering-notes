@@ -36,11 +36,12 @@ public:
 	bool musicianEvent(Game &game, int event, int verb);
 	/* Story state the NPC handlers read (QGGame flag words and a few hero fields); the port has no hero or story engine yet, so the caller sets them. */
 	struct Story {
-		uint32_t flagsA4, flagsB0, flagsBC, flagsC0, flagsC8, flagsC4, flagsD0, flagsB4, flagsB8, flags98, flagsAC, flagsD4, flagsD8;
+		uint32_t flagsA4, flagsB0, flagsBC, flagsC0, flagsC8, flagsC4, flagsD0, flagsB4, flagsB8, flags98, flagsAC, flagsD4, flagsD8, flags94;
+		int roomField8;
 		bool shopBusy;        /* [QGGame+0x64]+8: another conversation / shop is active */
 		bool soundPlaying;    /* sound 0x18B40 is playing */
 		int heroType;         /* QGHeroChar +0x2C: 10, 20 or 25 pick the greeting */
-		Story() : flagsA4(0), flagsB0(0), flagsBC(0), flagsC0(0), flagsC8(0), flagsC4(0), flagsD0(0), flagsB4(0), flagsB8(0), flags98(0), flagsAC(0), flagsD4(0), flagsD8(0), shopBusy(false), soundPlaying(false), heroType(0) {}
+		Story() : flagsA4(0), flagsB0(0), flagsBC(0), flagsC0(0), flagsC8(0), flagsC4(0), flagsD0(0), flagsB4(0), flagsB8(0), flags98(0), flagsAC(0), flagsD4(0), flagsD8(0), flags94(0), roomField8(0), shopBusy(false), soundPlaying(false), heroType(0) {}
 	};
 	Story story;
 	/* The fruit seller's handler (object 0x25, callback 0x10005700; tree 201, noun 23 for looking, nouns 3 and 12-15 for the greeting). Event 9 look, 13 talk (greeting picked from the story flags,
@@ -70,7 +71,8 @@ public:
 	std::vector<TradeEntry> dogWaresList(int *mode);           /* 0x10009FD0: Wolfie's wares */
 	/* The room's message-line callback (0x10008090, stored in the hero-choice page's +0x54), phase 1 = a line was chosen: records conversation progress flags and says whether the
 	   line is selectable (203 conds 48 and 52 never; 53 only with flag C0 bit 0x400). Phase 2 = a closing line (cond 0x4F) was said: sets the 'talked to' bit of the NPC in D0 and returns false. */
-	bool lineChosen(int tree, int cond);
+	bool lineChosen(int tree, int noun, int verb, int cond);
+	/* Phase 1 only decides availability of the hero's choice lines without side effects (steal / lock-pick / thief-sign entries). */
 	bool lineDone(int tree, int cond);
 	bool vendorEvent(Game &game, int event, int verb = 0);
 	int conversationState() const {

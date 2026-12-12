@@ -8,8 +8,8 @@
 class Hero {
 public:
 	enum { kNumStats = 128, kNumFlagWords = 64 };
-	/* Hero class bits in QGHeroChar+0x160 (low nibble): fighter, thief, mage, paladin. Bits 0x10 / 0x20 are further class variants. */
-	enum { kFighter = 1, kThief = 2, kMage = 4, kPaladin = 8 };
+	/* Hero class bits in QGHeroChar+0x160 (low nibble): fighter, mage, thief, paladin (thief = 4: the 'Pick the Lock' choice tests class & 4). Bits 0x10 / 0x20 are further class variants. */
+	enum { kFighter = 1, kMage = 2, kThief = 4, kPaladin = 8 };
 
 	Hero();
 

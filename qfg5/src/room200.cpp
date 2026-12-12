@@ -245,7 +245,27 @@ bool Room200Market::confirmTrade(Game &game, TradeEntry &e, int qty, bool buying
 	return true;
 }
 
-bool Room200Market::lineChosen(int tree, int cond) {
+bool Room200Market::lineChosen(int tree, int noun, int verb, int cond) {
+	enum { kThiefKit = 0x18B28 };
+	if (tree == 205) {   // the hero's own choices at the stands
+		if (verb == 4 && cond == 3 && (noun == 14 || noun == 0x1E || noun == 0x1F || noun == 0x20 || noun == 0x21 || noun == 0x41 || noun == 0x14))
+			return true;   // 'Steal ...': the original asks a game object's HasSize() predicate, true in a running game
+		if (verb == 4 && cond == 11 && noun == 3)   // 'Pick the Lock': a thief, or anyone carrying the thief kit
+			return (hero.classFlags & 4) || inventory.find(kThiefKit);
+		if (verb == 4 && cond == 11 && noun == 25)   // the same for stat 13 > 0
+			return hero.value[13] > 0 || inventory.find(kThiefKit);
+		return true;
+	}
+	if (cond == 79 || cond == 91) {   // 'Make Thief Sign' (79 vendor / dog, 91 juggler): hidden once it was used (lineDone)
+		uint32_t bit = tree == 201 ? 0x800000 : tree == 202 ? 0x10000000 : 0x40000000;
+		return !(story.flagsD0 & bit);
+	}
+	if (tree == 203 && noun == 1 && verb == 29 && cond == 48)   // 'Tell about your Balloon'
+		return (story.flags94 & 0x400) && !(story.flags98 & 0x20);
+	if (tree == 203 && noun == 1 && verb == 29 && cond == 52)   // 'Ask about Invaders'
+		return (story.flagsC0 & 0x400) && !story.roomField8;
+	if (tree == 203 && noun == 1 && verb == 29 && cond == 53)   // 'Ask about Rites of Rulership'
+		return (story.flagsC0 & 0x400) != 0;
 	switch (tree) {
 	case 201:   // the juggler
 		if (cond == 15)
@@ -274,17 +294,13 @@ bool Room200Market::lineChosen(int tree, int cond) {
 			story.flagsD8 |= 2;
 		else if (cond == 44)
 			story.flagsD8 |= 4;
-		else if (cond == 48 || cond == 52)
-			return false;
-		else if (cond == 53)
-			return (story.flagsC0 & 0x400) != 0;
 		break;
 	}
 	return true;
 }
 
 bool Room200Market::lineDone(int tree, int cond) {
-	if (cond != 0x4F)
+	if (cond != 0x4F && cond != 0x5B)
 		return false;
 	if (tree == 201)
 		story.flagsD0 |= 0x800000;
