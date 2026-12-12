@@ -51,3 +51,32 @@ ItemStack *Inventory::add(int id, int count) {
 	}
 	return s;
 }
+
+bool Inventory::pay(int amount) {
+	if (amount > money())
+		return false;
+	if (amount)
+		add(kDrachmas, -amount);
+	return true;
+}
+
+bool Inventory::payTrade(int total) {
+	if (money() + savings < total)
+		return false;
+	int spare = money() - 50;
+	if (total <= spare) {
+		pay(total);
+	} else {
+		if (spare > 0) {
+			pay(spare);
+			total -= spare;
+		}
+		if (total <= savings) {
+			savings -= total;
+		} else {
+			pay(total - savings);
+			savings = 0;
+		}
+	}
+	return true;
+}

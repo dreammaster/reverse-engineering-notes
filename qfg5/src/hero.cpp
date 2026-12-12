@@ -112,3 +112,18 @@ void Hero::awardPoints(int n) {
 		amount *= 2;
 	awardStat(5, amount);
 }
+
+bool Hero::isSkillId(int id) {
+	for (const SkillEntry &s : kSkills) {
+		if (s.id == id)
+			return true;
+	}
+	return false;
+}
+
+bool Hero::useSkillId(int id) {
+	if (!isSkillId(id))
+		return false;
+	useSkill(id);
+	return true;
+}

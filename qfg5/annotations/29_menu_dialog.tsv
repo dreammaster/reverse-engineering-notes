@@ -9,4 +9,8 @@
 4CA120	QGCharacter_UseItemOn	-	(?) item-use handler: switch on (itemId - 0x18C7C) over the key items; not the shop (the earlier guess was wrong)
 433CE0	QGMenuDlg_ShowItemInfo	-	(?) item description pane: looks the item up in g_itemTable (price/power words, name text from the item tree 101), builds the text and the QGElement widgets
 434F70	QGMenuDlg_HandleInput	-	(?) the dialog's 1375-line input / drawing routine (not decoded)
-
+47E930	QGGame_Pay	-	slot +0x1D8 Pay(amount, showMessage, playSound) (ported as Inventory::pay): fails if amount > GetMoney (message tree 160 noun 80 verb 4 "You don't have enough money"), else plays sound 0xEB8C and AddItem(0x18B47, -amount); negative amounts add money
+47EA20	QGGame_GetMoney	-	slot +0x1DC GetMoney (Inventory::money): the count of the Drachmas item 0x18B47 (the purse); the bank account is QGGame+0x560
+434380	QGMenuDlg_ConfirmTrade	-	confirm button (ported as Room200Market::confirmTrade): total = unit price (+0x90) * quantity (+0x98); buy: purse + savings (QGGame+0x560) must cover it (else tree 160 noun 0x74, cond 0x6D if several); pays purse-above-50 first, then savings, then the rest; AddItem, entry count -= quantity, aux is a skill (UseSkill) or a game flag bit; sell: Pay(-total), removes the item
+4C37B0	QGHeroChar_IsSkillId	-	(Hero::isSkillId) is the id in g_skillTable?
+436F00	QGMenuDlg_DrawTooltip	-	(?) vtable +0x5C: the item tooltip (name text, price) drawn after a hover delay (+0x5C counts down from 0xFA ms)

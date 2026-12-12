@@ -62,6 +62,9 @@ public:
 		int count;    /* -1 = every one the hero has / unlimited, 1 = a single item */
 		int aux;      /* -1 or a message / flag id */
 	};
+	/* The dialog's confirm button (QGMenuDlg sub_434380): unit price * quantity; buying needs purse + savings (else tree 160 noun 0x74 line, cond 0x6D for several items), gives the item(s)
+	   and counts the entry down; selling needs the item. A skill id in `aux` is used (UseSkill), any other aux sets that game flag bit. Returns true when the trade happened. */
+	bool confirmTrade(Game &game, TradeEntry &entry, int quantity, bool buying);
 	std::vector<TradeEntry> vendorBuyList(int *mode);    /* 0x10009B40: what the vendor sells */
 	std::vector<TradeEntry> vendorSellList(int *mode);         /* 0x10009D90: what the hero may sell her (half price, only items owned) */
 	std::vector<TradeEntry> dogWaresList(int *mode);           /* 0x10009FD0: Wolfie's wares */

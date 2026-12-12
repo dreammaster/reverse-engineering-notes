@@ -76,8 +76,14 @@ bool Room200Market::musicianEvent(Game &game, int event, int verb) {
 	if (event != 14)
 		return false;
 	if (verb == 9 || verb == 0x2F) {
-		inventory.add(0x18B2A, -1);   // the given item is used up
-		_gifts++;                           // (every 10th gift the original also calls hero slot +0x80(50))
+		if (verb == 9) {
+			inventory.add(0x18B2A, -1);   // the flower is used up
+		} else if (!inventory.pay(1)) {   // verb 0x2F gives a drachma (QGGame+0x1D8)
+			game.say(160, 80, 4, 1);          // "You don't have enough money."
+			return true;
+		}
+		if (++_gifts % 10 == 1)
+			hero.awardPoints(50);                           // (every 10th gift the original also calls hero slot +0x80(50))
 		Script &s = game.newScript();
 		if (_bubble) {
 			// the bubble already exists: she plays "thanks" (PLAYTHNX, block 7) after 500 ms, then PLAY loops (block 2)
@@ -213,6 +219,30 @@ std::vector<Room200Market::TradeEntry> Room200Market::dogWaresList(int *mode) {
 	if ((story.flagsD8 & 8) && !(story.flagsD8 & 0x400000))
 		l.push_back({0x18B66, 100, 1, 0x256});   // imitation blackbird
 	return l;
+}
+
+bool Room200Market::confirmTrade(Game &game, TradeEntry &e, int qty, bool buying) {
+	int total = e.price * qty;
+	if (buying) {
+		if (!inventory.payTrade(total)) {
+			game.say(160, 0x74, 0, qty > 1 ? 0x6D : 0);
+			return false;
+		}
+		inventory.add(e.item, qty);
+	} else {
+		if (!inventory.find(e.item))
+			return false;
+		inventory.pay(-total);
+		if (e.item < Inventory::kFirstKeyItem)
+			inventory.add(e.item, -qty);
+	}
+	if (e.count != -1)
+		e.count -= qty;
+	if (e.aux != -1) {
+		if (!hero.useSkillId(e.aux))
+			hero.setFlag(e.aux, true);
+	}
+	return true;
 }
 
 bool Room200Market::vendorEvent(Game &game, int event, int verb) {

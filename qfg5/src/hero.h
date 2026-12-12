@@ -35,6 +35,10 @@ public:
 
 	/* QGHeroChar_UseSkill(id). Returns true the first time a skill is used (and the hero's class may use it). */
 	bool useSkill(int id);
+	/* sub_4C37B0: is `id` an id of the skill table? */
+	static bool isSkillId(int id);
+	/* Uses the skill when `id` is one, and returns whether it was. */
+	bool useSkillId(int id);
 
 	/* Slot +0x80 (n): puzzle points. Awards 5 * n experience (doubled when negative) to stat 5. (The milestone table that follows is not ported.) */
 	void awardPoints(int n);

@@ -80672,8 +80672,9 @@ sub_434300      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; confirm button (ported as Room200Market::confirmTrade): total = unit price (+0x90) * quantity (+0x98); buy: purse + savings (QGGame+0x560) must cover it (else tree 160 noun 0x74, cond 0x6D if several); pays purse-above-50 first, then savings, then the rest; AddItem, entry count -= quantity, aux is a skill (UseSkill) or a game flag bit; sell: Pay(-total), removes the item
 
-sub_434380      proc near               ; CODE XREF: sub_4366C0+C5↓p
+QGMenuDlg_ConfirmTrade proc near        ; CODE XREF: sub_4366C0+C5↓p
                                         ; sub_4366C0+2BD↓p
 
 var_10          = dword ptr -10h
@@ -80735,7 +80736,7 @@ var_4           = dword ptr -4
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_434421:                             ; CODE XREF: sub_434380+57↑j
+loc_434421:                             ; CODE XREF: QGMenuDlg_ConfirmTrade+57↑j
                 call    dword ptr [eax+1DCh]
                 mov     ebx, eax
                 sub     ebx, 32h ; '2'
@@ -80750,7 +80751,7 @@ loc_434421:                             ; CODE XREF: sub_434380+57↑j
                 jmp     loc_4344E3
 ; ---------------------------------------------------------------------------
 
-loc_434448:                             ; CODE XREF: sub_434380+AE↑j
+loc_434448:                             ; CODE XREF: QGMenuDlg_ConfirmTrade+AE↑j
                 test    ebx, ebx
                 jle     short loc_434461
                 mov     ecx, g_game
@@ -80761,7 +80762,7 @@ loc_434448:                             ; CODE XREF: sub_434380+AE↑j
                 call    dword ptr [eax+1D8h]
                 sub     edi, ebx
 
-loc_434461:                             ; CODE XREF: sub_434380+CA↑j
+loc_434461:                             ; CODE XREF: QGMenuDlg_ConfirmTrade+CA↑j
                 mov     ecx, g_game
                 mov     eax, [ecx+560h]
                 cmp     edi, eax
@@ -80786,7 +80787,7 @@ loc_434461:                             ; CODE XREF: sub_434380+CA↑j
                 jmp     short loc_4344E3
 ; ---------------------------------------------------------------------------
 
-loc_4344B2:                             ; CODE XREF: sub_434380+111↑j
+loc_4344B2:                             ; CODE XREF: QGMenuDlg_ConfirmTrade+111↑j
                 xor     eax, eax
                 mov     [esp+1Ch+var_4], 0FFFFFFFFh
                 mov     ecx, eax
@@ -80795,7 +80796,7 @@ loc_4344B2:                             ; CODE XREF: sub_434380+111↑j
                 jmp     short loc_4344E3
 ; ---------------------------------------------------------------------------
 
-loc_4344C5:                             ; CODE XREF: sub_434380+EF↑j
+loc_4344C5:                             ; CODE XREF: QGMenuDlg_ConfirmTrade+EF↑j
                 mov     edx, [ecx]
                 push    1
                 sub     edi, eax
@@ -80805,8 +80806,8 @@ loc_4344C5:                             ; CODE XREF: sub_434380+EF↑j
                 mov     eax, g_game
                 mov     dword ptr [eax+560h], 0
 
-loc_4344E3:                             ; CODE XREF: sub_434380+C3↑j
-                                        ; sub_434380+130↑j ...
+loc_4344E3:                             ; CODE XREF: QGMenuDlg_ConfirmTrade+C3↑j
+                                        ; QGMenuDlg_ConfirmTrade+130↑j ...
                 mov     eax, [esi+98h]
                 mov     ecx, g_inventory
                 push    0
@@ -80823,7 +80824,7 @@ loc_4344E3:                             ; CODE XREF: sub_434380+C3↑j
                 sub     eax, [esi+98h]
                 mov     [ecx+18h], eax
 
-loc_434518:                             ; CODE XREF: sub_434380+18D↑j
+loc_434518:                             ; CODE XREF: QGMenuDlg_ConfirmTrade+18D↑j
                 mov     ecx, [esi+80h]
                 mov     eax, [ecx+10h]
                 cmp     eax, 18C7Ch
@@ -80836,20 +80837,20 @@ loc_434518:                             ; CODE XREF: sub_434380+18D↑j
                 mov     edx, [ecx]
                 call    dword ptr [edx+88h]
 
-loc_434547:                             ; CODE XREF: sub_434380+1A6↑j
+loc_434547:                             ; CODE XREF: QGMenuDlg_ConfirmTrade+1A6↑j
                 mov     eax, [esi+80h]
                 mov     eax, [eax+1Ch]
                 cmp     eax, 0FFFFFFFFh
                 jz      loc_434642
                 push    eax
-                call    sub_4C37B0
+                call    QGHeroChar_IsSkillId
                 add     esp, 4
                 test    eax, eax
                 jz      loc_43461C
                 jmp     loc_4345FC
 ; ---------------------------------------------------------------------------
 
-loc_43456F:                             ; CODE XREF: sub_434380+33↑j
+loc_43456F:                             ; CODE XREF: QGMenuDlg_ConfirmTrade+33↑j
                 mov     edx, [esi+80h]
                 mov     ecx, g_inventory
                 push    0
@@ -80879,7 +80880,7 @@ loc_43456F:                             ; CODE XREF: sub_434380+33↑j
                 push    eax
                 call    dword ptr [edx+10h]
 
-loc_4345CA:                             ; CODE XREF: sub_434380+231↑j
+loc_4345CA:                             ; CODE XREF: QGMenuDlg_ConfirmTrade+231↑j
                 mov     ecx, [esi+80h]
                 mov     eax, [ecx+18h]
                 cmp     eax, 0FFFFFFFFh
@@ -80887,18 +80888,18 @@ loc_4345CA:                             ; CODE XREF: sub_434380+231↑j
                 sub     eax, [esi+98h]
                 mov     [ecx+18h], eax
 
-loc_4345E1:                             ; CODE XREF: sub_434380+256↑j
+loc_4345E1:                             ; CODE XREF: QGMenuDlg_ConfirmTrade+256↑j
                 mov     eax, [esi+80h]
                 mov     eax, [eax+1Ch]
                 cmp     eax, 0FFFFFFFFh
                 jz      short loc_434642
                 push    eax
-                call    sub_4C37B0
+                call    QGHeroChar_IsSkillId
                 add     esp, 4
                 test    eax, eax
                 jz      short loc_43461C
 
-loc_4345FC:                             ; CODE XREF: sub_434380+1EA↑j
+loc_4345FC:                             ; CODE XREF: QGMenuDlg_ConfirmTrade+1EA↑j
                 mov     ecx, g_game
                 mov     eax, [esi+80h]
                 mov     ecx, [ecx+80h]
@@ -80909,8 +80910,8 @@ loc_4345FC:                             ; CODE XREF: sub_434380+1EA↑j
                 jmp     short loc_434642
 ; ---------------------------------------------------------------------------
 
-loc_43461C:                             ; CODE XREF: sub_434380+1E4↑j
-                                        ; sub_434380+27A↑j
+loc_43461C:                             ; CODE XREF: QGMenuDlg_ConfirmTrade+1E4↑j
+                                        ; QGMenuDlg_ConfirmTrade+27A↑j
                 mov     ecx, [esi+80h]
                 mov     eax, g_game
                 mov     ecx, [ecx+1Ch]
@@ -80922,8 +80923,8 @@ loc_43461C:                             ; CODE XREF: sub_434380+1E4↑j
                 shl     edx, cl
                 or      [eax], edx
 
-loc_434642:                             ; CODE XREF: sub_434380+1D3↑j
-                                        ; sub_434380+208↑j ...
+loc_434642:                             ; CODE XREF: QGMenuDlg_ConfirmTrade+1D3↑j
+                                        ; QGMenuDlg_ConfirmTrade+208↑j ...
                 mov     ecx, g_game
                 mov     eax, [esi+50h]
                 mov     edx, [ecx]
@@ -80952,7 +80953,7 @@ loc_434642:                             ; CODE XREF: sub_434380+1D3↑j
                 sub     edi, edx
                 lea     ecx, [edx-1]
 
-loc_43469A:                             ; CODE XREF: sub_434380+324↓j
+loc_43469A:                             ; CODE XREF: QGMenuDlg_ConfirmTrade+324↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edi+ecx]
@@ -80967,10 +80968,10 @@ loc_43469A:                             ; CODE XREF: sub_434380+324↓j
                 jmp     short loc_4346BE
 ; ---------------------------------------------------------------------------
 
-loc_4346BB:                             ; CODE XREF: sub_434380+334↑j
+loc_4346BB:                             ; CODE XREF: QGMenuDlg_ConfirmTrade+334↑j
                 mov     ecx, [eax+60h]
 
-loc_4346BE:                             ; CODE XREF: sub_434380+339↑j
+loc_4346BE:                             ; CODE XREF: QGMenuDlg_ConfirmTrade+339↑j
                 mov     [eax+4Ch], ecx
                 mov     esi, [esi+84h]
                 mov     eax, [esi+4Ch]
@@ -80993,7 +80994,7 @@ loc_4346BE:                             ; CODE XREF: sub_434380+339↑j
                 push    eax
                 call    dword ptr [edx+134h]
 
-loc_4346FA:                             ; CODE XREF: sub_434380+34C↑j
+loc_4346FA:                             ; CODE XREF: QGMenuDlg_ConfirmTrade+34C↑j
                 mov     ecx, [esp+1Ch+var_C]
                 pop     edi
                 pop     esi
@@ -81003,7 +81004,7 @@ loc_4346FA:                             ; CODE XREF: sub_434380+34C↑j
                 add     esp, 10h
                 retn
 ; } // starts at 434380
-sub_434380      endp
+QGMenuDlg_ConfirmTrade endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -83913,7 +83914,7 @@ loc_436779:                             ; CODE XREF: sub_4366C0+7F↑j
                 test    eax, eax
                 jnz     short loc_436792
                 mov     ecx, esi
-                call    sub_434380
+                call    QGMenuDlg_ConfirmTrade
                 pop     edi
                 pop     esi
                 pop     ebp
@@ -84113,7 +84114,7 @@ loc_436974:                             ; CODE XREF: sub_4366C0+270↑j
                 mov     ecx, esi
                 call    sub_436600
                 mov     ecx, esi
-                call    sub_434380
+                call    QGMenuDlg_ConfirmTrade
                 pop     edi
                 pop     esi
                 pop     ebp
@@ -84756,8 +84757,9 @@ sub_436EA0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (?) vtable +0x5C: the item tooltip (name text, price) drawn after a hover delay (+0x5C counts down from 0xFA ms)
 
-sub_436F00      proc near               ; DATA XREF: .rdata:0050943C↓o
+QGMenuDlg_DrawTooltip proc near         ; DATA XREF: .rdata:0050943C↓o
 
 var_8C          = dword ptr -8Ch
 var_88          = dword ptr -88h
@@ -84830,7 +84832,7 @@ var_4           = dword ptr -4
                 jmp     loc_437A91
 ; ---------------------------------------------------------------------------
 
-loc_436F7C:                             ; CODE XREF: sub_436F00+5E↑j
+loc_436F7C:                             ; CODE XREF: QGMenuDlg_DrawTooltip+5E↑j
                 mov     eax, [esi+5Ch]
                 cmp     eax, edi
                 jle     loc_437A91
@@ -84879,14 +84881,14 @@ loc_436F7C:                             ; CODE XREF: sub_436F00+5E↑j
                 jge     short loc_43702C
                 mov     [esp+9Ch+var_80], 60h ; '`'
 
-loc_43702C:                             ; CODE XREF: sub_436F00+122↑j
+loc_43702C:                             ; CODE XREF: QGMenuDlg_DrawTooltip+122↑j
                 mov     ecx, g_fontMgr
                 push    5
                 call    sub_4CCEE0
                 mov     ecx, [esp+9Ch+var_80]
                 mov     edi, eax
 
-loc_43703F:                             ; CODE XREF: sub_436F00+11D↑j
+loc_43703F:                             ; CODE XREF: QGMenuDlg_DrawTooltip+11D↑j
                 mov     eax, [esi+48h]
                 mov     edx, ecx
                 sar     edx, 1
@@ -84915,18 +84917,18 @@ loc_43703F:                             ; CODE XREF: sub_436F00+11D↑j
                 cmp     edx, 5
                 jnz     short loc_43709F
 
-loc_437093:                             ; CODE XREF: sub_436F00+17D↑j
-                                        ; sub_436F00+182↑j ...
+loc_437093:                             ; CODE XREF: QGMenuDlg_DrawTooltip+17D↑j
+                                        ; QGMenuDlg_DrawTooltip+182↑j ...
                 mov     edx, [esp+9Ch+var_60]
                 add     edx, edi
                 mov     [esp+9Ch+var_60], edx
                 jmp     short loc_4370A3
 ; ---------------------------------------------------------------------------
 
-loc_43709F:                             ; CODE XREF: sub_436F00+191↑j
+loc_43709F:                             ; CODE XREF: QGMenuDlg_DrawTooltip+191↑j
                 mov     edx, [esp+9Ch+var_60]
 
-loc_4370A3:                             ; CODE XREF: sub_436F00+19D↑j
+loc_4370A3:                             ; CODE XREF: QGMenuDlg_DrawTooltip+19D↑j
                 cmp     ebx, 18C7Ch
                 jl      short loc_4370B9
                 cmp     ebx, 18CE0h
@@ -84934,8 +84936,8 @@ loc_4370A3:                             ; CODE XREF: sub_436F00+19D↑j
                 sub     edx, edi
                 mov     [esp+9Ch+var_60], edx
 
-loc_4370B9:                             ; CODE XREF: sub_436F00+1A9↑j
-                                        ; sub_436F00+1B1↑j
+loc_4370B9:                             ; CODE XREF: QGMenuDlg_DrawTooltip+1A9↑j
+                                        ; QGMenuDlg_DrawTooltip+1B1↑j
                 mov     ebx, [esi+60h]
                 cmp     dword ptr [ebx+18h], 1
                 jg      short loc_4370CD
@@ -84944,7 +84946,7 @@ loc_4370B9:                             ; CODE XREF: sub_436F00+1A9↑j
                 lea     edx, [edx+ebx*2]
                 mov     [esp+9Ch+var_60], edx
 
-loc_4370CD:                             ; CODE XREF: sub_436F00+1C0↑j
+loc_4370CD:                             ; CODE XREF: QGMenuDlg_DrawTooltip+1C0↑j
                 mov     ebx, [esp+9Ch+var_64]
                 sub     ebx, eax
                 cmp     eax, 50h ; 'P'
@@ -84955,7 +84957,7 @@ loc_4370CD:                             ; CODE XREF: sub_436F00+1C0↑j
                 jmp     short loc_4370FE
 ; ---------------------------------------------------------------------------
 
-loc_4370E9:                             ; CODE XREF: sub_436F00+1D6↑j
+loc_4370E9:                             ; CODE XREF: QGMenuDlg_DrawTooltip+1D6↑j
                 mov     eax, 230h
                 cmp     [esp+9Ch+var_64], eax
                 jle     short loc_4370FE
@@ -84963,8 +84965,8 @@ loc_4370E9:                             ; CODE XREF: sub_436F00+1D6↑j
                 sub     eax, ebx
                 mov     [esp+9Ch+var_6C], eax
 
-loc_4370FE:                             ; CODE XREF: sub_436F00+1E7↑j
-                                        ; sub_436F00+1F2↑j
+loc_4370FE:                             ; CODE XREF: QGMenuDlg_DrawTooltip+1E7↑j
+                                        ; QGMenuDlg_DrawTooltip+1F2↑j
                 cmp     edx, 190h
                 jle     short loc_43711B
                 sub     edx, ecx
@@ -84973,7 +84975,7 @@ loc_4370FE:                             ; CODE XREF: sub_436F00+1E7↑j
                 mov     [esp+9Ch+var_60], 190h
                 mov     [esp+9Ch+var_68], ecx
 
-loc_43711B:                             ; CODE XREF: sub_436F00+204↑j
+loc_43711B:                             ; CODE XREF: QGMenuDlg_DrawTooltip+204↑j
                 mov     [esp+9Ch+var_3C], 66666666h
                 mov     [esp+9Ch+var_38], 3FE66666h
                 mov     [esp+9Ch+var_34], 0
@@ -85296,7 +85298,7 @@ loc_43711B:                             ; CODE XREF: sub_436F00+204↑j
                 call    sub_4675A0
                 mov     byte ptr [esp+9Ch+var_4], 0
 
-loc_4376FA:                             ; CODE XREF: sub_436F00+598↑j
+loc_4376FA:                             ; CODE XREF: QGMenuDlg_DrawTooltip+598↑j
                 mov     eax, [esp+9Ch+var_80]
                 cmp     eax, 2
                 jz      loc_437835
@@ -85309,8 +85311,8 @@ loc_4376FA:                             ; CODE XREF: sub_436F00+598↑j
                 cmp     eax, 5
                 jnz     loc_437A91
 
-loc_437728:                             ; CODE XREF: sub_436F00+818↑j
-                                        ; sub_436F00+81D↑j
+loc_437728:                             ; CODE XREF: QGMenuDlg_DrawTooltip+818↑j
+                                        ; QGMenuDlg_DrawTooltip+81D↑j
                 push    1
                 push    9
                 push    1Ch
@@ -85369,8 +85371,8 @@ loc_437728:                             ; CODE XREF: sub_436F00+818↑j
                 jmp     loc_437A63
 ; ---------------------------------------------------------------------------
 
-loc_437835:                             ; CODE XREF: sub_436F00+801↑j
-                                        ; sub_436F00+80F↑j
+loc_437835:                             ; CODE XREF: QGMenuDlg_DrawTooltip+801↑j
+                                        ; QGMenuDlg_DrawTooltip+80F↑j
                 push    1
                 push    3
                 push    1Ch
@@ -85429,7 +85431,7 @@ loc_437835:                             ; CODE XREF: sub_436F00+801↑j
                 jmp     loc_437A63
 ; ---------------------------------------------------------------------------
 
-loc_437942:                             ; CODE XREF: sub_436F00+45D↑j
+loc_437942:                             ; CODE XREF: QGMenuDlg_DrawTooltip+45D↑j
                 cmp     eax, 18C99h
                 jge     loc_437A91
                 push    1
@@ -85491,8 +85493,8 @@ loc_437942:                             ; CODE XREF: sub_436F00+45D↑j
                 push    edx
                 lea     eax, [esp+0A4h+var_74]
 
-loc_437A63:                             ; CODE XREF: sub_436F00+930↑j
-                                        ; sub_436F00+A3D↑j
+loc_437A63:                             ; CODE XREF: QGMenuDlg_DrawTooltip+930↑j
+                                        ; QGMenuDlg_DrawTooltip+A3D↑j
                 push    eax
                 lea     ecx, [esp+0A8h+var_5C]
                 push    5
@@ -85502,7 +85504,7 @@ loc_437A63:                             ; CODE XREF: sub_436F00+930↑j
                 jmp     short loc_437A91
 ; ---------------------------------------------------------------------------
 
-loc_437A75:                             ; CODE XREF: sub_436F00+56↑j
+loc_437A75:                             ; CODE XREF: QGMenuDlg_DrawTooltip+56↑j
                 cmp     eax, edi
                 jz      short loc_437A91
                 mov     [esi+58h], edi
@@ -85515,8 +85517,8 @@ loc_437A75:                             ; CODE XREF: sub_436F00+56↑j
                 mov     edx, [ecx]
                 call    dword ptr [edx+14h]
 
-loc_437A91:                             ; CODE XREF: sub_436F00+26↑j
-                                        ; sub_436F00+32↑j ...
+loc_437A91:                             ; CODE XREF: QGMenuDlg_DrawTooltip+26↑j
+                                        ; QGMenuDlg_DrawTooltip+32↑j ...
                 mov     ecx, [esp+9Ch+var_C]
                 pop     edi
                 pop     esi
@@ -85526,7 +85528,7 @@ loc_437A91:                             ; CODE XREF: sub_436F00+26↑j
                 add     esp, 8Ch
                 retn
 ; } // starts at 436F00
-sub_436F00      endp
+QGMenuDlg_DrawTooltip endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -85636,8 +85638,8 @@ loc_437B4D:                             ; CODE XREF: sub_433600+453E↑j
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_437B50      proc near               ; CODE XREF: sub_436F00+423↑p
-                                        ; sub_436F00+566↑p ...
+sub_437B50      proc near               ; CODE XREF: QGMenuDlg_DrawTooltip+423↑p
+                                        ; QGMenuDlg_DrawTooltip+566↑p ...
 
 var_14          = dword ptr -14h
 var_10          = byte ptr -10h
@@ -97926,7 +97928,7 @@ sub_43F000      endp
 
 
 sub_43F130      proc near               ; CODE XREF: sub_4114D0+13A↑p
-                                        ; sub_436F00+2B0↑p ...
+                                        ; QGMenuDlg_DrawTooltip+2B0↑p ...
 
 var_8           = dword ptr -8
 var_4           = dword ptr -4
@@ -161616,8 +161618,8 @@ sub_467560      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4675A0      proc near               ; CODE XREF: sub_436F00+31E↑p
-                                        ; sub_436F00+39C↑p ...
+sub_4675A0      proc near               ; CODE XREF: QGMenuDlg_DrawTooltip+31E↑p
+                                        ; QGMenuDlg_DrawTooltip+39C↑p ...
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -197480,9 +197482,9 @@ QGGame_v1D4_Impl endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; slot 118 (+0x1D8) NewObj args=3 heap=- subs=g_sys_567394/g_sys_568054
+; slot +0x1D8 Pay(amount, showMessage, playSound) (ported as Inventory::pay): fails if amount > GetMoney (message tree 160 noun 80 verb 4 "You don't have enough money"), else plays sound 0xEB8C and AddItem(0x18B47, -amount); negative amounts add money
 
-QGGame_v1D8_NewObj proc near            ; DATA XREF: .rdata:0050D8F0↓o
+QGGame_Pay      proc near               ; DATA XREF: .rdata:0050D8F0↓o
 
 var_C           = dword ptr -0Ch
 var_4           = dword ptr -4
@@ -197524,7 +197526,7 @@ arg_8           = dword ptr  0Ch
                 mov     ecx, esi
                 call    dword ptr [ebx+134h]
 
-loc_47E986:                             ; CODE XREF: QGGame_v1D8_NewObj+30↑j
+loc_47E986:                             ; CODE XREF: QGGame_Pay+30↑j
                 xor     eax, eax
                 mov     ecx, [esp+18h+var_C]
                 mov     large fs:0, ecx
@@ -197535,7 +197537,7 @@ loc_47E986:                             ; CODE XREF: QGGame_v1D8_NewObj+30↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_47E99C:                             ; CODE XREF: QGGame_v1D8_NewObj+28↑j
+loc_47E99C:                             ; CODE XREF: QGGame_Pay+28↑j
                 test    edi, edi
                 jz      short loc_47E9F8
                 mov     eax, [esp+18h+arg_8]
@@ -197555,16 +197557,16 @@ loc_47E99C:                             ; CODE XREF: QGGame_v1D8_NewObj+28↑j
                 jmp     short loc_47E9D4
 ; ---------------------------------------------------------------------------
 
-loc_47E9D2:                             ; CODE XREF: QGGame_v1D8_NewObj+90↑j
+loc_47E9D2:                             ; CODE XREF: QGGame_Pay+90↑j
                 xor     eax, eax
 
-loc_47E9D4:                             ; CODE XREF: QGGame_v1D8_NewObj+A0↑j
+loc_47E9D4:                             ; CODE XREF: QGGame_Pay+A0↑j
                 mov     edx, [eax]
                 mov     ecx, eax
                 mov     [esp+18h+var_4], 0FFFFFFFFh
                 call    dword ptr [edx+2Ch]
 
-loc_47E9E3:                             ; CODE XREF: QGGame_v1D8_NewObj+76↑j
+loc_47E9E3:                             ; CODE XREF: QGGame_Pay+76↑j
                 mov     ecx, g_inventory
                 push    0
                 neg     edi
@@ -197573,7 +197575,7 @@ loc_47E9E3:                             ; CODE XREF: QGGame_v1D8_NewObj+76↑j
                 push    18B47h
                 call    dword ptr [eax+10h]
 
-loc_47E9F8:                             ; CODE XREF: QGGame_v1D8_NewObj+6E↑j
+loc_47E9F8:                             ; CODE XREF: QGGame_Pay+6E↑j
                 mov     ecx, [esp+18h+var_C]
                 pop     edi
                 pop     esi
@@ -197583,16 +197585,16 @@ loc_47E9F8:                             ; CODE XREF: QGGame_v1D8_NewObj+6E↑j
                 add     esp, 0Ch
                 retn    0Ch
 ; } // starts at 47E930
-QGGame_v1D8_NewObj endp
+QGGame_Pay      endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
-; slot 119 (+0x1DC) Fwd_sys_568054 args=0 heap=- subs=g_sys_568054
+; slot +0x1DC GetMoney (Inventory::money): the count of the Drachmas item 0x18B47 (the purse); the bank account is QGGame+0x560
 
-QGGame_v1DC_Fwd_sys_568054 proc near    ; DATA XREF: .rdata:0050D8F4↓o
+QGGame_GetMoney proc near               ; DATA XREF: .rdata:0050D8F4↓o
                 mov     ecx, g_inventory
                 push    0
                 push    18B47h
@@ -197604,10 +197606,10 @@ QGGame_v1DC_Fwd_sys_568054 proc near    ; DATA XREF: .rdata:0050D8F4↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_47EA3A:                             ; CODE XREF: QGGame_v1DC_Fwd_sys_568054+14↑j
+loc_47EA3A:                             ; CODE XREF: QGGame_GetMoney+14↑j
                 xor     eax, eax
                 retn
-QGGame_v1DC_Fwd_sys_568054 endp
+QGGame_GetMoney endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -307281,9 +307283,10 @@ sub_4C3620      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (Hero::isSkillId) is the id in g_skillTable?
 
-sub_4C37B0      proc near               ; CODE XREF: sub_434380+1DA↑p
-                                        ; sub_434380+270↑p
+QGHeroChar_IsSkillId proc near          ; CODE XREF: QGMenuDlg_ConfirmTrade+1DA↑p
+                                        ; QGMenuDlg_ConfirmTrade+270↑p
 
 arg_0           = dword ptr  4
 
@@ -307293,7 +307296,7 @@ arg_0           = dword ptr  4
                 mov     ecx, [esp+arg_0]
                 mov     eax, offset dword_50F514
 
-loc_4C37C2:                             ; CODE XREF: sub_4C37B0+1F↓j
+loc_4C37C2:                             ; CODE XREF: QGHeroChar_IsSkillId+1F↓j
                 cmp     ecx, [eax-4]
                 jz      short loc_4C37D4
                 mov     edx, [eax+10h]
@@ -307304,15 +307307,15 @@ loc_4C37C2:                             ; CODE XREF: sub_4C37B0+1F↓j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_4C37D4:                             ; CODE XREF: sub_4C37B0+15↑j
+loc_4C37D4:                             ; CODE XREF: QGHeroChar_IsSkillId+15↑j
                 mov     eax, 1
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_4C37DA:                             ; CODE XREF: sub_4C37B0+7↑j
+loc_4C37DA:                             ; CODE XREF: QGHeroChar_IsSkillId+7↑j
                 xor     eax, eax
                 retn
-sub_4C37B0      endp
+QGHeroChar_IsSkillId endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -395342,7 +395345,7 @@ SEH_434300:                             ; DATA XREF: sub_434300+8↑o
 ; END OF FUNCTION CHUNK FOR sub_434300
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_434380
+; START OF FUNCTION CHUNK FOR QGMenuDlg_ConfirmTrade
 
 unknown_libname_60:                     ; DATA XREF: .rdata:stru_5144A0↓o
 ; __unwind { // SEH_434380              ; Microsoft VisualC 2-14/net runtime
@@ -395353,11 +395356,11 @@ unknown_libname_60:                     ; DATA XREF: .rdata:stru_5144A0↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_434380:                             ; DATA XREF: sub_434380+2↑o
+SEH_434380:                             ; DATA XREF: QGMenuDlg_ConfirmTrade+2↑o
                 mov     eax, offset stru_514480
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F7880
-; END OF FUNCTION CHUNK FOR sub_434380
+; END OF FUNCTION CHUNK FOR QGMenuDlg_ConfirmTrade
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_434720
@@ -396337,7 +396340,7 @@ SEH_436DA0:                             ; DATA XREF: sub_436DA0+8↑o
 ; END OF FUNCTION CHUNK FOR sub_436DA0
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_436F00
+; START OF FUNCTION CHUNK FOR QGMenuDlg_DrawTooltip
 
 loc_4F7F50:                             ; DATA XREF: .rdata:stru_5148B8↓o
 ; __unwind { // SEH_436F00              ; void *
@@ -396535,11 +396538,11 @@ loc_4F8080:                             ; DATA XREF: .rdata:005149E8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_436F00:                             ; DATA XREF: sub_436F00+8↑o
+SEH_436F00:                             ; DATA XREF: QGMenuDlg_DrawTooltip+8↑o
                 mov     eax, offset stru_514898
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F7F50
-; END OF FUNCTION CHUNK FOR sub_436F00
+; END OF FUNCTION CHUNK FOR QGMenuDlg_DrawTooltip
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_4386A0
@@ -412113,7 +412116,7 @@ SEH_47E7C0:                             ; DATA XREF: QGGame_v1F0_Impl+2↑o
 ; END OF FUNCTION CHUNK FOR QGGame_v1F0_Impl
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR QGGame_v1D8_NewObj
+; START OF FUNCTION CHUNK FOR QGGame_Pay
 
 loc_4FF000:                             ; DATA XREF: .rdata:stru_51A928↓o
 ; __unwind { // SEH_47E930
@@ -412124,11 +412127,11 @@ loc_4FF000:                             ; DATA XREF: .rdata:stru_51A928↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_47E930:                             ; DATA XREF: QGGame_v1D8_NewObj+8↑o
+SEH_47E930:                             ; DATA XREF: QGGame_Pay+8↑o
                 mov     eax, offset stru_51A908
                 jmp     ___CxxFrameHandler
 ; } // starts at 4FF000
-; END OF FUNCTION CHUNK FOR QGGame_v1D8_NewObj
+; END OF FUNCTION CHUNK FOR QGGame_Pay
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR QGGame_v1E4_Impl
@@ -431054,7 +431057,7 @@ off_509408      dd offset loc_437BC0    ; DATA XREF: sub_436C40+48↑o
                 dd offset nullsub_9
                 dd offset sub_437D50
                 dd offset nullsub_8
-                dd offset sub_436F00
+                dd offset QGMenuDlg_DrawTooltip
 off_509440      dd offset loc_436CD0    ; DATA XREF: sub_436C40+42↑o
                                         ; sub_436D00+1C↑o
                 dd offset G2Node_Unlink
@@ -432930,8 +432933,8 @@ QGGame_vtbl     dd offset QGGame_WorldLookup
                 dd offset QGGame_v1CC_Impl
                 dd offset QGGame_v1D0_Impl
                 dd offset QGGame_v1D4_Impl
-                dd offset QGGame_v1D8_NewObj
-                dd offset QGGame_v1DC_Fwd_sys_568054
+                dd offset QGGame_Pay
+                dd offset QGGame_GetMoney
                 dd offset QGGame_v1E0_Impl
                 dd offset QGGame_v1E4_Impl
                 dd offset QGGame_v1E8_Impl
@@ -434592,8 +434595,8 @@ dword_50F50C    dd 0                    ; DATA XREF: sub_4C1E40+61↑r
 g_skillTable    dd 186h                 ; DATA XREF: sub_4C3620+18↑o
                                         ; QGHeroChar_UseSkill+8↑r ...
                                         ; table for QGHeroChar_UseSkill: 0x10 byte entries {id, points, state mask, ?}, zero terminated
-dword_50F514    dd 0Ah                  ; DATA XREF: sub_4C37B0↑r
-                                        ; sub_4C37B0+D↑o
+dword_50F514    dd 0Ah                  ; DATA XREF: QGHeroChar_IsSkillId↑r
+                                        ; QGHeroChar_IsSkillId+D↑o
                 dd 2 dup(0Fh), 0B1h, 5, 0Fh, 10h, 28Eh, 5, 0Fh, 11h, 27Dh
                 dd 5, 0Fh, 12h, 29Ch, 5, 0Fh, 13h, 0B2h, 5, 0Fh, 14h, 2C3h
                 dd 5, 0Fh, 15h, 28Ch, 5, 0Fh, 16h, 2C6h, 0Ah, 0Fh, 17h
@@ -436988,7 +436991,7 @@ stru_514458     FuncInfoV1 <19930520h, 1, offset stru_514478, 0, 0, 0, 0>
 stru_514478     UnwindMapEntry <-1, offset loc_4F7860>
                                         ; DATA XREF: .rdata:stru_514458↑o
 stru_514480     FuncInfoV1 <19930520h, 1, offset stru_5144A0, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_434380:SEH_434380↑o
+                                        ; DATA XREF: QGMenuDlg_ConfirmTrade:SEH_434380↑o
                 align 10h
 stru_5144A0     UnwindMapEntry <-1, offset unknown_libname_60>
                                         ; DATA XREF: .rdata:stru_514480↑o
@@ -437120,7 +437123,7 @@ stru_514870     FuncInfoV1 <19930520h, 1, offset stru_514890, 0, 0, 0, 0>
 stru_514890     UnwindMapEntry <-1, offset loc_4F7F30>
                                         ; DATA XREF: .rdata:stru_514870↑o
 stru_514898     FuncInfoV1 <19930520h, 39, offset stru_5148B8, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_436F00:SEH_436F00↑o
+                                        ; DATA XREF: QGMenuDlg_DrawTooltip:SEH_436F00↑o
                 align 8
 stru_5148B8     UnwindMapEntry <-1, offset loc_4F7F50>
                                         ; DATA XREF: .rdata:stru_514898↑o
@@ -440263,7 +440266,7 @@ stru_51A8E0     FuncInfoV1 <19930520h, 1, offset stru_51A900, 0, 0, 0, 0>
 stru_51A900     UnwindMapEntry <-1, offset loc_4FEFE0>
                                         ; DATA XREF: .rdata:stru_51A8E0↑o
 stru_51A908     FuncInfoV1 <19930520h, 1, offset stru_51A928, 0, 0, 0, 0>
-                                        ; DATA XREF: QGGame_v1D8_NewObj:SEH_47E930↑o
+                                        ; DATA XREF: QGGame_Pay:SEH_47E930↑o
                 align 8
 stru_51A928     UnwindMapEntry <-1, offset loc_4FF000>
                                         ; DATA XREF: .rdata:stru_51A908↑o
@@ -455798,9 +455801,9 @@ dword_55692C    dd 0Dh, 66666666h, 3FE66666h, 66666666h, 3FE66666h, 66666666h
                 dd 3FF00000h, 2, 5, 0
                 dd 3FF00000h, 33333333h, 3FE33333h, 33333333h, 3FE33333h
                 dd 0FFFFFFFFh, 7 dup(0)
-dword_5569E8    dd 7120h                ; DATA XREF: sub_436F00+556↑o
-                                        ; sub_436F00+69A↑o ...
-dword_5569EC    dd 6420h                ; DATA XREF: sub_436F00+413↑o
+dword_5569E8    dd 7120h                ; DATA XREF: QGMenuDlg_DrawTooltip+556↑o
+                                        ; QGMenuDlg_DrawTooltip+69A↑o ...
+dword_5569EC    dd 6420h                ; DATA XREF: QGMenuDlg_DrawTooltip+413↑o
 aExit           db 'Exit',0             ; DATA XREF: sub_43DF60+1DC↑o
                 align 4
 asc_5569F8      db ')',0                ; DATA XREF: sub_472230+4FF↑o

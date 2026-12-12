@@ -157,6 +157,12 @@ int main(int argc, char **argv) {
 				printf("vendor sells %s item 0x%X at %d\n", e.count == 1 ? "one" : "any", e.item, e.price);
 			for (auto &e : market.vendorSellList(&m))
 				printf("vendor buys item 0x%X at %d\n", e.item, e.price);
+			market.inventory.add(Inventory::kDrachmas, 120);
+			market.inventory.savings = 30;
+			auto wares = market.vendorBuyList(&m);
+			bool ok1 = market.confirmTrade(game, wares[1], 2, true);    // 2 x jewelry at 40 = 80
+			bool ok2 = market.confirmTrade(game, wares[2], 1, true);    // charm at 200: too dear
+			printf("trade: jewelry x2 %d (purse %d, savings %d), charm %d, jewelry owned %d\n", ok1, market.inventory.money(), market.inventory.savings, ok2, market.inventory.count(0x18B42));
 			for (auto &e : market.dogWaresList(&m))
 				printf("dog sells item 0x%X at %d\n", e.item, e.price);
 		}

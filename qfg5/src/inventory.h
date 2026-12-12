@@ -37,9 +37,15 @@ public:
 	/* Slot +0x18 FindItem(id, kind). */
 	ItemStack *find(int id, int kind = 0);
 	int count(int id);
-	int money() {
+	int money() {   /* QGGame+0x1DC GetMoney: the purse */
 		return count(kDrachmas);
 	}
+	int savings = 0;   /* QGGame+0x560: the bank account */
+	/* QGGame+0x1D8 Pay(amount): fails (false) when the purse holds less; a negative amount adds money. */
+	bool pay(int amount);
+	/* The trade dialog's payment (sub_434380): fails when purse + savings < total; otherwise takes what the purse holds above 50 drachmas first,
+	   then the savings, then the rest of the purse. */
+	bool payTrade(int total);
 	static const ItemInfo *info(int id);
 	const std::vector<ItemStack> &items() const {
 		return _items;
