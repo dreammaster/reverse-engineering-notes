@@ -148,6 +148,7 @@ int main(int argc, char **argv) {
 		}
 		market.jugglerEvent(game, 14, 0x11);
 		market.jugglerEvent(game, 14, 5);
+		market.vendorEvent(game, 9);
 		{
 			int v;
 			market.story = Room200Market::Story();

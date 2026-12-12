@@ -165,6 +165,13 @@ bool Room200Market::jugglerEvent(Game &game, int event, int verb) {
 	return true;
 }
 
+bool Room200Market::vendorEvent(Game &game, int event) {
+	if (event != 9)
+		return false;
+	game.say(202, 8, 1, 0);
+	return true;
+}
+
 bool Room200Market::dogEvent(Game &game, int event, int *verb) {
 	const int kTree = 203;
 	if (event == 9) {
