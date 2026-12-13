@@ -50,7 +50,7 @@ bool loadImage(const Common::Bytes &d) {
 	{0xD124E, 0x641B},      // prompt_for_filename: the result record (47 bytes at 0x254) is copied to seg144 and returned as a pointer into it (seg144 = 0x641B)
 	{0xD116A, 0x5E6F},      // Scene_draw: the button layout table (positions of the buttons of the main screen, seg130)
 	{0xD11A4, 0x5E97},      // sub_5E4AA: records of (id, dword) at +0x9B0 (seg131)
-	{0xD11AE, 0x5E6F},
+	{0xD11AE, 0x5F3A},      // HelpScreen_Show: the table of the help lines (records of two far pointers at +0x33, seg132)
 	{0xD14F4, 0x8107},      // sub_80E90: 12 message ids at the end of seg176 (the table starts at paragraph 0x8107)
 	{0xD135C, 0x7099},
 	{0xD13A0, 0x0800},      // scratch buffer of the commset text line (the segment word seg098, see SEG_FIXES in gen_cpp.py), in unused low memory

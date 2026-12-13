@@ -66,6 +66,8 @@ struct HostUI {
 	/** int 33h function 4: the game moves the pointer */
 	virtual void setMouse(int x, int y) = 0;
 };
+/** forgets every block the program allocated (a new program is loaded into the image) */
+void resetHeap();
 void setHostUI(HostUI *ui);
 HostUI *hostUI();
 #ifdef _WIN32

@@ -168,6 +168,8 @@ MANUAL_FIXES = {
     "sub_1E60C": [(r"mem16\(DS, si\) = mem8\(arg_2_hi", "mem16(SEG_SS, si) = mem8(arg_2_hi")],
     # Windows_ReserveRegions: the next region id is the highest id in use + 1; the unused slots hold 0xFF, which the original skips (`mov al, [bx] / cbw / cmp ax, counter / jl`: -1 is
     # below any counter), but the byte local was compared unsigned (255), so the counter wrapped to 0 and the regions of the room reused the ids of the list boxes (white boxes)
+    # the start-up check of the memory (sub_65927: "This game needs another N bytes of RAM memory", a key press to go on): not a concern of the port, which has all the memory it asks for
+    "gatemain_start": [(r"\tsub_65927\(\);\r?\n", "")],
     "Windows_ReserveRegions": [(r"if \(\(int16\)var_6 < byte_C9710\)", "if ((int16)(int8)var_6 < byte_C9710)")],
     # sub_71756 (wait for a key, a click or the clock to reach a 32-bit time): the high word of the time is an argument that holds a 16-bit value in a wider variable, and the original compares it
     # signed as a word; the port must too, or a time whose high word is 0x8000 or more (the clock of the C library counts from a base that the port starts at 0) never arrives

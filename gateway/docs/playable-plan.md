@@ -309,3 +309,8 @@ read at run time from the strings in the data segment of the player's `GATE.EXE`
   which is an empty slot of GATE_001.PIC (width and height 0). So the original shows nothing there - the screen stays black while GATEMAIN.EXE loads, and the next thing seen is the
   game's own `PartTitle_Show` ("PART 1 / GATEWAY PROSPECTOR", red on black; checked in the oracle, which shows it immediately after Esc). The port leaves the screen black after the
   fade out and goes on to the game, which draws the same splash.
+
+* Found by playing (2026-12-13): after the introduction the game asked for more RAM ("This game needs another N bytes") because the host heap was not reset when the image was loaded
+  again (`GW::resetHeap`, called after the reload). The start-up memory check itself (`sub_65927`) is gone: `gen_cpp.py` drops its call from `gatemain_start` (MANUAL_FIXES), the
+  port always has the memory. The Help screen (HelpScreen_Show) printed garbage because the segment word at 0xD11AE named seg130 instead of seg132, which holds the table of
+  help lines (`image.cpp`, kDataSegments); an extract folder made before this fix has to be written again with `gw_extract`.

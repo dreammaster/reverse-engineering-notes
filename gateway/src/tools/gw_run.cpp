@@ -182,6 +182,7 @@ int main(int argc, char **argv) {
 				fprintf(stderr, "cannot load the image again\n");
 				return 1;
 			}
+			GW::resetHeap();
 		}
 	}
 #endif

@@ -944,14 +944,22 @@ static intptr_t host_free_block(const intptr_t *, int) {
 }
 /** sub_1AA0C(size) = the C library's near malloc: a block in the data segment (returns its offset, 0 when exhausted). The original grew the segment with DOS; here a bump
     allocator over the unused tail of the 64 KB data segment (linear 0xD5E00..0xD7C00) */
+static uint32_t g_nearNext = 0xD5E00;
 static intptr_t host_near_malloc(const intptr_t *a, int) {
-	static uint32_t next = 0xD5E00;
+	uint32_t &next = g_nearNext;
 	uint32_t size = ((uint32_t)a[0] + 1) & ~1u;
 	if (next + size > 0xD7C00)
 		return 0;
 	uint32_t at = next;
 	next += size;
 	return (intptr_t)(at - (uint32_t)kDataSeg * 16u);
+}
+/** the memory is as it was at the start of the program (a second program is loaded over the first one: the introduction, then the game) */
+void resetHeap() {
+	g_heapNext = kHeapStart;
+	g_heapFree.clear();
+	g_heapUsed.clear();
+	g_nearNext = 0xD5E00;
 }
 /** init_graphics(mode): the data part of the original (video hardware detection and mode switching are skipped): the geometry words of the video mode out of the mode
  *  tables at DS:12F8.. (width, height, ..) and the colour words, as `init_graphics` stores them. Mode 0 is the one Gateway selects for the graphics layout. */
