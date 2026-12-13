@@ -305,4 +305,7 @@ read at run time from the strings in the data segment of the player's `GATE.EXE`
 * Music: `sub_18E06` of GATE.EXE is the same routine as the game's `Sound_loadAndStartTrack` (the sound variables sit 0x9E350 higher in GATEMAIN); `show_intro` sets the track word to 0x401 (music file 4, track 1),
   the volume 0x7F and calls it. `startMusic` does the same after `Sound_selectDevice` with the settings the game is started with; `Sound_stopTrack` ends it when the intro does.
   Rendered with `GW_SOUNDWAV` the intro produces audio and the game after Esc sounds like a normal start (not compared against the original's recording).
-* Not done: the white screen with the picture that GATE.EXE shows between the introduction and the loading of the game (it needs video mode 0, which the port does not set up).
+* The screen between the introduction and the game: GATE.EXE switches to its first video mode (640x200), resets the palette to black, fills white and displays picture 0x103,
+  which is an empty slot of GATE_001.PIC (width and height 0). So the original shows nothing there - the screen stays black while GATEMAIN.EXE loads, and the next thing seen is the
+  game's own `PartTitle_Show` ("PART 1 / GATEWAY PROSPECTOR", red on black; checked in the oracle, which shows it immediately after Esc). The port leaves the screen black after the
+  fade out and goes on to the game, which draws the same splash.
