@@ -27,7 +27,8 @@ CMakeLists.txt       project build (library + game executable + tests)
 common/              types, byte streams, file lookup (maps to Common::SeekableReadStream / Common::File)
 legend/              code shared by Legend engines: data formats, graphics, fonts, text, audio interfaces
 xanth/               Companions of Xanth: object model, game logic, user interface, conversations, events
-platform/            SDL2 implementation of video / input / audio / timing and a headless one for tests
+frontend/            the window programs: sdlmain.cpp (SDL2, portable) and win32main.cpp (Windows API only); each is a thin layer over Display / Interface
+                     (a headless one for tests: tools/walk.cpp)
 tools/               generators for xanth/tables/ and comparison tools against the oracle
 tests/               unit tests (ctest)
 docs/                design notes (architecture, verification, milestones)
@@ -36,10 +37,10 @@ docs/                design notes (architecture, verification, milestones)
 ## Build
 
 ```
-cmake -S xanth/src -B build -DXANTH_SDL2=ON      # needs SDL2 development files; -DXANTH_SDL2=OFF builds the library and tests only
+cmake -S xanth/src -B build -DSDL2_DIR=<SDL2>/lib/cmake/SDL2   # xanth_sdl is built when SDL2's development files are found; without them the rest still builds
 cmake --build build
 ctest --test-dir build                           # XANTH_DATA=<game folder> enables the tests that read the game files
-build/xanth <game folder>
+build/xanth_sdl <game folder>                    # F11 full screen, F12 screenshot; XANTH_SCALE=4 for a bigger window
 ```
 
 See `docs/milestones.md` for the order of work and the current state.
