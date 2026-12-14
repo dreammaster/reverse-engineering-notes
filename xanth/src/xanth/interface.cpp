@@ -45,10 +45,12 @@ int Interface::system(int what) {
 }
 
 namespace {
-/** The arrow comes back when a click or key has been dealt with (main and handle_key_event of the original end with MouseCursor_SetSmallArrow). */
+/** What the player's click or key does is one action of the main loop of the original: the room is not animated while it lasts (update_animation is called between the actions, not inside
+ *  them), and the arrow comes back when it is dealt with (main and handle_key_event end with MouseCursor_SetSmallArrow). */
 struct ArrowAfter {
 	Display &d;
-	explicit ArrowAfter(Display &display) : d(display) {}
+	Display::BusyScope busy;
+	explicit ArrowAfter(Display &display) : d(display), busy(display) {}
 	~ArrowAfter() { d.setCursor(Display::Arrow); }
 };
 } // namespace
@@ -349,6 +351,10 @@ void Interface::key(int k) {
 		dropSentence();
 		if (_hasQuick && _game.state.load(_quickState))
 			_game.RoomItem_Draw(0x10);
+		break;
+	case 0x141:                                   // F7: the animations of the room off and on
+		_display.setAnimations(!_display.animations());
+		_game.Font_WriteMessage(_display.animations() ? "Animation enabled" : "Animation disabled");
 		break;
 	default:
 		break;
@@ -667,6 +673,7 @@ void Interface::restoreGame() {
 }
 
 void Interface::execute(int dobj, int iobj) {
+	Display::BusyScope busy(_display);          // (a turn waits for clicks and shows pictures: the room stands still meanwhile)
 	_game.state.save(_undoState);               // every command can be undone: the state before it is kept
 	_canUndo = true;
 	_display.beginCommand();

@@ -469,7 +469,7 @@ bool Display::soundOptions(bool &voiceOn, bool &textWithVoice, bool voiceAvailab
 	const Font &font = _ms.font1();
 	Surface saved = _screen;
 	const int x1 = 101, y1 = 31, x2 = 217, y2 = 164;
-	DialogScope modal(*this);
+	BusyScope modal(*this);
 	_ms.restoreMarble(_screen, x1, y1, x2, y2);
 	raisedBevel(_screen, x1, y1, x2, y2);
 	raisedBevel(_screen, x1 + 1, y1 + 1, x2 - 1, y2 - 1);
@@ -615,7 +615,7 @@ void Display::statusBox(const std::string &text) {
 	note(text);
 	// show_status_dialog: the window (84, 49)-(281, 71) with the same marble edges as the menu panel, the text in the font of the text window
 	const int x1 = 84, y1 = 49, x2 = 281, y2 = 71;
-	DialogScope modal(*this);
+	BusyScope modal(*this);
 	const Cursor before = cursor();
 	setCursor(Tick);                                   // (a click goes on)
 	Surface saved = _screen;
@@ -691,7 +691,7 @@ int Display::helpPage(const std::string &spec, InputSource *input) {
 			y1 = (199 - textY2) / 2;
 		y2 = y1 + textY2;
 	}
-	DialogScope modal(*this);
+	BusyScope modal(*this);
 	Surface saved = _screen;
 	buttonFrame(_screen, x1 - 2, y1 - 2, x2 + 2, y2 + 2, true);
 	buttonFrame(_screen, x1 - 1, y1 - 1, x2 + 1, y2 + 1, true);
@@ -734,7 +734,7 @@ int Display::buttonDialog(const std::string &title, const std::vector<std::strin
 	const int width = std::max(maxW, titleW) + 10;
 	const int x1 = (320 - width) / 2, height = (titleW > 0 ? 18 : 4) + 16 * n;
 	const int y1 = (195 - height) / 2, x2 = x1 + width, y2 = y1 + height;
-	DialogScope modal(*this);
+	BusyScope modal(*this);
 	Surface saved = _screen;
 	_ms.restoreMarble(_screen, x1, y1, x2, y2);
 	raisedBevel(_screen, x1, y1, x2, y2);
@@ -801,7 +801,7 @@ int Display::popupMenu(const std::vector<std::string> &labels, const std::functi
 	int bw = w + 8, step = 16;                         // (the buttons are as wide as the widest label plus four pixels on each side)
 	int ww = bw + 11, wh = (int)labels.size() * step + 5;
 	int x1 = 160 - ww / 2, y1 = 97 - wh / 2;
-	DialogScope modal(*this);
+	BusyScope modal(*this);
 	Surface saved = _screen;
 	_ms.restoreMarble(_screen, x1, y1, x1 + ww - 1, y1 + wh - 1);
 	// the panel is a piece of the marble with its left and top edges lit and its right and bottom edges dark, two pixels wide
@@ -1016,8 +1016,8 @@ void Display::drawFrame(const PicImage &f) {
 
 void Display::advance(unsigned ms) {
 	passTime(ms);
-	if (_flActive || mapMode() || _dialogs)
-		return;                                // (the room's animations are not drawn over a scene, the map or a dialog)
+	if (!_animations || _flActive || mapMode() || _busy)
+		return;                                // (the room's animations are not drawn over a scene or the map, while they are switched off, or while the game is not in its main loop: update_animation)
 	for (size_t i = 0; i < _anims.size(); i++) {
 		Animation &a = _anims[i];
 		if (a.cur < 0 || _now < a.next)

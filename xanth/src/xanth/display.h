@@ -54,6 +54,16 @@ public:
 	void setVerbs(const std::vector<std::string> &verbs) { _verbs = verbs; }
 	/** Lets `ms` milliseconds pass for the animations of the room (update_animation: frame deltas are exclusive-ored onto the picture window when their time has come). */
 	void advance(unsigned ms);
+	/** The animations of the room can be switched off (the F7 key: "Animation disabled"); they are on by default. */
+	bool animations() const { return _animations; }
+	void setAnimations(bool on) { _animations = on; }
+	/** Held while the game is busy with anything but its main loop: a command, a menu, a dialog, a picture shown until a click. The original calls update_animation only from the main loop
+	 *  (between the player's actions), so everything that waits inside an action, the rain too, stands still: a frame drawn there would also be taken away again with the dialog. */
+	struct BusyScope {
+		Display &d;
+		explicit BusyScope(Display &display) : d(display) { d._busy++; }
+		~BusyScope() { d._busy--; }
+	};
 	/** The mouse pointer position and the name shown at the bottom of the picture window for the object under it ("" = none). */
 	void setMouse(int x, int y) { _mouseX = x; _mouseY = y; }
 	/** The shape of the mouse pointer (MouseCursor_SetSmallArrow / SetTick / SetHourglass of the original); the arrow is the usual one. */
@@ -237,13 +247,8 @@ private:
 	byte _flSaved[768], _flPal[768], _flShown[768];   // the palette of the scene, the faded one the last pass computed (game_palette), and the one on the screen (the one the pass before computed)
 	bool _flActive;
 	int _cursor = 0;                       // the mouse pointer drawn by render(): a Cursor
-	int _dialogs = 0;                      // dialogs open over the room (menus, boxes, help pages): its animations stand still while one is
-	/** Held while a dialog is on the screen: the room behind it is not animated (the original stops the rain too; and a frame drawn on the dialog would be taken away again with it). */
-	struct DialogScope {
-		Display &d;
-		explicit DialogScope(Display &display) : d(display) { d._dialogs++; }
-		~DialogScope() { d._dialogs--; }
-	};
+	int _busy = 0;                         // BusyScopes held: the room's animations stand still while one is
+	bool _animations = true;               // the animation switch of the F7 key (word_85002 of the original, inverted)
 	int _flFadeIn, _flFadeOut;           // unk_8AD40 (0..0x3F) and unk_8BCE6 (-1 = no fade out): the palette is the saved one times level / 0x3F
 	unsigned _flNext;                    // the director works once per 100 ms
 	InputEvent _flEvent;                 // a click or key that came while the scene waited and nobody has taken yet (Quit or Timeout: none)

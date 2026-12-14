@@ -179,6 +179,46 @@ int main() {
 		display.setInput(&input);
 	}
 
+	// the room stands still whenever the game waits inside an action, not only behind dialogs: the letter of Pia is a picture shown until a click, and the rain is not drawn over it
+	{
+		ui.command(68, 36, 0);                           // take the envelope
+		ui.command(44, 36, 0);                           // open it
+		Passing p;
+		p.display = &display;
+		display.setInput(&p);
+		ui.command(19, 37, 0);                           // look at the letter
+		display.setInput(&input);
+		if (!p.seen || p.rounds < 12)
+			fail("the letter test did not run");
+		if (p.changed)
+			fail("the room is animated over the letter shown until a click");
+	}
+
+	// the F7 key switches the animations of the room off and on again
+	{
+		bool moved = false;
+		Legend::Surface before = display.screen();
+		ui.key(0x141);
+		if (display.animations())
+			fail("F7 does not switch the animations off");
+		Legend::Surface off = display.screen();
+		for (int i = 0; i < 20; i++)
+			display.advance(130);
+		if (memcmp(off.pixels(), display.screen().pixels(), 320 * 200) != 0)
+			fail("the room is animated with the animations switched off");
+		ui.key(0x141);
+		if (!display.animations())
+			fail("F7 does not switch the animations on again");
+		off = display.screen();
+		for (int i = 0; i < 20 && !moved; i++) {
+			display.advance(130);
+			moved = memcmp(off.pixels(), display.screen().pixels(), 320 * 200) != 0;
+		}
+		if (!moved)
+			fail("the room is not animated after F7 switched the animations on");
+		(void)before;
+	}
+
 	// Status/Score of the disc menu: the menu has gone when the score box comes, and the pointer is the tick while the box waits for a click
 	{
 		Legend::Surface room = display.screen();
