@@ -41,6 +41,7 @@ add_library(xanth_engine STATIC
 	xanth/mapview.cpp
 	xanth/puzzle_sliding.cpp
 	xanth/puzzle_matchsticks.cpp
+	xanth/puzzle_pentomino.cpp
 	xanth/verbs.cpp
 	xanth/interface.cpp
 	xanth/logic_support.cpp
@@ -98,6 +99,9 @@ add_test(NAME map COMMAND test_map)
 add_executable(test_system tests/test_system.cpp)
 target_link_libraries(test_system xanth_engine)
 add_test(NAME system COMMAND test_system)
+add_executable(test_pentomino tests/test_pentomino.cpp)
+target_link_libraries(test_pentomino xanth_engine)
+add_test(NAME pentomino COMMAND test_pentomino)
 
 add_executable(test_sliding tests/test_sliding.cpp)
 target_link_libraries(test_sliding xanth_engine)
@@ -132,4 +136,4 @@ if(EXISTS "${XANTH_ROOT}/game_out/restart.dat")
 	list(APPEND XANTH_TEST_ENV "XANTH_RESTART=${XANTH_ROOT}/game_out/restart.dat")
 endif()
 add_test(NAME screen COMMAND test_screen)
-set_tests_properties(formats objects state grammar scan graphics screen conversation flame music help sliding matchsticks PROPERTIES ENVIRONMENT "${XANTH_TEST_ENV}")
+set_tests_properties(formats objects state grammar scan graphics screen conversation flame music help sliding matchsticks pentomino PROPERTIES ENVIRONMENT "${XANTH_TEST_ENV}")

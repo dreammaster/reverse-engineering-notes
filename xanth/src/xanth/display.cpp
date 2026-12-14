@@ -1974,6 +1974,8 @@ int Display::other(const char *name, const intptr_t *args, int) {
 		}
 	} else if (!strcmp(name, "sub_3130B")) {
 		return matchsticks(args[0] != 0);                // the matchsticks puzzle (the result: how many figures are solved)
+	} else if (!strcmp(name, "sub_312F7")) {
+		return pentominoPuzzle();
 	} else if (!strcmp(name, "clear_text_area")) {
 		_text.clear(_screen);
 		_turnText.clear();
