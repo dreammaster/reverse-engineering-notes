@@ -39,6 +39,7 @@ add_library(xanth_engine STATIC
 	xanth/mainscreen.cpp
 	xanth/display.cpp
 	xanth/mapview.cpp
+	xanth/puzzle_sliding.cpp
 	xanth/verbs.cpp
 	xanth/interface.cpp
 	xanth/logic_support.cpp
@@ -97,6 +98,10 @@ add_executable(test_system tests/test_system.cpp)
 target_link_libraries(test_system xanth_engine)
 add_test(NAME system COMMAND test_system)
 
+add_executable(test_sliding tests/test_sliding.cpp)
+target_link_libraries(test_sliding xanth_engine)
+add_test(NAME sliding COMMAND test_sliding)
+
 add_executable(test_conversation tests/test_conversation.cpp)
 target_link_libraries(test_conversation xanth_engine)
 add_test(NAME conversation COMMAND test_conversation)
@@ -123,4 +128,4 @@ if(EXISTS "${XANTH_ROOT}/game_out/restart.dat")
 	list(APPEND XANTH_TEST_ENV "XANTH_RESTART=${XANTH_ROOT}/game_out/restart.dat")
 endif()
 add_test(NAME screen COMMAND test_screen)
-set_tests_properties(formats objects state grammar scan graphics screen conversation flame music help PROPERTIES ENVIRONMENT "${XANTH_TEST_ENV}")
+set_tests_properties(formats objects state grammar scan graphics screen conversation flame music help sliding PROPERTIES ENVIRONMENT "${XANTH_TEST_ENV}")

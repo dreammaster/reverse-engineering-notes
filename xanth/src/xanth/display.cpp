@@ -1889,6 +1889,8 @@ int Display::other(const char *name, const intptr_t *args, int) {
 		creditsRoll(50, -1);                            // the credits after the intro (sub_3F97D)
 	} else if (!strcmp(name, "sub_31257")) {
 		creditsRoll(140, 0x52D);                        // the credits of the ending (sub_3F997: the voice track starts 3 s into the scroll)
+	} else if (!strcmp(name, "sub_31301")) {
+		return slidingBlocks();                         // the sliding-blocks puzzle (xanth/puzzle_sliding.cpp)
 	} else if (!strcmp(name, "sub_29F77")) {
 		playSequence((int)args[0], (int)args[1], args[2] != 0);
 	} else if (!strcmp(name, "sub_29E46")) {

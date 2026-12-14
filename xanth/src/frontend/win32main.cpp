@@ -119,6 +119,11 @@ struct App : Xanth::InputSource {
 	}
 
 	// the next thing the player does, while the game waits (a conversation, "click to go on")
+	virtual bool setReleaseEvents(bool on) {
+		release = on;
+		return true;
+	}
+	bool release = false;                                // (the puzzles that drag ask for the button being let go)
 	virtual Xanth::InputEvent wait() { return wait(0xFFFFFFFFu); }
 	virtual Xanth::InputEvent wait(unsigned ms) {
 		Xanth::InputEvent e;
@@ -133,9 +138,20 @@ struct App : Xanth::InputSource {
 				display->setMouse(e.x, e.y);
 				return e;
 			}
+			if (m.message == WM_LBUTTONUP && release) {
+				e.type = Xanth::InputEvent::Release;
+				e.x = (short)LOWORD(m.lParam) / kScale;
+				e.y = (short)HIWORD(m.lParam) / kScale;
+				return e;
+			}
 			if (m.message == WM_KEYDOWN) {
 				e.type = Xanth::InputEvent::Key;
 				e.key = m.wParam == VK_UP ? 0x148 : m.wParam == VK_DOWN ? 0x150 : m.wParam == VK_RETURN ? 0x0D : (int)m.wParam;
+				if (release) {                           // (the keys of the puzzles: arrows, Shift-Tab, F1 .. F5)
+					e.key = m.wParam == VK_LEFT ? 0x14B : m.wParam == VK_RIGHT ? 0x14D : m.wParam == VK_TAB && GetKeyState(VK_SHIFT) < 0 ? 0x10F : e.key;
+					if (m.wParam >= VK_F1 && m.wParam <= VK_F5)
+						e.key = 0x13B + (int)(m.wParam - VK_F1);
+				}
 				return e;
 			}
 			if (m.message == WM_TIMER) {
