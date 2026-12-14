@@ -285,12 +285,11 @@ void promptForFilenameRoutine(uint16_t) {
 								key = (int16_t)(uint16_t)Call()(region)(rw(ss, addr(kLocalRegionPart)))(rw(ss, addr(kLocalMouseY))).to(kListboxMouseDownEa);
 								if (key == 0x20)
 									key = 0x200;
-							} else if (kind == 5) {          // a click in the text window
-								if (region == textWindow && mode == 2)
-									clickedText = true;
-							} else {          // a button
+							} else if (kind == 5) {          // a button (the region part 2 is Ok, the other Cancel)
 								Call()(region)(rw(ss, addr(kLocalRegionPart))).to(kIconDrawButtonEa);
 								key = rw(ss, addr(kLocalRegionPart)) == 2 ? 0x0D : 0x1B;
+							} else if (region == textWindow && mode == 2) {          // a click in the text window of the save prompt
+								clickedText = true;
 							}
 						}
 						if ((uint16_t)Call().to(kKeyPendingEa) != 0) {
