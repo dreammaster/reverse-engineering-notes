@@ -18,6 +18,7 @@ static void fail(const char *what) {
 
 struct Script : Xanth::InputSource {
 	std::deque<Xanth::InputEvent> events;
+	int waits = 0;
 	void click(int x, int y) {
 		Xanth::InputEvent e;
 		e.type = Xanth::InputEvent::Click;
@@ -26,6 +27,7 @@ struct Script : Xanth::InputSource {
 		events.push_back(e);
 	}
 	Xanth::InputEvent next(Xanth::InputEvent::Type otherwise) {
+		waits++;
 		if (!events.empty()) {
 			Xanth::InputEvent e = events.front();
 			events.pop_front();
@@ -129,6 +131,26 @@ int main() {
 	if (yes != 1 || no != 2)
 		fail("the Quit confirmation does not answer 1 for Yes and 2 for No");
 
+	// the ending: answering the telephone when the call has come (flag 2) shows the last conversation, the score, the closing scene and the credits, and the game ends
+	{
+		game.newGame();
+		ui.start();
+		int phone = 0;
+		for (int o = 1; o <= game.rt.object_count && !phone; o++)
+			if (game.state.objects.handlerIndex(o) == 61)
+				phone = o;
+		if (!phone) {
+			fail("no object with the telephone's handler");
+		} else {
+			game.state.v.flag_871EE_telephone = 2;
+			input.events.clear();
+			input.waits = 0;
+			game.executeCommand(1, phone, 0);
+			printf("test_system: the ending took %d waits, quit %d\n", input.waits, ui.quitRequested() ? 1 : 0);
+			if (!ui.quitRequested())
+				fail("the game does not end after the telephone call");
+		}
+	}
 	printf("test_system: %s\n", g_failures ? "FAILED" : "ok");
 	return g_failures ? 1 : 0;
 }
