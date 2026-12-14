@@ -227,6 +227,14 @@ static const uint16 kSmallArrow[32] = {
 	0x3FFF, 0x1FFF, 0x0FFF, 0x07FF, 0x03FF, 0x01FF, 0x00FF, 0x00FF, 0x01FF, 0xE1FF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF,
 	0x0000, 0x4000, 0x6000, 0x7000, 0x7800, 0x7C00, 0x7E00, 0x5800, 0x0C00, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000};
 
+// TICK_CURSOR and HOURGLASS_CURSOR: the same kind of masks (the tick is shown while the game waits for a click, the hourglass while it works or waits for time)
+static const uint16 kTickCursor[32] = {
+	0xFF3F, 0xFE1F, 0xFC3F, 0x987F, 0x00FF, 0x81FF, 0xC3FF, 0xE7FF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF,
+	0x0000, 0x00C0, 0x0180, 0x0300, 0x6600, 0x3C00, 0x1800, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000};
+static const uint16 kHourglassCursor[32] = {
+	0x003F, 0x003F, 0x807F, 0xC0FF, 0xE1FF, 0xE1FF, 0xC0FF, 0x807F, 0x003F, 0x003F, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF,
+	0x0000, 0x7F80, 0x3F00, 0x1E00, 0x0C00, 0x0C00, 0x1E00, 0x3F00, 0x7F80, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000};
+
 void Display::render(Surface &out) const {
 	out = _screen;
 	if (!_hover.empty() && _frameDrawn && !_convPicH) {         // (no name under the pointer while a conversation is shown)
@@ -234,11 +242,12 @@ void Display::render(Surface &out) const {
 		int w = _ms.font1().textWidthOutlined(_hover);
 		_ms.font1().drawTextOutlined(out, 181 - w / 2, 114, _hover, 15, 0);   // (centre found from the oracle: 151 for "computer")
 	}
+	const uint16 *mask = _cursor == Tick ? kTickCursor : _cursor == Hourglass ? kHourglassCursor : kSmallArrow;
 	for (int row = 0; row < 16; row++) {
 		for (int col = 0; col < 16; col++) {
 			unsigned bit = 0x8000u >> col;
 			byte old = out.get(_mouseX + col, _mouseY + row);
-			byte v = (byte)((old & ((kSmallArrow[row] & bit) ? 0xFF : 0)) ^ ((kSmallArrow[16 + row] & bit) ? 0xFF : 0));
+			byte v = (byte)((old & ((mask[row] & bit) ? 0xFF : 0)) ^ ((mask[16 + row] & bit) ? 0xFF : 0));
 			if (_mouseX + col >= 0 && _mouseY + row >= 0)
 				out.put(_mouseX + col, _mouseY + row, v);
 		}
@@ -590,6 +599,8 @@ void Display::statusBox(const std::string &text) {
 	// show_status_dialog: the window (84, 49)-(281, 71) with the same marble edges as the menu panel, the text in the font of the text window
 	const int x1 = 84, y1 = 49, x2 = 281, y2 = 71;
 	DialogScope modal(*this);
+	const Cursor before = cursor();
+	setCursor(Tick);                                   // (a click goes on)
 	Surface saved = _screen;
 	_ms.restoreMarble(_screen, x1, y1, x2, y2);
 	raisedBevel(_screen, x1, y1, x2, y2);
@@ -606,6 +617,7 @@ void Display::statusBox(const std::string &text) {
 			_mouseY = e.y;
 		}
 	}
+	setCursor(before);
 	_screen = saved;
 }
 

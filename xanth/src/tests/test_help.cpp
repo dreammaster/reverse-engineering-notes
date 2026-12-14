@@ -85,6 +85,21 @@ struct Passing : Xanth::InputSource {
 	}
 };
 
+/** Looks at the screen and the pointer when the dialog first waits for the player, then lets Escape end it. */
+struct Looking : Xanth::InputSource {
+	Xanth::Display *display = nullptr;
+	Legend::Surface screen;
+	Xanth::Display::Cursor cursor = Xanth::Display::Arrow;
+	virtual Xanth::InputEvent wait() {
+		screen = display->screen();
+		cursor = display->cursor();
+		Xanth::InputEvent e;
+		e.type = Xanth::InputEvent::Key;
+		e.key = 27;
+		return e;
+	}
+};
+
 int main() {
 	const char *dir = getenv("XANTH_DATA");
 	Common::GameFiles gf;
@@ -162,6 +177,37 @@ int main() {
 		if (!moved)
 			fail("the room is not animated again once the dialog has gone");
 		display.setInput(&input);
+	}
+
+	// Status/Score of the disc menu: the menu has gone when the score box comes, and the pointer is the tick while the box waits for a click
+	{
+		Legend::Surface room = display.screen();
+		Looking look;
+		look.display = &display;
+		Script clicks;
+		struct Chain : Xanth::InputSource {
+			Script *menu;
+			Looking *box;
+			bool chosen = false;
+			virtual Xanth::InputEvent wait() { return chosen ? box->wait() : (chosen = true, menu->wait()); }
+		} chain;
+		chain.menu = &clicks;
+		chain.box = &look;
+		clicks.click(160, 31 + 4 + 16 * 5 + 5);          // Status/Score
+		display.setInput(&chain);
+		ui.key(0x13C);
+		display.setInput(&input);
+		if (look.cursor != Xanth::Display::Tick)
+			fail("the score box does not show the tick pointer");
+		if (display.cursor() != Xanth::Display::Arrow)
+			fail("the arrow pointer does not come back after the score box");
+		bool menuLeft = false;
+		for (int x = 120; x < 200 && !menuLeft; x++)
+			for (int y = 80; y < 164; y++)                   // (below the score box)
+				if (look.screen.get(x, y) != room.get(x, y))
+					menuLeft = true;
+		if (menuLeft)
+			fail("the disc menu is still on the screen under the score box");
 	}
 
 	// the button dialog: Escape = the last button, a click on a button = its number

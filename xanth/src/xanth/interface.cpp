@@ -563,8 +563,6 @@ void Interface::diskMenu() {
 				_game.state.v.show_text_with_voice = text;
 			}
 		}
-		if (item == 5)
-			showStatus();
 	});
 	if (getenv("XANTH_TRACE"))
 		fprintf(stderr, "disk menu: %d\n", choice);
@@ -581,6 +579,9 @@ void Interface::diskMenu() {
 	case 3:
 		_game.newGame();
 		start();
+		break;
+	case 5:                                       // (the menu has gone from the screen when the score box comes)
+		showStatus();
 		break;
 	case 6:
 		if (_game.DialogBtn_show(0, 0, 0) == 1)     // (cmdQuit: "Quit?" with Yes and No)

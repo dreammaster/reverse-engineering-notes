@@ -56,6 +56,10 @@ public:
 	void advance(unsigned ms);
 	/** The mouse pointer position and the name shown at the bottom of the picture window for the object under it ("" = none). */
 	void setMouse(int x, int y) { _mouseX = x; _mouseY = y; }
+	/** The shape of the mouse pointer (MouseCursor_SetSmallArrow / SetTick / SetHourglass of the original); the arrow is the usual one. */
+	enum Cursor { Arrow = 0, Tick, Hourglass };
+	void setCursor(Cursor c) { _cursor = c; }
+	Cursor cursor() const { return (Cursor)_cursor; }
 	void setHoverName(const std::string &name) { _hover = name; }
 	int mouseX() const { return _mouseX; }
 	int mouseY() const { return _mouseY; }
@@ -228,6 +232,7 @@ private:
 	Legend::Surface _flScene;            // the flames without the text
 	byte _flSaved[768], _flPal[768], _flShown[768];   // the palette of the scene, the faded one the last pass computed (game_palette), and the one on the screen (the one the pass before computed)
 	bool _flActive;
+	int _cursor = 0;                       // the mouse pointer drawn by render(): a Cursor
 	int _dialogs = 0;                      // dialogs open over the room (menus, boxes, help pages): its animations stand still while one is
 	/** Held while a dialog is on the screen: the room behind it is not animated (the original stops the rain too; and a frame drawn on the dialog would be taken away again with it). */
 	struct DialogScope {
