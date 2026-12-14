@@ -1972,6 +1972,8 @@ int Display::other(const char *name, const intptr_t *args, int) {
 				_screen.setPalette(img.palette);
 			drawPicture(_screen, img.x, img.y, &img.pixels[0], img.width, img.height, (img.flags & 0x40) != 0);
 		}
+	} else if (!strcmp(name, "sub_3130B")) {
+		return matchsticks(args[0] != 0);                // the matchsticks puzzle (the result: how many figures are solved)
 	} else if (!strcmp(name, "clear_text_area")) {
 		_text.clear(_screen);
 		_turnText.clear();
