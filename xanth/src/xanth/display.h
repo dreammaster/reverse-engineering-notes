@@ -18,10 +18,11 @@
 namespace Xanth {
 
 struct OverlayRecord;
+class SlidingBlocks;
 
 /** What the player does: the frontend (or a test) implements this; the game waits for events through it where the original waits for the mouse or keyboard. */
 struct InputEvent {
-	enum Type { Move, Click, Key, Quit, Timeout } type;
+	enum Type { Move, Click, Key, Quit, Timeout, Release } type;   // (Release: the button is let go; only after setReleaseEvents(true))
 	int x, y, key;
 	InputEvent() : type(Quit), x(0), y(0), key(0) {}
 };
@@ -32,9 +33,13 @@ public:
 	virtual InputEvent wait() = 0;
 	/** Like wait(), but gives up after `ms` milliseconds with a Timeout event (a frontend overrides this; the default waits without a limit). */
 	virtual InputEvent wait(unsigned ms) { (void)ms; return wait(); }
+	/** Asks the source to report the mouse button being let go (InputEvent::Release) from now on (`on`) or not any more; returns true if it can. A source that cannot leaves a Click as a press and a release in one
+	 *  (the puzzles that drag with the button held then work click by click). */
+	virtual bool setReleaseEvents(bool on) { (void)on; return false; }
 };
 
 class Display : public Ui {
+	friend class SlidingBlocks;
 public:
 	Display(const Common::GameFiles &files);
 	/** Loads the interface pictures and fonts; false if a file is missing. */
@@ -144,6 +149,8 @@ public:
 	unsigned now() const { return _now; }
 
 private:
+	/** The sliding-blocks puzzle (xanth/puzzle_sliding.cpp, sub_31301): returns 1 if it was solved. */
+	int slidingBlocks();
 	// ---- the map (xanth/mapview.cpp)
 	/** sub_42F8E: the marble background and the map of the rooms around the current one, centred at (183, 65), in the picture window. */
 	void drawMap();
