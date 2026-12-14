@@ -773,6 +773,14 @@ struct MouseAction {
 };
 static std::vector<MouseAction> g_mouseActions;
 static int g_sMx = 320, g_sMy = 240, g_sBtn = 0, g_rangeX = 639, g_rangeY = 479;
+/** The front end reports the mouse in the pixels of its 640x480 window picture; the program's mouse driver works in the range it set with INT 33h functions 7 and 8
+ *  (0..639 x 0..479 on the main screen, but 0..639 x 0..199 in the video mode of the ship console, which shows 400 lines). */
+static int uiToRangeX(int x) {
+	return x * (g_rangeX + 1) / 640;
+}
+static int uiToRangeY(int y) {
+	return y * (g_rangeY + 1) / 480;
+}
 static bool g_sPlaced = false;          // the scripted mouse has been moved (or set) by the program or the script: until then it rests in the middle of the range, where DOSBox's driver starts
 static unsigned g_sPress[2] = {0, 0}, g_sRelease[2] = {0, 0};
 static int g_sPressX[2], g_sPressY[2], g_sReleaseX[2], g_sReleaseY[2];
@@ -1065,9 +1073,11 @@ static intptr_t io_int86(const intptr_t *a, int n) {
 				g_sMy = (g_rangeY + 1) / 2;
 		} else if (fn == 3) {
 			int x = g_mouseX, y = g_mouseY, buttons = 0;
-			if (g_ui)
+			if (g_ui) {
 				g_ui->mouse(x, y, buttons);
-			else {
+				x = uiToRangeX(x);
+				y = uiToRangeY(y);
+			} else {
 				x = g_sMx;
 				y = g_sMy;
 				buttons = g_sBtn;
@@ -1085,7 +1095,7 @@ static intptr_t io_int86(const intptr_t *a, int n) {
 			g_sMy = in[3];
 			g_sPlaced = true;
 			if (g_ui)
-				g_ui->setMouse(in[2], in[3]);
+				g_ui->setMouse(in[2] * 640 / (g_rangeX + 1), in[3] * 480 / (g_rangeY + 1));
 		} else if ((fn == 5 || fn == 6) && !g_ui) {      // scripted mouse: presses / releases since the last call
 			unsigned bt = in[1] & 1;
 			unsigned &count = fn == 5 ? g_sPress[bt] : g_sRelease[bt];
@@ -1103,15 +1113,15 @@ static intptr_t io_int86(const intptr_t *a, int n) {
 				fprintf(stderr, "[mouse] fn %u button %u: %d at %d,%d%c", fn, in[1], count, x, y, 10);
 			out[0] = (uint16_t)buttons;
 			out[1] = (uint16_t)count;
-			out[2] = (uint16_t)x;
-			out[3] = (uint16_t)y;
+			out[2] = (uint16_t)uiToRangeX(x);
+			out[3] = (uint16_t)uiToRangeY(y);
 		} else if (fn == 0x0B && g_ui) {                // movement since the last call
 			int dx = 0, dy = 0;
 			g_ui->mouseMotion(dx, dy);
 			if (mdbg && (dx || dy))
 				fprintf(stderr, "[mouse] fn 11: moved %d,%d%c", dx, dy, 10);
-			out[2] = (uint16_t)dx;
-			out[3] = (uint16_t)dy;
+			out[2] = (uint16_t)uiToRangeX(dx);
+			out[3] = (uint16_t)uiToRangeY(dy);
 		}
 	} else if (intno == 0x16) {
 		out[0] = (ax >> 8) == 2 ? 0 : (uint16_t)nextKey((ax >> 8) == 0, (ax >> 8) == 0);

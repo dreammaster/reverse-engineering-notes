@@ -316,3 +316,5 @@ read at run time from the strings in the data segment of the player's `GATE.EXE`
   help lines (`image.cpp`, kDataSegments); an extract folder made before this fix has to be written again with `gw_extract`.
 * `play` has no limit on host calls (`GW_MAXCALLS=0`, set by `gw_run`): the limit of 5,000,000 calls guards the test runs, but a player waiting for a key (or a timed wait that polls `_ftime`)
   makes that many calls within minutes and the port stopped with "call limit reached".
+* The mouse of the front end is reported in the 640x480 pixels of the window picture; the program asks for another range in some video modes (the ship console: INT 33h 8 sets 0..199 while 400 lines are shown), so `host_io.cpp` scales
+  the positions, clicks and movements into the range the program set (and back for "set position"). The scripted mouse of the headless runs already worked in that range, which is why the walks did not show the problem.
