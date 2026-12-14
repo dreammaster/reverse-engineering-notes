@@ -913,7 +913,10 @@ int MatchsticksPuzzle::run(bool first) {
 
 int Display::matchsticks(bool first) {
 	MatchsticksPuzzle puzzle(*this);
-	return puzzle.run(first);
+	setCursor(Arrow);
+	const int solved = puzzle.run(first);
+	setCursor(Hourglass);                          // (the game goes on drawing: sub_69FF7 ends with the hourglass)
+	return solved;
 }
 
 } // namespace Xanth

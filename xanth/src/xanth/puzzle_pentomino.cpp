@@ -1176,7 +1176,10 @@ int PentominoPuzzle::run() {
 
 int Display::pentominoPuzzle() {
 	PentominoPuzzle puzzle(*this);
-	return puzzle.run();
+	setCursor(Arrow);
+	const int result = puzzle.run();
+	setCursor(Hourglass);                          // (sub_67E2A ends with the hourglass)
+	return result;
 }
 
 } // namespace Xanth

@@ -181,6 +181,16 @@ void Display::collapseText() {
 	_text.setBottom(kTextBottom);
 }
 
+bool Display::closeGrownText(int x, int y) {
+	if (!_expanded || x < 50 || y < 129)
+		return false;
+	collapseText();
+	fillArea(_screen, 51, 129, 314, 148, 23);
+	_text.home();
+	_turnText.clear();
+	return true;
+}
+
 void Display::beginCommand() {
 	if (!_frameDrawn)
 		return;
@@ -257,6 +267,7 @@ void Display::render(Surface &out) const {
 // ------------------------------------------------------------------------------------------------------------------------------ conversations
 // The scene of Conversation_Show: the picture in a frame at the top left on the marble, the replies in a window below it, the speech to its right.
 void Display::conversationBegin(int picNum) {
+	setCursor(Arrow);
 	PicImage img;
 	_ms.restoreMarble(_screen, 0, 0, 319, 199);
 	_frameDrawn = true;
@@ -315,12 +326,14 @@ void Display::conversationLine(const std::string &text, bool wait, int voiceTrac
 	if (voiced && _game->state.v.voice_on)
 		playVoiceAndWait(voiceTrack);
 	if (wait && _input) {
+		setCursor(Tick);                               // (a line that waits for the player: Conversation_Show sets the tick, then the arrow for what comes next)
 		for (;;) {
 			InputEvent e = _input->wait();
 			if (e.type == InputEvent::Click || e.type == InputEvent::Key || e.type == InputEvent::Quit)
 				break;
 		}
 	}
+	setCursor(Arrow);
 }
 
 int Display::conversationMenu(const std::vector<std::string> &options, int initial) {
@@ -328,6 +341,7 @@ int Display::conversationMenu(const std::vector<std::string> &options, int initi
 		_ms.restoreMarble(_screen, 0, _convPicH + 6, 319, 199);
 		_convMenuBottom = 0;
 	}
+	setCursor(Arrow);
 	const Font &font = _ms.font10();
 	int y1 = _convPicH + 7;
 	int maxW = 0;
@@ -410,12 +424,14 @@ int Display::conversationMenu(const std::vector<std::string> &options, int initi
 }
 
 void Display::conversationEnd() {
+	setCursor(Arrow);
 	clearConversationBubble();
 	_convPicW = _convPicH = 0;
 }
 
 int Display::waitTicksOrClick(int ticks) {
 	// wait_ticks_or_click: a click or a key ends the wait; the ticks are milliseconds of the C library's clock() and end it too, 0 waits for the player alone
+	setCursor(ticks ? Hourglass : Tick);               // (the clock runs: the hourglass; the player alone: the tick; the caller sets the arrow when it is done)
 	if (!_input)
 		return 0;
 	unsigned ms = (unsigned)ticks;
@@ -578,6 +594,7 @@ bool Display::soundOptions(bool &voiceOn, bool &textWithVoice, bool voiceAvailab
 }
 
 void Display::gameOverDialog() {
+	setCursor(Arrow);
 	static const char *kButtons[] = {"Start over", "Restore", "Undo", "Quit"};
 	for (int guard = 0; guard < 100; guard++) {
 		int choice = buttonDialog(_game->messages.string(0xF0070003), std::vector<std::string>(kButtons, kButtons + 4));
@@ -901,6 +918,8 @@ int Display::printText(const std::string &text) {
 		const Font &font = _ms.font10();
 		// the window ends below the last line (half a line below the pen when it just started a line); more than the two lines of the normal window makes it grow
 		int edge = 128 + tall.penOffsetY() + (tall.atLineStart() ? font.yCenter() : font.lineHeight()) + 1;
+		if (tall.atLineStart() && tall.penOffsetY() > font.yCenter() && edge < 128 + tall.penOffsetY() + font.lineHeight() + 1)
+			edge = 128 + tall.penOffsetY() + font.lineHeight() + 1;   // (a text that ends with a line break: the window must hold the line before it, or the break scrolls its first line away)
 		if (getenv("XANTH_TRACE_TEXT"))
 			fprintf(stderr, "text edge %d (pen %d, start %d) for \"%s\"\n", edge, tall.penOffsetY(), tall.atLineStart() ? 1 : 0, text.c_str());
 		if (edge <= kTextBottom)
@@ -1863,6 +1882,7 @@ int Display::chooseCompanion(const int *ids, int count) {
 	}
 	if (!_input)
 		return ids[0];
+	setCursor(Arrow);
 	Common::Bytes d;
 	Legend::RgnFile rgn;
 	if (!_files.load("XANTH_03.RGN", d) || !rgn.load(d) || rgn.size() < 2)
@@ -1948,6 +1968,12 @@ int Display::other(const char *name, const intptr_t *args, int) {
 		disablePicRegions((unsigned)args[0], (unsigned)args[1]);
 	} else if (!strcmp(name, "setup_pic_regions")) {
 		return setupPicRegions((unsigned)args[0], (unsigned)args[1]);
+	} else if (!strcmp(name, "MouseCursor_SetSmallArrow")) {
+		setCursor(Arrow);
+	} else if (!strcmp(name, "MouseCursor_SetTick")) {
+		setCursor(Tick);
+	} else if (!strcmp(name, "MouseCursor_SetHourglass")) {
+		setCursor(Hourglass);
 	} else if (!strcmp(name, "sub_2B236")) {
 		_ms.toggleCompassArrows(_screen, (unsigned)args[0] ^ _compass);
 		_compass = (unsigned)args[0];

@@ -44,12 +44,22 @@ int Interface::system(int what) {
 	return 0;
 }
 
+namespace {
+/** The arrow comes back when a click or key has been dealt with (main and handle_key_event of the original end with MouseCursor_SetSmallArrow). */
+struct ArrowAfter {
+	Display &d;
+	explicit ArrowAfter(Display &display) : d(display) {}
+	~ArrowAfter() { d.setCursor(Display::Arrow); }
+};
+} // namespace
+
 void Interface::start() {
 	std::vector<std::string> names;
 	for (size_t i = 0; i < _verbIds.size(); i++) {
 		const VerbInfo *v = findVerb(_verbIds[i]);
 		names.push_back(v ? v->name : "?");
 	}
+	ArrowAfter arrowBack(_display);
 	_display.setVerbs(names);
 	_game.beginGame();
 }
@@ -170,6 +180,11 @@ void Interface::showObjectVerbs(int obj) {
 }
 
 void Interface::click(int x, int y) {
+	ArrowAfter arrowBack(_display);
+	if (_display.closeGrownText(x, y)) {          // (a text that covers the inventory goes away with a click on it or below it)
+		move(x, y);
+		return;
+	}
 	move(x, y);
 	int v = _display.verbAt(x, y);
 	if (v >= 0) {
@@ -293,6 +308,7 @@ void Interface::dropSentence() {
 }
 
 void Interface::key(int k) {
+	ArrowAfter arrowBack(_display);
 	if (k >= 'a' && k <= 'z')
 		k -= 32;
 	switch (k) {
@@ -353,6 +369,9 @@ void Interface::undo() {
 }
 
 void Interface::doubleClick(int x, int y) {
+	ArrowAfter arrowBack(_display);
+	if (_display.closeGrownText(x, y))
+		return;
 	int obj = _display.inventoryObjectAt(x, y);
 	if (!obj)
 		obj = _display.objectAt(x, y);
@@ -652,7 +671,9 @@ void Interface::execute(int dobj, int iobj) {
 	_canUndo = true;
 	_display.beginCommand();
 	_display.selectVerb(-1);
+	_display.setCursor(Display::Hourglass);     // (execute_command: the hourglass while the turn runs, the arrow when it is done)
 	_game.executeCommand(_verb, dobj, iobj);
+	_display.setCursor(Display::Arrow);
 	_verb = 0;
 	_dobj = 0;
 	_selected = -1;

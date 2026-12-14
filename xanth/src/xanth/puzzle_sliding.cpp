@@ -1027,7 +1027,10 @@ int SlidingBlocks::run() {
 
 int Display::slidingBlocks() {
 	SlidingBlocks p(*this);
-	return p.run();
+	setCursor(Arrow);
+	const int result = p.run();
+	setCursor(Hourglass);                          // (sub_6C42D ends with the hourglass)
+	return result;
 }
 
 } // namespace Xanth

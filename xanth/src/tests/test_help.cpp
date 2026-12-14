@@ -210,6 +210,42 @@ int main() {
 			fail("the disc menu is still on the screen under the score box");
 	}
 
+	// the pointer follows the original: the tick while only the player can go on, the hourglass while the clock does, the hourglass in a turn and the arrow after it
+	{
+		Looking look;
+		look.display = &display;
+		display.setInput(&look);
+		display.waitTicksOrClick(0);
+		if (look.cursor != Xanth::Display::Tick)
+			fail("a wait for a click does not show the tick");
+		display.waitTicksOrClick(500);
+		if (look.cursor != Xanth::Display::Hourglass)
+			fail("a wait for the clock does not show the hourglass");
+		display.setInput(&input);
+		ui.command(80, 0, 0);                           // WAIT
+		if (display.cursor() != Xanth::Display::Arrow)
+			fail("the arrow does not come back after a turn");
+	}
+
+	// a note read in the first room: three lines, the last with a line break after it. The window grows over the inventory to hold all of them (the first line is not scrolled away),
+	// and a click on it takes it away again, with the inventory back
+	{
+		display.beginCommand();
+		display.printText("Ed 383\nPia 385\nWeather 936\n");
+		if (!display.textGrown())
+			fail("a text of three lines does not grow the window");
+		bool thirdLine = false;                          // (something is drawn in the third row of the window: nothing has been scrolled up out of it)
+		for (int y = 148; y < 155; y++)
+			for (int x = 52; x < 100; x++)
+				if (display.screen().get(x, y) != 23)
+					thirdLine = true;
+		if (!thirdLine)
+			fail("the note has scrolled up in the window: its first line is lost");
+		ui.click(200, 170);
+		if (display.textGrown())
+			fail("a click below the grown text does not close it");
+	}
+
 	// the button dialog: Escape = the last button, a click on a button = its number
 	{
 		std::vector<std::string> labels;

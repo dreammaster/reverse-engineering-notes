@@ -59,6 +59,10 @@ public:
 	/** The shape of the mouse pointer (MouseCursor_SetSmallArrow / SetTick / SetHourglass of the original); the arrow is the usual one. */
 	enum Cursor { Arrow = 0, Tick, Hourglass };
 	void setCursor(Cursor c) { _cursor = c; }
+	/** The text window has grown over the inventory (a long text, a note that is read). */
+	bool textGrown() const { return _expanded; }
+	/** A click on the grown text window or below it takes it away: the inventory is shown again and the text pane is empty. Returns true if the click was that (and is used up). */
+	bool closeGrownText(int x, int y);
 	Cursor cursor() const { return (Cursor)_cursor; }
 	void setHoverName(const std::string &name) { _hover = name; }
 	int mouseX() const { return _mouseX; }
