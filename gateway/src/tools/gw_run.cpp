@@ -139,6 +139,8 @@ int main(int argc, char **argv) {
 	const bool play = !strcmp(argv[a], "play");          // interactive: a window with the screen, the keyboard and the mouse of the player (Windows)
 	std::string folder;
 	if (play) {
+		if (!getenv("GW_MAXCALLS"))
+			_putenv_s("GW_MAXCALLS", "0");          // (the call limit guards the test runs; a player waiting for a key makes millions of calls)
 		folder = argv[1];
 		size_t cut = folder.find_last_of("/\\");
 		folder = cut == std::string::npos ? "." : folder.substr(0, cut);

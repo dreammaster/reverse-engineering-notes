@@ -45,6 +45,9 @@ the per-executable breakdown this is tracking against.
       call sites are still correctly identified/created, just named
       generically (`thunk_0x69f13`/`thunk_0x69eda`) rather than after a
       real target function. Low priority (2 out of 1257).
+      (2026-12-14: the port handles both in host.cpp: `thunk_0x69f13` calls the generated `sub_69F13` (restore), `thunk_0x69eda` and the `indirect@69EDA` of the verb table
+      are the restart command written out: Dialog_prompt "Restart"/"Cancel" -> Game_refuseRestart, else message 0x28.  Found by playing: "Yes" to the restore question at start-up and the
+      Restart command did nothing.)
 
 ## Infra (done, 2026-08-21)
 

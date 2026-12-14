@@ -285,7 +285,7 @@ intptr_t hostCall(const char *name, const intptr_t *args, int nargs) {
 	soundPoll();
 	g_lastCall = name;
 	static unsigned long limit = getenv("GW_MAXCALLS") ? strtoul(getenv("GW_MAXCALLS"), 0, 10) : 5000000UL;
-	if (++g_calls > limit) {
+	if (++g_calls > limit && limit != 0) {          // (GW_MAXCALLS=0: no limit, the way `play` runs)
 		fprintf(stderr, "[host] call limit reached (last: %s)\n", name);
 		hostReport();
 		exit(3);
@@ -1059,6 +1059,29 @@ static intptr_t host_noop_startup(const intptr_t *, int) {
 	return 0;
 }
 
+#ifndef GW_GAME2
+/** The two RTLink overlay thunks whose targets the listing has no function for (the code is in the image; docs/roadmap.md): the call goes to the routine itself.
+ *  0x69F13 (the restore command: restore_game(2), returns 1) is a generated function; 0x69EDA (the restart command) is written out here:
+ *      if (Dialog_prompt(message 0x27, "Restart", "Cancel")) Game_refuseRestart(); else TextWindow_add(message 0x28);  return 1;
+ *  (the segment word 0xF000 of a far pointer marks a message id, see textOf) */
+static intptr_t farCall(uint32_t ea, const intptr_t *args, int n) {
+	return callIndirectImpl((intptr_t)((((ea >> 4) & 0xFFFF) << 16) | (ea & 0xF)), args, n);
+}
+static intptr_t host_thunk_restore(const intptr_t *a, int n) {
+	return farCall(0x69F13, a, n);
+}
+static intptr_t host_thunk_restart(const intptr_t *, int) {
+	const intptr_t prompt[6] = {0x27, 0xF000, 0x453E, kDataSeg, 0x4537, kDataSeg};
+	if (farCall(0x29EB9, prompt, 6) & 0xFFFF) {          // Dialog_prompt
+		farCall(0x1057E, 0, 0);                              // Game_refuseRestart
+	} else {
+		const intptr_t message[2] = {0x28, 0xF000};
+		farCall(0x29A29, message, 2);                        // TextWindow_add
+	}
+	return 1;
+}
+#endif
+
 /** TextWindow_addChar(c) / TextWindow_addDirect(text far, window): the window's own formatting (word wrap, MORE prompts, fonts) is not reproduced; the text goes to the output */
 static intptr_t host_TextWindow_addChar(const intptr_t *a, int) {
 	if (!g_noOut) g_out += (char)(a[0] & 0xFF);
@@ -1097,6 +1120,9 @@ void installHost() {
 	registerHost("thunk_sub_601C8", host_noop_startup);
 #else
 	registerHost("thunk_gatemain_start", host_noop_startup);
+	registerHost("thunk_0x69f13", host_thunk_restore);
+	registerHost("thunk_0x69eda", host_thunk_restart);
+	registerHost("indirect@69EDA", host_thunk_restart);          // (the thunk reached through a pointer: the verb table jumps to the code behind it)
 #endif
 	registerHost("_printf", host_printf);
 	registerHost("_sprintf", host_sprintf);

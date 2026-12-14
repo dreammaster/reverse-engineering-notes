@@ -314,3 +314,5 @@ read at run time from the strings in the data segment of the player's `GATE.EXE`
   again (`GW::resetHeap`, called after the reload). The start-up memory check itself (`sub_65927`) is gone: `gen_cpp.py` drops its call from `gatemain_start` (MANUAL_FIXES), the
   port always has the memory. The Help screen (HelpScreen_Show) printed garbage because the segment word at 0xD11AE named seg130 instead of seg132, which holds the table of
   help lines (`image.cpp`, kDataSegments); an extract folder made before this fix has to be written again with `gw_extract`.
+* `play` has no limit on host calls (`GW_MAXCALLS=0`, set by `gw_run`): the limit of 5,000,000 calls guards the test runs, but a player waiting for a key (or a timed wait that polls `_ftime`)
+  makes that many calls within minutes and the port stopped with "call limit reached".
