@@ -110,7 +110,7 @@ int Game::show_compendium(int convNum, int picNum) {
 	ui.conversationBegin(picNum);
 	unsigned convId = (unsigned)convNum & 0xFFFF;
 	int lastMenu = -1, nextChoice = -1;                 // var_8C / var_8E: the menu shown last and the entry after the one chosen there
-	for (int steps = 0; convId != 0xFFFF && steps < 60; steps++) {
+	for (int steps = 0; convId != 0xFFFF && steps < 5000; steps++) {
 		if (getenv("XANTH_TRACE_CONV"))
 			fprintf(stderr, "conv %X\n", convId);
 		if (convId >= 0x8000) {
@@ -732,6 +732,10 @@ uint8 &Game::exe8(int seg, int off) {
 			const VarRegion &rg = kVarRegions[r - 1];
 			return reinterpret_cast<uint8 *>(&state.v)[rg.offset + (lin - rg.address)];
 		}
+		// the pail's seven ingredient counts are copied to word_8ADBC.. (not saved with the game, so they are in the runtime) and then looked at by address
+		static_assert(offsetof(Runtime, word_8ADC8) - offsetof(Runtime, word_8ADBA) == 7 * 2, "the words at 8ADBA..8ADC8 are one array");
+		if (lin >= 0x8ADBA && lin < 0x8ADBA + 8 * 2)
+			return reinterpret_cast<uint8 *>(&rt.word_8ADBA)[lin - 0x8ADBA];
 		return _dseg[off & 0xFFFF];
 	}
 	for (unsigned i = 0; i < ARRAYSIZE(kExeOverlayRanges); i++)                    // (the tables of the overlays' data segments: read only)

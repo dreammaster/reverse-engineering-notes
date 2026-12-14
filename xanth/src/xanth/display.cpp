@@ -276,6 +276,7 @@ void Display::clearConversationBubble() {
 }
 
 void Display::conversationLine(const std::string &text, bool wait, int voiceTrack) {
+	note(text);
 	clearConversationBubble();
 	const bool voiced = voiceTrack != 0xFFFF && hasVoice(voiceTrack);
 	const bool showText = !voiced || _game->state.v.show_text_with_voice != 0;     // (a voiced line shows its text unless the Text switch is off)
@@ -354,6 +355,13 @@ int Display::conversationMenu(const std::vector<std::string> &options, int initi
 	};
 	for (size_t i = 0; i < options.size(); i++)
 		draw((int)i, (int)i == sel ? 16 : 15);
+	if (_trace && _trace->menu) {
+		int c = _trace->menu(options, sel);
+		if (c >= 0 && c < (int)options.size()) {
+			note("> " + options[c]);
+			return c;
+		}
+	}
 	if (!_input)
 		return sel;
 	for (;;) {
@@ -577,6 +585,7 @@ void Display::gameOverDialog() {
 }
 
 void Display::statusBox(const std::string &text) {
+	note(text);
 	// show_status_dialog: the window (84, 49)-(281, 71) with the same marble edges as the menu panel, the text in the font of the text window
 	const int x1 = 84, y1 = 49, x2 = 281, y2 = 71;
 	Surface saved = _screen;
@@ -858,6 +867,7 @@ int Display::objectAt(int x, int y, bool orRoom) {
 }
 
 int Display::printText(const std::string &text) {
+	note(text);
 	if (!_frameDrawn)
 		return 0;
 	// how much room the text of this turn needs: the window grows by lines, from its edge at 133 + 8 * lines
@@ -902,6 +912,7 @@ int Display::printText(const std::string &text) {
 }
 
 int Display::showTextBox(const std::string &text) {
+	note(text);
 	// a text box replaces what the text window showed (it grows to fit the box's text)
 	if (_frameDrawn) {
 		fillArea(_screen, 51, 129, 314, (_expanded ? _text.bottom() : kTextBottom) - 3, 23);
@@ -1117,6 +1128,7 @@ void Display::playSequence(int picNum, int count, bool reverse) {
 }
 
 int Display::cutsceneText(const std::string &text, int x, int y, int x2, int colour, int ms, int voiceTrack) {
+	note(text);
 	// conv_handle_text: the words in the cutscene font with a black outline over whatever the scene shows; afterwards what was behind them is drawn back
 	if (getenv("XANTH_TRACE"))
 		fprintf(stderr, "cutscene text (%d,%d)-%d colour %d ms %d: %s\n", x, y, x2, colour, ms, text.c_str());
@@ -1827,6 +1839,11 @@ void Display::creditsRoll(unsigned stepMs, int voiceTrack) {
 }
 
 int Display::chooseCompanion(const int *ids, int count) {
+	if (_trace && _trace->companion) {
+		int c = _trace->companion(ids, count);
+		if (c >= 0 && c < count)
+			return ids[c];
+	}
 	if (!_input)
 		return ids[0];
 	Common::Bytes d;

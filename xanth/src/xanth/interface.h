@@ -34,6 +34,11 @@ public:
 	void help();
 	/** A tutorial of the original (tutorial_start?): the game goes back to its start, the recording of the help file plays through the interface, and the game of the player comes back. */
 	void tutorial(const std::string &file);
+	/** A whole command as a turn of the game (what a completed sentence does), for tests and scripted play. */
+	void command(int verb, int dobj, int iobj) {
+		_verb = verb;
+		execute(dobj, iobj);
+	}
 	/** True once the player chose Quit. */
 	bool quitRequested() const { return _quit; }
 

@@ -74,6 +74,16 @@ public:
 	/** What the game asks of the system around it (the interface): 1 start over, 2 bring back the game kept with F5, 3 undo, 4 quit, 5 show the score, 6 keep the game (F5).
 	 *  Returns 1 if it was done, 0 if not (nothing kept, nothing to undo). */
 	void setSystemHook(const std::function<int(int)> &hook) { _systemHook = hook; }
+	/** For tests and drivers that play the game without a player (the walkthrough): what the game prints is noted in `text`, one entry per piece (a message, a text box,
+	 *  a line of a conversation or cutscene), and the menus are answered by the driver where it says so, instead of through the input. */
+	struct Trace {
+		std::vector<std::string> text;
+		/** A conversation menu: the option chosen (counted from 0), or -1 to leave it to the input. */
+		std::function<int(const std::vector<std::string> &options, int initial)> menu;
+		/** The companion selection: the index among `ids`, or -1 to leave it to the input. */
+		std::function<int(const int *ids, int count)> companion;
+	};
+	void setTrace(Trace *trace) { _trace = trace; }
 	/** The Status/Score box: a piece of marble over what is on the screen (the open menu) with the text in it, until a click or a key. */
 	void statusBox(const std::string &text);
 	/** DialogBtn_show: a titled column of buttons on the marble, centred (the Help menu): returns the number (1..n) of the button clicked, n for Escape. A label that starts with `~` is
@@ -264,6 +274,11 @@ private:
 	Game *_game;
 	MainScreen _ms;
 	std::function<int(int)> _systemHook;
+	Trace *_trace = nullptr;
+	void note(const std::string &text) {
+		if (_trace && (_trace->text.empty() || _trace->text.back() != text))          // (a text box shows its words through the text window as well)
+			_trace->text.push_back(text);
+	}
 	int system(int what) { return _systemHook ? _systemHook(what) : 0; }
 	/** game_over_dialog (the loop of sub_1EDBC): "Start over / Restore / Undo / Quit" until one of them has been done. */
 	void gameOverDialog();

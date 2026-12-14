@@ -3822,16 +3822,20 @@ int objh_379(Game &g, Word arg0) {
 			} else {
 				g.object_set_attr(rt.dobj, 0xA);
 			}
-			v6 = 0;
-			do {
-				if ((g.object_has_attr(mem16(DS, v6 + 0x394C), 0xA) ? 1 : 0) == (mem16(DS, v6 + 0x3988))) {
-					v6 += 2;
-					continue;
-				} else {
+			for (v6 = 0; v6 < 0xA; v6 += 2)                 // (the decompiler lost what happens when all of the switches are where they have to be)
+				if ((g.object_has_attr(mem16(DS, v6 + 0x394C), 0xA) ? 1 : 0) != (mem16(DS, v6 + 0x3988)))
 					break;
-				}
-			} while ((int16)v6 < 0xA);
-			g.Font_WriteMessage(MSG(71, 54));
+			if (v6 < 0xA) {
+				g.Font_WriteMessage(MSG(71, 54));
+				return 1;
+			}
+			g.Font_WriteMessage(MSG(71, 52));
+			g.add_score(0xF, 1, 1);
+			g.popup_window_event();
+			g.wait_ticks_or_click(0xFA0);
+			g.realsound_play(ES(77));
+			g.show_text_box(MSG(71, 53));
+			go_to_room(g, 0x1A8);
 			return 1;
 		}
 		if ((rt.selectedCommand & 0xFF) <= 0x17) {

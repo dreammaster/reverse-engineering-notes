@@ -1,0 +1,714 @@
+# A complete game of Companions of Xanth played through the real Display and Interface (see tools/walk.cpp for the script language), from the bedroom to the telephone call that ends it.
+# Nothing here is a copy of anybody's walkthrough: it is the list of commands one game took (found by playing and by following the guides), written as the verbs and things the game knows.
+# The random numbers of the game follow the number of the command, so a line added or taken out in the middle can change what happens later.
+
+# the house: the envelope, the diskette and the telephone
+take envelope
+open envelope
+look at letter
+take post-it
+go 8
+push foyer switch
+go 7
+take teabag
+open icebox
+take mustard
+waitfor telephone rings 30
+pick 2 0 1 1 2
+answer telephone
+go 3
+waitfor doorbell 40
+open front door
+close front door
+open front door
+take package
+close front door
+open package
+open game box
+take diskette
+take 3d glasses
+go 4
+flip power switch
+open #49
+put diskette in #49
+close #49
+look at computer screen
+pick 5 2
+talk to grundy
+wear 3d glasses
+wait
+wait
+wait
+go 1
+go 2
+go 3
+go 4
+take rock
+take lamp cover
+take lamp cover
+talk to headman
+take #136
+unlock gate with key
+open gate
+go 1
+take sailcloth
+pick 1 1
+talk to nada
+go 5
+go 8
+go 7
+pry log with anchor
+go 3
+go 4
+pick 2
+talk to headman
+waitfor board 10
+go 3
+put #115 on boulder
+put rock on #115
+pick 1
+talk to nada
+go 2
+take pail
+go 2
+go 2
+pick explore
+want fairy nuff|solution
+talk to eye
+open eye screen
+open door
+go 1
+take tee
+go 1
+take #177
+go 2
+pick 1 3 3 explore
+want recipe|ingredient|solution
+talk to #13
+read recipe
+go 6
+go 5
+go 5
+take #167
+put #167 in pail
+take #167
+put #167 in pail
+look at pail
+go 6
+go 6
+go 6
+go 7
+go 8
+pick explore
+want bush|cough
+talk to nada
+waituntil has cough drop 60
+put cough drop in pail
+pick explore
+want cough
+talk to nada
+waituntil has cough drop 60
+put cough drop in pail
+go 7
+put pail in brook
+put pail in brook
+put pail in brook
+take buttercups
+empty buttercup
+put butter in pail
+catch fireflies with buttercup
+put firefly in pail
+look at pail
+put egg in pail
+put sailcloth in pail
+look at pail
+go 3
+go 4
+go 3
+go 2
+go 2
+go 2
+go 1
+go 1
+go 2
+pick explore
+want solution
+talk to #13
+go 6
+go 5
+go 5
+go 6
+go 6
+go 7
+go 1
+climb gangway
+put #137 on #150
+go 3
+put #136 on #149
+wait
+wait
+go 7
+go 5
+go 6
+go 5
+go 3
+go 2
+go 2
+go 2
+go 1
+go 1
+go 2
+pick explore
+want shortcut|regions
+talk to #13
+go 8
+repeat 40 until here door
+go 1
+if text shimmers
+talk to nada
+end
+open door
+go 1
+go 4
+repeat 30 until text will now open
+talk to metria
+end
+go 8
+go 1
+open #202
+go 1
+repeat 10
+wait
+end
+pick 0 0 ~sit this one out
+talk to nada
+repeat 12 until text homing device
+wait
+end
+go 8
+go 1
+go 1
+go 1
+go 1
+go 1
+go 7
+go 5
+go 7
+go 1
+go 1
+go 1
+go 7
+go 1
+go 1
+look at mirror
+go 5
+go 5
+go 3
+go 5
+go 7
+look at plaque
+touch plaque
+flatten brown paper
+put brown paper on plaque
+go 3
+go 5
+go 5
+go 5
+go 7
+go 1
+go 1
+look at switch
+flip switch
+repeat 14
+flip switch
+end
+flip switch
+flip #220
+flip #221
+flip #222
+flip #223
+flip #224
+flip #225
+flip #226
+flip #227
+flip #228
+flip #229
+flip #230
+flip #231
+flip #232
+flip #233
+flip #234
+flip #235
+push button
+go 5
+
+go 5
+
+go 3
+
+go 5
+
+go 3
+
+go 1
+
+go 3
+
+go 3
+
+go 5
+
+go 3
+
+go 1
+
+go 3
+
+go 5
+
+go 3
+
+go 1
+
+go 3
+
+go 1
+
+go 7
+
+go 1
+
+go 3
+
+go 1
+
+go 7
+
+go 1
+
+go 3
+
+go 1
+take pestle
+go 5
+
+go 7
+
+go 5
+
+go 3
+
+go 5
+
+go 7
+
+go 5
+
+go 3
+
+go 5
+
+go 7
+
+go 5
+
+go 7
+
+go 1
+
+go 7
+
+go 5
+
+go 7
+
+go 1
+
+go 7
+
+go 1
+
+go 1
+
+go 7
+
+go 5
+
+go 7
+
+go 1
+
+go 1
+
+go 1
+
+go 7
+
+go 7
+
+go 1
+look at circular pad
+get on circular pad
+go 3
+
+go 5
+
+go 3
+
+go 1
+take door ajar
+take jar
+go 5
+
+go 7
+
+go 1
+
+go 7
+
+go 5
+
+go 5
+
+go 3
+
+go 3
+
+go 3
+
+go 1
+
+go 1
+
+go 3
+
+go 5
+take mortar
+go 1
+
+go 7
+
+go 5
+
+go 5
+
+go 7
+
+go 7
+
+go 7
+get on circular pad
+go 5
+
+go 3
+
+go 3
+
+go 5
+
+go 5
+
+go 5
+
+go 5
+
+go 7
+
+go 1
+
+go 1
+look at secret door
+pick 1 4 3
+enter secret door
+talk to manacles
+open jar
+take agony moss
+put agony moss in jar
+climb staircase
+go 5
+
+go 5
+
+go 3
+
+go 1
+
+go 1
+
+go 1
+
+go 1
+
+go 7
+
+go 7
+
+go 1
+get on circular pad
+go 3
+
+go 5
+
+go 3
+
+go 1
+put agony moss on ironwood tree
+go 1
+go to tunnel end
+go 4
+pick explore
+want uncomfortable|bun|hair
+talk to nada
+open mustard
+squirt mustard on bun
+go 2
+take charred wood
+go 6
+go 8
+go 7
+go 5
+go 5
+
+go 7
+
+go 1
+
+go 7
+
+go 5
+
+go 5
+get on circular pad
+go 5
+
+go 3
+
+go 3
+
+go 5
+
+go 7
+look at brown paper
+rub brown paper with charred wood
+take brown paper
+look at brown paper
+go 3
+
+go 1
+
+go 7
+
+go 7
+
+go 1
+get on circular pad
+go 3
+
+go 5
+
+go 3
+
+go 1
+go 1
+go to tunnel end
+go 4
+waituntil has firewater 8
+put buttercup in mortar
+put firewater in mortar
+use pestle with mortar
+put mortar in opening
+repeat 12 until text light golden brown
+wait
+end
+take mortar
+go 2
+throw firecracker at wall of fire
+repeat 8 until text explod
+wait
+end
+go 1
+tie rope to anchor
+throw grappling hook at opening
+go 9
+go 1
+go 1
+close hydrant
+take hose
+go 5
+go 10
+go 7
+put hose in #296
+press #304
+turn on #297
+enter #294
+go 3
+keys esc
+take #290
+play #290
+play #290
+play #290
+keys enter
+go 9
+go 1
+go 2
+pick 0 0 0 0 0 1 1
+go 3
+open #326
+put #329 in #324
+close #326
+open #326
+put #330 in #324
+close #326
+open #326
+put #331 in #324
+close #326
+open #326
+put #332 in #324
+close #326
+open #326
+take #333
+put #333 in #324
+close #326
+open #326
+take #329
+put #329 in #324
+close #326
+open #326
+take #330
+put #330 in #324
+close #326
+open #326
+take #331
+put #331 in #324
+close #326
+open #326
+take #332
+put #332 in #324
+close #326
+open #326
+put #173 in #324
+close #326
+open #326
+put virus in #324
+close #326
+
+go 2
+open door
+enter door
+take wind sock
+talk to #18
+
+go 7
+go 2
+go 4
+go 6
+go 2
+put wind sock on vent
+talk to #9
+go 8
+go 2
+take windbag
+go 6
+attach cart wheel to cart
+push cart
+take sail
+go 2
+climb #359
+go 1
+put sail on sailboat
+open windbag
+pick 0 0 ~Error ;0 0 ~Airedale ;0 0 ~Window ;0 0 ~conditioning ;0 0 ~Errand ;0 0 ~Windbag ;0 0 ~Airplane ;0 0 ~Airbag ;0 0 ~Windmill ;0 0 ~Breeze
+untie line
+go 2
+go 9
+go 9
+go 9
+go 9
+take #375
+go 10
+go 10
+go 10
+go 10
+go 6
+go 7
+go 8
+go 5
+go 5
+go 6
+enter door
+give sign to #18
+give potion to #8
+go 7
+go 4
+go 4
+go 2
+go 2
+go 2
+pick 0 ~not such a big
+talk to #387
+pick 0 ~make it rain
+talk to #387
+pick 0 ~so tiny
+talk to #387
+pick 0 2
+talk to #387
+pick 0 2
+talk to #387
+press loose brick
+flip switch
+go 1
+draw drawbridge on moat
+draw drawbridge on moat
+draw drawbridge on moat
+go 1
+go 5
+go 8
+look at cricket
+fill jar with cricket
+go 1
+go 2
+go 3
+go 8
+use crowbar with grate
+go 10
+look at panel
+flip #415
+flip #416
+flip #417
+flip #418
+flip #419
+flip #417
+flip #419
+look at hypnogourd
+go 2
+go 8
+unlock lock with lok pic
+open cellar doors
+enter cellar
+take skeleton key
+take twine
+unlock cellar door with skeleton key
+open cellar door
+go 1
+tie twine to lever
+go 1
+look at white sign
+look at red button
+press red button
+take pills
+look at #483
+put pills on window pane
+look at window
+take #439
+go 1
+put cane on hook
+go 1
+throw sword at prize
+repeat 20 until text telephone
+wait
+end
+go 8
+go 7
+answer telephone
+expect quit
+expect score 955

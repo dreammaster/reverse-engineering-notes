@@ -204,6 +204,27 @@ int main(int argc, char **argv) {
 				t[i] = (char)tolower((unsigned char)t[i]);
 			return t;
 		};
+		// runs one command, writes it to the command file and prints it; returns the text the game printed
+		auto exec = [&](const std::string &line, int verb, int dobj, int iobj) {
+			if (cmdOut) {
+				fprintf(cmdOut, "%d %d %d", verb, dobj, iobj);
+				fputc(10, cmdOut);
+				fflush(cmdOut);
+			}
+			g.setSeed(12345u + (unsigned)step * 7919u);
+			bool conversation = false;
+			std::string r = runCommand(g, ui, step, verb, dobj, iobj, &conversation);
+			size_t at = 0;
+			for (int t = 0; t < 5 && at != std::string::npos; t++)
+				at = r.find(9, t ? at + 1 : 0);
+			std::string text = at == std::string::npos ? "" : r.substr(at + 1);
+			for (size_t k = 0; k < text.size(); k++)
+				if (text[k] == 31)
+					text[k] = ' ';
+			printf("%d [room %u] %s -> %s%s%s\n", step, (unsigned)g.state.v.current_room, line.c_str(), text.c_str(), conversation ? " (CONVERSATION)" : "", "");
+			step++;
+			return text;
+		};
 		while (fgets(buf, sizeof(buf), script)) {
 			std::string line = buf;
 			while (!line.empty() && (line[line.size() - 1] == 10 || line[line.size() - 1] == 13 || line[line.size() - 1] == 32))
@@ -213,6 +234,21 @@ int main(int argc, char **argv) {
 			std::string l = lower(line);
 			int verb = 0, dobj = 0, iobj = 0;
 			std::string rest;
+			if (l.compare(0, 8, "waitfor ") == 0) {         // "waitfor doorbell 30": waits until the game has printed the text (at most 30 turns, 40 without a number)
+				std::string what = l.substr(8);
+				int most = 40;
+				size_t sp = what.rfind(' ');
+				if (sp != std::string::npos && atoi(what.c_str() + sp + 1) > 0) {
+					most = atoi(what.c_str() + sp + 1);
+					what.erase(sp);
+				}
+				bool seen = false;
+				for (int n = 0; n < most && !seen; n++)
+					seen = lower(exec("wait (for " + what + ")", 80, 0, 0)).find(what) != std::string::npos;
+				if (!seen)
+					printf("   !! \"%s\" never came in %d turns\n", what.c_str(), most);
+				continue;
+			}
 			if (l.compare(0, 3, "go ") == 0) {
 				verb = 0x51;
 				dobj = atoi(l.c_str() + 3);
@@ -259,11 +295,18 @@ int main(int argc, char **argv) {
 				rest = best < l.size() ? l.substr(best + 1) : "";
 				std::string second;
 				if (bi->objects == 2 && bi->preposition) {
-					std::string prep = std::string(" ") + lower(bi->preposition) + " ";
-					size_t at = rest.find(prep);
-					if (at != std::string::npos) {
-						second = rest.substr(at + prep.size());
-						rest = rest.substr(0, at);
+					// the verb's own preposition first, then any of the usual ones ("put X in Y" for "Put on", "fill X from Y" ...)
+					std::vector<std::string> preps(1, std::string(" ") + lower(bi->preposition) + " ");
+					static const char *kAlt[] = {" in ", " into ", " on ", " onto ", " to ", " with ", " at ", " from ", " under ", " over ", " through "};
+					for (size_t k = 0; k < sizeof(kAlt) / sizeof(kAlt[0]); k++)
+						preps.push_back(kAlt[k]);
+					for (size_t k = 0; k < preps.size(); k++) {
+						size_t at = rest.find(preps[k]);
+						if (at != std::string::npos) {
+							second = rest.substr(at + preps[k].size());
+							rest = rest.substr(0, at);
+							break;
+						}
 					}
 				}
 				std::vector<int> things;
@@ -295,23 +338,7 @@ int main(int argc, char **argv) {
 				if (bi->objects == 0)
 					dobj = 0;
 			}
-			if (cmdOut) {
-				fprintf(cmdOut, "%d %d %d", verb, dobj, iobj);
-				fputc(10, cmdOut);
-				fflush(cmdOut);
-			}
-			g.setSeed(12345u + (unsigned)step * 7919u);
-			bool conversation = false;
-			std::string r = runCommand(g, ui, step, verb, dobj, iobj, &conversation);
-			size_t at = 0;
-			for (int t = 0; t < 5 && at != std::string::npos; t++)
-				at = r.find(9, t ? at + 1 : 0);
-			std::string text = at == std::string::npos ? "" : r.substr(at + 1);
-			for (size_t k = 0; k < text.size(); k++)
-				if (text[k] == 31)
-					text[k] = ' ';
-			printf("%d [room %u] %s -> %s%s%s\n", step, (unsigned)g.state.v.current_room, line.c_str(), text.c_str(), conversation ? " (CONVERSATION)" : "", "");
-			step++;
+			exec(line, verb, dobj, iobj);
 		}
 		fclose(script);
 		if (getenv("PLAYLOG_AFTER")) {

@@ -932,7 +932,7 @@ int event_fn_33(Game &g) {
 				g.Font_WriteMessage(MSG(44, 18));
 			}
 			t1 = mem16(rt.word_8AAEA, v4 - 4);
-			g.Font_WriteMessage(ES(74), g.print_obj(0x12, mem16(v8_hi, v8)), mem16(rt.word_8AAEA, v4 - 6), t1);
+			g.Font_WriteMessage(ES(74), g.print_obj(0x12, mem16(v8_hi, v8)), g.exeText(rt.word_8AAEA, v4 - 6));      // (the far pointer to what the creature does as it leaves: the decompiler made an offset and a segment of it)
 			g.wait_ticks_or_click(0xBB8);
 			g.object_move(mem16(v8_hi, v8), 0, 0);
 		}

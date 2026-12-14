@@ -86,6 +86,38 @@ PATCHES["objh_085"] = PATCHES["objh_085"] + [(
 """,
         """						g.show_compendium(0x58, 0x5A00);            // (the decompiler made a loop of the last scene of the story)
 """)]
+PATCHES["event_fn_33"] = [(
+    "g.Font_WriteMessage(ES(74), g.print_obj(0x12, mem16(v8_hi, v8)), mem16(rt.word_8AAEA, v4 - 6), t1);",
+    "g.Font_WriteMessage(ES(74), g.print_obj(0x12, mem16(v8_hi, v8)), g.exeText(rt.word_8AAEA, v4 - 6));      // (the far pointer to what the creature does as it leaves: the decompiler made an offset and a segment of it)")]
+PATCHES["objh_379"] = [(
+"""			v6 = 0;
+			do {
+				if ((g.object_has_attr(mem16(DS, v6 + 0x394C), 0xA) ? 1 : 0) == (mem16(DS, v6 + 0x3988))) {
+					v6 += 2;
+					continue;
+				} else {
+					break;
+				}
+			} while ((int16)v6 < 0xA);
+			g.Font_WriteMessage(MSG(71, 54));
+			return 1;
+""",
+"""			for (v6 = 0; v6 < 0xA; v6 += 2)                 // (the decompiler lost what happens when all of the switches are where they have to be)
+				if ((g.object_has_attr(mem16(DS, v6 + 0x394C), 0xA) ? 1 : 0) != (mem16(DS, v6 + 0x3988)))
+					break;
+			if (v6 < 0xA) {
+				g.Font_WriteMessage(MSG(71, 54));
+				return 1;
+			}
+			g.Font_WriteMessage(MSG(71, 52));
+			g.add_score(0xF, 1, 1);
+			g.popup_window_event();
+			g.wait_ticks_or_click(0xFA0);
+			g.realsound_play(ES(77));
+			g.show_text_box(MSG(71, 53));
+			go_to_room(g, 0x1A8);
+			return 1;
+""")]
 PATCHES["objh_380"] = [(
     "mem8(SEG(seg193), 0x1396) = (mem8(SEG(seg193), 0x1396)) - 0x20;",
     "rt.word_81A66[0] -= 0x20;            // (capital letter at the start of the number word)")]
@@ -524,13 +556,13 @@ def main():
     bufs = set(re.findall(r"(?:strcpy|strcat|_sprintf)\((?:\(char \*\))?(?:\(intptr_t\))?&?rt\.(\w+)", alltext))
     for n, sz in sorted(names.rt.items()):
         if n in bufs and n not in ctx.arrays:
-            decls.append("char %s[256];" % n)
+            decls.append("char %s[1024];" % n)      # (the original's buffer has the room up to its next variable; a long conversation text is built here)
             continue
         base = n[:-3] if n.endswith("_hi") and n[:-3] in ctx.arrays else n
         if base in ctx.arrays:
             es, cnt = ctx.arrays[base]
             if base == n:
-                decls.append("char %s[%d];" % (n, max(es * cnt, 256) if n in bufs else es * cnt))      # (a text buffer: the original's neighbours absorb what a long text overruns)
+                decls.append("char %s[%d];" % (n, max(es * cnt, 1024) if n in bufs else es * cnt))      # (a text buffer: the original's neighbours absorb what a long text overruns)
             continue
         kind = ctx.kinds.get(n)
         width = {"db": 1, "dw": 2, "dd": 4}.get(kind, sz)
