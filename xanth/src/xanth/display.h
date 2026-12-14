@@ -22,6 +22,7 @@ struct OverlayRecord;
 /** What the player does: the frontend (or a test) implements this; the game waits for events through it where the original waits for the mouse or keyboard. */
 struct InputEvent {
 	enum Type { Move, Click, Key, Quit, Timeout } type;
+	/** `key`: the key of a Key event; for a Click the buttons held (1 left, 2 right, 3 both; 0 is taken as the left one, which is all a frontend without a right button sends). */
 	int x, y, key;
 	InputEvent() : type(Quit), x(0), y(0), key(0) {}
 };
@@ -144,6 +145,9 @@ public:
 	unsigned now() const { return _now; }
 
 private:
+	friend class PentominoPuzzle;
+	/** sub_312F7 (xanth/puzzle_pentomino.cpp): the pentominoes puzzle; returns 1 if it was solved. */
+	int pentominoPuzzle();
 	// ---- the map (xanth/mapview.cpp)
 	/** sub_42F8E: the marble background and the map of the rooms around the current one, centred at (183, 65), in the picture window. */
 	void drawMap();

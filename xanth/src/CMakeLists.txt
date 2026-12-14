@@ -39,6 +39,7 @@ add_library(xanth_engine STATIC
 	xanth/mainscreen.cpp
 	xanth/display.cpp
 	xanth/mapview.cpp
+	xanth/puzzle_pentomino.cpp
 	xanth/verbs.cpp
 	xanth/interface.cpp
 	xanth/logic_support.cpp
@@ -96,6 +97,9 @@ add_test(NAME map COMMAND test_map)
 add_executable(test_system tests/test_system.cpp)
 target_link_libraries(test_system xanth_engine)
 add_test(NAME system COMMAND test_system)
+add_executable(test_pentomino tests/test_pentomino.cpp)
+target_link_libraries(test_pentomino xanth_engine)
+add_test(NAME pentomino COMMAND test_pentomino)
 
 add_executable(test_conversation tests/test_conversation.cpp)
 target_link_libraries(test_conversation xanth_engine)

@@ -126,8 +126,10 @@ struct App : Xanth::InputSource {
 		DWORD deadline = ms == 0xFFFFFFFFu ? 0 : GetTickCount() + ms;
 		repaint();
 		while (!quit && GetMessage(&m, NULL, 0, 0)) {
-			if (m.message == WM_MOUSEMOVE || m.message == WM_LBUTTONDOWN) {
-				e.type = m.message == WM_LBUTTONDOWN ? Xanth::InputEvent::Click : Xanth::InputEvent::Move;
+			if (m.message == WM_MOUSEMOVE || m.message == WM_LBUTTONDOWN || m.message == WM_RBUTTONDOWN) {
+				const bool down = m.message != WM_MOUSEMOVE;
+				e.type = down ? Xanth::InputEvent::Click : Xanth::InputEvent::Move;
+				e.key = down ? (int)(m.wParam & (MK_LBUTTON | MK_RBUTTON)) : 0;      // (the buttons held: 1 left, 2 right, 3 both)
 				e.x = (short)LOWORD(m.lParam) / kScale;
 				e.y = (short)HIWORD(m.lParam) / kScale;
 				display->setMouse(e.x, e.y);
