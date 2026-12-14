@@ -59,6 +59,32 @@ struct Script : Xanth::InputSource {
 	}
 };
 
+/** Time passes while a dialog waits (as a frontend's clock does); what the screen shows is compared with the screen when the dialog first waited. */
+struct Passing : Xanth::InputSource {
+	Xanth::Display *display = nullptr;
+	Legend::Surface first;
+	bool changed = false, seen = false;
+	int rounds = 0;
+	virtual Xanth::InputEvent wait() {
+		Xanth::InputEvent e;
+		if (!seen) {
+			first = display->screen();
+			seen = true;
+		} else if (memcmp(first.pixels(), display->screen().pixels(), 320 * 200))
+			changed = true;
+		if (++rounds > 12) {
+			e.type = Xanth::InputEvent::Key;
+			e.key = 27;
+			return e;
+		}
+		display->advance(700);                           // (the rain of the first room moves every few hundred milliseconds)
+		e.type = Xanth::InputEvent::Move;
+		e.x = 5;
+		e.y = 5;
+		return e;
+	}
+};
+
 int main() {
 	const char *dir = getenv("XANTH_DATA");
 	Common::GameFiles gf;
@@ -108,6 +134,34 @@ int main() {
 			fail("Escape does not end the page");
 		if (display.now() != t0)
 			fail("the page did not end at once");
+	}
+
+	// the room behind a dialog stands still (the rain of the first room is not drawn over the menu)
+	{
+		Passing p;
+		p.display = &display;
+		display.setInput(&p);
+		std::vector<std::string> labels(2, "Ok");
+		display.buttonDialog("Quit?", labels);
+		if (!p.seen || p.rounds < 12)
+			fail("the dialog test did not run");
+		if (p.changed)
+			fail("the room is animated behind a dialog");
+		Legend::Surface open = display.screen();
+		p = Passing();
+		p.display = &display;
+		const std::vector<std::string> menu(3, "Item");
+		display.popupMenu(menu);
+		if (p.changed)
+			fail("the room is animated behind the menu");
+		bool moved = false;                              // (a loop of frames can come round to the same picture: look at every step)
+		for (int i = 0; i < 20 && !moved; i++) {
+			display.advance(130);
+			moved = memcmp(open.pixels(), display.screen().pixels(), 320 * 200) != 0;
+		}
+		if (!moved)
+			fail("the room is not animated again once the dialog has gone");
+		display.setInput(&input);
 	}
 
 	// the button dialog: Escape = the last button, a click on a button = its number

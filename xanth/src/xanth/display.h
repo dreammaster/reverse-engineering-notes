@@ -228,6 +228,13 @@ private:
 	Legend::Surface _flScene;            // the flames without the text
 	byte _flSaved[768], _flPal[768], _flShown[768];   // the palette of the scene, the faded one the last pass computed (game_palette), and the one on the screen (the one the pass before computed)
 	bool _flActive;
+	int _dialogs = 0;                      // dialogs open over the room (menus, boxes, help pages): its animations stand still while one is
+	/** Held while a dialog is on the screen: the room behind it is not animated (the original stops the rain too; and a frame drawn on the dialog would be taken away again with it). */
+	struct DialogScope {
+		Display &d;
+		explicit DialogScope(Display &display) : d(display) { d._dialogs++; }
+		~DialogScope() { d._dialogs--; }
+	};
 	int _flFadeIn, _flFadeOut;           // unk_8AD40 (0..0x3F) and unk_8BCE6 (-1 = no fade out): the palette is the saved one times level / 0x3F
 	unsigned _flNext;                    // the director works once per 100 ms
 	InputEvent _flEvent;                 // a click or key that came while the scene waited and nobody has taken yet (Quit or Timeout: none)
