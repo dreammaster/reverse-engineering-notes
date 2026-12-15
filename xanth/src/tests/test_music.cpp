@@ -86,7 +86,7 @@ int main() {
 	static const struct {
 		int entry;
 		double seconds;
-	} kTunes[] = {{0x20A, 19.54}, {0x302, 131.6}, {0x30B, 109.7}, {0x10A, 88.7}};
+	} kTunes[] = {{0x20A, 19.54}, {0x302, 131.6}, {0x20B, 91.1}, {0x10A, 88.7}};
 	for (size_t t = 0; t < sizeof(kTunes) / sizeof(kTunes[0]); t++) {
 		char name[32];
 		snprintf(name, sizeof(name), "XANTH_%02d.MUS", kTunes[t].entry >> 8);

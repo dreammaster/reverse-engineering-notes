@@ -1279,7 +1279,9 @@ void Display::flameDrawFrame(const PicImage &f) {
 }
 
 void Display::flameBegin(bool intro) {
-	playMusic(_game->state.v.flag_8532E_sword ? 0x302 : 0x30B, true);     // (sub_3F210 starts with the music: the sword changes the tune)
+	// (sub_3F210 starts with the music: the sword changes the tune. The original computes it as `cmp sword, 1; sbb cx, cx; and cl, 9; add cx, 302h`: the AND is on the low byte only,
+	// so without the sword cx is 0xFF09 + 0x302 = 0x20B, the tune 0xB of the second file and not of the third)
+	playMusic(_game->state.v.flag_8532E_sword ? 0x302 : 0x20B, true);
 	Common::Bytes d;
 	_flPics = PicFile();
 	if (!_files.load("XANTH_99.PIC", d) || !_flPics.load(d)) {
