@@ -194,6 +194,27 @@ int main() {
 			fail("the room is animated over the letter shown until a click");
 	}
 
+	// a sequence played by a handler (the lightning at the window of the first room) is drawn relative to the corner of the picture window, not of the screen
+	{
+		display.beginCommand();
+		Legend::Surface before = display.screen();
+		game.sub_29F77(0x21E, 1, 0);            // (the first frame of the lightning: a picture 44 x 42 at 14,4 of the window)
+		int minX = 999, minY = 999, maxX = -1, maxY = -1;
+		for (int y = 0; y < 200; y++)
+			for (int x = 0; x < 320; x++)
+				if (before.get(x, y) != display.screen().get(x, y)) {
+					minX = x < minX ? x : minX;
+					minY = y < minY ? y : minY;
+					maxX = x > maxX ? x : maxX;
+					maxY = y > maxY ? y : maxY;
+				}
+		if (maxX < 0)
+			fail("the lightning frame draws nothing");
+		else if (minX < 51 + 14 || minY < 4 + 4 || maxX >= 51 + 14 + 44 || maxY >= 4 + 4 + 42)
+			fail("the lightning is not drawn relative to the picture window");
+		game.sub_29F77(0x21E, 1, 0);            // (the delta is exclusive-ored: twice takes it away again)
+	}
+
 	// the F7 key switches the animations of the room off and on again
 	{
 		bool moved = false;

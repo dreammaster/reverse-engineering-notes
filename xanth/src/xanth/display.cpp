@@ -1153,13 +1153,16 @@ void Display::playSequence(int picNum, int count, bool reverse) {
 	for (int i = 0; i < count; i++)
 		if (!MainScreen::loadPicture(_files, picNum + i, frames[i]))
 			return;
+	// Image_Draw adds the image offset of the moment: the corner of the picture window while the game is on the screen (the main loop sets it with Windows_SetImageOffsetPos(1)), nothing
+	// over a full-screen picture (the companion selection, the Kim scenes)
+	const int ox = _frameDrawn ? 51 : 0, oy = _frameDrawn ? 4 : 0;
 	for (int k = 0; k < count; k++) {
 		int i = reverse ? count - 1 - k : k;
 		const PicImage &f = frames[i];
 		unsigned delay = 50u * f.delayBase + (unsigned)(_game->_rand() % (50 * f.delayRandom + 1));
 		if (reverse)
 			sleepMs(delay);
-		drawPicture(_screen, f.x, f.y, &f.pixels[0], f.width, f.height, (f.flags & 0x40) != 0);
+		drawPicture(_screen, ox + f.x, oy + f.y, &f.pixels[0], f.width, f.height, (f.flags & 0x40) != 0);
 		if (!reverse)
 			sleepMs(delay);
 	}
