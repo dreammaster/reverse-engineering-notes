@@ -23,7 +23,7 @@ const int kWidth = 320, kHeight = 200;
 
 class App : public Xanth::InputSource {
 public:
-	App() : _window(NULL), _renderer(NULL), _texture(NULL), _audio(0), _display(NULL), _ui(NULL), _lastTick(0), _release(false), _quit(false), _shots(0), _shotAt(envMs("XANTH_SDL_SHOT_AT")), _quitAt(envMs("XANTH_SDL_QUIT_AT")), _rgb(kWidth * kHeight * 3) {}
+	App() : _window(NULL), _renderer(NULL), _texture(NULL), _audio(0), _display(NULL), _ui(NULL), _lastTick(0), _release(false), _quit(false), _text(false), _shots(0), _shotAt(envMs("XANTH_SDL_SHOT_AT")), _quitAt(envMs("XANTH_SDL_QUIT_AT")), _rgb(kWidth * kHeight * 3) {}
 	~App() { shutdown(); }
 
 	bool open(int scale, Xanth::Display *display, Xanth::Interface *ui) {
@@ -114,6 +114,12 @@ public:
 		_release = on;
 		return true;
 	}
+	virtual bool setTextEvents(bool on) {
+		_text = on;
+		if (on)
+			SDL_StartTextInput();
+		return true;
+	}
 	virtual Xanth::InputEvent wait() { return wait(0xFFFFFFFFu); }
 	virtual Xanth::InputEvent wait(unsigned ms) {
 		const Uint32 deadline = ms == 0xFFFFFFFFu ? 0 : SDL_GetTicks() + ms;
@@ -168,8 +174,16 @@ private:
 		case SDLK_TAB: return (k.keysym.mod & KMOD_SHIFT) ? 0x10F : 0x09;
 		case SDLK_BACKSPACE: return 0x08;
 		case SDLK_SPACE: return 0x20;
+		case SDLK_HOME: return 0x147;
+		case SDLK_PAGEUP: return 0x149;
+		case SDLK_END: return 0x14F;
+		case SDLK_PAGEDOWN: return 0x151;
 		default: break;
 		}
+		if (k.keysym.sym == SDLK_c && (k.keysym.mod & KMOD_CTRL))
+			return 0x03;
+		if (k.keysym.sym == SDLK_d && (k.keysym.mod & KMOD_ALT))
+			return 0x120;                                // (Alt+D: the Delete button of the file dialog)
 		if (k.keysym.sym >= SDLK_F1 && k.keysym.sym <= SDLK_F10)
 			return 0x13B + (int)(k.keysym.sym - SDLK_F1);
 		if (k.keysym.sym >= 0x20 && k.keysym.sym < 0x7F)
@@ -229,10 +243,16 @@ private:
 			e.type = Xanth::InputEvent::Release;
 			gamePoint(ev.button.x, ev.button.y, e.x, e.y);
 			return true;
+		case SDL_TEXTINPUT:
+			if (!_text || (unsigned char)ev.text.text[0] < 0x20 || (unsigned char)ev.text.text[0] >= 0x7F)
+				return false;
+			e.type = Xanth::InputEvent::Key;
+			e.key = (unsigned char)ev.text.text[0];
+			return true;
 		case SDL_KEYDOWN: {
 			const int k = keyCode(ev.key);
-			if (!k)
-				return false;
+			if (!k || (_text && k >= 0x20 && k < 0x7F && !(ev.key.keysym.mod & KMOD_ALT)))
+				return false;                            // (typing a line: the characters come as text)
 			e.type = Xanth::InputEvent::Key;
 			e.key = k;
 			return true;
@@ -341,7 +361,7 @@ private:
 	Xanth::Display *_display;
 	Xanth::Interface *_ui;
 	Uint32 _lastTick;
-	bool _release, _quit;
+	bool _release, _quit, _text;
 	int _shots;
 	Uint32 _shotAt, _quitAt;                           // (the times of the smoke test's F12 and window close, 0: not asked for)
 	std::vector<unsigned char> _rgb;

@@ -121,6 +121,13 @@ bool GameFiles::loadSaved(const std::string &name, Bytes &out) const {
 	return ok;
 }
 
+bool GameFiles::removeSaved(const std::string &name) const {
+	std::string dir = _saveFolder.empty() ? _folder : _saveFolder;
+	if (!dir.empty() && dir[dir.size() - 1] != '/' && dir[dir.size() - 1] != '\\')
+		dir += '/';
+	return remove((dir + name).c_str()) == 0;
+}
+
 bool GameFiles::save(const std::string &name, const Bytes &data) const {
 	std::string dir = _saveFolder.empty() ? _folder : _saveFolder;
 	if (!dir.empty() && dir[dir.size() - 1] != '/' && dir[dir.size() - 1] != '\\')

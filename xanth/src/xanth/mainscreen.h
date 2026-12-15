@@ -36,6 +36,8 @@ public:
 	void printMessage(Legend::Surface &s, const std::string &text) const;
 	const Legend::Font &font10() const { return _font10; }
 	const Legend::Font &font1() const { return _font1; }
+	/** Font 0 (XANTH_00.FNT): the lines of lists and entry fields. */
+	const Legend::Font &font0() const { return _font0; }
 	const Legend::Font &font13() const { return _font13; }
 
 	/** Decodes a picture by number (file << 8 | entry). */
@@ -63,7 +65,7 @@ public:
 	void drawMapButton(Legend::Surface &s, bool mapMode) const;
 
 private:
-	Legend::Font _font1, _font10, _font13;
+	Legend::Font _font0, _font1, _font10, _font13;
 	Legend::PicImage _marble, _compass, _slotPanel, _listPanel, _scrollPanel, _buttons[5], _arrows[10], _interfacePalette;
 };
 

@@ -732,7 +732,7 @@ int Display::buttonDialog(const std::string &title, const std::vector<std::strin
 	if (!n)
 		return 0;
 	const Font &font = _ms.font1();
-	const int titleW = title.empty() ? 0 : font.textWidth(title);
+	const int titleW = title.empty() ? 0 : font.textWidthOutlined(title);    // (DialogBtn_show measures the title with the outline it is drawn with)
 	int maxW = 60;
 	for (int i = 0; i < n; i++)
 		maxW = std::max(maxW, font.textWidth(labels[i]) + 8);

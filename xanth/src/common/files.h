@@ -52,6 +52,8 @@ public:
 	bool save(const std::string &name, const Bytes &data) const;
 	/** Reads a file from the save folder (it need not have existed when the folder was scanned). */
 	bool loadSaved(const std::string &name, Bytes &out) const;
+	/** Deletes a file of the save folder; false if it could not be. */
+	bool removeSaved(const std::string &name) const;
 	void setSaveFolder(const std::string &folder) { _saveFolder = folder; }
 
 private:

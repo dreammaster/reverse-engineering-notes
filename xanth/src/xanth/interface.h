@@ -65,6 +65,8 @@ private:
 	bool _canUndo;
 	void saveGame();
 	void restoreGame();
+	/** The files of saved games (XANTHnnn.SAV, the number 0 to 198) with their descriptions, the newest (highest number) first. */
+	std::vector<Display::SaveEntry> savedGames() const;
 	std::string slotName(int slot) const;
 	const Common::GameFiles *_files;
 	bool _quit;

@@ -15,7 +15,9 @@ bool MainScreen::load(const Common::GameFiles &files) {
 	Common::Bytes f1, f10;
 	if (!files.load("XANTH_01.FNT", f1) || !_font1.load(f1) || !files.load("XANTH_10.FNT", f10) || !_font10.load(f10))
 		return false;
-	Common::Bytes f13;
+	Common::Bytes f0, f13;
+	if (files.load("XANTH_00.FNT", f0))
+		_font0.load(f0);                                    // (the lines of the Save and Restore lists)
 	if (files.load("XANTH_13.FNT", f13))
 		_font13.load(f13);                                  // (the cutscenes' font)
 	if (!files.load("XANTH_00.PIC", d0) || !files.load("XANTH_01.PIC", d1) || !p0.load(d0) || !p1.load(d1))

@@ -37,6 +37,9 @@ public:
 	/** Asks the source to report the mouse button being let go (InputEvent::Release) from now on (`on`) or not any more; returns true if it can. A source that cannot leaves a Click as a press and a release in one
 	 *  (the puzzles that drag with the button held then work click by click). */
 	virtual bool setReleaseEvents(bool on) { (void)on; return false; }
+	/** Asks the source to report typed characters as they are typed (a Key event with the character's ASCII code, in the case typed, for the keys that print) from now on (`on`) or
+	 *  not any more, for a text that is entered; without it a letter key is reported as the capital. Returns true if it can. */
+	virtual bool setTextEvents(bool on) { (void)on; return false; }
 };
 
 class Display : public Ui {
@@ -89,6 +92,15 @@ public:
 	bool scrollInventory(int x, int y);
 	/** A popup menu of buttons on the marble, centred on the screen (the disk button's menu, a list of saved games): returns the index chosen, -1 for a click outside or Escape. */
 	int popupMenu(const std::vector<std::string> &labels, const std::function<void(int)> &onChoose = nullptr);
+	/** A saved game of the Save and Restore dialog: the number of its file and the description the player gave it. */
+	struct SaveEntry {
+		int number;
+		std::string name;
+	};
+	/** save_restore_dialog?: the Save Game / Restore Game panel with its entry field, the list of the saved games (`entries`, newest first), the scroll bar and the Ok, Delete and Cancel
+	 *  buttons. Returns the number of the file to write (Save: the one of the game picked by name, a new one for a new name) or to read (Restore), -1 if the player cancelled; `name` is the
+	 *  description to save under. `removeFile` deletes the file of a number (Delete, and an overwritten game moves up to the newest number). A Restore without any entries returns -1 at once. */
+	int fileDialog(bool restore, std::vector<SaveEntry> entries, std::string &name, const std::function<bool(int)> &removeFile);
 	/** What the game asks of the system around it (the interface): 1 start over, 2 bring back the game kept with F5, 3 undo, 4 quit, 5 show the score, 6 keep the game (F5).
 	 *  Returns 1 if it was done, 0 if not (nothing kept, nothing to undo). */
 	void setSystemHook(const std::function<int(int)> &hook) { _systemHook = hook; }

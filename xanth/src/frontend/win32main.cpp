@@ -133,6 +133,15 @@ struct App : Xanth::InputSource {
 		return true;
 	}
 	bool release = false;                                // (the puzzles that drag ask for the button being let go)
+	virtual bool setTextEvents(bool on) {
+		text = on;
+		return true;
+	}
+	bool text = false;                                   // (a line of text is being typed: the characters come as they are typed, not as the keys that make them)
+	static bool isEditingKey(WPARAM vk) {
+		return vk == VK_BACK || vk == VK_ESCAPE || vk == VK_RETURN || vk == VK_UP || vk == VK_DOWN || vk == VK_LEFT || vk == VK_RIGHT || vk == VK_HOME || vk == VK_END || vk == VK_PRIOR || vk == VK_NEXT ||
+			vk == VK_DELETE || vk == VK_TAB || (vk >= VK_F1 && vk <= VK_F12);
+	}
 	virtual Xanth::InputEvent wait() { return wait(0xFFFFFFFFu); }
 	virtual Xanth::InputEvent wait(unsigned ms) {
 		Xanth::InputEvent e;
@@ -157,9 +166,26 @@ struct App : Xanth::InputSource {
 				e.y = (short)HIWORD(m.lParam) / kScale;
 				return e;
 			}
+			if (text && m.message == WM_KEYDOWN && !isEditingKey(m.wParam)) {
+				TranslateMessage(&m);                    // (a letter, digit or sign: it comes back as WM_CHAR)
+				continue;
+			}
+			if (text && m.message == WM_CHAR) {
+				if ((m.wParam < 0x20 && m.wParam != 3) || m.wParam >= 0x7F)         // (Ctrl+C is the other way to take back a line)
+					continue;
+				e.type = Xanth::InputEvent::Key;
+				e.key = (int)m.wParam;
+				return e;
+			}
+			if (m.message == WM_SYSKEYDOWN && m.wParam == 'D') {      // (Alt+D: the Delete button of the file dialog)
+				e.type = Xanth::InputEvent::Key;
+				e.key = 0x120;
+				return e;
+			}
 			if (m.message == WM_KEYDOWN) {
 				e.type = Xanth::InputEvent::Key;
-				e.key = m.wParam == VK_UP ? 0x148 : m.wParam == VK_DOWN ? 0x150 : m.wParam == VK_RETURN ? 0x0D : (int)m.wParam;
+				e.key = m.wParam == VK_UP ? 0x148 : m.wParam == VK_DOWN ? 0x150 : m.wParam == VK_RETURN ? 0x0D :
+					m.wParam == VK_HOME ? 0x147 : m.wParam == VK_END ? 0x14F : m.wParam == VK_PRIOR ? 0x149 : m.wParam == VK_NEXT ? 0x151 : (int)m.wParam;
 				if (release) {                           // (the keys of the puzzles: arrows, Shift-Tab, F1 .. F5)
 					e.key = m.wParam == VK_LEFT ? 0x14B : m.wParam == VK_RIGHT ? 0x14D : m.wParam == VK_TAB && GetKeyState(VK_SHIFT) < 0 ? 0x10F : e.key;
 					if (m.wParam >= VK_F1 && m.wParam <= VK_F5)

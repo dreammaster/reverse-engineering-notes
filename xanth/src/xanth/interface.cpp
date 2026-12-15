@@ -294,7 +294,7 @@ void Interface::click(int x, int y) {
 
 std::string Interface::slotName(int slot) const {
 	char b[24];
-	snprintf(b, sizeof(b), "XANTH_%02d.SAV", slot);
+	snprintf(b, sizeof(b), "XANTH%03d.SAV", slot);
 	return b;
 }
 
@@ -617,53 +617,48 @@ void Interface::diskMenu() {
 	}
 }
 
-// Saved games: a slot is a file with a 32-byte description followed by the game state in the original's save format.
+// Saved games: a file XANTHnnn.SAV is a 32-byte description followed by the game state in the original's save format; the Save and Restore dialog lists them, the newest first.
+std::vector<Display::SaveEntry> Interface::savedGames() const {
+	std::vector<Display::SaveEntry> list;
+	if (!_files)
+		return list;
+	for (int n = 198; n >= 0; n--) {
+		Common::Bytes d;
+		if (_files->loadSaved(slotName(n), d) && d.size() >= 32) {
+			Display::SaveEntry e;
+			e.number = n;
+			e.name = std::string((const char *)&d[0], strnlen((const char *)&d[0], 32));
+			list.push_back(e);
+		}
+	}
+	return list;
+}
+
 void Interface::saveGame() {
 	if (!_files)
 		return;
-	std::vector<std::string> slots;
-	for (int i = 1; i <= 8; i++) {
-		Common::Bytes d;
-		std::string label = std::to_string(i) + ": ";
-		if (_files->loadSaved(slotName(i), d) && d.size() >= 32)
-			label += std::string((const char *)&d[0], strnlen((const char *)&d[0], 32));
-		else
-			label += "(empty)";
-		slots.push_back(label);
-	}
-	int slot = _display.popupMenu(slots) + 1;
-	if (slot <= 0)
+	std::string name;
+	const int number = _display.fileDialog(false, savedGames(), name, [&](int n) { return _files->removeSaved(slotName(n)); });
+	if (number < 0 || number > 198)
 		return;
 	Common::Bytes data(32, 0), state;
-	char title[32];
-	snprintf(title, sizeof(title), "Turn %d, room %d", (int)_game.state.v.turn_counter, (int)_game.state.v.current_room);
-	memcpy(&data[0], title, strlen(title));
+	memcpy(&data[0], name.c_str(), std::min<size_t>(name.size(), 31));
 	_game.state.save(state);
 	data.insert(data.end(), state.begin(), state.end());
-	_files->save(slotName(slot), data);
+	_files->save(slotName(number), data);
 }
 
 void Interface::restoreGame() {
 	if (!_files)
 		return;
-	std::vector<std::string> slots;
-	std::vector<int> numbers;
-	for (int i = 1; i <= 8; i++) {
-		Common::Bytes d;
-		if (_files->loadSaved(slotName(i), d) && d.size() >= 32) {
-			slots.push_back(std::to_string(i) + ": " + std::string((const char *)&d[0], strnlen((const char *)&d[0], 32)));
-			numbers.push_back(i);
-		}
-	}
-	if (slots.empty())
-		return;
-	int pick = _display.popupMenu(slots);
+	std::string name;
+	const int number = _display.fileDialog(true, savedGames(), name, [&](int n) { return _files->removeSaved(slotName(n)); });
 	if (getenv("XANTH_TRACE"))
-		fprintf(stderr, "restore: %d slots, pick %d\n", (int)slots.size(), pick);
-	if (pick < 0)
+		fprintf(stderr, "restore: file %d\n", number);
+	if (number < 0)
 		return;
 	Common::Bytes d;
-	if (!_files->loadSaved(slotName(numbers[pick]), d))
+	if (!_files->loadSaved(slotName(number), d) || d.size() < 32)
 		return;
 	Common::Bytes state(d.begin() + 32, d.end());
 	if (_game.state.load(state)) {              // as after a restore in the original: the screen is drawn again and the room told (phase 0xA)

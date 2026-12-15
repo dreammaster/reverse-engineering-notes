@@ -38,6 +38,7 @@ add_library(xanth_engine STATIC
 	xanth/game.cpp
 	xanth/mainscreen.cpp
 	xanth/display.cpp
+	xanth/filedialog.cpp
 	xanth/mapview.cpp
 	xanth/puzzle_sliding.cpp
 	xanth/puzzle_matchsticks.cpp
@@ -111,6 +112,9 @@ add_test(NAME music COMMAND test_music)
 add_executable(test_help tests/test_help.cpp)
 target_link_libraries(test_help xanth_engine)
 add_test(NAME help COMMAND test_help)
+add_executable(test_filedialog tests/test_filedialog.cpp)
+target_link_libraries(test_filedialog xanth_engine)
+add_test(NAME filedialog COMMAND test_filedialog)
 add_executable(test_map tests/test_map.cpp)
 target_link_libraries(test_map xanth_engine)
 add_test(NAME map COMMAND test_map)
