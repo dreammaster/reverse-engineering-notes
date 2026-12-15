@@ -690,7 +690,11 @@ def main():
     ov = [HDR, '#include "xanth/logic/logic.h"', "", "namespace Xanth {", ""]
     for cb in ovl_cbs:
         k = names.sig.get(cb, ("", max(argc(ctx, cb), names.min_params(cb))))[1]
-        ov.append("static int ovl_%s(Game &g) { return %s(g%s); }" % (logic_name(cb), logic_name(cb), ", 0" * k))
+        # (overlay_visible? calls the callback with the record's object)
+        if k:
+            ov.append("static int ovl_%s(Game &g, int a) { return %s(g, a%s); }" % (logic_name(cb), logic_name(cb), ", 0" * (k - 1)))
+        else:
+            ov.append("static int ovl_%s(Game &g, int a) { (void)a; return %s(g); }" % (logic_name(cb), logic_name(cb)))
     ov.append("")
     for addr in sorted(ovl_records):
         ov.append("static const OverlayRecord kOverlay%X[] = {" % addr)

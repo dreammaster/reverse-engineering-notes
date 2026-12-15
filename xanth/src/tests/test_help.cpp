@@ -280,6 +280,21 @@ int main() {
 		display.enableMusic(false);
 	}
 
+	// what lies in the icebox is drawn while it is open and taken out of the picture when it is taken (the picture's callback says "open" and the object has to be inside as well)
+	{
+		game.go_to_room(64);
+		ui.command(44, 73, 0);                           // open the icebox
+		Legend::Surface open = display.screen();
+		ui.command(68, 75, 0);                           // take the sandwich
+		bool changed = false;
+		for (int y = 60; y < 100 && !changed; y++)
+			for (int x = 170; x < 225; x++)
+				if (open.get(x, y) != display.screen().get(x, y))
+					changed = true;
+		if (!changed)
+			fail("the sandwich is still in the picture of the icebox after it is taken");
+	}
+
 	// the F7 key switches the animations of the room off and on again
 	{
 		bool moved = false;

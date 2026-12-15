@@ -1062,10 +1062,11 @@ void Display::popupWindowEvent() {
 }
 
 bool Display::overlayVisible(const OverlayRecord &r) {
-	// overlay_visible?: the callback decides if there is one; otherwise the object must be inside its parent / have its attribute
-	if (r.visible)
-		return r.visible(*_game) != 0;
-	if (r.object && !r.parent && !r.attr)
+	// overlay_visible?: a callback (called with the object) has to say yes, and then the same tests as without one go on: the object must be inside its parent / have its attribute
+	// (the icebox's callback says "open"; the sandwich it shows is taken out of the picture once it is not in the icebox any more)
+	if (r.visible && r.visible(*_game, r.object) == 0)
+		return false;
+	if (!r.visible && r.object && !r.parent && !r.attr)
 		return true;
 	if (r.parent && !_game->object_parent_is(r.object, r.parent))
 		return false;

@@ -3,143 +3,143 @@
 
 namespace Xanth {
 
-static int ovl_loc_4CAC1(Game &g) { return loc_4CAC1(g); }
-static int ovl_loc_4CAD4(Game &g) { return loc_4CAD4(g); }
-static int ovl_loc_4CB04(Game &g) { return loc_4CB04(g); }
-static int ovl_loc_4CB2D(Game &g) { return loc_4CB2D(g); }
-static int ovl_loc_4CB6B(Game &g) { return loc_4CB6B(g); }
-static int ovl_loc_4E632(Game &g) { return loc_4E632(g); }
-static int ovl_loc_4E648(Game &g) { return loc_4E648(g); }
-static int ovl_loc_4F221(Game &g) { return loc_4F221(g); }
-static int ovl_loc_5103F(Game &g) { return loc_5103F(g); }
-static int ovl_loc_51061(Game &g) { return loc_51061(g); }
-static int ovl_loc_51072(Game &g) { return loc_51072(g); }
-static int ovl_loc_544D7(Game &g) { return loc_544D7(g); }
-static int ovl_loc_544FC(Game &g) { return loc_544FC(g); }
-static int ovl_loc_54523(Game &g) { return loc_54523(g); }
-static int ovl_loc_55C80(Game &g) { return loc_55C80(g); }
-static int ovl_loc_55C8A(Game &g) { return loc_55C8A(g); }
-static int ovl_loc_56E30(Game &g) { return loc_56E30(g); }
-static int ovl_loc_56E3A(Game &g) { return loc_56E3A(g); }
-static int ovl_loc_57960(Game &g) { return loc_57960(g); }
-static int ovl_loc_59051(Game &g) { return loc_59051(g); }
-static int ovl_loc_59092(Game &g) { return loc_59092(g); }
-static int ovl_loc_590BD(Game &g) { return loc_590BD(g); }
-static int ovl_loc_590D0(Game &g) { return loc_590D0(g); }
-static int ovl_loc_590E3(Game &g) { return loc_590E3(g); }
-static int ovl_loc_5B562(Game &g) { return loc_5B562(g); }
-static int ovl_loc_5B57A(Game &g) { return loc_5B57A(g); }
-static int ovl_loc_5E2E1(Game &g) { return loc_5E2E1(g); }
-static int ovl_loc_5EC74(Game &g) { return loc_5EC74(g); }
-static int ovl_loc_5F140(Game &g) { return loc_5F140(g); }
-static int ovl_loc_5F15C(Game &g) { return loc_5F15C(g); }
-static int ovl_loc_5F1F1(Game &g) { return loc_5F1F1(g); }
-static int ovl_loc_5F231(Game &g) { return loc_5F231(g); }
-static int ovl_loc_5F256(Game &g) { return loc_5F256(g); }
-static int ovl_loc_5F2DF(Game &g) { return loc_5F2DF(g); }
-static int ovl_loc_5F36A(Game &g) { return loc_5F36A(g); }
-static int ovl_loc_5F389(Game &g) { return loc_5F389(g, 0); }
-static int ovl_loc_5F3C7(Game &g) { return loc_5F3C7(g, 0); }
-static int ovl_loc_5F405(Game &g) { return loc_5F405(g); }
-static int ovl_loc_5F421(Game &g) { return loc_5F421(g); }
-static int ovl_loc_5F43D(Game &g) { return loc_5F43D(g); }
-static int ovl_loc_5F459(Game &g) { return loc_5F459(g); }
-static int ovl_loc_5F475(Game &g) { return loc_5F475(g); }
-static int ovl_loc_5F491(Game &g) { return loc_5F491(g); }
-static int ovl_loc_5F4AD(Game &g) { return loc_5F4AD(g); }
-static int ovl_loc_5F4C9(Game &g) { return loc_5F4C9(g); }
-static int ovl_loc_5F4E5(Game &g) { return loc_5F4E5(g); }
-static int ovl_loc_5F501(Game &g) { return loc_5F501(g); }
-static int ovl_loc_62326(Game &g) { return loc_62326(g); }
-static int ovl_loc_62330(Game &g) { return loc_62330(g); }
-static int ovl_loc_632C0(Game &g) { return loc_632C0(g); }
-static int ovl_loc_632D9(Game &g) { return loc_632D9(g); }
-static int ovl_loc_632F2(Game &g) { return loc_632F2(g); }
-static int ovl_loc_64530(Game &g) { return loc_64530(g); }
-static int ovl_loc_6453A(Game &g) { return loc_6453A(g); }
-static int ovl_loc_6DDE0(Game &g) { return loc_6DDE0(g); }
-static int ovl_loc_6DDF8(Game &g) { return loc_6DDF8(g); }
-static int ovl_loc_6DE09(Game &g) { return loc_6DE09(g); }
-static int ovl_loc_6DE0F(Game &g) { return loc_6DE0F(g); }
-static int ovl_loc_6DE40(Game &g) { return loc_6DE40(g); }
-static int ovl_loc_6DE84(Game &g) { return loc_6DE84(g, 0); }
-static int ovl_loc_6F411(Game &g) { return loc_6F411(g); }
-static int ovl_loc_6F436(Game &g) { return loc_6F436(g); }
-static int ovl_loc_701A4(Game &g) { return loc_701A4(g); }
-static int ovl_loc_701BC(Game &g) { return loc_701BC(g); }
-static int ovl_loc_701CD(Game &g) { return loc_701CD(g, 0); }
-static int ovl_loc_71C50(Game &g) { return loc_71C50(g); }
-static int ovl_loc_71C68(Game &g) { return loc_71C68(g); }
-static int ovl_loc_71C8B(Game &g) { return loc_71C8B(g); }
-static int ovl_loc_72800(Game &g) { return loc_72800(g); }
-static int ovl_loc_73458(Game &g) { return loc_73458(g); }
-static int ovl_loc_73D50(Game &g) { return loc_73D50(g); }
-static int ovl_loc_73D56(Game &g) { return loc_73D56(g); }
-static int ovl_loc_73D60(Game &g) { return loc_73D60(g); }
-static int ovl_loc_75081(Game &g) { return loc_75081(g); }
-static int ovl_loc_75090(Game &g) { return loc_75090(g); }
-static int ovl_loc_7509F(Game &g) { return loc_7509F(g); }
-static int ovl_loc_75C8A(Game &g) { return loc_75C8A(g); }
-static int ovl_loc_75C99(Game &g) { return loc_75C99(g); }
-static int ovl_loc_75CA8(Game &g) { return loc_75CA8(g); }
-static int ovl_loc_75CB7(Game &g) { return loc_75CB7(g); }
-static int ovl_loc_75CC6(Game &g) { return loc_75CC6(g); }
-static int ovl_loc_76471(Game &g) { return loc_76471(g); }
-static int ovl_loc_76489(Game &g) { return loc_76489(g); }
-static int ovl_loc_764B4(Game &g) { return loc_764B4(g); }
-static int ovl_loc_764DF(Game &g) { return loc_764DF(g); }
-static int ovl_loc_764F0(Game &g) { return loc_764F0(g); }
-static int ovl_loc_76508(Game &g) { return loc_76508(g); }
-static int ovl_loc_76DCD(Game &g) { return loc_76DCD(g); }
-static int ovl_loc_76DE0(Game &g) { return loc_76DE0(g); }
-static int ovl_loc_76DF3(Game &g) { return loc_76DF3(g); }
-static int ovl_loc_78361(Game &g) { return loc_78361(g); }
-static int ovl_loc_789B3(Game &g) { return loc_789B3(g, 0); }
-static int ovl_loc_78B98(Game &g) { return loc_78B98(g, 0); }
-static int ovl_loc_7A0E9(Game &g) { return loc_7A0E9(g); }
-static int ovl_loc_7B8F0(Game &g) { return loc_7B8F0(g); }
-static int ovl_loc_7B908(Game &g) { return loc_7B908(g); }
-static int ovl_sub_312D9(Game &g) { return sub_312D9(g); }
-static int ovl_sub_312E3(Game &g) { return sub_312E3(g); }
-static int ovl_sub_312ED(Game &g) { return sub_312ED(g); }
-static int ovl_sub_31329(Game &g) { return sub_31329(g); }
-static int ovl_sub_31333(Game &g) { return sub_31333(g); }
-static int ovl_sub_3133D(Game &g) { return sub_3133D(g); }
-static int ovl_sub_4CAB0(Game &g) { return sub_4CAB0(g, 0); }
-static int ovl_sub_4CAEB(Game &g) { return sub_4CAEB(g, 0); }
-static int ovl_sub_4CB40(Game &g) { return sub_4CB40(g, 0); }
-static int ovl_sub_4E621(Game &g) { return sub_4E621(g); }
-static int ovl_sub_4F210(Game &g) { return sub_4F210(g, 0); }
-static int ovl_sub_51050(Game &g) { return sub_51050(g, 0); }
-static int ovl_sub_544B0(Game &g) { return sub_544B0(g, 0); }
-static int ovl_sub_544C8(Game &g) { return sub_544C8(g, 0); }
-static int ovl_sub_59040(Game &g) { return sub_59040(g, 0); }
-static int ovl_sub_59070(Game &g) { return sub_59070(g, 0); }
-static int ovl_sub_59081(Game &g) { return sub_59081(g, 0); }
-static int ovl_sub_5E2D0(Game &g) { return sub_5E2D0(g, 0); }
-static int ovl_sub_5EC63(Game &g) { return sub_5EC63(g, 0); }
-static int ovl_sub_5F1A7(Game &g) { return sub_5F1A7(g, 0); }
-static int ovl_sub_5F1BE(Game &g) { return sub_5F1BE(g, 0); }
-static int ovl_sub_5F212(Game &g) { return sub_5F212(g, 0); }
-static int ovl_sub_5F275(Game &g) { return sub_5F275(g, 0); }
-static int ovl_sub_5F28C(Game &g) { return sub_5F28C(g, 0); }
-static int ovl_sub_5F2A3(Game &g) { return sub_5F2A3(g, 0); }
-static int ovl_sub_5F2C8(Game &g) { return sub_5F2C8(g, 0); }
-static int ovl_sub_5F2FE(Game &g) { return sub_5F2FE(g, 0); }
-static int ovl_sub_5F32C(Game &g) { return sub_5F32C(g, 0); }
-static int ovl_sub_5F34B(Game &g) { return sub_5F34B(g, 0); }
-static int ovl_sub_62320(Game &g) { return sub_62320(g, 0); }
-static int ovl_sub_6DE71(Game &g) { return sub_6DE71(g, 0); }
-static int ovl_sub_76460(Game &g) { return sub_76460(g, 0); }
-static int ovl_sub_76DA0(Game &g) { return sub_76DA0(g, 0); }
-static int ovl_sub_76DAF(Game &g) { return sub_76DAF(g, 0); }
-static int ovl_sub_76DBE(Game &g) { return sub_76DBE(g, 0); }
-static int ovl_sub_772AF(Game &g) { return sub_772AF(g); }
-static int ovl_sub_772C0(Game &g) { return sub_772C0(g); }
-static int ovl_sub_77A60(Game &g) { return sub_77A60(g); }
-static int ovl_sub_77A71(Game &g) { return sub_77A71(g); }
-static int ovl_sub_78350(Game &g) { return sub_78350(g, 0); }
-static int ovl_sub_7A0D8(Game &g) { return sub_7A0D8(g, 0); }
+static int ovl_loc_4CAC1(Game &g, int a) { (void)a; return loc_4CAC1(g); }
+static int ovl_loc_4CAD4(Game &g, int a) { (void)a; return loc_4CAD4(g); }
+static int ovl_loc_4CB04(Game &g, int a) { (void)a; return loc_4CB04(g); }
+static int ovl_loc_4CB2D(Game &g, int a) { (void)a; return loc_4CB2D(g); }
+static int ovl_loc_4CB6B(Game &g, int a) { (void)a; return loc_4CB6B(g); }
+static int ovl_loc_4E632(Game &g, int a) { (void)a; return loc_4E632(g); }
+static int ovl_loc_4E648(Game &g, int a) { (void)a; return loc_4E648(g); }
+static int ovl_loc_4F221(Game &g, int a) { (void)a; return loc_4F221(g); }
+static int ovl_loc_5103F(Game &g, int a) { (void)a; return loc_5103F(g); }
+static int ovl_loc_51061(Game &g, int a) { (void)a; return loc_51061(g); }
+static int ovl_loc_51072(Game &g, int a) { (void)a; return loc_51072(g); }
+static int ovl_loc_544D7(Game &g, int a) { (void)a; return loc_544D7(g); }
+static int ovl_loc_544FC(Game &g, int a) { (void)a; return loc_544FC(g); }
+static int ovl_loc_54523(Game &g, int a) { (void)a; return loc_54523(g); }
+static int ovl_loc_55C80(Game &g, int a) { (void)a; return loc_55C80(g); }
+static int ovl_loc_55C8A(Game &g, int a) { (void)a; return loc_55C8A(g); }
+static int ovl_loc_56E30(Game &g, int a) { (void)a; return loc_56E30(g); }
+static int ovl_loc_56E3A(Game &g, int a) { (void)a; return loc_56E3A(g); }
+static int ovl_loc_57960(Game &g, int a) { (void)a; return loc_57960(g); }
+static int ovl_loc_59051(Game &g, int a) { (void)a; return loc_59051(g); }
+static int ovl_loc_59092(Game &g, int a) { (void)a; return loc_59092(g); }
+static int ovl_loc_590BD(Game &g, int a) { (void)a; return loc_590BD(g); }
+static int ovl_loc_590D0(Game &g, int a) { (void)a; return loc_590D0(g); }
+static int ovl_loc_590E3(Game &g, int a) { (void)a; return loc_590E3(g); }
+static int ovl_loc_5B562(Game &g, int a) { (void)a; return loc_5B562(g); }
+static int ovl_loc_5B57A(Game &g, int a) { (void)a; return loc_5B57A(g); }
+static int ovl_loc_5E2E1(Game &g, int a) { (void)a; return loc_5E2E1(g); }
+static int ovl_loc_5EC74(Game &g, int a) { (void)a; return loc_5EC74(g); }
+static int ovl_loc_5F140(Game &g, int a) { (void)a; return loc_5F140(g); }
+static int ovl_loc_5F15C(Game &g, int a) { (void)a; return loc_5F15C(g); }
+static int ovl_loc_5F1F1(Game &g, int a) { (void)a; return loc_5F1F1(g); }
+static int ovl_loc_5F231(Game &g, int a) { (void)a; return loc_5F231(g); }
+static int ovl_loc_5F256(Game &g, int a) { (void)a; return loc_5F256(g); }
+static int ovl_loc_5F2DF(Game &g, int a) { (void)a; return loc_5F2DF(g); }
+static int ovl_loc_5F36A(Game &g, int a) { (void)a; return loc_5F36A(g); }
+static int ovl_loc_5F389(Game &g, int a) { return loc_5F389(g, a); }
+static int ovl_loc_5F3C7(Game &g, int a) { return loc_5F3C7(g, a); }
+static int ovl_loc_5F405(Game &g, int a) { (void)a; return loc_5F405(g); }
+static int ovl_loc_5F421(Game &g, int a) { (void)a; return loc_5F421(g); }
+static int ovl_loc_5F43D(Game &g, int a) { (void)a; return loc_5F43D(g); }
+static int ovl_loc_5F459(Game &g, int a) { (void)a; return loc_5F459(g); }
+static int ovl_loc_5F475(Game &g, int a) { (void)a; return loc_5F475(g); }
+static int ovl_loc_5F491(Game &g, int a) { (void)a; return loc_5F491(g); }
+static int ovl_loc_5F4AD(Game &g, int a) { (void)a; return loc_5F4AD(g); }
+static int ovl_loc_5F4C9(Game &g, int a) { (void)a; return loc_5F4C9(g); }
+static int ovl_loc_5F4E5(Game &g, int a) { (void)a; return loc_5F4E5(g); }
+static int ovl_loc_5F501(Game &g, int a) { (void)a; return loc_5F501(g); }
+static int ovl_loc_62326(Game &g, int a) { (void)a; return loc_62326(g); }
+static int ovl_loc_62330(Game &g, int a) { (void)a; return loc_62330(g); }
+static int ovl_loc_632C0(Game &g, int a) { (void)a; return loc_632C0(g); }
+static int ovl_loc_632D9(Game &g, int a) { (void)a; return loc_632D9(g); }
+static int ovl_loc_632F2(Game &g, int a) { (void)a; return loc_632F2(g); }
+static int ovl_loc_64530(Game &g, int a) { (void)a; return loc_64530(g); }
+static int ovl_loc_6453A(Game &g, int a) { (void)a; return loc_6453A(g); }
+static int ovl_loc_6DDE0(Game &g, int a) { (void)a; return loc_6DDE0(g); }
+static int ovl_loc_6DDF8(Game &g, int a) { (void)a; return loc_6DDF8(g); }
+static int ovl_loc_6DE09(Game &g, int a) { (void)a; return loc_6DE09(g); }
+static int ovl_loc_6DE0F(Game &g, int a) { (void)a; return loc_6DE0F(g); }
+static int ovl_loc_6DE40(Game &g, int a) { (void)a; return loc_6DE40(g); }
+static int ovl_loc_6DE84(Game &g, int a) { return loc_6DE84(g, a); }
+static int ovl_loc_6F411(Game &g, int a) { (void)a; return loc_6F411(g); }
+static int ovl_loc_6F436(Game &g, int a) { (void)a; return loc_6F436(g); }
+static int ovl_loc_701A4(Game &g, int a) { (void)a; return loc_701A4(g); }
+static int ovl_loc_701BC(Game &g, int a) { (void)a; return loc_701BC(g); }
+static int ovl_loc_701CD(Game &g, int a) { return loc_701CD(g, a); }
+static int ovl_loc_71C50(Game &g, int a) { (void)a; return loc_71C50(g); }
+static int ovl_loc_71C68(Game &g, int a) { (void)a; return loc_71C68(g); }
+static int ovl_loc_71C8B(Game &g, int a) { (void)a; return loc_71C8B(g); }
+static int ovl_loc_72800(Game &g, int a) { (void)a; return loc_72800(g); }
+static int ovl_loc_73458(Game &g, int a) { (void)a; return loc_73458(g); }
+static int ovl_loc_73D50(Game &g, int a) { (void)a; return loc_73D50(g); }
+static int ovl_loc_73D56(Game &g, int a) { (void)a; return loc_73D56(g); }
+static int ovl_loc_73D60(Game &g, int a) { (void)a; return loc_73D60(g); }
+static int ovl_loc_75081(Game &g, int a) { (void)a; return loc_75081(g); }
+static int ovl_loc_75090(Game &g, int a) { (void)a; return loc_75090(g); }
+static int ovl_loc_7509F(Game &g, int a) { (void)a; return loc_7509F(g); }
+static int ovl_loc_75C8A(Game &g, int a) { (void)a; return loc_75C8A(g); }
+static int ovl_loc_75C99(Game &g, int a) { (void)a; return loc_75C99(g); }
+static int ovl_loc_75CA8(Game &g, int a) { (void)a; return loc_75CA8(g); }
+static int ovl_loc_75CB7(Game &g, int a) { (void)a; return loc_75CB7(g); }
+static int ovl_loc_75CC6(Game &g, int a) { (void)a; return loc_75CC6(g); }
+static int ovl_loc_76471(Game &g, int a) { (void)a; return loc_76471(g); }
+static int ovl_loc_76489(Game &g, int a) { (void)a; return loc_76489(g); }
+static int ovl_loc_764B4(Game &g, int a) { (void)a; return loc_764B4(g); }
+static int ovl_loc_764DF(Game &g, int a) { (void)a; return loc_764DF(g); }
+static int ovl_loc_764F0(Game &g, int a) { (void)a; return loc_764F0(g); }
+static int ovl_loc_76508(Game &g, int a) { (void)a; return loc_76508(g); }
+static int ovl_loc_76DCD(Game &g, int a) { (void)a; return loc_76DCD(g); }
+static int ovl_loc_76DE0(Game &g, int a) { (void)a; return loc_76DE0(g); }
+static int ovl_loc_76DF3(Game &g, int a) { (void)a; return loc_76DF3(g); }
+static int ovl_loc_78361(Game &g, int a) { (void)a; return loc_78361(g); }
+static int ovl_loc_789B3(Game &g, int a) { return loc_789B3(g, a); }
+static int ovl_loc_78B98(Game &g, int a) { return loc_78B98(g, a); }
+static int ovl_loc_7A0E9(Game &g, int a) { (void)a; return loc_7A0E9(g); }
+static int ovl_loc_7B8F0(Game &g, int a) { (void)a; return loc_7B8F0(g); }
+static int ovl_loc_7B908(Game &g, int a) { (void)a; return loc_7B908(g); }
+static int ovl_sub_312D9(Game &g, int a) { (void)a; return sub_312D9(g); }
+static int ovl_sub_312E3(Game &g, int a) { (void)a; return sub_312E3(g); }
+static int ovl_sub_312ED(Game &g, int a) { (void)a; return sub_312ED(g); }
+static int ovl_sub_31329(Game &g, int a) { (void)a; return sub_31329(g); }
+static int ovl_sub_31333(Game &g, int a) { (void)a; return sub_31333(g); }
+static int ovl_sub_3133D(Game &g, int a) { (void)a; return sub_3133D(g); }
+static int ovl_sub_4CAB0(Game &g, int a) { return sub_4CAB0(g, a); }
+static int ovl_sub_4CAEB(Game &g, int a) { return sub_4CAEB(g, a); }
+static int ovl_sub_4CB40(Game &g, int a) { return sub_4CB40(g, a); }
+static int ovl_sub_4E621(Game &g, int a) { (void)a; return sub_4E621(g); }
+static int ovl_sub_4F210(Game &g, int a) { return sub_4F210(g, a); }
+static int ovl_sub_51050(Game &g, int a) { return sub_51050(g, a); }
+static int ovl_sub_544B0(Game &g, int a) { return sub_544B0(g, a); }
+static int ovl_sub_544C8(Game &g, int a) { return sub_544C8(g, a); }
+static int ovl_sub_59040(Game &g, int a) { return sub_59040(g, a); }
+static int ovl_sub_59070(Game &g, int a) { return sub_59070(g, a); }
+static int ovl_sub_59081(Game &g, int a) { return sub_59081(g, a); }
+static int ovl_sub_5E2D0(Game &g, int a) { return sub_5E2D0(g, a); }
+static int ovl_sub_5EC63(Game &g, int a) { return sub_5EC63(g, a); }
+static int ovl_sub_5F1A7(Game &g, int a) { return sub_5F1A7(g, a); }
+static int ovl_sub_5F1BE(Game &g, int a) { return sub_5F1BE(g, a); }
+static int ovl_sub_5F212(Game &g, int a) { return sub_5F212(g, a); }
+static int ovl_sub_5F275(Game &g, int a) { return sub_5F275(g, a); }
+static int ovl_sub_5F28C(Game &g, int a) { return sub_5F28C(g, a); }
+static int ovl_sub_5F2A3(Game &g, int a) { return sub_5F2A3(g, a); }
+static int ovl_sub_5F2C8(Game &g, int a) { return sub_5F2C8(g, a); }
+static int ovl_sub_5F2FE(Game &g, int a) { return sub_5F2FE(g, a); }
+static int ovl_sub_5F32C(Game &g, int a) { return sub_5F32C(g, a); }
+static int ovl_sub_5F34B(Game &g, int a) { return sub_5F34B(g, a); }
+static int ovl_sub_62320(Game &g, int a) { return sub_62320(g, a); }
+static int ovl_sub_6DE71(Game &g, int a) { return sub_6DE71(g, a); }
+static int ovl_sub_76460(Game &g, int a) { return sub_76460(g, a); }
+static int ovl_sub_76DA0(Game &g, int a) { return sub_76DA0(g, a); }
+static int ovl_sub_76DAF(Game &g, int a) { return sub_76DAF(g, a); }
+static int ovl_sub_76DBE(Game &g, int a) { return sub_76DBE(g, a); }
+static int ovl_sub_772AF(Game &g, int a) { (void)a; return sub_772AF(g); }
+static int ovl_sub_772C0(Game &g, int a) { (void)a; return sub_772C0(g); }
+static int ovl_sub_77A60(Game &g, int a) { (void)a; return sub_77A60(g); }
+static int ovl_sub_77A71(Game &g, int a) { (void)a; return sub_77A71(g); }
+static int ovl_sub_78350(Game &g, int a) { return sub_78350(g, a); }
+static int ovl_sub_7A0D8(Game &g, int a) { return sub_7A0D8(g, a); }
 
 static const OverlayRecord kOverlay4D880[] = {
 	{36, 35, 0x202, 0, nullptr},

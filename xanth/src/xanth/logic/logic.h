@@ -29,7 +29,7 @@ extern const unsigned kNameCallbackCount;
  *  (0 = no object) is inside `parent`, has attribute `attr` (when the fields are not 0) and the callback (when there is one) returns true. */
 struct OverlayRecord {
 	uint16 object, parent, pic, attr;
-	int (*visible)(Game &g);
+	int (*visible)(Game &g, int object);      // (called with the record's object)
 };
 struct OverlayTable {
 	unsigned address;               // the table's address in the original's memory image: the value the logic passes to setup_pic_regions
