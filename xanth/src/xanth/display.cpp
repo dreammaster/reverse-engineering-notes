@@ -252,6 +252,8 @@ void Display::render(Surface &out) const {
 		int w = _ms.font1().textWidthOutlined(_hover);
 		_ms.font1().drawTextOutlined(out, 181 - w / 2, 114, _hover, 15, 0);   // (centre found from the oracle: 151 for "computer")
 	}
+	if (_noPointer || _flActive)
+		return;
 	const uint16 *mask = _cursor == Tick ? kTickCursor : _cursor == Hourglass ? kHourglassCursor : kSmallArrow;
 	for (int row = 0; row < 16; row++) {
 		for (int col = 0; col < 16; col++) {
@@ -1610,6 +1612,7 @@ void Display::playFrames(const PicFile &pics, int first, int count) {
 }
 
 void Display::showTitle() {
+	NoPointer hidden(*this);
 	// show_title (overlay code at 0x3ECB1): the Legend logo. Picture 0x6200 of XANTH_98.PIC holds the palette, 0x6201 the dark background, 0x6202.. the frames of the
 	// animation (46, then 10 at 0x6230, then 20 at 0x623A). The palette fades in over 32 steps of 20 ms while the frames load, the frames play, the text colours (241..247)
 	// fade out, the last frames play and the screen is black for three seconds. A key or click ends it at any point.
@@ -1789,6 +1792,7 @@ bool loadCredits(const Common::GameFiles &files, std::vector<CreditLine> &out) {
 } // namespace
 
 void Display::creditsRoll(unsigned stepMs, int voiceTrack) {
+	NoPointer hidden(*this);
 	// sub_3F6D0 + sub_3F731: the palette of the flame picture, a 320x200 page in the back buffer that the lines scroll up one pixel per step; each step the window
 	// (rows 20..180) of the page is copied to the screen, the page moves up a pixel and the lines that are in the fading zones at the top and the bottom are drawn again.
 	std::vector<CreditLine> lines;

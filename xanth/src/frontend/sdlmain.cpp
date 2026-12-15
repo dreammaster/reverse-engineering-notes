@@ -3,7 +3,7 @@
 // frontend/win32main.cpp is for Windows (and the part that a ScatterMan / ScummVM backend would replace).
 //
 // Usage: xanth_sdl <game folder>
-// Keys of its own: F11 full screen, F12 writes the screen to xanth_NNN.ppm in the current folder. XANTH_SCALE=n sets the size of the window (3 by default), XANTH_NOMUSIC=1 turns the sound off.
+// Keys of its own: F11 full screen, F12 writes the screen to xanth_NNN.ppm in the current folder. XANTH_SCALE=n sets the size of the window (3 by default), XANTH_NOMUSIC=1 turns the sound off, XANTH_NOINTRO=1 starts straight in the bedroom (the logo, the intro and the credits come first otherwise).
 // For a smoke test without a person (with SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy): XANTH_SDL_SHOT_AT=ms presses F12 once after that time, XANTH_SDL_QUIT_AT=ms closes the window.
 #include <SDL.h>
 
@@ -381,6 +381,8 @@ int main(int argc, char **argv) {
 	if (display.voiceAvailable())
 		game.state.v.voice_on = 1;                       // (the speech of the CD, when XANTH_01.VOC is there)
 
+	if (!getenv("XANTH_NOINTRO"))
+		game.showCutscene(0);                            // show_intro: the Legend logo, the copyright, the flames with the demons' story and the credits (a key or click skips what is on)
 	ui.start();
 	app.run();
 	return 0;

@@ -265,6 +265,8 @@ int main(int argc, char **argv) {
 	                             r.right - r.left, r.bottom - r.top, NULL, NULL, wc.hInstance, NULL);
 	SetTimer(g_app.window, 1, 50, NULL);
 	ShowCursor(FALSE);
+	if (!getenv("XANTH_NOINTRO"))
+		game.showCutscene(0);                            // show_intro: the Legend logo, the copyright, the flames with the demons' story and the credits (a key or click skips what is on)
 	ui.start();
 	MSG m;
 	while (GetMessage(&m, NULL, 0, 0)) {

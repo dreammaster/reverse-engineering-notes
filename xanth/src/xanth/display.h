@@ -248,6 +248,12 @@ private:
 	bool _flActive;
 	int _cursor = 0;                       // the mouse pointer drawn by render(): a Cursor
 	int _busy = 0;                         // BusyScopes held: the room's animations stand still while one is
+	int _noPointer = 0;                    // the logo, the flames and the credits are shown without the pointer
+	struct NoPointer {
+		Display &d;
+		explicit NoPointer(Display &display) : d(display) { d._noPointer++; }
+		~NoPointer() { d._noPointer--; }
+	};
 	bool _animations = true;               // the animation switch of the F7 key (word_85002 of the original, inverted)
 	int _flFadeIn, _flFadeOut;           // unk_8AD40 (0..0x3F) and unk_8BCE6 (-1 = no fade out): the palette is the saved one times level / 0x3F
 	unsigned _flNext;                    // the director works once per 100 ms
