@@ -107,6 +107,15 @@ struct App : Xanth::InputSource {
 		HDC dc = GetDC(window);
 		paint(dc);
 		ReleaseDC(window, dc);
+		lastPaint = GetTickCount();
+	}
+	DWORD lastPaint = 0;
+
+	/** WM_TIMER is only sent when nothing else waits in the queue, and a moving mouse always has something: the animations, the music and the speech would stop while it moves.
+	    Whoever handles the mouse lets the time go on from here, as often as the timer would. */
+	void keepGoing() {
+		if (GetTickCount() - lastTick >= 20)
+			tick();
 	}
 
 	void tick() {
@@ -129,7 +138,8 @@ struct App : Xanth::InputSource {
 		Xanth::InputEvent e;
 		MSG m;
 		DWORD deadline = ms == 0xFFFFFFFFu ? 0 : GetTickCount() + ms;
-		repaint();
+		if (GetTickCount() - lastPaint >= 16)
+			repaint();
 		while (!quit && GetMessage(&m, NULL, 0, 0)) {
 			if (m.message == WM_MOUSEMOVE || m.message == WM_LBUTTONDOWN || m.message == WM_RBUTTONDOWN) {
 				const bool down = m.message != WM_MOUSEMOVE;
@@ -138,6 +148,7 @@ struct App : Xanth::InputSource {
 				e.x = (short)LOWORD(m.lParam) / kScale;
 				e.y = (short)HIWORD(m.lParam) / kScale;
 				display->setMouse(e.x, e.y);
+				keepGoing();
 				return e;
 			}
 			if (m.message == WM_LBUTTONUP && release) {
@@ -190,6 +201,7 @@ LRESULT CALLBACK proc(HWND w, UINT msg, WPARAM wp, LPARAM lp) {
 	}
 	case WM_MOUSEMOVE:
 		g_app.ui->move((short)LOWORD(lp) / kScale, (short)HIWORD(lp) / kScale);
+		g_app.keepGoing();
 		return 0;
 	case WM_LBUTTONDOWN:
 		g_app.ui->click((short)LOWORD(lp) / kScale, (short)HIWORD(lp) / kScale);

@@ -1465,8 +1465,11 @@ void Display::passTime(unsigned ms) {
 		_captureFrac -= n;
 		size_t at = _capture->size();
 		_capture->resize(at + n);
-		if (n)
+		if (n) {
+			const bool device = _deviceMixing;
 			mixAudio(&(*_capture)[at], n);
+			_deviceMixing = device;           // (a capture is no device)
+		}
 	}
 }
 
@@ -1474,6 +1477,7 @@ void Display::passTime(unsigned ms) {
 static const double kVoiceRate = 22050;        // (measured on the recordings: the rate is set by the original's sound driver)
 
 void Display::mixAudio(int16_t *out, unsigned n) {
+	_deviceMixing = true;
 	_music.render(out, n);
 	for (unsigned i = 0; i < n && _fxActive; i++) {
 		size_t p = (size_t)_fxPos;
@@ -1558,7 +1562,21 @@ void Display::stopVoice() {
 void Display::playVoiceAndWait(int track) {
 	if (!playVoice(track))
 		return;
-	while (_voiceActive && _now < _voiceEnd && _input) {
+	// With a device the samples go to it a little ahead of what is heard, and when the frontend is busy (a mouse that is shaken) they go late: the clock cannot say when the
+	// recording is over, the device having been given the last of it can (and what it holds is heard to the end).
+	unsigned doneAt = 0;
+	const unsigned start = _now, length = (unsigned)(_voice.size() * 1000.0 / kVoiceRate);     // (a device that takes nothing does not keep the game here for ever)
+	for (;;) {
+		if (!_input)
+			break;
+		if (_deviceMixing) {
+			if (!_voiceActive && !doneAt)
+				doneAt = _now ? _now : 1;
+			if ((doneAt && _now - doneAt >= 350) || _now - start > length + 5000)
+				break;
+		} else if (!_voiceActive || _now >= _voiceEnd) {
+			break;
+		}
 		unsigned before = _now;
 		InputEvent e = _input->wait(20);
 		if (e.type == InputEvent::Click || e.type == InputEvent::Key || e.type == InputEvent::Quit)

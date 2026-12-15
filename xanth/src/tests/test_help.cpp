@@ -126,6 +126,27 @@ struct Moving : Xanth::InputSource {
 	}
 };
 
+/** A frontend that is busy with a mouse that is shaken: the clock goes on as it should, the audio device is given a third of what it needs. */
+struct Starved : Xanth::InputSource {
+	Xanth::Display *display = nullptr;
+	unsigned pulled = 0;
+	int waits = 0;
+	virtual Xanth::InputEvent wait() {
+		Xanth::InputEvent e;
+		e.type = Xanth::InputEvent::Quit;
+		return e;
+	}
+	virtual Xanth::InputEvent wait(unsigned) {
+		int16_t pcm[294];
+		display->advance(20);
+		display->mixAudio(pcm, 294);
+		pulled += 294;
+		Xanth::InputEvent e;
+		e.type = ++waits > 2000 ? Xanth::InputEvent::Quit : Xanth::InputEvent::Move;
+		return e;
+	}
+};
+
 int main() {
 	const char *dir = getenv("XANTH_DATA");
 	Common::GameFiles gf;
@@ -276,6 +297,24 @@ int main() {
 				fail("the recording did not wait for the time");
 			if (moving.after != moving.first)
 				fail("mouse moves make the time of a recording pass");
+		}
+		display.enableMusic(false);
+	}
+
+	// with an audio device the recording is over when the device has had all of it, however late that is (the clock ran on and cut it off: the speech stopped way before its end)
+	{
+		display.enableMusic(true);
+		if (display.voiceAvailable()) {
+			Starved starved;
+			starved.display = &display;
+			display.setInput(&starved);
+			game.state.v.voice_on = 1;
+			display.conversationBegin(0x5A03);
+			display.conversationLine("Hey.", false, 3);
+			display.conversationEnd();
+			display.setInput(&input);
+			if (starved.pulled < 80000)
+				fail("the recording ended before the audio device had it all", std::to_string(starved.pulled).c_str());
 		}
 		display.enableMusic(false);
 	}

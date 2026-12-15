@@ -216,6 +216,7 @@ private:
 	Common::Bytes _voice;
 	double _voicePos = 0;
 	bool _voiceActive = false;
+	bool _deviceMixing = false;          // a frontend pulls the audio (mixAudio): then the recording is over when the device has been given all of it, whatever the clock says
 	unsigned _voiceEnd = 0;              // the clock when the track has played (the audio is rendered when a frontend asks for it, the scenes go by the clock)
 	/** The clock goes on by `ms`; the music of a capture is rendered for that time. */
 	void passTime(unsigned ms);

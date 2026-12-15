@@ -105,7 +105,7 @@ public:
 			SDL_Event ev;
 			if (SDL_WaitEventTimeout(&ev, kTick))
 				topLevel(ev);
-			tick();
+			keepGoing();
 		}
 	}
 
@@ -122,8 +122,10 @@ public:
 			SDL_Event ev;
 			if (SDL_WaitEventTimeout(&ev, kTick)) {
 				Xanth::InputEvent e;
-				if (translate(ev, e))
+				if (translate(ev, e)) {
+					keepGoing();
 					return e;
+				}
 			}
 			tick();
 			if (deadline && (Sint32)(SDL_GetTicks() - deadline) >= 0) {
@@ -284,6 +286,13 @@ private:
 		default:
 			break;
 		}
+	}
+
+	/** A moving mouse never leaves the event queue empty, so the wait for an event would not time out and the time would not go on (the speech and the music would stutter):
+	    whoever handles an event lets the time go on from here, as often as the timeout would. */
+	void keepGoing() {
+		if (SDL_GetTicks() - _lastTick >= (Uint32)kTick)
+			tick();
 	}
 
 	/** Time passes: the animations move on, the sound is topped up and the window shows the screen. */
