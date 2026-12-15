@@ -311,7 +311,7 @@ void Display::conversationLine(const std::string &text, bool wait, int voiceTrac
 	TextWindow probe;
 	probe.setup(x1, 0, x1 + w, 4000, &font, 15, 23);
 	probe.print(nothing, text);
-	int textHeight = probe.penY() + font.lineHeight() - font.yCenter();   // the pen's line plus the margin below
+	int textHeight = probe.penY() + font.lineHeight();     // the pen's line and the room the window needs under it: a window scrolls at a line break when less than that is left (newLine)
 	int y1 = (_convPicH - textHeight) / 2 + 4;
 	if (y1 < 4)
 		y1 = 4;
@@ -436,9 +436,12 @@ int Display::waitTicksOrClick(int ticks) {
 	setCursor(ticks ? Hourglass : Tick);               // (the clock runs: the hourglass; the player alone: the tick; the caller sets the arrow when it is done)
 	if (!_input)
 		return 0;
-	unsigned ms = (unsigned)ticks;
+	const unsigned ms = (unsigned)ticks, start = _now;
 	for (;;) {
-		InputEvent e = ticks ? _input->wait(ms) : _input->wait();
+		unsigned used = _now - start;                  // (a mouse move ends a wait of the input but not the time: what is left is waited for)
+		if (ticks && used >= ms)
+			return 0;
+		InputEvent e = ticks ? _input->wait(ms - used) : _input->wait();
 		if (e.type == InputEvent::Click || e.type == InputEvent::Key || e.type == InputEvent::Quit || e.type == InputEvent::Timeout)
 			return e.type == InputEvent::Click ? 1 : 0;
 	}
@@ -1215,8 +1218,13 @@ int Display::cutsceneText(const std::string &text, int x, int y, int x2, int col
 		unsigned left = ms;
 		if (playVoice(voiceTrack))
 			left = _voiceEnd - _now + 300;
+		const unsigned start = _now, total = left;
 		while (left) {
 			InputEvent e = _input->wait(left);
+			if (e.type == InputEvent::Move || e.type == InputEvent::Release) {       // (not the end: what is left of the time is waited for)
+				left = _now - start < total ? total - (_now - start) : 0;
+				continue;
+			}
 			if (e.type == InputEvent::Timeout || e.type == InputEvent::Quit)
 				break;
 			if (e.type == InputEvent::Click) {
@@ -1554,8 +1562,8 @@ void Display::playVoiceAndWait(int track) {
 		InputEvent e = _input->wait(20);
 		if (e.type == InputEvent::Click || e.type == InputEvent::Key || e.type == InputEvent::Quit)
 			break;                                 // (a click or a key ends the recording)
-		if (_now == before)
-			passTime(20);
+		if (_now == before && e.type == InputEvent::Timeout)
+			passTime(20);                          // (a clock without a frontend; a mouse move that came back at once is no time passing: the recording would end early)
 	}
 	stopVoice();
 }

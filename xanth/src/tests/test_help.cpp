@@ -100,6 +100,32 @@ struct Looking : Xanth::InputSource {
 	}
 };
 
+/** Mouse moves come back at once, as a frontend's do while the player moves the pointer; then the time passes by itself. */
+struct Moving : Xanth::InputSource {
+	Xanth::Display *display = nullptr;
+	int moves = 0;
+	unsigned first = 0, after = 0;
+	virtual Xanth::InputEvent wait() {
+		Xanth::InputEvent e;
+		e.type = Xanth::InputEvent::Quit;
+		return e;
+	}
+	virtual Xanth::InputEvent wait(unsigned) {
+		Xanth::InputEvent e;
+		if (moves == 0)
+			first = display->now();
+		if (++moves <= 50) {
+			after = display->now();
+			e.type = Xanth::InputEvent::Move;
+			e.x = moves;
+			e.y = 5;
+		} else {
+			e.type = Xanth::InputEvent::Timeout;
+		}
+		return e;
+	}
+};
+
 int main() {
 	const char *dir = getenv("XANTH_DATA");
 	Common::GameFiles gf;
@@ -213,6 +239,45 @@ int main() {
 		else if (minX < 51 + 14 || minY < 4 + 4 || maxX >= 51 + 14 + 44 || maxY >= 4 + 4 + 42)
 			fail("the lightning is not drawn relative to the picture window");
 		game.sub_29F77(0x21E, 1, 0);            // (the delta is exclusive-ored: twice takes it away again)
+	}
+
+	// the speech bubble of a conversation holds the whole line: a text of two lines keeps its first (the bubble is as high as its text needs, it does not scroll)
+	{
+		display.conversationBegin(0x5A03);
+		display.conversationLine("Hello there, Dug Smith, it is I, Ed, calling you about a computer game that I want to tell you all about.", false, 0xFFFF);
+		int groups = 0;
+		bool inText = false;
+		for (int y = 4; y < 150; y++) {
+			bool row = false;
+			for (int x = 150; x < 319 && !row; x++)
+				row = display.screen().get(x, y) == 15;
+			if (row && !inText)
+				groups++;
+			inText = row;
+		}
+		if (groups != 2)
+			fail("a line of the speech bubble is scrolled away (two lines of text are written)", std::to_string(groups).c_str());
+		display.conversationEnd();
+	}
+
+	// a recording of the speech is not shortened by mouse moves: they take no time, the clock does (the line went on 20 ms for every move, so it stopped after its first sentence)
+	{
+		display.enableMusic(true);
+		if (display.voiceAvailable()) {
+			Moving moving;
+			moving.display = &display;
+			display.setInput(&moving);
+			game.state.v.voice_on = 1;
+			display.conversationBegin(0x5A03);
+			display.conversationLine("Hey.", false, 3);
+			display.conversationEnd();
+			display.setInput(&input);
+			if (moving.moves <= 50)
+				fail("the recording did not wait for the time");
+			if (moving.after != moving.first)
+				fail("mouse moves make the time of a recording pass");
+		}
+		display.enableMusic(false);
 	}
 
 	// the F7 key switches the animations of the room off and on again

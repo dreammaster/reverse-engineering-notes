@@ -13,6 +13,7 @@
 //   want TEXT                  for "pick explore": an option with this text is taken as soon as the menu has one
 //   keys esc|enter             the key that answers a wait of the game from here on (Escape leaves a puzzle)
 //   ?                          what is here and in the inventory
+//   shotwaits PREFIX           writes PREFIX_1.ppm, PREFIX_2.ppm ... the screen at every wait from here on ("shotwaits -" stops)
 //   shot FILE.ppm              writes the screen; "shotwait FILE.ppm" does so at the first wait of the next command (a picture shown until a click)
 //   repeat N [until here NAME | until text TEXT] ... end    the lines between run up to N times (the loop ends when the thing is in the room, or the last answer had the text)
 //   if text TEXT               the next line runs only if the last answer had the text
@@ -45,8 +46,11 @@ struct Driver : Xanth::InputSource {
 	bool stuck;
 	Driver() : key(0x0D), waits(0), stuck(false) {}
 	std::function<void()> onFirstWait;           // (set for one command) called at the first wait: the screen as the player sees it then
+	std::function<void()> onEveryWait;           // (set by "shotwaits") called at every wait
 	Xanth::InputEvent answer(bool timed = false) {
 		Xanth::InputEvent e;
+		if (onEveryWait)
+			onEveryWait();
 		if (onFirstWait) {
 			std::function<void()> f;
 			f.swap(onFirstWait);
@@ -115,6 +119,8 @@ int main(int argc, char **argv) {
 	std::string want;                            // with "explore": an option containing this is taken as soon as there is one
 	const bool showMenus = getenv("XANTH_WALK_MENUS") != NULL;           // the options of every menu (to write the "pick" lines)
 	trace.menu = [&](const std::vector<std::string> &options, int initial) {
+		if (driver.onEveryWait)
+			driver.onEveryWait();                       // (a menu is a wait too: the screen shows what was said before it)
 		if (showMenus)
 			for (size_t i = 0; i < options.size(); i++)
 				printf("      menu %d: %s\n", (int)i, options[i].c_str());
@@ -172,6 +178,11 @@ int main(int argc, char **argv) {
 		return atoi(p.c_str());
 	};
 	display.setTrace(&trace);
+	if (getenv("XANTH_WALK_VOICE")) {             // (the speech of the CD: its tracks are known, nothing is played)
+		display.enableMusic(true);
+		if (display.voiceAvailable())
+			game.state.v.voice_on = 1;
+	}
 	ui.start();
 
 	FILE *script = fopen(argv[2], "rb");
@@ -414,6 +425,18 @@ int main(int argc, char **argv) {
 				display.render(shown);
 				shown.savePpm(file.c_str());
 			};
+		} else if (l.compare(0, 10, "shotwaits ") == 0) {     // a screen at every wait from here on: PREFIX_1.ppm, PREFIX_2.ppm ... ("shotwaits -" stops)
+			const std::string prefix = line.substr(10);
+			if (prefix == "-") {
+				driver.onEveryWait = nullptr;
+			} else {
+				int *count = new int(0);
+				driver.onEveryWait = [&display, prefix, count]() {
+					Legend::Surface shown;
+					display.render(shown);
+					shown.savePpm((prefix + "_" + std::to_string(++*count) + ".ppm").c_str());
+				};
+			}
 		} else if (l.compare(0, 5, "shot ") == 0) {
 			Legend::Surface shown;
 			display.render(shown);
