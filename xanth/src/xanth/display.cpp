@@ -44,6 +44,7 @@ void Display::redrawAll() {
 	_paging = false;
 	_compass = 0;
 	_frameDrawn = true;
+	_convBubbleRight = _convMenuBottom = 0;               // (what a conversation had drawn is gone: it is not cleared away from the game's screen later)
 	updateCompass();
 }
 
@@ -2038,13 +2039,14 @@ int Display::other(const char *name, const intptr_t *args, int) {
 		_game->jumpToMainLoop();
 		return 0xFFFF;
 	} else if (!strcmp(name, "read_game_state")) {
-		int did = system(args[0] == 1 ? 1 : args[0] == 2 ? 2 : 3);
+		// 1 a new game, 2 the Restore dialog, 3 the game kept for Undo
+		int did = args[0] == 1 ? system(1) : args[0] == 2 ? system(2) : args[0] == 3 ? system(3) : 0;
 		if (did)
 			_game->jumpToMainLoop();
 		return did ? 0xFFFF : 0;
 	} else if (!strcmp(name, "write_game_state")) {
 		if (args[0] == 2)
-			system(6);
+			system(6);                                  // the Save dialog (3 keeps the game for Undo, which the interface does itself)
 	} else if (!strcmp(name, "sub_2F14B")) {
 		if (system(3))                                  // undo
 			_game->jumpToMainLoop();

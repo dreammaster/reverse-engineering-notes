@@ -20,11 +20,7 @@ int Interface::system(int what) {
 		start();
 		return 1;
 	case 2:
-		if (_hasQuick && _game.state.load(_quickState)) {
-			_game.RoomItem_Draw(0x10);
-			return 1;
-		}
-		return 0;
+		return restoreGame() ? 1 : 0;
 	case 3: {
 		bool could = _canUndo;
 		undo();
@@ -37,9 +33,7 @@ int Interface::system(int what) {
 		showStatus();
 		return 1;
 	case 6:
-		_game.state.save(_quickState);
-		_hasQuick = true;
-		return 1;
+		return saveGame() ? 1 : 0;
 	}
 	return 0;
 }
@@ -341,16 +335,15 @@ void Interface::key(int k) {
 		undo();
 		_display.pressButton(3);
 		break;
-	case 0x13F:                                   // F5: the game is kept in memory (write_game_state(2))
+	case 0x13F:                                   // F5: the Save dialog (write_game_state(2)), then the screen is drawn again
 		dropSentence();
-		_game.state.save(_quickState);
-		_hasQuick = true;
+		saveGame();
 		_game.RoomItem_Draw(0x10);
 		break;
-	case 0x140:                                   // F6
+	case 0x140:                                   // F6: the Restore dialog (read_game_state(2))
 		dropSentence();
-		if (_hasQuick && _game.state.load(_quickState))
-			_game.RoomItem_Draw(0x10);
+		restoreGame();
+		_game.RoomItem_Draw(0x10);
 		break;
 	case 0x141:                                   // F7: the animations of the room off and on
 		_display.setAnimations(!_display.animations());
@@ -634,37 +627,40 @@ std::vector<Display::SaveEntry> Interface::savedGames() const {
 	return list;
 }
 
-void Interface::saveGame() {
+bool Interface::saveGame() {
 	if (!_files)
-		return;
+		return false;
 	std::string name;
 	const int number = _display.fileDialog(false, savedGames(), name, [&](int n) { return _files->removeSaved(slotName(n)); });
 	if (number < 0 || number > 198)
-		return;
+		return false;
 	Common::Bytes data(32, 0), state;
 	memcpy(&data[0], name.c_str(), std::min<size_t>(name.size(), 31));
 	_game.state.save(state);
 	data.insert(data.end(), state.begin(), state.end());
 	_files->save(slotName(number), data);
+	return true;
 }
 
-void Interface::restoreGame() {
+bool Interface::restoreGame() {
 	if (!_files)
-		return;
+		return false;
 	std::string name;
 	const int number = _display.fileDialog(true, savedGames(), name, [&](int n) { return _files->removeSaved(slotName(n)); });
 	if (getenv("XANTH_TRACE"))
 		fprintf(stderr, "restore: file %d\n", number);
 	if (number < 0)
-		return;
+		return false;
 	Common::Bytes d;
 	if (!_files->loadSaved(slotName(number), d) || d.size() < 32)
-		return;
+		return false;
 	Common::Bytes state(d.begin() + 32, d.end());
 	if (_game.state.load(state)) {              // as after a restore in the original: the screen is drawn again and the room told (phase 0xA)
 		_game.RoomItem_Draw(0x10);
 		_game.call_object_handler(_game.state.v.current_room, 0xA);
+		return true;
 	}
+	return false;
 }
 
 void Interface::execute(int dobj, int iobj) {

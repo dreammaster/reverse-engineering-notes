@@ -50,21 +50,20 @@ private:
 	std::string shortName(int obj);
 	int defaultVerb(int obj);
 	void diskMenu();
-	/** What the game asks of the system (Display::setSystemHook): start over, restore the game kept with F5, undo, quit, the score box, keep the game. */
+	/** What the game asks of the system (Display::setSystemHook): start over (1), restore a saved game with its dialog (2), undo (3), quit (4), the score box (5), save the game with its dialog (6). */
 	int system(int what);
 	void showStatus();
 	/** sub_1923E: what was chosen of a sentence so far is dropped. */
 	void dropSentence();
 	std::string message(unsigned id) const { return _game.messages.string(0xF0010000u | id); }
-	Common::Bytes _quickState;
-	bool _hasQuick = false;
 	std::vector<int> verbsOf(int obj);
 	void showObjectVerbs(int obj);
 	void undo();
 	Common::Bytes _undoState;
 	bool _canUndo;
-	void saveGame();
-	void restoreGame();
+	/** The Save and Restore dialogs (write_game_state(2), read_game_state(2)); true if a game was saved / brought back. */
+	bool saveGame();
+	bool restoreGame();
 	/** The files of saved games (XANTHnnn.SAV, the number 0 to 198) with their descriptions, the newest (highest number) first. */
 	std::vector<Display::SaveEntry> savedGames() const;
 	std::string slotName(int slot) const;

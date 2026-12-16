@@ -484,7 +484,7 @@ int main() {
 			fail("the game is not back after an aborted tutorial");
 	}
 
-	// the keys: H is the help, F5 and F6 keep and bring back the game
+	// the keys: H is the help, F5 and F6 are the Save and Restore dialogs
 	{
 		input.events.clear();
 		input.key(27);
@@ -492,13 +492,24 @@ int main() {
 		if (!input.events.empty())
 			fail("H does not open the help menu");
 		Common::Bytes kept, now;
-		ui.key(0x13F);
+		gf.setSaveFolder(".");
+		remove("XANTH000.SAV");
+		input.key('T');
+		input.key('e');
+		input.key('s');
+		input.key('t');
+		input.key(13);
+		ui.key(0x13F);                                // (F5: the Save dialog, a name and Enter)
 		game.state.save(kept);
 		game.state.v.score = 77;
-		ui.key(0x140);
+		input.key(13);
+		ui.key(0x140);                                // (F6: the Restore dialog, the only game listed and Enter)
 		game.state.save(now);
 		if (kept != now)
-			fail("F6 does not bring back the game kept with F5");
+			fail("F6 does not bring back the game saved with F5");
+		if (!gf.exists("XANTH000.SAV") && !gf.loadSaved("XANTH000.SAV", kept))
+			fail("F5 does not write XANTH000.SAV");
+		remove("XANTH000.SAV");
 	}
 	printf("test_help: %s\n", g_failures ? "FAILED" : "ok");
 	return g_failures ? 1 : 0;

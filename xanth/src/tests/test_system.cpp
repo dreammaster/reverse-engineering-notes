@@ -19,6 +19,12 @@ static void fail(const char *what) {
 struct Script : Xanth::InputSource {
 	std::deque<Xanth::InputEvent> events;
 	int waits = 0;
+	void key(int k) {
+		Xanth::InputEvent e;
+		e.type = Xanth::InputEvent::Key;
+		e.key = k;
+		events.push_back(e);
+	}
 	void click(int x, int y) {
 		Xanth::InputEvent e;
 		e.type = Xanth::InputEvent::Click;
@@ -68,15 +74,20 @@ int main() {
 	ui.start();
 	Script input;
 	display.setInput(&input);
+	gf.setSaveFolder(".");                                 // (the saved games of the test are files in the current folder)
+	remove("XANTH000.SAV");
 
 	// the buttons of the game-over dialog, from the top: Start over, Restore, Undo, Quit
 	const int kX = 160, kStart = 79, kRestore = 95, kUndo = 111, kQuit = 127;
 
-	// keep the game, change it, bring it back
+	// save the game (the Save dialog: a name and Enter), change it, bring it back (the Restore dialog: Enter takes the game listed)
+	input.key('A');
+	input.key(13);
 	game.write_game_state(2);
 	game.state.v.score = 123;
+	input.key(13);
 	if (game.read_game_state(2) == 0 || game.state.v.score == 123)
-		fail("the game kept with write_game_state does not come back");
+		fail("the game saved with write_game_state does not come back");
 
 	// Undo with nothing to undo: the dialog comes again; then Start over begins the game anew
 	game.state.v.score = 55;
@@ -108,13 +119,13 @@ int main() {
 			fail("the old event list is still there after a restart");
 	}
 
-	// Restore brings back the game kept
-	game.write_game_state(2);
+	// Restore shows the Restore dialog and brings back the game saved
 	game.state.v.score = 77;
 	input.click(kX, kRestore);
+	input.key(13);
 	game.sub_1EDBC();
 	if (game.state.v.score == 77)
-		fail("Restore does not bring back the game kept");
+		fail("Restore does not bring back the game saved");
 
 	// Quit
 	input.click(kX, kQuit);
@@ -151,6 +162,7 @@ int main() {
 				fail("the game does not end after the telephone call");
 		}
 	}
+	remove("XANTH000.SAV");
 	printf("test_system: %s\n", g_failures ? "FAILED" : "ok");
 	return g_failures ? 1 : 0;
 }
