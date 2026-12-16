@@ -69,7 +69,7 @@ void Interface::startUp() {
 	showVerbs();
 	if (_files && !savedGames().empty()) {
 		static const char *kYesNo[] = {"Yes", "No"};
-		_display.redrawAll();                         // (a skipped intro leaves a black screen with a black palette: the dialog goes over the interface, whose palette this loads)
+		_display.loadFramePalette();                  // (the intro leaves a black screen with a black palette: the dialog goes over the black, with the interface's colours)
 		if (_display.buttonDialog("Restore?", std::vector<std::string>(kYesNo, kYesNo + 2)) == 1 && restoreGame())
 			return;                                   // (read_game_state(2) ends in the longjmp to the main loop: the rest of the start is not done)
 	}

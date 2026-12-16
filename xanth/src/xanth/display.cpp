@@ -48,6 +48,12 @@ void Display::redrawAll() {
 	updateCompass();
 }
 
+void Display::loadFramePalette() {
+	byte pal[768];
+	_ms.framePalette(pal);
+	_screen.setPalette(pal);
+}
+
 void Display::expandText(int edge) {
 	if (_expanded)
 		collapseText();

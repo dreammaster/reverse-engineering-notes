@@ -148,6 +148,8 @@ public:
 	void beginCommand();
 	/** RoomItem_Draw(0x10): the whole interface, the room and the text window. */
 	void redrawAll();
+	/** The palette of the game's interface, with the screen as it is (the "Restore?" dialog of the start of play goes over the black screen the intro leaves). */
+	void loadFramePalette();
 
 	virtual int printText(const std::string &text);
 	virtual int putChar(int ch);
