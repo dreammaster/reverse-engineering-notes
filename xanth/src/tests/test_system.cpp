@@ -19,6 +19,8 @@ static void fail(const char *what) {
 struct Script : Xanth::InputSource {
 	std::deque<Xanth::InputEvent> events;
 	int waits = 0;
+	const Legend::Surface *watch = nullptr;         // when set: whether the screen's palette is black at a wait is noted in `dark`
+	bool dark = false;
 	void key(int k) {
 		Xanth::InputEvent e;
 		e.type = Xanth::InputEvent::Key;
@@ -34,6 +36,12 @@ struct Script : Xanth::InputSource {
 	}
 	Xanth::InputEvent next(Xanth::InputEvent::Type otherwise) {
 		waits++;
+		if (watch) {
+			bool any = false;
+			for (int i = 0; i < 768; i++)
+				any = any || watch->palette[i];
+			dark = dark || !any;
+		}
 		if (!events.empty()) {
 			Xanth::InputEvent e = events.front();
 			events.pop_front();
@@ -88,6 +96,28 @@ int main() {
 	input.key(13);
 	if (game.read_game_state(2) == 0 || game.state.v.score == 123)
 		fail("the game saved with write_game_state does not come back");
+
+	// the start of play: with a saved game "Restore?" is asked; No begins the game, Yes and the Restore dialog bring the saved game back
+	game.state.v.score = 99;
+	{   // (a skipped intro leaves the screen black with a black palette: the dialog must still show)
+		Legend::Surface &scr = const_cast<Legend::Surface &>(display.screen());
+		scr.clear(0);
+		byte black[768] = {0};
+		scr.setPalette(black);
+	}
+	input.watch = &display.screen();
+	input.click(160, 111);
+	ui.startUp();
+	input.watch = nullptr;
+	if (!input.events.empty() || game.state.v.score != 99)
+		fail("No to Restore? does not begin the game as it is");
+	if (input.dark)
+		fail("the Restore? dialog is shown with a black palette");
+	input.click(160, 95);
+	input.key(13);
+	ui.startUp();
+	if (!input.events.empty() || game.state.v.score == 99)
+		fail("Yes to Restore? does not bring the saved game back");
 
 	// Undo with nothing to undo: the dialog comes again; then Start over begins the game anew
 	game.state.v.score = 55;

@@ -19,6 +19,8 @@ public:
 
 	/** Starts the game on the screen: the interface, the first room. */
 	void start();
+	/** The start of play after the intro (sub_1DE58): if games were saved, "Restore?" is asked once (sub_41920); a restored game is where play goes on, else the game begins. */
+	void startUp();
 	/** The pointer moved: the name of the object under it is shown. */
 	void move(int x, int y);
 	/** A click (left button) at a point of the 320x200 screen. */
@@ -53,6 +55,8 @@ private:
 	/** What the game asks of the system (Display::setSystemHook): start over (1), restore a saved game with its dialog (2), undo (3), quit (4), the score box (5), save the game with its dialog (6). */
 	int system(int what);
 	void showStatus();
+	/** The verb list of the screen. */
+	void showVerbs();
 	/** sub_1923E: what was chosen of a sentence so far is dropped. */
 	void dropSentence();
 	std::string message(unsigned id) const { return _game.messages.string(0xF0010000u | id); }

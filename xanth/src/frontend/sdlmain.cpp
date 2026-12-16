@@ -412,7 +412,7 @@ int main(int argc, char **argv) {
 
 	if (!getenv("XANTH_NOINTRO"))
 		game.showCutscene(0);                            // show_intro: the Legend logo, the copyright, the flames with the demons' story and the credits (a key or click skips what is on)
-	ui.start();
+	ui.startUp();
 	app.run();
 	return 0;
 }

@@ -49,14 +49,30 @@ struct ArrowAfter {
 };
 } // namespace
 
-void Interface::start() {
+void Interface::showVerbs() {
 	std::vector<std::string> names;
 	for (size_t i = 0; i < _verbIds.size(); i++) {
 		const VerbInfo *v = findVerb(_verbIds[i]);
 		names.push_back(v ? v->name : "?");
 	}
-	ArrowAfter arrowBack(_display);
 	_display.setVerbs(names);
+}
+
+void Interface::start() {
+	ArrowAfter arrowBack(_display);
+	showVerbs();
+	_game.beginGame();
+}
+
+void Interface::startUp() {
+	ArrowAfter arrowBack(_display);
+	showVerbs();
+	if (_files && !savedGames().empty()) {
+		static const char *kYesNo[] = {"Yes", "No"};
+		_display.redrawAll();                         // (a skipped intro leaves a black screen with a black palette: the dialog goes over the interface, whose palette this loads)
+		if (_display.buttonDialog("Restore?", std::vector<std::string>(kYesNo, kYesNo + 2)) == 1 && restoreGame())
+			return;                                   // (read_game_state(2) ends in the longjmp to the main loop: the rest of the start is not done)
+	}
 	_game.beginGame();
 }
 
