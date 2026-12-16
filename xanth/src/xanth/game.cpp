@@ -144,6 +144,9 @@ int Game::show_compendium(int convNum, int picNum) {
 			int j = shown[sel];
 			if (menu.callback)
 				menu.callback(*this, (int)convId, j);
+			if (_jumped) {                                // (a restart, restore or undo: the original's longjmp leaves the conversation, the screen is the game's again)
+				return 0;
+			}
 			convId = kConvOptions[menu.first + j].next;
 		} else {
 			if (convId >= kConvLineCount)
