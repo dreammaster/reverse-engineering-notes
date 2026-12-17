@@ -916,6 +916,13 @@ int Display::printText(const std::string &text) {
 	note(text);
 	if (!_frameDrawn)
 		return 0;
+	if (_convMenuBottom && _convPicH) {          // (text from the game logic while a conversation's options are shown, e.g. an option's answer: the list goes first, as it does before a line of speech)
+		_ms.restoreMarble(_screen, 0, _convPicH + 6, 319, 199);
+		_convMenuBottom = 0;
+		fillArea(_screen, 51, 129, 314, _text.bottom() - 1, 23);
+		_text.home();
+		_turnText.clear();
+	}
 	// how much room the text of this turn needs: the window grows by lines, from its edge at 133 + 8 * lines
 	{
 		Surface nothing(1, 1);
