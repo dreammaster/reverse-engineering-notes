@@ -55,7 +55,7 @@ Records cover 99.7% of each file's bytes (the rest is the index).
 | HDNW | 13 | 258 | `TRIM` (245) / `VOX8` (13) | MDL 3-D models, see below |
 | HDNW | 14 | 5 | small ints | |
 | CDN  | 1  | 155 | small ints | per-room data (155 rooms/scenes) |
-| CDN  | 2  | 996 | small ints | QGGraphic images, see "QGGraphic images" below (HDN type 2 = 36 more) |
+| CDN  | 2  | 996 | small ints | GRA graphics, see "GRA graphics" below (HDN type 2 = 36 more) |
 | CDN  | 3  | 155 | `00 00 01 90` | ~450 KB each, background pictures? |
 | CDN  | 4  | 155 | ASCII `QFG5` | 1192 bytes each, per-room header |
 | CDN  | 5  | 122 | ASCII ` MGQ` | message trees (same format as `DATA\Qgm\*.QGM`) |
@@ -169,7 +169,7 @@ per entry, lower case; `sub_45C230`), and the SPK type index is the position in 
 | 6 | RGD | region data (CDN 111 records) |
 | 7 | ROM | 16 byte records |
 | 8 | ZZZ | 16-bit per-room map (probably depth / z-buffer, 155 records) |
-| 9 | SNC | lip-sync tracks |
+| 9 | SNC | lip-sync tracks, see "Lip-sync tracks" above (`src/lipsync.h`) |
 | 10 | AUD | speech WAV |
 | 11 | WAV | sound WAV |
 | 12 | ANM | animations (`TRIM`/`VOX8`) |
@@ -610,26 +610,3 @@ Ported as `Room200Market::vendorBuyList / vendorSellList / dogWaresList`; the di
 #### Sub-messages (seq 2..n): `QGMessageTree_NextIndex`
 `QGGame_SayImpl` does not speak seq 1 by default: it first calls `tree->NextIndex(noun, verb, cond)` and speaks the node `(noun, verb, cond, seq)` for the returned seq. The state is per key, in the first node (seq 1): `+0xC` mode, `+0xE` count (= the file's subCount, equal to the number of seq nodes), `+0x2C8` cursor (set to 1 by the loader `sub_4D5AD0`). Each call returns the cursor and advances it: **mode 0** counts 1..count and then wraps to 0, so the call after the last line returns 0 (nothing is said: `sub_47DC00` resets the talk manager and runs `onDone` at once) before it starts over; **mode 1** loops 1..count; **mode 2** picks `Random(count) + 1`. The cursor lives in the tree object, i.e. for the room visit. Consequence worth checking against the real game: a single-line mode-0 key (10 923 of the 11 600 keys) alternates spoken / silent on repeated use; the decompile is unambiguous but I could not run the original to confirm it (`Game::lineCycling = false` restores 'always seq 1').
 The juggler's balloon picture (verb 0x17) shows the use: it increments the player's `+0x58C`, Says 201/1/0x17/0 and the end callback `0x1000A240` clears the counter and opens his food stand (`0x10009770`): wares fruit 1, 0x18B17 5, pizza 10, 0x18B1A 15, 0x18B18 20 (unlimited) and the basket-quest item 0x18B59 for 100 (aux 0x4A, only if `+0xC8` bit 0x100 and `+0x98` bit 0x400 is clear); the dialog's close callback `0x10009A00` uses skill 0x25A when `+0x98` bit 0x400 and `+0xD8` bit 0x4000000 is clear. This replaces the earlier note that the picture has 'follow-up lines in seq 2-5': there are none, the extra seqs are alternates picked per Say.
-
-## QGGraphic images (CDN/HDN type 2) - **verified** (`tools/qg_graphic.py`: all 996 CDN + 36 HDN resources decode, byte-exact)
-
-Loaded by the `QGGraphic` constructor `sub_4623F0` (a resource of the config resource manager, id = graphic id) and drawn by
-`sub_4628E0` (vtable slot +0x14 of `off_50A510`). The frame is selected by `sub_4625F0(frame, subImage)`.
-
-```
-u32 mode                    0 raw, 1 raw (index, aux) pairs, 2 RLE, 3 RLE with transparent 0xFF, 4 RLE with 0xFF = keep background
-u32 numFrames
-u16 palette[256]            RGB555 (sub_4623F0 converts it to RGB565 when the display is 565: x = (x & 0xFFE0) << 1 | (x & 0x1F))
-u32 frameOffset[numFrames]  file offsets (table at 0x208)
-frame: u32 x, y, width, height, subCount, v14, v18     (QGGraphic +0x30,+0x34,..,+0x38,+0x3C)
-       u32 subOffset[subCount]      relative to the frame; a sub image is one picture (animation frame / rotation / tile)
-```
-
-* Pixels are 8 bit palette indices. Mode 0: `width` bytes per row. Mode 1: interleaved (index, aux) bytes, aux feeds a second surface
-  (depth/shadow?). Modes 2-4: per row a sequence of control bytes ended by `0`: `c > 0` repeat the next byte `c` times,
-  `c < 0` copy `-c` literal bytes. Mode 3 treats index `0xFF` as transparent (skip); mode 4 takes the pixel from a saved background buffer.
-* Sub image offsets are not necessarily ascending and may repeat (shared images, e.g. the 508 tiles of HDN 101002).
-* Some RLE resources (all RLE ids >= 200000 in mode 3) store the picture **transposed**: `width` lines of `height` entries. The
-  parser tries row-major first and falls back to transposed; the discriminator in the engine is still unknown (not in the header).
-* Examples: 100000 = 640x480 UI frame (mode 2, verified by rendering); 101002 (HDN) = 508 32x32 tiles; 2xxxxx = scene sprites with several sub images.
-* `v14` (1000 or 1 in most) and `v18` (0,1,2,...) are copied to QGGraphic `+0x38/+0x3C`; meaning not yet established.
