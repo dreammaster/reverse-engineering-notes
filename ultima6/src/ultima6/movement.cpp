@@ -25,7 +25,7 @@ uint16_t MovementClasses::flags(int cls) {
 	return cls < 0 || cls >= t.classCount ? (uint16_t)UNLISTED_FLAGS : t.classFlags[cls];
 }
 
-// APPROX(12): not the original's exact behaviour, see docs/approximations.md
+// next_thing_on_square (19A9B-19C04): the squares in the order of the chain: (x, y), (x + 1, y), (x, y + 1), (x + 1, y + 1), the top thing of a square first
 void Movement::touching(int x, int y, int z, std::vector<Touch> &out) const {
 	out.clear();
 	int mask = z == 0 ? 0x3FF : 0xFF;
@@ -37,7 +37,8 @@ void Movement::touching(int x, int y, int z, std::vector<Touch> &out) const {
 	static const int DX[4] = {0, 1, 0, 1}, DY[4] = {0, 0, 1, 1};
 	for (int k = 0; k < 4; ++k) {
 		_world.objectsAt((x + DX[k]) & mask, (y + DY[k]) & mask, z, here);
-		for (int idx : here) {
+		for (size_t n = here.size(); n-- > 0;) { // (the chain of the original has the top thing of a square first: the last of objectsAt)
+			int idx = here[n];
 			const World::Obj &o = _world.objects[idx];
 			int f2 = _world.flags.flags2[(_world.baseTile.firstTile[o.type] + o.frame) & (TileFlags::TILES - 1)];
 			int part = 0;
