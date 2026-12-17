@@ -294,6 +294,28 @@ void Display::conversationBegin(int picNum) {
 	_frameDrawn = true;
 	if (!MainScreen::loadPicture(_files, picNum, img))
 		return;
+	// Conversation_Show: a picture that is in the table of bounds (the original's CompendiumBounds, six records at segment 0x32F5) is a room picture of which only a piece is the icon of the
+	// conversation, the rectangle {left, top, right, bottom} of the picture
+	static const struct {
+		int pic, left, top, right, bottom;
+	} kBounds[] = {{0x9AC, 129, 13, 214, 116}, {0x11B1, 75, 9, 164, 101}, {0x400, 72, 0, 152, 67}, {0x600, 92, 0, 164, 88}, {0x64E, 59, 0, 125, 83}, {0xE19, 103, 0, 189, 98}};
+	for (size_t i = 0; i < sizeof(kBounds) / sizeof(kBounds[0]); i++) {
+		if (kBounds[i].pic != picNum)
+			continue;
+		int w = kBounds[i].right - kBounds[i].left + 1, h = kBounds[i].bottom - kBounds[i].top + 1;
+		std::vector<byte> piece((size_t)w * h, 0);
+		for (int y = 0; y < h; y++)
+			for (int x = 0; x < w; x++) {
+				int sx = kBounds[i].left + x, sy = kBounds[i].top + y;
+				if (sx >= 0 && sy >= 0 && sx < img.width && sy < img.height)
+					piece[(size_t)y * w + x] = img.pixels[(size_t)sy * img.width + sx];
+			}
+		img.pixels = piece;
+		img.width = w;
+		img.height = h;
+		img.x = img.y = 0;
+		break;
+	}
 	byte pal[768];
 	memcpy(pal, img.hasPalette ? img.palette : _screen.palette, 768);
 	_ms.restoreSubPalettes(pal);
