@@ -610,3 +610,29 @@ Ported as `Room200Market::vendorBuyList / vendorSellList / dogWaresList`; the di
 #### Sub-messages (seq 2..n): `QGMessageTree_NextIndex`
 `QGGame_SayImpl` does not speak seq 1 by default: it first calls `tree->NextIndex(noun, verb, cond)` and speaks the node `(noun, verb, cond, seq)` for the returned seq. The state is per key, in the first node (seq 1): `+0xC` mode, `+0xE` count (= the file's subCount, equal to the number of seq nodes), `+0x2C8` cursor (set to 1 by the loader `sub_4D5AD0`). Each call returns the cursor and advances it: **mode 0** counts 1..count and then wraps to 0, so the call after the last line returns 0 (nothing is said: `sub_47DC00` resets the talk manager and runs `onDone` at once) before it starts over; **mode 1** loops 1..count; **mode 2** picks `Random(count) + 1`. The cursor lives in the tree object, i.e. for the room visit. Consequence worth checking against the real game: a single-line mode-0 key (10 923 of the 11 600 keys) alternates spoken / silent on repeated use; the decompile is unambiguous but I could not run the original to confirm it (`Game::lineCycling = false` restores 'always seq 1').
 The juggler's balloon picture (verb 0x17) shows the use: it increments the player's `+0x58C`, Says 201/1/0x17/0 and the end callback `0x1000A240` clears the counter and opens his food stand (`0x10009770`): wares fruit 1, 0x18B17 5, pizza 10, 0x18B1A 15, 0x18B18 20 (unlimited) and the basket-quest item 0x18B59 for 100 (aux 0x4A, only if `+0xC8` bit 0x100 and `+0x98` bit 0x400 is clear); the dialog's close callback `0x10009A00` uses skill 0x25A when `+0x98` bit 0x400 and `+0xD8` bit 0x4000000 is clear. This replaces the earlier note that the picture has 'follow-up lines in seq 2-5': there are none, the extra seqs are alternates picked per Say.
+
+## STR (type 15) and ROM (type 7) - **decoded** (readers in `tools`-less Python snippets: layouts are trivial)
+
+* **STR** (30 records, ids = panorama ids 2000, 2100, ...): `u32 count; { u32 row, u32 column } * count` (size = 4 + 8*count, verified for all
+  30; 851 points; row < 400, column < 4000, i.e. a pixel of the panorama in its column-major buffer). Loaded by the panorama class constructor
+  `sub_49C550` (ReadResource kind 0xD) into `+0x14C` (count) / `+0x154` (array) and used by `sub_49D560`, which rewrites those pixels of the
+  decoded panorama (per RGB555 channel `31 - max(0, 23 - c)` after a callback, with an offset derived from `g_app+0x114`): a list of **light
+  pixels** (windows, lamps, stars) whose brightness follows the time of day.
+* **ROM** (111 records, ids = room numbers * 10): 16 bytes, `u32 viewCountBE-ish` (byte 3 = count 1-4), `u32 +4` (only room 200 has a value:
+  `0x4B800000`), `u32 +8` = **number of panorama views of the room** (the loop count in `QGRoom_ctor`, which builds one `sub_49C550` view per entry with
+  NOD id `room*10 + i`; 90 rooms have 1, 14 have 2, 5 have 3, 2 have 4), `u32 +0xC` (room 200: float 1.588, else 0).
+
+## FTR (type 1) polygon lists - **layout verified** (`tools/ftr.py`: 155 records, 2965 polygons, 20236 points, every record consumed exactly)
+
+Loader `sub_456A10(roomResourceId)` (called from the panorama class `sub_49C550` and `sub_4D36F0`), ReadResource kind 8, builds a list (vtbl `off_50A320`) of polygon objects
+(`sub_456620`, 0x34 bytes: `+0x14` id, `+0x28` point array, `+0x10` count, `+0x18/+0x1C` min x/y and `+0x20/+0x24` max x/y bounding box, maintained
+by `sub_4567A0` while points are added, `+0x30` flag):
+
+```
+s16 count
+count * { s16 id;  s16 zero (always 0);  u16 flag (0 or 1);  s16 numPoints;  numPoints * { s16 x, s16 y } }
+```
+
+x is a panorama column (-239 .. 3997), y -42 .. 1558 (not limited to the 400 pixel panorama height, so these are probably coordinates of another space,
+e.g. screen/projected). `id` is a small number (82 distinct values, 1..); the purpose (hot-spot / occlusion outlines?) is not yet established: look at the
+users of the list (`sub_4D36F0`) next.
