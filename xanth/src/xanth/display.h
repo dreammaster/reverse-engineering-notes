@@ -150,6 +150,8 @@ public:
 	void redrawAll();
 	/** The palette of the game's interface, with the screen as it is (the "Restore?" dialog of the start of play goes over the black screen the intro leaves). */
 	void loadFramePalette();
+	/** The first thing of the sentence being built (word_85012, 0 for none): if it is a companion or a carried thing, its cell is drawn with a yellow background (sub_18F3E). */
+	void setSelectedObject(int obj);
 
 	virtual int printText(const std::string &text);
 	virtual int putChar(int ch);
@@ -286,7 +288,7 @@ private:
 	void clearConversationBubble();
 	void expandText(int edge);
 	void drawInventory();
-	void drawSlot(int picNum, int x, int y);
+	void drawSlot(int picNum, int x, int y, bool selected = false);
 	void collapseText();
 	/** "- MORE -" is on the screen: waits for a click or a key. */
 	bool waitMore();
@@ -352,6 +354,7 @@ private:
 	std::vector<Cell> _cells;            // the icons drawn in the inventory (24 x 20 each)
 	int _inventoryCount;
 	int _inventoryScroll;                // first of the carried things shown (word_85024)
+	int _selectedObj;                    // the first thing of the sentence (word_85012): its cell has a yellow background
 	std::vector<int> _disabledRegions;   // hotspots switched off for this picture: region numbers (1-based) and object ids
 	std::vector<int> _disabledObjects;
 	Legend::RgnFile _rgn;

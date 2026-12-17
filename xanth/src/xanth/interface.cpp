@@ -44,8 +44,13 @@ namespace {
 struct ArrowAfter {
 	Display &d;
 	Display::BusyScope busy;
-	explicit ArrowAfter(Display &display) : d(display), busy(display) {}
-	~ArrowAfter() { d.setCursor(Display::Arrow); }
+	std::function<void()> done;                            // (what the action leaves on screen: the cell of the thing chosen first)
+	explicit ArrowAfter(Display &display, std::function<void()> after = std::function<void()>()) : d(display), busy(display), done(after) {}
+	~ArrowAfter() {
+		d.setCursor(Display::Arrow);
+		if (done)
+			done();
+	}
 };
 } // namespace
 
@@ -56,6 +61,10 @@ void Interface::showVerbs() {
 		names.push_back(v ? v->name : "?");
 	}
 	_display.setVerbs(names);
+}
+
+void Interface::syncSelection() {
+	_display.setSelectedObject(_dobj ? _dobj : _pendingObj);
 }
 
 void Interface::start() {
@@ -192,7 +201,7 @@ void Interface::showObjectVerbs(int obj) {
 }
 
 void Interface::click(int x, int y) {
-	ArrowAfter arrowBack(_display);
+	ArrowAfter arrowBack(_display, [this]() { syncSelection(); });
 	if (_display.closeGrownText(x, y)) {          // (a text that covers the inventory goes away with a click on it or below it)
 		move(x, y);
 		return;
@@ -320,7 +329,7 @@ void Interface::dropSentence() {
 }
 
 void Interface::key(int k) {
-	ArrowAfter arrowBack(_display);
+	ArrowAfter arrowBack(_display, [this]() { syncSelection(); });
 	if (k >= 'a' && k <= 'z')
 		k -= 32;
 	switch (k) {
@@ -384,7 +393,7 @@ void Interface::undo() {
 }
 
 void Interface::doubleClick(int x, int y) {
-	ArrowAfter arrowBack(_display);
+	ArrowAfter arrowBack(_display, [this]() { syncSelection(); });
 	if (_display.closeGrownText(x, y))
 		return;
 	int obj = _display.inventoryObjectAt(x, y);
@@ -683,6 +692,7 @@ void Interface::execute(int dobj, int iobj) {
 	Display::BusyScope busy(_display);          // (a turn waits for clicks and shows pictures: the room stands still meanwhile)
 	_game.state.save(_undoState);               // every command can be undone: the state before it is kept
 	_canUndo = true;
+	_display.setSelectedObject(0);              // (sub_1923E: the sentence is reset, the cells are drawn plain again)
 	_display.beginCommand();
 	_display.selectVerb(-1);
 	_display.setCursor(Display::Hourglass);     // (execute_command: the hourglass while the turn runs, the arrow when it is done)

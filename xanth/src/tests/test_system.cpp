@@ -192,6 +192,30 @@ int main() {
 				fail("the game does not end after the telephone call");
 		}
 	}
+	// the thing chosen first has a yellow background in its cell (a carried thing: picture 0x10A of the Post-It) until the sentence is dropped
+	{
+		game.newGame();
+		ui.start();
+		input.events.clear();
+		game.object_move(44, game.rt.player_obj, 0);
+		game.RoomItem_Draw(0x10);
+		auto yellow = [&]() {
+			int n = 0;
+			for (int y = 152; y < 172; y++)
+				for (int x = 92; x < 116; x++)
+					if (display.screen().get(x, y) == 16)
+						n++;
+			return n;
+		};
+		if (yellow() != 0)
+			fail("a carried thing's cell is yellow before it is chosen");
+		ui.click(100, 162);
+		if (yellow() < 30)
+			fail("the cell of the chosen thing is not yellow");
+		ui.click(160, 100);
+		if (yellow() != 0)
+			fail("the cell stays yellow when the sentence is dropped");
+	}
 	remove("XANTH000.SAV");
 	printf("test_system: %s\n", g_failures ? "FAILED" : "ok");
 	return g_failures ? 1 : 0;

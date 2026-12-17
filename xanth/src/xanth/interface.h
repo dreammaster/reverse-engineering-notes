@@ -57,6 +57,8 @@ private:
 	void showStatus();
 	/** The verb list of the screen. */
 	void showVerbs();
+	/** The cell of the thing chosen first (a companion or a carried thing) gets its yellow background, or loses it when the sentence is gone. */
+	void syncSelection();
 	/** sub_1923E: what was chosen of a sentence so far is dropped. */
 	void dropSentence();
 	std::string message(unsigned id) const { return _game.messages.string(0xF0010000u | id); }

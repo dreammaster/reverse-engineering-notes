@@ -15,7 +15,7 @@ using namespace Legend;
 
 static const int kTextBottom = 151, kSavedTop = 149, kSavedBottom = 196;
 
-Display::Display(const Common::GameFiles &files) : _now(0), _files(files), _game(NULL), _screen(320, 200), _volume(10), _picNum(-1), _compass(0), _frameDrawn(false), _mouseX(160), _mouseY(100), _paging(false), _expanded(false), _input(NULL), _convPicW(0), _convPicH(0), _convBubbleRight(0), _convMenuBottom(0), _selectedVerb(-1), _inventoryCount(0), _inventoryScroll(0), _rgnFile(-1) {
+Display::Display(const Common::GameFiles &files) : _now(0), _files(files), _game(NULL), _screen(320, 200), _volume(10), _picNum(-1), _compass(0), _frameDrawn(false), _mouseX(160), _mouseY(100), _paging(false), _expanded(false), _input(NULL), _convPicW(0), _convPicH(0), _convBubbleRight(0), _convMenuBottom(0), _selectedVerb(-1), _inventoryCount(0), _inventoryScroll(0), _selectedObj(0), _rgnFile(-1) {
 	memset(_drawn, 0, sizeof(_drawn));
 	memset(_flSaved, 0, sizeof(_flSaved));
 	memset(_flPal, 0, sizeof(_flPal));
@@ -54,6 +54,14 @@ void Display::loadFramePalette() {
 	_screen.setPalette(pal);
 }
 
+void Display::setSelectedObject(int obj) {
+	if (obj == _selectedObj)
+		return;
+	_selectedObj = obj;
+	if (_frameDrawn && !_expanded && _game)
+		drawInventory();
+}
+
 void Display::expandText(int edge) {
 	if (_expanded)
 		collapseText();
@@ -75,10 +83,14 @@ void Display::expandText(int edge) {
 	lightenPixel(_screen, 315, 150);
 }
 
-void Display::drawSlot(int picNum, int x, int y) {
+void Display::drawSlot(int picNum, int x, int y, bool selected) {
 	PicImage img;
 	if (!MainScreen::loadPicture(_files, picNum ? picNum : 0x100, img))
 		return;
+	if (selected)
+		for (size_t i = 0; i < img.pixels.size(); i++)
+			if (img.pixels[i] == 254)                         // (the background of the picture, the grey of the cell: yellow, the colour of the chosen verb)
+				img.pixels[i] = 16;
 	drawPicture(_screen, x + img.x, y + img.y, &img.pixels[0], img.width, img.height, (img.flags & 0x40) != 0);
 }
 
@@ -124,7 +136,7 @@ void Display::drawInventory() {
 	// sub_25C55: cells 28 x 22 pixels in a window, left to right and top to bottom
 	int x = 55, y = 152, n = 0;
 	for (;;) {
-		drawSlot(n < (int)companions.size() ? companions[n].pic : 0, x, y);
+		drawSlot(n < (int)companions.size() ? companions[n].pic : 0, x, y, n < (int)companions.size() && companions[n].obj == _selectedObj);
 		if (n < (int)companions.size()) {
 			Cell c = {x, y, companions[n].obj};
 			_cells.push_back(c);
@@ -140,7 +152,7 @@ void Display::drawInventory() {
 	}
 	x = 92, y = 152, n = _inventoryScroll;
 	for (;;) {
-		drawSlot(n < (int)items.size() ? items[n].pic : 0, x, y);
+		drawSlot(n < (int)items.size() ? items[n].pic : 0, x, y, n < (int)items.size() && items[n].obj == _selectedObj);
 		if (n < (int)items.size()) {
 			Cell c = {x, y, items[n].obj};
 			_cells.push_back(c);
