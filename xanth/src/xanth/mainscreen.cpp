@@ -140,6 +140,22 @@ void MainScreen::xorOverlay(const PicImage &room, std::vector<byte> &pixels, con
 	}
 }
 
+void MainScreen::applyOverlay(const PicImage &room, std::vector<byte> &pixels, const std::vector<byte> &base, const PicImage &ov, bool draw) {
+	if (ov.flags & 0x40) {
+		xorOverlay(room, pixels, ov);
+		return;
+	}
+	for (int y = 0; y < ov.height; y++) {
+		for (int x = 0; x < ov.width; x++) {
+			int rx = ov.x + x - room.x, ry = ov.y + y - room.y;
+			if (rx >= 0 && ry >= 0 && rx < room.width && ry < room.height) {
+				size_t at = (size_t)ry * room.width + rx;
+				pixels[at] = draw ? ov.pixels[(size_t)y * ov.width + x] : base[at];
+			}
+		}
+	}
+}
+
 bool MainScreen::drawRoomPicture(Surface &s, const Common::GameFiles &files, int picNum, const std::vector<int> &overlays) const {
 	char name[16];
 	snprintf(name, sizeof(name), "XANTH_%02d.PIC", picNum >> 8);

@@ -1005,6 +1005,7 @@ bool Display::loadRoom(int picNum) {
 		return false;
 	_room = img;
 	_roomPixels = img.pixels;
+	_roomBase = img.pixels;
 	_picNum = picNum;
 	memset(_drawn, 0, sizeof(_drawn));
 	return true;
@@ -1137,7 +1138,7 @@ int Display::setupPicRegions(unsigned address, unsigned count) {
 			changed = 1;
 			PicImage ov;
 			if (MainScreen::loadPicture(_files, table->records[i].pic, ov)) {
-				MainScreen::xorOverlay(_room, _roomPixels, ov);
+				MainScreen::applyOverlay(_room, _roomPixels, _roomBase, ov, false);
 				if (ov.hasPalette) {                 // opening a picture loads its palette too
 					memcpy(_room.palette, ov.palette, 768);
 					_room.hasPalette = true;
@@ -1151,7 +1152,7 @@ int Display::setupPicRegions(unsigned address, unsigned count) {
 		if (!_drawn[i] && overlayVisible(table->records[i])) {
 			PicImage ov;
 			if (MainScreen::loadPicture(_files, table->records[i].pic, ov)) {
-				MainScreen::xorOverlay(_room, _roomPixels, ov);
+				MainScreen::applyOverlay(_room, _roomPixels, _roomBase, ov, true);
 				if (ov.hasPalette) {
 					memcpy(_room.palette, ov.palette, 768);
 					_room.hasPalette = true;

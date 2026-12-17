@@ -46,6 +46,9 @@ public:
 	void drawPictureWindow(Legend::Surface &s, const Legend::PicImage &room, const std::vector<byte> &pixels) const;
 	/** XORs picture `overlay` (frame position from the picture itself) into a room picture's pixels, as setup_pic_regions does for an item. */
 	static void xorOverlay(const Legend::PicImage &room, std::vector<byte> &pixels, const Legend::PicImage &overlay);
+	/** An overlay of the room put in (draw) or taken out again: an exclusive-or picture is xored, one that is not (the opened doors of the dark cavern) replaces the pixels it covers,
+	 *  and is taken out by putting back what the room picture itself (`base`) has there. */
+	static void applyOverlay(const Legend::PicImage &room, std::vector<byte> &pixels, const std::vector<byte> &base, const Legend::PicImage &overlay, bool draw);
 	/** Draws the compass arrows whose bit is set in `bits` (exclusive-or: calling it twice erases them). */
 	void toggleCompassArrows(Legend::Surface &s, unsigned bits) const { drawCompassArrows(s, bits); }
 

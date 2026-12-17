@@ -336,6 +336,7 @@ private:
 	int _picNum;                         // the room picture loaded (-1 = none)
 	Legend::PicImage _room;              // its picture and palette
 	std::vector<byte> _roomPixels;       // the pixels with the overlays that are drawn
+	std::vector<byte> _roomBase;         // the pixels of the room picture alone
 	bool _drawn[64];                     // per record of the current overlay table: is its picture XORed into the pixels
 	unsigned _compass;                   // the arrows that are drawn
 	bool _frameDrawn;
