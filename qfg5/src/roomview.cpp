@@ -198,3 +198,14 @@ void attachVoices(Game &game, VoiceBank &bank) {
 		return bank.durationMs(name);
 	};
 }
+
+int pickNoun(const FtrList &ftr, const PanoCamera &cam, double sx, double sy) {
+	if (!cam.img)
+		return 0;
+	double col, row;
+	cam.screenToPano(sx, sy, col, row);
+	double local = col - cam.img->firstColumn;
+	if (local < 0)
+		local += cam.img->circumference;
+	return ftr.hit((int)floor(local), (int)floor(row));
+}
