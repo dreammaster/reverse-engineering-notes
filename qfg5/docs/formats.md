@@ -633,6 +633,10 @@ s16 count
 count * { s16 id;  s16 zero (always 0);  u16 flag (0 or 1);  s16 numPoints;  numPoints * { s16 x, s16 y } }
 ```
 
-x is a panorama column (-239 .. 3997), y -42 .. 1558 (not limited to the 400 pixel panorama height, so these are probably coordinates of another space,
-e.g. screen/projected). `id` is a small number (82 distinct values, 1..); the purpose (hot-spot / occlusion outlines?) is not yet established: look at the
-users of the list (`sub_4D36F0`) next.
+x is a panorama column (-239 .. 3997), y -42 .. 1558 (not limited to the 400 pixel panorama height).
+**`id` is a noun number**: it is not a 1..n index (only 1 of 155 records is numbered consecutively), the same ids recur in the sibling views of a
+room (records 2000-2003 share 27, 30, 32, 33, 70, 63, ...) and they are the nouns of the room's message tree, so each polygon is the **outline of a
+clickable noun on the panorama** (hit testing: bounding box first, then the polygon). The room's own list is loaded by the panorama class
+(`sub_49C550` -> `sub_456A10(roomResourceId)`, kept at view `+0xB8`); `sub_4D36F0` (the room's world setup, called from `QGRoom_Create`) additionally
+loads the **global record 9000** (43 polygons, ids 3..8 ...) into `[this+0x25C]` next to the shared message tree it builds at `+0x258`. `flag` (1 in 138 of 2965
+polygons) is not understood. The hit-test caller itself has not been traced yet.
