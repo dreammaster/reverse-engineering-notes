@@ -530,6 +530,7 @@ void SlidingBlocks::help() {
 	const Font &font = _d._ms.font10();
 	TextWindow w;
 	w.setup(0x11, 0xF, 0xF7, 0x99, &font, 15, 0x17);
+	fillArea(_s, 0x11, 0xF, 0xF7, 0x99, 0x17);          // (the window is cleared first: the page is one square, not the text's own lines)
 	// (the first text window of the original has the same box: the dialog's button is added to it)
 	const int bx1 = 0x6C, by1 = 0x9F;
 	{

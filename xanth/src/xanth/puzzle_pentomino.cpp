@@ -335,6 +335,7 @@ void PentominoPuzzle::helpWindow(const std::string &text) {
 	bevelFrame(_scr, 0x10, 0x22, 0xF8, 0xAB);
 	TextWindow w;
 	w.setup(0x11, 0x23, 0xF7, 0xAA, &font, 15, 0x17);
+	fillArea(_scr, 0x11, 0x23, 0xF7, 0xAA, 0x17);        // (the window is cleared first: the page is one square, not the text's own lines)
 	w.print(_scr, text);
 	drawButton(kOkButton, false);
 	for (;;) {
