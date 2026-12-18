@@ -366,4 +366,10 @@ TextRef conv_text_77(Game &g) {
 	return msg;
 }
 
+// Screen_RestoreSubPalettes and Palette_proc1: the original edits its palette array (game_palette) in place - the interface's sub-palettes put back, then a grey scale of the entries
+// from 32 up for a room without the attribute 0x13 and without the 3D glasses. The screen keeps its palette in the Display, which loads the interface's colours itself with every
+// picture; generated from the original's code these two wrote through a segment variable into the saved variables (the companion went away in the Void's conversation).
+int Screen_RestoreSubPalettes(Game &) { return 0; }
+int Palette_proc1(Game &) { return 0; }
+
 } // namespace Xanth

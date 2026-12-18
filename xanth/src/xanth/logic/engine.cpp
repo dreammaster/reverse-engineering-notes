@@ -3032,63 +3032,6 @@ TextRef sub_60460(Game &g) {
 	return v6;
 }
 
-// Screen_RestoreSubPalettes
-int Screen_RestoreSubPalettes(Game &g) {
-	Vars &v = g.state.v;
-	Runtime &rt = g.rt;
-	intptr_t v2, p1_es;
-	v2 = 0;
-	p1_es = rt.seg_8AB0E;
-	do {
-		mem8(p1_es, v2 + (0 /* game_palette_r */)) = (((int16)(((int16)v2 / (int16)3) * 0x3F) / (int16)0xF) & 0xFF);
-		v2++;
-		p1_es = p1_es;
-	} while ((int16)v2 < 0x30);
-	memcpy(FAR(SEG(dseg), ((intptr_t)&rt.game_palette_r) + 0x30), rt.Screen_subPalette1, 0x30);
-	memcpy(FAR(SEG(dseg), ((intptr_t)&rt.game_palette_r) + 0x60), &rt.Screen_subPalette2, 0x90);
-	mem16(SEG(dseg), (0 /* game_palette_b */) + 0x30) = 0;
-	mem8(SEG(dseg), (0 /* game_palette_r */) + 0x2FA) = 0x10;
-	mem8(SEG(dseg), (0 /* game_palette_g */) + 0x2FA) = 0x10;
-	mem8(SEG(dseg), (0 /* game_palette_b */) + 0x2FA) = 0x10;
-	mem8(SEG(dseg), (0 /* game_palette_r */) + 0x30) = 0x3F;
-	mem8(SEG(dseg), (0 /* game_palette_g */) + 0x30) = 0x3F;
-	mem8(SEG(dseg), (0 /* game_palette_r */) + 0x2FD) = 0x3F;
-	mem8(SEG(dseg), (0 /* game_palette_g */) + 0x2FD) = 0x3F;
-	mem8(SEG(dseg), (0 /* game_palette_b */) + 0x2FD) = 0x3F;
-	rt.Screen_picPalette = 1;
-	return ((((intptr_t)&rt.game_palette_r) + 0x30 & 0xFF00) | (0x3F & 0xFF));
-}
-
-// Palette_proc1
-int Palette_proc1(Game &g) {
-	Vars &v = g.state.v;
-	Runtime &rt = g.rt;
-	intptr_t v2, v4, r0_1, r1_2, t1, p3_es;
-	r0_1 = g.object_has_attr(v.current_room, 0x13);
-	if (r0_1) {
-		return r0_1;
-	}
-	r1_2 = g.object_is_at(0x54, 1, 1);
-	if (!r1_2) {
-		v2 = 0x60;
-		p3_es = rt.seg_8AA02;
-		do {
-			v4 = (int16)((((0x34 * (mem16(p3_es, v2 + (0 /* game_palette_g */)))) + (0x1F * (mem8(p3_es, v2 + (0 /* game_palette_r */))))) + (0x11 * (mem16(p3_es, v2 + (0 /* game_palette_b */))))) + 0x32) / (int16)0x64;
-			t1 = (int16)((((0x34 * (mem16(p3_es, v2 + (0 /* game_palette_g */)))) + (0x1F * (mem8(p3_es, v2 + (0 /* game_palette_r */))))) + (0x11 * (mem16(p3_es, v2 + (0 /* game_palette_b */))))) + 0x32) / (int16)0x64;
-			mem8(p3_es, v2 + (0 /* game_palette_r */)) = (((int16)((((0x34 * (mem16(p3_es, v2 + (0 /* game_palette_g */)))) + (0x1F * (mem8(p3_es, v2 + (0 /* game_palette_r */))))) + (0x11 * (mem16(p3_es, v2 + (0 /* game_palette_b */))))) + 0x32) / (int16)0x64) & 0xFF);
-			mem8(p3_es, v2 + (0 /* game_palette_g */)) = v4;
-			mem8(p3_es, v2 + (0 /* game_palette_b */)) = v4;
-			v2 += 3;
-			p3_es = p3_es;
-		} while ((int16)v2 < 0x2FA);
-		rt.Screen_picPalette = 1;
-		return ((t1 & 0xFF00) | (v4 & 0xFF));
-	} else {
-		return r1_2;
-	}
-	return 0;
-}
-
 // sub_1EF00
 int sub_1EF00(Game &g) {
 	Vars &v = g.state.v;

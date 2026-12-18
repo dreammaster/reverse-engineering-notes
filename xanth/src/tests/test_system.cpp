@@ -3,11 +3,13 @@
 // Environment: XANTH_DATA (game files; skipped without).
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <deque>
 
 #include "common/files.h"
 #include "xanth/display.h"
 #include "xanth/interface.h"
+#include "xanth/logic/logic.h"
 
 static int g_failures = 0;
 
@@ -215,6 +217,17 @@ int main() {
 		ui.click(160, 100);
 		if (yellow() != 0)
 			fail("the cell stays yellow when the sentence is dropped");
+	}
+	// the palette routines of the original work on the Display's palette: they must not write into the saved variables (the Void's conversation made the companion go away)
+	{
+		game.newGame();
+		ui.start();
+		game.state.v.companion_obj = 5;
+		Xanth::Vars before = game.state.v;
+		Xanth::Screen_RestoreSubPalettes(game);
+		Xanth::Palette_proc1(game);
+		if (memcmp(&before, &game.state.v, sizeof(before)) != 0)
+			fail("Palette_proc1 or Screen_RestoreSubPalettes changes the saved variables");
 	}
 	remove("XANTH000.SAV");
 	printf("test_system: %s\n", g_failures ? "FAILED" : "ok");
