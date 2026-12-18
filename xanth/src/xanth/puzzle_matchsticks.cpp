@@ -376,7 +376,12 @@ void MatchsticksPuzzle::drawButton(int i, bool enabled) {
 		buttonFrame(_s, b.x, b.y, x2, y2, true);
 		font1().drawText(_s, b.x + (x2 - b.x + 1 - font1().textWidth(b.label)) / 2, b.y + 2, b.label, 0);
 	} else {
-		fillArea(_s, b.x + 3, b.y + 2, x2 - 3, y2 - 2, 10);          // (sub_2AF15: the label is wiped out)
+		// sub_2AF15: the label is greyed out, every second pixel of the area is the button's colour again (the label is drawn first: this is also the state at the start)
+		font1().drawText(_s, b.x + (x2 - b.x + 1 - font1().textWidth(b.label)) / 2, b.y + 2, b.label, 0);
+		for (int y = b.y + 2; y <= y2 - 2; y++)
+			for (int x = b.x + 3; x <= x2 - 3; x++)
+				if (((x + y) & 1) == 0)
+					_s.put(x, y, 10);
 	}
 }
 

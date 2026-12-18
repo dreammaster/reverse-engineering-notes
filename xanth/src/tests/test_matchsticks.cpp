@@ -25,8 +25,17 @@ struct Script : Xanth::InputSource {
 	std::deque<Item> items;
 	Xanth::Display *display;
 	std::string folder;
+	int undoInk[2];                                   // the dark pixels of the Undo button at ms_first (nothing to undo: greyed out) and at ms_moved1 (the label as it is)
 
-	Script() : display(NULL) {}
+	Script() : display(NULL) { undoInk[0] = undoInk[1] = 0; }
+	int ink() const {
+		int n = 0;
+		for (int y = 170; y <= 180; y++)
+			for (int x = 269; x <= 309; x++)
+				if (display->screen().get(x, y) < 8)
+					n++;
+		return n;
+	}
 
 	void add(Xanth::InputEvent::Type type, int x, int y, int key) {
 		Item i;
@@ -47,6 +56,10 @@ struct Script : Xanth::InputSource {
 	}
 	Xanth::InputEvent next(Xanth::InputEvent::Type otherwise) {
 		while (!items.empty() && !items.front().shot.empty()) {
+			if (display && items.front().shot == "ms_first")
+				undoInk[0] = ink();
+			if (display && items.front().shot == "ms_moved1")
+				undoInk[1] = ink();
 			if (!folder.empty() && display)
 				display->screen().savePpm(folder + "/" + items.front().shot + ".ppm");
 			items.pop_front();
@@ -129,6 +142,9 @@ int main() {
 	input.shot("ms_level2");
 	input.key('d');
 	result = game.sub_3130B(1);
+	printf("test_matchsticks: the Undo label: %d dark pixels greyed out, %d once there is a move to undo\n", input.undoInk[0], input.undoInk[1]);
+	if (input.undoInk[0] == 0 || input.undoInk[0] * 3 > input.undoInk[1] * 2)
+		fail("the label of the Undo button is not greyed out (dithered) before a move is made");
 	printf("test_matchsticks: first figure solved: result %d, flag %d\n", result, solved[0]);
 	if (result != 1 || solved[0] != 1)
 		fail("the first figure is not solved after the right moves");
