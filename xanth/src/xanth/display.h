@@ -175,6 +175,10 @@ public:
 	virtual void showTitle();
 	virtual void playMusic(int entry, bool loop);
 	virtual void stopMusic();
+	/** sub_230C2: the tune that plays fades out over two seconds and stops (a restored game, a new start). */
+	void fadeOutMusic();
+	/** The tune that plays (the entry of play_music_entry?), -1 for none. */
+	int musicEntry() const { return _musicEntry; }
 	/** set_room_music?: the tune of the room the player is in. */
 	void roomMusic(int room);
 	virtual int other(const char *name, const intptr_t *args, int count);

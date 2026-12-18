@@ -1655,6 +1655,21 @@ void Display::playMusic(int entry, bool loop) {
 	_musicStart = _now;
 }
 
+void Display::fadeOutMusic() {
+	if (!_musicActive)
+		return;
+	const double volume = (_volume > 0 ? _volume : 10) / 10.0;
+	const int steps = 20;
+	for (int i = 1; i <= steps; i++) {
+		_music.setMasterVolume(volume * (steps - i) / steps);
+		flameSleep(100);
+		if (_flEvent.type == InputEvent::Click || _flEvent.type == InputEvent::Key)
+			_flEvent.type = InputEvent::Timeout;        // (the fade is not cut short)
+	}
+	stopMusic();
+	_music.setMasterVolume(volume);
+}
+
 void Display::stopMusic() {
 	_music.stop();
 	_musicActive = false;

@@ -63,6 +63,7 @@ void Game::newGame() {
 	// the segment words of the overlay data (data segments of the overlays that the logic reads tables from): the exe keeps the overlay loader's placeholder values here, the
 	// tables lie where the flat image has them (found by their contents; the oracle does not know them either)
 	rt.word_8AA64 = rt.word_8AA66 = 0x48F7;       // conversation texts
+	rt.word_8AA4A = 0x45E9;                       // the five answers about a door that shimmers (the end of the code of conversation callback 76)
 	rt.word_8AA44 = 0x4483;                       // the weekday names
 	rt.word_8AA46 = 0x4488;
 	rt.word_8AA76 = 0x4AC0;

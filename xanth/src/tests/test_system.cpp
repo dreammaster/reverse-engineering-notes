@@ -115,11 +115,21 @@ int main() {
 		fail("No to Restore? does not begin the game as it is");
 	if (input.dark)
 		fail("the Restore? dialog is shown with a black palette");
+	display.enableMusic(true);
+	display.playMusic(0x101, true);                 // (the intro's tune plays when the saved game is asked for)
+	const bool tune = display.musicEntry() == 0x101;
+	if (!tune)
+		fail("the intro's tune does not play");
 	input.click(160, 95);
 	input.key(13);
 	ui.startUp();
 	if (!input.events.empty() || game.state.v.score == 99)
 		fail("Yes to Restore? does not bring the saved game back");
+	if (tune && display.musicEntry() == 0x101)
+		fail("the tune that played goes on after a saved game is restored");
+	if (tune && display.musicEntry() != (game.state.v.flag_8532E_sword ? 0x302 : 0x307))
+		fail("the tune of the room is not started after a saved game is restored");
+	display.enableMusic(false);
 
 	// Undo with nothing to undo: the dialog comes again; then Start over begins the game anew
 	game.state.v.score = 55;
@@ -228,6 +238,12 @@ int main() {
 		Xanth::Palette_proc1(game);
 		if (memcmp(&before, &game.state.v, sizeof(before)) != 0)
 			fail("Palette_proc1 or Screen_RestoreSubPalettes changes the saved variables");
+	}
+	// the five answers about the door that shimmers (conversation text 25): the table lies in the code of another overlay in the original
+	for (int i = 0; i < 5; i++) {
+		game.state.v.word_85270 = i;
+		if (Xanth::conv_text_25(game).id != MSG(53, 4 + i) || game.rt.voice_track != 0x4C2 + i)
+			fail("the answer about the door that shimmers is not found");
 	}
 	remove("XANTH000.SAV");
 	printf("test_system: %s\n", g_failures ? "FAILED" : "ok");
