@@ -82,16 +82,14 @@ int loc_4F221(Game &g) {
 int loc_5103F(Game &g) {
 	Vars &v = g.state.v;
 	Runtime &rt = g.rt;
-	g.object_has_attr(0x5C, 0xE);
-	return 0;
+	return g.object_has_attr(0x5C, 0xE);
 }
 
 // loc_51061
 int loc_51061(Game &g) {
 	Vars &v = g.state.v;
 	Runtime &rt = g.rt;
-	g.object_has_attr(0x5E, 0xE);
-	return 0;
+	return g.object_has_attr(0x5E, 0xE);
 }
 
 // loc_51072
@@ -137,8 +135,7 @@ int loc_544FC(Game &g) {
 int loc_54523(Game &g) {
 	Vars &v = g.state.v;
 	Runtime &rt = g.rt;
-	g.object_has_attr(0x83, 0xE);
-	return 0;
+	return g.object_has_attr(0x83, 0xE);
 }
 
 // loc_55C80
@@ -183,8 +180,7 @@ int loc_56E3A(Game &g) {
 int loc_57960(Game &g) {
 	Vars &v = g.state.v;
 	Runtime &rt = g.rt;
-	g.object_has_attr(0x73, 0xA);
-	return 0;
+	return g.object_has_attr(0x73, 0xA);
 }
 
 // loc_59051
@@ -257,8 +253,7 @@ int loc_5B562(Game &g) {
 int loc_5B57A(Game &g) {
 	Vars &v = g.state.v;
 	Runtime &rt = g.rt;
-	g.object_has_attr(0xBF, 0xE);
-	return 0;
+	return g.object_has_attr(0xBF, 0xE);
 }
 
 // loc_5E2E1
@@ -506,8 +501,7 @@ int loc_6DDE0(Game &g) {
 int loc_6DDF8(Game &g) {
 	Vars &v = g.state.v;
 	Runtime &rt = g.rt;
-	g.object_parent_is(0x138, 0x128);
-	return 0;
+	return g.object_parent_is(0x138, 0x128);
 }
 
 // loc_6DE09
@@ -595,8 +589,7 @@ int loc_701A4(Game &g) {
 int loc_701BC(Game &g) {
 	Vars &v = g.state.v;
 	Runtime &rt = g.rt;
-	g.object_has_attr(0x144, 0xE);
-	return 0;
+	return g.object_has_attr(0x144, 0xE);
 }
 
 // loc_701CD
@@ -786,8 +779,7 @@ int loc_75CB7(Game &g) {
 int loc_75CC6(Game &g) {
 	Vars &v = g.state.v;
 	Runtime &rt = g.rt;
-	g.object_has_attr(0x182, 0xA);
-	return 0;
+	return g.object_has_attr(0x182, 0xA);
 }
 
 // loc_76471
@@ -831,8 +823,7 @@ int loc_764B4(Game &g) {
 int loc_764DF(Game &g) {
 	Vars &v = g.state.v;
 	Runtime &rt = g.rt;
-	g.object_has_attr(0x189, 0xA);
-	return 0;
+	return g.object_has_attr(0x189, 0xA);
 }
 
 // loc_764F0
@@ -881,8 +872,7 @@ int loc_78361(Game &g) {
 int loc_789B3(Game &g, Word arg0) {
 	Vars &v = g.state.v;
 	Runtime &rt = g.rt;
-	g.object_has_attr(arg0, 0xA);
-	return 0;
+	return g.object_has_attr(arg0, 0xA);
 }
 
 // loc_78B98

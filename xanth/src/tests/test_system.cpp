@@ -254,6 +254,16 @@ int main() {
 				fail("the animation of a cylinder is not found");
 		}
 	}
+	// the picture of an opened thing is drawn when the callback of the overlay table says "open": the door of the Void is shown closed until it has the attribute 0xE, open after
+	{
+		game.newGame();
+		game.object_clear_attr(0xBF, 0xE);
+		if (!Xanth::loc_5B562(game) || Xanth::loc_5B57A(game))
+			fail("the closed door of the Void is not shown closed");
+		game.object_set_attr(0xBF, 0xE);
+		if (Xanth::loc_5B562(game) || !Xanth::loc_5B57A(game))
+			fail("the opened door of the Void is not shown open");
+	}
 	remove("XANTH000.SAV");
 	printf("test_system: %s\n", g_failures ? "FAILED" : "ok");
 	return g_failures ? 1 : 0;

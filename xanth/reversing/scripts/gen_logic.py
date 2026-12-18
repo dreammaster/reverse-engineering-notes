@@ -524,6 +524,9 @@ def main():
             # the two halves of a text pointer that the program kept in registers (dx = segment): the segment of a text is not modelled, the pointer alone is the text
             for m in set(re.findall(r"(p\d+)_dx = hi\(", t)):
                 t = t.replace("FAR(%s_dx, %s_ax)" % (m, m), "%s_ax" % m)
+            # the callbacks of the overlay tables that end with a call (loc_5B57A: "call object_has_attr?, retf"): the value of the call is what they return; the structured output drops it
+            if n.startswith("loc_"):
+                t = re.sub(r"(\n\t)(g\.(?:object_has_attr|object_parent_is)\([^;\n]*\));(\n\treturn 0;\n\})", r"\1return \2;\n}", t)
             for old, new in PATCHES.get(logic_name(n), []):
                 old = old.replace(chr(10), NL)
                 assert old in t, "patch for %s does not apply" % n
