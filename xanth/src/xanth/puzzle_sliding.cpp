@@ -939,6 +939,9 @@ int SlidingBlocks::run() {
 	d._anims.clear();
 	_release = d._input && d._input->setReleaseEvents(true);
 	d.fadeScreenOut();
+	d._frameDrawn = false;                                // (the puzzle fills the screen: no name of an object under the pointer, as the main screen is left)
+	d._picNum = -1;
+	d._hover.clear();
 	if (!MainScreen::loadPicture(d._files, 0x20, _woodPic)) {
 		const intptr_t redraw[5] = {0x10, 0, 0, 0, 0};
 		d.other("RoomItem_Draw", redraw, 5);

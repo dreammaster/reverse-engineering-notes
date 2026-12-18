@@ -19,9 +19,20 @@ static void fail(const char *what) {
 /** Escape comes now and then (whatever the puzzle asks first - a text to dismiss, a help page - takes the first ones); at the end the input is over. */
 struct Script : Xanth::InputSource {
 	int waits;
-	Script() : waits(0) {}
+	Xanth::Display *display;
+	int hoverInk;                                         // pixels of the name under the pointer that the last wait could show (the fading out before the puzzle may still show it)
+	Script() : waits(0), display(NULL), hoverInk(-1) {}
 	Xanth::InputEvent next(Xanth::InputEvent::Type otherwise) {
 		waits++;
+		if (display) {
+			Legend::Surface shown;
+			display->render(shown);
+			hoverInk = 0;
+			for (int y = 110; y <= 126; y++)
+				for (int x = 51; x <= 314; x++)
+					if (shown.get(x, y) != display->screen().get(x, y) && !(x >= display->mouseX() && x < display->mouseX() + 16 && y >= display->mouseY() && y < display->mouseY() + 16))
+						hoverInk++;
+		}
 		Xanth::InputEvent e;
 		if (waits > 20000) {
 			e.type = Xanth::InputEvent::Quit;
@@ -64,6 +75,7 @@ int main() {
 	ui.start();
 	Script input;
 	display.setInput(&input);
+	input.display = &display;
 
 	static const struct {
 		int object;
@@ -78,6 +90,8 @@ int main() {
 		game.object_move(obj, 1, 0);                      // (into the player's hands)
 		Legend::Surface before = display.screen();
 		input.waits = 0;
+		input.hoverInk = -1;
+		display.setHoverName("some object under the pointer");
 		game.executeCommand(0x2F, obj, 0);
 		int diff = 0;
 		for (int y = 4; y <= 125; y++)
@@ -85,6 +99,8 @@ int main() {
 				if (before.get(x, y) != display.screen().get(x, y))
 					diff++;
 		printf("test_puzzle_flow: %s: %d waits, %d pixels of the picture window differ from before\n", kPuzzles[k].name, input.waits, diff);
+		if (input.hoverInk != 0)
+			fail("the name of an object under the pointer stays on the screen of the puzzle");
 		if (input.waits < 1)
 			fail("the puzzle did not wait for the player");
 		if (input.waits > 20000)

@@ -1146,6 +1146,9 @@ int PentominoPuzzle::run() {
 	memcpy(savedPalette, _scr.palette, sizeof(savedPalette));
 	_d._game->call_object_handler(_d._game->state.v.current_room, 0x18);
 	_d.fadeScreenOut();
+	_d._frameDrawn = false;                                // (the puzzle fills the screen: no name of an object under the pointer, as the main screen is left)
+	_d._picNum = -1;
+	_d._hover.clear();
 	int solved = 0;
 	if (loadBackground()) {
 		for (;;) {
