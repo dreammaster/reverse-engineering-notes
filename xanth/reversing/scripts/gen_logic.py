@@ -118,6 +118,8 @@ PATCHES["objh_379"] = [(
 			go_to_room(g, 0x1A8);
 			return 1;
 """)]
+# sub_40B7A reads the byte at offset 0x66 of the record of an object in the table of the code segment 051 (the listing shows the address as the label byte_33A76)
+PATCHES["sub_40B7A"] = [("v8 = (arg0 * 6) + ((intptr_t)&rt.byte_33A76);", "v8 = (arg0 * 6) + 0x66;"), ("v8_hi = SEG(seg051);", "v8_hi = rt.seg_8AA06;")]
 PATCHES["objh_380"] = [(
     "mem8(SEG(seg193), 0x1396) = (mem8(SEG(seg193), 0x1396)) - 0x20;",
     "rt.word_81A66[0] -= 0x20;            // (capital letter at the start of the number word)")]
@@ -361,12 +363,12 @@ def overlay_tables(ctx):
         if len(pushes) < 3:
             continue
         ops = [value(j, op) if re.match(r"^([a-d][xl]|[sd]i)$", op) else op for j, op in pushes]
-        m = re.match(r"^offset unk_([0-9A-F]+)$", ops[0] or "")
+        m = re.match(r"^(?:offset unk_([0-9A-F]+)|offset byte_([0-9A-F]+)|\(offset byte_([0-9A-F]+)\+([0-9A-F]+)h\))$", ops[0] or "")
         c = ops[2]
         if not m or not c:
             continue
         cnt = int(c[:-1], 16) if c.lower().endswith("h") else int(c)
-        addr = int(m.group(1), 16)
+        addr = int(m.group(1) or m.group(2) or m.group(3), 16) + (int(m.group(4), 16) if m.group(4) else 0)
         out[addr] = max(out.get(addr, 0), cnt)
     return out
 
@@ -527,6 +529,11 @@ def main():
             # the callbacks of the overlay tables that end with a call (loc_5B57A: "call object_has_attr?, retf"): the value of the call is what they return; the structured output drops it
             if n.startswith("loc_"):
                 t = re.sub(r"(\n\t)(g\.(?:object_has_attr|object_parent_is)\([^;\n]*\));(\n\treturn 0;\n\})", r"\1return \2;\n}", t)
+            # immediates that the listing shows as the offset of a label in the data segment or in a code segment, although they are numbers: the number of a picture (the sink's last animation is
+            # picture 0xD39, where the program's table of overlay segments happens to lie) and the address of a table of overlays (setup_pic_regions: the code segment 143's, at linear 0x66BA2)
+            t = t.replace("(intptr_t)&rt.rtlink_segments", "0xD39")
+            t = t.replace("g.disable_pic_regions(((intptr_t)&rt.byte_66BA2) + 0x24, SEG(seg143), ", "g.disable_pic_regions(0x66BC6, ")
+            t = t.replace("g.setup_pic_regions((intptr_t)&rt.byte_66BA2, ", "g.setup_pic_regions(0x66BA2, ")
             for old, new in PATCHES.get(logic_name(n), []):
                 old = old.replace(chr(10), NL)
                 assert old in t, "patch for %s does not apply" % n

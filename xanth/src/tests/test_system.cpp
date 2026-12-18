@@ -306,6 +306,22 @@ int main() {
 			fail("text printed after a message that ended with 0x0B does not replace what the window showed");
 		display.beginCommand();
 	}
+	// the trays the troll puts on the tables of his living room are drawn (the table of overlays of the room is found by its address)
+	{
+		game.newGame();
+		game.state.v.current_room = 0x112;
+		game.RoomItem_Draw(0x10);
+		const Legend::Surface before = display.screen();
+		game.object_move(0x121, 0x11C, 1);
+		game.RoomItem_Draw(0x10);
+		int changed = 0;
+		for (int y = 4; y < 126; y++)
+			for (int x = 51; x < 315; x++)
+				if (before.get(x, y) != display.screen().get(x, y))
+					changed++;
+		if (changed < 100)
+			fail("a tray on the table of the troll's living room is not drawn");
+	}
 	// a sentence too wide for the picture window is cut short at a space and ends with "..."; a short one stays
 	display.setHoverName("Put the firecracker in the wall of fire");
 	if (display.hoverName() != "Put the firecracker in the wall of...")

@@ -455,6 +455,16 @@ static const OverlayRecord kOverlay656E0[] = {
 	{259, 258, 0x5, 0, ovl_loc_6453A},
 	{260, 258, 0x0, 0, nullptr},
 };
+static const OverlayRecord kOverlay66BA2[] = {
+	{289, 284, 0xB16, 0, nullptr},
+	{290, 284, 0xB17, 0, nullptr},
+	{291, 283, 0xB18, 0, nullptr},
+};
+static const OverlayRecord kOverlay66BC6[] = {
+	{289, 284, 0x0, 0, nullptr},
+	{290, 284, 0x0, 0, nullptr},
+	{291, 283, 0x0, 0, nullptr},
+};
 static const OverlayRecord kOverlay6F330[] = {
 	{312, 296, 0xC01, 0, nullptr},
 	{301, 296, 0xC02, 0, ovl_loc_6DDE0},
@@ -800,7 +810,7 @@ static const OverlayRecord kOverlay88AC0[] = {
 	{494, 478, 0x0, 0, nullptr},
 };
 
-const OverlayTable kOverlayTables[98] = {
+const OverlayTable kOverlayTables[100] = {
 	{0x4D880, 9, kOverlay4D880},
 	{0x4D8EC, 9, kOverlay4D8EC},
 	{0x4F1A8, 3, kOverlay4F1A8},
@@ -833,6 +843,8 @@ const OverlayTable kOverlayTables[98] = {
 	{0x644E4, 4, kOverlay644E4},
 	{0x656B0, 4, kOverlay656B0},
 	{0x656E0, 3, kOverlay656E0},
+	{0x66BA2, 3, kOverlay66BA2},
+	{0x66BC6, 3, kOverlay66BC6},
 	{0x6F330, 11, kOverlay6F330},
 	{0x6F3B4, 6, kOverlay6F3B4},
 	{0x700E0, 3, kOverlay700E0},
@@ -900,6 +912,6 @@ const OverlayTable kOverlayTables[98] = {
 	{0x88AB4, 1, kOverlay88AB4},
 	{0x88AC0, 1, kOverlay88AC0},
 };
-const unsigned kOverlayTableCount = 98;
+const unsigned kOverlayTableCount = 100;
 
 } // namespace Xanth

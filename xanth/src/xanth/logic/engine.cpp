@@ -2528,8 +2528,8 @@ int sub_40B7A(Game &g, Word arg0, Word arg1) {
 	v2 = 0;
 	v4 = g.object_get_list_head(arg0, arg1);
 	if (v4 != 0) {
-		v8 = (arg0 * 6) + ((intptr_t)&rt.byte_33A76);
-		v8_hi = SEG(seg051);
+		v8 = (arg0 * 6) + 0x66;
+		v8_hi = rt.seg_8AA06;
 		do {
 			if ((mem8(v8_hi, v8)) != 1) {
 				v2++;

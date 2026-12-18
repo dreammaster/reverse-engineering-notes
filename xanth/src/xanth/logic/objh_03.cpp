@@ -505,13 +505,13 @@ int objh_249(Game &g, Word arg0) {
 			g.sub_2A5B4();
 			g.sub_2A207(0xB19, 0x13, 0, 0);
 			rt.byte_88182 = 1;
-			return g.setup_pic_regions((intptr_t)&rt.byte_66BA2, 3);
+			return g.setup_pic_regions(0x66BA2, 3);
 		} else {
-			return g.setup_pic_regions((intptr_t)&rt.byte_66BA2, 3);
+			return g.setup_pic_regions(0x66BA2, 3);
 		}
 		break;
 	case 23:
-		g.disable_pic_regions(((intptr_t)&rt.byte_66BA2) + 0x24, SEG(seg143), 3);
+		g.disable_pic_regions(0x66BC6, 3);
 		goto L39;
 	case 24:
 		goto L38;
@@ -1714,7 +1714,7 @@ int objh_268(Game &g, Word arg0) {
 						g.sub_29F77(0xD00, 0x19, 0);
 						g.sub_29F77(0xD19, 0x10, 0);
 						g.sub_29F77(0xD29, 0x10, 0);
-						g.sub_29F77((intptr_t)&rt.rtlink_segments, 0xF, 0);
+						g.sub_29F77(0xD39, 0xF, 0);
 						g.MouseCursor_SetSmallArrow();
 					}
 					if (v.flag_85315_sink == 0) {
@@ -1779,7 +1779,7 @@ int objh_268(Game &g, Word arg0) {
 					g.sub_29F77(0xD00, 0x19, 0);
 					g.sub_29F77(0xD19, 0x10, 0);
 					g.sub_29F77(0xD29, 0x10, 0);
-					g.sub_29F77((intptr_t)&rt.rtlink_segments, 0xF, 0);
+					g.sub_29F77(0xD39, 0xF, 0);
 					g.MouseCursor_SetSmallArrow();
 				}
 				g.Font_WriteMessage(MSG(38, 0));
