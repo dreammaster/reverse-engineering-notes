@@ -245,6 +245,15 @@ int main() {
 		if (Xanth::conv_text_25(game).id != MSG(53, 4 + i) || game.rt.voice_track != 0x4C2 + i)
 			fail("the answer about the door that shimmers is not found");
 	}
+	// the animations of the cylinders (a table of {first picture, count} after the code of the room's handler)
+	{
+		const int first[5] = {0xE56, 0xE5F, 0xE67, 0xE71, 0xE7A}, count[5] = {9, 8, 10, 9, 8};
+		for (int i = 0; i < 5; i++) {
+			Xanth::TextRef t = game.exeText(game.rt.word_8AAE8, i * 4);
+			if ((t.id & 0xFFFF) != (unsigned)first[i] || (t.id >> 16) != (unsigned)count[i])
+				fail("the animation of a cylinder is not found");
+		}
+	}
 	remove("XANTH000.SAV");
 	printf("test_system: %s\n", g_failures ? "FAILED" : "ok");
 	return g_failures ? 1 : 0;
