@@ -285,6 +285,17 @@ int main() {
 		if (arrows() != lit)
 			fail("the compass arrows go away when the map and the picture are switched to and fro");
 	}
+	// a sentence too wide for the picture window is cut short at a space and ends with "..."; a short one stays
+	display.setHoverName("Put the firecracker in the wall of fire");
+	if (display.hoverName() != "Put the firecracker in the wall of...")
+		fail("the sentence line is not cut short to fit the picture window");
+	display.setHoverName("Throw the firecracker in the wall of fire");
+	if (display.hoverName() != "Throw the firecracker in the wall...")
+		fail("the sentence line is not cut short again when it still does not fit");
+	display.setHoverName("Look at the computer");
+	if (display.hoverName() != "Look at the computer")
+		fail("a short sentence line is changed");
+	display.setHoverName("");
 	remove("XANTH000.SAV");
 	printf("test_system: %s\n", g_failures ? "FAILED" : "ok");
 	return g_failures ? 1 : 0;

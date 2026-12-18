@@ -88,9 +88,19 @@ void Interface::startUp() {
 /** The short form of an object in the sentence line: its alternative name with an article ("the computer"), a proper name as it is. */
 std::string Interface::shortName(int obj) {
 	std::string alt = _game.objectNames.name(_game.state.objects.altNameOffset(obj));
-	if (alt.empty() || _game.state.objects.hasAttr(obj, 2))
-		return _game.print_obj(2, obj);
+	if (alt.empty() || _game.state.objects.hasAttr(obj, 2)) {
+		std::string s = _game.print_obj(2, obj);
+		return s.substr(s.find_first_not_of(' ') == std::string::npos ? s.size() : s.find_first_not_of(' '));        // (the sentence puts the space between the words itself)
+	}
 	return "the " + alt;
+}
+
+/** The preposition of a verb in the sentence line (build_command_line?): "on" becomes "in" for a second thing that is a container (attribute 0x11) or has the attribute 1, unless the verb is 0x59. */
+std::string Interface::prepositionFor(const VerbInfo *info, int verb, int iobj) {
+	std::string p = info && info->preposition ? info->preposition : "";
+	if (p == "on" && iobj && verb != 0x59 && (_game.state.objects.hasAttr(iobj, 0x11) || _game.state.objects.hasAttr(iobj, 1)))
+		return "in";
+	return p;
 }
 
 void Interface::move(int x, int y) {
@@ -114,7 +124,7 @@ void Interface::move(int x, int y) {
 				if (_verbIds[i] == 0x38)
 					_display.selectVerb((int)i);
 			_putHover = true;
-			name = std::string(info->name) + " " + shortName(_pendingObj) + (info->preposition ? std::string(" ") + info->preposition : "") + " " + shortName(obj);
+			name = std::string(info->name) + " " + shortName(_pendingObj) + (info->preposition ? " " + prepositionFor(info, 0x38, obj) : std::string()) + " " + shortName(obj);
 			_display.setHoverName(name);
 			return;
 		}
@@ -129,7 +139,7 @@ void Interface::move(int x, int y) {
 		if (_dobj) {
 			line += " " + shortName(_dobj);
 			if (info && info->preposition)
-				line += std::string(" ") + info->preposition;
+				line += " " + prepositionFor(info, _verb, obj && info->objects > 0 && obj != _dobj ? obj : 0);
 		}
 		if (!obj && _pendingObj && !_dobj)
 			obj = _pendingObj;

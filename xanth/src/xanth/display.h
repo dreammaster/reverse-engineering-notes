@@ -77,7 +77,9 @@ public:
 	/** A click on the grown text window or below it takes it away: the inventory is shown again and the text pane is empty. Returns true if the click was that (and is used up). */
 	bool closeGrownText(int x, int y);
 	Cursor cursor() const { return (Cursor)_cursor; }
-	void setHoverName(const std::string &name) { _hover = name; }
+	/** The name or sentence under the pointer; one that is too wide for the picture window is cut short with "..." (sub_19004: at the last space, until it fits). */
+	void setHoverName(const std::string &name);
+	const std::string &hoverName() const { return _hover; }
 	int mouseX() const { return _mouseX; }
 	int mouseY() const { return _mouseY; }
 	/** The screen as the player sees it: the game screen plus the hover name and the mouse pointer (neither is part of what the game draws). */

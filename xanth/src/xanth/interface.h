@@ -13,6 +13,8 @@
 
 namespace Xanth {
 
+struct VerbInfo;
+
 class Interface {
 public:
 	Interface(Game &game, Display &display);
@@ -50,6 +52,7 @@ public:
 private:
 	void execute(int dobj, int iobj);
 	std::string shortName(int obj);
+	std::string prepositionFor(const VerbInfo *info, int verb, int iobj);
 	int defaultVerb(int obj);
 	void diskMenu();
 	/** What the game asks of the system (Display::setSystemHook): start over (1), restore a saved game with its dialog (2), undo (3), quit (4), the score box (5), save the game with its dialog (6). */

@@ -264,6 +264,15 @@ static const uint16 kHourglassCursor[32] = {
 	0x003F, 0x003F, 0x807F, 0xC0FF, 0xE1FF, 0xE1FF, 0xC0FF, 0x807F, 0x003F, 0x003F, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF,
 	0x0000, 0x7F80, 0x3F00, 0x1E00, 0x0C00, 0x0C00, 0x1E00, 0x3F00, 0x7F80, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000};
 
+void Display::setHoverName(const std::string &name) {
+	_hover = name;
+	// the line is 264 pixels wide at most (the width of the text in font 1 and two more): the last word goes, the space before it becomes "..." (the original's "put the firecracker in the wall of...")
+	while (_hover != "..." && !_hover.empty() && _ms.font1().textWidthOutlined(_hover) + 2 >= 0x108) {
+		size_t at = _hover.rfind(' ');
+		_hover = (at == std::string::npos ? std::string() : _hover.substr(0, at)) + "...";
+	}
+}
+
 void Display::render(Surface &out) const {
 	out = _screen;
 	if (!_hover.empty() && _frameDrawn && !_convPicH) {         // (no name under the pointer while a conversation is shown)
