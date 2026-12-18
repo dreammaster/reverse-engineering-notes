@@ -285,6 +285,27 @@ int main() {
 		if (arrows() != lit)
 			fail("the compass arrows go away when the map and the picture are switched to and fro");
 	}
+	// the text printed after a 0x0B (wputchar, or at the end of a message) replaces what the window showed, the text before it stays (the sink that fills: the second sentence replaces the first)
+	{
+		game.newGame();
+		ui.start();
+		display.beginCommand();
+		display.printText("first");
+		display.printText("second");
+		if (display.turnText().size() != 2)
+			fail("text printed in a turn does not follow the text before it");
+		display.putChar(0x0B);
+		display.printText("third");
+		if (display.turnText().size() != 1 || display.turnText()[0] != "third")
+			fail("text printed after a 0x0B does not replace what the window showed");
+		display.printText("fourth\x0B");
+		if (display.turnText().size() != 2)
+			fail("text printed after a text that ended with 0x0B is not kept with it");
+		display.printText("fifth");
+		if (display.turnText().size() != 1 || display.turnText()[0] != "fifth")
+			fail("text printed after a message that ended with 0x0B does not replace what the window showed");
+		display.beginCommand();
+	}
 	// a sentence too wide for the picture window is cut short at a space and ends with "..."; a short one stays
 	display.setHoverName("Put the firecracker in the wall of fire");
 	if (display.hoverName() != "Put the firecracker in the wall of...")

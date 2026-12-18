@@ -80,6 +80,8 @@ public:
 	/** The name or sentence under the pointer; one that is too wide for the picture window is cut short with "..." (sub_19004: at the last space, until it fits). */
 	void setHoverName(const std::string &name);
 	const std::string &hoverName() const { return _hover; }
+	/** What the text window shows of this turn (the pieces printed since it was cleared). */
+	const std::vector<std::string> &turnText() const { return _turnText; }
 	int mouseX() const { return _mouseX; }
 	int mouseY() const { return _mouseY; }
 	/** The screen as the player sees it: the game screen plus the hover name and the mouse pointer (neither is part of what the game draws). */
@@ -350,6 +352,7 @@ private:
 	std::string _hover;
 	bool _paging;                        // the text of this turn is longer than the grown window: "- MORE -" pages (set_window_pause?)
 	bool _expanded;                      // the text window has grown over the inventory
+	bool _textFlushed = false;           // the text so far was shown for good (wputchar(0x0B)): the next text replaces it instead of following it
 	std::vector<std::string> _turnText;  // what was printed since the command began (printed again when the window grows)
 	std::vector<byte> _below;            // what it covers
 	InputSource *_input;

@@ -213,6 +213,7 @@ bool Display::closeGrownText(int x, int y) {
 void Display::beginCommand() {
 	if (!_frameDrawn)
 		return;
+	_textFlushed = false;
 	collapseText();
 	fillArea(_screen, 51, 129, 314, 148, 23);
 	_text.home();
@@ -955,9 +956,26 @@ int Display::objectAt(int x, int y, bool orRoom) {
 	return orRoom ? _game->state.v.current_room : 0;
 }
 
-int Display::printText(const std::string &text) {
-	note(text);
+int Display::printText(const std::string &full) {
+	note(full);
 	if (!_frameDrawn)
+		return 0;
+	// the text window of the original collects what is printed and shows it when a 0x0B comes (the end of the turn's text, or in the middle of a turn before a pause or a picture
+	// is played): the window is cleared and holds the text collected since the last 0x0B; what follows the 0x0B in a message is not part of it
+	std::string text = full;
+	const size_t mark = text.find('\x0B');
+	if (mark != std::string::npos)
+		text.erase(mark);
+	if (_textFlushed && !text.empty()) {
+		_textFlushed = false;
+		beginCommand();
+	}
+	struct Flush {
+		Display &d;
+		bool on;
+		~Flush() { if (on) d._textFlushed = true; }
+	} flush = {*this, mark != std::string::npos};
+	if (text.empty())
 		return 0;
 	if (_convMenuBottom && _convPicH) {          // (text from the game logic while a conversation's options are shown, e.g. an option's answer: the list goes first, as it does before a line of speech)
 		_ms.restoreMarble(_screen, 0, _convPicH + 6, 319, 199);
@@ -1016,6 +1034,7 @@ int Display::showTextBox(const std::string &text) {
 		fillArea(_screen, 51, 129, 314, (_expanded ? _text.bottom() : kTextBottom) - 3, 23);
 		_text.home();
 		_turnText.clear();
+		_textFlushed = false;
 	}
 	return printText(text);
 }
@@ -1023,7 +1042,9 @@ int Display::showTextBox(const std::string &text) {
 int Display::putChar(int ch) {
 	if (!_frameDrawn)
 		return 0;
-	if (ch == '\n')
+	if (ch == 0x0B)
+		_textFlushed = true;
+	else if (ch == '\n')
 		_text.newLine(_screen);
 	else if (ch >= 0x20 && ch < 0x7F)
 		printText(std::string(1, (char)ch));          // wputchar: one character through the same word wrap
