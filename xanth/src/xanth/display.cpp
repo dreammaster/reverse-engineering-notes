@@ -1150,6 +1150,8 @@ int Display::setupPicRegions(unsigned address, unsigned count) {
 		return 0;
 	if (count > table->count)
 		count = table->count;
+	if (count > ARRAYSIZE(_drawn))
+		count = ARRAYSIZE(_drawn);
 	if (getenv("XANTH_TRACE"))
 		for (unsigned i = 0; i < count; i++)
 			fprintf(stderr, "  overlay %X[%u] pic %X visible %d drawn %d\n", address, i, table->records[i].pic, overlayVisible(table->records[i]) ? 1 : 0, _drawn[i] ? 1 : 0);

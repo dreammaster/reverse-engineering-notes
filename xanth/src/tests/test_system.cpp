@@ -264,6 +264,27 @@ int main() {
 		if (Xanth::loc_5B562(game) || !Xanth::loc_5B57A(game))
 			fail("the opened door of the Void is not shown open");
 	}
+	// the room of the Barrow maze has an overlay table of 76 records: the compass arrows stay lit when the map and the picture are switched to and fro
+	{
+		game.newGame();
+		game.state.v.current_room = 205;
+		game.RoomItem_Draw(0x10);
+		auto arrows = [&]() {
+			int n = 0;
+			for (int y = 129; y < 170; y++)
+				for (int x = 4; x < 46; x++)
+					if (display.compassAt(x, y) >= 0)
+						n++;
+			return n;
+		};
+		const int lit = arrows();
+		if (lit == 0)
+			fail("the room of the Barrow maze shows no arrows on the compass");
+		for (int i = 0; i < 4; i++)
+			ui.click(14, 188);
+		if (arrows() != lit)
+			fail("the compass arrows go away when the map and the picture are switched to and fro");
+	}
 	remove("XANTH000.SAV");
 	printf("test_system: %s\n", g_failures ? "FAILED" : "ok");
 	return g_failures ? 1 : 0;
