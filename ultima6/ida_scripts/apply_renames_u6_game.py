@@ -414,6 +414,12 @@ FUNCTIONS = [
     (0x36E85, "play_sound_effect", 'sound effect (switch on arg_2, 0 to 22; arg_0 a parameter) through the PC speaker when sound is on; several of them roll random numbers'),
     (0x3914D, "shake_screen", 'the screen is thrown about (strength, times) with the rumble effect each time'),
     (0x333BB, "explode_powder_keg", 'the keg goes (from where it lies or from its carrier): the blast hurts the people about it for 1-60 and blow_up_door follows'),
+    (0x12F9B, "actor_tile_hazard", 'advance_time calls it once for each actor: an actor on the party\'s level within the 40 x 40 squares round it (not a balloon, boat or ship, class flag 0x100 flies, movement flag 8 = dealt with) is hurt by the terrain if tile flags1 bit 8, else by the first thing from the top that has it (its invisible bit goes): apply_tile_damage'),
+    (0x1BE84, "compare_objects_for_sort", 'compare_objects_for_sort(a, b): the order of the chain of objects: y, then x, then z downward (the top thing of a square first); things carried compare as the thing that carries them; add_block_objects merges runs with it'),
+    (0x1C93C, "put_tile_in_cell", 'put_tile_in_cell(mode, col, row, tile): puts a tile into the linked list of a cell of the 11 x 11 view (heads at ds:E567, nodes ds:E5E0 next / ds:D5DC tile): in front of the list for an ordinary tile, behind the other non-top ones for a top tile (flags2 0x10), at the end for modes 1 and 3; tile flags3 0x20 replaces the terrain of the cell'),
+    (0x1CAAA, "put_object_tiles_in_cell", 'put_object_tiles_in_cell(col, row, flags, tile): the tile of an object (with the outline flags 0x800 / 0x1000 / 0x1800 before it) and, for flags2 0x80 / 0x40, the pieces that reach into the cells to the west and north'),
+    (0x19E9E, "first_view_object", 'first_view_object(x0, y0, x1, y1): starts the walk over the chain from the first thing of the rectangle on the party\'s level; returns the first thing in it (-1 none); next_view_object goes on'),
+    (0x19DCD, "next_view_object", 'next_view_object(): the next thing of the chain inside the rectangle set by first_view_object, -1 at the end'),
 ]
 
 # (ea, new_name, note)  -- data; DS-relative addresses go through ds()
