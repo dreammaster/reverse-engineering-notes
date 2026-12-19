@@ -95,9 +95,27 @@ std::string Interface::shortName(int obj) {
 	return "the " + alt;
 }
 
-/** The verb of a sentence that has two things and no verb (build_command_line?): "Give" to a character (type 5), "Put" to anything else. */
-int Interface::verbForSecond(int obj) const {
-	return _game.state.objects.type(obj) == 5 ? 0x19 : 0x38;
+/** The verb of a sentence that has two things and no verb (build_command_line?): the table of 70 pairs {verb, thing, thing} of the original's data names it ("Throw the sword at the Prize"; a
+ *  pair found the other way round turns the two things around), otherwise "Give" to a character (type 5) and "Put" to anything else. */
+Interface::PairVerb Interface::verbForPair(int first, int second) {
+	const int kTable = 0x3343, kFirst = 8, kRecords = 70;
+	PairVerb r = {0, first, second};
+	for (int i = 0; i < kRecords && !r.verb; i++) {
+		const int verb = _game.exe16(kTable, kFirst + i * 6), a = _game.exe16(kTable, kFirst + i * 6 + 2), b = _game.exe16(kTable, kFirst + i * 6 + 4);
+		if (a == first && b == second)
+			r.verb = verb;
+	}
+	for (int i = 0; i < kRecords && !r.verb; i++) {
+		const int verb = _game.exe16(kTable, kFirst + i * 6), a = _game.exe16(kTable, kFirst + i * 6 + 2), b = _game.exe16(kTable, kFirst + i * 6 + 4);
+		if (a == second && b == first) {
+			r.verb = verb;
+			r.first = second;
+			r.second = first;
+		}
+	}
+	if (!r.verb)
+		r.verb = _game.state.objects.type(second) == 5 ? 0x19 : 0x38;
+	return r;
 }
 
 /** The preposition of a verb in the sentence line (build_command_line?): "on" becomes "in" for a second thing that is a container (attribute 0x11) or has the attribute 1, unless the verb is 0x59. */
@@ -123,14 +141,15 @@ void Interface::move(int x, int y) {
 	// a thing waits with its default verb and the pointer is over another one: the sentence turns into "Put the first on the second" (verb 0x38)
 	bool putMode = _fromDefault && _pendingObj && !_dobj && obj && obj != _pendingObj;
 	if (putMode) {
-		const int verb = verbForSecond(obj);
+		const PairVerb pv = verbForPair(_pendingObj, obj);
+		const int verb = pv.verb;
 		const VerbInfo *info = findVerb(verb);
 		if (info) {
 			for (size_t i = 0; i < _verbIds.size(); i++)
 				if (_verbIds[i] == verb)
 					_display.selectVerb((int)i);
 			_putHover = true;
-			name = std::string(info->name) + " " + shortName(_pendingObj) + (info->preposition ? " " + prepositionFor(info, verb, obj) : std::string()) + " " + shortName(obj);
+			name = std::string(info->name) + " " + shortName(pv.first) + (info->preposition ? " " + prepositionFor(info, verb, pv.second) : std::string()) + " " + shortName(pv.second);
 			_display.setHoverName(name);
 			return;
 		}
@@ -304,9 +323,10 @@ void Interface::click(int x, int y) {
 		return;
 	}
 	if (_fromDefault && _pendingObj && !_dobj && obj != _pendingObj) {       // the first thing waits with its default verb: a second one is "Put the first on the second"
-		_verb = verbForSecond(obj);
+		const PairVerb pv = verbForPair(_pendingObj, obj);
+		_verb = pv.verb;
 		_putHover = false;
-		execute(_pendingObj, obj);
+		execute(pv.first, pv.second);
 		return;
 	}
 	const VerbInfo *info = findVerb(_verb);

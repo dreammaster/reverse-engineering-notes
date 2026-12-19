@@ -301,6 +301,40 @@ int main() {
 		if (differ != 0)
 			fail("the picture is not as it was after a text box");
 	}
+	// the sword chosen and the pointer over the Prize: the pair is in the original's table of verbs, "Throw the sword at the Prize" (not "Put")
+	{
+		game.newGame();
+		ui.start();
+		input.events.clear();
+		game.state.v.current_room = 496;
+		game.object_move(139, game.rt.player_obj, 0);
+		game.RoomItem_Draw(0x10);
+		int ix = -1, iy = -1, mx = -1, my = -1;
+		for (int y = 150; y < 195 && ix < 0; y++)
+			for (int x = 90; x < 290; x++)
+				if (display.inventoryObjectAt(x, y) == 139) {
+					ix = x;
+					iy = y;
+					break;
+				}
+		for (int y = 4; y < 126 && mx < 0; y++)
+			for (int x = 51; x < 315; x++)
+				if (display.objectAt(x, y) == 498) {
+					mx = x;
+					my = y;
+					break;
+				}
+		if (ix < 0 || mx < 0) {
+			fail("the sword or the Prize is not to be found on the screen");
+		} else {
+			ui.click(ix, iy);
+			ui.move(mx, my);
+			if (display.hoverName().compare(0, 6, "Throw ") != 0)
+				fail("the sword over the Prize is not offered with Throw");
+			ui.move(5, 5);
+			ui.click(5, 5);
+		}
+	}
 	// a carried thing chosen and the pointer over a character: the sentence is "Give the sign to Ma Anathe" (a thing over anything else is "Put ...")
 	{
 		game.newGame();
