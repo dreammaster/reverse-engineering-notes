@@ -11,6 +11,7 @@
 #include "legend/font.h"
 #include "legend/surface.h"
 #include "legend/textwindow.h"
+#include <vector>
 
 namespace Shannara {
 
@@ -53,6 +54,12 @@ public:
 	/** The message window: clears it and prints the text in white (colour 13) with the given font (SHAN110.FNT in the game's own setup; text lines are 20 pixels apart there).
 	 *  The window's pen starts 2 pixels in and 3 down; it is three lines high. */
 	void showMessage(const Legend::Font &font, const std::string &text);
+	/** The verb column at the right of the picture (SHAN101.FNT in the game's setup): each verb in colour 15 with a one-pixel shadow in colour 0, from (545,70), 22 pixels apart. */
+	void showVerbs(const Legend::Font &font, const std::vector<std::string> &verbs);
+	/** The command line ("Take the journal") under the picture: the same font with a black outline (colour 13 on 0), centred on x = 273, text top at y = 279. */
+	void showCommandLine(const Legend::Font &font, const std::string &text);
+	/** The object held in the hand: its 48x48 inventory icon (SHAN001.PIC) in the bottom right panel at (565,396). */
+	void drawHeldItem(const Legend::PicImage &icon);
 	/** A picture at (x, y): a plain copy (index 254 transparent when `transparentFlag`), or XORed onto what is there (flag 0x40 pictures). */
 	void drawPicture(const Legend::PicImage &pic, int x, int y);
 	/** The room's picture in the picture window; its palette becomes the screen's. */

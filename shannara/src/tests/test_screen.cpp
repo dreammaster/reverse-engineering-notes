@@ -3,6 +3,7 @@
 // taken in the first room of the game after the arrival text. Compared: the picture window with the room's picture and the visible overlays, the two bevels, and the text window.
 #include <cstdio>
 #include <cstdlib>
+#include <vector>
 #include <cstring>
 
 #include "common/files.h"
@@ -128,5 +129,54 @@ int main() {
 	} else {
 		printf("message window skipped\n");
 	}
-	return bad || palBad || textBad ? 1 : 0;
+	// verb column, command line and held item: SHANNARA_ORACLE_VERB_FRAME shows "verbs" = SHANNARA_VERBS (comma separated) and the command line SHANNARA_COMMAND; SHANNARA_ORACLE_HELD_FRAME the
+	// journal (SHAN001.PIC entry 8) in the hand. Only the parts the room's animation boxes do not touch are compared.
+	const char *vframe = getenv("SHANNARA_ORACLE_VERB_FRAME"), *verbs = getenv("SHANNARA_VERBS"), *command = getenv("SHANNARA_COMMAND"), *hframe = getenv("SHANNARA_ORACLE_HELD_FRAME");
+	int extraBad = 0;
+	if (vframe && verbs && command && data) {
+		Common::GameFiles g;
+		Common::Bytes fd;
+		Legend::Font font;
+		FILE *vf = fopen(vframe, "rb");
+		Common::Bytes vo(640 * 480 + 768);
+		if (!g.setFolder(data) || !g.load("SHAN101.FNT", fd) || !font.load(fd) || !vf || fread(&vo[0], 1, vo.size(), vf) != vo.size()) {
+			printf("test_screen: cannot load the verb frame or font\n");
+			return 1;
+		}
+		fclose(vf);
+		std::vector<std::string> list;
+		for (std::string v(verbs); !v.empty();) {
+			size_t c = v.find(',');
+			list.push_back(v.substr(0, c));
+			v = c == std::string::npos ? std::string() : v.substr(c + 1);
+		}
+		s.showVerbs(font, list);
+		s.showCommandLine(font, command);
+		for (int y = 60; y < 145; y++)
+			for (int x = 541; x < 640; x++)
+				extraBad += s.surface().get(x, y) != vo[(size_t)y * 640 + x];
+		for (int y = 270; y < 305; y++)
+			for (int x = 256; x < 450; x++)
+				extraBad += s.surface().get(x, y) != vo[(size_t)y * 640 + x];
+		printf("verb column and command line: %d pixels different\n", extraBad);
+	}
+	if (hframe && data) {
+		Legend::PicImage held;
+		Common::GameFiles g;
+		FILE *hf = fopen(hframe, "rb");
+		Common::Bytes ho(640 * 480 + 768);
+		if (!g.setFolder(data) || !hf || fread(&ho[0], 1, ho.size(), hf) != ho.size() || !load(f, "SHAN001.PIC", 8, held)) {
+			printf("test_screen: cannot load the held item frame\n");
+			return 1;
+		}
+		fclose(hf);
+		s.drawHeldItem(held);
+		int heldBad = 0;
+		for (int y = 366; y < 480; y++)
+			for (int x = 540; x < 640; x++)
+				heldBad += s.surface().get(x, y) != ho[(size_t)y * 640 + x];
+		printf("held item panel: %d pixels different\n", heldBad);
+		extraBad += heldBad;
+	}
+	return bad || palBad || textBad || extraBad ? 1 : 0;
 }

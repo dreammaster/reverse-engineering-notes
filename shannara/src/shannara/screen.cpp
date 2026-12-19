@@ -97,6 +97,22 @@ void Screen::showMessage(const Legend::Font &font, const std::string &text) {
 	_message.print(_s, t);
 }
 
+void Screen::showVerbs(const Legend::Font &font, const std::vector<std::string> &verbs) {
+	for (size_t i = 0; i < verbs.size(); i++) {
+		int y = 70 + 22 * (int)i;
+		font.drawText(_s, 546, y + 1, verbs[i], 0);
+		font.drawText(_s, 545, y, verbs[i], 15);
+	}
+}
+
+void Screen::showCommandLine(const Legend::Font &font, const std::string &text) {
+	font.drawTextOutlined(_s, 273 - font.textWidthOutlined(text) / 2, 279, text, 13, 0);
+}
+
+void Screen::drawHeldItem(const Legend::PicImage &icon) {
+	drawPicture(icon, 565, 396);
+}
+
 void Screen::drawPicture(const Legend::PicImage &pic, int x, int y) {
 	if (pic.flags & 0x40) {
 		for (int row = 0; row < pic.height; row++)
