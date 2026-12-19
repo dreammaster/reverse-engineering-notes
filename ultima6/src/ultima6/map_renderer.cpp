@@ -91,6 +91,173 @@ void MapRenderer::draw(Framebuffer &screen, int x, int y, int z, const ViewGrid 
 	composite(screen, x, y, z, &view, infravision, nullptr);
 }
 
+// A tile word as the driver's entry 0x42 takes it: the tile in the low 11 bits, 0x800 / 0x1000 / 0x1800 for the outline alone in colour 0x0B / 0x0C / 9
+void MapRenderer::drawWord(int word, int px, int py) {
+	int halo = 0;
+	switch (word & 0x1800) {
+	case 0x800:
+		halo = 0x0B;
+		break;
+	case 0x1000:
+		halo = 0x0C;
+		break;
+	case 0x1800:
+		halo = 9;
+		break;
+	}
+	drawTile(word & 0x7FF, px, py, halo);
+}
+
+// Ultima VI's map view as draw_map_view (1CB82) and redraw_screen (1297E) make it: every square of the 11 x 11 has its terrain tile and a chain of tiles; the things in the 12 x 12 squares from the
+// party's (x - 5, y - 5) are visited in the order of the game's list of things (row by row, the first of a square's chain first), each puts its tile (put_object_tiles_in_cell) and, for a double
+// width and / or height tile, the tiles it completes on the squares to its left and above (put_tile_in_cell, which leaves out a square that is unseen or dark, turns a tile with flags3 0x20 into
+// the square's terrain, and puts a tile in front of the chain, except a top tile (flags2 0x10) that goes in front of the other top tiles and a part (mode 1) or a shade (mode 3) that goes last);
+// a square is drawn as its terrain and then its chain from the front, so what was put first is drawn last
+void MapRenderer::drawU6View(const ViewGrid &view, int left, int top, int z, int mask, bool infravision) {
+	const TileFlags &fl = _world.flags;
+	const int eggTile = _world.baseTile.firstTile[0x14F];
+	uint16_t terrain[CELLS][CELLS];
+	std::vector<uint16_t> chain[CELLS][CELLS];
+	int nodes = 0; // the original has 255 of them (byte_4BE30): when they are gone nothing more is put
+	for (int cy = 0; cy < CELLS; ++cy)
+		for (int cx = 0; cx < CELLS; ++cx)
+			terrain[cy][cx] = view.tile[cy][cx];
+
+	auto put = [&](int mode, int cy, int cx, int word) {
+		if (cx < 0 || cx >= CELLS || cy < 0 || cy >= CELLS)
+			return;
+		const int t = word & 0x7FF;
+		if (t == eggTile)
+			return;
+		const uint16_t ter = terrain[cy][cx];
+		if (ter == ViewGrid::UNSEEN)
+			return;
+		if (ter == ViewGrid::DARK && (!infravision || !(fl.flags3[t & (TileFlags::TILES - 1)] & 1)))
+			return;
+		if (fl.flags3[t & (TileFlags::TILES - 1)] & 0x20) {
+			terrain[cy][cx] = (uint16_t)word;
+			return;
+		}
+		if (nodes >= 255)
+			return;
+		++nodes;
+		std::vector<uint16_t> &c = chain[cy][cx];
+		auto isTop = [&](uint16_t w) { return (fl.flags2[(w & 0x7FF) & (TileFlags::TILES - 1)] & 0x10) != 0; };
+		if (!(isTop((uint16_t)word) || mode == 2)) {
+			c.insert(c.begin(), (uint16_t)word);
+		} else if (!(mode & 1)) {
+			size_t i = 0;
+			while (i < c.size() && !isTop(c[i]))
+				++i;
+			c.insert(c.begin() + i, (uint16_t)word);
+		} else if (!infravision || mode != 3) {
+			c.push_back((uint16_t)word);
+		} else {
+			size_t at = 0;
+			for (size_t i = 0; i < c.size(); ++i)
+				if (!(fl.flags3[(c[i] & 0x7FF) & (TileFlags::TILES - 1)] & 1)) {
+					at = i + 1;
+					break;
+				}
+			c.insert(c.begin() + at, (uint16_t)word);
+		}
+	};
+	// put_object_tiles_in_cell: the tile itself on a square of the view, the parts it completes (flags2 0x80 wide, 0x40 tall) on the squares to the left and above
+	auto putObject = [&](int cy, int cx, int flags, int tile) {
+		if (cx < CELLS && cy < CELLS)
+			put(0, cy, cx, tile + flags);
+		const int f2 = fl.flags2[tile & (TileFlags::TILES - 1)];
+		if (f2 & 0x80) {
+			if (cx != 0 && cy < CELLS)
+				put(1, cy, cx - 1, tile + flags - 1);
+			if (f2 & 0x40) {
+				if (cx < CELLS && cy != 0)
+					put(1, cy - 1, cx, tile + flags - 2);
+				if (cx != 0 && cy != 0)
+					put(1, cy - 1, cx - 1, tile + flags - 3);
+			}
+		} else if (cx < CELLS && cy != 0 && (f2 & 0x40)) {
+			put(1, cy - 1, cx, tile + flags - 1);
+		}
+	};
+	// first_living_actor_at (1A000): the first of the people from 1 on that is not dead (status 0x10) and stands on the square
+	auto livingActorAt = [&](int x, int y) {
+		for (int a = 1; a < 0x100; ++a) {
+			int k = _world.actorObject(a);
+			if (k < 0)
+				continue;
+			const World::Obj &p = _world.objects[k];
+			if ((p.type == 0 && p.frame == 0) || (_world.actors.status[a] & 0x10))
+				continue;
+			if ((p.x & 0x3FF) == (x & 0x3FF) && (p.y & 0x3FF) == (y & 0x3FF) && p.z == z)
+				return true;
+		}
+		return false;
+	};
+
+	std::vector<int> here;
+	for (int ty = 0; ty <= CELLS; ++ty)
+		for (int tx = 0; tx <= CELLS; ++tx) {
+			_world.objectsAt((left + tx) & mask, (top + ty) & mask, z, here);
+			for (size_t k = here.size(); k-- > 0;) { // the chain's first is the top of the square: the last of objectsAt
+				const World::Obj &o = _world.objects[here[k]];
+				const bool person = o.actor >= 0 && o.actor < 0x100;
+				if (o.invisible() && !(person && (_world.actors.status[o.actor] & 0x80)))
+					continue; // what is invisible shows only when it is a person of the party
+				if (person && (_world.actors.movementFlags[o.actor] & 0x10))
+					continue; // somebody dragged under
+				int frame = o.frame;
+				if (o.type == 0x7B && frame < 2) // a chair (or whatever 0x7B is) shows another frame when somebody stands south of it
+					frame = livingActorAt(o.x, o.y + 1) ? 1 : 0;
+				const int tile = _world.baseTile.firstTile[o.type] + frame;
+				int halo = 0;
+				if (o.invisible() && o.type < 0x1AA)
+					halo = 0x800;
+				if (person) {
+					if (_world.actors.status[o.actor] & 0x01)
+						halo = 0x1000;
+					if (o.status & 0x40)
+						halo = 0x1800;
+				}
+				if (halo)
+					putObject(ty, tx, halo, tile);
+				if (!o.invisible())
+					putObject(ty, tx, 0, tile);
+				// the two kinds of thing that put a frame tile on the squares beside them at one place of the map (draw_map_view 1CD9E-1CE80)
+				if ((o.type == 0x18A || o.type == 0x18C) && o.z == 0 && o.y + 5 == 0x358 && ty < CELLS) {
+					if (o.type == 0x18A && o.x + 5 == 0x39E) {
+						if (tx != 0)
+							put(1, ty, tx + 1, 0x1BA);
+						if (tx < CELLS - 1)
+							put(1, ty, tx - 1, 0x1BB);
+					} else if (o.type == 0x18C && o.x + 5 == 0x3A2) {
+						if (tx != 0)
+							put(1, ty, tx + 1, 0x1B8);
+						if (tx < CELLS - 1)
+							put(1, ty, tx - 1, 0x1B9);
+					}
+				}
+			}
+		}
+	// 1CE97-1CF8E: a wall that has an unseen square east or south of it does not show what is on it, then the shade of a square that is lit 1 to 3
+	for (int cy = 0; cy < CELLS; ++cy)
+		for (int cx = 0; cx < CELLS; ++cx) {
+			if (view.hideThings[cy][cx]) {
+				nodes -= (int)chain[cy][cx].size();
+				chain[cy][cx].clear();
+			}
+			const int l = view.light[cy][cx];
+			if (l > 0 && l < 4)
+				put(3, cy, cx, ViewGrid::DARK + l);
+		}
+	for (int cy = 0; cy < CELLS; ++cy)
+		for (int cx = 0; cx < CELLS; ++cx) {
+			drawWord(terrain[cy][cx], cx * CELL_SIZE, cy * CELL_SIZE);
+			for (uint16_t w : chain[cy][cx])
+				drawWord(w, cx * CELL_SIZE, cy * CELL_SIZE);
+		}
+}
+
 // APPROX(14): not the original's exact behaviour, see docs/approximations.md
 void MapRenderer::composite(Framebuffer &screen, int x, int y, int z, const ViewGrid *view, bool infravision, const uint8_t *darkness) {
 	int left = x - CELLS / 2, top = y - CELLS / 2;
@@ -106,6 +273,9 @@ void MapRenderer::composite(Framebuffer &screen, int x, int y, int z, const View
 		sy = mid + dy * tc - dx * ts;
 	};
 
+	if (view && _world.game == GameId::Ultima6) {
+		drawU6View(*view, left, top, z, mask, infravision);
+	} else {
 	for (int cy = 0; cy < CELLS; ++cy)
 		for (int cx = 0; cx < CELLS; ++cx) {
 			int sx, sy;
@@ -119,10 +289,6 @@ void MapRenderer::composite(Framebuffer &screen, int x, int y, int z, const View
 	for (int pass = 0; pass < 2; ++pass) {
 		for (int cy = -1; cy <= CELLS; ++cy) {
 			for (int cx = -1; cx <= CELLS; ++cx) {
-				// (redraw_screen draws the things of the 11 x 11 squares only: what stands on the ring beyond the east and south edge does not spill its left and upper halves into the view; the original's
-				// screen, compared in tests/test_dos_original_game.cpp, shows black there. The other games keep the ring.)
-				if (_world.game == GameId::Ultima6 && (cx == CELLS || cy == CELLS))
-					continue;
 				_world.objectsAt((left + cx) & mask, (top + cy) & mask, z, here);
 				for (int idx : here) {
 					const World::Obj &o = _world.objects[idx];
@@ -165,6 +331,7 @@ void MapRenderer::composite(Framebuffer &screen, int x, int y, int z, const View
 					drawTile(ViewGrid::DARK + l, sx * CELL_SIZE, sy * CELL_SIZE);
 				}
 			}
+	}
 	}
 	if (darkness) {
 		for (int cy = 0; cy < CELLS; ++cy)

@@ -51,6 +51,8 @@ public:
 private:
 	void drawTile(int tile, int px, int py, int halo = 0);
 	void drawObject(const World::Obj &o, int cellX, int cellY);
+	void drawWord(int tileWord, int px, int py);
+	void drawU6View(const ViewGrid &view, int left, int top, int z, int mask, bool infravision);
 
 	void buildRemap();
 	void composite(Framebuffer &screen, int x, int y, int z, const ViewGrid *view, bool infravision, const uint8_t *darkness);

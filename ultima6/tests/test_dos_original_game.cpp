@@ -117,6 +117,17 @@ int main() {
 						++different;
 				}
 			CHECK(different == 0);
+			// Lord British on his throne (actor 5): the squares of the throne are the same pixels, which they only are when the things are put in the original's order (he is drawn over the throne
+			// that spills into his square from the squares beside and below it)
+			const auto &av = w.objects[w.actorObject(w.actors.partyRoster[0])];
+			const auto &lb = w.objects[w.actorObject(5)];
+			const int cx = lb.x - (av.x - 5), cy = lb.y - (av.y - 5);
+			CHECK(cx >= 1 && cx < 10 && cy >= 1 && cy < 10);
+			int throne = 0;
+			for (int y = 8 + (cy - 1) * 16; y < 8 + (cy + 1) * 16; ++y)
+				for (int x = 8 + cx * 16; x < 8 + (cx + 2) * 16; ++x)
+					throne += mine.pixels()[y * 320 + x] != theirs.pixels()[y * 320 + x];
+			CHECK(throne == 0);
 		}
 		{ // the throne room of Lord British: 307, 352
 			const auto &av = w.objects[w.actorObject(w.actors.partyRoster[0])];
