@@ -25,3 +25,9 @@ driver like the introduction.
 `Ending` shows the 11 text pages of END.EXE (`ending_text.inc`, file offsets 35179-37202) over END.SHP pictures (7 chamber, 3 red gate, 8 characters, 9 close-up,
 2 Codex, 10 parchment strip) with the ENDPAL.LBM palette (CMAP >> 2), then the congratulations with the time played in words (`number_to_words`). It starts from
 the Vortex Cube in the inventory (Enter) when the Codex and both lenses are in place, or alone with `u6 <dir> --ending`. Scene choices are guesses: approximations 49-50.
+
+## Running END.EXE itself
+
+The stand-alone game runs `END.EXE` unchanged on the emulated PC (`DosEnding`, see `u6_intro.md`): the command tail is the `CONFIG.U6` string, then the years, months and days
+played; the program draws the portal, the chamber, the parchment pages and the credits with the time in words through its own video driver code, and plays `BRIT.M` through `U6ADLIB.DRV`.
+`u6 <dir> --ending` plays it for one year, two months and three days; `U6_OWN_MENU=1` brings the hand-made `Ending` back.

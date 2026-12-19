@@ -37,7 +37,7 @@ void OplSource::render(int16_t *out, int count) {
 		_chip.generate(out + done, count - done);
 }
 
-DosFrontEnd::DosFrontEnd(const std::string &dir, const Bytes &savedObjlist) : _dir(dir), _machine(dir) {
+DosFrontEnd::DosFrontEnd(const std::string &dir, const Bytes &savedObjlist) : DosProgram(dir) {
 	// the file the program reads and writes (savegame\objlist): the game in progress, or what the installer leaves for a new game (the tail of LZDNGBLK after the five dungeon blocks)
 	Bytes objlist = savedObjlist;
 	if (objlist.empty()) {
@@ -52,17 +52,28 @@ DosFrontEnd::DosFrontEnd(const std::string &dir, const Bytes &savedObjlist) : _d
 	}
 	if (!objlist.empty())
 		_machine.files()["SAVEGAME/OBJLIST"] = objlist;
-	_machine.onOplWrite = [this](uint8_t reg, uint8_t value) { _opl.write(reg, value); };
 	_ok = _machine.load("U.EXE");
 }
 
-void DosFrontEnd::setTransferDir(const std::string &dir) {
+DosEnding::DosEnding(const std::string &dir, int years, int months, int days) : DosProgram(dir) {
+	// the hardware string is what CONFIG.U6 holds (the program reads it again itself), then the three numbers as decimal text
+	Bytes cfg;
+	std::string config = "vma388";
+	if (readFile(joinPath(dir, "CONFIG.U6"), cfg) && cfg.size() >= 6)
+		config.assign((const char *)&cfg[0], 6);
+	_ok = _machine.load("END.EXE", " " + config + " " + std::to_string(years) + " " + std::to_string(months) + " " + std::to_string(days));
+}
+
+void DosProgram::setTransferDir(const std::string &dir) {
 	_machine.setFallbackDir(dir);
 }
 
-void DosFrontEnd::tick(unsigned ms) {
+void DosProgram::tick(unsigned ms) {
 	if (!_ok || _machine.finished()) {
-		finish();
+		if (!_done) {
+			_done = true;
+			onFinished();
+		}
 		return;
 	}
 	if (_releaseAt >= 0 && _machine.clockMs() >= _releaseAt) { // a click lasts a little
@@ -70,25 +81,24 @@ void DosFrontEnd::tick(unsigned ms) {
 		_releaseAt = -1;
 	}
 	_machine.run(ms);
-	if (_machine.finished())
-		finish();
+	if (_machine.finished() && !_done) {
+		_done = true;
+		onFinished();
+	}
 }
 
-void DosFrontEnd::finish() {
-	if (_done)
-		return;
-	_done = true;
+void DosFrontEnd::onFinished() {
 	auto it = _machine.files().find("SAVEGAME/OBJLIST");
 	if (it != _machine.files().end())
 		_hasCharacter = characterOf(it->second, _character);
 }
 
-void DosFrontEnd::render(Framebuffer &screen) const {
+void DosProgram::render(Framebuffer &screen) const {
 	screen.setPalette(_machine.palette());
 	std::memcpy(screen.pixels(), _machine.vram(), Framebuffer::WIDTH * Framebuffer::HEIGHT);
 }
 
-bool DosFrontEnd::keyCodes(int key, uint8_t &ascii, uint8_t &scan) {
+bool DosProgram::keyCodes(int key, uint8_t &ascii, uint8_t &scan) {
 	switch (key) {
 	case KEY_ESC:
 		ascii = 27;
@@ -175,7 +185,7 @@ bool DosFrontEnd::keyCodes(int key, uint8_t &ascii, uint8_t &scan) {
 	return false;
 }
 
-void DosFrontEnd::handleKey(int key, int mouseX, int mouseY) {
+void DosProgram::handleKey(int key, int mouseX, int mouseY) {
 	if (!_ok || _machine.finished())
 		return;
 	if (key == KEY_MOUSE_LEFT || key == KEY_MOUSE_RIGHT) {

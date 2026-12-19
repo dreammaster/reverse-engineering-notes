@@ -47,6 +47,43 @@ private:
 	int _playing;
 };
 
+// Runs a program of Ultima VI on the emulated PC until it ends: the time goes by with the window's clock; a script of keys (`--keys`) gives a key after the machine has run `U6_SETTLE` ms (1500)
+// and, when the keys are used up, stops where the program waits. False when the window was closed.
+static bool runDosProgram(Ultima6::Ultima6::DosProgram &prog, Ultima6::Backend &backend, Ultima6::Framebuffer &screen) {
+	const bool scripted = dynamic_cast<Ultima6::HeadlessBackend *>(&backend) != nullptr;
+	const unsigned settle = std::getenv("U6_SETTLE") ? (unsigned)std::atoi(std::getenv("U6_SETTLE")) : 1500;
+	if (const char *env = std::getenv("U6_TRANSFER_DIR"))
+		prog.setTransferDir(env);
+	if (!scripted && !std::getenv("U6_NO_MUSIC"))
+		backend.setMusicSource(prog.music());
+	unsigned last = backend.ticks();
+	bool open = true;
+	while (!prog.finished() && open) {
+		int key;
+		if (scripted) {
+			key = backend.pollKey();
+			prog.tick(settle);
+		} else {
+			unsigned now = backend.ticks();
+			prog.tick(std::min(now - last, 100u));
+			last = now;
+			key = backend.pollKey();
+			if (key == Ultima6::KEY_NONE)
+				backend.delay(8);
+		}
+		prog.render(screen);
+		backend.present(screen);
+		if (key == Ultima6::KEY_QUIT || (scripted && key == Ultima6::KEY_NONE))
+			open = false;
+		else if (key != Ultima6::KEY_NONE)
+			prog.handleKey(key, backend.mouseX, backend.mouseY);
+	}
+	backend.setMusicSource(nullptr);
+	if (!prog.error().empty())
+		std::fprintf(stderr, "stopped: %s\n", prog.error().c_str());
+	return open;
+}
+
 // Plays a scene of Savage Empire's front end until it is over: the time goes by in steps of 15 ms and a key reaches it when it waits for one (a script of keys, `--keys`, gives its keys then
 // and, when they are used up, stops the scene where it waits: the screen is then the picture of the last key). False when that happened or the window was closed.
 static bool playScene(Ultima6::Ultima6::SeFrontEnd &front, Ultima6::Backend &backend, Ultima6::Framebuffer &screen) {
@@ -177,6 +214,17 @@ int main(int argc, char **argv) {
 		}
 		ending.startEnding(d, b, y, who);
 		playScene(ending, *backend, screen);
+		if (shot)
+			screen.savePng(shot, scale);
+		return 0;
+	}
+	if (endingOnly && !std::getenv("U6_OWN_MENU")) { // Ultima VI's ending: END.EXE itself on the emulated PC, for a game of one year, two months and three days
+		Ultima6::Ultima6::DosEnding ending(argv[1], 1, 2, 3);
+		if (!ending.ok()) {
+			std::fprintf(stderr, "cannot load END.EXE\n");
+			return 1;
+		}
+		runDosProgram(ending, *backend, screen);
 		if (shot)
 			screen.savePng(shot, scale);
 		return 0;
@@ -471,6 +519,12 @@ int main(int argc, char **argv) {
 			ending.startEnding(d, b, y, who);
 			playScene(ending, *backend, screen);
 		}
+	} else if (game.endingStarted() && !std::getenv("U6_OWN_MENU")) {
+		int years, months, days;
+		game.timePlayed(years, months, days);
+		Ultima6::Ultima6::DosEnding ending(argv[1], years, months, days);
+		if (ending.ok())
+			runDosProgram(ending, *backend, screen);
 	} else if (game.endingStarted()) {
 		int years, months, days;
 		game.timePlayed(years, months, days);
