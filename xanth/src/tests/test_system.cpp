@@ -154,7 +154,7 @@ int main() {
 	if (tune && fadeWaitsWithDialog < 10)
 		fail("the Restore dialog does not stay on the screen while the tune fades out");
 	printf("test_system: the tune fades for %u ms, the screen starts to fade after %u ms and is black %u ms later\n", tLast - tFirst, tDim - tFirst, tLast - tDim);
-	if (tune && (tDim - tFirst < 1500 || tLast - tDim > 400 || tLast - tFirst < 1900))
+	if (tune && (tDim - tFirst < 600 || tLast - tDim > 400 || tLast - tFirst < 900 || tLast - tFirst > 1200))
 		fail("the screen does not fade out so that it ends together with the tune");
 	if (tune && darkWaitsWithDialog < 1)
 		fail("the screen does not fade to black with the Restore dialog on it before the saved game is drawn");
@@ -238,6 +238,34 @@ int main() {
 			if (!ui.quitRequested())
 				fail("the game does not end after the telephone call");
 		}
+	}
+	// show_text_box: a panel with the text over the picture until a click or a key; then the picture is as it was and the text window is untouched
+	{
+		game.newGame();
+		ui.start();
+		input.events.clear();
+		game.RoomItem_Draw(0x10);
+		const Legend::Surface before = display.screen();
+		int covered = 0;
+		input.onWait = [&]() {
+			for (int y = 4; y <= 125; y++)
+				for (int x = 51; x <= 314; x++)
+					if (before.get(x, y) != display.screen().get(x, y))
+						covered++;
+		};
+		input.key(13);
+		game.show_text_box(MSG(46, 24));
+		input.onWait = nullptr;
+		int differ = 0;
+		for (int y = 0; y < 200; y++)
+			for (int x = 0; x < 320; x++)
+				if (before.get(x, y) != display.screen().get(x, y))
+					differ++;
+		printf("test_system: a text box covers %d pixels of the picture window and leaves %d changed\n", covered, differ);
+		if (covered < 5000)
+			fail("show_text_box does not put a panel over the picture");
+		if (differ != 0)
+			fail("the picture is not as it was after a text box");
 	}
 	// a carried thing chosen and the pointer over a character: the sentence is "Give the sign to Ma Anathe" (a thing over anything else is "Put ...")
 	{

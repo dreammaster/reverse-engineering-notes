@@ -1029,14 +1029,48 @@ int Display::printText(const std::string &full) {
 
 int Display::showTextBox(const std::string &text) {
 	note(text);
-	// a text box replaces what the text window showed (it grows to fit the box's text)
-	if (_frameDrawn) {
-		fillArea(_screen, 51, 129, 314, (_expanded ? _text.bottom() : kTextBottom) - 3, 23);
-		_text.home();
-		_turnText.clear();
-		_textFlushed = false;
+	// show_text_box: a panel over the picture (x 57..307, as high as the text, centred in the picture window) with the text in font 10, the picture under it is kept; a click or a
+	// key takes it away again and the picture is as it was. (The text window and the turn's text are not touched.)
+	const Font &font = _ms.font10();
+	const int x1 = 0x39, x2 = 0x133, tx1 = 0x3E, tx2 = 0x12E;
+	int h;
+	{
+		Surface scratch(320, 600);                                 // (font_wordWrap: the height of the text at the width of the window)
+		TextWindow m;
+		m.setup(tx1, 0, tx2, 590, &font, 15, 0x17);
+		m.print(scratch, text);
+		h = m.penOffsetY() + font.lineHeight();               // (the pen starts a margin down: the last line ends at pen + line height)
 	}
-	return printText(text);
+	if (h > 0x70)
+		h = 0x70;
+	const int top = (0x7D - h) / 2 + 2, y1 = top - 4, y2 = top + h + 4;
+	BusyScope modal(*this);
+	const std::string hover = _hover;
+	_hover.clear();
+	setCursor(Tick);
+	Surface saved = _screen;
+	_ms.restoreMarble(_screen, x1, y1, x2, y2);
+	raisedBevel(_screen, x1, y1, x2, y2);
+	bevelFrame(_screen, 0x3D, top - 1, 0x12F, top + h + 1);
+	fillArea(_screen, tx1, top, tx2, top + h, 0x17);
+	TextWindow w;
+	w.setup(tx1, top, tx2, top + h, &font, 15, 0x17);
+	w.print(_screen, text);
+	if (_input) {
+		for (;;) {
+			InputEvent e = _input->wait();
+			if (e.type == InputEvent::Click || e.type == InputEvent::Key || e.type == InputEvent::Quit)
+				break;
+			_mouseX = e.x;
+			_mouseY = e.y;
+		}
+	}
+	for (int y = y1; y <= y2; y++)                                 // (Image_Draw: the part of the picture that the panel covered)
+		for (int x = x1; x <= x2; x++)
+			_screen.put(x, y, saved.get(x, y));
+	_hover = hover;
+	setCursor(Hourglass);                                          // (the turn goes on)
+	return 0;
 }
 
 int Display::putChar(int ch) {
@@ -1704,13 +1738,13 @@ void Display::fadeOutMusic() {
 }
 
 void Display::fadeOutMusicAndScreen() {
-	// the tune fades out in 20 steps of 100 ms; the screen fades to black (17 frames of 14 ms) so that it is black just as the tune ends
+	// the tune fades out in 20 steps of 50 ms (twice as fast as the original's); the screen fades to black (17 frames of 14 ms) so that it is black just as the tune ends
 	if (!_musicActive) {
 		fadeScreenOut();
 		return;
 	}
 	const double volume = (_volume > 0 ? _volume : 10) / 10.0;
-	const int musicSteps = 20, musicMs = 100, frames = 17, frameMs = 14;
+	const int musicSteps = 20, musicMs = 50, frames = 17, frameMs = 14;
 	const int total = musicSteps * musicMs, screenStart = total - frames * frameMs;
 	byte from[768], pal[768];
 	memcpy(from, _screen.palette, 768);
