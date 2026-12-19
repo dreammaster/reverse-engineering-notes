@@ -1,0 +1,19 @@
+# Milestones
+
+Each milestone ends with a check against the oracle (the recompiled game `../port/build/full_tool.exe` / `shannara_win.exe`, and the unicorn oracle
+`reversing/scripts/retail_game.py`) and is committed separately.
+
+| # | Milestone | Done when |
+|---|---|---|
+| 0 | Scaffold and data formats: CMake, `common/`, `legend/`; C++11 ports of SHANSTR, PIC, FNT, RGN, MUS (XMIDI), OBJECT.DAT, Q/FLC readers from `../port/src` | `ctest` decodes every string, picture, font, region, tune of the CD version and equals `port/tests/verify.py` |
+| 1 | Tables and object model: the 744 objects (`retail_objects.tsv`), attributes, 800 game flags, 92 save regions, the 32,668-byte savegame, verb vocabulary (80 verbs), `print_obj` | object model and save round trip equal the oracle (the `world_fuzz` / `text_fuzz` ideas, against the readable code) |
+| 2 | Graphics core: 640x480 8-bit screen, palette/fades, picture + XOR sprite compositing, fonts, text windows, cursors | a room (`compose_room.py` / native render) is pixel-identical to the oracle screenshot |
+| 3 | Interface: main loop, verb+object menu, click regions, inventory, journal, party panel, dialogs, disk menu | scripted clicks give the oracle's screens and states |
+| 4 | Game logic: 637 object handlers + 78 verb defaults + room overlays + events/timers as readable structured C++ (decompiler or by hand from `pseudo_c.py`) | `matrix_diff`-style scan (every verb x object, random states) identical to the oracle |
+| 5 | Dialogs, cutscenes (Q/FLC video), timed events, endings | whole-game walkthrough runs with identical state at every step |
+| 6 | Combat (`retail_combat.md`) | encounters scripted against the oracle give identical outcomes |
+| 7 | Sound: XMIDI music (AdLib/OPL or General MIDI), digital effects, MP3 voices | each sound played at the right moment |
+| 8 | SDL2 frontend, save/restore dialogs, completeness walkthrough | a full play-through with no divergence |
+
+Open question for milestone 4: reuse `xanth/reversing/scripts/decomp*.py` (written for 16-bit MS C) or write a Watcom-32 variant on top of
+`reversing/scripts/dump_insns.py` + `transpile_handlers.py`, whose per-function instruction model is already verified.
