@@ -1,9 +1,11 @@
-// picktest <CDN.SPK> <panoId> <headingDeg>: prints a character map of the nouns picked on a 64x26 grid of the room view
+// picktest <CDN.SPK> <panoId> <headingDeg> [out.png]: prints a character map of the nouns picked on a 64x26 grid of the room view
 #include "../ftr.h"
 #include "../gfx.h"
 #include "../pano.h"
 #include "../roomview.h"
+#include "../render.h"
 #include "../spk.h"
+#include "pngout.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -44,6 +46,33 @@ int main(int argc, char **argv) {
 	for (int i = 0; i < 3; i++)
 		cam.cam[i] = ni.camera[i];
 	cam.heading = atof(argv[3]) * M_PI / 180;
+	if (argc > 4) {
+		Renderer rd(640, 416);
+		rd.setRoom(&ni, &ip, NULL);
+		rd.setHeading(cam.heading);
+		rd.beginFrame();
+		std::vector<uint8_t> px = rd.rgba();
+		for (size_t k = 0; k < ftr.polygons.size(); k++) {
+			const FtrPolygon &p = ftr.polygons[k];
+			uint8_t col[3] = {(uint8_t)(80 + (p.id * 97) % 176), (uint8_t)(80 + (p.id * 53) % 176), (uint8_t)(80 + (p.id * 29) % 176)};
+			for (size_t i = 0; i < p.points.size(); i++) {
+				const FtrPoint &a = p.points[i], &b = p.points[(i + 1) % p.points.size()];
+				double ax, ay, bx, by;
+				if (!cam.panoToScreen((ip.firstColumn + (int)ip.columns - a.x), a.y, ax, ay) || !cam.panoToScreen((ip.firstColumn + (int)ip.columns - b.x), b.y, bx, by))
+					continue;
+				if (fabs(ax - bx) > 200)
+					continue;
+				int steps = (int)(fmax(fabs(bx - ax), fabs(by - ay))) + 1;
+				for (int s = 0; s <= steps; s++) {
+					int x = (int)(ax + (bx - ax) * s / steps), y = (int)(ay + (by - ay) * s / steps);
+					if (x >= 0 && x < 640 && y >= 0 && y < 416)
+						for (int c = 0; c < 3; c++)
+							px[(y * 640 + x) * 4 + c] = col[c];
+				}
+			}
+		}
+		writePng(argv[4], 640, 416, px);
+	}
 	std::map<int, char> sym;
 	const char *chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 	for (int gy = 0; gy < 26; gy++) {

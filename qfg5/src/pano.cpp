@@ -31,3 +31,13 @@ void PanoCamera::screenToPano(double sx, double sy, double &col, double &row) co
 	col = azimuthColumn(heading + theta);
 	row = 200.0 + (sy - vh / 2.0) / (vh / 2.0) * 200.0 * cos(theta) / zoom;
 }
+
+bool PanoCamera::panoToScreen(double col, double row, double &sx, double &sy) const {
+	double theta = columnAzimuth(col) - heading;
+	theta = remainder(theta, 2 * M_PI);
+	if (fabs(theta) >= M_PI / 2 - 0.01)
+		return false;
+	sx = vw / 2.0 + focalX() * tan(theta);
+	sy = vh / 2.0 + (row - 200.0) * (vh / 2.0) / (200.0 * cos(theta) / zoom);
+	return true;
+}

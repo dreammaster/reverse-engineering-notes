@@ -53,6 +53,8 @@ struct PanoCamera {
 
 	/* screen pixel -> absolute panorama column and row (row may be outside 0..399) */
 	void screenToPano(double sx, double sy, double &col, double &row) const;
+	/* inverse of screenToPano: absolute column (may be fractional) and row -> screen pixel; false if the column is more than 90 degrees off the view axis */
+	bool panoToScreen(double col, double row, double &sx, double &sy) const;
 };
 
 #endif

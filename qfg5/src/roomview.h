@@ -44,8 +44,8 @@ private:
 	std::map<uint32_t, std::unique_ptr<AnmAnim> > _anims;
 };
 
-/* Noun under a screen pixel: maps it to a panorama column/row with the camera, makes the column relative to the image's first column (the FTR
-   outlines are image local) and asks the room's FTR polygon list. Returns the noun number, or 0 if nothing is there. */
+/* Noun under a screen pixel: maps it to a panorama column/row with the camera, makes the column relative to the image's first column and mirrors it (the FTR
+   outlines are image local, x = columns - column) and asks the room's FTR polygon list. Returns the noun number, or 0 if nothing is there. */
 int pickNoun(const FtrList &ftr, const PanoCamera &cam, double sx, double sy);
 
 /* Draws every present actor of `game` into the renderer's current frame (call after Renderer::beginFrame): model = object id, position and yaw from the nav entry point,

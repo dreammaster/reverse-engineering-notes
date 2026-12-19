@@ -207,5 +207,6 @@ int pickNoun(const FtrList &ftr, const PanoCamera &cam, double sx, double sy) {
 	double local = col - cam.img->firstColumn;
 	if (local < 0)
 		local += cam.img->circumference;
-	return ftr.hit((int)floor(local), (int)floor(row));
+	// the outlines are stored mirrored inside the image: x = columns - (column - firstColumn)
+	return ftr.hit((int)ceil(cam.img->columns - local), (int)floor(row));
 }
