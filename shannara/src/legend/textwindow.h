@@ -39,10 +39,12 @@ public:
 	/** True once the window had to scroll (the text did not fit). */
 	bool scrolled() const { return _scrolled; }
 	/** The pen back at the start of the window, without touching the pixels. */
-	void home() { _xpos = _font->xCenter(); _ypos = _font->yCenter(); _scrolled = false; }
+	void home() { _xpos = _mx; _ypos = _my; _scrolled = false; }
+	/** The margins (the pen's start and the space kept at the right and bottom) instead of half a character: Shannara's windows set their own. Puts the pen there. */
+	void setMargins(int mx, int my) { _mx = mx; _my = my; _xpos = mx; _ypos = my; }
 
 	/** Paging on (set_window_pause?): the first "- MORE -" comes when the pen reaches the last line, the next ones every page after; off with clearPause. */
-	void setPause() { _pause = _ypos - _font->yCenter(); }
+	void setPause() { _pause = _ypos - _my; }
 	void clearPause() { _pause = -1; }
 	/** What waits for the player at "- MORE -" (the screen is shown, a click or key returns). */
 	void setMoreHandler(const std::function<bool()> &handler) { _more = handler; }
@@ -50,7 +52,7 @@ public:
 	bool stopped() const { return _stopped; }
 
 	/** The pen is at the start of a line (just after a new line), and its distance from the window top. */
-	bool atLineStart() const { return _xpos == _font->xCenter(); }
+	bool atLineStart() const { return _xpos == _mx; }
 	int penOffsetY() const { return _ypos; }
 
 	int penX() const { return _left + _xpos; }
@@ -61,7 +63,7 @@ private:
 	void writeRange(Surface &s, const std::string &t, size_t from, size_t to);
 
 	const Font *_font;
-	int _x1, _y1, _x2, _y2, _left, _fg, _bg, _outline, _xpos, _ypos;
+	int _x1, _y1, _x2, _y2, _left, _fg, _bg, _outline, _xpos, _ypos, _mx, _my;
 	int _pause;                 // Windows_v2: pixels of text left before "- MORE -", -1 = no paging
 	std::function<bool()> _more;
 	bool _scrolled, _stopped;

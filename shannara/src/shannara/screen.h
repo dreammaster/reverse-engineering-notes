@@ -8,7 +8,9 @@
 
 #include "common/types.h"
 #include "legend/pic.h"
+#include "legend/font.h"
 #include "legend/surface.h"
+#include "legend/textwindow.h"
 
 namespace Shannara {
 
@@ -18,6 +20,14 @@ struct BevelStyle {
 	BevelStyle() : color(7), up(4), down(3), min(0x11), max(0x19) {}
 };
 
+/** The pictures of SHAN000.PIC the main screen is built from. */
+struct InterfaceArt {
+	enum { kBackdrop = 36, kCompass = 0, kCompassArrows = 1 /* 1..8 */, kUndoIcon = 21, kUndoLabel = 22, kUndoButton = 24, kInventoryPanel = 45, kSidePanel = 49, kPortraitFirst = 52, kBag = 62 };
+	Legend::PicImage backdrop, compass, arrows[8], undoButton, undoIcon, undoLabel, inventory, side, portrait, bag;
+	/** Loads them from the (unpacked) picture file; false if one is missing. */
+	bool load(const Common::Bytes &shan000Pic);
+};
+
 class Screen {
 public:
 	enum { kWidth = 640, kHeight = 480 };
@@ -25,7 +35,7 @@ public:
 
 	/** Windows of the main screen (inclusive rectangles). */
 	static Common::Rect pictureWindow() { return Common::Rect(10, 9, 539, 303); }   // 528 x 293, the room's picture
-	static Common::Rect textWindow() { return Common::Rect(10, 306, 539, 369); }    // the black message area (inclusive 10,306 - 538,368)
+	static Common::Rect textWindow() { return Common::Rect(10, 306, 539, 367); }    // the black message area (inclusive 10,306 - 538,366)
 
 	Screen();
 
@@ -37,6 +47,12 @@ public:
 	void drawMainFrame(const Legend::PicImage &backdrop);
 	/** draw_bevel with flag 0x10: the edge pixels of the rectangle (inclusive) are lightened or darkened along the ramp (flag 4 swaps the two). */
 	void bevel(int x1, int y1, int x2, int y2, int flags);
+	/** The panels around the picture: undo button, compass (arrows 0..7 = N, NE, E, SE, S, SW, W, NW lit when set in `exits`), the inventory panel with the first party member's portrait and the
+	 *  bag, and the panel at the bottom right. Draws over the text window's lower edge like the original. */
+	void drawInterface(const InterfaceArt &art, unsigned exits);
+	/** The message window: clears it and prints the text in white (colour 13) with the given font (SHAN110.FNT in the game's own setup; text lines are 20 pixels apart there).
+	 *  The window's pen starts 2 pixels in and 3 down; it is three lines high. */
+	void showMessage(const Legend::Font &font, const std::string &text);
 	/** A picture at (x, y): a plain copy (index 254 transparent when `transparentFlag`), or XORed onto what is there (flag 0x40 pictures). */
 	void drawPicture(const Legend::PicImage &pic, int x, int y);
 	/** The room's picture in the picture window; its palette becomes the screen's. */
@@ -45,6 +61,7 @@ public:
 private:
 	void bevelPass(int x1, int y1, int x2, int y2, int flags);
 	Legend::Surface _s;
+	Legend::TextWindow _message;
 };
 
 } // namespace Shannara

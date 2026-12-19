@@ -34,3 +34,9 @@ Open question for milestone 4: reuse `xanth/reversing/scripts/decomp*.py` (writt
   (`WIN_SCRIPT` line `snap game_out/oracle_s1.png` of `shannara_win.exe` now also writes `.idx` = indices + DAC; the script clicks through the splash at 4, 10, 14 and 18 s and snaps at 24 s):
   171,332 pixels and the whole palette equal. Not compared yet: the interface panels (inventory, compass, undo, right panel, message-window text), the room animations (`load_pic_sequence?` frames: willow branches, water), the
   mouse pointer. Observed but unexplained: the right bevel column x=539..540 is overdrawn by the right panel from y=204 down.
+* Milestone 3, interface panels and message text (2026-12-20): `shannara/screen` now also has `InterfaceArt` + `Screen::drawInterface` (the panels are pictures of SHAN000.PIC found by matching the original's
+  screen: inventory panel 45 at (10,366), side panel 49 at (540,366), compass 0 at (539,250) with its eight arrows 1..8 XORed at the compass origin plus their own frame offsets, undo button 24 / 21 / 22 at (550,8) /
+  (555,13) / (588,8), portrait frame 52 at (18,368) - the party table at 0xADB84 starts with 0x34 = entry 52 - and the bag 62 at (52,403); the message window's black reaches (12,366)-(276,368) over the
+  inventory panel) and `Screen::showMessage` (font SHAN110.FNT, colour 13, window (10,306)-(538,369), margins 2 and 3: `TextWindow::setMargins`). `tests/test_screen` now compares the whole 640x480 screen
+  (280,850 pixels, palette) of the first room and the message window with the opening text (0 differences; frames taken with `shannara_win.exe`, script lines `snap`). Still open: the animation boxes of the room,
+  portrait/bag choice per party member (table 0xADB84: 0x34..0x3B, flags), the verb column and command line, hover labels, scroll arrows and inventory item drawing, buttons' pressed states, the mouse pointer.

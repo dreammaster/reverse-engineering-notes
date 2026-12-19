@@ -2,7 +2,7 @@
 
 namespace Legend {
 
-TextWindow::TextWindow() : _font(NULL), _x1(0), _y1(0), _x2(0), _y2(0), _left(0), _fg(15), _bg(-1), _xpos(0), _ypos(0), _outline(-1), _pause(-1), _scrolled(false), _stopped(false) {
+TextWindow::TextWindow() : _font(NULL), _x1(0), _y1(0), _x2(0), _y2(0), _left(0), _fg(15), _bg(-1), _outline(-1), _xpos(0), _ypos(0), _mx(0), _my(0), _pause(-1), _scrolled(false), _stopped(false) {
 }
 
 void TextWindow::setup(int x1, int y1, int x2, int y2, const Font *font, int foreground, int background) {
@@ -13,15 +13,15 @@ void TextWindow::setup(int x1, int y1, int x2, int y2, const Font *font, int for
 	_y2 = y2;
 	_fg = foreground;
 	_bg = background;
-	_xpos = font->xCenter();
-	_ypos = font->yCenter();
+	_xpos = _mx;
+	_ypos = _my;
 	_stopped = false;
 }
 
 void TextWindow::clear(Surface &s) {
 	s.fillRect(Common::Rect((int16)_x1, (int16)_y1, (int16)(_x2 + 1), (int16)(_y2 + 1)), (byte)(_bg < 0 ? 0 : _bg));
-	_xpos = _font->xCenter();
-	_ypos = _font->yCenter();
+	_xpos = _mx;
+	_ypos = _my;
 }
 
 int TextWindow::wordWidth(const std::string &t, size_t from, size_t to) const {
@@ -46,7 +46,7 @@ void TextWindow::newLine(Surface &s) {
 	} else {
 		_scrolled = true;
 		// scroll_up?: the lines below the first move up by one line, the last line is cleared
-		int top = _y1 + _font->yCenter(), bottom = _y2 - _font->yCenter(), left = _x1 + _font->xCenter(), right = _x2 - 1;
+		int top = _y1 + _my, bottom = _y2 - _my, left = _x1 + _mx, right = _x2 - 1;
 		for (int y = top; y + lineHeight <= bottom; y++)
 			for (int x = left; x <= right; x++)
 				s.put(x, y, s.get(x, y + lineHeight));
@@ -55,27 +55,27 @@ void TextWindow::newLine(Surface &s) {
 			for (int x = left; x <= right; x++)
 				s.put(x, y, (byte)fill);
 	}
-	_xpos = _font->xCenter();
+	_xpos = _mx;
 	// the pen is on the last line: a page of text has been written (write_window_cr?)
 	if (_y2 - _y1 - 2 * lineHeight < _ypos) {
 		if (_pause >= lineHeight) {
 			_pause -= lineHeight;
 		} else if (_pause != -1) {
-			_pause = _ypos - _font->yCenter() - lineHeight;
+			_pause = _ypos - _my - lineHeight;
 			static const std::string more = "- MORE -";
 			writeRange(s, more, 0, more.size());
 			if (_more && !_more()) {
 				_stopped = true;                       // (the screen stays as the player saw it)
 				return;
 			}
-			int x1 = _left + _font->xCenter(), y1 = _y1 + _ypos;
+			int x1 = _left + _mx, y1 = _y1 + _ypos;
 			s.fillRect(Common::Rect((int16)x1, (int16)y1, (int16)(x1 + wordWidth(more, 0, more.size())), (int16)(y1 + lineHeight)), (byte)(_bg < 0 ? 0 : _bg));
 		}
 	}
 }
 
 int TextWindow::print(Surface &s, const std::string &t) {
-	const int xCenter = _font->xCenter();
+	const int xCenter = _mx;
 	const int spaceWidth = _font->advance(' ');
 	int count = 0;
 	size_t msg = 0;

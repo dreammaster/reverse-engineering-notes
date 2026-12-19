@@ -53,6 +53,50 @@ void Screen::drawMainFrame(const Legend::PicImage &backdrop) {
 	bevel(p.left - 1, p.top - 1, p.right, p.bottom, kBevelShade);
 }
 
+bool InterfaceArt::load(const Common::Bytes &data) {
+	Legend::PicFile pf;
+	if (!pf.load(data, false))
+		return false;
+	struct Slot { size_t entry; Legend::PicImage *image; } slots[] = {
+		{kBackdrop, &backdrop}, {kCompass, &compass}, {kUndoButton, &undoButton}, {kUndoIcon, &undoIcon}, {kUndoLabel, &undoLabel}, {kInventoryPanel, &inventory},
+		{kSidePanel, &side}, {kPortraitFirst, &portrait}, {kBag, &bag}};
+	for (size_t i = 0; i < sizeof(slots) / sizeof(slots[0]); i++)
+		if (!pf.decode(slots[i].entry, *slots[i].image))
+			return false;
+	for (int a = 0; a < 8; a++)
+		if (!pf.decode(kCompassArrows + a, arrows[a]))
+			return false;
+	return true;
+}
+
+void Screen::drawInterface(const InterfaceArt &art, unsigned exits) {
+	// positions found in the original's build of the screen (popup_window_event?, sub_10D4C, sub_10DAC): each picture's own frame offset is its place inside its panel
+	drawPicture(art.inventory, 10, 366);
+	drawPicture(art.side, 540, 366);
+	drawPicture(art.compass, 539, 250);
+	drawPicture(art.undoButton, 550, 8);
+	drawPicture(art.undoIcon, 555, 13);
+	drawPicture(art.undoLabel, 588, 8);
+	drawPicture(art.portrait, 18, 368);
+	// the message window's tail: its black reaches over the top rows of the inventory panel at the left (the portrait's first row is hidden by it)
+	_s.fillRect(Common::Rect(12, 366, 277, 369), 0);
+	for (int a = 0; a < 8; a++)
+		if (exits & (1u << a))
+			drawPicture(art.arrows[a], 539 + art.arrows[a].x, 250 + art.arrows[a].y);
+	drawPicture(art.bag, 52, 403);
+}
+
+void Screen::showMessage(const Legend::Font &font, const std::string &text) {
+	_s.fillRect(textWindow(), 0);
+	// the window table of the original gives the rectangle (10,306)-(538,369), set_window_margins the pen's start; the text is transparent (colour 13 on the black the window was cleared to)
+	_message.setup(10, 306, 538, 369, &font, 13, -1);
+	_message.setMargins(2, 3);
+	std::string t = text;
+	while (!t.empty() && (t[t.size() - 1] == 0 || t[t.size() - 1] == 11))
+		t.erase(t.size() - 1);                    // a message ends with \v or NUL
+	_message.print(_s, t);
+}
+
 void Screen::drawPicture(const Legend::PicImage &pic, int x, int y) {
 	if (pic.flags & 0x40) {
 		for (int row = 0; row < pic.height; row++)
