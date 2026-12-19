@@ -62,3 +62,8 @@ Open question for milestone 4: reuse `xanth/reversing/scripts/decomp*.py` (writt
   (the table entry's two marker bytes, read by sub_74D70 from the entry at +6 / +8). New `legend/flic.{h,cpp}` (FLI/FLC decoder: COLOR_256/64, DELTA_FLC/FLI, BYTE_RUN, COPY, BLACK); the
   flic palette is not used. `Screen::showJournal(..., opening)` composes it; `test_screen` now compares the whole journal page (0 pixels, palette equal). Oracle script: HOST_WATCH=lo,hi[,] reports who writes
   guest addresses (windowed oracle; the VESA window is at 0xA0000, bank = offset / 64 KB).
+* Journal code map (2026-12-20, for the layout work still to do): objh_043 (the journal object's handler) -> sub_73D1C (open: draws page 0x700 = SHAN007 entry 0, plays the animation, then the tabs by sub_786F4 with ids 0x719, 0x718, 0x71A,
+  0x71D, 0x71E) -> sub_74914 (draws the page: sets font 2 in the journal window, then for every entry of the _journal_table (22-byte records: +4 string id, +6 picture, +0Ch next, +0Eh / +10h links, +12h page,
+  +14h y position) on the current page prints its string with the template at off_C6690 and, where the record has a picture, centres it (display_pic); the heading is printed in colour 254 and the page number with
+  wprintf at window position (0x89, 0x172)); journal_render_page? (0x74670) lays entries out (a page is full when the pen reaches y 0x17C or after 12 entries); sub_73C60 registers click regions
+  (tabs at x 0x1E0-0x1FE: y 0x33-0x50, 0x50-0x9C, 0x9C-0xB8, 0x130-0x17C, 0x17C-0x1C4; text area x 0-0xB1.. y 0x2B-0x1A7; feather 0x1FE-0x278 x 0x23-0x139) and sub_73BF4 finds the region under the mouse.
