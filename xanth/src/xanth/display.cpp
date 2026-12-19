@@ -300,6 +300,7 @@ void Display::render(Surface &out) const {
 void Display::conversationBegin(int picNum) {
 	setCursor(Arrow);
 	PicImage img;
+	_hover.clear();                                      // (the name under the pointer was part of the screen that the conversation covers: it is not there again when the game comes back)
 	_ms.restoreMarble(_screen, 0, 0, 319, 199);
 	_frameDrawn = true;
 	if (!MainScreen::loadPicture(_files, picNum, img))

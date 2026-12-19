@@ -367,6 +367,17 @@ int main() {
 		}
 		input.events.clear();
 	}
+	// a conversation covers the screen, and the name that was under the pointer is not there when it is over (the phone: "Take the phone" is not shown again at the end of the story)
+	{
+		game.newGame();
+		ui.start();
+		input.events.clear();
+		display.setHoverName("Take the phone");
+		display.conversationBegin(0x9AC);
+		display.conversationEnd();
+		if (!display.hoverName().empty())
+			fail("the name under the pointer is shown again after a conversation");
+	}
 	// a carried thing chosen and the pointer over a character: the sentence is "Give the sign to Ma Anathe" (a thing over anything else is "Put ...")
 	{
 		game.newGame();
