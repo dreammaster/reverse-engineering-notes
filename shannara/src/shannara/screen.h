@@ -66,14 +66,18 @@ public:
 	void drawHeldItem(const Legend::PicImage &icon);
 	/** The journal book (SHAN007.PIC): entry 0 is the whole page (640x480, its own palette with colour 254 set to red 48,9,0 for the writing), entries 24, 25, 26, 29, 30 the tabs
 	 *  (previous page, Find, next page, Notes, Index) at their own positions. Text is in SHAN102.FNT: the title in colour 0 at (177,43), the heading (a place's name) in colour 254 at
-	 *  (177,86), the page number in colour 254 centred on x = 316 (checked with one digit), y = 413. The left page is what the opening animation (1910.FLC, played over the page) leaves:
+	 *  (177,86), the page number in colour 254 at x = 314 (the journal window is at (177,43); the original prints it at window position (137,370)), y = 413. The left page is what the opening animation (1910.FLC, played over the page) leaves:
 	 *  every frame is drawn over the screen with colour 162 meaning "leave what is there" and colour 163 "put back the page picture" (the original's sub_74FAC with the two marker bytes
 	 *  of the animation's table entry); pass the file's bytes as `opening` (NULL = leave out). */
 	struct JournalArt {
 		Legend::PicImage book, tabs[5];
 	};
+	/** A page with entries: the heading in colour 254 at (184,43), then the paragraphs in colour 0, wrapped, 13 pixels a line, 4 more between paragraphs, from (177,73); lines after the
+	 *  first of a paragraph are indented by 2 pixels. The page number is black here. */
+	void showJournalEntries(const JournalArt &art, const Legend::Font &font, const std::string &heading, const std::vector<std::string> &paragraphs, const std::string &pageNumber, const Common::Bytes *opening = NULL);
 	void showJournal(const JournalArt &art, const Legend::Font &font, const std::string &title, const std::string &heading, const std::string &pageNumber, const Common::Bytes *opening = NULL);
 	/** A picture at (x, y): a plain copy (index 254 transparent when `transparentFlag`), or XORed onto what is there (flag 0x40 pictures). */
+	void drawJournalBook(const JournalArt &art, const Common::Bytes *opening);
 	void drawPicture(const Legend::PicImage &pic, int x, int y);
 	/** The room's picture in the picture window; its palette becomes the screen's. */
 	void showRoomPicture(const Legend::PicImage &room);

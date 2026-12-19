@@ -120,7 +120,7 @@ void Screen::drawInventory(const Legend::PicImage &emptySlot, const std::vector<
 	}
 }
 
-void Screen::showJournal(const JournalArt &art, const Legend::Font &font, const std::string &title, const std::string &heading, const std::string &pageNumber, const Common::Bytes *opening) {
+void Screen::drawJournalBook(const JournalArt &art, const Common::Bytes *opening) {
 	_s.setPalette(art.book.palette);
 	_s.palette[254 * 3 + 0] = 48;
 	_s.palette[254 * 3 + 1] = 9;
@@ -137,9 +137,46 @@ void Screen::showJournal(const JournalArt &art, const Legend::Font &font, const 
 	}
 	for (int i = 0; i < 5; i++)
 		drawPicture(art.tabs[i], art.tabs[i].x, art.tabs[i].y);
+}
+
+void Screen::showJournal(const JournalArt &art, const Legend::Font &font, const std::string &title, const std::string &heading, const std::string &pageNumber, const Common::Bytes *opening) {
+	drawJournalBook(art, opening);
 	font.drawText(_s, 177, 43, title, 0);
 	font.drawText(_s, 177, 86, heading, 254);
-	font.drawText(_s, 316 - font.textWidth(pageNumber) / 2, 413, pageNumber, 254);
+	font.drawText(_s, 314, 413, pageNumber, 254);
+}
+
+void Screen::showJournalEntries(const JournalArt &art, const Legend::Font &font, const std::string &heading, const std::vector<std::string> &paragraphs, const std::string &pageNumber, const Common::Bytes *opening) {
+	drawJournalBook(art, opening);
+	int y = 43;
+	if (!heading.empty()) {
+		font.drawText(_s, 184, 43, heading, 254);
+		y = 73;
+	}
+	for (size_t p = 0; p < paragraphs.size(); p++) {
+		const std::string &t = paragraphs[p];
+		size_t pos = 0;
+		bool first = true;
+		while (pos < t.size()) {
+			int x = first ? 177 : 179;
+			// Greedy word wrap: as many words as fit before x = 453 (a word's trailing space does not count).
+			size_t end = pos, lastFit = pos;
+			while (end < t.size()) {
+				size_t sp = t.find(' ', end);
+				size_t wordEnd = sp == std::string::npos ? t.size() : sp;
+				if (x + font.textWidth(t.substr(pos, wordEnd - pos)) > 451 && lastFit > pos)
+					break;
+				lastFit = wordEnd;
+				end = sp == std::string::npos ? t.size() : sp + 1;
+			}
+			font.drawText(_s, x, y, t.substr(pos, lastFit - pos), 0);
+			pos = end;
+			y += 13;
+			first = false;
+		}
+		y += 4;
+	}
+	font.drawText(_s, 314, 413, pageNumber, 0);
 }
 
 void Screen::drawPicture(const Legend::PicImage &pic, int x, int y) {

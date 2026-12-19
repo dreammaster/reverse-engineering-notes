@@ -320,6 +320,17 @@ int main(int argc, char **argv) {
 					host.callGuestEax((uint32_t)e.a, (uint32_t)e.b);
 					if (getenv("HOST_CALLX_DEBUG"))
 						fprintf(stderr, "callx: list count %u root %04X first record %08X %08X\n", host.machine().r32(0x4CD910), host.machine().r32(0x4CD91C) & 0xFFFF, host.machine().r32(0x4CD72C), host.machine().r32(0x4CD730));
+				} else if (e.kind == "jadd") {      // jadd ID: journal_add_entry?(id)
+					host.callGuestEax(0x47529C, (uint32_t)e.a);
+				} else if (e.kind == "jdump") {     // jdump: list the journal table (entry number, id, string id, picture id, next, page, y) on stderr
+					Machine &m = host.machine();
+					const uint32_t table = 0x4C6768;
+					for (int i = 1; i < 600; i++) {
+						uint32_t r = table + (uint32_t)i * 22;
+						if (m.r16(r + 2) == 0xFFFF)
+							break;
+						fprintf(stderr, "jentry %d: link=%u id=%u str=%u pic=%04X next=%u a=%u b=%u flags=%04X y=%u\n", i, m.r16(r), m.r16(r + 2), m.r16(r + 4), m.r16(r + 6), m.r16(r + 0xC), m.r16(r + 0xE), m.r16(r + 0x10), m.r16(r + 0x12), m.r16(r + 0x14));
+					}
 				} else if (e.kind == "omove") {     // omove OBJ PARENT+256*SLOT: object_move?(obj, parent, slot)
 					host.callGuestRegs(0x41B470, (uint32_t)e.a, (uint32_t)(e.b & 0xFF), (uint32_t)(e.b >> 8));
 				} else if (e.kind == "key") {

@@ -235,6 +235,8 @@ int main() {
 		Common::Bytes opening;
 		Common::GameFiles ff;
 		const char *flics = getenv("SHANNARA_FLICS");
+		const char *h2 = getenv("SHANNARA_JOURNAL_HEADING2");
+		std::string heading2 = h2 ? h2 : "";
 		bool haveFlic = flics && ff.setFolder(flics) && ff.load("1910.FLC", opening);
 		js.showJournal(art, font, mf.string(19, 0), heading, "1", haveFlic ? &opening : NULL);
 		int jBad = 0, jPal = 0;
@@ -248,6 +250,33 @@ int main() {
 			jPal += js.surface().palette[i] != jo[640 * 480 + i];
 		printf("journal page%s: %d pixels different, %d palette bytes different\n", haveFlic ? " (whole screen)" : " (x >= 160)", jBad, jPal);
 		extraBad += jBad + jPal;
+		// Pages with entries: SHANNARA_ORACLE_PAGE2_FRAME / _PAGE3_FRAME; the text is block 19 of SHANSTR.DAT, entries 1-3 on page 2 and 4 on page 3.
+		for (int pg = 2; pg <= 3; pg++) {
+			const char *name = getenv(pg == 2 ? "SHANNARA_ORACLE_PAGE2_FRAME" : "SHANNARA_ORACLE_PAGE3_FRAME");
+			FILE *pf = name ? fopen(name, "rb") : NULL;
+			if (!pf)
+				continue;
+			std::vector<byte> po(640 * 480 + 768);
+			bool read = fread(&po[0], 1, po.size(), pf) == po.size();
+			fclose(pf);
+			if (!read)
+				continue;
+			std::vector<std::string> paras;
+			for (int i = pg == 2 ? 1 : 4; i <= (pg == 2 ? 3 : 4); i++) {
+				std::string s = mf.string(19, i);
+				while (!s.empty() && (s[s.size() - 1] == 0 || s[s.size() - 1] == 11))
+					s.erase(s.size() - 1);
+				paras.push_back(s);
+			}
+			js.showJournalEntries(art, font, pg == 2 ? heading2 : "", paras, pg == 2 ? "2" : "3", haveFlic ? &opening : NULL);
+			if (getenv("SHANNARA_DUMP_PAGE")) { FILE *df = fopen(getenv("SHANNARA_DUMP_PAGE"), "wb"); fwrite(js.surface().pixels(), 1, 640 * 480, df); fclose(df); }
+			int pBad = 0;
+			for (int y = 10; y < 480; y++)
+				for (int x = haveFlic ? 0 : 160; x < 640; x++)
+					if (js.surface().get(x, y) != po[(size_t)y * 640 + x]) { pBad++; if (getenv("SHANNARA_DIFF_LIST") && pBad < 30) printf("page %d diff (%d,%d) ours %d oracle %d\n", pg, x, y, js.surface().get(x, y), po[(size_t)y * 640 + x]); }
+			printf("journal page %d: %d pixels different\n", pg, pBad);
+			extraBad += pBad;
+		}
 	}
 	return bad || palBad || textBad || extraBad ? 1 : 0;
 }
