@@ -108,6 +108,18 @@ bool World::load(const std::string &dir, const NewCharacter *newGame, const std:
 				}
 			}
 		}
+		if (game == GameId::MartianDreams) {
+			// the sky strip: item 2 of MDSCREEN.LZC holds four pictures behind a table of four offsets (two icons, then the 302 x 11 skies of the two half days), each picture four bytes before its offset
+			Bytes item;
+			if (readFile(joinPath(dir, "MDSCREEN.LZC"), raw) && lib.load(raw, true) && lib.get(2, item) && item.size() > 16) {
+				for (int e = 2; e < 4; ++e) {
+					uint32_t o = item[e * 4] | (item[e * 4 + 1] << 8) | (item[e * 4 + 2] << 16) | ((uint32_t)item[e * 4 + 3] << 24);
+					Shape s;
+					if (o >= 4 && o < item.size() && s.load(&item[o - 4], item.size() - (o - 4)) && s.width == 302 && s.height == 11)
+						mdSky[e - 2] = s.pixels;
+				}
+			}
+		}
 		if (!readFile(joinPath(dir, "MAPTILES.VGA"), raw) || !lib.load(raw, true) || !lib.get(0, mapTiles))
 			return fail("MAPTILES.VGA");
 		if (!readFile(joinPath(dir, "MASKTYPE.VGA"), raw) || !lib.load(raw, true) || !lib.get(0, maskType))

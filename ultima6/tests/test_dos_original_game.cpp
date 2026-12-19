@@ -165,11 +165,35 @@ int main() {
 		CHECK(g.error().empty() && !g.finished());
 		CHECK(p.opened("SAVEGAME/OBJBLKCB") && p.opened("SYSTEM.LZC"));
 		CHECK(p.lit() > 30000);
+		// Intanya's last question (the manual), then the shaman's reply and the hut
+		p.run(10000);
+		for (int i = 0; i < 4; ++i)
+			p.press(KEY_SPACE, 5000);
+		p.run(3000);
+		for (const char *c = "Clashes"; *c; ++c)
+			p.press((unsigned char)*c, 1500);
+		p.press(KEY_ENTER, 8000);
+		for (int i = 0; i < 6; ++i)
+			p.press(KEY_ENTER, 6000);
+		p.press(19, 3000); // the game saves itself here too
+		p.press('y', 8000);
 		g.writeSaves("build/orig_se_save");
 		static World w;
 		w.game = GameId::SavageEmpire;
 		CHECK(w.load("se/game/SAVAGE", nullptr, "build/orig_se_save"));
 		CHECK(std::string((const char *)w.actors.partyNames[0]) == "Tesla");
+		{ // the strip across the top (draw_sky: the tiles of the sky with the sun, the frame's pieces and the icons) is the original's pixels (the mouse arrow is in the corner)
+			Game game(w);
+			Framebuffer mine, theirs;
+			game.render(mine);
+			g.render(theirs);
+			int different = 0;
+			for (int y = 0; y < 16; ++y)
+				for (int x = 0; x < 176; ++x)
+					if (!(x < 24 && y < 24) && mine.pixels()[y * 320 + x] != theirs.pixels()[y * 320 + x])
+						++different;
+			CHECK(different == 0);
+		}
 	}
 
 	{ // Martian Dreams: Dr. Freud's questions, Continue Game, the cabin of the space bullet
@@ -220,6 +244,12 @@ int main() {
 						++different;
 				}
 			CHECK(different == 0);
+			// the sky (sub_1F39A: the picture of the morning moved sixteen pixels an hour, in the window x 32-143, y 2-12) is the original's pixels
+			int sky = 0;
+			for (int y = 2; y <= 12; ++y)
+				for (int x = 32; x <= 143; ++x)
+					sky += mine.pixels()[y * 320 + x] != theirs.pixels()[y * 320 + x];
+			CHECK(sky == 0);
 		}
 	}
 

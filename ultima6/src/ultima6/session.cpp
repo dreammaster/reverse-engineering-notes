@@ -1333,6 +1333,82 @@ bool Game::handleKeyInner(int key) {
 	return true;
 }
 
+/**
+ * The strip across the top of the play screen that shows the time of day: what `draw_sky` (Savage Empire, `sub_38E06`) and `sub_1F39A` (Martian Dreams) draw at every advance of time.
+ * APPROX(120): drawn at every redraw from the clock; the two icons in the middle of Savage Empire's strip (the original shows tiles 0x164 / 0x165 after the avatar's death, `word_4975C`) are
+ * the ordinary ones.
+ */
+void Game::drawSky(Framebuffer &screen, int level) {
+	if (_world.game == GameId::MartianDreams) {
+		// sub_1F39A: the window x 32-143, y 2-12; below ground a flat colour (levels 2 and 3: 7, the others: 0), else the picture of the half day moved 16 pixels an hour and 4 a quarter
+		if (level > 0) {
+			const uint8_t colour = (level == 2 || level == 3) ? 7 : 0;
+			for (int y = 2; y <= 12; ++y)
+				for (int x = 32; x <= 143; ++x)
+					screen.pixels()[y * Framebuffer::WIDTH + x] = colour;
+			return;
+		}
+		const int hour = gameClock.hour, minute = gameClock.minute;
+		const std::vector<uint8_t> &sky = _world.mdSky[hour >= 12 ? 1 : 0];
+		if (sky.size() != 302 * 11)
+			return;
+		const int offset = (hour >= 12 ? hour - 12 : hour) * 16 + (minute / 15) * 4;
+		for (int y = 0; y < 11; ++y)
+			for (int x = 0; x < 112; ++x) {
+				const int sx = offset + x;
+				if (sx < 302 && sky[y * 302 + sx] != 255)
+					screen.pixels()[(2 + y) * Framebuffer::WIDTH + 32 + x] = sky[y * 302 + sx];
+			}
+		return;
+	}
+	if (_world.game != GameId::SavageEmpire)
+		return;
+	// draw_sky: eleven tiles of 16 x 16 at the top left (the picture is 176 x 16): the base, the sun or the moon, the frame's pieces, the two icons in the middle
+	uint8_t strip[176 * 16];
+	std::memset(strip, 0, sizeof strip);
+	auto put = [&](int tile, int px) {
+		if (tile < 0 || tile >= TileSet::COUNT)
+			return;
+		const uint8_t *src = _world.tiles.pixels[tile];
+		const bool transparent = _world.tiles.transparent(tile);
+		for (int j = 0; j < 16; ++j)
+			for (int i = 0; i < 16; ++i) {
+				const int x = px + i;
+				if (x < 0 || x >= 176)
+					continue;
+				const uint8_t v = src[j * 16 + i];
+				if (!transparent || v != TileSet::TRANSPARENT_PIXEL)
+					strip[j * 176 + x] = v;
+			}
+	};
+	const int di = gameClock.hour * 60 + gameClock.minute;
+	if (level != 0) {
+		for (int si = 0; si < 11; ++si)
+			put(0x17A, si * 16);
+	} else if (di > 0x167 && di < 0x439) {
+		for (int si = 0; si < 11; ++si)
+			put(0x17B, si * 16);
+		put(0x171, ((0x438 - di) / 0x22) * 8);
+	} else {
+		for (int si = 0; si < 11; ++si)
+			put(0x179, si * 16);
+		put(0x172, ((0x438 - (di + 0x2D1) % 0x5A0) / 0x22) * 8);
+	}
+	for (int si = 0; si < 4; ++si)
+		put(0x160 + si, si * 16);
+	for (int si = 6; si < 11; ++si)
+		put(0x160 + si, si * 16);
+	if (_combatMode) {
+		put(0x177, 0x40);
+		put(0x178, 0x50);
+	} else {
+		put(0x173, 0x40);
+		put(0x174, 0x50);
+	}
+	for (int y = 0; y < 16; ++y)
+		std::memcpy(&screen.pixels()[y * Framebuffer::WIDTH], &strip[y * 176], 176);
+}
+
 void Game::render(Framebuffer &screen) {
 	// sub_114D0: the palette turns round. The grey of colour 0xFF swells and fades (a triangle from 12 to 19 and back), 0xE0-0xE7 and 0xE8-0xEF each pass their eight colours on one place a
 	// tick, 0xF0-0xF3, 0xF4-0xF7 and 0xF8-0xFB their four colours one place every second tick
@@ -1403,6 +1479,7 @@ void Game::render(Framebuffer &screen) {
 		builder.build(vx, vy, z, light, view);
 		_renderer.draw(screen, vx, vy, z, view, al.globals[0x12 + Magic::TIMER_INFRAVISION] != 0);
 	}
+	drawSky(screen, z);
 	if (noMagicNow()) { // redraw_screen 12A54-12AB5: while magic is out, a hundred dots of colour 8 are scattered over the map's square (8 to 0xA7) at every redraw
 		static unsigned dots = 12345;
 		for (int i = 0; i < 100; ++i) {

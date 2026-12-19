@@ -90,6 +90,7 @@ public:
 	Font font;
 	LookData look;
 	Picture paper;  // PAPER.BMP: the play screen's frame
+	std::vector<uint8_t> mdSky[2]; // Martian Dreams: the two 302 x 11 pictures of the sky strip (MDSCREEN.LZC item 2, shapes 2 and 3: the morning and the afternoon half of the day)
 	Picture spellPage; // NEWMAGIC.BMP (Ultima VI): the spellbook's page, 144 x 82
 	Bytes portraits[3]; // PORTRAIT.A, .B and .Z
 	Schedule schedule;  // SCHEDULE
