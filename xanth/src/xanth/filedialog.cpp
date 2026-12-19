@@ -566,7 +566,12 @@ int Display::fileDialog(bool restore, std::vector<SaveEntry> entries, std::strin
 		break;
 	}
 done:
-	_screen = saved;
+	if (restore && result >= 0) {
+		_behindDialog = saved;                           // (the dialog stays on the screen while the tune fades out and the screen goes black, as in the original: the caller ends it)
+		_dialogKept = true;
+	} else {
+		_screen = saved;
+	}
 	setCursor(cursorBefore);
 	if (releases)
 		_input->setReleaseEvents(false);

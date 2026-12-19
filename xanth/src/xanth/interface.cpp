@@ -687,16 +687,20 @@ bool Interface::restoreGame() {
 	if (number < 0)
 		return false;
 	Common::Bytes d;
-	if (!_files->loadSaved(slotName(number), d) || d.size() < 32)
+	if (!_files->loadSaved(slotName(number), d) || d.size() < 32) {
+		_display.endRestoreDialog(true);
 		return false;
+	}
 	Common::Bytes state(d.begin() + 32, d.end());
-	if (_game.state.load(state)) {              // as after a restore in the original: the tune fades out, the screen is drawn again, the room told (phase 0xA) and its tune starts
+	if (_game.state.load(state)) {              // as after a restore in the original: the dialog stays while the tune fades out, the screen fades to black, then it is drawn again, the room told (phase 0xA) and its tune starts
 		_display.fadeOutMusic();
+		_display.fadeOutAfterRestoreDialog();
 		_game.RoomItem_Draw(0x10);
 		_game.call_object_handler(_game.state.v.current_room, 0xA);
 		_game.set_room_music(_game.state.v.current_room);
 		return true;
 	}
+	_display.endRestoreDialog(true);
 	return false;
 }
 

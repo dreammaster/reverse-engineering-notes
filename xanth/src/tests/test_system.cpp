@@ -5,6 +5,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <deque>
+#include <functional>
 
 #include "common/files.h"
 #include "xanth/display.h"
@@ -23,6 +24,7 @@ struct Script : Xanth::InputSource {
 	int waits = 0;
 	const Legend::Surface *watch = nullptr;         // when set: whether the screen's palette is black at a wait is noted in `dark`
 	bool dark = false;
+	std::function<void()> onWait;                   // called at every wait
 	void key(int k) {
 		Xanth::InputEvent e;
 		e.type = Xanth::InputEvent::Key;
@@ -38,6 +40,8 @@ struct Script : Xanth::InputSource {
 	}
 	Xanth::InputEvent next(Xanth::InputEvent::Type otherwise) {
 		waits++;
+		if (onWait)
+			onWait();
 		if (watch) {
 			bool any = false;
 			for (int i = 0; i < 768; i++)
@@ -122,7 +126,27 @@ int main() {
 		fail("the intro's tune does not play");
 	input.click(160, 95);
 	input.key(13);
+	// the Restore dialog stays on the screen while the tune fades out; then the screen fades to black, and only after that the game is drawn
+	int fadeWaitsWithDialog = 0, darkWaitsWithDialog = 0;
+	input.onWait = [&]() {
+		if (!input.events.empty())
+			return;                                  // (the dialog is still being used)
+		const Legend::Surface &scr = display.screen();
+		int sum = 0;
+		for (int i = 0; i < 768; i++)
+			sum += scr.palette[i];
+		if (scr.get(200, 139) == 13) {               // (the colour of the list's rows: the dialog is on the screen)
+			fadeWaitsWithDialog++;
+			if (sum < 100)
+				darkWaitsWithDialog++;
+		}
+	};
 	ui.startUp();
+	input.onWait = nullptr;
+	if (tune && fadeWaitsWithDialog < 10)
+		fail("the Restore dialog does not stay on the screen while the tune fades out");
+	if (tune && darkWaitsWithDialog < 1)
+		fail("the screen does not fade to black with the Restore dialog on it before the saved game is drawn");
 	if (!input.events.empty() || game.state.v.score == 99)
 		fail("Yes to Restore? does not bring the saved game back");
 	if (tune && display.musicEntry() == 0x101)

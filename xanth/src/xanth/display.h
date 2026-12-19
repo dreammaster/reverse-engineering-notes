@@ -104,6 +104,16 @@ public:
 	/** save_restore_dialog?: the Save Game / Restore Game panel with its entry field, the list of the saved games (`entries`, newest first), the scroll bar and the Ok, Delete and Cancel
 	 *  buttons. Returns the number of the file to write (Save: the one of the game picked by name, a new one for a new name) or to read (Restore), -1 if the player cancelled; `name` is the
 	 *  description to save under. `removeFile` deletes the file of a number (Delete, and an overwritten game moves up to the newest number). A Restore without any entries returns -1 at once. */
+	/** After a Restore that chose a game the dialog is still on the screen: this takes it away again (the game could not be read) or lets it go (the screen has faded out). */
+	void endRestoreDialog(bool putBack) {
+		if (_dialogKept && putBack)
+			_screen = _behindDialog;
+		_dialogKept = false;
+	}
+	void fadeOutAfterRestoreDialog() {
+		fadeScreenOut();
+		_dialogKept = false;
+	}
 	int fileDialog(bool restore, std::vector<SaveEntry> entries, std::string &name, const std::function<bool(int)> &removeFile);
 	/** What the game asks of the system around it (the interface): 1 start over, 2 bring back the game kept with F5, 3 undo, 4 quit, 5 show the score, 6 keep the game (F5).
 	 *  Returns 1 if it was done, 0 if not (nothing kept, nothing to undo). */
@@ -355,6 +365,8 @@ private:
 	bool _paging;                        // the text of this turn is longer than the grown window: "- MORE -" pages (set_window_pause?)
 	bool _expanded;                      // the text window has grown over the inventory
 	unsigned _framesPlayed = 0;
+	Legend::Surface _behindDialog;               // the screen under a Restore dialog that is still shown
+	bool _dialogKept = false;
 	bool _textFlushed = false;           // the text so far was shown for good (wputchar(0x0B)): the next text replaces it instead of following it
 	std::vector<std::string> _turnText;  // what was printed since the command began (printed again when the window grows)
 	std::vector<byte> _below;            // what it covers
