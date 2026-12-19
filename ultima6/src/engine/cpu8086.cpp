@@ -282,6 +282,39 @@ bool Cpu8086::condition(int cc) const {
 	return (cc & 1) ? !r : r;
 }
 
+uint16_t Cpu8086::flags() const {
+	uint16_t f = 0x0002;
+	f |= cf ? 0x0001 : 0;
+	f |= pf ? 0x0004 : 0;
+	f |= af ? 0x0010 : 0;
+	f |= zf ? 0x0040 : 0;
+	f |= sf ? 0x0080 : 0;
+	f |= ifl ? 0x0200 : 0;
+	f |= df ? 0x0400 : 0;
+	f |= of ? 0x0800 : 0;
+	return f;
+}
+
+void Cpu8086::setFlags(uint16_t f) {
+	cf = f & 0x0001;
+	pf = f & 0x0004;
+	af = f & 0x0010;
+	zf = f & 0x0040;
+	sf = f & 0x0080;
+	ifl = f & 0x0200;
+	df = f & 0x0400;
+	of = f & 0x0800;
+}
+
+void Cpu8086::interrupt(uint8_t vec) {
+	push16(flags());
+	push16(cs);
+	push16(ip);
+	ifl = false;
+	ip = read16(0, (uint16_t)(vec * 4));
+	cs = read16(0, (uint16_t)(vec * 4 + 2));
+}
+
 bool Cpu8086::fail(const char *msg) {
 	_error = msg;
 	return false;
@@ -501,30 +534,12 @@ bool Cpu8086::step() {
 		ip = o;
 		return true;
 	}
-	case 0x9C: {
-		uint16_t f = 0x0002;
-		f |= cf ? 0x0001 : 0;
-		f |= pf ? 0x0004 : 0;
-		f |= af ? 0x0010 : 0;
-		f |= zf ? 0x0040 : 0;
-		f |= sf ? 0x0080 : 0;
-		f |= 0x0200;
-		f |= df ? 0x0400 : 0;
-		f |= of ? 0x0800 : 0;
-		push16(f);
+	case 0x9C:
+		push16(flags());
 		return true;
-	}
-	case 0x9D: {
-		uint16_t f = pop16();
-		cf = f & 0x0001;
-		pf = f & 0x0004;
-		af = f & 0x0010;
-		zf = f & 0x0040;
-		sf = f & 0x0080;
-		df = f & 0x0400;
-		of = f & 0x0800;
+	case 0x9D:
+		setFlags(pop16());
 		return true;
-	}
 	case 0x9E: {
 		uint8_t f = (uint8_t)(ax >> 8);
 		cf = f & 1;
@@ -735,19 +750,21 @@ bool Cpu8086::step() {
 		if (onOut)
 			onOut(dx, (op & 1) ? ax : (uint8_t)ax, op & 1);
 		return true;
-	case 0xCF: { // iret
+	case 0xCC:
+		interrupt(3);
+		return true;
+	case 0xCD:
+		interrupt(fetch8());
+		return true;
+	case 0xCE:
+		if (of)
+			interrupt(4);
+		return true;
+	case 0xCF: // iret
 		ip = pop16();
 		cs = pop16();
-		uint16_t f = pop16();
-		cf = f & 0x0001;
-		pf = f & 0x0004;
-		af = f & 0x0010;
-		zf = f & 0x0040;
-		sf = f & 0x0080;
-		df = f & 0x0400;
-		of = f & 0x0800;
+		setFlags(pop16());
 		return true;
-	}
 	case 0xE8: {
 		int16_t d = (int16_t)fetch16();
 		push16(ip);
@@ -780,7 +797,10 @@ bool Cpu8086::step() {
 		cf = true;
 		return true;
 	case 0xFA:
+		ifl = false;
+		return true;
 	case 0xFB:
+		ifl = true;
 		return true;
 	case 0xFC:
 		df = false;

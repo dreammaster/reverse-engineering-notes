@@ -18,6 +18,9 @@ public:
 	uint8_t *memory() {
 		return _mem.data();
 	}
+	const uint8_t *memory() const {
+		return _mem.data();
+	}
 	static uint32_t linear(uint16_t seg, uint16_t off) {
 		return (((uint32_t)seg << 4) + off) & 0xFFFFF;
 	}
@@ -39,6 +42,13 @@ public:
 	uint16_t ax = 0, cx = 0, dx = 0, bx = 0, sp = 0, bp = 0, si = 0, di = 0;
 	uint16_t es = 0, cs = 0, ss = 0, ds = 0, ip = 0;
 	bool cf = false, pf = false, af = false, zf = false, sf = false, df = false, of = false;
+	bool ifl = true; // the interrupt flag (cli / sti)
+
+	/** The flags word as pushf pushes it, and popf / iret set it. */
+	uint16_t flags() const;
+	void setFlags(uint16_t f);
+	/** Enters the interrupt routine of vector `vec` (from the table at 0000:0000) as int does: flags, cs and ip are pushed, the interrupt flag is cleared. */
+	void interrupt(uint8_t vec);
 
 	/** The ports: what an IN reads and what an OUT writes (the default reads 0 and ignores the write). */
 	std::function<uint16_t(uint16_t port, bool wide)> onIn;
