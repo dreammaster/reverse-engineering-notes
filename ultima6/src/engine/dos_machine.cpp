@@ -4,8 +4,10 @@
 #include <cctype>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <ctime>
+#include <new>
 
 namespace Ultima6 {
 
@@ -71,6 +73,25 @@ void DosMachine::setupMachine() {
 	}
 }
 
+void DosMachine::restart() {
+	std::map<std::string, Bytes> files = std::move(_files);
+	std::map<std::string, Bytes> cache = std::move(_cache);
+	std::vector<std::string> log = std::move(openLog);
+	std::string dir = _dir, fallback = _fallback;
+	uint32_t unixTime = _unixTime;
+	uint64_t steps = _totalSteps;
+	auto opl = onOplWrite;
+	this->~DosMachine();
+	new (this) DosMachine(dir);
+	_files = std::move(files);
+	_cache = std::move(cache);
+	openLog = std::move(log);
+	_fallback = fallback;
+	_unixTime = unixTime;
+	_totalSteps = steps;
+	onOplWrite = opl;
+}
+
 bool DosMachine::load(const std::string &exe, const std::string &tail) {
 	Bytes raw;
 	if (!readFile(joinPath(_dir, exe), raw) || raw.size() < 0x1C || raw[0] != 'M' || raw[1] != 'Z')
@@ -116,7 +137,7 @@ bool DosMachine::load(const std::string &exe, const std::string &tail) {
 		c.write8(ENV_SEG, at++, (uint8_t)ch);
 	c.write16(ENV_SEG, at, 1);
 	at = (uint16_t)(at + 2);
-	std::string name = "C:\\ULTIMA6\\" + upper(exe);
+	std::string name = "C:\\" + upper(exe); // (the overlay manager of Borland programs opens its own file by this name)
 	for (char ch : name)
 		c.write8(ENV_SEG, at++, (uint8_t)ch);
 	c.write8(ENV_SEG, at, 0);

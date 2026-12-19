@@ -1,0 +1,166 @@
+// The whole original game on the emulated PC (ultima6/dos_front_end: DosOriginalGame): the front end makes a character, starts GAME.EXE, GAME.EXE runs the game from the saved game the front
+// end wrote and answers the keys. The three games. Skipped without them.
+
+#include "files/data_file.h"
+#include "ultima6/dos_front_end.h"
+#include "ultima6/world.h"
+
+#include <algorithm>
+#include <cstdio>
+#include <cstring>
+#include <string>
+
+using namespace Ultima6;
+using ::Ultima6::Ultima6::DosOriginalGame;
+using ::Ultima6::Ultima6::World;
+
+static int failures = 0;
+
+#define CHECK(cond)                                                              \
+	do {                                                                         \
+		if (!(cond)) {                                                           \
+			std::printf("FAIL %s:%d: %s%c", __FILE__, __LINE__, #cond, 10);      \
+			++failures;                                                          \
+		}                                                                        \
+	} while (0)
+
+struct Player {
+	DosOriginalGame &g;
+	void run(unsigned ms) {
+		for (unsigned t = 0; t < ms; t += 100)
+			g.tick(100);
+	}
+	void press(int key, unsigned wait = 3000) {
+		g.handleKey(key);
+		run(wait);
+	}
+	void type(const char *s, unsigned wait = 1000) {
+		for (; *s; ++s)
+			press((unsigned char)*s, wait);
+	}
+	bool opened(const char *name) {
+		return std::find(g.machine().openLog.begin(), g.machine().openLog.end(), name) != g.machine().openLog.end();
+	}
+	int lit() {
+		Framebuffer f;
+		g.render(f);
+		int n = 0;
+		for (int i = 0; i < 64000; ++i)
+			n += f.pixels()[i] != 0;
+		return n;
+	}
+	bool changed(int key, unsigned wait = 4000) {
+		Framebuffer a, b;
+		g.render(a);
+		press(key, wait);
+		g.render(b);
+		return std::memcmp(a.pixels(), b.pixels(), 64000) != 0;
+	}
+};
+
+static std::string freshDir(const char *name) {
+	return std::string("build/") + name; // (it does not exist: no saved game yet)
+}
+
+int main() {
+	Bytes probe;
+	if (!readFile("u6/game/GAME.EXE", probe) || !readFile("se/game/SAVAGE/GAME.EXE", probe) || !readFile("md/game/MARTIAN/GAME.EXE", probe)) {
+		std::printf("skip (no game)%c", 10);
+		return 0;
+	}
+
+	{ // Ultima VI: the gypsy's questions, the opening scene, then the throne room of Lord British
+		static DosOriginalGame g("u6/game", freshDir("orig_u6_none"));
+		CHECK(g.ok());
+		g.machine().setUnixTime(1000000000);
+		Player p{g};
+		p.run(9000);
+		p.press(KEY_ESC, 5000);
+		p.press(KEY_ESC, 5000);
+		p.press(KEY_ESC, 6000);
+		p.press(KEY_DOWN, 1500);
+		p.press(KEY_ENTER, 3000);
+		p.type("Paul", 400);
+		p.press(KEY_ENTER, 3000);
+		p.press('m', 3000);
+		p.press('c', 4000);
+		for (int i = 0; i < 16; ++i)
+			p.press('A', 8000);
+		for (int i = 0; i < 45; ++i)
+			p.press(KEY_SPACE, 8000);
+		CHECK(g.error().empty() && !g.finished());
+		CHECK(p.opened("U6.1") && p.opened("SAVEGAME/OBJBLKBC")); // GAME.EXE has the game
+		CHECK(g.machine().videoMode() == 0x13);
+		CHECK(p.lit() > 30000);
+		CHECK(p.changed(KEY_RIGHT));
+		// the saved game that the programs wrote is a whole one that the port's engine loads, with the character that was made
+		g.writeSaves("build/orig_u6_save");
+		static World w;
+		w.game = GameId::Ultima6;
+		CHECK(w.load("u6/game", nullptr, "build/orig_u6_save"));
+		CHECK(std::string((const char *)w.actors.partyNames[0]) == "Paul");
+	}
+
+	{ // Savage Empire: Intanya's questions, Journey Onward, the question about the manual that GAME.EXE asks
+		static DosOriginalGame g("se/game/SAVAGE", freshDir("orig_se_none"));
+		CHECK(g.ok());
+		g.machine().setUnixTime(1000000000);
+		Player p{g};
+		p.run(1500);
+		for (int i = 0; i < 10; ++i)
+			p.press(KEY_ESC);
+		p.press('c');
+		for (int i = 0; i < 4; ++i)
+			p.press(KEY_SPACE);
+		p.run(8000);
+		p.type("Tesla");
+		p.press(KEY_ENTER);
+		for (int i = 0; i < 25; ++i)
+			p.press('a');
+		p.run(15000);
+		p.press('j', 10000);
+		CHECK(g.error().empty() && !g.finished());
+		CHECK(p.opened("SAVEGAME/OBJBLKCB") && p.opened("SYSTEM.LZC"));
+		CHECK(p.lit() > 30000);
+		g.writeSaves("build/orig_se_save");
+		static World w;
+		w.game = GameId::SavageEmpire;
+		CHECK(w.load("se/game/SAVAGE", nullptr, "build/orig_se_save"));
+		CHECK(std::string((const char *)w.actors.partyNames[0]) == "Tesla");
+	}
+
+	{ // Martian Dreams: Dr. Freud's questions, Continue Game, the cabin of the space bullet
+		static DosOriginalGame g("md/game/MARTIAN", freshDir("orig_md_none"));
+		CHECK(g.ok());
+		g.machine().setUnixTime(1000000000);
+		Player p{g};
+		p.run(1500);
+		for (int i = 0; i < 10; ++i)
+			p.press(KEY_ESC);
+		p.press(KEY_DOWN);
+		p.press(KEY_ENTER);
+		for (int i = 0; i < 5; ++i)
+			p.press(KEY_SPACE);
+		p.run(5000);
+		p.type("Tesla");
+		p.press(KEY_ENTER);
+		for (int i = 0; i < 40; ++i)
+			p.press('a');
+		p.run(15000);
+		p.press(KEY_DOWN);
+		p.press(KEY_ENTER, 10000);
+		CHECK(g.error().empty() && !g.finished());
+		CHECK(p.opened("SAVEGAME/OBJBLKCB") || p.opened("MAP"));
+		CHECK(p.lit() > 30000);
+		CHECK(p.changed(KEY_LEFT));
+		g.writeSaves("build/orig_md_save");
+		static World w;
+		w.game = GameId::MartianDreams;
+		CHECK(w.load("md/game/MARTIAN", nullptr, "build/orig_md_save"));
+		CHECK(std::string((const char *)w.actors.partyNames[0]) == "Tesla");
+	}
+
+	if (failures == 0)
+		std::printf("ok%c", 10);
+	return failures ? 1 : 0;
+}

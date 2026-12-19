@@ -39,6 +39,10 @@ public:
 	/** Loads an executable of the directory with the command tail (the text after the program's name). False when it isn't one. */
 	bool load(const std::string &exe, const std::string &tail = "");
 
+	/** The machine as it is when DOS has started another program: the memory, the screen, the interrupts and the devices are as new; what stays is the clock, the files that were written, the
+	 *  time of day, the callback of the AdLib and the other folder. Call load() afterwards. */
+	void restart();
+
 	/** Runs the machine for `ms` ms of its own time (it ends sooner when the program ends, runs something else or fails). */
 	void run(double ms);
 

@@ -169,3 +169,10 @@ Like Ultima VI's `U.EXE` and `END.EXE` (docs/u6_intro.md), the front ends and th
 - The endings are the same programs with the arguments of GAME.EXE: Martian Dreams `!` (case 33 of the argument parser `sub_156A6`; `E` and `V` choose the video driver), Savage Empire
   `D00 B00 Y00 [LA|LT]` (`ending_launch`: the elapsed days, months and years and the companion), and the credits say how long the game took.
 
+### The whole original game (`u6 <dir> --original`)
+
+`GAME.EXE` of all three games runs on the same machine (Ultima VI, Martian Dreams, Savage Empire: no service beyond those of the front ends was missing, the Borland overlay manager of Martian
+Dreams only wanted its own file name in the environment). `DosOriginalGame` chains the programs as DOS does: the front end, `GAME.EXE`, the ending. It is not meant to replace the port but to be
+the original at hand: a screenshot of the original for any state the keys reach, a saved game that the port can load (and the other way: the port's saved game is the original's), the
+protection questions of the two spin-offs (`secret answers.txt` in their folders has the answers; the port does not ask them). First differences seen: the original's Martian Dreams starts with the
+party list in the right panel, where the port shows the stats page of the Avatar; Ultima VI's opening scene (the portal, the plain, the altar) before the throne room.

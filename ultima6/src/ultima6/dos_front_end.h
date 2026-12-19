@@ -47,10 +47,17 @@ public:
 	void render(Framebuffer &screen) const;
 	/** A key of the host (Backend::Key) at the mouse position given for a click. */
 	void handleKey(int key, int mouseX = 0, int mouseY = 0);
-	/** True when the program has ended (or started another one: see machine().execName()). */
+	/** True when the program has ended (or started another one: see machine().execName()), unless the programs are chained (setChain). */
 	bool finished() const {
-		return _machine.finished();
+		return _machine.finished() && !(_chain && _ok && !_machine.execName().empty() && _machine.error().empty());
 	}
+	/** The programs follow each other as DOS runs them (the front end starts GAME.EXE, which may start the ending): the files they write stay for the next. */
+	void setChain(bool on) {
+		_chain = on;
+	}
+	/** The saved game of the port's own folder (OBJLIST and the OBJBLK files) as the program's SAVEGAME\ files, and back: what the programs have written there goes to the folder. */
+	void seedSaves(const std::string &saveDir);
+	void writeSaves(const std::string &saveDir) const;
 	SampleSource *music() {
 		return &_opl;
 	}
@@ -69,10 +76,12 @@ public:
 protected:
 	virtual void onFinished() {}
 
+	bool startNext();
+
 	std::string _dir;
 	DosMachine _machine;
 	OplSource _opl;
-	bool _ok = false, _done = false;
+	bool _ok = false, _done = false, _chain = false;
 	double _releaseAt = -1;
 };
 
@@ -99,6 +108,8 @@ public:
 	const NewCharacter &character() const {
 		return _character;
 	}
+	/** What the installer leaves for a new game: the tail of LZDNGBLK after the five dungeon blocks (empty if it cannot be read). */
+	static Bytes newGameObjlist(const std::string &dir);
 	/** The character a patched objlist holds (what write_new_game_objlist wrote); false if it has none. */
 	static bool characterOf(const Bytes &objlist, NewCharacter &out);
 
@@ -141,6 +152,18 @@ protected:
 private:
 	Bytes _seed, _objlist;
 	bool _hasCharacter = false;
+};
+
+/**
+ * The whole original game, as DOS runs it: the front end (U.EXE, MARTIAN.EXE or SAVAGE.EXE), GAME.EXE that it starts and what GAME.EXE starts (the ending), one after the other on the
+ * emulated PC, with the saved game of the port's own folder as the program's SAVEGAME directory (and the saved game the programs write put back there when `writeSaves` is called). The port's
+ * own engine plays no part.
+ *
+ * APPROX(117), APPROX(118): see docs/approximations.md.
+ */
+class DosOriginalGame : public DosProgram {
+public:
+	DosOriginalGame(const std::string &dir, const std::string &saveDir);
 };
 
 /**

@@ -119,7 +119,7 @@ static bool playScene(Ultima6::Ultima6::SeFrontEnd &front, Ultima6::Backend &bac
 }
 
 static void usage(const char *prog) {
-	std::fprintf(stderr, "usage: %s <game directory> [--play] [--ending] [--save dir] [--keys <script>] [--shot file.png] [--scale n]\n", prog);
+	std::fprintf(stderr, "usage: %s <game directory> [--play] [--ending] [--original] [--save dir] [--keys <script>] [--shot file.png] [--scale n]\n", prog);
 	std::fprintf(stderr, "  --play   skip the main menu and start from the saved game\n");
 }
 
@@ -138,7 +138,7 @@ int main(int argc, char **argv) {
 
 	const char *keys = nullptr, *shot = nullptr;
 	int scale = 3;
-	bool play = false, endingOnly = false;
+	bool play = false, endingOnly = false, original = false;
 	std::string elapsed = "5,3,1,A"; // Savage Empire's ending: SAVAGE.EXE's D, B, Y and L arguments
 	std::string saveDir = id == Ultima6::GameId::MartianDreams ? "mdsave" : id == Ultima6::GameId::SavageEmpire ? "sesave" : "u6save"; // our own save directory; the game's files are never written
 	for (int i = 2; i < argc; ++i) {
@@ -150,6 +150,8 @@ int main(int argc, char **argv) {
 			saveDir = argv[++i];
 		else if (!std::strcmp(argv[i], "--play"))
 			play = true;
+		else if (!std::strcmp(argv[i], "--original"))
+			original = true;
 		else if (!std::strcmp(argv[i], "--ending"))
 			endingOnly = true;
 		else if (!std::strcmp(argv[i], "--elapsed") && i + 1 < argc)
@@ -180,6 +182,20 @@ int main(int argc, char **argv) {
 			b.setMusicSource(nullptr);
 		}
 	} detach{*backend};
+
+	// --original: the original programs only (U.EXE / MARTIAN.EXE / SAVAGE.EXE, GAME.EXE, the ending) on the emulated PC, the port's own engine not used; the saved game is the port's folder
+	if (original) {
+		Ultima6::Ultima6::DosOriginalGame game(argv[1], saveDir);
+		if (!game.ok()) {
+			std::fprintf(stderr, "cannot load the original programs\n");
+			return 1;
+		}
+		runDosProgram(game, *backend, screen);
+		game.writeSaves(saveDir);
+		if (shot)
+			screen.savePng(shot, scale);
+		return 0;
+	}
 
 	// --ending: the ending alone, for a game of one year, two months and three days
 	if (endingOnly && id != Ultima6::GameId::Ultima6 && !std::getenv("U6_OWN_MENU")) { // the endings of Martian Dreams and Savage Empire: MARTIAN.EXE / SAVAGE.EXE itself on the emulated PC

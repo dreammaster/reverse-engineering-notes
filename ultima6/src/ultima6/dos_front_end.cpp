@@ -1,7 +1,9 @@
 #include "ultima6/dos_front_end.h"
 
 #include "files/lzw.h"
+#include "engine/game_id.h"
 #include "files/map_data.h"
+#include "files/obj_block.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -38,19 +40,23 @@ void OplSource::render(int16_t *out, int count) {
 		_chip.generate(out + done, count - done);
 }
 
+Bytes DosFrontEnd::newGameObjlist(const std::string &dir) {
+	Bytes lz, plain, objlist;
+	if (readFile(joinPath(dir, "LZDNGBLK"), lz) && lzwDecompress(lz, 0, plain)) {
+		size_t pos = 0;
+		for (int level = 0; level < MapData::DUNGEON_LEVELS && pos + 2 <= plain.size(); ++level)
+			pos += 2 + (size_t)get16(&plain[pos]) * 8;
+		if (pos <= plain.size())
+			objlist.assign(plain.begin() + pos, plain.end());
+	}
+	return objlist;
+}
+
 DosFrontEnd::DosFrontEnd(const std::string &dir, const Bytes &savedObjlist) : DosProgram(dir) {
 	// the file the program reads and writes (savegame\objlist): the game in progress, or what the installer leaves for a new game (the tail of LZDNGBLK after the five dungeon blocks)
 	Bytes objlist = savedObjlist;
-	if (objlist.empty()) {
-		Bytes lz, plain;
-		if (readFile(joinPath(dir, "LZDNGBLK"), lz) && lzwDecompress(lz, 0, plain)) {
-			size_t pos = 0;
-			for (int level = 0; level < MapData::DUNGEON_LEVELS && pos + 2 <= plain.size(); ++level)
-				pos += 2 + (size_t)get16(&plain[pos]) * 8;
-			if (pos <= plain.size())
-				objlist.assign(plain.begin() + pos, plain.end());
-		}
-	}
+	if (objlist.empty())
+		objlist = newGameObjlist(dir);
 	if (!objlist.empty())
 		_machine.files()["SAVEGAME/OBJLIST"] = objlist;
 	_ok = _machine.load("U.EXE");
@@ -99,7 +105,61 @@ void DosProgram::setTransferDir(const std::string &dir) {
 	_machine.setFallbackDir(dir);
 }
 
+bool DosProgram::startNext() {
+	if (!_chain || _machine.execName().empty() || !_machine.error().empty())
+		return false;
+	const std::string name = _machine.execName(), tail = _machine.execTail();
+	_machine.restart();
+	_ok = _machine.load(name, tail);
+	_releaseAt = -1;
+	return _ok;
+}
+
+static std::vector<std::string> saveFileNames() {
+	std::vector<std::string> names = {"OBJLIST"};
+	for (int row = 0; row < 8; ++row)
+		for (int col = 0; col < 8; ++col)
+			names.push_back(ObjBlock::surfaceFileName(col, row));
+	for (int level = 1; level <= MapData::DUNGEON_LEVELS; ++level)
+		names.push_back(ObjBlock::dungeonFileName(level));
+	return names;
+}
+
+void DosProgram::seedSaves(const std::string &saveDir) {
+	for (const std::string &n : saveFileNames()) {
+		Bytes d;
+		if (readFile(joinPath(saveDir, n), d))
+			_machine.files()["SAVEGAME/" + n] = d;
+	}
+}
+
+void DosProgram::writeSaves(const std::string &saveDir) const {
+	for (const auto &kv : const_cast<DosProgram *>(this)->_machine.files())
+		if (kv.first.compare(0, 9, "SAVEGAME/") == 0)
+			writeFile(joinPath(saveDir, kv.first.substr(9)), kv.second);
+	// the folder is a whole saved game: what the programs did not write is the game directory's own (the object blocks of a game just begun)
+	for (const std::string &n : saveFileNames()) {
+		Bytes have, d;
+		if (!readFile(joinPath(saveDir, n), have) && readFile(joinPath(_dir, "SAVEGAME/" + n), d))
+			writeFile(joinPath(saveDir, n), d);
+	}
+}
+
+DosOriginalGame::DosOriginalGame(const std::string &dir, const std::string &saveDir) : DosProgram(dir) {
+	seedSaves(saveDir);
+	const GameId id = detectGame(dir);
+	if (id == GameId::Ultima6 && !_machine.files().count("SAVEGAME/OBJLIST")) {
+		Bytes objlist = DosFrontEnd::newGameObjlist(dir);
+		if (!objlist.empty())
+			_machine.files()["SAVEGAME/OBJLIST"] = objlist;
+	}
+	setChain(true);
+	_ok = _machine.load(id == GameId::MartianDreams ? "MARTIAN.EXE" : id == GameId::SavageEmpire ? "SAVAGE.EXE" : "U.EXE");
+}
+
 void DosProgram::tick(unsigned ms) {
+	if (_ok && _machine.finished())
+		startNext();
 	if (!_ok || _machine.finished()) {
 		if (!_done) {
 			_done = true;
