@@ -1,5 +1,7 @@
 #include "engine/backend.h"
 
+#include <cctype>
+
 namespace Ultima6 {
 
 HeadlessBackend::HeadlessBackend(const std::string &script) : _pos(0), _clock(0) {
@@ -26,6 +28,8 @@ HeadlessBackend::HeadlessBackend(const std::string &script) : _pos(0), _clock(0)
 				_keys.push_back(KEY_SPACE);
 			else if (name == "bs")
 				_keys.push_back(KEY_BACKSPACE);
+			else if (name.size() == 2 && name[0] == '^' && std::isalpha((unsigned char)name[1]))
+				_keys.push_back(std::toupper((unsigned char)name[1]) & 31); // {^s}: control-S
 			i = end;
 		} else {
 			_keys.push_back((unsigned char)c);
@@ -42,7 +46,7 @@ int HeadlessBackend::waitKey() {
 }
 
 std::string HeadlessBackend::parseKeysDoc() {
-	return "plain characters and {up} {down} {left} {right} {enter} {esc} {space} {bs}";
+	return "plain characters and {up} {down} {left} {right} {enter} {esc} {space} {bs} {^s} (control keys)";
 }
 
 } // namespace Ultima6

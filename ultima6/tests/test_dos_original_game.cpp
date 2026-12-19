@@ -93,12 +93,20 @@ int main() {
 		CHECK(g.machine().videoMode() == 0x13);
 		CHECK(p.lit() > 30000);
 		CHECK(p.changed(KEY_RIGHT));
-		// the saved game that the programs wrote is a whole one that the port's engine loads, with the character that was made
+		// the game saves itself (control-S, "Save game?", yes); the saved game is a whole one that the port's engine loads, with the character that was made and the party in the throne room
+		p.press(19, 3000);
+		p.press('y', 8000);
 		g.writeSaves("build/orig_u6_save");
 		static World w;
 		w.game = GameId::Ultima6;
 		CHECK(w.load("u6/game", nullptr, "build/orig_u6_save"));
 		CHECK(std::string((const char *)w.actors.partyNames[0]) == "Paul");
+		CHECK(w.actors.partySize == 4);
+		{ // the throne room of Lord British: 307, 352
+			const auto &av = w.objects[w.actorObject(w.actors.partyRoster[0])];
+			CHECK(av.x >= 306 && av.x <= 308 && av.y == 352 && av.z == 0); // (one step to the right was taken)
+		}
+		CHECK(w.actors.hp[w.actors.partyRoster[0]] > 0);
 	}
 
 	{ // Savage Empire: Intanya's questions, Journey Onward, the question about the manual that GAME.EXE asks
