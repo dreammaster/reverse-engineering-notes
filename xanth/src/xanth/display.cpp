@@ -1248,6 +1248,7 @@ void Display::playSequence(int picNum, int count, bool reverse) {
 		if (reverse)
 			sleepMs(delay);
 		drawPicture(_screen, ox + f.x, oy + f.y, &f.pixels[0], f.width, f.height, (f.flags & 0x40) != 0);
+		_framesPlayed++;
 		if (!reverse)
 			sleepMs(delay);
 	}

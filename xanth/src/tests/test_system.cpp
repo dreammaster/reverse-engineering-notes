@@ -204,6 +204,27 @@ int main() {
 				fail("the game does not end after the telephone call");
 		}
 	}
+	// Com-Pewter: when the cylinder is closed on a tile it is ejected back down the tube (the lights, then the tile's own animation) and the text says so
+	{
+		game.newGame();
+		ui.start();
+		input.events.clear();
+		game.state.v.current_room = 0x13E;
+		game.object_move(0x149, 0x145, 1);
+		game.RoomItem_Draw(0x10);
+		for (int o = 0x143; o <= 0x146; o++)
+			game.object_set_attr(o, 0xE);               // (the depression, the cylinder, its inside and its door are open)
+		game.state.v.byte_852CE = 0;
+		const unsigned before = display.framesPlayed();
+		input.waits = 0;
+		game.executeCommand(8, 0x146, 0);
+		const unsigned frames = display.framesPlayed() - before;
+		printf("test_system: closing the cylinder on a tile: %u frames of animation\n", frames);
+		if (frames <= 0xD + 0xD + 0xE)
+			fail("the tile that is ejected back is not animated down the tube");
+		if (!game.object_parent_is(0x149, 0x143))
+			fail("the tile is not back in the depression after the cylinder is closed");
+	}
 	// the thing chosen first has a yellow background in its cell (a carried thing: picture 0x10A of the Post-It) until the sentence is dropped
 	{
 		game.newGame();

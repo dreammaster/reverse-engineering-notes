@@ -119,6 +119,8 @@ PATCHES["objh_379"] = [(
 			return 1;
 """)]
 # sub_40B7A reads the byte at offset 0x66 of the record of an object in the table of the code segment 051 (the listing shows the address as the label byte_33A76)
+# the tile that is ejected back goes down the tube: the record {first picture, count} of the tile (the decompiler made one far pointer of the two words that are the arguments)
+PATCHES["objh_291"] = [("g.sub_29F77(g.exeText(rt.word_8AAE8, v2 * 4), 0);", "g.sub_29F77(mem16(rt.word_8AAE8, v2 * 4), mem16(rt.word_8AAE8, (v2 * 4) + 2), 0);")]
 PATCHES["sub_40B7A"] = [("v8 = (arg0 * 6) + ((intptr_t)&rt.byte_33A76);", "v8 = (arg0 * 6) + 0x66;"), ("v8_hi = SEG(seg051);", "v8_hi = rt.seg_8AA06;")]
 PATCHES["objh_380"] = [(
     "mem8(SEG(seg193), 0x1396) = (mem8(SEG(seg193), 0x1396)) - 0x20;",

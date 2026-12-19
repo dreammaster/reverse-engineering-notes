@@ -118,6 +118,8 @@ public:
 		std::function<int(const int *ids, int count)> companion;
 	};
 	void setTrace(Trace *trace) { _trace = trace; }
+	/** How many frames of animations (playSequence) have been drawn so far. */
+	unsigned framesPlayed() const { return _framesPlayed; }
 	/** The Status/Score box: a piece of marble over what is on the screen (the open menu) with the text in it, until a click or a key. */
 	void statusBox(const std::string &text);
 	/** DialogBtn_show: a titled column of buttons on the marble, centred (the Help menu): returns the number (1..n) of the button clicked, n for Escape. A label that starts with `~` is
@@ -352,6 +354,7 @@ private:
 	std::string _hover;
 	bool _paging;                        // the text of this turn is longer than the grown window: "- MORE -" pages (set_window_pause?)
 	bool _expanded;                      // the text window has grown over the inventory
+	unsigned _framesPlayed = 0;
 	bool _textFlushed = false;           // the text so far was shown for good (wputchar(0x0B)): the next text replaces it instead of following it
 	std::vector<std::string> _turnText;  // what was printed since the command began (printed again when the window grows)
 	std::vector<byte> _below;            // what it covers

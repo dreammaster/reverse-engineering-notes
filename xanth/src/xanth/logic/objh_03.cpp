@@ -3314,7 +3314,7 @@ int objh_291(Game &g, Word arg0) {
 		}
 		if (rt.word_85016 != 1) {
 			g.MouseCursor_SetHourglass();
-			g.sub_29F77(g.exeText(rt.word_8AAE8, v2 * 4), 0);
+			g.sub_29F77(mem16(rt.word_8AAE8, v2 * 4), mem16(rt.word_8AAE8, (v2 * 4) + 2), 0);
 			g.MouseCursor_SetSmallArrow();
 			g.object_move(mem16(DS, (v2 * 2) + 0x3498), 0x143, 1);
 			rt.byte_8ADF4 = 1;
