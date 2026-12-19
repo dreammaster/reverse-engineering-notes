@@ -211,7 +211,7 @@ int main() {
 		extraBad += invBad;
 	}
 	// the journal: SHANNARA_ORACLE_JOURNAL_FRAME (first page, mouse pointer at 400,160), the heading text in SHANNARA_JOURNAL_HEADING; the title is string 0 of block 19 of SHANSTR.DAT.
-	// Not compared: the left page (x < 160, see Screen::showJournal) and the mouse pointer.
+	// SHANNARA_FLICS = folder with the unpacked 1910.FLC (opening animation; without it the left page x < 160 is not compared). The mouse pointer is not compared.
 	const char *jframe = getenv("SHANNARA_ORACLE_JOURNAL_FRAME"), *heading = getenv("SHANNARA_JOURNAL_HEADING");
 	if (jframe && heading && data) {
 		Shannara::Screen::JournalArt art;
@@ -232,17 +232,21 @@ int main() {
 		}
 		fclose(jf);
 		Shannara::Screen js;
-		js.showJournal(art, font, mf.string(19, 0), heading, "1");
+		Common::Bytes opening;
+		Common::GameFiles ff;
+		const char *flics = getenv("SHANNARA_FLICS");
+		bool haveFlic = flics && ff.setFolder(flics) && ff.load("1910.FLC", opening);
+		js.showJournal(art, font, mf.string(19, 0), heading, "1", haveFlic ? &opening : NULL);
 		int jBad = 0, jPal = 0;
 		for (int y = 0; y < 480; y++)
-			for (int x = 160; x < 640; x++) {
+			for (int x = haveFlic ? 0 : 160; x < 640; x++) {
 				if (x >= 380 && x < 420 && y >= 150 && y < 185)
 					continue;
 				if (js.surface().get(x, y) != jo[(size_t)y * 640 + x]) { jBad++; if (getenv("SHANNARA_DIFF_LIST") && jBad < 30) printf("journal diff (%d,%d) ours %d oracle %d\n", x, y, js.surface().get(x, y), jo[(size_t)y * 640 + x]); }
 			}
 		for (int i = 0; i < 768; i++)
 			jPal += js.surface().palette[i] != jo[640 * 480 + i];
-		printf("journal page (x >= 160): %d pixels different, %d palette bytes different\n", jBad, jPal);
+		printf("journal page%s: %d pixels different, %d palette bytes different\n", haveFlic ? " (whole screen)" : " (x >= 160)", jBad, jPal);
 		extraBad += jBad + jPal;
 	}
 	return bad || palBad || textBad || extraBad ? 1 : 0;

@@ -8,6 +8,7 @@
 
 #include "common/types.h"
 #include "legend/pic.h"
+#include "legend/flic.h"
 #include "legend/font.h"
 #include "legend/surface.h"
 #include "legend/textwindow.h"
@@ -65,12 +66,13 @@ public:
 	void drawHeldItem(const Legend::PicImage &icon);
 	/** The journal book (SHAN007.PIC): entry 0 is the whole page (640x480, its own palette with colour 254 set to red 48,9,0 for the writing), entries 24, 25, 26, 29, 30 the tabs
 	 *  (previous page, Find, next page, Notes, Index) at their own positions. Text is in SHAN102.FNT: the title in colour 0 at (177,43), the heading (a place's name) in colour 254 at
-	 *  (177,86), the page number in colour 254 at its centre x = 316 (checked with one digit), y = 413. NOTE: the original draws the left page area (x < 160) as 4x4 blocks that are not
-	 *  yet understood; this draws the picture there. */
+	 *  (177,86), the page number in colour 254 centred on x = 316 (checked with one digit), y = 413. The left page is what the opening animation (1910.FLC, played over the page) leaves:
+	 *  every frame is drawn over the screen with colour 162 meaning "leave what is there" and colour 163 "put back the page picture" (the original's sub_74FAC with the two marker bytes
+	 *  of the animation's table entry); pass the file's bytes as `opening` (NULL = leave out). */
 	struct JournalArt {
 		Legend::PicImage book, tabs[5];
 	};
-	void showJournal(const JournalArt &art, const Legend::Font &font, const std::string &title, const std::string &heading, const std::string &pageNumber);
+	void showJournal(const JournalArt &art, const Legend::Font &font, const std::string &title, const std::string &heading, const std::string &pageNumber, const Common::Bytes *opening = NULL);
 	/** A picture at (x, y): a plain copy (index 254 transparent when `transparentFlag`), or XORed onto what is there (flag 0x40 pictures). */
 	void drawPicture(const Legend::PicImage &pic, int x, int y);
 	/** The room's picture in the picture window; its palette becomes the screen's. */

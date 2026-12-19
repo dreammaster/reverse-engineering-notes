@@ -164,6 +164,8 @@ int main(int argc, char **argv) {
 		g_host = &host;
 		host.verbose = getenv("HOST_VERBOSE") != nullptr;
 		host.loadNames("reversing/analysis/retail_function_map.tsv");
+		if (getenv("HOST_WATCH")) // HOST_WATCH=lo,hi (hex guest addresses): report who writes there (HOST_WATCH_FILTER = text the call chain must contain, HOST_WATCH_VALUE = byte value)
+			host.watch((uint32_t)strtoul(getenv("HOST_WATCH"), nullptr, 16), (uint32_t)strtoul(strchr(getenv("HOST_WATCH"), ',') + 1, nullptr, 16), 400, getenv("HOST_WATCH_FILTER") ? getenv("HOST_WATCH_FILTER") : "");
 		// HOST_CALLNAME=name[,count][;name[,count]...]: print the first calls to each function with registers and stack words
 		if (const char *cn = getenv("HOST_CALLNAME")) {
 			std::string all = cn;

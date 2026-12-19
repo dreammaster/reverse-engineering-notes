@@ -21,6 +21,7 @@ add_library(legend STATIC
 	legend/surface.cpp
 	legend/draw.cpp
 	legend/textwindow.cpp
+	legend/flic.cpp
 )
 
 # shannara/: the game (object model, logic, interface) - filled in milestone by milestone, see docs/milestones.md
@@ -53,6 +54,12 @@ if(EXISTS "${SHANNARA_ROOT}/game_out/oracle_s1.png.idx")
 endif()
 if(EXISTS "${SHANNARA_ROOT}/game_out/oracle_t16.png.idx")
 	list(APPEND SHANNARA_TEST_ENV "SHANNARA_ORACLE_TEXT_FRAME=${SHANNARA_ROOT}/game_out/oracle_t16.png.idx")
+endif()
+if(EXISTS "${SHANNARA_ROOT}/game_out/flics/FLICS/1910.FLC")
+	list(APPEND SHANNARA_TEST_ENV "SHANNARA_FLICS=${SHANNARA_ROOT}/game_out/flics/FLICS")
+endif()
+if(EXISTS "${SHANNARA_ROOT}/game_out/oracle_j1.png.idx")
+	list(APPEND SHANNARA_TEST_ENV "SHANNARA_ORACLE_JOURNAL_FRAME=${SHANNARA_ROOT}/game_out/oracle_j1.png.idx" "SHANNARA_JOURNAL_HEADING=Shady Vale")
 endif()
 add_test(NAME formats COMMAND test_formats)
 set_tests_properties(formats PROPERTIES ENVIRONMENT "${SHANNARA_TEST_ENV}")

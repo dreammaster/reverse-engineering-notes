@@ -57,3 +57,8 @@ Open question for milestone 4: reuse `xanth/reversing/scripts/decomp*.py` (writt
   it with the oracle (x >= 160, mouse pointer excluded): 0 differences, palette equal. Open: the left page area (x < 160) is drawn by the original as uniform 4x4 blocks whose colour is one of the
   block's own pixels in entry 0 (97.6 % of blocks; not the mean, median, a fixed offset, nor the darkest) - rule not found, so that strip differs from the original (about 35,000 pixels); how the
   journal's content is laid out (entries per page, Find box = entry 27, notes, index), page turning and hover states of the tabs.
+* Milestone 3, journal opening animation (2026-12-20): the left page strip is not a picture effect but what the page-opening animation 1910.FLC (9 frames + ring frame, 640x480 FLC) leaves: opening the
+  journal (sub_73D1C -> sub_74804 -> sub_74D70 -> sub_74E90 -> sub_74FAC) draws the page, then each frame over it with colour 162 = leave the screen as it is and colour 163 = put back the page picture
+  (the table entry's two marker bytes, read by sub_74D70 from the entry at +6 / +8). New `legend/flic.{h,cpp}` (FLI/FLC decoder: COLOR_256/64, DELTA_FLC/FLI, BYTE_RUN, COPY, BLACK); the
+  flic palette is not used. `Screen::showJournal(..., opening)` composes it; `test_screen` now compares the whole journal page (0 pixels, palette equal). Oracle script: HOST_WATCH=lo,hi[,] reports who writes
+  guest addresses (windowed oracle; the VESA window is at 0xA0000, bank = offset / 64 KB).
