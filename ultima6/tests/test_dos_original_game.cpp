@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <string>
 
@@ -195,11 +196,31 @@ int main() {
 		CHECK(p.opened("SAVEGAME/OBJBLKCB") || p.opened("MAP"));
 		CHECK(p.lit() > 30000);
 		CHECK(p.changed(KEY_LEFT));
+		p.press(19, 3000); // the game saves itself here too
+		p.press('y', 8000);
 		g.writeSaves("build/orig_md_save");
 		static World w;
 		w.game = GameId::MartianDreams;
 		CHECK(w.load("md/game/MARTIAN", nullptr, "build/orig_md_save"));
 		CHECK(std::string((const char *)w.actors.partyNames[0]) == "Tesla");
+		{ // the map window (160 x 144 pixels from row 16, the frame has the rest, under it too) is the original's pixels, but for the squares near people (their idle frames change with time)
+			Game game(w);
+			Framebuffer mine, theirs;
+			game.render(mine);
+			g.render(theirs);
+			const auto &av = w.objects[w.actorObject(w.actors.partyRoster[0])];
+			int different = 0;
+			for (int y = 16; y < 168; ++y) // (rows 160 to 167 are the frame's)
+				for (int x = 8; x < 168; ++x) {
+					const int cx = (x - 8) / 16, cy = (y - 8) / 16;
+					bool near = false;
+					for (const auto &o : w.objects)
+						near |= o.actor >= 0 && o.z == av.z && std::abs(o.x - (av.x - 5) - cx) <= 1 && std::abs(o.y - (av.y - 5) - cy) <= 1;
+					if (!near && mine.pixels()[y * 320 + x] != theirs.pixels()[y * 320 + x])
+						++different;
+				}
+			CHECK(different == 0);
+		}
 	}
 
 	if (failures == 0)

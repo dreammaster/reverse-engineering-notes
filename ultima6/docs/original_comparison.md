@@ -15,4 +15,13 @@ What was compared (Ultima VI, the throne room after the gypsy's character, 7-04-
 | The right panel | the original shows the party list (names, hit points) and, under the map, the row of the command icons (the mouse is installed); the port the stats page of the leader (approximation 40) |
 | The mouse arrow | the original draws it (the machine has a mouse), the port only in its window |
 
+What was compared (Martian Dreams after Dr. Freud's questions, in the cabin of the space bullet; Savage Empire after Intanya's questions, in the shaman's hut; both saved with control-S, then the port's screen against the original's):
+
+| What | Result |
+| --- | --- |
+| The map window | **fixed**: both games show 160 x 144 pixels of the map (rows 16 to 159 of the screen); the port drew 160 x 160 from row 8, over the frame's top strip (the sky) and bottom strip (Savage Empire's ornament under the map). Now the same pixels (Martian Dreams: none different; Savage Empire: only the squares of people) |
+| The idle frames of people | not a difference of the port: in Savage Empire the original shows a person in frame 8 where the saved game has 9 (the idle animation moves on between the save and the screen) |
+| The sky strip (Martian Dreams: a gradient of the Martian sky; Savage Empire: tiles 0x160-0x189 across the top, the sun and moon moving with the clock, `draw_sky` = `sub_38E06`) | **open**: the port leaves it black / empty |
+| The right panel and the mouse arrow | as in Ultima VI above |
+
 `tests/test_dos_original_game.cpp` plays the original in all three games, saves with control-S in Ultima VI and has the port load the result.

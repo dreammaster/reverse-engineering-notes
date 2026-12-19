@@ -363,7 +363,14 @@ void MapRenderer::composite(Framebuffer &screen, int x, int y, int z, const View
 			drawTile(0x1B7, far, n * CELL_SIZE);
 		}
 	}
-	screen.blit(SCREEN_X, SCREEN_Y, &_buffer[SCREEN_Y * BUFFER_SIZE + SCREEN_X], VIEW_SIZE, VIEW_SIZE, BUFFER_SIZE);
+	if (_world.game == GameId::Ultima6) {
+		screen.blit(SCREEN_X, SCREEN_Y, &_buffer[SCREEN_Y * BUFFER_SIZE + SCREEN_X], VIEW_SIZE, VIEW_SIZE, BUFFER_SIZE);
+	} else {
+		// Martian Dreams and Savage Empire show 160 x 144 pixels of the map (rows 16 to 159 of the screen, compared with the originals' screens): the frame's top and bottom strips (the sky, the
+		// ornaments) are theirs
+		const int skip = 8;
+		screen.blit(SCREEN_X, SCREEN_Y + skip, &_buffer[(SCREEN_Y + skip) * BUFFER_SIZE + SCREEN_X], VIEW_SIZE, VIEW_SIZE - 2 * skip, BUFFER_SIZE);
+	}
 }
 
 } // namespace Ultima6
