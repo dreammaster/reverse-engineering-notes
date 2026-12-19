@@ -25,3 +25,23 @@ add_library(legend STATIC
 
 # shannara/: the game (object model, logic, interface) - filled in milestone by milestone, see docs/milestones.md
 enable_testing()
+
+add_library(shannara_engine STATIC
+	shannara/datafiles.cpp
+	legend/messages.cpp
+)
+target_link_libraries(shannara_engine legend)
+
+add_executable(test_formats tests/test_formats.cpp)
+target_link_libraries(test_formats shannara_engine)
+# SHANNARA_DATA = the game folder, SHANNARA_PICS = the unpacked SHANnnn.PIC files (PICS.UHA extracted); skipped when they are not there
+set(SHANNARA_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/.." CACHE PATH "folder with game/ and game_out/")
+set(SHANNARA_TEST_ENV "")
+if(EXISTS "${SHANNARA_ROOT}/game/SHANSTR.DAT")
+	list(APPEND SHANNARA_TEST_ENV "SHANNARA_DATA=${SHANNARA_ROOT}/game")
+endif()
+if(EXISTS "${SHANNARA_ROOT}/game_out/pics")
+	list(APPEND SHANNARA_TEST_ENV "SHANNARA_PICS=${SHANNARA_ROOT}/game_out/pics")
+endif()
+add_test(NAME formats COMMAND test_formats)
+set_tests_properties(formats PROPERTIES ENVIRONMENT "${SHANNARA_TEST_ENV}")

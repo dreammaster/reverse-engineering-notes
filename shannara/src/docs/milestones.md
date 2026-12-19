@@ -17,3 +17,9 @@ Each milestone ends with a check against the oracle (the recompiled game `../por
 
 Open question for milestone 4: reuse `xanth/reversing/scripts/decomp*.py` (written for 16-bit MS C) or write a Watcom-32 variant on top of
 `reversing/scripts/dump_insns.py` + `transpile_handlers.py`, whose per-function instruction model is already verified.
+
+## Status
+
+* Milestone 0 (2026-12-20): `legend/messages` (SHANSTR.DAT, wide block sizes), `legend/pic` (raw), `font`, `rgn` are the Xanth readers and decode every Shannara file; `shannara/datafiles` adds MUS (XMIDI) and OBJECT.DAT.
+  `tests/test_formats` checks 7,719 strings, 761 object strings, 13 fonts, 12 region files, 78 XMIDI tunes, 29 PIC files (2,893 pictures). The decoded strings equal the verified C++17 reader's
+  (`port/src/shanstr.cpp`) for all 7,719, except that the port keeps each string's trailing NUL. Not yet in C++11: the Q/FLC video readers (milestone 5), the LE loader (not needed by the engine).
