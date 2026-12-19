@@ -107,6 +107,13 @@ int main() {
 			CHECK(av.x >= 306 && av.x <= 308 && av.y == 352 && av.z == 0); // (one step to the right was taken)
 		}
 		CHECK(w.actors.hp[w.actors.partyRoster[0]] > 0);
+		// the people stand on top of what lies on their squares (the carpet), as in the original's screen: the last of a square's things is drawn last
+		for (int m = 0; m < w.actors.partySize; ++m) {
+			const auto &o = w.objects[w.actorObject(w.actors.partyRoster[m])];
+			std::vector<int> here;
+			w.objectsAt(o.x, o.y, o.z, here);
+			CHECK(!here.empty() && w.objects[here.back()].actor >= 0);
+		}
 	}
 
 	{ // Savage Empire: Intanya's questions, Journey Onward, the question about the manual that GAME.EXE asks
