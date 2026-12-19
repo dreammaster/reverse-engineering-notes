@@ -164,6 +164,20 @@ int main(int argc, char **argv) {
 		g_host = &host;
 		host.verbose = getenv("HOST_VERBOSE") != nullptr;
 		host.loadNames("reversing/analysis/retail_function_map.tsv");
+		// HOST_CALLNAME=name[,count][;name[,count]...]: print the first calls to each function with registers and stack words
+		if (const char *cn = getenv("HOST_CALLNAME")) {
+			std::string all = cn;
+			size_t pos = 0;
+			while (pos < all.size()) {
+				size_t e = all.find(';', pos);
+				std::string one = all.substr(pos, e == std::string::npos ? std::string::npos : e - pos);
+				size_t comma = one.find(',');
+				host.traceAddress(host.addrOf(one.substr(0, comma)), comma == std::string::npos ? 6 : atoi(one.c_str() + comma + 1));
+				if (e == std::string::npos)
+					break;
+				pos = e + 1;
+			}
+		}
 		// music: the sequencer runs on its own thread and plays through the system MIDI synthesizer (HOST_NOSOUND=1 disables it)
 		HMIDIOUT midi = nullptr;
 		if (!getenv("HOST_NOSOUND") && midiOutOpen(&midi, MIDI_MAPPER, 0, 0, 0) == MMSYSERR_NOERROR)
@@ -307,6 +321,13 @@ int main(int argc, char **argv) {
 					Image img;
 					frameToRgb(host, img);
 					writePng(e.path, img);
+					// the raw frame: 640 x 480 palette indices then the 768 DAC bytes (6-bit), for exact comparisons (file name + ".idx")
+					if (FILE *rf = fopen((e.path + ".idx").c_str(), "wb")) {
+						host.flushVram();
+						fwrite(host.frame(), 1, 640 * 480, rf);
+						fwrite(host.palette(), 1, 768, rf);
+						fclose(rf);
+					}
 				} else if (e.kind == "goto") { // debugging: enter room object A through the game's own go_to_room function
 					host.callGuestEax(host.addrOf("go_to_room?"), (uint32_t)e.a);
 				} else if (e.kind == "enc") { // debugging: start combat encounter A

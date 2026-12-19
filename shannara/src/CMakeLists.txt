@@ -31,6 +31,7 @@ add_library(shannara_engine STATIC
 	shannara/gamestate.cpp
 	shannara/world.cpp
 	shannara/text.cpp
+	shannara/screen.cpp
 	shannara/tables/initial_state.cpp
 	legend/messages.cpp
 )
@@ -47,6 +48,9 @@ endif()
 if(EXISTS "${SHANNARA_ROOT}/game_out/pics")
 	list(APPEND SHANNARA_TEST_ENV "SHANNARA_PICS=${SHANNARA_ROOT}/game_out/pics")
 endif()
+if(EXISTS "${SHANNARA_ROOT}/game_out/oracle_s1.png.idx")
+	list(APPEND SHANNARA_TEST_ENV "SHANNARA_ORACLE_FRAME=${SHANNARA_ROOT}/game_out/oracle_s1.png.idx")
+endif()
 add_test(NAME formats COMMAND test_formats)
 set_tests_properties(formats PROPERTIES ENVIRONMENT "${SHANNARA_TEST_ENV}")
 
@@ -54,3 +58,8 @@ add_executable(test_state tests/test_state.cpp)
 target_link_libraries(test_state shannara_engine)
 add_test(NAME state COMMAND test_state)
 set_tests_properties(state PROPERTIES ENVIRONMENT "${SHANNARA_TEST_ENV}")
+
+add_executable(test_screen tests/test_screen.cpp)
+target_link_libraries(test_screen shannara_engine)
+add_test(NAME screen COMMAND test_screen)
+set_tests_properties(screen PROPERTIES ENVIRONMENT "${SHANNARA_TEST_ENV}")

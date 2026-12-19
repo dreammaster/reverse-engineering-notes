@@ -27,3 +27,10 @@ Open question for milestone 4: reuse `xanth/reversing/scripts/decomp*.py` (writt
   `shannara/text` (`print_obj`: articles, pronouns, verb conjugation), initial values in `shannara/tables/initial_state.cpp` generated from the user's SHANNARA.EXE by `tools/gen_tables.py` (structure only, no strings;
   the regions are kept as raw bytes at their original addresses until the logic gives them names). `tests/test_state` (ctest) and `tests/diff_port.cpp` (C++11 vs the verified C++17 reader, 3 x 20,000 random
   moves / attribute / flag / print_obj operations, state compared every 50 operations: 0 mismatches). Not done: the 80-verb vocabulary table and the room picture/music accessors are in the generated tables but have no API yet.
+* Milestone 2, first part (2026-12-20): `shannara/screen` = the 640x480 screen: marble backdrop (SHAN000.PIC entry 36, which also carries the interface palette), the two main windows (picture window
+  10,9 - 538,301 and the black text window 10,306 - 538,368 after the window table of `popup_window_event?`), `draw_bevel` (flag 0x10: two passes in the 640x480 mode - the rectangle and one pixel outside it; edge pixels
+  go through the lighten/darken tables of `_draw_bevel`, ramp [0x11,0x19), up 4, down 3 as set by `set_bevel_style` at start), pictures (plain, index 254 transparent with flag 0x20, XOR with flag 0x40) and the room's palette
+  taking over (colour 254 stays 7,7,22). `tests/test_screen` compares the first room of the game (picture + the fishing pole and the book) with a dump of the original's screen
+  (`WIN_SCRIPT` line `snap game_out/oracle_s1.png` of `shannara_win.exe` now also writes `.idx` = indices + DAC; the script clicks through the splash at 4, 10, 14 and 18 s and snaps at 24 s):
+  171,332 pixels and the whole palette equal. Not compared yet: the interface panels (inventory, compass, undo, right panel, message-window text), the room animations (`load_pic_sequence?` frames: willow branches, water), the
+  mouse pointer. Observed but unexplained: the right bevel column x=539..540 is overdrawn by the right panel from y=204 down.
