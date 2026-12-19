@@ -106,4 +106,4 @@ parts that Nuvie moved into Lua/C++ (usecode, conversations, intro, character cr
 - ~~Blows at the party's ship: the original passes some on to other party members.~~ Settled: `actor_dies` (2C2E5) does that for the types 0x19E / 0x19F (a raft or skiff the party is aboard), a ship (0x19C) takes the hit points itself and sinks into a raft with 10; the port does both.
 - The boomerang's return flight and the missiles' animations (`fly_missile`) are not drawn (#18).
 - The remaining unnamed `sub_` routines of GAME.EXE (about 190) are to be named in the IDB as they are identified.
-- [ ] Compare the port with the original run (`--original`, [original_comparison.md](original_comparison.md)): found so far, the frayed edge of the map window (the people of a loaded game hidden under the carpet is fixed) and the frames the actors show.
+- [ ] Compare the port with the original run (`--original`, [original_comparison.md](original_comparison.md)): found and fixed so far, the people of a loaded game hidden under the carpet and the frayed edge of the map window; open, the frames the actors show.

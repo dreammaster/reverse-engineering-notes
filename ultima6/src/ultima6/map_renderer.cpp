@@ -119,6 +119,10 @@ void MapRenderer::composite(Framebuffer &screen, int x, int y, int z, const View
 	for (int pass = 0; pass < 2; ++pass) {
 		for (int cy = -1; cy <= CELLS; ++cy) {
 			for (int cx = -1; cx <= CELLS; ++cx) {
+				// (redraw_screen draws the things of the 11 x 11 squares only: what stands on the ring beyond the east and south edge does not spill its left and upper halves into the view; the original's
+				// screen, compared in tests/test_dos_original_game.cpp, shows black there. The other games keep the ring.)
+				if (_world.game == GameId::Ultima6 && (cx == CELLS || cy == CELLS))
+					continue;
 				_world.objectsAt((left + cx) & mask, (top + cy) & mask, z, here);
 				for (int idx : here) {
 					const World::Obj &o = _world.objects[idx];
@@ -175,6 +179,22 @@ void MapRenderer::composite(Framebuffer &screen, int x, int y, int z, const View
 						if (d == 2 || ((i + j) & 1))
 							_buffer[(sy * CELL_SIZE + j) * BUFFER_SIZE + sx * CELL_SIZE + i] = 0;
 			}
+	}
+	if (_world.game == GameId::Ultima6) {
+		// redraw_screen 12B12-12BC9: the last thing put on the offscreen map is the ragged frame, the eight tiles 0x1B0-0x1B7 (colour 255 is see-through) over the 11 x 11 squares' outer ring; only the
+		// 160 x 160 pixels inside (8 to 0xA7) are copied to the screen, so what shows is the ring's inner half with the frayed edge. Corners: 1B0 (0, 0), 1B2 (160, 0), 1B3 (0, 160), 1B5 (160, 160);
+		// the sides, for 1 to 9: 1B1 (16 n, 0), 1B4 (16 n, 160), 1B6 (0, 16 n), 1B7 (160, 16 n)
+		const int far = (CELLS - 1) * CELL_SIZE;
+		drawTile(0x1B0, 0, 0);
+		drawTile(0x1B2, far, 0);
+		drawTile(0x1B3, 0, far);
+		drawTile(0x1B5, far, far);
+		for (int n = 1; n < CELLS - 1; ++n) {
+			drawTile(0x1B1, n * CELL_SIZE, 0);
+			drawTile(0x1B4, n * CELL_SIZE, far);
+			drawTile(0x1B6, 0, n * CELL_SIZE);
+			drawTile(0x1B7, far, n * CELL_SIZE);
+		}
 	}
 	screen.blit(SCREEN_X, SCREEN_Y, &_buffer[SCREEN_Y * BUFFER_SIZE + SCREEN_X], VIEW_SIZE, VIEW_SIZE, BUFFER_SIZE);
 }

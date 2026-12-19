@@ -3,6 +3,7 @@
 
 #include "files/data_file.h"
 #include "ultima6/dos_front_end.h"
+#include "ultima6/session.h"
 #include "ultima6/world.h"
 
 #include <algorithm>
@@ -12,6 +13,7 @@
 
 using namespace Ultima6;
 using ::Ultima6::Ultima6::DosOriginalGame;
+using ::Ultima6::Ultima6::Game;
 using ::Ultima6::Ultima6::World;
 
 static int failures = 0;
@@ -102,6 +104,20 @@ int main() {
 		CHECK(w.load("u6/game", nullptr, "build/orig_u6_save"));
 		CHECK(std::string((const char *)w.actors.partyNames[0]) == "Paul");
 		CHECK(w.actors.partySize == 4);
+		{ // the edge of the map window (the ragged frame, tiles 0x1B0-0x1B7) is the same pixels as the original's; its corner has the mouse arrow
+			Game game(w);
+			Framebuffer mine, theirs;
+			game.render(mine);
+			g.render(theirs);
+			int different = 0;
+			for (int y = 8; y < 168; ++y)
+				for (int x = 8; x < 168; ++x) {
+					bool ring = x < 16 || y < 16 || x >= 160 || y >= 160;
+					if (ring && !(x < 24 && y < 24) && mine.pixels()[y * 320 + x] != theirs.pixels()[y * 320 + x])
+						++different;
+				}
+			CHECK(different == 0);
+		}
 		{ // the throne room of Lord British: 307, 352
 			const auto &av = w.objects[w.actorObject(w.actors.partyRoster[0])];
 			CHECK(av.x >= 306 && av.x <= 308 && av.y == 352 && av.z == 0); // (one step to the right was taken)
