@@ -614,6 +614,8 @@ void Interface::showStatus() {
 
 void Interface::diskMenu() {
 	static const char *kItems[] = {"Help", "Save", "Restore", "Restart", "Music/Voice", "Status/Score", "Quit", "Cancel"};
+	const std::string hover = _display.hoverName();      // (the sentence line is part of the picture the menu covers: it is not drawn over the menu, and is back when the menu is gone)
+	_display.setHoverName(std::string());
 	int choice = _display.popupMenu(std::vector<std::string>(kItems, kItems + 8), [&](int item) {
 		if (item == 4) {
 			bool voice = _game.state.v.voice_on != 0, text = _game.state.v.show_text_with_voice != 0;
@@ -649,6 +651,8 @@ void Interface::diskMenu() {
 	default:
 		break;
 	}
+	if (choice != 2 && choice != 3)             // (a restored or a new game has no sentence)
+		_display.setHoverName(hover);
 }
 
 // Saved games: a file XANTHnnn.SAV is a 32-byte description followed by the game state in the original's save format; the Save and Restore dialog lists them, the newest first.

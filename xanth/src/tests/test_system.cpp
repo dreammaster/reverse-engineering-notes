@@ -239,6 +239,40 @@ int main() {
 				fail("the game does not end after the telephone call");
 		}
 	}
+	// the game menu clears the sentence line (the name under the pointer) while it is open, and the line is back when the menu is cancelled
+	{
+		game.newGame();
+		ui.start();
+		input.events.clear();
+		game.RoomItem_Draw(0x10);
+		int ox = -1, oy = -1;
+		for (int y = 4; y < 126 && ox < 0; y++)
+			for (int x = 51; x < 315; x++)
+				if (display.objectAt(x, y) != 0) {
+					ox = x;
+					oy = y;
+					break;
+				}
+		if (ox < 0) {
+			fail("no object to click on in the first room");
+		} else {
+			ui.click(ox, oy);                                 // (the thing waits with its default verb: the line says what would be done)
+			ui.move(35, 175);
+			const std::string sentence = display.hoverName();
+			bool shown = false;
+			input.onWait = [&]() { shown = shown || !display.hoverName().empty(); };
+			input.key(27);                                    // (Escape leaves the menu)
+			ui.click(35, 175);                                // (the disk icon)
+			input.onWait = nullptr;
+			if (sentence.empty())
+				fail("a clicked thing does not leave a sentence on the line");
+			if (shown)
+				fail("the sentence line is still there while the game menu is open");
+			if (display.hoverName() != sentence)
+				fail("the sentence line is not back after the game menu is cancelled");
+			ui.click(300, 150);                              // (a click on nothing drops the sentence)
+		}
+	}
 	// show_text_box: a panel with the text over the picture until a click or a key; then the picture is as it was and the text window is untouched
 	{
 		game.newGame();
