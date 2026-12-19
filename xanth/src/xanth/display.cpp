@@ -1823,8 +1823,8 @@ void Display::showTitle() {
 	if (!blank)
 		fadeScreenOut();
 	_screen.clear(0);
-	showCopyright();
-	_flEvent.type = InputEvent::Timeout;                       // (Events_GetKey takes the key that ended it)
+	_flEvent.type = InputEvent::Timeout;                       // (Events_GetKey takes the key that ended the logo: the copyright follows it)
+	showCopyright();                                           // (a key that ends the copyright stays: it skips the rest of the intro, as the pending key of the flames does)
 }
 
 void Display::showCopyright() {
@@ -1864,9 +1864,12 @@ void Display::showCopyright() {
 		pal[45 * 3] = pal[45 * 3 + 1] = pal[45 * 3 + 2] = (byte)level;
 		_screen.setPalette(pal);
 		flameSleep(14);
+		if (inputPending())
+			break;
 	}
-	flameSleep(750);
-	for (int level = 0x3F; level >= 0; level--) {
+	if (!inputPending())
+		flameSleep(750);
+	for (int level = 0x3F; level >= 0 && !inputPending(); level--) {
 		pal[45 * 3] = pal[45 * 3 + 1] = pal[45 * 3 + 2] = (byte)level;
 		_screen.setPalette(pal);
 		flameSleep(14);

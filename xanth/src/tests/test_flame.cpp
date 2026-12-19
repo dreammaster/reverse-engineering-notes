@@ -19,7 +19,10 @@ struct Clock : Xanth::InputSource {
 	Xanth::Display *display;
 	unsigned total;
 	int litAt1s, litAt9s, litAt25s;  // pixels that are not black at these moments
-	Clock() : display(NULL), total(0), litAt1s(-1), litAt9s(-1), litAt25s(-1) {}
+	unsigned escapes[2];             // Escape is pressed at the first wait after these times (0: not at all)
+	int pressed;
+	unsigned pressedAt;
+	Clock() : display(NULL), total(0), litAt1s(-1), litAt9s(-1), litAt25s(-1), pressed(0), pressedAt(0) { escapes[0] = escapes[1] = 0; }
 	static int lit(const Legend::Surface &s) {
 		int n = 0;
 		for (int y = 0; y < 200; y++)
@@ -44,6 +47,12 @@ struct Clock : Xanth::InputSource {
 			litAt25s = lit(display->screen());
 		Xanth::InputEvent e;
 		e.type = Xanth::InputEvent::Timeout;
+		if (pressed < 2 && escapes[pressed] && display->now() >= (pressed ? pressedAt : 0) + escapes[pressed]) {
+			e.type = Xanth::InputEvent::Key;
+			e.key = 27;
+			pressedAt = display->now();
+			pressed++;
+		}
 		return e;
 	}
 };
@@ -101,6 +110,26 @@ int main() {
 			fail("the endgame scene does not end on a black screen");
 		if (c.litAt9s <= 0)
 			fail("the demon scene shows nothing after 9 s");
+	}
+	{
+		// Escape ends the logo and the copyright follows; Escape at the copyright skips the rest of the intro (the game starts at once, with the Restore dialog)
+		unsigned skipped = 0, copyright = 0;
+		Clock c;
+		int black = 0;
+		c.escapes[0] = 2000;
+		c.escapes[1] = 100000;                            // (never: the copyright runs its time)
+		scene(gf, messages, names, 0, copyright, c, black);
+		Clock c2;
+		c2.escapes[0] = 2000;
+		c2.escapes[1] = 1500;
+		scene(gf, messages, names, 0, skipped, c2, black);
+		printf("test_flame: the copyright alone ends the intro after %u ms, Escape at it after %u ms\n", copyright, skipped);
+		if (c2.pressed != 2)
+			fail("the second Escape did not come");
+		if (skipped > 2000 + 1500 + 1500)
+			fail("Escape at the copyright does not skip the rest of the intro");
+		if (skipped < 2000 + 1000)
+			fail("the copyright is not shown after the logo is skipped");
 	}
 	// the intro is the logo (about 8 s), the flames with two more layers and more texts than the endgame scene, and the credits (2020 steps of 50 ms)
 	if (intro < 180000 || demon < 12000 || intro > 300000 || demon > 300000)
