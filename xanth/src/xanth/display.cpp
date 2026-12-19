@@ -2122,6 +2122,12 @@ int Display::other(const char *name, const intptr_t *args, int) {
 			redrawAll();
 		else if (args[0] == 0x20)
 			updateCompass();
+		if (args[0] == 0x20 && _expanded && _textFlushed) {           // (a text that was shown for good, then the lists drawn again: they replace the grown text window)
+			collapseText();
+			fillArea(_screen, 51, 129, 314, 148, 23);
+			_text.home();
+			_turnText.clear();
+		}
 		if ((args[0] == 0x10 || args[0] == 0x20) && !_expanded)
 			drawInventory();
 		_picNum = -1;
@@ -2240,7 +2246,7 @@ int Display::other(const char *name, const intptr_t *args, int) {
 		if (MainScreen::loadPicture(_files, (int)args[0], img)) {
 			if (img.hasPalette)
 				_screen.setPalette(img.palette);
-			drawPicture(_screen, img.x, img.y, &img.pixels[0], img.width, img.height, (img.flags & 0x40) != 0);
+			drawPicture(_screen, (_frameDrawn ? 51 : 0) + img.x, (_frameDrawn ? 4 : 0) + img.y, &img.pixels[0], img.width, img.height, (img.flags & 0x40) != 0);       // (+ Image_OffsetPos: the picture window's corner)
 		}
 	} else if (!strcmp(name, "sub_3130B")) {
 		return matchsticks(args[0] != 0);                // the matchsticks puzzle (the result: how many figures are solved)

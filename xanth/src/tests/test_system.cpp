@@ -22,6 +22,7 @@ static void fail(const char *what) {
 struct Script : Xanth::InputSource {
 	std::deque<Xanth::InputEvent> events;
 	int waits = 0;
+	unsigned lastMs = 0;                            // the time of the timed wait that is being answered (0 = a wait for a click)
 	const Legend::Surface *watch = nullptr;         // when set: whether the screen's palette is black at a wait is noted in `dark`
 	bool dark = false;
 	std::function<void()> onWait;                   // called at every wait
@@ -57,8 +58,8 @@ struct Script : Xanth::InputSource {
 		e.type = otherwise;
 		return e;
 	}
-	virtual Xanth::InputEvent wait() { return next(Xanth::InputEvent::Quit); }
-	virtual Xanth::InputEvent wait(unsigned) { return next(Xanth::InputEvent::Timeout); }
+	virtual Xanth::InputEvent wait() { lastMs = 0; return next(Xanth::InputEvent::Quit); }
+	virtual Xanth::InputEvent wait(unsigned ms) { lastMs = ms; return next(Xanth::InputEvent::Timeout); }
 };
 
 int main() {
@@ -331,9 +332,40 @@ int main() {
 			ui.move(mx, my);
 			if (display.hoverName().compare(0, 6, "Throw ") != 0)
 				fail("the sword over the Prize is not offered with Throw");
-			ui.move(5, 5);
-			ui.click(5, 5);
+			// the throw: its text waits for a click, then the lists replace the text and the picture plays (the pictures are exclusive-ors: they must end on the broken window with nothing
+			// else on it), a box tells what happened, the window is shown broken for a while, and the box of the last words follows
+			bool listsShown = false, grownAtAnimation = true;
+			int noisy = -1;
+			input.onWait = [&]() {
+				if (input.lastMs == 0)
+					input.key(13);                       // (a click or key is waited for: the text, then the boxes)
+				if (input.lastMs == 150 && grownAtAnimation) {
+					grownAtAnimation = display.textGrown();
+					int letters = 0;                             // (the colour of the text: none of it is left on the screen below the picture)
+					for (int y = 129; y < 195; y++)
+						for (int x = 51; x < 315; x++)
+							letters += display.screen().get(x, y) == 15;
+					listsShown = letters == 0;
+				}
+				if (input.lastMs == 8000) {                  // (the broken window: the band left of the window is the plain wall)
+					int seen[256] = {0}, n = 0;
+					for (int y = 20; y < 100; y++)
+						for (int x = 52; x < 78; x++)
+							if (!seen[display.screen().get(x, y)]++)
+								n++;
+					noisy = n;
+				}
+			};
+			ui.click(mx, my);
+			input.onWait = nullptr;
+			if (grownAtAnimation || !listsShown)
+				fail("the text of the throw is still over the lists when the picture plays");
+			if (noisy < 0)
+				fail("the throw does not show the broken window");
+			else if (noisy > 12)
+				fail("the picture of the broken window is drawn wrongly (noise on the wall)");
 		}
+		input.events.clear();
 	}
 	// a carried thing chosen and the pointer over a character: the sentence is "Give the sign to Ma Anathe" (a thing over anything else is "Put ...")
 	{
