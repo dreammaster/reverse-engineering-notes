@@ -50,8 +50,14 @@ int lower(int c) {
 } // namespace
 
 void MdNewCharacter::applyTo(ObjList &al) const {
-	std::memset(al.partyNames[0], 0, sizeof al.partyNames[0]);
-	std::memcpy(al.partyNames[0], name.c_str(), std::min<size_t>(name.size(), 13));
+	// (the name is copied with its terminator over what was there: the rest of the 14 bytes is the old name's)
+	size_t n = std::min<size_t>(name.size(), 13);
+	std::memcpy(al.partyNames[0], name.c_str(), n);
+	al.partyNames[0][n] = 0;
+	if (al.globals.size() > 0x37) {
+		al.globals[0x36] = female ? 1 : 0; // byte_27E96 of MARTIAN.EXE (byte_41158 of GAME.EXE): the sex
+		al.globals[0x37] = 1;              // byte_27E97 (byte_41159): a character was made
+	}
 	al.strength[1] = (uint8_t)strength;
 	al.dexterity[1] = (uint8_t)dexterity;
 	al.intelligence[1] = (uint8_t)intelligence;

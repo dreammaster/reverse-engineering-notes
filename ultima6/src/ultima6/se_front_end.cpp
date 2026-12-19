@@ -32,8 +32,21 @@ const int PROMPT_FG = 1; // the arrow of wait_key_prompt (sub_14FB6) is drawn wi
 // The offsets of creation_write_savegame (sub_15A7C) are those of the file; the engine takes the spin-offs' extra array (0x14F1 to 0x15F0) out, so what lies behind it is 0x100 nearer: 0x18F3 ... is talkFlags[2] ...,
 // 0x1D13 ... the globals from 0x22, 0x1D71 / 0x1D72 the globals 0x80 / 0x81. The clock (globals 2 to 7) is set to day 1, month 1, year 0 as GAME.EXE does when it first starts (sub_14746 at 0x1502D).
 void SeNewCharacter::applyTo(ObjList &al) const {
-	std::memset(al.partyNames[0], 0, sizeof al.partyNames[0]);
-	std::memcpy(al.partyNames[0], name.c_str(), std::min<size_t>(name.size(), 13));
+	applyCreation(al);
+	firstStart(al);
+}
+
+void SeNewCharacter::firstStart(ObjList &al) {
+	if (al.globals.size() >= 0x82)
+		for (int k = 0; k < 4; ++k)
+			al.globals[4 + k] = k < 2 ? 1 : 0; // day 1, month 1, year 0 (and the byte after the year)
+}
+
+void SeNewCharacter::applyCreation(ObjList &al) const {
+	// (the name is copied with its terminator over what was there: the rest of the 14 bytes is the old name's)
+	size_t n = std::min<size_t>(name.size(), 13);
+	std::memcpy(al.partyNames[0], name.c_str(), n);
+	al.partyNames[0][n] = 0;
 	al.strength[1] = (uint8_t)strength;
 	al.dexterity[1] = (uint8_t)dexterity;
 	al.intelligence[1] = (uint8_t)intelligence;
@@ -42,10 +55,6 @@ void SeNewCharacter::applyTo(ObjList &al) const {
 		static const uint8_t TIME[6] = {0, 8, 1, 1, 0, 0};
 		for (int k = 0; k < 6; ++k)
 			al.globals[0x22 + k] = TIME[k];
-		al.globals[4] = 1;
-		al.globals[5] = 1;
-		al.globals[6] = 0;
-		al.globals[7] = 0;
 		al.globals[0x80] = 0;
 		al.globals[0x81] = 1; // a character was made (sub_15CBC reads it)
 	}

@@ -183,7 +183,9 @@ bool World::load(const std::string &dir, const NewCharacter *newGame, const std:
 			return fail("new game objlist");
 	} else {
 		std::string save = saveDir.empty() ? joinPath(dir, "SAVEGAME") : saveDir;
-		if (!readFile(joinPath(save, "OBJLIST"), d))
+		if (!objlistOverride.empty())
+			d = objlistOverride;
+		else if (!readFile(joinPath(save, "OBJLIST"), d))
 			return fail("SAVEGAME/OBJLIST");
 		if (spinoff && d.size() >= 0x15F1) {
 			// Martian Dreams and Savage Empire have one more 256-byte array in front of the movement points (0x14F1): everything after it is 0x100 further on than in Ultima VI
@@ -268,7 +270,7 @@ bool World::portrait(int actor, Bytes &pixels) const {
 		// MDFACES.LZC: item = actor number (the Avatar's is 0 for a woman and 1 for a man); FACES.LZC: item = actor number - 1; the picture is a shape 4 / 8 bytes into the item
 		LibN lib;
 		Bytes item;
-		int n = game == GameId::MartianDreams ? (actor == 1 ? (actors.globals.size() > 0x80 && actors.globals[0x80] ? 0 : 1) : actor) : actor - 1;
+		int n = game == GameId::MartianDreams ? (actor == 1 ? (actors.globals.size() > 0x37 && actors.globals[0x36] ? 0 : 1) : actor) : actor - 1;
 		if (n < 0 || !lib.load(faces, true) || !lib.present(n) || !lib.get(n, item))
 			return false;
 		size_t skip = game == GameId::MartianDreams ? 4 : 8;

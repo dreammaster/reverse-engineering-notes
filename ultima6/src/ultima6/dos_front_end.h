@@ -111,6 +111,39 @@ private:
 };
 
 /**
+ * The front end of Martian Dreams (MARTIAN.EXE: the title sequence of the logos and the crowd at the fair, the menu, the introduction, Dr. Freud's questions) and of Savage Empire
+ * (SAVAGE.EXE: the crowd and the planet, the Origin FX logo, the menu of CREATE.LZC, the introduction, Intanya's questions), run as they are. Both are the game's own program with the
+ * drivers TM.DRV, SUPERTM.DRV and STRAX.DRV (AdLib music) loaded the way the original loads them; when the player chooses Journey Onward (or the creation of a character is over and the
+ * menu's choice is made) the program starts GAME.EXE and the front end is over. The objlist that the creation wrote (savegame\objlist, which never reaches the disk) is the new game's.
+ *
+ * APPROX(117): see docs/approximations.md.
+ */
+class DosSpinoffFrontEnd : public DosProgram {
+public:
+	/** `exe`: MARTIAN.EXE or SAVAGE.EXE. `savedObjlist`: the objlist of the game in progress (empty: the game directory's own, the template of a new game). */
+	DosSpinoffFrontEnd(const std::string &dir, const std::string &exe, const Bytes &savedObjlist = Bytes());
+
+	bool wantsGame() const {
+		return _machine.finished() && _machine.execName() == "GAME.EXE";
+	}
+	/** True when the program wrote the objlist (a character was made now). */
+	bool hasNewCharacter() const {
+		return _hasCharacter;
+	}
+	/** The objlist the creation wrote. */
+	const Bytes &objlist() const {
+		return _objlist;
+	}
+
+protected:
+	void onFinished() override;
+
+private:
+	Bytes _seed, _objlist;
+	bool _hasCharacter = false;
+};
+
+/**
  * The ending of Ultima VI: END.EXE, which GAME.EXE starts with the hardware string, the years, months and days played (start_ending 116CE): the portal rising from the floor, the Avatar
  * giving Lord British the lens, the credits with the time played spelled out, and BRIT.M.
  *
@@ -119,6 +152,25 @@ private:
 class DosEnding : public DosProgram {
 public:
 	DosEnding(const std::string &dir, int years, int months, int days);
+};
+
+/**
+ * The endings of Martian Dreams (MARTIAN.EXE started with the argument "!": the space bullet's return, the group photo, the credits) and Savage Empire (SAVAGE.EXE started with the days,
+ * months and years that passed, as GAME.EXE's ending_launch writes them, and the letter of the companion that stays: the feast of the tribes, the farewell, the credits), run as they are.
+ *
+ * APPROX(117): see docs/approximations.md.
+ */
+class DosSpinoffEnding : public DosProgram {
+public:
+	/** `tail`: the command line after the program's name, as GAME.EXE gives it. */
+	DosSpinoffEnding(const std::string &dir, const std::string &exe, const std::string &tail);
+
+	/** Martian Dreams' ending. */
+	static std::string martianTail() {
+		return " !";
+	}
+	/** Savage Empire's ending after `days`, `months` and `years` (each below 100) of the game; `who`: 'A' (Aiela) or 'T' (Tristia) stays, anything else neither. */
+	static std::string savageTail(int days, int months, int years, char who);
 };
 
 } // namespace Ultima6

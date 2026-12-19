@@ -80,6 +80,7 @@ public:
 	int joinParty(int actor);
 	Bytes book;
 
+	Bytes objlistOverride; // if set, load() of a saved game takes the objlist from here and not from the file (the game just made by the front end's program)
 	GameId game = GameId::Ultima6; // set before load(): which of the three games' data the directory holds
 	TileSet tiles;
 	TileFlags flags;

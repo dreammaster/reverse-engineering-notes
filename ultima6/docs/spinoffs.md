@@ -154,3 +154,18 @@ Handlers (type -> routine -> what it does, by its strings); **ported** are marke
 | 12E turtle, 133 | 34B00, 349A9 | a member climbs on (his body becomes 133 on the turtle's square), and steps ashore to the first land square of the eight round him, leaving a turtle ("Only next to land!") (**ported**) |
 
 The Use on terrain (a tree gives a branch, the yucca plant flax, lava is a fire: `sub_33DFF`, `sub_3215F`, `sub_33EF8`, `sub_35E46` 35F72-35FE8) is `Game::seUseTerrain`; the turtles and their riders are actors that `useAt` lets Savage Empire's Use pick.
+
+## Running MARTIAN.EXE and SAVAGE.EXE themselves (`src/ultima6/dos_front_end.*`)
+
+Like Ultima VI's `U.EXE` and `END.EXE` (docs/u6_intro.md), the front ends and the endings of the two spin-offs run as they are on the emulated PC of `engine/dos_machine`:
+
+- `MARTIAN.EXE` / `SAVAGE.EXE` start the game's own title sequence, the menu, the introduction and the creation of a character (Dr. Freud's and Intanya's questions); they load `TM.DRV` and `SUPERTM.DRV`
+  (the VGA drawing) and `STRAX.DRV` (the AdLib music) with plain file reads and far calls, and need the same BIOS / DOS services as `U.EXE`, nothing more. The menu keys: Martian Dreams uses the
+  arrows and Enter (Run Introduction, Create Character, Continue Game, About), Savage Empire the letters (`s` story, `c` create, `a` about, `j` Journey Onward). A key that comes while a scene is
+  still fading in is thrown away (the programs flush the keyboard when they start to wait for one).
+- The creation writes `SAVEGAME\OBJLIST`; the machine keeps the file in memory and `main.cpp` hands it to `World::objlistOverride`, so the game starts from the original's own bytes. The test compares
+  it with what the port's `MdNewCharacter` / `SeNewCharacter::applyCreation` do to the template: byte for byte the same (after the name was made to keep the old name's bytes behind its
+  terminator and Martian Dreams' sex and made-flag, globals 0x36 and 0x37, were added; those are `byte_27E96` / `byte_27E97` of MARTIAN.EXE, `byte_41158` / `byte_41159` of GAME.EXE).
+- The endings are the same programs with the arguments of GAME.EXE: Martian Dreams `!` (case 33 of the argument parser `sub_156A6`; `E` and `V` choose the video driver), Savage Empire
+  `D00 B00 Y00 [LA|LT]` (`ending_launch`: the elapsed days, months and years and the companion), and the credits say how long the game took.
+

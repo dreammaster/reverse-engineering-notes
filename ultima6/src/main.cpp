@@ -182,6 +182,22 @@ int main(int argc, char **argv) {
 	} detach{*backend};
 
 	// --ending: the ending alone, for a game of one year, two months and three days
+	if (endingOnly && id != Ultima6::GameId::Ultima6 && !std::getenv("U6_OWN_MENU")) { // the endings of Martian Dreams and Savage Empire: MARTIAN.EXE / SAVAGE.EXE itself on the emulated PC
+		int d = 0, b = 0, y = 0;
+		char who = 0;
+		std::sscanf(elapsed.c_str(), "%d,%d,%d,%c", &d, &b, &y, &who);
+		const bool martian = id == Ultima6::GameId::MartianDreams;
+		Ultima6::Ultima6::DosSpinoffEnding ending(argv[1], martian ? "MARTIAN.EXE" : "SAVAGE.EXE",
+												  martian ? Ultima6::Ultima6::DosSpinoffEnding::martianTail() : Ultima6::Ultima6::DosSpinoffEnding::savageTail(d, b, y, who));
+		if (!ending.ok()) {
+			std::fprintf(stderr, "cannot load the ending\n");
+			return 1;
+		}
+		runDosProgram(ending, *backend, screen);
+		if (shot)
+			screen.savePng(shot, scale);
+		return 0;
+	}
 	if (endingOnly && id == Ultima6::GameId::MartianDreams) { // Martian Dreams' ending: the script of MARTIAN.EXE's routine sub_15C84
 		Ultima6::Ultima6::MdIntro ending(argv[1], Ultima6::Ultima6::MdIntro::ENDING);
 		if (!ending.ok()) {
@@ -256,7 +272,25 @@ int main(int argc, char **argv) {
 	bool mdCreated = false;
 	Ultima6::Ultima6::SeNewCharacter seCharacter; // Savage Empire: the character made in its menu
 	bool seCreated = false;
-	if (!play && id == Ultima6::GameId::MartianDreams) {
+	bool spinoffCreated = false; // Martian Dreams, Savage Empire: the front end program made a new game
+	if (!play && id != Ultima6::GameId::Ultima6 && !std::getenv("U6_OWN_MENU")) { // Martian Dreams, Savage Empire: MARTIAN.EXE / SAVAGE.EXE itself (title, menu, introduction, creation) on the emulated PC
+		Ultima6::Bytes savedObjlist;
+		Ultima6::readFile(Ultima6::joinPath(saveDir, "OBJLIST"), savedObjlist);
+		Ultima6::Ultima6::DosSpinoffFrontEnd front(argv[1], id == Ultima6::GameId::MartianDreams ? "MARTIAN.EXE" : "SAVAGE.EXE", savedObjlist);
+		if (!front.ok()) {
+			std::fprintf(stderr, "cannot load the front end\n");
+			return 1;
+		}
+		runDosProgram(front, *backend, screen);
+		if (!front.wantsGame()) {
+			if (shot)
+				screen.savePng(shot, scale);
+			return 0;
+		}
+		if (front.hasNewCharacter())
+			world.objlistOverride = front.objlist(); // the creation of the original wrote the new game's objlist (a new game starts from the game directory's own SAVEGAME)
+		spinoffCreated = front.hasNewCharacter();
+	} else if (!play && id == Ultima6::GameId::MartianDreams) {
 		Ultima6::Ultima6::MdFrontEnd front(argv[1]);
 		if (mdMusic.load(argv[1]) && !std::getenv("U6_NO_MUSIC")) { // the AdLib songs of MDD_MUS.LZC through the driver of STRAX.DRV
 			backend->setMusicSource(&mdMusic);
@@ -414,10 +448,12 @@ int main(int argc, char **argv) {
 
 	Ultima6::Bytes probe;
 	bool haveSave = Ultima6::readFile(Ultima6::joinPath(saveDir, "OBJLIST"), probe);
-	if (!world.load(argv[1], created ? &character : nullptr, !created && !seCreated && haveSave ? saveDir : std::string())) {
+	if (!world.load(argv[1], created ? &character : nullptr, !created && !seCreated && !spinoffCreated && haveSave ? saveDir : std::string())) {
 		std::fprintf(stderr, "cannot load %s\n", world.error().c_str());
 		return 1;
 	}
+	if (spinoffCreated && id == Ultima6::GameId::SavageEmpire) // the objlist is the creation's own; GAME.EXE's first start sets the clock
+		Ultima6::Ultima6::SeNewCharacter::firstStart(world.actors);
 	if (seCreated) // the character of Savage Empire's Create Character goes into the new game as sub_15A7C does
 		seCharacter.applyTo(world.actors);
 	if (mdCreated) // the character of Martian Dreams' questions is put into the saved game as the original's creation does
@@ -495,7 +531,17 @@ int main(int argc, char **argv) {
 		}
 	}
 
-	if (game.endingStarted() && id == Ultima6::GameId::MartianDreams) { // Martian Dreams' ending (the script of MARTIAN.EXE's sub_15C84)
+	if (game.endingStarted() && id != Ultima6::GameId::Ultima6 && !std::getenv("U6_OWN_MENU")) { // Martian Dreams, Savage Empire: the ending is MARTIAN.EXE / SAVAGE.EXE itself on the emulated PC
+		const bool martian = id == Ultima6::GameId::MartianDreams;
+		int d = 0, b = 0, y = 0;
+		char who = 0;
+		if (!martian)
+			game.seElapsed(d, b, y, who);
+		Ultima6::Ultima6::DosSpinoffEnding ending(argv[1], martian ? "MARTIAN.EXE" : "SAVAGE.EXE",
+												  martian ? Ultima6::Ultima6::DosSpinoffEnding::martianTail() : Ultima6::Ultima6::DosSpinoffEnding::savageTail(d, b, y, who));
+		if (ending.ok())
+			runDosProgram(ending, *backend, screen);
+	} else if (game.endingStarted() && id == Ultima6::GameId::MartianDreams) { // Martian Dreams' ending (the script of MARTIAN.EXE's sub_15C84)
 		Ultima6::Ultima6::MdIntro ending(argv[1], Ultima6::Ultima6::MdIntro::ENDING);
 		if (ending.ok()) {
 			unsigned last = backend->ticks();

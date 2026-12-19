@@ -31,6 +31,10 @@ struct SeNewCharacter {
 	 * a character was made), the flags (bit 0 of the talk flags of actors 2, 4, 5, 7, 8, 9 and 0x17) and, as GAME.EXE's first start does, the clock set to day 1, month 1, year 0.
 	 */
 	void applyTo(ObjList &actors) const;
+	/** What creation_write_savegame does without the clock (the objlist the program of the original writes, compared with it by the test of the DOS front end). */
+	void applyCreation(ObjList &actors) const;
+	/** The clock GAME.EXE sets when it starts the game (day 1, month 1, year 0). */
+	static void firstStart(ObjList &actors);
 };
 
 /**

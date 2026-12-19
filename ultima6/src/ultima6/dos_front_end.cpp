@@ -4,6 +4,7 @@
 #include "files/map_data.h"
 
 #include <algorithm>
+#include <cstdio>
 #include <cstring>
 
 namespace Ultima6 {
@@ -53,6 +54,36 @@ DosFrontEnd::DosFrontEnd(const std::string &dir, const Bytes &savedObjlist) : Do
 	if (!objlist.empty())
 		_machine.files()["SAVEGAME/OBJLIST"] = objlist;
 	_ok = _machine.load("U.EXE");
+}
+
+DosSpinoffFrontEnd::DosSpinoffFrontEnd(const std::string &dir, const std::string &exe, const Bytes &savedObjlist) : DosProgram(dir) {
+	_seed = savedObjlist;
+	if (_seed.empty())
+		readFile(joinPath(dir, "SAVEGAME/OBJLIST"), _seed);
+	if (!savedObjlist.empty())
+		_machine.files()["SAVEGAME/OBJLIST"] = savedObjlist;
+	_ok = _machine.load(exe);
+}
+
+void DosSpinoffFrontEnd::onFinished() {
+	auto it = _machine.files().find("SAVEGAME/OBJLIST");
+	if (it != _machine.files().end() && it->second != _seed) {
+		_objlist = it->second;
+		_hasCharacter = true;
+	}
+}
+
+DosSpinoffEnding::DosSpinoffEnding(const std::string &dir, const std::string &exe, const std::string &tail) : DosProgram(dir) {
+	_ok = _machine.load(exe, tail);
+}
+
+std::string DosSpinoffEnding::savageTail(int days, int months, int years, char who) {
+	char buf[64];
+	std::snprintf(buf, sizeof buf, " D%02d B%02d Y%02d", days % 100, months % 100, years % 100);
+	std::string tail = buf;
+	if (who == 'A' || who == 'T')
+		tail += std::string(" L") + who;
+	return tail;
 }
 
 DosEnding::DosEnding(const std::string &dir, int years, int months, int days) : DosProgram(dir) {

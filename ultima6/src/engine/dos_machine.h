@@ -27,6 +27,10 @@ class DosMachine {
 public:
 	explicit DosMachine(const std::string &dir);
 
+	/** The time of day (seconds since 1970) at the start of the program: the clock of the host unless a test sets it (the programs seed their random numbers from it). */
+	void setUnixTime(uint32_t t) {
+		_unixTime = t;
+	}
 	/** A second folder for files that the program's own is without (the saved games of other games the program looks for on other drives). */
 	void setFallbackDir(const std::string &dir) {
 		_fallback = dir;
