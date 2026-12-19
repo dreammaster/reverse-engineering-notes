@@ -1703,6 +1703,45 @@ void Display::fadeOutMusic() {
 	_music.setMasterVolume(volume);
 }
 
+void Display::fadeOutMusicAndScreen() {
+	// the tune fades out in 20 steps of 100 ms; the screen fades to black (17 frames of 14 ms) so that it is black just as the tune ends
+	if (!_musicActive) {
+		fadeScreenOut();
+		return;
+	}
+	const double volume = (_volume > 0 ? _volume : 10) / 10.0;
+	const int musicSteps = 20, musicMs = 100, frames = 17, frameMs = 14;
+	const int total = musicSteps * musicMs, screenStart = total - frames * frameMs;
+	byte from[768], pal[768];
+	memcpy(from, _screen.palette, 768);
+	int t = 0, step = 0, frame = 0;
+	auto screenFrame = [&]() {
+		const int level = 0x40 - 4 * frame++;
+		for (int i = 0; i < 768; i++)
+			pal[i] = (byte)(from[i] * level / 0x40);
+		_screen.setPalette(pal);
+	};
+	while (t < total) {
+		flameSleep(frameMs);
+		t += frameMs;
+		if (_flEvent.type == InputEvent::Click || _flEvent.type == InputEvent::Key)
+			_flEvent.type = InputEvent::Timeout;        // (the fade is not cut short)
+		const int s = std::min(musicSteps, t / musicMs);
+		if (s > step) {
+			step = s;
+			_music.setMasterVolume(volume * (musicSteps - step) / musicSteps);
+		}
+		if (t > screenStart && frame < frames)
+			screenFrame();
+	}
+	while (frame < frames)
+		screenFrame();
+	memset(pal, 0, sizeof(pal));
+	_screen.setPalette(pal);
+	stopMusic();
+	_music.setMasterVolume(volume);
+}
+
 void Display::stopMusic() {
 	_music.stop();
 	_musicActive = false;

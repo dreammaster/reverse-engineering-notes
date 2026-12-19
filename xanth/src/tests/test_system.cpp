@@ -127,7 +127,8 @@ int main() {
 	input.click(160, 95);
 	input.key(13);
 	// the Restore dialog stays on the screen while the tune fades out; then the screen fades to black, and only after that the game is drawn
-	int fadeWaitsWithDialog = 0, darkWaitsWithDialog = 0;
+	int fadeWaitsWithDialog = 0, darkWaitsWithDialog = 0, fullSum = -1;
+	unsigned tFirst = 0, tDim = 0, tLast = 0;
 	input.onWait = [&]() {
 		if (!input.events.empty())
 			return;                                  // (the dialog is still being used)
@@ -136,6 +137,13 @@ int main() {
 		for (int i = 0; i < 768; i++)
 			sum += scr.palette[i];
 		if (scr.get(200, 139) == 13) {               // (the colour of the list's rows: the dialog is on the screen)
+			if (fullSum < 0) {
+				fullSum = sum;
+				tFirst = display.now();
+			}
+			if (sum < fullSum && !tDim)
+				tDim = display.now();
+			tLast = display.now();
 			fadeWaitsWithDialog++;
 			if (sum < 100)
 				darkWaitsWithDialog++;
@@ -145,6 +153,9 @@ int main() {
 	input.onWait = nullptr;
 	if (tune && fadeWaitsWithDialog < 10)
 		fail("the Restore dialog does not stay on the screen while the tune fades out");
+	printf("test_system: the tune fades for %u ms, the screen starts to fade after %u ms and is black %u ms later\n", tLast - tFirst, tDim - tFirst, tLast - tDim);
+	if (tune && (tDim - tFirst < 1500 || tLast - tDim > 400 || tLast - tFirst < 1900))
+		fail("the screen does not fade out so that it ends together with the tune");
 	if (tune && darkWaitsWithDialog < 1)
 		fail("the screen does not fade to black with the Restore dialog on it before the saved game is drawn");
 	if (!input.events.empty() || game.state.v.score == 99)

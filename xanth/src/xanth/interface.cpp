@@ -693,8 +693,7 @@ bool Interface::restoreGame() {
 	}
 	Common::Bytes state(d.begin() + 32, d.end());
 	if (_game.state.load(state)) {              // as after a restore in the original: the dialog stays while the tune fades out, the screen fades to black, then it is drawn again, the room told (phase 0xA) and its tune starts
-		_display.fadeOutMusic();
-		_display.fadeOutAfterRestoreDialog();
+		_display.fadeOutAfterRestoreDialog();         // (the tune and the screen fade out together, both done at the same moment)
 		_game.RoomItem_Draw(0x10);
 		_game.call_object_handler(_game.state.v.current_room, 0xA);
 		_game.set_room_music(_game.state.v.current_room);
