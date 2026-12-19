@@ -239,6 +239,40 @@ int main() {
 				fail("the game does not end after the telephone call");
 		}
 	}
+	// a carried thing chosen and the pointer over a character: the sentence is "Give the sign to Ma Anathe" (a thing over anything else is "Put ...")
+	{
+		game.newGame();
+		ui.start();
+		input.events.clear();
+		game.state.v.current_room = 0x158;
+		game.object_move(375, game.rt.player_obj, 0);
+		game.RoomItem_Draw(0x10);
+		int ix = -1, iy = -1, mx = -1, my = -1;
+		for (int y = 150; y < 195 && ix < 0; y++)
+			for (int x = 90; x < 290; x++)
+				if (display.inventoryObjectAt(x, y) == 375) {
+					ix = x;
+					iy = y;
+					break;
+				}
+		for (int y = 4; y < 126 && mx < 0; y++)
+			for (int x = 51; x < 315; x++)
+				if (display.objectAt(x, y) == 18) {
+					mx = x;
+					my = y;
+					break;
+				}
+		if (ix < 0 || mx < 0) {
+			fail("the sign or Ma Anathe is not to be found on the screen");
+		} else {
+			ui.click(ix, iy);
+			ui.move(mx, my);
+			if (display.hoverName().compare(0, 5, "Give ") != 0)
+				fail("a carried thing over a character is not offered with Give");
+			ui.move(5, 5);
+			ui.click(5, 5);
+		}
+	}
 	// Com-Pewter: when the cylinder is closed on a tile it is ejected back down the tube (the lights, then the tile's own animation) and the text says so
 	{
 		game.newGame();

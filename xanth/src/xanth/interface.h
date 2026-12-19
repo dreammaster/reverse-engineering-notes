@@ -52,6 +52,7 @@ public:
 private:
 	void execute(int dobj, int iobj);
 	std::string shortName(int obj);
+	int verbForSecond(int obj) const;
 	std::string prepositionFor(const VerbInfo *info, int verb, int iobj);
 	int defaultVerb(int obj);
 	void diskMenu();

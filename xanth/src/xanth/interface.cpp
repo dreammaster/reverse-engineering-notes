@@ -95,6 +95,11 @@ std::string Interface::shortName(int obj) {
 	return "the " + alt;
 }
 
+/** The verb of a sentence that has two things and no verb (build_command_line?): "Give" to a character (type 5), "Put" to anything else. */
+int Interface::verbForSecond(int obj) const {
+	return _game.state.objects.type(obj) == 5 ? 0x19 : 0x38;
+}
+
 /** The preposition of a verb in the sentence line (build_command_line?): "on" becomes "in" for a second thing that is a container (attribute 0x11) or has the attribute 1, unless the verb is 0x59. */
 std::string Interface::prepositionFor(const VerbInfo *info, int verb, int iobj) {
 	std::string p = info && info->preposition ? info->preposition : "";
@@ -118,13 +123,14 @@ void Interface::move(int x, int y) {
 	// a thing waits with its default verb and the pointer is over another one: the sentence turns into "Put the first on the second" (verb 0x38)
 	bool putMode = _fromDefault && _pendingObj && !_dobj && obj && obj != _pendingObj;
 	if (putMode) {
-		const VerbInfo *info = findVerb(0x38);
+		const int verb = verbForSecond(obj);
+		const VerbInfo *info = findVerb(verb);
 		if (info) {
 			for (size_t i = 0; i < _verbIds.size(); i++)
-				if (_verbIds[i] == 0x38)
+				if (_verbIds[i] == verb)
 					_display.selectVerb((int)i);
 			_putHover = true;
-			name = std::string(info->name) + " " + shortName(_pendingObj) + (info->preposition ? " " + prepositionFor(info, 0x38, obj) : std::string()) + " " + shortName(obj);
+			name = std::string(info->name) + " " + shortName(_pendingObj) + (info->preposition ? " " + prepositionFor(info, verb, obj) : std::string()) + " " + shortName(obj);
 			_display.setHoverName(name);
 			return;
 		}
@@ -298,7 +304,7 @@ void Interface::click(int x, int y) {
 		return;
 	}
 	if (_fromDefault && _pendingObj && !_dobj && obj != _pendingObj) {       // the first thing waits with its default verb: a second one is "Put the first on the second"
-		_verb = 0x38;
+		_verb = verbForSecond(obj);
 		_putHover = false;
 		execute(_pendingObj, obj);
 		return;
