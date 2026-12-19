@@ -184,6 +184,18 @@ void traceEnter(const char *name, intptr_t a0, intptr_t a1) {
 	}
 	if (logDbg && !strcmp(name, "LogFile_write"))
 		fprintf(stderr, "[log] '%s'\n", textOf(a1).c_str());
+	static const int clicks = getenv("GW_TRACE_FN_CLICKS") ? atoi(getenv("GW_TRACE_FN_CLICKS")) : 0;          // debugging: no trace until the program has seen n mouse presses
+	extern int g_mouseDowns;
+	if (g_mouseDowns < clicks)
+		return;
+	static const bool quiet = getenv("GW_TRACE_FN_QUIET") != 0;          // debugging: the functions of the idle polling loops are not traced
+	if (quiet && (!strncmp(name, "Mouse_poll", 10) || !strcmp(name, "Events_waitForPress") || !strcmp(name, "thunk_Events_waitForPress") || !strcmp(name, "Windows_SetImageOffsetPos") || !strcmp(name, "AnimPics_tick") || !strcmp(name, "get_mouse_buttons") || !strcmp(name, "_clock") || !strcmp(name, "Windows_getPosition") || !strcmp(name, "Mouse_show") || !strcmp(name, "Mouse_Hide")))
+		return;
+	static unsigned long skip = getenv("GW_TRACE_FN_SKIP") ? strtoul(getenv("GW_TRACE_FN_SKIP"), 0, 10) : 0;          // debugging: the first n entries are not traced
+	if (skip) {
+		skip--;
+		return;
+	}
 	if (g_fnTraceLeft == 0)
 		return;
 	g_fnTraceLeft--;

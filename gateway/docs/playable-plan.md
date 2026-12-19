@@ -318,3 +318,7 @@ read at run time from the strings in the data segment of the player's `GATE.EXE`
   makes that many calls within minutes and the port stopped with "call limit reached".
 * The mouse of the front end is reported in the 640x480 pixels of the window picture; the program asks for another range in some video modes (the ship console: INT 33h 8 sets 0..199 while 400 lines are shown), so `host_io.cpp` scales
   the positions, clicks and movements into the range the program set (and back for "set position"). The scripted mouse of the headless runs already worked in that range, which is why the walks did not show the problem.
+* The launch cutscene of the ship console (the station exterior, then the ship leaving) stood still: the game's `_clock` subtracts a base (the words at 0xCB7B6..BB) that the C library's startup code
+  leaves behind, and that code is not run here, so the clock started at the time since 1970 modulo 2^32, which the delay loops compare as a signed long (negative half of the time). The interactive
+  `io_ftime` now keeps one consistent, never decreasing time and sets the base on its first call (headless runs with `GW_TIME` keep the virtual clock and are unchanged).
+* Debugging the real window: `GW_TRACE_FN=1` with `GW_TRACE_FN_QUIET=1` (leaves out the polling functions), `GW_TRACE_FN_CLICKS=n` (starts after the n-th mouse press) and `GW_TRACE_FN_SKIP=n`.

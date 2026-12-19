@@ -714,9 +714,23 @@ static intptr_t io_ftime(const intptr_t *a, int n) {
 		t.sec = (long)(strtoul(getenv("GW_TIME"), 0, 10) + 8 * 3600 + vms / 1000);
 		t.msec = (long)(vms % 1000);
 	} else {
-		clock_t ticks = clock();
-		t.sec = (long)time(0);
-		t.msec = (long)((ticks * 1000L / CLOCKS_PER_SEC) % 1000);
+		// one consistent, never decreasing time: the wall clock at the first call plus the milliseconds that have passed since
+		static const long long startMs = (long long)time(0) * 1000;
+		static const clock_t startTicks = clock();
+		long long ms = startMs + (long long)(clock() - startTicks) * 1000 / CLOCKS_PER_SEC;
+		t.sec = (long)(ms / 1000);
+		t.msec = (long)(ms % 1000);
+		// the C library of the original starts the counting of _clock at the start of the program (the words the startup code leaves behind: seconds low, high,
+		// milliseconds); the startup code is not run here, and with the base at 0 the clock would start at the time since 1970 (modulo 2^32: a negative number
+		// half of the time, and the delays of the game, which compare it as a signed long, would never end)
+		bool baseSet = false;
+		for (uint32_t i = 0xCB7B6; i < 0xCB7BC; i++)
+			baseSet = baseSet || g_mem[i] != 0;
+		if (!baseSet) {
+			uint32_t sec0 = (uint32_t)t.sec;
+			g_mem[0xCB7B6] = (uint8_t)sec0; g_mem[0xCB7B7] = (uint8_t)(sec0 >> 8); g_mem[0xCB7B8] = (uint8_t)(sec0 >> 16); g_mem[0xCB7B9] = (uint8_t)(sec0 >> 24);
+			g_mem[0xCB7BA] = (uint8_t)t.msec; g_mem[0xCB7BB] = (uint8_t)(t.msec >> 8);
+		}
 	}
 	uint32_t sec = (uint32_t)t.sec;
 	::memcpy(p, &sec, 4);
@@ -772,6 +786,7 @@ struct MouseAction {
 	int kind, fx, fy;
 };
 static std::vector<MouseAction> g_mouseActions;
+int g_mouseDowns = 0;          // debugging (GW_TRACE_FN_CLICKS): the number of mouse presses the program has seen
 static int g_sMx = 320, g_sMy = 240, g_sBtn = 0, g_rangeX = 639, g_rangeY = 479;
 /** The front end reports the mouse in the pixels of its 640x480 window picture; the program's mouse driver works in the range it set with INT 33h functions 7 and 8
  *  (0..639 x 0..479 on the main screen, but 0..639 x 0..199 in the video mode of the ship console, which shows 400 lines). */
@@ -1083,6 +1098,10 @@ static intptr_t io_int86(const intptr_t *a, int n) {
 				buttons = g_sBtn;
 			}
 			static int lastButtons = 0;
+			static int downBefore = 0;
+			if (buttons && !downBefore)
+				g_mouseDowns++;
+			downBefore = buttons;
 			if (mdbg && buttons != lastButtons)
 				fprintf(stderr, "[mouse] fn 3: buttons %d at %d,%d%c", lastButtons = buttons, x, y, 10);
 			out[1] = (uint16_t)buttons;
