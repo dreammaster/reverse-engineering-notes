@@ -52,3 +52,8 @@ Open question for milestone 4: reuse `xanth/reversing/scripts/decomp*.py` (writt
   were missing from the recompiled program, so the host layer ran them as no-ops and the inventory strip stayed empty (also Jak's knife). They are now entries in `reversing/scripts/extra_entries.txt`
   (regenerate with dump_full.sh / transpile_handlers.py --full / build_full.sh). Frames taken before this fix (strip empty) must be retaken; `win_front.cpp` gained script commands `omove OBJ PARENT+256*SLOT`
   and `callx ADDR EAX` (put objects in the party's hands and redraw: `omove 35 3` / `callx 4262768 3`) and HOST_CALLNAME accepts `0xADDR`.
+* Milestone 3, journal (2026-12-20): `Screen::showJournal` draws the first journal page (SHAN007.PIC entry 0 with its palette, colour 254 = 48,9,0 for the red writing; tabs = entries 24, 25, 26, 29, 30 drawn
+  transparent at their own positions; SHAN102.FNT: title (string 0 of SHANSTR block 19) colour 0 at (177,43), heading (the place name) colour 254 at (177,86), page number colour 254 centred on x = 316 at y = 413). `test_screen` compares
+  it with the oracle (x >= 160, mouse pointer excluded): 0 differences, palette equal. Open: the left page area (x < 160) is drawn by the original as uniform 4x4 blocks whose colour is one of the
+  block's own pixels in entry 0 (97.6 % of blocks; not the mean, median, a fixed offset, nor the darkest) - rule not found, so that strip differs from the original (about 35,000 pixels); how the
+  journal's content is laid out (entries per page, Find box = entry 27, notes, index), page turning and hover states of the tabs.

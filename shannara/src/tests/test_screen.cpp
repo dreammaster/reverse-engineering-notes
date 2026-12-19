@@ -210,5 +210,40 @@ int main() {
 		printf("inventory strip: %d pixels different\n", invBad);
 		extraBad += invBad;
 	}
+	// the journal: SHANNARA_ORACLE_JOURNAL_FRAME (first page, mouse pointer at 400,160), the heading text in SHANNARA_JOURNAL_HEADING; the title is string 0 of block 19 of SHANSTR.DAT.
+	// Not compared: the left page (x < 160, see Screen::showJournal) and the mouse pointer.
+	const char *jframe = getenv("SHANNARA_ORACLE_JOURNAL_FRAME"), *heading = getenv("SHANNARA_JOURNAL_HEADING");
+	if (jframe && heading && data) {
+		Shannara::Screen::JournalArt art;
+		Common::GameFiles g;
+		Common::Bytes sd, fd;
+		Legend::MessageFile mf;
+		Legend::Font font;
+		FILE *jf = fopen(jframe, "rb");
+		Common::Bytes jo(640 * 480 + 768);
+		static const size_t tabEntries[5] = {24, 25, 26, 29, 30};
+		bool ok = g.setFolder(data) && g.load("SHANSTR.DAT", sd) && mf.load(sd, true) && g.load("SHAN102.FNT", fd) && font.load(fd) && jf && fread(&jo[0], 1, jo.size(), jf) == jo.size() &&
+		          load(f, "SHAN007.PIC", 0, art.book);
+		for (int i = 0; ok && i < 5; i++)
+			ok = load(f, "SHAN007.PIC", tabEntries[i], art.tabs[i]);
+		if (!ok) {
+			printf("test_screen: cannot load the journal data\n");
+			return 1;
+		}
+		fclose(jf);
+		Shannara::Screen js;
+		js.showJournal(art, font, mf.string(19, 0), heading, "1");
+		int jBad = 0, jPal = 0;
+		for (int y = 0; y < 480; y++)
+			for (int x = 160; x < 640; x++) {
+				if (x >= 380 && x < 420 && y >= 150 && y < 185)
+					continue;
+				if (js.surface().get(x, y) != jo[(size_t)y * 640 + x]) { jBad++; if (getenv("SHANNARA_DIFF_LIST") && jBad < 30) printf("journal diff (%d,%d) ours %d oracle %d\n", x, y, js.surface().get(x, y), jo[(size_t)y * 640 + x]); }
+			}
+		for (int i = 0; i < 768; i++)
+			jPal += js.surface().palette[i] != jo[640 * 480 + i];
+		printf("journal page (x >= 160): %d pixels different, %d palette bytes different\n", jBad, jPal);
+		extraBad += jBad + jPal;
+	}
 	return bad || palBad || textBad || extraBad ? 1 : 0;
 }

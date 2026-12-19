@@ -63,6 +63,14 @@ public:
 	void drawInventory(const Legend::PicImage &emptySlot, const std::vector<const Legend::PicImage *> &icons);
 	/** The object held in the hand: its 48x48 inventory icon (SHAN001.PIC) in the bottom right panel at (565,396). */
 	void drawHeldItem(const Legend::PicImage &icon);
+	/** The journal book (SHAN007.PIC): entry 0 is the whole page (640x480, its own palette with colour 254 set to red 48,9,0 for the writing), entries 24, 25, 26, 29, 30 the tabs
+	 *  (previous page, Find, next page, Notes, Index) at their own positions. Text is in SHAN102.FNT: the title in colour 0 at (177,43), the heading (a place's name) in colour 254 at
+	 *  (177,86), the page number in colour 254 at its centre x = 316 (checked with one digit), y = 413. NOTE: the original draws the left page area (x < 160) as 4x4 blocks that are not
+	 *  yet understood; this draws the picture there. */
+	struct JournalArt {
+		Legend::PicImage book, tabs[5];
+	};
+	void showJournal(const JournalArt &art, const Legend::Font &font, const std::string &title, const std::string &heading, const std::string &pageNumber);
 	/** A picture at (x, y): a plain copy (index 254 transparent when `transparentFlag`), or XORed onto what is there (flag 0x40 pictures). */
 	void drawPicture(const Legend::PicImage &pic, int x, int y);
 	/** The room's picture in the picture window; its palette becomes the screen's. */

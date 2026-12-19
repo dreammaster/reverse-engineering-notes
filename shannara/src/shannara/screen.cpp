@@ -120,6 +120,19 @@ void Screen::drawInventory(const Legend::PicImage &emptySlot, const std::vector<
 	}
 }
 
+void Screen::showJournal(const JournalArt &art, const Legend::Font &font, const std::string &title, const std::string &heading, const std::string &pageNumber) {
+	_s.setPalette(art.book.palette);
+	_s.palette[254 * 3 + 0] = 48;
+	_s.palette[254 * 3 + 1] = 9;
+	_s.palette[254 * 3 + 2] = 0;
+	_s.blit(0, 0, &art.book.pixels[0], art.book.width, art.book.height, -1);
+	for (int i = 0; i < 5; i++)
+		drawPicture(art.tabs[i], art.tabs[i].x, art.tabs[i].y);
+	font.drawText(_s, 177, 43, title, 0);
+	font.drawText(_s, 177, 86, heading, 254);
+	font.drawText(_s, 316 - font.textWidth(pageNumber) / 2, 413, pageNumber, 254);
+}
+
 void Screen::drawPicture(const Legend::PicImage &pic, int x, int y) {
 	if (pic.flags & 0x40) {
 		for (int row = 0; row < pic.height; row++)
