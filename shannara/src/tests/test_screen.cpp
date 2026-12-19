@@ -38,6 +38,15 @@ int main() {
 	Shannara::Screen s;
 	s.drawMainFrame(art.backdrop);
 	s.drawInterface(art, (1u << 2) | (1u << 6));           // the first room has exits east and west
+	{
+		Legend::PicImage slot, knife;                         // Jak starts with his knife (icon 0x102)
+		if (!load(f, "SHAN001.PIC", 0, slot) || !load(f, "SHAN001.PIC", 2, knife)) {
+			printf("test_screen: cannot load the inventory pictures\n");
+			return 1;
+		}
+		std::vector<const Legend::PicImage *> start(1, &knife);
+		s.drawInventory(slot, start);
+	}
 	s.showRoomPicture(room);
 	Common::Rect pw = Shannara::Screen::pictureWindow();
 	s.drawPicture(pole, pw.left + pole.x, pw.top + pole.y);
@@ -177,6 +186,29 @@ int main() {
 				heldBad += s.surface().get(x, y) != ho[(size_t)y * 640 + x];
 		printf("held item panel: %d pixels different\n", heldBad);
 		extraBad += heldBad;
+	}
+	// the inventory strip with items: SHANNARA_ORACLE_INV_FRAME shows five items whose icons are SHAN000.PIC entry 55 and SHAN001.PIC entries 28, 86, 1, 2 (list order)
+	const char *iframe = getenv("SHANNARA_ORACLE_INV_FRAME");
+	if (iframe) {
+		Legend::PicImage slot, icon[5];
+		FILE *inf = fopen(iframe, "rb");
+		Common::Bytes io(640 * 480 + 768);
+		if (!inf || fread(&io[0], 1, io.size(), inf) != io.size() || !load(f, "SHAN001.PIC", 0, slot) || !load(f, "SHAN000.PIC", 55, icon[0]) || !load(f, "SHAN001.PIC", 28, icon[1]) ||
+		    !load(f, "SHAN001.PIC", 86, icon[2]) || !load(f, "SHAN001.PIC", 1, icon[3]) || !load(f, "SHAN001.PIC", 2, icon[4])) {
+			printf("test_screen: cannot load the inventory frame or icons\n");
+			return 1;
+		}
+		fclose(inf);
+		std::vector<const Legend::PicImage *> list;
+		for (int i = 0; i < 5; i++)
+			list.push_back(&icon[i]);
+		s.drawInventory(slot, list);
+		int invBad = 0;
+		for (int y = 366; y < 480; y++)
+			for (int x = 180; x < 504; x++)                  // (not the scroll arrows at the right: their shade changes with the item count, see milestones)
+				if (s.surface().get(x, y) != io[(size_t)y * 640 + x]) { invBad++; if (getenv("SHANNARA_DIFF_LIST") && invBad < 12) printf("inv diff (%d,%d) ours %d oracle %d\n", x, y, s.surface().get(x, y), io[(size_t)y * 640 + x]); }
+		printf("inventory strip: %d pixels different\n", invBad);
+		extraBad += invBad;
 	}
 	return bad || palBad || textBad || extraBad ? 1 : 0;
 }

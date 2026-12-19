@@ -172,7 +172,8 @@ int main(int argc, char **argv) {
 				size_t e = all.find(';', pos);
 				std::string one = all.substr(pos, e == std::string::npos ? std::string::npos : e - pos);
 				size_t comma = one.find(',');
-				host.traceAddress(host.addrOf(one.substr(0, comma)), comma == std::string::npos ? 6 : atoi(one.c_str() + comma + 1));
+				std::string nm = one.substr(0, comma);
+				host.traceAddress(nm.compare(0, 2, "0x") == 0 ? (uint32_t)strtoul(nm.c_str(), nullptr, 16) : host.addrOf(nm), comma == std::string::npos ? 6 : atoi(one.c_str() + comma + 1));
 				if (e == std::string::npos)
 					break;
 				pos = e + 1;
@@ -313,6 +314,12 @@ int main(int argc, char **argv) {
 					g_mx = e.a;
 					g_my = e.b;
 					host.setMouse(g_mx, g_my, 0);
+				} else if (e.kind == "callx") {     // callx ADDR EAX: a register-convention game function with eax
+					host.callGuestEax((uint32_t)e.a, (uint32_t)e.b);
+					if (getenv("HOST_CALLX_DEBUG"))
+						fprintf(stderr, "callx: list count %u root %04X first record %08X %08X\n", host.machine().r32(0x4CD910), host.machine().r32(0x4CD91C) & 0xFFFF, host.machine().r32(0x4CD72C), host.machine().r32(0x4CD730));
+				} else if (e.kind == "omove") {     // omove OBJ PARENT+256*SLOT: object_move?(obj, parent, slot)
+					host.callGuestRegs(0x41B470, (uint32_t)e.a, (uint32_t)(e.b & 0xFF), (uint32_t)(e.b >> 8));
 				} else if (e.kind == "key") {
 					host.pushKey(e.a, 0);
 				} else if (e.kind == "scan") {

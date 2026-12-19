@@ -87,7 +87,7 @@ void Screen::drawInterface(const InterfaceArt &art, unsigned exits) {
 }
 
 void Screen::showMessage(const Legend::Font &font, const std::string &text) {
-	_s.fillRect(textWindow(), 0);
+	_s.fillRect(Common::Rect(10, 306, 539, 366), 0);          // (row 366 belongs to the inventory panel)
 	// the window table of the original gives the rectangle (10,306)-(538,369), set_window_margins the pen's start; the text is transparent (colour 13 on the black the window was cleared to)
 	_message.setup(10, 306, 538, 369, &font, 13, -1);
 	_message.setMargins(2, 3);
@@ -111,6 +111,13 @@ void Screen::showCommandLine(const Legend::Font &font, const std::string &text) 
 
 void Screen::drawHeldItem(const Legend::PicImage &icon) {
 	drawPicture(icon, 565, 396);
+}
+
+void Screen::drawInventory(const Legend::PicImage &emptySlot, const std::vector<const Legend::PicImage *> &icons) {
+	for (size_t i = 0; i < 10; i++) {
+		int x = 190 + 63 * (int)(i % 5), y = 370 + 52 * (int)(i / 5);
+		drawPicture(i < icons.size() && icons[i] ? *icons[i] : emptySlot, x, y);
+	}
 }
 
 void Screen::drawPicture(const Legend::PicImage &pic, int x, int y) {

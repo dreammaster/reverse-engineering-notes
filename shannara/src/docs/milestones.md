@@ -44,3 +44,11 @@ Open question for milestone 4: reuse `xanth/reversing/scripts/decomp*.py` (writt
   verified for one text width only) and `Screen::drawHeldItem` (48x48 icon from SHAN001.PIC, the journal is entry 8, at (565,396)); `test_screen` compares all three with oracle frames (0 differences; env SHANNARA_ORACLE_VERB_FRAME,
   SHANNARA_VERBS, SHANNARA_COMMAND, SHANNARA_ORACLE_HELD_FRAME). Findings: taking the journal puts it in the hand slot and clicking it opens the journal book (full-screen, its own pictures), the pole is not
   taken ("You aren't holding the fishing pole" after a pick-up), so the inventory grid stays empty in the first room and its item drawing (SHAN001 entry 0 slot tile, icons) is still to be checked with a party that carries items.
+* Milestone 3, inventory (2026-12-20): `Screen::drawInventory`: a page of ten slots (five a row, two rows) from (190,370), 63 across and 52 down; the slot tile is SHAN001.PIC entry 0 and an item's icon number is
+  256 * picture file + entry (Telsek = SHAN000 entry 55, the knife 0x102, the pole 0x101); the list is built by sub_1D970 over the containment tree of the member (newest item first) and drawn by sub_10B70 / sub_80C2C / sub_80D24.
+  `test_screen` now includes Jak's knife in the first screen and a five-item strip (0 differences; x < 504, the scroll arrows change shade with the item count and are not modelled yet; scroll offset
+  and the two arrow pictures 0x2F / 0x30 of SHAN000 are drawn by sub_10B70 when the list is longer than a page). `Screen::showMessage` no longer clears row 366 (the panel's first row).
+  **Oracle bug found and fixed**: four code blocks that the game reaches only through a stored address (`mov edx, offset loc_1D930` = the callback that collects an inventory list, and 0x21D6C, 0x220E0, 0x25DE8)
+  were missing from the recompiled program, so the host layer ran them as no-ops and the inventory strip stayed empty (also Jak's knife). They are now entries in `reversing/scripts/extra_entries.txt`
+  (regenerate with dump_full.sh / transpile_handlers.py --full / build_full.sh). Frames taken before this fix (strip empty) must be retaken; `win_front.cpp` gained script commands `omove OBJ PARENT+256*SLOT`
+  and `callx ADDR EAX` (put objects in the party's hands and redraw: `omove 35 3` / `callx 4262768 3`) and HOST_CALLNAME accepts `0xADDR`.
