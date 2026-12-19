@@ -23,3 +23,7 @@ Open question for milestone 4: reuse `xanth/reversing/scripts/decomp*.py` (writt
 * Milestone 0 (2026-12-20): `legend/messages` (SHANSTR.DAT, wide block sizes), `legend/pic` (raw), `font`, `rgn` are the Xanth readers and decode every Shannara file; `shannara/datafiles` adds MUS (XMIDI) and OBJECT.DAT.
   `tests/test_formats` checks 7,719 strings, 761 object strings, 13 fonts, 12 region files, 78 XMIDI tunes, 29 PIC files (2,893 pictures). The decoded strings equal the verified C++17 reader's
   (`port/src/shanstr.cpp`) for all 7,719, except that the port keeps each string's trailing NUL. Not yet in C++11: the Q/FLC video readers (milestone 5), the LE loader (not needed by the engine).
+* Milestone 1 (2026-12-20): `shannara/gamestate` (object records, the 92 saved regions, the 32,668-byte savegame; HELP.DAT loads and saves back byte for byte), `shannara/world` (containment tree, attributes, 800 flags),
+  `shannara/text` (`print_obj`: articles, pronouns, verb conjugation), initial values in `shannara/tables/initial_state.cpp` generated from the user's SHANNARA.EXE by `tools/gen_tables.py` (structure only, no strings;
+  the regions are kept as raw bytes at their original addresses until the logic gives them names). `tests/test_state` (ctest) and `tests/diff_port.cpp` (C++11 vs the verified C++17 reader, 3 x 20,000 random
+  moves / attribute / flag / print_obj operations, state compared every 50 operations: 0 mismatches). Not done: the 80-verb vocabulary table and the room picture/music accessors are in the generated tables but have no API yet.

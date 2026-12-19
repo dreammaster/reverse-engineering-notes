@@ -28,6 +28,10 @@ enable_testing()
 
 add_library(shannara_engine STATIC
 	shannara/datafiles.cpp
+	shannara/gamestate.cpp
+	shannara/world.cpp
+	shannara/text.cpp
+	shannara/tables/initial_state.cpp
 	legend/messages.cpp
 )
 target_link_libraries(shannara_engine legend)
@@ -45,3 +49,8 @@ if(EXISTS "${SHANNARA_ROOT}/game_out/pics")
 endif()
 add_test(NAME formats COMMAND test_formats)
 set_tests_properties(formats PROPERTIES ENVIRONMENT "${SHANNARA_TEST_ENV}")
+
+add_executable(test_state tests/test_state.cpp)
+target_link_libraries(test_state shannara_engine)
+add_test(NAME state COMMAND test_state)
+set_tests_properties(state PROPERTIES ENVIRONMENT "${SHANNARA_TEST_ENV}")

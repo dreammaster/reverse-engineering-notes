@@ -18,7 +18,7 @@ Where this differs from Xanth:
 ```
 common/      types, byte streams, file lookup           (copied from xanth/src/common)
 legend/      Later-engine shared code: PIC container (raw pixels, `compressed=false`; DCL kept for the Xanth-compatible path), font, regions, surface, draw, text window   (copied from xanth/src/legend, formats verified for Shannara too)
-shannara/    the game: data files (OBJECT.DAT, MUS), later object model, logic, interface
+shannara/    the game: data files, game state + savegame, object world, print_obj; tables/ = initial values generated from the exe by tools/gen_tables.py
 docs/        milestones.md
 tests/       ctest tests
 ```
