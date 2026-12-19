@@ -19,3 +19,7 @@ xanth/engine/host/obj/
 gateway/game
 gateway2/game
 temp/
+
+# Gateway: key scripts that make_keys.py generates from walks/<name>.txt (the lists are committed, these are not)
+gateway/oracle/walks/p[4-7].*.keys
+gateway/oracle/walks/w1.*.keys
