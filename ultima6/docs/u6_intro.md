@@ -80,3 +80,20 @@ from `LZOBJBLK` (64 surface blocks one after another) and `LZDNGBLK` (5 dungeon 
 portraits (`MONTAGE.SHP`, 6 female then 6 male) with `U6PAL`. The 28 questions are `src/ultima6/gypsy_text.inc`, extracted from `U.EXE` (they follow the story pages as
 NUL-terminated lines; `%c` marks a key wait) and check against the A/B virtue tables. Not done: the animated title sequence and introduction, the story pages, character
 transfer, acknowledgements, and the original's exact positions on the screens.
+
+## Running U.EXE itself (`src/engine/dos_machine.*`, `src/ultima6/dos_front_end.*`)
+
+The stand-alone game's front end is `U.EXE`, run unchanged on the 8086 interpreter (`Cpu8086`) inside a small PC, `DosMachine` (approximation 117; `U6_OWN_MENU=1` brings the older
+hand-made `FrontEnd` back). The image is loaded where IDA loads it (1000:0, so the addresses of the listing are linear addresses), with a program segment prefix at 0FF0 and the whole
+memory up to A000 as the program's arena. Every interrupt vector points at a stub in segment F000 (`ip = 8 * vector`); an instruction fetch there is the host's answer:
+
+| Service | What is answered |
+|---|---|
+| INT 21h | open / create / read / write / seek / close / unlink / rename (the files of the game's folder, read-only; a written file is a copy in memory), allocate / free / resize, vectors (25h, 35h), exec (the machine stops and says which program: `GAME.EXE`), exit, time and date, keyboard functions, parse file name (29h) |
+| INT 10h | set mode (13h clears the screen), get mode, the DAC registers (1010h, 1012h, 1015h, 1017h), character generator and display information the Borland start-up asks for |
+| INT 16h, 33h, 1Ah | keyboard buffer, mouse (reset, position and buttons), clock ticks of the BIOS data area |
+| IRQ 0 / 8 | at the PIT's divisor (`out 40h`): the BIOS handler counts a tick at 0040:006C and calls INT 1Ch, which `U.EXE` takes over for its own wait counter (`sub_24875`) and the sound driver takes over for its song |
+| ports | 3C7h-3C9h (DAC), 3DAh (retrace and display bits), 40h / 43h (PIT counter and latch), 60h / 61h, 388h / 389h (AdLib status timers and the register writes that `OplSource` plays) |
+
+The machine's clock is its instruction count (2000 to the millisecond). The program's menu choice "Journey Onward" or a finished character creation ends in `execl GAME.EXE`
+(`start_game` 16DF9): the host sees the exec, reads the Avatar from the objlist that `write_new_game_objlist` wrote into the in-memory `SAVEGAME/OBJLIST`, and builds the new game from it.

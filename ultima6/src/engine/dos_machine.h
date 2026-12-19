@@ -27,6 +27,11 @@ class DosMachine {
 public:
 	explicit DosMachine(const std::string &dir);
 
+	/** A second folder for files that the program's own is without (the saved games of other games the program looks for on other drives). */
+	void setFallbackDir(const std::string &dir) {
+		_fallback = dir;
+	}
+
 	/** Loads an executable of the directory with the command tail (the text after the program's name). False when it isn't one. */
 	bool load(const std::string &exe, const std::string &tail = "");
 
@@ -91,6 +96,9 @@ public:
 	}
 	/** The mouse: position in the coordinates of mode 13h (0-319, 0-199) and the buttons (bit 0 left, bit 1 right). */
 	void mouse(int x, int y, int buttons);
+	void mouseButtons(int buttons) {
+		_mouseButtons = buttons;
+	}
 
 	// ---- the files ----
 	/** Files the program created or wrote, and files the host puts in front of the disk's (names in capitals with '/' between the parts). */
@@ -147,7 +155,7 @@ private:
 	uint16_t keyWord(bool remove);
 	void fail(const std::string &why);
 
-	std::string _dir, _error, _console, _execName, _execTail;
+	std::string _dir, _fallback, _error, _console, _execName, _execTail;
 	Cpu8086 _cpu;
 	uint64_t _totalSteps = 0;
 	bool _finished = false, _blocked = false;

@@ -545,8 +545,11 @@ bool DosMachine::fileData(const std::string &name, Bytes *&data, bool forWrite) 
 	auto ct = _cache.find(name);
 	if (ct == _cache.end()) {
 		Bytes raw;
-		if (!readFile(joinPath(_dir, name), raw))
-			return false;
+		if (!readFile(joinPath(_dir, name), raw)) {
+			size_t slash = name.rfind('/');
+			if (_fallback.empty() || (!readFile(joinPath(_fallback, name), raw) && (slash == std::string::npos || !readFile(joinPath(_fallback, name.substr(slash + 1)), raw))))
+				return false;
+		}
 		ct = _cache.insert(std::make_pair(name, raw)).first;
 	}
 	if (forWrite) { // the disk is not changed: the program's version lives in memory from now on
@@ -733,6 +736,53 @@ void DosMachine::dos(Cpu8086 &c) {
 		c.write16(0, (uint16_t)(al * 4), c.dx);
 		c.write16(0, (uint16_t)(al * 4 + 2), c.ds);
 		break;
+	case 0x29: { // parse a file name into an FCB: ds:si the text, es:di the control block
+		uint16_t si = c.si;
+		auto peek = [&](uint16_t at) { return (char)c.read8(c.ds, at); };
+		if (al & 1)
+			while (peek(si) == ' ' || peek(si) == '\t')
+				++si;
+		uint8_t drive = 0;
+		if (peek((uint16_t)(si + 1)) == ':') {
+			drive = (uint8_t)(std::toupper((unsigned char)peek(si)) - 'A' + 1);
+			si = (uint16_t)(si + 2);
+		}
+		c.write8(c.es, c.di, drive);
+		bool wild = false;
+		for (int part = 0; part < 2; ++part) {
+			int width = part == 0 ? 8 : 3;
+			uint16_t at = (uint16_t)(c.di + 1 + (part == 0 ? 0 : 8));
+			for (int i = 0; i < width; ++i)
+				c.write8(c.es, (uint16_t)(at + i), ' ');
+			if (part == 1) {
+				if (peek(si) != '.')
+					break;
+				++si;
+			}
+			int n = 0;
+			for (;;) {
+				char ch = peek(si);
+				if (!ch || ch == '.' || ch == '\\' || ch == '/' || ch == ' ' || ch == ':' || ch == ',' || ch == ';' || ch == '=' || ch == '+' || ch == '<' || ch == '>' || ch == '|' || ch == '"' || ch == '[' || ch == ']' || ch == 13)
+					break;
+				if (n < width) {
+					if (ch == '*') {
+						wild = true;
+						for (; n < width; ++n)
+							c.write8(c.es, (uint16_t)(at + n), '?');
+					} else {
+						if (ch == '?')
+							wild = true;
+						c.write8(c.es, (uint16_t)(at + n), (uint8_t)std::toupper((unsigned char)ch));
+						++n;
+					}
+				}
+				++si;
+			}
+		}
+		c.si = si;
+		setAL(c, wild ? 1 : 0);
+		break;
+	}
 	case 0x2A: {
 		std::time_t now = (std::time_t)(_unixTime + (uint32_t)(clockMs() / 1000));
 		std::tm *tm = std::localtime(&now);

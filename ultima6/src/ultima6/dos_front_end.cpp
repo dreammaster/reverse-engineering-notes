@@ -1,0 +1,222 @@
+#include "ultima6/dos_front_end.h"
+
+#include "files/lzw.h"
+#include "files/map_data.h"
+
+#include <algorithm>
+#include <cstring>
+
+namespace Ultima6 {
+namespace Ultima6 {
+
+void OplSource::write(int reg, int value) {
+	std::lock_guard<std::mutex> g(_lock);
+	_pending.push_back(std::make_pair(reg, value));
+	if (_pending.size() > 200000)
+		_pending.erase(_pending.begin(), _pending.begin() + 100000);
+}
+
+void OplSource::render(int16_t *out, int count) {
+	std::vector<std::pair<int, int>> todo;
+	{
+		std::lock_guard<std::mutex> g(_lock);
+		todo.swap(_pending);
+	}
+	// the writes of the step are spread over the samples of this call, as they were spread over the time of the step
+	size_t n = todo.size();
+	int done = 0;
+	for (size_t i = 0; i < n; ++i) {
+		int upto = (int)((int64_t)count * (int64_t)(i + 1) / (int64_t)(n + 1));
+		if (upto > done) {
+			_chip.generate(out + done, upto - done);
+			done = upto;
+		}
+		_chip.write(todo[i].first, todo[i].second);
+	}
+	if (count > done)
+		_chip.generate(out + done, count - done);
+}
+
+DosFrontEnd::DosFrontEnd(const std::string &dir, const Bytes &savedObjlist) : _dir(dir), _machine(dir) {
+	// the file the program reads and writes (savegame\objlist): the game in progress, or what the installer leaves for a new game (the tail of LZDNGBLK after the five dungeon blocks)
+	Bytes objlist = savedObjlist;
+	if (objlist.empty()) {
+		Bytes lz, plain;
+		if (readFile(joinPath(dir, "LZDNGBLK"), lz) && lzwDecompress(lz, 0, plain)) {
+			size_t pos = 0;
+			for (int level = 0; level < MapData::DUNGEON_LEVELS && pos + 2 <= plain.size(); ++level)
+				pos += 2 + (size_t)get16(&plain[pos]) * 8;
+			if (pos <= plain.size())
+				objlist.assign(plain.begin() + pos, plain.end());
+		}
+	}
+	if (!objlist.empty())
+		_machine.files()["SAVEGAME/OBJLIST"] = objlist;
+	_machine.onOplWrite = [this](uint8_t reg, uint8_t value) { _opl.write(reg, value); };
+	_ok = _machine.load("U.EXE");
+}
+
+void DosFrontEnd::setTransferDir(const std::string &dir) {
+	_machine.setFallbackDir(dir);
+}
+
+void DosFrontEnd::tick(unsigned ms) {
+	if (!_ok || _machine.finished()) {
+		finish();
+		return;
+	}
+	if (_releaseAt >= 0 && _machine.clockMs() >= _releaseAt) { // a click lasts a little
+		_machine.mouseButtons(0);
+		_releaseAt = -1;
+	}
+	_machine.run(ms);
+	if (_machine.finished())
+		finish();
+}
+
+void DosFrontEnd::finish() {
+	if (_done)
+		return;
+	_done = true;
+	auto it = _machine.files().find("SAVEGAME/OBJLIST");
+	if (it != _machine.files().end())
+		_hasCharacter = characterOf(it->second, _character);
+}
+
+void DosFrontEnd::render(Framebuffer &screen) const {
+	screen.setPalette(_machine.palette());
+	std::memcpy(screen.pixels(), _machine.vram(), Framebuffer::WIDTH * Framebuffer::HEIGHT);
+}
+
+bool DosFrontEnd::keyCodes(int key, uint8_t &ascii, uint8_t &scan) {
+	switch (key) {
+	case KEY_ESC:
+		ascii = 27;
+		scan = 0x01;
+		return true;
+	case KEY_ENTER:
+		ascii = 13;
+		scan = 0x1C;
+		return true;
+	case KEY_BACKSPACE:
+		ascii = 8;
+		scan = 0x0E;
+		return true;
+	case KEY_SPACE:
+		ascii = ' ';
+		scan = 0x39;
+		return true;
+	case KEY_UP:
+		ascii = 0;
+		scan = 0x48;
+		return true;
+	case KEY_DOWN:
+		ascii = 0;
+		scan = 0x50;
+		return true;
+	case KEY_LEFT:
+		ascii = 0;
+		scan = 0x4B;
+		return true;
+	case KEY_RIGHT:
+		ascii = 0;
+		scan = 0x4D;
+		return true;
+	case KEY_HOME:
+		ascii = 0;
+		scan = 0x47;
+		return true;
+	case KEY_END:
+		ascii = 0;
+		scan = 0x4F;
+		return true;
+	case KEY_PGUP:
+		ascii = 0;
+		scan = 0x49;
+		return true;
+	case KEY_PGDN:
+		ascii = 0;
+		scan = 0x51;
+		return true;
+	default:
+		break;
+	}
+	if (key == '\t') {
+		ascii = 9;
+		scan = 0x0F;
+		return true;
+	}
+	if (key < 32 || key > 126)
+		return false;
+	static const char *const ROWS[] = {"1234567890-=", "qwertyuiop[]", "asdfghjkl;'", "zxcvbnm,./"};
+	static const uint8_t FIRST[] = {0x02, 0x10, 0x1E, 0x2C};
+	static const char *const SHIFTED[] = {"!@#$%^&*()_+", "QWERTYUIOP{}", "ASDFGHJKL:\"", "ZXCVBNM<>?"};
+	for (int r = 0; r < 4; ++r) {
+		const char *p = std::strchr(ROWS[r], key);
+		if (!p)
+			p = std::strchr(SHIFTED[r], key);
+		if (p && *p) {
+			const char *base = std::strchr(ROWS[r], key) ? ROWS[r] : SHIFTED[r];
+			ascii = (uint8_t)key;
+			scan = (uint8_t)(FIRST[r] + (p - base));
+			return true;
+		}
+	}
+	if (key == '`' || key == '~') {
+		ascii = (uint8_t)key;
+		scan = 0x29;
+		return true;
+	}
+	if (key == '\\' || key == '|') {
+		ascii = (uint8_t)key;
+		scan = 0x2B;
+		return true;
+	}
+	return false;
+}
+
+void DosFrontEnd::handleKey(int key, int mouseX, int mouseY) {
+	if (!_ok || _machine.finished())
+		return;
+	if (key == KEY_MOUSE_LEFT || key == KEY_MOUSE_RIGHT) {
+		_machine.mouse(mouseX, mouseY, key == KEY_MOUSE_LEFT ? 1 : 2);
+		_releaseAt = _machine.clockMs() + 120;
+		return;
+	}
+	uint8_t ascii, scan;
+	if (keyCodes(key, ascii, scan))
+		_machine.keyPress(ascii, scan);
+}
+
+bool DosFrontEnd::characterOf(const Bytes &o, NewCharacter &c) {
+	enum {
+		OFF_STRENGTH = 0x901,
+		OFF_DEXTERITY = 0xA01,
+		OFF_INTELLIGENCE = 0xB01,
+		OFF_EXP = 0xC02,
+		OFF_HP = 0xE01,
+		OFF_NAMES = 0xF00,
+		OFF_LEVEL = 0xFF2,
+		OFF_KARMA = 0x1BF9,
+		OFF_GENDER = 0x1C71,
+		OFF_PORTRAIT = 0x1C72
+	};
+	if (o.size() < NewCharacter::TEMPLATE_SIZE || o[OFF_PORTRAIT] == 0)
+		return false;
+	c.name.clear();
+	for (int i = 0; i < NewCharacter::MAX_NAME + 1 && o[OFF_NAMES + i]; ++i)
+		c.name += (char)o[OFF_NAMES + i];
+	c.female = o[OFF_GENDER] != 0;
+	c.portrait = o[OFF_PORTRAIT] - 1;
+	c.stats.strength = o[OFF_STRENGTH];
+	c.stats.dexterity = o[OFF_DEXTERITY];
+	c.stats.intelligence = o[OFF_INTELLIGENCE];
+	c.stats.karma = o[OFF_KARMA];
+	c.experience = o[OFF_EXP] | (o[OFF_EXP + 1] << 8);
+	c.hitPoints = o[OFF_HP];
+	c.level = o[OFF_LEVEL];
+	return true;
+}
+
+} // namespace Ultima6
+} // namespace Ultima6

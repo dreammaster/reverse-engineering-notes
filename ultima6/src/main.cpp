@@ -4,6 +4,7 @@
 #include "engine/sfx.h"
 #include "files/music.h"
 #include "ultima6/ending.h"
+#include "ultima6/dos_front_end.h"
 #include "ultima6/front_end.h"
 #include "ultima6/md_front_end.h"
 #include "ultima6/md_create.h"
@@ -286,6 +287,57 @@ int main(int argc, char **argv) {
 		backend->setMusicSource(nullptr);
 		seCreated = front.hasNewCharacter();
 		seCharacter = front.character();
+	} else if (!play && !std::getenv("U6_OWN_MENU")) { // Ultima VI: U.EXE itself (the title sequence, the menu, the introduction, the creation of a character) on the emulated PC
+		Ultima6::Bytes savedObjlist;
+		Ultima6::readFile(Ultima6::joinPath(saveDir, "OBJLIST"), savedObjlist);
+		Ultima6::Ultima6::DosFrontEnd front(argv[1], savedObjlist);
+		if (!front.ok()) {
+			std::fprintf(stderr, "cannot load U.EXE\n");
+			return 1;
+		}
+		if (const char *env = std::getenv("U6_TRANSFER_DIR"))
+			front.setTransferDir(env);
+		const bool scripted = dynamic_cast<Ultima6::HeadlessBackend *>(backend.get()) != nullptr;
+		if (!scripted && !std::getenv("U6_NO_MUSIC"))
+			backend->setMusicSource(front.music());
+		const unsigned settle = std::getenv("U6_SETTLE") ? (unsigned)std::atoi(std::getenv("U6_SETTLE")) : 1500; // a script of keys: the machine runs this long before each key
+		unsigned last = backend->ticks();
+		bool quit = false;
+		while (!front.finished() && !quit) {
+			int key = Ultima6::KEY_NONE;
+			if (scripted) {
+				key = backend->pollKey();
+				front.tick(settle);
+			} else {
+				unsigned now = backend->ticks();
+				front.tick(std::min(now - last, 100u));
+				last = now;
+				key = backend->pollKey();
+				if (key == Ultima6::KEY_NONE)
+					backend->delay(8);
+			}
+			front.render(screen);
+			backend->present(screen);
+			if (key == Ultima6::KEY_QUIT || (scripted && key == Ultima6::KEY_NONE))
+				quit = true;
+			else if (key != Ultima6::KEY_NONE)
+				front.handleKey(key, backend->mouseX, backend->mouseY);
+		}
+		backend->setMusicSource(nullptr);
+		if (!front.error().empty())
+			std::fprintf(stderr, "U.EXE stopped: %s\n", front.error().c_str());
+		if (!front.wantsGame()) {
+			if (shot)
+				screen.savePng(shot, scale);
+			return 0;
+		}
+		created = front.hasNewCharacter();
+		if (created)
+			character = front.character();
+		else if (!Ultima6::readFile(Ultima6::joinPath(saveDir, "OBJLIST"), savedObjlist)) {
+			std::printf("You must first create or transfer a character.\n"); // GAME.EXE's own refusal
+			return 0;
+		}
 	} else if (!play) {
 		Ultima6::Ultima6::FrontEnd front(argv[1]);
 		if (!front.ok()) {
