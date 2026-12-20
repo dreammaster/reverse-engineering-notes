@@ -178,6 +178,41 @@ int main() {
 				lastSaid = said;
 			}
 		}
+		if (const char *mf = getenv("SHANNARA_MENU_FRAME")) {       // the verb column while the menu is open
+			Screen s;
+			Common::Bytes fd;
+			Legend::Font font;
+			g_files.load("SHAN101.FNT", fd);
+			font.load(fd);
+			Common::GameFiles pfm;
+			pfm.setFolder(getenv("SHANNARA_PICS"));
+			PictureSource srcm(pfm);
+			Interface uim(game, srcm);
+			uim.click(286, 93);
+			uim.drawScreen(s, (1u << 2) | (1u << 6), font);
+			FILE *fp = fopen(mf, "rb");
+			Common::Bytes o(640 * 480 + 768);
+			size_t n = fp ? fread(&o[0], 1, o.size(), fp) : 0;
+			if (fp) fclose(fp);
+			int d = 0;
+			if (n == o.size())
+				for (int y = 60; y < 145; y++)
+					for (int x = 541; x < 640; x++)
+						d += s.surface().get(x, y) != o[(size_t)y * 640 + x];
+			if (n == o.size()) {     // the rest of the screen except the parts not yet driven from the game state (inventory strip, held item), the animation boxes and the pointer
+				int rest = 0;
+				for (int y = 0; y < 366; y++)
+					for (int x = 0; x < 640; x++) {
+						if ((x >= 256 && x < 352 && y < 192) || (x >= 160 && x < 256 && y >= 256 && y < 320) || (x >= 320 && x < 352 && y >= 224 && y < 256) || (x >= 290 && x < 330 && y >= 245 && y < 270) || (x >= 284 && x < 310 && y >= 90 && y < 125))
+							continue;
+						if (s.surface().get(x, y) != o[(size_t)y * 640 + x]) { rest++; if (getenv("SHANNARA_DIFF_LIST") && rest < 6) printf("screen diff (%d,%d) ours %d oracle %d\n", x, y, s.surface().get(x, y), o[(size_t)y * 640 + x]); }
+					}
+				printf("screen above the inventory: %d pixels different\n", rest);
+				bad += rest;
+			}
+			printf("verb column: %d pixels different%s\n", d, n == o.size() ? "" : " (frame not read)");
+			bad += d + (n != o.size());
+		}
 		if (const char *fr = getenv("SHANNARA_CLICK_FRAME")) if (const char *pics2 = getenv("SHANNARA_PICS")) {      // the screen after those clicks against the original's (message window and picture window)
 			Common::GameFiles pf2;
 			pf2.setFolder(pics2);

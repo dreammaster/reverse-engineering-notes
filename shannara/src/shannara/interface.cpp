@@ -81,6 +81,21 @@ Interface::ClickResult Interface::click(int x, int y) {
 	return r;
 }
 
+std::string Interface::commandText(int obj) {
+	uint32_t sp = _game.sp;
+	_game.sp -= 512;
+	const uint32_t buf = 0x7E300000u;
+	for (int i = 0; i < 256; i++)
+		_game.wr8(buf + i, 0);
+	_game.wr32(_game.sp + 128, buf);
+	build_command_line_(_game, 0, 0, (uint32_t)obj, 0, _game.sp + 128);
+	_game.sp = sp;
+	std::string s;
+	for (int i = 0; i < 255 && _game.rd8(buf + i); i++)
+		s += (char)_game.rd8(buf + i);
+	return s;
+}
+
 std::string Interface::hoverLabel(int x, int y) {
 	int obj = _game.picRegions().objectAt(x, y);
 	if (!obj)
@@ -105,6 +120,20 @@ std::string Interface::run(const ClickResult &r) {
 	for (size_t i = 0; i < _game.output().size(); i++)
 		text += (i ? " " : "") + _game.output()[i];
 	return text;
+}
+
+bool Interface::drawScreen(Screen &screen, unsigned exits, const Legend::Font &verbFont) {
+	Common::Bytes pic0;
+	if (!_pics.file("SHAN000.PIC", pic0) || !_art.load(pic0))
+		return false;
+	screen.drawMainFrame(_art.backdrop);
+	screen.drawInterface(_art, exits);
+	drawRoom(screen);
+	if (_menuObj) {
+		screen.showVerbs(verbFont, _menuWords);
+		screen.showCommandLine(verbFont, commandText(_menuObj));
+	}
+	return true;
 }
 
 void Interface::drawRoom(Screen &screen) {

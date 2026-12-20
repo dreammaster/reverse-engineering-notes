@@ -20,6 +20,7 @@ public:
 	explicit PictureSource(Common::GameFiles &files) : _files(files) {}
 	/** The picture `id` = file number << 8 | entry (SHANxxx.PIC); NULL if it cannot be read. */
 	const Legend::PicImage *get(uint32_t id);
+	bool file(const char *name, Common::Bytes &out) { return _files.load(name, out); }
 
 private:
 	Common::GameFiles &_files;
@@ -32,6 +33,8 @@ public:
 	Interface(Game &game, PictureSource &pics) : _game(game), _menuObj(0), _pics(pics) {}
 	/** The room's picture and its overlays in the picture window. */
 	void drawRoom(Screen &screen);
+	/** The whole screen: marble frame, panels with the compass arrows of `exits`, the room, and the verb column while a menu is open. */
+	bool drawScreen(Screen &screen, unsigned exits, const Legend::Font &verbFont);
 	/** The verbs offered for an object (the popup menu, sub_105B0) as the words the menu shows (sub_101E8 trims the verb's name at its first blank-separated tail). */
 	std::vector<std::string> verbMenu(int obj);
 
@@ -47,12 +50,15 @@ public:
 	std::string run(const ClickResult &r);
 	/** The label the original shows over the picture's lower edge for the object under (x, y) (its default command, "Look at the branches"), or "" over nothing. */
 	std::string hoverLabel(int x, int y);
+	/** The command line for an object's default verb ("Look at the branches"), as build_command_line? writes it. */
+	std::string commandText(int obj);
 	bool menuOpen() const { return _menuObj != 0; }
 	const std::vector<std::string> &menuWords() const { return _menuWords; }
 
 private:
 	Game &_game;
 	int _menuObj;
+	InterfaceArt _art;
 	std::vector<int> _menuVerbs;
 	std::vector<std::string> _menuWords;
 	PictureSource &_pics;
