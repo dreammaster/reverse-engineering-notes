@@ -92,7 +92,7 @@ class Func:
             b, i, s = op["sib"]
             if b == 4:          # esp based
                 if i != 4:
-                    raise Unsupported("indexed stack access")
+                    return "(uint32_t)(%s + %s * %d)" % (self.stackaddr(self.d + sd), R32[i], s)
                 return self.stackaddr(self.d + sd)
             parts = [R32[b]]
             if i != 4:
@@ -191,7 +191,13 @@ class Func:
     def call(self, r):
         ops = r["ops"]
         if ops[0]["t"] != 7:
-            raise Unsupported("indirect call")
+            # a call through a register / table / stored address: dispatched at run time on the target's original address
+            self.materialize()
+            self.used_fr = True
+            slot = "(sp - %d)" % (-self.d) if self.d else "sp"
+            self.emit("eax = dispatch_by_address(g, %s, eax, edx, ebx, ecx, %s);" % (self.rd(ops[0]), slot))
+            self.pending = None
+            return
         tgt = ops[0]["addr"]
         name = self.byea.get(tgt)
         if name is None:
@@ -215,6 +221,20 @@ class Func:
 
     # ------------------------------------------------------------- body
     def run(self, funcs_gen):
+        # first a dry run that only learns the stack depth at every label (a label reached only by a later, backward jump has no depth yet)
+        self.dry = True
+        self.hint = {}
+        self._run(funcs_gen)
+        hint = self.hint
+        body = getattr(self, "body_d", None)
+        self.__init__(self.name, self.v, self.params, self.retn, self.funcs, self.byea)
+        self.dry = False
+        self.hint = hint
+        if body is not None:
+            self.body_d = body
+        self._run(funcs_gen)
+
+    def _run(self, funcs_gen):
         self.funcs_gen = funcs_gen
         ins = self.v["insns"]
         targets = set()
@@ -224,7 +244,12 @@ class Func:
                     targets.add(r["ops"][0]["addr"])
                 targets.update(r.get("jt", []))
         eas = {r["ea"] for r in ins}
-        depth_at = {}
+        self.flow = {}          # target -> flag states (after materialising) that arrive by a jump
+        backward = set()
+        for r in ins:
+            if (r["mn"] in JCC or r["mn"] == "jmp") and r["ops"] and r["ops"][0]["t"] == 7 and r["ops"][0]["addr"] <= r["ea"]:
+                backward.add(r["ops"][0]["addr"])
+        depth_at = dict(self.hint)
         reach = True
         prologue = 0
         while prologue < len(ins) and ins[prologue]["mn"] == "push" and ins[prologue]["ops"][0]["t"] == 1:
@@ -237,12 +262,23 @@ class Func:
                 if ea in depth_at:
                     self.d = depth_at[ea]
                 elif not reach:
-                    self.d = 0
-                self.pending = None
+                    self.d = getattr(self, "body_d", 0)
+                states = list(self.flow.get(ea, []))
+                if reach:
+                    states.append(self.pending)
+                # every way in leaves the same kind of compare in fa / fb: the flags are still known
+                self.pending = states[0] if states and ea not in backward and all(s == states[0] for s in states) else None
             reach = True
             self.lines.append("  // %s" % re.sub(r"\s+", " ", r["text"].split(";")[0]).strip())
             d0 = self.d
-            self.insn(k, r, prologue, depth_at, eas)
+            if self.dry:
+                try:
+                    self.insn(k, r, prologue, depth_at, eas)
+                except Unsupported:
+                    pass
+                self.hint = dict(depth_at)
+            else:
+                self.insn(k, r, prologue, depth_at, eas)
             self.mind = min(self.mind, self.d)
             if mn in ("jmp", "retn"):
                 reach = False
@@ -277,6 +313,8 @@ class Func:
             self.pending = ("cmp", 0, "fa", "fb")
 
     def note(self, depth_at, tgt):
+        if not hasattr(self, "body_d"):
+            self.body_d = self.d        # the first jump is inside the body: this is the depth of the frame between the prologue and the epilogues
         depth_at.setdefault(tgt, self.d)
 
     def insn(self, k, r, prologue, depth_at, eas):
@@ -313,9 +351,17 @@ class Func:
             n = ops[1]["val"]
             self.d += n if mn == "add" else -n
         elif mn in ("add", "sub", "and", "or", "xor", "adc", "sbb"):
-            if mn in ("adc", "sbb"):
-                raise Unsupported(mn)
             w = ops[0]["dt"]
+            if mn in ("adc", "sbb"):
+                if not self.pending:
+                    raise Unsupported("flags unknown")
+                carry = self.cond("b")
+                a, b = self.rd(ops[0]), self.rd(ops[1])
+                self.materialize()
+                carry = self.cond("b")
+                e(self.wr(ops[0], "(%s)(%s %s %s %s (%s ? 1 : 0))" % (TY[w], a, "+" if mn == "adc" else "-", b, "+" if mn == "adc" else "-", carry)))
+                self.pending = None
+                return
             if mn == "xor" and ops[0]["t"] == 1 and ops[1]["t"] == 1 and ops[0]["reg"] == ops[1]["reg"] and ops[0]["dt"] == ops[1]["dt"]:
                 e(self.wr(ops[0], "0"))
                 self.pending = ("res", w, "0", None)
@@ -373,6 +419,8 @@ class Func:
         elif mn in JCC:
             tgt = ops[0]["addr"]
             self.note(depth_at, tgt)
+            self.materialize()
+            self.flow.setdefault(tgt, []).append(self.pending)
             e("if (%s) goto L_%X;" % (self.cond(JCC[mn]), tgt))
         elif mn == "jmp":
             if "jt" in r:
@@ -389,6 +437,8 @@ class Func:
                 tgt = ops[0]["addr"]
                 if tgt in eas:
                     self.note(depth_at, tgt)
+                    self.materialize()
+                    self.flow.setdefault(tgt, []).append(self.pending)
                     e("goto L_%X;" % tgt)
                 else:
                     # tail jump into another function
@@ -501,8 +551,19 @@ def main():
             args = ", ".join("(uint32_t)mode" if r == "eax" else "0" for r in ps)
             adapters.append("static int adapt_%s(Game &g, int mode) { (void)mode; return (int)%s(g%s); }" % (m.group(1), n, ", " + args if args else ""))
             regs.append("  g.setObjectHandler(%d, adapt_%s);" % (int(m.group(1)), m.group(1)))
-    out = out + adapters + ["void registerObjectHandlers(Game &g) {"] + regs + ["}", ""]
-    head = ["// GENERATED by tools/handlers_gen.py from the decoded SHANNARA.EXE - not committed", '#include "shannara/gen/runtime.h"', "namespace Shannara {", ""]
+    gen_names = [n for n in names if n not in bad and n in funcs]
+    disp = ["uint32_t dispatch_by_address(Game &g, uint32_t addr, uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t argp) {", "  (void)eax; (void)edx; (void)ebx; (void)ecx; (void)argp;", "  if (getenv(\"SHANNARA_TRACE_DISPATCH\")) fprintf(stderr, \"dispatch %X eax %X edx %X\\n\", addr, eax, edx);", "  switch (addr) {"]
+    for n in gen_names:
+        if n.startswith("objh_") or n.startswith("verbdef_"):
+            continue
+        ps = params.get(n)
+        if ps is None:
+            continue
+        disp.append("  case 0x%Xu: return %s(g%s, argp);" % (funcs[n]["ea"], ident(n), "".join(", " + r for r in ps)))
+    disp += ["  default: return g.stub(\"dispatch_by_address\");", "  }", "}", ""]
+    sigs.append("uint32_t dispatch_by_address(Game &g, uint32_t addr, uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t argp);")
+    out = out + disp + adapters + ["void registerObjectHandlers(Game &g) {"] + regs + ["}", ""]
+    head = ["// GENERATED by tools/handlers_gen.py from the decoded SHANNARA.EXE - not committed", '#include "shannara/gen/runtime.h"', "#include <cstdio>", "#include <cstdlib>", "namespace Shannara {", ""]
     open(sys.argv[3], "w", newline="\n").write("\n".join(head + sigs + [""] + out + ["} // namespace Shannara", ""]))
     print("%d generated, %d rejected" % (len(out), len(bad)))
     import collections

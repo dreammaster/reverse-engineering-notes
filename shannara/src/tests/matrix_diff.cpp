@@ -73,6 +73,12 @@ int main() {
 		return 1;
 	}
 	GameState base, gs;
+	if (getenv("SHANNARA_MATRIX_ROOM")) {       // the matrix was taken in another room (oracle_matrix_room.py)
+		int room = atoi(getenv("SHANNARA_MATRIX_ROOM"));
+		byte *p = base.at(0xADE96);
+		p[0] = (byte)room;
+		p[1] = (byte)(room >> 8);
+	}
 	World w(gs);
 	Text text(names, w);
 	Game game(gs, text, messages, exe);

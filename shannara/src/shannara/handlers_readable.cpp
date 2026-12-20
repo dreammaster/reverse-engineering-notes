@@ -7,7 +7,8 @@ static uint32_t call__hide_mouse(Game &g) { return g._hide_mouse(0); }
 
 static uint32_t call_add_score_(Game &g, uint32_t eax, uint32_t edx, uint32_t ebx) { return g.add_score_(eax, edx, ebx, 0); }
 
-static uint32_t call_character_damage_(Game &g, uint32_t eax, uint32_t edx, uint32_t ebx) { return g.character_damage_(eax, edx, ebx, 0); }
+uint32_t character_damage_(Game &g, uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t);
+static uint32_t call_character_damage_(Game &g, uint32_t eax, uint32_t edx, uint32_t ebx) { return character_damage_(g, eax, edx, ebx, 0); }
 
 static uint32_t call_delay_(Game &g, uint32_t eax) { return g.delay_(eax, 0); }
 
@@ -204,7 +205,8 @@ static uint32_t call_sub_3F080(Game &g, uint32_t ecx) { return sub_3F080(g, ecx,
 uint32_t sub_3F114(Game &g, uint32_t ecx, uint32_t);
 static uint32_t call_sub_3F114(Game &g, uint32_t ecx) { return sub_3F114(g, ecx, 0); }
 
-static uint32_t call_sub_412D0(Game &g) { return g.sub_412D0(0); }
+uint32_t sub_412D0(Game &g, uint32_t);
+static uint32_t call_sub_412D0(Game &g) { return sub_412D0(g, 0); }
 
 uint32_t sub_44010(Game &g, uint32_t);
 static uint32_t call_sub_44010(Game &g) { return sub_44010(g, 0); }
@@ -278,7 +280,8 @@ static uint32_t call_video_close_(Game &g, uint32_t eax) { return video_close_(g
 uint32_t video_open_(Game &g, uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t);
 static uint32_t call_video_open_(Game &g, uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx) { return video_open_(g, eax, edx, ebx, ecx, 0); }
 
-static uint32_t call_video_play_(Game &g, uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx) { return g.video_play_(eax, edx, ebx, ecx, 0); }
+uint32_t video_play_(Game &g, uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t);
+static uint32_t call_video_play_(Game &g, uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx) { return video_play_(g, eax, edx, ebx, ecx, 0); }
 
 static uint32_t call_voice_on(Game &g) { return g.voice_on(0); }
 

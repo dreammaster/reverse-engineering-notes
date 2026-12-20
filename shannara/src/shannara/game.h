@@ -37,7 +37,7 @@ class Game {
 public:
 	/** `text` builds the sentences (print_obj), `messages` is SHANSTR.DAT, `exe` the user's SHANNARA.EXE (the engine's own strings). */
 	Game(GameState &state, Text &text, const Legend::MessageFile &messages, const ExeImage &exe)
-	    : _gs(state), _text(text), _messages(messages), _exe(exe), _subject(3), _world(state), _depth(0), _repeat(0), _verb(0), _dobj(0), _iobj(0), _lastVerb(0), _lastDobj(0), _lastIobj(0), _commonCheck(0), sp(0x7F000000u), _stackMem(0x40000) { memset(_cmd, 0, sizeof _cmd); }
+	    : _gs(state), _text(text), _messages(messages), _exe(exe), _subject(3), _world(state), _depth(0), _repeat(0), _verb(0), _dobj(0), _iobj(0), _lastVerb(0), _lastDobj(0), _lastIobj(0), _commonCheck(0), sp(0x7F000000u), _stackMem(0x40000) { memset(_cmd, 0, sizeof _cmd); initScratch(); }
 
 	World &world() { return _world; }
 	GameState &state() const { return _gs; }
@@ -93,8 +93,8 @@ public:
 	int setFlag(int n, bool v) { _gs.setFlag(n, v); return 0; }
 	int currentRoom() const { return state().currentRoom(); }
 	/** The character who acts (word 0xADE98, Jak at the start) and the leader (word 0xADEB0). */
-	int actor() const { return word(0xADE98); }
-	int leader() const { return word(0xADEB0); }
+	int actor() { return (int16_t)rd16(0xADE98); }
+	int leader() { return (int16_t)rd16(0xADEB0); }
 	// ---- helpers the verbs share (named for what they do; the original's name in brackets) -------------------------------------------------------
 	/** [sub_21EEC] How many things `obj` holds in `slot`; none for a room. */
 	int childCount(int obj, int slot);
@@ -148,7 +148,7 @@ public:
 	/** The machine stack of the translated code (grows down from 0x7F000000; sp is its top). */
 	uint32_t sp;
 	/** Forgets what was written outside the saved state (the original's scratch variables); the tests start every command from the same snapshot. */
-	void resetScratch() { _scratch.clear(); _strings.clear(); sp = 0x7F000000u; memset(_cmd, 0, sizeof _cmd); memset(&_stackMem[0], 0, _stackMem.size()); _depth = 0; _repeat = 0; _verb = _dobj = _iobj = 0; }
+	void resetScratch() { _scratch.clear(); initScratch(); _strings.clear(); sp = 0x7F000000u; memset(_cmd, 0, sizeof _cmd); memset(&_stackMem[0], 0, _stackMem.size()); _depth = 0; _repeat = 0; _verb = _dobj = _iobj = 0; }
 	/** An unwritten engine service: counted and returns 0. A command that keeps calling them (a loop waiting for input that never comes) is abandoned. */
 	uint32_t stub(const char *name);
 
@@ -224,6 +224,8 @@ private:
 	std::vector<std::string> _strings;
 	std::map<std::string, int> _stubCalls;
 	std::map<int, int> _handlerHits;
+	/** The acting character and the leader (words 0xADE98 / 0xADEB0) are set by the original's start-up code, outside the saved regions: Jak. */
+	void initScratch() { _scratch[0xADE98] = 3; _scratch[0xADEB0] = 3; }
 	byte _cmd[0x40];
 	jmp_buf _abort;
 	int _stubBudget;

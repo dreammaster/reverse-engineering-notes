@@ -113,3 +113,9 @@ functions through `call_*` wrappers, so it links only together with `game_out/ge
 object x 3 indirect objects, plus rooms as the current room) through both versions: 0 differ (every command is started from a reset scratch state, including the machine stack);
 difference on a prop), everything else matches in result, text and saved state. Handlers whose eax is reused as a scratch register, or that use switches, stay
 translated mechanically; commands that loop on input (`get_event`) are abandoned after a stub budget so both versions can be compared.
+
+Milestone 4, other rooms (2026-12-20): `reversing/scripts/oracle_matrix_room.py OUT ROOM` repeats the verb x object scan with the party's room switched (the objects of that room, Jak and the room itself;
+`--list` shows the busiest rooms) and `matrix_diff` takes `SHANNARA_MATRIX_ROOM`. Rooms 88 (start), 157, 412, 173, 224, 257, 321, 338, 362, 527, 98: 11 scans, 14,000+ rows, all identical. The scans found
+four translator problems that the first room never exercised: the acting character and the leader (words 0xADE98 / 0xADEB0) are set by start-up code outside the saved regions (now Jak by default); six handlers were
+rejected for "flags unknown" (the translator now carries the compare across jumps: every jump stores its operands in fa / fb first); indirect calls (callbacks, function tables) go through a generated
+`dispatch_by_address`; and code after an epilogue `retn` lost the frame depth (sub_1B5F0, the tree walker behind the room-light test, read garbage), so blocks reached only by later jumps now use the body depth.
