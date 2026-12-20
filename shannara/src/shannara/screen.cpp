@@ -146,13 +146,15 @@ void Screen::showJournal(const JournalArt &art, const Legend::Font &font, const 
 	font.drawText(_s, 314, 413, pageNumber, 254);
 }
 
-void Screen::showJournalEntries(const JournalArt &art, const Legend::Font &font, const std::string &heading, const std::vector<std::string> &paragraphs, const std::string &pageNumber, const Common::Bytes *opening) {
+void Screen::showJournalEntries(const JournalArt &art, const Legend::Font &font, const std::string &heading, const std::vector<std::string> &paragraphs, const std::string &pageNumber, const Common::Bytes *opening, int firstLineY) {
 	drawJournalBook(art, opening);
 	int y = 43;
 	if (!heading.empty()) {
 		font.drawText(_s, 184, 43, heading, 254);
 		y = 73;
 	}
+	if (firstLineY >= 0)
+		y = firstLineY;
 	for (size_t p = 0; p < paragraphs.size(); p++) {
 		const std::string &t = paragraphs[p];
 		size_t pos = 0;

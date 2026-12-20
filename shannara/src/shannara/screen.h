@@ -73,8 +73,8 @@ public:
 		Legend::PicImage book, tabs[5];
 	};
 	/** A page with entries: the heading in colour 254 at (184,43), then the paragraphs in colour 0, wrapped, 13 pixels a line, 4 more between paragraphs, from (177,73); lines after the
-	 *  first of a paragraph are indented by 2 pixels. The page number is black here. */
-	void showJournalEntries(const JournalArt &art, const Legend::Font &font, const std::string &heading, const std::vector<std::string> &paragraphs, const std::string &pageNumber, const Common::Bytes *opening = NULL);
+	 *  first of a paragraph are indented by 2 pixels. The page number is black here. The notes page ("Player Notes", the engine string of the exe) is the same with the first line at y = 60 (`firstLineY`). */
+	void showJournalEntries(const JournalArt &art, const Legend::Font &font, const std::string &heading, const std::vector<std::string> &paragraphs, const std::string &pageNumber, const Common::Bytes *opening = NULL, int firstLineY = -1);
 	/** The Find box (click on the feather; SHAN007 entry 28, 302x154 at its own position 133,109) with the text caret: a 1 pixel wide, 13 pixel high bar of colour 251 at (150,124). */
 	void drawJournalFind(const Legend::PicImage &box);
 	void showJournal(const JournalArt &art, const Legend::Font &font, const std::string &title, const std::string &heading, const std::string &pageNumber, const Common::Bytes *opening = NULL);

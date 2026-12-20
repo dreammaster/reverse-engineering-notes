@@ -250,6 +250,29 @@ int main() {
 			jPal += js.surface().palette[i] != jo[640 * 480 + i];
 		printf("journal page%s: %d pixels different, %d palette bytes different\n", haveFlic ? " (whole screen)" : " (x >= 160)", jBad, jPal);
 		extraBad += jBad + jPal;
+		// The player notes page (a note "Hi" typed in the original): SHANNARA_ORACLE_NOTES_FRAME, heading text (an engine string of the exe) in SHANNARA_NOTES_HEADING, page number 4.
+		if (const char *fn = getenv("SHANNARA_ORACLE_NOTES_FRAME")) {
+			FILE *nf = fopen(fn, "rb");
+			std::vector<byte> no(640 * 480 + 768);
+			const char *nh = getenv("SHANNARA_NOTES_HEADING");
+			if (nf && nh && fread(&no[0], 1, no.size(), nf) == no.size()) {
+				std::vector<std::string> one;
+				one.push_back("Hi");
+				js.showJournalEntries(art, font, nh, one, "4", haveFlic ? &opening : NULL, 60);
+				int nBad = 0;
+				for (int y = 10; y < 480; y++)
+					for (int x = 0; x < 640; x++)
+						if (!(x >= 295 && x < 325 && y >= 295 && y < 330) && js.surface().get(x, y) != no[(size_t)y * 640 + x]) {
+							nBad++;
+							if (getenv("SHANNARA_DIFF_LIST") && nBad < 12) printf("notes diff (%d,%d) ours %d oracle %d\n", x, y, js.surface().get(x, y), no[(size_t)y * 640 + x]);
+						}
+				if (getenv("SHANNARA_DIFF_LIST")) for (int y = 412; y < 424; y++) { for (int x = 310; x < 326; x++) putchar(js.surface().get(x, y) == 0 ? '#' : '.'); putchar('\n'); }
+				printf("journal notes page: %d pixels different\n", nBad);
+				extraBad += nBad;
+			}
+			if (nf)
+				fclose(nf);
+		}
 		// The Find box: SHANNARA_ORACLE_FIND_FRAME (the title page with the box open).
 		if (const char *fn = getenv("SHANNARA_ORACLE_FIND_FRAME")) {
 			FILE *ff2 = fopen(fn, "rb");
