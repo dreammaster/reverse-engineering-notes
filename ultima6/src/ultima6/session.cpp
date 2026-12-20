@@ -900,6 +900,7 @@ void Game::command(int key) {
 		_inventory = true;
 		_selected = 0;
 		_holder = -1;
+		_invMouse = false;
 		break;
 	case 'D':
 		message("Drop-");
@@ -1067,7 +1068,9 @@ bool Game::handleKey(int key) {
 		const int size = _world.actors.partySize, code = key - KEY_PANEL;
 		if (code >= 0x200) { // the inventory of that member
 			_member = std::min(code - 0x200, size - 1);
-			return handleKey('I');
+			const bool done = handleKey('I');
+			_invMouse = true;
+			return done;
 		} else if (code >= 0x100) {
 			_panelStats = true;
 			_panelMember = code - 0x100;
@@ -1619,7 +1622,8 @@ void Game::render(Framebuffer &screen) {
 	else if (_talk)
 		drawTalkView(screen, _world, _talk->portraitActor());
 	else if (_inventory)
-		drawInventoryView(screen, _world, _stealing >= 0 ? 100 + _stealing : _member, _selected, _items, _packScroll, _stealing >= 0 ? -1 : _holder);
+		drawInventoryView(screen, _world, _stealing >= 0 ? 100 + _stealing : _member, _invMouse ? -1 : _selected, _items, _packScroll, _stealing >= 0 ? -1 : _holder,
+		                  [this](int t) { return _renderer.shownTile(t); });
 	else if (_world.game != GameId::Ultima6 && !_panelStats)
 		drawPartyListView(screen, _world, _partyTop);
 	else if (_world.game == GameId::Ultima6 && !_panelStats) {

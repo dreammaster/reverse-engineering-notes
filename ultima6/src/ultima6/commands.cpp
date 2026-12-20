@@ -464,6 +464,8 @@ bool Game::inventoryKey(int key) {
 			return true;
 		}
 	}
+	if (key == KEY_LEFT || key == KEY_RIGHT || key == KEY_UP || key == KEY_DOWN)
+		_invMouse = false;
 	switch (key) {
 	case KEY_LEFT:
 		_selected = std::max(0, _selected - 1);

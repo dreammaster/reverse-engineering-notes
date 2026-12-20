@@ -227,6 +227,24 @@ int main() {
 					if (!(x >= 252 && x < 276 && y >= 8 && y < 32))
 						page += minePage.pixels()[y * 320 + x] != stats.pixels()[y * 320 + x];
 			CHECK(page == 0);
+			// the inventory page (sub_1EFF8): back to the list with the button, then a click on the face of the first member shows the doll, the places of what is readied, the pack, the weights and the
+			// buttons as the original draws them (the arrow of the click and the animated tile of the pocketwatch are left out)
+			g.handleKey(KEY_MOUSE_LEFT, 208, 106);
+			p.run(3000);
+			game.handleKey(0x5000);
+			g.handleKey(KEY_MOUSE_LEFT, 200, 14);
+			p.run(3000);
+			Framebuffer inv;
+			g.render(inv);
+			game.handleKey(game.mouseKey(200, 14, false));
+			Framebuffer mineInv;
+			game.render(mineInv);
+			int pack = 0;
+			for (int y = 2; y < 112; ++y)
+				for (int x = 184; x < 312; ++x)
+					if (!(x >= 192 && x < 220 && y >= 8 && y < 30))
+						pack += mineInv.pixels()[y * 320 + x] != inv.pixels()[y * 320 + x];
+			CHECK(pack == 0);
 		}
 	}
 
@@ -316,6 +334,24 @@ int main() {
 					if (!(x >= 252 && x < 276 && y >= 8 && y < 32))
 						page += minePage.pixels()[y * 320 + x] != stats.pixels()[y * 320 + x];
 			CHECK(page == 0);
+			// the inventory page (sub_3195D): back to the list with the button, then a click on the face of the first member shows the doll, the places of what is readied, the pack, the weights and the
+			// buttons as the original draws them (the arrow of the click and the animated tile of the pocketwatch are left out)
+			g.handleKey(KEY_MOUSE_LEFT, 208, 106);
+			p.run(3000);
+			game.handleKey(0x5000);
+			g.handleKey(KEY_MOUSE_LEFT, 200, 14);
+			p.run(3000);
+			Framebuffer inv;
+			g.render(inv);
+			game.handleKey(game.mouseKey(200, 14, false));
+			Framebuffer mineInv;
+			game.render(mineInv);
+			int pack = 0;
+			for (int y = 2; y < 112; ++y)
+				for (int x = 184; x < 312; ++x)
+					if (!(x >= 192 && x < 220 && y >= 8 && y < 30)&& !(x >= 248 && x < 264 && y >= 32 && y < 48))
+						pack += mineInv.pixels()[y * 320 + x] != inv.pixels()[y * 320 + x];
+			CHECK(pack == 0);
 		}
 	}
 

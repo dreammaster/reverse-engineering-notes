@@ -5,6 +5,7 @@
 #include "ultima6/magic.h"
 #include "ultima6/world.h"
 
+#include <functional>
 #include <vector>
 
 namespace Ultima6 {
@@ -57,7 +58,8 @@ int weightInStones(int tenths);
 void drawPackQuantity(Framebuffer &screen, int x, int y, int quantity);
 void drawPackKey(Framebuffer &screen, int x, int y, int quality);
 
-void drawInventoryView(Framebuffer &screen, const World &world, int member, int selected, std::vector<int> &items, int &scroll, int holder = -1);
+void drawInventoryView(Framebuffer &screen, const World &world, int member, int selected, std::vector<int> &items, int &scroll, int holder = -1,
+                       const std::function<int(int)> &shown = nullptr);
 
 /** sub_21671 / sub_21833: the spellbook's page that cmd_cast shows over the panel: the book's picture, the spells of the page with the reagents on hand, the marker at the chosen one, the arrows and the circle. */
 void drawSpellbookView(Framebuffer &screen, const World &world, const Magic::BookView &view);

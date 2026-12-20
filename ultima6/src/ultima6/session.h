@@ -583,6 +583,7 @@ private:
 	bool _firstPrompt = true;
 	bool _inventory = false; // the panel shows the inventory instead of the statistics
 	int _selected = 0;
+	bool _invMouse = false; // the inventory of a non-Ultima VI game was opened by a click on a face: no cursor until a key moves one
 	std::vector<int> _items;
 	bool inventoryKey(int key);
 	bool _dead = false;

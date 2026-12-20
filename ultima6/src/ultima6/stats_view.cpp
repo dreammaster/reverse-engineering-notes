@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
+#include <functional>
 
 namespace Ultima6 {
 namespace Ultima6 {
@@ -181,6 +182,208 @@ int weightInStones(int tenths) {
 	return whole ? whole + (rest >= 5) : whole + (rest != 0);
 }
 
+// adjusted_strength (Martian Dreams): the strength less 3 for a thing under the 0x40 mark and for a psychic, plus 3 under 0x80, kept within 1 and 30
+static int mdAdjustedStrength(const World &world, int actor) {
+	const ObjList &a = world.actors;
+	const int k = world.actorObject(actor);
+	const int flags = k >= 0 ? world.objects[k].status : 0;
+	const size_t g = 0x3E + 2 * (size_t)actor;
+	const bool psychic = actor <= 15 && g < a.globals.size() && (a.globals[g] & 15);
+	return std::max(1, std::min(30, a.strength[actor] - ((flags & 0x40) ? 3 : 0) - (psychic ? 3 : 0) + ((flags & 0x80) ? 3 : 0)));
+}
+
+// The inventory page of Martian Dreams (sub_3195D, sub_318E9, sub_315A4, sub_31137, sub_1FA0B) and of Savage Empire (sub_1EFF8, sub_1ECD1, sub_1E93F, sub_39437, the same with its own tiles: the
+// ring 0x189, the empty place 0x188, the second hand 0x187, the doll 0x190-0x19B, the buttons 0x183, 0x180, 0x181, 0x184, 0x16C-0x170, the panel 0x48 and no pillars): the panel (colour 0xDC) with its pillars, the name centred in row 0, the doll (four tiles
+// 0x113-0x116 at (200, 32) and the shape of MDINV.LZC over them), the eight places of what is readied around it (a ring, tile 0x110, behind the thing; an empty place is tile 0x111 alone; the
+// second hand holds 0x112 under a two-handed thing), the person's own picture (or the container that is open) at (272, 16), the pack of 16 places four across from (248, 32), "E:" and "I:" in
+// rows 9 and 10 with what is readied and everything carried against the strength, and the row of buttons at y 102 ending with the command box (tiles 0x11C-0x11F, the name of the member's
+// command over it). APPROX(122): the keyboard's cursor is a rectangle round the place; the psychic state of the page (word_4115A & 0x10) is not drawn
+static void drawBackpackPage(Framebuffer &screen, const World &world, int member, int selected, std::vector<int> &items, int &scroll, int holder, const std::function<int(int)> &shown) {
+	const int actor = actorOfMember(world, member);
+	const ObjList &a = world.actors;
+	const bool se = world.game == GameId::SavageEmpire;
+	const int PANEL = se ? 0x48 : 0xDC;
+	const int RING = se ? 0x189 : 0x110, EMPTY = se ? 0x188 : 0x111, TWO = se ? 0x187 : 0x112;
+	for (int y = se ? 6 : 2; y <= (se ? 118 : 119); ++y)
+		for (int x = se ? 183 : 184; x <= 311; ++x)
+			screen.pixels()[y * Framebuffer::WIDTH + x] = (uint8_t)PANEL;
+	if (!se) {
+		Ui::drawTile(screen, world, 0x124, 0xB8, 0);
+		Ui::drawTile(screen, world, 0x125, 0x128, 0);
+	}
+	const int h = world.font.height();
+	auto put = [&](int col, int row, const std::string &s, int colour = 0) { Ui::drawText(screen, world.font, 184 + col * 8, 8 + row * h, s, colour); };
+	const std::string name = (const char *)a.partyNames[std::max(0, std::min(member, (int)a.partySize - 1))];
+	put((17 - (int)name.size()) / 2, 0, name);
+
+	// the doll (sub_1FA0B)
+	const int ak = world.actorObject(actor);
+	int dollTiles = 0x113; // the four tiles behind the shape (Savage Empire: three sets, by who the person is: sub_39437)
+	if (se)
+		dollTiles = actor == 1 || actor == 4 || actor == 7 ? 0x194 : actor == 6 || actor == 0x25 || actor == 0x30 ? 0x198 : 0x190;
+	Ui::drawTile(screen, world, dollTiles, 0xC8, 0x20);
+	Ui::drawTile(screen, world, dollTiles + 1, 0xD8, 0x20);
+	Ui::drawTile(screen, world, dollTiles + 2, 0xC8, 0x30);
+	Ui::drawTile(screen, world, dollTiles + 3, 0xD8, 0x30);
+	auto drawShape = [&](const Shape &sh, int x, int y) {
+		for (int j = 0; j < sh.height; ++j)
+			for (int i = 0; i < sh.width; ++i) {
+				const int px = x - sh.hotX + i, py = y - sh.hotY + j;
+				const uint8_t v = sh.pixels[j * sh.width + i];
+				if (v != Shape::TRANSPARENT && px >= 184 && px < 312 && py >= 2 && py < 120)
+					screen.pixels()[py * Framebuffer::WIDTH + px] = v;
+			}
+	};
+	Shape doll;
+	if (!se && ak >= 0 && world.mdDoll(world.objects[ak].type, doll))
+		drawShape(doll, 0xC8 + 0xD, 0x20 + 2);
+
+	inventoryItems(world, member, items, holder);
+	Equipment::Slots slots = Equipment::of(world, actor);
+	int equipped = 0;
+	for (int o : slots.object)
+		equipped += o >= 0;
+	auto tileOf = [&](int idx) {
+		const int t = world.baseTile.firstTile[world.objects[idx].type] + world.objects[idx].frame;
+		return shown ? shown(t) : t; // an animated tile (the pocketwatch) shows the frame it has now
+	};
+	// sub_333A6 / sub_334A7: the ring, the thing over it and, for a thing with a quantity, its digits (3 x 5 pixels at rows 11-15, the units first) in colour 0
+	auto cell = [&](int idx, int x, int y) {
+		Ui::drawTile(screen, world, RING, x, y);
+		Ui::drawTile(screen, world, tileOf(idx), x, y);
+		const World::Obj &o = world.objects[idx];
+		if (Describe::quantityKind(world, o.type)) {
+			static const int COLUMNS[4][4] = {{7, 0, 0, 0}, {9, 4, 0, 0}, {11, 7, 3, 0}, {13, 9, 5, 1}};
+			int q = std::max(1, world.quantityOf(o));
+			const int digits = q < 10 ? 1 : q < 100 ? 2 : q < 1000 ? 3 : q < 10000 ? 4 : 0;
+			for (int k = 0; k < digits; ++k, q /= 10) {
+				unsigned bits = GLYPHS[q % 10];
+				for (int row = 0; row < 5; ++row)
+					for (int col = 0; col < 3; ++col, bits = (bits << 1) & 0xFFFF)
+						if (bits & 0x8000)
+							screen.pixels()[(y + 11 + row) * Framebuffer::WIDTH + x + COLUMNS[digits - 1][k] + col] = 0;
+			}
+		}
+	};
+	// sub_31137: the places of what is readied
+	static const int PLACE_X[8] = {0xD0, 0xB8, 0xB8, 0xB8, 0xE8, 0xE8, 0xE8, 0xD0};
+	static const int PLACE_Y[8] = {0x10, 0x18, 0x28, 0x38, 0x18, 0x28, 0x38, 0x40};
+	for (int k = 0; k < 8; ++k) {
+		if (k == 5 && slots.twoHanded)
+			Ui::drawTile(screen, world, TWO, PLACE_X[k], PLACE_Y[k]);
+		else if (slots.object[k] >= 0)
+			cell(slots.object[k], PLACE_X[k], PLACE_Y[k]);
+		else
+			Ui::drawTile(screen, world, EMPTY, PLACE_X[k], PLACE_Y[k]);
+	}
+	// sub_315A4: the person's picture (the frame of direction 4 of the people 0x157-0x166) or the container that is open, and the pack
+	int top;
+	if (holder >= 0) {
+		top = tileOf(holder);
+	} else {
+		int type = a.baseObjFrame[actor] & 0x3FF;
+		if (!type && ak >= 0)
+			type = world.objects[ak].type;
+		int frame = 0;
+		if (se) // sub_1A638 (direction 4): the people 0x136-0x146 frame 8, 0x120 17, 0x14F 9, 0x150 and 0x151 2
+			frame = type >= 0x136 && type <= 0x146 ? 8 : type == 0x120 ? 17 : type == 0x14F ? 9 : type == 0x150 || type == 0x151 ? 2 : 0;
+		else
+			frame = type >= 0x157 && type <= 0x166 ? 8 : 0;
+		top = world.baseTile.firstTile[type] + frame;
+		if (shown)
+			top = shown(top);
+	}
+	Ui::drawTile(screen, world, RING, 0x110, 0x10);
+	Ui::drawTile(screen, world, top, 0x110, 0x10);
+	std::vector<int> pack;
+	for (size_t i = equipped; i < items.size(); ++i)
+		if (world.objects[items[i]].location() != ObjRecord::READIED)
+			pack.push_back(items[i]);
+	const int packCount = (int)pack.size();
+	int row = selected >= equipped ? (selected - equipped) / 4 : -1;
+	if (row >= 0) {
+		if (row * 4 < scroll)
+			scroll = row * 4;
+		else if (row * 4 >= scroll + 16)
+			scroll = (row - 3) * 4;
+	}
+	if (scroll < 0 || scroll >= std::max(packCount, 1))
+		scroll = 0;
+	for (int n = 0; n < 16; ++n) {
+		const int x = 0xF8 + (n & 3) * 16, y = 0x20 + (n >> 2) * 16;
+		if (scroll + n < packCount) {
+			cell(pack[scroll + n], x, y);
+		} else {
+			Ui::drawTile(screen, world, RING, x, y);
+			Ui::drawTile(screen, world, EMPTY, x, y);
+		}
+	}
+	if (selected >= 0 && selected < (int)items.size()) {
+		int x, y;
+		if (selected < equipped) {
+			int k = 0;
+			for (; k < 8; ++k)
+				if (slots.object[k] == items[selected])
+					break;
+			x = PLACE_X[k < 8 ? k : 0];
+			y = PLACE_Y[k < 8 ? k : 0];
+		} else {
+			const int n = selected - equipped - scroll;
+			x = 0xF8 + (n & 3) * 16;
+			y = 0x20 + (n >> 2) * 16;
+		}
+		for (int i = 0; i < 16; ++i)
+			for (int j : {0, 15}) {
+				screen.pixels()[(y + j) * Framebuffer::WIDTH + x + i] = 0x0F;
+				screen.pixels()[(y + i) * Framebuffer::WIDTH + x + j] = 0x0F;
+			}
+	}
+	// rows 9 and 10: what is readied and everything carried against the strength (adjusted_strength, sub_31566 rounds as the stones of the party list)
+	char buf[40];
+	const int strength = se ? a.strength[actor] : mdAdjustedStrength(world, actor);
+	put(0, 9, "E:");
+	std::snprintf(buf, sizeof buf, "%d/%ds", weightInStones(Equipment::readiedWeight(world, actor)), strength);
+	put(2, 9, buf);
+	put(0, 10, "I:");
+	int total = world.carriedWeight(actor);
+	{ // the weights are added up before the cells are drawn, and drawing a cell turns a quantity of 0 into 1: a thing that has a quantity and none yet weighs nothing the first time
+		std::vector<int> inv;
+		world.inventory(actor, inv, false);
+		for (int i : inv)
+			if (world.objects[i].location() != ObjRecord::READIED && Describe::quantityKind(world, world.objects[i].type) && world.quantityOf(world.objects[i]) == 0)
+				total -= world.weightOfType(world.objects[i].type, 1);
+	}
+	if (holder >= 0) {
+		total = Equipment::readiedWeight(world, actor);
+		for (int i : items)
+			if (world.objects[i].location() == ObjRecord::IN_CONTAINER)
+				total += world.weightOf(i) + world.contentsWeight(i);
+	}
+	std::snprintf(buf, sizeof buf, "%d/%ds", weightInStones(total), strength * 2);
+	put(2, 10, buf);
+	// the buttons (sub_3195D 0x1B1-0x24A), then the command box (sub_30A7B)
+	const bool avatar = actor == 1 || (ak >= 0 && (world.objects[ak].status & 0x80));
+	if (member > 0)
+		Ui::drawTile(screen, world, se ? 0x183 : 0x11A, 0xB8, 0x66);
+	Ui::drawTile(screen, world, se ? 0x180 : 0x117, 0xC8, 0x66);
+	Ui::drawTile(screen, world, se ? 0x181 : 0x118, 0xD8, 0x66);
+	if (member < a.partySize - 1)
+		Ui::drawTile(screen, world, se ? 0x184 : 0x11B, 0xE8, 0x66);
+	Ui::drawTile(screen, world, se ? (avatar ? 0x16C : 0x16D) : (avatar ? 0x11C : 0x11D), 0xF8, 0x66);
+	Ui::drawTile(screen, world, se ? 0x16E : 0x11E, 0x108, 0x66);
+	Ui::drawTile(screen, world, se ? 0x16F : 0x11E, 0x118, 0x66);
+	Ui::drawTile(screen, world, se ? 0x170 : 0x11F, 0x128, 0x66);
+	for (int y = 0x68; y <= 0x6F; ++y)
+		for (int x = 0x108; x <= 0x12F; ++x)
+			screen.pixels()[y * Framebuffer::WIDTH + x] = (uint8_t)PANEL;
+	static const char *const COMMANDS[9] = {"", "", "CMND", "", "RANGE", "", "WILD", "FLEE", ""};
+	const int mode = a.unknown13f1[actor];
+	if (mode == 8)
+		put(10, 12, se ? "CLOSE" : "ATTK");
+	else if (mode >= 0 && mode < 8)
+		put(10, 12, COMMANDS[mode]);
+}
+
 // sub_21671 and sub_21833: the picture (NEWMAGIC.BMP, 144 x 82) at (168, 6) over a cleared 144 x 98 area, its page cleared again (176-303, 14-79), then in the text window's cells (8 x 8 from
 // (176, 8)): the marker (character 0x1A) in column 0, the spell's name in column 1 and the reagents on hand in column 14 of each row from 1; the arrows (tile 0x19B plus 1 or 2 where the
 // page can turn, a bare 0x19B where it cannot) at (192, 88) and (208, 88); and the circle's name in column 11 of row 10 above "level" in column 10 of row 11.
@@ -213,7 +416,11 @@ void drawSpellbookView(Framebuffer &screen, const World &world, const Magic::Boo
 // sub_1DF45 / sub_1DB44: the name at the top; the doll's eight places for what is readied (the frame tile 0x19B behind the thing, 0x19A for a free place, 0x185 for the hand a two-handed
 // weapon holds), the person in the corner, a pack of twelve places (four across, three down) that scrolls by rows of four with arrows when there is more, and the weights.
 // APPROX(28): the cursor and the description line under the weights are not the original's
-void drawInventoryView(Framebuffer &screen, const World &world, int member, int selected, std::vector<int> &items, int &scroll, int holder) {
+void drawInventoryView(Framebuffer &screen, const World &world, int member, int selected, std::vector<int> &items, int &scroll, int holder, const std::function<int(int)> &shown) {
+	if (world.game != GameId::Ultima6) {
+		drawBackpackPage(screen, world, member, selected, items, scroll, holder, shown);
+		return;
+	}
 	Ui::restorePaper(screen, world.paper, 176, 8, 136, 96);
 	const int FG = 0x48;
 	int actor = actorOfMember(world, member);
@@ -463,8 +670,7 @@ void drawStatsView(Framebuffer &screen, const World &world, int member, int minu
 		const size_t g = 0x3E + 2 * (size_t)actor;
 		const bool psychic = actor <= 15 && g < a.globals.size() && (a.globals[g] & 15);
 		// adjusted_strength, defence_value (the dexterity), sub_182D0 (the intelligence)
-		int str = a.strength[actor] - ((flags & 0x40) ? 3 : 0) - (psychic ? 3 : 0) + ((flags & 0x80) ? 3 : 0);
-		str = std::max(1, std::min(30, str));
+		const int str = mdAdjustedStrength(world, actor);
 		int dex = a.dexterity[actor];
 		if (flags & 0x40)
 			dex = std::max(1, dex - 3);

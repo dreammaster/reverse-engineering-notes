@@ -173,6 +173,8 @@ bool World::load(const std::string &dir, const NewCharacter *newGame, const std:
 			readFile(joinPath(dir, "MDBACK.LZC"), mdBack);
 		else if (game == GameId::SavageEmpire)
 			readFile(joinPath(dir, "BKGRND.LZC"), seBack);
+		if (game == GameId::MartianDreams)
+			readFile(joinPath(dir, "MDINV.LZC"), mdInv);
 	}
 
 	objects.clear();
@@ -378,6 +380,14 @@ bool World::sePortrait(int actor, int minuteOfDay, Shape &back, Shape &face) con
 	return true;
 }
 
+// sub_1FA0B: item 1 of MDINV.LZC for type 0x126, 2 for 0x127, the type less 0x156 for 0x156-0x166, else 0x11
+bool World::mdDoll(int type, Shape &doll) const {
+	const int n = type == 0x126 ? 1 : type == 0x127 ? 2 : type >= 0x156 && type <= 0x166 ? type - 0x156 : 0x11;
+	LibN lib;
+	Bytes item;
+	return lib.load(mdInv, true) && lib.present(n) && lib.get(n, item) && item.size() > 4 && doll.load(&item[4], item.size() - 4);
+}
+
 void World::setQuantity(Obj &o, int q) const {
 	o.quantity = q & 0xFF;
 	if (o.type == 0x58)
@@ -577,6 +587,12 @@ int World::weightOfType(int type, int quantity) const {
 	if (game == GameId::MartianDreams) {
 		// sub_30F0D / sub_2031E: the types of ds:0DB2 weigh a tenth
 		static const uint16_t TENTH[18] = {0x39, 0x3A, 0x3B, 0x3C, 0x3F, 0x40, 0x5B, 0x5D, 0x5C, 0x6B, 0x83, 0x49, 0x4A, 0x4B, 0x4D, 0x14B, 0x18, 0x84};
+		for (uint16_t t : TENTH)
+			if (t == type)
+				w /= 10;
+	} else if (game == GameId::SavageEmpire) {
+		// zero_weight_ok (1E6B2): the seventeen types of ds:08DF weigh a tenth
+		static const uint16_t TENTH[17] = {0x29, 0x36, 0x37, 0x38, 0x47, 0x40, 0x49, 0x4A, 0x7B, 0x81, 0x82, 0x86, 0xBF, 0x45, 0x78, 0x48, 0x30};
 		for (uint16_t t : TENTH)
 			if (t == type)
 				w /= 10;

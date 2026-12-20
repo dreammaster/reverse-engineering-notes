@@ -59,6 +59,13 @@ private:
 	void drawObject(const World::Obj &o, int cellX, int cellY);
 	void drawWord(int tileWord, int px, int py);
 	void drawClockHands(int px, int py);
+public:
+	/** The tile the driver shows in place of `tile` (the animated ones, `buildRemap`) at the frame the map was drawn last. */
+	int shownTile(int tile) const {
+		return tile >= 0 && tile < TileSet::COUNT ? _remap[tile] : tile;
+	}
+
+private:
 	void drawU6View(const ViewGrid &view, int left, int top, int z, int mask, bool infravision);
 
 	void buildRemap();

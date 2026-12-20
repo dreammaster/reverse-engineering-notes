@@ -105,6 +105,9 @@ public:
 	/** Savage Empire's (sub_39003, sub_391AD): the backdrop of BKGRND.LZC for the place where the person stands (and the time of day) and the face of FACES.LZC. */
 	bool sePortrait(int actor, int minuteOfDay, Shape &back, Shape &face) const;
 	Bytes seBack; // BKGRND.LZC
+	Bytes mdInv;  // MDINV.LZC: the dolls of the inventory page of Martian Dreams
+	/** sub_1FA0B (Martian Dreams): the doll behind the person's readied things, by the type of the person's object. */
+	bool mdDoll(int type, Shape &doll) const;
 	mutable int portraitW = 56, portraitH = 64; // the size of the portrait the last call of portrait() produced
 	Bytes talk; // TALK.LZC of Martian Dreams / Savage Empire
 	Bytes mdText; // MDTEXT.LZC of Martian Dreams: the books, notes and signs (item = quality - 1)
