@@ -18,6 +18,9 @@
 using namespace Shannara;
 
 namespace Shannara {
+uint32_t sub_1D970(Game &g, uint32_t eax, uint32_t argp);
+uint32_t object_get_prop_a_(Game &g, uint32_t eax, uint32_t argp);
+uint32_t sub_1D818(Game &g, uint32_t argp);
 void registerObjectHandlers(Game &g);
 uint32_t refresh_room_(Game &g, uint32_t ecx, uint32_t argp);
 }
@@ -189,7 +192,7 @@ int main() {
 			PictureSource srcm(pfm);
 			Interface uim(game, srcm);
 			uim.click(286, 93);
-			uim.drawScreen(s, (1u << 2) | (1u << 6), font);
+			uim.drawScreen(s, font);
 			FILE *fp = fopen(mf, "rb");
 			Common::Bytes o(640 * 480 + 768);
 			size_t n = fp ? fread(&o[0], 1, o.size(), fp) : 0;
@@ -201,13 +204,13 @@ int main() {
 						d += s.surface().get(x, y) != o[(size_t)y * 640 + x];
 			if (n == o.size()) {     // the rest of the screen except the parts not yet driven from the game state (inventory strip, held item), the animation boxes and the pointer
 				int rest = 0;
-				for (int y = 0; y < 366; y++)
+				for (int y = 0; y < 480; y++)
 					for (int x = 0; x < 640; x++) {
 						if ((x >= 256 && x < 352 && y < 192) || (x >= 160 && x < 256 && y >= 256 && y < 320) || (x >= 320 && x < 352 && y >= 224 && y < 256) || (x >= 290 && x < 330 && y >= 245 && y < 270) || (x >= 284 && x < 310 && y >= 90 && y < 125))
 							continue;
 						if (s.surface().get(x, y) != o[(size_t)y * 640 + x]) { rest++; if (getenv("SHANNARA_DIFF_LIST") && rest < 6) printf("screen diff (%d,%d) ours %d oracle %d\n", x, y, s.surface().get(x, y), o[(size_t)y * 640 + x]); }
 					}
-				printf("screen above the inventory: %d pixels different\n", rest);
+				printf("whole screen: %d pixels different\n", rest);
 				bad += rest;
 			}
 			printf("verb column: %d pixels different%s\n", d, n == o.size() ? "" : " (frame not read)");
@@ -280,6 +283,8 @@ int main() {
 		printf("hover label '%s': %d pixels different%s\n", label.c_str(), d, n == o.size() ? "" : " (frame not read)");
 		bad += d + (n != o.size());
 	}
+	{ uint32_t sp0 = game.sp; game.sp -= 256; uint32_t m = sub_1D818(game, game.sp + 128); game.sp = sp0; printf("exits mask %X\n", m); }
+	{ uint32_t sp0 = game.sp; game.sp -= 256; uint32_t l = sub_1D970(game, 3, game.sp + 128); game.sp = sp0; printf("inventory list at %X count %u:", l, game.rd32(0xCD910)); for (uint32_t i = 0; i < game.rd32(0xCD910); i++) { uint32_t o = game.rd32(l + 4 * i); printf(" [%X prop_a %X]", o, object_get_prop_a_(game, o & 0xFFFF, 0)); } printf("\n"); }
 	// hover: lines "x y object" recorded from the original's hover target (dword 0xA7E70) after moving the mouse there
 	int hoverBad = 0, hoverN = 0;
 	if (const char *hv = getenv("SHANNARA_HOVER")) {

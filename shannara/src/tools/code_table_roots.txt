@@ -654,6 +654,8 @@ setup_pic_regions?
 sub_105B0
 sub_14250
 sub_1D1CC
+sub_1D818
+sub_1D970
 sub_28340
 sub_2A0CC
 sub_2A11C

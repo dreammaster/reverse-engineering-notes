@@ -34,7 +34,11 @@ public:
 	/** The room's picture and its overlays in the picture window. */
 	void drawRoom(Screen &screen);
 	/** The whole screen: marble frame, panels with the compass arrows of `exits`, the room, and the verb column while a menu is open. */
-	bool drawScreen(Screen &screen, unsigned exits, const Legend::Font &verbFont);
+	bool drawScreen(Screen &screen, const Legend::Font &verbFont);
+	/** The exits of the current room as the compass shows them (bit n = direction n; sub_1D818). */
+	unsigned exits();
+	/** The icons of what `member` carries, newest first (sub_1D970); an icon is file << 8 | entry. */
+	std::vector<uint32_t> inventory(int member);
 	/** The verbs offered for an object (the popup menu, sub_105B0) as the words the menu shows (sub_101E8 trims the verb's name at its first blank-separated tail). */
 	std::vector<std::string> verbMenu(int obj);
 

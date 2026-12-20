@@ -122,12 +122,41 @@ std::string Interface::run(const ClickResult &r) {
 	return text;
 }
 
-bool Interface::drawScreen(Screen &screen, unsigned exits, const Legend::Font &verbFont) {
+uint32_t sub_1D818(Game &g, uint32_t argp);
+uint32_t sub_1D970(Game &g, uint32_t eax, uint32_t argp);
+
+unsigned Interface::exits() {
+	uint32_t sp = _game.sp;
+	_game.sp -= 256;
+	uint32_t m = sub_1D818(_game, _game.sp + 128);
+	_game.sp = sp;
+	return m;
+}
+
+std::vector<uint32_t> Interface::inventory(int member) {
+	uint32_t sp = _game.sp;
+	_game.sp -= 256;
+	uint32_t list = sub_1D970(_game, (uint32_t)member, _game.sp + 128);
+	_game.sp = sp;
+	std::vector<uint32_t> icons;
+	for (uint32_t i = 0; i < _game.rd32(0xCD910) && i < 96; i++)
+		icons.push_back(_game.rd32(list + 4 * i));
+	return icons;
+}
+
+bool Interface::drawScreen(Screen &screen, const Legend::Font &verbFont) {
 	Common::Bytes pic0;
 	if (!_pics.file("SHAN000.PIC", pic0) || !_art.load(pic0))
 		return false;
 	screen.drawMainFrame(_art.backdrop);
-	screen.drawInterface(_art, exits);
+	screen.drawInterface(_art, exits());
+	if (const Legend::PicImage *slot = _pics.get(0x0100)) {
+		std::vector<uint32_t> ids = inventory(3);
+		std::vector<const Legend::PicImage *> icons;
+		for (size_t i = 0; i < ids.size() && i < 10; i++)
+			icons.push_back(_pics.get(ids[i]));
+		screen.drawInventory(*slot, icons);
+	}
 	drawRoom(screen);
 	if (_menuObj) {
 		screen.showVerbs(verbFont, _menuWords);
