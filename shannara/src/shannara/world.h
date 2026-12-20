@@ -34,6 +34,9 @@ public:
 	bool hasAttr(int obj, int attr) const;
 	/** The verb a click on the object runs (object_get_default_verb?): a byte of the record at an offset that depends on the type; 0 for rooms and bad ids. */
 	int defaultVerb(int obj) const;
+	/** The score value still to be earned by the object (object_get_points? / object_set_points?): a dword of rooms, items and containers. */
+	int points(int obj) const;
+	void setPoints(int obj, int points);
 	void setDefaultVerb(int obj, int verb);
 	void setAttr(int obj, int attr);
 	void clearAttr(int obj, int attr);

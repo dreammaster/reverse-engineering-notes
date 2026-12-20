@@ -929,31 +929,6 @@ int verb_13_Read(Game &g) {
   return 1;
 }
 
-int verb_14_Remove(Game &g) {
-  std::string r3, r7, r8;
-  int v1, v2, v4, v5, v9;
-  v1 = g.carrier(g.dobj());
-  if (v1 == 0) goto L_2D04F;
-  v2 = g.inSlot(g.dobj(), 3, 1);
-  if (v2 == 0) goto L_2D00D;
-  r3 = g.po(2, g.dobj());
-  g.print(g.exe(Str::aYouRemoveS).c_str(), r3);
-  g.object_move_(g.dobj(), 3, 0);
-  v5 = g.world().defaultVerb(g.dobj());
-  if (v5 != 0xE) goto L_2D047;
-  g.world().setDefaultVerb(g.dobj(), 0x11);
-  goto L_2D047;
-L_2D00D:
-  r7 = g.po(2, g.dobj());
-  r8 = g.po(0x51, g.subject(), g.exe(Str::aAre).c_str());
-  g.print(g.msg(3, 0x41), r8, r7);
-L_2D047:
-  return 1;
-L_2D04F:
-  v9 = g.command(1, g.dobj(), g.iobj());
-  return v9;
-}
-
 int verb_52_Ring(Game &g) {
   std::string r1, r2;
   r1 = g.po(2, g.dobj());
@@ -1137,6 +1112,67 @@ L_2D75F:
   g.print(g.msg(3, 0x5C));
 L_2D76C:
   return 1;
+}
+
+// Take (0x2B614)
+static int verb_01_Take(Game &g) {
+	World &w = g.world();
+	int d = g.dobj();
+	int fit = g.canTake(d, 3, 0);
+	if (fit == 1) {
+		g.print(g.msg(2, 0x22), g.po(2, d));
+		return 1;
+	}
+	if (fit == 2) {
+		std::string r3 = g.po(0x22, d);
+		std::string r4 = g.po(0x11, g.subject());
+		g.print(g.exe(Str::aSCanTTakeS), r4, r3);
+		return 1;
+	}
+	if (w.hasAttr(d, 0xA)) {
+		int loc = w.location(d);
+		if (loc == 3) {
+			std::string r7 = g.po(0x22, d);
+			std::string r8 = g.po(0x51, g.subject(), g.exe(Str::aAre_0).c_str());
+			g.print(g.exe(Str::aSHoldingS), r8, r7);
+			return 1;
+		}
+		std::string r9 = g.po(2, d);
+		std::string r10 = g.po(0x51, g.subject(), g.exe(Str::aTake_0).c_str());
+		g.print(g.exe(Str::aSS_2), r10, r9);
+		if (loc && loc != g.currentRoom())
+			g.print(g.exe(Str::aFromS), g.po(2, loc));
+		g.print(".");
+		g.object_move_(d, g.subject(), 0);
+		g.addScore(w.points(d), 1, 0);
+		w.setPoints(d, 0);
+		w.setAttr(d, 5);
+		return 1;
+	}
+	if (w.type(d) == kCharacter)
+		g.print(g.msg(2, 0x24), g.po(0x12, d));
+	else
+		g.print(g.msg(2, 0x25), g.po(0x11, g.subject()), g.po(2, d));
+	return 1;
+}
+
+// Remove (0x2CF80)
+static int verb_14_Remove(Game &g) {
+	World &w = g.world();
+	int d = g.dobj();
+	if (!g.carrier(d))
+		return g.command(1, d, g.iobj());
+	if (g.inSlot(d, 3, 1)) {
+		g.print(g.exe(Str::aYouRemoveS), g.po(2, d));
+		g.object_move_(d, 3, 0);
+		if (w.defaultVerb(d) == 0xE)
+			w.setDefaultVerb(d, 0x11);
+	} else {
+		std::string r7 = g.po(2, d);
+		std::string r8 = g.po(0x51, g.subject(), g.exe(Str::aAre).c_str());
+		g.print(g.msg(3, 0x41), r8, r7);
+	}
+	return 1;
 }
 
 // ---- hand-written ------------------------------------------------------------------------------------------------------------------------
@@ -1329,6 +1365,7 @@ static int commonCheck(Game &g) {
 }
 
 void registerVerbs(Game &g) {
+	g.setVerbDefault(1, verb_01_Take);
 	g.setVerbDefault(16, verb_16);
 	g.setVerbDefault(5, verb_05_Close);
 	g.setVerbDefault(10, verb_10_Give);

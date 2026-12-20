@@ -158,4 +158,27 @@ void World::setDefaultVerb(int obj, int verb) {
 		_s.objects[obj - 1].raw[off] = (byte)verb;
 }
 
+static int pointsOffset(int type) {
+	switch (type) {
+	case kRoom: return 0x0C;
+	case kItem: return 0x15;
+	case kContainer: return 0x1C;
+	default: return -1;
+	}
+}
+
+int World::points(int obj) const {
+	int off = valid(obj) ? pointsOffset(type(obj)) : -1;
+	return off < 0 ? 0 : (int)_s.objects[obj - 1].u32(off);
+}
+
+void World::setPoints(int obj, int points) {
+	int off = valid(obj) ? pointsOffset(type(obj)) : -1;
+	if (off < 0)
+		return;
+	ObjectRecord &o = _s.objects[obj - 1];
+	o.setU16(off, (uint16)(points & 0xFFFF));
+	o.setU16(off + 2, (uint16)((uint32)points >> 16));
+}
+
 } // namespace Shannara
