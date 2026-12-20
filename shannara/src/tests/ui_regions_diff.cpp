@@ -6,6 +6,7 @@
 #include <fstream>
 #include <map>
 #include <memory>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -151,6 +152,19 @@ int main() {
 		for (size_t i = 0; i < v.size(); i++)
 			all += (i ? "," : "") + v[i];
 		printf("verbs: %s\n", all.c_str());
+	}
+	if (const char *cl = getenv("SHANNARA_CLICKS")) {      // "x,y x,y ...": prints what each click did
+		Common::GameFiles pf;
+		PictureSource src(pf);
+		Interface ui(game, src);
+		std::istringstream is(cl);
+		std::string t;
+		while (is >> t) {
+			int x = 0, y = 0;
+			sscanf(t.c_str(), "%d,%d", &x, &y);
+			Interface::ClickResult r = ui.click(x, y);
+			printf("click %d,%d: %s verb %d dobj %d\n", x, y, r.kind == Interface::ClickResult::kMenu ? "menu" : r.kind == Interface::ClickResult::kCommand ? "command" : "nothing", r.verb, r.dobj);
+		}
 	}
 	// hover: lines "x y object" recorded from the original's hover target (dword 0xA7E70) after moving the mouse there
 	int hoverBad = 0, hoverN = 0;

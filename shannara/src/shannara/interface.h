@@ -29,14 +29,28 @@ private:
 
 class Interface {
 public:
-	Interface(Game &game, PictureSource &pics) : _game(game), _pics(pics) {}
+	Interface(Game &game, PictureSource &pics) : _game(game), _menuObj(0), _pics(pics) {}
 	/** The room's picture and its overlays in the picture window. */
 	void drawRoom(Screen &screen);
 	/** The verbs offered for an object (the popup menu, sub_105B0) as the words the menu shows (sub_101E8 trims the verb's name at its first blank-separated tail). */
 	std::vector<std::string> verbMenu(int obj);
 
+	/** What a click did: nothing, opened an object's verb menu, or ran a command (verb, direct object). */
+	struct ClickResult {
+		enum Kind { kNothing, kMenu, kCommand } kind;
+		int verb, dobj;
+		ClickResult() : kind(kNothing), verb(0), dobj(0) {}
+	};
+	/** A left click at (x, y) of the screen. A click on an object of the picture opens its verb menu (right column, rows of 22 from y = 70); a click on a row runs the verb. */
+	ClickResult click(int x, int y);
+	bool menuOpen() const { return _menuObj != 0; }
+	const std::vector<std::string> &menuWords() const { return _menuWords; }
+
 private:
 	Game &_game;
+	int _menuObj;
+	std::vector<int> _menuVerbs;
+	std::vector<std::string> _menuWords;
 	PictureSource &_pics;
 };
 

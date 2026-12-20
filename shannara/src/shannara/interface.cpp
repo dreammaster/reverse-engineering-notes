@@ -8,16 +8,21 @@ namespace Shannara {
 uint32_t sub_105B0(Game &g, uint32_t eax, uint32_t edx, uint32_t argp);
 uint32_t sub_101E8(Game &g, uint32_t eax, uint32_t argp);
 
+uint32_t build_command_line_(Game &g, uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t argp);
+
 std::vector<std::string> Interface::verbMenu(int obj) {
 	std::vector<std::string> names;
+	_menuVerbs.clear();
 	const uint32_t list = 0x7E200000u;
 	for (int i = 0; i < 32; i++)
 		_game.wr32(list + 4 * i, 0);
 	uint32_t sp = _game.sp;
 	_game.sp -= 256;
 	sub_105B0(_game, (uint32_t)obj, list, _game.sp + 128);
-	for (int i = 0; i < 30 && _game.rd32(list + 4 * i); i++)
+	for (int i = 0; i < 30 && _game.rd32(list + 4 * i); i++) {
+		_menuVerbs.push_back((int)_game.rd32(list + 4 * i));
 		names.push_back(_game.str(sub_101E8(_game, _game.rd32(list + 4 * i), 0)));
+	}
 	_game.sp = sp;
 	return names;
 }
@@ -44,6 +49,34 @@ const Legend::PicImage *PictureSource::get(uint32_t id) {
 	}
 	const Legend::PicImage *r = im.get();
 	_cache[id] = std::move(im);
+	return r;
+}
+
+Interface::ClickResult Interface::click(int x, int y) {
+	ClickResult r;
+	if (_menuObj && x >= 545 && x <= 630 && y >= 70 && y < 70 + 22 * (int)_menuVerbs.size()) {
+		int verb = _menuVerbs[(size_t)(y - 70) / 22];
+		// the verb and object as the command line builder settles them (a menu verb 7 "Look" becomes the examine verb 3)
+		uint32_t sp = _game.sp;
+		_game.sp -= 512;
+		const uint32_t buf = 0x7E300000u;
+		_game.wr32(_game.sp + 128, buf);
+		build_command_line_(_game, 0, (uint32_t)verb, (uint32_t)_menuObj, 0, _game.sp + 128);
+		_game.sp = sp;
+		r.kind = ClickResult::kCommand;
+		r.verb = (int)_game.rd16(0xCD918);
+		r.dobj = (int)_game.rd16(0xCD924);
+		_menuObj = 0;
+		return r;
+	}
+	_menuObj = 0;
+	int obj = _game.picRegions().objectAt(x, y);
+	if (obj) {
+		_menuWords = verbMenu(obj);
+		_menuObj = obj;
+		r.kind = ClickResult::kMenu;
+		r.dobj = obj;
+	}
 	return r;
 }
 
