@@ -2634,32 +2634,63 @@ int Game::sePickUp(int idx, int actor) {
 void Game::seGetAt(int tx, int ty) {
 	static const uint16_t NO_WEIGHT_OK[17] = {0x29, 0x36, 0x37, 0x38, 0x47, 0x40, 0x49, 0x4A, 0x7B, 0x81, 0x82, 0x86, 0xBF, 0x45, 0x78, 0x48, 0x30};
 	const std::string nl(1, (char)10);
-	std::vector<int> here;
-	_world.objectsAt(tx, ty, z, here);
-	int pick = -1, person = -1;
-	for (size_t i = here.size(); i-- > 0 && pick < 0;) {
-		const World::Obj &o = _world.objects[here[i]];
-		if (o.invisible())
-			continue;
-		if (o.actor >= 0) {
-			if (person < 0)
-				person = here[i];
-			continue;
+	// target_at_square (SE 28E5x) and main_part_of_object (2EC1x): the things "on" a square are, in the chain's order, those standing on it and those whose wide (flag 0x80) or tall (0x40)
+	// tile spills over it from the square to the east, south and south-east (object_next_at); the first one the party can see is taken, an awake person before any thing; a person
+	// is then replaced by the first other thing on his own square (the skin a sleeper lies on), and a person alone there is "nothing!"
+	auto chain = [&](int x, int y, std::vector<int> &out) {
+		const TileFlags &fl = _world.flags;
+		static const int NEAR_X[4] = {0, 1, 0, 1}, NEAR_Y[4] = {0, 0, 1, 1}, NEED[4] = {0, 0x80, 0x40, 0xC0};
+		for (int q = 0; q < 4; ++q) {
+			std::vector<int> at;
+			_world.objectsAt(x + NEAR_X[q], y + NEAR_Y[q], z, at);
+			for (size_t i = at.size(); i-- > 0;) {
+				const World::Obj &o = _world.objects[at[i]];
+				int tile = (_world.baseTile.firstTile[o.type] + o.frame) & (TileFlags::TILES - 1);
+				if ((fl.flags2[tile] & NEED[q]) == NEED[q])
+					out.push_back(at[i]);
+			}
 		}
-		pick = here[i];
+	};
+	std::vector<int> here;
+	chain(tx, ty, here);
+	int pick = -1;
+	{
+		int firstSeen = -1, firstUnseen = -1, awake = -1;
+		for (size_t i = 0; i < here.size(); ++i) {
+			const World::Obj &o = _world.objects[here[i]];
+			if (o.invisible()) {
+				if (firstUnseen < 0)
+					firstUnseen = here[i];
+				continue;
+			}
+			if (firstSeen < 0)
+				firstSeen = here[i];
+			if (o.actor >= 0 && !(_world.actors.status[o.actor] & 0x10) && awake < 0)
+				awake = here[i];
+		}
+		int found = awake >= 0 ? awake : firstSeen >= 0 ? firstSeen : firstUnseen;
+		if (found >= 0 && _world.objects[found].actor >= 0) {
+			const int who = found;
+			std::vector<int> own;
+			chain(_world.objects[who].x, _world.objects[who].y, own);
+			found = -1;
+			for (int k : own)
+				if (k != who && _world.objects[k].actor < 0) {
+					found = k;
+					break;
+				}
+		}
+		pick = found;
 	}
-	if (pick < 0 && person < 0) {
+	if (pick >= 0 && (_world.objects[pick].deleted || (_world.objects[pick].status & 0x18)))
+		pick = -1;
+	if (pick < 0) {
 		message("nothing!" + nl);
 		prompt();
 		return;
 	}
 	int member = _world.actors.partyRoster[_member];
 	int mk = _world.actorObject(member);
-	if (pick < 0) { // a person: "Not possible."
-		message(Describe::object(_world, _world.objects[person]) + nl + "Not possible." + nl);
-		prompt();
-		return;
-	}
 	const World::Obj o = _world.objects[pick];
 	message(Describe::object(_world, o) + nl);
 	if (mk < 0 || std::abs(tx - (int)_world.objects[mk].x) > 1 || std::abs(ty - (int)_world.objects[mk].y) > 1) {
