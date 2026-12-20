@@ -120,34 +120,39 @@ void Screen::drawInventory(const Legend::PicImage &emptySlot, const std::vector<
 	}
 }
 
-void Screen::drawJournalBook(const JournalArt &art, const Common::Bytes *opening) {
+void Screen::drawJournalBook(const JournalArt &art) {
 	_s.setPalette(art.book.palette);
 	_s.palette[254 * 3 + 0] = 48;
 	_s.palette[254 * 3 + 1] = 9;
 	_s.palette[254 * 3 + 2] = 0;
 	_s.blit(0, 0, &art.book.pixels[0], art.book.width, art.book.height, -1);
-	Legend::FlicPlayer flic;
-	if (opening && flic.load(*opening) && flic.width() == 640 && flic.height() == 480) {
-		while (flic.nextFrame())
-			for (int i = 0; i < 640 * 480; i++) {
-				byte v = flic.pixels()[i];
-				if (v != 162)
-					_s.pixels()[i] = v == 163 ? art.book.pixels[(size_t)i] : v;
-			}
-	}
 	for (int i = 0; i < 5; i++)
 		drawPicture(art.tabs[i], art.tabs[i].x, art.tabs[i].y);
 }
 
+void Screen::playJournalTurn(const Common::Bytes *animation) {
+	Legend::FlicPlayer flic;
+	if (animation && flic.load(*animation) && flic.width() == 640 && flic.height() == 480) {
+		const std::vector<byte> page(_s.pixels(), _s.pixels() + 640 * 480);
+		while (flic.nextFrame())
+			for (int i = 0; i < 640 * 480; i++) {
+				byte v = flic.pixels()[i];
+				if (v != 162)
+					_s.pixels()[i] = v == 163 ? page[(size_t)i] : v;
+			}
+	}
+}
+
 void Screen::showJournal(const JournalArt &art, const Legend::Font &font, const std::string &title, const std::string &heading, const std::string &pageNumber, const Common::Bytes *opening) {
-	drawJournalBook(art, opening);
+	drawJournalBook(art);
 	font.drawText(_s, 177, 43, title, 0);
 	font.drawText(_s, 177, 86, heading, 254);
 	font.drawText(_s, 314, 413, pageNumber, 254);
+	playJournalTurn(opening);
 }
 
 void Screen::showJournalEntries(const JournalArt &art, const Legend::Font &font, const std::string &heading, const std::vector<std::string> &paragraphs, const std::string &pageNumber, const Common::Bytes *opening, int firstLineY) {
-	drawJournalBook(art, opening);
+	drawJournalBook(art);
 	int y = 43;
 	if (!heading.empty()) {
 		font.drawText(_s, 184, 43, heading, 254);
@@ -179,6 +184,7 @@ void Screen::showJournalEntries(const JournalArt &art, const Legend::Font &font,
 		y += 4;
 	}
 	font.drawText(_s, 314, 413, pageNumber, 0);
+	playJournalTurn(opening);
 }
 
 void Screen::drawJournalFind(const Legend::PicImage &box) {

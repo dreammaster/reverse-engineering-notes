@@ -83,3 +83,7 @@ Open question for milestone 4: reuse `xanth/reversing/scripts/decomp*.py` (writt
   (page numbers continue the journal's); "Notes" (region 6, only while in index mode) goes back to entry 1. Clicking Index on a notes page changes only the pointer (tab pictures redraw identically). The "Find" tab (region 3) is a
   real search box (SHAN007 entry 27 at 467,78; sub_75334; matches the strings of visible entries case-insensitively with strstr, "Not found" otherwise). What remains different between visits is the left strip: every page change replays a page
   turn through sub_74804 -> sub_74D70 (forward) / sub_74E00 (backward) with an animation, and the strip keeps the residue (up to 35,000 pixels differ in x < 312); those animations are not reproduced yet.
+* Journal page turns (2026-12-20): every page change plays a flic over the finished page (sub_74914 draws page, tabs and text first): forward = 1910.FLC (the same as the opening), backward = 1920.FLC (the animation table's
+  second entry; names at the table the exe keeps next to "1900.flc"). Rule, as before: 162 leaves the screen, 163 puts back what the page showed before the animation (the page with its text; flic frame 5 of 1920 paints a few
+  literal pixels, e.g. column 255, which is why the text must be drawn before the animation). Do not apply the extra ring frame. Screen::playJournalTurn; whole-screen checks: backward turn (SHANNARA_ORACLE_BACK_FRAME, '+','+','-'),
+  both forward pages, notes, Find, title: all 0 pixels different.

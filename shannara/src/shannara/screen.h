@@ -79,7 +79,9 @@ public:
 	void drawJournalFind(const Legend::PicImage &box);
 	void showJournal(const JournalArt &art, const Legend::Font &font, const std::string &title, const std::string &heading, const std::string &pageNumber, const Common::Bytes *opening = NULL);
 	/** A picture at (x, y): a plain copy (index 254 transparent when `transparentFlag`), or XORed onto what is there (flag 0x40 pictures). */
-	void drawJournalBook(const JournalArt &art, const Common::Bytes *opening);
+	void drawJournalBook(const JournalArt &art);
+	/** Plays a page-turn animation (FLC) over what is on the screen: colour 162 leaves the screen, 163 puts back what the page showed before the animation (the page with its text). It runs after the page and its text are drawn. */
+	void playJournalTurn(const Common::Bytes *animation);
 	void drawPicture(const Legend::PicImage &pic, int x, int y);
 	/** The room's picture in the picture window; its palette becomes the screen's. */
 	void showRoomPicture(const Legend::PicImage &room);

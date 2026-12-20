@@ -250,6 +250,32 @@ int main() {
 			jPal += js.surface().palette[i] != jo[640 * 480 + i];
 		printf("journal page%s: %d pixels different, %d palette bytes different\n", haveFlic ? " (whole screen)" : " (x >= 160)", jBad, jPal);
 		extraBad += jBad + jPal;
+		// Going back a page plays the backward turn (1920.FLC) over the page: SHANNARA_ORACLE_BACK_FRAME is page 2 reached by '+', '+', '-'.
+		if (const char *fn = getenv("SHANNARA_ORACLE_BACK_FRAME")) {
+			FILE *bf = fopen(fn, "rb");
+			std::vector<byte> bo(640 * 480 + 768);
+			Common::Bytes back;
+			if (bf && fread(&bo[0], 1, bo.size(), bf) == bo.size() && haveFlic && ff.load("1920.FLC", back)) {
+				std::vector<std::string> paras;
+				for (int i = 1; i <= 3; i++) {
+					std::string s = mf.string(19, i);
+					while (!s.empty() && (s[s.size() - 1] == 0 || s[s.size() - 1] == 11))
+						s.erase(s.size() - 1);
+					paras.push_back(s);
+				}
+				js.showJournalEntries(art, font, heading2, paras, "2", &back);
+				int bBad = 0;
+				for (int y = 10; y < 480; y++)
+					for (int x = 0; x < 640; x++)
+						if (!(x >= 55 && x < 85 && y >= 400 && y < 435) && js.surface().get(x, y) != bo[(size_t)y * 640 + x])
+							bBad++;
+				if (getenv("SHANNARA_DIFF_LIST")) for (int y = 0; y < 480; y++) for (int x = 0; x < 640; x++) if (!(x >= 55 && x < 85 && y >= 400 && y < 435) && js.surface().get(x, y) != bo[(size_t)y * 640 + x] && bBad < 5000) { bBad += 0; printf("b (%d,%d) %d %d\n", x, y, js.surface().get(x, y), bo[(size_t)y * 640 + x]); }
+				printf("journal backward turn: %d pixels different\n", bBad);
+				extraBad += bBad;
+			}
+			if (bf)
+				fclose(bf);
+		}
 		// The player notes page (a note "Hi" typed in the original): SHANNARA_ORACLE_NOTES_FRAME, heading text (an engine string of the exe) in SHANNARA_NOTES_HEADING, page number 4.
 		if (const char *fn = getenv("SHANNARA_ORACLE_NOTES_FRAME")) {
 			FILE *nf = fopen(fn, "rb");
