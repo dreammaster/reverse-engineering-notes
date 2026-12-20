@@ -3875,8 +3875,14 @@ a script draws itself (`Draw`). The movie ends when the clock passes its last pi
 when none was pushed): a run that plays movies takes those two out first (renderscene does).
 The sound of a movie is its Vorbis track of the language the game asks for (libvorbis 1.3.5, third_party/vorbis), decoded half a second ahead of the clock
 and mixed by the mixer below. The audio tracks of the files use Matroska lacing (several packets in a block: Xiph lacing; the reader knows all three kinds).
+The codecs are behind `TVideoDecoder` and `TAudioDecoder` (`TMovieCodecs.{h,cpp}`; `CreateVideoDecoder(codecId)`, `CreateAudioDecoder(codecId)`): VP8 (libvpx) and Vorbis as before, and for
+The Whispered World Special Edition Theora (`V_THEORA`, libtheora 1.1.1; the three headers in the codec private data with Xiph lacing), H.264 (`V_MPEG4/ISO/AVC`, OpenH264 2.4.1: the codec private data
+is an avcC record, the blocks hold NAL units with a length that are given to the decoder with start codes) and AAC (`A_AAC`, FAAD2 2.10.1: the codec private data is the AudioSpecificConfig, the
+output is made 48000 Hz stereo float). The blocks of H.264 (with B-frames) are in decoding order, so the player keeps the sorted times of the blocks, decodes while the next time is due and
+shows the newest due picture from a queue in the order of display, with the time that the decoder gives each picture (OpenH264 reorders them itself); at the end of the stream the decoder
+needs an empty call (`DecodeFrame2(nullptr, 0)`) for the last access unit and `FlushFrame` for the rest. YUV 4:2:0, 4:2:2 and 4:4:4 are turned to RGB with BT.601 limited range.
 Not done: the styles and the positions of the ASS lines; the lacing of blocks and the cues of the files (a seek goes by the index of the blocks).
-Checked with `movieplayertest` (`MOVIETEST_ALL=1` opens all 42, from the game directory) and `renderscene` (`RENDER_RUN=4624` plays a cutscene
+Checked with `movieplayertest` (`MOVIETEST_ALL=1` opens all 42, from the game directory; in the SE's folder the Theora and H.264 movies are played too) and `renderscene` (`RENDER_RUN=4624` plays a cutscene
 with the subtitles on: `RENDER_LUA="getObject('Conditions[sys_show_subtitles]'):setValue(VConditionValue, true) setVideoLanguage()"`).
 
 ## The mixer and the sound streams (soundengine/audioMixer.cpp, TSoundStreams.cpp)

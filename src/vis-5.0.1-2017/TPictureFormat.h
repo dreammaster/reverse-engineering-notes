@@ -69,19 +69,35 @@ public:
 	}
 };
 
-class TPicturePNG : public TPictureFormatStub {
+/** PNG. The original reads it with libpng; no libpng is linked in this reconstruction, so TPicturePNG.cpp parses the file itself
+ *  (all colour types and bit depths to RGBA with 8 bits to a channel; interlaced pictures are not read). */
+class TPicturePNG : public TPictureFormat {
 public:
-	TPicturePNG() {
-		_format = 3;
-	}
+	TPicturePNG();
+	~TPicturePNG() override;
 
 	/** The PNG colour type of the header that was read (6: RGBA). */
 	int GetColorType() const {
 		return _colorType;
 	}
 
+	bool ReadHeader(TFile &file, int *outWidth, int *outHeight) override;
+	bool ReadHeader(char *data, unsigned long size, int *outWidth, int *outHeight) override;
+	bool ReadData(TFile &file, TPictureMEM &picture) override;
+	bool ReadData(TPictureMEM &picture) override;
+	bool Write(const wxFileName &file, TPictureMEM &picture, int width, int height, int bytesPerPixel, bool flag) override;
+
 private:
+	bool parse(const unsigned char *data, unsigned long size, int *outWidth, int *outHeight);
+	bool decode(TPictureMEM &picture);
+
+	unsigned char *_data = nullptr;     // the file, kept between the header and the pixels
+	unsigned long _size = 0;
+	int _width = 0;
+	int _height = 0;
+	int _bitDepth = 0;
 	int _colorType = 0;
+	int _interlace = 0;
 };
 
 /** WebP, read and written with libwebp (third_party/libwebp, TPictureWebP.cpp). Layout of the original: the format code

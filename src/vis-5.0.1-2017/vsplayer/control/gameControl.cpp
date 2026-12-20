@@ -1849,6 +1849,7 @@ bool TGameControl::PreLoad(wxString &filePath, wxString &warning, bool isEditor)
 	if (!loadOk)
 		return false;
 
+	g_projectVersion = unusedFlag;
 	currentRef = _visionaire->GetGame();
 	if (currentRef.IsEmpty()) {
 		if (isEditor)
@@ -2856,7 +2857,13 @@ bool TGameControl::Load() {
 	// unimplemented rather than guessed.
 
 	_ownedSceneControl.SetNextStartScrollPos(*game2.GetPoint(kGameScrollPosition));
-	_ownedSceneControl.ShowScene(sceneRef, true, true);
+	// WORKAROUND (EngineBuild::k2009): the scene of a loaded game is shown without the fade. With the fade the actions go on inside
+	// it (the fade loop updates the game), and the scene action that The Whispered World of 2009 has on its first scene (it starts
+	// GoToStart, which changes the scene after the "New Game" of the title screen has loaded the autosave) has its "Change scene"
+	// refused as the scene is currently faded: the game stayed in 1000_black. The 2009 executable has the same refusal (the flag of
+	// the scene control, the same place), and its game starts, so it cannot have run the action in a fade here; that the load of the
+	// 2009 engine is without the fade is the explanation that fits, not something read from its Load().
+	_ownedSceneControl.ShowScene(sceneRef, g_engineBuild != EngineBuild::k2009, true);
 
 	if (game2.GetBool(kGameScrollTo)) {
 		GetMainControl()->SetIsScrollable(false);

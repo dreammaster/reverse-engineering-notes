@@ -1165,11 +1165,17 @@ void fix97(TVisionaireGame &game) {
 	});
 }
 
-void fix99(TVisionaireGame &game) {
+void fix99(TVisionaireGame &game, int version) {
 	TVisObjRef gameRef = game.GetGame();
 
-	gameRef.SetValue(kGamePreallocatedTextures, gameRef.GetInt(kGamePreallocatedTextures3Bpt) + gameRef.GetInt(kGamePreallocatedTextures4Bpt),
-	                 Event::kNoEvent);
+	// (the two fields exist in the files of the versions 0x97 to 0x9A only: an older file, as the project of the 2009 build of The Whispered World,
+	// has neither, and reading them would only make the log say so)
+	int textures = 0;
+
+	if (version >= 0x97)
+		textures = gameRef.GetInt(kGamePreallocatedTextures3Bpt) + gameRef.GetInt(kGamePreallocatedTextures4Bpt);
+
+	gameRef.SetValue(kGamePreallocatedTextures, textures, Event::kNoEvent);
 }
 
 void fix9e(TVisionaireGame &game) {
@@ -1248,14 +1254,17 @@ void fixa6(TVisionaireGame &game) {
 		for (TVisionaireObject *object : languages) {
 			TVisObjRef language(object);
 
-			if (language.GetStrHolder(kTextLanguageText).size() == 0 && language.GetStrHolder(kTextLanguageSound).size() == 0)
+			// (the sound is a path field, not a string: the data of a project of this age was the first to ask for it)
+			TCharHolder sound(language.GetPath(kTextLanguageSound));
+
+			if (language.GetStrHolder(kTextLanguageText).size() == 0 && sound.size() == 0)
 				continue;
 
 			TTextLanguage entry;
 
 			entry.languageId = PackVisId(language.GetLink(kTextLanguageLanguage).GetId());
 			entry.text = language.GetStrHolder(kTextLanguageText);
-			entry.audioFile = language.GetStrHolder(kTextLanguageSound);
+			entry.audioFile = sound;
 			entries->push_back(entry);
 		}
 	});
@@ -1483,7 +1492,7 @@ void applyVersionFixes(TVisionaireGame &game, int version) {
 	if (version <= 0x97)
 		fix97(game);
 	if (version <= 0x99)
-		fix99(game);
+		fix99(game, version);
 	if (version <= 0x9E)
 		fix9e(game);
 	if (version <= 0x9F)

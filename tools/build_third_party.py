@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the third-party libraries of third_party/ (the versions of the original, see THIRD_PARTY.md) as static libraries:
 build/third_party/<bits>/lib<name>.a with the headers they need staying where they are in third_party/.
-Usage: tools/build_third_party.py [-32] [name ...]     (names: ogg opus opusfile webp freetype harfbuzz vpx vorbis; default all; sdl2 is built only when asked for: it needs cmake and ninja)"""
+Usage: tools/build_third_party.py [-32] [name ...]     (names: ogg opus opusfile webp freetype harfbuzz vpx vorbis theoradec faad openh264; default all; sdl2 is built only when asked for: it needs cmake and ninja)"""
 import os
 import re
 import subprocess
@@ -108,6 +108,33 @@ def libs():
         "analysis.c", "bitrate.c", "block.c", "codebook.c", "envelope.c", "floor0.c", "floor1.c", "info.c", "lookup.c", "lpc.c",
         "lsp.c", "mapping0.c", "mdct.c", "psy.c", "registry.c", "res0.c", "sharedbook.c", "smallft.c", "synthesis.c", "vorbisfile.c", "window.c")]
 
+    # the Theora decoder (libtheora 1.1.1 without the encoder and the assembler of the CPUs)
+    theora = os.path.join(TP, "libtheora")
+    theora_files = [os.path.join(theora, "lib", f) for f in (
+        "apiwrapper.c", "bitpack.c", "decapiwrapper.c", "decinfo.c", "decode.c", "dequant.c", "fragment.c", "huffdec.c", "idct.c",
+        "info.c", "internal.c", "quant.c", "state.c")]
+
+    # the AAC decoder (FAAD2 2.10.1; the DRM variant is not built)
+    faad = os.path.join(TP, "faad2", "libfaad")
+    faad_files = [os.path.join(faad, f) for f in (
+        "bits.c", "cfft.c", "decoder.c", "drc.c", "error.c", "filtbank.c", "ic_predict.c", "is.c", "lt_predict.c", "mdct.c", "mp4.c",
+        "ms.c", "output.c", "pns.c", "ps_dec.c", "ps_syntax.c", "pulse.c", "specrec.c", "syntax.c", "tns.c", "hcr.c", "huffman.c",
+        "rvlc.c", "ssr.c", "ssr_fb.c", "ssr_ipqf.c", "common.c", "sbr_dct.c", "sbr_e_nf.c", "sbr_fbt.c", "sbr_hfadj.c", "sbr_hfgen.c",
+        "sbr_huff.c", "sbr_qmf.c", "sbr_syntax.c", "sbr_tf_grid.c", "sbr_dec.c")]
+
+    # the H.264 decoder (OpenH264 2.4.1: the decoder and the common code in C++, without the assembler of the CPUs)
+    h264 = os.path.join(TP, "openh264", "codec")
+    h264_files = [os.path.join(h264, "common", "src", f) for f in (
+        "common_tables.cpp", "copy_mb.cpp", "cpu.cpp", "crt_util_safe_x.cpp", "deblocking_common.cpp", "expand_pic.cpp",
+        "intra_pred_common.cpp", "mc.cpp", "memory_align.cpp", "sad_common.cpp", "utils.cpp", "welsCodecTrace.cpp",
+        "WelsTaskThread.cpp", "WelsThread.cpp", "WelsThreadLib.cpp", "WelsThreadPool.cpp")]
+    h264_files += [os.path.join(h264, "decoder", "core", "src", f) for f in (
+        "au_parser.cpp", "bit_stream.cpp", "cabac_decoder.cpp", "deblocking.cpp", "decode_mb_aux.cpp", "decode_slice.cpp",
+        "decoder.cpp", "decoder_core.cpp", "decoder_data_tables.cpp", "error_concealment.cpp", "fmo.cpp", "get_intra_predictor.cpp",
+        "manage_dec_ref.cpp", "memmgr_nal_unit.cpp", "mv_pred.cpp", "parse_mb_syn_cabac.cpp", "parse_mb_syn_cavlc.cpp",
+        "pic_queue.cpp", "rec_mb.cpp", "wels_decoder_thread.cpp")]
+    h264_files.append(os.path.join(h264, "decoder", "plus", "src", "welsDecoderExt.cpp"))
+
     opus_inc = [os.path.join(opus, d) for d in ("include", "celt", "silk", "silk/float", "src")]
     return {
         "ogg": (ogg_files, [os.path.join(ogg, "include"), gen], []),
@@ -121,6 +148,10 @@ def libs():
         "vpx": (vpx_files, [vpx, os.path.join(vpx, "generated"), os.path.join(vpx, "vp8"), os.path.join(vpx, "vpx_dsp")], []),
         "vorbis": (vorbis_files, [os.path.join(vorbis, "include"), os.path.join(vorbis, "lib"), os.path.join(ogg, "include"), gen], []),
         "webp": (webp_files, [os.path.join(webp, "src"), webp], []),
+        "theoradec": (theora_files, [os.path.join(theora, "include"), os.path.join(theora, "lib"), os.path.join(ogg, "include"), gen], []),
+        "faad": (faad_files, [faad, os.path.join(TP, "faad2", "include")], ["-DPACKAGE_VERSION=\"2.10.1\"", "-DHAVE_STDINT_H", "-DSTDC_HEADERS=1", "-DHAVE_STRCHR=1", "-DHAVE_MEMCPY=1", "-DHAVE_LRINTF"]),
+        "openh264": (h264_files, [os.path.join(h264, "api"), os.path.join(h264, "api", "wels"), os.path.join(h264, "common", "inc"), os.path.join(h264, "decoder", "core", "inc"),
+                                  os.path.join(h264, "decoder", "plus", "inc")], ["-D__STDC_CONSTANT_MACROS"]),
     }
 
 
@@ -138,8 +169,9 @@ def compile_one(item):
     os.makedirs(os.path.dirname(obj), exist_ok=True)
     if os.path.exists(obj) and os.path.getmtime(obj) >= os.path.getmtime(src):
         return None
-    cmd = [CXX if src.endswith(".cc") else CC, "-O2", "-w", "-c", src, "-o", obj] + defs + flags_for(src)
-    if src.endswith(".cc"):
+    cxx = src.endswith(".cc") or src.endswith(".cpp")
+    cmd = [CXX if cxx else CC, "-O2", "-w", "-c", src, "-o", obj] + defs + flags_for(src)
+    if cxx:
         cmd += ["-std=c++11", "-fno-exceptions", "-fno-rtti", "-fno-threadsafe-statics"]
     for i in incs:
         cmd += ["-I", i]
@@ -180,7 +212,7 @@ def main():
     failed = False
     for name in names:
         files, incs, defs = all_libs[name]
-        jobs = [(f, os.path.join(OUT, name, os.path.basename(os.path.dirname(f)) + "_" + os.path.basename(f)[:-2] + ".o"), incs, defs) for f in files]
+        jobs = [(f, os.path.join(OUT, name, os.path.basename(os.path.dirname(f)) + "_" + os.path.splitext(os.path.basename(f))[0] + ".o"), incs, defs) for f in files]
         with ThreadPoolExecutor(12) as ex:
             for err in ex.map(compile_one, jobs):
                 if err:

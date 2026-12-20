@@ -14,8 +14,8 @@ What the 5.0.1 tree does for the older engine (all games above):
 - It takes the 2019 build's behaviour (`g_engineBuild`, see its `VERSIONS.md`): the text path is the 2019 one although 4.2.5 has no HarfBuzz; no screen has looked wrong.
 - `graphics.setDrawFunc` (4.2.5 only, used by the scripts' advertisement banner) is registered for every game: `luaGraphics.cpp`, `drawLua` in `AppGlobals`, run by `TMasterControl::Draw`.
 - The data's three-pass differences to the newer builds (32 fields and 3 record classes that Deponia 2's data does not have) need nothing: a missing field keeps its default (`VERSIONS-deponia2.md`).
-- Not done: the movies that are not VP8 + Vorbis (The Whispered World SE has Theora and H.264/AAC ones), and the Lua `controller`/hook API that the older engine lacks (not an issue: its scripts do not call it).
-
+- The movies that are not VP8 + Vorbis (The Whispered World SE has Theora and H.264/AAC ones) play in the 5.0.1 player since 3 Dec 2026 (`TMovieCodecs`).
+- Not done: the Lua `controller`/hook API that the older engine lacks (not an issue: its scripts do not call it).
 
 ## Edna & Harvey: Harvey's New Eyes runs in the 5.0.1 player (4 Dec 2026)
 

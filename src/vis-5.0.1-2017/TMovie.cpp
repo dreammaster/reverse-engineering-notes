@@ -64,7 +64,11 @@ bool TMovie::PlayCutScene(const wxFileName &file, const TMovieSettings &settings
 
 	bool decrypted = false;
 
-	if (encrypted) {
+	// (WORKAROUND: the movies of the 2009 build are scrambled with another key than this build's (the player unscrambles them in memory), and
+	// DecryptComposedFile() writes the file: with the wrong key it would damage the game's data, and Finish() would damage it again.)
+	const bool scrambledInFile = (g_engineBuild != EngineBuild::k2009);
+
+	if (encrypted && scrambledInFile) {
 		// the header of a movie in a container is scrambled: unscramble it for the time of the movie
 		wxFileName unscrambled;
 
@@ -86,7 +90,7 @@ bool TMovie::PlayCutScene(const wxFileName &file, const TMovieSettings &settings
 
 	bool opened = _player->Open(_path, movieSettings);
 
-	if (!opened) {
+	if (!opened && scrambledInFile) {
 		// maybe the header of the movie is scrambled after all: unscrambled (for good) and tried again
 		wxFileName unscrambled;
 

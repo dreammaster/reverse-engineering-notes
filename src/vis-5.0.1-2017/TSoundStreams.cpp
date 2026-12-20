@@ -26,7 +26,12 @@ public:
 
 		_duration = _source->GetDuration();
 		_channels = _source->GetChannels();
-		_buffer.resize(4096 * static_cast<size_t>(_channels));
+		_rate = _source->GetSampleRate();
+		_raw.resize(4096 * static_cast<size_t>(_channels));
+		// (a file that is not at the mixer's rate - the Vorbis of the 2009 and the 5.3 builds are at 44100 - is resampled while it is read)
+		_step = (_rate > 0 && _rate != AudioMixer::kSampleRate) ? static_cast<double>(_rate) / AudioMixer::kSampleRate : 1.0;
+		_buffer.resize((static_cast<size_t>(4096 / _step) + 8) * static_cast<size_t>(_channels));
+		_last.assign(static_cast<size_t>(_channels), 0);
 		AudioMixer::Get().AddSource(this);
 
 		// (a new sound begins by itself)
@@ -149,12 +154,18 @@ private:
 	/** The next samples of the file; false at its end (a sound that loops starts again). */
 	bool refill() {
 		for (int attempt = 0; attempt < 2; attempt++) {
-			int bytes = _source->FillBuffer(reinterpret_cast<char *>(_buffer.data()), _buffer.size() * sizeof(int16_t));
+			int16_t *target = (_step == 1.0) ? _buffer.data() : _raw.data();
+			int bytes = _source->FillBuffer(reinterpret_cast<char *>(target), _raw.size() * sizeof(int16_t));
 
 			if (bytes > 0) {
-				_bufferFrames = bytes / static_cast<int>(sizeof(int16_t) * _channels);
+				int frames = bytes / static_cast<int>(sizeof(int16_t) * _channels);
+
+				_bufferFrames = (_step == 1.0) ? frames : resample(frames);
 				_bufferPos = 0;
-				return true;
+
+				if (_bufferFrames > 0)
+					return true;
+				continue;
 			}
 
 			if (!_loop) {
@@ -164,6 +175,7 @@ private:
 
 			_source->Seek(0);
 			_positionFrames = 0;
+			_phase = 0.0;
 		}
 
 		// (a file with nothing in it that loops)
@@ -171,16 +183,51 @@ private:
 		return false;
 	}
 
+	/** Linear resampling of `frames` frames of _raw to the mixer's rate into _buffer; the frames made. (The position in the file
+	 *  and the last frame go on to the next block.) */
+	int resample(int frames) {
+		int made = 0;
+		double q = _phase;
+
+		while (q < frames) {
+			int i = static_cast<int>(q);
+			double fraction = q - i;
+
+			for (int c = 0; c < _channels; c++) {
+				double before = (i == 0) ? _last[c] : _raw[static_cast<size_t>(i - 1) * _channels + c];
+				double after = _raw[static_cast<size_t>(i) * _channels + c];
+
+				_buffer[static_cast<size_t>(made) * _channels + c] = static_cast<int16_t>(before + (after - before) * fraction);
+			}
+
+			made++;
+			q += _step;
+		}
+
+		_phase = q - frames;
+
+		for (int c = 0; c < _channels; c++)
+			_last[c] = _raw[static_cast<size_t>(frames - 1) * _channels + c];
+
+		return made;
+	}
+
 	void seekTo(int milliseconds) {
 		_source->Seek(milliseconds);
 		_positionFrames = static_cast<long long>(milliseconds) * AudioMixer::kSampleRate / 1000;
 		_bufferFrames = 0;
 		_bufferPos = 0;
+		_phase = 0.0;
 	}
 
 	std::vector<char> _data;
 	soundengine::AudioDataSource *_source = nullptr;
-	std::vector<int16_t> _buffer;
+	std::vector<int16_t> _buffer;       // the samples at the mixer's rate
+	std::vector<int16_t> _raw;          // the samples of the file, when its rate is another
+	std::vector<int16_t> _last;
+	int _rate = 0;
+	double _step = 1.0;                 // the file's frames to a frame of the mixer
+	double _phase = 0.0;
 	int _bufferFrames = 0;
 	int _bufferPos = 0;
 	int _channels = 2;

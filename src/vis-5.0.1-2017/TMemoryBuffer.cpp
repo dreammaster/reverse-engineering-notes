@@ -4,6 +4,7 @@
 #include <cstring>
 #include <string>
 
+#include "AppGlobals.h"
 #include "MD5.h"
 #include "zlibShim.h"
 
@@ -207,7 +208,17 @@ bool TMemoryBuffer::Decrypt(const wxString &key, unsigned long *cursor, unsigned
 	if (key.IsEmpty())
 		return true;
 
-	std::string narrowKey(static_cast<const char *>(key.mb_str()));
+	// The key is hashed as the engine holds it: narrow in the builds of 2017 and 2019, as UTF-16 in the build of 2009 (the password of its data
+	// VSADV3PL is the MD5 of its 16 bytes).
+	std::string narrowKey;
+	if (g_engineBuild == EngineBuild::k2009) {
+		for (wchar_t c : key.ToStdWstring()) {
+			narrowKey.push_back(static_cast<char>(c & 0xFF));
+			narrowKey.push_back(static_cast<char>((c >> 8) & 0xFF));
+		}
+	} else {
+		narrowKey = static_cast<const char *>(key.mb_str());
+	}
 	const unsigned char *digest = reinterpret_cast<const unsigned char *>(MD5String(narrowKey.c_str(), static_cast<unsigned long>(narrowKey.size())));
 
 	unsigned char *target = _data + offset;

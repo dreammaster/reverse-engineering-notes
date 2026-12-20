@@ -6,6 +6,7 @@
 #include <unordered_map>
 #include <vector>
 
+#include "AppGlobals.h"
 #include "baselib/xmlCommon.h"
 #include "vstables/xmlNamesData.h"
 
@@ -58,8 +59,16 @@ int TXMLNames::GetNr(const wxString &name) {
 
 // Confirmed (asm lines 527340-527460)
 int TXMLNames::GetNrByUtf8Name(const char *name) {
-	if (name[0] == 'T' && name[1] >= '0' && name[1] <= '9')
-		return (int)dtol(name + 1);
+	if (name[0] == 'T' && name[1] >= '0' && name[1] <= '9') {
+		int id = (int)dtol(name + 1);
+
+		// The names of the data of 2009 are T<id> with the ids of that build, which has 48 ids less than the later engines from 52 on (the
+		// later ones put 48 names (the savegame, the clipboard) before the first of the project's own).
+		if (g_engineBuild == EngineBuild::k2009 && id >= 52)
+			id += 48;
+
+		return id;
+	}
 
 	auto it = g_xmlNamesMap.find(name);
 	return (it == g_xmlNamesMap.end()) ? -1 : it->second;

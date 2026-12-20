@@ -58,3 +58,239 @@ RTTI-style names 26
 [*] auto_wait (post-script)
 [*] noexport requested -- skipping asm/idc export and save
 [*] done, exiting 0
+============================================================
+[*] batch_run_and_export starting
+[*] auto_wait (initial)
+[*] idb = C:\dev\visionnaire\ida\tww\TWWU.idb
+[*] ARGV = ['C:\\dev\\visionnaire\\tools\\ida\\batch_run_and_export.py', 'C:\\dev\\visionnaire\\tools\\ida\\report_init.py', 'noexport']
+[*] executing C:\dev\visionnaire\tools\ida\report_init.py
+----- begin target script output -----
+processor metapc base 0x401000
+.text 0x401000 0x652000
+.idata 0x652000 0x652940
+.rdata 0x652940 0x6c6000
+.data 0x6c6000 0x716000
+functions 11570
+names 15849
+RTTI-style names 2480
+0x402055 def_401F3F
+0x402235 def_40218C
+0x40261e def_4024BF
+0x4075c4 def_401C95
+0x4077a4 jpt_401C95
+0x4079c8 jpt_401F3F
+0x4079e0 jpt_40218C
+0x4079f4 jpt_4024BF
+0x408de6 def_408DC3
+0x408dec jpt_408DC3
+0x409c80 ?copy@?$char_traits@D@std@@SAPADPADPBDI@Z
+0x409ca0 unknown_libname_1
+0x409d40 unknown_libname_2
+0x409e60 ?assign@?$char_traits@D@std@@SAXAADABD@Z
+0x40a390 ??2@YAPAXIPAX@Z
+0x40a630 ?length@?$char_traits@D@std@@SAIPBD@Z
+0x40a6d0 unknown_libname_291
+0x40a970 ?max_size@?$allocator@D@std@@QBEIXZ
+0x40ade0 ?SetOwningNode@SchedulingRing@details@Concurrency@@AAEXPAVSchedulingNode@23@@Z
+0x40b3e0 unknown_libname_3
+0x40d694 def_40D62F
+0x40d804 jpt_40D62F
+0x40f2f0 ?__ExceptionPtrDestroy@@YAXPAX@Z
+0x40f370 unknown_libname_4
+0x40f630 ??0_Locimp@locale@std@@AAE@_N@Z
+0x40f6c0 ?SetScheduler@?$ListArray@VScheduleGroupBase@details@Concurrency@@@details@Concurrency@@QAEXPAVSchedulerBase@23@@Z
+0x40f6e0 ?MarkRootRemoved@VirtualProcessorRoot@details@Concurrency@@QAEXXZ
+0x4117d4 def_410DD8
+0x4117e4 jpt_410DD8
+0x411900 jpt_410E0E
+0x414be0 def_414BB0
+0x414f44 jpt_414BB0
+0x418340 ?__ExceptionPtrDestroy@@YAXPAX@Z_0
+0x4184c0 ?GetOwningNode@VirtualProcessor@details@Concurrency@@QAEPAVSchedulingNode@23@XZ
+0x41c7eb def_41C525
+0x41c90c def_41C821
+0x41c9fd def_41C942
+0x41cc5b def_41C4BA
+0x41ccc4 jpt_41C4BA
+0x41ccf0 jpt_41C525
+----- end target script output -----
+[*] auto_wait (post-script)
+[*] noexport requested -- skipping asm/idc export and save
+[*] done, exiting 0
+============================================================
+[*] batch_run_and_export starting
+[*] auto_wait (initial)
+[*] idb = C:\dev\visionnaire\ida\tww\TWWU.idb
+[*] ARGV = ['C:\\dev\\visionnaire\\tools\\ida\\batch_run_and_export.py', 'C:\\dev\\visionnaire\\tools\\ida\\dump_lua_tables.py', 'noexport']
+[*] executing C:\dev\visionnaire\tools\ida\dump_lua_tables.py
+----- begin target script output -----
+lua tables: 17
+----- end target script output -----
+[*] auto_wait (post-script)
+[*] noexport requested -- skipping asm/idc export and save
+[*] done, exiting 0
+============================================================
+[*] batch_run_and_export starting
+[*] auto_wait (initial)
+[*] idb = C:\dev\visionnaire\ida\tww\TWWU.idb
+[*] ARGV = ['C:\\dev\\visionnaire\\tools\\ida\\batch_run_and_export.py', 'C:\\dev\\visionnaire\\tools\\ida\\dump_strings.py', 'noexport']
+[*] executing C:\dev\visionnaire\tools\ida\dump_strings.py
+----- begin target script output -----
+strings done
+----- end target script output -----
+[*] auto_wait (post-script)
+[*] noexport requested -- skipping asm/idc export and save
+[*] done, exiting 0
+============================================================
+[*] batch_run_and_export starting
+[*] auto_wait (initial)
+[*] idb = C:\dev\visionnaire\ida\tww\TWWU.idb
+[*] ARGV = ['C:\\dev\\visionnaire\\tools\\ida\\batch_run_and_export.py', 'C:\\dev\\visionnaire\\tools\\ida\\xrefs_to.py', 'noexport']
+[*] executing C:\dev\visionnaire\tools\ida\xrefs_to.py
+----- begin target script output -----
+
+----- end target script output -----
+[!] EXCEPTION:
+Traceback (most recent call last):
+  File "C:/dev/visionnaire/tools/ida/batch_run_and_export.py", line 83, in main
+    exec(compile(code, target_script, "exec"), g)
+  File "C:\dev\visionnaire\tools\ida\xrefs_to.py", line 12, in <module>
+    for ref in idautils.DataRefs(addr):
+AttributeError: module 'idautils' has no attribute 'DataRefs'
+
+============================================================
+[*] batch_run_and_export starting
+[*] auto_wait (initial)
+[*] idb = C:\dev\visionnaire\ida\tww\TWWU.idb
+[*] ARGV = ['C:\\dev\\visionnaire\\tools\\ida\\batch_run_and_export.py', 'C:\\dev\\visionnaire\\tools\\ida\\xrefs_to.py', 'noexport']
+[*] executing C:\dev\visionnaire\tools\ida\xrefs_to.py
+----- begin target script output -----
+xrefs done
+----- end target script output -----
+[*] auto_wait (post-script)
+[*] noexport requested -- skipping asm/idc export and save
+[*] done, exiting 0
+============================================================
+[*] batch_run_and_export starting
+[*] auto_wait (initial)
+[*] idb = C:\dev\visionnaire\ida\tww\TWWU.idb
+[*] ARGV = ['C:\\dev\\visionnaire\\tools\\ida\\batch_run_and_export.py', 'C:\\dev\\visionnaire\\tools\\ida\\disasm_range.py', 'noexport']
+[*] executing C:\dev\visionnaire\tools\ida\disasm_range.py
+----- begin target script output -----
+disasm done
+----- end target script output -----
+[*] auto_wait (post-script)
+[*] noexport requested -- skipping asm/idc export and save
+[*] done, exiting 0
+============================================================
+[*] batch_run_and_export starting
+[*] auto_wait (initial)
+[*] idb = C:\dev\visionnaire\ida\tww\TWWU.idb
+[*] ARGV = ['C:\\dev\\visionnaire\\tools\\ida\\batch_run_and_export.py', 'C:\\dev\\visionnaire\\tools\\ida\\lua_registrations.py', 'noexport']
+[*] executing C:\dev\visionnaire\tools\ida\lua_registrations.py
+----- begin target script output -----
+registrations: 22
+----- end target script output -----
+[*] auto_wait (post-script)
+[*] noexport requested -- skipping asm/idc export and save
+[*] done, exiting 0
+============================================================
+[*] batch_run_and_export starting
+[*] auto_wait (initial)
+[*] idb = C:\dev\visionnaire\ida\tww\TWWU.idb
+[*] ARGV = ['C:\\dev\\visionnaire\\tools\\ida\\batch_run_and_export.py', 'C:\\dev\\visionnaire\\tools\\ida\\disasm_range.py', 'noexport']
+[*] executing C:\dev\visionnaire\tools\ida\disasm_range.py
+----- begin target script output -----
+disasm done
+----- end target script output -----
+[*] auto_wait (post-script)
+[*] noexport requested -- skipping asm/idc export and save
+[*] done, exiting 0
+============================================================
+[*] batch_run_and_export starting
+[*] auto_wait (initial)
+[*] idb = C:\dev\visionnaire\ida\tww\TWWU.idb
+[*] ARGV = ['C:\\dev\\visionnaire\\tools\\ida\\batch_run_and_export.py', 'C:\\dev\\visionnaire\\tools\\ida\\lua_enums.py', 'noexport']
+[*] executing C:\dev\visionnaire\tools\ida\lua_enums.py
+----- begin target script output -----
+enums: 99
+----- end target script output -----
+[*] auto_wait (post-script)
+[*] noexport requested -- skipping asm/idc export and save
+[*] done, exiting 0
+============================================================
+[*] batch_run_and_export starting
+[*] auto_wait (initial)
+[*] idb = C:\dev\visionnaire\ida\tww\TWWU.idb
+[*] ARGV = ['C:\\dev\\visionnaire\\tools\\ida\\batch_run_and_export.py', 'C:\\dev\\visionnaire\\tools\\ida\\dbg_fld.py', 'noexport']
+[*] executing C:\dev\visionnaire\tools\ida\dbg_fld.py
+----- begin target script output -----
+DBG fld 11 -0x1 2
+----- end target script output -----
+[*] auto_wait (post-script)
+[*] noexport requested -- skipping asm/idc export and save
+[*] done, exiting 0
+============================================================
+[*] batch_run_and_export starting
+[*] auto_wait (initial)
+[*] idb = C:\dev\visionnaire\ida\tww\TWWU.idb
+[*] ARGV = ['C:\\dev\\visionnaire\\tools\\ida\\batch_run_and_export.py', 'C:\\dev\\visionnaire\\tools\\ida\\lua_enums.py', 'noexport']
+[*] executing C:\dev\visionnaire\tools\ida\lua_enums.py
+----- begin target script output -----
+enums: 99
+----- end target script output -----
+[*] auto_wait (post-script)
+[*] noexport requested -- skipping asm/idc export and save
+[*] done, exiting 0
+============================================================
+[*] batch_run_and_export starting
+[*] auto_wait (initial)
+[*] idb = C:\dev\visionnaire\ida\tww\TWWU.idb
+[*] ARGV = ['C:\\dev\\visionnaire\\tools\\ida\\batch_run_and_export.py', 'C:\\dev\\visionnaire\\tools\\ida\\disasm_range.py', 'noexport']
+[*] executing C:\dev\visionnaire\tools\ida\disasm_range.py
+----- begin target script output -----
+disasm done
+----- end target script output -----
+[*] auto_wait (post-script)
+[*] noexport requested -- skipping asm/idc export and save
+[*] done, exiting 0
+============================================================
+[*] batch_run_and_export starting
+[*] auto_wait (initial)
+[*] idb = C:\dev\visionnaire\ida\tww\TWWU.idb
+[*] ARGV = ['C:\\dev\\visionnaire\\tools\\ida\\batch_run_and_export.py', 'C:\\dev\\visionnaire\\tools\\ida\\name_lua.py']
+[*] executing C:\dev\visionnaire\tools\ida\name_lua.py
+----- begin target script output -----
+named 51
+----- end target script output -----
+[*] auto_wait (post-script)
+[*] exporting to C:\dev\visionnaire\ida\tww\TWWU.asm
+[*] gen_file returned 1433327
+[*] exporting to C:\dev\visionnaire\ida\tww\TWWU.idc
+[*] gen_file returned 1
+[*] saving database to C:\dev\visionnaire\ida\tww\TWWU.idb
+[*] done, exiting 0
+============================================================
+[*] batch_run_and_export starting
+[*] auto_wait (initial)
+[*] idb = C:\dev\visionnaire\ida\tww\TWWU.idb
+[*] ARGV = ['C:\\dev\\visionnaire\\tools\\ida\\batch_run_and_export.py', 'C:\\dev\\visionnaire\\tools\\ida\\disasm_range.py', 'noexport']
+[*] executing C:\dev\visionnaire\tools\ida\disasm_range.py
+----- begin target script output -----
+disasm done
+----- end target script output -----
+[*] auto_wait (post-script)
+[*] noexport requested -- skipping asm/idc export and save
+[*] done, exiting 0
+============================================================
+[*] batch_run_and_export starting
+[*] auto_wait (initial)
+[*] idb = C:\dev\visionnaire\ida\tww\TWWU.idb
+[*] ARGV = ['C:\\dev\\visionnaire\\tools\\ida\\batch_run_and_export.py', 'C:\\dev\\visionnaire\\tools\\ida\\_tmp_find_cs.py', 'noexport']
+[*] executing C:\dev\visionnaire\tools\ida\_tmp_find_cs.py
+----- begin target script output -----
+done
+----- end target script output -----
+[*] auto_wait (post-script)
+[*] noexport requested -- skipping asm/idc export and save
+[*] done, exiting 0

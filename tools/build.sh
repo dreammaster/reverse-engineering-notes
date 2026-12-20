@@ -69,7 +69,7 @@ echo "Building ${#sources[@]} source files with $gxx ..." >&2
 if [ "${SDL:-0}" = "1" ] && [ ! -f "$tplib/libSDL2.a" ]; then
     python "$repo_root/tools/build_third_party.py" sdl2 >&2
 fi
-if [ ! -f "$tplib/libwebp.a" ] || [ ! -f "$tplib/libfreetype.a" ] || [ ! -f "$tplib/libharfbuzz.a" ] || [ ! -f "$tplib/libvpx.a" ] || [ ! -f "$tplib/libvorbis.a" ]; then
+if [ ! -f "$tplib/libwebp.a" ] || [ ! -f "$tplib/libfreetype.a" ] || [ ! -f "$tplib/libharfbuzz.a" ] || [ ! -f "$tplib/libvpx.a" ] || [ ! -f "$tplib/libvorbis.a" ] || [ ! -f "$tplib/libtheoradec.a" ] || [ ! -f "$tplib/libfaad.a" ] || [ ! -f "$tplib/libopenh264.a" ]; then
     python "$repo_root/tools/build_third_party.py" >&2
 fi
 
@@ -93,7 +93,7 @@ compile() {
     mkdir -p "$(dirname "$obj")"
     case "$src" in "$SRC_DIR"/*) ;; *) flags=(-std=c++17 -w) ;; esac
     case "$src" in *.c) flags+=(-x c++) ;; esac
-    "$GXX" "${flags[@]}" $LUA_FLAGS -I "$SRC_DIR" -I "$SCUMMVM" -I "$TP/libwebp/src" -I "$TP/opusfile/include" -I "$TP/opus/include" -I "$TP/ogg/include" -I "$TP/freetype/include" -I "$TP/harfbuzz/src" -I "$TP/libvpx" -I "$TP/vorbis/include" -I "$TPLIB/gen" $EXTRA_FLAGS -c "$src" -o "$obj"
+    "$GXX" "${flags[@]}" $LUA_FLAGS -I "$SRC_DIR" -I "$SCUMMVM" -I "$TP/libwebp/src" -I "$TP/opusfile/include" -I "$TP/opus/include" -I "$TP/ogg/include" -I "$TP/freetype/include" -I "$TP/harfbuzz/src" -I "$TP/libvpx" -I "$TP/libtheora/include" -I "$TP/faad2/include" -I "$TP/openh264/codec/api" -I "$TP/vorbis/include" -I "$TPLIB/gen" $EXTRA_FLAGS -c "$src" -o "$obj"
 }
 export -f compile
 export GXX="$gxx" SRC_DIR="$src_dir" SCUMMVM="$scummvm" TP="$tp" TPLIB="$tplib" LUA_FLAGS="$lua_flags"
@@ -111,5 +111,5 @@ sdl_libs=""
 if [ "${SDL:-0}" = "1" ]; then
     sdl_libs="$tplib/libSDL2.a -lm -ldinput8 -ldxguid -luser32 -lgdi32 -lwinmm -limm32 -lole32 -loleaut32 -lshell32 -lsetupapi -lversion -luuid -ladvapi32 -lkernel32"
 fi
-"$gxx" -o "$out_exe" "${objects[@]}" "$tplib/libopusfile.a" "$tplib/libopus.a" "$tplib/libvorbis.a" "$tplib/libogg.a" "$tplib/libwebp.a" "$tplib/libharfbuzz.a" "$tplib/libfreetype.a" "$tplib/libvpx.a" $sdl_libs "${extra_args[@]}"
+"$gxx" -o "$out_exe" "${objects[@]}" "$tplib/libopusfile.a" "$tplib/libopus.a" "$tplib/libvorbis.a" "$tplib/libogg.a" "$tplib/libwebp.a" "$tplib/libharfbuzz.a" "$tplib/libfreetype.a" "$tplib/libvpx.a" "$tplib/libtheoradec.a" "$tplib/libfaad.a" "$tplib/libopenh264.a" $sdl_libs "${extra_args[@]}"
 echo "Built $out_exe" >&2

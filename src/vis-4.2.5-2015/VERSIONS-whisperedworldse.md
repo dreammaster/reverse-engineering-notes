@@ -16,7 +16,7 @@ reconstruction (R).
 | Volumes | 84 `scenes/scene.vsNNN`, 45 `characters/character.vcNNN`, 21 `videos/video.vvNNN`; no interface or object volumes (the `GameInterfaceComposedFiles` and `GameObjectComposedFiles` are 0) (D, R) |
 | Pictures | WebP (all 400 of the sample of `realdatatest` decode) (R) |
 | Sound | Opus in Ogg: 60 of 60 opened by `realdatatest` (R) |
-| Movies | Matroska, 21 volumes. 18 are **VP8 + Vorbis** and open with the reconstruction's player (`movieplayertest`, `MOVIETEST_ALL=1`). Three do not (see below) (D, R) |
+| Movies | Matroska, 21 volumes. 18 are **VP8 + Vorbis** and open with the reconstruction's player (`movieplayertest`, `MOVIETEST_ALL=1`); the other three (Theora, H.264 + AAC) open with the codecs added on 3 Dec 2026 (see below) (D, R) |
 | Window / game name | `The Whispered World Special Edition`, window **1024x768** (R) |
 | Languages | DE, EN, IT, ES, RU, PL (the language select lists them); voice scripts `voices_DE/EN/RU.lua` (D, R) |
 | Fonts | none are TrueType (`freetype: 0 fonts made`); the text is drawn with picture fonts (R) |
@@ -43,9 +43,14 @@ the game folder with `GAME_PASSW=KabPoomkPy96kY`:
    Added to `src/vis-5.0.1-2017` (`graphics_setDrawFunc` in `luaGraphics.cpp`, `drawLua` in `AppGlobals`, the call in `TMasterControl::Draw`). It is registered for every game,
    not under `g_engineBuild`: a game of the 5.0.x engines never calls it. The scripts of the three games (Deponia 2/3, The Whispered World SE) call it with `""` or `"drawBanner()"` (the
    advertisement banner of the main menu, which needs a server: with no network nothing is drawn).
-2. **Three movies do not open**: `video.vv013` and `video.vv016` (the Daedalic logo, `daedalic_intro.mkv`) are **Theora** with no sound, `video.vv019` (`silence_trailer.mkv`, the ending) is
-   **H.264 + AAC** (D: the codec ids in the Matroska header). The reconstruction's Matroska player has VP8 and Vorbis only; the original ships ffmpeg 56 for them. Not an engine
-   difference: a decoder to add to the player (ScummVM has Theora and ffmpeg's decoders).
+2. **Three movies were not VP8 + Vorbis**: `video.vv013` (1024x768, 7 s) and `video.vv016` (1024x768, 7 s; the Daedalic logo, `daedalic_intro.mkv`) are **Theora** with no sound, `video.vv019`
+   (`silence_trailer.mkv`, 1024x436, 101.7 s, the ending) is **H.264 + AAC** (D: the codec ids in the Matroska header). The original plays them with its ffmpeg 56. Not an engine difference:
+   the player of `src/vis-5.0.1-2017` has decoders for them now (`TMovieCodecs.{h,cpp}`: libtheora, OpenH264 and FAAD2 from `third_party/`, 3 Dec 2026). Checked by a run (R): all 21 movies
+   of the data (`videos/video.vv000`-`vv020`) open and show a picture after a seek to the middle (`MOVIETEST_ALL=1 movieplayertest`, which also plays the three of them in the real clock); the
+   Theora movies give all of their 176 pictures; the H.264 one gives 3,048 pictures for 3,048 blocks in the order of display (its blocks are in decoding order, 1,119 of them with a time
+   before the one before: the player keeps the sorted times and the decoder's own time for each picture) and its AAC track (101.7 s at 48000 Hz, 2 channels) decodes with no error but is
+   **silent** (peak 1 in 32768: it is the "silence trailer"; so the sound path of H.264's movie is only known to work as far as its length and format go).
+   H.264 needs the empty call at the end of the stream (the decoder holds the last access unit until then).
 3. **`sys_setLightmap not found!` / `start_setLightmap not found!`** in the log: the script `setLightmap` calls `callAction("<scene id>_setLightmap")` for every scene and the system scenes have no such action (D). Looks like the original's own message; not looked at further.
 4. Only the text path is not the engine's own: the player follows the 2019 build (HarfBuzz shaping on); 4.2.5 has no HarfBuzz. No text looked wrong in the screens checked (the title menu, the language select, the tutorial question).
 

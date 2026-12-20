@@ -5,6 +5,12 @@
 // is opened (only the headers of the blocks, the data stays in the file) and a block is read when it is wanted. Not done: the
 // lacing of blocks (the audio tracks of the game do not use it), the cues (a seek goes by the index of the blocks), the tags, the
 // chapters and the attachments.
+//
+// The movies of The Whispered World of 2009 are not Matroska but Ogg (Theora video and Vorbis audio, "video.vv000" ...) with the first 0x12C
+// bytes scrambled; Open() reads those too (matroskaOgg.cpp), into the same tracks and blocks: a packet of Ogg is a block (the time of a
+// picture comes from its number and the frame rate, the time of an audio packet from the position that its page gives; the codec private
+// data of a track is its three headers with the lacing of Xiph, as Matroska keeps them). The file is then held in memory, and the blocks
+// are read from there.
 #pragma once
 
 #include <cstdint>
@@ -71,6 +77,7 @@ public:
 	bool ReadBlock(const Block &block, std::vector<uint8_t> &data);
 
 private:
+	bool openOgg();   // matroskaOgg.cpp
 	uint64_t readId(long long &pos);
 	long long readSize(long long &pos, bool &unknown);
 	void parseTracks(long long pos, long long end);
@@ -85,4 +92,5 @@ private:
 	long long _durationMs = 0;
 	std::vector<Track> _tracks;
 	std::vector<Block> _blocks;
+	std::vector<uint8_t> _store;   ///< an Ogg file: the file (the blocks' offsets are in it) and, after it, the packets that were split in pages
 };

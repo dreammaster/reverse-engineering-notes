@@ -2,6 +2,7 @@
 #include "vstables/visionaireGameUpgrade.h"
 
 #include <EventHandler.h>
+#include "AppGlobals.h"
 
 #include "LoadSaveProgressEvent.h"
 #include "TXMLNames.h"
@@ -179,8 +180,13 @@ bool TVisionaireGame::LoadDataGame(const wxFileName &file, const wxString &extra
 		handler->AddPendingEvent(new LoadSaveProgressEvent(wxString(L"ProgressLoad")));
 
 	int version = 0;
-	if (!Load(path, extra, eSaveGame::kValue0, type, &version, slot, handler))
+
+	if (g_engineBuild == EngineBuild::k2009 && type == TLoadingTypeEnum::kValue1) {
+		// (the XML project of the build of 2009 was read whole by the first read; a second one would put the objects of the tables in twice)
+		version = g_projectVersion;
+	} else if (!Load(path, extra, eSaveGame::kValue0, type, &version, slot, handler)) {
 		return false;
+	}
 
 	if (handler)
 		handler->AddPendingEvent(new LoadSaveProgressEvent(wxString(L"ProgressUpdateVersion")));

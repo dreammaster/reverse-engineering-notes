@@ -223,6 +223,10 @@ bool ParseCommandLine(int argc, char **argv, wxCmdLineParser &parser) {
 static void selectEngineBuild(const wxString &gameName) {
 	static const wchar_t *const games2017[] = {L"Deponia 4"};
 
+	// (the build of 2009 is known from the container, before the game's name: see TComposedFile::InitEntries)
+	if (g_engineBuild == EngineBuild::k2009)
+		return;
+
 	g_engineBuild = EngineBuild::k2019;
 
 	for (const wchar_t *name : games2017) {

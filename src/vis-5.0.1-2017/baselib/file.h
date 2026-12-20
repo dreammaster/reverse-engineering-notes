@@ -54,6 +54,9 @@ public:
 	void SetUncompressedLength(long length) {
 		_uncompressedLength = length;
 	}
+	long GetUncompressedLength() const {
+		return _uncompressedLength;
+	}
 	bool IsContentCompressed() const {
 		return (_contentFlags & kContentCompressed) != 0;
 	}

@@ -7,6 +7,8 @@ The matrix of all the builds is in [`/VERSIONS.md`](../../VERSIONS.md). This tre
 | 2019 | 8 Feb 2019 | `-O2` | Deponia 1 (Linux, GOG 4.0.1386) | [`VERSIONS-deponia1.md`](VERSIONS-deponia1.md) | `g_engineBuild == EngineBuild::k2019`: the default, and every game that is not listed |
 | 2017 | 6 Sep 2017 | `-O0` | Deponia 4 / Doomsday (Linux, GOG 1.2.0267) | [`VERSIONS-deponia4.md`](VERSIONS-deponia4.md) | `EngineBuild::k2017`: the game "Deponia 4", or `VIS_ENGINE_BUILD=2017` |
 
+A third build, **older than the release** (`EngineBuild::k2009`: The Whispered World of 20 Jul 2009, Windows) runs in this player too: little endian containers with the UTF-16 key, an XML project whose names `T<id>` are the ids of the later engines minus 48, PNG pictures, Ogg Vorbis sounds and Ogg Theora movies. It is chosen by the container, not by the game's name; [`VERSIONS-whisperedworld2009.md`](VERSIONS-whisperedworld2009.md) has what is known and where the code tests it.
+
 The folder carries the year of the older build because that is the earliest build year of a game of this release (`/CLAUDE.md`: one folder per version).
 The two used to be two trees, `src/vis-5.0.1-2017` and `src/vis-5.0.1-2019` (a copy of it made in October 2026); they were merged on 3 Dec 2026 by a three-way
 merge of the sources against the commit the copy was made from (d3fbae6), so the changes made to either since were kept. What the merge did with each

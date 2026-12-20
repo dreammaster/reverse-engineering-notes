@@ -65,7 +65,7 @@ bool TMatroskaFile::Open(const std::string &path) {
 	uint64_t id = readId(pos);
 
 	if (id != kIdEbml)
-		return false;
+		return openOgg();
 
 	bool unknown = false;
 	long long size = readSize(pos, unknown);
@@ -171,6 +171,8 @@ void TMatroskaFile::Close() {
 	_file.clear();
 	_tracks.clear();
 	_blocks.clear();
+	_store.clear();
+	_store.shrink_to_fit();
 	_fileSize = 0;
 	_timecodeScale = 1000000;
 	_durationMs = 0;
@@ -203,6 +205,16 @@ const TMatroskaFile::Track *TMatroskaFile::FindTrackByLanguage(int type, const s
 
 bool TMatroskaFile::ReadBlock(const Block &block, std::vector<uint8_t> &data) {
 	data.resize(block._size);
+
+	if (!_store.empty()) {
+		// (an Ogg file: in memory)
+		if (static_cast<size_t>(block._offset) + block._size > _store.size())
+			return false;
+
+		std::memcpy(data.data(), _store.data() + block._offset, block._size);
+		return true;
+	}
+
 	_file.clear();
 	_file.seekg(block._offset);
 	_file.read(reinterpret_cast<char *>(data.data()), block._size);

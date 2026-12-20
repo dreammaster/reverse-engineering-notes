@@ -1,0 +1,72 @@
+# The Whispered World (2009, Windows, Steam): the oldest build, run in this tree as `EngineBuild::k2009`
+
+Looked at 3 Dec 2026: `D:\Games\ScummVM\Dev\games\Visionnaire\WhisperedWorld-Windows` (Steam, `TWW.exe` of 20 Jul 2009, the README update of 24 Mar 2010). Each statement says whether it rests on the
+executable (E), the data (D) or a run of the reconstruction (R). The matrix of all builds is in [`/VERSIONS.md`](../../VERSIONS.md) (the paragraphs "The Whispered World (2009), the Lua API" and "the data").
+
+**This build is older than every release of the other trees** (it has no "Engine Version" string, no mangled symbols, Lua 5.1.2, MSVC 7.10) **but its data model is the one of the later engines with
+fewer fields, so the 5.0.1 player runs it with a few places that test `g_engineBuild == EngineBuild::k2009`** (set by the container, never by the name of the game). `/CLAUDE.md` asks for a tree of its own for
+a release of its own; this one has been kept as a build of this tree because nearly all of the code is shared and a copy would only have to be merged back. (If a tree is wanted, the places below are what to
+carry into it.)
+
+## What the data is (D, E)
+
+| | |
+|---|---|
+| Executable | `TWW.exe`, 3.4 MB, wrapped by **SteamStub 2.1 (x86)**; unwrapped with Steamless (not kept in the repo) to `build/tww/TWW.unpacked.exe`; IDA database `ida/tww/TWWU.idb` |
+| Containers | `data.vis`, `scenes/scene.vsNNN` (79), `characters/character.vcNNN` (42): **`VIS3` with a little endian count and entries**, the key is the MD5 of the **UTF-16** password `VSADV3PL` |
+| Project | the last entry of `data.vis` (index 3008, flags 3: XOR with the key, then zlib), **XML**, root `T52`, `T17="127"` (version 0x7F), 58 MB |
+| Names | `T<id>`, and **every id of 52 and up is 48 less than in the later engines** (`TXMLNames::GetNrByUtf8Name`) |
+| Pictures | PNG (flags 0: stored as they are, 512 of them in `data.vis`) |
+| Sound | Ogg **Vorbis**, 44100 Hz (flags 0) |
+| Movies | `videos/video.vvNNN` (20): **not a container**, one Ogg file each, **Theora video and Vorbis audio**, the first 0x12C bytes XORed with the key of the UTF-16 password **`MPGV3VIS`** (a wide string of the executable: the MD5 that gives the digits `fe32af6405d4c825` that the first bytes of the files show was found by hashing all the strings of the executable) |
+| Lua | Lua 5.1.2; nine global functions and 98 constants, a subset of Deponia 1's; the scripts name a field by its XML name: `MusicValue:setValue(T280, MusicVolume)` |
+
+## What was changed in the tree (R unless said)
+
+| What | Where |
+|---|---|
+| The directory of a container is tried with a big endian count and the narrow key, then (`g_engineBuild = k2009`) with a little endian count and the UTF-16 key | `baselib/composedfile.cpp` `InitEntries`, `TMemoryBuffer::Decrypt` |
+| The XML project: the entry is compressed as a whole (flag 1), so it is inflated before it is parsed | `datastruct/xmlProjectReader.cpp`, `TFile::GetUncompressedLength` |
+| `T<id>` of 52 and up is the id + 48 | `TXMLNames.cpp` |
+| The project is read once (a second read of the XML tables would duplicate the objects); `UpdateVersion` is given the version of the first read | `gameControl.cpp` `PreLoad` (`g_projectVersion`), `visionaireGame.cpp` `LoadDataGame` |
+| `fixa6` read the sound of a text language with the wrong accessor (a path, not a string): 26,245 "Cannot find field" lines, and no sound; `fix99` reads two fields that the files of that age do not have | `visionaireGameUpgrade.cpp` |
+| The Lua globals `T<id>` (the ids of the 2009 build) for the fields | `vscommon/scripting/luaGlobals.cpp` `SetField` |
+| **PNG pictures** (libpng is not linked: the decoder of `src/vis-5.3-2024/TPicturePNG.cpp`, which is the same code, with the header decryption of this tree's WebP reader) | `TPicturePNG.cpp`, `TPictureFormat.h`; test `pngtest` |
+| **Ogg Vorbis sounds** (the source of 5.3, `AudioDataSourceOggVorbis`) and **resampling** of a sound that is not at the mixer's 48000 Hz (linear) | `soundengine/audioDataSource.*`, `TSoundStreams.cpp` |
+| **Ogg movies**: `TMatroskaFile::Open` reads an Ogg file (Theora, Vorbis) into the same tracks and blocks as a Matroska file (the times of the pictures from their number and the frame rate, of the audio from the pages' positions; a packet split in two pages is joined), unscrambling the header in memory (the file in the game's folder is not written) | `baselib/matroskaOgg.cpp`; test `oggtest` |
+
+**A warning that cost two files.** `TMovie::PlayCutScene` / `Finish` of the original scramble and unscramble the header of a movie **in the file** with the key `VIS4MOVPWS` (`DecryptComposedFile`, `EncryptComposedFile`); with the 2009 files, whose key is
+`MPGV3VIS`, a run that played the logo movies and skipped them left `video.vv015` and `video.vv018` with their first 0x12C bytes XORed with the key of `VIS4MOVPWS` (UTF-16 MD5, first 16 hex digits `86a989180fca21fe`): the files then
+do not open. Under `k2009` `TMovie.cpp` does not touch the file now (the Ogg reader unscrambles in memory). Repair of a damaged file: XOR its first 0x12C bytes again with `86a989180fca21fe` (repeated); the right file starts with
+the bytes `29 02 54 61` (`OggS` XORed with `fe32af6405d4c825`).
+
+## What runs (R, `renderscene` and `movieplayertest` in the game folder with `GAME_PASSW=VSADV3PL`)
+
+- The data loads: 3,009 entries, the project of 58 MB in 4.7 s, 79 scenes, 42 characters, 14 scripts; `LoadAndInitGame`, the interfaces and the scripts load; the `GetVolume` script runs (no Lua error).
+- The start: the two logo movies (Viva Media, Daedalic; Theora, skippable) play; then the **title screen** is drawn with the picture font ("Continue Game / New Game / Load / Save / Options / Quit Game", the logo, the Viva Media and Daedalic
+  marks); the music (`Adventure_Dateien/Musik/maintheme.ogg`, Vorbis 44.1 kHz) opens and plays.
+- A click on New Game plays the **intro movie** (the storybook: the moon over the trees is in the frames); this one is not skippable by a key, and ends only after its length (288 s). `renderscene` `RENDER_SKIP=frame,...` presses a key at those frames,
+  `RENDER_SCENE_FRAME=n` moves the frame at which `RENDER_SCENE` goes to a scene.
+- All 20 movie volumes open and give a picture after a seek to the middle (`MOVIETEST_ALL=1 movieplayertest`: 1024x768 or 1024x576, 2.3 to 288.9 s).
+
+## What plays past the intro (4 and 20 Dec 2026, R)
+
+- New Game (the click goes through `ProcessMessage()`, see `renderscene` `RENDER_CLICK`) loads the autosave that `GoToStart` made, plays the **intro movie to its end** (about 1,400 frames of the test player: not skippable, as `skippable` is
+  false in the data) and then goes on to **`1001_wagen`**: Sadwick in his caravan (the bed, the stove, the lamp, the bear rug), 13 objects drawn.
+- **What stopped it before** (and the one change in the tree): the game stayed in `1000_black`, the log said "'Change scene' action part of action 'GoToStart' ... was not executed because scene is currently faded". The scene action of `1000_black`
+  (`Aktion` 77693) starts `GoToStart`; with the autosave loaded, the scene was shown **with a fade** (`TGameControl::Load` -> `ShowScene(scene, true, true)`), the fade loop updates the game (the build has the effect 1 and the delay 0 here) and
+  the action ran inside it, with the flag of the scene control set, so the "Change scene" of `GoToStart` was refused. The 2009 executable has the same refusal (case 10 of `sub_401510`, the flag at +0x36C of the scene control, set at the start of
+  `sub_4369E0` and cleared at its end) and its `FadeIn` (`sub_5452F0`) updates the game as well (signal 0x100C, which calls the virtual `Update()` of the game control, `sub_4474A0`, which continues the running actions), so it cannot have run the
+  action in a fade: `TGameControl::Load` now shows the scene **without the fade** under `k2009` (a WORKAROUND in `gameControl.cpp`: that the 2009 load has no fade is the explanation that fits, it was not read from its `Load()`). The other
+  way, to let "Change scene" run during the fade (tried), also reaches `1001_wagen` but changes scenes inside the change of scene.
+- The 2009 `Update()` (`sub_4474A0`) calls the continuing of the actions without a condition and the deleting of the finished ones only when the scene control is not fading (`sub_408470`, `sub_408270`); this tree's `Update()` deletes them always (not looked at).
+- The picture is drawn 1024x768 at the top left of the 1920x1080 test frame (the game's own window size), not scaled to the frame.
+- A run of `renderscene` leaves `userdata_local` (autosave) in the game's folder; delete it between runs: with the old autosave a run starts from the state it had.
+
+## Not done / not known
+
+- Only a few steps of a play-through: see "What plays past the intro" above. The dialogs, the other scenes, the savegames and the inventory have not been seen.
+- The log still has 5 `TDataGroup::GetValue: empty field` with `value for int is NULL` (some int field with no value; not looked at), and "Invalid polygon for object" for eleven objects of the water and fire rooms (`wasser`, `normal`, `feuer` ... of one scene; why is not looked at).
+- The action commands of the 2009 build (`eIndividualAction`, `eActivateStandardCommand` ... the five constants that only this build has) are not looked at; nor is how the 2009 build decides what a script command means (the project is
+  version 0x7F, so `UpdateVersion` applies the fixes up to 0xBA; that they give what the 2009 engine did is not known).
+- The savegames, the options (`config.ini`), the subtitles and the other languages of the movies (the 2009 files have one audio track).

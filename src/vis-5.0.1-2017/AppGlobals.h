@@ -22,12 +22,19 @@ extern SDL_GLContext VSPlayerContext;
  *  tools of the 2017 build's shaders and camera that Deponia 1 does not use. */
 enum class EngineBuild {
 	k2019,   ///< 8 Feb 2019, -O2: Deponia 1 (the default, and the build of every game that is not known)
-	k2017    ///< 6 Sep 2017, -O0: Deponia 4 (Doomsday)
+	k2017,   ///< 6 Sep 2017, -O0: Deponia 4 (Doomsday)
+	k2009    ///< 20 Jul 2009, MSVC 7.10: The Whispered World (an older release than 5.0.1: see src/vis-5.0.1-2017/VERSIONS-whisperedworld2009.md). Chosen by
+	         ///< the container (a little endian directory), never by the name; the keys of the data are the MD5 of the UTF-16 password, the project
+	         ///< is XML with the names T<id> and the ids of 52 and up are 48 less than in the later engines
 };
 
 /** The build whose behaviour is followed. Chosen when the game's data is loaded (selectEngineBuild() in AppFunctions.cpp, by the
  *  name of the game; the environment variable VIS_ENGINE_BUILD=2017 or 2019 overrides it). */
 extern EngineBuild g_engineBuild;
+
+/** The version of the project that the first read of the data gave (the build of 2009 reads its XML project whole at once, so the second read of
+ *  the later builds does not take place and UpdateVersion() is given this one). */
+extern int g_projectVersion;
 
 extern wxString strAppName;
 extern wxSize surfaceSize;

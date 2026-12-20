@@ -4,6 +4,7 @@
 #include <cstring>
 
 #include "Diagnostics.h"
+#include "AppGlobals.h"
 #include "EventHandler.h"
 #include "TTempFile.h"
 #include "baselib/BuildProgressEvent.h"
@@ -169,16 +170,86 @@ bool TComposedFile::InitEntries() {
 		return false;
 	}
 
-	unsigned long entryCount = static_cast<unsigned long>(ByteStreamToLong(buffer.GetData() + 4));
-	if (entryCount > 0x1869F)
-		return couldNotOpen();
+	// The directory of the builds of 2017 and 2019 is big endian and its key is the MD5 of the narrow password. The build of 2009 (The Whispered World)
+	// has a little endian directory and the MD5 of the UTF-16 password: when the first reading does not give a directory ("HDR" ... "END"), the other
+	// is tried, and the build is then 2009 (g_engineBuild; TMemoryBuffer::Decrypt hashes the key as that build does).
+	unsigned char head[4];
+	std::memcpy(head, buffer.GetData() + 4, 4);
 
-	_entries.clear();
-	_entries.reserve(entryCount);
+	const EngineBuild savedBuild = g_engineBuild;
+	bool legacy = false;
+	unsigned long entryCount = 0;
+	unsigned long tableSize = 0;
+	bool tooMany = false;
+	bool found = false;
+	std::vector<SEntryInfo> entries;
 
-	unsigned long tableSize = entryCount * 16 + 6;
-	buffer.Init(tableSize);
-	if (file.ReadToBuf(buffer, tableSize) != tableSize || !buffer.Decrypt(wxString(_encryptionKey), nullptr, 0)) {
+	for (int attempt = 0; attempt < 2; attempt++) {
+		legacy = attempt == 1;
+
+		if (legacy)
+			g_engineBuild = EngineBuild::k2009;
+
+		entryCount = legacy ? (static_cast<unsigned long>(head[0]) | (static_cast<unsigned long>(head[1]) << 8) | (static_cast<unsigned long>(head[2]) << 16) |
+		                       (static_cast<unsigned long>(head[3]) << 24))
+		                    : static_cast<unsigned long>(ByteStreamToLong(head));
+
+		if (entryCount > 0x1869F) {
+			tooMany = true;
+			continue;
+		}
+
+		tooMany = false;
+		tableSize = entryCount * 16 + 6;
+		file.Seek(8, 0);
+		buffer.Init(tableSize);
+
+		if (file.ReadToBuf(buffer, tableSize) != tableSize || !buffer.Decrypt(wxString(_encryptionKey), nullptr, 0))
+			continue;
+
+		const unsigned char *check = buffer.GetData();
+
+		if (check[0] != 'H' || check[1] != 'D' || check[2] != 'R' || check[tableSize - 3] != 'E' || check[tableSize - 2] != 'N' ||
+		    check[tableSize - 1] != 'D')
+			continue;
+
+		entries.clear();
+
+		const unsigned char *record = check + 3;
+
+		for (unsigned long i = 0; i < entryCount; i++, record += 16) {
+			SEntryInfo entry;
+
+			if (legacy) {
+				auto little = [](const unsigned char *bytes) {
+					return static_cast<long>(static_cast<unsigned long>(bytes[0]) | (static_cast<unsigned long>(bytes[1]) << 8) |
+					                         (static_cast<unsigned long>(bytes[2]) << 16) | (static_cast<unsigned long>(bytes[3]) << 24));
+				};
+
+				entry.containerOffset = little(record);
+				entry.byteSize = little(record + 4);
+				entry.uncompressedLength = little(record + 8);
+				entry.contentFlags = little(record + 12);
+			} else {
+				entry.containerOffset = ByteStreamToLong(record);
+				entry.byteSize = ByteStreamToLong(record + 4);
+				entry.uncompressedLength = ByteStreamToLong(record + 8);
+				entry.contentFlags = ByteStreamToLong(record + 12);
+			}
+
+			entries.push_back(entry);
+		}
+
+		found = true;
+		break;
+	}
+
+	if (!found) {
+		g_engineBuild = savedBuild;
+
+		if (tooMany)
+			return couldNotOpen();
+
 		if (wxLog::loglevel >= 0)
 			wxLog::logexpanded(L"Failed to initialize the composed file '%s'. Invalid header. Should be VIS3, but "
 			                   L"was %s",
@@ -187,22 +258,10 @@ bool TComposedFile::InitEntries() {
 		return false;
 	}
 
-	const unsigned char *data = buffer.GetData();
-	if (data[0] != 'H' || data[1] != 'D' || data[2] != 'R')
-		return invalidHeader();
+	if (!legacy)
+		g_engineBuild = savedBuild;
 
-	const unsigned char *record = data + 3;
-	for (unsigned long i = 0; i < entryCount; i++, record += 16) {
-		SEntryInfo entry;
-		entry.containerOffset = ByteStreamToLong(record);
-		entry.byteSize = ByteStreamToLong(record + 4);
-		entry.uncompressedLength = ByteStreamToLong(record + 8);
-		entry.contentFlags = ByteStreamToLong(record + 12);
-		_entries.push_back(entry);
-	}
-
-	if (record[0] != 'E' || record[1] != 'N' || record[2] != 'D')
-		return invalidHeader();
+	_entries = entries;
 
 	// Offsets in the directory are relative to its own end.
 	long long base = file.GetCurrentPos();

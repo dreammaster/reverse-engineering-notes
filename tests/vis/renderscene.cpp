@@ -283,7 +283,7 @@ int main(int argc, char **argv) {
 	control->ExecuteStartingAction();
 
 	for (int frame = 0; frame < frames; frame++) {
-		if (frame == 10 && getenv("RENDER_SCENE")) {
+		if (frame == (getenv("RENDER_SCENE_FRAME") ? atoi(getenv("RENDER_SCENE_FRAME")) : 10) && getenv("RENDER_SCENE")) {
 			// goes to the first object of the scene that has this name (the first characters of it)
 			std::string wanted = getenv("RENDER_SCENE");
 			TVList scenes;
@@ -308,6 +308,19 @@ int main(int argc, char **argv) {
 				// (the game's own actions take the scenes from the dark: the brightness is set by them)
 				TVisObjRef(scene).SetValue(kSceneBrightness, 100, TSendEventEnum::kSendEvent);
 				break;
+			}
+		}
+		if (frame == 3 && getenv("RENDER_GAMEINT")) {
+			// RENDER_GAMEINT=id,id... (hexadecimal ids of fields of the game) prints their integer values
+			std::string ids = getenv("RENDER_GAMEINT");
+			size_t at = 0;
+
+			while (at < ids.size()) {
+				int field = static_cast<int>(strtol(ids.c_str() + at, nullptr, 16));
+				size_t end = ids.find(',', at);
+
+				printf("game field 0x%X = %d\n", field, control->GetVisionaire()->GetGame().GetInt(field));
+				at = (end == std::string::npos) ? ids.size() : end + 1;
 			}
 		}
 		if (frame == (getenv("RENDER_LUA_FRAME") ? atoi(getenv("RENDER_LUA_FRAME")) : 3) && getenv("RENDER_LUA"))
@@ -412,6 +425,19 @@ int main(int argc, char **argv) {
 		}
 		if (control->IsVideoPlaying()) {
 			// (the main loop only runs the movie while one plays; without a player it ends at once)
+			if (getenv("RENDER_SKIP")) {
+				// RENDER_SKIP=frame,frame... presses a key at those frames (a movie that can be skipped ends)
+				std::string skips = std::string(",") + getenv("RENDER_SKIP") + ",";
+
+				if (skips.find("," + std::to_string(frame) + ",") != std::string::npos) {
+					SDL_Event key;
+
+					memset(&key, 0, sizeof(key));
+					key.type = SDL_KEYDOWN;
+					SDL_PushEvent(&key);
+					printf("key at frame %d\n", frame);
+				}
+			}
 			bool playing = control->VideoFrame();
 
 			if (frame % every == every - 1) {

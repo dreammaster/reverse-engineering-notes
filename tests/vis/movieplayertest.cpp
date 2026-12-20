@@ -39,6 +39,29 @@ int main() {
 	CHECK(!player->Open(L"movietest_not_there.mkv", settings));
 	CHECK(!player->Frame(nullptr));
 
+	// the other codecs of the movies (Theora in vv013 and vv016, H.264 with AAC in vv019: The Whispered World Special Edition): each
+	// shows a picture at the start and after a seek, and the clock goes on
+	for (const wchar_t *file : {L"videos/video.vv013", L"videos/video.vv016", L"videos/video.vv019"}) {
+		TMoviePlayer *codecPlayer = CreateMatroskaMoviePlayer();
+
+		if (!codecPlayer->Open(wxString(file), settings)) {
+			delete codecPlayer;
+			continue;
+		}
+
+		printf("%ls: %dx%d, %.1f s\n", file, codecPlayer->GetWidth(), codecPlayer->GetHeight(), codecPlayer->GetDuration());
+		CHECK(codecPlayer->GetWidth() > 0 && codecPlayer->GetHeight() > 0 && codecPlayer->GetDuration() > 1.0f);
+		CHECK(codecPlayer->Frame(nullptr));
+
+		codecPlayer->Seek(codecPlayer->GetDuration() / 2.0f);
+		CHECK(codecPlayer->Frame(nullptr));
+		wxMilliSleep(200);
+		CHECK(codecPlayer->Frame(nullptr));
+		CHECK(codecPlayer->GetTime() >= codecPlayer->GetDuration() / 2.0f);
+		codecPlayer->Close();
+		delete codecPlayer;
+	}
+
 	if (!player->Open(L"videos/video.vv001", settings)) {
 		printf("(no real movie here)\n%d failures\n", failures);
 		delete player;

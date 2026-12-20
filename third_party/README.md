@@ -13,6 +13,9 @@ Source of the libraries of the original game that Deponia 1 needs, at the versio
 | `harfbuzz` | https://github.com/harfbuzz/harfbuzz | 1.8.8 (63be5dc) | MIT (Old MIT) |
 | `libvpx` | https://github.com/webmproject/libvpx | v1.7.0 (f80be22) | BSD 3-clause |
 | `vorbis` | https://github.com/xiph/vorbis | v1.3.5 (f409320) | BSD 3-clause |
+| `libtheora` | https://github.com/xiph/theora | v1.1.1 (7ffd8b2) | BSD 3-clause |
+| `openh264` | https://github.com/cisco/openh264 | v2.4.1 (c59550a) | BSD 2-clause |
+| `faad2` | https://github.com/knik0/faad2 | 2.10.1 (3918dee) | GPL 2 (see below) |
 | `SDL2` | https://github.com/libsdl-org/SDL | release-2.30.9 (c98c4fb) | zlib |
 | `freetype` | https://github.com/freetype/freetype | VER-2-8 (2.8.0, a12a344) | FreeType License (FTL) |
 | `lua54` | https://www.lua.org/ftp/lua-5.4.0.tar.gz | 5.4.0 (sha256 eac0836e...) | MIT |
@@ -26,6 +29,13 @@ Unicode functions and the FreeType glue, built with HAVE_OT, HAVE_FALLBACK, HAVE
 other CPUs). It is not a library of the original: its FFmpeg decodes VP8 with its own code. It stands in for that decoder (the movies are the same
 VP8 files). The headers in `libvpx/generated/` are what `configure --target=generic-gnu --disable-vp9 --disable-vp8-encoder --disable-multithread`
 and `build/make/rtcd.pl --arch=generic` make (`vpx_version.h` by hand, "v1.7.0"), so that the library is built without `make`.
+
+`libtheora`, `openh264` and `faad2` are the decoders for the movies of The Whispered World Special Edition (`videos/video.vv013` and `vv016` are Theora,
+`vv019` is H.264 with AAC; the other games' movies are VP8 and Vorbis). They are not libraries of the original either: its FFmpeg 2.8 decodes them with its own code.
+`libtheora` is the decoder of the release (`lib/` without the encoder, the x86 and ARM code, `include/theora/`); `openh264` is the decoder only (`codec/api`,
+`codec/common`, `codec/decoder`, built without its assembler: only the C++ files are compiled); `faad2` is `libfaad/` (with its `codebook/` tables) and `include/neaacdec.h`. Build them with `tools/build_third_party.py theoradec openh264 faad`. FAAD2 is GPL 2: the player that uses it is
+for study, as the other parts are; ScummVM's own AAC decoder (faad2 is optional there too) replaces it in the engine module. The wrapper that the player uses is
+`src/vis-5.0.1-2017/TMovieCodecs.{h,cpp}` (one class for each codec, behind `TVideoDecoder` and `TAudioDecoder`).
 
 `SDL2` is `include/`, `src/` and the CMake files of the release, built with cmake and ninja (`tools/build_third_party.py sdl2`) for the standalone player
 (`SDL=1 tools/build.sh 5.0.1-2017`). The original has SDL2 ~2.0.4 (THIRD_PARTY.md); a newer 2.x is used because the old sources do not build with a current

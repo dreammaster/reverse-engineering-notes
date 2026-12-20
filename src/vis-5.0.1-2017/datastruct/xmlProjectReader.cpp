@@ -1082,6 +1082,12 @@ bool TXMLProjectReader::ReadXMLDoc(TVedFile &file, const wxString &password, int
 				wxLog::logexpanded(L"Could not decrypt file");
 			return false;
 		}
+		// (a whole entry that is zlib compressed: the project of the build of 2009, flags 3, is that)
+		if (file.IsContentCompressed() && !g_xmlBuffer.Uncompress(file.GetUncompressedLength())) {
+			if (wxLog::loglevel >= 0)
+				wxLog::logexpanded(L"Could not uncompress file");
+			return false;
+		}
 		g_xmlBuffer.AppendByte(0);
 	}
 

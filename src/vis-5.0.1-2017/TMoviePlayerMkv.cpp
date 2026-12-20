@@ -1,16 +1,19 @@
-// The player of the movies of the game (TMoviePlayer): Matroska files with a VP8 video (libvpx, third_party/libvpx), a Vorbis track for
-// each language and subtitles as ASS text for each language. It does what the ffplay of the original does with the part of it that
-// is for these files: the clock, the decoding of the pictures that are due, the picture drawn in the middle of the window with
-// black round it, the subtitles of the language the game asks for in the font of the video subtitles (the position the game sets),
-// a click or a key that ends a movie that can be skipped, the pause, the seek, the loop, and a picture that a script draws itself.
-// What the events of the mouse, touch and controller are for is the game's (the event function).
-// The sound is the Vorbis track of the language the game asks for (libvorbis, third_party/vorbis): its packets are decoded a little
-// ahead of the clock and mixed (resampled to 48000 Hz) by soundengine::AudioMixer with the volume of the movies; the clock is the
-// one of the system, the mixer goes by it too. The subtitles are drawn as plain text (the styles and the positions of the ASS lines
-// are not used).
+// The player of the movies of the game (TMoviePlayer): Matroska files with a video (VP8, Theora or H.264: TMovieCodecs.cpp), an audio
+// track for each language (Vorbis or AAC) and subtitles as ASS text for each language. It does what the ffplay of the original does
+// with the part of it that is for these files: the clock, the decoding of the pictures that are due, the picture drawn in the middle
+// of the window with black round it, the subtitles of the language the game asks for in the font of the video subtitles (the position
+// the game sets), a click or a key that ends a movie that can be skipped, the pause, the seek, the loop, and a picture that a script
+// draws itself. What the events of the mouse, touch and controller are for is the game's (the event function).
+// The sound is the track of the language the game asks for: its packets are decoded a little ahead of the clock and mixed (resampled
+// to 48000 Hz) by soundengine::AudioMixer with the volume of the movies; the clock is the one of the system, the mixer goes by it
+// too. The subtitles are drawn as plain text (the styles and the positions of the ASS lines are not used).
+// The blocks of a video are in the order of decoding, the pictures in the order of display (H.264 with B frames: a block can give no
+// picture, or one of an earlier time than the one before); the pictures are kept in a queue with the time each has, and the player
+// takes the newest of those whose time has come.
 #include <algorithm>
 #include <cctype>
 #include <cstring>
+#include <deque>
 #include <memory>
 #include <vector>
 
@@ -23,12 +26,8 @@
 #include "vscommon/cfont.h"
 #include "vscommon/fontManager.h"
 
+#include "TMovieCodecs.h"
 #include "soundengine/audioMixer.h"
-
-#include "vpx/vp8dx.h"
-#include "vpx/vpx_decoder.h"
-
-#include <vorbis/codec.h>
 
 namespace {
 
@@ -81,72 +80,26 @@ struct SubtitleCue {
 	std::string _text;
 };
 
-/** The audio track of a movie: the packets of Vorbis are decoded and their samples kept until the mixer takes them (resampled, by
- *  linear interpolation, to the rate of the mixer). */
+/** The audio track of a movie: the packets are decoded (TMovieCodecs.cpp) and their samples kept until the mixer takes them (resampled,
+ *  by linear interpolation, to the rate of the mixer). */
 class TMovieAudio : public soundengine::AudioSource {
 public:
 	~TMovieAudio() override {
 		Close();
 	}
 
-	/** The three headers are in the codec private data of the track, with the lacing of Xiph: the number of packets less one, the
-	 *  sizes of all but the last, then the packets. */
 	bool Open(const TMatroskaFile::Track &track) {
 		Close();
 
-		const std::vector<uint8_t> &data = track._codecPrivate;
+		_decoder = CreateAudioDecoder(track._codecId);
 
-		if (data.empty() || data[0] != 2)
-			return false;
-
-		size_t at = 1;
-		size_t sizes[3] = {0, 0, 0};
-
-		for (int i = 0; i < 2; i++) {
-			uint8_t part;
-
-			do {
-				if (at >= data.size())
-					return false;
-
-				part = data[at++];
-				sizes[i] += part;
-			} while (part == 255);
-		}
-
-		if (at + sizes[0] + sizes[1] > data.size())
-			return false;
-
-		sizes[2] = data.size() - at - sizes[0] - sizes[1];
-		vorbis_info_init(&_info);
-		vorbis_comment_init(&_comment);
-		_started = true;
-
-		for (int i = 0; i < 3; i++) {
-			ogg_packet packet;
-
-			std::memset(&packet, 0, sizeof(packet));
-			packet.packet = const_cast<unsigned char *>(&data[at]);
-			packet.bytes = static_cast<long>(sizes[i]);
-			packet.b_o_s = (i == 0);
-			packet.packetno = i;
-
-			if (vorbis_synthesis_headerin(&_info, &_comment, &packet) != 0) {
-				Close();
-				return false;
-			}
-
-			at += sizes[i];
-		}
-
-		if (vorbis_synthesis_init(&_dsp, &_info) != 0) {
-			Close();
+		if (!_decoder || !_decoder->Open(track)) {
+			_decoder.reset();
 			return false;
 		}
 
-		vorbis_block_init(&_dsp, &_block);
 		_ready = true;
-		_step = static_cast<double>(_info.rate) / soundengine::AudioMixer::kSampleRate;
+		setRate(_decoder->GetRate() > 0 ? _decoder->GetRate() : static_cast<int>(track._sampleRate));
 		soundengine::AudioMixer::Get().AddSource(this);
 		return true;
 	}
@@ -155,18 +108,8 @@ public:
 		if (_ready)
 			soundengine::AudioMixer::Get().RemoveSource(this);
 
-		if (_ready) {
-			vorbis_block_clear(&_block);
-			vorbis_dsp_clear(&_dsp);
-		}
-
-		if (_started) {
-			vorbis_comment_clear(&_comment);
-			vorbis_info_clear(&_info);
-		}
-
 		_ready = false;
-		_started = false;
+		_decoder.reset();
 		_queue.clear();
 		_read = 0;
 		_phase = 0.0;
@@ -177,29 +120,14 @@ public:
 		if (!_ready)
 			return;
 
+		std::vector<float> samples;
+
+		_decoder->Decode(data, samples);
+
 		auto lock = soundengine::AudioMixer::Get().Lock();
-		ogg_packet packet;
 
-		std::memset(&packet, 0, sizeof(packet));
-		packet.packet = const_cast<unsigned char *>(data.data());
-		packet.bytes = static_cast<long>(data.size());
-		packet.granulepos = -1;
-		packet.packetno = _packet++;
-
-		if (vorbis_synthesis(&_block, &packet) != 0 || vorbis_synthesis_blockin(&_dsp, &_block) != 0)
-			return;
-
-		float **pcm;
-		int samples;
-
-		while ((samples = vorbis_synthesis_pcmout(&_dsp, &pcm)) > 0) {
-			for (int i = 0; i < samples; i++) {
-				_queue.push_back(pcm[0][i]);
-				_queue.push_back(_info.channels > 1 ? pcm[1][i] : pcm[0][i]);
-			}
-
-			vorbis_synthesis_read(&_dsp, samples);
-		}
+		setRate(_decoder->GetRate());
+		_queue.insert(_queue.end(), samples.begin(), samples.end());
 	}
 
 	/** What is decoded and not yet played is dropped (a seek). */
@@ -209,7 +137,7 @@ public:
 
 		auto lock = soundengine::AudioMixer::Get().Lock();
 
-		vorbis_synthesis_restart(&_dsp);
+		_decoder->Reset();
 		_queue.clear();
 		_read = 0;
 		_phase = 0.0;
@@ -256,19 +184,30 @@ public:
 	}
 
 private:
-	vorbis_info _info;
-	vorbis_comment _comment;
-	vorbis_dsp_state _dsp;
-	vorbis_block _block;
-	bool _started = false;
+	void setRate(int rate) {
+		if (rate > 0)
+			_step = static_cast<double>(rate) / soundengine::AudioMixer::kSampleRate;
+	}
+
+	std::unique_ptr<TAudioDecoder> _decoder;
 	bool _ready = false;
 	bool _paused = false;
 	float _gain = 1.0f;
 	double _step = 1.0;
 	double _phase = 0.0;
-	long long _packet = 3;
 	std::vector<float> _queue;   // frames of two floats at the rate of the track
 	size_t _read = 0;            // the frame of the queue that is played now
+};
+
+/** A picture that is decoded and waits for its time (the planes are the decoder's, copied). */
+struct QueuedPicture {
+	long long _timeMs = 0;
+	int _width = 0;
+	int _height = 0;
+	int _chromaShiftX = 1;
+	int _chromaShiftY = 1;
+	int _strides[3] = {0, 0, 0};
+	std::vector<uint8_t> _planes[3];
 };
 
 class TMatroskaMoviePlayer : public TMoviePlayer {
@@ -344,11 +283,13 @@ private:
 
 	bool startDecoder();
 	void stopDecoder();
+	/** Gives the decoder the next block and keeps the picture that comes of it; false when there is none left. */
+	bool decodeNext();
 	/** Decodes the audio that is due in the next half second. */
 	void decodeAudio();
 	/** Decodes the pictures that are due; false when the movie is over. */
 	bool advance();
-	void convertPicture(const vpx_image_t *image);
+	void convertPicture(const QueuedPicture &picture);
 	void releasePicture();
 	void drawPicture(float x, float y, float width, float height);
 	void drawSubtitles(long long time);
@@ -361,10 +302,13 @@ private:
 	TMatroskaFile _file;
 	TMovieSettings _settings;
 	bool _open = false;
-	bool _decoderStarted = false;
-	vpx_codec_ctx_t _codec;
-	std::vector<size_t> _videoBlocks;      // the indexes (of the blocks of the file) of the pictures
-	size_t _nextVideo = 0;
+	std::unique_ptr<TVideoDecoder> _video;
+	TMatroskaFile::Track _videoTrack;
+	std::vector<size_t> _videoBlocks;      // the indexes (of the blocks of the file) of the pictures, in the order of the file
+	std::vector<long long> _times;         // the times of the pictures, in the order of display
+	size_t _nextVideo = 0;                 // the next block to give to the decoder
+	size_t _decoded = 0;                   // the pictures that the decoder has given
+	std::deque<QueuedPicture> _pictures;   // the ones decoded and not shown, in the order of display
 	std::vector<SubtitleCue> _cues;
 	int _width = 0;
 	int _height = 0;
@@ -394,9 +338,10 @@ bool TMatroskaMoviePlayer::Open(const wxString &path, const TMovieSettings &sett
 
 	const TMatroskaFile::Track *video = _file.FindTrack(TMatroskaFile::kVideo);
 
-	if (!video || video->_codecId != "V_VP8")
+	if (!video || !CreateVideoDecoder(video->_codecId))
 		return false;
 
+	_videoTrack = *video;
 	_width = video->_width;
 	_height = video->_height;
 
@@ -404,16 +349,25 @@ bool TMatroskaMoviePlayer::Open(const wxString &path, const TMovieSettings &sett
 		_frameMs = std::max<long long>(1, video->_defaultDurationNs / 1000000);
 
 	_videoBlocks.clear();
+	_times.clear();
 
 	const std::vector<TMatroskaFile::Block> &blocks = _file.GetBlocks();
 
 	for (size_t i = 0; i < blocks.size(); i++) {
-		if (blocks[i]._track == video->_number)
+		if (blocks[i]._track == video->_number) {
 			_videoBlocks.push_back(i);
+			_times.push_back(blocks[i]._timeMs);
+		}
 	}
 
 	if (_videoBlocks.empty())
 		return false;
+
+	std::sort(_times.begin(), _times.end());
+
+	// (a file that does not say how long a picture is shown: the average of the times)
+	if (video->_defaultDurationNs <= 0 && _times.size() > 1)
+		_frameMs = std::max<long long>(1, (_times.back() - _times.front()) / static_cast<long long>(_times.size() - 1));
 
 	// the subtitles of the language of the game (none: no subtitles)
 	_cues.clear();
@@ -437,7 +391,7 @@ bool TMatroskaMoviePlayer::Open(const wxString &path, const TMovieSettings &sett
 	std::string audioLanguage(static_cast<const char *>(settings.audioLanguage.mb_str()));
 
 	for (const TMatroskaFile::Track &track : _file.GetTracks()) {
-		if (track._type != TMatroskaFile::kAudio || track._codecId != "A_VORBIS")
+		if (track._type != TMatroskaFile::kAudio || (track._codecId != "A_VORBIS" && track._codecId != "A_AAC"))
 			continue;
 
 		if (!audio)
@@ -469,6 +423,8 @@ bool TMatroskaMoviePlayer::Open(const wxString &path, const TMovieSettings &sett
 	_over = false;
 	_hasPicture = false;
 	_nextVideo = 0;
+	_decoded = 0;
+	_pictures.clear();
 	_open = true;
 	return true;
 }
@@ -481,26 +437,20 @@ void TMatroskaMoviePlayer::Close() {
 	releasePicture();
 	_file.Close();
 	_videoBlocks.clear();
+	_times.clear();
+	_pictures.clear();
 	_cues.clear();
 	_open = false;
 }
 
 bool TMatroskaMoviePlayer::startDecoder() {
 	stopDecoder();
-	std::memset(&_codec, 0, sizeof(_codec));
-
-	if (vpx_codec_dec_init(&_codec, vpx_codec_vp8_dx(), nullptr, 0) != VPX_CODEC_OK)
-		return false;
-
-	_decoderStarted = true;
-	return true;
+	_video = CreateVideoDecoder(_videoTrack._codecId);
+	return _video && _video->Open(_videoTrack);
 }
 
 void TMatroskaMoviePlayer::stopDecoder() {
-	if (_decoderStarted) {
-		vpx_codec_destroy(&_codec);
-		_decoderStarted = false;
-	}
+	_video.reset();
 }
 
 void TMatroskaMoviePlayer::releasePicture() {
@@ -580,25 +530,26 @@ void TMatroskaMoviePlayer::parseSubtitles(const TMatroskaFile::Track &track) {
 	}
 }
 
-/** The colours of a picture of planes (I420, the limited range of BT.601) as RGBA pixels, in a sprite of the backend. */
-void TMatroskaMoviePlayer::convertPicture(const vpx_image_t *image) {
-	if (!graphics || !image || image->fmt != VPX_IMG_FMT_I420)
+/** The colours of a picture of planes (the limited range of BT.601, what swscale makes of a picture that does not say) as RGBA pixels,
+ *  in a sprite of the backend. */
+void TMatroskaMoviePlayer::convertPicture(const QueuedPicture &picture) {
+	if (!graphics || picture._width <= 0 || picture._height <= 0)
 		return;
 
-	const int width = static_cast<int>(image->d_w);
-	const int height = static_cast<int>(image->d_h);
+	const int width = picture._width;
+	const int height = picture._height;
 	std::vector<uint8_t> rgba(static_cast<size_t>(width) * height * 4);
 
 	for (int y = 0; y < height; y++) {
-		const uint8_t *lumaRow = image->planes[VPX_PLANE_Y] + static_cast<ptrdiff_t>(y) * image->stride[VPX_PLANE_Y];
-		const uint8_t *uRow = image->planes[VPX_PLANE_U] + static_cast<ptrdiff_t>(y / 2) * image->stride[VPX_PLANE_U];
-		const uint8_t *vRow = image->planes[VPX_PLANE_V] + static_cast<ptrdiff_t>(y / 2) * image->stride[VPX_PLANE_V];
+		const uint8_t *lumaRow = picture._planes[0].data() + static_cast<ptrdiff_t>(y) * picture._strides[0];
+		const uint8_t *uRow = picture._planes[1].data() + static_cast<ptrdiff_t>(y >> picture._chromaShiftY) * picture._strides[1];
+		const uint8_t *vRow = picture._planes[2].data() + static_cast<ptrdiff_t>(y >> picture._chromaShiftY) * picture._strides[2];
 		uint8_t *out = &rgba[static_cast<size_t>(y) * width * 4];
 
 		for (int x = 0; x < width; x++) {
 			int luma = (lumaRow[x] - 16) * 298;
-			int u = uRow[x / 2] - 128;
-			int v = vRow[x / 2] - 128;
+			int u = uRow[x >> picture._chromaShiftX] - 128;
+			int v = vRow[x >> picture._chromaShiftX] - 128;
 			int red = (luma + 409 * v + 128) >> 8;
 			int green = (luma - 100 * u - 208 * v + 128) >> 8;
 			int blue = (luma + 516 * u + 128) >> 8;
@@ -617,6 +568,8 @@ void TMatroskaMoviePlayer::convertPicture(const vpx_image_t *image) {
 		releasePicture();
 		_picture = sprite;
 		_hasPicture = true;
+		_width = width;
+		_height = height;
 	}
 }
 
@@ -635,41 +588,78 @@ void TMatroskaMoviePlayer::decodeAudio() {
 	}
 }
 
+bool TMatroskaMoviePlayer::decodeNext() {
+	TMovieImage image;
+	bool got = false;
+
+	if (_nextVideo < _videoBlocks.size()) {
+		const TMatroskaFile::Block &block = _file.GetBlocks()[_videoBlocks[_nextVideo++]];
+
+		if (!_file.ReadBlock(block, _data) || !_video->Decode(_data, block._timeMs))
+			return true;
+
+		got = _video->GetImage(image, false);
+	} else {
+		// (no more blocks: the pictures that the decoder holds back for the order of display)
+		got = _video->GetImage(image, true);
+
+		if (!got)
+			return false;
+	}
+
+	if (!got)
+		return true;
+
+	QueuedPicture picture;
+
+	picture._timeMs = image._timeMs;
+	picture._width = image._width;
+	picture._height = image._height;
+	picture._chromaShiftX = image._chromaShiftX;
+	picture._chromaShiftY = image._chromaShiftY;
+
+	for (int i = 0; i < 3; i++) {
+		int shiftY = i == 0 ? 0 : image._chromaShiftY;
+		int rows = (image._height + (1 << shiftY) - 1) >> shiftY;
+
+		picture._strides[i] = image._strides[i];
+		picture._planes[i].assign(image._planes[i], image._planes[i] + static_cast<size_t>(rows) * image._strides[i]);
+	}
+
+	_pictures.push_back(std::move(picture));
+	_decoded++;
+	return true;
+}
+
 bool TMatroskaMoviePlayer::advance() {
-	const std::vector<TMatroskaFile::Block> &blocks = _file.GetBlocks();
 	long long time = currentTime();
 
 	decodeAudio();
 
-	while (_nextVideo < _videoBlocks.size()) {
-		const TMatroskaFile::Block &block = blocks[_videoBlocks[_nextVideo]];
-
-		if (block._timeMs > time)
+	// the pictures that are due: the next one in the order of display is, and the decoder may need more blocks before it gives it.
+	// (A picture that is late is dropped as soon as a later one is also due, so that a seek decodes from the key frame without
+	// keeping the pictures on the way; the queue is kept short in any case.)
+	while (_decoded < _times.size() && _times[_decoded] <= time && _pictures.size() < 16) {
+		if (!decodeNext()) {
+			_decoded = _times.size();
 			break;
+		}
 
-		_nextVideo++;
-
-		if (!_file.ReadBlock(block, _data))
-			continue;
-
-		if (vpx_codec_decode(&_codec, _data.data(), static_cast<unsigned int>(_data.size()), nullptr, 0) != VPX_CODEC_OK)
-			continue;
-
-		// (the picture is only made for the last one that is due: the others are only decoded)
-		bool last = _nextVideo >= _videoBlocks.size() || blocks[_videoBlocks[_nextVideo]]._timeMs > time;
-
-		if (!last)
-			continue;
-
-		vpx_codec_iter_t iterator = nullptr;
-		const vpx_image_t *image = vpx_codec_get_frame(&_codec, &iterator);
-
-		if (image)
-			convertPicture(image);
+		while (_pictures.size() > 1 && _pictures[1]._timeMs <= time)
+			_pictures.pop_front();
 	}
 
-	if (_nextVideo >= _videoBlocks.size()) {
-		long long end = blocks[_videoBlocks.back()]._timeMs + _frameMs;
+	// the picture to show: the newest of those whose time has come
+	if (!_pictures.empty() && _pictures.front()._timeMs <= time) {
+		while (_pictures.size() > 1 && _pictures[1]._timeMs <= time)
+			_pictures.pop_front();
+
+		convertPicture(_pictures.front());
+		_pictures.pop_front();
+	}
+
+	if (_decoded >= _times.size() && _pictures.empty()) {
+		long long end = _times.back() + _frameMs;
 
 		if (time >= end) {
 			if (!_loop)
@@ -689,16 +679,25 @@ void TMatroskaMoviePlayer::Seek(float seconds) {
 	const std::vector<TMatroskaFile::Block> &blocks = _file.GetBlocks();
 	long long target = std::max<long long>(0, static_cast<long long>(seconds * 1000.0f));
 
-	// the last picture at the time, and the key frame before it: the decoding goes on from there
+	// the last key frame at or before the time: the decoding goes on from there
 	size_t index = 0;
 
-	while (index + 1 < _videoBlocks.size() && blocks[_videoBlocks[index + 1]]._timeMs <= target)
-		index++;
+	for (size_t i = 0; i < _videoBlocks.size(); i++) {
+		const TMatroskaFile::Block &block = blocks[_videoBlocks[i]];
 
-	while (index > 0 && !blocks[_videoBlocks[index]]._keyFrame)
-		index--;
+		if (block._timeMs > target)
+			break;
 
-	startDecoder();
+		if (block._keyFrame)
+			index = i;
+	}
+
+	if (_video)
+		_video->Reset();
+	else
+		startDecoder();
+
+	_pictures.clear();
 
 	if (_hasAudio) {
 		// (the packet before the time too: the windows of the blocks overlap)
@@ -710,6 +709,8 @@ void TMatroskaMoviePlayer::Seek(float seconds) {
 	}
 
 	_nextVideo = index;
+	// (the pictures before the key frame in the order of display are not made again)
+	_decoded = static_cast<size_t>(std::lower_bound(_times.begin(), _times.end(), blocks[_videoBlocks[index]]._timeMs) - _times.begin());
 	_position = target;
 	_started = wxGetLocalTimeMillis();
 	_over = false;

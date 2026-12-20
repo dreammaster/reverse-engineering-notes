@@ -23,6 +23,8 @@ differently, and the exact comparisons of the geometry (`LineInPolygonSet`) then
 | upgrade63test | the first upgrades (0x63 and after): visibilities, renumbered commands, swapped links, fonts, texts, dialog parts |
 | pictest | the pictures in memory: pixels, mirror, parts, paste, scaling, the bitmap of the transparent |
 | zlibtest | the zlib stand-in: streams made by the real zlib (fixed, dynamic, stored), refused bad streams |
+| pngtest | the PNG reader (`TPicturePNG.cpp`, no libpng): files made in the test (RGBA, RGB, grey, 1, 4 and 16 bits, a palette with tRNS, the five filters, data in two IDAT chunks), the header, a file that is not a PNG, a size too big, a cut file |
+| oggtest | the Ogg movies of The Whispered World (2009) in `TMatroskaFile` (`baselib/matroskaOgg.cpp`): a Theora and a Vorbis track made in the test (the headers on their own pages, key frames, a packet with nothing in it, audio times from the pages, a packet split in two pages) and the same file with the first 0x12C bytes scrambled |
 | upgrade71test | the upgrade of version 0x71: the interfaces of the characters become the game's, with a class each |
 | loadtest | load, save and load again, actions, items, scripts, a text, a dialog |
 | savetest | `SaveSaveGame` / `LoadSaveGame` |

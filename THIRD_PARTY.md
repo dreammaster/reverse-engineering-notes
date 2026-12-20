@@ -33,6 +33,10 @@ FFmpeg 2.8.x (`libavcodec.so.56`, `libavformat.so.56`, `libavutil.so.54`, `libsw
 `libavfilter.so.5`, `libavdevice.so.56`), OpenAL (`libopenal.so.1`), libpng12, zlib 1.2.8 (`libz.so.1`), and the GOG Galaxy SDK
 (proprietary, not needed). FFmpeg plays the 42 `videos/video.vvNNN` files: **Matroska with VP8 video and Vorbis audio**.
 
+The other games that run on this engine have other movies: **The Whispered World Special Edition** (`videos/video.vv013`, `vv016`: **Theora**, no sound; `vv019`: **H.264
+(High profile, B-frames) + AAC-LC**; found in the Matroska headers of the data, see `src/vis-4.2.5-2015/VERSIONS-whisperedworldse.md`). The reconstruction decodes them with
+libtheora 1.1.1, OpenH264 2.4.1 and FAAD2 2.10.1 (`third_party/`), which are not what the original uses (its FFmpeg does).
+
 ## What the data needs, in short
 
 Picture decoder (WebP), sound decoder (Ogg Opus), video decoder (Matroska + VP8 + Vorbis), Lua 5.1 with `os` and `io`, the

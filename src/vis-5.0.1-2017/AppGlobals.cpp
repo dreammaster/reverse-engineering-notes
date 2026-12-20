@@ -7,6 +7,7 @@
 SDL_Window *VSPlayerWindow = nullptr;
 SDL_GLContext VSPlayerContext = nullptr;
 EngineBuild g_engineBuild = EngineBuild::k2019;
+int g_projectVersion = 0;
 
 wxString strAppName;
 // 1280 x 720 to begin with (the static initialization in main, asm 500281-500290).
