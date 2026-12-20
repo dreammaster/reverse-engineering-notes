@@ -36,6 +36,8 @@ int main(int argc, char **argv) {
 	h.loadNames("reversing/analysis/retail_function_map.tsv");
 	if (getenv("HOST_CALLNAME")) // HOST_CALLNAME=function_name[,count]
 		h.traceAddress(h.addrOf(std::string(getenv("HOST_CALLNAME")).substr(0, std::string(getenv("HOST_CALLNAME")).find(','))), strchr(getenv("HOST_CALLNAME"), ',') ? atoi(strchr(getenv("HOST_CALLNAME"), ',') + 1) : 6);
+	if (getenv("HOST_CALLADDR"))
+		h.traceAddress((uint32_t)strtoul(getenv("HOST_CALLADDR"), nullptr, 16), strchr(getenv("HOST_CALLADDR"), ',') ? atoi(strchr(getenv("HOST_CALLADDR"), ',') + 1) : 6);
 	size_t pc = 0;
 	uint64_t waitUntil = 0;
 	int mx = 0, my = 0, pending = 0;

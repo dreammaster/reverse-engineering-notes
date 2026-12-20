@@ -42,6 +42,7 @@ public:
 		return _ui->begin();
 	}
 	Shannara::Interface &ui() { return *_ui; }
+	const Legend::MessageFile &messages() const { return _messages; }
 
 private:
 	static const Legend::RgnFile *rgn(int n) {

@@ -32,7 +32,7 @@ private:
 
 class Interface {
 public:
-	Interface(Game &game, PictureSource &pics) : _game(game), _menuObj(0), _fontsLoaded(false), _px(0), _py(0), _tail(277), _pics(pics) {}
+	Interface(Game &game, PictureSource &pics) : _game(game), _menuObj(0), _fontsLoaded(false), _px(0), _py(0), _tail(277), _dialogPos(0), _dialogWait(false), _pics(pics) {}
 	/** The room's picture and its overlays in the picture window. */
 	void drawRoom(Screen &screen);
 	/** The whole screen: marble frame, panels with the compass arrows of `exits`, the room, and the verb column while a menu is open. */
@@ -41,6 +41,7 @@ public:
 	void enterRoom();
 	/** Puts the party in another room (a debugging / test aid) and enters it. */
 	void gotoRoom(int room);
+	Game &game() { return _game; }
 	int room() const { return _game.currentRoom(); }
 	/** The exits of the current room as the compass shows them (bit n = direction n; sub_1D818). */
 	unsigned exits();
@@ -73,6 +74,16 @@ public:
 	void pointerClicked(int x, int y);
 	/** The whole screen for the current state (message window, hover name, menu). */
 	bool render(Screen &screen);
+	/** The conversation that is on the screen (queued by show_dialog_), one line at a time; a click moves on. */
+	bool dialogActive() const { return _dialogPos < _dialog.size(); }
+	struct DialogLine {
+		unsigned speaker;        // the descriptor's layout/speaker word
+		std::string text;
+		uint32_t portrait;       // the portrait picture (SHANxxx.PIC id)
+	};
+	/** Starts a conversation at descriptor `id` (what show_dialog_ queues). */
+	void startDialog(unsigned id, unsigned speaker);
+	const std::vector<DialogLine> &dialogLines() const { return _dialog; }
 	const std::string &message() const { return _message; }
 	bool menuOpen() const { return _menuObj != 0; }
 	const std::vector<std::string> &menuWords() const { return _menuWords; }
@@ -85,6 +96,11 @@ private:
 	bool _fontsLoaded;
 	int _px, _py;
 	std::string _message;
+	std::vector<DialogLine> _dialog;
+	size_t _dialogPos;
+	bool _dialogWait;                // the message that came with the conversation has to be dismissed first
+	Legend::Font _font010;
+	void collectDialogs();
 	int _tail;                       // the strip left by the last full-height message (the game starts with the 3-line arrival message, whose last line ends at 276)
  public:
 	void setTail(int t) { _tail = t; }

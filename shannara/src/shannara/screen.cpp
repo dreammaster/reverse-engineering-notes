@@ -119,6 +119,41 @@ void Screen::showCommandLine(const Legend::Font &font, const std::string &text) 
 	font.drawTextOutlined(_s, 273 - font.textWidthOutlined(text) / 2, 279, text, 13, 0);
 }
 
+void Screen::showDialogLine(const InterfaceArt &art, const Legend::PicImage &portrait, const Legend::Font &font, const std::string &text) {
+	_s.blit(0, 0, &art.backdrop.pixels[0], art.backdrop.width, art.backdrop.height);
+	_s.setPalette(art.backdrop.palette);
+	keepInterfaceColors(_s.palette);
+	drawPicture(portrait, 8 + portrait.x, 8 + portrait.y);
+	bevel(7, 7, 258, 258, kBevelShade);
+	const int left = 266, right = 631;
+	Legend::TextWindow w;
+	w.setup(left, 0, right, 479, &font, 255, -1);
+	w.setMargins(2, 3);
+	// the number of lines and the widest line decide the box: lay the text out on a scratch surface first
+	Legend::Surface scratch(640, 480);
+	scratch.clear(0);
+	w.print(scratch, text);
+	int lines = (w.penY() - 0) / font.lineHeight() + (w.atLineStart() ? 0 : 1);
+	if (lines < 1)
+		lines = 1;
+	int widest = 0;
+	for (int y = 0; y < 480; y++)
+		for (int x = 639; x >= left; x--)
+			if (scratch.get(x, y)) {
+				widest = std::max(widest, x - left + 1);
+				break;
+			}
+	if (getenv("SHANNARA_TRACE_DIALOG")) fprintf(stderr, "dialog box: lines %d widest %d textWidth %d\n", lines, widest, font.textWidth(text));
+	int h = lines * 20 + 4, top = 134 - h / 2;
+	int boxRight = std::min(right, left + font.textWidth(text) + 13);          // a line that does not fit makes the box as wide as the screen allows
+	_s.fillRect(Common::Rect(left, top, boxRight + 1, top + h), 0);
+	bevel(left - 1, top - 1, boxRight + 1, top + h, kBevelShade);
+	Legend::TextWindow t;
+	t.setup(left, top, right, top + h, &font, 255, -1);
+	t.setMargins(2, 3);
+	t.print(_s, text);
+}
+
 void Screen::drawHeldItem(const Legend::PicImage &icon) {
 	drawPicture(icon, 565, 396);
 }

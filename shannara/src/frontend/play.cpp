@@ -57,6 +57,26 @@ int main(int argc, char **argv) {
 			ui.gotoRoom(r);
 		} else if (op == "info") {
 			printf("room %d exits %X picture %X\n", ui.room(), ui.exits(), 0);
+		} else if (op == "blocks") {      // blocks ID: the text of message index ID in every block (to find a dialog string's block)
+			unsigned id;
+			is >> std::hex >> id;
+			for (int b = 0; b < 40; b++) {
+				std::string t = session.messages().string((size_t)b, id);
+				if (!t.empty())
+					printf("block %d: %.60s\n", b, t.c_str());
+			}
+		} else if (op == "find") {        // find TEXT: every message containing TEXT (block, index)
+			std::string needle;
+			std::getline(is >> std::ws, needle);
+			for (size_t b = 0; b < 40; b++)
+				for (size_t i = 0; i < session.messages().stringCount(b); i++)
+					if (session.messages().string(b, i).find(needle) != std::string::npos)
+						printf("found: block %d index %X (%d)\n", (int)b, (unsigned)i, (int)i);
+		} else if (op == "dtable") {
+			unsigned id;
+			is >> id;
+			for (unsigned k = id; k < id + 4; k++)
+				printf("dialog %u: %04X %04X %04X\n", k, ui.game().rd16(0xBBA0Eu + k * 6), ui.game().rd16(0xBBA0Eu + k * 6 + 2), ui.game().rd16(0xBBA0Eu + k * 6 + 4));
 		} else if (op == "say") {
 			printf("message: %s\n", ui.message().c_str());
 		} else if (op == "quit")

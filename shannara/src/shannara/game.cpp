@@ -58,6 +58,8 @@ int Game::callObjectHandler(int obj, int mode) {
 
 uint32_t Game::stub(const char *name) {
 	_stubCalls[name]++;
+	if (getenv("SHANNARA_TRACE_STUBS"))
+		fprintf(stderr, "stub %s\n", name);
 	if (--_stubBudget < 0 && _depth > 0)
 		longjmp(_abort, 1);
 	return 0;

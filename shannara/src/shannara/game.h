@@ -219,6 +219,13 @@ public:
 	int refreshDepth = 0;
 	/** load_string_: the text of a SHANSTR id as bytes in memory (the original's string cache); anything else is already a pointer. */
 	uint32_t load_string_(uint32_t eax, uint32_t ecx, uint32_t );
+	/** show_dialog_: a character speaks (dialog id, flags). The original blocks until the player clicks; here the dialog is queued for the front end. */
+	uint32_t show_dialog_(uint32_t eax, uint32_t edx, uint32_t s);
+	struct Dialog {
+		uint32_t id, flags;
+	};
+	const std::vector<Dialog> &dialogs() const { return _dialogs; }
+	void clearDialogs() { _dialogs.clear(); }
 	/** The OBJECT.DAT pool (what load_object_dat? loads at 0xCD9D0): the translated name routines read it. */
 	void setNamePool(const std::vector<byte> &pool) { _namePool = pool; }
 	// the C runtime the original links in (Watcom register calls), run on the engine's memory
@@ -236,6 +243,7 @@ public:
 #define HAVE_toupper_
 #define HAVE_tolower_
 #define HAVE_load_string_
+#define HAVE_show_dialog_
 #define HAVE_load_pic
 #define HAVE_clear_pic
 #define HAVE_load_pic_in
@@ -288,6 +296,7 @@ private:
 	std::vector<std::string> _strings;
 	std::map<std::string, int> _stubCalls;
 	PictureRegions _picRegions;
+	std::vector<Dialog> _dialogs;
 	uint32_t _textRing = 0;
 	std::vector<byte> _namePool;
 	uint32_t _roomPic = 0;

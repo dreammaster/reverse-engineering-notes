@@ -238,7 +238,7 @@ int main() {
 						dm += s.surface().get(x, y) != o[(size_t)y * 640 + x];
 				for (int y = 9; y < 301; y++)
 					for (int x = 10; x < 538; x++) {
-						if ((x >= 256 && x < 352 && y < 192) || (x >= 160 && x < 256 && y >= 256 && y < 320) || (x >= 320 && x < 352 && y >= 224 && y < 256) || (x >= 10 && x < 60 && y >= 190 && y < 230) || (getenv("SHANNARA_PTR_BOX") && x >= 600 && x < 640 && y >= 290 && y < 320) || (x >= 290 && x < 330 && y >= 245 && y < 270) || (getenv("SHANNARA_GOTO_CLICK") && y >= 279 && y < 302 && x >= 150 && x < 400))
+						if ((x >= 256 && x < 352 && y < 192) || (x >= 160 && x < 256 && y >= 256 && y < 320) || (x >= 320 && x < 352 && y >= 224 && y < 256) || (x >= 10 && x < 60 && y >= 190 && y < 230) || (getenv("SHANNARA_PTR_BOX") && x >= 600 && x < 640 && y >= 290 && y < 320) || (x >= 290 && x < 330 && y >= 245 && y < 270) || (getenv("SHANNARA_DIALOG_CLICKS") && x >= 8 && x < 8 && y < 0) || (getenv("SHANNARA_GOTO_CLICK") && y >= 279 && y < 302 && x >= 150 && x < 400))
 							continue;
 						if (s.surface().get(x, y) != o[(size_t)y * 640 + x]) { dp++; if (getenv("SHANNARA_DIFF_LIST") && dp < 8) printf("pic diff (%d,%d) ours %d oracle %d\n", x, y, s.surface().get(x, y), o[(size_t)y * 640 + x]); }
 					}
@@ -270,14 +270,14 @@ int main() {
 		if (n == o.size())
 			for (int y = 270; y < 301; y++)
 				for (int x = 256; x < 450; x++)
-					if (!(x >= 290 && x < 330 && y >= 245 && y < 270) || (getenv("SHANNARA_GOTO_CLICK") && y >= 279 && y < 302 && x >= 150 && x < 400))
+					if (!(x >= 290 && x < 330 && y >= 245 && y < 270) || (getenv("SHANNARA_DIALOG_CLICKS") && x >= 8 && x < 8 && y < 0) || (getenv("SHANNARA_GOTO_CLICK") && y >= 279 && y < 302 && x >= 150 && x < 400))
 						if (s.surface().get(x, y) != o[(size_t)y * 640 + x]) { d++; if (getenv("SHANNARA_DIFF_LIST") && d % 100 == 1) printf("hover diff (%d,%d) ours %d oracle %d\n", x, y, s.surface().get(x, y), o[(size_t)y * 640 + x]); }
 		{   // where the original put the name: the box of the pixels that differ from the bare picture
 			Screen bare;
 			ui3.drawRoom(bare);
 			int ox0 = 999, oy0 = 999, ox1 = 0, oy1 = 0;
 			for (int y = 270; y < 301; y++) for (int x = 150; x < 450; x++)
-				if (n == o.size() && o[(size_t)y * 640 + x] != bare.surface().get(x, y) && !(x >= 290 && x < 330 && y >= 245 && y < 270) || (getenv("SHANNARA_GOTO_CLICK") && y >= 279 && y < 302 && x >= 150 && x < 400)) { ox0 = x < ox0 ? x : ox0; ox1 = x > ox1 ? x : ox1; oy0 = y < oy0 ? y : oy0; oy1 = y > oy1 ? y : oy1; }
+				if (n == o.size() && o[(size_t)y * 640 + x] != bare.surface().get(x, y) && !(x >= 290 && x < 330 && y >= 245 && y < 270) || (getenv("SHANNARA_DIALOG_CLICKS") && x >= 8 && x < 8 && y < 0) || (getenv("SHANNARA_GOTO_CLICK") && y >= 279 && y < 302 && x >= 150 && x < 400)) { ox0 = x < ox0 ? x : ox0; ox1 = x > ox1 ? x : ox1; oy0 = y < oy0 ? y : oy0; oy1 = y > oy1 ? y : oy1; }
 			printf("label box in the original %d,%d-%d,%d\n", ox0, oy0, ox1, oy1);
 		}
 		printf("hover label '%s': %d pixels different%s\n", label.c_str(), d, n == o.size() ? "" : " (frame not read)");
@@ -326,6 +326,14 @@ int main() {
 			uig.pointerClicked(cx, cy);
 			printf("after the click: room %d, message: %s\n", uig.room(), uig.message().c_str());
 		}
+		if (const char *gi = getenv("SHANNARA_DIALOG_ID"))
+			uig.startDialog((unsigned)atoi(gi), 0xE00);
+		if (const char *gd = getenv("SHANNARA_DIALOG_CLICKS")) {
+			int n = atoi(gd);
+			for (int k = 0; k < n; k++)
+				uig.pointerClicked(31, 200);
+			printf("dialog lines %d, at %d active %d\n", (int)uig.dialogLines().size(), n, (int)uig.dialogActive()); for (size_t q = 0; q < uig.dialogLines().size(); q++) printf("  line %d speaker %X portrait %X: %s\n", (int)q, uig.dialogLines()[q].speaker, uig.dialogLines()[q].portrait, uig.dialogLines()[q].text.c_str());
+		}
 		uig.pointerMoved(30, 200);
 		Screen s;
 		bool ok = uig.render(s);
@@ -337,10 +345,11 @@ int main() {
 		if (ok && n == o.size())
 			for (int y = 0; y < 480; y++)
 				for (int x = 0; x < 640; x++) {
-					if ((x >= 25 && x < 50 && y >= 198 && y < 225) || (y >= 366 && y < 369 && x >= 12 && x < 277) || (x >= 290 && x < 330 && y >= 245 && y < 270) || (getenv("SHANNARA_GOTO_CLICK") && y >= 279 && y < 302 && x >= 150 && x < 400))
+					if ((x >= 25 && x < 50 && y >= 198 && y < 225) || (y >= 366 && y < 369 && x >= 12 && x < 277) || (x >= 290 && x < 330 && y >= 245 && y < 270) || (getenv("SHANNARA_DIALOG_CLICKS") && x >= 8 && x < 8 && y < 0) || (getenv("SHANNARA_GOTO_CLICK") && y >= 279 && y < 302 && x >= 150 && x < 400))
 						continue;
 					if (s.surface().get(x, y) != o[(size_t)y * 640 + x]) { d++; if (getenv("SHANNARA_DIFF_LIST") && (d % 60 == 1 || d < 4)) printf("goto diff (%d,%d) ours %d oracle %d\n", x, y, s.surface().get(x, y), o[(size_t)y * 640 + x]); }
 				}
+		if (const char *dp = getenv("SHANNARA_DUMP_SCREEN")) { FILE *df = fopen(dp, "wb"); if (df) { fwrite(s.surface().pixels(), 1, 640 * 480, df); fclose(df); } }
 		printf("room %s whole screen: %d pixels different%s\n", gr, d, ok && n == o.size() ? "" : " (not rendered / frame not read)");
 		bad += d + !(ok && n == o.size());
 	}

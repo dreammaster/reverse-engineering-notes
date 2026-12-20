@@ -125,6 +125,16 @@ uint32_t Game::load_string_(uint32_t eax, uint32_t, uint32_t) {
 	return at;
 }
 
+uint32_t Game::show_dialog_(uint32_t eax, uint32_t edx, uint32_t) {
+	Dialog d;
+	d.id = eax & 0xFFFF;
+	d.flags = edx & 0xFFFF;
+	_dialogs.push_back(d);
+	if (getenv("SHANNARA_TRACE_DIALOG"))
+		fprintf(stderr, "show_dialog %X flags %X\n", d.id, d.flags);
+	return 0;
+}
+
 std::string Game::str(uint32_t v) {
 	if (v == 0)
 		return "(null)";

@@ -135,13 +135,59 @@ bool Interface::begin() {
 	Common::Bytes a, b;
 	if (!_pics.file("SHAN101.FNT", a) || !_font101.load(a) || !_pics.file("SHAN110.FNT", b) || !_font110.load(b))
 		return false;
+	if (!_pics.file("SHAN010.FNT", a) || !_font010.load(a))
+		return false;
 	_fontsLoaded = true;
 	_game.liveRoomRefresh = true;
 	enterRoom();
 	return true;
 }
 
+void Interface::collectDialogs() {
+	const std::vector<Game::Dialog> &d = _game.dialogs();
+	if (d.empty())
+		return;
+	_dialog.clear();
+	_dialogPos = 0;
+	_dialogWait = !_message.empty();
+	for (size_t i = 0; i < d.size(); i++) {
+		uint32_t id = d[i].id;
+		for (int guard = 0; id < 3403 && guard < 64; guard++) {         // the chain of descriptors: layout/speaker, text, next
+			uint32_t rec = 0xBBA0Eu + id * 6;
+			DialogLine line;
+			line.speaker = _game.rd16(rec);
+			line.text = _game.str(_game.rd32(0xB66F0u + (uint32_t)_game.rd16(rec + 2) * 4));        // (sub_25B60: the message id of the line's text from a table)
+			line.portrait = 0;
+			// the speaker table: 0x4E-byte records keyed by the layout word, the portrait picture at +2; the layouts 0x100-0x300 keep the speaker the call named
+			unsigned key = line.speaker >= 0x100 && line.speaker <= 0x300 ? d[i].flags : line.speaker;
+			for (unsigned k = 0; k < 0x61; k++)
+				if (_game.rd16(0xC2876u + k * 0x4E) == key) {
+					line.portrait = _game.rd16(0xC2876u + k * 0x4E + 2);
+					break;
+				}
+			_dialog.push_back(line);
+			uint32_t next = _game.rd16(rec + 4);
+			if (next >= 0x8000)
+				break;
+			id = next;
+		}
+	}
+	_game.clearDialogs();
+}
+
+void Interface::startDialog(unsigned id, unsigned speaker) {
+	_game.show_dialog_(id, speaker, 0);
+	collectDialogs();
+}
+
 void Interface::pointerClicked(int x, int y) {
+	if (dialogActive()) {
+		if (_dialogWait)
+			_dialogWait = false;
+		else
+			_dialogPos++;
+		return;
+	}
 	ClickResult r = click(x, y);
 	if (r.kind == ClickResult::kCommand) {
 		int room = _game.currentRoom();
@@ -152,12 +198,22 @@ void Interface::pointerClicked(int x, int y) {
 			_tail = scratch.tail();
 		if (_game.currentRoom() != room)
 			enterRoom();
+		collectDialogs();
 	}
 }
 
 bool Interface::render(Screen &screen) {
 	if (!_fontsLoaded && !begin())
 		return false;
+	if (dialogActive() && !_dialogWait) {
+		const DialogLine &line = _dialog[_dialogPos];
+		const Legend::PicImage *p = _pics.get(line.portrait);
+		Common::Bytes pic0;
+		if (p && _pics.file("SHAN000.PIC", pic0) && _art.load(pic0)) {
+			screen.showDialogLine(_art, *p, _font110, line.text);
+			return true;
+		}
+	}
 	if (!drawScreen(screen, _font101))
 		return false;
 	if (!_message.empty())
@@ -223,7 +279,6 @@ std::vector<uint32_t> Interface::inventory(int member) {
 }
 
 bool Interface::drawScreen(Screen &screen, const Legend::Font &verbFont) {
-	screen.setTail(_tail);
 	Common::Bytes pic0;
 	if (!_pics.file("SHAN000.PIC", pic0) || !_art.load(pic0))
 		return false;

@@ -88,6 +88,9 @@ public:
 	/** Plays a page-turn animation (FLC) over what is on the screen: colour 162 leaves the screen, 163 puts back what the page showed before the animation (the page with its text). It runs after the page and its text are drawn. */
 	void playJournalTurn(const Common::Bytes *animation);
 	void drawPicture(const Legend::PicImage &pic, int x, int y);
+	/** A line of conversation (show_dialog?): the marble backdrop with the speaker's portrait (250 x 250 at (8,8), bevelled) and the words in a black box to its right, white (colour 255),
+	 *  centred on the portrait's middle: 20 pixels a line plus 4, 3 pixels in from the box's left edge at x = 266, wrapped at the screen's right edge. */
+	void showDialogLine(const InterfaceArt &art, const Legend::PicImage &portrait, const Legend::Font &font, const std::string &text);
 	/** The room's picture in the picture window; its palette becomes the screen's. */
 	void showRoomPicture(const Legend::PicImage &room);
 
