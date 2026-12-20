@@ -1340,8 +1340,11 @@ bool Game::handleKeyInner(int key) {
 		case KEY_RIGHT:
 			_cx = std::min(9, _cx + 1);
 			break;
-		case KEY_ENTER:
-		case KEY_SPACE: {
+		case KEY_SPACE:
+			if (_world.game == GameId::SavageEmpire && _pending == 'a')
+				break; // (the original's Attack cursor ignores the space bar)
+			[[fallthrough]];
+		case KEY_ENTER: {
 			int mask = z == 0 ? MapData::SURFACE_SIZE - 1 : MapData::DUNGEON_SIZE - 1;
 			bool mdPick = _pending == 'Z', sePick = _pending == 'Y', mdGetPick = _pending == 'g', mdTalkPick = _pending == 't';
 			bool casting = _pending == 'c', attacking = _pending == 'a', orb = _pending == 'o', dropping = _pending == 'd', moving = _pending == 'q';
@@ -1371,6 +1374,8 @@ bool Game::handleKeyInner(int key) {
 			break;
 		}
 		case KEY_ESC:
+			if (_world.game != GameId::Ultima6 && (_pending == 'L' || _pending == 'g' || _pending == 't' || _pending == 'a'))
+				break; // the cursor of Look, Get and Talk stays (every key tried in the running originals of Martian Dreams and Savage Empire)
 			if (_pending == 'Y') { // Savage Empire's Use: no object chosen
 				_pending = 0;
 				_cursor = false;
@@ -1424,8 +1429,20 @@ bool Game::handleKeyInner(int key) {
 	if (_pending) {
 		int tx, ty;
 		int cmd = _pending;
+		// Savage Empire's Get, Use, Move, Talk, Look and Attack wait for a direction (Enter is the leader's own square): Escape and the space bar do nothing (every key tried in the running original)
+		if (_world.game == GameId::SavageEmpire && (key == KEY_ESC || key == KEY_SPACE) && (cmd == 'G' || cmd == 'U' || cmd == 'M' || cmd == 'T' || cmd == 'A'))
+			return true;
 		_pending = 0;
-		if ((key == KEY_ENTER || key == KEY_SPACE) && cmd == 'U') {
+		if (_world.game == GameId::SavageEmpire && key == KEY_ENTER && (cmd == 'G' || cmd == 'M' || cmd == 'T')) {
+			if (cmd == 'G')
+				getAt(x, y);
+			else if (cmd == 'M')
+				moveSelect(x, y);
+			else { // the leader's own square: the name, then "Talking to yourself?" (the original of Savage Empire)
+				message(mdMemberName(actingActor()) + "\n\nTalking to yourself?\n");
+				prompt();
+			}
+		} else if ((key == KEY_ENTER || key == KEY_SPACE) && cmd == 'U') {
 			useAt(x, y); // the own square (rear horse)
 		} else if (cmd == 'w') {
 			if (key == 'y' || key == 'Y') {

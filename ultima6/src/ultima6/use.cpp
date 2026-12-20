@@ -68,7 +68,10 @@ void Game::consumeOne(int idx) {
 void Game::useObject(int idx) {
 	World::Obj &o = _world.objects[idx];
 	bool carried = carriedObject(o);
-	message(o.type == 0x1AF ? std::string("horse") : Describe::object(_world, o));
+	if (_world.game == GameId::SavageEmpire) // cmd_use prints object_name alone: the member's name, else the name of the tile, no article (compared with the running original)
+		message(o.actor >= 0 ? mdMemberName(o.actor) : Describe::tileName(_world, _world.baseTile.firstTile[o.type] + o.frame, false));
+	else
+		message(o.type == 0x1AF ? std::string("horse") : Describe::object(_world, o));
 	message("\n");
 	if (_world.game == GameId::MartianDreams || _world.game == GameId::SavageEmpire) {
 		if (!carried && !_telekinesis) {
@@ -2066,7 +2069,10 @@ void Game::moveSelect(int tx, int ty) {
 		return;
 	}
 	const World::Obj &o = _world.objects[pick];
-	message(Describe::object(_world, o));
+	if (_world.game == GameId::SavageEmpire) // object_name alone: a member's name, else the tile's, no article (compared with the running original)
+		message(o.actor >= 0 ? mdMemberName(o.actor) : Describe::tileName(_world, _world.baseTile.firstTile[o.type] + o.frame, false));
+	else
+		message(Describe::object(_world, o));
 	message("\n");
 	int a = _world.actorObject(actingActor());
 	if (_world.game == GameId::MartianDreams && !carriedObject(o)) { // sub_16E45: the psychic reach of Use, radium that burns, and a fixture that is not loose
