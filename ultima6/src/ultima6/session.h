@@ -51,8 +51,12 @@ public:
 	bool handleKey(int key);
 	/** A click at (x, y) of the 320 x 200 screen as the key it stands for (0: none); see the definition. */
 	int mouseKey(int x, int y, bool right);
+	/** The keys a click on the party panel stands for (mouseKey): the list, the arrows (1, 2), the next and previous member (3, 4), 0x100 + n the stats of member n. */
+	static constexpr int KEY_PANEL = 0x5000;
 	void render(Framebuffer &screen);
 	void drawSky(Framebuffer &screen, int z);
+	void drawPanelSky(Framebuffer &screen);
+	static int moonGate(int day, int moon);
 	/**
 	 * One redraw of the idle game (the key poll sub_154AE redraws the map, sub_12C6C): the frame counter of the animated tiles (word_3DB88) and the counter of the palette cycling
 	 * (byte_3DA22, sub_114D0) both step; neither does while time is stopped (byte_404BA). The host calls it about eight times a second while it waits for a key. APPROX(75)
@@ -586,6 +590,9 @@ private:
 	bool useVortexCube();
 	std::string _number;
 	int _restHours = 0; // digits typed for the Rest command
+	int _panelMember = 0;     // word_3DD03: the member the stats page shows
+	bool _panelStats = false; // the panel shows a member's stats (mode 0x90) instead of the party list (0x91)
+	int _partyTop = 0;        // byte_3E01C: the first member the party list shows
 	int _member = 0; // party member shown in the panel (the one the player controls, byte_404A4, while no other is looked at in the inventory)
 	int _solo = -1;      // byte_40513: the roster place of the member who walks alone (the digit keys), -1 for party mode
 	int _seAid = 0;      // word_4E53E: the helper Motazz sent (0 for none)

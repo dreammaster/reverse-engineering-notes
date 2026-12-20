@@ -29,6 +29,13 @@ struct ActorStats {
 void drawStatsView(Framebuffer &screen, const World &world, int member);
 
 /**
+ * `draw_party_list_view` (GAME.EXE 1D25C, the panel's mode 0x91): the members from `top` to `top` + 4, each as the tile of its picture (over tile 0x19B) at (176, 24 + 16 n), the hit points
+ * right-aligned in the column 36 of the row above the name, the name in column 25 (colour 0x48; the hit points green while poisoned, red under 10), and the arrows of the scroll (character
+ * 0x18 / 0x19) when there are members above or below.
+ */
+void drawPartyListView(Framebuffer &screen, const World &world, int top);
+
+/**
  * The inventory panel: the objects a party member carries as their 16 x 16 tiles in a grid of eight columns (readied ones first),
  * with the selected object's name and its weight under the grid and the member's carried weight against what he or she can carry.
  * `selected` indexes the list returned in `items` (indices into World::objects).

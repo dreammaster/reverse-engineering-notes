@@ -984,6 +984,28 @@ int Game::mouseKey(int mx, int my, bool right) {
 			return SPINOFF_ICONS[(mx - 8) / 20];
 		return ICONS[(mx - 8) >> 4];
 	}
+	if (_world.game == GameId::Ultima6 && !right && mx >= 176 && mx <= 311 && !_cursor && !_pending && !_talk && !_inventory && !_textActive && _actorView < 0) {
+		// the party panel (sub_1585F for the list, sub_158F7 for the stats page): a click on a name shows that member's stats, the arrows scroll the list, the buttons under the stats go back to
+		// the list or to the next and the previous member. APPROX(43): the clicks on the pictures (the inventory) are not mapped
+		const int size = _world.actors.partySize;
+		if (!_panelStats) {
+			if (my > 0x18 && mx > 0xC0) {
+				const int m = ((my - 0x1C) >> 4) + _partyTop;
+				return m >= 0 && m < size ? KEY_PANEL + 0x100 + m : 0;
+			}
+			if (mx <= 0xB0 && my >= 0x18 && my < 0x28)
+				return _partyTop > 0 ? KEY_PANEL + 1 : 0;
+			if (mx <= 0xB0 && my >= 0x58)
+				return _partyTop < size - 5 ? KEY_PANEL + 2 : 0;
+		} else if (my >= 0x58) {
+			if (mx >= 0xC0 && mx < 0xD0)
+				return KEY_PANEL;
+			if (mx >= 0xE0 && mx < 0xF0)
+				return KEY_PANEL + 3;
+			if (mx >= 0xB0 && mx < 0xC0)
+				return KEY_PANEL + 4;
+		}
+	}
 	if (mx >= 8 && mx <= 167 && my >= 8 && my <= 167) {
 		int cx = mx / 16, cy = my / 16;
 		if (_cursor) {
@@ -1017,6 +1039,24 @@ int Game::mouseKey(int mx, int my, bool right) {
 }
 
 bool Game::handleKey(int key) {
+	if (key >= KEY_PANEL && key < KEY_PANEL + 0x200) { // a click on the party panel: it only changes what the panel shows
+		const int size = _world.actors.partySize, code = key - KEY_PANEL;
+		if (code >= 0x100) {
+			_panelStats = true;
+			_panelMember = code - 0x100;
+		} else if (code == 0) {
+			_panelStats = false;
+		} else if (code == 1) {
+			--_partyTop;
+		} else if (code == 2) {
+			++_partyTop;
+		} else if (code == 3 && _panelMember < size - 1) {
+			++_panelMember;
+		} else if (code == 4 && _panelMember > 0) {
+			--_panelMember;
+		}
+		return true;
+	}
 	if (_ending == 1 && key != KEY_NONE) {
 		_ending = 2;
 		return false;
@@ -1409,6 +1449,60 @@ void Game::drawSky(Framebuffer &screen, int level) {
 		std::memcpy(&screen.pixels()[y * Framebuffer::WIDTH], &strip[y * 176], 176);
 }
 
+/**
+ * `sub_39255`: the sky at the top of the party list of Ultima VI, drawn on a 144 x 24 picture and copied (136 x 20 from row 4) to (176, 6): nine tiles of the night sky (0x19B), the sun
+ * (0x169 at dawn and dusk, 0x16A, the dark 0x16B in an eclipse) at the hour's place of its arc, the two moons (the tile of byte 0x92 of the base tiles + the phase) at the place of their hour,
+ * the nine tiles of the hills (0x160-0x168); below ground a ceiling (0x174-0x176).
+ */
+void Game::drawPanelSky(Framebuffer &screen) {
+	static const uint8_t ARC[15] = {10, 7, 5, 3, 2, 1, 0, 0, 0, 1, 2, 3, 5, 7, 10};
+	uint8_t surf[144 * 24];
+	std::memset(surf, 0x31, sizeof surf); // (what the surface holds under the tiles is the panel colour the fill left)
+	auto put = [&](int tile, int px, int py) {
+		if (tile < 0 || tile >= TileSet::COUNT)
+			return;
+		const uint8_t *src = _world.tiles.pixels[tile];
+		const bool transparent = _world.tiles.transparent(tile);
+		for (int j = 0; j < 16; ++j)
+			for (int i = 0; i < 16; ++i) {
+				const int x = px + i, y = py + j;
+				if (x < 0 || x >= 144 || y < 0 || y >= 24)
+					continue;
+				const uint8_t v = src[j * 16 + i];
+				if (!transparent || v != TileSet::TRANSPARENT_PIXEL)
+					surf[y * 144 + x] = v;
+			}
+	};
+	const bool eclipse = (gameClock.day == 1 && gameClock.month % 3 == 0) || _eclipse;
+	for (int si = 0; si < 9; ++si)
+		put(0x19B, si * 16, 4);
+	if (z == 0 || z == 5) {
+		const int h = gameClock.hour;
+		if (h > 4 && h < 20) {
+			const int tile = eclipse ? 0x16B : (h == 5 || h == 0x13) ? 0x169 : 0x16A;
+			put(tile, (0x13 - h) * 8, ARC[0x13 - h]);
+		}
+		if (!eclipse) {
+			const int day = gameClock.day < 1 ? 1 : (gameClock.day > 28 ? 28 : gameClock.day);
+			for (int m = 0; m < 2; ++m) {
+				const int gate = moonGate(day, m);
+				const int pos = (uint8_t)((gate * 3 + (m ? 0x14 : 0x12) - h) % 24);
+				if (pos <= 14)
+					put(_world.baseTile.firstTile[0x49] + gate, pos * 8, ARC[pos]);
+			}
+		}
+		for (int si = 0; si < 9; ++si)
+			put(0x160 + si, si * 16, 4);
+	} else {
+		put(0x174, 0, 4);
+		for (int si = 1; si < 8; ++si)
+			put(0x175, si * 16, 4);
+		put(0x176, 0x80, 4);
+	}
+	for (int y = 0; y < 20; ++y)
+		std::memcpy(&screen.pixels()[(6 + y) * Framebuffer::WIDTH + 176], &surf[(4 + y) * 144], 136);
+}
+
 void Game::render(Framebuffer &screen) {
 	// sub_114D0: the palette turns round. The grey of colour 0xFF swells and fades (a triangle from 12 to 19 and back), 0xE0-0xE7 and 0xE8-0xEF each pass their eight colours on one place a
 	// tick, 0xF0-0xF3, 0xF4-0xF7 and 0xF8-0xFB their four colours one place every second tick
@@ -1498,8 +1592,14 @@ void Game::render(Framebuffer &screen) {
 		drawTalkView(screen, _world, _talk->portraitActor());
 	else if (_inventory)
 		drawInventoryView(screen, _world, _stealing >= 0 ? 100 + _stealing : _member, _selected, _items, _packScroll, _stealing >= 0 ? -1 : _holder);
-	else
-		drawStatsView(screen, _world, _member);
+	else if (_world.game == GameId::Ultima6 && !_panelStats) {
+		for (int y = 6; y <= 103; ++y) // draw_party_list_view: the panel is cleared (colour 0x31) first
+			for (int x = 168; x <= 311; ++x)
+				screen.pixels()[y * Framebuffer::WIDTH + x] = 0x31;
+		drawPanelSky(screen);
+		drawPartyListView(screen, _world, _partyTop);
+	} else
+		drawStatsView(screen, _world, _world.game == GameId::Ultima6 ? std::min(_panelMember, _world.actors.partySize - 1) : _member);
 	if (_dreamShow) // a picture of a dream (sub_1F771): MDREAM.LZC's 128 x 118 shape in the right panel
 		screen.blit(0xB8, 2, &_dreamPixels[0], 128, 118, 128, 255);
 	if (_mapShow) // a map of Martian Dreams (sub_53C8D): a 160 x 144 picture of MDMAP.LZC in the middle of the screen

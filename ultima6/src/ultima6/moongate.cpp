@@ -13,6 +13,10 @@ namespace Ultima6 {
 static const uint8_t MOON_GATES[28][2] = {{0, 0}, {7, 0}, {7, 7}, {6, 6}, {6, 5}, {5, 4}, {5, 3}, {4, 2}, {3, 1}, {3, 0}, {2, 0}, {2, 7}, {1, 6}, {1, 5},
 										   {0, 4}, {7, 3}, {7, 2}, {6, 1}, {6, 0}, {5, 0}, {5, 7}, {4, 6}, {3, 5}, {3, 4}, {2, 3}, {2, 2}, {1, 1}, {1, 0}};
 
+int Game::moonGate(int day, int moon) {
+	return MOON_GATES[day - 1][moon];
+}
+
 void Game::updateMoons() {
 	int day = gameClock.day < 1 ? 1 : (gameClock.day > 28 ? 28 : gameClock.day);
 	_gateA = MOON_GATES[day - 1][0];

@@ -129,6 +129,12 @@ int main() {
 				for (int x = 8 + cx * 16; x < 8 + (cx + 2) * 16; ++x)
 					throne += mine.pixels()[y * 320 + x] != theirs.pixels()[y * 320 + x];
 			CHECK(throne == 0);
+			// the party panel (the sky with the sun and the moons, the party list: the tiles, the names, the hit points) is the original's pixels
+			int panel = 0;
+			for (int y = 6; y < 104; ++y)
+				for (int x = 168; x < 312; ++x)
+					panel += mine.pixels()[y * 320 + x] != theirs.pixels()[y * 320 + x];
+			CHECK(panel == 0);
 		}
 		{ // the throne room of Lord British: 307, 352
 			const auto &av = w.objects[w.actorObject(w.actors.partyRoster[0])];

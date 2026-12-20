@@ -319,6 +319,24 @@ void drawTalkView(Framebuffer &screen, const World &world, int actor) {
 		screen.blit(176 + (136 - world.portraitW) / 2, 16, &portrait[0], world.portraitW, world.portraitH, world.portraitW);
 }
 
+void drawPartyListView(Framebuffer &screen, const World &world, int top) {
+	const ObjList &a = world.actors;
+	if (top > 0)
+		Ui::drawText(screen, world.font, 21 * 8, 3 * 8, std::string(1, (char)0x18), 0x48);
+	if (top < 16 && a.partySize > top + 5)
+		Ui::drawText(screen, world.font, 21 * 8, 12 * 8, std::string(1, (char)0x19), 0x48);
+	for (int i = top; i < a.partySize && i < top + 5; ++i) {
+		const int actor = a.partyRoster[i], row = i - top;
+		Ui::drawTile(screen, world, 0x19B, 176, 24 + 16 * row);
+		Ui::drawTile(screen, world, dollTile(world, actor), 176, 24 + 16 * row);
+		char buf[16];
+		std::snprintf(buf, sizeof buf, "%3d", a.hp[actor]);
+		const int colour = (a.status[actor] & 0x08) ? 0x0A : a.hp[actor] < 10 ? 0x0C : 0x48;
+		Ui::drawText(screen, world.font, (22 + 14) * 8, (1 + 2 * row + 2) * 8, buf, colour);
+		Ui::drawText(screen, world.font, (22 + 3) * 8, (1 + 2 * row + 3) * 8, std::string((const char *)a.partyNames[i]), 0x48);
+	}
+}
+
 void drawStatsView(Framebuffer &screen, const World &world, int member) {
 	const ObjList &a = world.actors;
 	Ui::restorePaper(screen, world.paper, 176, 8, 136, 96);
