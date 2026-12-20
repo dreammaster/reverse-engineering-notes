@@ -210,12 +210,28 @@ public:
 	uint32_t load_pic_in(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ) { (void)edx; (void)ebx; return eax; }
 	/** Whether refresh_room? (the room entry) runs: the comparison tests leave it off because the unicorn oracle stubs it. */
 	bool liveRoomRefresh = false;
+	/** load_string_: the text of a SHANSTR id as bytes in memory (the original's string cache); anything else is already a pointer. */
+	uint32_t load_string_(uint32_t eax, uint32_t ecx, uint32_t );
+	/** The OBJECT.DAT pool (what load_object_dat? loads at 0xCD9D0): the translated name routines read it. */
+	void setNamePool(const std::vector<byte> &pool) { _namePool = pool; }
+	// the C runtime the original links in (Watcom register calls), run on the engine's memory
+	uint32_t memmove_(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ) { std::string t; for (uint32_t i = 0; i < ebx; i++) t += (char)rd8(edx + i); for (uint32_t i = 0; i < ebx; i++) wr8(eax + i, (uint8_t)t[i]); return eax; }
+	uint32_t memset_(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ) { for (uint32_t i = 0; i < ebx; i++) wr8(eax + i, edx & 0xFF); return eax; }
+	uint32_t strcmp_(uint32_t eax, uint32_t edx, uint32_t ) { for (uint32_t i = 0;; i++) { uint32_t a = rd8(eax + i), b = rd8(edx + i); if (a != b) return a < b ? (uint32_t)-1 : 1u; if (!a) return 0; } }
+	uint32_t toupper_(uint32_t eax, uint32_t ) { return (eax >= 'a' && eax <= 'z') ? eax - 32 : eax; }
+	uint32_t tolower_(uint32_t eax, uint32_t ) { return (eax >= 'A' && eax <= 'Z') ? eax + 32 : eax; }
 	PictureRegions &picRegions() { return _picRegions; }
 	/** The region files by number (SHAN0nn.RGN), set by the front end. */
 	const Legend::RgnFile *(*rgnProvider)(int) = nullptr;
 #define HAVE_sprintf_
 #define HAVE_delay_
 #define HAVE_init_pic_regions_
+#define HAVE_memmove_
+#define HAVE_memset_
+#define HAVE_strcmp_
+#define HAVE_toupper_
+#define HAVE_tolower_
+#define HAVE_load_string_
 #define HAVE_load_pic
 #define HAVE_clear_pic
 #define HAVE_load_pic_in
@@ -268,6 +284,8 @@ private:
 	std::vector<std::string> _strings;
 	std::map<std::string, int> _stubCalls;
 	PictureRegions _picRegions;
+	uint32_t _textRing = 0;
+	std::vector<byte> _namePool;
 	std::map<int, int> _handlerHits;
 	/** The acting character and the leader (words 0xADE98 / 0xADEB0) are set by the original's start-up code, outside the saved regions: Jak. */
 	void initScratch() { _scratch[0xADE98] = 3; _scratch[0xADEB0] = 3; }

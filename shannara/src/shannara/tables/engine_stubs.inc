@@ -266,6 +266,9 @@ uint32_t object_carrier_(uint32_t eax, uint32_t s) { (void)eax; (void)s; return 
 #ifndef HAVE_object_clear_attr
 uint32_t object_clear_attr(uint32_t eax, uint32_t edx, uint32_t s) { (void)eax; (void)edx; (void)s; return stub("object_clear_attr"); }
 #endif
+#ifndef HAVE_object_get_default_verb_
+uint32_t object_get_default_verb_(uint32_t eax, uint32_t s) { (void)eax; (void)s; return stub("object_get_default_verb_"); }
+#endif
 #ifndef HAVE_object_get_list_head_
 uint32_t object_get_list_head_(uint32_t eax, uint32_t edx, uint32_t s) { (void)eax; (void)edx; (void)s; return stub("object_get_list_head_"); }
 #endif

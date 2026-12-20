@@ -44,6 +44,8 @@ byte *Game::recordByte(uint32_t a) {
 
 static const uint32_t kStackTop = 0x7F000000u;
 
+static const uint32_t kNamePool = 0xCD9D0u;   // where load_object_dat? puts the name / description pool
+
 uint32_t Game::rd8(uint32_t a) {
 	if (a >= kStackTop - 0x40000 && a < kStackTop + 0x1000)
 		return a < kStackTop ? _stackMem[a - (kStackTop - 0x40000)] : 0;
@@ -58,6 +60,8 @@ uint32_t Game::rd8(uint32_t a) {
 	std::map<uint32_t, byte>::const_iterator it = _scratch.find(a);
 	if (it != _scratch.end())
 		return it->second;
+	if (a >= kNamePool && a - kNamePool < _namePool.size())
+		return _namePool[a - kNamePool];
 	byte b = 0;
 	_exe.byteAt(a, b);
 	static const bool trace = getenv("SHANNARA_TRACE_EXE") != NULL;
@@ -108,6 +112,17 @@ uint32_t Game::newString(const std::string &s) {
 		_strings.erase(_strings.begin(), _strings.begin() + 2048);
 	_strings.push_back(s);
 	return 0x80000000u | (uint32_t)(_strings.size() - 1);
+}
+
+uint32_t Game::load_string_(uint32_t eax, uint32_t, uint32_t) {
+	if ((eax & 0xFF000000u) != 0xF0000000u)
+		return eax;
+	std::string s = str(eax);
+	uint32_t at = 0x7C000000u + (_textRing++ % 64) * 512;
+	for (size_t i = 0; i < s.size() && i < 510; i++)
+		wr8(at + (uint32_t)i, (uint8_t)s[i]);
+	wr8(at + (uint32_t)std::min<size_t>(s.size(), 510), 0);
+	return at;
 }
 
 std::string Game::str(uint32_t v) {
