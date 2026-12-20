@@ -11,8 +11,8 @@ std::string Game::num(int v) {
 	return buf;
 }
 
-void Game::print(const std::string &format, const std::string &a, const std::string &b, const std::string &c, const std::string &d) {
-	const std::string *args[4] = {&a, &b, &c, &d};
+void Game::print(const std::string &format, const std::string &a, const std::string &b, const std::string &c, const std::string &d, const std::string &e, const std::string &f) {
+	const std::string *args[6] = {&a, &b, &c, &d, &e, &f};
 	std::string out;
 	int n = 0;
 	for (size_t i = 0; i < format.size(); i++) {
@@ -27,7 +27,7 @@ void Game::print(const std::string &format, const std::string &a, const std::str
 			break;
 		if (format[j] == '%')
 			out += '%';
-		else if (n < 4)
+		else if (n < 6)
 			out += *args[n++];
 		i = j;
 	}

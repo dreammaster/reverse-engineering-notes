@@ -64,7 +64,7 @@ public:
 	std::string msg(int block, int index) const { return _messages.string((size_t)block, (size_t)index); }
 	std::string exe(unsigned address) const { return _exe.cstring(address); }
 	/** wprintf: `format` with its %s / %d replaced by the arguments in order, then printed. */
-	void print(const std::string &format, const std::string &a = std::string(), const std::string &b = std::string(), const std::string &c = std::string(), const std::string &d = std::string());
+	void print(const std::string &format, const std::string &a = std::string(), const std::string &b = std::string(), const std::string &c = std::string(), const std::string &d = std::string(), const std::string &e = std::string(), const std::string &f = std::string());
 	/** A decimal number as printf would show it. */
 	static std::string num(int v);
 	/** The character the command is about (word 0xCD92C of the original: the speaker whose verbs conjugate: print_obj's subject); the UI sets it before each command. */
