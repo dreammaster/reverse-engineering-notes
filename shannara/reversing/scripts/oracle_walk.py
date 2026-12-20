@@ -22,6 +22,7 @@ def main():
     steps = int(sys.argv[3]) if len(sys.argv) > 3 else 300
     rnd = random.Random(seed)
     g = Game(os.path.join(ROOT, "game", "SHANNARA.EXE"), os.path.join(ROOT, "game", "SHANSTR.DAT"))
+    g.max_insns = 400_000        # a command that waits for input would otherwise take minutes to give up
     n = g.r16(0x217A0)
     ptrs = [g.r32(0x20919 + 5 * i) for i in range(n)]
     types = [g.r8(0x20918 + 5 * i) for i in range(n)]
@@ -58,6 +59,7 @@ def main():
                 d, i = rnd.choice(near), 0
                 if nobj >= 2:
                     i = rnd.choice([o for o in near if o])
+            print(step, room, vid, d, i, file=sys.stderr, flush=True)
             snap = g.snapshot()
             before = state(g, ptrs, types)
             try:
