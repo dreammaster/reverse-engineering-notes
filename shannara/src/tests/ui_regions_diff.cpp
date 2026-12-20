@@ -238,7 +238,7 @@ int main() {
 						dm += s.surface().get(x, y) != o[(size_t)y * 640 + x];
 				for (int y = 9; y < 301; y++)
 					for (int x = 10; x < 538; x++) {
-						if ((x >= 256 && x < 352 && y < 192) || (x >= 160 && x < 256 && y >= 256 && y < 320) || (x >= 320 && x < 352 && y >= 224 && y < 256) || (x >= 10 && x < 60 && y >= 190 && y < 230) || (x >= 290 && x < 330 && y >= 245 && y < 270))
+						if ((x >= 256 && x < 352 && y < 192) || (x >= 160 && x < 256 && y >= 256 && y < 320) || (x >= 320 && x < 352 && y >= 224 && y < 256) || (x >= 10 && x < 60 && y >= 190 && y < 230) || (getenv("SHANNARA_PTR_BOX") && x >= 600 && x < 640 && y >= 290 && y < 320) || (x >= 290 && x < 330 && y >= 245 && y < 270))
 							continue;
 						if (s.surface().get(x, y) != o[(size_t)y * 640 + x]) { dp++; if (getenv("SHANNARA_DIFF_LIST") && dp < 8) printf("pic diff (%d,%d) ours %d oracle %d\n", x, y, s.surface().get(x, y), o[(size_t)y * 640 + x]); }
 					}

@@ -53,8 +53,28 @@ const Legend::PicImage *PictureSource::get(uint32_t id) {
 	return r;
 }
 
+int Interface::compassDirection(int x, int y) {
+	// the hit boxes of the eight arrows relative to the compass picture at (539, 250): x1, y1, x2, y2 (the original's table at 0xCA424 after its start-up scaling)
+	static const unsigned char box[8][4] = {{44, 5, 56, 35}, {62, 18, 82, 39}, {66, 45, 95, 55}, {62, 62, 82, 82}, {45, 66, 55, 95}, {18, 62, 38, 82}, {5, 45, 34, 55}, {18, 18, 38, 39}};
+	for (int d = 0; d < 8; d++)
+		if (x >= 539 + box[d][0] && x <= 539 + box[d][2] && y >= 250 + box[d][1] && y <= 250 + box[d][3])
+			return d;
+	return -1;
+}
+
 Interface::ClickResult Interface::click(int x, int y) {
 	ClickResult r;
+	int dir = compassDirection(x, y);
+	if (dir >= 0) {
+		_menuObj = 0;
+		if (exits() & (1u << dir)) {
+			_game.wr8(0xCD930, (uint32_t)dir + 1);      // the direction the Go verb (16) reads
+			r.kind = ClickResult::kCommand;
+			r.verb = 16;
+			r.dobj = 0;
+		}
+		return r;
+	}
 	if (_menuObj && x >= 545 && x <= 630 && y >= 70 && y < 70 + 22 * (int)_menuVerbs.size()) {
 		int verb = _menuVerbs[(size_t)(y - 70) / 22];
 		// the verb and object as the command line builder settles them (a menu verb 7 "Look" becomes the examine verb 3)

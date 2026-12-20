@@ -44,10 +44,12 @@ public:
 
 	/** What a click did: nothing, opened an object's verb menu, or ran a command (verb, direct object). */
 	struct ClickResult {
-		enum Kind { kNothing, kMenu, kCommand } kind;
+		enum Kind { kNothing, kMenu, kCommand, kGo } kind;
 		int verb, dobj;
 		ClickResult() : kind(kNothing), verb(0), dobj(0) {}
 	};
+	/** The compass direction (0 = north, clockwise; 8 directions) under (x, y), or -1. */
+	static int compassDirection(int x, int y);
 	/** A left click at (x, y) of the screen. A click on an object of the picture opens its verb menu (right column, rows of 22 from y = 70); a click on a row runs the verb. */
 	ClickResult click(int x, int y);
 	/** Runs the command a click settled; returns the text it printed (what the message window shows), pieces joined by a space. */
