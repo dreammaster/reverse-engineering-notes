@@ -248,11 +248,11 @@ static void drawBackpackPage(Framebuffer &screen, const World &world, int member
 		return shown ? shown(t) : t; // an animated tile (the pocketwatch) shows the frame it has now
 	};
 	// sub_333A6 / sub_334A7: the ring, the thing over it and, for a thing with a quantity, its digits (3 x 5 pixels at rows 11-15, the units first) in colour 0
-	auto cell = [&](int idx, int x, int y) {
+	auto cell = [&](int idx, int x, int y, bool digitsToo) { // the places (sub_16B16, sub_333A6) have no digits, the cells of the pack (sub_16A53, sub_334A7) have
 		Ui::drawTile(screen, world, RING, x, y);
 		Ui::drawTile(screen, world, tileOf(idx), x, y);
 		const World::Obj &o = world.objects[idx];
-		if (Describe::quantityKind(world, o.type)) {
+		if (digitsToo && Describe::quantityKind(world, o.type)) {
 			static const int COLUMNS[4][4] = {{7, 0, 0, 0}, {9, 4, 0, 0}, {11, 7, 3, 0}, {13, 9, 5, 1}};
 			int q = std::max(1, world.quantityOf(o));
 			const int digits = q < 10 ? 1 : q < 100 ? 2 : q < 1000 ? 3 : q < 10000 ? 4 : 0;
@@ -272,7 +272,7 @@ static void drawBackpackPage(Framebuffer &screen, const World &world, int member
 		if (k == 5 && slots.twoHanded)
 			Ui::drawTile(screen, world, TWO, PLACE_X[k], PLACE_Y[k]);
 		else if (slots.object[k] >= 0)
-			cell(slots.object[k], PLACE_X[k], PLACE_Y[k]);
+			cell(slots.object[k], PLACE_X[k], PLACE_Y[k], false);
 		else
 			Ui::drawTile(screen, world, EMPTY, PLACE_X[k], PLACE_Y[k]);
 	}
@@ -312,7 +312,7 @@ static void drawBackpackPage(Framebuffer &screen, const World &world, int member
 	for (int n = 0; n < 16; ++n) {
 		const int x = 0xF8 + (n & 3) * 16, y = 0x20 + (n >> 2) * 16;
 		if (scroll + n < packCount) {
-			cell(pack[scroll + n], x, y);
+			cell(pack[scroll + n], x, y, true);
 		} else {
 			Ui::drawTile(screen, world, RING, x, y);
 			Ui::drawTile(screen, world, EMPTY, x, y);

@@ -251,11 +251,28 @@ int main() {
 			for (const auto &o : w.objects)
 				readied += !o.deleted && o.type == 0x2C && o.parent == w.actors.partyRoster[0] && o.location() == ObjRecord::READIED;
 			CHECK(readied == 1);
+			auto samePage = [&](int cx, int cy) { // the page of the original and of the port after a click at (cx, cy), as above (the arrow stays out)
+				Framebuffer a, b;
+				g.render(a);
+				game.render(b);
+				int diff = 0;
+				for (int y = 2; y < 112; ++y)
+					for (int x = 184; x < 312; ++x)
+						if (!(x >= 192 && x < 220 && y >= 8 && y < 30) && !(x >= cx && x < cx + 12 && y >= cy && y < cy + 16))
+							diff += a.pixels()[y * 320 + x] != b.pixels()[y * 320 + x];
+				return diff == 0;
+			};
+			g.handleKey(KEY_MOUSE_LEFT, 256, 40);
+			p.run(3000);
+			CHECK(samePage(256, 40));
 			game.handleKey(game.mouseKey(192, 48, false)); // and a click on its place puts it back
 			readied = 0;
 			for (const auto &o : w.objects)
 				readied += !o.deleted && o.type == 0x2C && o.parent == w.actors.partyRoster[0] && o.location() == ObjRecord::READIED;
 			CHECK(readied == 0);
+			g.handleKey(KEY_MOUSE_LEFT, 192, 48);
+			p.run(3000);
+			CHECK(samePage(192, 48));
 		}
 	}
 

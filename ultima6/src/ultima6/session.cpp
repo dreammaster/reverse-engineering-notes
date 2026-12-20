@@ -1717,9 +1717,17 @@ void Game::render(Framebuffer &screen) {
 		drawActorView(screen, _world, _actorView, _actorName);
 	else if (_talk)
 		drawTalkView(screen, _world, _talk->portraitActor());
-	else if (_inventory)
+	else if (_inventory) {
 		drawInventoryView(screen, _world, _stealing >= 0 ? 100 + _stealing : _member, _invMouse ? -1 : _selected, _items, _packScroll, _stealing >= 0 ? -1 : _holder,
 		                  [this](int t) { return _renderer.shownTile(t); });
+		if (_world.game != GameId::Ultima6) { // sub_16A53 / sub_334A7 make a quantity of 0 one as they draw the cell of the pack (the weights above were counted before)
+			for (int i : _items) {
+				World::Obj &o = _world.objects[i];
+				if (o.location() != ObjRecord::READIED && Describe::quantityKind(_world, o.type) && _world.quantityOf(o) == 0)
+					o.quantity = 1;
+			}
+		}
+	}
 	else if (_world.game != GameId::Ultima6 && !_panelStats)
 		drawPartyListView(screen, _world, _partyTop);
 	else if (_world.game == GameId::Ultima6 && !_panelStats) {
