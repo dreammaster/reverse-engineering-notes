@@ -102,6 +102,22 @@ int main() {
 	}
 	for (std::map<std::string, int>::const_iterator it = game.stubCalls().begin(); it != game.stubCalls().end(); ++it)
 		printf("  unwritten service %-28s %d calls\n", it->first.c_str(), it->second);
+	// hover: lines "x y object" recorded from the original's hover target (dword 0xA7E70) after moving the mouse there
+	int hoverBad = 0, hoverN = 0;
+	if (const char *hv = getenv("SHANNARA_HOVER")) {
+		std::ifstream hf(hv);
+		int x, y, o;
+		while (hf >> x >> y >> o) {
+			hoverN++;
+			int mine = game.picRegions().objectAt(x, y);
+			if (mine != o) {
+				hoverBad++;
+				printf("hover (%d,%d): ours %d want %d\n", x, y, mine, o);
+			}
+		}
+		printf("hover: %d points, %d different\n", hoverN, hoverBad);
+	}
+	bad += hoverBad;
 	printf("ui_regions_diff: %u regions, %d different\n", (unsigned)want.size(), bad);
 	return bad != 0;
 }

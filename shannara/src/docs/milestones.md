@@ -137,3 +137,5 @@ UI oracle notes (2026-12-20): the full build loads the image 0x400000 above its 
 inventory arrows only). The room picture is not scrolled by the mouse: the first seconds show a camera pan of the room (the picture changes between shots 1-3 s apart), so screenshot comparisons must wait until it settles.
 The interface runs on Legend's windowing / region library (code above 0x75000: get_region_, make_region_, sub_7D7D4 ...) that the oracle executes natively; the readable port needs those regions as its own
 small module (rectangles/polygons from the .RGN files, hit test, enable/disable) before handle_click_event? / handle_move_event? / build_command_line? can be written.
+
+**Picture regions and hover.** `PictureRegions` (picregions.cpp) holds the room picture's click regions: the .RGN scene loaded as `sub_7D8A4` does, plus the enable/disable calls the room handlers make (modes 0x16 and 0x17). `ui_regions_diff` compares the start room's 16 regions and 38 mouse positions with the original (`ui_tool` `regions` / `peek 0x4A7E70`); both match. The window's own region names no object, so hovering empty picture gives 0.

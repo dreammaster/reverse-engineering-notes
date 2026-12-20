@@ -66,8 +66,9 @@ void PictureRegions::setRegion(int index, bool off) {
 }
 
 int PictureRegions::objectAt(int x, int y) const {
+	// handle_move_event?: the last region under the pointer wins; the window's own region (0) names no object unless a command is being built
 	int found = 0;
-	for (size_t i = 0; i < _regions.size(); i++)
+	for (size_t i = 1; i < _regions.size(); i++)
 		if (!(_regions[i].flags & 0x80) && _regions[i].contains(x, y))
 			found = _regions[i].id;
 	return found;
