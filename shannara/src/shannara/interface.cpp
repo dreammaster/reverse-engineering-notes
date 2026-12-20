@@ -279,6 +279,7 @@ std::vector<uint32_t> Interface::inventory(int member) {
 }
 
 bool Interface::drawScreen(Screen &screen, const Legend::Font &verbFont) {
+	screen.setTail(_tail);
 	Common::Bytes pic0;
 	if (!_pics.file("SHAN000.PIC", pic0) || !_art.load(pic0))
 		return false;
