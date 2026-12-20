@@ -35,6 +35,8 @@ public:
 	void drawRoom(Screen &screen);
 	/** The whole screen: marble frame, panels with the compass arrows of `exits`, the room, and the verb column while a menu is open. */
 	bool drawScreen(Screen &screen, const Legend::Font &verbFont);
+	/** Enters the current room as the original's interface does: the room entry (picture, regions, the room handler's modes 0x16 and 0x17). */
+	void enterRoom();
 	/** The exits of the current room as the compass shows them (bit n = direction n; sub_1D818). */
 	unsigned exits();
 	/** The icons of what `member` carries, newest first (sub_1D970); an icon is file << 8 | entry. */

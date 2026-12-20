@@ -216,6 +216,7 @@ public:
 	const Legend::RgnFile *(*rgnProvider)(int) = nullptr;
 	/** Whether refresh_room? (the room entry) runs: the comparison tests leave it off because the unicorn oracle stubs it. */
 	bool liveRoomRefresh = false;
+	int refreshDepth = 0;
 	/** load_string_: the text of a SHANSTR id as bytes in memory (the original's string cache); anything else is already a pointer. */
 	uint32_t load_string_(uint32_t eax, uint32_t ecx, uint32_t );
 	/** The OBJECT.DAT pool (what load_object_dat? loads at 0xCD9D0): the translated name routines read it. */

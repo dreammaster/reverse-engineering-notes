@@ -145,6 +145,20 @@ std::string Interface::run(const ClickResult &r) {
 uint32_t sub_1D818(Game &g, uint32_t argp);
 uint32_t sub_1D970(Game &g, uint32_t eax, uint32_t argp);
 
+uint32_t refresh_room_(Game &g, uint32_t ecx, uint32_t argp);
+
+void Interface::enterRoom() {
+	_menuObj = 0;
+	bool live = _game.liveRoomRefresh;
+	_game.liveRoomRefresh = true;
+	uint32_t sp = _game.sp;
+	_game.sp -= 256;
+	refresh_room_(_game, 0, _game.sp + 128);
+	_game.sp = sp;
+	_game.callObjectHandler(_game.currentRoom(), 0x17);
+	_game.liveRoomRefresh = live;
+}
+
 unsigned Interface::exits() {
 	uint32_t sp = _game.sp;
 	_game.sp -= 256;

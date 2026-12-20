@@ -285,6 +285,32 @@ int main() {
 	}
 	{ uint32_t sp0 = game.sp; game.sp -= 256; uint32_t m = sub_1D818(game, game.sp + 128); game.sp = sp0; printf("exits mask %X\n", m); }
 	{ uint32_t sp0 = game.sp; game.sp -= 256; uint32_t l = sub_1D970(game, 3, game.sp + 128); game.sp = sp0; printf("inventory list at %X count %u:", l, game.rd32(0xCD910)); for (uint32_t i = 0; i < game.rd32(0xCD910); i++) { uint32_t o = game.rd32(l + 4 * i); printf(" [%X prop_a %X]", o, object_get_prop_a_(game, o & 0xFFFF, 0)); } printf("\n"); }
+	if (const char *rp = getenv("SHANNARA_ROOMPICS")) {      // every room: the picture the room entry loads against get_room_pic_id of the original, and a draw
+		std::ifstream rf(rp);
+		int room, pid, rooms = 0, badp = 0, drawn = 0;
+		std::string pid_s;
+		Common::GameFiles pfr;
+		pfr.setFolder(getenv("SHANNARA_PICS") ? getenv("SHANNARA_PICS") : ".");
+		PictureSource srcr(pfr);
+		Interface uir(game, srcr);
+		while (rf >> room >> pid_s) {
+			if (pid_s == "ERR") continue;
+			pid = atoi(pid_s.c_str());
+			game.resetScratch();
+			game.setFlag(0x16, 0);
+			game.wr16(0xADE96, (uint32_t)room);
+			if (getenv("SHANNARA_ROOMS_VERBOSE")) { fprintf(stderr, "room %d\n", room); fflush(stderr); }
+			uir.enterRoom();
+			rooms++;
+			uint32_t got = game.roomPicture();
+			if (pid != 0x32 && got != (uint32_t)pid) {
+				if (++badp < 6) printf("room %d: picture %X want %X\n", room, got, pid);
+			}
+			if (pid != 0x32 && srcr.get(got)) drawn++;
+		}
+		printf("rooms: %d, picture differences %d, pictures readable %d\n", rooms, badp, drawn);
+		bad += badp;
+	}
 	// hover: lines "x y object" recorded from the original's hover target (dword 0xA7E70) after moving the mouse there
 	int hoverBad = 0, hoverN = 0;
 	if (const char *hv = getenv("SHANNARA_HOVER")) {

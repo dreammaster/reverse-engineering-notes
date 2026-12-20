@@ -525,7 +525,8 @@ def generate(funcs, params, retn, names):
         decl = ["  uint32_t %s;" % ", ".join(("%s = 0" % r) for r in ("eax", "ecx", "edx", "ebx", "esi", "edi", "ebp") if r not in regs)]
         decl.append("  uint32_t fa = 0, fb = 0;")
         if n in ORACLE_STUBBED:
-            decl.append("  if (!g.liveRoomRefresh) return 0;      // the unicorn oracle stubs this routine, so the tests that compare with it do too")
+            decl.append("  if (!g.liveRoomRefresh || g.refreshDepth > 3) return 0;      // the unicorn oracle stubs this routine, so the tests that compare with it do too; the depth guard stops a room handler that re-enters the room endlessly")
+            decl.append("  struct Depth { Game &g; explicit Depth(Game &x) : g(x) { g.refreshDepth++; } ~Depth() { g.refreshDepth--; } } depth_(g);")
         decl.append("  uint32_t sp = g.sp; g.sp = sp - %d; (void)sp; (void)argp;" % (-f.mind + 16))
         body = "\n".join(f.lines)
         out.append("// %s @ 0x%X\n%s {\n%s\n%s\n}\n" % (n, v["ea"], sig_def, "\n".join(decl), body))
