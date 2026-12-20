@@ -2,7 +2,7 @@
 
 namespace Shannara {
 
-Screen::Screen() : _s(kWidth, kHeight) {
+Screen::Screen() : _s(kWidth, kHeight), _tail(0) {
 }
 
 void Screen::bevel(int x1, int y1, int x2, int y2, int flags) {
@@ -79,7 +79,10 @@ void Screen::drawInterface(const InterfaceArt &art, unsigned exits) {
 	drawPicture(art.undoLabel, 588, 8);
 	drawPicture(art.portrait, 18, 368);
 	// the message window's tail: its black reaches over the top rows of the inventory panel at the left (the portrait's first row is hidden by it)
-	_s.fillRect(Common::Rect(12, 366, 277, 369), 0);
+	if (_tail > 0) {
+		_s.fillRect(Common::Rect(12, 366, _tail, 367), 0);     // (the first row ends one pixel before the other two)
+		_s.fillRect(Common::Rect(12, 367, _tail, 369), 0);
+	}
 	for (int a = 0; a < 8; a++)
 		if (exits & (1u << a))
 			drawPicture(art.arrows[a], 539 + art.arrows[a].x, 250 + art.arrows[a].y);
@@ -95,6 +98,9 @@ void Screen::showMessage(const Legend::Font &font, const std::string &text) {
 	while (!t.empty() && (t[t.size() - 1] == 0 || t[t.size() - 1] == 11))
 		t.erase(t.size() - 1);                    // a message ends with \v or NUL
 	_message.print(_s, t);
+	// the last line of a message that fills the window leaves its black cell over the inventory panel's top rows (as far as the text went); a shorter message leaves it as it was
+	if (_message.penY() >= 346)
+		_tail = _message.penX();
 }
 
 void Screen::showVerbs(const Legend::Font &font, const std::vector<std::string> &verbs) {

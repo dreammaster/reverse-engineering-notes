@@ -32,6 +32,9 @@ struct InterfaceArt {
 
 class Screen {
 public:
+	/** The black strip a full-height message left over the inventory panel's top rows: its right end (exclusive), 0 for none. */
+	int tail() const { return _tail; }
+	void setTail(int t) { _tail = t; }
 	enum { kWidth = 640, kHeight = 480 };
 	enum BevelFlags { kBevelRaised = 4, kBevelShade = 0x10 };
 
@@ -92,6 +95,7 @@ private:
 	void bevelPass(int x1, int y1, int x2, int y2, int flags);
 	Legend::Surface _s;
 	Legend::TextWindow _message;
+	int _tail;
 };
 
 } // namespace Shannara

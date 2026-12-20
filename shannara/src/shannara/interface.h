@@ -32,7 +32,7 @@ private:
 
 class Interface {
 public:
-	Interface(Game &game, PictureSource &pics) : _game(game), _menuObj(0), _fontsLoaded(false), _px(0), _py(0), _pics(pics) {}
+	Interface(Game &game, PictureSource &pics) : _game(game), _menuObj(0), _fontsLoaded(false), _px(0), _py(0), _tail(277), _pics(pics) {}
 	/** The room's picture and its overlays in the picture window. */
 	void drawRoom(Screen &screen);
 	/** The whole screen: marble frame, panels with the compass arrows of `exits`, the room, and the verb column while a menu is open. */
@@ -85,6 +85,10 @@ private:
 	bool _fontsLoaded;
 	int _px, _py;
 	std::string _message;
+	int _tail;                       // the strip left by the last full-height message (the game starts with the 3-line arrival message, whose last line ends at 276)
+ public:
+	void setTail(int t) { _tail = t; }
+ private:
 	std::vector<int> _menuVerbs;
 	std::vector<std::string> _menuWords;
 	PictureSource &_pics;

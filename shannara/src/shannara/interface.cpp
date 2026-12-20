@@ -146,6 +146,10 @@ void Interface::pointerClicked(int x, int y) {
 	if (r.kind == ClickResult::kCommand) {
 		int room = _game.currentRoom();
 		_message = run(r);
+		Screen scratch;
+		scratch.showMessage(_font110, _message);
+		if (scratch.tail())
+			_tail = scratch.tail();
 		if (_game.currentRoom() != room)
 			enterRoom();
 	}
@@ -154,6 +158,7 @@ void Interface::pointerClicked(int x, int y) {
 bool Interface::render(Screen &screen) {
 	if (!_fontsLoaded && !begin())
 		return false;
+	screen.setTail(_tail);
 	if (!drawScreen(screen, _font101))
 		return false;
 	if (!_message.empty())
@@ -173,7 +178,7 @@ std::string Interface::run(const ClickResult &r) {
 	_game.command(r.verb, r.dobj, 0);
 	std::string text;
 	for (size_t i = 0; i < _game.output().size(); i++)
-		text += (i ? " " : "") + _game.output()[i];
+		text += _game.output()[i];
 	return text;
 }
 
