@@ -116,6 +116,8 @@ public:
 	void updateRoomLight(int announce) { if (hookLight) hookLight(*this, announce); }
 	/** Translated originals (generated handlers) stand in for the movement / light services; unset = the service does nothing. */
 	int (*hookGo)(Game &, int) = nullptr;
+	/** An object handler that the original's table points at but that is not one of the registered ones (a function with another name): called by its address. */
+	int (*hookCall)(Game &, uint32_t, int) = nullptr;
 	int (*hookDoor)(Game &, int) = nullptr;
 	void (*hookLight)(Game &, int) = nullptr;
 	/** [delay?] A pause of the animation timing; the text-only logic ignores it. */

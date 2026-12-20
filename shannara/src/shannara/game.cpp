@@ -40,8 +40,13 @@ int Game::callObjectHandler(int obj, int mode) {
 	if (obj <= 0 || obj > _world.objectCount())
 		return 0;
 	std::map<int, ObjectHandler>::const_iterator it = _objectHandlers.find((int)_world.state().objects[obj - 1].handlerIndex());
-	if (it == _objectHandlers.end())
-		return 0;
+	if (it == _objectHandlers.end()) {
+		int idx = (int)_world.state().objects[obj - 1].handlerIndex();
+		if (!hookCall || idx < 1 || idx > 0x280)
+			return 0;
+		uint32_t addr = rd32((idx - 1 < 0x200 ? 0xAFF58u : 0xB0758u - 4 * 0x200u) + 4 * (uint32_t)(idx - 1));
+		return addr ? hookCall(*this, addr, mode) : 0;
+	}
 	int r = it->second(*this, mode);
 	static const bool trace = getenv("SHANNARA_TRACE_HANDLERS") != NULL;
 	if (trace)
