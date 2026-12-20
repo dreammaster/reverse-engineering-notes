@@ -212,6 +212,12 @@ int main() {
 				for (int x = 184; x < 312; ++x)
 					panel += mine.pixels()[y * 320 + x] != theirs.pixels()[y * 320 + x];
 			CHECK(panel == 0);
+			// the frame's pieces between the list and the message window (the window's text is the game's own history, not comparable here; its place and prompt were compared by hand)
+			int message = 0;
+			for (int y = 112; y < 128; ++y)
+				for (int x = 184; x < 312; ++x)
+					message += mine.pixels()[y * 320 + x] != theirs.pixels()[y * 320 + x];
+			CHECK(message == 0);
 			// the stats page (sub_1E384): the backdrop of the place behind the face, the numbers and the buttons (the mouse arrow of the click is left out; the port's message lines below y 112 are
 			// not the original's yet)
 			g.handleKey(KEY_MOUSE_LEFT, 260, 14);
@@ -347,6 +353,12 @@ int main() {
 				for (int x = 184; x < 312; ++x)
 					panel += mine.pixels()[y * 320 + x] != theirs.pixels()[y * 320 + x];
 			CHECK(panel == 0);
+			// the frame's pieces between the list and the message window (the window's text is the game's own history, not comparable here; its place and prompt were compared by hand)
+			int message = 0;
+			for (int y = 112; y < 128; ++y)
+				for (int x = 184; x < 312; ++x)
+					message += mine.pixels()[y * 320 + x] != theirs.pixels()[y * 320 + x];
+			CHECK(message == 0);
 			// a click on the first member's name shows the stats page (draw_party_panel): the panel and its backdrop portrait, the numbers and the buttons are the original's pixels (the mouse arrow
 			// that the original draws at the click is left out)
 			g.handleKey(KEY_MOUSE_LEFT, 260, 14);

@@ -104,8 +104,11 @@ Game::Game(World &world) : scroll(22, 14, 17, 10), _world(world), _renderer(worl
 		if (dx < 8 && dy < 8 && Combat::distance(dx, dy) < 6)
 			sfx(0x11);
 	};
-	if (world.game != GameId::Ultima6)
+	if (world.game != GameId::Ultima6) {
+		scroll = TextWindow(23, 16, 16, 8); // the message window of both games (define_text_window at sub_12E93 7979-8027: columns 23-38, rows 16-23), not Ultima VI's (22, 14, 17, 10)
+		scroll.setFont(&world.font);
 		scroll.setColours(0, world.paper.pixels[170 * world.paper.width + 200]); // black on the colour of the frame's message area
+	}
 	world.avatarPosition(x, y, z);
 	_leaderObject = world.actorObject(1);
 	if (world.game == GameId::Ultima6 && _leaderObject >= 0) { // a game saved aboard: the leader's body is the vehicle (its quality and quantity are the ship's number and hit points)
@@ -439,6 +442,11 @@ void Game::runTurns() {
 void Game::prompt() {
 	// the name of the party member in control, a colon and '>' (command_loop prints it with %s:\n%>)
 	// command_loop prints "%s:\n%>" the first time and "\n%s:\n%>" after each later command
+	if (_world.game != GameId::Ultima6) { // command_loop of Martian Dreams and Savage Empire prints "%s%>" (ds:1044), the name and '>' on one line, after the blank line the last command left (compared with the running originals)
+		message(std::string("\n") + (const char *)_world.actors.partyNames[0] + ">");
+		_firstPrompt = false;
+		return;
+	}
 	message(std::string(_firstPrompt ? "" : "\n") + (const char *)_world.actors.partyNames[0] + ":\n>");
 	_firstPrompt = false;
 }
