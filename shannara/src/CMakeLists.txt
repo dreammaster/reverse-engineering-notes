@@ -33,6 +33,7 @@ add_library(shannara_engine STATIC
 	shannara/game.cpp
 	shannara/gamestate.cpp
 	shannara/verbs.cpp
+	shannara/runtime.cpp
 	shannara/world.cpp
 	shannara/text.cpp
 	shannara/screen.cpp

@@ -52,6 +52,10 @@ static std::string fixText(const std::string &t) {
 	return r;
 }
 
+#ifdef SHANNARA_GEN_HANDLERS
+namespace Shannara { void registerObjectHandlers(Game &g); }
+#endif
+
 int main() {
 	const char *data = getenv("SHANNARA_DATA"), *matrix = getenv("SHANNARA_MATRIX");
 	if (!data || !matrix) {
@@ -73,6 +77,9 @@ int main() {
 	Text text(names, w);
 	Game game(gs, text, messages, exe);
 	registerVerbs(game);
+#ifdef SHANNARA_GEN_HANDLERS
+	registerObjectHandlers(game);       // the translated handlers (tools/handlers_gen.py), when built in
+#endif
 
 	FILE *f = fopen(matrix, "rb");
 	if (!f) {
@@ -114,6 +121,7 @@ int main() {
 		total++;
 		gs = base;
 		game.clearOutput();
+		game.resetScratch();
 		game.setSubject(3);
 		int r = game.command(verb, dobj, iobj);
 		std::string got;
@@ -133,6 +141,8 @@ int main() {
 	fclose(f);
 	for (std::map<int, int>::const_iterator it = rows.begin(); it != rows.end(); ++it)
 		printf("verb %2d %-12s %4d rows, %4d different\n", it->first, verbName[it->first].c_str(), it->second, bad[it->first]);
+	for (std::map<std::string, int>::const_iterator it = game.stubCalls().begin(); it != game.stubCalls().end(); ++it)
+		printf("  unwritten service %-28s %d calls\n", it->first.c_str(), it->second);
 	printf("matrix_diff: %d rows, %d different\n", total, totalBad);
 	return 0;
 }

@@ -12,6 +12,7 @@
 #ifndef SHANNARA_GAME_H
 #define SHANNARA_GAME_H
 
+#include <cstring>
 #include <map>
 #include <stdint.h>
 #include <string>
@@ -35,7 +36,7 @@ class Game {
 public:
 	/** `text` builds the sentences (print_obj), `messages` is SHANSTR.DAT, `exe` the user's SHANNARA.EXE (the engine's own strings). */
 	Game(GameState &state, Text &text, const Legend::MessageFile &messages, const ExeImage &exe)
-	    : _gs(state), _text(text), _messages(messages), _exe(exe), _subject(3), _world(state), _depth(0), _repeat(0), _verb(0), _dobj(0), _iobj(0), _lastVerb(0), _lastDobj(0), _lastIobj(0), _commonCheck(0) {}
+	    : _gs(state), _text(text), _messages(messages), _exe(exe), _subject(3), _world(state), _depth(0), _repeat(0), _verb(0), _dobj(0), _iobj(0), _lastVerb(0), _lastDobj(0), _lastIobj(0), _commonCheck(0), sp(0x7F000000u), _stackMem(0x40000) { memset(_cmd, 0, sizeof _cmd); }
 
 	World &world() { return _world; }
 	GameState &state() const { return _gs; }
@@ -43,6 +44,7 @@ public:
 	/** Registers the handler with the 1-based index an object record carries (ObjectRecord::handlerIndex). */
 	void setObjectHandler(int index, ObjectHandler fn) { _objectHandlers[index] = fn; }
 	void setVerbDefault(int verb, VerbHandler fn) { _verbDefaults[verb] = fn; }
+	bool hasVerbDefault(int verb) const { return _verbDefaults.find(verb) != _verbDefaults.end(); }
 	/** The engine-wide pre-check between mode 2 and mode 3 (sub_1E110); optional. */
 	void setCommonCheck(VerbHandler fn) { _commonCheck = fn; }
 
@@ -57,8 +59,14 @@ public:
 	// ---- text: what handlers print -------------------------------------------------------------------------------------------------------------
 	/** print_obj with its flags (form in the low bits, see Text::Flags) for object `obj`; "(null)" where the original returns NULL and printf shows (null). */
 	std::string po(uint32 flags, int obj, const char *verb = NULL) {
-		std::string s;
-		return _text.printObj(flags, obj, verb, s) ? s : std::string("(null)");
+		std::string s, shown;
+		bool ok = _text.printObj(flags, obj, verb, s, &shown);
+		if (flags & 0x80) {         // printed at once
+			if (!shown.empty())
+				_output.push_back(shown);
+			return std::string();
+		}
+		return ok ? s : std::string("(null)");
 	}
 	/** SHANSTR message (block, index), and a string constant of the exe by address (tables/engine_names.h). */
 	std::string msg(int block, int index) const { return _messages.string((size_t)block, (size_t)index); }
@@ -108,11 +116,89 @@ public:
 	/** [advance_time?] */
 	void advanceTime(int amount, int unit) { (void)amount; (void)unit; }
 	/** party_has_member?: Jak always, else the object is in the party table (24 entries of 8 bytes from 0xADB84, member in the dword at +4) and inside the party (object 2). */
-	int party_has_member_(int obj);
+	int partyHasMember(int obj);
 	/** object_move?(obj, parent, slot) */
-	void object_move_(int obj, int parent, int slot) { _world.move(obj, parent, slot); }
+	void moveObject(int obj, int parent, int slot) { _world.move(obj, parent, slot); }
 	/** call_object_handler?: runs the handler of `obj` (0 / unregistered = 0). */
 	int callObjectHandler(int obj, int mode);
+
+	// ---- the original's memory, for the translated handlers (shannara/gen) and the services below ------------------------------------------------
+	// Saved variables and object records are the live game state, the command registers (0xCD918 ...) mirror the command being run, everything else reads the
+	// exe's initial data and keeps what is written in a side table. Pointers to text are exe addresses, SHANSTR ids (0xF0000000 | block << 16 | index) or handles
+	// of strings built at run time (0x80000000 | n).
+	uint32_t rd8(uint32_t a);
+	uint32_t rd16(uint32_t a) { return rd8(a) | (rd8(a + 1) << 8); }
+	uint32_t rd32(uint32_t a) { return rd16(a) | (rd16(a + 2) << 16); }
+	void wr8(uint32_t a, uint32_t v);
+	void wr16(uint32_t a, uint32_t v) { wr8(a, v & 0xFF); wr8(a + 1, (v >> 8) & 0xFF); }
+	void wr32(uint32_t a, uint32_t v) { wr16(a, v & 0xFFFF); wr16(a + 2, v >> 16); }
+	/** The text a pointer-like value stands for ("(null)" for 0, as printf shows it). */
+	std::string str(uint32_t v);
+	uint32_t newString(const std::string &s);
+	/** printf with the original's argument passing: `args` are the stack slots after the format. */
+	std::string format(const std::string &fmt, uint32_t args);
+	/** How often each unwritten engine service was called (see tables/engine_stubs.inc). */
+	const std::map<std::string, int> &stubCalls() const { return _stubCalls; }
+	/** The machine stack of the translated code (grows down from 0x7F000000; sp is its top). */
+	uint32_t sp;
+	/** Forgets what was written outside the saved state (the original's scratch variables); the tests start every command from the same snapshot. */
+	void resetScratch() { _scratch.clear(); _strings.clear(); sp = 0x7F000000u; }
+	uint32_t stub(const char *name) { _stubCalls[name]++; return 0; }
+
+	// engine services in the original's calling shape: the register parameters, then the address of the stack arguments
+	uint32_t print_obj(uint32_t s);
+	uint32_t wprintf(uint32_t ecx, uint32_t s);
+	uint32_t wputchar(uint32_t eax, uint32_t s);
+	uint32_t bitset_test(uint32_t eax, uint32_t edx, uint32_t ) { uint16_t n = (uint16_t)edx; return n ? (rd8(eax + (n - 1) / 8) >> ((n - 1) % 8)) & 1 : 0; }
+	uint32_t bitset_set(uint32_t eax, uint32_t edx, uint32_t ) { uint16_t n = (uint16_t)edx; if (n) wr8(eax + (n - 1) / 8, rd8(eax + (n - 1) / 8) | (1u << ((n - 1) % 8))); return eax; }
+	uint32_t bitset_clear(uint32_t eax, uint32_t edx, uint32_t ) { uint16_t n = (uint16_t)edx; if (n) wr8(eax + (n - 1) / 8, rd8(eax + (n - 1) / 8) & ~(1u << ((n - 1) % 8))); return eax; }
+	uint32_t object_has_attr(uint32_t eax, uint32_t edx, uint32_t ) { return _world.hasAttr((int16_t)eax, (int16_t)edx) ? 1 : 0; }
+	uint32_t object_set_attr(uint32_t eax, uint32_t edx, uint32_t ) { _world.setAttr((int16_t)eax, (int16_t)edx); return eax; }
+	uint32_t object_clear_attr(uint32_t eax, uint32_t edx, uint32_t ) { _world.clearAttr((int16_t)eax, (int16_t)edx); return eax; }
+	uint32_t object_parent_is(uint32_t eax, uint32_t edx, uint32_t ) { return _world.location((int16_t)eax) == (int16_t)edx ? 1 : 0; }
+	uint32_t object_is_within(uint32_t eax, uint32_t edx, uint32_t ) { return _world.isWithin((int16_t)eax, (int16_t)edx) ? 1 : 0; }
+	uint32_t object_move_(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ) { _world.move((int16_t)eax, (int16_t)edx, (int)ebx); return eax; }
+	uint32_t run_command_(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ) { return (uint32_t)command((int)eax, (int16_t)edx, (int16_t)ebx); }
+	uint32_t call_object_handler_(uint32_t eax, uint32_t edx, uint32_t ) { return (uint32_t)callObjectHandler((int16_t)eax, (int)edx); }
+	uint32_t object_carrier_(uint32_t eax, uint32_t ) { return (uint32_t)carrier((int16_t)eax); }
+	uint32_t party_has_member_(uint32_t eax, uint32_t ) { return (uint32_t)partyHasMember((int16_t)eax); }
+	uint32_t add_score_(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ) { addScore((int)eax, (int)edx, (int)ebx); return 0; }
+	uint32_t object_get_location_(uint32_t eax, uint32_t ) { return (uint32_t)_world.location((int16_t)eax); }
+	uint32_t object_get_default_verb_(uint32_t eax, uint32_t ) { return (uint32_t)_world.defaultVerb((int16_t)eax); }
+	uint32_t object_set_default_verb_(uint32_t eax, uint32_t edx, uint32_t ) { _world.setDefaultVerb((int16_t)eax, (int)edx); return eax; }
+	uint32_t object_get_points_(uint32_t eax, uint32_t ) { return (uint32_t)_world.points((int16_t)eax); }
+	uint32_t object_set_points_(uint32_t eax, uint32_t edx, uint32_t ) { _world.setPoints((int16_t)eax, (int)edx); return eax; }
+	uint32_t object_get_list_head_(uint32_t eax, uint32_t edx, uint32_t ) { return (uint32_t)_world.listHead((int16_t)eax, (int)edx); }
+	uint32_t object_get_next_sibling_(uint32_t eax, uint32_t ) { return (uint32_t)_world.nextSibling((int16_t)eax); }
+	uint32_t sprintf_(uint32_t s);
+	uint32_t delay_(uint32_t eax, uint32_t s) { (void)eax; (void)s; return 0; }
+#define HAVE_sprintf_
+#define HAVE_delay_
+#define HAVE_print_obj
+#define HAVE_wprintf
+#define HAVE_wputchar
+#define HAVE_bitset_test
+#define HAVE_bitset_set
+#define HAVE_bitset_clear
+#define HAVE_object_has_attr
+#define HAVE_object_set_attr
+#define HAVE_object_clear_attr
+#define HAVE_object_parent_is
+#define HAVE_object_is_within
+#define HAVE_object_move_
+#define HAVE_run_command_
+#define HAVE_call_object_handler_
+#define HAVE_object_carrier_
+#define HAVE_party_has_member_
+#define HAVE_add_score_
+#define HAVE_object_get_location_
+#define HAVE_object_get_default_verb_
+#define HAVE_object_set_default_verb_
+#define HAVE_object_get_points_
+#define HAVE_object_set_points_
+#define HAVE_object_get_list_head_
+#define HAVE_object_get_next_sibling_
+#include "shannara/tables/engine_stubs.inc"
 
 private:
 	int word(uint32 addr) const { const byte *p = _gs.at(addr); return p ? p[0] | (p[1] << 8) : 0; }
@@ -127,6 +213,15 @@ private:
 	std::map<int, VerbHandler> _verbDefaults;
 	VerbHandler _commonCheck;
 	std::vector<std::string> _output;
+	std::map<uint32_t, byte> _scratch;
+	std::vector<std::string> _strings;
+	std::map<std::string, int> _stubCalls;
+	byte _cmd[0x40];
+	std::vector<byte> _stackMem;
+	std::vector<uint32_t> _recStart;     // original address of every object record (from the exe's object table), see runtime.cpp
+	byte *recordByte(uint32_t addr);
+	void cmdOut();
+	void cmdIn();
 };
 
 } // namespace Shannara

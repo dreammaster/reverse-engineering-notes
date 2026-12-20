@@ -97,7 +97,7 @@ int Game::command(int verb, int dobj, int iobj) {
 	return r;
 }
 
-int Game::party_has_member_(int obj) {
+int Game::partyHasMember(int obj) {
 	if (obj == 3)
 		return 1;
 	for (int i = 0; i < 24; i++) {
@@ -165,8 +165,7 @@ int Game::listContents(int obj, int slot) {
 		if (n > 0)
 			print(next ? "," : exe(Str::aAnd));
 		n++;
-		std::string s = po(0x83, c);
-		print("%s", s);
+		po(0x83, c);
 		c = next;
 	}
 	return n;

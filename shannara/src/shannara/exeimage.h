@@ -17,10 +17,11 @@ public:
 	/** The NUL-terminated string at a linear address ("" if the address is not in the image). */
 	std::string cstring(uint32 address) const;
 	bool loaded() const { return _pageSize != 0; }
+	/** One byte of the image (false outside it). */
+	bool byteAt(uint32 address, byte &out) const;
 
 private:
 	struct Object { uint32 base, size, firstPage, pageCount; };
-	bool byteAt(uint32 address, byte &out) const;
 
 	Common::Bytes _d;
 	uint32 _pageSize, _dataOffset;

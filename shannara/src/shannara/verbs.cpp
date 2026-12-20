@@ -77,13 +77,13 @@ L_2A639:
   g.print(g.msg(2, 0x6), r6, r5);
   return 1;
 L_2A683:
-  v7 = g.party_has_member_(g.iobj());
+  v7 = g.partyHasMember(g.iobj());
   if (v7 == 0) goto L_2A6FA;
   r8 = g.po(1, g.iobj());
   r9 = g.po(2, g.dobj());
   r10 = g.po(0x51, g.subject(), g.exe(Str::aGive_0).c_str());
   g.print(g.exe(Str::aSSToS).c_str(), r10, r9, r8);
-  g.object_move_(g.dobj(), g.iobj(), 0);
+  g.moveObject(g.dobj(), g.iobj(), 0);
   return 1;
 L_2A6FA:
   v12 = g.world().hasAttr(g.iobj(), 0x17);
@@ -1072,7 +1072,7 @@ int verb_17_Wear(Game &g) {
   r3 = g.po(2, g.dobj());
   r4 = g.po(0x51, g.subject(), g.exe(Str::aPut_1).c_str());
   g.print(g.exe(Str::aSOnS).c_str(), r4, r3);
-  g.object_move_(g.dobj(), g.subject(), 1);
+  g.moveObject(g.dobj(), g.subject(), 1);
   v6 = g.world().defaultVerb(g.dobj());
   if (v6 != 0x11) goto L_2D683;
   g.world().setDefaultVerb(g.dobj(), 0xE);
@@ -1143,7 +1143,7 @@ static int verb_01_Take(Game &g) {
 		if (loc && loc != g.currentRoom())
 			g.print(g.exe(Str::aFromS), g.po(2, loc));
 		g.print(".");
-		g.object_move_(d, g.subject(), 0);
+		g.moveObject(d, g.subject(), 0);
 		g.addScore(w.points(d), 1, 0);
 		w.setPoints(d, 0);
 		w.setAttr(d, 5);
@@ -1164,7 +1164,7 @@ static int verb_14_Remove(Game &g) {
 		return g.command(1, d, g.iobj());
 	if (g.inSlot(d, 3, 1)) {
 		g.print(g.exe(Str::aYouRemoveS), g.po(2, d));
-		g.object_move_(d, 3, 0);
+		g.moveObject(d, 3, 0);
 		if (w.defaultVerb(d) == 0xE)
 			w.setDefaultVerb(d, 0x11);
 	} else {
@@ -1376,6 +1376,7 @@ void registerVerbs(Game &g) {
 	g.setVerbDefault(6, verb_06_Talk_to);
 	g.setVerbDefault(62, verb_62_Attach);
 	g.setVerbDefault(31, verb_31_Attack);
+	g.setVerbDefault(80, verb_31_Attack);       // Kill is another word for Attack
 	g.setVerbDefault(32, verb_32_Break);
 	g.setVerbDefault(33, verb_33_Burn);
 	g.setVerbDefault(34, verb_34_Carve);
