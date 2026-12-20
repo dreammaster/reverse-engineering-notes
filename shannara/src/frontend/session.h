@@ -1,0 +1,75 @@
+// Everything a front end needs to run the engine: the data files, the game and the interface.
+#ifndef SHANNARA_FRONTEND_SESSION_H
+#define SHANNARA_FRONTEND_SESSION_H
+
+#include <map>
+#include <memory>
+#include <string>
+
+#include "common/files.h"
+#include "shannara/game.h"
+#include "shannara/interface.h"
+#include "shannara/verbs.h"
+
+namespace Shannara {
+void registerObjectHandlers(Game &g);
+}
+
+class GameSession {
+public:
+	/** gameDir: the game's files (SHANNARA.EXE, SHANSTR.DAT, OBJECT.DAT, fonts, RGN); picDir: the unpacked PIC files. */
+	bool open(const std::string &gameDir, const std::string &picDir) {
+		using namespace Shannara;
+		Common::Bytes strDat, exeBytes;
+		if (!_files.setFolder(gameDir.c_str()) || !_files.load("SHANSTR.DAT", strDat) || !_messages.load(strDat, true) || !_files.load("OBJECT.DAT", _objDat) || !_names.load(_objDat) ||
+		    !_files.load("SHANNARA.EXE", exeBytes) || !_exe.load(exeBytes))
+			return false;
+		_world.reset(new World(_state));
+		_text.reset(new Text(_names, *_world));
+		_game.reset(new Game(_state, *_text, _messages, _exe));
+		registerVerbs(*_game);
+		registerObjectHandlers(*_game);
+		unsigned n = _objDat[0] | (_objDat[1] << 8);
+		std::vector<byte> pool(_objDat.begin() + 2, _objDat.begin() + 2 + std::min<size_t>(n, _objDat.size() - 2));
+		_game->setNamePool(pool);
+		_self = this;
+		_game->rgnProvider = &GameSession::rgn;
+		_game->resetScratch();
+		_game->setFlag(0x16, 1);
+		_picFiles.setFolder(picDir.c_str());
+		_pics.reset(new PictureSource(_picFiles, &_files));
+		_ui.reset(new Interface(*_game, *_pics));
+		return _ui->begin();
+	}
+	Shannara::Interface &ui() { return *_ui; }
+
+private:
+	static const Legend::RgnFile *rgn(int n) {
+		GameSession &s = *_self;
+		if (!s._rgn.count(n)) {
+			char name[32];
+			snprintf(name, sizeof name, "SHAN%03d.RGN", n);
+			Common::Bytes b;
+			std::unique_ptr<Legend::RgnFile> f(new Legend::RgnFile());
+			if (!s._files.load(name, b) || !f->load(b))
+				f.reset();
+			s._rgn[n] = std::move(f);
+		}
+		return s._rgn[n].get();
+	}
+	static GameSession *_self;
+	Common::GameFiles _files, _picFiles;
+	Common::Bytes _objDat;
+	Legend::MessageFile _messages;
+	Shannara::ObjectDat _names;
+	Shannara::ExeImage _exe;
+	Shannara::GameState _state;
+	std::unique_ptr<Shannara::World> _world;
+	std::unique_ptr<Shannara::Text> _text;
+	std::unique_ptr<Shannara::Game> _game;
+	std::unique_ptr<Shannara::PictureSource> _pics;
+	std::unique_ptr<Shannara::Interface> _ui;
+	std::map<int, std::unique_ptr<Legend::RgnFile> > _rgn;
+};
+
+#endif
