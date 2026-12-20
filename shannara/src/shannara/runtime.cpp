@@ -30,11 +30,8 @@ byte *Game::recordByte(uint32_t a) {
 	if (_recStart.empty() && _exe.loaded()) {
 		for (int i = 0; i < _world.objectCount(); i++) {
 			uint32_t p = 0;
-			for (int k = 0; k < 4; k++) {
-				byte b = 0;
-				_exe.byteAt(0x20919 + 5 * i + k, b);
-				p |= (uint32_t)b << (8 * k);
-			}
+			if (!_exe.fixupAt(0x20919 + 5 * i, p))      // the record pointers are relocated by the loader
+				p = 0;
 			_recStart.push_back(p);
 		}
 	}
@@ -69,7 +66,21 @@ uint32_t Game::rd8(uint32_t a) {
 	return b;
 }
 
+// A 32-bit read; a field of the exe image that the loader relocates (tables of code and string pointers) reads as its relocated value.
+uint32_t Game::rd32(uint32_t a) {
+	uint32_t v = rd16(a) | (rd16(a + 2) << 16), f;
+	if (_exe.fixupAt(a, f)) {
+		bool live = (a >= kStackTop - 0x40000 && a < kStackTop + 0x1000) || (a >= kCmdBase && a < kCmdBase + kCmdSize) || _gs.at(a) || recordByte(a) || _scratch.count(a);
+		if (!live)
+			return f;
+	}
+	return v;
+}
+
 void Game::wr8(uint32_t a, uint32_t v) {
+	static const char *tw = getenv("SHANNARA_TRACE_WR");
+	if (tw && a == (uint32_t)strtoul(tw, NULL, 16))
+		fprintf(stderr, "write %X = %X\n", a, v);
 	if (a >= kStackTop - 0x40000 && a < kStackTop + 0x1000) {
 		if (a < kStackTop)
 			_stackMem[a - (kStackTop - 0x40000)] = (byte)v;
@@ -169,6 +180,7 @@ uint32_t Game::print_obj(uint32_t s) {
 }
 
 uint32_t Game::wprintf(uint32_t, uint32_t s) {
+	if (getenv("SHANNARA_TRACE_PRINT")) fprintf(stderr, "wprintf %X [%s]\n", rd32(s), format(str(rd32(s)), s + 4).c_str());
 	_output.push_back(format(str(rd32(s)), s + 4));
 	return 0;
 }

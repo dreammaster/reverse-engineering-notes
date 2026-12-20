@@ -1,0 +1,25 @@
+# functions reached only through the original's tables of code pointers (exit kinds at 0xAFEC8, 0xAFF52 ...): extra roots for handlers_gen.py
+sub_2E434
+sub_2EFC4
+sub_32918
+sub_341B8
+sub_34C3C
+sub_35880
+sub_2F7A0
+sub_3661C
+sub_36638
+sub_38BE4
+sub_3D9C8
+sub_53928
+sub_5393C
+sub_5C20C
+sub_5C678
+sub_5C694
+sub_5D90C
+sub_5D8E4
+sub_5D8F8
+sub_62A50
+sub_62A60
+sub_630D0
+sub_63950
+sub_6ECF0

@@ -43,6 +43,50 @@ bool ExeImage::load(const Common::Bytes &exe) {
 			return false;
 		_pageMap.push_back(((uint32)_d[e] << 16) | ((uint32)_d[e + 1] << 8) | _d[e + 2]);
 	}
+	// the fixup records: internal references, 32-bit offset fields (the only kind that matters for the tables)
+	_fixups.clear();
+	uint32 pageTab = (uint32)hdr + rd32(_d, hdr + 0x68), recTab = (uint32)hdr + rd32(_d, hdr + 0x6C);
+	for (size_t k = 0; k < _objects.size(); k++) {
+		for (uint32 pg = 0; pg < _objects[k].pageCount; pg++) {
+			uint32 logical = _objects[k].firstPage - 1 + pg;
+			size_t p = recTab + rd32(_d, pageTab + 4 * logical), end = recTab + rd32(_d, pageTab + 4 * (logical + 1));
+			uint32 pageAddr = _objects[k].base + pg * _pageSize;
+			while (p + 4 < end && end <= _d.size()) {
+				byte src = _d[p], flags = _d[p + 1];
+				p += 2;
+				uint32 cnt = 0;
+				std::vector<int> offs;
+				if (src & 0x20)
+					cnt = _d[p++];
+				else {
+					offs.push_back((int16_t)(_d[p] | (_d[p + 1] << 8)));
+					p += 2;
+				}
+				if (flags & 3)
+					break;      // not an internal reference: this executable has none
+				uint32 obj = (flags & 0x40) ? (uint32)(_d[p] | (_d[p + 1] << 8)) : _d[p];
+				p += (flags & 0x40) ? 2 : 1;
+				uint32 tgt = 0;
+				if ((src & 0xF) != 2) {
+					tgt = (flags & 0x10) ? rd32(_d, p) : (uint32)(_d[p] | (_d[p + 1] << 8));
+					p += (flags & 0x10) ? 4 : 2;
+				}
+				if (flags & 4) {
+					tgt += (flags & 0x20) ? rd32(_d, p) : (uint32)(_d[p] | (_d[p + 1] << 8));
+					p += (flags & 0x20) ? 4 : 2;
+				}
+				for (uint32 i = 0; i < cnt; i++) {
+					offs.push_back((int16_t)(_d[p] | (_d[p + 1] << 8)));
+					p += 2;
+				}
+				if (obj < 1 || obj > _objects.size())
+					continue;
+				for (size_t i = 0; i < offs.size(); i++)
+					if ((src & 0xF) == 7)
+						_fixups[pageAddr + offs[i]] = _objects[obj - 1].base + tgt;
+			}
+		}
+	}
 	return _pageSize != 0;
 }
 

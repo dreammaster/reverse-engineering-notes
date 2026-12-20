@@ -11,6 +11,7 @@ Engine and library functions are members of `Game` (`g.print_obj(args)`, `g.wpri
 The output restates the game's logic from its code: it is generated into game_out/ (not committed) unless it has been reviewed and cleaned.
 """
 import json
+import os
 import re
 import sys
 
@@ -195,7 +196,10 @@ class Func:
             self.materialize()
             self.used_fr = True
             slot = "(sp - %d)" % (-self.d) if self.d else "sp"
-            self.emit("eax = dispatch_by_address(g, %s, eax, edx, ebx, ecx, %s);" % (self.rd(ops[0]), slot))
+            tgt = self.rd(ops[0])
+            if tgt.startswith("g.rd32("):
+                tgt = "g.rdPtr32(" + tgt[len("g.rd32("):]       # a code pointer read from the exe image still lacks its relocation
+            self.emit("eax = dispatch_by_address(g, %s, eax, edx, ebx, ecx, %s);" % (tgt, slot))
             self.pending = None
             return
         tgt = ops[0]["addr"]
@@ -534,6 +538,9 @@ def main():
                 retn[k] = int(v)
     pat = re.compile(sys.argv[4])
     names = [k for k in funcs if pat.search(k)]
+    roots_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "code_table_roots.txt")
+    if os.path.exists(roots_file):
+        names += [l.strip() for l in open(roots_file) if l.strip() and not l.startswith("#") and l.strip() in funcs and l.strip() not in names]
     if len(sys.argv) > 6 and sys.argv[6] == "closure":
         names = closure(funcs, names)
     out, sigs, bad = generate(funcs, params, retn, names)

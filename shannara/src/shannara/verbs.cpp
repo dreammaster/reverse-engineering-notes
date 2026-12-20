@@ -12,8 +12,8 @@ namespace Shannara {
 int verb_16(Game &g) {
   std::string r2;
   int v1;
-  if (g.byteAt(0xCD930) == 0) goto L_2A22B;
-  v1 = g.goDirection(g.byteAt(0xCD930));
+  if (g.rd8(0xCD930) == 0) goto L_2A22B;
+  v1 = g.goDirection(g.rd8(0xCD930));
   goto L_2A24C;
 L_2A22B:
   r2 = g.po(0x11, g.subject());

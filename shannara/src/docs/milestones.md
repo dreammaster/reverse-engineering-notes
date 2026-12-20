@@ -123,3 +123,8 @@ rejected for "flags unknown" (the translator now carries the compare across jump
 All rooms (2026-12-20): `oracle_matrix_room.py --all DIR` scans every room (137 rooms, 31,673 rows: Jak, the room and up to 12 objects of the room) and `matrix_diff` skips rows where the oracle itself gave up ("ERR": a loop that waits for
 input). Everything is identical except Talk to on Jak / nothing in rooms 441 and 538, where the original's handler tests a register it never set (edx, whatever the caller left; a path the game cannot reach with a
 character as the target). The translated code reads 0 there and falls through to the verb's default text.
+
+Walkthroughs (2026-12-20): `oracle_walk.py OUT SEED STEPS` plays a random command sequence through the original (state carried over; direction commands, teleports to other rooms because the start
+region has no way out) and `matrix_diff` with `SHANNARA_MATRIX_SEQ=1` replays it, comparing result, text and the state changes of every step: 5 walks (1,000+ commands, real room changes) identical.
+It found that the exe image's tables of pointers (exit kinds, string pointers, the object record table) hold link-time offsets: `ExeImage` now applies the LE fixup records and `Game::rd32` returns
+relocated values for image reads; functions reached only through such tables are extra generation roots (`tools/code_table_roots.txt`).

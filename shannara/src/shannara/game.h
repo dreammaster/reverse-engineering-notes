@@ -136,8 +136,9 @@ public:
 	// of strings built at run time (0x80000000 | n).
 	uint32_t rd8(uint32_t a);
 	uint32_t rd16(uint32_t a) { return rd8(a) | (rd8(a + 1) << 8); }
-	uint32_t rd32(uint32_t a) { return rd16(a) | (rd16(a + 2) << 16); }
+	uint32_t rd32(uint32_t a);
 	void wr8(uint32_t a, uint32_t v);
+	uint32_t rdPtr32(uint32_t a) { return rd32(a); }
 	void wr16(uint32_t a, uint32_t v) { wr8(a, v & 0xFF); wr8(a + 1, (v >> 8) & 0xFF); }
 	void wr32(uint32_t a, uint32_t v) { wr16(a, v & 0xFFFF); wr16(a + 2, v >> 16); }
 	/** The text a pointer-like value stands for ("(null)" for 0, as printf shows it). */

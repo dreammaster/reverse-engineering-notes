@@ -98,6 +98,9 @@ int main() {
 	std::map<int, std::string> verbName;
 	char line[8192];
 	bool first = true;
+	bool seq = getenv("SHANNARA_MATRIX_SEQ") != nullptr;      // oracle_walk.py: the state carries over from row to row
+	if (seq)
+		gs = base;
 	int total = 0, totalBad = 0;
 	while (fgets(line, sizeof line, f)) {
 		if (first) {
@@ -124,22 +127,34 @@ int main() {
 			continue;
 		if (t.compare(0, 4, "ERR ") == 0)     // the oracle itself gave up (a loop that waits for input): nothing to compare
 			continue;
+		if (seq && verb == 0) {     // oracle_walk.py: a jump to another room
+			game.wr16(0xADE96, (uint32_t)dobj);
+			continue;
+		}
 		verbName[verb] = col[1];
 		rows[verb]++;
 		total++;
-		gs = base;
+		GameState before = seq ? gs : base;
+		if (!seq)
+			gs = base;
 		game.clearOutput();
 		game.resetScratch();
 		game.setSubject(3);
+		if (seq && verb == 16) {        // the direction command: dobj column = direction
+			game.wr8(0xCD930, (uint32_t)dobj);
+			dobj = 0;
+		}
 		int r = game.command(verb, dobj, iobj);
 		std::string got;
 		for (size_t i = 0; i < game.output().size(); i++)
 			got += fixText(game.output()[i]);
-		std::string gotChanges = changes(base, gs);
+		std::string gotChanges = changes(before, gs);
 		bool ok = r == wantResult && got == t && gotChanges == col[5];
 		if (!ok) {
 			bad[verb]++;
 			totalBad++;
+			if (seq && totalBad == 1)
+				printf("first difference at row %d\n", total);
 			if (shown[verb]++ < show) {
 				printf("verb %d %s dobj %d iobj %d:\n  result %d want %d\n  text   [%s]\n  want   [%s]\n  chg    [%s]\n  want   [%s]\n", verb, col[1].c_str(), dobj, iobj, r, wantResult, got.c_str(), t.c_str(),
 				       gotChanges.c_str(), col[5].c_str());
