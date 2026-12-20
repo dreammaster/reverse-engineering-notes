@@ -106,3 +106,10 @@ command registers mirror the current command, the machine stack is a private reg
 are not game logic (graphics, sound, input, saving) are placeholders in `tables/engine_stubs.inc` (`tools/gen_engine_stubs.py`); the matrix test
 prints which of them were called. `matrix_diff` built with `-DSHANNARA_GEN_HANDLERS` and the generated file: 2,324 of 2,324 oracle rows match.
 Next: replace the generated handlers one by one with readable hand-written ones, starting with the most-used; the matrix is the regression test.
+
+`tools/handlers_readable.py` writes `shannara/handlers_readable.cpp`: 483 of the 637 handlers as goto-style C++ over the Game API (flags, `g.po`, `g.print`, `g.msg`,
+`g.world()`), with no game text. It is registered on top of the mechanical translation (`registerReadableHandlers`) and still calls the translated engine
+functions through `call_*` wrappers, so it links only together with `game_out/gen_objh.cpp`. `tests/handler_diff.cpp` runs 210,176 commands (every verb x every
+object x 3 indirect objects, plus rooms as the current room) through both versions: 3 differ (an item taken in the first slot of the scan and a state-only
+difference on a prop), everything else matches in result, text and saved state. Handlers whose eax is reused as a scratch register, or that use switches, stay
+translated mechanically; commands that loop on input (`get_event`) are abandoned after a stub budget so both versions can be compared.

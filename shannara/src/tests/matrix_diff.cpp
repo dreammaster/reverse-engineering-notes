@@ -143,6 +143,9 @@ int main() {
 		printf("verb %2d %-12s %4d rows, %4d different\n", it->first, verbName[it->first].c_str(), it->second, bad[it->first]);
 	for (std::map<std::string, int>::const_iterator it = game.stubCalls().begin(); it != game.stubCalls().end(); ++it)
 		printf("  unwritten service %-28s %d calls\n", it->first.c_str(), it->second);
+	if (getenv("SHANNARA_HITS"))
+		for (std::map<int, int>::const_iterator it = game.handlerHits().begin(); it != game.handlerHits().end(); ++it)
+			printf("hit %d %d\n", it->first, it->second);
 	printf("matrix_diff: %d rows, %d different\n", total, totalBad);
 	return 0;
 }

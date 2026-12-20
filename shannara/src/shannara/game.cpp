@@ -39,10 +39,29 @@ int Game::callObjectHandler(int obj, int mode) {
 	if (obj <= 0 || obj > _world.objectCount())
 		return 0;
 	std::map<int, ObjectHandler>::const_iterator it = _objectHandlers.find((int)_world.state().objects[obj - 1].handlerIndex());
-	return it == _objectHandlers.end() ? 0 : it->second(*this, mode);
+	if (it == _objectHandlers.end())
+		return 0;
+	int r = it->second(*this, mode);
+	if (r)
+		_handlerHits[it->first]++;
+	return r;
+}
+
+uint32_t Game::stub(const char *name) {
+	_stubCalls[name]++;
+	if (--_stubBudget < 0 && _depth > 0)
+		longjmp(_abort, 1);
+	return 0;
 }
 
 int Game::command(int verb, int dobj, int iobj) {
+	if (_depth == 0) {
+		_stubBudget = 200000;
+		if (setjmp(_abort)) {           // the command waited for input that cannot come
+			_depth = 0;
+			return 0;
+		}
+	}
 	_depth++;
 	// Repeating the very same command from inside a handler more than four times is refused.
 	if (_depth > 1 && verb == _verb && dobj == _dobj && iobj == _iobj) {

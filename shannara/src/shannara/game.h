@@ -12,6 +12,7 @@
 #ifndef SHANNARA_GAME_H
 #define SHANNARA_GAME_H
 
+#include <csetjmp>
 #include <cstring>
 #include <map>
 #include <stdint.h>
@@ -87,6 +88,9 @@ public:
 
 	/** A byte of the original's saved data. */
 	int byteAt(uint32 addr) const { const byte *p = _gs.at(addr); return p ? p[0] : 0; }
+	/** Game flag n (1-based, the 800 bits at 0xCD8AC). */
+	bool flag(int n) const { return _gs.flag(n); }
+	int setFlag(int n, bool v) { _gs.setFlag(n, v); return 0; }
 	int currentRoom() const { return state().currentRoom(); }
 	/** The character who acts (word 0xADE98, Jak at the start) and the leader (word 0xADEB0). */
 	int actor() const { return word(0xADE98); }
@@ -118,7 +122,7 @@ public:
 	/** party_has_member?: Jak always, else the object is in the party table (24 entries of 8 bytes from 0xADB84, member in the dword at +4) and inside the party (object 2). */
 	int partyHasMember(int obj);
 	/** object_move?(obj, parent, slot) */
-	void moveObject(int obj, int parent, int slot) { _world.move(obj, parent, slot); }
+	int moveObject(int obj, int parent, int slot) { _world.move(obj, parent, slot); return 0; }
 	/** call_object_handler?: runs the handler of `obj` (0 / unregistered = 0). */
 	int callObjectHandler(int obj, int mode);
 
@@ -138,12 +142,15 @@ public:
 	/** printf with the original's argument passing: `args` are the stack slots after the format. */
 	std::string format(const std::string &fmt, uint32_t args);
 	/** How often each unwritten engine service was called (see tables/engine_stubs.inc). */
+	/** How often each handler (by index) handled a command: which ones matter most to replace. */
+	const std::map<int, int> &handlerHits() const { return _handlerHits; }
 	const std::map<std::string, int> &stubCalls() const { return _stubCalls; }
 	/** The machine stack of the translated code (grows down from 0x7F000000; sp is its top). */
 	uint32_t sp;
 	/** Forgets what was written outside the saved state (the original's scratch variables); the tests start every command from the same snapshot. */
 	void resetScratch() { _scratch.clear(); _strings.clear(); sp = 0x7F000000u; }
-	uint32_t stub(const char *name) { _stubCalls[name]++; return 0; }
+	/** An unwritten engine service: counted and returns 0. A command that keeps calling them (a loop waiting for input that never comes) is abandoned. */
+	uint32_t stub(const char *name);
 
 	// engine services in the original's calling shape: the register parameters, then the address of the stack arguments
 	uint32_t print_obj(uint32_t s);
@@ -216,7 +223,10 @@ private:
 	std::map<uint32_t, byte> _scratch;
 	std::vector<std::string> _strings;
 	std::map<std::string, int> _stubCalls;
+	std::map<int, int> _handlerHits;
 	byte _cmd[0x40];
+	jmp_buf _abort;
+	int _stubBudget;
 	std::vector<byte> _stackMem;
 	std::vector<uint32_t> _recStart;     // original address of every object record (from the exe's object table), see runtime.cpp
 	byte *recordByte(uint32_t addr);
