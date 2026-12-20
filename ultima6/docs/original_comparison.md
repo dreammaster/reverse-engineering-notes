@@ -24,4 +24,15 @@ What was compared (Martian Dreams after Dr. Freud's questions, in the cabin of t
 | The sky strip (Martian Dreams: a window of a 302 x 11 picture that moves 16 pixels an hour; Savage Empire: tiles 0x160-0x17B across the top, the sun and moon moving with the clock, `draw_sky` = `sub_38E06`) | **fixed**: `Game::drawSky`; the strip is the original's pixels in both games (approximation 120) |
 | The right panel and the mouse arrow | the party list is the original's pixels (approximation 121); the mouse arrow is drawn by the original only |
 
+Compared later by walking the party (control-S before the first key, then the same keys in the original and, from the saved game, in the port; Savage Empire in the shaman's hut, Martian Dreams in the space bullet):
+
+| What | Result |
+| --- | --- |
+| The positions of the leader after each step | the same in the port and the original (Savage Empire, six keys) |
+| The wall tiles of the map | **fixed**: Savage Empire (`refresh_view`) and Martian Dreams (`sub_21882`) choose them by their own base tiles and tables (approximation 126); the view grid read from the original's memory equals the port's |
+| The map's wall overhangs | **fixed**: both games are drawn by the routine of `draw_map_view` (approximation 125) |
+| The people's facing | **fixed** for the people of both games (`sub_242E4`, `sub_27240`); the leader's frame also moves on with time in the original (2, 1, 1 ... or 2, 2, 0 after a step, sampled every half second): the animation of people between turns is not ported; the other creatures of both games are still turned by Ultima VI's table |
+| Followers in Martian Dreams | open: after one step north the original leaves a seated member in his chair and the port moves him to another chair; Savage Empire's follower (Triolo) moves one square on the first step in both |
+| Sleepers under a wide tile (the skin in the shaman's hut) | open: the original hides them, the port draws them over it |
+
 `tests/test_dos_original_game.cpp` plays the original in all three games, saves with control-S in Ultima VI and has the port load the result.
