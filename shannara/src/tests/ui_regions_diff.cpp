@@ -11,6 +11,7 @@
 
 #include "common/files.h"
 #include "shannara/game.h"
+#include "shannara/interface.h"
 #include "shannara/verbs.h"
 
 using namespace Shannara;
@@ -117,6 +118,29 @@ int main() {
 				printf("pictures differ, want %s\n", ex);
 				bad++;
 			}
+	}
+	// the picture window as drawn from that state against a dump of the original's screen (SHANNARA_PICS = unpacked PIC files, SHANNARA_ORACLE_FRAME = 640x480 indices + DAC)
+	if (const char *pics = getenv("SHANNARA_PICS")) if (const char *frame = getenv("SHANNARA_ORACLE_FRAME")) {
+		Common::GameFiles pf;
+		pf.setFolder(pics);
+		PictureSource src(pf);
+		Interface ui(game, src);
+		Screen s;
+		ui.drawRoom(s);
+		FILE *fp = fopen(frame, "rb");
+		Common::Bytes o(640 * 480 + 768);
+		size_t n = fp ? fread(&o[0], 1, o.size(), fp) : 0;
+		if (fp) fclose(fp);
+		int diff = 0, same = 0;
+		if (n == o.size())
+			for (int y = 9; y < 301; y++)
+				for (int x = 10; x < 538; x++) {
+					if ((x >= 256 && x < 352 && y < 192) || (x >= 160 && x < 256 && y >= 256 && y < 320) || (x >= 320 && x < 352 && y >= 224 && y < 256) || (x >= 310 && x < 345 && y >= 230 && y < 270))
+						continue;
+					if (s.surface().get(x, y) == o[(size_t)y * 640 + x]) same++; else { diff++; if (getenv("SHANNARA_DIFF_LIST") && diff < 15) printf("diff (%d,%d) ours %d oracle %d\n", x, y, s.surface().get(x, y), o[(size_t)y * 640 + x]); if (getenv("SHANNARA_DIFF_BOX")) { static int bx0 = 999, by0 = 999, bx1 = 0, by1 = 0; bx0 = x < bx0 ? x : bx0; by0 = y < by0 ? y : by0; bx1 = x > bx1 ? x : bx1; by1 = y > by1 ? y : by1; if (x == 538 && y == 302) printf("diff box %d,%d-%d,%d\n", bx0, by0, bx1, by1); } }
+				}
+		printf("picture window: %d pixels equal, %d different%s\n", same, diff, n == o.size() ? "" : " (frame not read)");
+		bad += diff != 0 || n != o.size();
 	}
 	// hover: lines "x y object" recorded from the original's hover target (dword 0xA7E70) after moving the mouse there
 	int hoverBad = 0, hoverN = 0;

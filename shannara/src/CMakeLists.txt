@@ -40,6 +40,7 @@ add_library(shannara_engine STATIC
 	shannara/tables/initial_state.cpp
 	shannara/region.cpp
 	shannara/picregions.cpp
+	shannara/interface.cpp
 	legend/messages.cpp
 )
 target_link_libraries(shannara_engine legend)
