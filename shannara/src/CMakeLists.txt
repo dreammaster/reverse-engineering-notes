@@ -108,3 +108,7 @@ add_executable(matrix_diff tests/matrix_diff.cpp)
 target_link_libraries(matrix_diff shannara_engine)
 add_test(NAME matrix COMMAND matrix_diff)
 set_tests_properties(matrix PROPERTIES ENVIRONMENT "${SHANNARA_TEST_ENV}")
+
+# a scripted player of the engine: shannara_play GAMEDIR PICDIR SCRIPT (frames as .ppm)
+add_executable(shannara_play frontend/play.cpp)
+target_link_libraries(shannara_play shannara_engine)

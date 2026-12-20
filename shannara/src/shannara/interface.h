@@ -17,20 +17,22 @@ namespace Shannara {
 
 class PictureSource {
 public:
-	explicit PictureSource(Common::GameFiles &files) : _files(files) {}
+	explicit PictureSource(Common::GameFiles &files, Common::GameFiles *other = NULL) : _files(files), _other(other) {}
 	/** The picture `id` = file number << 8 | entry (SHANxxx.PIC); NULL if it cannot be read. */
 	const Legend::PicImage *get(uint32_t id);
-	bool file(const char *name, Common::Bytes &out) { return _files.load(name, out); }
+	/** A file from the picture folder, else from the game folder (fonts). */
+	bool file(const char *name, Common::Bytes &out) { return _files.load(name, out) || (_other && _other->load(name, out)); }
 
 private:
 	Common::GameFiles &_files;
+	Common::GameFiles *_other;
 	std::map<int, std::unique_ptr<Legend::PicFile> > _pics;
 	std::map<uint32_t, std::unique_ptr<Legend::PicImage> > _cache;
 };
 
 class Interface {
 public:
-	Interface(Game &game, PictureSource &pics) : _game(game), _menuObj(0), _pics(pics) {}
+	Interface(Game &game, PictureSource &pics) : _game(game), _menuObj(0), _fontsLoaded(false), _px(0), _py(0), _pics(pics) {}
 	/** The room's picture and its overlays in the picture window. */
 	void drawRoom(Screen &screen);
 	/** The whole screen: marble frame, panels with the compass arrows of `exits`, the room, and the verb column while a menu is open. */
@@ -60,6 +62,15 @@ public:
 	std::string hoverLabel(int x, int y);
 	/** The command line for an object's default verb ("Look at the branches"), as build_command_line? writes it. */
 	std::string commandText(int obj);
+	// ---- a playing session: the pointer, the message, the screen ----------------------------------------------------------------------------
+	/** Starts a game session in the current room (loads the fonts, enters the room). */
+	bool begin();
+	void pointerMoved(int x, int y) { _px = x; _py = y; }
+	/** A click: what it does is settled by click(); a settled command runs, its text becomes the message, a move to another room enters it. */
+	void pointerClicked(int x, int y);
+	/** The whole screen for the current state (message window, hover name, menu). */
+	bool render(Screen &screen);
+	const std::string &message() const { return _message; }
 	bool menuOpen() const { return _menuObj != 0; }
 	const std::vector<std::string> &menuWords() const { return _menuWords; }
 
@@ -67,6 +78,10 @@ private:
 	Game &_game;
 	int _menuObj;
 	InterfaceArt _art;
+	Legend::Font _font101, _font110;
+	bool _fontsLoaded;
+	int _px, _py;
+	std::string _message;
 	std::vector<int> _menuVerbs;
 	std::vector<std::string> _menuWords;
 	PictureSource &_pics;

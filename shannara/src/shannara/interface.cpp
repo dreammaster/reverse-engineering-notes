@@ -131,6 +131,41 @@ std::string Interface::hoverLabel(int x, int y) {
 	return _game.str(object_get_display_name_(_game, (uint32_t)obj, 0));
 }
 
+bool Interface::begin() {
+	Common::Bytes a, b;
+	if (!_pics.file("SHAN101.FNT", a) || !_font101.load(a) || !_pics.file("SHAN110.FNT", b) || !_font110.load(b))
+		return false;
+	_fontsLoaded = true;
+	_game.liveRoomRefresh = true;
+	enterRoom();
+	return true;
+}
+
+void Interface::pointerClicked(int x, int y) {
+	ClickResult r = click(x, y);
+	if (r.kind == ClickResult::kCommand) {
+		int room = _game.currentRoom();
+		_message = run(r);
+		if (_game.currentRoom() != room)
+			enterRoom();
+	}
+}
+
+bool Interface::render(Screen &screen) {
+	if (!_fontsLoaded && !begin())
+		return false;
+	if (!drawScreen(screen, _font101))
+		return false;
+	if (!_message.empty())
+		screen.showMessage(_font110, _message);
+	if (!_menuObj) {
+		std::string name = hoverLabel(_px, _py);
+		if (!name.empty())
+			screen.showHoverName(_font101, name);
+	}
+	return true;
+}
+
 std::string Interface::run(const ClickResult &r) {
 	if (r.kind != ClickResult::kCommand)
 		return std::string();
