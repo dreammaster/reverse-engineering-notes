@@ -49,12 +49,21 @@ def main():
         for r, c in sorted(counts.items(), key=lambda x: -x[1])[:40]:
             print(r, c)
         return
+    if sys.argv[1] == "--all":          # every room, one file each in the folder sys.argv[2]
+        g, n, ptrs, types = setup()
+        start = g.snapshot()
+        for room in [i + 1 for i in range(n) if types[i] == 1]:
+            g.restore(start)
+            run_room(g, n, ptrs, types, os.path.join(sys.argv[2], "matrix_r%d.tsv" % room), room, [])
+        return
     out_path, room = sys.argv[1], int(sys.argv[2])
     g, n, ptrs, types = setup()
+    run_room(g, n, ptrs, types, out_path, room, sys.argv[3:])
+
+
+def run_room(g, n, ptrs, types, out_path, room, extra):
     g.w16(0xADE96, room)
-    objs = [0, 3] + children(g, n, ptrs, types, room)[:12] + [int(a) for a in sys.argv[3:]]
-    sys.argv = [sys.argv[0], out_path] + [str(o) for o in objs]
-    # oracle_matrix.main builds its own Game: run the same loop here with the prepared one
+    objs = [0, 3] + children(g, n, ptrs, types, room)[:12] + [int(a) for a in extra]
     verbs = [(int(r["verb"]), r["name"], r["preposition"], r["flags"]) for r in load_tsv("retail_verb_handlers.tsv") if r["name"]]
     base = g.snapshot()
     rows = 0

@@ -122,6 +122,8 @@ int main() {
 		int verb = atoi(col[0].c_str()), dobj = atoi(col[2].c_str()), iobj = atoi(col[3].c_str()), wantResult = atoi(col[4].c_str());
 		if (onlyVerb && verb != onlyVerb)
 			continue;
+		if (t.compare(0, 4, "ERR ") == 0)     // the oracle itself gave up (a loop that waits for input): nothing to compare
+			continue;
 		verbName[verb] = col[1];
 		rows[verb]++;
 		total++;

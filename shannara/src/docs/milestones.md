@@ -119,3 +119,7 @@ Milestone 4, other rooms (2026-12-20): `reversing/scripts/oracle_matrix_room.py 
 four translator problems that the first room never exercised: the acting character and the leader (words 0xADE98 / 0xADEB0) are set by start-up code outside the saved regions (now Jak by default); six handlers were
 rejected for "flags unknown" (the translator now carries the compare across jumps: every jump stores its operands in fa / fb first); indirect calls (callbacks, function tables) go through a generated
 `dispatch_by_address`; and code after an epilogue `retn` lost the frame depth (sub_1B5F0, the tree walker behind the room-light test, read garbage), so blocks reached only by later jumps now use the body depth.
+
+All rooms (2026-12-20): `oracle_matrix_room.py --all DIR` scans every room (137 rooms, 31,673 rows: Jak, the room and up to 12 objects of the room) and `matrix_diff` skips rows where the oracle itself gave up ("ERR": a loop that waits for
+input). Everything is identical except Talk to on Jak / nothing in rooms 441 and 538, where the original's handler tests a register it never set (edx, whatever the caller left; a path the game cannot reach with a
+character as the target). The translated code reads 0 there and falls through to the verb's default text.
