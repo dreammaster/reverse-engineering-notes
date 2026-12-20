@@ -43,6 +43,8 @@ public:
 	};
 	/** A left click at (x, y) of the screen. A click on an object of the picture opens its verb menu (right column, rows of 22 from y = 70); a click on a row runs the verb. */
 	ClickResult click(int x, int y);
+	/** Runs the command a click settled; returns the text it printed (what the message window shows), pieces joined by a space. */
+	std::string run(const ClickResult &r);
 	bool menuOpen() const { return _menuObj != 0; }
 	const std::vector<std::string> &menuWords() const { return _menuWords; }
 

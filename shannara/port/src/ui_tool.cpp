@@ -94,6 +94,11 @@ int main(int argc, char **argv) {
 						img.rgb[i * 3 + c] = (uint8_t)(v * 4 + (v >> 4));
 					}
 				writePng(file, img);
+				if (FILE *rf = fopen((file + ".idx").c_str(), "wb")) {       // the raw frame: indices then the 768 DAC bytes
+					fwrite(f, 1, 640 * 480, rf);
+					fwrite(p, 1, 768, rf);
+					fclose(rf);
+				}
 				fprintf(stderr, "shot %s\n", file.c_str());
 			} else if (op == "peek") {
 				is >> std::setbase(0) >> a >> b;

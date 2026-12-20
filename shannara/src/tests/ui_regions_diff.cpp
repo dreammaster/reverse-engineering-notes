@@ -157,6 +157,7 @@ int main() {
 		Common::GameFiles pf;
 		PictureSource src(pf);
 		Interface ui(game, src);
+		std::string lastSaid;
 		std::istringstream is(cl);
 		std::string t;
 		while (is >> t) {
@@ -164,6 +165,41 @@ int main() {
 			sscanf(t.c_str(), "%d,%d", &x, &y);
 			Interface::ClickResult r = ui.click(x, y);
 			printf("click %d,%d: %s verb %d dobj %d\n", x, y, r.kind == Interface::ClickResult::kMenu ? "menu" : r.kind == Interface::ClickResult::kCommand ? "command" : "nothing", r.verb, r.dobj);
+			std::string said = ui.run(r);
+			if (!said.empty()) {
+				printf("  text: %s\n", said.c_str());
+				lastSaid = said;
+			}
+		}
+		if (const char *fr = getenv("SHANNARA_CLICK_FRAME")) if (const char *pics2 = getenv("SHANNARA_PICS")) {      // the screen after those clicks against the original's (message window and picture window)
+			Common::GameFiles pf2;
+			pf2.setFolder(pics2);
+			PictureSource src2(pf2);
+			Interface ui2(game, src2);
+			Screen s;
+			ui2.drawRoom(s);
+			Common::Bytes fd;
+			Legend::Font font;
+			if (!g_files.load("SHAN110.FNT", fd) || !font.load(fd)) { printf("no font\n"); bad++; }
+			else s.showMessage(font, lastSaid);
+			FILE *fp = fopen(fr, "rb");
+			Common::Bytes o(640 * 480 + 768);
+			size_t n = fp ? fread(&o[0], 1, o.size(), fp) : 0;
+			if (fp) fclose(fp);
+			int dm = 0, dp = 0;
+			if (n == o.size()) {
+				for (int y = 306; y < 366; y++)
+					for (int x = 10; x < 538; x++)
+						dm += s.surface().get(x, y) != o[(size_t)y * 640 + x];
+				for (int y = 9; y < 301; y++)
+					for (int x = 10; x < 538; x++) {
+						if ((x >= 256 && x < 352 && y < 192) || (x >= 160 && x < 256 && y >= 256 && y < 320) || (x >= 320 && x < 352 && y >= 224 && y < 256) || (x >= 10 && x < 60 && y >= 190 && y < 230) || (x >= 290 && x < 330 && y >= 245 && y < 270))
+							continue;
+						if (s.surface().get(x, y) != o[(size_t)y * 640 + x]) { dp++; if (getenv("SHANNARA_DIFF_LIST") && dp < 8) printf("pic diff (%d,%d) ours %d oracle %d\n", x, y, s.surface().get(x, y), o[(size_t)y * 640 + x]); }
+					}
+			}
+			printf("after the clicks: message window %d different, picture window %d different%s\n", dm, dp, n == o.size() ? "" : " (frame not read)");
+			bad += dm + dp + (n != o.size());
 		}
 	}
 	// hover: lines "x y object" recorded from the original's hover target (dword 0xA7E70) after moving the mouse there

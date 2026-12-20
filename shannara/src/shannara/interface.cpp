@@ -80,6 +80,17 @@ Interface::ClickResult Interface::click(int x, int y) {
 	return r;
 }
 
+std::string Interface::run(const ClickResult &r) {
+	if (r.kind != ClickResult::kCommand)
+		return std::string();
+	_game.clearOutput();
+	_game.command(r.verb, r.dobj, 0);
+	std::string text;
+	for (size_t i = 0; i < _game.output().size(); i++)
+		text += (i ? " " : "") + _game.output()[i];
+	return text;
+}
+
 void Interface::drawRoom(Screen &screen) {
 	if (const Legend::PicImage *room = _pics.get(_game.roomPicture()))
 		screen.showRoomPicture(*room);
