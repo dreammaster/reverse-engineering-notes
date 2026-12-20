@@ -20,6 +20,9 @@ const int8_t STEP_Y[8] = {-1, 0, 1, 1, 0, 0, -1, -1};
 const int STEP_CELL[8] = {-40, 1, 40, 40, -1, -1, -40, -40};
 // ds:0644: which wall tile goes with which of the four neighbours are seen
 const uint8_t WALL_TILE[16] = {0, 0, 1, 10, 0, 0, 2, 2, 1, 5, 1, 1, 11, 0, 2, 2};
+// Savage Empire's (ds:06FC) and Martian Dreams' (ds:0F00) tables of the same kind, added to the base tile of the wall's family (signed: a negative one leaves the tile as it is in Martian Dreams)
+const int8_t SE_WALL_TILE[16] = {-1, -1, -1, 5, -1, 1, 0, 0, -1, 2, 3, 3, 4, 1, 0, -1};
+const int8_t MD_WALL_TILE[16] = {-1, -1, -1, 2, -1, 1, 0, 0, -1, 4, 3, 3, 5, 4, 0, -1};
 
 } // namespace
 
@@ -213,9 +216,23 @@ void ViewBuilder::build(int px, int py, int pz, int ambient, ViewGrid &out) {
 				tile = _terrain[idx];
 				int tf = fl.flags1[tile & (TileFlags::TILES - 1)];
 				if ((tf & 0xF) == 6) {
+					const GameId game = _world.game;
 					int family = tile & 0xF0;
 					if (family < 0x90)
 						family = 0x90;
+					int base = 0; // Savage Empire and Martian Dreams: the base tile of the wall's family (sub_1A3xx of refresh_view, sub_21882)
+					if (game == GameId::SavageEmpire) {
+						base = tile > 0xA0 ? 0x110 : 0x120;
+					} else if (game == GameId::MartianDreams) {
+						if (tile >= 0x28 && tile <= 0x2D)
+							base = 0;
+						else if (tile >= 0xA0 && tile <= 0xA5)
+							base = 0x150;
+						else if (tile >= 0xB0 && tile <= 0xB2)
+							base = 0x160;
+						else if (tile >= 0xE0 && tile <= 0xE5)
+							base = 0x140;
+					}
 					int seen = 0;
 					if (_flags[idx - 40] & 0x80)
 						seen |= 8;
@@ -225,7 +242,11 @@ void ViewBuilder::build(int px, int py, int pz, int ambient, ViewGrid &out) {
 						seen |= 2;
 					if (_flags[idx - 1] & 0x80)
 						seen |= 1;
-					if (seen != 0xF) {
+					const bool southEast = (_flags[idx + 41] & 0x80) != 0;
+					if (game == GameId::MartianDreams && base == 0x160 && !((seen & 2) && (seen & 4) && southEast))
+						base = 0x150;
+					const bool leave = game == GameId::MartianDreams ? (base == 0 || (seen == 0xF && southEast)) : seen == 0xF;
+					if (!leave) {
 						int sides = tf >> 4;
 						if (sides & 4) {
 							int n = _terrain[idx - 40];
@@ -239,9 +260,15 @@ void ViewBuilder::build(int px, int py, int pz, int ambient, ViewGrid &out) {
 							if (!(_flags[idx - 1] & 8) && (!(wf & 4) || !(wf & 0x40)))
 								sides &= ~1;
 						}
-						if (sides == 7 || sides == 0xB || sides > 0xC || sides == seen) {
+						if (game == GameId::MartianDreams) {
 							sides &= seen;
-							if (sides == 3 || sides == 0xC)
+							if (MD_WALL_TILE[sides] >= 0)
+								tile = base + MD_WALL_TILE[sides];
+						} else if (sides == 7 || sides == 0xB || sides > 0xC || sides == seen) {
+							sides &= seen;
+							if (game == GameId::SavageEmpire)
+								tile = base + SE_WALL_TILE[sides];
+							else if (sides == 3 || sides == 0xC)
 								tile = (family >> 3) + WALL_TILE[sides] + 0xEE;
 							else
 								tile = WALL_TILE[sides] + family;
