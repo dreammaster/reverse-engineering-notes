@@ -245,6 +245,17 @@ int main() {
 					if (!(x >= 192 && x < 220 && y >= 8 && y < 30))
 						pack += mineInv.pixels()[y * 320 + x] != inv.pixels()[y * 320 + x];
 			CHECK(pack == 0);
+			// a click on the knife of the pack readies it, as the original does (its status becomes readied), and the doll's place takes it
+			game.handleKey(game.mouseKey(256, 40, false));
+			int readied = 0;
+			for (const auto &o : w.objects)
+				readied += !o.deleted && o.type == 0x2C && o.parent == w.actors.partyRoster[0] && o.location() == ObjRecord::READIED;
+			CHECK(readied == 1);
+			game.handleKey(game.mouseKey(192, 48, false)); // and a click on its place puts it back
+			readied = 0;
+			for (const auto &o : w.objects)
+				readied += !o.deleted && o.type == 0x2C && o.parent == w.actors.partyRoster[0] && o.location() == ObjRecord::READIED;
+			CHECK(readied == 0);
 		}
 	}
 

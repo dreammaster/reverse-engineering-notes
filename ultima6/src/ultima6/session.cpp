@@ -2,6 +2,7 @@
 
 #include "files/shape.h"
 #include "ultima6/describe.h"
+#include "ultima6/equipment.h"
 #include "ultima6/stats_view.h"
 #include "ultima6/ui.h"
 
@@ -1007,6 +1008,38 @@ int Game::mouseKey(int mx, int my, bool right) {
 				return KEY_PANEL + 4;
 		}
 	}
+	if (_world.game != GameId::Ultima6 && !right && _inventory && mx >= 184 && mx <= 311 && my >= 2 && my <= 119 && !_cursor && !_pending && !_talk && !_textActive && _actorView < 0 && _stealing < 0) {
+		// the inventory page of Martian Dreams and Savage Empire (sub_33B2C, sub_31CE2, sub_31D93): a thing of the pack (the 16 places from (248, 32)) or of the doll's places is used as with Enter,
+		// the picture at (272, 16) of an open container leads out of it, and under it (y 102-117) the buttons: the previous member, the list, the stats, the next member and the command
+		const int size = _world.actors.partySize;
+		if (my >= 0x66) {
+			if (mx >= 0xB8 && mx < 0xC8 && _member > 0)
+				return KEY_PANEL + 0x354;
+			if (mx >= 0xC8 && mx < 0xD8)
+				return KEY_PANEL + 0x351;
+			if (mx >= 0xD8 && mx < 0xE8)
+				return KEY_PANEL + 0x352;
+			if (mx >= 0xE8 && mx < 0xF8 && _member < size - 1)
+				return KEY_PANEL + 0x353;
+			if (mx >= 0xF8 && mx < 0x108 && _member > 0)
+				return KEY_PANEL + 0x355;
+			return 0;
+		}
+		if (mx >= 0xF8 && my >= 0x20 && my < 0x60)
+			return KEY_PANEL + 0x300 + ((mx - 0xF8) >> 4) + ((my - 0x20) >> 4) * 4;
+		if (mx >= 0x110 && mx < 0x120 && my >= 0x10 && my < 0x20)
+			return KEY_PANEL + 0x350;
+		int place = -1; // sub_31D93
+		if (mx >= 0xD0 && mx < 0xE0 && my >= 0x10 && my < 0x20)
+			place = 0;
+		else if (mx >= 0xB8 && mx < 0xC8 && my >= 0x18 && my < 0x48)
+			place = 1 + ((my - 0x18) >> 4);
+		else if (mx >= 0xE8 && mx < 0xF8 && my >= 0x18 && my < 0x48)
+			place = 4 + ((my - 0x18) >> 4);
+		else if (mx >= 0xD0 && mx < 0xE0 && my >= 0x40 && my < 0x60)
+			place = 7;
+		return place >= 0 ? KEY_PANEL + 0x340 + place : 0;
+	}
 	if (_world.game != GameId::Ultima6 && !right && mx >= 184 && mx <= 311 && my >= 2 && my <= 119 && !_cursor && !_pending && !_talk && !_inventory && !_textActive && _actorView < 0 && !_dreamShow && !_mapShow) {
 		// Martian Dreams (`sub_33A22`: a click at y 8 or more on the member there, x over 0xD0 shows the stats page, x 0xC1-0xD0 the inventory); Savage Empire is taken to be the same with its
 		// rows of 16 pixels. Under the stats the buttons (y 0x66-0x75, tiles at x 0xB8, 0xC8, 0xD8, 0xE8) are the previous member, the list, the inventory and the next member.
@@ -1064,6 +1097,69 @@ int Game::mouseKey(int mx, int my, bool right) {
 }
 
 bool Game::handleKey(int key) {
+	if (key >= KEY_PANEL + 0x300 && key < KEY_PANEL + 0x400) { // a click on the inventory page of Martian Dreams or Savage Empire
+		const int size = _world.actors.partySize, code = key - KEY_PANEL - 0x300;
+		const int actor = _world.actors.partyRoster[std::min(_member, size - 1)];
+		inventoryItems(_world, _member, _items, _holder);
+		Equipment::Slots slots = Equipment::of(_world, actor);
+		int equipped = 0;
+		for (int o : slots.object)
+			equipped += o >= 0;
+		int item = -1;
+		if (code < 16) { // the pack: what is not readied, from the place the page was scrolled to
+			std::vector<int> pack;
+			for (size_t i = equipped; i < _items.size(); ++i)
+				if (_world.objects[_items[i]].location() != ObjRecord::READIED)
+					pack.push_back(_items[i]);
+			if (_packScroll + code < (int)pack.size())
+				item = pack[_packScroll + code];
+		} else if (code >= 0x40 && code < 0x48) {
+			item = slots.object[code - 0x40];
+		} else if (code == 0x50 && _holder >= 0) {
+			return handleKeyInner(KEY_ESC); // out of the container, to the one it lies in or to the person
+		} else if (code == 0x51 || code == 0x52) { // the list, the stats of the member
+			_inventory = false;
+			_holder = -1;
+			_panelStats = code == 0x52;
+			_panelMember = _member;
+			prompt();
+			return true;
+		} else if (code == 0x53 || code == 0x54) { // the next or the previous member's page
+			_member = std::max(0, std::min(size - 1, _member + (code == 0x53 ? 1 : -1)));
+			_selected = 0;
+			_holder = -1;
+			_packScroll = 0;
+			return true;
+		} else if (code == 0x55) { // sub_33B2C: the command goes on to the next of 2 (CMND), 4, 7 and 8, as the button shows
+			uint8_t &mode = _world.actors.unknown13f1[actor];
+			const int k = _world.actorObject(actor);
+			if (!(k >= 0 && (_world.objects[k].status & 0x80))) {
+				++mode;
+				if (mode > 8)
+					mode = 2;
+				else if (mode == 3)
+					mode = 4;
+				else if (mode == 5)
+					mode = 7;
+			}
+			return true;
+		}
+		if (item < 0)
+			return true;
+		for (size_t i = 0; i < _items.size(); ++i)
+			if (_items[i] == item)
+				_selected = (int)i;
+		if (_dropPending || _moveTarget)
+			return handleKeyInner(KEY_ENTER); // the thing is the one chosen for Drop or Move
+		// event 0xA7 (a thing of the pack) readies it, 0xA8 (a thing of the doll) puts it away; "Can't be readied!" says what the originals do with a pocketwatch
+		if (_world.objects[item].location() == ObjRecord::READIED)
+			unreadyObject(item);
+		else
+			readyObject(item);
+		inventoryItems(_world, _member, _items, _holder);
+		_selected = std::max(0, std::min(_selected, (int)_items.size() - 1));
+		return true;
+	}
 	if (key >= KEY_PANEL && key < KEY_PANEL + 0x300) { // a click on the party panel: it only changes what the panel shows
 		const int size = _world.actors.partySize, code = key - KEY_PANEL;
 		if (code >= 0x200) { // the inventory of that member
