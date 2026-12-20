@@ -77,10 +77,40 @@ public:
 	const std::vector<std::string> &output() const { return _output; }
 	void clearOutput() { _output.clear(); }
 
+	/** A byte of the original's saved data. */
+	int byteAt(uint32 addr) const { const byte *p = _gs.at(addr); return p ? p[0] : 0; }
 	int currentRoom() const { return state().currentRoom(); }
 	/** The character who acts (word 0xADE98, Jak at the start) and the leader (word 0xADEB0). */
 	int actor() const { return word(0xADE98); }
 	int leader() const { return word(0xADEB0); }
+	// ---- helpers the verbs share (named for what they do; the original's name in brackets) -------------------------------------------------------
+	/** [sub_21EEC] How many things `obj` holds in `slot`; none for a room. */
+	int childCount(int obj, int slot);
+	/** [sub_1C94C] Prints what `obj` holds in `slot` as a list ("a, b and c", every item as print_obj form 0x83), without the party leader when `obj` is a room; returns the count. */
+	int listContents(int obj, int slot);
+	/** [sub_1B3F0] Whether `obj` may be put into `container`'s `slot`: 2 = the container is inside the object, 1 = over the weight limit, 0 = fits. */
+	int canTake(int obj, int container, int slot);
+	/** [object_carrier?] The party member carrying `obj` (its location, if that is a member) or 0. */
+	int carrier(int obj);
+	/** [sub_1B59C] `obj` is directly in `parent` (and in `slot` unless slot < 0). */
+	int inSlot(int obj, int parent, int slot);
+	/** [add_score?] Adds points and prints "[n point(s)]" (leading space when `space`, a line break after when `lineBreak`). */
+	void addScore(int points, int space, int lineBreak);
+	/** [sub_1F0E4] The exit of the current room for the direction `dir` (the movement system, not written yet). */
+	int goDirection(int dir) { (void)dir; return 0; }
+	/** [sub_1F3C0] If `door` is a door of the current room, goes through it (the movement system, not written yet); returns whether it did. */
+	int goDoor(int door) { (void)door; return 0; }
+	/** [update_room_light?] Re-evaluates the room's light (not written yet). */
+	void updateRoomLight(int announce) { (void)announce; }
+	/** [delay?] A pause of the animation timing; the text-only logic ignores it. */
+	void delay(int a, int b, int c) { (void)a; (void)b; (void)c; }
+	/** [sub_1E110] The checks every verb makes before the objects' own handlers (you must hold what you use ...); registered with setCommonCheck. */
+	/** [advance_time?] */
+	void advanceTime(int amount, int unit) { (void)amount; (void)unit; }
+	/** party_has_member?: Jak always, else the object is in the party table (24 entries of 8 bytes from 0xADB84, member in the dword at +4) and inside the party (object 2). */
+	int party_has_member_(int obj);
+	/** object_move?(obj, parent, slot) */
+	void object_move_(int obj, int parent, int slot) { _world.move(obj, parent, slot); }
 	/** call_object_handler?: runs the handler of `obj` (0 / unregistered = 0). */
 	int callObjectHandler(int obj, int mode);
 

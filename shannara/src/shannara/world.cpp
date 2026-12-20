@@ -136,4 +136,26 @@ void World::clearAttr(int obj, int attr) {
 		*p &= (byte)~(1 << bit);
 }
 
+// Where the default verb lives, by type (sub_1A7CC / sub_1A834): items, containers, props, characters.
+static int defaultVerbOffset(int type) {
+	switch (type) {
+	case kItem: return 0x1D;
+	case kContainer: return 0x24;
+	case kProp: return 0x0C;
+	case kCharacter: return 0x25;
+	default: return -1;
+	}
+}
+
+int World::defaultVerb(int obj) const {
+	int off = valid(obj) ? defaultVerbOffset(type(obj)) : -1;
+	return off < 0 ? 0 : _s.objects[obj - 1].raw[off];
+}
+
+void World::setDefaultVerb(int obj, int verb) {
+	int off = valid(obj) ? defaultVerbOffset(type(obj)) : -1;
+	if (off >= 0)
+		_s.objects[obj - 1].raw[off] = (byte)verb;
+}
+
 } // namespace Shannara

@@ -14,6 +14,7 @@ public:
 	GameState &state() { return _s; }
 	int objectCount() const { return (int)_s.objects.size(); }
 	bool valid(int obj) const { return obj > 0 && obj <= objectCount(); }
+	const ObjectRecord &object(int obj) const { return _s.objects[obj - 1]; }
 	int type(int obj) const { return valid(obj) ? _s.objects[obj - 1].type : 0; }
 
 	// accessors return 0 / do nothing for the types that lack the field
@@ -31,6 +32,9 @@ public:
 	void move(int obj, int newParent, int slot);
 
 	bool hasAttr(int obj, int attr) const;
+	/** The verb a click on the object runs (object_get_default_verb?): a byte of the record at an offset that depends on the type; 0 for rooms and bad ids. */
+	int defaultVerb(int obj) const;
+	void setDefaultVerb(int obj, int verb);
 	void setAttr(int obj, int attr);
 	void clearAttr(int obj, int attr);
 

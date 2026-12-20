@@ -1,4 +1,5 @@
 #include "shannara/game.h"
+#include "shannara/tables/engine_names.h"
 
 #include <cstdio>
 #include <cstring>
@@ -94,6 +95,114 @@ int Game::command(int verb, int dobj, int iobj) {
 	_iobj = savedIobj;
 	_depth--;
 	return r;
+}
+
+int Game::party_has_member_(int obj) {
+	if (obj == 3)
+		return 1;
+	for (int i = 0; i < 24; i++) {
+		const byte *p = _gs.at(0xADB88 + 8 * i);
+		if (p && (int)(p[0] | (p[1] << 8) | (p[2] << 16) | ((uint32)p[3] << 24)) == obj)
+			return _world.location(obj) == 2;
+	}
+	return 0;
+}
+
+// Weights and capacities are dwords of the object record: weight at +11h (items), +14h (containers), +15h (characters); capacity at +18h (containers),
+// +19h + 4 * slot (characters) (object_get_prop_dword?, sub_1A660).
+static int recordDword(const World &w, int obj, int off) {
+	const ObjectRecord &o = w.object(obj);
+	return (int)o.u32(off);
+}
+
+static int weightOf(const World &w, int obj) {
+	switch (w.type(obj)) {
+	case kItem: return recordDword(w, obj, 0x11);
+	case kContainer: return recordDword(w, obj, 0x14);
+	case kCharacter: return recordDword(w, obj, 0x15);
+	default: return 0;
+	}
+}
+
+static int capacityOf(const World &w, int obj, int slot) {
+	switch (w.type(obj)) {
+	case kContainer: return recordDword(w, obj, 0x18);
+	case kCharacter: return recordDword(w, obj, 0x19 + 4 * slot);
+	default: return 0;
+	}
+}
+
+int Game::canTake(int obj, int container, int slot) {
+	for (int p = _world.location(container); p; p = _world.location(p))
+		if (p == obj)
+			return 2;
+	int total = 0;
+	for (int c = _world.listHead(container, slot); c; c = _world.nextSibling(c))
+		total += weightOf(_world, c);
+	total += weightOf(_world, obj);
+	return total > capacityOf(_world, container, slot) ? 1 : 0;
+}
+
+int Game::childCount(int obj, int slot) {
+	int n = 0;
+	for (int c = _world.listHead(obj, slot); c; c = _world.nextSibling(c))
+		if (_world.type(obj) != kRoom)
+			n++;
+	return n;
+}
+
+int Game::listContents(int obj, int slot) {
+	int c = _world.listHead(obj, slot);
+	if (_world.type(obj) == kRoom)
+		while (c && c == leader())
+			c = _world.nextSibling(c);
+	int n = 0;
+	while (c) {
+		int next = _world.nextSibling(c);
+		if (_world.type(obj) == kRoom)
+			while (next && c == leader())
+				next = _world.nextSibling(next);
+		if (n > 0)
+			print(next ? "," : exe(Str::aAnd));
+		n++;
+		std::string s = po(0x83, c);
+		print("%s", s);
+		c = next;
+	}
+	return n;
+}
+
+int Game::carrier(int obj) {
+	int loc = _world.location(obj);
+	for (int i = 0; i < 24; i++) {
+		const byte *p = _gs.at(0xADB88 + 8 * i);
+		int member = p ? (int)(int16_t)(p[0] | (p[1] << 8)) : 0;
+		if (member == loc && (i == 0 || _world.location(loc) == 2))
+			return member;
+	}
+	return 0;
+}
+
+int Game::inSlot(int obj, int parent, int slot) {
+	if (slot < 0 || _world.slot(obj) == slot)
+		return _world.location(obj) == parent;
+	return 0;
+}
+
+void Game::addScore(int points, int space, int lineBreak) {
+	if (!points)
+		return;
+	byte *p = _gs.at(0xADEAC);
+	if (p) {
+		uint32 s = (uint32)(p[0] | (p[1] << 8) | (p[2] << 16) | ((uint32)p[3] << 24)) + (uint32)points;
+		for (int i = 0; i < 4; i++)
+			p[i] = (byte)(s >> (8 * i));
+	}
+	if (space)
+		print(" ");
+	print(exe(Str::aDPointS), num(points), points > 1 ? exe(Str::aS_0) : std::string());
+	if (lineBreak)
+		print("\x0b");
 }
 
 } // namespace Shannara
