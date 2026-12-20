@@ -1007,19 +1007,24 @@ int Game::mouseKey(int mx, int my, bool right) {
 		}
 	}
 	if (_world.game != GameId::Ultima6 && !right && mx >= 184 && mx <= 311 && my >= 2 && my <= 119 && !_cursor && !_pending && !_talk && !_inventory && !_textActive && _actorView < 0 && !_dreamShow && !_mapShow) {
-		// Martian Dreams and Savage Empire: a click on a member of the list shows that member's stats; under the stats the four buttons are the previous member, the list, (the inventory)
-		// and the next member. APPROX(43): the places of the clicks are the panels' own, the commands behind the buttons are guessed from their pictures
+		// Martian Dreams (`sub_33A22`: a click at y 8 or more on the member there, x over 0xD0 shows the stats page, x 0xC1-0xD0 the inventory); Savage Empire is taken to be the same with its
+		// rows of 16 pixels. Under the stats the buttons (y 0x66-0x75, tiles at x 0xB8, 0xC8, 0xD8, 0xE8) are the previous member, the list, the inventory and the next member.
+		// APPROX(43): the clicks of Savage Empire and of the buttons are guessed from the pictures
 		const int size = _world.actors.partySize;
 		if (!_panelStats) {
 			const int rowHeight = _world.game == GameId::MartianDreams ? 24 : 16;
 			const int m = (my - 8) / rowHeight + _partyTop;
-			return my >= 8 && m >= 0 && m < size ? KEY_PANEL + 0x100 + m : 0;
+			if (my < 8 || m < 0 || m >= size || mx <= 0xC0)
+				return 0;
+			return mx > 0xD0 ? KEY_PANEL + 0x100 + m : KEY_PANEL + 0x200 + m;
 		}
 		if (my >= 0x66 && my < 0x76) {
 			if (mx >= 0xB8 && mx < 0xC8)
 				return KEY_PANEL + 4;
 			if (mx >= 0xC8 && mx < 0xD8)
 				return KEY_PANEL;
+			if (mx >= 0xD8 && mx < 0xE8)
+				return KEY_PANEL + 0x200 + _panelMember;
 			if (mx >= 0xE8 && mx < 0xF8)
 				return KEY_PANEL + 3;
 		}
@@ -1058,9 +1063,12 @@ int Game::mouseKey(int mx, int my, bool right) {
 }
 
 bool Game::handleKey(int key) {
-	if (key >= KEY_PANEL && key < KEY_PANEL + 0x200) { // a click on the party panel: it only changes what the panel shows
+	if (key >= KEY_PANEL && key < KEY_PANEL + 0x300) { // a click on the party panel: it only changes what the panel shows
 		const int size = _world.actors.partySize, code = key - KEY_PANEL;
-		if (code >= 0x100) {
+		if (code >= 0x200) { // the inventory of that member
+			_member = std::min(code - 0x200, size - 1);
+			return handleKey('I');
+		} else if (code >= 0x100) {
 			_panelStats = true;
 			_panelMember = code - 0x100;
 		} else if (code == 0) {
@@ -1562,6 +1570,7 @@ void Game::render(Framebuffer &screen) {
 	else
 		light = 7;
 	_renderer.setTurn(_world.game == GameId::MartianDreams ? _mdTurn : 0);
+	_renderer.setClock(gameClock.hour, gameClock.minute);
 	if (_world.game == GameId::MartianDreams)
 		light = mdLight(); // byte_4112B: Mars's own day and the lamps in hand
 	else if (_world.game == GameId::SavageEmpire)
@@ -1620,7 +1629,7 @@ void Game::render(Framebuffer &screen) {
 		drawPanelSky(screen);
 		drawPartyListView(screen, _world, _partyTop);
 	} else
-		drawStatsView(screen, _world, _world.game == GameId::Ultima6 ? std::min(_panelMember, _world.actors.partySize - 1) : _member);
+		drawStatsView(screen, _world, std::min(_panelMember, _world.actors.partySize - 1), gameClock.hour * 60 + gameClock.minute);
 	if (_dreamShow) // a picture of a dream (sub_1F771): MDREAM.LZC's 128 x 118 shape in the right panel
 		screen.blit(0xB8, 2, &_dreamPixels[0], 128, 118, 128, 255);
 	if (_mapShow) // a map of Martian Dreams (sub_53C8D): a 160 x 144 picture of MDMAP.LZC in the middle of the screen

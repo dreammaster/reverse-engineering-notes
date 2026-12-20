@@ -6,6 +6,7 @@
 #include "files/map_data.h"
 #include "files/obj_block.h"
 #include "files/picture.h"
+#include "files/shape.h"
 #include "files/tile_data.h"
 #include "files/tile_set.h"
 #include "files/world_data.h"
@@ -98,6 +99,12 @@ public:
 	bool script(int actor, ConverseScript &out) const;
 	Bytes converse[2];
 	Bytes faces; // MDFACES.LZC / FACES.LZC
+	Bytes mdBack; // MDBACK.LZC: the landscapes behind the portraits of Martian Dreams
+	/** The backdrop and the face of a Martian Dreams portrait as sub_1F548 draws them: shapes with their hot spots (false when there is none). */
+	bool mdPortrait(int actor, Shape &back, Shape &face) const;
+	/** Savage Empire's (sub_39003, sub_391AD): the backdrop of BKGRND.LZC for the place where the person stands (and the time of day) and the face of FACES.LZC. */
+	bool sePortrait(int actor, int minuteOfDay, Shape &back, Shape &face) const;
+	Bytes seBack; // BKGRND.LZC
 	mutable int portraitW = 56, portraitH = 64; // the size of the portrait the last call of portrait() produced
 	Bytes talk; // TALK.LZC of Martian Dreams / Savage Empire
 	Bytes mdText; // MDTEXT.LZC of Martian Dreams: the books, notes and signs (item = quality - 1)

@@ -169,6 +169,10 @@ bool World::load(const std::string &dir, const NewCharacter *newGame, const std:
 			readFile(joinPath(dir, "MDREAM.LZC"), mdDream);
 		}
 		readFile(joinPath(dir, game == GameId::MartianDreams ? "MDFACES.LZC" : "FACES.LZC"), faces);
+		if (game == GameId::MartianDreams)
+			readFile(joinPath(dir, "MDBACK.LZC"), mdBack);
+		else if (game == GameId::SavageEmpire)
+			readFile(joinPath(dir, "BKGRND.LZC"), seBack);
 	}
 
 	objects.clear();
@@ -315,6 +319,63 @@ bool World::portrait(int actor, Bytes &pixels) const {
 	if (!Portrait::locate(actor, type, avatar, ref))
 		return false;
 	return Portrait::decode(portraits[ref.file == 'A' ? 0 : ref.file == 'B' ? 1 : 2], ref.item, pixels);
+}
+
+// sub_1F548 (Martian Dreams): the landscape of MDBACK.LZC that the table at ds:0AF4 gives for the person (a nibble each; the ones above 0x79 take a random one, the first here) is drawn at
+// (x + 1, y + 2) and the face of MDFACES.LZC over it at (x, y + 2); both are shapes at their hot spots
+bool World::mdPortrait(int actor, Shape &back, Shape &face) const {
+	static const uint8_t BACK[64] = {0x22, 0x17, 0x50, 0x00, 0x00, 0x00, 0x00, 0x00, 0x56, 0x27, 0x00, 0x00, 0x55, 0x45, 0x70, 0x00, 0x53, 0x25, 0x45, 0x15, 0x17, 0x37, 0x45, 0x32, 0x24, 0x53, 0x21, 0x42, 0x13,
+	                                 0x66, 0x61, 0x20, 0x67, 0x23, 0x15, 0x60, 0x00, 0x00, 0x00, 0x00, 0x37, 0x45, 0x32, 0x24, 0x75, 0x73, 0x50, 0x12, 0x51, 0x02, 0x65, 0x61, 0x45, 0x46, 0x31, 0x00, 0x24, 0x77,
+	                                 0x06, 0x50, 0x00, 0x6D, 0x64, 0x66};
+	LibN lib;
+	Bytes item;
+	int n = actor == 1 ? (actors.globals.size() > 0x37 && actors.globals[0x36] ? 0 : 1) : actor;
+	if (n < 0 || !lib.load(faces, true) || !lib.present(n) || !lib.get(n, item) || item.size() <= 4 || !face.load(&item[4], item.size() - 4))
+		return false;
+	const int b = actor > 0x79 ? 0 : (BACK[actor >> 1] >> ((actor & 1) ? 0 : 4)) & 15;
+	LibN back2;
+	Bytes bitem;
+	if (!back2.load(mdBack, true) || !back2.present(b) || !back2.get(b, bitem) || bitem.size() <= 4 || !back.load(&bitem[4], bitem.size() - 4))
+		back.width = back.height = 0;
+	return true;
+}
+
+// sub_39003 / sub_391AD (Savage Empire): the backdrop is item 0xA underground at level 3, 9 above ground levels, else the one the table of 27 rectangles at ds:2699 gives for the place
+// (the last covers everything), plus 4 from 18:01 to 5:59 when it is below 5; it is drawn at (x + 1, y + 1) and the face of FACES.LZC (item = actor - 1) at (x, y)
+bool World::sePortrait(int actor, int minuteOfDay, Shape &back, Shape &face) const {
+	static const int RECTS[27][5] = {{488, 520, 647, 607, 4}, {224, 608, 263, 647, 12}, {320, 192, 391, 239, 12}, {360, 536, 415, 575, 12}, {656, 792, 711, 847, 12}, {392, 264, 439, 319, 12},
+	                                 {976, 304, 1015, 359, 12}, {544, 288, 607, 351, 12}, {552, 96, 607, 143, 12}, {240, 168, 775, 303, 1}, {504, 64, 599, 143, 1}, {472, 320, 519, 359, 1},
+	                                 {832, 232, 1023, 479, 1}, {304, 304, 359, 423, 1}, {360, 464, 521, 551, 1}, {88, 616, 144, 680, 1}, {280, 64, 319, 119, 1}, {640, 784, 671, 807, 1},
+	                                 {352, 248, 543, 423, 11}, {560, 352, 711, 487, 11}, {256, 72, 351, 167, 11}, {376, 256, 456, 303, 11}, {288, 176, 319, 223, 11}, {424, 120, 495, 183, 11},
+	                                 {168, 568, 256, 639, 11}, {328, 552, 447, 647, 11}, {0, 0, 1023, 1023, 2}};
+	const int k = actorObject(actor);
+	if (k < 0)
+		return false;
+	const int x = objects[k].x, y = objects[k].y, z = objects[k].z;
+	int item = 0x10;
+	if (z == 3) {
+		item = 10;
+	} else if (z > 0) {
+		item = 9;
+	} else {
+		for (const auto &r : RECTS)
+			if (r[0] < x && r[1] < y && r[2] > x && r[3] > y) {
+				item = r[4];
+				break;
+			}
+		if ((minuteOfDay >= 0x439 || minuteOfDay <= 0x167) && item < 5)
+			item += 4;
+	}
+	LibN lib;
+	Bytes data;
+	int n = actor < 0x40 ? actor - 1 : actor < 0x98 ? (actor - 0x40) / 4 + 0x40 : -1;
+	if (n < 0 || !lib.load(faces, true) || !lib.present(n) || !lib.get(n, data) || data.size() <= 8 || !face.load(&data[8], data.size() - 8))
+		return false;
+	LibN lib2;
+	Bytes bitem;
+	if (!lib2.load(seBack, true) || !lib2.present(item) || !lib2.get(item, bitem) || bitem.size() <= 8 || !back.load(&bitem[8], bitem.size() - 8))
+		back.width = back.height = 0;
+	return true;
 }
 
 void World::setQuantity(Obj &o, int q) const {

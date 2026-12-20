@@ -212,6 +212,21 @@ int main() {
 				for (int x = 184; x < 312; ++x)
 					panel += mine.pixels()[y * 320 + x] != theirs.pixels()[y * 320 + x];
 			CHECK(panel == 0);
+			// the stats page (sub_1E384): the backdrop of the place behind the face, the numbers and the buttons (the mouse arrow of the click is left out; the port's message lines below y 112 are
+			// not the original's yet)
+			g.handleKey(KEY_MOUSE_LEFT, 260, 14);
+			p.run(3000);
+			Framebuffer stats;
+			g.render(stats);
+			game.handleKey(0x5000 + 0x100);
+			Framebuffer minePage;
+			game.render(minePage);
+			int page = 0;
+			for (int y = 6; y < 112; ++y)
+				for (int x = 184; x < 312; ++x)
+					if (!(x >= 252 && x < 276 && y >= 8 && y < 32))
+						page += minePage.pixels()[y * 320 + x] != stats.pixels()[y * 320 + x];
+			CHECK(page == 0);
 		}
 	}
 
@@ -286,6 +301,21 @@ int main() {
 				for (int x = 184; x < 312; ++x)
 					panel += mine.pixels()[y * 320 + x] != theirs.pixels()[y * 320 + x];
 			CHECK(panel == 0);
+			// a click on the first member's name shows the stats page (draw_party_panel): the panel and its backdrop portrait, the numbers and the buttons are the original's pixels (the mouse arrow
+			// that the original draws at the click is left out)
+			g.handleKey(KEY_MOUSE_LEFT, 260, 14);
+			p.run(3000);
+			Framebuffer stats;
+			g.render(stats);
+			game.handleKey(0x5000 + 0x100); // KEY_PANEL: the stats page of member 0
+			Framebuffer minePage;
+			game.render(minePage);
+			int page = 0;
+			for (int y = 2; y < 112; ++y)
+				for (int x = 184; x < 312; ++x)
+					if (!(x >= 252 && x < 276 && y >= 8 && y < 32))
+						page += minePage.pixels()[y * 320 + x] != stats.pixels()[y * 320 + x];
+			CHECK(page == 0);
 		}
 	}
 

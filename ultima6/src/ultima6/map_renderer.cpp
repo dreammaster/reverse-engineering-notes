@@ -253,9 +253,28 @@ void MapRenderer::drawU6View(const ViewGrid &view, int left, int top, int z, int
 	for (int cy = 0; cy < CELLS; ++cy)
 		for (int cx = 0; cx < CELLS; ++cx) {
 			drawWord(terrain[cy][cx], cx * CELL_SIZE, cy * CELL_SIZE);
-			for (uint16_t w : chain[cy][cx])
+			for (uint16_t w : chain[cy][cx]) {
 				drawWord(w, cx * CELL_SIZE, cy * CELL_SIZE);
+				if ((w & 0x7FF) == _world.baseTile.firstTile[0x9F])
+					drawClockHands(cx * CELL_SIZE, cy * CELL_SIZE);
+			}
 		}
+}
+
+// sub_128E1: after the clock's tile (the first tile of type 0x9F) three pixels in colour word_402A8 (0): the middle (4, 14) of the tile and the tips of the hands, one step of the eight-way
+// tables ds:01A2 / 01AA away, the hour hand by the table ds:034B (the hour mod 12) and the minute hand by minute * 2 / 15
+void MapRenderer::drawClockHands(int px, int py) {
+	static const uint8_t HOUR_STEP[12] = {0, 1, 1, 2, 3, 3, 4, 5, 5, 6, 7, 7};
+	static const int DX[8] = {0, 1, 1, 1, 0, -1, -1, -1}, DY[8] = {-1, -1, 0, 1, 1, 1, 0, -1};
+	auto plot = [&](int x, int y) {
+		if (x >= 0 && y >= 0 && x < BUFFER_SIZE && y < BUFFER_SIZE)
+			_buffer[y * BUFFER_SIZE + x] = 0;
+	};
+	const int x = px + 4, y = py + 14;
+	plot(x, y);
+	const int h = HOUR_STEP[_hour % 12], m = (_minute * 2) / 15;
+	plot(x + DX[h], y + DY[h]);
+	plot(x + DX[m & 7], y + DY[m & 7]);
 }
 
 // APPROX(14): not the original's exact behaviour, see docs/approximations.md

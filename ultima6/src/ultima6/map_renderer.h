@@ -48,10 +48,17 @@ public:
 		_turn = turn;
 	}
 
+	/** The time of day (byte_4049D hour, byte_4049C minute) for the hands of Ultima VI's clock tile (sub_128E1). */
+	void setClock(int hour, int minute) {
+		_hour = hour;
+		_minute = minute;
+	}
+
 private:
 	void drawTile(int tile, int px, int py, int halo = 0);
 	void drawObject(const World::Obj &o, int cellX, int cellY);
 	void drawWord(int tileWord, int px, int py);
+	void drawClockHands(int px, int py);
 	void drawU6View(const ViewGrid &view, int left, int top, int z, int mask, bool infravision);
 
 	void buildRemap();
@@ -61,6 +68,7 @@ private:
 	std::vector<uint8_t> _buffer;
 	unsigned _frame = 0;
 	int _turn = 0;
+	int _hour = 0, _minute = 0;
 	uint16_t _remap[TileSet::COUNT];
 };
 

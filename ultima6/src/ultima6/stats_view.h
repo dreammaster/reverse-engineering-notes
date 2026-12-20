@@ -26,7 +26,8 @@ struct ActorStats {
  * strength, dexterity, intelligence, magic, health, level and experience, and the four arrow
  * buttons below the portrait, at the 17 x 12 character window (176, 8) of the right-hand column.
  */
-void drawStatsView(Framebuffer &screen, const World &world, int member);
+/** The statistics page of a member (`minuteOfDay`: hour * 60 + minute, for the backdrop of Savage Empire's portraits). */
+void drawStatsView(Framebuffer &screen, const World &world, int member, int minuteOfDay = 0);
 
 /**
  * `draw_party_list_view` (GAME.EXE 1D25C, the panel's mode 0x91): the members from `top` to `top` + 4, each as the tile of its picture (over tile 0x19B) at (176, 24 + 16 n), the hit points

@@ -423,7 +423,7 @@ void drawPartyListView(Framebuffer &screen, const World &world, int top) {
 	}
 }
 
-void drawStatsView(Framebuffer &screen, const World &world, int member) {
+void drawStatsView(Framebuffer &screen, const World &world, int member, int minuteOfDay) {
 	const ObjList &a = world.actors;
 	Ui::restorePaper(screen, world.paper, 176, 8, 136, 96);
 	int actor = a.partyRoster[member];
@@ -431,33 +431,77 @@ void drawStatsView(Framebuffer &screen, const World &world, int member) {
 	char buf[40];
 
 	std::string name = (const char *)a.partyNames[member];
-	if (world.game != GameId::Ultima6) {
-		// Martian Dreams / Savage Empire (MD sub_30B61): the text window is the box from (184, 2); a row is as high as the font, a column 8 wide. Row 0 the name, centred; rows 1 to 3
-		// STR, DEX and INT (label in column 10, number in column 14); 4 HP: and its number, 5 HM: the most, 6 Lev:, 7 Exper: and 8 its number. The portrait at (185, 16), the four buttons
-		// (tiles 0x11A, 0x117, 0x119, 0x11B) in a row at y 102.
-		// APPROX(74): the colours of the numbers (by the member's state, `word_402C4`...) are not taken; the digits of the name row use the label colour
-		int h = world.font.height();
-		auto at = [&](int col, int row) { return std::make_pair(184 + col * 8, 2 + row * h); };
-		auto put = [&](int col, int row, const std::string &s) {
-			std::pair<int, int> p = at(col, row);
-			Ui::drawText(screen, world.font, p.first, p.second, s, FG);
-		};
+	if (world.game == GameId::MartianDreams) {
+		// draw_party_panel (0x30B61): the panel of the list again (colour 0xDC, the pillars), the name centred in row 0, a portrait (the landscape behind it and the face, `World::mdPortrait`) at
+		// (185, 16), the labels in column 10 of rows 1-3 with the numbers in column 14 (coloured by the member's state), HP: (`sub_30773`), HM:, Lev:, Exper: and the experience, and the buttons
+		// (tiles 0x11A, 0x117, 0x119, 0x11B) in a row at y 102. APPROX(121): the colour of a number by state is read from the code only
+		for (int y = 2; y <= 119; ++y)
+			for (int x = 184; x <= 311; ++x)
+				screen.pixels()[y * Framebuffer::WIDTH + x] = 0xDC;
+		Ui::drawTile(screen, world, 0x124, 0xB8, 0);
+		Ui::drawTile(screen, world, 0x125, 0x128, 0);
+		const int h = world.font.height();
+		auto put = [&](int col, int row, const std::string &s, int colour = 0) { Ui::drawText(screen, world.font, 184 + col * 8, 8 + row * h, s, colour); };
 		put((17 - (int)name.size()) / 2, 0, name);
-		Bytes portraitMd;
-		if (world.portrait(actor, portraitMd))
-			screen.blit(185, 16, &portraitMd[0], world.portraitW, world.portraitH, world.portraitW);
-		std::snprintf(buf, sizeof buf, "%d", a.strength[actor]);
+		Shape back, face;
+		if (world.mdPortrait(actor, back, face)) {
+			auto drawShape = [&](const Shape &sh, int x, int y) {
+				for (int j = 0; j < sh.height; ++j)
+					for (int i = 0; i < sh.width; ++i) {
+						const int px = x - sh.hotX + i, py = y - sh.hotY + j;
+						const uint8_t v = sh.pixels[j * sh.width + i];
+						if (v != Shape::TRANSPARENT && px >= 184 && px < 312 && py >= 2 && py < 120)
+							screen.pixels()[py * Framebuffer::WIDTH + px] = v;
+					}
+			};
+			if (back.width)
+				drawShape(back, 0xB9 + 1, 0x10 + 2);
+			drawShape(face, 0xB9, 0x10 + 2);
+		}
+		const int k = world.actorObject(actor);
+		const int flags = k >= 0 ? world.objects[k].status : 0;
+		const size_t g = 0x3E + 2 * (size_t)actor;
+		const bool psychic = actor <= 15 && g < a.globals.size() && (a.globals[g] & 15);
+		// adjusted_strength, defence_value (the dexterity), sub_182D0 (the intelligence)
+		int str = a.strength[actor] - ((flags & 0x40) ? 3 : 0) - (psychic ? 3 : 0) + ((flags & 0x80) ? 3 : 0);
+		str = std::max(1, std::min(30, str));
+		int dex = a.dexterity[actor];
+		if (flags & 0x40)
+			dex = std::max(1, dex - 3);
+		if (flags & 0x80)
+			dex = std::min(30, dex + 3);
+		if (a.status[actor] & 4)
+			dex = 1;
+		int intel = a.intelligence[actor];
+		if ((flags & 0x40) || ((flags & 0x80) && actor != 1))
+			intel = std::max(1, intel - 3);
+		const int strColour = psychic ? 0x0D : (flags & 0x80) ? 1 : (flags & 0x40) ? 9 : 0;
+		const int dexColour = (flags & 0x40) ? 9 : (flags & 0x80) ? 1 : 0;
+		const int intColour = (actor == 1 && !(flags & 0x40) && (flags & 0x80)) ? 0 : dexColour;
+		char buf[40];
 		put(10, 1, "STR:");
-		put(14, 1, buf);
-		std::snprintf(buf, sizeof buf, "%d", a.dexterity[actor]);
+		std::snprintf(buf, sizeof buf, "%d", str);
+		put(14, 1, buf, strColour);
 		put(10, 2, "DEX:");
-		put(14, 2, buf);
-		std::snprintf(buf, sizeof buf, "%d", a.intelligence[actor]);
+		std::snprintf(buf, sizeof buf, "%d", dex);
+		put(14, 2, buf, dexColour);
 		put(10, 3, "INT:");
-		put(14, 3, buf);
+		std::snprintf(buf, sizeof buf, "%d", intel);
+		put(14, 3, buf, intColour);
 		put(10, 4, "HP:");
+		int hpColour = 0;
+		if (a.status[actor] & 8)
+			hpColour = 4;
+		else if (a.status[actor] & 1)
+			hpColour = 15;
+		else if (a.hp[actor] < 10)
+			hpColour = 12;
+		else if (flags & 0x40)
+			hpColour = 9;
+		else if ((flags & 0x80) && actor != 1)
+			hpColour = 1;
 		std::snprintf(buf, sizeof buf, "%3d", a.hp[actor]);
-		put(14, 4, buf);
+		put(13, 4, buf, hpColour);
 		std::snprintf(buf, sizeof buf, "HM:%3d", ActorStats::maxHealth(world, actor));
 		put(10, 5, buf);
 		std::snprintf(buf, sizeof buf, "Lev:%2d", ActorStats::level(world, actor));
@@ -471,6 +515,56 @@ void drawStatsView(Framebuffer &screen, const World &world, int member) {
 		Ui::drawTile(screen, world, 0x119, 0xD8, 0x66);
 		if (member < a.partySize - 1)
 			Ui::drawTile(screen, world, 0x11B, 0xE8, 0x66);
+		return;
+	}
+	if (world.game == GameId::SavageEmpire) {
+		// sub_1E384: the panel (y 6-118, from x 183) is filled with colour 0x48, the name centred in row 0, a portrait (the backdrop of the place where the person stands, `World::sePortrait`, and the
+		// face) at (185, 16), "STR:%d" .. "INT:%d" in column 10 of rows 1-3 (the plain numbers), HP: with its number coloured (2 poisoned, 4 under 10 hit points), HM:, Lev:, Exper: and the
+		// experience, and the buttons (tiles 0x183, 0x180, 0x182, 0x184) in a row at y 102
+		for (int y = 6; y <= 118; ++y)
+			for (int x = 183; x <= 311; ++x)
+				screen.pixels()[y * Framebuffer::WIDTH + x] = 0x48;
+		const int h = world.font.height();
+		auto put = [&](int col, int row, const std::string &s, int colour = 0) { Ui::drawText(screen, world.font, 184 + col * 8, 8 + row * h, s, colour); };
+		put((17 - (int)name.size()) / 2, 0, name);
+		Shape back, face;
+		if (world.sePortrait(actor, minuteOfDay, back, face)) {
+			auto drawShape = [&](const Shape &sh, int x, int y) {
+				for (int j = 0; j < sh.height; ++j)
+					for (int i = 0; i < sh.width; ++i) {
+						const int px = x - sh.hotX + i, py = y - sh.hotY + j;
+						const uint8_t v = sh.pixels[j * sh.width + i];
+						if (v != Shape::TRANSPARENT && px >= 184 && px < 312 && py >= 6 && py < 119)
+							screen.pixels()[py * Framebuffer::WIDTH + px] = v;
+					}
+			};
+			if (back.width)
+				drawShape(back, 0xB9 + 1, 0x10 + 1);
+			drawShape(face, 0xB9, 0x10);
+		}
+		char buf[40];
+		std::snprintf(buf, sizeof buf, "STR:%d", a.strength[actor]);
+		put(10, 1, buf);
+		std::snprintf(buf, sizeof buf, "DEX:%d", a.dexterity[actor]);
+		put(10, 2, buf);
+		std::snprintf(buf, sizeof buf, "INT:%d", a.intelligence[actor]);
+		put(10, 3, buf);
+		put(10, 4, "HP:");
+		std::snprintf(buf, sizeof buf, "%3d", a.hp[actor]);
+		put(13, 4, buf, (a.status[actor] & 8) ? 2 : a.hp[actor] < 10 ? 4 : 0);
+		std::snprintf(buf, sizeof buf, "HM:%3d", ActorStats::maxHealth(world, actor));
+		put(10, 5, buf);
+		std::snprintf(buf, sizeof buf, "Lev:%2d", ActorStats::level(world, actor));
+		put(10, 6, buf);
+		put(10, 7, "Exper:");
+		std::snprintf(buf, sizeof buf, "  %4d", a.exp[actor]);
+		put(10, 8, buf);
+		if (member > 0)
+			Ui::drawTile(screen, world, 0x183, 0xB8, 0x66);
+		Ui::drawTile(screen, world, 0x180, 0xC8, 0x66);
+		Ui::drawTile(screen, world, 0x182, 0xD8, 0x66);
+		if (member < a.partySize - 1)
+			Ui::drawTile(screen, world, 0x184, 0xE8, 0x66);
 		return;
 	}
 	Ui::drawText(screen, world.font, 176 + (17 - (int)name.size()) / 2 * 8, 8, name, FG);
