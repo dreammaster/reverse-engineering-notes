@@ -1,4 +1,5 @@
 #include "ultima6/map_renderer.h"
+#include "ultima6/game_tables.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -115,7 +116,8 @@ void MapRenderer::drawWord(int word, int px, int py) {
 // a square is drawn as its terrain and then its chain from the front, so what was put first is drawn last
 void MapRenderer::drawU6View(const ViewGrid &view, int left, int top, int z, int mask, bool infravision) {
 	const TileFlags &fl = _world.flags;
-	const int eggTile = _world.baseTile.firstTile[0x14F];
+	const bool u6 = _world.game == GameId::Ultima6;
+	const int eggTile = _world.baseTile.firstTile[u6 ? 0x14F : activeTables().eggType];
 	uint16_t terrain[CELLS][CELLS];
 	std::vector<uint16_t> chain[CELLS][CELLS];
 	int nodes = 0; // the original has 255 of them (byte_4BE30): when they are gone nothing more is put
@@ -207,7 +209,7 @@ void MapRenderer::drawU6View(const ViewGrid &view, int left, int top, int z, int
 				if (person && (_world.actors.movementFlags[o.actor] & 0x10))
 					continue; // somebody dragged under
 				int frame = o.frame;
-				if (o.type == 0x7B && frame < 2) // a chair (or whatever 0x7B is) shows another frame when somebody stands south of it
+				if (u6 && o.type == 0x7B && frame < 2) // a chair (or whatever 0x7B is) shows another frame when somebody stands south of it
 					frame = livingActorAt(o.x, o.y + 1) ? 1 : 0;
 				const int tile = _world.baseTile.firstTile[o.type] + frame;
 				int halo = 0;
@@ -224,7 +226,7 @@ void MapRenderer::drawU6View(const ViewGrid &view, int left, int top, int z, int
 				if (!o.invisible())
 					putObject(ty, tx, 0, tile);
 				// the two kinds of thing that put a frame tile on the squares beside them at one place of the map (draw_map_view 1CD9E-1CE80)
-				if ((o.type == 0x18A || o.type == 0x18C) && o.z == 0 && o.y + 5 == 0x358 && ty < CELLS) {
+				if (u6 && (o.type == 0x18A || o.type == 0x18C) && o.z == 0 && o.y + 5 == 0x358 && ty < CELLS) {
 					if (o.type == 0x18A && o.x + 5 == 0x39E) {
 						if (tx != 0)
 							put(1, ty, tx + 1, 0x1BA);
@@ -255,7 +257,7 @@ void MapRenderer::drawU6View(const ViewGrid &view, int left, int top, int z, int
 			drawWord(terrain[cy][cx], cx * CELL_SIZE, cy * CELL_SIZE);
 			for (uint16_t w : chain[cy][cx]) {
 				drawWord(w, cx * CELL_SIZE, cy * CELL_SIZE);
-				if ((w & 0x7FF) == _world.baseTile.firstTile[0x9F])
+				if (u6 && (w & 0x7FF) == _world.baseTile.firstTile[0x9F])
 					drawClockHands(cx * CELL_SIZE, cy * CELL_SIZE);
 			}
 		}
@@ -292,7 +294,7 @@ void MapRenderer::composite(Framebuffer &screen, int x, int y, int z, const View
 		sy = mid + dy * tc - dx * ts;
 	};
 
-	if (view && _world.game == GameId::Ultima6) {
+	if (view && (_world.game == GameId::Ultima6 || (turn == 0 && !darkness))) { // (Martian Dreams and Savage Empire draw the map with the same routine; a turned world and the darkness spells are drawn the old way)
 		drawU6View(*view, left, top, z, mask, infravision);
 	} else {
 	for (int cy = 0; cy < CELLS; ++cy)

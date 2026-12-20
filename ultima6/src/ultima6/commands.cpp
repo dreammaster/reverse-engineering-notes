@@ -79,7 +79,8 @@ void Game::followLeader(int mode) {
 	if (lk < 0)
 		return;
 	int lx = _world.objects[lk].x, ly = _world.objects[lk].y, lt = _world.objects[lk].type;
-	int heading = (lt >= 0x178 && lt <= 0x19A) || lt == 0x16B ? (_world.objects[lk].frame >> 1) & 6 : (a.movementFlags[leader] & 7) & 6;
+	const bool spinoffPeople = (_world.game == GameId::SavageEmpire && ((lt >= 0x136 && lt <= 0x146) || lt == 0x12D)) || (_world.game == GameId::MartianDreams && lt >= 0x156 && lt <= 0x166);
+	int heading = (lt >= 0x178 && lt <= 0x19A) || lt == 0x16B || spinoffPeople ? (_world.objects[lk].frame >> 1) & 6 : (a.movementFlags[leader] & 7) & 6;
 	MoveRules rules;
 	rules.partyMayShuffle = false;
 	int mask = z == 0 ? 0x3FF : 0xFF;
