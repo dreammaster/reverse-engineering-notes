@@ -6,6 +6,7 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <vector>
 
 #include "common/files.h"
 #include "legend/pic.h"
@@ -31,6 +32,8 @@ public:
 	Interface(Game &game, PictureSource &pics) : _game(game), _pics(pics) {}
 	/** The room's picture and its overlays in the picture window. */
 	void drawRoom(Screen &screen);
+	/** The verbs offered for an object (the popup menu, sub_105B0) as the words the menu shows (sub_101E8 trims the verb's name at its first blank-separated tail). */
+	std::vector<std::string> verbMenu(int obj);
 
 private:
 	Game &_game;

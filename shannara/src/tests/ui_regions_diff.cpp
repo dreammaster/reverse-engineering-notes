@@ -142,6 +142,16 @@ int main() {
 		printf("picture window: %d pixels equal, %d different%s\n", same, diff, n == o.size() ? "" : " (frame not read)");
 		bad += diff != 0 || n != o.size();
 	}
+	if (getenv("SHANNARA_VERBS_FOR")) {
+		Common::GameFiles pf;
+		PictureSource src(pf);
+		Interface ui(game, src);
+		std::vector<std::string> v = ui.verbMenu(atoi(getenv("SHANNARA_VERBS_FOR")));
+		std::string all;
+		for (size_t i = 0; i < v.size(); i++)
+			all += (i ? "," : "") + v[i];
+		printf("verbs: %s\n", all.c_str());
+	}
 	// hover: lines "x y object" recorded from the original's hover target (dword 0xA7E70) after moving the mouse there
 	int hoverBad = 0, hoverN = 0;
 	if (const char *hv = getenv("SHANNARA_HOVER")) {

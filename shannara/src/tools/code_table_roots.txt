@@ -651,6 +651,7 @@ poll_key?
 poll_scan_code
 refresh_room?
 setup_pic_regions?
+sub_105B0
 sub_14250
 sub_1D1CC
 sub_28340

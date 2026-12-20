@@ -5,6 +5,23 @@
 
 namespace Shannara {
 
+uint32_t sub_105B0(Game &g, uint32_t eax, uint32_t edx, uint32_t argp);
+uint32_t sub_101E8(Game &g, uint32_t eax, uint32_t argp);
+
+std::vector<std::string> Interface::verbMenu(int obj) {
+	std::vector<std::string> names;
+	const uint32_t list = 0x7E200000u;
+	for (int i = 0; i < 32; i++)
+		_game.wr32(list + 4 * i, 0);
+	uint32_t sp = _game.sp;
+	_game.sp -= 256;
+	sub_105B0(_game, (uint32_t)obj, list, _game.sp + 128);
+	for (int i = 0; i < 30 && _game.rd32(list + 4 * i); i++)
+		names.push_back(_game.str(sub_101E8(_game, _game.rd32(list + 4 * i), 0)));
+	_game.sp = sp;
+	return names;
+}
+
 const Legend::PicImage *PictureSource::get(uint32_t id) {
 	std::map<uint32_t, std::unique_ptr<Legend::PicImage> >::iterator c = _cache.find(id);
 	if (c != _cache.end())
