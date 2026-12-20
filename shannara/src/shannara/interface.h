@@ -39,6 +39,9 @@ public:
 	bool drawScreen(Screen &screen, const Legend::Font &verbFont);
 	/** Enters the current room as the original's interface does: the room entry (picture, regions, the room handler's modes 0x16 and 0x17). */
 	void enterRoom();
+	/** Puts the party in another room (a debugging / test aid) and enters it. */
+	void gotoRoom(int room);
+	int room() const { return _game.currentRoom(); }
 	/** The exits of the current room as the compass shows them (bit n = direction n; sub_1D818). */
 	unsigned exits();
 	/** The icons of what `member` carries, newest first (sub_1D970); an icon is file << 8 | entry. */

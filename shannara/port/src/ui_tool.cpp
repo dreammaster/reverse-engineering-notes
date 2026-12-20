@@ -100,6 +100,15 @@ int main(int argc, char **argv) {
 					fclose(rf);
 				}
 				fprintf(stderr, "shot %s\n", file.c_str());
+			} else if (op == "callx") {         // callx ADDR EAX: a register-convention function of the game with eax (ADDR absolute, image delta included)
+				is >> std::setbase(0) >> a >> b;
+				h.callGuestEax((uint32_t)a, (uint32_t)b);
+			} else if (op == "poke") {          // poke ADDR VALUE BYTES (little endian, image delta not added)
+				is >> std::setbase(0) >> a >> b;
+				long n = 1;
+				is >> n;
+				for (long i = 0; i < n; i++)
+					h.machine().w8((uint32_t)(a + i), (uint8_t)((b >> (8 * i)) & 0xFF));
 			} else if (op == "peek") {
 				is >> std::setbase(0) >> a >> b;
 				fprintf(stderr, "peek %lX:", a);

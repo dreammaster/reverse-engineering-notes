@@ -194,6 +194,11 @@ void Interface::enterRoom() {
 	_game.liveRoomRefresh = live;
 }
 
+void Interface::gotoRoom(int room) {
+	_game.wr16(0xADE96, (uint32_t)room);
+	enterRoom();
+}
+
 unsigned Interface::exits() {
 	uint32_t sp = _game.sp;
 	_game.sp -= 256;

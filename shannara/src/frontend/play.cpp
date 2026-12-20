@@ -51,6 +51,12 @@ int main(int argc, char **argv) {
 			fprintf(f, "P6\n640 480\n255\n");
 			fwrite(&rgb[0], 1, rgb.size(), f);
 			fclose(f);
+		} else if (op == "room") {
+			int r;
+			is >> r;
+			ui.gotoRoom(r);
+		} else if (op == "info") {
+			printf("room %d exits %X picture %X\n", ui.room(), ui.exits(), 0);
 		} else if (op == "say") {
 			printf("message: %s\n", ui.message().c_str());
 		} else if (op == "quit")

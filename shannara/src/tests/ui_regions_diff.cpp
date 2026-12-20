@@ -311,6 +311,32 @@ int main() {
 		printf("rooms: %d, picture differences %d, pictures readable %d\n", rooms, badp, drawn);
 		bad += badp;
 	}
+	if (const char *gf = getenv("SHANNARA_GOTO_FRAME")) if (const char *gr = getenv("SHANNARA_GOTO")) {      // a whole screen after entering room N against the original's (the pointer at 30,200 excluded)
+		Common::GameFiles pfg;
+		pfg.setFolder(getenv("SHANNARA_PICS"));
+		PictureSource srcg(pfg, &g_files);
+		Interface uig(game, srcg);
+		game.setFlag(0x16, 0);
+		uig.begin();
+		uig.gotoRoom(atoi(gr));
+		uig.pointerMoved(30, 200);
+		Screen s;
+		bool ok = uig.render(s);
+		FILE *fp = fopen(gf, "rb");
+		Common::Bytes o(640 * 480 + 768);
+		size_t n = fp ? fread(&o[0], 1, o.size(), fp) : 0;
+		if (fp) fclose(fp);
+		int d = 0;
+		if (ok && n == o.size())
+			for (int y = 0; y < 480; y++)
+				for (int x = 0; x < 640; x++) {
+					if ((x >= 25 && x < 50 && y >= 198 && y < 225) || (y >= 366 && y < 369 && x >= 12 && x < 277) || (x >= 290 && x < 330 && y >= 245 && y < 270))
+						continue;
+					if (s.surface().get(x, y) != o[(size_t)y * 640 + x]) { d++; if (getenv("SHANNARA_DIFF_LIST") && d % 60 == 1) printf("goto diff (%d,%d) ours %d oracle %d\n", x, y, s.surface().get(x, y), o[(size_t)y * 640 + x]); }
+				}
+		printf("room %s whole screen: %d pixels different%s\n", gr, d, ok && n == o.size() ? "" : " (not rendered / frame not read)");
+		bad += d + !(ok && n == o.size());
+	}
 	// hover: lines "x y object" recorded from the original's hover target (dword 0xA7E70) after moving the mouse there
 	int hoverBad = 0, hoverN = 0;
 	if (const char *hv = getenv("SHANNARA_HOVER")) {
