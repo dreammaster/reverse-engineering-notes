@@ -14,6 +14,13 @@ import sys
 
 REG = ["eax", "ecx", "edx", "ebx", "esp", "ebp", "esi", "edi"]
 FULL = {"ax": "eax", "al": "eax", "bx": "ebx", "bl": "ebx", "cx": "ecx", "cl": "ecx", "dx": "edx", "dl": "edx", "si": "esi", "di": "edi"}
+PARAMS = {}
+try:
+    import os
+    _pp = os.path.join(os.path.dirname(__file__), "..", "..", "game_out", "params.json")
+    PARAMS = json.load(open(_pp))
+except Exception:
+    pass
 JCC = {"jz": "==", "je": "==", "jnz": "!=", "jne": "!=", "jb": "<u", "jnb": ">=u", "jbe": "<=u", "ja": ">u", "jl": "<", "jge": ">=", "jle": "<=", "jg": ">", "js": "<0", "jns": ">=0"}
 KNOWN_REG_ARGS = {}
 WORDS = {0xCD92E: "dobj", 0xCD92C: "subj", 0xCD926: "iobj", 0xADE96: "room", 0xADE98: "actor", 0xADEB0: "leader"}
@@ -221,7 +228,11 @@ def gen(name, v, retn):
                 emit_print(out, sargs, regs)
                 regs["eax"] = "ret_wprintf"
             else:
-                ra = ", ".join("%s=%s" % x for x in regargs[:3] if x[1] != x[0])
+                if tgt in PARAMS:
+                    regargs = [(rg, regs.get(rg, rg)) for rg in PARAMS[tgt]]
+                    ra = ", ".join(x[1] for x in regargs)
+                else:
+                    ra = ", ".join("%s=%s" % x for x in regargs[:3] if x[1] != x[0])
                 sa = ", ".join(sargs)
                 var = None
                 nres += 1
