@@ -109,11 +109,15 @@ public:
 	/** [add_score?] Adds points and prints "[n point(s)]" (leading space when `space`, a line break after when `lineBreak`). */
 	void addScore(int points, int space, int lineBreak);
 	/** [sub_1F0E4] The exit of the current room for the direction `dir` (the movement system, not written yet). */
-	int goDirection(int dir) { (void)dir; return 0; }
+	int goDirection(int dir) { return hookGo ? hookGo(*this, dir) : 0; }
 	/** [sub_1F3C0] If `door` is a door of the current room, goes through it (the movement system, not written yet); returns whether it did. */
-	int goDoor(int door) { (void)door; return 0; }
+	int goDoor(int door) { return hookDoor ? hookDoor(*this, door) : 0; }
 	/** [update_room_light?] Re-evaluates the room's light (not written yet). */
-	void updateRoomLight(int announce) { (void)announce; }
+	void updateRoomLight(int announce) { if (hookLight) hookLight(*this, announce); }
+	/** Translated originals (generated handlers) stand in for the movement / light services; unset = the service does nothing. */
+	int (*hookGo)(Game &, int) = nullptr;
+	int (*hookDoor)(Game &, int) = nullptr;
+	void (*hookLight)(Game &, int) = nullptr;
 	/** [delay?] A pause of the animation timing; the text-only logic ignores it. */
 	void delay(int a, int b, int c) { (void)a; (void)b; (void)c; }
 	/** [sub_1E110] The checks every verb makes before the objects' own handlers (you must hold what you use ...); registered with setCommonCheck. */
