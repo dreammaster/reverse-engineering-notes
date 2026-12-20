@@ -132,3 +132,8 @@ UI oracle (2026-12-20): `port/src/ui_tool.cpp` runs the whole recompiled game he
 (`wait MS | key N | scan N | move X Y | click X Y | shot FILE.png | peek ADDR LEN | quit`, wall-clock time; see `tools/ui_script_example.txt`). The title screen needs ~12 s, then Enter starts the game
 at the fishing spot. This is the reference for the interface work (milestones 3 and 5): screenshots and memory peeks after scripted clicks. The game-logic services still stubbed in the C++ port (get_event, send_event_code,
 show_dialog, set_room_music, delay_animate, journal_add_entries) are exactly what this layer drives.
+
+UI oracle notes (2026-12-20): the full build loads the image 0x400000 above its link-time addresses, so `peek` wants addresses + 0x400000 (e.g. the inventory scroll offset dword at 0xA7EA0 is `peek 0x4A7EA0`; it moves in steps of 5 by the
+inventory arrows only). The room picture is not scrolled by the mouse: the first seconds show a camera pan of the room (the picture changes between shots 1-3 s apart), so screenshot comparisons must wait until it settles.
+The interface runs on Legend's windowing / region library (code above 0x75000: get_region_, make_region_, sub_7D7D4 ...) that the oracle executes natively; the readable port needs those regions as its own
+small module (rectangles/polygons from the .RGN files, hit test, enable/disable) before handle_click_event? / handle_move_event? / build_command_line? can be written.
