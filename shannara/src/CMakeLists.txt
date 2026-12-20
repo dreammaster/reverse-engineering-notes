@@ -29,6 +29,7 @@ enable_testing()
 
 add_library(shannara_engine STATIC
 	shannara/datafiles.cpp
+	shannara/game.cpp
 	shannara/gamestate.cpp
 	shannara/world.cpp
 	shannara/text.cpp
@@ -85,3 +86,7 @@ add_executable(test_screen tests/test_screen.cpp)
 target_link_libraries(test_screen shannara_engine)
 add_test(NAME screen COMMAND test_screen)
 set_tests_properties(screen PROPERTIES ENVIRONMENT "${SHANNARA_TEST_ENV}")
+
+add_executable(test_game tests/test_game.cpp)
+target_link_libraries(test_game shannara_engine)
+add_test(NAME game COMMAND test_game)
