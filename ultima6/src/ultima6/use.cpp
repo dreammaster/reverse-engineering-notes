@@ -69,7 +69,7 @@ void Game::useObject(int idx) {
 	World::Obj &o = _world.objects[idx];
 	bool carried = carriedObject(o);
 	if (_world.game == GameId::SavageEmpire) // cmd_use prints object_name alone: the member's name, else the name of the tile, no article (compared with the running original)
-		message(o.actor >= 0 ? mdMemberName(o.actor) : Describe::tileName(_world, _world.baseTile.firstTile[o.type] + o.frame, false));
+		message(bareName(o));
 	else
 		message(o.type == 0x1AF ? std::string("horse") : Describe::object(_world, o));
 	message("\n");
@@ -1125,13 +1125,17 @@ void Game::readBook(int idx) {
 	message(out);
 }
 
+std::string Game::bareName(const World::Obj &o) const {
+	return o.actor >= 0 ? mdMemberName(o.actor) : Describe::tileName(_world, _world.baseTile.firstTile[o.type] + o.frame, false);
+}
+
 // cmd_drop (sub_30B6A), after the object has been chosen in the inventory: its name; an amulet that is worn cannot be taken off and a lit torch burns out (sub_1E8B6); a stack
 // asks "How many? " (ask_quantity); then "Location: " takes a square from the cursor.
 void Game::dropStart(int idx) {
 	bool fromCommand = _dropPending;
 	_dropPending = false;
 	World::Obj &o = _world.objects[idx];
-	message(Describe::object(_world, o) + "\n");
+	message((_world.game != GameId::Ultima6 ? bareName(o) : Describe::object(_world, o)) + "\n"); // (the original of Savage Empire says "knife", not "1 knife")
 	if (fromCommand)
 		_inventory = false;
 	if (_world.game == GameId::MartianDreams) { // sub_15BFE / sub_3213D: radium burns whoever has no tongs, telekinesis or is not the mechanical man; a worn torch burns out, gloves (0x0F) "won't come off"
@@ -2069,8 +2073,8 @@ void Game::moveSelect(int tx, int ty) {
 		return;
 	}
 	const World::Obj &o = _world.objects[pick];
-	if (_world.game == GameId::SavageEmpire) // object_name alone: a member's name, else the tile's, no article (compared with the running original)
-		message(o.actor >= 0 ? mdMemberName(o.actor) : Describe::tileName(_world, _world.baseTile.firstTile[o.type] + o.frame, false));
+	if (_world.game != GameId::Ultima6) // object_name alone (cmd_move of Martian Dreams calls name_without_article): a member's name, else the tile's, no article (compared with the running original of Savage Empire)
+		message(bareName(o));
 	else
 		message(Describe::object(_world, o));
 	message("\n");
