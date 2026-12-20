@@ -78,6 +78,7 @@ void Game::followLeader(int mode) {
 	int leader = a.partyRoster[0], lk = _world.actorObject(leader);
 	if (lk < 0)
 		return;
+	_formation[0] = leader; // the first slot of the original's table (ds:C102 in Martian Dreams) holds the leader; the loop below only fills the others
 	int lx = _world.objects[lk].x, ly = _world.objects[lk].y, lt = _world.objects[lk].type;
 	const bool spinoffPeople = (_world.game == GameId::SavageEmpire && ((lt >= 0x136 && lt <= 0x146) || lt == 0x12D)) || (_world.game == GameId::MartianDreams && lt >= 0x156 && lt <= 0x166);
 	int heading = (lt >= 0x178 && lt <= 0x19A) || lt == 0x16B || spinoffPeople ? (_world.objects[lk].frame >> 1) & 6 : (a.movementFlags[leader] & 7) & 6;

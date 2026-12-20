@@ -32,7 +32,7 @@ Compared later by walking the party (control-S before the first key, then the sa
 | The wall tiles of the map | **fixed**: Savage Empire (`refresh_view`) and Martian Dreams (`sub_21882`) choose them by their own base tiles and tables (approximation 126); the view grid read from the original's memory equals the port's |
 | The map's wall overhangs | **fixed**: both games are drawn by the routine of `draw_map_view` (approximation 125) |
 | The people's facing | **fixed** for the people of both games (`sub_242E4`, `sub_27240`); the leader's frame also moves on with time in the original (2, 1, 1 ... or 2, 2, 0 after a step, sampled every half second): the animation of people between turns is not ported; the other creatures of both games are still turned by Ultima VI's table |
-| Followers in Martian Dreams | open: after one step north the original leaves a seated member in his chair and the port moves him to another chair; Savage Empire's follower (Triolo) moves one square on the first step in both |
+| Followers in Martian Dreams | **fixed**: the follow routine did not put the leader into the first slot of the formation table (the original's holds the leader, read from its memory), so seated members were moved; now they stay in their chairs as in the original (positions equal after four steps) |
 | Sleepers under a wide tile (the skin in the shaman's hut) | open: the original hides them, the port draws them over it |
 
 `tests/test_dos_original_game.cpp` plays the original in all three games, saves with control-S in Ultima VI and has the port load the result.
