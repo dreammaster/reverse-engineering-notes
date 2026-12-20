@@ -179,6 +179,12 @@ void Screen::showJournalEntries(const JournalArt &art, const Legend::Font &font,
 	font.drawText(_s, 314, 413, pageNumber, 0);
 }
 
+void Screen::drawJournalFind(const Legend::PicImage &box) {
+	drawPicture(box, box.x, box.y);
+	for (int y = 124; y < 137; y++)
+		_s.put(150, y, 251);
+}
+
 void Screen::drawPicture(const Legend::PicImage &pic, int x, int y) {
 	if (pic.flags & 0x40) {
 		for (int row = 0; row < pic.height; row++)

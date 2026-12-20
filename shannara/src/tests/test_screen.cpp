@@ -250,6 +250,25 @@ int main() {
 			jPal += js.surface().palette[i] != jo[640 * 480 + i];
 		printf("journal page%s: %d pixels different, %d palette bytes different\n", haveFlic ? " (whole screen)" : " (x >= 160)", jBad, jPal);
 		extraBad += jBad + jPal;
+		// The Find box: SHANNARA_ORACLE_FIND_FRAME (the title page with the box open).
+		if (const char *fn = getenv("SHANNARA_ORACLE_FIND_FRAME")) {
+			FILE *ff2 = fopen(fn, "rb");
+			std::vector<byte> fo(640 * 480 + 768);
+			Legend::PicImage box;
+			if (ff2 && fread(&fo[0], 1, fo.size(), ff2) == fo.size() && load(f, "SHAN007.PIC", 28, box)) {
+				js.showJournal(art, font, mf.string(19, 0), heading, "1", haveFlic ? &opening : NULL);
+				js.drawJournalFind(box);
+				int fBad = 0;
+				for (int y = 0; y < 480; y++)
+					for (int x = 0; x < 640; x++)
+						if (!(x >= 295 && x < 325 && y >= 435) && js.surface().get(x, y) != fo[(size_t)y * 640 + x])
+							fBad++;
+				printf("journal find box: %d pixels different\n", fBad);
+				extraBad += fBad;
+			}
+			if (ff2)
+				fclose(ff2);
+		}
 		// Pages with entries: SHANNARA_ORACLE_PAGE2_FRAME / _PAGE3_FRAME; the text is block 19 of SHANSTR.DAT, entries 1-3 on page 2 and 4 on page 3.
 		for (int pg = 2; pg <= 3; pg++) {
 			const char *name = getenv(pg == 2 ? "SHANNARA_ORACLE_PAGE2_FRAME" : "SHANNARA_ORACLE_PAGE3_FRAME");

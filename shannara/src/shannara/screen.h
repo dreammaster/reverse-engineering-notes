@@ -75,6 +75,8 @@ public:
 	/** A page with entries: the heading in colour 254 at (184,43), then the paragraphs in colour 0, wrapped, 13 pixels a line, 4 more between paragraphs, from (177,73); lines after the
 	 *  first of a paragraph are indented by 2 pixels. The page number is black here. */
 	void showJournalEntries(const JournalArt &art, const Legend::Font &font, const std::string &heading, const std::vector<std::string> &paragraphs, const std::string &pageNumber, const Common::Bytes *opening = NULL);
+	/** The Find box (click on the feather; SHAN007 entry 28, 302x154 at its own position 133,109) with the text caret: a 1 pixel wide, 13 pixel high bar of colour 251 at (150,124). */
+	void drawJournalFind(const Legend::PicImage &box);
 	void showJournal(const JournalArt &art, const Legend::Font &font, const std::string &title, const std::string &heading, const std::string &pageNumber, const Common::Bytes *opening = NULL);
 	/** A picture at (x, y): a plain copy (index 254 transparent when `transparentFlag`), or XORed onto what is there (flag 0x40 pictures). */
 	void drawJournalBook(const JournalArt &art, const Common::Bytes *opening);
