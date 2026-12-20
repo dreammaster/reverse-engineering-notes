@@ -158,7 +158,6 @@ void Interface::pointerClicked(int x, int y) {
 bool Interface::render(Screen &screen) {
 	if (!_fontsLoaded && !begin())
 		return false;
-	screen.setTail(_tail);
 	if (!drawScreen(screen, _font101))
 		return false;
 	if (!_message.empty())
@@ -224,6 +223,7 @@ std::vector<uint32_t> Interface::inventory(int member) {
 }
 
 bool Interface::drawScreen(Screen &screen, const Legend::Font &verbFont) {
+	screen.setTail(_tail);
 	Common::Bytes pic0;
 	if (!_pics.file("SHAN000.PIC", pic0) || !_art.load(pic0))
 		return false;
