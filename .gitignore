@@ -19,3 +19,7 @@ tests/vis/work/
 /hero.sav
 /roundtrip.ved
 *.sav
+
+# Python bytecode of the tools
+__pycache__/
+*.pyc
