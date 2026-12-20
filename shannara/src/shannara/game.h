@@ -204,10 +204,16 @@ public:
 	uint32_t disable_pic_object_(uint32_t eax, uint32_t ) { if (getenv("SHANNARA_TRACE_PIC")) fprintf(stderr, "disable object %d\n", (int16_t)eax); _picRegions.disableObject((int16_t)eax); return 0; }
 	uint32_t enable_pic_region_(uint32_t eax, uint32_t ) { _picRegions.enableRegion((int)eax); return eax; }
 	uint32_t disable_pic_region_(uint32_t eax, uint32_t ) { if (getenv("SHANNARA_TRACE_PIC")) fprintf(stderr, "disable region %d\n", (int)eax); _picRegions.disableRegion((int)eax); return eax; }
-	// a picture object (magic 0xA712 at +0, "active" byte at +4): drawing is the front end's, the game logic only asks whether one is loaded
-	uint32_t load_pic(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ) { (void)edx; (void)ebx; wr32(eax, 0xA712); wr8(eax + 4, 1); return 1; }
-	uint32_t clear_pic(uint32_t eax, uint32_t ) { wr8(eax + 4, 0); return eax; }
-	uint32_t load_pic_in(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ) { (void)edx; (void)ebx; return eax; }
+	// The room picture: load_pic puts the base picture (file << 8 | entry), load_pic_in lays an overlay on it (a visible object's picture); drawing is the front end's,
+	// which reads roomPicture() / overlays(). The picture object itself (magic 0xA712 at +0, "active" byte at +4) is what the game logic checks.
+	uint32_t load_pic(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ) { (void)ebx; wr32(eax, 0xA712); wr8(eax + 4, 1); _roomPic = edx; _overlays.clear(); return 1; }
+	uint32_t clear_pic(uint32_t eax, uint32_t ) { wr8(eax + 4, 0); _roomPic = 0; _overlays.clear(); return eax; }
+	uint32_t load_pic_in(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ) { (void)eax; (void)ebx; _overlays.push_back(edx); return 1; }
+	uint32_t roomPicture() const { return _roomPic; }
+	const std::vector<uint32_t> &overlays() const { return _overlays; }
+	PictureRegions &picRegions() { return _picRegions; }
+	/** The region files by number (SHAN0nn.RGN), set by the front end. */
+	const Legend::RgnFile *(*rgnProvider)(int) = nullptr;
 	/** Whether refresh_room? (the room entry) runs: the comparison tests leave it off because the unicorn oracle stubs it. */
 	bool liveRoomRefresh = false;
 	/** load_string_: the text of a SHANSTR id as bytes in memory (the original's string cache); anything else is already a pointer. */
@@ -220,9 +226,6 @@ public:
 	uint32_t strcmp_(uint32_t eax, uint32_t edx, uint32_t ) { for (uint32_t i = 0;; i++) { uint32_t a = rd8(eax + i), b = rd8(edx + i); if (a != b) return a < b ? (uint32_t)-1 : 1u; if (!a) return 0; } }
 	uint32_t toupper_(uint32_t eax, uint32_t ) { return (eax >= 'a' && eax <= 'z') ? eax - 32 : eax; }
 	uint32_t tolower_(uint32_t eax, uint32_t ) { return (eax >= 'A' && eax <= 'Z') ? eax + 32 : eax; }
-	PictureRegions &picRegions() { return _picRegions; }
-	/** The region files by number (SHAN0nn.RGN), set by the front end. */
-	const Legend::RgnFile *(*rgnProvider)(int) = nullptr;
 #define HAVE_sprintf_
 #define HAVE_delay_
 #define HAVE_init_pic_regions_
@@ -286,6 +289,8 @@ private:
 	PictureRegions _picRegions;
 	uint32_t _textRing = 0;
 	std::vector<byte> _namePool;
+	uint32_t _roomPic = 0;
+	std::vector<uint32_t> _overlays;
 	std::map<int, int> _handlerHits;
 	/** The acting character and the leader (words 0xADE98 / 0xADEB0) are set by the original's start-up code, outside the saved regions: Jak. */
 	void initScratch() { _scratch[0xADE98] = 3; _scratch[0xADEB0] = 3; }

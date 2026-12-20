@@ -102,6 +102,22 @@ int main() {
 	}
 	for (std::map<std::string, int>::const_iterator it = game.stubCalls().begin(); it != game.stubCalls().end(); ++it)
 		printf("  unwritten service %-28s %d calls\n", it->first.c_str(), it->second);
+	{   // the picture and its overlays: SHANNARA_EXPECT_PICS="1403,1406,1408" (base picture, then the overlays in order)
+		std::string have = std::to_string((unsigned long)0);
+		char b[32];
+		snprintf(b, sizeof b, "%X", game.roomPicture());
+		have = b;
+		for (size_t i = 0; i < game.overlays().size(); i++) {
+			snprintf(b, sizeof b, ",%X", game.overlays()[i]);
+			have += b;
+		}
+		printf("pictures: %s\n", have.c_str());
+		if (const char *ex = getenv("SHANNARA_EXPECT_PICS"))
+			if (have != ex) {
+				printf("pictures differ, want %s\n", ex);
+				bad++;
+			}
+	}
 	// hover: lines "x y object" recorded from the original's hover target (dword 0xA7E70) after moving the mouse there
 	int hoverBad = 0, hoverN = 0;
 	if (const char *hv = getenv("SHANNARA_HOVER")) {
