@@ -1,4 +1,6 @@
 #include "shannara/world.h"
+#include <cstdio>
+#include <cstdlib>
 
 namespace Shannara {
 
@@ -78,6 +80,8 @@ bool World::isWithin(int obj, int ancestor) const {
 }
 
 void World::move(int obj, int newParent, int slot) {
+	if (getenv("SHANNARA_TRACE_MOVE"))
+		fprintf(stderr, "move %d -> %d slot %d\n", obj, newParent, slot);
 	int oldParent = location(obj);
 	int oldSlot = this->slot(obj);
 	int p = listHead(oldParent, oldSlot);

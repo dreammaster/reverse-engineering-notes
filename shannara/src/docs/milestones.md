@@ -107,7 +107,7 @@ are not game logic (graphics, sound, input, saving) are placeholders in `tables/
 prints which of them were called. `matrix_diff` built with `-DSHANNARA_GEN_HANDLERS` and the generated file: 2,324 of 2,324 oracle rows match.
 Next: replace the generated handlers one by one with readable hand-written ones, starting with the most-used; the matrix is the regression test.
 
-`tools/handlers_readable.py` writes `shannara/handlers_readable.cpp`: 500 of the 637 handlers as goto-style C++ over the Game API (flags, `g.po`, `g.print`, `g.msg`,
+`tools/handlers_readable.py` writes `shannara/handlers_readable.cpp`: 528 of the 637 handlers as goto-style C++ over the Game API (flags, `g.po`, `g.print`, `g.msg`,
 `g.world()`), with no game text. It is registered on top of the mechanical translation (`registerReadableHandlers`) and still calls the translated engine
 functions through `call_*` wrappers, so it links only together with `game_out/gen_objh.cpp`. `tests/handler_diff.cpp` runs 210,176 commands (every verb x every
 object x 3 indirect objects, plus rooms as the current room) through both versions: 0 differ (every command is started from a reset scratch state, including the machine stack);

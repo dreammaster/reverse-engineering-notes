@@ -171,6 +171,8 @@ def gen(name, v, retn):
             regs[ot[0]] = e
             if ot[0] in ("ebx", "ecx", "esi", "edi", "ebp", "edx") and ops[0]["dt"] == 2:
                 out.append("  %s = %s;" % (ot[0], e))
+                if re.match(r"(byte|word|dword)\(", e):       # the register keeps the value read, whatever is written to memory later
+                    regs[ot[0]] = ot[0]
             if ot[0] in FULL:
                 regs[FULL[ot[0]]] = e
         elif mn == "mov":

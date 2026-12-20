@@ -111,6 +111,7 @@ int main() {
 		}
 	}
 	for (int i = 0; i < 2; i++) { Side *s = i ? &b : &a; for (std::map<std::string, int>::const_iterator it = s->game.stubCalls().begin(); getenv("SHANNARA_DIFF_ONLY") && it != s->game.stubCalls().end(); ++it) printf("  side %d stub %s %d\n", i, it->first.c_str(), it->second); }
+	for (int i = 0; i < 2; i++) { Side *s = i ? &b : &a; for (std::map<int, int>::const_iterator it = s->game.handlerHits().begin(); getenv("SHANNARA_DIFF_ONLY") && it != s->game.handlerHits().end(); ++it) printf("  side %d handler %d hits %d\n", i, it->first, it->second); }
 	printf("handler_diff: %d commands, %d different\n", total, bad);
 	return bad ? 1 : 0;
 }

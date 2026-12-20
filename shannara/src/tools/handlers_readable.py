@@ -57,6 +57,20 @@ for k, v in d.items():
         s = re.sub(r"g\.exe\((0x[0-9A-F]+)\)\.c_str\(\)", r"\1", s)
         return re.sub(r"g\.exe\((Str::\w+)\)\.c_str\(\)", r"(uint32_t)\1", s)
     c = re.sub(r"\bg\.print\((v\d+)\);", r"g.print(g.str(\1));", c)
+    def num_args(m):
+        parts, depth, cur = [], 0, ""
+        for ch in m.group(2):
+            depth += ch in "(["
+            depth -= ch in ")]"
+            if ch == "," and depth == 0:
+                parts.append(cur.strip())
+                cur = ""
+            else:
+                cur += ch
+        parts.append(cur.strip())
+        parts = [parts[0]] + ["Game::num((int)%s)" % a if re.match(r"^(v\d+|e[a-ds][xip])$", a) else a for a in parts[1:]]
+        return "%sg.print(%s);" % (m.group(1), ", ".join(parts))
+    c = re.sub(r"^(\s*)g\.print\((.*)\);$", num_args, c, flags=re.M)
     c = re.sub(r"\bdword\(0xCD918\)", "g.verb()", c)
     c = re.sub(r"\b(dword|word|byte)\(", lambda m: "g.rd%s(" % {"dword": 32, "word": 16, "byte": 8}[m.group(1)], c)
     W = {"byte": 8, "word": 16, "dword": 32}
@@ -69,6 +83,7 @@ for k, v in d.items():
             used.add(m.group(1))
     bodies.append(c)
 
+VARIADIC = {"journal_add_entries_", "value_in_list_"}
 unknown = {n for n in used if n not in translated and n not in byident}
 bodies = [b for b in bodies if not any(re.search(r"\bg\.%s\(" % n, b) for n in unknown)]
 used -= unknown
@@ -224,6 +239,11 @@ for n in sorted(used):
         wrappers.append("uint32_t %s(Game &g%s, uint32_t);\nstatic uint32_t call_%s(Game &g%s) { return %s(g%s, 0); }" % (n, rl, n, rl, n, "".join(", " + r for r in regs)))
     else:
         wrappers.append("static uint32_t call_%s(Game &g%s) { return g.%s(%s0); }" % (n, rl, n, "".join(r + ", " for r in regs)))
+    if n in VARIADIC and n in translated and not regs:
+        wrappers[-1] = ("uint32_t %s(Game &g, uint32_t);\ntemplate <class... A> static uint32_t call_%s(Game &g, A... a) {\n  const uint32_t v[] = {(uint32_t)a...};\n"
+                        "  uint32_t base = g.sp - 0x800;\n  for (size_t i = 0; i < sizeof v / sizeof v[0]; i++)\n    g.wr32(base + 4 * (uint32_t)i, v[i]);\n  return %s(g, base) & 0xFF;   // returns its answer in al\n}") % (n, n, n)
+    elif n in VARIADIC:
+        wrappers[-1] = "template <class... A> static uint32_t call_%s(Game &g, A...) { return g.stub(\"%s\"); }" % (n, n)
 
 
 def fix(text):
