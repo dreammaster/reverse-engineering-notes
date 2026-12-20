@@ -127,3 +127,8 @@ Walkthroughs (2026-12-20): `oracle_walk.py OUT SEED STEPS` plays a random comman
 region has no way out) and `matrix_diff` with `SHANNARA_MATRIX_SEQ=1` replays it, comparing result, text and the state changes of every step: 5 walks (1,000+ commands, real room changes) identical.
 It found that the exe image's tables of pointers (exit kinds, string pointers, the object record table) hold link-time offsets: `ExeImage` now applies the LE fixup records and `Game::rd32` returns
 relocated values for image reads; functions reached only through such tables are extra generation roots (`tools/code_table_roots.txt`).
+
+UI oracle (2026-12-20): `port/src/ui_tool.cpp` runs the whole recompiled game headlessly (`HOST_NOSOUND=1`, link against `port/build/rtfull` + `genfull` objects as `build_full.sh` does, minus full_tool/win_front) and feeds it a script
+(`wait MS | key N | scan N | move X Y | click X Y | shot FILE.png | peek ADDR LEN | quit`, wall-clock time; see `tools/ui_script_example.txt`). The title screen needs ~12 s, then Enter starts the game
+at the fishing spot. This is the reference for the interface work (milestones 3 and 5): screenshots and memory peeks after scripted clicks. The game-logic services still stubbed in the C++ port (get_event, send_event_code,
+show_dialog, set_room_music, delay_animate, journal_add_entries) are exactly what this layer drives.

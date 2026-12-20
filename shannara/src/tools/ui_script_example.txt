@@ -1,0 +1,12 @@
+# ui_tool script: title screen, Enter skips to the game (Jak at the fishing spot), a click at the picture, Enter. Run: ui_tool EXE GAME PICS SAVE script (see port/src/ui_tool.cpp)
+wait 12000
+key 13
+wait 3000
+shot game_out/ui/b1.png
+click 320 300
+wait 3000
+shot game_out/ui/b2.png
+key 13
+wait 5000
+shot game_out/ui/b3.png
+quit
