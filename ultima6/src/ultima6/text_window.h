@@ -68,6 +68,7 @@ private:
 
 	const Font *_font = nullptr;
 	int _col, _row, _cols, _rows, _fg, _bg;
+	size_t _fresh = 0; // where the characters of the call in progress begin on the last line
 	std::vector<std::string> _lines; // at most _rows
 };
 

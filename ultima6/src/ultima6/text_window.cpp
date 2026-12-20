@@ -24,6 +24,7 @@ void TextWindow::putChar(char c) {
 		return;
 	}
 	if (c == '\n') {
+		_fresh = 0;
 		newLine();
 		return;
 	}
@@ -33,12 +34,22 @@ void TextWindow::putChar(char c) {
 		// wrap at the last space of the full line, as the game's word wrapping does
 		size_t space = line.rfind(' ');
 		std::string carry;
-		if (c != ' ' && space != std::string::npos) {
+		if (_font && _font->wou) {
+			// the games with the proportional font wrap each printed string by itself: what an earlier call put on the line stays ("with bare hands-" and then "what?" keeps "what?" for the next line), only the
+			// word being printed moves (compared with the running originals)
+			const size_t start = space == std::string::npos ? 0 : space + 1;
+			const size_t from = std::max(start, _fresh); // the part that moves: the word, or what of it this call has added
+			if (c != ' ' && from < line.size() && !(space == std::string::npos && from == 0)) {
+				carry = line.substr(from);
+				line.erase(from == start && space != std::string::npos ? space : from);
+			}
+		} else if (c != ' ' && space != std::string::npos) {
 			carry = line.substr(space + 1);
 			line.erase(space);
 		}
 		newLine();
 		_lines.back() = carry;
+		_fresh = 0;
 		if (c == ' ')
 			return; // the space that caused the wrap is dropped
 	}
@@ -46,6 +57,7 @@ void TextWindow::putChar(char c) {
 }
 
 void TextWindow::print(const std::string &text) {
+	_fresh = _lines.back().size(); // what this call adds to the line starts here
 	for (char c : text)
 		putChar(c);
 }
