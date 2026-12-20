@@ -105,6 +105,10 @@ void Screen::showVerbs(const Legend::Font &font, const std::vector<std::string> 
 	}
 }
 
+void Screen::showHoverName(const Legend::Font &font, const std::string &text) {
+	font.drawTextOutlined(_s, (546 - font.textWidthOutlined(text)) / 2, 279, text, 13, 0);
+}
+
 void Screen::showCommandLine(const Legend::Font &font, const std::string &text) {
 	font.drawTextOutlined(_s, 273 - font.textWidthOutlined(text) / 2, 279, text, 13, 0);
 }

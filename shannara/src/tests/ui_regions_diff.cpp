@@ -65,6 +65,13 @@ int main() {
 	Game game(gs, text, messages, exe);
 	registerVerbs(game);
 	registerObjectHandlers(game);
+	{
+		unsigned n = objDat[0] | (objDat[1] << 8);
+		std::vector<byte> pool;
+		for (unsigned i = 0; i < n && 2 + i < objDat.size(); i++)
+			pool.push_back(objDat[2 + i]);
+		game.setNamePool(pool);
+	}
 	game.rgnProvider = rgnFile;
 	game.resetScratch();
 	game.liveRoomRefresh = true;
@@ -201,6 +208,42 @@ int main() {
 			printf("after the clicks: message window %d different, picture window %d different%s\n", dm, dp, n == o.size() ? "" : " (frame not read)");
 			bad += dm + dp + (n != o.size());
 		}
+	}
+	if (const char *hf = getenv("SHANNARA_HOVER_FRAME")) if (const char *pics3 = getenv("SHANNARA_PICS")) if (const char *at = getenv("SHANNARA_HOVER_AT")) {   // "x,y": the label drawn for the pointer there against the original's frame
+		int hx = 0, hy = 0;
+		sscanf(at, "%d,%d", &hx, &hy);
+		Common::GameFiles pf3;
+		pf3.setFolder(pics3);
+		PictureSource src3(pf3);
+		Interface ui3(game, src3);
+		Screen s;
+		ui3.drawRoom(s);
+		Common::Bytes fd;
+		Legend::Font font;
+		std::string label = ui3.hoverLabel(hx, hy);
+		{ Common::Bytes fd0; Legend::Font f0; if (g_files.load("SHAN101.FNT", fd0) && f0.load(fd0)) printf("width %d\n", f0.textWidthOutlined(label)); }
+		if (!g_files.load("SHAN101.FNT", fd) || !font.load(fd)) { printf("no font\n"); bad++; }
+		else s.showHoverName(font, label);
+		FILE *fp = fopen(hf, "rb");
+		Common::Bytes o(640 * 480 + 768);
+		size_t n = fp ? fread(&o[0], 1, o.size(), fp) : 0;
+		if (fp) fclose(fp);
+		int d = 0;
+		if (n == o.size())
+			for (int y = 270; y < 301; y++)
+				for (int x = 256; x < 450; x++)
+					if (!(x >= 290 && x < 330 && y >= 245 && y < 270))
+						if (s.surface().get(x, y) != o[(size_t)y * 640 + x]) { d++; if (getenv("SHANNARA_DIFF_LIST") && d % 100 == 1) printf("hover diff (%d,%d) ours %d oracle %d\n", x, y, s.surface().get(x, y), o[(size_t)y * 640 + x]); }
+		{   // where the original put the name: the box of the pixels that differ from the bare picture
+			Screen bare;
+			ui3.drawRoom(bare);
+			int ox0 = 999, oy0 = 999, ox1 = 0, oy1 = 0;
+			for (int y = 270; y < 301; y++) for (int x = 150; x < 450; x++)
+				if (n == o.size() && o[(size_t)y * 640 + x] != bare.surface().get(x, y) && !(x >= 290 && x < 330 && y >= 245 && y < 270)) { ox0 = x < ox0 ? x : ox0; ox1 = x > ox1 ? x : ox1; oy0 = y < oy0 ? y : oy0; oy1 = y > oy1 ? y : oy1; }
+			printf("label box in the original %d,%d-%d,%d\n", ox0, oy0, ox1, oy1);
+		}
+		printf("hover label '%s': %d pixels different%s\n", label.c_str(), d, n == o.size() ? "" : " (frame not read)");
+		bad += d + (n != o.size());
 	}
 	// hover: lines "x y object" recorded from the original's hover target (dword 0xA7E70) after moving the mouse there
 	int hoverBad = 0, hoverN = 0;

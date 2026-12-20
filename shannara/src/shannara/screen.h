@@ -58,6 +58,8 @@ public:
 	/** The verb column at the right of the picture (SHAN101.FNT in the game's setup): each verb in colour 15 with a one-pixel shadow in colour 0, from (545,70), 22 pixels apart. */
 	void showVerbs(const Legend::Font &font, const std::vector<std::string> &verbs);
 	/** The command line ("Take the journal") under the picture: the same font with a black outline (colour 13 on 0), centred on x = 273, text top at y = 279. */
+	/** The name of the object under the pointer, centred over the picture's lower edge. */
+	void showHoverName(const Legend::Font &font, const std::string &text);
 	void showCommandLine(const Legend::Font &font, const std::string &text);
 	/** The items in the strip of the inventory panel: five icons a row, two rows (a page of ten; the original's loop runs to a sixth column that its clip hides), from (190,370), 63 across and 52 down (sub_10B70 / sub_80C2C): the slot tile (SHAN001.PIC entry 0) first, then the
 	 *  icons in list order (the newest item first). An icon is a picture of the 48x48 kind: its number is 256 * picture file + entry (SHAN000.PIC entry 55 for Telsek, 0x100 + n for items). */

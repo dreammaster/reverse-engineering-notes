@@ -8,6 +8,7 @@ namespace Shannara {
 uint32_t sub_105B0(Game &g, uint32_t eax, uint32_t edx, uint32_t argp);
 uint32_t sub_101E8(Game &g, uint32_t eax, uint32_t argp);
 
+uint32_t object_get_display_name_(Game &g, uint32_t eax, uint32_t argp);
 uint32_t build_command_line_(Game &g, uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t argp);
 
 std::vector<std::string> Interface::verbMenu(int obj) {
@@ -78,6 +79,21 @@ Interface::ClickResult Interface::click(int x, int y) {
 		r.dobj = obj;
 	}
 	return r;
+}
+
+std::string Interface::hoverLabel(int x, int y) {
+	int obj = _game.picRegions().objectAt(x, y);
+	if (!obj)
+		return std::string();
+	uint32_t sp = _game.sp;
+	_game.sp -= 512;
+	const uint32_t buf = 0x7E300000u;
+	for (int i = 0; i < 256; i++)
+		_game.wr8(buf + i, 0);
+	_game.wr32(_game.sp + 128, buf);
+	_game.sp = sp;
+	(void)buf;
+	return _game.str(object_get_display_name_(_game, (uint32_t)obj, 0));
 }
 
 std::string Interface::run(const ClickResult &r) {

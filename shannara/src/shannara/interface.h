@@ -45,6 +45,8 @@ public:
 	ClickResult click(int x, int y);
 	/** Runs the command a click settled; returns the text it printed (what the message window shows), pieces joined by a space. */
 	std::string run(const ClickResult &r);
+	/** The label the original shows over the picture's lower edge for the object under (x, y) (its default command, "Look at the branches"), or "" over nothing. */
+	std::string hoverLabel(int x, int y);
 	bool menuOpen() const { return _menuObj != 0; }
 	const std::vector<std::string> &menuWords() const { return _menuWords; }
 
