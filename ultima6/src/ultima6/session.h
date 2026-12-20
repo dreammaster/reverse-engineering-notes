@@ -581,6 +581,8 @@ private:
 	int _formation[16] = {};
 	bool _confirmSave = false;
 	bool _firstPrompt = true;
+	bool _internalKey = false; // a key the game sends itself (the inventory a click opens), not one of the keyboard's
+	int _cursorTick = 0, _cursorGlyph = 5; // the text cursor of Martian Dreams and Savage Empire
 	bool _inventory = false; // the panel shows the inventory instead of the statistics
 	int _selected = 0;
 	bool _invMouse = false; // the inventory of a non-Ultima VI game was opened by a click on a face: no cursor until a key moves one

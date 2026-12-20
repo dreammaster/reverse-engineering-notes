@@ -42,6 +42,9 @@ public:
 	}
 	/** Draws the window on the screen. */
 	void draw(Framebuffer &screen, const Font &font) const;
+	/** The text cursor of Martian Dreams and Savage Empire: a glyph of the font (a skull, a heart) after the last character, on the next line when it does not fit. */
+	void drawCursor(Framebuffer &screen, const Font &font, int glyph, unsigned seed = 0) const;
+	/** (glyph 0 is Martian Dreams' sparkle, drawn from a random seed.) */
 
 	int cols() const {
 		return _cols;

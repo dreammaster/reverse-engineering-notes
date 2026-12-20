@@ -715,7 +715,7 @@ void Game::look(int tx, int ty) {
 		const World::Obj &o = _world.objects[top];
 		text = Describe::object(_world, o);
 		if (o.actor >= 0) { // cmd_look: a person is named and shown (sub_2F969) unless the party is aboard a ship
-			message(text + "\n");
+			message(text + (_world.game == GameId::Ultima6 ? "" : ".") + "\n"); // the spin-offs end the name of a person with a full stop too
 			if (!_aboard) {
 				_actorView = o.actor;
 				_actorName = text;
@@ -798,6 +798,16 @@ void Game::look(int tx, int ty) {
 
 void Game::command(int key) {
 	int c = key >= 'a' && key <= 'z' ? key - 32 : key;
+	if (_world.game != GameId::Ultima6 && !_internalKey && c >= 'A' && c <= 'Z') {
+		// the keys of Martian Dreams and Savage Empire (all the letters were tried in both running originals, the answer to the others is "what?"): Attack, Combat, Drop, Get, Look, Move, Talk and Use, and
+		// Savage Empire's Rest too
+		const bool known = c == 'A' || c == 'B' || c == 'D' || c == 'G' || c == 'L' || c == 'M' || c == 'T' || c == 'U' || (c == 'R' && _world.game == GameId::SavageEmpire);
+		if (!known) {
+			message("what?\n");
+			prompt();
+			return;
+		}
+	}
 	switch (c) {
 	case 'T':
 		message("Talk-");
@@ -948,6 +958,10 @@ void Game::command(int key) {
 		message("Save game? ");
 		_confirmSave = true;
 		break;
+	case KEY_ESC: // (only the originals of the spin-offs pass on Escape; in Ultima VI nothing is compared)
+		if (_world.game == GameId::Ultima6)
+			break;
+		[[fallthrough]];
 	case ' ':
 		message("Pass!\n");
 		_world.actors.moves[_world.actors.partyRoster[_member]] = 0; // loc_14395: the leader's moves are set to 0
@@ -1172,7 +1186,9 @@ bool Game::handleKey(int key) {
 		const int size = _world.actors.partySize, code = key - KEY_PANEL;
 		if (code >= 0x200) { // the inventory of that member
 			_member = std::min(code - 0x200, size - 1);
+			_internalKey = true;
 			const bool done = handleKey('I');
+			_internalKey = false;
 			_invMouse = true;
 			return done;
 		} else if (code >= 0x100) {
@@ -1761,6 +1777,12 @@ void Game::render(Framebuffer &screen) {
 		Ui::drawText(screen, _world.font, 16, 168, line, 0x48);
 	}
 	scroll.draw(screen, _world.font);
+	if (_world.game != GameId::Ultima6 && !_talk && !_dead) {
+		// the text cursor of the originals (glyph 5 or 8 of the font, a skull, at random every tenth of a second: the glyphs 1, 7 and others show now and then); here a pseudo-random choice of 5 and 8 (APPROX 123)
+		if (++_cursorTick % 6 == 0)
+			_cursorGlyph = (_cursorGlyph * 5 + 3) % 7 < 3 ? 5 : 8;
+		scroll.drawCursor(screen, _world.font, _world.game == GameId::MartianDreams ? 0 : _cursorGlyph, (unsigned)_cursorTick / 6 * 2654435761u); // Martian Dreams: a sparkle (glyph 0)
+	}
 	if (_cursor)
 		Ui::drawTile(screen, _world, 0x16C, _cx * 16, _cy * 16);
 }

@@ -86,5 +86,37 @@ void TextWindow::draw(Framebuffer &screen, const Font &font) const {
 	}
 }
 
+void TextWindow::drawCursor(Framebuffer &screen, const Font &font, int glyph, unsigned seed) const {
+	if (!font.wou || _lines.empty())
+		return;
+	int line = (int)_lines.size() - 1;
+	int x = _col * 8 + lineWidth(_lines.back()), y = _row * 8 + line * font.wouHeight;
+	if (x + (glyph ? font.wouWidth[glyph] : 8) > (_col + _cols) * 8) { // it does not fit: the next line
+		x = _col * 8;
+		y += font.wouHeight;
+	}
+	if (y + font.wouHeight > (_row + _rows) * 8)
+		return;
+	if (glyph == 0) { // Martian Dreams' cursor: a blob in the middle of an 8 x 8 cell with a speck or two around it that move at random
+		static const char *const BLOB[8] = {"........", "........", "...##...", "..####..", "..####..", "...##...", "........", "........"};
+		for (int r = 0; r < 8; ++r)
+			for (int b = 0; b < 8; ++b)
+				if (BLOB[r][b] == '#' && x + b < Framebuffer::WIDTH)
+					screen.pixels()[(y + r) * Framebuffer::WIDTH + x + b] = (uint8_t)_fg;
+		for (int k = 0; k < 2; ++k) {
+			seed = seed * 1103515245u + 12345u;
+			int px = (seed >> 16) & 7, py = (seed >> 20) & 7;
+			if (x + px < Framebuffer::WIDTH)
+				screen.pixels()[(y + py) * Framebuffer::WIDTH + x + px] = (uint8_t)_fg;
+		}
+		return;
+	}
+	const int w = font.wouWidth[glyph];
+	for (int r = 0; r < font.wouHeight; ++r)
+		for (int b = 0; b < w; ++b)
+			if (font.wouPixels[glyph][r * w + b] && x + b < Framebuffer::WIDTH)
+				screen.pixels()[(y + r) * Framebuffer::WIDTH + x + b] = (uint8_t)_fg;
+}
+
 } // namespace Ultima6
 } // namespace Ultima6

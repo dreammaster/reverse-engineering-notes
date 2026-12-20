@@ -986,7 +986,7 @@ int main() {
 			w.deleteObject(i);
 		int spears = w.addToInventory(who, 0xD0, 0, 3);
 		g.log.clear();
-		g.handleKey('i');
+		g.handleKey(Game::KEY_PANEL + 0x200); // (the inventory of the first member, as a click on the face opens it: the keyboard's I is "what?" in the originals)
 		g.handleKey(KEY_ENTER);
 		std::vector<int> after;
 		w.inventory(who, after, false);
@@ -1277,7 +1277,7 @@ int main() {
 		w.actors.talkFlags[1] &= 0xFD;
 		g.gameClock.hour = 9;
 		g.log.clear();
-		g.handleKey('i');
+		g.handleKey(Game::KEY_PANEL + 0x200); // (the inventory of the first member, as a click on the face opens it: the keyboard's I is "what?" in the originals)
 		g.handleKey('m');
 		g.handleKey(KEY_RIGHT);
 		g.handleKey(KEY_ENTER);
