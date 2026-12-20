@@ -580,11 +580,11 @@ int main() {
 		g.log.clear();
 		useEast(w, g, px, py);
 		CHECK(logText(g).find("sudden flush, dizziness, and nausea") != std::string::npos && w.actors.hp[me] < 255 && w.actors.hp[me] >= 255 - 40 && w.objects[bad].deleted);
-		CHECK(w.actors.globals[0x16] >= 1 && w.actors.globals[0x16] <= 2);
+		CHECK(w.actors.globals[0x14] >= 1 && w.actors.globals[0x14] <= 2);
 		w.actors.hp[me] = (uint8_t)hp;
-		w.actors.globals[0x16] = 0;
-		w.actors.globals[0x40 + 2 * me] = 0;
-		w.actors.globals[0x41 + 2 * me] = 0;
+		w.actors.globals[0x14] = 0;
+		w.actors.globals[0x3E + 2 * me] = 0;
+		w.actors.globals[0x3F + 2 * me] = 0;
 	}
 
 	// the reach of Use (sub_35972): one square, three more with the first psychic power and level 3; the elixir (0x79, recipe 55) on a barrel is no use but says so

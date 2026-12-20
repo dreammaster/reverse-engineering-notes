@@ -181,6 +181,13 @@ int main() {
 		p.press(KEY_ENTER, 8000);
 		for (int i = 0; i < 6; ++i)
 			p.press(KEY_ENTER, 6000);
+		{ // a poisoned member and a hurt one (the colours of the hit points, `sub_1E13A`): poked into the data segment of GAME.EXE (ds 0x3FA6, the roster at 4EDA, the status at 6CF0, the hit points at 6DF4)
+			auto &cpu = g.machine().cpu();
+			const int r0 = cpu.read8(0x3FA6, 0x4EDA), r1 = cpu.read8(0x3FA6, 0x4EDB);
+			cpu.write8(0x3FA6, 0x6CF0 + r0, cpu.read8(0x3FA6, 0x6CF0 + r0) | 8);
+			cpu.write8(0x3FA6, 0x6DF4 + r1, 5);
+			p.press(KEY_SPACE, 3000);
+		}
 		p.press(19, 3000); // the game saves itself here too
 		p.press('y', 8000);
 		g.writeSaves("build/orig_se_save");
@@ -232,6 +239,17 @@ int main() {
 		CHECK(p.opened("SAVEGAME/OBJBLKCB") || p.opened("MAP"));
 		CHECK(p.lit() > 30000);
 		CHECK(p.changed(KEY_LEFT));
+		{ // a poisoned and a hurt member and the psychic numbers (`sub_30773`, the icons): poked into the data segment of GAME.EXE (ds 0x3FAB: the roster at 4EA4, the status at 6CBA, the hit points at 6DBE, the numbers at 16B0)
+			auto &cpu = g.machine().cpu();
+			const int r0 = cpu.read8(0x3FAB, 0x4EA4), r1 = cpu.read8(0x3FAB, 0x4EA5), r2 = cpu.read8(0x3FAB, 0x4EA6);
+			cpu.write8(0x3FAB, 0x6CBA + r0, cpu.read8(0x3FAB, 0x6CBA + r0) | 8);
+			cpu.write8(0x3FAB, 0x6DBE + r1, 5);
+			cpu.write8(0x3FAB, 0x16B0 + 2 * r0, 0x23);
+			cpu.write8(0x3FAB, 0x16B1 + 2 * r1, 4);
+			cpu.write8(0x3FAB, 0x16B0 + 2 * r2, 0x50);
+			cpu.write8(0x3FAB, 0x16B1 + 2 * r2, 5);
+			p.press(KEY_SPACE, 3000);
+		}
 		p.press(19, 3000); // the game saves itself here too
 		p.press('y', 8000);
 		g.writeSaves("build/orig_md_save");

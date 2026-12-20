@@ -184,7 +184,7 @@ void Game::mdAskText(std::function<void(const std::string &)> done) {
 // The psychic powers of a member (Martian Dreams): three numbers of 0-10 in the globals from ds:16B0 on, two bytes a member (the low and the high half of the first byte, the low half of the second):
 // 0 is raised by the berry 0x49, 1 by 0x4A (and is the power over the dreamstuff hoard), 2 by 0x4B; sub_22B27 keeps them within 10
 int Game::mdPsychic(int actor, int which) const {
-	size_t at = 0x40 + 2 * (size_t)actor + (which == 2 ? 1 : 0);
+	size_t at = 0x3E + 2 * (size_t)actor + (which == 2 ? 1 : 0); // ds:16B0 is globals[0x3E]: the globals are read to ds:1672 (the loader, sub_32B..)
 	if (actor < 0 || actor > 15 || at >= _world.actors.globals.size())
 		return 0;
 	uint8_t b = _world.actors.globals[at];
@@ -192,7 +192,7 @@ int Game::mdPsychic(int actor, int which) const {
 }
 
 void Game::mdSetPsychic(int actor, int which, int value) {
-	size_t at = 0x40 + 2 * (size_t)actor + (which == 2 ? 1 : 0);
+	size_t at = 0x3E + 2 * (size_t)actor + (which == 2 ? 1 : 0); // ds:16B0 is globals[0x3E]: the globals are read to ds:1672 (the loader, sub_32B..)
 	if (actor < 0 || actor > 15 || at >= _world.actors.globals.size())
 		return;
 	uint8_t &b = _world.actors.globals[at];
@@ -2270,7 +2270,7 @@ void Game::mdAction(int recipe, int item, int first, int second) {
 		} else {
 			message("sudden flush, dizziness, and nausea.\n");
 			_combat.applyDamage(actor, actor, seRoll(5, 20) + seRoll(5, 20));
-			_world.actors.globals[0x16] = (uint8_t)(_world.actors.globals[0x16] + seRoll(1, 2)); // the counter of the dizziness (byte_41136; Game::step)
+			_world.actors.globals[0x14] = (uint8_t)(_world.actors.globals[0x14] + seRoll(1, 2)); // the counter of the dizziness (byte_41136 = globals[0x14]; Game::step)
 			_world.actors.status[actor] &= 0xF7;
 		}
 		consumeOne(item);

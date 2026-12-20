@@ -37,8 +37,8 @@ void Game::mdDreamBody(int bx, int by, int bz, int id, bool checkpoint) {
 	mdPlace(k, bx, by, bz);
 	for (int w = 0; w < 3; ++w)
 		mdSetPsychic(0, w, 0);
-	if (al.globals.size() > 0x16)
-		al.globals[0x16] = 0; // byte_41136: no dizziness
+	if (al.globals.size() > 0x14)
+		al.globals[0x14] = 0; // byte_41136 = globals[0x14]: no dizziness
 	int slot = al.partySize;
 	if (slot < ObjList::PARTY_MAX) {
 		al.partyRoster[slot] = 0;

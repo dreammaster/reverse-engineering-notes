@@ -284,8 +284,8 @@ void Game::mdEvent(int n) {
 		al.hp[1] = (uint8_t)ActorStats::maxHealth(_world, 1);
 		break;
 	case 0xFE: // the dizziness (the counter of the berries) goes up
-		if (al.globals.size() > 0x16)
-			++al.globals[0x16];
+		if (al.globals.size() > 0x14)
+			++al.globals[0x14];
 		break;
 	default: // (the others are not done: see above)
 		break;

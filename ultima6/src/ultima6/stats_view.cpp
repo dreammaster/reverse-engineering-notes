@@ -323,8 +323,9 @@ void drawPartyListView(Framebuffer &screen, const World &world, int top) {
 	const ObjList &a = world.actors;
 	if (world.game == GameId::MartianDreams) {
 		// sub_3080D (Martian Dreams): the panel (184-311, 2-119) is cleared to colour 0xDC and its two pillars (tiles 0x124, 0x125) are drawn again; a member's picture over tile 0x110 at
-		// (192, 8 + 24 n), the name centred on column 9 of the text window at (184, 2) and the hit points in column 12 of the row below. APPROX(121): the colours of the numbers by the
-		// member's state (`sub_30773`) and the icons of the conditions (x 208 and 224) are not drawn
+		// (192, 8 + 24 n), the name centred on column 9 of the text window at (184, 2) and the hit points in column 12 of the row below. The hit points' colour is
+		// chosen by `sub_30773` (4 poisoned, 15 asleep, 12 under 10 hit points, 9 or 1 by the object's status bits 0x40 / 0x80, else 0) and the three psychic numbers
+		// (ds:16B0, nibbles of globals[0x3E + 2 n]) are shown as the icons 0x120 (x 208) and 0x121 / 0x122 (x 224) when they are not zero
 		for (int y = 2; y <= 119; ++y)
 			for (int x = 184; x <= 311; ++x)
 				screen.pixels()[y * Framebuffer::WIDTH + x] = 0xDC;
@@ -340,17 +341,46 @@ void drawPartyListView(Framebuffer &screen, const World &world, int top) {
 				type = k >= 0 ? world.objects[k].type : 0;
 			}
 			Ui::drawTile(screen, world, world.baseTile.firstTile[type] + (type >= 0x157 && type <= 0x166 ? 8 : 0), 192, 8 + 24 * row);
-			const std::string name = (const char *)a.partyNames[i];
-			Ui::drawText(screen, world.font, 184 + (9 - (int)name.size() / 2) * 8, 8 + row * 3 * h, name, 0);
 			char buf[16];
 			std::snprintf(buf, sizeof buf, "%3d", a.hp[actor]);
-			Ui::drawText(screen, world.font, 184 + 12 * 8, 8 + (row * 3 + 1) * h, buf, 0);
+			const int k = world.actorObject(actor);
+			const int flags = k >= 0 ? world.objects[k].status : 0;
+			int colour = 0;
+			if (a.status[actor] & 8)
+				colour = 4;
+			else if (a.status[actor] & 1)
+				colour = 15;
+			else if (a.hp[actor] < 10)
+				colour = 12;
+			else if (flags & 0x40)
+				colour = 9;
+			else if ((flags & 0x80) && actor != 1)
+				colour = 1;
+			Ui::drawText(screen, world.font, 184 + 12 * 8, 8 + (row * 3 + 1) * h, buf, colour);
+			const size_t g = 0x3E + 2 * (size_t)actor;
+			if (actor <= 15 && g + 1 < a.globals.size()) {
+				const int n0 = a.globals[g] & 15, n1 = a.globals[g] >> 4, n2 = a.globals[g + 1] & 15;
+				if (n0) {
+					Ui::drawTile(screen, world, 0x110, 208, 8 + 24 * row);
+					Ui::drawTile(screen, world, 0x120, 208, 8 + 24 * row);
+				}
+				if (n1 || n2) {
+					Ui::drawTile(screen, world, 0x110, 224, 8 + 24 * row);
+					if (n2)
+						Ui::drawTile(screen, world, 0x122, 224, 8 + 24 * row);
+					if (n1)
+						Ui::drawTile(screen, world, 0x121, 224, 8 + 24 * row);
+				}
+			}
+			// (the name is written last: the tiles of the icons are opaque)
+			const std::string name = (const char *)a.partyNames[i];
+			Ui::drawText(screen, world.font, 184 + (9 - (int)name.size() / 2) * 8, 8 + row * 3 * h, name, 0);
 		}
 		return;
 	}
 	if (world.game == GameId::SavageEmpire) {
 		// the party list of Savage Empire: a member's picture at (184, 8 + 16 n), the name in column 3 of the row beside it and the hit points in column 13 above (found by comparing with the original's
-		// screen). APPROX(121): the colours of the numbers by the member's state are not taken
+		// screen and the routine `sub_1E13A`)
 		Ui::restorePaper(screen, world.paper, 184, 8, 128, 96);
 		for (int i = top; i < a.partySize && i < top + 5; ++i) {
 			const int actor = a.partyRoster[i], row = i - top;
@@ -362,7 +392,17 @@ void drawPartyListView(Framebuffer &screen, const World &world, int top) {
 			Ui::drawTile(screen, world, world.baseTile.firstTile[type] + 8, 184, 8 + 16 * row); // (the picture faces south: frame 8)
 			char buf[16];
 			std::snprintf(buf, sizeof buf, "%3d", a.hp[actor]);
-			Ui::drawText(screen, world.font, 184 + 13 * 8, 8 + 16 * row, buf, 0);
+			// sub_1E13A: 2 when poisoned, 4 under 10 hit points, 9 with the bit 0x80 of the object's status (not for actor 1), else 0
+			const int k = world.actorObject(actor);
+			const int flags = k >= 0 ? world.objects[k].status : 0;
+			int colour = 0;
+			if (a.status[actor] & 8)
+				colour = 2;
+			else if (a.hp[actor] < 10)
+				colour = 4;
+			else if ((flags & 0x80) && actor != 1)
+				colour = 9;
+			Ui::drawText(screen, world.font, 184 + 13 * 8, 8 + 16 * row, buf, colour);
 			Ui::drawText(screen, world.font, 184 + 3 * 8, 16 + 16 * row, std::string((const char *)a.partyNames[i]), 0);
 		}
 		return;
