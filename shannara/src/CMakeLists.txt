@@ -38,6 +38,7 @@ add_library(shannara_engine STATIC
 	shannara/text.cpp
 	shannara/screen.cpp
 	shannara/tables/initial_state.cpp
+	shannara/region.cpp
 	legend/messages.cpp
 )
 target_link_libraries(shannara_engine legend)
@@ -93,6 +94,13 @@ set_tests_properties(screen PROPERTIES ENVIRONMENT "${SHANNARA_TEST_ENV}")
 add_executable(test_game tests/test_game.cpp)
 target_link_libraries(test_game shannara_engine)
 add_test(NAME game COMMAND test_game)
+
+add_executable(test_region tests/test_region.cpp)
+target_link_libraries(test_region shannara_engine)
+add_test(NAME region COMMAND test_region)
+if(EXISTS "${SHANNARA_ROOT}/game_out/region_vectors.txt")
+	set_tests_properties(region PROPERTIES ENVIRONMENT "SHANNARA_REGION_VECTORS=${SHANNARA_ROOT}/game_out/region_vectors.txt")
+endif()
 
 add_executable(matrix_diff tests/matrix_diff.cpp)
 target_link_libraries(matrix_diff shannara_engine)
