@@ -1783,8 +1783,20 @@ void Game::render(Framebuffer &screen) {
 			_cursorGlyph = (_cursorGlyph * 5 + 3) % 7 < 3 ? 5 : 8;
 		scroll.drawCursor(screen, _world.font, _world.game == GameId::MartianDreams ? 0 : _cursorGlyph, (unsigned)_cursorTick / 6 * 2654435761u); // Martian Dreams: a sparkle (glyph 0)
 	}
-	if (_cursor)
+	if (_cursor && _world.game != GameId::Ultima6) {
+		// the pointer the originals show on the square that Look, Get and the other commands ask for (a white cross with arrows from SECURSOR.PTR / MDCURSOR.PTR, whose format is not decoded here):
+		// its pixels were read from the frames of both running originals (APPROX 124); '#' black, 'g' grey (7), 'w' white (15)
+		static const char *const CROSS[16] = {".....#####......", ".....wwwww#.....", ".....#gwggg#....", "......#wg##.....", "......#wg#...#..", ".w#...#wg#..#w#.", "#wg###.#g#.##wg#", "#wwwww#.#wwwwwg#",
+		                                      "#wggggg#.#gggwg#", "#wg####w#.###wg#", ".#g#..#wg#....g#", "..#...#wg#....#.", ".....##wg#......", "....#wwwww#.....", ".....#ggggg#....", "......#####....."};
+		for (int py = 0; py < 16; ++py)
+			for (int px = 0; px < 16; ++px) {
+				const char c = CROSS[py][px];
+				if (c != '.')
+					screen.pixels()[(_cy * 16 + py) * Framebuffer::WIDTH + _cx * 16 + px] = (uint8_t)(c == 'w' ? 15 : c == 'g' ? 7 : 0);
+			}
+	} else if (_cursor) {
 		Ui::drawTile(screen, _world, 0x16C, _cx * 16, _cy * 16);
+	}
 }
 
 } // namespace Ultima6
