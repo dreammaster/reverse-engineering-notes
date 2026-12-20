@@ -7,6 +7,7 @@
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <fstream>
 #include <iomanip>
 #include <sstream>
@@ -33,6 +34,8 @@ int main(int argc, char **argv) {
 	}
 	Host h(argv[1], argv[2], argv[3], argv[4]);
 	h.loadNames("reversing/analysis/retail_function_map.tsv");
+	if (getenv("HOST_CALLNAME")) // HOST_CALLNAME=function_name[,count]
+		h.traceAddress(h.addrOf(std::string(getenv("HOST_CALLNAME")).substr(0, std::string(getenv("HOST_CALLNAME")).find(','))), strchr(getenv("HOST_CALLNAME"), ',') ? atoi(strchr(getenv("HOST_CALLNAME"), ',') + 1) : 6);
 	size_t pc = 0;
 	uint64_t waitUntil = 0;
 	int mx = 0, my = 0, pending = 0;
@@ -98,6 +101,21 @@ int main(int argc, char **argv) {
 				for (long i = 0; i < b; i++)
 					fprintf(stderr, " %02X", h.machine().r8((uint32_t)(a + i)));
 				fprintf(stderr, "\n");
+			} else if (op == "regions") {       // the interface's windows and regions (library tables at 0xD45E0.. / 0xD4AE4 / 0xD4B0C, image delta 0x400000)
+				const uint32_t D = 0x400000;
+				Machine &m = h.machine();
+				uint32_t nwin = m.r32(0xCA1FC + D);
+				for (uint32_t w = 0; w < nwin && w < 32; w++) {
+					uint32_t nreg = m.r32(0xD4AE4 + D + 4 * w), arr = m.r32(0xD4B0C + D + 4 * w);
+					fprintf(stderr, "W %u x %d..%d y %d..%d regions %u\n", w, (int)m.r32(0xD4658 + D + 4 * w), (int)m.r32(0xD4680 + D + 4 * w), (int)m.r32(0xD45E0 + D + 4 * w), (int)m.r32(0xD4630 + D + 4 * w), nreg);
+					for (uint32_t r = 0; r < nreg && r < 200; r++) {
+						uint32_t rec = arr + 32 * r;
+						fprintf(stderr, "  R %u type %u flags %02X rect %d,%d - %d,%d poly %u:", r, m.r8(rec), m.r8(rec + 1), (int)m.r32(rec + 2), (int)m.r32(rec + 6), (int)m.r32(rec + 10), (int)m.r32(rec + 14), m.r32(rec + 0x18));
+						for (int k = 0; k < 7; k++)
+							fprintf(stderr, " %02X", m.r8(rec + 0x12 + k));
+						fprintf(stderr, "\n");
+					}
+				}
 			} else if (op == "quit") {
 				exit(0);
 			}

@@ -13,6 +13,8 @@
 #define SHANNARA_GAME_H
 
 #include <csetjmp>
+#include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <map>
 #include <stdint.h>
@@ -21,6 +23,7 @@
 
 #include "shannara/exeimage.h"
 #include "shannara/text.h"
+#include "shannara/picregions.h"
 #include "shannara/world.h"
 #include "legend/messages.h"
 
@@ -186,8 +189,42 @@ public:
 	uint32_t object_get_next_sibling_(uint32_t eax, uint32_t ) { return (uint32_t)_world.nextSibling((int16_t)eax); }
 	uint32_t sprintf_(uint32_t s);
 	uint32_t delay_(uint32_t eax, uint32_t s) { (void)eax; (void)s; return 0; }
+	// the picture regions (window 1 of the original's region library)
+	uint32_t init_pic_regions_(uint32_t eax, uint32_t ) { return eax; }
+	uint32_t remove_pic_regions_(uint32_t ) { _picRegions.reset(); return 0; }
+	uint32_t sub_7D8A4(uint32_t eax, uint32_t ecx, uint32_t ) {      // load the regions of picture eax (file number << 8 | scene)
+		(void)ecx;
+		if (getenv("SHANNARA_TRACE_PIC")) fprintf(stderr, "load regions of picture %X\n", eax);
+		const Legend::RgnFile *f = rgnProvider ? rgnProvider((int)(eax >> 8)) : nullptr;
+		if (f && (eax & 0xFF) < f->size())
+			_picRegions.load(f->scene(eax & 0xFF));
+		return eax;
+	}
+	uint32_t enable_pic_object_(uint32_t eax, uint32_t ) { _picRegions.enableObject((int16_t)eax); return 0; }
+	uint32_t disable_pic_object_(uint32_t eax, uint32_t ) { if (getenv("SHANNARA_TRACE_PIC")) fprintf(stderr, "disable object %d\n", (int16_t)eax); _picRegions.disableObject((int16_t)eax); return 0; }
+	uint32_t enable_pic_region_(uint32_t eax, uint32_t ) { _picRegions.enableRegion((int)eax); return eax; }
+	uint32_t disable_pic_region_(uint32_t eax, uint32_t ) { if (getenv("SHANNARA_TRACE_PIC")) fprintf(stderr, "disable region %d\n", (int)eax); _picRegions.disableRegion((int)eax); return eax; }
+	// a picture object (magic 0xA712 at +0, "active" byte at +4): drawing is the front end's, the game logic only asks whether one is loaded
+	uint32_t load_pic(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ) { (void)edx; (void)ebx; wr32(eax, 0xA712); wr8(eax + 4, 1); return 1; }
+	uint32_t clear_pic(uint32_t eax, uint32_t ) { wr8(eax + 4, 0); return eax; }
+	uint32_t load_pic_in(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ) { (void)edx; (void)ebx; return eax; }
+	/** Whether refresh_room? (the room entry) runs: the comparison tests leave it off because the unicorn oracle stubs it. */
+	bool liveRoomRefresh = false;
+	PictureRegions &picRegions() { return _picRegions; }
+	/** The region files by number (SHAN0nn.RGN), set by the front end. */
+	const Legend::RgnFile *(*rgnProvider)(int) = nullptr;
 #define HAVE_sprintf_
 #define HAVE_delay_
+#define HAVE_init_pic_regions_
+#define HAVE_load_pic
+#define HAVE_clear_pic
+#define HAVE_load_pic_in
+#define HAVE_remove_pic_regions_
+#define HAVE_sub_7D8A4
+#define HAVE_enable_pic_object_
+#define HAVE_disable_pic_object_
+#define HAVE_enable_pic_region_
+#define HAVE_disable_pic_region_
 #define HAVE_print_obj
 #define HAVE_wprintf
 #define HAVE_wputchar
@@ -230,6 +267,7 @@ private:
 	std::map<uint32_t, byte> _scratch;
 	std::vector<std::string> _strings;
 	std::map<std::string, int> _stubCalls;
+	PictureRegions _picRegions;
 	std::map<int, int> _handlerHits;
 	/** The acting character and the leader (words 0xADE98 / 0xADEB0) are set by the original's start-up code, outside the saved regions: Jak. */
 	void initScratch() { _scratch[0xADE98] = 3; _scratch[0xADEB0] = 3; }

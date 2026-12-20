@@ -17,6 +17,7 @@ bool RgnFile::load(const Common::Bytes &data) {
 		sc.baseId = s.readUint16LE();
 		uint16 count = s.readUint16LE();
 		if (off) {
+			sc.present = true;
 			limit = std::min<size_t>(limit, off);
 			s.seek(off);
 			for (unsigned r = 0; r < count; r++) {

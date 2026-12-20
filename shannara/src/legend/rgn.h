@@ -21,8 +21,9 @@ public:
 	};
 	struct Scene {
 		uint16 baseId;
+		bool present;                    // the directory entry points at region data (offset != 0)
 		std::vector<Region> regions;
-		Scene() : baseId(0) {}
+		Scene() : baseId(0), present(false) {}
 	};
 
 	bool load(const Common::Bytes &data);

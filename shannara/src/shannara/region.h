@@ -12,7 +12,8 @@ struct RegionPoint { int x, y; };
 
 class Region {
 public:
-	Region() : type(0), flags(0), x1(0), y1(0), x2(0), y2(0) {}
+	Region() : id(0), type(0), flags(0), x1(0), y1(0), x2(0), y2(0) {}
+	int id;             // the object the region stands for (word at +0x12 of the original's record)
 	int type;           // the region kind (1 button, 3 polygon, 4 picture region ...)
 	int flags;          // bit 0x80: disabled (get_region_ skips it)
 	int x1, y1, x2, y2; // inclusive bounding rectangle

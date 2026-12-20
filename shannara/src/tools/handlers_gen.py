@@ -24,6 +24,7 @@ JCC = {"jz": "eq", "je": "eq", "jnz": "ne", "jne": "ne", "jb": "b", "jc": "b", "
        "jl": "l", "jnge": "l", "jge": "ge", "jnl": "ge", "jle": "le", "jng": "le", "jg": "g", "jnle": "g", "js": "s", "jns": "ns"}
 SETCC = {k.replace("j", "set", 1): v for k, v in JCC.items()}
 # Functions that are not translated: the engine's presentation / input / saving boundary and the services Game implements itself.
+ORACLE_STUBBED = {"refresh_room?"}
 HAND_ONLY = set("""load_game? save_game? serialize_state? save_io_block? start_encounter? combat_loop? combat_hook_notify? delay? delay_animate? wait_ticks? show_dialog? make_voice?
 make_sound refresh_room? send_event? send_event_code? dispatch_event? play_music_entry? set_room_music? journal_render_page? setup_pic_regions? disable_pic_regions? load_pic_sequence?
 play_cutscene? sub_73D1C sub_101A0 sub_22D50 sub_10FA0 wprintf wputchar sprintf_ print_obj bitset_test bitset_set bitset_clear object_has_attr object_set_attr object_clear_attr
@@ -248,6 +249,8 @@ class Func:
                     targets.add(r["ops"][0]["addr"])
                 targets.update(r.get("jt", []))
         eas = {r["ea"] for r in ins}
+        if any(t not in eas for t in targets):
+            raise Unsupported("jump to code outside the function")
         self.flow = {}          # target -> flag states (after materialising) that arrive by a jump
         backward = set()
         for r in ins:
@@ -521,6 +524,8 @@ def generate(funcs, params, retn, names):
         decl = ["  uint32_t %s;" % ", ".join("%s = 0" % r for r in R32 if r not in regs and r != "esp" and r != "ebp") if True else ""]
         decl = ["  uint32_t %s;" % ", ".join(("%s = 0" % r) for r in ("eax", "ecx", "edx", "ebx", "esi", "edi", "ebp") if r not in regs)]
         decl.append("  uint32_t fa = 0, fb = 0;")
+        if n in ORACLE_STUBBED:
+            decl.append("  if (!g.liveRoomRefresh) return 0;      // the unicorn oracle stubs this routine, so the tests that compare with it do too")
         decl.append("  uint32_t sp = g.sp; g.sp = sp - %d; (void)sp; (void)argp;" % (-f.mind + 16))
         body = "\n".join(f.lines)
         out.append("// %s @ 0x%X\n%s {\n%s\n%s\n}\n" % (n, v["ea"], sig_def, "\n".join(decl), body))
