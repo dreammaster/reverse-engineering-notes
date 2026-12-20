@@ -29,8 +29,10 @@ enable_testing()
 
 add_library(shannara_engine STATIC
 	shannara/datafiles.cpp
+	shannara/exeimage.cpp
 	shannara/game.cpp
 	shannara/gamestate.cpp
+	shannara/verbs.cpp
 	shannara/world.cpp
 	shannara/text.cpp
 	shannara/screen.cpp
@@ -90,3 +92,8 @@ set_tests_properties(screen PROPERTIES ENVIRONMENT "${SHANNARA_TEST_ENV}")
 add_executable(test_game tests/test_game.cpp)
 target_link_libraries(test_game shannara_engine)
 add_test(NAME game COMMAND test_game)
+
+add_executable(matrix_diff tests/matrix_diff.cpp)
+target_link_libraries(matrix_diff shannara_engine)
+add_test(NAME matrix COMMAND matrix_diff)
+set_tests_properties(matrix PROPERTIES ENVIRONMENT "${SHANNARA_TEST_ENV}")

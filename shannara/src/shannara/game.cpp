@@ -1,6 +1,38 @@
 #include "shannara/game.h"
 
+#include <cstdio>
+#include <cstring>
+
 namespace Shannara {
+
+std::string Game::num(int v) {
+	char buf[16];
+	snprintf(buf, sizeof buf, "%d", v);
+	return buf;
+}
+
+void Game::print(const std::string &format, const std::string &a, const std::string &b, const std::string &c, const std::string &d) {
+	const std::string *args[4] = {&a, &b, &c, &d};
+	std::string out;
+	int n = 0;
+	for (size_t i = 0; i < format.size(); i++) {
+		if (format[i] != '%' || i + 1 >= format.size()) {
+			out += format[i];
+			continue;
+		}
+		size_t j = i + 1;
+		while (j < format.size() && strchr("-+ #0123456789.l", format[j]))
+			j++;
+		if (j >= format.size())
+			break;
+		if (format[j] == '%')
+			out += '%';
+		else if (n < 4)
+			out += *args[n++];
+		i = j;
+	}
+	_output.push_back(out);
+}
 
 int Game::callObjectHandler(int obj, int mode) {
 	if (obj <= 0 || obj > _world.objectCount())

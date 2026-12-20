@@ -4,6 +4,7 @@
 #include <string>
 
 #include "shannara/game.h"
+#include "shannara/exeimage.h"
 
 static int g_failures = 0, g_checks = 0;
 #define CHECK(cond, ...)                                  \
@@ -40,7 +41,12 @@ static int reenter(Shannara::Game &g, int mode) {
 
 int main() {
 	Shannara::GameState gs;
-	Shannara::Game game(gs);
+	Shannara::World tw(gs);
+	Shannara::ObjectDat names;
+	Shannara::Text text(names, tw);
+	Legend::MessageFile messages;
+	Shannara::ExeImage exe;
+	Shannara::Game game(gs, text, messages, exe);
 	Shannara::World &w = game.world();
 	const int room = game.currentRoom();
 	CHECK(room > 0 && w.type(room) == Shannara::kRoom, "the start room %d", room);

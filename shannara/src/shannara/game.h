@@ -13,10 +13,14 @@
 #define SHANNARA_GAME_H
 
 #include <map>
+#include <stdint.h>
 #include <string>
 #include <vector>
 
+#include "shannara/exeimage.h"
+#include "shannara/text.h"
 #include "shannara/world.h"
+#include "legend/messages.h"
 
 namespace Shannara {
 
@@ -29,7 +33,9 @@ typedef int (*VerbHandler)(Game &game);
 
 class Game {
 public:
-	explicit Game(GameState &state) : _gs(state), _world(state), _depth(0), _repeat(0), _verb(0), _dobj(0), _iobj(0), _lastVerb(0), _lastDobj(0), _lastIobj(0), _commonCheck(0) {}
+	/** `text` builds the sentences (print_obj), `messages` is SHANSTR.DAT, `exe` the user's SHANNARA.EXE (the engine's own strings). */
+	Game(GameState &state, Text &text, const Legend::MessageFile &messages, const ExeImage &exe)
+	    : _gs(state), _text(text), _messages(messages), _exe(exe), _subject(3), _world(state), _depth(0), _repeat(0), _verb(0), _dobj(0), _iobj(0), _lastVerb(0), _lastDobj(0), _lastIobj(0), _commonCheck(0) {}
 
 	World &world() { return _world; }
 	GameState &state() const { return _gs; }
@@ -48,6 +54,24 @@ public:
 	int dobj() const { return _dobj; }
 	int iobj() const { return _iobj; }
 
+	// ---- text: what handlers print -------------------------------------------------------------------------------------------------------------
+	/** print_obj with its flags (form in the low bits, see Text::Flags) for object `obj`; "(null)" where the original returns NULL and printf shows (null). */
+	std::string po(uint32 flags, int obj, const char *verb = NULL) {
+		std::string s;
+		return _text.printObj(flags, obj, verb, s) ? s : std::string("(null)");
+	}
+	/** SHANSTR message (block, index), and a string constant of the exe by address (tables/engine_names.h). */
+	std::string msg(int block, int index) const { return _messages.string((size_t)block, (size_t)index); }
+	std::string exe(unsigned address) const { return _exe.cstring(address); }
+	/** wprintf: `format` with its %s / %d replaced by the arguments in order, then printed. */
+	void print(const std::string &format, const std::string &a = std::string(), const std::string &b = std::string(), const std::string &c = std::string(), const std::string &d = std::string());
+	/** A decimal number as printf would show it. */
+	static std::string num(int v);
+	/** The character the command is about (word 0xCD92C of the original: the speaker whose verbs conjugate: print_obj's subject); the UI sets it before each command. */
+	int subject() const { return _subject; }
+	void setSubject(int obj) { _subject = obj; }
+	Text &text() { return _text; }
+
 	/** The player-visible text a command produced (wprintf calls), in order; the oracle comparison reads this. */
 	void say(const std::string &text) { _output.push_back(text); }
 	const std::vector<std::string> &output() const { return _output; }
@@ -63,6 +87,10 @@ public:
 private:
 	int word(uint32 addr) const { const byte *p = _gs.at(addr); return p ? p[0] | (p[1] << 8) : 0; }
 	GameState &_gs;
+	Text &_text;
+	const Legend::MessageFile &_messages;
+	const ExeImage &_exe;
+	int _subject;
 	World _world;
 	int _depth, _repeat, _verb, _dobj, _iobj, _lastVerb, _lastDobj, _lastIobj;
 	std::map<int, ObjectHandler> _objectHandlers;
