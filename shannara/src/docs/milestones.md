@@ -121,8 +121,7 @@ rejected for "flags unknown" (the translator now carries the compare across jump
 `dispatch_by_address`; and code after an epilogue `retn` lost the frame depth (sub_1B5F0, the tree walker behind the room-light test, read garbage), so blocks reached only by later jumps now use the body depth.
 
 All rooms (2026-12-20): `oracle_matrix_room.py --all DIR` scans every room (137 rooms, 31,673 rows: Jak, the room and up to 12 objects of the room) and `matrix_diff` skips rows where the oracle itself gave up ("ERR": a loop that waits for
-input). Everything is identical except Talk to on Jak / nothing in rooms 441 and 538, where the original's handler tests a register it never set (edx, whatever the caller left; a path the game cannot reach with a
-character as the target). The translated code reads 0 there and falls through to the verb's default text.
+input). Everything is identical (the last difference, Talk to in rooms 441 and 538, was a handler testing edx, which the original's caller leaves holding the mode: the adapters now pass the mode in edx as well).
 
 Walkthroughs (2026-12-20): `oracle_walk.py OUT SEED STEPS` plays a random command sequence through the original (state carried over; direction commands, teleports to other rooms because the start
 region has no way out) and `matrix_diff` with `SHANNARA_MATRIX_SEQ=1` replays it, comparing result, text and the state changes of every step: 5 walks (1,000+ commands, real room changes) identical.

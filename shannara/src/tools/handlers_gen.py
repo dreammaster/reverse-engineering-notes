@@ -555,7 +555,7 @@ def main():
         m = re.match(r"objh_(\d+)$", n)
         if m and n not in bad:
             ps = params.get(n, [])
-            args = ", ".join("(uint32_t)mode" if r == "eax" else "0" for r in ps)
+            args = ", ".join("(uint32_t)mode" if r in ("eax", "edx") else "0" for r in ps)
             adapters.append("static int adapt_%s(Game &g, int mode) { (void)mode; return (int)%s(g%s); }" % (m.group(1), n, ", " + args if args else ""))
             regs.append("  g.setObjectHandler(%d, adapt_%s);" % (int(m.group(1)), m.group(1)))
     gen_names = [n for n in names if n not in bad and n in funcs]
