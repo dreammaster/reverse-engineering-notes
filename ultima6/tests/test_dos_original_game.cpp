@@ -199,6 +199,12 @@ int main() {
 					if (!(x < 24 && y < 24) && mine.pixels()[y * 320 + x] != theirs.pixels()[y * 320 + x])
 						++different;
 			CHECK(different == 0);
+			// the party list (the pictures, the names, the hit points) in the panel
+			int panel = 0;
+			for (int y = 8; y < 104; ++y)
+				for (int x = 184; x < 312; ++x)
+					panel += mine.pixels()[y * 320 + x] != theirs.pixels()[y * 320 + x];
+			CHECK(panel == 0);
 		}
 	}
 
@@ -256,6 +262,12 @@ int main() {
 				for (int x = 32; x <= 143; ++x)
 					sky += mine.pixels()[y * 320 + x] != theirs.pixels()[y * 320 + x];
 			CHECK(sky == 0);
+			// the party list: the pillars, the pictures, the names centred on their column and the hit points (the 8 x 8 font of SYSTEM.LZC)
+			int panel = 0;
+			for (int y = 2; y < 112; ++y)
+				for (int x = 184; x < 312; ++x)
+					panel += mine.pixels()[y * 320 + x] != theirs.pixels()[y * 320 + x];
+			CHECK(panel == 0);
 		}
 	}
 

@@ -1006,6 +1006,25 @@ int Game::mouseKey(int mx, int my, bool right) {
 				return KEY_PANEL + 4;
 		}
 	}
+	if (_world.game != GameId::Ultima6 && !right && mx >= 184 && mx <= 311 && my >= 2 && my <= 119 && !_cursor && !_pending && !_talk && !_inventory && !_textActive && _actorView < 0 && !_dreamShow && !_mapShow) {
+		// Martian Dreams and Savage Empire: a click on a member of the list shows that member's stats; under the stats the four buttons are the previous member, the list, (the inventory)
+		// and the next member. APPROX(43): the places of the clicks are the panels' own, the commands behind the buttons are guessed from their pictures
+		const int size = _world.actors.partySize;
+		if (!_panelStats) {
+			const int rowHeight = _world.game == GameId::MartianDreams ? 24 : 16;
+			const int m = (my - 8) / rowHeight + _partyTop;
+			return my >= 8 && m >= 0 && m < size ? KEY_PANEL + 0x100 + m : 0;
+		}
+		if (my >= 0x66 && my < 0x76) {
+			if (mx >= 0xB8 && mx < 0xC8)
+				return KEY_PANEL + 4;
+			if (mx >= 0xC8 && mx < 0xD8)
+				return KEY_PANEL;
+			if (mx >= 0xE8 && mx < 0xF8)
+				return KEY_PANEL + 3;
+		}
+		return 0;
+	}
 	if (mx >= 8 && mx <= 167 && my >= 8 && my <= 167) {
 		int cx = mx / 16, cy = my / 16;
 		if (_cursor) {
@@ -1592,6 +1611,8 @@ void Game::render(Framebuffer &screen) {
 		drawTalkView(screen, _world, _talk->portraitActor());
 	else if (_inventory)
 		drawInventoryView(screen, _world, _stealing >= 0 ? 100 + _stealing : _member, _selected, _items, _packScroll, _stealing >= 0 ? -1 : _holder);
+	else if (_world.game != GameId::Ultima6 && !_panelStats)
+		drawPartyListView(screen, _world, _partyTop);
 	else if (_world.game == GameId::Ultima6 && !_panelStats) {
 		for (int y = 6; y <= 103; ++y) // draw_party_list_view: the panel is cleared (colour 0x31) first
 			for (int x = 168; x <= 311; ++x)

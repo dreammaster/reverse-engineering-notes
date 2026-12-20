@@ -321,6 +321,52 @@ void drawTalkView(Framebuffer &screen, const World &world, int actor) {
 
 void drawPartyListView(Framebuffer &screen, const World &world, int top) {
 	const ObjList &a = world.actors;
+	if (world.game == GameId::MartianDreams) {
+		// sub_3080D (Martian Dreams): the panel (184-311, 2-119) is cleared to colour 0xDC and its two pillars (tiles 0x124, 0x125) are drawn again; a member's picture over tile 0x110 at
+		// (192, 8 + 24 n), the name centred on column 9 of the text window at (184, 2) and the hit points in column 12 of the row below. APPROX(121): the colours of the numbers by the
+		// member's state (`sub_30773`) and the icons of the conditions (x 208 and 224) are not drawn
+		for (int y = 2; y <= 119; ++y)
+			for (int x = 184; x <= 311; ++x)
+				screen.pixels()[y * Framebuffer::WIDTH + x] = 0xDC;
+		Ui::drawTile(screen, world, 0x124, 0xB8, 0);
+		Ui::drawTile(screen, world, 0x125, 0x128, 0);
+		const int h = world.font.height();
+		for (int i = top; i < a.partySize && i < top + 5; ++i) {
+			const int actor = a.partyRoster[i], row = i - top;
+			Ui::drawTile(screen, world, 0x110, 192, 8 + 24 * row);
+			int type = a.baseObjFrame[actor] & 0x3FF; // sub_2B153: the picture faces south (frame 8) for the people 0x157-0x166
+			if (!type) {
+				const int k = world.actorObject(actor);
+				type = k >= 0 ? world.objects[k].type : 0;
+			}
+			Ui::drawTile(screen, world, world.baseTile.firstTile[type] + (type >= 0x157 && type <= 0x166 ? 8 : 0), 192, 8 + 24 * row);
+			const std::string name = (const char *)a.partyNames[i];
+			Ui::drawText(screen, world.font, 184 + (9 - (int)name.size() / 2) * 8, 8 + row * 3 * h, name, 0);
+			char buf[16];
+			std::snprintf(buf, sizeof buf, "%3d", a.hp[actor]);
+			Ui::drawText(screen, world.font, 184 + 12 * 8, 8 + (row * 3 + 1) * h, buf, 0);
+		}
+		return;
+	}
+	if (world.game == GameId::SavageEmpire) {
+		// the party list of Savage Empire: a member's picture at (184, 8 + 16 n), the name in column 3 of the row beside it and the hit points in column 13 above (found by comparing with the original's
+		// screen). APPROX(121): the colours of the numbers by the member's state are not taken
+		Ui::restorePaper(screen, world.paper, 184, 8, 128, 96);
+		for (int i = top; i < a.partySize && i < top + 5; ++i) {
+			const int actor = a.partyRoster[i], row = i - top;
+			int type = a.baseObjFrame[actor] & 0x3FF;
+			if (!type) {
+				const int k = world.actorObject(actor);
+				type = k >= 0 ? world.objects[k].type : 0;
+			}
+			Ui::drawTile(screen, world, world.baseTile.firstTile[type] + 8, 184, 8 + 16 * row); // (the picture faces south: frame 8)
+			char buf[16];
+			std::snprintf(buf, sizeof buf, "%3d", a.hp[actor]);
+			Ui::drawText(screen, world.font, 184 + 13 * 8, 8 + 16 * row, buf, 0);
+			Ui::drawText(screen, world.font, 184 + 3 * 8, 16 + 16 * row, std::string((const char *)a.partyNames[i]), 0);
+		}
+		return;
+	}
 	if (top > 0)
 		Ui::drawText(screen, world.font, 21 * 8, 3 * 8, std::string(1, (char)0x18), 0x48);
 	if (top < 16 && a.partySize > top + 5)

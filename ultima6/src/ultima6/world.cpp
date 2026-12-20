@@ -89,6 +89,12 @@ bool World::load(const std::string &dir, const NewCharacter *newGame, const std:
 			Bytes fontData;
 			if (readFile(joinPath(dir, game == GameId::MartianDreams ? "FONTS.LZC" : "SAVAGE.FNT"), raw) && fontLib.load(raw, true) && fontLib.get(0, fontData))
 				font.loadWou(fontData);
+			// the text of the play screen is the 8 x 8 font of item 3 of SYSTEM.LZC (128 glyphs), as the original's text windows draw it (compared with its screens); the WOU font is the front ends'
+			if (readFile(joinPath(dir, "SYSTEM.LZC"), raw) && fontLib.load(raw, true) && fontLib.get(3, fontData) && fontData.size() == 1024) {
+				std::memset(font.glyph, 0, sizeof font.glyph);
+				std::memcpy(font.glyph, &fontData[0], 1024);
+				font.wou = false;
+			}
 		}
 		paper.width = 320;
 		paper.height = 200;
