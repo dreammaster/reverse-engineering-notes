@@ -265,7 +265,11 @@ def gen(name, v, retn):
         elif mn == "retn":
             out.append("  return %s;" % regs.get("eax", "eax"))
         elif mn in ("inc", "dec"):
+            if ops[0]["t"] == 1 and regs.get(ot[0], ot[0]) != ot[0]:
+                out.append("  %s = %s;" % (ot[0], regs[ot[0]]))
             out.append("  %s%s;" % (ot[0], "++" if mn == "inc" else "--"))
+            if ops[0]["t"] == 1:
+                regs[ot[0]] = ot[0]
         elif mn in ("add", "sub", "and", "or"):
             regs[ot[0]] = "(%s %s %s)" % (regs.get(ot[0], ot[0]), {"add": "+", "sub": "-", "and": "&", "or": "|"}[mn], val(1)) if ops[0]["t"] == 1 else None
             if ops[0]["t"] != 1:

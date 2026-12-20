@@ -29,7 +29,15 @@ struct Side {
 	}
 };
 
+static std::string stateDiff;
 static bool sameState(const GameState &a, const GameState &b) {
+	stateDiff.clear();
+	for (size_t r = 0; r < a.regions.size(); r++)
+		for (size_t i = 0; i < a.regions[r].size() && stateDiff.size() < 200; i++)
+			if (a.regions[r][i] != b.regions[r][i]) { char t[64]; snprintf(t, sizeof t, " region %d+%d: %02X/%02X", (int)r, (int)i, a.regions[r][i], b.regions[r][i]); stateDiff += t; }
+	for (size_t i = 0; i < a.objects.size(); i++)
+		for (size_t j = 0; j < a.objects[i].raw.size() && stateDiff.size() < 200; j++)
+			if (a.objects[i].raw[j] != b.objects[i].raw[j]) { char t[64]; snprintf(t, sizeof t, " obj%d+%d: %02X/%02X", (int)i + 1, (int)j, a.objects[i].raw[j], b.objects[i].raw[j]); stateDiff += t; }
 	if (memcmp(a.header, b.header, sizeof a.header))
 		return false;
 	for (size_t i = 0; i < a.objects.size(); i++)
@@ -96,7 +104,7 @@ int main() {
 					if (res[0] != res[1] || text[0] != text[1] || !sameState(a.gs, b.gs)) {
 						bad++;
 						if (shown++ < showMax)
-							printf("DIFF room %d verb %d dobj %d iobj %d: result %d/%d\n  gen  [%s]\n  read [%s]\n", room, verb, dobj, iobjs[k], res[0], res[1], text[0].c_str(), text[1].c_str());
+							printf("DIFF room %d verb %d dobj %d iobj %d: result %d/%d state:%s\n  gen  [%s]\n  read [%s]\n", room, verb, dobj, iobjs[k], res[0], res[1], stateDiff.c_str(), text[0].c_str(), text[1].c_str());
 					}
 				}
 			}

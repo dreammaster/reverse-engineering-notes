@@ -148,7 +148,7 @@ public:
 	/** The machine stack of the translated code (grows down from 0x7F000000; sp is its top). */
 	uint32_t sp;
 	/** Forgets what was written outside the saved state (the original's scratch variables); the tests start every command from the same snapshot. */
-	void resetScratch() { _scratch.clear(); _strings.clear(); sp = 0x7F000000u; }
+	void resetScratch() { _scratch.clear(); _strings.clear(); sp = 0x7F000000u; memset(_cmd, 0, sizeof _cmd); memset(&_stackMem[0], 0, _stackMem.size()); _depth = 0; _repeat = 0; _verb = _dobj = _iobj = 0; }
 	/** An unwritten engine service: counted and returns 0. A command that keeps calling them (a loop waiting for input that never comes) is abandoned. */
 	uint32_t stub(const char *name);
 
