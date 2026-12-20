@@ -282,36 +282,35 @@ int objh_009(Game &g, int mode) {
   int ecx = 0;
   std::string r1, r2, r11, r12, r13, r14, r15;
   int v3, v4, v5, v6, v7, v8, v9, v10;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_18248;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_17F43;
-  if (mode == 6) goto L_18109;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_17F43;
+  case 0x6: goto L_18109;
+  default: return 0;
+  }
 L_17F43:
-  if ((unsigned)(g.verb()) < (unsigned)(0x16)) goto L_17F81;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_18002;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1E)) goto L_17F77;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1E)) goto L_18059;
-  if ((unsigned)(g.verb()) < (unsigned)(0x2A)) goto L_18248;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x2A)) goto L_180B1;
-  if (g.verb() == 0x31) goto L_17F9B;
-  return 0;
-L_17F77:
-  if (g.verb() == 0x18) goto L_17F9B;
-  return 0;
-L_17F81:
-  if ((unsigned)(g.verb()) < (unsigned)(0xA)) goto L_17F92;
-  if ((unsigned)(g.verb()) <= (unsigned)(0xA)) goto L_17F9B;
-  if (g.verb() == 0x15) goto L_17F9B;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: goto L_17F92;
+  case 0xA: case 0x15: case 0x18: case 0x31: goto L_17F9B;
+  case 0x16: goto L_18002;
+  case 0x1E: goto L_18059;
+  case 0x2A: goto L_180B1;
+  default: return 0;
+  }
 L_17F92:
-  if (g.verb() != 2) goto L_18248;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
 L_17F9B:
   if (g.currentRoom() != 0x1EA) goto L_17FC5;
   r1 = g.po(0x11, g.subject());
   g.print(g.exe(Str::aSWouldHaveToCr).c_str(), r1);
   goto L_17FFA;
 L_17FC5:
-  if (g.dobj() != 0x47) goto L_17FE1;
+  switch (g.dobj()) {
+  case 0x47: break;
+  default: goto L_17FE1;
+  }
   g.print(g.exe(Str::aAllanonIndicat).c_str());
   goto L_17FFA;
 L_17FE1:
@@ -331,27 +330,30 @@ L_1803E:
 L_18059:
   if (g.currentRoom() != 0x1EA) goto L_18248;
   if (g.subject() != 5) goto L_18248;
-  if (g.dobj() != 0x39) goto L_18248;
+  switch (g.dobj()) {
+  case 0x39: break;
+  default: return 0;
+  }
   v7 = call_show_dialog_(g, 0x91E, 0x500);
   v8 = g.setFlag(0x84, true);
   return 1;
 L_180B1:
   if (g.currentRoom() != 0x1EA) goto L_18248;
   if (g.subject() != 7) goto L_18248;
-  if (g.dobj() != 0x1D) goto L_18248;
+  switch (g.dobj()) {
+  case 0x1D: break;
+  default: return 0;
+  }
   v9 = call_show_dialog_(g, 0x91F, 0x600);
   v10 = g.setFlag(0x84, true);
   return 1;
 L_18109:
-  if ((unsigned)(g.verb()) < (unsigned)(6)) goto L_18132;
-  if ((unsigned)(g.verb()) <= (unsigned)(6)) goto L_1813C;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_18248;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_181D9;
-  if (g.verb() == 0x25) goto L_181D9;
-  return 0;
-L_18132:
-  if (g.verb() == 3) goto L_18151;
-  return 0;
+  switch (g.verb()) {
+  case 0x3: goto L_18151;
+  case 0x6: goto L_1813C;
+  case 0x1F: case 0x25: goto L_181D9;
+  default: return 0;
+  }
 L_1813C:
   g.print(g.exe(Str::aTheDruidSeemsT).c_str());
   return 1;
@@ -391,18 +393,17 @@ int objh_004(Game &g, int mode) {
 }
 
 int objh_083(Game &g, int mode) {
-  if (mode != 6) goto L_2D7FF;
-  if ((unsigned)(g.verb()) < (unsigned)(9)) goto L_2D7A4;
-  if ((unsigned)(g.verb()) <= (unsigned)(9)) goto L_2D7C6;
-  if ((unsigned)(g.verb()) < (unsigned)(0x24)) goto L_2D7FF;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x24)) goto L_2D7C6;
-  if (g.verb() == 0x2E) goto L_2D7EC;
-  return 0;
-L_2D7A4:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_2D7FF;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_2D7B3;
-  if (g.verb() == 8) goto L_2D7D9;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_2D7B3;
+  case 0x8: goto L_2D7D9;
+  case 0x9: case 0x24: goto L_2D7C6;
+  case 0x2E: goto L_2D7EC;
+  default: return 0;
+  }
 L_2D7B3:
   g.print(g.msg(1, 0x0));
   return 1;
@@ -415,24 +416,27 @@ L_2D7D9:
 L_2D7EC:
   g.print(g.msg(1, 0x3));
   return 1;
-L_2D7FF:
-  return 0;
 }
 
 int objh_084(Game &g, int mode) {
   std::string r4;
   int v1, v2, v3, v5, v6, v7;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_2D950;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_2D81D;
-  if (mode == 6) goto L_2D8CD;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_2D81D;
+  case 0x6: goto L_2D8CD;
+  default: return 0;
+  }
 L_2D81D:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_2D950;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_2D83A;
-  if (g.verb() == 0x1E) goto L_2D8B0;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: goto L_2D83A;
+  case 0x1E: goto L_2D8B0;
+  default: return 0;
+  }
 L_2D83A:
-  if (g.dobj() != 0x23) goto L_2D877;
+  switch (g.dobj()) {
+  case 0x23: break;
+  default: goto L_2D877;
+  }
   v1 = call_object_parent_is(g, 0x4D, g.dobj());
   if (v1 != 0) goto L_2D866;
   g.print(g.msg(1, 0x4));
@@ -442,7 +446,10 @@ L_2D866:
 L_2D870:
   return 1;
 L_2D877:
-  if (g.dobj() != 0x4D) goto L_2D888;
+  switch (g.dobj()) {
+  case 0x4D: break;
+  default: goto L_2D888;
+  }
   v3 = call_sub_2E4C0(g, g.dobj());
   return 1;
 L_2D888:
@@ -450,17 +457,19 @@ L_2D888:
   g.print(g.msg(1, 0x5), r4);
   return 1;
 L_2D8B0:
-  if (g.dobj() != 0x4D) goto L_2D950;
+  switch (g.dobj()) {
+  case 0x4D: break;
+  default: return 0;
+  }
   v5 = call_sub_2E4C0(g, g.dobj());
   return 1;
 L_2D8CD:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_2D8E2;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_2D8EB;
-  if (g.verb() == 0x41) goto L_2D913;
-  return 0;
-L_2D8E2:
-  if (g.verb() == 1) goto L_2D8FF;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_2D8FF;
+  case 0x3: goto L_2D8EB;
+  case 0x41: goto L_2D913;
+  default: return 0;
+  }
 L_2D8EB:
   g.print(g.msg(1, 0x6));
   return 1;
@@ -468,7 +477,10 @@ L_2D8FF:
   g.print(g.msg(1, 0x7));
   return 1;
 L_2D913:
-  if (g.iobj() != 0x23) goto L_2D950;
+  switch (g.iobj()) {
+  case 0x23: break;
+  default: return 0;
+  }
   v6 = call_object_parent_is(g, 0x4D, g.iobj());
   if (v6 != 0) goto L_2D93F;
   g.print(g.msg(1, 0x4));
@@ -477,37 +489,38 @@ L_2D93F:
   v7 = call_sub_2E4C0(g, 0x23);
 L_2D949:
   return 1;
-L_2D950:
-  return 0;
 }
 
 int objh_085(Game &g, int mode) {
   int v1;
-  if (mode != 6) goto L_2D995;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_2D995;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_2D971;
-  if (g.verb() == 8) goto L_2D986;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_2D971;
+  case 0x8: goto L_2D986;
+  default: return 0;
+  }
 L_2D971:
   g.print(g.msg(1, 0x8));
   return 1;
 L_2D986:
   v1 = g.command(g.verb(), 0x5D, 0);
   return v1;
-L_2D995:
-  return 0;
 }
 
 int objh_088(Game &g, int mode) {
-  if (mode != 6) goto L_2DA0C;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
   g.world().setAttr(0x5F, mode);
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_2D9C7;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_2D9D0;
-  if (g.verb() == 0x25) goto L_2D9D0;
-  return 0;
-L_2D9C7:
-  if (g.verb() == 3) goto L_2D9E4;
-  return 0;
+  switch (g.verb()) {
+  case 0x3: goto L_2D9E4;
+  case 0x1F: case 0x25: goto L_2D9D0;
+  default: return 0;
+  }
 L_2D9D0:
   g.print(g.msg(1, 0x9));
   return 1;
@@ -519,37 +532,44 @@ L_2D9F8:
   g.print(g.msg(1, 0xB));
 L_2DA05:
   return 1;
-L_2DA0C:
-  return 0;
 }
 
 int objh_089(Game &g, int mode) {
-  if (mode != 6) goto L_2DA4F;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_2DA4F;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_2DA29;
-  if (g.verb() == 8) goto L_2DA3C;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_2DA29;
+  case 0x8: goto L_2DA3C;
+  default: return 0;
+  }
 L_2DA29:
   g.print(g.msg(1, 0xC));
   return 1;
 L_2DA3C:
   g.print(g.msg(1, 0xD));
   return 1;
-L_2DA4F:
-  return 0;
 }
 
 int objh_090(Game &g, int mode) {
   int v1;
-  if (mode != 6) goto L_2DAEF;
-  if ((unsigned)(g.verb()) < (unsigned)(8)) goto L_2DA7E;
-  if ((unsigned)(g.verb()) <= (unsigned)(8)) goto L_2DAA6;
-  if ((unsigned)(g.verb()) < (unsigned)(0x25)) goto L_2DAEF;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x25)) goto L_2DACE;
-  if (g.verb() == 0x47) goto L_2DABA;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: goto L_2DA7E;
+  case 0x8: goto L_2DAA6;
+  case 0x25: goto L_2DACE;
+  case 0x47: goto L_2DABA;
+  default: return 0;
+  }
 L_2DA7E:
-  if (g.verb() != 3) goto L_2DAEF;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(1, 0xE));
   v1 = call_object_list_append_(g, 0x61, 0x47);
   return 1;
@@ -560,52 +580,61 @@ L_2DABA:
   g.print(g.msg(1, 0x10));
   return 1;
 L_2DACE:
-  if (g.iobj() != 0x19) goto L_2DAEF;
+  switch (g.iobj()) {
+  case 0x19: break;
+  default: return 0;
+  }
   g.print(g.msg(1, 0x11));
   return 1;
-L_2DAEF:
-  return 0;
 }
 
 int objh_092(Game &g, int mode) {
-  if (mode != 6) goto L_2DB33;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_2DB33;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_2DB0D;
-  if (g.verb() == 8) goto L_2DB20;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_2DB0D;
+  case 0x8: goto L_2DB20;
+  default: return 0;
+  }
 L_2DB0D:
   g.print(g.msg(1, 0x12));
   return 1;
 L_2DB20:
   g.print(g.msg(1, 0x13));
   return 1;
-L_2DB33:
-  return 0;
 }
 
 int objh_095(Game &g, int mode) {
-  if (mode != 6) goto L_2DB77;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_2DB77;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_2DB51;
-  if (g.verb() == 8) goto L_2DB64;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_2DB51;
+  case 0x8: goto L_2DB64;
+  default: return 0;
+  }
 L_2DB51:
   g.print(g.msg(1, 0x14));
   return 1;
 L_2DB64:
   g.print(g.msg(1, 0x13));
   return 1;
-L_2DB77:
-  return 0;
 }
 
 int objh_096(Game &g, int mode) {
   std::string r1, r2;
-  if (mode != 6) goto L_2DC25;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_2DC25;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_2DB9D;
-  if (g.verb() == 8) goto L_2DBC4;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_2DB9D;
+  case 0x8: goto L_2DBC4;
+  default: return 0;
+  }
 L_2DB9D:
   if (g.currentRoom() != 0x58) goto L_2DBB1;
   g.print(g.msg(1, 0x15));
@@ -624,17 +653,19 @@ L_2DBE0:
   g.print(g.msg(1, 0x18), r2, r1);
 L_2DC1F:
   return 1;
-L_2DC25:
-  return 0;
 }
 
 int objh_097(Game &g, int mode) {
   std::string r1;
-  if (mode != 6) goto L_2DC80;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_2DC80;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_2DC41;
-  if (g.verb() == 8) goto L_2DC54;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_2DC41;
+  case 0x8: goto L_2DC54;
+  default: return 0;
+  }
 L_2DC41:
   g.print(g.msg(1, 0x19));
   return 1;
@@ -642,34 +673,45 @@ L_2DC54:
   r1 = g.po(0x51, g.subject(), g.exe(Str::aDo_0).c_str());
   g.print(g.msg(1, 0x1A), r1);
   return 1;
-L_2DC80:
-  return 0;
 }
 
 int objh_178(Game &g, int mode) {
-  if (mode != 6) goto L_2DCA6;
-  if (g.verb() != 3) goto L_2DCA6;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(1, 0x1B));
   return 1;
-L_2DCA6:
-  return 0;
 }
 
 int objh_179(Game &g, int mode) {
-  if (mode != 6) goto L_2DCCE;
-  if (g.verb() != 3) goto L_2DCCE;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(1, 0x1C));
   return 1;
-L_2DCCE:
-  return 0;
 }
 
 int objh_180(Game &g, int mode) {
   std::string r1;
-  if (mode != 6) goto L_2DD49;
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_2DD49;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_2DD36;
-  if (g.verb() != 3) goto L_2DD49;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_2DD36;
+  case 0x3: break;
+  default: return 0;
+  }
   if (g.rd16(0xC4756) >= 0xD) goto L_2DD23;
   r1 = g.po(0x51, g.subject(), g.exe(0xA44A8).c_str());
   g.print(g.msg(1, 0x1D), r1);
@@ -681,54 +723,65 @@ L_2DD30:
 L_2DD36:
   g.print(g.msg(1, 0x1F));
   return 1;
-L_2DD49:
-  return 0;
 }
 
 int objh_181(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_2DDAF;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_2DD5B;
-  if (mode == 6) goto L_2DD78;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_2DD5B;
+  case 0x6: goto L_2DD78;
+  default: return 0;
+  }
 L_2DD5B:
-  if (g.verb() != 0x48) goto L_2DDAF;
+  switch (g.verb()) {
+  case 0x48: break;
+  default: return 0;
+  }
   g.print(g.msg(1, 0x20));
   return 1;
 L_2DD78:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_2DDAF;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_2DD9C;
-  if (g.verb() != 3) goto L_2DDAF;
+  switch (g.verb()) {
+  case 0x1: goto L_2DD9C;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(1, 0x21));
   return 1;
 L_2DD9C:
   g.print(g.msg(1, 0x22));
   return 1;
-L_2DDAF:
-  return 0;
 }
 
 int objh_182(Game &g, int mode) {
-  if (mode != 6) goto L_2DDE5;
-  if ((unsigned)(g.verb()) < (unsigned)(9)) goto L_2DDCD;
-  if ((unsigned)(g.verb()) <= (unsigned)(9)) goto L_2DDD2;
-  if (g.verb() == 0x24) goto L_2DDD2;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: goto L_2DDCD;
+  case 0x9: case 0x24: goto L_2DDD2;
+  default: return 0;
+  }
 L_2DDCD:
-  if (g.verb() != 3) goto L_2DDE5;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
 L_2DDD2:
   g.print(g.msg(1, 0x23));
   return 1;
-L_2DDE5:
-  return 0;
 }
 
 int objh_183(Game &g, int mode) {
   std::string r1;
-  if (mode != 6) goto L_2DE3B;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_2DE3B;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_2DE01;
-  if (g.verb() == 8) goto L_2DE14;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_2DE01;
+  case 0x8: goto L_2DE14;
+  default: return 0;
+  }
 L_2DE01:
   g.print(g.msg(1, 0x24));
   return 1;
@@ -736,72 +789,95 @@ L_2DE14:
   r1 = g.po(5, g.subject());
   g.print(g.msg(1, 0x25), r1);
   return 1;
-L_2DE3B:
-  return 0;
 }
 
 int objh_184(Game &g, int mode) {
-  if (mode != 6) goto L_2DE62;
-  if (g.verb() != 3) goto L_2DE62;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(1, 0x26));
   return 1;
-L_2DE62:
-  return 0;
 }
 
 int objh_185(Game &g, int mode) {
-  if (mode != 6) goto L_2DE8A;
-  if (g.verb() != 3) goto L_2DE8A;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(1, 0x26));
   return 1;
-L_2DE8A:
-  return 0;
 }
 
 int objh_187(Game &g, int mode) {
-  if (mode != 6) goto L_2DEB2;
-  if (g.verb() != 3) goto L_2DEB2;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(1, 0x27));
   return 1;
-L_2DEB2:
-  return 0;
 }
 
 int objh_188(Game &g, int mode) {
-  if (mode != 6) goto L_2DEDA;
-  if (g.verb() != 3) goto L_2DEDA;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(1, 0x27));
   return 1;
-L_2DEDA:
-  return 0;
 }
 
 int objh_087(Game &g, int mode) {
   std::string r4;
   int v1, v2, v3, v5, v6;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_2E851;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_2E717;
-  if (mode == 6) goto L_2E74E;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_2E717;
+  case 0x6: goto L_2E74E;
+  default: return 0;
+  }
 L_2E717:
-  if (g.dobj() != 0x23) goto L_2E738;
+  switch (g.dobj()) {
+  case 0x23: break;
+  default: goto L_2E738;
+  }
   v1 = g.command(0x19, 0x5E, g.dobj());
   return v1;
 L_2E738:
-  if (g.dobj() != 0x4D) goto L_2E851;
+  switch (g.dobj()) {
+  case 0x4D: break;
+  default: return 0;
+  }
   v2 = call_sub_2E4C0(g, g.dobj());
   return 1;
 L_2E74E:
-  if ((unsigned)(g.verb()) < (unsigned)(8)) goto L_2E773;
-  if ((unsigned)(g.verb()) <= (unsigned)(8)) goto L_2E7B6;
-  if ((unsigned)(g.verb()) < (unsigned)(0x19)) goto L_2E851;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x19)) goto L_2E7E0;
-  if (g.verb() == 0x41) goto L_2E7E0;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: goto L_2E773;
+  case 0x8: goto L_2E7B6;
+  case 0x19: case 0x41: goto L_2E7E0;
+  default: return 0;
+  }
 L_2E773:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_2E851;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_2E7CB;
-  if (g.verb() != 3) goto L_2E851;
+  switch (g.verb()) {
+  case 0x1: goto L_2E7CB;
+  case 0x3: break;
+  default: return 0;
+  }
   v3 = (g.world().location(0x36) == (0x5E));
   if (v3 == 0) goto L_2E7A1;
   g.print(g.msg(1, 0x38));
@@ -817,14 +893,20 @@ L_2E7CB:
   g.print(g.msg(1, 0x3B));
   return 1;
 L_2E7E0:
-  if (g.iobj() == 0x4D) goto L_2E7F2;
-  if (g.iobj() != 0x19) goto L_2E815;
+  switch (g.iobj()) {
+  case 0x19: break;
+  case 0x4D: goto L_2E7F2;
+  default: goto L_2E815;
+  }
 L_2E7F2:
   r4 = g.po(0x12, g.iobj());
   g.print(g.msg(1, 0x3C), r4);
   goto L_2E849;
 L_2E815:
-  if (g.iobj() != 0x23) goto L_2E851;
+  switch (g.iobj()) {
+  case 0x23: break;
+  default: return 0;
+  }
   v5 = call_object_parent_is(g, 0x4D, g.iobj());
   if (v5 != 0) goto L_2E83F;
   g.print(g.msg(1, 0x3D));
@@ -833,27 +915,22 @@ L_2E83F:
   v6 = call_sub_2E4C0(g, 0x23);
 L_2E849:
   return 1;
-L_2E851:
-  return 0;
 }
 
 int objh_082(Game &g, int mode) {
   int v1;
-  if (mode != 6) goto L_2E944;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_2E897;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_2E908;
-  if ((unsigned)(g.verb()) < (unsigned)(0x25)) goto L_2E88A;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x25)) goto L_2E908;
-  if (g.verb() == 0x46) goto L_2E8F4;
-  return 0;
-L_2E88A:
-  if (g.verb() == 0x24) goto L_2E91C;
-  return 0;
-L_2E897:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_2E944;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_2E8AF;
-  if (g.verb() == 9) goto L_2E930;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_2E8AF;
+  case 0x9: goto L_2E930;
+  case 0x1F: case 0x25: goto L_2E908;
+  case 0x24: goto L_2E91C;
+  case 0x46: goto L_2E8F4;
+  default: return 0;
+  }
 L_2E8AF:
   v1 = (g.world().location(0x36) == (3));
   if (v1 != 0) goto L_2E8E0;
@@ -876,29 +953,37 @@ L_2E91C:
 L_2E930:
   g.print(g.msg(1, 0x42));
   return 1;
-L_2E944:
-  return 0;
 }
 
 int objh_086(Game &g, int mode) {
   std::string r3, r4;
   int v1, v2, v5;
-  if (mode != 4) goto L_2E97D;
-  if (g.dobj() != 0x23) goto L_2E97D;
-  if (g.verb() != 0x19) goto L_2E97D;
+  switch (mode) {
+  case 0x4: break;
+  default: goto L_2E97D;
+  }
+  switch (g.dobj()) {
+  case 0x23: break;
+  default: goto L_2E97D;
+  }
+  switch (g.verb()) {
+  case 0x19: break;
+  default: goto L_2E97D;
+  }
   v1 = g.command(0x19, 0x5D, 0x23);
   return v1;
 L_2E97D:
-  if (mode != 6) goto L_2EABF;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_2E9A7;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_2E9B1;
-  if ((unsigned)(g.verb()) < (unsigned)(8)) goto L_2EABF;
-  if ((unsigned)(g.verb()) <= (unsigned)(8)) goto L_2E9C3;
-  if (g.verb() == 0x19) goto L_2E9E7;
-  return 0;
-L_2E9A7:
-  if (g.verb() == 1) goto L_2E9D5;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_2E9D5;
+  case 0x3: goto L_2E9B1;
+  case 0x8: goto L_2E9C3;
+  case 0x19: goto L_2E9E7;
+  default: return 0;
+  }
 L_2E9B1:
   g.print(g.msg(1, 0x43));
   goto L_2EAB7;
@@ -909,7 +994,10 @@ L_2E9D5:
   g.print(g.msg(1, 0x45));
   goto L_2EAB7;
 L_2E9E7:
-  if (g.iobj() == 0x23) goto L_2EA54;
+  switch (g.iobj()) {
+  case 0x23: goto L_2EA54;
+  default: break;
+  }
   v2 = call_object_parent_is(g, g.iobj(), 3);
   if (v2 != 0) goto L_2EA2B;
   r3 = g.po(0x22, g.iobj());
@@ -933,19 +1021,21 @@ L_2EA9E:
   g.print(g.msg(1, 0x4A));
 L_2EAB7:
   return 1;
-L_2EABF:
-  return 0;
 }
 
 int objh_093(Game &g, int mode) {
   std::string r2, r3, r4;
   int v1;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_2F1A4;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_2F057;
-  if (mode == 6) goto L_2F09E;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_2F057;
+  case 0x6: goto L_2F09E;
+  default: return 0;
+  }
 L_2F057:
-  if (g.dobj() != 0x23) goto L_2F1A4;
+  switch (g.dobj()) {
+  case 0x23: break;
+  default: return 0;
+  }
   if (g.rd16(0xC4756) < 7) goto L_2F08C;
   v1 = g.command(0x19, 0x65, 0x23);
   return v1;
@@ -953,15 +1043,13 @@ L_2F08C:
   g.print(g.msg(1, 0x56));
   return 0;
 L_2F09E:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_2F0C3;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_2F0CD;
-  if ((unsigned)(g.verb()) < (unsigned)(0x19)) goto L_2F1A4;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x19)) goto L_2F10B;
-  if (g.verb() == 0x1A) goto L_2F14D;
-  return 0;
-L_2F0C3:
-  if (g.verb() == 1) goto L_2F0E2;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_2F0E2;
+  case 0x3: goto L_2F0CD;
+  case 0x19: goto L_2F10B;
+  case 0x1A: goto L_2F14D;
+  default: return 0;
+  }
 L_2F0CD:
   g.print(g.msg(1, 0x57));
   return 1;
@@ -970,14 +1058,20 @@ L_2F0E2:
   g.print(g.msg(1, 0x58), r2);
   return 1;
 L_2F10B:
-  if (g.iobj() == 0x23) goto L_2F14D;
+  switch (g.iobj()) {
+  case 0x23: goto L_2F14D;
+  default: break;
+  }
   r3 = g.po(3, g.iobj());
   r4 = g.po(0x11, g.subject());
   g.print(g.msg(1, 0x59), r4, r3);
   return 1;
 L_2F14D:
   if (g.rd16(0xC4756) >= 7) goto L_2F18F;
-  if (g.iobj() != 0x23) goto L_2F16E;
+  switch (g.iobj()) {
+  case 0x23: break;
+  default: goto L_2F16E;
+  }
   g.print(g.msg(1, 0x5A));
   goto L_2F17B;
 L_2F16E:
@@ -988,13 +1082,14 @@ L_2F17B:
 L_2F18F:
   g.print(g.msg(1, 0x5C));
   return 1;
-L_2F1A4:
-  return 0;
 }
 
 int objh_098(Game &g, int mode) {
   int v1, v2, v3, v4, v5, v6, v8;
-  if (mode != 0xE) goto L_2F54F;
+  switch (mode) {
+  case 0xE: break;
+  default: return 0;
+  }
   v1 = call_delay_animate_(g, 0x7D0);
   g.print(g.msg(1, 0x67));
   v2 = call_delay_(g, 0);
@@ -1006,41 +1101,34 @@ int objh_098(Game &g, int mode) {
   g.world().setAttr(g.currentRoom(), 5);
   v8 = call_go_to_room_(g, 0x6A);
   return 1;
-L_2F54F:
-  return 0;
 }
 
 int objh_189(Game &g, int mode) {
   std::string r2, r4, r5, r6, r10, r11, r12, r13;
   int v1, v3, v7, v8, v9;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_2FB33;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_2F8CB;
-  if (mode == 6) goto L_2F900;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_2F8CB;
+  case 0x6: goto L_2F900;
+  default: return 0;
+  }
 L_2F8CB:
-  if (g.dobj() == 0x23) goto L_2F8E1;
-  if (g.dobj() != 0x43) goto L_2FB33;
+  switch (g.dobj()) {
+  case 0x23: goto L_2F8E1;
+  case 0x43: break;
+  default: return 0;
+  }
 L_2F8E1:
   v1 = g.command(0x41, g.iobj(), g.dobj());
   return v1;
 L_2F900:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_2F937;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_2FA79;
-  if ((unsigned)(g.verb()) < (unsigned)(0x3B)) goto L_2F929;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x3B)) goto L_2FAA7;
-  if (g.verb() == 0x41) goto L_2F9A4;
-  return 0;
-L_2F929:
-  if (g.verb() == 0x25) goto L_2FA79;
-  return 0;
-L_2F937:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_2F94C;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_2F95A;
-  if (g.verb() == 0x1D) goto L_2FAA7;
-  return 0;
-L_2F94C:
-  if (g.verb() == 1) goto L_2FADD;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_2FADD;
+  case 0x3: goto L_2F95A;
+  case 0x1D: case 0x3B: goto L_2FAA7;
+  case 0x1F: case 0x25: goto L_2FA79;
+  case 0x41: goto L_2F9A4;
+  default: return 0;
+  }
 L_2F95A:
   if (g.rd16(0xC4756) >= 0xD) goto L_2F98F;
   r2 = g.po(0x51, g.subject(), g.exe(0xA44A8).c_str());
@@ -1051,8 +1139,11 @@ L_2F98F:
 L_2F99C:
   return 1;
 L_2F9A4:
-  if (g.iobj() == 0x23) goto L_2F9BA;
-  if (g.iobj() != 0x43) goto L_2FB33;
+  switch (g.iobj()) {
+  case 0x23: goto L_2F9BA;
+  case 0x43: break;
+  default: return 0;
+  }
 L_2F9BA:
   if (g.rd16(0xC4756) != 0xA) goto L_2F9D6;
   v3 = call_sub_2F7F8(g, 1);
@@ -1091,23 +1182,27 @@ L_2FB05:
   g.print(g.msg(1, 0x7A), r13);
 L_2FB2B:
   return 1;
-L_2FB33:
-  return 0;
 }
 
 int objh_186(Game &g, int mode) {
   int ecx = 0;
   std::string r2, r10;
   int v1, v3, v4, v5, v6, v7, v8, v9;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_2FCB7;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_2FB53;
-  if (mode == 6) goto L_2FC98;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_2FB53;
+  case 0x6: goto L_2FC98;
+  default: return 0;
+  }
 L_2FB53:
-  if ((unsigned)(g.verb()) < (unsigned)(0x16)) goto L_2FC6F;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_2FBBF;
-  if (g.verb() != 0x1E) goto L_2FC6F;
-  if (g.dobj() != 0x19) goto L_2FC98;
+  switch (g.verb()) {
+  case 0x16: goto L_2FBBF;
+  case 0x1E: break;
+  default: goto L_2FC6F;
+  }
+  switch (g.dobj()) {
+  case 0x19: break;
+  default: goto L_2FC98;
+  }
   if (g.rd16(0xC4756) != 0xA) goto L_2FB96;
   v1 = call_sub_2F7F8(g, 1);
   goto L_2FBB7;
@@ -1117,8 +1212,11 @@ L_2FB96:
 L_2FBB7:
   return 1;
 L_2FBBF:
-  if (g.dobj() == 0x14) goto L_2FBD5;
-  if (g.dobj() != 0xF) goto L_2FC6F;
+  switch (g.dobj()) {
+  case 0xF: break;
+  case 0x14: goto L_2FBD5;
+  default: goto L_2FC6F;
+  }
 L_2FBD5:
   if (g.rd16(0xC4756) != 0xA) goto L_2FBEE;
   v3 = call_sub_2F7F8(g, 1);
@@ -1143,37 +1241,41 @@ L_2FC6F:
   g.print(g.msg(1, 0x7D), r10);
   return 1;
 L_2FC98:
-  if (g.verb() != 3) goto L_2FC6F;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: goto L_2FC6F;
+  }
   g.print(g.msg(1, 0x7E));
   return 1;
-L_2FCB7:
-  return 0;
 }
 
 int objh_102(Game &g, int mode) {
-  if (mode != 6) goto L_2FCE9;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_2FCE9;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_2FCD6;
-  if (g.verb() != 0xD) goto L_2FCE9;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_2FCD6;
+  case 0xD: break;
+  default: return 0;
+  }
 L_2FCD6:
   g.print(g.msg(6, 0x0));
   return 1;
-L_2FCE9:
-  return 0;
 }
 
 int objh_104(Game &g, int mode) {
   std::string r1, r2;
-  if (mode != 6) goto L_2FD7D;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_2FD14;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_2FD1C;
-  if ((unsigned)(g.verb()) < (unsigned)(0x38)) goto L_2FD7D;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x38)) goto L_2FD6A;
-  if (g.verb() == 0x44) goto L_2FD2F;
-  return 0;
-L_2FD14:
-  if (g.verb() == 1) goto L_2FD2F;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: case 0x44: goto L_2FD2F;
+  case 0x3: goto L_2FD1C;
+  case 0x38: goto L_2FD6A;
+  default: return 0;
+  }
 L_2FD1C:
   g.print(g.msg(6, 0x1));
   return 1;
@@ -1185,18 +1287,24 @@ L_2FD2F:
 L_2FD6A:
   g.print(g.msg(6, 0x3));
   return 1;
-L_2FD7D:
-  return 0;
 }
 
 int objh_105(Game &g, int mode) {
-  if (mode != 6) goto L_2FDD7;
-  if ((unsigned)(g.verb()) < (unsigned)(4)) goto L_2FD99;
-  if ((unsigned)(g.verb()) <= (unsigned)(4)) goto L_2FDB1;
-  if (g.verb() == 5) goto L_2FDC4;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: goto L_2FD99;
+  case 0x4: goto L_2FDB1;
+  case 0x5: goto L_2FDC4;
+  default: return 0;
+  }
 L_2FD99:
-  if (g.verb() != 3) goto L_2FDD7;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(6, 0x4));
   return 1;
 L_2FDB1:
@@ -1205,18 +1313,24 @@ L_2FDB1:
 L_2FDC4:
   g.print(g.msg(6, 0x6));
   return 1;
-L_2FDD7:
-  return 0;
 }
 
 int objh_106(Game &g, int mode) {
-  if (mode != 6) goto L_2FE33;
-  if ((unsigned)(g.verb()) < (unsigned)(4)) goto L_2FDF5;
-  if ((unsigned)(g.verb()) <= (unsigned)(4)) goto L_2FE0D;
-  if (g.verb() == 5) goto L_2FE20;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: goto L_2FDF5;
+  case 0x4: goto L_2FE0D;
+  case 0x5: goto L_2FE20;
+  default: return 0;
+  }
 L_2FDF5:
-  if (g.verb() != 3) goto L_2FE33;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(6, 0x4));
   return 1;
 L_2FE0D:
@@ -1225,17 +1339,19 @@ L_2FE0D:
 L_2FE20:
   g.print(g.msg(6, 0x6));
   return 1;
-L_2FE33:
-  return 0;
 }
 
 int objh_107(Game &g, int mode) {
   std::string r1, r2;
-  if (mode != 6) goto L_2FEA4;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_2FEA4;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_2FE51;
-  if (g.verb() == 0x42) goto L_2FE78;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_2FE51;
+  case 0x42: goto L_2FE78;
+  default: return 0;
+  }
 L_2FE51:
   r1 = g.po(0x11, g.subject());
   g.print(g.msg(6, 0x7), r1);
@@ -1244,17 +1360,19 @@ L_2FE78:
   r2 = g.po(0x51, g.subject(), g.exe(Str::aDo_1).c_str());
   g.print(g.msg(6, 0x8), r2);
   return 1;
-L_2FEA4:
-  return 0;
 }
 
 int objh_108(Game &g, int mode) {
   std::string r1;
-  if (mode != 6) goto L_2FEFB;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_2FEFB;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_2FEC1;
-  if (g.verb() == 0x42) goto L_2FEE8;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_2FEC1;
+  case 0x42: goto L_2FEE8;
+  default: return 0;
+  }
 L_2FEC1:
   r1 = g.po(1, g.subject());
   g.print(g.msg(6, 0x9), r1);
@@ -1262,33 +1380,37 @@ L_2FEC1:
 L_2FEE8:
   g.print(g.msg(6, 0xA));
   return 1;
-L_2FEFB:
-  return 0;
 }
 
 int objh_109(Game &g, int mode) {
-  if (mode != 6) goto L_2FF3F;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_2FF3F;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_2FF19;
-  if (g.verb() == 8) goto L_2FF2C;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_2FF19;
+  case 0x8: goto L_2FF2C;
+  default: return 0;
+  }
 L_2FF19:
   g.print(g.msg(6, 0xB));
   return 1;
 L_2FF2C:
   g.print(g.msg(6, 0xC));
   return 1;
-L_2FF3F:
-  return 0;
 }
 
 int objh_113(Game &g, int mode) {
   std::string r1, r2;
-  if (mode != 6) goto L_2FFB5;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_2FFB5;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_2FF5D;
-  if (g.verb() == 4) goto L_2FF70;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_2FF5D;
+  case 0x4: goto L_2FF70;
+  default: return 0;
+  }
 L_2FF5D:
   g.print(g.msg(6, 0xD));
   return 1;
@@ -1297,20 +1419,19 @@ L_2FF70:
   r2 = g.po(0x51, g.subject(), g.exe(Str::aGlance).c_str());
   g.print(g.msg(6, 0xE), r2, r1);
   return 1;
-L_2FFB5:
-  return 0;
 }
 
 int objh_114(Game &g, int mode) {
   std::string r1, r2, r3;
-  if (mode != 6) goto L_30044;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_2FFD5;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_2FFDD;
-  if (g.verb() == 0x46) goto L_2FFF0;
-  return 0;
-L_2FFD5:
-  if (g.verb() == 1) goto L_2FFF0;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: case 0x46: goto L_2FFF0;
+  case 0x3: goto L_2FFDD;
+  default: return 0;
+  }
 L_2FFDD:
   g.print(g.msg(6, 0xF));
   return 1;
@@ -1320,16 +1441,19 @@ L_2FFF0:
   r3 = g.po(0x11, g.subject());
   g.print(g.msg(6, 0x10), r3, r2, r1);
   return 1;
-L_30044:
-  return 0;
 }
 
 int objh_115(Game &g, int mode) {
   std::string r1;
-  if (mode != 6) goto L_300A4;
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_300A4;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_30071;
-  if (g.verb() != 3) goto L_300A4;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_30071;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(6, 0x11));
   return 1;
 L_30071:
@@ -1342,14 +1466,16 @@ L_300A4:
 }
 
 int objh_116(Game &g, int mode) {
-  if (mode != 6) goto L_30102;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_300C1;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_300C9;
-  if (g.verb() == 4) goto L_300EF;
-  return 0;
-L_300C1:
-  if (g.verb() == 1) goto L_300DC;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_300DC;
+  case 0x3: goto L_300C9;
+  case 0x4: goto L_300EF;
+  default: return 0;
+  }
 L_300C9:
   g.print(g.msg(6, 0x13));
   return 1;
@@ -1359,20 +1485,20 @@ L_300DC:
 L_300EF:
   g.print(g.msg(6, 0x15));
   return 1;
-L_30102:
-  return 0;
 }
 
 int objh_117(Game &g, int mode) {
   std::string r1;
-  if (mode != 6) goto L_3017F;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_30125;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_3012D;
-  if (g.verb() == 4) goto L_30153;
-  return 0;
-L_30125:
-  if (g.verb() == 1) goto L_30140;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_30140;
+  case 0x3: goto L_3012D;
+  case 0x4: goto L_30153;
+  default: return 0;
+  }
 L_3012D:
   g.print(g.msg(6, 0x16));
   return 1;
@@ -1383,21 +1509,21 @@ L_30153:
   r1 = g.po(0x51, g.subject(), g.exe(Str::aFind_0).c_str());
   g.print(g.msg(6, 0x18), r1);
   return 1;
-L_3017F:
-  return 0;
 }
 
 int objh_118(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5;
-  if (mode != 6) goto L_3026C;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_301AA;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_301B2;
-  if ((unsigned)(g.verb()) <= (unsigned)(4)) goto L_30240;
-  if (g.verb() == 0x1C) goto L_30200;
-  return 0;
-L_301AA:
-  if (g.verb() == 1) goto L_301C5;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_301C5;
+  case 0x3: goto L_301B2;
+  case 0x4: goto L_30240;
+  case 0x1C: goto L_30200;
+  default: return 0;
+  }
 L_301B2:
   g.print(g.msg(6, 0x19));
   return 1;
@@ -1415,22 +1541,21 @@ L_30240:
   r5 = g.po(0x51, g.subject(), g.exe(Str::aDo_1).c_str());
   g.print(g.msg(6, 0x1C), r5);
   return 1;
-L_3026C:
-  return 0;
 }
 
 int objh_120(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6;
-  if (mode != 6) goto L_30773;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_30698;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_306A0;
-  if ((unsigned)(g.verb()) < (unsigned)(0xD)) goto L_30773;
-  if ((unsigned)(g.verb()) <= (unsigned)(0xD)) goto L_306DA;
-  if (g.verb() == 0x25) goto L_3071F;
-  return 0;
-L_30698:
-  if (g.verb() == 1) goto L_306B3;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_306B3;
+  case 0x3: goto L_306A0;
+  case 0xD: goto L_306DA;
+  case 0x25: goto L_3071F;
+  default: return 0;
+  }
 L_306A0:
   g.print(g.msg(6, 0x2C));
   return 1;
@@ -1449,20 +1574,20 @@ L_3071F:
   r6 = g.po(1, g.subject());
   g.print(g.msg(6, 0x2F), r6, r5, r4);
   return 1;
-L_30773:
-  return 0;
 }
 
 int objh_121(Game &g, int mode) {
   std::string r1, r2, r3, r4;
-  if (mode != 6) goto L_30835;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_30795;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_3079D;
-  if (g.verb() == 0xD) goto L_307B0;
-  return 0;
-L_30795:
-  if (g.verb() == 1) goto L_307C3;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_307C3;
+  case 0x3: goto L_3079D;
+  case 0xD: goto L_307B0;
+  default: return 0;
+  }
 L_3079D:
   g.print(g.msg(6, 0x30));
   return 1;
@@ -1476,20 +1601,19 @@ L_307C3:
   r4 = g.po(0x51, g.subject(), g.exe(Str::aPick_0).c_str());
   g.print(g.msg(6, 0x32), r4, r3, r2, r1);
   return 1;
-L_30835:
-  return 0;
 }
 
 int objh_122(Game &g, int mode) {
   std::string r1, r2, r3;
-  if (mode != 6) goto L_308CE;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_30855;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_3085D;
-  if (g.verb() == 0x46) goto L_30870;
-  return 0;
-L_30855:
-  if (g.verb() == 1) goto L_30870;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: case 0x46: goto L_30870;
+  case 0x3: goto L_3085D;
+  default: return 0;
+  }
 L_3085D:
   g.print(g.msg(6, 0x33));
   return 1;
@@ -1499,20 +1623,20 @@ L_30870:
   r3 = g.po(0x51, g.subject(), g.exe(Str::aPick_0).c_str());
   g.print(g.msg(6, 0x34), r3, r2, r1);
   return 1;
-L_308CE:
-  return 0;
 }
 
 int objh_123(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7;
-  if (mode != 6) goto L_309E5;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_308F5;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_308FD;
-  if (g.verb() == 0x46) goto L_30987;
-  return 0;
-L_308F5:
-  if (g.verb() == 1) goto L_30910;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_30910;
+  case 0x3: goto L_308FD;
+  case 0x46: goto L_30987;
+  default: return 0;
+  }
 L_308FD:
   g.print(g.msg(6, 0x35));
   return 1;
@@ -1529,16 +1653,19 @@ L_30987:
   r7 = g.po(0x51, g.subject(), g.exe(Str::aPick_0).c_str());
   g.print(g.msg(6, 0x37), r7, r6, r5);
   return 1;
-L_309E5:
-  return 0;
 }
 
 int objh_124(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6;
-  if (mode != 6) goto L_30ABC;
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_30ABC;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_30A1D;
-  if (g.verb() != 3) goto L_30ABC;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_30A1D;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(6, 0x38));
   return 1;
 L_30A1D:
@@ -1550,16 +1677,19 @@ L_30A1D:
   r6 = g.po(0x51, g.subject(), g.exe(Str::aTake_3).c_str());
   g.print(g.msg(6, 0x39), r6, r5, r4, r3, r2, r1);
   return 1;
-L_30ABC:
-  return 0;
 }
 
 int objh_125(Game &g, int mode) {
   std::string r1, r2, r3, r4;
-  if (mode != 6) goto L_30B67;
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_30B67;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_30AF5;
-  if (g.verb() != 3) goto L_30B67;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_30AF5;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(6, 0x3A));
   return 1;
 L_30AF5:
@@ -1569,20 +1699,19 @@ L_30AF5:
   r4 = g.po(0x51, g.subject(), g.exe(Str::aPick_0).c_str());
   g.print(g.msg(6, 0x3B), r4, r3, r2, r1);
   return 1;
-L_30B67:
-  return 0;
 }
 
 int objh_126(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5;
-  if (mode != 6) goto L_30C2F;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_30B89;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_30B91;
-  if (g.verb() == 0xD) goto L_30B91;
-  return 0;
-L_30B89:
-  if (g.verb() == 1) goto L_30BA4;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_30BA4;
+  case 0x3: case 0xD: goto L_30B91;
+  default: return 0;
+  }
 L_30B91:
   g.print(g.msg(6, 0x3C));
   return 1;
@@ -1594,30 +1723,36 @@ L_30BA4:
   r5 = g.po(0x41, g.subject(), g.exe(Str::aPick_0).c_str());
   g.print(g.msg(6, 0x3D), r5, r4, r3, r2, r1);
   return 1;
-L_30C2F:
-  return 0;
 }
 
 int objh_127(Game &g, int mode) {
-  if (mode != 6) goto L_30C70;
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_30C70;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_30C5D;
-  if (g.verb() != 3) goto L_30C70;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_30C5D;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(6, 0x3E));
   return 1;
 L_30C5D:
   g.print(g.msg(6, 0x3F));
   return 1;
-L_30C70:
-  return 0;
 }
 
 int objh_128(Game &g, int mode) {
   std::string r1, r2, r3, r4;
-  if (mode != 6) goto L_30D1B;
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_30D1B;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_30CA9;
-  if (g.verb() != 3) goto L_30D1B;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_30CA9;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(6, 0x40));
   return 1;
 L_30CA9:
@@ -1627,20 +1762,20 @@ L_30CA9:
   r4 = g.po(0x51, g.subject(), g.exe(Str::aPick_0).c_str());
   g.print(g.msg(6, 0x41), r4, r3, r2, r1);
   return 1;
-L_30D1B:
-  return 0;
 }
 
 int objh_129(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7;
-  if (mode != 6) goto L_30E2C;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_30D41;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_30D49;
-  if (g.verb() == 0x46) goto L_30DBA;
-  return 0;
-L_30D41:
-  if (g.verb() == 1) goto L_30D5C;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_30D5C;
+  case 0x3: goto L_30D49;
+  case 0x46: goto L_30DBA;
+  default: return 0;
+  }
 L_30D49:
   g.print(g.msg(6, 0x42));
   return 1;
@@ -1657,16 +1792,19 @@ L_30DBA:
   r7 = g.po(0x51, g.subject(), g.exe(Str::aPick_0).c_str());
   g.print(g.msg(6, 0x44), r7, r6, r5, r4);
   return 1;
-L_30E2C:
-  return 0;
 }
 
 int objh_130(Game &g, int mode) {
   std::string r1, r2, r3;
-  if (mode != 6) goto L_30EB6;
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_30EB6;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_30E71;
-  if (g.verb() != 3) goto L_30EB6;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_30E71;
+  case 0x3: break;
+  default: return 0;
+  }
   r1 = g.po(6, g.subject());
   g.print(g.msg(6, 0x45), r1);
   return 1;
@@ -1675,31 +1813,33 @@ L_30E71:
   r3 = g.po(0x51, g.subject(), g.exe(Str::aPaw).c_str());
   g.print(g.msg(6, 0x46), r3, r2);
   return 1;
-L_30EB6:
-  return 0;
 }
 
 int objh_131(Game &g, int mode) {
-  if (mode != 6) goto L_30EDE;
-  if (g.verb() != 3) goto L_30EDE;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(6, 0x47));
   return 1;
-L_30EDE:
-  return 0;
 }
 
 int objh_134(Game &g, int mode) {
   std::string r1, r2;
-  if (mode != 6) goto L_30F7F;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_30F0C;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_30F14;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_30F7F;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_30F53;
-  if (g.verb() == 0x25) goto L_30F53;
-  return 0;
-L_30F0C:
-  if (g.verb() == 1) goto L_30F27;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_30F27;
+  case 0x3: goto L_30F14;
+  case 0x1F: case 0x25: goto L_30F53;
+  default: return 0;
+  }
 L_30F14:
   g.print(g.msg(6, 0x48));
   return 1;
@@ -1711,32 +1851,40 @@ L_30F53:
   r2 = g.po(0x51, g.subject(), g.exe(Str::aReconsider).c_str());
   g.print(g.msg(6, 0x4A), r2);
   return 1;
-L_30F7F:
-  return 0;
 }
 
 int objh_136(Game &g, int mode) {
-  if (mode != 6) goto L_30FA6;
-  if (g.verb() != 3) goto L_30FA6;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(6, 0x4B));
   return 1;
-L_30FA6:
-  return 0;
 }
 
 int objh_137(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7;
-  if (mode != 6) goto L_310E1;
-  if ((unsigned)(g.verb()) < (unsigned)(0x25)) goto L_30FDC;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x25)) goto L_31043;
-  if ((unsigned)(g.verb()) < (unsigned)(0x38)) goto L_310E1;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x38)) goto L_31088;
-  if (g.verb() == 0x44) goto L_31017;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: case 0x1F: case 0x20: case 0x21: case 0x22: case 0x23: case 0x24: goto L_30FDC;
+  case 0x25: goto L_31043;
+  case 0x38: goto L_31088;
+  case 0x44: goto L_31017;
+  default: return 0;
+  }
 L_30FDC:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_310E1;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_31017;
-  if (g.verb() != 3) goto L_310E1;
+  switch (g.verb()) {
+  case 0x1: goto L_31017;
+  case 0x3: break;
+  default: return 0;
+  }
   r1 = g.po(0x11, g.subject());
   g.print(g.msg(6, 0x4C), r1);
   return 1;
@@ -1755,23 +1903,26 @@ L_31088:
   r7 = g.po(0x51, g.subject(), g.exe(Str::aCrush).c_str());
   g.print(g.msg(6, 0x4F), r7, r6, r5);
   return 1;
-L_310E1:
-  return 0;
 }
 
 int objh_138(Game &g, int mode) {
   std::string r1, r2, r3;
-  if (mode != 6) goto L_311A8;
-  if ((unsigned)(g.verb()) < (unsigned)(0x25)) goto L_31110;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x25)) goto L_31137;
-  if ((unsigned)(g.verb()) < (unsigned)(0x38)) goto L_311A8;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x38)) goto L_31195;
-  if (g.verb() == 0x44) goto L_31137;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: case 0x1F: case 0x20: case 0x21: case 0x22: case 0x23: case 0x24: goto L_31110;
+  case 0x25: case 0x44: goto L_31137;
+  case 0x38: goto L_31195;
+  default: return 0;
+  }
 L_31110:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_311A8;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_31137;
-  if (g.verb() != 3) goto L_311A8;
+  switch (g.verb()) {
+  case 0x1: goto L_31137;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(6, 0x50));
   return 1;
 L_31137:
@@ -1783,27 +1934,30 @@ L_31137:
 L_31195:
   g.print(g.msg(6, 0x52));
   return 1;
-L_311A8:
-  return 0;
 }
 
 int objh_139(Game &g, int mode) {
   std::string r1, r2, r3, r4;
   int v5;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_312A3;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_311C1;
-  if (mode == 6) goto L_311F7;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_311C1;
+  case 0x6: goto L_311F7;
+  default: return 0;
+  }
 L_311C1:
-  if (g.verb() != 2) goto L_312A3;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   r1 = g.po(2, g.dobj());
   g.print(g.msg(6, 0x53), r1);
   return 1;
 L_311F7:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_312A3;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_31210;
-  if (g.verb() == 0x36) goto L_3123D;
-  return 0;
+  switch (g.verb()) {
+  case 0x3: goto L_31210;
+  case 0x36: goto L_3123D;
+  default: return 0;
+  }
 L_31210:
   r2 = g.po(0x51, g.subject(), g.exe(0xA4514).c_str());
   g.print(g.msg(6, 0x54), r2);
@@ -1817,23 +1971,26 @@ L_3123D:
   g.print(g.msg(6, 0x56));
 L_3129C:
   return 1;
-L_312A3:
-  return 0;
 }
 
 int objh_140(Game &g, int mode) {
   std::string r1, r2;
-  if (mode != 6) goto L_3134B;
-  if ((unsigned)(g.verb()) < (unsigned)(0x25)) goto L_312D4;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x25)) goto L_312F3;
-  if ((unsigned)(g.verb()) < (unsigned)(0x38)) goto L_3134B;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x38)) goto L_31338;
-  if (g.verb() == 0x44) goto L_312F3;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: case 0x1F: case 0x20: case 0x21: case 0x22: case 0x23: case 0x24: goto L_312D4;
+  case 0x25: case 0x44: goto L_312F3;
+  case 0x38: goto L_31338;
+  default: return 0;
+  }
 L_312D4:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_3134B;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_312F3;
-  if (g.verb() != 3) goto L_3134B;
+  switch (g.verb()) {
+  case 0x1: goto L_312F3;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(6, 0x57));
   return 1;
 L_312F3:
@@ -1844,17 +2001,19 @@ L_312F3:
 L_31338:
   g.print(g.msg(6, 0x59));
   return 1;
-L_3134B:
-  return 0;
 }
 
 int objh_141(Game &g, int mode) {
   int v1;
-  if (mode != 6) goto L_3139B;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_3139B;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_3136D;
-  if (g.verb() == 0x45) goto L_31382;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_3136D;
+  case 0x45: goto L_31382;
+  default: return 0;
+  }
 L_3136D:
   g.print(g.msg(6, 0x5A));
   return 1;
@@ -1862,57 +2021,67 @@ L_31382:
   g.wr8(0xCD930, 1);
   v1 = g.command(0x10, 0, 0);
   return v1;
-L_3139B:
-  return 0;
 }
 
 int objh_142(Game &g, int mode) {
   int v1;
-  if (mode != 6) goto L_313F0;
-  if ((unsigned)(g.verb()) < (unsigned)(9)) goto L_313BD;
-  if ((unsigned)(g.verb()) <= (unsigned)(9)) goto L_313D7;
-  if (g.verb() == 0xB) goto L_313D7;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: goto L_313BD;
+  case 0x9: case 0xB: goto L_313D7;
+  default: return 0;
+  }
 L_313BD:
-  if (g.verb() != 3) goto L_313F0;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(6, 0x5B));
   return 1;
 L_313D7:
   g.wr8(0xCD930, 1);
   v1 = g.command(0x10, 0, 0);
   return v1;
-L_313F0:
-  return 0;
 }
 
 int objh_143(Game &g, int mode) {
   int v1;
-  if (mode != 6) goto L_3144F;
-  if ((unsigned)(g.verb()) < (unsigned)(4)) goto L_3141C;
-  if ((unsigned)(g.verb()) <= (unsigned)(4)) goto L_31436;
-  if ((unsigned)(g.verb()) < (unsigned)(9)) goto L_3144F;
-  if ((unsigned)(g.verb()) <= (unsigned)(9)) goto L_31436;
-  if (g.verb() == 0x1C) goto L_31436;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: goto L_3141C;
+  case 0x4: case 0x9: case 0x1C: goto L_31436;
+  default: return 0;
+  }
 L_3141C:
-  if (g.verb() != 3) goto L_3144F;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(6, 0x5C));
   return 1;
 L_31436:
   g.wr8(0xCD930, 1);
   v1 = g.command(0x10, 0, 0);
   return v1;
-L_3144F:
-  return 0;
 }
 
 int objh_144(Game &g, int mode) {
   std::string r1;
-  if (mode != 6) goto L_314A7;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_314A7;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_3146D;
-  if (g.verb() == 8) goto L_31480;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_3146D;
+  case 0x8: goto L_31480;
+  default: return 0;
+  }
 L_3146D:
   g.print(g.msg(6, 0x5D));
   return 1;
@@ -1920,31 +2089,36 @@ L_31480:
   r1 = g.po(5, g.subject());
   g.print(g.msg(6, 0x5E), r1);
   return 1;
-L_314A7:
-  return 0;
 }
 
 int objh_145(Game &g, int mode) {
-  if (mode != 6) goto L_314E8;
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_314E8;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_314D5;
-  if (g.verb() != 3) goto L_314E8;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_314D5;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(6, 0x5F));
   return 1;
 L_314D5:
   g.print(g.msg(6, 0x60));
   return 1;
-L_314E8:
-  return 0;
 }
 
 int objh_146(Game &g, int mode) {
   std::string r1, r2;
-  if (mode != 6) goto L_31558;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_31558;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_31505;
-  if (g.verb() == 8) goto L_31518;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_31505;
+  case 0x8: goto L_31518;
+  default: return 0;
+  }
 L_31505:
   g.print(g.msg(6, 0x61));
   return 1;
@@ -1953,17 +2127,19 @@ L_31518:
   r2 = g.po(0x51, g.subject(), g.exe(0xA455C).c_str());
   g.print(g.msg(6, 0x62), r2, r1);
   return 1;
-L_31558:
-  return 0;
 }
 
 int objh_147(Game &g, int mode) {
   std::string r1, r2;
-  if (mode != 6) goto L_315C8;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_315C8;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_31575;
-  if (g.verb() == 8) goto L_31588;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_31575;
+  case 0x8: goto L_31588;
+  default: return 0;
+  }
 L_31575:
   g.print(g.msg(6, 0x61));
   return 1;
@@ -1972,17 +2148,19 @@ L_31588:
   r2 = g.po(0x51, g.subject(), g.exe(0xA455C).c_str());
   g.print(g.msg(6, 0x62), r2, r1);
   return 1;
-L_315C8:
-  return 0;
 }
 
 int objh_148(Game &g, int mode) {
   std::string r1, r2;
-  if (mode != 6) goto L_31638;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_31638;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_315E5;
-  if (g.verb() == 8) goto L_315F8;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_315E5;
+  case 0x8: goto L_315F8;
+  default: return 0;
+  }
 L_315E5:
   g.print(g.msg(6, 0x63));
   return 1;
@@ -1991,17 +2169,19 @@ L_315F8:
   r2 = g.po(0x51, g.subject(), g.exe(Str::aStart_2).c_str());
   g.print(g.msg(6, 0x64), r2, r1);
   return 1;
-L_31638:
-  return 0;
 }
 
 int objh_149(Game &g, int mode) {
   std::string r1, r2;
-  if (mode != 6) goto L_316A8;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_316A8;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_31655;
-  if (g.verb() == 8) goto L_31668;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_31655;
+  case 0x8: goto L_31668;
+  default: return 0;
+  }
 L_31655:
   g.print(g.msg(6, 0x63));
   return 1;
@@ -2010,21 +2190,26 @@ L_31668:
   r2 = g.po(0x51, g.subject(), g.exe(Str::aStart_2).c_str());
   g.print(g.msg(6, 0x64), r2, r1);
   return 1;
-L_316A8:
-  return 0;
 }
 
 int objh_152(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6;
-  if (mode != 6) goto L_317BE;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1A)) goto L_316D8;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1A)) goto L_31792;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1C)) goto L_317BE;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1C)) goto L_316F4;
-  if (g.verb() == 0x2E) goto L_31739;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: goto L_316D8;
+  case 0x1A: goto L_31792;
+  case 0x1C: goto L_316F4;
+  case 0x2E: goto L_31739;
+  default: return 0;
+  }
 L_316D8:
-  if (g.verb() != 3) goto L_317BE;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(6, 0x65));
   return 1;
 L_316F4:
@@ -2042,25 +2227,22 @@ L_31792:
   r6 = g.po(0x51, g.subject(), g.exe(Str::aGive_2).c_str());
   g.print(g.msg(6, 0x68), r6);
   return 1;
-L_317BE:
-  return 0;
 }
 
 int objh_153(Game &g, int mode) {
   std::string r1, r3, r5, r7, r8, r9;
   int v2, v4, v6, v10;
-  if (mode != 6) goto L_31955;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1A)) goto L_317F6;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1A)) goto L_3181E;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1C)) goto L_31955;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1C)) goto L_318E0;
-  if (g.verb() == 0x2E) goto L_318E0;
-  return 0;
-L_317F6:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_31955;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_3180A;
-  if (g.verb() == 4) goto L_3186B;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_3180A;
+  case 0x4: goto L_3186B;
+  case 0x1A: goto L_3181E;
+  case 0x1C: case 0x2E: goto L_318E0;
+  default: return 0;
+  }
 L_3180A:
   g.print(g.msg(6, 0x69));
   return 1;
@@ -2092,17 +2274,19 @@ L_318E0:
   g.print(g.msg(6, 0x6E), r9, r8, r7);
   v10 = g.setFlag(0x22, true);
   return 1;
-L_31955:
-  return 0;
 }
 
 int objh_154(Game &g, int mode) {
   int v1;
-  if (mode != 6) goto L_319A7;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_319A7;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_31979;
-  if (g.verb() == 8) goto L_3198E;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_31979;
+  case 0x8: goto L_3198E;
+  default: return 0;
+  }
 L_31979:
   g.print(g.msg(6, 0x6F));
   return 1;
@@ -2110,20 +2294,20 @@ L_3198E:
   g.wr8(0xCD930, 7);
   v1 = g.command(0x10, 0, 0);
   return v1;
-L_319A7:
-  return 0;
 }
 
 int objh_156(Game &g, int mode) {
   std::string r1, r2;
-  if (mode != 6) goto L_31A3C;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_319C9;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_319D1;
-  if (g.verb() == 0xD) goto L_319F7;
-  return 0;
-L_319C9:
-  if (g.verb() == 1) goto L_319E4;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_319E4;
+  case 0x3: goto L_319D1;
+  case 0xD: goto L_319F7;
+  default: return 0;
+  }
 L_319D1:
   g.print(g.msg(6, 0x70));
   return 1;
@@ -2135,24 +2319,27 @@ L_319F7:
   r2 = g.po(0x51, g.subject(), g.exe(Str::aGlance).c_str());
   g.print(g.msg(6, 0x72), r2, r1);
   return 1;
-L_31A3C:
-  return 0;
 }
 
 int objh_158(Game &g, int mode) {
   std::string r2, r3, r4, r6, r7, r8, r10, r11, r12, r13, r14;
   int v1, v5, v9;
-  if (mode != 6) goto L_31C42;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_31A6E;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_31A9A;
-  if ((unsigned)(g.verb()) < (unsigned)(0x25)) goto L_31C42;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x25)) goto L_31A9A;
-  if (g.verb() == 0x35) goto L_31B90;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_31A6E;
+  case 0x1F: case 0x25: goto L_31A9A;
+  case 0x35: goto L_31B90;
+  default: return 0;
+  }
 L_31A6E:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_31C42;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_31B15;
-  if (g.verb() != 3) goto L_31C42;
+  switch (g.verb()) {
+  case 0x1: goto L_31B15;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(6, 0x73));
   return 1;
 L_31A9A:
@@ -2193,22 +2380,21 @@ L_31BFC:
   g.print(g.msg(6, 0x77), r14, r13);
 L_31C3B:
   return 1;
-L_31C42:
-  return 0;
 }
 
 int objh_160(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7;
-  if (mode != 6) goto L_31D8A;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_31C74;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_31C7C;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1A)) goto L_31D8A;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1A)) goto L_31D18;
-  if (g.verb() == 0x37) goto L_31CD3;
-  return 0;
-L_31C74:
-  if (g.verb() == 1) goto L_31CAC;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_31CAC;
+  case 0x3: goto L_31C7C;
+  case 0x1A: goto L_31D18;
+  case 0x37: goto L_31CD3;
+  default: return 0;
+  }
 L_31C7C:
   if ((unsigned)(g.currentRoom()) < (unsigned)(0x9D)) goto L_31CA6;
   if ((unsigned)(g.currentRoom()) <= (unsigned)(0x9D)) goto L_31C92;
@@ -2237,22 +2423,21 @@ L_31D18:
   r7 = g.po(0x11, g.subject());
   g.print(g.msg(6, 0x7C), r7, r6, r5, r4);
   return 1;
-L_31D8A:
-  return 0;
 }
 
 int objh_161(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7;
-  if (mode != 6) goto L_31ED2;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_31DBC;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_31DC4;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1A)) goto L_31ED2;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1A)) goto L_31E60;
-  if (g.verb() == 0x37) goto L_31E1B;
-  return 0;
-L_31DBC:
-  if (g.verb() == 1) goto L_31DF4;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_31DF4;
+  case 0x3: goto L_31DC4;
+  case 0x1A: goto L_31E60;
+  case 0x37: goto L_31E1B;
+  default: return 0;
+  }
 L_31DC4:
   if ((unsigned)(g.currentRoom()) < (unsigned)(0x9D)) goto L_31DEE;
   if ((unsigned)(g.currentRoom()) <= (unsigned)(0x9D)) goto L_31DDA;
@@ -2281,20 +2466,20 @@ L_31E60:
   r7 = g.po(0x11, g.subject());
   g.print(g.msg(6, 0x7C), r7, r6, r5, r4);
   return 1;
-L_31ED2:
-  return 0;
 }
 
 int objh_162(Game &g, int mode) {
   std::string r1, r2;
-  if (mode != 6) goto L_31F63;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_31EF5;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_31EFD;
-  if (g.verb() == 0x1A) goto L_31F37;
-  return 0;
-L_31EF5:
-  if (g.verb() == 1) goto L_31F10;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_31F10;
+  case 0x3: goto L_31EFD;
+  case 0x1A: goto L_31F37;
+  default: return 0;
+  }
 L_31EFD:
   g.print(g.msg(6, 0x7D));
   return 1;
@@ -2306,35 +2491,39 @@ L_31F37:
   r2 = g.po(0x51, g.subject(), g.exe(Str::aNudge).c_str());
   g.print(g.msg(6, 0x7F), r2);
   return 1;
-L_31F63:
-  return 0;
 }
 
 int objh_163(Game &g, int mode) {
-  if (mode != 6) goto L_31F8A;
-  if (g.verb() != 3) goto L_31F8A;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(6, 0x80));
   return 1;
-L_31F8A:
-  return 0;
 }
 
 int objh_164(Game &g, int mode) {
   std::string r1, r2, r3, r4;
-  if (mode != 6) goto L_3209B;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1A)) goto L_31FC8;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1A)) goto L_3201B;
-  if ((unsigned)(g.verb()) < (unsigned)(0x25)) goto L_31FBC;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x25)) goto L_32060;
-  if (g.verb() == 0x35) goto L_3201B;
-  return 0;
-L_31FBC:
-  if (g.verb() == 0x1F) goto L_32060;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: goto L_31FC8;
+  case 0x1A: case 0x35: goto L_3201B;
+  case 0x1F: case 0x25: goto L_32060;
+  default: return 0;
+  }
 L_31FC8:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_3209B;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_31FEF;
-  if (g.verb() != 3) goto L_3209B;
+  switch (g.verb()) {
+  case 0x1: goto L_31FEF;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(6, 0x81));
   return 1;
 L_31FEF:
@@ -2355,17 +2544,19 @@ L_3207C:
   g.print(g.msg(6, 0x85), r4);
 L_32095:
   return 1;
-L_3209B:
-  return 0;
 }
 
 int objh_165(Game &g, int mode) {
   std::string r1, r2;
-  if (mode != 6) goto L_32131;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_32131;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_320C1;
-  if (g.verb() == 0x1A) goto L_320F1;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_320C1;
+  case 0x1A: goto L_320F1;
+  default: return 0;
+  }
 L_320C1:
   if (g.currentRoom() != 0x9D) goto L_320D7;
   g.print(g.msg(6, 0x86));
@@ -2380,25 +2571,32 @@ L_320F1:
   r2 = g.po(0x51, g.subject(), g.exe(Str::aGive_2).c_str());
   g.print(g.msg(6, 0x88), r2, r1);
   return 1;
-L_32131:
-  return 0;
 }
 
 int objh_168(Game &g, int mode) {
-  if (mode != 6) goto L_32156;
-  if (g.verb() != 3) goto L_32156;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(6, 0x89));
   return 1;
-L_32156:
-  return 0;
 }
 
 int objh_169(Game &g, int mode) {
   std::string r1, r2, r3;
-  if (mode != 6) goto L_321EB;
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_321EB;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_3218D;
-  if (g.verb() != 3) goto L_321EB;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_3218D;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(6, 0x8A));
   return 1;
 L_3218D:
@@ -2407,19 +2605,19 @@ L_3218D:
   r3 = g.po(0x51, g.subject(), g.exe(Str::aHeft).c_str());
   g.print(g.msg(6, 0x8B), r3, r2, r1);
   return 1;
-L_321EB:
-  return 0;
 }
 
 int objh_170(Game &g, int mode) {
-  if (mode != 6) goto L_3224A;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_32209;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_32211;
-  if (g.verb() == 0x35) goto L_32224;
-  return 0;
-L_32209:
-  if (g.verb() == 1) goto L_32237;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_32237;
+  case 0x3: goto L_32211;
+  case 0x35: goto L_32224;
+  default: return 0;
+  }
 L_32211:
   g.print(g.msg(6, 0x8C));
   return 1;
@@ -2429,19 +2627,19 @@ L_32224:
 L_32237:
   g.print(g.msg(6, 0x8E));
   return 1;
-L_3224A:
-  return 0;
 }
 
 int objh_171(Game &g, int mode) {
-  if (mode != 6) goto L_322AA;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_32269;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_32271;
-  if (g.verb() == 0x35) goto L_32284;
-  return 0;
-L_32269:
-  if (g.verb() == 1) goto L_32297;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_32297;
+  case 0x3: goto L_32271;
+  case 0x35: goto L_32284;
+  default: return 0;
+  }
 L_32271:
   g.print(g.msg(6, 0x8C));
   return 1;
@@ -2451,22 +2649,20 @@ L_32284:
 L_32297:
   g.print(g.msg(6, 0x8E));
   return 1;
-L_322AA:
-  return 0;
 }
 
 int objh_172(Game &g, int mode) {
   std::string r1, r2, r3;
-  if (mode != 6) goto L_32373;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_322D8;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_322E0;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_32373;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_32338;
-  if (g.verb() == 0x25) goto L_32338;
-  return 0;
-L_322D8:
-  if (g.verb() == 1) goto L_322F3;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_322F3;
+  case 0x3: goto L_322E0;
+  case 0x1F: case 0x25: goto L_32338;
+  default: return 0;
+  }
 L_322E0:
   g.print(g.msg(6, 0x8F));
   return 1;
@@ -2484,61 +2680,77 @@ L_32354:
   g.print(g.msg(6, 0x92), r3);
 L_3236D:
   return 1;
-L_32373:
-  return 0;
 }
 
 int objh_174(Game &g, int mode) {
   std::string r1;
-  if (mode != 6) goto L_323C8;
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_323C8;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_323A1;
-  if (g.verb() != 3) goto L_323C8;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_323A1;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(6, 0x93));
   return 1;
 L_323A1:
   r1 = g.po(0x11, g.subject());
   g.print(g.msg(6, 0x94), r1);
   return 1;
-L_323C8:
-  return 0;
 }
 
 int objh_175(Game &g, int mode) {
-  if (mode != 6) goto L_323EE;
-  if (g.verb() != 3) goto L_323EE;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(6, 0x95));
   return 1;
-L_323EE:
-  return 0;
 }
 
 int objh_176(Game &g, int mode) {
   int v1;
-  if (mode != 6) goto L_3243C;
-  if (g.verb() != 3) goto L_3243C;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(6, 0x96));
   v1 = call_object_parent_is(g, 0x18, g.currentRoom());
   if (v1 == 0) goto L_32435;
   g.print(g.msg(6, 0x97));
 L_32435:
   return 1;
-L_3243C:
-  return 0;
 }
 
 int objh_101(Game &g, int mode) {
   std::string r2, r3, r4, r5;
   int v1, v6;
-  if (mode != 6) goto L_32C5C;
-  if ((unsigned)(g.verb()) < (unsigned)(5)) goto L_32B68;
-  if ((unsigned)(g.verb()) <= (unsigned)(5)) goto L_32BD8;
-  if ((unsigned)(g.verb()) < (unsigned)(8)) goto L_32C5C;
-  if ((unsigned)(g.verb()) <= (unsigned)(8)) goto L_32C01;
-  if (g.verb() == 0x12) goto L_32C43;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: goto L_32B68;
+  case 0x5: goto L_32BD8;
+  case 0x8: goto L_32C01;
+  case 0x12: goto L_32C43;
+  default: return 0;
+  }
 L_32B68:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_32C5C;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: return 0;
+  default: break;
+  }
   if ((unsigned)(g.verb()) > (unsigned)(3)) goto L_32B88;
   g.print(g.msg(6, 0x9E));
   return 1;
@@ -2565,21 +2777,27 @@ L_32C43:
   g.wr8(0xCD930, 7);
   v6 = g.command(0x10, 0, 0);
   return v6;
-L_32C5C:
-  return 0;
 }
 
 int objh_103(Game &g, int mode) {
   int ebx = 0, edx = 0;
   std::string r5, r6;
   int v1, v2, v3, v4, v7;
-  if (mode != 6) goto L_32DA8;
-  if ((unsigned)(g.verb()) < (unsigned)(4)) goto L_32C85;
-  if ((unsigned)(g.verb()) <= (unsigned)(4)) goto L_32CA3;
-  if (g.verb() == 0x1C) goto L_32CDA;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: goto L_32C85;
+  case 0x4: goto L_32CA3;
+  case 0x1C: goto L_32CDA;
+  default: return 0;
+  }
 L_32C85:
-  if (g.verb() != 3) goto L_32DA8;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(6, 0xA3));
   return 1;
 L_32CA3:
@@ -2629,28 +2847,41 @@ int objh_111(Game &g, int mode) {
   int ecx = 0;
   std::string r8, r9;
   int v1, v2, v3, v4, v5, v6, v7, v10;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_337AE;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_3358C;
-  if (mode == 6) goto L_33681;
-  goto L_337AE;
+  switch (mode) {
+  case 0x4: goto L_3358C;
+  case 0x6: goto L_33681;
+  default: return 0;
+  }
 L_3358C:
   if (g.rd16(0xC4756) < 0xE) goto L_335AF;
   g.print(g.msg(6, 0xB0));
   return 1;
 L_335AF:
-  if (g.dobj() != 0x41) goto L_33613;
-  if (g.verb() == 0x18) goto L_335CC;
-  if (g.verb() != 0xA) goto L_33613;
+  switch (g.dobj()) {
+  case 0x41: break;
+  default: goto L_33613;
+  }
+  switch (g.verb()) {
+  case 0xA: break;
+  case 0x18: goto L_335CC;
+  default: goto L_33613;
+  }
 L_335CC:
   g.wr32(0xCFC30, 0xBD);
-  if (g.verb() != 0xA) goto L_335F8;
+  switch (g.verb()) {
+  case 0xA: break;
+  default: goto L_335F8;
+  }
   if (g.rd16(0xC4756) != 0xD) goto L_335F8;
   g.wr32(0xCFC30, 0xBE);
 L_335F8:
   v1 = call_show_dialog_(g, g.rd16(0xCFC30), 0xF00);
   return 1;
 L_33613:
-  if (g.dobj() != 0x18) goto L_337AE;
+  switch (g.dobj()) {
+  case 0x18: break;
+  default: return 0;
+  }
   v2 = call_journal_add_entry_(g, 0x1C, ecx);
   v3 = g.setFlag(0x18, true);
   v4 = g.setFlag(0x20, false);
@@ -2659,12 +2890,17 @@ L_33613:
   v6 = call_show_dialog_(g, 0x91, 0xF00);
   return 1;
 L_33681:
-  if ((unsigned)(g.verb()) < (unsigned)(6)) goto L_3369C;
-  if ((unsigned)(g.verb()) <= (unsigned)(6)) goto L_3372A;
-  if (g.verb() == 0x1F) goto L_336D0;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: goto L_3369C;
+  case 0x6: goto L_3372A;
+  case 0x1F: goto L_336D0;
+  default: return 0;
+  }
 L_3369C:
-  if (g.verb() != 3) goto L_337AE;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   v7 = call_sub_32DC4(g);
   if (v7 == 0) goto L_336BA;
   g.print(g.msg(6, 0xB1));
@@ -2705,18 +2941,21 @@ L_33779:
 L_3378F:
   v10 = call_show_dialog_(g, g.rd16(0xCFC30), g.rd16(0xCFC2C));
   return 1;
-L_337AE:
-  return 0;
 }
 
 int objh_112(Game &g, int mode) {
   int ecx = 0;
   std::string r1, r2, r3, r5, r6, r10, r11, r12, r13, r26, r27;
   int v4, v7, v8, v9, v14, v15, v16, v17, v18, v21, v22, v25, v28, v29, v30, v31, v32, v33;
-  if (mode != 6) goto L_33A94;
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_33D56;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_33A4D;
-  if (g.verb() != 3) goto L_33D56;
+  switch (mode) {
+  case 0x6: break;
+  default: goto L_33A94;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_33A4D;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(6, 0xBC));
   return 1;
 L_33A4D:
@@ -2725,8 +2964,14 @@ L_33A4D:
   g.print(g.msg(6, 0xBD), r2, r1);
   return 1;
 L_33A94:
-  if (mode != 4) goto L_33D56;
-  if (g.verb() != 0x2F) goto L_33D56;
+  switch (mode) {
+  case 0x4: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x2F: break;
+  default: return 0;
+  }
   if (g.rd16(0xC4756) >= 0xE) goto L_33ADD;
   r3 = g.po(0x11, g.subject());
   g.print(g.msg(6, 0xBE), r3);
@@ -2736,10 +2981,10 @@ L_33ADD:
   if (v4 != 0) goto L_33AFF;
   goto L_33D49;
 L_33AFF:
-  if (g.dobj() == 0x15) goto L_33B55;
-  if (g.dobj() == 0x41) goto L_33B55;
-  if (g.dobj() == 0x12) goto L_33B55;
-  if (g.dobj() == 0xD) goto L_33B55;
+  switch (g.dobj()) {
+  case 0xD: case 0x12: case 0x15: case 0x41: goto L_33B55;
+  default: break;
+  }
   r5 = g.po(2, g.dobj());
   r6 = g.po(0x51, g.subject(), g.exe(Str::aDo_1).c_str());
   g.print(g.msg(6, 0xBF), r6, r5);
@@ -2790,32 +3035,24 @@ L_33D49:
   v33 = call_show_dialog_(g, mode, 0x400);
 L_33D4E:
   return 1;
-L_33D56:
-  return 0;
 }
 
 int objh_133(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r9, r10, r11, r19, r20;
   int v7, v8, v12, v13, v14, v15, v16, v17, v18;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_3453F;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_341F5;
-  if (mode == 6) goto L_3432F;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_341F5;
+  case 0x6: goto L_3432F;
+  default: return 0;
+  }
 L_341F5:
-  if ((unsigned)(g.verb()) < (unsigned)(0x16)) goto L_34222;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_3429A;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1E)) goto L_34219;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1E)) goto L_3429A;
-  if (g.verb() == 0x31) goto L_34236;
-  return 0;
-L_34219:
-  if (g.verb() == 0x18) goto L_3424A;
-  return 0;
-L_34222:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_3453F;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_34236;
-  if (g.verb() == 0xA) goto L_34272;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: case 0x31: goto L_34236;
+  case 0xA: goto L_34272;
+  case 0x16: case 0x1E: goto L_3429A;
+  case 0x18: goto L_3424A;
+  default: return 0;
+  }
 L_34236:
   g.print(g.msg(6, 0xC9));
   return 1;
@@ -2840,20 +3077,13 @@ L_34312:
   v8 = call_sub_2F7F8(g, 1);
   return 1;
 L_3432F:
-  if ((unsigned)(g.verb()) < (unsigned)(0xA)) goto L_34364;
-  if ((unsigned)(g.verb()) <= (unsigned)(0xA)) goto L_343ED;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_34357;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_34438;
-  if (g.verb() == 0x25) goto L_34438;
-  return 0;
-L_34357:
-  if (g.verb() == 0x18) goto L_343ED;
-  return 0;
-L_34364:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_3453F;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_3437C;
-  if (g.verb() == 6) goto L_3448F;
-  return 0;
+  switch (g.verb()) {
+  case 0x3: goto L_3437C;
+  case 0x6: goto L_3448F;
+  case 0xA: case 0x18: goto L_343ED;
+  case 0x1F: case 0x25: goto L_34438;
+  default: return 0;
+  }
 L_3437C:
   if ((unsigned)(g.currentRoom()) < (unsigned)(0x8B)) goto L_3453F;
   if ((unsigned)(g.currentRoom()) <= (unsigned)(0x8B)) goto L_34398;
@@ -2920,32 +3150,43 @@ L_3453F:
 int objh_135(Game &g, int mode) {
   std::string r10, r11, r12;
   int v1, v2, v3, v4, v5, v6, v7, v8, v9;
-  if (mode != 4) goto L_34589;
-  if (g.dobj() != 0x3F) goto L_34589;
+  switch (mode) {
+  case 0x4: break;
+  default: goto L_34589;
+  }
+  switch (g.dobj()) {
+  case 0x3F: break;
+  default: goto L_34589;
+  }
   v1 = g.moveObject(g.dobj(), 0, 0);
   v2 = g.moveObject(0x12, 0x8B, 0);
   g.print(g.msg(6, 0xD4));
   return 1;
 L_34589:
-  if (mode != 4) goto L_345C0;
+  switch (mode) {
+  case 0x4: break;
+  default: goto L_345C0;
+  }
   v3 = call_object_parent_is(g, 0x12, g.currentRoom());
   if (v3 == 0) goto L_345C0;
   v4 = g.command(g.verb(), g.dobj(), 0x12);
   return v4;
 L_345C0:
-  if (mode != 6) goto L_346EB;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
   v5 = call_object_parent_is(g, 0x12, g.currentRoom());
   if (v5 == 0) goto L_345FB;
   v6 = g.command(g.verb(), 0x12, g.iobj());
   return v6;
 L_345FB:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_34615;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_34623;
-  if (g.verb() == 8) goto L_346A4;
-  return 0;
-L_34615:
-  if (g.verb() == 1) goto L_3468F;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_3468F;
+  case 0x3: goto L_34623;
+  case 0x8: goto L_346A4;
+  default: return 0;
+  }
 L_34623:
   v7 = g.flag(0x18);
   if (v7 == 0) goto L_3467A;
@@ -2968,34 +3209,37 @@ L_346A4:
   r12 = g.po(0x51, g.subject(), g.exe(Str::aHang).c_str());
   g.print(g.msg(6, 0xD8), r12, r11);
   return 1;
-L_346EB:
-  return 0;
 }
 
 int objh_155(Game &g, int mode) {
   std::string r1, r2, r3, r7, r8;
   int v4, v5, v6, v9;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_35145;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_34FBF;
-  if (mode == 6) goto L_35039;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_34FBF;
+  case 0x6: goto L_35039;
+  default: return 0;
+  }
 L_34FBF:
-  if (g.verb() != 2) goto L_35145;
-  if (g.dobj() != 0x36) goto L_35145;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
+  switch (g.dobj()) {
+  case 0x36: break;
+  default: return 0;
+  }
   r1 = g.po(0x44, g.subject(), g.exe(Str::aNotice).c_str());
   r2 = g.po(0x44, g.subject(), g.exe(Str::aAre_1).c_str());
   r3 = g.po(0x11, g.subject());
   g.print(g.msg(6, 0xE6), r3, r2, r1);
   return 1;
 L_35039:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_35054;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_3505E;
-  if ((unsigned)(g.verb()) <= (unsigned)(4)) goto L_35088;
-  if (g.verb() == 0x3C) goto L_35088;
-  return 0;
-L_35054:
-  if (g.verb() == 1) goto L_35073;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_35073;
+  case 0x3: goto L_3505E;
+  case 0x4: case 0x3C: goto L_35088;
+  default: return 0;
+  }
 L_3505E:
   g.print(g.msg(6, 0xE7));
   return 1;
@@ -3003,7 +3247,10 @@ L_35073:
   g.print(g.msg(6, 0xE8));
   return 1;
 L_35088:
-  if (g.iobj() != 0x36) goto L_3511B;
+  switch (g.iobj()) {
+  case 0x36: break;
+  default: goto L_3511B;
+  }
   v4 = call_object_parent_is(g, g.iobj(), 3);
   if (v4 == 0) goto L_3511B;
   v5 = call_object_parent_is(g, 0x9E, g.currentRoom());
@@ -3024,30 +3271,31 @@ L_35130:
   g.print(g.msg(6, 0xEB));
 L_3513D:
   return 1;
-L_35145:
-  return 0;
 }
 
 int objh_167(Game &g, int mode) {
   std::string r1, r2, r4;
   int v3;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_35AC4;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_35905;
-  if (mode == 6) goto L_35976;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_35905;
+  case 0x6: goto L_35976;
+  default: return 0;
+  }
 L_35905:
-  if ((unsigned)(g.verb()) < (unsigned)(0x16)) goto L_35AC4;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_3591E;
-  if (g.verb() == 0x31) goto L_35932;
-  return 0;
+  switch (g.verb()) {
+  case 0x16: goto L_3591E;
+  case 0x31: goto L_35932;
+  default: return 0;
+  }
 L_3591E:
   g.print(g.msg(6, 0xFB));
   return 1;
 L_35932:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x3F)) goto L_35AC4;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x3F)) goto L_3594E;
-  if (g.dobj() == 0x40) goto L_35962;
-  return 0;
+  switch (g.dobj()) {
+  case 0x3F: goto L_3594E;
+  case 0x40: goto L_35962;
+  default: return 0;
+  }
 L_3594E:
   g.print(g.msg(6, 0xFC));
   return 1;
@@ -3055,14 +3303,17 @@ L_35962:
   g.print(g.msg(6, 0xFD));
   return 1;
 L_35976:
-  if ((unsigned)(g.verb()) < (unsigned)(6)) goto L_359A2;
-  if ((unsigned)(g.verb()) <= (unsigned)(6)) goto L_35A08;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_35AC4;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_35A67;
-  if (g.verb() == 0x25) goto L_35A67;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: goto L_359A2;
+  case 0x6: goto L_35A08;
+  case 0x1F: case 0x25: goto L_35A67;
+  default: return 0;
+  }
 L_359A2:
-  if (g.verb() != 3) goto L_35AC4;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   if (g.rd16(0xC4756) >= 0x26) goto L_359F4;
   r1 = g.po(5, g.subject());
   r2 = g.po(0x41, g.subject(), g.exe(Str::aRemember).c_str());
@@ -3101,17 +3352,21 @@ L_35AB0:
   g.print(g.msg(6, 0x105));
 L_35ABD:
   return 1;
-L_35AC4:
-  return 0;
 }
 
 int objh_173(Game &g, int mode) {
   std::string r2, r3, r4, r5, r6, r9;
   int v1, v7, v8;
-  if (mode == 4) goto L_35AD4;
-  if (mode != 3) goto L_35B41;
+  switch (mode) {
+  case 0x3: break;
+  case 0x4: goto L_35AD4;
+  default: goto L_35B41;
+  }
 L_35AD4:
-  if (g.dobj() != 0x40) goto L_35B41;
+  switch (g.dobj()) {
+  case 0x40: break;
+  default: goto L_35B41;
+  }
   if (g.rd8(0xC494A) != 0) goto L_35AFA;
   g.print(g.msg(6, 0x106));
   goto L_35B39;
@@ -3123,10 +3378,15 @@ L_35AFA:
 L_35B39:
   return 1;
 L_35B41:
-  if (mode != 6) goto L_35C5C;
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_35C5C;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_35BA4;
-  if (g.verb() != 3) goto L_35C5C;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_35BA4;
+  case 0x3: break;
+  default: return 0;
+  }
   if (g.rd8(0xC494A) == 0) goto L_35B8F;
   r3 = g.po(0x11, g.subject());
   g.print(g.msg(6, 0x108), r3);
@@ -3152,8 +3412,6 @@ L_35C2E:
   g.print(g.msg(6, 0x10B), r9);
 L_35C54:
   return 1;
-L_35C5C:
-  return 0;
 }
 
 int objh_193(Game &g, int mode) {
@@ -3161,30 +3419,21 @@ int objh_193(Game &g, int mode) {
   std::string r1, r2;
   int v3, v4;
   g.wr32(0xCFC38, 0);
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_368AD;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_366A3;
-  if (mode == 6) goto L_367C0;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_366A3;
+  case 0x6: goto L_367C0;
+  default: return 0;
+  }
 L_366A3:
-  if ((unsigned)(g.verb()) < (unsigned)(0x16)) goto L_366DD;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_36700;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_366CF;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_36715;
-  if ((unsigned)(g.verb()) < (unsigned)(0x25)) goto L_368AD;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x25)) goto L_36715;
-  if (g.verb() == 0x31) goto L_36753;
-  return 0;
-L_366CF:
-  if (g.verb() == 0x18) goto L_36768;
-  return 0;
-L_366DD:
-  if ((unsigned)(g.verb()) < (unsigned)(0xA)) goto L_366F6;
-  if ((unsigned)(g.verb()) <= (unsigned)(0xA)) goto L_36768;
-  if (g.verb() == 0x15) goto L_367AB;
-  return 0;
-L_366F6:
-  if (g.verb() == 2) goto L_3672A;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: goto L_3672A;
+  case 0xA: case 0x18: goto L_36768;
+  case 0x15: goto L_367AB;
+  case 0x16: goto L_36700;
+  case 0x1F: case 0x25: goto L_36715;
+  case 0x31: goto L_36753;
+  default: return 0;
+  }
 L_36700:
   g.print(g.msg(7, 0x7));
   return 1;
@@ -3199,7 +3448,10 @@ L_36753:
   g.print(g.msg(7, 0xA));
   return 1;
 L_36768:
-  if (g.dobj() != 0x36) goto L_36789;
+  switch (g.dobj()) {
+  case 0x36: break;
+  default: goto L_36789;
+  }
   g.print(g.msg(7, 0xB));
   return 1;
 L_36789:
@@ -3210,17 +3462,13 @@ L_367AB:
   g.print(g.msg(7, 0xD));
   return 1;
 L_367C0:
-  if ((unsigned)(g.verb()) < (unsigned)(0x16)) goto L_367E1;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_36820;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_368AD;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_3680B;
-  if (g.verb() == 0x25) goto L_3680B;
-  return 0;
-L_367E1:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_368AD;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_367F6;
-  if (g.verb() == 6) goto L_36835;
-  return 0;
+  switch (g.verb()) {
+  case 0x3: goto L_367F6;
+  case 0x6: goto L_36835;
+  case 0x16: goto L_36820;
+  case 0x1F: case 0x25: goto L_3680B;
+  default: return 0;
+  }
 L_367F6:
   g.print(g.msg(7, 0xE));
   return 1;
@@ -3253,34 +3501,27 @@ L_3688A:
   v4 = call_show_dialog_(g, g.rd16(0xCFC38), 0x1200);
 L_368A5:
   return 1;
-L_368AD:
-  return 0;
 }
 
 int objh_192(Game &g, int mode) {
   int ecx = 0;
   std::string r2, r3, r4, r6, r7, r8, r10, r11, r12, r13, r15, r16, r17, r18, r20, r21, r22, r28, r29, r32, r33, r35;
   int v1, v5, v9, v14, v19, v23, v24, v25, v26, v27, v30, v31, v34;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_371CD;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_36D61;
-  if (mode == 6) goto L_370A9;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_36D61;
+  case 0x6: goto L_370A9;
+  default: return 0;
+  }
 L_36D61:
-  if ((unsigned)(g.verb()) < (unsigned)(0x16)) goto L_36D9B;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_3705B;
-  if ((unsigned)(g.verb()) < (unsigned)(0x25)) goto L_36D85;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x25)) goto L_36DB7;
-  if (g.verb() == 0x31) goto L_36E29;
-  return 0;
-L_36D85:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1E)) goto L_371CD;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_36F46;
-  return 0;
-L_36D9B:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_371CD;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_36EA0;
-  if (g.verb() == 0x15) goto L_36F32;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: goto L_36EA0;
+  case 0x15: goto L_36F32;
+  case 0x16: goto L_3705B;
+  case 0x1E: case 0x1F: goto L_36F46;
+  case 0x25: goto L_36DB7;
+  case 0x31: goto L_36E29;
+  default: return 0;
+  }
 L_36DB7:
   v1 = g.flag(0x27);
   if (v1 != 0) goto L_36DED;
@@ -3322,7 +3563,10 @@ L_36F32:
   g.print(g.msg(7, 0x20));
   return 1;
 L_36F46:
-  if (g.dobj() != 0x19) goto L_36FDF;
+  switch (g.dobj()) {
+  case 0x19: break;
+  default: goto L_36FDF;
+  }
   v14 = g.flag(0x27);
   if (v14 != 0) goto L_36FA3;
   r15 = g.po(4, g.subject());
@@ -3358,15 +3602,12 @@ L_37089:
 L_370A2:
   return 1;
 L_370A9:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_370C9;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_370D6;
-  if ((unsigned)(g.verb()) < (unsigned)(0x34)) goto L_371CD;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x34)) goto L_370EA;
-  if (g.verb() == 0x3A) goto L_370EA;
-  return 0;
-L_370C9:
-  if (g.verb() == 1) goto L_371A5;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_371A5;
+  case 0x3: goto L_370D6;
+  case 0x34: case 0x3A: goto L_370EA;
+  default: return 0;
+  }
 L_370D6:
   g.print(g.msg(7, 0x26));
   return 1;
@@ -3393,22 +3634,23 @@ L_371A5:
   r35 = g.po(4, g.subject());
   g.print(g.msg(7, 0x29), r35);
   return 1;
-L_371CD:
-  return 0;
 }
 
 int objh_205(Game &g, int mode) {
   int edx = 0;
   std::string r2, r3, r4, r5, r6, r15;
   int v1, v7, v8, v9, v10, v11, v12, v13, v14, v16, v17, v18, v19, v20;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_379DC;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_3775D;
-  if (mode == 6) goto L_3781D;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_3775D;
+  case 0x6: goto L_3781D;
+  default: return 0;
+  }
 L_3775D:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_379DC;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_37796;
-  if (g.verb() != 0x16) goto L_379DC;
+  switch (g.verb()) {
+  case 0x15: goto L_37796;
+  case 0x16: break;
+  default: return 0;
+  }
   edx = 0;
   v1 = call_make_voice_(g, 0xDDC, 0);
   g.print(g.msg(7, 0x2B));
@@ -3422,23 +3664,13 @@ L_37796:
   g.print(g.msg(7, 0x2C), r6, r5, r4, r3, r2);
   return 1;
 L_3781D:
-  if ((unsigned)(g.verb()) < (unsigned)(0x20)) goto L_3784E;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x20)) goto L_378A3;
-  if ((unsigned)(g.verb()) < (unsigned)(0x25)) goto L_37845;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x25)) goto L_378A3;
-  if (g.verb() == 0x3A) goto L_379B4;
-  return 0;
-L_37845:
-  if (g.verb() == 0x22) goto L_378A3;
-  return 0;
-L_3784E:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_37862;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_3786B;
-  if (g.verb() == 8) goto L_379C8;
-  return 0;
-L_37862:
-  if (g.verb() == 1) goto L_378A3;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: case 0x20: case 0x22: case 0x25: goto L_378A3;
+  case 0x3: goto L_3786B;
+  case 0x8: goto L_379C8;
+  case 0x3A: goto L_379B4;
+  default: return 0;
+  }
 L_3786B:
   g.print(g.msg(7, 0x2D));
   edx = g.rd32(0xADE94);
@@ -3493,25 +3725,29 @@ L_379B4:
 L_379C8:
   g.print(g.msg(7, 0x32));
   return 1;
-L_379DC:
-  return 0;
 }
 
 int objh_209(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7, r8, r9;
   int v10, v11, v12, v13, v14, v15, v16;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_3846B;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_381B9;
-  if (mode == 6) goto L_38345;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_381B9;
+  case 0x6: goto L_38345;
+  default: return 0;
+  }
 L_381B9:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_381DF;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_382B3;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_3829F;
-  if (g.verb() == 0x31) goto L_38272;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_381DF;
+  case 0x15: goto L_382B3;
+  case 0x16: goto L_3829F;
+  case 0x31: goto L_38272;
+  default: return 0;
+  }
 L_381DF:
-  if (g.verb() != 2) goto L_3846B;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   r1 = g.po(6, g.dobj());
   r2 = g.po(0x44, g.subject(), g.exe(Str::aGrab).c_str());
   r3 = g.po(0x54, g.dobj(), g.exe(Str::aHang_0).c_str());
@@ -3527,10 +3763,11 @@ L_3829F:
   g.print(g.msg(7, 0x42));
   return 1;
 L_382B3:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x43)) goto L_3846B;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x43)) goto L_382CF;
-  if (g.dobj() == 0x46) goto L_38331;
-  return 0;
+  switch (g.dobj()) {
+  case 0x43: goto L_382CF;
+  case 0x46: goto L_38331;
+  default: return 0;
+  }
 L_382CF:
   r7 = g.po(0x41, g.subject(), g.exe(Str::aRetrieve_0).c_str());
   r8 = g.po(0x40, g.subject(), g.exe(Str::aGive_3).c_str());
@@ -3541,17 +3778,12 @@ L_38331:
   g.print(g.msg(7, 0x44));
   return 1;
 L_38345:
-  if ((unsigned)(g.verb()) < (unsigned)(0x16)) goto L_38371;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_3829F;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_3846B;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_3829F;
-  if (g.verb() == 0x25) goto L_3829F;
-  return 0;
-L_38371:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_3846B;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_38385;
-  if (g.verb() == 8) goto L_38399;
-  return 0;
+  switch (g.verb()) {
+  case 0x3: goto L_38385;
+  case 0x8: goto L_38399;
+  case 0x16: case 0x1F: case 0x25: goto L_3829F;
+  default: return 0;
+  }
 L_38385:
   g.print(g.msg(7, 0x45));
   return 1;
@@ -3581,25 +3813,33 @@ L_38427:
   v16 = call_move_to_current_room_(g, 0x3A);
 L_38464:
   return 1;
-L_3846B:
-  return 0;
 }
 
 int objh_191(Game &g, int mode) {
   std::string r2, r3, r5, r6, r7, r8, r9, r11, r12;
   int v1, v4, v10;
-  if ((unsigned)(mode) < (unsigned)(6)) goto L_38C71;
-  if ((unsigned)(mode) <= (unsigned)(6)) goto L_38DE5;
-  if (mode == 0x15) goto L_38D41;
-  return 0;
+  switch (mode) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: goto L_38C71;
+  case 0x6: goto L_38DE5;
+  case 0x15: goto L_38D41;
+  default: return 0;
+  }
 L_38C71:
-  if (mode != 4) goto L_38E97;
-  if ((unsigned)(g.verb()) < (unsigned)(0x16)) goto L_38C94;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_38D2D;
-  if (g.verb() == 0x31) goto L_38CF8;
-  goto L_38D41;
+  switch (mode) {
+  case 0x4: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: goto L_38C94;
+  case 0x16: goto L_38D2D;
+  case 0x31: goto L_38CF8;
+  default: goto L_38D41;
+  }
 L_38C94:
-  if (g.verb() != 2) goto L_38D41;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: goto L_38D41;
+  }
   v1 = g.flag(0x27);
   if (v1 != 0) goto L_38CCB;
   r2 = g.po(0x11, g.subject());
@@ -3612,7 +3852,10 @@ L_38CF1:
   return 1;
 L_38CF8:
   g.print(g.msg(7, 0x4E));
-  if (g.dobj() != 0x3B) goto L_38D19;
+  switch (g.dobj()) {
+  case 0x3B: break;
+  default: goto L_38D19;
+  }
   g.print(g.exe(Str::aAnnointing).c_str());
   goto L_38D26;
 L_38D19:
@@ -3637,17 +3880,12 @@ L_38D77:
 L_38DDE:
   return 1;
 L_38DE5:
-  if ((unsigned)(g.verb()) < (unsigned)(0x16)) goto L_38E11;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_38D2D;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_38E97;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_38D2D;
-  if (g.verb() == 0x25) goto L_38D2D;
-  return 0;
-L_38E11:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_38E97;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_38E25;
-  if (g.verb() == 4) goto L_38E6F;
-  return 0;
+  switch (g.verb()) {
+  case 0x3: goto L_38E25;
+  case 0x4: goto L_38E6F;
+  case 0x16: case 0x1F: case 0x25: goto L_38D2D;
+  default: return 0;
+  }
 L_38E25:
   v10 = g.world().hasAttr(0xC7, 0xC);
   if (v10 == 0) goto L_38E5B;
@@ -3662,25 +3900,29 @@ L_38E6F:
   r12 = g.po(0x11, g.subject());
   g.print(g.msg(7, 0x54), r12);
   return 1;
-L_38E97:
-  return 0;
 }
 
 int objh_195(Game &g, int mode) {
   std::string r2, r3, r4, r5, r6, r7, r8;
   int v1, v9;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_3905C;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_38EB5;
-  if (mode == 6) goto L_38F61;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_38EB5;
+  case 0x6: goto L_38F61;
+  default: return 0;
+  }
 L_38EB5:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_38ECF;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_38EEC;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_38F00;
-  if (g.verb() == 0x31) goto L_38F20;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_38ECF;
+  case 0x15: goto L_38EEC;
+  case 0x16: goto L_38F00;
+  case 0x31: goto L_38F20;
+  default: return 0;
+  }
 L_38ECF:
-  if (g.verb() != 2) goto L_3905C;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   g.print(g.msg(7, 0x55));
   return 1;
 L_38EEC:
@@ -3696,14 +3938,18 @@ L_38F20:
   g.print(g.msg(7, 0x58), r3, r2);
   return 1;
 L_38F61:
-  if ((unsigned)(g.verb()) < (unsigned)(0x16)) goto L_38F89;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_3903C;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_3905C;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_38FFB;
-  if (g.verb() == 0x25) goto L_38FE7;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: goto L_38F89;
+  case 0x16: goto L_3903C;
+  case 0x1F: goto L_38FFB;
+  case 0x25: goto L_38FE7;
+  default: return 0;
+  }
 L_38F89:
-  if (g.verb() != 3) goto L_3905C;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   r4 = g.po(0x40, g.subject(), g.exe(Str::aTake_4).c_str());
   r5 = g.po(0x14, g.subject());
   r6 = g.po(0x11, g.subject());
@@ -3721,24 +3967,28 @@ L_3903C:
   v9 = call_make_voice_(g, 0xDDC, 0);
   g.print(g.msg(7, 0x5C));
   return 1;
-L_3905C:
-  return 0;
 }
 
 int objh_196(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7, r8;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_391FF;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_39077;
-  if (mode == 6) goto L_391AA;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_39077;
+  case 0x6: goto L_391AA;
+  default: return 0;
+  }
 L_39077:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_3909C;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_39184;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_39197;
-  if (g.verb() == 0x31) goto L_3912B;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_3909C;
+  case 0x15: goto L_39184;
+  case 0x16: goto L_39197;
+  case 0x31: goto L_3912B;
+  default: return 0;
+  }
 L_3909C:
-  if (g.verb() != 2) goto L_391FF;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   r1 = g.po(0x44, g.dobj(), g.exe(Str::aFall).c_str());
   r2 = g.po(6, g.dobj());
   r3 = g.po(0x40, g.subject(), g.exe(Str::aHave_4).c_str());
@@ -3759,44 +4009,45 @@ L_39197:
   g.print(g.msg(7, 0x60));
   return 1;
 L_391AA:
-  if ((unsigned)(g.verb()) < (unsigned)(0x16)) goto L_391CD;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_39197;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_391C5;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_39197;
-  if (g.verb() == 0x25) goto L_39197;
-  return 0;
-L_391C5:
-  if (g.verb() == 0x1A) goto L_391EC;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: goto L_391CD;
+  case 0x16: case 0x1F: case 0x25: goto L_39197;
+  case 0x1A: goto L_391EC;
+  default: return 0;
+  }
 L_391CD:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_391FF;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_391EC;
-  if (g.verb() != 3) goto L_391FF;
+  switch (g.verb()) {
+  case 0x1: goto L_391EC;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(7, 0x61));
   return 1;
 L_391EC:
   g.print(g.msg(7, 0x62));
   return 1;
-L_391FF:
-  return 0;
 }
 
 int objh_197(Game &g, int mode) {
   std::string r2, r3, r5, r6, r11;
   int v1, v4, v7, v8, v9, v10, v12, v13, v14, v15, v16;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_3945B;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_3921F;
-  if (mode == 6) goto L_39308;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_3921F;
+  case 0x6: goto L_39308;
+  default: return 0;
+  }
 L_3921F:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_3945B;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_39238;
-  if (g.verb() != 0x31) goto L_3945B;
+  switch (g.verb()) {
+  case 0x2: goto L_39238;
+  case 0x31: break;
+  default: return 0;
+  }
 L_39238:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x3B)) goto L_3945B;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x3B)) goto L_39255;
-  if (g.dobj() == 0x53) goto L_392B1;
-  return 0;
+  switch (g.dobj()) {
+  case 0x3B: goto L_39255;
+  case 0x53: goto L_392B1;
+  default: return 0;
+  }
 L_39255:
   v1 = g.flag(0x27);
   if (v1 != 0) goto L_39283;
@@ -3820,13 +4071,18 @@ L_392DF:
 L_39300:
   return 1;
 L_39308:
-  if ((unsigned)(g.verb()) < (unsigned)(4)) goto L_3932B;
-  if ((unsigned)(g.verb()) <= (unsigned)(4)) goto L_393E0;
-  if ((unsigned)(g.verb()) <= (unsigned)(5)) goto L_39395;
-  if (g.verb() == 0x1C) goto L_3937D;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: goto L_3932B;
+  case 0x4: goto L_393E0;
+  case 0x5: goto L_39395;
+  case 0x1C: goto L_3937D;
+  default: return 0;
+  }
 L_3932B:
-  if (g.verb() != 3) goto L_3945B;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   v7 = g.flag(6);
   if (v7 == 0) goto L_39368;
   v8 = g.flag(0x27);
@@ -3861,7 +4117,10 @@ L_393E0:
 L_39406:
   v14 = g.flag(6);
   if (v14 == 0) goto L_39446;
-  if (g.verb() != 0x1C) goto L_3943F;
+  switch (g.verb()) {
+  case 0x1C: break;
+  default: goto L_3943F;
+  }
   v15 = call_make_voice_(g, 0xDB0, 0);
   v16 = call_delay_animate_(g, 0x1F4);
   g.print(g.msg(7, 0x6B));
@@ -3873,21 +4132,26 @@ L_39446:
   g.print(g.msg(7, 0x6D));
 L_39453:
   return 1;
-L_3945B:
-  return 0;
 }
 
 int objh_198(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_394BF;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_3946F;
-  if (mode == 6) goto L_3948C;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_3946F;
+  case 0x6: goto L_3948C;
+  default: return 0;
+  }
 L_3946F:
-  if (g.verb() != 2) goto L_394BF;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   g.print(g.msg(7, 0x6E));
   return 1;
 L_3948C:
-  if (g.verb() != 3) goto L_394BF;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   if (g.currentRoom() != 0xC6) goto L_394AC;
   g.print(g.msg(7, 0x6F));
   goto L_394B9;
@@ -3895,49 +4159,64 @@ L_394AC:
   g.print(g.msg(7, 0x70));
 L_394B9:
   return 1;
-L_394BF:
-  return 0;
 }
 
 int objh_199(Game &g, int mode) {
   int v1;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_3954D;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_394DB;
-  if (mode == 6) goto L_3952E;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_394DB;
+  case 0x6: goto L_3952E;
+  default: return 0;
+  }
 L_394DB:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_394F1;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_3950B;
-  if (g.verb() == 0x31) goto L_394F6;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_394F1;
+  case 0x15: goto L_3950B;
+  case 0x31: goto L_394F6;
+  default: return 0;
+  }
 L_394F1:
-  if (g.verb() != 2) goto L_3954D;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
 L_394F6:
   g.print(g.msg(7, 0x71));
   return 1;
 L_3950B:
-  if (g.dobj() != 0x46) goto L_3954D;
+  switch (g.dobj()) {
+  case 0x46: break;
+  default: return 0;
+  }
   v1 = g.command(2, 0x46, 0xCF);
   return v1;
 L_3952E:
-  if (g.verb() != 3) goto L_3954D;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(7, 0x72));
   return 1;
-L_3954D:
-  return 0;
 }
 
 int objh_200(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_395B3;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_39563;
-  if (mode == 6) goto L_39580;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_39563;
+  case 0x6: goto L_39580;
+  default: return 0;
+  }
 L_39563:
-  if (g.verb() != 2) goto L_395B3;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   g.print(g.msg(7, 0x73));
   return 1;
 L_39580:
-  if (g.verb() != 3) goto L_395B3;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   if (g.currentRoom() != 0xC6) goto L_395A0;
   g.print(g.msg(7, 0x74));
   goto L_395AD;
@@ -3945,26 +4224,30 @@ L_395A0:
   g.print(g.msg(7, 0x75));
 L_395AD:
   return 1;
-L_395B3:
-  return 0;
 }
 
 int objh_201(Game &g, int mode) {
   std::string r1, r4, r5, r6;
   int v2, v3, v7;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_3973B;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_395D1;
-  if (mode == 6) goto L_39650;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_395D1;
+  case 0x6: goto L_39650;
+  default: return 0;
+  }
 L_395D1:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1B)) goto L_3973B;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1B)) goto L_39612;
-  if (g.verb() != 0x31) goto L_3973B;
+  switch (g.verb()) {
+  case 0x1B: goto L_39612;
+  case 0x31: break;
+  default: return 0;
+  }
   r1 = g.po(1, g.subject());
   g.print(g.msg(7, 0x76), r1);
   return 1;
 L_39612:
-  if (g.dobj() != 0x3C) goto L_3973B;
+  switch (g.dobj()) {
+  case 0x3C: break;
+  default: return 0;
+  }
   v2 = g.flag(6);
   if (v2 == 0) goto L_3963C;
   g.print(g.msg(7, 0x77));
@@ -3974,14 +4257,17 @@ L_3963C:
 L_39649:
   return 1;
 L_39650:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_39674;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_3970D;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_3973B;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_39691;
-  if (g.verb() == 0x25) goto L_39691;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: goto L_39674;
+  case 0x3: goto L_3970D;
+  case 0x1F: case 0x25: goto L_39691;
+  default: return 0;
+  }
 L_39674:
-  if (g.verb() != 1) goto L_3973B;
+  switch (g.verb()) {
+  case 0x1: break;
+  default: return 0;
+  }
   g.print(g.msg(7, 0x79));
   return 1;
 L_39691:
@@ -4005,23 +4291,27 @@ L_39727:
   g.print(g.msg(7, 0x7D));
 L_39734:
   return 1;
-L_3973B:
-  return 0;
 }
 
 int objh_202(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7, r8, r9;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_398BA;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_39757;
-  if (mode == 6) goto L_3986E;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_39757;
+  case 0x6: goto L_3986E;
+  default: return 0;
+  }
 L_39757:
-  if ((unsigned)(g.verb()) < (unsigned)(0x16)) goto L_39773;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_3985B;
-  if (g.verb() == 0x31) goto L_3981B;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: goto L_39773;
+  case 0x16: goto L_3985B;
+  case 0x31: goto L_3981B;
+  default: return 0;
+  }
 L_39773:
-  if (g.verb() != 2) goto L_398BA;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   r1 = g.po(6, g.dobj());
   r2 = g.po(0x40, g.subject(), g.exe(Str::aPick_1).c_str());
   r3 = g.po(0x44, g.dobj(), g.exe(Str::aLook_3).c_str());
@@ -4039,32 +4329,35 @@ L_3985B:
   g.print(g.msg(7, 0x80));
   return 1;
 L_3986E:
-  if ((unsigned)(g.verb()) < (unsigned)(0x16)) goto L_39889;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_3985B;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_398BA;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_3985B;
-  if (g.verb() == 0x25) goto L_3985B;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: goto L_39889;
+  case 0x16: case 0x1F: case 0x25: goto L_3985B;
+  default: return 0;
+  }
 L_39889:
-  if (g.verb() != 3) goto L_398BA;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   r9 = g.po(0x41, g.subject(), g.exe(Str::aStand_0).c_str());
   g.print(g.msg(7, 0x81), r9);
   return 1;
-L_398BA:
-  return 0;
 }
 
 int objh_203(Game &g, int mode) {
   std::string r2;
   int v1;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_39975;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_398D5;
-  if (mode == 6) goto L_39938;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_398D5;
+  case 0x6: goto L_39938;
+  default: return 0;
+  }
 L_398D5:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_39975;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_398EE;
-  if (g.verb() != 0x31) goto L_39975;
+  switch (g.verb()) {
+  case 0x2: goto L_398EE;
+  case 0x31: break;
+  default: return 0;
+  }
 L_398EE:
   v1 = g.flag(0x27);
   if (v1 != 0) goto L_39924;
@@ -4076,36 +4369,39 @@ L_39924:
 L_39931:
   return 1;
 L_39938:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_39975;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_3994D;
-  if (g.verb() == 0x1F) goto L_39961;
-  return 0;
+  switch (g.verb()) {
+  case 0x3: goto L_3994D;
+  case 0x1F: goto L_39961;
+  default: return 0;
+  }
 L_3994D:
   g.print(g.msg(7, 0x84));
   return 1;
 L_39961:
   g.print(g.msg(7, 0x85));
   return 1;
-L_39975:
-  return 0;
 }
 
 int objh_207(Game &g, int mode) {
   std::string r1, r2, r3, r4, r6, r7, r8;
   int v5, v9, v10;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_39B09;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_39995;
-  if (mode == 6) goto L_39AAD;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_39995;
+  case 0x6: goto L_39AAD;
+  default: return 0;
+  }
 L_39995:
-  if ((unsigned)(g.verb()) < (unsigned)(0x16)) goto L_399C1;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_39A99;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_39B09;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_39A38;
-  if (g.verb() == 0x25) goto L_39A38;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: goto L_399C1;
+  case 0x16: goto L_39A99;
+  case 0x1F: case 0x25: goto L_39A38;
+  default: return 0;
+  }
 L_399C1:
-  if (g.verb() != 2) goto L_39B09;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   r1 = g.po(5, g.subject());
   r2 = g.po(0x42, g.dobj(), g.exe(Str::aRoll).c_str());
   r3 = g.po(2, g.dobj());
@@ -4123,10 +4419,11 @@ L_39A99:
   g.print(g.msg(7, 0x88));
   return 1;
 L_39AAD:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_39B09;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_39AC2;
-  if (g.verb() == 9) goto L_39AD6;
-  return 0;
+  switch (g.verb()) {
+  case 0x3: goto L_39AC2;
+  case 0x9: goto L_39AD6;
+  default: return 0;
+  }
 L_39AC2:
   g.print(g.msg(7, 0x89));
   return 1;
@@ -4139,24 +4436,28 @@ L_39AF5:
   g.print(g.msg(7, 0x3C));
 L_39B02:
   return 1;
-L_39B09:
-  return 0;
 }
 
 int objh_210(Game &g, int mode) {
   std::string r1;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_39BC9;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_39B27;
-  if (mode == 6) goto L_39B96;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_39B27;
+  case 0x6: goto L_39B96;
+  default: return 0;
+  }
 L_39B27:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_39B40;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_39B83;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_39B70;
-  if (g.verb() == 0x31) goto L_39B49;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_39B40;
+  case 0x15: goto L_39B83;
+  case 0x16: goto L_39B70;
+  case 0x31: goto L_39B49;
+  default: return 0;
+  }
 L_39B40:
-  if (g.verb() != 2) goto L_39BC9;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
 L_39B49:
   r1 = g.po(5, g.subject());
   g.print(g.msg(7, 0x8A), r1);
@@ -4168,41 +4469,42 @@ L_39B83:
   g.print(g.msg(7, 0x8C));
   return 1;
 L_39B96:
-  if ((unsigned)(g.verb()) < (unsigned)(0x16)) goto L_39BB1;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_39B70;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_39BC9;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_39B70;
-  if (g.verb() == 0x25) goto L_39B70;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: goto L_39BB1;
+  case 0x16: case 0x1F: case 0x25: goto L_39B70;
+  default: return 0;
+  }
 L_39BB1:
-  if (g.verb() != 3) goto L_39BC9;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(7, 0x8D));
   return 1;
-L_39BC9:
-  return 0;
 }
 
 int objh_211(Game &g, int mode) {
   std::string r1, r2;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_39CA5;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_39BDF;
-  if (mode == 6) goto L_39C00;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_39BDF;
+  case 0x6: goto L_39C00;
+  default: return 0;
+  }
 L_39BDF:
-  if (g.verb() != 2) goto L_39CA5;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   g.print(g.msg(7, 0x8E));
   return 1;
 L_39C00:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_39C19;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_39C3F;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x20)) goto L_39C7E;
-  if (g.verb() == 0x25) goto L_39C3F;
-  return 0;
-L_39C19:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_39CA5;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_39C2C;
-  if (g.verb() == 4) goto L_39C6B;
-  return 0;
+  switch (g.verb()) {
+  case 0x3: goto L_39C2C;
+  case 0x4: goto L_39C6B;
+  case 0x1F: case 0x25: goto L_39C3F;
+  case 0x20: goto L_39C7E;
+  default: return 0;
+  }
 L_39C2C:
   g.print(g.msg(7, 0x8F));
   return 1;
@@ -4217,23 +4519,27 @@ L_39C7E:
   r2 = g.po(5, g.subject());
   g.print(g.msg(7, 0x92), r2);
   return 1;
-L_39CA5:
-  return 0;
 }
 
 int objh_213(Game &g, int mode) {
   std::string r1, r2, r3, r4;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_39DC4;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_39CBB;
-  if (mode == 6) goto L_39D12;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_39CBB;
+  case 0x6: goto L_39D12;
+  default: return 0;
+  }
 L_39CBB:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_39CCF;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_39CEB;
-  if (g.verb() == 0x31) goto L_39CD8;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_39CCF;
+  case 0x15: goto L_39CEB;
+  case 0x31: goto L_39CD8;
+  default: return 0;
+  }
 L_39CCF:
-  if (g.verb() != 2) goto L_39DC4;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
 L_39CD8:
   g.print(g.msg(7, 0x93));
   return 1;
@@ -4242,16 +4548,19 @@ L_39CEB:
   g.print(g.msg(7, 0x94), r1);
   return 1;
 L_39D12:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1A)) goto L_39D31;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1A)) goto L_39CEB;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_39DC4;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_39D6B;
-  if (g.verb() == 0x25) goto L_39D58;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: goto L_39D31;
+  case 0x1A: goto L_39CEB;
+  case 0x1F: goto L_39D6B;
+  case 0x25: goto L_39D58;
+  default: return 0;
+  }
 L_39D31:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_39DC4;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_39CEB;
-  if (g.verb() != 3) goto L_39DC4;
+  switch (g.verb()) {
+  case 0x1: goto L_39CEB;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(7, 0x95));
   return 1;
 L_39D58:
@@ -4263,34 +4572,32 @@ L_39D6B:
   r4 = g.po(0x51, g.subject(), g.exe(Str::aTry).c_str());
   g.print(g.msg(7, 0x97), r4, r3, r2);
   return 1;
-L_39DC4:
-  return 0;
 }
 
 int objh_214(Game &g, int mode) {
   std::string r1, r2;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_39E8B;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_39DDB;
-  if (mode == 6) goto L_39E1B;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_39DDB;
+  case 0x6: goto L_39E1B;
+  default: return 0;
+  }
 L_39DDB:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_39E8B;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_39DF4;
-  if (g.verb() != 0x15) goto L_39E8B;
+  switch (g.verb()) {
+  case 0x2: goto L_39DF4;
+  case 0x15: break;
+  default: return 0;
+  }
 L_39DF4:
   r1 = g.po(2, g.dobj());
   g.print(g.msg(7, 0x98), r1);
   return 1;
 L_39E1B:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_39E36;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_39E3E;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_39E8B;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_39E64;
-  if (g.verb() == 0x25) goto L_39E64;
-  return 0;
-L_39E36:
-  if (g.verb() == 1) goto L_39E51;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_39E51;
+  case 0x3: goto L_39E3E;
+  case 0x1F: case 0x25: goto L_39E64;
+  default: return 0;
+  }
 L_39E3E:
   g.print(g.msg(7, 0x99));
   return 1;
@@ -4301,25 +4608,30 @@ L_39E64:
   r2 = g.po(5, g.subject());
   g.print(g.msg(7, 0x9B), r2);
   return 1;
-L_39E8B:
-  return 0;
 }
 
 int objh_215(Game &g, int mode) {
   std::string r2, r4, r5, r6;
   int v1, v3;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_3A021;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_39EA9;
-  if (mode == 6) goto L_39F51;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_39EA9;
+  case 0x6: goto L_39F51;
+  default: return 0;
+  }
 L_39EA9:
-  if (g.verb() != 2) goto L_3A021;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   if ((unsigned)(g.dobj()) < (unsigned)(0x3B)) goto L_39ECD;
   if ((unsigned)(g.dobj()) <= (unsigned)(0x3B)) goto L_39F15;
   if (g.dobj() == 0x53) goto L_39EE7;
   goto L_39F29;
 L_39ECD:
-  if (g.dobj() != 0x26) goto L_39F29;
+  switch (g.dobj()) {
+  case 0x26: break;
+  default: goto L_39F29;
+  }
   g.print(g.msg(7, 0x9C));
   return 1;
 L_39EE7:
@@ -4339,15 +4651,12 @@ L_39F29:
   g.print(g.msg(7, 0xA0), r2);
   return 1;
 L_39F51:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_39F79;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_39F82;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_3A021;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_39FF9;
-  if (g.verb() == 0x25) goto L_39FF9;
-  return 0;
-L_39F79:
-  if (g.verb() == 1) goto L_39FD1;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_39FD1;
+  case 0x3: goto L_39F82;
+  case 0x1F: case 0x25: goto L_39FF9;
+  default: return 0;
+  }
 L_39F82:
   v3 = g.flag(0x2E);
   if (v3 == 0) goto L_39FA4;
@@ -4366,21 +4675,21 @@ L_39FF9:
   r6 = g.po(5, g.subject());
   g.print(g.msg(7, 0xA4), r6);
   return 1;
-L_3A021:
-  return 0;
 }
 
 int objh_216(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_3A200;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_3A03F;
-  if (mode == 6) goto L_3A197;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_3A03F;
+  case 0x6: goto L_3A197;
+  default: return 0;
+  }
 L_3A03F:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_3A200;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_3A05B;
-  if (g.verb() == 0x15) goto L_3A0DC;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: goto L_3A05B;
+  case 0x15: goto L_3A0DC;
+  default: return 0;
+  }
 L_3A05B:
   r1 = g.po(6, g.dobj());
   r2 = g.po(6, g.dobj());
@@ -4390,7 +4699,10 @@ L_3A05B:
   g.print(g.msg(7, 0xA5), r5, r4, r3, r2, r1);
   return 1;
 L_3A0DC:
-  if (g.dobj() != 0x43) goto L_3A173;
+  switch (g.dobj()) {
+  case 0x43: break;
+  default: goto L_3A173;
+  }
   r6 = g.po(0x40, g.subject(), g.exe(Str::aRecover).c_str());
   r7 = g.po(5, g.subject());
   r8 = g.po(7, g.subject());
@@ -4403,13 +4715,12 @@ L_3A173:
   g.print(g.msg(7, 0xA7), r11);
   return 1;
 L_3A197:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_3A1AB;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_3A1B3;
-  if (g.verb() == 0x1A) goto L_3A1ED;
-  return 0;
-L_3A1AB:
-  if (g.verb() == 1) goto L_3A1C6;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_3A1C6;
+  case 0x3: goto L_3A1B3;
+  case 0x1A: goto L_3A1ED;
+  default: return 0;
+  }
 L_3A1B3:
   g.print(g.msg(7, 0xA8));
   return 1;
@@ -4420,20 +4731,20 @@ L_3A1C6:
 L_3A1ED:
   g.print(g.msg(7, 0xAA));
   return 1;
-L_3A200:
-  return 0;
 }
 
 int objh_217(Game &g, int mode) {
   std::string r1, r2, r3, r4;
-  if (mode != 6) goto L_3A2C5;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_3A225;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_3A22D;
-  if (g.verb() == 0x1A) goto L_3A299;
-  return 0;
-L_3A225:
-  if (g.verb() == 1) goto L_3A240;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_3A240;
+  case 0x3: goto L_3A22D;
+  case 0x1A: goto L_3A299;
+  default: return 0;
+  }
 L_3A22D:
   g.print(g.msg(7, 0xAB));
   return 1;
@@ -4447,16 +4758,19 @@ L_3A299:
   r4 = g.po(0x51, g.subject(), g.exe(Str::aGive_3).c_str());
   g.print(g.msg(7, 0xAD), r4);
   return 1;
-L_3A2C5:
-  return 0;
 }
 
 int objh_220(Game &g, int mode) {
   std::string r1, r2, r3;
-  if (mode != 6) goto L_3A354;
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_3A354;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_3A2F9;
-  if (g.verb() != 3) goto L_3A354;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_3A2F9;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(7, 0xAE));
   return 1;
 L_3A2F9:
@@ -4470,16 +4784,19 @@ L_3A335:
   g.print(g.msg(7, 0xB0), r3);
 L_3A34E:
   return 1;
-L_3A354:
-  return 0;
 }
 
 int objh_221(Game &g, int mode) {
   std::string r1, r2;
-  if (mode != 6) goto L_3A3C5;
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_3A3C5;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_3A381;
-  if (g.verb() != 3) goto L_3A3C5;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_3A381;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(7, 0xB1));
   return 1;
 L_3A381:
@@ -4492,54 +4809,66 @@ L_3A3A1:
   g.print(g.msg(7, 0xB3), r2);
 L_3A3BF:
   return 1;
-L_3A3C5:
-  return 0;
 }
 
 int objh_226(Game &g, int mode) {
-  if (mode != 6) goto L_3A40F;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_3A3E1;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_3A3E9;
-  if (g.verb() == 0xD) goto L_3A3E9;
-  return 0;
-L_3A3E1:
-  if (g.verb() == 1) goto L_3A3FC;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_3A3FC;
+  case 0x3: case 0xD: goto L_3A3E9;
+  default: return 0;
+  }
 L_3A3E9:
   g.print(g.msg(7, 0xB4));
   return 1;
 L_3A3FC:
   g.print(g.msg(7, 0xB5));
   return 1;
-L_3A40F:
-  return 0;
 }
 
 int objh_227(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7, r8;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_3A590;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_3A42B;
-  if (mode == 6) goto L_3A49A;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_3A42B;
+  case 0x6: goto L_3A49A;
+  default: return 0;
+  }
 L_3A42B:
-  if (g.verb() != 2) goto L_3A590;
-  if (g.dobj() != 0x2D) goto L_3A455;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
+  switch (g.dobj()) {
+  case 0x2D: break;
+  default: goto L_3A455;
+  }
   g.print(g.msg(7, 0xB6));
   goto L_3A494;
 L_3A455:
-  if (g.dobj() != 0x26) goto L_3A46D;
+  switch (g.dobj()) {
+  case 0x26: break;
+  default: goto L_3A46D;
+  }
   g.print(g.msg(7, 0xB7));
   return 1;
 L_3A46D:
-  if (g.dobj() == 0x46) goto L_3A590;
+  switch (g.dobj()) {
+  case 0x46: return 0;
+  default: break;
+  }
   r1 = g.po(0x52, g.dobj(), g.exe(0xA4738).c_str());
   g.print(g.msg(7, 0xB8), r1);
 L_3A494:
   return 1;
 L_3A49A:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_3A590;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_3A4C6;
-  if (g.verb() != 3) goto L_3A590;
+  switch (g.verb()) {
+  case 0x1: goto L_3A4C6;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(7, 0xB9));
   return 1;
 L_3A4C6:
@@ -4558,41 +4887,46 @@ L_3A571:
   r8 = g.po(0x11, g.subject());
   g.print(g.msg(7, 0xB0), r8);
   return 1;
-L_3A590:
-  return 0;
 }
 
 int objh_228(Game &g, int mode) {
   std::string r1, r2, r3;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_3A622;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_3A5A7;
-  if (mode == 6) goto L_3A605;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_3A5A7;
+  case 0x6: goto L_3A605;
+  default: return 0;
+  }
 L_3A5A7:
-  if (g.verb() != 2) goto L_3A622;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   r1 = g.po(5, g.subject());
   r2 = g.po(2, g.dobj());
   r3 = g.po(0x51, g.subject(), g.exe(Str::aReach_0).c_str());
   g.print(g.msg(7, 0xBB), r3, r2, r1);
   return 1;
 L_3A605:
-  if (g.verb() != 3) goto L_3A622;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(7, 0xBC));
   return 1;
-L_3A622:
-  return 0;
 }
 
 int objh_229(Game &g, int mode) {
   std::string r1, r2, r3, r4;
-  if (mode != 6) goto L_3A6FB;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_3A645;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_3A64D;
-  if (g.verb() == 0xD) goto L_3A660;
-  return 0;
-L_3A645:
-  if (g.verb() == 1) goto L_3A6A5;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_3A6A5;
+  case 0x3: goto L_3A64D;
+  case 0xD: goto L_3A660;
+  default: return 0;
+  }
 L_3A64D:
   g.print(g.msg(7, 0xBD));
   return 1;
@@ -4613,20 +4947,20 @@ L_3A6D7:
   g.print(g.msg(7, 0xB3), r4);
 L_3A6F5:
   return 1;
-L_3A6FB:
-  return 0;
 }
 
 int objh_230(Game &g, int mode) {
   std::string r1, r2, r3;
-  if (mode != 6) goto L_3A7B0;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_3A71D;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_3A725;
-  if (g.verb() == 0xD) goto L_3A738;
-  return 0;
-L_3A71D:
-  if (g.verb() == 1) goto L_3A75F;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_3A75F;
+  case 0x3: goto L_3A725;
+  case 0xD: goto L_3A738;
+  default: return 0;
+  }
 L_3A725:
   g.print(g.msg(7, 0xC0));
   return 1;
@@ -4646,23 +4980,26 @@ L_3A791:
   g.print(g.msg(7, 0xB0), r3);
 L_3A7AA:
   return 1;
-L_3A7B0:
-  return 0;
 }
 
 int objh_232(Game &g, int mode) {
   std::string r1;
-  if (mode != 6) goto L_3A831;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1A)) goto L_3A7D8;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1A)) goto L_3A7F7;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_3A831;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_3A80A;
-  if (g.verb() == 0x25) goto L_3A80A;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: goto L_3A7D8;
+  case 0x1A: goto L_3A7F7;
+  case 0x1F: case 0x25: goto L_3A80A;
+  default: return 0;
+  }
 L_3A7D8:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_3A831;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_3A7F7;
-  if (g.verb() != 3) goto L_3A831;
+  switch (g.verb()) {
+  case 0x1: goto L_3A7F7;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(7, 0xC2));
   return 1;
 L_3A7F7:
@@ -4672,18 +5009,20 @@ L_3A80A:
   r1 = g.po(1, g.subject());
   g.print(g.msg(7, 0xC4), r1);
   return 1;
-L_3A831:
-  return 0;
 }
 
 int objh_234(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7, r8, r9, r10;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_3A9EC;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_3A84B;
-  if (mode == 6) goto L_3A8C6;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_3A84B;
+  case 0x6: goto L_3A8C6;
+  default: return 0;
+  }
 L_3A84B:
-  if (g.verb() != 0x31) goto L_3A9EC;
+  switch (g.verb()) {
+  case 0x31: break;
+  default: return 0;
+  }
   r1 = g.po(0x44, g.subject(), g.exe(Str::aSweep).c_str());
   r2 = g.po(5, g.subject());
   r3 = g.po(1, g.dobj());
@@ -4691,16 +5030,19 @@ L_3A84B:
   g.print(g.msg(7, 0xC5), r4, r3, r2, r1);
   return 1;
 L_3A8C6:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_3A8ED;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_3A9C5;
-  if ((unsigned)(g.verb()) < (unsigned)(0x25)) goto L_3A9EC;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x25)) goto L_3A999;
-  if (g.verb() == 0x35) goto L_3A93B;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_3A8ED;
+  case 0x1F: goto L_3A9C5;
+  case 0x25: goto L_3A999;
+  case 0x35: goto L_3A93B;
+  default: return 0;
+  }
 L_3A8ED:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_3A9EC;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_3A914;
-  if (g.verb() != 3) goto L_3A9EC;
+  switch (g.verb()) {
+  case 0x1: goto L_3A914;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(7, 0xC6));
   return 1;
 L_3A914:
@@ -4721,21 +5063,21 @@ L_3A9C5:
   r10 = g.po(1, g.subject());
   g.print(g.msg(7, 0xC4), r10);
   return 1;
-L_3A9EC:
-  return 0;
 }
 
 int objh_235(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_3ABE6;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_3AA07;
-  if (mode == 6) goto L_3AAD0;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_3AA07;
+  case 0x6: goto L_3AAD0;
+  default: return 0;
+  }
 L_3AA07:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_3ABE6;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_3AA23;
-  if (g.verb() == 0x31) goto L_3AAA4;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: goto L_3AA23;
+  case 0x31: goto L_3AAA4;
+  default: return 0;
+  }
 L_3AA23:
   r1 = g.po(0x26, g.dobj());
   r2 = g.po(0x44, g.subject(), g.exe(Str::aRetrieve_0).c_str());
@@ -4749,17 +5091,13 @@ L_3AAA4:
   g.print(g.msg(7, 0xCB), r6);
   return 1;
 L_3AAD0:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_3AAF7;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_3AB93;
-  if ((unsigned)(g.verb()) < (unsigned)(0x25)) goto L_3ABE6;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x25)) goto L_3AB93;
-  if (g.verb() == 0x37) goto L_3AB21;
-  return 0;
-L_3AAF7:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_3ABE6;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_3AB0E;
-  if (g.verb() == 0x1A) goto L_3ABBA;
-  return 0;
+  switch (g.verb()) {
+  case 0x3: goto L_3AB0E;
+  case 0x1A: goto L_3ABBA;
+  case 0x1F: case 0x25: goto L_3AB93;
+  case 0x37: goto L_3AB21;
+  default: return 0;
+  }
 L_3AB0E:
   g.print(g.msg(7, 0xCC));
   return 1;
@@ -4778,16 +5116,19 @@ L_3ABBA:
   r12 = g.po(0x51, g.subject(), g.exe(Str::aTry).c_str());
   g.print(g.msg(7, 0xCE), r12);
   return 1;
-L_3ABE6:
-  return 0;
 }
 
 int objh_236(Game &g, int mode) {
   int v1, v2, v3;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_3AC68;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_3AC4D;
-  if (mode != 6) goto L_3AC68;
-  if (g.verb() != 3) goto L_3AC37;
+  switch (mode) {
+  case 0x4: goto L_3AC4D;
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: goto L_3AC37;
+  }
   v1 = g.world().hasAttr(0xF8, 0xC);
   if (v1 == 0) goto L_3AC22;
   g.print(g.msg(7, 0xCF));
@@ -4802,39 +5143,44 @@ L_3AC37:
 L_3AC4D:
   v3 = g.command(g.verb(), g.dobj(), 0xFC);
   return v3;
-L_3AC68:
-  return 0;
 }
 
 int objh_237(Game &g, int mode) {
-  if (mode != 6) goto L_3ACB7;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_3AC89;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_3AC91;
-  if (g.verb() == 0x1A) goto L_3ACA4;
-  return 0;
-L_3AC89:
-  if (g.verb() == 1) goto L_3ACA4;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: case 0x1A: goto L_3ACA4;
+  case 0x3: goto L_3AC91;
+  default: return 0;
+  }
 L_3AC91:
   g.print(g.msg(7, 0xD1));
   return 1;
 L_3ACA4:
   g.print(g.msg(7, 0xD2));
   return 1;
-L_3ACB7:
-  return 0;
 }
 
 int objh_238(Game &g, int mode) {
   std::string r3;
   int v1, v2;
-  if (mode != 6) goto L_3AD4B;
-  if ((unsigned)(g.verb()) < (unsigned)(4)) goto L_3ACDB;
-  if ((unsigned)(g.verb()) <= (unsigned)(4)) goto L_3AD1E;
-  if (g.verb() == 0x1C) goto L_3ACF4;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: goto L_3ACDB;
+  case 0x4: goto L_3AD1E;
+  case 0x1C: goto L_3ACF4;
+  default: return 0;
+  }
 L_3ACDB:
-  if (g.verb() != 3) goto L_3AD4B;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(7, 0xD3));
   return 1;
 L_3ACF4:
@@ -4846,39 +5192,44 @@ L_3AD1E:
   r3 = g.po(0x51, g.subject(), g.exe(Str::aExamine_0).c_str());
   g.print(g.msg(7, 0xD5), r3);
   return 1;
-L_3AD4B:
-  return 0;
 }
 
 int objh_239(Game &g, int mode) {
-  if (mode != 6) goto L_3AD97;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_3AD69;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_3AD71;
-  if (g.verb() == 0x1A) goto L_3AD84;
-  return 0;
-L_3AD69:
-  if (g.verb() == 1) goto L_3AD84;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: case 0x1A: goto L_3AD84;
+  case 0x3: goto L_3AD71;
+  default: return 0;
+  }
 L_3AD71:
   g.print(g.msg(7, 0xD6));
   return 1;
 L_3AD84:
   g.print(g.msg(7, 0xD7));
   return 1;
-L_3AD97:
-  return 0;
 }
 
 int objh_241(Game &g, int mode) {
   std::string r1, r2, r6, r8, r9, r11;
   int v3, v4, v5, v7, v10;
-  if (mode != 6) goto L_3AF04;
-  if ((unsigned)(g.verb()) < (unsigned)(4)) goto L_3ADBF;
-  if ((unsigned)(g.verb()) <= (unsigned)(4)) goto L_3AEBA;
-  if (g.verb() == 0x1C) goto L_3AE09;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: goto L_3ADBF;
+  case 0x4: goto L_3AEBA;
+  case 0x1C: goto L_3AE09;
+  default: return 0;
+  }
 L_3ADBF:
-  if (g.verb() != 3) goto L_3AF04;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   r1 = g.po(4, g.subject());
   r2 = g.po(0x41, g.subject(), g.exe(Str::aExamine_0).c_str());
   g.print(g.msg(7, 0xD8), r2, r1);
@@ -4912,20 +5263,25 @@ L_3AEDC:
   g.print(g.msg(7, 0xDD), r11);
 L_3AEFD:
   return 1;
-L_3AF04:
-  return 0;
 }
 
 int objh_248(Game &g, int mode) {
   std::string r1, r2, r3, r5, r6, r7, r8, r10, r12, r13;
   int v4, v9, v11;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_3B3A7;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_3B16B;
-  if (mode == 6) goto L_3B1DF;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_3B16B;
+  case 0x6: goto L_3B1DF;
+  default: return 0;
+  }
 L_3B16B:
-  if (g.verb() != 0x4A) goto L_3B3A7;
-  if (g.dobj() != 0x40) goto L_3B3A7;
+  switch (g.verb()) {
+  case 0x4A: break;
+  default: return 0;
+  }
+  switch (g.dobj()) {
+  case 0x40: break;
+  default: return 0;
+  }
   if (g.subject() != 5) goto L_3B1A5;
   g.print(g.msg(7, 0xE3));
   goto L_3B1D7;
@@ -4936,23 +5292,15 @@ L_3B1A5:
 L_3B1D7:
   return 1;
 L_3B1DF:
-  if ((unsigned)(g.verb()) < (unsigned)(0x17)) goto L_3B212;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x17)) goto L_3B360;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1C)) goto L_3B204;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1C)) goto L_3B25F;
-  if (g.verb() == 0x38) goto L_3B34B;
-  return 0;
-L_3B204:
-  if (g.verb() == 0x1A) goto L_3B2EF;
-  return 0;
-L_3B212:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_3B223;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_3B231;
-  if (g.verb() == 4) goto L_3B280;
-  return 0;
-L_3B223:
-  if (g.verb() == 1) goto L_3B2EF;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: case 0x1A: goto L_3B2EF;
+  case 0x3: goto L_3B231;
+  case 0x4: goto L_3B280;
+  case 0x17: goto L_3B360;
+  case 0x1C: goto L_3B25F;
+  case 0x38: goto L_3B34B;
+  default: return 0;
+  }
 L_3B231:
   r3 = g.po(0x51, g.subject(), g.exe(0xA48EC).c_str());
   g.print(g.msg(7, 0xE5), r3);
@@ -4985,18 +5333,20 @@ L_3B360:
   r13 = g.po(0x51, g.subject(), g.exe(Str::aTake_4).c_str());
   g.print(g.msg(7, 0xEA), r13, r12);
   return 1;
-L_3B3A7:
-  return 0;
 }
 
 int objh_249(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_3B484;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_3B3C3;
-  if (mode == 6) goto L_3B44D;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_3B3C3;
+  case 0x6: goto L_3B44D;
+  default: return 0;
+  }
 L_3B3C3:
-  if (g.verb() != 2) goto L_3B484;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   r1 = g.po(2, g.dobj());
   r2 = g.po(0x51, g.subject(), g.exe(Str::aDecide_5).c_str());
   r3 = g.po(6, g.dobj());
@@ -5005,25 +5355,29 @@ L_3B3C3:
   g.print(g.msg(7, 0xEB), r5, r4, r3, r2, r1);
   return 1;
 L_3B44D:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_3B484;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_3B471;
-  if (g.verb() != 3) goto L_3B484;
+  switch (g.verb()) {
+  case 0x1: goto L_3B471;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(7, 0xEC));
   return 1;
 L_3B471:
   g.print(g.msg(7, 0xED));
   return 1;
-L_3B484:
-  return 0;
 }
 
 int objh_250(Game &g, int mode) {
   int v1;
-  if (mode != 6) goto L_3B4D3;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_3B4D3;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_3B4A5;
-  if (g.verb() == 8) goto L_3B4BA;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_3B4A5;
+  case 0x8: goto L_3B4BA;
+  default: return 0;
+  }
 L_3B4A5:
   g.print(g.msg(7, 0xEE));
   return 1;
@@ -5031,39 +5385,33 @@ L_3B4BA:
   g.wr8(0xCD930, 2);
   v1 = g.command(0x10, 0, 0);
   return v1;
-L_3B4D3:
-  return 0;
 }
 
 int objh_251(Game &g, int mode) {
   std::string r1, r2, r3, r4, r6, r7, r9;
   int v5, v8;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_3B6AF;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_3B4ED;
-  if (mode == 6) goto L_3B50F;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_3B4ED;
+  case 0x6: goto L_3B50F;
+  default: return 0;
+  }
 L_3B4ED:
-  if (g.verb() != 2) goto L_3B6AF;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   g.print(g.msg(7, 0xEF));
   return 1;
 L_3B50F:
-  if ((unsigned)(g.verb()) < (unsigned)(0x17)) goto L_3B540;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x17)) goto L_3B687;
-  if ((unsigned)(g.verb()) < (unsigned)(0x38)) goto L_3B537;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x38)) goto L_3B673;
-  if (g.verb() == 0x46) goto L_3B687;
-  return 0;
-L_3B537:
-  if (g.verb() == 0x25) goto L_3B599;
-  return 0;
-L_3B540:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_3B550;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_3B55D;
-  if (g.verb() == 4) goto L_3B571;
-  return 0;
-L_3B550:
-  if (g.verb() == 1) goto L_3B5F8;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_3B5F8;
+  case 0x3: goto L_3B55D;
+  case 0x4: goto L_3B571;
+  case 0x17: case 0x46: goto L_3B687;
+  case 0x25: goto L_3B599;
+  case 0x38: goto L_3B673;
+  default: return 0;
+  }
 L_3B55D:
   g.print(g.msg(7, 0xF0));
   return 1;
@@ -5096,28 +5444,23 @@ L_3B687:
   r9 = g.po(0x11, g.subject());
   g.print(g.msg(7, 0xF6), r9);
   return 1;
-L_3B6AF:
-  return 0;
 }
 
 int objh_252(Game &g, int mode) {
   std::string r2, r3, r4, r5, r6;
   int v1;
-  if (mode != 6) goto L_3B7E2;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_3B6EB;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_3B73B;
-  if ((unsigned)(g.verb()) < (unsigned)(0x32)) goto L_3B6E2;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x32)) goto L_3B788;
-  if (g.verb() == 0x3C) goto L_3B727;
-  return 0;
-L_3B6E2:
-  if (g.verb() == 0x25) goto L_3B73B;
-  return 0;
-L_3B6EB:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_3B7E2;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_3B6FF;
-  if (g.verb() == 4) goto L_3B713;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_3B6FF;
+  case 0x4: goto L_3B713;
+  case 0x1F: case 0x25: goto L_3B73B;
+  case 0x32: goto L_3B788;
+  case 0x3C: goto L_3B727;
+  default: return 0;
+  }
 L_3B6FF:
   g.print(g.msg(7, 0xF7));
   return 1;
@@ -5139,20 +5482,20 @@ L_3B788:
   r6 = g.po(0x51, g.subject(), g.exe(Str::aTry).c_str());
   g.print(g.msg(7, 0xFB), r6, r5, r4);
   return 1;
-L_3B7E2:
-  return 0;
 }
 
 int objh_253(Game &g, int mode) {
   std::string r1, r2, r3;
-  if (mode != 6) goto L_3B887;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_3B805;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_3B80D;
-  if (g.verb() == 0x25) goto L_3B833;
-  return 0;
-L_3B805:
-  if (g.verb() == 1) goto L_3B820;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_3B820;
+  case 0x3: goto L_3B80D;
+  case 0x25: goto L_3B833;
+  default: return 0;
+  }
 L_3B80D:
   g.print(g.msg(7, 0xFC));
   return 1;
@@ -5165,36 +5508,44 @@ L_3B833:
   r3 = g.po(0x51, g.subject(), g.exe(0xA47C4).c_str());
   g.print(g.msg(7, 0xFE), r3, r2, r1);
   return 1;
-L_3B887:
-  return 0;
 }
 
 int objh_254(Game &g, int mode) {
   std::string r1;
-  if (mode != 6) goto L_3B8E1;
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_3B8E1;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_3B8B5;
-  if (g.verb() != 3) goto L_3B8E1;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_3B8B5;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(7, 0xFF));
   return 1;
 L_3B8B5:
   r1 = g.po(0x51, g.subject(), g.exe(Str::aPull_1).c_str());
   g.print(g.msg(7, 0x100), r1);
   return 1;
-L_3B8E1:
-  return 0;
 }
 
 int objh_255(Game &g, int mode) {
   std::string r1;
   int v2, v3;
-  if (mode != 6) goto L_3B96D;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_3B901;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_3B932;
-  if (g.verb() == 0xD) goto L_3B932;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: goto L_3B901;
+  case 0x3: case 0xD: goto L_3B932;
+  default: return 0;
+  }
 L_3B901:
-  if (g.verb() != 1) goto L_3B96D;
+  switch (g.verb()) {
+  case 0x1: break;
+  default: return 0;
+  }
   r1 = g.po(0x51, g.subject(), g.exe(Str::aPick_1).c_str());
   g.print(g.msg(7, 0x101), r1);
   return 1;
@@ -5205,20 +5556,20 @@ L_3B932:
   v3 = call_delay_animate_(g, 0);
   g.print(g.msg(7, 0x104));
   return 1;
-L_3B96D:
-  return 0;
 }
 
 int objh_257(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6;
-  if (mode != 6) goto L_3BA55;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_3B98D;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_3B995;
-  if (g.verb() == 0x25) goto L_3B9E8;
-  return 0;
-L_3B98D:
-  if (g.verb() == 1) goto L_3B9A8;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_3B9A8;
+  case 0x3: goto L_3B995;
+  case 0x25: goto L_3B9E8;
+  default: return 0;
+  }
 L_3B995:
   g.print(g.msg(7, 0x105));
   return 1;
@@ -5234,29 +5585,32 @@ L_3B9E8:
   r6 = g.po(0x51, g.subject(), g.exe(Str::aStart_3).c_str());
   g.print(g.msg(7, 0x107), r6, r5, r4, r3);
   return 1;
-L_3BA55:
-  return 0;
 }
 
 int objh_260(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_3BB76;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_3BA6B;
-  if (mode == 6) goto L_3BABF;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_3BA6B;
+  case 0x6: goto L_3BABF;
+  default: return 0;
+  }
 L_3BA6B:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_3BB76;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_3BA84;
-  if (g.verb() != 0x31) goto L_3BB76;
+  switch (g.verb()) {
+  case 0x2: goto L_3BA84;
+  case 0x31: break;
+  default: return 0;
+  }
 L_3BA84:
   r1 = g.po(7, g.subject());
   r2 = g.po(0x11, g.subject());
   g.print(g.msg(7, 0x108), r2, r1);
   return 1;
 L_3BABF:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_3BB76;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_3BB04;
-  if (g.verb() != 3) goto L_3BB76;
+  switch (g.verb()) {
+  case 0x1: goto L_3BB04;
+  case 0x3: break;
+  default: return 0;
+  }
   r3 = g.po(0x51, g.subject(), g.exe(Str::aSuspect).c_str());
   g.print(g.msg(7, 0x109), r3);
   return 1;
@@ -5267,33 +5621,33 @@ L_3BB04:
   r7 = g.po(0x51, g.subject(), g.exe(Str::aReach_0).c_str());
   g.print(g.msg(7, 0x10A), r7, r6, r5, r4);
   return 1;
-L_3BB76:
-  return 0;
 }
 
 int objh_261(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_3BC74;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_3BB8F;
-  if (mode == 6) goto L_3BBE3;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_3BB8F;
+  case 0x6: goto L_3BBE3;
+  default: return 0;
+  }
 L_3BB8F:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_3BC74;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_3BBA8;
-  if (g.verb() != 0x31) goto L_3BC74;
+  switch (g.verb()) {
+  case 0x2: goto L_3BBA8;
+  case 0x31: break;
+  default: return 0;
+  }
 L_3BBA8:
   r1 = g.po(0x22, g.dobj());
   r2 = g.po(1, g.subject());
   g.print(g.msg(7, 0x10B), r2, r1);
   return 1;
 L_3BBE3:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_3BBF7;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_3BBFF;
-  if (g.verb() == 0x46) goto L_3BC4D;
-  return 0;
-L_3BBF7:
-  if (g.verb() == 1) goto L_3BC12;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_3BC12;
+  case 0x3: goto L_3BBFF;
+  case 0x46: goto L_3BC4D;
+  default: return 0;
+  }
 L_3BBFF:
   g.print(g.msg(7, 0x10C));
   return 1;
@@ -5306,31 +5660,38 @@ L_3BC4D:
   r5 = g.po(5, g.subject());
   g.print(g.msg(7, 0x10E), r5);
   return 1;
-L_3BC74:
-  return 0;
 }
 
 int objh_263(Game &g, int mode) {
   std::string r1, r2, r3;
   int v4, v5, v6;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_3BD65;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_3BC8F;
-  if (mode == 6) goto L_3BCF8;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_3BC8F;
+  case 0x6: goto L_3BCF8;
+  default: return 0;
+  }
 L_3BC8F:
-  if (g.verb() != 2) goto L_3BD65;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   r1 = g.po(2, g.dobj());
   r2 = g.po(0x44, g.subject(), g.exe(Str::aDecide_5).c_str());
   r3 = g.po(0x41, g.subject(), g.exe(0xA4738).c_str());
   g.print(g.msg(7, 0x10F), r3, r2, r1);
   return 1;
 L_3BCF8:
-  if ((unsigned)(g.verb()) < (unsigned)(4)) goto L_3BD0E;
-  if ((unsigned)(g.verb()) <= (unsigned)(4)) goto L_3BD51;
-  if (g.verb() == 5) goto L_3BD42;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: goto L_3BD0E;
+  case 0x4: goto L_3BD51;
+  case 0x5: goto L_3BD42;
+  default: return 0;
+  }
 L_3BD0E:
-  if (g.verb() != 3) goto L_3BD65;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   v4 = (g.world().location(0x42) == (0x113));
   if (v4 == 0) goto L_3BD2D;
   g.print(g.msg(7, 0x110));
@@ -5345,36 +5706,38 @@ L_3BD42:
 L_3BD51:
   v6 = g.command(4, 0x112, 0);
   return v6;
-L_3BD65:
-  return 0;
 }
 
 int objh_265(Game &g, int mode) {
   int v1;
-  if (mode != 6) goto L_3BDB0;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_3BD85;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_3BD8D;
-  if (g.verb() == 0xD) goto L_3BD8D;
-  return 0;
-L_3BD85:
-  if (g.verb() == 1) goto L_3BD9D;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_3BD9D;
+  case 0x3: case 0xD: goto L_3BD8D;
+  default: return 0;
+  }
 L_3BD8D:
   v1 = call_go_to_room_(g, 0x11F);
   return 1;
 L_3BD9D:
   g.print(g.msg(7, 0x112));
   return 1;
-L_3BDB0:
-  return 0;
 }
 
 int objh_266(Game &g, int mode) {
   std::string r1, r2, r3;
-  if (mode != 6) goto L_3BE35;
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_3BE35;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_3BDE1;
-  if (g.verb() != 3) goto L_3BE35;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_3BDE1;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(7, 0x113));
   return 1;
 L_3BDE1:
@@ -5383,20 +5746,19 @@ L_3BDE1:
   r3 = g.po(1, g.subject());
   g.print(g.msg(7, 0x114), r3, r2, r1);
   return 1;
-L_3BE35:
-  return 0;
 }
 
 int objh_267(Game &g, int mode) {
   std::string r1, r2, r3, r4;
-  if (mode != 6) goto L_3BEFB;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_3BE55;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_3BE5D;
-  if (g.verb() == 0xD) goto L_3BE70;
-  return 0;
-L_3BE55:
-  if (g.verb() == 1) goto L_3BE70;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: case 0xD: goto L_3BE70;
+  case 0x3: goto L_3BE5D;
+  default: return 0;
+  }
 L_3BE5D:
   g.print(g.msg(7, 0x115));
   return 1;
@@ -5412,39 +5774,43 @@ L_3BE8C:
   g.print(g.msg(7, 0x117), r4, r3, r2, r1);
 L_3BEF5:
   return 1;
-L_3BEFB:
-  return 0;
 }
 
 int objh_268(Game &g, int mode) {
   std::string r1;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_3BF5D;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_3BF0F;
-  if (mode == 6) goto L_3BF40;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_3BF0F;
+  case 0x6: goto L_3BF40;
+  default: return 0;
+  }
 L_3BF0F:
-  if (g.verb() != 2) goto L_3BF5D;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   r1 = g.po(1, g.subject());
   g.print(g.msg(7, 0x118), r1);
   return 1;
 L_3BF40:
-  if (g.verb() != 3) goto L_3BF5D;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(7, 0x119));
   return 1;
-L_3BF5D:
-  return 0;
 }
 
 int objh_270(Game &g, int mode) {
   std::string r1, r2;
-  if (mode != 6) goto L_3C131;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_3C0BD;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_3C0C5;
-  if (g.verb() == 0xD) goto L_3C0C5;
-  return 0;
-L_3C0BD:
-  if (g.verb() == 1) goto L_3C0D8;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_3C0D8;
+  case 0x3: case 0xD: goto L_3C0C5;
+  default: return 0;
+  }
 L_3C0C5:
   g.print(g.msg(7, 0x11C));
   return 1;
@@ -5458,25 +5824,30 @@ L_3C0F4:
   g.print(g.msg(7, 0x11E), r2, r1);
 L_3C12B:
   return 1;
-L_3C131:
-  return 0;
 }
 
 int objh_271(Game &g, int mode) {
   std::string r1;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_3C1B7;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_3C147;
-  if (mode == 6) goto L_3C164;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_3C147;
+  case 0x6: goto L_3C164;
+  default: return 0;
+  }
 L_3C147:
-  if (g.verb() != 2) goto L_3C164;
+  switch (g.verb()) {
+  case 0x2: break;
+  case 0x3: goto L_3C178;
+  case 0xD: goto L_3C18B;
+  default: return 0;
+  }
   g.print(g.msg(7, 0x11F));
   return 1;
 L_3C164:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_3C1B7;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_3C178;
-  if (g.verb() == 0xD) goto L_3C18B;
-  return 0;
+  switch (g.verb()) {
+  case 0x3: goto L_3C178;
+  case 0xD: goto L_3C18B;
+  default: return 0;
+  }
 L_3C178:
   g.print(g.msg(7, 0x120));
   return 1;
@@ -5484,48 +5855,60 @@ L_3C18B:
   r1 = g.po(0x41, g.subject(), g.exe(0xA4738).c_str());
   g.print(g.msg(7, 0x121), r1);
   return 1;
-L_3C1B7:
-  return 0;
 }
 
 int objh_277(Game &g, int mode) {
-  if (mode != 6) goto L_3C2E6;
-  if (g.verb() != 3) goto L_3C2E6;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(7, 0x124));
   return 1;
-L_3C2E6:
-  return 0;
 }
 
 int objh_278(Game &g, int mode) {
-  if (mode != 6) goto L_3C30E;
-  if (g.verb() != 3) goto L_3C30E;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(7, 0x125));
   return 1;
-L_3C30E:
-  return 0;
 }
 
 int objh_279(Game &g, int mode) {
-  if (mode != 6) goto L_3C336;
-  if (g.verb() != 3) goto L_3C336;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(7, 0x126));
   return 1;
-L_3C336:
-  return 0;
 }
 
 int objh_280(Game &g, int mode) {
   std::string r1, r2;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_3C3F4;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_3C34F;
-  if (mode == 6) goto L_3C3A1;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_3C34F;
+  case 0x6: goto L_3C3A1;
+  default: return 0;
+  }
 L_3C34F:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_3C3F4;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_3C367;
-  if (g.verb() == 0x16) goto L_3C38E;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: goto L_3C367;
+  case 0x16: goto L_3C38E;
+  default: return 0;
+  }
 L_3C367:
   r1 = g.po(1, g.subject());
   g.print(g.msg(7, 0x127), r1);
@@ -5534,38 +5917,48 @@ L_3C38E:
   g.print(g.msg(7, 0x128));
   return 1;
 L_3C3A1:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_3C3B5;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_3C3CD;
-  if (g.verb() == 0x25) goto L_3C3CD;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_3C3B5;
+  case 0x1F: case 0x25: goto L_3C3CD;
+  default: return 0;
+  }
 L_3C3B5:
-  if (g.verb() != 3) goto L_3C3F4;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(7, 0x129));
   return 1;
 L_3C3CD:
   r2 = g.po(5, g.subject());
   g.print(g.msg(7, 0x12A), r2);
   return 1;
-L_3C3F4:
-  return 0;
 }
 
 int objh_281(Game &g, int mode) {
-  if (mode != 6) goto L_3C41A;
-  if (g.verb() != 3) goto L_3C41A;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(7, 0x12B));
   return 1;
-L_3C41A:
-  return 0;
 }
 
 int objh_282(Game &g, int mode) {
-  if (mode != 6) goto L_3C442;
-  if (g.verb() != 3) goto L_3C442;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(7, 0x12C));
   return 1;
-L_3C442:
-  return 0;
 }
 
 int objh_219(Game &g, int mode) {
@@ -5573,12 +5966,16 @@ int objh_219(Game &g, int mode) {
   std::string r7, r8, r9, r10;
   int v1, v2, v3, v4, v5, v6;
   g.wr32(0xCFC40, 0x1300);
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_3D289;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_3D10F;
-  if (mode == 6) goto L_3D200;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_3D10F;
+  case 0x6: goto L_3D200;
+  default: return 0;
+  }
 L_3D10F:
-  if (g.dobj() != 0x36) goto L_3D179;
+  switch (g.dobj()) {
+  case 0x36: break;
+  default: goto L_3D179;
+  }
   v1 = g.flag(0x32);
   if (v1 == 0) goto L_3D140;
   v2 = call_show_dialog_(g, 0x2CF, 0x1300);
@@ -5591,12 +5988,17 @@ L_3D140:
 L_3D172:
   return 1;
 L_3D179:
-  if ((unsigned)(g.verb()) < (unsigned)(0x18)) goto L_3D18E;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x18)) goto L_3D197;
-  if (g.verb() == 0x31) goto L_3D1EC;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: goto L_3D18E;
+  case 0x18: goto L_3D197;
+  case 0x31: goto L_3D1EC;
+  default: return 0;
+  }
 L_3D18E:
-  if (g.verb() != 0xA) goto L_3D289;
+  switch (g.verb()) {
+  case 0xA: break;
+  default: return 0;
+  }
 L_3D197:
   r7 = g.po(6, g.dobj());
   r8 = g.po(2, g.dobj());
@@ -5607,14 +6009,17 @@ L_3D1EC:
   g.print(g.msg(8, 0x5));
   return 1;
 L_3D200:
-  if ((unsigned)(g.verb()) < (unsigned)(0x16)) goto L_3D220;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_3D275;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_3D289;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_3D239;
-  if (g.verb() == 0x25) goto L_3D239;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: goto L_3D220;
+  case 0x16: goto L_3D275;
+  case 0x1F: case 0x25: goto L_3D239;
+  default: return 0;
+  }
 L_3D220:
-  if (g.verb() != 3) goto L_3D289;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(8, 0x6));
   return 1;
 L_3D239:
@@ -5629,64 +6034,81 @@ L_3D26E:
 L_3D275:
   g.print(g.msg(8, 0x9));
   return 1;
-L_3D289:
-  return 0;
 }
 
 int objh_225(Game &g, int mode) {
-  if (mode != 6) goto L_3D2C5;
-  if (g.verb() != 3) goto L_3D2C5;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(8, 0xA));
   return 1;
-L_3D2C5:
-  return 0;
 }
 
 int objh_222(Game &g, int mode) {
-  if (mode != 6) goto L_3D2E9;
-  if (g.verb() != 3) goto L_3D2E9;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(8, 0xB));
   return 1;
-L_3D2E9:
-  return 0;
 }
 
 int objh_224(Game &g, int mode) {
-  if (mode != 6) goto L_3D30D;
-  if (g.verb() != 3) goto L_3D30D;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(8, 0xC));
   return 1;
-L_3D30D:
-  return 0;
 }
 
 int objh_223(Game &g, int mode) {
-  if (mode != 6) goto L_3D331;
-  if (g.verb() != 3) goto L_3D331;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(8, 0xD));
   return 1;
-L_3D331:
-  return 0;
 }
 
 int objh_233(Game &g, int mode) {
   int ecx = 0;
   std::string r1, r2, r7, r9, r10, r14, r17, r18, r19, r20;
   int v3, v4, v5, v6, v8, v11, v12, v13, v15, v16;
-  if (mode != 6) goto L_3DCB7;
-  if ((unsigned)(g.verb()) < (unsigned)(0x19)) goto L_3DA51;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1A)) goto L_3DAF8;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_3DA43;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_3DC8E;
-  if (g.verb() == 0x25) goto L_3DC8E;
-  return 0;
-L_3DA43:
-  if (g.verb() == 0x1C) goto L_3DC60;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: goto L_3DA51;
+  case 0x19: case 0x1A: goto L_3DAF8;
+  case 0x1C: goto L_3DC60;
+  case 0x1F: case 0x25: goto L_3DC8E;
+  default: return 0;
+  }
 L_3DA51:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_3DCB7;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_3DBF7;
-  if (g.verb() != 3) goto L_3DCB7;
+  switch (g.verb()) {
+  case 0x1: goto L_3DBF7;
+  case 0x3: break;
+  default: return 0;
+  }
   if (g.subject() == 3) goto L_3DAAF;
   r1 = g.po(0x44, g.subject(), g.exe(0xA4998).c_str());
   r2 = g.po(0x51, g.subject(), g.exe(0xA4994).c_str());
@@ -5749,26 +6171,28 @@ L_3DC8E:
   r20 = g.po(1, g.subject());
   g.print(g.msg(8, 0x1E), r20);
   return 1;
-L_3DCB7:
-  return 0;
 }
 
 int objh_240(Game &g, int mode) {
   std::string r3, r4, r5, r6, r11, r15, r16, r24;
   int v1, v2, v7, v8, v9, v10, v12, v13, v14, v17, v18, v19, v20, v22, v23, v25;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_3E0B3;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_3DCD7;
-  if (mode == 6) goto L_3DDB6;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_3DCD7;
+  case 0x6: goto L_3DDB6;
+  default: return 0;
+  }
 L_3DCD7:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_3E0B3;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_3DCF1;
-  if (g.verb() == 0x15) goto L_3DD4B;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: goto L_3DCF1;
+  case 0x15: goto L_3DD4B;
+  default: return 0;
+  }
 L_3DCF1:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x19)) goto L_3E0B3;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x19)) goto L_3DD2C;
-  if (g.dobj() != 0x3B) goto L_3E0B3;
+  switch (g.dobj()) {
+  case 0x19: goto L_3DD2C;
+  case 0x3B: break;
+  default: return 0;
+  }
   v1 = g.command(0x40, g.iobj(), g.dobj());
   return v1;
 L_3DD2C:
@@ -5782,23 +6206,15 @@ L_3DD4B:
   g.print(g.msg(8, 0x1F), r6, r5, r4, r3);
   return 1;
 L_3DDB6:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1A)) goto L_3DDED;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1A)) goto L_3DF03;
-  if ((unsigned)(g.verb()) < (unsigned)(0x32)) goto L_3DDDF;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x32)) goto L_3DFA6;
-  if (g.verb() == 0x40) goto L_3DE96;
-  return 0;
-L_3DDDF:
-  if (g.verb() == 0x1F) goto L_3E086;
-  return 0;
-L_3DDED:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_3DE02;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_3DE10;
-  if (g.verb() == 4) goto L_3DF03;
-  return 0;
-L_3DE02:
-  if (g.verb() == 1) goto L_3E057;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_3E057;
+  case 0x3: goto L_3DE10;
+  case 0x4: case 0x1A: goto L_3DF03;
+  case 0x1F: goto L_3E086;
+  case 0x32: goto L_3DFA6;
+  case 0x40: goto L_3DE96;
+  default: return 0;
+  }
 L_3DE10:
   g.print(g.msg(8, 0x20));
   if (g.rd16(0xC4756) < 0x11) goto L_3DE31;
@@ -5851,7 +6267,10 @@ L_3DF78:
 L_3DF9E:
   return 1;
 L_3DFA6:
-  if (g.iobj() == 0x19) goto L_3DFBD;
+  switch (g.iobj()) {
+  case 0x19: goto L_3DFBD;
+  default: break;
+  }
   g.print(g.msg(8, 0x2B));
   goto L_3E04F;
 L_3DFBD:
@@ -5879,26 +6298,29 @@ L_3E057:
   g.print(g.msg(8, 0x2E), r24);
   return 1;
 L_3E086:
-  if (g.iobj() == 0x19) goto L_3E098;
-  if (g.iobj() != 0x2F) goto L_3E0B3;
+  switch (g.iobj()) {
+  case 0x19: goto L_3E098;
+  case 0x2F: break;
+  default: return 0;
+  }
 L_3E098:
   v25 = g.command(0x32, 0xFC, g.iobj());
   return v25;
-L_3E0B3:
-  return 0;
 }
 
 int objh_243(Game &g, int mode) {
   std::string r2, r3, r4, r5, r6, r9;
   int v1, v7, v8, v10, v11;
-  if (mode != 6) goto L_3E22F;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_3E0DB;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_3E0E4;
-  if (g.verb() == 0x1A) goto L_3E1B1;
-  return 0;
-L_3E0DB:
-  if (g.verb() == 1) goto L_3E12F;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_3E12F;
+  case 0x3: goto L_3E0E4;
+  case 0x1A: goto L_3E1B1;
+  default: return 0;
+  }
 L_3E0E4:
   v1 = g.flag(0x36);
   if (v1 == 0) goto L_3E11D;
@@ -5932,32 +6354,43 @@ L_3E200:
   v11 = call_make_voice_(g, 0xDA9, 0);
 L_3E228:
   return 1;
-L_3E22F:
-  return 0;
 }
 
 int objh_244(Game &g, int mode) {
   int ecx = 0;
   std::string r2, r3, r4, r5, r7, r8;
   int v1, v6, v9, v12, v13, v14, v15, v16;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_3E433;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_3E24F;
-  if (mode == 6) goto L_3E303;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_3E24F;
+  case 0x6: goto L_3E303;
+  default: return 0;
+  }
 L_3E24F:
-  if (g.dobj() != 0x31) goto L_3E274;
+  switch (g.dobj()) {
+  case 0x31: break;
+  default: goto L_3E274;
+  }
   v1 = g.command(0x3C, g.iobj(), g.dobj());
   return v1;
 L_3E274:
-  if (g.verb() != 2) goto L_3E433;
-  if (g.dobj() == 0x53) goto L_3E28E;
-  if (g.dobj() != 0x3B) goto L_3E2B1;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
+  switch (g.dobj()) {
+  case 0x3B: break;
+  case 0x53: goto L_3E28E;
+  default: goto L_3E2B1;
+  }
 L_3E28E:
   r2 = g.po(1, g.dobj());
   g.print(g.msg(8, 0x35), r2);
   goto L_3E2FB;
 L_3E2B1:
-  if (g.dobj() == 0x31) goto L_3E2FB;
+  switch (g.dobj()) {
+  case 0x31: goto L_3E2FB;
+  default: break;
+  }
   r3 = g.po(4, g.dobj());
   r4 = g.po(g.verb(), g.dobj());
   r5 = g.po(0x51, g.subject(), g.exe(Str::aTry_1).c_str());
@@ -5965,10 +6398,11 @@ L_3E2B1:
 L_3E2FB:
   return 1;
 L_3E303:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_3E433;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_3E31D;
-  if (g.verb() == 0x3C) goto L_3E34C;
-  return 0;
+  switch (g.verb()) {
+  case 0x3: goto L_3E31D;
+  case 0x3C: goto L_3E34C;
+  default: return 0;
+  }
 L_3E31D:
   v6 = g.world().hasAttr(0xFE, 0xC);
   if (v6 == 0) goto L_3E337;
@@ -5979,7 +6413,10 @@ L_3E337:
 L_3E344:
   return 1;
 L_3E34C:
-  if (g.iobj() == 0x31) goto L_3E384;
+  switch (g.iobj()) {
+  case 0x31: goto L_3E384;
+  default: break;
+  }
   r7 = g.po(0x51, g.subject(), g.exe(Str::aNeed_0).c_str());
   g.print(g.msg(8, 0x39), r7);
   goto L_3E42B;
@@ -6002,27 +6439,22 @@ L_3E41D:
   v16 = call_add_score_(g, 0, 1, 0);
 L_3E42B:
   return 1;
-L_3E433:
-  return 0;
 }
 
 int objh_262(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r10, r11;
   int v7, v12, v13, v15, v16;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_405E7;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_402F9;
-  if (mode == 6) goto L_403D4;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_402F9;
+  case 0x6: goto L_403D4;
+  default: return 0;
+  }
 L_402F9:
-  if ((unsigned)(g.verb()) < (unsigned)(0xA)) goto L_40319;
-  if ((unsigned)(g.verb()) <= (unsigned)(0xA)) goto L_40322;
-  if ((unsigned)(g.verb()) < (unsigned)(0x18)) goto L_405E7;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x18)) goto L_40322;
-  if (g.verb() == 0x31) goto L_40322;
-  return 0;
-L_40319:
-  if (g.verb() == 2) goto L_4034A;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: goto L_4034A;
+  case 0xA: case 0x18: case 0x31: goto L_40322;
+  default: return 0;
+  }
 L_40322:
   r1 = g.po(1, g.subject());
   g.print(g.msg(8, 0x74), r1);
@@ -6036,22 +6468,14 @@ L_4034A:
   g.print(g.msg(8, 0x75), r6, r5, r4, r3, r2);
   return 1;
 L_403D4:
-  if ((unsigned)(g.verb()) < (unsigned)(5)) goto L_40409;
-  if ((unsigned)(g.verb()) <= (unsigned)(5)) goto L_40589;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_403FC;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_40469;
-  if (g.verb() == 0x25) goto L_40469;
-  return 0;
-L_403FC:
-  if (g.verb() == 0x1A) goto L_4047D;
-  return 0;
-L_40409:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_40415;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_4041E;
-  goto L_404CD;
-L_40415:
-  if (g.verb() == 1) goto L_4047D;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: case 0x1A: goto L_4047D;
+  case 0x3: goto L_4041E;
+  case 0x4: goto L_404CD;
+  case 0x5: goto L_40589;
+  case 0x1F: case 0x25: goto L_40469;
+  default: return 0;
+  }
 L_4041E:
   v7 = g.world().hasAttr(g.dobj(), 0xC);
   if (v7 != 0) goto L_40455;
@@ -6114,23 +6538,28 @@ L_405D3:
   g.print(g.msg(8, 0x82));
 L_405E0:
   return 1;
-L_405E7:
-  return 0;
 }
 
 int objh_272(Game &g, int mode) {
   int ecx = 0;
   std::string r3, r4, r5, r6, r7, r10, r16, r17, r19, r26, r27;
   int v1, v2, v8, v9, v11, v12, v13, v14, v15, v18, v24, v25, v28, v29;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_40D8F;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_409E1;
-  if (mode == 6) goto L_40B02;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_409E1;
+  case 0x6: goto L_40B02;
+  default: return 0;
+  }
 L_409E1:
-  if (g.verb() != 2) goto L_40ADD;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: goto L_40ADD;
+  }
   v1 = g.world().hasAttr(0x11C, 0xC);
   if (v1 != 0) goto L_40A8A;
-  if (g.dobj() != 0x43) goto L_40A62;
+  switch (g.dobj()) {
+  case 0x43: break;
+  default: goto L_40A62;
+  }
   v2 = call_make_voice_(g, 0xD98, 0);
   r3 = g.po(0x40, g.subject(), g.exe(Str::aPull_2).c_str());
   r4 = g.po(0x51, g.subject(), g.exe(Str::aTie).c_str());
@@ -6142,24 +6571,34 @@ L_40A62:
 L_40A83:
   return 1;
 L_40A8A:
-  if (g.dobj() == 0x4C) goto L_40D8F;
+  switch (g.dobj()) {
+  case 0x4C: return 0;
+  default: break;
+  }
   r6 = g.po(2, g.dobj());
   r7 = g.po(0x41, g.subject(), g.exe(0xA4998).c_str());
   g.print(g.msg(8, 0x89), r7, r6);
   return 1;
 L_40ADD:
-  if (g.dobj() != 0x19) goto L_40D8F;
+  switch (g.dobj()) {
+  case 0x19: break;
+  default: return 0;
+  }
   g.print(g.msg(8, 0x8A));
   return 1;
 L_40B02:
-  if ((unsigned)(g.verb()) < (unsigned)(5)) goto L_40B2E;
-  if ((unsigned)(g.verb()) <= (unsigned)(5)) goto L_40C17;
-  if ((unsigned)(g.verb()) < (unsigned)(0x20)) goto L_40D8F;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x20)) goto L_40D5E;
-  if (g.verb() == 0x3C) goto L_40D00;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: goto L_40B2E;
+  case 0x5: goto L_40C17;
+  case 0x20: goto L_40D5E;
+  case 0x3C: goto L_40D00;
+  default: return 0;
+  }
 L_40B2E:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_40D8F;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: return 0;
+  default: break;
+  }
   if ((unsigned)(g.verb()) > (unsigned)(3)) goto L_40BCC;
   v8 = (g.world().location(0x4C) == (0x11C));
   if (v8 != 0) goto L_40B5F;
@@ -6230,60 +6669,38 @@ L_40D5E:
 L_40D7B:
   g.print(g.msg(8, 0x95));
   return 1;
-L_40D8F:
-  return 0;
 }
 
 int objh_285(Game &g, int mode) {
   int edx = 0;
   std::string r6, r8, r10, r11, r12, r13;
   int v1, v2, v3, v4, v5, v7, v9;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_42292;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_41F3F;
-  if (mode == 6) goto L_42239;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_41F3F;
+  case 0x6: goto L_42239;
+  default: return 0;
+  }
 L_41F3F:
-  if ((unsigned)(g.verb()) < (unsigned)(0x16)) goto L_41F72;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_421B3;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1E)) goto L_41F68;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1E)) goto L_421B3;
-  if (g.verb() == 0x31) goto L_421CE;
-  return 0;
-L_41F68:
-  if (g.verb() == 0x18) goto L_41F95;
-  return 0;
-L_41F72:
-  if ((unsigned)(g.verb()) < (unsigned)(0xA)) goto L_41F87;
-  if ((unsigned)(g.verb()) <= (unsigned)(0xA)) goto L_41F95;
-  if (g.verb() == 0x15) goto L_421CE;
-  return 0;
-L_41F87:
-  if (g.verb() == 2) goto L_421FC;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: goto L_421FC;
+  case 0xA: case 0x18: goto L_41F95;
+  case 0x15: case 0x31: goto L_421CE;
+  case 0x16: case 0x1E: goto L_421B3;
+  default: return 0;
+  }
 L_41F95:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x29)) goto L_41FED;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x29)) goto L_42089;
-  if ((unsigned)(g.dobj()) < (unsigned)(0x4A)) goto L_41FD2;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x4A)) goto L_420C0;
-  if ((unsigned)(g.dobj()) < (unsigned)(0x53)) goto L_42292;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x53)) goto L_4212A;
-  if (g.dobj() == 0x55) goto L_42115;
-  return 0;
-L_41FD2:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x43)) goto L_42292;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x43)) goto L_42027;
-  if (g.dobj() == 0x47) goto L_42160;
-  return 0;
-L_41FED:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x1D)) goto L_42018;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x1D)) goto L_420E9;
-  if ((unsigned)(g.dobj()) < (unsigned)(0x20)) goto L_42292;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x20)) goto L_42175;
-  if (g.dobj() == 0x26) goto L_4212A;
-  return 0;
-L_42018:
-  if (g.dobj() == 0x19) goto L_4219E;
-  return 0;
+  switch (g.dobj()) {
+  case 0x19: goto L_4219E;
+  case 0x1D: goto L_420E9;
+  case 0x20: goto L_42175;
+  case 0x26: case 0x53: goto L_4212A;
+  case 0x29: goto L_42089;
+  case 0x43: goto L_42027;
+  case 0x47: goto L_42160;
+  case 0x4A: goto L_420C0;
+  case 0x55: goto L_42115;
+  default: return 0;
+  }
 L_42027:
   if (g.rd16(0xC4756) >= 2) goto L_42040;
   edx = 0x1D00;
@@ -6315,7 +6732,10 @@ L_420C0:
   g.print(g.msg(9, 0x9), r6);
   return 1;
 L_420E9:
-  if (g.verb() != 0x18) goto L_420FE;
+  switch (g.verb()) {
+  case 0x18: break;
+  default: goto L_420FE;
+  }
   edx = 0x1D00;
   goto L_42108;
 L_420FE:
@@ -6328,7 +6748,10 @@ L_42115:
   return 1;
 L_4212A:
   g.print(g.msg(9, 0xB));
-  if (g.dobj() != 0x26) goto L_4214B;
+  switch (g.dobj()) {
+  case 0x26: break;
+  default: goto L_4214B;
+  }
   g.print(g.exe(Str::aHungry).c_str());
   goto L_42158;
 L_4214B:
@@ -6359,60 +6782,55 @@ L_421FC:
   g.print(g.msg(9, 0x10), r12, r11);
   return 1;
 L_42239:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_4224F;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_4227D;
-  if (g.verb() == 0x25) goto L_4227D;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_4224F;
+  case 0x1F: case 0x25: goto L_4227D;
+  default: return 0;
+  }
 L_4224F:
-  if (g.verb() != 3) goto L_42292;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   r13 = g.po(1, g.subject());
   g.print(g.msg(9, 0x11), r13);
   return 1;
 L_4227D:
   g.print(g.msg(9, 0x12));
   return 1;
-L_42292:
-  return 0;
 }
 
 int objh_288(Game &g, int mode) {
   int ecx = 0;
   std::string r2, r5, r6, r7, r9, r16, r17, r20, r21, r22, r23, r24, r25, r27, r28, r29, r30, r31, r32, r34, r35, r39, r42, r44, r45, r46, r48, r49, r50, r51;
   int v1, v3, v4, v8, v10, v11, v12, v13, v14, v15, v18, v19, v26, v33, v36, v37, v38, v40, v41, v43, v47;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_429AF;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_422E3;
-  if (mode == 6) goto L_42795;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_422E3;
+  case 0x6: goto L_42795;
+  default: return 0;
+  }
 L_422E3:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_4230A;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_42780;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_4276B;
-  if (g.verb() == 0x31) goto L_4271D;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_4230A;
+  case 0x15: goto L_42780;
+  case 0x16: goto L_4276B;
+  case 0x31: goto L_4271D;
+  default: return 0;
+  }
 L_4230A:
-  if (g.verb() != 2) goto L_429AF;
-  if ((unsigned)(g.dobj()) < (unsigned)(0x1D)) goto L_4236F;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x1D)) goto L_425B3;
-  if ((unsigned)(g.dobj()) < (unsigned)(0x35)) goto L_42350;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x35)) goto L_42611;
-  if ((unsigned)(g.dobj()) < (unsigned)(0x49)) goto L_426D6;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x49)) goto L_42611;
-  if (g.dobj() == 0x52) goto L_42611;
-  goto L_426D6;
-L_42350:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x21)) goto L_426D6;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x21)) goto L_42611;
-  if (g.dobj() == 0x24) goto L_42467;
-  goto L_426D6;
-L_4236F:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x17)) goto L_4238C;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x17)) goto L_4239B;
-  if ((unsigned)(g.dobj()) < (unsigned)(0x1B)) goto L_426D6;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x1B)) goto L_425E2;
-  goto L_4263F;
-L_4238C:
-  if (g.dobj() == 0xC) goto L_42611;
-  goto L_426D6;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
+  switch (g.dobj()) {
+  case 0xC: case 0x21: case 0x35: case 0x49: case 0x52: goto L_42611;
+  case 0x17: goto L_4239B;
+  case 0x1B: goto L_425E2;
+  case 0x1C: goto L_4263F;
+  case 0x1D: goto L_425B3;
+  case 0x24: goto L_42467;
+  default: goto L_426D6;
+  }
 L_4239B:
   v1 = g.moveObject(0x17, 0x145, 1);
   r2 = g.po(0x51, g.subject(), g.exe(Str::aFill_0).c_str());
@@ -6496,17 +6914,14 @@ L_42780:
   g.print(g.msg(9, 0x22));
   return 1;
 L_42795:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_427BE;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_428D2;
-  if ((unsigned)(g.verb()) < (unsigned)(0x25)) goto L_429AF;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x25)) goto L_42939;
-  if (g.verb() == 0x26) goto L_427D7;
-  return 0;
-L_427BE:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_429AF;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_428A9;
-  if (g.verb() == 3) goto L_427F6;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_428A9;
+  case 0x3: goto L_427F6;
+  case 0x1F: goto L_428D2;
+  case 0x25: goto L_42939;
+  case 0x26: goto L_427D7;
+  default: return 0;
+  }
 L_427D7:
   v36 = g.command(2, g.iobj(), g.dobj());
   return v36;
@@ -6550,33 +6965,31 @@ L_42939:
   r51 = g.po(0x11, g.subject());
   g.print(g.msg(9, 0x2A), r51, r50, r49, r48);
   return 1;
-L_429AF:
-  return 0;
 }
 
 int objh_299(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13, r14, r19, r20, r21, r22, r23, r24;
   int v15, v16, v17, v18;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_43B01;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_43687;
-  if (mode == 6) goto L_4397D;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_43687;
+  case 0x6: goto L_4397D;
+  default: return 0;
+  }
 L_43687:
-  if ((unsigned)(g.verb()) < (unsigned)(0x16)) goto L_436B4;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_4384A;
-  if ((unsigned)(g.verb()) < (unsigned)(0x31)) goto L_43B01;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x31)) goto L_437D6;
-  if (g.verb() == 0x4A) goto L_4385F;
-  return 0;
-L_436B4:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_43B01;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_436CD;
-  if (g.verb() == 0x15) goto L_438BF;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: goto L_436CD;
+  case 0x15: goto L_438BF;
+  case 0x16: goto L_4384A;
+  case 0x31: goto L_437D6;
+  case 0x4A: goto L_4385F;
+  default: return 0;
+  }
 L_436CD:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x3B)) goto L_43799;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x3B)) goto L_43740;
-  if (g.dobj() != 0x53) goto L_43799;
+  switch (g.dobj()) {
+  case 0x3B: goto L_43740;
+  case 0x53: break;
+  default: goto L_43799;
+  }
   r1 = g.po(0x40, g.subject(), g.exe(Str::aDip).c_str());
   r2 = g.po(1, g.subject());
   r3 = g.po(5, g.subject());
@@ -6598,9 +7011,11 @@ L_43799:
   g.print(g.msg(9, 0x41), r7, r6);
   return 1;
 L_437D6:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x3B)) goto L_43B01;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x3B)) goto L_43835;
-  if (g.dobj() != 0x53) goto L_43B01;
+  switch (g.dobj()) {
+  case 0x3B: goto L_43835;
+  case 0x53: break;
+  default: return 0;
+  }
   r8 = g.po(0x40, g.subject(), g.exe(Str::aDo_2).c_str());
   r9 = g.po(0x11, g.subject());
   g.print(g.msg(9, 0x42), r9, r8);
@@ -6612,10 +7027,11 @@ L_4384A:
   g.print(g.msg(9, 0x44));
   return 1;
 L_4385F:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x3E)) goto L_43B01;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x3E)) goto L_4387C;
-  if (g.dobj() == 0x53) goto L_43891;
-  return 0;
+  switch (g.dobj()) {
+  case 0x3E: goto L_4387C;
+  case 0x53: goto L_43891;
+  default: return 0;
+  }
 L_4387C:
   g.print(g.msg(9, 0x45));
   return 1;
@@ -6624,10 +7040,11 @@ L_43891:
   g.print(g.msg(9, 0x46), r10);
   return 1;
 L_438BF:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x43)) goto L_43B01;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x43)) goto L_438DC;
-  if (g.dobj() == 0x46) goto L_43953;
-  return 0;
+  switch (g.dobj()) {
+  case 0x43: goto L_438DC;
+  case 0x46: goto L_43953;
+  default: return 0;
+  }
 L_438DC:
   r11 = g.po(0x44, g.subject(), g.exe(Str::aUntie).c_str());
   r12 = g.po(0x40, g.subject(), g.exe(0xA4B1C).c_str());
@@ -6645,20 +7062,14 @@ L_43968:
 L_43975:
   return 1;
 L_4397D:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_439B4;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_43A40;
-  if ((unsigned)(g.verb()) < (unsigned)(0x28)) goto L_439A6;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x28)) goto L_43A2C;
-  if (g.verb() == 0x4C) goto L_43AD7;
-  return 0;
-L_439A6:
-  if (g.verb() == 0x25) goto L_43A40;
-  return 0;
-L_439B4:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_43B01;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_439CD;
-  if (g.verb() == 6) goto L_43AEC;
-  return 0;
+  switch (g.verb()) {
+  case 0x3: goto L_439CD;
+  case 0x6: goto L_43AEC;
+  case 0x1F: case 0x25: goto L_43A40;
+  case 0x28: goto L_43A2C;
+  case 0x4C: goto L_43AD7;
+  default: return 0;
+  }
 L_439CD:
   v16 = call_object_parent_is(g, 0x52, g.currentRoom());
   if (v16 == 0) goto L_439EB;
@@ -6691,44 +7102,32 @@ L_43AD7:
 L_43AEC:
   g.print(g.msg(9, 0x4F));
   return 1;
-L_43B01:
-  return 0;
 }
 
 int objh_300(Game &g, int mode) {
   int ecx = 0;
   std::string r1, r2, r3, r4, r5, r6, r7, r8, r9, r16, r19, r20, r28, r36, r37;
   int v10, v11, v12, v13, v14, v15, v17, v18, v21, v22, v23, v24, v25, v26, v27, v29, v30, v31, v32, v33, v34, v35;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_4400A;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_43B23;
-  if (mode == 6) goto L_43D52;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_43B23;
+  case 0x6: goto L_43D52;
+  default: return 0;
+  }
 L_43B23:
-  if (g.verb() != 2) goto L_4400A;
-  if ((unsigned)(g.dobj()) < (unsigned)(0x21)) goto L_43B89;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x21)) goto L_43CAD;
-  if ((unsigned)(g.dobj()) < (unsigned)(0x49)) goto L_43B6A;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x49)) goto L_43CAD;
-  if ((unsigned)(g.dobj()) < (unsigned)(0x52)) goto L_43D33;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x52)) goto L_43CD6;
-  if (g.dobj() == 0x53) goto L_43BC9;
-  goto L_43D33;
-L_43B6A:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x35)) goto L_43D33;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x35)) goto L_43C98;
-  if (g.dobj() == 0x43) goto L_43C26;
-  goto L_43D33;
-L_43B89:
-  if ((unsigned)(g.dobj()) < (unsigned)(0xD)) goto L_43BBA;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0xD)) goto L_43C69;
-  if ((unsigned)(g.dobj()) < (unsigned)(0x17)) goto L_43D33;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x17)) goto L_43BF7;
-  if ((unsigned)(g.dobj()) < (unsigned)(0x1B)) goto L_43D33;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x1C)) goto L_43CAD;
-  goto L_43D33;
-L_43BBA:
-  if (g.dobj() == 0xC) goto L_43CAD;
-  goto L_43D33;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
+  switch (g.dobj()) {
+  case 0xC: case 0x1B: case 0x1C: case 0x21: case 0x49: goto L_43CAD;
+  case 0xD: goto L_43C69;
+  case 0x17: goto L_43BF7;
+  case 0x35: goto L_43C98;
+  case 0x43: goto L_43C26;
+  case 0x52: goto L_43CD6;
+  case 0x53: goto L_43BC9;
+  default: goto L_43D33;
+  }
 L_43BC9:
   r1 = g.po(0x51, g.subject(), g.exe(Str::aAttempt_1).c_str());
   g.print(g.msg(9, 0x50), r1);
@@ -6763,12 +7162,17 @@ L_43D33:
   v10 = g.command(0x26, g.iobj(), g.dobj());
   return v10;
 L_43D52:
-  if ((unsigned)(g.verb()) < (unsigned)(0x26)) goto L_43D70;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x26)) goto L_43E8E;
-  if (g.verb() == 0x28) goto L_43E11;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: case 0x1F: case 0x20: case 0x21: case 0x22: case 0x23: case 0x24: case 0x25: goto L_43D70;
+  case 0x26: goto L_43E8E;
+  case 0x28: goto L_43E11;
+  default: return 0;
+  }
 L_43D70:
-  if (g.verb() != 3) goto L_4400A;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   v11 = call_object_parent_is(g, 0x52, g.currentRoom());
   if (v11 == 0) goto L_43D9F;
   g.print(g.msg(9, 0x57));
@@ -6803,7 +7207,10 @@ L_43E79:
 L_43E86:
   return 1;
 L_43E8E:
-  if (g.iobj() != 0x46) goto L_43FCF;
+  switch (g.iobj()) {
+  case 0x46: break;
+  default: goto L_43FCF;
+  }
   v21 = (g.world().location(0x46) == (4));
   if (v21 == 0) goto L_43FBA;
   v22 = g.moveObject(0x46, g.currentRoom(), 0);
@@ -6836,22 +7243,22 @@ L_43FCF:
   r37 = g.po(0x52, g.iobj(), g.exe(0xA4A64).c_str());
   g.print(g.msg(9, 0x61), r37, r36);
   return 1;
-L_4400A:
-  return 0;
 }
 
 int objh_302(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7;
   int v8, v9, v10;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_44ADE;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_44975;
-  if (mode == 6) goto L_44A55;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_44975;
+  case 0x6: goto L_44A55;
+  default: return 0;
+  }
 L_44975:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_44ADE;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_44992;
-  if (g.verb() == 0x15) goto L_44A2D;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: goto L_44992;
+  case 0x15: goto L_44A2D;
+  default: return 0;
+  }
 L_44992:
   r1 = g.po(6, g.dobj());
   r2 = g.po(0x44, g.subject(), g.exe(Str::aTake_5).c_str());
@@ -6866,16 +7273,18 @@ L_44A2D:
   g.print(g.msg(9, 0x69), r7);
   return 1;
 L_44A55:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1C)) goto L_44A75;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1C)) goto L_44A81;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_44ADE;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_44ACA;
-  if (g.verb() == 0x25) goto L_44ACA;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: goto L_44A75;
+  case 0x1C: goto L_44A81;
+  case 0x1F: case 0x25: goto L_44ACA;
+  default: return 0;
+  }
 L_44A75:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_44ADE;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_44AB6;
-  if (g.verb() != 4) goto L_44ADE;
+  switch (g.verb()) {
+  case 0x3: goto L_44AB6;
+  case 0x4: break;
+  default: return 0;
+  }
 L_44A81:
   v8 = g.world().hasAttr(0x153, 0xE);
   if (v8 != 0) goto L_44AA0;
@@ -6890,28 +7299,35 @@ L_44AB6:
 L_44ACA:
   g.print(g.msg(9, 0x6B));
   return 1;
-L_44ADE:
-  return 0;
 }
 
 int objh_303(Game &g, int mode) {
   std::string r2, r3, r4, r5, r6, r7, r9, r10, r11, r12, r13, r14, r16, r17, r26, r27;
   int v1, v8, v15, v18, v19, v20, v21, v23, v24, v25;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_44F3D;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_44AFD;
-  if (mode == 6) goto L_44D47;
-  return 0;
+  switch (mode) {
+  case 0x0: case 0x1: case 0x2: case 0x3: goto L_44F3D;
+  case 0x4: goto L_44AFD;
+  case 0x6: goto L_44D47;
+  default: return 0;
+  }
 L_44AFD:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_44F3D;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_44B1A;
-  if (g.verb() == 0x31) goto L_44C22;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: goto L_44F3D;
+  case 0x2: goto L_44B1A;
+  case 0x31: goto L_44C22;
+  default: return 0;
+  }
 L_44B1A:
-  if (g.dobj() == 0x155) goto L_44F3D;
-  if (g.dobj() == 0x156) goto L_44F3D;
+  switch (g.dobj()) {
+  case 0x155: case 0x156: goto L_44F3D;
+  default: break;
+  }
   v1 = g.world().hasAttr(0x154, 9);
   if (v1 == 0) goto L_44B98;
-  if (g.dobj() != 0x53) goto L_44B72;
+  switch (g.dobj()) {
+  case 0x53: break;
+  default: goto L_44B72;
+  }
   g.print(g.msg(9, 0x6C));
   goto L_44C1B;
 L_44B72:
@@ -6930,9 +7346,11 @@ L_44C1B:
 L_44C22:
   v8 = g.world().hasAttr(0x154, 9);
   if (v8 == 0) goto L_44CAD;
-  if ((unsigned)(g.dobj()) < (unsigned)(0x3B)) goto L_44F3D;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x3B)) goto L_44C7F;
-  if (g.dobj() != 0x53) goto L_44F3D;
+  switch (g.dobj()) {
+  case 0x3B: goto L_44C7F;
+  case 0x53: break;
+  default: goto L_44F3D;
+  }
   r9 = g.po(0x51, g.subject(), g.exe(Str::aSquirt_1).c_str());
   g.print(g.msg(9, 0x6F), r9);
   return 1;
@@ -6941,9 +7359,11 @@ L_44C7F:
   g.print(g.msg(9, 0x70), r10);
   return 1;
 L_44CAD:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x3B)) goto L_44F3D;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x3B)) goto L_44D0B;
-  if (g.dobj() != 0x53) goto L_44F3D;
+  switch (g.dobj()) {
+  case 0x3B: goto L_44D0B;
+  case 0x53: break;
+  default: goto L_44F3D;
+  }
   r11 = g.po(6, g.subject());
   r12 = g.po(0x51, g.subject(), g.exe(Str::aSprinkle).c_str());
   g.print(g.msg(9, 0x71), r12, r11);
@@ -6954,25 +7374,16 @@ L_44D0B:
   g.print(g.msg(9, 0x72), r14, r13);
   return 1;
 L_44D47:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_44D83;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_44F15;
-  if ((unsigned)(g.verb()) < (unsigned)(0x25)) goto L_44D7A;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x25)) goto L_44F29;
-  if ((unsigned)(g.verb()) < (unsigned)(0x2D)) goto L_44F3D;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x2D)) goto L_44DCE;
-  if (g.verb() == 0x33) goto L_44E98;
-  return 0;
-L_44D7A:
-  if (g.verb() == 0x21) goto L_44DCE;
-  return 0;
-L_44D83:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_44D93;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_44DA0;
-  if (g.verb() == 0x1B) goto L_44DCE;
-  return 0;
-L_44D93:
-  if (g.verb() == 1) goto L_44EC6;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_44EC6;
+  case 0x3: goto L_44DA0;
+  case 0x1B: case 0x21: case 0x2D: goto L_44DCE;
+  case 0x1F: goto L_44F15;
+  case 0x25: goto L_44F29;
+  case 0x26: case 0x27: case 0x28: case 0x29: case 0x2A: case 0x2B: case 0x2C: goto L_44F3D;
+  case 0x33: goto L_44E98;
+  default: return 0;
+  }
 L_44DA0:
   v15 = g.world().hasAttr(0x154, 9);
   if (v15 == 0) goto L_44DBA;
@@ -6983,8 +7394,10 @@ L_44DBA:
 L_44DC7:
   return 1;
 L_44DCE:
-  if (g.iobj() == 0x20) goto L_44E17;
-  if (g.iobj() == 0) goto L_44E17;
+  switch (g.iobj()) {
+  case 0x0: case 0x20: goto L_44E17;
+  default: break;
+  }
   r16 = g.po(2, g.iobj());
   r17 = g.po(0x11, g.subject());
   g.print(g.msg(9, 0x75), r17, r16);
@@ -7035,22 +7448,24 @@ L_44F3F:
 int objh_304(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r8, r9, r12, r13, r14;
   int v6, v7, v10, v11;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_451F5;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_44F5F;
-  if (mode == 6) goto L_45066;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_44F5F;
+  case 0x6: goto L_45066;
+  default: return 0;
+  }
 L_44F5F:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_44F79;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_45038;
-  if (g.verb() == 0x31) goto L_44F83;
-  return 0;
-L_44F79:
-  if (g.verb() == 2) goto L_44FC9;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: goto L_44FC9;
+  case 0x15: goto L_45038;
+  case 0x31: goto L_44F83;
+  default: return 0;
+  }
 L_44F83:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x3B)) goto L_451F5;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x3B)) goto L_44FB4;
-  if (g.dobj() != 0x53) goto L_451F5;
+  switch (g.dobj()) {
+  case 0x3B: goto L_44FB4;
+  case 0x53: break;
+  default: return 0;
+  }
   g.print(g.msg(9, 0x7C));
   return 1;
 L_44FB4:
@@ -7068,19 +7483,13 @@ L_45038:
   g.print(g.msg(9, 0x7F), r5);
   return 1;
 L_45066:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_45095;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_450A5;
-  if ((unsigned)(g.verb()) < (unsigned)(0x21)) goto L_45087;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x21)) goto L_450E1;
-  if (g.verb() == 0x25) goto L_451C7;
-  return 0;
-L_45087:
-  if (g.verb() == 0x1F) goto L_451C7;
-  return 0;
-L_45095:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_451F5;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_450E1;
-  goto L_45156;
+  switch (g.verb()) {
+  case 0x1: case 0x21: goto L_450E1;
+  case 0x2: goto L_45156;
+  case 0x3: goto L_450A5;
+  case 0x1F: case 0x25: goto L_451C7;
+  default: return 0;
+  }
 L_450A5:
   g.print(g.msg(9, 0x80));
   v6 = g.world().hasAttr(0x154, 9);
@@ -7102,7 +7511,10 @@ L_4513F:
   v10 = g.command(0x1B, 0x154, 0x20);
   return v10;
 L_45156:
-  if (g.iobj() != 0x154) goto L_451F5;
+  switch (g.iobj()) {
+  case 0x154: break;
+  default: return 0;
+  }
   v11 = call_object_parent_is(g, 0x20, g.subject());
   if (v11 != 0) goto L_4513F;
   r12 = g.po(0x44, g.subject(), g.exe(Str::aDo_2).c_str());
@@ -7113,34 +7525,36 @@ L_451C7:
   r14 = g.po(0x41, g.subject(), g.exe(Str::aDo_2).c_str());
   g.print(g.msg(9, 0x83), r14);
   return 1;
-L_451F5:
-  return 0;
 }
 
 int objh_305(Game &g, int mode) {
   std::string r2, r3, r4, r5, r6, r7, r8, r9;
   int v1;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_4543D;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_45217;
-  if (mode == 6) goto L_45352;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_45217;
+  case 0x6: goto L_45352;
+  default: return 0;
+  }
 L_45217:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_45231;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_45329;
-  if (g.verb() == 0x31) goto L_4523A;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_45231;
+  case 0x15: goto L_45329;
+  case 0x31: goto L_4523A;
+  default: return 0;
+  }
 L_45231:
-  if (g.verb() != 2) goto L_4543D;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
 L_4523A:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x3B)) goto L_45263;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x3B)) goto L_45285;
-  if ((unsigned)(g.dobj()) < (unsigned)(0x53)) goto L_452EC;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x53)) goto L_4526E;
-  if (g.dobj() == 0x55) goto L_452D7;
-  goto L_452EC;
-L_45263:
-  if (g.dobj() == 0x26) goto L_452C2;
-  goto L_452EC;
+  switch (g.dobj()) {
+  case 0x26: goto L_452C2;
+  case 0x3B: goto L_45285;
+  case 0x53: goto L_4526E;
+  case 0x55: goto L_452D7;
+  default: goto L_452EC;
+  }
 L_4526E:
   v1 = g.command(0x33, 0x156, 0x53);
   return v1;
@@ -7169,16 +7583,18 @@ L_45329:
   g.print(g.msg(9, 0x89), r5);
   return 1;
 L_45352:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_4537B;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_4540F;
-  if ((unsigned)(g.verb()) < (unsigned)(0x25)) goto L_4543D;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x25)) goto L_4540F;
-  if (g.verb() == 0x33) goto L_453B8;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_4537B;
+  case 0x1F: case 0x25: goto L_4540F;
+  case 0x33: goto L_453B8;
+  default: return 0;
+  }
 L_4537B:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_4543D;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_453FA;
-  if (g.verb() != 3) goto L_4543D;
+  switch (g.verb()) {
+  case 0x1: goto L_453FA;
+  case 0x3: break;
+  default: return 0;
+  }
   r6 = g.po(0x11, g.subject());
   g.print(g.msg(9, 0x8A), r6);
   return 1;
@@ -7194,27 +7610,33 @@ L_4540F:
   r9 = g.po(0x51, g.subject(), g.exe(Str::aStrike).c_str());
   g.print(g.msg(9, 0x8D), r9);
   return 1;
-L_4543D:
-  return 0;
 }
 
 int objh_321(Game &g, int mode) {
   std::string r1, r2, r3, r4;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_45946;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_4581B;
-  if (mode == 6) goto L_458B4;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_4581B;
+  case 0x6: goto L_458B4;
+  default: return 0;
+  }
 L_4581B:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_4583A;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_45866;
-  if ((unsigned)(g.verb()) < (unsigned)(0x18)) goto L_45946;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x18)) goto L_45843;
-  if (g.verb() == 0x31) goto L_45879;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_4583A;
+  case 0x15: goto L_45866;
+  case 0x18: goto L_45843;
+  case 0x31: goto L_45879;
+  default: return 0;
+  }
 L_4583A:
-  if (g.verb() != 0xA) goto L_45946;
+  switch (g.verb()) {
+  case 0xA: break;
+  default: return 0;
+  }
 L_45843:
-  if (g.dobj() != 0x55) goto L_45946;
+  switch (g.dobj()) {
+  case 0x55: break;
+  default: return 0;
+  }
   g.print(g.msg(9, 0x91));
   return 1;
 L_45866:
@@ -7226,15 +7648,12 @@ L_45879:
   g.print(g.msg(9, 0x93), r2, r1);
   return 1;
 L_458B4:
-  if ((unsigned)(g.verb()) < (unsigned)(6)) goto L_458D3;
-  if ((unsigned)(g.verb()) <= (unsigned)(6)) goto L_458EE;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_45946;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_458DB;
-  if (g.verb() == 0x25) goto L_458DB;
-  return 0;
-L_458D3:
-  if (g.verb() == 3) goto L_45933;
-  return 0;
+  switch (g.verb()) {
+  case 0x3: goto L_45933;
+  case 0x6: goto L_458EE;
+  case 0x1F: case 0x25: goto L_458DB;
+  default: return 0;
+  }
 L_458DB:
   g.print(g.msg(9, 0x94));
   return 1;
@@ -7246,25 +7665,29 @@ L_458EE:
 L_45933:
   g.print(g.msg(9, 0x96));
   return 1;
-L_45946:
-  return 0;
 }
 
 int objh_328(Game &g, int mode) {
   int ecx = 0;
   std::string r1, r2, r3, r4, r5, r6, r12, r15, r16, r17, r18, r19, r20;
   int v7, v8, v9, v10, v11, v13, v14;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_46343;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_460C3;
-  if (mode == 6) goto L_461C0;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_460C3;
+  case 0x6: goto L_461C0;
+  default: return 0;
+  }
 L_460C3:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_460E1;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_4619B;
-  if (g.verb() == 0x31) goto L_46159;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_460E1;
+  case 0x15: goto L_4619B;
+  case 0x31: goto L_46159;
+  default: return 0;
+  }
 L_460E1:
-  if (g.verb() != 2) goto L_46343;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   r1 = g.po(6, g.dobj());
   r2 = g.po(0x41, g.subject(), g.exe(Str::aPull_3).c_str());
   r3 = g.po(2, g.dobj());
@@ -7277,24 +7700,20 @@ L_46159:
   g.print(g.msg(9, 0xAA), r6, r5);
   return 1;
 L_4619B:
-  if (g.dobj() != 0x46) goto L_46343;
+  switch (g.dobj()) {
+  case 0x46: break;
+  default: return 0;
+  }
   g.print(g.msg(9, 0xAB));
   return 1;
 L_461C0:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1A)) goto L_461EF;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1A)) goto L_46234;
-  if ((unsigned)(g.verb()) < (unsigned)(0x21)) goto L_461E1;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x21)) goto L_46208;
-  if (g.verb() == 0x25) goto L_4629B;
-  return 0;
-L_461E1:
-  if (g.verb() == 0x1F) goto L_4629B;
-  return 0;
-L_461EF:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_46343;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_46286;
-  if (g.verb() == 0xE) goto L_46234;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_46286;
+  case 0xE: case 0x1A: goto L_46234;
+  case 0x1F: case 0x25: goto L_4629B;
+  case 0x21: goto L_46208;
+  default: return 0;
+  }
 L_46208:
   v7 = g.moveObject(0x16E, 0, 0);
   v8 = call_show_dialog_(g, 0x5A1, 0);
@@ -7320,8 +7739,6 @@ L_4629B:
   r20 = g.po(0x51, g.subject(), g.exe(Str::aHack_0).c_str());
   g.print(g.msg(9, 0xAE), r20, r19, r18, r17, r16, r15);
   return 1;
-L_46343:
-  return 0;
 }
 
 int objh_327(Game &g, int mode) {
@@ -7333,29 +7750,29 @@ int objh_327(Game &g, int mode) {
   if (g.currentRoom() == 0x16A) goto L_465F3;
   goto L_46BEB;
 L_4636F:
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_46BEB;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_46389;
-  if (mode == 6) goto L_4649D;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_46389;
+  case 0x6: goto L_4649D;
+  default: return 0;
+  }
 L_46389:
-  if ((unsigned)(g.verb()) < (unsigned)(0x16)) goto L_463B3;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_4647B;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1E)) goto L_46BEB;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1E)) goto L_463C9;
-  if (g.verb() == 0x31) goto L_46451;
-  return 0;
-L_463B3:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_46BEB;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_46407;
-  if (g.verb() == 0x15) goto L_46407;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: case 0x15: goto L_46407;
+  case 0x16: goto L_4647B;
+  case 0x1E: goto L_463C9;
+  case 0x31: goto L_46451;
+  default: return 0;
+  }
 L_463C9:
   r1 = g.po(3, g.dobj());
   r2 = g.po(0x11, g.subject());
   g.print(g.msg(9, 0xAF), r2, r1);
   return 1;
 L_46407:
-  if (g.dobj() != 0x43) goto L_46427;
+  switch (g.dobj()) {
+  case 0x43: break;
+  default: goto L_46427;
+  }
   v3 = g.command(0x4B, 0x16C, g.dobj());
   goto L_46448;
 L_46427:
@@ -7372,14 +7789,18 @@ L_4647B:
   g.print(g.msg(9, 0xB2));
   return 1;
 L_4649D:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_464C2;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_464E1;
-  if ((unsigned)(g.verb()) < (unsigned)(0x25)) goto L_465DD;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x25)) goto L_46571;
-  if (g.verb() == 0x4B) goto L_46511;
-  goto L_465DD;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_464C2;
+  case 0x1F: goto L_464E1;
+  case 0x25: goto L_46571;
+  case 0x4B: goto L_46511;
+  default: goto L_465DD;
+  }
 L_464C2:
-  if (g.verb() != 3) goto L_465DD;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: goto L_465DD;
+  }
   g.print(g.msg(9, 0xB3));
   return 1;
 L_464E1:
@@ -7407,12 +7828,16 @@ L_465DD:
   g.print(g.msg(9, 0xB8));
   return 1;
 L_465F3:
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_46BEB;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_4660D;
-  if (mode == 6) goto L_46A02;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_4660D;
+  case 0x6: goto L_46A02;
+  default: return 0;
+  }
 L_4660D:
-  if (g.dobj() != 0x49) goto L_4678A;
+  switch (g.dobj()) {
+  case 0x49: break;
+  default: goto L_4678A;
+  }
   v14 = g.flag(0x51);
   if (v14 == 0) goto L_46643;
   g.print(g.msg(9, 0xB9));
@@ -7449,31 +7874,32 @@ L_4675A:
 L_46781:
   return 1;
 L_4678A:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_467A5;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_467AE;
-  if (g.verb() == 0x31) goto L_469AA;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_467A5;
+  case 0x15: goto L_467AE;
+  case 0x31: goto L_469AA;
+  default: return 0;
+  }
 L_467A5:
-  if (g.verb() != 2) goto L_46BEB;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
 L_467AE:
-  if (g.dobj() != 0x43) goto L_467D0;
+  switch (g.dobj()) {
+  case 0x43: break;
+  default: goto L_467D0;
+  }
   v33 = g.command(0x4B, 0x16C, g.dobj());
   return v33;
 L_467D0:
   v34 = g.world().hasAttr(0x154, 9);
   if (v34 == 0) goto L_468BA;
-  if ((unsigned)(g.dobj()) < (unsigned)(0x21)) goto L_4680C;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x21)) goto L_4682D;
-  if ((unsigned)(g.dobj()) < (unsigned)(0x35)) goto L_468F6;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x35)) goto L_46868;
-  if (g.dobj() == 0x52) goto L_46868;
-  goto L_468F6;
-L_4680C:
-  if ((unsigned)(g.dobj()) < (unsigned)(0xC)) goto L_468F6;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0xC)) goto L_46868;
-  if ((unsigned)(g.dobj()) < (unsigned)(0x1B)) goto L_468F6;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x1C)) goto L_46868;
-  goto L_468F6;
+  switch (g.dobj()) {
+  case 0xC: case 0x1B: case 0x1C: case 0x35: case 0x52: goto L_46868;
+  case 0x21: goto L_4682D;
+  default: goto L_468F6;
+  }
 L_4682D:
   v35 = call_make_voice_(g, 0xD9C, 0);
   r36 = g.po(0x51, g.subject(), g.exe(Str::aPress_0).c_str());
@@ -7490,19 +7916,20 @@ L_46890:
 L_468B1:
   return 1;
 L_468BA:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x1C)) goto L_468E8;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x1C)) goto L_46994;
-  if ((unsigned)(g.dobj()) < (unsigned)(0x35)) goto L_468E0;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x35)) goto L_4694C;
-  if (g.dobj() == 0x52) goto L_46936;
-  goto L_468F6;
-L_468E0:
-  if (g.dobj() == 0x21) goto L_46920;
-  goto L_468F6;
+  switch (g.dobj()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: goto L_468E8;
+  case 0x1C: goto L_46994;
+  case 0x21: goto L_46920;
+  case 0x35: goto L_4694C;
+  case 0x52: goto L_46936;
+  default: goto L_468F6;
+  }
 L_468E8:
-  if ((unsigned)(g.dobj()) < (unsigned)(0xC)) goto L_468F6;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0xC)) goto L_46936;
-  if (g.dobj() == 0x1B) goto L_46936;
+  switch (g.dobj()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: goto L_468F6;
+  case 0xC: case 0x1B: goto L_46936;
+  default: break;
+  }
 L_468F6:
   r39 = g.po(2, g.dobj());
   g.print(g.msg(9, 0xBF), r39);
@@ -7533,23 +7960,26 @@ L_469D8:
 L_469F9:
   return 1;
 L_46A02:
-  if (g.iobj() != 0x49) goto L_46A28;
+  switch (g.iobj()) {
+  case 0x49: break;
+  default: goto L_46A28;
+  }
   v45 = g.command(0x21, g.iobj(), g.dobj());
   return v45;
 L_46A28:
-  if ((unsigned)(g.verb()) < (unsigned)(0x25)) goto L_46A52;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x25)) goto L_46B8D;
-  if ((unsigned)(g.verb()) < (unsigned)(0x3A)) goto L_46BEB;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x3A)) goto L_46AAC;
-  if (g.verb() == 0x4B) goto L_46B63;
-  return 0;
-L_46A52:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_46BEB;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_46A6C;
-  if (g.verb() == 0x1F) goto L_46BD5;
-  return 0;
+  switch (g.verb()) {
+  case 0x3: goto L_46A6C;
+  case 0x1F: goto L_46BD5;
+  case 0x25: goto L_46B8D;
+  case 0x3A: goto L_46AAC;
+  case 0x4B: goto L_46B63;
+  default: return 0;
+  }
 L_46A6C:
-  if (g.dobj() != 0x16D) goto L_46A82;
+  switch (g.dobj()) {
+  case 0x16D: break;
+  default: goto L_46A82;
+  }
   g.print(g.msg(9, 0xC6));
   goto L_46AA3;
 L_46A82:
@@ -7569,7 +7999,10 @@ L_46AAC:
   g.print(g.msg(9, 0xC9), r49, r48, r47);
   goto L_46B5A;
 L_46B0F:
-  if (g.dobj() != 0x16D) goto L_46B34;
+  switch (g.dobj()) {
+  case 0x16D: break;
+  default: goto L_46B34;
+  }
   g.print(g.msg(9, 0xCA));
   return 1;
 L_46B34:
@@ -7599,10 +8032,15 @@ L_46BEB:
 
 int objh_286(Game &g, int mode) {
   std::string r1;
-  if (mode != 6) goto L_48A89;
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_48A89;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_48A49;
-  if (g.verb() != 3) goto L_48A89;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_48A49;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(9, 0x112));
   return 1;
 L_48A49:
@@ -7614,25 +8052,28 @@ L_48A65:
   g.print(g.msg(9, 0x114), r1);
 L_48A83:
   return 1;
-L_48A89:
-  return 0;
 }
 
 int objh_290(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_48E1D;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_48CAF;
-  if (mode == 6) goto L_48D23;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_48CAF;
+  case 0x6: goto L_48D23;
+  default: return 0;
+  }
 L_48CAF:
-  if ((unsigned)(g.verb()) < (unsigned)(0x16)) goto L_48CCE;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_48CFD;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1E)) goto L_48E1D;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1E)) goto L_48D10;
-  if (g.verb() == 0x31) goto L_48CEA;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: goto L_48CCE;
+  case 0x16: goto L_48CFD;
+  case 0x1E: goto L_48D10;
+  case 0x31: goto L_48CEA;
+  default: return 0;
+  }
 L_48CCE:
-  if (g.verb() != 2) goto L_48E1D;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   g.print(g.msg(9, 0x11D));
   return 1;
 L_48CEA:
@@ -7645,14 +8086,18 @@ L_48D10:
   g.print(g.msg(9, 0x120));
   return 1;
 L_48D23:
-  if ((unsigned)(g.verb()) < (unsigned)(8)) goto L_48D46;
-  if ((unsigned)(g.verb()) <= (unsigned)(8)) goto L_48E0A;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_48E1D;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_48D62;
-  if (g.verb() == 0x25) goto L_48DA7;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: goto L_48D46;
+  case 0x8: goto L_48E0A;
+  case 0x1F: goto L_48D62;
+  case 0x25: goto L_48DA7;
+  default: return 0;
+  }
 L_48D46:
-  if (g.verb() != 3) goto L_48E1D;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(9, 0x121));
   return 1;
 L_48D62:
@@ -7674,33 +8119,30 @@ L_48E04:
 L_48E0A:
   g.print(g.msg(9, 0x125));
   return 1;
-L_48E1D:
-  return 0;
 }
 
 int objh_291(Game &g, int mode) {
   std::string r1, r2, r4, r5, r6;
   int v3, v7;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_49022;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_48E3B;
-  if (mode == 6) goto L_48F8C;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_48E3B;
+  case 0x6: goto L_48F8C;
+  default: return 0;
+  }
 L_48E3B:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1E)) goto L_48E64;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1E)) goto L_48F25;
-  if ((unsigned)(g.verb()) < (unsigned)(0x25)) goto L_49022;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x25)) goto L_48F4E;
-  if (g.verb() == 0x31) goto L_48E7D;
-  return 0;
-L_48E64:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_49022;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_48E7D;
-  if (g.verb() == 0x16) goto L_48F77;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: case 0x31: goto L_48E7D;
+  case 0x16: goto L_48F77;
+  case 0x1E: goto L_48F25;
+  case 0x25: goto L_48F4E;
+  default: return 0;
+  }
 L_48E7D:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x3B)) goto L_48F10;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x3B)) goto L_48EFB;
-  if (g.dobj() != 0x53) goto L_48F10;
+  switch (g.dobj()) {
+  case 0x3B: goto L_48EFB;
+  case 0x53: break;
+  default: goto L_48F10;
+  }
   r1 = g.po(5, g.subject());
   r2 = g.po(0x51, g.subject(), g.exe(Str::aPour_3).c_str());
   g.print(g.msg(9, 0x126), r2, r1);
@@ -7731,12 +8173,17 @@ L_48F77:
   g.print(g.msg(9, 0x12D));
   return 1;
 L_48F8C:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_48FA2;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_48FC0;
-  if (g.verb() == 0x45) goto L_49009;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_48FA2;
+  case 0x1F: goto L_48FC0;
+  case 0x45: goto L_49009;
+  default: return 0;
+  }
 L_48FA2:
-  if (g.verb() != 3) goto L_49022;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(9, 0x12E));
   return 1;
 L_48FC0:
@@ -7753,49 +8200,34 @@ L_49009:
   g.wr8(0xCD930, 1);
   v7 = g.command(0x10, 0, 0);
   return v7;
-L_49022:
-  return 0;
 }
 
 int objh_292(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13, r14, r15, r16, r17, r19, r20;
   int v18;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_49472;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_49043;
-  if (mode == 6) goto L_4939A;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_49043;
+  case 0x6: goto L_4939A;
+  default: return 0;
+  }
 L_49043:
-  if ((unsigned)(g.verb()) < (unsigned)(0x16)) goto L_49070;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_49385;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1E)) goto L_49472;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1E)) goto L_49320;
-  if (g.verb() == 0x31) goto L_492E2;
-  return 0;
-L_49070:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_49472;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_49089;
-  if (g.verb() == 0x15) goto L_4930B;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: goto L_49089;
+  case 0x15: goto L_4930B;
+  case 0x16: goto L_49385;
+  case 0x1E: goto L_49320;
+  case 0x31: goto L_492E2;
+  default: return 0;
+  }
 L_49089:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x21)) goto L_490D1;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x21)) goto L_4919F;
-  if ((unsigned)(g.dobj()) < (unsigned)(0x35)) goto L_490C6;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x35)) goto L_491CD;
-  if ((unsigned)(g.dobj()) < (unsigned)(0x49)) goto L_4925A;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x49)) goto L_4919F;
-  if (g.dobj() == 0x52) goto L_491CD;
-  goto L_4925A;
-L_490C6:
-  if (g.dobj() == 0x24) goto L_490F7;
-  goto L_4925A;
-L_490D1:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x17)) goto L_490E8;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x17)) goto L_491FB;
-  if (g.dobj() == 0x1C) goto L_49156;
-  goto L_4925A;
-L_490E8:
-  if (g.dobj() == 0xC) goto L_4919F;
-  goto L_4925A;
+  switch (g.dobj()) {
+  case 0xC: case 0x21: case 0x49: goto L_4919F;
+  case 0x17: goto L_491FB;
+  case 0x1C: goto L_49156;
+  case 0x24: goto L_490F7;
+  case 0x35: case 0x52: goto L_491CD;
+  default: goto L_4925A;
+  }
 L_490F7:
   if (g.subject() != 3) goto L_49113;
   g.print(g.msg(9, 0x131));
@@ -7859,14 +8291,18 @@ L_49385:
   g.print(g.msg(9, 0x13D));
   return 1;
 L_4939A:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_493BF;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_493F8;
-  if ((unsigned)(g.verb()) < (unsigned)(0x25)) goto L_49472;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x25)) goto L_49435;
-  if (g.verb() == 0x26) goto L_493DD;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_493BF;
+  case 0x1F: goto L_493F8;
+  case 0x25: goto L_49435;
+  case 0x26: goto L_493DD;
+  default: return 0;
+  }
 L_493BF:
-  if (g.verb() != 3) goto L_49472;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(9, 0x13E));
   return 1;
 L_493DD:
@@ -7890,24 +8326,28 @@ L_49451:
   g.print(g.msg(9, 0x142), r20);
 L_4946A:
   return 1;
-L_49472:
-  return 0;
 }
 
 int objh_293(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13, r14, r15, r16;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_4972E;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_4948F;
-  if (mode == 6) goto L_495FF;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_4948F;
+  case 0x6: goto L_495FF;
+  default: return 0;
+  }
 L_4948F:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_494B0;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_49579;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_49566;
-  if (g.verb() == 0x31) goto L_49526;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_494B0;
+  case 0x15: goto L_49579;
+  case 0x16: goto L_49566;
+  case 0x31: goto L_49526;
+  default: return 0;
+  }
 L_494B0:
-  if (g.verb() != 2) goto L_4972E;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   r1 = g.po(4, g.dobj());
   r2 = g.po(6, g.dobj());
   r3 = g.po(0x51, g.subject(), g.exe(Str::aGrab_0).c_str());
@@ -7931,16 +8371,19 @@ L_49579:
   g.print(g.msg(9, 0x146), r11, r10, r9, r8, r7);
   return 1;
 L_495FF:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_49626;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_49651;
-  if ((unsigned)(g.verb()) < (unsigned)(0x25)) goto L_4972E;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x25)) goto L_49708;
-  if (g.verb() == 0x37) goto L_496A0;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_49626;
+  case 0x1F: goto L_49651;
+  case 0x25: goto L_49708;
+  case 0x37: goto L_496A0;
+  default: return 0;
+  }
 L_49626:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_4972E;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_4971B;
-  if (g.verb() != 3) goto L_4972E;
+  switch (g.verb()) {
+  case 0x1: goto L_4971B;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(9, 0x147));
   return 1;
 L_49651:
@@ -7970,26 +8413,33 @@ L_49708:
 L_4971B:
   g.print(g.msg(9, 0x14D));
   return 1;
-L_4972E:
-  return 0;
 }
 
 int objh_295(Game &g, int mode) {
   std::string r1, r2;
   int v3;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_49868;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_4974F;
-  if (mode == 6) goto L_49803;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_4974F;
+  case 0x6: goto L_49803;
+  default: return 0;
+  }
 L_4974F:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_49772;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_497EE;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_497D9;
-  if (g.verb() == 0x1E) goto L_497C4;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_49772;
+  case 0x15: goto L_497EE;
+  case 0x16: goto L_497D9;
+  case 0x1E: goto L_497C4;
+  default: return 0;
+  }
 L_49772:
-  if (g.verb() != 2) goto L_49868;
-  if (g.dobj() != 0x49) goto L_497A3;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
+  switch (g.dobj()) {
+  case 0x49: break;
+  default: goto L_497A3;
+  }
   r1 = g.po(5, g.subject());
   g.print(g.msg(9, 0x14E), r1);
   goto L_497BC;
@@ -8008,14 +8458,17 @@ L_497EE:
   g.print(g.msg(9, 0x152));
   return 1;
 L_49803:
-  if ((unsigned)(g.verb()) < (unsigned)(0xB)) goto L_49820;
-  if ((unsigned)(g.verb()) <= (unsigned)(0xB)) goto L_4984F;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_49868;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_4983A;
-  if (g.verb() == 0x25) goto L_4983A;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: goto L_49820;
+  case 0xB: goto L_4984F;
+  case 0x1F: case 0x25: goto L_4983A;
+  default: return 0;
+  }
 L_49820:
-  if (g.verb() != 3) goto L_49868;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(9, 0x153));
   return 1;
 L_4983A:
@@ -8025,31 +8478,37 @@ L_4984F:
   g.wr8(0xCD930, 1);
   v3 = g.command(0x10, 0, 0);
   return v3;
-L_49868:
-  return 0;
 }
 
 int objh_296(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7, r10;
   int v8, v9;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_49A7B;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_4988B;
-  if (mode == 6) goto L_499BE;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_4988B;
+  case 0x6: goto L_499BE;
+  default: return 0;
+  }
 L_4988B:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_498A5;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_4991D;
-  if (g.verb() == 0x31) goto L_498D7;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_498A5;
+  case 0x15: goto L_4991D;
+  case 0x31: goto L_498D7;
+  default: return 0;
+  }
 L_498A5:
-  if (g.verb() != 2) goto L_49A7B;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   r1 = g.po(1, g.subject());
   g.print(g.msg(9, 0x155), r1);
   return 1;
 L_498D7:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x3B)) goto L_49A7B;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x3B)) goto L_49908;
-  if (g.dobj() != 0x53) goto L_49A7B;
+  switch (g.dobj()) {
+  case 0x3B: goto L_49908;
+  case 0x53: break;
+  default: return 0;
+  }
   g.print(g.msg(9, 0x156));
   return 1;
 L_49908:
@@ -8065,20 +8524,13 @@ L_4991D:
   g.print(g.msg(9, 0x158), r7, r6, r5, r4, r3, r2);
   return 1;
 L_499BE:
-  if ((unsigned)(g.verb()) < (unsigned)(0xB)) goto L_499E9;
-  if ((unsigned)(g.verb()) <= (unsigned)(0xB)) goto L_49A13;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_499DF;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_49A38;
-  if (g.verb() == 0x25) goto L_49A4D;
-  return 0;
-L_499DF:
-  if (g.verb() == 0x1C) goto L_49A13;
-  return 0;
-L_499E9:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_49A7B;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_499FE;
-  if (g.verb() == 4) goto L_49A13;
-  return 0;
+  switch (g.verb()) {
+  case 0x3: goto L_499FE;
+  case 0x4: case 0xB: case 0x1C: goto L_49A13;
+  case 0x1F: goto L_49A38;
+  case 0x25: goto L_49A4D;
+  default: return 0;
+  }
 L_499FE:
   g.print(g.msg(9, 0x159));
   return 1;
@@ -8094,28 +8546,34 @@ L_49A4D:
   r10 = g.po(0x51, g.subject(), g.exe(Str::aPrefer).c_str());
   g.print(g.msg(9, 0x15B), r10);
   return 1;
-L_49A7B:
-  return 0;
 }
 
 int objh_297(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13, r14, r15;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_49CF0;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_49A97;
-  if (mode == 6) goto L_49C54;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_49A97;
+  case 0x6: goto L_49C54;
+  default: return 0;
+  }
 L_49A97:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_49AB8;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_49B90;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_49C41;
-  if (g.verb() == 0x31) goto L_49AC1;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_49AB8;
+  case 0x15: goto L_49B90;
+  case 0x16: goto L_49C41;
+  case 0x31: goto L_49AC1;
+  default: return 0;
+  }
 L_49AB8:
-  if (g.verb() != 2) goto L_49CF0;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
 L_49AC1:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x3B)) goto L_49B0F;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x3B)) goto L_49AE7;
-  if (g.dobj() != 0x53) goto L_49B0F;
+  switch (g.dobj()) {
+  case 0x3B: goto L_49AE7;
+  case 0x53: break;
+  default: goto L_49B0F;
+  }
   g.print(g.msg(9, 0x15C));
   goto L_49B8A;
 L_49AE7:
@@ -8148,12 +8606,17 @@ L_49C41:
   g.print(g.msg(9, 0x161));
   return 1;
 L_49C54:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_49C68;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_49C84;
-  if (g.verb() == 0x25) goto L_49C97;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_49C68;
+  case 0x1F: goto L_49C84;
+  case 0x25: goto L_49C97;
+  default: return 0;
+  }
 L_49C68:
-  if (g.verb() != 3) goto L_49CF0;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(9, 0x162));
   return 1;
 L_49C84:
@@ -8165,17 +8628,19 @@ L_49C97:
   r15 = g.po(0x51, g.subject(), g.exe(Str::aTry_2).c_str());
   g.print(g.msg(9, 0x164), r15, r14, r13);
   return 1;
-L_49CF0:
-  return 0;
 }
 
 int objh_298(Game &g, int mode) {
   int v1;
-  if (mode != 6) goto L_49D3F;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_49D3F;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_49D11;
-  if (g.verb() == 0x45) goto L_49D26;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_49D11;
+  case 0x45: goto L_49D26;
+  default: return 0;
+  }
 L_49D11:
   g.print(g.msg(9, 0x165));
   return 1;
@@ -8183,21 +8648,21 @@ L_49D26:
   g.wr8(0xCD930, 1);
   v1 = g.command(0x10, 0, 0);
   return v1;
-L_49D3F:
-  return 0;
 }
 
 int objh_306(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_49F53;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_49D5B;
-  if (mode == 6) goto L_49E60;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_49D5B;
+  case 0x6: goto L_49E60;
+  default: return 0;
+  }
 L_49D5B:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_49F53;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_49D77;
-  if (g.verb() == 0x15) goto L_49DF8;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: goto L_49D77;
+  case 0x15: goto L_49DF8;
+  default: return 0;
+  }
 L_49D77:
   r1 = g.po(0x41, g.subject(), g.exe(Str::aComply).c_str());
   r2 = g.po(6, g.dobj());
@@ -8218,19 +8683,20 @@ L_49E3C:
 L_49E5A:
   return 1;
 L_49E60:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1A)) goto L_49E8B;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1A)) goto L_49EB2;
-  if ((unsigned)(g.verb()) < (unsigned)(0x25)) goto L_49E7F;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x25)) goto L_49F40;
-  if (g.verb() == 0x36) goto L_49EDE;
-  return 0;
-L_49E7F:
-  if (g.verb() == 0x1F) goto L_49F05;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: goto L_49E8B;
+  case 0x1A: goto L_49EB2;
+  case 0x1F: goto L_49F05;
+  case 0x25: goto L_49F40;
+  case 0x36: goto L_49EDE;
+  default: return 0;
+  }
 L_49E8B:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_49F53;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_49EB2;
-  if (g.verb() != 3) goto L_49F53;
+  switch (g.verb()) {
+  case 0x1: goto L_49EB2;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(9, 0x169));
   return 1;
 L_49EB2:
@@ -8253,23 +8719,27 @@ L_49F3A:
 L_49F40:
   g.print(g.msg(9, 0x16E));
   return 1;
-L_49F53:
-  return 0;
 }
 
 int objh_308(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_4A255;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_4A0D7;
-  if (mode == 6) goto L_4A16E;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_4A0D7;
+  case 0x6: goto L_4A16E;
+  default: return 0;
+  }
 L_4A0D7:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_4A0EB;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_4A11A;
-  if (g.verb() == 0x31) goto L_4A107;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_4A0EB;
+  case 0x15: goto L_4A11A;
+  case 0x31: goto L_4A107;
+  default: return 0;
+  }
 L_4A0EB:
-  if (g.verb() != 2) goto L_4A255;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   g.print(g.msg(9, 0x174));
   return 1;
 L_4A107:
@@ -8282,16 +8752,18 @@ L_4A11A:
   g.print(g.msg(9, 0x176), r3, r2, r1);
   return 1;
 L_4A16E:
-  if ((unsigned)(g.verb()) < (unsigned)(0xD)) goto L_4A195;
-  if ((unsigned)(g.verb()) <= (unsigned)(0xD)) goto L_4A1BC;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_4A255;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_4A21A;
-  if (g.verb() == 0x25) goto L_4A21A;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: goto L_4A195;
+  case 0xD: goto L_4A1BC;
+  case 0x1F: case 0x25: goto L_4A21A;
+  default: return 0;
+  }
 L_4A195:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_4A255;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_4A1BC;
-  if (g.verb() != 3) goto L_4A255;
+  switch (g.verb()) {
+  case 0x1: goto L_4A1BC;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(9, 0x177));
   return 1;
 L_4A1BC:
@@ -8309,38 +8781,43 @@ L_4A236:
   g.print(g.msg(9, 0x17A), r7);
 L_4A24F:
   return 1;
-L_4A255:
-  return 0;
 }
 
 int objh_309(Game &g, int mode) {
   std::string r2, r3, r4, r5;
   int v1, v6;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_4A38F;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_4A26F;
-  if (mode == 6) goto L_4A2A9;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_4A26F;
+  case 0x6: goto L_4A2A9;
+  default: return 0;
+  }
 L_4A26F:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_4A285;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_4A28E;
-  if (g.verb() == 0x31) goto L_4A28E;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_4A285;
+  case 0x15: case 0x31: goto L_4A28E;
+  default: return 0;
+  }
 L_4A285:
-  if (g.verb() != 2) goto L_4A38F;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
 L_4A28E:
   v1 = g.command(g.verb(), g.dobj(), 0x159);
   return v1;
 L_4A2A9:
-  if ((unsigned)(g.verb()) < (unsigned)(0xD)) goto L_4A2D2;
-  if ((unsigned)(g.verb()) <= (unsigned)(0xD)) goto L_4A2E6;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_4A38F;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_4A374;
-  if (g.verb() == 0x25) goto L_4A374;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: goto L_4A2D2;
+  case 0xD: goto L_4A2E6;
+  case 0x1F: case 0x25: goto L_4A374;
+  default: return 0;
+  }
 L_4A2D2:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_4A38F;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_4A2FB;
-  if (g.verb() != 3) goto L_4A38F;
+  switch (g.verb()) {
+  case 0x1: goto L_4A2FB;
+  case 0x3: break;
+  default: return 0;
+  }
 L_4A2E6:
   g.print(g.msg(9, 0x17B));
   return 1;
@@ -8354,38 +8831,43 @@ L_4A2FB:
 L_4A374:
   v6 = g.command(g.verb(), 0x159, g.iobj());
   return v6;
-L_4A38F:
-  return 0;
 }
 
 int objh_310(Game &g, int mode) {
   std::string r2, r3;
   int v1, v4;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_4A47F;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_4A3AB;
-  if (mode == 6) goto L_4A3E5;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_4A3AB;
+  case 0x6: goto L_4A3E5;
+  default: return 0;
+  }
 L_4A3AB:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_4A3C1;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_4A3CA;
-  if (g.verb() == 0x31) goto L_4A3CA;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_4A3C1;
+  case 0x15: case 0x31: goto L_4A3CA;
+  default: return 0;
+  }
 L_4A3C1:
-  if (g.verb() != 2) goto L_4A47F;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
 L_4A3CA:
   v1 = g.command(g.verb(), g.dobj(), 0x159);
   return v1;
 L_4A3E5:
-  if ((unsigned)(g.verb()) < (unsigned)(0xD)) goto L_4A406;
-  if ((unsigned)(g.verb()) <= (unsigned)(0xD)) goto L_4A412;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_4A47F;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_4A464;
-  if (g.verb() == 0x25) goto L_4A464;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: goto L_4A406;
+  case 0xD: goto L_4A412;
+  case 0x1F: case 0x25: goto L_4A464;
+  default: return 0;
+  }
 L_4A406:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_4A47F;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_4A427;
-  if (g.verb() != 3) goto L_4A47F;
+  switch (g.verb()) {
+  case 0x1: goto L_4A427;
+  case 0x3: break;
+  default: return 0;
+  }
 L_4A412:
   g.print(g.msg(9, 0x17D));
   return 1;
@@ -8397,24 +8879,28 @@ L_4A427:
 L_4A464:
   v4 = g.command(g.verb(), 0x159, g.iobj());
   return v4;
-L_4A47F:
-  return 0;
 }
 
 int objh_311(Game &g, int mode) {
   std::string r1, r2, r3, r4, r6, r7, r8, r9, r10;
   int v5;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_4A65C;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_4A49F;
-  if (mode == 6) goto L_4A552;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_4A49F;
+  case 0x6: goto L_4A552;
+  default: return 0;
+  }
 L_4A49F:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_4A4B9;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_4A513;
-  if (g.verb() == 0x31) goto L_4A53C;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_4A4B9;
+  case 0x15: goto L_4A513;
+  case 0x31: goto L_4A53C;
+  default: return 0;
+  }
 L_4A4B9:
-  if (g.verb() != 2) goto L_4A65C;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   r1 = g.po(4, g.dobj());
   r2 = g.po(6, g.dobj());
   r3 = g.po(2, g.dobj());
@@ -8428,16 +8914,19 @@ L_4A53C:
   v5 = g.command(g.verb(), g.dobj(), 0x159);
   return v5;
 L_4A552:
-  if ((unsigned)(g.verb()) < (unsigned)(0xD)) goto L_4A577;
-  if ((unsigned)(g.verb()) <= (unsigned)(0xD)) goto L_4A58B;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_4A65C;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_4A5F2;
-  if (g.verb() == 0x25) goto L_4A5DD;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: goto L_4A577;
+  case 0xD: goto L_4A58B;
+  case 0x1F: goto L_4A5F2;
+  case 0x25: goto L_4A5DD;
+  default: return 0;
+  }
 L_4A577:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_4A65C;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_4A5A0;
-  if (g.verb() != 3) goto L_4A65C;
+  switch (g.verb()) {
+  case 0x1: goto L_4A5A0;
+  case 0x3: break;
+  default: return 0;
+  }
 L_4A58B:
   g.print(g.msg(9, 0x181));
   return 1;
@@ -8460,38 +8949,43 @@ L_4A5F2:
   r10 = g.po(0x11, g.subject());
   g.print(g.msg(9, 0x185), r10, r9, r8, r7);
   return 1;
-L_4A65C:
-  return 0;
 }
 
 int objh_312(Game &g, int mode) {
   std::string r2;
   int v1, v3;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_4A73B;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_4A67B;
-  if (mode == 6) goto L_4A6B5;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_4A67B;
+  case 0x6: goto L_4A6B5;
+  default: return 0;
+  }
 L_4A67B:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_4A691;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_4A69A;
-  if (g.verb() == 0x31) goto L_4A69A;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_4A691;
+  case 0x15: case 0x31: goto L_4A69A;
+  default: return 0;
+  }
 L_4A691:
-  if (g.verb() != 2) goto L_4A73B;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
 L_4A69A:
   v1 = g.command(g.verb(), g.dobj(), 0x159);
   return v1;
 L_4A6B5:
-  if ((unsigned)(g.verb()) < (unsigned)(0xD)) goto L_4A6D6;
-  if ((unsigned)(g.verb()) <= (unsigned)(0xD)) goto L_4A6E2;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_4A73B;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_4A720;
-  if (g.verb() == 0x25) goto L_4A720;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: goto L_4A6D6;
+  case 0xD: goto L_4A6E2;
+  case 0x1F: case 0x25: goto L_4A720;
+  default: return 0;
+  }
 L_4A6D6:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_4A73B;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_4A6F7;
-  if (g.verb() != 3) goto L_4A73B;
+  switch (g.verb()) {
+  case 0x1: goto L_4A6F7;
+  case 0x3: break;
+  default: return 0;
+  }
 L_4A6E2:
   g.print(g.msg(9, 0x186));
   return 1;
@@ -8502,38 +8996,43 @@ L_4A6F7:
 L_4A720:
   v3 = g.command(g.verb(), 0x159, g.iobj());
   return v3;
-L_4A73B:
-  return 0;
 }
 
 int objh_313(Game &g, int mode) {
   std::string r2;
   int v1, v3;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_4A817;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_4A757;
-  if (mode == 6) goto L_4A791;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_4A757;
+  case 0x6: goto L_4A791;
+  default: return 0;
+  }
 L_4A757:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_4A76D;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_4A776;
-  if (g.verb() == 0x31) goto L_4A776;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_4A76D;
+  case 0x15: case 0x31: goto L_4A776;
+  default: return 0;
+  }
 L_4A76D:
-  if (g.verb() != 2) goto L_4A817;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
 L_4A776:
   v1 = g.command(g.verb(), g.dobj(), 0x159);
   return v1;
 L_4A791:
-  if ((unsigned)(g.verb()) < (unsigned)(0xD)) goto L_4A7B2;
-  if ((unsigned)(g.verb()) <= (unsigned)(0xD)) goto L_4A7BE;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_4A817;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_4A7FC;
-  if (g.verb() == 0x25) goto L_4A7FC;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: goto L_4A7B2;
+  case 0xD: goto L_4A7BE;
+  case 0x1F: case 0x25: goto L_4A7FC;
+  default: return 0;
+  }
 L_4A7B2:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_4A817;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_4A7D3;
-  if (g.verb() != 3) goto L_4A817;
+  switch (g.verb()) {
+  case 0x1: goto L_4A7D3;
+  case 0x3: break;
+  default: return 0;
+  }
 L_4A7BE:
   g.print(g.msg(9, 0x188));
   return 1;
@@ -8544,38 +9043,43 @@ L_4A7D3:
 L_4A7FC:
   v3 = g.command(g.verb(), 0x159, g.iobj());
   return v3;
-L_4A817:
-  return 0;
 }
 
 int objh_314(Game &g, int mode) {
   std::string r2;
   int v1, v3;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_4A936;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_4A833;
-  if (mode == 6) goto L_4A86D;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_4A833;
+  case 0x6: goto L_4A86D;
+  default: return 0;
+  }
 L_4A833:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_4A849;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_4A852;
-  if (g.verb() == 0x31) goto L_4A852;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_4A849;
+  case 0x15: case 0x31: goto L_4A852;
+  default: return 0;
+  }
 L_4A849:
-  if (g.verb() != 2) goto L_4A936;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
 L_4A852:
   v1 = g.command(g.verb(), g.dobj(), 0x159);
   return v1;
 L_4A86D:
-  if ((unsigned)(g.verb()) < (unsigned)(0xD)) goto L_4A896;
-  if ((unsigned)(g.verb()) <= (unsigned)(0xD)) goto L_4A8AA;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_4A936;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_4A91B;
-  if (g.verb() == 0x25) goto L_4A91B;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: goto L_4A896;
+  case 0xD: goto L_4A8AA;
+  case 0x1F: case 0x25: goto L_4A91B;
+  default: return 0;
+  }
 L_4A896:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_4A936;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_4A8D9;
-  if (g.verb() != 3) goto L_4A936;
+  switch (g.verb()) {
+  case 0x1: goto L_4A8D9;
+  case 0x3: break;
+  default: return 0;
+  }
 L_4A8AA:
   g.print(g.msg(9, 0x18A));
   if (g.subject() != 5) goto L_4A8D1;
@@ -8594,24 +9098,28 @@ L_4A913:
 L_4A91B:
   v3 = g.command(g.verb(), 0x159, g.iobj());
   return v3;
-L_4A936:
-  return 0;
 }
 
 int objh_315(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7, r8, r9, r11, r12, r13, r14, r15, r16, r17;
   int v10;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_4AC02;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_4A955;
-  if (mode == 6) goto L_4AA4C;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_4A955;
+  case 0x6: goto L_4AA4C;
+  default: return 0;
+  }
 L_4A955:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_4A96E;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_4AA24;
-  if (g.verb() == 0x31) goto L_4A98B;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_4A96E;
+  case 0x15: goto L_4AA24;
+  case 0x31: goto L_4A98B;
+  default: return 0;
+  }
 L_4A96E:
-  if (g.verb() != 2) goto L_4AC02;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   g.print(g.msg(9, 0x18E));
   return 1;
 L_4A98B:
@@ -8632,16 +9140,19 @@ L_4AA24:
   g.print(g.msg(9, 0x191), r6);
   return 1;
 L_4AA4C:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_4AA74;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_4AAA0;
-  if ((unsigned)(g.verb()) < (unsigned)(0x25)) goto L_4AC02;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x25)) goto L_4AAE6;
-  if (g.verb() == 0x4D) goto L_4AB22;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_4AA74;
+  case 0x1F: goto L_4AAA0;
+  case 0x25: goto L_4AAE6;
+  case 0x4D: goto L_4AB22;
+  default: return 0;
+  }
 L_4AA74:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_4AC02;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_4AB22;
-  if (g.verb() != 3) goto L_4AC02;
+  switch (g.verb()) {
+  case 0x1: goto L_4AB22;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(9, 0x192));
   return 1;
 L_4AAA0:
@@ -8674,25 +9185,29 @@ L_4ABA3:
   g.print(g.msg(9, 0x197), r17, r16, r15);
 L_4ABFB:
   return 1;
-L_4AC02:
-  return 0;
 }
 
 int objh_316(Game &g, int mode) {
   int ecx = 0;
   std::string r1, r2, r6, r7;
   int v3, v4, v5;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_4AD56;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_4AC21;
-  if (mode == 6) goto L_4AC8F;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_4AC21;
+  case 0x6: goto L_4AC8F;
+  default: return 0;
+  }
 L_4AC21:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_4AC36;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_4AC67;
-  if (g.verb() == 0x31) goto L_4AC3F;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_4AC36;
+  case 0x15: goto L_4AC67;
+  case 0x31: goto L_4AC3F;
+  default: return 0;
+  }
 L_4AC36:
-  if (g.verb() != 2) goto L_4AD56;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
 L_4AC3F:
   r1 = g.po(1, g.subject());
   g.print(g.msg(9, 0x198), r1);
@@ -8702,16 +9217,18 @@ L_4AC67:
   g.print(g.msg(9, 0x199), r2);
   return 1;
 L_4AC8F:
-  if ((unsigned)(g.verb()) < (unsigned)(0xD)) goto L_4ACAF;
-  if ((unsigned)(g.verb()) <= (unsigned)(0xD)) goto L_4ACC7;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_4AD56;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_4AD01;
-  if (g.verb() == 0x25) goto L_4AD01;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: goto L_4ACAF;
+  case 0xD: goto L_4ACC7;
+  case 0x1F: case 0x25: goto L_4AD01;
+  default: return 0;
+  }
 L_4ACAF:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_4AD56;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_4AD42;
-  if (g.verb() != 3) goto L_4AD56;
+  switch (g.verb()) {
+  case 0x1: goto L_4AD42;
+  case 0x3: break;
+  default: return 0;
+  }
 L_4ACC7:
   v3 = call_show_dialog_(g, 0x55F, 0);
   v4 = g.setFlag(0x65, true);
@@ -8725,30 +9242,34 @@ L_4AD01:
 L_4AD42:
   g.print(g.msg(9, 0x19B));
   return 1;
-L_4AD56:
-  return 0;
 }
 
 int objh_317(Game &g, int mode) {
-  if (mode != 6) goto L_4AD7E;
-  if (g.verb() != 3) goto L_4AD7E;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(9, 0x19C));
   return 1;
-L_4AD7E:
-  return 0;
 }
 
 int objh_318(Game &g, int mode) {
   std::string r1, r2, r3, r4;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_4AE9E;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_4AD97;
-  if (mode == 6) goto L_4ADFD;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_4AD97;
+  case 0x6: goto L_4ADFD;
+  default: return 0;
+  }
 L_4AD97:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_4AE9E;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_4ADAF;
-  if (g.verb() == 0x15) goto L_4ADD6;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: goto L_4ADAF;
+  case 0x15: goto L_4ADD6;
+  default: return 0;
+  }
 L_4ADAF:
   r1 = g.po(0x22, g.dobj());
   g.print(g.msg(9, 0x19D), r1);
@@ -8758,15 +9279,12 @@ L_4ADD6:
   g.print(g.msg(9, 0x19E), r2);
   return 1;
 L_4ADFD:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_4AE1C;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_4AE24;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_4AE9E;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_4AE72;
-  if (g.verb() == 0x25) goto L_4AE72;
-  return 0;
-L_4AE1C:
-  if (g.verb() == 1) goto L_4AE37;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_4AE37;
+  case 0x3: goto L_4AE24;
+  case 0x1F: case 0x25: goto L_4AE72;
+  default: return 0;
+  }
 L_4AE24:
   g.print(g.msg(9, 0x19F));
   return 1;
@@ -8783,29 +9301,34 @@ L_4AE72:
   r4 = g.po(0x51, g.subject(), g.exe(Str::aHave_6).c_str());
   g.print(g.msg(9, 0x1A2), r4);
   return 1;
-L_4AE9E:
-  return 0;
 }
 
 int objh_319(Game &g, int mode) {
-  if (mode != 6) goto L_4AEC6;
-  if (g.verb() != 3) goto L_4AEC6;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(9, 0x1A3));
   return 1;
-L_4AEC6:
-  return 0;
 }
 
 int objh_322(Game &g, int mode) {
   std::string r1, r2, r3, r4;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_4AFF6;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_4AEE3;
-  if (mode == 6) goto L_4AF5B;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_4AEE3;
+  case 0x6: goto L_4AF5B;
+  default: return 0;
+  }
 L_4AEE3:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_4AFF6;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_4AF48;
-  if (g.verb() != 0x31) goto L_4AFF6;
+  switch (g.verb()) {
+  case 0x15: goto L_4AF48;
+  case 0x31: break;
+  default: return 0;
+  }
   if (g.subject() != 3) goto L_4AF24;
   r1 = g.po(2, g.dobj());
   g.print(g.msg(9, 0x1A4), r1);
@@ -8819,15 +9342,13 @@ L_4AF48:
   g.print(g.msg(9, 0x1A6));
   return 1;
 L_4AF5B:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_4AF7A;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_4AF82;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_4AFF6;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_4AFE3;
-  if (g.verb() == 0x25) goto L_4AFBC;
-  return 0;
-L_4AF7A:
-  if (g.verb() == 1) goto L_4AF95;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_4AF95;
+  case 0x3: goto L_4AF82;
+  case 0x1F: goto L_4AFE3;
+  case 0x25: goto L_4AFBC;
+  default: return 0;
+  }
 L_4AF82:
   g.print(g.msg(9, 0x1A7));
   return 1;
@@ -8842,23 +9363,26 @@ L_4AFBC:
 L_4AFE3:
   g.print(g.msg(9, 0x1AA));
   return 1;
-L_4AFF6:
-  return 0;
 }
 
 int objh_323(Game &g, int mode) {
   std::string r1, r2, r3, r4;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_4B0F1;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_4B013;
-  if (mode == 6) goto L_4B084;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_4B013;
+  case 0x6: goto L_4B084;
+  default: return 0;
+  }
 L_4B013:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_4B027;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_4B030;
-  if (g.verb() == 0x31) goto L_4B030;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_4B027;
+  case 0x15: case 0x31: goto L_4B030;
+  default: return 0;
+  }
 L_4B027:
-  if (g.verb() != 2) goto L_4B0F1;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
 L_4B030:
   r1 = g.po(4, g.subject());
   r2 = g.po(0x44, g.subject(), g.exe(0xA4A64).c_str());
@@ -8866,14 +9390,17 @@ L_4B030:
   g.print(g.msg(9, 0x1AB), r3, r2, r1);
   return 1;
 L_4B084:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_4B09F;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_4B0B7;
-  if ((unsigned)(g.verb()) < (unsigned)(0x25)) goto L_4B0F1;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x25)) goto L_4B0B7;
-  if (g.verb() == 0x37) goto L_4B0DE;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_4B09F;
+  case 0x1F: case 0x25: goto L_4B0B7;
+  case 0x37: goto L_4B0DE;
+  default: return 0;
+  }
 L_4B09F:
-  if (g.verb() != 3) goto L_4B0F1;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(9, 0x1AC));
   return 1;
 L_4B0B7:
@@ -8883,24 +9410,28 @@ L_4B0B7:
 L_4B0DE:
   g.print(g.msg(9, 0x1AE));
   return 1;
-L_4B0F1:
-  return 0;
 }
 
 int objh_324(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_4B27E;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_4B10B;
-  if (mode == 6) goto L_4B1EC;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_4B10B;
+  case 0x6: goto L_4B1EC;
+  default: return 0;
+  }
 L_4B10B:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_4B128;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_4B131;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_4B1D9;
-  if (g.verb() == 0x31) goto L_4B171;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_4B128;
+  case 0x15: goto L_4B131;
+  case 0x16: goto L_4B1D9;
+  case 0x31: goto L_4B171;
+  default: return 0;
+  }
 L_4B128:
-  if (g.verb() != 2) goto L_4B27E;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
 L_4B131:
   r1 = g.po(0x54, g.subject(), g.exe(Str::aDecide_6).c_str());
   r2 = g.po(0x11, g.subject());
@@ -8921,15 +9452,12 @@ L_4B1D9:
   g.print(g.msg(9, 0x1B2));
   return 1;
 L_4B1EC:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_4B20B;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_4B213;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_4B27E;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_4B239;
-  if (g.verb() == 0x25) goto L_4B239;
-  return 0;
-L_4B20B:
-  if (g.verb() == 1) goto L_4B226;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_4B226;
+  case 0x3: goto L_4B213;
+  case 0x1F: case 0x25: goto L_4B239;
+  default: return 0;
+  }
 L_4B213:
   g.print(g.msg(9, 0x1B3));
   return 1;
@@ -8941,24 +9469,28 @@ L_4B239:
   r7 = g.po(0x51, g.subject(), g.exe(Str::aMake_0).c_str());
   g.print(g.msg(9, 0x1B5), r7, r6);
   return 1;
-L_4B27E:
-  return 0;
 }
 
 int objh_326(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7, r9, r10, r11, r12, r13, r14;
   int v8;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_4B4E5;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_4B29D;
-  if (mode == 6) goto L_4B39F;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_4B29D;
+  case 0x6: goto L_4B39F;
+  default: return 0;
+  }
 L_4B29D:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_4B2BA;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_4B38B;
-  if (g.verb() == 0x31) goto L_4B363;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_4B2BA;
+  case 0x15: goto L_4B38B;
+  case 0x31: goto L_4B363;
+  default: return 0;
+  }
 L_4B2BA:
-  if (g.verb() != 2) goto L_4B4E5;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   r1 = g.po(0x44, g.dobj(), g.exe(0xA4D40).c_str());
   r2 = g.po(6, g.dobj());
   r3 = g.po(0x54, g.subject(), g.exe(Str::aGrab_0).c_str());
@@ -8975,12 +9507,17 @@ L_4B38B:
   g.print(g.msg(9, 0x1B8));
   return 1;
 L_4B39F:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_4B3B8;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_4B3F9;
-  if (g.verb() == 0x25) goto L_4B46F;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_4B3B8;
+  case 0x1F: goto L_4B3F9;
+  case 0x25: goto L_4B46F;
+  default: return 0;
+  }
 L_4B3B8:
-  if (g.verb() != 3) goto L_4B4E5;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(9, 0x1B9));
   v8 = call_object_parent_is(g, 0x49, g.currentRoom());
   if (v8 == 0) goto L_4B3F2;
@@ -9009,22 +9546,22 @@ L_4B48B:
   g.print(g.msg(9, 0x1BC), r14, r13, r12);
 L_4B4DE:
   return 1;
-L_4B4E5:
-  return 0;
 }
 
 int objh_330(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7, r9, r10, r11, r12, r13;
   int v8;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_4B70D;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_4B505;
-  if (mode == 6) goto L_4B5FC;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_4B505;
+  case 0x6: goto L_4B5FC;
+  default: return 0;
+  }
 L_4B505:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_4B70D;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_4B522;
-  if (g.verb() == 0x31) goto L_4B5BB;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: goto L_4B522;
+  case 0x31: goto L_4B5BB;
+  default: return 0;
+  }
 L_4B522:
   if (g.subject() != 3) goto L_4B593;
   r1 = g.po(0x44, g.dobj(), g.exe(0xA4A64).c_str());
@@ -9044,12 +9581,17 @@ L_4B5BB:
   g.print(g.msg(9, 0x1C0), r7, r6);
   return 1;
 L_4B5FC:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_4B615;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_4B656;
-  if (g.verb() == 0x25) goto L_4B697;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_4B615;
+  case 0x1F: goto L_4B656;
+  case 0x25: goto L_4B697;
+  default: return 0;
+  }
 L_4B615:
-  if (g.verb() != 3) goto L_4B70D;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(9, 0x1C1));
   v8 = call_object_parent_is(g, 0x49, g.currentRoom());
   if (v8 == 0) goto L_4B64F;
@@ -9072,35 +9614,42 @@ L_4B6B3:
   g.print(g.msg(9, 0x1BC), r13, r12, r11);
 L_4B706:
   return 1;
-L_4B70D:
-  return 0;
 }
 
 int objh_332(Game &g, int mode) {
-  if (mode != 6) goto L_4B736;
-  if (g.verb() != 3) goto L_4B736;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(9, 0x1C5));
   return 1;
-L_4B736:
-  return 0;
 }
 
 int objh_333(Game &g, int mode) {
   std::string r2, r3, r4, r5, r6, r7, r9, r10, r11, r13, r14, r15, r16, r17, r18, r19, r20, r21, r22, r23;
   int v1, v8, v12, v24;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_4BA8A;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_4B757;
-  if (mode == 6) goto L_4B9F3;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_4B757;
+  case 0x6: goto L_4B9F3;
+  default: return 0;
+  }
 L_4B757:
-  if ((unsigned)(g.verb()) < (unsigned)(0x16)) goto L_4B784;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_4B9DE;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1E)) goto L_4BA8A;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1E)) goto L_4B8BE;
-  if (g.verb() == 0x31) goto L_4B846;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: goto L_4B784;
+  case 0x16: goto L_4B9DE;
+  case 0x1E: goto L_4B8BE;
+  case 0x31: goto L_4B846;
+  default: return 0;
+  }
 L_4B784:
-  if (g.verb() != 2) goto L_4BA8A;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   v1 = g.world().hasAttr(0x176, 0xC);
   if (v1 != 0) goto L_4B7C3;
   r2 = g.po(0x11, g.subject());
@@ -9154,14 +9703,18 @@ L_4B9DE:
   g.print(g.msg(9, 0x1CD));
   return 1;
 L_4B9F3:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_4BA14;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_4BA2E;
-  if ((unsigned)(g.verb()) < (unsigned)(0x25)) goto L_4BA8A;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x25)) goto L_4BA5C;
-  if (g.verb() == 0x45) goto L_4BA71;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_4BA14;
+  case 0x1F: goto L_4BA2E;
+  case 0x25: goto L_4BA5C;
+  case 0x45: goto L_4BA71;
+  default: return 0;
+  }
 L_4BA14:
-  if (g.verb() != 3) goto L_4BA8A;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(9, 0x1CE));
   return 1;
 L_4BA2E:
@@ -9175,28 +9728,29 @@ L_4BA71:
   g.wr8(0xCD930, 1);
   v24 = g.command(0x10, 0, 0);
   return v24;
-L_4BA8A:
-  return 0;
 }
 
 int objh_334(Game &g, int mode) {
   std::string r1;
   int v2;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_4BBAF;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_4BAAB;
-  if (mode == 6) goto L_4BB39;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_4BAAB;
+  case 0x6: goto L_4BB39;
+  default: return 0;
+  }
 L_4BAAB:
-  if ((unsigned)(g.verb()) < (unsigned)(0x16)) goto L_4BACC;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_4BB1E;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1E)) goto L_4BBAF;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1E)) goto L_4BB1E;
-  if (g.verb() == 0x31) goto L_4BAF5;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: goto L_4BACC;
+  case 0x16: case 0x1E: goto L_4BB1E;
+  case 0x31: goto L_4BAF5;
+  default: return 0;
+  }
 L_4BACC:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_4BBAF;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_4BAE0;
-  if (g.verb() != 0x15) goto L_4BBAF;
+  switch (g.verb()) {
+  case 0x2: goto L_4BAE0;
+  case 0x15: break;
+  default: return 0;
+  }
 L_4BAE0:
   g.print(g.msg(9, 0x1D1));
   return 1;
@@ -9208,14 +9762,18 @@ L_4BB1E:
   v2 = g.command(0x1F, 0x174, g.dobj());
   return v2;
 L_4BB39:
-  if ((unsigned)(g.verb()) < (unsigned)(8)) goto L_4BB56;
-  if ((unsigned)(g.verb()) <= (unsigned)(8)) goto L_4BB9A;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_4BBAF;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_4BB70;
-  if (g.verb() == 0x25) goto L_4BB85;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: goto L_4BB56;
+  case 0x8: goto L_4BB9A;
+  case 0x1F: goto L_4BB70;
+  case 0x25: goto L_4BB85;
+  default: return 0;
+  }
 L_4BB56:
-  if (g.verb() != 3) goto L_4BBAF;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(9, 0x1D3));
   return 1;
 L_4BB70:
@@ -9227,31 +9785,29 @@ L_4BB85:
 L_4BB9A:
   g.print(g.msg(9, 0x1D6));
   return 1;
-L_4BBAF:
-  return 0;
 }
 
 int objh_340(Game &g, int mode) {
   std::string r2, r3, r4, r6, r8;
   int v1, v5, v7;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_4BF9B;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_4BE27;
-  if (mode == 6) goto L_4BF3D;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_4BE27;
+  case 0x6: goto L_4BF3D;
+  default: return 0;
+  }
 L_4BE27:
-  if ((unsigned)(g.verb()) < (unsigned)(0x16)) goto L_4BE50;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_4BEDE;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1E)) goto L_4BF22;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1E)) goto L_4BEDE;
-  if (g.verb() == 0x31) goto L_4BEB5;
-  goto L_4BF22;
-L_4BE50:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_4BF22;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_4BE69;
-  if (g.verb() == 0x15) goto L_4BEF9;
-  goto L_4BF22;
+  switch (g.verb()) {
+  case 0x2: goto L_4BE69;
+  case 0x15: goto L_4BEF9;
+  case 0x16: case 0x1E: goto L_4BEDE;
+  case 0x31: goto L_4BEB5;
+  default: goto L_4BF22;
+  }
 L_4BE69:
-  if (g.dobj() != 0x1D) goto L_4BE94;
+  switch (g.dobj()) {
+  case 0x1D: break;
+  default: goto L_4BE94;
+  }
   v1 = call_object_get_location_(g, g.dobj());
   r2 = g.po(0x41, v1, g.exe(Str::aHave_6).c_str());
   g.print(g.msg(9, 0x1E0), r2);
@@ -9276,45 +9832,55 @@ L_4BF22:
   v7 = g.command(g.verb(), g.dobj(), 0x179);
   return v7;
 L_4BF3D:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_4BF53;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_4BF6D;
-  if (g.verb() == 0x25) goto L_4BF6D;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_4BF53;
+  case 0x1F: case 0x25: goto L_4BF6D;
+  default: return 0;
+  }
 L_4BF53:
-  if (g.verb() != 3) goto L_4BF9B;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(9, 0x1E4));
   return 1;
 L_4BF6D:
   r8 = g.po(0x51, g.subject(), g.exe(Str::aHave_6).c_str());
   g.print(g.msg(9, 0x1E5), r8);
   return 1;
-L_4BF9B:
-  return 0;
 }
 
 int objh_342(Game &g, int mode) {
   int ecx = 0;
   std::string r4, r5, r6, r7, r8, r19, r20, r21, r22, r28, r29, r30, r32;
   int v1, v2, v3, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18, v23, v24, v25, v26, v27, v31;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_4CFE7;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_4CC53;
-  if (mode == 6) goto L_4CEEE;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_4CC53;
+  case 0x6: goto L_4CEEE;
+  default: return 0;
+  }
 L_4CC53:
-  if ((unsigned)(g.verb()) < (unsigned)(0x16)) goto L_4CC71;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_4CEA9;
-  if (g.verb() == 0x1E) goto L_4CD78;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: goto L_4CC71;
+  case 0x16: goto L_4CEA9;
+  case 0x1E: goto L_4CD78;
+  default: return 0;
+  }
 L_4CC71:
-  if (g.verb() != 0x15) goto L_4CFE7;
+  switch (g.verb()) {
+  case 0x15: break;
+  default: return 0;
+  }
   v1 = g.flag(0x6D);
   if (v1 == 0) goto L_4CCA2;
   g.print(g.msg(10, 0xA));
   return 1;
 L_4CCA2:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x43)) goto L_4CFE7;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x43)) goto L_4CCD3;
-  if (g.dobj() != 0x46) goto L_4CFE7;
+  switch (g.dobj()) {
+  case 0x43: goto L_4CCD3;
+  case 0x46: break;
+  default: return 0;
+  }
   g.print(g.msg(10, 0xB));
   return 1;
 L_4CCD3:
@@ -9328,7 +9894,10 @@ L_4CCD3:
   g.print(g.msg(10, 0xC), r8, r7, r6, r5, r4);
   return 1;
 L_4CD78:
-  if (g.dobj() != 0x13) goto L_4CE2E;
+  switch (g.dobj()) {
+  case 0x13: break;
+  default: goto L_4CE2E;
+  }
   v9 = call_make_sound(g, 0xDDC, 1, 0);
   g.wr8(0xC2870, 0);
   v10 = call_show_dialog_(g, 0x5F2, 0x300);
@@ -9360,12 +9929,16 @@ L_4CECB:
 L_4CEE6:
   return 1;
 L_4CEEE:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_4CF0C;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_4CFBE;
-  if (g.verb() == 0x3A) goto L_4CFBE;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_4CF0C;
+  case 0x1F: case 0x3A: goto L_4CFBE;
+  default: return 0;
+  }
 L_4CF0C:
-  if (g.verb() != 3) goto L_4CFE7;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   v26 = g.flag(0x6D);
   if (v26 == 0) goto L_4CF32;
   g.print(g.msg(10, 0xF));
@@ -9387,25 +9960,32 @@ L_4CFBE:
   r32 = g.po(5, g.subject());
   g.print(g.msg(10, 0x12), r32);
   return 1;
-L_4CFE7:
-  return 0;
 }
 
 int objh_343(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r9, r10;
   int v6, v7, v8;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_4D1AE;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_4D005;
-  if (mode == 6) goto L_4D101;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_4D005;
+  case 0x6: goto L_4D101;
+  default: return 0;
+  }
 L_4D005:
-  if ((unsigned)(g.verb()) < (unsigned)(0x16)) goto L_4D01E;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_4D0D9;
-  if (g.verb() == 0x1E) goto L_4D089;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: goto L_4D01E;
+  case 0x16: goto L_4D0D9;
+  case 0x1E: goto L_4D089;
+  default: return 0;
+  }
 L_4D01E:
-  if (g.verb() != 0x15) goto L_4D1AE;
-  if (g.dobj() != 0x46) goto L_4D043;
+  switch (g.verb()) {
+  case 0x15: break;
+  default: return 0;
+  }
+  switch (g.dobj()) {
+  case 0x46: break;
+  default: goto L_4D043;
+  }
   g.print(g.msg(10, 0x13));
   goto L_4D082;
 L_4D043:
@@ -9426,12 +10006,17 @@ L_4D0D9:
   g.print(g.msg(10, 0x17));
   return 1;
 L_4D101:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_4D116;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_4D161;
-  if (g.verb() == 0x3A) goto L_4D14D;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_4D116;
+  case 0x1F: goto L_4D161;
+  case 0x3A: goto L_4D14D;
+  default: return 0;
+  }
 L_4D116:
-  if (g.verb() != 3) goto L_4D1AE;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   v7 = g.flag(0x6D);
   if (v7 == 0) goto L_4D139;
   g.print(g.msg(10, 0x18));
@@ -9449,39 +10034,37 @@ L_4D161:
   r10 = g.po(0x51, g.subject(), g.exe(Str::aTake_6).c_str());
   g.print(g.msg(10, 0x1B), r10, r9);
   return 1;
-L_4D1AE:
-  return 0;
 }
 
 int objh_347(Game &g, int mode) {
   int ecx = 0, edx = 0;
   std::string r5, r6, r7;
   int v1, v2, v3, v4, v8, v9;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_4DAA2;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_4D7FD;
-  if (mode == 6) goto L_4D9E4;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_4D7FD;
+  case 0x6: goto L_4D9E4;
+  default: return 0;
+  }
 L_4D7FD:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_4D825;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_4D94E;
-  if ((unsigned)(g.verb()) < (unsigned)(0x18)) goto L_4DAA2;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x18)) goto L_4D82E;
-  if (g.verb() == 0x31) goto L_4D994;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_4D825;
+  case 0x15: goto L_4D94E;
+  case 0x18: goto L_4D82E;
+  case 0x31: goto L_4D994;
+  default: return 0;
+  }
 L_4D825:
-  if (g.verb() != 0xA) goto L_4DAA2;
+  switch (g.verb()) {
+  case 0xA: break;
+  default: return 0;
+  }
 L_4D82E:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x2F)) goto L_4D85B;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x2F)) goto L_4D8EA;
-  if ((unsigned)(g.dobj()) < (unsigned)(0x44)) goto L_4D912;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x44)) goto L_4D87A;
-  if (g.dobj() == 0x47) goto L_4D8EA;
-  goto L_4D912;
-L_4D85B:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x19)) goto L_4D912;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x19)) goto L_4D8EA;
-  if (g.dobj() == 0x26) goto L_4D8FE;
-  goto L_4D912;
+  switch (g.dobj()) {
+  case 0x19: case 0x2F: case 0x47: goto L_4D8EA;
+  case 0x26: goto L_4D8FE;
+  case 0x44: goto L_4D87A;
+  default: goto L_4D912;
+  }
 L_4D87A:
   if (g.currentRoom() != 0x180) goto L_4D896;
   if (g.rd16(0xC4756) < 5) goto L_4D8A5;
@@ -9520,9 +10103,11 @@ L_4D980:
 L_4D98D:
   return 1;
 L_4D994:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x3B)) goto L_4DAA2;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x3B)) goto L_4D9D0;
-  if (g.dobj() != 0x53) goto L_4DAA2;
+  switch (g.dobj()) {
+  case 0x3B: goto L_4D9D0;
+  case 0x53: break;
+  default: return 0;
+  }
   edx = 0;
   v8 = call_make_voice_(g, 0xDCF, 0);
   g.print(g.msg(10, 0x37));
@@ -9531,15 +10116,12 @@ L_4D9D0:
   g.print(g.msg(10, 0x38));
   return 1;
 L_4D9E4:
-  if ((unsigned)(g.verb()) < (unsigned)(6)) goto L_4DA0C;
-  if ((unsigned)(g.verb()) <= (unsigned)(6)) goto L_4DA15;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_4DAA2;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_4DA8E;
-  if (g.verb() == 0x25) goto L_4DA8E;
-  return 0;
-L_4DA0C:
-  if (g.verb() == 3) goto L_4DA57;
-  return 0;
+  switch (g.verb()) {
+  case 0x3: goto L_4DA57;
+  case 0x6: goto L_4DA15;
+  case 0x1F: case 0x25: goto L_4DA8E;
+  default: return 0;
+  }
 L_4DA15:
   if (g.currentRoom() != 0x180) goto L_4DAA2;
   if (g.rd16(0xC4756) > 4) goto L_4DA41;
@@ -9569,31 +10151,32 @@ L_4DAA2:
 int objh_361(Game &g, int mode) {
   std::string r3, r4, r5, r6, r7, r8, r9, r21, r22;
   int v1, v2, v10, v11, v12, v13, v14, v15, v16, v17, v18, v19, v20;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_4EF0A;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_4EB6B;
-  if (mode == 6) goto L_4ED53;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_4EB6B;
+  case 0x6: goto L_4ED53;
+  default: return 0;
+  }
 L_4EB6B:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_4EB89;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_4ED3E;
-  if (g.verb() == 0x31) goto L_4ECFC;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_4EB89;
+  case 0x15: goto L_4ED3E;
+  case 0x31: goto L_4ECFC;
+  default: return 0;
+  }
 L_4EB89:
-  if (g.verb() != 2) goto L_4EF0A;
-  if ((unsigned)(g.dobj()) < (unsigned)(0x3B)) goto L_4EBCA;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x3B)) goto L_4EC66;
-  if ((unsigned)(g.dobj()) < (unsigned)(0x53)) goto L_4EBBB;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x53)) goto L_4EC37;
-  if (g.dobj() == 0x57) goto L_4EBFC;
-  goto L_4ECD3;
-L_4EBBB:
-  if (g.dobj() == 0x41) goto L_4ECBE;
-  goto L_4ECD3;
-L_4EBCA:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x23)) goto L_4ECD3;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x23)) goto L_4EBE5;
-  if (g.dobj() == 0x26) goto L_4EC8F;
-  goto L_4ECD3;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
+  switch (g.dobj()) {
+  case 0x23: goto L_4EBE5;
+  case 0x26: goto L_4EC8F;
+  case 0x3B: goto L_4EC66;
+  case 0x41: goto L_4ECBE;
+  case 0x53: goto L_4EC37;
+  case 0x57: goto L_4EBFC;
+  default: goto L_4ECD3;
+  }
 L_4EBE5:
   v1 = g.command(0x27, 0x18F, 0x23);
   return v1;
@@ -9630,17 +10213,18 @@ L_4ED3E:
   g.print(g.msg(10, 0x64));
   return 1;
 L_4ED53:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_4ED7C;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_4EE9E;
-  if ((unsigned)(g.verb()) < (unsigned)(0x25)) goto L_4EF0A;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x25)) goto L_4EEC7;
-  if (g.verb() == 0x27) goto L_4ED8A;
-  return 0;
-L_4ED7C:
-  if (g.verb() == 3) goto L_4EEF5;
-  return 0;
+  switch (g.verb()) {
+  case 0x3: goto L_4EEF5;
+  case 0x1F: goto L_4EE9E;
+  case 0x25: goto L_4EEC7;
+  case 0x27: goto L_4ED8A;
+  default: return 0;
+  }
 L_4ED8A:
-  if (g.iobj() != 0x23) goto L_4EF0A;
+  switch (g.iobj()) {
+  case 0x23: break;
+  default: return 0;
+  }
   v10 = call_object_parent_is(g, 0x22, g.currentRoom());
   if (v10 != 0) goto L_4EDC3;
   g.print(g.msg(10, 0x65));
@@ -9679,36 +10263,38 @@ L_4EEC7:
 L_4EEF5:
   g.print(g.msg(10, 0x6C));
   return 1;
-L_4EF0A:
-  return 0;
 }
 
 int objh_393(Game &g, int mode) {
   std::string r1;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_4F34B;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_4F34B;
-  if (mode != 6) goto L_4F34B;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_4F34B;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_4F338;
-  if (g.verb() != 6) goto L_4F34B;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_4F338;
+  case 0x6: break;
+  default: return 0;
+  }
   r1 = g.po(0x11, g.subject());
   g.print(g.msg(10, 0x6F), r1);
   return 1;
 L_4F338:
   g.print(g.msg(10, 0x70));
   return 1;
-L_4F34B:
-  return 0;
 }
 
 int objh_363(Game &g, int mode) {
   std::string r1, r2;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_4F3CD;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_4F3CD;
-  if (mode != 6) goto L_4F3CD;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_4F3CD;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_4F3BA;
-  if (g.verb() != 6) goto L_4F3CD;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_4F3BA;
+  case 0x6: break;
+  default: return 0;
+  }
   r1 = g.po(0x44, g.subject(), g.exe(Str::aAre_3).c_str());
   r2 = g.po(0x51, g.subject(), g.exe(Str::aTalk).c_str());
   g.print(g.msg(10, 0x71), r2, r1);
@@ -9716,29 +10302,31 @@ int objh_363(Game &g, int mode) {
 L_4F3BA:
   g.print(g.msg(10, 0x72));
   return 1;
-L_4F3CD:
-  return 0;
 }
 
 int objh_375(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13, r14, r15, r16, r17, r18, r19, r20, r22, r23, r24;
   int v21, v25, v26;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_4FD25;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_4F917;
-  if (mode == 6) goto L_4FB8E;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_4F917;
+  case 0x6: goto L_4FB8E;
+  default: return 0;
+  }
 L_4F917:
   if (g.currentRoom() != 0x19C) goto L_4FAA0;
-  if ((unsigned)(g.verb()) < (unsigned)(0x16)) goto L_4F953;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_4FA72;
-  if ((unsigned)(g.verb()) < (unsigned)(0x18)) goto L_4FD25;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x18)) goto L_4F9EE;
-  if (g.verb() == 0x31) goto L_4F96B;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: goto L_4F953;
+  case 0x16: goto L_4FA72;
+  case 0x18: goto L_4F9EE;
+  case 0x31: goto L_4F96B;
+  default: return 0;
+  }
 L_4F953:
-  if ((unsigned)(g.verb()) < (unsigned)(0xA)) goto L_4FD25;
-  if ((unsigned)(g.verb()) <= (unsigned)(0xA)) goto L_4F9EE;
-  if (g.verb() != 0x15) goto L_4FD25;
+  switch (g.verb()) {
+  case 0xA: goto L_4F9EE;
+  case 0x15: break;
+  default: return 0;
+  }
 L_4F96B:
   r1 = g.po(5, g.subject());
   r2 = g.po(0x40, g.subject(), g.exe(Str::aRetrace).c_str());
@@ -9749,7 +10337,10 @@ L_4F96B:
   return 1;
 L_4F9EE:
   if (g.subject() != 5) goto L_4FA17;
-  if (g.dobj() != 0x51) goto L_4FA17;
+  switch (g.dobj()) {
+  case 0x51: break;
+  default: goto L_4FA17;
+  }
   g.print(g.msg(10, 0x77));
   goto L_4FA6A;
 L_4FA17:
@@ -9764,14 +10355,18 @@ L_4FA72:
   g.print(g.msg(10, 0x79), r9);
   return 1;
 L_4FAA0:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_4FAC9;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_4FB79;
-  if ((unsigned)(g.verb()) < (unsigned)(0x18)) goto L_4FD25;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x18)) goto L_4FAD2;
-  if (g.verb() == 0x31) goto L_4FB64;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_4FAC9;
+  case 0x15: goto L_4FB79;
+  case 0x18: goto L_4FAD2;
+  case 0x31: goto L_4FB64;
+  default: return 0;
+  }
 L_4FAC9:
-  if (g.verb() != 0xA) goto L_4FD25;
+  switch (g.verb()) {
+  case 0xA: break;
+  default: return 0;
+  }
 L_4FAD2:
   r10 = g.po(0x26, g.dobj());
   r11 = g.po(0x42, g.dobj(), g.exe(Str::aAre_3).c_str());
@@ -9789,15 +10384,12 @@ L_4FB79:
   return 1;
 L_4FB8E:
   if (g.currentRoom() != 0x19C) goto L_4FC7E;
-  if ((unsigned)(g.verb()) < (unsigned)(6)) goto L_4FBC2;
-  if ((unsigned)(g.verb()) <= (unsigned)(6)) goto L_4FBCC;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_4FD25;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_4FC0F;
-  if (g.verb() == 0x25) goto L_4FC0F;
-  return 0;
-L_4FBC2:
-  if (g.verb() == 3) goto L_4FBFA;
-  return 0;
+  switch (g.verb()) {
+  case 0x3: goto L_4FBFA;
+  case 0x6: goto L_4FBCC;
+  case 0x1F: case 0x25: goto L_4FC0F;
+  default: return 0;
+  }
 L_4FBCC:
   r16 = g.po(0x51, g.subject(), g.exe(Str::aTalk).c_str());
   g.print(g.msg(10, 0x7D), r16);
@@ -9818,9 +10410,11 @@ L_4FC44:
 L_4FC76:
   return 1;
 L_4FC7E:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_4FD25;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_4FC97;
-  if (g.verb() != 0x25) goto L_4FD25;
+  switch (g.verb()) {
+  case 0x1F: goto L_4FC97;
+  case 0x25: break;
+  default: return 0;
+  }
 L_4FC97:
   v21 = call_make_voice_(g, 0xE38, 0);
   r22 = g.po(0x44, g.subject(), g.exe(Str::aStagger).c_str());
@@ -9832,38 +10426,39 @@ L_4FC97:
   v26 = call_character_damage_(g, g.subject(), 0xFFFFFFFF, 0);
 L_4FD1D:
   return 1;
-L_4FD25:
-  return 0;
 }
 
 int objh_378(Game &g, int mode) {
   std::string r5, r7, r8, r9, r10, r11, r12, r13;
   int v1, v2, v3, v4, v6, v14;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_4FFC6;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_4FD47;
-  if (mode == 6) goto L_4FF60;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_4FD47;
+  case 0x6: goto L_4FF60;
+  default: return 0;
+  }
 L_4FD47:
-  if ((unsigned)(g.verb()) < (unsigned)(0x16)) goto L_4FD70;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_4FF06;
-  if ((unsigned)(g.verb()) < (unsigned)(0x18)) goto L_4FFC6;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x18)) goto L_4FD89;
-  if (g.verb() == 0x31) goto L_4FF1A;
-  return 0;
-L_4FD70:
-  if ((unsigned)(g.verb()) < (unsigned)(0xA)) goto L_4FFC6;
-  if ((unsigned)(g.verb()) <= (unsigned)(0xA)) goto L_4FDAC;
-  if (g.verb() == 0x15) goto L_4FEB0;
-  return 0;
+  switch (g.verb()) {
+  case 0xA: goto L_4FDAC;
+  case 0x15: goto L_4FEB0;
+  case 0x16: goto L_4FF06;
+  case 0x18: goto L_4FD89;
+  case 0x31: goto L_4FF1A;
+  default: return 0;
+  }
 L_4FD89:
-  if (g.dobj() != 0x51) goto L_4FDAC;
+  switch (g.dobj()) {
+  case 0x51: break;
+  case 0x57: goto L_4FE31;
+  default: goto L_4FE87;
+  }
   v1 = call_show_dialog_(g, 0x711, 0x2000);
   return 1;
 L_4FDAC:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x51)) goto L_4FE87;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x51)) goto L_4FDC9;
-  if (g.dobj() == 0x57) goto L_4FE31;
-  goto L_4FE87;
+  switch (g.dobj()) {
+  case 0x51: goto L_4FDC9;
+  case 0x57: goto L_4FE31;
+  default: goto L_4FE87;
+  }
 L_4FDC9:
   v2 = call_show_dialog_(g, 0x710, 0x2000);
   v3 = g.moveObject(g.dobj(), 0, 0);
@@ -9892,24 +10487,23 @@ L_4FF06:
   v14 = g.command(0x1F, 0x1A0, 0);
   return v14;
 L_4FF1A:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x3B)) goto L_4FFC6;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x3B)) goto L_4FF4B;
-  if (g.dobj() != 0x53) goto L_4FFC6;
+  switch (g.dobj()) {
+  case 0x3B: goto L_4FF4B;
+  case 0x53: break;
+  default: return 0;
+  }
   g.print(g.msg(10, 0x86));
   return 1;
 L_4FF4B:
   g.print(g.msg(10, 0x87));
   return 1;
 L_4FF60:
-  if ((unsigned)(g.verb()) < (unsigned)(6)) goto L_4FF7D;
-  if ((unsigned)(g.verb()) <= (unsigned)(6)) goto L_4FF9C;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_4FFC6;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_4FF87;
-  if (g.verb() == 0x25) goto L_4FF87;
-  return 0;
-L_4FF7D:
-  if (g.verb() == 3) goto L_4FFB1;
-  return 0;
+  switch (g.verb()) {
+  case 0x3: goto L_4FFB1;
+  case 0x6: goto L_4FF9C;
+  case 0x1F: case 0x25: goto L_4FF87;
+  default: return 0;
+  }
 L_4FF87:
   g.print(g.msg(10, 0x88));
   return 1;
@@ -9919,41 +10513,39 @@ L_4FF9C:
 L_4FFB1:
   g.print(g.msg(10, 0x8A));
   return 1;
-L_4FFC6:
-  return 0;
 }
 
 int objh_384(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_507AB;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_507AB;
-  if (mode != 6) goto L_507AB;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_507AB;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_50798;
-  if (g.verb() != 6) goto L_507AB;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_50798;
+  case 0x6: break;
+  default: return 0;
+  }
   g.print(g.msg(10, 0x90));
   return 1;
 L_50798:
   g.print(g.msg(10, 0x91));
   return 1;
-L_507AB:
-  return 0;
 }
 
 int objh_376(Game &g, int mode) {
   std::string r1, r2;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_50E2F;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_50D4B;
-  if (mode == 6) goto L_50DE6;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_50D4B;
+  case 0x6: goto L_50DE6;
+  default: return 0;
+  }
 L_50D4B:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_50D64;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_50D6C;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_50DA6;
-  if (g.verb() == 0x31) goto L_50D7F;
-  return 0;
-L_50D64:
-  if (g.verb() == 2) goto L_50D7F;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: case 0x31: goto L_50D7F;
+  case 0x15: goto L_50D6C;
+  case 0x16: goto L_50DA6;
+  default: return 0;
+  }
 L_50D6C:
   g.print(g.msg(10, 0x92));
   return 1;
@@ -9971,39 +10563,38 @@ L_50DC2:
 L_50DE0:
   return 1;
 L_50DE6:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_50E01;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_50E09;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_50E2F;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_50E1C;
-  if (g.verb() == 0x25) goto L_50E1C;
-  return 0;
-L_50E01:
-  if (g.verb() == 1) goto L_50E1C;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: case 0x1F: case 0x25: goto L_50E1C;
+  case 0x3: goto L_50E09;
+  default: return 0;
+  }
 L_50E09:
   g.print(g.msg(10, 0x96));
   return 1;
 L_50E1C:
   g.print(g.msg(10, 0x97));
   return 1;
-L_50E2F:
-  return 0;
 }
 
 int objh_379(Game &g, int mode) {
   std::string r1, r2;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_51040;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_50F43;
-  if (mode == 6) goto L_50FB3;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_50F43;
+  case 0x6: goto L_50FB3;
+  default: return 0;
+  }
 L_50F43:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_50F5C;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_50F65;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_50F8C;
-  if (g.verb() == 0x31) goto L_50F65;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_50F5C;
+  case 0x15: case 0x31: goto L_50F65;
+  case 0x16: goto L_50F8C;
+  default: return 0;
+  }
 L_50F5C:
-  if (g.verb() != 2) goto L_51040;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
 L_50F65:
   r1 = g.po(0x11, g.subject());
   g.print(g.msg(10, 0x9D), r1);
@@ -10017,15 +10608,12 @@ L_50FA0:
 L_50FAD:
   return 1;
 L_50FB3:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_50FD2;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_50FDA;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_51040;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_51000;
-  if (g.verb() == 0x25) goto L_51000;
-  return 0;
-L_50FD2:
-  if (g.verb() == 1) goto L_50FED;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_50FED;
+  case 0x3: goto L_50FDA;
+  case 0x1F: case 0x25: goto L_51000;
+  default: return 0;
+  }
 L_50FDA:
   g.print(g.msg(10, 0xA0));
   return 1;
@@ -10041,19 +10629,19 @@ L_5101C:
   g.print(g.msg(10, 0xA3), r2);
 L_5103A:
   return 1;
-L_51040:
-  return 0;
 }
 
 int objh_344(Game &g, int mode) {
   int v1;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_510CB;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_510CB;
-  if (mode != 6) goto L_510CB;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_510CB;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_51074;
-  if (g.verb() == 8) goto L_51089;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_51074;
+  case 0x8: goto L_51089;
+  default: return 0;
+  }
 L_51074:
   g.print(g.msg(10, 0xA4));
   return 1;
@@ -10069,25 +10657,23 @@ L_510B6:
   g.print(g.msg(10, 0xA6));
 L_510C3:
   return 1;
-L_510CB:
-  return 0;
 }
 
 int objh_348(Game &g, int mode) {
   std::string r1, r2, r4, r5, r6, r7, r8;
   int v3, v9;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5137C;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_51229;
-  if (mode == 6) goto L_5132E;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_51229;
+  case 0x6: goto L_5132E;
+  default: return 0;
+  }
 L_51229:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_51242;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_512F2;
-  if (g.verb() == 0x31) goto L_5124B;
-  return 0;
-L_51242:
-  if (g.verb() == 2) goto L_5128C;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: goto L_5128C;
+  case 0x15: goto L_512F2;
+  case 0x31: goto L_5124B;
+  default: return 0;
+  }
 L_5124B:
   r1 = g.po(1, g.dobj());
   r2 = g.po(0x51, g.subject(), g.exe(Str::aPour_4).c_str());
@@ -10106,41 +10692,52 @@ L_512F2:
   g.print(g.msg(10, 0xB0), r8, r7);
   return 1;
 L_5132E:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_51343;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_5135C;
-  if (g.verb() == 0x25) goto L_5135C;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_51343;
+  case 0x1F: case 0x25: goto L_5135C;
+  default: return 0;
+  }
 L_51343:
-  if (g.verb() != 3) goto L_5137C;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(10, 0xB1));
   return 1;
 L_5135C:
   v9 = call_make_voice_(g, 0xDD4, 0);
   g.print(g.msg(10, 0xB2));
   return 1;
-L_5137C:
-  return 0;
 }
 
 int objh_349(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_514DB;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_51397;
-  if (mode == 6) goto L_51451;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_51397;
+  case 0x6: goto L_51451;
+  default: return 0;
+  }
 L_51397:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_513AF;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_513F8;
-  if (g.verb() == 0x31) goto L_5142A;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_513AF;
+  case 0x15: goto L_513F8;
+  case 0x31: goto L_5142A;
+  default: return 0;
+  }
 L_513AF:
-  if (g.verb() != 2) goto L_514DB;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   r1 = g.po(0x22, g.dobj());
   r2 = g.po(0x51, g.subject(), g.exe(Str::aSearch_0).c_str());
   g.print(g.msg(10, 0xB3), r2, r1);
   return 1;
 L_513F8:
-  if (g.dobj() != 0x43) goto L_51417;
+  switch (g.dobj()) {
+  case 0x43: break;
+  default: goto L_51417;
+  }
   g.print(g.msg(10, 0xB4));
   return 1;
 L_51417:
@@ -10151,14 +10748,17 @@ L_5142A:
   g.print(g.msg(10, 0xB6), r3);
   return 1;
 L_51451:
-  if ((unsigned)(g.verb()) < (unsigned)(8)) goto L_51470;
-  if ((unsigned)(g.verb()) <= (unsigned)(8)) goto L_51488;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_514DB;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_5149B;
-  if (g.verb() == 0x25) goto L_5149B;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: goto L_51470;
+  case 0x8: goto L_51488;
+  case 0x1F: case 0x25: goto L_5149B;
+  default: return 0;
+  }
 L_51470:
-  if (g.verb() != 3) goto L_514DB;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(10, 0xB7));
   return 1;
 L_51488:
@@ -10169,25 +10769,29 @@ L_5149B:
   r5 = g.po(0x51, g.subject(), g.exe(Str::aLash).c_str());
   g.print(g.msg(10, 0xB9), r5, r4);
   return 1;
-L_514DB:
-  return 0;
 }
 
 int objh_351(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r7, r8;
   int v6;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_51696;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_514F9;
-  if (mode == 6) goto L_51616;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_514F9;
+  case 0x6: goto L_51616;
+  default: return 0;
+  }
 L_514F9:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_5151F;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_515D2;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_515BE;
-  if (g.verb() == 0x31) goto L_51596;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_5151F;
+  case 0x15: goto L_515D2;
+  case 0x16: goto L_515BE;
+  case 0x31: goto L_51596;
+  default: return 0;
+  }
 L_5151F:
-  if (g.verb() != 2) goto L_51696;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   r1 = g.po(2, g.dobj());
   r2 = g.po(0x51, g.subject(), g.exe(Str::aPick_4).c_str());
   r3 = g.po(2, g.dobj());
@@ -10202,10 +10806,11 @@ L_515BE:
   g.print(g.msg(10, 0xBC));
   return 1;
 L_515D2:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x43)) goto L_51696;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x43)) goto L_515EE;
-  if (g.dobj() == 0x46) goto L_51602;
-  return 0;
+  switch (g.dobj()) {
+  case 0x43: goto L_515EE;
+  case 0x46: goto L_51602;
+  default: return 0;
+  }
 L_515EE:
   g.print(g.msg(10, 0xBD));
   return 1;
@@ -10213,12 +10818,16 @@ L_51602:
   g.print(g.msg(10, 0xBE));
   return 1;
 L_51616:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_5162B;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_51644;
-  if (g.verb() == 0x25) goto L_51644;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_5162B;
+  case 0x1F: case 0x25: goto L_51644;
+  default: return 0;
+  }
 L_5162B:
-  if (g.verb() != 3) goto L_51696;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(10, 0xBF));
   return 1;
 L_51644:
@@ -10227,32 +10836,24 @@ L_51644:
   r8 = g.po(0x51, g.subject(), g.exe(Str::aChip).c_str());
   g.print(g.msg(10, 0xC0), r8, r7);
   return 1;
-L_51696:
-  return 0;
 }
 
 int objh_354(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r10;
   int v7, v8, v9;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_51947;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_51737;
-  if (mode == 6) goto L_51871;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_51737;
+  case 0x6: goto L_51871;
+  default: return 0;
+  }
 L_51737:
-  if ((unsigned)(g.verb()) < (unsigned)(0x16)) goto L_5176E;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_5185C;
-  if ((unsigned)(g.verb()) < (unsigned)(0x25)) goto L_51760;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x25)) goto L_5182E;
-  if (g.verb() == 0x31) goto L_5182E;
-  return 0;
-L_51760:
-  if (g.verb() == 0x1F) goto L_5182E;
-  return 0;
-L_5176E:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_51947;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_51787;
-  if (g.verb() == 0x15) goto L_51819;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: goto L_51787;
+  case 0x15: goto L_51819;
+  case 0x16: goto L_5185C;
+  case 0x1F: case 0x25: case 0x31: goto L_5182E;
+  default: return 0;
+  }
 L_51787:
   if (g.subject() == 8) goto L_51804;
   r1 = g.po(6, g.subject());
@@ -10277,9 +10878,11 @@ L_5185C:
   g.print(g.msg(10, 0xC5));
   return 1;
 L_51871:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_51947;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_5189F;
-  if (g.verb() != 3) goto L_51947;
+  switch (g.verb()) {
+  case 0x1: goto L_5189F;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(10, 0xC6));
   return 1;
 L_5189F:
@@ -10302,23 +10905,27 @@ L_51921:
   g.print(g.msg(10, 0xC9), r10);
 L_5193F:
   return 1;
-L_51947:
-  return 0;
 }
 
 int objh_358(Game &g, int mode) {
   std::string r1, r2, r3;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_51A43;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_51963;
-  if (mode == 6) goto L_519CE;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_51963;
+  case 0x6: goto L_519CE;
+  default: return 0;
+  }
 L_51963:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_51977;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_519BB;
-  if (g.verb() == 0x31) goto L_51980;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_51977;
+  case 0x15: goto L_519BB;
+  case 0x31: goto L_51980;
+  default: return 0;
+  }
 L_51977:
-  if (g.verb() != 2) goto L_51A43;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
 L_51980:
   r1 = g.po(4, g.subject());
   r2 = g.po(0x11, g.subject());
@@ -10328,15 +10935,12 @@ L_519BB:
   g.print(g.msg(10, 0xCB));
   return 1;
 L_519CE:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_519E9;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_519F1;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_51A43;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_51A17;
-  if (g.verb() == 0x25) goto L_51A17;
-  return 0;
-L_519E9:
-  if (g.verb() == 1) goto L_51A04;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_51A04;
+  case 0x3: goto L_519F1;
+  case 0x1F: case 0x25: goto L_51A17;
+  default: return 0;
+  }
 L_519F1:
   g.print(g.msg(10, 0xCC));
   return 1;
@@ -10347,40 +10951,45 @@ L_51A17:
   r3 = g.po(0x51, g.subject(), g.exe(Str::aAre_3).c_str());
   g.print(g.msg(10, 0xCE), r3);
   return 1;
-L_51A43:
-  return 0;
 }
 
 int objh_359(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_51A8B;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_51A8B;
-  if (mode != 6) goto L_51A8B;
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_51A8B;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_51A78;
-  if (g.verb() != 3) goto L_51A8B;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_51A78;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(10, 0xCF));
   return 1;
 L_51A78:
   g.print(g.msg(10, 0xD0));
   return 1;
-L_51A8B:
-  return 0;
 }
 
 int objh_360(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7, r8, r10, r11, r12, r13;
   int v9;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_51C8E;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_51AA9;
-  if (mode == 6) goto L_51B75;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_51AA9;
+  case 0x6: goto L_51B75;
+  default: return 0;
+  }
 L_51AA9:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_51AC2;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_51B61;
-  if (g.verb() == 0x31) goto L_51B07;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_51AC2;
+  case 0x15: goto L_51B61;
+  case 0x31: goto L_51B07;
+  default: return 0;
+  }
 L_51AC2:
-  if (g.verb() != 2) goto L_51C8E;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   r1 = g.po(6, g.dobj());
   r2 = g.po(2, g.dobj());
   g.print(g.msg(10, 0xD1), r2, r1);
@@ -10395,12 +11004,17 @@ L_51B61:
   g.print(g.msg(10, 0xD3));
   return 1;
 L_51B75:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_51B8E;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_51BAB;
-  if (g.verb() == 0x25) goto L_51C0F;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_51B8E;
+  case 0x1F: goto L_51BAB;
+  case 0x25: goto L_51C0F;
+  default: return 0;
+  }
 L_51B8E:
-  if (g.verb() != 3) goto L_51C8E;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(10, 0xD4));
   return 1;
 L_51BAB:
@@ -10422,23 +11036,27 @@ L_51C0F:
   r13 = g.po(0x51, g.subject(), g.exe(Str::aStart_5).c_str());
   g.print(g.msg(10, 0xD7), r13, r12, r11, r10);
   return 1;
-L_51C8E:
-  return 0;
 }
 
 int objh_364(Game &g, int mode) {
   std::string r1, r2;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_51D9E;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_51CA7;
-  if (mode == 6) goto L_51D11;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_51CA7;
+  case 0x6: goto L_51D11;
+  default: return 0;
+  }
 L_51CA7:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_51CBB;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_51CFE;
-  if (g.verb() == 0x31) goto L_51CD7;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_51CBB;
+  case 0x15: goto L_51CFE;
+  case 0x31: goto L_51CD7;
+  default: return 0;
+  }
 L_51CBB:
-  if (g.verb() != 2) goto L_51D9E;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   g.print(g.msg(10, 0xD8));
   return 1;
 L_51CD7:
@@ -10449,15 +11067,12 @@ L_51CFE:
   g.print(g.msg(10, 0xDA));
   return 1;
 L_51D11:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_51D30;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_51D38;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_51D9E;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_51D5E;
-  if (g.verb() == 0x25) goto L_51D5E;
-  return 0;
-L_51D30:
-  if (g.verb() == 1) goto L_51D4B;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_51D4B;
+  case 0x3: goto L_51D38;
+  case 0x1F: case 0x25: goto L_51D5E;
+  default: return 0;
+  }
 L_51D38:
   g.print(g.msg(10, 0xDB));
   return 1;
@@ -10473,32 +11088,30 @@ L_51D7A:
   g.print(g.msg(10, 0xDE), r2);
 L_51D98:
   return 1;
-L_51D9E:
-  return 0;
 }
 
 int objh_366(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5206B;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_51FE3;
-  if (mode == 6) goto L_5200F;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_51FE3;
+  case 0x6: goto L_5200F;
+  default: return 0;
+  }
 L_51FE3:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_5206B;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_51FFC;
-  if (g.verb() != 0x31) goto L_5206B;
+  switch (g.verb()) {
+  case 0x2: goto L_51FFC;
+  case 0x31: break;
+  default: return 0;
+  }
 L_51FFC:
   g.print(g.msg(10, 0xE6));
   return 1;
 L_5200F:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_5202A;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_52032;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_5206B;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_52058;
-  if (g.verb() == 0x25) goto L_52058;
-  return 0;
-L_5202A:
-  if (g.verb() == 1) goto L_52045;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_52045;
+  case 0x3: goto L_52032;
+  case 0x1F: case 0x25: goto L_52058;
+  default: return 0;
+  }
 L_52032:
   g.print(g.msg(10, 0xE7));
   return 1;
@@ -10508,23 +11121,27 @@ L_52045:
 L_52058:
   g.print(g.msg(10, 0xE9));
   return 1;
-L_5206B:
-  return 0;
 }
 
 int objh_367(Game &g, int mode) {
   std::string r1;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_52149;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_52083;
-  if (mode == 6) goto L_520ED;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_52083;
+  case 0x6: goto L_520ED;
+  default: return 0;
+  }
 L_52083:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_52097;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_520DA;
-  if (g.verb() == 0x31) goto L_520B3;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_52097;
+  case 0x15: goto L_520DA;
+  case 0x31: goto L_520B3;
+  default: return 0;
+  }
 L_52097:
-  if (g.verb() != 2) goto L_52149;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   g.print(g.msg(10, 0xEA));
   return 1;
 L_520B3:
@@ -10535,15 +11152,12 @@ L_520DA:
   g.print(g.msg(10, 0xEC));
   return 1;
 L_520ED:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_52108;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_52110;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_52149;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_52136;
-  if (g.verb() == 0x25) goto L_52136;
-  return 0;
-L_52108:
-  if (g.verb() == 1) goto L_52123;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_52123;
+  case 0x3: goto L_52110;
+  case 0x1F: case 0x25: goto L_52136;
+  default: return 0;
+  }
 L_52110:
   g.print(g.msg(10, 0xED));
   return 1;
@@ -10553,23 +11167,27 @@ L_52123:
 L_52136:
   g.print(g.msg(10, 0xEF));
   return 1;
-L_52149:
-  return 0;
 }
 
 int objh_368(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7, r8;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_522CD;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_52163;
-  if (mode == 6) goto L_5225D;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_52163;
+  case 0x6: goto L_5225D;
+  default: return 0;
+  }
 L_52163:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_5217B;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_521F0;
-  if (g.verb() == 0x31) goto L_521C4;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_5217B;
+  case 0x15: goto L_521F0;
+  case 0x31: goto L_521C4;
+  default: return 0;
+  }
 L_5217B:
-  if (g.verb() != 2) goto L_522CD;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   r1 = g.po(4, g.subject());
   r2 = g.po(0x51, g.subject(), g.exe(Str::aDo_4).c_str());
   g.print(g.msg(10, 0xF0), r2, r1);
@@ -10586,15 +11204,12 @@ L_521F0:
   g.print(g.msg(10, 0xF2), r7, r6, r5, r4);
   return 1;
 L_5225D:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_52278;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_52280;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_522CD;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_522BA;
-  if (g.verb() == 0x25) goto L_522BA;
-  return 0;
-L_52278:
-  if (g.verb() == 1) goto L_52293;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_52293;
+  case 0x3: goto L_52280;
+  case 0x1F: case 0x25: goto L_522BA;
+  default: return 0;
+  }
 L_52280:
   g.print(g.msg(10, 0xF3));
   return 1;
@@ -10605,22 +11220,26 @@ L_52293:
 L_522BA:
   g.print(g.msg(10, 0xF5));
   return 1;
-L_522CD:
-  return 0;
 }
 
 int objh_369(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_52367;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_522E3;
-  if (mode == 6) goto L_52325;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_522E3;
+  case 0x6: goto L_52325;
+  default: return 0;
+  }
 L_522E3:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_522FA;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_52312;
-  if (g.verb() == 0x31) goto L_522FF;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_522FA;
+  case 0x15: case 0x16: goto L_52312;
+  case 0x31: goto L_522FF;
+  default: return 0;
+  }
 L_522FA:
-  if (g.verb() != 2) goto L_52367;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
 L_522FF:
   g.print(g.msg(10, 0xF6));
   return 1;
@@ -10628,36 +11247,39 @@ L_52312:
   g.print(g.msg(10, 0xF7));
   return 1;
 L_52325:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_52339;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_52341;
-  if (g.verb() == 0x1F) goto L_52312;
-  return 0;
-L_52339:
-  if (g.verb() == 1) goto L_52354;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_52354;
+  case 0x3: goto L_52341;
+  case 0x1F: goto L_52312;
+  default: return 0;
+  }
 L_52341:
   g.print(g.msg(10, 0xF8));
   return 1;
 L_52354:
   g.print(g.msg(10, 0xF9));
   return 1;
-L_52367:
-  return 0;
 }
 
 int objh_370(Game &g, int mode) {
   std::string r1;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_52445;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5237F;
-  if (mode == 6) goto L_523E9;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_5237F;
+  case 0x6: goto L_523E9;
+  default: return 0;
+  }
 L_5237F:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_52393;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_523D6;
-  if (g.verb() == 0x31) goto L_523AF;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_52393;
+  case 0x15: goto L_523D6;
+  case 0x31: goto L_523AF;
+  default: return 0;
+  }
 L_52393:
-  if (g.verb() != 2) goto L_52445;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   g.print(g.msg(10, 0xFA));
   return 1;
 L_523AF:
@@ -10668,15 +11290,12 @@ L_523D6:
   g.print(g.msg(10, 0xFC));
   return 1;
 L_523E9:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_52404;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_5240C;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_52445;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_52432;
-  if (g.verb() == 0x25) goto L_52432;
-  return 0;
-L_52404:
-  if (g.verb() == 1) goto L_5241F;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_5241F;
+  case 0x3: goto L_5240C;
+  case 0x1F: case 0x25: goto L_52432;
+  default: return 0;
+  }
 L_5240C:
   g.print(g.msg(10, 0xFD));
   return 1;
@@ -10686,23 +11305,27 @@ L_5241F:
 L_52432:
   g.print(g.msg(10, 0xFF));
   return 1;
-L_52445:
-  return 0;
 }
 
 int objh_371(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7, r8;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_525C8;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5245F;
-  if (mode == 6) goto L_52540;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_5245F;
+  case 0x6: goto L_52540;
+  default: return 0;
+  }
 L_5245F:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_52477;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_524D9;
-  if (g.verb() == 0x31) goto L_52519;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_52477;
+  case 0x15: goto L_524D9;
+  case 0x31: goto L_52519;
+  default: return 0;
+  }
 L_52477:
-  if (g.verb() != 2) goto L_525C8;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   r1 = g.po(6, g.dobj());
   r2 = g.po(0x41, g.subject(), g.exe(Str::aTake_6).c_str());
   r3 = g.po(0x52, g.dobj(), g.exe(0xA4F08).c_str());
@@ -10718,15 +11341,12 @@ L_52519:
   g.print(g.msg(10, 0x102), r6);
   return 1;
 L_52540:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_5255F;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_52567;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_525C8;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_525A1;
-  if (g.verb() == 0x25) goto L_525A1;
-  return 0;
-L_5255F:
-  if (g.verb() == 1) goto L_5257A;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_5257A;
+  case 0x3: goto L_52567;
+  case 0x1F: case 0x25: goto L_525A1;
+  default: return 0;
+  }
 L_52567:
   g.print(g.msg(10, 0x103));
   return 1;
@@ -10738,21 +11358,21 @@ L_525A1:
   r8 = g.po(0x12, g.iobj());
   g.print(g.msg(10, 0x105), r8);
   return 1;
-L_525C8:
-  return 0;
 }
 
 int objh_372(Game &g, int mode) {
   std::string r1, r2, r3, r4;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_526D7;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_525E3;
-  if (mode == 6) goto L_5267B;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_525E3;
+  case 0x6: goto L_5267B;
+  default: return 0;
+  }
 L_525E3:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_526D7;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_525FB;
-  if (g.verb() == 0x31) goto L_52668;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: goto L_525FB;
+  case 0x31: goto L_52668;
+  default: return 0;
+  }
 L_525FB:
   r1 = g.po(6, g.dobj());
   r2 = g.po(0x40, g.subject(), g.exe(Str::aTake_6).c_str());
@@ -10764,15 +11384,12 @@ L_52668:
   g.print(g.msg(10, 0x106));
   return 1;
 L_5267B:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_52696;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_5269E;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_526D7;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_526C4;
-  if (g.verb() == 0x25) goto L_526C4;
-  return 0;
-L_52696:
-  if (g.verb() == 1) goto L_526B1;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_526B1;
+  case 0x3: goto L_5269E;
+  case 0x1F: case 0x25: goto L_526C4;
+  default: return 0;
+  }
 L_5269E:
   g.print(g.msg(10, 0x107));
   return 1;
@@ -10782,22 +11399,26 @@ L_526B1:
 L_526C4:
   g.print(g.msg(10, 0x109));
   return 1;
-L_526D7:
-  return 0;
 }
 
 int objh_373(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5278E;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_526EF;
-  if (mode == 6) goto L_52732;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_526EF;
+  case 0x6: goto L_52732;
+  default: return 0;
+  }
 L_526EF:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_52703;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_5271F;
-  if (g.verb() == 0x31) goto L_5270C;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_52703;
+  case 0x15: goto L_5271F;
+  case 0x31: goto L_5270C;
+  default: return 0;
+  }
 L_52703:
-  if (g.verb() != 2) goto L_5278E;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
 L_5270C:
   g.print(g.msg(10, 0x10A));
   return 1;
@@ -10805,15 +11426,12 @@ L_5271F:
   g.print(g.msg(10, 0x10B));
   return 1;
 L_52732:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_5274D;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_52755;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_5278E;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_5277B;
-  if (g.verb() == 0x25) goto L_5277B;
-  return 0;
-L_5274D:
-  if (g.verb() == 1) goto L_52768;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_52768;
+  case 0x3: goto L_52755;
+  case 0x1F: case 0x25: goto L_5277B;
+  default: return 0;
+  }
 L_52755:
   g.print(g.msg(10, 0x10C));
   return 1;
@@ -10823,27 +11441,29 @@ L_52768:
 L_5277B:
   g.print(g.msg(10, 0x10E));
   return 1;
-L_5278E:
-  return 0;
 }
 
 int objh_381(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7, r8;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_52C00;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_529E3;
-  if (mode == 6) goto L_52AFE;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_529E3;
+  case 0x6: goto L_52AFE;
+  default: return 0;
+  }
 L_529E3:
-  if ((unsigned)(g.verb()) < (unsigned)(0x16)) goto L_52A0E;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_52AC7;
-  if ((unsigned)(g.verb()) < (unsigned)(0x26)) goto L_52C00;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x26)) goto L_52ADA;
-  if (g.verb() == 0x31) goto L_52AB4;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: goto L_52A0E;
+  case 0x16: goto L_52AC7;
+  case 0x26: goto L_52ADA;
+  case 0x31: goto L_52AB4;
+  default: return 0;
+  }
 L_52A0E:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_52C00;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_52A5D;
-  if (g.verb() != 0x15) goto L_52C00;
+  switch (g.verb()) {
+  case 0x2: goto L_52A5D;
+  case 0x15: break;
+  default: return 0;
+  }
   if (g.subject() != 3) goto L_52A3E;
   g.print(g.msg(10, 0x117));
   goto L_52A57;
@@ -10869,19 +11489,20 @@ L_52AC7:
   g.print(g.msg(10, 0x11C));
   return 1;
 L_52ADA:
-  if (g.dobj() != 0x3E) goto L_52C00;
+  switch (g.dobj()) {
+  case 0x3E: break;
+  default: return 0;
+  }
   g.print(g.msg(10, 0x11D));
   return 1;
 L_52AFE:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_52B25;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_52B2D;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_52C00;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_52BC1;
-  if (g.verb() == 0x25) goto L_52BD4;
-  return 0;
-L_52B25:
-  if (g.verb() == 1) goto L_52B72;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_52B72;
+  case 0x3: goto L_52B2D;
+  case 0x1F: goto L_52BC1;
+  case 0x25: goto L_52BD4;
+  default: return 0;
+  }
 L_52B2D:
   r4 = g.po(0x40, g.subject(), g.exe(0xA4E88).c_str());
   r5 = g.po(0x51, g.subject(), g.exe(Str::aPeer_1).c_str());
@@ -10904,25 +11525,23 @@ L_52BD4:
   r8 = g.po(0x41, g.subject(), g.exe(0xA4F24).c_str());
   g.print(g.msg(10, 0x122), r8);
   return 1;
-L_52C00:
-  return 0;
 }
 
 int objh_382(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13, r14;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_52E6C;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_52C1B;
-  if (mode == 6) goto L_52D98;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_52C1B;
+  case 0x6: goto L_52D98;
+  default: return 0;
+  }
 L_52C1B:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_52C3C;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_52C48;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_52D71;
-  if (g.verb() == 0x31) goto L_52CF0;
-  return 0;
-L_52C3C:
-  if (g.verb() == 2) goto L_52CC9;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: goto L_52CC9;
+  case 0x15: goto L_52C48;
+  case 0x16: goto L_52D71;
+  case 0x31: goto L_52CF0;
+  default: return 0;
+  }
 L_52C48:
   r1 = g.po(0x40, g.subject(), g.exe(Str::aStep_0).c_str());
   r2 = g.po(0x11, g.subject());
@@ -10952,15 +11571,13 @@ L_52D85:
 L_52D92:
   return 1;
 L_52D98:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_52DBB;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_52DC3;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_52E6C;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_52E11;
-  if (g.verb() == 0x25) goto L_52E59;
-  return 0;
-L_52DBB:
-  if (g.verb() == 1) goto L_52DD6;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_52DD6;
+  case 0x3: goto L_52DC3;
+  case 0x1F: goto L_52E11;
+  case 0x25: goto L_52E59;
+  default: return 0;
+  }
 L_52DC3:
   g.print(g.msg(10, 0x128));
   return 1;
@@ -10982,24 +11599,28 @@ L_52E46:
 L_52E59:
   g.print(g.msg(10, 0x12C));
   return 1;
-L_52E6C:
-  return 0;
 }
 
 int objh_386(Game &g, int mode) {
   std::string r2, r3;
   int v1;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_52F91;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_52E87;
-  if (mode == 6) goto L_52EEB;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_52E87;
+  case 0x6: goto L_52EEB;
+  default: return 0;
+  }
 L_52E87:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_52E9D;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_52ED6;
-  if (g.verb() == 0x31) goto L_52EBB;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_52E9D;
+  case 0x15: goto L_52ED6;
+  case 0x31: goto L_52EBB;
+  default: return 0;
+  }
 L_52E9D:
-  if (g.verb() != 2) goto L_52F91;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   g.print(g.msg(10, 0x12D));
   return 1;
 L_52EBB:
@@ -11009,15 +11630,12 @@ L_52ED6:
   g.print(g.msg(10, 0x12E));
   return 1;
 L_52EEB:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_52F0C;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_52F16;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_52F91;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_52F68;
-  if (g.verb() == 0x25) goto L_52F68;
-  return 0;
-L_52F0C:
-  if (g.verb() == 1) goto L_52F2B;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_52F2B;
+  case 0x3: goto L_52F16;
+  case 0x1F: case 0x25: goto L_52F68;
+  default: return 0;
+  }
 L_52F16:
   g.print(g.msg(10, 0x12F));
   return 1;
@@ -11034,23 +11652,27 @@ L_52F68:
   r3 = g.po(2, g.iobj());
   g.print(g.msg(10, 0x132), r3);
   return 1;
-L_52F91:
-  return 0;
 }
 
 int objh_387(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7, r8, r9, r10;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_533A1;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_531DB;
-  if (mode == 6) goto L_5328B;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_531DB;
+  case 0x6: goto L_5328B;
+  default: return 0;
+  }
 L_531DB:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_531EF;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_5324B;
-  if (g.verb() == 0x31) goto L_5320B;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_531EF;
+  case 0x15: goto L_5324B;
+  case 0x31: goto L_5320B;
+  default: return 0;
+  }
 L_531EF:
-  if (g.verb() != 2) goto L_533A1;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   g.print(g.msg(10, 0x139));
   return 1;
 L_5320B:
@@ -11064,15 +11686,13 @@ L_5324B:
   g.print(g.msg(10, 0x13B), r4, r3);
   return 1;
 L_5328B:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_532B2;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_532BA;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_533A1;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_53362;
-  if (g.verb() == 0x25) goto L_5338E;
-  return 0;
-L_532B2:
-  if (g.verb() == 1) goto L_532CD;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_532CD;
+  case 0x3: goto L_532BA;
+  case 0x1F: goto L_53362;
+  case 0x25: goto L_5338E;
+  default: return 0;
+  }
 L_532BA:
   g.print(g.msg(10, 0x13C));
   return 1;
@@ -11096,21 +11716,21 @@ L_53362:
 L_5338E:
   g.print(g.msg(10, 0x140));
   return 1;
-L_533A1:
-  return 0;
 }
 
 int objh_388(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7, r8;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5355E;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_533BB;
-  if (mode == 6) goto L_534AA;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_533BB;
+  case 0x6: goto L_534AA;
+  default: return 0;
+  }
 L_533BB:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_5355E;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_533D3;
-  if (g.verb() == 0x31) goto L_53422;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: goto L_533D3;
+  case 0x31: goto L_53422;
+  default: return 0;
+  }
 L_533D3:
   r1 = g.po(0x21, g.dobj());
   r2 = g.po(5, g.subject());
@@ -11118,9 +11738,11 @@ L_533D3:
   g.print(g.msg(10, 0x141), r3, r2, r1);
   return 1;
 L_53422:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x3B)) goto L_5355E;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x3B)) goto L_5346A;
-  if (g.dobj() != 0x53) goto L_5355E;
+  switch (g.dobj()) {
+  case 0x3B: goto L_5346A;
+  case 0x53: break;
+  default: return 0;
+  }
   r4 = g.po(0x51, g.subject(), g.exe(Str::aSquirt_2).c_str());
   g.print(g.msg(10, 0x142), r4);
   return 1;
@@ -11130,15 +11752,13 @@ L_5346A:
   g.print(g.msg(10, 0x143), r6, r5);
   return 1;
 L_534AA:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_534C9;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_534D1;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_5355E;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_53524;
-  if (g.verb() == 0x25) goto L_53537;
-  return 0;
-L_534C9:
-  if (g.verb() == 1) goto L_534E4;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_534E4;
+  case 0x3: goto L_534D1;
+  case 0x1F: goto L_53524;
+  case 0x25: goto L_53537;
+  default: return 0;
+  }
 L_534D1:
   g.print(g.msg(10, 0x144));
   return 1;
@@ -11158,22 +11778,22 @@ L_53537:
   r8 = g.po(1, g.subject());
   g.print(g.msg(10, 0x148), r8);
   return 1;
-L_5355E:
-  return 0;
 }
 
 int objh_389(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r8, r9, r10, r11;
   int v7;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_53741;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_53579;
-  if (mode == 6) goto L_535E2;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_53579;
+  case 0x6: goto L_535E2;
+  default: return 0;
+  }
 L_53579:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_53741;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_53592;
-  if (g.verb() == 0x15) goto L_535CE;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: goto L_53592;
+  case 0x15: goto L_535CE;
+  default: return 0;
+  }
 L_53592:
   r1 = g.po(4, g.subject());
   r2 = g.po(0x11, g.subject());
@@ -11183,16 +11803,19 @@ L_535CE:
   g.print(g.msg(10, 0x14A));
   return 1;
 L_535E2:
-  if ((unsigned)(g.verb()) < (unsigned)(4)) goto L_5360E;
-  if ((unsigned)(g.verb()) <= (unsigned)(4)) goto L_53677;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_53741;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_536CC;
-  if (g.verb() == 0x25) goto L_5368B;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: goto L_5360E;
+  case 0x4: goto L_53677;
+  case 0x1F: goto L_536CC;
+  case 0x25: goto L_5368B;
+  default: return 0;
+  }
 L_5360E:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_53741;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_53636;
-  if (g.verb() != 3) goto L_53741;
+  switch (g.verb()) {
+  case 0x1: goto L_53636;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(10, 0x14B));
   return 1;
 L_53636:
@@ -11216,41 +11839,46 @@ L_536CC:
   r11 = g.po(0x51, g.subject(), g.exe(Str::aStart_5).c_str());
   g.print(g.msg(10, 0x14F), r11, r10, r9, r8);
   return 1;
-L_53741:
-  return 0;
 }
 
 int objh_390(Game &g, int mode) {
   std::string r1;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5379F;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5379F;
-  if (mode != 6) goto L_5379F;
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_5379F;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_53778;
-  if (g.verb() != 3) goto L_5379F;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_53778;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(10, 0x150));
   return 1;
 L_53778:
   r1 = g.po(1, g.subject());
   g.print(g.msg(10, 0x151), r1);
   return 1;
-L_5379F:
-  return 0;
 }
 
 int objh_391(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_538F9;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_537BB;
-  if (mode == 6) goto L_5383F;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_537BB;
+  case 0x6: goto L_5383F;
+  default: return 0;
+  }
 L_537BB:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_537CF;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_5382C;
-  if (g.verb() == 0x31) goto L_537D8;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_537CF;
+  case 0x15: goto L_5382C;
+  case 0x31: goto L_537D8;
+  default: return 0;
+  }
 L_537CF:
-  if (g.verb() != 2) goto L_538F9;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
 L_537D8:
   r1 = g.po(0x40, g.subject(), g.exe(Str::aDo_4).c_str());
   r2 = g.po(4, g.subject());
@@ -11261,15 +11889,12 @@ L_5382C:
   g.print(g.msg(10, 0x153));
   return 1;
 L_5383F:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_5385E;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_53866;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_538F9;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_538A0;
-  if (g.verb() == 0x25) goto L_538A0;
-  return 0;
-L_5385E:
-  if (g.verb() == 1) goto L_53879;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_53879;
+  case 0x3: goto L_53866;
+  case 0x1F: case 0x25: goto L_538A0;
+  default: return 0;
+  }
 L_53866:
   g.print(g.msg(10, 0x154));
   return 1;
@@ -11283,24 +11908,28 @@ L_538A0:
   r7 = g.po(0x41, g.subject(), g.exe(Str::aHead).c_str());
   g.print(g.msg(10, 0x156), r7, r6, r5);
   return 1;
-L_538F9:
-  return 0;
 }
 
 int objh_397(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13, r14;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_53EEA;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_53CD7;
-  if (mode == 6) goto L_53E10;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_53CD7;
+  case 0x6: goto L_53E10;
+  default: return 0;
+  }
 L_53CD7:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_53CF8;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_53DA3;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_53D90;
-  if (g.verb() == 0x31) goto L_53D3C;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_53CF8;
+  case 0x15: goto L_53DA3;
+  case 0x16: goto L_53D90;
+  case 0x31: goto L_53D3C;
+  default: return 0;
+  }
 L_53CF8:
-  if (g.verb() != 0xA) goto L_53EEA;
+  switch (g.verb()) {
+  case 0xA: break;
+  default: return 0;
+  }
   r1 = g.po(1, g.subject());
   r2 = g.po(2, g.dobj());
   g.print(g.msg(11, 0x5), r2, r1);
@@ -11322,13 +11951,12 @@ L_53DA3:
   g.print(g.msg(11, 0x8), r9, r8, r7, r6);
   return 1;
 L_53E10:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_53E28;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_53EC4;
-  if (g.verb() == 0x25) goto L_53E34;
-  return 0;
-L_53E28:
-  if (g.verb() == 3) goto L_53ED7;
-  return 0;
+  switch (g.verb()) {
+  case 0x3: goto L_53ED7;
+  case 0x1F: goto L_53EC4;
+  case 0x25: goto L_53E34;
+  default: return 0;
+  }
 L_53E34:
   if (g.subject() == 4) goto L_53EB1;
   r10 = g.po(5, g.subject());
@@ -11348,31 +11976,31 @@ L_53EC4:
 L_53ED7:
   g.print(g.msg(11, 0xC));
   return 1;
-L_53EEA:
-  return 0;
 }
 
 int objh_407(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r8, r9, r10;
   int v6, v7;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5411F;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_53F09;
-  if (mode == 6) goto L_540AE;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_53F09;
+  case 0x6: goto L_540AE;
+  default: return 0;
+  }
 L_53F09:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_53F3A;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_5405C;
-  if ((unsigned)(g.verb()) < (unsigned)(0x18)) goto L_53F2D;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x18)) goto L_53F4E;
-  if (g.verb() == 0x31) goto L_53FAB;
-  return 0;
-L_53F2D:
-  if (g.verb() == 0x16) goto L_5401C;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_53F3A;
+  case 0x15: goto L_5405C;
+  case 0x16: goto L_5401C;
+  case 0x18: goto L_53F4E;
+  case 0x31: goto L_53FAB;
+  default: return 0;
+  }
 L_53F3A:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_5411F;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_53F6F;
-  if (g.verb() != 0xA) goto L_5411F;
+  switch (g.verb()) {
+  case 0x2: goto L_53F6F;
+  case 0xA: break;
+  default: return 0;
+  }
 L_53F4E:
   r1 = g.po(2, g.dobj());
   g.print(g.msg(11, 0xD), r1);
@@ -11382,9 +12010,11 @@ L_53F6F:
   g.print(g.msg(11, 0xE), r3, r2);
   return 1;
 L_53FAB:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x3B)) goto L_5411F;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x3B)) goto L_53FF4;
-  if (g.dobj() != 0x53) goto L_5411F;
+  switch (g.dobj()) {
+  case 0x3B: goto L_53FF4;
+  case 0x53: break;
+  default: return 0;
+  }
   r4 = g.po(0x51, g.subject(), g.exe(0xA4FB0).c_str());
   g.print(g.msg(11, 0xF), r4);
   return 1;
@@ -11393,7 +12023,10 @@ L_53FF4:
   g.print(g.msg(11, 0x10), r5);
   return 1;
 L_5401C:
-  if (g.dobj() != 0xE) goto L_5403C;
+  switch (g.dobj()) {
+  case 0xE: break;
+  default: goto L_5403C;
+  }
   g.print(g.msg(11, 0x11));
   return 1;
 L_5403C:
@@ -11407,14 +12040,17 @@ L_5405C:
   g.print(g.msg(11, 0x13), r9, r8);
   return 1;
 L_540AE:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_540CA;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_5410B;
-  if ((unsigned)(g.verb()) < (unsigned)(0x25)) goto L_5411F;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x25)) goto L_5410B;
-  if (g.verb() == 0x38) goto L_540E3;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_540CA;
+  case 0x1F: case 0x25: goto L_5410B;
+  case 0x38: goto L_540E3;
+  default: return 0;
+  }
 L_540CA:
-  if (g.verb() != 3) goto L_5411F;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(11, 0x14));
   return 1;
 L_540E3:
@@ -11424,32 +12060,39 @@ L_540E3:
 L_5410B:
   g.print(g.msg(11, 0x16));
   return 1;
-L_5411F:
-  return 0;
 }
 
 int objh_408(Game &g, int mode) {
   std::string r3, r4, r5, r6, r7, r8;
   int v1, v2;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_542E3;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5413F;
-  if (mode == 6) goto L_541E9;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_5413F;
+  case 0x6: goto L_541E9;
+  default: return 0;
+  }
 L_5413F:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_5415E;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_541D4;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_54192;
-  if (g.verb() == 0x31) goto L_5417C;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_5415E;
+  case 0x15: goto L_541D4;
+  case 0x16: goto L_54192;
+  case 0x31: goto L_5417C;
+  default: return 0;
+  }
 L_5415E:
-  if (g.verb() != 2) goto L_542E3;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   g.print(g.msg(11, 0x17));
   return 1;
 L_5417C:
   v1 = g.command(g.verb(), g.dobj(), 0x1BD);
   return v1;
 L_54192:
-  if (g.dobj() != 0xE) goto L_541B3;
+  switch (g.dobj()) {
+  case 0xE: break;
+  default: goto L_541B3;
+  }
   g.print(g.msg(11, 0x11));
   return 1;
 L_541B3:
@@ -11460,14 +12103,18 @@ L_541D4:
   g.print(g.msg(11, 0x19));
   return 1;
 L_541E9:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_5420E;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_54255;
-  if ((unsigned)(g.verb()) < (unsigned)(0x25)) goto L_542E3;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x25)) goto L_5427E;
-  if (g.verb() == 0x38) goto L_5422C;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_5420E;
+  case 0x1F: goto L_54255;
+  case 0x25: goto L_5427E;
+  case 0x38: goto L_5422C;
+  default: return 0;
+  }
 L_5420E:
-  if (g.verb() != 3) goto L_542E3;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(11, 0x1A));
   return 1;
 L_5422C:
@@ -11485,29 +12132,34 @@ L_5427E:
   r8 = g.po(0x11, g.subject());
   g.print(g.msg(11, 0x1C), r8, r7, r6, r5);
   return 1;
-L_542E3:
-  return 0;
 }
 
 int objh_400(Game &g, int mode) {
   std::string r1, r2, r5, r8, r9, r10, r11, r12, r13;
   int v3, v4, v6, v7;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5506C;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_54DEF;
-  if (mode == 6) goto L_54F6E;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_54DEF;
+  case 0x6: goto L_54F6E;
+  default: return 0;
+  }
 L_54DEF:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_54E16;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_54F3E;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_54F59;
-  if (g.verb() == 0x31) goto L_54EA2;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_54E16;
+  case 0x15: goto L_54F3E;
+  case 0x16: goto L_54F59;
+  case 0x31: goto L_54EA2;
+  default: return 0;
+  }
 L_54E16:
-  if (g.verb() != 2) goto L_5506C;
-  if ((unsigned)(g.dobj()) < (unsigned)(0x23)) goto L_54E79;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x23)) goto L_54E35;
-  if (g.dobj() == 0x53) goto L_54E4A;
-  goto L_54E79;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
+  switch (g.dobj()) {
+  case 0x23: goto L_54E35;
+  case 0x53: goto L_54E4A;
+  default: goto L_54E79;
+  }
 L_54E35:
   g.print(g.msg(11, 0x35));
   return 1;
@@ -11520,10 +12172,11 @@ L_54E79:
   g.print(g.msg(11, 0x37), r2);
   return 1;
 L_54EA2:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x3B)) goto L_5506C;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x3B)) goto L_54EBF;
-  if (g.dobj() == 0x53) goto L_54EEE;
-  return 0;
+  switch (g.dobj()) {
+  case 0x3B: goto L_54EBF;
+  case 0x53: goto L_54EEE;
+  default: return 0;
+  }
 L_54EBF:
   v3 = g.flag(0x76);
   if (v3 == 0) goto L_54ED9;
@@ -11550,12 +12203,17 @@ L_54F59:
   g.print(g.msg(11, 0x3B));
   return 1;
 L_54F6E:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_54F88;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_54FC0;
-  if (g.verb() == 0x25) goto L_5502A;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_54F88;
+  case 0x1F: goto L_54FC0;
+  case 0x25: goto L_5502A;
+  default: return 0;
+  }
 L_54F88:
-  if (g.verb() != 3) goto L_5506C;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   v7 = g.flag(0x76);
   if (v7 == 0) goto L_54FAB;
   g.print(g.msg(11, 0x3C));
@@ -11576,24 +12234,28 @@ L_5502A:
   r13 = g.po(0x51, g.subject(), g.exe(Str::aStick_0).c_str());
   g.print(g.msg(11, 0x3F), r13, r12);
   return 1;
-L_5506C:
-  return 0;
 }
 
 int objh_401(Game &g, int mode) {
   std::string r1, r2;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_55165;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5508B;
-  if (mode == 6) goto L_55113;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_5508B;
+  case 0x6: goto L_55113;
+  default: return 0;
+  }
 L_5508B:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_550A4;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_550EC;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_550D9;
-  if (g.verb() == 0x31) goto L_550AD;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_550A4;
+  case 0x15: goto L_550EC;
+  case 0x16: goto L_550D9;
+  case 0x31: goto L_550AD;
+  default: return 0;
+  }
 L_550A4:
-  if (g.verb() != 2) goto L_55165;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
 L_550AD:
   r1 = g.po(0x51, g.subject(), g.exe(Str::aAre_4).c_str());
   g.print(g.msg(11, 0x40), r1);
@@ -11606,12 +12268,17 @@ L_550EC:
   g.print(g.msg(11, 0x42), r2);
   return 1;
 L_55113:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_55127;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_5513F;
-  if (g.verb() == 0x25) goto L_55152;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_55127;
+  case 0x1F: goto L_5513F;
+  case 0x25: goto L_55152;
+  default: return 0;
+  }
 L_55127:
-  if (g.verb() != 3) goto L_55165;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(11, 0x43));
   return 1;
 L_5513F:
@@ -11620,31 +12287,38 @@ L_5513F:
 L_55152:
   g.print(g.msg(11, 0x45));
   return 1;
-L_55165:
-  return 0;
 }
 
 int objh_404(Game &g, int mode) {
   std::string r1, r2, r3, r4;
   int v5;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5546B;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_55351;
-  if (mode == 6) goto L_55435;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_55351;
+  case 0x6: goto L_55435;
+  default: return 0;
+  }
 L_55351:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_5536F;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_553A0;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_55415;
-  if (g.verb() == 0x31) goto L_55378;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_5536F;
+  case 0x15: goto L_553A0;
+  case 0x16: goto L_55415;
+  case 0x31: goto L_55378;
+  default: return 0;
+  }
 L_5536F:
-  if (g.verb() != 2) goto L_5546B;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
 L_55378:
   r1 = g.po(0x11, g.subject());
   g.print(g.msg(11, 0x4E), r1);
   return 1;
 L_553A0:
-  if (g.dobj() != 0x43) goto L_553ED;
+  switch (g.dobj()) {
+  case 0x43: break;
+  default: goto L_553ED;
+  }
   r2 = g.po(4, g.subject());
   r3 = g.po(0x51, g.subject(), g.exe(Str::aTry_3).c_str());
   g.print(g.msg(11, 0x4F), r3, r2);
@@ -11658,33 +12332,41 @@ L_55415:
   g.print(g.msg(11, 0x51));
   return 1;
 L_55435:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_55452;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_55378;
-  if (g.verb() == 0x25) goto L_55378;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_55452;
+  case 0x1F: case 0x25: goto L_55378;
+  default: return 0;
+  }
 L_55452:
-  if (g.verb() != 3) goto L_5546B;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(11, 0x52));
   return 1;
-L_5546B:
-  return 0;
 }
 
 int objh_405(Game &g, int mode) {
   std::string r1, r2, r3, r4, r6, r7, r8, r9, r10;
   int v5;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_55681;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_55489;
-  if (mode == 6) goto L_555FE;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_55489;
+  case 0x6: goto L_555FE;
+  default: return 0;
+  }
 L_55489:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_554AB;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_55556;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_55536;
-  if (g.verb() == 0x31) goto L_554E1;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_554AB;
+  case 0x15: goto L_55556;
+  case 0x16: goto L_55536;
+  case 0x31: goto L_554E1;
+  default: return 0;
+  }
 L_554AB:
-  if (g.verb() != 2) goto L_55681;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   r1 = g.po(0x52, g.dobj(), g.exe(Str::aSlide).c_str());
   g.print(g.msg(11, 0x53), r1);
   return 1;
@@ -11699,10 +12381,11 @@ L_55536:
   g.print(g.msg(11, 0x55));
   return 1;
 L_55556:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x43)) goto L_55681;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x43)) goto L_55572;
-  if (g.dobj() == 0x46) goto L_555EA;
-  return 0;
+  switch (g.dobj()) {
+  case 0x43: goto L_55572;
+  case 0x46: goto L_555EA;
+  default: return 0;
+  }
 L_55572:
   r6 = g.po(0x44, g.subject(), g.exe(Str::aSee_1).c_str());
   r7 = g.po(0x44, g.subject(), g.exe(0xA5024).c_str());
@@ -11714,12 +12397,17 @@ L_555EA:
   g.print(g.msg(11, 0x57));
   return 1;
 L_555FE:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_55613;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_5562C;
-  if (g.verb() == 0x25) goto L_5566D;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_55613;
+  case 0x1F: goto L_5562C;
+  case 0x25: goto L_5566D;
+  default: return 0;
+  }
 L_55613:
-  if (g.verb() != 3) goto L_55681;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(11, 0x58));
   return 1;
 L_5562C:
@@ -11734,35 +12422,41 @@ L_55666:
 L_5566D:
   g.print(g.msg(11, 0x5B));
   return 1;
-L_55681:
-  return 0;
 }
 
 int objh_406(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_556B1;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_556B1;
-  if (mode != 6) goto L_556B1;
-  if (g.verb() != 3) goto L_556B1;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(11, 0x5C));
   return 1;
-L_556B1:
-  return 0;
 }
 
 int objh_411(Game &g, int mode) {
   std::string r9, r11, r12, r17;
   int v1, v2, v3, v4, v5, v6, v7, v8, v10, v13, v14, v15, v16;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_55967;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_556DB;
-  if (mode == 6) goto L_5578B;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_556DB;
+  case 0x6: goto L_5578B;
+  default: return 0;
+  }
 L_556DB:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_556F5;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_55776;
-  if (g.verb() == 0x31) goto L_55747;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_556F5;
+  case 0x15: goto L_55776;
+  case 0x31: goto L_55747;
+  default: return 0;
+  }
 L_556F5:
-  if (g.verb() != 2) goto L_55967;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   v1 = g.flag(0x79);
   if (v1 != 0) goto L_55718;
   g.print(g.msg(12, 0x0));
@@ -11789,16 +12483,18 @@ L_55776:
   g.print(g.msg(12, 0x4));
   return 1;
 L_5578B:
-  if ((unsigned)(g.verb()) < (unsigned)(4)) goto L_557B8;
-  if ((unsigned)(g.verb()) <= (unsigned)(4)) goto L_55822;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_55967;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_558F1;
-  if (g.verb() == 0x25) goto L_558F1;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: goto L_557B8;
+  case 0x4: goto L_55822;
+  case 0x1F: case 0x25: goto L_558F1;
+  default: return 0;
+  }
 L_557B8:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_55967;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_55822;
-  if (g.verb() != 3) goto L_55967;
+  switch (g.verb()) {
+  case 0x1: goto L_55822;
+  case 0x3: break;
+  default: return 0;
+  }
   v4 = g.flag(0x79);
   if (v4 != 0) goto L_557E6;
   g.print(g.msg(12, 0x5));
@@ -11847,28 +12543,23 @@ L_55952:
   g.print(g.msg(12, 0xB));
 L_5595F:
   return 1;
-L_55967:
-  return 0;
 }
 
 int objh_394(Game &g, int mode) {
   std::string r1, r2, r3, r4;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_57405;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_572CB;
-  if (mode == 6) goto L_573C6;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_572CB;
+  case 0x6: goto L_573C6;
+  default: return 0;
+  }
 L_572CB:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_572EE;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_5737B;
-  if ((unsigned)(g.verb()) < (unsigned)(0x18)) goto L_57405;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x18)) goto L_57314;
-  if (g.verb() == 0x31) goto L_5733B;
-  return 0;
-L_572EE:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_57405;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_57301;
-  if (g.verb() == 0xA) goto L_57314;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: goto L_57301;
+  case 0xA: case 0x18: goto L_57314;
+  case 0x15: goto L_5737B;
+  case 0x31: goto L_5733B;
+  default: return 0;
+  }
 L_57301:
   g.print(g.msg(12, 0x28));
   return 1;
@@ -11882,7 +12573,10 @@ L_5733B:
   g.print(g.msg(12, 0x2A), r3, r2);
   return 1;
 L_5737B:
-  if (g.dobj() != 0x43) goto L_573B3;
+  switch (g.dobj()) {
+  case 0x43: break;
+  default: goto L_573B3;
+  }
   r4 = g.po(0x51, g.subject(), g.exe(Str::aAre_2).c_str());
   g.print(g.msg(12, 0x2B), r4);
   return 1;
@@ -11890,36 +12584,43 @@ L_573B3:
   g.print(g.msg(12, 0x2C));
   return 1;
 L_573C6:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_573DA;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_573F2;
-  if (g.verb() == 0x25) goto L_573F2;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_573DA;
+  case 0x1F: case 0x25: goto L_573F2;
+  default: return 0;
+  }
 L_573DA:
-  if (g.verb() != 3) goto L_57405;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(12, 0x2D));
   return 1;
 L_573F2:
   g.print(g.msg(12, 0x2E));
   return 1;
-L_57405:
-  return 0;
 }
 
 int objh_395(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_57546;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5741F;
-  if (mode == 6) goto L_57507;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_5741F;
+  case 0x6: goto L_57507;
+  default: return 0;
+  }
 L_5741F:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_57442;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_57486;
-  if ((unsigned)(g.verb()) < (unsigned)(0x18)) goto L_57546;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x18)) goto L_5744B;
-  if (g.verb() == 0x31) goto L_574D5;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_57442;
+  case 0x15: goto L_57486;
+  case 0x18: goto L_5744B;
+  case 0x31: goto L_574D5;
+  default: return 0;
+  }
 L_57442:
-  if (g.verb() != 0xA) goto L_57546;
+  switch (g.verb()) {
+  case 0xA: break;
+  default: return 0;
+  }
 L_5744B:
   r1 = g.po(2, g.dobj());
   r2 = g.po(6, g.subject());
@@ -11932,52 +12633,71 @@ L_57486:
   g.print(g.msg(12, 0x30), r5, r4, r3);
   return 1;
 L_574D5:
-  if (g.dobj() != 0x3B) goto L_574F4;
+  switch (g.dobj()) {
+  case 0x3B: break;
+  default: goto L_574F4;
+  }
   g.print(g.msg(12, 0x31));
   return 1;
 L_574F4:
   g.print(g.msg(12, 0x32));
   return 1;
 L_57507:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_5751B;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_57533;
-  if (g.verb() == 0x25) goto L_57533;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_5751B;
+  case 0x1F: case 0x25: goto L_57533;
+  default: return 0;
+  }
 L_5751B:
-  if (g.verb() != 3) goto L_57546;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(12, 0x33));
   return 1;
 L_57533:
   g.print(g.msg(12, 0x34));
   return 1;
-L_57546:
-  return 0;
 }
 
 int objh_396(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r13;
   int v12;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_577BA;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_57565;
-  if (mode == 6) goto L_576E7;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_57565;
+  case 0x6: goto L_576E7;
+  default: return 0;
+  }
 L_57565:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_5758D;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_576BF;
-  if ((unsigned)(g.verb()) < (unsigned)(0x18)) goto L_577BA;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x18)) goto L_57596;
-  if (g.verb() == 0x31) goto L_5764C;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_5758D;
+  case 0x15: goto L_576BF;
+  case 0x18: goto L_57596;
+  case 0x31: goto L_5764C;
+  default: return 0;
+  }
 L_5758D:
-  if (g.verb() != 0xA) goto L_577BA;
+  switch (g.verb()) {
+  case 0xA: break;
+  default: return 0;
+  }
 L_57596:
-  if (g.dobj() == 0x45) goto L_577BA;
-  if (g.dobj() != 0x47) goto L_575C7;
-  if (g.verb() != 0x18) goto L_575C7;
+  switch (g.dobj()) {
+  case 0x45: return 0;
+  case 0x47: break;
+  default: goto L_575C7;
+  }
+  switch (g.verb()) {
+  case 0x18: break;
+  default: goto L_575C7;
+  }
   g.print(g.msg(12, 0x35));
   goto L_57645;
 L_575C7:
-  if (g.dobj() != 0x4B) goto L_575E8;
+  switch (g.dobj()) {
+  case 0x4B: break;
+  default: goto L_575E8;
+  }
   g.print(g.msg(12, 0x36));
   return 1;
 L_575E8:
@@ -12000,15 +12720,12 @@ L_576BF:
   g.print(g.msg(12, 0x39), r9);
   return 1;
 L_576E7:
-  if ((unsigned)(g.verb()) < (unsigned)(6)) goto L_5770F;
-  if ((unsigned)(g.verb()) <= (unsigned)(6)) goto L_57718;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_577BA;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_57792;
-  if (g.verb() == 0x25) goto L_57792;
-  return 0;
-L_5770F:
-  if (g.verb() == 3) goto L_5775E;
-  return 0;
+  switch (g.verb()) {
+  case 0x3: goto L_5775E;
+  case 0x6: goto L_57718;
+  case 0x1F: case 0x25: goto L_57792;
+  default: return 0;
+  }
 L_57718:
   r10 = g.po(0x40, g.subject(), g.exe(Str::aLearn_2).c_str());
   r11 = g.po(0x51, g.subject(), g.exe(Str::aChat).c_str());
@@ -12025,36 +12742,45 @@ L_57792:
   r13 = g.po(1, g.subject());
   g.print(g.msg(12, 0x3D), r13);
   return 1;
-L_577BA:
-  return 0;
 }
 
 int objh_413(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_57A59;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_57A59;
-  if (mode != 6) goto L_57A59;
-  if (g.verb() != 3) goto L_57A59;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(12, 0x44));
   return 1;
-L_57A59:
-  return 0;
 }
 
 int objh_414(Game &g, int mode) {
   std::string r3, r4;
   int v1, v2;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_57BAD;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_57A75;
-  if (mode == 6) goto L_57AEF;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_57A75;
+  case 0x6: goto L_57AEF;
+  default: return 0;
+  }
 L_57A75:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_57A8A;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_57ADB;
-  if (g.verb() == 0x31) goto L_57AC7;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_57A8A;
+  case 0x15: goto L_57ADB;
+  case 0x31: goto L_57AC7;
+  default: return 0;
+  }
 L_57A8A:
-  if (g.verb() != 2) goto L_57BAD;
-  if (g.dobj() != 0x4B) goto L_57AB3;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
+  switch (g.dobj()) {
+  case 0x4B: break;
+  default: goto L_57AB3;
+  }
   g.print(g.msg(12, 0x45));
   return 1;
 L_57AB3:
@@ -12067,15 +12793,12 @@ L_57ADB:
   g.print(g.msg(12, 0x48));
   return 1;
 L_57AEF:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_57B13;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_57B1C;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_57BAD;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_57B80;
-  if (g.verb() == 0x25) goto L_57B80;
-  return 0;
-L_57B13:
-  if (g.verb() == 1) goto L_57B53;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_57B53;
+  case 0x3: goto L_57B1C;
+  case 0x1F: case 0x25: goto L_57B80;
+  default: return 0;
+  }
 L_57B1C:
   g.print(g.msg(12, 0x49));
   v1 = call_delay_(g, 0);
@@ -12090,24 +12813,28 @@ L_57B80:
   r4 = g.po(0x51, g.subject(), g.exe(0xA50E8).c_str());
   g.print(g.msg(12, 0x4C), r4);
   return 1;
-L_57BAD:
-  return 0;
 }
 
 int objh_415(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7, r8, r10, r11, r12, r13;
   int v9;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_57DB9;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_57BCD;
-  if (mode == 6) goto L_57CDE;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_57BCD;
+  case 0x6: goto L_57CDE;
+  default: return 0;
+  }
 L_57BCD:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_57BEA;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_57CA2;
-  if (g.verb() == 0x31) goto L_57C61;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_57BEA;
+  case 0x15: goto L_57CA2;
+  case 0x31: goto L_57C61;
+  default: return 0;
+  }
 L_57BEA:
-  if (g.verb() != 2) goto L_57DB9;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   r1 = g.po(2, g.dobj());
   r2 = g.po(0x44, g.subject(), g.exe(Str::aRetrieve_4).c_str());
   r3 = g.po(2, g.dobj());
@@ -12125,15 +12852,12 @@ L_57CA2:
   g.print(g.msg(12, 0x4F), r8, r7);
   return 1;
 L_57CDE:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_57D06;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_57D0F;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_57DB9;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_57DA5;
-  if (g.verb() == 0x25) goto L_57DA5;
-  return 0;
-L_57D06:
-  if (g.verb() == 1) goto L_57D32;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_57D32;
+  case 0x3: goto L_57D0F;
+  case 0x1F: case 0x25: goto L_57DA5;
+  default: return 0;
+  }
 L_57D0F:
   g.print(g.msg(12, 0x50));
   v9 = g.setFlag(0x7C, true);
@@ -12148,38 +12872,43 @@ L_57D32:
 L_57DA5:
   g.print(g.msg(12, 0x52));
   return 1;
-L_57DB9:
-  return 0;
 }
 
 int objh_418(Game &g, int mode) {
   std::string r2, r3, r4, r5, r6;
   int v1;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_58301;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_581A5;
-  if (mode == 6) goto L_581D7;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_581A5;
+  case 0x6: goto L_581D7;
+  default: return 0;
+  }
 L_581A5:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_581BA;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_581C3;
-  if (g.verb() == 0x31) goto L_581C3;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_581BA;
+  case 0x15: case 0x31: goto L_581C3;
+  default: return 0;
+  }
 L_581BA:
-  if (g.verb() != 2) goto L_58301;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
 L_581C3:
   g.print(g.msg(12, 0x63));
   return 1;
 L_581D7:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_58203;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_582D9;
-  if ((unsigned)(g.verb()) < (unsigned)(0x25)) goto L_58301;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x25)) goto L_582D9;
-  if (g.verb() == 0x38) goto L_582ED;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_58203;
+  case 0x1F: case 0x25: goto L_582D9;
+  case 0x38: goto L_582ED;
+  default: return 0;
+  }
 L_58203:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_58301;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_5822B;
-  if (g.verb() != 3) goto L_58301;
+  switch (g.verb()) {
+  case 0x1: goto L_5822B;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(12, 0x64));
   return 1;
 L_5822B:
@@ -12202,38 +12931,43 @@ L_582D9:
 L_582ED:
   g.print(g.msg(12, 0x68));
   return 1;
-L_58301:
-  return 0;
 }
 
 int objh_419(Game &g, int mode) {
   std::string r3;
   int v1, v2;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_583FB;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5831D;
-  if (mode == 6) goto L_5834F;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_5831D;
+  case 0x6: goto L_5834F;
+  default: return 0;
+  }
 L_5831D:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_58332;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_5833B;
-  if (g.verb() == 0x31) goto L_5833B;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_58332;
+  case 0x15: case 0x31: goto L_5833B;
+  default: return 0;
+  }
 L_58332:
-  if (g.verb() != 2) goto L_583FB;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
 L_5833B:
   g.print(g.msg(12, 0x63));
   return 1;
 L_5834F:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_58373;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_5833B;
-  if ((unsigned)(g.verb()) < (unsigned)(0x25)) goto L_583FB;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x25)) goto L_5833B;
-  if (g.verb() == 0x38) goto L_583E7;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_58373;
+  case 0x1F: case 0x25: goto L_5833B;
+  case 0x38: goto L_583E7;
+  default: return 0;
+  }
 L_58373:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_583FB;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_583BA;
-  if (g.verb() != 3) goto L_583FB;
+  switch (g.verb()) {
+  case 0x1: goto L_583BA;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(12, 0x49));
   v1 = call_delay_(g, 0);
   g.print(g.msg(12, 0x4A));
@@ -12246,23 +12980,27 @@ L_583BA:
 L_583E7:
   g.print(g.msg(12, 0x68));
   return 1;
-L_583FB:
-  return 0;
 }
 
 int objh_423(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_58A17;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_588F7;
-  if (mode == 6) goto L_589AB;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_588F7;
+  case 0x6: goto L_589AB;
+  default: return 0;
+  }
 L_588F7:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_5890F;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_58998;
-  if (g.verb() == 0x31) goto L_5892B;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_5890F;
+  case 0x15: goto L_58998;
+  case 0x31: goto L_5892B;
+  default: return 0;
+  }
 L_5890F:
-  if (g.verb() != 2) goto L_58A17;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   g.print(g.msg(12, 0x78));
   return 1;
 L_5892B:
@@ -12276,12 +13014,16 @@ L_58998:
   g.print(g.msg(12, 0x7A));
   return 1;
 L_589AB:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_589BF;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_589D7;
-  if (g.verb() == 0x25) goto L_589D7;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_589BF;
+  case 0x1F: case 0x25: goto L_589D7;
+  default: return 0;
+  }
 L_589BF:
-  if (g.verb() != 3) goto L_58A17;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(12, 0x7B));
   return 1;
 L_589D7:
@@ -12289,23 +13031,27 @@ L_589D7:
   r6 = g.po(0x11, g.subject());
   g.print(g.msg(12, 0x7C), r6, r5);
   return 1;
-L_58A17:
-  return 0;
 }
 
 int objh_426(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_58D3B;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_58B63;
-  if (mode == 6) goto L_58C78;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_58B63;
+  case 0x6: goto L_58C78;
+  default: return 0;
+  }
 L_58B63:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_58B7F;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_58C65;
-  if (g.verb() == 0x31) goto L_58C25;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_58B7F;
+  case 0x15: goto L_58C65;
+  case 0x31: goto L_58C25;
+  default: return 0;
+  }
 L_58B7F:
-  if (g.verb() != 2) goto L_58D3B;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   if (g.subject() != 3) goto L_58BB8;
   r1 = g.po(2, g.dobj());
   g.print(g.msg(12, 0x82), r1);
@@ -12327,12 +13073,16 @@ L_58C65:
   g.print(g.msg(12, 0x85));
   return 1;
 L_58C78:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_58C8C;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_58CA8;
-  if (g.verb() == 0x25) goto L_58CA8;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_58C8C;
+  case 0x1F: case 0x25: goto L_58CA8;
+  default: return 0;
+  }
 L_58C8C:
-  if (g.verb() != 3) goto L_58D3B;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(12, 0x86));
   return 1;
 L_58CA8:
@@ -12348,34 +13098,40 @@ L_58CC4:
   g.print(g.msg(12, 0x88), r12, r11, r10, r9, r8);
 L_58D35:
   return 1;
-L_58D3B:
-  return 0;
 }
 
 int objh_427(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_58D69;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_58D69;
-  if (mode != 6) goto L_58D69;
-  if (g.verb() != 3) goto L_58D69;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(12, 0x89));
   return 1;
-L_58D69:
-  return 0;
 }
 
 int objh_428(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_58F4F;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_58D85;
-  if (mode == 6) goto L_58E95;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_58D85;
+  case 0x6: goto L_58E95;
+  default: return 0;
+  }
 L_58D85:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_58D9A;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_58DF3;
-  if (g.verb() == 0x31) goto L_58DA3;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_58D9A;
+  case 0x15: goto L_58DF3;
+  case 0x31: goto L_58DA3;
+  default: return 0;
+  }
 L_58D9A:
-  if (g.verb() != 2) goto L_58F4F;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
 L_58DA3:
   if (g.subject() != 3) goto L_58DBF;
   g.print(g.msg(12, 0x8A));
@@ -12388,10 +13144,11 @@ L_58DEC:
   return 1;
 L_58DF3:
   if (g.subject() != 3) goto L_58E45;
-  if ((unsigned)(g.dobj()) < (unsigned)(0x43)) goto L_58F4F;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x43)) goto L_58E1D;
-  if (g.dobj() == 0x45) goto L_58E31;
-  return 0;
+  switch (g.dobj()) {
+  case 0x43: goto L_58E1D;
+  case 0x45: goto L_58E31;
+  default: return 0;
+  }
 L_58E1D:
   g.print(g.msg(12, 0x8C));
   return 1;
@@ -12399,10 +13156,11 @@ L_58E31:
   g.print(g.msg(12, 0x8D));
   return 1;
 L_58E45:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x43)) goto L_58F4F;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x43)) goto L_58E61;
-  if (g.dobj() == 0x45) goto L_58E81;
-  return 0;
+  switch (g.dobj()) {
+  case 0x43: goto L_58E61;
+  case 0x45: goto L_58E81;
+  default: return 0;
+  }
 L_58E61:
   r3 = g.po(0x11, g.subject());
   g.print(g.msg(12, 0x8E), r3);
@@ -12411,15 +13169,12 @@ L_58E81:
   g.print(g.msg(12, 0x8F));
   return 1;
 L_58E95:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_58EB5;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_58EBE;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_58F4F;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_58F0E;
-  if (g.verb() == 0x25) goto L_58F0E;
-  return 0;
-L_58EB5:
-  if (g.verb() == 1) goto L_58ED2;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_58ED2;
+  case 0x3: goto L_58EBE;
+  case 0x1F: case 0x25: goto L_58F0E;
+  default: return 0;
+  }
 L_58EBE:
   g.print(g.msg(12, 0x90));
   return 1;
@@ -12441,23 +13196,27 @@ L_58F2A:
   g.print(g.msg(12, 0x94), r5);
 L_58F48:
   return 1;
-L_58F4F:
-  return 0;
 }
 
 int objh_429(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_59150;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_58F6B;
-  if (mode == 6) goto L_590B8;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_58F6B;
+  case 0x6: goto L_590B8;
+  default: return 0;
+  }
 L_58F6B:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_58F87;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_590A5;
-  if (g.verb() == 0x31) goto L_59049;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_58F87;
+  case 0x15: goto L_590A5;
+  case 0x31: goto L_59049;
+  default: return 0;
+  }
 L_58F87:
-  if (g.verb() != 2) goto L_59150;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   if (g.subject() != 3) goto L_58FAF;
   g.print(g.msg(12, 0x95));
   goto L_59043;
@@ -12485,12 +13244,16 @@ L_590A5:
   g.print(g.msg(12, 0x99));
   return 1;
 L_590B8:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_590CC;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_590E8;
-  if (g.verb() == 0x25) goto L_590E8;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_590CC;
+  case 0x1F: case 0x25: goto L_590E8;
+  default: return 0;
+  }
 L_590CC:
-  if (g.verb() != 3) goto L_59150;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(12, 0x9A));
   return 1;
 L_590E8:
@@ -12504,23 +13267,27 @@ L_59118:
   g.print(g.msg(12, 0x9C), r11, r10);
 L_5914A:
   return 1;
-L_59150:
-  return 0;
 }
 
 int objh_430(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13, r14, r15, r16;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_593AA;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5916B;
-  if (mode == 6) goto L_5927F;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_5916B;
+  case 0x6: goto L_5927F;
+  default: return 0;
+  }
 L_5916B:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_5917F;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_591D6;
-  if (g.verb() == 0x31) goto L_591AF;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_5917F;
+  case 0x15: goto L_591D6;
+  case 0x31: goto L_591AF;
+  default: return 0;
+  }
 L_5917F:
-  if (g.verb() != 2) goto L_593AA;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   r1 = g.po(0x12, g.dobj());
   g.print(g.msg(12, 0x9D), r1);
   return 1;
@@ -12543,15 +13310,13 @@ L_59206:
 L_59279:
   return 1;
 L_5927F:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_592A2;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_592AA;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_593AA;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_59302;
-  if (g.verb() == 0x25) goto L_5937E;
-  return 0;
-L_592A2:
-  if (g.verb() == 1) goto L_592BD;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_592BD;
+  case 0x3: goto L_592AA;
+  case 0x1F: goto L_59302;
+  case 0x25: goto L_5937E;
+  default: return 0;
+  }
 L_592AA:
   g.print(g.msg(12, 0xA1));
   return 1;
@@ -12572,23 +13337,27 @@ L_5937E:
   r16 = g.po(0x51, g.subject(), g.exe(Str::aHave_8).c_str());
   g.print(g.msg(12, 0xA4), r16);
   return 1;
-L_593AA:
-  return 0;
 }
 
 int objh_434(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_59B15;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5993B;
-  if (mode == 6) goto L_599FE;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_5993B;
+  case 0x6: goto L_599FE;
+  default: return 0;
+  }
 L_5993B:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_59953;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_599D7;
-  if (g.verb() == 0x31) goto L_59997;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_59953;
+  case 0x15: goto L_599D7;
+  case 0x31: goto L_59997;
+  default: return 0;
+  }
 L_59953:
-  if (g.verb() != 2) goto L_59B15;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   r1 = g.po(2, g.dobj());
   r2 = g.po(0x11, g.subject());
   g.print(g.msg(12, 0xB4), r2, r1);
@@ -12603,15 +13372,13 @@ L_599D7:
   g.print(g.msg(12, 0xB6), r5);
   return 1;
 L_599FE:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_59A21;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_59A29;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_59B15;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_59A7C;
-  if (g.verb() == 0x25) goto L_59AE9;
-  return 0;
-L_59A21:
-  if (g.verb() == 1) goto L_59A3C;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_59A3C;
+  case 0x3: goto L_59A29;
+  case 0x1F: goto L_59A7C;
+  case 0x25: goto L_59AE9;
+  default: return 0;
+  }
 L_59A29:
   g.print(g.msg(12, 0xB7));
   return 1;
@@ -12631,23 +13398,27 @@ L_59AE9:
   r12 = g.po(0x51, g.subject(), g.exe(0xA51D8).c_str());
   g.print(g.msg(12, 0xBA), r12);
   return 1;
-L_59B15:
-  return 0;
 }
 
 int objh_435(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_59C32;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_59B2F;
-  if (mode == 6) goto L_59BFC;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_59B2F;
+  case 0x6: goto L_59BFC;
+  default: return 0;
+  }
 L_59B2F:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_59B47;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_59BE9;
-  if (g.verb() == 0x31) goto L_59B77;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_59B47;
+  case 0x15: goto L_59BE9;
+  case 0x31: goto L_59B77;
+  default: return 0;
+  }
 L_59B47:
-  if (g.verb() != 2) goto L_59C32;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   r1 = g.po(2, g.dobj());
   g.print(g.msg(12, 0xBB), r1);
   return 1;
@@ -12662,35 +13433,35 @@ L_59BE9:
   g.print(g.msg(12, 0xBD));
   return 1;
 L_59BFC:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_59C17;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_59C1F;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_59C32;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_59BE9;
-  if (g.verb() == 0x25) goto L_59BE9;
-  return 0;
-L_59C17:
-  if (g.verb() == 1) goto L_59BE9;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: case 0x1F: case 0x25: goto L_59BE9;
+  case 0x3: goto L_59C1F;
+  default: return 0;
+  }
 L_59C1F:
   g.print(g.msg(12, 0xBE));
   return 1;
-L_59C32:
-  return 0;
 }
 
 int objh_436(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_59D73;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_59C4F;
-  if (mode == 6) goto L_59D17;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_59C4F;
+  case 0x6: goto L_59D17;
+  default: return 0;
+  }
 L_59C4F:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_59C67;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_59D04;
-  if (g.verb() == 0x31) goto L_59CDD;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_59C67;
+  case 0x15: goto L_59D04;
+  case 0x31: goto L_59CDD;
+  default: return 0;
+  }
 L_59C67:
-  if (g.verb() != 2) goto L_59D73;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   r1 = g.po(6, g.dobj());
   r2 = g.po(0x44, g.subject(), g.exe(Str::aTake_7).c_str());
   r3 = g.po(2, g.dobj());
@@ -12705,15 +13476,12 @@ L_59D04:
   g.print(g.msg(12, 0xC1));
   return 1;
 L_59D17:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_59D32;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_59D3A;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_59D73;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_59D60;
-  if (g.verb() == 0x25) goto L_59D60;
-  return 0;
-L_59D32:
-  if (g.verb() == 1) goto L_59D4D;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_59D4D;
+  case 0x3: goto L_59D3A;
+  case 0x1F: case 0x25: goto L_59D60;
+  default: return 0;
+  }
 L_59D3A:
   g.print(g.msg(12, 0xC2));
   return 1;
@@ -12723,24 +13491,28 @@ L_59D4D:
 L_59D60:
   g.print(g.msg(12, 0xC4));
   return 1;
-L_59D73:
-  return 0;
 }
 
 int objh_437(Game &g, int mode) {
   std::string r2, r4, r5, r6, r8, r9, r10, r13, r14, r15, r16, r17, r18, r19;
   int v1, v3, v7, v11, v12;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5A03F;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_59D91;
-  if (mode == 6) goto L_59EEB;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_59D91;
+  case 0x6: goto L_59EEB;
+  default: return 0;
+  }
 L_59D91:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_59DAA;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_59E74;
-  if (g.verb() == 0x31) goto L_59DFD;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_59DAA;
+  case 0x15: goto L_59E74;
+  case 0x31: goto L_59DFD;
+  default: return 0;
+  }
 L_59DAA:
-  if (g.verb() != 2) goto L_5A03F;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   v1 = g.flag(0x79);
   if (v1 != 0) goto L_59DE9;
   r2 = g.po(1, g.subject());
@@ -12775,15 +13547,13 @@ L_59ED7:
 L_59EE4:
   return 1;
 L_59EEB:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_59F0F;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_59F18;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_5A03F;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_59F5A;
-  if (g.verb() == 0x25) goto L_59FD1;
-  return 0;
-L_59F0F:
-  if (g.verb() == 1) goto L_59F46;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_59F46;
+  case 0x3: goto L_59F18;
+  case 0x1F: goto L_59F5A;
+  case 0x25: goto L_59FD1;
+  default: return 0;
+  }
 L_59F18:
   v11 = g.flag(0x79);
   if (v11 != 0) goto L_59F32;
@@ -12815,22 +13585,22 @@ L_59FD1:
   r19 = g.po(0x51, g.subject(), g.exe(Str::aProd).c_str());
   g.print(g.msg(12, 0xD0), r19, r18, r17, r16);
   return 1;
-L_5A03F:
-  return 0;
 }
 
 int objh_438(Game &g, int mode) {
   std::string r1, r2, r4, r5, r6, r7;
   int v3;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5A1C4;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5A05D;
-  if (mode == 6) goto L_5A0CB;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_5A05D;
+  case 0x6: goto L_5A0CB;
+  default: return 0;
+  }
 L_5A05D:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_5A1C4;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_5A076;
-  if (g.verb() == 0x31) goto L_5A09E;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: goto L_5A076;
+  case 0x31: goto L_5A09E;
+  default: return 0;
+  }
 L_5A076:
   r1 = g.po(2, g.dobj());
   g.print(g.msg(12, 0xD1), r1);
@@ -12840,15 +13610,13 @@ L_5A09E:
   g.print(g.msg(12, 0xD2), r2);
   return 1;
 L_5A0CB:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_5A0EF;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_5A0F8;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_5A1C4;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_5A120;
-  if (g.verb() == 0x25) goto L_5A19C;
-  return 0;
-L_5A0EF:
-  if (g.verb() == 1) goto L_5A10C;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_5A10C;
+  case 0x3: goto L_5A0F8;
+  case 0x1F: goto L_5A120;
+  case 0x25: goto L_5A19C;
+  default: return 0;
+  }
 L_5A0F8:
   g.print(g.msg(12, 0xD3));
   return 1;
@@ -12871,31 +13639,38 @@ L_5A19C:
   r7 = g.po(0x12, g.iobj());
   g.print(g.msg(12, 0xD7), r7);
   return 1;
-L_5A1C4:
-  return 0;
 }
 
 int objh_440(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7, r8, r9;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5A550;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5A3AB;
-  if (mode == 6) goto L_5A4F8;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_5A3AB;
+  case 0x6: goto L_5A4F8;
+  default: return 0;
+  }
 L_5A3AB:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_5A3C7;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_5A4B8;
-  if (g.verb() == 0x31) goto L_5A48C;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_5A3C7;
+  case 0x15: goto L_5A4B8;
+  case 0x31: goto L_5A48C;
+  default: return 0;
+  }
 L_5A3C7:
-  if (g.verb() != 2) goto L_5A550;
-  if ((unsigned)(g.dobj()) < (unsigned)(0x23)) goto L_5A3F2;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x23)) goto L_5A3F8;
-  if ((unsigned)(g.dobj()) < (unsigned)(0x25)) goto L_5A41F;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x25)) goto L_5A550;
-  if (g.dobj() == 0x2F) goto L_5A3F8;
-  goto L_5A41F;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
+  switch (g.dobj()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: case 0x1F: case 0x20: case 0x21: case 0x22: goto L_5A3F2;
+  case 0x23: case 0x2F: goto L_5A3F8;
+  case 0x25: return 0;
+  default: goto L_5A41F;
+  }
 L_5A3F2:
-  if (g.dobj() != 0x19) goto L_5A41F;
+  switch (g.dobj()) {
+  case 0x19: break;
+  default: goto L_5A41F;
+  }
 L_5A3F8:
   r1 = g.po(2, g.dobj());
   g.print(g.msg(12, 0xDF), r1);
@@ -12917,35 +13692,43 @@ L_5A4B8:
   g.print(g.msg(12, 0xE2), r8, r7);
   return 1;
 L_5A4F8:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_5A50C;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_5A524;
-  if (g.verb() == 0x25) goto L_5A524;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_5A50C;
+  case 0x1F: case 0x25: goto L_5A524;
+  default: return 0;
+  }
 L_5A50C:
-  if (g.verb() != 3) goto L_5A550;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(12, 0xE3));
   return 1;
 L_5A524:
   r9 = g.po(0x41, g.subject(), g.exe(Str::aDo_5).c_str());
   g.print(g.msg(12, 0xE4), r9);
   return 1;
-L_5A550:
-  return 0;
 }
 
 int objh_441(Game &g, int mode) {
   std::string r1;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5A610;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5A567;
-  if (mode == 6) goto L_5A5D1;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_5A567;
+  case 0x6: goto L_5A5D1;
+  default: return 0;
+  }
 L_5A567:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_5A57B;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_5A5BE;
-  if (g.verb() == 0x31) goto L_5A597;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_5A57B;
+  case 0x15: goto L_5A5BE;
+  case 0x31: goto L_5A597;
+  default: return 0;
+  }
 L_5A57B:
-  if (g.verb() != 2) goto L_5A610;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   g.print(g.msg(12, 0xE5));
   return 1;
 L_5A597:
@@ -12956,42 +13739,44 @@ L_5A5BE:
   g.print(g.msg(12, 0xE7));
   return 1;
 L_5A5D1:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_5A5E5;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_5A5FD;
-  if (g.verb() == 0x25) goto L_5A5FD;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_5A5E5;
+  case 0x1F: case 0x25: goto L_5A5FD;
+  default: return 0;
+  }
 L_5A5E5:
-  if (g.verb() != 3) goto L_5A610;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(12, 0xE8));
   return 1;
 L_5A5FD:
   g.print(g.msg(12, 0xE9));
   return 1;
-L_5A610:
-  return 0;
 }
 
 int objh_444(Game &g, int mode) {
   std::string r1, r3;
   int v2;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5A97A;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5A7F3;
-  if (mode == 6) goto L_5A90C;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_5A7F3;
+  case 0x6: goto L_5A90C;
+  default: return 0;
+  }
 L_5A7F3:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1E)) goto L_5A81C;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1E)) goto L_5A8DB;
-  if ((unsigned)(g.verb()) < (unsigned)(0x2A)) goto L_5A97A;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x2A)) goto L_5A890;
-  if (g.verb() == 0x31) goto L_5A831;
-  return 0;
-L_5A81C:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_5A97A;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_5A831;
-  if (g.verb() == 0x16) goto L_5A87B;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: case 0x31: goto L_5A831;
+  case 0x16: goto L_5A87B;
+  case 0x1E: goto L_5A8DB;
+  case 0x2A: goto L_5A890;
+  default: return 0;
+  }
 L_5A831:
-  if (g.dobj() != 0x38) goto L_5A852;
+  switch (g.dobj()) {
+  case 0x38: break;
+  default: goto L_5A852;
+  }
   g.print(g.msg(12, 0xF2));
   return 1;
 L_5A852:
@@ -13002,10 +13787,11 @@ L_5A87B:
   g.print(g.msg(12, 0xF4));
   return 1;
 L_5A890:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x1D)) goto L_5A97A;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x1D)) goto L_5A8AD;
-  if (g.dobj() == 0x38) goto L_5A8C2;
-  return 0;
+  switch (g.dobj()) {
+  case 0x1D: goto L_5A8AD;
+  case 0x38: goto L_5A8C2;
+  default: return 0;
+  }
 L_5A8AD:
   g.print(g.msg(12, 0xF5));
   return 1;
@@ -13013,18 +13799,25 @@ L_5A8C2:
   v2 = g.command(2, g.dobj(), g.iobj());
   return v2;
 L_5A8DB:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x38)) goto L_5A97A;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x38)) goto L_5A8C2;
-  if (g.dobj() != 0x39) goto L_5A97A;
+  switch (g.dobj()) {
+  case 0x38: goto L_5A8C2;
+  case 0x39: break;
+  default: return 0;
+  }
   g.print(g.msg(12, 0xF6));
   return 1;
 L_5A90C:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_5A922;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_5A93C;
-  if (g.verb() == 0x25) goto L_5A951;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_5A922;
+  case 0x1F: goto L_5A93C;
+  case 0x25: goto L_5A951;
+  default: return 0;
+  }
 L_5A922:
-  if (g.verb() != 3) goto L_5A97A;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(12, 0xF7));
   return 1;
 L_5A93C:
@@ -13034,51 +13827,57 @@ L_5A951:
   r3 = g.po(1, g.iobj());
   g.print(g.msg(12, 0xF9), r3);
   return 1;
-L_5A97A:
-  return 0;
 }
 
 int objh_445(Game &g, int mode) {
   int v1;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5AAEA;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5A99B;
-  if (mode == 6) goto L_5AAA5;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_5A99B;
+  case 0x6: goto L_5AAA5;
+  default: return 0;
+  }
 L_5A99B:
-  if ((unsigned)(g.verb()) < (unsigned)(0x16)) goto L_5A9CA;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_5AA90;
-  if ((unsigned)(g.verb()) < (unsigned)(0x2A)) goto L_5A9C0;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x2A)) goto L_5AA5E;
-  if (g.verb() == 0x31) goto L_5A9DE;
-  return 0;
-L_5A9C0:
-  if (g.verb() == 0x1E) goto L_5AA14;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: goto L_5A9CA;
+  case 0x16: goto L_5AA90;
+  case 0x1E: goto L_5AA14;
+  case 0x2A: goto L_5AA5E;
+  case 0x31: goto L_5A9DE;
+  default: return 0;
+  }
 L_5A9CA:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_5AAEA;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_5A9DE;
-  if (g.verb() != 0x15) goto L_5AAEA;
+  switch (g.verb()) {
+  case 0x2: goto L_5A9DE;
+  case 0x15: break;
+  default: return 0;
+  }
 L_5A9DE:
-  if (g.dobj() != 0x38) goto L_5A9FF;
+  switch (g.dobj()) {
+  case 0x38: break;
+  default: goto L_5A9FF;
+  }
   g.print(g.msg(12, 0xFA));
   return 1;
 L_5A9FF:
   g.print(g.msg(12, 0xFB));
   return 1;
 L_5AA14:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x38)) goto L_5AAEA;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x38)) goto L_5AA45;
-  if (g.dobj() != 0x39) goto L_5AAEA;
+  switch (g.dobj()) {
+  case 0x38: goto L_5AA45;
+  case 0x39: break;
+  default: return 0;
+  }
   g.print(g.msg(12, 0xFC));
   return 1;
 L_5AA45:
   v1 = g.command(2, g.dobj(), g.iobj());
   return v1;
 L_5AA5E:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x1D)) goto L_5AAEA;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x1D)) goto L_5AA7B;
-  if (g.dobj() == 0x38) goto L_5AA45;
-  return 0;
+  switch (g.dobj()) {
+  case 0x1D: goto L_5AA7B;
+  case 0x38: goto L_5AA45;
+  default: return 0;
+  }
 L_5AA7B:
   g.print(g.msg(12, 0xFD));
   return 1;
@@ -13086,45 +13885,45 @@ L_5AA90:
   g.print(g.msg(12, 0xFE));
   return 1;
 L_5AAA5:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_5AABB;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_5AAD5;
-  if (g.verb() == 0x25) goto L_5AAD5;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_5AABB;
+  case 0x1F: case 0x25: goto L_5AAD5;
+  default: return 0;
+  }
 L_5AABB:
-  if (g.verb() != 3) goto L_5AAEA;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(12, 0xFF));
   return 1;
 L_5AAD5:
   g.print(g.msg(12, 0x100));
   return 1;
-L_5AAEA:
-  return 0;
 }
 
 int objh_446(Game &g, int mode) {
   std::string r1, r2, r4;
   int v3;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5ACB4;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5AB0B;
-  if (mode == 6) goto L_5AC6F;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_5AB0B;
+  case 0x6: goto L_5AC6F;
+  default: return 0;
+  }
 L_5AB0B:
-  if ((unsigned)(g.verb()) < (unsigned)(0x16)) goto L_5AB3E;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_5AC5A;
-  if ((unsigned)(g.verb()) < (unsigned)(0x2A)) goto L_5AB30;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x2A)) goto L_5ABB5;
-  if (g.verb() == 0x31) goto L_5AB57;
-  return 0;
-L_5AB30:
-  if (g.verb() == 0x1E) goto L_5AC00;
-  return 0;
-L_5AB3E:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_5ACB4;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_5AB57;
-  if (g.verb() == 0x15) goto L_5AC31;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: case 0x31: goto L_5AB57;
+  case 0x15: goto L_5AC31;
+  case 0x16: goto L_5AC5A;
+  case 0x1E: goto L_5AC00;
+  case 0x2A: goto L_5ABB5;
+  default: return 0;
+  }
 L_5AB57:
-  if (g.dobj() != 0x38) goto L_5AB78;
+  switch (g.dobj()) {
+  case 0x38: break;
+  default: goto L_5AB78;
+  }
   g.print(g.msg(12, 0x101));
   return 1;
 L_5AB78:
@@ -13133,10 +13932,11 @@ L_5AB78:
   g.print(g.msg(12, 0x102), r2, r1);
   return 1;
 L_5ABB5:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x1D)) goto L_5ACB4;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x1D)) goto L_5ABD2;
-  if (g.dobj() == 0x38) goto L_5ABE7;
-  return 0;
+  switch (g.dobj()) {
+  case 0x1D: goto L_5ABD2;
+  case 0x38: goto L_5ABE7;
+  default: return 0;
+  }
 L_5ABD2:
   g.print(g.msg(12, 0x103));
   return 1;
@@ -13144,9 +13944,11 @@ L_5ABE7:
   v3 = g.command(2, g.dobj(), g.iobj());
   return v3;
 L_5AC00:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x38)) goto L_5ACB4;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x38)) goto L_5ABE7;
-  if (g.dobj() != 0x39) goto L_5ACB4;
+  switch (g.dobj()) {
+  case 0x38: goto L_5ABE7;
+  case 0x39: break;
+  default: return 0;
+  }
   g.print(g.msg(12, 0x104));
   return 1;
 L_5AC31:
@@ -13157,45 +13959,46 @@ L_5AC5A:
   g.print(g.msg(12, 0x106));
   return 1;
 L_5AC6F:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_5AC85;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_5AC9F;
-  if (g.verb() == 0x25) goto L_5AC9F;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_5AC85;
+  case 0x1F: case 0x25: goto L_5AC9F;
+  default: return 0;
+  }
 L_5AC85:
-  if (g.verb() != 3) goto L_5ACB4;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(12, 0x107));
   return 1;
 L_5AC9F:
   g.print(g.msg(12, 0x108));
   return 1;
-L_5ACB4:
-  return 0;
 }
 
 int objh_448(Game &g, int mode) {
   std::string r2, r3, r4, r5;
   int v1, v6, v7;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5AEA0;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5ACD7;
-  if (mode == 6) goto L_5AE5B;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_5ACD7;
+  case 0x6: goto L_5AE5B;
+  default: return 0;
+  }
 L_5ACD7:
-  if ((unsigned)(g.verb()) < (unsigned)(0x16)) goto L_5AD0E;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_5AE0C;
-  if ((unsigned)(g.verb()) < (unsigned)(0x2A)) goto L_5AD00;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x2A)) goto L_5ADE3;
-  if (g.verb() == 0x31) goto L_5AD82;
-  return 0;
-L_5AD00:
-  if (g.verb() == 0x1E) goto L_5AE36;
-  return 0;
-L_5AD0E:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_5AEA0;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_5AD27;
-  if (g.verb() == 0x15) goto L_5AE21;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: goto L_5AD27;
+  case 0x15: goto L_5AE21;
+  case 0x16: goto L_5AE0C;
+  case 0x1E: goto L_5AE36;
+  case 0x2A: goto L_5ADE3;
+  case 0x31: goto L_5AD82;
+  default: return 0;
+  }
 L_5AD27:
-  if (g.dobj() != 0x38) goto L_5AD4C;
+  switch (g.dobj()) {
+  case 0x38: break;
+  default: goto L_5AD4C;
+  }
   v1 = g.command(0x31, g.dobj(), g.iobj());
   return v1;
 L_5AD4C:
@@ -13204,7 +14007,10 @@ L_5AD4C:
   g.print(g.msg(12, 0x109), r3, r2);
   return 1;
 L_5AD82:
-  if (g.dobj() != 0x38) goto L_5ADBC;
+  switch (g.dobj()) {
+  case 0x38: break;
+  default: goto L_5ADBC;
+  }
   r4 = g.po(0x51, g.subject(), g.exe(Str::aPour_6).c_str());
   g.print(g.msg(12, 0x10A), r4);
   return 1;
@@ -13213,7 +14019,10 @@ L_5ADBC:
   g.print(g.msg(12, 0x10B), r5);
   return 1;
 L_5ADE3:
-  if (g.dobj() != 0x38) goto L_5AEA0;
+  switch (g.dobj()) {
+  case 0x38: break;
+  default: return 0;
+  }
   v6 = g.command(0x31, g.dobj(), g.iobj());
   return v6;
 L_5AE0C:
@@ -13223,52 +14032,57 @@ L_5AE21:
   g.print(g.msg(12, 0x10D));
   return 1;
 L_5AE36:
-  if (g.dobj() != 0x38) goto L_5AEA0;
+  switch (g.dobj()) {
+  case 0x38: break;
+  default: return 0;
+  }
   v7 = g.command(0x31, g.dobj(), g.iobj());
   return v7;
 L_5AE5B:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_5AE71;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_5AE8B;
-  if (g.verb() == 0x25) goto L_5AE8B;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_5AE71;
+  case 0x1F: case 0x25: goto L_5AE8B;
+  default: return 0;
+  }
 L_5AE71:
-  if (g.verb() != 3) goto L_5AEA0;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(12, 0x10E));
   return 1;
 L_5AE8B:
   g.print(g.msg(12, 0x10F));
   return 1;
-L_5AEA0:
-  return 0;
 }
 
 int objh_449(Game &g, int mode) {
   std::string r1, r3;
   int v2;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5B029;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5AEC1;
-  if (mode == 6) goto L_5AFB9;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_5AEC1;
+  case 0x6: goto L_5AFB9;
+  default: return 0;
+  }
 L_5AEC1:
-  if ((unsigned)(g.verb()) < (unsigned)(0x16)) goto L_5AEE9;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_5AF6D;
-  if ((unsigned)(g.verb()) < (unsigned)(0x2A)) goto L_5B029;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x2A)) goto L_5AF81;
-  if (g.verb() == 0x31) goto L_5AF29;
-  return 0;
-L_5AEE9:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_5B029;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_5AF01;
-  if (g.verb() == 0x15) goto L_5AFA5;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: goto L_5AF01;
+  case 0x15: goto L_5AFA5;
+  case 0x16: goto L_5AF6D;
+  case 0x2A: goto L_5AF81;
+  case 0x31: goto L_5AF29;
+  default: return 0;
+  }
 L_5AF01:
   r1 = g.po(2, g.dobj());
   g.print(g.msg(12, 0x110), r1);
   return 1;
 L_5AF29:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x3B)) goto L_5B029;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x3B)) goto L_5AF59;
-  if (g.dobj() != 0x53) goto L_5B029;
+  switch (g.dobj()) {
+  case 0x3B: goto L_5AF59;
+  case 0x53: break;
+  default: return 0;
+  }
   g.print(g.msg(12, 0x111));
   return 1;
 L_5AF59:
@@ -13278,19 +14092,26 @@ L_5AF6D:
   g.print(g.msg(12, 0x113));
   return 1;
 L_5AF81:
-  if (g.dobj() != 0x1D) goto L_5B029;
+  switch (g.dobj()) {
+  case 0x1D: break;
+  default: return 0;
+  }
   g.print(g.msg(12, 0x114));
   return 1;
 L_5AFA5:
   g.print(g.msg(12, 0x115));
   return 1;
 L_5AFB9:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_5AFCE;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_5B001;
-  if (g.verb() == 0x25) goto L_5B001;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_5AFCE;
+  case 0x1F: case 0x25: goto L_5B001;
+  default: return 0;
+  }
 L_5AFCE:
-  if (g.verb() != 3) goto L_5B029;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   v2 = g.flag(0x80);
   if (v2 == 0) goto L_5AFED;
   g.print(g.msg(12, 0x116));
@@ -13303,30 +14124,27 @@ L_5B001:
   r3 = g.po(1, g.subject());
   g.print(g.msg(12, 0x118), r3);
   return 1;
-L_5B029:
-  return 0;
 }
 
 int objh_450(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7, r8;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5B1BD;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5B047;
-  if (mode == 6) goto L_5B121;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_5B047;
+  case 0x6: goto L_5B121;
+  default: return 0;
+  }
 L_5B047:
-  if ((unsigned)(g.verb()) < (unsigned)(0x16)) goto L_5B066;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_5B09C;
-  if ((unsigned)(g.verb()) < (unsigned)(0x2A)) goto L_5B1BD;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x2A)) goto L_5B079;
-  if (g.verb() == 0x31) goto L_5B0AF;
-  return 0;
-L_5B066:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_5B1BD;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_5B0AF;
-  if (g.verb() == 0x15) goto L_5B0AF;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: case 0x15: case 0x31: goto L_5B0AF;
+  case 0x16: goto L_5B09C;
+  case 0x2A: goto L_5B079;
+  default: return 0;
+  }
 L_5B079:
-  if (g.dobj() != 0x1D) goto L_5B1BD;
+  switch (g.dobj()) {
+  case 0x1D: break;
+  default: return 0;
+  }
   g.print(g.msg(12, 0x119));
   return 1;
 L_5B09C:
@@ -13340,12 +14158,16 @@ L_5B0AF:
   g.print(g.msg(12, 0x11B), r4, r3, r2, r1);
   return 1;
 L_5B121:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_5B135;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_5B151;
-  if (g.verb() == 0x25) goto L_5B151;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_5B135;
+  case 0x1F: case 0x25: goto L_5B151;
+  default: return 0;
+  }
 L_5B135:
-  if (g.verb() != 3) goto L_5B1BD;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(12, 0x11C));
   return 1;
 L_5B151:
@@ -13354,21 +14176,22 @@ L_5B151:
   r7 = g.po(0x40, g.subject(), g.exe(Str::aDiscover_3).c_str());
   r8 = g.po(0x51, g.subject(), g.exe(Str::aWade).c_str());
   g.print(g.msg(12, 0x11B), r8, r7, r6, r5);
-L_5B1BD:
-  return 0;
 }
 
 int objh_453(Game &g, int mode) {
   std::string r1, r3;
   int v2;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5E307;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5E1B3;
-  if (mode == 6) goto L_5E20B;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_5E1B3;
+  case 0x6: goto L_5E20B;
+  default: return 0;
+  }
 L_5E1B3:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_5E307;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_5E1DF;
-  if (g.verb() != 0x31) goto L_5E307;
+  switch (g.verb()) {
+  case 0x2: goto L_5E1DF;
+  case 0x31: break;
+  default: return 0;
+  }
   g.print(g.msg(13, 0x50));
   return 1;
 L_5E1DF:
@@ -13376,17 +14199,12 @@ L_5E1DF:
   g.print(g.msg(13, 0x51), r1);
   return 1;
 L_5E20B:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_5E232;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_5E2CC;
-  if ((unsigned)(g.verb()) < (unsigned)(0x24)) goto L_5E307;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x24)) goto L_5E258;
-  if (g.verb() == 0x25) goto L_5E2CC;
-  return 0;
-L_5E232:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_5E307;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_5E245;
-  if (g.verb() == 8) goto L_5E258;
-  return 0;
+  switch (g.verb()) {
+  case 0x3: goto L_5E245;
+  case 0x8: case 0x24: goto L_5E258;
+  case 0x1F: case 0x25: goto L_5E2CC;
+  default: return 0;
+  }
 L_5E245:
   g.print(g.msg(13, 0x52));
   return 1;
@@ -13419,98 +14237,107 @@ L_5E2E8:
   g.print(g.msg(13, 0x58), r3);
 L_5E301:
   return 1;
-L_5E307:
-  return 0;
 }
 
 int objh_454(Game &g, int mode) {
   std::string r1, r2;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5E3B2;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5E31F;
-  if (mode == 6) goto L_5E378;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_5E31F;
+  case 0x6: goto L_5E378;
+  default: return 0;
+  }
 L_5E31F:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_5E3B2;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_5E338;
-  if (g.verb() != 0x31) goto L_5E3B2;
+  switch (g.verb()) {
+  case 0x2: goto L_5E338;
+  case 0x31: break;
+  default: return 0;
+  }
 L_5E338:
   r1 = g.po(2, g.dobj());
   r2 = g.po(0x51, g.subject(), g.exe(Str::aDecide_9).c_str());
   g.print(g.msg(13, 0x59), r2, r1);
   return 1;
 L_5E378:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_5E3B2;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_5E38C;
-  if (g.verb() == 0x27) goto L_5E39F;
-  return 0;
+  switch (g.verb()) {
+  case 0x3: goto L_5E38C;
+  case 0x27: goto L_5E39F;
+  default: return 0;
+  }
 L_5E38C:
   g.print(g.msg(13, 0x5A));
   return 1;
 L_5E39F:
   g.print(g.msg(13, 0x5B));
   return 1;
-L_5E3B2:
-  return 0;
 }
 
 int objh_455(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5E3E1;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5E3E1;
-  if (mode != 6) goto L_5E3E1;
-  if (g.verb() != 3) goto L_5E3E1;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(13, 0x5C));
   return 1;
-L_5E3E1:
-  return 0;
 }
 
 int objh_456(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5E40D;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5E40D;
-  if (mode != 6) goto L_5E40D;
-  if (g.verb() != 3) goto L_5E40D;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(13, 0x5D));
   return 1;
-L_5E40D:
-  return 0;
 }
 
 int objh_457(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5E439;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5E439;
-  if (mode != 6) goto L_5E439;
-  if (g.verb() != 3) goto L_5E439;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(13, 0x5E));
   return 1;
-L_5E439:
-  return 0;
 }
 
 int objh_462(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5E47F;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5E47F;
-  if (mode != 6) goto L_5E47F;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_5E47F;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_5E46C;
-  if (g.verb() != 0x3A) goto L_5E47F;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_5E46C;
+  case 0x3A: break;
+  default: return 0;
+  }
   g.print(g.msg(13, 0x5F));
   return 1;
 L_5E46C:
   g.print(g.msg(13, 0x60));
   return 1;
-L_5E47F:
-  return 0;
 }
 
 int objh_463(Game &g, int mode) {
   int v1;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5E4DC;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5E4DC;
-  if (mode != 6) goto L_5E4DC;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_5E4DC;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_5E4A8;
-  if (g.verb() == 0x3A) goto L_5E4BD;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_5E4A8;
+  case 0x3A: goto L_5E4BD;
+  default: return 0;
+  }
 L_5E4A8:
   g.print(g.msg(13, 0x61));
   return 1;
@@ -13524,15 +14351,21 @@ L_5E4DC:
 
 int objh_464(Game &g, int mode) {
   int v1, v2, v3, v4, v5;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5E64F;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5E64F;
-  if (mode != 6) goto L_5E64F;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1A)) goto L_5E518;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1A)) goto L_5E5DA;
-  if (g.verb() == 0x3A) goto L_5E567;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: goto L_5E518;
+  case 0x1A: goto L_5E5DA;
+  case 0x3A: goto L_5E567;
+  default: return 0;
+  }
 L_5E518:
-  if (g.verb() != 3) goto L_5E64F;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(13, 0x62));
   if ((unsigned)(g.rd32(0xC5650)) < (unsigned)(1)) goto L_5E555;
   if ((unsigned)(g.rd32(0xC5650)) <= (unsigned)(1)) goto L_5E541;
@@ -13586,24 +14419,32 @@ L_5E64F:
 int objh_465(Game &g, int mode) {
   int ecx = 0;
   int v1, v2, v3, v4, v5, v6, v7, v8;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5E741;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5E741;
-  if (mode != 6) goto L_5E741;
-  if ((unsigned)(g.verb()) < (unsigned)(0x25)) goto L_5E682;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x25)) goto L_5E6B3;
-  if (g.verb() == 0x3A) goto L_5E69F;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: case 0x1F: case 0x20: case 0x21: case 0x22: case 0x23: case 0x24: goto L_5E682;
+  case 0x25: goto L_5E6B3;
+  case 0x3A: goto L_5E69F;
+  default: return 0;
+  }
 L_5E682:
-  if (g.verb() != 3) goto L_5E741;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(13, 0x6A));
   return 1;
 L_5E69F:
   g.print(g.msg(13, 0x6B));
   return 1;
 L_5E6B3:
-  if ((unsigned)(g.iobj()) < (unsigned)(0x1F6)) goto L_5E741;
-  if ((unsigned)(g.iobj()) <= (unsigned)(0x1F6)) goto L_5E6CB;
-  if (g.iobj() != 0x1F8) goto L_5E741;
+  switch (g.iobj()) {
+  case 0x1F6: goto L_5E6CB;
+  case 0x1F8: break;
+  default: return 0;
+  }
 L_5E6CB:
   g.print(g.msg(13, 0x6C));
   v1 = call_delay_(g, 0);
@@ -13617,21 +14458,24 @@ L_5E6CB:
   g.wr32(0xC5650, 3);
   v8 = call_go_to_room_(g, 0x1F9);
   return 1;
-L_5E741:
-  return 0;
 }
 
 int objh_466(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5E7E4;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5E75B;
-  if (mode == 6) goto L_5E7AA;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_5E75B;
+  case 0x6: goto L_5E7AA;
+  default: return 0;
+  }
 L_5E75B:
-  if (g.verb() != 0x25) goto L_5E7E4;
-  if ((unsigned)(g.dobj()) < (unsigned)(0x1F4)) goto L_5E7E4;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x1F4)) goto L_5E784;
-  if (g.dobj() == 0x1F5) goto L_5E797;
-  return 0;
+  switch (g.verb()) {
+  case 0x25: break;
+  default: return 0;
+  }
+  switch (g.dobj()) {
+  case 0x1F4: goto L_5E784;
+  case 0x1F5: goto L_5E797;
+  default: return 0;
+  }
 L_5E784:
   g.print(g.msg(13, 0x6E));
   return 1;
@@ -13639,83 +14483,90 @@ L_5E797:
   g.print(g.msg(13, 0x6F));
   return 1;
 L_5E7AA:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_5E7E4;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_5E7BE;
-  if (g.verb() == 0x3A) goto L_5E7D1;
-  return 0;
+  switch (g.verb()) {
+  case 0x3: goto L_5E7BE;
+  case 0x3A: goto L_5E7D1;
+  default: return 0;
+  }
 L_5E7BE:
   g.print(g.msg(13, 0x70));
   return 1;
 L_5E7D1:
   g.print(g.msg(13, 0x71));
   return 1;
-L_5E7E4:
-  return 0;
 }
 
 int objh_468(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5F197;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5F197;
-  if (mode != 6) goto L_5F197;
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_5F197;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_5F184;
-  if (g.verb() != 3) goto L_5F197;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_5F184;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(13, 0x94));
   return 1;
 L_5F184:
   g.print(g.msg(13, 0x95));
   return 1;
-L_5F197:
-  return 0;
 }
 
 int objh_471(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5F1C5;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5F1C5;
-  if (mode != 6) goto L_5F1C5;
-  if (g.verb() != 3) goto L_5F1C5;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(13, 0x96));
   return 1;
-L_5F1C5:
-  return 0;
 }
 
 int objh_472(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5F20B;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5F20B;
-  if (mode != 6) goto L_5F20B;
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_5F20B;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_5F1F8;
-  if (g.verb() != 3) goto L_5F20B;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_5F1F8;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(13, 0x97));
   return 1;
 L_5F1F8:
   g.print(g.msg(13, 0x98));
   return 1;
-L_5F20B:
-  return 0;
 }
 
 int objh_473(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5F239;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5F239;
-  if (mode != 6) goto L_5F239;
-  if (g.verb() != 3) goto L_5F239;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(13, 0x99));
   return 1;
-L_5F239:
-  return 0;
 }
 
 int objh_474(Game &g, int mode) {
   int v1;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5F2BB;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5F2BB;
-  if (mode != 6) goto L_5F2BB;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_5F2BB;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_5F26A;
-  if (g.verb() == 0x25) goto L_5F27E;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_5F26A;
+  case 0x25: goto L_5F27E;
+  default: return 0;
+  }
 L_5F26A:
   g.print(g.msg(13, 0x17));
   return 1;
@@ -13729,23 +14580,25 @@ L_5F2A7:
   g.print(g.msg(13, 0x9B));
 L_5F2B4:
   return 1;
-L_5F2BB:
-  return 0;
 }
 
 int objh_475(Game &g, int mode) {
   int v1;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5F33F;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5F33F;
-  if (mode != 6) goto L_5F33F;
-  if ((unsigned)(g.verb()) < (unsigned)(9)) goto L_5F2F7;
-  if ((unsigned)(g.verb()) <= (unsigned)(9)) goto L_5F326;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_5F33F;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_5F311;
-  if (g.verb() == 0x25) goto L_5F311;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: goto L_5F2F7;
+  case 0x9: goto L_5F326;
+  case 0x1F: case 0x25: goto L_5F311;
+  default: return 0;
+  }
 L_5F2F7:
-  if (g.verb() != 3) goto L_5F33F;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(13, 0x9C));
   return 1;
 L_5F311:
@@ -13755,66 +14608,74 @@ L_5F326:
   g.wr8(0xCD930, 7);
   v1 = g.command(0x10, 0, 0);
   return v1;
-L_5F33F:
-  return 0;
 }
 
 int objh_476(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5F38A;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5F38A;
-  if (mode != 6) goto L_5F38A;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_5F38A;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_5F364;
-  if (g.verb() == 0x25) goto L_5F377;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_5F364;
+  case 0x25: goto L_5F377;
+  default: return 0;
+  }
 L_5F364:
   g.print(g.msg(13, 0x17));
   return 1;
 L_5F377:
   g.print(g.msg(13, 0x9E));
   return 1;
-L_5F38A:
-  return 0;
 }
 
 int objh_477(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5F3E5;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5F39F;
-  if (mode == 6) goto L_5F3C8;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_5F39F;
+  case 0x6: goto L_5F3C8;
+  default: return 0;
+  }
 L_5F39F:
-  if (g.verb() != 2) goto L_5F3E5;
-  if (g.dobj() != 0x2B) goto L_5F3E5;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
+  switch (g.dobj()) {
+  case 0x2B: break;
+  default: return 0;
+  }
   g.print(g.msg(13, 0x9F));
   return 1;
 L_5F3C8:
-  if (g.verb() != 3) goto L_5F3E5;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(13, 0xA0));
   return 1;
-L_5F3E5:
-  return 0;
 }
 
 int objh_479(Game &g, int mode) {
   int ecx = 0;
   std::string r3, r4, r5;
   int v1, v2, v6, v7, v8, v9, v10, v11, v12, v13, v14, v16, v17, v19, v20, v21;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5F738;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5F403;
-  if (mode == 6) goto L_5F540;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_5F403;
+  case 0x6: goto L_5F540;
+  default: return 0;
+  }
 L_5F403:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_5F41D;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_5F427;
-  if (g.verb() == 0x3E) goto L_5F51B;
-  return 0;
-L_5F41D:
-  if (g.verb() == 2) goto L_5F487;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: goto L_5F487;
+  case 0x15: goto L_5F427;
+  case 0x3E: goto L_5F51B;
+  default: return 0;
+  }
 L_5F427:
-  if ((unsigned)(g.iobj()) < (unsigned)(0x28)) goto L_5F738;
-  if ((unsigned)(g.iobj()) <= (unsigned)(0x28)) goto L_5F472;
-  if (g.iobj() != 0x43) goto L_5F738;
+  switch (g.iobj()) {
+  case 0x28: goto L_5F472;
+  case 0x43: break;
+  default: return 0;
+  }
   v1 = g.world().hasAttr(0x205, 0xC);
   if (v1 == 0) goto L_5F45D;
   g.print(g.msg(13, 0xA1));
@@ -13827,7 +14688,10 @@ L_5F472:
   g.print(g.msg(13, 0xA2));
   return 1;
 L_5F487:
-  if (g.dobj() != 0x2A) goto L_5F4A8;
+  switch (g.dobj()) {
+  case 0x2A: break;
+  default: goto L_5F4A8;
+  }
   v2 = g.command(2, g.dobj(), 0x206);
   return v2;
 L_5F4A8:
@@ -13842,21 +14706,32 @@ L_5F4D8:
 L_5F513:
   return 1;
 L_5F51B:
-  if (g.dobj() != 0x2A) goto L_5F738;
+  switch (g.dobj()) {
+  case 0x2A: break;
+  default: return 0;
+  }
   v6 = g.command(2, g.dobj(), 0x206);
   return v6;
 L_5F540:
-  if ((unsigned)(g.verb()) < (unsigned)(4)) goto L_5F55F;
-  if ((unsigned)(g.verb()) <= (unsigned)(4)) goto L_5F5A2;
-  if ((unsigned)(g.verb()) <= (unsigned)(5)) goto L_5F693;
-  if (g.verb() == 0x3C) goto L_5F57D;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: goto L_5F55F;
+  case 0x4: goto L_5F5A2;
+  case 0x5: goto L_5F693;
+  case 0x3C: goto L_5F57D;
+  default: return 0;
+  }
 L_5F55F:
-  if (g.verb() != 3) goto L_5F738;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(13, 0xA5));
   return 1;
 L_5F57D:
-  if (g.iobj() != 0x32) goto L_5F738;
+  switch (g.iobj()) {
+  case 0x32: break;
+  default: return 0;
+  }
   g.print(g.msg(13, 0xA6));
   return 1;
 L_5F5A2:
@@ -13913,30 +14788,37 @@ L_5F6F5:
   v21 = call_make_voice_(g, 0xE46, 0);
 L_5F730:
   return 1;
-L_5F738:
-  return 0;
 }
 
 int objh_480(Game &g, int mode) {
   std::string r4, r5, r8;
   int v1, v2, v3, v6, v7;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5F911;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5F75B;
-  if (mode == 6) goto L_5F8B1;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_5F75B;
+  case 0x6: goto L_5F8B1;
+  default: return 0;
+  }
 L_5F75B:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_5F779;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_5F89C;
-  if (g.verb() == 0x3E) goto L_5F877;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_5F779;
+  case 0x15: goto L_5F89C;
+  case 0x3E: goto L_5F877;
+  default: return 0;
+  }
 L_5F779:
-  if (g.verb() != 2) goto L_5F911;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   if ((unsigned)(g.dobj()) < (unsigned)(0x2B)) goto L_5F7A3;
   if ((unsigned)(g.dobj()) <= (unsigned)(0x2B)) goto L_5F810;
   if (g.dobj() == 0x32) goto L_5F825;
   goto L_5F83A;
 L_5F7A3:
-  if (g.dobj() != 0x2A) goto L_5F83A;
+  switch (g.dobj()) {
+  case 0x2A: break;
+  default: goto L_5F83A;
+  }
   if (g.subject() != 9) goto L_5F7FB;
   v1 = g.world().hasAttr(0x205, 0xC);
   if (v1 == 0) goto L_5F7E4;
@@ -13960,17 +14842,21 @@ L_5F83A:
   g.print(g.msg(13, 0xB2), r5, r4);
   return 1;
 L_5F877:
-  if (g.dobj() != 0x2A) goto L_5F911;
+  switch (g.dobj()) {
+  case 0x2A: break;
+  default: return 0;
+  }
   v6 = g.command(2, g.dobj(), 0x205);
   return v6;
 L_5F89C:
   g.print(g.msg(13, 0xB3));
   return 1;
 L_5F8B1:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_5F911;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_5F8C7;
-  if (g.verb() == 0x25) goto L_5F8DC;
-  return 0;
+  switch (g.verb()) {
+  case 0x3: goto L_5F8C7;
+  case 0x25: goto L_5F8DC;
+  default: return 0;
+  }
 L_5F8C7:
   g.print(g.msg(13, 0xB4));
   return 1;
@@ -13979,49 +14865,56 @@ L_5F8DC:
   r8 = g.po(2, g.iobj());
   g.print(g.msg(13, 0xB5), r8);
   return 1;
-L_5F911:
-  return 0;
 }
 
 int objh_482(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5FB87;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5FB37;
-  if (mode == 6) goto L_5FB5B;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_5FB37;
+  case 0x6: goto L_5FB5B;
+  default: return 0;
+  }
 L_5FB37:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_5FB87;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_5FB48;
-  if (g.verb() != 0x15) goto L_5FB87;
+  switch (g.verb()) {
+  case 0x2: goto L_5FB48;
+  case 0x15: break;
+  default: return 0;
+  }
 L_5FB48:
   g.print(g.msg(13, 0xBF));
   return 1;
 L_5FB5B:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_5FB6F;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_5FB48;
-  if (g.verb() == 0x25) goto L_5FB48;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_5FB6F;
+  case 0x1F: case 0x25: goto L_5FB48;
+  default: return 0;
+  }
 L_5FB6F:
-  if (g.verb() != 3) goto L_5FB87;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(13, 0xC0));
   return 1;
-L_5FB87:
-  return 0;
 }
 
 int objh_483(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5FC11;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5FB9F;
-  if (mode == 6) goto L_5FBE5;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_5FB9F;
+  case 0x6: goto L_5FBE5;
+  default: return 0;
+  }
 L_5FB9F:
-  if ((unsigned)(g.verb()) < (unsigned)(0xA)) goto L_5FBBA;
-  if ((unsigned)(g.verb()) <= (unsigned)(0xA)) goto L_5FBBF;
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_5FC11;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_5FBD2;
-  if (g.verb() == 0x18) goto L_5FBBF;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: goto L_5FBBA;
+  case 0xA: case 0x18: goto L_5FBBF;
+  case 0x15: goto L_5FBD2;
+  default: return 0;
+  }
 L_5FBBA:
-  if (g.verb() != 2) goto L_5FC11;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
 L_5FBBF:
   g.print(g.msg(13, 0xC1));
   return 1;
@@ -14029,40 +14922,46 @@ L_5FBD2:
   g.print(g.msg(13, 0xC2));
   return 1;
 L_5FBE5:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_5FBF9;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_5FBD2;
-  if (g.verb() == 0x25) goto L_5FBD2;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_5FBF9;
+  case 0x1F: case 0x25: goto L_5FBD2;
+  default: return 0;
+  }
 L_5FBF9:
-  if (g.verb() != 3) goto L_5FC11;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(13, 0xC3));
   return 1;
-L_5FC11:
-  return 0;
 }
 
 int objh_484(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5FC3D;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5FC3D;
-  if (mode != 6) goto L_5FC3D;
-  if (g.verb() != 3) goto L_5FC3D;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(13, 0xC4));
   return 1;
-L_5FC3D:
-  return 0;
 }
 
 int objh_485(Game &g, int mode) {
   int v1;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5FCFC;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5FC55;
-  if (mode == 6) goto L_5FC96;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_5FC55;
+  case 0x6: goto L_5FC96;
+  default: return 0;
+  }
 L_5FC55:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_5FCFC;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_5FC6E;
-  if (g.verb() == 0x15) goto L_5FC82;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: goto L_5FC6E;
+  case 0x15: goto L_5FC82;
+  default: return 0;
+  }
 L_5FC6E:
   g.print(g.msg(13, 0xC5));
   return 1;
@@ -14070,10 +14969,11 @@ L_5FC82:
   g.print(g.msg(13, 0xC6));
   return 1;
 L_5FC96:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_5FCFC;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_5FCAB;
-  if (g.verb() == 0x25) goto L_5FCBF;
-  return 0;
+  switch (g.verb()) {
+  case 0x3: goto L_5FCAB;
+  case 0x25: goto L_5FCBF;
+  default: return 0;
+  }
 L_5FCAB:
   g.print(g.msg(13, 0xC7));
   return 1;
@@ -14087,23 +14987,25 @@ L_5FCE8:
   g.print(g.msg(13, 0xC9));
 L_5FCF5:
   return 1;
-L_5FCFC:
-  return 0;
 }
 
 int objh_486(Game &g, int mode) {
   int v1;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5FD7F;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5FD7F;
-  if (mode != 6) goto L_5FD7F;
-  if ((unsigned)(g.verb()) < (unsigned)(9)) goto L_5FD37;
-  if ((unsigned)(g.verb()) <= (unsigned)(9)) goto L_5FD66;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_5FD7F;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_5FD51;
-  if (g.verb() == 0x25) goto L_5FD51;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: goto L_5FD37;
+  case 0x9: goto L_5FD66;
+  case 0x1F: case 0x25: goto L_5FD51;
+  default: return 0;
+  }
 L_5FD37:
-  if (g.verb() != 3) goto L_5FD7F;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(13, 0xCA));
   return 1;
 L_5FD51:
@@ -14113,20 +15015,20 @@ L_5FD66:
   g.wr8(0xCD930, 7);
   v1 = g.command(0x10, 0, 0);
   return v1;
-L_5FD7F:
-  return 0;
 }
 
 int objh_487(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5FE0F;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5FD97;
-  if (mode == 6) goto L_5FDD5;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_5FD97;
+  case 0x6: goto L_5FDD5;
+  default: return 0;
+  }
 L_5FD97:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_5FE0F;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_5FDAF;
-  if (g.verb() == 0x15) goto L_5FDC2;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: goto L_5FDAF;
+  case 0x15: goto L_5FDC2;
+  default: return 0;
+  }
 L_5FDAF:
   g.print(g.msg(13, 0xC5));
   return 1;
@@ -14134,44 +15036,51 @@ L_5FDC2:
   g.print(g.msg(13, 0xC6));
   return 1;
 L_5FDD5:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_5FE0F;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_5FDE9;
-  if (g.verb() == 0x25) goto L_5FDFC;
-  return 0;
+  switch (g.verb()) {
+  case 0x3: goto L_5FDE9;
+  case 0x25: goto L_5FDFC;
+  default: return 0;
+  }
 L_5FDE9:
   g.print(g.msg(13, 0xC7));
   return 1;
 L_5FDFC:
   g.print(g.msg(13, 0xCB));
   return 1;
-L_5FE0F:
-  return 0;
 }
 
 int objh_488(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5FE3D;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5FE3D;
-  if (mode != 6) goto L_5FE3D;
-  if (g.verb() != 3) goto L_5FE3D;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(13, 0xA0));
   return 1;
-L_5FE3D:
-  return 0;
 }
 
 int objh_490(Game &g, int mode) {
   std::string r1, r2;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_5FF6B;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5FE57;
-  if (mode == 6) goto L_5FF12;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_5FE57;
+  case 0x6: goto L_5FF12;
+  default: return 0;
+  }
 L_5FE57:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_5FE6B;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_5FECC;
-  if (g.verb() == 0x31) goto L_5FEB9;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_5FE6B;
+  case 0x15: goto L_5FECC;
+  case 0x31: goto L_5FEB9;
+  default: return 0;
+  }
 L_5FE6B:
-  if (g.verb() != 2) goto L_5FF6B;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   r1 = g.po(0x44, g.dobj(), g.exe(0xA52A4).c_str());
   r2 = g.po(0x52, g.dobj(), g.exe(0xA52A4).c_str());
   g.print(g.msg(13, 0xCC), r2, r1);
@@ -14180,13 +15089,11 @@ L_5FEB9:
   g.print(g.msg(13, 0xCD));
   return 1;
 L_5FECC:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x28)) goto L_5FEE3;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x28)) goto L_5FEFF;
-  if (g.dobj() == 0x43) goto L_5FEEC;
-  return 0;
-L_5FEE3:
-  if (g.dobj() == 0x11) goto L_5FEFF;
-  return 0;
+  switch (g.dobj()) {
+  case 0x11: case 0x28: goto L_5FEFF;
+  case 0x43: goto L_5FEEC;
+  default: return 0;
+  }
 L_5FEEC:
   g.print(g.msg(13, 0xCE));
   return 1;
@@ -14194,14 +15101,17 @@ L_5FEFF:
   g.print(g.msg(13, 0xCF));
   return 1;
 L_5FF12:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_5FF2D;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_5FF58;
-  if ((unsigned)(g.verb()) < (unsigned)(0x25)) goto L_5FF6B;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x25)) goto L_5FF58;
-  if (g.verb() == 0x4E) goto L_5FF45;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_5FF2D;
+  case 0x1F: case 0x25: goto L_5FF58;
+  case 0x4E: goto L_5FF45;
+  default: return 0;
+  }
 L_5FF2D:
-  if (g.verb() != 3) goto L_5FF6B;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(13, 0xD0));
   return 1;
 L_5FF45:
@@ -14210,23 +15120,27 @@ L_5FF45:
 L_5FF58:
   g.print(g.msg(13, 0xD2));
   return 1;
-L_5FF6B:
-  return 0;
 }
 
 int objh_491(Game &g, int mode) {
   std::string r1, r2, r3;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_60075;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_5FF87;
-  if (mode == 6) goto L_60019;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_5FF87;
+  case 0x6: goto L_60019;
+  default: return 0;
+  }
 L_5FF87:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_5FF9B;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_5FFF2;
-  if (g.verb() == 0x31) goto L_5FFCB;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_5FF9B;
+  case 0x15: goto L_5FFF2;
+  case 0x31: goto L_5FFCB;
+  default: return 0;
+  }
 L_5FF9B:
-  if (g.verb() != 2) goto L_60075;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   r1 = g.po(0x12, g.dobj());
   g.print(g.msg(13, 0xD3), r1);
   return 1;
@@ -14239,15 +15153,12 @@ L_5FFF2:
   g.print(g.msg(13, 0xD5), r3);
   return 1;
 L_60019:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_60034;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_6003C;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_60075;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_60062;
-  if (g.verb() == 0x25) goto L_60062;
-  return 0;
-L_60034:
-  if (g.verb() == 1) goto L_6004F;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_6004F;
+  case 0x3: goto L_6003C;
+  case 0x1F: case 0x25: goto L_60062;
+  default: return 0;
+  }
 L_6003C:
   g.print(g.msg(13, 0xD6));
   return 1;
@@ -14257,24 +15168,25 @@ L_6004F:
 L_60062:
   g.print(g.msg(13, 0xD8));
   return 1;
-L_60075:
-  return 0;
 }
 
 int objh_492(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_6011B;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_6011B;
-  if (mode != 6) goto L_6011B;
-  if ((unsigned)(g.verb()) < (unsigned)(4)) goto L_600AF;
-  if ((unsigned)(g.verb()) <= (unsigned)(4)) goto L_600E1;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_6011B;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_600CE;
-  if (g.verb() == 0x25) goto L_600CE;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: goto L_600AF;
+  case 0x4: goto L_600E1;
+  case 0x1F: case 0x25: goto L_600CE;
+  default: return 0;
+  }
 L_600AF:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_6011B;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_60108;
-  if (g.verb() != 3) goto L_6011B;
+  switch (g.verb()) {
+  case 0x1: goto L_60108;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(13, 0xD9));
   return 1;
 L_600CE:
@@ -14291,18 +15203,19 @@ L_60102:
 L_60108:
   g.print(g.msg(13, 0xDD));
   return 1;
-L_6011B:
-  return 0;
 }
 
 int objh_493(Game &g, int mode) {
   std::string r1, r2;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_601B9;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_601B9;
-  if (mode != 6) goto L_601B9;
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_601B9;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_60160;
-  if (g.verb() != 3) goto L_601B9;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_60160;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(13, 0xDE));
   return 1;
 L_60160:
@@ -14315,56 +15228,62 @@ L_6017C:
   g.print(g.msg(13, 0xE0), r2, r1);
 L_601B3:
   return 1;
-L_601B9:
-  return 0;
 }
 
 int objh_494(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_601FF;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_601FF;
-  if (mode != 6) goto L_601FF;
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_601FF;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_601EC;
-  if (g.verb() != 3) goto L_601FF;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_601EC;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(13, 0xE1));
   return 1;
 L_601EC:
   g.print(g.msg(13, 0xE2));
   return 1;
-L_601FF:
-  return 0;
 }
 
 int objh_495(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_60247;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_60247;
-  if (mode != 6) goto L_60247;
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_60247;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_60234;
-  if (g.verb() != 3) goto L_60247;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_60234;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(13, 0xE3));
   return 1;
 L_60234:
   g.print(g.msg(13, 0xE4));
   return 1;
-L_60247:
-  return 0;
 }
 
 int objh_496(Game &g, int mode) {
   std::string r3, r11;
   int v1, v2, v4, v5, v6, v7, v8, v9, v10, v12, v13, v14;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_60538;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_60265;
-  if (mode == 6) goto L_60351;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_60265;
+  case 0x6: goto L_60351;
+  default: return 0;
+  }
 L_60265:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_6027E;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_6032D;
-  if (g.verb() == 0x18) goto L_60287;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_6027E;
+  case 0x15: goto L_6032D;
+  case 0x18: goto L_60287;
+  default: return 0;
+  }
 L_6027E:
-  if (g.verb() != 0xA) goto L_60538;
+  switch (g.verb()) {
+  case 0xA: break;
+  default: return 0;
+  }
 L_60287:
   v1 = g.world().hasAttr(0x216, 8);
   if (v1 != 0) goto L_602AC;
@@ -14376,11 +15295,17 @@ L_602AC:
   g.print(g.msg(13, 0xE6));
   return 1;
 L_602D3:
-  if (g.dobj() != 0x4F) goto L_602F4;
+  switch (g.dobj()) {
+  case 0x4F: break;
+  default: goto L_602F4;
+  }
   g.print(g.msg(13, 0xE7));
   return 1;
 L_602F4:
-  if (g.dobj() != 0x10) goto L_6030D;
+  switch (g.dobj()) {
+  case 0x10: break;
+  default: goto L_6030D;
+  }
   g.print(g.msg(13, 0xE8));
   return 1;
 L_6030D:
@@ -14389,20 +15314,25 @@ L_6030D:
 L_60326:
   return 1;
 L_6032D:
-  if (g.dobj() != 0x43) goto L_60538;
+  switch (g.dobj()) {
+  case 0x43: break;
+  default: return 0;
+  }
   g.print(g.msg(13, 0xEA));
   return 1;
 L_60351:
-  if ((unsigned)(g.verb()) < (unsigned)(6)) goto L_6037D;
-  if ((unsigned)(g.verb()) <= (unsigned)(6)) goto L_60511;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_60538;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_60472;
-  if (g.verb() == 0x25) goto L_60472;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: goto L_6037D;
+  case 0x6: goto L_60511;
+  case 0x1F: case 0x25: goto L_60472;
+  default: return 0;
+  }
 L_6037D:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_60538;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_604EA;
-  if (g.verb() != 3) goto L_60538;
+  switch (g.verb()) {
+  case 0x1: goto L_604EA;
+  case 0x3: break;
+  default: return 0;
+  }
   v4 = g.world().hasAttr(0x216, 8);
   if (v4 == 0) goto L_6045E;
   g.print(g.msg(13, 0xEB));
@@ -14473,68 +15403,75 @@ L_60538:
 }
 
 int objh_497(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_60582;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_60582;
-  if (mode != 6) goto L_60582;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_60582;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_6055C;
-  if (g.verb() == 0x25) goto L_6056F;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_6055C;
+  case 0x25: goto L_6056F;
+  default: return 0;
+  }
 L_6055C:
   g.print(g.msg(13, 0xF9));
   return 1;
 L_6056F:
   g.print(g.msg(13, 0xFA));
   return 1;
-L_60582:
-  return 0;
 }
 
 int objh_498(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_605CE;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_605CE;
-  if (mode != 6) goto L_605CE;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_605CE;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_605A8;
-  if (g.verb() == 0x25) goto L_605BB;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_605A8;
+  case 0x25: goto L_605BB;
+  default: return 0;
+  }
 L_605A8:
   g.print(g.msg(13, 0xF9));
   return 1;
 L_605BB:
   g.print(g.msg(13, 0xFA));
   return 1;
-L_605CE:
-  return 0;
 }
 
 int objh_499(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_6061F;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_6061F;
-  if (mode != 6) goto L_6061F;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_605F4;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_6060C;
-  if (g.verb() == 0x25) goto L_6060C;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_605F4;
+  case 0x1F: case 0x25: goto L_6060C;
+  default: return 0;
+  }
 L_605F4:
-  if (g.verb() != 3) goto L_6061F;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(13, 0xA0));
   return 1;
 L_6060C:
   g.print(g.msg(13, 0xFB));
   return 1;
-L_6061F:
-  return 0;
 }
 
 int objh_501(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7, r8;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_60785;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_6063B;
-  if (mode == 6) goto L_606CF;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_6063B;
+  case 0x6: goto L_606CF;
+  default: return 0;
+  }
 L_6063B:
-  if (g.verb() != 0x15) goto L_60785;
+  switch (g.verb()) {
+  case 0x15: break;
+  default: return 0;
+  }
   r1 = g.po(2, g.dobj());
   r2 = g.po(0x54, g.subject(), g.exe(Str::aUntie_1).c_str());
   r3 = g.po(0x40, g.subject(), g.exe(Str::aPull_7).c_str());
@@ -14543,16 +15480,17 @@ L_6063B:
   g.print(g.msg(13, 0xFC), r5, r4, r3, r2, r1);
   return 1;
 L_606CF:
-  if ((unsigned)(g.verb()) < (unsigned)(8)) goto L_606F2;
-  if ((unsigned)(g.verb()) <= (unsigned)(8)) goto L_60785;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_60785;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_60745;
-  if (g.verb() == 0x25) goto L_60745;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: goto L_606F2;
+  case 0x1F: case 0x25: goto L_60745;
+  default: return 0;
+  }
 L_606F2:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_60785;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_60719;
-  if (g.verb() != 3) goto L_60785;
+  switch (g.verb()) {
+  case 0x1: goto L_60719;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(13, 0xFD));
   return 1;
 L_60719:
@@ -14564,28 +15502,34 @@ L_60745:
   r8 = g.po(0x51, g.subject(), g.exe(Str::aFlail_1).c_str());
   g.print(g.msg(13, 0xFF), r8, r7);
   return 1;
-L_60785:
-  return 0;
 }
 
 int objh_502(Game &g, int mode) {
   int ecx = 0;
   std::string r8, r10;
   int v1, v2, v3, v5, v6, v7, v9;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_6095F;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_607A3;
-  if (mode == 6) goto L_6091A;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_607A3;
+  case 0x6: goto L_6091A;
+  default: return 0;
+  }
 L_607A3:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_607D0;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_608DC;
-  if ((unsigned)(g.verb()) < (unsigned)(0x31)) goto L_6095F;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x31)) goto L_608F1;
-  if (g.verb() == 0x3E) goto L_608B7;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_607D0;
+  case 0x15: goto L_608DC;
+  case 0x31: goto L_608F1;
+  case 0x3E: goto L_608B7;
+  default: return 0;
+  }
 L_607D0:
-  if (g.verb() != 2) goto L_6095F;
-  if (g.dobj() != 0x2A) goto L_60890;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
+  switch (g.dobj()) {
+  case 0x2A: break;
+  default: goto L_60890;
+  }
   v1 = g.world().hasAttr(0x205, 0xC);
   if (v1 == 0) goto L_6087B;
   g.wr32(0xC5670, 0x5B);
@@ -14610,7 +15554,10 @@ L_60890:
   g.print(g.msg(13, 0x102), r8);
   return 1;
 L_608B7:
-  if (g.dobj() != 0x2A) goto L_6095F;
+  switch (g.dobj()) {
+  case 0x2A: break;
+  default: return 0;
+  }
   v9 = g.command(2, g.dobj(), 0x21C);
   return v9;
 L_608DC:
@@ -14621,47 +15568,51 @@ L_608F1:
   g.print(g.msg(13, 0x104), r10);
   return 1;
 L_6091A:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_60930;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_6094A;
-  if (g.verb() == 0x25) goto L_6094A;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_60930;
+  case 0x1F: case 0x25: goto L_6094A;
+  default: return 0;
+  }
 L_60930:
-  if (g.verb() != 3) goto L_6095F;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(13, 0x105));
   return 1;
 L_6094A:
   g.print(g.msg(13, 0x106));
   return 1;
-L_6095F:
-  return 0;
 }
 
 int objh_506(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_61241;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_61241;
-  if (mode != 6) goto L_61241;
-  if (g.verb() != 3) goto L_61241;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(13, 0x125));
   return 1;
-L_61241:
-  return 0;
 }
 
 int objh_508(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7;
   int v8;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_6174B;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_615BF;
-  if (mode == 6) goto L_6166C;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_615BF;
+  case 0x6: goto L_6166C;
+  default: return 0;
+  }
 L_615BF:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_615D5;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_61621;
-  if (g.verb() == 0x31) goto L_615DF;
-  return 0;
-L_615D5:
-  if (g.verb() == 2) goto L_61636;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: goto L_61636;
+  case 0x15: goto L_61621;
+  case 0x31: goto L_615DF;
+  default: return 0;
+  }
 L_615DF:
   r1 = g.po(1, g.dobj());
   r2 = g.po(0x51, g.subject(), g.exe(Str::aPour_7).c_str());
@@ -14671,21 +15622,27 @@ L_61621:
   g.print(g.msg(13, 0x131));
   return 1;
 L_61636:
-  if (g.dobj() != 0x3C) goto L_61657;
+  switch (g.dobj()) {
+  case 0x3C: break;
+  default: goto L_61657;
+  }
   g.print(g.msg(13, 0x132));
   return 1;
 L_61657:
   g.print(g.msg(13, 0x133));
   return 1;
 L_6166C:
-  if ((unsigned)(g.verb()) < (unsigned)(9)) goto L_61691;
-  if ((unsigned)(g.verb()) <= (unsigned)(9)) goto L_61732;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_6174B;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_616AF;
-  if (g.verb() == 0x25) goto L_616AF;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: goto L_61691;
+  case 0x9: goto L_61732;
+  case 0x1F: case 0x25: goto L_616AF;
+  default: return 0;
+  }
 L_61691:
-  if (g.verb() != 3) goto L_6174B;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(13, 0x134));
   return 1;
 L_616AF:
@@ -14700,27 +15657,24 @@ L_61732:
   g.wr8(0xCD930, 1);
   v8 = g.command(0x10, 0, 0);
   return v8;
-L_6174B:
-  return 0;
 }
 
 int objh_525(Game &g, int mode) {
   std::string r1;
   int v2, v3, v4, v5, v6;
-  if (mode != 4) goto L_62E4E;
+  switch (mode) {
+  case 0x4: break;
+  case 0x6: goto L_62E58;
+  default: return 0;
+  }
   g.print(g.msg(14, 0x16));
   return 1;
-L_62E4E:
-  if (mode == 6) goto L_62E58;
-  return 0;
 L_62E58:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_62E6E;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_62E78;
-  if (g.verb() == 0x3A) goto L_62E8F;
-  return 0;
-L_62E6E:
-  if (g.verb() == 1) goto L_62E8F;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: case 0x3A: goto L_62E8F;
+  case 0x3: goto L_62E78;
+  default: return 0;
+  }
 L_62E78:
   g.print(g.msg(14, 0x17));
   return 1;
@@ -14740,26 +15694,32 @@ int objh_524(Game &g, int mode) {
   std::string r1;
   int v2, v3, v4, v5, v6, v7, v8, v9, v10;
   ecx = 1;
-  if (mode == 6) goto L_62F0F;
-  return 0;
+  switch (mode) {
+  case 0x6: goto L_62F0F;
+  default: return 0;
+  }
 L_62F0F:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_62F46;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_630B2;
-  if ((unsigned)(g.verb()) < (unsigned)(0x24)) goto L_62F38;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x24)) goto L_6309C;
-  if (g.verb() == 0x25) goto L_630B2;
-  goto L_630C5;
-L_62F38:
-  if (g.verb() == 0x20) goto L_62FCC;
-  goto L_630C5;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_62F46;
+  case 0x1F: case 0x25: goto L_630B2;
+  case 0x20: goto L_62FCC;
+  case 0x24: goto L_6309C;
+  default: goto L_630C5;
+  }
 L_62F46:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_62F5A;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_62F66;
-  if (g.verb() == 4) goto L_62F99;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: goto L_62F5A;
+  case 0x3: goto L_62F66;
+  case 0x4: goto L_62F99;
+  default: break;
+  }
   ecx = 0;
   return 0;
 L_62F5A:
-  if (g.verb() == 1) goto L_62FCC;
+  switch (g.verb()) {
+  case 0x1: goto L_62FCC;
+  default: break;
+  }
   ecx = 0;
   return 0;
 L_62F66:
@@ -14814,15 +15774,24 @@ L_630C7:
 int objh_572(Game &g, int mode) {
   std::string r2, r3;
   int v1, v4, v5, v6, v7, v8;
-  if (mode != 6) goto L_6451D;
-  if (g.verb() != 3) goto L_6449D;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: goto L_6449D;
+  }
   v1 = g.setFlag(0x8F, false);
   r2 = g.po(6, g.subject());
   r3 = g.po(0x51, g.subject(), g.exe(Str::aLook_7).c_str());
   g.print(g.msg(14, 0x46), r3, r2);
   return 1;
 L_6449D:
-  if (g.verb() != 8) goto L_6451D;
+  switch (g.verb()) {
+  case 0x8: break;
+  default: return 0;
+  }
   v4 = g.setFlag(0x8E, false);
   v5 = g.setFlag(0x8F, false);
   if (g.rd16(0xC4756) != 0x12) goto L_644D8;
@@ -14836,30 +15805,43 @@ L_644F7:
   v7 = call_sub_23334(g, mode, 0, 2, 0xCC6F4);
   v8 = call_party_add_member_(g, 5);
   return 1;
-L_6451D:
-  return 0;
 }
 
 int objh_573(Game &g, int mode) {
   int ecx = 0;
   std::string r3;
   int v1, v2, v4, v5, v6;
-  if (mode != 6) goto L_64B75;
-  if (g.verb() != 3) goto L_64AAF;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: goto L_64AAF;
+  }
   g.print(g.msg(14, 0x5D));
   goto L_64B6E;
 L_64AAF:
-  if (g.verb() != 0x2E) goto L_64AC8;
+  switch (g.verb()) {
+  case 0x2E: break;
+  default: goto L_64AC8;
+  }
   g.print(g.msg(14, 0x5E));
   return 1;
 L_64AC8:
-  if (g.verb() != 0x1C) goto L_64AED;
+  switch (g.verb()) {
+  case 0x1C: break;
+  default: goto L_64AED;
+  }
   v1 = call_make_voice_(g, 0xDAF, 0);
   g.print(g.msg(14, 0x5F));
   return 1;
 L_64AED:
-  if (g.verb() == 4) goto L_64AFB;
-  if (g.verb() != 0x1F) goto L_64B75;
+  switch (g.verb()) {
+  case 0x4: goto L_64AFB;
+  case 0x1F: break;
+  default: return 0;
+  }
 L_64AFB:
   if (g.rd16(0xC4756) != 0x12) goto L_64B61;
   g.print(g.msg(14, 0x60));
@@ -14874,15 +15856,17 @@ L_64B61:
   g.print(g.msg(14, 0x62));
 L_64B6E:
   return 1;
-L_64B75:
-  return 0;
 }
 
 int objh_583(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_6516C;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_6516C;
-  if (mode != 6) goto L_6516C;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_6516C;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: return 0;
+  default: break;
+  }
   if ((unsigned)(g.verb()) > (unsigned)(3)) goto L_6516C;
   g.print(g.msg(14, 0x76));
   return 1;
@@ -14891,30 +15875,18 @@ L_6516C:
 }
 
 int objh_584(Game &g, int mode) {
-  if (mode == 6) goto L_6517A;
-  return 0;
+  switch (mode) {
+  case 0x6: goto L_6517A;
+  default: return 0;
+  }
 L_6517A:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_651BD;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_6520B;
-  if ((unsigned)(g.verb()) < (unsigned)(0x25)) goto L_651B3;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x25)) goto L_6520B;
-  if ((unsigned)(g.verb()) < (unsigned)(0x2A)) goto L_65229;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x2A)) goto L_651E9;
-  if (g.verb() == 0x39) goto L_6520B;
-  goto L_65229;
-L_651B3:
-  if (g.verb() == 0x21) goto L_6520B;
-  goto L_65229;
-L_651BD:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_651D2;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_651D8;
-  if ((unsigned)(g.verb()) < (unsigned)(5)) goto L_65229;
-  if ((unsigned)(g.verb()) <= (unsigned)(5)) goto L_651FA;
-  if (g.verb() == 0xD) goto L_651E9;
-  goto L_65229;
-L_651D2:
-  if (g.verb() == 1) goto L_651FA;
-  goto L_65229;
+  switch (g.verb()) {
+  case 0x1: case 0x5: goto L_651FA;
+  case 0x3: goto L_651D8;
+  case 0xD: case 0x2A: goto L_651E9;
+  case 0x1F: case 0x21: case 0x25: case 0x39: goto L_6520B;
+  default: return 0;
+  }
 L_651D8:
   g.print(g.msg(14, 0x77));
   return 1;
@@ -14925,75 +15897,114 @@ L_651FA:
   g.print(g.msg(14, 0x79));
   return 1;
 L_6520B:
-  if (g.dobj() == 0x47) goto L_65229;
+  switch (g.dobj()) {
+  case 0x47: return 0;
+  default: break;
+  }
   g.print(g.msg(14, 0x7A));
   return 1;
-L_65229:
-  return 0;
 }
 
 int objh_516(Game &g, int mode) {
   std::string r1;
-  if (mode != 6) goto L_65589;
-  if (g.verb() != 3) goto L_6553C;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: goto L_6553C;
+  }
   g.print(g.msg(14, 0x7B));
   goto L_65582;
 L_6553C:
-  if (g.verb() != 0x3A) goto L_65548;
+  switch (g.verb()) {
+  case 0x3A: break;
+  default: goto L_65548;
+  }
   g.print(g.msg(14, 0x7C));
   goto L_65582;
 L_65548:
-  if (g.verb() != 8) goto L_65570;
+  switch (g.verb()) {
+  case 0x8: break;
+  default: goto L_65570;
+  }
   r1 = g.po(0x11, g.subject());
   g.print(g.msg(14, 0x7D), r1);
   goto L_65582;
 L_65570:
-  if (g.verb() != 0x1A) goto L_65589;
+  switch (g.verb()) {
+  case 0x1A: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0x7E));
 L_65582:
   return 1;
-L_65589:
-  return 0;
 }
 
 int objh_517(Game &g, int mode) {
   std::string r1, r2, r3;
-  if (mode != 6) goto L_65631;
-  if (g.verb() != 3) goto L_655AF;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: goto L_655AF;
+  }
   g.print(g.msg(14, 0x7F));
   goto L_6562A;
 L_655AF:
-  if (g.verb() != 0x3A) goto L_655C8;
+  switch (g.verb()) {
+  case 0x3A: break;
+  default: goto L_655C8;
+  }
   g.print(g.msg(14, 0x80));
   return 1;
 L_655C8:
-  if (g.verb() != 8) goto L_65618;
+  switch (g.verb()) {
+  case 0x8: break;
+  default: goto L_65618;
+  }
   r1 = g.po(4, g.subject());
   r2 = g.po(6, g.subject());
   r3 = g.po(1, g.subject());
   g.print(g.msg(14, 0x81), r3, r2, r1);
   goto L_6562A;
 L_65618:
-  if (g.verb() != 0x1A) goto L_65631;
+  switch (g.verb()) {
+  case 0x1A: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0x82));
 L_6562A:
   return 1;
-L_65631:
-  return 0;
 }
 
 int objh_518(Game &g, int mode) {
   std::string r1, r2, r4;
   int v3;
-  if (mode != 4) goto L_6571D;
+  switch (mode) {
+  case 0x4: break;
+  default: goto L_6571D;
+  }
   if (g.currentRoom() != 0x235) goto L_656D1;
-  if (g.dobj() != 0x43) goto L_6568C;
-  if (g.verb() != 0x1E) goto L_6568C;
+  switch (g.dobj()) {
+  case 0x43: break;
+  default: goto L_6568C;
+  }
+  switch (g.verb()) {
+  case 0x1E: break;
+  default: goto L_6568C;
+  }
   r1 = g.po(0x51, g.subject(), g.exe(Str::aToss_2).c_str());
   g.print(g.msg(14, 0x83), r1);
   goto L_656C9;
 L_6568C:
-  if (g.dobj() != 0x39) goto L_656A8;
+  switch (g.dobj()) {
+  case 0x39: break;
+  default: goto L_656A8;
+  }
   g.print(g.msg(14, 0x84));
   goto L_656C9;
 L_656A8:
@@ -15002,17 +16013,32 @@ L_656A8:
 L_656C9:
   return 1;
 L_656D1:
-  if (g.verb() != 0x31) goto L_657D5;
-  if (g.dobj() != 0x53) goto L_656FF;
+  switch (g.verb()) {
+  case 0x31: break;
+  default: return 0;
+  }
+  switch (g.dobj()) {
+  case 0x53: break;
+  default: goto L_656FF;
+  }
   v3 = g.command(0x33, 0x22D, 0);
   return v3;
 L_656FF:
-  if (g.dobj() != 0x3B) goto L_657D5;
+  switch (g.dobj()) {
+  case 0x3B: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0x86));
   return 1;
 L_6571D:
-  if (mode != 6) goto L_657D5;
-  if (g.verb() != 3) goto L_6573B;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: goto L_6573B;
+  }
   g.print(g.msg(14, 0x87));
   goto L_657CD;
 L_6573B:
@@ -15021,36 +16047,55 @@ L_6573B:
   g.print(g.msg(14, 0x85), r4);
   goto L_657CD;
 L_6576D:
-  if (g.verb() != 1) goto L_65787;
+  switch (g.verb()) {
+  case 0x1: break;
+  default: goto L_65787;
+  }
   g.print(g.msg(14, 0x88));
   return 1;
 L_65787:
-  if (g.verb() != 0x33) goto L_657A1;
+  switch (g.verb()) {
+  case 0x33: break;
+  default: goto L_657A1;
+  }
   g.print(g.msg(14, 0x89));
   return 1;
 L_657A1:
-  if (g.verb() != 0x3A) goto L_657BB;
+  switch (g.verb()) {
+  case 0x3A: break;
+  default: goto L_657BB;
+  }
   g.print(g.msg(14, 0x8A));
   return 1;
 L_657BB:
-  if (g.verb() != 0x1A) goto L_657D5;
+  switch (g.verb()) {
+  case 0x1A: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0x8B));
 L_657CD:
   return 1;
-L_657D5:
-  return 0;
 }
 
 int objh_519(Game &g, int mode) {
   std::string r2;
   int v1;
-  if (mode != 6) goto L_65852;
-  if (g.verb() != 3) goto L_65801;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: goto L_65801;
+  }
   g.print(g.msg(14, 0x8C));
   goto L_6584A;
 L_65801:
-  if (g.verb() == 0x2E) goto L_65824;
-  if (g.verb() != 4) goto L_65852;
+  switch (g.verb()) {
+  case 0x4: break;
+  case 0x2E: goto L_65824;
+  default: return 0;
+  }
   g.wr8(0xCD930, 7);
   v1 = g.command(0x10, 0, 0);
   return v1;
@@ -15059,39 +16104,53 @@ L_65824:
   g.print(g.msg(14, 0x8D), r2);
 L_6584A:
   return 1;
-L_65852:
-  return 0;
 }
 
 int objh_520(Game &g, int mode) {
   int ecx = 0;
   int v1, v2;
-  if (mode != 6) goto L_658AA;
-  if (g.verb() == 3) goto L_65895;
-  if (g.verb() != 0x2E) goto L_65877;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_65895;
+  case 0x2E: break;
+  default: goto L_65877;
+  }
   v1 = call_objh_519(g, mode, ecx);
   return v1;
 L_65877:
-  if (g.verb() != 4) goto L_658AA;
+  switch (g.verb()) {
+  case 0x4: break;
+  default: return 0;
+  }
   g.wr8(0xCD930, 3);
   v2 = g.command(0x10, 0, 0);
   return v2;
 L_65895:
   g.print(g.msg(14, 0x8F));
   return 1;
-L_658AA:
-  return 0;
 }
 
 int objh_510(Game &g, int mode) {
   std::string r1, r3;
   int v2;
-  if (mode != 4) goto L_65914;
-  if (g.dobj() != 0x53) goto L_658D3;
+  switch (mode) {
+  case 0x4: break;
+  default: goto L_65914;
+  }
+  switch (g.dobj()) {
+  case 0x53: break;
+  default: goto L_658D3;
+  }
   g.print(g.msg(14, 0x90));
   goto L_6590C;
 L_658D3:
-  if (g.verb() != 0x16) goto L_658EB;
+  switch (g.verb()) {
+  case 0x16: break;
+  default: goto L_658EB;
+  }
   g.print(g.msg(14, 0x91));
   goto L_6590C;
 L_658EB:
@@ -15100,13 +16159,22 @@ L_658EB:
 L_6590C:
   return 1;
 L_65914:
-  if (mode != 6) goto L_65984;
-  if (g.verb() != 3) goto L_65933;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: goto L_65933;
+  }
   g.print(g.msg(14, 0x93));
   goto L_6597C;
 L_65933:
-  if (g.verb() == 0x2E) goto L_65956;
-  if (g.verb() != 0xB) goto L_65984;
+  switch (g.verb()) {
+  case 0xB: break;
+  case 0x2E: goto L_65956;
+  default: return 0;
+  }
   g.wr8(0xCD930, 1);
   v2 = g.command(0x10, 0, 0);
   return v2;
@@ -15115,55 +16183,92 @@ L_65956:
   g.print(g.msg(14, 0x94), r3);
 L_6597C:
   return 1;
-L_65984:
-  return 0;
 }
 
 int objh_514(Game &g, int mode) {
   std::string r3, r4, r6, r7;
   int v1, v2, v5, v8, v9, v10, v11, v12;
-  if (mode != 4) goto L_65A20;
-  if (g.verb() != 0x16) goto L_659A9;
+  switch (mode) {
+  case 0x4: break;
+  default: goto L_65A20;
+  }
+  switch (g.verb()) {
+  case 0x16: break;
+  default: goto L_659A9;
+  }
   g.print(g.msg(14, 0x95));
   goto L_65A18;
 L_659A9:
-  if (g.verb() != 0x1E) goto L_659DC;
-  if (g.dobj() != 0x39) goto L_659DC;
+  switch (g.verb()) {
+  case 0x1E: break;
+  default: goto L_659DC;
+  }
+  switch (g.dobj()) {
+  case 0x39: break;
+  default: goto L_659DC;
+  }
   v1 = call_make_voice_(g, 0xDD3, 0);
   g.print(g.msg(14, 0x96));
   return 1;
 L_659DC:
-  if (g.verb() != 0x2A) goto L_65BE7;
-  if (g.dobj() != 0x4F) goto L_65BE7;
+  switch (g.verb()) {
+  case 0x2A: break;
+  default: return 0;
+  }
+  switch (g.dobj()) {
+  case 0x4F: break;
+  default: return 0;
+  }
   v2 = call_make_sound(g, 0xE27, 1, 0);
   g.print(g.msg(14, 0x97));
 L_65A18:
   return 1;
 L_65A20:
-  if (mode != 6) goto L_65BE7;
-  if (g.verb() != 3) goto L_65A46;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: goto L_65A46;
+  }
   g.print(g.msg(14, 0x98));
   goto L_65BDF;
 L_65A46:
-  if (g.verb() != 0x3A) goto L_65A60;
+  switch (g.verb()) {
+  case 0x3A: break;
+  default: goto L_65A60;
+  }
   g.print(g.msg(14, 0x99));
   return 1;
 L_65A60:
-  if (g.verb() != 0x20) goto L_65A8E;
+  switch (g.verb()) {
+  case 0x20: break;
+  default: goto L_65A8E;
+  }
   r3 = g.po(1, g.subject());
   g.print(g.msg(14, 0x9A), r3);
   return 1;
 L_65A8E:
-  if (g.verb() != 0x1F) goto L_65ABC;
+  switch (g.verb()) {
+  case 0x1F: break;
+  default: goto L_65ABC;
+  }
   r4 = g.po(0x12, g.iobj());
   g.print(g.msg(14, 0x9B), r4);
   return 1;
 L_65ABC:
-  if (g.verb() != 0x2E) goto L_65AD6;
+  switch (g.verb()) {
+  case 0x2E: break;
+  default: goto L_65AD6;
+  }
   g.print(g.msg(14, 0x9C));
   return 1;
 L_65AD6:
-  if (g.verb() != 8) goto L_65B4C;
+  switch (g.verb()) {
+  case 0x8: break;
+  default: goto L_65B4C;
+  }
   if (g.subject() != 5) goto L_65AFD;
   g.print(g.msg(14, 0x9D));
   return 1;
@@ -15178,7 +16283,10 @@ L_65B2B:
   g.print(g.msg(14, 0xA0), r6);
   return 1;
 L_65B4C:
-  if (g.verb() != 0x1A) goto L_65BE7;
+  switch (g.verb()) {
+  case 0x1A: break;
+  default: return 0;
+  }
   if (g.subject() == 8) goto L_65B83;
   r7 = g.po(1, g.subject());
   g.print(g.msg(14, 0xA1), r7);
@@ -15195,19 +16303,26 @@ L_65BAB:
   v12 = call_sub_19CB4(g, 1);
 L_65BDF:
   return 1;
-L_65BE7:
-  return 0;
 }
 
 int objh_515(Game &g, int mode) {
   std::string r1;
   int v2;
-  if (mode != 6) goto L_65C6B;
-  if (g.verb() != 3) goto L_65C15;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: goto L_65C15;
+  }
   g.print(g.msg(14, 0xA3));
   return 1;
 L_65C15:
-  if (g.verb() != 0x2E) goto L_65C6B;
+  switch (g.verb()) {
+  case 0x2E: break;
+  default: return 0;
+  }
   r1 = g.po(0x51, g.subject(), g.exe(Str::aHear_3).c_str());
   g.print(g.msg(14, 0xA4), r1);
   if (g.subject() != 3) goto L_65C5A;
@@ -15215,34 +16330,48 @@ L_65C15:
 L_65C5A:
   v2 = call_wputchar(g, 0x2E);
   return 1;
-L_65C6B:
-  return 0;
 }
 
 int objh_522(Game &g, int mode) {
-  if (mode != 6) goto L_65CAD;
-  if (g.verb() != 3) goto L_65C88;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: goto L_65C88;
+  }
   g.print(g.msg(14, 0xA6));
   goto L_65CA6;
 L_65C88:
-  if (g.verb() != 1) goto L_65C94;
+  switch (g.verb()) {
+  case 0x1: break;
+  default: goto L_65C94;
+  }
   g.print(g.msg(14, 0xA7));
   goto L_65CA6;
 L_65C94:
-  if (g.verb() != 0x1B) goto L_65CAD;
+  switch (g.verb()) {
+  case 0x1B: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0xA8));
 L_65CA6:
   return 1;
-L_65CAD:
-  return 0;
 }
 
 int objh_523(Game &g, int mode) {
   std::string r2;
   int v1;
-  if (mode != 6) goto L_65D12;
-  if (g.verb() == 3) goto L_65CE4;
-  if (g.verb() != 9) goto L_65D12;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_65CE4;
+  case 0x9: break;
+  default: return 0;
+  }
   g.wr8(0xCD930, 1);
   v1 = g.command(0x10, 0, 0);
   return v1;
@@ -15250,30 +16379,40 @@ L_65CE4:
   r2 = g.po(0x41, g.subject(), g.exe(Str::aSee_3).c_str());
   g.print(g.msg(14, 0xA9), r2);
   return 1;
-L_65D12:
-  return 0;
 }
 
 int objh_527(Game &g, int mode) {
   std::string r1, r2, r3, r4, r7;
   int v5, v6;
-  if (mode != 4) goto L_65D61;
+  switch (mode) {
+  case 0x4: break;
+  default: goto L_65D61;
+  }
   r1 = g.po(2, g.dobj());
   r2 = g.po(0x41, g.subject(), g.exe(Str::aWouldSee).c_str());
   g.print(g.msg(14, 0xAA), r2, r1);
   return 1;
 L_65D61:
-  if (mode != 6) goto L_65E2C;
-  if (g.verb() == 3) goto L_65D7A;
-  if (g.verb() != 8) goto L_65DB4;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_65D7A;
+  case 0x8: break;
+  default: goto L_65DB4;
+  }
 L_65D7A:
   r3 = g.po(6, g.subject());
   r4 = g.po(0x11, g.subject());
   g.print(g.msg(14, 0xAB), r4, r3);
   goto L_65E24;
 L_65DB4:
-  if (g.verb() == 0x24) goto L_65DBE;
-  if (g.verb() != 0x2B) goto L_65E2C;
+  switch (g.verb()) {
+  case 0x24: goto L_65DBE;
+  case 0x2B: break;
+  default: return 0;
+  }
 L_65DBE:
   v5 = call_object_parent_is(g, 0x233, g.currentRoom());
   if (v5 == 0) goto L_65DE9;
@@ -15288,16 +16427,23 @@ L_65E0B:
   g.print(g.msg(14, 0xAD), r7);
 L_65E24:
   return 1;
-L_65E2C:
-  return 0;
 }
 
 int objh_528(Game &g, int mode) {
   std::string r2, r3, r4, r5, r6;
   int v1, v7;
-  if (mode != 4) goto L_65EEE;
-  if (g.verb() != 0x1E) goto L_65EA1;
-  if (g.dobj() != 0x39) goto L_65E72;
+  switch (mode) {
+  case 0x4: break;
+  default: goto L_65EEE;
+  }
+  switch (g.verb()) {
+  case 0x1E: break;
+  default: goto L_65EA1;
+  }
+  switch (g.dobj()) {
+  case 0x39: break;
+  default: goto L_65E72;
+  }
   v1 = call_make_voice_(g, 0xE38, 0);
   g.print(g.msg(14, 0xAE));
   goto L_65EE7;
@@ -15307,7 +16453,10 @@ L_65E72:
   g.print(g.msg(14, 0xAF), r3, r2);
   goto L_65EE7;
 L_65EA1:
-  if (g.dobj() != 0x43) goto L_65ECE;
+  switch (g.dobj()) {
+  case 0x43: break;
+  default: goto L_65ECE;
+  }
   r4 = g.po(0x51, g.subject(), g.exe(0xA54BC).c_str());
   g.print(g.msg(14, 0xB0), r4);
   goto L_65EE7;
@@ -15317,12 +16466,21 @@ L_65ECE:
 L_65EE7:
   return 1;
 L_65EEE:
-  if (mode != 6) goto L_65F60;
-  if (g.verb() != 3) goto L_65F09;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: goto L_65F09;
+  }
   g.print(g.msg(14, 0xB2));
   goto L_65F59;
 L_65F09:
-  if (g.verb() != 4) goto L_65F4C;
+  switch (g.verb()) {
+  case 0x4: break;
+  default: goto L_65F4C;
+  }
   if (g.currentRoom() != 0x235) goto L_65F40;
   r6 = g.po(1, g.subject());
   g.print(g.msg(14, 0xB3), r6);
@@ -15334,32 +16492,44 @@ L_65F4C:
   g.print(g.msg(14, 0xB4));
 L_65F59:
   return 1;
-L_65F60:
-  return 0;
 }
 
 int objh_529(Game &g, int mode) {
-  if (mode != 6) goto L_65F85;
-  if (g.verb() != 3) goto L_65F85;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0xB5));
   return 1;
-L_65F85:
-  return 0;
 }
 
 int objh_530(Game &g, int mode) {
-  if (mode != 6) goto L_65FA9;
-  if (g.verb() != 3) goto L_65FA9;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0xB6));
   return 1;
-L_65FA9:
-  return 0;
 }
 
 int objh_534(Game &g, int mode) {
   int v1;
-  if (mode != 6) goto L_66004;
-  if (g.verb() != 3) goto L_66004;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   if (g.subject() != g.verb()) goto L_65FE4;
   g.print(g.msg(14, 0xB7));
   v1 = call_delay_(g, 0);
@@ -15373,339 +16543,488 @@ L_65FF0:
   g.print(g.msg(14, 0xBA));
 L_65FFD:
   return 1;
-L_66004:
-  return 0;
 }
 
 int objh_535(Game &g, int mode) {
-  if (mode != 4) goto L_66039;
-  if (g.verb() != 0x14) goto L_66039;
-  if (g.dobj() != 0x4F) goto L_66039;
+  switch (mode) {
+  case 0x4: break;
+  default: goto L_66039;
+  }
+  switch (g.verb()) {
+  case 0x14: break;
+  default: goto L_66039;
+  }
+  switch (g.dobj()) {
+  case 0x4F: break;
+  default: goto L_66039;
+  }
   g.print(g.msg(14, 0xBB));
   return 1;
 L_66039:
-  if (mode != 6) goto L_6605B;
-  if (g.verb() != 3) goto L_6605B;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0xBC));
   return 1;
-L_6605B:
-  return 0;
 }
 
 int objh_536(Game &g, int mode) {
   std::string r1;
-  if (mode != 6) goto L_6609A;
-  if (g.verb() != 3) goto L_6609A;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   r1 = g.po(0x51, g.subject(), g.exe(Str::aWonder_0).c_str());
   g.print(g.msg(14, 0xBD), r1);
   return 1;
-L_6609A:
-  return 0;
 }
 
 int objh_537(Game &g, int mode) {
-  if (mode != 6) goto L_660C1;
-  if (g.verb() != 3) goto L_660C1;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0xBE));
   return 1;
-L_660C1:
-  return 0;
 }
 
 int objh_538(Game &g, int mode) {
-  if (mode != 6) goto L_660E5;
-  if (g.verb() != 3) goto L_660E5;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0xBF));
   return 1;
-L_660E5:
-  return 0;
 }
 
 int objh_539(Game &g, int mode) {
-  if (mode != 6) goto L_66109;
-  if (g.verb() != 3) goto L_66109;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0xC0));
   return 1;
-L_66109:
-  return 0;
 }
 
 int objh_540(Game &g, int mode) {
   std::string r1;
-  if (mode != 6) goto L_66146;
-  if (g.verb() != 3) goto L_66146;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   r1 = g.po(0x51, g.subject(), g.exe(0xA541C).c_str());
   g.print(g.msg(14, 0xC1), r1);
   return 1;
-L_66146:
-  return 0;
 }
 
 int objh_541(Game &g, int mode) {
-  if (mode != 6) goto L_6616D;
-  if (g.verb() != 3) goto L_6616D;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0xC2));
   return 1;
-L_6616D:
-  return 0;
 }
 
 int objh_542(Game &g, int mode) {
-  if (mode != 6) goto L_66191;
-  if (g.verb() != 3) goto L_66191;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0xC3));
   return 1;
-L_66191:
-  return 0;
 }
 
 int objh_543(Game &g, int mode) {
-  if (mode != 6) goto L_661B5;
-  if (g.verb() != 3) goto L_661B5;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0xC4));
   return 1;
-L_661B5:
-  return 0;
 }
 
 int objh_544(Game &g, int mode) {
-  if (mode != 6) goto L_661D9;
-  if (g.verb() != 3) goto L_661D9;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0xC5));
   return 1;
-L_661D9:
-  return 0;
 }
 
 int objh_545(Game &g, int mode) {
-  if (mode != 6) goto L_661FD;
-  if (g.verb() != 3) goto L_661FD;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0xC6));
   return 1;
-L_661FD:
-  return 0;
 }
 
 int objh_546(Game &g, int mode) {
   std::string r1;
-  if (mode != 6) goto L_6623A;
-  if (g.verb() != 3) goto L_6623A;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   r1 = g.po(0x51, g.subject(), g.exe(Str::aHave_10).c_str());
   g.print(g.msg(14, 0xC7), r1);
   return 1;
-L_6623A:
-  return 0;
 }
 
 int objh_547(Game &g, int mode) {
-  if (mode != 6) goto L_66261;
-  if (g.verb() != 3) goto L_66261;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0xC8));
   return 1;
-L_66261:
-  return 0;
 }
 
 int objh_548(Game &g, int mode) {
   std::string r1;
-  if (mode != 6) goto L_6629E;
-  if (g.verb() != 3) goto L_6629E;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   r1 = g.po(0x51, g.subject(), g.exe(Str::aWonder_0).c_str());
   g.print(g.msg(14, 0xC9), r1);
   return 1;
-L_6629E:
-  return 0;
 }
 
 int objh_549(Game &g, int mode) {
-  if (mode != 6) goto L_662C5;
-  if (g.verb() != 3) goto L_662C5;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0xCA));
   return 1;
-L_662C5:
-  return 0;
 }
 
 int objh_550(Game &g, int mode) {
-  if (mode != 6) goto L_662E9;
-  if (g.verb() != 3) goto L_662E9;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0xCB));
   return 1;
-L_662E9:
-  return 0;
 }
 
 int objh_551(Game &g, int mode) {
-  if (mode != 6) goto L_6630D;
-  if (g.verb() != 3) goto L_6630D;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0xCC));
   return 1;
-L_6630D:
-  return 0;
 }
 
 int objh_552(Game &g, int mode) {
-  if (mode != 6) goto L_66331;
-  if (g.verb() != 3) goto L_66331;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0xCD));
   return 1;
-L_66331:
-  return 0;
 }
 
 int objh_553(Game &g, int mode) {
-  if (mode != 6) goto L_66355;
-  if (g.verb() != 3) goto L_66355;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0xCE));
   return 1;
-L_66355:
-  return 0;
 }
 
 int objh_554(Game &g, int mode) {
-  if (mode != 6) goto L_66379;
-  if (g.verb() != 3) goto L_66379;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0xCF));
   return 1;
-L_66379:
-  return 0;
 }
 
 int objh_555(Game &g, int mode) {
-  if (mode != 6) goto L_6639D;
-  if (g.verb() != 3) goto L_6639D;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0xD0));
   return 1;
-L_6639D:
-  return 0;
 }
 
 int objh_556(Game &g, int mode) {
   std::string r1;
-  if (mode != 6) goto L_663DA;
-  if (g.verb() != 3) goto L_663DA;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   r1 = g.po(0x41, g.subject(), g.exe(Str::aGuess_0).c_str());
   g.print(g.msg(14, 0xD1), r1);
   return 1;
-L_663DA:
-  return 0;
 }
 
 int objh_557(Game &g, int mode) {
-  if (mode != 6) goto L_66401;
-  if (g.verb() != 3) goto L_66401;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0xD2));
   return 1;
-L_66401:
-  return 0;
 }
 
 int objh_558(Game &g, int mode) {
-  if (mode != 6) goto L_66425;
-  if (g.verb() != 3) goto L_66425;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0xD3));
   return 1;
-L_66425:
-  return 0;
 }
 
 int objh_559(Game &g, int mode) {
-  if (mode != 6) goto L_66449;
-  if (g.verb() != 3) goto L_66449;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0xD4));
   return 1;
-L_66449:
-  return 0;
 }
 
 int objh_560(Game &g, int mode) {
-  if (mode != 6) goto L_6646D;
-  if (g.verb() != 3) goto L_6646D;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0xD5));
   return 1;
-L_6646D:
-  return 0;
 }
 
 int objh_561(Game &g, int mode) {
-  if (mode != 6) goto L_66491;
-  if (g.verb() != 3) goto L_66491;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0xD6));
   return 1;
-L_66491:
-  return 0;
 }
 
 int objh_562(Game &g, int mode) {
-  if (mode != 6) goto L_664B5;
-  if (g.verb() != 3) goto L_664B5;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0xD7));
   return 1;
-L_664B5:
-  return 0;
 }
 
 int objh_563(Game &g, int mode) {
   std::string r1;
-  if (mode != 6) goto L_664ED;
-  if (g.verb() != 3) goto L_664ED;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   r1 = g.po(1, g.subject());
   g.print(g.msg(14, 0xD8), r1);
   return 1;
-L_664ED:
-  return 0;
 }
 
 int objh_564(Game &g, int mode) {
-  if (mode != 6) goto L_66511;
-  if (g.verb() != 3) goto L_66511;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0xD9));
   return 1;
-L_66511:
-  return 0;
 }
 
 int objh_565(Game &g, int mode) {
-  if (mode != 6) goto L_66535;
-  if (g.verb() != 3) goto L_66535;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0xDA));
   return 1;
-L_66535:
-  return 0;
 }
 
 int objh_566(Game &g, int mode) {
-  if (mode != 6) goto L_66559;
-  if (g.verb() != 3) goto L_66559;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0xDB));
   return 1;
-L_66559:
-  return 0;
 }
 
 int objh_567(Game &g, int mode) {
-  if (mode != 6) goto L_6657D;
-  if (g.verb() != 3) goto L_6657D;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0xDC));
   return 1;
-L_6657D:
-  return 0;
 }
 
 int objh_568(Game &g, int mode) {
-  if (mode != 6) goto L_665A1;
-  if (g.verb() != 3) goto L_665A1;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0xDD));
   return 1;
-L_665A1:
-  return 0;
 }
 
 int objh_569(Game &g, int mode) {
   std::string r3;
   int v1, v2, v4, v5, v6;
-  if (mode != 6) goto L_66678;
-  if (g.verb() != 3) goto L_665F1;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: goto L_665F1;
+  }
   v1 = g.flag(0x8D);
   if (v1 == 0) goto L_665DF;
   g.print(g.msg(14, 0xDE));
@@ -15714,7 +17033,10 @@ L_665DF:
   g.print(g.msg(14, 0xDF));
   goto L_66670;
 L_665F1:
-  if (g.verb() != 9) goto L_66678;
+  switch (g.verb()) {
+  case 0x9: break;
+  default: return 0;
+  }
   v2 = g.flag(0x8D);
   if (v2 != 0) goto L_66636;
   r3 = g.po(0x11, g.subject());
@@ -15729,67 +17051,92 @@ L_66661:
   v6 = call_show_dialog_(g, 0xA7E, 0x500);
 L_66670:
   return 1;
-L_66678:
-  return 0;
 }
 
 int objh_574(Game &g, int mode) {
-  if (mode != 6) goto L_666A1;
-  if (g.verb() != 3) goto L_666A1;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0xE1));
   return 1;
-L_666A1:
-  return 0;
 }
 
 int objh_578(Game &g, int mode) {
-  if (mode != 6) goto L_666C5;
-  if (g.verb() != 3) goto L_666C5;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0xE2));
   return 1;
-L_666C5:
-  return 0;
 }
 
 int objh_579(Game &g, int mode) {
-  if (mode != 6) goto L_666E9;
-  if (g.verb() != 3) goto L_666E9;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0xE3));
   return 1;
-L_666E9:
-  return 0;
 }
 
 int objh_580(Game &g, int mode) {
-  if (mode != 6) goto L_6670D;
-  if (g.verb() != 3) goto L_6670D;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0xE4));
   return 1;
-L_6670D:
-  return 0;
 }
 
 int objh_581(Game &g, int mode) {
-  if (mode != 6) goto L_66769;
-  if (g.verb() != 3) goto L_66769;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0xE6));
   return 1;
-L_66769:
-  return 0;
 }
 
 int objh_582(Game &g, int mode) {
-  if (mode != 6) goto L_6678D;
-  if (g.verb() != 3) goto L_6678D;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(14, 0xE7));
   return 1;
-L_6678D:
-  return 0;
 }
 
 int objh_602(Game &g, int mode) {
   int v1, v2;
-  if (mode != 0xD) goto L_67706;
+  switch (mode) {
+  case 0xD: break;
+  default: return 0;
+  }
   v1 = g.world().hasAttr(0x69, 5);
   if (v1 != 0) goto L_67706;
   v2 = call_go_to_room_(g, 0x69);
@@ -15875,7 +17222,10 @@ L_6823B:
 
 int objh_589(Game &g, int mode) {
   int v1, v2;
-  if (mode != 0xD) goto L_68342;
+  switch (mode) {
+  case 0xD: break;
+  default: return 0;
+  }
   v1 = g.world().hasAttr(0x141, 5);
   if (v1 != 0) goto L_68342;
   v2 = call_go_to_room_(g, 0x141);
@@ -15886,7 +17236,10 @@ L_68342:
 
 int objh_593(Game &g, int mode) {
   int v1, v2, v3;
-  if (mode != 0xD) goto L_68385;
+  switch (mode) {
+  case 0xD: break;
+  default: return 0;
+  }
   v1 = g.world().hasAttr(0x1EA, 5);
   if (v1 != 0) goto L_68385;
   v2 = call_speak_(g, 0xC14, 0x400, 0);
@@ -15898,7 +17251,10 @@ L_68385:
 
 int objh_624(Game &g, int mode) {
   int v1, v2;
-  if (mode != 0xD) goto L_683B6;
+  switch (mode) {
+  case 0xD: break;
+  default: return 0;
+  }
   v1 = g.world().hasAttr(0x1B4, 5);
   if (v1 != 0) goto L_683B6;
   v2 = call_go_to_room_(g, 0x1B4);
@@ -16158,14 +17514,16 @@ int objh_011(Game &g, int mode) {
   int ecx = 0;
   std::string r5, r13;
   int v1, v2, v3, v4, v6, v7, v8, v9, v10, v11, v12, v14;
-  if (mode != 6) goto L_6B317;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_6B1E3;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_6B1EC;
-  if (g.verb() == 0xD) goto L_6B2BB;
-  return 0;
-L_6B1E3:
-  if (g.verb() == 1) goto L_6B21A;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_6B21A;
+  case 0x3: goto L_6B1EC;
+  case 0xD: goto L_6B2BB;
+  default: return 0;
+  }
 L_6B1EC:
   v1 = (g.world().location(0xD) == (0x76));
   if (v1 == 0) goto L_6B206;
@@ -16201,31 +17559,38 @@ L_6B2EF:
   g.print(g.msg(16, 0x6));
 L_6B310:
   return 1;
-L_6B317:
-  return 0;
 }
 
 int objh_012(Game &g, int mode) {
   int ecx = 0;
   std::string r4, r8, r9, r10, r20, r22;
   int v1, v2, v3, v5, v6, v7, v11, v12, v13, v14, v15, v16, v17, v18, v19, v21, v23, v24, v25;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_6B71D;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_6B337;
-  if (mode == 6) goto L_6B5B6;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_6B337;
+  case 0x6: goto L_6B5B6;
+  default: return 0;
+  }
 L_6B337:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_6B351;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_6B4E8;
-  if (g.verb() == 0x31) goto L_6B3AF;
-  goto L_6B59B;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_6B351;
+  case 0x15: goto L_6B4E8;
+  case 0x31: goto L_6B3AF;
+  default: goto L_6B59B;
+  }
 L_6B351:
-  if (g.verb() != 2) goto L_6B59B;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: goto L_6B59B;
+  }
   if ((unsigned)(g.dobj()) < (unsigned)(0x46)) goto L_6B373;
   if ((unsigned)(g.dobj()) <= (unsigned)(0x46)) goto L_6B398;
   if (g.dobj() == 0x53) goto L_6B37D;
   return 0;
 L_6B373:
-  if (g.dobj() != 0x3B) goto L_6B71D;
+  switch (g.dobj()) {
+  case 0x3B: break;
+  default: return 0;
+  }
 L_6B37D:
   v1 = g.command(0x31, g.dobj(), 0xE);
   return v1;
@@ -16233,10 +17598,11 @@ L_6B398:
   v2 = g.command(0x15, 0x46, 0xE);
   return v2;
 L_6B3AF:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x3B)) goto L_6B71D;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x3B)) goto L_6B3D0;
-  if (g.dobj() == 0x53) goto L_6B4D3;
-  return 0;
+  switch (g.dobj()) {
+  case 0x3B: goto L_6B3D0;
+  case 0x53: goto L_6B4D3;
+  default: return 0;
+  }
 L_6B3D0:
   v3 = call_object_get_prop_a_(g, 0xE);
   if (v3 != 0x110) goto L_6B42E;
@@ -16264,7 +17630,10 @@ L_6B4D3:
   g.print(g.msg(16, 0xB));
   return 1;
 L_6B4E8:
-  if (g.dobj() != 0x46) goto L_6B71D;
+  switch (g.dobj()) {
+  case 0x46: break;
+  default: return 0;
+  }
   if (g.currentRoom() == 0x1B9) goto L_6B51C;
   g.print(g.msg(16, 0xC));
   return 1;
@@ -16286,14 +17655,17 @@ L_6B59B:
   v17 = g.command(g.verb(), g.dobj(), 0xF);
   return v17;
 L_6B5B6:
-  if ((unsigned)(g.verb()) < (unsigned)(0xA)) goto L_6B5E3;
-  if ((unsigned)(g.verb()) <= (unsigned)(0xA)) goto L_6B670;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1B)) goto L_6B702;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1B)) goto L_6B6B0;
-  if (g.verb() == 0x2D) goto L_6B6B0;
-  goto L_6B702;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: goto L_6B5E3;
+  case 0xA: goto L_6B670;
+  case 0x1B: case 0x2D: goto L_6B6B0;
+  default: goto L_6B702;
+  }
 L_6B5E3:
-  if (g.verb() != 3) goto L_6B702;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: goto L_6B702;
+  }
   v18 = call_object_get_prop_a_(g, g.dobj());
   if ((unsigned)(v18) < (unsigned)(0x111)) goto L_6B60B;
   if ((unsigned)(v18) <= (unsigned)(0x111)) goto L_6B621;
@@ -16341,33 +17713,43 @@ L_6B71D:
 }
 
 int objh_014(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_6BBE5;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_6BBE5;
-  if (mode != 6) goto L_6BBE5;
-  if (g.verb() != 3) goto L_6BBE5;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(16, 0x25));
   return 1;
-L_6BBE5:
-  return 0;
 }
 
 int objh_015(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_6BC11;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_6BC11;
-  if (mode != 6) goto L_6BC11;
-  if (g.verb() != 3) goto L_6BC11;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(16, 0x26));
   return 1;
-L_6BC11:
-  return 0;
 }
 
 int objh_016(Game &g, int mode) {
   int ecx = 0;
   std::string r2, r3, r5, r6;
   int v1, v4, v7;
-  if (mode != 6) goto L_6BD19;
-  if (g.verb() != 3) goto L_6BC52;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: goto L_6BC52;
+  }
   v1 = g.carrier(0x12);
   if (v1 == 0) goto L_6BC3E;
   g.print(g.msg(16, 0x27));
@@ -16377,25 +17759,32 @@ L_6BC3E:
 L_6BC4B:
   return 1;
 L_6BC52:
-  if (g.verb() != 0x38) goto L_6BC6B;
+  switch (g.verb()) {
+  case 0x38: break;
+  default: goto L_6BC6B;
+  }
   g.print(g.msg(16, 0x29));
   return 1;
 L_6BC6B:
-  if (g.verb() != 0x39) goto L_6BCB1;
+  switch (g.verb()) {
+  case 0x39: break;
+  default: goto L_6BCB1;
+  }
   r2 = g.po(5, g.subject());
   r3 = g.po(0x51, g.subject(), g.exe(Str::aTear_0).c_str());
   g.print(g.msg(16, 0x2A), r3, r2);
   return 1;
 L_6BCB1:
-  if (g.verb() != 1) goto L_6BD19;
+  switch (g.verb()) {
+  case 0x1: break;
+  default: return 0;
+  }
   v4 = call_journal_add_entry_(g, 0x20, ecx);
   r5 = g.po(0x40, g.subject(), g.exe(0xA55D0).c_str());
   r6 = g.po(0x51, g.subject(), g.exe(Str::aGather).c_str());
   g.print(g.msg(16, 0x2B), r6, r5);
   v7 = call_move_to_current_room_as_(g, 0x12, g.subject());
   return 1;
-L_6BD19:
-  return 0;
 }
 
 int objh_017(Game &g, int mode) {
@@ -16403,13 +17792,22 @@ int objh_017(Game &g, int mode) {
   std::string r2, r3;
   int v1, v4, v5;
   ecx = 0;
-  if (mode != 6) goto L_6BDFB;
+  switch (mode) {
+  case 0x6: break;
+  default: goto L_6BDFB;
+  }
   ecx = 1;
-  if (g.verb() != 3) goto L_6BD50;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: goto L_6BD50;
+  }
   g.print(g.msg(16, 0x2C));
   goto L_6BDFB;
 L_6BD50:
-  if (g.verb() != 1) goto L_6BDF9;
+  switch (g.verb()) {
+  case 0x1: break;
+  default: goto L_6BDF9;
+  }
   v1 = g.flag(0x6D);
   if (v1 == 0) goto L_6BD7E;
   g.print(g.msg(16, 0x2D));
@@ -16437,19 +17835,22 @@ L_6BDFB:
 int objh_019(Game &g, int mode) {
   int ecx = 0;
   int v1, v2, v3, v4;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_6C04D;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_6C04D;
-  if (mode != 6) goto L_6C04D;
-  if ((unsigned)(g.verb()) < (unsigned)(0xA)) goto L_6BF85;
-  if ((unsigned)(g.verb()) <= (unsigned)(0xA)) goto L_6C023;
-  if ((unsigned)(g.verb()) < (unsigned)(0x18)) goto L_6C04D;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x18)) goto L_6C023;
-  if (g.verb() == 0x21) goto L_6BFCA;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: goto L_6BF85;
+  case 0xA: case 0x18: goto L_6C023;
+  case 0x21: goto L_6BFCA;
+  default: return 0;
+  }
 L_6BF85:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_6C04D;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_6BFDE;
-  if (g.verb() != 3) goto L_6C04D;
+  switch (g.verb()) {
+  case 0x1: goto L_6BFDE;
+  case 0x3: break;
+  default: return 0;
+  }
   v1 = call_object_parent_is(g, g.dobj(), 0xB4);
   if (v1 == 0) goto L_6BFB6;
   g.print(g.msg(16, 0x34));
@@ -16472,45 +17873,48 @@ L_6C009:
   v3 = call_move_to_current_room_as_(g, 0x15, g.subject());
   return 1;
 L_6C023:
-  if ((unsigned)(g.iobj()) < (unsigned)(4)) goto L_6C04D;
-  if ((unsigned)(g.iobj()) <= (unsigned)(4)) goto L_6C037;
-  if (g.iobj() != 0x76) goto L_6C04D;
+  switch (g.iobj()) {
+  case 0x4: goto L_6C037;
+  case 0x76: break;
+  default: return 0;
+  }
 L_6C037:
   v4 = call_show_dialog_(g, 0x171, 0x400);
   return 1;
-L_6C04D:
-  return 0;
 }
 
 int objh_020(Game &g, int mode) {
   std::string r1;
-  if (mode != 6) goto L_6C08E;
-  if (g.verb() != 3) goto L_6C08E;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   r1 = g.po(0x41, g.subject(), g.exe(Str::aDo_6).c_str());
   g.print(g.msg(16, 0x39), r1);
   return 1;
-L_6C08E:
-  return 0;
 }
 
 int objh_022(Game &g, int mode) {
   int ecx = 0;
   std::string r7, r8, r9, r10, r11, r12, r13, r14;
   int v1, v2, v3, v4, v5, v6;
-  if (mode != 6) goto L_6C8F6;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_6C73F;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_6C74F;
-  if ((unsigned)(g.verb()) < (unsigned)(0x38)) goto L_6C732;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x38)) goto L_6C7CC;
-  if (g.verb() == 0x46) goto L_6C7E0;
-  return 0;
-L_6C732:
-  if (g.verb() == 0x20) goto L_6C8AD;
-  return 0;
-L_6C73F:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_6C8F6;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_6C763;
-  goto L_6C83A;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_6C763;
+  case 0x2: goto L_6C83A;
+  case 0x3: goto L_6C74F;
+  case 0x20: goto L_6C8AD;
+  case 0x38: goto L_6C7CC;
+  case 0x46: goto L_6C7E0;
+  default: return 0;
+  }
 L_6C74F:
   g.print(g.msg(16, 0x4E));
   return 1;
@@ -16554,20 +17958,20 @@ L_6C8C9:
 L_6C8E2:
   g.print(g.msg(16, 0x55));
   return 1;
-L_6C8F6:
-  return 0;
 }
 
 int objh_023(Game &g, int mode) {
   std::string r2, r3, r4, r8;
   int v1, v5, v6, v7;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_6CAD8;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_6CAD8;
-  if (mode != 6) goto L_6CAD8;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_6CAD8;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_6C92E;
-  if (g.verb() == 0x1E) goto L_6C942;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_6C92E;
+  case 0x1E: goto L_6C942;
+  default: return 0;
+  }
 L_6C92E:
   g.print(g.msg(16, 0x56));
   return 1;
@@ -16582,8 +17986,11 @@ L_6C963:
   v1 = call_make_voice_(g, 0xDCF, 0);
   r2 = g.po(2, g.iobj());
   g.print(g.msg(16, 0x57), r2);
-  if (g.iobj() == 0x5E) goto L_6C9B6;
-  if (g.iobj() != 0x5B) goto L_6C9C3;
+  switch (g.iobj()) {
+  case 0x5B: break;
+  case 0x5E: goto L_6C9B6;
+  default: goto L_6C9C3;
+  }
 L_6C9B6:
   g.print(g.msg(16, 0x58));
 L_6C9C3:
@@ -16598,8 +18005,11 @@ L_6C9FF:
   return 1;
 L_6CA13:
   if (g.currentRoom() != 0x58) goto L_6CA5F;
-  if (g.iobj() == 0x60) goto L_6CA32;
-  if (g.iobj() != 0x67) goto L_6CA5F;
+  switch (g.iobj()) {
+  case 0x60: goto L_6CA32;
+  case 0x67: break;
+  default: goto L_6CA5F;
+  }
 L_6CA32:
   r4 = g.po(0x52, g.iobj(), g.exe(0xA5644).c_str());
   g.print(g.msg(16, 0x5C), r4);
@@ -16618,37 +18028,43 @@ L_6CAC4:
   g.print(g.msg(16, 0x5E));
 L_6CAD1:
   return 1;
-L_6CAD8:
-  return 0;
 }
 
 int objh_024(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_6CB05;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_6CB05;
-  if (mode != 6) goto L_6CB05;
-  if (g.verb() != 3) goto L_6CB05;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(16, 0x5F));
   return 1;
-L_6CB05:
-  return 0;
 }
 
 int objh_025(Game &g, int mode) {
   int edx = 0;
   std::string r2, r3, r4, r5, r6, r7, r9, r10, r11;
   int v1, v8, v12, v13, v14, v15, v16, v17, v18;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_6CE36;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_6CB23;
-  if (mode == 6) goto L_6CC56;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_6CB23;
+  case 0x6: goto L_6CC56;
+  default: return 0;
+  }
 L_6CB23:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_6CB4A;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_6CC41;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_6CC26;
-  if (g.verb() == 0x31) goto L_6CBFD;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_6CB4A;
+  case 0x15: goto L_6CC41;
+  case 0x16: goto L_6CC26;
+  case 0x31: goto L_6CBFD;
+  default: return 0;
+  }
 L_6CB4A:
-  if (g.verb() != 2) goto L_6CE36;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   edx = 0x179;
   v1 = (g.world().location(0x1D) == (0x179));
   if (v1 == 0) goto L_6CBA2;
@@ -16675,16 +18091,19 @@ L_6CC41:
   g.print(g.msg(16, 0x63));
   return 1;
 L_6CC56:
-  if ((unsigned)(g.verb()) < (unsigned)(0xA)) goto L_6CC7B;
-  if ((unsigned)(g.verb()) <= (unsigned)(0xA)) goto L_6CD45;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_6CE36;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_6CCD5;
-  if (g.verb() == 0x25) goto L_6CCEA;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: goto L_6CC7B;
+  case 0xA: goto L_6CD45;
+  case 0x1F: goto L_6CCD5;
+  case 0x25: goto L_6CCEA;
+  default: return 0;
+  }
 L_6CC7B:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_6CE36;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_6CD56;
-  if (g.verb() != 3) goto L_6CE36;
+  switch (g.verb()) {
+  case 0x1: goto L_6CD56;
+  case 0x3: break;
+  default: return 0;
+  }
   if (g.subject() != 3) goto L_6CCAF;
   g.print(g.msg(16, 0x64));
   goto L_6CCCD;
@@ -16707,7 +18126,10 @@ L_6CD06:
 L_6CD3D:
   return 1;
 L_6CD45:
-  if (g.iobj() != 3) goto L_6CE36;
+  switch (g.iobj()) {
+  case 0x3: break;
+  default: return 0;
+  }
 L_6CD56:
   edx = 7;
   v12 = call_object_is_within(g, g.dobj(), 7);
@@ -16743,33 +18165,39 @@ L_6CE17:
   v18 = call_move_to_current_room_(g, 0x1D);
 L_6CE2E:
   return 1;
-L_6CE36:
-  return 0;
 }
 
 int objh_027(Game &g, int mode) {
   std::string r1, r3, r5, r6, r8, r9, r10;
   int v2, v4, v7;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_6D6D8;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_6D4D9;
-  if (mode == 6) goto L_6D580;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_6D4D9;
+  case 0x6: goto L_6D580;
+  default: return 0;
+  }
 L_6D4D9:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_6D4F7;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_6D500;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_6D56C;
-  if (g.verb() == 0x31) goto L_6D528;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_6D4F7;
+  case 0x15: goto L_6D500;
+  case 0x16: goto L_6D56C;
+  case 0x31: goto L_6D528;
+  default: return 0;
+  }
 L_6D4F7:
-  if (g.verb() != 2) goto L_6D6D8;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
 L_6D500:
   r1 = g.po(0x12, g.dobj());
   g.print(g.msg(16, 0x80), r1);
   return 1;
 L_6D528:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x3B)) goto L_6D6D8;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x3B)) goto L_6D558;
-  if (g.dobj() != 0x53) goto L_6D6D8;
+  switch (g.dobj()) {
+  case 0x3B: goto L_6D558;
+  case 0x53: break;
+  default: return 0;
+  }
   g.print(g.msg(16, 0x81));
   return 1;
 L_6D558:
@@ -16779,15 +18207,12 @@ L_6D56C:
   g.print(g.msg(16, 0x83));
   return 1;
 L_6D580:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_6D5A8;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_6D5B1;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_6D6D8;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_6D683;
-  if (g.verb() == 0x25) goto L_6D683;
-  return 0;
-L_6D5A8:
-  if (g.verb() == 1) goto L_6D5FB;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_6D5FB;
+  case 0x3: goto L_6D5B1;
+  case 0x1F: case 0x25: goto L_6D683;
+  default: return 0;
+  }
 L_6D5B1:
   v2 = (g.world().location(0x1F) == (0x184));
   if (v2 == 0) goto L_6D5E7;
@@ -16819,27 +18244,31 @@ L_6D683:
   r10 = g.po(0x51, g.subject(), g.exe(0xA5644).c_str());
   g.print(g.msg(16, 0x88), r10, r9, r8);
   return 1;
-L_6D6D8:
-  return 0;
 }
 
 int objh_028(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_6D705;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_6D705;
-  if (mode != 6) goto L_6D705;
-  if (g.verb() != 3) goto L_6D705;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(16, 0x89));
   return 1;
-L_6D705:
-  return 0;
 }
 
 int objh_029(Game &g, int mode) {
   std::string r1;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_6D75E;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_6D75E;
-  if (mode != 6) goto L_6D75E;
-  if (g.verb() != 3) goto L_6D75E;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   if (g.subject() != 3) goto L_6D73A;
   g.print(g.msg(16, 0x8A));
   goto L_6D758;
@@ -16848,30 +18277,28 @@ L_6D73A:
   g.print(g.msg(16, 0x8B), r1);
 L_6D758:
   return 1;
-L_6D75E:
-  return 0;
 }
 
 int objh_030(Game &g, int mode) {
   std::string r3, r5, r6, r19, r20, r21, r22, r23, r24, r25, r26;
   int v1, v2, v4, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_6DBA6;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_6D77F;
-  if (mode == 6) goto L_6D9B1;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_6D77F;
+  case 0x6: goto L_6D9B1;
+  default: return 0;
+  }
 L_6D77F:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_6DBA6;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_6D79D;
-  if (g.verb() == 0x15) goto L_6D897;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: goto L_6D79D;
+  case 0x15: goto L_6D897;
+  default: return 0;
+  }
 L_6D79D:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x4D)) goto L_6D7BA;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x4D)) goto L_6D87C;
-  if (g.dobj() == 0x57) goto L_6D7C9;
-  return 0;
-L_6D7BA:
-  if (g.dobj() == 0x19) goto L_6D87C;
-  return 0;
+  switch (g.dobj()) {
+  case 0x19: case 0x4D: goto L_6D87C;
+  case 0x57: goto L_6D7C9;
+  default: return 0;
+  }
 L_6D7C9:
   v1 = (g.world().location(0x57) == (0x23));
   if (v1 == 0) goto L_6D7EE;
@@ -16894,10 +18321,11 @@ L_6D87C:
   v7 = g.command(0x15, g.dobj(), 0x23);
   return v7;
 L_6D897:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x19)) goto L_6DBA6;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x19)) goto L_6D8B4;
-  if (g.dobj() == 0x4D) goto L_6D8FA;
-  return 0;
+  switch (g.dobj()) {
+  case 0x19: goto L_6D8B4;
+  case 0x4D: goto L_6D8FA;
+  default: return 0;
+  }
 L_6D8B4:
   v8 = g.world().isWithin(0x23, 3);
   if (v8 != 0) goto L_6D8D8;
@@ -16932,19 +18360,19 @@ L_6D978:
   v16 = call_add_score_(g, 0, 1, 0);
   return 1;
 L_6D9B1:
-  if ((unsigned)(g.verb()) < (unsigned)(0x20)) goto L_6D9E8;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x20)) goto L_6DB04;
-  if ((unsigned)(g.verb()) < (unsigned)(0x25)) goto L_6D9DA;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x25)) goto L_6DAC2;
-  if (g.verb() == 0x48) goto L_6DB5F;
-  return 0;
-L_6D9DA:
-  if (g.verb() == 0x22) goto L_6DAC2;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: case 0x1F: goto L_6D9E8;
+  case 0x20: goto L_6DB04;
+  case 0x22: case 0x25: goto L_6DAC2;
+  case 0x48: goto L_6DB5F;
+  default: return 0;
+  }
 L_6D9E8:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_6DBA6;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_6DB5F;
-  if (g.verb() != 3) goto L_6DBA6;
+  switch (g.verb()) {
+  case 0x2: goto L_6DB5F;
+  case 0x3: break;
+  default: return 0;
+  }
   v17 = (g.world().location(0x4D) == (0x23));
   if (v17 == 0) goto L_6DA25;
   g.print(g.msg(16, 0x94));
@@ -16977,40 +18405,46 @@ L_6DB04:
   g.print(g.msg(16, 0x99), r26, r25, r24);
   return 1;
 L_6DB5F:
-  if ((unsigned)(g.iobj()) < (unsigned)(0x59)) goto L_6DBA6;
-  if ((unsigned)(g.iobj()) <= (unsigned)(0x5A)) goto L_6DB7C;
-  if (g.iobj() == 0x5F) goto L_6DB91;
-  return 0;
+  switch (g.iobj()) {
+  case 0x59: case 0x5A: goto L_6DB7C;
+  case 0x5F: goto L_6DB91;
+  default: return 0;
+  }
 L_6DB7C:
   g.print(g.msg(16, 0x9A));
   return 1;
 L_6DB91:
   g.print(g.msg(16, 0x9B));
   return 1;
-L_6DBA6:
-  return 0;
 }
 
 int objh_031(Game &g, int mode) {
   std::string r3, r5, r6, r7, r8, r9, r10, r11, r12, r13, r14, r15, r16, r17, r18, r22, r23, r24, r26, r27, r30, r31, r32;
   int v1, v2, v4, v19, v20, v21, v25, v28, v29;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_6DFD6;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_6DBC5;
-  if (mode == 6) goto L_6DE24;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_6DBC5;
+  case 0x6: goto L_6DE24;
+  default: return 0;
+  }
 L_6DBC5:
-  if ((unsigned)(g.verb()) < (unsigned)(0x16)) goto L_6DBED;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x16)) goto L_6DE10;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1E)) goto L_6DFD6;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1E)) goto L_6DDCA;
-  if (g.verb() == 0x31) goto L_6DBF6;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: goto L_6DBED;
+  case 0x16: goto L_6DE10;
+  case 0x1E: goto L_6DDCA;
+  case 0x31: goto L_6DBF6;
+  default: return 0;
+  }
 L_6DBED:
-  if (g.verb() != 2) goto L_6DFD6;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
 L_6DBF6:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x3B)) goto L_6DD2F;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x3B)) goto L_6DCC1;
-  if (g.dobj() != 0x53) goto L_6DD2F;
+  switch (g.dobj()) {
+  case 0x3B: goto L_6DCC1;
+  case 0x53: break;
+  default: goto L_6DD2F;
+  }
   v1 = call_make_voice_(g, 0xDCF, 0);
   v2 = g.flag(0x5B);
   if (v2 == 0) goto L_6DC5D;
@@ -17054,13 +18488,12 @@ L_6DE10:
   g.print(g.msg(16, 0xA2));
   return 1;
 L_6DE24:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_6DE3D;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_6DE46;
-  if (g.verb() == 0x25) goto L_6DF95;
-  return 0;
-L_6DE3D:
-  if (g.verb() == 1) goto L_6DE74;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_6DE74;
+  case 0x3: goto L_6DE46;
+  case 0x25: goto L_6DF95;
+  default: return 0;
+  }
 L_6DE46:
   v19 = g.flag(0x5B);
   if (v19 == 0) goto L_6DE60;
@@ -17100,24 +18533,28 @@ L_6DF95:
   r32 = g.po(0x41, g.subject(), g.exe(Str::aDo_6).c_str());
   g.print(g.msg(16, 0xA8), r32, r31);
   return 1;
-L_6DFD6:
-  return 0;
 }
 
 int objh_032(Game &g, int mode) {
   std::string r1, r2, r3;
   int v4;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_6E0E3;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_6DFF5;
-  if (mode == 6) goto L_6E095;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_6DFF5;
+  case 0x6: goto L_6E095;
+  default: return 0;
+  }
 L_6DFF5:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_6E00A;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_6E03B;
-  if (g.verb() == 0x31) goto L_6E027;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_6E00A;
+  case 0x15: goto L_6E03B;
+  case 0x31: goto L_6E027;
+  default: return 0;
+  }
 L_6E00A:
-  if (g.verb() != 2) goto L_6E0E3;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   g.print(g.msg(16, 0xA9));
   return 1;
 L_6E027:
@@ -17130,32 +18567,42 @@ L_6E03B:
   g.print(g.msg(16, 0xAB), r3, r2, r1);
   return 1;
 L_6E095:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_6E0AA;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_6E0C3;
-  if (g.verb() == 0x25) goto L_6E0C3;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_6E0AA;
+  case 0x1F: case 0x25: goto L_6E0C3;
+  default: return 0;
+  }
 L_6E0AA:
-  if (g.verb() != 3) goto L_6E0E3;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(16, 0xAC));
   return 1;
 L_6E0C3:
   v4 = call_make_voice_(g, 0xDD3, 0);
   g.print(g.msg(16, 0xAD));
   return 1;
-L_6E0E3:
-  return 0;
 }
 
 int objh_033(Game &g, int mode) {
   std::string r1, r2;
   int v3;
-  if (mode != 6) goto L_6E1C1;
-  if ((unsigned)(g.verb()) < (unsigned)(0x13)) goto L_6E10D;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x13)) goto L_6E12B;
-  if (g.verb() == 0x23) goto L_6E186;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: goto L_6E10D;
+  case 0x13: goto L_6E12B;
+  case 0x23: goto L_6E186;
+  default: return 0;
+  }
 L_6E10D:
-  if (g.verb() != 3) goto L_6E1C1;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(16, 0xAE));
   return 1;
 L_6E12B:
@@ -17175,30 +18622,32 @@ L_6E186:
 L_6E1AC:
   g.print(g.msg(16, 0xB0));
   return 1;
-L_6E1C1:
-  return 0;
 }
 
 int objh_035(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_6E1F1;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_6E1F1;
-  if (mode != 6) goto L_6E1F1;
-  if (g.verb() != 3) goto L_6E1F1;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(16, 0xB1));
   return 1;
-L_6E1F1:
-  return 0;
 }
 
 int objh_036(Game &g, int mode) {
   std::string r1;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_6E26A;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_6E26A;
-  if (mode != 6) goto L_6E26A;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_6E26A;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_6E21C;
-  if (g.verb() == 0xD) goto L_6E22F;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_6E21C;
+  case 0xD: goto L_6E22F;
+  default: return 0;
+  }
 L_6E21C:
   g.print(g.msg(16, 0xB2));
   return 1;
@@ -17211,27 +18660,35 @@ L_6E257:
   g.print(g.msg(16, 0xB4));
 L_6E264:
   return 1;
-L_6E26A:
-  return 0;
 }
 
 int objh_037(Game &g, int mode) {
   int v1;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_6E30D;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_6E285;
-  if (mode == 6) goto L_6E2CF;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_6E285;
+  case 0x6: goto L_6E2CF;
+  default: return 0;
+  }
 L_6E285:
-  if ((unsigned)(g.verb()) < (unsigned)(0xA)) goto L_6E30D;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: return 0;
+  default: break;
+  }
   if ((unsigned)(g.verb()) > (unsigned)(0xA)) goto L_6E30D;
-  if (g.dobj() != 3) goto L_6E2BB;
+  switch (g.dobj()) {
+  case 0x3: break;
+  default: goto L_6E2BB;
+  }
   v1 = call_show_dialog_(g, 0x97C, 0x900);
   return 1;
 L_6E2BB:
   g.print(g.exe(Str::aGeekaRefuses).c_str());
   return 1;
 L_6E2CF:
-  if (g.verb() != 3) goto L_6E2EC;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: goto L_6E2EC;
+  }
   g.print(g.msg(16, 0xB5));
   return 1;
 L_6E2EC:
@@ -17243,16 +18700,21 @@ L_6E30D:
 }
 
 int objh_038(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_6E38B;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_6E327;
-  if (mode == 6) goto L_6E36E;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_6E327;
+  case 0x6: goto L_6E36E;
+  default: return 0;
+  }
 L_6E327:
-  if (g.verb() != 0x25) goto L_6E38B;
-  if ((unsigned)(g.dobj()) < (unsigned)(0x11)) goto L_6E38B;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x11)) goto L_6E348;
-  if (g.dobj() == 0x205) goto L_6E35B;
-  return 0;
+  switch (g.verb()) {
+  case 0x25: break;
+  default: return 0;
+  }
+  switch (g.dobj()) {
+  case 0x11: goto L_6E348;
+  case 0x205: goto L_6E35B;
+  default: return 0;
+  }
 L_6E348:
   g.print(g.msg(16, 0xB7));
   return 1;
@@ -17260,26 +18722,33 @@ L_6E35B:
   g.print(g.msg(16, 0xB8));
   return 1;
 L_6E36E:
-  if (g.verb() != 3) goto L_6E38B;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(16, 0xB9));
   return 1;
-L_6E38B:
-  return 0;
 }
 
 int objh_039(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_6E4E0;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_6E3A7;
-  if (mode == 6) goto L_6E466;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_6E3A7;
+  case 0x6: goto L_6E466;
+  default: return 0;
+  }
 L_6E3A7:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_6E3BB;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_6E412;
-  if (g.verb() == 0x31) goto L_6E3EB;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_6E3BB;
+  case 0x15: goto L_6E412;
+  case 0x31: goto L_6E3EB;
+  default: return 0;
+  }
 L_6E3BB:
-  if (g.verb() != 2) goto L_6E4E0;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   r1 = g.po(1, g.subject());
   g.print(g.msg(16, 0xBA), r1);
   return 1;
@@ -17294,12 +18763,17 @@ L_6E412:
   g.print(g.msg(16, 0xBC), r5, r4, r3);
   return 1;
 L_6E466:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_6E47A;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_6E492;
-  if (g.verb() == 0x25) goto L_6E4B9;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_6E47A;
+  case 0x1F: goto L_6E492;
+  case 0x25: goto L_6E4B9;
+  default: return 0;
+  }
 L_6E47A:
-  if (g.verb() != 3) goto L_6E4E0;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(16, 0xBD));
   return 1;
 L_6E492:
@@ -17310,8 +18784,6 @@ L_6E4B9:
   r7 = g.po(1, g.iobj());
   g.print(g.msg(16, 0xBF), r7);
   return 1;
-L_6E4E0:
-  return 0;
 }
 
 int objh_040(Game &g, int mode) {
@@ -17319,17 +18791,17 @@ int objh_040(Game &g, int mode) {
   std::string r3, r4, r5, r6, r10, r13;
   int v1, v2, v7, v8, v9, v11;
   ebx = 0;
-  if (mode != 6) goto L_6E719;
+  switch (mode) {
+  case 0x6: break;
+  default: goto L_6E719;
+  }
   ebx = 1;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_6E520;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_6E529;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1B)) goto L_6E717;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1B)) goto L_6E594;
-  if (g.verb() == 0x2D) goto L_6E594;
-  goto L_6E717;
-L_6E520:
-  if (g.verb() == 1) goto L_6E57C;
-  goto L_6E717;
+  switch (g.verb()) {
+  case 0x1: goto L_6E57C;
+  case 0x3: goto L_6E529;
+  case 0x1B: case 0x2D: goto L_6E594;
+  default: goto L_6E717;
+  }
 L_6E529:
   v1 = g.carrier(0x2D);
   if (v1 == 0) goto L_6E549;
@@ -17346,8 +18818,10 @@ L_6E57C:
   v2 = call_object_set_prop_a_(g, g.dobj(), 0x12D);
   return 0;
 L_6E594:
-  if (g.iobj() == 0x20) goto L_6E5D8;
-  if (g.iobj() == 0) goto L_6E5D8;
+  switch (g.iobj()) {
+  case 0x0: case 0x20: goto L_6E5D8;
+  default: break;
+  }
   r3 = g.po(2, g.iobj());
   r4 = g.po(0x11, g.subject());
   g.print(g.msg(16, 0xC3), r4, r3);
@@ -17394,24 +18868,28 @@ int objh_041(Game &g, int mode) {
   int ecx = 0;
   std::string r3, r4, r5, r11, r12, r13, r14, r15, r16, r22, r30, r31, r34, r35, r44, r54;
   int v1, v2, v6, v7, v8, v9, v10, v17, v19, v20, v21, v23, v24, v25, v26, v27, v28, v32, v33, v36, v37, v39, v40, v41, v42, v43, v45, v46, v47, v49, v51, v52, v53;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_6ECE8;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_6E73B;
-  if (mode == 6) goto L_6E942;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_6E73B;
+  case 0x6: goto L_6E942;
+  default: return 0;
+  }
 L_6E73B:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_6E759;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_6E81A;
-  if (g.verb() == 0x31) goto L_6E8DE;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_6E759;
+  case 0x15: goto L_6E81A;
+  case 0x31: goto L_6E8DE;
+  default: return 0;
+  }
 L_6E759:
-  if (g.verb() != 2) goto L_6ECE8;
-  if ((unsigned)(g.dobj()) < (unsigned)(0x43)) goto L_6E778;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x43)) goto L_6E780;
-  if (g.dobj() == 0x53) goto L_6E797;
-  goto L_6E7B6;
-L_6E778:
-  if (g.dobj() == 0x3B) goto L_6E797;
-  goto L_6E7B6;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
+  switch (g.dobj()) {
+  case 0x3B: case 0x53: goto L_6E797;
+  case 0x43: goto L_6E780;
+  default: goto L_6E7B6;
+  }
 L_6E780:
   v1 = g.command(0x15, 0x43, 0x2E);
   return v1;
@@ -17426,7 +18904,10 @@ L_6E7B6:
   g.print(g.msg(16, 0xC9), r5, r4, r3);
   return 1;
 L_6E81A:
-  if (g.dobj() != 0x43) goto L_6ECE8;
+  switch (g.dobj()) {
+  case 0x43: break;
+  default: return 0;
+  }
   if (g.currentRoom() != 0x180) goto L_6ECE8;
   v6 = g.flag(0x6E);
   if (v6 == 0) goto L_6E887;
@@ -17450,19 +18931,19 @@ L_6E8DE:
   g.print(g.msg(16, 0xCB), r16, r15, r14);
   return 1;
 L_6E942:
-  if ((unsigned)(g.verb()) < (unsigned)(0x19)) goto L_6E979;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x19)) goto L_6EC08;
-  if ((unsigned)(g.verb()) < (unsigned)(0x25)) goto L_6E96B;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x25)) goto L_6EACF;
-  if (g.verb() == 0x32) goto L_6EBD3;
-  return 0;
-L_6E96B:
-  if (g.verb() == 0x1F) goto L_6EACF;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: goto L_6E979;
+  case 0x19: goto L_6EC08;
+  case 0x1F: case 0x25: goto L_6EACF;
+  case 0x32: goto L_6EBD3;
+  default: return 0;
+  }
 L_6E979:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_6ECE8;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_6EB0C;
-  if (g.verb() != 3) goto L_6ECE8;
+  switch (g.verb()) {
+  case 0x1: goto L_6EB0C;
+  case 0x3: break;
+  default: return 0;
+  }
   if (g.currentRoom() != 0x180) goto L_6EA06;
   v17 = g.world().hasAttr(g.dobj(), 6);
   if (v17 != 0) goto L_6EA06;
@@ -17556,53 +19037,69 @@ L_6ECE8:
 }
 
 int objh_042(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_6ED41;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_6ED41;
-  if (mode != 6) goto L_6ED41;
-  if (g.verb() != 3) goto L_6ED41;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(16, 0xD4));
   return 1;
-L_6ED41:
-  return 0;
 }
 
 int objh_044(Game &g, int mode) {
-  if (mode != 6) goto L_6EF27;
-  if (g.verb() != 3) goto L_6EF11;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: goto L_6EF11;
+  }
   g.print(g.msg(16, 0xDA));
   return 1;
 L_6EF11:
-  if (g.verb() != 1) goto L_6EF27;
+  switch (g.verb()) {
+  case 0x1: break;
+  default: return 0;
+  }
   g.print(g.msg(16, 0xDB));
   return g.verb();
-L_6EF27:
-  return 0;
 }
 
 int objh_045(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_6EF55;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_6EF55;
-  if (mode != 6) goto L_6EF55;
-  if (g.verb() != 3) goto L_6EF55;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(16, 0xDC));
   return 1;
-L_6EF55:
-  return 0;
 }
 
 int objh_046(Game &g, int mode) {
   std::string r1;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_6EFF9;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_6EFF9;
-  if (mode != 6) goto L_6EFF9;
-  if ((unsigned)(g.verb()) < (unsigned)(0x13)) goto L_6EF8F;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x13)) goto L_6EFBA;
-  if ((unsigned)(g.verb()) < (unsigned)(0x38)) goto L_6EFF9;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x38)) goto L_6EFA7;
-  if (g.verb() == 0x39) goto L_6EFCD;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: goto L_6EF8F;
+  case 0x13: goto L_6EFBA;
+  case 0x38: goto L_6EFA7;
+  case 0x39: goto L_6EFCD;
+  default: return 0;
+  }
 L_6EF8F:
-  if (g.verb() != 3) goto L_6EFF9;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(16, 0xDD));
   return 1;
 L_6EFA7:
@@ -17615,22 +19112,26 @@ L_6EFCD:
   r1 = g.po(0x51, g.subject(), g.exe(Str::aCrumble).c_str());
   g.print(g.msg(16, 0xE0), r1);
   return 1;
-L_6EFF9:
-  return 0;
 }
 
 int objh_047(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_6F116;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_6F116;
-  if (mode != 6) goto L_6F116;
-  if ((unsigned)(g.verb()) < (unsigned)(0x20)) goto L_6F035;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x20)) goto L_6F051;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x21)) goto L_6F0AA;
-  if (g.verb() == 0x38) goto L_6F0BD;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: case 0x1F: goto L_6F035;
+  case 0x20: goto L_6F051;
+  case 0x21: goto L_6F0AA;
+  case 0x38: goto L_6F0BD;
+  default: return 0;
+  }
 L_6F035:
-  if (g.verb() != 3) goto L_6F116;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(16, 0xE1));
   return 1;
 L_6F051:
@@ -17648,26 +19149,29 @@ L_6F0BD:
   r6 = g.po(0x51, g.subject(), g.exe(Str::aScratch_0).c_str());
   g.print(g.msg(16, 0xE4), r6, r5, r4);
   return 1;
-L_6F116:
-  return 0;
 }
 
 int objh_048(Game &g, int mode) {
   std::string r5, r9, r10;
   int v1, v2, v3, v4, v6, v7, v8, v11, v12, v13, v14, v15;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_6F381;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_6F135;
-  if (mode == 6) goto L_6F204;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_6F135;
+  case 0x6: goto L_6F204;
+  default: return 0;
+  }
 L_6F135:
   v1 = (g.world().location(0x36) == (0x5E));
   if (v1 == 0) goto L_6F381;
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_6F381;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_6F169;
-  if (g.verb() == 0x1E) goto L_6F1E7;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: goto L_6F169;
+  case 0x1E: goto L_6F1E7;
+  default: return 0;
+  }
 L_6F169:
-  if (g.dobj() != 0x23) goto L_6F1A6;
+  switch (g.dobj()) {
+  case 0x23: break;
+  default: goto L_6F1A6;
+  }
   v2 = call_object_parent_is(g, 0x4D, g.dobj());
   if (v2 != 0) goto L_6F195;
   g.print(g.msg(16, 0xE5));
@@ -17677,7 +19181,10 @@ L_6F195:
 L_6F19F:
   return 1;
 L_6F1A6:
-  if (g.dobj() != 0x4D) goto L_6F1BF;
+  switch (g.dobj()) {
+  case 0x4D: break;
+  default: goto L_6F1BF;
+  }
   v4 = call_sub_2E4C0(g, g.dobj());
   return 1;
 L_6F1BF:
@@ -17685,20 +19192,26 @@ L_6F1BF:
   g.print(g.msg(16, 0xE6), r5);
   return 1;
 L_6F1E7:
-  if (g.dobj() != 0x4D) goto L_6F381;
+  switch (g.dobj()) {
+  case 0x4D: break;
+  default: return 0;
+  }
   v6 = call_sub_2E4C0(g, g.dobj());
   return 1;
 L_6F204:
-  if ((unsigned)(g.verb()) < (unsigned)(4)) goto L_6F230;
-  if ((unsigned)(g.verb()) <= (unsigned)(4)) goto L_6F303;
-  if ((unsigned)(g.verb()) < (unsigned)(0x11)) goto L_6F381;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x11)) goto L_6F2D5;
-  if (g.verb() == 0x41) goto L_6F331;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: goto L_6F230;
+  case 0x4: goto L_6F303;
+  case 0x11: goto L_6F2D5;
+  case 0x41: goto L_6F331;
+  default: return 0;
+  }
 L_6F230:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_6F381;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_6F272;
-  if (g.verb() != 3) goto L_6F381;
+  switch (g.verb()) {
+  case 0x1: goto L_6F272;
+  case 0x3: break;
+  default: return 0;
+  }
   v7 = (g.world().location(0x36) == (0x5E));
   if (v7 == 0) goto L_6F25E;
   g.print(g.msg(16, 0xE7));
@@ -17739,7 +19252,10 @@ L_6F32A:
 L_6F331:
   v13 = (g.world().location(0x36) == (0x5E));
   if (v13 == 0) goto L_6F381;
-  if (g.iobj() != 0x23) goto L_6F381;
+  switch (g.iobj()) {
+  case 0x23: break;
+  default: return 0;
+  }
   v14 = call_object_parent_is(g, 0x4D, g.iobj());
   if (v14 != 0) goto L_6F370;
   g.print(g.msg(16, 0xE5));
@@ -17756,10 +19272,15 @@ int objh_049(Game &g, int mode) {
   int ecx = 0;
   std::string r9, r12, r13, r14, r15, r16;
   int v1, v2, v3, v4, v5, v6, v7, v8, v10, v11, v17, v18, v19, v20;
-  if (mode != 6) goto L_6F5F5;
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_6F5F5;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_6F3DB;
-  if (g.verb() != 3) goto L_6F5F5;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_6F3DB;
+  case 0x3: break;
+  default: return 0;
+  }
   v1 = (g.world().location(0x37) == (0xEE));
   if (v1 == 0) goto L_6F3C6;
   g.print(g.msg(16, 0xEF));
@@ -17825,30 +19346,33 @@ L_6F5E8:
   v20 = call_show_dialog_(g, mode, 0x1300);
 L_6F5ED:
   return 1;
-L_6F5F5:
-  return 0;
 }
 
 int objh_050(Game &g, int mode) {
   std::string r3, r5, r6, r7, r8;
   int v1, v2, v4;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_6F799;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_6F799;
-  if (mode != 6) goto L_6F799;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1E)) goto L_6F637;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1E)) goto L_6F660;
-  if ((unsigned)(g.verb()) < (unsigned)(0x2A)) goto L_6F799;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x2A)) goto L_6F660;
-  if (g.verb() == 0x31) goto L_6F660;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: goto L_6F637;
+  case 0x1E: case 0x2A: case 0x31: goto L_6F660;
+  default: return 0;
+  }
 L_6F637:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_6F799;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_6F660;
-  if (g.verb() != 3) goto L_6F799;
+  switch (g.verb()) {
+  case 0x2: goto L_6F660;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(16, 0xF9));
   return 1;
 L_6F660:
-  if (g.iobj() != 0x1CD) goto L_6F68A;
+  switch (g.iobj()) {
+  case 0x1CD: break;
+  default: goto L_6F68A;
+  }
   v1 = g.command(g.verb(), g.dobj(), 0x1B1);
   return v1;
 L_6F68A:
@@ -17858,9 +19382,11 @@ L_6F68A:
   g.print(g.msg(16, 0xFA), r3);
   return 1;
 L_6F6C1:
-  if ((unsigned)(g.iobj()) < (unsigned)(3)) goto L_6F6FF;
-  if ((unsigned)(g.iobj()) <= (unsigned)(3)) goto L_6F6EA;
-  if (g.iobj() != 0x1B2) goto L_6F6FF;
+  switch (g.iobj()) {
+  case 0x3: goto L_6F6EA;
+  case 0x1B2: break;
+  default: goto L_6F6FF;
+  }
   g.print(g.msg(16, 0xFB));
   return 1;
 L_6F6EA:
@@ -17878,19 +19404,19 @@ L_6F73E:
   r8 = g.po(0x42, g.iobj(), g.exe(Str::aStop_4).c_str());
   g.print(g.msg(16, 0xFD), r8, r7, r6);
   return 1;
-L_6F799:
-  return 0;
 }
 
 int objh_051(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_6F7C9;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_6F7C9;
-  if (mode != 6) goto L_6F7C9;
-  if (g.verb() != 3) goto L_6F7C9;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(16, 0xFE));
   return 1;
-L_6F7C9:
-  return 0;
 }
 
 int objh_052(Game &g, int mode) {
@@ -17899,12 +19425,16 @@ int objh_052(Game &g, int mode) {
   int v1, v2, v3, v4, v5, v11, v12, v13, v14, v17, v18, v20, v21, v22, v23, v24, v25, v27, v29;
   edx = 0x2B;
   v1 = g.setFlag(0x2B, true);
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_6FC3C;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_6F7F8;
-  if (mode == 6) goto L_6F95A;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_6F7F8;
+  case 0x6: goto L_6F95A;
+  default: return 0;
+  }
 L_6F7F8:
-  if (g.dobj() != 0x23) goto L_6F82F;
+  switch (g.dobj()) {
+  case 0x23: break;
+  default: goto L_6F82F;
+  }
   v2 = g.carrier(0x3A);
   if (v2 == 0) goto L_6F81A;
   g.print(g.msg(16, 0xFF));
@@ -17914,8 +19444,11 @@ L_6F81A:
 L_6F827:
   return 1;
 L_6F82F:
-  if (g.dobj() == 0x14) goto L_6F849;
-  if (g.dobj() != 0xF) goto L_6F873;
+  switch (g.dobj()) {
+  case 0xF: break;
+  case 0x14: goto L_6F849;
+  default: goto L_6F873;
+  }
 L_6F849:
   v3 = g.carrier(0x3A);
   if (v3 == 0) goto L_6F85E;
@@ -17926,7 +19459,10 @@ L_6F85E:
 L_6F86B:
   return 1;
 L_6F873:
-  if (g.dobj() != 0x2F) goto L_6F8AA;
+  switch (g.dobj()) {
+  case 0x2F: break;
+  default: goto L_6F8AA;
+  }
   v4 = g.carrier(0x3A);
   if (v4 == 0) goto L_6F895;
   g.print(g.msg(16, 0x103));
@@ -17936,7 +19472,10 @@ L_6F895:
 L_6F8A2:
   return 1;
 L_6F8AA:
-  if (g.verb() != 0x15) goto L_6FC3C;
+  switch (g.verb()) {
+  case 0x15: break;
+  default: return 0;
+  }
   v5 = g.carrier(0x3A);
   if (v5 != 0) goto L_6F8E9;
   r6 = g.po(0x11, g.subject());
@@ -17951,23 +19490,15 @@ L_6F8E9:
 L_6F952:
   return 1;
 L_6F95A:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_6F991;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_6FBC4;
-  if ((unsigned)(g.verb()) < (unsigned)(0x38)) goto L_6F983;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x38)) goto L_6FB68;
-  if (g.verb() == 0x39) goto L_6FA02;
-  return 0;
-L_6F983:
-  if (g.verb() == 0x25) goto L_6FBC4;
-  return 0;
-L_6F991:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_6F9A6;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_6F9B4;
-  if (g.verb() == 0x13) goto L_6FBAF;
-  return 0;
-L_6F9A6:
-  if (g.verb() == 1) goto L_6FA5B;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_6FA5B;
+  case 0x3: goto L_6F9B4;
+  case 0x13: goto L_6FBAF;
+  case 0x1F: case 0x25: goto L_6FBC4;
+  case 0x38: goto L_6FB68;
+  case 0x39: goto L_6FA02;
+  default: return 0;
+  }
 L_6F9B4:
   v11 = g.carrier(0x3A);
   if (v11 == 0) goto L_6F9D1;
@@ -18058,16 +19589,16 @@ L_6FC3C:
 
 int objh_053(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r7, r8, r9;
-  if (mode != 6) goto L_6FF11;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_6FC6C;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_6FC74;
-  if ((unsigned)(g.verb()) < (unsigned)(0x31)) goto L_6FF11;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x31)) goto L_6FCAE;
-  if (g.verb() == 0x38) goto L_6FC87;
-  return 0;
-L_6FC6C:
-  if (g.verb() == 2) goto L_6FCAE;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x2: case 0x31: goto L_6FCAE;
+  case 0x3: goto L_6FC74;
+  case 0x38: goto L_6FC87;
+  default: return 0;
+  }
 L_6FC74:
   g.print(g.msg(16, 0x111));
   return 1;
@@ -18085,16 +19616,16 @@ L_6FCAE:
   if (g.iobj() == 0x17E) goto L_6FE8C;
   goto L_6FE9F;
 L_6FCEB:
-  if (g.iobj() == 0x140) goto L_6FE60;
-  goto L_6FE9F;
+  switch (g.iobj()) {
+  case 0x140: goto L_6FE60;
+  default: goto L_6FE9F;
+  }
 L_6FCFA:
-  if ((unsigned)(g.iobj()) < (unsigned)(0xFF)) goto L_6FD15;
-  if ((unsigned)(g.iobj()) <= (unsigned)(0xFF)) goto L_6FE0E;
-  if (g.iobj() == 0x108) goto L_6FE21;
-  goto L_6FE9F;
-L_6FD15:
-  if (g.iobj() == 0xF9) goto L_6FE0E;
-  goto L_6FE9F;
+  switch (g.iobj()) {
+  case 0xF9: case 0xFF: goto L_6FE0E;
+  case 0x108: goto L_6FE21;
+  default: goto L_6FE9F;
+  }
 L_6FD24:
   if ((unsigned)(g.iobj()) < (unsigned)(0xD0)) goto L_6FD4E;
   if ((unsigned)(g.iobj()) <= (unsigned)(0xD0)) goto L_6FD64;
@@ -18103,12 +19634,16 @@ L_6FD24:
   if (g.iobj() == 0xDF) goto L_6FDA3;
   goto L_6FE9F;
 L_6FD43:
-  if (g.iobj() == 0xD7) goto L_6FD77;
-  goto L_6FE9F;
+  switch (g.iobj()) {
+  case 0xD7: goto L_6FD77;
+  default: goto L_6FE9F;
+  }
 L_6FD4E:
-  if ((unsigned)(g.iobj()) < (unsigned)(5)) goto L_6FE9F;
-  if ((unsigned)(g.iobj()) <= (unsigned)(5)) goto L_6FDCF;
-  if (g.iobj() != 0xCE) goto L_6FE9F;
+  switch (g.iobj()) {
+  case 0x5: goto L_6FDCF;
+  case 0xCE: break;
+  default: goto L_6FE9F;
+  }
 L_6FD64:
   g.print(g.msg(16, 0x113));
   return 1;
@@ -18155,25 +19690,22 @@ L_6FED1:
   g.print(g.msg(16, 0x11E), r9, r8);
 L_6FF0B:
   return 1;
-L_6FF11:
-  return 0;
 }
 
 int objh_054(Game &g, int mode) {
   std::string r2, r3, r8, r13, r15;
   int v1, v4, v5, v7, v10, v12;
-  if (mode != 6) goto L_70151;
-  if ((unsigned)(g.verb()) < (unsigned)(0x2D)) goto L_6FF46;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x2D)) goto L_6FF94;
-  if ((unsigned)(g.verb()) < (unsigned)(0x33)) goto L_70151;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x33)) goto L_7007C;
-  if (g.verb() == 0x4A) goto L_70103;
-  return 0;
-L_6FF46:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_70151;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_6FF5A;
-  if (g.verb() == 0x1B) goto L_6FF94;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: goto L_6FF5A;
+  case 0x1B: case 0x2D: goto L_6FF94;
+  case 0x33: goto L_7007C;
+  case 0x4A: goto L_70103;
+  default: return 0;
+  }
 L_6FF5A:
   v1 = g.world().hasAttr(g.dobj(), 9);
   if (v1 == 0) goto L_6FF82;
@@ -18183,8 +19715,10 @@ L_6FF82:
   g.print(g.msg(16, 0x120));
   goto L_7014A;
 L_6FF94:
-  if (g.iobj() == 0x20) goto L_6FFD8;
-  if (g.iobj() == 0) goto L_6FFD8;
+  switch (g.iobj()) {
+  case 0x0: case 0x20: goto L_6FFD8;
+  default: break;
+  }
   r2 = g.po(2, g.iobj());
   r3 = g.po(0x11, g.subject());
   g.print(g.msg(16, 0x121), r3, r2);
@@ -18218,7 +19752,10 @@ L_700EF:
   g.print(g.msg(16, 0x126));
   return 1;
 L_70103:
-  if (g.iobj() != 0x3B) goto L_7013D;
+  switch (g.iobj()) {
+  case 0x3B: break;
+  default: goto L_7013D;
+  }
   r15 = g.po(0x51, g.subject(), g.exe(0xA57D8).c_str());
   g.print(g.msg(16, 0x127), r15);
   return 1;
@@ -18226,23 +19763,21 @@ L_7013D:
   g.print(g.msg(16, 0x128));
 L_7014A:
   return 1;
-L_70151:
-  return 0;
 }
 
 int objh_056(Game &g, int mode) {
   std::string r4, r13, r14, r17;
   int v1, v2, v3, v5, v6, v7, v8, v9, v10, v11, v12, v15, v16;
-  if (mode != 6) goto L_7049B;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_70254;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_70262;
-  if ((unsigned)(g.verb()) < (unsigned)(0xA)) goto L_7049B;
-  if ((unsigned)(g.verb()) <= (unsigned)(0xA)) goto L_70352;
-  if (g.verb() == 0x26) goto L_702AB;
-  return 0;
-L_70254:
-  if (g.verb() == 2) goto L_70352;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x2: case 0xA: goto L_70352;
+  case 0x3: goto L_70262;
+  case 0x26: goto L_702AB;
+  default: return 0;
+  }
 L_70262:
   v1 = (g.world().location(0x3E) == (3));
   if (v1 == 0) goto L_7027C;
@@ -18269,7 +19804,10 @@ L_702F0:
   if (g.iobj() == 0x17E) goto L_7033D;
   return 0;
 L_7030D:
-  if (g.iobj() != 0x17) goto L_7049B;
+  switch (g.iobj()) {
+  case 0x17: break;
+  default: return 0;
+  }
   v5 = g.carrier(0x3E);
   if (v5 == 0) goto L_7049B;
   v6 = g.command(1, 0x17, 0);
@@ -18279,7 +19817,10 @@ L_7033D:
   return 1;
 L_70352:
   if (g.subject() != 5) goto L_703CB;
-  if (g.iobj() != 3) goto L_703CB;
+  switch (g.iobj()) {
+  case 0x3: break;
+  default: goto L_703CB;
+  }
   v7 = g.flag(0x4F);
   if (v7 != 0) goto L_70392;
   v8 = (g.world().location(0x17) == (0x145));
@@ -18292,7 +19833,10 @@ L_703A6:
   v11 = g.moveObject(0x3E, 3, 0);
   goto L_70493;
 L_703CB:
-  if (g.iobj() != 5) goto L_70456;
+  switch (g.iobj()) {
+  case 0x5: break;
+  default: goto L_70456;
+  }
   if (g.subject() != 3) goto L_70456;
   v12 = g.carrier(0x17);
   if (v12 == 0) goto L_70417;
@@ -18320,7 +19864,10 @@ L_7049B:
 int objh_058(Game &g, int mode) {
   std::string r2, r4, r5, r6, r7, r8, r9, r10, r11, r14, r16;
   int v1, v3, v12, v13, v15;
-  if (mode != 6) goto L_706BA;
+  switch (mode) {
+  case 0x6: break;
+  default: goto L_706BA;
+  }
   if ((unsigned)(g.verb()) < (unsigned)(0x31)) goto L_704D6;
   if ((unsigned)(g.verb()) <= (unsigned)(0x31)) goto L_705A2;
   if ((unsigned)(g.verb()) < (unsigned)(0x38)) goto L_706F5;
@@ -18328,9 +19875,11 @@ int objh_058(Game &g, int mode) {
   if (g.verb() == 0x46) goto L_7054D;
   return 0;
 L_704D6:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_706F5;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_70656;
-  if (g.verb() != 3) goto L_706F5;
+  switch (g.verb()) {
+  case 0x1: goto L_70656;
+  case 0x3: break;
+  default: return 0;
+  }
   v1 = g.carrier(0x40);
   if (v1 == 0) goto L_70524;
   r2 = g.po(0x41, g.subject(), g.exe(Str::aWant_2).c_str());
@@ -18379,8 +19928,14 @@ L_7067A:
 L_706B3:
   return 1;
 L_706BA:
-  if (mode != 4) goto L_706F5;
-  if (g.verb() != 2) goto L_706F5;
+  switch (mode) {
+  case 0x4: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   r16 = g.po(0x41, g.subject(), g.exe(0xA57D8).c_str());
   g.print(g.msg(16, 0x13B), r16);
   return 1;
@@ -18392,25 +19947,34 @@ int objh_059(Game &g, int mode) {
   int ecx = 0;
   std::string r14, r15, r16;
   int v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13;
-  if (mode != 4) goto L_70748;
-  if (g.verb() != 2) goto L_70994;
+  switch (mode) {
+  case 0x4: break;
+  default: goto L_70748;
+  }
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   g.print(g.msg(16, 0x13C));
   return 1;
 L_70748:
-  if (mode != 6) goto L_70994;
-  if ((unsigned)(g.verb()) < (unsigned)(4)) goto L_70786;
-  if ((unsigned)(g.verb()) <= (unsigned)(4)) goto L_70935;
-  if ((unsigned)(g.verb()) < (unsigned)(0x18)) goto L_70779;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x18)) goto L_708B0;
-  if (g.verb() == 0x38) goto L_7081D;
-  return 0;
-L_70779:
-  if (g.verb() == 0xA) goto L_708B0;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: goto L_70786;
+  case 0x4: goto L_70935;
+  case 0xA: case 0x18: goto L_708B0;
+  case 0x38: goto L_7081D;
+  default: return 0;
+  }
 L_70786:
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_70994;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_70831;
-  if (g.verb() != 3) goto L_70994;
+  switch (g.verb()) {
+  case 0x1: goto L_70831;
+  case 0x3: break;
+  default: return 0;
+  }
   v1 = call_object_parent_is(g, g.dobj(), 0x9D);
   if (v1 == 0) goto L_707BB;
   g.print(g.msg(16, 0x13D));
@@ -18454,7 +20018,10 @@ L_7089C:
 L_708A9:
   return 1;
 L_708B0:
-  if (g.iobj() != 4) goto L_70994;
+  switch (g.iobj()) {
+  case 0x4: break;
+  default: return 0;
+  }
   v10 = g.flag(0x1E);
   if (v10 != 0) goto L_708E7;
   v11 = g.flag(0x18);
@@ -18479,31 +20046,37 @@ L_70935:
   r16 = g.po(0x51, g.subject(), g.exe(Str::aOpen_3).c_str());
   g.print(g.msg(16, 0x147), r16, r15, r14);
   return 1;
-L_70994:
-  return 0;
 }
 
 int objh_010(Game &g, int mode) {
   int ecx = 0;
   std::string r1, r2, r3, r8, r19, r21, r22;
   int v4, v5, v6, v7, v9, v12, v13, v14, v17, v18, v20;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_714E4;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_71127;
-  if (mode == 6) goto L_7120F;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_71127;
+  case 0x6: goto L_7120F;
+  default: return 0;
+  }
 L_71127:
-  if (g.verb() != 2) goto L_711C8;
-  if (g.iobj() != 0x35) goto L_711C8;
-  if ((unsigned)(g.dobj()) < (unsigned)(0x21)) goto L_71163;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x21)) goto L_71177;
-  if ((unsigned)(g.dobj()) < (unsigned)(0x49)) goto L_711B3;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x49)) goto L_71177;
-  if (g.dobj() == 0x52) goto L_71177;
-  goto L_711B3;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: goto L_711C8;
+  }
+  switch (g.iobj()) {
+  case 0x35: break;
+  default: goto L_711C8;
+  }
+  switch (g.dobj()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: case 0x1F: case 0x20: goto L_71163;
+  case 0x21: case 0x49: case 0x52: goto L_71177;
+  default: goto L_711B3;
+  }
 L_71163:
-  if ((unsigned)(g.dobj()) < (unsigned)(0xC)) goto L_711B3;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0xC)) goto L_71177;
-  if ((unsigned)(g.dobj()) < (unsigned)(0x1B)) goto L_711B3;
+  switch (g.dobj()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: goto L_711B3;
+  case 0xC: goto L_71177;
+  default: break;
+  }
   if ((unsigned)(g.dobj()) > (unsigned)(0x1C)) goto L_711B3;
 L_71177:
   r1 = g.po(2, g.dobj());
@@ -18515,27 +20088,31 @@ L_711B3:
 L_711C0:
   return 1;
 L_711C8:
-  if (g.verb() != 0x31) goto L_714E4;
-  if (g.iobj() != 0x35) goto L_714E4;
+  switch (g.verb()) {
+  case 0x31: break;
+  default: return 0;
+  }
+  switch (g.iobj()) {
+  case 0x35: break;
+  default: return 0;
+  }
   r3 = g.po(1, g.dobj());
   g.print(g.msg(16, 0x160), r3);
   return 1;
 L_7120F:
-  if (g.verb() != 3) goto L_712C6;
-  if ((unsigned)(g.dobj()) < (unsigned)(0x1C)) goto L_7124C;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x1C)) goto L_7126E;
-  if ((unsigned)(g.dobj()) < (unsigned)(0x35)) goto L_71241;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x35)) goto L_7127C;
-  if (g.dobj() == 0x52) goto L_712B1;
-  goto L_712BE;
-L_71241:
-  if (g.dobj() == 0x21) goto L_71275;
-  goto L_712BE;
-L_7124C:
-  if ((unsigned)(g.dobj()) < (unsigned)(0xC)) goto L_712BE;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0xC)) goto L_71260;
-  if (g.dobj() == 0x1B) goto L_71267;
-  goto L_712BE;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: goto L_712C6;
+  }
+  switch (g.dobj()) {
+  case 0xC: goto L_71260;
+  case 0x1B: goto L_71267;
+  case 0x1C: goto L_7126E;
+  case 0x21: goto L_71275;
+  case 0x35: goto L_7127C;
+  case 0x52: goto L_712B1;
+  default: goto L_712BE;
+  }
 L_71260:
   g.print(g.msg(16, 0x161));
   goto L_712BE;
@@ -18570,27 +20147,25 @@ L_712C6:
   v6 = g.command(g.verb(), 0x179, g.iobj());
   return v6;
 L_712F7:
-  if (g.verb() != 1) goto L_71488;
+  switch (g.verb()) {
+  case 0x1: break;
+  default: goto L_71488;
+  }
   v7 = g.flag(0x6B);
   if (v7 == 0) goto L_71344;
   r8 = g.po(0x51, g.subject(), g.exe(Str::aHave_11).c_str());
   g.print(g.msg(16, 0x169), r8);
   return g.verb();
 L_71344:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x1C)) goto L_7137C;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x1C)) goto L_713D6;
-  if ((unsigned)(g.dobj()) < (unsigned)(0x35)) goto L_71371;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x35)) goto L_71419;
-  if (g.dobj() == 0x52) goto L_71474;
-  return 0;
-L_71371:
-  if (g.dobj() == 0x21) goto L_713EA;
-  return 0;
-L_7137C:
-  if ((unsigned)(g.dobj()) < (unsigned)(0xC)) goto L_714E4;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0xC)) goto L_71393;
-  if (g.dobj() == 0x1B) goto L_713C2;
-  return 0;
+  switch (g.dobj()) {
+  case 0xC: goto L_71393;
+  case 0x1B: goto L_713C2;
+  case 0x1C: goto L_713D6;
+  case 0x21: goto L_713EA;
+  case 0x35: goto L_71419;
+  case 0x52: goto L_71474;
+  default: return 0;
+  }
 L_71393:
   v9 = g.setFlag(0x50, true);
   g.world().clearAttr(0x49, 3);
@@ -18621,31 +20196,40 @@ L_71474:
   v20 = g.setFlag(0x52, true);
   return 0;
 L_71488:
-  if (g.verb() != 0x1F) goto L_714B6;
+  switch (g.verb()) {
+  case 0x1F: break;
+  default: goto L_714B6;
+  }
   r21 = g.po(2, g.dobj());
   g.print(g.msg(16, 0x16C), r21);
   return 1;
 L_714B6:
-  if (g.verb() != 0x25) goto L_714E4;
+  switch (g.verb()) {
+  case 0x25: break;
+  default: return 0;
+  }
   r22 = g.po(1, g.subject());
   g.print(g.msg(16, 0x16D), r22);
   return 1;
-L_714E4:
-  return 0;
 }
 
 int objh_062(Game &g, int mode) {
   std::string r2;
   int v1;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_7156D;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_7156D;
-  if (mode != 6) goto L_7156D;
-  if ((unsigned)(g.verb()) < (unsigned)(0xA)) goto L_71518;
-  if ((unsigned)(g.verb()) <= (unsigned)(0xA)) goto L_71530;
-  if (g.verb() == 0x18) goto L_71530;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: goto L_71518;
+  case 0xA: case 0x18: goto L_71530;
+  default: return 0;
+  }
 L_71518:
-  if (g.verb() != 3) goto L_7156D;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(16, 0x16E));
   return 1;
 L_71530:
@@ -18661,23 +20245,29 @@ L_7156D:
 int objh_063(Game &g, int mode) {
   int ecx = 0;
   int v1, v2, v3, v4, v5, v6, v7, v8, v9, v10;
-  if (mode != 6) goto L_71697;
-  if ((unsigned)(g.verb()) < (unsigned)(0xA)) goto L_71591;
-  if ((unsigned)(g.verb()) <= (unsigned)(0xA)) goto L_715AF;
-  if (g.verb() == 0x18) goto L_715AF;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: goto L_71591;
+  case 0xA: case 0x18: goto L_715AF;
+  default: return 0;
+  }
 L_71591:
-  if (g.verb() != 3) goto L_71697;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(16, 0x170));
   return 1;
 L_715AF:
-  if ((unsigned)(g.iobj()) < (unsigned)(0x1B1)) goto L_715CC;
-  if ((unsigned)(g.iobj()) <= (unsigned)(0x1B1)) goto L_71682;
-  if (g.iobj() == 0x1B2) goto L_715DB;
-  return 0;
-L_715CC:
-  if (g.iobj() == 0x1B0) goto L_7166D;
-  return 0;
+  switch (g.iobj()) {
+  case 0x1B0: goto L_7166D;
+  case 0x1B1: goto L_71682;
+  case 0x1B2: goto L_715DB;
+  default: return 0;
+  }
 L_715DB:
   g.wr8(0xC2870, 0);
   v1 = call_show_dialog_(g, 0x80D0, 0xB00);
@@ -18699,28 +20289,34 @@ L_7166D:
 L_71682:
   g.print(g.msg(16, 0x172));
   return 1;
-L_71697:
-  return 0;
 }
 
 int objh_064(Game &g, int mode) {
   std::string r4, r9, r10, r11, r12;
   int v1, v2, v3, v5, v6, v7, v8, v13, v14;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_719D3;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_716B7;
-  if (mode == 6) goto L_717AE;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_716B7;
+  case 0x6: goto L_717AE;
+  default: return 0;
+  }
 L_716B7:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_719D3;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_716D1;
-  if (g.verb() == 0x31) goto L_716F8;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: goto L_716D1;
+  case 0x31: goto L_716F8;
+  default: return 0;
+  }
 L_716D1:
-  if (g.dobj() != 0x3B) goto L_719D3;
+  switch (g.dobj()) {
+  case 0x3B: break;
+  default: return 0;
+  }
   v1 = g.command(0x31, 0x3B, 0x46);
   return v1;
 L_716F8:
-  if (g.dobj() != 0x3B) goto L_719D3;
+  switch (g.dobj()) {
+  case 0x3B: break;
+  default: return 0;
+  }
   if (g.currentRoom() == 0x1B9) goto L_7172C;
   g.print(g.msg(16, 0x173));
   return 1;
@@ -18737,23 +20333,15 @@ L_71752:
   v6 = call_object_list_append_(g, 0x46, 0x2D);
   return 1;
 L_717AE:
-  if ((unsigned)(g.verb()) < (unsigned)(0xA)) goto L_717E5;
-  if ((unsigned)(g.verb()) <= (unsigned)(0xA)) goto L_7198A;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1B)) goto L_717D7;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1B)) goto L_71966;
-  if (g.verb() == 0x2D) goto L_71966;
-  return 0;
-L_717D7:
-  if (g.verb() == 0x15) goto L_718B3;
-  return 0;
-L_717E5:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_717FA;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_7194B;
-  if (g.verb() == 3) goto L_71804;
-  return 0;
-L_717FA:
-  if (g.verb() == 1) goto L_71837;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_71837;
+  case 0x2: goto L_7194B;
+  case 0x3: goto L_71804;
+  case 0xA: goto L_7198A;
+  case 0x15: goto L_718B3;
+  case 0x1B: case 0x2D: goto L_71966;
+  default: return 0;
+  }
 L_71804:
   g.print(g.msg(16, 0x176));
   v7 = call_object_get_prop_a_(g, 0x46);
@@ -18782,7 +20370,10 @@ L_718B3:
   if (g.iobj() == 0xEF) goto L_718F9;
   goto L_7190E;
 L_718C9:
-  if (g.iobj() != 0xD1) goto L_7190E;
+  switch (g.iobj()) {
+  case 0xD1: break;
+  default: goto L_7190E;
+  }
   g.print(g.msg(16, 0x17B));
   return 1;
 L_718E4:
@@ -18804,7 +20395,10 @@ L_71966:
   g.print(g.msg(16, 0x17F));
   return 1;
 L_7198A:
-  if (g.iobj() != 3) goto L_719D3;
+  switch (g.iobj()) {
+  case 0x3: break;
+  default: return 0;
+  }
   if (g.currentRoom() != 0x1B9) goto L_719D3;
   v14 = call_object_get_prop_a_(g, 0x46);
   if (v14 != 0x158) goto L_719BE;
@@ -18819,29 +20413,32 @@ L_719D3:
 }
 
 int objh_034(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_71A01;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_71A01;
-  if (mode != 6) goto L_71A01;
-  if (g.verb() != 3) goto L_71A01;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(16, 0x182));
   return 1;
-L_71A01:
-  return 0;
 }
 
 int objh_065(Game &g, int mode) {
   std::string r6;
   int v1, v2, v3, v4, v5;
-  if (mode != 6) goto L_71B14;
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_71A32;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_71A3F;
-  if ((unsigned)(g.verb()) < (unsigned)(0x28)) goto L_71B14;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x28)) goto L_71AC4;
-  if (g.verb() == 0x3F) goto L_71A89;
-  return 0;
-L_71A32:
-  if (g.verb() == 2) goto L_71B00;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x2: goto L_71B00;
+  case 0x3: goto L_71A3F;
+  case 0x28: goto L_71AC4;
+  case 0x3F: goto L_71A89;
+  default: return 0;
+  }
 L_71A3F:
   v1 = call_object_get_prop_a_(g, 0x47);
   if ((unsigned)(v1) < (unsigned)(0x10B)) goto L_71B14;
@@ -18879,17 +20476,23 @@ L_71B14:
 int objh_066(Game &g, int mode) {
   std::string r2, r3, r6, r10;
   int v1, v4, v5, v7, v8, v9;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_71CBC;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_71B33;
-  if (mode == 6) goto L_71BFB;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_71B33;
+  case 0x6: goto L_71BFB;
+  default: return 0;
+  }
 L_71B33:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_71B49;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_71BA9;
-  if (g.verb() == 0x31) goto L_71B52;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: goto L_71B49;
+  case 0x15: goto L_71BA9;
+  case 0x31: goto L_71B52;
+  default: return 0;
+  }
 L_71B49:
-  if (g.verb() != 2) goto L_71CBC;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
 L_71B52:
   v1 = g.carrier(0x48);
   if (v1 != 0) goto L_71B7B;
@@ -18911,15 +20514,12 @@ L_71BD2:
   g.print(g.msg(16, 0x18A), r6);
   return 1;
 L_71BFB:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_71C1C;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_71C26;
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_71CBC;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_71C71;
-  if (g.verb() == 0x25) goto L_71C71;
-  return 0;
-L_71C1C:
-  if (g.verb() == 1) goto L_71C3B;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_71C3B;
+  case 0x3: goto L_71C26;
+  case 0x1F: case 0x25: goto L_71C71;
+  default: return 0;
+  }
 L_71C26:
   g.print(g.msg(16, 0x18B));
   return 1;
@@ -18941,8 +20541,6 @@ L_71C8E:
   g.print(g.msg(16, 0x189), r10);
 L_71CB4:
   return 1;
-L_71CBC:
-  return 0;
 }
 
 int objh_067(Game &g, int mode) {
@@ -18957,14 +20555,18 @@ int objh_067(Game &g, int mode) {
 L_71CF4:
   ecx = 1;
 L_71CF9:
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_71F78;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_71D12;
-  if (mode == 6) goto L_71EA1;
-  goto L_71F78;
+  switch (mode) {
+  case 0x4: goto L_71D12;
+  case 0x6: goto L_71EA1;
+  default: return 0;
+  }
 L_71D12:
   v3 = (g.world().location(0x49) == (0x16A));
   if (v3 == 0) goto L_71DD9;
-  if (g.verb() != 2) goto L_71DD9;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: goto L_71DD9;
+  }
   r4 = g.po(0x44, g.dobj(), g.exe(0xA56A8).c_str());
   r5 = g.po(6, g.dobj());
   r6 = g.po(0x54, g.subject(), g.exe(Str::aGrab_1).c_str());
@@ -18974,9 +20576,11 @@ L_71D12:
   g.print(g.msg(16, 0x18D), r9, r8, r7, r6, r5, r4);
   return 1;
 L_71DD9:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_71F78;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_71E72;
-  if (g.verb() != 0x31) goto L_71F78;
+  switch (g.verb()) {
+  case 0x15: goto L_71E72;
+  case 0x31: break;
+  default: return 0;
+  }
   v10 = call_make_voice_(g, 0xDCF, 0);
   r11 = g.po(1, g.dobj());
   r12 = g.po(0x44, g.iobj(), g.exe(0xA5644).c_str());
@@ -18989,14 +20593,16 @@ L_71E72:
   g.print(g.msg(16, 0x18F), r15);
   return 1;
 L_71EA1:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_71EC3;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_71EEE;
-  if ((unsigned)(g.verb()) < (unsigned)(0x22)) goto L_71F78;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x22)) goto L_71EEE;
-  if (g.verb() == 0x25) goto L_71EEE;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_71EC3;
+  case 0x1F: case 0x22: case 0x25: goto L_71EEE;
+  default: return 0;
+  }
 L_71EC3:
-  if (g.verb() != 3) goto L_71F78;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   if (ecx != 1) goto L_71ED8;
   g.print(g.msg(16, 0x190));
   goto L_71EE5;
@@ -19015,37 +20621,37 @@ L_71F10:
   r20 = g.po(0x51, g.subject(), g.exe(Str::aStart_7).c_str());
   g.print(g.msg(16, 0x192), r20, r19, r18);
   return 1;
-L_71F78:
-  return 0;
 }
 
 int objh_068(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_71FE5;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_71FE5;
-  if (mode != 6) goto L_71FE5;
-  if (g.verb() != 3) goto L_71FE5;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(16, 0x193));
   return 1;
-L_71FE5:
-  return 0;
 }
 
 int objh_069(Game &g, int mode) {
   int ecx = 0;
   std::string r2, r3, r4, r5, r7, r8, r9, r10, r12, r13, r15, r19, r20, r21, r22, r31, r33, r34, r35, r36, r37, r42;
   int v1, v6, v11, v14, v16, v17, v18, v23, v25, v26, v27, v28, v30, v32, v39, v40, v41, v43, v44, v45, v46, v47, v48;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_7273F;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_72004;
-  if (mode == 6) goto L_72223;
-  goto L_7273F;
+  switch (mode) {
+  case 0x4: goto L_72004;
+  case 0x6: goto L_72223;
+  default: return 0;
+  }
 L_72004:
-  if ((unsigned)(g.verb()) < (unsigned)(0x15)) goto L_7201F;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x15)) goto L_721BD;
-  if (g.verb() == 0x31) goto L_7202E;
-  return 0;
-L_7201F:
-  if (g.verb() == 2) goto L_72100;
-  return 0;
+  switch (g.verb()) {
+  case 0x2: goto L_72100;
+  case 0x15: goto L_721BD;
+  case 0x31: goto L_7202E;
+  default: return 0;
+  }
 L_7202E:
   v1 = (g.world().location(0x4B) == (0x1CF));
   if (v1 == 0) goto L_720A1;
@@ -19059,9 +20665,11 @@ L_7205D:
 L_72098:
   return 1;
 L_720A1:
-  if ((unsigned)(g.dobj()) < (unsigned)(0x3B)) goto L_7273F;
-  if ((unsigned)(g.dobj()) <= (unsigned)(0x3B)) goto L_720BD;
-  if (g.dobj() != 0x53) goto L_7273F;
+  switch (g.dobj()) {
+  case 0x3B: goto L_720BD;
+  case 0x53: break;
+  default: return 0;
+  }
 L_720BD:
   r4 = g.po(4, g.subject());
   r5 = g.po(0x41, g.subject(), g.exe(Str::aWant_2).c_str());
@@ -19074,7 +20682,10 @@ L_72100:
   g.print(g.msg(16, 0x196));
   goto L_721B4;
 L_72132:
-  if (g.dobj() != 0x45) goto L_72155;
+  switch (g.dobj()) {
+  case 0x45: break;
+  default: goto L_72155;
+  }
   g.print(g.msg(16, 0x197));
   return 1;
 L_72155:
@@ -19097,25 +20708,16 @@ L_721DF:
 L_7221A:
   return 1;
 L_72223:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_7226B;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_72301;
-  if ((unsigned)(g.verb()) < (unsigned)(0x25)) goto L_7225C;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x25)) goto L_72301;
-  if ((unsigned)(g.verb()) < (unsigned)(0x38)) goto L_7273F;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x38)) goto L_726CC;
-  if (g.verb() == 0x46) goto L_7270B;
-  return 0;
-L_7225C:
-  if (g.verb() == 0x20) goto L_7269F;
-  return 0;
-L_7226B:
-  if ((unsigned)(g.verb()) < (unsigned)(3)) goto L_72281;
-  if ((unsigned)(g.verb()) <= (unsigned)(3)) goto L_72290;
-  if (g.verb() == 4) goto L_7233E;
-  return 0;
-L_72281:
-  if (g.verb() == 1) goto L_72612;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_72612;
+  case 0x3: goto L_72290;
+  case 0x4: goto L_7233E;
+  case 0x1F: case 0x25: goto L_72301;
+  case 0x20: goto L_7269F;
+  case 0x38: goto L_726CC;
+  case 0x46: goto L_7270B;
+  default: return 0;
+  }
 L_72290:
   v14 = (g.world().location(0x4B) == (0x1CF));
   if (v14 == 0) goto L_722B2;
@@ -19239,35 +20841,34 @@ L_7273F:
 
 int objh_071(Game &g, int mode) {
   int v1, v2, v3, v4;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_730B5;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_72F4B;
-  if (mode == 6) goto L_72F87;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_72F4B;
+  case 0x6: goto L_72F87;
+  default: return 0;
+  }
 L_72F4B:
-  if (g.dobj() != 0x23) goto L_730B5;
-  if (g.verb() == 0x15) goto L_72F70;
-  if (g.verb() != 2) goto L_730B5;
+  switch (g.dobj()) {
+  case 0x23: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x2: break;
+  case 0x15: goto L_72F70;
+  default: return 0;
+  }
 L_72F70:
   v1 = g.command(0x15, 0x4D, 0x23);
   return v1;
 L_72F87:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1E)) goto L_72FB2;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1E)) goto L_73088;
-  if ((unsigned)(g.verb()) < (unsigned)(0x22)) goto L_72FA8;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x22)) goto L_73005;
-  if (g.verb() == 0x25) goto L_73005;
-  return 0;
-L_72FA8:
-  if (g.verb() == 0x20) goto L_7301A;
-  return 0;
-L_72FB2:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_72FC7;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_73049;
-  if (g.verb() == 3) goto L_72FD1;
-  return 0;
-L_72FC7:
-  if (g.verb() == 1) goto L_72FE6;
-  return 0;
+  switch (g.verb()) {
+  case 0x1: goto L_72FE6;
+  case 0x2: goto L_73049;
+  case 0x3: goto L_72FD1;
+  case 0x1E: goto L_73088;
+  case 0x20: goto L_7301A;
+  case 0x22: case 0x25: goto L_73005;
+  default: return 0;
+  }
 L_72FD1:
   g.print(g.msg(16, 0x1C5));
   return 1;
@@ -19307,37 +20908,46 @@ L_730B5:
 }
 
 int objh_072(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_73301;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_73301;
-  if (mode != 6) goto L_73301;
-  if (g.verb() != 3) goto L_73301;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(16, 0x1D3));
   return 1;
-L_73301:
-  return 0;
 }
 
 int objh_073(Game &g, int mode) {
   int v1, v2, v3;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_733E6;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_73319;
-  if (mode == 6) goto L_73352;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_73319;
+  case 0x6: goto L_73352;
+  default: return 0;
+  }
 L_73319:
-  if (g.verb() != 0x15) goto L_733E6;
+  switch (g.verb()) {
+  case 0x15: break;
+  default: return 0;
+  }
   v1 = (g.world().location(0x4F) == (0x216));
   if (v1 == 0) goto L_733E6;
   g.print(g.msg(16, 0x1D4));
   return 1;
 L_73352:
-  if ((unsigned)(g.verb()) < (unsigned)(0x1F)) goto L_73372;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x1F)) goto L_733AB;
-  if ((unsigned)(g.verb()) < (unsigned)(0x25)) goto L_733E6;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x25)) goto L_733AB;
-  if (g.verb() == 0x2A) goto L_733BF;
-  return 0;
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: goto L_73372;
+  case 0x1F: case 0x25: goto L_733AB;
+  case 0x2A: goto L_733BF;
+  default: return 0;
+  }
 L_73372:
-  if (g.verb() != 3) goto L_733E6;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(16, 0x1D5));
   v2 = (g.world().location(0x4F) == (3));
   if (v2 == 0) goto L_733A4;
@@ -19358,54 +20968,80 @@ L_733E6:
 
 int objh_074(Game &g, int mode) {
   std::string r1, r2;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_73461;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_733FF;
-  if (mode == 6) goto L_73444;
-  return 0;
+  switch (mode) {
+  case 0x4: goto L_733FF;
+  case 0x6: goto L_73444;
+  default: return 0;
+  }
 L_733FF:
-  if (g.verb() != 2) goto L_73461;
+  switch (g.verb()) {
+  case 0x2: break;
+  default: return 0;
+  }
   r1 = g.po(1, g.subject());
   r2 = g.po(2, g.dobj());
   g.print(g.msg(16, 0x1D9), r2, r1);
   return 1;
 L_73444:
-  if (g.verb() != 3) goto L_73461;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(16, 0x1DA));
   return 1;
-L_73461:
-  return 0;
 }
 
 int objh_075(Game &g, int mode) {
   std::string r1, r2, r3;
   int v4, v5, v6;
-  if (mode != 6) goto L_73588;
-  if (g.verb() != 3) goto L_7348D;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: goto L_7348D;
+  }
   g.print(g.msg(16, 0x1DB));
   goto L_7357F;
 L_7348D:
-  if (g.verb() != 0x38) goto L_734A8;
+  switch (g.verb()) {
+  case 0x38: break;
+  default: goto L_734A8;
+  }
   g.print(g.msg(16, 0x1DC));
   return 1;
 L_734A8:
-  if (g.verb() != 0x17) goto L_734F5;
+  switch (g.verb()) {
+  case 0x17: break;
+  default: goto L_734F5;
+  }
   r1 = g.po(0x44, g.subject(), g.exe(Str::aWant_2).c_str());
   r2 = g.po(0x41, g.subject(), g.exe(0xA5644).c_str());
   g.print(g.msg(16, 0x1DD), r2, r1);
   return 1;
 L_734F5:
-  if (g.verb() != 0x20) goto L_73524;
+  switch (g.verb()) {
+  case 0x20: break;
+  default: goto L_73524;
+  }
   r3 = g.po(1, g.subject());
   g.print(g.msg(16, 0x1DE), r3);
   return 1;
 L_73524:
   v4 = call_object_parent_is(g, g.dobj(), 5);
   if (v4 == 0) goto L_73588;
-  if (g.verb() == 1) goto L_7355C;
-  if (g.verb() == 0xA) goto L_7354F;
-  if (g.verb() != 0x18) goto L_73588;
+  switch (g.verb()) {
+  case 0x1: goto L_7355C;
+  case 0xA: goto L_7354F;
+  case 0x18: break;
+  default: return 0;
+  }
 L_7354F:
-  if (g.iobj() != 3) goto L_73588;
+  switch (g.iobj()) {
+  case 0x3: break;
+  default: return 0;
+  }
 L_7355C:
   v5 = g.moveObject(g.dobj(), 3, 0);
   v6 = call_show_dialog_(g, 0x6EB, 0x500);
@@ -19418,17 +21054,23 @@ L_73588:
 int objh_076(Game &g, int mode) {
   std::string r1, r2, r3, r4, r5, r6, r8, r9, r10, r11, r12, r13, r14, r15, r16, r17, r18, r19;
   int v7;
-  if (mode != 6) goto L_739D2;
-  if ((unsigned)(g.verb()) < (unsigned)(0x17)) goto L_735BE;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x17)) goto L_735FA;
-  if ((unsigned)(g.verb()) < (unsigned)(0x31)) goto L_739D2;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x31)) goto L_73627;
-  if (g.verb() == 0x38) goto L_735E6;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: goto L_735BE;
+  case 0x17: goto L_735FA;
+  case 0x31: goto L_73627;
+  case 0x38: goto L_735E6;
+  default: return 0;
+  }
 L_735BE:
-  if ((unsigned)(g.verb()) < (unsigned)(2)) goto L_739D2;
-  if ((unsigned)(g.verb()) <= (unsigned)(2)) goto L_73627;
-  if (g.verb() != 3) goto L_739D2;
+  switch (g.verb()) {
+  case 0x2: goto L_73627;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(16, 0x1DF));
   return 1;
 L_735E6:
@@ -19439,50 +21081,31 @@ L_735FA:
   g.print(g.msg(16, 0x1E1), r1);
   return 1;
 L_73627:
-  if ((unsigned)(g.iobj()) < (unsigned)(0xF8)) goto L_736E7;
-  if ((unsigned)(g.iobj()) <= (unsigned)(0xF8)) goto L_737F3;
-  if ((unsigned)(g.iobj()) < (unsigned)(0x108)) goto L_73687;
-  if ((unsigned)(g.iobj()) <= (unsigned)(0x108)) goto L_738BA;
-  if ((unsigned)(g.iobj()) < (unsigned)(0x140)) goto L_73678;
-  if ((unsigned)(g.iobj()) <= (unsigned)(0x140)) goto L_73950;
-  if ((unsigned)(g.iobj()) < (unsigned)(0x17B)) goto L_736AC;
-  if ((unsigned)(g.iobj()) <= (unsigned)(0x17C)) goto L_73964;
-  if (g.iobj() == 0x17E) goto L_73964;
-  goto L_736AC;
-L_73678:
-  if (g.iobj() == 0x10A) goto L_738E7;
-  goto L_736AC;
-L_73687:
-  if ((unsigned)(g.iobj()) < (unsigned)(0xFC)) goto L_736A2;
-  if ((unsigned)(g.iobj()) <= (unsigned)(0xFC)) goto L_737F3;
-  if (g.iobj() == 0xFF) goto L_7388D;
-  goto L_736AC;
+  switch (g.iobj()) {
+  case 0x5: goto L_73799;
+  case 0xCE: case 0xD0: goto L_73730;
+  case 0xD7: goto L_73744;
+  case 0xDB: case 0xDC: case 0xDF: goto L_73771;
+  case 0xEF: goto L_737AD;
+  case 0xF8: case 0xFC: goto L_737F3;
+  case 0xF9: case 0xFA: case 0xFB: goto L_736A2;
+  case 0xFF: goto L_7388D;
+  case 0x108: goto L_738BA;
+  case 0x10A: goto L_738E7;
+  case 0x140: goto L_73950;
+  case 0x17B: case 0x17C: case 0x17E: goto L_73964;
+  default: goto L_736AC;
+  }
 L_736A2:
-  if (g.iobj() == 0xF9) goto L_7388D;
+  switch (g.iobj()) {
+  case 0xF9: goto L_7388D;
+  default: break;
+  }
 L_736AC:
   if (g.currentRoom() != 0x114) goto L_73991;
   r2 = g.po(1, g.subject());
   g.print(g.msg(16, 0x1EF), r2);
   return 1;
-L_736E7:
-  if ((unsigned)(g.iobj()) < (unsigned)(0xD7)) goto L_73715;
-  if ((unsigned)(g.iobj()) <= (unsigned)(0xD7)) goto L_73744;
-  if ((unsigned)(g.iobj()) < (unsigned)(0xDF)) goto L_73707;
-  if ((unsigned)(g.iobj()) <= (unsigned)(0xDF)) goto L_73771;
-  if (g.iobj() == 0xEF) goto L_737AD;
-  goto L_736AC;
-L_73707:
-  if ((unsigned)(g.iobj()) < (unsigned)(0xDB)) goto L_736AC;
-  if ((unsigned)(g.iobj()) <= (unsigned)(0xDC)) goto L_73771;
-  goto L_736AC;
-L_73715:
-  if ((unsigned)(g.iobj()) < (unsigned)(0xCE)) goto L_73725;
-  if ((unsigned)(g.iobj()) <= (unsigned)(0xCE)) goto L_73730;
-  if (g.iobj() == 0xD0) goto L_73730;
-  goto L_736AC;
-L_73725:
-  if (g.iobj() == 5) goto L_73799;
-  goto L_736AC;
 L_73730:
   g.print(g.msg(16, 0x1E2));
   return 1;
@@ -19546,54 +21169,72 @@ L_73991:
   r19 = g.po(0x51, g.subject(), g.exe(Str::aShake).c_str());
   g.print(g.msg(16, 0x11E), r19, r18);
   return 1;
-L_739D2:
-  return 0;
 }
 
 int objh_077(Game &g, int mode) {
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_73A01;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_73A01;
-  if (mode != 6) goto L_73A01;
-  if (g.verb() != 3) goto L_73A01;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(16, 0x1F0));
   return 1;
-L_73A01:
-  return 0;
 }
 
 int objh_078(Game &g, int mode) {
   std::string r1, r2;
-  if (mode != 6) goto L_73A93;
-  if (g.verb() != 3) goto L_73A20;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x3: break;
+  default: goto L_73A20;
+  }
   g.print(g.msg(16, 0x1F1));
   goto L_73A8C;
 L_73A20:
-  if (g.verb() != 0x38) goto L_73A48;
+  switch (g.verb()) {
+  case 0x38: break;
+  default: goto L_73A48;
+  }
   r1 = g.po(0x11, g.subject());
   g.print(g.msg(16, 0x1F2), r1);
   goto L_73A8C;
 L_73A48:
-  if (g.verb() == 0x17) goto L_73A52;
-  if (g.verb() != 4) goto L_73A7A;
+  switch (g.verb()) {
+  case 0x4: break;
+  case 0x17: goto L_73A52;
+  default: goto L_73A7A;
+  }
 L_73A52:
   r2 = g.po(0x51, g.subject(), g.exe(Str::aDecide_0).c_str());
   g.print(g.msg(16, 0x1F3), r2);
   goto L_73A8C;
 L_73A7A:
-  if (g.verb() != 0x20) goto L_73A93;
+  switch (g.verb()) {
+  case 0x20: break;
+  default: return 0;
+  }
   g.print(g.msg(16, 0x1F4));
 L_73A8C:
   return 1;
-L_73A93:
-  return 0;
 }
 
 int objh_079(Game &g, int mode) {
   std::string r1, r2;
-  if (mode != 6) goto L_73AFC;
-  if ((unsigned)(g.verb()) < (unsigned)(1)) goto L_73AFC;
-  if ((unsigned)(g.verb()) <= (unsigned)(1)) goto L_73AC1;
-  if (g.verb() != 3) goto L_73AFC;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x1: goto L_73AC1;
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(16, 0x1F5));
   return 1;
 L_73AC1:
@@ -19601,21 +21242,25 @@ L_73AC1:
   r2 = g.po(0x11, g.subject());
   g.print(g.msg(16, 0x1F6), r2, r1);
   return 1;
-L_73AFC:
-  return 0;
 }
 
 int objh_080(Game &g, int mode) {
   std::string r1, r2, r3;
-  if ((unsigned)(mode) < (unsigned)(4)) goto L_73BD2;
-  if ((unsigned)(mode) <= (unsigned)(4)) goto L_73BD2;
-  if (mode != 6) goto L_73BD2;
-  if ((unsigned)(g.verb()) < (unsigned)(0x13)) goto L_73B2C;
-  if ((unsigned)(g.verb()) <= (unsigned)(0x13)) goto L_73B48;
-  if (g.verb() == 0x38) goto L_73B83;
-  return 0;
+  switch (mode) {
+  case 0x6: break;
+  default: return 0;
+  }
+  switch (g.verb()) {
+  case 0x0: case 0x1: case 0x2: case 0x3: case 0x4: case 0x5: case 0x6: case 0x7: case 0x8: case 0x9: case 0xA: case 0xB: case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: goto L_73B2C;
+  case 0x13: goto L_73B48;
+  case 0x38: goto L_73B83;
+  default: return 0;
+  }
 L_73B2C:
-  if (g.verb() != 3) goto L_73BD2;
+  switch (g.verb()) {
+  case 0x3: break;
+  default: return 0;
+  }
   g.print(g.msg(16, 0x1F7));
   return 1;
 L_73B48:
@@ -19637,8 +21282,6 @@ L_73B9F:
   g.print(g.msg(16, 0x1FB), r3, r2);
 L_73BCC:
   return 1;
-L_73BD2:
-  return 0;
 }
 
 void registerReadableHandlers(Game &g) {

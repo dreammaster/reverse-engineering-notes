@@ -66,6 +66,139 @@ for k, v in d.items():
 unknown = {n for n in used if n not in translated and n not in byident}
 bodies = [b for b in bodies if not any(re.search(r"\bg\.%s\(" % n, b) for n in unknown)]
 used -= unknown
+
+# ---- tidy: binary-search ladders on the verb / mode / object become switches -------------------------------------------------------------------------------
+def ladder_line(l, var):
+    """('lt'|'le'|'eq'|'ne', n, label) / ('goto', None, label) / ('ret', None, None) for a ladder statement on `var`"""
+    v = re.escape(var)
+    m = re.match(r"^\s*if \(\(unsigned\)\(%s\) (<|<=) \(unsigned\)\((0x[0-9A-Fa-f]+|\d+)\)\) goto (L_\w+);$" % v, l)
+    if m:
+        return ("lt" if m.group(1) == "<" else "le", int(m.group(2), 0), m.group(3))
+    m = re.match(r"^\s*if \(%s (==|!=) (0x[0-9A-Fa-f]+|\d+)\) goto (L_\w+);$" % v, l)
+    if m:
+        return ("eq" if m.group(1) == "==" else "ne", int(m.group(2), 0), m.group(3))
+    m = re.match(r"^\s*goto (L_\w+);$", l)
+    if m:
+        return ("goto", None, m.group(1))
+    if re.match(r"^\s*return 0;$", l):
+        return ("ret", None, None)
+    return None
+
+
+def tidy_function(text):
+    lines = text.split("\n")
+    for var in ("mode", "g.verb()", "g.dobj()", "g.iobj()"):
+        changed = True
+        while changed:
+            changed = False
+            labels = {}
+            for i, l in enumerate(lines):
+                m = re.match(r"^(L_\w+):", l)
+                if m:
+                    labels[m.group(1)] = i
+
+            def run_at(i):
+                """the contiguous ladder statements starting at line i (at least one compare on var)"""
+                j, out = i, []
+                while j < len(lines):
+                    s = ladder_line(lines[j], var)
+                    if not s:
+                        break
+                    out.append(s)
+                    j += 1
+                    if s[0] in ("goto", "ret"):
+                        break
+                return out, j
+
+            starts = [labels[k] + 1 for k in labels] + [i for i in range(1, len(lines)) if ladder_line(lines[i], var) and ladder_line(lines[i], var)[0] in ('lt', 'le', 'eq', 'ne') and not ladder_line(lines[i - 1], var)]
+            for i in range(len(lines)):
+                if i not in starts and not (i > 0 and lines[i - 1].startswith("int objh_")):
+                    pass
+            done = False
+            for i in sorted(set(starts)):
+                if i >= len(lines) or not any(ladder_line(lines[i], var) and ladder_line(lines[i], var)[0] in ("lt", "le", "eq", "ne") for _ in [0]):
+                    continue
+                # simulate the entry run (following gotos into pure ladder blocks) for every value of interest
+                consts = set()
+                seen_labels = set()
+
+                def collect(k):
+                    r, _ = run_at(k)
+                    for s in r:
+                        if s[1] is not None:
+                            consts.add(s[1])
+                        if s[2] and s[2] in labels and s[2] not in seen_labels:
+                            tr, _ = run_at(labels[s[2]] + 1)
+                            if tr and all(x[0] in ("lt", "le", "eq", "ne", "goto", "ret") for x in tr) and tr[-1][0] in ("goto", "ret"):
+                                seen_labels.add(s[2])
+                                collect(labels[s[2]] + 1)
+                collect(i)
+                if not consts:
+                    continue
+                top = max(consts) + 2
+
+                def target(v):
+                    k = i
+                    steps = 0
+                    while steps < 200:
+                        steps += 1
+                        r, end = run_at(k)
+                        nxt = None
+                        for s in r:
+                            kind, n, lab = s
+                            hit = (kind == "lt" and v < n) or (kind == "le" and v <= n) or (kind == "eq" and v == n) or (kind == "ne" and v != n) or kind == "goto"
+                            if kind == "ret":
+                                return "RET"
+                            if hit:
+                                nxt = lab
+                                break
+                        if nxt is None:
+                            return ("FALL", end)
+                        if nxt in seen_labels:
+                            k = labels[nxt] + 1
+                            continue
+                        return nxt
+                    return None
+                targets = {v: target(v) for v in range(0, top + 1)}
+                if any(t is None for t in targets.values()):
+                    continue
+                default = targets[top]
+                groups = {}
+                for v, t in targets.items():
+                    if t != default:
+                        groups.setdefault(t, []).append(v)
+                if sum(len(g) for g in groups.values()) > 40:
+                    continue
+                r, end = run_at(i)
+                body = ["  switch (%s) {" % var]
+                for t, vs in groups.items():
+                    cs = " ".join("case 0x%X:" % v for v in vs)
+                    body.append("  %s %s" % (cs, "return 0;" if t == "RET" else ("break;" if isinstance(t, tuple) else "goto %s;" % t)))
+                body.append("  default: %s" % ("return 0;" if default == "RET" else ("break;" if isinstance(default, tuple) else "goto %s;" % default)))
+                body.append("  }")
+                if isinstance(default, tuple) or any(isinstance(t, tuple) for t in groups):
+                    pass
+                lines[i:end] = body
+                changed = done = True
+                break
+            if done:
+                # drop pure-ladder blocks nobody refers to any more
+                while True:
+                    ref = set(re.findall(r"goto (L_\w+);", "\n".join(lines)))
+                    drop = False
+                    for k in range(len(lines)):
+                        m = re.match(r"^(L_\w+):", lines[k])
+                        if m and m.group(1) not in ref:
+                            r, e2 = run_at(k + 1)
+                            if r and e2 > k + 1 and r[-1][0] in ("goto", "ret"):
+                                del lines[k:e2]
+                                drop = True
+                                break
+                    if not drop:
+                        break
+    return "\n".join(lines)
+
+
 import subprocess
 
 
@@ -104,7 +237,7 @@ def assemble(bs):
     return "\n".join(head) + "\n\n".join(wrappers) + "\n\n" + fix("\n\n".join(bs)) + "\n" + "\n".join(tail)
 
 
-bodies = [b for b in bodies]
+bodies = [tidy_function(b) for b in bodies]
 for _ in range(6):
     txt = assemble(bodies)
     errs = compile_errors(txt)
