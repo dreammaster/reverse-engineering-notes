@@ -3,6 +3,7 @@
 #ifndef SHANNARA_REGION_H
 #define SHANNARA_REGION_H
 
+#include <cstddef>
 #include <vector>
 
 namespace Shannara {
@@ -19,6 +20,19 @@ public:
 
 	/** in_region_(region, x, y) */
 	bool contains(int x, int y) const;
+};
+
+/** The interface's windows and their regions (get_region_, 0x7C980): the topmost hit is the last one in window order, then region order. */
+class RegionSet {
+public:
+	struct Window {
+		int x1, y1, x2, y2;
+		std::vector<Region> regions;
+	};
+	std::vector<Window> windows;
+
+	/** The region under (x, y), skipping disabled ones (flags & 0x80) and windows that do not contain the point: its type, window and index. */
+	bool find(int x, int y, int &type, int &window, int &index) const;
 };
 
 } // namespace Shannara

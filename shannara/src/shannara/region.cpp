@@ -41,4 +41,23 @@ bool Region::contains(int x, int y) const {
 	return (left & 1) && (right & 1);
 }
 
+bool RegionSet::find(int x, int y, int &type, int &window, int &index) const {
+	bool found = false;
+	for (size_t w = 0; w < windows.size(); w++) {
+		const Window &win = windows[w];
+		if (x < win.x1 || x > win.x2 || y < win.y1 || y > win.y2)
+			continue;
+		for (size_t r = 0; r < win.regions.size(); r++) {
+			const Region &reg = win.regions[r];
+			if ((reg.flags & 0x80) || !reg.contains(x, y))
+				continue;
+			type = reg.type;
+			window = (int)w;
+			index = (int)r;
+			found = true;
+		}
+	}
+	return found;
+}
+
 } // namespace Shannara

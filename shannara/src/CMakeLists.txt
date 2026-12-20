@@ -99,7 +99,7 @@ add_executable(test_region tests/test_region.cpp)
 target_link_libraries(test_region shannara_engine)
 add_test(NAME region COMMAND test_region)
 if(EXISTS "${SHANNARA_ROOT}/game_out/region_vectors.txt")
-	set_tests_properties(region PROPERTIES ENVIRONMENT "SHANNARA_REGION_VECTORS=${SHANNARA_ROOT}/game_out/region_vectors.txt")
+	set_tests_properties(region PROPERTIES ENVIRONMENT "SHANNARA_REGION_VECTORS=${SHANNARA_ROOT}/game_out/region_vectors.txt;SHANNARA_REGIONSET_VECTORS=${SHANNARA_ROOT}/game_out/regionset_vectors.txt")
 endif()
 
 add_executable(matrix_diff tests/matrix_diff.cpp)
