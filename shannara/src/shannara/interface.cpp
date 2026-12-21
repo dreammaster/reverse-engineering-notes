@@ -278,7 +278,7 @@ void Interface::pointerClicked(int x, int y) {
 		else if (scratch.messageLines() == 2)
 			_tail = 0;                     // (two lines: the strip an earlier full message left is gone)
 		_fullRow = !_message.empty() && scratch.messageLines() < 2;
-		if (r.iobj && r.iobj == _game.rd16(0xA7E54) && !scratch.tail() && scratch.messageLines() < 2) {
+		if (r.iobj && (r.iobj == _game.rd16(0xA7E54) || r.dobj == _game.rd16(0xA7E54)) && !scratch.tail() && scratch.messageLines() < 2) {
 			_tail = 0;                     // (an object of the inventory used on something clears the bottom rows altogether)
 			_fullRow = false;
 		}       // (one line: the window's bottom row is black all along)
