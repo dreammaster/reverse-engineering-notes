@@ -3,6 +3,7 @@
 #define SHANNARA_FRONTEND_SESSION_H
 
 #include <cstdio>
+#include <cstdlib>
 #include <map>
 #include <memory>
 #include <string>
@@ -40,6 +41,9 @@ public:
 		_game->setFlag(0x16, 1);
 		_picFiles.setFolder(picDir.c_str());
 		_pics.reset(new PictureSource(_picFiles, &_files));
+		if (const char *v = getenv("SHANNARA_VIDEOS"))        // the folder with the cutscene videos
+			if (_vidFiles.setFolder(v))
+				_pics->setVideos(&_vidFiles);
 		_ui.reset(new Interface(*_game, *_pics));
 		if (_music.open(_files))                 // the music is optional
 			_game->music = &_music;
@@ -89,7 +93,7 @@ private:
 		return s._rgn[n].get();
 	}
 	static GameSession *_self;
-	Common::GameFiles _files, _picFiles;
+	Common::GameFiles _files, _picFiles, _vidFiles;
 	Common::Bytes _objDat;
 	Legend::MessageFile _messages;
 	Shannara::ObjectDat _names;

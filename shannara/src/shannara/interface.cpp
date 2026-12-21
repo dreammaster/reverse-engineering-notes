@@ -95,6 +95,12 @@ Interface::ClickResult Interface::click(int x, int y) {
 		return r;
 	}
 	int obj = _game.picRegions().clickTarget(x, y);
+	if (x >= 18 && x < 66 && y >= 368 && y < 416)
+		obj = 3;                // the first party member's portrait (the original's region of type 100 names object 3): its verb menu opens; the message window's lower rows are plain
+	if (obj == 3 && x >= 18 && x < 66 && y >= 368) {
+		_tail = 0;
+		_fullRow = false;
+	}
 	if (x >= 190 && x < 190 + 63 * 5 && y >= 370 && y < 370 + 104) {
 		// an inventory icon: the object goes in the hand and its verb menu opens
 		inventory(3);
