@@ -353,6 +353,43 @@ int main() {
 		printf("room %s whole screen: %d pixels different%s\n", gr, d, ok && n == o.size() ? "" : " (not rendered / frame not read)");
 		bad += d + !(ok && n == o.size());
 	}
+	if (const char *af = getenv("SHANNARA_ANIM_FRAME")) {       // the start room with its animation: does some moment of ours show the oracle frame's animated box?
+		Common::GameFiles pfa;
+		pfa.setFolder(getenv("SHANNARA_PICS"));
+		PictureSource srca(pfa, &g_files);
+		Interface uia(game, srca);
+		game.setFlag(0x16, 1);
+		uia.begin();
+		uia.setTail(0);
+		uia.gotoRoom(88);
+		printf("anim test: room %d picture %X overlays %d sequences %d\n", uia.room(), (unsigned)game.roomPicture(), (int)game.overlays().size(), (int)game.sequences().size());
+		FILE *fp = fopen(af, "rb");
+		Common::Bytes o(640 * 480 + 768);
+		size_t n = fp ? fread(&o[0], 1, o.size(), fp) : 0;
+		if (fp) fclose(fp);
+		int x0 = 300, x1 = 330, y0 = 252, y1 = 264;
+		if (const char *bx = getenv("SHANNARA_ANIM_BOX")) sscanf(bx, "%d,%d,%d,%d", &x0, &y0, &x1, &y1);
+		int best = 1 << 30, bestT = -1, bestWin = 1 << 30, bestWinT = -1;
+		std::string matches;
+		for (int t = 0; t < 30000 && n == o.size(); t += 50) {
+			Screen s;
+			uia.render(s);
+			int d = 0;
+			for (int y = y0; y < y1; y++)
+				for (int x = x0; x < x1; x++)
+					d += s.surface().get(x, y) != o[(size_t)y * 640 + x];
+			if (t == 0) { int bx0 = 999, bx1 = -1, by0 = 999, by1 = -1, cnt = 0; for (int y = 9; y < 301; y++) for (int x = 10; x < 538; x++) if (s.surface().get(x, y) != o[(size_t)y * 640 + x]) { cnt++; bx0 = std::min(bx0, x); bx1 = std::max(bx1, x); by0 = std::min(by0, y); by1 = std::max(by1, y); } printf("picture window differences %d in %d,%d - %d,%d\n", cnt, bx0, by0, bx1, by1); }
+			if (0) { for (int x = x0 + 2; x < x0 + 26; x++) printf("%d/%d ", s.surface().get(x, 258), o[258 * 640 + x]); printf("\n"); }
+			{ int pd = 0; for (int y = 9; y < 301; y++) for (int x = 10; x < 538; x++) pd += s.surface().get(x, y) != o[(size_t)y * 640 + x]; if (pd < bestWin) { bestWin = pd; bestWinT = t; } }
+			if (d < best) { best = d; bestT = t; }
+			if (d == 0 && matches.size() < 80) matches += std::to_string(t) + " ";
+			if (t == 350 && getenv("SHANNARA_ANIM_MAP")) { for (int by = 9; by < 301; by += 16) { for (int bx = 10; bx < 538; bx += 16) { int cnt = 0; for (int y = by; y < by + 16 && y < 301; y++) for (int x = bx; x < bx + 16 && x < 538; x++) cnt += s.surface().get(x, y) != o[(size_t)y * 640 + x]; printf("%c", cnt == 0 ? '.' : cnt < 10 ? '+' : '#'); } printf("\n"); } }
+			uia.advance(50);
+		}
+		printf("whole picture window: best %d different at t=%d ms\n", bestWin, bestWinT);
+		printf("animation box: best %d different at t=%d ms; exact at: %s\n", best, bestT, matches.c_str());
+		bad += best != 0;
+	}
 	// hover: lines "x y object" recorded from the original's hover target (dword 0xA7E70) after moving the mouse there
 	int hoverBad = 0, hoverN = 0;
 	if (const char *hv = getenv("SHANNARA_HOVER")) {

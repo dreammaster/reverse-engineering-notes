@@ -32,7 +32,7 @@ private:
 
 class Interface {
 public:
-	Interface(Game &game, PictureSource &pics) : _game(game), _menuObj(0), _fontsLoaded(false), _px(0), _py(0), _tail(277), _dialogPos(0), _dialogWait(false), _pics(pics) {}
+	Interface(Game &game, PictureSource &pics) : _game(game), _menuObj(0), _fontsLoaded(false), _px(0), _py(0), _tail(277), _dialogPos(0), _dialogWait(false), _clock(0), _animGen(0), _rand(1), _canvasDirty(true), _builtRoom(0), _pics(pics) {}
 	/** The room's picture and its overlays in the picture window. */
 	void drawRoom(Screen &screen);
 	/** The whole screen: marble frame, panels with the compass arrows of `exits`, the room, and the verb column while a menu is open. */
@@ -84,6 +84,8 @@ public:
 	/** Starts a conversation at descriptor `id` (what show_dialog_ queues). */
 	void startDialog(unsigned id, unsigned speaker);
 	const std::vector<DialogLine> &dialogLines() const { return _dialog; }
+	/** Time passes (milliseconds): the room's picture animations (load_pic_sequence?) run on the original's rules, each frame XORed onto the picture. */
+	void advance(uint32_t ms);
 	const std::string &message() const { return _message; }
 	bool menuOpen() const { return _menuObj != 0; }
 	const std::vector<std::string> &menuWords() const { return _menuWords; }
@@ -101,6 +103,23 @@ private:
 	bool _dialogWait;                // the message that came with the conversation has to be dismissed first
 	Legend::Font _font010;
 	void collectDialogs();
+	// the picture window's pixels as the original keeps them (the room, its overlays, the animation frames XORed on) and the animations' state (update_animation)
+	struct Seq {
+		int cur, dir;
+		bool active;
+		uint32_t next;
+	};
+	std::vector<byte> _canvas;
+	std::vector<Seq> _seq;
+	uint32_t _clock;
+	unsigned _animGen;
+	uint32_t _rand;
+	bool _canvasDirty;
+	uint32_t _builtRoom;
+	std::vector<uint32_t> _builtOverlays;
+	void syncAnimations();
+	void updateAnimations();
+	uint32_t picDelay(const Legend::PicImage &p);
 	int _tail;                       // the strip left by the last full-height message (the game starts with the 3-line arrival message, whose last line ends at 276)
  public:
 	void setTail(int t) { _tail = t; }

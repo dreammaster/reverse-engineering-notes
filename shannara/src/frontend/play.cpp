@@ -77,6 +77,10 @@ int main(int argc, char **argv) {
 			is >> id;
 			for (unsigned k = id; k < id + 4; k++)
 				printf("dialog %u: %04X %04X %04X\n", k, ui.game().rd16(0xBBA0Eu + k * 6), ui.game().rd16(0xBBA0Eu + k * 6 + 2), ui.game().rd16(0xBBA0Eu + k * 6 + 4));
+		} else if (op == "advance") {
+			unsigned ms;
+			is >> ms;
+			ui.advance(ms);
 		} else if (op == "say") {
 			printf("message: %s\n", ui.message().c_str());
 		} else if (op == "quit")

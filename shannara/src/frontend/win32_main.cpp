@@ -34,6 +34,10 @@ static LRESULT CALLBACK proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
 		g_session.ui().pointerMoved(LOWORD(lp), HIWORD(lp));
 		redraw(hwnd);
 		return 0;
+	case WM_TIMER:
+		g_session.ui().advance(30);
+		redraw(hwnd);
+		return 0;
 	case WM_LBUTTONDOWN:
 		g_session.ui().pointerClicked(LOWORD(lp), HIWORD(lp));
 		redraw(hwnd);
@@ -79,6 +83,7 @@ int main(int argc, char **argv) {
 	AdjustWindowRect(&r, WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU, FALSE);
 	HWND hwnd = CreateWindowA("ShannaraWin", "Shannara", WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_VISIBLE, CW_USEDEFAULT, CW_USEDEFAULT, r.right - r.left, r.bottom - r.top, NULL, NULL, wc.hInstance, NULL);
 	redraw(hwnd);
+	SetTimer(hwnd, 1, 30, NULL);
 	MSG m;
 	while (GetMessage(&m, NULL, 0, 0)) {
 		TranslateMessage(&m);

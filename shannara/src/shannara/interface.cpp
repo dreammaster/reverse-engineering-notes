@@ -250,6 +250,7 @@ uint32_t refresh_room_(Game &g, uint32_t ecx, uint32_t argp);
 
 void Interface::enterRoom() {
 	_menuObj = 0;
+	_canvasDirty = true;
 	bool live = _game.liveRoomRefresh;
 	_game.liveRoomRefresh = true;
 	uint32_t sp = _game.sp;
@@ -307,13 +308,109 @@ bool Interface::drawScreen(Screen &screen, const Legend::Font &verbFont) {
 }
 
 void Interface::drawRoom(Screen &screen) {
-	if (const Legend::PicImage *room = _pics.get(_game.roomPicture()))
-		screen.showRoomPicture(*room);
 	Common::Rect pw = Screen::pictureWindow();
+	const Legend::PicImage *room = _pics.get(_game.roomPicture());
+	if (room)
+		screen.showRoomPicture(*room);
 	const std::vector<uint32_t> &ov = _game.overlays();
 	for (size_t i = 0; i < ov.size(); i++) {
 		if (const Legend::PicImage *p = _pics.get(ov[i]))
 			screen.drawPicture(*p, pw.left + p->x, pw.top + p->y);
+	}
+	syncAnimations();
+	// the animation frames already shown: the canvas holds exactly the XOR of those over the plain room
+	const int w = 528, h = 293;
+	if (_canvas.size() == (size_t)(w * h))
+		for (int y = 0; y < h; y++)
+			for (int x = 0; x < w; x++)
+				screen.surface().put(pw.left + x, pw.top + y, _canvas[(size_t)y * w + x]);
+}
+
+// ---- picture animations -------------------------------------------------------------------------------------------------------------------------------
+
+uint32_t Interface::picDelay(const Legend::PicImage &p) {       // get_pic_delay: 50 ms times the base byte plus a random part of 50 ms times the random byte
+	_rand = _rand * 1103515245u + 12345u;
+	uint32_t r = (_rand >> 8) & 0x7FFFFF;
+	return 50u * p.delayBase + r % (50u * p.delayRandom + 1);
+}
+
+/** Notices that the game asked for other animations (a new room) and restarts: the canvas is the plain room again, the sequences wait for their first delay. */
+void Interface::syncAnimations() {
+	Common::Rect pw = Screen::pictureWindow();
+	const int w = 528, h = 293;
+	if (_animGen == _game.animationGeneration() && _canvas.size() == (size_t)(w * h) && !_canvasDirty && _builtRoom == _game.roomPicture() && _builtOverlays == _game.overlays())
+		return;
+	_builtRoom = _game.roomPicture();
+	_builtOverlays = _game.overlays();
+	// the plain room into the canvas
+	Screen tmp;
+	const Legend::PicImage *room = _pics.get(_game.roomPicture());
+	if (room)
+		tmp.showRoomPicture(*room);
+	const std::vector<uint32_t> &ov = _game.overlays();
+	for (size_t i = 0; i < ov.size(); i++)
+		if (const Legend::PicImage *p = _pics.get(ov[i]))
+			tmp.drawPicture(*p, pw.left + p->x, pw.top + p->y);
+	_canvas.assign((size_t)(w * h), 0);
+	for (int y = 0; y < h; y++)
+		for (int x = 0; x < w; x++)
+			_canvas[(size_t)y * w + x] = tmp.surface().get(pw.left + x, pw.top + y);
+	_canvasDirty = false;
+	_animGen = _game.animationGeneration();
+	_seq.clear();
+	const std::vector<Game::PicSequence> &q = _game.sequences();
+	for (size_t i = 0; i < q.size(); i++) {
+		Seq s;
+		s.dir = q[i].dir;
+		s.cur = q[i].dir == -1 ? (int)q[i].count - 1 : 0;
+		s.active = _game.animationRunning();
+		s.next = _clock + q[i].delay;
+		_seq.push_back(s);
+	}
+}
+
+void Interface::advance(uint32_t ms) {
+	syncAnimations();
+	for (uint32_t t = 0; t < ms; t += 10) {          // the original's main loop calls update_animation() often; 10 ms steps
+		_clock += 10;
+		updateAnimations();
+	}
+}
+
+/** update_animation(1): every sequence whose time has come shows its current frame and steps on (forward and loop, or back and forth). */
+void Interface::updateAnimations() {
+	if (!_game.animationRunning())
+		return;
+	Common::Rect pw = Screen::pictureWindow();
+	const int w = 528;
+	const std::vector<Game::PicSequence> &q = _game.sequences();
+	for (size_t i = 0; i < _seq.size() && i < q.size(); i++) {
+		Seq &s = _seq[i];
+		if (s.active && s.cur >= 0 && _clock >= s.next) {
+			const Legend::PicImage *pic = _pics.get(q[i].first + (uint32_t)s.cur);
+			if (!pic)
+				break;
+			s.next = _clock + picDelay(*pic);
+			for (int y = 0; y < pic->height; y++)                       // display_pic: an XOR picture onto what is there
+				for (int x = 0; x < pic->width; x++) {
+					int px = pic->x + x, py = pic->y + y;
+					if (px >= 0 && py >= 0 && px < w && (size_t)(py * w + px) < _canvas.size())
+						_canvas[(size_t)py * w + px] ^= pic->pixels[(size_t)y * pic->width + x];
+				}
+			int n = (int)q[i].count;
+			if (s.dir != 0) {
+				int t = s.cur + s.dir;
+				if (t < 0 || t >= n) {
+					s.dir = -s.dir;
+					t = s.cur + 2 * s.dir;
+				}
+				s.cur = t;
+			} else {
+				s.cur++;
+				if (s.cur >= n)
+					s.cur = 0;
+			}
+		}
 	}
 }
 

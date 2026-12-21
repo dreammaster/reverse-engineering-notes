@@ -209,6 +209,31 @@ public:
 	uint32_t load_pic(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ) { (void)ebx; wr32(eax, 0xA712); wr8(eax + 4, 1); _roomPic = edx; _overlays.clear(); return 1; }
 	uint32_t clear_pic(uint32_t eax, uint32_t ) { wr8(eax + 4, 0); _roomPic = 0; _overlays.clear(); return eax; }
 	uint32_t load_pic_in(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ) { (void)eax; (void)ebx; _overlays.push_back(edx); return 1; }
+	// Picture animations: a sequence is `count` consecutive pictures from `first`, shown one after the other (XORed onto the picture); the pictures' own delays pace them.
+	// The game only records the requests (load_pic_sequence?, sub_79660 = start, stop_animation, unload_pics); the front end's Animator runs them.
+	struct PicSequence {
+		uint32_t first, count;
+		int dir;                 // 0: forward and loop, +-1: back and forth
+		uint32_t delay;          // the wait before the first frame (ms)
+	};
+	uint32_t load_pic_sequence_(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t ) {
+		if (_sequences.size() >= 5)
+			return 0xFFFFFFFFu;
+		PicSequence q;
+		q.first = eax;
+		q.count = edx;
+		q.dir = (int)(int8_t)(uint8_t)ebx;
+		q.delay = ecx;
+		_sequences.push_back(q);
+		_animGeneration++;
+		return (uint32_t)_sequences.size() - 1;
+	}
+	uint32_t sub_79660(uint32_t ) { _animRunning = true; _animGeneration++; return 0; }          // start_animation
+	uint32_t stop_animation(uint32_t ) { _animRunning = false; _animGeneration++; return 0; }
+	uint32_t unload_pics(uint32_t ) { _animRunning = false; _sequences.clear(); _animGeneration++; return 0; }
+	const std::vector<PicSequence> &sequences() const { return _sequences; }
+	bool animationRunning() const { return _animRunning; }
+	unsigned animationGeneration() const { return _animGeneration; }
 	uint32_t roomPicture() const { return _roomPic; }
 	const std::vector<uint32_t> &overlays() const { return _overlays; }
 	PictureRegions &picRegions() { return _picRegions; }
@@ -247,6 +272,10 @@ public:
 #define HAVE_load_pic
 #define HAVE_clear_pic
 #define HAVE_load_pic_in
+#define HAVE_load_pic_sequence_
+#define HAVE_sub_79660
+#define HAVE_stop_animation
+#define HAVE_unload_pics
 #define HAVE_remove_pic_regions_
 #define HAVE_sub_7D8A4
 #define HAVE_enable_pic_object_
@@ -297,6 +326,9 @@ private:
 	std::map<std::string, int> _stubCalls;
 	PictureRegions _picRegions;
 	std::vector<Dialog> _dialogs;
+	std::vector<PicSequence> _sequences;
+	bool _animRunning = false;
+	unsigned _animGeneration = 0;
 	uint32_t _textRing = 0;
 	std::vector<byte> _namePool;
 	uint32_t _roomPic = 0;
