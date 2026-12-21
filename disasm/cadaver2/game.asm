@@ -108,7 +108,7 @@ loc_1008F:                              ; CODE XREF: start+8A↑j
                 call    sub_19D88
                 mov     level_index, 0  ; Current level index (0-based); the next level number is operand + 2.
 
-loc_10097:                              ; CODE XREF: seg000:7B7B↓j
+loc_10097:                              ; CODE XREF: acl_op_33+20↓j
                                         ; savegame_read_file+F8↓j
                 call    messages_clear  ; F8: clears the message scrolls.
                 test    byte_1F8AD, 1
@@ -7535,7 +7535,7 @@ message_show_string endp
 ; si = text: picks one of four scroll slots (ds:FDCC, 10-byte entries), starts the typed-out parchment message (display time 75 steps) sized from the text (ds:57A columns, ds:57C lines). [ported from cadaver1/cad 0x13555 by sig16 match]
 
 message_scroll_show proc near           ; CODE XREF: seg000:319A↑p
-                                        ; seg000:8526↓p ...
+                                        ; acl_op_48_look+51↓p ...
                 push    ax
                 push    bx
                 push    cx
@@ -8825,7 +8825,7 @@ loc_13DC2:                              ; CODE XREF: seg000:3DBE↑j
 
 
 sub_13DD3       proc near               ; CODE XREF: seg000:3D26↑p
-                                        ; seg000:7A5D↓p
+                                        ; acl_op_04+1D↓p
                 push    ax
                 push    bx
                 push    cx
@@ -11877,7 +11877,7 @@ sub_1511C       endp
 
 
 sub_1514D       proc near               ; CODE XREF: things_move_record:loc_13F76↑p
-                                        ; seg000:79F8↓p ...
+                                        ; acl_op_1A_hide_thing+12↓p ...
                 push    ax
                 mov     al, [di+0Ah]
                 cmp     al, ds:232h
@@ -13579,7 +13579,7 @@ sub_15D20       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_15D28       proc near               ; CODE XREF: seg000:8374↓p
+sub_15D28       proc near               ; CODE XREF: acl_op_3C+D↓p
                                         ; game_save+22↓p
                 push    ax
                 push    bx
@@ -13997,8 +13997,8 @@ active_list_add endp
 
 ; Removes a thing id from the active list at ds:B8; ACL ops 08 / 4Bh.
 
-active_list_remove proc near            ; CODE XREF: seg000:7AEB↓p
-                                        ; seg000:7B57↓p
+active_list_remove proc near            ; CODE XREF: acl_op_08_deactivate+1D↓p
+                                        ; acl_op_4B_deactivate_checked+14↓p
                 push    cx
                 push    si
                 push    ax
@@ -14564,7 +14564,7 @@ thing_queue_delete endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_16317       proc near               ; CODE XREF: seg000:7B75↓p
+sub_16317       proc near               ; CODE XREF: acl_op_33+1A↓p
                 xor     dx, dx
                 mov     bp, ds:202h
 
@@ -17520,6 +17520,9 @@ text6_emit_char endp
 
 acl_dispatch_events proc near           ; CODE XREF: game_step+69E↑p
                                         ; sub_10B61+48↑p
+
+; FUNCTION CHUNK AT 7853 SIZE 00000012 BYTES
+
                 mov     si, ds:5Ah
                 cmp     word ptr ds:226h, 0
                 jnz     short loc_1768E
@@ -17639,31 +17642,99 @@ loc_17741:                              ; CODE XREF: acl_dispatch_events+BC↑j
 
 locret_17747:                           ; CODE XREF: acl_dispatch_events+B↑j
                 retn
-; ---------------------------------------------------------------------------
-                jmp     short loc_177C1
-; ---------------------------------------------------------------------------
-                db 8Eh, 77h, 0A1h, 77h, 0EBh, 77h, 0DBh, 77h, 0EBh, 77h
-                db 0EBh, 77h, 0EBh, 77h, 50h, 78h, 0C7h, 77h, 0B4h, 77h
-                db 0EBh, 77h, 49h, 78h, 49h, 78h, 0EBh, 77h, 0A4h, 77h
-                db 38h, 78h, 0A4h, 77h, 0C7h, 77h, 49h, 78h, 49h, 78h
-                db 0EBh, 77h, 0EBh, 77h, 0EEh, 77h, 82h, 77h, 0EBh, 77h
-                db 0C7h, 77h, 0EBh, 77h, 0EBh, 77h, 8Ah, 16h, 28h, 2, 0ACh
-                db 3Ah, 0D0h, 74h, 60h, 0B0h, 0FFh, 0C3h, 8Bh, 16h, 28h
-                db 2, 0E8h, 2Fh, 0C9h, 8Ah, 45h, 0Ch, 32h, 0E4h, 3, 0F8h
-                db 0ACh, 3Ah, 5, 74h, 4Ah, 0B0h, 0FFh, 0C3h, 0ACh, 3Ah
-                db 6, 28h, 2, 75h, 0F6h, 0A1h, 0B2h, 0, 0A3h, 9Ch, 0, 32h
-                db 0C0h, 0C3h, 0ACh, 8Ah, 14h, 46h, 3Ah, 6, 32h, 2, 75h
-                db 0E3h, 3Ah, 16h, 28h
-; ---------------------------------------------------------------------------
+acl_dispatch_events endp
 
-loc_177C1:                              ; CODE XREF: acl_dispatch_events+C8↑j
-                add     dh, [di-23h]
+; ---------------------------------------------------------------------------
+event_cond_table dw 77EBh, 778Eh, 77A1h, 77EBh, 77DBh, 3 dup(77EBh), 7850h ; 29 near addresses of the event condition tests, indexed by the event type .
+                dw 77C7h, 77B4h, 77EBh, 2 dup(7849h), 77EBh, 77A4h, 7838h
+                dw 77A4h, 77C7h, 2 dup(7849h), 2 dup(77EBh), 77EEh, 7782h
+                dw 77EBh, 77C7h, 2 dup(77EBh)
 
-loc_177C4:                              ; CODE XREF: acl_dispatch_events+150↓j
-                                        ; acl_dispatch_events+156↓j
+; =============== S U B R O U T I N E =======================================
+
+; Event condition for type 24 (operand byte). Called through the table event_cond_table (1000:76FC) by acl_dispatch_events.
+
+event_cond_24   proc near
+
+; FUNCTION CHUNK AT 77EB SIZE 00000003 BYTES
+
+                mov     dl, ds:228h
+                lodsb
+                cmp     dl, al
+                jz      short event_cond_always ; Event condition for types 0 3 5 6 7 11 14 21 22 25 27 28: always matches. Called through the table event_cond_table (1000:76FC) by acl_dispatch_events.
+                mov     al, 0FFh
+                retn
+event_cond_24   endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Event condition for type 1: compares a per-thing attribute byte. Called through the table event_cond_table (1000:76FC) by acl_dispatch_events.
+
+event_cond_1_attribute proc near
+
+; FUNCTION CHUNK AT 77EB SIZE 00000003 BYTES
+
+                mov     dx, ds:228h
+                call    thing_record    ; dx = thing id -> di = its record in memory (FFFFh: the current thing ds:9C), ZF set when none; the A struct is at di + [di+0Ch]. [ported from cadaver1/cad 0x1407f by sig16 match]
+                mov     al, [di+0Ch]
+                xor     ah, ah
+                add     di, ax
+                lodsb
+                cmp     al, [di]
+                jz      short event_cond_always ; Event condition for types 0 3 5 6 7 11 14 21 22 25 27 28: always matches. Called through the table event_cond_table (1000:76FC) by acl_dispatch_events.
+
+event_cond_never:                       ; CODE XREF: event_cond_15_17_arg_low_set_current+5↓j
+                                        ; seg000:77BC↓j
+                mov     al, 0FFh        ; Event condition for type 2: never matches. Called through the table event_cond_table (1000:76FC) by acl_dispatch_events.
+                retn
+event_cond_1_attribute endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Event conditions for types 15 and 17: like 12 / 13, and on a match the current object ds:9C becomes the extra argument. Called through the table event_cond_table (1000:76FC) by acl_dispatch_events.
+
+event_cond_15_17_arg_low_set_current proc near
+                lodsb
+                cmp     al, ds:228h
+                jnz     short event_cond_never ; Event condition for type 2: never matches. Called through the table event_cond_table (1000:76FC) by acl_dispatch_events.
+                mov     ax, ds:0B2h
+                mov     ds:9Ch, ax
                 xor     al, al
                 retn
+event_cond_15_17_arg_low_set_current endp
+
 ; ---------------------------------------------------------------------------
+
+event_cond_10_room_and_arg:             ; Event condition for type 10: operand byte == the current room and the next byte == argument. Called through the table event_cond_table (1000:76FC) by acl_dispatch_events.
+                lodsb
+                mov     dl, [si]
+                inc     si
+                cmp     al, ds:232h
+                jnz     short event_cond_never ; Event condition for type 2: never matches. Called through the table event_cond_table (1000:76FC) by acl_dispatch_events.
+; ---------------------------------------------------------------------------
+                db  3Ah ; :
+                db  16h
+                db  28h ; (
+; ---------------------------------------------------------------------------
+                add     dh, [di-23h]
+; START OF FUNCTION CHUNK FOR event_cond_9_18_26_arg_or_wildcard
+
+loc_177C4:                              ; CODE XREF: event_cond_9_18_26_arg_or_wildcard+9↓j
+                                        ; event_cond_9_18_26_arg_or_wildcard+F↓j
+                xor     al, al
+                retn
+; END OF FUNCTION CHUNK FOR event_cond_9_18_26_arg_or_wildcard
+
+; =============== S U B R O U T I N E =======================================
+
+; Event conditions for types 9, 18, 26: operand word == argument, or negative (wildcard). Called through the table event_cond_table (1000:76FC) by acl_dispatch_events.
+
+event_cond_9_18_26_arg_or_wildcard proc near
+
+; FUNCTION CHUNK AT 77C4 SIZE 00000003 BYTES
+
                 push    ax
                 lodsw
                 xchg    al, ah
@@ -17675,23 +17746,45 @@ loc_177C4:                              ; CODE XREF: acl_dispatch_events+150↓j
                 jz      short loc_177C4
                 mov     al, 0FFh
                 retn
-; ---------------------------------------------------------------------------
+event_cond_9_18_26_arg_or_wildcard endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Event condition for type 4: operand word == argument. Called through the table event_cond_table (1000:76FC) by acl_dispatch_events.
+
+event_cond_4_operand_eq_arg proc near
+
+; FUNCTION CHUNK AT 77EB SIZE 00000003 BYTES
+
                 push    ax
                 lodsw
                 xchg    al, ah
                 mov     dx, ax
                 pop     ax
                 cmp     dx, ds:228h
-                jz      short loc_177EB
+                jz      short event_cond_always ; Event condition for types 0 3 5 6 7 11 14 21 22 25 27 28: always matches. Called through the table event_cond_table (1000:76FC) by acl_dispatch_events.
                 mov     al, 0FFh
                 retn
-; ---------------------------------------------------------------------------
+event_cond_4_operand_eq_arg endp
 
-loc_177EB:                              ; CODE XREF: acl_dispatch_events+166↑j
-                                        ; acl_dispatch_events+1CE↓j
-                xor     al, al
-                retn
 ; ---------------------------------------------------------------------------
+; START OF FUNCTION CHUNK FOR event_cond_24
+;   ADDITIONAL PARENT FUNCTION event_cond_1_attribute
+;   ADDITIONAL PARENT FUNCTION event_cond_4_operand_eq_arg
+;   ADDITIONAL PARENT FUNCTION event_cond_12_13_19_20_arg_low
+
+event_cond_always:                      ; CODE XREF: event_cond_24+7↑j
+                                        ; event_cond_1_attribute+11↑j ...
+                xor     al, al          ; Event condition for types 0 3 5 6 7 11 14 21 22 25 27 28: always matches. Called through the table event_cond_table (1000:76FC) by acl_dispatch_events.
+                retn
+; END OF FUNCTION CHUNK FOR event_cond_24
+
+; =============== S U B R O U T I N E =======================================
+
+; Event condition for type 23: adds the thing value to the score (ds:24C). Called through the table event_cond_table (1000:76FC) by acl_dispatch_events.
+
+event_cond_23_add_score proc near
                 push    si
                 push    di
                 xor     ah, ah
@@ -17703,7 +17796,7 @@ loc_177EB:                              ; CODE XREF: acl_dispatch_events+166↑j
                 jz      short loc_17804
                 shl     ax, 1
 
-loc_17804:                              ; CODE XREF: acl_dispatch_events+180↑j
+loc_17804:                              ; CODE XREF: event_cond_23_add_score+12↑j
                 add     ds:24Ch, ax
                 adc     word ptr ds:24Ch, 0
                 test    byte ptr [di+6], 2
@@ -17715,22 +17808,29 @@ loc_17804:                              ; CODE XREF: acl_dispatch_events+180↑j
                 call    sound_stop      ; Stop sound AL: clears sound_flags[AL+1], writes AL+1 into the driver's stop byte [0Ch], then (Beeper/Tandy) calls sound_restart_looping. [ported from cadaver1/cad 0x11613 by sig16 match]
                 mov     ax, cs:word_114DF
 
-loc_17824:                              ; CODE XREF: acl_dispatch_events+1A9↓j
+loc_17824:                              ; CODE XREF: event_cond_23_add_score+3B↓j
                 cmp     ax, cs:word_114DF
                 jz      short loc_17824
 
-loc_1782B:                              ; CODE XREF: acl_dispatch_events+19B↑j
+loc_1782B:                              ; CODE XREF: event_cond_23_add_score+2D↑j
                 push    ax
                 mov     ax, 21h ; '!'
                 call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ax
 
-loc_17833:                              ; CODE XREF: acl_dispatch_events+191↑j
+loc_17833:                              ; CODE XREF: event_cond_23_add_score+23↑j
                 pop     di
                 pop     si
                 xor     al, al
                 retn
-; ---------------------------------------------------------------------------
+event_cond_23_add_score endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Event condition for type 16: clears flag 20h of the object. Called through the table event_cond_table (1000:76FC) by acl_dispatch_events.
+
+event_cond_16_clear_flag20 proc near
                 test    al, 80h
                 jnz     short loc_17846
                 test    byte ptr [di+3], 20h
@@ -17738,16 +17838,31 @@ loc_17833:                              ; CODE XREF: acl_dispatch_events+191↑j
                 and     byte ptr [di+3], 0DFh
                 popf
 
-loc_17846:                              ; CODE XREF: acl_dispatch_events+1BA↑j
+loc_17846:                              ; CODE XREF: event_cond_16_clear_flag20+2↑j
                 xor     al, al
                 retn
-; ---------------------------------------------------------------------------
+event_cond_16_clear_flag20 endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Event conditions for types 12, 13, 19, 20: operand byte == the low byte of the argument. Called through the table event_cond_table (1000:76FC) by acl_dispatch_events.
+
+event_cond_12_13_19_20_arg_low proc near
+
+; FUNCTION CHUNK AT 77EB SIZE 00000003 BYTES
+
                 lodsb
                 cmp     al, ds:228h
-                jz      short loc_177EB
+                jz      short event_cond_always ; Event condition for types 0 3 5 6 7 11 14 21 22 25 27 28: always matches. Called through the table event_cond_table (1000:76FC) by acl_dispatch_events.
+
+event_cond_8:                           ; Event condition for type 8. Called through the table event_cond_table (1000:76FC) by acl_dispatch_events.
                 mov     al, 0FFh
                 retn
+event_cond_12_13_19_20_arg_low endp
+
 ; ---------------------------------------------------------------------------
+; START OF FUNCTION CHUNK FOR acl_dispatch_events
 
 loc_17853:                              ; CODE XREF: acl_dispatch_events+2B↑j
                 call    sub_1D483
@@ -17757,28 +17872,34 @@ loc_17853:                              ; CODE XREF: acl_dispatch_events+2B↑j
                 xchg    si, di
                 call    sub_1D483
                 jmp     loc_17738
-acl_dispatch_events endp
-
+; END OF FUNCTION CHUNK FOR acl_dispatch_events
 ; ---------------------------------------------------------------------------
-                db 21h, 79h, 4Fh, 79h, 0FDh, 79h, 7, 7Ah, 40h, 7Ah, 66h
-                db 7Ah, 0A7h, 7Ah, 0C3h, 7Ah, 0CEh, 7Ah, 0E8h, 81h, 0D7h
-                db 7Bh, 2Fh, 7Ch, 49h, 7Ch, 57h, 7Ch, 87h, 7Ch, 0EBh, 7Ch
-                db 0EBh, 7Ch, 1, 7Dh, 11h, 7Dh, 21h, 7Dh, 32h, 7Dh, 42h
-                db 7Dh, 1Fh, 87h, 1Fh, 87h, 52h, 7Dh, 62h, 7Dh, 0E6h, 79h
-                db 12h, 7Ch, 6, 87h, 85h, 7Dh, 8Bh, 7Dh, 9Eh, 7Dh, 0ADh
-                db 7Dh, 0BCh, 7Dh, 0D4h, 7Dh, 2, 7Eh, 0E5h, 7Eh, 88h, 7Fh
-                db 85h, 81h, 91h, 81h, 9Dh, 81h, 70h, 80h, 0Fh, 82h, 0E3h
-                db 7Dh, 68h, 7Eh, 18h, 82h, 4Eh, 79h, 0A1h, 82h, 6Ch, 7Ch
-                db 0C2h, 82h, 0EFh, 7Ah, 5Bh, 7Bh, 7Fh, 7Bh, 83h, 7Bh
-                db 0B5h, 7Bh, 0C5h, 7Bh, 0E9h, 82h, 49h, 83h, 7Eh, 7Ch
-                db 75h, 7Ch, 67h, 83h, 54h, 83h, 0F7h, 80h, 3Ah, 81h, 5Bh
-                db 81h, 84h, 83h, 0A8h, 83h, 0D2h, 83h, 0E2h, 83h, 0F2h
-                db 83h, 0Fh, 84h, 16h, 84h, 0D5h, 84h, 4Fh, 80h, 2Bh, 7Bh
-                db 43h, 7Bh, 0AFh, 82h, 1Eh, 84h, 2Eh, 84h, 3Dh, 84h, 4Ch
-                db 84h, 0DAh, 81h, 59h, 84h, 7Eh, 84h, 0CBh, 7Eh, 61h
-                db 7Ah, 0A2h, 7Ah, 17h, 84h, 0CBh, 7Dh, 13h, 7Bh, 82h
-                db 84h, 9Dh, 84h, 0AFh, 84h, 0BEh, 84h, 50h, 0ADh, 86h
-                db 0C4h, 8Bh, 0D0h, 58h, 0EBh, 0
+acl_op_table    dw 7921h, 794Fh, 79FDh, 7A07h, 7A40h, 7A66h, 7AA7h, 7AC3h ; 94 near handler addresses (cs-relative), indexed by the ACL opcode: acl_dispatch_events does call cs:[7819h + 2 * op] . Operand lengths: tools/acl.py OPLEN.
+                dw 7ACEh, 81E8h, 7BD7h, 7C2Fh, 7C49h, 7C57h, 7C87h, 2 dup(7CEBh)
+                dw 7D01h, 7D11h, 7D21h, 7D32h, 7D42h, 2 dup(871Fh), 7D52h
+                dw 7D62h, 79E6h, 7C12h, 8706h, 7D85h, 7D8Bh, 7D9Eh, 7DADh
+                dw 7DBCh, 7DD4h, 7E02h, 7EE5h, 7F88h, 8185h, 8191h, 819Dh
+                dw 8070h, 820Fh, 7DE3h, 7E68h, 8218h, 794Eh, 82A1h, 7C6Ch
+                dw 82C2h, 7AEFh, 7B5Bh, 7B7Fh, 7B83h, 7BB5h, 7BC5h, 82E9h
+                dw 8349h, 7C7Eh, 7C75h, 8367h, 8354h, 80F7h, 813Ah, 815Bh
+                dw 8384h, 83A8h, 83D2h, 83E2h, 83F2h, 840Fh, 8416h, 84D5h
+                dw 804Fh, 7B2Bh, 7B43h, 82AFh, 841Eh, 842Eh, 843Dh, 844Ch
+                dw 81DAh, 8459h, 847Eh, 7ECBh, 7A61h, 7AA2h, 8417h, 7DCBh
+                dw 7B13h, 8482h, 849Dh, 84AFh, 84BEh
+
+; =============== S U B R O U T I N E =======================================
+
+; Deletes the thing id16 from the engine lists (like op 02 for the current object; calls destroy_thing).
+
+acl_op_00_delete_thing proc near
+                push    ax
+                lodsw
+                xchg    al, ah
+                mov     dx, ax
+                pop     ax
+                jmp     short $+2       ; Removes the thing with the id in dx from the world (queued deletion 162A9; creatures keep bit 15 set). [ported from cadaver1/cad 0x178de by sig16 match]
+acl_op_00_delete_thing endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -17787,7 +17908,7 @@ acl_dispatch_events endp
 destroy_thing   proc near               ; CODE XREF: verb_chest_toggle+50↑p
                                         ; verb_chest_toggle+62↑p ...
                 call    sub_17D79
-                jz      short locret_1794E
+                jz      short acl_op_2E_nop ; Op 2E: does nothing (a bare return).
                 mov     cx, dx
                 push    si
                 call    things_move_record ; ACL op 73: moves records around in the packed record array.
@@ -17803,8 +17924,8 @@ loc_1794A:                              ; CODE XREF: destroy_thing+1B↑j
                 call    thing_queue_delete ; Appends a thing id to the deletion list at ds:2F6.
                 pop     si
 
-locret_1794E:                           ; CODE XREF: destroy_thing+3↑j
-                retn
+acl_op_2E_nop:                          ; CODE XREF: destroy_thing+3↑j
+                retn                    ; Op 2E: does nothing (a bare return).
 destroy_thing   endp
 
 
@@ -17812,7 +17933,7 @@ destroy_thing   endp
 
 ; TAD service 2Ah / ACL op 01: places a thing.
 
-acl_op_place    proc near
+acl_op_01_place_thing proc near
                 push    ax
                 lodsw
                 xchg    al, ah
@@ -17825,7 +17946,7 @@ acl_op_place    proc near
                 jmp     loc_179E3
 ; ---------------------------------------------------------------------------
 
-loc_17960:                              ; CODE XREF: acl_op_place+C↑j
+loc_17960:                              ; CODE XREF: acl_op_01_place_thing+C↑j
                 mov     si, di
                 test    byte ptr [si+3], 80h
                 pushf
@@ -17842,7 +17963,7 @@ loc_17960:                              ; CODE XREF: acl_op_place+C↑j
                 jmp     short loc_179E3
 ; ---------------------------------------------------------------------------
 
-loc_17983:                              ; CODE XREF: acl_op_place+26↑j
+loc_17983:                              ; CODE XREF: acl_op_01_place_thing+26↑j
                 mov     dx, [si+6]
                 mov     ax, 2
                 call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
@@ -17861,7 +17982,7 @@ loc_17983:                              ; CODE XREF: acl_op_place+26↑j
                 jmp     short loc_179D0
 ; ---------------------------------------------------------------------------
 
-loc_179A8:                              ; CODE XREF: acl_op_place+41↑j
+loc_179A8:                              ; CODE XREF: acl_op_01_place_thing+41↑j
                 mov     dl, [si]
                 mov     dh, [si+1]
                 mov     ch, [si+2]
@@ -17883,8 +18004,8 @@ loc_179A8:                              ; CODE XREF: acl_op_place+41↑j
                 pop     si
                 jz      short loc_179E3
 
-loc_179D0:                              ; CODE XREF: acl_op_place+57↑j
-                                        ; acl_op_place+6B↑j
+loc_179D0:                              ; CODE XREF: acl_op_01_place_thing+57↑j
+                                        ; acl_op_01_place_thing+6B↑j
                 mov     [si], dl
                 mov     [si+1], dh
                 mov     [si+2], ch
@@ -17894,14 +18015,19 @@ loc_179D0:                              ; CODE XREF: acl_op_place+57↑j
                 mov     si, [si+8]
                 call    thing_fall      ; The fall path of a thing (table FB9A), started by gravity_scan or by a push.
 
-loc_179E3:                              ; CODE XREF: acl_op_place+E↑j
-                                        ; acl_op_place+1D↑j ...
+loc_179E3:                              ; CODE XREF: acl_op_01_place_thing+E↑j
+                                        ; acl_op_01_place_thing+1D↑j ...
                 pop     bp
                 pop     si
                 retn
-acl_op_place    endp
+acl_op_01_place_thing endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 1A id16: hides a thing (sets rec[3] bit 80h).
+
+acl_op_1A_hide_thing proc near
                 call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short locret_179FC
                 test    byte ptr [di+3], 80h
@@ -17913,17 +18039,33 @@ acl_op_place    endp
                 call    sub_1514D
                 pop     si
 
-locret_179FC:                           ; CODE XREF: seg000:79E9↑j
-                                        ; seg000:79F5↑j
+locret_179FC:                           ; CODE XREF: acl_op_1A_hide_thing+3↑j
+                                        ; acl_op_1A_hide_thing+F↑j
                 retn
-; ---------------------------------------------------------------------------
+acl_op_1A_hide_thing endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Removes the current object (destroy_thing).
+
+acl_op_02_delete_current proc near
                 mov     di, ds:9Ch
                 mov     dx, [di+4]
                 jmp     destroy_thing   ; Removes the thing with the id in dx from the world (queued deletion 162A9; creatures keep bit 15 set). [ported from cadaver1/cad 0x178de by sig16 match]
-; ---------------------------------------------------------------------------
+acl_op_02_delete_current endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 03 id16: if the thing animation record C starts with FEh (frozen by F9) sets it to 0 and advances: resumes the animation (doors, levers, traps).
+
+acl_op_03_resume_anim proc near
                 call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
-                jz      short locret_17A3E
+                jz      short nullsub_6
                 jmp     short $+2       ; Animation step after toggling a chest / thing (record flag bit 3; verbs 4 and 7 when header byte 0Ch bit 2).
+acl_op_03_resume_anim endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -17955,17 +18097,16 @@ locret_17A3D:                           ; CODE XREF: thing_anim_toggle+F↑j
                 retn
 thing_anim_toggle endp
 
-; ---------------------------------------------------------------------------
+; [00000001 BYTES: COLLAPSED FUNCTION nullsub_6. PRESS NUMPAD+ TO EXPAND]
+; [00000001 BYTES: COLLAPSED FUNCTION nullsub_7. PRESS NUMPAD+ TO EXPAND]
 
-locret_17A3E:                           ; CODE XREF: seg000:7A0A↑j
-                retn
-; ---------------------------------------------------------------------------
+; =============== S U B R O U T I N E =======================================
 
-locret_17A3F:                           ; CODE XREF: seg000:7A43↓j
-                retn
-; ---------------------------------------------------------------------------
+; Animation op (read as one of the animation ops 3/4/74/75 in the first notes); not decoded. ACL op 04h (handler of table 1000:7819), operand bytes: 2; not decoded.
+
+acl_op_04       proc near
                 call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
-                jz      short locret_17A3F
+                jz      short nullsub_7
                 mov     ds:0B0h, di
                 xor     ah, ah
                 mov     al, [di+0Eh]
@@ -17976,15 +18117,24 @@ locret_17A3F:                           ; CODE XREF: seg000:7A43↓j
                 mov     ds:0D4h, ax
                 call    sub_13DD3
                 retn
-; ---------------------------------------------------------------------------
+acl_op_04       endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; ACL op 55h (handler of table 1000:7819), operand bytes: 2; not decoded.
+
+acl_op_55       proc near
                 lodsw
                 xchg    al, ah
                 jmp     short loc_17A69
 ; ---------------------------------------------------------------------------
+
+acl_op_05_add_score:                    ; Op 05 n: ds:24C += n.
                 xor     ah, ah
                 lodsb
 
-loc_17A69:                              ; CODE XREF: seg000:7A64↑j
+loc_17A69:                              ; CODE XREF: acl_op_55+3↑j
                 push    ax
                 or      ax, ax
                 jns     short loc_17A8F
@@ -17999,30 +18149,39 @@ loc_17A69:                              ; CODE XREF: seg000:7A64↑j
                 mov     word ptr ds:24Ch, 0
                 mov     word ptr ds:24Eh, 0
 
-locret_17A8E:                           ; CODE XREF: seg000:7A80↑j
+locret_17A8E:                           ; CODE XREF: acl_op_55+1F↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_17A8F:                              ; CODE XREF: seg000:7A6C↑j
+loc_17A8F:                              ; CODE XREF: acl_op_55+B↑j
                 push    ax
                 mov     ax, 1Ah
                 call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ax
                 pop     ax
 
-loc_17A98:                              ; CODE XREF: seg000:7AC1↓j
+loc_17A98:                              ; CODE XREF: acl_op_56+1F↓j
                 add     ds:24Ch, ax
                 adc     word ptr ds:24Eh, 0
                 retn
-; ---------------------------------------------------------------------------
+acl_op_55       endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; ACL op 56h (handler of table 1000:7819), operand bytes: 2; not decoded.
+
+acl_op_56       proc near
                 lodsw
                 xchg    al, ah
                 jmp     short loc_17AAA
 ; ---------------------------------------------------------------------------
+
+acl_op_06_add_money:                    ; Op 06 n: adds n to the money counter ds:248 (32 bit) and n >> 2 to the score ds:24C.
                 xor     ah, ah
                 lodsb
 
-loc_17AAA:                              ; CODE XREF: seg000:7AA5↑j
+loc_17AAA:                              ; CODE XREF: acl_op_56+3↑j
                 add     ds:248h, ax
                 adc     word ptr ds:24Ah, 0
                 push    ax
@@ -18034,7 +18193,14 @@ loc_17AAA:                              ; CODE XREF: seg000:7AA5↑j
                 shr     ax, 1
                 shr     ax, 1
                 jmp     short loc_17A98
-; ---------------------------------------------------------------------------
+acl_op_56       endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 07 id16: puts a thing on the active list ds:B8 (active_list_add).
+
+acl_op_07_activate proc near
                 push    ax
                 lodsw
                 xchg    al, ah
@@ -18042,7 +18208,14 @@ loc_17AAA:                              ; CODE XREF: seg000:7AA5↑j
                 pop     ax
                 call    active_list_add ; Adds a thing id to the active (moving) creature list at ds:B8 (count + 6 ids); ACL op 07.
                 retn
-; ---------------------------------------------------------------------------
+acl_op_07_activate endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 08 id16: removes a thing from the active list ds:B8 unless its A[5] bit 7 is set (active_list_remove).
+
+acl_op_08_deactivate proc near
                 push    ax
                 lodsw
                 xchg    al, ah
@@ -18053,16 +18226,23 @@ loc_17AAA:                              ; CODE XREF: seg000:7AA5↑j
                 mov     di, ds:9Ch
                 mov     dx, [di+4]
 
-loc_17AE0:                              ; CODE XREF: seg000:7AD7↑j
+loc_17AE0:                              ; CODE XREF: acl_op_08_deactivate+9↑j
                 xor     bh, bh
                 mov     bl, [di+0Ch]
                 test    byte ptr [bx+di+5], 80h
                 jnz     short locret_17AEE
                 call    active_list_remove ; Removes a thing id from the active list at ds:B8; ACL ops 08 / 4Bh.
 
-locret_17AEE:                           ; CODE XREF: seg000:7AE9↑j
+locret_17AEE:                           ; CODE XREF: acl_op_08_deactivate+1B↑j
                 retn
-; ---------------------------------------------------------------------------
+acl_op_08_deactivate endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; ACL op 32h (handler of table 1000:7819), operand bytes: 2; not decoded.
+
+acl_op_32       proc near
                 call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short locret_17B12
                 push    si
@@ -18078,9 +18258,16 @@ locret_17AEE:                           ; CODE XREF: seg000:7AE9↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-locret_17B12:                           ; CODE XREF: seg000:7AF2↑j
+locret_17B12:                           ; CODE XREF: acl_op_32+3↑j
                 retn
-; ---------------------------------------------------------------------------
+acl_op_32       endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; ACL op 59h (handler of table 1000:7819), operand bytes: 2; not decoded.
+
+acl_op_59       proc near
                 call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short locret_17B28
                 xor     bh, bh
@@ -18092,19 +18279,20 @@ locret_17B12:                           ; CODE XREF: seg000:7AF2↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-locret_17B28:                           ; CODE XREF: seg000:7B16↑j
+locret_17B28:                           ; CODE XREF: acl_op_59+3↑j
                 retn
-; ---------------------------------------------------------------------------
+acl_op_59       endp
 
-locret_17B29:                           ; CODE XREF: seg000:7B2E↓j
-                retn
-; ---------------------------------------------------------------------------
+; [00000001 BYTES: COLLAPSED FUNCTION nullsub_8. PRESS NUMPAD+ TO EXPAND]
+; [00000001 BYTES: COLLAPSED FUNCTION nullsub_9. PRESS NUMPAD+ TO EXPAND]
 
-locret_17B2A:                           ; CODE XREF: seg000:7B46↓j
-                retn
-; ---------------------------------------------------------------------------
+; =============== S U B R O U T I N E =======================================
+
+; Op 4A id16: checked form of op 07 (id validated by thing_id_validate, A[5] bit 7 cleared, active_list_add).
+
+acl_op_4A_activate_checked proc near
                 call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
-                jz      short locret_17B29
+                jz      short nullsub_8
                 xor     bh, bh
                 mov     bl, [di+0Ch]
                 test    byte ptr [bx+di+5], 80h
@@ -18113,9 +18301,16 @@ locret_17B2A:                           ; CODE XREF: seg000:7B46↓j
                 popf
                 call    active_list_add ; Adds a thing id to the active (moving) creature list at ds:B8 (count + 6 ids); ACL op 07.
                 retn
-; ---------------------------------------------------------------------------
+acl_op_4A_activate_checked endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 4B id16: checked form of op 08 (A[5] bit 7 set, active_list_remove).
+
+acl_op_4B_deactivate_checked proc near
                 call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
-                jz      short locret_17B2A
+                jz      short nullsub_9
                 xor     bh, bh
                 mov     bl, [di+0Ch]
                 test    byte ptr [bx+di+5], 80h
@@ -18124,7 +18319,14 @@ locret_17B2A:                           ; CODE XREF: seg000:7B46↓j
                 popf
                 call    active_list_remove ; Removes a thing id from the active list at ds:B8; ACL ops 08 / 4Bh.
                 retn
-; ---------------------------------------------------------------------------
+acl_op_4B_deactivate_checked endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; ACL op 33h (handler of table 1000:7819), operand bytes: 1; not decoded.
+
+acl_op_33       proc near
                 call    sound_reset_wait ; Silence request: driver [8] = FFh, [9] = 0, then spins until the driver has acknowledged by changing [8]. Called when a level is (re)started. [ported from cadaver1/cad 0x115eb by sig16 match]
                 call    sub_1875B
                 lodsb
@@ -18139,13 +18341,27 @@ locret_17B2A:                           ; CODE XREF: seg000:7B46↓j
                 jmp     loc_10097
 ; ---------------------------------------------------------------------------
 
-locret_17B7E:                           ; CODE XREF: seg000:7B64↑j
+locret_17B7E:                           ; CODE XREF: acl_op_33+9↑j
                 retn
-; ---------------------------------------------------------------------------
+acl_op_33       endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; ACL op 34h (handler of table 1000:7819), operand bytes: 2; not decoded.
+
+acl_op_34       proc near
                 lodsw
                 xchg    al, ah
                 retn
-; ---------------------------------------------------------------------------
+acl_op_34       endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; ACL op 35h (handler of table 1000:7819), operand bytes: 2; not decoded.
+
+acl_op_35       proc near
                 call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short locret_17BB4
                 xor     ah, ah
@@ -18164,15 +18380,22 @@ locret_17B7E:                           ; CODE XREF: seg000:7B64↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_17BAA:                              ; CODE XREF: seg000:7B93↑j
+loc_17BAA:                              ; CODE XREF: acl_op_35+10↑j
                 mov     word ptr ds:59Ah, 28h ; '('
                 call    queue_message_event ; Queues event 8 with argument ds:59A (a system message number). [ported from cadaver1/cad 0x15c9c by sig16 match]
                 retn
 ; ---------------------------------------------------------------------------
 
-locret_17BB4:                           ; CODE XREF: seg000:7B86↑j
+locret_17BB4:                           ; CODE XREF: acl_op_35+3↑j
                 retn
-; ---------------------------------------------------------------------------
+acl_op_35       endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 36: sets flags2 (rec[15]) bit 2 of the thing.
+
+acl_op_36_set_flags2_bit2 proc near
                 call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short locret_17BD5
                 test    byte ptr [di+0Fh], 4
@@ -18181,8 +18404,10 @@ locret_17BB4:                           ; CODE XREF: seg000:7B86↑j
                 popf
                 retn
 ; ---------------------------------------------------------------------------
-                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
-                jz      short locret_17BD6
+
+acl_op_37_clear_flags2_bit2:            ; Op 37: clears flags2 (rec[15]) bit 2 of the thing.
+                call    thing_id_validate
+                jz      short nullsub_10
                 test    byte ptr [di+0Fh], 4
                 pushf
                 and     byte ptr [di+0Fh], 0FBh
@@ -18190,13 +18415,17 @@ locret_17BB4:                           ; CODE XREF: seg000:7B86↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-locret_17BD5:                           ; CODE XREF: seg000:7BB8↑j
+locret_17BD5:                           ; CODE XREF: acl_op_36_set_flags2_bit2+3↑j
                 retn
-; ---------------------------------------------------------------------------
+acl_op_36_set_flags2_bit2 endp
 
-locret_17BD6:                           ; CODE XREF: seg000:7BC8↑j
-                retn
-; ---------------------------------------------------------------------------
+; [00000001 BYTES: COLLAPSED FUNCTION nullsub_10. PRESS NUMPAD+ TO EXPAND]
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 0A id8: clears the word at [rec + 2] of door record id.
+
+acl_op_0A_door_clear proc near
                 xor     dh, dh
                 mov     dl, [si]
                 inc     si
@@ -18206,12 +18435,12 @@ locret_17BD6:                           ; CODE XREF: seg000:7BC8↑j
                 jz      short locret_17C08
                 mov     word ptr [di+2], 0
 
-loc_17BED:                              ; CODE XREF: seg000:7C2C↓j
+loc_17BED:                              ; CODE XREF: acl_op_1B_door_set+1A↓j
                 mov     di, ds:5Eh
                 add     di, 6
                 mov     cx, 7
 
-loc_17BF7:                              ; CODE XREF: seg000:7BFE↓j
+loc_17BF7:                              ; CODE XREF: acl_op_0A_door_clear+27↓j
                 cmp     [di], dx
                 jz      short loc_17C09
                 add     di, 2
@@ -18221,18 +18450,25 @@ loc_17BF7:                              ; CODE XREF: seg000:7BFE↓j
                 call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ax
 
-locret_17C08:                           ; CODE XREF: seg000:7BE6↑j
-                                        ; seg000:7C25↓j
+locret_17C08:                           ; CODE XREF: acl_op_0A_door_clear+F↑j
+                                        ; acl_op_1B_door_set+13↓j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_17C09:                              ; CODE XREF: seg000:7BF9↑j
+loc_17C09:                              ; CODE XREF: acl_op_0A_door_clear+22↑j
                 push    ax
                 mov     ax, 12h
                 call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ax
                 retn
-; ---------------------------------------------------------------------------
+acl_op_0A_door_clear endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 1B id8 word: stores the word at [rec + 2] of door record id (section 1, 8-byte records).
+
+acl_op_1B_door_set proc near
                 xor     dh, dh
                 mov     dl, [si]
                 inc     si
@@ -18246,13 +18482,17 @@ loc_17C09:                              ; CODE XREF: seg000:7BF9↑j
                 mov     [di+2], ax
                 xchg    al, ah
                 jmp     short loc_17BED
-; ---------------------------------------------------------------------------
+acl_op_1B_door_set endp
 
-locret_17C2E:                           ; CODE XREF: seg000:7C32↓j
-                retn
-; ---------------------------------------------------------------------------
+; [00000001 BYTES: COLLAPSED FUNCTION nullsub_11. PRESS NUMPAD+ TO EXPAND]
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 0B id16: movement state B[0] := 0, B[1]++ if it was 4.
+
+acl_op_0B_move_state_reset proc near
                 call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
-                jz      short locret_17C2E
+                jz      short nullsub_11
                 xor     ah, ah
                 mov     al, [di+0Dh]
                 add     di, ax
@@ -18261,21 +18501,32 @@ locret_17C2E:                           ; CODE XREF: seg000:7C32↓j
                 jnz     short loc_17C44
                 inc     byte ptr [di+1]
 
-loc_17C44:                              ; CODE XREF: seg000:7C3F↑j
+loc_17C44:                              ; CODE XREF: acl_op_0B_move_state_reset+10↑j
                 mov     byte ptr [di], 0
                 retn
-; ---------------------------------------------------------------------------
+acl_op_0B_move_state_reset endp
 
-locret_17C48:                           ; CODE XREF: seg000:7C4C↓j
-                retn
-; ---------------------------------------------------------------------------
+; [00000001 BYTES: COLLAPSED FUNCTION nullsub_12. PRESS NUMPAD+ TO EXPAND]
+
+; =============== S U B R O U T I N E =======================================
+
+; ACL op 0Ch (handler of table 1000:7819), operand bytes: 2; not decoded.
+
+acl_op_0C       proc near
                 call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
-                jz      short locret_17C48
+                jz      short nullsub_12
                 xor     bh, bh
                 mov     bl, [di+0Dh]
                 mov     byte ptr [bx+di], 1
                 retn
-; ---------------------------------------------------------------------------
+acl_op_0C       endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; ACL op 0Dh (handler of table 1000:7819), operand bytes: 1; not decoded.
+
+acl_op_0D       proc near
                 xor     ah, ah
                 lodsb
                 sub     ds:248h, ax
@@ -18285,30 +18536,43 @@ locret_17C48:                           ; CODE XREF: seg000:7C4C↓j
                 call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ax
                 retn
-; ---------------------------------------------------------------------------
+acl_op_0D       endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 30: IF NOT ds:605 block (the negated op 0E).
+
+acl_op_30_if_not proc near
                 cmp     byte ptr ds:605h, 0
                 jnz     short loc_17CBC
                 jmp     short loc_17C8E
 ; ---------------------------------------------------------------------------
+
+acl_op_3B_if_ne:                        ; Op 3B k: IF block when ds:605 != k.
                 lodsb
                 cmp     al, ds:605h
                 jnz     short loc_17C8E
                 jmp     short loc_17CBC
 ; ---------------------------------------------------------------------------
+
+acl_op_3A_if_eq:                        ; Op 3A k: IF block when ds:605 == k.
                 lodsb
                 cmp     al, ds:605h
                 jz      short loc_17C8E
                 jmp     short loc_17CBC
 ; ---------------------------------------------------------------------------
+
+acl_op_0E_if:                           ; Op 0E (IF): runs the block to opcode 16h when the condition flag ds:605 is non-zero (clears it); optional ELSE (0Fh len ...).
                 cmp     byte ptr ds:605h, 0
                 jz      short loc_17CBC
 
-loc_17C8E:                              ; CODE XREF: seg000:7C73↑j
-                                        ; seg000:7C7A↑j ...
+loc_17C8E:                              ; CODE XREF: acl_op_30_if_not+7↑j
+                                        ; acl_op_30_if_not+E↑j ...
                 mov     byte ptr ds:605h, 0
                 inc     si
 
-loc_17C94:                              ; CODE XREF: seg000:7CAC↓j
+loc_17C94:                              ; CODE XREF: acl_op_30_if_not+40↓j
                 xor     ah, ah
                 lodsb
                 cmp     al, 16h
@@ -18325,7 +18589,7 @@ loc_17C94:                              ; CODE XREF: seg000:7CAC↓j
                 jmp     short loc_17C94
 ; ---------------------------------------------------------------------------
 
-loc_17CAE:                              ; CODE XREF: seg000:7C99↑j
+loc_17CAE:                              ; CODE XREF: acl_op_30_if_not+2D↑j
                 cmp     byte ptr [si], 0Fh
                 jnz     short locret_17CE9
                 inc     si
@@ -18335,8 +18599,8 @@ loc_17CAE:                              ; CODE XREF: seg000:7C99↑j
                 jmp     short locret_17CE9
 ; ---------------------------------------------------------------------------
 
-loc_17CBC:                              ; CODE XREF: seg000:7C71↑j
-                                        ; seg000:7C7C↑j ...
+loc_17CBC:                              ; CODE XREF: acl_op_30_if_not+5↑j
+                                        ; acl_op_30_if_not+10↑j ...
                 mov     byte ptr ds:605h, 0
                 xor     ah, ah
                 mov     al, [si]
@@ -18345,7 +18609,7 @@ loc_17CBC:                              ; CODE XREF: seg000:7C71↑j
                 jnz     short locret_17CE9
                 add     si, 2
 
-loc_17CCF:                              ; CODE XREF: seg000:7CE7↓j
+loc_17CCF:                              ; CODE XREF: acl_op_30_if_not+7B↓j
                 xor     ah, ah
                 lodsb
                 cmp     al, 16h
@@ -18362,91 +18626,145 @@ loc_17CCF:                              ; CODE XREF: seg000:7CE7↓j
                 jmp     short loc_17CCF
 ; ---------------------------------------------------------------------------
 
-locret_17CE9:                           ; CODE XREF: seg000:7CB1↑j
-                                        ; seg000:7CBA↑j ...
+locret_17CE9:                           ; CODE XREF: acl_op_30_if_not+45↑j
+                                        ; acl_op_30_if_not+4E↑j ...
                 retn
-; ---------------------------------------------------------------------------
+acl_op_30_if_not endp
 
-locret_17CEA:                           ; CODE XREF: seg000:7CEE↓j
-                                        ; seg000:7D04↓j ...
-                retn
-; ---------------------------------------------------------------------------
+; [00000001 BYTES: COLLAPSED FUNCTION nullsub_13. PRESS NUMPAD+ TO EXPAND]
+
+; =============== S U B R O U T I N E =======================================
+
+; Ops 0F / 10 (shared handler): condition tests on a thing flag bit (see docs/formats.md, ACL virtual machine).
+
+acl_op_0F_10_test_flag proc near
                 call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
-                jz      short locret_17CEA
+                jz      short nullsub_13
                 test    byte ptr [di+3], 1
                 jz      short loc_17CFB
 
-loc_17CF6:                              ; CODE XREF: seg000:7D2A↓j
-                                        ; seg000:7D95↓j ...
+loc_17CF6:                              ; CODE XREF: acl_op_13_test_flag+9↓j
+                                        ; acl_op_1E_test_current_flag0+A↓j ...
                 inc     byte ptr ds:605h
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_17CFB:                              ; CODE XREF: seg000:7CF4↑j
+loc_17CFB:                              ; CODE XREF: acl_op_0F_10_test_flag+9↑j
                 mov     byte ptr ds:605h, 0
                 retn
-; ---------------------------------------------------------------------------
+acl_op_0F_10_test_flag endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 11 id16: sets rec[3] bit 0 of the thing.
+
+acl_op_11_set_flag0 proc near
                 call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
-                jz      short locret_17CEA
+                jz      short nullsub_13
                 test    byte ptr [di+3], 1
                 pushf
                 or      byte ptr [di+3], 1
                 popf
                 retn
-; ---------------------------------------------------------------------------
+acl_op_11_set_flag0 endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 12 id16: clears rec[3] bit 0 of the thing.
+
+acl_op_12_clear_flag0 proc near
                 call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
-                jz      short locret_17CEA
+                jz      short nullsub_13
                 test    byte ptr [di+3], 1
                 pushf
                 and     byte ptr [di+3], 0FEh
                 popf
                 retn
-; ---------------------------------------------------------------------------
+acl_op_12_clear_flag0 endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 13 id16: condition test of a thing flag bit.
+
+acl_op_13_test_flag proc near
                 call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
-                jz      short locret_17CEA
+                jz      short nullsub_13
                 test    byte ptr [di+3], 2
                 jnz     short loc_17CF6
                 mov     byte ptr ds:605h, 0
                 retn
-; ---------------------------------------------------------------------------
+acl_op_13_test_flag endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 14 id16: sets rec[3] bit 1 of the thing.
+
+acl_op_14_set_flag1 proc near
                 call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
-                jz      short locret_17CEA
+                jz      short nullsub_13
                 test    byte ptr [di+3], 2
                 pushf
                 or      byte ptr [di+3], 2
                 popf
                 retn
-; ---------------------------------------------------------------------------
+acl_op_14_set_flag1 endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 15 id16: clears rec[3] bit 1 of the thing.
+
+acl_op_15_clear_flag1 proc near
                 call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
-                jz      short locret_17CEA
+                jz      short nullsub_13
                 test    byte ptr [di+3], 2
                 pushf
                 and     byte ptr [di+3], 0FDh
                 popf
                 retn
-; ---------------------------------------------------------------------------
+acl_op_15_clear_flag1 endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 18 id16: toggles rec[3] bit 0 of the thing.
+
+acl_op_18_toggle_flag0 proc near
                 call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
-                jz      short locret_17CEA
+                jz      short nullsub_13
                 test    byte ptr [di+3], 1
                 pushf
                 xor     byte ptr [di+3], 1
                 popf
                 retn
-; ---------------------------------------------------------------------------
+acl_op_18_toggle_flag0 endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 19 id16: toggles rec[3] bit 1 of the thing.
+
+acl_op_19_toggle_flag1 proc near
                 call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
-                jz      short locret_17CEA
+                jz      short nullsub_13
                 test    byte ptr [di+3], 2
                 pushf
                 xor     byte ptr [di+3], 2
                 popf
                 retn
+acl_op_19_toggle_flag1 endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
 ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
 
-thing_id_validate proc near             ; CODE XREF: seg000:79E6↑p
-                                        ; seg000:7A07↑p ...
+thing_id_validate proc near             ; CODE XREF: acl_op_1A_hide_thing↑p
+                                        ; acl_op_03_resume_anim↑p ...
                 push    ax
                 lodsw
                 xchg    al, ah
@@ -18470,46 +18788,88 @@ locret_17D84:                           ; CODE XREF: sub_17D79+3↑j
                 retn
 sub_17D79       endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 1D: disarms the running handler (clears its keep-armed bit).
+
+acl_op_1D_disarm proc near
                 mov     byte ptr ds:[bp+1], 0FFh
                 retn
-; ---------------------------------------------------------------------------
+acl_op_1D_disarm endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 1E: tests bit 0 of the current object flags -> ds:605.
+
+acl_op_1E_test_current_flag0 proc near
                 mov     di, ds:9Ch
                 test    byte ptr [di+3], 1
                 jz      short loc_17D98
                 jmp     loc_17CF6
 ; ---------------------------------------------------------------------------
 
-loc_17D98:                              ; CODE XREF: seg000:7D93↑j
+loc_17D98:                              ; CODE XREF: acl_op_1E_test_current_flag0+8↑j
                 mov     byte ptr ds:605h, 0
                 retn
-; ---------------------------------------------------------------------------
+acl_op_1E_test_current_flag0 endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 1F: clears bit 0 of the current object flags.
+
+acl_op_1F_clear_current_flag0 proc near
                 mov     di, ds:9Ch
                 test    byte ptr [di+3], 1
                 pushf
                 and     byte ptr [di+3], 0FEh
                 popf
                 retn
-; ---------------------------------------------------------------------------
+acl_op_1F_clear_current_flag0 endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 20: sets bit 0 of the current object flags.
+
+acl_op_20_set_current_flag0 proc near
                 mov     di, ds:9Ch
                 test    byte ptr [di+3], 1
                 pushf
                 or      byte ptr [di+3], 1
                 popf
                 retn
-; ---------------------------------------------------------------------------
+acl_op_20_set_current_flag0 endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 21: toggles bit 0 of the current object flags.
+
+acl_op_21_toggle_current_flag0 proc near
                 mov     di, ds:9Ch
                 test    byte ptr [di+3], 1
                 pushf
                 xor     byte ptr [di+3], 1
                 popf
                 retn
-; ---------------------------------------------------------------------------
+acl_op_21_toggle_current_flag0 endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; ACL op 58h (handler of table 1000:7819), operand bytes: 1; not decoded.
+
+acl_op_58       proc near
                 lodsb
                 cmp     al, ds:6E0h
                 jnz     short loc_17DFC
                 jmp     short loc_17DE0
 ; ---------------------------------------------------------------------------
+
+acl_op_22_test_carried:                 ; Op 22 id16: condition "the player carries thing id" (carried_has_thing).
                 push    ax
                 lodsw
                 xchg    al, ah
@@ -18518,10 +18878,12 @@ loc_17D98:                              ; CODE XREF: seg000:7D93↑j
                 call    carried_has_thing ; ACL op 22h / chest key check: walks the carried list (section 8) for the thing id.
                 jz      short loc_17DFC
 
-loc_17DE0:                              ; CODE XREF: seg000:7DD2↑j
+loc_17DE0:                              ; CODE XREF: acl_op_58+7↑j
                 jmp     loc_17CF6
 ; ---------------------------------------------------------------------------
-                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
+
+acl_op_2B_test_room:                    ; Op 2B: condition on the thing room (FEh = the current room).
+                call    thing_id_validate
                 mov     dl, [si]
                 inc     si
                 xor     dh, dh
@@ -18529,17 +18891,24 @@ loc_17DE0:                              ; CODE XREF: seg000:7DD2↑j
                 jnz     short loc_17DF4
                 mov     dx, ds:232h
 
-loc_17DF4:                              ; CODE XREF: seg000:7DEE↑j
+loc_17DF4:                              ; CODE XREF: acl_op_58+23↑j
                 cmp     dl, [di+0Ah]
                 jnz     short loc_17DFC
                 jmp     loc_17CF6
 ; ---------------------------------------------------------------------------
 
-loc_17DFC:                              ; CODE XREF: seg000:7DD0↑j
-                                        ; seg000:7DDE↑j ...
+loc_17DFC:                              ; CODE XREF: acl_op_58+5↑j
+                                        ; acl_op_58+13↑j ...
                 mov     byte ptr ds:605h, 0
                 retn
-; ---------------------------------------------------------------------------
+acl_op_58       endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 23 (35): give (not ported).
+
+acl_op_23_give  proc near
                 push    ax
                 mov     al, byte ptr ss:path_lev_mp1 ; ASCIIZ file name 'data\\?\\lev?.mp1' (in the initialised stack segment, ss:4C8F). [ported from cadaver1/cad 0x70d0f by content match]
                 cmp     al, 44h ; 'D'
@@ -18558,12 +18927,12 @@ loc_17DFC:                              ; CODE XREF: seg000:7DD0↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_17E28:                              ; CODE XREF: seg000:7E0A↑j
+loc_17E28:                              ; CODE XREF: acl_op_23_give+8↑j
                 call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jmp     short $+2
 ; ---------------------------------------------------------------------------
 
-loc_17E2D:                              ; CODE XREF: seg000:7E2B↑j
+loc_17E2D:                              ; CODE XREF: acl_op_23_give+29↑j
                 xor     ah, ah
                 mov     al, ds:6ADh
                 cmp     ax, ds:5A0h
@@ -18589,12 +18958,14 @@ loc_17E2D:                              ; CODE XREF: seg000:7E2B↑j
                 pop     si
                 call    sub_1514D
 
-locret_17E66:                           ; CODE XREF: seg000:7E3F↑j
+locret_17E66:                           ; CODE XREF: acl_op_23_give+3D↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-locret_17E67:                           ; CODE XREF: seg000:7E36↑j
+locret_17E67:                           ; CODE XREF: acl_op_23_give+34↑j
                 retn
+acl_op_23_give  endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -18653,7 +19024,9 @@ loc_17EC1:                              ; CODE XREF: spawn_at_thing_dir+53↑j
                 mov     ch, [si+2]
                 jmp     short loc_17EF5
 ; ---------------------------------------------------------------------------
-                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
+
+acl_op_54_spawn_offset:                 ; Op 54 A B dx dy z room: spawn like op 2C with a position offset.
+                call    thing_id_validate
                 push    di
                 call    sub_17F3A
                 pop     si
@@ -18665,6 +19038,8 @@ loc_17EC1:                              ; CODE XREF: spawn_at_thing_dir+53↑j
                 add     bx, 3
                 jmp     short loc_17EF5
 ; ---------------------------------------------------------------------------
+
+acl_op_24_spawn_at:                     ; Op 24 id, x y z, room: spawns a copy of thing id at the coordinates (request list ds:346, see spawn_at_thing_dir).
                 call    sub_17F3A
                 mov     ah, 0Fh
                 mov     dl, [bx]
@@ -18756,7 +19131,12 @@ loc_17F4C:                              ; CODE XREF: sub_17F3A+9↑j
                 retn
 sub_17F3A       endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 25 room, dx dy, z: ds:232 := room, landing offsets ds:592 / 594, then room_enter (= TAD service 10h).
+
+acl_op_25_change_room proc near
                 mov     di, ds:5Ch
                 mov     byte ptr [di], 0
                 mov     byte ptr [di+2], 0
@@ -18786,7 +19166,7 @@ sub_17F3A       endp
                 call    room_enter      ; Loads and enters room ds:232h: fetches the player/room records (sub_1410E), sets ds:5Ch (player position record) / ds:5Eh (room record), calls room_set_bounds, floor origin setup, then sub_14A00 (build objects, walls, exits). Can be called directly in the emulator for any valid room number (tools/emu_call.py) - used as ground truth for exits and wall limits of all 72 rooms of level 1. [ported from cadaver1/cad 0x1da60 by sig16 match]
                 jz      short loc_18048
 
-loc_17FCD:                              ; CODE XREF: seg000:7FF7↓j
+loc_17FCD:                              ; CODE XREF: acl_op_25_change_room+6F↓j
                 mov     si, ds:5Ch
                 mov     es, word ptr ds:26h
                 mov     di, ds:28h
@@ -18805,7 +19185,7 @@ loc_17FCD:                              ; CODE XREF: seg000:7FF7↓j
                 jmp     loc_1825B
 ; ---------------------------------------------------------------------------
 
-loc_17FFC:                              ; CODE XREF: seg000:7FE7↑j
+loc_17FFC:                              ; CODE XREF: acl_op_25_change_room+5F↑j
                 mov     si, ds:5Ch
                 push    dx
                 push    cx
@@ -18838,11 +19218,18 @@ loc_17FFC:                              ; CODE XREF: seg000:7FE7↑j
                 mov     ds:596h, ax
                 call    room_enter      ; Loads and enters room ds:232h: fetches the player/room records (sub_1410E), sets ds:5Ch (player position record) / ds:5Eh (room record), calls room_set_bounds, floor origin setup, then sub_14A00 (build objects, walls, exits). Can be called directly in the emulator for any valid room number (tools/emu_call.py) - used as ground truth for exits and wall limits of all 72 rooms of level 1. [ported from cadaver1/cad 0x1da60 by sig16 match]
 
-loc_18048:                              ; CODE XREF: seg000:7FCB↑j
+loc_18048:                              ; CODE XREF: acl_op_25_change_room+43↑j
                 mov     byte ptr ds:610h, 1
                 pop     si
                 retn
-; ---------------------------------------------------------------------------
+acl_op_25_change_room endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 49 A B: moves thing B to where thing A is (same placement routine as thing_place_into_room; a carried A = the player place).
+
+acl_op_49_move_thing_to_thing proc near
                 call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 mov     bx, di
                 call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
@@ -18853,11 +19240,13 @@ loc_18048:                              ; CODE XREF: seg000:7FCB↑j
                 mov     ah, 0FEh
                 mov     bx, ds:5Ch
 
-loc_18066:                              ; CODE XREF: seg000:805E↑j
+loc_18066:                              ; CODE XREF: acl_op_49_move_thing_to_thing+F↑j
                 mov     dl, [bx]
                 mov     dh, [bx+1]
                 mov     ch, [bx+2]
                 jmp     short loc_18081
+acl_op_49_move_thing_to_thing endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -18875,7 +19264,7 @@ thing_place_into_room proc near         ; CODE XREF: verb_chest_toggle+A9↑p
                 mov     ch, [si]
                 inc     si
 
-loc_18081:                              ; CODE XREF: seg000:806E↑j
+loc_18081:                              ; CODE XREF: acl_op_49_move_thing_to_thing+1F↑j
                 mov     ds:76Ah, bp
                 push    dx
                 push    cx
@@ -18952,7 +19341,12 @@ loc_180EC:                              ; CODE XREF: thing_place_into_room+68↑
                 retn
 thing_place_into_room endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 3E addr value: sets a variable named by a pseudo address (bit 15 = byte value; see acl_pseudo_address).
+
+acl_op_3E_set_pseudo proc near
                 push    ax
                 lodsw
                 xchg    al, ah
@@ -18970,18 +19364,20 @@ thing_place_into_room endp
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_18111:                              ; CODE XREF: seg000:8106↑j
+loc_18111:                              ; CODE XREF: acl_op_3E_set_pseudo+F↑j
                 lodsb
                 call    acl_pseudo_address ; Maps the pseudo address of ACL ops 3Eh..40h: 048E -> current room (ds:232), 0864 -> carry capacity (ds:5A0), anything else -> energy (ds:23A). (Cadaver 2 has additional cases)
                 mov     [bx], al
                 retn
+acl_op_3E_set_pseudo endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
 ; Maps the pseudo address of ACL ops 3Eh..40h: 048E -> current room (ds:232), 0864 -> carry capacity (ds:5A0), anything else -> energy (ds:23A). (Cadaver 2 has additional cases)
 
-acl_pseudo_address proc near            ; CODE XREF: seg000:810B↑p
-                                        ; seg000:8112↑p ...
+acl_pseudo_address proc near            ; CODE XREF: acl_op_3E_set_pseudo+14↑p
+                                        ; acl_op_3E_set_pseudo+1B↑p ...
                 cmp     bx, 48Eh
                 jz      short loc_18136
                 cmp     bx, 864h
@@ -19006,7 +19402,12 @@ loc_18136:                              ; CODE XREF: acl_pseudo_address+4↑j
                 retn
 acl_pseudo_address endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 3F addr value: adds to a pseudo address variable.
+
+acl_op_3F_add_pseudo proc near
                 push    ax
                 lodsw
                 xchg    al, ah
@@ -19024,12 +19425,19 @@ acl_pseudo_address endp
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_18154:                              ; CODE XREF: seg000:8149↑j
+loc_18154:                              ; CODE XREF: acl_op_3F_add_pseudo+F↑j
                 lodsb
                 call    acl_pseudo_address ; Maps the pseudo address of ACL ops 3Eh..40h: 048E -> current room (ds:232), 0864 -> carry capacity (ds:5A0), anything else -> energy (ds:23A). (Cadaver 2 has additional cases)
                 add     [bx], al
                 retn
-; ---------------------------------------------------------------------------
+acl_op_3F_add_pseudo endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 40 addr value mode: compares a pseudo address variable (0 >, 1 <, 2 ==, 3 !=) -> ds:605.
+
+acl_op_40_test_pseudo proc near
                 xor     ax, ax
                 xor     cx, cx
                 push    ax
@@ -19049,16 +19457,18 @@ loc_18154:                              ; CODE XREF: seg000:8149↑j
                 jmp     short loc_18180
 ; ---------------------------------------------------------------------------
 
-loc_1817A:                              ; CODE XREF: seg000:816E↑j
+loc_1817A:                              ; CODE XREF: acl_op_40_test_pseudo+13↑j
                 lodsb
                 call    acl_pseudo_address ; Maps the pseudo address of ACL ops 3Eh..40h: 048E -> current room (ds:232), 0864 -> carry capacity (ds:5A0), anything else -> energy (ds:23A). (Cadaver 2 has additional cases)
                 mov     cl, [bx]
 
-loc_18180:                              ; CODE XREF: seg000:8178↑j
+loc_18180:                              ; CODE XREF: acl_op_40_test_pseudo+1D↑j
                 mov     dl, [si]
                 inc     si
                 jmp     short loc_181B1
 ; ---------------------------------------------------------------------------
+
+acl_op_26_set_var:                      ; Op 26 n k: script variable ds:611+n := k.
                 xor     ah, ah
                 lodsb
                 mov     di, 611h
@@ -19067,6 +19477,8 @@ loc_18180:                              ; CODE XREF: seg000:8178↑j
                 mov     [di], al
                 retn
 ; ---------------------------------------------------------------------------
+
+acl_op_27_add_var:                      ; Op 27 n k: script variable ds:611+n += k.
                 xor     ah, ah
                 lodsb
                 mov     di, 611h
@@ -19075,6 +19487,8 @@ loc_18180:                              ; CODE XREF: seg000:8178↑j
                 add     [di], al
                 retn
 ; ---------------------------------------------------------------------------
+
+acl_op_28_test_var:                     ; Op 28 n k mode: compares script variable ds:611+n with k (modes >, <, ==, !=) -> ds:605.
                 xor     ax, ax
                 xor     cx, cx
                 xor     bh, bh
@@ -19087,7 +19501,7 @@ loc_18180:                              ; CODE XREF: seg000:8178↑j
                 inc     si
                 lodsb
 
-loc_181B1:                              ; CODE XREF: seg000:8183↑j
+loc_181B1:                              ; CODE XREF: acl_op_40_test_pseudo+28↑j
                 or      dl, dl
                 jz      short loc_181C4
                 dec     dl
@@ -19097,32 +19511,39 @@ loc_181B1:                              ; CODE XREF: seg000:8183↑j
                 cmp     cx, ax
                 jz      short loc_181D4
 
-loc_181C1:                              ; CODE XREF: seg000:81C6↓j
-                                        ; seg000:81CC↓j ...
+loc_181C1:                              ; CODE XREF: acl_op_40_test_pseudo+6B↓j
+                                        ; acl_op_40_test_pseudo+71↓j ...
                 jmp     loc_17CF6
 ; ---------------------------------------------------------------------------
 
-loc_181C4:                              ; CODE XREF: seg000:81B3↑j
+loc_181C4:                              ; CODE XREF: acl_op_40_test_pseudo+58↑j
                 cmp     cx, ax
                 jg      short loc_181C1
                 jmp     short loc_181D4
 ; ---------------------------------------------------------------------------
 
-loc_181CA:                              ; CODE XREF: seg000:81B7↑j
+loc_181CA:                              ; CODE XREF: acl_op_40_test_pseudo+5C↑j
                 cmp     cx, ax
                 jl      short loc_181C1
                 jmp     short loc_181D4
 ; ---------------------------------------------------------------------------
 
-loc_181D0:                              ; CODE XREF: seg000:81BB↑j
+loc_181D0:                              ; CODE XREF: acl_op_40_test_pseudo+60↑j
                 cmp     cx, ax
                 jz      short loc_181C1
 
-loc_181D4:                              ; CODE XREF: seg000:81BF↑j
-                                        ; seg000:81C8↑j ...
+loc_181D4:                              ; CODE XREF: acl_op_40_test_pseudo+64↑j
+                                        ; acl_op_40_test_pseudo+6D↑j ...
                 mov     byte ptr ds:605h, 0
                 retn
-; ---------------------------------------------------------------------------
+acl_op_40_test_pseudo endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 51: register ds:704 := a script variable.
+
+acl_op_51_copy_reg proc near
                 xor     ah, ah
                 lodsb
                 mov     di, 611h
@@ -19130,7 +19551,14 @@ loc_181D4:                              ; CODE XREF: seg000:81BF↑j
                 mov     al, [di]
                 mov     ds:704h, al
                 retn
-; ---------------------------------------------------------------------------
+acl_op_51_copy_reg endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 09 n: queues room event 19 (0x4013) with the byte n as argument.
+
+acl_op_09_room_event_19 proc near
                 xor     ah, ah
                 lodsb
                 mov     dx, ds:5Eh
@@ -19146,16 +19574,32 @@ loc_181D4:                              ; CODE XREF: seg000:81BF↑j
                 inc     word ptr ds:226h
                 pop     si
                 retn
-; ---------------------------------------------------------------------------
+acl_op_09_room_event_19 endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 2A arg, delay: the one-shot timer ds:6C5 / 6C4 that raises room event 20 (0x4014).
+
+acl_op_2A_set_oneshot_timer proc near
                 lodsb
                 mov     ds:6C5h, al
                 lodsb
                 mov     ds:6C4h, al
                 retn
-; ---------------------------------------------------------------------------
+acl_op_2A_set_oneshot_timer endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 2D: changes the energy by a signed word (energy_change).
+
+acl_op_2D_change_energy proc near
                 lodsw
                 xchg    al, ah
                 jmp     short $+2       ; ax = signed delta: ds:23A += delta, clamped to ds:700; <= 0 shows the death message and sets energy 0 (op 45 falls into this). [ported from cadaver1/cad 0x181c8 by sig16 match]
+acl_op_2D_change_energy endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -19200,7 +19644,7 @@ locret_1825A:                           ; CODE XREF: energy_change+5↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_1825B:                              ; CODE XREF: seg000:7FF9↑j
+loc_1825B:                              ; CODE XREF: acl_op_25_change_room+71↑j
                                         ; energy_change+25↑j ...
                 push    ax
                 mov     ax, 1Ch
@@ -19233,19 +19677,31 @@ loc_18295:                              ; CODE XREF: energy_change+6C↑j
                 jmp     loc_10071
 energy_change   endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 2F id16: condition "the thing exists".
+
+acl_op_2F_test_exists proc near
                 call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jnz     short loc_182AC
 
-loc_182A6:                              ; CODE XREF: seg000:82C0↓j
+loc_182A6:                              ; CODE XREF: acl_op_4C_test_shield_bit+11↓j
                 mov     byte ptr ds:605h, 0
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_182AC:                              ; CODE XREF: seg000:82A4↑j
-                                        ; seg000:82BE↓j
+loc_182AC:                              ; CODE XREF: acl_op_2F_test_exists+3↑j
+                                        ; acl_op_4C_test_shield_bit+F↓j
                 jmp     loc_17CF6
-; ---------------------------------------------------------------------------
+acl_op_2F_test_exists endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 4C n: condition "bit n of the shield mask ds:6AB is set".
+
+acl_op_4C_test_shield_bit proc near
                 mov     cl, [si]
                 inc     si
                 mov     dl, 1
@@ -19253,23 +19709,32 @@ loc_182AC:                              ; CODE XREF: seg000:82A4↑j
                 jz      short loc_182BA
                 shl     dl, cl
 
-loc_182BA:                              ; CODE XREF: seg000:82B6↑j
+loc_182BA:                              ; CODE XREF: acl_op_4C_test_shield_bit+7↑j
                 test    ds:6ABh, dl
                 jnz     short loc_182AC
                 jmp     short loc_182A6
-; ---------------------------------------------------------------------------
+acl_op_4C_test_shield_bit endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 31: starts a countdown (set_effect_timer = TAD service 18h).
+
+acl_op_31_start_countdown proc near
                 xor     bh, bh
                 mov     bl, [si]
                 inc     si
                 lodsb
                 jmp     short $+2       ; Effect timer table ds:62B[bx] := al (and the reload copy at +34h); adds the effect to the active list (ds:62A count, ds:692 list) when it was 0. [ported from cadaver1/cad 0x18275 by sig16 match]
+acl_op_31_start_countdown endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
 ; Effect timer table ds:62B[bx] := al (and the reload copy at +34h); adds the effect to the active list (ds:62A count, ds:692 list) when it was 0. [ported from cadaver1/cad 0x18275 by sig16 match]
 
-set_effect_timer proc near              ; CODE XREF: seg000:82C8↑j
-                                        ; seg000:8489↓p ...
+set_effect_timer proc near              ; CODE XREF: acl_op_31_start_countdown+6↑j
+                                        ; acl_op_5A_set_poison_power+7↓p ...
                 mov     di, 62Bh
                 cmp     byte ptr [bx+di], 0
                 jnz     short loc_182E3
@@ -19290,7 +19755,12 @@ loc_182E3:                              ; CODE XREF: set_effect_timer+6↑j
                 retn
 set_effect_timer endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 38: condition "the thing is in room a[2] and its box overlaps the region x a[3]..a[4], y a[5]..a[6], z a[7]..a[8]".
+
+acl_op_38_test_in_region proc near
                 call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 lodsb
                 cmp     al, [di+0Ah]
@@ -19326,26 +19796,40 @@ set_effect_timer endp
                 jl      short loc_18340
                 add     si, 6
 
-loc_1833D:                              ; CODE XREF: seg000:8352↓j
-                                        ; seg000:8365↓j ...
+loc_1833D:                              ; CODE XREF: acl_op_39+9↓j
+                                        ; acl_op_3D_test_door+11↓j ...
                 jmp     loc_17CF6
 ; ---------------------------------------------------------------------------
 
-loc_18340:                              ; CODE XREF: seg000:82F0↑j
-                                        ; seg000:82F6↑j ...
+loc_18340:                              ; CODE XREF: acl_op_38_test_in_region+7↑j
+                                        ; acl_op_38_test_in_region+D↑j ...
                 add     si, 6
 
-loc_18343:                              ; CODE XREF: seg000:8350↓j
-                                        ; seg000:8363↓j ...
+loc_18343:                              ; CODE XREF: acl_op_39+7↓j
+                                        ; acl_op_3D_test_door+F↓j ...
                 mov     byte ptr ds:605h, 0
                 retn
-; ---------------------------------------------------------------------------
+acl_op_38_test_in_region endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; ACL op 39h (handler of table 1000:7819), operand bytes: 2; not decoded.
+
+acl_op_39       proc near
                 lodsw
                 xchg    al, ah
                 cmp     ax, ds:27Ah
                 jnz     short loc_18343
                 jmp     short loc_1833D
-; ---------------------------------------------------------------------------
+acl_op_39       endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 3D: tests the door word [rec + 2] (set by op 1B, cleared by op 0A).
+
+acl_op_3D_test_door proc near
                 xor     dh, dh
                 mov     dl, [si]
                 inc     si
@@ -19354,7 +19838,14 @@ loc_18343:                              ; CODE XREF: seg000:8350↓j
                 cmp     word ptr [di+2], 0
                 jz      short loc_18343
                 jmp     short loc_1833D
-; ---------------------------------------------------------------------------
+acl_op_3D_test_door endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 3C (60): a condition test; the docs say it uses the sub_15CDC condition. ACL op 3Ch (handler of table 1000:7819), operand bytes: 4; not decoded.
+
+acl_op_3C       proc near
                 lodsw
                 xchg    al, ah
                 push    ax
@@ -19372,7 +19863,14 @@ loc_18343:                              ; CODE XREF: seg000:8350↓j
                 jz      short loc_1833D
                 jns     short loc_18343
                 jmp     short loc_18343
-; ---------------------------------------------------------------------------
+acl_op_3C       endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 41 (65): the thing A[1] += a signed byte (clamped 0..F5h).
+
+acl_op_41_add_a1 proc near
                 call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 lodsb
                 xor     dh, dh
@@ -19388,14 +19886,21 @@ loc_18343:                              ; CODE XREF: seg000:8350↓j
                 jmp     short loc_183A4
 ; ---------------------------------------------------------------------------
 
-loc_183A2:                              ; CODE XREF: seg000:8395↑j
+loc_183A2:                              ; CODE XREF: acl_op_41_add_a1+11↑j
                 xor     dx, dx
 
-loc_183A4:                              ; CODE XREF: seg000:839B↑j
-                                        ; seg000:83A0↑j
+loc_183A4:                              ; CODE XREF: acl_op_41_add_a1+17↑j
+                                        ; acl_op_41_add_a1+1C↑j
                 mov     [di+1], dl
                 retn
-; ---------------------------------------------------------------------------
+acl_op_41_add_a1 endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; ACL op 42h (handler of table 1000:7819), operand bytes: 3; not decoded.
+
+acl_op_42       proc near
                 call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 mov     cx, dx
                 mov     dl, [si]
@@ -19415,7 +19920,14 @@ loc_183A4:                              ; CODE XREF: seg000:839B↑j
                 inc     word ptr ds:27Ch
                 pop     si
                 retn
-; ---------------------------------------------------------------------------
+acl_op_42       endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 43: clears rec[3] bit 6.
+
+acl_op_43_clear_flag6 proc near
                 call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short locret_183E1
                 test    byte ptr [di+0Fh], 40h
@@ -19423,9 +19935,16 @@ loc_183A4:                              ; CODE XREF: seg000:839B↑j
                 and     byte ptr [di+0Fh], 0BFh
                 popf
 
-locret_183E1:                           ; CODE XREF: seg000:83D5↑j
+locret_183E1:                           ; CODE XREF: acl_op_43_clear_flag6+3↑j
                 retn
-; ---------------------------------------------------------------------------
+acl_op_43_clear_flag6 endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 44: sets rec[3] bit 6.
+
+acl_op_44_set_flag6 proc near
                 call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short locret_183F1
                 test    byte ptr [di+0Fh], 40h
@@ -19433,9 +19952,16 @@ locret_183E1:                           ; CODE XREF: seg000:83D5↑j
                 or      byte ptr [di+0Fh], 40h
                 popf
 
-locret_183F1:                           ; CODE XREF: seg000:83E5↑j
+locret_183F1:                           ; CODE XREF: acl_op_44_set_flag6+3↑j
                 retn
-; ---------------------------------------------------------------------------
+acl_op_44_set_flag6 endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 45: movement state B[3..5] := the three operand bytes.
+
+acl_op_45_set_move_state proc near
                 call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short loc_1840B
                 xor     ah, ah
@@ -19450,40 +19976,74 @@ locret_183F1:                           ; CODE XREF: seg000:83E5↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_1840B:                              ; CODE XREF: seg000:83F5↑j
+loc_1840B:                              ; CODE XREF: acl_op_45_set_move_state+3↑j
                 add     si, 3
                 retn
-; ---------------------------------------------------------------------------
+acl_op_45_set_move_state endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 46 id8: plays a sound (sound_play_saveregs).
+
+acl_op_46_play_sound proc near
                 xor     ah, ah
                 lodsb
                 call    sound_play_saveregs ; sound_play with every register saved (the form used by the animation scripts' FC command, the TAD service 24h and the object-sound code). [ported from cadaver1/cad 0x1164e by sig16-near match]
                 retn
-; ---------------------------------------------------------------------------
-                retn
-; ---------------------------------------------------------------------------
+acl_op_46_play_sound endp
+
+; [00000001 BYTES: COLLAPSED FUNCTION acl_op_47_nop. PRESS NUMPAD+ TO EXPAND]
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 57 id8: stops a sound.
+
+acl_op_57_stop_sound proc near
                 xor     ah, ah
                 lodsb
                 call    sound_stop      ; Stop sound AL: clears sound_flags[AL+1], writes AL+1 into the driver's stop byte [0Ch], then (Beeper/Tandy) calls sound_restart_looping. [ported from cadaver1/cad 0x11613 by sig16 match]
                 retn
-; ---------------------------------------------------------------------------
+acl_op_57_stop_sound endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; ACL op 4Dh (handler of table 1000:7819), operand bytes: 2; not decoded.
+
+acl_op_4D       proc near
                 call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short locret_1842D
                 xor     bh, bh
                 mov     bl, [di+0Ch]
                 mov     word ptr [bx+di+2], 0
 
-locret_1842D:                           ; CODE XREF: seg000:8421↑j
+locret_1842D:                           ; CODE XREF: acl_op_4D+3↑j
                 retn
-; ---------------------------------------------------------------------------
+acl_op_4D       endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; ACL op 4Eh (handler of table 1000:7819), operand bytes: 2; not decoded.
+
+acl_op_4E       proc near
                 call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short locret_1843C
                 xor     bh, bh
                 mov     bl, [di+0Ch]
                 mov     byte ptr [bx+di+5], 0
 
-locret_1843C:                           ; CODE XREF: seg000:8431↑j
+locret_1843C:                           ; CODE XREF: acl_op_4E+3↑j
                 retn
-; ---------------------------------------------------------------------------
+acl_op_4E       endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 4F a b: register ds:704 := random(a, b).
+
+acl_op_4F_random_reg proc near
                 xor     ah, ah
                 xor     dh, dh
                 lodsb
@@ -19492,24 +20052,38 @@ locret_1843C:                           ; CODE XREF: seg000:8431↑j
                 call    random_range    ; TAD service 20h: random number in ax..dx.
                 mov     ds:704h, al
                 retn
-; ---------------------------------------------------------------------------
+acl_op_4F_random_reg endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 50: tests the register ds:704.
+
+acl_op_50_test_reg proc near
                 lodsb
                 cmp     al, ds:704h
                 jnz     short loc_18456
                 jmp     loc_1833D
 ; ---------------------------------------------------------------------------
 
-loc_18456:                              ; CODE XREF: seg000:8451↑j
+loc_18456:                              ; CODE XREF: acl_op_50_test_reg+5↑j
                 jmp     loc_18343
-; ---------------------------------------------------------------------------
+acl_op_50_test_reg endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 52 n: removes every carried thing whose sprite id equals n.
+
+acl_op_52_remove_carried_by_sprite proc near
                 xor     ch, ch
                 mov     cl, [si]
                 inc     si
                 mov     al, 8
                 xor     dx, dx
 
-loc_18462:                              ; CODE XREF: seg000:846D↓j
-                                        ; seg000:847B↓j
+loc_18462:                              ; CODE XREF: acl_op_52_remove_carried_by_sprite+14↓j
+                                        ; acl_op_52_remove_carried_by_sprite+22↓j
                 call    list_next       ; Iterates a list section: al = section (3 doors/zones, 8 carried things ...), dx = index (-1 start); returns the next non-empty entry in di (dx = its index, SF set at the end). [ported from cadaver1/cad 0x1415c by sig16 match]
                 or      dx, dx
                 js      short locret_1847D
@@ -19528,13 +20102,27 @@ loc_18462:                              ; CODE XREF: seg000:846D↓j
                 jmp     short loc_18462
 ; ---------------------------------------------------------------------------
 
-locret_1847D:                           ; CODE XREF: seg000:8467↑j
+locret_1847D:                           ; CODE XREF: acl_op_52_remove_carried_by_sprite+E↑j
                 retn
-; ---------------------------------------------------------------------------
+acl_op_52_remove_carried_by_sprite endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; ACL op 53h (handler of table 1000:7819), operand bytes: 1; not decoded.
+
+acl_op_53       proc near
                 mov     dl, [si]
                 inc     si
                 retn
-; ---------------------------------------------------------------------------
+acl_op_53       endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 5A: ds:6A9 := the operand (poison_power).
+
+acl_op_5A_set_poison_power proc near
                 lodsb
                 mov     ds:6A9h, al
                 lodsb
@@ -19546,7 +20134,14 @@ locret_1847D:                           ; CODE XREF: seg000:8467↑j
                 mov     word ptr ds:59Ah, 1Eh
                 call    queue_message_event ; Queues event 8 with argument ds:59A (a system message number). [ported from cadaver1/cad 0x15c9c by sig16 match]
                 retn
-; ---------------------------------------------------------------------------
+acl_op_5A_set_poison_power endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; ACL op 5Bh (handler of table 1000:7819), operand bytes: 1; not decoded.
+
+acl_op_5B       proc near
                 mov     di, ds:9Ch
                 mov     dl, [di+6]
                 lodsb
@@ -19555,18 +20150,32 @@ locret_1847D:                           ; CODE XREF: seg000:8467↑j
                 jmp     loc_18343
 ; ---------------------------------------------------------------------------
 
-loc_184AC:                              ; CODE XREF: seg000:84A7↑j
+loc_184AC:                              ; CODE XREF: acl_op_5B+A↑j
                 jmp     loc_17CF6
-; ---------------------------------------------------------------------------
+acl_op_5B       endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 5C: the chest content word A[0..1] := 0.
+
+acl_op_5C_clear_chest_content proc near
                 call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short locret_184BD
                 xor     bh, bh
                 mov     bl, [di+0Ch]
                 mov     word ptr [bx+di], 0
 
-locret_184BD:                           ; CODE XREF: seg000:84B2↑j
+locret_184BD:                           ; CODE XREF: acl_op_5C_clear_chest_content+3↑j
                 retn
-; ---------------------------------------------------------------------------
+acl_op_5C_clear_chest_content endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 5D id16: sets bit 2 of the thing A[3] (marks a potion bad).
+
+acl_op_5D_mark_potion_bad proc near
                 call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short locret_184D4
                 xor     bh, bh
@@ -19577,9 +20186,16 @@ locret_184BD:                           ; CODE XREF: seg000:84B2↑j
                 or      byte ptr [di+3], 4
                 popf
 
-locret_184D4:                           ; CODE XREF: seg000:84C1↑j
+locret_184D4:                           ; CODE XREF: acl_op_5D_mark_potion_bad+3↑j
                 retn
-; ---------------------------------------------------------------------------
+acl_op_5D_mark_potion_bad endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 48: look / describe the object (describe_item_text).
+
+acl_op_48_look  proc near
                 push    ax
                 lodsw
                 xchg    al, ah
@@ -19606,7 +20222,7 @@ locret_184D4:                           ; CODE XREF: seg000:84C1↑j
                 jnz     short loc_18511
                 mov     byte ptr [si-1], 0
 
-loc_18511:                              ; CODE XREF: seg000:850B↑j
+loc_18511:                              ; CODE XREF: acl_op_48_look+36↑j
                 mov     si, ds:9Ch
                 mov     dx, [si+4]
                 add     dx, 3E8h
@@ -19618,6 +20234,8 @@ loc_18511:                              ; CODE XREF: seg000:850B↑j
                 call    sub_1D483
                 pop     si
                 retn
+acl_op_48_look  endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -19911,7 +20529,12 @@ sub_186E7       proc near               ; CODE XREF: describe_item_text+75↑p
                 retn
 sub_186E7       endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; Op 1C string id: prints a message (LNG string).
+
+acl_op_1C_say   proc near
                 push    ax
                 lodsw
                 xchg    al, ah
@@ -19925,7 +20548,11 @@ sub_186E7       endp
                 call    message_scroll_show ; si = text: picks one of four scroll slots (ds:FDCC, 10-byte entries), starts the typed-out parchment message (display time 75 steps) sized from the text (ds:57A columns, ds:57C lines). [ported from cadaver1/cad 0x13555 by sig16 match]
                 call    sub_1D483
                 pop     si
+
+acl_op_16_17_end:                       ; Ops 16 (end of an IF block) and 17 (end of the handler): the dispatcher stops on them.
                 retn
+acl_op_1C_say   endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -19994,7 +20621,7 @@ sub_18747       endp
 
 
 sub_1875B       proc near               ; CODE XREF: game_step+DB↑p
-                                        ; seg000:7B5E↑p
+                                        ; acl_op_33+3↑p
                 push    dx
                 push    ax
                 mov     dx, 3DAh
@@ -20227,7 +20854,7 @@ text_draw       endp
 
 ; TAD service 20h: random number in ax..dx.
 
-random_range    proc near               ; CODE XREF: seg000:8445↑p
+random_range    proc near               ; CODE XREF: acl_op_4F_random_reg+8↑p
                                         ; box_draw_tiles+69↓p ...
                 cmp     byte ptr ds:772h, 0
                 jnz     short loc_188A8
@@ -23532,7 +24159,7 @@ sub_19CD7       endp
 
 
 sub_19CEC       proc near               ; CODE XREF: sub_15D28+24↑p
-                                        ; seg000:84E4↑p ...
+                                        ; acl_op_48_look+F↑p ...
                 push    es
                 xchg    si, di
                 mov     es, word ptr ds:784h
@@ -352172,7 +352799,7 @@ path_tandy_bin  db 'tandy.bin',0        ; ASCIIZ file name 'tandy.bin' (in the i
 path_intro_exe  db 'intro.exe',0        ; ASCIIZ file name 'intro.exe' (in the initialised stack segment, ss:4C69). [ported from cadaver1/cad 0x70ce9 by content match]
 path_cadaver_ini db 'cadaver.ini',0     ; ASCIIZ file name 'cadaver.ini' (in the initialised stack segment, ss:4C73). [ported from cadaver1/cad 0x70cf3 by content match]
 path_andata_dat db 'data\andata.dat',0  ; ASCIIZ file name 'data\\andata.dat' (in the initialised stack segment, ss:4C7F). [ported from cadaver1/cad 0x70cff by content match]
-path_lev_mp1    db 'data\?\lev?.mp1',0  ; DATA XREF: seg000:7E03↑r
+path_lev_mp1    db 'data\?\lev?.mp1',0  ; DATA XREF: acl_op_23_give+1↑r
                                         ; ASCIIZ file name 'data\\?\\lev?.mp1' (in the initialised stack segment, ss:4C8F). [ported from cadaver1/cad 0x70d0f by content match]
 path_lev_mp2    db 'data\?\lev?.mp2',0  ; ASCIIZ file name 'data\\?\\lev?.mp2' (in the initialised stack segment, ss:4C9F). [ported from cadaver1/cad 0x70d1f by content match]
 path_lev_mp3    db 'data\?\lev?.mp3',0  ; ASCIIZ file name 'data\\?\\lev?.mp3' (in the initialised stack segment, ss:4CAF). [ported from cadaver1/cad 0x70d2f by content match]

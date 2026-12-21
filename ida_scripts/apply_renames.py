@@ -17,6 +17,11 @@ Safety rules, so re-running is harmless and nothing of yours is overwritten:
   * the whole table is refused when fewer than 70% of its informative
     signatures (>= 8 bytes, not all the same byte) match the database -
     i.e. this is the wrong executable build;
+  * a `func` row whose address is not the start of an instruction (code that was never
+    disassembled, e.g. handlers only reached through a table and lying inside a data
+    blob that IDA made part of the preceding function) turns that blob into code: the
+    function that swallowed it is cut off in front of it, `data` rows inside the blob
+    (the tables) are recreated, and the routines are disassembled and made functions;
   * a `data` row that points into the middle of a larger data item (the data
     segment above the image is one big byte array in a fresh database, and a
     name cannot be put on the tail of an item) splits that item: the named
@@ -31,9 +36,11 @@ import os
 import sys
 
 import idc
+import ida_auto
 import ida_bytes
 import ida_funcs
 import ida_name
+import ida_ua
 
 _here = os.path.dirname(os.path.abspath(__file__))
 _root = os.path.dirname(_here)
@@ -54,6 +61,53 @@ def table_path():
 
 def _is_text(b):
     return len(b) >= 2 and b[-1] == 0 and all(0x20 <= c < 0x7F for c in b[:-1])
+
+
+def _make_data(r, have):
+    """Create the item of a data row: words for a table of near pointers, a string, a word / dword, else bytes."""
+    size = max(r.size or 1, 1)
+    words = [int.from_bytes(have[i:i + 2], "little") for i in range(0, len(have) - 1, 2)] if size % 2 == 0 and size > 2 else []
+    if words and all(0x100 <= w < 0xF000 for w in words):
+        ida_bytes.create_data(r.ea, ida_bytes.FF_WORD, size, idc.BADADDR)
+    elif size in (2, 4) and not _is_text(have):
+        ida_bytes.create_data(r.ea, ida_bytes.FF_WORD if size == 2 else ida_bytes.FF_DWORD, size, idc.BADADDR)
+    elif _is_text(have):
+        ida_bytes.create_strlit(r.ea, size, idc.STRTYPE_C)
+    else:
+        ida_bytes.create_data(r.ea, ida_bytes.FF_BYTE, size, idc.BADADDR)
+
+
+def make_code_rows(rows):
+    """Make every `func` row start an instruction (see the module docstring)."""
+    is_code = getattr(ida_bytes, "is_code", None)
+    if DRY or is_code is None or not hasattr(ida_bytes, "get_item_head"):
+        return
+    for d in rows:      # a table that was disassembled as code
+        if d.kind == "data" and (d.size or 0) > 1 and is_code(ida_bytes.get_flags(d.ea)):
+            ida_bytes.del_items(d.ea, ida_bytes.DELIT_SIMPLE, d.size)
+            _make_data(d, ida_bytes.get_bytes(d.ea, d.size) or b"")
+            print("made data from code at %#x for %s" % (d.ea, d.new))
+    groups = {}
+    for r in rows:
+        if r.kind == "func" and not (is_code(ida_bytes.get_flags(r.ea)) and ida_bytes.get_item_head(r.ea) == r.ea):
+            groups.setdefault(ida_bytes.get_item_head(r.ea), []).append(r)
+    for head, rs in sorted(groups.items()):
+        end = head + ida_bytes.get_item_size(head)
+        f = ida_funcs.get_func(head)
+        if f is not None and f.start_ea < head < f.end_ea:
+            ida_funcs.set_func_end(f.start_ea, head)
+        ida_bytes.del_items(head, ida_bytes.DELIT_SIMPLE, end - head)
+        for d in rows:
+            if d.kind == "data" and head <= d.ea < end and (d.size or 0) > 1:
+                _make_data(d, ida_bytes.get_bytes(d.ea, d.size) or b"")
+        for r in sorted(rs, key=lambda r: r.ea):
+            ida_ua.create_insn(r.ea)
+        ida_auto.auto_wait()
+        for r in sorted(rs, key=lambda r: r.ea):
+            fn = ida_funcs.get_func(r.ea)
+            if fn is None or fn.start_ea != r.ea:
+                idc.add_func(r.ea)
+        print("made code from data item %#x..%#x for %d routine(s)" % (head, end, len(rs)))
 
 
 def split_data_items(rows):
@@ -77,13 +131,7 @@ def split_data_items(rows):
                 continue
             if r.ea > pos:
                 ida_bytes.create_data(pos, ida_bytes.FF_BYTE, r.ea - pos, idc.BADADDR)
-            have = ida_bytes.get_bytes(r.ea, size) or b""
-            if size in (2, 4) and not _is_text(have):
-                ida_bytes.create_data(r.ea, ida_bytes.FF_WORD if size == 2 else ida_bytes.FF_DWORD, size, idc.BADADDR)
-            elif _is_text(have):
-                ida_bytes.create_strlit(r.ea, size, idc.STRTYPE_C)
-            else:
-                ida_bytes.create_data(r.ea, ida_bytes.FF_BYTE, size, idc.BADADDR)
+            _make_data(r, ida_bytes.get_bytes(r.ea, size) or b"")
             pos = r.ea + size
         if pos < end:
             ida_bytes.create_data(pos, ida_bytes.FF_BYTE, end - pos, idc.BADADDR)
@@ -105,6 +153,9 @@ def apply_row(r, stats):
             print("SKIP  %s: signature mismatch (database has %s)" % (tag, have.hex(" ")))
             return
 
+    if r.kind == "func" and not DRY and ida_funcs.get_func(ea) is None:
+        if not idc.add_func(ea):
+            print("WARN  %s: could not create a function here, naming the address only" % tag)
     cur = ida_name.get_ea_name(ea)
     if cur == r.new:
         stats["same"] += 1
@@ -119,9 +170,6 @@ def apply_row(r, stats):
         if DRY:
             print("WOULD rename %#x %s -> %s" % (ea, cur or "(none)", r.new))
         else:
-            if r.kind == "func" and ida_funcs.get_func(ea) is None:
-                if not idc.add_func(ea):
-                    print("WARN  %s: could not create a function here, naming the address only" % tag)
             ok = idc.set_name(ea, r.new, idc.SN_NOWARN | idc.SN_CHECK)
             if not ok:
                 stats["failed"] += 1
@@ -169,8 +217,10 @@ def main():
             stats["below_conf"] += 1
             continue
         todo.append(r)
-    split_data_items([r for r in todo if FORCE or not r.sig or
-                      R.sig_matches(ida_bytes.get_bytes(r.ea, len(R.sig_bytes(r.sig))) or b"", r.sig)])
+    ok = [r for r in todo if FORCE or not r.sig or
+          R.sig_matches(ida_bytes.get_bytes(r.ea, len(R.sig_bytes(r.sig))) or b"", r.sig)]
+    make_code_rows(ok)
+    split_data_items(ok)
     for r in todo:
         apply_row(r, stats)
     print("%s: %d rows; %s%s" % (key, len(rows), ", ".join("%s=%d" % kv for kv in stats.items()),
