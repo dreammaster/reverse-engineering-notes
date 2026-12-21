@@ -2648,6 +2648,8 @@ int Game::seTargetAt(int tx, int ty) const {
 	int firstSeen = -1, firstUnseen = -1, awake = -1;
 	for (int k : here) {
 		const World::Obj &o = _world.objects[k];
+		if (_world.flags.flags3[((_world.baseTile.firstTile[o.type] + o.frame)) & (TileFlags::TILES - 1)] & 0x10)
+			continue; // (sub_188F1: a thing whose tile has bit 0x10 of the third flags is passed over)
 		if (o.invisible()) {
 			if (firstUnseen < 0)
 				firstUnseen = k;

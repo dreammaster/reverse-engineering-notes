@@ -834,6 +834,11 @@ void Game::look(int tx, int ty) {
 	for (int i : here)
 		if (!_world.objects[i].invisible())
 			top = i;
+	if (_world.game != GameId::Ultima6) { // the cursor's target_object (sub_16DC0, sub_3390A -> sub_188F1): what target_at_square finds, the wide and tall things that spill over the square included
+		top = seTargetAt(tx, ty);
+		if (top >= 0 && _world.objects[top].invisible())
+			top = -1;
+	}
 	std::string text;
 	if (top < 0) {
 		int tile = _world.map.tile(z, tx, ty);
@@ -841,7 +846,7 @@ void Game::look(int tx, int ty) {
 			text = "darkness.\n";
 		} else {
 			text = Describe::article(_world, tile) + Describe::tileName(_world, tile, false) + ".\n";
-			if (_world.game != GameId::SavageEmpire && std::abs(tx - x) <= 1 && std::abs(ty - y) <= 1) // looking at nothing on a square next to the party (SE's sub_2EE8D does not search the ground)
+			if (_world.game == GameId::Ultima6 && std::abs(tx - x) <= 1 && std::abs(ty - y) <= 1) // looking at nothing on a square next to the party (the spin-offs' cmd_look does not search the ground: compared with the running originals)
 				text += "\nSearching here, you find nothing.\n";
 		}
 	} else {
