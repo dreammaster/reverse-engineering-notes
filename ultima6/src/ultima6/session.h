@@ -232,6 +232,7 @@ public:
 	GameClock gameClock;
 	std::vector<std::string> log;
 	TextWindow scroll; // the text scroll of the play screen
+	TextWindow _convWin{2, 3, 18, 16, 0, 0x48}; // Savage Empire's conversation window over the map (the window at ds:B656: column 2, row 3, 18 x 16 characters)
 
 	int actingActor() const;
 	bool talking() const {
@@ -450,6 +451,10 @@ private:
 	bool selectTarget(int key, int &tx, int &ty) const;
 	void command(int key);
 	void talkAt(int tx, int ty);
+	void seTalk(int tx, int ty);
+	std::string talkName(int actor) const; // the name Talk prints: the person's own when his talk flag 1 is set (party_member_name), else what he is (name_without_article)
+	bool _convLeaving = false; // Savage Empire: the conversation is over and "Press any key..." waits
+	void drawConversationSE(Framebuffer &screen);
 	void startTalk(int actor);
 	void getAt(int tx, int ty);
 	void useAt(int tx, int ty);
@@ -636,7 +641,10 @@ private:
 	bool seDream(int actor);                                                   // sub_39F78
 	void seGemScene();                                                         // sub_2DD70
 	void seMoveItemTo(int tx, int ty);                                         // sub_302B8 (cmd_move): where a thing of the pack is moved to
-	void seGetAt(int tx, int ty);                                             // sub_2FBBA: Get in Savage Empire
+	void seGetAt(int tx, int ty);
+	void seChain(int x, int y, std::vector<int> &out) const;
+	int seTargetAt(int tx, int ty) const;
+	int seMainPart(int who, bool personOnly) const;                                             // sub_2FBBA: Get in Savage Empire
 	int sePickUp(int idx, int actor);                                          // sub_1C4AB: a thing with what it holds goes into a pack (its new index)
 	void seStepOn();                                                            // sub_254F4: the ladders and stairs of Savage Empire
 	void seClimb(int idx);                                                      // sub_19505 for ropes and holes

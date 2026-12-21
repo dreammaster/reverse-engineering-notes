@@ -640,7 +640,8 @@ int main() {
 		CHECK(logText(g).find("critical!") != std::string::npos && (al.talkFlags[0x68] & 8));
 		// exit code 0xA (sub_54D89): the dream people 0x50-0x57 are hidden and parked at level 6, 0x2A-0x31 are shown
 		g.mdExitCode(0xA);
-		skipMidgame(g); // the intermission of MIDGAMEB.LZC
+		for (int i = 0; i < 12 && !(w.objects[w.actorObject(0x52)].status & 0x80); ++i)
+			g.handleKey(KEY_ENTER); // the intermission of MIDGAMEB.LZC (what the keys that follow do is not the test's business: the party is dying here)
 		CHECK((w.objects[w.actorObject(0x52)].status & 0x80) && w.objects[w.actorObject(0x52)].z == 6);
 		CHECK(!(w.objects[w.actorObject(0x2B)].status & 0x80));
 		CHECK(!g.endingStarted());
@@ -650,6 +651,12 @@ int main() {
 
 	// the lever of the turned world (sub_53496 number 1, word_4115E = 4): the map is drawn half a turn round and a click above the middle leads the party the other way (sub_33E5C)
 	{
+		for (int guard = 0; guard < 60 && g.talking(); ++guard) { // (the conversation of the awakening above is ended with the word that ends one, then "Press any key...")
+			for (char c : std::string("bye"))
+				g.handleKey(c);
+			g.handleKey(13);
+			g.handleKey(' ');
+		}
 		g.x = px;
 		g.y = py;
 		g.z = 0;

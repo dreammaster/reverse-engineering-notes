@@ -99,11 +99,14 @@ public:
 	bool script(int actor, ConverseScript &out) const;
 	Bytes converse[2];
 	Bytes faces; // MDFACES.LZC / FACES.LZC
+	Bytes mdScreen; // MDSCREEN.LZC (the frame of the portrait in a conversation is its item 1)
 	Bytes mdBack; // MDBACK.LZC: the landscapes behind the portraits of Martian Dreams
 	/** The backdrop and the face of a Martian Dreams portrait as sub_1F548 draws them: shapes with their hot spots (false when there is none). */
 	bool mdPortrait(int actor, Shape &back, Shape &face) const;
 	/** Savage Empire's (sub_39003, sub_391AD): the backdrop of BKGRND.LZC for the place where the person stands (and the time of day) and the face of FACES.LZC. */
 	bool sePortrait(int actor, int minuteOfDay, Shape &back, Shape &face) const;
+	bool seConversationFrame(Shape &frame) const; // item 0 of BKGRND.LZC: the frame of the portrait in a conversation (sub_3925F, drawn at 183, 6)
+	bool mdConversationFrame(Shape &frame) const; // item 1 of MDSCREEN.LZC (sub_1F72A, drawn at 184, 2)
 	Bytes seBack; // BKGRND.LZC
 	Bytes mdInv;  // MDINV.LZC: the dolls of the inventory page of Martian Dreams
 	/** sub_1FA0B (Martian Dreams): the doll behind the person's readied things, by the type of the person's object. */

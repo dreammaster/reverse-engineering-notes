@@ -23,6 +23,10 @@ struct GameClock;
 class Talk : public ConversationHost {
 public:
 	Talk(World &world, TextWindow &scroll, BorlandRandom &rng, const GameClock &gameClock, int actor);
+	/** Savage Empire: the prompt "You say:" and what is typed are in the window's second colour (blue). */
+	void setColouredPrompt(bool on) {
+		_coloured = on;
+	}
 
 	/** False if the actor cannot talk (no script, or a creature that is not one of the speaking kinds). */
 	bool start();
@@ -64,6 +68,7 @@ public:
 
 	// ConversationHost
 	void print(const std::string &text) override;
+	void printPrompt() override;
 	std::string playerName() override;
 	std::string genderTitle() override;
 	std::string timeOfDay() override;
@@ -117,6 +122,7 @@ private:
 	std::unique_ptr<Conversation> _conv;
 	Conversation::State _state = Conversation::NEED_KEY;
 	std::string _typed;
+	bool _coloured = false, _blue = false; // the colour of the prompt in use
 	std::string _nameOfActor(int actor) const;
 };
 

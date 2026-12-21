@@ -1126,7 +1126,24 @@ void Game::readBook(int idx) {
 }
 
 std::string Game::bareName(const World::Obj &o) const {
-	return o.actor >= 0 ? mdMemberName(o.actor) : Describe::tileName(_world, _world.baseTile.firstTile[o.type] + o.frame, false);
+	if (o.actor < 0)
+		return Describe::tileName(_world, _world.baseTile.firstTile[o.type] + o.frame, false);
+	const ObjList &a = _world.actors;
+	for (int m = 0; m < a.partySize; ++m)
+		if (a.partyRoster[m] == o.actor)
+			return mdMemberName(o.actor); // a member of the party: his name; any other person: what his type is ("shaman")
+	std::string n = Describe::object(_world, o);
+	for (const char *art : {"a ", "an ", "the "})
+		if (n.compare(0, std::strlen(art), art) == 0)
+			return n.substr(std::strlen(art));
+	return n;
+}
+
+std::string Game::talkName(int actor) const {
+	const int k = _world.actorObject(actor);
+	if (k < 0 || (_world.actors.talkFlags[actor] & 1))
+		return mdMemberName(actor);
+	return bareName(_world.objects[k]);
 }
 
 // cmd_drop (sub_30B6A), after the object has been chosen in the inventory: its name; an amulet that is worn cannot be taken off and a lit torch burns out (sub_1E8B6); a stack
@@ -2061,10 +2078,14 @@ void Game::moveSelect(int tx, int ty) {
 	std::vector<int> here;
 	_world.objectsAt(tx, ty, z, here);
 	int pick = -1;
-	for (size_t i = here.size(); i-- > 0;) {
-		if (!_world.objects[here[i]].invisible()) {
-			pick = here[i];
-			break;
+	if (_world.game == GameId::SavageEmpire) { // the cursor's choice (target_at_square)
+		pick = seTargetAt(tx, ty);
+	} else {
+		for (size_t i = here.size(); i-- > 0;) {
+			if (!_world.objects[here[i]].invisible()) {
+				pick = here[i];
+				break;
+			}
 		}
 	}
 	if (pick < 0) {
@@ -2453,6 +2474,15 @@ void Game::useAt(int tx, int ty) {
 	std::vector<int> here;
 	_world.objectsAt(tx, ty, z, here);
 	int pick = -1;
+	if (_world.game == GameId::SavageEmpire) { // cmd_use (35E7x): what the cursor chose (target_at_square); a person other than the turtles and their riders is replaced by the thing on his square (main_part_of_object)
+		pick = seTargetAt(tx, ty);
+		if (pick >= 0) {
+			const World::Obj &o = _world.objects[pick];
+			if (o.actor >= 0 && o.type != 0x12E && o.type != 0x133 && !(_aboard && o.type == 0xED)) // (the raft with the party on it works as before)
+				pick = seMainPart(pick, false);
+		}
+		here.clear();
+	}
 	for (size_t i = here.size(); i-- > 0;) {
 		const World::Obj &o = _world.objects[here[i]];
 		bool turtle = _world.game == GameId::SavageEmpire && (o.type == 0x12E || o.type == 0x133 || (_aboard && o.type == 0xED)); // (the turtles, their riders and the raft with the party on it are actors that Savage Empire's Use works on)

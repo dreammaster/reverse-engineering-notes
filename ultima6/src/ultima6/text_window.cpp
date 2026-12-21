@@ -12,7 +12,8 @@ void TextWindow::newLine() {
 int TextWindow::lineWidth(const std::string &line) const {
 	int w = 0;
 	for (char c : line)
-		w += _font->wouWidth[(uint8_t)c];
+		if (c != MARK_ALT && c != MARK_NORMAL)
+			w += _font->wouWidth[(uint8_t)c];
 	return w;
 }
 
@@ -28,8 +29,12 @@ void TextWindow::putChar(char c) {
 		newLine();
 		return;
 	}
+	if (c == MARK_ALT || c == MARK_NORMAL) { // a change of colour takes no room
+		_lines.back() += c;
+		return;
+	}
 	std::string &line = _lines.back();
-	bool full = _font && _font->wou ? lineWidth(line) + _font->wouWidth[(uint8_t)c] > _cols * 8 : (int)line.size() >= _cols;
+	bool full = _font && _font->wou ? lineWidth(line) + _font->wouWidth[(uint8_t)c] > _cols * 8 : (int)(line.size() - std::count(line.begin(), line.end(), (char)MARK_ALT) - std::count(line.begin(), line.end(), (char)MARK_NORMAL)) >= _cols;
 	if (full) {
 		// wrap at the last space of the full line, as the game's word wrapping does
 		size_t space = line.rfind(' ');
@@ -46,6 +51,10 @@ void TextWindow::putChar(char c) {
 		} else if (c != ' ' && space != std::string::npos) {
 			carry = line.substr(space + 1);
 			line.erase(space);
+		} else if (c != ' ' && _fresh > 0 && _fresh < line.size()) {
+			// no space on the line: the string being printed moves as a whole ("Move-" and then "shaman", compared with the running original of Savage Empire)
+			carry = line.substr(_fresh);
+			line.erase(_fresh);
 		}
 		newLine();
 		_lines.back() = carry;
@@ -72,13 +81,18 @@ void TextWindow::draw(Framebuffer &screen, const Font &font) const {
 	if (font.wou) {
 		for (size_t i = 0; i < _lines.size(); ++i) {
 			int x = x0, y = y0 + (int)i * font.wouHeight;
+			int colour = _fg;
 			for (char ch : _lines[i]) {
+				if (ch == MARK_ALT || ch == MARK_NORMAL) {
+					colour = ch == MARK_ALT ? _alt : _fg;
+					continue;
+				}
 				uint8_t c = (uint8_t)ch;
 				int w = font.wouWidth[c];
 				for (int r = 0; r < font.wouHeight; ++r)
 					for (int b = 0; b < w; ++b)
 						if (font.wouPixels[c][r * w + b] && x + b < Framebuffer::WIDTH && y + r < Framebuffer::HEIGHT)
-							screen.pixels()[(y + r) * Framebuffer::WIDTH + x + b] = (uint8_t)_fg;
+							screen.pixels()[(y + r) * Framebuffer::WIDTH + x + b] = (uint8_t)colour;
 				x += w;
 			}
 		}
@@ -88,19 +102,61 @@ void TextWindow::draw(Framebuffer &screen, const Font &font) const {
 	int first = (int)_lines.size() > _rows ? 0 : 0;
 	for (size_t i = first; i < _lines.size(); ++i) {
 		const std::string &line = _lines[i];
+		int colour = _fg, column = 0;
 		for (size_t k = 0; k < line.size(); ++k) {
+			if (line[k] == MARK_ALT || line[k] == MARK_NORMAL) {
+				colour = line[k] == MARK_ALT ? _alt : _fg;
+				continue;
+			}
 			const uint8_t *g = font.glyph[(uint8_t)line[k]];
 			for (int r = 0; r < 8; ++r)
 				for (int b = 0; b < 8; ++b)
 					if (g[r] & (0x80 >> b))
-						screen.pixels()[(y0 + (int)i * 8 + r) * Framebuffer::WIDTH + x0 + (int)k * 8 + b] = (uint8_t)_fg;
+						screen.pixels()[(y0 + (int)i * 8 + r) * Framebuffer::WIDTH + x0 + column * 8 + b] = (uint8_t)colour;
+			++column;
 		}
 	}
 }
 
 void TextWindow::drawCursor(Framebuffer &screen, const Font &font, int glyph, unsigned seed) const {
-	if (!font.wou || _lines.empty())
+	if (_lines.empty())
 		return;
+	if (!font.wou) { // the 8 x 8 font of the play screens: a glyph of the font after the last character, on the next line when the line is full
+		const std::string &last = _lines.back();
+		int visible = 0, colour = _fg;
+		for (char ch : last) {
+			if (ch == MARK_ALT || ch == MARK_NORMAL)
+				colour = ch == MARK_ALT ? _alt : _fg;
+			else
+				++visible;
+		}
+		int cx = _col * 8 + visible * 8, cy = _row * 8 + ((int)_lines.size() - 1) * 8;
+		if (visible >= _cols) {
+			cx = _col * 8;
+			cy += 8;
+		}
+		if (cy + 8 > (_row + _rows) * 8)
+			return;
+		if (glyph == 0) { // Martian Dreams' cursor: a blob in the middle of the cell with a speck or two around it that move at random
+			static const char *const BLOB[8] = {"........", "........", "...##...", "..####..", "..####..", "...##...", "........", "........"};
+			for (int r = 0; r < 8; ++r)
+				for (int b = 0; b < 8; ++b)
+					if (BLOB[r][b] == '#')
+						screen.pixels()[(cy + r) * Framebuffer::WIDTH + cx + b] = (uint8_t)colour;
+			for (int k = 0; k < 2; ++k) {
+				seed = seed * 1103515245u + 12345u;
+				int px = (seed >> 16) & 7, py = (seed >> 20) & 7;
+				screen.pixels()[(cy + py) * Framebuffer::WIDTH + cx + px] = (uint8_t)colour;
+			}
+			return;
+		}
+		const uint8_t *g = font.glyph[glyph & 127];
+		for (int r = 0; r < 8; ++r)
+			for (int b = 0; b < 8; ++b)
+				if (g[r] & (0x80 >> b))
+					screen.pixels()[(cy + r) * Framebuffer::WIDTH + cx + b] = (uint8_t)colour;
+		return;
+	}
 	int line = (int)_lines.size() - 1;
 	int x = _col * 8 + lineWidth(_lines.back()), y = _row * 8 + line * font.wouHeight;
 	if (x + (glyph ? font.wouWidth[glyph] : 8) > (_col + _cols) * 8) { // it does not fit: the next line
@@ -123,11 +179,15 @@ void TextWindow::drawCursor(Framebuffer &screen, const Font &font, int glyph, un
 		}
 		return;
 	}
+	int colour = _fg;
+	for (char ch : _lines.back())
+		if (ch == MARK_ALT || ch == MARK_NORMAL)
+			colour = ch == MARK_ALT ? _alt : _fg;
 	const int w = font.wouWidth[glyph];
 	for (int r = 0; r < font.wouHeight; ++r)
 		for (int b = 0; b < w; ++b)
 			if (font.wouPixels[glyph][r * w + b] && x + b < Framebuffer::WIDTH)
-				screen.pixels()[(y + r) * Framebuffer::WIDTH + x + b] = (uint8_t)_fg;
+				screen.pixels()[(y + r) * Framebuffer::WIDTH + x + b] = (uint8_t)colour;
 }
 
 } // namespace Ultima6

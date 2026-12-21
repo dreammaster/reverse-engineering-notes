@@ -56,6 +56,8 @@ bool Talk::start() {
 	_conv->setVar(Conversation::VAR_GARGF, a.globals[G_GARGISH]);
 	_conv->setVar(Conversation::VAR_PARTYLIVE, a.partySize > 0 ? a.partySize - 1 : 0);
 	_conv->setVar(Conversation::VAR_PARTYALL, a.partySize > 0 ? a.partySize - 1 : 0);
+	if (_world.game == GameId::SavageEmpire) // sub_1F79E: variable 0x17 is 0 for a person of the first 0x40 and else 1 to 8 by the kind of creature; 0x18 is the party's size less one
+		_conv->setVar(Conversation::VAR_PARTYLIVE, _actor >= 0x40 ? ((_actor - 0x40) & 7) + 1 : 0);
 	_conv->setVar(Conversation::VAR_HP, a.hp[1]);
 	_conv->setSVar(Conversation::VAR_PARTYLIVE, _nameOfActor(_actor)); // slot 0x17 doubles as the speaker's name
 	_conv->setSVar(0x19, playerName());
@@ -78,7 +80,15 @@ bool Talk::start() {
 }
 
 void Talk::advance() {
+	if (_blue && _coloured) { // what was waited for has been given: back to the normal colour
+		_scroll.print(std::string(1, (char)TextWindow::MARK_NORMAL));
+		_blue = false;
+	}
 	_state = _conv->run();
+	if (_coloured && !_blue && (_state == Conversation::NEED_CHAR || _state == Conversation::NEED_LINE)) { // the single character is typed in blue too
+		_scroll.print(std::string(1, (char)TextWindow::MARK_ALT));
+		_blue = true;
+	}
 }
 
 bool Talk::key(int k) {
@@ -124,7 +134,24 @@ bool Talk::key(int k) {
 // ---- ConversationHost ----
 
 void Talk::print(const std::string &text) {
+	if (_coloured && _scroll.lines().size() == 1 && _scroll.lines()[0].empty()) { // the conversation window of Savage Empire starts at its first row ("You see ..." is printed without a line end before it)
+		size_t from = text.find_first_not_of('\n');
+		_scroll.print(from == std::string::npos ? "" : text.substr(from));
+		return;
+	}
 	_scroll.print(text);
+}
+
+// the prompt of Savage Empire (sub_21998 F7: "\nYou say:" in colour byte_41F50, blue); the other games' is the interpreter's own
+void Talk::printPrompt() {
+	if (!_coloured) {
+		_scroll.print("\nyou say:");
+		return;
+	}
+	_scroll.print("\n");
+	_scroll.print(std::string(1, (char)TextWindow::MARK_ALT));
+	_blue = true;
+	_scroll.print("You say:");
 }
 
 std::string Talk::playerName() {

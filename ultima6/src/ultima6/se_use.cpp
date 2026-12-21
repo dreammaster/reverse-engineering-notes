@@ -170,14 +170,7 @@ void Game::seAsk(std::function<void(int, int, int)> then) {
 
 // the object the cursor chose: the one on top of the square (a person too); its name is printed
 void Game::seChosen(int tx, int ty) {
-	std::vector<int> here;
-	_world.objectsAt(tx, ty, z, here);
-	int pick = -1;
-	for (size_t i = here.size(); i-- > 0;)
-		if (!_world.objects[here[i]].invisible()) {
-			pick = here[i];
-			break;
-		}
+	int pick = seTargetAt(tx, ty);
 	if (pick >= 0)
 		message(Describe::object(_world, _world.objects[pick]) + "\n");
 	std::function<void(int, int, int)> then = _seThen;
@@ -2631,57 +2624,59 @@ int Game::sePickUp(int idx, int actor) {
 // a body (0xF9) gives up what it holds onto the square first ("Searching the body, you find ...") and is taken too; a burning torch (0xD1) needs a free hand ("Your hands are full."); picking
 // a 0x6F gives a 0x6A, a 0xF5 a 0x5C, a 0x47 3-11 of the 0x48 (as many as the load allows); a 0x4E (taken from a 0xE6 that holds a 0x124) takes the holder with it; the rest goes into the pack.
 // APPROX(103): the free hand of the torch is found by `Equipment` (the original keeps the two hands in ds:4E0BC / 4E0C2); the failures of sub_1C4AB ("You are carrying too much already.") cannot happen after the weight check
+// the things "on" a square in the order of object_next_at (SE 1AA18): those standing on it, then those whose wide (flags2 0x80) or tall (0x40) tile spills over it from the square to the
+// east, south and south-east
+void Game::seChain(int x, int y, std::vector<int> &out) const {
+	const TileFlags &fl = _world.flags;
+	static const int NEAR_X[4] = {0, 1, 0, 1}, NEAR_Y[4] = {0, 0, 1, 1}, NEED[4] = {0, 0x80, 0x40, 0xC0};
+	for (int q = 0; q < 4; ++q) {
+		std::vector<int> at;
+		_world.objectsAt(x + NEAR_X[q], y + NEAR_Y[q], z, at);
+		for (size_t i = at.size(); i-- > 0;) {
+			const World::Obj &o = _world.objects[at[i]];
+			int tile = (_world.baseTile.firstTile[o.type] + o.frame) & (TileFlags::TILES - 1);
+			if ((fl.flags2[tile] & NEED[q]) == NEED[q])
+				out.push_back(at[i]);
+		}
+	}
+}
+
+// target_at_square (SE 28E5x): the first thing the party sees on the square, but an awake person before it; -1 for nothing. This is what the cursor of every command chooses.
+int Game::seTargetAt(int tx, int ty) const {
+	std::vector<int> here;
+	seChain(tx, ty, here);
+	int firstSeen = -1, firstUnseen = -1, awake = -1;
+	for (int k : here) {
+		const World::Obj &o = _world.objects[k];
+		if (o.invisible()) {
+			if (firstUnseen < 0)
+				firstUnseen = k;
+			continue;
+		}
+		if (firstSeen < 0)
+			firstSeen = k;
+		if (o.actor >= 0 && !(_world.actors.status[o.actor] & 0x10) && awake < 0)
+			awake = k;
+	}
+	return awake >= 0 ? awake : firstSeen >= 0 ? firstSeen : firstUnseen;
+}
+
+// main_part_of_object (SE 2EC1x), which cmd_get calls for a person (the cursor gives a square): the first other thing on the person's own square, spill included (the skin a sleeper lies on)
+int Game::seMainPart(int who, bool personOnly) const {
+	if (who < 0 || (personOnly && _world.objects[who].actor < 0))
+		return who;
+	std::vector<int> own;
+	seChain(_world.objects[who].x, _world.objects[who].y, own);
+	for (int k : own)
+		if (k != who && _world.objects[k].actor < 0)
+			return k;
+	return -1;
+}
+
 void Game::seGetAt(int tx, int ty) {
 	static const uint16_t NO_WEIGHT_OK[17] = {0x29, 0x36, 0x37, 0x38, 0x47, 0x40, 0x49, 0x4A, 0x7B, 0x81, 0x82, 0x86, 0xBF, 0x45, 0x78, 0x48, 0x30};
 	const std::string nl(1, (char)10);
-	// target_at_square (SE 28E5x) and main_part_of_object (2EC1x): the things "on" a square are, in the chain's order, those standing on it and those whose wide (flag 0x80) or tall (0x40)
-	// tile spills over it from the square to the east, south and south-east (object_next_at); the first one the party can see is taken, an awake person before any thing; a person
-	// is then replaced by the first other thing on his own square (the skin a sleeper lies on), and a person alone there is "nothing!"
-	auto chain = [&](int x, int y, std::vector<int> &out) {
-		const TileFlags &fl = _world.flags;
-		static const int NEAR_X[4] = {0, 1, 0, 1}, NEAR_Y[4] = {0, 0, 1, 1}, NEED[4] = {0, 0x80, 0x40, 0xC0};
-		for (int q = 0; q < 4; ++q) {
-			std::vector<int> at;
-			_world.objectsAt(x + NEAR_X[q], y + NEAR_Y[q], z, at);
-			for (size_t i = at.size(); i-- > 0;) {
-				const World::Obj &o = _world.objects[at[i]];
-				int tile = (_world.baseTile.firstTile[o.type] + o.frame) & (TileFlags::TILES - 1);
-				if ((fl.flags2[tile] & NEED[q]) == NEED[q])
-					out.push_back(at[i]);
-			}
-		}
-	};
-	std::vector<int> here;
-	chain(tx, ty, here);
-	int pick = -1;
-	{
-		int firstSeen = -1, firstUnseen = -1, awake = -1;
-		for (size_t i = 0; i < here.size(); ++i) {
-			const World::Obj &o = _world.objects[here[i]];
-			if (o.invisible()) {
-				if (firstUnseen < 0)
-					firstUnseen = here[i];
-				continue;
-			}
-			if (firstSeen < 0)
-				firstSeen = here[i];
-			if (o.actor >= 0 && !(_world.actors.status[o.actor] & 0x10) && awake < 0)
-				awake = here[i];
-		}
-		int found = awake >= 0 ? awake : firstSeen >= 0 ? firstSeen : firstUnseen;
-		if (found >= 0 && _world.objects[found].actor >= 0) {
-			const int who = found;
-			std::vector<int> own;
-			chain(_world.objects[who].x, _world.objects[who].y, own);
-			found = -1;
-			for (int k : own)
-				if (k != who && _world.objects[k].actor < 0) {
-					found = k;
-					break;
-				}
-		}
-		pick = found;
-	}
+	int pick = seMainPart(seTargetAt(tx, ty), true);
 	if (pick >= 0 && (_world.objects[pick].deleted || (_world.objects[pick].status & 0x18)))
 		pick = -1;
 	if (pick < 0) {
@@ -3004,12 +2999,7 @@ void Game::seMoveItemTo(int tx, int ty) {
 	int idx = _dropItem, count = _dropCount;
 	_dropItem = -1;
 	int member = actingActor(), mk = _world.actorObject(member);
-	std::vector<int> here;
-	_world.objectsAt(tx, ty, z, here);
-	int target = -1;
-	for (size_t i = here.size(); i-- > 0 && target < 0;)
-		if (!_world.objects[here[i]].invisible())
-			target = here[i];
+	int target = seTargetAt(tx, ty);
 	auto done = [&]() {
 		prompt();
 	};

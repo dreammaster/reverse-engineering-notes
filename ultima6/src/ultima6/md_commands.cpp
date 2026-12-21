@@ -232,7 +232,7 @@ void Game::mdTalk(int tx, int ty) {
 		prompt();
 		return;
 	}
-	std::string name = Describe::object(_world, _world.objects[wk]);
+	std::string name = talkName(who);
 	if (_world.objects[wk].type == 0x187) { // a child
 		message(name + "\n");
 		message(std::string("No backtalk from you, young ") + (_world.actors.globals.size() > 0x38 && _world.actors.globals[0x38] ? "wo" : "") + "man!\n");

@@ -36,6 +36,11 @@ public:
 	void setFont(const Font *font) {
 		_font = font;
 	}
+	/** The conversation window of Savage Empire prints its prompt and what is typed in blue: MARK_ALT switches to the second colour, MARK_NORMAL back (they take no room). */
+	enum { MARK_ALT = 1, MARK_NORMAL = 2 };
+	void setAltColour(int c) {
+		_alt = c;
+	}
 	void setColours(int fg, int bg) {
 		_fg = fg;
 		_bg = bg;
@@ -67,7 +72,7 @@ private:
 	int lineWidth(const std::string &line) const;
 
 	const Font *_font = nullptr;
-	int _col, _row, _cols, _rows, _fg, _bg;
+	int _col, _row, _cols, _rows, _fg, _bg, _alt = 1;
 	size_t _fresh = 0; // where the characters of the call in progress begin on the last line
 	std::vector<std::string> _lines; // at most _rows
 };

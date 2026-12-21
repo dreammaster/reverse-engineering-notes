@@ -861,7 +861,7 @@ bool Conversation::op(std::vector<TypedValue> &st) {
 	case C_ASK:
 		_answer = ANSWER_NO;
 		_askPos = _inStart;
-		_host.print("\nyou say:");
+		_host.printPrompt();
 		_declVar = _declType = 0;
 		block(NEED_LINE);
 		break;

@@ -169,9 +169,10 @@ bool World::load(const std::string &dir, const NewCharacter *newGame, const std:
 			readFile(joinPath(dir, "MDREAM.LZC"), mdDream);
 		}
 		readFile(joinPath(dir, game == GameId::MartianDreams ? "MDFACES.LZC" : "FACES.LZC"), faces);
-		if (game == GameId::MartianDreams)
+		if (game == GameId::MartianDreams) {
 			readFile(joinPath(dir, "MDBACK.LZC"), mdBack);
-		else if (game == GameId::SavageEmpire)
+			readFile(joinPath(dir, "MDSCREEN.LZC"), mdScreen);
+		} else if (game == GameId::SavageEmpire)
 			readFile(joinPath(dir, "BKGRND.LZC"), seBack);
 		if (game == GameId::MartianDreams)
 			readFile(joinPath(dir, "MDINV.LZC"), mdInv);
@@ -378,6 +379,18 @@ bool World::sePortrait(int actor, int minuteOfDay, Shape &back, Shape &face) con
 	if (!lib2.load(seBack, true) || !lib2.present(item) || !lib2.get(item, bitem) || bitem.size() <= 8 || !back.load(&bitem[8], bitem.size() - 8))
 		back.width = back.height = 0;
 	return true;
+}
+
+bool World::seConversationFrame(Shape &frame) const {
+	LibN lib;
+	Bytes item;
+	return lib.load(seBack, true) && lib.present(0) && lib.get(0, item) && item.size() > 8 && frame.load(&item[8], item.size() - 8);
+}
+
+bool World::mdConversationFrame(Shape &frame) const {
+	LibN lib;
+	Bytes item;
+	return lib.load(mdScreen, true) && lib.present(1) && lib.get(1, item) && item.size() > 4 && frame.load(&item[4], item.size() - 4);
 }
 
 // sub_1FA0B: item 1 of MDINV.LZC for type 0x126, 2 for 0x127, the type less 0x156 for 0x156-0x166, else 0x11

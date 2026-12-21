@@ -108,6 +108,8 @@ Game::Game(World &world) : scroll(22, 14, 17, 10), _world(world), _renderer(worl
 		scroll = TextWindow(23, 16, 16, 8); // the message window of both games (define_text_window at sub_12E93 7979-8027: columns 23-38, rows 16-23), not Ultima VI's (22, 14, 17, 10)
 		scroll.setFont(&world.font);
 		scroll.setColours(0, world.paper.pixels[170 * world.paper.width + 200]); // black on the colour of the frame's message area
+		_convWin.setFont(&world.font);
+		_convWin.setAltColour(1);
 	}
 	world.avatarPosition(x, y, z);
 	_leaderObject = world.actorObject(1);
@@ -644,9 +646,103 @@ void Game::talkAt(int tx, int ty) {
 	startTalk(actor);
 }
 
+// Savage Empire's conversation screen (sub_39A7A, look_person 2E9xx, sub_21998): the map window (8, 16, 160 x 144) is cleared to colour 0x48 and holds the conversation's text window, the
+// eyes of the frame's top (tiles 0x175 and 0x176 at x 64 and 80) are blue, the right panel is the frame of BKGRND.LZC item 0 at (183, 6) with the portrait (the backdrop at (211, 8), the face at
+// (210, 7)) and the name centred in the plate (the window at ds:B64D: column 23, row 1, the name in column (14 - length) / 2 + 1 of its row 12)
+void Game::drawConversationSE(Framebuffer &screen) {
+	const bool md = _world.game == GameId::MartianDreams;
+	// Martian Dreams (sub_1F72A, sub_1F548): the map window is the colour of its panel (0xDC), the frame is item 1 of MDSCREEN.LZC at (184, 2), the landscape and the face at (210, 10) and (209, 10)
+	const int fill = md ? 0xDC : 0x48;
+	for (int py = 16; py < 160; ++py)
+		for (int px = 8; px < 168; ++px)
+			screen.pixels()[py * Framebuffer::WIDTH + px] = (uint8_t)fill;
+	if (!md) {
+		Ui::drawTile(screen, _world, 0x175, 0x40, 0);
+		Ui::drawTile(screen, _world, 0x176, 0x50, 0);
+	}
+	Shape frame;
+	if (md ? _world.mdConversationFrame(frame) : _world.seConversationFrame(frame)) {
+		const int fx = md ? 184 : 183, fy = md ? 2 : 6;
+		for (int j = 0; j < frame.height; ++j)
+			for (int i = 0; i < frame.width; ++i) {
+				const uint8_t v = frame.pixels[j * frame.width + i];
+				if (v != Shape::TRANSPARENT)
+					screen.pixels()[(fy + j) * Framebuffer::WIDTH + fx + i] = v;
+			}
+	}
+	const int who = _talk->portraitActor();
+	Shape back, face;
+	const bool have = md ? _world.mdPortrait(who, back, face) : _world.sePortrait(who, gameClock.hour * 60 + gameClock.minute, back, face);
+	if (have) {
+		auto drawShape = [&](const Shape &sh, int sx, int sy) {
+			for (int j = 0; j < sh.height; ++j)
+				for (int i = 0; i < sh.width; ++i) {
+					const int px = sx - sh.hotX + i, py = sy - sh.hotY + j;
+					const uint8_t v = sh.pixels[j * sh.width + i];
+					if (v != Shape::TRANSPARENT && px >= 0 && px < Framebuffer::WIDTH && py >= 0 && py < Framebuffer::HEIGHT)
+						screen.pixels()[py * Framebuffer::WIDTH + px] = v;
+				}
+		};
+		if (back.width)
+			drawShape(back, md ? 0xD2 : 0xD3, md ? 10 : 8);
+		drawShape(face, md ? 0xD1 : 0xD2, md ? 10 : 7);
+	}
+	const std::string name = mdMemberName(who);
+	Ui::drawText(screen, _world.font, 184 + ((14 - (int)name.size()) / 2 + 1) * 8, 8 + 12 * 8, name, 0);
+	_convWin.draw(screen, _world.font);
+	if (++_cursorTick % 6 == 0)
+		_cursorGlyph = (_cursorGlyph * 5 + 3) % 7 < 3 ? 5 : 8;
+	_convWin.drawCursor(screen, _world.font, md ? 0 : _convLeaving ? 1 : _cursorGlyph, 0);
+}
+
+// Savage Empire's Talk (sub_14FF5 case 133, sub_1F870, sub_21998): what the cursor chose (target_at_square) must be a person, else "nothing!"; his name and a line end are printed (the name of a
+// member of the party, else the person's own), then the refusals in the original's order, then the conversation (sub_21998 loc_219C0 "No response." for all of them)
+void Game::seTalk(int tx, int ty) {
+	const int t = seTargetAt(tx, ty);
+	if (t < 0 || _world.objects[t].actor < 0) {
+		message("nothing!\n");
+		prompt();
+		return;
+	}
+	const int actor = _world.objects[t].actor;
+	message(talkName(actor) + "\n");
+	const ObjList &a = _world.actors;
+	auto noResponse = [&]() {
+		message("\nNo response.\n");
+		prompt();
+	};
+	int ax = _world.objects[t].x, ay = _world.objects[t].y;
+	if ((a.status[actor] & 0x80) && !(std::abs(ax - x) <= 5 && ay - y >= -4 && ay - y <= 4)) {
+		noResponse();
+		return;
+	}
+	if (_solo > 0 && actor != 0x19) {
+		message("Not in solo mode!\n");
+		prompt();
+		return;
+	}
+	const int wt = a.worktype[actor];
+	if ((a.status[actor] & 0x10) || (a.status[actor] & 0x04) || wt == 0x9B || wt == 0x13 || wt == 7 || !Talk::canTalk(_world, actor)) {
+		noResponse();
+		return;
+	}
+	if (actor == actingActor()) {
+		message("\nTalking to yourself?\n");
+		prompt();
+		return;
+	}
+	startTalk(actor);
+}
+
 // sub_1EBEC: a conversation with a person begins (the player talked to them, or they walked up to the party)
 void Game::startTalk(int actor) {
-	std::unique_ptr<Talk> t(new Talk(_world, scroll, _rng, gameClock, actor));
+	const bool seConv = _world.game != GameId::Ultima6; // both spin-offs take the map window over for a conversation
+	if (seConv) {
+		_convWin.setColours(0, _world.game == GameId::MartianDreams ? 0xDC : 0x48);
+		_convWin.clear();
+	}
+	std::unique_ptr<Talk> t(new Talk(_world, seConv ? _convWin : scroll, _rng, gameClock, actor));
+	t->setColouredPrompt(seConv);
 	if (!Talk::canTalk(_world, actor)) {
 		message("\nFunny, no response.\n");
 		talkEnded();
@@ -675,9 +771,13 @@ void Game::startTalk(int actor) {
 	}
 	_talk = std::move(t);
 	_talk->start();
+	_convLeaving = false;
 	if (_talk->actor() < 0) {
 		_talk.reset();
 		talkEnded();
+	} else if (seConv && _talk->state() == Conversation::ENDED) {
+		_convWin.print("\n\nPress any key...");
+		_convLeaving = true;
 	}
 }
 
@@ -811,7 +911,7 @@ void Game::command(int key) {
 	switch (c) {
 	case 'T':
 		message("Talk-");
-		if (_world.game == GameId::MartianDreams) { // the cursor chooses (sub_23C1A case 130)
+		if (_world.game != GameId::Ultima6) { // the cursor chooses (sub_23C1A case 130; Savage Empire's cmd at sub_14FF5 case 133 too)
 			_pending = 't';
 			_cursor = true;
 			_cx = _cy = 5;
@@ -1302,7 +1402,20 @@ bool Game::handleKeyInner(int key) {
 	if (_inventory && !_talk)
 		return inventoryKey(key);
 	if (_talk) {
+		if (_convLeaving) { // the key that ends Savage Empire's conversation screen (sub_21998 loc_21F0E: "\n\nPress any key..." and cursor_prompt)
+			_convLeaving = false;
+			_talk.reset();
+			message("\n");
+			talkEnded();
+			prompt();
+			return true;
+		}
 		if (!_talk->key(key)) {
+			if (_world.game != GameId::Ultima6) {
+				_convWin.print("\n\nPress any key...");
+				_convLeaving = true;
+				return true;
+			}
 			_talk.reset();
 			message("\n");
 			talkEnded();
@@ -1355,7 +1468,10 @@ bool Game::handleKeyInner(int key) {
 			} else if (mdPick) {
 				mdChosen((x + _cx - 5) & mask, (y + _cy - 5) & mask);
 			} else if (mdTalkPick) {
-				mdTalk((x + _cx - 5) & mask, (y + _cy - 5) & mask);
+				if (_world.game == GameId::SavageEmpire)
+					seTalk((x + _cx - 5) & mask, (y + _cy - 5) & mask);
+				else
+					mdTalk((x + _cx - 5) & mask, (y + _cy - 5) & mask);
 			} else if (mdGetPick) {
 				mdGet((x + _cx - 5) & mask, (y + _cy - 5) & mask);
 			} else if (orb) {
@@ -1756,6 +1872,8 @@ void Game::render(Framebuffer &screen) {
 		drawSpellbookView(screen, _world, _book);
 	else if (_actorView >= 0)
 		drawActorView(screen, _world, _actorView, _actorName);
+	else if (_talk && _world.game != GameId::Ultima6)
+		drawConversationSE(screen);
 	else if (_talk)
 		drawTalkView(screen, _world, _talk->portraitActor());
 	else if (_inventory) {

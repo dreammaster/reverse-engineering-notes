@@ -21,6 +21,7 @@ public:
 	virtual ~ConversationHost() {
 	}
 
+	virtual void printPrompt() { print("\nyou say:"); } // the prompt before a line is read (the spin-offs print it in colour)
 	virtual void print(const std::string &text) = 0; // a backspace character erases the last character (the page-break star)
 	virtual std::string playerName() = 0;
 	virtual std::string genderTitle() = 0; // "milord" or "milady"
