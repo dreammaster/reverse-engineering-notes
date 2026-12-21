@@ -264,6 +264,21 @@ public:
 	};
 	MusicHost *music = nullptr;
 	uint32_t _musicRand = 12345;
+	/** Speech and sound effects are numbered recordings (NNNN.mp3 in this release); the front end plays them. A voice does not block here: the dialog is shown at once. */
+	struct SoundHost {
+		virtual ~SoundHost() {}
+		virtual void playSound(int id, int loops) = 0;       // loops 0 = forever
+		virtual void stopSound(int id) = 0;                   // -1: all
+		virtual bool soundPlaying(int id) = 0;
+		virtual void setSoundVolume(int id, int vol) = 0;    // 0..127
+		virtual void playVoice(int id) = 0;
+	};
+	SoundHost *sound = nullptr;
+	uint32_t make_sound(uint32_t eax, uint32_t edx, uint32_t, uint32_t) { if (sound) sound->playSound((int16_t)eax, (int)edx); return 0; }
+	uint32_t make_voice_(uint32_t eax, uint32_t, uint32_t) { if (sound) sound->playVoice((uint16_t)eax); return 0; }
+	uint32_t stop_sound(uint32_t eax, uint32_t) { if (sound) sound->stopSound((int16_t)eax); return 0; }
+	uint32_t sub_77AE4(uint32_t eax, uint32_t) { return sound && sound->soundPlaying((int16_t)eax) ? 1 : 0; }
+	uint32_t update_music_volume(uint32_t eax, uint32_t edx, uint32_t) { if (sound) sound->setSoundVolume((int16_t)eax, (int)edx); return 0; }
 	uint32_t play_music_entry_(uint32_t eax, uint32_t edx, uint32_t s);
 	uint32_t set_room_music_(uint32_t eax, uint32_t s);
 	uint32_t musicRecord(int32_t id);
@@ -294,6 +309,11 @@ public:
 #define HAVE_tolower_
 #define HAVE_load_string_
 #define HAVE_show_dialog_
+#define HAVE_make_sound
+#define HAVE_make_voice_
+#define HAVE_stop_sound
+#define HAVE_sub_77AE4
+#define HAVE_update_music_volume
 #define HAVE_play_music_entry_
 #define HAVE_set_room_music_
 #define HAVE_journal_find_entry_

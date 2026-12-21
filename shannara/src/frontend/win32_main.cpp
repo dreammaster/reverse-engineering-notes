@@ -5,6 +5,8 @@
 
 #include <cstdio>
 #include <cstdlib>
+#include <set>
+#include <string>
 #include <vector>
 
 #include "frontend/session.h"
@@ -15,6 +17,58 @@ static GameSession g_session;
 static std::vector<unsigned char> g_rgb(640 * 480 * 3);
 static BITMAPINFO g_bmi;
 static HMIDIOUT g_midi = NULL;
+
+// Speech and effects: numbered MP3 files in a folder, played through MCI (one alias per id).
+class WinSound : public Shannara::Game::SoundHost {
+public:
+	std::string dir;
+	void playSound(int id, int loops) override { start(id, loops == 0); }
+	void playVoice(int id) override {
+		stopSound(-2);                      // a new line cuts the one that speaks
+		start(100000 + id, false, id);
+	}
+	void stopSound(int id) override {
+		for (std::set<int>::iterator it = _open.begin(); it != _open.end();) {
+			bool voice = *it >= 100000;
+			if (id == -1 || (id == -2 && voice) || *it == id || (voice && id == *it - 100000)) {
+				close(*it);
+				_open.erase(it++);
+			} else
+				++it;
+		}
+	}
+	bool soundPlaying(int id) override {
+		if (!_open.count(id))
+			return false;
+		char buf[64];
+		mciSendStringA(("status s" + std::to_string(id) + " mode").c_str(), buf, sizeof buf, NULL);
+		return std::string(buf) == "playing";
+	}
+	void setSoundVolume(int id, int vol) override {
+		if (_open.count(id))
+			mciSendStringA(("setaudio s" + std::to_string(id) + " volume to " + std::to_string(vol * 1000 / 127)).c_str(), NULL, 0, NULL);
+	}
+
+private:
+	void start(int key, bool loop, int file = -1) {
+		if (dir.empty())
+			return;
+		if (_open.count(key))
+			close(key);
+		char name[32];
+		snprintf(name, sizeof name, "%04d.mp3", file < 0 ? key : file);
+		std::string alias = "s" + std::to_string(key);
+		if (mciSendStringA(("open \"" + dir + "\\" + name + "\" type mpegvideo alias " + alias).c_str(), NULL, 0, NULL))
+			return;
+		_open.insert(key);
+		mciSendStringA(("play " + alias + (loop ? " repeat" : "")).c_str(), NULL, 0, NULL);
+	}
+	void close(int key) {
+		mciSendStringA(("close s" + std::to_string(key)).c_str(), NULL, 0, NULL);
+	}
+	std::set<int> _open;
+};
+static WinSound g_sound;
 static std::vector<unsigned char> g_bgr(640 * 480 * 4);
 
 static void redraw(HWND hwnd) {
@@ -66,7 +120,7 @@ static LRESULT CALLBACK proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
 
 int main(int argc, char **argv) {
 	if (argc < 3) {
-		fprintf(stderr, "usage: shannara_win GAMEDIR PICDIR\n");
+		fprintf(stderr, "usage: shannara_win GAMEDIR PICDIR [MP3DIR]\n");
 		return 2;
 	}
 	if (!g_session.open(argv[1], argv[2])) {
@@ -75,6 +129,10 @@ int main(int argc, char **argv) {
 	}
 	if (!getenv("SHANNARA_NOMUSIC") && midiOutOpen(&g_midi, MIDI_MAPPER, 0, 0, CALLBACK_NULL) == MMSYSERR_NOERROR)       // the music: XMIDI through the system's General MIDI synthesizer
 		g_session.music().setSink([](uint32 m) { midiOutShortMsg(g_midi, m); });
+	if (argc > 3 && !getenv("SHANNARA_NOSOUND")) {                 // the third argument: the folder with the numbered MP3 files
+		g_sound.dir = argv[3];
+		g_session.game().sound = &g_sound;
+	}
 	memset(&g_bmi, 0, sizeof g_bmi);
 	g_bmi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
 	g_bmi.bmiHeader.biWidth = 640;

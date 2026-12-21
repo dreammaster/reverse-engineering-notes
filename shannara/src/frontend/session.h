@@ -45,6 +45,7 @@ public:
 		return _ui->begin();
 	}
 	Shannara::Interface &ui() { return *_ui; }
+	Shannara::Game &game() { return *_game; }
 	Shannara::Music &music() { return _music; }
 	/** Time passes for the music. */
 	void advanceMusic(double seconds) { _music.advance(*_game, seconds); }

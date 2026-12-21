@@ -11,6 +11,15 @@
 
 GameSession *GameSession::_self = NULL;
 
+// the sounds the game asks for are printed
+struct PrintSound : Shannara::Game::SoundHost {
+	void playSound(int id, int loops) override { printf("sound %d loops %d\n", id, loops); }
+	void stopSound(int id) override { printf("stop sound %d\n", id); }
+	bool soundPlaying(int) override { return false; }
+	void setSoundVolume(int, int) override {}
+	void playVoice(int id) override { printf("voice %d\n", id); }
+};
+
 int main(int argc, char **argv) {
 	if (argc < 4) {
 		printf("usage: shannara_play GAMEDIR PICDIR SCRIPT\n");
@@ -22,6 +31,8 @@ int main(int argc, char **argv) {
 		return 1;
 	}
 	Shannara::Interface &ui = session.ui();
+	PrintSound printSound;
+	session.game().sound = &printSound;
 	std::ifstream sf(argv[3]);
 	std::string line;
 	while (std::getline(sf, line)) {
@@ -100,6 +111,11 @@ int main(int argc, char **argv) {
 			is >> id >> f;
 			ui.game().play_music_entry_((uint32_t)id, (uint32_t)f, 0);
 			printf("entry %d: track %d\n", id, session.music().lastTrack());
+		} else if (op == "dialog") {       // dialog ID: starts a conversation (its first line is spoken)
+			unsigned id;
+			is >> id;
+			ui.startDialog(id, 0xE00);
+			printf("lines %d\n", (int)ui.dialogLines().size());
 		} else if (op == "say") {
 			printf("message: %s\n", ui.message().c_str());
 		} else if (op == "quit")

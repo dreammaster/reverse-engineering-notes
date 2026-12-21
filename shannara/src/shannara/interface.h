@@ -89,7 +89,13 @@ public:
 		unsigned speaker;        // the descriptor's layout/speaker word
 		std::string text;
 		uint32_t portrait;       // the portrait picture (SHANxxx.PIC id)
+		unsigned voice;          // the recording of the line (NNNN.mp3: the descriptor's number; the front end plays it if the file exists)
 	};
+	/** The line on show is spoken. */
+	void speakLine() {
+		if (_game.sound && dialogActive() && !_dialogWait)
+			_game.sound->playVoice((int)_dialog[_dialogPos].voice);
+	}
 	/** Starts a conversation at descriptor `id` (what show_dialog_ queues). */
 	void startDialog(unsigned id, unsigned speaker);
 	const std::vector<DialogLine> &dialogLines() const { return _dialog; }

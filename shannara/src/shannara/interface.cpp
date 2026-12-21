@@ -252,6 +252,7 @@ void Interface::collectDialogs() {
 			line.speaker = _game.rd16(rec);
 			line.text = _game.str(_game.rd32(0xB66F0u + (uint32_t)_game.rd16(rec + 2) * 4));        // (sub_25B60: the message id of the line's text from a table)
 			line.portrait = 0;
+			line.voice = id;
 			// the speaker table: 0x4E-byte records keyed by the layout word, the portrait picture at +2; the layouts 0x100-0x300 keep the speaker the call named
 			unsigned key = line.speaker >= 0x100 && line.speaker <= 0x300 ? d[i].flags : line.speaker;
 			for (unsigned k = 0; k < 0x61; k++)
@@ -267,6 +268,7 @@ void Interface::collectDialogs() {
 		}
 	}
 	_game.clearDialogs();
+	speakLine();
 }
 
 void Interface::startDialog(unsigned id, unsigned speaker) {
@@ -305,10 +307,12 @@ void Interface::pointerClicked(int x, int y) {
 		return;
 	}
 	if (dialogActive()) {
-		if (_dialogWait)
+		if (_dialogWait) {
 			_dialogWait = false;
-		else {
+			speakLine();
+		} else {
 			_dialogPos++;
+			speakLine();
 			if (!dialogActive())
 				{
 					_message.clear();      // the conversation's end redraws the whole main screen: no message, no leftover strip
