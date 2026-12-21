@@ -1155,8 +1155,10 @@ void Game::dropStart(int idx) {
 	_dropPending = false;
 	World::Obj &o = _world.objects[idx];
 	message((_world.game != GameId::Ultima6 ? bareName(o) : Describe::object(_world, o)) + "\n"); // (the original of Savage Empire says "knife", not "1 knife")
-	if (fromCommand)
+	if (fromCommand) {
 		_inventory = false;
+		_invShown = _world.game != GameId::Ultima6;
+	}
 	if (_world.game == GameId::MartianDreams) { // sub_15BFE / sub_3213D: radium burns whoever has no tongs, telekinesis or is not the mechanical man; a worn torch burns out, gloves (0x0F) "won't come off"
 		int actor = actingActor();
 		if (o.type == 0x1C0 || o.type == 0x1C1) {

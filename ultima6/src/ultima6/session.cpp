@@ -1083,6 +1083,7 @@ void Game::command(int key) {
 		break;
 	case 'I':
 		_inventory = true;
+		_invShown = false;
 		_selected = 0;
 		_holder = -1;
 		_invMouse = false;
@@ -1090,6 +1091,7 @@ void Game::command(int key) {
 	case 'D':
 		message("Drop-");
 		_inventory = true; // the object is chosen in the inventory view (Enter or D takes the selected one)
+		_invShown = false;
 		_dropPending = true;
 		_selected = 0;
 		_holder = -1;
@@ -1195,6 +1197,13 @@ int Game::mouseKey(int mx, int my, bool right) {
 			if (mx >= 0xB0 && mx < 0xC0)
 				return KEY_PANEL + 4;
 		}
+	}
+	if (_world.game != GameId::Ultima6 && !right && _invShown && !_inventory && mx >= 184 && mx <= 311 && my >= 2 && my <= 119 && !_cursor && !_pending && !_talk && !_textActive && _actorView < 0 && _stealing < 0) {
+		_invShown = false; // (a click on the page that Drop left there takes it over as the inventory page)
+		_inventory = true;
+		_holder = -1;
+		_selected = 0;
+		inventoryItems(_world, _member, _items, _holder);
 	}
 	if (_world.game != GameId::Ultima6 && !right && _inventory && mx >= 184 && mx <= 311 && my >= 2 && my <= 119 && !_cursor && !_pending && !_talk && !_textActive && _actorView < 0 && _stealing < 0) {
 		// the inventory page of Martian Dreams and Savage Empire (sub_33B2C, sub_31CE2, sub_31D93): a thing of the pack (the 16 places from (248, 32)) or of the doll's places is used as with Enter,
@@ -1344,6 +1353,7 @@ bool Game::handleKey(int key) {
 			return handleKeyInner(KEY_ESC); // out of the container, to the one it lies in or to the person
 		} else if (code == 0x51 || code == 0x52) { // the list, the stats of the member
 			_inventory = false;
+			_invShown = false;
 			_holder = -1;
 			_panelStats = code == 0x52;
 			_panelMember = _member;
@@ -2018,6 +2028,10 @@ void Game::render(Framebuffer &screen) {
 		drawConversationSE(screen);
 	else if (_talk)
 		drawTalkView(screen, _world, _talk->portraitActor());
+	else if (_invShown && !_inventory) {
+		inventoryItems(_world, _member, _items, -1);
+		drawInventoryView(screen, _world, _member, -1, _items, _packScroll, -1, [this](int t) { return _renderer.shownTile(t); });
+	}
 	else if (_inventory) {
 		drawInventoryView(screen, _world, _stealing >= 0 ? 100 + _stealing : _member, _invMouse ? -1 : _selected, _items, _packScroll, _stealing >= 0 ? -1 : _holder,
 		                  [this](int t) { return _renderer.shownTile(t); });
