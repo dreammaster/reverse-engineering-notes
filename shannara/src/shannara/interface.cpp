@@ -281,7 +281,13 @@ void Interface::pointerClicked(int x, int y) {
 			_journalPage--;
 		else if (x >= 480 && x < 510 && y >= 156 && y < 184 && _journalPage < pages)
 			_journalPage++;
-		else
+		else if (x < 160) {
+			closeJournal();                     // (the pointer is an EXIT sign over the left page's edge: a click there shuts the book)
+			_heldFromStrip = (int16_t)_game.rd16(0xA7E54);       // the journal now shows in the strip as well
+			_message.clear();
+			_tail = 0;
+			_fullRow = false;
+		} else
 			for (size_t i = 0; i < _journalLinks.size(); i++)
 				if (x >= 177 && x < 452 && y >= _journalLinks[i].y0 && y < _journalLinks[i].y1) {
 					_journalPage = _journalLinks[i].page;

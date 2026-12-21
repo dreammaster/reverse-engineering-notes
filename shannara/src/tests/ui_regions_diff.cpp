@@ -409,7 +409,12 @@ int main() {
 		if (const char *keys = getenv("SHANNARA_START_KEYS"))        // keys for the journal ('+' and '-' turn pages)
 			for (; *keys; keys++)
 				uis.journalKey(*keys);
-		uis.pointerMoved(30, 200);
+		{
+			int px = 30, py = 200;
+			if (const char *pp = getenv("SHANNARA_START_PTR"))
+				sscanf(pp, "%d,%d", &px, &py);
+			uis.pointerMoved(px, py);
+		}
 		Screen s;
 		bool ok = uis.render(s);
 		FILE *fp = fopen(sf, "rb");
