@@ -56,6 +56,9 @@ uint32_t disable_pic_object_(uint32_t eax, uint32_t s) { (void)eax; (void)s; ret
 #ifndef HAVE_disable_pic_region_
 uint32_t disable_pic_region_(uint32_t eax, uint32_t s) { (void)eax; (void)s; return stub("disable_pic_region_"); }
 #endif
+#ifndef HAVE_dispatch_event_
+uint32_t dispatch_event_(uint32_t eax, uint32_t ebx, uint32_t ecx, uint32_t s) { (void)eax; (void)ebx; (void)ecx; (void)s; return stub("dispatch_event_"); }
+#endif
 #ifndef HAVE_display_palette
 uint32_t display_palette(uint32_t s) { (void)s; return stub("display_palette"); }
 #endif
@@ -82,6 +85,9 @@ uint32_t fade_in_palette(uint32_t eax, uint32_t edx, uint32_t s) { (void)eax; (v
 #endif
 #ifndef HAVE_fade_music
 uint32_t fade_music(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t s) { (void)eax; (void)edx; (void)ebx; (void)s; return stub("fade_music"); }
+#endif
+#ifndef HAVE_fade_out_palette
+uint32_t fade_out_palette(uint32_t eax, uint32_t edx, uint32_t s) { (void)eax; (void)edx; (void)s; return stub("fade_out_palette"); }
 #endif
 #ifndef HAVE_fp_close
 uint32_t fp_close(uint32_t eax, uint32_t s) { (void)eax; (void)s; return stub("fp_close"); }
@@ -679,6 +685,9 @@ uint32_t sub_85614(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t s) { (void
 #endif
 #ifndef HAVE_sub_863C4
 uint32_t sub_863C4(uint32_t eax, uint32_t s) { (void)eax; (void)s; return stub("sub_863C4"); }
+#endif
+#ifndef HAVE_sub_86658
+uint32_t sub_86658(uint32_t eax, uint32_t edx, uint32_t s) { (void)eax; (void)edx; (void)s; return stub("sub_86658"); }
 #endif
 #ifndef HAVE_timeout
 uint32_t timeout(uint32_t ebx, uint32_t s) { (void)ebx; (void)s; return stub("timeout"); }

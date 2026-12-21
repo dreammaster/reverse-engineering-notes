@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "common/files.h"
+#include "legend/flic.h"
 #include "legend/pic.h"
 #include "shannara/game.h"
 #include "shannara/screen.h"
@@ -91,6 +92,9 @@ public:
 		uint32_t portrait;       // the portrait picture (SHANxxx.PIC id)
 		unsigned voice;          // the recording of the line (NNNN.mp3: the descriptor's number; the front end plays it if the file exists)
 	};
+	/** A cutscene plays (what play_cutscene? recorded, see cutscene.cpp): videos (FLC), voices, pauses and conversations in order; a click skips the step. */
+	bool cutsceneActive() const { return _cutActive; }
+	void startCutscene();
 	/** The line on show is spoken. */
 	void speakLine() {
 		if (_game.sound && dialogActive() && !_dialogWait)
@@ -138,6 +142,22 @@ private:
 	};
 	std::vector<byte> _canvas;
 	std::vector<Seq> _seq;
+	// cutscene playback
+	void cutNext();
+	void cutDraw(Screen &screen);
+	void cutLoadVideo(const std::string &name);
+	void cutTick(uint32_t ms);
+	bool _cutActive = false;
+	std::vector<Game::CutEvent> _cut;
+	size_t _cutPos = 0;
+	int _cutWait = 0;                // ms the current step still takes (Delay, Voice)
+	int _cutSound = 0;               // the sound the step waits for (0: none)
+	bool _cutVideoFg = false;        // a video with a fixed number of loops runs in front: the step ends with it
+	int _cutLoops = 0;
+	int _cutAcc = 0;
+	bool _cutFlicOk = false;
+	Legend::FlicPlayer _cutFlic;
+	Common::Bytes _cutData;
 	uint32_t _clock;
 	unsigned _animGen;
 	uint32_t _rand;

@@ -116,6 +116,22 @@ int main(int argc, char **argv) {
 			is >> id;
 			ui.startDialog(id, 0xE00);
 			printf("lines %d\n", (int)ui.dialogLines().size());
+		} else if (op == "cutscene") {     // cutscene N: runs the script and lists what it would play
+			int n;
+			is >> n;
+			ui.game().cutEvents.clear();
+			ui.game().play_cutscene_((uint32_t)n, 0, 0);
+			static const char *kinds[] = {"video", "voice", "sound", "delay", "dialog"};
+			for (size_t i = 0; i < ui.game().cutEvents.size(); i++) {
+				const Shannara::Game::CutEvent &e = ui.game().cutEvents[i];
+				printf("%s %s %d %d\n", kinds[e.kind], e.file.c_str(), e.a, e.b);
+			}
+		} else if (op == "cut") {          // cut N: starts cutscene N for playing (advance / click / shot)
+			int n;
+			is >> n;
+			ui.game().play_cutscene_((uint32_t)n, 0, 0);
+			ui.startCutscene();
+			printf("cutscene active %d\n", (int)ui.cutsceneActive());
 		} else if (op == "say") {
 			printf("message: %s\n", ui.message().c_str());
 		} else if (op == "quit")

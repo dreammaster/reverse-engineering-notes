@@ -277,6 +277,15 @@ void Interface::startDialog(unsigned id, unsigned speaker) {
 }
 
 void Interface::pointerClicked(int x, int y) {
+	if (_cutActive && !dialogActive()) {          // a click skips the step
+		if (_cutSound && _game.sound)
+			_game.sound->stopSound(_cutSound);
+		_cutWait = 0;
+		_cutSound = 0;
+		_cutVideoFg = false;
+		cutNext();
+		return;
+	}
 	if (journalOpen()) {
 		const int pages = (int)_game.rd16(_game.rd32(0xC6688) + 2);
 		bool link = false;
@@ -412,6 +421,10 @@ void Interface::journalKey(int ch) {
 bool Interface::render(Screen &screen) {
 	if (!_fontsLoaded && !begin())
 		return false;
+	if (_cutActive && !dialogActive()) {
+		cutDraw(screen);
+		return true;
+	}
 	if (journalOpen()) {
 		if (!openJournalArt())
 			return false;
@@ -606,6 +619,9 @@ void Interface::syncAnimations() {
 }
 
 void Interface::advance(uint32_t ms) {
+	startCutscene();
+	if (_cutActive && !dialogActive())
+		cutTick(ms);
 	syncAnimations();
 	for (uint32_t t = 0; t < ms; t += 10) {          // the original's main loop calls update_animation() often; 10 ms steps
 		_clock += 10;
@@ -648,6 +664,136 @@ void Interface::updateAnimations() {
 			}
 		}
 	}
+}
+
+// ---- cutscenes -------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+void Interface::startCutscene() {
+	if (_cutActive || _game.cutEvents.empty())
+		return;
+	_cut.swap(_game.cutEvents);
+	_game.cutEvents.clear();
+	_cutPos = 0;
+	_cutActive = true;
+	_cutFlicOk = false;
+	_cutWait = _cutSound = 0;
+	_cutVideoFg = false;
+	cutNext();
+}
+
+void Interface::cutLoadVideo(const std::string &name) {
+	std::string up;
+	for (size_t i = 0; i < name.size(); i++)
+		up += (char)toupper((unsigned char)name[i]);
+	_cutFlicOk = _pics.file(up.c_str(), _cutData) && _cutFlic.load(_cutData) && _cutFlic.nextFrame();
+	_cutAcc = 0;
+}
+
+/** The next step of the list (the previous one is over). */
+void Interface::cutNext() {
+	while (_cutPos < _cut.size()) {
+		const Game::CutEvent e = _cut[_cutPos++];
+		switch (e.kind) {
+		case Game::CutEvent::Video:
+			cutLoadVideo(e.file);
+			if (e.a > 0 && _cutFlicOk) {            // plays in front, the step ends with its last loop
+				_cutLoops = e.a;
+				_cutVideoFg = true;
+				return;
+			}
+			break;                                      // (-1: keeps looping behind the voice that follows; no file: nothing to show)
+		case Game::CutEvent::Voice:
+		case Game::CutEvent::Sound:
+			_cutSound = e.a;
+			if (_game.sound) {
+				if (e.kind == Game::CutEvent::Voice)
+					_game.sound->playVoice(e.a);
+				else
+					_game.sound->playSound(e.a, e.b);
+			}
+			_cutWait = 1500;                            // (without a front end that tells when it ends: a fixed time)
+			return;
+		case Game::CutEvent::Delay:
+			if (e.a > 0) {
+				_cutWait = e.a;
+				return;
+			}
+			break;
+		case Game::CutEvent::Dialog:
+			startDialog((unsigned)e.a, (unsigned)e.b);
+			return;                                      // the conversation runs; cutTick goes on when it is over
+		}
+	}
+	_cutActive = false;
+	_cutFlicOk = false;
+	enterRoom();                          // the room is drawn again
+}
+
+void Interface::cutTick(uint32_t ms) {
+	if (_cutFlicOk) {
+		_cutAcc += (int)ms;
+		const int delay = _cutFlic.frameDelay() > 0 ? _cutFlic.frameDelay() : 70;
+		while (_cutAcc >= delay) {
+			_cutAcc -= delay;
+			if (!_cutFlic.nextFrame()) {                // the end: again (a loop of the step) or from the start
+				if (_cutVideoFg && --_cutLoops <= 0) {
+					_cutVideoFg = false;
+					cutNext();
+					return;
+				}
+				if (!_cutFlic.load(_cutData) || !_cutFlic.nextFrame()) {
+					_cutFlicOk = false;
+					break;
+				}
+			}
+		}
+	} else if (_cutVideoFg) {
+		_cutVideoFg = false;
+		cutNext();
+		return;
+	}
+	if (_cutVideoFg)
+		return;
+	if (_cutSound && _game.sound && ms) {
+		// a sound the front end can tell about: the step lasts as long as it plays (at least a moment, so that it has started)
+		_cutWait -= (int)ms;
+		if (_cutWait > 1400 || _game.sound->soundPlaying(_cutSound))
+			return;
+		_cutSound = 0;
+		_cutWait = 0;
+		cutNext();
+		return;
+	}
+	if (_cutWait > 0) {
+		_cutWait -= (int)ms;
+		if (_cutWait > 0)
+			return;
+	}
+	_cutSound = 0;
+	cutNext();
+}
+
+void Interface::cutDraw(Screen &screen) {
+	Legend::Surface &s = screen.surface();
+	s.clear(0);
+	if (!_cutFlicOk)
+		return;
+	const int w = _cutFlic.width(), h = _cutFlic.height();
+	const byte *src = _cutFlic.pixels();
+	s.setPalette(_cutFlic.palette());
+	if (w >= 640) {
+		s.blit(0, 0, src, w, h);
+		return;
+	}
+	const int ox = (640 - w * 2) / 2, oy = (480 - h * 2) / 2;       // 320x200 and the like: doubled
+	for (int y = 0; y < h; y++)
+		for (int x = 0; x < w; x++) {
+			byte c = src[y * w + x];
+			s.put(ox + 2 * x, oy + 2 * y, c);
+			s.put(ox + 2 * x + 1, oy + 2 * y, c);
+			s.put(ox + 2 * x, oy + 2 * y + 1, c);
+			s.put(ox + 2 * x + 1, oy + 2 * y + 1, c);
+		}
 }
 
 } // namespace Shannara

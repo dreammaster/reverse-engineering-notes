@@ -189,7 +189,7 @@ public:
 	uint32_t object_get_list_head_(uint32_t eax, uint32_t edx, uint32_t ) { return (uint32_t)_world.listHead((int16_t)eax, (int)edx); }
 	uint32_t object_get_next_sibling_(uint32_t eax, uint32_t ) { return (uint32_t)_world.nextSibling((int16_t)eax); }
 	uint32_t sprintf_(uint32_t s);
-	uint32_t delay_(uint32_t eax, uint32_t s) { (void)eax; (void)s; return 0; }
+	uint32_t delay_(uint32_t eax, uint32_t s) { (void)s; if (cutRecording) cutAdd(CutEvent::Delay, "", (int)eax, 0); return 0; }
 	// the picture regions (window 1 of the original's region library)
 	uint32_t init_pic_regions_(uint32_t eax, uint32_t ) { return eax; }
 	uint32_t remove_pic_regions_(uint32_t ) { _picRegions.reset(); return 0; }
@@ -274,16 +274,31 @@ public:
 		virtual void playVoice(int id) = 0;
 	};
 	SoundHost *sound = nullptr;
-	uint32_t make_sound(uint32_t eax, uint32_t edx, uint32_t, uint32_t) { if (sound) sound->playSound((int16_t)eax, (int)edx); return 0; }
-	uint32_t make_voice_(uint32_t eax, uint32_t, uint32_t) { if (sound) sound->playVoice((uint16_t)eax); return 0; }
-	uint32_t stop_sound(uint32_t eax, uint32_t) { if (sound) sound->stopSound((int16_t)eax); return 0; }
-	uint32_t sub_77AE4(uint32_t eax, uint32_t) { return sound && sound->soundPlaying((int16_t)eax) ? 1 : 0; }
+	uint32_t make_sound(uint32_t eax, uint32_t edx, uint32_t, uint32_t) { if (cutRecording) cutAdd(CutEvent::Sound, "", (int16_t)eax, (int)edx); else if (sound) sound->playSound((int16_t)eax, (int)edx); return 0; }
+	uint32_t make_voice_(uint32_t eax, uint32_t, uint32_t) { if (cutRecording) cutAdd(CutEvent::Voice, "", (uint16_t)eax, 0); else if (sound) sound->playVoice((uint16_t)eax); return 0; }
+	uint32_t stop_sound(uint32_t eax, uint32_t) { if (!cutRecording && sound) sound->stopSound((int16_t)eax); return 0; }
+	uint32_t sub_77AE4(uint32_t eax, uint32_t) { return !cutRecording && sound && sound->soundPlaying((int16_t)eax) ? 1 : 0; }
 	uint32_t update_music_volume(uint32_t eax, uint32_t edx, uint32_t) { if (sound) sound->setSoundVolume((int16_t)eax, (int)edx); return 0; }
 	uint32_t play_music_entry_(uint32_t eax, uint32_t edx, uint32_t s);
 	uint32_t set_room_music_(uint32_t eax, uint32_t s);
 	uint32_t musicRecord(int32_t id);
 	/** Called by the front end now and then: a tune that ended frees the slot, and the tune that waited starts. */
 	void musicTick();
+	/** Cutscenes (play_cutscene?, see cutscene.cpp): the translated script runs at once and records what plays - videos, voices, effects, pauses, conversations - for the front end. */
+	struct CutEvent {
+		enum Kind { Video, Voice, Sound, Delay, Dialog };
+		Kind kind;
+		std::string file;      // Video: the file name as the game names it (NNNN.FLC)
+		int a, b;              // Video: loops (-1: while the next voice speaks); Voice / Sound: the number (Sound: b = loops); Delay: milliseconds; Dialog: id, flags
+	};
+	bool cutRecording = false;
+	std::vector<CutEvent> cutEvents;
+	void cutAdd(CutEvent::Kind k, const std::string &f, int a, int b) { CutEvent e; e.kind = k; e.file = f; e.a = a; e.b = b; cutEvents.push_back(e); }
+	uint32_t play_cutscene_(uint32_t eax, uint32_t ecx, uint32_t s);
+	uint32_t video_open_(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t s);
+	uint32_t video_play_(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t s);
+	uint32_t video_close_(uint32_t, uint32_t) { return 0; }
+	std::string _curVideo;
 	/** show_dialog_: a character speaks (dialog id, flags). The original blocks until the player clicks; here the dialog is queued for the front end. */
 	uint32_t show_dialog_(uint32_t eax, uint32_t edx, uint32_t s);
 	struct Dialog {
@@ -301,6 +316,7 @@ public:
 	uint32_t tolower_(uint32_t eax, uint32_t ) { return (eax >= 'A' && eax <= 'Z') ? eax + 32 : eax; }
 #define HAVE_sprintf_
 #define HAVE_delay_
+#define HAVE_play_cutscene_
 #define HAVE_init_pic_regions_
 #define HAVE_memmove_
 #define HAVE_memset_
