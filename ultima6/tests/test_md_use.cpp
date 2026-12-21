@@ -1050,9 +1050,7 @@ int main() {
 		auto getAt = [&](int dx) {
 			g.log.clear();
 			g.handleKey('g');
-			for (int i = 0; i < dx; ++i)
-				g.handleKey(KEY_RIGHT);
-			g.handleKey(KEY_ENTER);
+			g.handleKey(g.mouseKey(16 * (5 + dx) + 8, 88, false)); // (a click on the square: the arrow keys of the running original choose the next square at once)
 		};
 		auto has = [&](int type) {
 			std::vector<int> mine;

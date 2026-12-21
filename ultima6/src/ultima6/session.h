@@ -456,6 +456,8 @@ private:
 	std::string talkName(int actor) const; // the name Talk prints: the person's own when his talk flag 1 is set (party_member_name), else what he is (name_without_article)
 	bool _convLeaving = false; // Savage Empire: the conversation is over and "Press any key..." waits
 	void drawConversationSE(Framebuffer &screen);
+	void drawPortraitPanel(Framebuffer &screen, int who, const std::string &name);
+	int _lookWho = -1; // Martian Dreams: the person looked at (sub_149EB): his portrait is in the right panel until a key is pressed
 	void startTalk(int actor);
 	void getAt(int tx, int ty);
 	void useAt(int tx, int ty);

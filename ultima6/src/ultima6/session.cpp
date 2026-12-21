@@ -650,20 +650,10 @@ void Game::talkAt(int tx, int ty) {
 	startTalk(actor);
 }
 
-// Savage Empire's conversation screen (sub_39A7A, look_person 2E9xx, sub_21998): the map window (8, 16, 160 x 144) is cleared to colour 0x48 and holds the conversation's text window, the
-// eyes of the frame's top (tiles 0x175 and 0x176 at x 64 and 80) are blue, the right panel is the frame of BKGRND.LZC item 0 at (183, 6) with the portrait (the backdrop at (211, 8), the face at
-// (210, 7)) and the name centred in the plate (the window at ds:B64D: column 23, row 1, the name in column (14 - length) / 2 + 1 of its row 12)
-void Game::drawConversationSE(Framebuffer &screen) {
+// the frame, the portrait and the name on the plate of the right panel (Martian Dreams: sub_1F72A and sub_1F548, the frame at (184, 2), the face at (209, 10); Savage Empire: sub_3925F and
+// sub_39003, the frame at (183, 6), the face at (210, 7))
+void Game::drawPortraitPanel(Framebuffer &screen, int who, const std::string &name) {
 	const bool md = _world.game == GameId::MartianDreams;
-	// Martian Dreams (sub_1F72A, sub_1F548): the map window is the colour of its panel (0xDC), the frame is item 1 of MDSCREEN.LZC at (184, 2), the landscape and the face at (210, 10) and (209, 10)
-	const int fill = md ? 0xDC : 0x48;
-	for (int py = 16; py < 160; ++py)
-		for (int px = 8; px < 168; ++px)
-			screen.pixels()[py * Framebuffer::WIDTH + px] = (uint8_t)fill;
-	if (!md) {
-		Ui::drawTile(screen, _world, 0x175, 0x40, 0);
-		Ui::drawTile(screen, _world, 0x176, 0x50, 0);
-	}
 	Shape frame;
 	if (md ? _world.mdConversationFrame(frame) : _world.seConversationFrame(frame)) {
 		const int fx = md ? 184 : 183, fy = md ? 2 : 6;
@@ -674,7 +664,6 @@ void Game::drawConversationSE(Framebuffer &screen) {
 					screen.pixels()[(fy + j) * Framebuffer::WIDTH + fx + i] = v;
 			}
 	}
-	const int who = _talk->portraitActor();
 	Shape back, face;
 	const bool have = md ? _world.mdPortrait(who, back, face) : _world.sePortrait(who, gameClock.hour * 60 + gameClock.minute, back, face);
 	if (have) {
@@ -691,8 +680,24 @@ void Game::drawConversationSE(Framebuffer &screen) {
 			drawShape(back, md ? 0xD2 : 0xD3, md ? 10 : 8);
 		drawShape(face, md ? 0xD1 : 0xD2, md ? 10 : 7);
 	}
-	const std::string name = mdMemberName(who);
 	Ui::drawText(screen, _world.font, 184 + ((14 - (int)name.size()) / 2 + 1) * 8, 8 + 12 * 8, name, 0);
+}
+
+// Savage Empire's conversation screen (sub_39A7A, look_person 2E9xx, sub_21998): the map window (8, 16, 160 x 144) is cleared to colour 0x48 and holds the conversation's text window, the
+// eyes of the frame's top (tiles 0x175 and 0x176 at x 64 and 80) are blue, the right panel is the frame of BKGRND.LZC item 0 at (183, 6) with the portrait (the backdrop at (211, 8), the face at
+// (210, 7)) and the name centred in the plate (the window at ds:B64D: column 23, row 1, the name in column (14 - length) / 2 + 1 of its row 12)
+void Game::drawConversationSE(Framebuffer &screen) {
+	const bool md = _world.game == GameId::MartianDreams;
+	// Martian Dreams (sub_1F72A, sub_1F548): the map window is the colour of its panel (0xDC), the frame is item 1 of MDSCREEN.LZC at (184, 2), the landscape and the face at (210, 10) and (209, 10)
+	const int fill = md ? 0xDC : 0x48;
+	for (int py = 16; py < 160; ++py)
+		for (int px = 8; px < 168; ++px)
+			screen.pixels()[py * Framebuffer::WIDTH + px] = (uint8_t)fill;
+	if (!md) {
+		Ui::drawTile(screen, _world, 0x175, 0x40, 0);
+		Ui::drawTile(screen, _world, 0x176, 0x50, 0);
+	}
+	drawPortraitPanel(screen, _talk->portraitActor(), mdMemberName(_talk->portraitActor()));
 	_convWin.draw(screen, _world.font);
 	if (++_cursorTick % 6 == 0)
 		_cursorGlyph = (_cursorGlyph * 5 + 3) % 7 < 3 ? 5 : 8;
@@ -818,6 +823,17 @@ void Game::look(int tx, int ty) {
 	} else {
 		const World::Obj &o = _world.objects[top];
 		text = Describe::object(_world, o);
+		if (o.actor >= 0 && o.actor <= 1 && _world.game == GameId::MartianDreams) { // cmd_look (1507A): the Avatar is "Yourself" (no portrait)
+			message("Yourself\n");
+			prompt();
+			return;
+		}
+		if (o.actor >= 0 && _world.game == GameId::MartianDreams) { // cmd_look (15086-150C8): the person is named (a member of the party by his name, the rest with an article), nothing more is
+			// printed, and sub_149EB shows his portrait in the right panel until a key is pressed
+			message(_world.actors.status[o.actor] & 0x80 ? mdMemberName(o.actor) : text);
+			_lookWho = o.actor;
+			return;
+		}
 		if (o.actor >= 0) { // cmd_look: a person is named and shown (sub_2F969) unless the party is aboard a ship
 			message(text + (_world.game == GameId::Ultima6 ? "" : ".") + "\n"); // the spin-offs end the name of a person with a full stop too
 			if (!_aboard) {
@@ -1365,6 +1381,11 @@ bool Game::handleKeyInner(int key) {
 		prompt();
 		return true;
 	}
+	if (_lookWho >= 0 && key != KEY_NONE) {
+		_lookWho = -1;
+		prompt();
+		return true;
+	}
 	if (_dreamShow && key != KEY_NONE) {
 		_dreamShow = false;
 		prompt();
@@ -1450,6 +1471,12 @@ bool Game::handleKeyInner(int key) {
 	}
 	if (_pending == 'L' || _pending == 'Z' || _pending == 'g' || _pending == 't' || _pending == 'Y' || _pending == 'c' || _pending == 'a' || _pending == 'o' || _pending == 'd' || _pending == 'q') {
 		// the cursor: arrows move it, Enter looks at the cell, Escape gives up
+		if (_world.game == GameId::MartianDreams && _pending == 'g' && (key == KEY_UP || key == KEY_DOWN || key == KEY_LEFT || key == KEY_RIGHT)) {
+			// Get of the running original takes an arrow as the direction at once (the square next to the member; Enter is his own square): only the mouse chooses a farther square (the psychic reach)
+			_cx = 5 + (key == KEY_RIGHT) - (key == KEY_LEFT);
+			_cy = 5 + (key == KEY_DOWN) - (key == KEY_UP);
+			key = KEY_ENTER;
+		}
 		switch (key) {
 		case KEY_UP:
 			_cy = std::max(1, _cy - 1);
@@ -1559,7 +1586,7 @@ bool Game::handleKeyInner(int key) {
 		if (_world.game == GameId::SavageEmpire && (key == KEY_ESC || key == KEY_SPACE) && (cmd == 'G' || cmd == 'U' || cmd == 'M' || cmd == 'T' || cmd == 'A'))
 			return true;
 		_pending = 0;
-		if (_world.game == GameId::SavageEmpire && key == KEY_ENTER && (cmd == 'G' || cmd == 'M' || cmd == 'T')) {
+		if ((_world.game == GameId::SavageEmpire && key == KEY_ENTER && (cmd == 'G' || cmd == 'M' || cmd == 'T')) || (_world.game == GameId::MartianDreams && key == KEY_ENTER && cmd == 'M')) {
 			if (cmd == 'G')
 				getAt(x, y);
 			else if (cmd == 'M')
@@ -1880,6 +1907,8 @@ void Game::render(Framebuffer &screen) {
 	}
 	if (_pending == 'C' && _world.game == GameId::Ultima6)
 		drawSpellbookView(screen, _world, _book);
+	else if (_lookWho >= 0)
+		drawPortraitPanel(screen, _lookWho, talkName(_lookWho));
 	else if (_actorView >= 0)
 		drawActorView(screen, _world, _actorView, _actorName);
 	else if (_talk && _world.game != GameId::Ultima6)
