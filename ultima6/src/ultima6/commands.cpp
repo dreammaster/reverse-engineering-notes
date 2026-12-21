@@ -81,9 +81,9 @@ void Game::followLeader(int mode) {
 	_formation[0] = leader; // the first slot of the original's table (ds:C102 in Martian Dreams) holds the leader; the loop below only fills the others
 	int lx = _world.objects[lk].x, ly = _world.objects[lk].y, lt = _world.objects[lk].type;
 	const bool spinoffPeople = (_world.game == GameId::SavageEmpire && ((lt >= 0x136 && lt <= 0x146) || lt == 0x12D)) || (_world.game == GameId::MartianDreams && lt >= 0x156 && lt <= 0x166);
-	int heading = (lt >= 0x178 && lt <= 0x19A) || lt == 0x16B || spinoffPeople ? (_world.objects[lk].frame >> 1) & 6 : (a.movementFlags[leader] & 7) & 6;
+	int heading = (lt >= 0x178 && lt <= 0x19A) || lt == 0x16B || (spinoffPeople && _world.game != GameId::MartianDreams) ? (_world.objects[lk].frame >> 1) & 6 : (a.movementFlags[leader] & 7) & 6;
 	MoveRules rules;
-	rules.partyMayShuffle = false;
+	rules.partyMayShuffle = _world.game == GameId::MartianDreams; // (sub_27A46 does not clear the permission to change places, word_40EE3, which sub_26F03 of Ultima VI clears: a follower may step onto another member's square, which then steps off it in its own turn)
 	int mask = z == 0 ? 0x3FF : 0xFF;
 	for (int pass = 0; pass < 2; ++pass) {
 		int slot = 1;

@@ -581,6 +581,10 @@ bool Game::step(int dir) {
 	y = ny;
 	_world.moveObject(_leaderObject, x, y, z);
 	_actors.face(_world.actors.partyRoster[_solo >= 0 ? _solo : 0], dir, true);
+	if (_world.game != GameId::Ultima6) { // the step leaves its direction in the movement flags of the stepper, by which the followers take their places (they do not change when it sits down on a chair)
+		uint8_t &mf = _world.actors.movementFlags[_world.actors.partyRoster[_solo >= 0 ? _solo : 0]];
+		mf = (uint8_t)((mf & ~7) | dir);
+	}
 	// party_move 27C11: what a step costs a vessel. A ship goes by the wind (if there is any) through the table at ds:180A, a skiff by the current (tiles 8-15) through ds:1812
 	static const uint8_t SHIP_COST[8] = {10, 5, 3, 4, 5, 4, 3, 5}, SKIFF_COST[8] = {3, 4, 5, 7, 10, 7, 5, 4};
 	if (vehicle == 0x19C) {

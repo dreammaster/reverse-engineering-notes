@@ -154,19 +154,22 @@ void ActorManager::face(int actor, int dir, bool moving) {
 		}
 	}
 	// the people of Savage Empire (sub_242E4: the types 0x136-0x146 and 0x12D) and of Martian Dreams (sub_27240: 0x156-0x166) have four frames for each direction too (the same cycle 1, 2, 1, 0 as
-	// Ultima VI's people); in Martian Dreams the people sit on chairs (0x196, frame 0; 0x121, frame 2; 0xD8 whatever) with the sitting frame 3 of the chair's direction. APPROX(6): the other kinds of
+	// Ultima VI's people); in Martian Dreams the people sit on chairs (0x196, frame 0; 0x121, frame 2; 0x197 with a frame but 0; 0xD8 whatever) with the sitting frame 3 of the chair's direction. APPROX(6): the other kinds of
 	// creature of the two games (their animals and monsters, after the people in both routines) are still turned by Ultima VI's table
 	const bool sePeople = _world.game == GameId::SavageEmpire && ((type >= 0x136 && type <= 0x146) || type == 0x12D);
 	const bool mdPeople = _world.game == GameId::MartianDreams && type >= 0x156 && type <= 0x166;
 	if (sePeople || mdPeople) {
 		int seatDir = -1;
 		if (mdPeople) {
-			std::vector<int> there;
-			_world.objectsAt(o.x, o.y, o.z, there);
-			for (int i : there) {
-				const World::Obj &s = _world.objects[i];
-				if (s.type == 0x196 || s.type == 0x121 || s.type == 0xD8) {
-					seatDir = s.type == 0x196 ? 0 : s.type == 0x121 ? 2 : dir >> 1;
+			std::vector<Movement::Touch> there; // (sub_2B868 walks the chain of the square, which holds the parts of big things that reach into it, like the second half of a sofa)
+			_movement.touching(o.x, o.y, o.z, there);
+			for (const Movement::Touch &t : there) {
+				const World::Obj &s = _world.objects[t.object];
+				if (s.y != o.y)
+					continue; // (a seat that reaches in from the south is not one, as the running original shows: only the second half of a sofa, which lies to the west of its square, is)
+				// (sub_27240 272CF-2730B: 0x196, 0x121 and 0xD8 are seats, and so is a 0x197 whose frame is not word_40FA2, which is 0 when nothing sets it)
+				if (s.type == 0x196 || s.type == 0x121 || s.type == 0xD8 || (s.type == 0x197 && s.frame != 0)) {
+					seatDir = s.type == 0x196 ? 0 : s.type == 0x121 ? 2 : s.type == 0x197 ? 1 : dir >> 1;
 					break;
 				}
 			}
