@@ -9,6 +9,7 @@
 #include "common/files.h"
 #include "shannara/game.h"
 #include "shannara/interface.h"
+#include "shannara/music.h"
 #include "shannara/verbs.h"
 
 namespace Shannara {
@@ -39,9 +40,14 @@ public:
 		_picFiles.setFolder(picDir.c_str());
 		_pics.reset(new PictureSource(_picFiles, &_files));
 		_ui.reset(new Interface(*_game, *_pics));
+		if (_music.open(_files))                 // the music is optional
+			_game->music = &_music;
 		return _ui->begin();
 	}
 	Shannara::Interface &ui() { return *_ui; }
+	Shannara::Music &music() { return _music; }
+	/** Time passes for the music. */
+	void advanceMusic(double seconds) { _music.advance(*_game, seconds); }
 	const Legend::MessageFile &messages() const { return _messages; }
 
 private:
@@ -70,6 +76,7 @@ private:
 	std::unique_ptr<Shannara::Game> _game;
 	std::unique_ptr<Shannara::PictureSource> _pics;
 	std::unique_ptr<Shannara::Interface> _ui;
+	Shannara::Music _music;
 	std::map<int, std::unique_ptr<Legend::RgnFile> > _rgn;
 };
 

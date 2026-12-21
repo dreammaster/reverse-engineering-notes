@@ -90,6 +90,16 @@ int main(int argc, char **argv) {
 			is >> std::hex >> a >> std::dec >> n;
 			for (unsigned i = 0; i < n; i++)
 				printf("%X: %08X\n", a + 4 * i, ui.game().rd32(a + 4 * i));
+		} else if (op == "music") {        // music ROOM: the room's tune (the track index), 0 if the room has none
+			int r;
+			is >> r;
+			ui.game().set_room_music_((uint32_t)r, 0);
+			printf("room %d: track %d\n", r, session.music().lastTrack());
+		} else if (op == "entry") {        // entry ID FORCE: starts a music entry and says which tune
+			int id, f = 0;
+			is >> id >> f;
+			ui.game().play_music_entry_((uint32_t)id, (uint32_t)f, 0);
+			printf("entry %d: track %d\n", id, session.music().lastTrack());
 		} else if (op == "say") {
 			printf("message: %s\n", ui.message().c_str());
 		} else if (op == "quit")

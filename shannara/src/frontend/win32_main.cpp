@@ -1,8 +1,10 @@
 // An interactive Windows front end for the readable engine: shannara_win GAMEDIR PICDIR
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <mmsystem.h>
 
 #include <cstdio>
+#include <cstdlib>
 #include <vector>
 
 #include "frontend/session.h"
@@ -12,6 +14,7 @@ GameSession *GameSession::_self = NULL;
 static GameSession g_session;
 static std::vector<unsigned char> g_rgb(640 * 480 * 3);
 static BITMAPINFO g_bmi;
+static HMIDIOUT g_midi = NULL;
 static std::vector<unsigned char> g_bgr(640 * 480 * 4);
 
 static void redraw(HWND hwnd) {
@@ -36,6 +39,7 @@ static LRESULT CALLBACK proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
 		return 0;
 	case WM_TIMER:
 		g_session.ui().advance(30);
+		g_session.advanceMusic(0.03);
 		redraw(hwnd);
 		return 0;
 	case WM_LBUTTONDOWN:
@@ -50,6 +54,10 @@ static LRESULT CALLBACK proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
 		return 0;
 	}
 	case WM_DESTROY:
+		if (g_midi) {
+			midiOutReset(g_midi);
+			midiOutClose(g_midi);
+		}
 		PostQuitMessage(0);
 		return 0;
 	}
@@ -65,6 +73,8 @@ int main(int argc, char **argv) {
 		fprintf(stderr, "cannot start (data files or fonts)\n");
 		return 1;
 	}
+	if (!getenv("SHANNARA_NOMUSIC") && midiOutOpen(&g_midi, MIDI_MAPPER, 0, 0, CALLBACK_NULL) == MMSYSERR_NOERROR)       // the music: XMIDI through the system's General MIDI synthesizer
+		g_session.music().setSink([](uint32 m) { midiOutShortMsg(g_midi, m); });
 	memset(&g_bmi, 0, sizeof g_bmi);
 	g_bmi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
 	g_bmi.bmiHeader.biWidth = 640;

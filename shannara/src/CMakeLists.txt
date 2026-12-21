@@ -22,6 +22,7 @@ add_library(legend STATIC
 	legend/draw.cpp
 	legend/textwindow.cpp
 	legend/flic.cpp
+	legend/xmidi.cpp
 )
 
 # shannara/: the game (object model, logic, interface) - filled in milestone by milestone, see docs/milestones.md
@@ -42,6 +43,7 @@ add_library(shannara_engine STATIC
 	shannara/picregions.cpp
 	shannara/interface.cpp
 	shannara/journal.cpp
+	shannara/music.cpp
 	legend/messages.cpp
 )
 target_link_libraries(shannara_engine legend)
@@ -98,6 +100,11 @@ target_link_libraries(test_state shannara_engine)
 add_test(NAME state COMMAND test_state)
 set_tests_properties(state PROPERTIES ENVIRONMENT "${SHANNARA_TEST_ENV}")
 
+add_executable(test_music tests/test_music.cpp)
+target_link_libraries(test_music shannara_engine)
+add_test(NAME music COMMAND test_music)
+set_tests_properties(music PROPERTIES ENVIRONMENT "${SHANNARA_TEST_ENV}")
+
 add_executable(test_screen tests/test_screen.cpp)
 target_link_libraries(test_screen shannara_engine)
 add_test(NAME screen COMMAND test_screen)
@@ -136,5 +143,5 @@ set_tests_properties(ui_regions PROPERTIES ENVIRONMENT "${SHANNARA_TEST_ENV};SHA
 endif()
 if(WIN32 AND SHANNARA_HAVE_HANDLERS)
 add_executable(shannara_win_readable WIN32 frontend/win32_main.cpp)
-target_link_libraries(shannara_win_readable shannara_engine gdi32 user32)
+target_link_libraries(shannara_win_readable shannara_engine gdi32 user32 winmm)
 endif()

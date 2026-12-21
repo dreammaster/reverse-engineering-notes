@@ -255,6 +255,20 @@ public:
 	int journalRender(int idx, int page, uint32_t pen);
 	int journalHeight(const std::string &text) const;
 	uint32_t journalRec(int idx) { return rd32(0xC6688) + (uint32_t)idx * 22u; }
+	/** The room music (the original's AIL sequences): `music` is the front end's player; play_music_entry_ / set_room_music_ choose the tune from the game's tables (see music.cpp). */
+	struct MusicHost {
+		virtual ~MusicHost() {}
+		virtual void play(int track) = 0;
+		virtual void stop() = 0;
+		virtual bool playing() = 0;
+	};
+	MusicHost *music = nullptr;
+	uint32_t _musicRand = 12345;
+	uint32_t play_music_entry_(uint32_t eax, uint32_t edx, uint32_t s);
+	uint32_t set_room_music_(uint32_t eax, uint32_t s);
+	uint32_t musicRecord(int32_t id);
+	/** Called by the front end now and then: a tune that ended frees the slot, and the tune that waited starts. */
+	void musicTick();
 	/** show_dialog_: a character speaks (dialog id, flags). The original blocks until the player clicks; here the dialog is queued for the front end. */
 	uint32_t show_dialog_(uint32_t eax, uint32_t edx, uint32_t s);
 	struct Dialog {
@@ -280,6 +294,8 @@ public:
 #define HAVE_tolower_
 #define HAVE_load_string_
 #define HAVE_show_dialog_
+#define HAVE_play_music_entry_
+#define HAVE_set_room_music_
 #define HAVE_journal_find_entry_
 #define HAVE_journal_add_entry_
 #define HAVE_journal_add_entries_
