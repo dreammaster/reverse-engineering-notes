@@ -12,10 +12,16 @@ One TSV per disassembly under `disasm/`, named after the IDB:
 (New tables for `setup`, `cadaver_com`, the sound drivers … just get the same
 `<game>/<stem>.tsv` name.)
 
-The committed `disasm/*.asm`/`*.idc` exports are **not** modified: they still
-show the original auto names (`sub_1C7D1`, …). The `old` column records that
-name so you can find a routine in the listing, and the tables can be applied to
-your local `.idb`s whenever you like.
+The committed `disasm/*.asm`/`*.idc` exports of the databases that have a table
+(`cadaver1/cad`, `cadaver1/intro`, `cadaver2/game`, `cadaver2/intro`) were
+re-exported **after** applying the tables, so they show the new names. The `old`
+column records the name IDA first gave (`sub_1C7D1`, ...) so you can still find a
+routine in an older listing or in the notes, and the tables can be applied to a
+fresh `.idb` at any time. The other databases (sound drivers, `setup`,
+`cadaver`/`cadaver_com`) are still unnamed.
+
+The `.idb` files themselves are not committed (gitignored); rebuild them with
+`ida_scripts/create_idb.ps1` from the unpacked executables and apply the tables.
 
 ## Columns
 

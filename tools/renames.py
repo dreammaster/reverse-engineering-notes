@@ -94,8 +94,9 @@ def cmd_check(keys):
                 errs.append('%s: segoff %s should be %s' % (where, r.segoff, img.segoff(r.ea)))
             if r.sig and not R.sig_matches(img.bytes_at(r.ea, 64), r.sig):
                 errs.append('%s: signature does not match the binary (have %s)' % (where, R.default_sig(img, r.ea, len(R.sig_bytes(r.sig)))))
-            if r.old and asm and not re.search(r'\b%s\b' % re.escape(r.old), asm):
-                errs.append('%s: old name %s not found in %s' % (where, r.old, os.path.relpath(asm_path, ROOT)))
+            # the exports carry the auto name (before apply_renames.py) or the new name (after)
+            if r.old and asm and not re.search(r'(%s|%s)' % (re.escape(r.old), re.escape(r.new)), asm):
+                errs.append('%s: neither old name %s nor new name %s found in %s' % (where, r.old, r.new, os.path.relpath(asm_path, ROOT)))
             if r.old and r.kind != 'data' and r.old != auto_name(r):
                 errs.append('%s: old name %s does not match the address (expected %s)' % (where, r.old, auto_name(r)))
         print('%-18s %3d rows, %d problem(s)' % (key, len(rows), len(errs)))

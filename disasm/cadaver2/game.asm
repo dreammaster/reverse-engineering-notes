@@ -53,7 +53,7 @@ start           proc near
                 mov     word_1F1C0, 0A200h
                 mov     word_1F260, 0A800h
                 call    sub_10D69
-                call    sub_1B8DC
+                call    load_cadaver_ini ; Opens the config file named at ss:4C73 (cadaver.ini) and reads 200 bytes to ds:07B0; parses sound/video/input choices. Traced in tools/dosemu: READ CADAVER.INI 1f17:07b0 200. [ported from cadaver1/cad 0x1b2c6 by sig16 match]
                 cmp     ax, 0
                 jns     short loc_1003B
                 jmp     loc_111D5
@@ -87,10 +87,10 @@ loc_10065:                              ; CODE XREF: start+60↑j
                 call    sub_1C671
                 mov     word_2F0AC, sp
 
-loc_1006C:                              ; CODE XREF: sub_1BBC6+4BB↓j
-                mov     byte_1F8C8, 0FFh
+loc_1006C:                              ; CODE XREF: level_load+4BB↓j
+                mov     level_index, 0FFh ; Current level index (0-based); the next level number is operand + 2.
 
-loc_10071:                              ; CODE XREF: sub_1821D+81↓j
+loc_10071:                              ; CODE XREF: energy_change+81↓j
                                         ; sub_1CE71+1C↓j ...
                 mov     sp, word_2F0AC
                 test    byte_1F8AD, 1
@@ -98,7 +98,7 @@ loc_10071:                              ; CODE XREF: sub_1821D+81↓j
                 and     byte_1F8AD, 0FEh
                 popf
                 call    sub_10F2A
-                call    sub_10EA5
+                call    game_init_state ; Start-up initialisation of the game state (e.g. ds:6DC := 8, ds:5A0 := 0x20, ds:59C := 0x32). docs/formats.md.
                 call    sub_1C692
                 js      short loc_1008F
                 jmp     loc_101E4
@@ -106,11 +106,11 @@ loc_10071:                              ; CODE XREF: sub_1821D+81↓j
 
 loc_1008F:                              ; CODE XREF: start+8A↑j
                 call    sub_19D88
-                mov     byte_1F8C8, 0
+                mov     level_index, 0  ; Current level index (0-based); the next level number is operand + 2.
 
 loc_10097:                              ; CODE XREF: seg000:7B7B↓j
-                                        ; sub_1C8D3+F8↓j
-                call    sub_13559
+                                        ; savegame_read_file+F8↓j
+                call    messages_clear  ; F8: clears the message scrolls.
                 test    byte_1F8AD, 1
                 pushf
                 and     byte_1F8AD, 0FEh
@@ -121,11 +121,11 @@ loc_10097:                              ; CODE XREF: seg000:7B7B↓j
                 call    sub_188DD
                 push    si
                 mov     si, 0F812h
-                call    sub_1D504
+                call    palette_set_from_st ; For video type 'C' (ds:07AB == 43h, colour VGA): converts the 16 big-endian Atari-ST palette words at ds:si into 6-bit DAC triples (0FF0Fh..) and programs them with INT 10h AX=1002h (EGA palette registers) and AX=1012h (48 DAC registers). [ported from cadaver1/cad 0x1d4c6 by sig16 match]
                 pop     si
                 call    sub_1D486
                 mov     sp, word_2F0AC
-                call    sub_10EA5
+                call    game_init_state ; Start-up initialisation of the game state (e.g. ds:6DC := 8, ds:5A0 := 0x20, ds:59C := 0x32). docs/formats.md.
                 cmp     byte_1F8C2, 0
                 jz      short loc_1010E
                 js      short loc_100EC
@@ -169,8 +169,8 @@ loc_1010E:                              ; CODE XREF: start+D2↑j
 ; ---------------------------------------------------------------------------
 
 loc_10118:                              ; CODE XREF: start+113↑j
-                mov     ax, word_1F8C0
-                mov     word_1F3FA, ax
+                mov     ax, energy_max  ; Maximum energy (big-endian word at offset 60 of LEVn.MP1; also the start value).
+                mov     energy, ax      ; Player energy (maximum in energy_max).
 
 loc_1011E:                              ; CODE XREF: start+EA↑j
                                         ; start+10C↑j
@@ -179,20 +179,20 @@ loc_1011E:                              ; CODE XREF: start+EA↑j
                 call    sub_14182
                 mov     word_1F76A, ax
                 mov     ax, 6
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     word_1F3BC, di
                 mov     dx, [di+6]
                 mov     ax, 2
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     word_1F3B8, es
                 mov     word_1F3BA, di
                 mov     byte_1F8C2, 1
                 call    sub_188D0
                 push    si
                 mov     si, 0F812h
-                call    sub_1D504
+                call    palette_set_from_st ; For video type 'C' (ds:07AB == 43h, colour VGA): converts the 16 big-endian Atari-ST palette words at ds:si into 6-bit DAC triples (0FF0Fh..) and programs them with INT 10h AX=1002h (EGA palette registers) and AX=1012h (48 DAC registers). [ported from cadaver1/cad 0x1d4c6 by sig16 match]
                 pop     si
-                call    sub_13559
+                call    messages_clear  ; F8: clears the message scrolls.
                 mov     ax, word_1F21A
                 mov     word_1F244, ax
                 mov     ax, 27Eh
@@ -210,7 +210,7 @@ loc_1011E:                              ; CODE XREF: start+EA↑j
 
 loc_10181:                              ; CODE XREF: start+169↑j
                 call    sub_188DD
-                cmp     byte_1F8C8, 0
+                cmp     level_index, 0  ; Current level index (0-based); the next level number is operand + 2.
                 jz      short loc_10191
                 call    sub_1D0AB
                 call    sub_188DD
@@ -236,11 +236,11 @@ loc_101A1:                              ; CODE XREF: start:loc_101A1↓j
 ; ---------------------------------------------------------------------------
 
 loc_101B2:                              ; CODE XREF: start+19F↑j
-                call    sub_1DAB1
+                call    room_enter      ; Loads and enters room ds:232h: fetches the player/room records (sub_1410E), sets ds:5Ch (player position record) / ds:5Eh (room record), calls room_set_bounds, floor origin setup, then sub_14A00 (build objects, walls, exits). Can be called directly in the emulator for any valid room number (tools/emu_call.py) - used as ground truth for exits and wall limits of all 72 rooms of level 1. [ported from cadaver1/cad 0x1da60 by sig16 match]
                 cmp     byte_1F8C9, 0
                 jz      short loc_101D2
                 call    sub_163ED
-                call    sub_1DE06
+                call    status_draw_day ; Clears the 60x7 box at (252,157) and draws "DAY n" (n = ds:5B2 + 1) centred in it. [ported from cadaver1/cad 0x1ddb5 by sig16 match]
                 mov     si, word_1F1C2
                 mov     di, word_1F1E0
                 call    sub_18901
@@ -263,9 +263,9 @@ loc_101E4:                              ; CODE XREF: start+8C↑j
                 pushf
                 and     byte_1F894, 0FEh
                 popf
-                call    sub_15770
-                mov     byte_1F883, 11h
-                call    sub_1608D
+                call    gravity_scan    ; Gravity: finds things that must fall (header byte 0Ch bit 0 set) and starts their fall (thing_fall).
+                mov     room_timer_substep, 11h ; Counts 17 down to 0 (one room timer unit).
+                call    active_list_build ; At room entry: builds the active creature list ds:B8 (at most 6) from the object entries.
                 call    sub_1891E
                 mov     byte_1F790, 0
                 mov     byte_1F8A7, 0
@@ -284,29 +284,30 @@ loc_10232:                              ; CODE XREF: start+243↓j
 ; ---------------------------------------------------------------------------
 
 loc_10240:                              ; CODE XREF: start+237↑j
-                call    sub_10247
+                call    game_step       ; One game step (every 2 timer ticks): input, object animation, player/creature updates, timers, event dispatch, redraw. [ported from cadaver1/cad 0x10247 by sig16 match]
                 jmp     short loc_10232
 start           endp
 
 ; ---------------------------------------------------------------------------
-word_10245      dw 0                    ; DATA XREF: sub_10247↓w
+word_10245      dw 0                    ; DATA XREF: game_step↓w
 
 ; =============== S U B R O U T I N E =======================================
 
+; One game step (every 2 timer ticks): input, object animation, player/creature updates, timers, event dispatch, redraw. [ported from cadaver1/cad 0x10247 by sig16 match]
 
-sub_10247       proc near               ; CODE XREF: start:loc_10240↑p
+game_step       proc near               ; CODE XREF: start:loc_10240↑p
                 inc     cs:word_10245
-                call    sub_1DF19
+                call    kbd_flush       ; Drains the BIOS keyboard buffer (INT 16h peek + read until empty). [ported from cadaver1/cad 0x1dec8 by sig16 match]
                 mov     byte_1F92E, 0
                 mov     byte_1F92F, 0
                 mov     byte_1F930, 0
                 inc     word_1F8D2
-                call    sub_11052
+                call    joystick_poll   ; Joystick poll (TAD service 30h; the level-5 ending loop calls it while waiting for a key): reads the game port 201h and decodes the axes / buttons. (Cadaver 2: shorter variant that calls a helper for the port reads)
                 cmp     byte_1F8A1, 0
                 jz      short loc_10270
                 dec     byte_1F8A1
 
-loc_10270:                              ; CODE XREF: sub_10247+23↑j
+loc_10270:                              ; CODE XREF: game_step+23↑j
                 test    byte_1F8C3, 20h
                 pushf
                 and     byte_1F8C3, 0DFh
@@ -317,7 +318,7 @@ loc_10270:                              ; CODE XREF: sub_10247+23↑j
                 jz      short loc_10292
                 dec     byte_1F897
 
-loc_10292:                              ; CODE XREF: sub_10247+45↑j
+loc_10292:                              ; CODE XREF: game_step+45↑j
                 inc     byte_1F88E
                 mov     al, byte_1F7B9
                 mov     byte_1F867, al
@@ -334,69 +335,69 @@ loc_10292:                              ; CODE XREF: sub_10247+45↑j
                 mov     byte_1F8D5, al
                 mov     byte_1F7B9, al
 
-loc_102BD:                              ; CODE XREF: sub_10247+60↑j
-                                        ; sub_10247+6C↑j
-                cmp     byte_1F7E9, 0
+loc_102BD:                              ; CODE XREF: game_step+60↑j
+                                        ; game_step+6C↑j
+                cmp     fire_cooldown, 0 ; Fire cooldown, decremented once per game step; loaded by cast_held_spell / fire_held_weapon from the item A[6].
                 jz      short loc_102C8
-                dec     byte_1F7E9
+                dec     fire_cooldown   ; Fire cooldown, decremented once per game step; loaded by cast_held_spell / fire_held_weapon from the item A[6].
 
-loc_102C8:                              ; CODE XREF: sub_10247+7B↑j
+loc_102C8:                              ; CODE XREF: game_step+7B↑j
                 mov     al, byte_1F880
                 inc     al
                 cmp     al, 3
                 jb      short loc_102D3
                 xor     al, al
 
-loc_102D3:                              ; CODE XREF: sub_10247+88↑j
+loc_102D3:                              ; CODE XREF: game_step+88↑j
                 mov     byte_1F880, al
-                call    sub_15F98
-                call    sub_13B7A
+                call    creatures_step  ; Once per game step: (1) runs the queued TAD action routines (queue ds:27E, count ds:27C), (2) runs the behaviour routines of the active creatures (list ds:B8). See docs/formats.md (behaviour routines).
+                call    anim_update_all ; For every object entry (50 bytes at ds:2A, count ds:224) whose sprite block header has the 'animated' bit (byte +0Ch & 4) and whose position record is not hidden: calls anim_step_object (sub_13BC5) and stores the new frame pointer ([si+1Eh]) / segment ([si+2Ah]) in the entry. Called once per game-loop step (every 2 timer ticks). [ported from cadaver1/cad 0x13b35 by sig16 match]
                 call    sub_15750
                 call    sub_154A3
                 cmp     byte_1F7BF, 0
                 jz      short loc_102EC
-                call    sub_1D914
+                call    energy_bar_draw ; Clears the 22x6 bar box at (277,143) then calls energy_bar_fill. [ported from cadaver1/cad 0x1d8c3 by sig16 match]
 
-loc_102EC:                              ; CODE XREF: sub_10247+A0↑j
+loc_102EC:                              ; CODE XREF: game_step+A0↑j
                 cmp     byte_1F776, 0
                 jz      short loc_102FF
                 js      short loc_102FF
-                call    sub_1DE06
+                call    status_draw_day ; Clears the 60x7 box at (252,157) and draws "DAY n" (n = ds:5B2 + 1) centred in it. [ported from cadaver1/cad 0x1ddb5 by sig16 match]
                 mov     byte_1F776, 0
                 jmp     short loc_10306
 ; ---------------------------------------------------------------------------
 
-loc_102FF:                              ; CODE XREF: sub_10247+AA↑j
-                                        ; sub_10247+AC↑j
+loc_102FF:                              ; CODE XREF: game_step+AA↑j
+                                        ; game_step+AC↑j
                 cmp     byte_1F790, 0
                 jz      short loc_10316
 
-loc_10306:                              ; CODE XREF: sub_10247+B6↑j
+loc_10306:                              ; CODE XREF: game_step+B6↑j
                 mov     si, word_1F1C2
                 mov     di, word_1F1E0
                 mov     byte_1F7BF, 0
                 call    sub_18901
 
-loc_10316:                              ; CODE XREF: sub_10247+BD↑j
+loc_10316:                              ; CODE XREF: game_step+BD↑j
                 call    sub_154AA
                 call    sub_11128
                 call    sub_1365D
                 call    sub_1D486
                 call    sub_1875B
-                call    sub_10F68
+                call    save_load_hotkeys ; Game-step helper: F5 / F6 (ds:703 bits 3 / 4) call game_save / game_load.
 
-loc_10328:                              ; CODE XREF: sub_10247+E7↓j
+loc_10328:                              ; CODE XREF: game_step+E7↓j
                 cmp     cs:word_114DF, 2
                 jb      short loc_10328
                 mov     cs:word_114DF, 0
-                test    byte_1F889, 80h
+                test    map_mode, 80h   ; 0 = the map shows the visited rooms, 81h = magic map (rooms whose record byte 17h bit 7 is clear).
                 pushf
-                and     byte_1F889, 7Fh
+                and     map_mode, 7Fh   ; 0 = the map shows the visited rooms, 81h = magic map (rooms whose record byte 17h bit 7 is clear).
                 popf
                 jz      short loc_10348
-                call    sub_136E4
+                call    map_show        ; F1: the map (scroll with ROOMS ENTERED n, one outline per visited room).
 
-loc_10348:                              ; CODE XREF: sub_10247+FC↑j
+loc_10348:                              ; CODE XREF: game_step+FC↑j
                 push    ax
                 push    bx
                 push    cx
@@ -409,9 +410,9 @@ loc_10348:                              ; CODE XREF: sub_10247+FC↑j
                 call    sub_1CC5B
                 jnz     short loc_1035C
                 call    sub_1CCD2
-                mov     byte_1F8D6, al
+                mov     key_scancode, al ; Last key read from INT 16h (scancode), used by game_step.
 
-loc_1035C:                              ; CODE XREF: sub_10247+10D↑j
+loc_1035C:                              ; CODE XREF: game_step+10D↑j
                 pop     ds
                 assume ds:nothing
                 pop     es
@@ -432,7 +433,7 @@ loc_1035C:                              ; CODE XREF: sub_10247+10D↑j
                 popf
                 xor     al, al
 
-loc_1037A:                              ; CODE XREF: sub_10247+123↑j
+loc_1037A:                              ; CODE XREF: game_step+123↑j
                 cmp     al, 40h ; '@'
                 jnz     short loc_1038C
                 test    byte ptr ds:703h, 10h
@@ -441,28 +442,28 @@ loc_1037A:                              ; CODE XREF: sub_10247+123↑j
                 popf
                 xor     al, al
 
-loc_1038C:                              ; CODE XREF: sub_10247+135↑j
+loc_1038C:                              ; CODE XREF: game_step+135↑j
                 or      al, al
                 jnz     short loc_10393
                 jmp     loc_10484
 ; ---------------------------------------------------------------------------
 
-loc_10393:                              ; CODE XREF: sub_10247+147↑j
+loc_10393:                              ; CODE XREF: game_step+147↑j
                 cmp     al, 42h ; 'B'
                 jnz     short loc_1039D
-                call    sub_13559
+                call    messages_clear  ; F8: clears the message scrolls.
                 call    sub_19D88
 
-loc_1039D:                              ; CODE XREF: sub_10247+14E↑j
+loc_1039D:                              ; CODE XREF: game_step+14E↑j
                 cmp     al, 41h ; 'A'
                 jnz     short loc_103AD
-                call    sub_11630
-                call    sub_19D3D
-                call    sub_116CA
+                call    sound_reset_wait ; Silence request: driver [8] = FFh, [9] = 0, then spins until the driver has acknowledged by changing [8]. Called when a level is (re)started. [ported from cadaver1/cad 0x115eb by sig16 match]
+                call    game_pause      ; F7: the pause.
+                call    sound_restart_looping ; Re-issues sound_play for each non-zero entry of sound_flags (ds:40F0..40FF+7F). [ported from cadaver1/cad 0x11685 by sig16 match]
                 jmp     loc_10484
 ; ---------------------------------------------------------------------------
 
-loc_103AD:                              ; CODE XREF: sub_10247+158↑j
+loc_103AD:                              ; CODE XREF: game_step+158↑j
                 test    byte ptr ds:6EAh, 1
                 jz      short loc_103BB
                 cmp     al, 43h ; 'C'
@@ -470,8 +471,8 @@ loc_103AD:                              ; CODE XREF: sub_10247+158↑j
                 jmp     loc_10484
 ; ---------------------------------------------------------------------------
 
-loc_103BB:                              ; CODE XREF: sub_10247+16B↑j
-                                        ; sub_10247+16F↑j
+loc_103BB:                              ; CODE XREF: game_step+16B↑j
+                                        ; game_step+16F↑j
                 call    sub_19D88
                 cmp     byte ptr ds:5CFh, 0
                 jz      short loc_103CD
@@ -480,8 +481,8 @@ loc_103BB:                              ; CODE XREF: sub_10247+16B↑j
                 jmp     loc_10484
 ; ---------------------------------------------------------------------------
 
-loc_103CD:                              ; CODE XREF: sub_10247+17C↑j
-                                        ; sub_10247+181↑j
+loc_103CD:                              ; CODE XREF: game_step+17C↑j
+                                        ; game_step+181↑j
                 cmp     al, 23h ; '#'
                 jnz     short loc_10420
                 cmp     word ptr ds:27Ah, 0
@@ -492,13 +493,13 @@ loc_103CD:                              ; CODE XREF: sub_10247+17C↑j
                 jmp     loc_10484
 ; ---------------------------------------------------------------------------
 
-loc_103E3:                              ; CODE XREF: sub_10247+197↑j
-                call    sub_18726
+loc_103E3:                              ; CODE XREF: game_step+197↑j
+                call    carried_has_thing ; ACL op 22h / chest key check: walks the carried list (section 8) for the thing id.
                 jnz     short loc_103EB
                 jmp     loc_10484
 ; ---------------------------------------------------------------------------
 
-loc_103EB:                              ; CODE XREF: sub_10247+19F↑j
+loc_103EB:                              ; CODE XREF: game_step+19F↑j
                 call    sub_1D483
                 push    cx
                 call    sub_1891E
@@ -510,7 +511,7 @@ loc_103EB:                              ; CODE XREF: sub_10247+19F↑j
                 jmp     loc_1048F
 ; ---------------------------------------------------------------------------
 
-loc_10403:                              ; CODE XREF: sub_10247+18F↑j
+loc_10403:                              ; CODE XREF: game_step+18F↑j
                 call    sub_1D483
                 call    sub_1891E
                 mov     ax, ds:27Ah
@@ -523,7 +524,7 @@ loc_10403:                              ; CODE XREF: sub_10247+18F↑j
                 jmp     short loc_1048F
 ; ---------------------------------------------------------------------------
 
-loc_10420:                              ; CODE XREF: sub_10247+188↑j
+loc_10420:                              ; CODE XREF: game_step+188↑j
                 cmp     al, 1Fh
                 jnz     short loc_10430
                 test    byte ptr ds:6D1h, 1
@@ -531,7 +532,7 @@ loc_10420:                              ; CODE XREF: sub_10247+188↑j
                 or      byte ptr ds:6D1h, 1
                 popf
 
-loc_10430:                              ; CODE XREF: sub_10247+1DB↑j
+loc_10430:                              ; CODE XREF: game_step+1DB↑j
                 test    byte ptr ds:703h, 2
                 pushf
                 or      byte ptr ds:703h, 2
@@ -545,55 +546,55 @@ loc_10430:                              ; CODE XREF: sub_10247+1DB↑j
                 cmp     al, 39h ; '9'
                 jnz     short loc_10475
 
-loc_10450:                              ; CODE XREF: sub_10247+1F7↑j
+loc_10450:                              ; CODE XREF: game_step+1F7↑j
                 cmp     byte ptr ds:6ADh, 0
                 jz      short loc_10475
-                call    sub_11630
-                call    sub_1250E
+                call    sound_reset_wait ; Silence request: driver [8] = FFh, [9] = 0, then spins until the driver has acknowledged by changing [8]. Called when a level is (re)started. [ported from cadaver1/cad 0x115eb by sig16 match]
+                call    rucksack_open   ; Space / Return with a non-zero carried count (ds:6AD): opens the rucksack view (its loop is rucksack_small_view / rucksack_grid).
                 cmp     byte ptr ds:600h, 0
                 jz      short loc_1046C
                 call    sub_1891E
                 mov     byte ptr ds:5D0h, 0
 
-loc_1046C:                              ; CODE XREF: sub_10247+21B↑j
-                call    sub_16FAE
-                call    sub_116CA
+loc_1046C:                              ; CODE XREF: game_step+21B↑j
+                call    creature_move   ; The engine movement routine for a creature / thing (scripted movement mode 0, loc_17149 ...; creature hits via collision_test -> 172EC).
+                call    sound_restart_looping ; Re-issues sound_play for each non-zero entry of sound_flags (ds:40F0..40FF+7F). [ported from cadaver1/cad 0x11685 by sig16 match]
                 jmp     sub_10B61
 ; ---------------------------------------------------------------------------
 
-loc_10475:                              ; CODE XREF: sub_10247+207↑j
-                                        ; sub_10247+20E↑j
+loc_10475:                              ; CODE XREF: game_step+207↑j
+                                        ; game_step+20E↑j
                 cmp     al, 3Bh ; ';'
                 jnz     short loc_10484
                 mov     byte ptr ds:6C9h, 0
-                call    sub_136E4
+                call    map_show        ; F1: the map (scroll with ROOMS ENTERED n, one outline per visited room).
                 jmp     sub_10B61
 ; ---------------------------------------------------------------------------
 
-loc_10484:                              ; CODE XREF: sub_10247+149↑j
-                                        ; sub_10247+163↑j ...
+loc_10484:                              ; CODE XREF: game_step+149↑j
+                                        ; game_step+163↑j ...
                 call    sub_1D8D8
                 call    sub_1891E
                 mov     byte ptr ds:5D0h, 0
 
-loc_1048F:                              ; CODE XREF: sub_10247+1B9↑j
-                                        ; sub_10247+1D7↑j
-                call    sub_16FAE
+loc_1048F:                              ; CODE XREF: game_step+1B9↑j
+                                        ; game_step+1D7↑j
+                call    creature_move   ; The engine movement routine for a creature / thing (scripted movement mode 0, loc_17149 ...; creature hits via collision_test -> 172EC).
 
-loc_10492:                              ; CODE XREF: sub_10247+356↓j
+loc_10492:                              ; CODE XREF: game_step+356↓j
                 mov     ax, ds:88h
                 or      ax, ax
                 jnz     short loc_1049C
                 jmp     loc_10573
 ; ---------------------------------------------------------------------------
 
-loc_1049C:                              ; CODE XREF: sub_10247+250↑j
+loc_1049C:                              ; CODE XREF: game_step+250↑j
                 push    ax
                 cmp     byte ptr ds:5CFh, 0
                 jz      short loc_104A7
                 call    sub_12A14
 
-loc_104A7:                              ; CODE XREF: sub_10247+25B↑j
+loc_104A7:                              ; CODE XREF: game_step+25B↑j
                 pop     ax
                 mov     si, ax
                 cmp     byte ptr [si], 50h ; 'P'
@@ -601,7 +602,7 @@ loc_104A7:                              ; CODE XREF: sub_10247+25B↑j
                 dec     si
                 mov     ax, si
 
-loc_104B2:                              ; CODE XREF: sub_10247+266↑j
+loc_104B2:                              ; CODE XREF: game_step+266↑j
                 inc     ax
                 mov     ds:88h, ax
                 mov     al, ds:607h
@@ -616,18 +617,18 @@ loc_104B2:                              ; CODE XREF: sub_10247+266↑j
                 mov     cl, [si]
                 inc     word ptr ds:88h
 
-loc_104D1:                              ; CODE XREF: sub_10247+27C↑j
+loc_104D1:                              ; CODE XREF: game_step+27C↑j
                 mov     ds:76Eh, cl
                 add     ch, cl
                 mov     es, word ptr ds:26h
                 mov     di, ds:28h
                 mov     si, ds:5Ch
-                call    sub_11725
+                call    collision_test  ; Collision test for a box. In: dl,dh = x1,y1, ch = z of the mover (z-bottom), es:di = the mover's sprite block header (box sizes at +10h,+12h,+14h), si = its position record. Out: list of overlapped objects (position record pointers) at ds:[3Ch] (count in its first byte; first+1 = FDh when a solid object or the room boundary is hit; FFh = blocked by a door rectangle), ZF = no overlap. Checks z<0, z+h>=F0, x1>=ds:5F4, y1>=ds:5F5, the wall corner (x0<=ds:5DF and y0<=ds:5E0), x0<ds:5D2, y0<ds:5D1, the door rectangles ds:5E4.., then every object entry (x/y/z interval overlap, all inclusive). An entry is solid when entry[14h] is negative (FFh by default, set to the entry number for objects whose sprite header flag (byte 0Ch) bit 0 is set, i.e. flat floor things). [ported from cadaver1/cad 0x116e0 by sig16 match]
                 jnz     short loc_104EB
                 jmp     loc_10867
 ; ---------------------------------------------------------------------------
 
-loc_104EB:                              ; CODE XREF: sub_10247+29F↑j
+loc_104EB:                              ; CODE XREF: game_step+29F↑j
                 mov     di, ds:3Ch
                 mov     al, [di+1]
                 or      al, al
@@ -635,7 +636,7 @@ loc_104EB:                              ; CODE XREF: sub_10247+29F↑j
                 cmp     al, 0FDh
                 jnz     short loc_10530
 
-loc_104FA:                              ; CODE XREF: sub_10247+2AD↑j
+loc_104FA:                              ; CODE XREF: game_step+2AD↑j
                 mov     si, [di+2]
                 test    byte ptr [si+3], 40h
                 jz      short loc_10530
@@ -643,7 +644,7 @@ loc_104FA:                              ; CODE XREF: sub_10247+2AD↑j
                 push    dx
                 mov     ax, [si+4]
                 mov     dx, 0
-                call    sub_1648D
+                call    event_pair_once ; ax, dx = two ids: returns NZ the first time this ordered pair is seen in the current step (set of up to 64 pairs at ds:F6, count ds:59E), so contact events fire once per step. [ported from cadaver1/cad 0x16441 by sig16 match]
                 pop     dx
                 pop     ax
                 jz      short loc_10530
@@ -659,8 +660,8 @@ loc_104FA:                              ; CODE XREF: sub_10247+2AD↑j
                 pop     ax
                 pop     di
 
-loc_10530:                              ; CODE XREF: sub_10247+2B1↑j
-                                        ; sub_10247+2BA↑j ...
+loc_10530:                              ; CODE XREF: game_step+2B1↑j
+                                        ; game_step+2BA↑j ...
                 add     byte ptr ds:76Eh, 2
                 jns     short loc_10553
                 mov     si, ds:52h
@@ -668,15 +669,15 @@ loc_10530:                              ; CODE XREF: sub_10247+2B1↑j
                 jnz     short loc_10553
                 push    ax
                 mov     ax, 18h
-                call    sub_115B1
+                call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ax
                 test    byte ptr [si+12h], 1
                 pushf
                 or      byte ptr [si+12h], 1
                 popf
 
-loc_10553:                              ; CODE XREF: sub_10247+2EE↑j
-                                        ; sub_10247+2F8↑j
+loc_10553:                              ; CODE XREF: game_step+2EE↑j
+                                        ; game_step+2F8↑j
                 xor     ah, ah
                 mov     si, 0FAC6h
                 mov     al, ds:603h
@@ -689,7 +690,7 @@ loc_10553:                              ; CODE XREF: sub_10247+2EE↑j
                 jmp     sub_10B61
 ; ---------------------------------------------------------------------------
 
-loc_10573:                              ; CODE XREF: sub_10247+252↑j
+loc_10573:                              ; CODE XREF: game_step+252↑j
                 mov     si, ds:5Ch
                 mov     ch, [si+2]
                 or      ch, ch
@@ -699,7 +700,7 @@ loc_10573:                              ; CODE XREF: sub_10247+252↑j
                 mov     es, word ptr ds:26h
                 mov     di, ds:28h
                 dec     ch
-                call    sub_11725
+                call    collision_test  ; Collision test for a box. In: dl,dh = x1,y1, ch = z of the mover (z-bottom), es:di = the mover's sprite block header (box sizes at +10h,+12h,+14h), si = its position record. Out: list of overlapped objects (position record pointers) at ds:[3Ch] (count in its first byte; first+1 = FDh when a solid object or the room boundary is hit; FFh = blocked by a door rectangle), ZF = no overlap. Checks z<0, z+h>=F0, x1>=ds:5F4, y1>=ds:5F5, the wall corner (x0<=ds:5DF and y0<=ds:5E0), x0<ds:5D2, y0<ds:5D1, the door rectangles ds:5E4.., then every object entry (x/y/z interval overlap, all inclusive). An entry is solid when entry[14h] is negative (FFh by default, set to the entry number for objects whose sprite header flag (byte 0Ch) bit 0 is set, i.e. flat floor things). [ported from cadaver1/cad 0x116e0 by sig16 match]
                 jnz     short loc_105A0
                 mov     byte ptr ds:607h, 0
                 mov     ax, 0FB8Eh
@@ -707,8 +708,8 @@ loc_10573:                              ; CODE XREF: sub_10247+252↑j
                 jmp     loc_10492
 ; ---------------------------------------------------------------------------
 
-loc_105A0:                              ; CODE XREF: sub_10247+335↑j
-                                        ; sub_10247+349↑j
+loc_105A0:                              ; CODE XREF: game_step+335↑j
+                                        ; game_step+349↑j
                 mov     al, ds:5F9h
                 call    sub_10BB0
                 jz      short loc_105B1
@@ -717,7 +718,7 @@ loc_105A0:                              ; CODE XREF: sub_10247+335↑j
                 jmp     short loc_105CC
 ; ---------------------------------------------------------------------------
 
-loc_105B1:                              ; CODE XREF: sub_10247+35F↑j
+loc_105B1:                              ; CODE XREF: game_step+35F↑j
                 cmp     byte ptr ds:6D1h, 0
                 jnz     short loc_105CC
                 test    byte ptr ds:5F9h, 80h
@@ -725,14 +726,14 @@ loc_105B1:                              ; CODE XREF: sub_10247+35F↑j
                 jmp     loc_10AD0
 ; ---------------------------------------------------------------------------
 
-loc_105C2:                              ; CODE XREF: sub_10247+376↑j
+loc_105C2:                              ; CODE XREF: game_step+376↑j
                 cmp     byte ptr ds:5CFh, 0
                 jz      short loc_105CC
                 jmp     loc_10AD0
 ; ---------------------------------------------------------------------------
 
-loc_105CC:                              ; CODE XREF: sub_10247+368↑j
-                                        ; sub_10247+36F↑j ...
+loc_105CC:                              ; CODE XREF: game_step+368↑j
+                                        ; game_step+36F↑j ...
                 push    ax
                 push    bx
                 push    cx
@@ -745,22 +746,22 @@ loc_105CC:                              ; CODE XREF: sub_10247+368↑j
                 jmp     loc_10687
 ; ---------------------------------------------------------------------------
 
-loc_105D8:                              ; CODE XREF: sub_10247+366↑j
-                                        ; sub_10247+41A↓j
+loc_105D8:                              ; CODE XREF: game_step+366↑j
+                                        ; game_step+41A↓j
                 mov     es, word ptr ds:26h
                 mov     di, ds:28h
                 mov     si, ds:5Ch
-                call    sub_11725
+                call    collision_test  ; Collision test for a box. In: dl,dh = x1,y1, ch = z of the mover (z-bottom), es:di = the mover's sprite block header (box sizes at +10h,+12h,+14h), si = its position record. Out: list of overlapped objects (position record pointers) at ds:[3Ch] (count in its first byte; first+1 = FDh when a solid object or the room boundary is hit; FFh = blocked by a door rectangle), ZF = no overlap. Checks z<0, z+h>=F0, x1>=ds:5F4, y1>=ds:5F5, the wall corner (x0<=ds:5DF and y0<=ds:5E0), x0<ds:5D2, y0<ds:5D1, the door rectangles ds:5E4.., then every object entry (x/y/z interval overlap, all inclusive). An entry is solid when entry[14h] is negative (FFh by default, set to the entry number for objects whose sprite header flag (byte 0Ch) bit 0 is set, i.e. flat floor things). [ported from cadaver1/cad 0x116e0 by sig16 match]
                 jns     short loc_105EC
                 jmp     loc_1089C
 ; ---------------------------------------------------------------------------
 
-loc_105EC:                              ; CODE XREF: sub_10247+3A0↑j
+loc_105EC:                              ; CODE XREF: game_step+3A0↑j
                 jnz     short loc_105F1
                 jmp     loc_1066F
 ; ---------------------------------------------------------------------------
 
-loc_105F1:                              ; CODE XREF: sub_10247:loc_105EC↑j
+loc_105F1:                              ; CODE XREF: game_step:loc_105EC↑j
                 mov     bp, ds:3Ch
                 cmp     byte ptr ds:[bp+1], 0FDh
                 jnz     short loc_1063B
@@ -781,7 +782,7 @@ loc_105F1:                              ; CODE XREF: sub_10247:loc_105EC↑j
                 push    cx
                 mov     ch, ds:[bp+4]
                 inc     ch
-                call    sub_11725
+                call    collision_test  ; Collision test for a box. In: dl,dh = x1,y1, ch = z of the mover (z-bottom), es:di = the mover's sprite block header (box sizes at +10h,+12h,+14h), si = its position record. Out: list of overlapped objects (position record pointers) at ds:[3Ch] (count in its first byte; first+1 = FDh when a solid object or the room boundary is hit; FFh = blocked by a door rectangle), ZF = no overlap. Checks z<0, z+h>=F0, x1>=ds:5F4, y1>=ds:5F5, the wall corner (x0<=ds:5DF and y0<=ds:5E0), x0<ds:5D2, y0<ds:5D1, the door rectangles ds:5E4.., then every object entry (x/y/z interval overlap, all inclusive). An entry is solid when entry[14h] is negative (FFh by default, set to the entry number for objects whose sprite header flag (byte 0Ch) bit 0 is set, i.e. flat floor things). [ported from cadaver1/cad 0x116e0 by sig16 match]
                 pop     ax
                 jnz     short loc_10667
                 mov     al, ch
@@ -792,8 +793,8 @@ loc_105F1:                              ; CODE XREF: sub_10247:loc_105EC↑j
                 jmp     short loc_10674
 ; ---------------------------------------------------------------------------
 
-loc_1063B:                              ; CODE XREF: sub_10247+3B3↑j
-                                        ; sub_10247+3BA↑j ...
+loc_1063B:                              ; CODE XREF: game_step+3B3↑j
+                                        ; game_step+3BA↑j ...
                 test    byte ptr ds:60Eh, 1
                 jnz     short loc_10664
                 mov     al, ds:76Fh
@@ -811,22 +812,22 @@ loc_1063B:                              ; CODE XREF: sub_10247+3B3↑j
                 jmp     loc_105D8
 ; ---------------------------------------------------------------------------
 
-loc_10664:                              ; CODE XREF: sub_10247+3F9↑j
-                                        ; sub_10247+404↑j ...
+loc_10664:                              ; CODE XREF: game_step+3F9↑j
+                                        ; game_step+404↑j ...
                 jmp     loc_10AAE
 ; ---------------------------------------------------------------------------
 
-loc_10667:                              ; CODE XREF: sub_10247+3E5↑j
-                                        ; sub_10247+3ED↑j
+loc_10667:                              ; CODE XREF: game_step+3E5↑j
+                                        ; game_step+3ED↑j
                 mov     ch, ah
-                call    sub_11725
+                call    collision_test  ; Collision test for a box. In: dl,dh = x1,y1, ch = z of the mover (z-bottom), es:di = the mover's sprite block header (box sizes at +10h,+12h,+14h), si = its position record. Out: list of overlapped objects (position record pointers) at ds:[3Ch] (count in its first byte; first+1 = FDh when a solid object or the room boundary is hit; FFh = blocked by a door rectangle), ZF = no overlap. Checks z<0, z+h>=F0, x1>=ds:5F4, y1>=ds:5F5, the wall corner (x0<=ds:5DF and y0<=ds:5E0), x0<ds:5D2, y0<ds:5D1, the door rectangles ds:5E4.., then every object entry (x/y/z interval overlap, all inclusive). An entry is solid when entry[14h] is negative (FFh by default, set to the entry number for objects whose sprite header flag (byte 0Ch) bit 0 is set, i.e. flat floor things). [ported from cadaver1/cad 0x116e0 by sig16 match]
                 jmp     loc_10AAE
 ; ---------------------------------------------------------------------------
 
-loc_1066F:                              ; CODE XREF: sub_10247+3A7↑j
+loc_1066F:                              ; CODE XREF: game_step+3A7↑j
                 mov     byte ptr ds:76Eh, 0
 
-loc_10674:                              ; CODE XREF: sub_10247+3F2↑j
+loc_10674:                              ; CODE XREF: game_step+3F2↑j
                 push    ax
                 push    bx
                 push    cx
@@ -841,8 +842,8 @@ loc_10674:                              ; CODE XREF: sub_10247+3F2↑j
                 jmp     loc_10732
 ; ---------------------------------------------------------------------------
 
-loc_10687:                              ; CODE XREF: sub_10247+38E↑j
-                                        ; sub_10247+43B↑j
+loc_10687:                              ; CODE XREF: game_step+38E↑j
+                                        ; game_step+43B↑j
                 mov     word ptr ds:74h, 0
                 cmp     word ptr ds:27Ah, 0
                 jz      short loc_106BE
@@ -854,8 +855,8 @@ loc_10687:                              ; CODE XREF: sub_10247+38E↑j
                 cmp     al, 4
                 jz      short loc_106F5
 
-loc_106A3:                              ; CODE XREF: sub_10247+452↑j
-                call    sub_12E27
+loc_106A3:                              ; CODE XREF: game_step+452↑j
+                call    throw_or_drop_held ; Fire with a held class 0 thing: sound 0Eh and the drop routine 12F1C (event 15h, place_in_front, flight tables FBA5 / FBDE). [ported from cadaver1/cad 0x12de2 by sig16 match]
                 jnz     short loc_106BE
                 call    sub_13504
                 mov     byte ptr ds:5F9h, 0
@@ -866,8 +867,8 @@ loc_106A3:                              ; CODE XREF: sub_10247+452↑j
                 jmp     short loc_1070B
 ; ---------------------------------------------------------------------------
 
-loc_106BE:                              ; CODE XREF: sub_10247+44B↑j
-                                        ; sub_10247+45F↑j
+loc_106BE:                              ; CODE XREF: game_step+44B↑j
+                                        ; game_step+45F↑j
                 pop     ds
                 pop     es
                 pop     di
@@ -882,7 +883,7 @@ loc_106BE:                              ; CODE XREF: sub_10247+44B↑j
                 jmp     sub_10B61
 ; ---------------------------------------------------------------------------
 
-loc_106D1:                              ; CODE XREF: sub_10247+485↑j
+loc_106D1:                              ; CODE XREF: game_step+485↑j
                 push    si
                 mov     si, ds:52h
                 test    byte ptr [si+12h], 1
@@ -898,20 +899,20 @@ loc_106D1:                              ; CODE XREF: sub_10247+485↑j
                 jmp     sub_10B61
 ; ---------------------------------------------------------------------------
 
-loc_106F5:                              ; CODE XREF: sub_10247+45A↑j
+loc_106F5:                              ; CODE XREF: game_step+45A↑j
                 cmp     byte ptr ds:629h, 0
                 jnz     short loc_10726
-                call    sub_16A1B
+                call    fire_held_weapon ; Fire with a held throwing weapon (class 4): A[0..1] = the ammunition thing, sound 14h, launch_projectile, use_charge on it; a weapon with A[4] bit 0 is used up with the last shot. [ported from cadaver1/cad 0x169cf by sig16 match]
                 jmp     short loc_1070B
 ; ---------------------------------------------------------------------------
 
-loc_10701:                              ; CODE XREF: sub_10247+456↑j
+loc_10701:                              ; CODE XREF: game_step+456↑j
                 cmp     byte ptr ds:629h, 0
                 jnz     short loc_10726
-                call    sub_168E2
+                call    cast_held_spell ; Fire with a held spell item (class 1): message 25h when A[3] bit 7, sound 11h (A[7]=0: arm and launch the projectile thing A[4..5]) or 06h (TAD spell routine table[A[0]], A[7]=2: cast on the touched thing, ds:6A8), events 4018h / 19h, cooldown ds:629, then use_charge. Entry 1689C takes the item id in dx. [ported from cadaver1/cad 0x16896 by sig16 match]
 
-loc_1070B:                              ; CODE XREF: sub_10247+475↑j
-                                        ; sub_10247+4B8↑j ...
+loc_1070B:                              ; CODE XREF: game_step+475↑j
+                                        ; game_step+4B8↑j ...
                 mov     byte ptr ds:6E1h, 7
                 mov     al, ds:5F9h
                 and     al, 0Fh
@@ -919,7 +920,7 @@ loc_1070B:                              ; CODE XREF: sub_10247+475↑j
                 jmp     loc_10854
 ; ---------------------------------------------------------------------------
 
-loc_1071A:                              ; CODE XREF: sub_10247+4CE↑j
+loc_1071A:                              ; CODE XREF: game_step+4CE↑j
                 pop     ds
                 pop     es
                 pop     di
@@ -932,24 +933,24 @@ loc_1071A:                              ; CODE XREF: sub_10247+4CE↑j
                 jmp     loc_10AD0
 ; ---------------------------------------------------------------------------
 
-loc_10726:                              ; CODE XREF: sub_10247+4B3↑j
-                                        ; sub_10247+4BF↑j
+loc_10726:                              ; CODE XREF: game_step+4B3↑j
+                                        ; game_step+4BF↑j
                 test    byte ptr ds:6A7h, 80h
                 jz      short loc_10730
                 jmp     loc_10854
 ; ---------------------------------------------------------------------------
 
-loc_10730:                              ; CODE XREF: sub_10247+4E4↑j
+loc_10730:                              ; CODE XREF: game_step+4E4↑j
                 jmp     short loc_1070B
 ; ---------------------------------------------------------------------------
 
-loc_10732:                              ; CODE XREF: sub_10247+43D↑j
+loc_10732:                              ; CODE XREF: game_step+43D↑j
                 cmp     word ptr ds:74h, 0
                 jnz     short loc_1073C
                 jmp     loc_10854
 ; ---------------------------------------------------------------------------
 
-loc_1073C:                              ; CODE XREF: sub_10247+4F0↑j
+loc_1073C:                              ; CODE XREF: game_step+4F0↑j
                 sub     dl, ds:76Fh
                 sub     dl, ds:76Fh
                 sub     dh, ds:770h
@@ -957,22 +958,22 @@ loc_1073C:                              ; CODE XREF: sub_10247+4F0↑j
                 mov     es, word ptr ds:26h
                 mov     di, ds:28h
                 mov     si, ds:5Ch
-                call    sub_11725
+                call    collision_test  ; Collision test for a box. In: dl,dh = x1,y1, ch = z of the mover (z-bottom), es:di = the mover's sprite block header (box sizes at +10h,+12h,+14h), si = its position record. Out: list of overlapped objects (position record pointers) at ds:[3Ch] (count in its first byte; first+1 = FDh when a solid object or the room boundary is hit; FFh = blocked by a door rectangle), ZF = no overlap. Checks z<0, z+h>=F0, x1>=ds:5F4, y1>=ds:5F5, the wall corner (x0<=ds:5DF and y0<=ds:5E0), x0<ds:5D2, y0<ds:5D1, the door rectangles ds:5E4.., then every object entry (x/y/z interval overlap, all inclusive). An entry is solid when entry[14h] is negative (FFh by default, set to the entry number for objects whose sprite header flag (byte 0Ch) bit 0 is set, i.e. flat floor things). [ported from cadaver1/cad 0x116e0 by sig16 match]
                 js      short loc_1075F
                 jnz     short loc_10762
 
-loc_1075F:                              ; CODE XREF: sub_10247+514↑j
-                                        ; sub_10247+523↓j ...
+loc_1075F:                              ; CODE XREF: game_step+514↑j
+                                        ; game_step+523↓j ...
                 jmp     loc_1084E
 ; ---------------------------------------------------------------------------
 
-loc_10762:                              ; CODE XREF: sub_10247+516↑j
+loc_10762:                              ; CODE XREF: game_step+516↑j
                 mov     si, ds:3Ch
                 cmp     byte ptr [si+1], 0
                 js      short loc_1075F
                 push    dx
                 mov     dx, ds:74h
-                call    sub_16C8B
+                call    grab_check      ; Verb 10 (grab): the grabbed record must be among the blockers of the step.
                 pop     dx
                 jnz     short loc_1075F
                 call    sub_11A8E
@@ -1000,7 +1001,7 @@ loc_10762:                              ; CODE XREF: sub_10247+516↑j
                 mov     dl, ds:76Fh
                 mov     dh, ds:770h
                 mov     di, ds:5Ch
-                call    sub_165BC
+                call    push_group_collect ; Collects the things that block a move by (dl, dh, ch) of the object di into the move list ds:80 (recursive through 165D2; fails when the strength budget ds:25E is spent); the movement itself is 167DF. [ported from cadaver1/cad 0x16570 by sig24 match]
                 pop     cx
                 pop     dx
                 pop     si
@@ -1035,16 +1036,16 @@ loc_10762:                              ; CODE XREF: sub_10247+516↑j
                 mov     al, ds:6E2h
                 or      al, al
                 jz      short loc_1080F
-                call    sub_11658
+                call    sound_stop      ; Stop sound AL: clears sound_flags[AL+1], writes AL+1 into the driver's stop byte [0Ch], then (Beeper/Tandy) calls sound_restart_looping. [ported from cadaver1/cad 0x11613 by sig16 match]
 
-loc_1080F:                              ; CODE XREF: sub_10247+5C3↑j
+loc_1080F:                              ; CODE XREF: game_step+5C3↑j
                 pop     ax
 
-loc_10810:                              ; CODE XREF: sub_10247+5B5↑j
+loc_10810:                              ; CODE XREF: game_step+5B5↑j
                 mov     ds:6E2h, al
-                call    sub_11693
+                call    sound_play_saveregs ; sound_play with every register saved (the form used by the animation scripts' FC command, the TAD service 24h and the object-sound code). [ported from cadaver1/cad 0x1164e by sig16-near match]
 
-loc_10816:                              ; CODE XREF: sub_10247+5BB↑j
+loc_10816:                              ; CODE XREF: game_step+5BB↑j
                 pop     ds
                 pop     es
                 pop     di
@@ -1060,7 +1061,7 @@ loc_10816:                              ; CODE XREF: sub_10247+5BB↑j
                 xor     ch, ch
                 mov     dl, ds:76Fh
                 mov     dh, ds:770h
-                call    sub_1682B
+                call    move_object_group ; Moves the player and everything attached to it (list at ds:80h, count ds:602) by (dl, dh, ch) = (dx, dy, dz) in 1/8 cells: adds the deltas to each entry's box (+0..+5) and position record, then re-projects (sub_1530E). [ported from cadaver1/cad 0x167df by sig16 match]
                 pop     cx
                 pop     dx
                 test    byte ptr ds:6E7h, 2
@@ -1070,8 +1071,8 @@ loc_10816:                              ; CODE XREF: sub_10247+5BB↑j
                 jmp     short loc_10854
 ; ---------------------------------------------------------------------------
 
-loc_10840:                              ; CODE XREF: sub_10247+57C↑j
-                                        ; sub_10247+583↑j
+loc_10840:                              ; CODE XREF: game_step+57C↑j
+                                        ; game_step+583↑j
                 push    ax
                 mov     ax, ds:96h
                 mov     ds:84h, ax
@@ -1079,16 +1080,16 @@ loc_10840:                              ; CODE XREF: sub_10247+57C↑j
                 mov     ds:226h, ax
                 pop     ax
 
-loc_1084E:                              ; CODE XREF: sub_10247:loc_1075F↑j
+loc_1084E:                              ; CODE XREF: game_step:loc_1075F↑j
                 mov     word ptr ds:74h, 0
 
-loc_10854:                              ; CODE XREF: sub_10247+4D0↑j
-                                        ; sub_10247+4E6↑j ...
+loc_10854:                              ; CODE XREF: game_step+4D0↑j
+                                        ; game_step+4E6↑j ...
                 cmp     byte ptr ds:5CFh, 0
                 jz      short loc_1085E
                 call    sub_12A14
 
-loc_1085E:                              ; CODE XREF: sub_10247+612↑j
+loc_1085E:                              ; CODE XREF: game_step+612↑j
                 pop     ds
                 pop     es
                 pop     di
@@ -1099,7 +1100,7 @@ loc_1085E:                              ; CODE XREF: sub_10247+612↑j
                 pop     bx
                 pop     ax
 
-loc_10867:                              ; CODE XREF: sub_10247+2A1↑j
+loc_10867:                              ; CODE XREF: game_step+2A1↑j
                 mov     si, ds:2Ah
                 mov     di, ds:5Ch
                 mov     al, ds:76Fh
@@ -1109,7 +1110,7 @@ loc_10867:                              ; CODE XREF: sub_10247+2A1↑j
                 jz      short loc_1087C
                 nop
 
-loc_1087C:                              ; CODE XREF: sub_10247+632↑j
+loc_1087C:                              ; CODE XREF: game_step+632↑j
                 mov     al, ds:770h
                 add     [si+1], al
                 add     [si+3], al
@@ -1123,7 +1124,7 @@ loc_1087C:                              ; CODE XREF: sub_10247+632↑j
                 jmp     sub_10B61
 ; ---------------------------------------------------------------------------
 
-loc_1089C:                              ; CODE XREF: sub_10247+3A2↑j
+loc_1089C:                              ; CODE XREF: game_step+3A2↑j
                 test    byte ptr ds:609h, 80h
                 pushf
                 or      byte ptr ds:609h, 80h
@@ -1143,7 +1144,7 @@ loc_1089C:                              ; CODE XREF: sub_10247+3A2↑j
                 jz      short loc_108C7
                 call    sub_12A14
 
-loc_108C7:                              ; CODE XREF: sub_10247+67B↑j
+loc_108C7:                              ; CODE XREF: game_step+67B↑j
                 pop     ds
                 pop     es
                 pop     di
@@ -1159,7 +1160,7 @@ loc_108C7:                              ; CODE XREF: sub_10247+67B↑j
                 jmp     loc_10AAB
 ; ---------------------------------------------------------------------------
 
-loc_108DC:                              ; CODE XREF: sub_10247+690↑j
+loc_108DC:                              ; CODE XREF: game_step+690↑j
                 push    ax
                 push    bx
                 push    cx
@@ -1169,7 +1170,7 @@ loc_108DC:                              ; CODE XREF: sub_10247+690↑j
                 push    di
                 push    es
                 push    ds
-                call    sub_17680
+                call    acl_dispatch_events ; Drains the event queue (ds:5A, count ds:226, 3-word entries type/object/arg; bit 14 = room list, bit 15 = extra word) and runs the matching handler entries: condition via acl_cond_table, then the op stream through acl_op_table until 0x17. [ported from cadaver1/cad 0x17634 by sig16 match]
                 call    sub_160DB
                 pop     ds
                 pop     es
@@ -1186,7 +1187,7 @@ loc_108DC:                              ; CODE XREF: sub_10247+690↑j
                 jmp     loc_101E4
 ; ---------------------------------------------------------------------------
 
-loc_10903:                              ; CODE XREF: sub_10247+6B2↑j
+loc_10903:                              ; CODE XREF: game_step+6B2↑j
                 mov     di, [di+2]
                 mov     al, [di+5]
                 mov     ds:60Ah, al
@@ -1201,50 +1202,50 @@ loc_10903:                              ; CODE XREF: sub_10247+6B2↑j
                 jmp     loc_10A6B
 ; ---------------------------------------------------------------------------
 
-loc_10923:                              ; CODE XREF: sub_10247+6D7↑j
+loc_10923:                              ; CODE XREF: game_step+6D7↑j
                 push    di
                 push    dx
                 push    cx
                 mov     cx, ax
                 push    di
                 push    ax
-                call    sub_18726
+                call    carried_has_thing ; ACL op 22h / chest key check: walks the carried list (section 8) for the thing id.
                 pop     ax
                 pop     di
                 jnz     short loc_10934
                 jmp     loc_10A93
 ; ---------------------------------------------------------------------------
 
-loc_10934:                              ; CODE XREF: sub_10247+6E8↑j
+loc_10934:                              ; CODE XREF: game_step+6E8↑j
                 test    byte ptr [di+7], 2
                 jz      short loc_10948
                 mov     dx, ax
                 push    ax
-                call    sub_13F42
+                call    carried_remove  ; Removes thing dx from the carried list (lets go of it first when it is the held thing); decrements the carried count ds:6AD. [ported from cadaver1/cad 0x13efd by sig16 match]
                 pop     ax
                 mov     dx, ax
                 call    sub_162F0
                 jmp     short loc_1094E
 ; ---------------------------------------------------------------------------
 
-loc_10948:                              ; CODE XREF: sub_10247+6F1↑j
+loc_10948:                              ; CODE XREF: game_step+6F1↑j
                 test    byte ptr [di+7], 4
                 jz      short loc_10958
 
-loc_1094E:                              ; CODE XREF: sub_10247+6FF↑j
+loc_1094E:                              ; CODE XREF: game_step+6FF↑j
                 mov     word ptr [di+2], 0
                 mov     word ptr [di+2], 0
 
-loc_10958:                              ; CODE XREF: sub_10247+705↑j
+loc_10958:                              ; CODE XREF: game_step+705↑j
                 push    ax
                 mov     ax, 12h
-                call    sub_115B1
+                call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ax
                 pop     cx
                 pop     dx
                 pop     di
 
-loc_10963:                              ; CODE XREF: sub_10247+6D2↑j
+loc_10963:                              ; CODE XREF: game_step+6D2↑j
                 push    dx
                 push    cx
                 push    si
@@ -1271,12 +1272,12 @@ loc_10963:                              ; CODE XREF: sub_10247+6D2↑j
                 jmp     short loc_109C8
 ; ---------------------------------------------------------------------------
 
-loc_1099D:                              ; CODE XREF: sub_10247+74C↑j
+loc_1099D:                              ; CODE XREF: game_step+74C↑j
                 mov     word ptr ds:592h, 0FFFEh
                 jmp     short loc_109C8
 ; ---------------------------------------------------------------------------
 
-loc_109A5:                              ; CODE XREF: sub_10247+733↑j
+loc_109A5:                              ; CODE XREF: game_step+733↑j
                 mov     dl, [di]
                 inc     dl
                 mov     al, 4
@@ -1289,11 +1290,11 @@ loc_109A5:                              ; CODE XREF: sub_10247+733↑j
                 jmp     short loc_109C8
 ; ---------------------------------------------------------------------------
 
-loc_109C2:                              ; CODE XREF: sub_10247+771↑j
+loc_109C2:                              ; CODE XREF: game_step+771↑j
                 mov     word ptr ds:594h, 0FFFEh
 
-loc_109C8:                              ; CODE XREF: sub_10247+754↑j
-                                        ; sub_10247+75C↑j ...
+loc_109C8:                              ; CODE XREF: game_step+754↑j
+                                        ; game_step+75C↑j ...
                 push    cx
                 mov     [si], al
                 mov     [si+1], ah
@@ -1313,33 +1314,33 @@ loc_109C8:                              ; CODE XREF: sub_10247+754↑j
                 mov     dl, [di]
                 mov     dh, [di+1]
                 push    di
-                call    sub_15C53
+                call    door_target_room ; Resolves the room behind a door: compares the door's map cell (dl, dh) with the four sides of every room record (section 3: origin +1/+3, size +4/+5) and returns the room index (ds:5C8 first hit, the other one when the first is the current room ds:232). Called from game_step after an exit hit; the port uses the other room that lists the door id (same result for all 2,100 doors: tools/verify_door_targets.py). [ported from cadaver1/cad 0x15c0e by sig16 match]
                 pop     di
                 or      ax, ax
                 cmp     ax, ds:232h
                 jz      short loc_10A00
                 xchg    ax, dx
 
-loc_10A00:                              ; CODE XREF: sub_10247+7B6↑j
+loc_10A00:                              ; CODE XREF: game_step+7B6↑j
                 mov     cx, ax
                 mov     ds:232h, dx
                 test    byte ptr [di+4], 1
                 jz      short loc_10A19
-                call    sub_11630
+                call    sound_reset_wait ; Silence request: driver [8] = FFh, [9] = 0, then spins until the driver has acknowledged by changing [8]. Called when a level is (re)started. [ported from cadaver1/cad 0x115eb by sig16 match]
                 push    ax
                 mov     ax, 7
-                call    sub_115B1
+                call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ax
                 jmp     short loc_10A1C
 ; ---------------------------------------------------------------------------
 
-loc_10A19:                              ; CODE XREF: sub_10247+7C3↑j
-                call    sub_11630
+loc_10A19:                              ; CODE XREF: game_step+7C3↑j
+                call    sound_reset_wait ; Silence request: driver [8] = FFh, [9] = 0, then spins until the driver has acknowledged by changing [8]. Called when a level is (re)started. [ported from cadaver1/cad 0x115eb by sig16 match]
 
-loc_10A1C:                              ; CODE XREF: sub_10247+7D0↑j
+loc_10A1C:                              ; CODE XREF: game_step+7D0↑j
                 push    cx
                 push    di
-                call    sub_1DAB1
+                call    room_enter      ; Loads and enters room ds:232h: fetches the player/room records (sub_1410E), sets ds:5Ch (player position record) / ds:5Eh (room record), calls room_set_bounds, floor origin setup, then sub_14A00 (build objects, walls, exits). Can be called directly in the emulator for any valid room number (tools/emu_call.py) - used as ground truth for exits and wall limits of all 72 rooms of level 1. [ported from cadaver1/cad 0x1da60 by sig16 match]
                 js      short loc_10A35
                 pop     di
                 pop     cx
@@ -1353,7 +1354,7 @@ loc_10A1C:                              ; CODE XREF: sub_10247+7D0↑j
                 jmp     loc_101E4
 ; ---------------------------------------------------------------------------
 
-loc_10A35:                              ; CODE XREF: sub_10247+7DA↑j
+loc_10A35:                              ; CODE XREF: game_step+7DA↑j
                 pop     di
                 pop     cx
                 mov     ds:232h, cx
@@ -1374,13 +1375,13 @@ loc_10A35:                              ; CODE XREF: sub_10247+7DA↑j
                 jmp     loc_101E4
 ; ---------------------------------------------------------------------------
 
-loc_10A5F:                              ; CODE XREF: sub_10247+813↑j
+loc_10A5F:                              ; CODE XREF: game_step+813↑j
                 mov     word ptr ds:59Ah, 2
-                call    sub_15CE8
+                call    queue_message_event ; Queues event 8 with argument ds:59A (a system message number). [ported from cadaver1/cad 0x15c9c by sig16 match]
                 jmp     loc_101E4
 ; ---------------------------------------------------------------------------
 
-loc_10A6B:                              ; CODE XREF: sub_10247+6D9↑j
+loc_10A6B:                              ; CODE XREF: game_step+6D9↑j
                 test    byte ptr [di+7], 40h
                 jz      short loc_10A91
                 mov     ax, 30h ; '0'
@@ -1395,35 +1396,35 @@ loc_10A6B:                              ; CODE XREF: sub_10247+6D9↑j
                 inc     word ptr ds:226h
                 pop     si
 
-loc_10A91:                              ; CODE XREF: sub_10247+828↑j
+loc_10A91:                              ; CODE XREF: game_step+828↑j
                 jmp     short loc_10A96
 ; ---------------------------------------------------------------------------
 
-loc_10A93:                              ; CODE XREF: sub_10247+6EA↑j
+loc_10A93:                              ; CODE XREF: game_step+6EA↑j
                 pop     cx
                 pop     dx
                 pop     di
 
-loc_10A96:                              ; CODE XREF: sub_10247:loc_10A91↑j
+loc_10A96:                              ; CODE XREF: game_step:loc_10A91↑j
                 add     byte ptr ds:6E5h, 8
                 jz      short loc_10AA0
                 jmp     loc_10BA6
 ; ---------------------------------------------------------------------------
 
-loc_10AA0:                              ; CODE XREF: sub_10247+854↑j
+loc_10AA0:                              ; CODE XREF: game_step+854↑j
                 push    ax
                 mov     ax, 3Ch ; '<'
-                call    sub_115B1
+                call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ax
                 jmp     loc_10BA6
 ; ---------------------------------------------------------------------------
 
-loc_10AAB:                              ; CODE XREF: sub_10247+692↑j
+loc_10AAB:                              ; CODE XREF: game_step+692↑j
                 jmp     sub_10B61
 ; ---------------------------------------------------------------------------
 
-loc_10AAE:                              ; CODE XREF: sub_10247:loc_10664↑j
-                                        ; sub_10247+425↑j
+loc_10AAE:                              ; CODE XREF: game_step:loc_10664↑j
+                                        ; game_step+425↑j
                 mov     word ptr ds:74h, 0
                 mov     word ptr ds:74h, 0
                 mov     dl, ds:76Fh
@@ -1434,25 +1435,25 @@ loc_10AAE:                              ; CODE XREF: sub_10247:loc_10664↑j
                 jmp     sub_10B61
 ; ---------------------------------------------------------------------------
 
-loc_10AD0:                              ; CODE XREF: sub_10247+378↑j
-                                        ; sub_10247+382↑j ...
+loc_10AD0:                              ; CODE XREF: game_step+378↑j
+                                        ; game_step+382↑j ...
                 jmp     short loc_10AF6
 ; ---------------------------------------------------------------------------
                 cmp     byte ptr ds:6E6h, 0
                 jz      short loc_10AE4
                 mov     al, ds:6E6h
                 mov     byte ptr ds:6E6h, 0
-                call    sub_11658
+                call    sound_stop      ; Stop sound AL: clears sound_flags[AL+1], writes AL+1 into the driver's stop byte [0Ch], then (Beeper/Tandy) calls sound_restart_looping. [ported from cadaver1/cad 0x11613 by sig16 match]
 
-loc_10AE4:                              ; CODE XREF: sub_10247+890↑j
+loc_10AE4:                              ; CODE XREF: game_step+890↑j
                 cmp     byte ptr ds:6E2h, 0
                 jz      short loc_10AF6
                 mov     al, ds:6E6h
                 mov     byte ptr ds:6E2h, 0
-                call    sub_11658
+                call    sound_stop      ; Stop sound AL: clears sound_flags[AL+1], writes AL+1 into the driver's stop byte [0Ch], then (Beeper/Tandy) calls sound_restart_looping. [ported from cadaver1/cad 0x11613 by sig16 match]
 
-loc_10AF6:                              ; CODE XREF: sub_10247:loc_10AD0↑j
-                                        ; sub_10247+8A2↑j
+loc_10AF6:                              ; CODE XREF: game_step:loc_10AD0↑j
+                                        ; game_step+8A2↑j
                 xor     bh, bh
                 mov     bl, ds:608h
                 and     bl, 0Fh
@@ -1466,7 +1467,7 @@ loc_10AF6:                              ; CODE XREF: sub_10247:loc_10AD0↑j
                 neg     al
                 neg     ah
 
-loc_10B17:                              ; CODE XREF: sub_10247+8CA↑j
+loc_10B17:                              ; CODE XREF: game_step+8CA↑j
                 add     dl, al
                 add     dh, ah
                 mov     ds:76Fh, al
@@ -1474,16 +1475,16 @@ loc_10B17:                              ; CODE XREF: sub_10247+8CA↑j
                 mov     es, word ptr ds:26h
                 mov     di, ds:28h
                 mov     si, ds:5Ch
-                call    sub_11725
+                call    collision_test  ; Collision test for a box. In: dl,dh = x1,y1, ch = z of the mover (z-bottom), es:di = the mover's sprite block header (box sizes at +10h,+12h,+14h), si = its position record. Out: list of overlapped objects (position record pointers) at ds:[3Ch] (count in its first byte; first+1 = FDh when a solid object or the room boundary is hit; FFh = blocked by a door rectangle), ZF = no overlap. Checks z<0, z+h>=F0, x1>=ds:5F4, y1>=ds:5F5, the wall corner (x0<=ds:5DF and y0<=ds:5E0), x0<ds:5D2, y0<ds:5D1, the door rectangles ds:5E4.., then every object entry (x/y/z interval overlap, all inclusive). An entry is solid when entry[14h] is negative (FFh by default, set to the entry number for objects whose sprite header flag (byte 0Ch) bit 0 is set, i.e. flat floor things). [ported from cadaver1/cad 0x116e0 by sig16 match]
                 js      short loc_10B57
                 jz      short loc_10B42
                 mov     di, ds:5Ch
                 mov     si, ds:3Ch
-                call    sub_12309
+                call    object_touch    ; The player pressed against objects (si = list: count byte + thing record pointers): finds the first non-ignored object, shows its name (sprite header word 5, 12 chars) at (229,172), builds the verb list (ds:626), and queues events 9 and 7 (or opens the verb menu when End is held). [ported from cadaver1/cad 0x122c4 by sig16 match]
                 jmp     short sub_10B61
 ; ---------------------------------------------------------------------------
 
-loc_10B42:                              ; CODE XREF: sub_10247+8EC↑j
+loc_10B42:                              ; CODE XREF: game_step+8EC↑j
                 or      ch, ch
                 jz      short loc_10B57
                 dec     ch
@@ -1491,21 +1492,21 @@ loc_10B42:                              ; CODE XREF: sub_10247+8EC↑j
                 pushf
                 or      byte ptr ds:703h, 20h
                 popf
-                call    sub_11725
+                call    collision_test  ; Collision test for a box. In: dl,dh = x1,y1, ch = z of the mover (z-bottom), es:di = the mover's sprite block header (box sizes at +10h,+12h,+14h), si = its position record. Out: list of overlapped objects (position record pointers) at ds:[3Ch] (count in its first byte; first+1 = FDh when a solid object or the room boundary is hit; FFh = blocked by a door rectangle), ZF = no overlap. Checks z<0, z+h>=F0, x1>=ds:5F4, y1>=ds:5F5, the wall corner (x0<=ds:5DF and y0<=ds:5E0), x0<ds:5D2, y0<ds:5D1, the door rectangles ds:5E4.., then every object entry (x/y/z interval overlap, all inclusive). An entry is solid when entry[14h] is negative (FFh by default, set to the entry number for objects whose sprite header flag (byte 0Ch) bit 0 is set, i.e. flat floor things). [ported from cadaver1/cad 0x116e0 by sig16 match]
 
-loc_10B57:                              ; CODE XREF: sub_10247+8EA↑j
-                                        ; sub_10247+8FD↑j
+loc_10B57:                              ; CODE XREF: game_step+8EA↑j
+                                        ; game_step+8FD↑j
                 cmp     byte ptr ds:5CFh, 0
                 jz      short sub_10B61
                 call    sub_12A14
-sub_10247       endp
+game_step       endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
 sub_10B61       proc near               ; CODE XREF: start+22F↑p
-                                        ; sub_10247+22B↑j ...
+                                        ; game_step+22B↑j ...
                 test    byte ptr ds:6E7h, 1
                 pushf
                 and     byte ptr ds:6E7h, 0FEh
@@ -1515,7 +1516,7 @@ sub_10B61       proc near               ; CODE XREF: start+22F↑p
                 jz      short loc_10B81
                 mov     al, ds:6E6h
                 mov     byte ptr ds:6E6h, 0
-                call    sub_11658
+                call    sound_stop      ; Stop sound AL: clears sound_flags[AL+1], writes AL+1 into the driver's stop byte [0Ch], then (Beeper/Tandy) calls sound_restart_looping. [ported from cadaver1/cad 0x11613 by sig16 match]
 
 loc_10B81:                              ; CODE XREF: sub_10B61+C↑j
                                         ; sub_10B61+13↑j
@@ -1528,16 +1529,16 @@ loc_10B81:                              ; CODE XREF: sub_10B61+C↑j
                 jz      short loc_10BA1
                 mov     al, ds:6E2h
                 mov     byte ptr ds:6E2h, 0
-                call    sub_11658
+                call    sound_stop      ; Stop sound AL: clears sound_flags[AL+1], writes AL+1 into the driver's stop byte [0Ch], then (Beeper/Tandy) calls sound_restart_looping. [ported from cadaver1/cad 0x11613 by sig16 match]
 
 loc_10BA1:                              ; CODE XREF: sub_10B61+2C↑j
                                         ; sub_10B61+33↑j
                 mov     byte ptr ds:6E5h, 0F8h
 
-loc_10BA6:                              ; CODE XREF: sub_10247+856↑j
-                                        ; sub_10247+861↑j
-                call    sub_11EFA
-                call    sub_17680
+loc_10BA6:                              ; CODE XREF: game_step+856↑j
+                                        ; game_step+861↑j
+                call    room_timer_step ; Called once per game step: counts ds:6C3 down from 17; every 17 steps decrements the room timer ds:6C2 (reload ds:6C1 = room record byte 2) and queues room event 14 (0x400E) at 0; also the one-shot timer ds:6C4/6C5 -> event 20 (0x4014). [ported from cadaver1/cad 0x11eb5 by sig16 match]
+                call    acl_dispatch_events ; Drains the event queue (ds:5A, count ds:226, 3-word entries type/object/arg; bit 14 = room list, bit 15 = extra word) and runs the matching handler entries: condition via acl_cond_table, then the op stream through acl_op_table until 0x17. [ported from cadaver1/cad 0x17634 by sig16 match]
                 call    sub_160DB
                 retn
 sub_10B61       endp
@@ -1546,8 +1547,8 @@ sub_10B61       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_10BB0       proc near               ; CODE XREF: sub_10247+273↑p
-                                        ; sub_10247+35C↑p
+sub_10BB0       proc near               ; CODE XREF: game_step+273↑p
+                                        ; game_step+35C↑p
                 xor     dl, dl
                 mov     ds:76Fh, dl
                 mov     ds:770h, dl
@@ -1718,7 +1719,7 @@ loc_10CE5:                              ; CODE XREF: sub_10BB0+148↓j
                 cmp     word ptr ds:74h, 0
                 jnz     short loc_10CE5
                 push    si
-                call    sub_11693
+                call    sound_play_saveregs ; sound_play with every register saved (the form used by the animation scripts' FC command, the TAD service 24h and the object-sound code). [ported from cadaver1/cad 0x1164e by sig16-near match]
                 pop     si
                 jmp     short loc_10CE5
 ; ---------------------------------------------------------------------------
@@ -1809,12 +1810,12 @@ sub_10D69       proc near               ; CODE XREF: start+2D↑p
                 mov     word_1F258, 13BEh
                 mov     word_1F25A, 153Eh
                 mov     word_1F1F0, 16BEh
-                mov     word_1F1FC, 1CBEh
+                mov     collision_hits, 1CBEh ; Hit list of collision_test: count byte, then the position record pointers (first+1 = FDh solid / boundary, FFh door rectangle).
                 mov     word_1F2AE, 1D80h
                 mov     word_1F1EA, 1E40h
                 mov     word_1F21A, 3132h
-                mov     word_1F204, 3772h
-                mov     word_1F206, 3A92h
+                mov     spell_table_ptr, 3772h ; Pointer to the spell name table (100 entries of 8 bytes, LEVn.MP1).
+                mov     potion_table_ptr, 3A92h ; Pointer to the potion name table (100 entries of 8 bytes).
                 mov     word_1F208, 3DB2h
                 mov     word_1F1FE, 0D2B6h
                 mov     word_1F200, 0D356h
@@ -1857,8 +1858,9 @@ sub_10D69       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Start-up initialisation of the game state (e.g. ds:6DC := 8, ds:5A0 := 0x20, ds:59C := 0x32). docs/formats.md.
 
-sub_10EA5       proc near               ; CODE XREF: start+84↑p
+game_init_state proc near               ; CODE XREF: start+84↑p
                                         ; start+CA↑p
                 push    word_1F406
                 mov     di, 20Ch
@@ -1883,8 +1885,8 @@ sub_10EA5       proc near               ; CODE XREF: start+84↑p
                 mov     word_1F298, 0FB5Dh
                 mov     word_1F24A, 0FB5Dh
                 mov     word_1F3D0, 2
-                mov     word_1F75C, 32h ; '2'
-                mov     word_1F760, 20h ; ' '
+                mov     push_strength, 32h ; '2' ; Pushing strength (0x32 at start, 0xC7 under the STRENGTH potion).
+                mov     carry_capacity, 20h ; ' ' ; Carry capacity (0x20 at start); compared with carried_count by verb_take.
                 test    byte_1F89B, 1
                 pushf
                 or      byte_1F89B, 1
@@ -1895,7 +1897,7 @@ sub_10EA5       proc near               ; CODE XREF: start+84↑p
                 mov     byte_1F7C4, 0FFh
                 mov     byte_1F7C3, 0
                 retn
-sub_10EA5       endp
+game_init_state endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -1904,35 +1906,36 @@ sub_10EA5       endp
 sub_10F2A       proc near               ; CODE XREF: start+4C↑p
                                         ; start+81↑p
                 mov     word_1F406, 0
-                call    sub_13559
+                call    messages_clear  ; F8: clears the message scrolls.
                 mov     ax, word_1F21A
                 mov     word_1F244, ax
                 mov     ax, 27Eh
                 mov     word_1F246, ax
-                mov     word_1F3E6, 0
+                mov     event_queue_count, 0 ; Count of queued events (3-word entries, queue pointer ds:5A).
                 mov     byte_1F8C2, 0
                 mov     byte_1F8C9, 0
                 call    sub_188D0
                 push    si
                 mov     si, 0F812h
-                call    sub_1D504
+                call    palette_set_from_st ; For video type 'C' (ds:07AB == 43h, colour VGA): converts the 16 big-endian Atari-ST palette words at ds:si into 6-bit DAC triples (0FF0Fh..) and programs them with INT 10h AX=1002h (EGA palette registers) and AX=1012h (48 DAC registers). [ported from cadaver1/cad 0x1d4c6 by sig16 match]
                 pop     si
                 mov     byte_1F8CA, 0
                 call    sub_1D486
-                mov     byte_1F8D6, 0
+                mov     key_scancode, 0 ; Last key read from INT 16h (scancode), used by game_step.
                 retn
 sub_10F2A       endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Game-step helper: F5 / F6 (ds:703 bits 3 / 4) call game_save / game_load.
 
-sub_10F68       proc near               ; CODE XREF: sub_10247+DE↑p
-                cmp     word_1F4B6, 0
+save_load_hotkeys proc near             ; CODE XREF: game_step+DE↑p
+                cmp     delete_queue, 0 ; List of thing ids queued for deletion (thing_queue_delete).
                 jnz     short locret_10FD2
                 cmp     word_1F506, 0
                 jnz     short locret_10FD2
-                cmp     word_1F3E6, 0
+                cmp     event_queue_count, 0 ; Count of queued events (3-word entries, queue pointer ds:5A).
                 jnz     short locret_10FD2
                 mov     ax, word_1F1C0
                 cmp     ax, word_1F1DA
@@ -1946,12 +1949,12 @@ sub_10F68       proc near               ; CODE XREF: sub_10247+DE↑p
                 jz      short loc_10FAD
                 test    byte_1F8AD, 1
                 jnz     short loc_10FAD
-                call    sub_1C5F0
+                call    game_save       ; F5: saving a position (the save prompt, then savegame_write_file).
                 mov     byte_1F790, 0
                 call    sub_19D88
 
-loc_10FAD:                              ; CODE XREF: sub_10F68+31↑j
-                                        ; sub_10F68+38↑j
+loc_10FAD:                              ; CODE XREF: save_load_hotkeys+31↑j
+                                        ; save_load_hotkeys+38↑j
                 test    byte_1F8C3, 10h
                 pushf
                 and     byte_1F8C3, 0EFh
@@ -1959,19 +1962,19 @@ loc_10FAD:                              ; CODE XREF: sub_10F68+31↑j
                 jz      short locret_10FD2
                 test    byte_1F8AD, 1
                 jnz     short locret_10FD2
-                call    sub_1C647
+                call    game_load       ; F6: loading a position (slot prompt, then savegame_read_file).
                 js      short loc_10FCA
                 jmp     loc_101E4
 ; ---------------------------------------------------------------------------
 
-loc_10FCA:                              ; CODE XREF: sub_10F68+5D↑j
+loc_10FCA:                              ; CODE XREF: save_load_hotkeys+5D↑j
                 mov     byte_1F790, 0
                 call    sub_19D88
 
-locret_10FD2:                           ; CODE XREF: sub_10F68+5↑j
-                                        ; sub_10F68+C↑j ...
+locret_10FD2:                           ; CODE XREF: save_load_hotkeys+5↑j
+                                        ; save_load_hotkeys+C↑j ...
                 retn
-sub_10F68       endp
+save_load_hotkeys endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -2082,9 +2085,10 @@ sub_1103B       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Joystick poll (TAD service 30h; the level-5 ending loop calls it while waiting for a key): reads the game port 201h and decodes the axes / buttons. (Cadaver 2: shorter variant that calls a helper for the port reads)
 
-sub_11052       proc near               ; CODE XREF: sub_10247+1B↑p
-                                        ; sub_12614:loc_1276D↓p ...
+joystick_poll   proc near               ; CODE XREF: game_step+1B↑p
+                                        ; rucksack_grid:loc_1276D↓p ...
                 push    bx
                 push    ax
                 push    dx
@@ -2104,7 +2108,7 @@ sub_11052       proc near               ; CODE XREF: sub_10247+1B↑p
                 xor     bx, bx
                 mov     cx, bx
 
-loc_11071:                              ; CODE XREF: sub_11052+23↓j
+loc_11071:                              ; CODE XREF: joystick_poll+23↓j
                 call    sub_1103B
                 dec     bp
                 jnz     short loc_11071
@@ -2114,17 +2118,17 @@ loc_11071:                              ; CODE XREF: sub_11052+23↓j
                 jnz     short loc_11080
                 mov     dl, 8
 
-loc_11080:                              ; CODE XREF: sub_11052+2A↑j
+loc_11080:                              ; CODE XREF: joystick_poll+2A↑j
                 test    al, 40h
                 jnz     short loc_11086
                 mov     dh, 8
 
-loc_11086:                              ; CODE XREF: sub_11052+30↑j
+loc_11086:                              ; CODE XREF: joystick_poll+30↑j
                 test    al, 20h
                 jnz     short loc_1108B
                 nop
 
-loc_1108B:                              ; CODE XREF: sub_11052+36↑j
+loc_1108B:                              ; CODE XREF: joystick_poll+36↑j
                 mov     ax, word_1F936
                 cmp     ax, bx
                 rcl     dl, 1
@@ -2139,12 +2143,12 @@ loc_1108B:                              ; CODE XREF: sub_11052+36↑j
                 rcl     dl, 1
                 mov     al, dl
 
-loc_110A9:                              ; CODE XREF: sub_11052+F↑j
+loc_110A9:                              ; CODE XREF: joystick_poll+F↑j
                 test    byte_1F935, 1
                 jnz     short loc_110B3
                 mov     al, byte_1F933
 
-loc_110B3:                              ; CODE XREF: sub_11052+5C↑j
+loc_110B3:                              ; CODE XREF: joystick_poll+5C↑j
                 mov     byte_1F8D5, al
                 call    sub_1CD4D
                 pop     bp
@@ -2155,7 +2159,7 @@ loc_110B3:                              ; CODE XREF: sub_11052+5C↑j
                 pop     ax
                 pop     bx
                 retn
-sub_11052       endp
+joystick_poll   endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -2282,7 +2286,7 @@ byte_11127      db 0                    ; DATA XREF: sub_110C1↑r
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_11128       proc near               ; CODE XREF: sub_10247+D2↑p
+sub_11128       proc near               ; CODE XREF: game_step+D2↑p
                 push    ax
                 push    bx
                 push    cx
@@ -2320,7 +2324,7 @@ loc_11134:                              ; CODE XREF: sub_11128+47↓j
                 mov     di, 0F89Ah
                 mov     [di], al
                 mov     al, 0Eh
-                call    sub_15E17
+                call    message_layout_draw ; Lays out and draws a message scroll: width from the text length (12 columns, grown), word wrap into the line buffer ds:208, box via box_draw_tiles, centred lines via text_draw_centred_small. [ported from cadaver1/cad 0x15dcb by sig16 match]
 
 loc_1116D:                              ; CODE XREF: sub_11128+F↑j
                                         ; sub_11128+2A↑j
@@ -2345,7 +2349,7 @@ sub_11128       endp
 
 
 sub_1117B       proc near               ; CODE XREF: start:loc_10040↑p
-                call    sub_114E1
+                call    timer_install   ; Saves the INT 8 vector to cs:148C, programs PIT channel 0 with divisor 5CECh (~50.2 Hz) and hooks INT 8 with timer_isr (1000:14E5). [ported from cadaver1/cad 0x1149c by sig16 match]
                 cmp     word ptr ds:79Eh, 0
                 jnz     short locret_111BF
                 push    ds
@@ -2393,7 +2397,7 @@ sub_1117B       endp
 
 ; ---------------------------------------------------------------------------
 word_111C0      dw 0                    ; DATA XREF: seg000:11C2↓w
-                                        ; sub_145C2+2F↓r ...
+                                        ; savegame_write_section+2F↓r ...
 ; ---------------------------------------------------------------------------
                 mov     cs:word_111C0, 0FFFFh
                 mov     al, 0
@@ -2446,7 +2450,7 @@ loc_111E9:                              ; CODE XREF: start+3D↑j
 
 sub_111FD       proc near               ; CODE XREF: sub_1CE71:loc_111CC↑p
                                         ; start:loc_111D5↑p ...
-                call    sub_1150D
+                call    timer_restore   ; Restores the saved INT 8 vector and resets PIT channel 0 to divisor 0 (18.2 Hz). [ported from cadaver1/cad 0x114c8 by sig16 match]
                 mov     dx, word ptr byte_6C3A0+79Ch
                 and     dx, dx
                 jz      short loc_11213
@@ -2480,7 +2484,12 @@ loc_11226:                              ; CODE XREF: sub_111FD+1C↑j
                 retn
 sub_111FD       endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; INT 9 handler (IVT[9] = 1000:11E9 in the running game). Reads port 60h, tracks Ctrl (1Dh/9Dh), records Ctrl+C (2Eh) / Ctrl+Q (10h) in abort_scancode, stores the last make code in last_scancode, looks the scancode up in key_bit_table to set/clear bits in input_held_bits/input_pressed_bits, then chains to old_int9_vector. [ported from cadaver1/cad 0x111e9 by sig16 match]
+
+keyboard_isr    proc far
                 cli
                 push    ax
                 push    bx
@@ -2495,35 +2504,35 @@ sub_111FD       endp
                 jnz     short loc_11242
                 mov     byte_1F96A, al
 
-loc_11242:                              ; CODE XREF: seg000:123D↑j
+loc_11242:                              ; CODE XREF: keyboard_isr+F↑j
                 cmp     al, 9Dh
                 jnz     short loc_1124B
                 mov     byte_1F96A, 0
 
-loc_1124B:                              ; CODE XREF: seg000:1244↑j
+loc_1124B:                              ; CODE XREF: keyboard_isr+16↑j
                 cmp     al, 2Eh ; '.'
                 jnz     short loc_11259
                 cmp     byte_1F96A, 0
                 jz      short loc_11259
                 mov     byte_1F969, al
 
-loc_11259:                              ; CODE XREF: seg000:124D↑j
-                                        ; seg000:1254↑j
+loc_11259:                              ; CODE XREF: keyboard_isr+1F↑j
+                                        ; keyboard_isr+26↑j
                 cmp     al, 10h
                 jnz     short loc_11267
                 cmp     byte_1F96A, 0
                 jz      short loc_11267
                 mov     byte_1F969, al
 
-loc_11267:                              ; CODE XREF: seg000:125B↑j
-                                        ; seg000:1262↑j
+loc_11267:                              ; CODE XREF: keyboard_isr+2D↑j
+                                        ; keyboard_isr+34↑j
                 mov     cl, al
                 test    cl, 80h
                 mov     byte_1F8D7, 0
                 jnz     short loc_11277
                 mov     byte_1F8D7, cl
 
-loc_11277:                              ; CODE XREF: seg000:1271↑j
+loc_11277:                              ; CODE XREF: keyboard_isr+43↑j
                 xor     bx, bx
                 mov     bl, al
                 shl     bx, 1
@@ -2540,12 +2549,12 @@ loc_11277:                              ; CODE XREF: seg000:1271↑j
                 jmp     short loc_112A6
 ; ---------------------------------------------------------------------------
 
-loc_1129E:                              ; CODE XREF: seg000:1290↑j
+loc_1129E:                              ; CODE XREF: keyboard_isr+62↑j
                 or      word_1F966, ax
                 or      word_1F964, ax
 
-loc_112A6:                              ; CODE XREF: seg000:1286↑j
-                                        ; seg000:129C↑j
+loc_112A6:                              ; CODE XREF: keyboard_isr+58↑j
+                                        ; keyboard_isr+6E↑j
                 sti
                 pushf
                 call    dword_1F95C
@@ -2556,11 +2565,13 @@ loc_112A6:                              ; CODE XREF: seg000:1286↑j
                 pop     bx
                 pop     ax
                 iret
+keyboard_isr    endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_112B2       proc near               ; CODE XREF: sub_11052+7↑p
+sub_112B2       proc near               ; CODE XREF: joystick_poll+7↑p
                 mov     ax, ds:7A6h
                 or      ax, ds:7A4h
                 mov     word ptr ds:7A6h, 0
@@ -2576,20 +2587,21 @@ sub_112B2       endp
 
 ; ---------------------------------------------------------------------------
                 db 1FEh dup(0)
-dword_114D1     dd 0                    ; DATA XREF: sub_1150D+2↓r
-                                        ; seg000:15AC↓r
-dword_114D5     dd 0                    ; DATA XREF: seg000:1546↓r
-                                        ; seg000:1533↓r ...
-dword_114D9     dd 4                    ; DATA XREF: sub_1B8DC+184↓r
-                                        ; sub_1B8DC+11E↓w
-byte_114DD      db 2 dup(0)             ; DATA XREF: seg000:1599↓w
-word_114DF      dw 0                    ; DATA XREF: sub_10247:loc_10328↑r
-                                        ; sub_10247+E9↑w ...
+dword_114D1     dd 0                    ; DATA XREF: timer_restore+2↓r
+                                        ; timer_isr+82↓r
+dword_114D5     dd 0                    ; DATA XREF: timer_isr+1C↓r
+                                        ; timer_isr+9↓r ...
+dword_114D9     dd 4                    ; DATA XREF: load_cadaver_ini+184↓r
+                                        ; load_cadaver_ini+11E↓w
+byte_114DD      db 2 dup(0)             ; DATA XREF: timer_isr+6F↓w
+word_114DF      dw 0                    ; DATA XREF: game_step:loc_10328↑r
+                                        ; game_step+E9↑w ...
 
 ; =============== S U B R O U T I N E =======================================
 
+; Saves the INT 8 vector to cs:148C, programs PIT channel 0 with divisor 5CECh (~50.2 Hz) and hooks INT 8 with timer_isr (1000:14E5). [ported from cadaver1/cad 0x1149c by sig16 match]
 
-sub_114E1       proc near               ; CODE XREF: sub_1117B↑p
+timer_install   proc near               ; CODE XREF: sub_1117B↑p
                 cli
                 push    es
                 mov     ax, 3508h
@@ -2619,13 +2631,14 @@ sub_114E1       proc near               ; CODE XREF: sub_1117B↑p
                 assume ds:nothing
                 sti
                 retn
-sub_114E1       endp
+timer_install   endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Restores the saved INT 8 vector and resets PIT channel 0 to divisor 0 (18.2 Hz). [ported from cadaver1/cad 0x114c8 by sig16 match]
 
-sub_1150D       proc near               ; CODE XREF: sub_111FD↑p
+timer_restore   proc near               ; CODE XREF: sub_111FD↑p
                 cli
                 push    ds
                 lds     dx, cs:dword_114D1
@@ -2641,13 +2654,18 @@ sub_1150D       proc near               ; CODE XREF: sub_111FD↑p
                 out     40h, al         ; Timer 8253-5 (AT: 8254.2).
                 out     40h, al         ; Timer 8253-5 (AT: 8254.2).
 
-loc_11527:                              ; CODE XREF: sub_1150D+9↑j
+loc_11527:                              ; CODE XREF: timer_restore+9↑j
                 pop     ds
                 sti
                 retn
-sub_1150D       endp
+timer_restore   endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; INT 8 handler: calls the optional far callback timer_callback (music tick), bumps timer_ticks and the game clock bytes at 1F722..1F728. [ported from cadaver1/cad 0x114e5 by sig16 match]
+
+timer_isr       proc far
                 push    ax
                 push    ds
                 push    bx
@@ -2668,7 +2686,7 @@ sub_1150D       endp
                 call    cs:dword_114D5
                 pop     word_1F1D0
 
-loc_1154F:                              ; CODE XREF: seg000:1539↑j
+loc_1154F:                              ; CODE XREF: timer_isr+F↑j
                 inc     cs:word_114DF
                 mov     ax, seg seg002
                 mov     ds, ax
@@ -2688,8 +2706,8 @@ loc_1154F:                              ; CODE XREF: seg000:1539↑j
                 mov     byte_1F774, 0
                 inc     byte_1F773
 
-loc_11592:                              ; CODE XREF: seg000:155D↑j
-                                        ; seg000:156E↑j ...
+loc_11592:                              ; CODE XREF: timer_isr+33↑j
+                                        ; timer_isr+44↑j ...
                 pop     ds
                 assume ds:nothing
                 pop     es
@@ -2707,29 +2725,32 @@ loc_11592:                              ; CODE XREF: seg000:155D↑j
                 iret
 ; ---------------------------------------------------------------------------
 
-loc_115A9:                              ; CODE XREF: seg000:15A0↑j
+loc_115A9:                              ; CODE XREF: timer_isr+76↑j
                 pop     ds
                 pop     ax
                 sti
                 jmp     cs:dword_114D1
+timer_isr       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
+; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
 
-sub_115B1       proc near               ; CODE XREF: sub_10247+2FE↑p
-                                        ; sub_10247+715↑p ...
+sound_play      proc near               ; CODE XREF: game_step+2FE↑p
+                                        ; game_step+715↑p ...
                 cmp     word ptr cs:dword_114D5+2, 0
                 jz      short locret_1162F
                 push    bx
                 push    ax
-                mov     al, ss:byte_6C3A0+4B70h
+                mov     al, ss:sound_card_letter ; First letter of the CADAVER.INI sound line ('B' Beeper ...); Cadaver 1: ds:4C30.
                 mov     bx, 406Eh
                 cmp     al, 54h ; 'T'
                 jz      short loc_115CA
                 cmp     al, 42h ; 'B'
                 jnz     short loc_1160A
 
-loc_115CA:                              ; CODE XREF: sub_115B1+13↑j
+loc_115CA:                              ; CODE XREF: sound_play+13↑j
                 pop     ax
                 push    es
                 push    ds
@@ -2752,7 +2773,7 @@ loc_115CA:                              ; CODE XREF: sub_115B1+13↑j
                 or      al, al
                 jns     short loc_11603
 
-loc_115F6:                              ; CODE XREF: sub_115B1+2A↑j
+loc_115F6:                              ; CODE XREF: sound_play+2A↑j
                 and     al, 7Fh
                 mov     bx, 40FAh
                 xor     ah, ah
@@ -2761,15 +2782,15 @@ loc_115F6:                              ; CODE XREF: sub_115B1+2A↑j
                 jmp     short loc_11604
 ; ---------------------------------------------------------------------------
 
-loc_11603:                              ; CODE XREF: sub_115B1+43↑j
+loc_11603:                              ; CODE XREF: sound_play+43↑j
                 nop
 
-loc_11604:                              ; CODE XREF: sub_115B1+50↑j
+loc_11604:                              ; CODE XREF: sound_play+50↑j
                 mov     byte ptr es:word_2F1AA, al
                 jmp     short loc_1162C
 ; ---------------------------------------------------------------------------
 
-loc_1160A:                              ; CODE XREF: sub_115B1+17↑j
+loc_1160A:                              ; CODE XREF: sound_play+17↑j
                 pop     ax
                 push    es
                 push    ds
@@ -2788,27 +2809,28 @@ loc_1160A:                              ; CODE XREF: sub_115B1+17↑j
                 add     bx, ax
                 mov     [bx], al
 
-loc_11628:                              ; CODE XREF: sub_115B1+6A↑j
+loc_11628:                              ; CODE XREF: sound_play+6A↑j
                 mov     byte ptr es:word_2F1AA, al
 
-loc_1162C:                              ; CODE XREF: sub_115B1+37↑j
-                                        ; sub_115B1+3F↑j ...
+loc_1162C:                              ; CODE XREF: sound_play+37↑j
+                                        ; sound_play+3F↑j ...
                 pop     ds
                 assume ds:nothing
                 pop     es
                 assume es:nothing
                 pop     bx
 
-locret_1162F:                           ; CODE XREF: sub_115B1+6↑j
+locret_1162F:                           ; CODE XREF: sound_play+6↑j
                 retn
-sub_115B1       endp
+sound_play      endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Silence request: driver [8] = FFh, [9] = 0, then spins until the driver has acknowledged by changing [8]. Called when a level is (re)started. [ported from cadaver1/cad 0x115eb by sig16 match]
 
-sub_11630       proc near               ; CODE XREF: sub_10247+15A↑p
-                                        ; sub_10247+210↑p ...
+sound_reset_wait proc near              ; CODE XREF: game_step+15A↑p
+                                        ; game_step+210↑p ...
                 cmp     word ptr cs:dword_114D5+2, 0
                 jz      short locret_11657
                 push    es
@@ -2820,7 +2842,7 @@ sub_11630       proc near               ; CODE XREF: sub_10247+15A↑p
                 mov     es:byte_2F1A8, 0FFh
                 mov     es:byte_2F1A9, 0
 
-loc_1164C:                              ; CODE XREF: sub_11630+22↓j
+loc_1164C:                              ; CODE XREF: sound_reset_wait+22↓j
                 cmp     es:byte_2F1A8, 0FFh
                 jz      short loc_1164C
                 pop     ax
@@ -2828,16 +2850,17 @@ loc_1164C:                              ; CODE XREF: sub_11630+22↓j
                 pop     es
                 assume es:nothing
 
-locret_11657:                           ; CODE XREF: sub_11630+6↑j
+locret_11657:                           ; CODE XREF: sound_reset_wait+6↑j
                 retn
-sub_11630       endp
+sound_reset_wait endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Stop sound AL: clears sound_flags[AL+1], writes AL+1 into the driver's stop byte [0Ch], then (Beeper/Tandy) calls sound_restart_looping. [ported from cadaver1/cad 0x11613 by sig16 match]
 
-sub_11658       proc near               ; CODE XREF: sub_10247+5C5↑p
-                                        ; sub_10247+89A↑p ...
+sound_stop      proc near               ; CODE XREF: game_step+5C5↑p
+                                        ; game_step+89A↑p ...
                 cmp     word ptr cs:dword_114D5+2, 0
                 jz      short locret_11692
                 push    bx
@@ -2863,27 +2886,28 @@ sub_11658       proc near               ; CODE XREF: sub_10247+5C5↑p
                 assume es:nothing
                 pop     bx
                 push    ax
-                mov     al, ss:byte_6C3A0+4B70h
+                mov     al, ss:sound_card_letter ; First letter of the CADAVER.INI sound line ('B' Beeper ...); Cadaver 1: ds:4C30.
                 cmp     al, 42h ; 'B'
                 jz      short loc_1168E
                 cmp     al, 54h ; 'T'
                 jnz     short loc_11691
 
-loc_1168E:                              ; CODE XREF: sub_11658+30↑j
-                call    sub_116CA
+loc_1168E:                              ; CODE XREF: sound_stop+30↑j
+                call    sound_restart_looping ; Re-issues sound_play for each non-zero entry of sound_flags (ds:40F0..40FF+7F). [ported from cadaver1/cad 0x11685 by sig16 match]
 
-loc_11691:                              ; CODE XREF: sub_11658+34↑j
+loc_11691:                              ; CODE XREF: sound_stop+34↑j
                 pop     ax
 
-locret_11692:                           ; CODE XREF: sub_11658+6↑j
+locret_11692:                           ; CODE XREF: sound_stop+6↑j
                 retn
-sub_11658       endp
+sound_stop      endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; sound_play with every register saved (the form used by the animation scripts' FC command, the TAD service 24h and the object-sound code). [ported from cadaver1/cad 0x1164e by sig16-near match]
 
-sub_11693       proc near               ; CODE XREF: sub_10247+5CC↑p
+sound_play_saveregs proc near           ; CODE XREF: game_step+5CC↑p
                                         ; sub_10BB0+14B↑p ...
                 push    ax
                 push    bx
@@ -2894,7 +2918,7 @@ sub_11693       proc near               ; CODE XREF: sub_10247+5CC↑p
                 push    di
                 push    es
                 push    ds
-                call    sub_115B1
+                call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ds
                 pop     es
                 pop     di
@@ -2905,13 +2929,13 @@ sub_11693       proc near               ; CODE XREF: sub_10247+5CC↑p
                 pop     bx
                 pop     ax
                 retn
-sub_11693       endp
+sound_play_saveregs endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_116A9       proc near               ; CODE XREF: sub_1DAB1↓p
+sub_116A9       proc near               ; CODE XREF: room_enter↓p
                 push    ax
                 push    bx
                 push    cx
@@ -2944,30 +2968,31 @@ sub_116A9       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Re-issues sound_play for each non-zero entry of sound_flags (ds:40F0..40FF+7F). [ported from cadaver1/cad 0x11685 by sig16 match]
 
-sub_116CA       proc near               ; CODE XREF: sub_10247+160↑p
-                                        ; sub_10247+228↑p ...
+sound_restart_looping proc near         ; CODE XREF: game_step+160↑p
+                                        ; game_step+228↑p ...
                 push    cx
                 push    si
                 push    ax
                 mov     cx, 80h
                 mov     si, 40FAh
 
-loc_116D3:                              ; CODE XREF: sub_116CA:loc_116E0↓j
+loc_116D3:                              ; CODE XREF: sound_restart_looping:loc_116E0↓j
                 mov     al, ss:[si]
                 inc     si
                 or      al, al
                 jz      short loc_116E0
                 dec     al
-                call    sub_11693
+                call    sound_play_saveregs ; sound_play with every register saved (the form used by the animation scripts' FC command, the TAD service 24h and the object-sound code). [ported from cadaver1/cad 0x1164e by sig16-near match]
 
-loc_116E0:                              ; CODE XREF: sub_116CA+F↑j
+loc_116E0:                              ; CODE XREF: sound_restart_looping+F↑j
                 loop    loc_116D3
                 pop     ax
                 pop     si
                 pop     cx
                 retn
-sub_116CA       endp
+sound_restart_looping endp
 
 ; ---------------------------------------------------------------------------
                 push    dx
@@ -2980,7 +3005,7 @@ sub_116CA       endp
                 mov     es, word ptr ds:26h
                 mov     di, ds:28h
                 mov     si, 0FFFFh
-                call    sub_11725
+                call    collision_test  ; Collision test for a box. In: dl,dh = x1,y1, ch = z of the mover (z-bottom), es:di = the mover's sprite block header (box sizes at +10h,+12h,+14h), si = its position record. Out: list of overlapped objects (position record pointers) at ds:[3Ch] (count in its first byte; first+1 = FDh when a solid object or the room boundary is hit; FFh = blocked by a door rectangle), ZF = no overlap. Checks z<0, z+h>=F0, x1>=ds:5F4, y1>=ds:5F5, the wall corner (x0<=ds:5DF and y0<=ds:5E0), x0<ds:5D2, y0<ds:5D1, the door rectangles ds:5E4.., then every object entry (x/y/z interval overlap, all inclusive). An entry is solid when entry[14h] is negative (FFh by default, set to the entry number for objects whose sprite header flag (byte 0Ch) bit 0 is set, i.e. flat floor things). [ported from cadaver1/cad 0x116e0 by sig16 match]
                 mov     si, ds:3Ch
                 cmp     byte ptr [si], 0
                 pop     di
@@ -2994,7 +3019,7 @@ sub_116CA       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_11718       proc near               ; CODE XREF: sub_16FAE+4C7↓p
+sub_11718       proc near               ; CODE XREF: creature_move+4C7↓p
                 push    ax
                 push    bx
                 push    cx
@@ -3011,9 +3036,10 @@ sub_11718       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Collision test for a box. In: dl,dh = x1,y1, ch = z of the mover (z-bottom), es:di = the mover's sprite block header (box sizes at +10h,+12h,+14h), si = its position record. Out: list of overlapped objects (position record pointers) at ds:[3Ch] (count in its first byte; first+1 = FDh when a solid object or the room boundary is hit; FFh = blocked by a door rectangle), ZF = no overlap. Checks z<0, z+h>=F0, x1>=ds:5F4, y1>=ds:5F5, the wall corner (x0<=ds:5DF and y0<=ds:5E0), x0<ds:5D2, y0<ds:5D1, the door rectangles ds:5E4.., then every object entry (x/y/z interval overlap, all inclusive). An entry is solid when entry[14h] is negative (FFh by default, set to the entry number for objects whose sprite header flag (byte 0Ch) bit 0 is set, i.e. flat floor things). [ported from cadaver1/cad 0x116e0 by sig16 match]
 
-sub_11725       proc near               ; CODE XREF: sub_10247+29C↑p
-                                        ; sub_10247+346↑p ...
+collision_test  proc near               ; CODE XREF: game_step+29C↑p
+                                        ; game_step+346↑p ...
                 push    ax
                 push    bx
                 push    cx
@@ -3059,14 +3085,14 @@ loc_11730:                              ; CODE XREF: sub_11718+B↑j
                 cmp     cl, ds:5DFh
                 jle     short loc_1179B
 
-loc_1178F:                              ; CODE XREF: sub_11725+62↑j
+loc_1178F:                              ; CODE XREF: collision_test+62↑j
                 cmp     cl, ds:5D2h
                 jl      short loc_1179B
                 cmp     bl, ds:5D1h
                 jge     short loc_117AF
 
-loc_1179B:                              ; CODE XREF: sub_11725+4B↑j
-                                        ; sub_11725+50↑j ...
+loc_1179B:                              ; CODE XREF: collision_test+4B↑j
+                                        ; collision_test+50↑j ...
                 call    sub_119AD
                 mov     si, ds:5C2h
                 mov     [si], al
@@ -3075,14 +3101,14 @@ loc_1179B:                              ; CODE XREF: sub_11725+4B↑j
                 jmp     loc_11993
 ; ---------------------------------------------------------------------------
 
-loc_117AF:                              ; CODE XREF: sub_11725+74↑j
+loc_117AF:                              ; CODE XREF: collision_test+74↑j
                 mov     ax, ds:54h
                 or      ax, ax
                 jnz     short loc_117B9
                 jmp     loc_11880
 ; ---------------------------------------------------------------------------
 
-loc_117B9:                              ; CODE XREF: sub_11725+8F↑j
+loc_117B9:                              ; CODE XREF: collision_test+8F↑j
                 cmp     cl, 8
                 jl      short loc_117C6
                 cmp     bl, 8
@@ -3090,8 +3116,8 @@ loc_117B9:                              ; CODE XREF: sub_11725+8F↑j
                 jmp     loc_11880
 ; ---------------------------------------------------------------------------
 
-loc_117C6:                              ; CODE XREF: sub_11725+97↑j
-                                        ; sub_11725+9C↑j
+loc_117C6:                              ; CODE XREF: collision_test+97↑j
+                                        ; collision_test+9C↑j
                 push    ax
                 retn
 ; ---------------------------------------------------------------------------
@@ -3102,11 +3128,11 @@ loc_117C6:                              ; CODE XREF: sub_11725+97↑j
                 jmp     short loc_117F6
 ; ---------------------------------------------------------------------------
 
-loc_117D6:                              ; CODE XREF: sub_11725+A7↑j
+loc_117D6:                              ; CODE XREF: collision_test+A7↑j
                 cmp     cl, ds:5F0h
                 jg      short loc_117F6
 
-loc_117DC:                              ; CODE XREF: sub_11725+AD↑j
+loc_117DC:                              ; CODE XREF: collision_test+AD↑j
                 cmp     dh, ds:5F1h
                 jge     short loc_117ED
                 cmp     dh, ds:5F3h
@@ -3114,18 +3140,18 @@ loc_117DC:                              ; CODE XREF: sub_11725+AD↑j
                 jmp     loc_119A4
 ; ---------------------------------------------------------------------------
 
-loc_117EB:                              ; CODE XREF: sub_11725+C1↑j
+loc_117EB:                              ; CODE XREF: collision_test+C1↑j
                 jmp     short loc_117F6
 ; ---------------------------------------------------------------------------
 
-loc_117ED:                              ; CODE XREF: sub_11725+BB↑j
+loc_117ED:                              ; CODE XREF: collision_test+BB↑j
                 cmp     bl, ds:5F1h
                 jg      short loc_117F6
                 jmp     loc_119A4
 ; ---------------------------------------------------------------------------
 
-loc_117F6:                              ; CODE XREF: sub_11725+AF↑j
-                                        ; sub_11725+B5↑j ...
+loc_117F6:                              ; CODE XREF: collision_test+AF↑j
+                                        ; collision_test+B5↑j ...
                 cmp     dl, ds:5ECh
                 jge     short loc_11804
                 cmp     dl, ds:5EEh
@@ -3133,11 +3159,11 @@ loc_117F6:                              ; CODE XREF: sub_11725+AF↑j
                 jmp     short loc_11824
 ; ---------------------------------------------------------------------------
 
-loc_11804:                              ; CODE XREF: sub_11725+D5↑j
+loc_11804:                              ; CODE XREF: collision_test+D5↑j
                 cmp     cl, ds:5ECh
                 jg      short loc_11824
 
-loc_1180A:                              ; CODE XREF: sub_11725+DB↑j
+loc_1180A:                              ; CODE XREF: collision_test+DB↑j
                 cmp     dh, ds:5EDh
                 jge     short loc_1181B
                 cmp     dh, ds:5EFh
@@ -3145,18 +3171,18 @@ loc_1180A:                              ; CODE XREF: sub_11725+DB↑j
                 jmp     loc_119A4
 ; ---------------------------------------------------------------------------
 
-loc_11819:                              ; CODE XREF: sub_11725+EF↑j
+loc_11819:                              ; CODE XREF: collision_test+EF↑j
                 jmp     short loc_11824
 ; ---------------------------------------------------------------------------
 
-loc_1181B:                              ; CODE XREF: sub_11725+E9↑j
+loc_1181B:                              ; CODE XREF: collision_test+E9↑j
                 cmp     bl, ds:5EDh
                 jg      short loc_11824
                 jmp     loc_119A4
 ; ---------------------------------------------------------------------------
 
-loc_11824:                              ; CODE XREF: sub_11725+DD↑j
-                                        ; sub_11725+E3↑j ...
+loc_11824:                              ; CODE XREF: collision_test+DD↑j
+                                        ; collision_test+E3↑j ...
                 cmp     dl, ds:5E8h
                 jge     short loc_11832
                 cmp     dl, ds:5EAh
@@ -3164,11 +3190,11 @@ loc_11824:                              ; CODE XREF: sub_11725+DD↑j
                 jmp     short loc_11852
 ; ---------------------------------------------------------------------------
 
-loc_11832:                              ; CODE XREF: sub_11725+103↑j
+loc_11832:                              ; CODE XREF: collision_test+103↑j
                 cmp     cl, ds:5E8h
                 jg      short loc_11852
 
-loc_11838:                              ; CODE XREF: sub_11725+109↑j
+loc_11838:                              ; CODE XREF: collision_test+109↑j
                 cmp     dh, ds:5E9h
                 jge     short loc_11849
                 cmp     dh, ds:5EBh
@@ -3176,18 +3202,18 @@ loc_11838:                              ; CODE XREF: sub_11725+109↑j
                 jmp     loc_119A4
 ; ---------------------------------------------------------------------------
 
-loc_11847:                              ; CODE XREF: sub_11725+11D↑j
+loc_11847:                              ; CODE XREF: collision_test+11D↑j
                 jmp     short loc_11852
 ; ---------------------------------------------------------------------------
 
-loc_11849:                              ; CODE XREF: sub_11725+117↑j
+loc_11849:                              ; CODE XREF: collision_test+117↑j
                 cmp     bl, ds:5E9h
                 jg      short loc_11852
                 jmp     loc_119A4
 ; ---------------------------------------------------------------------------
 
-loc_11852:                              ; CODE XREF: sub_11725+10B↑j
-                                        ; sub_11725+111↑j ...
+loc_11852:                              ; CODE XREF: collision_test+10B↑j
+                                        ; collision_test+111↑j ...
                 cmp     dl, ds:5E4h
                 jge     short loc_11860
                 cmp     dl, ds:5E6h
@@ -3195,11 +3221,11 @@ loc_11852:                              ; CODE XREF: sub_11725+10B↑j
                 jmp     short loc_11880
 ; ---------------------------------------------------------------------------
 
-loc_11860:                              ; CODE XREF: sub_11725+131↑j
+loc_11860:                              ; CODE XREF: collision_test+131↑j
                 cmp     cl, ds:5E4h
                 jg      short loc_11880
 
-loc_11866:                              ; CODE XREF: sub_11725+137↑j
+loc_11866:                              ; CODE XREF: collision_test+137↑j
                 cmp     dh, ds:5E5h
                 jge     short loc_11877
                 cmp     dh, ds:5E7h
@@ -3207,40 +3233,40 @@ loc_11866:                              ; CODE XREF: sub_11725+137↑j
                 jmp     loc_119A4
 ; ---------------------------------------------------------------------------
 
-loc_11875:                              ; CODE XREF: sub_11725+14B↑j
+loc_11875:                              ; CODE XREF: collision_test+14B↑j
                 jmp     short loc_11880
 ; ---------------------------------------------------------------------------
 
-loc_11877:                              ; CODE XREF: sub_11725+145↑j
+loc_11877:                              ; CODE XREF: collision_test+145↑j
                 cmp     bl, ds:5E5h
                 jg      short loc_11880
                 jmp     loc_119A4
 ; ---------------------------------------------------------------------------
 
-loc_11880:                              ; CODE XREF: sub_11725+91↑j
-                                        ; sub_11725+9E↑j ...
+loc_11880:                              ; CODE XREF: collision_test+91↑j
+                                        ; collision_test+9E↑j ...
                 dec     byte ptr ds:6F5h
                 jns     short loc_11889
                 jmp     loc_11993
 ; ---------------------------------------------------------------------------
 
-loc_11889:                              ; CODE XREF: sub_11725+15F↑j
+loc_11889:                              ; CODE XREF: collision_test+15F↑j
                 mov     ds:5BCh, si
 
-loc_1188D:                              ; CODE XREF: sub_11725+26B↓j
+loc_1188D:                              ; CODE XREF: collision_test+26B↓j
                 cmp     word ptr [di], 0
                 jns     short loc_11895
                 jmp     loc_11987
 ; ---------------------------------------------------------------------------
 
-loc_11895:                              ; CODE XREF: sub_11725+16B↑j
+loc_11895:                              ; CODE XREF: collision_test+16B↑j
                 mov     ax, ds:5BCh
                 cmp     ax, [di+0Ah]
                 jnz     short loc_118A0
                 jmp     loc_11987
 ; ---------------------------------------------------------------------------
 
-loc_118A0:                              ; CODE XREF: sub_11725+176↑j
+loc_118A0:                              ; CODE XREF: collision_test+176↑j
                 cmp     dl, [di]
                 jge     short loc_118AC
                 cmp     dl, [di+2]
@@ -3248,14 +3274,14 @@ loc_118A0:                              ; CODE XREF: sub_11725+176↑j
                 jmp     loc_11987
 ; ---------------------------------------------------------------------------
 
-loc_118AC:                              ; CODE XREF: sub_11725+17D↑j
+loc_118AC:                              ; CODE XREF: collision_test+17D↑j
                 cmp     cl, [di]
                 jle     short loc_118B3
                 jmp     loc_11987
 ; ---------------------------------------------------------------------------
 
-loc_118B3:                              ; CODE XREF: sub_11725+182↑j
-                                        ; sub_11725+189↑j
+loc_118B3:                              ; CODE XREF: collision_test+182↑j
+                                        ; collision_test+189↑j
                 cmp     dh, [di+1]
                 jge     short loc_118C0
                 cmp     dh, [di+3]
@@ -3263,14 +3289,14 @@ loc_118B3:                              ; CODE XREF: sub_11725+182↑j
                 jmp     loc_11987
 ; ---------------------------------------------------------------------------
 
-loc_118C0:                              ; CODE XREF: sub_11725+191↑j
+loc_118C0:                              ; CODE XREF: collision_test+191↑j
                 cmp     bl, [di+1]
                 jle     short loc_118C8
                 jmp     loc_11987
 ; ---------------------------------------------------------------------------
 
-loc_118C8:                              ; CODE XREF: sub_11725+196↑j
-                                        ; sub_11725+19E↑j
+loc_118C8:                              ; CODE XREF: collision_test+196↑j
+                                        ; collision_test+19E↑j
                 or      ch, ch
                 jz      short loc_1193B
                 cmp     ch, [di+4]
@@ -3285,7 +3311,7 @@ loc_118C8:                              ; CODE XREF: sub_11725+196↑j
                 push    dx
                 mov     ax, [si+4]
                 mov     dx, [bx+4]
-                call    sub_1648D
+                call    event_pair_once ; ax, dx = two ids: returns NZ the first time this ordered pair is seen in the current step (set of up to 64 pairs at ds:F6, count ds:59E), so contact events fire once per step. [ported from cadaver1/cad 0x16441 by sig16 match]
                 pop     dx
                 pop     ax
                 jz      short loc_1190C
@@ -3301,12 +3327,12 @@ loc_118C8:                              ; CODE XREF: sub_11725+196↑j
                 pop     ax
                 pop     di
 
-loc_1190C:                              ; CODE XREF: sub_11725+1C7↑j
+loc_1190C:                              ; CODE XREF: collision_test+1C7↑j
                 push    ax
                 push    dx
                 mov     ax, [bx+4]
                 mov     dx, [si+4]
-                call    sub_1648D
+                call    event_pair_once ; ax, dx = two ids: returns NZ the first time this ordered pair is seen in the current step (set of up to 64 pairs at ds:F6, count ds:59E), so contact events fire once per step. [ported from cadaver1/cad 0x16441 by sig16 match]
                 pop     dx
                 pop     ax
                 jz      short loc_11939
@@ -3322,13 +3348,13 @@ loc_1190C:                              ; CODE XREF: sub_11725+1C7↑j
                 pop     ax
                 pop     di
 
-loc_11939:                              ; CODE XREF: sub_11725+1B8↑j
-                                        ; sub_11725+1F4↑j
+loc_11939:                              ; CODE XREF: collision_test+1B8↑j
+                                        ; collision_test+1F4↑j
                 pop     si
                 pop     bx
 
-loc_1193B:                              ; CODE XREF: sub_11725+1A5↑j
-                                        ; sub_11725+1AA↑j
+loc_1193B:                              ; CODE XREF: collision_test+1A5↑j
+                                        ; collision_test+1AA↑j
                 cmp     bh, [di+4]
                 jge     short loc_11947
                 cmp     bh, [di+5]
@@ -3336,11 +3362,11 @@ loc_1193B:                              ; CODE XREF: sub_11725+1A5↑j
                 jmp     short loc_11987
 ; ---------------------------------------------------------------------------
 
-loc_11947:                              ; CODE XREF: sub_11725+219↑j
+loc_11947:                              ; CODE XREF: collision_test+219↑j
                 cmp     ch, [di+4]
                 jg      short loc_11987
 
-loc_1194C:                              ; CODE XREF: sub_11725+21E↑j
+loc_1194C:                              ; CODE XREF: collision_test+21E↑j
                 mov     ax, [di+0Ah]
                 mov     ds:[bp+0], ax
                 add     bp, 2
@@ -3351,8 +3377,8 @@ loc_1194C:                              ; CODE XREF: sub_11725+21E↑j
                 jge     short loc_11969
                 or      word ptr ds:[bp-2], 1
 
-loc_11969:                              ; CODE XREF: sub_11725+238↑j
-                                        ; sub_11725+23D↑j
+loc_11969:                              ; CODE XREF: collision_test+238↑j
+                                        ; collision_test+23D↑j
                 inc     bh
                 mov     si, ds:5C2h
                 inc     byte ptr [si]
@@ -3362,20 +3388,20 @@ loc_11969:                              ; CODE XREF: sub_11725+238↑j
                 test    byte ptr [si+0Fh], 4
                 jz      short loc_11987
 
-loc_1197F:                              ; CODE XREF: sub_11725+250↑j
+loc_1197F:                              ; CODE XREF: collision_test+250↑j
                 mov     si, ds:5C2h
                 mov     byte ptr [si+1], 0FDh
 
-loc_11987:                              ; CODE XREF: sub_11725+16D↑j
-                                        ; sub_11725+178↑j ...
+loc_11987:                              ; CODE XREF: collision_test+16D↑j
+                                        ; collision_test+178↑j ...
                 add     di, 32h ; '2'
                 dec     byte ptr ds:6F5h
                 js      short loc_11993
                 jmp     loc_1188D
 ; ---------------------------------------------------------------------------
 
-loc_11993:                              ; CODE XREF: sub_11725+87↑j
-                                        ; sub_11725+161↑j ...
+loc_11993:                              ; CODE XREF: collision_test+87↑j
+                                        ; collision_test+161↑j ...
                 mov     si, ds:5C2h
                 cmp     byte ptr [si], 0
                 pop     ds
@@ -3390,18 +3416,18 @@ loc_11993:                              ; CODE XREF: sub_11725+87↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_119A4:                              ; CODE XREF: sub_11725+C3↑j
-                                        ; sub_11725+CE↑j ...
+loc_119A4:                              ; CODE XREF: collision_test+C3↑j
+                                        ; collision_test+CE↑j ...
                 mov     si, ds:5C2h
                 mov     byte ptr [si], 0FFh
                 jmp     short loc_11993
-sub_11725       endp ; sp-analysis failed
+collision_test  endp ; sp-analysis failed
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_119AD       proc near               ; CODE XREF: sub_11725:loc_1179B↑p
+sub_119AD       proc near               ; CODE XREF: collision_test:loc_1179B↑p
                 cmp     si, 0FFFFh
                 jnz     short loc_119B5
                 jmp     loc_11A68
@@ -3533,8 +3559,9 @@ sub_119AD       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; ds:5F4 / ds:5F5 = room width / height * 8 (record bytes +4/+5): the first x1/y1 outside the floor, used by collision_test. [ported from cadaver1/cad 0x11a29 by sig16 match]
 
-sub_11A6E       proc near               ; CODE XREF: sub_1DAB1+11C↓p
+room_set_bounds proc near               ; CODE XREF: room_enter+11C↓p
                 mov     si, ds:5Eh
                 mov     al, [si+4]
                 shl     al, 1
@@ -3548,14 +3575,14 @@ sub_11A6E       proc near               ; CODE XREF: sub_1DAB1+11C↓p
                 mov     ds:5F5h, al
                 call    sub_11A8E
                 retn
-sub_11A6E       endp
+room_set_bounds endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_11A8E       proc near               ; CODE XREF: sub_10247+530↑p
-                                        ; sub_11A6E+1C↑p ...
+sub_11A8E       proc near               ; CODE XREF: game_step+530↑p
+                                        ; room_set_bounds+1C↑p ...
                 push    es
                 push    ax
                 push    di
@@ -3902,7 +3929,7 @@ sub_11AB4       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_11CBB       proc near               ; CODE XREF: sub_10247+537↑p
+sub_11CBB       proc near               ; CODE XREF: game_step+537↑p
                                         ; sub_121F5+76↓p ...
                 push    ax
                 push    di
@@ -3926,8 +3953,9 @@ sub_11CBB       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Free-spot search for an object that stands on the player's landing spot after a door (called by room_enter 1DA60 up to twice per object, mask in bp: 0Fh minus the direction back to the door, then 3Fh). The box dl,dh,ch (x1, y1, z) of the object (size from its sprite header, es:di) is shifted by the (mask, handler) table in the code segment just before it (cs:1CD4 in the Payoff; mask: bit 1 up, 2 down, 4 left, 8 right, 10h z up, 20h z down) in growing steps of 4; every try is tested against the room (ds:5F4/5F5, ds:5D1/5D2, z) and all other engine entries; returns ZF clear with the shifted registers when a spot was found. See docs/formats.md (landing after a door). [ported from cadaver1/cad 0x11cc1 by sig16 match]
 
-sub_11D06       proc near               ; CODE XREF: sub_14A73+261↓p
+arrival_free_spot proc near             ; CODE XREF: sub_14A73+261↓p
                                         ; sub_14A73+273↓p ...
                 mov     ds:5C6h, si
                 mov     cl, dl
@@ -3951,8 +3979,8 @@ sub_11D06       proc near               ; CODE XREF: sub_14A73+261↓p
                 mov     byte ptr ds:6F1h, 0
                 mov     bp, 1CD4h
 
-loc_11D3F:                              ; CODE XREF: sub_11D06+7E↓j
-                                        ; sub_11D06+95↓j
+loc_11D3F:                              ; CODE XREF: arrival_free_spot+7E↓j
+                                        ; arrival_free_spot+95↓j
                 mov     al, ds:6F0h
                 mov     ah, ds:6F1h
                 push    ax
@@ -3986,25 +4014,25 @@ loc_11D3F:                              ; CODE XREF: sub_11D06+7E↓j
                 jmp     short loc_11D3F
 ; ---------------------------------------------------------------------------
 
-loc_11D86:                              ; CODE XREF: sub_11D06+4A↑j
+loc_11D86:                              ; CODE XREF: arrival_free_spot+4A↑j
                 add     byte ptr ds:6EEh, 4
                 add     byte ptr ds:6EFh, 4
                 mov     bp, 1CDCh
 
-loc_11D93:                              ; CODE XREF: sub_11D06+5B↑j
+loc_11D93:                              ; CODE XREF: arrival_free_spot+5B↑j
                 pop     ax
                 mov     ds:6F0h, al
                 mov     ds:6F1h, ah
                 jmp     short loc_11D3F
 ; ---------------------------------------------------------------------------
 
-loc_11D9D:                              ; CODE XREF: sub_11D06+6A↑j
+loc_11D9D:                              ; CODE XREF: arrival_free_spot+6A↑j
                 add     sp, 6
 
-loc_11DA0:                              ; CODE XREF: sub_11D06+7C↑j
+loc_11DA0:                              ; CODE XREF: arrival_free_spot+7C↑j
                 cmp     byte ptr ds:6F0h, 0
                 retn
-sub_11D06       endp
+arrival_free_spot endp
 
 ; ---------------------------------------------------------------------------
                 add     sp, 8
@@ -4216,23 +4244,24 @@ sub_11EDA       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Called once per game step: counts ds:6C3 down from 17; every 17 steps decrements the room timer ds:6C2 (reload ds:6C1 = room record byte 2) and queues room event 14 (0x400E) at 0; also the one-shot timer ds:6C4/6C5 -> event 20 (0x4014). [ported from cadaver1/cad 0x11eb5 by sig16 match]
 
-sub_11EFA       proc near               ; CODE XREF: sub_10B61:loc_10BA6↑p
+room_timer_step proc near               ; CODE XREF: sub_10B61:loc_10BA6↑p
                 dec     byte ptr ds:6C3h
                 jz      short loc_11F03
                 jmp     loc_11FED
 ; ---------------------------------------------------------------------------
 
-loc_11F03:                              ; CODE XREF: sub_11EFA+4↑j
+loc_11F03:                              ; CODE XREF: room_timer_step+4↑j
                 cmp     byte ptr ds:5B6h, 0
                 jz      short loc_11F1A
                 js      short loc_11F1A
                 mov     word ptr ds:59Ah, 1Ch
-                call    sub_15CE8
+                call    queue_message_event ; Queues event 8 with argument ds:59A (a system message number). [ported from cadaver1/cad 0x15c9c by sig16 match]
                 mov     byte ptr ds:5B6h, 0FFh
 
-loc_11F1A:                              ; CODE XREF: sub_11EFA+E↑j
-                                        ; sub_11EFA+10↑j
+loc_11F1A:                              ; CODE XREF: room_timer_step+E↑j
+                                        ; room_timer_step+10↑j
                 mov     cl, ds:62Ah
                 or      cl, cl
                 jz      short loc_11F80
@@ -4240,8 +4269,8 @@ loc_11F1A:                              ; CODE XREF: sub_11EFA+E↑j
                 mov     si, 693h
                 mov     di, 62Bh
 
-loc_11F2A:                              ; CODE XREF: sub_11EFA+35↓j
-                                        ; sub_11EFA+3F↓j ...
+loc_11F2A:                              ; CODE XREF: room_timer_step+35↓j
+                                        ; room_timer_step+3F↓j ...
                 xor     ah, ah
                 lodsb
                 or      al, al
@@ -4250,13 +4279,13 @@ loc_11F2A:                              ; CODE XREF: sub_11EFA+35↓j
                 add     di, ax
                 dec     byte ptr [di]
                 pop     di
-                jz      short loc_11F3D
+                jz      short timer_expired_call_tad ; Part of room_timer_step: an activated countdown reached 0 -> far-calls the level TAD timer routine (table at TAD+0xC3F, index = countdown number) and reloads or retires the countdown. [ported from cadaver1/cad 0x11ef8 by sig16 match]
                 loop    loc_11F2A
                 jmp     short loc_11F80
 ; ---------------------------------------------------------------------------
 
-loc_11F3D:                              ; CODE XREF: sub_11EFA+3D↑j
-                push    si
+timer_expired_call_tad:                 ; CODE XREF: room_timer_step+3D↑j
+                push    si              ; Part of room_timer_step: an activated countdown reached 0 -> far-calls the level TAD timer routine (table at TAD+0xC3F, index = countdown number) and reloads or retires the countdown. [ported from cadaver1/cad 0x11ef8 by sig16 match]
                 push    di
                 push    ax
                 push    cx
@@ -4287,15 +4316,15 @@ loc_11F3D:                              ; CODE XREF: sub_11EFA+3D↑j
                 jmp     short loc_11F7E
 ; ---------------------------------------------------------------------------
 
-loc_11F76:                              ; CODE XREF: sub_11EFA+6F↑j
+loc_11F76:                              ; CODE XREF: room_timer_step+6F↑j
                 dec     byte ptr ds:62Ah
                 mov     byte ptr [si-1], 0FFh
 
-loc_11F7E:                              ; CODE XREF: sub_11EFA+7A↑j
+loc_11F7E:                              ; CODE XREF: room_timer_step+7A↑j
                 loop    loc_11F2A
 
-loc_11F80:                              ; CODE XREF: sub_11EFA+26↑j
-                                        ; sub_11EFA+41↑j
+loc_11F80:                              ; CODE XREF: room_timer_step+26↑j
+                                        ; room_timer_step+41↑j
                 mov     si, ds:5Eh
                 mov     byte ptr ds:6C3h, 11h
                 mov     al, ds:6C1h
@@ -4316,8 +4345,8 @@ loc_11F80:                              ; CODE XREF: sub_11EFA+26↑j
                 inc     word ptr ds:226h
                 pop     si
 
-loc_11FB8:                              ; CODE XREF: sub_11EFA+94↑j
-                                        ; sub_11EFA+9A↑j
+loc_11FB8:                              ; CODE XREF: room_timer_step+94↑j
+                                        ; room_timer_step+9A↑j
                 mov     al, ds:6C5h
                 or      al, al
                 js      short loc_11FED
@@ -4338,8 +4367,8 @@ loc_11FB8:                              ; CODE XREF: sub_11EFA+94↑j
                 inc     word ptr ds:226h
                 pop     si
 
-loc_11FED:                              ; CODE XREF: sub_11EFA+6↑j
-                                        ; sub_11EFA+C3↑j ...
+loc_11FED:                              ; CODE XREF: room_timer_step+6↑j
+                                        ; room_timer_step+C3↑j ...
                 mov     byte ptr ds:6E0h, 0
                 mov     si, ds:5Eh
                 test    byte ptr [si+17h], 2
@@ -4360,7 +4389,7 @@ loc_11FED:                              ; CODE XREF: sub_11EFA+6↑j
                 mov     di, ds:2Ah
                 mov     ds:5BEh, di
 
-loc_12024:                              ; CODE XREF: sub_11EFA+16A↓j
+loc_12024:                              ; CODE XREF: room_timer_step+16A↓j
                 mov     di, ds:5BEh
                 mov     dl, [di]
                 inc     di
@@ -4373,7 +4402,7 @@ loc_12024:                              ; CODE XREF: sub_11EFA+16A↓j
                 test    byte ptr [di+26h], 4
                 jz      short loc_1205B
 
-loc_12042:                              ; CODE XREF: sub_11EFA+140↑j
+loc_12042:                              ; CODE XREF: room_timer_step+140↑j
                 mov     ax, [di+9]
                 mov     ds:5BCh, ax
                 mov     dh, [di]
@@ -4388,15 +4417,15 @@ loc_12042:                              ; CODE XREF: sub_11EFA+140↑j
                 mov     ax, ds:5C6h
                 call    ax
 
-loc_1205B:                              ; CODE XREF: sub_11EFA+133↑j
-                                        ; sub_11EFA+139↑j ...
+loc_1205B:                              ; CODE XREF: room_timer_step+133↑j
+                                        ; room_timer_step+139↑j ...
                 add     word ptr ds:5BEh, 32h ; '2'
                 dec     byte ptr ds:6F5h
                 jnz     short loc_12024
 
-locret_12066:                           ; CODE XREF: sub_11EFA+100↑j
+locret_12066:                           ; CODE XREF: room_timer_step+100↑j
                 retn
-sub_11EFA       endp
+room_timer_step endp
 
 ; ---------------------------------------------------------------------------
                 mov     ax, 4
@@ -4436,7 +4465,7 @@ loc_12098:                              ; CODE XREF: seg000:208F↑j
                 jg      short loc_120A0
 
 loc_1209D:                              ; CODE XREF: seg000:2094↑j
-                call    sub_1214D
+                call    room_zone_events ; Room zone boxes (room record byte 17h bit 1): queues events 15 / 17 (0xC00F / 0xC011) for the things standing in them; called from room_timer_step.
 
 loc_120A0:                              ; CODE XREF: seg000:2074↑j
                                         ; seg000:2079↑j ...
@@ -4477,7 +4506,7 @@ loc_120D1:                              ; CODE XREF: seg000:20C8↑j
                 jg      short loc_120D9
 
 loc_120D6:                              ; CODE XREF: seg000:20CD↑j
-                call    sub_1214D
+                call    room_zone_events ; Room zone boxes (room record byte 17h bit 1): queues events 15 / 17 (0xC00F / 0xC011) for the things standing in them; called from room_timer_step.
 
 loc_120D9:                              ; CODE XREF: seg000:20AD↑j
                                         ; seg000:20B2↑j ...
@@ -4518,7 +4547,7 @@ loc_1210A:                              ; CODE XREF: seg000:2101↑j
                 jg      short loc_12112
 
 loc_1210F:                              ; CODE XREF: seg000:2106↑j
-                call    sub_1214D
+                call    room_zone_events ; Room zone boxes (room record byte 17h bit 1): queues events 15 / 17 (0xC00F / 0xC011) for the things standing in them; called from room_timer_step.
 
 loc_12112:                              ; CODE XREF: seg000:20E6↑j
                                         ; seg000:20EB↑j ...
@@ -4556,19 +4585,20 @@ loc_1213A:                              ; CODE XREF: seg000:212F↑j
                 cmp     bh, [si+5]
                 jge     short loc_12145
                 cmp     bh, [si+4]
-                jge     short sub_1214D
+                jge     short room_zone_events ; Room zone boxes (room record byte 17h bit 1): queues events 15 / 17 (0xC00F / 0xC011) for the things standing in them; called from room_timer_step.
                 retn
 ; ---------------------------------------------------------------------------
 
 loc_12145:                              ; CODE XREF: seg000:213D↑j
                 cmp     ch, [si+5]
-                jle     short sub_1214D
+                jle     short room_zone_events ; Room zone boxes (room record byte 17h bit 1): queues events 15 / 17 (0xC00F / 0xC011) for the things standing in them; called from room_timer_step.
                 jmp     locret_121CC
 
 ; =============== S U B R O U T I N E =======================================
 
+; Room zone boxes (room record byte 17h bit 1): queues events 15 / 17 (0xC00F / 0xC011) for the things standing in them; called from room_timer_step.
 
-sub_1214D       proc near               ; CODE XREF: seg000:loc_1209D↑p
+room_zone_events proc near              ; CODE XREF: seg000:loc_1209D↑p
                                         ; seg000:loc_120D6↑p ...
                 push    bx
                 mov     bx, ds:5BCh
@@ -4605,7 +4635,7 @@ sub_1214D       proc near               ; CODE XREF: seg000:loc_1209D↑p
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_121A7:                              ; CODE XREF: sub_1214D+2F↑j
+loc_121A7:                              ; CODE XREF: room_zone_events+2F↑j
                 push    si
                 mov     si, ds:84h
                 mov     word ptr [si], 0C011h
@@ -4620,20 +4650,20 @@ loc_121A7:                              ; CODE XREF: sub_1214D+2F↑j
                 inc     word ptr ds:226h
                 pop     si
 
-loc_121CB:                              ; CODE XREF: sub_1214D+29↑j
+loc_121CB:                              ; CODE XREF: room_zone_events+29↑j
                 pop     bx
 
 locret_121CC:                           ; CODE XREF: seg000:2124↑j
                                         ; seg000:2137↑j ...
                 retn
-sub_1214D       endp
+room_zone_events endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_121CD       proc near               ; CODE XREF: sub_14759+1A4↓p
-                                        ; sub_14759+232↓p ...
+sub_121CD       proc near               ; CODE XREF: room_setup_walls+1A4↓p
+                                        ; room_setup_walls+232↓p ...
                 push    ax
                 push    dx
                 push    di
@@ -4641,7 +4671,7 @@ sub_121CD       proc near               ; CODE XREF: sub_14759+1A4↓p
                 mov     ds:216h, ax
                 mov     dx, ax
                 mov     ax, 2
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     word ptr ds:26h, es
                 mov     ds:28h, di
                 mov     al, [di+0Ch]
@@ -4657,7 +4687,7 @@ sub_121CD       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_121EF       proc near               ; CODE XREF: sub_10247+17E↑p
+sub_121EF       proc near               ; CODE XREF: game_step+17E↑p
                 mov     bx, 0FFFFh
                 or      bx, bx
                 retn
@@ -4667,11 +4697,11 @@ sub_121EF       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_121F5       proc near               ; CODE XREF: sub_10247+883↑p
+sub_121F5       proc near               ; CODE XREF: game_step+883↑p
                 mov     al, ds:6E2h
                 or      al, al
                 jz      short loc_12204
-                call    sub_11658
+                call    sound_stop      ; Stop sound AL: clears sound_flags[AL+1], writes AL+1 into the driver's stop byte [0Ch], then (Beeper/Tandy) calls sound_restart_looping. [ported from cadaver1/cad 0x11613 by sig16 match]
                 mov     byte ptr ds:6E2h, 0
 
 loc_12204:                              ; CODE XREF: sub_121F5+5↑j
@@ -4684,7 +4714,7 @@ loc_12210:                              ; CODE XREF: sub_121F5+111↓j
                 mov     al, ds:6E6h
                 or      al, al
                 jz      short loc_1221F
-                call    sub_11658
+                call    sound_stop      ; Stop sound AL: clears sound_flags[AL+1], writes AL+1 into the driver's stop byte [0Ch], then (Beeper/Tandy) calls sound_restart_looping. [ported from cadaver1/cad 0x11613 by sig16 match]
                 mov     byte ptr ds:6E6h, 0
 
 loc_1221F:                              ; CODE XREF: sub_121F5+20↑j
@@ -4693,7 +4723,7 @@ loc_1221F:                              ; CODE XREF: sub_121F5+20↑j
                 mov     bx, [si+2]
                 test    byte ptr [bx+3], 40h
                 jnz     short loc_12235
-                jmp     sub_12309
+                jmp     object_touch    ; The player pressed against objects (si = list: count byte + thing record pointers): finds the first non-ignored object, shows its name (sprite header word 5, 12 chars) at (229,172), builds the verb list (ds:626), and queues events 9 and 7 (or opens the verb menu when End is held). [ported from cadaver1/cad 0x122c4 by sig16 match]
 ; ---------------------------------------------------------------------------
 
 loc_12235:                              ; CODE XREF: sub_121F5+3B↑j
@@ -4701,7 +4731,7 @@ loc_12235:                              ; CODE XREF: sub_121F5+3B↑j
                 push    dx
                 mov     ax, [bx+4]
                 mov     dx, 0
-                call    sub_1648D
+                call    event_pair_once ; ax, dx = two ids: returns NZ the first time this ordered pair is seen in the current step (set of up to 64 pairs at ds:F6, count ds:59E), so contact events fire once per step. [ported from cadaver1/cad 0x16441 by sig16 match]
                 pop     dx
                 pop     ax
                 jz      short loc_12262
@@ -4718,7 +4748,7 @@ loc_12235:                              ; CODE XREF: sub_121F5+3B↑j
                 pop     di
 
 loc_12262:                              ; CODE XREF: sub_121F5+4D↑j
-                jmp     sub_12309
+                jmp     object_touch    ; The player pressed against objects (si = list: count byte + thing record pointers): finds the first non-ignored object, shows its name (sprite header word 5, 12 chars) at (229,172), builds the verb list (ds:626), and queues events 9 and 7 (or opens the verb menu when End is held). [ported from cadaver1/cad 0x122c4 by sig16 match]
 ; ---------------------------------------------------------------------------
 
 loc_12265:                              ; CODE XREF: sub_121F5+19↑j
@@ -4739,7 +4769,7 @@ loc_12265:                              ; CODE XREF: sub_121F5+19↑j
                 mov     ds:598h, ax
                 pop     ax
                 xor     ch, ch
-                call    sub_165ED
+                call    push_group_by_delta ; Pushes the group of things in the way of a flying thing by its horizontal step (same push rules as the player).
                 pop     si
                 jnz     short loc_122F5
                 or      byte ptr ds:6E7h, 1
@@ -4761,14 +4791,14 @@ loc_12265:                              ; CODE XREF: sub_121F5+19↑j
                 mov     al, ds:6E6h
                 or      al, al
                 jz      short loc_122D2
-                call    sub_11658
+                call    sound_stop      ; Stop sound AL: clears sound_flags[AL+1], writes AL+1 into the driver's stop byte [0Ch], then (Beeper/Tandy) calls sound_restart_looping. [ported from cadaver1/cad 0x11613 by sig16 match]
 
 loc_122D2:                              ; CODE XREF: sub_121F5+D8↑j
                 pop     ax
 
 loc_122D3:                              ; CODE XREF: sub_121F5+CA↑j
                 mov     ds:6E6h, al
-                call    sub_11693
+                call    sound_play_saveregs ; sound_play with every register saved (the form used by the animation scripts' FC command, the TAD service 24h and the object-sound code). [ported from cadaver1/cad 0x1164e by sig16-near match]
 
 loc_122D9:                              ; CODE XREF: sub_121F5+D0↑j
                 mov     bx, ds:82h
@@ -4777,9 +4807,9 @@ loc_122D9:                              ; CODE XREF: sub_121F5+D0↑j
                 add     word ptr ds:82h, 2
                 mov     word ptr ds:5ACh, 0
                 push    si
-                call    sub_1682B
+                call    move_object_group ; Moves the player and everything attached to it (list at ds:80h, count ds:602) by (dl, dh, ch) = (dx, dy, dz) in 1/8 cells: adds the deltas to each entry's box (+0..+5) and position record, then re-projects (sub_1530E). [ported from cadaver1/cad 0x167df by sig16 match]
                 pop     si
-                jmp     short sub_12309
+                jmp     short object_touch ; The player pressed against objects (si = list: count byte + thing record pointers): finds the first non-ignored object, shows its name (sprite header word 5, 12 chars) at (229,172), builds the verb list (ds:626), and queues events 9 and 7 (or opens the verb menu when End is held). [ported from cadaver1/cad 0x122c4 by sig16 match]
 ; ---------------------------------------------------------------------------
 
 loc_122F5:                              ; CODE XREF: sub_121F5+A0↑j
@@ -4796,15 +4826,16 @@ sub_121F5       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; The player pressed against objects (si = list: count byte + thing record pointers): finds the first non-ignored object, shows its name (sprite header word 5, 12 chars) at (229,172), builds the verb list (ds:626), and queues events 9 and 7 (or opens the verb menu when End is held). [ported from cadaver1/cad 0x122c4 by sig16 match]
 
-sub_12309       proc near               ; CODE XREF: sub_10247+8F6↑p
+object_touch    proc near               ; CODE XREF: game_step+8F6↑p
                                         ; sub_121F5+3D↑j ...
                 mov     ds:1Eh, sp
                 mov     al, [si]
                 add     si, 2
                 mov     ds:6F5h, al
 
-loc_12315:                              ; CODE XREF: sub_12309+26↓j
+loc_12315:                              ; CODE XREF: object_touch+26↓j
                 mov     bp, [si]
                 add     si, 2
                 mov     bx, ds:[bp+8]
@@ -4817,7 +4848,7 @@ loc_12315:                              ; CODE XREF: sub_12309+26↓j
                 jmp     loc_12442
 ; ---------------------------------------------------------------------------
 
-loc_12334:                              ; CODE XREF: sub_12309+20↑j
+loc_12334:                              ; CODE XREF: object_touch+20↑j
                 mov     ax, 0FDC2h
                 mov     ds:0D6h, ax
                 call    sub_12A49
@@ -4832,7 +4863,7 @@ loc_12334:                              ; CODE XREF: sub_12309+20↑j
                 call    sub_124DA
                 pop     dx
                 push    bp
-                call    sub_175FB
+                call    text_get_string ; dx = string index. bp = text_strings_ptr + table[text_offsets_ptr + 2*dx] (both ss-relative), stores dx in ds:023C, then text6_decode. The table is the .LNG offset table converted to little endian; the string area is the .LNG string area minus its first two bytes. [ported from cadaver1/cad 0x175af by sig16 match]
                 pop     bp
                 mov     byte ptr [di+0Ch], 0
                 push    ax
@@ -4841,7 +4872,7 @@ loc_12334:                              ; CODE XREF: sub_12309+20↑j
                 mov     ax, 0E5h
                 mov     dh, 0ACh
                 mov     ch, 54h ; 'T'
-                call    sub_1878D
+                call    text_draw_centred ; dh = y, ax = box x, ch = box width, di = string: x = box x + (width - 7*strlen)/2, then falls into text_draw. [ported from cadaver1/cad 0x18738 by sig48 match]
                 pop     dx
                 pop     cx
                 pop     ax
@@ -4849,13 +4880,13 @@ loc_12334:                              ; CODE XREF: sub_12309+20↑j
                 jmp     short loc_1237F
 ; ---------------------------------------------------------------------------
 
-loc_12371:                              ; CODE XREF: sub_12309+40↑j
+loc_12371:                              ; CODE XREF: object_touch+40↑j
                 call    sub_124DA
                 mov     word ptr ds:252h, 0
                 or      byte ptr ds:5D0h, 80h
 
-loc_1237F:                              ; CODE XREF: sub_12309+3C↑j
-                                        ; sub_12309+66↑j
+loc_1237F:                              ; CODE XREF: object_touch+3C↑j
+                                        ; object_touch+66↑j
                 xor     ah, ah
                 test    byte ptr es:[bx+0Ch], 2
                 jz      short loc_12395
@@ -4865,8 +4896,8 @@ loc_1237F:                              ; CODE XREF: sub_12309+3C↑j
                 inc     di
                 inc     ah
 
-loc_12395:                              ; CODE XREF: sub_12309+7D↑j
-                                        ; sub_12309+84↑j
+loc_12395:                              ; CODE XREF: object_touch+7D↑j
+                                        ; object_touch+84↑j
                 xor     dh, dh
                 mov     dl, es:[bx+17h]
                 or      dl, dl
@@ -4884,15 +4915,15 @@ loc_12395:                              ; CODE XREF: sub_12309+7D↑j
                 inc     di
                 inc     ah
 
-loc_123B8:                              ; CODE XREF: sub_12309+94↑j
-                                        ; sub_12309+9B↑j ...
+loc_123B8:                              ; CODE XREF: object_touch+94↑j
+                                        ; object_touch+9B↑j ...
                 cmp     byte ptr es:[bx+1Dh], 12h
                 jnz     short loc_123C5
                 mov     byte ptr [di], 0Eh
                 inc     di
                 inc     ah
 
-loc_123C5:                              ; CODE XREF: sub_12309+B4↑j
+loc_123C5:                              ; CODE XREF: object_touch+B4↑j
                 test    byte ptr es:[bx+0Ch], 1
                 jz      short loc_123E0
                 test    byte ptr ds:[bp+0Fh], 4
@@ -4903,8 +4934,8 @@ loc_123C5:                              ; CODE XREF: sub_12309+B4↑j
                 inc     di
                 inc     ah
 
-loc_123E0:                              ; CODE XREF: sub_12309+C1↑j
-                                        ; sub_12309+C8↑j ...
+loc_123E0:                              ; CODE XREF: object_touch+C1↑j
+                                        ; object_touch+C8↑j ...
                 cmp     byte ptr es:[bx+17h], 6
                 jz      short loc_123F4
                 test    byte ptr es:[bx+16h], 80h
@@ -4913,8 +4944,8 @@ loc_123E0:                              ; CODE XREF: sub_12309+C1↑j
                 inc     di
                 inc     ah
 
-loc_123F4:                              ; CODE XREF: sub_12309+DC↑j
-                                        ; sub_12309+E3↑j
+loc_123F4:                              ; CODE XREF: object_touch+DC↑j
+                                        ; object_touch+E3↑j
                 mov     byte ptr [di], 6
                 inc     ah
                 mov     ds:626h, ah
@@ -4925,11 +4956,11 @@ loc_123F4:                              ; CODE XREF: sub_12309+DC↑j
                 jmp     loc_12491
 ; ---------------------------------------------------------------------------
 
-loc_1240E:                              ; CODE XREF: sub_12309+100↑j
+loc_1240E:                              ; CODE XREF: object_touch+100↑j
                 jmp     short loc_12438
 ; ---------------------------------------------------------------------------
 
-loc_12410:                              ; CODE XREF: sub_12309+F9↑j
+loc_12410:                              ; CODE XREF: object_touch+F9↑j
                 push    ax
                 push    bx
                 push    cx
@@ -4944,7 +4975,7 @@ loc_12410:                              ; CODE XREF: sub_12309+F9↑j
                 call    sub_1CCD2
                 mov     ds:716h, al
 
-loc_12424:                              ; CODE XREF: sub_12309+113↑j
+loc_12424:                              ; CODE XREF: object_touch+113↑j
                 pop     ds
                 pop     es
                 pop     di
@@ -4959,18 +4990,18 @@ loc_12424:                              ; CODE XREF: sub_12309+113↑j
                 cmp     dl, 43h ; 'C'
                 jz      short loc_12491
 
-loc_12438:                              ; CODE XREF: sub_12309:loc_1240E↑j
+loc_12438:                              ; CODE XREF: object_touch:loc_1240E↑j
                 test    byte ptr ds:6EAh, 2
                 jnz     short loc_12442
-                call    sub_189F3
+                call    panel_slots_update ; Redraws the six panel slots from the verb list (ds:626 entries at ds:D6, verbs at ds:FDCC): verb icon n at slot i, the rest the empty icon 0. [ported from cadaver1/cad 0x1899e by sig16 match]
 
-loc_12442:                              ; CODE XREF: sub_12309+28↑j
-                                        ; sub_12309+134↑j
+loc_12442:                              ; CODE XREF: object_touch+28↑j
+                                        ; object_touch+134↑j
                 push    ax
                 push    dx
                 mov     ax, ds:[bp+4]
                 mov     dx, 0
-                call    sub_1648D
+                call    event_pair_once ; ax, dx = two ids: returns NZ the first time this ordered pair is seen in the current step (set of up to 64 pairs at ds:F6, count ds:59E), so contact events fire once per step. [ported from cadaver1/cad 0x16441 by sig16 match]
                 pop     dx
                 pop     ax
                 jz      short loc_12470
@@ -4986,7 +5017,7 @@ loc_12442:                              ; CODE XREF: sub_12309+28↑j
                 pop     ax
                 pop     di
 
-loc_12470:                              ; CODE XREF: sub_12309+147↑j
+loc_12470:                              ; CODE XREF: object_touch+147↑j
                 push    si
                 mov     si, ds:84h
                 mov     word ptr [si], 7
@@ -5001,14 +5032,14 @@ loc_12470:                              ; CODE XREF: sub_12309+147↑j
                 jmp     short locret_124D9
 ; ---------------------------------------------------------------------------
 
-loc_12491:                              ; CODE XREF: sub_12309+102↑j
-                                        ; sub_12309+12D↑j
+loc_12491:                              ; CODE XREF: object_touch+102↑j
+                                        ; object_touch+12D↑j
                 call    sub_1D483
-                call    sub_189F3
+                call    panel_slots_update ; Redraws the six panel slots from the verb list (ds:626 entries at ds:D6, verbs at ds:FDCC): verb icon n at slot i, the rest the empty icon 0. [ported from cadaver1/cad 0x1899e by sig16 match]
                 call    sub_1D483
                 or      ah, ah
                 jz      short locret_124D9
-                call    sub_11630
+                call    sound_reset_wait ; Silence request: driver [8] = FFh, [9] = 0, then spins until the driver has acknowledged by changing [8]. Called when a level is (re)started. [ported from cadaver1/cad 0x115eb by sig16 match]
                 call    sub_1D483
                 mov     byte ptr ds:625h, 0
                 test    byte ptr ds:703h, 2
@@ -5017,29 +5048,29 @@ loc_12491:                              ; CODE XREF: sub_12309+102↑j
                 popf
                 push    bx
                 push    bp
-                call    sub_12A78
+                call    rucksack_small_view ; The small rucksack view loop (one thing and its verb icons, Left / Right cycle, Return opens rucksack_grid). [ported from cadaver1/cad 0x12a33 by sig24 match]
                 pop     si
                 pop     di
-                call    sub_12E72
+                call    verb_menu       ; Opens the verb icon menu for the touched object (handler table 1000:2E0B, 17 entries) and runs the chosen verb. [ported from cadaver1/cad 0x12e2d by sig16 match]
                 mov     byte ptr ds:5FEh, 2
                 mov     byte ptr ds:5FBh, 0FFh
-                call    sub_116CA
+                call    sound_restart_looping ; Re-issues sound_play for each non-zero entry of sound_flags (ds:40F0..40FF+7F). [ported from cadaver1/cad 0x11685 by sig16 match]
                 call    sub_1D483
                 xor     al, al
-                call    sub_1DF19
+                call    kbd_flush       ; Drains the BIOS keyboard buffer (INT 16h peek + read until empty). [ported from cadaver1/cad 0x1dec8 by sig16 match]
                 mov     byte ptr ds:716h, 0
 
-locret_124D9:                           ; CODE XREF: sub_12309+186↑j
-                                        ; sub_12309+193↑j
+locret_124D9:                           ; CODE XREF: object_touch+186↑j
+                                        ; object_touch+193↑j
                 retn
-sub_12309       endp
+object_touch    endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_124DA       proc near               ; CODE XREF: sub_12309+48↑p
-                                        ; sub_12309:loc_12371↑p ...
+sub_124DA       proc near               ; CODE XREF: object_touch+48↑p
+                                        ; object_touch:loc_12371↑p ...
                 or      byte ptr ds:5D0h, 80h
                 mov     ax, 0E5h
                 mov     dl, 0ACh
@@ -5055,27 +5086,28 @@ sub_124DA       endp
 
 
 sub_124EF       proc near               ; CODE XREF: sub_12A14+27↓p
-                                        ; sub_1DAB1+2AE↓p
+                                        ; room_enter+2AE↓p
                 call    sub_1DA41
                 mov     dx, ds:27Ah
                 mov     ax, 6
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     si, di
                 mov     dx, [si+6]
                 mov     ax, 2
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     bx, 0FE3Eh
                 call    sub_12DC6
 
-locret_1250D:                           ; CODE XREF: sub_1250E+5↓j
+locret_1250D:                           ; CODE XREF: rucksack_open+5↓j
                 retn
 sub_124EF       endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Space / Return with a non-zero carried count (ds:6AD): opens the rucksack view (its loop is rucksack_small_view / rucksack_grid).
 
-sub_1250E       proc near               ; CODE XREF: sub_10247+213↑p
+rucksack_open   proc near               ; CODE XREF: game_step+213↑p
                 cmp     byte ptr ds:6ADh, 0
                 jz      short locret_1250D
                 mov     word ptr ds:58Ch, 0
@@ -5095,7 +5127,7 @@ sub_1250E       proc near               ; CODE XREF: sub_10247+213↑p
                 mov     ah, [bx+1]
                 add     dl, al
                 add     dh, ah
-                call    sub_11725
+                call    collision_test  ; Collision test for a box. In: dl,dh = x1,y1, ch = z of the mover (z-bottom), es:di = the mover's sprite block header (box sizes at +10h,+12h,+14h), si = its position record. Out: list of overlapped objects (position record pointers) at ds:[3Ch] (count in its first byte; first+1 = FDh when a solid object or the room boundary is hit; FFh = blocked by a door rectangle), ZF = no overlap. Checks z<0, z+h>=F0, x1>=ds:5F4, y1>=ds:5F5, the wall corner (x0<=ds:5DF and y0<=ds:5E0), x0<ds:5D2, y0<ds:5D1, the door rectangles ds:5E4.., then every object entry (x/y/z interval overlap, all inclusive). An entry is solid when entry[14h] is negative (FFh by default, set to the entry number for objects whose sprite header flag (byte 0Ch) bit 0 is set, i.e. flat floor things). [ported from cadaver1/cad 0x116e0 by sig16 match]
                 js      short loc_12574
                 jz      short loc_12574
                 mov     di, ds:3Ch
@@ -5110,8 +5142,8 @@ sub_1250E       proc near               ; CODE XREF: sub_10247+213↑p
                 mov     word ptr ds:0F2h, es
                 mov     ds:0F4h, bp
 
-loc_12574:                              ; CODE XREF: sub_1250E+3B↑j
-                                        ; sub_1250E+3D↑j
+loc_12574:                              ; CODE XREF: rucksack_open+3B↑j
+                                        ; rucksack_open+3D↑j
                 call    sub_1D486
                 mov     ds:1Eh, sp
                 call    sub_1D483
@@ -5120,24 +5152,24 @@ loc_12574:                              ; CODE XREF: sub_1250E+3B↑j
                 mov     byte ptr ds:600h, 0
                 call    sub_1D483
 
-loc_1258E:                              ; CODE XREF: sub_1250E+B1↓j
+loc_1258E:                              ; CODE XREF: rucksack_open+B1↓j
                 mov     byte ptr ds:625h, 1
                 mov     dx, ds:586h
                 mov     al, 8
 
-loc_12599:                              ; CODE XREF: sub_1250E+92↓j
-                call    sub_141A1
+loc_12599:                              ; CODE XREF: rucksack_open+92↓j
+                call    list_next       ; Iterates a list section: al = section (3 doors/zones, 8 carried things ...), dx = index (-1 start); returns the next non-empty entry in di (dx = its index, SF set at the end). [ported from cadaver1/cad 0x1415c by sig16 match]
                 jns     short loc_125A2
                 xor     dx, dx
                 jmp     short loc_12599
 ; ---------------------------------------------------------------------------
 
-loc_125A2:                              ; CODE XREF: sub_1250E+8E↑j
+loc_125A2:                              ; CODE XREF: rucksack_open+8E↑j
                 mov     ds:262h, dx
                 mov     ax, [di]
                 mov     ds:260h, ax
                 call    sub_12CAC
-                call    sub_12A78
+                call    rucksack_small_view ; The small rucksack view loop (one thing and its verb icons, Left / Right cycle, Return opens rucksack_grid). [ported from cadaver1/cad 0x12a33 by sig24 match]
                 jz      short loc_125C1
                 test    byte ptr ds:703h, 2
                 pushf
@@ -5146,7 +5178,7 @@ loc_125A2:                              ; CODE XREF: sub_1250E+8E↑j
                 jmp     short loc_1258E
 ; ---------------------------------------------------------------------------
 
-loc_125C1:                              ; CODE XREF: sub_1250E+A3↑j
+loc_125C1:                              ; CODE XREF: rucksack_open+A3↑j
                 test    byte ptr ds:703h, 2
                 pushf
                 and     byte ptr ds:703h, 0FDh
@@ -5158,7 +5190,7 @@ loc_125C1:                              ; CODE XREF: sub_1250E+A3↑j
                 mov     si, ds:8Ch
                 mov     es, word ptr ds:8Eh
                 mov     di, ds:90h
-                call    sub_12E72
+                call    verb_menu       ; Opens the verb icon menu for the touched object (handler table 1000:2E0B, 17 entries) and runs the chosen verb. [ported from cadaver1/cad 0x12e2d by sig16 match]
                 mov     byte ptr ds:5FEh, 2
                 test    byte ptr ds:6EAh, 2
                 jz      short loc_12601
@@ -5167,23 +5199,24 @@ loc_125C1:                              ; CODE XREF: sub_1250E+A3↑j
                 call    sub_12A14
                 call    sub_1D483
 
-loc_12601:                              ; CODE XREF: sub_1250E+C8↑j
-                                        ; sub_1250E+E3↑j
+loc_12601:                              ; CODE XREF: rucksack_open+C8↑j
+                                        ; rucksack_open+E3↑j
                 mov     byte ptr ds:5FBh, 1
                 call    sub_1D483
                 mov     sp, ds:1Eh
                 call    sub_19D88
-                call    sub_19DE3
+                call    kbd_wait_release ; TAD service 2Eh: waits for the key release (flushes the keyboard).
                 retn
-sub_1250E       endp
+rucksack_open   endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; The whole-rucksack grid (4 things per row, 4 rows visible, cursor ds:6AF / 6B0 / 6B1, scroll ds:6B6): Left / Right / Up / Down navigation with the scrolling wrap-around, fire selects (returns 0FFh), Space leaves (6). [ported from cadaver1/cad 0x125cf by sig24 match]
 
-sub_12614       proc near               ; CODE XREF: sub_12A78+9C↓p
+rucksack_grid   proc near               ; CODE XREF: rucksack_small_view+9C↓p
                 call    sub_19D88
-                call    sub_19DE3
+                call    kbd_wait_release ; TAD service 2Eh: waits for the key release (flushes the keyboard).
                 mov     byte ptr ds:6AFh, 0
                 mov     byte ptr ds:6B0h, 0
                 mov     byte ptr ds:6B1h, 0
@@ -5191,7 +5224,7 @@ sub_12614       proc near               ; CODE XREF: sub_12A78+9C↓p
                 mov     byte ptr ds:6B6h, 0
                 mov     al, ds:6ADh
 
-loc_12636:                              ; CODE XREF: sub_12614+24↓j
+loc_12636:                              ; CODE XREF: rucksack_grid+24↓j
                 sub     al, 4
                 jg      short loc_12636
                 add     al, 4
@@ -5202,7 +5235,7 @@ loc_12636:                              ; CODE XREF: sub_12614+24↓j
                 jnz     short loc_1264A
                 mov     al, 1
 
-loc_1264A:                              ; CODE XREF: sub_12614+32↑j
+loc_1264A:                              ; CODE XREF: rucksack_grid+32↑j
                 push    dx
                 xor     ah, ah
                 mov     dl, 4
@@ -5210,7 +5243,7 @@ loc_1264A:                              ; CODE XREF: sub_12614+32↑j
                 mov     ds:6B4h, al
                 pop     dx
 
-loc_12655:                              ; CODE XREF: sub_12614+26A↓j
+loc_12655:                              ; CODE XREF: rucksack_grid+26A↓j
                 call    sub_136B0
                 mov     cx, 14h
                 mov     al, ds:6ADh
@@ -5222,7 +5255,7 @@ loc_12655:                              ; CODE XREF: sub_12614+26A↓j
                 add     cl, al
                 xor     ch, ch
 
-loc_1266C:                              ; CODE XREF: sub_12614+4C↑j
+loc_1266C:                              ; CODE XREF: rucksack_grid+4C↑j
                 mov     dh, 13h
                 mov     al, ds:6B4h
                 cmp     al, 4
@@ -5234,33 +5267,33 @@ loc_1266C:                              ; CODE XREF: sub_12614+4C↑j
                 add     dh, al
                 dec     dh
 
-loc_12681:                              ; CODE XREF: sub_12614+5F↑j
+loc_12681:                              ; CODE XREF: rucksack_grid+5F↑j
                 mov     ax, 10h
                 mov     dl, 0Ah
                 mov     ds:5C6h, ax
                 mov     ds:6F5h, dl
                 add     word ptr ds:5C6h, 8
                 add     byte ptr ds:6F5h, 10h
-                call    sub_18ADC
+                call    box_draw_tiles  ; Draws the parchment box at (ax, dl): fill columns cl, middle rows dh, from the 8x8 tile numbers at ds:FA1A (ANDATA block 2 at ds:A4). [ported from cadaver1/cad 0x18a87 by sig16 match]
                 mov     cl, ds:6B4h
                 cmp     cl, 3
                 jle     short loc_126A5
                 mov     cl, 3
 
-loc_126A5:                              ; CODE XREF: sub_12614+8D↑j
+loc_126A5:                              ; CODE XREF: rucksack_grid+8D↑j
                 mov     al, ds:6B6h
                 mov     ah, 4
                 mul     ah
                 mov     bl, al
                 call    sub_129FD
 
-loc_126B1:                              ; CODE XREF: sub_12614+111↓j
+loc_126B1:                              ; CODE XREF: rucksack_grid+111↓j
                 xor     bl, bl
 
-loc_126B3:                              ; CODE XREF: sub_12614+AC↓j
-                                        ; sub_12614+102↓j
+loc_126B3:                              ; CODE XREF: rucksack_grid+AC↓j
+                                        ; rucksack_grid+102↓j
                 mov     al, 8
-                call    sub_141A1
+                call    list_next       ; Iterates a list section: al = section (3 doors/zones, 8 carried things ...), dx = index (-1 start); returns the next non-empty entry in di (dx = its index, SF set at the end). [ported from cadaver1/cad 0x1415c by sig16 match]
                 or      dx, dx
                 jns     short loc_126C4
                 xor     dx, dx
@@ -5269,7 +5302,7 @@ loc_126B3:                              ; CODE XREF: sub_12614+AC↓j
                 jmp     short loc_12718
 ; ---------------------------------------------------------------------------
 
-loc_126C4:                              ; CODE XREF: sub_12614+A6↑j
+loc_126C4:                              ; CODE XREF: rucksack_grid+A6↑j
                 push    ax
                 push    bx
                 push    cx
@@ -5281,11 +5314,11 @@ loc_126C4:                              ; CODE XREF: sub_12614+A6↑j
                 push    ds
                 mov     dx, [di]
                 mov     ax, 6
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     si, di
                 mov     dx, [si+6]
                 mov     ax, 2
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     ax, ds:5C6h
                 mov     dl, ds:6F5h
                 mov     bh, 0Eh
@@ -5313,7 +5346,7 @@ loc_126C4:                              ; CODE XREF: sub_12614+A6↑j
                 cmp     bl, 4
                 jnz     short loc_126B3
 
-loc_12718:                              ; CODE XREF: sub_12614+AE↑j
+loc_12718:                              ; CODE XREF: rucksack_grid+AE↑j
                 mov     word ptr ds:5C6h, 18h
                 add     byte ptr ds:6F5h, 28h ; '('
                 dec     cl
@@ -5326,8 +5359,8 @@ loc_12718:                              ; CODE XREF: sub_12614+AE↑j
                 call    sub_128FE
                 call    sub_1D486
 
-loc_1273C:                              ; CODE XREF: sub_12614+162↓j
-                                        ; sub_12614+194↓j ...
+loc_1273C:                              ; CODE XREF: rucksack_grid+162↓j
+                                        ; rucksack_grid+194↓j ...
                 push    ax
                 push    bx
                 push    cx
@@ -5342,7 +5375,7 @@ loc_1273C:                              ; CODE XREF: sub_12614+162↓j
                 call    sub_1CCD2
                 mov     ds:716h, al
 
-loc_12750:                              ; CODE XREF: sub_12614+134↑j
+loc_12750:                              ; CODE XREF: rucksack_grid+134↑j
                 pop     ds
                 pop     es
                 pop     di
@@ -5362,12 +5395,12 @@ loc_12750:                              ; CODE XREF: sub_12614+134↑j
                 cmp     bl, 39h ; '9'
                 jz      short loc_127AE
 
-loc_1276D:                              ; CODE XREF: sub_12614+14A↑j
-                call    sub_11052
+loc_1276D:                              ; CODE XREF: rucksack_grid+14A↑j
+                call    joystick_poll   ; Joystick poll (TAD service 30h; the level-5 ending loop calls it while waiting for a key): reads the game port 201h and decodes the axes / buttons. (Cadaver 2: shorter variant that calls a helper for the port reads)
                 mov     bl, ds:715h
                 or      bl, bl
                 jz      short loc_1273C
-                call    sub_19DE3
+                call    kbd_wait_release ; TAD service 2Eh: waits for the key release (flushes the keyboard).
                 mov     dl, ds:6AFh
                 mov     dh, ds:6B0h
                 mov     cl, ds:6B1h
@@ -5381,21 +5414,21 @@ loc_1276D:                              ; CODE XREF: sub_12614+14A↑j
                 jmp     loc_1283D
 ; ---------------------------------------------------------------------------
 
-loc_1279D:                              ; CODE XREF: sub_12614+184↑j
+loc_1279D:                              ; CODE XREF: rucksack_grid+184↑j
                 test    bl, 8
                 jz      short loc_127A5
                 jmp     loc_12851
 ; ---------------------------------------------------------------------------
 
-loc_127A5:                              ; CODE XREF: sub_12614+18C↑j
+loc_127A5:                              ; CODE XREF: rucksack_grid+18C↑j
                 test    bl, 80h
                 jz      short loc_1273C
 
-loc_127AA:                              ; CODE XREF: sub_12614+14E↑j
+loc_127AA:                              ; CODE XREF: rucksack_grid+14E↑j
                 mov     al, 0FFh
                 or      al, al
 
-loc_127AE:                              ; CODE XREF: sub_12614+157↑j
+loc_127AE:                              ; CODE XREF: rucksack_grid+157↑j
                 pushf
                 push    ax
                 call    sub_19D88
@@ -5407,13 +5440,13 @@ loc_127AE:                              ; CODE XREF: sub_12614+157↑j
                 mov     byte ptr ds:600h, 0
                 call    sub_1D483
                 call    sub_12CAC
-                call    sub_13559
+                call    messages_clear  ; F8: clears the message scrolls.
                 pop     ax
                 popf
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_127D5:                              ; CODE XREF: sub_12614+17A↑j
+loc_127D5:                              ; CODE XREF: rucksack_grid+17A↑j
                 dec     cl
                 jns     short loc_127F2
                 mov     al, ds:6B4h
@@ -5424,22 +5457,22 @@ loc_127D5:                              ; CODE XREF: sub_12614+17A↑j
                 jmp     short loc_12823
 ; ---------------------------------------------------------------------------
 
-loc_127E6:                              ; CODE XREF: sub_12614+1CA↑j
+loc_127E6:                              ; CODE XREF: rucksack_grid+1CA↑j
                 xor     cl, cl
                 mov     ch, 1
                 dec     bh
                 jns     short loc_127F2
                 mov     bh, ds:6B4h
 
-loc_127F2:                              ; CODE XREF: sub_12614+1C3↑j
-                                        ; sub_12614+1D8↑j
+loc_127F2:                              ; CODE XREF: rucksack_grid+1C3↑j
+                                        ; rucksack_grid+1D8↑j
                 dec     dh
                 jns     short loc_1286A
                 mov     dh, ds:6B4h
                 jmp     short loc_12823
 ; ---------------------------------------------------------------------------
 
-loc_127FC:                              ; CODE XREF: sub_12614+17F↑j
+loc_127FC:                              ; CODE XREF: rucksack_grid+17F↑j
                 inc     cl
                 cmp     cl, 4
                 jnz     short loc_12818
@@ -5452,25 +5485,25 @@ loc_127FC:                              ; CODE XREF: sub_12614+17F↑j
                 jle     short loc_12818
                 xor     bh, bh
 
-loc_12818:                              ; CODE XREF: sub_12614+1ED↑j
-                                        ; sub_12614+200↑j
+loc_12818:                              ; CODE XREF: rucksack_grid+1ED↑j
+                                        ; rucksack_grid+200↑j
                 mov     al, ds:6B4h
                 cmp     al, cl
                 jge     short loc_1282F
 
-loc_1281F:                              ; CODE XREF: sub_12614+1F4↑j
+loc_1281F:                              ; CODE XREF: rucksack_grid+1F4↑j
                 xor     dh, dh
                 xor     cl, cl
 
-loc_12823:                              ; CODE XREF: sub_12614+1D0↑j
-                                        ; sub_12614+1E6↑j ...
+loc_12823:                              ; CODE XREF: rucksack_grid+1D0↑j
+                                        ; rucksack_grid+1E6↑j ...
                 cmp     dl, ds:6B5h
                 jl      short loc_1286A
                 mov     dl, ds:6B5h
                 jmp     short loc_1286A
 ; ---------------------------------------------------------------------------
 
-loc_1282F:                              ; CODE XREF: sub_12614+209↑j
+loc_1282F:                              ; CODE XREF: rucksack_grid+209↑j
                 inc     dh
                 cmp     dh, ds:6B4h
                 jz      short loc_12823
@@ -5479,7 +5512,7 @@ loc_1282F:                              ; CODE XREF: sub_12614+209↑j
                 jmp     short loc_1286A
 ; ---------------------------------------------------------------------------
 
-loc_1283D:                              ; CODE XREF: sub_12614+186↑j
+loc_1283D:                              ; CODE XREF: rucksack_grid+186↑j
                 dec     dl
                 jns     short loc_1286A
                 cmp     dh, ds:6B4h
@@ -5488,12 +5521,12 @@ loc_1283D:                              ; CODE XREF: sub_12614+186↑j
                 jmp     short loc_1286A
 ; ---------------------------------------------------------------------------
 
-loc_1284D:                              ; CODE XREF: sub_12614+231↑j
+loc_1284D:                              ; CODE XREF: rucksack_grid+231↑j
                 mov     dl, 3
                 jmp     short loc_1286A
 ; ---------------------------------------------------------------------------
 
-loc_12851:                              ; CODE XREF: sub_12614+18E↑j
+loc_12851:                              ; CODE XREF: rucksack_grid+18E↑j
                 inc     dl
                 cmp     dh, ds:6B4h
                 jz      short loc_12862
@@ -5503,13 +5536,13 @@ loc_12851:                              ; CODE XREF: sub_12614+18E↑j
                 jmp     short loc_1286A
 ; ---------------------------------------------------------------------------
 
-loc_12862:                              ; CODE XREF: sub_12614+243↑j
+loc_12862:                              ; CODE XREF: rucksack_grid+243↑j
                 cmp     dl, ds:6B5h
                 jle     short loc_1286A
                 xor     dl, dl
 
-loc_1286A:                              ; CODE XREF: sub_12614+1E0↑j
-                                        ; sub_12614+213↑j ...
+loc_1286A:                              ; CODE XREF: rucksack_grid+1E0↑j
+                                        ; rucksack_grid+213↑j ...
                 or      ch, ch
                 jz      short loc_12881
                 mov     ds:6AFh, dl
@@ -5519,7 +5552,7 @@ loc_1286A:                              ; CODE XREF: sub_12614+1E0↑j
                 jmp     loc_12655
 ; ---------------------------------------------------------------------------
 
-loc_12881:                              ; CODE XREF: sub_12614+258↑j
+loc_12881:                              ; CODE XREF: rucksack_grid+258↑j
                 mov     ds:6B0h, dh
                 mov     al, dl
                 mov     ah, cl
@@ -5549,14 +5582,14 @@ loc_12881:                              ; CODE XREF: sub_12614+258↑j
                 call    sub_128FE
                 call    sub_1D486
                 jmp     loc_1273C
-sub_12614       endp
+rucksack_grid   endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_128CF       proc near               ; CODE XREF: sub_12614+11F↑p
-                                        ; sub_12614+288↑p ...
+sub_128CF       proc near               ; CODE XREF: rucksack_grid+11F↑p
+                                        ; rucksack_grid+288↑p ...
                 mov     al, dl
                 mov     ah, 28h ; '('
                 mul     ah
@@ -5574,7 +5607,7 @@ sub_128CF       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_128E5       proc near               ; CODE XREF: sub_12614+EB↑p
+sub_128E5       proc near               ; CODE XREF: rucksack_grid+EB↑p
                 dec     ax
                 dec     dl
                 mov     cx, 22h ; '"'
@@ -5593,8 +5626,8 @@ sub_128E5       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_128FE       proc near               ; CODE XREF: sub_12614+122↑p
-                                        ; sub_12614+2B2↑p
+sub_128FE       proc near               ; CODE XREF: rucksack_grid+122↑p
+                                        ; rucksack_grid+2B2↑p
 
 ; FUNCTION CHUNK AT 29E2 SIZE 0000001B BYTES
 
@@ -5607,11 +5640,11 @@ sub_128FE       proc near               ; CODE XREF: sub_12614+122↑p
                 mov     ds:586h, dx
                 mov     dx, [di]
                 mov     ax, 6
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     si, di
                 mov     dx, [di+6]
                 mov     ax, 2
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     bp, di
                 xor     ah, ah
                 mov     al, [si+0Ch]
@@ -5663,7 +5696,7 @@ loc_1297F:                              ; CODE XREF: sub_128FE+40↑j
                                         ; sub_128FE+63↑j ...
                 mov     di, ds:5C6h
                 mov     si, ds:5BCh
-                call    sub_1852E
+                call    describe_item_text ; Composes the class-specific look text of an item in the buffer si: spells (class 1) and potions (2) with name, charges / doses and power, weapons (4) and ammunition (bit 7) with the shots left, chests (8) open / locked; bp = sprite header, di = the A struct. [ported from cadaver1/cad 0x184d9 by sig16 match]
                 jnz     short loc_12990
                 mov     byte ptr [si-1], 0
 
@@ -5676,7 +5709,7 @@ loc_12990:                              ; CODE XREF: sub_128FE+6C↑j
                 jz      short loc_129E2
                 mov     di, ax
                 mov     al, 0Eh
-                call    sub_15E17
+                call    message_layout_draw ; Lays out and draws a message scroll: width from the text length (12 columns, grown), word wrap into the line buffer ds:208, box via box_draw_tiles, centred lines via text_draw_centred_small. [ported from cadaver1/cad 0x15dcb by sig16 match]
                 mov     byte ptr ds:6B7h, 0
                 retn
 sub_128FE       endp
@@ -5714,7 +5747,7 @@ loc_129BE:                              ; CODE XREF: sub_129AC+A↑j
 
 loc_129CB:                              ; CODE XREF: sub_129AC+1A↑j
                 mov     si, ds:5BCh
-                call    sub_19D11
+                call    text_append_string ; Appends LNG string ax to the buffer (text_get_string + copy, 19C97). [ported from cadaver1/cad 0x19cbc by sig16 match]
                 mov     byte ptr [si], 2Eh ; '.'
                 inc     si
                 mov     ds:5BCh, si
@@ -5738,9 +5771,9 @@ loc_129E2:                              ; CODE XREF: sub_128FE+6A↑j
                 jz      short loc_129F7
                 push    ax
                 mov     ax, 5
-                call    sub_19D11
+                call    text_append_string ; Appends LNG string ax to the buffer (text_get_string + copy, 19C97). [ported from cadaver1/cad 0x19cbc by sig16 match]
                 pop     ax
-                call    sub_19D11
+                call    text_append_string ; Appends LNG string ax to the buffer (text_get_string + copy, 19C97). [ported from cadaver1/cad 0x19cbc by sig16 match]
                 jmp     short loc_12990
 ; ---------------------------------------------------------------------------
 
@@ -5752,14 +5785,14 @@ loc_129F7:                              ; CODE XREF: sub_128FE+EA↑j
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_129FD       proc near               ; CODE XREF: sub_12614+9A↑p
+sub_129FD       proc near               ; CODE XREF: rucksack_grid+9A↑p
                                         ; sub_128FE+D↑p
                 xor     dx, dx
 
 loc_129FF:                              ; CODE XREF: sub_129FD+D↓j
                                         ; sub_129FD+14↓j
                 mov     al, 8
-                call    sub_141A1
+                call    list_next       ; Iterates a list section: al = section (3 doors/zones, 8 carried things ...), dx = index (-1 start); returns the next non-empty entry in di (dx = its index, SF set at the end). [ported from cadaver1/cad 0x1415c by sig16 match]
                 or      dx, dx
                 jns     short loc_12A0C
                 xor     dx, dx
@@ -5781,8 +5814,8 @@ sub_129FD       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_12A14       proc near               ; CODE XREF: sub_10247+1B6↑p
-                                        ; sub_10247+1D4↑p ...
+sub_12A14       proc near               ; CODE XREF: game_step+1B6↑p
+                                        ; game_step+1D4↑p ...
                 mov     byte ptr ds:5CFh, 0
                 mov     byte ptr ds:626h, 0
                 call    sub_12A4E
@@ -5800,7 +5833,7 @@ loc_12A31:                              ; CODE XREF: sub_12A14+12↑j
 ; ---------------------------------------------------------------------------
 
 loc_12A40:                              ; CODE XREF: sub_12A14+22↑j
-                call    sub_189F3
+                call    panel_slots_update ; Redraws the six panel slots from the verb list (ds:626 entries at ds:D6, verbs at ds:FDCC): verb icon n at slot i, the rest the empty icon 0. [ported from cadaver1/cad 0x1899e by sig16 match]
 
 loc_12A43:                              ; CODE XREF: sub_12A14+2A↑j
                 or      byte ptr ds:5D0h, 80h
@@ -5811,8 +5844,8 @@ sub_12A14       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_12A49       proc near               ; CODE XREF: sub_12309+31↑p
-                                        ; sub_12CB7↓p
+sub_12A49       proc near               ; CODE XREF: object_touch+31↑p
+                                        ; rucksack_verb_list↓p
                 mov     byte ptr ds:5CFh, 1
 sub_12A49       endp
 
@@ -5842,7 +5875,7 @@ sub_12A4E       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_12A68       proc near               ; CODE XREF: sub_12CB7+3↓p
+sub_12A68       proc near               ; CODE XREF: rucksack_verb_list+3↓p
                 mov     ax, 0CAh
                 mov     dl, 0BAh
                 mov     cx, 6Ch ; 'l'
@@ -5855,19 +5888,20 @@ sub_12A68       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; The small rucksack view loop (one thing and its verb icons, Left / Right cycle, Return opens rucksack_grid). [ported from cadaver1/cad 0x12a33 by sig24 match]
 
-sub_12A78       proc near               ; CODE XREF: sub_12309+1AE↑p
-                                        ; sub_1250E+A0↑p ...
+rucksack_small_view proc near           ; CODE XREF: object_touch+1AE↑p
+                                        ; rucksack_open+A0↑p ...
                 mov     byte ptr ds:6D5h, 0
                 mov     byte ptr ds:6CFh, 0
                 mov     byte ptr ds:6D0h, 0
                 mov     byte ptr ds:5D5h, 0
-                call    sub_19DE3
+                call    kbd_wait_release ; TAD service 2Eh: waits for the key release (flushes the keyboard).
                 test    byte ptr ds:703h, 2
                 jnz     short loc_12B0D
 
-loc_12A96:                              ; CODE XREF: sub_12A78+14D↓j
-                                        ; sub_12A78:loc_12C0D↓j
+loc_12A96:                              ; CODE XREF: rucksack_small_view+14D↓j
+                                        ; rucksack_small_view:loc_12C0D↓j
                 mov     si, 0FE4Eh
                 xor     dh, dh
                 mov     al, ds:6D5h
@@ -5889,13 +5923,13 @@ loc_12A96:                              ; CODE XREF: sub_12A78+14D↓j
                 pop     ax
                 cmp     al, 6
                 jnz     short loc_12AD0
-                call    sub_19DE3
+                call    kbd_wait_release ; TAD service 2Eh: waits for the key release (flushes the keyboard).
                 call    sub_13981
-                jnz     short sub_12A78
+                jnz     short rucksack_small_view ; The small rucksack view loop (one thing and its verb icons, Left / Right cycle, Return opens rucksack_grid). [ported from cadaver1/cad 0x12a33 by sig24 match]
                 jmp     short loc_12B2F
 ; ---------------------------------------------------------------------------
 
-loc_12AD0:                              ; CODE XREF: sub_12A78+4C↑j
+loc_12AD0:                              ; CODE XREF: rucksack_small_view+4C↑j
                 push    ax
                 push    bx
                 push    cx
@@ -5929,7 +5963,7 @@ loc_12AD0:                              ; CODE XREF: sub_12A78+4C↑j
                 call    sub_1CCD2
                 mov     ds:716h, al
 
-loc_12AF9:                              ; CODE XREF: sub_12A78+79↑j
+loc_12AF9:                              ; CODE XREF: rucksack_small_view+79↑j
                 pop     ds
                 pop     es
                 pop     di
@@ -5945,50 +5979,50 @@ loc_12AF9:                              ; CODE XREF: sub_12A78+79↑j
                 cmp     al, 1Ch
                 jnz     short loc_12B23
 
-loc_12B0D:                              ; CODE XREF: sub_12A78+1C↑j
+loc_12B0D:                              ; CODE XREF: rucksack_small_view+1C↑j
                 cmp     byte ptr ds:625h, 0
                 jz      short loc_12B27
-                call    sub_12614
+                call    rucksack_grid   ; The whole-rucksack grid (4 things per row, 4 rows visible, cursor ds:6AF / 6B0 / 6B1, scroll ds:6B6): Left / Right / Up / Down navigation with the scrolling wrap-around, fire selects (returns 0FFh), Space leaves (6). [ported from cadaver1/cad 0x125cf by sig24 match]
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_12B18:                              ; CODE XREF: sub_12A78+AD↓j
+loc_12B18:                              ; CODE XREF: rucksack_small_view+AD↓j
                 call    sub_19D88
-                call    sub_19DE3
+                call    kbd_wait_release ; TAD service 2Eh: waits for the key release (flushes the keyboard).
                 mov     ch, 6
                 jmp     loc_12C2B
 ; ---------------------------------------------------------------------------
 
-loc_12B23:                              ; CODE XREF: sub_12A78+93↑j
+loc_12B23:                              ; CODE XREF: rucksack_small_view+93↑j
                 cmp     al, 39h ; '9'
                 jz      short loc_12B18
 
-loc_12B27:                              ; CODE XREF: sub_12A78+8F↑j
-                                        ; sub_12A78+9A↑j
-                call    sub_11052
+loc_12B27:                              ; CODE XREF: rucksack_small_view+8F↑j
+                                        ; rucksack_small_view+9A↑j
+                call    joystick_poll   ; Joystick poll (TAD service 30h; the level-5 ending loop calls it while waiting for a key): reads the game port 201h and decodes the axes / buttons. (Cadaver 2: shorter variant that calls a helper for the port reads)
                 mov     al, ds:715h
                 or      al, al
 
-loc_12B2F:                              ; CODE XREF: sub_12A78+56↑j
+loc_12B2F:                              ; CODE XREF: rucksack_small_view+56↑j
                 and     al, 8Fh
                 jnz     short loc_12B36
                 jmp     loc_12C08
 ; ---------------------------------------------------------------------------
 
-loc_12B36:                              ; CODE XREF: sub_12A78+B9↑j
+loc_12B36:                              ; CODE XREF: rucksack_small_view+B9↑j
                 test    al, 80h
                 jz      short loc_12B3D
                 jmp     loc_12C10
 ; ---------------------------------------------------------------------------
 
-loc_12B3D:                              ; CODE XREF: sub_12A78+C0↑j
+loc_12B3D:                              ; CODE XREF: rucksack_small_view+C0↑j
                 cmp     byte ptr ds:5D6h, 0
                 jz      short loc_12B4B
                 dec     byte ptr ds:5D6h
                 jmp     loc_12C0D
 ; ---------------------------------------------------------------------------
 
-loc_12B4B:                              ; CODE XREF: sub_12A78+CA↑j
+loc_12B4B:                              ; CODE XREF: rucksack_small_view+CA↑j
                 mov     byte ptr ds:5D6h, 0Dh
                 mov     si, ds:66h
                 mov     bl, ds:6CFh
@@ -6001,16 +6035,16 @@ loc_12B4B:                              ; CODE XREF: sub_12A78+CA↑j
                 cmp     byte ptr [bx+si+1], 0
                 js      short loc_12B72
 
-loc_12B6D:                              ; CODE XREF: sub_12A78+ED↑j
+loc_12B6D:                              ; CODE XREF: rucksack_small_view+ED↑j
                 cmp     byte ptr [bx+si], 0
                 jns     short loc_12B90
 
-loc_12B72:                              ; CODE XREF: sub_12A78+F3↑j
+loc_12B72:                              ; CODE XREF: rucksack_small_view+F3↑j
                 xor     bl, bl
                 jmp     short loc_12B90
 ; ---------------------------------------------------------------------------
 
-loc_12B76:                              ; CODE XREF: sub_12A78+E4↑j
+loc_12B76:                              ; CODE XREF: rucksack_small_view+E4↑j
                 test    al, 4
                 jz      short loc_12BC8
                 dec     bl
@@ -6022,26 +6056,26 @@ loc_12B76:                              ; CODE XREF: sub_12A78+E4↑j
                 jns     short loc_12B90
                 dec     bl
 
-loc_12B90:                              ; CODE XREF: sub_12A78+F8↑j
-                                        ; sub_12A78+FC↑j ...
-                call    sub_19DE3
+loc_12B90:                              ; CODE XREF: rucksack_small_view+F8↑j
+                                        ; rucksack_small_view+FC↑j ...
+                call    kbd_wait_release ; TAD service 2Eh: waits for the key release (flushes the keyboard).
                 mov     al, ds:6CFh
                 mov     ds:6D0h, al
                 cmp     bl, al
                 jz      short loc_12BAC
 
-loc_12B9D:                              ; CODE XREF: sub_12A78+189↓j
+loc_12B9D:                              ; CODE XREF: rucksack_small_view+189↓j
                 push    ax
                 push    ax
                 mov     ax, 2
-                call    sub_115B1
+                call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ax
                 pop     ax
                 push    bx
                 call    sub_12C2E
                 pop     bx
 
-loc_12BAC:                              ; CODE XREF: sub_12A78+123↑j
+loc_12BAC:                              ; CODE XREF: rucksack_small_view+123↑j
                 mov     ds:6CFh, bl
                 mov     si, ds:66h
                 xor     bh, bh
@@ -6051,17 +6085,17 @@ loc_12BAC:                              ; CODE XREF: sub_12A78+123↑j
                 mov     al, [bx+si]
                 mov     ds:5D5h, al
                 pop     ax
-                call    sub_189F3
+                call    panel_slots_update ; Redraws the six panel slots from the verb list (ds:626 entries at ds:D6, verbs at ds:FDCC): verb icon n at slot i, the rest the empty icon 0. [ported from cadaver1/cad 0x1899e by sig16 match]
                 jmp     loc_12A96
 ; ---------------------------------------------------------------------------
 
-loc_12BC8:                              ; CODE XREF: sub_12A78+100↑j
+loc_12BC8:                              ; CODE XREF: rucksack_small_view+100↑j
                 test    al, 1
                 jnz     short loc_12BD0
                 test    al, 2
                 jz      short loc_12C08
 
-loc_12BD0:                              ; CODE XREF: sub_12A78+152↑j
+loc_12BD0:                              ; CODE XREF: rucksack_small_view+152↑j
                 test    byte ptr ds:6D5h, 1
                 pushf
                 xor     byte ptr ds:6D5h, 1
@@ -6074,36 +6108,36 @@ loc_12BD0:                              ; CODE XREF: sub_12A78+152↑j
                 jmp     short loc_12BF8
 ; ---------------------------------------------------------------------------
 
-loc_12BEC:                              ; CODE XREF: sub_12A78+164↑j
+loc_12BEC:                              ; CODE XREF: rucksack_small_view+164↑j
                 cmp     byte ptr [bx+si+40h], 0
                 js      short loc_12C03
                 cmp     byte ptr [bx+si+41h], 0
                 js      short loc_12C03
 
-loc_12BF8:                              ; CODE XREF: sub_12A78+172↑j
-                call    sub_19DE3
+loc_12BF8:                              ; CODE XREF: rucksack_small_view+172↑j
+                call    kbd_wait_release ; TAD service 2Eh: waits for the key release (flushes the keyboard).
                 mov     al, ds:6CFh
                 mov     ds:6D0h, al
                 jmp     short loc_12B9D
 ; ---------------------------------------------------------------------------
 
-loc_12C03:                              ; CODE XREF: sub_12A78+16A↑j
-                                        ; sub_12A78+170↑j ...
+loc_12C03:                              ; CODE XREF: rucksack_small_view+16A↑j
+                                        ; rucksack_small_view+170↑j ...
                 xor     byte ptr ds:6D5h, 1
 
-loc_12C08:                              ; CODE XREF: sub_12A78+BB↑j
-                                        ; sub_12A78+156↑j
+loc_12C08:                              ; CODE XREF: rucksack_small_view+BB↑j
+                                        ; rucksack_small_view+156↑j
                 mov     byte ptr ds:5D6h, 0
 
-loc_12C0D:                              ; CODE XREF: sub_12A78+D0↑j
+loc_12C0D:                              ; CODE XREF: rucksack_small_view+D0↑j
                 jmp     loc_12A96
 ; ---------------------------------------------------------------------------
 
-loc_12C10:                              ; CODE XREF: sub_12A78+C2↑j
+loc_12C10:                              ; CODE XREF: rucksack_small_view+C2↑j
                 push    ax
                 push    ax
                 mov     ax, 37h ; '7'
-                call    sub_115B1
+                call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ax
                 pop     ax
                 xor     bh, bh
@@ -6113,16 +6147,16 @@ loc_12C10:                              ; CODE XREF: sub_12A78+C2↑j
                 mov     si, 0FDC2h
                 mov     ch, [bx+si]
 
-loc_12C2B:                              ; CODE XREF: sub_12A78+A8↑j
+loc_12C2B:                              ; CODE XREF: rucksack_small_view+A8↑j
                 xor     bl, bl
                 retn
-sub_12A78       endp
+rucksack_small_view endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_12C2E       proc near               ; CODE XREF: sub_12A78+130↑p
+sub_12C2E       proc near               ; CODE XREF: rucksack_small_view+130↑p
                                         ; sub_13981+99↓p
                 mov     si, ds:66h
                 xor     ah, ah
@@ -6171,7 +6205,7 @@ sub_12C2E       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_12C7B       proc near               ; CODE XREF: sub_12A78+46↑p
+sub_12C7B       proc near               ; CODE XREF: rucksack_small_view+46↑p
                 mov     si, 0FD8Ah
                 xor     ah, ah
                 shl     ax, 1
@@ -6204,8 +6238,8 @@ sub_12C7B       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_12CAC       proc near               ; CODE XREF: sub_1250E+9D↑p
-                                        ; sub_12614+1B8↑p
+sub_12CAC       proc near               ; CODE XREF: rucksack_open+9D↑p
+                                        ; rucksack_grid+1B8↑p
                 call    sub_1D9BA
                 mov     byte ptr ds:626h, 0
                 call    sub_189E6
@@ -6214,18 +6248,19 @@ sub_12CAC       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Builds the verb list for the carried thing (16 cast on touched, 12 put into container, 15 give, class verb, look 11, hold 13, drop 1, 14, leave 6).
 
-sub_12CB7       proc near               ; CODE XREF: sub_13981+6F↓p
+rucksack_verb_list proc near            ; CODE XREF: sub_13981+6F↓p
                 call    sub_12A49
                 call    sub_12A68
                 mov     dx, ds:260h
                 mov     ax, 6
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     ds:8Ch, di
                 mov     si, di
                 mov     dx, [si+6]
                 mov     ax, 2
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     word ptr ds:8Eh, es
                 mov     ds:90h, di
                 mov     bx, 0FE36h
@@ -6250,13 +6285,13 @@ sub_12CB7       proc near               ; CODE XREF: sub_13981+6F↓p
                 inc     bx
                 inc     cl
 
-loc_12D0E:                              ; CODE XREF: sub_12CB7+42↑j
-                                        ; sub_12CB7+4F↑j
+loc_12D0E:                              ; CODE XREF: rucksack_verb_list+42↑j
+                                        ; rucksack_verb_list+4F↑j
                 mov     dx, ds:58Ch
                 push    cx
                 push    di
                 mov     ax, 6
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     bp, di
                 pop     di
                 pop     cx
@@ -6272,26 +6307,26 @@ loc_12D0E:                              ; CODE XREF: sub_12CB7+42↑j
                 jmp     short loc_12D44
 ; ---------------------------------------------------------------------------
 
-loc_12D3D:                              ; CODE XREF: sub_12CB7+6C↑j
+loc_12D3D:                              ; CODE XREF: rucksack_verb_list+6C↑j
                 cmp     byte ptr ds:6D3h, 0Bh
                 jnz     short loc_12D4C
 
-loc_12D44:                              ; CODE XREF: sub_12CB7+84↑j
+loc_12D44:                              ; CODE XREF: rucksack_verb_list+84↑j
                 mov     byte ptr [bx], 0Ch
                 inc     bx
                 inc     cl
                 jmp     short loc_12D59
 ; ---------------------------------------------------------------------------
 
-loc_12D4C:                              ; CODE XREF: sub_12CB7+8B↑j
+loc_12D4C:                              ; CODE XREF: rucksack_verb_list+8B↑j
                 cmp     byte ptr ds:6D3h, 0Ch
                 jnz     short loc_12D59
                 mov     byte ptr [bx], 0Fh
                 inc     bx
                 inc     cl
 
-loc_12D59:                              ; CODE XREF: sub_12CB7+3B↑j
-                                        ; sub_12CB7+7B↑j ...
+loc_12D59:                              ; CODE XREF: rucksack_verb_list+3B↑j
+                                        ; rucksack_verb_list+7B↑j ...
                 xor     ah, ah
                 mov     al, es:[di+17h]
                 or      al, al
@@ -6315,8 +6350,8 @@ loc_12D59:                              ; CODE XREF: sub_12CB7+3B↑j
                 inc     bx
                 inc     cl
 
-loc_12D89:                              ; CODE XREF: sub_12CB7+AA↑j
-                                        ; sub_12CB7+B0↑j ...
+loc_12D89:                              ; CODE XREF: rucksack_verb_list+AA↑j
+                                        ; rucksack_verb_list+B0↑j ...
                 cmp     byte ptr es:[di+17h], 6
                 jz      short loc_12D9D
                 test    byte ptr es:[di+16h], 80h
@@ -6325,8 +6360,8 @@ loc_12D89:                              ; CODE XREF: sub_12CB7+AA↑j
                 inc     bx
                 inc     cl
 
-loc_12D9D:                              ; CODE XREF: sub_12CB7+D7↑j
-                                        ; sub_12CB7+DE↑j
+loc_12D9D:                              ; CODE XREF: rucksack_verb_list+D7↑j
+                                        ; rucksack_verb_list+DE↑j
                 mov     byte ptr [bx], 0Dh
                 inc     bx
                 mov     byte ptr [bx], 1
@@ -6338,22 +6373,22 @@ loc_12D9D:                              ; CODE XREF: sub_12CB7+D7↑j
                 inc     bx
                 inc     cl
 
-loc_12DB5:                              ; CODE XREF: sub_12CB7+F6↑j
+loc_12DB5:                              ; CODE XREF: rucksack_verb_list+F6↑j
                 mov     byte ptr [bx], 6
                 inc     bx
                 inc     cl
                 mov     ds:626h, cl
                 mov     byte ptr [bx], 0FFh
-                call    sub_189F3
+                call    panel_slots_update ; Redraws the six panel slots from the verb list (ds:626 entries at ds:D6, verbs at ds:FDCC): verb icon n at slot i, the rest the empty icon 0. [ported from cadaver1/cad 0x1899e by sig16 match]
                 retn
-sub_12CB7       endp
+rucksack_verb_list endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
 sub_12DC6       proc near               ; CODE XREF: sub_124EF+1B↑p
-                                        ; sub_12CB7+2C↑p
+                                        ; rucksack_verb_list+2C↑p
                 mov     ax, [bx]
                 mov     dx, [bx+2]
                 add     bx, 4
@@ -6393,7 +6428,7 @@ loc_12E05:                              ; CODE XREF: sub_12DC6+2B↑j
                 mov     dx, es:[di+0Ah]
                 or      dx, dx
                 js      short loc_12E22
-                call    sub_175FB
+                call    text_get_string ; dx = string index. bp = text_strings_ptr + table[text_offsets_ptr + 2*dx] (both ss-relative), stores dx in ds:023C, then text6_decode. The table is the .LNG offset table converted to little endian; the string area is the .LNG string area minus its first two bytes. [ported from cadaver1/cad 0x175af by sig16 match]
 
 loc_12E10:                              ; CODE XREF: sub_12DC6+34↑j
                                         ; sub_12DC6+3D↑j
@@ -6404,7 +6439,7 @@ loc_12E10:                              ; CODE XREF: sub_12DC6+34↑j
                 mov     dh, dl
                 mov     byte ptr [di+0Fh], 0
                 mov     ch, 6Ch ; 'l'
-                call    sub_1878D
+                call    text_draw_centred ; dh = y, ax = box x, ch = box width, di = string: x = box x + (width - 7*strlen)/2, then falls into text_draw. [ported from cadaver1/cad 0x18738 by sig48 match]
 
 loc_12E22:                              ; CODE XREF: sub_12DC6+45↑j
                 add     sp, 2
@@ -6415,8 +6450,9 @@ sub_12DC6       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Fire with a held class 0 thing: sound 0Eh and the drop routine 12F1C (event 15h, place_in_front, flight tables FBA5 / FBDE). [ported from cadaver1/cad 0x12de2 by sig16 match]
 
-sub_12E27       proc near               ; CODE XREF: sub_10247:loc_106A3↑p
+throw_or_drop_held proc near            ; CODE XREF: game_step:loc_106A3↑p
 
 ; FUNCTION CHUNK AT 2F61 SIZE 000000B8 BYTES
 
@@ -6425,22 +6461,22 @@ sub_12E27       proc near               ; CODE XREF: sub_10247:loc_106A3↑p
                 jz      short loc_12E4D
                 push    ax
                 mov     ax, 0Eh
-                call    sub_115B1
+                call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ax
                 mov     ax, 6
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     si, di
                 mov     dx, [si+6]
                 mov     ax, 2
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     cl, 0E2h
                 jmp     loc_12F61
 ; ---------------------------------------------------------------------------
 
-loc_12E4D:                              ; CODE XREF: sub_12E27+6↑j
+loc_12E4D:                              ; CODE XREF: throw_or_drop_held+6↑j
                 mov     cl, 0FFh
                 retn
-sub_12E27       endp
+throw_or_drop_held endp
 
 ; ---------------------------------------------------------------------------
                 db 0EDh, 2Eh, 53h, 2Fh, 0EEh, 2Eh, 0E8h, 31h, 9Eh, 31h
@@ -6450,26 +6486,32 @@ sub_12E27       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Opens the verb icon menu for the touched object (handler table 1000:2E0B, 17 entries) and runs the chosen verb. [ported from cadaver1/cad 0x12e2d by sig16 match]
 
-sub_12E72       proc near               ; CODE XREF: sub_12309+1B3↑p
-                                        ; sub_1250E+D6↑p
+verb_menu       proc near               ; CODE XREF: object_touch+1B3↑p
+                                        ; rucksack_open+D6↑p
                 mov     bx, si
                 xor     ah, ah
                 mov     al, [si+0Ch]
                 add     bx, ax
                 mov     bp, 2E50h
                 call    sub_19CA4
-                call    sub_19DE3
+                call    kbd_wait_release ; TAD service 2Eh: waits for the key release (flushes the keyboard).
                 retn
-sub_12E72       endp
+verb_menu       endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; Verb 16: queues event 1 for the touched thing, then runs the spell routine cast_held_spell with ds:6A8 = 1.
+
+verb_cast_on    proc near
                 push    si
                 push    di
                 push    es
                 mov     dx, ds:58Ch
                 mov     ax, 6
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     ds:0DAh, di
                 xor     ah, ah
                 mov     al, [di+0Ch]
@@ -6478,7 +6520,7 @@ sub_12E72       endp
                 mov     ds:0E0h, di
                 mov     dx, [si+6]
                 mov     ax, 2
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     word ptr ds:0DCh, es
                 mov     ds:0DEh, di
                 pop     es
@@ -6502,17 +6544,24 @@ sub_12E72       endp
                 call    loc_168E8
                 mov     byte ptr ds:6A8h, 0
                 retn
-; ---------------------------------------------------------------------------
+verb_cast_on    endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Verb 2 (take): checks the carry capacity (ds:5A0 / ds:6AD), adds the thing to the carried list.
+
+verb_take       proc near
                 mov     dx, [si+4]
                 xor     ah, ah
                 mov     al, ds:6ADh
                 cmp     ax, ds:5A0h
                 jz      short loc_12F2D
-                call    sub_13EB2
+                call    thing_detach    ; Detaches a thing from its container / room (rec[10] FFh = carried, FEh = nowhere; decrements the container counters [di+1D], [di+1B], [di+1C]).
                 mov     di, si
-                call    sub_13F7A
+                call    carried_add     ; Inserts thing dx into the carried list (section 8), sorted by class, storing the thing id and the word [record+6] (sprite id). [ported from cadaver1/cad 0x13f35 by sig16 match]
                 call    sub_1D483
-                call    sub_15159
+                call    object_entry_free ; Frees an object slot (ds:2A table) and stops the sound it started.
                 call    sub_1D483
                 push    si
                 mov     si, ds:84h
@@ -6528,14 +6577,24 @@ sub_12E72       endp
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_12F2D:                              ; CODE XREF: seg000:2EFA↑j
+loc_12F2D:                              ; CODE XREF: verb_take+C↑j
                 mov     word ptr ds:59Ah, 35h ; '5'
-                call    sub_15CE8
+                call    queue_message_event ; Queues event 8 with argument ds:59A (a system message number). [ported from cadaver1/cad 0x15c9c by sig16 match]
                 retn
-; ---------------------------------------------------------------------------
+verb_take       endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Verb 5: sound 0Eh and puts the held thing into something (flag variant of the drop).
+
+verb_put_into   proc near
+
+; FUNCTION CHUNK AT 2F61 SIZE 000000B8 BYTES
+
                 push    ax
                 mov     ax, 0Eh
-                call    sub_115B1
+                call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ax
                 mov     cl, 0E2h
                 mov     es, word ptr ds:8Eh
@@ -6543,15 +6602,25 @@ loc_12F2D:                              ; CODE XREF: seg000:2EFA↑j
                 mov     si, ds:8Ch
                 mov     dx, ds:260h
                 jmp     short loc_12F61
-; ---------------------------------------------------------------------------
+verb_put_into   endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Verb 1 (drop): queues event 21 and places the thing with place_in_front (cl = 0).
+
+verb_drop       proc near
                 xor     cl, cl
                 mov     es, word ptr ds:8Eh
                 mov     di, ds:90h
                 mov     si, ds:8Ch
-; START OF FUNCTION CHUNK FOR sub_12E27
+verb_drop       endp
 
-loc_12F61:                              ; CODE XREF: sub_12E27+23↑j
-                                        ; seg000:2F51↑j
+; START OF FUNCTION CHUNK FOR throw_or_drop_held
+;   ADDITIONAL PARENT FUNCTION verb_put_into
+
+loc_12F61:                              ; CODE XREF: throw_or_drop_held+23↑j
+                                        ; verb_put_into+1A↑j
                 push    si
                 push    si
                 mov     si, ds:84h
@@ -6568,12 +6637,12 @@ loc_12F61:                              ; CODE XREF: sub_12E27+23↑j
                 mov     bp, ds:52h
                 mov     ah, ds:608h
                 push    cx
-                call    sub_16CBE
+                call    place_in_front  ; Computes the spot for a dropped / thrown thing from the player record (si) and the facing mask ah = ds:608 (eight cases, table cs:6C54) and runs the collision test 116E0 there. [ported from cadaver1/cad 0x16c72 by sig16 match]
                 jz      short loc_12F93
                 jmp     loc_13014
 ; ---------------------------------------------------------------------------
 
-loc_12F93:                              ; CODE XREF: sub_12E27+167↑j
+loc_12F93:                              ; CODE XREF: throw_or_drop_held+167↑j
                 mov     ax, [si+4]
                 push    ax
                 push    bx
@@ -6606,7 +6675,7 @@ loc_12F93:                              ; CODE XREF: sub_12E27+167↑j
                 push    es
                 push    ds
                 call    sub_1D483
-                call    sub_13F42
+                call    carried_remove  ; Removes thing dx from the carried list (lets go of it first when it is the held thing); decrements the carried count ds:6AD. [ported from cadaver1/cad 0x13efd by sig16 match]
                 call    sub_1D483
                 pop     ds
                 pop     es
@@ -6619,11 +6688,11 @@ loc_12F93:                              ; CODE XREF: sub_12E27+167↑j
                 pop     ax
                 call    sub_1D483
                 push    si
-                call    sub_15227
+                call    object_entry_add ; Puts an object in the room slot table (ds:2A, 50 bytes per slot): copies the header flag byte (+27h), starts the sprite header byte 1Eh sound, patches a zero weight byte to 0Ah.
                 pop     si
                 call    sub_1D483
                 mov     si, [si+8]
-                call    sub_16C48
+                call    thing_fall      ; The fall path of a thing (table FB9A), started by gravity_scan or by a push.
                 pop     cx
                 or      cl, cl
                 jz      short loc_13011
@@ -6643,25 +6712,33 @@ loc_12F93:                              ; CODE XREF: sub_12E27+167↑j
                 jnz     short loc_13011
                 mov     word ptr [si+18h], 0FBA3h
 
-loc_13011:                              ; CODE XREF: sub_12E27+1B8↑j
-                                        ; sub_12E27+1E3↑j
+loc_13011:                              ; CODE XREF: throw_or_drop_held+1B8↑j
+                                        ; throw_or_drop_held+1E3↑j
                 xor     cl, cl
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_13014:                              ; CODE XREF: sub_12E27+169↑j
-                                        ; sub_12E27+184↑j
+loc_13014:                              ; CODE XREF: throw_or_drop_held+169↑j
+                                        ; throw_or_drop_held+184↑j
                 pop     cx
                 or      cl, 1
                 retn
-; END OF FUNCTION CHUNK FOR sub_12E27
-; ---------------------------------------------------------------------------
+; END OF FUNCTION CHUNK FOR throw_or_drop_held
+
+; =============== S U B R O U T I N E =======================================
+
+; Verb 8 (class 7: read - draws a text box; the diary shows the status dialog).
+
+verb_read       proc near
+
+; FUNCTION CHUNK AT 31C8 SIZE 00000020 BYTES
+
                 cmp     byte ptr es:[di+16h], 7
                 jz      short loc_13023
                 jmp     loc_131C8
 ; ---------------------------------------------------------------------------
 
-loc_13023:                              ; CODE XREF: seg000:301E↑j
+loc_13023:                              ; CODE XREF: verb_read+5↑j
                 mov     ax, 44h ; 'D'
                 mov     dl, 0Ah
                 push    ax
@@ -6670,20 +6747,20 @@ loc_13023:                              ; CODE XREF: seg000:301E↑j
                 jz      short loc_13036
                 mov     cx, 16h
 
-loc_13036:                              ; CODE XREF: seg000:3031↑j
+loc_13036:                              ; CODE XREF: verb_read+18↑j
                 push    ax
                 push    dx
                 mov     dh, 4
-                call    sub_18ADC
+                call    box_draw_tiles  ; Draws the parchment box at (ax, dl): fill columns cl, middle rows dh, from the 8x8 tile numbers at ds:FA1A (ANDATA block 2 at ds:A4). [ported from cadaver1/cad 0x18a87 by sig16 match]
                 mov     dx, 0Dh
-                call    sub_175FB
+                call    text_get_string ; dx = string index. bp = text_strings_ptr + table[text_offsets_ptr + 2*dx] (both ss-relative), stores dx in ds:023C, then text6_decode. The table is the .LNG offset table converted to little endian; the string area is the .LNG string area minus its first two bytes. [ported from cadaver1/cad 0x175af by sig16 match]
                 pop     dx
                 pop     ax
                 mov     dh, dl
                 add     ax, 0Ah
                 add     dh, 0Dh
                 push    dx
-                call    sub_187CB
+                call    text_draw       ; Draws the string at di glyph by glyph (advance 7 for every character, 6-pixel-high glyphs from the font at ds:A8 = ANDATA block 4). Space = advance only; c >= A uses glyph c-A, lower characters go through the byte table at ds:FA40 (index c-0x21); 01 = move cursor, 0D = new line. [ported from cadaver1/cad 0x18776 by sig16 match]
                 mov     si, 7C4h
                 mov     dx, ds:23Ah
                 mov     cl, 0FFh
@@ -6699,11 +6776,11 @@ loc_13036:                              ; CODE XREF: seg000:3031↑j
                 jnz     short loc_13077
                 add     ax, 1Eh
 
-loc_13077:                              ; CODE XREF: seg000:3072↑j
+loc_13077:                              ; CODE XREF: verb_read+59↑j
                 mov     ds:5BAh, ax
                 mov     ds:6EEh, dh
                 mov     di, 7C4h
-                call    sub_187CB
+                call    text_draw       ; Draws the string at di glyph by glyph (advance 7 for every character, 6-pixel-high glyphs from the font at ds:A8 = ANDATA block 4). Space = advance only; c >= A uses glyph c-A, lower characters go through the byte table at ds:FA40 (index c-0x21); 01 = move cursor, 0D = new line. [ported from cadaver1/cad 0x18776 by sig16 match]
                 mov     si, di
                 mov     ax, ds:248h
                 mov     dx, ds:24Ah
@@ -6742,50 +6819,52 @@ loc_13077:                              ; CODE XREF: seg000:3072↑j
                 mov     dh, ds:6EEh
                 add     dh, 6
                 mov     ds:6EEh, dh
-                call    sub_187CB
+                call    text_draw       ; Draws the string at di glyph by glyph (advance 7 for every character, 6-pixel-high glyphs from the font at ds:A8 = ANDATA block 4). Space = advance only; c >= A uses glyph c-A, lower characters go through the byte table at ds:FA40 (index c-0x21); 01 = move cursor, 0D = new line. [ported from cadaver1/cad 0x18776 by sig16 match]
                 mov     dx, ds:24Ch
                 mov     ax, ds:24Eh
                 mov     si, ds:64h
 
-loc_130F8:                              ; CODE XREF: seg000:3105↓j
+loc_130F8:                              ; CODE XREF: verb_read+EC↓j
                 cmp     ax, [si+2]
                 ja      short loc_13102
                 cmp     dx, [si+4]
                 jbe     short loc_13107
 
-loc_13102:                              ; CODE XREF: seg000:30FB↑j
+loc_13102:                              ; CODE XREF: verb_read+E2↑j
                 add     si, 6
                 jmp     short loc_130F8
 ; ---------------------------------------------------------------------------
 
-loc_13107:                              ; CODE XREF: seg000:3100↑j
+loc_13107:                              ; CODE XREF: verb_read+E7↑j
                 mov     dx, [si]
-                call    sub_175FB
+                call    text_get_string ; dx = string index. bp = text_strings_ptr + table[text_offsets_ptr + 2*dx] (both ss-relative), stores dx in ds:023C, then text6_decode. The table is the .LNG offset table converted to little endian; the string area is the .LNG string area minus its first two bytes. [ported from cadaver1/cad 0x175af by sig16 match]
                 mov     ax, ds:5BAh
                 mov     dh, ds:6EEh
                 add     dh, 6
                 mov     ds:6EEh, dh
-                call    sub_187CB
-                call    sub_19DE3
+                call    text_draw       ; Draws the string at di glyph by glyph (advance 7 for every character, 6-pixel-high glyphs from the font at ds:A8 = ANDATA block 4). Space = advance only; c >= A uses glyph c-A, lower characters go through the byte table at ds:FA40 (index c-0x21); 01 = move cursor, 0D = new line. [ported from cadaver1/cad 0x18776 by sig16 match]
+                call    kbd_wait_release ; TAD service 2Eh: waits for the key release (flushes the keyboard).
 
-loc_13120:                              ; CODE XREF: seg000:3128↓j
-                call    sub_11052
+loc_13120:                              ; CODE XREF: verb_read+10F↓j
+                call    joystick_poll   ; Joystick poll (TAD service 30h; the level-5 ending loop calls it while waiting for a key): reads the game port 201h and decodes the axes / buttons. (Cadaver 2: shorter variant that calls a helper for the port reads)
                 cmp     byte ptr ds:715h, 0
                 jz      short loc_13120
-                call    sub_13559
+                call    messages_clear  ; F8: clears the message scrolls.
                 retn
+verb_read       endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1312E       proc near               ; CODE XREF: seg000:308D↑p
-                                        ; seg000:3097↑p ...
+sub_1312E       proc near               ; CODE XREF: verb_read+74↑p
+                                        ; verb_read+7E↑p ...
                 call    sub_19C73
                 mov     ax, ds:5BAh
                 mov     dh, ds:6EEh
                 add     dh, 6
                 mov     ds:6EEh, dh
-                call    sub_187CB
+                call    text_draw       ; Draws the string at di glyph by glyph (advance 7 for every character, 6-pixel-high glyphs from the font at ds:A8 = ANDATA block 4). Space = advance only; c >= A uses glyph c-A, lower characters go through the byte table at ds:FA40 (index c-0x21); 01 = move cursor, 0D = new line. [ported from cadaver1/cad 0x18776 by sig16 match]
                 retn
 sub_1312E       endp
 
@@ -6804,7 +6883,7 @@ sub_1312E       endp
                 cmp     al, 8
                 jz      short loc_1318B
                 mov     word ptr ds:59Ah, 3
-                call    sub_15CE8
+                call    queue_message_event ; Queues event 8 with argument ds:59A (a system message number). [ported from cadaver1/cad 0x15c9c by sig16 match]
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -6828,21 +6907,21 @@ loc_1318B:                              ; CODE XREF: seg000:314F↑j
                 mov     bp, di
                 mov     di, bx
                 mov     si, 7C4h
-                call    sub_1852E
+                call    describe_item_text ; Composes the class-specific look text of an item in the buffer si: spells (class 1) and potions (2) with name, charges / doses and power, weapons (4) and ammunition (bit 7) with the shots left, chests (8) open / locked; bp = sprite header, di = the A struct. [ported from cadaver1/cad 0x184d9 by sig16 match]
                 mov     si, 7C4h
                 mov     cl, 0Ch
-                call    sub_1359A
+                call    message_scroll_show ; si = text: picks one of four scroll slots (ds:FDCC, 10-byte entries), starts the typed-out parchment message (display time 75 steps) sized from the text (ds:57A columns, ds:57C lines). [ported from cadaver1/cad 0x13555 by sig16 match]
                 retn
 ; ---------------------------------------------------------------------------
                 push    ax
                 mov     ax, 30h ; '0'
-                call    sub_115B1
+                call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ax
                 jmp     short loc_131B0
 ; ---------------------------------------------------------------------------
                 push    ax
                 mov     ax, 3Dh ; '='
-                call    sub_115B1
+                call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ax
 
 loc_131B0:                              ; CODE XREF: seg000:31A6↑j
@@ -6853,13 +6932,14 @@ loc_131B0:                              ; CODE XREF: seg000:31A6↑j
                 push    es
                 call    sub_1D483
                 mov     di, si
-                call    sub_17A0E
+                call    thing_anim_toggle ; Animation step after toggling a chest / thing (record flag bit 3; verbs 4 and 7 when header byte 0Ch bit 2).
                 call    sub_1D483
                 pop     es
                 pop     di
                 pop     si
+; START OF FUNCTION CHUNK FOR verb_read
 
-loc_131C8:                              ; CODE XREF: seg000:3020↑j
+loc_131C8:                              ; CODE XREF: verb_read+7↑j
                                         ; seg000:31B5↑j
                 mov     ax, si
                 push    si
@@ -6873,61 +6953,67 @@ loc_131C8:                              ; CODE XREF: seg000:3020↑j
                 inc     word ptr ds:226h
                 pop     si
                 retn
-; ---------------------------------------------------------------------------
+; END OF FUNCTION CHUNK FOR verb_read
+
+; =============== S U B R O U T I N E =======================================
+
+; Verb 3: open / close a chest (class 5 / header 16h = 8): key check, trap damage from [bx+5], places the content with thing_place_into_room.
+
+verb_chest_toggle proc near
                 cmp     byte ptr es:[di+16h], 8
                 jz      short loc_131F2
                 jmp     loc_132C2
 ; ---------------------------------------------------------------------------
 
-loc_131F2:                              ; CODE XREF: seg000:31ED↑j
+loc_131F2:                              ; CODE XREF: verb_chest_toggle+5↑j
                 test    byte ptr [bx+4], 1
                 jz      short loc_131FB
                 jmp     loc_132EA
 ; ---------------------------------------------------------------------------
 
-loc_131FB:                              ; CODE XREF: seg000:31F6↑j
+loc_131FB:                              ; CODE XREF: verb_chest_toggle+E↑j
                 xor     ah, ah
                 mov     al, [bx+5]
                 or      al, al
                 jz      short loc_13215
                 neg     ax
-                call    sub_1821D
+                call    energy_change   ; ax = signed delta: ds:23A += delta, clamped to ds:700; <= 0 shows the death message and sets energy 0 (op 45 falls into this). [ported from cadaver1/cad 0x181c8 by sig16 match]
                 mov     word ptr ds:59Ah, 32h ; '2'
-                call    sub_15CE8
+                call    queue_message_event ; Queues event 8 with argument ds:59A (a system message number). [ported from cadaver1/cad 0x15c9c by sig16 match]
                 jmp     locret_132E9
 ; ---------------------------------------------------------------------------
 
-loc_13215:                              ; CODE XREF: seg000:3202↑j
+loc_13215:                              ; CODE XREF: verb_chest_toggle+1A↑j
                 mov     ax, [bx+2]
                 xchg    al, ah
                 or      ax, ax
                 jz      short loc_1323E
                 mov     cx, ax
                 push    ax
-                call    sub_18726
+                call    carried_has_thing ; ACL op 22h / chest key check: walks the carried list (section 8) for the thing id.
                 pop     dx
                 jnz     short loc_1322A
                 jmp     loc_132F1
 ; ---------------------------------------------------------------------------
 
-loc_1322A:                              ; CODE XREF: seg000:3225↑j
+loc_1322A:                              ; CODE XREF: verb_chest_toggle+3D↑j
                 mov     word ptr [bx+2], 0
                 test    byte ptr [bx+4], 2
                 jz      short loc_1323E
                 call    sub_1D483
-                call    sub_1792A
+                call    destroy_thing   ; Removes the thing with the id in dx from the world (queued deletion 162A9; creatures keep bit 15 set). [ported from cadaver1/cad 0x178de by sig16 match]
                 call    sub_1D483
 
-loc_1323E:                              ; CODE XREF: seg000:321C↑j
-                                        ; seg000:3233↑j
+loc_1323E:                              ; CODE XREF: verb_chest_toggle+34↑j
+                                        ; verb_chest_toggle+4B↑j
                 test    byte ptr [bx+4], 4
                 jz      short loc_13250
                 mov     dx, [si+4]
                 call    sub_1D483
-                call    sub_1792A
+                call    destroy_thing   ; Removes the thing with the id in dx from the world (queued deletion 162A9; creatures keep bit 15 set). [ported from cadaver1/cad 0x178de by sig16 match]
                 call    sub_1D483
 
-loc_13250:                              ; CODE XREF: seg000:3242↑j
+loc_13250:                              ; CODE XREF: verb_chest_toggle+5A↑j
                 mov     dx, [bx]
                 xchg    dl, dh
                 or      dx, dx
@@ -6947,10 +7033,10 @@ loc_13250:                              ; CODE XREF: seg000:3242↑j
                 cmp     al, 0FFh
                 jnz     short loc_13270
 
-loc_1326C:                              ; CODE XREF: seg000:3266↑j
+loc_1326C:                              ; CODE XREF: verb_chest_toggle+7E↑j
                 mov     si, ds:5Ch
 
-loc_13270:                              ; CODE XREF: seg000:326A↑j
+loc_13270:                              ; CODE XREF: verb_chest_toggle+82↑j
                 mov     di, 0FEEEh
                 xchg    dl, dh
                 mov     [di], dx
@@ -6963,7 +7049,7 @@ loc_13270:                              ; CODE XREF: seg000:326A↑j
                 mov     cl, [si+2]
                 mov     [di+5], cl
                 mov     si, di
-                call    sub_18070
+                call    thing_place_into_room ; Op 41 routine: places a thing into the room at another thing position (chest contents, op 49h).
                 pop     ds
                 pop     es
                 pop     di
@@ -6975,8 +7061,8 @@ loc_13270:                              ; CODE XREF: seg000:326A↑j
                 pop     ax
                 mov     word ptr [bx], 0
 
-loc_132A1:                              ; CODE XREF: seg000:3256↑j
-                                        ; seg000:32EE↓j
+loc_132A1:                              ; CODE XREF: verb_chest_toggle+6E↑j
+                                        ; verb_chest_toggle+106↓j
                 test    byte ptr [bx+4], 1
                 pushf
                 xor     byte ptr [bx+4], 1
@@ -6988,17 +7074,17 @@ loc_132A1:                              ; CODE XREF: seg000:3256↑j
                 push    si
                 call    sub_1D483
                 mov     di, si
-                call    sub_17A0E
+                call    thing_anim_toggle ; Animation step after toggling a chest / thing (record flag bit 3; verbs 4 and 7 when header byte 0Ch bit 2).
                 call    sub_1D483
                 pop     si
                 pop     di
                 pop     es
 
-loc_132C2:                              ; CODE XREF: seg000:31EF↑j
-                                        ; seg000:32AF↑j
+loc_132C2:                              ; CODE XREF: verb_chest_toggle+7↑j
+                                        ; verb_chest_toggle+C7↑j
                 push    ax
                 mov     ax, 38h ; '8'
-                call    sub_115B1
+                call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ax
                 push    si
                 mov     si, ds:84h
@@ -7012,23 +7098,30 @@ loc_132C2:                              ; CODE XREF: seg000:31EF↑j
                 inc     word ptr ds:226h
                 pop     si
 
-locret_132E9:                           ; CODE XREF: seg000:3212↑j
+locret_132E9:                           ; CODE XREF: verb_chest_toggle+2A↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_132EA:                              ; CODE XREF: seg000:31F8↑j
+loc_132EA:                              ; CODE XREF: verb_chest_toggle+10↑j
                 test    byte ptr [bx+4], 20h
                 jnz     short loc_132A1
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_132F1:                              ; CODE XREF: seg000:3227↑j
+loc_132F1:                              ; CODE XREF: verb_chest_toggle+3F↑j
                 push    ax
                 mov     ax, 3Bh ; ';'
-                call    sub_115B1
+                call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ax
                 retn
-; ---------------------------------------------------------------------------
+verb_chest_toggle endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Verb 9: queues event 5; class 2 plays sound 0Ah and counts down the hit points [bx+2].
+
+verb_drink      proc near
                 push    si
                 mov     si, ds:84h
                 mov     word ptr [si], 5
@@ -7045,10 +7138,10 @@ loc_132F1:                              ; CODE XREF: seg000:3227↑j
                 jmp     loc_133AB
 ; ---------------------------------------------------------------------------
 
-loc_13323:                              ; CODE XREF: seg000:331E↑j
+loc_13323:                              ; CODE XREF: verb_drink+24↑j
                 push    ax
                 mov     ax, 0Ah
-                call    sub_115B1
+                call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ax
                 mov     dx, [si+4]
                 test    byte ptr [bx+3], 2
@@ -7058,7 +7151,7 @@ loc_13323:                              ; CODE XREF: seg000:331E↑j
                 and     byte ptr [bx+3], 0FEh
                 popf
 
-loc_1333E:                              ; CODE XREF: seg000:3332↑j
+loc_1333E:                              ; CODE XREF: verb_drink+38↑j
                 sub     byte ptr [bx+2], 1
                 jg      short loc_13365
                 cmp     dx, ds:27Ah
@@ -7067,18 +7160,18 @@ loc_1333E:                              ; CODE XREF: seg000:3332↑j
                 call    sub_13504
                 call    sub_1D483
 
-loc_13353:                              ; CODE XREF: seg000:3348↑j
+loc_13353:                              ; CODE XREF: verb_drink+4E↑j
                 push    di
                 call    sub_1D483
                 push    dx
                 mov     di, si
-                call    sub_13F6A
+                call    things_move_record ; ACL op 73: moves records around in the packed record array.
                 pop     dx
-                call    sub_162F5
+                call    thing_queue_delete ; Appends a thing id to the deletion list at ds:2F6.
                 call    sub_1D483
                 pop     di
 
-loc_13365:                              ; CODE XREF: seg000:3342↑j
+loc_13365:                              ; CODE XREF: verb_drink+48↑j
                 test    byte ptr [bx+3], 4
                 jnz     short loc_13397
                 mov     si, ds:71Ah
@@ -7087,7 +7180,7 @@ loc_13365:                              ; CODE XREF: seg000:3342↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_13374:                              ; CODE XREF: seg000:3371↑j
+loc_13374:                              ; CODE XREF: verb_drink+77↑j
                 push    es
                 mov     es, word ptr ds:71Ch
                 mov     si, es:[si+2]
@@ -7105,20 +7198,27 @@ loc_13374:                              ; CODE XREF: seg000:3371↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_13397:                              ; CODE XREF: seg000:3369↑j
+loc_13397:                              ; CODE XREF: verb_drink+6F↑j
                 xor     dh, dh
                 mov     dl, [bx+1]
                 neg     dx
-                call    sub_1821D
+                call    energy_change   ; ax = signed delta: ds:23A += delta, clamped to ds:700; <= 0 shows the death message and sets energy 0 (op 45 falls into this). [ported from cadaver1/cad 0x181c8 by sig16 match]
                 mov     word ptr ds:59Ah, 22h ; '"'
-                call    sub_15CE8
+                call    queue_message_event ; Queues event 8 with argument ds:59A (a system message number). [ported from cadaver1/cad 0x15c9c by sig16 match]
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_133AB:                              ; CODE XREF: seg000:3320↑j
-                call    sub_175FB
+loc_133AB:                              ; CODE XREF: verb_drink+26↑j
+                call    text_get_string ; dx = string index. bp = text_strings_ptr + table[text_offsets_ptr + 2*dx] (both ss-relative), stores dx in ds:023C, then text6_decode. The table is the .LNG offset table converted to little endian; the string area is the .LNG string area minus its first two bytes. [ported from cadaver1/cad 0x175af by sig16 match]
                 retn
-; ---------------------------------------------------------------------------
+verb_drink      endp ; sp-analysis failed
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Verb 10 (grab / push icon, header byte 0Ch bit 0): stores the object looping sound FED9[class 1Dh] in ds:6E2 and pushes the grabbed group with the player.
+
+verb_grab       proc near
                 mov     ds:74h, si
                 push    si
                 push    bx
@@ -7130,11 +7230,18 @@ loc_133AB:                              ; CODE XREF: seg000:3320↑j
                 pop     bx
                 pop     si
                 retn
-; ---------------------------------------------------------------------------
+verb_grab       endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Verb 12: puts the carried thing into an open container (content word A[0..1]) or a receptacle, sound 1Eh, event 18.
+
+verb_put_in_container proc near
                 mov     dx, ds:58Ch
                 push    di
                 mov     ax, 6
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     bx, di
                 pop     di
                 mov     ds:5C6h, bx
@@ -7149,7 +7256,7 @@ loc_133AB:                              ; CODE XREF: seg000:3320↑j
                 xchg    al, ah
                 mov     [bx], ax
                 call    sub_1D483
-                call    sub_1354E
+                call    rucksack_remove_selected ; Verb 15 (give / insert): removes the carried thing from the rucksack after event 26 was queued.
                 call    sub_1D483
                 test    byte ptr [bx+4], 1
                 pushf
@@ -7160,15 +7267,15 @@ loc_133AB:                              ; CODE XREF: seg000:3320↑j
                 push    si
                 call    sub_1D483
                 mov     di, ds:5C6h
-                call    sub_17A0E
+                call    thing_anim_toggle ; Animation step after toggling a chest / thing (record flag bit 3; verbs 4 and 7 when header byte 0Ch bit 2).
                 call    sub_1D483
                 pop     si
 
-loc_1341A:                              ; CODE XREF: seg000:33DD↑j
-                                        ; seg000:3409↑j
+loc_1341A:                              ; CODE XREF: verb_put_in_container+17↑j
+                                        ; verb_put_in_container+43↑j
                 push    ax
                 mov     ax, 1Eh
-                call    sub_115B1
+                call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ax
                 mov     ax, ds:5C6h
                 mov     bx, [si+4]
@@ -7186,11 +7293,18 @@ loc_1341A:                              ; CODE XREF: seg000:33DD↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_13448:                              ; CODE XREF: seg000:33E9↑j
+loc_13448:                              ; CODE XREF: verb_put_in_container+23↑j
                 mov     word ptr ds:59Ah, 1Bh
-                call    sub_15CE8
+                call    queue_message_event ; Queues event 8 with argument ds:59A (a system message number). [ported from cadaver1/cad 0x15c9c by sig16 match]
                 retn
-; ---------------------------------------------------------------------------
+verb_put_in_container endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Verb 13: hold / unhold the carried thing (ds:27A = held thing); holding queues event 27.
+
+verb_hold       proc near
                 mov     dx, [si+4]
                 cmp     dx, ds:27Ah
                 jnz     short loc_13465
@@ -7200,7 +7314,7 @@ loc_13448:                              ; CODE XREF: seg000:33E9↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_13465:                              ; CODE XREF: seg000:3459↑j
+loc_13465:                              ; CODE XREF: verb_hold+7↑j
                 push    si
                 mov     si, ds:84h
                 mov     word ptr [si], 1Bh
@@ -7217,10 +7331,17 @@ loc_13465:                              ; CODE XREF: seg000:3459↑j
                 mov     al, es:[di+16h]
                 mov     ds:6C6h, al
                 retn
-; ---------------------------------------------------------------------------
+verb_hold       endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Verb 15 (insert / give): queues event 26 for the touched thing with the carried thing as argument.
+
+verb_give       proc near
                 mov     dx, ds:58Ch
                 mov     ax, 6
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     ax, [si+4]
                 push    si
                 mov     si, ds:84h
@@ -7234,10 +7355,17 @@ loc_13465:                              ; CODE XREF: seg000:3459↑j
                 inc     word ptr ds:226h
                 pop     si
                 call    sub_1D483
-                call    sub_1354E
+                call    rucksack_remove_selected ; Verb 15 (give / insert): removes the carried thing from the rucksack after event 26 was queued.
                 call    sub_1D483
                 retn
-; ---------------------------------------------------------------------------
+verb_give       endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Food: class 17h == 7 queues event 5, otherwise the thing is queued for deletion (thing_queue_delete) and sound 0Ah plays.
+
+verb_eat        proc near
                 cmp     byte ptr es:[di+17h], 7
                 jnz     short loc_134EF
                 push    si
@@ -7254,22 +7382,24 @@ loc_13465:                              ; CODE XREF: seg000:3459↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_134EF:                              ; CODE XREF: seg000:34CD↑j
+loc_134EF:                              ; CODE XREF: verb_eat+5↑j
                 mov     dx, [si+4]
                 call    sub_1D483
-                call    sub_1792A
+                call    destroy_thing   ; Removes the thing with the id in dx from the world (queued deletion 162A9; creatures keep bit 15 set). [ported from cadaver1/cad 0x178de by sig16 match]
                 call    sub_1D483
                 push    ax
                 mov     ax, 0Ah
-                call    sub_115B1
+                call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ax
                 retn
+verb_eat        endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_13504       proc near               ; CODE XREF: sub_10247+1CE↑p
-                                        ; sub_10247+461↑p ...
+sub_13504       proc near               ; CODE XREF: game_step+1CE↑p
+                                        ; game_step+461↑p ...
                 push    ax
                 push    bx
                 push    cx
@@ -7324,20 +7454,22 @@ sub_13539       endp ; sp-analysis failed
 
 ; =============== S U B R O U T I N E =======================================
 
+; Verb 15 (give / insert): removes the carried thing from the rucksack after event 26 was queued.
 
-sub_1354E       proc near               ; CODE XREF: seg000:33F5↑p
-                                        ; seg000:34C1↑p
+rucksack_remove_selected proc near      ; CODE XREF: verb_put_in_container+2F↑p
+                                        ; verb_give+2F↑p
                 mov     dx, [si+4]
-                call    sub_13F42
+                call    carried_remove  ; Removes thing dx from the carried list (lets go of it first when it is the held thing); decrements the carried count ds:6AD. [ported from cadaver1/cad 0x13efd by sig16 match]
                 mov     byte ptr [si+0Ah], 0FEh
                 retn
-sub_1354E       endp
+rucksack_remove_selected endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; F8: clears the message scrolls.
 
-sub_13559       proc near               ; CODE XREF: start:loc_10097↑p
+messages_clear  proc near               ; CODE XREF: start:loc_10097↑p
                                         ; start+155↑p ...
                 mov     word ptr ds:576h, 0
                 mov     byte ptr ds:628h, 0
@@ -7347,7 +7479,7 @@ sub_13559       proc near               ; CODE XREF: start:loc_10097↑p
                 mov     es, ax
                 xor     ax, ax
 
-loc_13570:                              ; CODE XREF: sub_13559+1C↓j
+loc_13570:                              ; CODE XREF: messages_clear+1C↓j
                 stosw
                 stosw
                 stosw
@@ -7355,13 +7487,13 @@ loc_13570:                              ; CODE XREF: sub_13559+1C↓j
                 stosw
                 loop    loc_13570
                 retn
-sub_13559       endp
+messages_clear  endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_13578       proc near               ; CODE XREF: sub_1C5F0+50↓p
+sub_13578       proc near               ; CODE XREF: game_save+50↓p
                 push    ax
                 push    bx
                 push    cx
@@ -7371,7 +7503,7 @@ sub_13578       proc near               ; CODE XREF: sub_1C5F0+50↓p
                 push    di
                 push    es
                 push    ds
-                call    sub_175FB
+                call    text_get_string ; dx = string index. bp = text_strings_ptr + table[text_offsets_ptr + 2*dx] (both ss-relative), stores dx in ds:023C, then text6_decode. The table is the .LNG offset table converted to little endian; the string area is the .LNG string area minus its first two bytes. [ported from cadaver1/cad 0x175af by sig16 match]
                 mov     si, di
                 jmp     short loc_135A3
 sub_13578       endp
@@ -7379,8 +7511,9 @@ sub_13578       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Event 8 (show string id as a message): acl_dispatch_events -> here -> message_scroll_show.
 
-sub_13588       proc near               ; CODE XREF: sub_17680+1DA↓p
+message_show_string proc near           ; CODE XREF: acl_dispatch_events+1DA↓p
                 push    ax
                 push    bx
                 push    cx
@@ -7391,16 +7524,17 @@ sub_13588       proc near               ; CODE XREF: sub_17680+1DA↓p
                 push    es
                 push    ds
                 mov     dx, si
-                call    sub_175FB
+                call    text_get_string ; dx = string index. bp = text_strings_ptr + table[text_offsets_ptr + 2*dx] (both ss-relative), stores dx in ds:023C, then text6_decode. The table is the .LNG offset table converted to little endian; the string area is the .LNG string area minus its first two bytes. [ported from cadaver1/cad 0x175af by sig16 match]
                 mov     si, di
                 jmp     short loc_135A3
-sub_13588       endp
+message_show_string endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; si = text: picks one of four scroll slots (ds:FDCC, 10-byte entries), starts the typed-out parchment message (display time 75 steps) sized from the text (ds:57A columns, ds:57C lines). [ported from cadaver1/cad 0x13555 by sig16 match]
 
-sub_1359A       proc near               ; CODE XREF: seg000:319A↑p
+message_scroll_show proc near           ; CODE XREF: seg000:319A↑p
                                         ; seg000:8526↓p ...
                 push    ax
                 push    bx
@@ -7413,7 +7547,7 @@ sub_1359A       proc near               ; CODE XREF: seg000:319A↑p
                 push    ds
 
 loc_135A3:                              ; CODE XREF: sub_13578+E↑j
-                                        ; sub_13588+10↑j
+                                        ; message_show_string+10↑j
                 push    si
                 mov     di, 0FDCCh
                 mov     bx, di
@@ -7422,7 +7556,7 @@ loc_135A3:                              ; CODE XREF: sub_13578+E↑j
                 mov     dx, ds:23Ch
                 mov     byte ptr ds:628h, 0FFh
 
-loc_135B9:                              ; CODE XREF: sub_1359A+35↓j
+loc_135B9:                              ; CODE XREF: message_scroll_show+35↓j
                 inc     byte ptr ds:628h
                 add     bx, 0Ah
                 cmp     word ptr [bx], 0
@@ -7432,8 +7566,8 @@ loc_135B9:                              ; CODE XREF: sub_1359A+35↓j
                 jmp     loc_1364D
 ; ---------------------------------------------------------------------------
 
-loc_135CD:                              ; CODE XREF: sub_1359A+29↑j
-                                        ; sub_1359A+2E↑j
+loc_135CD:                              ; CODE XREF: message_scroll_show+29↑j
+                                        ; message_scroll_show+2E↑j
                 dec     ch
                 jns     short loc_135B9
                 mov     ax, ds:576h
@@ -7443,7 +7577,7 @@ loc_135CD:                              ; CODE XREF: sub_1359A+29↑j
                 xor     dl, dl
                 mov     ch, 3
 
-loc_135E0:                              ; CODE XREF: sub_1359A+57↓j
+loc_135E0:                              ; CODE XREF: message_scroll_show+57↓j
                 add     di, 0Ah
                 cmp     ax, [di]
                 jle     short loc_135ED
@@ -7451,7 +7585,7 @@ loc_135E0:                              ; CODE XREF: sub_1359A+57↓j
                 mov     dh, dl
                 mov     bx, di
 
-loc_135ED:                              ; CODE XREF: sub_1359A+4B↑j
+loc_135ED:                              ; CODE XREF: message_scroll_show+4B↑j
                 inc     dl
                 dec     ch
                 jns     short loc_135E0
@@ -7460,17 +7594,17 @@ loc_135ED:                              ; CODE XREF: sub_1359A+4B↑j
                 jmp     short loc_13610
 ; ---------------------------------------------------------------------------
 
-loc_135FB:                              ; CODE XREF: sub_1359A+3D↑j
+loc_135FB:                              ; CODE XREF: message_scroll_show+3D↑j
                 mov     byte ptr ds:628h, 0FFh
 
-loc_13600:                              ; CODE XREF: sub_1359A+70↓j
+loc_13600:                              ; CODE XREF: message_scroll_show+70↓j
                 add     di, 0Ah
                 inc     byte ptr ds:628h
                 cmp     word ptr [di], 0
                 jnz     short loc_13600
                 inc     word ptr ds:576h
 
-loc_13610:                              ; CODE XREF: sub_1359A+5F↑j
+loc_13610:                              ; CODE XREF: message_scroll_show+5F↑j
                 mov     byte ptr ds:627h, 1
                 pop     ax
                 push    di
@@ -7497,8 +7631,8 @@ loc_13610:                              ; CODE XREF: sub_1359A+5F↑j
                 mov     ax, ds:23Ch
                 stosw
 
-loc_13643:                              ; CODE XREF: sub_1359A+BC↓j
-                                        ; sub_1359A+C1↓j
+loc_13643:                              ; CODE XREF: message_scroll_show+BC↓j
+                                        ; message_scroll_show+C1↓j
                 pop     ds
                 pop     es
                 pop     di
@@ -7511,22 +7645,22 @@ loc_13643:                              ; CODE XREF: sub_1359A+BC↓j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_1364D:                              ; CODE XREF: sub_1359A+30↑j
+loc_1364D:                              ; CODE XREF: message_scroll_show+30↑j
                 pop     di
                 mov     word ptr [bx], 4Bh ; 'K'
                 cmp     dx, ds:590h
                 jz      short loc_13643
                 call    sub_15E0D
                 jmp     short loc_13643
-sub_1359A       endp
+message_scroll_show endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1365D       proc near               ; CODE XREF: sub_10247+D5↑p
-                                        ; sub_1BBC6+4AF↓p ...
-                call    sub_1D838
+sub_1365D       proc near               ; CODE XREF: game_step+D5↑p
+                                        ; level_load+4AF↓p ...
+                call    vga_set_latch_copy_mode ; Programs the VGA: sequencer map mask 0Fh, GC mode 1 (write mode 1), colour-don't-care 0, no rotate/function; used before latch copies. [ported from cadaver1/cad 0x1d7e7 by sig24 match]
                 mov     si, 0FDD6h
                 cmp     word ptr ds:576h, 0
                 jz      short locret_136AF
@@ -7578,8 +7712,8 @@ sub_1365D       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_136B0       proc near               ; CODE XREF: sub_12614:loc_12655↑p
-                                        ; sub_12614+19F↑p ...
+sub_136B0       proc near               ; CODE XREF: rucksack_grid:loc_12655↑p
+                                        ; rucksack_grid+19F↑p ...
                 push    ax
                 push    bx
                 push    cx
@@ -7616,11 +7750,12 @@ sub_136B0       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; F1: the map (scroll with ROOMS ENTERED n, one outline per visited room).
 
-sub_136E4       proc near               ; CODE XREF: sub_10247+FE↑p
-                                        ; sub_10247+237↑p
-                call    sub_11630
-                call    sub_19DE3
+map_show        proc near               ; CODE XREF: game_step+FE↑p
+                                        ; game_step+237↑p
+                call    sound_reset_wait ; Silence request: driver [8] = FFh, [9] = 0, then spins until the driver has acknowledged by changing [8]. Called when a level is (re)started. [ported from cadaver1/cad 0x115eb by sig16 match]
+                call    kbd_wait_release ; TAD service 2Eh: waits for the key release (flushes the keyboard).
                 mov     ax, seg seg009
                 mov     es, ax
                 assume es:seg009
@@ -7630,12 +7765,12 @@ sub_136E4       proc near               ; CODE XREF: sub_10247+FE↑p
                 mov     ax, ax
                 mov     ds:212h, ax
                 call    sub_1D486
-                call    sub_1D81D
+                call    vram_copy_page  ; Copies 1F40h (8000) bytes = one EGA plane page from the segment at ds:0 to the segment at ds:2 with the VGA latches (write mode 1). [ported from cadaver1/cad 0x1d7cc by sig16 match]
 
-loc_13705:                              ; CODE XREF: sub_136E4+157↓j
+loc_13705:                              ; CODE XREF: map_show+157↓j
                 mov     dx, ds:232h
                 mov     ax, 3
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     cl, [di+1]
                 mov     dx, ds:210h
                 mov     ax, 35h ; '5'
@@ -7653,15 +7788,15 @@ loc_13705:                              ; CODE XREF: sub_136E4+157↓j
                 shr     al, 1
                 add     ch, al
 
-loc_13739:                              ; CODE XREF: sub_136E4+11D↓j
-                                        ; sub_136E4+14F↓j
+loc_13739:                              ; CODE XREF: map_show+11D↓j
+                                        ; map_show+14F↓j
                 xor     ah, ah
                 mov     al, cl
                 mov     ds:20Ch, ax
                 mov     al, ch
                 mov     ds:20Eh, ax
 
-loc_13745:                              ; CODE XREF: sub_136E4+C4↓j
+loc_13745:                              ; CODE XREF: map_show+C4↓j
                 call    sub_1D483
                 mov     ax, seg seg009
                 mov     es, ax
@@ -7669,12 +7804,12 @@ loc_13745:                              ; CODE XREF: sub_136E4+C4↓j
                 mov     es:word_6BB74, ax
                 mov     ax, ds:250h
                 mov     es:word_6BB72, ax
-                call    sub_1384B
+                call    map_draw_rooms  ; Drawing part of the map; ds:6C9 = 81h (magic map) selects the rooms whose record byte 17h bit 7 is clear.
                 call    sub_1D486
 
-loc_13761:                              ; CODE XREF: sub_136E4+E9↓j
-                                        ; sub_136E4+F8↓j ...
-                call    sub_11052
+loc_13761:                              ; CODE XREF: map_show+E9↓j
+                                        ; map_show+F8↓j ...
+                call    joystick_poll   ; Joystick poll (TAD service 30h; the level-5 ending loop calls it while waiting for a key): reads the game port 201h and decodes the axes / buttons. (Cadaver 2: shorter variant that calls a helper for the port reads)
                 mov     dl, ds:715h
                 or      dl, dl
                 jz      short loc_137AA
@@ -7683,7 +7818,7 @@ loc_13761:                              ; CODE XREF: sub_136E4+E9↓j
                 jmp     loc_13841
 ; ---------------------------------------------------------------------------
 
-loc_13774:                              ; CODE XREF: sub_136E4+8B↑j
+loc_13774:                              ; CODE XREF: map_show+8B↑j
                 mov     ax, ds:20Ch
                 mov     cx, ds:20Eh
                 xor     dh, dh
@@ -7692,25 +7827,25 @@ loc_13774:                              ; CODE XREF: sub_136E4+8B↑j
                 mov     dh, 1
                 dec     ax
 
-loc_13785:                              ; CODE XREF: sub_136E4+9C↑j
+loc_13785:                              ; CODE XREF: map_show+9C↑j
                 test    dl, 8
                 jz      short loc_1378D
                 inc     ax
                 mov     dh, 1
 
-loc_1378D:                              ; CODE XREF: sub_136E4+A4↑j
+loc_1378D:                              ; CODE XREF: map_show+A4↑j
                 test    dl, 1
                 jz      short loc_13795
                 dec     cx
                 mov     dh, 1
 
-loc_13795:                              ; CODE XREF: sub_136E4+AC↑j
+loc_13795:                              ; CODE XREF: map_show+AC↑j
                 test    dl, 2
                 jz      short loc_1379D
                 inc     cx
                 mov     dh, 1
 
-loc_1379D:                              ; CODE XREF: sub_136E4+B4↑j
+loc_1379D:                              ; CODE XREF: map_show+B4↑j
                 or      dh, dh
                 jz      short loc_137AA
                 mov     ds:20Ch, ax
@@ -7718,8 +7853,8 @@ loc_1379D:                              ; CODE XREF: sub_136E4+B4↑j
                 jmp     short loc_13745
 ; ---------------------------------------------------------------------------
 
-loc_137AA:                              ; CODE XREF: sub_136E4+86↑j
-                                        ; sub_136E4+BB↑j
+loc_137AA:                              ; CODE XREF: map_show+86↑j
+                                        ; map_show+BB↑j
                 push    ax
                 push    bx
                 push    cx
@@ -7734,7 +7869,7 @@ loc_137AA:                              ; CODE XREF: sub_136E4+86↑j
                 call    sub_1CCD2
                 mov     ds:716h, al
 
-loc_137BE:                              ; CODE XREF: sub_136E4+D2↑j
+loc_137BE:                              ; CODE XREF: map_show+D2↑j
                 pop     ds
                 pop     es
                 assume es:nothing
@@ -7769,7 +7904,7 @@ loc_137BE:                              ; CODE XREF: sub_136E4+D2↑j
                 jmp     loc_13739
 ; ---------------------------------------------------------------------------
 
-loc_13804:                              ; CODE XREF: sub_136E4+F4↑j
+loc_13804:                              ; CODE XREF: map_show+F4↑j
                 cmp     dl, 0Ch
                 jnz     short loc_13836
                 cmp     al, 1
@@ -7777,7 +7912,7 @@ loc_13804:                              ; CODE XREF: sub_136E4+F4↑j
                 jmp     loc_13761
 ; ---------------------------------------------------------------------------
 
-loc_13810:                              ; CODE XREF: sub_136E4+127↑j
+loc_13810:                              ; CODE XREF: map_show+127↑j
                 dec     word ptr ds:210h
                 mov     cx, ds:20Ch
                 mov     dx, ds:210h
@@ -7793,39 +7928,40 @@ loc_13810:                              ; CODE XREF: sub_136E4+127↑j
                 jmp     loc_13739
 ; ---------------------------------------------------------------------------
 
-loc_13836:                              ; CODE XREF: sub_136E4+123↑j
+loc_13836:                              ; CODE XREF: map_show+123↑j
                 cmp     dl, 3Ch ; '<'
                 jnz     short loc_1383E
                 jmp     loc_13705
 ; ---------------------------------------------------------------------------
 
-loc_1383E:                              ; CODE XREF: sub_136E4+155↑j
+loc_1383E:                              ; CODE XREF: map_show+155↑j
                 jmp     loc_13761
 ; ---------------------------------------------------------------------------
 
-loc_13841:                              ; CODE XREF: sub_136E4+8D↑j
-                call    sub_19DE3
-                call    sub_13559
-                call    sub_116CA
+loc_13841:                              ; CODE XREF: map_show+8D↑j
+                call    kbd_wait_release ; TAD service 2Eh: waits for the key release (flushes the keyboard).
+                call    messages_clear  ; F8: clears the message scrolls.
+                call    sound_restart_looping ; Re-issues sound_play for each non-zero entry of sound_flags (ds:40F0..40FF+7F). [ported from cadaver1/cad 0x11685 by sig16 match]
                 retn
-sub_136E4       endp
+map_show        endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Drawing part of the map; ds:6C9 = 81h (magic map) selects the rooms whose record byte 17h bit 7 is clear.
 
-sub_1384B       proc near               ; CODE XREF: sub_136E4+77↑p
+map_draw_rooms  proc near               ; CODE XREF: map_show+77↑p
                 mov     byte ptr ds:627h, 1
                 mov     ax, 60h ; '`'
                 mov     dl, 1Eh
                 mov     cx, 0Eh
                 mov     dh, 9
-                call    sub_18ADC
+                call    box_draw_tiles  ; Draws the parchment box at (ax, dl): fill columns cl, middle rows dh, from the 8x8 tile numbers at ds:FA1A (ANDATA block 2 at ds:A4). [ported from cadaver1/cad 0x18a87 by sig16 match]
                 cmp     byte ptr ds:70Bh, 0
                 jnz     short loc_13884
                 mov     dx, 2Ah ; '*'
-                call    sub_175FB
-                call    sub_19C96
+                call    text_get_string ; dx = string index. bp = text_strings_ptr + table[text_offsets_ptr + 2*dx] (both ss-relative), stores dx in ds:023C, then text6_decode. The table is the .LNG offset table converted to little endian; the string area is the .LNG string area minus its first two bytes. [ported from cadaver1/cad 0x175af by sig16 match]
+                call    str_length      ; dx = strlen(di). [ported from cadaver1/cad 0x19c41 by sig16 match]
                 mov     si, di
                 add     si, dx
                 mov     dx, ds:582h
@@ -7834,18 +7970,18 @@ sub_1384B       proc near               ; CODE XREF: sub_136E4+77↑p
                 mov     ax, 6Bh ; 'k'
                 mov     dh, 74h ; 't'
                 mov     si, di
-                call    sub_187CB
+                call    text_draw       ; Draws the string at di glyph by glyph (advance 7 for every character, 6-pixel-high glyphs from the font at ds:A8 = ANDATA block 4). Space = advance only; c >= A uses glyph c-A, lower characters go through the byte table at ds:FA40 (index c-0x21); 01 = move cursor, 0D = new line. [ported from cadaver1/cad 0x18776 by sig16 match]
 
-loc_13884:                              ; CODE XREF: sub_1384B+17↑j
+loc_13884:                              ; CODE XREF: map_draw_rooms+17↑j
                 mov     al, 3
                 mov     dx, 0FFFFh
                 push    dx
 
-loc_1388A:                              ; CODE XREF: sub_1384B+54↓j
-                                        ; sub_1384B+5C↓j ...
+loc_1388A:                              ; CODE XREF: map_draw_rooms+54↓j
+                                        ; map_draw_rooms+5C↓j ...
                 pop     dx
                 inc     dx
-                call    sub_141A1
+                call    list_next       ; Iterates a list section: al = section (3 doors/zones, 8 carried things ...), dx = index (-1 start); returns the next non-empty entry in di (dx = its index, SF set at the end). [ported from cadaver1/cad 0x1415c by sig16 match]
                 or      dx, dx
                 js      short loc_138B8
                 push    dx
@@ -7856,30 +7992,30 @@ loc_1388A:                              ; CODE XREF: sub_1384B+54↓j
                 jmp     short loc_138A9
 ; ---------------------------------------------------------------------------
 
-loc_138A3:                              ; CODE XREF: sub_1384B+4E↑j
+loc_138A3:                              ; CODE XREF: map_draw_rooms+4E↑j
                 test    byte ptr [di+17h], 80h
                 jnz     short loc_1388A
 
-loc_138A9:                              ; CODE XREF: sub_1384B+56↑j
+loc_138A9:                              ; CODE XREF: map_draw_rooms+56↑j
                 mov     bl, 4
                 cmp     dx, ds:232h
                 jnz     short loc_138B3
                 mov     bl, 0Ah
 
-loc_138B3:                              ; CODE XREF: sub_1384B+64↑j
+loc_138B3:                              ; CODE XREF: map_draw_rooms+64↑j
                 call    sub_13908
                 jmp     short loc_1388A
 ; ---------------------------------------------------------------------------
 
-loc_138B8:                              ; CODE XREF: sub_1384B+46↑j
+loc_138B8:                              ; CODE XREF: map_draw_rooms+46↑j
                 mov     al, 4
                 xor     dx, dx
                 push    dx
 
-loc_138BD:                              ; CODE XREF: sub_1384B+87↓j
-                                        ; sub_1384B+8F↓j ...
+loc_138BD:                              ; CODE XREF: map_draw_rooms+87↓j
+                                        ; map_draw_rooms+8F↓j ...
                 pop     dx
-                call    sub_141A1
+                call    list_next       ; Iterates a list section: al = section (3 doors/zones, 8 carried things ...), dx = index (-1 start); returns the next non-empty entry in di (dx = its index, SF set at the end). [ported from cadaver1/cad 0x1415c by sig16 match]
                 or      dx, dx
                 js      short locret_138E3
                 inc     dx
@@ -7891,25 +8027,25 @@ loc_138BD:                              ; CODE XREF: sub_1384B+87↓j
                 jmp     short loc_138DC
 ; ---------------------------------------------------------------------------
 
-loc_138D6:                              ; CODE XREF: sub_1384B+81↑j
+loc_138D6:                              ; CODE XREF: map_draw_rooms+81↑j
                 test    byte ptr [di+7], 10h
                 jnz     short loc_138BD
 
-loc_138DC:                              ; CODE XREF: sub_1384B+89↑j
+loc_138DC:                              ; CODE XREF: map_draw_rooms+89↑j
                 mov     bl, 7
                 call    sub_138E4
                 jmp     short loc_138BD
 ; ---------------------------------------------------------------------------
 
-locret_138E3:                           ; CODE XREF: sub_1384B+78↑j
+locret_138E3:                           ; CODE XREF: map_draw_rooms+78↑j
                 retn
-sub_1384B       endp
+map_draw_rooms  endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_138E4       proc near               ; CODE XREF: sub_1384B+93↑p
+sub_138E4       proc near               ; CODE XREF: map_draw_rooms+93↑p
                 push    ax
                 push    bx
                 push    cx
@@ -7939,7 +8075,7 @@ sub_138E4       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_13908       proc near               ; CODE XREF: sub_1384B:loc_138B3↑p
+sub_13908       proc near               ; CODE XREF: map_draw_rooms:loc_138B3↑p
                 push    ax
                 push    bx
                 push    cx
@@ -8014,14 +8150,14 @@ sub_13908       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_13981       proc near               ; CODE XREF: sub_12A78+51↑p
+sub_13981       proc near               ; CODE XREF: rucksack_small_view+51↑p
                                         ; sub_13981+10↓j
                 mov     byte ptr ds:6E3h, 0
 
 loc_13986:                              ; CODE XREF: sub_13981+16↓j
                                         ; sub_13981+72↓j ...
                 call    sub_189D4
-                call    sub_11052
+                call    joystick_poll   ; Joystick poll (TAD service 30h; the level-5 ending loop calls it while waiting for a key): reads the game port 201h and decodes the axes / buttons. (Cadaver 2: shorter variant that calls a helper for the port reads)
                 mov     al, ds:715h
                 or      al, al
                 jz      short sub_13981
@@ -8054,14 +8190,14 @@ loc_139B9:                              ; CODE XREF: sub_13981+1F↑j
                 cmp     dx, ds:5A0h
                 jz      short loc_139D1
                 mov     al, 8
-                call    sub_141A1
+                call    list_next       ; Iterates a list section: al = section (3 doors/zones, 8 carried things ...), dx = index (-1 start); returns the next non-empty entry in di (dx = its index, SF set at the end). [ported from cadaver1/cad 0x1415c by sig16 match]
                 or      dx, dx
                 jns     short loc_139D8
 
 loc_139D1:                              ; CODE XREF: sub_13981+45↑j
                 xor     dx, dx
                 mov     al, 8
-                call    sub_141A1
+                call    list_next       ; Iterates a list section: al = section (3 doors/zones, 8 carried things ...), dx = index (-1 start); returns the next non-empty entry in di (dx = its index, SF set at the end). [ported from cadaver1/cad 0x1415c by sig16 match]
 
 loc_139D8:                              ; CODE XREF: sub_13981+34↑j
                                         ; sub_13981+4E↑j
@@ -8071,12 +8207,12 @@ loc_139D8:                              ; CODE XREF: sub_13981+34↑j
                 jz      short loc_139EC
                 push    ax
                 mov     ax, 2
-                call    sub_115B1
+                call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ax
 
 loc_139EC:                              ; CODE XREF: sub_13981+61↑j
                 mov     ds:260h, bx
-                call    sub_12CB7
+                call    rucksack_verb_list ; Builds the verb list for the carried thing (16 cast on touched, 12 put into container, 15 give, class verb, look 11, hold 13, drop 1, 14, leave 6).
                 jmp     short loc_13986
 ; ---------------------------------------------------------------------------
 
@@ -8093,12 +8229,12 @@ loc_139F5:                              ; CODE XREF: sub_13981+3A↑j
 loc_13A03:                              ; CODE XREF: sub_13981+76↑j
                                         ; sub_13981+7A↑j ...
                 mov     byte ptr ds:5D6h, 0
-                call    sub_19DE3
+                call    kbd_wait_release ; TAD service 2Eh: waits for the key release (flushes the keyboard).
                 test    al, 80h
                 jz      short locret_13A1F
                 push    ax
                 mov     ax, 37h ; '7'
-                call    sub_115B1
+                call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ax
                 mov     al, ds:6CFh
                 call    sub_12C2E
@@ -8112,12 +8248,12 @@ sub_13981       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_13A20       proc near               ; CODE XREF: sub_14759+9↓p
+sub_13A20       proc near               ; CODE XREF: room_setup_walls+9↓p
                 push    ax
                 push    dx
                 mov     dx, ds:232h
                 mov     ax, 1
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 pop     dx
                 pop     ax
                 retn
@@ -8132,7 +8268,7 @@ sub_13A2F       proc near               ; CODE XREF: sub_150DD+F↓p
                 push    dx
                 mov     dx, ds:232h
                 mov     ax, 0
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 pop     dx
                 pop     ax
                 retn
@@ -8141,8 +8277,9 @@ sub_13A2F       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Expands the current room's wall record (MP1 section 1) into the grid buffer at es:09C2 (2-byte cell stride, 16 bytes per row): byte 0 = slots per column, then the right-wall columns (thing[+4] = room width) and the left-wall columns (thing[+5] = room height), each a bottom-to-top stack of wall tile ids. Layout verified by reconstructing the whole room shell (tools/roomview.py render_shell).
 
-sub_13A3E       proc near               ; CODE XREF: sub_14759+4↓p
+room_expand_wall_columns proc near      ; CODE XREF: room_setup_walls+4↓p
                 push    ax
                 push    dx
                 push    cx
@@ -8151,13 +8288,13 @@ sub_13A3E       proc near               ; CODE XREF: sub_14759+4↓p
                 push    bp
                 push    es
                 mov     ax, 3
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     al, 0FFh
                 test    byte ptr [di+17h], 20h
                 jz      short loc_13AC8
                 mov     bp, di
                 mov     ax, 1
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     si, di
                 mov     di, 9C2h
                 mov     cx, 0A0h
@@ -8177,11 +8314,11 @@ sub_13A3E       proc near               ; CODE XREF: sub_14759+4↓p
                 dec     ch
                 push    di
 
-loc_13A86:                              ; CODE XREF: sub_13A3E+5F↓j
+loc_13A86:                              ; CODE XREF: room_expand_wall_columns+5F↓j
                 mov     dl, cl
                 xor     bx, bx
 
-loc_13A8A:                              ; CODE XREF: sub_13A3E+58↓j
+loc_13A8A:                              ; CODE XREF: room_expand_wall_columns+58↓j
                 mov     al, ss:[si]
                 inc     si
                 mov     [bx+di+1], al
@@ -8196,11 +8333,11 @@ loc_13A8A:                              ; CODE XREF: sub_13A3E+58↓j
                 mov     ch, ds:[bp+5]
                 dec     ch
 
-loc_13AAA:                              ; CODE XREF: sub_13A3E+83↓j
+loc_13AAA:                              ; CODE XREF: room_expand_wall_columns+83↓j
                 mov     dl, cl
                 xor     bx, bx
 
-loc_13AAE:                              ; CODE XREF: sub_13A3E+7C↓j
+loc_13AAE:                              ; CODE XREF: room_expand_wall_columns+7C↓j
                 mov     al, ss:[si]
                 inc     si
                 mov     [bx+di+1], al
@@ -8211,11 +8348,11 @@ loc_13AAE:                              ; CODE XREF: sub_13A3E+7C↓j
                 dec     ch
                 jns     short loc_13AAA
 
-loc_13AC3:                              ; CODE XREF: sub_13A3E+3A↑j
+loc_13AC3:                              ; CODE XREF: room_expand_wall_columns+3A↑j
                 mov     di, 9C2h
                 xor     al, al
 
-loc_13AC8:                              ; CODE XREF: sub_13A3E+13↑j
+loc_13AC8:                              ; CODE XREF: room_expand_wall_columns+13↑j
                 or      al, al
                 pop     es
                 pop     bp
@@ -8225,13 +8362,13 @@ loc_13AC8:                              ; CODE XREF: sub_13A3E+13↑j
                 pop     dx
                 pop     ax
                 retn
-sub_13A3E       endp
+room_expand_wall_columns endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_13AD2       proc near               ; CODE XREF: sub_13A3E+3C↑p
+sub_13AD2       proc near               ; CODE XREF: room_expand_wall_columns+3C↑p
                 push    di
                 push    ax
                 push    cx
@@ -8284,7 +8421,7 @@ sub_13AF3       endp
 
 
 sub_13B08       proc near               ; CODE XREF: sub_14A73+1F4↓p
-                                        ; sub_15227+C3↓p
+                                        ; object_entry_add+C3↓p
                 push    ax
                 push    bx
                 push    cx
@@ -8355,12 +8492,13 @@ sub_13B55       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; For every object entry (50 bytes at ds:2A, count ds:224) whose sprite block header has the 'animated' bit (byte +0Ch & 4) and whose position record is not hidden: calls anim_step_object (sub_13BC5) and stores the new frame pointer ([si+1Eh]) / segment ([si+2Ah]) in the entry. Called once per game-loop step (every 2 timer ticks). [ported from cadaver1/cad 0x13b35 by sig16 match]
 
-sub_13B7A       proc near               ; CODE XREF: sub_10247+92↑p
+anim_update_all proc near               ; CODE XREF: game_step+92↑p
                 mov     si, ds:2Ah
                 mov     cx, ds:224h
 
-loc_13B82:                              ; CODE XREF: sub_13B7A:loc_13C06↓j
+loc_13B82:                              ; CODE XREF: anim_update_all:loc_13C06↓j
                 cmp     word ptr [si], 0
                 js      short loc_13BFF
                 mov     es, word ptr [si+6]
@@ -8383,28 +8521,28 @@ loc_13B82:                              ; CODE XREF: sub_13B7A:loc_13C06↓j
                 xor     dh, dh
                 mov     dl, ds:6BEh
                 sub     si, 2
-                call    sub_18DDB
+                call    sprite_load_from_vram ; dx = sprite number, ds:bx = object, es:di = destination. Reads the PCMAN sprite directory at A000:A000 (VRAM plane 2, or plane 3 when the directory word's high byte is >= 6, read map select 2/3), copies hot_x/hot_y into object+4/+6 and then rep movsw's the w,h header plus bitmap into RAM. Traced in tools/dosemu (reads at 1000:8E1A come from VRAM offsets A000h+(dir+6)*16). Record format: tools/pcman.py. [ported from cadaver1/cad 0x18d86 by sig16 match]
                 mov     di, si
                 pop     si
                 jmp     short loc_13BE3
 ; ---------------------------------------------------------------------------
 
-loc_13BCC:                              ; CODE XREF: sub_13B7A+32↑j
-                                        ; sub_13B7A+3F↑j
+loc_13BCC:                              ; CODE XREF: anim_update_all+32↑j
+                                        ; anim_update_all+3F↑j
                 cmp     byte ptr es:[di+16h], 3
                 jnz     short loc_13BDA
                 cmp     byte ptr ds:64Dh, 0
                 jnz     short loc_13BFF
 
-loc_13BDA:                              ; CODE XREF: sub_13B7A+57↑j
+loc_13BDA:                              ; CODE XREF: anim_update_all+57↑j
                 push    cx
                 push    si
-                call    sub_13C0A
+                call    anim_step_object ; One step of an object's sprite animation. State = 10 bytes at [position record + record[0Eh]]: delay, frame, direction, script position, frame dx/dy words, cadence counter and reload. Runs the script words stored after the block header (low byte of the word pair = frame, the other byte = command 0xF3..0xFF dispatched through anim_command_table). Reimplemented in tools/animation.py and src/engine/anim.c, compared on all animated blocks and against a trace of the running game (flame bowl). [ported from cadaver1/cad 0x13bc5 by sig16 match]
                 pop     si
                 pop     cx
                 add     di, dx
 
-loc_13BE3:                              ; CODE XREF: sub_13B7A+50↑j
+loc_13BE3:                              ; CODE XREF: anim_update_all+50↑j
                 mov     ax, es
                 cmp     ax, [si+1Eh]
                 jz      short loc_13BF4
@@ -8413,31 +8551,32 @@ loc_13BE3:                              ; CODE XREF: sub_13B7A+50↑j
                 or      byte ptr [si+12h], 4
                 popf
 
-loc_13BF4:                              ; CODE XREF: sub_13B7A+6E↑j
+loc_13BF4:                              ; CODE XREF: anim_update_all+6E↑j
                 mov     word ptr [si+2Ah], es
                 mov     [si+1Eh], di
                 mov     word ptr [si+0Ch], 0
 
-loc_13BFF:                              ; CODE XREF: sub_13B7A+B↑j
-                                        ; sub_13B7A+18↑j ...
+loc_13BFF:                              ; CODE XREF: anim_update_all+B↑j
+                                        ; anim_update_all+18↑j ...
                 add     si, 32h ; '2'
                 loop    loc_13C06
                 jmp     short locret_13C09
 ; ---------------------------------------------------------------------------
 
-loc_13C06:                              ; CODE XREF: sub_13B7A+88↑j
+loc_13C06:                              ; CODE XREF: anim_update_all+88↑j
                 jmp     loc_13B82
 ; ---------------------------------------------------------------------------
 
-locret_13C09:                           ; CODE XREF: sub_13B7A+8A↑j
+locret_13C09:                           ; CODE XREF: anim_update_all+8A↑j
                 retn
-sub_13B7A       endp ; sp-analysis failed
+anim_update_all endp ; sp-analysis failed
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; One step of an object's sprite animation. State = 10 bytes at [position record + record[0Eh]]: delay, frame, direction, script position, frame dx/dy words, cadence counter and reload. Runs the script words stored after the block header (low byte of the word pair = frame, the other byte = command 0xF3..0xFF dispatched through anim_command_table). Reimplemented in tools/animation.py and src/engine/anim.c, compared on all animated blocks and against a trace of the running game (flame bowl). [ported from cadaver1/cad 0x13bc5 by sig16 match]
 
-sub_13C0A       proc near               ; CODE XREF: sub_13B7A+62↑p
+anim_step_object proc near              ; CODE XREF: anim_update_all+62↑p
                 xor     dh, dh
                 mov     ds:0B0h, bx
                 mov     dl, [bx+0Eh]
@@ -8445,7 +8584,7 @@ sub_13C0A       proc near               ; CODE XREF: sub_13B7A+62↑p
                 mov     dl, [bx+3]
                 mov     ds:5C8h, dx
 
-loc_13C1C:                              ; CODE XREF: sub_13C0A+49↓j
+loc_13C1C:                              ; CODE XREF: anim_step_object+49↓j
                 mov     ax, dx
                 cmp     byte ptr [bx], 0
                 jnz     short loc_13C55
@@ -8470,8 +8609,8 @@ loc_13C1C:                              ; CODE XREF: sub_13C0A+49↓j
                 or      al, al
                 jz      short loc_13C1C
 
-loc_13C55:                              ; CODE XREF: sub_13C0A+17↑j
-                                        ; sub_13C0A+2A↑j
+loc_13C55:                              ; CODE XREF: anim_step_object+17↑j
+                                        ; anim_step_object+2A↑j
                 xor     ah, ah
                 mov     dh, [bx+1]
                 cmp     byte ptr [bx], 0
@@ -8482,12 +8621,12 @@ loc_13C55:                              ; CODE XREF: sub_13C0A+17↑j
                 jmp     short loc_13C70
 ; ---------------------------------------------------------------------------
 
-loc_13C67:                              ; CODE XREF: sub_13C0A+53↑j
+loc_13C67:                              ; CODE XREF: anim_step_object+53↑j
                 mov     al, es:[bp+1]
                 mov     [bx+1], al
                 mov     dh, al
 
-loc_13C70:                              ; CODE XREF: sub_13C0A+5B↑j
+loc_13C70:                              ; CODE XREF: anim_step_object+5B↑j
                 cmp     byte ptr [bx+2], 0
                 jz      short loc_13C80
                 dec     dl
@@ -8496,11 +8635,11 @@ loc_13C70:                              ; CODE XREF: sub_13C0A+5B↑j
                 jmp     short loc_13C82
 ; ---------------------------------------------------------------------------
 
-loc_13C80:                              ; CODE XREF: sub_13C0A+6A↑j
+loc_13C80:                              ; CODE XREF: anim_step_object+6A↑j
                 inc     dl
 
-loc_13C82:                              ; CODE XREF: sub_13C0A+6E↑j
-                                        ; sub_13C0A+74↑j
+loc_13C82:                              ; CODE XREF: anim_step_object+6E↑j
+                                        ; anim_step_object+74↑j
                 mov     al, [bx+9]
                 or      al, al
                 jz      short loc_13C91
@@ -8508,11 +8647,11 @@ loc_13C82:                              ; CODE XREF: sub_13C0A+6E↑j
                 jns     short loc_13C94
                 mov     [bx+8], al
 
-loc_13C91:                              ; CODE XREF: sub_13C0A+7D↑j
+loc_13C91:                              ; CODE XREF: anim_step_object+7D↑j
                 mov     [bx+3], dl
 
-loc_13C94:                              ; CODE XREF: sub_13C0A+55↑j
-                                        ; sub_13C0A+59↑j ...
+loc_13C94:                              ; CODE XREF: anim_step_object+55↑j
+                                        ; anim_step_object+59↑j ...
                 mov     ax, es:[di+22h]
                 add     di, ax
                 add     di, 28h ; '('
@@ -8528,7 +8667,7 @@ loc_13C94:                              ; CODE XREF: sub_13C0A+55↑j
                 mov     ax, es:[di+4]
                 mov     [bx+6], ax
                 retn
-sub_13C0A       endp
+anim_step_object endp
 
 ; ---------------------------------------------------------------------------
                 setalc
@@ -8584,7 +8723,12 @@ loc_13D17:                              ; CODE XREF: seg000:3D11↑j
                 call    sub_13DD3
                 mov     al, 1
                 retn
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; Animation command F8 n: queues event 13 with argument n for the thing.
+
+anim_queue_event proc near
                 xor     ah, ah
                 mov     al, es:[bp+1]
                 mov     dx, ds:0B0h
@@ -8600,12 +8744,19 @@ loc_13D17:                              ; CODE XREF: seg000:3D11↑j
                 inc     word ptr ds:226h
                 pop     si
 
-loc_13D55:                              ; CODE XREF: seg000:3D8E↓j
+loc_13D55:                              ; CODE XREF: anim_queue_action+32↓j
                                         ; seg000:3DA4↓j ...
                 inc     word ptr ds:5C8h
                 xor     al, al
                 retn
-; ---------------------------------------------------------------------------
+anim_queue_event endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Animation command F7 n: queues (A[1], n, thing) into the action list at ds:27E (run by creatures_step).
+
+anim_queue_action proc near
                 push    si
                 push    bx
                 push    cx
@@ -8629,6 +8780,8 @@ loc_13D55:                              ; CODE XREF: seg000:3D8E↓j
                 pop     bx
                 pop     si
                 jmp     short loc_13D55
+anim_queue_action endp
+
 ; ---------------------------------------------------------------------------
                 push    si
                 push    bx
@@ -8708,7 +8861,7 @@ sub_13DD3       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_13DFD       proc near               ; CODE XREF: sub_17A0E+2C↓p
+sub_13DFD       proc near               ; CODE XREF: thing_anim_toggle+2C↓p
                 push    ax
                 push    bx
                 push    cx
@@ -8753,7 +8906,7 @@ sub_13E27       proc near               ; CODE XREF: sub_160DB+152↓p
                 push    ax
                 mov     dx, bx
                 mov     ax, 3
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     ds:0B4h, di
                 pop     ax
                 pop     dx
@@ -8764,7 +8917,7 @@ sub_13E27       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_13E41       proc near               ; CODE XREF: sub_12E27+178↑p
+sub_13E41       proc near               ; CODE XREF: throw_or_drop_held+178↑p
                 push    ax
                 mov     ax, ds:5Eh
                 mov     ds:0B4h, ax
@@ -8777,7 +8930,7 @@ loc_13E4F:                              ; CODE XREF: sub_13E27+18↑j
                 push    dx
                 mov     dx, ax
                 mov     ax, 6
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     si, di
                 pop     dx
                 mov     [si], dl
@@ -8785,7 +8938,7 @@ loc_13E4F:                              ; CODE XREF: sub_13E27+18↑j
                 mov     [si+2], ch
                 mov     dx, [si+6]
                 mov     ax, 2
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     bx, ds:0B4h
                 test    byte ptr es:[di+0Ch], 1
                 jz      short loc_13E83
@@ -8826,9 +8979,10 @@ sub_13E41       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Detaches a thing from its container / room (rec[10] FFh = carried, FEh = nowhere; decrements the container counters [di+1D], [di+1B], [di+1C]).
 
-sub_13EB2       proc near               ; CODE XREF: seg000:2EFC↑p
-                                        ; sub_13F6A↓p ...
+thing_detach    proc near               ; CODE XREF: verb_take+E↑p
+                                        ; things_move_record↓p ...
                 push    ax
                 push    bx
                 push    cx
@@ -8840,7 +8994,7 @@ sub_13EB2       proc near               ; CODE XREF: seg000:2EFC↑p
                 push    ds
                 mov     cx, dx
                 mov     ax, 6
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     al, [di+0Ah]
                 cmp     al, 0FFh
                 jz      short loc_13F2A
@@ -8850,12 +9004,12 @@ sub_13EB2       proc near               ; CODE XREF: seg000:2EFC↑p
                 push    ax
                 mov     dx, [di+6]
                 mov     ax, 2
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     si, di
                 pop     dx
                 push    dx
                 mov     ax, 3
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 dec     byte ptr [di+1Dh]
                 test    byte ptr es:[si+0Ch], 1
                 jz      short loc_13EF3
@@ -8863,20 +9017,20 @@ sub_13EB2       proc near               ; CODE XREF: seg000:2EFC↑p
                 jmp     short loc_13EF6
 ; ---------------------------------------------------------------------------
 
-loc_13EF3:                              ; CODE XREF: sub_13EB2+3A↑j
+loc_13EF3:                              ; CODE XREF: thing_detach+3A↑j
                 dec     byte ptr [di+1Ch]
 
-loc_13EF6:                              ; CODE XREF: sub_13EB2+3F↑j
+loc_13EF6:                              ; CODE XREF: thing_detach+3F↑j
                 pop     dx
                 push    dx
                 mov     ax, 5
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     si, di
                 mov     ds:230h, cx
                 xor     dx, dx
                 xor     bp, bp
 
-loc_13F08:                              ; CODE XREF: sub_13EB2+5F↓j
+loc_13F08:                              ; CODE XREF: thing_detach+5F↓j
                 inc     dx
                 lodsw
                 cmp     cx, ax
@@ -8885,7 +9039,7 @@ loc_13F08:                              ; CODE XREF: sub_13EB2+5F↓j
                 jmp     short loc_13F08
 ; ---------------------------------------------------------------------------
 
-loc_13F13:                              ; CODE XREF: sub_13EB2+5A↑j
+loc_13F13:                              ; CODE XREF: thing_detach+5A↑j
                 pop     dx
                 mov     cx, 2
                 mov     al, 5
@@ -8904,7 +9058,7 @@ loc_13F13:                              ; CODE XREF: sub_13EB2+5A↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_13F2A:                              ; CODE XREF: sub_13EB2+16↑j
+loc_13F2A:                              ; CODE XREF: thing_detach+16↑j
                 or      al, 0FFh
                 pop     ds
                 pop     es
@@ -8918,7 +9072,7 @@ loc_13F2A:                              ; CODE XREF: sub_13EB2+16↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_13F36:                              ; CODE XREF: sub_13EB2+1A↑j
+loc_13F36:                              ; CODE XREF: thing_detach+1A↑j
                 xor     al, al
                 pop     ds
                 pop     es
@@ -8930,19 +9084,20 @@ loc_13F36:                              ; CODE XREF: sub_13EB2+1A↑j
                 pop     bx
                 pop     ax
                 retn
-sub_13EB2       endp
+thing_detach    endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Removes thing dx from the carried list (lets go of it first when it is the held thing); decrements the carried count ds:6AD. [ported from cadaver1/cad 0x13efd by sig16 match]
 
-sub_13F42       proc near               ; CODE XREF: sub_10247+6F6↑p
-                                        ; sub_12E27+195↑p ...
+carried_remove  proc near               ; CODE XREF: game_step+6F6↑p
+                                        ; throw_or_drop_held+195↑p ...
                 cmp     dx, ds:27Ah
                 jnz     short loc_13F4B
                 call    sub_13504
 
-loc_13F4B:                              ; CODE XREF: sub_13F42+4↑j
+loc_13F4B:                              ; CODE XREF: carried_remove+4↑j
                 push    cx
                 push    dx
                 push    di
@@ -8950,9 +9105,9 @@ loc_13F4B:                              ; CODE XREF: sub_13F42+4↑j
                 mov     al, 8
                 mov     dx, 0FFFFh
 
-loc_13F55:                              ; CODE XREF: sub_13F42+19↓j
+loc_13F55:                              ; CODE XREF: carried_remove+19↓j
                 inc     dx
-                call    sub_141A1
+                call    list_next       ; Iterates a list section: al = section (3 doors/zones, 8 carried things ...), dx = index (-1 start); returns the next non-empty entry in di (dx = its index, SF set at the end). [ported from cadaver1/cad 0x1415c by sig16 match]
                 cmp     cx, [di]
                 jnz     short loc_13F55
                 mov     al, 8
@@ -8962,34 +9117,36 @@ loc_13F55:                              ; CODE XREF: sub_13F42+19↓j
                 pop     dx
                 pop     cx
                 retn
-sub_13F42       endp
+carried_remove  endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; ACL op 73: moves records around in the packed record array.
 
-sub_13F6A       proc near               ; CODE XREF: seg000:335A↑p
-                                        ; sub_1792A+8↓p ...
-                call    sub_13EB2
+things_move_record proc near            ; CODE XREF: verb_drink+60↑p
+                                        ; destroy_thing+8↓p ...
+                call    thing_detach    ; Detaches a thing from its container / room (rec[10] FFh = carried, FEh = nowhere; decrements the container counters [di+1D], [di+1B], [di+1C]).
                 jz      short loc_13F76
                 jns     short locret_13F79
-                call    sub_13F42
+                call    carried_remove  ; Removes thing dx from the carried list (lets go of it first when it is the held thing); decrements the carried count ds:6AD. [ported from cadaver1/cad 0x13efd by sig16 match]
                 jmp     short locret_13F79
 ; ---------------------------------------------------------------------------
 
-loc_13F76:                              ; CODE XREF: sub_13F6A+3↑j
+loc_13F76:                              ; CODE XREF: things_move_record+3↑j
                 call    sub_1514D
 
-locret_13F79:                           ; CODE XREF: sub_13F6A+5↑j
-                                        ; sub_13F6A+A↑j
+locret_13F79:                           ; CODE XREF: things_move_record+5↑j
+                                        ; things_move_record+A↑j
                 retn
-sub_13F6A       endp
+things_move_record endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Inserts thing dx into the carried list (section 8), sorted by class, storing the thing id and the word [record+6] (sprite id). [ported from cadaver1/cad 0x13f35 by sig16 match]
 
-sub_13F7A       proc near               ; CODE XREF: seg000:2F01↑p
+carried_add     proc near               ; CODE XREF: verb_take+13↑p
                                         ; sub_163ED+3D↓p ...
                 push    ax
                 push    bx
@@ -9009,21 +9166,21 @@ sub_13F7A       proc near               ; CODE XREF: seg000:2F01↑p
                 jmp     loc_14099
 ; ---------------------------------------------------------------------------
 
-loc_13F9C:                              ; CODE XREF: sub_13F7A+1D↑j
+loc_13F9C:                              ; CODE XREF: carried_add+1D↑j
                 push    di
                 or      cl, cl
                 jz      short loc_1401B
                 dec     cl
                 mov     dx, [di+6]
                 mov     ax, 2
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     ch, es:[di+16h]
                 or      ch, ch
                 jz      short loc_13FC6
                 mov     si, 0FE46h
                 mov     bp, 0FFFFh
 
-loc_13FBA:                              ; CODE XREF: sub_13F7A+48↓j
+loc_13FBA:                              ; CODE XREF: carried_add+48↓j
                 inc     bp
                 lodsb
                 or      al, al
@@ -9033,24 +9190,24 @@ loc_13FBA:                              ; CODE XREF: sub_13F7A+48↓j
                 jmp     short loc_13FC9
 ; ---------------------------------------------------------------------------
 
-loc_13FC6:                              ; CODE XREF: sub_13F7A+38↑j
-                                        ; sub_13F7A+44↑j
+loc_13FC6:                              ; CODE XREF: carried_add+38↑j
+                                        ; carried_add+44↑j
                 mov     bp, 14h
 
-loc_13FC9:                              ; CODE XREF: sub_13F7A+4A↑j
+loc_13FC9:                              ; CODE XREF: carried_add+4A↑j
                 push    ax
                 mov     al, 8
                 call    sub_140A5
                 pop     ax
 
-loc_13FD0:                              ; CODE XREF: sub_13F7A+94↓j
-                                        ; sub_13F7A+9F↓j
+loc_13FD0:                              ; CODE XREF: carried_add+94↓j
+                                        ; carried_add+9F↓j
                 cmp     word ptr [si], 0
                 jz      short loc_14012
                 push    ax
                 mov     dx, [bx+2]
                 mov     ax, 2
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 pop     ax
                 mov     al, es:[di+16h]
                 or      al, al
@@ -9060,7 +9217,7 @@ loc_13FD0:                              ; CODE XREF: sub_13F7A+94↓j
                 mov     dx, 0FFFFh
                 mov     ah, al
 
-loc_13FF2:                              ; CODE XREF: sub_13F7A+80↓j
+loc_13FF2:                              ; CODE XREF: carried_add+80↓j
                 inc     dx
                 lodsb
                 or      al, al
@@ -9078,14 +9235,14 @@ loc_13FF2:                              ; CODE XREF: sub_13F7A+80↓j
                 jmp     short loc_1401B
 ; ---------------------------------------------------------------------------
 
-loc_14012:                              ; CODE XREF: sub_13F7A+59↑j
+loc_14012:                              ; CODE XREF: carried_add+59↑j
                 inc     word ptr ds:5BEh
                 add     si, 4
                 jmp     short loc_13FD0
 ; ---------------------------------------------------------------------------
 
-loc_1401B:                              ; CODE XREF: sub_13F7A+25↑j
-                                        ; sub_13F7A+6C↑j ...
+loc_1401B:                              ; CODE XREF: carried_add+25↑j
+                                        ; carried_add+6C↑j ...
                 mov     dx, ds:5BEh
                 mov     al, 8
                 mov     cx, 4
@@ -9096,7 +9253,7 @@ loc_1401B:                              ; CODE XREF: sub_13F7A+25↑j
                 mov     si, ds:24h
                 mov     dx, ds:5C0h
                 mov     [si], dx
-                call    sub_140C4
+                call    thing_record    ; dx = thing id -> di = its record in memory (FFFFh: the current thing ds:9C), ZF set when none; the A struct is at di + [di+0Ch]. [ported from cadaver1/cad 0x1407f by sig16 match]
                 mov     ax, [di+6]
                 mov     [si+2], ax
                 inc     byte ptr ds:6ADh
@@ -9114,7 +9271,7 @@ loc_1401B:                              ; CODE XREF: sub_13F7A+25↑j
                 dec     dx
                 xor     cx, cx
 
-loc_14063:                              ; CODE XREF: sub_13F7A+F9↓j
+loc_14063:                              ; CODE XREF: carried_add+F9↓j
                 mov     word ptr [si], 4
                 add     si, 2
                 mov     [si], cx
@@ -9127,7 +9284,7 @@ loc_14063:                              ; CODE XREF: sub_13F7A+F9↓j
                 jz      short loc_1408D
                 dec     dx
 
-loc_1407E:                              ; CODE XREF: sub_13F7A+111↓j
+loc_1407E:                              ; CODE XREF: carried_add+111↓j
                 mov     word ptr [si], 0
                 add     si, 2
                 mov     [si], cx
@@ -9135,7 +9292,7 @@ loc_1407E:                              ; CODE XREF: sub_13F7A+111↓j
                 dec     dx
                 jns     short loc_1407E
 
-loc_1408D:                              ; CODE XREF: sub_13F7A+101↑j
+loc_1408D:                              ; CODE XREF: carried_add+101↑j
                 xor     al, al
                 pop     ds
                 pop     es
@@ -9149,7 +9306,7 @@ loc_1408D:                              ; CODE XREF: sub_13F7A+101↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_14099:                              ; CODE XREF: sub_13F7A+1F↑j
+loc_14099:                              ; CODE XREF: carried_add+1F↑j
                 or      al, 1
                 pop     ds
                 pop     es
@@ -9161,14 +9318,14 @@ loc_14099:                              ; CODE XREF: sub_13F7A+1F↑j
                 pop     bx
                 pop     ax
                 retn
-sub_13F7A       endp
+carried_add     endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
 sub_140A5       proc near               ; CODE XREF: sub_11128+11↑p
-                                        ; sub_13F7A+52↑p ...
+                                        ; carried_add+52↑p ...
                 push    ax
                 cbw
                 shl     ax, 1
@@ -9191,9 +9348,10 @@ sub_140A5       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; dx = thing id -> di = its record in memory (FFFFh: the current thing ds:9C), ZF set when none; the A struct is at di + [di+0Ch]. [ported from cadaver1/cad 0x1407f by sig16 match]
 
-sub_140C4       proc near               ; CODE XREF: sub_13F7A+BE↑p
-                                        ; sub_15F98+5A↓p ...
+thing_record    proc near               ; CODE XREF: carried_add+BE↑p
+                                        ; creatures_step+5A↓p ...
                 cbw
                 or      dx, dx
                 jns     short loc_140E6
@@ -9204,7 +9362,7 @@ sub_140C4       proc near               ; CODE XREF: sub_13F7A+BE↑p
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_140D5:                              ; CODE XREF: sub_140C4+8↑j
+loc_140D5:                              ; CODE XREF: thing_record+8↑j
                 push    dx
                 mov     dx, ds:584h
                 add     al, 9
@@ -9216,15 +9374,15 @@ loc_140D5:                              ; CODE XREF: sub_140C4+8↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_140E6:                              ; CODE XREF: sub_140C4+3↑j
+loc_140E6:                              ; CODE XREF: thing_record+3↑j
                 mov     ax, 6
-sub_140C4       endp
+thing_record    endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_140E9       proc near               ; CODE XREF: sub_140C4+18↑p
+sub_140E9       proc near               ; CODE XREF: thing_record+18↑p
                 push    ax
                 push    dx
                 push    si
@@ -9235,7 +9393,7 @@ sub_140E9       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_140EE       proc near               ; CODE XREF: sub_14153+3↓j
+sub_140EE       proc near               ; CODE XREF: table_record_by_id+3↓j
                                         ; sub_1C261+20↓p
                 push    ax
                 push    dx
@@ -9302,8 +9460,9 @@ sub_140EE       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; TAD service 00: ax = table, dx = id -> di = record.
 
-sub_14153       proc near               ; CODE XREF: start+12D↑p
+table_record_by_id proc near            ; CODE XREF: start+12D↑p
                                         ; start+13A↑p ...
                 cmp     ax, 2
                 jz      short sub_140EE
@@ -9331,7 +9490,7 @@ loc_1415B:                              ; CODE XREF: sub_140E9+3↑j
                 pop     dx
                 pop     ax
                 retn
-sub_14153       endp
+table_record_by_id endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -9361,9 +9520,10 @@ sub_14182       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Iterates a list section: al = section (3 doors/zones, 8 carried things ...), dx = index (-1 start); returns the next non-empty entry in di (dx = its index, SF set at the end). [ported from cadaver1/cad 0x1415c by sig16 match]
 
-sub_141A1       proc near               ; CODE XREF: sub_1250E:loc_12599↑p
-                                        ; sub_12614+A1↑p ...
+list_next       proc near               ; CODE XREF: rucksack_open:loc_12599↑p
+                                        ; rucksack_grid+A1↑p ...
                 push    ax
                 push    bx
                 push    si
@@ -9375,7 +9535,7 @@ sub_141A1       proc near               ; CODE XREF: sub_1250E:loc_12599↑p
                 shl     dx, 1
                 add     si, dx
 
-loc_141B4:                              ; CODE XREF: sub_141A1+1F↓j
+loc_141B4:                              ; CODE XREF: list_next+1F↓j
                 cmp     word ptr [si], 0
                 jnz     short loc_141C7
                 add     si, 4
@@ -9383,24 +9543,24 @@ loc_141B4:                              ; CODE XREF: sub_141A1+1F↓j
                 cmp     ax, [di+0Eh]
                 jnz     short loc_141B4
 
-loc_141C2:                              ; CODE XREF: sub_141A1+B↑j
+loc_141C2:                              ; CODE XREF: list_next+B↑j
                 mov     dx, 0FFFFh
                 jmp     short loc_141D0
 ; ---------------------------------------------------------------------------
 
-loc_141C7:                              ; CODE XREF: sub_141A1+16↑j
+loc_141C7:                              ; CODE XREF: list_next+16↑j
                 mov     dx, [si+2]
                 add     bx, dx
                 mov     dx, ax
                 mov     di, bx
 
-loc_141D0:                              ; CODE XREF: sub_141A1+24↑j
+loc_141D0:                              ; CODE XREF: list_next+24↑j
                 pop     si
                 pop     bx
                 pop     ax
                 or      dx, dx
                 retn
-sub_141A1       endp
+list_next       endp
 
 ; ---------------------------------------------------------------------------
                 push    ax
@@ -9514,7 +9674,7 @@ sub_14234       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_14269       proc near               ; CODE XREF: sub_1BBC6:loc_1BBFB↓p
+sub_14269       proc near               ; CODE XREF: level_load:loc_1BBFB↓p
                 mov     es, word ptr ds:784h
                 mov     di, ds:3Eh
                 mov     dx, ds:40h
@@ -9760,7 +9920,7 @@ sub_142EA       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_143CF       proc near               ; CODE XREF: sub_13F42+1D↑p
+sub_143CF       proc near               ; CODE XREF: carried_remove+1D↑p
                                         ; sub_142EA+49↑p ...
                 push    ax
                 push    bx
@@ -9856,7 +10016,7 @@ sub_143CF       endp
 
 
 sub_1444F       proc near               ; CODE XREF: sub_13E41+5F↑p
-                                        ; sub_13F7A+AC↑p ...
+                                        ; carried_add+AC↑p ...
                 push    ax
                 push    bx
                 push    cx
@@ -9881,7 +10041,7 @@ sub_1444F       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1446D       proc near               ; CODE XREF: sub_13EB2+69↑p
+sub_1446D       proc near               ; CODE XREF: thing_detach+69↑p
                 push    ax
                 push    bx
                 push    cx
@@ -10105,9 +10265,10 @@ sub_145A8       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Writes one level object-table section (data length word [table+0Ah], the data, then the index table 4 x [table+0Eh] bytes) for the save game; used for sections 3, 4, 5, 8, 6.
 
-sub_145C2       proc near               ; CODE XREF: sub_1C6B5+A9↓p
-                                        ; sub_1C6B5+B2↓p ...
+savegame_write_section proc near        ; CODE XREF: savegame_write_file+A9↓p
+                                        ; savegame_write_file+B2↓p ...
                 call    sub_140A5
                 mov     ax, [di+0Ah]
                 mov     dx, di
@@ -10205,23 +10366,23 @@ sub_145C2       proc near               ; CODE XREF: sub_1C6B5+A9↓p
                 cmp     cs:word_111C0, 0
                 js      short loc_14669
 
-loc_14666:                              ; CODE XREF: sub_145C2+39↑j
+loc_14666:                              ; CODE XREF: savegame_write_section+39↑j
                 xor     ax, ax
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_14669:                              ; CODE XREF: sub_145C2+2D↑j
-                                        ; sub_145C2+35↑j ...
+loc_14669:                              ; CODE XREF: savegame_write_section+2D↑j
+                                        ; savegame_write_section+35↑j ...
                 mov     ax, 0FFFFh
                 retn
-sub_145C2       endp
+savegame_write_section endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1466D       proc near               ; CODE XREF: sub_1C8D3+102↓p
-                                        ; sub_1C8D3+107↓p ...
+sub_1466D       proc near               ; CODE XREF: savegame_read_file+102↓p
+                                        ; savegame_read_file+107↓p ...
                 call    sub_140A5
                 mov     dx, di
                 mov     ax, ds
@@ -10400,14 +10561,15 @@ sub_14741       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Room entry, wall part: expands the wall record (room_expand_wall_columns), clears the 4 door rectangles at ds:5E4..5F3 (FFFF = none), sets ds:5D1/5D2 = room record bytes +14h/+15h (wall thickness in 1/8 cells: x0 >= 5D2 and y0 >= 5D1 for a walkable box), and ds:5DF / ds:5E0 = 2 + 8*(columns with a right wall) / 10 + 8*(columns with a left wall) (the L-shaped corner region where a box is blocked). [ported from cadaver1/cad 0x14714 by sig16 match]
 
-sub_14759       proc near               ; CODE XREF: sub_14A45+11↓p
+room_setup_walls proc near              ; CODE XREF: room_build_objects+11↓p
                 mov     dx, ds:232h
-                call    sub_13A3E
+                call    room_expand_wall_columns ; Expands the current room's wall record (MP1 section 1) into the grid buffer at es:09C2 (2-byte cell stride, 16 bytes per row): byte 0 = slots per column, then the right-wall columns (thing[+4] = room width) and the left-wall columns (thing[+5] = room height), each a bottom-to-top stack of wall tile ids. Layout verified by reconstructing the whole room shell (tools/roomview.py render_shell).
                 jns     short loc_14765
                 call    sub_13A20
 
-loc_14765:                              ; CODE XREF: sub_14759+7↑j
+loc_14765:                              ; CODE XREF: room_setup_walls+7↑j
                 mov     ds:5C6h, di
                 mov     ax, 0FFFFh
                 mov     bx, 5E4h
@@ -10434,8 +10596,8 @@ loc_14765:                              ; CODE XREF: sub_14759+7↑j
                 mov     word ptr ds:21Ch, 0
                 push    word ptr ds:5C6h
 
-loc_147C8:                              ; CODE XREF: sub_14759+24D↓j
-                                        ; sub_14759+274↓j ...
+loc_147C8:                              ; CODE XREF: room_setup_walls+24D↓j
+                                        ; room_setup_walls+274↓j ...
                 xor     ah, ah
                 mov     al, [di+1]
                 or      al, al
@@ -10443,12 +10605,12 @@ loc_147C8:                              ; CODE XREF: sub_14759+24D↓j
                 jmp     loc_1498E
 ; ---------------------------------------------------------------------------
 
-loc_147D4:                              ; CODE XREF: sub_14759+76↑j
+loc_147D4:                              ; CODE XREF: room_setup_walls+76↑j
                 jns     short loc_147D9
                 jmp     loc_148D1
 ; ---------------------------------------------------------------------------
 
-loc_147D9:                              ; CODE XREF: sub_14759:loc_147D4↑j
+loc_147D9:                              ; CODE XREF: room_setup_walls:loc_147D4↑j
                 mov     dx, 280h
                 mul     dx
                 mov     ds:5C8h, ax
@@ -10468,10 +10630,10 @@ loc_147D9:                              ; CODE XREF: sub_14759:loc_147D4↑j
                 jmp     short loc_14811
 ; ---------------------------------------------------------------------------
 
-loc_1480F:                              ; CODE XREF: sub_14759+AC↑j
+loc_1480F:                              ; CODE XREF: room_setup_walls+AC↑j
                 add     bp, cx
 
-loc_14811:                              ; CODE XREF: sub_14759+B4↑j
+loc_14811:                              ; CODE XREF: room_setup_walls+B4↑j
                 push    word ptr ds:5C8h
                 push    si
                 cmp     word ptr ds:5BEh, 0
@@ -10485,7 +10647,7 @@ loc_14811:                              ; CODE XREF: sub_14759+B4↑j
                 xor     ch, ch
                 mov     cl, al
 
-loc_1482E:                              ; CODE XREF: sub_14759+DA↓j
+loc_1482E:                              ; CODE XREF: room_setup_walls+DA↓j
                 cmp     dl, [si]
                 jz      short loc_14837
                 inc     si
@@ -10493,12 +10655,12 @@ loc_1482E:                              ; CODE XREF: sub_14759+DA↓j
                 jmp     short loc_14892
 ; ---------------------------------------------------------------------------
 
-loc_14837:                              ; CODE XREF: sub_14759+D7↑j
+loc_14837:                              ; CODE XREF: room_setup_walls+D7↑j
                 inc     si
                 mov     si, 5E4h
                 mov     cx, 4
 
-loc_1483E:                              ; CODE XREF: sub_14759+ED↓j
+loc_1483E:                              ; CODE XREF: room_setup_walls+ED↓j
                 cmp     word ptr [si], 0
                 js      short loc_1484A
                 add     si, 4
@@ -10506,7 +10668,7 @@ loc_1483E:                              ; CODE XREF: sub_14759+ED↓j
                 jmp     short loc_14892
 ; ---------------------------------------------------------------------------
 
-loc_1484A:                              ; CODE XREF: sub_14759+E8↑j
+loc_1484A:                              ; CODE XREF: room_setup_walls+E8↑j
                 add     si, 4
                 push    si
                 add     cl, cl
@@ -10539,8 +10701,8 @@ loc_1484A:                              ; CODE XREF: sub_14759+E8↑j
                 add     dl, 7
                 mov     [si-3], dl
 
-loc_14892:                              ; CODE XREF: sub_14759+C2↑j
-                                        ; sub_14759+CF↑j ...
+loc_14892:                              ; CODE XREF: room_setup_walls+C2↑j
+                                        ; room_setup_walls+CF↑j ...
                 pop     si
                 pop     word ptr ds:5C8h
                 push    ax
@@ -10565,19 +10727,19 @@ loc_14892:                              ; CODE XREF: sub_14759+C2↑j
                 jmp     loc_1498E
 ; ---------------------------------------------------------------------------
 
-loc_148D1:                              ; CODE XREF: sub_14759+7D↑j
+loc_148D1:                              ; CODE XREF: room_setup_walls+7D↑j
                 test    al, 40h
                 jnz     short loc_148D8
                 jmp     loc_1498E
 ; ---------------------------------------------------------------------------
 
-loc_148D8:                              ; CODE XREF: sub_14759+17A↑j
+loc_148D8:                              ; CODE XREF: room_setup_walls+17A↑j
                 test    al, 4
                 jz      short loc_148DF
                 jmp     loc_1498E
 ; ---------------------------------------------------------------------------
 
-loc_148DF:                              ; CODE XREF: sub_14759+181↑j
+loc_148DF:                              ; CODE XREF: room_setup_walls+181↑j
                 push    word ptr ds:216h
                 and     ax, 0Fh
                 dec     ax
@@ -10606,10 +10768,10 @@ loc_148DF:                              ; CODE XREF: sub_14759+181↑j
                 jmp     short loc_14934
 ; ---------------------------------------------------------------------------
 
-loc_14930:                              ; CODE XREF: sub_14759+1CF↑j
+loc_14930:                              ; CODE XREF: room_setup_walls+1CF↑j
                 inc     word ptr ds:5BCh
 
-loc_14934:                              ; CODE XREF: sub_14759+1D5↑j
+loc_14934:                              ; CODE XREF: room_setup_walls+1D5↑j
                 mov     ds:5C2h, di
                 add     di, 20h ; ' '
                 mov     cx, es:[di]
@@ -10636,8 +10798,8 @@ loc_14934:                              ; CODE XREF: sub_14759+1D5↑j
                 mov     ax, ds:216h
                 call    sub_121CD
 
-loc_1498E:                              ; CODE XREF: sub_14759+78↑j
-                                        ; sub_14759+175↑j ...
+loc_1498E:                              ; CODE XREF: room_setup_walls+78↑j
+                                        ; room_setup_walls+175↑j ...
                 mov     bx, ds:5Eh
                 add     word ptr ds:5C6h, 2
                 mov     di, ds:5C6h
@@ -10647,7 +10809,7 @@ loc_1498E:                              ; CODE XREF: sub_14759+78↑j
                 jmp     loc_147C8
 ; ---------------------------------------------------------------------------
 
-loc_149A9:                              ; CODE XREF: sub_14759+24B↑j
+loc_149A9:                              ; CODE XREF: room_setup_walls+24B↑j
                 mov     word ptr ds:5BEh, 0
                 mov     ax, ds:21Ah
                 add     ds:5BAh, ax
@@ -10662,7 +10824,7 @@ loc_149A9:                              ; CODE XREF: sub_14759+24B↑j
                 jmp     loc_147C8
 ; ---------------------------------------------------------------------------
 
-loc_149D0:                              ; CODE XREF: sub_14759+272↑j
+loc_149D0:                              ; CODE XREF: room_setup_walls+272↑j
                 mov     word ptr ds:5BAh, 0
                 mov     word ptr ds:5BCh, 1
                 pop     di
@@ -10676,7 +10838,7 @@ loc_149D0:                              ; CODE XREF: sub_14759+272↑j
                 jmp     loc_147C8
 ; ---------------------------------------------------------------------------
 
-loc_149F5:                              ; CODE XREF: sub_14759+26A↑j
+loc_149F5:                              ; CODE XREF: room_setup_walls+26A↑j
                 mov     ax, 0FFFFh
                 mov     ss:[si+0Ah], ax
                 mov     ss:[si+0Ch], ax
@@ -10687,14 +10849,14 @@ loc_149F5:                              ; CODE XREF: sub_14759+26A↑j
                 xor     ax, ax
                 mov     dx, 10h
 
-loc_14A0C:                              ; CODE XREF: sub_14759+2BB↓j
+loc_14A0C:                              ; CODE XREF: room_setup_walls+2BB↓j
                 cmp     byte ptr [di], 0
                 jz      short loc_14A16
                 inc     ax
                 add     di, dx
                 loop    loc_14A0C
 
-loc_14A16:                              ; CODE XREF: sub_14759+2B6↑j
+loc_14A16:                              ; CODE XREF: room_setup_walls+2B6↑j
                 shl     ax, 1
                 shl     ax, 1
                 shl     ax, 1
@@ -10706,27 +10868,28 @@ loc_14A16:                              ; CODE XREF: sub_14759+2B6↑j
                 mov     cl, [bx+5]
                 xor     ax, ax
 
-loc_14A2E:                              ; CODE XREF: sub_14759+2DD↓j
+loc_14A2E:                              ; CODE XREF: room_setup_walls+2DD↓j
                 cmp     byte ptr [di], 0
                 jz      short loc_14A38
                 inc     ax
                 add     di, dx
                 loop    loc_14A2E
 
-loc_14A38:                              ; CODE XREF: sub_14759+2D8↑j
+loc_14A38:                              ; CODE XREF: room_setup_walls+2D8↑j
                 shl     ax, 1
                 shl     ax, 1
                 shl     ax, 1
                 add     ax, 0Ah
                 mov     ds:5E0h, al
                 retn
-sub_14759       endp
+room_setup_walls endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Builds the 50-byte object entries from the room list (1000:4A00..4C50, layout in docs/formats.md 6.12), then room_setup_walls and the exit list (1000:4CFA..4ECD, reproduced in tools/roomexits.py). [ported from cadaver1/cad 0x14a00 by sig16 match]
 
-sub_14A45       proc near               ; CODE XREF: sub_1DAB1+122↓p
+room_build_objects proc near            ; CODE XREF: room_enter+122↓p
                 push    ax
                 push    bx
                 push    cx
@@ -10737,12 +10900,12 @@ sub_14A45       proc near               ; CODE XREF: sub_1DAB1+122↓p
                 push    es
                 push    ds
 
-loc_14A4E:                              ; CODE XREF: sub_14A45+C↓j
+loc_14A4E:                              ; CODE XREF: room_build_objects+C↓j
                 call    sub_14A73
                 jnz     short loc_14A4E
                 call    sub_150DD
-                call    sub_14759
-                call    sub_14D3F
+                call    room_setup_walls ; Room entry, wall part: expands the wall record (room_expand_wall_columns), clears the 4 door rectangles at ds:5E4..5F3 (FFFF = none), sets ds:5D1/5D2 = room record bytes +14h/+15h (wall thickness in 1/8 cells: x0 >= 5D2 and y0 >= 5D1 for a walkable box), and ds:5DF / ds:5E0 = 2 + 8*(columns with a right wall) / 10 + 8*(columns with a left wall) (the L-shaped corner region where a box is blocked). [ported from cadaver1/cad 0x14714 by sig16 match]
+                call    room_build_exits ; Builds the exit entries (ss:[3A] list, count ds:22E) of the current room from the door ids in the room record and MP2 section 1 (door positions) - see tools/roomexits.py / docs/formats.md 6.12. Reproduced exactly for all 72 rooms of level 1. [ported from cadaver1/cad 0x14cfa by sig16 match]
                 mov     si, ds:30h
                 mov     di, ds:2Ah
                 xor     dh, dh
@@ -10757,13 +10920,13 @@ loc_14A4E:                              ; CODE XREF: sub_14A45+C↓j
                 pop     bx
                 pop     ax
                 retn
-sub_14A45       endp
+room_build_objects endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_14A73       proc near               ; CODE XREF: sub_14A45:loc_14A4E↑p
+sub_14A73       proc near               ; CODE XREF: room_build_objects:loc_14A4E↑p
                 mov     di, ds:30h
                 mov     si, di
                 mov     ax, ds
@@ -10808,7 +10971,7 @@ loc_14AAB:                              ; CODE XREF: sub_14A73+4F↓j
                 mov     dx, ds:232h
                 push    word ptr ds:5C8h
                 mov     ax, 5
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 pop     word ptr ds:5C8h
                 mov     ds:5C2h, di
                 mov     si, ds:2Ah
@@ -10829,7 +10992,7 @@ loc_14B06:                              ; CODE XREF: sub_14A73+212↓j
                 push    word ptr ds:5C2h
                 push    si
                 mov     ax, 6
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 pop     si
                 mov     al, [di+3]
                 test    al, 80h
@@ -10847,7 +11010,7 @@ loc_14B37:                              ; CODE XREF: sub_14A73+BF↑j
                 push    si
                 push    di
                 mov     ax, 2
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     bx, di
                 pop     di
                 pop     si
@@ -10870,7 +11033,7 @@ loc_14B56:                              ; CODE XREF: sub_14A73+11A↓j
                 push    ds
                 mov     dx, [si+2Eh]
                 push    dx
-                call    sub_13EB2
+                call    thing_detach    ; Detaches a thing from its container / room (rec[10] FFh = carried, FEh = nowhere; decrements the container counters [di+1D], [di+1B], [di+1C]).
                 pop     dx
                 mov     ax, 6
                 call    sub_143CF
@@ -10906,7 +11069,7 @@ loc_14B9B:                              ; CODE XREF: sub_14A73+124↑j
                 mov     [si+22h], al
                 cmp     al, 0FFh
                 jz      short loc_14BA5
-                call    sub_115B1
+                call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
 
 loc_14BA5:                              ; CODE XREF: sub_14A73+12D↑j
                 test    byte ptr es:[bx+0Ch], 1
@@ -10967,7 +11130,7 @@ loc_14C19:                              ; CODE XREF: sub_14A73+19F↑j
                 mov     si, di
                 sub     si, 2
                 sub     di, 20h ; ' '
-                call    sub_18DDB
+                call    sprite_load_from_vram ; dx = sprite number, ds:bx = object, es:di = destination. Reads the PCMAN sprite directory at A000:A000 (VRAM plane 2, or plane 3 when the directory word's high byte is >= 6, read map select 2/3), copies hot_x/hot_y into object+4/+6 and then rep movsw's the w,h header plus bitmap into RAM. Traced in tools/dosemu (reads at 1000:8E1A come from VRAM offsets A000h+(dir+6)*16). Record format: tools/pcman.py. [ported from cadaver1/cad 0x18d86 by sig16 match]
                 mov     ax, si
                 pop     si
                 mov     [si+1Eh], ax
@@ -11028,7 +11191,7 @@ loc_14CA0:                              ; CODE XREF: sub_14A73+285↓j
                 add     word ptr ds:5C2h, 2
                 mov     dx, [di]
                 mov     ax, 6
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 test    byte ptr [di+3], 8
                 pushf
                 and     byte ptr [di+3], 0F7h
@@ -11037,13 +11200,13 @@ loc_14CA0:                              ; CODE XREF: sub_14A73+285↓j
                 mov     si, di
                 mov     dx, [si+6]
                 mov     ax, 2
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     dl, [si]
                 mov     dh, [si+1]
                 mov     ch, [si+2]
                 mov     bp, 0Fh
                 push    si
-                call    sub_11D06
+                call    arrival_free_spot ; Free-spot search for an object that stands on the player's landing spot after a door (called by room_enter 1DA60 up to twice per object, mask in bp: 0Fh minus the direction back to the door, then 3Fh). The box dl,dh,ch (x1, y1, z) of the object (size from its sprite header, es:di) is shifted by the (mask, handler) table in the code segment just before it (cs:1CD4 in the Payoff; mask: bit 1 up, 2 down, 4 left, 8 right, 10h z up, 20h z down) in growing steps of 4; every try is tested against the room (ds:5F4/5F5, ds:5D1/5D2, z) and all other engine entries; returns ZF clear with the shifted registers when a spot was found. See docs/formats.md (landing after a door). [ported from cadaver1/cad 0x11cc1 by sig16 match]
                 pop     si
                 jnz     short loc_14CEA
                 mov     dl, [si]
@@ -11051,7 +11214,7 @@ loc_14CA0:                              ; CODE XREF: sub_14A73+285↓j
                 mov     ch, [si+2]
                 mov     bp, 3Fh ; '?'
                 push    si
-                call    sub_11D06
+                call    arrival_free_spot ; Free-spot search for an object that stands on the player's landing spot after a door (called by room_enter 1DA60 up to twice per object, mask in bp: 0Fh minus the direction back to the door, then 3Fh). The box dl,dh,ch (x1, y1, z) of the object (size from its sprite header, es:di) is shifted by the (mask, handler) table in the code segment just before it (cs:1CD4 in the Payoff; mask: bit 1 up, 2 down, 4 left, 8 right, 10h z up, 20h z down) in growing steps of 4; every try is tested against the room (ds:5F4/5F5, ds:5D1/5D2, z) and all other engine entries; returns ZF clear with the shifted registers when a spot was found. See docs/formats.md (landing after a door). [ported from cadaver1/cad 0x11cc1 by sig16 match]
                 pop     si
 
 loc_14CEA:                              ; CODE XREF: sub_14A73+265↑j
@@ -11079,7 +11242,7 @@ sub_14A73       endp
 
 
 sub_14CFE       proc near               ; CODE XREF: sub_14A73+1FD↑p
-                                        ; sub_15227+11B↓p
+                                        ; object_entry_add+11B↓p
                 mov     cl, 4
                 mov     al, es:[bx+0Eh]
                 or      al, al
@@ -11117,8 +11280,9 @@ sub_14CFE       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Builds the exit entries (ss:[3A] list, count ds:22E) of the current room from the door ids in the room record and MP2 section 1 (door positions) - see tools/roomexits.py / docs/formats.md 6.12. Reproduced exactly for all 72 rooms of level 1. [ported from cadaver1/cad 0x14cfa by sig16 match]
 
-sub_14D3F       proc near               ; CODE XREF: sub_14A45+14↑p
+room_build_exits proc near              ; CODE XREF: room_build_objects+14↑p
                 mov     word ptr ds:22Eh, 0
                 mov     si, ds:3Ah
                 mov     bx, ds:5Eh
@@ -11129,12 +11293,12 @@ sub_14D3F       proc near               ; CODE XREF: sub_14A45+14↑p
                 jmp     locret_14F12
 ; ---------------------------------------------------------------------------
 
-loc_14D59:                              ; CODE XREF: sub_14D3F+15↑j
+loc_14D59:                              ; CODE XREF: room_build_exits+15↑j
                 mov     bp, bx
                 add     bp, 6
 
-loc_14D5E:                              ; CODE XREF: sub_14D3F+28↓j
-                                        ; sub_14D3F:loc_14F05↓j
+loc_14D5E:                              ; CODE XREF: room_build_exits+28↓j
+                                        ; room_build_exits:loc_14F05↓j
                 mov     dx, ds:[bp+0]
                 add     bp, 2
                 or      dx, dx
@@ -11145,7 +11309,7 @@ loc_14D5E:                              ; CODE XREF: sub_14D3F+28↓j
                 push    si
                 push    bx
                 mov     ax, 4
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 pop     bx
                 pop     si
                 mov     bp, di
@@ -11166,13 +11330,13 @@ loc_14D5E:                              ; CODE XREF: sub_14D3F+28↓j
                 inc     dl
                 mov     ch, 0
 
-loc_14D9E:                              ; CODE XREF: sub_14D3F+59↑j
+loc_14D9E:                              ; CODE XREF: room_build_exits+59↑j
                 mov     al, [bx+3]
                 sub     dh, al
                 jmp     short loc_14DB7
 ; ---------------------------------------------------------------------------
 
-loc_14DA5:                              ; CODE XREF: sub_14D3F+50↑j
+loc_14DA5:                              ; CODE XREF: room_build_exits+50↑j
                 mov     ch, 3
                 mov     al, [bx+3]
                 sub     dh, al
@@ -11180,11 +11344,11 @@ loc_14DA5:                              ; CODE XREF: sub_14D3F+50↑j
                 inc     dh
                 mov     ch, 1
 
-loc_14DB2:                              ; CODE XREF: sub_14D3F+6D↑j
+loc_14DB2:                              ; CODE XREF: room_build_exits+6D↑j
                 mov     al, [bx+1]
                 sub     dl, al
 
-loc_14DB7:                              ; CODE XREF: sub_14D3F+64↑j
+loc_14DB7:                              ; CODE XREF: room_build_exits+64↑j
                 pop     ax
                 add     al, ch
                 push    dx
@@ -11195,7 +11359,7 @@ loc_14DB7:                              ; CODE XREF: sub_14D3F+64↑j
                 push    bp
                 push    cx
                 mov     ax, 2
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 pop     cx
                 pop     bp
                 pop     bx
@@ -11253,27 +11417,27 @@ loc_14DB7:                              ; CODE XREF: sub_14D3F+64↑j
                 jmp     short loc_14E4E
 ; ---------------------------------------------------------------------------
 
-loc_14E42:                              ; CODE XREF: sub_14D3F+FC↑j
+loc_14E42:                              ; CODE XREF: room_build_exits+FC↑j
                 mov     ax, es:[si+0Eh]
                 or      ch, ch
                 jnz     short loc_14E4E
                 mov     ax, es:[si+0Ch]
 
-loc_14E4E:                              ; CODE XREF: sub_14D3F+101↑j
-                                        ; sub_14D3F+109↑j
+loc_14E4E:                              ; CODE XREF: room_build_exits+101↑j
+                                        ; room_build_exits+109↑j
                 mov     [di], al
                 add     di, ds:5BEh
                 mov     [di], al
                 pop     es
                 pop     si
 
-loc_14E58:                              ; CODE XREF: sub_14D3F+CE↑j
+loc_14E58:                              ; CODE XREF: room_build_exits+CE↑j
                 pop     di
                 pop     dx
                 sub     word ptr ss:[si+3], 4
                 add     dh, 4
 
-loc_14E62:                              ; CODE XREF: sub_14D3F+C0↑j
+loc_14E62:                              ; CODE XREF: room_build_exits+C0↑j
                 mov     ax, es:[di+12h]
                 mov     ds:5BCh, ax
                 cmp     ax, 8
@@ -11311,26 +11475,26 @@ loc_14E62:                              ; CODE XREF: sub_14D3F+C0↑j
                 jmp     short loc_14EBA
 ; ---------------------------------------------------------------------------
 
-loc_14EAE:                              ; CODE XREF: sub_14D3F+168↑j
+loc_14EAE:                              ; CODE XREF: room_build_exits+168↑j
                 mov     ax, es:[si+0Eh]
                 or      ch, ch
                 jnz     short loc_14EBA
                 mov     ax, es:[si+0Ch]
 
-loc_14EBA:                              ; CODE XREF: sub_14D3F+16D↑j
-                                        ; sub_14D3F+175↑j
+loc_14EBA:                              ; CODE XREF: room_build_exits+16D↑j
+                                        ; room_build_exits+175↑j
                 mov     [di], al
                 mov     [di+1], al
                 pop     es
                 pop     si
 
-loc_14EC1:                              ; CODE XREF: sub_14D3F+13D↑j
+loc_14EC1:                              ; CODE XREF: room_build_exits+13D↑j
                 pop     di
                 pop     dx
                 sub     word ptr ss:[si+2], 4
                 add     dl, 4
 
-loc_14ECB:                              ; CODE XREF: sub_14D3F+12D↑j
+loc_14ECB:                              ; CODE XREF: room_build_exits+12D↑j
                 mov     ax, ds:5BAh
                 add     dl, al
                 dec     dl
@@ -11354,24 +11518,24 @@ loc_14ECB:                              ; CODE XREF: sub_14D3F+12D↑j
                 jmp     short loc_14F08
 ; ---------------------------------------------------------------------------
 
-loc_14F05:                              ; CODE XREF: sub_14D3F+1C2↑j
+loc_14F05:                              ; CODE XREF: room_build_exits+1C2↑j
                 jmp     loc_14D5E
 ; ---------------------------------------------------------------------------
 
-loc_14F08:                              ; CODE XREF: sub_14D3F+1C4↑j
+loc_14F08:                              ; CODE XREF: room_build_exits+1C4↑j
                 mov     ax, 0FFFFh
                 mov     ss:[si], ax
                 mov     ss:[si+2], ax
 
-locret_14F12:                           ; CODE XREF: sub_14D3F+17↑j
+locret_14F12:                           ; CODE XREF: room_build_exits+17↑j
                 retn
-sub_14D3F       endp
+room_build_exits endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_14F13       proc near               ; CODE XREF: sub_14A45+21↑p
+sub_14F13       proc near               ; CODE XREF: room_build_objects+21↑p
                 mov     cx, ds:224h
                 or      cx, cx
                 jz      short locret_14F1D
@@ -11481,8 +11645,8 @@ sub_14F4D       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_14FCB       proc near               ; CODE XREF: sub_14759+161↑p
-                                        ; sub_14759+211↑p
+sub_14FCB       proc near               ; CODE XREF: room_setup_walls+161↑p
+                                        ; room_setup_walls+211↑p
                 push    ax
                 push    bx
                 push    cx
@@ -11629,7 +11793,7 @@ sub_14FCB       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_150DD       proc near               ; CODE XREF: sub_14A45+E↑p
+sub_150DD       proc near               ; CODE XREF: room_build_objects+E↑p
                 mov     ax, ds
                 mov     es, ax
                 mov     di, ds:38h
@@ -11690,7 +11854,7 @@ loc_1512D:                              ; CODE XREF: sub_1511C+25↓j
                 js      short loc_1513E
                 mov     dx, [si+2Eh]
                 mov     ax, 6
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     [si+0Ah], di
 
 loc_1513E:                              ; CODE XREF: sub_1511C+14↑j
@@ -11712,21 +11876,22 @@ sub_1511C       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1514D       proc near               ; CODE XREF: sub_13F6A:loc_13F76↑p
+sub_1514D       proc near               ; CODE XREF: things_move_record:loc_13F76↑p
                                         ; seg000:79F8↓p ...
                 push    ax
                 mov     al, [di+0Ah]
                 cmp     al, ds:232h
                 pop     ax
-                jz      short sub_15159
+                jz      short object_entry_free ; Frees an object slot (ds:2A table) and stops the sound it started.
                 retn
 sub_1514D       endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Frees an object slot (ds:2A table) and stops the sound it started.
 
-sub_15159       proc near               ; CODE XREF: seg000:2F07↑p
+object_entry_free proc near             ; CODE XREF: verb_take+19↑p
                                         ; sub_1514D+9↑j ...
                 push    ax
                 push    bx
@@ -11742,7 +11907,7 @@ sub_15159       proc near               ; CODE XREF: seg000:2F07↑p
                 call    sub_157BF
                 pop     si
                 push    si
-                call    sub_15770
+                call    gravity_scan    ; Gravity: finds things that must fall (header byte 0Ch bit 0 set) and starts their fall (thing_fall).
                 pop     si
                 xor     ax, ax
                 mov     [si+1Ah], ax
@@ -11752,9 +11917,9 @@ sub_15159       proc near               ; CODE XREF: seg000:2F07↑p
                 mov     al, [si+22h]
                 cmp     al, 0FFh
                 jz      short loc_15184
-                call    sub_11658
+                call    sound_stop      ; Stop sound AL: clears sound_flags[AL+1], writes AL+1 into the driver's stop byte [0Ch], then (Beeper/Tandy) calls sound_restart_looping. [ported from cadaver1/cad 0x11613 by sig16 match]
 
-loc_15184:                              ; CODE XREF: sub_15159+26↑j
+loc_15184:                              ; CODE XREF: object_entry_free+26↑j
                 mov     dx, [si+16h]
                 mov     cl, [si+15h]
                 mov     bp, cx
@@ -11764,7 +11929,7 @@ loc_15184:                              ; CODE XREF: sub_15159+26↑j
                 jz      short loc_15198
                 rol     bl, cl
 
-loc_15198:                              ; CODE XREF: sub_15159+3B↑j
+loc_15198:                              ; CODE XREF: object_entry_free+3B↑j
                 mov     bh, bl
                 not     bh
                 test    byte ptr [si+27h], 1
@@ -11773,10 +11938,10 @@ loc_15198:                              ; CODE XREF: sub_15159+3B↑j
                 jmp     short loc_151AC
 ; ---------------------------------------------------------------------------
 
-loc_151A8:                              ; CODE XREF: sub_15159+47↑j
+loc_151A8:                              ; CODE XREF: object_entry_free+47↑j
                 dec     word ptr ds:220h
 
-loc_151AC:                              ; CODE XREF: sub_15159+4D↑j
+loc_151AC:                              ; CODE XREF: object_entry_free+4D↑j
                 mov     word ptr [si], 0FFFFh
                 shr     bp, 1
                 shr     bp, 1
@@ -11793,7 +11958,7 @@ loc_151AC:                              ; CODE XREF: sub_15159+4D↑j
                 mov     bp, 10h
                 xor     dx, dx
 
-loc_151D5:                              ; CODE XREF: sub_15159+90↓j
+loc_151D5:                              ; CODE XREF: object_entry_free+90↓j
                 cmp     [si], dx
                 js      short loc_151E5
                 mov     al, [di]
@@ -11801,11 +11966,11 @@ loc_151D5:                              ; CODE XREF: sub_15159+90↓j
                 jz      short loc_151E1
                 dec     word ptr [si]
 
-loc_151E1:                              ; CODE XREF: sub_15159+84↑j
+loc_151E1:                              ; CODE XREF: object_entry_free+84↑j
                 and     al, bh
                 mov     [di], al
 
-loc_151E5:                              ; CODE XREF: sub_15159+7E↑j
+loc_151E5:                              ; CODE XREF: object_entry_free+7E↑j
                 add     di, bp
                 add     si, bp
                 loop    loc_151D5
@@ -11820,14 +11985,14 @@ loc_151E5:                              ; CODE XREF: sub_15159+7E↑j
                 pop     bx
                 pop     ax
                 retn
-sub_15159       endp
+object_entry_free endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_151F8       proc near               ; CODE XREF: sub_15159+92↑p
-                                        ; sub_15227+120↓p
+sub_151F8       proc near               ; CODE XREF: object_entry_free+92↑p
+                                        ; object_entry_add+120↓p
                 xor     cx, cx
                 mov     si, ds:2Ah
                 mov     bp, 32h ; '2'
@@ -11859,30 +12024,31 @@ sub_1521D       proc near               ; CODE XREF: sub_160DB+171↓p
                                         ; sub_160DB:loc_162D9↓p ...
                 mov     al, [si+0Ah]
                 cmp     al, ds:232h
-                jz      short sub_15227
+                jz      short object_entry_add ; Puts an object in the room slot table (ds:2A, 50 bytes per slot): copies the header flag byte (+27h), starts the sprite header byte 1Eh sound, patches a zero weight byte to 0Ah.
                 retn
 sub_1521D       endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Puts an object in the room slot table (ds:2A, 50 bytes per slot): copies the header flag byte (+27h), starts the sprite header byte 1Eh sound, patches a zero weight byte to 0Ah.
 
-sub_15227       proc near               ; CODE XREF: sub_12E27+1A8↑p
+object_entry_add proc near              ; CODE XREF: throw_or_drop_held+1A8↑p
                                         ; sub_1521D+7↑j ...
                 test    byte ptr es:[di+0Ch], 1
                 jnz     short loc_15230
                 jmp     short loc_15234
 ; ---------------------------------------------------------------------------
 
-loc_15230:                              ; CODE XREF: sub_15227+5↑j
+loc_15230:                              ; CODE XREF: object_entry_add+5↑j
                 mov     bh, 1
                 jmp     short loc_15236
 ; ---------------------------------------------------------------------------
 
-loc_15234:                              ; CODE XREF: sub_15227+7↑j
+loc_15234:                              ; CODE XREF: object_entry_add+7↑j
                 xor     bh, bh
 
-loc_15236:                              ; CODE XREF: sub_15227+B↑j
+loc_15236:                              ; CODE XREF: object_entry_add+B↑j
                 mov     cx, 60h ; '`'
                 push    si
                 mov     si, ds:2Ah
@@ -11890,7 +12056,7 @@ loc_15236:                              ; CODE XREF: sub_15227+B↑j
                 xor     dx, dx
                 xor     ax, ax
 
-loc_15244:                              ; CODE XREF: sub_15227+29↓j
+loc_15244:                              ; CODE XREF: object_entry_add+29↓j
                 cmp     [si], ax
                 js      short loc_15252
                 add     si, 32h ; '2'
@@ -11898,7 +12064,7 @@ loc_15244:                              ; CODE XREF: sub_15227+29↓j
                 add     dx, 10h
                 loop    loc_15244
 
-loc_15252:                              ; CODE XREF: sub_15227+1F↑j
+loc_15252:                              ; CODE XREF: object_entry_add+1F↑j
                 mov     [si+1Ah], ax
                 mov     [si+18h], ax
                 mov     [si+2Ah], ax
@@ -11913,11 +12079,11 @@ loc_15252:                              ; CODE XREF: sub_15227+1F↑j
                 jmp     short loc_1527D
 ; ---------------------------------------------------------------------------
 
-loc_15276:                              ; CODE XREF: sub_15227+43↑j
+loc_15276:                              ; CODE XREF: object_entry_add+43↑j
                 mov     [si+14h], bl
                 inc     word ptr ds:220h
 
-loc_1527D:                              ; CODE XREF: sub_15227+4D↑j
+loc_1527D:                              ; CODE XREF: object_entry_add+4D↑j
                 cmp     es:[di+16h], al
                 jns     short loc_1528D
                 test    byte ptr [si+12h], 40h
@@ -11925,7 +12091,7 @@ loc_1527D:                              ; CODE XREF: sub_15227+4D↑j
                 or      byte ptr [si+12h], 40h
                 popf
 
-loc_1528D:                              ; CODE XREF: sub_15227+5A↑j
+loc_1528D:                              ; CODE XREF: object_entry_add+5A↑j
                 cmp     byte ptr es:[di+16h], 10h
                 jnz     short loc_1529E
                 test    byte ptr [si+12h], 80h
@@ -11933,24 +12099,24 @@ loc_1528D:                              ; CODE XREF: sub_15227+5A↑j
                 or      byte ptr [si+12h], 80h
                 popf
 
-loc_1529E:                              ; CODE XREF: sub_15227+6B↑j
+loc_1529E:                              ; CODE XREF: object_entry_add+6B↑j
                 mov     al, es:[di+1Eh]
                 cmp     al, 3Bh ; ';'
                 jnz     short loc_152A8
                 mov     al, 0FFh
 
-loc_152A8:                              ; CODE XREF: sub_15227+7D↑j
+loc_152A8:                              ; CODE XREF: object_entry_add+7D↑j
                 mov     [si+22h], al
                 cmp     al, 0FFh
                 jz      short loc_152B2
-                call    sub_11693
+                call    sound_play_saveregs ; sound_play with every register saved (the form used by the animation scripts' FC command, the TAD service 24h and the object-sound code). [ported from cadaver1/cad 0x1164e by sig16-near match]
 
-loc_152B2:                              ; CODE XREF: sub_15227+86↑j
+loc_152B2:                              ; CODE XREF: object_entry_add+86↑j
                 cmp     byte ptr es:[di+0Dh], 0
                 jnz     short loc_152BE
                 mov     byte ptr es:[di+0Dh], 0Ah
 
-loc_152BE:                              ; CODE XREF: sub_15227+90↑j
+loc_152BE:                              ; CODE XREF: object_entry_add+90↑j
                 mov     word ptr [si+6], es
                 mov     [si+8], di
                 mov     [si+15h], bl
@@ -11960,19 +12126,19 @@ loc_152BE:                              ; CODE XREF: sub_15227+90↑j
                 test    byte ptr es:[di+0Ch], 4
                 jnz     short loc_152E3
 
-loc_152D7:                              ; CODE XREF: sub_15227+C1↓j
+loc_152D7:                              ; CODE XREF: object_entry_add+C1↓j
                 mov     [si+1Eh], di
                 add     word ptr [si+1Eh], 20h ; ' '
                 mov     word ptr [si+2Ah], es
                 jmp     short loc_152ED
 ; ---------------------------------------------------------------------------
 
-loc_152E3:                              ; CODE XREF: sub_15227+AE↑j
+loc_152E3:                              ; CODE XREF: object_entry_add+AE↑j
                 test    byte ptr es:[di+0Ch], 20h
                 jnz     short loc_152D7
                 call    sub_13B08
 
-loc_152ED:                              ; CODE XREF: sub_15227+BA↑j
+loc_152ED:                              ; CODE XREF: object_entry_add+BA↑j
                 mov     al, es:[di+0Ch]
                 mov     [si+27h], al
                 mov     bx, es:[di+10h]
@@ -12014,16 +12180,16 @@ loc_152ED:                              ; CODE XREF: sub_15227+BA↑j
                 pop     di
                 call    sub_1536E
                 pop     si
-                call    sub_16C48
+                call    thing_fall      ; The fall path of a thing (table FB9A), started by gravity_scan or by a push.
                 retn
-sub_15227       endp
+object_entry_add endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_15353       proc near               ; CODE XREF: sub_10247+64F↑p
-                                        ; sub_1682B+A1↓p ...
+sub_15353       proc near               ; CODE XREF: game_step+64F↑p
+                                        ; move_object_group+A1↓p ...
                 mov     si, [di+8]
                 test    byte ptr [si+12h], 4
                 pushf
@@ -12035,7 +12201,7 @@ sub_15353       proc near               ; CODE XREF: sub_10247+64F↑p
                 pop     di
                 call    sub_1536E
                 pop     si
-                call    sub_15AA6
+                call    object_project  ; Projects one object (ds:si = 50-byte object entry) to the screen. [si+0Ah] points to its 16-byte position record (x, y, z bytes in 1/8-cell units; x>>3, y>>3 = cell, x&7, y&7 = sub-cell), [si+6]:[si+8] to its sprite block header. Cell video offset from the table at ds:08DC (built by room_setup_floor_origin), sub-cell offset+shift from the 64-entry table at ds:F8CE, then subtracts (z - hdr[+2] + hdr[+10h] + hdr[+12h] + hdr[+14h]) rows and (hdr[+4]-1) words. Writes screen offset to [si+0Ch], y to [si+10h], pixel shift to [si+11h]. Found by hooking writes to those fields. [ported from cadaver1/cad 0x15a61 by sig16 match]
                 retn
 sub_15353       endp
 
@@ -12043,7 +12209,7 @@ sub_15353       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1536E       proc near               ; CODE XREF: sub_15227+124↑p
+sub_1536E       proc near               ; CODE XREF: object_entry_add+124↑p
                                         ; sub_15353+13↑p
                 mov     si, [di+8]
                 mov     word ptr [si+0Ch], 0
@@ -12197,7 +12363,7 @@ sub_1548B       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_154A3       proc near               ; CODE XREF: sub_10247+98↑p
+sub_154A3       proc near               ; CODE XREF: game_step+98↑p
                                         ; sub_136B0+12↑p
                 mov     byte ptr ds:6BDh, 1
                 jmp     short loc_154AF
@@ -12207,7 +12373,7 @@ sub_154A3       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_154AA       proc near               ; CODE XREF: sub_10247:loc_10316↑p
+sub_154AA       proc near               ; CODE XREF: game_step:loc_10316↑p
                                         ; sub_136B0:loc_136D7↑p
                 mov     byte ptr ds:6BDh, 0
 
@@ -12409,7 +12575,7 @@ loc_155E3:                              ; CODE XREF: sub_15565+3C↑j
                 mov     ds:75Ah, ax
                 mov     si, [di+2Ch]
                 mov     di, bx
-                call    sub_18EC6
+                call    sprite_blit_dispatch ; Jumps to the blit variant selected by dl through sprite_blit_mode_table (cs:8E5B + 2*dl). [ported from cadaver1/cad 0x18e71 by sig16 match]
 
 loc_15625:                              ; CODE XREF: sub_15565+A4↑j
                 jmp     locret_1574F
@@ -12559,7 +12725,7 @@ sub_15565       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_15750       proc near               ; CODE XREF: sub_10247+95↑p
+sub_15750       proc near               ; CODE XREF: game_step+95↑p
                                         ; sub_136B0+F↑p ...
                 mov     cx, ds:224h
                 mov     si, ds:2Ah
@@ -12571,7 +12737,7 @@ loc_15758:                              ; CODE XREF: sub_15750+1D↓j
                 jnz     short loc_1576A
                 push    cx
                 push    si
-                call    sub_15AA6
+                call    object_project  ; Projects one object (ds:si = 50-byte object entry) to the screen. [si+0Ah] points to its 16-byte position record (x, y, z bytes in 1/8-cell units; x>>3, y>>3 = cell, x&7, y&7 = sub-cell), [si+6]:[si+8] to its sprite block header. Cell video offset from the table at ds:08DC (built by room_setup_floor_origin), sub-cell offset+shift from the 64-entry table at ds:F8CE, then subtracts (z - hdr[+2] + hdr[+10h] + hdr[+12h] + hdr[+14h]) rows and (hdr[+4]-1) words. Writes screen offset to [si+0Ch], y to [si+10h], pixel shift to [si+11h]. Found by hooking writes to those fields. [ported from cadaver1/cad 0x15a61 by sig16 match]
                 pop     si
                 pop     cx
 
@@ -12585,9 +12751,10 @@ sub_15750       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Gravity: finds things that must fall (header byte 0Ch bit 0 set) and starts their fall (thing_fall).
 
-sub_15770       proc near               ; CODE XREF: start+1FD↑p
-                                        ; sub_15159+12↑p
+gravity_scan    proc near               ; CODE XREF: start+1FD↑p
+                                        ; object_entry_free+12↑p
                 mov     si, ds:2Ah
                 mov     cx, ds:220h
                 or      cx, cx
@@ -12595,12 +12762,12 @@ sub_15770       proc near               ; CODE XREF: start+1FD↑p
                 jmp     short loc_15781
 ; ---------------------------------------------------------------------------
 
-loc_1577E:                              ; CODE XREF: sub_15770+14↓j
-                                        ; sub_15770+1A↓j
+loc_1577E:                              ; CODE XREF: gravity_scan+14↓j
+                                        ; gravity_scan+1A↓j
                 add     si, 32h ; '2'
 
-loc_15781:                              ; CODE XREF: sub_15770+C↑j
-                                        ; sub_15770+4C↓j
+loc_15781:                              ; CODE XREF: gravity_scan+C↑j
+                                        ; gravity_scan+4C↓j
                 cmp     word ptr [si], 0
                 js      short loc_1577E
                 test    byte ptr [si+27h], 1
@@ -12617,7 +12784,7 @@ loc_15781:                              ; CODE XREF: sub_15770+C↑j
                 popf
                 push    si
                 push    cx
-                call    sub_16C48
+                call    thing_fall      ; The fall path of a thing (table FB9A), started by gravity_scan or by a push.
                 pop     cx
                 pop     si
                 test    byte ptr [si+12h], 1
@@ -12625,14 +12792,14 @@ loc_15781:                              ; CODE XREF: sub_15770+C↑j
                 or      byte ptr [si+12h], 1
                 popf
 
-loc_157B9:                              ; CODE XREF: sub_15770+20↑j
-                                        ; sub_15770+26↑j ...
+loc_157B9:                              ; CODE XREF: gravity_scan+20↑j
+                                        ; gravity_scan+26↑j ...
                 add     si, 32h ; '2'
                 loop    loc_15781
 
-locret_157BE:                           ; CODE XREF: sub_15770+A↑j
+locret_157BE:                           ; CODE XREF: gravity_scan+A↑j
                 retn
-sub_15770       endp
+gravity_scan    endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -12978,7 +13145,7 @@ loc_15A4A:                              ; CODE XREF: sub_159A1+3D↑j
                 mov     ax, ds:0A0h
                 mov     ds:2, ax
                 mov     di, bx
-                call    sub_18EC6
+                call    sprite_blit_dispatch ; Jumps to the blit variant selected by dl through sprite_blit_mode_table (cs:8E5B + 2*dl). [ported from cadaver1/cad 0x18e71 by sig16 match]
                 pop     word ptr ds:2
                 pop     di
                 pop     si
@@ -13038,8 +13205,9 @@ sub_15A76       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Projects one object (ds:si = 50-byte object entry) to the screen. [si+0Ah] points to its 16-byte position record (x, y, z bytes in 1/8-cell units; x>>3, y>>3 = cell, x&7, y&7 = sub-cell), [si+6]:[si+8] to its sprite block header. Cell video offset from the table at ds:08DC (built by room_setup_floor_origin), sub-cell offset+shift from the 64-entry table at ds:F8CE, then subtracts (z - hdr[+2] + hdr[+10h] + hdr[+12h] + hdr[+14h]) rows and (hdr[+4]-1) words. Writes screen offset to [si+0Ch], y to [si+10h], pixel shift to [si+11h]. Found by hooking writes to those fields. [ported from cadaver1/cad 0x15a61 by sig16 match]
 
-sub_15AA6       proc near               ; CODE XREF: sub_15353+17↑p
+object_project  proc near               ; CODE XREF: sub_15353+17↑p
                                         ; sub_15750+15↑p
                 push    ax
                 push    bx
@@ -13119,8 +13287,8 @@ sub_15AA6       proc near               ; CODE XREF: sub_15353+17↑p
                 and     cl, 0Fh
                 add     bp, 2
 
-loc_15B4F:                              ; CODE XREF: sub_15AA6+93↑j
-                                        ; sub_15AA6+A1↑j
+loc_15B4F:                              ; CODE XREF: object_project+93↑j
+                                        ; object_project+A1↑j
                 mov     word ptr [si+30h], 0
                 mov     ax, es:[di+18h]
                 or      ax, ax
@@ -13132,7 +13300,7 @@ loc_15B4F:                              ; CODE XREF: sub_15AA6+93↑j
                 jmp     short loc_15BB4
 ; ---------------------------------------------------------------------------
 
-loc_15B68:                              ; CODE XREF: sub_15AA6+B4↑j
+loc_15B68:                              ; CODE XREF: object_project+B4↑j
                 test    byte ptr es:[di+0Ch], 4
                 jz      short loc_15BA3
                 mov     bx, [si+0Ah]
@@ -13159,7 +13327,7 @@ loc_15B68:                              ; CODE XREF: sub_15AA6+B4↑j
                 and     ax, 0FFFEh
                 add     bp, ax
 
-loc_15BA3:                              ; CODE XREF: sub_15AA6+C7↑j
+loc_15BA3:                              ; CODE XREF: object_project+C7↑j
                 mov     bx, [si+1Eh]
                 mov     ax, es:[bx]
                 mov     dl, al
@@ -13167,7 +13335,7 @@ loc_15BA3:                              ; CODE XREF: sub_15AA6+C7↑j
                 mov     dh, al
                 add     bx, 4
 
-loc_15BB4:                              ; CODE XREF: sub_15AA6+C0↑j
+loc_15BB4:                              ; CODE XREF: object_project+C0↑j
                 or      bp, bp
                 jns     short loc_15BDC
                 neg     bp
@@ -13190,7 +13358,7 @@ loc_15BB4:                              ; CODE XREF: sub_15AA6+C0↑j
                 mov     bp, 28h ; '('
                 sub     bp, ax
 
-loc_15BDC:                              ; CODE XREF: sub_15AA6+110↑j
+loc_15BDC:                              ; CODE XREF: object_project+110↑j
                 mov     [si+29h], dh
                 mov     [si+28h], dl
                 mov     word ptr [si+2Ah], es
@@ -13207,13 +13375,13 @@ loc_15BDC:                              ; CODE XREF: sub_15AA6+110↑j
                 jns     short loc_15C00
                 mov     dx, 0FFFFh
 
-loc_15C00:                              ; CODE XREF: sub_15AA6+155↑j
+loc_15C00:                              ; CODE XREF: object_project+155↑j
                 mov     bx, 28h ; '('
                 idiv    bx
                 mov     ah, dl
                 pop     dx
 
-loc_15C08:                              ; CODE XREF: sub_15AA6+14C↑j
+loc_15C08:                              ; CODE XREF: object_project+14C↑j
                 and     cl, 0FEh
                 mov     [si+11h], cl
                 mov     [si+10h], al
@@ -13245,7 +13413,7 @@ loc_15C08:                              ; CODE XREF: sub_15AA6+14C↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_15C40:                              ; CODE XREF: sub_15AA6+120↑j
+loc_15C40:                              ; CODE XREF: object_project+120↑j
                 mov     ax, 0FFFFh
                 mov     [si+0Ch], ax
                 mov     [si+0Eh], ax
@@ -13259,13 +13427,14 @@ loc_15C40:                              ; CODE XREF: sub_15AA6+120↑j
                 pop     bx
                 pop     ax
                 retn
-sub_15AA6       endp
+object_project  endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Resolves the room behind a door: compares the door's map cell (dl, dh) with the four sides of every room record (section 3: origin +1/+3, size +4/+5) and returns the room index (ds:5C8 first hit, the other one when the first is the current room ds:232). Called from game_step after an exit hit; the port uses the other room that lists the door id (same result for all 2,100 doors: tools/verify_door_targets.py). [ported from cadaver1/cad 0x15c0e by sig16 match]
 
-sub_15C53       proc near               ; CODE XREF: sub_10247+7AC↑p
+door_target_room proc near              ; CODE XREF: game_step+7AC↑p
                 push    cx
                 push    si
                 push    bx
@@ -13277,9 +13446,9 @@ sub_15C53       proc near               ; CODE XREF: sub_10247+7AC↑p
                 cmp     word ptr ds:6FAh, 0
                 jz      short loc_15CDE
 
-loc_15C6B:                              ; CODE XREF: sub_15C53+75↓j
+loc_15C6B:                              ; CODE XREF: door_target_room+75↓j
                 mov     al, 3
-                call    sub_141A1
+                call    list_next       ; Iterates a list section: al = section (3 doors/zones, 8 carried things ...), dx = index (-1 start); returns the next non-empty entry in di (dx = its index, SF set at the end). [ported from cadaver1/cad 0x1415c by sig16 match]
                 or      dx, dx
                 js      short loc_15CDE
                 mov     al, [di+1]
@@ -13301,7 +13470,7 @@ loc_15C6B:                              ; CODE XREF: sub_15C53+75↓j
                 cmp     bl, ah
                 jnz     short loc_15CC7
 
-loc_15C9C:                              ; CODE XREF: sub_15C53+31↑j
+loc_15C9C:                              ; CODE XREF: door_target_room+31↑j
                 mov     al, [di+1]
                 cmp     cl, al
                 jb      short loc_15CC7
@@ -13315,8 +13484,8 @@ loc_15C9C:                              ; CODE XREF: sub_15C53+31↑j
                 jmp     short loc_15CCA
 ; ---------------------------------------------------------------------------
 
-loc_15CB5:                              ; CODE XREF: sub_15C53+2D↑j
-                                        ; sub_15C53+3E↑j
+loc_15CB5:                              ; CODE XREF: door_target_room+2D↑j
+                                        ; door_target_room+3E↑j
                 mov     ah, [di+3]
                 cmp     bl, ah
                 jb      short loc_15CC7
@@ -13327,21 +13496,21 @@ loc_15CB5:                              ; CODE XREF: sub_15C53+2D↑j
                 jmp     short loc_15CCA
 ; ---------------------------------------------------------------------------
 
-loc_15CC7:                              ; CODE XREF: sub_15C53+47↑j
-                                        ; sub_15C53+4E↑j ...
+loc_15CC7:                              ; CODE XREF: door_target_room+47↑j
+                                        ; door_target_room+4E↑j ...
                 inc     dx
                 jmp     short loc_15C6B
 ; ---------------------------------------------------------------------------
 
-loc_15CCA:                              ; CODE XREF: sub_15C53+60↑j
-                                        ; sub_15C53+72↑j
+loc_15CCA:                              ; CODE XREF: door_target_room+60↑j
+                                        ; door_target_room+72↑j
                 cmp     word ptr ds:5C8h, 0
                 jns     short loc_15CD7
                 mov     ds:5C8h, dx
                 jmp     short loc_15CC7
 ; ---------------------------------------------------------------------------
 
-loc_15CD7:                              ; CODE XREF: sub_15C53+7C↑j
+loc_15CD7:                              ; CODE XREF: door_target_room+7C↑j
                 mov     ax, ds:5C8h
                 pop     bx
                 pop     si
@@ -13349,22 +13518,23 @@ loc_15CD7:                              ; CODE XREF: sub_15C53+7C↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_15CDE:                              ; CODE XREF: sub_15C53+16↑j
-                                        ; sub_15C53+1F↑j
+loc_15CDE:                              ; CODE XREF: door_target_room+16↑j
+                                        ; door_target_room+1F↑j
                 mov     ax, 0FFFFh
                 mov     dx, 0FFFFh
                 pop     bx
                 pop     si
                 pop     cx
                 retn
-sub_15C53       endp
+door_target_room endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Queues event 8 with argument ds:59A (a system message number). [ported from cadaver1/cad 0x15c9c by sig16 match]
 
-sub_15CE8       proc near               ; CODE XREF: sub_10247+81E↑p
-                                        ; sub_11EFA+18↑p ...
+queue_message_event proc near           ; CODE XREF: game_step+81E↑p
+                                        ; room_timer_step+18↑p ...
                 push    si
                 push    ax
                 mov     si, ds:84h
@@ -13376,13 +13546,13 @@ sub_15CE8       proc near               ; CODE XREF: sub_10247+81E↑p
                 pop     ax
                 pop     si
                 retn
-sub_15CE8       endp
+queue_message_event endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_15D04       proc near               ; CODE XREF: sub_10EA5+77↑p
+sub_15D04       proc near               ; CODE XREF: game_init_state+77↑p
                 mov     es, word ptr ds:784h
                 mov     di, 693h
                 mov     cx, 14h
@@ -13410,7 +13580,7 @@ sub_15D20       endp
 
 
 sub_15D28       proc near               ; CODE XREF: seg000:8374↓p
-                                        ; sub_1C5F0+22↓p
+                                        ; game_save+22↓p
                 push    ax
                 push    bx
                 push    cx
@@ -13432,7 +13602,7 @@ loc_15D43:                              ; CODE XREF: sub_15D28+D↑j
                                         ; sub_15D28+14↑j
                 push    ax
                 push    ax
-                call    sub_175FB
+                call    text_get_string ; dx = string index. bp = text_strings_ptr + table[text_offsets_ptr + 2*dx] (both ss-relative), stores dx in ds:023C, then text6_decode. The table is the .LNG offset table converted to little endian; the string area is the .LNG string area minus its first two bytes. [ported from cadaver1/cad 0x175af by sig16 match]
                 pop     dx
                 mov     si, 7C4h
                 call    sub_19CEC
@@ -13442,11 +13612,11 @@ loc_15D43:                              ; CODE XREF: sub_15D28+D↑j
                 mov     byte ptr [si+1], 20h ; ' '
                 add     si, 2
                 mov     dx, 3Eh ; '>'
-                call    sub_175FB
+                call    text_get_string ; dx = string index. bp = text_strings_ptr + table[text_offsets_ptr + 2*dx] (both ss-relative), stores dx in ds:023C, then text6_decode. The table is the .LNG offset table converted to little endian; the string area is the .LNG string area minus its first two bytes. [ported from cadaver1/cad 0x175af by sig16 match]
                 call    sub_19CD7
                 mov     di, 7C4h
                 mov     al, 0Ch
-                call    sub_15E17
+                call    message_layout_draw ; Lays out and draws a message scroll: width from the text length (12 columns, grown), word wrap into the line buffer ds:208, box via box_draw_tiles, centred lines via text_draw_centred_small. [ported from cadaver1/cad 0x15dcb by sig16 match]
                 call    sub_15D8C
                 pop     ax
                 jnz     short loc_15D80
@@ -13480,7 +13650,7 @@ sub_15D8C       proc near               ; CODE XREF: sub_15D28+47↑p
                 xor     bh, bh
                 mov     bl, ds:70Bh
                 call    sub_19D88
-                call    sub_1DF19
+                call    kbd_flush       ; Drains the BIOS keyboard buffer (INT 16h peek + read until empty). [ported from cadaver1/cad 0x1dec8 by sig16 match]
 
 loc_15D9B:                              ; CODE XREF: sub_15D8C+36↓j
                 mov     ah, 0
@@ -13530,7 +13700,7 @@ sub_15D8C       endp
 
 
 sub_15DCC       proc near               ; CODE XREF: sub_124DA+11↑p
-                                        ; sub_12614+DA↑p ...
+                                        ; rucksack_grid+DA↑p ...
                 push    ax
                 push    dx
                 push    bx
@@ -13575,15 +13745,15 @@ sub_15DCC       endp
                 push    ax
                 mov     byte ptr ds:627h, 0
                 mov     dx, di
-                call    sub_175FB
+                call    text_get_string ; dx = string index. bp = text_strings_ptr + table[text_offsets_ptr + 2*dx] (both ss-relative), stores dx in ds:023C, then text6_decode. The table is the .LNG offset table converted to little endian; the string area is the .LNG string area minus its first two bytes. [ported from cadaver1/cad 0x175af by sig16 match]
                 pop     ax
                 jmp     short loc_15E25
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_15E0D       proc near               ; CODE XREF: sub_1359A+7F↑p
-                                        ; sub_1359A+BE↑p
+sub_15E0D       proc near               ; CODE XREF: message_scroll_show+7F↑p
+                                        ; message_scroll_show+BE↑p
                 mov     ax, ds:23Ch
                 mov     ds:590h, ax
                 mov     al, cl
@@ -13593,8 +13763,9 @@ sub_15E0D       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Lays out and draws a message scroll: width from the text length (12 columns, grown), word wrap into the line buffer ds:208, box via box_draw_tiles, centred lines via text_draw_centred_small. [ported from cadaver1/cad 0x15dcb by sig16 match]
 
-sub_15E17       proc near               ; CODE XREF: sub_11128+42↑p
+message_layout_draw proc near           ; CODE XREF: sub_11128+42↑p
                                         ; sub_128FE+A5↑p ...
                 mov     byte ptr ds:627h, 0
 
@@ -13614,7 +13785,7 @@ loc_15E25:                              ; CODE XREF: seg000:5E0B↑j
                 cmp     byte ptr ds:6B7h, 0
                 jnz     short loc_15E4B
                 push    ax
-                call    sub_19C96
+                call    str_length      ; dx = strlen(di). [ported from cadaver1/cad 0x19c41 by sig16 match]
                 pop     ax
                 mov     ds:5C6h, ax
                 shl     ax, 1
@@ -13622,26 +13793,26 @@ loc_15E25:                              ; CODE XREF: seg000:5E0B↑j
                 sub     dx, ax
                 jl      short loc_15E48
 
-loc_15E3E:                              ; CODE XREF: sub_15E17+2F↓j
+loc_15E3E:                              ; CODE XREF: message_layout_draw+2F↓j
                 inc     word ptr ds:5C6h
                 sub     dx, ds:5C6h
                 jg      short loc_15E3E
 
-loc_15E48:                              ; CODE XREF: sub_15E17+25↑j
+loc_15E48:                              ; CODE XREF: message_layout_draw+25↑j
                 mov     ax, ds:5C6h
 
-loc_15E4B:                              ; CODE XREF: sub_15E17+15↑j
+loc_15E4B:                              ; CODE XREF: message_layout_draw+15↑j
                 mov     ds:5C8h, ax
                 mov     si, ds:208h
                 mov     byte ptr ds:6F2h, 0
                 mov     byte ptr ds:6F4h, 0
 
-loc_15E5C:                              ; CODE XREF: sub_15E17+84↓j
+loc_15E5C:                              ; CODE XREF: message_layout_draw+84↓j
                 xor     bx, bx
                 mov     ds:5BEh, di
                 mov     bp, ds:5C8h
 
-loc_15E66:                              ; CODE XREF: sub_15E17+62↓j
+loc_15E66:                              ; CODE XREF: message_layout_draw+62↓j
                 call    sub_15F2F
                 cmp     bx, ds:5C8h
                 jg      short loc_15E7B
@@ -13652,10 +13823,10 @@ loc_15E66:                              ; CODE XREF: sub_15E17+62↓j
                 jmp     short loc_15E66
 ; ---------------------------------------------------------------------------
 
-loc_15E7B:                              ; CODE XREF: sub_15E17+56↑j
+loc_15E7B:                              ; CODE XREF: message_layout_draw+56↑j
                 mov     byte ptr ds:6F4h, 0
 
-loc_15E80:                              ; CODE XREF: sub_15E17+60↑j
+loc_15E80:                              ; CODE XREF: message_layout_draw+60↑j
                 call    sub_19CC6
                 add     si, bp
                 mov     byte ptr [si], 0
@@ -13665,7 +13836,7 @@ loc_15E80:                              ; CODE XREF: sub_15E17+60↑j
                 jnz     short loc_15E91
                 inc     di
 
-loc_15E91:                              ; CODE XREF: sub_15E17+77↑j
+loc_15E91:                              ; CODE XREF: message_layout_draw+77↑j
                 add     byte ptr ds:6F2h, 6
                 cmp     byte ptr ds:6F4h, 0
                 jz      short loc_15E5C
@@ -13693,13 +13864,13 @@ loc_15E91:                              ; CODE XREF: sub_15E17+77↑j
                 jmp     short loc_15EEC
 ; ---------------------------------------------------------------------------
 
-loc_15ED1:                              ; CODE XREF: sub_15E17+B1↑j
+loc_15ED1:                              ; CODE XREF: message_layout_draw+B1↑j
                 mov     ax, 0D0h
                 mov     dl, 74h ; 't'
                 jmp     short loc_15EEC
 ; ---------------------------------------------------------------------------
 
-loc_15ED8:                              ; CODE XREF: sub_15E17+AF↑j
+loc_15ED8:                              ; CODE XREF: message_layout_draw+AF↑j
                 push    bx
                 xor     bh, bh
                 mov     bl, ds:628h
@@ -13711,11 +13882,11 @@ loc_15ED8:                              ; CODE XREF: sub_15E17+AF↑j
                 add     dl, bl
                 pop     bx
 
-loc_15EEC:                              ; CODE XREF: sub_15E17+B8↑j
-                                        ; sub_15E17+BF↑j
+loc_15EEC:                              ; CODE XREF: message_layout_draw+B8↑j
+                                        ; message_layout_draw+BF↑j
                 mov     ds:274h, ax
                 mov     ds:276h, dl
-                call    sub_18ADC
+                call    box_draw_tiles  ; Draws the parchment box at (ax, dl): fill columns cl, middle rows dh, from the 8x8 tile numbers at ds:FA1A (ANDATA block 2 at ds:A4). [ported from cadaver1/cad 0x18a87 by sig16 match]
                 mov     di, ds:208h
                 mov     dh, ds:276h
                 add     dh, 0Dh
@@ -13728,12 +13899,12 @@ loc_15EEC:                              ; CODE XREF: sub_15E17+B8↑j
                 pop     ax
                 pop     dx
 
-loc_15F0F:                              ; CODE XREF: sub_15E17+10C↓j
+loc_15F0F:                              ; CODE XREF: message_layout_draw+10C↓j
                 mov     ax, ds:274h
-                call    sub_18769
+                call    text_draw_centred_small ; Like text_draw_centred but with the 5-row font ds:A6 (ANDATA block 3) and advance 6. [ported from cadaver1/cad 0x18714 by sig48 match]
                 add     dh, 6
                 push    dx
-                call    sub_19C96
+                call    str_length      ; dx = strlen(di). [ported from cadaver1/cad 0x19c41 by sig16 match]
                 add     di, dx
                 pop     dx
                 inc     di
@@ -13749,13 +13920,13 @@ loc_15F0F:                              ; CODE XREF: sub_15E17+10C↓j
                 pop     bx
                 pop     ax
                 retn
-sub_15E17       endp
+message_layout_draw endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_15F2F       proc near               ; CODE XREF: sub_15E17:loc_15E66↑p
+sub_15F2F       proc near               ; CODE XREF: message_layout_draw:loc_15E66↑p
                 push    si
                 mov     si, ds:5BEh
 
@@ -13787,7 +13958,7 @@ sub_15F2F       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_15F54       proc near               ; CODE XREF: sub_1608D↓p
+sub_15F54       proc near               ; CODE XREF: active_list_build↓p
                 mov     es, word ptr ds:784h
                 mov     di, 0B8h
                 xor     ax, ax
@@ -13800,8 +13971,9 @@ sub_15F54       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Adds a thing id to the active (moving) creature list at ds:B8 (count + 6 ids); ACL op 07.
 
-sub_15F64       proc near               ; CODE XREF: sub_1608D+3C↓p
+active_list_add proc near               ; CODE XREF: active_list_build+3C↓p
                                         ; sub_160DB+1DA↓p ...
                 push    si
                 push    ax
@@ -13810,7 +13982,7 @@ sub_15F64       proc near               ; CODE XREF: sub_1608D+3C↓p
                 cmp     ax, 6
                 inc     word ptr [si-2]
 
-loc_15F70:                              ; CODE XREF: sub_15F64+F↓j
+loc_15F70:                              ; CODE XREF: active_list_add+F↓j
                 lodsw
                 or      ax, ax
                 jnz     short loc_15F70
@@ -13818,13 +13990,14 @@ loc_15F70:                              ; CODE XREF: sub_15F64+F↓j
                 pop     ax
                 pop     si
                 retn
-sub_15F64       endp
+active_list_add endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Removes a thing id from the active list at ds:B8; ACL ops 08 / 4Bh.
 
-sub_15F7B       proc near               ; CODE XREF: seg000:7AEB↓p
+active_list_remove proc near            ; CODE XREF: seg000:7AEB↓p
                                         ; seg000:7B57↓p
                 push    cx
                 push    si
@@ -13834,31 +14007,32 @@ sub_15F7B       proc near               ; CODE XREF: seg000:7AEB↓p
                 mov     cx, 6
                 dec     word ptr [si-2]
 
-loc_15F88:                              ; CODE XREF: sub_15F7B+12↓j
+loc_15F88:                              ; CODE XREF: active_list_remove+12↓j
                 lodsw
                 cmp     ax, dx
                 jz      short loc_15F8F
                 loop    loc_15F88
 
-loc_15F8F:                              ; CODE XREF: sub_15F7B+10↑j
+loc_15F8F:                              ; CODE XREF: active_list_remove+10↑j
                 pop     ax
                 mov     word ptr [si-2], 0
                 pop     si
                 pop     cx
                 retn
-sub_15F7B       endp
+active_list_remove endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Once per game step: (1) runs the queued TAD action routines (queue ds:27E, count ds:27C), (2) runs the behaviour routines of the active creatures (list ds:B8). See docs/formats.md (behaviour routines).
 
-sub_15F98       proc near               ; CODE XREF: sub_10247+8F↑p
+creatures_step  proc near               ; CODE XREF: game_step+8F↑p
                 cmp     byte ptr ds:64Dh, 0
                 jz      short loc_15FA2
                 jmp     locret_16064
 ; ---------------------------------------------------------------------------
 
-loc_15FA2:                              ; CODE XREF: sub_15F98+5↑j
+loc_15FA2:                              ; CODE XREF: creatures_step+5↑j
                 cmp     byte ptr ds:6CAh, 0
                 jz      short loc_15FBA
                 test    byte ptr ds:6CAh, 2
@@ -13869,8 +14043,8 @@ loc_15FA2:                              ; CODE XREF: sub_15F98+5↑j
                 jmp     locret_16064
 ; ---------------------------------------------------------------------------
 
-loc_15FBA:                              ; CODE XREF: sub_15F98+F↑j
-                                        ; sub_15F98+1D↑j
+loc_15FBA:                              ; CODE XREF: creatures_step+F↑j
+                                        ; creatures_step+1D↑j
                 mov     ax, ds:27Ch
                 mov     ds:5C8h, ax
                 or      ax, ax
@@ -13878,7 +14052,7 @@ loc_15FBA:                              ; CODE XREF: sub_15F98+F↑j
                 mov     si, 27Eh
                 mov     ds:86h, si
 
-loc_15FCB:                              ; CODE XREF: sub_15F98+7C↓j
+loc_15FCB:                              ; CODE XREF: creatures_step+7C↓j
                 xor     bh, bh
                 lodsb
                 mov     bx, ax
@@ -13897,7 +14071,7 @@ loc_15FCB:                              ; CODE XREF: sub_15F98+7C↓j
                 pop     es
                 lodsw
                 mov     dx, ax
-                call    sub_140C4
+                call    thing_record    ; dx = thing id -> di = its record in memory (FFFFh: the current thing ds:9C), ZF set when none; the A struct is at di + [di+0Ch]. [ported from cadaver1/cad 0x1407f by sig16 match]
                 xor     ah, ah
                 mov     al, [di+0Ch]
                 mov     bp, di
@@ -13912,7 +14086,7 @@ loc_15FCB:                              ; CODE XREF: sub_15F98+7C↓j
                 jnz     short loc_15FCB
                 mov     word ptr ds:27Ch, 0
 
-loc_1601C:                              ; CODE XREF: sub_15F98+2A↑j
+loc_1601C:                              ; CODE XREF: creatures_step+2A↑j
                 mov     si, 0B8h
                 lodsw
                 mov     ds:5C8h, ax
@@ -13920,14 +14094,14 @@ loc_1601C:                              ; CODE XREF: sub_15F98+2A↑j
                 jz      short locret_16064
                 dec     word ptr ds:5C8h
 
-loc_1602B:                              ; CODE XREF: sub_15F98+96↓j
-                                        ; sub_15F98+CA↓j
+loc_1602B:                              ; CODE XREF: creatures_step+96↓j
+                                        ; creatures_step+CA↓j
                 lodsw
                 or      ax, ax
                 jz      short loc_1602B
                 mov     dx, ax
                 mov     ax, 6
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 jz      short loc_1605E
                 push    word ptr ds:5C8h
                 push    si
@@ -13941,29 +14115,37 @@ loc_1602B:                              ; CODE XREF: sub_15F98+96↓j
                 jz      short loc_16059
                 add     ax, 9
                 mov     bp, bx
-                call    sub_1606A
+                call    tad_call_behaviour ; ax = index: far-calls the TAD behaviour routine at (word at ds:71A/71C table + 4*ax) + 2 with ds:78C = that address (thunk at TAD:0027 calls it). [ported from cadaver1/cad 0x1601e by sig16 match]
 
-loc_16059:                              ; CODE XREF: sub_15F98+B7↑j
+loc_16059:                              ; CODE XREF: creatures_step+B7↑j
                 pop     si
                 pop     word ptr ds:5C8h
 
-loc_1605E:                              ; CODE XREF: sub_15F98+A0↑j
+loc_1605E:                              ; CODE XREF: creatures_step+A0↑j
                 dec     word ptr ds:5C8h
                 jns     short loc_1602B
 
-locret_16064:                           ; CODE XREF: sub_15F98+7↑j
-                                        ; sub_15F98+1F↑j ...
+locret_16064:                           ; CODE XREF: creatures_step+7↑j
+                                        ; creatures_step+1F↑j ...
                 retn
-sub_15F98       endp
+creatures_step  endp
 
-; ---------------------------------------------------------------------------
-                call    word ptr ds:792h
-                retf
 
 ; =============== S U B R O U T I N E =======================================
 
+; Service entry for the TAD routines (far pointer ds:78E): call word ptr [792h]; retf. The routine stores the target address from the table at ss:[ds:B6+2k] first. [ported from cadaver1/cad 0x16019 by sig16 match]
 
-sub_1606A       proc near               ; CODE XREF: sub_15F98+BE↑p
+tad_service_dispatch proc far
+                call    word ptr ds:792h
+                retf
+tad_service_dispatch endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; ax = index: far-calls the TAD behaviour routine at (word at ds:71A/71C table + 4*ax) + 2 with ds:78C = that address (thunk at TAD:0027 calls it). [ported from cadaver1/cad 0x1601e by sig16 match]
+
+tad_call_behaviour proc near            ; CODE XREF: creatures_step+BE↑p
                 push    si
                 mov     si, ds:71Ah
                 push    es
@@ -13980,20 +14162,21 @@ sub_1606A       proc near               ; CODE XREF: sub_15F98+BE↑p
                 call    dword ptr ds:788h
                 pop     si
                 retn
-sub_1606A       endp
+tad_call_behaviour endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; At room entry: builds the active creature list ds:B8 (at most 6) from the object entries.
 
-sub_1608D       proc near               ; CODE XREF: start+205↑p
+active_list_build proc near             ; CODE XREF: start+205↑p
                 call    sub_15F54
                 mov     bx, ds:2Ah
                 mov     ax, ds:224h
                 dec     ax
                 mov     ds:5C8h, ax
 
-loc_1609B:                              ; CODE XREF: sub_1608D+4B↓j
+loc_1609B:                              ; CODE XREF: active_list_build+4B↓j
                 push    bx
                 push    word ptr ds:5C8h
                 cmp     word ptr [bx], 0
@@ -14010,23 +14193,23 @@ loc_1609B:                              ; CODE XREF: sub_1608D+4B↓j
                 cmp     byte ptr es:[di+16h], 3
                 jnz     short loc_160CC
                 mov     dx, [si+4]
-                call    sub_15F64
+                call    active_list_add ; Adds a thing id to the active (moving) creature list at ds:B8 (count + 6 ids); ACL op 07.
 
-loc_160CC:                              ; CODE XREF: sub_1608D+16↑j
-                                        ; sub_1608D+25↑j ...
+loc_160CC:                              ; CODE XREF: active_list_build+16↑j
+                                        ; active_list_build+25↑j ...
                 pop     word ptr ds:5C8h
                 pop     bx
                 add     bx, 32h ; '2'
                 dec     word ptr ds:5C8h
                 jns     short loc_1609B
                 retn
-sub_1608D       endp
+active_list_build endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_160DB       proc near               ; CODE XREF: sub_10247+6A1↑p
+sub_160DB       proc near               ; CODE XREF: game_step+6A1↑p
                                         ; sub_10B61+4B↑p
                 mov     si, 2F6h
                 lodsw
@@ -14052,7 +14235,7 @@ loc_160EF:                              ; CODE XREF: sub_160DB+A6↓j
                 push    si
                 mov     al, 6
                 mov     ax, 6
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 xor     bh, bh
                 mov     bl, [di+0Ch]
                 test    byte ptr [bx+di+6], 2
@@ -14194,7 +14377,7 @@ loc_161FE:                              ; CODE XREF: sub_160DB+11E↑j
                 mov     ax, ds:226h
                 mov     ds:598h, ax
                 pop     ax
-                call    sub_11725
+                call    collision_test  ; Collision test for a box. In: dl,dh = x1,y1, ch = z of the mover (z-bottom), es:di = the mover's sprite block header (box sizes at +10h,+12h,+14h), si = its position record. Out: list of overlapped objects (position record pointers) at ds:[3Ch] (count in its first byte; first+1 = FDh when a solid object or the room boundary is hit; FFh = blocked by a door rectangle), ZF = no overlap. Checks z<0, z+h>=F0, x1>=ds:5F4, y1>=ds:5F5, the wall corner (x0<=ds:5DF and y0<=ds:5E0), x0<ds:5D2, y0<ds:5D1, the door rectangles ds:5E4.., then every object entry (x/y/z interval overlap, all inclusive). An entry is solid when entry[14h] is negative (FFh by default, set to the entry number for objects whose sprite header flag (byte 0Ch) bit 0 is set, i.e. flat floor things). [ported from cadaver1/cad 0x116e0 by sig16 match]
                 pushf
                 push    ax
                 mov     ax, ds:96h
@@ -14270,7 +14453,7 @@ loc_16288:                              ; CODE XREF: sub_160DB+149↑j
 
 loc_16295:                              ; CODE XREF: sub_160DB+120↑j
                 mov     bp, 3Fh ; '?'
-                call    sub_11D06
+                call    arrival_free_spot ; Free-spot search for an object that stands on the player's landing spot after a door (called by room_enter 1DA60 up to twice per object, mask in bp: 0Fh minus the direction back to the door, then 3Fh). The box dl,dh,ch (x1, y1, z) of the object (size from its sprite header, es:di) is shifted by the (mask, handler) table in the code segment just before it (cs:1CD4 in the Payoff; mask: bit 1 up, 2 down, 4 left, 8 right, 10h z up, 20h z down) in growing steps of 4; every try is tested against the room (ds:5F4/5F5, ds:5D1/5D2, z) and all other engine entries; returns ZF clear with the shifted registers when a spot was found. See docs/formats.md (landing after a door). [ported from cadaver1/cad 0x11cc1 by sig16 match]
                 mov     ds:6F3h, ch
                 pop     di
                 pop     si
@@ -14285,7 +14468,7 @@ loc_162AA:                              ; CODE XREF: sub_160DB+111↑j
                 jnz     short loc_162B9
                 push    dx
                 mov     dx, [si+4]
-                call    sub_15F64
+                call    active_list_add ; Adds a thing id to the active (moving) creature list at ds:B8 (count + 6 ids); ACL op 07.
                 pop     dx
 
 loc_162B9:                              ; CODE XREF: sub_160DB+1D4↑j
@@ -14338,7 +14521,7 @@ sub_160DB       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_162F0       proc near               ; CODE XREF: sub_10247+6FC↑p
+sub_162F0       proc near               ; CODE XREF: game_step+6FC↑p
                 push    si
                 push    ax
                 push    dx
@@ -14348,9 +14531,10 @@ sub_162F0       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Appends a thing id to the deletion list at ds:2F6.
 
-sub_162F5       proc near               ; CODE XREF: seg000:335E↑p
-                                        ; sub_16A1B+64↓p ...
+thing_queue_delete proc near            ; CODE XREF: verb_drink+64↑p
+                                        ; fire_held_weapon+64↓p ...
                 push    si
                 push    ax
                 push    dx
@@ -14363,7 +14547,7 @@ loc_162FA:                              ; CODE XREF: sub_162F0+3↑j
                 call    sub_13504
                 pop     ax
 
-loc_16305:                              ; CODE XREF: sub_162F5+9↑j
+loc_16305:                              ; CODE XREF: thing_queue_delete+9↑j
                 mov     si, 2F6h
                 mov     dx, [si]
                 inc     word ptr [si]
@@ -14374,7 +14558,7 @@ loc_16305:                              ; CODE XREF: sub_162F5+9↑j
                 pop     ax
                 pop     si
                 retn
-sub_162F5       endp
+thing_queue_delete endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -14386,7 +14570,7 @@ sub_16317       proc near               ; CODE XREF: seg000:7B75↓p
 
 loc_1631D:                              ; CODE XREF: sub_16317+3C↓j
                 mov     al, 8
-                call    sub_141A1
+                call    list_next       ; Iterates a list section: al = section (3 doors/zones, 8 carried things ...), dx = index (-1 start); returns the next non-empty entry in di (dx = its index, SF set at the end). [ported from cadaver1/cad 0x1415c by sig16 match]
                 or      dx, dx
                 jns     short loc_16329
                 jmp     loc_163B2
@@ -14421,7 +14605,7 @@ loc_16352:                              ; CODE XREF: sub_16317+2A↑j
 loc_16355:                              ; CODE XREF: sub_16317+34↑j
                 mov     bx, di
                 mov     ax, 6
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     ds:5BCh, di
                 xor     ah, ah
                 mov     al, [di+0Ch]
@@ -14434,7 +14618,7 @@ loc_16355:                              ; CODE XREF: sub_16317+34↑j
                 add     bp, 2
                 mov     dx, [bx+2]
                 mov     ax, 2
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     cl, es:[di+16h]
                 cmp     cl, 1
                 jz      short loc_1639C
@@ -14513,7 +14697,7 @@ loc_163F1:                              ; CODE XREF: sub_163ED+40↓j
                 mov     dx, ax
                 push    ax
                 mov     ax, 6
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     bx, di
                 xor     ah, ah
                 mov     al, [di+0Ch]
@@ -14537,7 +14721,7 @@ loc_16426:                              ; CODE XREF: sub_163ED+35↑j
 
 loc_16429:                              ; CODE XREF: sub_163ED+28↑j
                 pop     dx
-                call    sub_13F7A
+                call    carried_add     ; Inserts thing dx into the carried list (section 8), sorted by class, storing the thing id and the word [record+6] (sprite id). [ported from cadaver1/cad 0x13f35 by sig16 match]
                 jmp     short loc_163F1
 ; ---------------------------------------------------------------------------
 
@@ -14578,9 +14762,10 @@ sub_163ED       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; ax, dx = two ids: returns NZ the first time this ordered pair is seen in the current step (set of up to 64 pairs at ds:F6, count ds:59E), so contact events fire once per step. [ported from cadaver1/cad 0x16441 by sig16 match]
 
-sub_1648D       proc near               ; CODE XREF: sub_10247+2C4↑p
-                                        ; sub_11725+1C2↑p ...
+event_pair_once proc near               ; CODE XREF: game_step+2C4↑p
+                                        ; collision_test+1C2↑p ...
                 push    ax
                 push    bp
                 push    si
@@ -14592,8 +14777,8 @@ sub_1648D       proc near               ; CODE XREF: sub_10247+2C4↑p
                 js      short loc_164B2
                 inc     cx
 
-loc_1649F:                              ; CODE XREF: sub_1648D+1C↓j
-                                        ; sub_1648D+23↓j
+loc_1649F:                              ; CODE XREF: event_pair_once+1C↓j
+                                        ; event_pair_once+23↓j
                 lodsw
                 cmp     ax, bp
                 jnz     short loc_164AD
@@ -14604,12 +14789,12 @@ loc_1649F:                              ; CODE XREF: sub_1648D+1C↓j
                 jmp     short loc_164B2
 ; ---------------------------------------------------------------------------
 
-loc_164AD:                              ; CODE XREF: sub_1648D+15↑j
+loc_164AD:                              ; CODE XREF: event_pair_once+15↑j
                 add     si, 2
                 loop    loc_1649F
 
-loc_164B2:                              ; CODE XREF: sub_1648D+F↑j
-                                        ; sub_1648D+1E↑j
+loc_164B2:                              ; CODE XREF: event_pair_once+F↑j
+                                        ; event_pair_once+1E↑j
                 mov     ax, ds:59Eh
                 cmp     ax, 40h ; '@'
                 jz      short loc_164C5
@@ -14618,14 +14803,14 @@ loc_164B2:                              ; CODE XREF: sub_1648D+F↑j
                 mov     [si+2], dx
                 or      al, 1
 
-loc_164C5:                              ; CODE XREF: sub_1648D+1A↑j
-                                        ; sub_1648D+2B↑j
+loc_164C5:                              ; CODE XREF: event_pair_once+1A↑j
+                                        ; event_pair_once+2B↑j
                 pop     cx
                 pop     si
                 pop     bp
                 pop     ax
                 retn
-sub_1648D       endp
+event_pair_once endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -14818,8 +15003,9 @@ sub_16570       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Collects the things that block a move by (dl, dh, ch) of the object di into the move list ds:80 (recursive through 165D2; fails when the strength budget ds:25E is spent); the movement itself is 167DF. [ported from cadaver1/cad 0x16570 by sig24 match]
 
-sub_165BC       proc near               ; CODE XREF: sub_10247+576↑p
+push_group_collect proc near            ; CODE XREF: game_step+576↑p
                 push    ax
                 push    bx
                 push    cx
@@ -14840,14 +15026,15 @@ sub_165BC       proc near               ; CODE XREF: sub_10247+576↑p
                 mov     ds:759h, dh
                 mov     ds:756h, ch
                 jmp     short loc_1664D
-sub_165BC       endp
+push_group_collect endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Pushes the group of things in the way of a flying thing by its horizontal step (same push rules as the player).
 
-sub_165ED       proc near               ; CODE XREF: sub_121F5+9C↑p
-                                        ; sub_16D86+DA↓p ...
+push_group_by_delta proc near           ; CODE XREF: sub_121F5+9C↑p
+                                        ; jump_fall_step+DA↓p ...
                 push    ax
                 push    bx
                 push    cx
@@ -14868,7 +15055,7 @@ sub_165ED       proc near               ; CODE XREF: sub_121F5+9C↑p
                 mov     ds:759h, dh
                 mov     ds:756h, ch
                 jmp     short loc_1664D
-sub_165ED       endp
+push_group_by_delta endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -14907,8 +15094,8 @@ loc_16644:                              ; CODE XREF: sub_1661E+12↑j
                 mov     ds:6ECh, cl
                 mov     byte ptr ds:757h, 0
 
-loc_1664D:                              ; CODE XREF: sub_165BC+2F↑j
-                                        ; sub_165ED+2F↑j
+loc_1664D:                              ; CODE XREF: push_group_collect+2F↑j
+                                        ; push_group_by_delta+2F↑j
                 push    cx
                 push    bx
                 push    ax
@@ -14929,7 +15116,7 @@ loc_1665C:                              ; CODE XREF: sub_1661E+A2↓j
                 push    dx
                 mov     ax, [si+4]
                 mov     dx, [bx+4]
-                call    sub_1648D
+                call    event_pair_once ; ax, dx = two ids: returns NZ the first time this ordered pair is seen in the current step (set of up to 64 pairs at ds:F6, count ds:59E), so contact events fire once per step. [ported from cadaver1/cad 0x16441 by sig16 match]
                 pop     dx
                 pop     ax
                 jz      short loc_16692
@@ -14950,7 +15137,7 @@ loc_16692:                              ; CODE XREF: sub_1661E+54↑j
                 push    dx
                 mov     ax, [bx+4]
                 mov     dx, [si+4]
-                call    sub_1648D
+                call    event_pair_once ; ax, dx = two ids: returns NZ the first time this ordered pair is seen in the current step (set of up to 64 pairs at ds:F6, count ds:59E), so contact events fire once per step. [ported from cadaver1/cad 0x16441 by sig16 match]
                 pop     dx
                 pop     ax
                 jz      short loc_166BF
@@ -15047,7 +15234,7 @@ loc_1673E:                              ; CODE XREF: sub_1661E+117↑j
 
 loc_1674A:                              ; CODE XREF: sub_1661E+127↑j
                 mov     si, bx
-                call    sub_16C48
+                call    thing_fall      ; The fall path of a thing (table FB9A), started by gravity_scan or by a push.
                 jmp     loc_16809
 ; ---------------------------------------------------------------------------
 
@@ -15070,7 +15257,7 @@ loc_16767:                              ; CODE XREF: sub_1661E+144↑j
                 push    dx
                 mov     ax, [si+4]
                 mov     dx, [bx+4]
-                call    sub_1648D
+                call    event_pair_once ; ax, dx = two ids: returns NZ the first time this ordered pair is seen in the current step (set of up to 64 pairs at ds:F6, count ds:59E), so contact events fire once per step. [ported from cadaver1/cad 0x16441 by sig16 match]
                 pop     dx
                 pop     ax
                 jz      short loc_16799
@@ -15091,7 +15278,7 @@ loc_16799:                              ; CODE XREF: sub_1661E+15B↑j
                 push    dx
                 mov     ax, [bx+4]
                 mov     dx, [si+4]
-                call    sub_1648D
+                call    event_pair_once ; ax, dx = two ids: returns NZ the first time this ordered pair is seen in the current step (set of up to 64 pairs at ds:F6, count ds:59E), so contact events fire once per step. [ported from cadaver1/cad 0x16441 by sig16 match]
                 pop     dx
                 pop     ax
                 jz      short loc_167C6
@@ -15183,8 +15370,9 @@ sub_1661E       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Moves the player and everything attached to it (list at ds:80h, count ds:602) by (dl, dh, ch) = (dx, dy, dz) in 1/8 cells: adds the deltas to each entry's box (+0..+5) and position record, then re-projects (sub_1530E). [ported from cadaver1/cad 0x167df by sig16 match]
 
-sub_1682B       proc near               ; CODE XREF: sub_10247+5E6↑p
+move_object_group proc near             ; CODE XREF: game_step+5E6↑p
                                         ; sub_121F5+FA↑p ...
                 push    ax
                 push    bx
@@ -15206,8 +15394,8 @@ sub_1682B       proc near               ; CODE XREF: sub_10247+5E6↑p
                 jmp     loc_168D8
 ; ---------------------------------------------------------------------------
 
-loc_16851:                              ; CODE XREF: sub_1682B+21↑j
-                                        ; sub_1682B:loc_168D5↓j
+loc_16851:                              ; CODE XREF: move_object_group+21↑j
+                                        ; move_object_group:loc_168D5↓j
                 lodsw
                 mov     di, ax
                 mov     bx, [di+8]
@@ -15224,8 +15412,8 @@ loc_16851:                              ; CODE XREF: sub_1682B+21↑j
                 or      byte ptr [bx+23h], 1
                 popf
 
-loc_16878:                              ; CODE XREF: sub_1682B+30↑j
-                                        ; sub_1682B+41↑j
+loc_16878:                              ; CODE XREF: move_object_group+30↑j
+                                        ; move_object_group+41↑j
                 test    byte ptr [bx+12h], 8
                 jz      short loc_16888
                 test    byte ptr [bx+12h], 20h
@@ -15233,7 +15421,7 @@ loc_16878:                              ; CODE XREF: sub_1682B+30↑j
                 or      byte ptr [bx+12h], 20h
                 popf
 
-loc_16888:                              ; CODE XREF: sub_1682B+51↑j
+loc_16888:                              ; CODE XREF: move_object_group+51↑j
                 mov     al, ds:758h
                 add     [bx+2], al
                 add     [bx], al
@@ -15250,20 +15438,20 @@ loc_16888:                              ; CODE XREF: sub_1682B+51↑j
                 jz      short loc_168B3
                 jns     short loc_168CA
 
-loc_168B3:                              ; CODE XREF: sub_1682B+84↑j
+loc_168B3:                              ; CODE XREF: move_object_group+84↑j
                 cmp     byte ptr [di+2], 0
                 jz      short loc_168CA
                 push    si
                 mov     si, bx
-                call    sub_16C48
+                call    thing_fall      ; The fall path of a thing (table FB9A), started by gravity_scan or by a push.
                 pop     si
                 test    byte ptr [bx+12h], 1
                 pushf
                 or      byte ptr [bx+12h], 1
                 popf
 
-loc_168CA:                              ; CODE XREF: sub_1682B+86↑j
-                                        ; sub_1682B+8C↑j
+loc_168CA:                              ; CODE XREF: move_object_group+86↑j
+                                        ; move_object_group+8C↑j
                 push    si
                 push    cx
                 call    sub_15353
@@ -15273,12 +15461,12 @@ loc_168CA:                              ; CODE XREF: sub_1682B+86↑j
                 jmp     short loc_168D8
 ; ---------------------------------------------------------------------------
 
-loc_168D5:                              ; CODE XREF: sub_1682B+A6↑j
+loc_168D5:                              ; CODE XREF: move_object_group+A6↑j
                 jmp     loc_16851
 ; ---------------------------------------------------------------------------
 
-loc_168D8:                              ; CODE XREF: sub_1682B+23↑j
-                                        ; sub_1682B+A8↑j
+loc_168D8:                              ; CODE XREF: move_object_group+23↑j
+                                        ; move_object_group+A8↑j
                 pop     ds
                 pop     es
                 pop     di
@@ -15289,20 +15477,21 @@ loc_168D8:                              ; CODE XREF: sub_1682B+23↑j
                 pop     bx
                 pop     ax
                 retn
-sub_1682B       endp
+move_object_group endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Fire with a held spell item (class 1): message 25h when A[3] bit 7, sound 11h (A[7]=0: arm and launch the projectile thing A[4..5]) or 06h (TAD spell routine table[A[0]], A[7]=2: cast on the touched thing, ds:6A8), events 4018h / 19h, cooldown ds:629, then use_charge. Entry 1689C takes the item id in dx. [ported from cadaver1/cad 0x16896 by sig16 match]
 
-sub_168E2       proc near               ; CODE XREF: sub_10247+4C1↑p
+cast_held_spell proc near               ; CODE XREF: game_step+4C1↑p
                 mov     dx, ds:27Ah
                 jmp     short $+2
 ; ---------------------------------------------------------------------------
 
-loc_168E8:                              ; CODE XREF: seg000:2EE5↑p
-                                        ; sub_168E2+4↑j
-                call    sub_140C4
+loc_168E8:                              ; CODE XREF: verb_cast_on+60↑p
+                                        ; cast_held_spell+4↑j
+                call    thing_record    ; dx = thing id -> di = its record in memory (FFFFh: the current thing ds:9C), ZF set when none; the A struct is at di + [di+0Ch]. [ported from cadaver1/cad 0x1407f by sig16 match]
                 mov     ds:580h, dx
                 mov     bx, di
                 mov     si, di
@@ -15315,11 +15504,11 @@ loc_168E8:                              ; CODE XREF: seg000:2EE5↑p
                 jmp     loc_169C0
 ; ---------------------------------------------------------------------------
 
-loc_16907:                              ; CODE XREF: sub_168E2+20↑j
+loc_16907:                              ; CODE XREF: cast_held_spell+20↑j
                 mov     dx, [bx+4]
                 xchg    dl, dh
                 mov     ds:57Eh, dx
-                call    sub_140C4
+                call    thing_record    ; dx = thing id -> di = its record in memory (FFFFh: the current thing ds:9C), ZF set when none; the A struct is at di + [di+0Ch]. [ported from cadaver1/cad 0x1407f by sig16 match]
                 mov     bp, di
                 xor     ah, ah
                 mov     al, [di+0Ch]
@@ -15331,11 +15520,11 @@ loc_16907:                              ; CODE XREF: sub_168E2+20↑j
                 jmp     loc_169CA
 ; ---------------------------------------------------------------------------
 
-loc_16929:                              ; CODE XREF: sub_168E2+42↑j
+loc_16929:                              ; CODE XREF: cast_held_spell+42↑j
                 push    ax
                 push    ax
                 mov     ax, 6
-                call    sub_115B1
+                call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ax
                 pop     ax
                 cmp     byte ptr [bx+7], 2
@@ -15343,7 +15532,7 @@ loc_16929:                              ; CODE XREF: sub_168E2+42↑j
                 jmp     loc_169F7
 ; ---------------------------------------------------------------------------
 
-loc_1693C:                              ; CODE XREF: sub_168E2+55↑j
+loc_1693C:                              ; CODE XREF: cast_held_spell+55↑j
                 mov     dx, ds:5Eh
                 push    si
                 mov     si, ds:84h
@@ -15359,7 +15548,7 @@ loc_1693C:                              ; CODE XREF: sub_168E2+55↑j
                 call    sub_13504
                 mov     byte ptr ds:5FCh, 1
 
-loc_16967:                              ; CODE XREF: sub_168E2+12C↓j
+loc_16967:                              ; CODE XREF: cast_held_spell+12C↓j
                 mov     word ptr ds:5C2h, es
                 mov     ds:5C4h, dx
                 mov     dx, si
@@ -15394,17 +15583,17 @@ loc_16967:                              ; CODE XREF: sub_168E2+12C↓j
                 jmp     short loc_169ED
 ; ---------------------------------------------------------------------------
 
-loc_169C0:                              ; CODE XREF: sub_168E2+22↑j
+loc_169C0:                              ; CODE XREF: cast_held_spell+22↑j
                 mov     word ptr ds:59Ah, 25h ; '%'
-                call    sub_15CE8
+                call    queue_message_event ; Queues event 8 with argument ds:59A (a system message number). [ported from cadaver1/cad 0x15c9c by sig16 match]
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_169CA:                              ; CODE XREF: sub_168E2+44↑j
+loc_169CA:                              ; CODE XREF: cast_held_spell+44↑j
                 push    ax
                 push    ax
                 mov     ax, 11h
-                call    sub_115B1
+                call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ax
                 pop     ax
                 or      al, 80h
@@ -15416,17 +15605,17 @@ loc_169CA:                              ; CODE XREF: sub_168E2+44↑j
                 push    bx
                 mov     bx, di
                 mov     di, bp
-                call    sub_16A83
+                call    launch_projectile ; Places the projectile thing at the shooter with the velocity of the facing (ds:603 & 0Fh, tables ds:FE14 / FE1F) and requests its spawn (7E1C). [ported from cadaver1/cad 0x16a37 by sig16 match]
                 pop     bx
 
-loc_169ED:                              ; CODE XREF: sub_168E2+DC↑j
+loc_169ED:                              ; CODE XREF: cast_held_spell+DC↑j
                 mov     al, [bx+6]
                 mov     ds:629h, al
-                call    sub_16B15
+                call    use_charge      ; Decrements the charges / shots A[2] of the item in bx (FFh = unlimited); at 0 destroys it, message 0Fh ("THAT WAS YOUR LAST SHOT") and un-holds it. [ported from cadaver1/cad 0x16ac9 by sig16 match]
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_169F7:                              ; CODE XREF: sub_168E2+57↑j
+loc_169F7:                              ; CODE XREF: cast_held_spell+57↑j
                 cmp     byte ptr ds:6A8h, 0
                 jz      short loc_16A11
                 mov     dx, ds:0DEh
@@ -15436,22 +15625,23 @@ loc_169F7:                              ; CODE XREF: sub_168E2+57↑j
                 jmp     loc_16967
 ; ---------------------------------------------------------------------------
 
-loc_16A11:                              ; CODE XREF: sub_168E2+11A↑j
+loc_16A11:                              ; CODE XREF: cast_held_spell+11A↑j
                 mov     word ptr ds:59Ah, 29h ; ')'
-                call    sub_15CE8
+                call    queue_message_event ; Queues event 8 with argument ds:59A (a system message number). [ported from cadaver1/cad 0x15c9c by sig16 match]
                 retn
-sub_168E2       endp
+cast_held_spell endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Fire with a held throwing weapon (class 4): A[0..1] = the ammunition thing, sound 14h, launch_projectile, use_charge on it; a weapon with A[4] bit 0 is used up with the last shot. [ported from cadaver1/cad 0x169cf by sig16 match]
 
-sub_16A1B       proc near               ; CODE XREF: sub_10247+4B5↑p
+fire_held_weapon proc near              ; CODE XREF: game_step+4B5↑p
 
 ; FUNCTION CHUNK AT 6B0A SIZE 0000000B BYTES
 
                 mov     dx, ds:27Ah
-                call    sub_140C4
+                call    thing_record    ; dx = thing id -> di = its record in memory (FFFFh: the current thing ds:9C), ZF set when none; the A struct is at di + [di+0Ch]. [ported from cadaver1/cad 0x1407f by sig16 match]
                 xor     ah, ah
                 mov     al, [di+0Ch]
                 mov     si, di
@@ -15465,51 +15655,52 @@ sub_16A1B       proc near               ; CODE XREF: sub_10247+4B5↑p
                 push    di
                 jz      short loc_16A4A
                 push    dx
-                call    sub_18720
+                call    carried_has_sprite ; Searches the carried list (section 8) for an entry whose word +2 (the sprite id) equals cx; ZF clear when found. Used by the ammunition test of the weapon fire handler. [ported from cadaver1/cad 0x186cb by sig16 match]
                 pop     dx
                 jnz     short loc_16A48
                 jmp     loc_16B0A
 ; ---------------------------------------------------------------------------
 
-loc_16A48:                              ; CODE XREF: sub_16A1B+28↑j
+loc_16A48:                              ; CODE XREF: fire_held_weapon+28↑j
                 mov     dx, [di]
 
-loc_16A4A:                              ; CODE XREF: sub_16A1B+21↑j
+loc_16A4A:                              ; CODE XREF: fire_held_weapon+21↑j
                 push    bx
                 mov     ds:580h, dx
                 mov     ds:57Eh, dx
-                call    sub_140C4
+                call    thing_record    ; dx = thing id -> di = its record in memory (FFFFh: the current thing ds:9C), ZF set when none; the A struct is at di + [di+0Ch]. [ported from cadaver1/cad 0x1407f by sig16 match]
                 push    ax
                 mov     ax, 14h
-                call    sub_115B1
+                call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ax
                 mov     bx, di
                 mov     bp, di
                 xor     ah, ah
                 mov     al, [di+0Ch]
                 add     bx, ax
-                call    sub_16A83
-                call    sub_16B15
+                call    launch_projectile ; Places the projectile thing at the shooter with the velocity of the facing (ds:603 & 0Fh, tables ds:FE14 / FE1F) and requests its spawn (7E1C). [ported from cadaver1/cad 0x16a37 by sig16 match]
+                call    use_charge      ; Decrements the charges / shots A[2] of the item in bx (FFh = unlimited); at 0 destroys it, message 0Fh ("THAT WAS YOUR LAST SHOT") and un-holds it. [ported from cadaver1/cad 0x16ac9 by sig16 match]
                 pop     bx
                 pop     di
                 jnz     short locret_16A82
                 test    byte ptr [bx+4], 1
                 jz      short locret_16A82
                 mov     dx, [di+4]
-                call    sub_13F42
-                call    sub_162F5
+                call    carried_remove  ; Removes thing dx from the carried list (lets go of it first when it is the held thing); decrements the carried count ds:6AD. [ported from cadaver1/cad 0x13efd by sig16 match]
+                call    thing_queue_delete ; Appends a thing id to the deletion list at ds:2F6.
 
-locret_16A82:                           ; CODE XREF: sub_16A1B+56↑j
-                                        ; sub_16A1B+5C↑j
+locret_16A82:                           ; CODE XREF: fire_held_weapon+56↑j
+                                        ; fire_held_weapon+5C↑j
                 retn
-sub_16A1B       endp
+fire_held_weapon endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Places the projectile thing at the shooter with the velocity of the facing (ds:603 & 0Fh, tables ds:FE14 / FE1F) and requests its spawn (7E1C). [ported from cadaver1/cad 0x16a37 by sig16 match]
 
-sub_16A83       proc near               ; CODE XREF: sub_168E2+107↑p
-                                        ; sub_16A1B+4E↑p
+launch_projectile proc near             ; CODE XREF: cast_held_spell+107↑p
+                                        ; fire_held_weapon+4E↑p
                 mov     ax, ds:5Ch
                 mov     ds:9Ch, ax
                 mov     cl, ds:603h
@@ -15529,7 +15720,7 @@ sub_16A83       proc near               ; CODE XREF: sub_168E2+107↑p
                 lodsb
                 mov     [di+4], al
 
-loc_16AB3:                              ; CODE XREF: sub_16A83+15↑j
+loc_16AB3:                              ; CODE XREF: launch_projectile+15↑j
                 mov     al, [bx+3]
                 or      al, al
                 jz      short loc_16AE7
@@ -15547,23 +15738,23 @@ loc_16AB3:                              ; CODE XREF: sub_16A83+15↑j
                 jmp     short loc_16ADD
 ; ---------------------------------------------------------------------------
 
-loc_16AD6:                              ; CODE XREF: sub_16A83+4D↑j
+loc_16AD6:                              ; CODE XREF: launch_projectile+4D↑j
                 inc     ax
                 mov     dl, [si]
                 mul     dx
                 mov     dx, ax
 
-loc_16ADD:                              ; CODE XREF: sub_16A83+51↑j
+loc_16ADD:                              ; CODE XREF: launch_projectile+51↑j
                 mov     [di+3], dx
                 jmp     short loc_16AE7
 ; ---------------------------------------------------------------------------
 
-loc_16AE2:                              ; CODE XREF: sub_16A83+47↑j
+loc_16AE2:                              ; CODE XREF: launch_projectile+47↑j
                 mov     al, [si]
                 mov     [di+1], al
 
-loc_16AE7:                              ; CODE XREF: sub_16A83+35↑j
-                                        ; sub_16A83+5D↑j
+loc_16AE7:                              ; CODE XREF: launch_projectile+35↑j
+                                        ; launch_projectile+5D↑j
                 push    bx
                 push    di
                 push    bp
@@ -15577,28 +15768,29 @@ loc_16AE7:                              ; CODE XREF: sub_16A83+35↑j
                 mov     al, ds:6D2h
                 mov     [di], al
                 mov     si, 0FE0Eh
-                call    sub_17E68
+                call    spawn_at_thing_dir ; ACL op 2Ch / TAD service 2: spawns thing A at the place of the current thing, moved by direction index B, in room R.
                 pop     bp
                 pop     di
                 pop     bx
                 retn
-sub_16A83       endp
+launch_projectile endp
 
 ; ---------------------------------------------------------------------------
-; START OF FUNCTION CHUNK FOR sub_16A1B
+; START OF FUNCTION CHUNK FOR fire_held_weapon
 
-loc_16B0A:                              ; CODE XREF: sub_16A1B+2A↑j
+loc_16B0A:                              ; CODE XREF: fire_held_weapon+2A↑j
                 pop     di
                 mov     word ptr ds:59Ah, 0Eh
-                call    sub_15CE8
+                call    queue_message_event ; Queues event 8 with argument ds:59A (a system message number). [ported from cadaver1/cad 0x15c9c by sig16 match]
                 retn
-; END OF FUNCTION CHUNK FOR sub_16A1B
+; END OF FUNCTION CHUNK FOR fire_held_weapon
 
 ; =============== S U B R O U T I N E =======================================
 
+; Decrements the charges / shots A[2] of the item in bx (FFh = unlimited); at 0 destroys it, message 0Fh ("THAT WAS YOUR LAST SHOT") and un-holds it. [ported from cadaver1/cad 0x16ac9 by sig16 match]
 
-sub_16B15       proc near               ; CODE XREF: sub_168E2+111↑p
-                                        ; sub_16A1B+51↑p
+use_charge      proc near               ; CODE XREF: cast_held_spell+111↑p
+                                        ; fire_held_weapon+51↑p
                 cmp     byte ptr [bx+2], 0FFh
                 jz      short locret_16B4D
                 dec     byte ptr [bx+2]
@@ -15613,14 +15805,14 @@ sub_16B15       proc near               ; CODE XREF: sub_168E2+111↑p
                 push    es
                 push    ds
                 mov     dx, ds:580h
-                call    sub_1792A
+                call    destroy_thing   ; Removes the thing with the id in dx from the world (queued deletion 162A9; creatures keep bit 15 set). [ported from cadaver1/cad 0x178de by sig16 match]
                 mov     word ptr ds:59Ah, 0Fh
-                call    sub_15CE8
+                call    queue_message_event ; Queues event 8 with argument ds:59A (a system message number). [ported from cadaver1/cad 0x15c9c by sig16 match]
                 cmp     dx, ds:27Ah
                 jnz     short loc_16B42
                 call    sub_13504
 
-loc_16B42:                              ; CODE XREF: sub_16B15+28↑j
+loc_16B42:                              ; CODE XREF: use_charge+28↑j
                 xor     al, al
                 pop     ds
                 pop     es
@@ -15632,16 +15824,17 @@ loc_16B42:                              ; CODE XREF: sub_16B15+28↑j
                 pop     bx
                 pop     ax
 
-locret_16B4D:                           ; CODE XREF: sub_16B15+4↑j
-                                        ; sub_16B15+9↑j
+locret_16B4D:                           ; CODE XREF: use_charge+4↑j
+                                        ; use_charge+9↑j
                 retn
-sub_16B15       endp
+use_charge      endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; After a movement step: plays the impact sound ds:FEC6[sprite byte 1Dh] and queues event 4 for each thing the mover has come to rest on; returns the first hit (negative flag = solid).
 
-sub_16B4E       proc near               ; CODE XREF: sub_16D86+77↓p
+landing_test    proc near               ; CODE XREF: jump_fall_step+77↓p
                 push    ax
                 push    bx
                 push    cx
@@ -15662,18 +15855,18 @@ sub_16B4E       proc near               ; CODE XREF: sub_16D86+77↓p
                 jmp     loc_16C32
 ; ---------------------------------------------------------------------------
 
-loc_16B6D:                              ; CODE XREF: sub_16B4E+1A↑j
+loc_16B6D:                              ; CODE XREF: landing_test+1A↑j
                 cmp     ah, 0FFh
                 jz      short loc_16B75
                 jmp     loc_16C32
 ; ---------------------------------------------------------------------------
 
-loc_16B75:                              ; CODE XREF: sub_16B4E+22↑j
+loc_16B75:                              ; CODE XREF: landing_test+22↑j
                 dec     ch
                 jmp     loc_16C32
 ; ---------------------------------------------------------------------------
 
-loc_16B7A:                              ; CODE XREF: sub_16B4E+E8↓j
+loc_16B7A:                              ; CODE XREF: landing_test+E8↓j
                 pop     si
                 lodsw
                 push    si
@@ -15692,7 +15885,7 @@ loc_16B7A:                              ; CODE XREF: sub_16B4E+E8↓j
                 mov     bx, 0FEC6h
                 add     bx, ax
                 mov     al, [bx]
-                call    sub_11693
+                call    sound_play_saveregs ; sound_play with every register saved (the form used by the animation scripts' FC command, the TAD service 24h and the object-sound code). [ported from cadaver1/cad 0x1164e by sig16-near match]
                 pop     es
                 pop     bx
                 test    byte ptr [di+12h], 1
@@ -15715,13 +15908,13 @@ loc_16B7A:                              ; CODE XREF: sub_16B4E+E8↓j
                 pop     si
                 pop     di
 
-loc_16BD8:                              ; CODE XREF: sub_16B4E+38↑j
-                                        ; sub_16B4E+3E↑j
+loc_16BD8:                              ; CODE XREF: landing_test+38↑j
+                                        ; landing_test+3E↑j
                 push    ax
                 push    dx
                 mov     ax, [bx+4]
                 mov     dx, [si+4]
-                call    sub_1648D
+                call    event_pair_once ; ax, dx = two ids: returns NZ the first time this ordered pair is seen in the current step (set of up to 64 pairs at ds:F6, count ds:59E), so contact events fire once per step. [ported from cadaver1/cad 0x16441 by sig16 match]
                 pop     dx
                 pop     ax
                 jz      short loc_16C05
@@ -15737,12 +15930,12 @@ loc_16BD8:                              ; CODE XREF: sub_16B4E+38↑j
                 pop     ax
                 pop     di
 
-loc_16C05:                              ; CODE XREF: sub_16B4E+97↑j
+loc_16C05:                              ; CODE XREF: landing_test+97↑j
                 push    ax
                 push    dx
                 mov     ax, [si+4]
                 mov     dx, [bx+4]
-                call    sub_1648D
+                call    event_pair_once ; ax, dx = two ids: returns NZ the first time this ordered pair is seen in the current step (set of up to 64 pairs at ds:F6, count ds:59E), so contact events fire once per step. [ported from cadaver1/cad 0x16441 by sig16 match]
                 pop     dx
                 pop     ax
                 jz      short loc_16C32
@@ -15758,14 +15951,14 @@ loc_16C05:                              ; CODE XREF: sub_16B4E+97↑j
                 pop     ax
                 pop     di
 
-loc_16C32:                              ; CODE XREF: sub_16B4E+1C↑j
-                                        ; sub_16B4E+24↑j ...
+loc_16C32:                              ; CODE XREF: landing_test+1C↑j
+                                        ; landing_test+24↑j ...
                 dec     cl
                 js      short loc_16C39
                 jmp     loc_16B7A
 ; ---------------------------------------------------------------------------
 
-loc_16C39:                              ; CODE XREF: sub_16B4E+E6↑j
+loc_16C39:                              ; CODE XREF: landing_test+E6↑j
                 pop     si
                 pop     ds
                 pop     es
@@ -15778,14 +15971,15 @@ loc_16C39:                              ; CODE XREF: sub_16B4E+E6↑j
                 pop     ax
                 cmp     byte ptr [di+1], 0
                 retn
-sub_16B4E       endp
+landing_test    endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; The fall path of a thing (table FB9A), started by gravity_scan or by a push.
 
-sub_16C48       proc near               ; CODE XREF: sub_12E27+1B2↑p
-                                        ; sub_15227+128↑p ...
+thing_fall      proc near               ; CODE XREF: throw_or_drop_held+1B2↑p
+                                        ; object_entry_add+128↑p ...
                 push    es
                 push    di
                 mov     word ptr [si+18h], 0FB8Eh
@@ -15801,30 +15995,31 @@ sub_16C48       proc near               ; CODE XREF: sub_12E27+1B2↑p
                 test    byte ptr [di+0Fh], 4
                 jz      short loc_16C76
 
-loc_16C71:                              ; CODE XREF: sub_16C48+12↑j
-                                        ; sub_16C48+1B↑j
+loc_16C71:                              ; CODE XREF: thing_fall+12↑j
+                                        ; thing_fall+1B↑j
                 mov     word ptr [si+18h], 0
 
-loc_16C76:                              ; CODE XREF: sub_16C48+27↑j
+loc_16C76:                              ; CODE XREF: thing_fall+27↑j
                 mov     word ptr [si+1Ah], 0
                 pop     di
                 pop     es
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_16C7E:                              ; CODE XREF: sub_16C48+21↑j
+loc_16C7E:                              ; CODE XREF: thing_fall+21↑j
                 mov     word ptr [si+18h], 0FB9Ah
                 mov     word ptr [si+1Ah], 0
                 pop     di
                 pop     es
                 retn
-sub_16C48       endp
+thing_fall      endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Verb 10 (grab): the grabbed record must be among the blockers of the step.
 
-sub_16C8B       proc near               ; CODE XREF: sub_10247+52A↑p
+grab_check      proc near               ; CODE XREF: game_step+52A↑p
                 push    cx
                 push    ax
                 push    si
@@ -15832,18 +16027,18 @@ sub_16C8B       proc near               ; CODE XREF: sub_10247+52A↑p
                 mov     cl, [si]
                 add     si, 2
 
-loc_16C95:                              ; CODE XREF: sub_16C8B+F↓j
+loc_16C95:                              ; CODE XREF: grab_check+F↓j
                 lodsw
                 cmp     ax, dx
                 jz      short loc_16C9C
                 loop    loc_16C95
 
-loc_16C9C:                              ; CODE XREF: sub_16C8B+D↑j
+loc_16C9C:                              ; CODE XREF: grab_check+D↑j
                 pop     si
                 pop     ax
                 pop     cx
                 retn
-sub_16C8B       endp
+grab_check      endp
 
 ; ---------------------------------------------------------------------------
                 db 79h, 6Dh, 7, 6Dh, 11h, 6Dh, 79h, 6Dh, 2Dh, 6Dh, 47h
@@ -15852,9 +16047,10 @@ sub_16C8B       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Computes the spot for a dropped / thrown thing from the player record (si) and the facing mask ah = ds:608 (eight cases, table cs:6C54) and runs the collision test 116E0 there. [ported from cadaver1/cad 0x16c72 by sig16 match]
 
-sub_16CBE       proc near               ; CODE XREF: sub_12E27+164↑p
-                                        ; sub_17E68+3A↓p
+place_in_front  proc near               ; CODE XREF: throw_or_drop_held+164↑p
+                                        ; spawn_at_thing_dir+3A↓p
                 push    bx
                 xchg    bp, si
                 or      ah, ah
@@ -15862,7 +16058,7 @@ sub_16CBE       proc near               ; CODE XREF: sub_12E27+164↑p
                 jmp     loc_16D7F
 ; ---------------------------------------------------------------------------
 
-loc_16CC8:                              ; CODE XREF: sub_16CBE+5↑j
+loc_16CC8:                              ; CODE XREF: place_in_front+5↑j
                 xor     dl, dl
                 xor     dh, dh
                 xor     ch, ch
@@ -15871,7 +16067,7 @@ loc_16CC8:                              ; CODE XREF: sub_16CBE+5↑j
                 neg     cl
                 mov     ch, cl
 
-loc_16CD6:                              ; CODE XREF: sub_16CBE+12↑j
+loc_16CD6:                              ; CODE XREF: place_in_front+12↑j
                 mov     ch, [si+4]
                 sub     ch, [si+5]
                 cmp     cl, 3
@@ -15885,8 +16081,8 @@ loc_16CD6:                              ; CODE XREF: sub_16CBE+12↑j
                 jz      short loc_16CF1
                 add     ch, al
 
-loc_16CF1:                              ; CODE XREF: sub_16CBE+21↑j
-                                        ; sub_16CBE+27↑j ...
+loc_16CF1:                              ; CODE XREF: place_in_front+21↑j
+                                        ; place_in_front+27↑j ...
                 add     ch, [si+5]
                 and     ah, 0Fh
                 mov     bx, 6CA0h
@@ -15953,20 +16149,21 @@ loc_16CF1:                              ; CODE XREF: sub_16CBE+21↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_16D7F:                              ; CODE XREF: sub_16CBE+7↑j
-                                        ; sub_16CBE+51↑j ...
+loc_16D7F:                              ; CODE XREF: place_in_front+7↑j
+                                        ; place_in_front+51↑j ...
                 xchg    bp, si
-                call    sub_11725
+                call    collision_test  ; Collision test for a box. In: dl,dh = x1,y1, ch = z of the mover (z-bottom), es:di = the mover's sprite block header (box sizes at +10h,+12h,+14h), si = its position record. Out: list of overlapped objects (position record pointers) at ds:[3Ch] (count in its first byte; first+1 = FDh when a solid object or the room boundary is hit; FFh = blocked by a door rectangle), ZF = no overlap. Checks z<0, z+h>=F0, x1>=ds:5F4, y1>=ds:5F5, the wall corner (x0<=ds:5DF and y0<=ds:5E0), x0<ds:5D2, y0<ds:5D1, the door rectangles ds:5E4.., then every object entry (x/y/z interval overlap, all inclusive). An entry is solid when entry[14h] is negative (FFh by default, set to the entry number for objects whose sprite header flag (byte 0Ch) bit 0 is set, i.e. flat floor things). [ported from cadaver1/cad 0x116e0 by sig16 match]
                 pop     bx
                 retn
-sub_16CBE       endp
+place_in_front  endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; The flight / jump / fall step of a thrown or falling thing (z profile ds:75C); queues event 11 when it reaches the floor.
 
-sub_16D86       proc near               ; CODE XREF: sub_16D86+137↓j
-                                        ; sub_16FAE+5F7↓p
+jump_fall_step  proc near               ; CODE XREF: jump_fall_step+137↓j
+                                        ; creature_move+5F7↓p
                 test    byte ptr [si+12h], 10h
                 pushf
                 and     byte ptr [si+12h], 0EFh
@@ -15991,46 +16188,46 @@ sub_16D86       proc near               ; CODE XREF: sub_16D86+137↓j
                 add     dl, ds:[bp+2]
                 add     dh, ds:[bp+3]
 
-loc_16DCD:                              ; CODE XREF: sub_16D86+2E↑j
-                                        ; sub_16D86+3D↑j
+loc_16DCD:                              ; CODE XREF: jump_fall_step+2E↑j
+                                        ; jump_fall_step+3D↑j
                 push    si
                 mov     si, bx
-                call    sub_11725
+                call    collision_test  ; Collision test for a box. In: dl,dh = x1,y1, ch = z of the mover (z-bottom), es:di = the mover's sprite block header (box sizes at +10h,+12h,+14h), si = its position record. Out: list of overlapped objects (position record pointers) at ds:[3Ch] (count in its first byte; first+1 = FDh when a solid object or the room boundary is hit; FFh = blocked by a door rectangle), ZF = no overlap. Checks z<0, z+h>=F0, x1>=ds:5F4, y1>=ds:5F5, the wall corner (x0<=ds:5DF and y0<=ds:5E0), x0<ds:5D2, y0<ds:5D1, the door rectangles ds:5E4.., then every object entry (x/y/z interval overlap, all inclusive). An entry is solid when entry[14h] is negative (FFh by default, set to the entry number for objects whose sprite header flag (byte 0Ch) bit 0 is set, i.e. flat floor things). [ported from cadaver1/cad 0x116e0 by sig16 match]
                 pop     si
                 jnz     short loc_16DD9
                 jmp     loc_16ED1
 ; ---------------------------------------------------------------------------
 
-loc_16DD9:                              ; CODE XREF: sub_16D86+4E↑j
+loc_16DD9:                              ; CODE XREF: jump_fall_step+4E↑j
                 mov     al, es:[di+16h]
                 cmp     al, 84h
                 jz      short loc_16DE7
                 test    byte ptr [si+12h], 40h
                 jz      short loc_16DEC
 
-loc_16DE7:                              ; CODE XREF: sub_16D86+59↑j
+loc_16DE7:                              ; CODE XREF: jump_fall_step+59↑j
                 mov     al, 0FFh
                 or      al, al
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_16DEC:                              ; CODE XREF: sub_16D86+5F↑j
+loc_16DEC:                              ; CODE XREF: jump_fall_step+5F↑j
                 mov     di, ds:3Ch
                 cmp     byte ptr [di], 0
                 jns     short loc_16DF8
                 jmp     loc_16EA9
 ; ---------------------------------------------------------------------------
 
-loc_16DF8:                              ; CODE XREF: sub_16D86+6D↑j
+loc_16DF8:                              ; CODE XREF: jump_fall_step+6D↑j
                 push    bp
                 mov     bp, ds:75Ch
-                call    sub_16B4E
+                call    landing_test    ; After a movement step: plays the impact sound ds:FEC6[sprite byte 1Dh] and queues event 4 for each thing the mover has come to rest on; returns the first hit (negative flag = solid).
                 pop     bp
                 jns     short loc_16E06
                 jmp     loc_16EA9
 ; ---------------------------------------------------------------------------
 
-loc_16E06:                              ; CODE XREF: sub_16D86+7B↑j
+loc_16E06:                              ; CODE XREF: jump_fall_step+7B↑j
                 test    byte ptr [si+12h], 10h
                 pushf
                 or      byte ptr [si+12h], 10h
@@ -16051,7 +16248,7 @@ loc_16E06:                              ; CODE XREF: sub_16D86+7B↑j
                 mov     dl, ds:[bp+0]
                 mov     dh, ds:[bp+1]
 
-loc_16E2B:                              ; CODE XREF: sub_16D86+9B↑j
+loc_16E2B:                              ; CODE XREF: jump_fall_step+9B↑j
                 push    di
                 push    si
                 mov     si, bx
@@ -16074,13 +16271,13 @@ loc_16E2B:                              ; CODE XREF: sub_16D86+9B↑j
                 mov     si, di
                 mov     di, bx
                 xor     ch, ch
-                call    sub_165ED
+                call    push_group_by_delta ; Pushes the group of things in the way of a flying thing by its horizontal step (same push rules as the player).
                 pop     si
                 pop     di
                 jnz     short loc_16E92
                 mov     ax, [si+2Eh]
                 mov     ds:5ACh, ax
-                call    sub_1682B
+                call    move_object_group ; Moves the player and everything attached to it (list at ds:80h, count ds:602) by (dl, dh, ch) = (dx, dy, dz) in 1/8 cells: adds the deltas to each entry's box (+0..+5) and position record, then re-projects (sub_1530E). [ported from cadaver1/cad 0x167df by sig16 match]
                 pop     ds
                 pop     es
                 pop     di
@@ -16097,7 +16294,7 @@ loc_16E2B:                              ; CODE XREF: sub_16D86+9B↑j
                 mov     es, word ptr [si+6]
                 mov     di, [si+8]
                 mov     si, bx
-                call    sub_11725
+                call    collision_test  ; Collision test for a box. In: dl,dh = x1,y1, ch = z of the mover (z-bottom), es:di = the mover's sprite block header (box sizes at +10h,+12h,+14h), si = its position record. Out: list of overlapped objects (position record pointers) at ds:[3Ch] (count in its first byte; first+1 = FDh when a solid object or the room boundary is hit; FFh = blocked by a door rectangle), ZF = no overlap. Checks z<0, z+h>=F0, x1>=ds:5F4, y1>=ds:5F5, the wall corner (x0<=ds:5DF and y0<=ds:5E0), x0<ds:5D2, y0<ds:5D1, the door rectangles ds:5E4.., then every object entry (x/y/z interval overlap, all inclusive). An entry is solid when entry[14h] is negative (FFh by default, set to the entry number for objects whose sprite header flag (byte 0Ch) bit 0 is set, i.e. flat floor things). [ported from cadaver1/cad 0x116e0 by sig16 match]
                 pop     es
                 pop     si
                 pop     di
@@ -16106,11 +16303,11 @@ loc_16E2B:                              ; CODE XREF: sub_16D86+9B↑j
                 jmp     short loc_16EA9
 ; ---------------------------------------------------------------------------
 
-loc_16E90:                              ; CODE XREF: sub_16D86+D2↑j
+loc_16E90:                              ; CODE XREF: jump_fall_step+D2↑j
                 pop     si
                 pop     di
 
-loc_16E92:                              ; CODE XREF: sub_16D86+DF↑j
+loc_16E92:                              ; CODE XREF: jump_fall_step+DF↑j
                 push    ax
                 mov     ax, ds:96h
                 mov     ds:84h, ax
@@ -16127,30 +16324,30 @@ loc_16E92:                              ; CODE XREF: sub_16D86+DF↑j
                 pop     bx
                 pop     ax
 
-loc_16EA9:                              ; CODE XREF: sub_16D86+6F↑j
-                                        ; sub_16D86+7D↑j ...
+loc_16EA9:                              ; CODE XREF: jump_fall_step+6F↑j
+                                        ; jump_fall_step+7D↑j ...
                 mov     es, word ptr [si+6]
                 mov     di, [si+8]
                 mov     word ptr [si+1Ah], 0
                 mov     ax, 0FB8Eh
                 cmp     ax, ds:75Ch
                 jz      short loc_16EC0
-                jmp     sub_16D86
+                jmp     jump_fall_step  ; The flight / jump / fall step of a thrown or falling thing (z profile ds:75C); queues event 11 when it reaches the floor.
 ; ---------------------------------------------------------------------------
 
-loc_16EC0:                              ; CODE XREF: sub_16D86+135↑j
+loc_16EC0:                              ; CODE XREF: jump_fall_step+135↑j
                 test    byte ptr [si+12h], 10h
                 jz      short loc_16EC9
                 jmp     loc_16F9F
 ; ---------------------------------------------------------------------------
 
-loc_16EC9:                              ; CODE XREF: sub_16D86+13E↑j
+loc_16EC9:                              ; CODE XREF: jump_fall_step+13E↑j
                 mov     word ptr [si+18h], 0
                 jmp     loc_16F9F
 ; ---------------------------------------------------------------------------
 
-loc_16ED1:                              ; CODE XREF: sub_16D86+50↑j
-                                        ; sub_16D86+106↑j
+loc_16ED1:                              ; CODE XREF: jump_fall_step+50↑j
+                                        ; jump_fall_step+106↑j
                 push    si
                 mov     si, ds:75Ch
                 lodsb
@@ -16158,7 +16355,7 @@ loc_16ED1:                              ; CODE XREF: sub_16D86+50↑j
                 jnz     short loc_16EDD
                 dec     si
 
-loc_16EDD:                              ; CODE XREF: sub_16D86+154↑j
+loc_16EDD:                              ; CODE XREF: jump_fall_step+154↑j
                 mov     ds:75Ch, si
                 pop     si
                 add     [bx+2], al
@@ -16171,12 +16368,12 @@ loc_16EDD:                              ; CODE XREF: sub_16D86+154↑j
                 test    byte ptr [si+12h], 8
                 jz      short loc_16EFD
 
-loc_16EFA:                              ; CODE XREF: sub_16D86+16C↑j
+loc_16EFA:                              ; CODE XREF: jump_fall_step+16C↑j
                 xor     al, al
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_16EFD:                              ; CODE XREF: sub_16D86+172↑j
+loc_16EFD:                              ; CODE XREF: jump_fall_step+172↑j
                 mov     word ptr ds:75Ch, 0
                 test    byte ptr [si+12h], 1
                 push    si
@@ -16199,13 +16396,13 @@ loc_16EFD:                              ; CODE XREF: sub_16D86+172↑j
                 mov     di, 0FEC6h
                 add     di, ax
                 mov     al, [di]
-                call    sub_11693
+                call    sound_play_saveregs ; sound_play with every register saved (the form used by the animation scripts' FC command, the TAD service 24h and the object-sound code). [ported from cadaver1/cad 0x1164e by sig16-near match]
                 pop     ax
                 pop     es
                 pop     di
 
-loc_16F40:                              ; CODE XREF: sub_16D86+15F↑j
-                                        ; sub_16D86+163↑j
+loc_16F40:                              ; CODE XREF: jump_fall_step+15F↑j
+                                        ; jump_fall_step+163↑j
                 add     [si+4], al
                 add     [si+5], al
                 mov     ax, ds:75Ch
@@ -16220,7 +16417,7 @@ loc_16F40:                              ; CODE XREF: sub_16D86+15F↑j
                 mov     [si+1Ah], bp
                 add     bp, 2
 
-loc_16F65:                              ; CODE XREF: sub_16D86+1D7↑j
+loc_16F65:                              ; CODE XREF: jump_fall_step+1D7↑j
                 mov     al, ds:[bp+0]
                 inc     bp
                 add     [bx], al
@@ -16231,7 +16428,7 @@ loc_16F65:                              ; CODE XREF: sub_16D86+1D7↑j
                 add     [si+1], al
                 add     [si+3], al
 
-loc_16F7E:                              ; CODE XREF: sub_16D86+1C8↑j
+loc_16F7E:                              ; CODE XREF: jump_fall_step+1C8↑j
                 test    byte ptr [si+12h], 1
                 pushf
                 and     byte ptr [si+12h], 0FEh
@@ -16257,12 +16454,12 @@ loc_16F7E:                              ; CODE XREF: sub_16D86+1C8↑j
                 pop     bx
                 pop     ax
 
-loc_16F9F:                              ; CODE XREF: sub_16D86+140↑j
-                                        ; sub_16D86+148↑j
+loc_16F9F:                              ; CODE XREF: jump_fall_step+140↑j
+                                        ; jump_fall_step+148↑j
                 mov     al, 1
                 or      al, al
                 retn
-sub_16D86       endp
+jump_fall_step  endp
 
 ; ---------------------------------------------------------------------------
                 db 2 dup(0FFh), 0D7h, 71h, 0F4h, 71h, 0E2h, 71h, 0FAh
@@ -16270,22 +16467,23 @@ sub_16D86       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; The engine movement routine for a creature / thing (scripted movement mode 0, loc_17149 ...; creature hits via collision_test -> 172EC).
 
-sub_16FAE       proc near               ; CODE XREF: sub_10247:loc_1046C↑p
-                                        ; sub_10247:loc_1048F↑p
+creature_move   proc near               ; CODE XREF: game_step:loc_1046C↑p
+                                        ; game_step:loc_1048F↑p
                 mov     bx, ds:2Ah
                 mov     ax, ds:224h
                 dec     ax
                 mov     ds:760h, ax
 
-loc_16FB9:                              ; CODE XREF: sub_16FAE+649↓j
+loc_16FB9:                              ; CODE XREF: creature_move+649↓j
                 mov     ds:762h, bx
                 cmp     word ptr [bx], 0
                 jns     short loc_16FC5
                 jmp     loc_175D9
 ; ---------------------------------------------------------------------------
 
-loc_16FC5:                              ; CODE XREF: sub_16FAE+12↑j
+loc_16FC5:                              ; CODE XREF: creature_move+12↑j
                 test    byte ptr [bx+23h], 1
                 pushf
                 and     byte ptr [bx+23h], 0FEh
@@ -16298,7 +16496,7 @@ loc_16FC5:                              ; CODE XREF: sub_16FAE+12↑j
                 jmp     loc_17338
 ; ---------------------------------------------------------------------------
 
-loc_16FDA:                              ; CODE XREF: sub_16FAE+21↑j
+loc_16FDA:                              ; CODE XREF: creature_move+21↑j
                 test    byte ptr [bx+12h], 20h
                 pushf
                 and     byte ptr [bx+12h], 0DFh
@@ -16310,26 +16508,26 @@ loc_16FDA:                              ; CODE XREF: sub_16FAE+21↑j
                 jmp     loc_1744F
 ; ---------------------------------------------------------------------------
 
-loc_16FEC:                              ; CODE XREF: sub_16FAE+36↑j
+loc_16FEC:                              ; CODE XREF: creature_move+36↑j
                 test    byte ptr [bx+27h], 1
                 jnz     short loc_16FF5
                 jmp     loc_175D9
 ; ---------------------------------------------------------------------------
 
-loc_16FF5:                              ; CODE XREF: sub_16FAE+42↑j
+loc_16FF5:                              ; CODE XREF: creature_move+42↑j
                 test    byte ptr [bx+27h], 20h
                 jz      short loc_16FFE
                 jmp     loc_175D9
 ; ---------------------------------------------------------------------------
 
-loc_16FFE:                              ; CODE XREF: sub_16FAE+4B↑j
+loc_16FFE:                              ; CODE XREF: creature_move+4B↑j
                 mov     si, [bx+0Ah]
                 test    byte ptr [si+3], 10h
                 jnz     short loc_1700A
                 jmp     loc_17593
 ; ---------------------------------------------------------------------------
 
-loc_1700A:                              ; CODE XREF: sub_16FAE+57↑j
+loc_1700A:                              ; CODE XREF: creature_move+57↑j
                 mov     di, si
                 xor     ah, ah
                 mov     al, [si+0Dh]
@@ -16350,19 +16548,19 @@ loc_1700A:                              ; CODE XREF: sub_16FAE+57↑j
                 jmp     loc_17593
 ; ---------------------------------------------------------------------------
 
-loc_17036:                              ; CODE XREF: sub_16FAE+83↑j
+loc_17036:                              ; CODE XREF: creature_move+83↑j
                 dec     byte ptr [di+2]
                 jz      short loc_1703E
                 jmp     loc_17593
 ; ---------------------------------------------------------------------------
 
-loc_1703E:                              ; CODE XREF: sub_16FAE+8B↑j
+loc_1703E:                              ; CODE XREF: creature_move+8B↑j
                 mov     byte ptr [di], 0
                 jmp     loc_17195
 ; ---------------------------------------------------------------------------
 
-loc_17044:                              ; CODE XREF: sub_16FAE+7B↑j
-                                        ; sub_16FAE+217↓j
+loc_17044:                              ; CODE XREF: creature_move+7B↑j
+                                        ; creature_move+217↓j
                 mov     al, [di+9]
                 or      al, al
                 jz      short loc_17061
@@ -16373,13 +16571,13 @@ loc_17044:                              ; CODE XREF: sub_16FAE+7B↑j
                 jmp     loc_17593
 ; ---------------------------------------------------------------------------
 
-loc_17057:                              ; CODE XREF: sub_16FAE+A1↑j
+loc_17057:                              ; CODE XREF: creature_move+A1↑j
                 mov     al, [di+9]
                 mov     cl, 4
                 shr     al, cl
                 or      [di+9], al
 
-loc_17061:                              ; CODE XREF: sub_16FAE+9B↑j
+loc_17061:                              ; CODE XREF: creature_move+9B↑j
                 xor     dx, dx
                 xor     ch, ch
                 mov     al, [di+3]
@@ -16388,25 +16586,25 @@ loc_17061:                              ; CODE XREF: sub_16FAE+9B↑j
                 jmp     loc_17140
 ; ---------------------------------------------------------------------------
 
-loc_1706F:                              ; CODE XREF: sub_16FAE+BC↑j
+loc_1706F:                              ; CODE XREF: creature_move+BC↑j
                 mov     ah, [di+4]
                 or      ah, ah
                 jz      short loc_17079
                 jmp     loc_17163
 ; ---------------------------------------------------------------------------
 
-loc_17079:                              ; CODE XREF: sub_16FAE+C6↑j
+loc_17079:                              ; CODE XREF: creature_move+C6↑j
                 mov     cl, [di+5]
                 or      cl, cl
                 jnz     short loc_17083
                 jmp     loc_17195
 ; ---------------------------------------------------------------------------
 
-loc_17083:                              ; CODE XREF: sub_16FAE+D0↑j
+loc_17083:                              ; CODE XREF: creature_move+D0↑j
                 jmp     loc_1717F
 ; ---------------------------------------------------------------------------
 
-loc_17086:                              ; CODE XREF: sub_16FAE+7F↑j
+loc_17086:                              ; CODE XREF: creature_move+7F↑j
                 xor     dx, dx
                 xor     ch, ch
                 mov     al, [di+9]
@@ -16421,13 +16619,13 @@ loc_17086:                              ; CODE XREF: sub_16FAE+7F↑j
                 jmp     loc_17593
 ; ---------------------------------------------------------------------------
 
-loc_170A3:                              ; CODE XREF: sub_16FAE+E7↑j
+loc_170A3:                              ; CODE XREF: creature_move+E7↑j
                 mov     al, [di+9]
                 mov     cl, 4
                 shr     al, cl
                 or      [di+9], al
 
-loc_170AD:                              ; CODE XREF: sub_16FAE+E1↑j
+loc_170AD:                              ; CODE XREF: creature_move+E1↑j
                 test    byte ptr [di+0Dh], 1
                 jnz     short loc_170BE
                 test    byte ptr [di+0Dh], 40h
@@ -16435,12 +16633,12 @@ loc_170AD:                              ; CODE XREF: sub_16FAE+E1↑j
                 jmp     loc_17593
 ; ---------------------------------------------------------------------------
 
-loc_170BC:                              ; CODE XREF: sub_16FAE+109↑j
+loc_170BC:                              ; CODE XREF: creature_move+109↑j
                 jmp     short loc_17128
 ; ---------------------------------------------------------------------------
 
-loc_170BE:                              ; CODE XREF: sub_16FAE+F0↑j
-                                        ; sub_16FAE+103↑j
+loc_170BE:                              ; CODE XREF: creature_move+F0↑j
+                                        ; creature_move+103↑j
                 mov     dl, [di+0Ah]
                 mov     dh, [di+0Bh]
                 mov     ch, [di+0Ch]
@@ -16457,13 +16655,13 @@ loc_170BE:                              ; CODE XREF: sub_16FAE+F0↑j
                 jmp     short loc_170EB
 ; ---------------------------------------------------------------------------
 
-loc_170E3:                              ; CODE XREF: sub_16FAE+12B↑j
+loc_170E3:                              ; CODE XREF: creature_move+12B↑j
                 inc     byte ptr [di+3]
                 mov     al, [di+6]
                 neg     al
 
-loc_170EB:                              ; CODE XREF: sub_16FAE+129↑j
-                                        ; sub_16FAE+133↑j
+loc_170EB:                              ; CODE XREF: creature_move+129↑j
+                                        ; creature_move+133↑j
                 add     dl, al
                 xor     al, al
                 cmp     byte ptr [di+4], 0
@@ -16474,13 +16672,13 @@ loc_170EB:                              ; CODE XREF: sub_16FAE+129↑j
                 jmp     short loc_17107
 ; ---------------------------------------------------------------------------
 
-loc_170FF:                              ; CODE XREF: sub_16FAE+147↑j
+loc_170FF:                              ; CODE XREF: creature_move+147↑j
                 inc     byte ptr [di+4]
                 mov     al, [di+7]
                 neg     al
 
-loc_17107:                              ; CODE XREF: sub_16FAE+145↑j
-                                        ; sub_16FAE+14F↑j
+loc_17107:                              ; CODE XREF: creature_move+145↑j
+                                        ; creature_move+14F↑j
                 add     dh, al
                 xor     al, al
                 cmp     byte ptr [di+5], 0
@@ -16491,18 +16689,18 @@ loc_17107:                              ; CODE XREF: sub_16FAE+145↑j
                 jmp     short loc_17123
 ; ---------------------------------------------------------------------------
 
-loc_1711B:                              ; CODE XREF: sub_16FAE+163↑j
+loc_1711B:                              ; CODE XREF: creature_move+163↑j
                 inc     byte ptr [di+5]
                 mov     al, [di+8]
                 neg     al
 
-loc_17123:                              ; CODE XREF: sub_16FAE+161↑j
-                                        ; sub_16FAE+16B↑j
+loc_17123:                              ; CODE XREF: creature_move+161↑j
+                                        ; creature_move+16B↑j
                 add     ch, al
                 jmp     loc_17229
 ; ---------------------------------------------------------------------------
 
-loc_17128:                              ; CODE XREF: sub_16FAE:loc_170BC↑j
+loc_17128:                              ; CODE XREF: creature_move:loc_170BC↑j
                 mov     al, [di+3]
                 or      al, al
                 jnz     short loc_17140
@@ -16515,20 +16713,20 @@ loc_17128:                              ; CODE XREF: sub_16FAE:loc_170BC↑j
                 jmp     loc_17593
 ; ---------------------------------------------------------------------------
 
-loc_17140:                              ; CODE XREF: sub_16FAE+BE↑j
-                                        ; sub_16FAE+17F↑j
+loc_17140:                              ; CODE XREF: creature_move+BE↑j
+                                        ; creature_move+17F↑j
                 js      short loc_1714A
                 dec     byte ptr [di+3]
                 mov     dl, [di+6]
                 jmp     short loc_17152
 ; ---------------------------------------------------------------------------
 
-loc_1714A:                              ; CODE XREF: sub_16FAE:loc_17140↑j
+loc_1714A:                              ; CODE XREF: creature_move:loc_17140↑j
                 inc     byte ptr [di+3]
                 mov     dl, [di+6]
                 neg     dl
 
-loc_17152:                              ; CODE XREF: sub_16FAE+19A↑j
+loc_17152:                              ; CODE XREF: creature_move+19A↑j
                 mov     ah, [di+4]
                 or      ah, ah
                 jnz     short loc_17163
@@ -16538,43 +16736,43 @@ loc_17152:                              ; CODE XREF: sub_16FAE+19A↑j
                 jmp     loc_17229
 ; ---------------------------------------------------------------------------
 
-loc_17163:                              ; CODE XREF: sub_16FAE+C8↑j
-                                        ; sub_16FAE+186↑j ...
+loc_17163:                              ; CODE XREF: creature_move+C8↑j
+                                        ; creature_move+186↑j ...
                 js      short loc_1716D
                 dec     byte ptr [di+4]
                 mov     dh, [di+7]
                 jmp     short loc_17175
 ; ---------------------------------------------------------------------------
 
-loc_1716D:                              ; CODE XREF: sub_16FAE:loc_17163↑j
+loc_1716D:                              ; CODE XREF: creature_move:loc_17163↑j
                 inc     byte ptr [di+4]
                 mov     dh, [di+7]
                 neg     dh
 
-loc_17175:                              ; CODE XREF: sub_16FAE+1BD↑j
+loc_17175:                              ; CODE XREF: creature_move+1BD↑j
                 mov     cl, [di+5]
                 or      cl, cl
                 jnz     short loc_1717F
                 jmp     loc_17229
 ; ---------------------------------------------------------------------------
 
-loc_1717F:                              ; CODE XREF: sub_16FAE:loc_17083↑j
-                                        ; sub_16FAE+18D↑j ...
+loc_1717F:                              ; CODE XREF: creature_move:loc_17083↑j
+                                        ; creature_move+18D↑j ...
                 js      short loc_1718A
                 dec     byte ptr [di+5]
                 mov     ch, [di+8]
                 jmp     loc_17229
 ; ---------------------------------------------------------------------------
 
-loc_1718A:                              ; CODE XREF: sub_16FAE:loc_1717F↑j
+loc_1718A:                              ; CODE XREF: creature_move:loc_1717F↑j
                 inc     byte ptr [di+5]
                 mov     ch, [di+8]
                 neg     ch
                 jmp     loc_17229
 ; ---------------------------------------------------------------------------
 
-loc_17195:                              ; CODE XREF: sub_16FAE+93↑j
-                                        ; sub_16FAE+D2↑j ...
+loc_17195:                              ; CODE XREF: creature_move+93↑j
+                                        ; creature_move+D2↑j ...
                 xor     ah, ah
                 mov     al, [di+1]
                 mov     bp, di
@@ -16595,7 +16793,7 @@ loc_17195:                              ; CODE XREF: sub_16FAE+93↑j
                 jmp     loc_17044
 ; ---------------------------------------------------------------------------
 
-loc_171C8:                              ; CODE XREF: sub_16FAE+1FB↑j
+loc_171C8:                              ; CODE XREF: creature_move+1FB↑j
                 inc     bp
                 push    bx
                 mov     bx, 6FA4h
@@ -16639,8 +16837,8 @@ loc_171C8:                              ; CODE XREF: sub_16FAE+1FB↑j
                 jmp     loc_17593
 ; ---------------------------------------------------------------------------
 
-loc_17229:                              ; CODE XREF: sub_16FAE+177↑j
-                                        ; sub_16FAE+1B2↑j ...
+loc_17229:                              ; CODE XREF: creature_move+177↑j
+                                        ; creature_move+1B2↑j ...
                 mov     bp, [bx+8]
                 mov     es, word ptr [bx+6]
                 cmp     byte ptr es:[bp+16h], 3
@@ -16650,8 +16848,8 @@ loc_17229:                              ; CODE XREF: sub_16FAE+177↑j
                 jmp     loc_17517
 ; ---------------------------------------------------------------------------
 
-loc_17240:                              ; CODE XREF: sub_16FAE+286↑j
-                                        ; sub_16FAE+28D↑j
+loc_17240:                              ; CODE XREF: creature_move+286↑j
+                                        ; creature_move+28D↑j
                 push    dx
                 push    cx
                 add     dl, [si]
@@ -16662,19 +16860,19 @@ loc_17240:                              ; CODE XREF: sub_16FAE+286↑j
                 jmp     loc_1746A
 ; ---------------------------------------------------------------------------
 
-loc_17254:                              ; CODE XREF: sub_16FAE+2A1↑j
+loc_17254:                              ; CODE XREF: creature_move+2A1↑j
                 push    di
                 mov     di, bp
-                call    sub_11725
+                call    collision_test  ; Collision test for a box. In: dl,dh = x1,y1, ch = z of the mover (z-bottom), es:di = the mover's sprite block header (box sizes at +10h,+12h,+14h), si = its position record. Out: list of overlapped objects (position record pointers) at ds:[3Ch] (count in its first byte; first+1 = FDh when a solid object or the room boundary is hit; FFh = blocked by a door rectangle), ZF = no overlap. Checks z<0, z+h>=F0, x1>=ds:5F4, y1>=ds:5F5, the wall corner (x0<=ds:5DF and y0<=ds:5E0), x0<ds:5D2, y0<ds:5D1, the door rectangles ds:5E4.., then every object entry (x/y/z interval overlap, all inclusive). An entry is solid when entry[14h] is negative (FFh by default, set to the entry number for objects whose sprite header flag (byte 0Ch) bit 0 is set, i.e. flat floor things). [ported from cadaver1/cad 0x116e0 by sig16 match]
                 pop     di
                 jnz     short loc_17260
                 jmp     loc_17539
 ; ---------------------------------------------------------------------------
 
-loc_17260:                              ; CODE XREF: sub_16FAE+2AD↑j
+loc_17260:                              ; CODE XREF: creature_move+2AD↑j
                 mov     cl, 1
 
-loc_17262:                              ; CODE XREF: sub_16FAE+618↓j
+loc_17262:                              ; CODE XREF: creature_move+618↓j
                 push    bx
                 mov     bx, ds:3Ch
                 cmp     byte ptr [bx], 0FEh
@@ -16682,13 +16880,13 @@ loc_17262:                              ; CODE XREF: sub_16FAE+618↓j
                 jmp     loc_173E9
 ; ---------------------------------------------------------------------------
 
-loc_1726F:                              ; CODE XREF: sub_16FAE+2BC↑j
+loc_1726F:                              ; CODE XREF: creature_move+2BC↑j
                 cmp     byte ptr [bx], 0FFh
                 jnz     short loc_17277
                 jmp     loc_1744C
 ; ---------------------------------------------------------------------------
 
-loc_17277:                              ; CODE XREF: sub_16FAE+2C4↑j
+loc_17277:                              ; CODE XREF: creature_move+2C4↑j
                 mov     cl, [bx]
                 dec     cl
                 add     bx, 2
@@ -16697,20 +16895,20 @@ loc_17277:                              ; CODE XREF: sub_16FAE+2C4↑j
                 jmp     loc_17373
 ; ---------------------------------------------------------------------------
 
-loc_17288:                              ; CODE XREF: sub_16FAE+2D5↑j
+loc_17288:                              ; CODE XREF: creature_move+2D5↑j
                 cmp     byte ptr es:[bp+16h], 84h
                 jnz     short loc_17292
                 jmp     loc_17373
 ; ---------------------------------------------------------------------------
 
-loc_17292:                              ; CODE XREF: sub_16FAE+2DF↑j
+loc_17292:                              ; CODE XREF: creature_move+2DF↑j
                 cmp     byte ptr es:[bp+16h], 80h
                 jnz     short loc_1729C
                 jmp     loc_17320
 ; ---------------------------------------------------------------------------
 
-loc_1729C:                              ; CODE XREF: sub_16FAE+2E9↑j
-                                        ; sub_16FAE+369↓j
+loc_1729C:                              ; CODE XREF: creature_move+2E9↑j
+                                        ; creature_move+369↓j
                 mov     ax, [bx]
                 add     bx, 2
                 push    bx
@@ -16774,13 +16972,13 @@ loc_1729C:                              ; CODE XREF: sub_16FAE+2E9↑j
                 jmp     loc_1744F
 ; ---------------------------------------------------------------------------
 
-loc_1731C:                              ; CODE XREF: sub_16FAE+2FD↑j
+loc_1731C:                              ; CODE XREF: creature_move+2FD↑j
                 pop     bx
                 jmp     loc_1744F
 ; ---------------------------------------------------------------------------
 
-loc_17320:                              ; CODE XREF: sub_16FAE+2EB↑j
-                                        ; sub_16FAE+383↓j
+loc_17320:                              ; CODE XREF: creature_move+2EB↑j
+                                        ; creature_move+383↓j
                 mov     ax, [bx]
                 add     bx, 2
                 push    bx
@@ -16794,8 +16992,8 @@ loc_17320:                              ; CODE XREF: sub_16FAE+2EB↑j
                 jmp     loc_1744F
 ; ---------------------------------------------------------------------------
 
-loc_17338:                              ; CODE XREF: sub_16FAE+29↑j
-                                        ; sub_16FAE+37F↑j ...
+loc_17338:                              ; CODE XREF: creature_move+29↑j
+                                        ; creature_move+37F↑j ...
                 xor     ah, ah
                 mov     al, [si+0Ch]
                 add     si, ax
@@ -16813,7 +17011,7 @@ loc_17338:                              ; CODE XREF: sub_16FAE+29↑j
                 jz      short loc_1735D
                 shl     dl, cl
 
-loc_1735D:                              ; CODE XREF: sub_16FAE+3AB↑j
+loc_1735D:                              ; CODE XREF: creature_move+3AB↑j
                 pop     cx
                 test    ds:6ABh, dl
                 jz      short loc_1736D
@@ -16822,17 +17020,17 @@ loc_1735D:                              ; CODE XREF: sub_16FAE+3AB↑j
                 jmp     loc_1744F
 ; ---------------------------------------------------------------------------
 
-loc_1736D:                              ; CODE XREF: sub_16FAE+39B↑j
-                                        ; sub_16FAE+3A2↑j ...
-                call    sub_1821D
+loc_1736D:                              ; CODE XREF: creature_move+39B↑j
+                                        ; creature_move+3A2↑j ...
+                call    energy_change   ; ax = signed delta: ds:23A += delta, clamped to ds:700; <= 0 shows the death message and sets energy 0 (op 45 falls into this). [ported from cadaver1/cad 0x181c8 by sig16 match]
                 jmp     loc_1744F
 ; ---------------------------------------------------------------------------
 
-loc_17373:                              ; CODE XREF: sub_16FAE+2D7↑j
-                                        ; sub_16FAE+2E1↑j
+loc_17373:                              ; CODE XREF: creature_move+2D7↑j
+                                        ; creature_move+2E1↑j
                 push    di
 
-loc_17374:                              ; CODE XREF: sub_16FAE+3E1↓j
+loc_17374:                              ; CODE XREF: creature_move+3E1↓j
                 mov     di, [bx]
                 add     bx, 2
                 push    di
@@ -16850,7 +17048,7 @@ loc_17374:                              ; CODE XREF: sub_16FAE+3E1↓j
                 jmp     loc_1744F
 ; ---------------------------------------------------------------------------
 
-loc_17395:                              ; CODE XREF: sub_16FAE+3DD↑j
+loc_17395:                              ; CODE XREF: creature_move+3DD↑j
                 mov     cx, di
                 pop     di
                 xor     bh, bh
@@ -16866,7 +17064,7 @@ loc_17395:                              ; CODE XREF: sub_16FAE+3DD↑j
                 jz      short loc_173B3
                 shl     dl, cl
 
-loc_173B3:                              ; CODE XREF: sub_16FAE+401↑j
+loc_173B3:                              ; CODE XREF: creature_move+401↑j
                 test    [bx+di+5], dl
                 jnz     short loc_173E1
                 test    byte ptr [bx+di+6], 1
@@ -16885,19 +17083,19 @@ loc_173B3:                              ; CODE XREF: sub_16FAE+401↑j
                 inc     word ptr ds:226h
                 pop     si
 
-loc_173E1:                              ; CODE XREF: sub_16FAE+408↑j
-                                        ; sub_16FAE+40E↑j
+loc_173E1:                              ; CODE XREF: creature_move+408↑j
+                                        ; creature_move+40E↑j
                 pop     di
                 jmp     short loc_1744F
 ; ---------------------------------------------------------------------------
 
-loc_173E4:                              ; CODE XREF: sub_16FAE+414↑j
+loc_173E4:                              ; CODE XREF: creature_move+414↑j
                 mov     [bx+di], dh
                 pop     di
                 jmp     short loc_1744F
 ; ---------------------------------------------------------------------------
 
-loc_173E9:                              ; CODE XREF: sub_16FAE+2BE↑j
+loc_173E9:                              ; CODE XREF: creature_move+2BE↑j
                 cmp     byte ptr es:[bp+16h], 82h
                 jnz     short loc_1744F
                 push    bx
@@ -16948,37 +17146,37 @@ loc_173E9:                              ; CODE XREF: sub_16FAE+2BE↑j
                 jmp     short loc_1744F
 ; ---------------------------------------------------------------------------
 
-loc_17449:                              ; CODE XREF: sub_16FAE+44C↑j
+loc_17449:                              ; CODE XREF: creature_move+44C↑j
                 pop     bx
                 jmp     short loc_1744F
 ; ---------------------------------------------------------------------------
 
-loc_1744C:                              ; CODE XREF: sub_16FAE+2C6↑j
+loc_1744C:                              ; CODE XREF: creature_move+2C6↑j
                 jmp     short loc_1744F
 ; ---------------------------------------------------------------------------
                 db 90h
 ; ---------------------------------------------------------------------------
 
-loc_1744F:                              ; CODE XREF: sub_16FAE+3B↑j
-                                        ; sub_16FAE+36B↑j ...
+loc_1744F:                              ; CODE XREF: creature_move+3B↑j
+                                        ; creature_move+36B↑j ...
                 pop     bx
                 mov     dx, [bx+2Eh]
                 push    dx
                 push    bx
-                call    sub_13EB2
+                call    thing_detach    ; Detaches a thing from its container / room (rec[10] FFh = carried, FEh = nowhere; decrements the container counters [di+1D], [di+1B], [di+1C]).
                 pop     bx
                 push    di
                 mov     di, [bx+0Ah]
-                call    sub_15159
+                call    object_entry_free ; Frees an object slot (ds:2A table) and stops the sound it started.
                 pop     di
                 pop     dx
-                call    sub_162F5
+                call    thing_queue_delete ; Appends a thing id to the deletion list at ds:2F6.
                 pop     cx
                 pop     dx
                 jmp     loc_175D9
 ; ---------------------------------------------------------------------------
 
-loc_1746A:                              ; CODE XREF: sub_16FAE+2A3↑j
+loc_1746A:                              ; CODE XREF: creature_move+2A3↑j
                 push    bx
                 push    di
                 push    si
@@ -16993,7 +17191,7 @@ loc_1746A:                              ; CODE XREF: sub_16FAE+2A3↑j
                 jmp     loc_17539
 ; ---------------------------------------------------------------------------
 
-loc_17480:                              ; CODE XREF: sub_16FAE+4CD↑j
+loc_17480:                              ; CODE XREF: creature_move+4CD↑j
                 pop     cx
                 pop     dx
                 js      short loc_174E6
@@ -17026,11 +17224,11 @@ loc_17480:                              ; CODE XREF: sub_16FAE+4CD↑j
                 push    di
                 mov     di, si
                 mov     si, bx
-                call    sub_165ED
+                call    push_group_by_delta ; Pushes the group of things in the way of a flying thing by its horizontal step (same push rules as the player).
                 pop     di
                 pop     si
                 jnz     short loc_174D5
-                call    sub_1682B
+                call    move_object_group ; Moves the player and everything attached to it (list at ds:80h, count ds:602) by (dl, dh, ch) = (dx, dy, dz) in 1/8 cells: adds the deltas to each entry's box (+0..+5) and position record, then re-projects (sub_1530E). [ported from cadaver1/cad 0x167df by sig16 match]
                 pop     cx
                 pop     dx
                 pop     bx
@@ -17039,7 +17237,7 @@ loc_17480:                              ; CODE XREF: sub_16FAE+4CD↑j
                 jmp     short loc_17539
 ; ---------------------------------------------------------------------------
 
-loc_174D5:                              ; CODE XREF: sub_16FAE+51B↑j
+loc_174D5:                              ; CODE XREF: creature_move+51B↑j
                 push    ax
                 mov     ax, ds:96h
                 mov     ds:84h, ax
@@ -17047,13 +17245,13 @@ loc_174D5:                              ; CODE XREF: sub_16FAE+51B↑j
                 mov     ds:226h, ax
                 pop     ax
 
-loc_174E3:                              ; CODE XREF: sub_16FAE+4E1↑j
-                                        ; sub_16FAE+500↑j
+loc_174E3:                              ; CODE XREF: creature_move+4E1↑j
+                                        ; creature_move+500↑j
                 pop     cx
                 pop     dx
                 pop     bx
 
-loc_174E6:                              ; CODE XREF: sub_16FAE+4D4↑j
+loc_174E6:                              ; CODE XREF: creature_move+4D4↑j
                 push    es
                 push    di
                 mov     es, word ptr [si+6]
@@ -17071,14 +17269,14 @@ loc_174E6:                              ; CODE XREF: sub_16FAE+4D4↑j
                 or      byte ptr [di+0Dh], 10h
                 popf
 
-loc_1750B:                              ; CODE XREF: sub_16FAE+547↑j
+loc_1750B:                              ; CODE XREF: creature_move+547↑j
                 test    byte ptr [di+0Dh], 2
                 jnz     short loc_17517
                 test    byte ptr [di+0Dh], 4
                 jz      short loc_1752B
 
-loc_17517:                              ; CODE XREF: sub_16FAE+28F↑j
-                                        ; sub_16FAE+561↑j
+loc_17517:                              ; CODE XREF: creature_move+28F↑j
+                                        ; creature_move+561↑j
                 mov     al, ds:6CBh
                 mov     [di+3], al
                 mov     al, ds:6CCh
@@ -17088,15 +17286,15 @@ loc_17517:                              ; CODE XREF: sub_16FAE+28F↑j
                 jmp     short loc_17593
 ; ---------------------------------------------------------------------------
 
-loc_1752B:                              ; CODE XREF: sub_16FAE+567↑j
+loc_1752B:                              ; CODE XREF: creature_move+567↑j
                 mov     byte ptr [di+3], 0
                 mov     byte ptr [di+4], 0
                 mov     byte ptr [di+5], 0
                 jmp     short loc_17593
 ; ---------------------------------------------------------------------------
 
-loc_17539:                              ; CODE XREF: sub_16FAE+2AF↑j
-                                        ; sub_16FAE+4CF↑j ...
+loc_17539:                              ; CODE XREF: creature_move+2AF↑j
+                                        ; creature_move+4CF↑j ...
                 push    es
                 push    di
                 mov     es, word ptr [bx+6]
@@ -17110,7 +17308,7 @@ loc_17539:                              ; CODE XREF: sub_16FAE+2AF↑j
                 and     byte ptr [di+0Dh], 0F7h
                 popf
 
-loc_17554:                              ; CODE XREF: sub_16FAE+59A↑j
+loc_17554:                              ; CODE XREF: creature_move+59A↑j
                 pop     cx
                 pop     dx
                 add     [si], dl
@@ -17128,15 +17326,15 @@ loc_17554:                              ; CODE XREF: sub_16FAE+59A↑j
                 jz      short loc_1758A
                 push    si
                 mov     si, bx
-                call    sub_16C48
+                call    thing_fall      ; The fall path of a thing (table FB9A), started by gravity_scan or by a push.
                 pop     si
                 test    byte ptr [bx+12h], 1
                 pushf
                 or      byte ptr [bx+12h], 1
                 popf
 
-loc_1758A:                              ; CODE XREF: sub_16FAE+5C3↑j
-                                        ; sub_16FAE+5C9↑j
+loc_1758A:                              ; CODE XREF: creature_move+5C3↑j
+                                        ; creature_move+5C9↑j
                 push    di
                 mov     di, si
                 push    bx
@@ -17144,8 +17342,8 @@ loc_1758A:                              ; CODE XREF: sub_16FAE+5C3↑j
                 pop     bx
                 pop     di
 
-loc_17593:                              ; CODE XREF: sub_16FAE+59↑j
-                                        ; sub_16FAE+85↑j ...
+loc_17593:                              ; CODE XREF: creature_move+59↑j
+                                        ; creature_move+85↑j ...
                 mov     ax, [bx+18h]
                 or      ax, ax
                 jz      short loc_175C9
@@ -17159,7 +17357,7 @@ loc_17593:                              ; CODE XREF: sub_16FAE+59↑j
                 push    es
                 push    ds
                 mov     si, bx
-                call    sub_16D86
+                call    jump_fall_step  ; The flight / jump / fall step of a thrown or falling thing (z profile ds:75C); queues event 11 when it reaches the floor.
                 pop     ds
                 pop     es
                 pop     di
@@ -17177,7 +17375,7 @@ loc_17593:                              ; CODE XREF: sub_16FAE+59↑j
                 jmp     loc_1744F
 ; ---------------------------------------------------------------------------
 
-loc_175BB:                              ; CODE XREF: sub_16FAE+603↑j
+loc_175BB:                              ; CODE XREF: creature_move+603↑j
                 push    dx
                 push    cx
                 mov     es, word ptr [bx+6]
@@ -17186,8 +17384,8 @@ loc_175BB:                              ; CODE XREF: sub_16FAE+603↑j
                 jmp     loc_17262
 ; ---------------------------------------------------------------------------
 
-loc_175C9:                              ; CODE XREF: sub_16FAE+5EA↑j
-                                        ; sub_16FAE+605↑j
+loc_175C9:                              ; CODE XREF: creature_move+5EA↑j
+                                        ; creature_move+605↑j
                 test    byte ptr [bx+12h], 4
                 jz      short loc_175D9
                 mov     si, [bx+0Ah]
@@ -17196,8 +17394,8 @@ loc_175C9:                              ; CODE XREF: sub_16FAE+5EA↑j
                 call    sub_15353
                 pop     di
 
-loc_175D9:                              ; CODE XREF: sub_16FAE+14↑j
-                                        ; sub_16FAE+44↑j ...
+loc_175D9:                              ; CODE XREF: creature_move+14↑j
+                                        ; creature_move+44↑j ...
                 mov     bx, ds:762h
                 mov     ax, [bx]
                 cmp     ax, 0FFFEh
@@ -17212,16 +17410,17 @@ loc_175D9:                              ; CODE XREF: sub_16FAE+14↑j
                 jmp     loc_16FB9
 ; ---------------------------------------------------------------------------
 
-locret_175FA:                           ; CODE XREF: sub_16FAE+634↑j
-                                        ; sub_16FAE+647↑j
+locret_175FA:                           ; CODE XREF: creature_move+634↑j
+                                        ; creature_move+647↑j
                 retn
-sub_16FAE       endp
+creature_move   endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; dx = string index. bp = text_strings_ptr + table[text_offsets_ptr + 2*dx] (both ss-relative), stores dx in ds:023C, then text6_decode. The table is the .LNG offset table converted to little endian; the string area is the .LNG string area minus its first two bytes. [ported from cadaver1/cad 0x175af by sig16 match]
 
-sub_175FB       proc near               ; CODE XREF: sub_12309+4D↑p
+text_get_string proc near               ; CODE XREF: object_touch+4D↑p
                                         ; sub_12DC6+47↑p ...
                 push    dx
                 mov     bp, ds:60h
@@ -17231,16 +17430,17 @@ sub_175FB       proc near               ; CODE XREF: sub_12309+4D↑p
                 mov     dx, [bp+0]
                 mov     bp, ds:62h
                 add     bp, dx
-                call    sub_17616
+                call    text6_decode    ; Decodes a packed string at ds:bp into ds:0A62 (es:[784h] segment): 6-bit codes, 4 per 3 bytes MSB first, translated through text6_alphabet (code 0 terminates, FFh entries are skipped). [ported from cadaver1/cad 0x175ca by sig16 match]
                 pop     dx
                 retn
-sub_175FB       endp
+text_get_string endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Decodes a packed string at ds:bp into ds:0A62 (es:[784h] segment): 6-bit codes, 4 per 3 bytes MSB first, translated through text6_alphabet (code 0 terminates, FFh entries are skipped). [ported from cadaver1/cad 0x175ca by sig16 match]
 
-sub_17616       proc near               ; CODE XREF: sub_175FB+16↑p
+text6_decode    proc near               ; CODE XREF: text_get_string+16↑p
                 push    bx
                 push    cx
                 push    dx
@@ -17251,11 +17451,11 @@ sub_17616       proc near               ; CODE XREF: sub_175FB+16↑p
                 mov     di, 0A62h
                 mov     bx, 0F852h
 
-loc_17626:                              ; CODE XREF: sub_17616+55↓j
+loc_17626:                              ; CODE XREF: text6_decode+55↓j
                 mov     al, [bp+0]
                 shr     al, 1
                 shr     al, 1
-                call    sub_17677
+                call    text6_emit_char ; xlatb through bx=text6_alphabet-1; stores the char unless it is FFh; returns ZF set for code 0. [ported from cadaver1/cad 0x1762b by sig16 match]
                 jz      short loc_1766D
                 mov     al, [bp+0]
                 inc     bp
@@ -17265,7 +17465,7 @@ loc_17626:                              ; CODE XREF: sub_17616+55↓j
                 shr     dl, cl
                 shl     al, cl
                 or      al, dl
-                call    sub_17677
+                call    text6_emit_char ; xlatb through bx=text6_alphabet-1; stores the char unless it is FFh; returns ZF set for code 0. [ported from cadaver1/cad 0x1762b by sig16 match]
                 jz      short loc_1766D
                 mov     al, [bp+0]
                 inc     bp
@@ -17276,16 +17476,16 @@ loc_17626:                              ; CODE XREF: sub_17616+55↓j
                 and     dx, 0C0h
                 shl     dx, cl
                 or      al, dh
-                call    sub_17677
+                call    text6_emit_char ; xlatb through bx=text6_alphabet-1; stores the char unless it is FFh; returns ZF set for code 0. [ported from cadaver1/cad 0x1762b by sig16 match]
                 jz      short loc_1766D
                 mov     al, [bp+0]
                 inc     bp
                 and     al, 3Fh
-                call    sub_17677
+                call    text6_emit_char ; xlatb through bx=text6_alphabet-1; stores the char unless it is FFh; returns ZF set for code 0. [ported from cadaver1/cad 0x1762b by sig16 match]
                 jnz     short loc_17626
 
-loc_1766D:                              ; CODE XREF: sub_17616+1A↑j
-                                        ; sub_17616+30↑j ...
+loc_1766D:                              ; CODE XREF: text6_decode+1A↑j
+                                        ; text6_decode+30↑j ...
                 mov     di, 0A62h
                 pop     es
                 pop     si
@@ -17294,29 +17494,31 @@ loc_1766D:                              ; CODE XREF: sub_17616+1A↑j
                 pop     cx
                 pop     bx
                 retn
-sub_17616       endp
+text6_decode    endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; xlatb through bx=text6_alphabet-1; stores the char unless it is FFh; returns ZF set for code 0. [ported from cadaver1/cad 0x1762b by sig16 match]
 
-sub_17677       proc near               ; CODE XREF: sub_17616+17↑p
-                                        ; sub_17616+2D↑p ...
+text6_emit_char proc near               ; CODE XREF: text6_decode+17↑p
+                                        ; text6_decode+2D↑p ...
                 xlat
                 cmp     al, 0FFh
                 jz      short loc_1767D
                 stosb
 
-loc_1767D:                              ; CODE XREF: sub_17677+3↑j
+loc_1767D:                              ; CODE XREF: text6_emit_char+3↑j
                 or      al, al
                 retn
-sub_17677       endp
+text6_emit_char endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Drains the event queue (ds:5A, count ds:226, 3-word entries type/object/arg; bit 14 = room list, bit 15 = extra word) and runs the matching handler entries: condition via acl_cond_table, then the op stream through acl_op_table until 0x17. [ported from cadaver1/cad 0x17634 by sig16 match]
 
-sub_17680       proc near               ; CODE XREF: sub_10247+69E↑p
+acl_dispatch_events proc near           ; CODE XREF: game_step+69E↑p
                                         ; sub_10B61+48↑p
                 mov     si, ds:5Ah
                 cmp     word ptr ds:226h, 0
@@ -17324,8 +17526,8 @@ sub_17680       proc near               ; CODE XREF: sub_10247+69E↑p
                 jmp     locret_17747
 ; ---------------------------------------------------------------------------
 
-loc_1768E:                              ; CODE XREF: sub_17680+9↑j
-                                        ; sub_17680+BE↓j
+loc_1768E:                              ; CODE XREF: acl_dispatch_events+9↑j
+                                        ; acl_dispatch_events+BE↓j
                 lodsw
                 mov     cx, ax
                 lodsw
@@ -17340,13 +17542,13 @@ loc_1768E:                              ; CODE XREF: sub_17680+9↑j
                 lodsw
                 mov     ds:0B2h, ax
 
-loc_176A6:                              ; CODE XREF: sub_17680+20↑j
+loc_176A6:                              ; CODE XREF: acl_dispatch_events+20↑j
                 cmp     cl, 8
                 jnz     short loc_176AE
                 jmp     loc_17853
 ; ---------------------------------------------------------------------------
 
-loc_176AE:                              ; CODE XREF: sub_17680+29↑j
+loc_176AE:                              ; CODE XREF: acl_dispatch_events+29↑j
                 test    ch, 40h
                 pushf
                 and     ch, 0BFh
@@ -17360,18 +17562,18 @@ loc_176AE:                              ; CODE XREF: sub_17680+29↑j
                 jmp     short loc_176D2
 ; ---------------------------------------------------------------------------
 
-loc_176C6:                              ; CODE XREF: sub_17680+36↑j
+loc_176C6:                              ; CODE XREF: acl_dispatch_events+36↑j
                 mov     al, [di+0Bh]
                 or      al, al
                 jz      short loc_17738
                 mov     bp, di
                 add     bp, 10h
 
-loc_176D2:                              ; CODE XREF: sub_17680+44↑j
+loc_176D2:                              ; CODE XREF: acl_dispatch_events+44↑j
                 mov     ds:9Eh, si
                 mov     ds:234h, al
 
-loc_176D9:                              ; CODE XREF: sub_17680+B2↓j
+loc_176D9:                              ; CODE XREF: acl_dispatch_events+B2↓j
                 mov     si, bp
                 inc     si
                 lodsb
@@ -17396,8 +17598,8 @@ loc_176D9:                              ; CODE XREF: sub_17680+B2↓j
                 jnz     short loc_1770E
                 mov     byte ptr ds:[bp+1], 0FFh
 
-loc_1770E:                              ; CODE XREF: sub_17680+87↑j
-                                        ; sub_17680+A4↓j
+loc_1770E:                              ; CODE XREF: acl_dispatch_events+87↑j
+                                        ; acl_dispatch_events+A4↓j
                 lodsb
                 cmp     al, 17h
                 jz      short loc_17734
@@ -17413,29 +17615,29 @@ loc_1770E:                              ; CODE XREF: sub_17680+87↑j
                 jmp     short loc_1770E
 ; ---------------------------------------------------------------------------
 
-loc_17726:                              ; CODE XREF: sub_17680+69↑j
-                                        ; sub_17680+7E↑j
+loc_17726:                              ; CODE XREF: acl_dispatch_events+69↑j
+                                        ; acl_dispatch_events+7E↑j
                 xor     ah, ah
                 mov     al, ds:[bp+0]
                 add     bp, ax
                 dec     byte ptr ds:234h
                 jnz     short loc_176D9
 
-loc_17734:                              ; CODE XREF: sub_17680+91↑j
+loc_17734:                              ; CODE XREF: acl_dispatch_events+91↑j
                 mov     si, ds:9Eh
 
-loc_17738:                              ; CODE XREF: sub_17680+3D↑j
-                                        ; sub_17680+4B↑j ...
+loc_17738:                              ; CODE XREF: acl_dispatch_events+3D↑j
+                                        ; acl_dispatch_events+4B↑j ...
                 dec     word ptr ds:226h
                 jz      short loc_17741
                 jmp     loc_1768E
 ; ---------------------------------------------------------------------------
 
-loc_17741:                              ; CODE XREF: sub_17680+BC↑j
+loc_17741:                              ; CODE XREF: acl_dispatch_events+BC↑j
                 mov     ax, ds:5Ah
                 mov     ds:84h, ax
 
-locret_17747:                           ; CODE XREF: sub_17680+B↑j
+locret_17747:                           ; CODE XREF: acl_dispatch_events+B↑j
                 retn
 ; ---------------------------------------------------------------------------
                 jmp     short loc_177C1
@@ -17454,11 +17656,11 @@ locret_17747:                           ; CODE XREF: sub_17680+B↑j
                 db 0E3h, 3Ah, 16h, 28h
 ; ---------------------------------------------------------------------------
 
-loc_177C1:                              ; CODE XREF: sub_17680+C8↑j
+loc_177C1:                              ; CODE XREF: acl_dispatch_events+C8↑j
                 add     dh, [di-23h]
 
-loc_177C4:                              ; CODE XREF: sub_17680+150↓j
-                                        ; sub_17680+156↓j
+loc_177C4:                              ; CODE XREF: acl_dispatch_events+150↓j
+                                        ; acl_dispatch_events+156↓j
                 xor     al, al
                 retn
 ; ---------------------------------------------------------------------------
@@ -17485,8 +17687,8 @@ loc_177C4:                              ; CODE XREF: sub_17680+150↓j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_177EB:                              ; CODE XREF: sub_17680+166↑j
-                                        ; sub_17680+1CE↓j
+loc_177EB:                              ; CODE XREF: acl_dispatch_events+166↑j
+                                        ; acl_dispatch_events+1CE↓j
                 xor     al, al
                 retn
 ; ---------------------------------------------------------------------------
@@ -17501,7 +17703,7 @@ loc_177EB:                              ; CODE XREF: sub_17680+166↑j
                 jz      short loc_17804
                 shl     ax, 1
 
-loc_17804:                              ; CODE XREF: sub_17680+180↑j
+loc_17804:                              ; CODE XREF: acl_dispatch_events+180↑j
                 add     ds:24Ch, ax
                 adc     word ptr ds:24Ch, 0
                 test    byte ptr [di+6], 2
@@ -17510,20 +17712,20 @@ loc_17804:                              ; CODE XREF: sub_17680+180↑j
                 mov     al, [si+22h]
                 cmp     al, 0FFh
                 jz      short loc_1782B
-                call    sub_11658
+                call    sound_stop      ; Stop sound AL: clears sound_flags[AL+1], writes AL+1 into the driver's stop byte [0Ch], then (Beeper/Tandy) calls sound_restart_looping. [ported from cadaver1/cad 0x11613 by sig16 match]
                 mov     ax, cs:word_114DF
 
-loc_17824:                              ; CODE XREF: sub_17680+1A9↓j
+loc_17824:                              ; CODE XREF: acl_dispatch_events+1A9↓j
                 cmp     ax, cs:word_114DF
                 jz      short loc_17824
 
-loc_1782B:                              ; CODE XREF: sub_17680+19B↑j
+loc_1782B:                              ; CODE XREF: acl_dispatch_events+19B↑j
                 push    ax
                 mov     ax, 21h ; '!'
-                call    sub_115B1
+                call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ax
 
-loc_17833:                              ; CODE XREF: sub_17680+191↑j
+loc_17833:                              ; CODE XREF: acl_dispatch_events+191↑j
                 pop     di
                 pop     si
                 xor     al, al
@@ -17536,7 +17738,7 @@ loc_17833:                              ; CODE XREF: sub_17680+191↑j
                 and     byte ptr [di+3], 0DFh
                 popf
 
-loc_17846:                              ; CODE XREF: sub_17680+1BA↑j
+loc_17846:                              ; CODE XREF: acl_dispatch_events+1BA↑j
                 xor     al, al
                 retn
 ; ---------------------------------------------------------------------------
@@ -17547,15 +17749,15 @@ loc_17846:                              ; CODE XREF: sub_17680+1BA↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_17853:                              ; CODE XREF: sub_17680+2B↑j
+loc_17853:                              ; CODE XREF: acl_dispatch_events+2B↑j
                 call    sub_1D483
                 xchg    si, di
                 mov     cl, 0Ah
-                call    sub_13588
+                call    message_show_string ; Event 8 (show string id as a message): acl_dispatch_events -> here -> message_scroll_show.
                 xchg    si, di
                 call    sub_1D483
                 jmp     loc_17738
-sub_17680       endp
+acl_dispatch_events endp
 
 ; ---------------------------------------------------------------------------
                 db 21h, 79h, 4Fh, 79h, 0FDh, 79h, 7, 7Ah, 40h, 7Ah, 66h
@@ -17580,31 +17782,37 @@ sub_17680       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Removes the thing with the id in dx from the world (queued deletion 162A9; creatures keep bit 15 set). [ported from cadaver1/cad 0x178de by sig16 match]
 
-sub_1792A       proc near               ; CODE XREF: seg000:3238↑p
-                                        ; seg000:324A↑p ...
+destroy_thing   proc near               ; CODE XREF: verb_chest_toggle+50↑p
+                                        ; verb_chest_toggle+62↑p ...
                 call    sub_17D79
                 jz      short locret_1794E
                 mov     cx, dx
                 push    si
-                call    sub_13F6A
+                call    things_move_record ; ACL op 73: moves records around in the packed record array.
                 mov     dx, [di+6]
                 mov     ax, 2
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 cmp     byte ptr es:[di+16h], 3
                 mov     dx, cx
                 jnz     short loc_1794A
                 or      dh, 80h
 
-loc_1794A:                              ; CODE XREF: sub_1792A+1B↑j
-                call    sub_162F5
+loc_1794A:                              ; CODE XREF: destroy_thing+1B↑j
+                call    thing_queue_delete ; Appends a thing id to the deletion list at ds:2F6.
                 pop     si
 
-locret_1794E:                           ; CODE XREF: sub_1792A+3↑j
+locret_1794E:                           ; CODE XREF: destroy_thing+3↑j
                 retn
-sub_1792A       endp
+destroy_thing   endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; TAD service 2Ah / ACL op 01: places a thing.
+
+acl_op_place    proc near
                 push    ax
                 lodsw
                 xchg    al, ah
@@ -17612,12 +17820,12 @@ sub_1792A       endp
                 pop     ax
                 push    si
                 push    bp
-                call    sub_140C4
+                call    thing_record    ; dx = thing id -> di = its record in memory (FFFFh: the current thing ds:9C), ZF set when none; the A struct is at di + [di+0Ch]. [ported from cadaver1/cad 0x1407f by sig16 match]
                 jnz     short loc_17960
                 jmp     loc_179E3
 ; ---------------------------------------------------------------------------
 
-loc_17960:                              ; CODE XREF: seg000:795B↑j
+loc_17960:                              ; CODE XREF: acl_op_place+C↑j
                 mov     si, di
                 test    byte ptr [si+3], 80h
                 pushf
@@ -17634,10 +17842,10 @@ loc_17960:                              ; CODE XREF: seg000:795B↑j
                 jmp     short loc_179E3
 ; ---------------------------------------------------------------------------
 
-loc_17983:                              ; CODE XREF: seg000:7975↑j
+loc_17983:                              ; CODE XREF: acl_op_place+26↑j
                 mov     dx, [si+6]
                 mov     ax, 2
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 test    byte ptr [si+0Fh], 20h
                 jz      short loc_179A8
                 mov     dl, [si]
@@ -17646,21 +17854,21 @@ loc_17983:                              ; CODE XREF: seg000:7975↑j
                 mov     bp, 4Fh ; 'O'
                 push    si
                 push    di
-                call    sub_11D06
+                call    arrival_free_spot ; Free-spot search for an object that stands on the player's landing spot after a door (called by room_enter 1DA60 up to twice per object, mask in bp: 0Fh minus the direction back to the door, then 3Fh). The box dl,dh,ch (x1, y1, z) of the object (size from its sprite header, es:di) is shifted by the (mask, handler) table in the code segment just before it (cs:1CD4 in the Payoff; mask: bit 1 up, 2 down, 4 left, 8 right, 10h z up, 20h z down) in growing steps of 4; every try is tested against the room (ds:5F4/5F5, ds:5D1/5D2, z) and all other engine entries; returns ZF clear with the shifted registers when a spot was found. See docs/formats.md (landing after a door). [ported from cadaver1/cad 0x11cc1 by sig16 match]
                 pop     di
                 pop     si
                 jz      short loc_179E3
                 jmp     short loc_179D0
 ; ---------------------------------------------------------------------------
 
-loc_179A8:                              ; CODE XREF: seg000:7990↑j
+loc_179A8:                              ; CODE XREF: acl_op_place+41↑j
                 mov     dl, [si]
                 mov     dh, [si+1]
                 mov     ch, [si+2]
                 mov     bp, 0Fh
                 push    si
                 push    di
-                call    sub_11D06
+                call    arrival_free_spot ; Free-spot search for an object that stands on the player's landing spot after a door (called by room_enter 1DA60 up to twice per object, mask in bp: 0Fh minus the direction back to the door, then 3Fh). The box dl,dh,ch (x1, y1, z) of the object (size from its sprite header, es:di) is shifted by the (mask, handler) table in the code segment just before it (cs:1CD4 in the Payoff; mask: bit 1 up, 2 down, 4 left, 8 right, 10h z up, 20h z down) in growing steps of 4; every try is tested against the room (ds:5F4/5F5, ds:5D1/5D2, z) and all other engine entries; returns ZF clear with the shifted registers when a spot was found. See docs/formats.md (landing after a door). [ported from cadaver1/cad 0x11cc1 by sig16 match]
                 pop     di
                 pop     si
                 jnz     short loc_179D0
@@ -17670,29 +17878,31 @@ loc_179A8:                              ; CODE XREF: seg000:7990↑j
                 mov     bp, 3Fh ; '?'
                 push    si
                 push    di
-                call    sub_11D06
+                call    arrival_free_spot ; Free-spot search for an object that stands on the player's landing spot after a door (called by room_enter 1DA60 up to twice per object, mask in bp: 0Fh minus the direction back to the door, then 3Fh). The box dl,dh,ch (x1, y1, z) of the object (size from its sprite header, es:di) is shifted by the (mask, handler) table in the code segment just before it (cs:1CD4 in the Payoff; mask: bit 1 up, 2 down, 4 left, 8 right, 10h z up, 20h z down) in growing steps of 4; every try is tested against the room (ds:5F4/5F5, ds:5D1/5D2, z) and all other engine entries; returns ZF clear with the shifted registers when a spot was found. See docs/formats.md (landing after a door). [ported from cadaver1/cad 0x11cc1 by sig16 match]
                 pop     di
                 pop     si
                 jz      short loc_179E3
 
-loc_179D0:                              ; CODE XREF: seg000:79A6↑j
-                                        ; seg000:79BA↑j
+loc_179D0:                              ; CODE XREF: acl_op_place+57↑j
+                                        ; acl_op_place+6B↑j
                 mov     [si], dl
                 mov     [si+1], dh
                 mov     [si+2], ch
                 push    si
-                call    sub_15227
+                call    object_entry_add ; Puts an object in the room slot table (ds:2A, 50 bytes per slot): copies the header flag byte (+27h), starts the sprite header byte 1Eh sound, patches a zero weight byte to 0Ah.
                 pop     si
                 mov     si, [si+8]
-                call    sub_16C48
+                call    thing_fall      ; The fall path of a thing (table FB9A), started by gravity_scan or by a push.
 
-loc_179E3:                              ; CODE XREF: seg000:795D↑j
-                                        ; seg000:796C↑j ...
+loc_179E3:                              ; CODE XREF: acl_op_place+E↑j
+                                        ; acl_op_place+1D↑j ...
                 pop     bp
                 pop     si
                 retn
+acl_op_place    endp
+
 ; ---------------------------------------------------------------------------
-                call    sub_17D72
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short locret_179FC
                 test    byte ptr [di+3], 80h
                 pushf
@@ -17709,17 +17919,18 @@ locret_179FC:                           ; CODE XREF: seg000:79E9↑j
 ; ---------------------------------------------------------------------------
                 mov     di, ds:9Ch
                 mov     dx, [di+4]
-                jmp     sub_1792A
+                jmp     destroy_thing   ; Removes the thing with the id in dx from the world (queued deletion 162A9; creatures keep bit 15 set). [ported from cadaver1/cad 0x178de by sig16 match]
 ; ---------------------------------------------------------------------------
-                call    sub_17D72
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short locret_17A3E
-                jmp     short $+2
+                jmp     short $+2       ; Animation step after toggling a chest / thing (record flag bit 3; verbs 4 and 7 when header byte 0Ch bit 2).
 
 ; =============== S U B R O U T I N E =======================================
 
+; Animation step after toggling a chest / thing (record flag bit 3; verbs 4 and 7 when header byte 0Ch bit 2).
 
-sub_17A0E       proc near               ; CODE XREF: seg000:31BF↑p
-                                        ; seg000:32B9↑p ...
+thing_anim_toggle proc near             ; CODE XREF: seg000:31BF↑p
+                                        ; verb_chest_toggle+D1↑p ...
                 mov     ds:0B0h, di
                 xor     ah, ah
                 mov     al, [di+0Eh]
@@ -17739,10 +17950,10 @@ sub_17A0E       proc near               ; CODE XREF: seg000:31BF↑p
                 mov     ds:0D4h, ax
                 call    sub_13DFD
 
-locret_17A3D:                           ; CODE XREF: sub_17A0E+F↑j
-                                        ; sub_17A0E+13↑j
+locret_17A3D:                           ; CODE XREF: thing_anim_toggle+F↑j
+                                        ; thing_anim_toggle+13↑j
                 retn
-sub_17A0E       endp
+thing_anim_toggle endp
 
 ; ---------------------------------------------------------------------------
 
@@ -17753,7 +17964,7 @@ locret_17A3E:                           ; CODE XREF: seg000:7A0A↑j
 locret_17A3F:                           ; CODE XREF: seg000:7A43↓j
                 retn
 ; ---------------------------------------------------------------------------
-                call    sub_17D72
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short locret_17A3F
                 mov     ds:0B0h, di
                 xor     ah, ah
@@ -17779,7 +17990,7 @@ loc_17A69:                              ; CODE XREF: seg000:7A64↑j
                 jns     short loc_17A8F
                 push    ax
                 mov     ax, 24h ; '$'
-                call    sub_115B1
+                call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ax
                 pop     ax
                 sub     ds:24Ch, ax
@@ -17795,7 +18006,7 @@ locret_17A8E:                           ; CODE XREF: seg000:7A80↑j
 loc_17A8F:                              ; CODE XREF: seg000:7A6C↑j
                 push    ax
                 mov     ax, 1Ah
-                call    sub_115B1
+                call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ax
                 pop     ax
 
@@ -17817,7 +18028,7 @@ loc_17AAA:                              ; CODE XREF: seg000:7AA5↑j
                 push    ax
                 push    ax
                 mov     ax, 3
-                call    sub_115B1
+                call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ax
                 pop     ax
                 shr     ax, 1
@@ -17829,7 +18040,7 @@ loc_17AAA:                              ; CODE XREF: seg000:7AA5↑j
                 xchg    al, ah
                 mov     dx, ax
                 pop     ax
-                call    sub_15F64
+                call    active_list_add ; Adds a thing id to the active (moving) creature list at ds:B8 (count + 6 ids); ACL op 07.
                 retn
 ; ---------------------------------------------------------------------------
                 push    ax
@@ -17847,12 +18058,12 @@ loc_17AE0:                              ; CODE XREF: seg000:7AD7↑j
                 mov     bl, [di+0Ch]
                 test    byte ptr [bx+di+5], 80h
                 jnz     short locret_17AEE
-                call    sub_15F7B
+                call    active_list_remove ; Removes a thing id from the active list at ds:B8; ACL ops 08 / 4Bh.
 
 locret_17AEE:                           ; CODE XREF: seg000:7AE9↑j
                 retn
 ; ---------------------------------------------------------------------------
-                call    sub_17D72
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short locret_17B12
                 push    si
                 mov     si, ds:84h
@@ -17870,7 +18081,7 @@ locret_17AEE:                           ; CODE XREF: seg000:7AE9↑j
 locret_17B12:                           ; CODE XREF: seg000:7AF2↑j
                 retn
 ; ---------------------------------------------------------------------------
-                call    sub_17D72
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short locret_17B28
                 xor     bh, bh
                 mov     bl, [di+0Ch]
@@ -17892,7 +18103,7 @@ locret_17B29:                           ; CODE XREF: seg000:7B2E↓j
 locret_17B2A:                           ; CODE XREF: seg000:7B46↓j
                 retn
 ; ---------------------------------------------------------------------------
-                call    sub_17D72
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short locret_17B29
                 xor     bh, bh
                 mov     bl, [di+0Ch]
@@ -17900,10 +18111,10 @@ locret_17B2A:                           ; CODE XREF: seg000:7B46↓j
                 pushf
                 and     byte ptr [bx+di+5], 7Fh
                 popf
-                call    sub_15F64
+                call    active_list_add ; Adds a thing id to the active (moving) creature list at ds:B8 (count + 6 ids); ACL op 07.
                 retn
 ; ---------------------------------------------------------------------------
-                call    sub_17D72
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short locret_17B2A
                 xor     bh, bh
                 mov     bl, [di+0Ch]
@@ -17911,10 +18122,10 @@ locret_17B2A:                           ; CODE XREF: seg000:7B46↓j
                 pushf
                 or      byte ptr [bx+di+5], 80h
                 popf
-                call    sub_15F7B
+                call    active_list_remove ; Removes a thing id from the active list at ds:B8; ACL ops 08 / 4Bh.
                 retn
 ; ---------------------------------------------------------------------------
-                call    sub_11630
+                call    sound_reset_wait ; Silence request: driver [8] = FFh, [9] = 0, then spins until the driver has acknowledged by changing [8]. Called when a level is (re)started. [ported from cadaver1/cad 0x115eb by sig16 match]
                 call    sub_1875B
                 lodsb
                 cmp     al, 9
@@ -17935,7 +18146,7 @@ locret_17B7E:                           ; CODE XREF: seg000:7B64↑j
                 xchg    al, ah
                 retn
 ; ---------------------------------------------------------------------------
-                call    sub_17D72
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short locret_17BB4
                 xor     ah, ah
                 mov     al, [di+0Ch]
@@ -17955,14 +18166,14 @@ locret_17B7E:                           ; CODE XREF: seg000:7B64↑j
 
 loc_17BAA:                              ; CODE XREF: seg000:7B93↑j
                 mov     word ptr ds:59Ah, 28h ; '('
-                call    sub_15CE8
+                call    queue_message_event ; Queues event 8 with argument ds:59A (a system message number). [ported from cadaver1/cad 0x15c9c by sig16 match]
                 retn
 ; ---------------------------------------------------------------------------
 
 locret_17BB4:                           ; CODE XREF: seg000:7B86↑j
                 retn
 ; ---------------------------------------------------------------------------
-                call    sub_17D72
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short locret_17BD5
                 test    byte ptr [di+0Fh], 4
                 pushf
@@ -17970,7 +18181,7 @@ locret_17BB4:                           ; CODE XREF: seg000:7B86↑j
                 popf
                 retn
 ; ---------------------------------------------------------------------------
-                call    sub_17D72
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short locret_17BD6
                 test    byte ptr [di+0Fh], 4
                 pushf
@@ -17990,7 +18201,7 @@ locret_17BD6:                           ; CODE XREF: seg000:7BC8↑j
                 mov     dl, [si]
                 inc     si
                 mov     ax, 4
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 cmp     word ptr [di+2], 0
                 jz      short locret_17C08
                 mov     word ptr [di+2], 0
@@ -18007,7 +18218,7 @@ loc_17BF7:                              ; CODE XREF: seg000:7BFE↓j
                 loop    loc_17BF7
                 push    ax
                 mov     ax, 2Ah ; '*'
-                call    sub_115B1
+                call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ax
 
 locret_17C08:                           ; CODE XREF: seg000:7BE6↑j
@@ -18018,7 +18229,7 @@ locret_17C08:                           ; CODE XREF: seg000:7BE6↑j
 loc_17C09:                              ; CODE XREF: seg000:7BF9↑j
                 push    ax
                 mov     ax, 12h
-                call    sub_115B1
+                call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ax
                 retn
 ; ---------------------------------------------------------------------------
@@ -18026,7 +18237,7 @@ loc_17C09:                              ; CODE XREF: seg000:7BF9↑j
                 mov     dl, [si]
                 inc     si
                 mov     ax, 4
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 lodsw
                 xchg    al, ah
                 xchg    al, ah
@@ -18040,7 +18251,7 @@ loc_17C09:                              ; CODE XREF: seg000:7BF9↑j
 locret_17C2E:                           ; CODE XREF: seg000:7C32↓j
                 retn
 ; ---------------------------------------------------------------------------
-                call    sub_17D72
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short locret_17C2E
                 xor     ah, ah
                 mov     al, [di+0Dh]
@@ -18058,7 +18269,7 @@ loc_17C44:                              ; CODE XREF: seg000:7C3F↑j
 locret_17C48:                           ; CODE XREF: seg000:7C4C↓j
                 retn
 ; ---------------------------------------------------------------------------
-                call    sub_17D72
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short locret_17C48
                 xor     bh, bh
                 mov     bl, [di+0Dh]
@@ -18071,7 +18282,7 @@ locret_17C48:                           ; CODE XREF: seg000:7C4C↓j
                 sbb     word ptr ds:24Ah, 0
                 push    ax
                 mov     ax, 4
-                call    sub_115B1
+                call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ax
                 retn
 ; ---------------------------------------------------------------------------
@@ -18160,7 +18371,7 @@ locret_17CEA:                           ; CODE XREF: seg000:7CEE↓j
                                         ; seg000:7D04↓j ...
                 retn
 ; ---------------------------------------------------------------------------
-                call    sub_17D72
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short locret_17CEA
                 test    byte ptr [di+3], 1
                 jz      short loc_17CFB
@@ -18175,7 +18386,7 @@ loc_17CFB:                              ; CODE XREF: seg000:7CF4↑j
                 mov     byte ptr ds:605h, 0
                 retn
 ; ---------------------------------------------------------------------------
-                call    sub_17D72
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short locret_17CEA
                 test    byte ptr [di+3], 1
                 pushf
@@ -18183,7 +18394,7 @@ loc_17CFB:                              ; CODE XREF: seg000:7CF4↑j
                 popf
                 retn
 ; ---------------------------------------------------------------------------
-                call    sub_17D72
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short locret_17CEA
                 test    byte ptr [di+3], 1
                 pushf
@@ -18191,14 +18402,14 @@ loc_17CFB:                              ; CODE XREF: seg000:7CF4↑j
                 popf
                 retn
 ; ---------------------------------------------------------------------------
-                call    sub_17D72
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short locret_17CEA
                 test    byte ptr [di+3], 2
                 jnz     short loc_17CF6
                 mov     byte ptr ds:605h, 0
                 retn
 ; ---------------------------------------------------------------------------
-                call    sub_17D72
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short locret_17CEA
                 test    byte ptr [di+3], 2
                 pushf
@@ -18206,7 +18417,7 @@ loc_17CFB:                              ; CODE XREF: seg000:7CF4↑j
                 popf
                 retn
 ; ---------------------------------------------------------------------------
-                call    sub_17D72
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short locret_17CEA
                 test    byte ptr [di+3], 2
                 pushf
@@ -18214,7 +18425,7 @@ loc_17CFB:                              ; CODE XREF: seg000:7CF4↑j
                 popf
                 retn
 ; ---------------------------------------------------------------------------
-                call    sub_17D72
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short locret_17CEA
                 test    byte ptr [di+3], 1
                 pushf
@@ -18222,7 +18433,7 @@ loc_17CFB:                              ; CODE XREF: seg000:7CF4↑j
                 popf
                 retn
 ; ---------------------------------------------------------------------------
-                call    sub_17D72
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short locret_17CEA
                 test    byte ptr [di+3], 2
                 pushf
@@ -18232,22 +18443,23 @@ loc_17CFB:                              ; CODE XREF: seg000:7CF4↑j
 
 ; =============== S U B R O U T I N E =======================================
 
+; Validates an id16 operand (ACL ops 4Ah / 4Bh).
 
-sub_17D72       proc near               ; CODE XREF: seg000:79E6↑p
+thing_id_validate proc near             ; CODE XREF: seg000:79E6↑p
                                         ; seg000:7A07↑p ...
                 push    ax
                 lodsw
                 xchg    al, ah
                 mov     dx, ax
                 pop     ax
-sub_17D72       endp
+thing_id_validate endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_17D79       proc near               ; CODE XREF: sub_1792A↑p
-                call    sub_140C4
+sub_17D79       proc near               ; CODE XREF: destroy_thing↑p
+                call    thing_record    ; dx = thing id -> di = its record in memory (FFFFh: the current thing ds:9C), ZF set when none; the A struct is at di + [di+0Ch]. [ported from cadaver1/cad 0x1407f by sig16 match]
                 jz      short locret_17D84
                 mov     dx, [di+4]
                 or      dx, dx
@@ -18303,13 +18515,13 @@ loc_17D98:                              ; CODE XREF: seg000:7D93↑j
                 xchg    al, ah
                 mov     cx, ax
                 pop     ax
-                call    sub_18726
+                call    carried_has_thing ; ACL op 22h / chest key check: walks the carried list (section 8) for the thing id.
                 jz      short loc_17DFC
 
 loc_17DE0:                              ; CODE XREF: seg000:7DD2↑j
                 jmp     loc_17CF6
 ; ---------------------------------------------------------------------------
-                call    sub_17D72
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 mov     dl, [si]
                 inc     si
                 xor     dh, dh
@@ -18329,13 +18541,13 @@ loc_17DFC:                              ; CODE XREF: seg000:7DD0↑j
                 retn
 ; ---------------------------------------------------------------------------
                 push    ax
-                mov     al, ss:byte_6C3A0+4BCFh
+                mov     al, byte ptr ss:path_lev_mp1 ; ASCIIZ file name 'data\\?\\lev?.mp1' (in the initialised stack segment, ss:4C8F). [ported from cadaver1/cad 0x70d0f by content match]
                 cmp     al, 44h ; 'D'
                 pop     ax
                 jz      short loc_17E28
                 add     si, 2
                 mov     dx, ds:228h
-                call    sub_140C4
+                call    thing_record    ; dx = thing id -> di = its record in memory (FFFFh: the current thing ds:9C), ZF set when none; the A struct is at di + [di+0Ch]. [ported from cadaver1/cad 0x1407f by sig16 match]
                 mov     ax, ds:9Ch
                 mov     ds:9Ch, di
                 push    si
@@ -18347,7 +18559,7 @@ loc_17DFC:                              ; CODE XREF: seg000:7DD0↑j
 ; ---------------------------------------------------------------------------
 
 loc_17E28:                              ; CODE XREF: seg000:7E0A↑j
-                call    sub_17D72
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jmp     short $+2
 ; ---------------------------------------------------------------------------
 
@@ -18358,12 +18570,12 @@ loc_17E2D:                              ; CODE XREF: seg000:7E2B↑j
                 jz      short locret_17E67
                 push    di
                 push    dx
-                call    sub_13EB2
+                call    thing_detach    ; Detaches a thing from its container / room (rec[10] FFh = carried, FEh = nowhere; decrements the container counters [di+1D], [di+1B], [di+1C]).
                 pop     dx
                 pop     di
                 js      short locret_17E66
                 push    di
-                call    sub_13F7A
+                call    carried_add     ; Inserts thing dx into the carried list (section 8), sorted by class, storing the thing id and the word [record+6] (sprite id). [ported from cadaver1/cad 0x13f35 by sig16 match]
                 pop     di
                 push    si
                 mov     si, ds:84h
@@ -18386,9 +18598,10 @@ locret_17E67:                           ; CODE XREF: seg000:7E36↑j
 
 ; =============== S U B R O U T I N E =======================================
 
+; ACL op 2Ch / TAD service 2: spawns thing A at the place of the current thing, moved by direction index B, in room R.
 
-sub_17E68       proc near               ; CODE XREF: sub_16A83+80↑p
-                call    sub_17D72
+spawn_at_thing_dir proc near            ; CODE XREF: launch_projectile+80↑p
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 push    di
                 call    sub_17F3A
                 mov     ah, [bx]
@@ -18412,9 +18625,9 @@ sub_17E68       proc near               ; CODE XREF: sub_16A83+80↑p
                 mov     ch, ds:6DAh
                 xor     ah, ah
 
-loc_17E9F:                              ; CODE XREF: sub_17E68+27↑j
+loc_17E9F:                              ; CODE XREF: spawn_at_thing_dir+27↑j
                 mov     bp, [si+8]
-                call    sub_16CBE
+                call    place_in_front  ; Computes the spot for a dropped / thrown thing from the player record (si) and the facing mask ah = ds:608 (eight cases, table cs:6C54) and runs the collision test 116E0 there. [ported from cadaver1/cad 0x16c72 by sig16 match]
                 pop     bp
                 pop     bx
                 pop     ax
@@ -18422,7 +18635,7 @@ loc_17E9F:                              ; CODE XREF: sub_17E68+27↑j
                 jmp     short loc_17EF5
 ; ---------------------------------------------------------------------------
 
-loc_17EAB:                              ; CODE XREF: sub_17E68+F↑j
+loc_17EAB:                              ; CODE XREF: spawn_at_thing_dir+F↑j
                 mov     si, 0FB46h
                 push    bx
                 xor     bh, bh
@@ -18434,13 +18647,13 @@ loc_17EAB:                              ; CODE XREF: sub_17E68+F↑j
                 jns     short loc_17EC1
                 mov     si, ds:5Ch
 
-loc_17EC1:                              ; CODE XREF: sub_17E68+53↑j
+loc_17EC1:                              ; CODE XREF: spawn_at_thing_dir+53↑j
                 mov     dl, [si]
                 mov     dh, [si+1]
                 mov     ch, [si+2]
                 jmp     short loc_17EF5
 ; ---------------------------------------------------------------------------
-                call    sub_17D72
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 push    di
                 call    sub_17F3A
                 pop     si
@@ -18459,8 +18672,8 @@ loc_17EC1:                              ; CODE XREF: sub_17E68+53↑j
                 mov     ch, [bx+2]
                 add     bx, 3
 
-loc_17EF5:                              ; CODE XREF: sub_17E68+41↑j
-                                        ; sub_17E68+61↑j ...
+loc_17EF5:                              ; CODE XREF: spawn_at_thing_dir+41↑j
+                                        ; spawn_at_thing_dir+61↑j ...
                 mov     al, [bx]
                 inc     bx
                 push    bx
@@ -18494,14 +18707,14 @@ loc_17EF5:                              ; CODE XREF: sub_17E68+41↑j
                 mov     [bx+0Ch], di
                 pop     si
                 retn
-sub_17E68       endp
+spawn_at_thing_dir endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_17F3A       proc near               ; CODE XREF: sub_17E68+4↑p
-                                        ; sub_17E68+67↑p ...
+sub_17F3A       proc near               ; CODE XREF: spawn_at_thing_dir+4↑p
+                                        ; spawn_at_thing_dir+67↑p ...
                 push    ax
                 lodsw
                 xchg    al, ah
@@ -18524,7 +18737,7 @@ loc_17F4C:                              ; CODE XREF: sub_17F3A+9↑j
                 mov     ds:584h, ax
                 pop     dx
                 push    ax
-                call    sub_140C4
+                call    thing_record    ; dx = thing id -> di = its record in memory (FFFFh: the current thing ds:9C), ZF set when none; the A struct is at di + [di+0Ch]. [ported from cadaver1/cad 0x1407f by sig16 match]
                 push    si
                 mov     si, ds:24h
                 mov     es, word ptr ds:784h
@@ -18536,7 +18749,7 @@ loc_17F4C:                              ; CODE XREF: sub_17F3A+9↑j
                 pop     si
                 mov     dx, [si+6]
                 mov     ax, 2
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 pop     bx
                 pop     ax
                 mov     ds:75Ah, si
@@ -18555,7 +18768,7 @@ sub_17F3A       endp
                 mov     ds:232h, dx
                 push    si
                 mov     ax, 3
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 pop     si
                 xor     ah, ah
                 lodsb
@@ -18568,9 +18781,9 @@ sub_17F3A       endp
                 mov     ds:596h, ax
                 mov     al, [di+1Eh]
                 mov     [bx+2], al
-                call    sub_11630
+                call    sound_reset_wait ; Silence request: driver [8] = FFh, [9] = 0, then spins until the driver has acknowledged by changing [8]. Called when a level is (re)started. [ported from cadaver1/cad 0x115eb by sig16 match]
                 push    si
-                call    sub_1DAB1
+                call    room_enter      ; Loads and enters room ds:232h: fetches the player/room records (sub_1410E), sets ds:5Ch (player position record) / ds:5Eh (room record), calls room_set_bounds, floor origin setup, then sub_14A00 (build objects, walls, exits). Can be called directly in the emulator for any valid room number (tools/emu_call.py) - used as ground truth for exits and wall limits of all 72 rooms of level 1. [ported from cadaver1/cad 0x1da60 by sig16 match]
                 jz      short loc_18048
 
 loc_17FCD:                              ; CODE XREF: seg000:7FF7↓j
@@ -18581,7 +18794,7 @@ loc_17FCD:                              ; CODE XREF: seg000:7FF7↓j
                 mov     dh, [si+1]
                 mov     ch, [si+2]
                 mov     bp, 3Fh ; '?'
-                call    sub_11D06
+                call    arrival_free_spot ; Free-spot search for an object that stands on the player's landing spot after a door (called by room_enter 1DA60 up to twice per object, mask in bp: 0Fh minus the direction back to the door, then 3Fh). The box dl,dh,ch (x1, y1, z) of the object (size from its sprite header, es:di) is shifted by the (mask, handler) table in the code segment just before it (cs:1CD4 in the Payoff; mask: bit 1 up, 2 down, 4 left, 8 right, 10h z up, 20h z down) in growing steps of 4; every try is tested against the room (ds:5F4/5F5, ds:5D1/5D2, z) and all other engine entries; returns ZF clear with the shifted registers when a spot was found. See docs/formats.md (landing after a door). [ported from cadaver1/cad 0x11cc1 by sig16 match]
                 jnz     short loc_17FFC
                 mov     si, ds:5Ch
                 mov     al, [si+2]
@@ -18598,7 +18811,7 @@ loc_17FFC:                              ; CODE XREF: seg000:7FE7↑j
                 push    cx
                 mov     dx, ds:232h
                 mov     ax, 3
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 pop     cx
                 pop     dx
                 mov     bx, di
@@ -18623,16 +18836,16 @@ loc_17FFC:                              ; CODE XREF: seg000:7FE7↑j
                 inc     cl
                 shr     al, cl
                 mov     ds:596h, ax
-                call    sub_1DAB1
+                call    room_enter      ; Loads and enters room ds:232h: fetches the player/room records (sub_1410E), sets ds:5Ch (player position record) / ds:5Eh (room record), calls room_set_bounds, floor origin setup, then sub_14A00 (build objects, walls, exits). Can be called directly in the emulator for any valid room number (tools/emu_call.py) - used as ground truth for exits and wall limits of all 72 rooms of level 1. [ported from cadaver1/cad 0x1da60 by sig16 match]
 
 loc_18048:                              ; CODE XREF: seg000:7FCB↑j
                 mov     byte ptr ds:610h, 1
                 pop     si
                 retn
 ; ---------------------------------------------------------------------------
-                call    sub_17D72
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 mov     bx, di
-                call    sub_17D72
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 mov     bp, dx
                 mov     ah, [bx+0Ah]
                 or      ah, ah
@@ -18648,9 +18861,10 @@ loc_18066:                              ; CODE XREF: seg000:805E↑j
 
 ; =============== S U B R O U T I N E =======================================
 
+; Op 41 routine: places a thing into the room at another thing position (chest contents, op 49h).
 
-sub_18070       proc near               ; CODE XREF: seg000:3291↑p
-                call    sub_17D72
+thing_place_into_room proc near         ; CODE XREF: verb_chest_toggle+A9↑p
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 mov     bp, dx
                 mov     ah, [si]
                 inc     si
@@ -18669,11 +18883,11 @@ loc_18081:                              ; CODE XREF: seg000:806E↑j
                 push    si
                 mov     bx, di
                 mov     dx, bp
-                call    sub_13F6A
+                call    things_move_record ; ACL op 73: moves records around in the packed record array.
                 mov     bp, 0Fh
                 mov     dx, [di+6]
                 mov     ax, 2
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 pop     si
                 pop     ax
                 pop     cx
@@ -18689,7 +18903,7 @@ loc_18081:                              ; CODE XREF: seg000:806E↑j
                 jmp     short loc_180CB
 ; ---------------------------------------------------------------------------
 
-loc_180B1:                              ; CODE XREF: sub_18070+39↑j
+loc_180B1:                              ; CODE XREF: thing_place_into_room+39↑j
                 cmp     ah, ds:232h
                 jz      short loc_180CB
                 mov     [si], dl
@@ -18702,11 +18916,11 @@ loc_180B1:                              ; CODE XREF: sub_18070+39↑j
                 jmp     short loc_180DA
 ; ---------------------------------------------------------------------------
 
-loc_180CB:                              ; CODE XREF: sub_18070+3F↑j
-                                        ; sub_18070+45↑j
+loc_180CB:                              ; CODE XREF: thing_place_into_room+3F↑j
+                                        ; thing_place_into_room+45↑j
                 mov     bp, 3Fh ; '?'
                 push    ax
-                call    sub_11D06
+                call    arrival_free_spot ; Free-spot search for an object that stands on the player's landing spot after a door (called by room_enter 1DA60 up to twice per object, mask in bp: 0Fh minus the direction back to the door, then 3Fh). The box dl,dh,ch (x1, y1, z) of the object (size from its sprite header, es:di) is shifted by the (mask, handler) table in the code segment just before it (cs:1CD4 in the Payoff; mask: bit 1 up, 2 down, 4 left, 8 right, 10h z up, 20h z down) in growing steps of 4; every try is tested against the room (ds:5F4/5F5, ds:5D1/5D2, z) and all other engine entries; returns ZF clear with the shifted registers when a spot was found. See docs/formats.md (landing after a door). [ported from cadaver1/cad 0x11cc1 by sig16 match]
                 pop     ax
                 jnz     short loc_180DA
                 pop     di
@@ -18715,8 +18929,8 @@ loc_180CB:                              ; CODE XREF: sub_18070+3F↑j
                 jmp     short loc_180EC
 ; ---------------------------------------------------------------------------
 
-loc_180DA:                              ; CODE XREF: sub_18070+59↑j
-                                        ; sub_18070+63↑j
+loc_180DA:                              ; CODE XREF: thing_place_into_room+59↑j
+                                        ; thing_place_into_room+63↑j
                 mov     cl, ah
                 mov     ax, ds:76Ah
                 call    sub_13E27
@@ -18729,14 +18943,14 @@ loc_180DA:                              ; CODE XREF: sub_18070+59↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_180EC:                              ; CODE XREF: sub_18070+68↑j
-                                        ; sub_18070+75↑j
+loc_180EC:                              ; CODE XREF: thing_place_into_room+68↑j
+                                        ; thing_place_into_room+75↑j
                 mov     dx, [si+4]
-                call    sub_13F6A
+                call    things_move_record ; ACL op 73: moves records around in the packed record array.
                 call    sub_1511C
                 pop     si
                 retn
-sub_18070       endp
+thing_place_into_room endp
 
 ; ---------------------------------------------------------------------------
                 push    ax
@@ -18751,21 +18965,22 @@ sub_18070       endp
                 jnz     short loc_18111
                 lodsw
                 xchg    al, ah
-                call    sub_18118
+                call    acl_pseudo_address ; Maps the pseudo address of ACL ops 3Eh..40h: 048E -> current room (ds:232), 0864 -> carry capacity (ds:5A0), anything else -> energy (ds:23A). (Cadaver 2 has additional cases)
                 mov     [bx], ax
                 retn
 ; ---------------------------------------------------------------------------
 
 loc_18111:                              ; CODE XREF: seg000:8106↑j
                 lodsb
-                call    sub_18118
+                call    acl_pseudo_address ; Maps the pseudo address of ACL ops 3Eh..40h: 048E -> current room (ds:232), 0864 -> carry capacity (ds:5A0), anything else -> energy (ds:23A). (Cadaver 2 has additional cases)
                 mov     [bx], al
                 retn
 
 ; =============== S U B R O U T I N E =======================================
 
+; Maps the pseudo address of ACL ops 3Eh..40h: 048E -> current room (ds:232), 0864 -> carry capacity (ds:5A0), anything else -> energy (ds:23A). (Cadaver 2 has additional cases)
 
-sub_18118       proc near               ; CODE XREF: seg000:810B↑p
+acl_pseudo_address proc near            ; CODE XREF: seg000:810B↑p
                                         ; seg000:8112↑p ...
                 cmp     bx, 48Eh
                 jz      short loc_18136
@@ -18778,18 +18993,18 @@ sub_18118       proc near               ; CODE XREF: seg000:810B↑p
                 jmp     short locret_18135
 ; ---------------------------------------------------------------------------
 
-loc_18132:                              ; CODE XREF: sub_18118+A↑j
+loc_18132:                              ; CODE XREF: acl_pseudo_address+A↑j
                 mov     bx, 5A0h
 
-locret_18135:                           ; CODE XREF: sub_18118+13↑j
-                                        ; sub_18118+18↑j
+locret_18135:                           ; CODE XREF: acl_pseudo_address+13↑j
+                                        ; acl_pseudo_address+18↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_18136:                              ; CODE XREF: sub_18118+4↑j
+loc_18136:                              ; CODE XREF: acl_pseudo_address+4↑j
                 mov     bx, 232h
                 retn
-sub_18118       endp
+acl_pseudo_address endp
 
 ; ---------------------------------------------------------------------------
                 push    ax
@@ -18804,14 +19019,14 @@ sub_18118       endp
                 jnz     short loc_18154
                 lodsw
                 xchg    al, ah
-                call    sub_18118
+                call    acl_pseudo_address ; Maps the pseudo address of ACL ops 3Eh..40h: 048E -> current room (ds:232), 0864 -> carry capacity (ds:5A0), anything else -> energy (ds:23A). (Cadaver 2 has additional cases)
                 add     [bx], ax
                 retn
 ; ---------------------------------------------------------------------------
 
 loc_18154:                              ; CODE XREF: seg000:8149↑j
                 lodsb
-                call    sub_18118
+                call    acl_pseudo_address ; Maps the pseudo address of ACL ops 3Eh..40h: 048E -> current room (ds:232), 0864 -> carry capacity (ds:5A0), anything else -> energy (ds:23A). (Cadaver 2 has additional cases)
                 add     [bx], al
                 retn
 ; ---------------------------------------------------------------------------
@@ -18829,14 +19044,14 @@ loc_18154:                              ; CODE XREF: seg000:8149↑j
                 jnz     short loc_1817A
                 lodsw
                 xchg    al, ah
-                call    sub_18118
+                call    acl_pseudo_address ; Maps the pseudo address of ACL ops 3Eh..40h: 048E -> current room (ds:232), 0864 -> carry capacity (ds:5A0), anything else -> energy (ds:23A). (Cadaver 2 has additional cases)
                 mov     cx, [bx]
                 jmp     short loc_18180
 ; ---------------------------------------------------------------------------
 
 loc_1817A:                              ; CODE XREF: seg000:816E↑j
                 lodsb
-                call    sub_18118
+                call    acl_pseudo_address ; Maps the pseudo address of ACL ops 3Eh..40h: 048E -> current room (ds:232), 0864 -> carry capacity (ds:5A0), anything else -> energy (ds:23A). (Cadaver 2 has additional cases)
                 mov     cl, [bx]
 
 loc_18180:                              ; CODE XREF: seg000:8178↑j
@@ -18940,13 +19155,14 @@ loc_181D4:                              ; CODE XREF: seg000:81BF↑j
 ; ---------------------------------------------------------------------------
                 lodsw
                 xchg    al, ah
-                jmp     short $+2
+                jmp     short $+2       ; ax = signed delta: ds:23A += delta, clamped to ds:700; <= 0 shows the death message and sets energy 0 (op 45 falls into this). [ported from cadaver1/cad 0x181c8 by sig16 match]
 
 ; =============== S U B R O U T I N E =======================================
 
+; ax = signed delta: ds:23A += delta, clamped to ds:700; <= 0 shows the death message and sets energy 0 (op 45 falls into this). [ported from cadaver1/cad 0x181c8 by sig16 match]
 
-sub_1821D       proc near               ; CODE XREF: seg000:3206↑p
-                                        ; seg000:339E↑p ...
+energy_change   proc near               ; CODE XREF: verb_chest_toggle+1E↑p
+                                        ; verb_drink+A4↑p ...
                 cmp     byte ptr ds:652h, 0
                 jnz     short locret_1825A
                 mov     dx, ds:23Ah
@@ -18955,18 +19171,18 @@ sub_1821D       proc near               ; CODE XREF: seg000:3206↑p
                 jns     short loc_18237
                 push    ax
                 mov     ax, 1Bh
-                call    sub_115B1
+                call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ax
                 jmp     short loc_1823F
 ; ---------------------------------------------------------------------------
 
-loc_18237:                              ; CODE XREF: sub_1821D+E↑j
+loc_18237:                              ; CODE XREF: energy_change+E↑j
                 push    ax
                 mov     ax, 19h
-                call    sub_115B1
+                call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ax
 
-loc_1823F:                              ; CODE XREF: sub_1821D+18↑j
+loc_1823F:                              ; CODE XREF: energy_change+18↑j
                 pop     ax
                 add     dx, ax
                 js      short loc_1825B
@@ -18976,49 +19192,49 @@ loc_1823F:                              ; CODE XREF: sub_1821D+18↑j
                 jle     short loc_18251
                 mov     dx, ds:700h
 
-loc_18251:                              ; CODE XREF: sub_1821D+2E↑j
+loc_18251:                              ; CODE XREF: energy_change+2E↑j
                 mov     ds:23Ah, dx
                 mov     byte ptr ds:5FFh, 1
 
-locret_1825A:                           ; CODE XREF: sub_1821D+5↑j
+locret_1825A:                           ; CODE XREF: energy_change+5↑j
                 retn
 ; ---------------------------------------------------------------------------
 
 loc_1825B:                              ; CODE XREF: seg000:7FF9↑j
-                                        ; sub_1821D+25↑j ...
+                                        ; energy_change+25↑j ...
                 push    ax
                 mov     ax, 1Ch
-                call    sub_115B1
+                call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
                 pop     ax
                 call    sub_1D483
                 mov     word ptr ds:23Ah, 0
                 cmp     byte ptr ds:5FDh, 0
                 jnz     short loc_1827C
-                call    sub_1D914
+                call    energy_bar_draw ; Clears the 22x6 bar box at (277,143) then calls energy_bar_fill. [ported from cadaver1/cad 0x1d8c3 by sig16 match]
                 call    sub_1D483
-                call    sub_1D914
+                call    energy_bar_draw ; Clears the 22x6 bar box at (277,143) then calls energy_bar_fill. [ported from cadaver1/cad 0x1d8c3 by sig16 match]
 
-loc_1827C:                              ; CODE XREF: sub_1821D+54↑j
-                call    sub_19DE3
+loc_1827C:                              ; CODE XREF: energy_change+54↑j
+                call    kbd_wait_release ; TAD service 2Eh: waits for the key release (flushes the keyboard).
                 mov     ax, 400h
                 mov     ds:5BCh, ax
 
-loc_18285:                              ; CODE XREF: sub_1821D+76↓j
+loc_18285:                              ; CODE XREF: energy_change+76↓j
                 dec     word ptr ds:5BCh
                 jz      short loc_18295
-                call    sub_11052
+                call    joystick_poll   ; Joystick poll (TAD service 30h; the level-5 ending loop calls it while waiting for a key): reads the game port 201h and decodes the axes / buttons. (Cadaver 2: shorter variant that calls a helper for the port reads)
                 cmp     byte ptr ds:715h, 0
                 jz      short loc_18285
 
-loc_18295:                              ; CODE XREF: sub_1821D+6C↑j
+loc_18295:                              ; CODE XREF: energy_change+6C↑j
                 call    nullsub_1
-                call    sub_11630
+                call    sound_reset_wait ; Silence request: driver [8] = FFh, [9] = 0, then spins until the driver has acknowledged by changing [8]. Called when a level is (re)started. [ported from cadaver1/cad 0x115eb by sig16 match]
                 call    sub_1CE4F
                 jmp     loc_10071
-sub_1821D       endp
+energy_change   endp
 
 ; ---------------------------------------------------------------------------
-                call    sub_17D72
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jnz     short loc_182AC
 
 loc_182A6:                              ; CODE XREF: seg000:82C0↓j
@@ -19046,12 +19262,13 @@ loc_182BA:                              ; CODE XREF: seg000:82B6↑j
                 mov     bl, [si]
                 inc     si
                 lodsb
-                jmp     short $+2
+                jmp     short $+2       ; Effect timer table ds:62B[bx] := al (and the reload copy at +34h); adds the effect to the active list (ds:62A count, ds:692 list) when it was 0. [ported from cadaver1/cad 0x18275 by sig16 match]
 
 ; =============== S U B R O U T I N E =======================================
 
+; Effect timer table ds:62B[bx] := al (and the reload copy at +34h); adds the effect to the active list (ds:62A count, ds:692 list) when it was 0. [ported from cadaver1/cad 0x18275 by sig16 match]
 
-sub_182CA       proc near               ; CODE XREF: seg000:82C8↑j
+set_effect_timer proc near              ; CODE XREF: seg000:82C8↑j
                                         ; seg000:8489↓p ...
                 mov     di, 62Bh
                 cmp     byte ptr [bx+di], 0
@@ -19060,21 +19277,21 @@ sub_182CA       proc near               ; CODE XREF: seg000:82C8↑j
                 push    di
                 mov     di, 692h
 
-loc_182DA:                              ; CODE XREF: sub_182CA+14↓j
+loc_182DA:                              ; CODE XREF: set_effect_timer+14↓j
                 inc     di
                 cmp     byte ptr [di], 0
                 jns     short loc_182DA
                 mov     [di], bl
                 pop     di
 
-loc_182E3:                              ; CODE XREF: sub_182CA+6↑j
+loc_182E3:                              ; CODE XREF: set_effect_timer+6↑j
                 mov     [bx+di], al
                 mov     [bx+di+34h], al
                 retn
-sub_182CA       endp
+set_effect_timer endp
 
 ; ---------------------------------------------------------------------------
-                call    sub_17D72
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 lodsb
                 cmp     al, [di+0Ah]
                 jnz     short loc_18340
@@ -19091,7 +19308,7 @@ sub_182CA       endp
                 mov     dx, [di+6]
                 mov     bx, di
                 mov     ax, 2
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 pop     dx
                 xor     ax, ax
                 add     ax, es:[di+10h]
@@ -19133,7 +19350,7 @@ loc_18343:                              ; CODE XREF: seg000:8350↓j
                 mov     dl, [si]
                 inc     si
                 mov     ax, 4
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 cmp     word ptr [di+2], 0
                 jz      short loc_18343
                 jmp     short loc_1833D
@@ -19156,7 +19373,7 @@ loc_18343:                              ; CODE XREF: seg000:8350↓j
                 jns     short loc_18343
                 jmp     short loc_18343
 ; ---------------------------------------------------------------------------
-                call    sub_17D72
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 lodsb
                 xor     dh, dh
                 mov     dl, [di+0Ch]
@@ -19179,7 +19396,7 @@ loc_183A4:                              ; CODE XREF: seg000:839B↑j
                 mov     [di+1], dl
                 retn
 ; ---------------------------------------------------------------------------
-                call    sub_17D72
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 mov     cx, dx
                 mov     dl, [si]
                 inc     si
@@ -19199,7 +19416,7 @@ loc_183A4:                              ; CODE XREF: seg000:839B↑j
                 pop     si
                 retn
 ; ---------------------------------------------------------------------------
-                call    sub_17D72
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short locret_183E1
                 test    byte ptr [di+0Fh], 40h
                 pushf
@@ -19209,7 +19426,7 @@ loc_183A4:                              ; CODE XREF: seg000:839B↑j
 locret_183E1:                           ; CODE XREF: seg000:83D5↑j
                 retn
 ; ---------------------------------------------------------------------------
-                call    sub_17D72
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short locret_183F1
                 test    byte ptr [di+0Fh], 40h
                 pushf
@@ -19219,7 +19436,7 @@ locret_183E1:                           ; CODE XREF: seg000:83D5↑j
 locret_183F1:                           ; CODE XREF: seg000:83E5↑j
                 retn
 ; ---------------------------------------------------------------------------
-                call    sub_17D72
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short loc_1840B
                 xor     ah, ah
                 mov     al, [di+0Dh]
@@ -19239,17 +19456,17 @@ loc_1840B:                              ; CODE XREF: seg000:83F5↑j
 ; ---------------------------------------------------------------------------
                 xor     ah, ah
                 lodsb
-                call    sub_11693
+                call    sound_play_saveregs ; sound_play with every register saved (the form used by the animation scripts' FC command, the TAD service 24h and the object-sound code). [ported from cadaver1/cad 0x1164e by sig16-near match]
                 retn
 ; ---------------------------------------------------------------------------
                 retn
 ; ---------------------------------------------------------------------------
                 xor     ah, ah
                 lodsb
-                call    sub_11658
+                call    sound_stop      ; Stop sound AL: clears sound_flags[AL+1], writes AL+1 into the driver's stop byte [0Ch], then (Beeper/Tandy) calls sound_restart_looping. [ported from cadaver1/cad 0x11613 by sig16 match]
                 retn
 ; ---------------------------------------------------------------------------
-                call    sub_17D72
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short locret_1842D
                 xor     bh, bh
                 mov     bl, [di+0Ch]
@@ -19258,7 +19475,7 @@ loc_1840B:                              ; CODE XREF: seg000:83F5↑j
 locret_1842D:                           ; CODE XREF: seg000:8421↑j
                 retn
 ; ---------------------------------------------------------------------------
-                call    sub_17D72
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short locret_1843C
                 xor     bh, bh
                 mov     bl, [di+0Ch]
@@ -19272,7 +19489,7 @@ locret_1843C:                           ; CODE XREF: seg000:8431↑j
                 lodsb
                 mov     dl, [si]
                 inc     si
-                call    sub_18895
+                call    random_range    ; TAD service 20h: random number in ax..dx.
                 mov     ds:704h, al
                 retn
 ; ---------------------------------------------------------------------------
@@ -19293,7 +19510,7 @@ loc_18456:                              ; CODE XREF: seg000:8451↑j
 
 loc_18462:                              ; CODE XREF: seg000:846D↓j
                                         ; seg000:847B↓j
-                call    sub_141A1
+                call    list_next       ; Iterates a list section: al = section (3 doors/zones, 8 carried things ...), dx = index (-1 start); returns the next non-empty entry in di (dx = its index, SF set at the end). [ported from cadaver1/cad 0x1415c by sig16 match]
                 or      dx, dx
                 js      short locret_1847D
                 inc     dx
@@ -19303,7 +19520,7 @@ loc_18462:                              ; CODE XREF: seg000:846D↓j
                 push    dx
                 push    cx
                 mov     dx, [di]
-                call    sub_13F42
+                call    carried_remove  ; Removes thing dx from the carried list (lets go of it first when it is the held thing); decrements the carried count ds:6AD. [ported from cadaver1/cad 0x13efd by sig16 match]
                 pop     cx
                 pop     dx
                 pop     ax
@@ -19322,12 +19539,12 @@ locret_1847D:                           ; CODE XREF: seg000:8467↑j
                 mov     ds:6A9h, al
                 lodsb
                 xor     bx, bx
-                call    sub_182CA
+                call    set_effect_timer ; Effect timer table ds:62B[bx] := al (and the reload copy at +34h); adds the effect to the active list (ds:62A count, ds:692 list) when it was 0. [ported from cadaver1/cad 0x18275 by sig16 match]
                 mov     bx, 1
                 lodsb
-                call    sub_182CA
+                call    set_effect_timer ; Effect timer table ds:62B[bx] := al (and the reload copy at +34h); adds the effect to the active list (ds:62A count, ds:692 list) when it was 0. [ported from cadaver1/cad 0x18275 by sig16 match]
                 mov     word ptr ds:59Ah, 1Eh
-                call    sub_15CE8
+                call    queue_message_event ; Queues event 8 with argument ds:59A (a system message number). [ported from cadaver1/cad 0x15c9c by sig16 match]
                 retn
 ; ---------------------------------------------------------------------------
                 mov     di, ds:9Ch
@@ -19341,7 +19558,7 @@ locret_1847D:                           ; CODE XREF: seg000:8467↑j
 loc_184AC:                              ; CODE XREF: seg000:84A7↑j
                 jmp     loc_17CF6
 ; ---------------------------------------------------------------------------
-                call    sub_17D72
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short locret_184BD
                 xor     bh, bh
                 mov     bl, [di+0Ch]
@@ -19350,7 +19567,7 @@ loc_184AC:                              ; CODE XREF: seg000:84A7↑j
 locret_184BD:                           ; CODE XREF: seg000:84B2↑j
                 retn
 ; ---------------------------------------------------------------------------
-                call    sub_17D72
+                call    thing_id_validate ; Validates an id16 operand (ACL ops 4Ah / 4Bh).
                 jz      short locret_184D4
                 xor     bh, bh
                 mov     bl, [di+0Ch]
@@ -19369,7 +19586,7 @@ locret_184D4:                           ; CODE XREF: seg000:84C1↑j
                 mov     dx, ax
                 pop     ax
                 push    si
-                call    sub_175FB
+                call    text_get_string ; dx = string index. bp = text_strings_ptr + table[text_offsets_ptr + 2*dx] (both ss-relative), stores dx in ds:023C, then text6_decode. The table is the .LNG offset table converted to little endian; the string area is the .LNG string area minus its first two bytes. [ported from cadaver1/cad 0x175af by sig16 match]
                 mov     si, 7C4h
                 push    si
                 call    sub_19CEC
@@ -19382,10 +19599,10 @@ locret_184D4:                           ; CODE XREF: seg000:84C1↑j
                 add     bx, ax
                 mov     dx, [di+6]
                 mov     ax, 2
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     bp, di
                 mov     di, bx
-                call    sub_1852E
+                call    describe_item_text ; Composes the class-specific look text of an item in the buffer si: spells (class 1) and potions (2) with name, charges / doses and power, weapons (4) and ammunition (bit 7) with the shots left, chests (8) open / locked; bp = sprite header, di = the A struct. [ported from cadaver1/cad 0x184d9 by sig16 match]
                 jnz     short loc_18511
                 mov     byte ptr [si-1], 0
 
@@ -19397,15 +19614,16 @@ loc_18511:                              ; CODE XREF: seg000:850B↑j
                 pop     si
                 call    sub_1D483
                 mov     cl, 0Ch
-                call    sub_1359A
+                call    message_scroll_show ; si = text: picks one of four scroll slots (ds:FDCC, 10-byte entries), starts the typed-out parchment message (display time 75 steps) sized from the text (ds:57A columns, ds:57C lines). [ported from cadaver1/cad 0x13555 by sig16 match]
                 call    sub_1D483
                 pop     si
                 retn
 
 ; =============== S U B R O U T I N E =======================================
 
+; Composes the class-specific look text of an item in the buffer si: spells (class 1) and potions (2) with name, charges / doses and power, weapons (4) and ammunition (bit 7) with the shots left, chests (8) open / locked; bp = sprite header, di = the A struct. [ported from cadaver1/cad 0x184d9 by sig16 match]
 
-sub_1852E       proc near               ; CODE XREF: sub_128FE+89↑p
+describe_item_text proc near            ; CODE XREF: sub_128FE+89↑p
                                         ; seg000:3192↑p ...
 
 ; FUNCTION CHUNK AT 8590 SIZE 00000115 BYTES
@@ -19427,15 +19645,15 @@ sub_1852E       proc near               ; CODE XREF: sub_128FE+89↑p
                 jmp     short loc_1856E
 ; ---------------------------------------------------------------------------
 
-loc_1855A:                              ; CODE XREF: sub_1852E+F↑j
+loc_1855A:                              ; CODE XREF: describe_item_text+F↑j
                 mov     ax, 5
-                call    sub_19D11
+                call    text_append_string ; Appends LNG string ax to the buffer (text_get_string + copy, 19C97). [ported from cadaver1/cad 0x19cbc by sig16 match]
                 call    sub_186BA
                 call    sub_19CEC
                 mov     byte ptr ds:5F8h, 9
                 call    sub_19D00
 
-loc_1856E:                              ; CODE XREF: sub_1852E+2A↑j
+loc_1856E:                              ; CODE XREF: describe_item_text+2A↑j
                 xor     dh, dh
                 mov     dl, [bx+2]
                 call    sub_18580
@@ -19443,14 +19661,14 @@ loc_1856E:                              ; CODE XREF: sub_1852E+2A↑j
                 xor     dh, dh
                 mov     dl, [bx+1]
                 jmp     short loc_185D4
-sub_1852E       endp
+describe_item_text endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_18580       proc near               ; CODE XREF: sub_1852E+45↑p
-                                        ; sub_1852E+9D↓p ...
+sub_18580       proc near               ; CODE XREF: describe_item_text+45↑p
+                                        ; describe_item_text+9D↓p ...
                 push    si
                 mov     cl, 0FFh
                 mov     si, 0B90h
@@ -19462,9 +19680,9 @@ sub_18580       proc near               ; CODE XREF: sub_1852E+45↑p
 sub_18580       endp
 
 ; ---------------------------------------------------------------------------
-; START OF FUNCTION CHUNK FOR sub_1852E
+; START OF FUNCTION CHUNK FOR describe_item_text
 
-loc_18590:                              ; CODE XREF: sub_1852E+8↑j
+loc_18590:                              ; CODE XREF: describe_item_text+8↑j
                 cmp     al, 2
                 jnz     short loc_185F0
                 cmp     byte ptr ds:70Bh, 1
@@ -19478,43 +19696,43 @@ loc_18590:                              ; CODE XREF: sub_1852E+8↑j
                 jmp     short loc_185C6
 ; ---------------------------------------------------------------------------
 
-loc_185B2:                              ; CODE XREF: sub_1852E+6B↑j
+loc_185B2:                              ; CODE XREF: describe_item_text+6B↑j
                 mov     ax, 5
-                call    sub_19D11
+                call    text_append_string ; Appends LNG string ax to the buffer (text_get_string + copy, 19C97). [ported from cadaver1/cad 0x19cbc by sig16 match]
                 call    sub_186E7
                 call    sub_19CEC
                 mov     byte ptr ds:5F8h, 0Bh
                 call    sub_19D00
 
-loc_185C6:                              ; CODE XREF: sub_1852E+82↑j
+loc_185C6:                              ; CODE XREF: describe_item_text+82↑j
                 xor     dh, dh
                 mov     dl, [bx+2]
                 call    sub_18580
                 call    sub_19D00
                 mov     dl, [bx+1]
 
-loc_185D4:                              ; CODE XREF: sub_1852E+50↑j
+loc_185D4:                              ; CODE XREF: describe_item_text+50↑j
                 call    sub_18580
                 test    byte ptr [bx+3], 4
                 jnz     short loc_185E0
                 jmp     loc_186A6
 ; ---------------------------------------------------------------------------
 
-loc_185E0:                              ; CODE XREF: sub_1852E+AD↑j
+loc_185E0:                              ; CODE XREF: describe_item_text+AD↑j
                 mov     word ptr [si], 2020h
                 add     si, 2
                 mov     ax, 22h ; '"'
-                call    sub_19D11
+                call    text_append_string ; Appends LNG string ax to the buffer (text_get_string + copy, 19C97). [ported from cadaver1/cad 0x19cbc by sig16 match]
                 jmp     loc_186A6
 ; ---------------------------------------------------------------------------
 
-loc_185F0:                              ; CODE XREF: sub_1852E+64↑j
+loc_185F0:                              ; CODE XREF: describe_item_text+64↑j
                 test    al, 80h
                 jz      short loc_18620
 
-loc_185F4:                              ; CODE XREF: sub_1852E+13A↓j
+loc_185F4:                              ; CODE XREF: describe_item_text+13A↓j
                 mov     ax, 10h
-                call    sub_19D11
+                call    text_append_string ; Appends LNG string ax to the buffer (text_get_string + copy, 19C97). [ported from cadaver1/cad 0x19cbc by sig16 match]
                 xor     dh, dh
                 mov     dl, [bx+2]
                 cmp     dl, 0FFh
@@ -19523,20 +19741,20 @@ loc_185F4:                              ; CODE XREF: sub_1852E+13A↓j
                 jmp     short loc_1860F
 ; ---------------------------------------------------------------------------
 
-loc_18609:                              ; CODE XREF: sub_1852E+D4↑j
+loc_18609:                              ; CODE XREF: describe_item_text+D4↑j
                 mov     ax, 12h
-                call    sub_19D11
+                call    text_append_string ; Appends LNG string ax to the buffer (text_get_string + copy, 19C97). [ported from cadaver1/cad 0x19cbc by sig16 match]
 
-loc_1860F:                              ; CODE XREF: sub_1852E+D9↑j
+loc_1860F:                              ; CODE XREF: describe_item_text+D9↑j
                 mov     ax, 11h
-                call    sub_19D11
+                call    text_append_string ; Appends LNG string ax to the buffer (text_get_string + copy, 19C97). [ported from cadaver1/cad 0x19cbc by sig16 match]
                 xor     dh, dh
                 mov     dl, [bx+1]
                 call    sub_18580
                 jmp     loc_186A6
 ; ---------------------------------------------------------------------------
 
-loc_18620:                              ; CODE XREF: sub_1852E+C4↑j
+loc_18620:                              ; CODE XREF: describe_item_text+C4↑j
                 cmp     al, 4
                 jnz     short loc_1866A
                 cmp     byte ptr [bx+2], 0
@@ -19546,23 +19764,23 @@ loc_18620:                              ; CODE XREF: sub_1852E+C4↑j
                 mov     dx, [bx]
                 xchg    dl, dh
                 mov     ax, 2
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     dx, es:[di+0Ah]
-                call    sub_175FB
+                call    text_get_string ; dx = string index. bp = text_strings_ptr + table[text_offsets_ptr + 2*dx] (both ss-relative), stores dx in ds:023C, then text6_decode. The table is the .LNG offset table converted to little endian; the string area is the .LNG string area minus its first two bytes. [ported from cadaver1/cad 0x175af by sig16 match]
                 call    sub_19CEC
                 call    sub_19D00
                 jmp     short loc_186A6
 ; ---------------------------------------------------------------------------
 
-loc_1864B:                              ; CODE XREF: sub_1852E+FA↑j
+loc_1864B:                              ; CODE XREF: describe_item_text+FA↑j
                 mov     ax, 15h
-                call    sub_19D11
+                call    text_append_string ; Appends LNG string ax to the buffer (text_get_string + copy, 19C97). [ported from cadaver1/cad 0x19cbc by sig16 match]
                 mov     byte ptr [si], 20h ; ' '
                 inc     si
                 mov     dx, [bx]
                 xchg    dl, dh
                 mov     ax, 6
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 xor     ah, ah
                 mov     al, [di+0Ch]
                 mov     bx, di
@@ -19570,58 +19788,58 @@ loc_1864B:                              ; CODE XREF: sub_1852E+FA↑j
                 jmp     short loc_185F4
 ; ---------------------------------------------------------------------------
 
-loc_1866A:                              ; CODE XREF: sub_1852E+F4↑j
+loc_1866A:                              ; CODE XREF: describe_item_text+F4↑j
                 cmp     al, 8
                 jnz     short loc_186AB
                 test    byte ptr [bx+4], 1
                 jz      short loc_1867C
                 mov     ax, 16h
-                call    sub_19D11
+                call    text_append_string ; Appends LNG string ax to the buffer (text_get_string + copy, 19C97). [ported from cadaver1/cad 0x19cbc by sig16 match]
                 jmp     short loc_18693
 ; ---------------------------------------------------------------------------
 
-loc_1867C:                              ; CODE XREF: sub_1852E+144↑j
+loc_1867C:                              ; CODE XREF: describe_item_text+144↑j
                 mov     ax, 17h
-                call    sub_19D11
+                call    text_append_string ; Appends LNG string ax to the buffer (text_get_string + copy, 19C97). [ported from cadaver1/cad 0x19cbc by sig16 match]
                 cmp     word ptr [bx+2], 0
                 jnz     short loc_1868D
                 mov     ax, 19h
                 jmp     short loc_18690
 ; ---------------------------------------------------------------------------
 
-loc_1868D:                              ; CODE XREF: sub_1852E+158↑j
+loc_1868D:                              ; CODE XREF: describe_item_text+158↑j
                 mov     ax, 18h
 
-loc_18690:                              ; CODE XREF: sub_1852E+15D↑j
-                call    sub_19D11
+loc_18690:                              ; CODE XREF: describe_item_text+15D↑j
+                call    text_append_string ; Appends LNG string ax to the buffer (text_get_string + copy, 19C97). [ported from cadaver1/cad 0x19cbc by sig16 match]
 
-loc_18693:                              ; CODE XREF: sub_1852E+14C↑j
+loc_18693:                              ; CODE XREF: describe_item_text+14C↑j
                 cmp     byte ptr [bx+5], 0
                 jz      short loc_186A6
                 mov     byte ptr [si], 20h ; ' '
                 inc     si
                 mov     ax, 33h ; '3'
-                call    sub_19D11
+                call    text_append_string ; Appends LNG string ax to the buffer (text_get_string + copy, 19C97). [ported from cadaver1/cad 0x19cbc by sig16 match]
                 jmp     short loc_186A6
-; END OF FUNCTION CHUNK FOR sub_1852E
+; END OF FUNCTION CHUNK FOR describe_item_text
 ; ---------------------------------------------------------------------------
                 align 2
-; START OF FUNCTION CHUNK FOR sub_1852E
+; START OF FUNCTION CHUNK FOR describe_item_text
 
-loc_186A6:                              ; CODE XREF: sub_1852E+AF↑j
-                                        ; sub_1852E+BF↑j ...
+loc_186A6:                              ; CODE XREF: describe_item_text+AF↑j
+                                        ; describe_item_text+BF↑j ...
                 mov     ax, 1
                 jmp     short loc_186AD
 ; ---------------------------------------------------------------------------
 
-loc_186AB:                              ; CODE XREF: sub_1852E+13E↑j
+loc_186AB:                              ; CODE XREF: describe_item_text+13E↑j
                 xor     ax, ax
 
-loc_186AD:                              ; CODE XREF: sub_1852E+17B↑j
+loc_186AD:                              ; CODE XREF: describe_item_text+17B↑j
                 mov     byte ptr [si], 0
                 or      ax, ax
                 retn
-; END OF FUNCTION CHUNK FOR sub_1852E
+; END OF FUNCTION CHUNK FOR describe_item_text
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -19636,8 +19854,8 @@ sub_186B3       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_186BA       proc near               ; CODE XREF: sub_1852E+19↑p
-                                        ; sub_1852E+32↑p
+sub_186BA       proc near               ; CODE XREF: describe_item_text+19↑p
+                                        ; describe_item_text+32↑p
                 test    byte ptr [bx+3], 1
                 jnz     short loc_186D9
                 xor     ah, ah
@@ -19650,14 +19868,14 @@ sub_186BA       proc near               ; CODE XREF: sub_1852E+19↑p
                 mov     dx, [si]
                 xchg    dl, dh
                 pop     si
-                call    sub_175FB
+                call    text_get_string ; dx = string index. bp = text_strings_ptr + table[text_offsets_ptr + 2*dx] (both ss-relative), stores dx in ds:023C, then text6_decode. The table is the .LNG offset table converted to little endian; the string area is the .LNG string area minus its first two bytes. [ported from cadaver1/cad 0x175af by sig16 match]
                 retn
 ; ---------------------------------------------------------------------------
 
 loc_186D9:                              ; CODE XREF: sub_186BA+4↑j
                                         ; sub_186E7+4↓j
                 mov     dx, 27h ; '''
-                call    sub_175FB
+                call    text_get_string ; dx = string index. bp = text_strings_ptr + table[text_offsets_ptr + 2*dx] (both ss-relative), stores dx in ds:023C, then text6_decode. The table is the .LNG offset table converted to little endian; the string area is the .LNG string area minus its first two bytes. [ported from cadaver1/cad 0x175af by sig16 match]
                 retn
 sub_186BA       endp
 
@@ -19675,8 +19893,8 @@ sub_186E0       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_186E7       proc near               ; CODE XREF: sub_1852E+75↑p
-                                        ; sub_1852E+8A↑p
+sub_186E7       proc near               ; CODE XREF: describe_item_text+75↑p
+                                        ; describe_item_text+8A↑p
                 test    byte ptr [bx+3], 1
                 jnz     short loc_186D9
                 xor     ah, ah
@@ -19689,7 +19907,7 @@ sub_186E7       proc near               ; CODE XREF: sub_1852E+75↑p
                 mov     dx, [si]
                 xchg    dl, dh
                 pop     si
-                call    sub_175FB
+                call    text_get_string ; dx = string index. bp = text_strings_ptr + table[text_offsets_ptr + 2*dx] (both ss-relative), stores dx in ds:023C, then text6_decode. The table is the .LNG offset table converted to little endian; the string area is the .LNG string area minus its first two bytes. [ported from cadaver1/cad 0x175af by sig16 match]
                 retn
 sub_186E7       endp
 
@@ -19699,41 +19917,43 @@ sub_186E7       endp
                 xchg    al, ah
                 mov     dx, ax
                 pop     ax
-                call    sub_175FB
+                call    text_get_string ; dx = string index. bp = text_strings_ptr + table[text_offsets_ptr + 2*dx] (both ss-relative), stores dx in ds:023C, then text6_decode. The table is the .LNG offset table converted to little endian; the string area is the .LNG string area minus its first two bytes. [ported from cadaver1/cad 0x175af by sig16 match]
                 push    si
                 mov     si, di
                 call    sub_1D483
                 mov     cl, 0Ch
-                call    sub_1359A
+                call    message_scroll_show ; si = text: picks one of four scroll slots (ds:FDCC, 10-byte entries), starts the typed-out parchment message (display time 75 steps) sized from the text (ds:57A columns, ds:57C lines). [ported from cadaver1/cad 0x13555 by sig16 match]
                 call    sub_1D483
                 pop     si
                 retn
 
 ; =============== S U B R O U T I N E =======================================
 
+; Searches the carried list (section 8) for an entry whose word +2 (the sprite id) equals cx; ZF clear when found. Used by the ammunition test of the weapon fire handler. [ported from cadaver1/cad 0x186cb by sig16 match]
 
-sub_18720       proc near               ; CODE XREF: sub_16A1B+24↑p
+carried_has_sprite proc near            ; CODE XREF: fire_held_weapon+24↑p
                 push    bx
                 mov     bx, 2
                 jmp     short loc_1872A
-sub_18720       endp
+carried_has_sprite endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; ACL op 22h / chest key check: walks the carried list (section 8) for the thing id.
 
-sub_18726       proc near               ; CODE XREF: sub_10247:loc_103E3↑p
-                                        ; sub_10247+6E3↑p ...
+carried_has_thing proc near             ; CODE XREF: game_step:loc_103E3↑p
+                                        ; game_step+6E3↑p ...
                 push    bx
                 mov     bx, 0
 
-loc_1872A:                              ; CODE XREF: sub_18720+4↑j
+loc_1872A:                              ; CODE XREF: carried_has_sprite+4↑j
                 mov     al, 8
                 mov     dx, 0FFFFh
 
-loc_1872F:                              ; CODE XREF: sub_18726+13↓j
+loc_1872F:                              ; CODE XREF: carried_has_thing+13↓j
                 inc     dx
-                call    sub_141A1
+                call    list_next       ; Iterates a list section: al = section (3 doors/zones, 8 carried things ...), dx = index (-1 start); returns the next non-empty entry in di (dx = its index, SF set at the end). [ported from cadaver1/cad 0x1415c by sig16 match]
                 or      dx, dx
                 js      short loc_18742
                 cmp     cx, [bx+di]
@@ -19741,16 +19961,16 @@ loc_1872F:                              ; CODE XREF: sub_18726+13↓j
                 pop     bx
                 mov     ax, 1
 
-loc_1873F:                              ; CODE XREF: sub_18726+1F↓j
+loc_1873F:                              ; CODE XREF: carried_has_thing+1F↓j
                 or      ax, ax
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_18742:                              ; CODE XREF: sub_18726+F↑j
+loc_18742:                              ; CODE XREF: carried_has_thing+F↑j
                 pop     bx
                 xor     ax, ax
                 jmp     short loc_1873F
-sub_18726       endp
+carried_has_thing endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -19773,7 +19993,7 @@ sub_18747       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1875B       proc near               ; CODE XREF: sub_10247+DB↑p
+sub_1875B       proc near               ; CODE XREF: game_step+DB↑p
                                         ; seg000:7B5E↑p
                 push    dx
                 push    ax
@@ -19798,8 +20018,9 @@ sub_1875B       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Like text_draw_centred but with the 5-row font ds:A6 (ANDATA block 3) and advance 6. [ported from cadaver1/cad 0x18714 by sig48 match]
 
-sub_18769       proc near               ; CODE XREF: sub_15E17+FB↑p
+text_draw_centred_small proc near       ; CODE XREF: message_layout_draw+FB↑p
                 push    ax
                 push    bx
                 push    cx
@@ -19812,7 +20033,7 @@ sub_18769       proc near               ; CODE XREF: sub_15E17+FB↑p
                 mov     cl, dh
                 mov     dx, ax
                 push    dx
-                call    sub_19C96
+                call    str_length      ; dx = strlen(di). [ported from cadaver1/cad 0x19c41 by sig16 match]
                 mov     ax, dx
                 mov     dx, 6
                 mul     dx
@@ -19822,13 +20043,14 @@ sub_18769       proc near               ; CODE XREF: sub_15E17+FB↑p
                 add     dl, ch
                 adc     dh, 0
                 jmp     short loc_187D8
-sub_18769       endp
+text_draw_centred_small endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; dh = y, ax = box x, ch = box width, di = string: x = box x + (width - 7*strlen)/2, then falls into text_draw. [ported from cadaver1/cad 0x18738 by sig48 match]
 
-sub_1878D       proc near               ; CODE XREF: sub_12309+5F↑p
+text_draw_centred proc near             ; CODE XREF: object_touch+5F↑p
                                         ; sub_12DC6+59↑p ...
                 push    ax
                 push    bx
@@ -19842,7 +20064,7 @@ sub_1878D       proc near               ; CODE XREF: sub_12309+5F↑p
                 mov     cl, dh
                 mov     dx, ax
                 push    dx
-                call    sub_19C96
+                call    str_length      ; dx = strlen(di). [ported from cadaver1/cad 0x19c41 by sig16 match]
                 mov     ax, dx
                 mov     dx, 7
                 mul     dx
@@ -19857,14 +20079,15 @@ sub_1878D       proc near               ; CODE XREF: sub_12309+5F↑p
                 mov     ds:7Eh, si
                 mov     word ptr ds:258h, 1
                 jmp     short loc_18801
-sub_1878D       endp
+text_draw_centred endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Draws the string at di glyph by glyph (advance 7 for every character, 6-pixel-high glyphs from the font at ds:A8 = ANDATA block 4). Space = advance only; c >= A uses glyph c-A, lower characters go through the byte table at ds:FA40 (index c-0x21); 01 = move cursor, 0D = new line. [ported from cadaver1/cad 0x18776 by sig16 match]
 
-sub_187CB       proc near               ; CODE XREF: seg000:304E↑p
-                                        ; seg000:3081↑p ...
+text_draw       proc near               ; CODE XREF: verb_read+35↑p
+                                        ; verb_read+68↑p ...
                 push    ax
                 push    bx
                 push    cx
@@ -19877,7 +20100,7 @@ sub_187CB       proc near               ; CODE XREF: seg000:304E↑p
                 mov     cl, dh
                 mov     dx, ax
 
-loc_187D8:                              ; CODE XREF: sub_18769+22↑j
+loc_187D8:                              ; CODE XREF: text_draw_centred_small+22↑j
                 mov     word ptr ds:254h, 5
                 mov     word ptr ds:256h, 5
                 mov     si, ds:0A6h
@@ -19897,14 +20120,14 @@ loc_187D8:                              ; CODE XREF: sub_18769+22↑j
                 mov     cl, dh
                 mov     dx, ax
 
-loc_18801:                              ; CODE XREF: sub_1878D+3C↑j
-                                        ; sub_187CB+27↑j
+loc_18801:                              ; CODE XREF: text_draw_centred+3C↑j
+                                        ; text_draw+27↑j
                 inc     word ptr ds:256h
                 mov     si, di
                 mov     bp, dx
 
-loc_18809:                              ; CODE XREF: sub_187CB+59↓j
-                                        ; sub_187CB+69↓j ...
+loc_18809:                              ; CODE XREF: text_draw+59↓j
+                                        ; text_draw+69↓j ...
                 lodsb
                 or      al, al
                 jz      short loc_18886
@@ -19924,7 +20147,7 @@ loc_18809:                              ; CODE XREF: sub_187CB+59↓j
                 jmp     short loc_18809
 ; ---------------------------------------------------------------------------
 
-loc_18826:                              ; CODE XREF: sub_187CB+4B↑j
+loc_18826:                              ; CODE XREF: text_draw+4B↑j
                 cmp     al, 0Dh
                 jnz     short loc_18836
                 mov     dx, bp
@@ -19933,8 +20156,8 @@ loc_18826:                              ; CODE XREF: sub_187CB+4B↑j
                 jmp     short loc_18809
 ; ---------------------------------------------------------------------------
 
-loc_18836:                              ; CODE XREF: sub_187CB+47↑j
-                                        ; sub_187CB+5D↑j
+loc_18836:                              ; CODE XREF: text_draw+47↑j
+                                        ; text_draw+5D↑j
                 cmp     byte ptr ds:6B9h, 0
                 jnz     short loc_18843
                 jmp     short loc_18843
@@ -19942,8 +20165,8 @@ loc_18836:                              ; CODE XREF: sub_187CB+47↑j
                 cmp     al, 20h ; ' '
                 jz      short $+2
 
-loc_18843:                              ; CODE XREF: sub_187CB+70↑j
-                                        ; sub_187CB+72↑j ...
+loc_18843:                              ; CODE XREF: text_draw+70↑j
+                                        ; text_draw+72↑j ...
                 cmp     al, 41h ; 'A'
                 jge     short loc_1884F
                 mov     bx, 0FA40h
@@ -19952,10 +20175,10 @@ loc_18843:                              ; CODE XREF: sub_187CB+70↑j
                 jmp     short loc_18851
 ; ---------------------------------------------------------------------------
 
-loc_1884F:                              ; CODE XREF: sub_187CB+7A↑j
+loc_1884F:                              ; CODE XREF: text_draw+7A↑j
                 sub     al, 41h ; 'A'
 
-loc_18851:                              ; CODE XREF: sub_187CB+82↑j
+loc_18851:                              ; CODE XREF: text_draw+82↑j
                 push    cx
                 push    dx
                 push    si
@@ -19975,17 +20198,17 @@ loc_18851:                              ; CODE XREF: sub_187CB+82↑j
                 pop     dx
                 pop     ax
                 xor     dh, dh
-                call    sub_18BF0
+                call    text_blit_glyph ; Blits one 8x6 4-plane glyph (4 bytes per row) to EGA memory at pixel (ax,dx) with the pixels whose planes are all zero left transparent. [ported from cadaver1/cad 0x18b9b by sig16 match]
                 pop     si
                 pop     dx
                 pop     cx
 
-loc_18880:                              ; CODE XREF: sub_187CB+45↑j
+loc_18880:                              ; CODE XREF: text_draw+45↑j
                 add     dx, ds:256h
                 jmp     short loc_18809
 ; ---------------------------------------------------------------------------
 
-loc_18886:                              ; CODE XREF: sub_187CB+41↑j
+loc_18886:                              ; CODE XREF: text_draw+41↑j
                 mov     byte ptr ds:6B9h, 0
                 pop     ds
                 pop     es
@@ -19997,14 +20220,15 @@ loc_18886:                              ; CODE XREF: sub_187CB+41↑j
                 pop     bx
                 pop     ax
                 retn
-sub_187CB       endp
+text_draw       endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; TAD service 20h: random number in ax..dx.
 
-sub_18895       proc near               ; CODE XREF: seg000:8445↑p
-                                        ; sub_18ADC+69↓p ...
+random_range    proc near               ; CODE XREF: seg000:8445↑p
+                                        ; box_draw_tiles+69↓p ...
                 cmp     byte ptr ds:772h, 0
                 jnz     short loc_188A8
                 mov     byte ptr ds:772h, 1
@@ -20014,7 +20238,7 @@ sub_18895       proc near               ; CODE XREF: seg000:8445↑p
                 pop     dx
                 pop     ax
 
-loc_188A8:                              ; CODE XREF: sub_18895+5↑j
+loc_188A8:                              ; CODE XREF: random_range+5↑j
                 mov     cx, ax
                 mov     bx, dx
                 sub     bx, ax
@@ -20028,9 +20252,9 @@ loc_188A8:                              ; CODE XREF: sub_18895+5↑j
                 jz      short locret_188BC
                 add     ax, cx
 
-locret_188BC:                           ; CODE XREF: sub_18895+23↑j
+locret_188BC:                           ; CODE XREF: random_range+23↑j
                 retn
-sub_18895       endp
+random_range    endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -20055,9 +20279,9 @@ sub_188BD       endp
 sub_188D0       proc near               ; CODE XREF: start+14A↑p
                                         ; sub_10F2A+25↑p
                 call    sub_1D483
-                call    sub_1D4DE
+                call    vram_clear_page ; Clears one 8000-byte plane page: map mask 0Fh, write mode 0, then rep stosw of zero (cx=0FA0h) to the segment at ds:0002. Traced: the rep stosw at 1000:D4C3 wrote zeros to VRAM pages 0000h/2000h/4000h. [ported from cadaver1/cad 0x1d4a0 by sig16 match]
                 call    sub_1D483
-                call    sub_1D4DE
+                call    vram_clear_page ; Clears one 8000-byte plane page: map mask 0Fh, write mode 0, then rep stosw of zero (cx=0FA0h) to the segment at ds:0002. Traced: the rep stosw at 1000:D4C3 wrote zeros to VRAM pages 0000h/2000h/4000h. [ported from cadaver1/cad 0x1d4a0 by sig16 match]
                 retn
 sub_188D0       endp
 
@@ -20070,13 +20294,13 @@ sub_188DD       proc near               ; CODE XREF: start+B8↑p
                 push    word ptr ds:2
                 mov     ax, ds:1Ah
                 mov     ds:2, ax
-                call    sub_1D4DE
+                call    vram_clear_page ; Clears one 8000-byte plane page: map mask 0Fh, write mode 0, then rep stosw of zero (cx=0FA0h) to the segment at ds:0002. Traced: the rep stosw at 1000:D4C3 wrote zeros to VRAM pages 0000h/2000h/4000h. [ported from cadaver1/cad 0x1d4a0 by sig16 match]
                 mov     ax, ds:1Ch
                 mov     ds:2, ax
-                call    sub_1D4DE
+                call    vram_clear_page ; Clears one 8000-byte plane page: map mask 0Fh, write mode 0, then rep stosw of zero (cx=0FA0h) to the segment at ds:0002. Traced: the rep stosw at 1000:D4C3 wrote zeros to VRAM pages 0000h/2000h/4000h. [ported from cadaver1/cad 0x1d4a0 by sig16 match]
                 mov     ax, ds:7AEh
                 mov     ds:2, ax
-                call    sub_1D4DE
+                call    vram_clear_page ; Clears one 8000-byte plane page: map mask 0Fh, write mode 0, then rep stosw of zero (cx=0FA0h) to the segment at ds:0002. Traced: the rep stosw at 1000:D4C3 wrote zeros to VRAM pages 0000h/2000h/4000h. [ported from cadaver1/cad 0x1d4a0 by sig16 match]
                 pop     word ptr ds:2
                 retn
 sub_188DD       endp
@@ -20086,13 +20310,13 @@ sub_188DD       endp
 
 
 sub_18901       proc near               ; CODE XREF: start+1CA↑p
-                                        ; sub_10247+CC↑p ...
+                                        ; game_step+CC↑p ...
                 push    word ptr ds:0
                 mov     ax, ds:2
                 mov     ds:0, ax
                 push    ax
                 mov     word ptr ds:2, 0A600h
-                call    sub_1D81D
+                call    vram_copy_page  ; Copies 1F40h (8000) bytes = one EGA plane page from the segment at ds:0 to the segment at ds:2 with the VGA latches (write mode 1). [ported from cadaver1/cad 0x1d7cc by sig16 match]
                 pop     word ptr ds:2
                 pop     word ptr ds:0
                 retn
@@ -20103,11 +20327,11 @@ sub_18901       endp
 
 
 sub_1891E       proc near               ; CODE XREF: start+208↑p
-                                        ; sub_10247+1A8↑p ...
+                                        ; game_step+1A8↑p ...
                 push    word ptr ds:0
                 mov     ax, 0A600h
                 mov     ds:0, ax
-                call    sub_1D81D
+                call    vram_copy_page  ; Copies 1F40h (8000) bytes = one EGA plane page from the segment at ds:0 to the segment at ds:2 with the VGA latches (write mode 1). [ported from cadaver1/cad 0x1d7cc by sig16 match]
                 pop     word ptr ds:0
                 retn
 sub_1891E       endp
@@ -20122,7 +20346,7 @@ sub_18930       proc near               ; CODE XREF: seg000:896B↓p
                 mov     ds:0, ax
                 push    ax
                 mov     word ptr ds:2, 0A800h
-                call    sub_1D81D
+                call    vram_copy_page  ; Copies 1F40h (8000) bytes = one EGA plane page from the segment at ds:0 to the segment at ds:2 with the VGA latches (write mode 1). [ported from cadaver1/cad 0x1d7cc by sig16 match]
                 pop     word ptr ds:2
                 pop     word ptr ds:0
                 retn
@@ -20166,7 +20390,7 @@ loc_1897E:                              ; CODE XREF: seg000:89C2↓j
                 or      si, si
                 jz      short loc_189C4
                 js      short loc_18999
-                call    sub_1D4DE
+                call    vram_clear_page ; Clears one 8000-byte plane page: map mask 0Fh, write mode 0, then rep stosw of zero (cx=0FA0h) to the segment at ds:0002. Traced: the rep stosw at 1000:D4C3 wrote zeros to VRAM pages 0000h/2000h/4000h. [ported from cadaver1/cad 0x1d4a0 by sig16 match]
                 mov     cx, 1F40h
                 xor     di, di
                 sub     cx, si
@@ -20177,7 +20401,7 @@ loc_1897E:                              ; CODE XREF: seg000:89C2↓j
 loc_18999:                              ; CODE XREF: seg000:8988↑j
                 neg     si
                 push    si
-                call    sub_1D4DE
+                call    vram_clear_page ; Clears one 8000-byte plane page: map mask 0Fh, write mode 0, then rep stosw of zero (cx=0FA0h) to the segment at ds:0002. Traced: the rep stosw at 1000:D4C3 wrote zeros to VRAM pages 0000h/2000h/4000h. [ported from cadaver1/cad 0x1d4a0 by sig16 match]
                 pop     di
                 mov     cx, 1F40h
                 sub     cx, di
@@ -20213,7 +20437,7 @@ loc_189C4:                              ; CODE XREF: seg000:8986↑j
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_189D4       proc near               ; CODE XREF: sub_12A78+61↑p
+sub_189D4       proc near               ; CODE XREF: rucksack_small_view+61↑p
                                         ; sub_13981:loc_13986↑p ...
                 push    dx
                 push    ax
@@ -20263,9 +20487,10 @@ sub_189E6       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Redraws the six panel slots from the verb list (ds:626 entries at ds:D6, verbs at ds:FDCC): verb icon n at slot i, the rest the empty icon 0. [ported from cadaver1/cad 0x1899e by sig16 match]
 
-sub_189F3       proc near               ; CODE XREF: sub_12309+136↑p
-                                        ; sub_12309+18B↑p ...
+panel_slots_update proc near            ; CODE XREF: object_touch+136↑p
+                                        ; object_touch+18B↑p ...
                 push    ax
                 push    bx
                 push    cx
@@ -20288,11 +20513,11 @@ loc_189FE:                              ; CODE XREF: sub_189E6+B↑j
                 jle     short loc_18A16
                 mov     dl, 6
 
-loc_18A16:                              ; CODE XREF: sub_189F3+1F↑j
+loc_18A16:                              ; CODE XREF: panel_slots_update+1F↑j
                 dec     dl
 
-loc_18A18:                              ; CODE XREF: sub_189F3+54↓j
-                                        ; sub_189F3+A9↓j
+loc_18A18:                              ; CODE XREF: panel_slots_update+54↓j
+                                        ; panel_slots_update+A9↓j
                 lodsb
                 or      al, al
                 js      short loc_18A99
@@ -20302,7 +20527,7 @@ loc_18A18:                              ; CODE XREF: sub_189F3+54↓j
                 cmp     byte ptr ds:5FEh, 0
                 jz      short loc_18A43
 
-loc_18A2A:                              ; CODE XREF: sub_189F3+2E↑j
+loc_18A2A:                              ; CODE XREF: panel_slots_update+2E↑j
                 or      byte ptr ds:5D0h, 80h
                 mov     [di-1], al
                 or      dh, dh
@@ -20311,22 +20536,22 @@ loc_18A2A:                              ; CODE XREF: sub_189F3+2E↑j
                 jz      short loc_18A40
                 call    sub_1DA14
 
-loc_18A40:                              ; CODE XREF: sub_189F3+48↑j
-                call    sub_18A9F
+loc_18A40:                              ; CODE XREF: panel_slots_update+48↑j
+                call    panel_draw_verb_icon ; al = verb (icon number), bl = slot: draws the 16x14 icon (ANDATA block 0, 140 bytes per icon in RAM at ds:94 / seg ds:746) at the slot position from ds:FD8A. [ported from cadaver1/cad 0x18a4a by sig16 match]
 
-loc_18A43:                              ; CODE XREF: sub_189F3+35↑j
-                                        ; sub_189F3+41↑j
+loc_18A43:                              ; CODE XREF: panel_slots_update+35↑j
+                                        ; panel_slots_update+41↑j
                 inc     bl
                 dec     dl
                 jns     short loc_18A18
 
-loc_18A49:                              ; CODE XREF: sub_189F3+1A↑j
+loc_18A49:                              ; CODE XREF: panel_slots_update+1A↑j
                 mov     dl, 6
                 sub     dl, ds:626h
                 jle     short loc_18A81
                 dec     dl
 
-loc_18A53:                              ; CODE XREF: sub_189F3+8C↓j
+loc_18A53:                              ; CODE XREF: panel_slots_update+8C↓j
                 mov     al, 0
                 inc     di
                 cmp     al, [di-1]
@@ -20334,7 +20559,7 @@ loc_18A53:                              ; CODE XREF: sub_189F3+8C↓j
                 cmp     byte ptr ds:5FEh, 0
                 jz      short loc_18A7B
 
-loc_18A62:                              ; CODE XREF: sub_189F3+66↑j
+loc_18A62:                              ; CODE XREF: panel_slots_update+66↑j
                 mov     [di-1], al
                 or      dh, dh
                 jz      short loc_18A7B
@@ -20342,17 +20567,17 @@ loc_18A62:                              ; CODE XREF: sub_189F3+66↑j
                 jz      short loc_18A73
                 call    sub_1DA14
 
-loc_18A73:                              ; CODE XREF: sub_189F3+7B↑j
-                call    sub_18A9F
+loc_18A73:                              ; CODE XREF: panel_slots_update+7B↑j
+                call    panel_draw_verb_icon ; al = verb (icon number), bl = slot: draws the 16x14 icon (ANDATA block 0, 140 bytes per icon in RAM at ds:94 / seg ds:746) at the slot position from ds:FD8A. [ported from cadaver1/cad 0x18a4a by sig16 match]
                 or      byte ptr ds:5D0h, 80h
 
-loc_18A7B:                              ; CODE XREF: sub_189F3+6D↑j
-                                        ; sub_189F3+74↑j
+loc_18A7B:                              ; CODE XREF: panel_slots_update+6D↑j
+                                        ; panel_slots_update+74↑j
                 inc     bl
                 dec     dl
                 jns     short loc_18A53
 
-loc_18A81:                              ; CODE XREF: sub_189F3+5C↑j
+loc_18A81:                              ; CODE XREF: panel_slots_update+5C↑j
                 or      dh, dh
                 jz      short loc_18A8F
                 mov     al, ds:5FEh
@@ -20360,8 +20585,8 @@ loc_18A81:                              ; CODE XREF: sub_189F3+5C↑j
                 js      short loc_18A8F
                 mov     ds:5FEh, al
 
-loc_18A8F:                              ; CODE XREF: sub_189F3+90↑j
-                                        ; sub_189F3+97↑j
+loc_18A8F:                              ; CODE XREF: panel_slots_update+90↑j
+                                        ; panel_slots_update+97↑j
                 pop     ds
                 pop     es
                 pop     di
@@ -20374,17 +20599,18 @@ loc_18A8F:                              ; CODE XREF: sub_189F3+90↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_18A99:                              ; CODE XREF: sub_189F3+28↑j
+loc_18A99:                              ; CODE XREF: panel_slots_update+28↑j
                 mov     si, 0FDC2h
                 jmp     loc_18A18
-sub_189F3       endp
+panel_slots_update endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; al = verb (icon number), bl = slot: draws the 16x14 icon (ANDATA block 0, 140 bytes per icon in RAM at ds:94 / seg ds:746) at the slot position from ds:FD8A. [ported from cadaver1/cad 0x18a4a by sig16 match]
 
-sub_18A9F       proc near               ; CODE XREF: sub_189F3:loc_18A40↑p
-                                        ; sub_189F3:loc_18A73↑p
+panel_draw_verb_icon proc near          ; CODE XREF: panel_slots_update:loc_18A40↑p
+                                        ; panel_slots_update:loc_18A73↑p
                 push    ax
                 push    bx
                 push    cx
@@ -20410,7 +20636,7 @@ sub_18A9F       proc near               ; CODE XREF: sub_189F3:loc_18A40↑p
                 mov     dx, [bx+2]
                 mov     cl, 1
                 mov     ch, 0Eh
-                call    sub_18E7B
+                call    sprite_blit     ; Entry of the masked sprite drawer: ax = x pixel, dx = y (row index into vram_row_offsets), cl = blit mode (1..), es:si = sprite data in RAM (mask plane, then 4 colour planes, per-plane stride ss:3B16). Computes di = row offset + x/8 and the shift x&7, then jumps through sprite_blit_mode_table. [ported from cadaver1/cad 0x18e26 by sig16 match]
                 pop     ds
                 pop     es
                 pop     di
@@ -20421,14 +20647,15 @@ sub_18A9F       proc near               ; CODE XREF: sub_189F3:loc_18A40↑p
                 pop     bx
                 pop     ax
                 retn
-sub_18A9F       endp
+panel_draw_verb_icon endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Draws the parchment box at (ax, dl): fill columns cl, middle rows dh, from the 8x8 tile numbers at ds:FA1A (ANDATA block 2 at ds:A4). [ported from cadaver1/cad 0x18a87 by sig16 match]
 
-sub_18ADC       proc near               ; CODE XREF: sub_12614+83↑p
-                                        ; seg000:303A↑p ...
+box_draw_tiles  proc near               ; CODE XREF: rucksack_grid+83↑p
+                                        ; verb_read+21↑p ...
                 push    ax
                 push    bx
                 push    cx
@@ -20466,17 +20693,17 @@ sub_18ADC       proc near               ; CODE XREF: sub_12614+83↑p
                 add     ax, bx
                 mov     ds:578h, ax
 
-loc_18B30:                              ; CODE XREF: sub_18ADC+2C↑j
+loc_18B30:                              ; CODE XREF: box_draw_tiles+2C↑j
                 mov     si, 0FA1Ah
                 call    sub_18B9C
                 call    sub_18B9C
                 cmp     byte ptr ds:6BBh, 0
                 jz      short loc_18B89
 
-loc_18B40:                              ; CODE XREF: sub_18ADC+AB↓j
+loc_18B40:                              ; CODE XREF: box_draw_tiles+AB↓j
                 xor     ax, ax
                 mov     dx, 7
-                call    sub_18895
+                call    random_range    ; TAD service 20h: random number in ax..dx.
                 mov     bp, ax
                 mov     al, ds:[bp+si]
                 call    sub_18BC0
@@ -20484,14 +20711,14 @@ loc_18B40:                              ; CODE XREF: sub_18ADC+AB↓j
                 mov     al, ds:6BAh
                 mov     ds:6BCh, al
 
-loc_18B59:                              ; CODE XREF: sub_18ADC+87↓j
+loc_18B59:                              ; CODE XREF: box_draw_tiles+87↓j
                 mov     ax, 0Dh
                 call    sub_18BC4
                 dec     byte ptr ds:6BCh
                 jnz     short loc_18B59
                 xor     ax, ax
                 mov     dx, 7
-                call    sub_18895
+                call    random_range    ; TAD service 20h: random number in ax..dx.
                 mov     bp, ax
                 mov     al, ds:[bp+si]
                 call    sub_18BC0
@@ -20502,7 +20729,7 @@ loc_18B59:                              ; CODE XREF: sub_18ADC+87↓j
                 dec     byte ptr ds:6BBh
                 jnz     short loc_18B40
 
-loc_18B89:                              ; CODE XREF: sub_18ADC+62↑j
+loc_18B89:                              ; CODE XREF: box_draw_tiles+62↑j
                 add     si, 10h
                 call    sub_18B9C
                 call    sub_18B9C
@@ -20516,14 +20743,14 @@ loc_18B89:                              ; CODE XREF: sub_18ADC+62↑j
                 pop     bx
                 pop     ax
                 retn
-sub_18ADC       endp
+box_draw_tiles  endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_18B9C       proc near               ; CODE XREF: sub_18ADC+57↑p
-                                        ; sub_18ADC+5A↑p ...
+sub_18B9C       proc near               ; CODE XREF: box_draw_tiles+57↑p
+                                        ; box_draw_tiles+5A↑p ...
                 mov     al, ds:6BAh
                 mov     ds:6BCh, al
                 lodsb
@@ -20546,8 +20773,8 @@ sub_18B9C       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_18BC0       proc near               ; CODE XREF: sub_18ADC+71↑p
-                                        ; sub_18ADC+96↑p ...
+sub_18BC0       proc near               ; CODE XREF: box_draw_tiles+71↑p
+                                        ; box_draw_tiles+96↑p ...
                 xor     dl, dl
                 jmp     short loc_18BC6
 sub_18BC0       endp
@@ -20556,7 +20783,7 @@ sub_18BC0       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_18BC4       proc near               ; CODE XREF: sub_18ADC+80↑p
+sub_18BC4       proc near               ; CODE XREF: box_draw_tiles+80↑p
                                         ; sub_18B9C:loc_18BA7↑p
                 xor     dl, dl
 
@@ -20573,7 +20800,7 @@ loc_18BC6:                              ; CODE XREF: sub_18BC0+2↑j
                 mov     ax, ds:26Eh
                 mov     dx, ds:270h
                 jz      short loc_18BE5
-                call    sub_18BF0
+                call    text_blit_glyph ; Blits one 8x6 4-plane glyph (4 bytes per row) to EGA memory at pixel (ax,dx) with the pixels whose planes are all zero left transparent. [ported from cadaver1/cad 0x18b9b by sig16 match]
                 jmp     short loc_18BE8
 ; ---------------------------------------------------------------------------
 
@@ -20590,8 +20817,9 @@ sub_18BC4       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Blits one 8x6 4-plane glyph (4 bytes per row) to EGA memory at pixel (ax,dx) with the pixels whose planes are all zero left transparent. [ported from cadaver1/cad 0x18b9b by sig16 match]
 
-sub_18BF0       proc near               ; CODE XREF: sub_187CB+AF↑p
+text_blit_glyph proc near               ; CODE XREF: text_draw+AF↑p
                                         ; sub_18BC4+1C↑p
                 push    ax
                 push    bx
@@ -20618,8 +20846,8 @@ sub_18BF0       proc near               ; CODE XREF: sub_187CB+AF↑p
                 jmp     loc_18CD3
 ; ---------------------------------------------------------------------------
 
-loc_18C1F:                              ; CODE XREF: sub_18BF0+2A↑j
-                                        ; sub_18BF0+D6↓j
+loc_18C1F:                              ; CODE XREF: text_blit_glyph+2A↑j
+                                        ; text_blit_glyph+D6↓j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -20721,7 +20949,7 @@ loc_18C1F:                              ; CODE XREF: sub_18BF0+2A↑j
                 jmp     loc_18C1F
 ; ---------------------------------------------------------------------------
 
-loc_18CC9:                              ; CODE XREF: sub_18BF0+D4↑j
+loc_18CC9:                              ; CODE XREF: text_blit_glyph+D4↑j
                 pop     ds
                 pop     es
                 pop     di
@@ -20734,8 +20962,8 @@ loc_18CC9:                              ; CODE XREF: sub_18BF0+D4↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_18CD3:                              ; CODE XREF: sub_18BF0+2C↑j
-                                        ; sub_18BF0+161↓j
+loc_18CD3:                              ; CODE XREF: text_blit_glyph+2C↑j
+                                        ; text_blit_glyph+161↓j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -20825,7 +21053,7 @@ loc_18CD3:                              ; CODE XREF: sub_18BF0+2C↑j
                 pop     bx
                 pop     ax
                 retn
-sub_18BF0       endp
+text_blit_glyph endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -20917,8 +21145,9 @@ sub_18D5D       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; dx = sprite number, ds:bx = object, es:di = destination. Reads the PCMAN sprite directory at A000:A000 (VRAM plane 2, or plane 3 when the directory word's high byte is >= 6, read map select 2/3), copies hot_x/hot_y into object+4/+6 and then rep movsw's the w,h header plus bitmap into RAM. Traced in tools/dosemu (reads at 1000:8E1A come from VRAM offsets A000h+(dir+6)*16). Record format: tools/pcman.py. [ported from cadaver1/cad 0x18d86 by sig16 match]
 
-sub_18DDB       proc near               ; CODE XREF: sub_13B7A+4A↑p
+sprite_load_from_vram proc near         ; CODE XREF: anim_update_all+4A↑p
                                         ; sub_14A73+1CB↑p
                 push    ax
                 push    bx
@@ -20982,7 +21211,7 @@ sub_18DDB       proc near               ; CODE XREF: sub_13B7A+4A↑p
                 pop     ax
                 sub     ah, 6
 
-loc_18E2B:                              ; CODE XREF: sub_18DDB+3B↑j
+loc_18E2B:                              ; CODE XREF: sprite_load_from_vram+3B↑j
                 add     ax, 6
                 add     ax, 0AA00h
                 xor     bp, bp
@@ -21021,13 +21250,14 @@ loc_18E2B:                              ; CODE XREF: sub_18DDB+3B↑j
                 pop     bx
                 pop     ax
                 retn
-sub_18DDB       endp
+sprite_load_from_vram endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Entry of the masked sprite drawer: ax = x pixel, dx = y (row index into vram_row_offsets), cl = blit mode (1..), es:si = sprite data in RAM (mask plane, then 4 colour planes, per-plane stride ss:3B16). Computes di = row offset + x/8 and the shift x&7, then jumps through sprite_blit_mode_table. [ported from cadaver1/cad 0x18e26 by sig16 match]
 
-sub_18E7B       proc near               ; CODE XREF: sub_18A9F+30↑p
+sprite_blit     proc near               ; CODE XREF: panel_draw_verb_icon+30↑p
                                         ; sub_1DE50+4F↓p
                 push    ax
                 push    bx
@@ -21051,7 +21281,7 @@ sub_18E7B       proc near               ; CODE XREF: sub_18A9F+30↑p
                 mov     dl, cl
                 mov     cl, al
                 and     cl, 7
-                call    sub_18EC6
+                call    sprite_blit_dispatch ; Jumps to the blit variant selected by dl through sprite_blit_mode_table (cs:8E5B + 2*dl). [ported from cadaver1/cad 0x18e71 by sig16 match]
                 pop     ds
                 pop     es
                 pop     di
@@ -21062,7 +21292,7 @@ sub_18E7B       proc near               ; CODE XREF: sub_18A9F+30↑p
                 pop     bx
                 pop     ax
                 retn
-sub_18E7B       endp
+sprite_blit     endp
 
 ; ---------------------------------------------------------------------------
                 setalc
@@ -21088,8 +21318,9 @@ sub_18E7B       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Jumps to the blit variant selected by dl through sprite_blit_mode_table (cs:8E5B + 2*dl). [ported from cadaver1/cad 0x18e71 by sig16 match]
 
-sub_18EC6       proc near               ; CODE XREF: sub_15565+BD↑p
+sprite_blit_dispatch proc near          ; CODE XREF: sub_15565+BD↑p
                                         ; sub_159A1+B7↑p ...
                 mov     al, dl
                 xor     ah, ah
@@ -21098,7 +21329,7 @@ sub_18EC6       proc near               ; CODE XREF: sub_15565+BD↑p
                 add     bx, ax
                 mov     ax, cs:[bx]
                 jmp     ax
-sub_18EC6       endp
+sprite_blit_dispatch endp
 
 ; ---------------------------------------------------------------------------
                 push    ds
@@ -21401,7 +21632,7 @@ loc_190C1:                              ; CODE XREF: seg000:90CA↓j
 
 
 sub_190D5       proc near               ; CODE XREF: sub_1D1EE+40↓p
-                                        ; sub_1D238+9C↓p
+                                        ; room_draw_floor+9C↓p
                 push    ds
                 mov     es, word ptr ds:75Ah
                 mov     ds, word ptr ds:2
@@ -23044,8 +23275,8 @@ loc_19BEE:                              ; CODE XREF: seg000:9BE3↑j
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_19BF5       proc near               ; CODE XREF: seg000:305A↑p
-                                        ; seg000:30CF↑p ...
+sub_19BF5       proc near               ; CODE XREF: verb_read+41↑p
+                                        ; verb_read+B6↑p ...
                 push    ax
                 push    dx
                 push    cx
@@ -23073,7 +23304,7 @@ sub_19BF5       endp
 
 
 sub_19C0C       proc near               ; CODE XREF: sub_11128+31↑p
-                                        ; seg000:3065↑p ...
+                                        ; verb_read+4C↑p ...
                 push    ax
                 push    bx
                 push    cx
@@ -23202,27 +23433,28 @@ loc_19C91:                              ; CODE XREF: seg000:9C83↑j
 
 ; =============== S U B R O U T I N E =======================================
 
+; dx = strlen(di). [ported from cadaver1/cad 0x19c41 by sig16 match]
 
-sub_19C96       proc near               ; CODE XREF: sub_1384B+1F↑p
-                                        ; sub_15E17+18↑p ...
+str_length      proc near               ; CODE XREF: map_draw_rooms+1F↑p
+                                        ; message_layout_draw+18↑p ...
                 push    di
                 mov     dx, 0FFFFh
                 dec     di
 
-loc_19C9B:                              ; CODE XREF: sub_19C96+A↓j
+loc_19C9B:                              ; CODE XREF: str_length+A↓j
                 inc     di
                 inc     dx
                 cmp     byte ptr [di], 0
                 jnz     short loc_19C9B
                 pop     di
                 retn
-sub_19C96       endp
+str_length      endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_19CA4       proc near               ; CODE XREF: sub_12E72+C↑p
+sub_19CA4       proc near               ; CODE XREF: verb_menu+C↑p
                 push    ax
                 mov     al, ch
                 xor     ah, ah
@@ -23243,7 +23475,7 @@ sub_19CA4       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_19CB9       proc near               ; CODE XREF: sub_13C0A+3B↑p
+sub_19CB9       proc near               ; CODE XREF: anim_step_object+3B↑p
                 shl     dx, 1
                 add     ax, dx
                 push    si
@@ -23257,7 +23489,7 @@ sub_19CB9       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_19CC6       proc near               ; CODE XREF: sub_15E17:loc_15E80↑p
+sub_19CC6       proc near               ; CODE XREF: message_layout_draw:loc_15E80↑p
                 push    cx
                 push    si
                 push    di
@@ -23323,13 +23555,13 @@ sub_19CEC       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_19D00       proc near               ; CODE XREF: sub_1852E+16↑p
-                                        ; sub_1852E+3D↑p ...
+sub_19D00       proc near               ; CODE XREF: describe_item_text+16↑p
+                                        ; describe_item_text+3D↑p ...
                 push    dx
                 xor     dh, dh
                 mov     dl, ds:5F8h
                 inc     byte ptr ds:5F8h
-                call    sub_175FB
+                call    text_get_string ; dx = string index. bp = text_strings_ptr + table[text_offsets_ptr + 2*dx] (both ss-relative), stores dx in ds:023C, then text6_decode. The table is the .LNG offset table converted to little endian; the string area is the .LNG string area minus its first two bytes. [ported from cadaver1/cad 0x175af by sig16 match]
                 pop     ax
                 jmp     short sub_19CEC
 sub_19D00       endp
@@ -23337,18 +23569,19 @@ sub_19D00       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Appends LNG string ax to the buffer (text_get_string + copy, 19C97). [ported from cadaver1/cad 0x19cbc by sig16 match]
 
-sub_19D11       proc near               ; CODE XREF: sub_129AC+23↑p
+text_append_string proc near            ; CODE XREF: sub_129AC+23↑p
                                         ; sub_128FE+F0↑p ...
                 push    dx
                 push    bp
                 mov     dx, ax
-                call    sub_175FB
+                call    text_get_string ; dx = string index. bp = text_strings_ptr + table[text_offsets_ptr + 2*dx] (both ss-relative), stores dx in ds:023C, then text6_decode. The table is the .LNG offset table converted to little endian; the string area is the .LNG string area minus its first two bytes. [ported from cadaver1/cad 0x175af by sig16 match]
                 call    sub_19CEC
                 pop     bp
                 pop     dx
                 retn
-sub_19D11       endp
+text_append_string endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -23387,31 +23620,32 @@ sub_19D1E       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; F7: the pause.
 
-sub_19D3D       proc near               ; CODE XREF: sub_10247+15D↑p
+game_pause      proc near               ; CODE XREF: game_step+15D↑p
                                         ; sub_1C7EF+14↓p ...
                 push    ax
                 push    cx
                 call    sub_19D88
-                call    sub_19DE3
+                call    kbd_wait_release ; TAD service 2Eh: waits for the key release (flushes the keyboard).
 
-loc_19D45:                              ; CODE XREF: sub_19D3D+46↓j
-                call    sub_11052
+loc_19D45:                              ; CODE XREF: game_pause+46↓j
+                call    joystick_poll   ; Joystick poll (TAD service 30h; the level-5 ending loop calls it while waiting for a key): reads the game port 201h and decodes the axes / buttons. (Cadaver 2: shorter variant that calls a helper for the port reads)
                 mov     al, ds:715h
                 or      al, al
                 test    al, 80h
                 jz      short loc_19D61
-                call    sub_19DE3
+                call    kbd_wait_release ; TAD service 2Eh: waits for the key release (flushes the keyboard).
                 mov     cx, 3
 
-loc_19D57:                              ; CODE XREF: sub_19D3D+1D↓j
+loc_19D57:                              ; CODE XREF: game_pause+1D↓j
                 call    sub_189D4
                 loop    loc_19D57
-                call    sub_19DE3
+                call    kbd_wait_release ; TAD service 2Eh: waits for the key release (flushes the keyboard).
                 jmp     short loc_19D85
 ; ---------------------------------------------------------------------------
 
-loc_19D61:                              ; CODE XREF: sub_19D3D+12↑j
+loc_19D61:                              ; CODE XREF: game_pause+12↑j
                 push    ax
                 push    bx
                 push    cx
@@ -23426,7 +23660,7 @@ loc_19D61:                              ; CODE XREF: sub_19D3D+12↑j
                 call    sub_1CCD2
                 mov     ds:716h, al
 
-loc_19D75:                              ; CODE XREF: sub_19D3D+30↑j
+loc_19D75:                              ; CODE XREF: game_pause+30↑j
                 pop     ds
                 pop     es
                 pop     di
@@ -23440,11 +23674,11 @@ loc_19D75:                              ; CODE XREF: sub_19D3D+30↑j
                 or      al, al
                 jz      short loc_19D45
 
-loc_19D85:                              ; CODE XREF: sub_19D3D+22↑j
+loc_19D85:                              ; CODE XREF: game_pause+22↑j
                 pop     cx
                 pop     ax
                 retn
-sub_19D3D       endp
+game_pause      endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -23519,20 +23753,21 @@ sub_19D88       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; TAD service 2Eh: waits for the key release (flushes the keyboard).
 
-sub_19DE3       proc near               ; CODE XREF: sub_1250E+102↑p
-                                        ; sub_12614+3↑p ...
+kbd_wait_release proc near              ; CODE XREF: rucksack_open+102↑p
+                                        ; rucksack_grid+3↑p ...
                 push    ax
 
-loc_19DE4:                              ; CODE XREF: sub_19DE3+B↓j
-                call    sub_11052
+loc_19DE4:                              ; CODE XREF: kbd_wait_release+B↓j
+                call    joystick_poll   ; Joystick poll (TAD service 30h; the level-5 ending loop calls it while waiting for a key): reads the game port 201h and decodes the axes / buttons. (Cadaver 2: shorter variant that calls a helper for the port reads)
                 mov     al, ds:715h
                 or      al, al
                 and     al, 8Fh
                 jnz     short loc_19DE4
                 pop     ax
                 retn
-sub_19DE3       endp
+kbd_wait_release endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -26712,8 +26947,8 @@ byte_1B539      db 0                    ; DATA XREF: sub_1B53A+101↓w
 
 ; Attributes: bp-based frame
 
-sub_1B53A       proc far                ; CODE XREF: sub_1B8DC+15D↓p
-                                        ; sub_1CEC6+CF↓p
+sub_1B53A       proc far                ; CODE XREF: load_cadaver_ini+15D↓p
+                                        ; mjm_read+CF↓p
 
 arg_0           = word ptr  6
 arg_2           = word ptr  8
@@ -27288,8 +27523,9 @@ sub_1B88B       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Opens the config file named at ss:4C73 (cadaver.ini) and reads 200 bytes to ds:07B0; parses sound/video/input choices. Traced in tools/dosemu: READ CADAVER.INI 1f17:07b0 200. [ported from cadaver1/cad 0x1b2c6 by sig16 match]
 
-sub_1B8DC       proc near               ; CODE XREF: start+30↑p
+load_cadaver_ini proc near              ; CODE XREF: start+30↑p
                 push    es
                 push    ds
                 mov     ax, ds
@@ -27308,7 +27544,7 @@ sub_1B8DC       proc near               ; CODE XREF: start+30↑p
                 jmp     loc_1BA6C
 ; ---------------------------------------------------------------------------
 
-loc_1B8F5:                              ; CODE XREF: sub_1B8DC+14↑j
+loc_1B8F5:                              ; CODE XREF: load_cadaver_ini+14↑j
                 mov     dx, 7B0h
                 mov     cx, 0C8h
                 mov     bx, ax
@@ -27322,7 +27558,7 @@ loc_1B8F5:                              ; CODE XREF: sub_1B8DC+14↑j
                 jmp     loc_1BA6C
 ; ---------------------------------------------------------------------------
 
-loc_1B908:                              ; CODE XREF: sub_1B8DC+27↑j
+loc_1B908:                              ; CODE XREF: load_cadaver_ini+27↑j
                 push    ax
                 mov     ah, 3Eh
                 int     21h             ; DOS - 2+ - CLOSE A FILE WITH HANDLE
@@ -27342,7 +27578,7 @@ loc_1B908:                              ; CODE XREF: sub_1B8DC+27↑j
                 mov     al, 43h ; 'C'
                 mov     ds:7ABh, al
 
-loc_1B938:                              ; CODE XREF: sub_1B8DC+4F↑j
+loc_1B938:                              ; CODE XREF: load_cadaver_ini+4F↑j
                 call    sub_1BA74
                 mov     byte ptr ds:775h, 2
                 mov     al, [si]
@@ -27350,14 +27586,14 @@ loc_1B938:                              ; CODE XREF: sub_1B8DC+4F↑j
                 jnz     short loc_1B94B
                 mov     byte ptr ds:775h, 3
 
-loc_1B94B:                              ; CODE XREF: sub_1B8DC+68↑j
+loc_1B94B:                              ; CODE XREF: load_cadaver_ini+68↑j
                 call    sub_1BA74
                 mov     al, [si]
                 mov     bp, 1ABh
                 mov     cx, 9
                 call    sub_1BA74
 
-loc_1B959:                              ; CODE XREF: sub_1B8DC+DC↓j
+loc_1B959:                              ; CODE XREF: load_cadaver_ini+DC↓j
                 call    sub_1BA74
                 mov     di, 12D3h
                 lodsb
@@ -27421,8 +27657,8 @@ loc_1B959:                              ; CODE XREF: sub_1B8DC+DC↓j
                 jmp     loc_1BA69
 ; ---------------------------------------------------------------------------
 
-loc_1B9E4:                              ; CODE XREF: sub_1B8DC+E7↑j
-                                        ; sub_1B8DC+EE↑j ...
+loc_1B9E4:                              ; CODE XREF: load_cadaver_ini+E7↑j
+                                        ; load_cadaver_ini+EE↑j ...
                 push    es
                 push    ds
                 mov     ax, ss
@@ -27468,7 +27704,7 @@ loc_1B9E4:                              ; CODE XREF: sub_1B8DC+E7↑j
                 add     bx, ax
                 mov     cx, 10h
 
-loc_1BA2C:                              ; CODE XREF: sub_1B8DC+155↓j
+loc_1BA2C:                              ; CODE XREF: load_cadaver_ini+155↓j
                 push    word ptr [bx]
                 add     bx, 2
                 loop    loc_1BA2C
@@ -27483,7 +27719,7 @@ loc_1BA2C:                              ; CODE XREF: sub_1B8DC+155↓j
                 pop     bx
                 mov     cx, 10h
 
-loc_1BA43:                              ; CODE XREF: sub_1B8DC+16C↓j
+loc_1BA43:                              ; CODE XREF: load_cadaver_ini+16C↓j
                 sub     bx, 2
                 pop     word ptr [bx]
                 loop    loc_1BA43
@@ -27501,11 +27737,11 @@ loc_1BA43:                              ; CODE XREF: sub_1B8DC+16C↓j
                 jmp     short loc_1BA57
 ; ---------------------------------------------------------------------------
 
-loc_1BA56:                              ; CODE XREF: sub_1B8DC+133↑j
-                                        ; sub_1B8DC+139↑j
+loc_1BA56:                              ; CODE XREF: load_cadaver_ini+133↑j
+                                        ; load_cadaver_ini+139↑j
                 stc
 
-loc_1BA57:                              ; CODE XREF: sub_1B8DC+178↑j
+loc_1BA57:                              ; CODE XREF: load_cadaver_ini+178↑j
                 pop     bx
                 pop     ds
                 pop     es
@@ -27517,28 +27753,28 @@ loc_1BA57:                              ; CODE XREF: sub_1B8DC+178↑j
                 or      al, al
                 jz      short loc_1BA70
 
-loc_1BA69:                              ; CODE XREF: sub_1B8DC+105↑j
+loc_1BA69:                              ; CODE XREF: load_cadaver_ini+105↑j
                 xor     ax, ax
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_1BA6C:                              ; CODE XREF: sub_1B8DC+16↑j
-                                        ; sub_1B8DC+29↑j ...
+loc_1BA6C:                              ; CODE XREF: load_cadaver_ini+16↑j
+                                        ; load_cadaver_ini+29↑j ...
                 mov     ax, 1
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_1BA70:                              ; CODE XREF: sub_1B8DC+18B↑j
+loc_1BA70:                              ; CODE XREF: load_cadaver_ini+18B↑j
                 mov     ax, 0FFFFh
                 retn
-sub_1B8DC       endp ; sp-analysis failed
+load_cadaver_ini endp ; sp-analysis failed
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1BA74       proc near               ; CODE XREF: sub_1B8DC+3F↑p
-                                        ; sub_1B8DC:loc_1B938↑p ...
+sub_1BA74       proc near               ; CODE XREF: load_cadaver_ini+3F↑p
+                                        ; load_cadaver_ini:loc_1B938↑p ...
                 lodsb
                 cmp     al, 0
                 jnz     short loc_1BA7B
@@ -27566,7 +27802,7 @@ sub_1BA80       proc near               ; CODE XREF: start:loc_1005A↑p
                 mov     ds, ax
                 mov     dx, 4C54h
                 clc
-                call    sub_1CB24
+                call    open_data_file  ; Counterpart of Cadaver 1's open_data_file (same register save/restore, '?' -> disk digit, 4-byte mjm header read to cs:D03A-4); extended - it also tests the digit against 54h ('T') - [matched by structure, not signature].
                 pop     ds
                 pop     es
                 jb      short loc_1BAFB
@@ -27575,7 +27811,7 @@ sub_1BA80       proc near               ; CODE XREF: start:loc_1005A↑p
                 push    ds
                 mov     ds, word ptr ds:736h
                 mov     cx, 0FA00h
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 mov     cx, ax
                 pop     ds
                 jb      short loc_1BAFB
@@ -27655,7 +27891,7 @@ sub_1BB07       proc near               ; CODE XREF: start+4F↑p
                 mov     ds, ax
                 mov     dx, 4BBFh
                 clc
-                call    sub_1CB24
+                call    open_data_file  ; Counterpart of Cadaver 1's open_data_file (same register save/restore, '?' -> disk digit, 4-byte mjm header read to cs:D03A-4); extended - it also tests the digit against 54h ('T') - [matched by structure, not signature].
                 pop     ds
                 pop     es
                 jnb     short loc_1BB1F
@@ -27668,7 +27904,7 @@ loc_1BB1F:                              ; CODE XREF: sub_1BB07+13↑j
                 push    ds
                 mov     ds, word ptr ds:746h
                 mov     cx, 4FE6h
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 pop     ds
                 jnb     short loc_1BB37
                 jmp     loc_1BBC2
@@ -27755,14 +27991,15 @@ sub_1BB07       endp ; sp-analysis failed
 
 ; =============== S U B R O U T I N E =======================================
 
+; Level loader: reads the MP1 values (max energy = big-endian word at offset 60, ...) and builds the level state.
 
-sub_1BBC6       proc near               ; CODE XREF: sub_1C55A+7E↓p
+level_load      proc near               ; CODE XREF: sub_1C55A+7E↓p
                 cmp     byte ptr ds:702h, 0
                 jz      short loc_1BBD0
                 jmp     loc_1BD7E
 ; ---------------------------------------------------------------------------
 
-loc_1BBD0:                              ; CODE XREF: sub_1BBC6+5↑j
+loc_1BBD0:                              ; CODE XREF: level_load+5↑j
                 push    es
                 push    ds
                 mov     ax, ds
@@ -27771,35 +28008,35 @@ loc_1BBD0:                              ; CODE XREF: sub_1BBC6+5↑j
                 mov     ds, ax
                 mov     dx, 4BCFh
                 stc
-                call    sub_1CB24
+                call    open_data_file  ; Counterpart of Cadaver 1's open_data_file (same register save/restore, '?' -> disk digit, 4-byte mjm header read to cs:D03A-4); extended - it also tests the digit against 54h ('T') - [matched by structure, not signature].
                 pop     ds
                 pop     es
                 jnb     short loc_1BBE8
                 jmp     loc_1C085
 ; ---------------------------------------------------------------------------
 
-loc_1BBE8:                              ; CODE XREF: sub_1BBC6+1D↑j
+loc_1BBE8:                              ; CODE XREF: level_load+1D↑j
                 mov     dx, ds:1Ah
                 mov     cx, 3Ch ; '<'
                 mov     bx, ds:77Eh
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 jnb     short loc_1BBFB
                 jmp     loc_1C085
 ; ---------------------------------------------------------------------------
 
-loc_1BBFB:                              ; CODE XREF: sub_1BBC6+30↑j
+loc_1BBFB:                              ; CODE XREF: level_load+30↑j
                 call    sub_14269
                 mov     dx, 8
                 call    sub_142BA
                 mov     dx, 700h
                 mov     cx, 2
                 mov     bx, ds:77Eh
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 jnb     short loc_1BC16
                 jmp     loc_1C085
 ; ---------------------------------------------------------------------------
 
-loc_1BC16:                              ; CODE XREF: sub_1BBC6+4B↑j
+loc_1BC16:                              ; CODE XREF: level_load+4B↑j
                 mov     si, 700h
                 mov     ax, [si]
                 mov     [si], ah
@@ -27807,12 +28044,12 @@ loc_1BC16:                              ; CODE XREF: sub_1BBC6+4B↑j
                 mov     dx, 242h
                 mov     cx, 2
                 mov     bx, ds:77Eh
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 jnb     short loc_1BC32
                 jmp     loc_1C085
 ; ---------------------------------------------------------------------------
 
-loc_1BC32:                              ; CODE XREF: sub_1BBC6+67↑j
+loc_1BC32:                              ; CODE XREF: level_load+67↑j
                 mov     si, 242h
                 mov     ax, [si]
                 mov     [si], ah
@@ -27820,12 +28057,12 @@ loc_1BC32:                              ; CODE XREF: sub_1BBC6+67↑j
                 mov     dx, 6FAh
                 mov     cx, 2
                 mov     bx, ds:77Eh
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 jnb     short loc_1BC4E
                 jmp     loc_1C085
 ; ---------------------------------------------------------------------------
 
-loc_1BC4E:                              ; CODE XREF: sub_1BBC6+83↑j
+loc_1BC4E:                              ; CODE XREF: level_load+83↑j
                 mov     si, 6FAh
                 mov     ax, [si]
                 mov     [si], ah
@@ -27833,12 +28070,12 @@ loc_1BC4E:                              ; CODE XREF: sub_1BBC6+83↑j
                 mov     dx, 6F8h
                 mov     cx, 2
                 mov     bx, ds:77Eh
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 jnb     short loc_1BC6A
                 jmp     loc_1C085
 ; ---------------------------------------------------------------------------
 
-loc_1BC6A:                              ; CODE XREF: sub_1BBC6+9F↑j
+loc_1BC6A:                              ; CODE XREF: level_load+9F↑j
                 mov     si, 6F8h
                 mov     ax, [si]
                 mov     [si], ah
@@ -27846,12 +28083,12 @@ loc_1BC6A:                              ; CODE XREF: sub_1BBC6+9F↑j
                 mov     dx, 6FCh
                 mov     cx, 2
                 mov     bx, ds:77Eh
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 jnb     short loc_1BC86
                 jmp     loc_1C085
 ; ---------------------------------------------------------------------------
 
-loc_1BC86:                              ; CODE XREF: sub_1BBC6+BB↑j
+loc_1BC86:                              ; CODE XREF: level_load+BB↑j
                 mov     si, 6FCh
                 mov     ax, [si]
                 mov     [si], ah
@@ -27859,12 +28096,12 @@ loc_1BC86:                              ; CODE XREF: sub_1BBC6+BB↑j
                 mov     dx, 6FEh
                 mov     cx, 2
                 mov     bx, ds:77Eh
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 jnb     short loc_1BCA2
                 jmp     loc_1C085
 ; ---------------------------------------------------------------------------
 
-loc_1BCA2:                              ; CODE XREF: sub_1BBC6+D7↑j
+loc_1BCA2:                              ; CODE XREF: level_load+D7↑j
                 mov     si, 6FEh
                 mov     ax, [si]
                 mov     [si], ah
@@ -27875,7 +28112,7 @@ loc_1BCA2:                              ; CODE XREF: sub_1BBC6+D7↑j
                 jmp     loc_1C085
 ; ---------------------------------------------------------------------------
 
-loc_1BCB6:                              ; CODE XREF: sub_1BBC6+EB↑j
+loc_1BCB6:                              ; CODE XREF: level_load+EB↑j
                 push    ax
                 push    bx
                 push    cx
@@ -27902,27 +28139,27 @@ loc_1BCB6:                              ; CODE XREF: sub_1BBC6+EB↑j
                 jmp     loc_1C085
 ; ---------------------------------------------------------------------------
 
-loc_1BCD8:                              ; CODE XREF: sub_1BBC6+10D↑j
+loc_1BCD8:                              ; CODE XREF: level_load+10D↑j
                 mov     al, 2
                 call    sub_1C1C9
                 jnb     short loc_1BCE2
                 jmp     loc_1C085
 ; ---------------------------------------------------------------------------
 
-loc_1BCE2:                              ; CODE XREF: sub_1BBC6+117↑j
+loc_1BCE2:                              ; CODE XREF: level_load+117↑j
                 mov     dx, 0F812h
                 mov     cx, 20h ; ' '
                 mov     bx, ds:77Eh
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 jnb     short loc_1BCF4
                 jmp     loc_1C085
 ; ---------------------------------------------------------------------------
 
-loc_1BCF4:                              ; CODE XREF: sub_1BBC6+129↑j
+loc_1BCF4:                              ; CODE XREF: level_load+129↑j
                 mov     si, 0F812h
                 mov     cx, 10h
 
-loc_1BCFA:                              ; CODE XREF: sub_1BBC6+13E↓j
+loc_1BCFA:                              ; CODE XREF: level_load+13E↓j
                 mov     ax, [si]
                 mov     [si], ah
                 mov     [si+1], al
@@ -27931,54 +28168,54 @@ loc_1BCFA:                              ; CODE XREF: sub_1BBC6+13E↓j
                 mov     dx, ds:44h
                 mov     cx, 320h
                 mov     bx, ds:77Eh
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 jnb     short loc_1BD19
                 jmp     loc_1C085
 ; ---------------------------------------------------------------------------
 
-loc_1BD19:                              ; CODE XREF: sub_1BBC6+14E↑j
+loc_1BD19:                              ; CODE XREF: level_load+14E↑j
                 mov     dx, ds:46h
                 mov     cx, 320h
                 mov     bx, ds:77Eh
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 jnb     short loc_1BD2C
                 jmp     loc_1C085
 ; ---------------------------------------------------------------------------
 
-loc_1BD2C:                              ; CODE XREF: sub_1BBC6+161↑j
+loc_1BD2C:                              ; CODE XREF: level_load+161↑j
                 mov     dx, 9A4h
                 mov     cx, 1Eh
                 mov     bx, ds:77Eh
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 jnb     short loc_1BD3E
                 jmp     loc_1C085
 ; ---------------------------------------------------------------------------
 
-loc_1BD3E:                              ; CODE XREF: sub_1BBC6+173↑j
+loc_1BD3E:                              ; CODE XREF: level_load+173↑j
                 mov     dx, ds:48h
                 mov     cx, 28h ; '('
                 mov     bx, ds:77Eh
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 jnb     short loc_1BD51
                 jmp     loc_1C085
 ; ---------------------------------------------------------------------------
 
-loc_1BD51:                              ; CODE XREF: sub_1BBC6+186↑j
+loc_1BD51:                              ; CODE XREF: level_load+186↑j
                 mov     dx, ds:64h
                 mov     cx, 78h ; 'x'
                 mov     bx, ds:77Eh
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 jnb     short loc_1BD64
                 jmp     loc_1C085
 ; ---------------------------------------------------------------------------
 
-loc_1BD64:                              ; CODE XREF: sub_1BBC6+199↑j
+loc_1BD64:                              ; CODE XREF: level_load+199↑j
                 mov     di, ds:64h
                 mov     cx, 3Ch ; '<'
                 mov     ax, ds
                 mov     es, ax
 
-loc_1BD6F:                              ; CODE XREF: sub_1BBC6+1AE↓j
+loc_1BD6F:                              ; CODE XREF: level_load+1AE↓j
                 mov     ax, [di]
                 xchg    al, ah
                 stosw
@@ -27988,7 +28225,7 @@ loc_1BD6F:                              ; CODE XREF: sub_1BBC6+1AE↓j
                 int     21h             ; DOS - 2+ - CLOSE A FILE WITH HANDLE
                                         ; BX = file handle
 
-loc_1BD7E:                              ; CODE XREF: sub_1BBC6+7↑j
+loc_1BD7E:                              ; CODE XREF: level_load+7↑j
                 cmp     byte ptr ds:70Ah, 0
                 jnz     short loc_1BDCD
                 push    es
@@ -27999,54 +28236,54 @@ loc_1BD7E:                              ; CODE XREF: sub_1BBC6+7↑j
                 mov     ds, ax
                 mov     dx, 4BDFh
                 clc
-                call    sub_1CB24
+                call    open_data_file  ; Counterpart of Cadaver 1's open_data_file (same register save/restore, '?' -> disk digit, 4-byte mjm header read to cs:D03A-4); extended - it also tests the digit against 54h ('T') - [matched by structure, not signature].
                 pop     ds
                 pop     es
                 jnb     short loc_1BD9D
                 jmp     loc_1C085
 ; ---------------------------------------------------------------------------
 
-loc_1BD9D:                              ; CODE XREF: sub_1BBC6+1D2↑j
+loc_1BD9D:                              ; CODE XREF: level_load+1D2↑j
                 mov     al, 3
                 call    sub_1C093
                 jnb     short loc_1BDA7
                 jmp     loc_1C085
 ; ---------------------------------------------------------------------------
 
-loc_1BDA7:                              ; CODE XREF: sub_1BBC6+1DC↑j
+loc_1BDA7:                              ; CODE XREF: level_load+1DC↑j
                 mov     al, 4
                 call    sub_1C093
                 jnb     short loc_1BDB1
                 jmp     loc_1C085
 ; ---------------------------------------------------------------------------
 
-loc_1BDB1:                              ; CODE XREF: sub_1BBC6+1E6↑j
+loc_1BDB1:                              ; CODE XREF: level_load+1E6↑j
                 mov     al, 5
                 call    sub_1C093
                 jnb     short loc_1BDBB
                 jmp     loc_1C085
 ; ---------------------------------------------------------------------------
 
-loc_1BDBB:                              ; CODE XREF: sub_1BBC6+1F0↑j
+loc_1BDBB:                              ; CODE XREF: level_load+1F0↑j
                 mov     al, 6
                 call    sub_1C093
                 jnb     short loc_1BDC5
                 jmp     loc_1C085
 ; ---------------------------------------------------------------------------
 
-loc_1BDC5:                              ; CODE XREF: sub_1BBC6+1FA↑j
+loc_1BDC5:                              ; CODE XREF: level_load+1FA↑j
                 mov     bx, ds:77Eh
                 mov     ah, 3Eh
                 int     21h             ; DOS - 2+ - CLOSE A FILE WITH HANDLE
                                         ; BX = file handle
 
-loc_1BDCD:                              ; CODE XREF: sub_1BBC6+1BD↑j
+loc_1BDCD:                              ; CODE XREF: level_load+1BD↑j
                 cmp     byte ptr ds:702h, 0
                 jz      short loc_1BDD7
                 jmp     loc_1C05D
 ; ---------------------------------------------------------------------------
 
-loc_1BDD7:                              ; CODE XREF: sub_1BBC6+20C↑j
+loc_1BDD7:                              ; CODE XREF: level_load+20C↑j
                 push    es
                 push    ds
                 mov     ax, ds
@@ -28055,32 +28292,32 @@ loc_1BDD7:                              ; CODE XREF: sub_1BBC6+20C↑j
                 mov     ds, ax
                 mov     dx, 4BEFh
                 stc
-                call    sub_1CB24
+                call    open_data_file  ; Counterpart of Cadaver 1's open_data_file (same register save/restore, '?' -> disk digit, 4-byte mjm header read to cs:D03A-4); extended - it also tests the digit against 54h ('T') - [matched by structure, not signature].
                 pop     ds
                 pop     es
                 jnb     short loc_1BDEF
                 jmp     loc_1C085
 ; ---------------------------------------------------------------------------
 
-loc_1BDEF:                              ; CODE XREF: sub_1BBC6+224↑j
+loc_1BDEF:                              ; CODE XREF: level_load+224↑j
                 mov     dx, 16h
                 mov     cx, 2
                 mov     bx, ds:77Eh
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 jnb     short loc_1BE01
                 jmp     loc_1C085
 ; ---------------------------------------------------------------------------
 
-loc_1BE01:                              ; CODE XREF: sub_1BBC6+236↑j
+loc_1BE01:                              ; CODE XREF: level_load+236↑j
                 mov     dx, 16h
                 mov     cx, 2
                 mov     bx, ds:77Eh
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 jnb     short loc_1BE13
                 jmp     loc_1C085
 ; ---------------------------------------------------------------------------
 
-loc_1BE13:                              ; CODE XREF: sub_1BBC6+248↑j
+loc_1BE13:                              ; CODE XREF: level_load+248↑j
                 mov     si, 16h
                 mov     ax, [si]
                 mov     [si], ah
@@ -28109,17 +28346,17 @@ loc_1BE13:                              ; CODE XREF: sub_1BBC6+248↑j
                 shr     ax, 1
                 mov     ds:5BEh, ax
 
-loc_1BE5D:                              ; CODE XREF: sub_1BBC6+312↓j
+loc_1BE5D:                              ; CODE XREF: level_load+312↓j
                 mov     dx, 10B6h
                 mov     bx, ds:77Eh
                 mov     cx, 120h
                 mov     cx, cx
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 jnb     short loc_1BE71
                 jmp     loc_1C085
 ; ---------------------------------------------------------------------------
 
-loc_1BE71:                              ; CODE XREF: sub_1BBC6+2A6↑j
+loc_1BE71:                              ; CODE XREF: level_load+2A6↑j
                 mov     si, 10B6h
                 mov     cl, 12h
                 mov     es, word ptr ds:0Eh
@@ -28127,7 +28364,7 @@ loc_1BE71:                              ; CODE XREF: sub_1BBC6+2A6↑j
                 mov     bp, di
                 add     di, 48h ; 'H'
 
-loc_1BE83:                              ; CODE XREF: sub_1BBC6+303↓j
+loc_1BE83:                              ; CODE XREF: level_load+303↓j
                 lodsw
                 mov     bx, ax
                 stosw
@@ -28165,21 +28402,21 @@ loc_1BE83:                              ; CODE XREF: sub_1BBC6+303↓j
                 mov     dx, 18h
                 mov     cx, 2
                 mov     bx, ds:77Eh
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 jnb     short loc_1BEEC
                 jmp     loc_1C085
 ; ---------------------------------------------------------------------------
 
-loc_1BEEC:                              ; CODE XREF: sub_1BBC6+321↑j
+loc_1BEEC:                              ; CODE XREF: level_load+321↑j
                 mov     dx, 18h
                 mov     cx, 2
                 mov     bx, ds:77Eh
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 jnb     short loc_1BEFE
                 jmp     loc_1C085
 ; ---------------------------------------------------------------------------
 
-loc_1BEFE:                              ; CODE XREF: sub_1BBC6+333↑j
+loc_1BEFE:                              ; CODE XREF: level_load+333↑j
                 mov     si, 18h
                 mov     ax, [si]
                 mov     [si], ah
@@ -28196,17 +28433,17 @@ loc_1BEFE:                              ; CODE XREF: sub_1BBC6+333↑j
                 shr     ax, 1
                 mov     ds:5BEh, ax
 
-loc_1BF2A:                              ; CODE XREF: sub_1BBC6+3E0↓j
+loc_1BF2A:                              ; CODE XREF: level_load+3E0↓j
                 mov     dx, 10B6h
                 mov     bx, ds:77Eh
                 mov     cx, 200h
                 mov     cx, cx
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 jnb     short loc_1BF3E
                 jmp     loc_1C085
 ; ---------------------------------------------------------------------------
 
-loc_1BF3E:                              ; CODE XREF: sub_1BBC6+373↑j
+loc_1BF3E:                              ; CODE XREF: level_load+373↑j
                 mov     si, 10B6h
                 mov     cl, 20h ; ' '
                 mov     es, word ptr ds:12h
@@ -28214,7 +28451,7 @@ loc_1BF3E:                              ; CODE XREF: sub_1BBC6+373↑j
                 mov     bp, di
                 add     di, 80h
 
-loc_1BF51:                              ; CODE XREF: sub_1BBC6+3D1↓j
+loc_1BF51:                              ; CODE XREF: level_load+3D1↓j
                 lodsw
                 mov     bx, ax
                 stosw
@@ -28266,23 +28503,23 @@ loc_1BF51:                              ; CODE XREF: sub_1BBC6+3D1↓j
                 mov     ax, ss
                 mov     ds, ax
                 stc
-                call    sub_1CB24
+                call    open_data_file  ; Counterpart of Cadaver 1's open_data_file (same register save/restore, '?' -> disk digit, 4-byte mjm header read to cs:D03A-4); extended - it also tests the digit against 54h ('T') - [matched by structure, not signature].
                 pop     ds
                 pop     es
                 jnb     short loc_1BFD4
                 jmp     loc_1C085
 ; ---------------------------------------------------------------------------
 
-loc_1BFD4:                              ; CODE XREF: sub_1BBC6+409↑j
+loc_1BFD4:                              ; CODE XREF: level_load+409↑j
                 mov     dx, 234h
                 mov     cx, 2
                 mov     bx, ds:77Eh
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 jnb     short loc_1BFE6
                 jmp     loc_1C085
 ; ---------------------------------------------------------------------------
 
-loc_1BFE6:                              ; CODE XREF: sub_1BBC6+41B↑j
+loc_1BFE6:                              ; CODE XREF: level_load+41B↑j
                 mov     si, 234h
                 mov     cx, [si]
                 xchg    ch, cl
@@ -28293,12 +28530,12 @@ loc_1BFE6:                              ; CODE XREF: sub_1BBC6+41B↑j
                 mov     ax, ss
                 mov     ds, ax
                 mov     cx, cx
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 jnb     short loc_1C006
                 jmp     loc_1C085
 ; ---------------------------------------------------------------------------
 
-loc_1C006:                              ; CODE XREF: sub_1BBC6+43B↑j
+loc_1C006:                              ; CODE XREF: level_load+43B↑j
                 mov     ax, seg seg002
                 mov     ds, ax
                 assume ds:seg002
@@ -28311,7 +28548,7 @@ loc_1C006:                              ; CODE XREF: sub_1BBC6+43B↑j
                 assume ds:nothing
                 mov     es, ax
 
-loc_1C01A:                              ; CODE XREF: sub_1BBC6+458↓j
+loc_1C01A:                              ; CODE XREF: level_load+458↓j
                 lodsw
                 xchg    ah, al
                 stosw
@@ -28322,7 +28559,7 @@ loc_1C01A:                              ; CODE XREF: sub_1BBC6+458↓j
                 mov     dx, 234h
                 mov     cx, 2
                 mov     bx, word_1F93E
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 jb      short loc_1C085
                 mov     si, 234h
                 mov     cx, [si]
@@ -28333,7 +28570,7 @@ loc_1C01A:                              ; CODE XREF: sub_1BBC6+458↓j
                 mov     ds, ax
                 assume ds:nothing
                 mov     cx, cx
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 jb      short loc_1C085
                 mov     ax, seg seg002
                 mov     ds, ax
@@ -28344,14 +28581,14 @@ loc_1C01A:                              ; CODE XREF: sub_1BBC6+458↓j
                 int     21h             ; DOS - 2+ - CLOSE A FILE WITH HANDLE
                                         ; BX = file handle
 
-loc_1C05D:                              ; CODE XREF: sub_1BBC6+20E↑j
+loc_1C05D:                              ; CODE XREF: level_load+20E↑j
                 cmp     byte_1F8CA, 0
                 jz      short locret_1C084
                 mov     word_1F942, 0FFFFh
-                call    sub_1C8D3
+                call    savegame_read_file ; Reads the save file back (same sequence as savegame_write_file) and rebuilds the room.
                 jns     short locret_1C084
                 call    sub_1D483
-                call    sub_13559
+                call    messages_clear  ; F8: clears the message scrolls.
                 call    sub_1365D
                 mov     dx, 6
                 mov     cx, 14h
@@ -28359,13 +28596,13 @@ loc_1C05D:                              ; CODE XREF: sub_1BBC6+20E↑j
                 jmp     loc_1006C
 ; ---------------------------------------------------------------------------
 
-locret_1C084:                           ; CODE XREF: sub_1BBC6+49C↑j
-                                        ; sub_1BBC6+4A7↑j
+locret_1C084:                           ; CODE XREF: level_load+49C↑j
+                                        ; level_load+4A7↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_1C085:                              ; CODE XREF: sub_1BBC6+1F↑j
-                                        ; sub_1BBC6+32↑j ...
+loc_1C085:                              ; CODE XREF: level_load+1F↑j
+                                        ; level_load+32↑j ...
                 mov     bx, word_1F93E
                 mov     ah, 3Eh
                 int     21h             ; DOS - 2+ - CLOSE A FILE WITH HANDLE
@@ -28373,14 +28610,14 @@ loc_1C085:                              ; CODE XREF: sub_1BBC6+1F↑j
                 mov     ax, 0FFFFh
                 or      ax, ax
                 retn
-sub_1BBC6       endp ; sp-analysis failed
+level_load      endp ; sp-analysis failed
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1C093       proc near               ; CODE XREF: sub_1BBC6+E8↑p
-                                        ; sub_1BBC6+10A↑p ...
+sub_1C093       proc near               ; CODE XREF: level_load+E8↑p
+                                        ; level_load+10A↑p ...
                 push    ax
                 call    sub_140A5
                 mov     bp, di
@@ -28392,7 +28629,7 @@ sub_1C093       proc near               ; CODE XREF: sub_1BBC6+E8↑p
                 mov     dx, di
                 mov     cx, 4
                 mov     bx, word_1F93E
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 pop     bp
                 pop     bx
                 pop     si
@@ -28424,7 +28661,7 @@ loc_1C0CC:                              ; CODE XREF: sub_1C093+36↑j
                 mov     dx, word_1F1EA
                 mov     cx, 6
                 mov     bx, word_1F93E
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 pop     bp
                 pop     bx
                 pop     si
@@ -28444,7 +28681,7 @@ loc_1C0E8:                              ; CODE XREF: sub_1C093+50↑j
                 mov     dx, si
                 mov     cx, ax
                 mov     bx, word_1F93E
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 pop     bp
                 pop     bx
                 pop     si
@@ -28493,7 +28730,7 @@ loc_1C12D:                              ; CODE XREF: sub_1C093+97↑j
                 push    ds
                 mov     dx, ax
                 mov     cx, cx
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 pop     ds
                 pop     es
                 pop     di
@@ -28517,7 +28754,7 @@ loc_1C12D:                              ; CODE XREF: sub_1C093+97↑j
 
 loc_1C164:                              ; CODE XREF: sub_1C093+F0↓j
                 mov     ax, 3
-                call    sub_141A1
+                call    list_next       ; Iterates a list section: al = section (3 doors/zones, 8 carried things ...), dx = index (-1 start); returns the next non-empty entry in di (dx = its index, SF set at the end). [ported from cadaver1/cad 0x1415c by sig16 match]
                 js      short loc_1C1BF
                 mov     ax, [di+18h]
                 xchg    al, ah
@@ -28542,7 +28779,7 @@ loc_1C185:                              ; CODE XREF: sub_1C093+CD↑j
 
 loc_1C18B:                              ; CODE XREF: sub_1C093+113↓j
                 mov     ax, 6
-                call    sub_141A1
+                call    list_next       ; Iterates a list section: al = section (3 doors/zones, 8 carried things ...), dx = index (-1 start); returns the next non-empty entry in di (dx = its index, SF set at the end). [ported from cadaver1/cad 0x1415c by sig16 match]
                 js      short loc_1C1BF
                 mov     ax, [di+4]
                 mov     [di+4], ah
@@ -28586,7 +28823,7 @@ sub_1C093       endp ; sp-analysis failed
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1C1C9       proc near               ; CODE XREF: sub_1BBC6+114↑p
+sub_1C1C9       proc near               ; CODE XREF: level_load+114↑p
                 call    sub_140A5
                 mov     bp, di
                 add     di, 8
@@ -28597,7 +28834,7 @@ sub_1C1C9       proc near               ; CODE XREF: sub_1BBC6+114↑p
                 mov     dx, di
                 mov     cx, 4
                 mov     bx, word_1F93E
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 pop     bp
                 pop     bx
                 pop     si
@@ -28610,7 +28847,7 @@ sub_1C1C9       proc near               ; CODE XREF: sub_1BBC6+114↑p
                 mov     dx, word_1F1EA
                 mov     cx, 6
                 mov     bx, word_1F93E
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 pop     bp
                 pop     bx
                 pop     si
@@ -28626,7 +28863,7 @@ sub_1C1C9       proc near               ; CODE XREF: sub_1BBC6+114↑p
                 mov     dx, si
                 mov     cx, ax
                 mov     bx, word_1F93E
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 pop     bp
                 pop     bx
                 pop     si
@@ -28753,7 +28990,7 @@ loc_1C2CE:                              ; CODE XREF: sub_1C261+25↑j
                 mov     dx, 10B6h
                 mov     cx, cx
                 mov     bx, word_1F93E
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 pop     ds
                 assume ds:nothing
                 pop     es
@@ -28864,7 +29101,7 @@ sub_1C351       proc near               ; CODE XREF: sub_1C261+27↑p
                 push    di
                 mov     dx, di
                 mov     cx, 20h ; ' '
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 pop     di
                 pop     ds
                 mov     ax, [di]
@@ -28931,7 +29168,7 @@ sub_1C3CA       proc near               ; CODE XREF: sub_1C261+5C↑p
                 mov     ds, ax
                 mov     dx, di
                 mov     cx, cx
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 pop     ds
                 pop     es
                 pop     di
@@ -28965,7 +29202,7 @@ sub_1C3CA       proc near               ; CODE XREF: sub_1C261+5C↑p
                 mov     ds, ax
                 mov     dx, di
                 mov     cx, cx
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 pop     ds
                 pop     es
                 pop     di
@@ -29065,7 +29302,7 @@ sub_1C494       proc near               ; CODE XREF: sub_1C261+54↑p
                 mov     ds, ax
                 mov     dx, di
                 mov     cx, cx
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 pop     ds
                 pop     es
                 pop     di
@@ -29096,7 +29333,7 @@ sub_1C4BD       proc near               ; CODE XREF: sub_1C261+64↑p
                 mov     dx, 10B6h
                 mov     cx, 4
                 mov     bx, ds:77Eh
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 mov     ax, ds:10B6h
                 xchg    al, ah
                 mov     ds:10B6h, ax
@@ -29112,7 +29349,7 @@ sub_1C4BD       proc near               ; CODE XREF: sub_1C261+64↑p
                 mov     dx, 10BAh
                 mov     cx, cx
                 mov     bx, ds:77Eh
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 pop     ds
                 pop     es
                 pop     di
@@ -29218,7 +29455,7 @@ sub_1C55A       proc near               ; CODE XREF: start+D6↑p
                 mov     ax, ss
                 mov     ds, ax
                 stc
-                call    sub_1CB24
+                call    open_data_file  ; Counterpart of Cadaver 1's open_data_file (same register save/restore, '?' -> disk digit, 4-byte mjm header read to cs:D03A-4); extended - it also tests the digit against 54h ('T') - [matched by structure, not signature].
                 pop     ds
                 pop     es
                 jb      short loc_1C5EA
@@ -29227,7 +29464,7 @@ sub_1C55A       proc near               ; CODE XREF: start+D6↑p
                 xor     dx, dx
                 mov     ds, word ptr ds:78Ah
                 mov     cx, 0FA00h
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 pop     ds
                 jb      short loc_1C5EA
                 mov     bx, ds:77Eh
@@ -29245,7 +29482,7 @@ sub_1C55A       proc near               ; CODE XREF: start+D6↑p
 loc_1C5D0:                              ; CODE XREF: sub_1C55A+5↑j
                 xor     ax, ax
                 mov     word ptr ds:0B6h, 4B16h
-                call    sub_1BBC6
+                call    level_load      ; Level loader: reads the MP1 values (max energy = big-endian word at offset 60, ...) and builds the level state.
                 or      ax, ax
                 js      short loc_1C5EA
                 cmp     byte ptr ds:702h, 0
@@ -29267,8 +29504,9 @@ sub_1C55A       endp ; sp-analysis failed
 
 ; =============== S U B R O U T I N E =======================================
 
+; F5: saving a position (the save prompt, then savegame_write_file).
 
-sub_1C5F0       proc near               ; CODE XREF: sub_10F68+3A↑p
+game_save       proc near               ; CODE XREF: save_load_hotkeys+3A↑p
                 xor     ah, ah
                 mov     al, ds:708h
                 inc     ax
@@ -29279,9 +29517,9 @@ sub_1C5F0       proc near               ; CODE XREF: sub_10F68+3A↑p
                 jle     short loc_1C606
                 mov     ds:246h, ax
 
-loc_1C606:                              ; CODE XREF: sub_1C5F0+11↑j
-                call    sub_11630
-                call    sub_13559
+loc_1C606:                              ; CODE XREF: game_save+11↑j
+                call    sound_reset_wait ; Silence request: driver [8] = FFh, [9] = 0, then spins until the driver has acknowledged by changing [8]. Called when a level is (re)started. [ported from cadaver1/cad 0x115eb by sig16 match]
+                call    messages_clear  ; F8: clears the message scrolls.
                 mov     ax, ds:246h
                 mov     dx, 3Ch ; '<'
                 call    sub_15D28
@@ -29296,33 +29534,34 @@ loc_1C606:                              ; CODE XREF: sub_1C5F0+11↑j
                 add     ax, bx
                 add     ds:246h, ax
                 push    ax
-                call    sub_1C6B5
+                call    savegame_write_file ; Creates the save file (ss:4D09, the data\mike_save family) and writes the state, the script globals and the object tables.
                 pop     ax
                 jnz     short loc_1C637
                 sub     ds:246h, ax
 
-loc_1C637:                              ; CODE XREF: sub_1C5F0+27↑j
-                                        ; sub_1C5F0+41↑j
-                call    sub_116CA
+loc_1C637:                              ; CODE XREF: game_save+27↑j
+                                        ; game_save+41↑j
+                call    sound_restart_looping ; Re-issues sound_play for each non-zero entry of sound_flags (ds:40F0..40FF+7F). [ported from cadaver1/cad 0x11685 by sig16 match]
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_1C63B:                              ; CODE XREF: sub_1C5F0+25↑j
+loc_1C63B:                              ; CODE XREF: game_save+25↑j
                 mov     dx, 3Dh ; '='
                 mov     cl, 0Eh
                 call    sub_13578
-                call    sub_116CA
+                call    sound_restart_looping ; Re-issues sound_play for each non-zero entry of sound_flags (ds:40F0..40FF+7F). [ported from cadaver1/cad 0x11685 by sig16 match]
                 retn
-sub_1C5F0       endp
+game_save       endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; F6: loading a position (slot prompt, then savegame_read_file).
 
-sub_1C647       proc near               ; CODE XREF: sub_10F68+5A↑p
-                call    sub_11630
+game_load       proc near               ; CODE XREF: save_load_hotkeys+5A↑p
+                call    sound_reset_wait ; Silence request: driver [8] = FFh, [9] = 0, then spins until the driver has acknowledged by changing [8]. Called when a level is (re)started. [ported from cadaver1/cad 0x115eb by sig16 match]
                 mov     word ptr ds:780h, 0FFFFh
-                call    sub_1C8D3
+                call    savegame_read_file ; Reads the save file back (same sequence as savegame_write_file) and rebuilds the room.
                 js      short loc_1C668
                 test    byte ptr ds:6DBh, 1
                 pushf
@@ -29333,14 +29572,14 @@ sub_1C647       proc near               ; CODE XREF: sub_10F68+5A↑p
                 jmp     short loc_1C66E
 ; ---------------------------------------------------------------------------
 
-loc_1C668:                              ; CODE XREF: sub_1C647+C↑j
-                call    sub_116CA
+loc_1C668:                              ; CODE XREF: game_load+C↑j
+                call    sound_restart_looping ; Re-issues sound_play for each non-zero entry of sound_flags (ds:40F0..40FF+7F). [ported from cadaver1/cad 0x11685 by sig16 match]
                 mov     ax, 0FFFFh
 
-loc_1C66E:                              ; CODE XREF: sub_1C647+1F↑j
+loc_1C66E:                              ; CODE XREF: game_load+1F↑j
                 or      ax, ax
                 retn
-sub_1C647       endp
+game_load       endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -29349,11 +29588,11 @@ sub_1C647       endp
 sub_1C671       proc near               ; CODE XREF: start:loc_10065↑p
                 mov     cl, 0Ah
                 mov     si, 0F7E6h
-                call    sub_1359A
+                call    message_scroll_show ; si = text: picks one of four scroll slots (ds:FDCC, 10-byte entries), starts the typed-out parchment message (display time 75 steps) sized from the text (ds:57A columns, ds:57C lines). [ported from cadaver1/cad 0x13555 by sig16 match]
 
 loc_1C679:                              ; CODE XREF: sub_1C671+18↓j
                 call    sub_19D88
-                call    sub_1DF19
+                call    kbd_flush       ; Drains the BIOS keyboard buffer (INT 16h peek + read until empty). [ported from cadaver1/cad 0x1dec8 by sig16 match]
                 mov     ah, 0
                 int     16h             ; KEYBOARD - READ CHAR FROM BUFFER, WAIT IF EMPTY
                                         ; Return: AH = scan code, AL = character
@@ -29372,7 +29611,7 @@ sub_1C671       endp
 
 sub_1C692       proc near               ; CODE XREF: start+87↑p
                 mov     word ptr ds:780h, 0FFFEh
-                call    sub_1C8D3
+                call    savegame_read_file ; Reads the save file back (same sequence as savegame_write_file) and rebuilds the room.
                 js      short loc_1C6AF
                 test    byte ptr ds:6DBh, 1
                 pushf
@@ -29392,21 +29631,22 @@ sub_1C692       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Creates the save file (ss:4D09, the data\mike_save family) and writes the state, the script globals and the object tables.
 
-sub_1C6B5       proc near               ; CODE XREF: sub_1C5F0+3D↑p
+savegame_write_file proc near           ; CODE XREF: game_save+3D↑p
                 mov     word ptr ds:780h, 0FFFFh
-                call    sub_13559
+                call    messages_clear  ; F8: clears the message scrolls.
                 call    sub_1365D
 
-loc_1C6C1:                              ; CODE XREF: sub_1C6B5+137↓j
+loc_1C6C1:                              ; CODE XREF: savegame_write_file+137↓j
                 mov     ax, 2
                 mov     si, 3
-                call    sub_1C810
+                call    savegame_slot_prompt ; The slot / drive prompt of the save and load.
                 jnz     short loc_1C6CF
                 jmp     loc_1C7D0
 ; ---------------------------------------------------------------------------
 
-loc_1C6CF:                              ; CODE XREF: sub_1C6B5+15↑j
+loc_1C6CF:                              ; CODE XREF: savegame_write_file+15↑j
                 mov     ss:4C52h, bl
                 push    ax
                 push    bx
@@ -29437,21 +29677,21 @@ loc_1C6CF:                              ; CODE XREF: sub_1C6B5+15↑j
                 jmp     loc_1C7DD
 ; ---------------------------------------------------------------------------
 
-loc_1C702:                              ; CODE XREF: sub_1C6B5+48↑j
+loc_1C702:                              ; CODE XREF: savegame_write_file+48↑j
                 cmp     cs:word_111C0, 0
                 jns     short loc_1C70D
                 jmp     loc_1C7DD
 ; ---------------------------------------------------------------------------
 
-loc_1C70D:                              ; CODE XREF: sub_1C6B5+53↑j
-                call    sub_13559
+loc_1C70D:                              ; CODE XREF: savegame_write_file+53↑j
+                call    messages_clear  ; F8: clears the message scrolls.
                 call    sub_1365D
                 mov     ax, 4
                 mov     cl, 14h
                 call    sub_1CAC2
                 mov     ax, 9
                 xor     dx, dx
-                call    sub_141A1
+                call    list_next       ; Iterates a list section: al = section (3 doors/zones, 8 carried things ...), dx = index (-1 start); returns the next non-empty entry in di (dx = its index, SF set at the end). [ported from cadaver1/cad 0x1415c by sig16 match]
                 mov     si, 0F892h
                 mov     dx, si
                 mov     al, ds:708h
@@ -29469,31 +29709,31 @@ loc_1C70D:                              ; CODE XREF: sub_1C6B5+53↑j
                 jmp     loc_1C7DD
 ; ---------------------------------------------------------------------------
 
-loc_1C751:                              ; CODE XREF: sub_1C6B5+97↑j
+loc_1C751:                              ; CODE XREF: savegame_write_file+97↑j
                 cmp     cs:word_111C0, 0
                 jns     short loc_1C75C
                 jmp     loc_1C7DD
 ; ---------------------------------------------------------------------------
 
-loc_1C75C:                              ; CODE XREF: sub_1C6B5+A2↑j
+loc_1C75C:                              ; CODE XREF: savegame_write_file+A2↑j
                 mov     al, 3
-                call    sub_145C2
+                call    savegame_write_section ; Writes one level object-table section (data length word [table+0Ah], the data, then the index table 4 x [table+0Eh] bytes) for the save game; used for sections 3, 4, 5, 8, 6.
                 or      ax, ax
                 js      short loc_1C7DD
                 mov     al, 4
-                call    sub_145C2
+                call    savegame_write_section ; Writes one level object-table section (data length word [table+0Ah], the data, then the index table 4 x [table+0Eh] bytes) for the save game; used for sections 3, 4, 5, 8, 6.
                 or      ax, ax
                 js      short loc_1C7DD
                 mov     al, 5
-                call    sub_145C2
+                call    savegame_write_section ; Writes one level object-table section (data length word [table+0Ah], the data, then the index table 4 x [table+0Eh] bytes) for the save game; used for sections 3, 4, 5, 8, 6.
                 or      ax, ax
                 js      short loc_1C7DD
                 mov     al, 8
-                call    sub_145C2
+                call    savegame_write_section ; Writes one level object-table section (data length word [table+0Ah], the data, then the index table 4 x [table+0Eh] bytes) for the save game; used for sections 3, 4, 5, 8, 6.
                 or      ax, ax
                 js      short loc_1C7DD
                 mov     al, 6
-                call    sub_145C2
+                call    savegame_write_section ; Writes one level object-table section (data length word [table+0Ah], the data, then the index table 4 x [table+0Eh] bytes) for the save game; used for sections 3, 4, 5, 8, 6.
                 or      ax, ax
                 js      short loc_1C7DD
                 mov     dx, 20Ch
@@ -29514,7 +29754,7 @@ loc_1C75C:                              ; CODE XREF: sub_1C6B5+A2↑j
                 int     21h             ; DOS - 2+ - CLOSE A FILE WITH HANDLE
                                         ; BX = file handle
                 xor     bp, bp
-                call    sub_1D81D
+                call    vram_copy_page  ; Copies 1F40h (8000) bytes = one EGA plane page from the segment at ds:0 to the segment at ds:2 with the VGA latches (write mode 1). [ported from cadaver1/cad 0x1d7cc by sig16 match]
                 or      bp, bp
                 jnz     short loc_1C7DD
                 pop     ds
@@ -29530,21 +29770,21 @@ loc_1C75C:                              ; CODE XREF: sub_1C6B5+A2↑j
                 jmp     short loc_1C7D2
 ; ---------------------------------------------------------------------------
 
-loc_1C7D0:                              ; CODE XREF: sub_1C6B5+17↑j
+loc_1C7D0:                              ; CODE XREF: savegame_write_file+17↑j
                 xor     ax, ax
 
-loc_1C7D2:                              ; CODE XREF: sub_1C6B5+119↑j
+loc_1C7D2:                              ; CODE XREF: savegame_write_file+119↑j
                 push    ax
-                call    sub_13559
+                call    messages_clear  ; F8: clears the message scrolls.
                 call    sub_1365D
                 pop     ax
                 or      ax, ax
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_1C7DD:                              ; CODE XREF: sub_1C6B5+4A↑j
-                                        ; sub_1C6B5+55↑j ...
-                call    sub_1D81D
+loc_1C7DD:                              ; CODE XREF: savegame_write_file+4A↑j
+                                        ; savegame_write_file+55↑j ...
+                call    vram_copy_page  ; Copies 1F40h (8000) bytes = one EGA plane page from the segment at ds:0 to the segment at ds:2 with the VGA latches (write mode 1). [ported from cadaver1/cad 0x1d7cc by sig16 match]
                 pop     ds
                 pop     es
                 pop     di
@@ -29556,23 +29796,23 @@ loc_1C7DD:                              ; CODE XREF: sub_1C6B5+4A↑j
                 pop     ax
                 call    sub_1C7EF
                 jmp     loc_1C6C1
-sub_1C6B5       endp
+savegame_write_file endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1C7EF       proc near               ; CODE XREF: sub_1C6B5+134↑p
-                                        ; sub_1C8D3+178↓p
+sub_1C7EF       proc near               ; CODE XREF: savegame_write_file+134↑p
+                                        ; savegame_read_file+178↓p
                 mov     word ptr ds:5A4h, 0FFFFh
-                call    sub_13559
+                call    messages_clear  ; F8: clears the message scrolls.
                 call    sub_1365D
                 mov     cl, 14h
                 mov     ax, 5
                 call    sub_1CAC2
-                call    sub_19D3D
+                call    game_pause      ; F7: the pause.
                 call    sub_19D88
-                call    sub_13559
+                call    messages_clear  ; F8: clears the message scrolls.
                 call    sub_1365D
                 retn
 sub_1C7EF       endp
@@ -29580,9 +29820,10 @@ sub_1C7EF       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; The slot / drive prompt of the save and load.
 
-sub_1C810       proc near               ; CODE XREF: sub_1C6B5+12↑p
-                                        ; sub_1C8D3+1A↓p
+savegame_slot_prompt proc near          ; CODE XREF: savegame_write_file+12↑p
+                                        ; savegame_read_file+1A↓p
                 push    ax
                 call    sub_19D88
                 pop     ax
@@ -29600,10 +29841,10 @@ sub_1C810       proc near               ; CODE XREF: sub_1C6B5+12↑p
                 jmp     loc_1C8B8
 ; ---------------------------------------------------------------------------
 
-loc_1C82F:                              ; CODE XREF: sub_1C810+1A↑j
+loc_1C82F:                              ; CODE XREF: savegame_slot_prompt+1A↑j
                 mov     ax, 7
 
-loc_1C832:                              ; CODE XREF: sub_1C810+A↑j
+loc_1C832:                              ; CODE XREF: savegame_slot_prompt+A↑j
                 mov     cl, 14h
                 push    si
                 call    sub_1CAC2
@@ -29611,9 +29852,9 @@ loc_1C832:                              ; CODE XREF: sub_1C810+A↑j
                 xor     ax, ax
                 mov     ds:5BCh, ax
 
-loc_1C83E:                              ; CODE XREF: sub_1C810+8F↓j
-                                        ; sub_1C810+93↓j
-                call    sub_1DF19
+loc_1C83E:                              ; CODE XREF: savegame_slot_prompt+8F↓j
+                                        ; savegame_slot_prompt+93↓j
+                call    kbd_flush       ; Drains the BIOS keyboard buffer (INT 16h peek + read until empty). [ported from cadaver1/cad 0x1dec8 by sig16 match]
                 mov     ah, 0
                 int     16h             ; KEYBOARD - READ CHAR FROM BUFFER, WAIT IF EMPTY
                                         ; Return: AH = scan code, AL = character
@@ -29627,14 +29868,14 @@ loc_1C83E:                              ; CODE XREF: sub_1C810+8F↓j
                 xor     al, al
                 mov     ds:716h, al
 
-loc_1C85B:                              ; CODE XREF: sub_1C810+41↑j
+loc_1C85B:                              ; CODE XREF: savegame_slot_prompt+41↑j
                 cmp     word ptr ds:780h, 0FFFEh
                 jnz     short loc_1C88E
                 cmp     al, 2Eh ; '.'
                 jnz     short loc_1C886
                 mov     al, 44h ; 'D'
 
-loc_1C868:                              ; CODE XREF: sub_1C810+7C↓j
+loc_1C868:                              ; CODE XREF: savegame_slot_prompt+7C↓j
                 mov     ss:4BCFh, al
                 mov     ss:4BDFh, al
                 mov     ss:4BEFh, al
@@ -29645,27 +29886,27 @@ loc_1C868:                              ; CODE XREF: sub_1C810+7C↓j
                 jmp     short loc_1C899
 ; ---------------------------------------------------------------------------
 
-loc_1C886:                              ; CODE XREF: sub_1C810+54↑j
+loc_1C886:                              ; CODE XREF: savegame_slot_prompt+54↑j
                 cmp     al, 19h
                 jnz     short loc_1C89D
                 mov     al, 54h ; 'T'
                 jmp     short loc_1C868
 ; ---------------------------------------------------------------------------
 
-loc_1C88E:                              ; CODE XREF: sub_1C810+50↑j
+loc_1C88E:                              ; CODE XREF: savegame_slot_prompt+50↑j
                 cmp     al, 1
                 jnz     short loc_1C89D
                 cmp     byte ptr ds:0F8B5h, 0FFh
                 jnz     short $+2
 
-loc_1C899:                              ; CODE XREF: sub_1C810+74↑j
-                                        ; sub_1C810+87↑j
+loc_1C899:                              ; CODE XREF: savegame_slot_prompt+74↑j
+                                        ; savegame_slot_prompt+87↑j
                 xor     ax, ax
                 jmp     short locret_1C8D2
 ; ---------------------------------------------------------------------------
 
-loc_1C89D:                              ; CODE XREF: sub_1C810+78↑j
-                                        ; sub_1C810+80↑j
+loc_1C89D:                              ; CODE XREF: savegame_slot_prompt+78↑j
+                                        ; savegame_slot_prompt+80↑j
                 cmp     al, 2
                 jb      short loc_1C83E
                 cmp     al, 0Ch
@@ -29675,18 +29916,18 @@ loc_1C89D:                              ; CODE XREF: sub_1C810+78↑j
                 jnz     short loc_1C8AD
                 mov     al, 30h ; '0'
 
-loc_1C8AD:                              ; CODE XREF: sub_1C810+99↑j
+loc_1C8AD:                              ; CODE XREF: savegame_slot_prompt+99↑j
                 mov     bx, ax
                 cmp     byte ptr ds:0F8B5h, 0FFh
                 jnz     short loc_1C8B8
                 mov     bx, ax
 
-loc_1C8B8:                              ; CODE XREF: sub_1C810+1C↑j
-                                        ; sub_1C810+3D↑j ...
+loc_1C8B8:                              ; CODE XREF: savegame_slot_prompt+1C↑j
+                                        ; savegame_slot_prompt+3D↑j ...
                 push    bx
                 push    si
                 call    sub_19D88
-                call    sub_13559
+                call    messages_clear  ; F8: clears the message scrolls.
                 call    sub_1365D
                 pop     ax
                 mov     cl, 14h
@@ -29696,49 +29937,50 @@ loc_1C8B8:                              ; CODE XREF: sub_1C810+1C↑j
                 or      ax, ax
                 pop     bx
 
-locret_1C8D2:                           ; CODE XREF: sub_1C810+8B↑j
+locret_1C8D2:                           ; CODE XREF: savegame_slot_prompt+8B↑j
                 retn
-sub_1C810       endp
+savegame_slot_prompt endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Reads the save file back (same sequence as savegame_write_file) and rebuilds the room.
 
-sub_1C8D3       proc near               ; CODE XREF: sub_1BBC6+4A4↑p
-                                        ; sub_1C647+9↑p ...
-                call    sub_13559
+savegame_read_file proc near            ; CODE XREF: level_load+4A4↑p
+                                        ; game_load+9↑p ...
+                call    messages_clear  ; F8: clears the message scrolls.
                 call    sub_1365D
 
-loc_1C8D9:                              ; CODE XREF: sub_1C8D3+17B↓j
+loc_1C8D9:                              ; CODE XREF: savegame_read_file+17B↓j
                 cmp     word ptr ds:780h, 0FFFEh
                 jnz     short loc_1C8E5
                 mov     ax, 0Bh
                 jmp     short loc_1C8E8
 ; ---------------------------------------------------------------------------
 
-loc_1C8E5:                              ; CODE XREF: sub_1C8D3+B↑j
+loc_1C8E5:                              ; CODE XREF: savegame_read_file+B↑j
                 mov     ax, 0
 
-loc_1C8E8:                              ; CODE XREF: sub_1C8D3+10↑j
+loc_1C8E8:                              ; CODE XREF: savegame_read_file+10↑j
                 mov     si, 1
                 mov     cl, 0FFh
-                call    sub_1C810
+                call    savegame_slot_prompt ; The slot / drive prompt of the save and load.
                 jnz     short loc_1C8F5
                 jmp     loc_1CA21
 ; ---------------------------------------------------------------------------
 
-loc_1C8F5:                              ; CODE XREF: sub_1C8D3+1D↑j
+loc_1C8F5:                              ; CODE XREF: savegame_read_file+1D↑j
                 cmp     word ptr ds:780h, 0FFFEh
                 jnz     short loc_1C902
                 mov     word ptr ds:780h, 0FFFFh
 
-loc_1C902:                              ; CODE XREF: sub_1C8D3+27↑j
+loc_1C902:                              ; CODE XREF: savegame_read_file+27↑j
                 mov     ss:4C52h, bl
                 cmp     byte ptr ds:0F8B5h, 0
                 jnz     short loc_1C914
                 add     byte ptr ss:4C52h, 11h
 
-loc_1C914:                              ; CODE XREF: sub_1C8D3+39↑j
+loc_1C914:                              ; CODE XREF: savegame_read_file+39↑j
                 push    ax
                 push    bx
                 push    cx
@@ -29756,18 +29998,18 @@ loc_1C914:                              ; CODE XREF: sub_1C8D3+39↑j
                 mov     ds, ax
                 mov     dx, 4C49h
                 clc
-                call    sub_1CB24
+                call    open_data_file  ; Counterpart of Cadaver 1's open_data_file (same register save/restore, '?' -> disk digit, 4-byte mjm header read to cs:D03A-4); extended - it also tests the digit against 54h ('T') - [matched by structure, not signature].
                 pop     ds
                 pop     es
                 jnb     short loc_1C935
                 jmp     loc_1CA3F
 ; ---------------------------------------------------------------------------
 
-loc_1C935:                              ; CODE XREF: sub_1C8D3+5D↑j
+loc_1C935:                              ; CODE XREF: savegame_read_file+5D↑j
                 mov     dx, 0A62h
                 mov     cx, 4
                 mov     bx, ds:77Eh
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 mov     si, 0A62h
                 lodsb
                 cmp     al, 44h ; 'D'
@@ -29777,8 +30019,8 @@ loc_1C935:                              ; CODE XREF: sub_1C8D3+5D↑j
                 jmp     loc_1CA3F
 ; ---------------------------------------------------------------------------
 
-loc_1C951:                              ; CODE XREF: sub_1C8D3+75↑j
-                                        ; sub_1C8D3+79↑j
+loc_1C951:                              ; CODE XREF: savegame_read_file+75↑j
+                                        ; savegame_read_file+79↑j
                 mov     ds:6EFh, al
                 lodsb
                 cmp     al, 41h ; 'A'
@@ -29786,14 +30028,14 @@ loc_1C951:                              ; CODE XREF: sub_1C8D3+75↑j
                 jmp     loc_1CA3F
 ; ---------------------------------------------------------------------------
 
-loc_1C95C:                              ; CODE XREF: sub_1C8D3+84↑j
+loc_1C95C:                              ; CODE XREF: savegame_read_file+84↑j
                 lodsb
                 cmp     al, 43h ; 'C'
                 jz      short loc_1C964
                 jmp     loc_1CA3F
 ; ---------------------------------------------------------------------------
 
-loc_1C964:                              ; CODE XREF: sub_1C8D3+8C↑j
+loc_1C964:                              ; CODE XREF: savegame_read_file+8C↑j
                 pop     ds
                 pop     es
                 pop     di
@@ -29810,7 +30052,7 @@ loc_1C964:                              ; CODE XREF: sub_1C8D3+8C↑j
                 cmp     ah, ss:4BCFh
                 jz      short loc_1C9CE
 
-loc_1C981:                              ; CODE XREF: sub_1C8D3+A1↑j
+loc_1C981:                              ; CODE XREF: savegame_read_file+A1↑j
                 mov     ah, ds:6EFh
                 mov     ss:4BCFh, ah
                 mov     ss:4BDFh, ah
@@ -29833,7 +30075,7 @@ loc_1C981:                              ; CODE XREF: sub_1C8D3+A1↑j
                 jmp     loc_10097
 ; ---------------------------------------------------------------------------
 
-loc_1C9CE:                              ; CODE XREF: sub_1C8D3+AC↑j
+loc_1C9CE:                              ; CODE XREF: savegame_read_file+AC↑j
                 mov     al, 9
                 call    sub_142BA
                 mov     al, 3
@@ -29860,7 +30102,7 @@ loc_1C9CE:                              ; CODE XREF: sub_1C8D3+AC↑j
                 push    ds
                 mov     cx, cx
                 mov     bx, ds:77Eh
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 mov     word ptr ds:226h, 0
                 mov     bx, ds:77Eh
                 mov     ah, 3Eh
@@ -29879,27 +30121,27 @@ loc_1C9CE:                              ; CODE XREF: sub_1C8D3+AC↑j
                 jmp     short loc_1CA31
 ; ---------------------------------------------------------------------------
 
-loc_1CA21:                              ; CODE XREF: sub_1C8D3+1F↑j
+loc_1CA21:                              ; CODE XREF: savegame_read_file+1F↑j
                 cmp     word ptr ds:780h, 0FFFEh
                 jnz     short loc_1CA2E
                 mov     word ptr ds:780h, 0FFFFh
 
-loc_1CA2E:                              ; CODE XREF: sub_1C8D3+153↑j
+loc_1CA2E:                              ; CODE XREF: savegame_read_file+153↑j
                 mov     ax, 0FFFFh
 
-loc_1CA31:                              ; CODE XREF: sub_1C8D3+14C↑j
+loc_1CA31:                              ; CODE XREF: savegame_read_file+14C↑j
                 push    ax
-                call    sub_1D81D
-                call    sub_13559
+                call    vram_copy_page  ; Copies 1F40h (8000) bytes = one EGA plane page from the segment at ds:0 to the segment at ds:2 with the VGA latches (write mode 1). [ported from cadaver1/cad 0x1d7cc by sig16 match]
+                call    messages_clear  ; F8: clears the message scrolls.
                 call    sub_1365D
                 pop     ax
                 or      ax, ax
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_1CA3F:                              ; CODE XREF: sub_1C8D3+5F↑j
-                                        ; sub_1C8D3+7B↑j ...
-                call    sub_1D81D
+loc_1CA3F:                              ; CODE XREF: savegame_read_file+5F↑j
+                                        ; savegame_read_file+7B↑j ...
+                call    vram_copy_page  ; Copies 1F40h (8000) bytes = one EGA plane page from the segment at ds:0 to the segment at ds:2 with the VGA latches (write mode 1). [ported from cadaver1/cad 0x1d7cc by sig16 match]
                 pop     ds
                 pop     es
                 pop     di
@@ -29911,17 +30153,17 @@ loc_1CA3F:                              ; CODE XREF: sub_1C8D3+5F↑j
                 pop     ax
                 call    sub_1C7EF
                 jmp     loc_1C8D9
-sub_1C8D3       endp ; sp-analysis failed
+savegame_read_file endp ; sp-analysis failed
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
 sub_1CA51       proc near               ; CODE XREF: start+17C↑p
-                                        ; sub_1C647+1A↑p ...
+                                        ; game_load+1A↑p ...
                 xor     dx, dx
                 mov     ax, 6
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     ds:5Ch, di
                 mov     si, di
                 mov     cl, [si]
@@ -29932,7 +30174,7 @@ sub_1CA51       proc near               ; CODE XREF: start+17C↑p
                 push    bx
                 mov     dx, ds:232h
                 mov     ax, 3
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 pop     bx
                 pop     dx
                 pop     cx
@@ -29964,7 +30206,7 @@ sub_1CA51       proc near               ; CODE XREF: start+17C↑p
                 mov     [si+2], al
                 call    sub_188DD
                 call    sub_1D483
-                jmp     sub_1DAB1
+                jmp     room_enter      ; Loads and enters room ds:232h: fetches the player/room records (sub_1410E), sets ds:5Ch (player position record) / ds:5Eh (room record), calls room_set_bounds, floor origin setup, then sub_14A00 (build objects, walls, exits). Can be called directly in the emulator for any valid room number (tools/emu_call.py) - used as ground truth for exits and wall limits of all 72 rooms of level 1. [ported from cadaver1/cad 0x1da60 by sig16 match]
 sub_1CA51       endp
 
 ; ---------------------------------------------------------------------------
@@ -29975,8 +30217,8 @@ sub_1CA51       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1CAC2       proc near               ; CODE XREF: sub_1BBC6+4B8↑p
-                                        ; sub_1C6B5+63↑p ...
+sub_1CAC2       proc near               ; CODE XREF: level_load+4B8↑p
+                                        ; savegame_write_file+63↑p ...
                 push    ax
                 push    bx
                 push    cx
@@ -30021,7 +30263,7 @@ loc_1CAFB:                              ; CODE XREF: sub_1CAC2+3D↓j
                 mov     ax, es
                 mov     ds, ax
                 mov     si, 7B0h
-                call    sub_1359A
+                call    message_scroll_show ; si = text: picks one of four scroll slots (ds:FDCC, 10-byte entries), starts the typed-out parchment message (display time 75 steps) sized from the text (ds:57A columns, ds:57C lines). [ported from cadaver1/cad 0x13555 by sig16 match]
                 pop     ds
                 pop     es
                 pop     di
@@ -30038,10 +30280,10 @@ sub_1CAC2       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1CB15       proc near               ; CODE XREF: sub_1BBC6+FC↑p
+sub_1CB15       proc near               ; CODE XREF: level_load+FC↑p
                 push    ax
-                call    sub_1D4DE
-                call    sub_13559
+                call    vram_clear_page ; Clears one 8000-byte plane page: map mask 0Fh, write mode 0, then rep stosw of zero (cx=0FA0h) to the segment at ds:0002. Traced: the rep stosw at 1000:D4C3 wrote zeros to VRAM pages 0000h/2000h/4000h. [ported from cadaver1/cad 0x1d4a0 by sig16 match]
+                call    messages_clear  ; F8: clears the message scrolls.
                 call    sub_1365D
                 pop     ax
                 mov     cl, 14h
@@ -30051,15 +30293,16 @@ sub_1CB15       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Counterpart of Cadaver 1's open_data_file (same register save/restore, '?' -> disk digit, 4-byte mjm header read to cs:D03A-4); extended - it also tests the digit against 54h ('T') - [matched by structure, not signature].
 
-sub_1CB24       proc near               ; CODE XREF: sub_1BA80+F↑p
+open_data_file  proc near               ; CODE XREF: sub_1BA80+F↑p
                                         ; sub_1BB07+E↑p ...
                 jb      short loc_1CB29
                 jmp     loc_1CBA9
 ; ---------------------------------------------------------------------------
 
-loc_1CB29:                              ; CODE XREF: sub_1CB24↑j
-                                        ; sub_1CB24+75↓j
+loc_1CB29:                              ; CODE XREF: open_data_file↑j
+                                        ; open_data_file+75↓j
                 push    ax
                 push    bx
                 push    cx
@@ -30076,7 +30319,7 @@ loc_1CB29:                              ; CODE XREF: sub_1CB24↑j
                 jnz     short loc_1CB45
                 add     al, 5
 
-loc_1CB45:                              ; CODE XREF: sub_1CB24+1D↑j
+loc_1CB45:                              ; CODE XREF: open_data_file+1D↑j
                 xor     ah, ah
                 add     bp, ax
                 mov     al, [bp+12h]
@@ -30092,14 +30335,14 @@ loc_1CB45:                              ; CODE XREF: sub_1CB24+1D↑j
                 cmp     cs:word_111C0, 0
                 jz      short loc_1CB9B
 
-loc_1CB65:                              ; CODE XREF: sub_1CB24+37↑j
+loc_1CB65:                              ; CODE XREF: open_data_file+37↑j
                 mov     al, es:708h
                 mov     ah, ss:4BCFh
                 cmp     ah, 54h ; 'T'
                 jnz     short loc_1CB75
                 add     al, 5
 
-loc_1CB75:                              ; CODE XREF: sub_1CB24+4D↑j
+loc_1CB75:                              ; CODE XREF: open_data_file+4D↑j
                 add     al, al
                 mov     bp, 190h
                 xor     ah, ah
@@ -30110,7 +30353,7 @@ loc_1CB75:                              ; CODE XREF: sub_1CB24+4D↑j
                 mov     ax, [bp+0]
                 mov     cl, 0Dh
                 call    sub_1CAC2
-                call    sub_19D3D
+                call    game_pause      ; F7: the pause.
                 pop     ds
                 pop     ax
                 pop     ds
@@ -30125,7 +30368,7 @@ loc_1CB75:                              ; CODE XREF: sub_1CB24+4D↑j
                 jmp     short loc_1CB29
 ; ---------------------------------------------------------------------------
 
-loc_1CB9B:                              ; CODE XREF: sub_1CB24+3F↑j
+loc_1CB9B:                              ; CODE XREF: open_data_file+3F↑j
                 mov     ah, 3Eh
                 int     21h             ; DOS - 2+ - CLOSE A FILE WITH HANDLE
                                         ; BX = file handle
@@ -30140,14 +30383,14 @@ loc_1CB9B:                              ; CODE XREF: sub_1CB24+3F↑j
                 pop     bx
                 pop     ax
 
-loc_1CBA9:                              ; CODE XREF: sub_1CB24+2↑j
+loc_1CBA9:                              ; CODE XREF: open_data_file+2↑j
                 push    si
                 mov     cs:word_1D02A, 0
                 xor     ah, ah
                 mov     si, dx
 
-loc_1CBB5:                              ; CODE XREF: sub_1CB24+98↓j
-                                        ; sub_1CB24+A6↓j
+loc_1CBB5:                              ; CODE XREF: open_data_file+98↓j
+                                        ; open_data_file+A6↓j
                 lodsb
                 or      al, al
                 jz      short loc_1CBCC
@@ -30161,7 +30404,7 @@ loc_1CBB5:                              ; CODE XREF: sub_1CB24+98↓j
                 jmp     short loc_1CBB5
 ; ---------------------------------------------------------------------------
 
-loc_1CBCC:                              ; CODE XREF: sub_1CB24+94↑j
+loc_1CBCC:                              ; CODE XREF: open_data_file+94↑j
                 or      ah, ah
                 jz      short loc_1CC1F
                 mov     cs:word_111C0, 0
@@ -30198,8 +30441,8 @@ loc_1CBCC:                              ; CODE XREF: sub_1CB24+94↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_1CC12:                              ; CODE XREF: sub_1CB24+B8↑j
-                                        ; sub_1CB24+C0↑j ...
+loc_1CC12:                              ; CODE XREF: open_data_file+B8↑j
+                                        ; open_data_file+C0↑j ...
                 pop     si
                 mov     byte ptr [si-1], 3Fh ; '?'
                 pop     si
@@ -30209,7 +30452,7 @@ loc_1CC12:                              ; CODE XREF: sub_1CB24+B8↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_1CC1F:                              ; CODE XREF: sub_1CB24+AA↑j
+loc_1CC1F:                              ; CODE XREF: open_data_file+AA↑j
                 mov     cs:word_111C0, 0
                 mov     ax, 3D00h
                 int     21h             ; DOS - 2+ - OPEN DISK FILE WITH HANDLE
@@ -30241,19 +30484,19 @@ loc_1CC1F:                              ; CODE XREF: sub_1CB24+AA↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_1CC58:                              ; CODE XREF: sub_1CB24+107↑j
-                                        ; sub_1CB24+10F↑j ...
+loc_1CC58:                              ; CODE XREF: open_data_file+107↑j
+                                        ; open_data_file+10F↑j ...
                 pop     si
                 stc
                 retn
-sub_1CB24       endp ; sp-analysis failed
+open_data_file  endp ; sp-analysis failed
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1CC5B       proc near               ; CODE XREF: sub_10247+10A↑p
-                                        ; sub_12309+110↑p ...
+sub_1CC5B       proc near               ; CODE XREF: game_step+10A↑p
+                                        ; object_touch+110↑p ...
                 cmp     byte ptr ds:0F8B5h, 0
                 jz      short loc_1CCA1
                 call    sub_1CE71
@@ -30309,7 +30552,7 @@ loc_1CCA1:                              ; CODE XREF: sub_1CC5B+5↑j
                 mov     dx, 0F8B8h
                 mov     bx, ds:0F8B6h
                 mov     cx, 1
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 or      ax, ax
                 pop     ds
                 pop     es
@@ -30337,8 +30580,8 @@ sub_1CC5B       endp ; sp-analysis failed
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1CCD2       proc near               ; CODE XREF: sub_10247+10F↑p
-                                        ; sub_12309+115↑p ...
+sub_1CCD2       proc near               ; CODE XREF: game_step+10F↑p
+                                        ; object_touch+115↑p ...
                 cmp     byte ptr ds:0F8B5h, 0
                 jz      short loc_1CD21
                 call    sub_1CEA2
@@ -30401,7 +30644,7 @@ loc_1CD21:                              ; CODE XREF: sub_1CCD2+5↑j
                 mov     dx, 0F8B8h
                 mov     bx, ds:0F8B6h
                 mov     cx, 1
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 or      ax, ax
                 pop     ds
                 pop     es
@@ -30425,7 +30668,7 @@ sub_1CCD2       endp ; sp-analysis failed
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1CD4D       proc near               ; CODE XREF: sub_11052+64↑p
+sub_1CD4D       proc near               ; CODE XREF: joystick_poll+64↑p
                 cmp     byte ptr ds:0F8B5h, 0
                 jz      short loc_1CD8D
                 cmp     byte ptr ds:0F8B5h, 0
@@ -30491,7 +30734,7 @@ loc_1CDA3:                              ; CODE XREF: sub_1CD4D+43↑j
                 mov     dx, 0F8B8h
                 mov     bx, ds:0F8B6h
                 mov     cx, 2
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 or      ax, ax
                 pop     ds
                 pop     es
@@ -30560,7 +30803,7 @@ sub_1CD4D       endp ; sp-analysis failed
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1CE24       proc near               ; CODE XREF: sub_1C810+43↑p
+sub_1CE24       proc near               ; CODE XREF: savegame_slot_prompt+43↑p
                 mov     dx, 0F8BFh
                 mov     cx, 0
                 mov     ax, 3D00h
@@ -30578,7 +30821,7 @@ sub_1CE24       proc near               ; CODE XREF: sub_1C810+43↑p
                 mov     ds, ax
                 assume ds:seg009
                 mov     cx, 4
-                call    near ptr sub_1CEC6
+                call    near ptr mjm_read ; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
                 pop     ds
                 assume ds:nothing
                 retn
@@ -30588,7 +30831,7 @@ sub_1CE24       endp ; sp-analysis failed
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1CE4F       proc near               ; CODE XREF: sub_1821D+7E↑p
+sub_1CE4F       proc near               ; CODE XREF: energy_change+7E↑p
                                         ; sub_1CC5B+6B↑p ...
                 push    ax
                 push    bx
@@ -30687,8 +30930,9 @@ sub_1CEA2       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Counterpart of Cadaver 1's mjm_read. Adds a branch for method word cs:D03A == 326Dh ('m','2' = RNC, at loc_1CF65) before the 316Dh ('m','1' = DCL) test; [matched by structure, not signature].
 
-sub_1CEC6       proc far                ; CODE XREF: sub_1BA80+26↑p
+mjm_read        proc far                ; CODE XREF: sub_1BA80+26↑p
                                         ; sub_1BB07+27↑p ...
                 add     ss:3B1Ch, cx
                 cmp     cs:word_1D03A, 326Dh
@@ -30696,7 +30940,7 @@ sub_1CEC6       proc far                ; CODE XREF: sub_1BA80+26↑p
                 jmp     loc_1CF65
 ; ---------------------------------------------------------------------------
 
-loc_1CED7:                              ; CODE XREF: sub_1CEC6+C↑j
+loc_1CED7:                              ; CODE XREF: mjm_read+C↑j
                 cmp     cs:word_1D03A, 316Dh
                 jnz     short loc_1CF55
                 push    ds
@@ -30712,7 +30956,7 @@ loc_1CED7:                              ; CODE XREF: sub_1CEC6+C↑j
                 jmp     loc_1CFA8
 ; ---------------------------------------------------------------------------
 
-loc_1CF09:                              ; CODE XREF: sub_1CEC6+3E↑j
+loc_1CF09:                              ; CODE XREF: mjm_read+3E↑j
                 mov     cs:word_1D02C, 0
                 mov     cs:word_1D02A, 1
                 mov     sp, 3B1Ah
@@ -30730,7 +30974,7 @@ loc_1CF09:                              ; CODE XREF: sub_1CEC6+3E↑j
                 push    ss
                 push    ax
                 mov     ax, 0D03h
-                call    sub_1ED23
+                call    dcl_explode_thunk ; far entry: pushes 1DFD:0CAA (dcl_explode) and calls sub_1E052. [ported from cadaver1/cad 0x1ecd3 by sig16-near match]
                 or      ax, ax
                 jnz     short loc_1CF49
                 cli
@@ -30740,26 +30984,26 @@ loc_1CF09:                              ; CODE XREF: sub_1CEC6+3E↑j
                 pop     ds
                 assume ds:nothing
 
-loc_1CF47:                              ; CODE XREF: sub_1CEC6+93↓j
-                                        ; sub_1CEC6+9D↓j ...
+loc_1CF47:                              ; CODE XREF: mjm_read+93↓j
+                                        ; mjm_read+9D↓j ...
                 clc
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_1CF49:                              ; CODE XREF: sub_1CEC6+73↑j
+loc_1CF49:                              ; CODE XREF: mjm_read+73↑j
                 cli
                 mov     sp, cs:word_1D02E
                 sti
                 xor     ax, ax
                 pop     ds
 
-loc_1CF53:                              ; CODE XREF: sub_1CEC6+9B↓j
-                                        ; sub_1CEC6+AE↓j ...
+loc_1CF53:                              ; CODE XREF: mjm_read+9B↓j
+                                        ; mjm_read+AE↓j ...
                 stc
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_1CF55:                              ; CODE XREF: sub_1CEC6+18↑j
+loc_1CF55:                              ; CODE XREF: mjm_read+18↑j
                 mov     ah, 3Fh
                 int     21h             ; DOS - 2+ - READ FROM FILE WITH HANDLE
                                         ; BX = file handle, CX = number of bytes to read
@@ -30770,7 +31014,7 @@ loc_1CF55:                              ; CODE XREF: sub_1CEC6+18↑j
                 jmp     short loc_1CF47
 ; ---------------------------------------------------------------------------
 
-loc_1CF65:                              ; CODE XREF: sub_1CEC6+E↑j
+loc_1CF65:                              ; CODE XREF: mjm_read+E↑j
                 mov     cx, 0FFFFh
                 mov     ah, 3Fh
                 int     21h             ; DOS - 2+ - READ FROM FILE WITH HANDLE
@@ -30780,7 +31024,7 @@ loc_1CF65:                              ; CODE XREF: sub_1CEC6+E↑j
                 cmp     cs:word_111C0, 0
                 js      short loc_1CF53
 
-loc_1CF76:                              ; CODE XREF: sub_1CEC6+A6↑j
+loc_1CF76:                              ; CODE XREF: mjm_read+A6↑j
                 test    dx, 0Fh
                 jnz     short loc_1CF53
                 mov     bx, dx
@@ -30789,7 +31033,7 @@ loc_1CF76:                              ; CODE XREF: sub_1CEC6+A6↑j
                 add     bx, ax
                 mov     cx, 10h
 
-loc_1CF88:                              ; CODE XREF: sub_1CEC6+C7↓j
+loc_1CF88:                              ; CODE XREF: mjm_read+C7↓j
                 push    word ptr [bx]
                 add     bx, 2
                 loop    loc_1CF88
@@ -30804,15 +31048,15 @@ loc_1CF88:                              ; CODE XREF: sub_1CEC6+C7↓j
                 pop     bx
                 mov     cx, 10h
 
-loc_1CF9F:                              ; CODE XREF: sub_1CEC6+DE↓j
+loc_1CF9F:                              ; CODE XREF: mjm_read+DE↓j
                 sub     bx, 2
                 pop     word ptr [bx]
                 loop    loc_1CF9F
                 jmp     short loc_1CF47
 ; ---------------------------------------------------------------------------
 
-loc_1CFA8:                              ; CODE XREF: sub_1CEC6+40↑j
-                                        ; sub_1CEC6+126↓j ...
+loc_1CFA8:                              ; CODE XREF: mjm_read+40↑j
+                                        ; mjm_read+126↓j ...
                 mov     cx, cs:word_1D030
                 mov     ax, cs:word_1D02C
                 or      ax, ax
@@ -30833,7 +31077,7 @@ loc_1CFA8:                              ; CODE XREF: sub_1CEC6+40↑j
                 jmp     short loc_1CFA8
 ; ---------------------------------------------------------------------------
 
-loc_1CFEE:                              ; CODE XREF: sub_1CEC6+ED↑j
+loc_1CFEE:                              ; CODE XREF: mjm_read+ED↑j
                 cli
                 mov     cs:word_1D02E, sp
                 mov     sp, cs:word_1D040
@@ -30841,7 +31085,7 @@ loc_1CFEE:                              ; CODE XREF: sub_1CEC6+ED↑j
                 jmp     short loc_1D074
 ; ---------------------------------------------------------------------------
 
-loc_1CFFC:                              ; CODE XREF: sub_1CEC6+F1↑j
+loc_1CFFC:                              ; CODE XREF: mjm_read+F1↑j
                 mov     ax, cx
                 sub     cs:word_1D02C, ax
                 mov     es, cs:word_1D032
@@ -30856,30 +31100,32 @@ loc_1CFFC:                              ; CODE XREF: sub_1CEC6+F1↑j
                 clc
                 retn
 ; ---------------------------------------------------------------------------
-word_1D02A      dw 0                    ; DATA XREF: sub_1CB24+86↑w
-                                        ; sub_1CEC6+38↑r ...
-word_1D02C      dw 0                    ; DATA XREF: sub_1CEC6:loc_1CF09↑w
-                                        ; sub_1CEC6+E7↑r ...
-word_1D02E      dw 0                    ; DATA XREF: sub_1CEC6+33↑w
-                                        ; sub_1CEC6+76↑r ...
-word_1D030      dw 0                    ; DATA XREF: sub_1CEC6+1D↑w
-                                        ; sub_1CEC6:loc_1CFA8↑r ...
-word_1D032      dw 0                    ; DATA XREF: sub_1CEC6+22↑w
-                                        ; sub_1CEC6+101↑r ...
-word_1D034      dw 0                    ; DATA XREF: sub_1CEC6+26↑w
-                                        ; sub_1CEC6+106↑r ...
-word_1D036      dw 0                    ; DATA XREF: sub_1CEC6+2B↑w
-                                        ; sub_1CEC6+7C↑r ...
+word_1D02A      dw 0                    ; DATA XREF: open_data_file+86↑w
+                                        ; mjm_read+38↑r ...
+word_1D02C      dw 0                    ; DATA XREF: mjm_read:loc_1CF09↑w
+                                        ; mjm_read+E7↑r ...
+word_1D02E      dw 0                    ; DATA XREF: mjm_read+33↑w
+                                        ; mjm_read+76↑r ...
+word_1D030      dw 0                    ; DATA XREF: mjm_read+1D↑w
+                                        ; mjm_read:loc_1CFA8↑r ...
+word_1D032      dw 0                    ; DATA XREF: mjm_read+22↑w
+                                        ; mjm_read+101↑r ...
+word_1D034      dw 0                    ; DATA XREF: mjm_read+26↑w
+                                        ; mjm_read+106↑r ...
+word_1D036      dw 0                    ; DATA XREF: mjm_read+2B↑w
+                                        ; mjm_read+7C↑r ...
                 db 2 dup(0)
-word_1D03A      dw 0                    ; DATA XREF: sub_1CEC6+5↑r
-                                        ; sub_1CEC6:loc_1CED7↑r
-word_1D03C      dw 0                    ; DATA XREF: sub_1CEC6+110↑r
-                                        ; sub_1CEC6+11C↑w ...
-word_1D03E      dw 0                    ; DATA XREF: sub_1CEC6+10B↑r
-                                        ; sub_1CEC6+147↑r ...
-word_1D040      dw 0                    ; DATA XREF: sub_1CEC6+12E↑r
-                                        ; sub_1CEC6+1A0↓w
+word_1D03A      dw 0                    ; DATA XREF: mjm_read+5↑r
+                                        ; mjm_read:loc_1CED7↑r
+word_1D03C      dw 0                    ; DATA XREF: mjm_read+110↑r
+                                        ; mjm_read+11C↑w ...
+word_1D03E      dw 0                    ; DATA XREF: mjm_read+10B↑r
+                                        ; mjm_read+147↑r ...
+word_1D040      dw 0                    ; DATA XREF: mjm_read+12E↑r
+                                        ; mjm_read+1A0↓w
 ; ---------------------------------------------------------------------------
+
+dcl_write_cb:                           ; explode output callback (second argument pushed by mjm_read): copies decompressed bytes to the caller's buffer and resumes the caller. [ported from cadaver1/cad 0x1c8fb by sig16 match]
                 push    bp
                 mov     bp, sp
                 push    ds
@@ -30899,25 +31145,35 @@ word_1D040      dw 0                    ; DATA XREF: sub_1CEC6+12E↑r
                 jmp     loc_1CFA8
 ; ---------------------------------------------------------------------------
 
-loc_1D074:                              ; CODE XREF: sub_1CEC6+134↑j
+loc_1D074:                              ; CODE XREF: mjm_read+134↑j
                 pop     di
                 pop     si
                 pop     ds
                 pop     bp
                 retf    8
-sub_1CEC6       endp ; sp-analysis failed
+mjm_read        endp ; sp-analysis failed
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; explode input callback (first argument pushed by mjm_read): DOS read of *size bytes from handle word_1F8EE. [ported from cadaver1/cad 0x1c934 by sig16 match]
+; Attributes: bp-based frame
+
+dcl_read_cb     proc far
+
+arg_0           = dword ptr  6
+arg_4           = dword ptr  0Ah
+
                 push    bp
                 mov     bp, sp
                 push    ds
-                les     bx, [bp+6]
+                les     bx, [bp+arg_0]
                 mov     cx, es:[bx]
                 mov     ax, seg seg002
                 mov     ds, ax
                 assume ds:seg002
                 mov     bx, word_1F93E
-                lds     dx, [bp+0Ah]
+                lds     dx, [bp+arg_4]
                 assume ds:nothing
                 mov     ah, 3Fh
                 int     21h             ; DOS - 2+ - READ FROM FILE WITH HANDLE
@@ -30931,12 +31187,14 @@ sub_1CEC6       endp ; sp-analysis failed
                 retf    8
 ; ---------------------------------------------------------------------------
 
-loc_1D0A4:                              ; CODE XREF: seg000:D095↑j
-                                        ; seg000:D09D↑j
+loc_1D0A4:                              ; CODE XREF: dcl_read_cb+1A↑j
+                                        ; dcl_read_cb+22↑j
                 xor     ax, ax
                 pop     ds
                 pop     bp
                 retf    8
+dcl_read_cb     endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -30953,11 +31211,11 @@ sub_1D0AB       proc near               ; CODE XREF: start+18B↑p
                 stosb
                 xor     ax, ax
                 mov     dx, 0Fh
-                call    sub_18895
+                call    random_range    ; TAD service 20h: random number in ax..dx.
                 push    ax
                 xor     ax, ax
                 mov     dx, 27h ; '''
-                call    sub_18895
+                call    random_range    ; TAD service 20h: random number in ax..dx.
                 pop     dx
                 mov     ds:6EFh, dl
                 mov     ds:6F0h, al
@@ -31012,13 +31270,13 @@ loc_1D11A:                              ; CODE XREF: sub_1D0AB+AB↓j
                 mov     es:[si+2], ax
                 mov     al, 0Fh
                 mov     di, 0FF7Ch
-                call    sub_15E17
+                call    message_layout_draw ; Lays out and draws a message scroll: width from the text length (12 columns, grown), word wrap into the line buffer ds:208, box via box_draw_tiles, centred lines via text_draw_centred_small. [ported from cadaver1/cad 0x15dcb by sig16 match]
                 pop     si
-                call    sub_1DF19
+                call    kbd_flush       ; Drains the BIOS keyboard buffer (INT 16h peek + read until empty). [ported from cadaver1/cad 0x1dec8 by sig16 match]
 
 loc_1D13C:                              ; CODE XREF: sub_1D0AB+A1↓j
                                         ; sub_1D0AB+B6↓j ...
-                call    sub_1DF35
+                call    kbd_wait_key    ; Blocks (INT 28h idle) until a key is available and reads it, skipping extended-key prefix bytes. [ported from cadaver1/cad 0x1dee4 by sig16 match]
                 cmp     al, 8
                 jz      short loc_1D147
                 cmp     al, 7Fh
@@ -31096,9 +31354,9 @@ loc_1D18B:                              ; CODE XREF: sub_1D0AB+F1↓j
                 jz      short locret_1D1ED
                 mov     di, 0FFABh
                 mov     al, 0Fh
-                call    sub_15E17
-                call    sub_1DF19
-                call    sub_1DF35
+                call    message_layout_draw ; Lays out and draws a message scroll: width from the text length (12 columns, grown), word wrap into the line buffer ds:208, box via box_draw_tiles, centred lines via text_draw_centred_small. [ported from cadaver1/cad 0x15dcb by sig16 match]
+                call    kbd_flush       ; Drains the BIOS keyboard buffer (INT 16h peek + read until empty). [ported from cadaver1/cad 0x1dec8 by sig16 match]
+                call    kbd_wait_key    ; Blocks (INT 28h idle) until a key is available and reads it, skipping extended-key prefix bytes. [ported from cadaver1/cad 0x1dee4 by sig16 match]
                 jmp     sub_1D0AB
 ; ---------------------------------------------------------------------------
 
@@ -31110,7 +31368,7 @@ sub_1D0AB       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1D1EE       proc near               ; CODE XREF: sub_1DAB1+29E↓p
+sub_1D1EE       proc near               ; CODE XREF: room_enter+29E↓p
                 mov     bp, ds:32h
 
 loc_1D1F2:                              ; CODE XREF: sub_1D1EE+47↓j
@@ -31156,8 +31414,9 @@ sub_1D1EE       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Draws the isometric floor of the current room: ds:[5E] = room record (+4 width, +5 height in cells), ds:[38] = floor map (tile id bytes, 0 = no tile, one padding column/row), tile bitmap = ds:[10] + id*168h (360 bytes: mask + 4 colour planes of 32x18, segment ds:[0E]). Cell (col,row) goes to di + col*142h + row*13Eh (+16 px/+8 lines per column, -16 px/+8 lines per row). Each tile is queued as a 16-byte draw entry (ds:[34]) and drawn with the OR blit sub_19080. Output matches the running game (tools/roomview.py). [ported from cadaver1/cad 0x1d1fa by sig16 match]
 
-sub_1D238       proc near               ; CODE XREF: sub_1DAB1+29B↓p
+room_draw_floor proc near               ; CODE XREF: room_enter+29B↓p
                 mov     si, ds:5Eh
                 mov     bp, ds:34h
                 mov     word ptr [bp+0Ah], 0FFFFh
@@ -31166,11 +31425,11 @@ sub_1D238       proc near               ; CODE XREF: sub_1DAB1+29B↓p
                 mov     ch, [si+5]
                 mov     bx, ds:38h
 
-loc_1D253:                              ; CODE XREF: sub_1D238+C7↓j
+loc_1D253:                              ; CODE XREF: room_draw_floor+C7↓j
                 push    di
                 push    cx
 
-loc_1D255:                              ; CODE XREF: sub_1D238+BA↓j
+loc_1D255:                              ; CODE XREF: room_draw_floor+BA↓j
                 mov     si, ds:10h
                 xor     ax, ax
                 mov     al, [bx]
@@ -31182,7 +31441,7 @@ loc_1D255:                              ; CODE XREF: sub_1D238+BA↓j
                 jmp     loc_1D2E8
 ; ---------------------------------------------------------------------------
 
-loc_1D267:                              ; CODE XREF: sub_1D238+2A↑j
+loc_1D267:                              ; CODE XREF: room_draw_floor+2A↑j
                 mov     bx, 168h
                 mul     bx
                 add     si, ax
@@ -31199,7 +31458,7 @@ loc_1D267:                              ; CODE XREF: sub_1D238+2A↑j
                 mov     bx, 28h ; '('
                 div     bx
 
-loc_1D292:                              ; CODE XREF: sub_1D238+53↑j
+loc_1D292:                              ; CODE XREF: room_draw_floor+53↑j
                 mov     [bp+0], al
                 add     ax, 12h
                 mov     [bp+1], al
@@ -31231,7 +31490,7 @@ loc_1D292:                              ; CODE XREF: sub_1D238+53↑j
                 mov     ds:75Ah, ax
                 call    sub_190D5
 
-loc_1D2D7:                              ; CODE XREF: sub_1D238+8A↑j
+loc_1D2D7:                              ; CODE XREF: room_draw_floor+8A↑j
                 pop     ds
                 pop     es
                 assume es:nothing
@@ -31245,7 +31504,7 @@ loc_1D2D7:                              ; CODE XREF: sub_1D238+8A↑j
                 add     bp, 10h
                 mov     word ptr [bp+0Ah], 0FFFFh
 
-loc_1D2E8:                              ; CODE XREF: sub_1D238+2C↑j
+loc_1D2E8:                              ; CODE XREF: room_draw_floor+2C↑j
                 pop     bx
                 pop     di
                 add     di, 142h
@@ -31254,7 +31513,7 @@ loc_1D2E8:                              ; CODE XREF: sub_1D238+2C↑j
                 jmp     loc_1D255
 ; ---------------------------------------------------------------------------
 
-loc_1D2F5:                              ; CODE XREF: sub_1D238+B8↑j
+loc_1D2F5:                              ; CODE XREF: room_draw_floor+B8↑j
                 pop     cx
                 pop     di
                 add     di, 13Eh
@@ -31263,15 +31522,16 @@ loc_1D2F5:                              ; CODE XREF: sub_1D238+B8↑j
                 jmp     loc_1D253
 ; ---------------------------------------------------------------------------
 
-locret_1D302:                           ; CODE XREF: sub_1D238+C5↑j
+locret_1D302:                           ; CODE XREF: room_draw_floor+C5↑j
                 retn
-sub_1D238       endp
+room_draw_floor endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Looks up the video offset of floor tile (0,0) for the current room's size in floor_origin_table[(h-3)*8 + (w-3)] (h, w = bytes +5, +4 of the room record at ds:[5E]), stores it in ds:[58] and builds the per-column offset list at ds:08DC (+142h per column, +13Eh per row). A 10x10 room starts at pixel (144, 29): verified by pixel comparison with the running game. [ported from cadaver1/cad 0x1d2c5 by sig16 match]
 
-sub_1D303       proc near               ; CODE XREF: sub_1DAB1+11F↓p
+room_setup_floor_origin proc near       ; CODE XREF: room_enter+11F↓p
                 mov     si, ds:5Eh
                 mov     bl, [si+4]
                 mov     bh, [si+5]
@@ -31294,12 +31554,12 @@ sub_1D303       proc near               ; CODE XREF: sub_1DAB1+11F↓p
                 mov     di, 8DCh
                 mov     es, word ptr ds:784h
 
-loc_1D33A:                              ; CODE XREF: sub_1D303+49↓j
+loc_1D33A:                              ; CODE XREF: room_setup_floor_origin+49↓j
                 mov     ax, si
                 mov     cl, bl
                 xor     ch, ch
 
-loc_1D340:                              ; CODE XREF: sub_1D303+41↓j
+loc_1D340:                              ; CODE XREF: room_setup_floor_origin+41↓j
                 stosw
                 add     ax, 142h
                 loop    loc_1D340
@@ -31307,12 +31567,12 @@ loc_1D340:                              ; CODE XREF: sub_1D303+41↓j
                 dec     bh
                 jnz     short loc_1D33A
                 retn
-sub_1D303       endp
+room_setup_floor_origin endp
 
 ; ---------------------------------------------------------------------------
-; START OF FUNCTION CHUNK FOR sub_1D504
+; START OF FUNCTION CHUNK FOR palette_set_from_st
 
-loc_1D34F:                              ; CODE XREF: sub_1D504+7↓j
+loc_1D34F:                              ; CODE XREF: palette_set_from_st+7↓j
                 push    cx
                 push    ds
                 pop     es
@@ -31321,12 +31581,12 @@ loc_1D34F:                              ; CODE XREF: sub_1D504+7↓j
                 jnz     short loc_1D35C
                 mov     si, 0F832h
 
-loc_1D35C:                              ; CODE XREF: sub_1D504-1AD↑j
+loc_1D35C:                              ; CODE XREF: palette_set_from_st-1AD↑j
                 mov     cx, 10h
                 mov     dx, 0FF0Fh
                 mov     di, dx
 
-loc_1D364:                              ; CODE XREF: sub_1D504-19A↓j
+loc_1D364:                              ; CODE XREF: palette_set_from_st-19A↓j
                 call    sub_1D373
                 mov     al, bl
                 stosb
@@ -31336,12 +31596,12 @@ loc_1D364:                              ; CODE XREF: sub_1D504-19A↓j
                                         ; ES:DX -> 17-byte palette register list
                 pop     cx
                 retn
-; END OF FUNCTION CHUNK FOR sub_1D504
+; END OF FUNCTION CHUNK FOR palette_set_from_st
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1D373       proc near               ; CODE XREF: sub_1D504:loc_1D364↑p
+sub_1D373       proc near               ; CODE XREF: palette_set_from_st:loc_1D364↑p
                 mov     bl, 0
                 lodsw
                 add     ax, ax
@@ -31564,8 +31824,8 @@ sub_1D439       endp
 
 ; Attributes: thunk
 
-sub_1D483       proc near               ; CODE XREF: sub_10247:loc_103EB↑p
-                                        ; sub_10247:loc_10403↑p ...
+sub_1D483       proc near               ; CODE XREF: game_step:loc_103EB↑p
+                                        ; game_step:loc_10403↑p ...
                 jmp     sub_18747
 sub_1D483       endp
 
@@ -31574,7 +31834,7 @@ sub_1D483       endp
 
 
 sub_1D486       proc near               ; CODE XREF: start+C3↑p
-                                        ; sub_10247+D8↑p ...
+                                        ; game_step+D8↑p ...
                 mov     ax, ds:2
                 and     ah, 0Fh
                 shl     ah, 1
@@ -31598,7 +31858,7 @@ sub_1D486       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1D4A6       proc near               ; CODE XREF: sub_12614+279↑p
+sub_1D4A6       proc near               ; CODE XREF: rucksack_grid+279↑p
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -31638,15 +31898,16 @@ sub_1D4A6       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Clears one 8000-byte plane page: map mask 0Fh, write mode 0, then rep stosw of zero (cx=0FA0h) to the segment at ds:0002. Traced: the rep stosw at 1000:D4C3 wrote zeros to VRAM pages 0000h/2000h/4000h. [ported from cadaver1/cad 0x1d4a0 by sig16 match]
 
-sub_1D4DE       proc near               ; CODE XREF: sub_188D0+3↑p
+vram_clear_page proc near               ; CODE XREF: sub_188D0+3↑p
                                         ; sub_188D0+9↑p ...
                 xor     di, di
                 mov     cx, 0FA0h
                 jmp     short $+2
 ; ---------------------------------------------------------------------------
 
-loc_1D4E5:                              ; CODE XREF: sub_1D4DE+5↑j
+loc_1D4E5:                              ; CODE XREF: vram_clear_page+5↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -31669,13 +31930,14 @@ loc_1D4E5:                              ; CODE XREF: sub_1D4DE+5↑j
                 xor     ax, ax
                 rep stosw
                 retn
-sub_1D4DE       endp
+vram_clear_page endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; For video type 'C' (ds:07AB == 43h, colour VGA): converts the 16 big-endian Atari-ST palette words at ds:si into 6-bit DAC triples (0FF0Fh..) and programs them with INT 10h AX=1002h (EGA palette registers) and AX=1012h (48 DAC registers). [ported from cadaver1/cad 0x1d4c6 by sig16 match]
 
-sub_1D504       proc near               ; CODE XREF: start+BF↑p
+palette_set_from_st proc near           ; CODE XREF: start+BF↑p
                                         ; start+151↑p ...
 
 ; FUNCTION CHUNK AT D34F SIZE 00000024 BYTES
@@ -31685,13 +31947,13 @@ sub_1D504       proc near               ; CODE XREF: start+BF↑p
                 jmp     loc_1D34F
 ; ---------------------------------------------------------------------------
 
-loc_1D50E:                              ; CODE XREF: sub_1D504+5↑j
+loc_1D50E:                              ; CODE XREF: palette_set_from_st+5↑j
                 push    cx
                 mov     es, word ptr ds:784h
                 mov     di, 0FF0Fh
                 mov     cx, 10h
 
-loc_1D519:                              ; CODE XREF: sub_1D504+31↓j
+loc_1D519:                              ; CODE XREF: palette_set_from_st+31↓j
                 lodsw
                 xchg    ah, al
                 mov     bx, ax
@@ -31729,17 +31991,17 @@ loc_1D519:                              ; CODE XREF: sub_1D504+31↓j
                                         ; BX = starting palette register
                                         ; CX = number of registers to convert
 
-loc_1D563:                              ; CODE XREF: sub_1D504+53↑j
+loc_1D563:                              ; CODE XREF: palette_set_from_st+53↑j
                 pop     cx
                 retn
-sub_1D504       endp
+palette_set_from_st endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1D565       proc near               ; CODE XREF: sub_1D504+1A↑p
-                                        ; sub_1D504+27↑p ...
+sub_1D565       proc near               ; CODE XREF: palette_set_from_st+1A↑p
+                                        ; palette_set_from_st+27↑p ...
                 and     al, al
                 jz      short loc_1D571
                 mov     dl, 3Fh ; '?'
@@ -31753,13 +32015,14 @@ loc_1D571:                              ; CODE XREF: sub_1D565+2↑j
 sub_1D565       endp
 
 ; ---------------------------------------------------------------------------
-byte_1D573      db 0                    ; DATA XREF: sub_1B8DC+47↑w
-                                        ; sub_1B8DC+51↑w ...
+byte_1D573      db 0                    ; DATA XREF: load_cadaver_ini+47↑w
+                                        ; load_cadaver_ini+51↑w ...
 
 ; =============== S U B R O U T I N E =======================================
 
+; Draws the frame wings (rows 115..199) over the room view from ANDATA.DAT block 1 (RAM 31C6h:095Ah), 16-pixel ST groups with stair-step masks on the edge groups; see docs/formats.md 6.3, tools/panel.py. Called once after the level is loaded. [ported from cadaver1/cad 0x1d523 by sig16 match]
 
-sub_1D574       proc near               ; CODE XREF: sub_1D9BA+20↓p
+screen_draw_frame proc near             ; CODE XREF: sub_1D9BA+20↓p
                                         ; sub_1D9E7+20↓p ...
                 push    ds
                 mov     ds:5FBh, al
@@ -31774,18 +32037,18 @@ sub_1D574       proc near               ; CODE XREF: sub_1D9BA+20↓p
                 mov     word ptr ss:402Ah, 24h ; '$'
                 xor     bp, bp
 
-loc_1D599:                              ; CODE XREF: sub_1D574+299↓j
+loc_1D599:                              ; CODE XREF: screen_draw_frame+299↓j
                 dec     bp
                 mov     bx, bp
 
-loc_1D59C:                              ; CODE XREF: sub_1D574+28E↓j
+loc_1D59C:                              ; CODE XREF: screen_draw_frame+28E↓j
                 mov     ch, cl
                 or      cl, cl
                 jns     short loc_1D5A5
                 jmp     loc_1D62F
 ; ---------------------------------------------------------------------------
 
-loc_1D5A5:                              ; CODE XREF: sub_1D574+2C↑j
+loc_1D5A5:                              ; CODE XREF: screen_draw_frame+2C↑j
                 add     si, ss:4026h
                 mov     dx, 3C4h
                 mov     ax, 102h
@@ -31814,7 +32077,7 @@ loc_1D5A5:                              ; CODE XREF: sub_1D574+2C↑j
                 push    si
                 push    di
 
-loc_1D5C4:                              ; CODE XREF: sub_1D574+56↓j
+loc_1D5C4:                              ; CODE XREF: screen_draw_frame+56↓j
                 movsw
                 add     si, 6
                 dec     al
@@ -31834,7 +32097,7 @@ loc_1D5C4:                              ; CODE XREF: sub_1D574+56↓j
                 push    si
                 push    di
 
-loc_1D5E3:                              ; CODE XREF: sub_1D574+75↓j
+loc_1D5E3:                              ; CODE XREF: screen_draw_frame+75↓j
                 movsw
                 add     si, 6
                 dec     al
@@ -31854,7 +32117,7 @@ loc_1D5E3:                              ; CODE XREF: sub_1D574+75↓j
                 push    si
                 push    di
 
-loc_1D602:                              ; CODE XREF: sub_1D574+94↓j
+loc_1D602:                              ; CODE XREF: screen_draw_frame+94↓j
                 movsw
                 add     si, 6
                 dec     al
@@ -31872,7 +32135,7 @@ loc_1D602:                              ; CODE XREF: sub_1D574+94↓j
                                         ; unknown register
                 mov     al, ch
 
-loc_1D61F:                              ; CODE XREF: sub_1D574+B1↓j
+loc_1D61F:                              ; CODE XREF: screen_draw_frame+B1↓j
                 movsw
                 add     si, 6
                 dec     al
@@ -31880,7 +32143,7 @@ loc_1D61F:                              ; CODE XREF: sub_1D574+B1↓j
                 sub     si, 6
                 sub     si, ss:4026h
 
-loc_1D62F:                              ; CODE XREF: sub_1D574+2E↑j
+loc_1D62F:                              ; CODE XREF: screen_draw_frame+2E↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -31963,7 +32226,7 @@ loc_1D62F:                              ; CODE XREF: sub_1D574+2E↑j
                 jmp     short loc_1D739
 ; ---------------------------------------------------------------------------
 
-loc_1D6BB:                              ; CODE XREF: sub_1D574+140↑j
+loc_1D6BB:                              ; CODE XREF: screen_draw_frame+140↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -32043,17 +32306,17 @@ loc_1D6BB:                              ; CODE XREF: sub_1D574+140↑j
                 jmp     short loc_1D73C
 ; ---------------------------------------------------------------------------
 
-loc_1D739:                              ; CODE XREF: sub_1D574+145↑j
+loc_1D739:                              ; CODE XREF: screen_draw_frame+145↑j
                 add     si, 8
 
-loc_1D73C:                              ; CODE XREF: sub_1D574+1C3↑j
+loc_1D73C:                              ; CODE XREF: screen_draw_frame+1C3↑j
                 mov     ch, cl
                 or      cl, cl
                 jns     short loc_1D745
                 jmp     loc_1D7EA
 ; ---------------------------------------------------------------------------
 
-loc_1D745:                              ; CODE XREF: sub_1D574+1CC↑j
+loc_1D745:                              ; CODE XREF: screen_draw_frame+1CC↑j
                 cmp     byte ptr ss:4025h, 0
                 jz      short loc_1D760
                 mov     al, ch
@@ -32067,7 +32330,7 @@ loc_1D745:                              ; CODE XREF: sub_1D574+1CC↑j
                 jmp     loc_1D7EA
 ; ---------------------------------------------------------------------------
 
-loc_1D760:                              ; CODE XREF: sub_1D574+1D7↑j
+loc_1D760:                              ; CODE XREF: screen_draw_frame+1D7↑j
                 add     si, ss:4028h
                 mov     dx, 3C4h
                 mov     ax, 102h
@@ -32096,7 +32359,7 @@ loc_1D760:                              ; CODE XREF: sub_1D574+1D7↑j
                 push    si
                 push    di
 
-loc_1D77F:                              ; CODE XREF: sub_1D574+211↓j
+loc_1D77F:                              ; CODE XREF: screen_draw_frame+211↓j
                 movsw
                 add     si, 6
                 dec     al
@@ -32116,7 +32379,7 @@ loc_1D77F:                              ; CODE XREF: sub_1D574+211↓j
                 push    si
                 push    di
 
-loc_1D79E:                              ; CODE XREF: sub_1D574+230↓j
+loc_1D79E:                              ; CODE XREF: screen_draw_frame+230↓j
                 movsw
                 add     si, 6
                 dec     al
@@ -32136,7 +32399,7 @@ loc_1D79E:                              ; CODE XREF: sub_1D574+230↓j
                 push    si
                 push    di
 
-loc_1D7BD:                              ; CODE XREF: sub_1D574+24F↓j
+loc_1D7BD:                              ; CODE XREF: screen_draw_frame+24F↓j
                 movsw
                 add     si, 6
                 dec     al
@@ -32154,7 +32417,7 @@ loc_1D7BD:                              ; CODE XREF: sub_1D574+24F↓j
                                         ; unknown register
                 mov     al, ch
 
-loc_1D7DA:                              ; CODE XREF: sub_1D574+26C↓j
+loc_1D7DA:                              ; CODE XREF: screen_draw_frame+26C↓j
                 movsw
                 add     si, 6
                 dec     al
@@ -32162,8 +32425,8 @@ loc_1D7DA:                              ; CODE XREF: sub_1D574+26C↓j
                 sub     si, 6
                 sub     si, ss:4028h
 
-loc_1D7EA:                              ; CODE XREF: sub_1D574+1CE↑j
-                                        ; sub_1D574+1E9↑j
+loc_1D7EA:                              ; CODE XREF: screen_draw_frame+1CE↑j
+                                        ; screen_draw_frame+1E9↑j
                 mov     al, ss:4024h
                 inc     al
                 mov     ss:4024h, al
@@ -32177,28 +32440,29 @@ loc_1D7EA:                              ; CODE XREF: sub_1D574+1CE↑j
                 jmp     loc_1D59C
 ; ---------------------------------------------------------------------------
 
-loc_1D805:                              ; CODE XREF: sub_1D574+28C↑j
+loc_1D805:                              ; CODE XREF: screen_draw_frame+28C↑j
                 sub     word ptr ss:402Ah, 4
                 inc     cl
                 jmp     loc_1D599
 ; ---------------------------------------------------------------------------
 
-loc_1D810:                              ; CODE XREF: sub_1D574+282↑j
+loc_1D810:                              ; CODE XREF: screen_draw_frame+282↑j
                 pop     ds
                 assume ds:nothing
                 cmp     byte ptr ss:4025h, 0
                 jnz     short locret_1D81C
-                call    sub_1D92F
+                call    energy_bar_fill ; Fills 22*ds:23A/ds:700 pixels of the bar with colour 4. [ported from cadaver1/cad 0x1d8de by sig16 match]
 
-locret_1D81C:                           ; CODE XREF: sub_1D574+2A3↑j
+locret_1D81C:                           ; CODE XREF: screen_draw_frame+2A3↑j
                 retn
-sub_1D574       endp
+screen_draw_frame endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Copies 1F40h (8000) bytes = one EGA plane page from the segment at ds:0 to the segment at ds:2 with the VGA latches (write mode 1). [ported from cadaver1/cad 0x1d7cc by sig16 match]
 
-sub_1D81D       proc near               ; CODE XREF: sub_136E4+1E↑p
+vram_copy_page  proc near               ; CODE XREF: map_show+1E↑p
                                         ; sub_18901+11↑p ...
                 xor     si, si
                 xor     di, di
@@ -32207,22 +32471,23 @@ sub_1D81D       proc near               ; CODE XREF: sub_136E4+1E↑p
 ; ---------------------------------------------------------------------------
 
 loc_1D826:                              ; CODE XREF: sub_1894D+A↑p
-                                        ; sub_1D81D+7↑j
-                call    sub_1D838
+                                        ; vram_copy_page+7↑j
+                call    vga_set_latch_copy_mode ; Programs the VGA: sequencer map mask 0Fh, GC mode 1 (write mode 1), colour-don't-care 0, no rotate/function; used before latch copies. [ported from cadaver1/cad 0x1d7e7 by sig24 match]
                 mov     ax, ds
                 mov     es, word ptr ds:2
                 mov     ds, word ptr ds:0
                 rep movsb
                 mov     ds, ax
                 retn
-sub_1D81D       endp
+vram_copy_page  endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Programs the VGA: sequencer map mask 0Fh, GC mode 1 (write mode 1), colour-don't-care 0, no rotate/function; used before latch copies. [ported from cadaver1/cad 0x1d7e7 by sig24 match]
 
-sub_1D838       proc near               ; CODE XREF: sub_1365D↑p
-                                        ; sub_1D81D:loc_1D826↑p
+vga_set_latch_copy_mode proc near       ; CODE XREF: sub_1365D↑p
+                                        ; vram_copy_page:loc_1D826↑p
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -32242,7 +32507,7 @@ sub_1D838       proc near               ; CODE XREF: sub_1365D↑p
                                         ; 3-4: fn for write modes 00 and 02
                                         ;      00=no change; 01=AND; 10=OR; 11=XOR
                 retn
-sub_1D838       endp
+vga_set_latch_copy_mode endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -32352,7 +32617,7 @@ sub_1D84F       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1D8D8       proc near               ; CODE XREF: sub_10247:loc_10484↑p
+sub_1D8D8       proc near               ; CODE XREF: game_step:loc_10484↑p
                 push    ax
                 push    bx
                 mov     ax, ds:2
@@ -32387,14 +32652,15 @@ sub_1D8D8       endp
 ; [00000001 BYTES: COLLAPSED FUNCTION nullsub_1. PRESS NUMPAD+ TO EXPAND]
 ; ---------------------------------------------------------------------------
                 mov     si, 0F812h
-                call    sub_1D504
+                call    palette_set_from_st ; For video type 'C' (ds:07AB == 43h, colour VGA): converts the 16 big-endian Atari-ST palette words at ds:si into 6-bit DAC triples (0FF0Fh..) and programs them with INT 10h AX=1002h (EGA palette registers) and AX=1012h (48 DAC registers). [ported from cadaver1/cad 0x1d4c6 by sig16 match]
                 retn
 
 ; =============== S U B R O U T I N E =======================================
 
+; Clears the 22x6 bar box at (277,143) then calls energy_bar_fill. [ported from cadaver1/cad 0x1d8c3 by sig16 match]
 
-sub_1D914       proc near               ; CODE XREF: sub_10247+A2↑p
-                                        ; sub_1821D+56↑p ...
+energy_bar_draw proc near               ; CODE XREF: game_step+A2↑p
+                                        ; energy_change+56↑p ...
                 push    ax
                 push    cx
                 push    dx
@@ -32405,20 +32671,21 @@ sub_1D914       proc near               ; CODE XREF: sub_10247+A2↑p
                 mov     dl, 8Fh
                 mov     ax, 115h
                 call    sub_15DCC
-                call    sub_1D92F
+                call    energy_bar_fill ; Fills 22*ds:23A/ds:700 pixels of the bar with colour 4. [ported from cadaver1/cad 0x1d8de by sig16 match]
                 pop     bx
                 pop     dx
                 pop     cx
                 pop     ax
                 retn
-sub_1D914       endp
+energy_bar_draw endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Fills 22*ds:23A/ds:700 pixels of the bar with colour 4. [ported from cadaver1/cad 0x1d8de by sig16 match]
 
-sub_1D92F       proc near               ; CODE XREF: sub_1D574+2A5↑p
-                                        ; sub_1D914+13↑p
+energy_bar_fill proc near               ; CODE XREF: screen_draw_frame+2A5↑p
+                                        ; energy_bar_draw+13↑p
                 mov     bx, ds:23Ah
                 or      bx, bx
                 jz      short locret_1D950
@@ -32433,9 +32700,9 @@ sub_1D92F       proc near               ; CODE XREF: sub_1D574+2A5↑p
                 mov     ax, 115h
                 call    sub_15DCC
 
-locret_1D950:                           ; CODE XREF: sub_1D92F+6↑j
+locret_1D950:                           ; CODE XREF: energy_bar_fill+6↑j
                 retn
-sub_1D92F       endp
+energy_bar_fill endp
 
 ; ---------------------------------------------------------------------------
                 push    ax
@@ -32494,12 +32761,12 @@ loc_1D989:                              ; CODE XREF: seg000:D997↓j
 
 loc_1D99C:                              ; CODE XREF: seg000:D9A8↓j
                 mov     si, 89Ch
-                call    sub_1D504
+                call    palette_set_from_st ; For video type 'C' (ds:07AB == 43h, colour VGA): converts the 16 big-endian Atari-ST palette words at ds:si into 6-bit DAC triples (0FF0Fh..) and programs them with INT 10h AX=1002h (EGA palette registers) and AX=1012h (48 DAC registers). [ported from cadaver1/cad 0x1d4c6 by sig16 match]
                 mov     si, 8BCh
-                call    sub_1D504
+                call    palette_set_from_st ; For video type 'C' (ds:07AB == 43h, colour VGA): converts the 16 big-endian Atari-ST palette words at ds:si into 6-bit DAC triples (0FF0Fh..) and programs them with INT 10h AX=1002h (EGA palette registers) and AX=1012h (48 DAC registers). [ported from cadaver1/cad 0x1d4c6 by sig16 match]
                 loop    loc_1D99C
                 mov     si, 0F812h
-                call    sub_1D504
+                call    palette_set_from_st ; For video type 'C' (ds:07AB == 43h, colour VGA): converts the 16 big-endian Atari-ST palette words at ds:si into 6-bit DAC triples (0FF0Fh..) and programs them with INT 10h AX=1002h (EGA palette registers) and AX=1012h (48 DAC registers). [ported from cadaver1/cad 0x1d4c6 by sig16 match]
                 pop     ds
                 pop     es
                 pop     di
@@ -32528,7 +32795,7 @@ sub_1D9BA       proc near               ; CODE XREF: sub_12CAC↑p
                 mov     word ptr ss:4028h, 1EF0h
                 mov     ax, 0
                 mov     byte ptr ss:4025h, 0
-                call    sub_1D574
+                call    screen_draw_frame ; Draws the frame wings (rows 115..199) over the room view from ANDATA.DAT block 1 (RAM 31C6h:095Ah), 16-pixel ST groups with stair-step masks on the edge groups; see docs/formats.md 6.3, tools/panel.py. Called once after the level is loaded. [ported from cadaver1/cad 0x1d523 by sig16 match]
                 pop     ds
                 pop     es
                 pop     di
@@ -32545,7 +32812,7 @@ sub_1D9BA       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1D9E7       proc near               ; CODE XREF: sub_1DAB1+2A4↓p
+sub_1D9E7       proc near               ; CODE XREF: room_enter+2A4↓p
                 push    ax
                 push    bx
                 push    cx
@@ -32559,7 +32826,7 @@ sub_1D9E7       proc near               ; CODE XREF: sub_1DAB1+2A4↓p
                 mov     word ptr ss:4028h, 0
                 mov     ax, 0
                 mov     byte ptr ss:4025h, 0
-                call    sub_1D574
+                call    screen_draw_frame ; Draws the frame wings (rows 115..199) over the room view from ANDATA.DAT block 1 (RAM 31C6h:095Ah), 16-pixel ST groups with stair-step masks on the edge groups; see docs/formats.md 6.3, tools/panel.py. Called once after the level is loaded. [ported from cadaver1/cad 0x1d523 by sig16 match]
                 pop     ds
                 pop     es
                 pop     di
@@ -32576,7 +32843,7 @@ sub_1D9E7       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1DA14       proc near               ; CODE XREF: sub_10247+1D1↑p
+sub_1DA14       proc near               ; CODE XREF: game_step+1D1↑p
                                         ; sub_13539+5↑p ...
                 push    ax
                 push    bx
@@ -32591,7 +32858,7 @@ sub_1DA14       proc near               ; CODE XREF: sub_10247+1D1↑p
                 mov     word ptr ss:4028h, 0
                 mov     ax, 0
                 mov     byte ptr ss:4025h, 1
-                call    sub_1D574
+                call    screen_draw_frame ; Draws the frame wings (rows 115..199) over the room view from ANDATA.DAT block 1 (RAM 31C6h:095Ah), 16-pixel ST groups with stair-step masks on the edge groups; see docs/formats.md 6.3, tools/panel.py. Called once after the level is loaded. [ported from cadaver1/cad 0x1d523 by sig16 match]
                 pop     ds
                 pop     es
                 pop     di
@@ -32622,7 +32889,7 @@ sub_1DA41       proc near               ; CODE XREF: sub_124EF↑p
                 mov     word ptr ss:4028h, 0
                 mov     ax, 1
                 mov     byte ptr ss:4025h, 1
-                call    sub_1D574
+                call    screen_draw_frame ; Draws the frame wings (rows 115..199) over the room view from ANDATA.DAT block 1 (RAM 31C6h:095Ah), 16-pixel ST groups with stair-step masks on the edge groups; see docs/formats.md 6.3, tools/panel.py. Called once after the level is loaded. [ported from cadaver1/cad 0x1d523 by sig16 match]
                 pop     ds
                 pop     es
                 pop     di
@@ -32645,7 +32912,7 @@ sub_1DA70       proc near               ; CODE XREF: start:loc_10191↑p
                 mov     byte ptr ds:606h, 0
                 xor     dx, dx
                 mov     ax, 3
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     ds:5Eh, di
                 mov     dx, 1
                 mov     cx, 2
@@ -32653,7 +32920,7 @@ sub_1DA70       proc near               ; CODE XREF: start:loc_10191↑p
 
 loc_1DA89:                              ; CODE XREF: sub_1DA70+37↓j
                 mov     al, 3
-                call    sub_141A1
+                call    list_next       ; Iterates a list section: al = section (3 doors/zones, 8 carried things ...), dx = index (-1 start); returns the next non-empty entry in di (dx = its index, SF set at the end). [ported from cadaver1/cad 0x1415c by sig16 match]
                 or      dx, dx
                 js      short locret_1DAA9
                 inc     byte ptr [di+1Bh]
@@ -32675,23 +32942,24 @@ sub_1DA70       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1DAAA       proc near               ; CODE XREF: sub_10247+80C↑p
+sub_1DAAA       proc near               ; CODE XREF: game_step+80C↑p
                 mov     byte ptr ds:606h, 0FFh
-                jmp     short $+2
+                jmp     short $+2       ; Loads and enters room ds:232h: fetches the player/room records (sub_1410E), sets ds:5Ch (player position record) / ds:5Eh (room record), calls room_set_bounds, floor origin setup, then sub_14A00 (build objects, walls, exits). Can be called directly in the emulator for any valid room number (tools/emu_call.py) - used as ground truth for exits and wall limits of all 72 rooms of level 1. [ported from cadaver1/cad 0x1da60 by sig16 match]
 sub_1DAAA       endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Loads and enters room ds:232h: fetches the player/room records (sub_1410E), sets ds:5Ch (player position record) / ds:5Eh (room record), calls room_set_bounds, floor origin setup, then sub_14A00 (build objects, walls, exits). Can be called directly in the emulator for any valid room number (tools/emu_call.py) - used as ground truth for exits and wall limits of all 72 rooms of level 1. [ported from cadaver1/cad 0x1da60 by sig16 match]
 
-sub_1DAB1       proc near               ; CODE XREF: start:loc_101B2↑p
-                                        ; sub_10247+7D7↑p ...
+room_enter      proc near               ; CODE XREF: start:loc_101B2↑p
+                                        ; game_step+7D7↑p ...
                 call    sub_116A9
                 call    sub_1DEA3
                 call    sub_1DED3
                 xor     dx, dx
                 mov     ax, 6
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     ds:5Ch, di
                 mov     ax, [di+6]
                 call    sub_121CD
@@ -32701,9 +32969,9 @@ sub_1DAB1       proc near               ; CODE XREF: start:loc_101B2↑p
                 mov     dx, 0
                 mov     ds:232h, dx
 
-loc_1DADB:                              ; CODE XREF: sub_1DAB1+21↑j
+loc_1DADB:                              ; CODE XREF: room_enter+21↑j
                 mov     ax, 3
-                call    sub_14153
+                call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     al, [di+2]
                 mov     ds:6C1h, al
                 mov     al, [di+2]
@@ -32727,18 +32995,18 @@ loc_1DADB:                              ; CODE XREF: sub_1DAB1+21↑j
                 pop     si
                 inc     word ptr ds:582h
 
-loc_1DB20:                              ; CODE XREF: sub_1DAB1+4C↑j
+loc_1DB20:                              ; CODE XREF: room_enter+4C↑j
                 cmp     byte ptr ds:606h, 0
                 jnz     short loc_1DB2A
                 jmp     loc_1DBC9
 ; ---------------------------------------------------------------------------
 
-loc_1DB2A:                              ; CODE XREF: sub_1DAB1+74↑j
+loc_1DB2A:                              ; CODE XREF: room_enter+74↑j
                 jns     short loc_1DB2F
                 jmp     loc_1DBC9
 ; ---------------------------------------------------------------------------
 
-loc_1DB2F:                              ; CODE XREF: sub_1DAB1:loc_1DB2A↑j
+loc_1DB2F:                              ; CODE XREF: room_enter:loc_1DB2A↑j
                 mov     dl, [di+1]
                 mov     dh, [di+3]
                 mov     es, word ptr ds:26h
@@ -32756,7 +33024,7 @@ loc_1DB2F:                              ; CODE XREF: sub_1DAB1:loc_1DB2A↑j
                 jmp     short loc_1DB77
 ; ---------------------------------------------------------------------------
 
-loc_1DB5B:                              ; CODE XREF: sub_1DAB1+9D↑j
+loc_1DB5B:                              ; CODE XREF: room_enter+9D↑j
                 mov     dl, [di+4]
                 shl     dl, 1
                 shl     dl, 1
@@ -32765,7 +33033,7 @@ loc_1DB5B:                              ; CODE XREF: sub_1DAB1+9D↑j
                 jmp     short loc_1DB77
 ; ---------------------------------------------------------------------------
 
-loc_1DB68:                              ; CODE XREF: sub_1DAB1+96↑j
+loc_1DB68:                              ; CODE XREF: room_enter+96↑j
                 sub     cl, dl
                 mov     dl, [si]
                 and     dl, 7
@@ -32774,8 +33042,8 @@ loc_1DB68:                              ; CODE XREF: sub_1DAB1+96↑j
                 shl     cl, 1
                 add     dl, cl
 
-loc_1DB77:                              ; CODE XREF: sub_1DAB1+A8↑j
-                                        ; sub_1DAB1+B5↑j
+loc_1DB77:                              ; CODE XREF: room_enter+A8↑j
+                                        ; room_enter+B5↑j
                 mov     [si], dl
                 mov     cx, ds:594h
                 or      cx, cx
@@ -32789,7 +33057,7 @@ loc_1DB77:                              ; CODE XREF: sub_1DAB1+A8↑j
                 jmp     short loc_1DBB0
 ; ---------------------------------------------------------------------------
 
-loc_1DB93:                              ; CODE XREF: sub_1DAB1+D5↑j
+loc_1DB93:                              ; CODE XREF: room_enter+D5↑j
                 mov     dh, [di+5]
                 shl     dh, 1
                 shl     dh, 1
@@ -32798,7 +33066,7 @@ loc_1DB93:                              ; CODE XREF: sub_1DAB1+D5↑j
                 jmp     short loc_1DBB0
 ; ---------------------------------------------------------------------------
 
-loc_1DBA0:                              ; CODE XREF: sub_1DAB1+CE↑j
+loc_1DBA0:                              ; CODE XREF: room_enter+CE↑j
                 sub     cl, dh
                 mov     dh, [si+1]
                 and     dh, 7
@@ -32807,8 +33075,8 @@ loc_1DBA0:                              ; CODE XREF: sub_1DAB1+CE↑j
                 shl     cl, 1
                 add     dh, cl
 
-loc_1DBB0:                              ; CODE XREF: sub_1DAB1+E0↑j
-                                        ; sub_1DAB1+ED↑j
+loc_1DBB0:                              ; CODE XREF: room_enter+E0↑j
+                                        ; room_enter+ED↑j
                 mov     [si+1], dh
                 mov     dl, [si+2]
                 sub     dl, [di+1Eh]
@@ -32820,36 +33088,36 @@ loc_1DBB0:                              ; CODE XREF: sub_1DAB1+E0↑j
                 add     dl, al
                 mov     [si+2], dl
 
-loc_1DBC9:                              ; CODE XREF: sub_1DAB1+76↑j
-                                        ; sub_1DAB1+7B↑j
+loc_1DBC9:                              ; CODE XREF: room_enter+76↑j
+                                        ; room_enter+7B↑j
                 mov     ds:5Eh, di
-                call    sub_11A6E
-                call    sub_1D303
-                call    sub_14A45
+                call    room_set_bounds ; ds:5F4 / ds:5F5 = room width / height * 8 (record bytes +4/+5): the first x1/y1 outside the floor, used by collision_test. [ported from cadaver1/cad 0x11a29 by sig16 match]
+                call    room_setup_floor_origin ; Looks up the video offset of floor tile (0,0) for the current room's size in floor_origin_table[(h-3)*8 + (w-3)] (h, w = bytes +5, +4 of the room record at ds:[5E]), stores it in ds:[58] and builds the per-column offset list at ds:08DC (+142h per column, +13Eh per row). A 10x10 room starts at pixel (144, 29): verified by pixel comparison with the running game. [ported from cadaver1/cad 0x1d2c5 by sig16 match]
+                call    room_build_objects ; Builds the 50-byte object entries from the room list (1000:4A00..4C50, layout in docs/formats.md 6.12), then room_setup_walls and the exit list (1000:4CFA..4ECD, reproduced in tools/roomexits.py). [ported from cadaver1/cad 0x14a00 by sig16 match]
                 cmp     byte ptr ds:606h, 0
                 jnz     short loc_1DBE0
                 jmp     loc_1DD07
 ; ---------------------------------------------------------------------------
 
-loc_1DBE0:                              ; CODE XREF: sub_1DAB1+12A↑j
-                                        ; sub_1DAB1:loc_1DD04↓j
+loc_1DBE0:                              ; CODE XREF: room_enter+12A↑j
+                                        ; room_enter:loc_1DD04↓j
                 mov     si, ds:5Ch
                 mov     es, word ptr ds:26h
                 mov     di, ds:28h
                 mov     dl, [si]
                 mov     dh, [si+1]
                 mov     ch, [si+2]
-                call    sub_11725
+                call    collision_test  ; Collision test for a box. In: dl,dh = x1,y1, ch = z of the mover (z-bottom), es:di = the mover's sprite block header (box sizes at +10h,+12h,+14h), si = its position record. Out: list of overlapped objects (position record pointers) at ds:[3Ch] (count in its first byte; first+1 = FDh when a solid object or the room boundary is hit; FFh = blocked by a door rectangle), ZF = no overlap. Checks z<0, z+h>=F0, x1>=ds:5F4, y1>=ds:5F5, the wall corner (x0<=ds:5DF and y0<=ds:5E0), x0<ds:5D2, y0<ds:5D1, the door rectangles ds:5E4.., then every object entry (x/y/z interval overlap, all inclusive). An entry is solid when entry[14h] is negative (FFh by default, set to the entry number for objects whose sprite header flag (byte 0Ch) bit 0 is set, i.e. flat floor things). [ported from cadaver1/cad 0x116e0 by sig16 match]
                 jnz     short loc_1DBFC
                 jmp     loc_1DD07
 ; ---------------------------------------------------------------------------
 
-loc_1DBFC:                              ; CODE XREF: sub_1DAB1+146↑j
+loc_1DBFC:                              ; CODE XREF: room_enter+146↑j
                 jns     short loc_1DC01
                 jmp     loc_1DD7B
 ; ---------------------------------------------------------------------------
 
-loc_1DC01:                              ; CODE XREF: sub_1DAB1:loc_1DBFC↑j
+loc_1DC01:                              ; CODE XREF: room_enter:loc_1DBFC↑j
                 mov     bx, ds:3Ch
                 mov     cl, [bx+1]
                 cmp     cl, 0FDh
@@ -32857,7 +33125,7 @@ loc_1DC01:                              ; CODE XREF: sub_1DAB1:loc_1DBFC↑j
                 jmp     loc_1DD7B
 ; ---------------------------------------------------------------------------
 
-loc_1DC10:                              ; CODE XREF: sub_1DAB1+15A↑j
+loc_1DC10:                              ; CODE XREF: room_enter+15A↑j
                 add     bx, 2
                 mov     si, ds:52h
                 mov     bp, 0Fh
@@ -32870,29 +33138,29 @@ loc_1DC10:                              ; CODE XREF: sub_1DAB1+15A↑j
                 jmp     short loc_1DC47
 ; ---------------------------------------------------------------------------
 
-loc_1DC30:                              ; CODE XREF: sub_1DAB1+175↑j
+loc_1DC30:                              ; CODE XREF: room_enter+175↑j
                 xor     bp, 1
                 jmp     short loc_1DC47
 ; ---------------------------------------------------------------------------
 
-loc_1DC35:                              ; CODE XREF: sub_1DAB1+16E↑j
+loc_1DC35:                              ; CODE XREF: room_enter+16E↑j
                 test    byte ptr ds:608h, 8
                 jz      short loc_1DC41
                 xor     bp, 4
                 jmp     short loc_1DC47
 ; ---------------------------------------------------------------------------
 
-loc_1DC41:                              ; CODE XREF: sub_1DAB1+189↑j
+loc_1DC41:                              ; CODE XREF: room_enter+189↑j
                 xor     bp, 8
                 mov     dl, [si+2]
 
-loc_1DC47:                              ; CODE XREF: sub_1DAB1+17D↑j
-                                        ; sub_1DAB1+182↑j ...
+loc_1DC47:                              ; CODE XREF: room_enter+17D↑j
+                                        ; room_enter+182↑j ...
                 mov     ds:60Bh, dl
                 mov     ds:60Ch, dh
                 mov     ds:60Dh, ch
 
-loc_1DC53:                              ; CODE XREF: sub_1DAB1+250↓j
+loc_1DC53:                              ; CODE XREF: room_enter+250↓j
                 mov     si, [bx]
                 add     bx, 2
                 mov     di, [si+8]
@@ -32906,7 +33174,7 @@ loc_1DC53:                              ; CODE XREF: sub_1DAB1+250↓j
                 mov     dl, ds:60Bh
                 mov     dh, ds:60Ch
                 mov     ch, ds:60Dh
-                call    sub_11D06
+                call    arrival_free_spot ; Free-spot search for an object that stands on the player's landing spot after a door (called by room_enter 1DA60 up to twice per object, mask in bp: 0Fh minus the direction back to the door, then 3Fh). The box dl,dh,ch (x1, y1, z) of the object (size from its sprite header, es:di) is shifted by the (mask, handler) table in the code segment just before it (cs:1CD4 in the Payoff; mask: bit 1 up, 2 down, 4 left, 8 right, 10h z up, 20h z down) in growing steps of 4; every try is tested against the room (ds:5F4/5F5, ds:5D1/5D2, z) and all other engine entries; returns ZF clear with the shifted registers when a spot was found. See docs/formats.md (landing after a door). [ported from cadaver1/cad 0x11cc1 by sig16 match]
                 jz      short loc_1DC97
                 pop     bp
                 pop     si
@@ -32925,7 +33193,7 @@ loc_1DC53:                              ; CODE XREF: sub_1DAB1+250↓j
                 jmp     short loc_1DCE6
 ; ---------------------------------------------------------------------------
 
-loc_1DC97:                              ; CODE XREF: sub_1DAB1+1C4↑j
+loc_1DC97:                              ; CODE XREF: room_enter+1C4↑j
                 pop     bp
                 pop     si
                 pop     di
@@ -32943,7 +33211,7 @@ loc_1DC97:                              ; CODE XREF: sub_1DAB1+1C4↑j
                 mov     dh, ds:60Ch
                 mov     ch, ds:60Dh
                 mov     bp, 3Fh ; '?'
-                call    sub_11D06
+                call    arrival_free_spot ; Free-spot search for an object that stands on the player's landing spot after a door (called by room_enter 1DA60 up to twice per object, mask in bp: 0Fh minus the direction back to the door, then 3Fh). The box dl,dh,ch (x1, y1, z) of the object (size from its sprite header, es:di) is shifted by the (mask, handler) table in the code segment just before it (cs:1CD4 in the Payoff; mask: bit 1 up, 2 down, 4 left, 8 right, 10h z up, 20h z down) in growing steps of 4; every try is tested against the room (ds:5F4/5F5, ds:5D1/5D2, z) and all other engine entries; returns ZF clear with the shifted registers when a spot was found. See docs/formats.md (landing after a door). [ported from cadaver1/cad 0x11cc1 by sig16 match]
                 jz      short loc_1DCDE
                 pop     bp
                 pop     si
@@ -32962,7 +33230,7 @@ loc_1DC97:                              ; CODE XREF: sub_1DAB1+1C4↑j
                 jmp     short loc_1DCE6
 ; ---------------------------------------------------------------------------
 
-loc_1DCDE:                              ; CODE XREF: sub_1DAB1+20B↑j
+loc_1DCDE:                              ; CODE XREF: room_enter+20B↑j
                 pop     bp
                 pop     si
                 pop     di
@@ -32971,8 +33239,8 @@ loc_1DCDE:                              ; CODE XREF: sub_1DAB1+20B↑j
                 jmp     loc_1DD86
 ; ---------------------------------------------------------------------------
 
-loc_1DCE6:                              ; CODE XREF: sub_1DAB1+1E4↑j
-                                        ; sub_1DAB1+22B↑j
+loc_1DCE6:                              ; CODE XREF: room_enter+1E4↑j
+                                        ; room_enter+22B↑j
                 push    ax
                 push    bx
                 push    cx
@@ -32998,12 +33266,12 @@ loc_1DCE6:                              ; CODE XREF: sub_1DAB1+1E4↑j
                 jmp     loc_1DC53
 ; ---------------------------------------------------------------------------
 
-loc_1DD04:                              ; CODE XREF: sub_1DAB1+24E↑j
+loc_1DD04:                              ; CODE XREF: room_enter+24E↑j
                 jmp     loc_1DBE0
 ; ---------------------------------------------------------------------------
 
-loc_1DD07:                              ; CODE XREF: sub_1DAB1+12C↑j
-                                        ; sub_1DAB1+148↑j
+loc_1DD07:                              ; CODE XREF: room_enter+12C↑j
+                                        ; room_enter+148↑j
                 cmp     byte ptr ds:606h, 0
                 js      short loc_1DD70
                 mov     ax, ds:0
@@ -33015,10 +33283,10 @@ loc_1DD07:                              ; CODE XREF: sub_1DAB1+12C↑j
                 jnz     short loc_1DD25
                 xchg    cx, bx
 
-loc_1DD25:                              ; CODE XREF: sub_1DAB1+270↑j
+loc_1DD25:                              ; CODE XREF: room_enter+270↑j
                 mov     ds:2, cx
 
-loc_1DD29:                              ; CODE XREF: sub_1DAB1+264↑j
+loc_1DD29:                              ; CODE XREF: room_enter+264↑j
                 mov     ax, ds:5Eh
                 push    si
                 mov     si, ds:84h
@@ -33030,8 +33298,8 @@ loc_1DD29:                              ; CODE XREF: sub_1DAB1+264↑j
                 mov     ds:84h, si
                 inc     word ptr ds:226h
                 pop     si
-                call    sub_1D4DE
-                call    sub_1D238
+                call    vram_clear_page ; Clears one 8000-byte plane page: map mask 0Fh, write mode 0, then rep stosw of zero (cx=0FA0h) to the segment at ds:0002. Traced: the rep stosw at 1000:D4C3 wrote zeros to VRAM pages 0000h/2000h/4000h. [ported from cadaver1/cad 0x1d4a0 by sig16 match]
+                call    room_draw_floor ; Draws the isometric floor of the current room: ds:[5E] = room record (+4 width, +5 height in cells), ds:[38] = floor map (tile id bytes, 0 = no tile, one padding column/row), tile bitmap = ds:[10] + id*168h (360 bytes: mask + 4 colour planes of 32x18, segment ds:[0E]). Cell (col,row) goes to di + col*142h + row*13Eh (+16 px/+8 lines per column, -16 px/+8 lines per row). Each tile is queued as a 16-byte draw entry (ds:[34]) and drawn with the OR blit sub_19080. Output matches the running game (tools/roomview.py). [ported from cadaver1/cad 0x1d1fa by sig16 match]
                 call    sub_1D1EE
                 call    sub_15750
                 call    sub_1D9E7
@@ -33039,58 +33307,59 @@ loc_1DD29:                              ; CODE XREF: sub_1DAB1+264↑j
                 jz      short loc_1DD62
                 call    sub_124EF
 
-loc_1DD62:                              ; CODE XREF: sub_1DAB1+2AC↑j
-                call    sub_1DD91
+loc_1DD62:                              ; CODE XREF: room_enter+2AC↑j
+                call    room_draw_name  ; Builds the room name at ds:7EC from the current room record (ds:5E): prefix string (room_name_prefix) + space + base string (room_name_base), in the language-dependent order of ds:70B (1 = base first), cuts it to 15 chars, draws it centred in the 108-pixel box at x=202,y=186 with text_draw_centred, then calls status_draw_day. [ported from cadaver1/cad 0x1dd40 by sig16 match]
                 mov     si, ds:2
                 mov     di, ds:20h
                 call    sub_18901
 
-loc_1DD70:                              ; CODE XREF: sub_1DAB1+25B↑j
+loc_1DD70:                              ; CODE XREF: room_enter+25B↑j
                 mov     byte ptr ds:606h, 1
                 call    nullsub_2
                 xor     ax, ax
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_1DD7B:                              ; CODE XREF: sub_1DAB1+14D↑j
-                                        ; sub_1DAB1+15C↑j
+loc_1DD7B:                              ; CODE XREF: room_enter+14D↑j
+                                        ; room_enter+15C↑j
                 mov     byte ptr ds:606h, 1
                 mov     ax, 0FFFDh
                 or      ax, ax
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_1DD86:                              ; CODE XREF: sub_1DAB1+232↑j
+loc_1DD86:                              ; CODE XREF: room_enter+232↑j
                 mov     byte ptr ds:606h, 1
                 mov     ax, 0FFFDh
                 or      ax, ax
                 retn
-sub_1DAB1       endp
+room_enter      endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Builds the room name at ds:7EC from the current room record (ds:5E): prefix string (room_name_prefix) + space + base string (room_name_base), in the language-dependent order of ds:70B (1 = base first), cuts it to 15 chars, draws it centred in the 108-pixel box at x=202,y=186 with text_draw_centred, then calls status_draw_day. [ported from cadaver1/cad 0x1dd40 by sig16 match]
 
-sub_1DD91       proc near               ; CODE XREF: sub_1DAB1:loc_1DD62↑p
+room_draw_name  proc near               ; CODE XREF: room_enter:loc_1DD62↑p
                 mov     bx, 7ECh
                 mov     si, ds:5Eh
                 mov     al, ds:70Bh
                 cmp     al, 1
                 jnz     short loc_1DDAB
-                call    sub_1DDE3
+                call    room_name_base  ; Appends the string whose id is word table ds:48[ room record byte +0x1A ] (byte-swapped word; MP1 trailer +1630, 20 words) to the name buffer; byte >= 0x80 = none. [ported from cadaver1/cad 0x1dd92 by sig16 match]
                 mov     byte ptr [bx], 20h ; ' '
                 inc     bx
-                call    sub_1DDD1
+                call    room_name_prefix ; Appends the string whose id is the word at room record +0x18 (negative = none) to the name buffer in bx. [ported from cadaver1/cad 0x1dd80 by sig16 match]
                 jmp     short loc_1DDB5
 ; ---------------------------------------------------------------------------
 
-loc_1DDAB:                              ; CODE XREF: sub_1DD91+C↑j
-                call    sub_1DDD1
+loc_1DDAB:                              ; CODE XREF: room_draw_name+C↑j
+                call    room_name_prefix ; Appends the string whose id is the word at room record +0x18 (negative = none) to the name buffer in bx. [ported from cadaver1/cad 0x1dd80 by sig16 match]
                 mov     byte ptr [bx], 20h ; ' '
                 inc     bx
-                call    sub_1DDE3
+                call    room_name_base  ; Appends the string whose id is word table ds:48[ room record byte +0x1A ] (byte-swapped word; MP1 trailer +1630, 20 words) to the name buffer; byte >= 0x80 = none. [ported from cadaver1/cad 0x1dd92 by sig16 match]
 
-loc_1DDB5:                              ; CODE XREF: sub_1DD91+18↑j
+loc_1DDB5:                              ; CODE XREF: room_draw_name+18↑j
                 mov     byte ptr [bx], 0
                 mov     di, 7ECh
                 cmp     bx, di
@@ -33099,37 +33368,39 @@ loc_1DDB5:                              ; CODE XREF: sub_1DD91+18↑j
                 mov     ch, 6Ch ; 'l'
                 mov     ax, 0CAh
                 mov     dh, 0BAh
-                call    sub_1878D
+                call    text_draw_centred ; dh = y, ax = box x, ch = box width, di = string: x = box x + (width - 7*strlen)/2, then falls into text_draw. [ported from cadaver1/cad 0x18738 by sig48 match]
 
-loc_1DDCD:                              ; CODE XREF: sub_1DD91+2C↑j
-                call    sub_1DE06
+loc_1DDCD:                              ; CODE XREF: room_draw_name+2C↑j
+                call    status_draw_day ; Clears the 60x7 box at (252,157) and draws "DAY n" (n = ds:5B2 + 1) centred in it. [ported from cadaver1/cad 0x1ddb5 by sig16 match]
                 retn
-sub_1DD91       endp
+room_draw_name  endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Appends the string whose id is the word at room record +0x18 (negative = none) to the name buffer in bx. [ported from cadaver1/cad 0x1dd80 by sig16 match]
 
-sub_1DDD1       proc near               ; CODE XREF: sub_1DD91+15↑p
-                                        ; sub_1DD91:loc_1DDAB↑p
+room_name_prefix proc near              ; CODE XREF: room_draw_name+15↑p
+                                        ; room_draw_name:loc_1DDAB↑p
                 mov     dx, [si+18h]
                 or      dx, dx
                 js      short locret_1DDE2
-                call    sub_175FB
+                call    text_get_string ; dx = string index. bp = text_strings_ptr + table[text_offsets_ptr + 2*dx] (both ss-relative), stores dx in ds:023C, then text6_decode. The table is the .LNG offset table converted to little endian; the string area is the .LNG string area minus its first two bytes. [ported from cadaver1/cad 0x175af by sig16 match]
                 xchg    bx, si
                 call    sub_19CEC
                 xchg    bx, si
 
-locret_1DDE2:                           ; CODE XREF: sub_1DDD1+5↑j
+locret_1DDE2:                           ; CODE XREF: room_name_prefix+5↑j
                 retn
-sub_1DDD1       endp
+room_name_prefix endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Appends the string whose id is word table ds:48[ room record byte +0x1A ] (byte-swapped word; MP1 trailer +1630, 20 words) to the name buffer; byte >= 0x80 = none. [ported from cadaver1/cad 0x1dd92 by sig16 match]
 
-sub_1DDE3       proc near               ; CODE XREF: sub_1DD91+E↑p
-                                        ; sub_1DD91+21↑p
+room_name_base  proc near               ; CODE XREF: room_draw_name+E↑p
+                                        ; room_draw_name+21↑p
                 xor     ah, ah
                 mov     al, [si+1Ah]
                 or      al, al
@@ -33140,21 +33411,22 @@ sub_1DDE3       proc near               ; CODE XREF: sub_1DD91+E↑p
                 add     di, ax
                 mov     dx, [di]
                 xchg    dl, dh
-                call    sub_175FB
+                call    text_get_string ; dx = string index. bp = text_strings_ptr + table[text_offsets_ptr + 2*dx] (both ss-relative), stores dx in ds:023C, then text6_decode. The table is the .LNG offset table converted to little endian; the string area is the .LNG string area minus its first two bytes. [ported from cadaver1/cad 0x175af by sig16 match]
                 xchg    si, bx
                 call    sub_19CEC
                 xchg    si, bx
 
-locret_1DE05:                           ; CODE XREF: sub_1DDE3+7↑j
+locret_1DE05:                           ; CODE XREF: room_name_base+7↑j
                 retn
-sub_1DDE3       endp
+room_name_base  endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Clears the 60x7 box at (252,157) and draws "DAY n" (n = ds:5B2 + 1) centred in it. [ported from cadaver1/cad 0x1ddb5 by sig16 match]
 
-sub_1DE06       proc near               ; CODE XREF: start+1BF↑p
-                                        ; sub_10247+AE↑p ...
+status_draw_day proc near               ; CODE XREF: start+1BF↑p
+                                        ; game_step+AE↑p ...
                 push    ax
                 push    bx
                 push    cx
@@ -33173,7 +33445,7 @@ sub_1DE06       proc near               ; CODE XREF: start+1BF↑p
                 mov     si, 7ECh
                 push    si
                 mov     dx, 1Dh
-                call    sub_175FB
+                call    text_get_string ; dx = string index. bp = text_strings_ptr + table[text_offsets_ptr + 2*dx] (both ss-relative), stores dx in ds:023C, then text6_decode. The table is the .LNG offset table converted to little endian; the string area is the .LNG string area minus its first two bytes. [ported from cadaver1/cad 0x175af by sig16 match]
                 call    sub_19CEC
                 mov     byte ptr [si], 20h ; ' '
                 inc     si
@@ -33186,7 +33458,7 @@ sub_1DE06       proc near               ; CODE XREF: start+1BF↑p
                 mov     dh, 9Dh
                 mov     ch, 3Ch ; '<'
                 pop     di
-                call    sub_1878D
+                call    text_draw_centred ; dh = y, ax = box x, ch = box width, di = string: x = box x + (width - 7*strlen)/2, then falls into text_draw. [ported from cadaver1/cad 0x18738 by sig48 match]
                 pop     ds
                 pop     es
                 pop     di
@@ -33197,13 +33469,13 @@ sub_1DE06       proc near               ; CODE XREF: start+1BF↑p
                 pop     bx
                 pop     ax
                 retn
-sub_1DE06       endp
+status_draw_day endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1DE50       proc near               ; CODE XREF: sub_12614+DD↑p
+sub_1DE50       proc near               ; CODE XREF: rucksack_grid+DD↑p
                                         ; sub_12DC6+16↑p
                 test    byte ptr es:[di+0Ch], 4
                 jnz     short loc_1DE5C
@@ -33244,7 +33516,7 @@ loc_1DE66:                              ; CODE XREF: sub_1DE50+A↑j
                 mov     bx, es:[di-2]
                 mov     ch, bl
                 mov     word ptr ds:75Ah, es
-                call    sub_18E7B
+                call    sprite_blit     ; Entry of the masked sprite drawer: ax = x pixel, dx = y (row index into vram_row_offsets), cl = blit mode (1..), es:si = sprite data in RAM (mask plane, then 4 colour planes, per-plane stride ss:3B16). Computes di = row offset + x/8 and the shift x&7, then jumps through sprite_blit_mode_table. [ported from cadaver1/cad 0x18e26 by sig16 match]
                 retn
 sub_1DE50       endp
 
@@ -33252,7 +33524,7 @@ sub_1DE50       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1DEA3       proc near               ; CODE XREF: sub_1DAB1+3↑p
+sub_1DEA3       proc near               ; CODE XREF: room_enter+3↑p
                 mov     si, ds:2Ah
                 mov     di, ds:2Ch
                 mov     bx, di
@@ -33285,7 +33557,7 @@ sub_1DEA3       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1DED3       proc near               ; CODE XREF: sub_1DAB1+6↑p
+sub_1DED3       proc near               ; CODE XREF: room_enter+6↑p
                 test    byte ptr ds:6DBh, 1
                 pushf
                 and     byte ptr ds:6DBh, 0FEh
@@ -33314,7 +33586,7 @@ loc_1DEF5:                              ; CODE XREF: sub_1DED3+3A↓j
 
 loc_1DEFF:                              ; CODE XREF: sub_1DED3+25↑j
                 mov     dx, [si+2]
-                call    sub_13EB2
+                call    thing_detach    ; Detaches a thing from its container / room (rec[10] FFh = carried, FEh = nowhere; decrements the container counters [di+1D], [di+1B], [di+1C]).
                 mov     al, 6
                 call    sub_143CF
 
@@ -33340,15 +33612,16 @@ sub_1DED3       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Drains the BIOS keyboard buffer (INT 16h peek + read until empty). [ported from cadaver1/cad 0x1dec8 by sig16 match]
 
-sub_1DF19       proc near               ; CODE XREF: sub_10247+5↑p
-                                        ; sub_12309+1C8↑p ...
+kbd_flush       proc near               ; CODE XREF: game_step+5↑p
+                                        ; object_touch+1C8↑p ...
                 push    ax
                 push    ds
                 mov     ds, cs:seg_1E024
                 assume ds:seg009
 
-loc_1DF20:                              ; CODE XREF: sub_1DF19+17↓j
+loc_1DF20:                              ; CODE XREF: kbd_flush+17↓j
                 mov     ah, byte_6BB70
                 inc     ah
                 int     16h             ; KEYBOARD - CHECK BUFFER, DO NOT CLEAR
@@ -33362,18 +33635,19 @@ loc_1DF20:                              ; CODE XREF: sub_1DF19+17↓j
                 jmp     short loc_1DF20
 ; ---------------------------------------------------------------------------
 
-loc_1DF32:                              ; CODE XREF: sub_1DF19+F↑j
+loc_1DF32:                              ; CODE XREF: kbd_flush+F↑j
                 pop     ds
                 assume ds:nothing
                 pop     ax
                 retn
-sub_1DF19       endp
+kbd_flush       endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Blocks (INT 28h idle) until a key is available and reads it, skipping extended-key prefix bytes. [ported from cadaver1/cad 0x1dee4 by sig16 match]
 
-sub_1DF35       proc near               ; CODE XREF: sub_1D0AB:loc_1D13C↑p
+kbd_wait_key    proc near               ; CODE XREF: sub_1D0AB:loc_1D13C↑p
                                         ; sub_1D0AB+13C↑p
                 push    bx
                 push    ds
@@ -33381,7 +33655,7 @@ sub_1DF35       proc near               ; CODE XREF: sub_1D0AB:loc_1D13C↑p
                 assume ds:seg009
                 xchg    ax, bx
 
-loc_1DF3D:                              ; CODE XREF: sub_1DF35+14↓j
+loc_1DF3D:                              ; CODE XREF: kbd_wait_key+14↓j
                 mov     ah, byte_6BB70
                 inc     ah
                 int     16h             ; KEYBOARD - CHECK BUFFER, DO NOT CLEAR
@@ -33393,7 +33667,7 @@ loc_1DF3D:                              ; CODE XREF: sub_1DF35+14↓j
                 jmp     short loc_1DF3D
 ; ---------------------------------------------------------------------------
 
-loc_1DF4B:                              ; CODE XREF: sub_1DF35+10↑j
+loc_1DF4B:                              ; CODE XREF: kbd_wait_key+10↑j
                 mov     ah, byte_6BB70
                 int     16h             ; KEYBOARD - READ CHAR FROM BUFFER, WAIT IF EMPTY
                                         ; Return: AH = scan code, AL = character
@@ -33406,13 +33680,13 @@ loc_1DF4B:                              ; CODE XREF: sub_1DF35+10↑j
                 test    al, al
                 jnz     short loc_1DF64
 
-loc_1DF61:                              ; CODE XREF: sub_1DF35+1E↑j
-                                        ; sub_1DF35+26↑j
+loc_1DF61:                              ; CODE XREF: kbd_wait_key+1E↑j
+                                        ; kbd_wait_key+26↑j
                 stc
                 mov     al, ah
 
-loc_1DF64:                              ; CODE XREF: sub_1DF35+22↑j
-                                        ; sub_1DF35+2A↑j
+loc_1DF64:                              ; CODE XREF: kbd_wait_key+22↑j
+                                        ; kbd_wait_key+2A↑j
                 lahf
                 xor     ah, 40h
                 sahf
@@ -33421,7 +33695,7 @@ loc_1DF64:                              ; CODE XREF: sub_1DF35+22↑j
                 assume ds:nothing
                 pop     bx
                 retn
-sub_1DF35       endp
+kbd_wait_key    endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -33528,7 +33802,7 @@ sub_1DFB9       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1DFCD       proc near               ; CODE XREF: sub_18895+E↑p
+sub_1DFCD       proc near               ; CODE XREF: random_range+E↑p
                                         ; sub_188BD+C↑p
                 push    ax
                 push    dx
@@ -33550,7 +33824,7 @@ sub_1DFCD       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1DFE5       proc near               ; CODE XREF: sub_18895+1C↑p
+sub_1DFE5       proc near               ; CODE XREF: random_range+1C↑p
                 push    dx
                 call    sub_1DFF4
                 test    bx, bx
@@ -33605,8 +33879,8 @@ seg001          segment byte public 'CODE' use16
                 assume cs:seg001
                 ;org 4
                 assume es:nothing, ss:nothing, ds:nothing, fs:nothing, gs:nothing
-seg_1E024       dw seg seg009           ; DATA XREF: sub_1DF19+2↑r
-                                        ; sub_1DF35+2↑r ...
+seg_1E024       dw seg seg009           ; DATA XREF: kbd_flush+2↑r
+                                        ; kbd_wait_key+2↑r ...
                 align 4
                 db 50h, 4Bh, 57h, 41h, 52h, 45h, 20h, 44h, 61h, 74h, 61h
                 db 20h, 43h, 6Fh, 6Dh, 70h, 72h, 65h, 2 dup(73h), 69h
@@ -33625,7 +33899,7 @@ seg_1E024       dw seg seg009           ; DATA XREF: sub_1DF19+2↑r
 
 
 sub_1E0A2       proc near               ; CODE XREF: seg001:04CA↓p
-                                        ; sub_1ED23+8↓p
+                                        ; dcl_explode_thunk+8↓p
                 push    sp
                 pop     ax
                 sub     ax, sp
@@ -34919,14 +35193,30 @@ loc_1ECC5:                              ; CODE XREF: sub_1EC3D+78↑j
                 retn
 sub_1EC3D       endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; PKWARE DCL explode: reads 2 KiB chunks via read callback, validates header (type 0/1, dictionary bits 4..6), builds Huffman tables, decodes. Error codes 1..4 returned in AX. [ported from cadaver1/cad 0x1ec7a by sig16 match]
+; Attributes: bp-based frame
+
+dcl_explode     proc far
+
+arg_2           = dword ptr  6
+arg_6           = word ptr  0Ah
+arg_8           = word ptr  0Ch
+arg_A           = word ptr  0Eh
+arg_C           = word ptr  10h
+
+; FUNCTION CHUNK AT 0D10 SIZE 000000DE BYTES
+; FUNCTION CHUNK AT 0DEF SIZE 0000000D BYTES
+
                 push    bp
                 mov     bp, sp
                 push    si
                 push    di
-                mov     ax, [bp+0Ah]
-                mov     dx, [bp+0Ch]
-                les     si, [bp+6]
+                mov     ax, [bp+arg_6]
+                mov     dx, [bp+arg_8]
+                les     si, [bp+arg_2]
                 mov     di, es
                 mov     ds:10h, si
                 mov     word ptr ds:12h, es
@@ -34941,8 +35231,8 @@ sub_1EC3D       endp
                 lea     ax, [si+0Eh]
                 push    es
                 push    ax
-                mov     ax, [bp+0Eh]
-                mov     dx, [bp+10h]
+                mov     ax, [bp+arg_A]
+                mov     dx, [bp+arg_C]
                 mov     es:[si+12h], ax
                 mov     es:[si+14h], dx
                 call    dword ptr es:[si+12h]
@@ -34954,26 +35244,30 @@ sub_1EC3D       endp
                 ja      short loc_1ED30
                 mov     ax, 3
                 jmp     loc_1EE16
+dcl_explode     endp
+
 ; ---------------------------------------------------------------------------
                 db 0EAh
 
 ; =============== S U B R O U T I N E =======================================
 
+; far entry: pushes 1DFD:0CAA (dcl_explode) and calls sub_1E052. [ported from cadaver1/cad 0x1ecd3 by sig16-near match]
 
-sub_1ED23       proc far                ; CODE XREF: sub_1CEC6+6C↑P
+dcl_explode_thunk proc far              ; CODE XREF: mjm_read+6C↑P
                 mov     ax, seg seg001
                 push    ax
                 mov     ax, 0CAAh
                 push    ax
                 call    sub_1E0A2
                 retf
-sub_1ED23       endp ; sp-analysis failed
+dcl_explode_thunk endp ; sp-analysis failed
 
 ; ---------------------------------------------------------------------------
                 db 0C7h
 ; ---------------------------------------------------------------------------
+; START OF FUNCTION CHUNK FOR dcl_explode
 
-loc_1ED30:                              ; CODE XREF: seg001:0CFA↑j
+loc_1ED30:                              ; CODE XREF: dcl_explode+50↑j
                 mov     al, es:[si+221Eh]
                 sub     ah, ah
                 mov     es:[si+2], ax
@@ -34988,13 +35282,13 @@ loc_1ED30:                              ; CODE XREF: seg001:0CFA↑j
                 jmp     loc_1EE13
 ; ---------------------------------------------------------------------------
 
-loc_1ED61:                              ; CODE XREF: seg001:0D3C↑j
+loc_1ED61:                              ; CODE XREF: dcl_explode+92↑j
                 cmp     ax, 6
                 jbe     short loc_1ED69
                 jmp     loc_1EE13
 ; ---------------------------------------------------------------------------
 
-loc_1ED69:                              ; CODE XREF: seg001:0D44↑j
+loc_1ED69:                              ; CODE XREF: dcl_explode+9A↑j
                 mov     cl, 10h
                 sub     cl, al
                 mov     ax, 0FFFFh
@@ -35009,7 +35303,7 @@ loc_1ED69:                              ; CODE XREF: seg001:0D44↑j
                 jmp     loc_1EE16
 ; ---------------------------------------------------------------------------
 
-loc_1ED87:                              ; CODE XREF: seg001:0D5F↑j
+loc_1ED87:                              ; CODE XREF: dcl_explode+B5↑j
                 lea     ax, [si+2F9Eh]
                 push    es
                 push    ax
@@ -35020,7 +35314,7 @@ loc_1ED87:                              ; CODE XREF: seg001:0D5F↑j
                 call    sub_1EBF2
                 call    sub_1F147
 
-loc_1ED9B:                              ; CODE XREF: seg001:0D5C↑j
+loc_1ED9B:                              ; CODE XREF: dcl_explode+B2↑j
                 push    di
                 lea     ax, [si+30DEh]
                 push    ax
@@ -35063,38 +35357,42 @@ loc_1ED9B:                              ; CODE XREF: seg001:0D5C↑j
                 lea     dx, [si+2A1Eh]
                 mov     ax, 40h ; '@'
                 call    sub_1F111
-                call    sub_1EE1D
+                call    dcl_decode_loop ; Inner decode loop of the explode; returns 306h at end of stream. [ported from cadaver1/cad 0x1edcd by sig16 match]
                 cmp     ax, 306h
                 jnz     short loc_1EE0F
                 mov     ax, 4
                 jmp     short loc_1EE16
+; END OF FUNCTION CHUNK FOR dcl_explode
 ; ---------------------------------------------------------------------------
                 db 81h
 ; ---------------------------------------------------------------------------
+; START OF FUNCTION CHUNK FOR dcl_explode
 
-loc_1EE0F:                              ; CODE XREF: seg001:0DE7↑j
+loc_1EE0F:                              ; CODE XREF: dcl_explode+13D↑j
                 sub     ax, ax
                 jmp     short loc_1EE16
 ; ---------------------------------------------------------------------------
 
-loc_1EE13:                              ; CODE XREF: seg001:0D3E↑j
-                                        ; seg001:0D46↑j
+loc_1EE13:                              ; CODE XREF: dcl_explode+94↑j
+                                        ; dcl_explode+9C↑j
                 mov     ax, 1
 
-loc_1EE16:                              ; CODE XREF: seg001:0CFF↑j
-                                        ; seg001:0D64↑j ...
+loc_1EE16:                              ; CODE XREF: dcl_explode+55↑j
+                                        ; dcl_explode+BA↑j ...
                 pop     di
                 pop     si
                 pop     bp
                 retf    0Ch
+; END OF FUNCTION CHUNK FOR dcl_explode
 ; ---------------------------------------------------------------------------
                 db 0EAh
 
 ; =============== S U B R O U T I N E =======================================
 
+; Inner decode loop of the explode; returns 306h at end of stream. [ported from cadaver1/cad 0x1edcd by sig16 match]
 ; Attributes: bp-based frame
 
-sub_1EE1D       proc near               ; CODE XREF: seg001:0DE1↑p
+dcl_decode_loop proc near               ; CODE XREF: dcl_explode+137↑p
 
 var_2           = word ptr -2
 
@@ -35106,8 +35404,8 @@ var_2           = word ptr -2
                 les     si, ds:10h
                 mov     word ptr es:[si+4], 1000h
 
-loc_1EE2F:                              ; CODE XREF: sub_1EE1D+69↓j
-                                        ; sub_1EE1D+9F↓j
+loc_1EE2F:                              ; CODE XREF: dcl_decode_loop+69↓j
+                                        ; dcl_decode_loop+9F↓j
                 push    es
                 call    sub_1EEE8
                 pop     es
@@ -35116,7 +35414,7 @@ loc_1EE2F:                              ; CODE XREF: sub_1EE1D+69↓j
                 jmp     loc_1EEC5
 ; ---------------------------------------------------------------------------
 
-loc_1EE3C:                              ; CODE XREF: sub_1EE1D+1A↑j
+loc_1EE3C:                              ; CODE XREF: dcl_decode_loop+1A↑j
                 cmp     ax, 100h
                 jnb     short loc_1EE52
                 lea     bx, [si+1Ah]
@@ -35127,7 +35425,7 @@ loc_1EE3C:                              ; CODE XREF: sub_1EE1D+1A↑j
                 jmp     short loc_1EE82
 ; ---------------------------------------------------------------------------
 
-loc_1EE52:                              ; CODE XREF: sub_1EE1D+22↑j
+loc_1EE52:                              ; CODE XREF: dcl_decode_loop+22↑j
                 sub     ax, 0FEh
                 mov     di, ax
                 push    es
@@ -35152,7 +35450,7 @@ loc_1EE52:                              ; CODE XREF: sub_1EE1D+22↑j
                 sub     di, bx
                 mov     es:[si+4], di
 
-loc_1EE82:                              ; CODE XREF: sub_1EE1D+33↑j
+loc_1EE82:                              ; CODE XREF: dcl_decode_loop+33↑j
                 cmp     di, 2000h
                 jb      short loc_1EE2F
                 mov     [bp+var_2], 1000h
@@ -35183,10 +35481,10 @@ loc_1EE82:                              ; CODE XREF: sub_1EE1D+33↑j
                 db 0F7h
 ; ---------------------------------------------------------------------------
 
-loc_1EEC0:                              ; CODE XREF: sub_1EE1D+41↑j
+loc_1EEC0:                              ; CODE XREF: dcl_decode_loop+41↑j
                 mov     [bp+var_2], 306h
 
-loc_1EEC5:                              ; CODE XREF: sub_1EE1D+1C↑j
+loc_1EEC5:                              ; CODE XREF: dcl_decode_loop+1C↑j
                 push    [bp+var_2]
                 mov     ax, es:[si+4]
                 sub     ax, 1000h
@@ -35204,13 +35502,13 @@ loc_1EEC5:                              ; CODE XREF: sub_1EE1D+1C↑j
                 mov     sp, bp
                 pop     bp
                 retn
-sub_1EE1D       endp
+dcl_decode_loop endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1EEE8       proc near               ; CODE XREF: sub_1EE1D+13↑p
+sub_1EEE8       proc near               ; CODE XREF: dcl_decode_loop+13↑p
                 push    di
                 push    si
                 les     bx, ds:10h
@@ -35380,7 +35678,7 @@ sub_1EEE8       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1F026       proc near               ; CODE XREF: sub_1EE1D+3B↑p
+sub_1F026       proc near               ; CODE XREF: dcl_decode_loop+3B↑p
                 push    di
                 push    si
                 mov     di, ax
@@ -35519,8 +35817,8 @@ sub_1F08E       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1F111       proc near               ; CODE XREF: seg001:0D9A↑p
-                                        ; seg001:0DDE↑p
+sub_1F111       proc near               ; CODE XREF: dcl_explode+F0↑p
+                                        ; dcl_explode+134↑p
                 push    bp
                 push    di
                 push    si
@@ -35559,7 +35857,7 @@ sub_1F111       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1F147       proc near               ; CODE XREF: seg001:0D78↑p
+sub_1F147       proc near               ; CODE XREF: dcl_explode+CE↑p
                 push    bp
                 push    di
                 push    si
@@ -35644,8 +35942,8 @@ word_1F1C8      dw 0                    ; DATA XREF: sub_10D69+123↑w
 word_1F1CA      dw 0                    ; DATA XREF: sub_10D69+135↑w
 word_1F1CC      dw 0                    ; DATA XREF: sub_10D69+12F↑w
                 align 4
-word_1F1D0      dw 0                    ; DATA XREF: seg000:1542↑r
-                                        ; seg000:154B↑w
+word_1F1D0      dw 0                    ; DATA XREF: timer_isr+18↑r
+                                        ; timer_isr+21↑w
                 db    0
                 db    0
                 db    0
@@ -35654,10 +35952,10 @@ word_1F1D0      dw 0                    ; DATA XREF: seg000:1542↑r
                 db    0
                 db    0
                 db    0
-word_1F1DA      dw 0                    ; DATA XREF: sub_10F68+18↑r
+word_1F1DA      dw 0                    ; DATA XREF: save_load_hotkeys+18↑r
                 align 8
 word_1F1E0      dw 0                    ; DATA XREF: start+1C6↑r
-                                        ; sub_10247+C3↑r
+                                        ; game_step+C3↑r
                 db    0
                 db    0
                 db    0
@@ -35676,12 +35974,15 @@ word_1F1F4      dw 0                    ; DATA XREF: sub_10D69+27↑w
                 align 4
 word_1F1F8      dw 0                    ; DATA XREF: sub_10D69+99↑w
 word_1F1FA      dw 0                    ; DATA XREF: sub_10D69+2D↑w
-word_1F1FC      dw 0                    ; DATA XREF: sub_10D69+51↑w
+collision_hits  dw 0                    ; DATA XREF: sub_10D69+51↑w
+                                        ; Hit list of collision_test: count byte, then the position record pointers (first+1 = FDh solid / boundary, FFh door rectangle).
 word_1F1FE      dw 0                    ; DATA XREF: sub_10D69+7B↑w
 word_1F200      dw 0                    ; DATA XREF: sub_10D69+81↑w
                 align 4
-word_1F204      dw 0                    ; DATA XREF: sub_10D69+69↑w
-word_1F206      dw 0                    ; DATA XREF: sub_10D69+6F↑w
+spell_table_ptr dw 0                    ; DATA XREF: sub_10D69+69↑w
+                                        ; Pointer to the spell name table (100 entries of 8 bytes, LEVn.MP1).
+potion_table_ptr dw 0                   ; DATA XREF: sub_10D69+6F↑w
+                                        ; Pointer to the potion name table (100 entries of 8 bytes).
 word_1F208      dw 0                    ; DATA XREF: sub_10D69+75↑w
                 db    0
                 db    0
@@ -35703,9 +36004,9 @@ word_1F21A      dw 0                    ; DATA XREF: start+158↑r
                                         ; sub_10D69+63↑w ...
                 align 8
 word_1F220      dw 0                    ; DATA XREF: sub_10D69+111↑w
-                                        ; sub_1BBC6+448↑r
+                                        ; level_load+448↑r
 word_1F222      dw 0                    ; DATA XREF: sub_10D69+117↑w
-                                        ; sub_1BBC6+479↑r
+                                        ; level_load+479↑r
 word_1F224      dw 0                    ; DATA XREF: sub_10D69+8D↑w
                 db    0
                 db    0
@@ -35730,7 +36031,7 @@ word_1F244      dw 0                    ; DATA XREF: start+15B↑w
 word_1F246      dw 0                    ; DATA XREF: start+161↑w
                                         ; sub_10F2A+12↑w
 word_1F248      dw 0                    ; DATA XREF: start:loc_101D2↑w
-word_1F24A      dw 0                    ; DATA XREF: sub_10EA5+49↑w
+word_1F24A      dw 0                    ; DATA XREF: game_init_state+49↑w
                 db    0
                 db    0
                 db    0
@@ -35760,7 +36061,16 @@ word_1F260      dw 0                    ; DATA XREF: start+27↑w
                 db    0
                 db    0
                 db    0
-word_1F26E      dw 0                    ; DATA XREF: sub_10EA5+37↑w
+word_1F26E      dw 0                    ; DATA XREF: game_init_state+37↑w
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+                db    0
+active_list     db    0                 ; Active creature list: count word + 6 thing ids.
                 db    0
                 db    0
                 db    0
@@ -35790,17 +36100,8 @@ word_1F26E      dw 0                    ; DATA XREF: sub_10EA5+37↑w
                 db    0
                 db    0
                 db    0
-                db    0
-                db    0
-                db    0
-                db    0
-                db    0
-                db    0
-                db    0
-                db    0
-                db    0
-word_1F296      dw 0                    ; DATA XREF: sub_10EA5+3D↑w
-word_1F298      dw 0                    ; DATA XREF: sub_10EA5+43↑w
+word_1F296      dw 0                    ; DATA XREF: game_init_state+3D↑w
+word_1F298      dw 0                    ; DATA XREF: game_init_state+43↑w
                 db    0
                 db    0
                 db    0
@@ -36096,7 +36397,7 @@ word_1F3C2      dw 0                    ; DATA XREF: sub_10D69+11D↑w
                 align 8
 word_1F3C8      dw 0                    ; DATA XREF: sub_10D69+93↑w
                 align 8
-word_1F3D0      dw 0                    ; DATA XREF: sub_10EA5+4F↑w
+word_1F3D0      dw 0                    ; DATA XREF: game_init_state+4F↑w
                 db    0
                 db    0
                 db    0
@@ -36115,14 +36416,11 @@ word_1F3D0      dw 0                    ; DATA XREF: sub_10EA5+4F↑w
                 db    0
                 db    0
                 db    0
+object_count    db    0                 ; Number of object entries in the slot table at ds:2A (50 bytes each).
                 db    0
-                db    0
-word_1F3E6      dw 0                    ; DATA XREF: sub_10F2A+15↑w
-                                        ; sub_10F68+E↑r
-                db    0
-                db    0
-                db    0
-                db    0
+event_queue_count dw 0                  ; DATA XREF: sub_10F2A+15↑w
+                                        ; save_load_hotkeys+E↑r
+                                        ; Count of queued events (3-word entries, queue pointer ds:5A).
                 db    0
                 db    0
                 db    0
@@ -36133,11 +36431,16 @@ word_1F3E6      dw 0                    ; DATA XREF: sub_10F2A+15↑w
                 db    0
                 db    0
                 db    0
+current_room    db    0                 ; Current room number (set by the change-room code, ACL pseudo address 048E).
                 db    0
                 db    0
                 db    0
                 db    0
-word_1F3FA      dw 0                    ; DATA XREF: start+11B↑w
+                db    0
+                db    0
+                db    0
+energy          dw 0                    ; DATA XREF: start+11B↑w
+                                        ; Player energy (maximum in energy_max).
                 db    0
                 db    0
                 db    0
@@ -36147,11 +36450,13 @@ word_1F3FA      dw 0                    ; DATA XREF: start+11B↑w
                 db    0
                 db    0
 word_1F404      dw 0                    ; DATA XREF: start+199↑w
-word_1F406      dw 0                    ; DATA XREF: sub_10EA5↑r
-                                        ; sub_10EA5+14↑w ...
+word_1F406      dw 0                    ; DATA XREF: game_init_state↑r
+                                        ; game_init_state+14↑w ...
+money           db    0                 ; Money counter, 32 bit (GOLD in the status dialog; ACL op 06 adds to it).
                 db    0
                 db    0
                 db    0
+score           db    0                 ; Score (XP in the status dialog).
                 db    0
                 db    0
                 db    0
@@ -36197,8 +36502,11 @@ word_1F406      dw 0                    ; DATA XREF: sub_10EA5↑r
                 db    0
                 db    0
                 db    0
+held_thing      db    0                 ; The held thing (id) or 0; set by verb_hold.
                 db    0
+action_queue_count db    0              ; Count of queued TAD action routines (4-byte entries at ds:27E).
                 db    0
+action_queue    db    0                 ; TAD action queue: 4-byte entries (type, index, word) filled by animation command F7.
                 db    0
                 db    0
                 db    0
@@ -36318,12 +36626,13 @@ word_1F406      dw 0                    ; DATA XREF: sub_10EA5↑r
                 db    0
                 db    0
                 db    0
+delete_queue    dw 0                    ; DATA XREF: save_load_hotkeys↑r
+                                        ; List of thing ids queued for deletion (thing_queue_delete).
                 db    0
                 db    0
                 db    0
                 db    0
                 db    0
-word_1F4B6      dw 0                    ; DATA XREF: sub_10F68↑r
                 db    0
                 db    0
                 db    0
@@ -36397,12 +36706,12 @@ word_1F4B6      dw 0                    ; DATA XREF: sub_10F68↑r
                 db    0
                 db    0
                 db    0
+word_1F506      dw 0                    ; DATA XREF: save_load_hotkeys+7↑r
                 db    0
                 db    0
                 db    0
                 db    0
                 db    0
-word_1F506      dw 0                    ; DATA XREF: sub_10F68+7↑r
                 db    0
                 db    0
                 db    0
@@ -36968,6 +37277,7 @@ word_1F506      dw 0                    ; DATA XREF: sub_10F68+7↑r
                 db    0
                 db    0
                 db    0
+rooms_visited   db    0                 ; Number of visited rooms (ROOMS ENTERED n, COMPLETE percentage).
                 db    0
                 db    0
                 db    0
@@ -36977,6 +37287,7 @@ word_1F506      dw 0                    ; DATA XREF: sub_10F68+7↑r
                 db    0
                 db    0
                 db    0
+touched_thing   db    0                 ; The thing touched ahead of the player (0 = none).
                 db    0
                 db    0
                 db    0
@@ -36992,18 +37303,13 @@ word_1F506      dw 0                    ; DATA XREF: sub_10F68+7↑r
                 db    0
                 db    0
                 db    0
-                db    0
-                db    0
-                db    0
-                db    0
-                db    0
-                db    0
-                db    0
-word_1F75C      dw 0                    ; DATA XREF: sub_10EA5+55↑w
-word_1F75E      dw 0                    ; DATA XREF: sub_10247+35↑w
-word_1F760      dw 0                    ; DATA XREF: sub_10EA5+5B↑w
+push_strength   dw 0                    ; DATA XREF: game_init_state+55↑w
+                                        ; Pushing strength (0x32 at start, 0xC7 under the STRENGTH potion).
+word_1F75E      dw 0                    ; DATA XREF: game_step+35↑w
+carry_capacity  dw 0                    ; DATA XREF: game_init_state+5B↑w
+                                        ; Carry capacity (0x20 at start); compared with carried_count by verb_take.
                 align 4
-word_1F764      dw 0                    ; DATA XREF: sub_10EA5+20↑w
+word_1F764      dw 0                    ; DATA XREF: game_init_state+20↑w
                 db    0
                 db    0
                 db    0
@@ -37015,19 +37321,19 @@ word_1F76A      dw 0                    ; DATA XREF: start+127↑w
                 db    0
                 db    0
                 db    0
-byte_1F772      db 0                    ; DATA XREF: sub_10EA5+6D↑w
-                                        ; seg000:1585↑w
-byte_1F773      db 0                    ; DATA XREF: seg000:158E↑w
-byte_1F774      db 0                    ; DATA XREF: seg000:1575↑w
-                                        ; seg000:1579↑r ...
-byte_1F775      db 0                    ; DATA XREF: seg000:1565↑w
-                                        ; seg000:1569↑r ...
-byte_1F776      db 0                    ; DATA XREF: sub_10247:loc_102EC↑r
-                                        ; sub_10247+B1↑w ...
-byte_1F777      db 0                    ; DATA XREF: seg000:1559↑w
-                                        ; seg000:1562↑w
-byte_1F778      db 0                    ; DATA XREF: sub_10EA5+72↑w
-                                        ; seg000:155F↑r
+byte_1F772      db 0                    ; DATA XREF: game_init_state+6D↑w
+                                        ; timer_isr+5B↑w
+byte_1F773      db 0                    ; DATA XREF: timer_isr+64↑w
+byte_1F774      db 0                    ; DATA XREF: timer_isr+4B↑w
+                                        ; timer_isr+4F↑r ...
+byte_1F775      db 0                    ; DATA XREF: timer_isr+3B↑w
+                                        ; timer_isr+3F↑r ...
+byte_1F776      db 0                    ; DATA XREF: game_step:loc_102EC↑r
+                                        ; game_step+B1↑w ...
+byte_1F777      db 0                    ; DATA XREF: timer_isr+2F↑w
+                                        ; timer_isr+38↑w
+byte_1F778      db 0                    ; DATA XREF: game_init_state+72↑w
+                                        ; timer_isr+35↑r
                 db    0
                 db    0
                 db    0
@@ -37052,7 +37358,7 @@ byte_1F778      db 0                    ; DATA XREF: sub_10EA5+72↑w
                 db    0
                 db    0
 byte_1F790      db 0                    ; DATA XREF: start+20B↑w
-                                        ; sub_10247:loc_102FF↑r ...
+                                        ; game_step:loc_102FF↑r ...
                 db    0
                 db    0
                 db    0
@@ -37088,36 +37394,36 @@ byte_1F790      db 0                    ; DATA XREF: start+20B↑w
                 db    0
                 db    0
                 db    0
+room_limit_x    db    0                 ; Room width * 8: first x1 outside the floor (set by room_set_bounds).
+room_limit_y    db    0                 ; Room height * 8: first y1 outside the floor.
+                db    0
+                db    0
+                db    0
+byte_1F7B9      db 0                    ; DATA XREF: game_step+4F↑r
+                                        ; game_step+58↑w ...
                 db    0
                 db    0
                 db    0
                 db    0
                 db    0
-byte_1F7B9      db 0                    ; DATA XREF: sub_10247+4F↑r
-                                        ; sub_10247+58↑w ...
+byte_1F7BF      db 0                    ; DATA XREF: game_step+9B↑r
+                                        ; game_step+C7↑w ...
+                db    0
+                db    0
+                db    0
+byte_1F7C3      db 0                    ; DATA XREF: game_init_state+7F↑w
+byte_1F7C4      db 0                    ; DATA XREF: game_init_state+7A↑w
+                db    0
+                db    0
+                db    0
+last_move_keys  db    0                 ; Movement key mask of the last move (1 up, 2 down, 4 left, 8 right): the facing for place_in_front.
                 db    0
                 db    0
                 db    0
                 db    0
                 db    0
-byte_1F7BF      db 0                    ; DATA XREF: sub_10247+9B↑r
-                                        ; sub_10247+C7↑w ...
-                db    0
-                db    0
-                db    0
-byte_1F7C3      db 0                    ; DATA XREF: sub_10EA5+7F↑w
-byte_1F7C4      db 0                    ; DATA XREF: sub_10EA5+7A↑w
-                db    0
-                db    0
-                db    0
-                db    0
-                db    0
-                db    0
-                db    0
-                db    0
-                db    0
-byte_1F7CE      db 0                    ; DATA XREF: sub_10EA5+29↑w
-byte_1F7CF      db 0                    ; DATA XREF: sub_10EA5+2C↑w
+byte_1F7CE      db 0                    ; DATA XREF: game_init_state+29↑w
+byte_1F7CF      db 0                    ; DATA XREF: game_init_state+2C↑w
 byte_1F7D0      db 0                    ; DATA XREF: start:loc_10232↑r
                                         ; start+239↑w
                 db    0
@@ -37144,8 +37450,11 @@ byte_1F7D0      db 0                    ; DATA XREF: start:loc_10232↑r
                 db    0
                 db    0
                 db    0
-byte_1F7E9      db 0                    ; DATA XREF: sub_10247:loc_102BD↑r
-                                        ; sub_10247+7D↑w
+fire_cooldown   db 0                    ; DATA XREF: game_step:loc_102BD↑r
+                                        ; game_step+7D↑w
+                                        ; Fire cooldown, decremented once per game step; loaded by cast_held_spell / fire_held_weapon from the item A[6].
+effect_timer_count db    0              ; Number of active effect timers (the active ones are listed at ds:692).
+effect_timers   db    0                 ; Effect timer table: delay in units of 17 steps per effect number; a copy of the re-arm values sits at +34h.
                 db    0
                 db    0
                 db    0
@@ -37179,6 +37488,7 @@ byte_1F7E9      db 0                    ; DATA XREF: sub_10247:loc_102BD↑r
                 db    0
                 db    0
                 db    0
+creature_freeze db    0                 ; Non-zero = freeze spell active: creatures (class 3) do not move.
                 db    0
                 db    0
                 db    0
@@ -37268,50 +37578,62 @@ byte_1F7E9      db 0                    ; DATA XREF: sub_10247:loc_102BD↑r
                 db    0
                 db    0
                 db    0
-                db    0
-                db    0
-                db    0
-byte_1F867      db 0                    ; DATA XREF: sub_10247+52↑w
-                align 20h
-byte_1F880      db 0                    ; DATA XREF: sub_10247:loc_102C8↑r
-                                        ; sub_10247:loc_102D3↑w
-                db    0
-                db    0
-byte_1F883      db 0                    ; DATA XREF: start+200↑w
+byte_1F867      db 0                    ; DATA XREF: game_step+52↑w
+cast_on_target  db 3 dup(0)             ; 1 while a spell is cast on the touched thing (verb_cast_on), 0 for a spell fired with the fire key.
+shield_flags    db 0                    ; Shield potion bits: 0 shot, 1 fire, 2 ice, 3 magic shield (7Fh = total shield).
+shield_power    db 0                    ; Power A[1] of the last shield potion.
+carried_count   db 0                    ; Number of carried things (0 at start).
+                db 0
+grid_col        db 0                    ; Rucksack grid cursor column.
+grid_row        db 0                    ; Rucksack grid cursor absolute row.
+grid_vis_row    db 0                    ; Rucksack grid cursor visible row.
+                db 2 dup(0)
+grid_last_row   db 0                    ; Rucksack grid last row, (n - 1) / 4.
+grid_last_col   db 0                    ; Rucksack grid last column, (n - 1) mod 4.
+grid_first_row  db 0                    ; Rucksack grid first visible row.
+                db 9 dup(0)
+byte_1F880      db 0                    ; DATA XREF: game_step:loc_102C8↑r
+                                        ; game_step:loc_102D3↑w
+room_timer_reload db    0               ; Reload value of the room timer (room record byte 2).
+room_timer      db    0                 ; Room timer, counted down every 17 steps by room_timer_step; queues room event 14 at 0.
+room_timer_substep db 0                 ; DATA XREF: start+200↑w
+                                        ; Counts 17 down to 0 (one room timer unit).
                 db    0
 byte_1F885      db 0                    ; DATA XREF: start+1E7↑w
+held_class      db    0                 ; Class (sprite header byte 16h) of the held thing: 0 throw, 1 spell item, 4 throwing weapon.
+                db    0
+                db    0
+map_mode        db 0                    ; DATA XREF: game_step+F0↑r
+                                        ; game_step+F6↑w
+                                        ; 0 = the map shows the visited rooms, 81h = magic map (rooms whose record byte 17h bit 7 is clear).
+creature_slow   db    0                 ; 1 = slow creature (creatures_step skips every second step); timer 24h clears it.
                 db    0
                 db    0
                 db    0
-byte_1F889      db 0                    ; DATA XREF: sub_10247+F0↑r
-                                        ; sub_10247+F6↑w
+byte_1F88E      db 0                    ; DATA XREF: game_step:loc_10292↑w
                 db    0
                 db    0
-                db    0
-                db    0
-byte_1F88E      db 0                    ; DATA XREF: sub_10247:loc_10292↑w
-                db    0
-                db    0
-byte_1F891      db 0                    ; DATA XREF: sub_10247+3B↑w
-                align 4
+byte_1F891      db 0                    ; DATA XREF: game_step+3B↑w
+                db 0
+touched_class   db 0                    ; Class (sprite header byte 16h) of the touched thing.
 byte_1F894      db 0                    ; DATA XREF: start+1F1↑r
                                         ; start+1F7↑w
                 db    0
                 db    0
 byte_1F897      db 0                    ; DATA XREF: start+225↑w
-                                        ; sub_10247+40↑r ...
+                                        ; game_step+40↑r ...
                 db    0
                 db    0
                 db    0
 byte_1F89B      db 0                    ; DATA XREF: start+170↑r
                                         ; start+176↑w ...
-byte_1F89C      db 0                    ; DATA XREF: sub_10EA5+32↑w
+byte_1F89C      db 0                    ; DATA XREF: game_init_state+32↑w
                 db    0
                 db    0
                 db    0
                 db    0
-byte_1F8A1      db 0                    ; DATA XREF: sub_10247+1E↑r
-                                        ; sub_10247+25↑w
+byte_1F8A1      db 0                    ; DATA XREF: game_step+1E↑r
+                                        ; game_step+25↑w
 byte_1F8A2      db 0                    ; DATA XREF: start+21B↑w
                 db    0
                 db    0
@@ -37320,7 +37642,7 @@ byte_1F8A6      db 0                    ; DATA XREF: start+220↑w
 byte_1F8A7      db 0                    ; DATA XREF: start+210↑w
                 db    0
                 db    0
-byte_1F8AA      db 0                    ; DATA XREF: sub_10247+5B↑r
+byte_1F8AA      db 0                    ; DATA XREF: game_step+5B↑r
                 db    0
                 db    0
 byte_1F8AD      db 0                    ; DATA XREF: start+75↑r
@@ -37337,14 +37659,16 @@ byte_1F8AD      db 0                    ; DATA XREF: start+75↑r
                 db    0
 word_1F8B8      dw 0                    ; DATA XREF: start+120↑r
                 align 8
-word_1F8C0      dw 0                    ; DATA XREF: start:loc_10118↑r
+energy_max      dw 0                    ; DATA XREF: start:loc_10118↑r
+                                        ; Maximum energy (big-endian word at offset 60 of LEVn.MP1; also the start value).
 byte_1F8C2      db 0                    ; DATA XREF: start+CD↑r
                                         ; start+F8↑w ...
 byte_1F8C3      db 0                    ; DATA XREF: start+1D8↑r
                                         ; start+1DE↑w ...
                 align 8
-byte_1F8C8      db 0                    ; DATA XREF: start:loc_1006C↑w
+level_index     db 0                    ; DATA XREF: start:loc_1006C↑w
                                         ; start+92↑w ...
+                                        ; Current level index (0-based); the next level number is operand + 2.
 byte_1F8C9      db 0                    ; DATA XREF: start+1B5↑r
                                         ; start+1CD↑w ...
 byte_1F8CA      db 0                    ; DATA XREF: start+164↑r
@@ -37356,14 +37680,15 @@ byte_1F8CA      db 0                    ; DATA XREF: start+164↑r
                 db    0
                 db    0
                 db    0
-word_1F8D2      dw 0                    ; DATA XREF: sub_10247+17↑w
+word_1F8D2      dw 0                    ; DATA XREF: game_step+17↑w
                 db    0
-byte_1F8D5      db 0                    ; DATA XREF: sub_10247+55↑r
-                                        ; sub_10247+62↑r ...
-byte_1F8D6      db 0                    ; DATA XREF: sub_10247+112↑w
+byte_1F8D5      db 0                    ; DATA XREF: game_step+55↑r
+                                        ; game_step+62↑r ...
+key_scancode    db 0                    ; DATA XREF: game_step+112↑w
                                         ; sub_10F2A+38↑w
-byte_1F8D7      db 0                    ; DATA XREF: seg000:126C↑w
-                                        ; seg000:1273↑w ...
+                                        ; Last key read from INT 16h (scancode), used by game_step.
+byte_1F8D7      db 0                    ; DATA XREF: keyboard_isr+3E↑w
+                                        ; keyboard_isr+45↑w ...
                 db    0
                 db    0
                 db    0
@@ -37405,30 +37730,30 @@ word_1F920      dw 0                    ; DATA XREF: sub_1C1C9+88↑w
                 db    0
                 db    0
                 db    0
-byte_1F92E      db 0                    ; DATA XREF: sub_10247+8↑w
-byte_1F92F      db 0                    ; DATA XREF: sub_10247+D↑w
-byte_1F930      db 0                    ; DATA XREF: sub_10247+12↑w
+byte_1F92E      db 0                    ; DATA XREF: game_step+8↑w
+byte_1F92F      db 0                    ; DATA XREF: game_step+D↑w
+byte_1F930      db 0                    ; DATA XREF: game_step+12↑w
 byte_1F931      db 0                    ; DATA XREF: start+1A7↑r
                 db    0
-byte_1F933      db 0                    ; DATA XREF: sub_11052+5E↑r
+byte_1F933      db 0                    ; DATA XREF: joystick_poll+5E↑r
                 db    0
-byte_1F935      db 0                    ; DATA XREF: sub_11052+A↑r
-                                        ; sub_11052:loc_110A9↑r
+byte_1F935      db 0                    ; DATA XREF: joystick_poll+A↑r
+                                        ; joystick_poll:loc_110A9↑r
 word_1F936      dw 0                    ; DATA XREF: sub_10FD3+1B↑w
                                         ; sub_10FD3+2F↑w ...
 word_1F938      dw 0                    ; DATA XREF: sub_10FD3+27↑w
-                                        ; sub_11052+40↑r
+                                        ; joystick_poll+40↑r
 word_1F93A      dw 0                    ; DATA XREF: sub_10FD3+1F↑w
                                         ; sub_10FD3+33↑w ...
 word_1F93C      dw 0                    ; DATA XREF: sub_10FD3+2B↑w
-                                        ; sub_11052+4E↑r
-word_1F93E      dw 0                    ; DATA XREF: sub_1BBC6+465↑r
-                                        ; sub_1BBC6+475↑r ...
+                                        ; joystick_poll+4E↑r
+word_1F93E      dw 0                    ; DATA XREF: level_load+465↑r
+                                        ; level_load+475↑r ...
                 db    0
                 db    0
-word_1F942      dw 0                    ; DATA XREF: sub_1BBC6+49E↑w
+word_1F942      dw 0                    ; DATA XREF: level_load+49E↑w
 word_1F944      dw 0                    ; DATA XREF: sub_10D69+1A↑w
-                                        ; sub_10EA5+E↑r ...
+                                        ; game_init_state+E↑r ...
 word_1F946      dw 0                    ; DATA XREF: sub_10D69+1D↑w
                 db    0
                 db    0
@@ -37450,19 +37775,19 @@ word_1F946      dw 0                    ; DATA XREF: sub_10D69+1D↑w
                 db    0
                 db    0
                 db    0
-dword_1F95C     dd 0                    ; DATA XREF: seg000:12A8↑r
+dword_1F95C     dd 0                    ; DATA XREF: keyboard_isr+7A↑r
                 db    0
                 db    0
                 db    0
                 db    0
-word_1F964      dw 0                    ; DATA XREF: seg000:1292↑r
-                                        ; seg000:1298↑w ...
-word_1F966      dw 0                    ; DATA XREF: seg000:loc_1129E↑w
+word_1F964      dw 0                    ; DATA XREF: keyboard_isr+64↑r
+                                        ; keyboard_isr+6A↑w ...
+word_1F966      dw 0                    ; DATA XREF: keyboard_isr:loc_1129E↑w
                 db    0
-byte_1F969      db 0                    ; DATA XREF: seg000:1256↑w
-                                        ; seg000:1264↑w
-byte_1F96A      db 0                    ; DATA XREF: seg000:123F↑w
-                                        ; seg000:1246↑w ...
+byte_1F969      db 0                    ; DATA XREF: keyboard_isr+28↑w
+                                        ; keyboard_isr+36↑w
+byte_1F96A      db 0                    ; DATA XREF: keyboard_isr+11↑w
+                                        ; keyboard_isr+18↑w ...
                 db    0
                 db    0
                 db    0
@@ -98962,7 +99287,7 @@ unk_298BA       db    0                 ; DATA XREF: seg001:04C1↑o
                 db    0
                 db    0
                 db    0
-                db  20h
+msg_press_key_language db  20h          ;  PRESS KEY / 1 ENGLISH / 2 FRANCAIS / 3 DEUTSCH prompt text. [ported from cadaver1/cad 0x2e956 by content match]
                 db  50h ; P
                 db  52h ; R
                 db  45h ; E
@@ -99071,7 +99396,7 @@ unk_298BA       db    0                 ; DATA XREF: seg001:04C1↑o
                 db  21h ; !
                 db    3
                 db    0
-                db  41h ; A
+text6_alphabet  db  41h ; A             ; Code->char table for text6_decode, 1-based (the byte before it, 0, is the terminator): A-Z, space . , 0-9, CR CR - ? " < = > (< = > stand for national letters, e.g. O/U umlaut), then 16 x FFh for codes 48..63. [ported from cadaver1/cad 0x2e9c3 by content match]
                 db  42h ; B
                 db  43h ; C
                 db  44h ; D
@@ -99134,7 +99459,7 @@ unk_298BA       db    0                 ; DATA XREF: seg001:04C1↑o
                 db 0FFh
                 db 0FFh
                 db 0FFh
-                db  6Dh ; m
+msg_heap_too_big db  6Dh ; m            ; 'DAC 1 HEAP TO BIG BY 0000 BYTES' error text (preceded by the 4 bytes 'mjm0'); the digits are patched in at run time. [ported from cadaver1/cad 0x2ea02 by content match]
                 db  6Ah ; j
                 db  6Dh ; m
                 db  30h ; 0
@@ -99179,10 +99504,10 @@ unk_298BA       db    0                 ; DATA XREF: seg001:04C1↑o
                 db 0FFh
                 db 0FFh
                 db 0FFh
-                db  64h ; d
+path_mike_save  db  64h ; d             ; Default saved-game path data\mike_save. [ported from cadaver1/cad 0x2ea2f by content match]
                 db  61h ; a
                 db  74h ; t
-                db  61h ; a
+game_palette_st db  61h ; a             ; The game's 16-colour palette as 16 little-endian Atari-ST words (0RGB, 3 bits per channel); the same 16 words (big endian) sit in every level's LEVn.MP1. [ported from cadaver1/cad 0x2ea32 by content match]
                 db  5Ch ; \
                 db  6Dh ; m
                 db  69h ; i
@@ -99194,7 +99519,7 @@ unk_298BA       db    0                 ; DATA XREF: seg001:04C1↑o
                 db  76h ; v
                 db  65h ; e
                 db    0
-                db    0
+subcell_screen_table db    0            ; ds:F8CE (initialised data in CAD.EXE, file offset 0x1EAEE): 64 entries (word video offset, word pixel shift) indexed (y&7)*8+(x&7) = screen displacement of an object sub-cell (1/8 cell units) from its cell origin. Irregular, not a formula (e.g. (7,1)=9 rows, (6,3)=11 rows); used by object_project. As pixels (offset*8+shift) the table is in tools/objplace.py SUB. [ported from cadaver1/cad 0x2ea3e by content match]
                 db    0
                 db    0
                 db    0
@@ -101020,12 +101345,12 @@ seg003          segment byte public 'UNK' use16
                 db    0
                 db    0
                 db    0
-byte_2F1A8      db 0                    ; DATA XREF: sub_11630+10↑w
-                                        ; sub_11630:loc_1164C↑r
-byte_2F1A9      db 0                    ; DATA XREF: sub_11630+16↑w
-word_2F1AA      dw 0                    ; DATA XREF: sub_115B1+2C↑r
-                                        ; sub_115B1+31↑r ...
-byte_2F1AC      db 0                    ; DATA XREF: sub_11658+22↑w
+byte_2F1A8      db 0                    ; DATA XREF: sound_reset_wait+10↑w
+                                        ; sound_reset_wait:loc_1164C↑r
+byte_2F1A9      db 0                    ; DATA XREF: sound_reset_wait+16↑w
+word_2F1AA      dw 0                    ; DATA XREF: sound_play+2C↑r
+                                        ; sound_play+31↑r ...
+byte_2F1AC      db 0                    ; DATA XREF: sound_stop+22↑w
                 db    0
                 db    0
                 db    0
@@ -349333,13 +349658,13 @@ seg008          ends
 seg009          segment byte public 'UNK' use16
                 assume cs:seg009
                 assume es:nothing, ss:nothing, ds:nothing, fs:nothing, gs:nothing
-byte_6BB70      db 0                    ; DATA XREF: sub_1DF19:loc_1DF20↑r
-                                        ; sub_1DF19+11↑r ...
+byte_6BB70      db 0                    ; DATA XREF: kbd_flush:loc_1DF20↑r
+                                        ; kbd_flush+11↑r ...
                 align 2
-word_6BB72      dw 7Bh                  ; DATA XREF: sub_136E4+B↑r
-                                        ; sub_136E4+73↑w ...
-word_6BB74      dw 2Dh                  ; DATA XREF: sub_136E4+12↑r
-                                        ; sub_136E4+6C↑w ...
+word_6BB72      dw 7Bh                  ; DATA XREF: map_show+B↑r
+                                        ; map_show+73↑w ...
+word_6BB74      dw 2Dh                  ; DATA XREF: map_show+12↑r
+                                        ; map_show+6C↑w ...
 word_6BB76      dw 0DE6Dh               ; DATA XREF: sub_1DFF4+9↑r
 word_6BB78      dw 278Dh                ; DATA XREF: sub_1DFF4+F↑r
 word_6BB7A      dw 0                    ; DATA XREF: sub_1E880+A↑r
@@ -351588,7 +351913,7 @@ byte_6C3A0      db 2 dup(0), 28h, 0, 50h, 0, 78h, 0, 0A0h, 0, 0C8h, 0
                 db 45h, 6Bh, 46h, 1Ch, 47h, 5Bh, 47h, 18h, 48h, 7Eh, 48h
                 db 0E3h, 49h, 64h, 4Ah, 50h, 0, 50h, 0, 50h, 0, 50h, 0
                 db 0B0h, 0FFh, 0B0h, 0FFh, 0B0h, 0FFh, 0B0h, 0FFh, 2 dup(0)
-                db 1, 82h, 3, 4, 5, 6, 7, 8, 9, 0Ah, 0Bh, 8Ch, 8Dh, 0Eh
+sound_effect_table db 1, 82h, 3, 4, 5, 6, 7, 8, 9, 0Ah, 0Bh, 8Ch, 8Dh, 0Eh ; ds:406E: sound id -> driver effect number (bit 7 = looping effect); same table as Cadaver 1's ds:4064.
                 db 0Fh, 90h, 91h, 12h, 13h, 14h, 15h, 16h, 17h, 18h, 19h
                 db 1Ah, 1Bh, 1Ch, 1Dh, 9Eh, 1Fh, 20h, 21h, 22h, 0A3h, 24h
                 db 25h, 26h, 27h, 28h, 29h, 0AAh, 2Bh, 2Ch, 0ADh, 2Eh
@@ -351600,83 +351925,85 @@ byte_6C3A0      db 2 dup(0), 28h, 0, 50h, 0, 78h, 0, 0A0h, 0, 0C8h, 0
                 db 1Fh, 64h, 4Fh, 78h, 7Fh, 3Ch, 46h, 5Ah, 1Eh, 40h, 2 dup(64h)
                 db 46h, 65h, 64h, 46h, 2 dup(64h), 6Eh, 2 dup(65h), 64h
                 db 2 dup(2), 78h, 1Fh, 7Fh, 64h, 2, 7Fh, 64h, 32h, 65h
-                db 5 dup(1Fh), 82h dup(0), 52h, 45h, 53h, 54h, 4Fh, 52h
-                db 45h, 20h, 47h, 41h, 4Dh, 45h, 2Eh, 20h, 50h, 4Ch, 41h
-                db 43h, 45h, 20h, 41h, 20h, 44h, 49h, 53h, 4Bh, 20h, 49h
-                db 4Eh, 20h, 44h, 52h, 49h, 56h, 45h, 20h, 4Fh, 4Eh, 45h
-                db 20h, 41h, 4Eh, 44h, 20h, 50h, 52h, 45h, 2 dup(53h)
-                db 20h, 30h, 20h, 54h, 4Fh, 20h, 39h, 20h, 4Fh, 52h, 20h
-                db 45h, 53h, 43h, 0, 52h, 45h, 54h, 41h, 42h, 4Ch, 49h
-                db 2 dup(53h), 45h, 5Ah, 20h, 4Ch, 45h, 20h, 4Ah, 45h
-                db 55h, 2Eh, 20h, 49h, 4Eh, 54h, 52h, 4Fh, 44h, 55h, 49h
-                db 53h, 45h, 5Ah, 20h, 55h, 4Eh, 20h, 44h, 49h, 53h, 51h
-                db 55h, 45h, 20h, 44h, 41h, 4Eh, 53h, 20h, 4Ch, 45h, 20h
-                db 4Ch, 45h, 43h, 54h, 45h, 55h, 52h, 20h, 45h, 54h, 20h
-                db 41h, 2 dup(50h), 55h, 59h, 45h, 5Ah, 20h, 53h, 55h
-                db 52h, 20h, 30h, 20h, 41h, 20h, 39h, 20h, 4Fh, 55h, 20h
-                db 53h, 55h, 52h, 20h, 45h, 53h, 43h, 0, 47h, 45h, 53h
-                db 50h, 45h, 49h, 43h, 48h, 45h, 52h, 54h, 45h, 53h, 20h
-                db 53h, 50h, 49h, 45h, 4Ch, 20h, 4Ch, 41h, 44h, 45h, 4Eh
-                db 2Eh, 20h, 45h, 49h, 4Eh, 45h, 20h, 44h, 49h, 53h, 4Bh
-                db 45h, 2 dup(54h), 45h, 20h, 49h, 4Eh, 20h, 4Ch, 41h
-                db 55h, 46h, 57h, 45h, 52h, 4Bh, 20h, 45h, 49h, 4Eh, 53h
-                db 20h, 45h, 49h, 4Eh, 47h, 45h, 42h, 45h, 4Eh, 20h, 55h
-                db 4Eh, 44h, 20h, 54h, 41h, 53h, 54h, 45h, 4Eh, 20h, 30h
-                db 20h, 2Dh, 20h, 39h, 20h, 4Fh, 44h, 45h, 52h, 20h, 44h
-                db 52h, 55h, 43h, 4Bh, 45h, 4Eh, 0, 52h, 45h, 41h, 44h
-                db 49h, 4Eh, 47h, 20h, 44h, 49h, 53h, 4Bh, 0, 4Ch, 45h
-                db 43h, 54h, 55h, 52h, 45h, 20h, 44h, 55h, 20h, 44h, 49h
-                db 53h, 51h, 55h, 45h, 0, 44h, 49h, 53h, 4Bh, 45h, 2 dup(54h)
-                db 45h, 20h, 57h, 49h, 52h, 44h, 20h, 47h, 45h, 4Ch, 45h
-                db 53h, 45h, 4Eh, 0, 53h, 41h, 56h, 45h, 20h, 47h, 41h
-                db 4Dh, 45h, 2Eh, 20h, 50h, 4Ch, 41h, 43h, 45h, 20h, 41h
-                db 20h, 44h, 49h, 53h, 4Bh, 20h, 49h, 4Eh, 20h, 44h, 52h
-                db 49h, 56h, 45h, 20h, 4Fh, 4Eh, 45h, 20h, 41h, 4Eh, 44h
-                db 20h, 50h, 52h, 45h, 2 dup(53h), 20h, 30h, 20h, 54h
-                db 4Fh, 20h, 39h, 20h, 4Fh, 52h, 20h, 45h, 53h, 43h, 20h
-                db 54h, 4Fh, 20h, 41h, 42h, 4Fh, 52h, 54h, 2Eh, 20h, 57h
-                db 41h, 52h, 4Eh, 49h, 4Eh, 47h, 20h, 3 dup(2Eh), 20h
-                db 41h, 2 dup(4Ch), 20h, 4Eh, 4Fh, 4Eh, 20h, 47h, 41h
-                db 4Dh, 45h, 20h, 44h, 41h, 54h, 41h, 20h, 57h, 49h, 2 dup(4Ch)
-                db 20h, 42h, 45h, 20h, 4Ch, 4Fh, 53h, 54h, 0, 53h, 41h
-                db 55h, 56h, 45h, 47h, 41h, 52h, 44h, 45h, 5Ah, 20h, 4Ch
-                db 45h, 20h, 4Ah, 45h, 55h, 2Eh, 20h, 49h, 4Eh, 54h, 52h
-                db 4Fh, 44h, 55h, 49h, 53h, 45h, 5Ah, 20h, 55h, 4Eh, 20h
-                db 44h, 49h, 53h, 51h, 55h, 45h, 20h, 44h, 41h, 4Eh, 53h
-                db 20h, 4Ch, 45h, 20h, 4Ch, 45h, 43h, 54h, 45h, 55h, 52h
-                db 20h, 45h, 54h, 20h, 41h, 2 dup(50h), 55h, 59h, 45h
-                db 5Ah, 20h, 53h, 55h, 52h, 20h, 30h, 20h, 41h, 20h, 39h
-                db 20h, 4Fh, 55h, 20h, 53h, 55h, 52h, 20h, 45h, 53h, 43h
-                db 0, 53h, 50h, 49h, 45h, 4Ch, 53h, 50h, 45h, 49h, 43h
-                db 48h, 45h, 52h, 55h, 4Eh, 47h, 2Eh, 20h, 44h, 49h, 53h
-                db 4Bh, 45h, 2 dup(54h), 45h, 20h, 49h, 4Eh, 20h, 4Ch
-                db 41h, 55h, 46h, 57h, 45h, 52h, 4Bh, 20h, 45h, 49h, 4Eh
-                db 53h, 20h, 45h, 49h, 4Eh, 47h, 45h, 42h, 45h, 4Eh, 20h
-                db 55h, 4Eh, 44h, 20h, 54h, 41h, 53h, 54h, 45h, 4Eh, 20h
-                db 30h, 2Dh, 39h, 20h, 44h, 52h, 3Eh, 43h, 4Bh, 45h, 4Eh
-                db 20h, 4Fh, 44h, 45h, 52h, 20h, 45h, 53h, 43h, 2Ch, 20h
-                db 55h, 4Dh, 20h, 44h, 45h, 4Eh, 20h, 56h, 4Fh, 52h, 47h
-                db 41h, 4Eh, 47h, 20h, 41h, 42h, 5Ah, 55h, 42h, 52h, 45h
-                db 43h, 48h, 45h, 4Eh, 20h, 57h, 41h, 52h, 4Eh, 55h, 4Eh
-                db 47h, 20h, 3 dup(2Eh), 20h, 41h, 2 dup(4Ch), 45h, 20h
-                db 4Eh, 49h, 43h, 48h, 54h, 20h, 5Ah, 55h, 4Dh, 20h, 53h
-                db 50h, 49h, 45h, 4Ch, 20h, 47h, 45h, 48h, 3Ch, 52h, 49h
-                db 47h, 45h, 4Eh, 20h, 44h, 41h, 54h, 45h, 4Eh, 20h, 57h
-                db 45h, 52h, 44h, 45h, 4Eh, 20h, 47h, 45h, 4Ch, 3Ch, 53h
-                db 43h, 48h, 54h, 0, 43h, 52h, 45h, 41h, 54h, 49h, 4Eh
-                db 47h, 20h, 46h, 49h, 4Ch, 45h, 0, 43h, 52h, 45h, 41h
-                db 54h, 49h, 4Eh, 47h, 20h, 46h, 49h, 4Ch, 45h, 0, 43h
-                db 52h, 45h, 41h, 54h, 49h, 4Eh, 47h, 20h, 46h, 49h, 4Ch
-                db 45h, 0, 57h, 52h, 49h, 54h, 49h, 4Eh, 47h, 20h, 47h
-                db 41h, 4Dh, 45h, 20h, 54h, 4Fh, 20h, 44h, 49h, 53h, 4Bh
-                db 0, 45h, 43h, 52h, 49h, 54h, 55h, 52h, 45h, 20h, 44h
-                db 55h, 20h, 4Ah, 45h, 55h, 20h, 53h, 55h, 52h, 20h, 44h
-                db 49h, 53h, 51h, 55h, 45h, 0, 53h, 50h, 49h, 45h, 4Ch
-                db 20h, 57h, 49h, 52h, 44h, 20h, 41h, 55h, 46h, 20h, 44h
-                db 49h, 53h, 4Bh, 45h, 2 dup(54h), 45h, 20h, 3Eh, 42h
-                db 45h, 52h, 54h, 52h, 41h, 47h, 45h, 4Eh, 0, 54h, 48h
-                db 45h, 52h, 45h, 20h, 53h, 2 dup(45h), 4Dh, 53h, 20h
-                db 54h, 4Fh, 20h, 42h, 45h, 20h, 41h, 4Eh, 20h, 45h, 2 dup(52h)
+                db 5 dup(1Fh), 2 dup(0)
+sound_flags     db 80h dup(0)           ; ds:40FA: looping-sound flags, one byte per effect number (Cadaver 1: ds:40F0).
+                db 52h, 45h, 53h, 54h, 4Fh, 52h, 45h, 20h, 47h, 41h, 4Dh
+                db 45h, 2Eh, 20h, 50h, 4Ch, 41h, 43h, 45h, 20h, 41h, 20h
+                db 44h, 49h, 53h, 4Bh, 20h, 49h, 4Eh, 20h, 44h, 52h, 49h
+                db 56h, 45h, 20h, 4Fh, 4Eh, 45h, 20h, 41h, 4Eh, 44h, 20h
+                db 50h, 52h, 45h, 2 dup(53h), 20h, 30h, 20h, 54h, 4Fh
+                db 20h, 39h, 20h, 4Fh, 52h, 20h, 45h, 53h, 43h, 0, 52h
+                db 45h, 54h, 41h, 42h, 4Ch, 49h, 2 dup(53h), 45h, 5Ah
+                db 20h, 4Ch, 45h, 20h, 4Ah, 45h, 55h, 2Eh, 20h, 49h, 4Eh
+                db 54h, 52h, 4Fh, 44h, 55h, 49h, 53h, 45h, 5Ah, 20h, 55h
+                db 4Eh, 20h, 44h, 49h, 53h, 51h, 55h, 45h, 20h, 44h, 41h
+                db 4Eh, 53h, 20h, 4Ch, 45h, 20h, 4Ch, 45h, 43h, 54h, 45h
+                db 55h, 52h, 20h, 45h, 54h, 20h, 41h, 2 dup(50h), 55h
+                db 59h, 45h, 5Ah, 20h, 53h, 55h, 52h, 20h, 30h, 20h, 41h
+                db 20h, 39h, 20h, 4Fh, 55h, 20h, 53h, 55h, 52h, 20h, 45h
+                db 53h, 43h, 0, 47h, 45h, 53h, 50h, 45h, 49h, 43h, 48h
+                db 45h, 52h, 54h, 45h, 53h, 20h, 53h, 50h, 49h, 45h, 4Ch
+                db 20h, 4Ch, 41h, 44h, 45h, 4Eh, 2Eh, 20h, 45h, 49h, 4Eh
+                db 45h, 20h, 44h, 49h, 53h, 4Bh, 45h, 2 dup(54h), 45h
+                db 20h, 49h, 4Eh, 20h, 4Ch, 41h, 55h, 46h, 57h, 45h, 52h
+                db 4Bh, 20h, 45h, 49h, 4Eh, 53h, 20h, 45h, 49h, 4Eh, 47h
+                db 45h, 42h, 45h, 4Eh, 20h, 55h, 4Eh, 44h, 20h, 54h, 41h
+                db 53h, 54h, 45h, 4Eh, 20h, 30h, 20h, 2Dh, 20h, 39h, 20h
+                db 4Fh, 44h, 45h, 52h, 20h, 44h, 52h, 55h, 43h, 4Bh, 45h
+                db 4Eh, 0, 52h, 45h, 41h, 44h, 49h, 4Eh, 47h, 20h, 44h
+                db 49h, 53h, 4Bh, 0, 4Ch, 45h, 43h, 54h, 55h, 52h, 45h
+                db 20h, 44h, 55h, 20h, 44h, 49h, 53h, 51h, 55h, 45h, 0
+                db 44h, 49h, 53h, 4Bh, 45h, 2 dup(54h), 45h, 20h, 57h
+                db 49h, 52h, 44h, 20h, 47h, 45h, 4Ch, 45h, 53h, 45h, 4Eh
+                db 0, 53h, 41h, 56h, 45h, 20h, 47h, 41h, 4Dh, 45h, 2Eh
+                db 20h, 50h, 4Ch, 41h, 43h, 45h, 20h, 41h, 20h, 44h, 49h
+                db 53h, 4Bh, 20h, 49h, 4Eh, 20h, 44h, 52h, 49h, 56h, 45h
+                db 20h, 4Fh, 4Eh, 45h, 20h, 41h, 4Eh, 44h, 20h, 50h, 52h
+                db 45h, 2 dup(53h), 20h, 30h, 20h, 54h, 4Fh, 20h, 39h
+                db 20h, 4Fh, 52h, 20h, 45h, 53h, 43h, 20h, 54h, 4Fh, 20h
+                db 41h, 42h, 4Fh, 52h, 54h, 2Eh, 20h, 57h, 41h, 52h, 4Eh
+                db 49h, 4Eh, 47h, 20h, 3 dup(2Eh), 20h, 41h, 2 dup(4Ch)
+                db 20h, 4Eh, 4Fh, 4Eh, 20h, 47h, 41h, 4Dh, 45h, 20h, 44h
+                db 41h, 54h, 41h, 20h, 57h, 49h, 2 dup(4Ch), 20h, 42h
+                db 45h, 20h, 4Ch, 4Fh, 53h, 54h, 0, 53h, 41h, 55h, 56h
+                db 45h, 47h, 41h, 52h, 44h, 45h, 5Ah, 20h, 4Ch, 45h, 20h
+                db 4Ah, 45h, 55h, 2Eh, 20h, 49h, 4Eh, 54h, 52h, 4Fh, 44h
+                db 55h, 49h, 53h, 45h, 5Ah, 20h, 55h, 4Eh, 20h, 44h, 49h
+                db 53h, 51h, 55h, 45h, 20h, 44h, 41h, 4Eh, 53h, 20h, 4Ch
+                db 45h, 20h, 4Ch, 45h, 43h, 54h, 45h, 55h, 52h, 20h, 45h
+                db 54h, 20h, 41h, 2 dup(50h), 55h, 59h, 45h, 5Ah, 20h
+                db 53h, 55h, 52h, 20h, 30h, 20h, 41h, 20h, 39h, 20h, 4Fh
+                db 55h, 20h, 53h, 55h, 52h, 20h, 45h, 53h, 43h, 0, 53h
+                db 50h, 49h, 45h, 4Ch, 53h, 50h, 45h, 49h, 43h, 48h, 45h
+                db 52h, 55h, 4Eh, 47h, 2Eh, 20h, 44h, 49h, 53h, 4Bh, 45h
+                db 2 dup(54h), 45h, 20h, 49h, 4Eh, 20h, 4Ch, 41h, 55h
+                db 46h, 57h, 45h, 52h, 4Bh, 20h, 45h, 49h, 4Eh, 53h, 20h
+                db 45h, 49h, 4Eh, 47h, 45h, 42h, 45h, 4Eh, 20h, 55h, 4Eh
+                db 44h, 20h, 54h, 41h, 53h, 54h, 45h, 4Eh, 20h, 30h, 2Dh
+                db 39h, 20h, 44h, 52h, 3Eh, 43h, 4Bh, 45h, 4Eh, 20h, 4Fh
+                db 44h, 45h, 52h, 20h, 45h, 53h, 43h, 2Ch, 20h, 55h, 4Dh
+                db 20h, 44h, 45h, 4Eh, 20h, 56h, 4Fh, 52h, 47h, 41h, 4Eh
+                db 47h, 20h, 41h, 42h, 5Ah, 55h, 42h, 52h, 45h, 43h, 48h
+                db 45h, 4Eh, 20h, 57h, 41h, 52h, 4Eh, 55h, 4Eh, 47h, 20h
+                db 3 dup(2Eh), 20h, 41h, 2 dup(4Ch), 45h, 20h, 4Eh, 49h
+                db 43h, 48h, 54h, 20h, 5Ah, 55h, 4Dh, 20h, 53h, 50h, 49h
+                db 45h, 4Ch, 20h, 47h, 45h, 48h, 3Ch, 52h, 49h, 47h, 45h
+                db 4Eh, 20h, 44h, 41h, 54h, 45h, 4Eh, 20h, 57h, 45h, 52h
+                db 44h, 45h, 4Eh, 20h, 47h, 45h, 4Ch, 3Ch, 53h, 43h, 48h
+                db 54h, 0, 43h, 52h, 45h, 41h, 54h, 49h, 4Eh, 47h, 20h
+                db 46h, 49h, 4Ch, 45h, 0, 43h, 52h, 45h, 41h, 54h, 49h
+                db 4Eh, 47h, 20h, 46h, 49h, 4Ch, 45h, 0, 43h, 52h, 45h
+                db 41h, 54h, 49h, 4Eh, 47h, 20h, 46h, 49h, 4Ch, 45h, 0
+                db 57h, 52h, 49h, 54h, 49h, 4Eh, 47h, 20h, 47h, 41h, 4Dh
+                db 45h, 20h, 54h, 4Fh, 20h, 44h, 49h, 53h, 4Bh, 0, 45h
+                db 43h, 52h, 49h, 54h, 55h, 52h, 45h, 20h, 44h, 55h, 20h
+                db 4Ah, 45h, 55h, 20h, 53h, 55h, 52h, 20h, 44h, 49h, 53h
+                db 51h, 55h, 45h, 0, 53h, 50h, 49h, 45h, 4Ch, 20h, 57h
+                db 49h, 52h, 44h, 20h, 41h, 55h, 46h, 20h, 44h, 49h, 53h
+                db 4Bh, 45h, 2 dup(54h), 45h, 20h, 3Eh, 42h, 45h, 52h
+                db 54h, 52h, 41h, 47h, 45h, 4Eh, 0, 54h, 48h, 45h, 52h
+                db 45h, 20h, 53h, 2 dup(45h), 4Dh, 53h, 20h, 54h, 4Fh
+                db 20h, 42h, 45h, 20h, 41h, 4Eh, 20h, 45h, 2 dup(52h)
                 db 4Fh, 52h, 20h, 4Fh, 4Eh, 20h, 54h, 48h, 49h, 53h, 20h
                 db 44h, 49h, 53h, 4Bh, 2Eh, 20h, 50h, 52h, 45h, 2 dup(53h)
                 db 20h, 41h, 4Eh, 59h, 20h, 4Bh, 45h, 59h, 20h, 54h, 4Fh
@@ -351832,44 +352159,47 @@ byte_6C3A0      db 2 dup(0), 28h, 0, 50h, 0, 78h, 0, 0A0h, 0, 0C8h, 0
                 db 52h, 10h, 4, 0D5h, 28h, 30h, 0Ch, 0D9h, 0F6h, 5Dh, 0CCh
                 db 11h, 6 dup(20h), 60h, 90h, 20h, 2 dup(40h), 0F0h, 60h
                 db 90h, 2 dup(30h), 90h, 60h, 2 dup(80h), 90h, 0FCh, 2 dup(10h)
-                db 0F0h, 80h, 40h, 20h, 40h, 80h, 2 dup(0), 61h, 64h, 6Ch
-                db 69h, 62h, 2Eh, 62h, 69h, 6Eh, 0, 62h, 2 dup(65h), 70h
-                db 65h, 72h, 2Eh, 62h, 69h, 6Eh, 0, 72h, 6Fh, 6Ch, 61h
-                db 6Eh, 64h, 2Eh, 62h, 69h, 6Eh, 0, 73h, 62h, 6Ch, 61h
-                db 73h, 74h, 65h, 72h, 2Eh, 62h, 69h, 6Eh, 0, 74h, 61h
-                db 6Eh, 64h, 79h, 2Eh, 62h, 69h, 6Eh, 0, 69h, 6Eh, 74h
-                db 72h, 6Fh, 2Eh, 65h, 78h, 65h, 0, 63h, 61h, 64h, 61h
-                db 76h, 65h, 72h, 2Eh, 69h, 6Eh, 69h, 0, 64h, 61h, 74h
-                db 61h, 5Ch, 61h, 6Eh, 64h, 61h, 74h, 61h, 2Eh, 64h, 61h
-                db 74h, 0, 64h, 61h, 74h, 61h, 5Ch, 3Fh, 5Ch, 6Ch, 65h
-                db 76h, 3Fh, 2Eh, 6Dh, 70h, 31h, 0, 64h, 61h, 74h, 61h
-                db 5Ch, 3Fh, 5Ch, 6Ch, 65h, 76h, 3Fh, 2Eh, 6Dh, 70h, 32h
-                db 0, 64h, 61h, 74h, 61h, 5Ch, 3Fh, 5Ch, 6Ch, 65h, 76h
-                db 3Fh, 2Eh, 6Dh, 70h, 33h, 0, 64h, 61h, 74h, 61h, 5Ch
-                db 3Fh, 5Ch, 72h, 6Fh, 75h, 74h, 69h, 6Eh, 65h, 3Fh, 2Eh
-                db 70h, 61h, 6Bh, 0, 19h, 4Ch, 29h, 4Ch, 39h, 4Ch, 64h
-                db 61h, 74h, 61h, 5Ch, 3Fh, 5Ch, 65h, 6Eh, 67h, 3Fh, 2Eh
-                db 6Ch, 6Eh, 67h, 0, 64h, 61h, 74h, 61h, 5Ch, 3Fh, 5Ch
-                db 66h, 72h, 65h, 3Fh, 2Eh, 6Ch, 6Eh, 67h, 0, 64h, 61h
-                db 74h, 61h, 5Ch, 3Fh, 5Ch, 67h, 65h, 72h, 3Fh, 2Eh, 6Ch
-                db 6Eh, 67h, 0, 73h, 61h, 76h, 65h, 67h, 61h, 6Dh, 65h
-                db 2Eh, 2 dup(0), 64h, 61h, 74h, 61h, 5Ch, 70h, 63h, 6Dh
-                db 61h, 6Eh, 2Eh, 64h, 61h, 74h, 2 dup(0), 10h, 27h, 0E8h
-                db 3, 64h, 0, 0Ah, 0, 1, 3 dup(0), 92h, 0Ch, 52h, 0Bh
-                db 50h, 0Bh, 10h, 0Ah, 0Eh, 0Ah, 0CEh, 8, 8Ch, 7, 8Ah
-                db 7, 52h, 0Bh, 52h, 0Bh, 10h, 0Ah, 10h, 0Ah, 0CEh, 8
-                db 0CEh, 8, 8Ch, 7, 8Ch, 7, 54h, 0Bh, 12h, 0Ah, 12h, 0Ah
-                db 0D0h, 8, 0D0h, 8, 8Eh, 7, 8Eh, 7, 8Ch, 7, 54h, 0Bh
-                db 54h, 0Bh, 12h, 0Ah, 0D2h, 8, 0D0h, 8, 90h, 7, 8Eh, 7
-                db 4Eh, 6, 16h, 0Ah, 0D4h, 8, 0D4h, 8, 92h, 7, 92h, 7
-                db 50h, 6, 50h, 6, 4Eh, 6, 0D8h, 8, 96h, 7, 96h, 7, 94h
-                db 7, 94h, 7, 52h, 6, 52h, 6, 10h, 5, 98h, 7, 98h, 7, 96h
-                db 7, 56h, 6, 54h, 6, 54h, 6, 52h, 6, 9Ah, 4, 9Ah, 7, 98h
-                db 7, 98h, 7, 56h, 6, 56h, 6, 14h, 5, 9Ch, 4, 9Ah, 4, 7BBAh dup(0)
-                db 0CEh, 13h, 64h, 0, 28h, 23h, 64h, 0, 52h, 1Ah, 0FFh
-                db 0, 0BAh, 13h, 64h, 0, 80h, 0Ch, 90h, 1, 0D0h, 7, 64h
-                db 0, 78h, 69h, 0E8h, 3, 5 dup(0), 1, 40h, 0, 58h, 2, 0Ah
-                db 0, 52h, 1Ah, 0FFh, 0C03h dup(0), 8 dup(?)
+                db 0F0h, 80h, 40h, 20h, 40h, 80h
+sound_card_letter db 0                  ; DATA XREF: sound_play+A↑r
+                                        ; sound_stop+2A↑r
+                                        ; First letter of the CADAVER.INI sound line ('B' Beeper ...); Cadaver 1: ds:4C30.
+                db 0
+path_adlib_bin  db 'adlib.bin',0        ; ASCIIZ file name 'adlib.bin' (in the initialised stack segment, ss:4C32). [ported from cadaver1/cad 0x70cb2 by content match]
+path_beeper_bin db 'beeper.bin',0       ; ASCIIZ file name 'beeper.bin' (in the initialised stack segment, ss:4C3C). [ported from cadaver1/cad 0x70cbc by content match]
+path_roland_bin db 'roland.bin',0       ; ASCIIZ file name 'roland.bin' (in the initialised stack segment, ss:4C47). [ported from cadaver1/cad 0x70cc7 by content match]
+path_sblaster_bin db 'sblaster.bin',0   ; ASCIIZ file name 'sblaster.bin' (in the initialised stack segment, ss:4C52). [ported from cadaver1/cad 0x70cd2 by content match]
+path_tandy_bin  db 'tandy.bin',0        ; ASCIIZ file name 'tandy.bin' (in the initialised stack segment, ss:4C5F). [ported from cadaver1/cad 0x70cdf by content match]
+path_intro_exe  db 'intro.exe',0        ; ASCIIZ file name 'intro.exe' (in the initialised stack segment, ss:4C69). [ported from cadaver1/cad 0x70ce9 by content match]
+path_cadaver_ini db 'cadaver.ini',0     ; ASCIIZ file name 'cadaver.ini' (in the initialised stack segment, ss:4C73). [ported from cadaver1/cad 0x70cf3 by content match]
+path_andata_dat db 'data\andata.dat',0  ; ASCIIZ file name 'data\\andata.dat' (in the initialised stack segment, ss:4C7F). [ported from cadaver1/cad 0x70cff by content match]
+path_lev_mp1    db 'data\?\lev?.mp1',0  ; DATA XREF: seg000:7E03↑r
+                                        ; ASCIIZ file name 'data\\?\\lev?.mp1' (in the initialised stack segment, ss:4C8F). [ported from cadaver1/cad 0x70d0f by content match]
+path_lev_mp2    db 'data\?\lev?.mp2',0  ; ASCIIZ file name 'data\\?\\lev?.mp2' (in the initialised stack segment, ss:4C9F). [ported from cadaver1/cad 0x70d1f by content match]
+path_lev_mp3    db 'data\?\lev?.mp3',0  ; ASCIIZ file name 'data\\?\\lev?.mp3' (in the initialised stack segment, ss:4CAF). [ported from cadaver1/cad 0x70d2f by content match]
+path_routine_pak db 'data\?\routine?.pak',0 ; ASCIIZ file name 'data\\?\\routine?.pak' (Cadaver 2 uses the RNC-packed .PAK instead of Cadaver 1's .TAD; no 'tata' string exists - how the TATA tree is selected is open).
+                db 19h, 4Ch, 29h, 4Ch, 39h, 4Ch
+path_lng_eng    db 'data\?\eng?.lng',0  ; ASCIIZ file name 'data\\?\\eng?.lng' (in the initialised stack segment, ss:4CD9). [ported from cadaver1/cad 0x70d59 by content match]
+path_lng_fre    db 'data\?\fre?.lng',0  ; ASCIIZ file name 'data\\?\\fre?.lng' (in the initialised stack segment, ss:4CE9). [ported from cadaver1/cad 0x70d69 by content match]
+path_lng_ger    db 'data\?\ger?.lng',0  ; ASCIIZ file name 'data\\?\\ger?.lng' (in the initialised stack segment, ss:4CF9). [ported from cadaver1/cad 0x70d79 by content match]
+path_savegame_prefix db 'savegame.',0   ; ASCIIZ file name 'savegame.' (in the initialised stack segment, ss:4D09). [ported from cadaver1/cad 0x70d89 by content match]
+                db 0
+path_pcman_dat  db 'data\pcman.dat',0   ; ASCIIZ file name 'data\\pcman.dat' (in the initialised stack segment, ss:4D14). [ported from cadaver1/cad 0x70d94 by content match]
+                db 0, 10h, 27h, 0E8h, 3, 64h, 0, 0Ah, 0, 1, 3 dup(0)
+floor_origin_table db 92h, 0Ch, 52h, 0Bh, 50h, 0Bh, 10h, 0Ah, 0Eh, 0Ah, 0CEh ; Same 128 bytes as Cadaver 1's floor_origin_table [matched by exact content, added by hand].
+                db 8, 8Ch, 7, 8Ah, 7, 52h, 0Bh, 52h, 0Bh, 10h, 0Ah, 10h
+                db 0Ah, 0CEh, 8, 0CEh, 8, 8Ch, 7, 8Ch, 7, 54h, 0Bh, 12h
+                db 0Ah, 12h, 0Ah, 0D0h, 8, 0D0h, 8, 8Eh, 7, 8Eh, 7, 8Ch
+                db 7, 54h, 0Bh, 54h, 0Bh, 12h, 0Ah, 0D2h, 8, 0D0h, 8, 90h
+                db 7, 8Eh, 7, 4Eh, 6, 16h, 0Ah, 0D4h, 8, 0D4h, 8, 92h
+                db 7, 92h, 7, 50h, 6, 50h, 6, 4Eh, 6, 0D8h, 8, 96h, 7
+                db 96h, 7, 94h, 7, 94h, 7, 52h, 6, 52h, 6, 10h, 5, 98h
+                db 7, 98h, 7, 96h, 7, 56h, 6, 54h, 6, 54h, 6, 52h, 6, 9Ah
+                db 4, 9Ah, 7, 98h, 7, 98h, 7, 56h, 6, 56h, 6, 14h, 5, 9Ch
+                db 4, 9Ah, 4
+                db 7BBAh dup(0), 0CEh, 13h, 64h, 0, 28h, 23h, 64h, 0, 52h
+                db 1Ah, 0FFh, 0, 0BAh, 13h, 64h, 0, 80h, 0Ch, 90h, 1, 0D0h
+                db 7, 64h, 0, 78h, 69h, 0E8h, 3, 5 dup(0), 1, 40h, 0, 58h
+                db 2, 0Ah, 0, 52h, 1Ah, 0FFh, 0C03h dup(0), 8 dup(?)
 seg010          ends
 
 

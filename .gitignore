@@ -5,6 +5,7 @@
 *.nam
 *.til
 *.log
+game/
 build/
 __pycache__/
 *.pyc

@@ -16,7 +16,11 @@ Safety rules, so re-running is harmless and nothing of yours is overwritten:
   * rows below the minimum confidence are skipped;
   * the whole table is refused when fewer than 70% of its informative
     signatures (>= 8 bytes, not all the same byte) match the database -
-    i.e. this is the wrong executable build.
+    i.e. this is the wrong executable build;
+  * a `data` row that points into the middle of a larger data item (the data
+    segment above the image is one big byte array in a fresh database, and a
+    name cannot be put on the tail of an item) splits that item: the named
+    ranges become items of their own and the gaps between them stay byte arrays.
 
 Environment variables (set before launching idat/IDA):
     CADAVER_RENAMES_DRY=1       report only, change nothing (also pass -NoExport)
@@ -48,6 +52,44 @@ def table_path():
     return os.path.join(_root, "renames", game, stem + ".tsv"), "%s/%s" % (game, stem)
 
 
+def _is_text(b):
+    return len(b) >= 2 and b[-1] == 0 and all(0x20 <= c < 0x7F for c in b[:-1])
+
+
+def split_data_items(rows):
+    """Make every `data` row start an item of its own (see the module docstring)."""
+    is_tail = getattr(ida_bytes, "is_tail", None)
+    if DRY or is_tail is None:
+        return
+    groups = {}
+    for r in rows:
+        if r.kind == "data" and is_tail(ida_bytes.get_flags(r.ea)):
+            groups.setdefault(ida_bytes.get_item_head(r.ea), []).append(r)
+    for head, rs in sorted(groups.items()):
+        end = head + ida_bytes.get_item_size(head)
+        rs = sorted(rs, key=lambda r: r.ea)
+        ida_bytes.del_items(head, ida_bytes.DELIT_SIMPLE, end - head)
+        pos = head
+        for r in rs:
+            size = max(r.size or 1, 1)
+            if r.ea < pos or r.ea + size > end:
+                print("WARN  %#x %s: overlaps the previous row or the item, data type not changed" % (r.ea, r.new))
+                continue
+            if r.ea > pos:
+                ida_bytes.create_data(pos, ida_bytes.FF_BYTE, r.ea - pos, idc.BADADDR)
+            have = ida_bytes.get_bytes(r.ea, size) or b""
+            if size in (2, 4) and not _is_text(have):
+                ida_bytes.create_data(r.ea, ida_bytes.FF_WORD if size == 2 else ida_bytes.FF_DWORD, size, idc.BADADDR)
+            elif _is_text(have):
+                ida_bytes.create_strlit(r.ea, size, idc.STRTYPE_C)
+            else:
+                ida_bytes.create_data(r.ea, ida_bytes.FF_BYTE, size, idc.BADADDR)
+            pos = r.ea + size
+        if pos < end:
+            ida_bytes.create_data(pos, ida_bytes.FF_BYTE, end - pos, idc.BADADDR)
+        print("split data item %#x..%#x around %d named range(s)" % (head, end, len(rs)))
+
+
 def apply_row(r, stats):
     ea = r.ea
     tag = "%#x %s" % (ea, r.new)
@@ -67,7 +109,9 @@ def apply_row(r, stats):
     if cur == r.new:
         stats["same"] += 1
     else:
-        usable = (not cur) or R.AUTO_NAME_RE.match(cur) or cur == r.old
+        has_auto = getattr(ida_bytes, "has_auto_name", None)   # e.g. aAdlibBin, made by IDA for a string
+        usable = ((not cur) or R.AUTO_NAME_RE.match(cur) or cur == r.old
+                  or bool(has_auto and has_auto(ida_bytes.get_flags(ea))))
         if not usable and not FORCE:
             stats["conflict"] += 1
             print("CONFLICT %s: already named %r in the database, left alone" % (tag, cur))
@@ -119,10 +163,15 @@ def main():
             return
     min_rank = R.CONF_ORDER[MIN_CONF]
     stats = dict(renamed=0, same=0, conflict=0, sig=0, failed=0, not_loaded=0, comments=0, below_conf=0)
+    todo = []
     for r in sorted(rows, key=lambda r: r.ea):
         if R.CONF_ORDER[r.conf] < min_rank:
             stats["below_conf"] += 1
             continue
+        todo.append(r)
+    split_data_items([r for r in todo if FORCE or not r.sig or
+                      R.sig_matches(ida_bytes.get_bytes(r.ea, len(R.sig_bytes(r.sig))) or b"", r.sig)])
+    for r in todo:
         apply_row(r, stats)
     print("%s: %d rows; %s%s" % (key, len(rows), ", ".join("%s=%d" % kv for kv in stats.items()),
                                  "  (DRY RUN)" if DRY else ""))

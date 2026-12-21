@@ -107,7 +107,7 @@ start           proc near
                 mov     [bx+6], ax
                 mov     es, ax
                 assume es:nothing
-                call    sub_10908
+                call    load_file_record ; Loads a whole file described by the record at ds:bx (+0 name offset, +2 byte count, +6 destination segment): open, read, close; any DOS error jumps to the error exit at loc_10122. Traced in dosemu (every INTRO file read comes from its int 21h/3Fh at 1000:0934).
                 cmp     word_1119E, 0
                 jns     short loc_100CA
                 jmp     loc_1014C
@@ -172,7 +172,7 @@ loc_1011B:                              ; CODE XREF: start+5D↑j
                 jmp     short loc_1014C
 ; ---------------------------------------------------------------------------
 
-loc_10122:                              ; CODE XREF: sub_10908:loc_1094D↓j
+loc_10122:                              ; CODE XREF: load_file_record:loc_1094D↓j
                 call    sub_10F2A
 
 loc_10125:                              ; CODE XREF: sub_1006C+3B↑j
@@ -223,7 +223,7 @@ loc_1014C:                              ; CODE XREF: start+1C↑j
                 inc     byte_11165
                 mov     bx, 6Ch ; 'l'
                 mov     di, word_11194
-                call    sub_10B57
+                call    pc1_decode_and_draw ; Runs pc1_lz_decode, copies the 16-word ST palette to ds:0148h and draws the 4000 interleaved 16-pixel groups to VGA planes 0..3 (map mask 1,2,4,8).
                 call    sub_10BA3
                 mov     si, 148h
                 call    word_1118A
@@ -1310,8 +1310,9 @@ sub_108E5       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Loads a whole file described by the record at ds:bx (+0 name offset, +2 byte count, +6 destination segment): open, read, close; any DOS error jumps to the error exit at loc_10122. Traced in dosemu (every INTRO file read comes from its int 21h/3Fh at 1000:0934).
 
-sub_10908       proc near               ; CODE XREF: start+12↑p
+load_file_record proc near              ; CODE XREF: start+12↑p
                                         ; sub_10957+9↓p
                 mov     word_1119E, 0
                 mov     dx, [bx]
@@ -1347,10 +1348,10 @@ sub_10908       proc near               ; CODE XREF: start+12↑p
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_1094D:                              ; CODE XREF: sub_10908+D↑j
-                                        ; sub_10908+14↑j ...
+loc_1094D:                              ; CODE XREF: load_file_record+D↑j
+                                        ; load_file_record+14↑j ...
                 jmp     loc_10122
-sub_10908       endp
+load_file_record endp
 
 ; ---------------------------------------------------------------------------
                 mov     word_1119E, 0FFFFh
@@ -1366,7 +1367,7 @@ sub_10957       proc near               ; CODE XREF: start+B4↑p
                 js      short locret_10987
                 mov     bx, ax
                 push    bx
-                call    sub_10908
+                call    load_file_record ; Loads a whole file described by the record at ds:bx (+0 name offset, +2 byte count, +6 destination segment): open, read, close; any DOS error jumps to the error exit at loc_10122. Traced in dosemu (every INTRO file read comes from its int 21h/3Fh at 1000:0934).
                 pop     bx
                 cmp     word_1119E, 0
                 js      short locret_10987
@@ -1555,7 +1556,7 @@ loc_10A4B:                              ; CODE XREF: sub_10A40+43↓j
                 push    ds
                 push    dx
                 mov     ds, word ptr [bx+6]
-                call    sub_10A8D
+                call    draw_st_interleaved_to_vram ; Writes cx groups of four plane words (ST interleaved layout) from ds:si to VRAM at a000:di, selecting each plane with the sequencer map mask.
                 pop     dx
                 pop     ds
                 mov     si, word_1118C
@@ -1568,7 +1569,7 @@ loc_10A4B:                              ; CODE XREF: sub_10A40+43↓j
                 assume es:nothing
                 mov     cx, 18h
                 push    dx
-                call    sub_10AB9
+                call    vram_read_planes ; Reads cx words from each of VGA planes 0..3 (GC read-map-select 0..3) at a000:si into es:di, one plane after the other.
                 pop     dx
                 inc     dl
                 cmp     dl, dh
@@ -1584,14 +1585,15 @@ sub_10A40       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Writes cx groups of four plane words (ST interleaved layout) from ds:si to VRAM at a000:di, selecting each plane with the sequencer map mask.
 
-sub_10A8D       proc near               ; CODE XREF: sub_10A40+21↑p
+draw_st_interleaved_to_vram proc near   ; CODE XREF: sub_10A40+21↑p
                 mov     ax, 0A000h
                 mov     es, ax
                 assume es:nothing
                 mov     dx, 3C4h
 
-loc_10A95:                              ; CODE XREF: sub_10A8D+25↓j
+loc_10A95:                              ; CODE XREF: draw_st_interleaved_to_vram+25↓j
                 mov     ax, 102h
                 out     dx, ax          ; EGA: sequencer address reg
                                         ; unknown register
@@ -1616,13 +1618,14 @@ loc_10A95:                              ; CODE XREF: sub_10A8D+25↓j
                 out     dx, ax          ; EGA: sequencer address reg
                                         ; unknown register
                 retn
-sub_10A8D       endp
+draw_st_interleaved_to_vram endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Reads cx words from each of VGA planes 0..3 (GC read-map-select 0..3) at a000:si into es:di, one plane after the other.
 
-sub_10AB9       proc near               ; CODE XREF: sub_10A40+3B↑p
+vram_read_planes proc near              ; CODE XREF: sub_10A40+3B↑p
                 push    ds
                 mov     ax, 0A000h
                 mov     ds, ax
@@ -1660,7 +1663,7 @@ sub_10AB9       proc near               ; CODE XREF: sub_10A40+3B↑p
                 pop     ds
                 assume ds:dseg
                 retn
-sub_10AB9       endp
+vram_read_planes endp
 
 ; ---------------------------------------------------------------------------
 
@@ -1681,8 +1684,9 @@ locret_10B08:                           ; CODE XREF: seg000:0AF7↑j
 
 ; =============== S U B R O U T I N E =======================================
 
+; Decompresses a .PC1 picture (block length + literal/back-reference stream) from the segment at [bx+6] into the segment at ds:0180h. Format in docs/formats.md section 3.
 
-sub_10B09       proc near               ; CODE XREF: sub_10B57+3↓p
+pc1_lz_decode   proc near               ; CODE XREF: pc1_decode_and_draw+3↓p
                 push    ds
                 push    bp
                 mov     si, 0
@@ -1692,7 +1696,7 @@ sub_10B09       proc near               ; CODE XREF: sub_10B57+3↓p
                 assume es:nothing
                 mov     ds, word ptr [bx+6]
 
-loc_10B1A:                              ; CODE XREF: sub_10B09+1F↓j
+loc_10B1A:                              ; CODE XREF: pc1_lz_decode+1F↓j
                 mov     bx, di
                 lodsw
                 cmp     ax, 0
@@ -1700,8 +1704,8 @@ loc_10B1A:                              ; CODE XREF: sub_10B09+1F↓j
                 add     ax, si
                 mov     bp, ax
 
-loc_10B26:                              ; CODE XREF: sub_10B09+2D↓j
-                                        ; sub_10B09+44↓j
+loc_10B26:                              ; CODE XREF: pc1_lz_decode+2D↓j
+                                        ; pc1_lz_decode+44↓j
                 cmp     bp, si
                 jbe     short loc_10B1A
                 lodsb
@@ -1713,12 +1717,12 @@ loc_10B26:                              ; CODE XREF: sub_10B09+2D↓j
                 jmp     short loc_10B26
 ; ---------------------------------------------------------------------------
 
-loc_10B38:                              ; CODE XREF: sub_10B09+29↑j
+loc_10B38:                              ; CODE XREF: pc1_lz_decode+29↑j
                 cmp     cl, 0FFh
                 jz      short loc_10B4F
                 and     cl, 7Fh
 
-loc_10B40:                              ; CODE XREF: sub_10B09+49↓j
+loc_10B40:                              ; CODE XREF: pc1_lz_decode+49↓j
                 lodsw
                 push    ds
                 push    si
@@ -1731,27 +1735,28 @@ loc_10B40:                              ; CODE XREF: sub_10B09+49↓j
                 jmp     short loc_10B26
 ; ---------------------------------------------------------------------------
 
-loc_10B4F:                              ; CODE XREF: sub_10B09+32↑j
+loc_10B4F:                              ; CODE XREF: pc1_lz_decode+32↑j
                 lodsw
                 mov     cx, ax
                 jmp     short loc_10B40
 ; ---------------------------------------------------------------------------
 
-loc_10B54:                              ; CODE XREF: sub_10B09+17↑j
+loc_10B54:                              ; CODE XREF: pc1_lz_decode+17↑j
                 pop     bp
                 pop     ds
                 retn
-sub_10B09       endp
+pc1_lz_decode   endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Runs pc1_lz_decode, copies the 16-word ST palette to ds:0148h and draws the 4000 interleaved 16-pixel groups to VGA planes 0..3 (map mask 1,2,4,8).
 
-sub_10B57       proc near               ; CODE XREF: start+D9↑p
+pc1_decode_and_draw proc near           ; CODE XREF: start+D9↑p
                 push    ds
                 push    bp
                 push    di
-                call    sub_10B09
+                call    pc1_lz_decode   ; Decompresses a .PC1 picture (block length + literal/back-reference stream) from the segment at [bx+6] into the segment at ds:0180h. Format in docs/formats.md section 3.
                 mov     cx, 10h
                 mov     si, 2
                 mov     di, 148h
@@ -1768,7 +1773,7 @@ sub_10B57       proc near               ; CODE XREF: start+D9↑p
                 mov     cx, 0FA0h
                 mov     dx, 3C4h
 
-loc_10B7D:                              ; CODE XREF: sub_10B57+43↓j
+loc_10B7D:                              ; CODE XREF: pc1_decode_and_draw+43↓j
                 mov     ax, 102h
                 out     dx, ax          ; EGA: sequencer address reg
                                         ; unknown register
@@ -1795,7 +1800,7 @@ loc_10B7D:                              ; CODE XREF: sub_10B57+43↓j
                 pop     bp
                 pop     ds
                 retn
-sub_10B57       endp
+pc1_decode_and_draw endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -2962,9 +2967,9 @@ dword_11196     dd 0                    ; DATA XREF: sub_10EF3+5↑w
 dword_1119A     dd 0                    ; DATA XREF: sub_10EF3+12↑w
                                         ; sub_10F2A+C↑r ...
 word_1119E      dw 0                    ; DATA XREF: start+15↑r
-                                        ; sub_10908↑w ...
+                                        ; load_file_record↑w ...
 word_111A0      dw 0                    ; DATA XREF: start+AD↑w
-                                        ; sub_10B09+8↑r
+                                        ; pc1_lz_decode+8↑r
                 db  0Dh
                 db  0Ah
                 db  0Dh
