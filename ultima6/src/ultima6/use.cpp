@@ -2164,7 +2164,7 @@ void Game::moveTo(int key) {
 	int idx = _useItem;
 	_useItem = -1;
 	static const char *const NAMES[8] = {"North", "Northeast", "East", "Southeast", "South", "Southwest", "West", "Northwest"};
-	int dir = key == KEY_UP || key == '8' ? 0 : key == '9' ? 1 : key == KEY_RIGHT || key == '6' ? 2 : key == '3' ? 3 : key == KEY_DOWN || key == '2' ? 4 : key == '1' ? 5 : key == KEY_LEFT || key == '4' ? 6 : key == '7' ? 7 : -1;
+	int dir = key == KEY_UP || key == '8' ? 0 : key == '9' || key == KEY_PGUP ? 1 : key == KEY_RIGHT || key == '6' ? 2 : key == '3' || key == KEY_PGDN ? 3 : key == KEY_DOWN || key == '2' ? 4 : key == '1' || key == KEY_END ? 5 : key == KEY_LEFT || key == '4' ? 6 : key == '7' || key == KEY_HOME ? 7 : -1;
 	if (dir < 0) {
 		message("nowhere.\n");
 		prompt();

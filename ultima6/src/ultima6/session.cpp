@@ -1143,7 +1143,7 @@ void Game::command(int key) {
 // sub_24A61, the Wizard Eye: the eye moves a square for each direction key (the eight directions), at most 0x28 times more; Escape, a tile of 0xFC or over under it or the last move
 // ends it, the eye goes and the map is the party's again
 void Game::eyeKey(int key) {
-	int dir = key == KEY_UP || key == '8' ? 0 : key == '9' ? 1 : key == KEY_RIGHT || key == '6' ? 2 : key == '3' ? 3 : key == KEY_DOWN || key == '2' ? 4 : key == '1' ? 5 : key == KEY_LEFT || key == '4' ? 6 : key == '7' ? 7 : -1;
+	int dir = key == KEY_UP || key == '8' ? 0 : key == '9' || key == KEY_PGUP ? 1 : key == KEY_RIGHT || key == '6' ? 2 : key == '3' || key == KEY_PGDN ? 3 : key == KEY_DOWN || key == '2' ? 4 : key == '1' || key == KEY_END ? 5 : key == KEY_LEFT || key == '4' ? 6 : key == '7' || key == KEY_HOME ? 7 : -1;
 	bool done = key == KEY_ESC;
 	if (dir >= 0) {
 		int mask = z == 0 ? MapData::SURFACE_SIZE - 1 : MapData::DUNGEON_SIZE - 1;
@@ -1272,12 +1272,18 @@ int Game::mouseKey(int mx, int my, bool right) {
 			_clickTy = y + cy - 5;
 			return KEY_ENTER;
 		}
-		if (_pending || _talk || _inventory || _textActive)
+		const bool directionAsked = _world.game != GameId::Ultima6 && (_pending == 'm' || _pending == 'W' || _pending == 'v'); // (the second half of Move, the wish of the Wind and digging ask for a direction: a click gives it as in walking)
+		if ((_pending && !directionAsked) || _talk || _inventory || _textActive)
 			return 0;
 		// sub_33E5C / sub_323E2: the click is taken as pixels from the middle of the map window (88, 88), turned as the world is in Martian Dreams. A click within 24 pixels (the 3 x 3 squares
 		// around the party) is the direction of the square it is on, the middle one (16 pixels) being none; farther away a click is a diagonal when neither distance is twice the other (integer division),
 		// else the nearer axis. The step that follows slides along a wall towards the clicked square (party_move, 255B3-2570A).
-		int dxp = mx - 88, dyp = my - 88;
+		int ox = 88, oy = 88; // (cmd_move sets byte_41666/41667 to the pixel of the thing being moved: the direction of its "Where?" is measured from there)
+		if (_pending == 'm' && _useItem >= 0 && _useItem < (int)_world.objects.size()) {
+			ox = 88 + 16 * ((int)_world.objects[_useItem].x - x);
+			oy = 88 + 16 * ((int)_world.objects[_useItem].y - y);
+		}
+		int dxp = mx - ox, dyp = my - oy;
 		if (_world.game == GameId::MartianDreams && _mdTurn && !(_mdTurn & 1)) {
 			static const int COS[8] = {1, 1, 0, -1, -1, -1, 0, 1}, SIN[8] = {0, 1, 1, 1, 0, -1, -1, -1};
 			int c = COS[_mdTurn & 7], sn = SIN[_mdTurn & 7], nx = dxp * c - dyp * sn, ny = dxp * sn + dyp * c;
@@ -1707,7 +1713,7 @@ bool Game::handleKeyInner(int key) {
 			}
 		} else if (cmd == 'W') {
 			static const char *const NAMES[8] = {"North", "Northeast", "East", "Southeast", "South", "Southwest", "West", "Northwest"};
-			int dir = key == KEY_UP || key == '8' ? 0 : key == '9' ? 1 : key == KEY_RIGHT || key == '6' ? 2 : key == '3' ? 3 : key == KEY_DOWN || key == '2' ? 4 : key == '1' ? 5 : key == KEY_LEFT || key == '4' ? 6 : key == '7' ? 7 : -1;
+			int dir = key == KEY_UP || key == '8' ? 0 : key == '9' || key == KEY_PGUP ? 1 : key == KEY_RIGHT || key == '6' ? 2 : key == '3' || key == KEY_PGDN ? 3 : key == KEY_DOWN || key == '2' ? 4 : key == '1' || key == KEY_END ? 5 : key == KEY_LEFT || key == '4' ? 6 : key == '7' || key == KEY_HOME ? 7 : -1;
 			if (dir >= 0)
 				message(std::string(NAMES[dir]) + ".\n");
 			else
