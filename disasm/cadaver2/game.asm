@@ -8670,59 +8670,99 @@ loc_13C94:                              ; CODE XREF: anim_step_object+55↑j
 anim_step_object endp
 
 ; ---------------------------------------------------------------------------
-                setalc
-                cmp     al, 0E3h
-                cmp     al, 0ECh
-                cmp     al, 0F5h
-                cmp     al, 1
-                cmp     ax, 3D0Dh
-                and     bh, [di]
-                sub     al, 3Dh ; '='
-                pop     sp
-                cmp     ax, 3DA6h
-                nop
-                cmp     ax, 3DBCh
-                sar     byte ptr [di], 0C6h
-                pop     es
-                push    word ptr [bx+si-17FFh]
-                cmc
-                add     [bx+si-21EAh], cl
-                add     ax, 26C3h
-                mov     al, [bp+1]
+anim_command_table dw 3CD6h, 3CE3h, 3CECh, 3CF5h, 3D01h, 3D0Dh, 3D22h, 3D2Ch ; 13 near pointers to the animation command handlers, index 0xFF - command (FF .. F3); see anim_step_object.
+                dw 3D5Ch, 3DA6h, 3D90h, 3DBCh, 3DC0h
+
+; =============== S U B R O U T I N E =======================================
+
+; Animation command FF (index 0 of anim_command_table): delay := FFh (frozen), calls sub_13D8E, ds:5DE := dl; stops the script.
+
+anim_cmd_FF_freeze proc near
+                mov     byte ptr [bx], 0FFh
+                mov     al, 1
+                call    sub_13DD3
+                mov     ds:5DEh, dl
+                retn
+anim_cmd_FF_freeze endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Animation command FE n: delay := n steps; stops the script.
+
+anim_cmd_FE_wait proc near
+                mov     al, es:[bp+1]
                 mov     [bx], al
                 mov     al, 1
                 retn
-; ---------------------------------------------------------------------------
+anim_cmd_FE_wait endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Animation command FD: script position ds:5C8 := 0 (loop to the start).
+
+anim_cmd_FD_loop proc near
                 mov     word ptr ds:5C8h, 0
                 xor     al, al
                 retn
-; ---------------------------------------------------------------------------
+anim_cmd_FD_loop endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Animation command FC n: script position ds:5C8 := n.
+
+anim_cmd_FC_goto proc near
                 mov     al, es:[bp+1]
                 xor     ah, ah
                 mov     ds:5C8h, ax
                 xor     al, al
                 retn
-; ---------------------------------------------------------------------------
+anim_cmd_FC_goto endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Animation command FB: direction byte := 1 and the script position -= 2 (play backwards).
+
+anim_cmd_FB_backwards proc near
                 mov     byte ptr [bx+2], 1
                 sub     word ptr ds:5C8h, 2
                 xor     al, al
                 retn
-; ---------------------------------------------------------------------------
+anim_cmd_FB_backwards endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Animation command FA: turn round - skips one more word when the direction byte was set, then clears it.
+
+anim_cmd_FA_turn proc near
                 cmp     byte ptr [bx+2], 0
                 jz      short loc_13D17
                 inc     word ptr ds:5C8h
 
-loc_13D17:                              ; CODE XREF: seg000:3D11↑j
+loc_13D17:                              ; CODE XREF: anim_cmd_FA_turn+4↑j
                 inc     word ptr ds:5C8h
                 xor     al, al
                 mov     byte ptr [bx+2], 0
                 retn
-; ---------------------------------------------------------------------------
+anim_cmd_FA_turn endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Animation command F9: delay := FEh (frozen, waiting for the trigger op 03), calls sub_13D8E; stops the script.
+
+anim_cmd_F9_freeze_trigger proc near
                 mov     al, 0FEh
                 mov     [bx], al
                 call    sub_13DD3
                 mov     al, 1
                 retn
+anim_cmd_F9_freeze_trigger endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -8745,7 +8785,7 @@ anim_queue_event proc near
                 pop     si
 
 loc_13D55:                              ; CODE XREF: anim_queue_action+32↓j
-                                        ; seg000:3DA4↓j ...
+                                        ; anim_cmd_F5_inc_counter+14↓j ...
                 inc     word ptr ds:5C8h
                 xor     al, al
                 retn
@@ -8782,7 +8822,12 @@ anim_queue_action proc near
                 jmp     short loc_13D55
 anim_queue_action endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; Animation command F5 n: increments the counter byte (state + cadence offset + n + 8) of the thing.
+
+anim_cmd_F5_inc_counter proc near
                 push    si
                 push    bx
                 mov     si, ds:0B0h
@@ -8793,7 +8838,14 @@ anim_queue_action endp
                 pop     bx
                 pop     si
                 jmp     short loc_13D55
-; ---------------------------------------------------------------------------
+anim_cmd_F5_inc_counter endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Animation command F6 n: decrements the counter byte (state + cadence offset + n + 8) of the thing.
+
+anim_cmd_F6_dec_counter proc near
                 push    si
                 push    bx
                 mov     si, ds:0B0h
@@ -8804,13 +8856,22 @@ anim_queue_action endp
                 pop     bx
                 pop     si
                 jmp     short loc_13D55
-; ---------------------------------------------------------------------------
+anim_cmd_F6_dec_counter endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Animation command F4: stores 1 in the byte at the thing state offset B[0Dh]; continues with the next word.
+
+anim_cmd_F4_set_flags_1 proc near
                 mov     al, 1
                 jmp     short loc_13DC2
 ; ---------------------------------------------------------------------------
+
+anim_cmd_F3_set_flags_3:                ; Animation command F3: stores 3 in the byte at the thing state offset B[0Dh] (shares the tail of F4); continues with the next word.
                 mov     al, 3
 
-loc_13DC2:                              ; CODE XREF: seg000:3DBE↑j
+loc_13DC2:                              ; CODE XREF: anim_cmd_F4_set_flags_1+2↑j
                 push    si
                 push    bx
                 mov     si, ds:0B0h
@@ -8820,12 +8881,14 @@ loc_13DC2:                              ; CODE XREF: seg000:3DBE↑j
                 pop     bx
                 pop     si
                 jmp     short loc_13D55
+anim_cmd_F4_set_flags_1 endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_13DD3       proc near               ; CODE XREF: seg000:3D26↑p
-                                        ; acl_op_04+1D↓p
+sub_13DD3       proc near               ; CODE XREF: anim_cmd_FF_freeze+5↑p
+                                        ; anim_cmd_F9_freeze_trigger+4↑p ...
                 push    ax
                 push    bx
                 push    cx

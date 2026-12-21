@@ -101,7 +101,11 @@ def make_code_rows(rows):
             if d.kind == "data" and head <= d.ea < end and (d.size or 0) > 1:
                 _make_data(d, ida_bytes.get_bytes(d.ea, d.size) or b"")
         for r in sorted(rs, key=lambda r: r.ea):
-            ida_ua.create_insn(r.ea)
+            if not ida_ua.create_insn(r.ea):
+                # misaligned instructions IDA made from the data: clear up to the next row
+                nxt = min([x.ea for x in rows if x.ea > r.ea] + [r.ea + 0x40])
+                ida_bytes.del_items(r.ea, ida_bytes.DELIT_SIMPLE, nxt - r.ea)
+                ida_ua.create_insn(r.ea)
         ida_auto.auto_wait()
         for r in sorted(rs, key=lambda r: r.ea):
             fn = ida_funcs.get_func(r.ea)

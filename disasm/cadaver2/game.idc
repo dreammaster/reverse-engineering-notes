@@ -1256,22 +1256,37 @@ static Bytes_0(void) {
 	op_hex		(x,	1);
 	create_insn	(0X13C67);
 	create_insn	(0X13C80);
-	create_insn	(0X13CBC);
-	create_insn	(x=0X13CD4);
-	op_hex		(x,	1);
+	set_cmt	(0X13CBC,	"13 near pointers to the animation command handlers, index 0xFF - command (FF .. F3); see anim_step_object.",	1);
+	create_word	(0X13CBC);
+	make_array	(0X13CBC,	0XD);
+	set_name	(0X13CBC,	"anim_command_table");
+	create_insn	(0X13CD6);
+	set_name	(0X13CD6,	"anim_cmd_FF_freeze");
+	create_insn	(0X13CE3);
+	set_name	(0X13CE3,	"anim_cmd_FE_wait");
 	create_insn	(0X13CEC);
+	set_name	(0X13CEC,	"anim_cmd_FD_loop");
 	create_insn	(0X13CF5);
+	set_name	(0X13CF5,	"anim_cmd_FC_goto");
 	create_insn	(0X13D01);
+	set_name	(0X13D01,	"anim_cmd_FB_backwards");
 	create_insn	(0X13D0D);
+	set_name	(0X13D0D,	"anim_cmd_FA_turn");
 	create_insn	(0X13D22);
+	set_name	(0X13D22,	"anim_cmd_F9_freeze_trigger");
 	create_insn	(0X13D2C);
 	set_name	(0X13D2C,	"anim_queue_event");
 	create_insn	(0X13D5C);
 	set_name	(0X13D5C,	"anim_queue_action");
 	create_insn	(0X13D90);
+	set_name	(0X13D90,	"anim_cmd_F5_inc_counter");
 	create_insn	(0X13DA6);
+	set_name	(0X13DA6,	"anim_cmd_F6_dec_counter");
 	create_insn	(0X13DBC);
+	set_name	(0X13DBC,	"anim_cmd_F4_set_flags_1");
+	set_cmt	(0X13DC0,	"Animation command F3: stores 3 in the byte at the thing state offset B[0Dh] (shares the tail of F4); continues with the next word.",	1);
 	create_insn	(0X13DC0);
+	set_name	(0X13DC0,	"anim_cmd_F3_set_flags_3");
 	create_insn	(0X13DD3);
 	create_insn	(x=0X13DE0);
 	op_hex		(x,	1);
@@ -3504,6 +3519,15 @@ static Bytes_0(void) {
 	set_cmt	(0X1A3E6,	"EGA: sequencer address reg\nunknown register",	0);
 	set_cmt	(0X1A3ED,	"EGA: graph 1 and 2 addr reg:\nmode register.Data bits:\n0-1: Write mode 0-2\n2: test condition\n3: read mode: 1=color compare, 0=direct\n4: 1=use odd/even RAM addressing\n5: 1=use CGA mid-res map (2-bits/pixel)",	0);
 	set_cmt	(0X1A3F1,	"EGA: graph 1 and 2 addr reg:\ndata rotate and function select for write mode 00. Bits:\n0-2: set rotate count for write mode 00\n3-4: fn for write modes 00 and 02\n     00=no change; 01=AND; 10=OR; 11=XOR",	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_1(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X1A3F2);
 	op_hex		(x,	1);
 	create_insn	(0X1A3FA);
@@ -3550,15 +3574,6 @@ static Bytes_0(void) {
 	set_cmt	(0X1A5D1,	"EGA: sequencer address reg\nunknown register",	0);
 	set_cmt	(0X1A602,	"EGA: sequencer address reg\nunknown register",	0);
 	set_cmt	(0X1A633,	"EGA: sequencer address reg\nunknown register",	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_1(void) {
-        auto x;
-#define id x
-
 	create_byte	(0X1A660);
 	make_array	(0X1A660,	0X16);
 	create_insn	(0X1A676);
@@ -5908,6 +5923,34 @@ static Functions_0(void) {
 	set_func_flags(0X13C0A,0x5400);
 	set_func_cmt(0X13C0A,	"One step of an object's sprite animation. State = 10 bytes at [position record + record[0Eh]]: delay, frame, direction, script position, frame dx/dy words, cadence counter and reload. Runs the script words stored after the block header (low byte of the word pair = frame, the other byte = command 0xF3..0xFF dispatched through anim_command_table). Reimplemented in tools/animation.py and src/engine/anim.c, compared on all animated blocks and against a trace of the running game (flame bowl). [ported from cadaver1/cad 0x13bc5 by sig16 match]", 1);
 	set_frame_size(0X13C0A, 0, 0, 0);
+	add_func    (0X13CD6,0X13CE3);
+	set_func_flags(0X13CD6,0x5400);
+	set_func_cmt(0X13CD6,	"Animation command FF (index 0 of anim_command_table): delay := FFh (frozen), calls sub_13D8E, ds:5DE := dl; stops the script.", 1);
+	set_frame_size(0X13CD6, 0, 0, 0);
+	add_func    (0X13CE3,0X13CEC);
+	set_func_flags(0X13CE3,0x5400);
+	set_func_cmt(0X13CE3,	"Animation command FE n: delay := n steps; stops the script.", 1);
+	set_frame_size(0X13CE3, 0, 0, 0);
+	add_func    (0X13CEC,0X13CF5);
+	set_func_flags(0X13CEC,0x5400);
+	set_func_cmt(0X13CEC,	"Animation command FD: script position ds:5C8 := 0 (loop to the start).", 1);
+	set_frame_size(0X13CEC, 0, 0, 0);
+	add_func    (0X13CF5,0X13D01);
+	set_func_flags(0X13CF5,0x5400);
+	set_func_cmt(0X13CF5,	"Animation command FC n: script position ds:5C8 := n.", 1);
+	set_frame_size(0X13CF5, 0, 0, 0);
+	add_func    (0X13D01,0X13D0D);
+	set_func_flags(0X13D01,0x5400);
+	set_func_cmt(0X13D01,	"Animation command FB: direction byte := 1 and the script position -= 2 (play backwards).", 1);
+	set_frame_size(0X13D01, 0, 0, 0);
+	add_func    (0X13D0D,0X13D22);
+	set_func_flags(0X13D0D,0x5400);
+	set_func_cmt(0X13D0D,	"Animation command FA: turn round - skips one more word when the direction byte was set, then clears it.", 1);
+	set_frame_size(0X13D0D, 0, 0, 0);
+	add_func    (0X13D22,0X13D2C);
+	set_func_flags(0X13D22,0x5400);
+	set_func_cmt(0X13D22,	"Animation command F9: delay := FEh (frozen, waiting for the trigger op 03), calls sub_13D8E; stops the script.", 1);
+	set_frame_size(0X13D22, 0, 0, 0);
 	add_func    (0X13D2C,0X13D5C);
 	set_func_flags(0X13D2C,0x5400);
 	set_func_cmt(0X13D2C,	"Animation command F8 n: queues event 13 with argument n for the thing.", 1);
@@ -5916,6 +5959,18 @@ static Functions_0(void) {
 	set_func_flags(0X13D5C,0x5400);
 	set_func_cmt(0X13D5C,	"Animation command F7 n: queues (A[1], n, thing) into the action list at ds:27E (run by creatures_step).", 1);
 	set_frame_size(0X13D5C, 0X4, 0, 0);
+	add_func    (0X13D90,0X13DA6);
+	set_func_flags(0X13D90,0x5400);
+	set_func_cmt(0X13D90,	"Animation command F5 n: increments the counter byte (state + cadence offset + n + 8) of the thing.", 1);
+	set_frame_size(0X13D90, 0X4, 0, 0);
+	add_func    (0X13DA6,0X13DBC);
+	set_func_flags(0X13DA6,0x5400);
+	set_func_cmt(0X13DA6,	"Animation command F6 n: decrements the counter byte (state + cadence offset + n + 8) of the thing.", 1);
+	set_frame_size(0X13DA6, 0X4, 0, 0);
+	add_func    (0X13DBC,0X13DD3);
+	set_func_flags(0X13DBC,0x5400);
+	set_func_cmt(0X13DBC,	"Animation command F4: stores 1 in the byte at the thing state offset B[0Dh]; continues with the next word.", 1);
+	set_frame_size(0X13DBC, 0, 0, 0);
 	add_func    (0X13DD3,0X13DFD);
 	set_func_flags(0X13DD3,0x5400);
 	set_frame_size(0X13DD3, 0XE, 0, 0);
@@ -7012,6 +7067,10 @@ static Functions_0(void) {
 	set_func_flags(0X1D303,0x5400);
 	set_func_cmt(0X1D303,	"Looks up the video offset of floor tile (0,0) for the current room's size in floor_origin_table[(h-3)*8 + (w-3)] (h, w = bytes +5, +4 of the room record at ds:[5E]), stores it in ds:[58] and builds the per-column offset list at ds:08DC (+142h per column, +13Eh per row). A 10x10 room starts at pixel (144, 29): verified by pixel comparison with the running game. [ported from cadaver1/cad 0x1d2c5 by sig16 match]", 1);
 	set_frame_size(0X1D303, 0, 0, 0);
+}
+
+static Functions_1(void) {
+
 	add_func    (0X1D373,0X1D3A9);
 	set_func_flags(0X1D373,0x5400);
 	set_frame_size(0X1D373, 0, 0, 0);
@@ -7052,10 +7111,6 @@ static Functions_0(void) {
 	set_func_flags(0X1D81D,0x5400);
 	set_func_cmt(0X1D81D,	"Copies 1F40h (8000) bytes = one EGA plane page from the segment at ds:0 to the segment at ds:2 with the VGA latches (write mode 1). [ported from cadaver1/cad 0x1d7cc by sig16 match]", 1);
 	set_frame_size(0X1D81D, 0, 0, 0);
-}
-
-static Functions_1(void) {
-
 	add_func    (0X1D838,0X1D84F);
 	set_func_flags(0X1D838,0x5400);
 	set_func_cmt(0X1D838,	"Programs the VGA: sequencer map mask 0Fh, GC mode 1 (write mode 1), colour-don't-care 0, no rotate/function; used before latch copies. [ported from cadaver1/cad 0x1d7e7 by sig24 match]", 1);
@@ -7329,7 +7384,6 @@ static SegRegs(void) {
 	split_sreg_range(0X13B14,"es",BADSEL,3);
 	split_sreg_range(0X13B4D,"es",BADSEL,3);
 	split_sreg_range(0X13B8A,"es",BADSEL,3);
-	split_sreg_range(0X13CD8,"es",BADSEL,3);
 	split_sreg_range(0X13DF5,"es",BADSEL,3);
 	split_sreg_range(0X13E1F,"es",BADSEL,3);
 	split_sreg_range(0X13F22,"es",BADSEL,3);
