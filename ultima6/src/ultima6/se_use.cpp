@@ -3564,10 +3564,13 @@ void Game::seAttackCommand(int attacker, int weapon, int tx, int ty) {
 		message("pass.\n");
 		return;
 	}
-	if (victim >= 0) {
+	const int cursorTarget = seTargetAt(tx, ty); // what the cursor chose (target_at_square, spill included), named by object_name alone: no article, a person by his kind
+	if (cursorTarget >= 0 && !_world.objects[cursorTarget].invisible()) {
+		message(bareName(_world.objects[cursorTarget]) + ".\n");
+	} else if (victim >= 0) {
 		message(_combat.nameOf(victim) + ".\n");
 	} else if (tobj >= 0) {
-		message(Describe::object(_world, _world.objects[tobj]) + ".\n");
+		message(bareName(_world.objects[tobj]) + ".\n");
 	} else {
 		ViewGrid view;
 		ViewBuilder builder(_world);
