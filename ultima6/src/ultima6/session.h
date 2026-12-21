@@ -488,7 +488,7 @@ private:
 	int _seSong = -1, _seZ = -1;
 	int _music = 0;
 	void sfx(int effect, int param = 0) {
-		if (sound && _world.game != GameId::MartianDreams) // (the numbers of Ultima VI's effects mean nothing to Martian Dreams)
+		if (sound && _world.game != GameId::MartianDreams && _mdSoundOn) // (the numbers of Ultima VI's effects mean nothing to Martian Dreams)
 			sound(effect, param);
 	}
 	/** Martian Dreams' sound effect n (GAME.EXE sub_303A9). */
@@ -593,6 +593,7 @@ private:
 	int formationBusy(int slot, int x, int y);
 	int _formation[16] = {};
 	bool _confirmSave = false;
+	int _confirmOther = 0; // 1: "Exit to DOS?" is asked, 2: "Restore game?"
 	bool _firstPrompt = true;
 	bool _internalKey = false; // a key the game sends itself (the inventory a click opens), not one of the keyboard's
 	int _cursorTick = 0, _cursorGlyph = 5; // the text cursor of Martian Dreams and Savage Empire

@@ -1105,8 +1105,27 @@ void Game::command(int key) {
 			prompt();
 		}
 		break;
+	case 22: // ctrl-V: the version
+		if (_world.game != GameId::Ultima6) {
+			message(_world.game == GameId::MartianDreams ? "Version 1.4\n" : "Version 1.6\n");
+			prompt();
+		}
+		break;
+	case 5:  // ctrl-E and ctrl-Q: "Exit to DOS? " waits for Y or N (the spin-offs' command_loop 241D8, SE 'Exit to DOS?' without the blank)
+	case 17:
+		if (_world.game != GameId::Ultima6) {
+			message(_world.game == GameId::MartianDreams ? "Exit to DOS? " : "Exit to DOS?");
+			_confirmOther = 1;
+		}
+		break;
+	case 18: // ctrl-R: "Restore game? " waits for Y or N (APPROX 128: a Y does not reload the saved game)
+		if (_world.game != GameId::Ultima6) {
+			message("Restore game? ");
+			_confirmOther = 2;
+		}
+		break;
 	case 26: // ctrl-Z: the sound effects on or off; off stops the ones playing (sub_30762)
-		if (_world.game == GameId::MartianDreams) {
+		if (_world.game != GameId::Ultima6) {
 			_mdSoundOn = !_mdSoundOn;
 			if (!_mdSoundOn && sound)
 				sound(-1, 0);
@@ -1457,7 +1476,7 @@ bool Game::handleKey(int key) {
 	if (_world.game == GameId::SavageEmpire && z != _seZ)
 		seChooseSong(); // a change of level: climb_between_levels and the places call music_choose
 	// after every completed command the actors take their turns (command_loop 145FD)
-	if (more && !_pending && !_instrument && !_talk && !_confirmSave && !_inventory && !_dead && !_eye)
+	if (more && !_pending && !_instrument && !_talk && !_confirmSave && !_confirmOther && !_inventory && !_dead && !_eye)
 		runTurns();
 	return more;
 }
@@ -1566,6 +1585,18 @@ bool Game::handleKeyInner(int key) {
 			talkEnded();
 			prompt();
 		}
+		return true;
+	}
+	if (_confirmOther) { // "Exit to DOS? " / "Restore game? ": only Y and N are taken (command_loop 241EA / 24530), echoed as "%c\n"
+		const int k = key >= 'a' && key <= 'z' ? key - 32 : key;
+		if (k != 'Y' && k != 'N')
+			return true;
+		const int what = _confirmOther;
+		_confirmOther = 0;
+		message(std::string(1, (char)k) + "\n");
+		if (k == 'Y' && what == 1)
+			return false; // out of the game
+		prompt();
 		return true;
 	}
 	if (_confirmSave) {
