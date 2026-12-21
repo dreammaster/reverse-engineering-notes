@@ -277,22 +277,22 @@ void Interface::startDialog(unsigned id, unsigned speaker) {
 void Interface::pointerClicked(int x, int y) {
 	if (journalOpen()) {
 		const int pages = (int)_game.rd16(_game.rd32(0xC6688) + 2);
-		if (x >= 480 && x < 510 && y >= 51 && y < 80 && _journalPage > 1)
-			_journalPage--;
-		else if (x >= 480 && x < 510 && y >= 156 && y < 184 && _journalPage < pages)
-			_journalPage++;
+		bool link = false;
+		for (size_t i = 0; i < _journalLinks.size() && !link; i++)
+			if (x >= 177 && x < 452 && y >= _journalLinks[i].y0 && y < _journalLinks[i].y1) {
+				_journalPage = _journalLinks[i].page;
+				link = true;
+			}
+		if (link) {
+		}
 		else if (x < 160) {
 			closeJournal();                     // (the pointer is an EXIT sign over the left page's edge: a click there shuts the book)
 			_heldFromStrip = (int16_t)_game.rd16(0xA7E54);       // the journal now shows in the strip as well
 			_message.clear();
 			_tail = 0;
 			_fullRow = false;
-		} else
-			for (size_t i = 0; i < _journalLinks.size(); i++)
-				if (x >= 177 && x < 452 && y >= _journalLinks[i].y0 && y < _journalLinks[i].y1) {
-					_journalPage = _journalLinks[i].page;
-					break;
-				}
+		} else if (x >= 160 && x < 480 && y >= 43 && y < 423 && _journalPage < pages)
+			_journalPage++;                     // (a click on the page itself turns to the next one)
 		return;
 	}
 	if (_journalPending) {
