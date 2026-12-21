@@ -217,7 +217,9 @@ void Interface::pointerClicked(int x, int y) {
 		scratch.showMessage(_font110, _message);
 		if (scratch.tail())
 			_tail = scratch.tail();
-		_fullRow = !_message.empty();
+		else if (scratch.messageLines() == 2)
+			_tail = 0;                     // (two lines: the strip an earlier full message left is gone)
+		_fullRow = !_message.empty() && scratch.messageLines() < 2;       // (one line: the window's bottom row is black all along)
 		if (_game.currentRoom() != room) {
 			enterRoom();
 			_fullRow = false;

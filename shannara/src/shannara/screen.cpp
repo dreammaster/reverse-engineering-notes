@@ -100,6 +100,7 @@ void Screen::showMessage(const Legend::Font &font, const std::string &text) {
 	while (!t.empty() && (t[t.size() - 1] == 0 || t[t.size() - 1] == 11))
 		t.erase(t.size() - 1);                    // a message ends with \v or NUL
 	_message.print(_s, t);
+	_lines = (_message.penY() - 306) / 20 + (_message.atLineStart() ? 0 : 1);
 	// the last line of a message that fills the window leaves its black cell over the inventory panel's top rows (as far as the text went); a shorter message leaves it as it was
 	if (_message.penY() >= 346)
 		_tail = _message.penX();

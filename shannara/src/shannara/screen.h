@@ -37,6 +37,8 @@ public:
 	void setTail(int t) { _tail = t; }
 	/** A message printed after the panels were last drawn leaves the whole bottom row of the message window (y = 366) black. */
 	void setFullRow(bool f) { _fullRow = f; }
+	/** The number of text lines the last showMessage printed. */
+	int messageLines() const { return _lines; }
 	enum { kWidth = 640, kHeight = 480 };
 	enum BevelFlags { kBevelRaised = 4, kBevelShade = 0x10 };
 
@@ -102,6 +104,7 @@ private:
 	Legend::TextWindow _message;
 	int _tail;
 	bool _fullRow = false;
+	int _lines = 0;
 };
 
 } // namespace Shannara
