@@ -85,6 +85,11 @@ int main(int argc, char **argv) {
 			int o;
 			is >> o;
 			printf("object %d: location %d slot %d next %d\n", o, ui.world().location(o), ui.world().slot(o), ui.world().nextSibling(o));
+		} else if (op == "mem") {          // mem ADDR COUNT: dwords of the game's memory
+			unsigned a, n;
+			is >> std::hex >> a >> std::dec >> n;
+			for (unsigned i = 0; i < n; i++)
+				printf("%X: %08X\n", a + 4 * i, ui.game().rd32(a + 4 * i));
 		} else if (op == "say") {
 			printf("message: %s\n", ui.message().c_str());
 		} else if (op == "quit")
