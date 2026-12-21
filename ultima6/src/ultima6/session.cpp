@@ -503,6 +503,7 @@ void Game::windChanges() {
 }
 
 bool Game::step(int dir) {
+	bool slid = false;
 	if (_world.game == GameId::Ultima6 && dir >= 0 && _drunk > 3 && _rng.next() % 2 != 0) { // party_move 278C8: drunk, a step may go the wrong way
 		message("Hic!\n");
 		dir = (int)(_rng.next() % 8);
@@ -519,11 +520,30 @@ bool Game::step(int dir) {
 	}
 	int mask = z == 0 ? MapData::SURFACE_SIZE - 1 : MapData::DUNGEON_SIZE - 1;
 	int nx = (x + DIR_DX[dir]) & mask, ny = (y + DIR_DY[dir]) & mask;
+	const bool mouse = _mouseMove;
+	_mouseMove = false;
+	if (mouse && _world.game == GameId::SavageEmpire && DIR_DX[dir] && DIR_DY[dir] && !canWalk(nx, ny, z)) {
+		// party_move 255B3-2570A (a step by the mouse): a diagonal step that cannot be made slides along the wall, on the axis along which the clicked square is farther (the other if equal) first
+		const bool horizontalFirst = std::abs(_clickTx - x) > std::abs(_clickTy - y);
+		const int hx = nx, hy = y, vx = x, vy = ny;
+		if (horizontalFirst ? canWalk(hx, hy, z) : canWalk(vx, vy, z)) {
+			if (horizontalFirst)
+				ny = y;
+			else
+				nx = x;
+		} else if (horizontalFirst ? canWalk(vx, vy, z) : canWalk(hx, hy, z)) {
+			if (horizontalFirst)
+				nx = x;
+			else
+				ny = y;
+		}
+		slid = nx == x || ny == y;
+	}
 	if (!canWalk(nx, ny, z)) {
 		sfx(1, 0x137); // party_move 27AC9: a tone, the only answer
 		return false;
 	}
-	if (DIR_DX[dir] && DIR_DY[dir]) {
+	if (DIR_DX[dir] && DIR_DY[dir] && !slid) {
 		// a diagonal step needs one of the two squares it cuts across to be open (sub_2787E)
 		if (!canWalk((x + DIR_DX[dir]) & mask, y, z) && !canWalk(x, (y + DIR_DY[dir]) & mask, z)) {
 			sfx(1, 0x137);
@@ -1199,10 +1219,12 @@ int Game::mouseKey(int mx, int my, bool right) {
 		const int size = _world.actors.partySize;
 		if (!_panelStats) {
 			const int rowHeight = _world.game == GameId::MartianDreams ? 24 : 16;
-			const int m = (my - 8) / rowHeight + _partyTop;
-			if (my < 8 || m < 0 || m >= size || mx <= 0xC0)
+			const int m = (_world.game == GameId::MartianDreams ? (my - 8) : (my - 12)) / rowHeight + _partyTop; // (Savage Empire: the rows end at y 27, 43, 59 ... in the running original)
+			const bool se = _world.game == GameId::SavageEmpire; // (the running original of Savage Empire: the inventory from x 185 to 200, the stats from 201; Martian Dreams from 193 to 208 and from 209)
+			const int low = se ? 0xB8 : 0xC0, high = se ? 0xC8 : 0xD0;
+			if (my < 8 || m < 0 || m >= size || mx <= low)
 				return 0;
-			return mx > 0xD0 ? KEY_PANEL + 0x100 + m : KEY_PANEL + 0x200 + m;
+			return mx > high ? KEY_PANEL + 0x100 + m : KEY_PANEL + 0x200 + m;
 		}
 		if (my >= 0x66 && my < 0x76) {
 			if (mx >= 0xB8 && mx < 0xC8)
@@ -1229,26 +1251,48 @@ int Game::mouseKey(int mx, int my, bool right) {
 			return _pending || _talk ? KEY_ESC : 0;
 		if (_pending || _talk || _inventory || _textActive)
 			return 0;
-		int dx = cx - 5, dy = cy - 5;
-		if (_world.game == GameId::MartianDreams && _mdTurn && !(_mdTurn & 1)) { // sub_33E5C: the click is turned as the world is
+		// sub_33E5C / sub_323E2: the click is taken as pixels from the middle of the map window (88, 88), turned as the world is in Martian Dreams. A click within 24 pixels (the 3 x 3 squares
+		// around the party) is the direction of the square it is on, the middle one (16 pixels) being none; farther away a click is a diagonal when neither distance is twice the other (integer division),
+		// else the nearer axis. The step that follows slides along a wall towards the clicked square (party_move, 255B3-2570A).
+		int dxp = mx - 88, dyp = my - 88;
+		if (_world.game == GameId::MartianDreams && _mdTurn && !(_mdTurn & 1)) {
 			static const int COS[8] = {1, 1, 0, -1, -1, -1, 0, 1}, SIN[8] = {0, 1, 1, 1, 0, -1, -1, -1};
-			int c = COS[_mdTurn & 7], sn = SIN[_mdTurn & 7], nx = dx * c - dy * sn, ny = dx * sn + dy * c;
-			dx = nx;
-			dy = ny;
+			int c = COS[_mdTurn & 7], sn = SIN[_mdTurn & 7], nx = dxp * c - dyp * sn, ny = dxp * sn + dyp * c;
+			dxp = nx;
+			dyp = ny;
 		}
-		if (!dx && !dy)
+		int dir = -1;
+		if (dxp >= -24 && dxp < 24 && dyp >= -24 && dyp < 24) {
+			const int col = dxp < -8 ? 0 : dxp < 8 ? 1 : 2, row = dyp < -8 ? 0 : dyp < 8 ? 1 : 2;
+			static const int NEAR[3][3] = {{7, 0, 1}, {6, -1, 2}, {5, 4, 3}};
+			dir = NEAR[row][col];
+		} else {
+			const int ax = std::abs(dxp), ay = std::abs(dyp);
+			if (ax > ay) {
+				if (ay == 0 || ax / ay >= 2)
+					dir = dxp >= 0 ? 2 : 6;
+			} else if (ax == 0 || ay / ax >= 2) {
+				dir = dyp >= 0 ? 4 : 0;
+			}
+			if (dir < 0)
+				dir = dxp < 0 ? (dyp < 0 ? 7 : 5) : (dyp < 0 ? 1 : 3);
+		}
+		if (dir < 0)
 			return 0;
-		int ax = std::abs(dx), ay = std::abs(dy);
-		if (ax >= 2 * ay)
-			return dx > 0 ? KEY_RIGHT : KEY_LEFT;
-		if (ay >= 2 * ax)
-			return dy > 0 ? KEY_DOWN : KEY_UP;
-		return dx > 0 ? (dy > 0 ? KEY_PGDN : KEY_PGUP) : (dy > 0 ? KEY_END : KEY_HOME);
+		_mouseMove = true;
+		_clickTx = x + cx - 5;
+		_clickTy = y + cy - 5;
+		static const int KEYS[8] = {KEY_UP, KEY_PGUP, KEY_RIGHT, KEY_PGDN, KEY_DOWN, KEY_END, KEY_LEFT, KEY_HOME};
+		return KEYS[dir];
 	}
 	return 0;
 }
 
 bool Game::handleKey(int key) {
+	struct ClearMouse {
+		bool &flag;
+		~ClearMouse() { flag = false; }
+	} clearMouse{_mouseMove};
 	if (key >= KEY_PANEL + 0x300 && key < KEY_PANEL + 0x400) { // a click on the inventory page of Martian Dreams or Savage Empire
 		const int size = _world.actors.partySize, code = key - KEY_PANEL - 0x300;
 		const int actor = _world.actors.partyRoster[std::min(_member, size - 1)];

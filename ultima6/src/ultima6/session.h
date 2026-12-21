@@ -457,6 +457,8 @@ private:
 	bool _convLeaving = false; // Savage Empire: the conversation is over and "Press any key..." waits
 	void drawConversationSE(Framebuffer &screen);
 	void drawPortraitPanel(Framebuffer &screen, int who, const std::string &name);
+	bool _mouseMove = false; // the key just made by a click on the map (mouseKey); _clickTx, _clickTy are the square clicked
+	int _clickTx = 0, _clickTy = 0;
 	bool _panelEvent = false; // Savage Empire: a Ready or Unready from the inventory page is on (its prompt differs)
 	int _lookWho = -1; // Martian Dreams: the person looked at (sub_149EB): his portrait is in the right panel until a key is pressed
 	void startTalk(int actor);
