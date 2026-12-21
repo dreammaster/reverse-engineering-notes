@@ -798,13 +798,14 @@ void Interface::cutDraw(Screen &screen) {
 	s.clear(0);
 	if (!_cutFlicOk)
 		return;
-	if (_cutIsQ) {                                    // 640-pixel rows, a picture of blocks; the palette is 6-bit
-		const int w = _cutQ.width(), h = _cutQ.height();
+	if (_cutIsQ) {                                    // 640-pixel rows, a picture of blocks; played in the picture window's place on a black screen; the palette is 6-bit
+		s.clear(0);
+		const Common::Rect pw = Screen::pictureWindow();
+		const int w = std::min(_cutQ.width(), pw.right - pw.left), h = std::min(_cutQ.height(), pw.bottom - pw.top);
 		s.setPalette(_cutQ.palette());
-		const int oy = (480 - h) / 2;
 		for (int y = 0; y < h; y++)
 			for (int x = 0; x < w; x++)
-				s.put(x, oy + y, _cutQ.video()[(size_t)y * 640 + x]);
+				s.put(pw.left + x, pw.top + y, _cutQ.video()[(size_t)y * 640 + x]);
 		return;
 	}
 	const int w = _cutFlic.width(), h = _cutFlic.height();
