@@ -32,7 +32,7 @@ private:
 
 class Interface {
 public:
-	Interface(Game &game, PictureSource &pics) : _game(game), _menuObj(0), _fontsLoaded(false), _px(0), _py(0), _tail(277), _fullRow(false), _dialogPos(0), _dialogWait(false), _clock(0), _animGen(0), _rand(1), _canvasDirty(true), _builtRoom(0), _pics(pics) {}
+	Interface(Game &game, PictureSource &pics) : _game(game), _menuObj(0), _heldFromStrip(0), _fontsLoaded(false), _px(0), _py(0), _tail(277), _fullRow(false), _dialogPos(0), _dialogWait(false), _clock(0), _animGen(0), _rand(1), _canvasDirty(true), _builtRoom(0), _pics(pics) {}
 	/** The room's picture and its overlays in the picture window. */
 	void drawRoom(Screen &screen);
 	/** The whole screen: marble frame, panels with the compass arrows of `exits`, the room, and the verb column while a menu is open. */
@@ -66,6 +66,7 @@ public:
 	/** The label the original shows over the picture's lower edge for the object under (x, y) (its default command, "Look at the branches"), or "" over nothing. */
 	std::string hoverLabel(int x, int y);
 	/** The command line for an object's default verb ("Look at the branches"), as build_command_line? writes it. */
+	int heldVerb() const;
 	std::string commandText(int obj, int iobj = 0, int verb = 0);
 	// ---- a playing session: the pointer, the message, the screen ----------------------------------------------------------------------------
 	/** Starts a game session in the current room (loads the fonts, enters the room). */
@@ -94,6 +95,7 @@ public:
 private:
 	Game &_game;
 	int _menuObj;
+	int _heldFromStrip;                     // the object in the hand that was chosen from the inventory strip (it stays in the strip)
 	std::vector<uint32_t> _stripObjects;   // the object behind each icon of the inventory strip as last drawn
 	InterfaceArt _art;
 	Legend::Font _font101, _font110;

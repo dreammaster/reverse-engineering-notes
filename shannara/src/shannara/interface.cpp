@@ -100,12 +100,28 @@ Interface::ClickResult Interface::click(int x, int y) {
 			obj = (int)_stripObjects[slot];
 		if (obj) {
 			_game.wr16(0xA7E54, (uint32_t)obj);
+			_heldFromStrip = obj;
 			_menuWords = verbMenu(obj);
 			_menuObj = obj;
 			r.kind = ClickResult::kMenu;
 			r.dobj = obj;
 			return r;
 		}
+	}
+	const int held = (int16_t)_game.rd16(0xA7E54);
+	if (held && _menuObj == held && obj && obj != held && heldVerb()) {
+		// the object from the inventory used on what was clicked, with its own first verb; it stays in the hand
+		uint32_t sp = _game.sp;
+		_game.sp -= 512;
+		_game.wr32(_game.sp + 128, 0x7E300000u);
+		build_command_line_(_game, 0, (uint32_t)heldVerb(), (uint32_t)obj, (uint32_t)held, _game.sp + 128);
+		_game.sp = sp;
+		r.kind = ClickResult::kCommand;
+		r.verb = (int)_game.rd16(0xCD918);
+		r.dobj = (int)_game.rd16(0xCD924);
+		r.iobj = (int)_game.rd16(0xCD926);
+		_menuObj = 0;
+		return r;
 	}
 	if (_menuObj && obj && obj != _menuObj) {
 		// a click on another object while a menu is open: "use" (verb 2) the menu's object on it
@@ -129,6 +145,16 @@ Interface::ClickResult Interface::click(int x, int y) {
 		r.dobj = obj;
 	}
 	return r;
+}
+
+/** The verb a held object is used with by default: the object's own first verb (the verbs after the generic ones its menu starts with). */
+int Interface::heldVerb() const {
+	for (size_t k = 0; k < _menuVerbs.size(); k++) {
+		const int v = _menuVerbs[k];
+		if (v != 1 && v != 4 && v != 5 && v != 6 && v != 7 && v != 10 && v != 24 && v != 0x36)
+			return v;
+	}
+	return 0;
 }
 
 std::string Interface::commandText(int obj, int iobj, int verb) {
@@ -235,7 +261,11 @@ void Interface::pointerClicked(int x, int y) {
 			_tail = scratch.tail();
 		else if (scratch.messageLines() == 2)
 			_tail = 0;                     // (two lines: the strip an earlier full message left is gone)
-		_fullRow = !_message.empty() && scratch.messageLines() < 2;       // (one line: the window's bottom row is black all along)
+		_fullRow = !_message.empty() && scratch.messageLines() < 2;
+		if (r.iobj && r.iobj == _game.rd16(0xA7E54) && !scratch.tail() && scratch.messageLines() < 2) {
+			_tail = 0;                     // (an object of the inventory used on something clears the bottom rows altogether)
+			_fullRow = false;
+		}       // (one line: the window's bottom row is black all along)
 		if (_game.currentRoom() != room) {
 			enterRoom();
 			_fullRow = false;
@@ -320,7 +350,7 @@ std::vector<uint32_t> Interface::inventory(int member) {
 	const uint32_t held = _game.rd16(0xA7E54);
 	_stripObjects.clear();
 	for (uint32_t i = 0; i < _game.rd32(0xCD910) && i < 96; i++)
-		if (!held || (int)held == _menuObj || _game.rd32(list + 8 * i + 4) != held) {          // (the list is {icon, object} pairs; an object picked up into the hand leaves the strip, one selected from it stays, highlighted)
+		if (!held || (int)held == _heldFromStrip || _game.rd32(list + 8 * i + 4) != held) {          // (the list is {icon, object} pairs; an object picked up into the hand leaves the strip, one selected from it stays, highlighted)
 			icons.push_back(_game.rd32(list + 8 * i));
 			_stripObjects.push_back(_game.rd32(list + 8 * i + 4));
 		}
@@ -356,13 +386,7 @@ bool Interface::drawScreen(Screen &screen, const Legend::Font &verbFont) {
 		const int held = (int16_t)_game.rd16(0xA7E54);
 		if (held && held == _menuObj) {         // the menu of the object in the hand: the line names what the pointer is over, used with it
 			int target = _game.picRegions().clickTarget(_px, _py);
-			// the verb is the object's own first one (the verbs after the generic ones the menu starts with)
-			int verb = 0;
-			for (size_t k = 0; k < _menuVerbs.size() && !verb; k++) {
-				const int v = _menuVerbs[k];
-				if (v != 1 && v != 4 && v != 5 && v != 6 && v != 7 && v != 10 && v != 24 && v != 0x36)
-					verb = v;
-			}
+			const int verb = heldVerb();
 			screen.showCommandLine(verbFont, target ? commandText(target, held, verb) : std::string());
 		} else
 			screen.showCommandLine(verbFont, commandText(_menuObj));
