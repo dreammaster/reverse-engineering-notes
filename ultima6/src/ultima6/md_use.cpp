@@ -1159,7 +1159,7 @@ void Game::mdAction(int recipe, int item, int first, int second) {
 		}
 		if (_world.objects[idx].location() == ObjRecord::READIED)
 			break;
-		message("Ready-" + Describe::object(_world, _world.objects[idx]) + "\n");
+		message("Ready-" + bareName(_world.objects[idx]) + "\n");
 		int cls = Equipment::slotClassOf(_world, idx);
 		if (cls < 0) {
 			message("\nCan't be readied!\n");

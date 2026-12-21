@@ -448,6 +448,10 @@ void Game::prompt() {
 	// the name is that of the member in control (byte_4112A, byte_404A4 in Ultima VI: the one who walks alone, else the leader), not always the leader's
 	_lever = -1;
 	const int who = _solo >= 0 && _solo < _world.actors.partySize ? _solo : 0;
+	if (_panelEvent) {
+		message(std::string("\n") + (const char *)_world.actors.partyNames[who] + ":\n>");
+		return;
+	}
 	if (_world.game != GameId::Ultima6) { // command_loop of Martian Dreams and Savage Empire prints "%s%>" (ds:1044), the name and '>' on one line, after the blank line the last command left (compared with the running originals)
 		message(std::string("\n") + (const char *)_world.actors.partyNames[who] + ">");
 		_firstPrompt = false;
@@ -1299,11 +1303,36 @@ bool Game::handleKey(int key) {
 				_selected = (int)i;
 		if (_dropPending || _moveTarget)
 			return handleKeyInner(KEY_ENTER); // the thing is the one chosen for Drop or Move
+		if (code < 16 && !_dropPending) { // sub_33B2C / sub_16FB1: a click on a thing of the pack that is_search_type knows (MD: the 15 types of ds:0D60, SE: the 9 of ds:1122) opens it (event 0xA0)
+			static const uint16_t MD_HOLDERS[15] = {0x50, 0x51, 0x52, 0x53, 0x55, 0x56, 0x57, 0x59, 0x130, 0x8B, 0x155, 0x101, 0x68, 0x11C, 0x11D};
+			static const uint16_t SE_HOLDERS[9] = {0x3B, 0x3C, 0x102, 0xB5, 0xBC, 0xB7, 0xB6, 0xB8, 0x61};
+			const World::Obj &o = _world.objects[item];
+			bool holder = false;
+			if (_world.game == GameId::MartianDreams)
+				for (uint16_t h : MD_HOLDERS)
+					holder |= o.type == h;
+			else
+				for (uint16_t h : SE_HOLDERS)
+					holder |= o.type == h;
+			if (holder) {
+				if (_world.game == GameId::MartianDreams && o.frame == 2 && o.type != 0x155) { // sub_34C4C case 0xA0: "Locked!" and the sound 5
+					mdSfx(5);
+					message("Locked!\n");
+				} else {
+					_holder = item;
+					_selected = 0;
+					_packScroll = 0;
+				}
+				return true;
+			}
+		}
 		// event 0xA7 (a thing of the pack) readies it, 0xA8 (a thing of the doll) puts it away; "Can't be readied!" says what the originals do with a pocketwatch
+		_panelEvent = _world.game == GameId::SavageEmpire; // (Savage Empire's panel events end with the prompt of Ultima VI's command loop, "Tesla:" and '>' on the next line)
 		if (_world.objects[item].location() == ObjRecord::READIED)
 			unreadyObject(item);
 		else
 			readyObject(item);
+		_panelEvent = false;
 		inventoryItems(_world, _member, _items, _holder);
 		_selected = std::max(0, std::min(_selected, (int)_items.size() - 1));
 		return true;

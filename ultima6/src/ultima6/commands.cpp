@@ -347,7 +347,8 @@ void Game::readyObject(int idx) {
 	int actor = _world.actors.partyRoster[_member];
 	World::Obj &o = _world.objects[idx];
 	const bool se = _world.game == GameId::SavageEmpire; // sub_1F404
-	message("Ready-" + std::string(o.type == (se ? 0xD0 : 0x5A) || (se && o.type == 0xD1) ? "torch" : Describe::object(_world, o)) + "\n");
+	message("Ready-"); // (two strings, as cmd_ready prints them: the second one wraps by itself)
+	message(std::string(o.type == (se ? 0xD0 : 0x5A) || (se && o.type == 0xD1) ? "torch" : _world.game != GameId::Ultima6 ? bareName(o) : Describe::object(_world, o)) + "\n"); // (the spin-offs print the name without article and quantity: "Ready-arrow")
 	int cls = Equipment::slotClassOf(_world, idx);
 	if (cls < 0) {
 		message("\nCan't be readied!\n");
@@ -409,7 +410,7 @@ void Game::readyObject(int idx) {
 // cmd_unready: "Unready-" and the name; an amulet stays on (sub_1E8B6)
 void Game::unreadyObject(int idx) {
 	World::Obj &o = _world.objects[idx];
-	message("Unready-" + Describe::object(_world, o) + "\n");
+	message("Unready-" + (_world.game != GameId::Ultima6 ? bareName(o) : Describe::object(_world, o)) + "\n");
 	if (o.type == 0x4C) {
 		message("\nMagical energy prevents you from removing the amulet.\n");
 	} else if (_world.game == GameId::Ultima6 && o.type == 0x5A) { // cmd_unready 1EA1E-1EA4F: the torch in hand is used up and one is added to the stack in the pack (sub_1B701)
