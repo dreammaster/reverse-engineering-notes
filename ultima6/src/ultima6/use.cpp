@@ -1906,7 +1906,10 @@ void Game::toggleCombat() {
 		if (a.status[actor] & 0x10)
 			a.worktype[actor] = 0;
 		else
-			a.worktype[actor] = _combatMode ? (a.unknown12f1[actor] ? a.unknown12f1[actor] : 3) : 1;
+		{
+			const uint8_t kept = _world.game == GameId::SavageEmpire ? a.unknown13f1[actor] : a.unknown12f1[actor]; // (Savage Empire's sub_2822A copies the array at dword_44E44, the one its end_charm restores from)
+			a.worktype[actor] = _combatMode ? (kept ? kept : 3) : 1;
+		}
 	}
 }
 
