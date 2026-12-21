@@ -61,6 +61,9 @@ public:
 	const std::vector<std::string> &lines() const {
 		return _lines;
 	}
+	void setLines(const std::vector<std::string> &lines) {
+		_lines = lines;
+	}
 
 private:
 	void putChar(char c);

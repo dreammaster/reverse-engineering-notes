@@ -593,6 +593,8 @@ private:
 	int formationBusy(int slot, int x, int y);
 	int _formation[16] = {};
 	bool _confirmSave = false;
+	bool _promptLast = false;                    // the last thing printed is the spin-offs' prompt
+	std::vector<std::string> _beforePrompt;      // the lines of the message window before it
 	int _confirmOther = 0; // 1: "Exit to DOS?" is asked, 2: "Restore game?"
 	bool _firstPrompt = true;
 	bool _internalKey = false; // a key the game sends itself (the inventory a click opens), not one of the keyboard's

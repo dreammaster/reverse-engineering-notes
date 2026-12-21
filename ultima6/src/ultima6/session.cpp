@@ -455,7 +455,9 @@ void Game::prompt() {
 		return;
 	}
 	if (_world.game != GameId::Ultima6) { // command_loop of Martian Dreams and Savage Empire prints "%s%>" (ds:1044), the name and '>' on one line, after the blank line the last command left (compared with the running originals)
+		_beforePrompt = scroll.lines();
 		message(std::string("\n") + (const char *)_world.actors.partyNames[who] + ">");
+		_promptLast = true; // (the turns of the actors that follow the command print before it: handleKey takes it back and prints it again)
 		_firstPrompt = false;
 		return;
 	}
@@ -607,6 +609,7 @@ bool Game::step(int dir) {
 }
 
 void Game::message(const std::string &text) {
+	_promptLast = false;
 	scroll.print(text);
 	log.push_back(text);
 	if (log.size() > 64)
@@ -1476,8 +1479,18 @@ bool Game::handleKey(int key) {
 	if (_world.game == GameId::SavageEmpire && z != _seZ)
 		seChooseSong(); // a change of level: climb_between_levels and the places call music_choose
 	// after every completed command the actors take their turns (command_loop 145FD)
-	if (more && !_pending && !_instrument && !_talk && !_confirmSave && !_confirmOther && !_inventory && !_dead && !_eye)
+	if (more && !_pending && !_instrument && !_talk && !_confirmSave && !_confirmOther && !_inventory && !_dead && !_eye) {
+		// the spin-offs' command_loop runs the turns and prints the prompt after them ("Begin combat!", the blank line, what the actors say, the blank line, "Tesla>")
+		const bool unprompt = _promptLast && _world.game != GameId::Ultima6 && !log.empty();
+		if (unprompt) {
+			scroll.setLines(_beforePrompt);
+			log.pop_back();
+			_promptLast = false;
+		}
 		runTurns();
+		if (unprompt && !_talk && !_pending && !_instrument && !_confirmSave && !_confirmOther && !_inventory && !_dead && !_eye)
+			prompt();
+	}
 	return more;
 }
 
