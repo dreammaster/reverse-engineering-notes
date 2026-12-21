@@ -144,7 +144,8 @@ Game::Game(World &world) : scroll(22, 14, 17, 10), _world(world), _renderer(worl
 		_actors.hourChanged(gameClock);
 		updateMoons();
 	}
-	_creatures.checkEggs(x, y, z, gameClock.hour);
+	if (world.game != GameId::MartianDreams) // (a loaded Martian Dreams game has not looked at its eggs: the original does that when the map cache is made again, and its first moves do)
+		_creatures.checkEggs(x, y, z, gameClock.hour);
 }
 
 bool Game::save() {
