@@ -91,6 +91,7 @@ public:
 	Font font;
 	LookData look;
 	Picture paper;  // PAPER.BMP: the play screen's frame
+	std::vector<uint8_t> mdLever[2]; // Martian Dreams: the 12 x 24 pictures of a command's lever, lowered (item 2 of MDSCREEN.LZC, picture 0) and raised (picture 1)
 	std::vector<uint8_t> mdSky[2]; // Martian Dreams: the two 302 x 11 pictures of the sky strip (MDSCREEN.LZC item 2, shapes 2 and 3: the morning and the afternoon half of the day)
 	Picture spellPage; // NEWMAGIC.BMP (Ultima VI): the spellbook's page, 144 x 82
 	Bytes portraits[3]; // PORTRAIT.A, .B and .Z

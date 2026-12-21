@@ -447,6 +447,7 @@ private:
 	int _cx = 5, _cy = 5;        // cursor cell in the map view while targeting with it
 	bool _cursor = false;
 	void look(int tx, int ty);
+	int _lever = -1;             // Martian Dreams: the command whose lever is down on the strip under the map (0-7: Attack, Talk, Look, Get, Drop, Move, Use, Combat), from the key to the prompt
 	int _pending = 0;            // command letter waiting for its target (a direction), or 0
 	bool selectTarget(int key, int &tx, int &ty) const;
 	void command(int key);

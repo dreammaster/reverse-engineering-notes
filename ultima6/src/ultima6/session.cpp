@@ -445,12 +445,15 @@ void Game::runTurns() {
 void Game::prompt() {
 	// the name of the party member in control, a colon and '>' (command_loop prints it with %s:\n%>)
 	// command_loop prints "%s:\n%>" the first time and "\n%s:\n%>" after each later command
+	// the name is that of the member in control (byte_4112A, byte_404A4 in Ultima VI: the one who walks alone, else the leader), not always the leader's
+	_lever = -1;
+	const int who = _solo >= 0 && _solo < _world.actors.partySize ? _solo : 0;
 	if (_world.game != GameId::Ultima6) { // command_loop of Martian Dreams and Savage Empire prints "%s%>" (ds:1044), the name and '>' on one line, after the blank line the last command left (compared with the running originals)
-		message(std::string("\n") + (const char *)_world.actors.partyNames[0] + ">");
+		message(std::string("\n") + (const char *)_world.actors.partyNames[who] + ">");
 		_firstPrompt = false;
 		return;
 	}
-	message(std::string(_firstPrompt ? "" : "\n") + (const char *)_world.actors.partyNames[0] + ":\n>");
+	message(std::string(_firstPrompt ? "" : "\n") + (const char *)_world.actors.partyNames[who] + ":\n>");
 	_firstPrompt = false;
 }
 
@@ -908,6 +911,12 @@ void Game::command(int key) {
 			prompt();
 			return;
 		}
+	}
+	if (_world.game == GameId::MartianDreams) { // the lever of the command goes down until the prompt (the pictures of MDSCREEN.LZC)
+		static const char KEYS[8] = {'A', 'T', 'L', 'G', 'D', 'M', 'U', 'B'};
+		for (int i = 0; i < 8; ++i)
+			if (KEYS[i] == c && i != 7)
+				_lever = i;
 	}
 	switch (c) {
 	case 'T':
@@ -1911,6 +1920,11 @@ void Game::render(Framebuffer &screen) {
 		char line[40];
 		std::snprintf(line, sizeof line, "%2d-%02d-%04d Wind:%2s", gameClock.month, gameClock.day, gameClock.year, WIND[w >= -1 && w < 8 ? w + 1 : 0]);
 		Ui::drawText(screen, _world.font, 16, 168, line, 0x48);
+	}
+	if (_world.game == GameId::MartianDreams && !_world.mdLever[0].empty()) { // the lever of the command in progress is down (the pictures of MDSCREEN.LZC item 2 at x 21 + 18 n, y 169)
+		const int n = _lever;
+		if (n >= 0)
+			screen.blit(21 + 18 * n, 169, _world.mdLever[0].data(), 12, 24, 12, -1);
 	}
 	scroll.draw(screen, _world.font);
 	if (_world.game != GameId::Ultima6 && !_talk && !_dead) {

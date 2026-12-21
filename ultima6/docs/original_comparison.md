@@ -33,6 +33,6 @@ Compared later by walking the party (control-S before the first key, then the sa
 | The map's wall overhangs | **fixed**: both games are drawn by the routine of `draw_map_view` (approximation 125) |
 | The people's facing | **fixed** for the people of both games (`sub_242E4`, `sub_27240`); the leader's frame also moves on with time in the original (2, 1, 1 ... or 2, 2, 0 after a step, sampled every half second): the animation of people between turns is not ported; the other creatures of both games are still turned by Ultima VI's table |
 | Followers in Martian Dreams | **fixed**: the follow routine did not put the leader into the first slot of the formation table (the original's holds the leader, read from its memory), so seated members were moved; now they stay in their chairs as in the original (positions equal after four steps) |
-| Sleepers under a wide tile (the skin in the shaman's hut) | open: the original hides them, the port draws them over it |
+| Sleepers under a wide tile (the skin in the shaman's hut) | not a difference: compared pixel by pixel after the cells of the map chain were ported (`draw_map_view`), the sleeper and the skin are drawn the same; what differs is the sleeper's breathing frame (8 in the original, 9 in the saved game) and the flame of the torch |
 
 `tests/test_dos_original_game.cpp` plays the original in all three games, saves with control-S in Ultima VI and has the port load the result.
