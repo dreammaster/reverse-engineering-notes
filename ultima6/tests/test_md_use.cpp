@@ -490,6 +490,8 @@ int main() {
 		w.objects[cannon].frame = 3;
 		int victim = w.actors.partyRoster[1];
 		w.moveObject(w.actorObject(victim), px, py, 0);
+		for (int i = 0; i < w.actors.partySize; ++i) // (the shot hits every member on the square: none may fall, or the party wakes at the capsule)
+			w.actors.hp[w.actors.partyRoster[i]] = 250;
 		w.actors.hp[victim] = 200;
 		g.log.clear();
 		useEast(w, g, px, py);

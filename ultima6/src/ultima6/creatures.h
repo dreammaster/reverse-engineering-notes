@@ -35,6 +35,7 @@ public:
 	void arrived(int px, int py, int pz, int hour);
 	/** Checks the eggs around the party (call after the party moved). */
 	void checkEggs(int px, int py, int pz, int hour);
+	void noteCache(int px, int py, int pz) { _cacheX = (px - 16) & 0x3F8; _cacheY = (py - 16) & 0x3F8; _cacheZ = pz; } // a loaded game's map cache: its eggs are not looked at until it is made again
 	/** The disappearing of far creatures. */
 	void despawn(int px, int py, int pz);
 	/** One action of a creature the turn scheduler picked. */

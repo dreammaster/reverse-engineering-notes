@@ -585,8 +585,10 @@ int main() {
 		al.worktype[0x4D] = 0x0B;
 		al.hp[0x4D] = 50;
 		w.moveObject(fk, g.x + 3, g.y + 9, 0);
-		for (int i = 0; i < 80 && al.worktype[0x4D] == 0x0B; ++i)
+		for (int i = 0; i < 80 && al.worktype[0x4D] == 0x0B; ++i) {
+			w.moveObject(fk, g.x + 3, g.y + 9, 0); // (it drifts: keep it within three squares of the members)
 			g.mdWorktype(0x4D);
+		}
 		CHECK(al.worktype[0x4D] == 8 && (al.status[0x4D] & 0x20));
 		(void)victim;
 		al.worktype[0x4D] = 7;
@@ -614,8 +616,10 @@ int main() {
 		al.worktype[0x4D] = 6;
 		al.hp[victim] = 200;
 		w.moveObject(fk, g.x + 3, g.y + 9, 0);
-		for (int i = 0; i < 60 && al.hp[victim] == 200; ++i)
+		for (int i = 0; i < 60 && al.hp[victim] == 200; ++i) {
+			w.moveObject(fk, g.x + 3, g.y + 9, 0);
 			g.mdWorktype(0x4D);
+		}
 		CHECK(al.hp[victim] < 200 || al.partySize > 1);
 		al.worktype[0x4D] = 0;
 		al.status[0x4D] = 0;

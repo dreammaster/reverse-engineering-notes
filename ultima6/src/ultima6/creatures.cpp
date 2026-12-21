@@ -742,26 +742,37 @@ void Creatures::unloadDistant(int px, int py, int pz) {
 	}
 }
 
+// check_eggs (SE sub_36F4E, MD sub_26CAE; called by refresh_party_view sub_18FAA / sub_2561C): as Ultima VI's, the eggs are looked at only when the map cache is made again, that is when
+// (x - 16) & 0x3F8, (y - 16) & 0x3F8 or the level has changed from what it was; first the unload (sub_1BCF7: an egg farther than twenty squares either way has its used-up bit 0x40 cleared),
+// then every egg of the level inside the 40 x 40 squares of the cache that is more than eight squares from the party in either direction is looked at (egg_hatch)
 void Creatures::checkEggs(int px, int py, int pz, int hour) {
 	if (_world.game == GameId::Ultima6) {
 		checkEggsU6(px, py, pz, hour);
 		return;
 	}
+	const int mask = pz == 0 ? 0x3FF : 0xFF;
+	const int ox = (px - 16) & 0x3F8, oy = (py - 16) & 0x3F8;
+	if (_cacheX == ox && _cacheY == oy && _cacheZ == pz)
+		return;
+	_cacheX = ox;
+	_cacheY = oy;
+	_cacheZ = pz;
 	if (!_scanned)
 		scan();
 	for (size_t n = 0; n < _eggs.size(); ++n) {
-		const World::Obj &e = _world.objects[_eggs[n]];
-		int dx = std::abs((int)e.x - px), dy = std::abs((int)e.y - py);
-		if (_active[n] && (e.z != pz || dx >= SPAWN_RANGE || dy >= SPAWN_RANGE))
-			_active[n] = false;
-		if (dx < SPAWN_RANGE && dy < SPAWN_RANGE && e.z == pz && !_active[n]) {
-			_active[n] = true;
-			if (dx > 8 || dy > 8) { // sub_36D4E: an egg within eight squares in both directions is left alone (creatures do not appear next to the party)
-				_eggPx = px;
-				_eggPy = py;
-				hatch(_eggs[n], hour);
-			}
-		}
+		World::Obj &e = _world.objects[_eggs[n]];
+		const int emask = e.z == 0 ? 0x3FF : 0xFF;
+		if (e.deleted || e.z != pz || px - 20 > (e.x & emask) || px + 20 <= (e.x & emask) || py - 20 > (e.y & emask) || py + 20 <= (e.y & emask))
+			e.status &= ~0x40;
+	}
+	_eggPx = px;
+	_eggPy = py;
+	for (size_t n = 0; n < _eggs.size(); ++n) {
+		const World::Obj e = _world.objects[_eggs[n]];
+		if (e.deleted || e.z != pz || ((e.x - ox) & mask) >= 0x28 || ((e.y - oy) & mask) >= 0x28)
+			continue;
+		if (std::abs((int)e.x - px) > 8 || std::abs((int)e.y - py) > 8)
+			hatch(_eggs[n], hour);
 	}
 }
 

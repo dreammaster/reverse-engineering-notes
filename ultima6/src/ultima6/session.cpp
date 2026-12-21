@@ -144,8 +144,10 @@ Game::Game(World &world) : scroll(22, 14, 17, 10), _world(world), _renderer(worl
 		_actors.hourChanged(gameClock);
 		updateMoons();
 	}
-	if (world.game != GameId::MartianDreams) // (a loaded Martian Dreams game has not looked at its eggs: the original does that when the map cache is made again, and its first moves do)
+	if (world.game != GameId::MartianDreams) // (a loaded Martian Dreams game has not looked at its eggs: the original does that when the map cache is made again, which its moves do when the party leaves the 8 x 8 block)
 		_creatures.checkEggs(x, y, z, gameClock.hour);
+	else
+		_creatures.noteCache(x, y, z);
 }
 
 bool Game::save() {
