@@ -60,6 +60,15 @@ bool GameFiles::setFolder(const std::string &folder) {
 	return true;
 }
 
+std::vector<std::string> GameFiles::list(const std::string &suffix) const {
+	std::vector<std::string> out;
+	const std::string s = lower(suffix);
+	for (std::map<std::string, std::string>::const_iterator it = _names.begin(); it != _names.end(); ++it)
+		if (it->first.size() >= s.size() && it->first.compare(it->first.size() - s.size(), s.size(), s) == 0)
+			out.push_back(it->second);
+	return out;
+}
+
 std::string GameFiles::pathOf(const std::string &name) const {
 	std::map<std::string, std::string>::const_iterator it = _names.find(lower(name));
 	return _folder + (it == _names.end() ? name : it->second);

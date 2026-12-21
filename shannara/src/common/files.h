@@ -37,6 +37,8 @@ public:
 	bool setFolder(const std::string &folder);
 	const std::string &folder() const { return _folder; }
 
+	/** The names (as on disk) of the files whose name ends with `suffix` (any letter case), in name order. */
+	std::vector<std::string> list(const std::string &suffix) const;
 	/** True if a file of that name exists (any letter case). */
 	bool exists(const std::string &name) const;
 	/** Loads a whole file. */

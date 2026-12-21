@@ -11,6 +11,7 @@
 #include "common/files.h"
 #include "legend/flic.h"
 #include "legend/pic.h"
+#include "legend/qvideo.h"
 #include "shannara/game.h"
 #include "shannara/screen.h"
 
@@ -157,6 +158,9 @@ private:
 	int _cutAcc = 0;
 	bool _cutFlicOk = false;
 	Legend::FlicPlayer _cutFlic;
+	Legend::QVideo _cutQ;
+	bool _cutIsQ = false;
+	bool cutFrame();                // the next frame of the video (false at its end)
 	Common::Bytes _cutData;
 	uint32_t _clock;
 	unsigned _animGen;

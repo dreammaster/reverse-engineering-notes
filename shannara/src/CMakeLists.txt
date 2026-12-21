@@ -23,6 +23,7 @@ add_library(legend STATIC
 	legend/textwindow.cpp
 	legend/flic.cpp
 	legend/xmidi.cpp
+	legend/qvideo.cpp
 )
 
 # shannara/: the game (object model, logic, interface) - filled in milestone by milestone, see docs/milestones.md
@@ -109,6 +110,11 @@ add_executable(test_music tests/test_music.cpp)
 target_link_libraries(test_music shannara_engine)
 add_test(NAME music COMMAND test_music)
 set_tests_properties(music PROPERTIES ENVIRONMENT "${SHANNARA_TEST_ENV}")
+
+add_executable(test_qvideo tests/test_qvideo.cpp)
+target_link_libraries(test_qvideo shannara_engine)
+add_test(NAME qvideo COMMAND test_qvideo)
+set_tests_properties(qvideo PROPERTIES ENVIRONMENT "${SHANNARA_TEST_ENV};SHANNARA_QDIR=${SHANNARA_ROOT}/game_out/q")
 
 add_executable(test_screen tests/test_screen.cpp)
 target_link_libraries(test_screen shannara_engine)

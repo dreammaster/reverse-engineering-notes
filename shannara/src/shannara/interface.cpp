@@ -421,6 +421,8 @@ void Interface::journalKey(int ch) {
 bool Interface::render(Screen &screen) {
 	if (!_fontsLoaded && !begin())
 		return false;
+	if (getenv("SHANNARA_TRACE_CUT"))
+		fprintf(stderr, "render cut %d dialog %d pos %d ok %d q %d\n", (int)_cutActive, (int)dialogActive(), (int)_cutPos, (int)_cutFlicOk, (int)_cutIsQ);
 	if (_cutActive && !dialogActive()) {
 		cutDraw(screen);
 		return true;
@@ -685,14 +687,32 @@ void Interface::cutLoadVideo(const std::string &name) {
 	std::string up;
 	for (size_t i = 0; i < name.size(); i++)
 		up += (char)toupper((unsigned char)name[i]);
-	_cutFlicOk = _pics.file(up.c_str(), _cutData) && _cutFlic.load(_cutData) && _cutFlic.nextFrame();
+	const size_t dot = up.rfind('.');
+	const std::string base = dot == std::string::npos ? up : up.substr(0, dot);
 	_cutAcc = 0;
+	_cutFlicOk = false;
+	_cutIsQ = false;
+	if (_pics.file((base + ".Q").c_str(), _cutData) && _cutQ.load(_cutData)) {      // (the original looks for the Q file first)
+		_cutIsQ = true;
+		_cutFlicOk = cutFrame();
+	} else
+		_cutFlicOk = _pics.file(up.c_str(), _cutData) && _cutFlic.load(_cutData) && _cutFlic.nextFrame();
+}
+
+bool Interface::cutFrame() {
+	if (_cutIsQ) {
+		Legend::QFrame f;
+		return _cutQ.nextFrame(f);
+	}
+	return _cutFlic.nextFrame();
 }
 
 /** The next step of the list (the previous one is over). */
 void Interface::cutNext() {
 	while (_cutPos < _cut.size()) {
 		const Game::CutEvent e = _cut[_cutPos++];
+		if (getenv("SHANNARA_TRACE_CUT"))
+			fprintf(stderr, "cut step %d kind %d %s %d %d\n", (int)_cutPos - 1, (int)e.kind, e.file.c_str(), e.a, e.b);
 		switch (e.kind) {
 		case Game::CutEvent::Video:
 			cutLoadVideo(e.file);
@@ -732,16 +752,16 @@ void Interface::cutNext() {
 void Interface::cutTick(uint32_t ms) {
 	if (_cutFlicOk) {
 		_cutAcc += (int)ms;
-		const int delay = _cutFlic.frameDelay() > 0 ? _cutFlic.frameDelay() : 70;
+		const int delay = _cutIsQ ? 1000 / _cutQ.fps() : (_cutFlic.frameDelay() > 0 ? _cutFlic.frameDelay() : 70);
 		while (_cutAcc >= delay) {
 			_cutAcc -= delay;
-			if (!_cutFlic.nextFrame()) {                // the end: again (a loop of the step) or from the start
+			if (!cutFrame()) {                // the end: again (a loop of the step) or from the start
 				if (_cutVideoFg && --_cutLoops <= 0) {
 					_cutVideoFg = false;
 					cutNext();
 					return;
 				}
-				if (!_cutFlic.load(_cutData) || !_cutFlic.nextFrame()) {
+				if (!(_cutIsQ ? _cutQ.load(_cutData) : _cutFlic.load(_cutData)) || !cutFrame()) {
 					_cutFlicOk = false;
 					break;
 				}
@@ -778,9 +798,26 @@ void Interface::cutDraw(Screen &screen) {
 	s.clear(0);
 	if (!_cutFlicOk)
 		return;
+	if (_cutIsQ) {                                    // 640-pixel rows, a picture of blocks; the palette is 6-bit
+		const int w = _cutQ.width(), h = _cutQ.height();
+		s.setPalette(_cutQ.palette());
+		const int oy = (480 - h) / 2;
+		for (int y = 0; y < h; y++)
+			for (int x = 0; x < w; x++)
+				s.put(x, oy + y, _cutQ.video()[(size_t)y * 640 + x]);
+		return;
+	}
 	const int w = _cutFlic.width(), h = _cutFlic.height();
 	const byte *src = _cutFlic.pixels();
-	s.setPalette(_cutFlic.palette());
+	{
+		byte pal[768];
+		int top = 0;
+		for (int i = 0; i < 768; i++)
+			top = _cutFlic.palette()[i] > top ? _cutFlic.palette()[i] : top;
+		for (int i = 0; i < 768; i++)
+			pal[i] = (byte)(top > 63 ? _cutFlic.palette()[i] >> 2 : _cutFlic.palette()[i]);       // (these files hold 8-bit components)
+		s.setPalette(pal);
+	}
 	if (w >= 640) {
 		s.blit(0, 0, src, w, h);
 		return;
