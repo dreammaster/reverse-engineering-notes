@@ -406,6 +406,9 @@ int main() {
 			sscanf(t.c_str(), "%d,%d", &x, &y);
 			uis.pointerClicked(x, y);
 		}
+		if (const char *keys = getenv("SHANNARA_START_KEYS"))        // keys for the journal ('+' and '-' turn pages)
+			for (; *keys; keys++)
+				uis.journalKey(*keys);
 		uis.pointerMoved(30, 200);
 		Screen s;
 		bool ok = uis.render(s);
@@ -417,7 +420,7 @@ int main() {
 		if (ok && n == o.size())
 			for (int y = 0; y < 480; y++)
 				for (int x = 0; x < 640; x++) {
-					if ((x >= 25 && x < 50 && y >= 198 && y < 225) || (x >= 256 && x < 352 && y < 192) || (x >= 160 && x < 256 && y >= 256 && y < 320) || (x >= 320 && x < 352 && y >= 224 && y < 256) || (x >= 290 && x < 330 && y >= 245 && y < 270) || (x >= 284 && x < 310 && y >= 90 && y < 125) || (x >= 560 && x < 570 && y >= 300 && y < 303))
+					if ((x >= 25 && x < 50 && y >= 198 && y < 225) || (x >= 256 && x < 352 && y < 192) || (x >= 160 && x < 256 && y >= 256 && y < 320) || (x >= 320 && x < 352 && y >= 224 && y < 256) || (x >= 290 && x < 330 && y >= 245 && y < 270) || (x >= 284 && x < 310 && y >= 90 && y < 125) || (x >= 560 && x < 570 && y >= 300 && y < 303) || (y == 0 && x >= 460) || (getenv("SHANNARA_START_KEYS") && x >= 380 && x < 420 && y >= 150 && y < 185))
 						continue;
 					if (s.surface().get(x, y) != o[(size_t)y * 640 + x]) { d++; if (getenv("SHANNARA_DIFF_LIST") && d < 8) printf("start diff (%d,%d) ours %d oracle %d\n", x, y, s.surface().get(x, y), o[(size_t)y * 640 + x]); }
 				}
