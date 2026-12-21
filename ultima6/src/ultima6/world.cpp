@@ -415,8 +415,25 @@ bool World::isStackable(int type) const {
 	return Describe::quantityKind(*this, type) != 0;
 }
 
+// Gives the objects that came into somebody's hands since the last look a stamp (the first look is the baseline: everything is as loaded).
+void World::noteLocations() const {
+	const bool baseline = _locSeen.empty();
+	_locSeen.resize(objects.size(), 0xFF);
+	_stamp.resize(objects.size(), 0);
+	for (size_t i = 0; i < objects.size(); ++i) {
+		const int loc = objects[i].deleted ? 0xFE : objects[i].location();
+		if (_locSeen[i] == loc)
+			continue;
+		if (!baseline && loc != ObjRecord::ON_MAP && loc != 0xFE)
+			_stamp[i] = ++_stampCounter;
+		_locSeen[i] = (uint8_t)loc;
+	}
+}
+
 void World::inventory(int actor, std::vector<int> &out, bool nested) const {
 	out.clear();
+	if (game != GameId::Ultima6)
+		noteLocations();
 	std::vector<int> owners;
 	for (size_t i = 0; i < objects.size(); ++i) {
 		const Obj &o = objects[i];
@@ -427,6 +444,8 @@ void World::inventory(int actor, std::vector<int> &out, bool nested) const {
 			owners.push_back((int)i);
 		}
 	}
+	if (game != GameId::Ultima6)
+		std::stable_sort(out.begin(), out.end(), [this](int a, int b) { return _stamp[a] > _stamp[b]; });
 	if (!nested)
 		return;
 	// containers inside: objects whose location is "container" and whose parent is an object already collected

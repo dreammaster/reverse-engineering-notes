@@ -157,6 +157,14 @@ public:
 	void setQuantity(Obj &o, int q) const;
 	/** Indices of the objects an actor carries; with `nested`, also the contents of its containers. */
 	void inventory(int actor, std::vector<int> &out, bool nested = true) const;
+	/**
+	 * The order of a pack: the original puts what a person picks up at the head of his list (compared with the running originals of Martian Dreams and Savage Empire), the port
+	 * keeps its objects by index, so the objects that came into an inventory after the first look are given a stamp here and listed newest first, before the rest.
+	 */
+	mutable std::vector<uint8_t> _locSeen;
+	mutable std::vector<uint32_t> _stamp;
+	mutable uint32_t _stampCounter = 0;
+	void noteLocations() const;
 	/** Weight of an object with what it holds, in the game's tenth-unit scale (1/10 kg times 10). */
 	int weightOf(int index) const;
 	int weightOfType(int type, int quantity) const;

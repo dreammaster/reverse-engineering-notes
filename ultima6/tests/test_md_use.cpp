@@ -1025,8 +1025,8 @@ int main() {
 			w.inventory(1, mine, true);
 			int found = -1;
 			for (int i : mine)
-				if (w.objects[i].type == type)
-					found = i;
+				if (w.objects[i].type == type && found < 0)
+					found = i; // (the newest is the first of the list)
 			CHECK(w.objects[thing].deleted && found >= 0 && w.objects[found].location() == ObjRecord::READIED);
 			if (type == 0x88)
 				CHECK(logText(g).find("The tongs will now protect your hands") != std::string::npos);
@@ -1234,10 +1234,14 @@ int main() {
 			w.inventory(1, pack, false);
 			auto dropNth = [&](int type, int dx) {
 				w.inventory(1, pack, false);
-				int nth = 0;
-				for (size_t k = 0; k < pack.size(); ++k)
+				int nth = 0, at = 0;
+				for (size_t k = 0; k < pack.size(); ++k) {
+					if (w.objects[pack[k]].location() == ObjRecord::READIED)
+						continue; // (the doll keeps what is readied; the pack's places are the rest)
 					if (w.objects[pack[k]].type == type)
-						nth = (int)k;
+						nth = at;
+					++at;
+				}
 				g.log.clear();
 				g.handleKey('d');
 				for (int k = 0; k < nth; ++k)
