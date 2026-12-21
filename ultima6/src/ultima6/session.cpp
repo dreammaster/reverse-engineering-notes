@@ -859,7 +859,13 @@ void Game::look(int tx, int ty) {
 			return;
 		}
 		if (o.actor >= 0) { // cmd_look: a person is named and shown (sub_2F969) unless the party is aboard a ship
+			if (_world.game == GameId::SavageEmpire && (_world.actors.status[o.actor] & 0x80))
+				text = mdMemberName(o.actor); // a member of the party is named, without article (the running original: "You see Tesla.")
 			message(text + (_world.game == GameId::Ultima6 ? "" : ".") + "\n"); // the spin-offs end the name of a person with a full stop too
+			if (!_aboard && _world.game == GameId::SavageEmpire) { // sub_2E9xx: the portrait panel of the conversation, until a key
+				_lookWho = o.actor;
+				return;
+			}
 			if (!_aboard) {
 				_actorView = o.actor;
 				_actorName = text;
