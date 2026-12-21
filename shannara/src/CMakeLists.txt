@@ -41,6 +41,7 @@ add_library(shannara_engine STATIC
 	shannara/region.cpp
 	shannara/picregions.cpp
 	shannara/interface.cpp
+	shannara/journal.cpp
 	legend/messages.cpp
 )
 target_link_libraries(shannara_engine legend)
@@ -124,6 +125,12 @@ add_executable(shannara_play frontend/play.cpp)
 target_link_libraries(shannara_play shannara_engine)
 add_executable(ui_regions_diff tests/ui_regions_diff.cpp)
 target_link_libraries(ui_regions_diff shannara_engine)
+add_executable(journal_diff tests/journal_diff.cpp)
+target_link_libraries(journal_diff shannara_engine)
+add_test(NAME journal COMMAND journal_diff)
+if(EXISTS "${SHANNARA_ROOT}/game_out/ui/o49.txt")
+	set_tests_properties(journal PROPERTIES ENVIRONMENT "${SHANNARA_TEST_ENV};SHANNARA_JOURNAL_DUMP=${SHANNARA_ROOT}/game_out/ui/o49.txt")
+endif()
 add_test(NAME ui_regions COMMAND ui_regions_diff)
 set_tests_properties(ui_regions PROPERTIES ENVIRONMENT "${SHANNARA_TEST_ENV};SHANNARA_REGIONS=${SHANNARA_ROOT}/game_out/ui/start_regions.txt")
 endif()

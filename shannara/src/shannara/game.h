@@ -26,6 +26,7 @@
 #include "shannara/picregions.h"
 #include "shannara/world.h"
 #include "legend/messages.h"
+#include "legend/font.h"
 
 namespace Shannara {
 
@@ -244,6 +245,16 @@ public:
 	int refreshDepth = 0;
 	/** load_string_: the text of a SHANSTR id as bytes in memory (the original's string cache); anything else is already a pointer. */
 	uint32_t load_string_(uint32_t eax, uint32_t ecx, uint32_t );
+	/** The journal (the table at `_journal_table`, 22-byte records; see journal.cpp): the entry search, marking and page layout the game logic calls. The layout measures text with the journal font
+	 *  (SHAN102.FNT), set by the front end. */
+	const Legend::Font *journalFont = nullptr;
+	uint32_t journal_find_entry_(uint32_t eax, uint32_t );
+	uint32_t journal_add_entry_(uint32_t eax, uint32_t ecx, uint32_t s);
+	uint32_t journal_add_entries_(uint32_t ecx, uint32_t s);
+	void journalMark(int id);
+	int journalRender(int idx, int page, uint32_t pen);
+	int journalHeight(const std::string &text) const;
+	uint32_t journalRec(int idx) { return rd32(0xC6688) + (uint32_t)idx * 22u; }
 	/** show_dialog_: a character speaks (dialog id, flags). The original blocks until the player clicks; here the dialog is queued for the front end. */
 	uint32_t show_dialog_(uint32_t eax, uint32_t edx, uint32_t s);
 	struct Dialog {
@@ -269,6 +280,9 @@ public:
 #define HAVE_tolower_
 #define HAVE_load_string_
 #define HAVE_show_dialog_
+#define HAVE_journal_find_entry_
+#define HAVE_journal_add_entry_
+#define HAVE_journal_add_entries_
 #define HAVE_load_pic
 #define HAVE_clear_pic
 #define HAVE_load_pic_in

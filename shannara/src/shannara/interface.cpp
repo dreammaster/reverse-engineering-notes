@@ -209,6 +209,28 @@ bool Interface::begin() {
 		return false;
 	if (!_pics.file("SHAN010.FNT", a) || !_font010.load(a))
 		return false;
+	if (_pics.file("SHAN102.FNT", a) && _font102.load(a))
+		_game.journalFont = &_font102;
+	// what the start of a new game has told the journal: the title, the place and the first page of entries (the original's table at the start, checked by journal_diff)
+	{
+		const int starts[] = {1, 2, 11, 12, 13, 14, 15};
+		for (size_t i = 0; i < sizeof starts / sizeof starts[0]; i++)
+			_game.journalMark(starts[i]);
+		_game.wr32(_game.sp - 64, 15);
+		_game.wr32(_game.sp - 60, 0);
+		_game.journal_add_entries_(0, _game.sp - 64);
+	}
+	if (_pics.file("SHAN102.FNT", a) && _font102.load(a))
+		_game.journalFont = &_font102;
+	// what the start of a new game has told the journal: the title, the place and the first page of entries (the original's table at the start, checked by journal_diff)
+	{
+		const int starts[] = {1, 2, 11, 12, 13, 14, 15};
+		for (size_t i = 0; i < sizeof starts / sizeof starts[0]; i++)
+			_game.journalMark(starts[i]);
+		_game.wr32(_game.sp - 64, 15);
+		_game.wr32(_game.sp - 60, 0);
+		_game.journal_add_entries_(0, _game.sp - 64);
+	}
 	_fontsLoaded = true;
 	_game.liveRoomRefresh = true;
 	enterRoom();
@@ -253,6 +275,25 @@ void Interface::startDialog(unsigned id, unsigned speaker) {
 }
 
 void Interface::pointerClicked(int x, int y) {
+	if (journalOpen()) {
+		const int pages = (int)_game.rd16(_game.rd32(0xC6688) + 2);
+		if (x >= 480 && x < 510 && y >= 51 && y < 80 && _journalPage > 1)
+			_journalPage--;
+		else if (x >= 480 && x < 510 && y >= 156 && y < 184 && _journalPage < pages)
+			_journalPage++;
+		else
+			for (size_t i = 0; i < _journalLinks.size(); i++)
+				if (x >= 177 && x < 452 && y >= _journalLinks[i].y0 && y < _journalLinks[i].y1) {
+					_journalPage = _journalLinks[i].page;
+					break;
+				}
+		return;
+	}
+	if (_journalPending) {
+		_journalPending = false;
+		_journalPage = 1;
+		return;
+	}
 	if (dialogActive()) {
 		if (_dialogWait)
 			_dialogWait = false;
@@ -270,7 +311,10 @@ void Interface::pointerClicked(int x, int y) {
 	ClickResult r = click(x, y);
 	if (r.kind == ClickResult::kCommand) {
 		int room = _game.currentRoom();
+		const int heldBefore = (int16_t)_game.rd16(0xA7E54);
 		_message = run(r);
+		if ((int16_t)_game.rd16(0xA7E54) == 48 && heldBefore != 48)
+			_journalPending = true;           // (picking up the journal: its book opens at the next click)
 		Screen scratch;
 		scratch.showMessage(_font110, _message);
 		if (scratch.tail())
@@ -290,9 +334,79 @@ void Interface::pointerClicked(int x, int y) {
 	}
 }
 
+bool Interface::openJournalArt() {
+	if (_journalArtLoaded)
+		return true;
+	static const unsigned entries[5] = {24, 25, 26, 29, 30};
+	const Legend::PicImage *book = _pics.get(0x0700);
+	if (!book)
+		return false;
+	_journalArt.book = *book;
+	for (int i = 0; i < 5; i++) {
+		const Legend::PicImage *t = _pics.get(0x0700 | entries[i]);
+		if (!t)
+			return false;
+		_journalArt.tabs[i] = *t;
+	}
+	_journalArtLoaded = true;
+	return true;
+}
+
+/** The entries of a journal page from the game's table (what sub_74914 prints): every record whose page is this one. An entry that leads to another page (sub_73CB8) is red and a link. */
+std::vector<Screen::JournalText> Interface::journalEntries(int page) {
+	std::vector<Screen::JournalText> out;
+	_journalLinks.clear();
+	for (int r = 1; r < 400; r++) {
+		const uint32_t rec = _game.journalRec(r);
+		if (_game.rd16(rec + 2) == 0xFFFF)
+			break;
+		if ((int)(_game.rd16(rec + 18) >> 2) != page)
+			continue;
+		Screen::JournalText t;
+		t.y = (int)(int16_t)_game.rd16(rec + 20);
+		t.text = _game.str(_game.rd32(rec + 4));
+		t.red = false;
+		int target = 0;
+		const int parent = (int)_game.rd16(rec + 14), child = (int)_game.rd16(rec + 16);
+		if (parent && (int)(_game.rd16(_game.journalRec(parent) + 18) >> 2) != page)
+			target = (int)(_game.rd16(_game.journalRec(parent) + 18) >> 2);
+		else if (child && (int)(_game.rd16(_game.journalRec(child) + 18) >> 2) != page)
+			target = (int)(_game.rd16(_game.journalRec(child) + 18) >> 2);
+		if (target) {
+			t.red = true;
+			JournalLink l;
+			l.y0 = 43 + t.y;
+			l.y1 = 43 + t.y + _game.journalHeight(t.text) - 4;
+			l.page = target;
+			_journalLinks.push_back(l);
+		}
+		out.push_back(t);
+	}
+	return out;
+}
+
+void Interface::journalKey(int ch) {
+	if (!journalOpen())
+		return;
+	const int pages = (int)_game.rd16(_game.rd32(0xC6688) + 2);
+	if (ch == '+' && _journalPage < pages)
+		_journalPage++;
+	else if (ch == '-' && _journalPage > 1)
+		_journalPage--;
+}
+
 bool Interface::render(Screen &screen) {
 	if (!_fontsLoaded && !begin())
 		return false;
+	if (journalOpen()) {
+		if (!openJournalArt())
+			return false;
+		const std::vector<Screen::JournalText> entries = journalEntries(_journalPage);
+		Common::Bytes opening;
+		const bool haveOpening = _pics.file("1910.FLC", opening);
+		screen.showJournalPage(_journalArt, _font102, entries, _journalPage, haveOpening ? &opening : NULL);
+		return true;
+	}
 	if (dialogActive() && !_dialogWait) {
 		const DialogLine &line = _dialog[_dialogPos];
 		const Legend::PicImage *p = _pics.get(line.portrait);

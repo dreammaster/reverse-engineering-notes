@@ -32,7 +32,7 @@ private:
 
 class Interface {
 public:
-	Interface(Game &game, PictureSource &pics) : _game(game), _menuObj(0), _selVerb(0), _heldFromStrip(0), _fontsLoaded(false), _px(0), _py(0), _tail(277), _fullRow(false), _dialogPos(0), _dialogWait(false), _clock(0), _animGen(0), _rand(1), _canvasDirty(true), _builtRoom(0), _pics(pics) {}
+	Interface(Game &game, PictureSource &pics) : _game(game), _menuObj(0), _selVerb(0), _heldFromStrip(0), _fontsLoaded(false), _px(0), _py(0), _journalPage(0), _journalPending(false), _journalArtLoaded(false), _tail(277), _fullRow(false), _dialogPos(0), _dialogWait(false), _clock(0), _animGen(0), _rand(1), _canvasDirty(true), _builtRoom(0), _pics(pics) {}
 	/** The room's picture and its overlays in the picture window. */
 	void drawRoom(Screen &screen);
 	/** The whole screen: marble frame, panels with the compass arrows of `exits`, the room, and the verb column while a menu is open. */
@@ -79,6 +79,11 @@ public:
 	/** The whole screen for the current state (message window, hover name, menu). */
 	bool render(Screen &screen);
 	/** The conversation that is on the screen (queued by show_dialog_), one line at a time; a click moves on. */
+	/** The journal (the object the game puts in the hand at the start): open after the click that follows picking it up, shown a page at a time from the game's journal table. */
+	bool journalOpen() const { return _journalPage > 0; }
+	int journalPage() const { return _journalPage; }
+	void closeJournal() { _journalPage = 0; }
+	void journalKey(int ch);                         // '+' / '-' turn pages
 	bool dialogActive() const { return _dialogPos < _dialog.size(); }
 	struct DialogLine {
 		unsigned speaker;        // the descriptor's layout/speaker word
@@ -107,6 +112,15 @@ private:
 	std::string _message;
 	std::vector<DialogLine> _dialog;
 	size_t _dialogPos;
+	int _journalPage;                // 0: closed
+	bool _journalPending;            // the journal was just picked up: the next click opens it
+	Screen::JournalArt _journalArt;
+	bool _journalArtLoaded;
+	Legend::Font _font102;
+	struct JournalLink {
+		int y0, y1, page;
+	};
+	std::vector<JournalLink> _journalLinks;   // the entries of the page that lead to another page
 	bool _dialogWait;                // the message that came with the conversation has to be dismissed first
 	Legend::Font _font010;
 	void collectDialogs();
@@ -122,6 +136,8 @@ private:
 	unsigned _animGen;
 	uint32_t _rand;
 	bool _canvasDirty;
+	std::vector<Screen::JournalText> journalEntries(int page);
+	bool openJournalArt();
 	uint32_t _builtRoom;
 	std::vector<uint32_t> _builtOverlays;
 	void syncAnimations();

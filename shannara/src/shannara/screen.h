@@ -84,6 +84,15 @@ public:
 	/** A page with entries: the heading in colour 254 at (184,43), then the paragraphs in colour 0, wrapped, 13 pixels a line, 4 more between paragraphs, from (177,73); lines after the
 	 *  first of a paragraph are indented by 2 pixels. The page number is black here. The notes page ("Player Notes", the engine string of the exe) is the same with the first line at y = 60 (`firstLineY`). */
 	void showJournalEntries(const JournalArt &art, const Legend::Font &font, const std::string &heading, const std::vector<std::string> &paragraphs, const std::string &pageNumber, const Common::Bytes *opening = NULL, int firstLineY = -1);
+	/** A line of entry text on a journal page: y in the journal window (the window starts at y = 43, x = 177), red (colour 254) for a link to another page. */
+	struct JournalText {
+		int y;
+		std::string text;
+		bool red;
+	};
+	/** A page of the journal as the game's page layout (the table) gives it: every entry wrapped at the journal font (a line break in the text starts a line, a form feed prints as a space of its own),
+	 *  13 pixels a line, lines after the first 2 pixels to the right; the page number at (314,413) in the colour of the last entry (red after a link). */
+	void showJournalPage(const JournalArt &art, const Legend::Font &font, const std::vector<JournalText> &entries, int pageNumber, const Common::Bytes *opening = NULL);
 	/** The Find box (click on the feather; SHAN007 entry 28, 302x154 at its own position 133,109) with the text caret: a 1 pixel wide, 13 pixel high bar of colour 251 at (150,124). */
 	void drawJournalFind(const Legend::PicImage &box);
 	void showJournal(const JournalArt &art, const Legend::Font &font, const std::string &title, const std::string &heading, const std::string &pageNumber, const Common::Bytes *opening = NULL);

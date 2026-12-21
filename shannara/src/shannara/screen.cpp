@@ -240,6 +240,52 @@ void Screen::showJournalEntries(const JournalArt &art, const Legend::Font &font,
 	playJournalTurn(opening);
 }
 
+void Screen::showJournalPage(const JournalArt &art, const Legend::Font &font, const std::vector<JournalText> &entries, int pageNumber, const Common::Bytes *opening) {
+	drawJournalBook(art);
+	bool lastRed = false;
+	for (size_t e = 0; e < entries.size(); e++) {
+		const std::string &t = entries[e].text;
+		const byte color = entries[e].red ? 254 : 0;
+		lastRed = entries[e].red;
+		int y = 43 + entries[e].y;
+		size_t pos = 0;
+		bool first = true;
+		while (pos < t.size()) {
+			size_t nl = t.find('\n', pos);
+			const std::string para = t.substr(pos, nl == std::string::npos ? std::string::npos : nl - pos);
+			size_t at = 0;
+			int x = 177;
+			if (!para.empty() && para[0] == 0x0C)
+				at = 1, x += 7;
+			while (at < para.size()) {
+				const int lineX = first ? x : 179;
+				size_t end = at, lastFit = at;
+				while (end < para.size()) {
+					size_t sp = para.find(' ', end);
+					size_t wordEnd = sp == std::string::npos ? para.size() : sp;
+					if (lineX + font.textWidth(para.substr(at, wordEnd - at)) > 451 && lastFit > at)
+						break;
+					lastFit = wordEnd;
+					end = sp == std::string::npos ? para.size() : sp + 1;
+				}
+				font.drawText(_s, lineX, y, para.substr(at, lastFit - at), color);
+				at = end;
+				y += 13;
+				first = false;
+			}
+			if (nl == std::string::npos)
+				break;
+			if (para.empty())
+				y += 13;
+			pos = nl + 1;
+		}
+	}
+	char num[16];
+	snprintf(num, sizeof num, "%d", pageNumber);
+	font.drawText(_s, 314, 413, num, lastRed ? 254 : 0);
+	playJournalTurn(opening);
+}
+
 void Screen::drawJournalFind(const Legend::PicImage &box) {
 	drawPicture(box, box.x, box.y);
 	for (int y = 124; y < 137; y++)
