@@ -96,6 +96,12 @@ static LRESULT CALLBACK proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
 		g_session.advanceMusic(0.03);
 		redraw(hwnd);
 		return 0;
+	case WM_KEYDOWN:
+		if (wp == VK_F5)                       // quick save / quick load
+			g_session.saveGame("shannara.sav");
+		else if (wp == VK_F9 && g_session.loadGame("shannara.sav"))
+			redraw(hwnd);
+		return 0;
 	case WM_LBUTTONDOWN:
 		g_session.ui().pointerClicked(LOWORD(lp), HIWORD(lp));
 		redraw(hwnd);

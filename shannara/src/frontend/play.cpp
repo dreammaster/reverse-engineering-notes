@@ -132,6 +132,11 @@ int main(int argc, char **argv) {
 			ui.game().play_cutscene_((uint32_t)n, 0, 0);
 			ui.startCutscene();
 			printf("cutscene active %d\n", (int)ui.cutsceneActive());
+		} else if (op == "save" || op == "load") {   // save FILE / load FILE: the game state
+			std::string file;
+			is >> file;
+			bool ok = op == "save" ? session.saveGame(file) : session.loadGame(file);
+			printf("%s %s: %s, room %d\n", op.c_str(), file.c_str(), ok ? "ok" : "failed", ui.room());
 		} else if (op == "say") {
 			printf("message: %s\n", ui.message().c_str());
 		} else if (op == "quit")

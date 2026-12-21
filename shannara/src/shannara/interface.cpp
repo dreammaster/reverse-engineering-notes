@@ -474,6 +474,20 @@ uint32_t sub_1D970(Game &g, uint32_t eax, uint32_t argp);
 uint32_t refresh_room_(Game &g, uint32_t ecx, uint32_t argp);
 uint32_t object_get_prop_a_(Game &g, uint32_t eax, uint32_t);
 
+void Interface::stateReplaced() {
+	_message.clear();
+	_dialog.clear();
+	_dialogPos = 0;
+	_dialogWait = false;
+	_journalPage = 0;
+	_journalPending = false;
+	_heldFromStrip = 0;
+	_tail = 277;
+	_fullRow = false;
+	_cutActive = false;
+	enterRoom();
+}
+
 void Interface::enterRoom() {
 	_menuObj = 0;
 	_canvasDirty = true;

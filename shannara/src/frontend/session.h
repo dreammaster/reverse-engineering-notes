@@ -2,6 +2,7 @@
 #ifndef SHANNARA_FRONTEND_SESSION_H
 #define SHANNARA_FRONTEND_SESSION_H
 
+#include <cstdio>
 #include <map>
 #include <memory>
 #include <string>
@@ -46,6 +47,28 @@ public:
 	}
 	Shannara::Interface &ui() { return *_ui; }
 	Shannara::Game &game() { return *_game; }
+	/** Writes / reads the whole game state (the original's savegame format, 32,668 bytes). */
+	bool saveGame(const std::string &path) {
+		Common::Bytes b = _state.save();
+		FILE *f = fopen(path.c_str(), "wb");
+		if (!f)
+			return false;
+		bool ok = fwrite(&b[0], 1, b.size(), f) == b.size();
+		fclose(f);
+		return ok;
+	}
+	bool loadGame(const std::string &path) {
+		FILE *f = fopen(path.c_str(), "rb");
+		if (!f)
+			return false;
+		Common::Bytes b(40000);
+		b.resize(fread(&b[0], 1, b.size(), f));
+		fclose(f);
+		if (!_state.load(b))
+			return false;
+		_ui->stateReplaced();
+		return true;
+	}
 	Shannara::Music &music() { return _music; }
 	/** Time passes for the music. */
 	void advanceMusic(double seconds) { _music.advance(*_game, seconds); }

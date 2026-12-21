@@ -41,6 +41,8 @@ public:
 	bool drawScreen(Screen &screen, const Legend::Font &verbFont);
 	/** Enters the current room as the original's interface does: the room entry (picture, regions, the room handler's modes 0x16 and 0x17). */
 	void enterRoom();
+	/** After the game state was replaced (a restored savegame): forgets the screen's own state and enters the room again. */
+	void stateReplaced();
 	/** Puts the party in another room (a debugging / test aid) and enters it. */
 	void gotoRoom(int room);
 	Game &game() { return _game; }
