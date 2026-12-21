@@ -72,6 +72,7 @@ public:
 	}
 	/** The part of the map redraw (sub_135C0 of Savage Empire) that lets the people and some creatures near the party fidget by chance. APPROX(75): once for each animate() */
 	void idleAnimation();
+	void idleAnimationU6();
 
 	/** Moves the party leader one step in a direction (0 = north, clockwise); false if blocked. */
 	bool step(int dir);

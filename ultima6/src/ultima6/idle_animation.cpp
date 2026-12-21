@@ -12,6 +12,11 @@ namespace Ultima6 {
 // (worktypes 0x8B-0x8E) every 50 redraws or so and is animated in four frames. The needle of the compass (the item 0x10B in the hands of the party member in front, which shows the
 // direction of a place of the level, tile 0x158 + the direction) is the first part of the same routine and is not done here.
 void Game::idleAnimation() {
+	if (_world.game == GameId::Ultima6) {
+		if (_timeStop <= 0)
+			idleAnimationU6();
+		return;
+	}
 	if (_world.game != GameId::SavageEmpire)
 		return;
 	auto rnd = [&](int lo, int hi) { return lo + (int)(_rng.next() % (unsigned)(hi - lo + 1)); };
@@ -168,6 +173,216 @@ void Game::idleAnimation() {
 			if (di > 3 && rnd(0, 3) == 0)
 				setFrame(rnd(0, 3) + 4);
 		}
+	}
+}
+
+// animate_tiles of Ultima VI (12043-128DB), the part after the tiles that the key poll lets run (word_3DB8E): every actor of the level of the party less than 6 squares away from it that
+// is not asleep, paralysed or dead (status 0x16) may fidget by chance. The people and the creatures each have their own rule, as read from the code: the animals 0x178-0x19A (but 0x184)
+// move among the frames 0-2 of their group of four (0x187 and 0x181, the rabbit-like pair, turn into one another, 0x17F, 0x188 ...), 0x16B (groups of 3), 0x16A (groups of 12: the
+// frames 3, 7 and 11 of each), the people 0x157 0x160 0x161 0x159 0x175 and the others, 0x176 (with the 0x1A9 pieces round it), the dragon 0x19B (and its four pieces) and the big
+// creatures (>= 0x1AA, with their rear piece) that flip between two frames. APPROX(75): once for each animate() of the host
+void Game::idleAnimationU6() {
+	auto rnd = [&](int lo, int hi) { return lo + (int)(_rng.next() % (unsigned)(hi - lo + 1)); };
+	static const int DX8[8] = {0, 1, 1, 1, 0, -1, -1, -1}, DY8[8] = {-1, -1, 0, 1, 1, 1, 0, -1};
+	ObjList &al = _world.actors;
+	const int mask = z == 0 ? 0x3FF : 0xFF;
+	for (int a = 0; a < 0x100; ++a) {
+		int k = _world.actorObject(a);
+		if (k < 0)
+			continue;
+		World::Obj &o = _world.objects[k];
+		if ((o.type == 0 && o.frame == 0) || o.z != z || std::abs((int)o.x - x) >= 6 || std::abs((int)o.y - y) >= 6 || (al.status[a] & 0x16))
+			continue;
+		const int type = o.type;
+		int si = o.frame;
+		int base = si & 0xFC; // var_8
+		int newType = -1;
+		// a frame stored with the type of the other piece (the object touched by the fidget)
+		auto toggleBit0 = [&](int idx) {
+			World::Obj &p = _world.objects[idx];
+			p.frame = (uint8_t)((p.frame ^ 1) & 0x3F);
+		};
+		auto rearPiece = [&]() { // find_rear_piece (19143): the other half of a big creature, found by the side its tile says it is on; itself if there is none
+			static const uint8_t SIDE[4] = {0x80, 0x40, 0x20, 0x10}, NEED[4] = {0x20, 0x10, 0x80, 0x40};
+			static const int DXS[4] = {0, 1, 0, -1}, DYS[4] = {-1, 0, 1, 0};
+			int hf = _world.flags.flags1[(_world.baseTile.firstTile[type] + o.frame) & (TileFlags::TILES - 1)] & 0xF0;
+			for (int s = 0; s < 4; ++s) {
+				if (hf != SIDE[s])
+					continue;
+				std::vector<Movement::Touch> there;
+				_movement.touching((o.x + DXS[s]) & mask, (o.y + DYS[s]) & mask, z, there);
+				for (const Movement::Touch &t : there) {
+					const World::Obj &p = _world.objects[t.object];
+					if (p.type == type && (_world.flags.flags1[(_world.baseTile.firstTile[p.type] + p.frame) & (TileFlags::TILES - 1)] & NEED[s]))
+						return t.object;
+				}
+			}
+			return k;
+		};
+		if (type >= 0x178 && type <= 0x19A && type != 0x184) {
+			if (type == 0x187) {
+				if (rnd(0, 3) == 0) {
+					si ^= 1;
+				} else if (rnd(0, 15) == 0) {
+					newType = 0x181;
+					si = 0;
+					base = 8;
+				}
+			} else if (type == 0x188) {
+				if (rnd(0, 1) != 0)
+					si ^= 1;
+			} else if (type == 0x17F) {
+				si &= 3;
+				if (rnd(0, 1) != 0 && si < 3)
+					si = si + 1 > 2 ? 0 : si + 1;
+			} else {
+				switch (si & 3) {
+				case 0:
+				case 2:
+					if (rnd(0, 31) == 0)
+						si = 1;
+					break;
+				case 1:
+					if (rnd(0, 63) == 0)
+						si = rnd(0, 2);
+					break;
+				default:
+					break;
+				}
+				if (type == 0x181 && al.worktype[a] == 0x94 && rnd(0, 15) == 0) {
+					newType = 0x187;
+					si = 0;
+					base = 0;
+				}
+			}
+		} else if (type == 0x16B) {
+			base = si - si % 3;
+			si %= 3;
+			if (si == 1) {
+				if (rnd(0, 63) == 0)
+					si = rnd(0, 2);
+			} else if (rnd(0, 31) == 0) {
+				si = 1;
+			}
+		} else if (type == 0x16A) {
+			base = si - si % 12;
+			si %= 12;
+			if (si == 3) {
+				if (rnd(0, 31) == 0)
+					si = 7;
+			} else if (si == 7) {
+				if (rnd(0, 63) == 0)
+					si = rnd(0, 1) == 0 ? 0x0B : 3;
+			} else if (si == 0x0B) {
+				if (rnd(0, 31) == 0)
+					si = 7;
+			}
+			base += si;
+			si = 0;
+		} else if ((type >= 0x16F && type <= 0x174) || type == 0x16D) {
+			if (rnd(0, 7) == 0)
+				si ^= 1;
+		} else if (type == 0x158 || type == 0x16C) {
+			if (rnd(0, 1) != 0) {
+				uint8_t &f = al.movementFlags[a];
+				if (f & 0x80) {
+					if (++si >= 3) {
+						si = 3;
+						f &= 0x7F;
+					}
+				} else if (--si <= 0) {
+					si = 0;
+					f |= 0x80;
+				}
+			}
+		} else if (type == 0x163 || type == 0x15B || type == 0x168) {
+			if (rnd(0, 1) != 0)
+				si = ++si > 3 ? 0 : si;
+		} else if (type == 0x157 || type == 0x160 || type == 0x161) {
+			if (type == 0x157 || rnd(0, 1) != 0)
+				si = rnd(0, 3);
+		} else if (type == 0x175 || type == 0x159) {
+			if (rnd(0, 1) != 0)
+				si = rnd(0, 15) != 0 ? rnd(0, 2) : 3;
+		} else if (type == 0x165) {
+			if (si != 0 && rnd(0, 1) != 0) {
+				uint8_t &f = al.movementFlags[a];
+				if (f & 0x80)
+					--si;
+				else
+					++si;
+				if (si > 3) {
+					si = 2;
+					f |= 0x80;
+				}
+				if (si < 1) {
+					si = 2;
+					f &= 0x7F;
+				}
+			}
+		} else if (type == 0x164) {
+			if (si < 3) {
+				if (rnd(0, 31) == 0)
+					si = 3;
+				else if (rnd(0, 1) != 0)
+					si = si + 1 > 2 ? 0 : si + 1;
+			}
+		} else if (type == 0x176) {
+			for (int e = 0; e < 8; ++e) {
+				std::vector<Movement::Touch> there;
+				_movement.touching((o.x + DX8[e]) & mask, (o.y + DY8[e]) & mask, z, there);
+				for (const Movement::Touch &t : there) {
+					World::Obj &p = _world.objects[t.object];
+					if (p.type != 0x1A9 || (p.frame >> 2) != e)
+						continue;
+					if (rnd(0, 1) != 0)
+						p.frame = (uint8_t)(((p.frame & 0x1C) + ((p.frame + 1) & 3)) & 0x3F);
+					break;
+				}
+			}
+			si = o.frame;
+			if (rnd(0, 1) != 0) {
+				uint8_t &f = al.movementFlags[a];
+				if (si == 0 || (si < 3 && rnd(0, 4) == 0))
+					f |= 0x80;
+				if (si == 3 || (si > 0 && rnd(0, 4) == 0))
+					f &= 0x7F;
+				si = (f & 0x80) ? si + 1 : si - 1;
+			}
+		} else if (type == 0x19B) {
+			if (rnd(0, 1) != 0)
+				si ^= 1;
+			static const uint8_t DRAGON[16] = {8, 32, 16, 24, 26, 10, 34, 18, 20, 28, 12, 36, 38, 22, 30, 14};
+			for (int e = 0; e < 8; e += 2) {
+				std::vector<Movement::Touch> there;
+				_movement.touching((o.x + DX8[e]) & mask, (o.y + DY8[e]) & mask, z, there);
+				int piece = -1;
+				for (const Movement::Touch &t : there) {
+					const World::Obj &p = _world.objects[t.object];
+					if (p.type == 0x19B && (p.frame & 0x3E) == DRAGON[(e >> 1) + ((o.frame & 6) << 1)]) {
+						piece = t.object;
+						break;
+					}
+				}
+				if (piece < 0)
+					continue;
+				World::Obj &p = _world.objects[piece];
+				if (p.frame >= 0x18)
+					p.frame = (uint8_t)((p.frame & 0x38) | (si & 7));
+				else if (rnd(0, 7) == 0)
+					p.frame = (uint8_t)((p.frame ^ 1) & 0x3F);
+			}
+		} else if (type == 0x15C || type == 0x15D || type == 0x15E || type == 0x156 || type == 0x166 || type == 0x169 || type >= 0x1AA || type == 0x15F || type == 0x15A) {
+			if (rnd(0, 7) == 0 && (type != 0x1AC || rnd(0, 3) == 0)) {
+				si ^= 1;
+				int piece = rearPiece();
+				if (piece >= 0)
+					toggleBit0(piece);
+			}
+		}
+		if (newType >= 0)
+			o.type = (uint16_t)newType;
+		o.frame = (uint8_t)(((si & 3) + base) & 0x3F);
 	}
 }
 
