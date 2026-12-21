@@ -903,8 +903,7 @@ bool Game::mdWorktypeInner(int actor) {
 		}
 		if (best < 0) {
 			message("\n" + _combat.nameOf(actor) + " has no ranged weapons!\n");
-			_world.spendMoves(actor, 5);
-			return true;
+			return true; // (it spends no moves: the dispatcher spends ten, `Creatures::turn`)
 		}
 		if (std::abs(gapOf(o.x, x)) > 5 || std::abs(gapOf(o.y, y)) > 4) {
 			_creatures.walkTo(actor, x, y);
