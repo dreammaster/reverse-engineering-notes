@@ -68,7 +68,10 @@ public:
 		}
 		if (_xray > 0)
 			--_xray;
+		idleAnimation();
 	}
+	/** The part of the map redraw (sub_135C0 of Savage Empire) that lets the people and some creatures near the party fidget by chance. APPROX(75): once for each animate() */
+	void idleAnimation();
 
 	/** Moves the party leader one step in a direction (0 = north, clockwise); false if blocked. */
 	bool step(int dir);
@@ -477,6 +480,9 @@ private:
 	bool _haveVanished = false;
 	void operateDrawbridge(int crank);
 	bool _eclipse = false; // byte_404BB: the Eclipse spell
+	int _compassShown = -1; // word_3FC70: the direction the needle of the compass shows
+	int _idleStep = 0x1E, _idleSign = -1; // word_3FC6E, word_3FC6C of Savage Empire: the count down to the next swing of the creatures 0x149 and the way they swing
+	uint8_t _idleFlag[256] = {}, _idleCount[256] = {}; // the bytes at ds:54F0 and ds:54F1 of each actor: the state and the count down of the creatures 0x11E, 0x11F and 0x149
 	unsigned _animTick = 0;    // word_3DB88
 	uint8_t _palTick = 0;      // byte_3DA22
 	int _timeStop = 0; // minutes of time stop left (byte_404BA)

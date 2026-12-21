@@ -69,6 +69,15 @@ private:
 	void drawU6View(const ViewGrid &view, int left, int top, int z, int mask, bool infravision);
 
 	void buildRemap();
+public:
+	/** One more tile the driver shows in place of another, kept until it is changed (Savage Empire's compass needle, entry 0x4B of the driver called by sub_135C0); -1 for none. */
+	void setExtraRemap(int tile, int shown) {
+		_extraTile = tile;
+		_extraShown = shown;
+	}
+
+private:
+	int _extraTile = -1, _extraShown = -1;
 	void composite(Framebuffer &screen, int x, int y, int z, const ViewGrid *view, bool infravision, const uint8_t *darkness);
 
 	const World &_world;

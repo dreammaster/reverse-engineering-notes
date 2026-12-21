@@ -24,6 +24,8 @@ void MapRenderer::buildRemap() {
 		int frame = still ? 0 : (int)((a.andMasks[i] & _frame) >> a.shiftValues[i]);
 		_remap[tile] = (uint16_t)((a.firstFrame[i] + frame) & (TileSet::COUNT - 1));
 	}
+	if (_extraTile >= 0 && _extraTile < TileSet::COUNT)
+		_remap[_extraTile] = (uint16_t)(_extraShown & (TileSet::COUNT - 1));
 }
 
 // With `halo` (the driver's tile flags 0x0800, 0x1000 and 0x1800, entry 0x42: colours 0x0B, 0x0C and 9) only the black pixels of the tile are drawn, in that colour: the outline of
