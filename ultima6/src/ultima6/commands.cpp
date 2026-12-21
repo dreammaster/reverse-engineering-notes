@@ -1075,6 +1075,8 @@ bool Game::useVehicle(int tx, int ty) {
 bool Game::boardOrLeave(int tx, int ty) {
 	if (_world.game == GameId::Ultima6)
 		return useVehicle(tx, ty);
+	if (_world.game == GameId::MartianDreams)
+		return false; // (Martian Dreams has no vessels to board: 0x1A7 is a porthole there; its barges are driven from a lever)
 	std::vector<int> here;
 	_world.objectsAt(tx, ty, z, here);
 	World::Obj &me = _world.objects[_leaderObject];

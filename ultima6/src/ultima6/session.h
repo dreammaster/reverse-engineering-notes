@@ -465,6 +465,7 @@ private:
 	void getAt(int tx, int ty);
 	void useAt(int tx, int ty);
 	void useObject(int idx);
+	int _useSqX = -1, _useSqY = -1; // the square the cursor chose for Use (the reach of Martian Dreams is measured to it, sub_361AC)
 	bool spellSpecial(const Magic::SpellInfo &spell, int caster, int tx, int ty, int target);
 	void updateMoons();
 	void placeGates();

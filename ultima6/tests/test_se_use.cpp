@@ -820,7 +820,7 @@ int main() {
 		}
 		if (bareX >= 0) {
 			useAtSquare(bareX, bareY);
-			CHECK(logText(g).find("Not possible.") != std::string::npos);
+			CHECK(logText(g).find("nothing!") != std::string::npos); // (the running original: any other terrain is string 0E4h)
 		}
 		g.x = px;
 		g.y = py;

@@ -1492,7 +1492,7 @@ void Game::seUseTerrain(int tx, int ty) {
 		seFire();
 		return; // ("On " waits for its object)
 	} else {
-		message("Not possible.\n");
+		message("nothing!\n"); // string 0E4h (cmd_use 35FEB) for any other terrain
 		return;
 	}
 	_world.spendMoves(actor, 5);
@@ -2648,7 +2648,7 @@ int Game::seTargetAt(int tx, int ty) const {
 	int firstSeen = -1, firstUnseen = -1, awake = -1;
 	for (int k : here) {
 		const World::Obj &o = _world.objects[k];
-		if (_world.flags.flags3[((_world.baseTile.firstTile[o.type] + o.frame)) & (TileFlags::TILES - 1)] & 0x10)
+		if (_world.game == GameId::MartianDreams && (_world.flags.flags3[((_world.baseTile.firstTile[o.type] + o.frame)) & (TileFlags::TILES - 1)] & 0x10))
 			continue; // (sub_188F1: a thing whose tile has bit 0x10 of the third flags is passed over)
 		if (o.invisible()) {
 			if (firstUnseen < 0)

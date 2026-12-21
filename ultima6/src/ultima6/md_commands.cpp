@@ -43,7 +43,9 @@ int Game::mdTake(int idx, int actor, int location) {
 // sub_163AE after the square has been chosen (the thing on it, the range, the weight, then what the kind of thing does)
 void Game::mdGet(int tx, int ty) {
 	int actor = actingActor();
-	int pick = mdThingAt(tx, ty);
+	int pick = seTargetAt(tx, ty); // the cursor's target (sub_188F1, with the spill of wide and tall tiles); a person is replaced by the top thing on his square (top_thing_on_square)
+	if (pick >= 0 && _world.objects[pick].actor >= 0)
+		pick = mdThingAt(_world.objects[pick].x, _world.objects[pick].y);
 	auto end = [&]() { prompt(); };
 	if (pick < 0 || carriedObject(_world.objects[pick])) {
 		message("nothing!\n");

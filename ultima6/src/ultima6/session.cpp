@@ -744,6 +744,11 @@ void Game::seTalk(int tx, int ty) {
 		message("\nNo response.\n");
 		prompt();
 	};
+	if (actor == actingActor()) { // (the member in control is told so before any refusal: compared with the running original by a click on his own square)
+		message("\nTalking to yourself?\n");
+		prompt();
+		return;
+	}
 	int ax = _world.objects[t].x, ay = _world.objects[t].y;
 	if ((a.status[actor] & 0x80) && !(std::abs(ax - x) <= 5 && ay - y >= -4 && ay - y <= 4)) {
 		noResponse();
@@ -1260,6 +1265,13 @@ int Game::mouseKey(int mx, int my, bool right) {
 		}
 		if (right)
 			return _pending || _talk ? KEY_ESC : 0;
+		if (_world.game != GameId::Ultima6 && (_pending == 'G' || _pending == 'U' || _pending == 'M' || _pending == 'T') && !_talk && !_inventory && !_textActive) {
+			// Get, Use, Move and Talk waiting for a direction: a click chooses its square (Enter at the clicked square)
+			_mouseMove = true;
+			_clickTx = x + cx - 5;
+			_clickTy = y + cy - 5;
+			return KEY_ENTER;
+		}
 		if (_pending || _talk || _inventory || _textActive)
 			return 0;
 		// sub_33E5C / sub_323E2: the click is taken as pixels from the middle of the map window (88, 88), turned as the world is in Martian Dreams. A click within 24 pixels (the 3 x 3 squares
@@ -1670,17 +1682,18 @@ bool Game::handleKeyInner(int key) {
 		if (_world.game == GameId::SavageEmpire && (key == KEY_ESC || key == KEY_SPACE) && (cmd == 'G' || cmd == 'U' || cmd == 'M' || cmd == 'T' || cmd == 'A'))
 			return true;
 		_pending = 0;
+		const int sx = _mouseMove && key == KEY_ENTER ? _clickTx : x, sy = _mouseMove && key == KEY_ENTER ? _clickTy : y; // (the square clicked, else the member's own)
 		if ((_world.game == GameId::SavageEmpire && key == KEY_ENTER && (cmd == 'G' || cmd == 'M' || cmd == 'T')) || (_world.game == GameId::MartianDreams && key == KEY_ENTER && cmd == 'M')) {
 			if (cmd == 'G')
-				getAt(x, y);
+				getAt(sx, sy);
 			else if (cmd == 'M')
-				moveSelect(x, y);
+				moveSelect(sx, sy);
 			else { // the leader's own square: the name, then "Talking to yourself?" (the original of Savage Empire)
 				message(mdMemberName(actingActor()) + "\n\nTalking to yourself?\n");
 				prompt();
 			}
 		} else if ((key == KEY_ENTER || key == KEY_SPACE) && cmd == 'U') {
-			useAt(x, y); // the own square (rear horse)
+			useAt(sx, sy); // the own square (rear horse), or the square clicked
 		} else if (cmd == 'w') {
 			if (key == 'y' || key == 'Y') {
 				message("\nWish for: ");

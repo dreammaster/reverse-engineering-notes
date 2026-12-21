@@ -69,7 +69,7 @@ void Game::mdUseObject(int idx) {
 	_mdRecipes = mdRecipesOf(_world.objects[idx].type);
 	_mdFirst = _mdSecond = -1;
 	if (_mdRecipes.empty()) {
-		message(Describe::object(_world, _world.objects[idx]) + " can't be used.\n");
+		message(bareName(_world.objects[idx]) + " can't be used.\n");
 		return;
 	}
 	mdContinue(1, -1);

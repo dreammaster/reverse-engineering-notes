@@ -68,7 +68,7 @@ void Game::consumeOne(int idx) {
 void Game::useObject(int idx) {
 	World::Obj &o = _world.objects[idx];
 	bool carried = carriedObject(o);
-	if (_world.game == GameId::SavageEmpire) // cmd_use prints object_name alone: the member's name, else the name of the tile, no article (compared with the running original)
+	if (_world.game != GameId::Ultima6) // cmd_use prints object_name alone (Martian Dreams: name_without_article of the thing's owner): the member's name, else the name of the tile, no article (compared with the running original)
 		message(bareName(o));
 	else
 		message(o.type == 0x1AF ? std::string("horse") : Describe::object(_world, o));
@@ -76,11 +76,13 @@ void Game::useObject(int idx) {
 	if (_world.game == GameId::MartianDreams || _world.game == GameId::SavageEmpire) {
 		if (!carried && !_telekinesis) {
 			if (_world.game == GameId::MartianDreams) { // sub_361AC: the reach of the first psychic power (a distance table, one square more for each level)
-				if (!mdInReach(o.x, o.y))
+				int sx = _useSqX >= 0 ? _useSqX : o.x, sy = _useSqX >= 0 ? _useSqY : o.y;
+				_useSqX = _useSqY = -1;
+				if (!mdInReach(sx, sy))
 					return;
-			} else { // Savage Empire's cmd_use: one square (APPROX(79))
+			} else { // Savage Empire's cmd_use: one square (APPROX(79)); what is not usable is "Not possible." first, wherever it is (usable_types is asked before the reach, cmd_use 36039)
 				int a = _world.actorObject(actingActor());
-				if (a >= 0 && (std::abs((int)_world.objects[a].x - (int)o.x) > 1 || std::abs((int)_world.objects[a].y - (int)o.y) > 1)) {
+				if (a >= 0 && seUsable(o.type) && (std::abs((int)_world.objects[a].x - (int)o.x) > 1 || std::abs((int)_world.objects[a].y - (int)o.y) > 1)) {
 					message("Out of range!\n");
 					return;
 				}
@@ -2078,7 +2080,7 @@ void Game::moveSelect(int tx, int ty) {
 	std::vector<int> here;
 	_world.objectsAt(tx, ty, z, here);
 	int pick = -1;
-	if (_world.game == GameId::SavageEmpire) { // the cursor's choice (target_at_square)
+	if (_world.game != GameId::Ultima6) { // the cursor's choice (target_at_square, sub_188F1)
 		pick = seTargetAt(tx, ty);
 	} else {
 		for (size_t i = here.size(); i-- > 0;) {
@@ -2089,7 +2091,7 @@ void Game::moveSelect(int tx, int ty) {
 		}
 	}
 	if (pick < 0) {
-		message("nothing\n");
+		message("nothing!\n");
 		prompt();
 		return;
 	}
@@ -2483,6 +2485,14 @@ void Game::useAt(int tx, int ty) {
 		}
 		here.clear();
 	}
+	if (_world.game == GameId::MartianDreams) { // sub_361AC: what the cursor chose (sub_188F1, the spill included); a person is replaced by the top thing on his square
+		pick = seTargetAt(tx, ty);
+		if (pick >= 0 && _world.objects[pick].actor >= 0)
+			pick = mdThingAt(_world.objects[pick].x, _world.objects[pick].y);
+		here.clear();
+		_useSqX = tx;
+		_useSqY = ty;
+	}
 	for (size_t i = here.size(); i-- > 0;) {
 		const World::Obj &o = _world.objects[here[i]];
 		bool turtle = _world.game == GameId::SavageEmpire && (o.type == 0x12E || o.type == 0x133 || (_aboard && o.type == 0xED)); // (the turtles, their riders and the raft with the party on it are actors that Savage Empire's Use works on)
@@ -2499,10 +2509,11 @@ void Game::useAt(int tx, int ty) {
 		if (_world.game == GameId::SavageEmpire)
 			seUseTerrain(tx, ty);
 		else
-			message("nothing\n");
+			message(_world.game == GameId::MartianDreams ? "nothing!\n" : "nothing\n");
 	} else {
 		useObject(pick);
 	}
+	_useSqX = _useSqY = -1;
 	if (!_pending && !_instrument)
 		prompt();
 }
