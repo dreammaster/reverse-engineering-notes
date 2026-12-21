@@ -120,6 +120,7 @@ private:
 	int _menuObj;
 	int _selVerb;                           // the verb picked in the menu of an object in the hand (0: the object's own first)
 	int _heldFromStrip;                     // the object in the hand that was chosen from the inventory strip (it stays in the strip)
+	size_t _stripRow = 0;                  // the first row of the inventory strip shown (the arrows scroll by a row of five; an assumption, no oracle frames)
 	std::vector<uint32_t> _stripObjects;   // the object behind each icon of the inventory strip as last drawn
 	InterfaceArt _art;
 	Legend::Font _font101, _font110;

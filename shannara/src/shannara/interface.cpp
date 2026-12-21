@@ -94,6 +94,14 @@ Interface::ClickResult Interface::click(int x, int y) {
 		_menuObj = 0;
 		return r;
 	}
+	if (x >= 504 && x < 526 && y >= 371 && y < 466) {
+		// the inventory's scroll arrows (regions 1 and 2 of the strip's window)
+		if (y < 420 && _stripRow > 0)
+			_stripRow--;
+		else if (y >= 426)
+			_stripRow++;               // (clamped when the strip is next built)
+		return r;
+	}
 	int obj = _game.picRegions().clickTarget(x, y);
 	if (x >= 18 && x < 66 && y >= 368 && y < 416)
 		obj = 3;                // the first party member's portrait (the original's region of type 100 names object 3): its verb menu opens; the message window's lower rows are plain
@@ -528,11 +536,18 @@ std::vector<uint32_t> Interface::inventory(int member) {
 	std::vector<uint32_t> icons;
 	const uint32_t held = _game.rd16(0xA7E54);
 	_stripObjects.clear();
-	for (uint32_t i = 0; i < _game.rd32(0xCD910) && i < 96; i++)
+	const uint32_t count = _game.rd32(0xCD910);
+	if (_stripRow * 5 >= count)
+		_stripRow = count > 5 ? (count - 1) / 5 : 0;
+	for (uint32_t i = 0; i < count && i < 96; i++)
 		if (!held || (int)held == _heldFromStrip || _game.rd32(list + 8 * i + 4) != held) {          // (the list is {icon, object} pairs; an object picked up into the hand leaves the strip, one selected from it stays, highlighted)
 			icons.push_back(_game.rd32(list + 8 * i));
 			_stripObjects.push_back(_game.rd32(list + 8 * i + 4));
 		}
+	// only the rows scrolled to: the icons and objects from the first shown row on
+	const size_t skip = std::min(_stripRow * 5, icons.size());
+	icons.erase(icons.begin(), icons.begin() + (long)skip);
+	_stripObjects.erase(_stripObjects.begin(), _stripObjects.begin() + (long)skip);
 	return icons;
 }
 
