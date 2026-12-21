@@ -90,8 +90,22 @@ Interface::ClickResult Interface::click(int x, int y) {
 		_menuObj = 0;
 		return r;
 	}
+	int obj = _game.picRegions().clickTarget(x, y);
+	if (_menuObj && obj && obj != _menuObj) {
+		// a click on another object while a menu is open: "use" (verb 2) the menu's object on it
+		uint32_t sp = _game.sp;
+		_game.sp -= 512;
+		_game.wr32(_game.sp + 128, 0x7E300000u);
+		build_command_line_(_game, 0, 2, (uint32_t)_menuObj, (uint32_t)obj, _game.sp + 128);
+		_game.sp = sp;
+		r.kind = ClickResult::kCommand;
+		r.verb = (int)_game.rd16(0xCD918);
+		r.dobj = (int)_game.rd16(0xCD924);
+		r.iobj = (int)_game.rd16(0xCD926);
+		_menuObj = 0;
+		return r;
+	}
 	_menuObj = 0;
-	int obj = _game.picRegions().objectAt(x, y);
 	if (obj) {
 		_menuWords = verbMenu(obj);
 		_menuObj = obj;
@@ -236,7 +250,7 @@ std::string Interface::run(const ClickResult &r) {
 	if (r.kind != ClickResult::kCommand)
 		return std::string();
 	_game.clearOutput();
-	_game.command(r.verb, r.dobj, 0);
+	_game.command(r.verb, r.dobj, r.iobj);
 	std::string text;
 	for (size_t i = 0; i < _game.output().size(); i++)
 		text += _game.output()[i];

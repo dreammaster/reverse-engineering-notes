@@ -191,7 +191,7 @@ int main() {
 			pfm.setFolder(getenv("SHANNARA_PICS"));
 			PictureSource srcm(pfm);
 			Interface uim(game, srcm);
-			uim.click(286, 93);
+			{ int mx = 286, my = 93; if (const char *mc = getenv("SHANNARA_MENU_CLICK")) sscanf(mc, "%d,%d", &mx, &my); uim.click(mx, my); }
 			uim.drawScreen(s, font);
 			FILE *fp = fopen(mf, "rb");
 			Common::Bytes o(640 * 480 + 768);

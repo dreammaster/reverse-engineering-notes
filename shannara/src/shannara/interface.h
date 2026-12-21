@@ -53,8 +53,8 @@ public:
 	/** What a click did: nothing, opened an object's verb menu, or ran a command (verb, direct object). */
 	struct ClickResult {
 		enum Kind { kNothing, kMenu, kCommand, kGo } kind;
-		int verb, dobj;
-		ClickResult() : kind(kNothing), verb(0), dobj(0) {}
+		int verb, dobj, iobj;
+		ClickResult() : kind(kNothing), verb(0), dobj(0), iobj(0) {}
 	};
 	/** The compass direction (0 = north, clockwise; 8 directions) under (x, y), or -1. */
 	static int compassDirection(int x, int y);

@@ -74,4 +74,11 @@ int PictureRegions::objectAt(int x, int y) const {
 	return found;
 }
 
+int PictureRegions::clickTarget(int x, int y) const {
+	int obj = objectAt(x, y);
+	if (!obj && !_regions.empty() && _regions[0].contains(x, y))
+		obj = _regions[0].id;
+	return obj;
+}
+
 } // namespace Shannara

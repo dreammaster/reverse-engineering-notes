@@ -24,6 +24,8 @@ public:
 	const std::vector<Region> &regions() const { return _regions; }
 	/** The object under (x, y) (the last enabled region containing it wins), or 0. */
 	int objectAt(int x, int y) const;
+	/** What a click names: the object under the pointer, else the picture window's own object (the room: "Look at the fishing spot"). */
+	int clickTarget(int x, int y) const;
 
 private:
 	void setObject(int id, bool off);
