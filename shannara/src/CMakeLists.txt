@@ -45,6 +45,15 @@ add_library(shannara_engine STATIC
 )
 target_link_libraries(shannara_engine legend)
 
+# The translated handlers (game_out/gen_objh.cpp, made by tools/handlers_gen.py: it holds game text, so it is not in the repository). The interface needs them.
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../game_out/gen_objh.cpp")
+	set(SHANNARA_HAVE_HANDLERS ON)
+	target_compile_definitions(shannara_engine PUBLIC SHANNARA_GEN_HANDLERS)
+	add_library(shannara_handlers OBJECT ../game_out/gen_objh.cpp)      # (built without SHANNARA_GEN_HANDLERS: it defines those handlers itself)
+	target_compile_options(shannara_handlers PRIVATE -w)
+	target_sources(shannara_engine PRIVATE $<TARGET_OBJECTS:shannara_handlers>)
+endif()
+
 add_executable(test_formats tests/test_formats.cpp)
 target_link_libraries(test_formats shannara_engine)
 # SHANNARA_DATA = the game folder, SHANNARA_PICS = the unpacked SHANnnn.PIC files (PICS.UHA extracted); skipped when they are not there
@@ -110,9 +119,15 @@ add_test(NAME matrix COMMAND matrix_diff)
 set_tests_properties(matrix PROPERTIES ENVIRONMENT "${SHANNARA_TEST_ENV}")
 
 # a scripted player of the engine: shannara_play GAMEDIR PICDIR SCRIPT (frames as .ppm)
+if(SHANNARA_HAVE_HANDLERS)
 add_executable(shannara_play frontend/play.cpp)
 target_link_libraries(shannara_play shannara_engine)
-if(WIN32)
+add_executable(ui_regions_diff tests/ui_regions_diff.cpp)
+target_link_libraries(ui_regions_diff shannara_engine)
+add_test(NAME ui_regions COMMAND ui_regions_diff)
+set_tests_properties(ui_regions PROPERTIES ENVIRONMENT "${SHANNARA_TEST_ENV};SHANNARA_REGIONS=${SHANNARA_ROOT}/game_out/ui/start_regions.txt")
+endif()
+if(WIN32 AND SHANNARA_HAVE_HANDLERS)
 add_executable(shannara_win_readable WIN32 frontend/win32_main.cpp)
 target_link_libraries(shannara_win_readable shannara_engine gdi32 user32)
 endif()

@@ -36,6 +36,7 @@ int main() {
 		return 1;
 	}
 	Shannara::Screen s;
+	s.setTail(277);                                        // (the arrival message leaves its black strip over the inventory panel)
 	s.drawMainFrame(art.backdrop);
 	s.drawInterface(art, (1u << 2) | (1u << 6));           // the first room has exits east and west
 	{

@@ -305,6 +305,7 @@ public:
 #define HAVE_object_get_points_
 #define HAVE_object_set_points_
 #define HAVE_object_get_list_head_
+#define HAVE_hasVerbDefault
 #define HAVE_object_get_next_sibling_
 #include "shannara/tables/engine_stubs.inc"
 
