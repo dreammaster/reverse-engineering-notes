@@ -32,7 +32,7 @@ private:
 
 class Interface {
 public:
-	Interface(Game &game, PictureSource &pics) : _game(game), _menuObj(0), _fontsLoaded(false), _px(0), _py(0), _tail(277), _dialogPos(0), _dialogWait(false), _clock(0), _animGen(0), _rand(1), _canvasDirty(true), _builtRoom(0), _pics(pics) {}
+	Interface(Game &game, PictureSource &pics) : _game(game), _menuObj(0), _fontsLoaded(false), _px(0), _py(0), _tail(277), _fullRow(false), _dialogPos(0), _dialogWait(false), _clock(0), _animGen(0), _rand(1), _canvasDirty(true), _builtRoom(0), _pics(pics) {}
 	/** The room's picture and its overlays in the picture window. */
 	void drawRoom(Screen &screen);
 	/** The whole screen: marble frame, panels with the compass arrows of `exits`, the room, and the verb column while a menu is open. */
@@ -42,6 +42,7 @@ public:
 	/** Puts the party in another room (a debugging / test aid) and enters it. */
 	void gotoRoom(int room);
 	Game &game() { return _game; }
+	World &world() { return _game.world(); }
 	int room() const { return _game.currentRoom(); }
 	/** The exits of the current room as the compass shows them (bit n = direction n; sub_1D818). */
 	unsigned exits();
@@ -120,6 +121,7 @@ private:
 	void syncAnimations();
 	void updateAnimations();
 	uint32_t picDelay(const Legend::PicImage &p);
+	bool _fullRow;
 	int _tail;                       // the strip left by the last full-height message (the game starts with the 3-line arrival message, whose last line ends at 276)
  public:
 	void setTail(int t) { _tail = t; }

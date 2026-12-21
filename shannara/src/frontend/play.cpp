@@ -81,6 +81,10 @@ int main(int argc, char **argv) {
 			unsigned ms;
 			is >> ms;
 			ui.advance(ms);
+		} else if (op == "obj") {
+			int o;
+			is >> o;
+			printf("object %d: location %d slot %d next %d\n", o, ui.world().location(o), ui.world().slot(o), ui.world().nextSibling(o));
 		} else if (op == "say") {
 			printf("message: %s\n", ui.message().c_str());
 		} else if (op == "quit")

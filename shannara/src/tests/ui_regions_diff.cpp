@@ -390,6 +390,41 @@ int main() {
 		printf("animation box: best %d different at t=%d ms; exact at: %s\n", best, bestT, matches.c_str());
 		bad += best != 0;
 	}
+	if (const char *sf = getenv("SHANNARA_START_FRAME")) {       // the start room after some clicks (a sequence "x,y x,y ...") against a whole frame of the original
+		Common::GameFiles pfs;
+		pfs.setFolder(getenv("SHANNARA_PICS"));
+		PictureSource srcs(pfs, &g_files);
+		Interface uis(game, srcs);
+		game.setFlag(0x16, 1);
+		uis.begin();
+		uis.gotoRoom(88);
+		uis.setTail(277);
+		std::istringstream is(getenv("SHANNARA_START_CLICKS") ? getenv("SHANNARA_START_CLICKS") : "");
+		std::string t;
+		while (is >> t) {
+			int x = 0, y = 0;
+			sscanf(t.c_str(), "%d,%d", &x, &y);
+			uis.pointerClicked(x, y);
+		}
+		uis.pointerMoved(30, 200);
+		Screen s;
+		bool ok = uis.render(s);
+		FILE *fp = fopen(sf, "rb");
+		Common::Bytes o(640 * 480 + 768);
+		size_t n = fp ? fread(&o[0], 1, o.size(), fp) : 0;
+		if (fp) fclose(fp);
+		int d = 0;
+		if (ok && n == o.size())
+			for (int y = 0; y < 480; y++)
+				for (int x = 0; x < 640; x++) {
+					if ((x >= 25 && x < 50 && y >= 198 && y < 225) || (x >= 256 && x < 352 && y < 192) || (x >= 160 && x < 256 && y >= 256 && y < 320) || (x >= 320 && x < 352 && y >= 224 && y < 256) || (x >= 290 && x < 330 && y >= 245 && y < 270) || (x >= 284 && x < 310 && y >= 90 && y < 125) || (x >= 560 && x < 570 && y >= 300 && y < 303))
+						continue;
+					if (s.surface().get(x, y) != o[(size_t)y * 640 + x]) { d++; if (getenv("SHANNARA_DIFF_LIST") && d < 8) printf("start diff (%d,%d) ours %d oracle %d\n", x, y, s.surface().get(x, y), o[(size_t)y * 640 + x]); }
+				}
+		if (const char *dp = getenv("SHANNARA_DUMP_SCREEN")) { FILE *df = fopen(dp, "wb"); if (df) { fwrite(s.surface().pixels(), 1, 640 * 480, df); fclose(df); } }
+		printf("start room after clicks: %d pixels different%s; message: %s\n", d, ok && n == o.size() ? "" : " (not rendered / frame not read)", uis.message().c_str());
+		bad += d + !(ok && n == o.size());
+	}
 	// hover: lines "x y object" recorded from the original's hover target (dword 0xA7E70) after moving the mouse there
 	int hoverBad = 0, hoverN = 0;
 	if (const char *hv = getenv("SHANNARA_HOVER")) {

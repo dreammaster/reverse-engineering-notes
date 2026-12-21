@@ -35,6 +35,8 @@ public:
 	/** The black strip a full-height message left over the inventory panel's top rows: its right end (exclusive), 0 for none. */
 	int tail() const { return _tail; }
 	void setTail(int t) { _tail = t; }
+	/** A message printed after the panels were last drawn leaves the whole bottom row of the message window (y = 366) black. */
+	void setFullRow(bool f) { _fullRow = f; }
 	enum { kWidth = 640, kHeight = 480 };
 	enum BevelFlags { kBevelRaised = 4, kBevelShade = 0x10 };
 
@@ -99,6 +101,7 @@ private:
 	Legend::Surface _s;
 	Legend::TextWindow _message;
 	int _tail;
+	bool _fullRow = false;
 };
 
 } // namespace Shannara

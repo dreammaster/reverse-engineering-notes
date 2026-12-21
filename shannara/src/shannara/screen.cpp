@@ -79,6 +79,8 @@ void Screen::drawInterface(const InterfaceArt &art, unsigned exits) {
 	drawPicture(art.undoLabel, 588, 8);
 	drawPicture(art.portrait, 18, 368);
 	// the message window's tail: its black reaches over the top rows of the inventory panel at the left (the portrait's first row is hidden by it)
+	if (_fullRow)
+		_s.fillRect(Common::Rect(10, 366, 539, 367), 0);
 	if (_tail > 0) {
 		_s.fillRect(Common::Rect(12, 366, _tail, 367), 0);     // (the first row ends one pixel before the other two)
 		_s.fillRect(Common::Rect(12, 367, _tail, 369), 0);

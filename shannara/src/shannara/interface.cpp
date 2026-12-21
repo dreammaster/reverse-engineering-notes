@@ -204,6 +204,7 @@ void Interface::pointerClicked(int x, int y) {
 				{
 					_message.clear();      // the conversation's end redraws the whole main screen: no message, no leftover strip
 					_tail = 0;
+					_fullRow = false;
 				}
 		}
 		return;
@@ -216,8 +217,11 @@ void Interface::pointerClicked(int x, int y) {
 		scratch.showMessage(_font110, _message);
 		if (scratch.tail())
 			_tail = scratch.tail();
-		if (_game.currentRoom() != room)
+		_fullRow = !_message.empty();
+		if (_game.currentRoom() != room) {
 			enterRoom();
+			_fullRow = false;
+		}
 		collectDialogs();
 	}
 }
@@ -261,6 +265,7 @@ uint32_t sub_1D818(Game &g, uint32_t argp);
 uint32_t sub_1D970(Game &g, uint32_t eax, uint32_t argp);
 
 uint32_t refresh_room_(Game &g, uint32_t ecx, uint32_t argp);
+uint32_t object_get_prop_a_(Game &g, uint32_t eax, uint32_t);
 
 void Interface::enterRoom() {
 	_menuObj = 0;
@@ -294,13 +299,16 @@ std::vector<uint32_t> Interface::inventory(int member) {
 	uint32_t list = sub_1D970(_game, (uint32_t)member, _game.sp + 128);
 	_game.sp = sp;
 	std::vector<uint32_t> icons;
+	const uint32_t held = _game.rd16(0xA7E54);
 	for (uint32_t i = 0; i < _game.rd32(0xCD910) && i < 96; i++)
-		icons.push_back(_game.rd32(list + 4 * i));
+		if (!held || _game.rd32(list + 8 * i + 4) != held)          // (the list is {icon, object} pairs; the object in the hand is not in the strip)
+			icons.push_back(_game.rd32(list + 8 * i));
 	return icons;
 }
 
 bool Interface::drawScreen(Screen &screen, const Legend::Font &verbFont) {
 	screen.setTail(_tail);
+	screen.setFullRow(_fullRow);
 	Common::Bytes pic0;
 	if (!_pics.file("SHAN000.PIC", pic0) || !_art.load(pic0))
 		return false;
@@ -312,6 +320,10 @@ bool Interface::drawScreen(Screen &screen, const Legend::Font &verbFont) {
 		for (size_t i = 0; i < ids.size() && i < 10; i++)
 			icons.push_back(_pics.get(ids[i]));
 		screen.drawInventory(*slot, icons);
+	}
+	if (int held = (int16_t)_game.rd16(0xA7E54)) {          // the object in the hand (word_A7E54): its icon in the bottom right panel
+		if (const Legend::PicImage *icon = _pics.get(object_get_prop_a_(_game, (uint32_t)held, 0)))
+			screen.drawHeldItem(*icon);
 	}
 	drawRoom(screen);
 	if (_menuObj) {
