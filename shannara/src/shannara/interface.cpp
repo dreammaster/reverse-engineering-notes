@@ -184,8 +184,14 @@ void Interface::pointerClicked(int x, int y) {
 	if (dialogActive()) {
 		if (_dialogWait)
 			_dialogWait = false;
-		else
+		else {
 			_dialogPos++;
+			if (!dialogActive())
+				{
+					_message.clear();      // the conversation's end redraws the whole main screen: no message, no leftover strip
+					_tail = 0;
+				}
+		}
 		return;
 	}
 	ClickResult r = click(x, y);
