@@ -77,6 +77,10 @@ Interface::ClickResult Interface::click(int x, int y) {
 	}
 	if (_menuObj && x >= 545 && x <= 630 && y >= 70 && y < 70 + 22 * (int)_menuVerbs.size()) {
 		int verb = _menuVerbs[(size_t)(y - 70) / 22];
+		if ((int16_t)_game.rd16(0xA7E54) == _menuObj && _menuObj == _heldFromStrip) {
+			_selVerb = verb;                // (a held object's menu only chooses the verb; the click on a target runs it)
+			return r;
+		}
 		// the verb and object as the command line builder settles them (a menu verb 7 "Look" becomes the examine verb 3)
 		uint32_t sp = _game.sp;
 		_game.sp -= 512;
@@ -101,6 +105,7 @@ Interface::ClickResult Interface::click(int x, int y) {
 		if (obj) {
 			_game.wr16(0xA7E54, (uint32_t)obj);
 			_heldFromStrip = obj;
+			_selVerb = 0;
 			_menuWords = verbMenu(obj);
 			_menuObj = obj;
 			r.kind = ClickResult::kMenu;
@@ -110,17 +115,20 @@ Interface::ClickResult Interface::click(int x, int y) {
 	}
 	const int held = (int16_t)_game.rd16(0xA7E54);
 	if (held && _menuObj == held && obj && obj != held && heldVerb()) {
+		int d, i;
+		heldObjects(heldVerb(), obj, held, d, i);
 		// the object from the inventory used on what was clicked, with its own first verb; it stays in the hand
 		uint32_t sp = _game.sp;
 		_game.sp -= 512;
 		_game.wr32(_game.sp + 128, 0x7E300000u);
-		build_command_line_(_game, 0, (uint32_t)heldVerb(), (uint32_t)obj, (uint32_t)held, _game.sp + 128);
+		build_command_line_(_game, 0, (uint32_t)heldVerb(), (uint32_t)d, (uint32_t)i, _game.sp + 128);
 		_game.sp = sp;
 		r.kind = ClickResult::kCommand;
 		r.verb = (int)_game.rd16(0xCD918);
 		r.dobj = (int)_game.rd16(0xCD924);
 		r.iobj = (int)_game.rd16(0xCD926);
 		_menuObj = 0;
+		_selVerb = 0;
 		return r;
 	}
 	if (_menuObj && obj && obj != _menuObj) {
@@ -148,7 +156,15 @@ Interface::ClickResult Interface::click(int x, int y) {
 }
 
 /** The verb a held object is used with by default: the object's own first verb (the verbs after the generic ones its menu starts with). */
+void Interface::heldObjects(int verb, int target, int held, int &dobj, int &iobj) const {
+	const bool generic = verb == 7 || verb == 10 || verb == 24 || verb == 1 || verb == 4 || verb == 5 || verb == 6 || verb == 0x36;
+	dobj = generic ? held : target;
+	iobj = generic ? target : held;
+}
+
 int Interface::heldVerb() const {
+	if (_selVerb)
+		return _selVerb;
 	for (size_t k = 0; k < _menuVerbs.size(); k++) {
 		const int v = _menuVerbs[k];
 		if (v != 1 && v != 4 && v != 5 && v != 6 && v != 7 && v != 10 && v != 24 && v != 0x36)
@@ -387,7 +403,12 @@ bool Interface::drawScreen(Screen &screen, const Legend::Font &verbFont) {
 		if (held && held == _menuObj) {         // the menu of the object in the hand: the line names what the pointer is over, used with it
 			int target = _game.picRegions().clickTarget(_px, _py);
 			const int verb = heldVerb();
-			screen.showCommandLine(verbFont, target ? commandText(target, held, verb) : std::string());
+			{
+				int d, i;
+				heldObjects(verb, target, held, d, i);
+				if (getenv("SHANNARA_TRACE_LABEL")) fprintf(stderr, "label v%d d%d i%d [%s]\n", verb, d, i, commandText(d, i, verb).c_str());
+				screen.showCommandLine(verbFont, target ? commandText(d, i, verb) : std::string());
+			}
 		} else
 			screen.showCommandLine(verbFont, commandText(_menuObj));
 	}
