@@ -295,6 +295,10 @@ void Interface::pointerClicked(int x, int y) {
 			_journalPage++;                     // (a click on the page itself turns to the next one)
 		return;
 	}
+	if (x >= 545 && x < 635 && y >= 385 && y < 475 && (int16_t)_game.rd16(0xA7E54) == 48) {
+		_journalPage = 1;                       // (the journal in the hand panel: an assumption, not seen in the original)
+		return;
+	}
 	if (_journalPending) {
 		_journalPending = false;
 		_journalPage = 1;
