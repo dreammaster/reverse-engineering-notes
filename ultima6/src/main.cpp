@@ -510,6 +510,7 @@ int main(int argc, char **argv) {
 	bool running = true;
 	const bool idleAnimation = !(keys || shot); // a window: the map goes on moving (water, fire, the cycling palette) while a key is waited for
 	unsigned lastTick = backend->ticks();
+	const unsigned redrawMs = id == Ultima6::GameId::Ultima6 ? 55 : 40;
 	while (running) {
 		music.set(game.music());
 		if (mdPlaying)
@@ -520,7 +521,7 @@ int main(int argc, char **argv) {
 		if (idleAnimation) {
 			while ((key = backend->pollKey()) == Ultima6::KEY_NONE) {
 				unsigned now = backend->ticks();
-				if (now - lastTick >= 125) { // about eight redraws a second (APPROX 75)
+				if (now - lastTick >= redrawMs) { // the redraws of the idle original: Ultima VI's follow the timer tick (18.2 a second, counted in the running original), the spin-offs' come as fast as their redraw goes (25 a second on the emulated PC of 2 MIPS, counted too) (APPROX 75)
 					lastTick = now;
 					game.animate();
 					music.set(game.music());
