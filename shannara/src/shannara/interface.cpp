@@ -91,6 +91,22 @@ Interface::ClickResult Interface::click(int x, int y) {
 		return r;
 	}
 	int obj = _game.picRegions().clickTarget(x, y);
+	if (x >= 190 && x < 190 + 63 * 5 && y >= 370 && y < 370 + 104) {
+		// an inventory icon: the object goes in the hand and its verb menu opens
+		inventory(3);
+		size_t slot = (size_t)(x - 190) / 63 + 5 * ((size_t)(y - 370) / 52);
+		obj = 0;
+		if (slot < _stripObjects.size())
+			obj = (int)_stripObjects[slot];
+		if (obj) {
+			_game.wr16(0xA7E54, (uint32_t)obj);
+			_menuWords = verbMenu(obj);
+			_menuObj = obj;
+			r.kind = ClickResult::kMenu;
+			r.dobj = obj;
+			return r;
+		}
+	}
 	if (_menuObj && obj && obj != _menuObj) {
 		// a click on another object while a menu is open: "use" (verb 2) the menu's object on it
 		uint32_t sp = _game.sp;
@@ -115,14 +131,14 @@ Interface::ClickResult Interface::click(int x, int y) {
 	return r;
 }
 
-std::string Interface::commandText(int obj) {
+std::string Interface::commandText(int obj, int iobj, int verb) {
 	uint32_t sp = _game.sp;
 	_game.sp -= 512;
 	const uint32_t buf = 0x7E300000u;
 	for (int i = 0; i < 256; i++)
 		_game.wr8(buf + i, 0);
 	_game.wr32(_game.sp + 128, buf);
-	build_command_line_(_game, 0, 0, (uint32_t)obj, 0, _game.sp + 128);
+	build_command_line_(_game, 0, (uint32_t)verb, (uint32_t)obj, (uint32_t)iobj, _game.sp + 128);
 	_game.sp = sp;
 	std::string s;
 	for (int i = 0; i < 255 && _game.rd8(buf + i); i++)
@@ -302,9 +318,12 @@ std::vector<uint32_t> Interface::inventory(int member) {
 	_game.sp = sp;
 	std::vector<uint32_t> icons;
 	const uint32_t held = _game.rd16(0xA7E54);
+	_stripObjects.clear();
 	for (uint32_t i = 0; i < _game.rd32(0xCD910) && i < 96; i++)
-		if (!held || _game.rd32(list + 8 * i + 4) != held)          // (the list is {icon, object} pairs; the object in the hand is not in the strip)
+		if (!held || (int)held == _menuObj || _game.rd32(list + 8 * i + 4) != held) {          // (the list is {icon, object} pairs; an object picked up into the hand leaves the strip, one selected from it stays, highlighted)
 			icons.push_back(_game.rd32(list + 8 * i));
+			_stripObjects.push_back(_game.rd32(list + 8 * i + 4));
+		}
 	return icons;
 }
 
@@ -319,9 +338,13 @@ bool Interface::drawScreen(Screen &screen, const Legend::Font &verbFont) {
 	if (const Legend::PicImage *slot = _pics.get(0x0100)) {
 		std::vector<uint32_t> ids = inventory(3);
 		std::vector<const Legend::PicImage *> icons;
-		for (size_t i = 0; i < ids.size() && i < 10; i++)
+		int selected = -1;
+		for (size_t i = 0; i < ids.size() && i < 10; i++) {
 			icons.push_back(_pics.get(ids[i]));
-		screen.drawInventory(*slot, icons);
+			if (_menuObj && i < _stripObjects.size() && (int)_stripObjects[i] == _menuObj)
+				selected = (int)i;
+		}
+		screen.drawInventory(*slot, icons, selected);
 	}
 	if (int held = (int16_t)_game.rd16(0xA7E54)) {          // the object in the hand (word_A7E54): its icon in the bottom right panel
 		if (const Legend::PicImage *icon = _pics.get(object_get_prop_a_(_game, (uint32_t)held, 0)))
@@ -330,7 +353,19 @@ bool Interface::drawScreen(Screen &screen, const Legend::Font &verbFont) {
 	drawRoom(screen);
 	if (_menuObj) {
 		screen.showVerbs(verbFont, _menuWords);
-		screen.showCommandLine(verbFont, commandText(_menuObj));
+		const int held = (int16_t)_game.rd16(0xA7E54);
+		if (held && held == _menuObj) {         // the menu of the object in the hand: the line names what the pointer is over, used with it
+			int target = _game.picRegions().clickTarget(_px, _py);
+			// the verb is the object's own first one (the verbs after the generic ones the menu starts with)
+			int verb = 0;
+			for (size_t k = 0; k < _menuVerbs.size() && !verb; k++) {
+				const int v = _menuVerbs[k];
+				if (v != 1 && v != 4 && v != 5 && v != 6 && v != 7 && v != 10 && v != 24 && v != 0x36)
+					verb = v;
+			}
+			screen.showCommandLine(verbFont, target ? commandText(target, held, verb) : std::string());
+		} else
+			screen.showCommandLine(verbFont, commandText(_menuObj));
 	}
 	return true;
 }

@@ -66,7 +66,7 @@ public:
 	/** The label the original shows over the picture's lower edge for the object under (x, y) (its default command, "Look at the branches"), or "" over nothing. */
 	std::string hoverLabel(int x, int y);
 	/** The command line for an object's default verb ("Look at the branches"), as build_command_line? writes it. */
-	std::string commandText(int obj);
+	std::string commandText(int obj, int iobj = 0, int verb = 0);
 	// ---- a playing session: the pointer, the message, the screen ----------------------------------------------------------------------------
 	/** Starts a game session in the current room (loads the fonts, enters the room). */
 	bool begin();
@@ -94,6 +94,7 @@ public:
 private:
 	Game &_game;
 	int _menuObj;
+	std::vector<uint32_t> _stripObjects;   // the object behind each icon of the inventory strip as last drawn
 	InterfaceArt _art;
 	Legend::Font _font101, _font110;
 	bool _fontsLoaded;
