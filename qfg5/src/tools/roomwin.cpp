@@ -1,7 +1,8 @@
 // roomwin <DATA dir> [panoId] [--script "commands"] [--quit-after ms]
 //
 // A window on the room views: left click looks, right click acts (the caption shows the line the engine would speak), arrows or dragging turn,
-// Page Up / Page Down change the view, V turns the voice off and on, Esc quits. Room scripts, characters and overlay graphics are not shown.
+// Page Up / Page Down change the view, V turns the voice off and on, Esc quits. Room scripts and overlay graphics are not shown.
+// The characters a room places on a first visit stand where it puts them (C hides them); clicking one names it.
 // Lines with a recording (CDA.SPK) are spoken. The game has next to none for looking and acting, so T plays the recorded lines of the room's
 // message trees one after another (the characters' dialogue).
 //
@@ -15,12 +16,13 @@
 // to a location; X marks the locations.
 //
 // --script runs without a window: commands separated by ';' are "look x y", "act x y", "turn degrees", "next", "shot file.png",
-// "talk" (the next recorded line), "exits" (list the triggers), "face n" (turn towards trigger n), "take n" (way out n), "back", "map", "outlines" (toggle).
+// "who" (the characters), "talk" (the next recorded line), "exits" (list the triggers), "face n" (turn towards trigger n), "take n" (way out n), "back", "map", "outlines" (toggle).
 #include "../audio.h"
 #include "../caption.h"
 #include "../game.h"
 #include "../render.h"
 #include "../roomassets.h"
+#include "../roomcast.h"
 #include "../roomview.h"
 #include "../roomexits.h"
 #include "../rooms.h"
@@ -57,6 +59,15 @@ struct Way {
 	bool script;         ///< only through the room's script
 };
 
+/// A character standing in the view.
+struct Person {
+	const MdlModel *model;
+	const AnmAnim *anim;
+	double pos[3], yaw;
+	bool inSight;        // covered any pixel the last time it was drawn
+	std::string name;    // empty if the room gives none
+};
+
 /// A line with a recording.
 struct Recorded {
 	std::string text, voice;
@@ -85,19 +96,27 @@ struct Viewer {
 	std::vector<Recorded> recorded;      // the recorded lines of the room `recordedRoom`
 	int recordedRoom;
 	size_t nextRecorded;
+	SpkArchive hdnw;                     // models and animations, open for as long as `actors`
+	std::unique_ptr<ActorCache> actors;
+	QgmTree characterNames;              // tree 199; empty if missing
+	std::vector<Person> people;          // the characters of the view
+	std::vector<uint8_t> mask;           // per pixel: 1 + index into `people` of the character drawn there, 0 none
+	bool showPeople;
+	uint32_t clock;                      // for the animations: runs on across rooms
 
-	Viewer() : index(0), captionEnd(0), heading(0), outlines(false), onMap(false), audible(false), recordedRoom(-1), nextRecorded(0) {
+	Viewer() : index(0), captionEnd(0), heading(0), outlines(false), onMap(false), audible(false), recordedRoom(-1), nextRecorded(0), showPeople(true), clock(0) {
 	}
 
 	~Viewer() {
 		silence();
 		if (voices)
 			spkClose(&cda);
+		if (actors)
+			spkClose(&hdnw);
 	}
 
 	bool open(const std::string &dataDir) {
 		char err[256];
-		SpkArchive hdnw;
 		if (spkOpen(&cdn, (dataDir + "/CDN.SPK").c_str(), err, sizeof err) < 0 || spkOpen(&hdnw, (dataDir + "/HDNW.SPK").c_str(), err, sizeof err) < 0) {
 			fprintf(stderr, "%s\n", err);
 			return false;
@@ -108,7 +127,7 @@ struct Viewer {
 		std::string msg;
 		const bool ok = data && qgfParse(data, e->size, font.get(), &msg);
 		free(data);
-		spkClose(&hdnw);
+		actors.reset(new ActorCache(&hdnw));
 		SpkArchive hdn;
 		if (spkOpen(&hdn, (dataDir + "/HDN.SPK").c_str(), err, sizeof err) >= 0) {
 			world.reset(new WorldMap());
@@ -116,6 +135,11 @@ struct Viewer {
 				mapPicture = world->render(kWidth, kHeight);
 			else
 				world.reset();
+			const SpkEntry *names = spkFindId(&hdn, 5, 199);
+			uint8_t *tree = names ? spkRead(&hdn, names) : NULL;
+			if (tree && !qgmParse(tree, names->size, &characterNames, &msg))
+				characterNames.nodes.clear();
+			free(tree);
 			spkClose(&hdn);
 		}
 		if (spkOpen(&cda, (dataDir + "/CDA.SPK").c_str(), err, sizeof err) >= 0)
@@ -148,6 +172,7 @@ struct Viewer {
 		PanoCamera cam = assets->camera(0, kWidth, kHeight);
 		heading = cam.columnAzimuth(assets->pano.firstColumn + assets->pano.columns / 2.0);
 		turn(0);
+		placePeople();
 		speak(game->enterRoom(assets->contextTree));   // the engine speaks this only when a game option is set
 		return true;
 	}
@@ -315,6 +340,55 @@ struct Viewer {
 		return number >= 1 && number <= list.size() && follow(list[number - 1]);
 	}
 
+	/// Stand the room's characters on their entry points.
+	void placePeople() {
+		people.clear();
+		mask.clear();
+		const std::vector<const RoomCharacter *> cast = qgRoomCast(assets->room);
+		for (size_t i = 0; i < cast.size(); i++) {
+			const int entry = cast[i]->entry;
+			if (!assets->hasRgd || entry < 0 || (size_t)entry >= assets->rgd.entries.size())
+				continue;
+			Person p;
+			p.model = actors->model(cast[i]->model);
+			p.anim = actors->anim(cast[i]->model * 100);
+			if (!p.model || !p.anim || p.anim->numFrames == 0)
+				continue;
+			for (int k = 0; k < 3; k++)
+				p.pos[k] = assets->rgd.entries[entry].pos[k];
+			p.yaw = assets->rgd.entries[entry].orientation;
+			const QgmNode *n = cast[i]->noun ? qgmFind(characterNames, cast[i]->noun, 4, 1, 1) : NULL;
+			p.name = n ? n->text : "";
+			p.inSight = false;
+			people.push_back(p);
+		}
+	}
+
+	/// The animation frame a character is on.
+	uint32_t poseOf(const Person &p) const {
+		const uint32_t frameMs = p.anim->frameMs ? p.anim->frameMs : 66;
+		return clock / frameMs % p.anim->numFrames;
+	}
+
+	/// Changes whenever the picture of the characters in sight does.
+	uint32_t poses() const {
+		uint32_t sum = 0;
+		if (!onMap && showPeople)
+			for (size_t i = 0; i < people.size(); i++)
+				if (people[i].inSight)
+					sum = sum * 31 + poseOf(people[i]);
+		return sum;
+	}
+
+	/// Index of the character under a screen pixel, -1 none.
+	int personAt(int x, int y) {
+		if (onMap || !showPeople || x < 0 || y < 0 || x >= kWidth || y >= kHeight)
+			return -1;
+		if (mask.empty())
+			compose();
+		return mask.empty() ? -1 : mask[(size_t)y * kWidth + x] - 1;
+	}
+
 	/// Turn the view, keeping it inside a panorama that does not go all the way round.
 	void turn(double radians) {
 		if (onMap)
@@ -331,6 +405,7 @@ struct Viewer {
 			heading = middle + (off > limit ? limit : off < -limit ? -limit : off);
 		}
 		renderer->setHeading(heading);
+		mask.clear();
 	}
 
 	int nounAt(int x, int y) const {
@@ -432,6 +507,14 @@ struct Viewer {
 	}
 
 	void click(int x, int y, int verb) {
+		const int person = personAt(x, y);
+		if (person >= 0) {   // in front of everything; the room's handler for it is not run
+			if (!people[person].name.empty()) {
+				caption = captionLayout(*font, people[person].name);
+				captionEnd = game->now() + 2000;
+			}
+			return;
+		}
 		const int noun = nounAt(x, y);
 		if (onMap) {
 			const MapLocation *l = locationAt(x, y);
@@ -460,6 +543,9 @@ struct Viewer {
 		if (!onMap) {
 			renderer->beginFrame();
 			px = renderer->rgba();
+			mask.clear();
+			if (showPeople && !people.empty())
+				drawPeople(px);
 		}
 		if (outlines && onMap) {
 			drawLocations(px);
@@ -472,6 +558,23 @@ struct Viewer {
 			captionDraw(*font, caption, px, kWidth, kHeight, white);
 		}
 		return px;
+	}
+
+	/// Draw the characters over `px`, noting which pixels each one covers.
+	void drawPeople(std::vector<uint8_t> &px) {
+		mask.assign((size_t)kWidth * kHeight, 0);
+		for (size_t i = 0; i < people.size(); i++) {
+			Person &p = people[i];
+			p.inSight = false;
+			renderer->drawModel(*p.model, *p.anim, poseOf(p), p.pos, p.yaw);
+			const std::vector<uint8_t> &now = renderer->rgba();
+			for (size_t k = 0; k < mask.size(); k++)
+				if (memcmp(&now[4 * k], &px[4 * k], 4)) {
+					p.inSight = true;
+					mask[k] = (uint8_t)(i + 1);
+					memcpy(&px[4 * k], &now[4 * k], 4);
+				}
+		}
 	}
 
 	void drawLocations(std::vector<uint8_t> &px) const {
@@ -566,8 +669,11 @@ bool runScript(Viewer &v, const std::string &script) {
 			const int trigger = v.triggerAt(x, y);
 			const std::string spot = trigger >= 0 ? v.describe(v.assets->rgd.triggers[trigger]) : "";
 			const std::pair<size_t, double> from = v.place();
+			const int person = v.personAt(x, y);
 			v.click(x, y, word[0] == 'l' ? kVerbLook : kVerbAct);
-			if (v.place().first != from.first && v.onMap)
+			if (person >= 0)
+				printf("%s %d %d: %s\n", word, x, y, v.people[person].name.empty() ? "someone" : v.people[person].name.c_str());
+			else if (v.place().first != from.first && v.onMap)
 				printf("%s %d %d: went to the world map\n", word, x, y);
 			else if (v.place().first != from.first)
 				printf("%s %d %d: went to view %u\n", word, x, y, v.panos[v.index]);
@@ -611,6 +717,25 @@ bool runScript(Viewer &v, const std::string &script) {
 			if (!v.enter((v.index + 1) % v.panos.size()))
 				return false;
 			printf("view %u\n", v.panos[v.index]);
+		} else if (!strcmp(word, "who")) {
+			v.compose();
+			for (size_t i = 0; i < v.people.size(); i++) {
+				int x0 = kWidth, y0 = kHeight, x1 = -1, y1 = -1;
+				for (size_t k = 0; k < v.mask.size(); k++)
+					if (v.mask[k] == i + 1) {
+						x0 = std::min(x0, (int)(k % kWidth));
+						x1 = std::max(x1, (int)(k % kWidth));
+						y0 = std::min(y0, (int)(k / kWidth));
+						y1 = std::max(y1, (int)(k / kWidth));
+					}
+				printf("who %zu: %s", i, v.people[i].name.empty() ? "(unnamed)" : v.people[i].name.c_str());
+				if (x1 < 0)
+					printf(" (not in sight)\n");
+				else
+					printf(" x %d..%d y %d..%d\n", x0, x1, y0, y1);
+			}
+		} else if (!strcmp(word, "face") && sscanf(cmd.c_str(), "%*s who %d", &x) == 1 && x >= 0 && (size_t)x < v.people.size()) {
+			v.face(v.people[x].pos);
 		} else if (!strcmp(word, "talk")) {
 			if (v.talk()) {
 				const Recorded &line = v.recorded[(v.nextRecorded - 1) % v.recorded.size()];
@@ -657,13 +782,18 @@ void retitle(HWND hwnd, int trigger) {
 	SetWindowTextA(hwnd, title);
 }
 
-void redraw(HWND hwnd) {
+void repaint(HWND hwnd) {
 	Viewer &v = *g_window.viewer;
 	g_window.bgra = v.compose();
 	for (size_t i = 0; i + 3 < g_window.bgra.size(); i += 4)
 		std::swap(g_window.bgra[i], g_window.bgra[i + 2]);
-	retitle(hwnd, -1);
 	InvalidateRect(hwnd, NULL, FALSE);
+}
+
+/// After the view changed: repaint it and name it.
+void redraw(HWND hwnd) {
+	repaint(hwnd);
+	retitle(hwnd, -1);
 }
 
 /// Move `step` views forwards or backwards, skipping the ones that do not load.
@@ -744,6 +874,13 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 				SetCursor(LoadCursor(NULL, l ? IDC_UPARROW : v.nounAt(p.x, p.y) > 0 ? IDC_HAND : IDC_ARROW));
 				return TRUE;
 			}
+			const int person = v.personAt(p.x, p.y);
+			if (person >= 0) {
+				const std::string title = "Quest for Glory V - " + (v.people[person].name.empty() ? std::string("someone") : v.people[person].name);
+				SetWindowTextA(hwnd, title.c_str());
+				SetCursor(LoadCursor(NULL, IDC_HAND));
+				return TRUE;
+			}
 			const int trigger = v.triggerAt(p.x, p.y);
 			Way w;
 			const bool usable = trigger >= 0 && v.triggerWay(v.assets->rgd.triggers[trigger], w);
@@ -758,6 +895,9 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 			redraw(hwnd);
 		} else if (wparam == VK_PRIOR || wparam == VK_NEXT) {
 			changeView(hwnd, wparam == VK_PRIOR ? -1 : 1);
+		} else if (wparam == 'C') {
+			v.showPeople = !v.showPeople;
+			redraw(hwnd);
 		} else if (wparam == 'T') {
 			if (v.talk())
 				redraw(hwnd);
@@ -788,10 +928,12 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 		}
 		const DWORD now = GetTickCount();
 		const bool shown = v.captionShown();
+		const uint32_t posed = v.poses();
 		v.game->update(now - g_window.lastTick);
+		v.clock += now - g_window.lastTick;
 		g_window.lastTick = now;
-		if (shown && !v.captionShown())
-			redraw(hwnd);
+		if (v.poses() != posed || (shown && !v.captionShown()))
+			repaint(hwnd);
 		return 0;
 	}
 	case WM_DESTROY:

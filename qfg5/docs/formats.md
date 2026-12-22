@@ -488,6 +488,12 @@ So `NewCharacterD4(0x24..0x27, ..., slot, handler)` needs no model table; the mo
 `drawActors(game, ActorCache, renderer)` draws every present actor: model = object id, animation `objId*100` (first of its block; looping on the game clock), position and yaw from the nav entry point. `roomdemo` shows noon (vendor behind the open stall) vs 19:00 (curtains drawn, vendor gone).
 Not done: the four global flag bits that dismiss each NPC permanently (`Room200Market::dismiss` stands in), per-NPC behaviour (the room callbacks 0x10005700 etc. handle dialogue events), choosing idle animations other than the first of each block, moving NPCs.
 
+### First-visit casts (`tools/room_cast.py`, `docs/room_cast.tsv`, `src/roomcast.*`)
+Running every room's `Init()` in the trace host with all story flags zero gives 46 characters in 22 rooms: `NewCharacterD4` (slot +0xD4,
+once +0xDC) with the character id and an entry point, usually right after `GetValue(noun, 4, 1, 1)` of tree 199 for the name. 24 rooms stop
+early in `Init()`, so later characters are missing there. `roomwin` draws them looping animation `id * 100` - which pose or sequence each room
+really starts them in is not traced.
+
 ### The Room200 flag bits (g_game+0xAC) mapped - they are "killed" bits
 * `g_game+0xAC` is a session flag word (QGGame; other words at +0x90/+0x94 = the story flag bitfield set by scripts `SetFlag`, +0xA4, +0xB0, +0xC0, +0xC4). The rooms set these bits with plain `or` through the game pointer; the engine itself only clears 0x4 on a mode cleanup and sets 0x800000 on character command 0x45 (`sub_42D0E0`).
 * **Setter = the NPC death handler.** Room200's shared NPC callback `0x10006D50` (the `handlerFn` of `NewCharacterD4`, stored at `character+0x324`) sends the NPC command `0x1A` (die) and then **Says the kill line** with verb 8 (kill): `Say(tree, noun, 8, cond, 0, 0, 0, -1, 0)`.
