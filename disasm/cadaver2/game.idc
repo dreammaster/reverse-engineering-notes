@@ -738,9 +738,11 @@ static Bytes_0(void) {
 	create_insn	(x=0X11A85);
 	op_hex		(x,	1);
 	create_insn	(0X11A8E);
+	set_name	(0X11A8E,	"collision_cache_clear");
 	create_byte	(0X11AAC);
 	make_array	(0X11AAC,	0X8);
 	create_insn	(0X11AB4);
+	set_name	(0X11AB4,	"collision_test_cached");
 	create_insn	(x=0X11AC3);
 	op_hex		(x,	1);
 	create_insn	(0X11AD6);
@@ -775,6 +777,7 @@ static Bytes_0(void) {
 	op_hex		(x,	1);
 	create_insn	(0X11CAD);
 	create_insn	(0X11CBB);
+	set_name	(0X11CBB,	"collision_cache_invalidate");
 	create_insn	(x=0X11CC5);
 	op_hex		(x,	1);
 	create_byte	(0X11CD4);
@@ -1595,6 +1598,7 @@ static Bytes_0(void) {
 	create_insn	(0X14A45);
 	set_name	(0X14A45,	"room_build_objects");
 	create_insn	(0X14A73);
+	set_name	(0X14A73,	"object_entries_build");
 	create_insn	(0X14B06);
 	create_insn	(x=0X14B29);
 	op_hex		(x,	1);
@@ -1618,6 +1622,7 @@ static Bytes_0(void) {
 	op_hex		(x,	1);
 	create_insn	(0X14CF4);
 	create_insn	(0X14CFE);
+	set_name	(0X14CFE,	"object_box_adjust_from_header");
 	create_insn	(x=0X14D0A);
 	op_hex		(x,	1);
 	create_insn	(x=0X14D1F);
@@ -1730,6 +1735,7 @@ static Bytes_0(void) {
 	create_insn	(x=0X151B4);
 	op_hex		(x,	1);
 	create_insn	(0X151F8);
+	set_name	(0X151F8,	"object_entry_count_update");
 	create_insn	(0X1521D);
 	set_name	(0X1521D,	"object_entry_add_if_in_room");
 	create_insn	(x=0X15227);
@@ -1756,6 +1762,7 @@ static Bytes_0(void) {
 	create_insn	(x=0X1535B);
 	op_hex		(x,	1);
 	create_insn	(0X1536E);
+	set_name	(0X1536E,	"object_overlap_matrix_update");
 	create_insn	(x=0X1537F);
 	op_hex		(x,	1);
 	create_insn	(x=0X15382);
@@ -1830,6 +1837,7 @@ static Bytes_0(void) {
 	create_insn	(x=0X157B4);
 	op_hex		(x,	1);
 	create_insn	(0X157BF);
+	set_name	(0X157BF,	"object_redraw");
 	create_insn	(0X157CA);
 	create_insn	(x=0X157D8);
 	op_hex		(x,	1);
@@ -1873,6 +1881,7 @@ static Bytes_0(void) {
 	create_insn	(0X15A75);
 	set_name	(0X15A75,	"nullsub_4");
 	create_insn	(0X15A76);
+	set_name	(0X15A76,	"object_overlap_collect");
 	create_insn	(0X15AA5);
 	create_insn	(0X15AA6);
 	set_name	(0X15AA6,	"object_project");
@@ -2150,6 +2159,7 @@ static Bytes_0(void) {
 	create_insn	(x=0X1660A);
 	op_hex		(x,	1);
 	create_insn	(0X1661E);
+	set_name	(0X1661E,	"push_group_collect_rec");
 	create_insn	(0X16644);
 	create_insn	(x=0X16652);
 	op_hex		(x,	1);
@@ -3542,15 +3552,6 @@ static Bytes_0(void) {
 	set_cmt	(0X1A133,	"EGA: sequencer address reg\nunknown register",	0);
 	set_cmt	(0X1A13D,	"EGA: sequencer address reg\nunknown register",	0);
 	set_cmt	(0X1A147,	"EGA: sequencer address reg\nunknown register",	0);
-	create_insn	(0X1A14D);
-	create_insn	(0X1A17E);
-	set_cmt	(0X1A187,	"EGA: sequencer address reg\nunknown register",	0);
-	set_cmt	(0X1A191,	"EGA: sequencer address reg\nunknown register",	0);
-	set_cmt	(0X1A19B,	"EGA: sequencer address reg\nunknown register",	0);
-	create_insn	(0X1A1A1);
-	create_insn	(0X1A1D2);
-	set_cmt	(0X1A1DB,	"EGA: sequencer address reg\nunknown register",	0);
-	set_cmt	(0X1A1E5,	"EGA: sequencer address reg\nunknown register",	0);
 }
 
 //------------------------------------------------------------------------
@@ -3560,6 +3561,15 @@ static Bytes_1(void) {
         auto x;
 #define id x
 
+	create_insn	(0X1A14D);
+	create_insn	(0X1A17E);
+	set_cmt	(0X1A187,	"EGA: sequencer address reg\nunknown register",	0);
+	set_cmt	(0X1A191,	"EGA: sequencer address reg\nunknown register",	0);
+	set_cmt	(0X1A19B,	"EGA: sequencer address reg\nunknown register",	0);
+	create_insn	(0X1A1A1);
+	create_insn	(0X1A1D2);
+	set_cmt	(0X1A1DB,	"EGA: sequencer address reg\nunknown register",	0);
+	set_cmt	(0X1A1E5,	"EGA: sequencer address reg\nunknown register",	0);
 	set_cmt	(0X1A1EF,	"EGA: sequencer address reg\nunknown register",	0);
 	create_insn	(0X1A1F5);
 	create_insn	(x=0X1A211);
@@ -5775,12 +5785,15 @@ static Functions_0(void) {
 	set_frame_size(0X11A6E, 0, 0, 0);
 	add_func    (0X11A8E,0X11AAC);
 	set_func_flags(0X11A8E,0x5400);
+	set_func_cmt(0X11A8E,	"Clears the 60h entry pointer table of the collision hit list cache (ds:EE) and resets its free pointer ds:4E to 0BA0h.", 1);
 	set_frame_size(0X11A8E, 0, 0, 0);
 	add_func    (0X11AB4,0X11CBB);
 	set_func_flags(0X11AB4,0x5400);
+	set_func_cmt(0X11AB4,	"collision_test with a cache of the hit lists: the list for a sprite is stored through the pointer table ds:EE (indexed by byte +14h of its sprite header); an entry of FFFFh means blocked, nonzero = a cached list at ds:5C2, zero = not computed yet (the list is built from ds:4Eh with the same boundary, door rectangle and object tests as collision_test). Called only by push_group_collect_rec.", 1);
 	set_frame_size(0X11AB4, 0XA, 0, 0);
 	add_func    (0X11CBB,0X11CD4);
 	set_func_flags(0X11CBB,0x5400);
+	set_func_cmt(0X11CBB,	"Marks the collision cache entry of the sprite of the object entry in si (index = byte +14h of its sprite header, table ds:EE) as FFFFh.", 1);
 	set_frame_size(0X11CBB, 0X4, 0, 0);
 	add_func    (0X11D06,0X11DA6);
 	set_func_flags(0X11D06,0x5400);
@@ -6186,9 +6199,11 @@ static Functions_0(void) {
 	set_frame_size(0X14A45, 0XE, 0, 0);
 	add_func    (0X14A73,0X14CFE);
 	set_func_flags(0X14A73,0x5400);
+	set_func_cmt(0X14A73,	"Builds the 50 byte object entries (ds:2A) of the current room from its thing list (table 5): clears the entry and overlap tables, then for each thing copies the position, derives the box from the sprite header (+10h / 12h / 14h), sets the sprite pointers (a sprite loaded to VRAM, or the animation setup sub_13AC3), counts the movable (header flag 1) and fixed things (ds:220 / 222 / 224); things with header kind 10h or a negative kind are detached; finally moves the things flagged 8 to a free spot with arrival_free_spot.", 1);
 	set_frame_size(0X14A73, 0, 0, 0);
 	add_func    (0X14CFE,0X14D3F);
 	set_func_flags(0X14CFE,0x5400);
+	set_func_cmt(0X14CFE,	"Adjusts the box of the object entry si by the nibbles of the sprite header bytes +0Eh (z), +1Ah (x) and +1Bh (y): the low nibble is subtracted from the upper bound, the high nibble added to the lower bound.", 1);
 	set_frame_size(0X14CFE, 0, 0, 0);
 	add_func    (0X14D3F,0X14F13);
 	set_func_flags(0X14D3F,0x5400);
@@ -6220,6 +6235,7 @@ static Functions_0(void) {
 	set_frame_size(0X15159, 0XE, 0, 0);
 	add_func    (0X151F8,0X1521D);
 	set_func_flags(0X151F8,0x5400);
+	set_func_cmt(0X151F8,	"Counts the used object entries (ds:2A, 50 bytes each) up to the first free one (marked FFFFh / FFFEh) and stores the count in ds:224.", 1);
 	set_frame_size(0X151F8, 0, 0, 0);
 	add_func    (0X1521D,0X15227);
 	set_func_flags(0X1521D,0x5400);
@@ -6234,6 +6250,7 @@ static Functions_0(void) {
 	set_frame_size(0X15353, 0, 0, 0);
 	add_func    (0X1536E,0X1548B);
 	set_func_flags(0X1536E,0x5400);
+	set_func_cmt(0X1536E,	"After an object entry (di) has moved: updates the overlap bit matrix at ds:30 (16 bytes per entry, one bit per other entry) and the in-front / behind counters of the entries, by comparing its box with the boxes of all other live entries.", 1);
 	set_frame_size(0X1536E, 0, 0, 0);
 	add_func    (0X1548B,0X154A3);
 	set_func_flags(0X1548B,0x5400);
@@ -6256,6 +6273,7 @@ static Functions_0(void) {
 	set_frame_size(0X15770, 0, 0, 0);
 	add_func    (0X157BF,0X15938);
 	set_func_flags(0X157BF,0x5400);
+	set_func_cmt(0X157BF,	"Redraws one object entry (si) whose state is 5 (needs drawing): collects the entries that overlap it with object_overlap_collect (lists at ds:34 and ds:32), restores the background and redraws the overlapped entries in order with the blit variants (sub_19DDC, sub_1B012, sub_1ADB4, ...).", 1);
 	set_frame_size(0X157BF, 0, 0, 0);
 	add_func    (0X15938,0X159A1);
 	set_func_flags(0X15938,0x5400);
@@ -6268,6 +6286,7 @@ static Functions_0(void) {
 	set_frame_size(0X15A75, 0, 0, 0);
 	add_func    (0X15A76,0X15AA6);
 	set_func_flags(0X15A76,0x5400);
+	set_func_cmt(0X15A76,	"Adds to the list at es:di every record of the 16 byte table at bp whose box overlaps the box in (dl, dh, ax, bx); ch counts them.", 1);
 	set_frame_size(0X15A76, 0, 0, 0);
 	add_func    (0X15AA6,0X15C53);
 	set_func_flags(0X15AA6,0x5400);
@@ -6381,6 +6400,7 @@ static Functions_0(void) {
 	set_frame_size(0X165ED, 0XE, 0, 0);
 	add_func    (0X1661E,0X1682B);
 	set_func_flags(0X1661E,0x5400);
+	set_func_cmt(0X1661E,	"Recursive worker of push_group_collect: for every object in the list at si (count byte, then position records) queues contact events (type 9, both ways, once per pair via event_pair_once), tests the displaced box with collision_test_cached and recurses into the things that stand in the way; things that cannot be pushed or exhaust the strength budget ds:25E fail (al = FFh); things flagged to fall go through thing_fall. The recursion depth counter ds:6EC allows 1Fh levels, then the stack is reset to ds:20A and the move fails.", 1);
 	set_frame_size(0X1661E, 0XE, 0, 0);
 	add_func    (0X1682B,0X168E2);
 	set_func_flags(0X1682B,0x5400);
@@ -6904,6 +6924,10 @@ static Functions_0(void) {
 	set_func_flags(0X1891E,0x5400);
 	set_func_cmt(0X1891E,	"Copies the buffer page at A600 to the page at ds:2 (ds:0 is set to A600 for the copy and restored).", 1);
 	set_frame_size(0X1891E, 0, 0, 0);
+}
+
+static Functions_1(void) {
+
 	add_func    (0X18930,0X1894D);
 	set_func_flags(0X18930,0x5400);
 	set_func_cmt(0X18930,	"Copies the display page (ds:2) to the buffer page at segment A800.", 1);
@@ -6955,10 +6979,6 @@ static Functions_0(void) {
 	set_func_flags(0X18E7B,0x5400);
 	set_func_cmt(0X18E7B,	"Entry of the masked sprite drawer: ax = x pixel, dx = y (row index into vram_row_offsets), cl = blit mode (1..), es:si = sprite data in RAM (mask plane, then 4 colour planes, per-plane stride ss:3B16). Computes di = row offset + x/8 and the shift x&7, then jumps through sprite_blit_mode_table. [ported from cadaver1/cad 0x18e26 by sig16 match]", 1);
 	set_frame_size(0X18E7B, 0XE, 0, 0);
-}
-
-static Functions_1(void) {
-
 	add_func    (0X18EC6,0X18ED6);
 	set_func_flags(0X18EC6,0x1400);
 	set_func_cmt(0X18EC6,	"Jumps to the blit variant selected by dl through sprite_blit_mode_table (cs:8E5B + 2*dl). [ported from cadaver1/cad 0x18e71 by sig16 match]", 1);

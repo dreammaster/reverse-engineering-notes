@@ -976,9 +976,9 @@ loc_10762:                              ; CODE XREF: game_step+516↑j
                 call    grab_check      ; Verb 10 (grab): the grabbed record must be among the blockers of the step.
                 pop     dx
                 jnz     short loc_1075F
-                call    sub_11A8E
+                call    collision_cache_clear ; Clears the 60h entry pointer table of the collision hit list cache (ds:EE) and resets its free pointer ds:4E to 0BA0h.
                 mov     si, ds:2Ah
-                call    sub_11CBB
+                call    collision_cache_invalidate ; Marks the collision cache entry of the sprite of the object entry in si (index = byte +14h of its sprite header, table ds:EE) as FFFFh.
                 mov     si, ds:3Ch
                 push    si
                 mov     byte ptr ds:602h, 0
@@ -3581,15 +3581,16 @@ room_set_bounds proc near               ; CODE XREF: room_enter+11C↓p
                 shl     al, 1
                 shl     al, 1
                 mov     ds:5F5h, al
-                call    sub_11A8E
+                call    collision_cache_clear ; Clears the 60h entry pointer table of the collision hit list cache (ds:EE) and resets its free pointer ds:4E to 0BA0h.
                 retn
 room_set_bounds endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Clears the 60h entry pointer table of the collision hit list cache (ds:EE) and resets its free pointer ds:4E to 0BA0h.
 
-sub_11A8E       proc near               ; CODE XREF: game_step+530↑p
+collision_cache_clear proc near         ; CODE XREF: game_step+530↑p
                                         ; room_set_bounds+1C↑p ...
                 push    es
                 push    ax
@@ -3608,15 +3609,16 @@ sub_11A8E       proc near               ; CODE XREF: game_step+530↑p
                 pop     ax
                 pop     es
                 retn
-sub_11A8E       endp
+collision_cache_clear endp
 
 ; ---------------------------------------------------------------------------
                 db 66h, 1Bh, 8Eh, 1Bh, 0B6h, 1Bh, 0E4h, 1Bh
 
 ; =============== S U B R O U T I N E =======================================
 
+; collision_test with a cache of the hit lists: the list for a sprite is stored through the pointer table ds:EE (indexed by byte +14h of its sprite header); an entry of FFFFh means blocked, nonzero = a cached list at ds:5C2, zero = not computed yet (the list is built from ds:4Eh with the same boundary, door rectangle and object tests as collision_test). Called only by push_group_collect_rec.
 
-sub_11AB4       proc near               ; CODE XREF: sub_1661E+F6↓p
+collision_test_cached proc near         ; CODE XREF: push_group_collect_rec+F6↓p
                 push    ax
                 push    bx
                 push    dx
@@ -3636,13 +3638,13 @@ sub_11AB4       proc near               ; CODE XREF: sub_1661E+F6↓p
                 jmp     loc_11CAD
 ; ---------------------------------------------------------------------------
 
-loc_11AD6:                              ; CODE XREF: sub_11AB4+1D↑j
+loc_11AD6:                              ; CODE XREF: collision_test_cached+1D↑j
                 jz      short loc_11ADE
                 mov     ds:5C2h, ax
                 jmp     loc_11C9F
 ; ---------------------------------------------------------------------------
 
-loc_11ADE:                              ; CODE XREF: sub_11AB4:loc_11AD6↑j
+loc_11ADE:                              ; CODE XREF: collision_test_cached:loc_11AD6↑j
                 mov     ax, ds:4Eh
                 mov     ds:[bp+0], ax
                 mov     bp, ax
@@ -3674,27 +3676,27 @@ loc_11ADE:                              ; CODE XREF: sub_11AB4:loc_11AD6↑j
                 cmp     cl, ds:5DFh
                 jle     short loc_11B43
 
-loc_11B37:                              ; CODE XREF: sub_11AB4+7B↑j
+loc_11B37:                              ; CODE XREF: collision_test_cached+7B↑j
                 cmp     cl, ds:5D2h
                 jl      short loc_11B43
                 cmp     bl, ds:5D1h
                 jge     short loc_11B4D
 
-loc_11B43:                              ; CODE XREF: sub_11AB4+69↑j
-                                        ; sub_11AB4+6F↑j ...
+loc_11B43:                              ; CODE XREF: collision_test_cached+69↑j
+                                        ; collision_test_cached+6F↑j ...
                 mov     di, ds:5C2h
                 mov     byte ptr [di], 0FFh
                 jmp     loc_11C9B
 ; ---------------------------------------------------------------------------
 
-loc_11B4D:                              ; CODE XREF: sub_11AB4+8D↑j
+loc_11B4D:                              ; CODE XREF: collision_test_cached+8D↑j
                 mov     ax, ds:56h
                 or      ax, ax
                 jnz     short loc_11B57
                 jmp     loc_11C12
 ; ---------------------------------------------------------------------------
 
-loc_11B57:                              ; CODE XREF: sub_11AB4+9E↑j
+loc_11B57:                              ; CODE XREF: collision_test_cached+9E↑j
                 cmp     cl, 8
                 jl      short loc_11B64
                 cmp     bl, 8
@@ -3702,8 +3704,8 @@ loc_11B57:                              ; CODE XREF: sub_11AB4+9E↑j
                 jmp     loc_11C12
 ; ---------------------------------------------------------------------------
 
-loc_11B64:                              ; CODE XREF: sub_11AB4+A6↑j
-                                        ; sub_11AB4+AB↑j
+loc_11B64:                              ; CODE XREF: collision_test_cached+A6↑j
+                                        ; collision_test_cached+AB↑j
                 jmp     ax
 ; ---------------------------------------------------------------------------
                 cmp     dl, ds:5F0h
@@ -3713,11 +3715,11 @@ loc_11B64:                              ; CODE XREF: sub_11AB4+A6↑j
                 jmp     short loc_11B8E
 ; ---------------------------------------------------------------------------
 
-loc_11B74:                              ; CODE XREF: sub_11AB4+B6↑j
+loc_11B74:                              ; CODE XREF: collision_test_cached+B6↑j
                 cmp     cl, ds:5F0h
                 jg      short loc_11B8E
 
-loc_11B7A:                              ; CODE XREF: sub_11AB4+BC↑j
+loc_11B7A:                              ; CODE XREF: collision_test_cached+BC↑j
                 cmp     dh, ds:5F1h
                 jge     short loc_11B88
                 cmp     dh, ds:5F3h
@@ -3725,12 +3727,12 @@ loc_11B7A:                              ; CODE XREF: sub_11AB4+BC↑j
                 jmp     short loc_11B8E
 ; ---------------------------------------------------------------------------
 
-loc_11B88:                              ; CODE XREF: sub_11AB4+CA↑j
+loc_11B88:                              ; CODE XREF: collision_test_cached+CA↑j
                 cmp     bl, ds:5F1h
                 jle     short loc_11B43
 
-loc_11B8E:                              ; CODE XREF: sub_11AB4+BE↑j
-                                        ; sub_11AB4+C4↑j ...
+loc_11B8E:                              ; CODE XREF: collision_test_cached+BE↑j
+                                        ; collision_test_cached+C4↑j ...
                 cmp     dl, ds:5ECh
                 jge     short loc_11B9C
                 cmp     dl, ds:5EEh
@@ -3738,11 +3740,11 @@ loc_11B8E:                              ; CODE XREF: sub_11AB4+BE↑j
                 jmp     short loc_11BB6
 ; ---------------------------------------------------------------------------
 
-loc_11B9C:                              ; CODE XREF: sub_11AB4+DE↑j
+loc_11B9C:                              ; CODE XREF: collision_test_cached+DE↑j
                 cmp     cl, ds:5ECh
                 jg      short loc_11BB6
 
-loc_11BA2:                              ; CODE XREF: sub_11AB4+E4↑j
+loc_11BA2:                              ; CODE XREF: collision_test_cached+E4↑j
                 cmp     dh, ds:5EDh
                 jge     short loc_11BB0
                 cmp     dh, ds:5EFh
@@ -3750,12 +3752,12 @@ loc_11BA2:                              ; CODE XREF: sub_11AB4+E4↑j
                 jmp     short loc_11BB6
 ; ---------------------------------------------------------------------------
 
-loc_11BB0:                              ; CODE XREF: sub_11AB4+F2↑j
+loc_11BB0:                              ; CODE XREF: collision_test_cached+F2↑j
                 cmp     bl, ds:5EDh
                 jle     short loc_11B43
 
-loc_11BB6:                              ; CODE XREF: sub_11AB4+E6↑j
-                                        ; sub_11AB4+EC↑j ...
+loc_11BB6:                              ; CODE XREF: collision_test_cached+E6↑j
+                                        ; collision_test_cached+EC↑j ...
                 cmp     dl, ds:5E8h
                 jge     short loc_11BC4
                 cmp     dl, ds:5EAh
@@ -3763,11 +3765,11 @@ loc_11BB6:                              ; CODE XREF: sub_11AB4+E6↑j
                 jmp     short loc_11BE4
 ; ---------------------------------------------------------------------------
 
-loc_11BC4:                              ; CODE XREF: sub_11AB4+106↑j
+loc_11BC4:                              ; CODE XREF: collision_test_cached+106↑j
                 cmp     cl, ds:5E8h
                 jg      short loc_11BE4
 
-loc_11BCA:                              ; CODE XREF: sub_11AB4+10C↑j
+loc_11BCA:                              ; CODE XREF: collision_test_cached+10C↑j
                 cmp     dh, ds:5E9h
                 jge     short loc_11BDB
                 cmp     dh, ds:5EBh
@@ -3775,18 +3777,18 @@ loc_11BCA:                              ; CODE XREF: sub_11AB4+10C↑j
                 jmp     loc_11B43
 ; ---------------------------------------------------------------------------
 
-loc_11BD9:                              ; CODE XREF: sub_11AB4+120↑j
+loc_11BD9:                              ; CODE XREF: collision_test_cached+120↑j
                 jmp     short loc_11BE4
 ; ---------------------------------------------------------------------------
 
-loc_11BDB:                              ; CODE XREF: sub_11AB4+11A↑j
+loc_11BDB:                              ; CODE XREF: collision_test_cached+11A↑j
                 cmp     bl, ds:5E9h
                 jg      short loc_11BE4
                 jmp     loc_11B43
 ; ---------------------------------------------------------------------------
 
-loc_11BE4:                              ; CODE XREF: sub_11AB4+10E↑j
-                                        ; sub_11AB4+114↑j ...
+loc_11BE4:                              ; CODE XREF: collision_test_cached+10E↑j
+                                        ; collision_test_cached+114↑j ...
                 cmp     dl, ds:5E4h
                 jge     short loc_11BF2
                 cmp     dl, ds:5E6h
@@ -3794,11 +3796,11 @@ loc_11BE4:                              ; CODE XREF: sub_11AB4+10E↑j
                 jmp     short loc_11C12
 ; ---------------------------------------------------------------------------
 
-loc_11BF2:                              ; CODE XREF: sub_11AB4+134↑j
+loc_11BF2:                              ; CODE XREF: collision_test_cached+134↑j
                 cmp     cl, ds:5E4h
                 jg      short loc_11C12
 
-loc_11BF8:                              ; CODE XREF: sub_11AB4+13A↑j
+loc_11BF8:                              ; CODE XREF: collision_test_cached+13A↑j
                 cmp     dh, ds:5E5h
                 jge     short loc_11C09
                 cmp     dh, ds:5E7h
@@ -3806,21 +3808,21 @@ loc_11BF8:                              ; CODE XREF: sub_11AB4+13A↑j
                 jmp     loc_11B43
 ; ---------------------------------------------------------------------------
 
-loc_11C07:                              ; CODE XREF: sub_11AB4+14E↑j
+loc_11C07:                              ; CODE XREF: collision_test_cached+14E↑j
                 jmp     short loc_11C12
 ; ---------------------------------------------------------------------------
 
-loc_11C09:                              ; CODE XREF: sub_11AB4+148↑j
+loc_11C09:                              ; CODE XREF: collision_test_cached+148↑j
                 cmp     bl, ds:5E5h
                 jg      short loc_11C12
                 jmp     loc_11B43
 ; ---------------------------------------------------------------------------
 
-loc_11C12:                              ; CODE XREF: sub_11AB4+A0↑j
-                                        ; sub_11AB4+AD↑j ...
+loc_11C12:                              ; CODE XREF: collision_test_cached+A0↑j
+                                        ; collision_test_cached+AD↑j ...
                 mov     ds:5BCh, si
 
-loc_11C16:                              ; CODE XREF: sub_11AB4+1E4↓j
+loc_11C16:                              ; CODE XREF: collision_test_cached+1E4↓j
                 cmp     word ptr [di], 0
                 js      short loc_11C8F
                 mov     ax, ds:5BCh
@@ -3833,11 +3835,11 @@ loc_11C16:                              ; CODE XREF: sub_11AB4+1E4↓j
                 jmp     short loc_11C8F
 ; ---------------------------------------------------------------------------
 
-loc_11C2E:                              ; CODE XREF: sub_11AB4+171↑j
+loc_11C2E:                              ; CODE XREF: collision_test_cached+171↑j
                 cmp     cl, [di]
                 jg      short loc_11C8F
 
-loc_11C32:                              ; CODE XREF: sub_11AB4+176↑j
+loc_11C32:                              ; CODE XREF: collision_test_cached+176↑j
                 cmp     dh, [di+1]
                 jge     short loc_11C3E
                 cmp     dh, [di+3]
@@ -3845,11 +3847,11 @@ loc_11C32:                              ; CODE XREF: sub_11AB4+176↑j
                 jmp     short loc_11C8F
 ; ---------------------------------------------------------------------------
 
-loc_11C3E:                              ; CODE XREF: sub_11AB4+181↑j
+loc_11C3E:                              ; CODE XREF: collision_test_cached+181↑j
                 cmp     bl, [di+1]
                 jg      short loc_11C8F
 
-loc_11C43:                              ; CODE XREF: sub_11AB4+186↑j
+loc_11C43:                              ; CODE XREF: collision_test_cached+186↑j
                 cmp     bh, [di+4]
                 jge     short loc_11C4F
                 cmp     bh, [di+5]
@@ -3857,21 +3859,21 @@ loc_11C43:                              ; CODE XREF: sub_11AB4+186↑j
                 jmp     short loc_11C8F
 ; ---------------------------------------------------------------------------
 
-loc_11C4F:                              ; CODE XREF: sub_11AB4+192↑j
+loc_11C4F:                              ; CODE XREF: collision_test_cached+192↑j
                 cmp     ch, [di+4]
                 jg      short loc_11C8F
 
-loc_11C54:                              ; CODE XREF: sub_11AB4+197↑j
+loc_11C54:                              ; CODE XREF: collision_test_cached+197↑j
                 cmp     byte ptr [di+14h], 0
                 jns     short loc_11C63
 
-loc_11C5A:                              ; CODE XREF: sub_11AB4+1B6↓j
+loc_11C5A:                              ; CODE XREF: collision_test_cached+1B6↓j
                 mov     di, ds:5C2h
                 mov     byte ptr [di], 0FDh
                 jmp     short loc_11C9B
 ; ---------------------------------------------------------------------------
 
-loc_11C63:                              ; CODE XREF: sub_11AB4+1A4↑j
+loc_11C63:                              ; CODE XREF: collision_test_cached+1A4↑j
                 mov     si, [di+0Ah]
                 test    byte ptr [si+0Fh], 4
                 jnz     short loc_11C5A
@@ -3881,33 +3883,33 @@ loc_11C63:                              ; CODE XREF: sub_11AB4+1A4↑j
                 cmp     bp, 10B4h
                 jnz     short loc_11C7D
 
-loc_11C7B:                              ; CODE XREF: sub_11AB4:loc_11C7B↓j
+loc_11C7B:                              ; CODE XREF: collision_test_cached:loc_11C7B↓j
                 jmp     short loc_11C7B
 ; ---------------------------------------------------------------------------
 
-loc_11C7D:                              ; CODE XREF: sub_11AB4+1C5↑j
+loc_11C7D:                              ; CODE XREF: collision_test_cached+1C5↑j
                 cmp     bh, [di+5]
                 jge     short loc_11C87
                 or      word ptr ds:[bp-2], 1
 
-loc_11C87:                              ; CODE XREF: sub_11AB4+1CC↑j
+loc_11C87:                              ; CODE XREF: collision_test_cached+1CC↑j
                 mov     si, ds:5C2h
                 inc     byte ptr [si]
                 inc     bh
 
-loc_11C8F:                              ; CODE XREF: sub_11AB4+165↑j
-                                        ; sub_11AB4+16D↑j ...
+loc_11C8F:                              ; CODE XREF: collision_test_cached+165↑j
+                                        ; collision_test_cached+16D↑j ...
                 add     di, 32h ; '2'
                 dec     byte ptr ds:6F5h
                 jz      short loc_11C9B
                 jmp     loc_11C16
 ; ---------------------------------------------------------------------------
 
-loc_11C9B:                              ; CODE XREF: sub_11AB4+96↑j
-                                        ; sub_11AB4+1AD↑j ...
+loc_11C9B:                              ; CODE XREF: collision_test_cached+96↑j
+                                        ; collision_test_cached+1AD↑j ...
                 mov     ds:4Eh, bp
 
-loc_11C9F:                              ; CODE XREF: sub_11AB4+27↑j
+loc_11C9F:                              ; CODE XREF: collision_test_cached+27↑j
                 or      al, 1
                 pop     si
                 pop     es
@@ -3920,7 +3922,7 @@ loc_11C9F:                              ; CODE XREF: sub_11AB4+27↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_11CAD:                              ; CODE XREF: sub_11AB4+1F↑j
+loc_11CAD:                              ; CODE XREF: collision_test_cached+1F↑j
                 xor     ax, ax
                 pop     si
                 pop     es
@@ -3931,13 +3933,14 @@ loc_11CAD:                              ; CODE XREF: sub_11AB4+1F↑j
                 pop     ax
                 mov     di, ds:5C2h
                 retn
-sub_11AB4       endp
+collision_test_cached endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Marks the collision cache entry of the sprite of the object entry in si (index = byte +14h of its sprite header, table ds:EE) as FFFFh.
 
-sub_11CBB       proc near               ; CODE XREF: game_step+537↑p
+collision_cache_invalidate proc near    ; CODE XREF: game_step+537↑p
                                         ; player_move_apply+76↓p ...
                 push    ax
                 push    di
@@ -3951,7 +3954,7 @@ sub_11CBB       proc near               ; CODE XREF: game_step+537↑p
                 pop     di
                 pop     ax
                 retn
-sub_11CBB       endp
+collision_cache_invalidate endp
 
 ; ---------------------------------------------------------------------------
                 db 0Fh, 0, 0D8h, 1Dh, 40h, 0, 0A6h, 1Dh, 1, 0, 0D0h, 1Dh
@@ -3963,8 +3966,8 @@ sub_11CBB       endp
 
 ; Free-spot search for an object that stands on the player's landing spot after a door (called by room_enter 1DA60 up to twice per object, mask in bp: 0Fh minus the direction back to the door, then 3Fh). The box dl,dh,ch (x1, y1, z) of the object (size from its sprite header, es:di) is shifted by the (mask, handler) table in the code segment just before it (cs:1CD4 in the Payoff; mask: bit 1 up, 2 down, 4 left, 8 right, 10h z up, 20h z down) in growing steps of 4; every try is tested against the room (ds:5F4/5F5, ds:5D1/5D2, z) and all other engine entries; returns ZF clear with the shifted registers when a spot was found. See docs/formats.md (landing after a door). [ported from cadaver1/cad 0x11cc1 by sig16 match]
 
-arrival_free_spot proc near             ; CODE XREF: sub_14A73+261↓p
-                                        ; sub_14A73+273↓p ...
+arrival_free_spot proc near             ; CODE XREF: object_entries_build+261↓p
+                                        ; object_entries_build+273↓p ...
                 mov     ds:5C6h, si
                 mov     cl, dl
                 mov     ax, es:[di+10h]
@@ -4763,8 +4766,8 @@ loc_12262:                              ; CODE XREF: player_move_apply+4D↑j
 loc_12265:                              ; CODE XREF: player_move_apply+19↑j
                 push    si
                 xchg    di, si
-                call    sub_11A8E
-                call    sub_11CBB
+                call    collision_cache_clear ; Clears the 60h entry pointer table of the collision hit list cache (ds:EE) and resets its free pointer ds:4E to 0BA0h.
+                call    collision_cache_invalidate ; Marks the collision cache entry of the sprite of the object entry in si (index = byte +14h of its sprite header, table ds:EE) as FFFFh.
                 xchg    di, si
                 mov     byte ptr ds:602h, 0
                 mov     ax, ds:80h
@@ -8438,7 +8441,7 @@ sub_13AF3       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_13B08       proc near               ; CODE XREF: sub_14A73+1F4↓p
+sub_13B08       proc near               ; CODE XREF: object_entries_build+1F4↓p
                                         ; object_entry_add+C3↓p
                 push    ax
                 push    bx
@@ -8923,7 +8926,7 @@ sub_13DD3       proc near               ; CODE XREF: anim_cmd_FF_freeze+5↑p
                 popf
                 jnz     short loc_13DF3
                 mov     si, ds:0D4h
-                call    sub_157BF
+                call    object_redraw   ; Redraws one object entry (si) whose state is 5 (needs drawing): collects the entries that overlap it with object_overlap_collect (lists at ds:34 and ds:32), restores the background and redraws the overlapped entries in order with the blit variants (sub_19DDC, sub_1B012, sub_1ADB4, ...).
 
 loc_13DF3:                              ; CODE XREF: sub_13DD3+17↑j
                 pop     ds
@@ -8959,7 +8962,7 @@ sub_13DFD       proc near               ; CODE XREF: thing_anim_toggle+2C↓p
                 popf
                 jz      short loc_13E1D
                 mov     si, ds:0D4h
-                call    sub_157BF
+                call    object_redraw   ; Redraws one object entry (si) whose state is 5 (needs drawing): collects the entries that overlap it with object_overlap_collect (lists at ds:34 and ds:32), restores the background and redraws the overlapped entries in order with the blit variants (sub_19DDC, sub_1B012, sub_1ADB4, ...).
 
 loc_13E1D:                              ; CODE XREF: sub_13DFD+17↑j
                 pop     ds
@@ -10987,7 +10990,7 @@ room_build_objects proc near            ; CODE XREF: room_enter+122↓p
                 push    ds
 
 loc_14A4E:                              ; CODE XREF: room_build_objects+C↓j
-                call    sub_14A73
+                call    object_entries_build ; Builds the 50 byte object entries (ds:2A) of the current room from its thing list (table 5): clears the entry and overlap tables, then for each thing copies the position, derives the box from the sprite header (+10h / 12h / 14h), sets the sprite pointers (a sprite loaded to VRAM, or the animation setup sub_13AC3), counts the movable (header flag 1) and fixed things (ds:220 / 222 / 224); things with header kind 10h or a negative kind are detached; finally moves the things flagged 8 to a free spot with arrival_free_spot.
                 jnz     short loc_14A4E
                 call    sub_150DD
                 call    room_setup_walls ; Room entry, wall part: expands the wall record (room_expand_wall_columns), clears the 4 door rectangles at ds:5E4..5F3 (FFFF = none), sets ds:5D1/5D2 = room record bytes +14h/+15h (wall thickness in 1/8 cells: x0 >= 5D2 and y0 >= 5D1 for a walkable box), and ds:5DF / ds:5E0 = 2 + 8*(columns with a right wall) / 10 + 8*(columns with a left wall) (the L-shaped corner region where a box is blocked). [ported from cadaver1/cad 0x14714 by sig16 match]
@@ -11011,8 +11014,9 @@ room_build_objects endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Builds the 50 byte object entries (ds:2A) of the current room from its thing list (table 5): clears the entry and overlap tables, then for each thing copies the position, derives the box from the sprite header (+10h / 12h / 14h), sets the sprite pointers (a sprite loaded to VRAM, or the animation setup sub_13AC3), counts the movable (header flag 1) and fixed things (ds:220 / 222 / 224); things with header kind 10h or a negative kind are detached; finally moves the things flagged 8 to a free spot with arrival_free_spot.
 
-sub_14A73       proc near               ; CODE XREF: room_build_objects:loc_14A4E↑p
+object_entries_build proc near          ; CODE XREF: room_build_objects:loc_14A4E↑p
                 mov     di, ds:30h
                 mov     si, di
                 mov     ax, ds
@@ -11025,7 +11029,7 @@ sub_14A73       proc near               ; CODE XREF: room_build_objects:loc_14A4
                 mov     cx, 60h ; '`'
                 mov     ax, 0FFFFh
 
-loc_14A90:                              ; CODE XREF: sub_14A73+24↓j
+loc_14A90:                              ; CODE XREF: object_entries_build+24↓j
                 mov     [si], ax
                 mov     [si+2], ax
                 add     si, dx
@@ -11037,7 +11041,7 @@ loc_14A90:                              ; CODE XREF: sub_14A73+24↓j
                 xor     ax, ax
                 mov     cx, 60h ; '`'
 
-loc_14AAB:                              ; CODE XREF: sub_14A73+4F↓j
+loc_14AAB:                              ; CODE XREF: object_entries_build+4F↓j
                 mov     [di], bp
                 mov     [di+2], bx
                 mov     [di+2Ah], ax
@@ -11068,7 +11072,7 @@ loc_14AAB:                              ; CODE XREF: sub_14A73+4F↓j
                 jmp     loc_14C77
 ; ---------------------------------------------------------------------------
 
-loc_14B06:                              ; CODE XREF: sub_14A73+212↓j
+loc_14B06:                              ; CODE XREF: object_entries_build+212↓j
                 mov     di, ds:5C2h
                 mov     dx, [di]
                 add     di, 2
@@ -11086,12 +11090,12 @@ loc_14B06:                              ; CODE XREF: sub_14A73+212↓j
                 jmp     loc_14C77
 ; ---------------------------------------------------------------------------
 
-loc_14B30:                              ; CODE XREF: sub_14A73+B8↑j
+loc_14B30:                              ; CODE XREF: object_entries_build+B8↑j
                 test    al, 8
                 jz      short loc_14B37
                 mov     ds:5F6h, al
 
-loc_14B37:                              ; CODE XREF: sub_14A73+BF↑j
+loc_14B37:                              ; CODE XREF: object_entries_build+BF↑j
                 mov     dx, [di+6]
                 push    si
                 push    di
@@ -11107,7 +11111,7 @@ loc_14B37:                              ; CODE XREF: sub_14A73+BF↑j
                 or      dl, dl
                 jns     short loc_14B81
 
-loc_14B56:                              ; CODE XREF: sub_14A73+11A↓j
+loc_14B56:                              ; CODE XREF: object_entries_build+11A↓j
                 push    ax
                 push    bx
                 push    cx
@@ -11137,12 +11141,12 @@ loc_14B56:                              ; CODE XREF: sub_14A73+11A↓j
                 jmp     loc_14C88
 ; ---------------------------------------------------------------------------
 
-loc_14B81:                              ; CODE XREF: sub_14A73+E1↑j
+loc_14B81:                              ; CODE XREF: object_entries_build+E1↑j
                 cmp     dl, 3
                 jnz     short loc_14B8A
                 mov     byte ptr [si+20h], 0
 
-loc_14B8A:                              ; CODE XREF: sub_14A73+111↑j
+loc_14B8A:                              ; CODE XREF: object_entries_build+111↑j
                 cmp     dl, 10h
                 jz      short loc_14B56
                 xor     ah, ah
@@ -11151,13 +11155,13 @@ loc_14B8A:                              ; CODE XREF: sub_14A73+111↑j
                 jnz     short loc_14B9B
                 mov     al, 0FFh
 
-loc_14B9B:                              ; CODE XREF: sub_14A73+124↑j
+loc_14B9B:                              ; CODE XREF: object_entries_build+124↑j
                 mov     [si+22h], al
                 cmp     al, 0FFh
                 jz      short loc_14BA5
                 call    sound_play      ; Start sound AL (id). Only when a driver is loaded (timer_callback segment != 0) and the configured card is Beeper/Tandy ('B'/'T' at ds:4C30): id -> effect through sound_effect_table (ds:4064); bit 7 = looping effect: always starts, flag stored in sound_flags (ds:40F0+effect); otherwise the effect is only written to the driver's request byte [0Ah] when no effect is pending. See docs/formats.md 6.7 (Sound). [ported from cadaver1/cad 0x1156c by sig16 match]
 
-loc_14BA5:                              ; CODE XREF: sub_14A73+12D↑j
+loc_14BA5:                              ; CODE XREF: object_entries_build+12D↑j
                 test    byte ptr es:[bx+0Ch], 1
                 jz      short loc_14BBC
                 inc     word ptr ds:220h
@@ -11167,11 +11171,11 @@ loc_14BA5:                              ; CODE XREF: sub_14A73+12D↑j
                 jmp     short loc_14BC0
 ; ---------------------------------------------------------------------------
 
-loc_14BBC:                              ; CODE XREF: sub_14A73+137↑j
+loc_14BBC:                              ; CODE XREF: object_entries_build+137↑j
                 inc     word ptr ds:222h
 
-loc_14BC0:                              ; CODE XREF: sub_14A73+141↑j
-                                        ; sub_14A73+147↑j
+loc_14BC0:                              ; CODE XREF: object_entries_build+141↑j
+                                        ; object_entries_build+147↑j
                 inc     word ptr ds:224h
                 mov     [si], dh
                 mov     [si+1], cl
@@ -11201,7 +11205,7 @@ loc_14BC0:                              ; CODE XREF: sub_14A73+141↑j
                 jnz     short loc_14C19
                 mov     byte ptr es:[bx+0Dh], 0Ah
 
-loc_14C19:                              ; CODE XREF: sub_14A73+19F↑j
+loc_14C19:                              ; CODE XREF: object_entries_build+19F↑j
                 mov     [si+0Ah], di
                 mov     word ptr [si+0Ch], 0
                 mov     ds:5BAh, bx
@@ -11226,7 +11230,7 @@ loc_14C19:                              ; CODE XREF: sub_14A73+19F↑j
                 jmp     short loc_14C6B
 ; ---------------------------------------------------------------------------
 
-loc_14C4E:                              ; CODE XREF: sub_14A73+1B7↑j
+loc_14C4E:                              ; CODE XREF: object_entries_build+1B7↑j
                 add     bx, 20h ; ' '
                 push    bx
                 mov     bx, ds:5BAh
@@ -11238,21 +11242,21 @@ loc_14C4E:                              ; CODE XREF: sub_14A73+1B7↑j
                 jmp     short loc_14C6B
 ; ---------------------------------------------------------------------------
 
-loc_14C66:                              ; CODE XREF: sub_14A73+1E9↑j
+loc_14C66:                              ; CODE XREF: object_entries_build+1E9↑j
                 push    bx
                 call    sub_13B08
                 pop     bx
 
-loc_14C6B:                              ; CODE XREF: sub_14A73+1D9↑j
-                                        ; sub_14A73+1F1↑j
+loc_14C6B:                              ; CODE XREF: object_entries_build+1D9↑j
+                                        ; object_entries_build+1F1↑j
                 push    bx
                 mov     bx, ds:5BAh
-                call    sub_14CFE
+                call    object_box_adjust_from_header ; Adjusts the box of the object entry si by the nibbles of the sprite header bytes +0Eh (z), +1Ah (x) and +1Bh (y): the low nibble is subtracted from the upper bound, the high nibble added to the lower bound.
                 pop     bx
                 add     si, 32h ; '2'
 
-loc_14C77:                              ; CODE XREF: sub_14A73+90↑j
-                                        ; sub_14A73+BA↑j
+loc_14C77:                              ; CODE XREF: object_entries_build+90↑j
+                                        ; object_entries_build+BA↑j
                 pop     word ptr ds:5C2h
                 pop     word ptr ds:5C8h
                 dec     word ptr ds:5C8h
@@ -11260,8 +11264,8 @@ loc_14C77:                              ; CODE XREF: sub_14A73+90↑j
                 jmp     loc_14B06
 ; ---------------------------------------------------------------------------
 
-loc_14C88:                              ; CODE XREF: sub_14A73+10B↑j
-                                        ; sub_14A73+210↑j
+loc_14C88:                              ; CODE XREF: object_entries_build+10B↑j
+                                        ; object_entries_build+210↑j
                 mov     ax, ds:5C8h
                 pop     word ptr ds:5C2h
                 pop     word ptr ds:5C8h
@@ -11272,7 +11276,7 @@ loc_14C88:                              ; CODE XREF: sub_14A73+10B↑j
                 jmp     short loc_14CF4
 ; ---------------------------------------------------------------------------
 
-loc_14CA0:                              ; CODE XREF: sub_14A73+285↓j
+loc_14CA0:                              ; CODE XREF: object_entries_build+285↓j
                 mov     di, ds:5C2h
                 add     word ptr ds:5C2h, 2
                 mov     dx, [di]
@@ -11303,31 +11307,32 @@ loc_14CA0:                              ; CODE XREF: sub_14A73+285↓j
                 call    arrival_free_spot ; Free-spot search for an object that stands on the player's landing spot after a door (called by room_enter 1DA60 up to twice per object, mask in bp: 0Fh minus the direction back to the door, then 3Fh). The box dl,dh,ch (x1, y1, z) of the object (size from its sprite header, es:di) is shifted by the (mask, handler) table in the code segment just before it (cs:1CD4 in the Payoff; mask: bit 1 up, 2 down, 4 left, 8 right, 10h z up, 20h z down) in growing steps of 4; every try is tested against the room (ds:5F4/5F5, ds:5D1/5D2, z) and all other engine entries; returns ZF clear with the shifted registers when a spot was found. See docs/formats.md (landing after a door). [ported from cadaver1/cad 0x11cc1 by sig16 match]
                 pop     si
 
-loc_14CEA:                              ; CODE XREF: sub_14A73+265↑j
+loc_14CEA:                              ; CODE XREF: object_entries_build+265↑j
                 mov     [si], dl
                 mov     [si+1], dh
                 mov     [si+2], ch
                 jmp     short loc_14CFA
 ; ---------------------------------------------------------------------------
 
-loc_14CF4:                              ; CODE XREF: sub_14A73+22B↑j
-                                        ; sub_14A73+248↑j
+loc_14CF4:                              ; CODE XREF: object_entries_build+22B↑j
+                                        ; object_entries_build+248↑j
                 dec     word ptr ds:5C8h
                 jns     short loc_14CA0
 
-loc_14CFA:                              ; CODE XREF: sub_14A73+222↑j
-                                        ; sub_14A73+27F↑j
+loc_14CFA:                              ; CODE XREF: object_entries_build+222↑j
+                                        ; object_entries_build+27F↑j
                 mov     ax, 1
 
-locret_14CFD:                           ; CODE XREF: sub_14A73+229↑j
+locret_14CFD:                           ; CODE XREF: object_entries_build+229↑j
                 retn
-sub_14A73       endp
+object_entries_build endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Adjusts the box of the object entry si by the nibbles of the sprite header bytes +0Eh (z), +1Ah (x) and +1Bh (y): the low nibble is subtracted from the upper bound, the high nibble added to the lower bound.
 
-sub_14CFE       proc near               ; CODE XREF: sub_14A73+1FD↑p
+object_box_adjust_from_header proc near ; CODE XREF: object_entries_build+1FD↑p
                                         ; object_entry_add+11B↓p
                 mov     cl, 4
                 mov     al, es:[bx+0Eh]
@@ -11339,7 +11344,7 @@ sub_14CFE       proc near               ; CODE XREF: sub_14A73+1FD↑p
                 shr     al, cl
                 add     [si+5], al
 
-loc_14D15:                              ; CODE XREF: sub_14CFE+8↑j
+loc_14D15:                              ; CODE XREF: object_box_adjust_from_header+8↑j
                 mov     al, es:[bx+1Ah]
                 or      al, al
                 jz      short loc_14D29
@@ -11349,7 +11354,7 @@ loc_14D15:                              ; CODE XREF: sub_14CFE+8↑j
                 shr     al, cl
                 add     [si+2], al
 
-loc_14D29:                              ; CODE XREF: sub_14CFE+1D↑j
+loc_14D29:                              ; CODE XREF: object_box_adjust_from_header+1D↑j
                 mov     al, es:[bx+1Bh]
                 or      al, al
                 jz      short locret_14D3E
@@ -11359,9 +11364,9 @@ loc_14D29:                              ; CODE XREF: sub_14CFE+1D↑j
                 shr     al, cl
                 add     [si+3], al
 
-locret_14D3E:                           ; CODE XREF: sub_14CFE+31↑j
+locret_14D3E:                           ; CODE XREF: object_box_adjust_from_header+31↑j
                 retn
-sub_14CFE       endp
+object_box_adjust_from_header endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -11992,7 +11997,7 @@ object_entry_free proc near             ; CODE XREF: verb_take+19↑p
                 push    ds
                 mov     si, [di+8]
                 push    si
-                call    sub_157BF
+                call    object_redraw   ; Redraws one object entry (si) whose state is 5 (needs drawing): collects the entries that overlap it with object_overlap_collect (lists at ds:34 and ds:32), restores the background and redraws the overlapped entries in order with the blit variants (sub_19DDC, sub_1B012, sub_1ADB4, ...).
                 pop     si
                 push    si
                 call    gravity_scan    ; Gravity: finds things that must fall (header byte 0Ch bit 0 set) and starts their fall (thing_fall).
@@ -12062,7 +12067,7 @@ loc_151E5:                              ; CODE XREF: object_entry_free+7E↑j
                 add     di, bp
                 add     si, bp
                 loop    loc_151D5
-                call    sub_151F8
+                call    object_entry_count_update ; Counts the used object entries (ds:2A, 50 bytes each) up to the first free one (marked FFFFh / FFFEh) and stores the count in ds:224.
                 pop     ds
                 pop     es
                 pop     di
@@ -12078,8 +12083,9 @@ object_entry_free endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Counts the used object entries (ds:2A, 50 bytes each) up to the first free one (marked FFFFh / FFFEh) and stores the count in ds:224.
 
-sub_151F8       proc near               ; CODE XREF: object_entry_free+92↑p
+object_entry_count_update proc near     ; CODE XREF: object_entry_free+92↑p
                                         ; object_entry_add+120↓p
                 xor     cx, cx
                 mov     si, ds:2Ah
@@ -12087,22 +12093,22 @@ sub_151F8       proc near               ; CODE XREF: object_entry_free+92↑p
                 mov     dx, 0FFFEh
                 mov     bx, 0FFFFh
 
-loc_15207:                              ; CODE XREF: sub_151F8+1E↓j
+loc_15207:                              ; CODE XREF: object_entry_count_update+1E↓j
                 cmp     [si], bx
                 jnz     short loc_15210
                 cmp     [si+2], dx
                 jz      short loc_15218
 
-loc_15210:                              ; CODE XREF: sub_151F8+11↑j
+loc_15210:                              ; CODE XREF: object_entry_count_update+11↑j
                 add     si, bp
                 inc     cx
                 cmp     cx, 60h ; '`'
                 jnz     short loc_15207
 
-loc_15218:                              ; CODE XREF: sub_151F8+16↑j
+loc_15218:                              ; CODE XREF: object_entry_count_update+16↑j
                 mov     ds:224h, cx
                 retn
-sub_151F8       endp
+object_entry_count_update endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -12262,12 +12268,12 @@ loc_152ED:                              ; CODE XREF: object_entry_add+BA↑j
                 mov     al, [di+3]
                 mov     [si+26h], al
                 pop     bx
-                call    sub_14CFE
+                call    object_box_adjust_from_header ; Adjusts the box of the object entry si by the nibbles of the sprite header bytes +0Eh (z), +1Ah (x) and +1Bh (y): the low nibble is subtracted from the upper bound, the high nibble added to the lower bound.
                 push    si
                 push    di
-                call    sub_151F8
+                call    object_entry_count_update ; Counts the used object entries (ds:2A, 50 bytes each) up to the first free one (marked FFFFh / FFFEh) and stores the count in ds:224.
                 pop     di
-                call    sub_1536E
+                call    object_overlap_matrix_update ; After an object entry (di) has moved: updates the overlap bit matrix at ds:30 (16 bytes per entry, one bit per other entry) and the in-front / behind counters of the entries, by comparing its box with the boxes of all other live entries.
                 pop     si
                 call    thing_fall      ; The fall path of a thing (table FB9A), started by gravity_scan or by a push.
                 retn
@@ -12286,9 +12292,9 @@ sub_15353       proc near               ; CODE XREF: game_step+64F↑p
                 popf
                 push    si
                 push    di
-                call    sub_157BF
+                call    object_redraw   ; Redraws one object entry (si) whose state is 5 (needs drawing): collects the entries that overlap it with object_overlap_collect (lists at ds:34 and ds:32), restores the background and redraws the overlapped entries in order with the blit variants (sub_19DDC, sub_1B012, sub_1ADB4, ...).
                 pop     di
-                call    sub_1536E
+                call    object_overlap_matrix_update ; After an object entry (di) has moved: updates the overlap bit matrix at ds:30 (16 bytes per entry, one bit per other entry) and the in-front / behind counters of the entries, by comparing its box with the boxes of all other live entries.
                 pop     si
                 call    object_project  ; Projects one object (ds:si = 50-byte object entry) to the screen. [si+0Ah] points to its 16-byte position record (x, y, z bytes in 1/8-cell units; x>>3, y>>3 = cell, x&7, y&7 = sub-cell), [si+6]:[si+8] to its sprite block header. Cell video offset from the table at ds:08DC (built by room_setup_floor_origin), sub-cell offset+shift from the 64-entry table at ds:F8CE, then subtracts (z - hdr[+2] + hdr[+10h] + hdr[+12h] + hdr[+14h]) rows and (hdr[+4]-1) words. Writes screen offset to [si+0Ch], y to [si+10h], pixel shift to [si+11h]. Found by hooking writes to those fields. [ported from cadaver1/cad 0x15a61 by sig16 match]
                 retn
@@ -12297,8 +12303,9 @@ sub_15353       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; After an object entry (di) has moved: updates the overlap bit matrix at ds:30 (16 bytes per entry, one bit per other entry) and the in-front / behind counters of the entries, by comparing its box with the boxes of all other live entries.
 
-sub_1536E       proc near               ; CODE XREF: object_entry_add+124↑p
+object_overlap_matrix_update proc near  ; CODE XREF: object_entry_add+124↑p
                                         ; sub_15353+13↑p
                 mov     si, [di+8]
                 mov     word ptr [si+0Ch], 0
@@ -12315,7 +12322,7 @@ sub_1536E       proc near               ; CODE XREF: object_entry_add+124↑p
                 jz      short loc_15391
                 rol     al, cl
 
-loc_15391:                              ; CODE XREF: sub_1536E+1F↑j
+loc_15391:                              ; CODE XREF: object_overlap_matrix_update+1F↑j
                 xor     dh, dh
                 mov     cl, al
                 mov     ax, [si+16h]
@@ -12353,7 +12360,7 @@ loc_15391:                              ; CODE XREF: sub_1536E+1F↑j
                 mov     ax, ds:224h
                 mov     ds:6F7h, al
 
-loc_153F7:                              ; CODE XREF: sub_1536E+119↓j
+loc_153F7:                              ; CODE XREF: object_overlap_matrix_update+119↓j
                 cmp     ch, ds:6F6h
                 jz      short loc_1546A
                 cmp     word ptr [si], 0
@@ -12372,8 +12379,8 @@ loc_153F7:                              ; CODE XREF: sub_1536E+119↓j
                 inc     word ptr ds:[bp+0]
                 inc     word ptr ds:[bp+2]
 
-loc_1542A:                              ; CODE XREF: sub_1536E+9B↑j
-                                        ; sub_1536E+A4↑j ...
+loc_1542A:                              ; CODE XREF: object_overlap_matrix_update+9B↑j
+                                        ; object_overlap_matrix_update+A4↑j ...
                 mov     al, [si]
                 cmp     ds:6EFh, al
                 ja      short loc_15458
@@ -12392,13 +12399,13 @@ loc_1542A:                              ; CODE XREF: sub_1536E+9B↑j
                 sub     bx, dx
                 inc     word ptr [bx]
 
-loc_15455:                              ; CODE XREF: sub_1536E+DE↑j
+loc_15455:                              ; CODE XREF: object_overlap_matrix_update+DE↑j
                 pop     bx
                 jmp     short loc_1546A
 ; ---------------------------------------------------------------------------
 
-loc_15458:                              ; CODE XREF: sub_1536E+C2↑j
-                                        ; sub_1536E+CB↑j ...
+loc_15458:                              ; CODE XREF: object_overlap_matrix_update+C2↑j
+                                        ; object_overlap_matrix_update+CB↑j ...
                 push    bx
                 add     bx, dx
                 mov     al, [bx+2]
@@ -12408,18 +12415,18 @@ loc_15458:                              ; CODE XREF: sub_1536E+C2↑j
                 sub     bx, dx
                 dec     word ptr [bx]
 
-loc_15469:                              ; CODE XREF: sub_1536E+F2↑j
+loc_15469:                              ; CODE XREF: object_overlap_matrix_update+F2↑j
                 pop     bx
 
-loc_1546A:                              ; CODE XREF: sub_1536E+8D↑j
-                                        ; sub_1536E+92↑j ...
+loc_1546A:                              ; CODE XREF: object_overlap_matrix_update+8D↑j
+                                        ; object_overlap_matrix_update+92↑j ...
                 mov     al, ds:6F5h
                 add     al, al
                 jnz     short loc_15474
                 inc     di
                 mov     al, 1
 
-loc_15474:                              ; CODE XREF: sub_1536E+101↑j
+loc_15474:                              ; CODE XREF: object_overlap_matrix_update+101↑j
                 mov     ds:6F5h, al
                 inc     byte ptr ds:6F6h
                 add     si, 32h ; '2'
@@ -12429,15 +12436,15 @@ loc_15474:                              ; CODE XREF: sub_1536E+101↑j
                 jmp     loc_153F7
 ; ---------------------------------------------------------------------------
 
-locret_1548A:                           ; CODE XREF: sub_1536E+117↑j
+locret_1548A:                           ; CODE XREF: object_overlap_matrix_update+117↑j
                 retn
-sub_1536E       endp
+object_overlap_matrix_update endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1548B       proc near               ; CODE XREF: sub_157BF+171↓p
+sub_1548B       proc near               ; CODE XREF: object_redraw+171↓p
                 mov     byte ptr ds:6BDh, 1
                 mov     cx, 1
                 mov     ax, [di+16h]
@@ -12893,8 +12900,9 @@ gravity_scan    endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Redraws one object entry (si) whose state is 5 (needs drawing): collects the entries that overlap it with object_overlap_collect (lists at ds:34 and ds:32), restores the background and redraws the overlapped entries in order with the blit variants (sub_19DDC, sub_1B012, sub_1ADB4, ...).
 
-sub_157BF       proc near               ; CODE XREF: sub_13DD3+1D↑p
+object_redraw   proc near               ; CODE XREF: sub_13DD3+1D↑p
                                         ; sub_13DFD+1D↑p ...
 
 ; FUNCTION CHUNK AT 5A66 SIZE 0000000F BYTES
@@ -12906,7 +12914,7 @@ sub_157BF       proc near               ; CODE XREF: sub_13DD3+1D↑p
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_157CA:                              ; CODE XREF: sub_157BF+8↑j
+loc_157CA:                              ; CODE XREF: object_redraw+8↑j
                 mov     al, [si+20h]
                 mov     byte ptr [si+20h], 0
                 cmp     al, 5
@@ -12914,7 +12922,7 @@ loc_157CA:                              ; CODE XREF: sub_157BF+8↑j
                 jmp     nullsub_4
 ; ---------------------------------------------------------------------------
 
-loc_157D8:                              ; CODE XREF: sub_157BF+14↑j
+loc_157D8:                              ; CODE XREF: object_redraw+14↑j
                 test    byte ptr ds:5D0h, 2
                 pushf
                 or      byte ptr ds:5D0h, 2
@@ -12930,9 +12938,9 @@ loc_157D8:                              ; CODE XREF: sub_157BF+14↑j
                 stosw
                 mov     ax, bp
                 mov     bp, ds:34h
-                call    sub_15A76
+                call    object_overlap_collect ; Adds to the list at es:di every record of the 16 byte table at bp whose box overlaps the box in (dl, dh, ax, bx); ch counts them.
                 mov     bp, ds:32h
-                call    sub_15A76
+                call    object_overlap_collect ; Adds to the list at es:di every record of the 16 byte table at bp whose box overlaps the box in (dl, dh, ax, bx); ch counts them.
                 mov     bp, ax
                 mov     ax, 0FFFFh
                 stosw
@@ -12940,13 +12948,13 @@ loc_157D8:                              ; CODE XREF: sub_157BF+14↑j
                 mov     cl, al
                 mov     si, ds:2Ah
 
-loc_1581C:                              ; CODE XREF: sub_157BF+8E↓j
+loc_1581C:                              ; CODE XREF: object_redraw+8E↓j
                 cmp     word ptr [si], 0
                 jns     short loc_15823
                 jmp     short loc_15848
 ; ---------------------------------------------------------------------------
 
-loc_15823:                              ; CODE XREF: sub_157BF+60↑j
+loc_15823:                              ; CODE XREF: object_redraw+60↑j
                 cmp     byte ptr [si+20h], 5
                 jnz     short loc_15848
                 cmp     word ptr [si+0Eh], 0
@@ -12963,8 +12971,8 @@ loc_15823:                              ; CODE XREF: sub_157BF+60↑j
                 mov     ax, si
                 stosw
 
-loc_15848:                              ; CODE XREF: sub_157BF+62↑j
-                                        ; sub_157BF+68↑j ...
+loc_15848:                              ; CODE XREF: object_redraw+62↑j
+                                        ; object_redraw+68↑j ...
                 add     si, 32h ; '2'
                 dec     cl
                 jnz     short loc_1581C
@@ -13006,7 +13014,7 @@ loc_15848:                              ; CODE XREF: sub_157BF+62↑j
                 jmp     nullsub_4
 ; ---------------------------------------------------------------------------
 
-loc_15895:                              ; CODE XREF: sub_157BF+D1↑j
+loc_15895:                              ; CODE XREF: object_redraw+D1↑j
                 lodsw
                 mov     di, ax
                 mov     bp, [di]
@@ -13035,7 +13043,7 @@ loc_15895:                              ; CODE XREF: sub_157BF+D1↑j
                 jz      short loc_158C9
                 inc     ch
 
-loc_158C9:                              ; CODE XREF: sub_157BF+106↑j
+loc_158C9:                              ; CODE XREF: object_redraw+106↑j
                 sub     bx, dx
                 mov     ax, [di+30h]
                 mov     word ptr ss:byte_6C3A0+3B22h, ax
@@ -13059,33 +13067,33 @@ loc_158C9:                              ; CODE XREF: sub_157BF+106↑j
                 pop     bx
                 mov     byte ptr ds:70Ch, 0
 
-loc_15905:                              ; CODE XREF: sub_157BF+156↓j
-                                        ; sub_157BF+177↓j ...
+loc_15905:                              ; CODE XREF: object_redraw+156↓j
+                                        ; object_redraw+177↓j ...
                 lodsw
                 or      ax, ax
                 jnz     short loc_1590D
                 jmp     loc_15A66
 ; ---------------------------------------------------------------------------
 
-loc_1590D:                              ; CODE XREF: sub_157BF+149↑j
+loc_1590D:                              ; CODE XREF: object_redraw+149↑j
                 cmp     ax, 0FFFFh
                 jnz     short loc_15917
                 mov     ds:70Ch, al
                 jmp     short loc_15905
 ; ---------------------------------------------------------------------------
 
-loc_15917:                              ; CODE XREF: sub_157BF+151↑j
+loc_15917:                              ; CODE XREF: object_redraw+151↑j
                 cmp     byte ptr ds:70Ch, 0
                 jnz     short loc_15921
                 jmp     sub_159A1
 ; ---------------------------------------------------------------------------
 
-loc_15921:                              ; CODE XREF: sub_157BF+15D↑j
+loc_15921:                              ; CODE XREF: object_redraw+15D↑j
                 cmp     word ptr ds:6Eh, 0
                 jz      short loc_1592B
                 call    sub_15938
 
-loc_1592B:                              ; CODE XREF: sub_157BF+167↑j
+loc_1592B:                              ; CODE XREF: object_redraw+167↑j
                 push    dx
                 push    si
                 push    di
@@ -13095,14 +13103,14 @@ loc_1592B:                              ; CODE XREF: sub_157BF+167↑j
                 pop     si
                 pop     dx
                 jmp     short loc_15905
-sub_157BF       endp
+object_redraw   endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_15938       proc near               ; CODE XREF: sub_157BF+169↑p
-                                        ; sub_157BF+2B3↓p
+sub_15938       proc near               ; CODE XREF: object_redraw+169↑p
+                                        ; object_redraw+2B3↓p
                 push    ax
                 push    bx
                 push    cx
@@ -13153,7 +13161,7 @@ sub_15938       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_159A1       proc near               ; CODE XREF: sub_157BF+15F↑j
+sub_159A1       proc near               ; CODE XREF: object_redraw+15F↑j
                 push    ax
                 push    dx
                 push    si
@@ -13244,9 +13252,9 @@ loc_15A4A:                              ; CODE XREF: sub_159A1+3D↑j
 sub_159A1       endp
 
 ; ---------------------------------------------------------------------------
-; START OF FUNCTION CHUNK FOR sub_157BF
+; START OF FUNCTION CHUNK FOR object_redraw
 
-loc_15A66:                              ; CODE XREF: sub_157BF+14B↑j
+loc_15A66:                              ; CODE XREF: object_redraw+14B↑j
                 pop     di
                 pop     bx
                 pop     bp
@@ -13254,18 +13262,19 @@ loc_15A66:                              ; CODE XREF: sub_157BF+14B↑j
                 cmp     word ptr ds:6Eh, 0
                 jz      short nullsub_4
                 call    sub_15938
-; END OF FUNCTION CHUNK FOR sub_157BF
+; END OF FUNCTION CHUNK FOR object_redraw
 ; [00000001 BYTES: COLLAPSED FUNCTION nullsub_4. PRESS NUMPAD+ TO EXPAND]
 
 ; =============== S U B R O U T I N E =======================================
 
+; Adds to the list at es:di every record of the 16 byte table at bp whose box overlaps the box in (dl, dh, ax, bx); ch counts them.
 
-sub_15A76       proc near               ; CODE XREF: sub_157BF+44↑p
-                                        ; sub_157BF+4B↑p
+object_overlap_collect proc near        ; CODE XREF: object_redraw+44↑p
+                                        ; object_redraw+4B↑p
                 sub     bp, 10h
 
-loc_15A79:                              ; CODE XREF: sub_15A76+10↓j
-                                        ; sub_15A76+15↓j ...
+loc_15A79:                              ; CODE XREF: object_overlap_collect+10↓j
+                                        ; object_overlap_collect+15↓j ...
                 add     bp, 10h
                 cmp     word ptr [bp+0Ah], 0FFFFh
                 jz      short locret_15AA5
@@ -13287,9 +13296,9 @@ loc_15A79:                              ; CODE XREF: sub_15A76+10↓j
                 jmp     short loc_15A79
 ; ---------------------------------------------------------------------------
 
-locret_15AA5:                           ; CODE XREF: sub_15A76+A↑j
+locret_15AA5:                           ; CODE XREF: object_overlap_collect+A↑j
                 retn
-sub_15A76       endp
+object_overlap_collect endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -15158,8 +15167,9 @@ push_group_by_delta endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Recursive worker of push_group_collect: for every object in the list at si (count byte, then position records) queues contact events (type 9, both ways, once per pair via event_pair_once), tests the displaced box with collision_test_cached and recurses into the things that stand in the way; things that cannot be pushed or exhaust the strength budget ds:25E fail (al = FFh); things flagged to fall go through thing_fall. The recursion depth counter ds:6EC allows 1Fh levels, then the stack is reset to ds:20A and the move fails.
 
-sub_1661E       proc near               ; CODE XREF: sub_1661E+11A↓p
+push_group_collect_rec proc near        ; CODE XREF: push_group_collect_rec+11A↓p
                 push    ax
                 push    bx
                 push    cx
@@ -15188,7 +15198,7 @@ sub_1661E       proc near               ; CODE XREF: sub_1661E+11A↓p
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_16644:                              ; CODE XREF: sub_1661E+12↑j
+loc_16644:                              ; CODE XREF: push_group_collect_rec+12↑j
                 mov     ds:6ECh, cl
                 mov     byte ptr ds:757h, 0
 
@@ -15204,7 +15214,7 @@ loc_1664D:                              ; CODE XREF: push_group_collect+2F↑j
                 mov     cl, [si]
                 add     si, 2
 
-loc_1665C:                              ; CODE XREF: sub_1661E+A2↓j
+loc_1665C:                              ; CODE XREF: push_group_collect_rec+A2↓j
                 lodsw
                 and     ax, 0FFFEh
                 mov     bx, ax
@@ -15230,7 +15240,7 @@ loc_1665C:                              ; CODE XREF: sub_1661E+A2↓j
                 pop     ax
                 pop     di
 
-loc_16692:                              ; CODE XREF: sub_1661E+54↑j
+loc_16692:                              ; CODE XREF: push_group_collect_rec+54↑j
                 push    ax
                 push    dx
                 mov     ax, [bx+4]
@@ -15251,7 +15261,7 @@ loc_16692:                              ; CODE XREF: sub_1661E+54↑j
                 pop     ax
                 pop     di
 
-loc_166BF:                              ; CODE XREF: sub_1661E+81↑j
+loc_166BF:                              ; CODE XREF: push_group_collect_rec+81↑j
                 pop     si
                 loop    loc_1665C
                 push    ax
@@ -15275,7 +15285,7 @@ loc_166BF:                              ; CODE XREF: sub_1661E+81↑j
                 dec     cl
                 add     si, 2
 
-loc_166EC:                              ; CODE XREF: sub_1661E+1F1↓j
+loc_166EC:                              ; CODE XREF: push_group_collect_rec+1F1↓j
                 lodsw
                 and     ax, 0FFFEh
                 mov     di, ax
@@ -15292,14 +15302,14 @@ loc_166EC:                              ; CODE XREF: sub_1661E+1F1↓j
                 mov     si, [bx+8]
                 push    di
                 xchg    si, di
-                call    sub_11AB4
+                call    collision_test_cached ; collision_test with a cache of the hit lists: the list for a sprite is stored through the pointer table ds:EE (indexed by byte +14h of its sprite header); an entry of FFFFh means blocked, nonzero = a cached list at ds:5C2, zero = not computed yet (the list is built from ds:4Eh with the same boundary, door rectangle and object tests as collision_test). Called only by push_group_collect_rec.
                 xchg    si, di
                 pop     ax
                 jnz     short loc_1671F
                 jmp     loc_16809
 ; ---------------------------------------------------------------------------
 
-loc_1671F:                              ; CODE XREF: sub_1661E+FC↑j
+loc_1671F:                              ; CODE XREF: push_group_collect_rec+FC↑j
                 cmp     byte ptr ds:757h, 0
                 jz      short loc_1672E
                 cmp     byte ptr [si], 0
@@ -15307,21 +15317,21 @@ loc_1671F:                              ; CODE XREF: sub_1661E+FC↑j
                 jmp     loc_16816
 ; ---------------------------------------------------------------------------
 
-loc_1672E:                              ; CODE XREF: sub_1661E+106↑j
-                                        ; sub_1661E+10B↑j
+loc_1672E:                              ; CODE XREF: push_group_collect_rec+106↑j
+                                        ; push_group_collect_rec+10B↑j
                 cmp     byte ptr [si], 0
                 jz      short loc_16752
                 jns     short loc_16737
                 jmp     short loc_1673E
 ; ---------------------------------------------------------------------------
 
-loc_16737:                              ; CODE XREF: sub_1661E+115↑j
+loc_16737:                              ; CODE XREF: push_group_collect_rec+115↑j
                 push    ax
-                call    sub_1661E
+                call    push_group_collect_rec ; Recursive worker of push_group_collect: for every object in the list at si (count byte, then position records) queues contact events (type 9, both ways, once per pair via event_pair_once), tests the displaced box with collision_test_cached and recurses into the things that stand in the way; things that cannot be pushed or exhaust the strength budget ds:25E fail (al = FFh); things flagged to fall go through thing_fall. The recursion depth counter ds:6EC allows 1Fh levels, then the stack is reset to ds:20A and the move fails.
                 pop     ax
                 jns     short loc_16752
 
-loc_1673E:                              ; CODE XREF: sub_1661E+117↑j
+loc_1673E:                              ; CODE XREF: push_group_collect_rec+117↑j
                 pop     si
                 push    si
                 mov     ax, [si-2]
@@ -15330,14 +15340,14 @@ loc_1673E:                              ; CODE XREF: sub_1661E+117↑j
                 jmp     loc_16816
 ; ---------------------------------------------------------------------------
 
-loc_1674A:                              ; CODE XREF: sub_1661E+127↑j
+loc_1674A:                              ; CODE XREF: push_group_collect_rec+127↑j
                 mov     si, bx
                 call    thing_fall      ; The fall path of a thing (table FB9A), started by gravity_scan or by a push.
                 jmp     loc_16809
 ; ---------------------------------------------------------------------------
 
-loc_16752:                              ; CODE XREF: sub_1661E+113↑j
-                                        ; sub_1661E+11E↑j
+loc_16752:                              ; CODE XREF: push_group_collect_rec+113↑j
+                                        ; push_group_collect_rec+11E↑j
                 mov     es, word ptr [bx+6]
                 mov     si, [bx+8]
                 xor     ah, ah
@@ -15347,7 +15357,7 @@ loc_16752:                              ; CODE XREF: sub_1661E+113↑j
                 jmp     loc_16816
 ; ---------------------------------------------------------------------------
 
-loc_16767:                              ; CODE XREF: sub_1661E+144↑j
+loc_16767:                              ; CODE XREF: push_group_collect_rec+144↑j
                 mov     bx, bp
                 push    si
                 mov     si, di
@@ -15371,7 +15381,7 @@ loc_16767:                              ; CODE XREF: sub_1661E+144↑j
                 pop     ax
                 pop     di
 
-loc_16799:                              ; CODE XREF: sub_1661E+15B↑j
+loc_16799:                              ; CODE XREF: push_group_collect_rec+15B↑j
                 push    ax
                 push    dx
                 mov     ax, [bx+4]
@@ -15392,7 +15402,7 @@ loc_16799:                              ; CODE XREF: sub_1661E+15B↑j
                 pop     ax
                 pop     di
 
-loc_167C6:                              ; CODE XREF: sub_1661E+188↑j
+loc_167C6:                              ; CODE XREF: push_group_collect_rec+188↑j
                 pop     si
                 test    byte ptr [di+3], 10h
                 jz      short loc_167E5
@@ -15405,32 +15415,32 @@ loc_167C6:                              ; CODE XREF: sub_1661E+188↑j
                 jmp     short loc_167E5
 ; ---------------------------------------------------------------------------
 
-loc_167DF:                              ; CODE XREF: sub_1661E+1B8↑j
+loc_167DF:                              ; CODE XREF: push_group_collect_rec+1B8↑j
                 test    byte ptr [bx+di+0Dh], 2
                 jnz     short loc_16816
 
-loc_167E5:                              ; CODE XREF: sub_1661E+1AD↑j
-                                        ; sub_1661E+1BF↑j
+loc_167E5:                              ; CODE XREF: push_group_collect_rec+1AD↑j
+                                        ; push_group_collect_rec+1BF↑j
                 xor     ch, ch
                 mov     si, ds:80h
                 mov     cl, ds:602h
                 or      cl, cl
                 jz      short loc_167FA
 
-loc_167F3:                              ; CODE XREF: sub_1661E+1DA↓j
+loc_167F3:                              ; CODE XREF: push_group_collect_rec+1DA↓j
                 lodsw
                 cmp     ax, di
                 jz      short loc_16809
                 loop    loc_167F3
 
-loc_167FA:                              ; CODE XREF: sub_1661E+1D3↑j
+loc_167FA:                              ; CODE XREF: push_group_collect_rec+1D3↑j
                 mov     si, ds:82h
                 mov     [si], di
                 inc     byte ptr ds:602h
                 add     word ptr ds:82h, 2
 
-loc_16809:                              ; CODE XREF: sub_1661E+FE↑j
-                                        ; sub_1661E+131↑j ...
+loc_16809:                              ; CODE XREF: push_group_collect_rec+FE↑j
+                                        ; push_group_collect_rec+131↑j ...
                 pop     si
                 pop     cx
                 dec     cl
@@ -15438,18 +15448,18 @@ loc_16809:                              ; CODE XREF: sub_1661E+FE↑j
                 jmp     loc_166EC
 ; ---------------------------------------------------------------------------
 
-loc_16812:                              ; CODE XREF: sub_1661E+1EF↑j
+loc_16812:                              ; CODE XREF: push_group_collect_rec+1EF↑j
                 xor     al, al
                 jmp     short loc_1681A
 ; ---------------------------------------------------------------------------
 
-loc_16816:                              ; CODE XREF: sub_1661E+10D↑j
-                                        ; sub_1661E+129↑j ...
+loc_16816:                              ; CODE XREF: push_group_collect_rec+10D↑j
+                                        ; push_group_collect_rec+129↑j ...
                 pop     si
                 pop     cx
                 mov     al, 0FFh
 
-loc_1681A:                              ; CODE XREF: sub_1661E+1F6↑j
+loc_1681A:                              ; CODE XREF: push_group_collect_rec+1F6↑j
                 pop     bx
                 mov     ds:6D6h, bl
                 or      al, al
@@ -15463,7 +15473,7 @@ loc_1681A:                              ; CODE XREF: sub_1661E+1F6↑j
                 pop     bx
                 pop     ax
                 retn
-sub_1661E       endp
+push_group_collect_rec endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -16350,8 +16360,8 @@ loc_16E2B:                              ; CODE XREF: jump_fall_step+9B↑j
                 push    di
                 push    si
                 mov     si, bx
-                call    sub_11A8E
-                call    sub_11CBB
+                call    collision_cache_clear ; Clears the 60h entry pointer table of the collision hit list cache (ds:EE) and resets its free pointer ds:4E to 0BA0h.
+                call    collision_cache_invalidate ; Marks the collision cache entry of the sprite of the object entry in si (index = byte +14h of its sprite header, table ds:EE) as FFFFh.
                 mov     byte ptr ds:602h, 0
                 mov     ax, ds:80h
                 mov     ds:82h, ax
@@ -17301,8 +17311,8 @@ loc_17480:                              ; CODE XREF: creature_move+4CD↑j
                 js      short loc_174E3
                 push    cx
                 push    dx
-                call    sub_11A8E
-                call    sub_11CBB
+                call    collision_cache_clear ; Clears the 60h entry pointer table of the collision hit list cache (ds:EE) and resets its free pointer ds:4E to 0BA0h.
+                call    collision_cache_invalidate ; Marks the collision cache entry of the sprite of the object entry in si (index = byte +14h of its sprite header, table ds:EE) as FFFFh.
                 pop     dx
                 pop     cx
                 mov     byte ptr ds:602h, 0
@@ -21882,7 +21892,7 @@ glyph_blit_planes endp
 ; dx = sprite number, ds:bx = object, es:di = destination. Reads the PCMAN sprite directory at A000:A000 (VRAM plane 2, or plane 3 when the directory word's high byte is >= 6, read map select 2/3), copies hot_x/hot_y into object+4/+6 and then rep movsw's the w,h header plus bitmap into RAM. Traced in tools/dosemu (reads at 1000:8E1A come from VRAM offsets A000h+(dir+6)*16). Record format: tools/pcman.py. [ported from cadaver1/cad 0x18d86 by sig16 match]
 
 sprite_load_from_vram proc near         ; CODE XREF: anim_update_all+4A↑p
-                                        ; sub_14A73+1CB↑p
+                                        ; object_entries_build+1CB↑p
                 push    ax
                 push    bx
                 push    cx
@@ -24561,7 +24571,7 @@ key_wait_nonzero endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_19E31       proc near               ; CODE XREF: sub_157BF+13A↑p
+sub_19E31       proc near               ; CODE XREF: object_redraw+13A↑p
                 push    ds
                 mov     es, word ptr ds:75Ah
                 mov     ds, bp
@@ -25819,7 +25829,7 @@ loc_1A640:                              ; CODE XREF: seg000:A64C↓j
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1A676       proc near               ; CODE XREF: sub_157BF+C3↑p
+sub_1A676       proc near               ; CODE XREF: object_redraw+C3↑p
                 jmp     short $+2
 sub_1A676       endp
 
