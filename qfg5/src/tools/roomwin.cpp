@@ -1,7 +1,9 @@
 // roomwin <DATA dir> [panoId] [--script "commands"] [--quit-after ms]
 //
 // A window on the room views: left click looks, right click acts (the caption shows the line the engine would speak), arrows or dragging turn,
-// Page Up / Page Down change the view, Esc quits. Room scripts, characters and overlay graphics are not shown.
+// Page Up / Page Down change the view, V turns the voice off and on, Esc quits. Room scripts, characters and overlay graphics are not shown.
+// Lines with a recording (CDA.SPK) are spoken. The game has next to none for looking and acting, so T plays the recorded lines of the room's
+// message trees one after another (the characters' dialogue).
 //
 // Exits and view switches (the polygons the hero walks into) are followed by right clicking them, or left clicking where there is no noun; so
 // are the doors the room's script opens, where it is known which spot or noun does it. X outlines the polygons (green = another room, yellow =
@@ -13,11 +15,13 @@
 // to a location; X marks the locations.
 //
 // --script runs without a window: commands separated by ';' are "look x y", "act x y", "turn degrees", "next", "shot file.png",
-// "exits" (list the triggers), "face n" (turn towards trigger n), "take n" (way out n), "back", "map", "outlines" (toggle).
+// "talk" (the next recorded line), "exits" (list the triggers), "face n" (turn towards trigger n), "take n" (way out n), "back", "map", "outlines" (toggle).
+#include "../audio.h"
 #include "../caption.h"
 #include "../game.h"
 #include "../render.h"
 #include "../roomassets.h"
+#include "../roomview.h"
 #include "../roomexits.h"
 #include "../rooms.h"
 #include "../spk.h"
@@ -32,6 +36,7 @@
 #ifdef _WIN32
 	#include <windows.h>
 	#include <windowsx.h>
+	#include <mmsystem.h>
 #endif
 
 namespace {
@@ -52,6 +57,11 @@ struct Way {
 	bool script;         ///< only through the room's script
 };
 
+/// A line with a recording.
+struct Recorded {
+	std::string text, voice;
+};
+
 struct Viewer {
 	SpkArchive cdn;
 	std::unique_ptr<QgfFont> font;
@@ -68,8 +78,21 @@ struct Viewer {
 	std::unique_ptr<WorldMap> world;                   // NULL if the map data is missing
 	std::vector<uint8_t> mapPicture;
 	bool onMap;
+	SpkArchive cda;                      // the voice archive, open for as long as `voices`
+	std::unique_ptr<VoiceBank> voices;   // NULL if it is missing
+	std::vector<uint8_t> sound;          // the WAVE image being played
+	bool audible;                        // play voices (not in script mode)
+	std::vector<Recorded> recorded;      // the recorded lines of the room `recordedRoom`
+	int recordedRoom;
+	size_t nextRecorded;
 
-	Viewer() : index(0), captionEnd(0), heading(0), outlines(false), onMap(false) {
+	Viewer() : index(0), captionEnd(0), heading(0), outlines(false), onMap(false), audible(false), recordedRoom(-1), nextRecorded(0) {
+	}
+
+	~Viewer() {
+		silence();
+		if (voices)
+			spkClose(&cda);
 	}
 
 	bool open(const std::string &dataDir) {
@@ -95,6 +118,8 @@ struct Viewer {
 				world.reset();
 			spkClose(&hdn);
 		}
+		if (spkOpen(&cda, (dataDir + "/CDA.SPK").c_str(), err, sizeof err) >= 0)
+			voices.reset(new VoiceBank(&cda));
 		if (!ok) {
 			fprintf(stderr, "caption font unavailable\n");
 			return false;
@@ -118,9 +143,8 @@ struct Viewer {
 		assets = std::move(a);
 		renderer.reset(new Renderer(kWidth, kHeight));
 		renderer->setRoom(&assets->nod, &assets->pano, assets->zzz.empty() ? NULL : &assets->zzz);
-		game.reset(new Game());
+		newGame();
 		game->addTree(assets->contextTree, assets->context);
-		captionEnd = 0;
 		PanoCamera cam = assets->camera(0, kWidth, kHeight);
 		heading = cam.columnAzimuth(assets->pano.firstColumn + assets->pano.columns / 2.0);
 		turn(0);
@@ -143,9 +167,8 @@ struct Viewer {
 		if (!world)
 			return false;
 		onMap = true;
-		game.reset(new Game());
+		newGame();
 		game->addTree(WorldMap::kTree, world->names);
-		captionEnd = 0;
 		return true;
 	}
 
@@ -319,6 +342,72 @@ struct Viewer {
 		return assets->nounAt(assets->camera(heading, kWidth, kHeight), x, y);
 	}
 
+	/// A fresh engine state for the view entered; whatever was being said stops.
+	void newGame() {
+		silence();
+		game.reset(new Game());
+		if (voices)
+			attachVoices(*game, *voices);
+		captionEnd = 0;
+	}
+
+	void silence() {
+		#ifdef _WIN32
+		if (!sound.empty())
+			PlaySoundA(NULL, NULL, 0);
+		#endif
+		sound.clear();
+	}
+
+	/// Play a recording, if there is one of this name.
+	void play(const std::string &name) {
+		silence();
+		PcmAudio pcm;
+		if (!audible || !voices || !voices->decode(name, &pcm))
+			return;
+		sound = wavImage(pcm);
+		#ifdef _WIN32
+		if (!PlaySoundA((LPCSTR)&sound[0], NULL, SND_MEMORY | SND_ASYNC | SND_NODEFAULT))
+			fprintf(stderr, "cannot play %s\n", name.c_str());
+		#endif
+	}
+
+	/// Collect the recorded lines of a room: its message trees are numbered from the room number up to the next ten.
+	void loadRecorded(int room) {
+		recorded.clear();
+		recordedRoom = room;
+		nextRecorded = 0;
+		for (int tree = room - room % 10; voices && tree < room - room % 10 + 10; tree++) {
+			const SpkEntry *e = spkFindId(&cdn, 5, tree);
+			uint8_t *data = e ? spkRead(&cdn, e) : NULL;
+			QgmTree t;
+			std::string msg;
+			if (data && qgmParse(data, e->size, &t, &msg)) {
+				for (size_t i = 0; i < t.nodes.size(); i++) {
+					const QgmNode &n = t.nodes[i];
+					const Recorded line = {n.text, qgmVoiceName('a', tree, n.noun, n.verb, n.cond, n.seq)};
+					if (voices->has(line.voice))
+						recorded.push_back(line);
+				}
+			}
+			free(data);
+		}
+	}
+
+	/// Show and play the next recorded line of this room. False if there is none.
+	bool talk() {
+		const int room = onMap ? WorldMap::kRoom : assets->room;
+		if (room != recordedRoom)
+			loadRecorded(room);
+		if (recorded.empty())
+			return false;
+		const Recorded &line = recorded[nextRecorded++ % recorded.size()];
+		caption = captionLayout(*font, line.text);
+		captionEnd = game->now() + voices->durationMs(line.voice) + 300;
+		play(line.voice);
+		return true;
+	}
+
 	/// After something was said (or not): show the newest line until it is over.
 	void speak(bool spoke) {
 		if (!spoke || game->dialog().empty()) {
@@ -328,6 +417,18 @@ struct Viewer {
 		const DialogLine &d = game->dialog().back();
 		caption = captionLayout(*font, d.text);
 		captionEnd = d.endMs;
+		play(d.voice);   // silent unless the line was recorded
+	}
+
+	/// For script output: the newest line's recording and its length.
+	std::string recording() const {
+		const DialogLine &d = game->dialog().back();
+		PcmAudio pcm;
+		if (!d.hasVoice || !voices || !voices->decode(d.voice, &pcm))
+			return " [no recording]";
+		char text[64];
+		snprintf(text, sizeof text, " [%s, %u ms]", d.voice.c_str(), pcm.durationMs());
+		return text;
 	}
 
 	void click(int x, int y, int verb) {
@@ -471,8 +572,9 @@ bool runScript(Viewer &v, const std::string &script) {
 			else if (v.place().first != from.first)
 				printf("%s %d %d: went to view %u\n", word, x, y, v.panos[v.index]);
 			else
-				printf("%s %d %d: noun %d%s%s: %s\n", word, x, y, noun, spot.empty() ? "" : ", spot ", spot.c_str(),
-				       v.game->dialog().size() > said ? v.game->dialog().back().text.c_str() : "(nothing)");
+				printf("%s %d %d: noun %d%s%s: %s%s\n", word, x, y, noun, spot.empty() ? "" : ", spot ", spot.c_str(),
+				       v.game->dialog().size() > said ? v.game->dialog().back().text.c_str() : "(nothing)",
+				       v.game->dialog().size() > said ? v.recording().c_str() : "");
 		} else if (!strcmp(word, "exits")) {
 			const PanoCamera cam = v.assets->camera(v.heading, kWidth, kHeight);
 			for (size_t i = 0; i < v.assets->rgd.triggers.size(); i++) {
@@ -509,6 +611,16 @@ bool runScript(Viewer &v, const std::string &script) {
 			if (!v.enter((v.index + 1) % v.panos.size()))
 				return false;
 			printf("view %u\n", v.panos[v.index]);
+		} else if (!strcmp(word, "talk")) {
+			if (v.talk()) {
+				const Recorded &line = v.recorded[(v.nextRecorded - 1) % v.recorded.size()];
+				PcmAudio pcm;
+				v.voices->decode(line.voice, &pcm);
+				printf("talk: %zu of %zu [%s, %u ms] %s\n", (v.nextRecorded - 1) % v.recorded.size() + 1, v.recorded.size(), line.voice.c_str(),
+				       pcm.durationMs(), line.text.c_str());
+			} else {
+				printf("talk: no recorded lines here\n");
+			}
 		} else if (!strcmp(word, "map")) {
 			printf("map: %s\n", v.openMap() ? "shown" : "not available");
 		} else if (!strcmp(word, "shot") && sscanf(cmd.c_str(), "%*s %511s", file) == 1) {
@@ -646,6 +758,13 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 			redraw(hwnd);
 		} else if (wparam == VK_PRIOR || wparam == VK_NEXT) {
 			changeView(hwnd, wparam == VK_PRIOR ? -1 : 1);
+		} else if (wparam == 'T') {
+			if (v.talk())
+				redraw(hwnd);
+		} else if (wparam == 'V') {
+			v.audible = !v.audible;
+			if (!v.audible)
+				v.silence();
 		} else if (wparam == 'M') {
 			if (v.openMap())
 				redraw(hwnd);
@@ -735,6 +854,7 @@ int main(int argc, char **argv) {
 		return 2;
 	}
 	Viewer v;
+	v.audible = script.empty();
 	if (!v.open(dataDir))
 		return 1;
 	std::vector<uint32_t>::const_iterator it = std::find(v.panos.begin(), v.panos.end(), pano);

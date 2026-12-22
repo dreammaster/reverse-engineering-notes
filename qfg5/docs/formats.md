@@ -133,6 +133,8 @@ count * { u16 noun,verb,cond,seq  u16 mode  u16 subCount  u16 nameCount  u16 fla
   `qgm_voice_name()` / `tools/qgm.py` implement the builder.
 * `voiceNames` (per node, upper case, `A`-prefixed) are variant names stored in the tree (e.g. `A04J0108.021`, `.031`: the `cond` digits and
   `seq` vary per sub-message); only about a third (1703 of 5279) exist in `CDA.SPK`, so the engine must tolerate missing voice files.
+* What is recorded: mostly character dialogue. Of 2824 look lines (verb 1) 2 have a WAV and of 1382 act lines (verb 4) 13, so scenery
+  descriptions are text only in the game; 941 of 3757 verb 8 lines have one.
 * Message text is game content: `qgmdump --text` prints it but nothing here is committed.
 
 ## Lip-sync tracks (CDA.SPK type 9) – **verified** (`tools/cda_sync.py`, all 3894 parse, no leftover bytes)

@@ -21,7 +21,9 @@ struct PcmAudio {
 /* Decodes a RIFF WAVE file (PCM 8/16 bit or MS-ADPCM). Returns false on a malformed or unsupported file. */
 bool wavDecode(const uint8_t *data, size_t size, PcmAudio *out);
 
-/* Writes 16-bit PCM as a canonical WAVE file; returns false if the file cannot be written. */
+/* 16-bit PCM as the bytes of a canonical WAVE file (44 byte header). */
+std::vector<uint8_t> wavImage(const PcmAudio &a);
+/* Writes wavImage(a) to a file; returns false if the file cannot be written. */
 bool wavWrite(const char *path, const PcmAudio &a);
 
 #endif

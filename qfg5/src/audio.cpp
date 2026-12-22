@@ -135,36 +135,40 @@ bool wavDecode(const uint8_t *d, size_t size, PcmAudio *out) {
 	return true;
 }
 
+std::vector<uint8_t> wavImage(const PcmAudio &a) {
+	const uint32_t dataBytes = (uint32_t)(a.samples.size() * 2);
+	std::vector<uint8_t> out(44 + (size_t)dataBytes);
+	size_t at = 0;
+	const auto text = [&](const char *t) {
+		memcpy(&out[at], t, strlen(t));
+		at += strlen(t);
+	};
+	const auto number = [&](uint32_t v, int bytes) {
+		for (int i = 0; i < bytes; i++)
+			out[at++] = (uint8_t)(v >> (8 * i));
+	};
+	text("RIFF");
+	number(36 + dataBytes, 4);
+	text("WAVEfmt ");
+	number(16, 4);
+	number(1, 2);   // PCM
+	number((uint32_t)a.channels, 2);
+	number((uint32_t)a.rate, 4);
+	number((uint32_t)(a.rate * a.channels * 2), 4);
+	number((uint32_t)(a.channels * 2), 2);
+	number(16, 2);
+	text("data");
+	number(dataBytes, 4);
+	for (size_t i = 0; i < a.samples.size(); i++)
+		number((uint16_t)a.samples[i], 2);
+	return out;
+}
+
 bool wavWrite(const char *path, const PcmAudio &a) {
 	FILE *f = fopen(path, "wb");
 	if (!f)
 		return false;
-	uint32_t dataBytes = (uint32_t)(a.samples.size() * 2);
-	uint8_t h[44];
-	memcpy(h, "RIFF", 4);
-	uint32_t v = 36 + dataBytes;
-	memcpy(h + 4, &v, 4);
-	memcpy(h + 8, "WAVEfmt ", 8);
-	v = 16;
-	memcpy(h + 16, &v, 4);
-	uint16_t w = 1;
-	memcpy(h + 20, &w, 2);
-	w = (uint16_t)a.channels;
-	memcpy(h + 22, &w, 2);
-	v = (uint32_t)a.rate;
-	memcpy(h + 24, &v, 4);
-	v = (uint32_t)a.rate * a.channels * 2;
-	memcpy(h + 28, &v, 4);
-	w = (uint16_t)(a.channels * 2);
-	memcpy(h + 32, &w, 2);
-	w = 16;
-	memcpy(h + 34, &w, 2);
-	memcpy(h + 36, "data", 4);
-	memcpy(h + 40, &dataBytes, 4);
-	bool ok = fwrite(h, 1, 44, f) == 44;
-	for (size_t i = 0; ok && i < a.samples.size(); i++) {
-		uint8_t b[2] = {(uint8_t)(a.samples[i] & 255), (uint8_t)((uint16_t)a.samples[i] >> 8)};
-		ok = fwrite(b, 1, 2, f) == 2;
-	}
+	const std::vector<uint8_t> image = wavImage(a);
+	const bool ok = fwrite(&image[0], 1, image.size(), f) == image.size();
 	return fclose(f) == 0 && ok;
 }
