@@ -111,21 +111,40 @@ uint32_t Game::kill_pointer(uint32_t, uint32_t) {
 	return 0;
 }
 
-// The FLC player of the combat animations (types 4 of the animation records): the engine only needs the number of frames of the file, which the front end looks up.
-// sub_8447C(player state, resource id) opens it (0 = opened, the frame count in the state's word +6), sub_84688 shows the first frame, sub_84590 closes it.
+// The animations of a fight. The engine only keeps the file and the frame number; the front end decodes and draws (CombatHost::video).
+// sub_8447C(player state, file name) opens an FLC (0 = opened, the frame count in the state's word +6), sub_84688 steps to the next frame, sub_84590 closes it.
+std::string Game::readName(uint32_t addr) {
+	std::string name;
+	for (uint32_t i = 0; i < 64 && rd8(addr + i); i++)
+		name += (char)rd8(addr + i);
+	return name;
+}
+
 uint32_t Game::sub_8447C(uint32_t eax, uint32_t edx, uint32_t) {
-	uint32_t frames = animFrames ? animFrames(std::to_string(edx) + ".FLC") : 0;
-	if (!frames)
-		frames = 8;
-	wr16(eax + 6, frames);
+	Anim &a = _flics[eax];
+	a.file = readName(edx);
+	a.frame = 0;
+	uint32_t frames = animFrames ? animFrames(a.file) : 0;
+	wr16(eax + 6, frames ? frames : 8);
 	return 0;
 }
 
-uint32_t Game::sub_84688(uint32_t, uint32_t, uint32_t) {
+uint32_t Game::sub_84688(uint32_t eax, uint32_t, uint32_t) {
+	std::map<uint32_t, Anim>::iterator it = _flics.find(eax);
+	if (it != _flics.end())
+		it->second.frame++;
 	return 0;
 }
 
-uint32_t Game::sub_84590(uint32_t, uint32_t) {
+uint32_t Game::sub_84590(uint32_t eax, uint32_t) {
+	_flics.erase(eax);
+	return 0;
+}
+
+uint32_t Game::drawFlic(uint32_t state, uint32_t rect) {
+	std::map<uint32_t, Anim>::iterator it = _flics.find(state);
+	if (it != _flics.end() && combatHost)
+		combatHost->video(it->second.file, it->second.frame, (int16_t)rd16(rect), (int16_t)rd16(rect + 2), (int16_t)rd16(rect + 4), (int16_t)rd16(rect + 6));
 	return 0;
 }
 
@@ -169,13 +188,28 @@ uint32_t Game::send_event_(uint32_t eax, uint32_t, uint32_t, uint32_t, uint32_t)
 	return 0;
 }
 
-// q_open(file name): the Q video of a monster's animation; the engine only reads the frame count of its header (_qHeader + 0xA)
+// q_open(file name): the Q video of a monster's animation (its frame count goes to _qHeader + 0xA), q_load the next frame
 uint32_t Game::q_open(uint32_t eax, uint32_t, uint32_t) {
-	std::string name;
-	for (uint32_t i = 0; i < 64 && rd8(eax + i); i++)
-		name += (char)rd8(eax + i);
-	uint32_t frames = animFrames ? animFrames(name) : 0;
+	_qAnim.file = readName(eax);
+	_qAnim.frame = 0;
+	uint32_t frames = animFrames ? animFrames(_qAnim.file) : 0;
 	wr16(0xE85CAu, frames ? frames : 8);
+	return 0;
+}
+
+uint32_t Game::q_load(uint32_t) {
+	_qAnim.frame++;
+	return 0;
+}
+
+uint32_t Game::q_close(uint32_t) {
+	_qAnim = Anim();
+	return 0;
+}
+
+uint32_t Game::sub_850DC(uint32_t, uint32_t ebx, uint32_t) {
+	if (!_qAnim.file.empty() && combatHost)
+		combatHost->video(_qAnim.file, _qAnim.frame, (int16_t)rd16(ebx), (int16_t)rd16(ebx + 2), (int16_t)rd16(ebx + 4), (int16_t)rd16(ebx + 6));
 	return 0;
 }
 

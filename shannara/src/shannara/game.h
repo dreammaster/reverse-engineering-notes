@@ -310,11 +310,17 @@ public:
 	uint32_t sub_84590(uint32_t eax, uint32_t s);
 	std::function<uint32_t(const std::string &)> animFrames;   // the number of frames of an animation file (NNNN.FLC or a .Q name; 0: unknown)
 	uint32_t q_open(uint32_t eax, uint32_t edx, uint32_t s);
+	uint32_t q_load(uint32_t s);
+	uint32_t q_close(uint32_t s);
+	uint32_t sub_850DC(uint32_t edx, uint32_t ebx, uint32_t s);       // shows the Q video's frame in the rectangle at ebx
+	uint32_t drawFlic(uint32_t state, uint32_t rect);                 // sub_23320: the same for the FLC player at `state`
 	// The combat screen: the translated code's drawing calls (tools/gen_combat.py renames them to these); a host draws them
 	struct CombatHost {
 		virtual ~CombatHost() {}
 		virtual void picture(uint32_t id, int x, int y) = 0;                 // picture id (file << 8 | entry) at offset x, y
 		virtual void rect(int x1, int y1, int x2, int y2, int color, bool fill) = 0;
+		/** Frame `frame` (from 1) of an animation file (NNNN.FLC or .Q) in the rectangle x1,y1..x2,y2: the top left part of the video. */
+		virtual void video(const std::string &file, int frame, int x1, int y1, int x2, int y2) { (void)file; (void)frame; (void)x1; (void)y1; (void)x2; (void)y2; }
 		virtual void begin() {}                                              // a fight starts ...
 		virtual void end() {}                                                // ... and ends
 		virtual void pump(uint32_t ms) { (void)ms; }                        // the code waits ms (0: looks for a key): show the screen, feed input
@@ -328,6 +334,10 @@ public:
 	uint32_t _cbPic = 0, _cbColor = 0;
 	bool inFight = false;
 	int _cbX = 0, _cbY = 0;
+	struct Anim { std::string file; int frame = 0; };
+	Anim _qAnim;                             // the open Q video ...
+	std::map<uint32_t, Anim> _flics;         // ... and FLC players, by the address of their state
+	std::string readName(uint32_t addr);
 	uint32_t defeatChoice = 0;               // after a lost fight: 0 gives up (the result stays -1), 1 tries again, 2 restores a saved game
 	uint32_t autoKey = 0;                    // the key pressed when none is queued (the headless fight: 'a' = attack)
 	std::vector<uint32_t> combatKeys;        // what the player pressed during the fight (get_event)
@@ -363,6 +373,9 @@ public:
 #define HAVE_start_encounter_
 #define HAVE_rand_
 #define HAVE_q_open
+#define HAVE_q_load
+#define HAVE_q_close
+#define HAVE_sub_850DC
 #define HAVE_set_offsets_
 #define HAVE_display_pic
 #define HAVE_gxSaveColors

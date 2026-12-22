@@ -26,7 +26,27 @@ namespace {
 /** The fight's screen; SHANNARA_FIGHT_SHOT=file.ppm saves it the first time the fight waits for a key, SHANNARA_FIGHT_SHOT2 after 6 keys. */
 struct ShotView : public Shannara::CombatView {
 	ShotView(Shannara::Screen &s, Shannara::PictureSource &p, Shannara::Game &g) : CombatView(s, p), screen(s), game(g), done(false), done2(false) {}
-	virtual void pump(uint32_t) {
+	int qSeen = 0, flcSeen = 0;
+	virtual void video(const std::string &file, int frame, int x1, int y1, int x2, int y2) {
+		CombatView::video(file, frame, x1, y1, x2, y2);
+		if (getenv("SHANNARA_TRACE_VIDEO"))
+			fprintf(stderr, "video %s frame %d at %d,%d..%d,%d\n", file.c_str(), frame, x1, y1, x2, y2);
+		const char *prefix = getenv("SHANNARA_VIDEO_SHOT");          // save the screen at some frames of each kind: PREFIXq.ppm, PREFIXf.ppm
+		if (!prefix)
+			return;
+		const bool flc = file.find(".FLC") != std::string::npos;
+		int &seen = flc ? flcSeen : qSeen;
+		if (++seen != 6)
+			return;
+		std::vector<unsigned char> rgb(640 * 480 * 3);
+		screen.surface().toRgb(&rgb[0]);
+		if (FILE *f = fopen((std::string(prefix) + (flc ? "f.ppm" : "q.ppm")).c_str(), "wb")) {
+			fputs("P6\n640 480\n255\n", f);
+			fwrite(&rgb[0], 1, rgb.size(), f);
+			fclose(f);
+		}
+	}
+				virtual void pump(uint32_t) {
 		const char *file = getenv("SHANNARA_FIGHT_SHOT");
 		if (!done && file && game._eventCalls)
 			done = true;
@@ -99,6 +119,15 @@ int main(int argc, char **argv) {
 			int r;
 			is >> r;
 			ui.gotoRoom(r);
+		} else if (op == "peek") {         // peek ADDR COUNT: words of the game's memory
+			std::string a;
+			int n = 1;
+			is >> a >> n;
+			const uint32_t addr = (uint32_t)strtoul(a.c_str(), NULL, 0);
+			printf("%X:", addr);
+			for (int i = 0; i < n; i++)
+				printf(" %d", (int16_t)ui.game().rd16(addr + 2 * i));
+			printf("\n");
 		} else if (op == "info") {
 			printf("room %d exits %X picture %X\n", ui.room(), ui.exits(), 0);
 		} else if (op == "blocks") {      // blocks ID: the text of message index ID in every block (to find a dialog string's block)

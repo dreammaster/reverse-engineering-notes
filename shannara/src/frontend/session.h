@@ -9,6 +9,7 @@
 #include <string>
 
 #include "common/files.h"
+#include "shannara/combatview.h"
 #include "shannara/game.h"
 #include "shannara/interface.h"
 #include "shannara/music.h"
@@ -45,7 +46,7 @@ public:
 			if (_vidFiles.setFolder(v))
 				_pics->setVideos(&_vidFiles);
 		_ui.reset(new Interface(*_game, *_pics));
-		_game->animFrames = &animFrames;
+		_game->animFrames = &Shannara::CombatView::frameCount;
 		if (_music.open(_files))                 // the music is optional
 			_game->music = &_music;
 		return _ui->begin();
@@ -81,28 +82,6 @@ public:
 	const Legend::MessageFile &messages() const { return _messages; }
 
 private:
-	/** The frame count of a combat animation: the word of its header (NNNN.FLC at 6, a .Q video at 10), looked for in SHANNARA_ANIMDIRS. */
-	static uint32_t animFrames(const std::string &file) {
-		std::string dirs = getenv("SHANNARA_ANIMDIRS") ? getenv("SHANNARA_ANIMDIRS") : "game_out/flics/FLICS;game_out/pics;game_out/q;game_out/vid";
-		const size_t offset = file.size() > 4 && file.compare(file.size() - 4, 4, ".FLC") == 0 ? 6 : 10;
-		size_t at = 0;
-		while (at <= dirs.size()) {
-			size_t semi = dirs.find(';', at);
-			std::string d = dirs.substr(at, semi == std::string::npos ? std::string::npos : semi - at);
-			if (FILE *f = fopen((d + "/" + file).c_str(), "rb")) {
-				unsigned char h[12] = {0};
-				size_t got = fread(h, 1, sizeof h, f);
-				fclose(f);
-				if (got == sizeof h)
-					return (uint32_t)(h[offset] | (h[offset + 1] << 8));
-			}
-			if (semi == std::string::npos)
-				break;
-			at = semi + 1;
-		}
-		return 0;
-	}
-
 	static const Legend::RgnFile *rgn(int n) {
 		GameSession &s = *_self;
 		if (!s._rgn.count(n)) {

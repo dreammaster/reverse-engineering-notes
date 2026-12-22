@@ -2,6 +2,12 @@
 #ifndef SHANNARA_COMBATVIEW_H
 #define SHANNARA_COMBATVIEW_H
 
+#include <map>
+#include <memory>
+#include <string>
+
+#include "legend/flic.h"
+#include "legend/qvideo.h"
 #include "shannara/game.h"
 #include "shannara/interface.h"
 #include "shannara/screen.h"
@@ -11,12 +17,23 @@ namespace Shannara {
 class CombatView : public Game::CombatHost {
 public:
 	CombatView(Screen &screen, PictureSource &pics);
+	/** An animation file (NNNN.FLC or a .Q video) from the folders of SHANNARA_ANIMDIRS. */
+	static bool readFile(const std::string &file, std::vector<byte> &data);
+	/** Its frame count: the word of the header (FLC at 6, Q at 10). */
+	static uint32_t frameCount(const std::string &file);
+	virtual void video(const std::string &file, int frame, int x1, int y1, int x2, int y2);
 	virtual void picture(uint32_t id, int x, int y);
 	virtual void rect(int x1, int y1, int x2, int y2, int color, bool fill);
 
 private:
 	Screen &_screen;
 	PictureSource &_pics;
+	struct Video {
+		std::unique_ptr<Legend::FlicPlayer> flic;
+		std::unique_ptr<Legend::QVideo> q;
+		int frame = 0;
+	};
+	std::map<std::string, Video> _videos;
 };
 
 } // namespace Shannara

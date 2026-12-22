@@ -59,6 +59,9 @@ uint32_t display_palette(uint32_t s) { (void)s; return stub("display_palette"); 
 #ifndef HAVE_display_pic
 uint32_t display_pic(uint32_t eax, uint32_t s) { (void)eax; (void)s; return stub("display_pic"); }
 #endif
+#ifndef HAVE_drawFlic
+uint32_t drawFlic(uint32_t s) { (void)s; return stub("drawFlic"); }
+#endif
 #ifndef HAVE_draw_background
 uint32_t draw_background(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t s) { (void)eax; (void)edx; (void)ebx; (void)ecx; (void)s; return stub("draw_background"); }
 #endif

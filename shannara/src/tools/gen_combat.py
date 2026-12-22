@@ -25,6 +25,7 @@ se = text.index("\n}\n", si)
 body = re.sub(r"eax = choice_dialog_\(g, [^;]*\);", "eax = g.defeatChoice;", text[si:se])
 body = re.sub(r"eax = sub_2A1F0\(g, [^;]*\);", "goto L_17C76;        // giving up: the lost result goes back to the caller (the front end shows the menu)", body)
 text = text[:si] + body + text[se:]
+text = re.sub(r"eax = sub_23320\(g, eax, edx, (\(sp - \d+\))\);", "eax = g.drawFlic(eax, edx);", text)        # the FLC frame on the screen
 text = text.replace("dispatch_by_address", "dispatch_combat_by_address")        # the hooks reached by address: a dispatcher of its own
 text = re.sub(r"^void registerObjectHandlers\(Game &g\);\n", "", text, flags=re.M)
 text = re.sub(r"(?ms)^void registerObjectHandlers\(Game &g\) \{.*?^\}\n", "", text)
