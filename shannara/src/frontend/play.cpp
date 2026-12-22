@@ -92,7 +92,38 @@ int main(int argc, char **argv) {
 	session.game().sound = &printSound;
 	std::ifstream sf(argv[3]);
 	std::string line;
+	std::vector<int> answers;     // the choice boxes' answers, in order (the last item when they run out)
+	size_t answered = 0;
+	int shots = 0;
+	session.game().chooser = [&answers, &answered, &shots, &session](const std::string &title, const std::vector<std::string> &items) -> int {
+		if (const char *prefix = getenv("SHANNARA_CHOICE_SHOT")) {      // each box over the screen, to PREFIXn.ppm
+			Shannara::Screen s;
+			if (session.ui().render(s)) {
+				Shannara::CombatView view(s, session.pictures(), false);
+				view.drawChoices(title, items);
+				std::vector<unsigned char> rgb(640 * 480 * 3);
+				s.surface().toRgb(&rgb[0]);
+				if (FILE *f = fopen((std::string(prefix) + std::to_string(shots++) + ".ppm").c_str(), "wb")) {
+					fprintf(f, "P6\n640 480\n255\n");
+					fwrite(&rgb[0], 1, rgb.size(), f);
+					fclose(f);
+				}
+			}
+		}
+		printf("choice \"%s\":", title.substr(0, 60).c_str());
+		for (size_t i = 0; i < items.size(); i++)
+			printf(" [%s]", items[i].c_str());
+		const int k = answered < answers.size() ? answers[answered++] : (int)items.size();
+		printf(" -> %d\n", k);
+		return k;
+	};
 	while (std::getline(sf, line)) {
+		if (session.game().hostRequest != Shannara::Game::kNoRequest) {
+			static const char *names[] = {"", "save", "restore", "restart", "quit"};
+			printf("request: %s\n", names[session.game().hostRequest]);
+			if (!session.serveRequest("play.sav"))
+				break;
+		}
 		std::istringstream is(line);
 		std::string op;
 		is >> op;
@@ -105,6 +136,15 @@ int main(int argc, char **argv) {
 			is >> x >> y;
 			ui.pointerMoved(x, y);
 			ui.pointerClicked(x, y);
+		} else if (op == "answer") {     // answer K...: the next choice boxes' answers, in order (the last item when they run out)
+			int k;
+			while (is >> k)
+				answers.push_back(k);
+		} else if (op == "key") {          // key C|NUMBER: a key of the main screen (menus)
+			std::string tok;
+			is >> tok;
+			const int k = tok.size() == 1 && !isdigit((unsigned char)tok[0]) ? tok[0] : (int)strtoul(tok.c_str(), NULL, 0);
+			printf("key %d handled %d\n", k, (int)ui.keyPressed(k));
 		} else if (op == "shot") {
 			std::string file;
 			is >> file;
@@ -196,16 +236,6 @@ int main(int argc, char **argv) {
 			int n;
 			is >> n;
 			std::string tok;              // a key number, or X,Y for a click
-			std::vector<int> answers;     // the choice boxes' answers, in order (the last item when they run out)
-			size_t answered = 0;
-			ui.game().chooser = [&answers, &answered](const std::string &title, const std::vector<std::string> &items) -> int {
-				printf("choice \"%s\":", title.substr(0, 60).c_str());
-				for (size_t i = 0; i < items.size(); i++)
-					printf(" [%s]", items[i].c_str());
-				const int k = answered < answers.size() ? answers[answered++] : (int)items.size();
-				printf(" -> %d\n", k);
-				return k;
-			};
 			while (is >> tok) {
 				const size_t comma = tok.find(',');
 				if (tok[0] == 'c') {          // cK: answer the next choice box with item K

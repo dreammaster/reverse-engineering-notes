@@ -70,6 +70,10 @@ public:
 	ClickResult click(int x, int y);
 	/** Runs the command a click settled; returns the text it printed (what the message window shows), pieces joined by a space. */
 	std::string run(const ClickResult &r);
+	/** A routine of the original outside a command (a menu): its text becomes the message, its conversations and cutscene start. */
+	void runRoutine(const std::function<void()> &routine);
+	/** The UNDO button: back to the state before the last command. */
+	void undoLast();
 	/** The label the original shows over the picture's lower edge for the object under (x, y) (its default command, "Look at the branches"), or "" over nothing. */
 	std::string hoverLabel(int x, int y);
 	/** The command line for an object's default verb ("Look at the branches"), as build_command_line? writes it. */
@@ -112,6 +116,10 @@ public:
 	/** The lines of queued conversations, and one of them as the screen showing it; used by a front end for the lines spoken during a fight. */
 	std::vector<DialogLine> linesFor(const std::vector<Game::Dialog> &dialogs);
 	bool renderDialogLine(Screen &screen, const DialogLine &line);
+	/** A key of the main screen (handle_key_event?'s menus): H / ? / F1 help, Q / Esc quit, S / F5 save, R / F6 restore; a character, or 0x13B.. for F1.. . */
+	bool keyPressed(int key);
+	/** Called before a command changes the game (the front end keeps the state for UNDO). */
+	std::function<void()> beforeCommand;
 	/** Time passes (milliseconds): the room's picture animations (load_pic_sequence?) run on the original's rules, each frame XORed onto the picture. */
 	void advance(uint32_t ms);
 	const std::string &message() const { return _message; }

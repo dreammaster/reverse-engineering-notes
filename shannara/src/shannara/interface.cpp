@@ -11,6 +11,11 @@ uint32_t sub_101E8(Game &g, uint32_t eax, uint32_t argp);
 uint32_t object_get_display_name_(Game &g, uint32_t eax, uint32_t argp);
 uint32_t build_command_line_(Game &g, uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t argp);
 
+uint32_t sub_221C4(Game &g, uint32_t ecx, uint32_t argp);
+uint32_t sub_2544C(Game &g, uint32_t ecx, uint32_t argp);
+uint32_t sub_2A1F0(Game &g, uint32_t ecx, uint32_t argp);
+uint32_t help_menu_(Game &g, uint32_t argp);
+
 std::vector<std::string> Interface::verbMenu(int obj) {
 	std::vector<std::string> names;
 	_menuVerbs.clear();
@@ -359,8 +364,18 @@ void Interface::pointerClicked(int x, int y) {
 		}
 		return;
 	}
+	if (y >= 8 && y < 48 && x >= 550 && x < 632) {        // the two buttons at the top right: UNDO and the disk menu
+		const bool undo = x < 588;
+		if (undo)
+			undoLast();
+		else
+			runRoutine([this]() { sub_221C4(_game, 0, 0); });
+		return;
+	}
 	ClickResult r = click(x, y);
 	if (r.kind == ClickResult::kCommand) {
+		if (beforeCommand)
+			beforeCommand();
 		int room = _game.currentRoom();
 		const int heldBefore = (int16_t)_game.rd16(0xA7E54);
 		_message = run(r);
@@ -383,6 +398,66 @@ void Interface::pointerClicked(int x, int y) {
 		}
 		collectDialogs();
 	}
+}
+
+// UNDO. With nothing to go back to, the original's routine says so; after a successful load it jumps back to the main loop, which enters the room
+// again and prints "[Undone.]" (the rest of the routine does not run).
+void Interface::undoLast() {
+	if (!_game.rd8(0xC2741)) {
+		runRoutine([this]() { sub_2544C(_game, 0, 0); });
+		return;
+	}
+	const int room = _game.currentRoom();      // (the original leaves the room that was current after it has loaded)
+	if (!_game.undoLoad || !_game.undoLoad())
+		return;
+	_game.callObjectHandler(room, 0x18);
+	_game.wr8(0xC2741, 0);               // (one step only)
+	stateReplaced();
+	std::string text = _game.readText(0xA0004);
+	while (!text.empty() && (byte)text[text.size() - 1] < ' ')
+		text.erase(text.size() - 1);
+	runRoutine([this, &text]() { _game.say(text); });
+}
+
+void Interface::runRoutine(const std::function<void()> &routine) {
+	const int room = _game.currentRoom();
+	_menuObj = 0;
+	_game.clearOutput();
+	_game.cutEvents.clear();
+	routine();
+	std::string text;
+	for (size_t i = 0; i < _game.output().size(); i++)
+		text += _game.output()[i];
+	if (!text.empty()) {
+		_message = text;
+		Screen scratch;
+		scratch.showMessage(_font110, _message);
+		_tail = scratch.tail();
+		_fullRow = scratch.messageLines() < 2;
+	}
+	if (_game.currentRoom() != room)
+		enterRoom();
+	collectDialogs();
+	if (!_game.cutEvents.empty())
+		startCutscene();
+}
+
+bool Interface::keyPressed(int key) {
+	if (_cutActive || dialogActive() || journalOpen())
+		return false;
+	if (key >= 'a' && key <= 'z')
+		key -= 'a' - 'A';
+	if (key == 'H' || key == '?' || key == '/' || key == 0x13B)
+		runRoutine([this]() { help_menu_(_game, 0); });
+	else if (key == 'Q' || key == 0x1B || key == 3)
+		runRoutine([this]() { sub_2A1F0(_game, 0, 0); });
+	else if (key == 'S' || key == 0x13F)
+		_game.hostRequest = Game::kSave;
+	else if (key == 'R' || key == 0x140)
+		_game.hostRequest = Game::kRestore;
+	else
+		return false;
+	return true;
 }
 
 bool Interface::openJournalArt() {
@@ -513,10 +588,13 @@ void Interface::stateReplaced() {
 	_tail = 277;
 	_fullRow = false;
 	_cutActive = false;
+	_game.clear_pic(0xCC6FC, 0);      // (the original's restart: the room picture and what lies on it are loaded again)
 	enterRoom();
 }
 
 void Interface::enterRoom() {
+	// the disk menu leaves out the entries whose bit is set here; the Music/Voice dialog is not written yet (the translated one waits for input forever)
+	_game.wr16(0xC26F0, _game.rd16(0xC26F0) | 0x10);
 	_menuObj = 0;
 	_canvasDirty = true;
 	bool live = _game.liveRoomRefresh;

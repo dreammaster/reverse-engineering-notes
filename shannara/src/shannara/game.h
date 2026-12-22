@@ -348,6 +348,13 @@ public:
 	std::function<int(const std::string &title, const std::vector<std::string> &items)> chooser;
 	uint32_t fightsStarted = 0, lastFight = 0;         // for tools
 	bool restoreWanted = false;                          // the player chose to restore after a lost fight: the front end loads
+	// What the menus asked of the front end (it takes and clears it); saving and restoring are the front end's.
+	enum HostRequest { kNoRequest, kSave, kRestore, kRestart, kQuit };
+	HostRequest hostRequest = kNoRequest;
+	std::function<bool()> undoLoad;                     // puts back the state from before the last command (false: there is none)
+	uint32_t load_game_(uint32_t eax, uint32_t);        // load_game?(1 new game, 2 restore, 3 undo)
+	uint32_t save_game_(uint32_t eax, uint32_t ecx, uint32_t);
+	uint32_t sub_254F4(uint32_t);                       // quit
 	uint32_t choose(uint32_t title, uint32_t list);     // choice_dialog?(title, a list of string pointers ended by an empty one)
 	uint32_t showHelp(uint32_t id);                     // show_help_page?(string id): the page's text in a box
 	uint32_t autoKey = 0;                    // the key pressed when none is queued (the headless fight: 'a' = attack)
@@ -389,6 +396,9 @@ public:
 #define HAVE_gxSaveColors
 #define HAVE_gxDirtyDisplay
 #define HAVE_send_event_
+#define HAVE_load_game_
+#define HAVE_save_game_
+#define HAVE_sub_254F4
 #define HAVE_sub_8447C
 #define HAVE_sub_84688
 #define HAVE_sub_84590

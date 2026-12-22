@@ -6,11 +6,11 @@
 
 namespace Shannara {
 
-CombatView::CombatView(Screen &screen, PictureSource &pics) : _screen(screen), _pics(pics) {
+CombatView::CombatView(Screen &screen, PictureSource &pics, bool fightPalette) : _screen(screen), _pics(pics) {
 	Common::Bytes font;
 	_haveFont = _pics.file("SHAN110.FNT", font) && _font.load(font);
 	// the fight uses the main screen's palette (SHAN000.PIC entry 36) with the interface's colour 254; what that palette leaves magenta (unused) is black
-	if (const Legend::PicImage *back = _pics.get(36)) {
+	if (const Legend::PicImage *back = fightPalette ? _pics.get(36) : NULL) {
 		byte pal[768];
 		memcpy(pal, back->palette, 768);
 		for (int i = 0; i < 256; i++)

@@ -49,6 +49,17 @@ public:
 		_game->animFrames = &Shannara::CombatView::frameCount;
 		if (_music.open(_files))                 // the music is optional
 			_game->music = &_music;
+		_start = _state.save();
+		_game->undoLoad = [this]() {
+			const bool ok = !_undo.empty() && _state.load(_undo);
+			_undo.clear();
+			return ok;
+		};
+		_ui->beforeCommand = [this]() {
+			_game->wr8(0xC2741, 1);       // (the original's "there is a state to go back to")
+			_undo = _state.save();
+		};
+		_game->wr8(0xC2740, 1);           // (the original had the memory for UNDO)
 		return _ui->begin();
 	}
 	Shannara::Interface &ui() { return *_ui; }
@@ -76,6 +87,18 @@ public:
 		_ui->stateReplaced();
 		return true;
 	}
+	/** Carries out what the menus asked for (Game::hostRequest); false when it was to quit. */
+	bool serveRequest(const std::string &savePath) {
+		const Shannara::Game::HostRequest r = _game->hostRequest;
+		_game->hostRequest = Shannara::Game::kNoRequest;
+		if (r == Shannara::Game::kSave)
+			saveGame(savePath);
+		else if (r == Shannara::Game::kRestore)
+			loadGame(savePath);
+		else if (r == Shannara::Game::kRestart && _state.load(_start))
+			_ui->stateReplaced();
+		return r != Shannara::Game::kQuit;
+	}
 	Shannara::Music &music() { return _music; }
 	/** Time passes for the music. */
 	void advanceMusic(double seconds) { _music.advance(*_game, seconds); }
@@ -97,7 +120,7 @@ private:
 	}
 	static GameSession *_self;
 	Common::GameFiles _files, _picFiles, _vidFiles;
-	Common::Bytes _objDat;
+	Common::Bytes _objDat, _start, _undo;
 	Legend::MessageFile _messages;
 	Shannara::ObjectDat _names;
 	Shannara::ExeImage _exe;

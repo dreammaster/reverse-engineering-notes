@@ -90,6 +90,58 @@ static void redraw(HWND hwnd) {
 		show(hwnd, s);
 }
 
+static bool g_modal;           // a box is waiting for its answer: the window keeps painting but the game stands still
+
+// Handles the window until `answered` gives a non-zero value for a click or a key.
+template <class F> static int modal(F answered) {
+	const bool was = g_modal;
+	g_modal = true;
+	MSG m;
+	while (GetMessage(&m, NULL, 0, 0) > 0) {
+		if (m.message == WM_LBUTTONDOWN || m.message == WM_KEYDOWN) {
+			if (int a = answered(m)) {
+				g_modal = was;
+				return a;
+			}
+		} else
+			DispatchMessage(&m);
+	}
+	exit(0);                              // the window was closed
+}
+
+// A choice box over `screen`: a click on a button, the first letter of an item or Esc (the last item).
+static int chooseOn(HWND hwnd, Shannara::Screen &screen, Shannara::CombatView &view, const std::string &title, const std::vector<std::string> &items) {
+	std::vector<unsigned char> saved(screen.surface().pixels(), screen.surface().pixels() + Shannara::Screen::kWidth * Shannara::Screen::kHeight);
+	view.drawChoices(title, items);
+	show(hwnd, screen);
+	UpdateWindow(hwnd);
+	const int answer = modal([&view, &items](const MSG &m) -> int {
+		if (m.message == WM_LBUTTONDOWN)
+			return view.choiceAt(LOWORD(m.lParam), HIWORD(m.lParam));
+		if (m.wParam == VK_ESCAPE)
+			return (int)items.size();
+		for (size_t i = 0; i < items.size(); i++)
+			if (toupper((unsigned char)items[i][0]) == (int)m.wParam)
+				return (int)i + 1;
+		return 0;
+	});
+	for (int y = 0; y < Shannara::Screen::kHeight; y++)
+		for (int x = 0; x < Shannara::Screen::kWidth; x++)
+			screen.surface().put(x, y, saved[(size_t)y * Shannara::Screen::kWidth + x]);
+	return answer;
+}
+
+// The choice boxes outside a fight (help, the disk menu, quit): over the main screen.
+static int chooseOverScreen(HWND hwnd, const std::string &title, const std::vector<std::string> &items) {
+	Shannara::Screen s;
+	if (!g_session.ui().render(s))
+		return 0;
+	Shannara::CombatView view(s, g_session.pictures(), false);
+	const int k = chooseOn(hwnd, s, view, title, items);
+	show(hwnd, s);
+	return k;
+}
+
 // A fight runs inside the click that starts it: its waits and key reads come here, which shows the screen and lets the window's messages through.
 class WinFight : public Shannara::Game::CombatHost {
 public:
@@ -98,12 +150,12 @@ public:
 	void begin() override {
 		_screen.reset(new Shannara::Screen());
 		_view.reset(new Shannara::CombatView(*_screen, g_session.pictures()));
-		g_session.game().chooser = [this](const std::string &title, const std::vector<std::string> &items) { return choose(title, items); };
+		g_session.game().chooser = [this](const std::string &title, const std::vector<std::string> &items) { return chooseOn(hwnd, *_screen, *_view, title, items); };
 	}
 	void end() override {
 		if (g_session.game().restoreWanted)                 // "Restore": the quick save (F5)
 			PostMessage(hwnd, WM_KEYDOWN, VK_F9, 0);
-		g_session.game().chooser = nullptr;
+		g_session.game().chooser = [this](const std::string &title, const std::vector<std::string> &items) { return chooseOverScreen(hwnd, title, items); };
 		_view.reset();
 		_screen.reset();
 	}
@@ -145,48 +197,23 @@ public:
 	}
 
 private:
-	// Handles the window until `answered` gives a non-zero value for a message.
-	template <class F> int modal(F answered) {
-		MSG m;
-		while (GetMessage(&m, NULL, 0, 0) > 0) {
-			if (m.message == WM_LBUTTONDOWN || m.message == WM_KEYDOWN) {
-				if (int a = answered(m))
-					return a;
-			} else
-				DispatchMessage(&m);
-		}
-		exit(0);                              // the window was closed
-	}
-
-	// A choice box: a click on a button, the first letter of an item or Esc (the last item).
-	int choose(const std::string &title, const std::vector<std::string> &items) {
-		std::vector<unsigned char> saved(_screen->surface().pixels(), _screen->surface().pixels() + Shannara::Screen::kWidth * Shannara::Screen::kHeight);
-		_view->drawChoices(title, items);
-		show(hwnd, *_screen);
-		UpdateWindow(hwnd);
-		const int answer = modal([this, &items](const MSG &m) -> int {
-			if (m.message == WM_LBUTTONDOWN)
-				return _view->choiceAt(LOWORD(m.lParam), HIWORD(m.lParam));
-			if (m.wParam == VK_ESCAPE)
-				return (int)items.size();
-			for (size_t i = 0; i < items.size(); i++)
-				if (toupper((unsigned char)items[i][0]) == (int)m.wParam)
-					return (int)i + 1;
-			return 0;
-		});
-		for (int y = 0; y < Shannara::Screen::kHeight; y++)
-			for (int x = 0; x < Shannara::Screen::kWidth; x++)
-				_screen->surface().put(x, y, saved[(size_t)y * Shannara::Screen::kWidth + x]);
-		return answer;
-	}
-
 	std::unique_ptr<Shannara::Screen> _screen;
 	std::unique_ptr<Shannara::CombatView> _view;
 	DWORD _shown = 0;
 };
 static WinFight g_fight;
 
+// after a click or a key: what the menus asked for
+static void serve(HWND hwnd) {
+	if (!g_session.serveRequest("shannara.sav"))
+		DestroyWindow(hwnd);
+	else
+		redraw(hwnd);
+}
+
 static LRESULT CALLBACK proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
+	if (g_modal && (msg == WM_TIMER || msg == WM_MOUSEMOVE))
+		return 0;
 	if (g_fight.active()) {                        // during a fight the clicks and keys are the fight's
 		if (msg == WM_LBUTTONDOWN) {
 			g_session.game().combatClick(LOWORD(lp), HIWORD(lp));
@@ -210,14 +237,19 @@ static LRESULT CALLBACK proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
 		redraw(hwnd);
 		return 0;
 	case WM_KEYDOWN:
-		if (wp == VK_F5)                       // quick save / quick load
-			g_session.saveGame("shannara.sav");
-		else if (wp == VK_F9 && g_session.loadGame("shannara.sav"))
+		if (wp == VK_F1 || wp == VK_F5 || wp == VK_F6) {      // help, quick save, quick load (the original's keys)
+			g_session.ui().keyPressed(wp == VK_F1 ? 0x13B : wp == VK_F5 ? 0x13F : 0x140);
+			serve(hwnd);
+		} else if (wp == VK_F9 && g_session.loadGame("shannara.sav"))
 			redraw(hwnd);
+		return 0;
+	case WM_CHAR:                               // H / ? help, Q / Esc quit, S save, R restore
+		if (g_session.ui().keyPressed((int)wp))
+			serve(hwnd);
 		return 0;
 	case WM_LBUTTONDOWN:
 		g_session.ui().pointerClicked(LOWORD(lp), HIWORD(lp));
-		redraw(hwnd);
+		serve(hwnd);
 		return 0;
 	case WM_PAINT: {
 		PAINTSTRUCT ps;
@@ -271,6 +303,7 @@ int main(int argc, char **argv) {
 	HWND hwnd = CreateWindowA("ShannaraWin", "Shannara", WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_VISIBLE, CW_USEDEFAULT, CW_USEDEFAULT, r.right - r.left, r.bottom - r.top, NULL, NULL, wc.hInstance, NULL);
 	g_fight.hwnd = hwnd;
 	g_session.game().combatHost = &g_fight;
+	g_session.game().chooser = [hwnd](const std::string &title, const std::vector<std::string> &items) { return chooseOverScreen(hwnd, title, items); };
 	redraw(hwnd);
 	if (const char *f = getenv("SHANNARA_FIGHT"))          // try a fight at once
 		g_session.game().start_encounter_((uint32_t)atoi(f), 0);

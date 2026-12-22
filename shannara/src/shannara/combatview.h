@@ -17,7 +17,8 @@ namespace Shannara {
 
 class CombatView : public Game::CombatHost {
 public:
-	CombatView(Screen &screen, PictureSource &pics);
+	/** fightPalette false: only boxes over a screen that keeps its own colours. */
+	CombatView(Screen &screen, PictureSource &pics, bool fightPalette = true);
 	/** An animation file (NNNN.FLC or a .Q video) from the folders of SHANNARA_ANIMDIRS. */
 	static bool readFile(const std::string &file, std::vector<byte> &data);
 	/** Its frame count: the word of the header (FLC at 6, Q at 10). */

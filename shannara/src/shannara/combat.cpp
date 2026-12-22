@@ -13,6 +13,7 @@ namespace Shannara {
 uint32_t start_encounter_(Game &g, uint32_t eax, uint32_t argp);
 uint32_t sub_13AC4(Game &g, uint32_t eax, uint32_t ebx, uint32_t ecx, uint32_t argp);
 uint32_t combat_help_menu_(Game &g, uint32_t argp);
+uint32_t help_menu_(Game &g, uint32_t argp);
 #endif
 
 uint32_t Game::start_encounter_(uint32_t eax, uint32_t s) {
@@ -179,6 +180,25 @@ uint32_t Game::choose(uint32_t title, uint32_t list) {
 	return k >= 1 && k <= (int)items.size() ? (uint32_t)k : (uint32_t)items.size();
 }
 
+uint32_t Game::load_game_(uint32_t eax, uint32_t) {
+	if (eax == 3) {
+		if (undoLoad)
+			undoLoad();
+	} else
+		hostRequest = eax == 1 ? kRestart : kRestore;
+	return 1;
+}
+
+uint32_t Game::save_game_(uint32_t, uint32_t, uint32_t) {
+	hostRequest = kSave;
+	return 1;
+}
+
+uint32_t Game::sub_254F4(uint32_t) {
+	hostRequest = kQuit;
+	return 0;
+}
+
 uint32_t Game::showHelp(uint32_t id) {
 	std::string text = readText(load_string_(id, 0, 0));
 	size_t at = 0;                              // a page starts with its layout, "x, y, width, "
@@ -223,15 +243,17 @@ uint32_t Game::gxDirtyDisplay(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t
 	return 0;
 }
 
-// send_event?(kind) goes to the fight's handlers at once: sub_13AC4 (0x10 = set the screen up, 0x20 and 0x40 = draw it), or the help menu
+// send_event?(kind) goes to the handlers at once: during a fight sub_13AC4 (0x10 = set the screen up, 0x20 and 0x40 = draw it);
+// 0x1000 (Help, H, F1) is the help menu of the screen that is up
 uint32_t Game::send_event_(uint32_t eax, uint32_t, uint32_t, uint32_t, uint32_t) {
 #ifdef SHANNARA_GEN_COMBAT
-	if (!inFight)
-		return 0;
 	uint32_t save = sp;
-	if (eax == 0x1000)                              // the fight's handler answers 0x1000 (Help, H, F1) with the help menu
-		Shannara::combat_help_menu_(*this, 0);
-	else
+	if (eax == 0x1000) {
+		if (inFight)
+			Shannara::combat_help_menu_(*this, 0);
+		else
+			Shannara::help_menu_(*this, 0);
+	} else if (inFight)
 		Shannara::sub_13AC4(*this, eax, 0, 0, 0);
 	sp = save;
 #else
