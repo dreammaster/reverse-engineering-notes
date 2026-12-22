@@ -48,4 +48,6 @@ Left click looks, right click acts, the arrow keys or dragging turn, Page Up / P
 clicking them, as are those doors whose room script is understood; X outlines the walk-in spots and lists every way out with a number, the number
 keys take them, Backspace goes back. Exits to the world map (or the M key) show it: click a location to go there, or a landmark to read about
 it. It shows the panoramas, the outlined nouns and the captions; characters, overlay graphics and the story
-state are not part of it, so doors that depend on them are open here (by number key) although the game would keep them shut.
+state are not part of it, so doors that depend on them are open here (by number key) although the game would keep them shut. T plays the next
+recorded line of the room (character dialogue, with its caption; V turns the sound off). The game has no recordings for almost all look
+and act descriptions.
