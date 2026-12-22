@@ -1096,9 +1096,9 @@ void World::moveParts(int head, int fromX, int fromY, bool remove) {
 }
 
 // The path of one bolt of sub_37CBD: a straight line of pixels (16 to a square) from the middle of the start square to the middle of the goal square. Squares are
-// collected in order until one lies beyond the reach (the distance table at ds:196C, at most `reach`) or blocks the bolt (flags2 bit 0x20 on the terrain or on any
-// object there, unless it is next to the start and has bit 8). Returns whether the goal square was reached.
-// APPROX(70): the step sizes and error terms of the original's Bresenham are not copied, and sub_18C09 gives only the top tile there.
+// collected in order until one lies beyond the reach (the distance table at ds:196C, at most `reach`) or blocks the bolt: flags2 bit 0x20 on the terrain (but not on a square
+// next to the start whose terrain has bit 8 as well) or on any thing there, the far halves of double-sized things included (sub_19A8x's parts). Returns whether the goal
+// square was reached. (The rounding below gives the squares of the original's Bresenham, error 2 * minor - major.)
 bool World::boltPath(int z, int cx, int cy, int gx, int gy, int reach, std::vector<std::pair<int, int>> &squares, std::pair<int, int> *struck) const {
 	static const uint8_t REACH[8][8] = {{0, 1, 2, 3, 4, 5, 6, 7}, {1, 1, 2, 3, 4, 5, 6, 7}, {2, 2, 2, 3, 4, 5, 6, 7}, {3, 3, 3, 4, 5, 6, 7, 7},
 										{4, 4, 4, 5, 6, 7, 7, 8}, {5, 5, 5, 6, 7, 7, 8, 8}, {6, 6, 6, 7, 7, 8, 8, 8}, {7, 7, 7, 7, 8, 8, 8, 8}};
@@ -1116,18 +1116,35 @@ bool World::boltPath(int z, int cx, int cy, int gx, int gy, int reach, std::vect
 		int adx = std::abs(qx - cx), ady = std::abs(qy - cy);
 		if (adx > 7 || ady > 7 || REACH[adx][ady] > reach)
 			return false;
-		bool next = adx <= 1 && ady <= 1;
-		auto stops = [&](int tile) {
-			uint8_t f = flags.flags2[tile & (TileFlags::TILES - 1)];
-			return (f & 0x20) && !(next && (f & 8));
-		};
-		std::vector<int> there;
-		objectsAt(qx, qy, z, there);
-		if (stops(map.tile(z, qx, qy)))
+		const uint8_t ground = flags.flags2[map.tile(z, qx, qy) & (TileFlags::TILES - 1)];
+		if ((ground & 0x20) && !(adx <= 1 && ady <= 1 && (ground & 8)))
 			return false;
+		// the things of the square: those on it, and the parts that reach in from the square to the east (a double width), to the south (a double height) and to the south-east
 		bool blocked = false;
-		for (int i : there)
-			blocked |= stops(baseTile.firstTile[objects[i].type] + objects[i].frame);
+		std::vector<int> there;
+		for (int k = 0; k < 4 && !blocked; ++k) {
+			const int mask = z == 0 ? 0x3FF : 0xFF;
+			objectsAt((qx + (k & 1)) & mask, (qy + (k >> 1)) & mask, z, there);
+			for (int i : there) {
+				const int tile = (baseTile.firstTile[objects[i].type] + objects[i].frame) & (TileFlags::TILES - 1);
+				const int shape = flags.flags2[tile];
+				int part = 0;
+				if (k == 1) {
+					if (!(shape & 0x80))
+						continue;
+					part = 1;
+				} else if (k == 2) {
+					if (!(shape & 0x40))
+						continue;
+					part = (shape & 0x80) ? 2 : 1;
+				} else if (k == 3) {
+					if ((shape & 0xC0) != 0xC0)
+						continue;
+					part = 3;
+				}
+				blocked |= (flags.flags2[(tile - part) & (TileFlags::TILES - 1)] & 0x20) != 0;
+			}
+		}
 		if (blocked) {
 			if (struck) // (what stops it there is still met: it is looked at before it is found to be in the way)
 				*struck = std::make_pair(qx, qy);

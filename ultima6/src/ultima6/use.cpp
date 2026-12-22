@@ -222,7 +222,6 @@ void Game::useObject(int idx) {
 		// target (six squares off when there is none); the ball (fly_missile through line_of_fire, tile 0x18F, reach 5) flies to it and stops at the last square it could enter. When it did not
 		// get there the burst (blast_actors, whose list the cannon ignores) is a square further on; whatever is on top of the square the ball ended on, if it does not stack, takes 1-60 (actor_dies).
 		// The cannon blows up no doors of itself (a door that is hit loses strength like any thing).
-		// APPROX(70) in boltPath: the flight is a straight line of squares, not the original's step-by-step Bresenham.
 		message("\nFire!\n");
 		static const int CX[4] = {0, 1, 0, -1}, CY[4] = {-1, 0, 1, 0};
 		int dir = o.frame & 3, mask = z == 0 ? MapData::SURFACE_SIZE - 1 : MapData::DUNGEON_SIZE - 1;

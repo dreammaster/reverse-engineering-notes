@@ -101,7 +101,65 @@ static void shoot(const char *name, GameId game, const char *dir, int weaponType
 	delete wp;
 }
 
+// what stops a shot (World::boltPath against sub_37CBD's test): a thing beside the shooter stops it even with the bit 8 that lets such terrain be passed, and the far half of a
+// double-width thing stops it as well
+static void blocking() {
+	const char *name = "u6 path";
+	World *wp = new World;
+	World &w = *wp;
+	if (!w.load("u6/game")) {
+		delete wp;
+		return;
+	}
+	int px, py, pz;
+	w.avatarPosition(px, py, pz);
+	int x0 = -1, y0 = -1;
+	std::vector<std::pair<int, int>> path;
+	for (int dy = -60; dy <= 60 && x0 < 0; ++dy)
+		for (int dx = -60; dx <= 60 && x0 < 0; ++dx) {
+			path.clear();
+			bool open = w.boltPath(0, px + dx, py + dy, px + dx + 5, py + dy, 8, path);
+			std::vector<int> here;
+			for (int i = 1; i <= 5 && open; ++i) {
+				w.objectsAt(px + dx + i, py + dy, 0, here);
+				open = here.empty();
+			}
+			if (open) {
+				x0 = px + dx;
+				y0 = py + dy;
+			}
+		}
+	CHECK(x0 >= 0, "an open row");
+	w.objects.reserve(w.objects.size() + 8);
+	auto place = [&](int type, int frame, int x) {
+		World::Obj o = w.objects[w.actorObject(w.actors.partyRoster[0])];
+		o.status = 0;
+		o.actor = -1;
+		o.parent = -1;
+		o.type = (uint16_t)type;
+		o.frame = (uint8_t)frame;
+		o.quantity = 1;
+		o.x = (uint16_t)x;
+		o.y = (uint16_t)y0;
+		o.z = 0;
+		w.objects.push_back(o);
+		w.addToMap((int)w.objects.size() - 1);
+		return (int)w.objects.size() - 1;
+	};
+	if (x0 >= 0) { // the doors: 0x12A frame 7 has the bits 0x20 and 0x08 (and no far half); 0x129 frame 5 is two squares wide
+		const int t = place(0x12A, 7, x0 + 1);
+		path.clear();
+		CHECK(!w.boltPath(0, x0, y0, x0 + 4, y0, 8, path) && path.empty(), "a thing next to the shooter stops the shot");
+		w.deleteObject(t);
+		place(0x129, 5, x0 + 4); // its other half is at x0 + 3
+		path.clear();
+		CHECK(!w.boltPath(0, x0, y0, x0 + 3, y0, 8, path) && path.size() == 2, "the far half of a double-width thing stops the shot");
+	}
+	delete wp;
+}
+
 int main() {
+	blocking();
 	shoot("u6", GameId::Ultima6, "u6/game", 0x29, 0x37, -1);
 	shoot("md", GameId::MartianDreams, "md/game/MARTIAN", 0x2F, 0x3F, 6); // (ds:0CB6)
 	shoot("se", GameId::SavageEmpire, "se/game/SAVAGE", 0x1F, 0x2D, 2); // (cs:1F01)
