@@ -356,6 +356,7 @@ static Bytes_0(void) {
 	create_insn	(x=0X10B87);
 	op_hex		(x,	1);
 	create_insn	(0X10BB0);
+	set_name	(0X10BB0,	"player_move_compute");
 	create_insn	(x=0X10BBA);
 	op_hex		(x,	1);
 	create_insn	(x=0X10BC3);
@@ -726,6 +727,7 @@ static Bytes_0(void) {
 	create_insn	(0X1194E);
 	create_insn	(0X1195F);
 	create_insn	(0X11968);
+	set_name	(0X11968,	"collision_test_objects");
 	create_insn	(0X11970);
 	create_insn	(0X11988);
 	create_insn	(0X11996);
@@ -882,6 +884,7 @@ static Bytes_0(void) {
 	create_insn	(0X12188);
 	create_insn	(0X121AA);
 	create_insn	(0X121B0);
+	set_name	(0X121B0,	"player_move_apply");
 	create_insn	(x=0X121BF);
 	op_hex		(x,	1);
 	create_insn	(x=0X121DA);
@@ -1355,6 +1358,7 @@ static Bytes_0(void) {
 	create_insn	(x=0X14054);
 	op_hex		(x,	1);
 	create_insn	(0X14060);
+	set_name	(0X14060,	"table_descriptor_get");
 	create_insn	(x=0X14062);
 	op_hex		(x,	1);
 	create_insn	(x=0X14064);
@@ -1452,11 +1456,13 @@ static Bytes_0(void) {
 	create_insn	(0X14210);
 	create_insn	(0X14215);
 	create_insn	(0X14224);
+	set_name	(0X14224,	"table_descriptors_init");
 	create_insn	(x=0X14246);
 	op_hex		(x,	1);
 	create_insn	(x=0X14248);
 	op_hex		(x,	1);
 	create_insn	(0X14275);
+	set_name	(0X14275,	"table_counts_clear");
 	create_insn	(0X142A5);
 	create_insn	(0X142CE);
 	create_insn	(0X142D8);
@@ -1525,6 +1531,7 @@ static Bytes_0(void) {
 	op_hex		(x,	0);
 	create_insn	(0X14624);
 	create_insn	(0X14628);
+	set_name	(0X14628,	"savegame_read_table");
 	create_insn	(x=0X14649);
 	op_hex		(x,	1);
 	set_cmt	(0X1464B,	"DOS - 2+ - READ FROM FILE WITH HANDLE\nBX = file handle, CX = number of bytes to read\nDS:DX -> buffer",	0);
@@ -2032,6 +2039,7 @@ static Bytes_0(void) {
 	create_insn	(x=0X1606D);
 	op_hex		(x,	1);
 	create_insn	(0X1608F);
+	set_name	(0X1608F,	"thing_queues_process");
 	create_insn	(0X1609A);
 	create_insn	(x=0X160A6);
 	op_hex		(x,	1);
@@ -3528,6 +3536,15 @@ static Bytes_0(void) {
 	set_cmt	(0X1A060,	"EGA: sequencer address reg\nunknown register",	0);
 	set_cmt	(0X1A067,	"EGA: graph 1 and 2 addr reg:\nmode register.Data bits:\n0-1: Write mode 0-2\n2: test condition\n3: read mode: 1=color compare, 0=direct\n4: 1=use odd/even RAM addressing\n5: 1=use CGA mid-res map (2-bits/pixel)",	0);
 	set_cmt	(0X1A06B,	"EGA: graph 1 and 2 addr reg:\ndata rotate and function select for write mode 00. Bits:\n0-2: set rotate count for write mode 00\n3-4: fn for write modes 00 and 02\n     00=no change; 01=AND; 10=OR; 11=XOR",	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_1(void) {
+        auto x;
+#define id x
+
 	create_insn	(x=0X1A06C);
 	op_hex		(x,	1);
 	create_insn	(0X1A074);
@@ -3538,15 +3555,6 @@ static Bytes_0(void) {
 	create_insn	(0X1A0A4);
 	create_insn	(0X1A0D5);
 	set_cmt	(0X1A0DE,	"EGA: sequencer address reg\nunknown register",	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_1(void) {
-        auto x;
-#define id x
-
 	set_cmt	(0X1A0E8,	"EGA: sequencer address reg\nunknown register",	0);
 	set_cmt	(0X1A0F2,	"EGA: sequencer address reg\nunknown register",	0);
 	create_insn	(0X1A0F8);
@@ -4045,6 +4053,7 @@ static Bytes_1(void) {
 	create_insn	(x=0X1BA2D);
 	op_hex		(x,	0);
 	create_insn	(0X1BA35);
+	set_name	(0X1BA35,	"level_read_block");
 	create_insn	(0X1BA57);
 	create_insn	(0X1BA8A);
 	create_insn	(0X1BAAB);
@@ -4062,6 +4071,7 @@ static Bytes_1(void) {
 	op_hex		(x,	1);
 	create_insn	(0X1BBFD);
 	create_insn	(0X1BC03);
+	set_name	(0X1BC03,	"level_read_things");
 	create_insn	(x=0X1BC1D);
 	op_hex		(x,	1);
 	create_insn	(x=0X1BC3E);
@@ -4087,6 +4097,7 @@ static Bytes_1(void) {
 	create_insn	(x=0X1BCE1);
 	op_hex		(x,	1);
 	create_insn	(0X1BCF3);
+	set_name	(0X1BCF3,	"level_read_thing_record");
 	create_insn	(0X1BD6B);
 	create_insn	(0X1BD6C);
 	create_insn	(x=0X1BDAB);
@@ -4100,6 +4111,7 @@ static Bytes_1(void) {
 	create_insn	(x=0X1BE41);
 	op_hex		(x,	1);
 	create_insn	(0X1BE5F);
+	set_name	(0X1BE5F,	"level_read_bitmap_block");
 	create_insn	(x=0X1BE87);
 	op_hex		(x,	1);
 	create_insn	(x=0X1BE89);
@@ -5595,6 +5607,7 @@ static Functions_0(void) {
 	set_frame_size(0X10B61, 0, 0, 0);
 	add_func    (0X10BB0,0X10D69);
 	set_func_flags(0X10BB0,0x5400);
+	set_func_cmt(0X10BB0,	"From the direction bits in al (1 left, 2 right, 4 up, 8 down) chooses the walking animation sequence (ds:AE; commands FCh sound, FFh loop) and computes the step ds:76F / 770 (dh / dl); returns al = 1 when the player moves, with the new position in dl, dh, ch.", 1);
 	set_frame_size(0X10BB0, 0, 0, 0);
 	add_func    (0X10D69,0X10EA5);
 	set_func_flags(0X10D69,0x5400);
@@ -5680,6 +5693,7 @@ static Functions_0(void) {
 	set_frame_size(0X116E0, 0XE, 0, 0);
 	add_func    (0X11968,0X11A29);
 	set_func_flags(0X11968,0x5400);
+	set_func_cmt(0X11968,	"Part of collision_test: tests the box (dl, dh, cl, bl, bh, ch) against the 32h byte records of the object list at ds:3A (count ds:22E); returns al = FEh with di = the record owner on a hit, else al = FFh and di = 0.", 1);
 	set_frame_size(0X11968, 0, 0, 0);
 	add_func    (0X11A29,0X11A49);
 	set_func_flags(0X11A29,0x5400);
@@ -5732,6 +5746,7 @@ static Functions_0(void) {
 	set_frame_size(0X121AA, 0, 0, 0);
 	add_func    (0X121B0,0X122C4);
 	set_func_flags(0X121B0,0x5400);
+	set_func_cmt(0X121B0,	"Applies a player step (deltas in dl / dh, si = ds:3C, di = ds:5C): touch events (object_touch, event_pair_once), pushing of object groups, sounds.", 1);
 	set_frame_size(0X121B0, 0, 0, 0);
 	add_func    (0X122C4,0X12495);
 	set_func_flags(0X122C4,0x5400);
@@ -6013,6 +6028,7 @@ static Functions_0(void) {
 	set_frame_size(0X13F35, 0XE, 0, 0);
 	add_func    (0X14060,0X1407F);
 	set_func_flags(0X14060,0x5400);
+	set_func_cmt(0X14060,	"Loads the 16 byte descriptor of table al from the descriptor array at ds:3E: si = data offset ([+2]), bx = [+6], and for al == 2 es := the segment [+4]; di = the descriptor. Called 16 times.", 1);
 	set_frame_size(0X14060, 0, 0, 0);
 	add_func    (0X1407F,0X140A4);
 	set_func_flags(0X1407F,0x5400);
@@ -6040,9 +6056,11 @@ static Functions_0(void) {
 	set_frame_size(0X141EF, 0X6, 0, 0);
 	add_func    (0X14224,0X14275);
 	set_func_flags(0X14224,0x5400);
+	set_func_cmt(0X14224,	"Fills the ten table descriptors (16 bytes each, array at ds:3E) from the sizes at ds:C96A / 71E (segment, data pointer, counts) and clears each table with table_counts_clear.", 1);
 	set_frame_size(0X14224, 0, 0, 0);
 	add_func    (0X14275,0X142A5);
 	set_func_flags(0X14275,0x5400);
+	set_func_cmt(0X14275,	"Clears the record offset table (4 byte entries) of table ax and its two counters [+8] / [+0Ah]; used before a table is loaded.", 1);
 	set_frame_size(0X14275, 0XE, 0, 0);
 	add_func    (0X142A5,0X1437B);
 	set_func_flags(0X142A5,0x5400);
@@ -6068,6 +6086,7 @@ static Functions_0(void) {
 	set_frame_size(0X1457D, 0, 0, 0);
 	add_func    (0X14628,0X146D8);
 	set_func_flags(0X14628,0x5400);
+	set_func_cmt(0X14628,	"Reads one table back from a savegame with INT 21h AH=3Fh: the size word (stored in [descriptor + 0Ah]), the data and the index entries (counted in the I/O byte total at ss:3B10 and checked against the error flag at cs:117B); ax = FFFFh on an error.", 1);
 	set_frame_size(0X14628, 0, 0, 0);
 	add_func    (0X146D8,0X146FC);
 	set_func_flags(0X146D8,0x5400);
@@ -6235,6 +6254,7 @@ static Functions_0(void) {
 	set_frame_size(0X16041, 0, 0, 0);
 	add_func    (0X1608F,0X162A4);
 	set_func_flags(0X1608F,0x5400);
+	set_func_cmt(0X1608F,	"Called after the events: works off the delete queue ds:2F6 (thing_queue_delete: removes each thing and adds spawn entries for the ones that respawn) and then the spawn queue ds:346 (spawn_at_thing_dir): creates each thing, tests the place with collision_test, adds it to the object entries and active list.", 1);
 	set_frame_size(0X1608F, 0, 0, 0);
 	add_func    (0X162A4,0X162A9);
 	set_func_flags(0X162A4,0x5400);
@@ -6948,18 +6968,21 @@ static Functions_0(void) {
 	set_frame_size(0X1B568, 0, 0, 0);
 	add_func    (0X1BA35,0X1BB6B);
 	set_func_flags(0X1BA35,0x5400);
+	set_func_cmt(0X1BA35,	"Level loader: reads one table of the level file (4 byte header, 6 byte table header, the 4 byte index entries, then the data), swapping the words from big endian; tables 3 and 6 get their record fields swapped, table 5 its words.", 1);
 	set_frame_size(0X1BA35, 0, 0, 0);
 	add_func    (0X1BB6B,0X1BC03);
 	set_func_flags(0X1BB6B,0x5400);
 	set_frame_size(0X1BB6B, 0, 0, 0);
 	add_func    (0X1BC03,0X1BCA9);
 	set_func_flags(0X1BC03,0x5400);
+	set_func_cmt(0X1BC03,	"Level loader: reads the thing records of the level file one by one (32 byte header through level_read_thing_record, then the body depending on its flags) and advances the index entry (4 bytes) of each.", 1);
 	set_frame_size(0X1BC03, 0XE, 0, 0);
 	add_func    (0X1BCA9,0X1BCF3);
 	set_func_flags(0X1BCA9,0x5400);
 	set_frame_size(0X1BCA9, 0XE, 0, 0);
 	add_func    (0X1BCF3,0X1BD6C);
 	set_func_flags(0X1BCF3,0x5400);
+	set_func_cmt(0X1BCF3,	"Level loader: reads a 20h byte thing header with mjm_read and swaps its big endian words (offsets 0, 2, 4, 6, 8, 0Ah, 10h, 12h, 14h).", 1);
 	set_frame_size(0X1BCF3, 0XE, 0, 0);
 	add_func    (0X1BD6C,0X1BE36);
 	set_func_flags(0X1BD6C,0x5400);
@@ -6969,6 +6992,7 @@ static Functions_0(void) {
 	set_frame_size(0X1BE36, 0XE, 0, 0);
 	add_func    (0X1BE5F,0X1BEB0);
 	set_func_flags(0X1BE5F,0x5400);
+	set_func_cmt(0X1BE5F,	"Level loader: reads a 4 byte bitmap header (width, height, big endian words), then width * 8 * height bytes of picture data into ds:10BA; the size is left in ds:5BA and ax.", 1);
 	set_frame_size(0X1BE5F, 0XE, 0, 0);
 	add_func    (0X1BEB0,0X1BEFC);
 	set_func_flags(0X1BEB0,0x5400);
@@ -7022,6 +7046,10 @@ static Functions_0(void) {
 	set_func_flags(0X1C566,0x5400);
 	set_func_cmt(0X1C566,	"Key available test that goes through the recorded key stream: with ds:F8B5 == 0 the flags byte comes from the stream file (handle ds:F8B6, mjm_read; on the end of the file input_stream_close and a retry), else from input_key_ready_raw, and unless ds:F8B5 is negative the flags byte is appended to the stream file.", 1);
 	set_frame_size(0X1C566, 0, 0, 0);
+}
+
+static Functions_1(void) {
+
 	add_func    (0X1C5DD,0X1C658);
 	set_func_flags(0X1C5DD,0x5400);
 	set_func_cmt(0X1C5DD,	"Key read that goes through the recorded key stream (like input_key_ready): a read from the stream file, or input_key_read_raw and recording of the byte; 2Bh closes the stream.", 1);
@@ -7064,10 +7092,6 @@ static Functions_0(void) {
 	set_func_flags(0X1D2C5,0x5400);
 	set_func_cmt(0X1D2C5,	"Looks up the video offset of floor tile (0,0) for the current room's size in floor_origin_table[(h-3)*8 + (w-3)] (h, w = bytes +5, +4 of the room record at ds:[5E]), stores it in ds:[58] and builds the per-column offset list at ds:08DC (+142h per column, +13Eh per row). A 10x10 room starts at pixel (144, 29): verified by pixel comparison with the running game.", 1);
 	set_frame_size(0X1D2C5, 0, 0, 0);
-}
-
-static Functions_1(void) {
-
 	add_func    (0X1D335,0X1D36B);
 	set_func_flags(0X1D335,0x5400);
 	set_frame_size(0X1D335, 0, 0, 0);
