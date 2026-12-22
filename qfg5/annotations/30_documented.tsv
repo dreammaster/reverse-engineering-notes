@@ -1,0 +1,77 @@
+# Functions described in docs/formats.md.   addr	name	decl	comment   ((?) = best guess)
+4D5AD0	QgmTree_Load	-	message tree (QGM) parser
+4D5A40	QgmTree_Open	-	calls QgmTree_Load; "Bad message file." on failure
+4D6130	QgmTree_VoiceName	-	(buf, noun, verb, cond, seq): builds the voice file name
+45C230	ResType_Name	-	3-letter resource type name from table 0x555E68
+4B68F0	ReadResource	-	takes its own type enum (file name prefix order)
+4623F0	QGGraphic_Load	-	(?) GRA resource graphic
+4628E0	QGGraphic_Draw	-	graphic slot +0x14 Draw(1)
+432E80	Gra_DecodeRle	-	RLE row decoder (GRA mode 2 coding)
+49C550	QGPanorama_ctor	-	panorama view: loads IMG/NOD/ZZZ/STR
+41B770	QGPanorama_InitView	-	view state
+41BEE0	QGPanorama_BuildColumnTables	-	per screen column tables, 16.16 fixed point
+41C160	QGPanorama_Draw	-	per frame draw
+432F20	Zzz_Load	-	panorama depth map
+41BAB0	QGPanorama_SetSway	-	camera sway sine table
+485B70	NavSet_Load	-	RGD loader
+48AFE0	NavSet_EntryPoint	-	entry point lookup
+488500	Nav_RegionLinks_488500	-	walks the region link list
+488B30	Nav_RegionLinks_488B30	-	walks the region link list
+48B450	Nav_RegionBit4	-	tests region flag bit 4
+4864F0	Nav_FindRegion	-	nav vtbl +0x0C: regions tried from last to first
+424170	QGCharacter_PathMove	-	(?) moves along the nav path, speed from the animation
+49EA80	QGPanorama_AddGraphic	-	viewer slot +0x1C
+42E8A0	QGCharacter_Construct	-	(?) construction used by NewCharacter
+425AA0	QGCharacter_SetupAppearance	-	appearance object at +0x280
+49F5E0	Scene_AddObject	-	(?) adds an object to the scene
+42B540	QGActorNode_SetMessageTree	-	(tree, noun) on the +0x10 subobject: stores +0x24, +0x28
+420930	QGCharacter_Set_420930	-	follow-up setter after construction
+438150	QGAnimCtl_BindClass	-	binds the class record off_556AA0[class]
+4225F0	QGCharacter_SetAnimState	-	command value -> animation state transition
+4380C0	QGAnimCtl_ctor	-	animation controller at character+0x270, vtable 0x509590
+420550	QGCharacter_InitAnimCtl	-	(?) creates the animation controller
+41E100	Monster_Number	-	byte_508470[id]; "Invalid monster number"
+41F200	Library_LoadModelResource	-	MDL (tag MODL) / ANM (tag MINA)
+4DEA80	Model_Request	-	(id): asks the library for MODL + id
+4DEE00	Model_Instantiate	-	(?) between Model_Request and the instance constructor
+4DF660	ModelInstance_ctor	-	0x78 byte model instance
+480270	Object_IdLookup	-	table lookup by key; unknown key does nothing
+4822C0	Model_ByObjectId	-	(?) (id) used by spell/effect objects and UI viewers
+47FDB0	Object3D_Command	-	vtable command handler, commands 1-3
+42D0E0	QGCharacter_Command45	-	(?) sets 0x800000 on character command 0x45
+423C60	QGCharacter_ForwardCommand	-	virtual +0x44: passes the command to the animation controller
+439BC0	QGAnimCtl_Execute	-	animation controller vtable +0x14
+422FC0	QGCharacter_CommandFinished	-	runs after the controller's Execute
+422480	QGCharacter_Tick	-	per frame; deletes the character once the controller says so
+4386A0	QGAnimCtl_CreateFragment	-	(part): fragment object for one model part
+4B5710	QGFragment_ctor	-	vtable 0x50EFD8, 0x108 bytes
+4B5920	QGFragment_ShowPart	-	hides all parts, shows part +0xFC
+4B5A30	QGFragment_Tick	-	lifetime countdown
+4B0B80	Physics_Step	-	adds region gravity * dt to the vertical speed
+49FCF0	Particles_Create	-	builds g_sys_5687A0
+49FE60	Particles_Alloc	-	(type): 0x400 particle pool, 0 when full
+49FED0	Particles_Update	-	per frame
+4A08A0	Particles_Draw	-	writes colour * alpha into the 16-bit frame buffer
+4A2360	Particles_Burst	-	slot +0 (pos, count)
+4A26E0	Particles_BurstColour	-	slot +4 (pos, rgb, count)
+4A75A0	Particles_Trail	-	slot +0x4C (pos, vel, dt)
+4A7970	Particles_TrailColour	-	slot +0x50
+4395C0	AnimState_RunBlock	-	interprets animation state blocks (partly decoded)
+43A9A0	AnimState_StartBlock	-	(state, block)
+43AA20	AnimState_FindBlock	-	walks the block links
+421210	QGCharacter_IdleTick	-	(?) idle timer +0x288
+438720	Anim_Advance	-	playhead: frame << 16 | ms
+4383B0	QGAnimCtl_SetPosture	-	stores +0x7C and starts the stand animation
+434300	TradeDlg_434300	-	(?) interface and price lines of the trade dialog
+433450	TradeDlg_433450	-	(?) interface and price lines of the trade dialog
+47DC00	QGGame_SayEnd_47DC00	-	(?) reached when there is no further line: resets the talk manager and runs onDone at once
+49D560	QGPanorama_UpdateLights	-	rewrites the STR light pixels by time of day
+456A10	Ftr_Load	-	(roomResourceId): builds the polygon list (vtbl off_50A320)
+4D36F0	MapScreen_Setup	-	world map: FTR 9000 and message tree 900
+456620	FtrPolygon_ctor	-	0x34 bytes: +0x14 id, +0x28 points, +0x30 flag
+4567A0	FtrPolygon_AddPoint	-	keeps the bounding box
+4D26B0	MapScreen_Click	-	HitTest then Say(tree 900, noun, verb 1, cond 0)
+456860	FtrPolygon_Contains	-	bounding box then even-odd crossing test
+457080	QGHeroChar_OnClickEvent	-	dispatches the click message on its event type (9..16)
+4585F0	QGClick_Dispatch	-	panorama click: hit test, cursor mode -> verb and event type
+456C10	QGClick_KeyItemCheck	-	(?) accepts a key item click (event 15)
