@@ -451,6 +451,7 @@ void Game::runTurns() {
 }
 
 void Game::prompt() {
+	_noCross = false;
 	// the name of the party member in control, a colon and '>' (command_loop prints it with %s:\n%>)
 	// command_loop prints "%s:\n%>" the first time and "\n%s:\n%>" after each later command
 	// the name is that of the member in control (byte_4112A, byte_404A4 in Ultima VI: the one who walks alone, else the leader), not always the leader's
@@ -1149,6 +1150,13 @@ bool Game::tabKey(int key) {
 	}
 	if (_inventory || (_pending && !targetPending()))
 		return false;
+	if (_actorView >= 0 || _lookWho >= 0)
+		return false; // (the picture of the one looked at takes the next key)
+	if (key == '\t' && _pending && _cursorHidden && !_tabPanel) { // no cross yet: Tab brings it to the map
+		_cursorHidden = _noCross = false;
+		_cx = _cy = 5;
+		return true;
+	}
 	if (key == '\t') {
 		if (_tabPanel) {
 			_tabPanel = false;
@@ -1218,6 +1226,10 @@ bool Game::tabKey(int key) {
 	if (mapCross(key))
 		return true;
 	_tabMap = false;
+	if (key == KEY_ENTER && _icon >= 0 && !_pending) { // sub_16399 16A28: the first Enter of the Tab cursor runs the selected command there
+		runIcon(std::max(8, std::min(167, _cx * 16 + 8)), std::max(8, std::min(167, _cy * 16 + 8)));
+		return true;
+	}
 	if (key == KEY_ESC || key == KEY_SPACE)
 		return true;
 	if (key == KEY_ENTER || (key >= '1' && key < '1' + size)) {
@@ -1226,6 +1238,41 @@ bool Game::tabKey(int key) {
 		return true;
 	}
 	return false;
+}
+
+void Game::startedByMouse(bool page) {
+	if (_world.game != GameId::Ultima6 || !(_pending || _cursor || _dropPending))
+		return; // (the next thing asked for would be at the prompt)
+	_noCross = true;
+	_cursorHidden = true; // any key gives up with "what?" (Look-what?, Get-what?), Tab brings the cross
+	if (_dropPending && !page) { // the panel stays as it is: only the key 'd' opens the page to choose from
+		_dropView = _panelStats ? 1 : 2;
+		if (_panelStats)
+			_panelMember = std::min(_panelMember, _world.actors.partySize - 1);
+	}
+}
+
+bool Game::runIcon(int px, int py) {
+	static const char ICONS[] = "ACTLGDMURB"; // the keys of the ten icons
+	const int icon = _icon;
+	if (icon < 0)
+		return true;
+	const bool page = _invShown;
+	if (!handleKey(ICONS[icon]))
+		return false;
+	startedByMouse(page);
+	// (read_command_key case 169: the next thing read is a click at the cursor, except after Cast and Rest)
+	if (icon == 1 || icon == 8)
+		return true;
+	if (!(_pending || _cursor || _dropPending || _moveTarget)) { // nothing asked for it: the prompt does
+		if (!_talk && !_textActive && _actorView < 0 && !_confirmSave && !_confirmOther) {
+			message("what?\n");
+			prompt();
+		}
+		return true;
+	}
+	const int k = mouseKey(px, py, false);
+	return k ? handleKey(k) : true;
 }
 
 void Game::command(int key) {
@@ -1478,11 +1525,24 @@ void Game::eyeKey(int key) {
 // a right click gives a question up. Returns the key it stands for, 0 for none. APPROX(43): the other regions of the original are not mapped,
 // and the cursor of the mouse is not drawn.
 int Game::mouseKey(int mx, int my, bool right) {
+	if (_world.game == GameId::Ultima6 && right && !_talk && !_textActive) { // sub_15D54: the right button selects an icon, and runs the selected command on the map or the panel
+		if (mx >= 8 && mx <= 167 && my >= 176 && my <= 191) {
+			_icon = (mx - 8) >> 4;
+			return KEY_NONE;
+		}
+		const bool onMap = mx >= 8 && mx <= 167 && my >= 8 && my <= 167, onPanel = mx >= 176 && mx <= 311 && my >= 8 && my < 0x68;
+		if (_icon >= 0 && (onMap || onPanel) && !_pending && !_cursor && !_inventory) {
+			_iconX = mx;
+			_iconY = my;
+			return KEY_PANEL + 0x400;
+		}
+	}
 	if (mx >= 8 && mx <= 167 && my >= 176 && my <= 191 && !right && !_cursor && !_pending && !_talk && !_inventory && !_textActive) {
-		static const char ICONS[10] = {'A', 'C', 'T', 'L', 'G', 'D', 'M', 'U', 'R', 'X'};
-		static const char SPINOFF_ICONS[8] = {'A', 'T', 'L', 'G', 'D', 'M', 'U', 'X'}; // Martian Dreams and Savage Empire: eight icons, 20 pixels each, no Cast and no Rest
+		static const char ICONS[10] = {'A', 'C', 'T', 'L', 'G', 'D', 'M', 'U', 'R', 'B'}; // (the last is the fight's, the key B)
+		static const char SPINOFF_ICONS[8] = {'A', 'T', 'L', 'G', 'D', 'M', 'U', 'B'}; // Martian Dreams and Savage Empire: eight icons, 20 pixels each, no Cast and no Rest
 		if (_world.game != GameId::Ultima6)
 			return SPINOFF_ICONS[(mx - 8) / 20];
+		_iconClick = true;
 		return ICONS[(mx - 8) >> 4];
 	}
 	const bool live = (!_cursor && !_pending) || targetPending(); // Ultima VI's panel is at work while a command waits for its target
@@ -1687,6 +1747,22 @@ bool Game::handleKey(int key) {
 	} clearMouse{_mouseMove};
 	if (key == KEY_NONE && _pending) // a click on nothing leaves a command waiting
 		return true;
+	if (_iconClick) { // the command of an icon clicked
+		_iconClick = false;
+		const bool page = _invShown;
+		const bool more = handleKey(key);
+		startedByMouse(page);
+		return more;
+	}
+	if (key >= KEY_ALT && key <= KEY_ALT + 'Z') { // sub_16399: Alt and the letter of a command selects its icon (not ported for the spin-offs)
+		static const char LETTERS[] = "ACTLGDMURB";
+		const char *p = key > KEY_ALT ? std::strchr(LETTERS, key - KEY_ALT) : nullptr;
+		if (p && _world.game == GameId::Ultima6 && !_talk && !_textActive)
+			_icon = (int)(p - LETTERS);
+		return true;
+	}
+	if (key == KEY_PANEL + 0x400) // a right click on the map or the panel with a command selected
+		return runIcon(_iconX, _iconY);
 	if (key >= KEY_PANEL + 0x300 && key < KEY_PANEL + 0x400) { // a click on the inventory page of a member
 		struct ShownPage { // Ultima VI's page stays up while the game goes on: what is done on it is done by its member
 			int &member, &page;
@@ -2062,8 +2138,8 @@ bool Game::handleKeyInner(int key) {
 		const bool seCursor = (_world.game != GameId::Ultima6 ? (_pending == 'L' || _pending == 'g' || _pending == 't' || _pending == 'a') : (_pending == 'L' || _pending == 't' || _pending == 'a' || _pending == 'd' || _pending == 'q')) && key != KEY_MOUSE_LEFT; // (Ultima VI's Look, Talk, Attack, Drop's "Location:" and Move's "To " answer the same)
 		if (seCursor) {
 			const int own = _pending == 'L' ? 'l' : _pending == 'g' ? 'g' : _pending == 't' ? 't' : _pending == 'd' || _pending == 'q' ? -1000 : 'a'; // (in Ultima VI 'a' is the Attack's own key; "Location:" has none)
-			if (_cursorHidden && key != KEY_ESC && key != KEY_SPACE)
-				key = KEY_ESC + 1000; // (gives up below)
+			if (_cursorHidden && (_world.game == GameId::Ultima6 || (key != KEY_ESC && key != KEY_SPACE)))
+				key = KEY_ESC + 1000; // (gives up below; Ultima VI's second Escape too, compared with the running original)
 			else if (!_cursorHidden && (key == own || key == own - 32))
 				key = KEY_ENTER;
 			else if (!_cursorHidden && key >= '1' && key <= '9') {
@@ -2539,6 +2615,9 @@ void Game::render(Framebuffer &screen) {
 	if (_world.game == GameId::Ultima6) { // the ten command icons under the map (main, 11E97-11ED8), which Game::mouseKey takes clicks on
 		for (int i = 0; i < 10; ++i) // the last one is 0x19F while the fight is on (begin_combat), else 0x19E
 			Ui::drawTile(screen, _world, i < 9 ? 0x190 + i : _combatMode ? 0x19F : 0x19E, 8 + 16 * i, 176);
+		if (_icon >= 0) // sub_15CAD: a line under the selected one
+			for (int x = 8 + 16 * _icon; x < 24 + 16 * _icon; ++x)
+				screen.pixels()[192 * Framebuffer::WIDTH + x] = 9;
 	}
 	if (noMagicNow()) { // redraw_screen 12A54-12AB5: while magic is out, a hundred dots of colour 8 are scattered over the map's square (8 to 0xA7) at every redraw
 		static unsigned dots = 12345;

@@ -131,6 +131,36 @@ int main() {
 	g.log.clear();
 	g.handleKey(Ultima6::KEY_ENTER);
 	CHECK(text(g).find("what?") != std::string::npos, "Enter of Tab's cross on the map");
+	// an icon clicked starts its command without a cross: a key gives up
+	const int square = 8 + 5 * 16 + 8;
+	g.log.clear();
+	click(g, 64, 184); // Look
+	g.handleKey(Ultima6::KEY_LEFT);
+	CHECK(text(g).find("what?") != std::string::npos, "a key after an icon's Look");
+	// a second Escape gives up at the keyboard cursor too
+	g.handleKey('L');
+	g.handleKey(Ultima6::KEY_ESC);
+	g.log.clear();
+	g.handleKey(Ultima6::KEY_ESC);
+	CHECK(text(g).find("what?") != std::string::npos, "Escape twice");
+	// Alt and a letter selects an icon, a right click on the map runs it there
+	g.handleKey(Ultima6::KEY_ALT + 'L');
+	g.log.clear();
+	g.handleKey(g.mouseKey(square, square, true));
+	CHECK(text(g).find("Thou dost see ") != std::string::npos, "the selected Look at the square");
+	g.handleKey(' ');
+	// a right click on an icon selects it too; the Tab cursor's Enter runs it
+	g.handleKey(g.mouseKey(16, 184, true)); // Attack
+	g.handleKey('\t');
+	g.log.clear();
+	g.handleKey(Ultima6::KEY_ENTER);
+	CHECK(text(g).find("Attack") != std::string::npos || text(g).find("Not in combat mode!") != std::string::npos, "the selected Attack from the Tab cursor");
+	g.handleKey(' ');
+	g.handleKey(' ');
+	// the fight's button
+	g.log.clear();
+	click(g, 160, 184);
+	CHECK(text(g).find("combat!") != std::string::npos, "the fight's button");
 	if (!failures)
 		std::printf("ok\n");
 	return failures ? 1 : 0;

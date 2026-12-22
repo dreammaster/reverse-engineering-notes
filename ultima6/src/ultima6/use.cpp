@@ -1212,6 +1212,7 @@ void Game::dropWhere(int count) {
 	message("Location: ");
 	_pending = 'd';
 	_cursor = true;
+	_cursorHidden = _noCross;
 	_cx = _cy = 5;
 }
 
@@ -2164,6 +2165,8 @@ void Game::moveTo(int key) {
 	int idx = _useItem;
 	_useItem = -1;
 	static const char *const NAMES[8] = {"North", "Northeast", "East", "Southeast", "South", "Southwest", "West", "Northwest"};
+	if (_world.game == GameId::Ultima6 && key >= '0' && key <= '9')
+		key = KEY_NONE; // (a digit is no direction: "nowhere." in the running original; the keypad without Num Lock gives arrows)
 	int dir = key == KEY_UP || key == '8' ? 0 : key == '9' || key == KEY_PGUP ? 1 : key == KEY_RIGHT || key == '6' ? 2 : key == '3' || key == KEY_PGDN ? 3 : key == KEY_DOWN || key == '2' ? 4 : key == '1' || key == KEY_END ? 5 : key == KEY_LEFT || key == '4' ? 6 : key == '7' || key == KEY_HOME ? 7 : -1;
 	if (dir < 0) {
 		message("nowhere.\n");
@@ -2312,7 +2315,7 @@ void Game::moveWhere(int count) {
 	if (_world.game == GameId::Ultima6 && !_inventory) { // cmd_move: a cross on the map waits for who or what takes it (read_command_key), the panel staying at work
 		_pending = 'q';
 		_cursor = true;
-		_cursorHidden = false;
+		_cursorHidden = _noCross;
 		_cx = _cy = 5;
 		return;
 	}

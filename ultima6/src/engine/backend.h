@@ -28,7 +28,8 @@ enum Key {
 	KEY_MOUSE_RIGHT,
 	KEY_QUIT, // window closed
 	KEY_F1,   // the function keys, F1 to F10 in a row
-	KEY_F10 = KEY_F1 + 9
+	KEY_F10 = KEY_F1 + 9,
+	KEY_ALT = 0x1000, // Alt and a letter: KEY_ALT + 'A' to KEY_ALT + 'Z'
 };
 
 /** A synthesiser that makes the music itself: render() is called from the audio thread for mono 16-bit samples at Opl2::SAMPLE_RATE. */

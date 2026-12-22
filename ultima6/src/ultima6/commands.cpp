@@ -221,7 +221,7 @@ void Game::attackAt(int tx, int ty) {
 				mdHitThing(attacker, thing, weapon);
 			}
 		} else if (_world.game == GameId::Ultima6 && (thing = attackableThing(tx, ty)) >= 0) { // attackable_actor_at: a thing, when nobody is there
-			message(Describe::object(_world, _world.objects[thing]) + ".\n");
+			message(bareName(_world.objects[thing]) + ".\n"); // (no article: "Attack with sword-carpet.")
 		} else {
 			message("nothing!\n");
 		}

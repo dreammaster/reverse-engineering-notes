@@ -619,6 +619,12 @@ private:
 	bool tabKey(int key);       // Ultima VI's Tab cursor (sub_16399, byte_3DCE2): on the member's page or on the map
 	bool mapCross(int key);     // an arrow or diagonal moves the cross on the map
 	bool moveCross(int key);    // an arrow or diagonal moves the cross over the page's grid
+	bool runIcon(int px, int py); // the selected command icon's command, with a click at (px, py) for what it asks first (event 0xA9)
+	int _icon = -1;               // Ultima VI's selected command icon (byte_40515 - 0x81), -1 none
+	int _iconX = 0, _iconY = 0;   // where the right click that runs it was
+	bool _iconClick = false;      // mouseKey has just given the key of an icon clicked
+	bool _noCross = false;        // the command was started by the mouse: the original has no keyboard cursor (byte_3DCE2 stays 0)
+	void startedByMouse(bool page); // ... so what it asks for answers clicks only (`page`: a member's page was in the panel)
 	void crossPoint(int &px, int &py) const; // where the cross of the page is on the screen
 	void aimAt(int item);       // ... which takes a thing (-1: an empty place) of a member's page
 	bool _invMouse = false; // the inventory of a non-Ultima VI game was opened by a click on a face: no cursor until a key moves one

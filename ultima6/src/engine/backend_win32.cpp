@@ -261,6 +261,16 @@ private:
 					break;
 				}
 				return 0;
+			case WM_SYSKEYDOWN:
+				if (wp >= 'A' && wp <= 'Z') {
+					self->_keys.push_back(KEY_ALT + (int)wp);
+					return 0;
+				}
+				break; // (Alt+F4 and the like stay the system's)
+			case WM_SYSCHAR:
+				if ((wp >= 'a' && wp <= 'z') || (wp >= 'A' && wp <= 'Z'))
+					return 0; // (no beep for a key already taken)
+				break;
 			case WM_LBUTTONDOWN:
 			case WM_RBUTTONDOWN:
 				self->mouseX = (int)(short)LOWORD(lp) / self->_scale;
