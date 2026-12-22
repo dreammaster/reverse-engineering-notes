@@ -96,3 +96,8 @@
 492E70	NavSet_CheckTriggers	-	walked segment vs the RGD trigger polygons: exit -> pending (room,view,entry) in g_app+0xD0; view switch; room script
 48F2A0	NavSet_CrossesTrigger	-	(?) does the step cross this trigger polygon
 460FB0	QGApp_RoomTrigger	-	type 2 trigger: room object vtbl+0x24 (character, id)
+4D0930	MapScreen_Update	-	walks the hero on the world map; entering a location region switches on region+0x24 to the destination room/view/entry
+4D0570	MapScreen_EnterChosen	-	dialog callback: packed destination (room | view<<16 | entry<<24) -> pending room change
+4D35A0	MapScreen_RoomPosition	-	where room n lies on the map (table 0x55FBF0: room, x, y, FTR id)
+4DE180	MapRegions_Load	-	overland.rgn (HDN.SPK resource 900): s16 n; {u16 id, terrain, flags, npts; u16 xy[npts][2]}
+4DE2A0	MapRegions_Find	-	region containing a map point whose flags match the mask

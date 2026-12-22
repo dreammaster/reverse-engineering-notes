@@ -635,6 +635,19 @@ Ported as `Room200Market::vendorBuyList / vendorSellList / dogWaresList`; the di
 `QGGame_SayImpl` does not speak seq 1 by default: it first calls `tree->NextIndex(noun, verb, cond)` and speaks the node `(noun, verb, cond, seq)` for the returned seq. The state is per key, in the first node (seq 1): `+0xC` mode, `+0xE` count (= the file's subCount, equal to the number of seq nodes), `+0x2C8` cursor (set to 1 by the loader `sub_4D5AD0`). Each call returns the cursor and advances it: **mode 0** counts 1..count and then wraps to 0, so the call after the last line returns 0 (nothing is said: `sub_47DC00` resets the talk manager and runs `onDone` at once) before it starts over; **mode 1** loops 1..count; **mode 2** picks `Random(count) + 1`. The cursor lives in the tree object, i.e. for the room visit. Consequence worth checking against the real game: a single-line mode-0 key (10 923 of the 11 600 keys) alternates spoken / silent on repeated use; the decompile is unambiguous but I could not run the original to confirm it (`Game::lineCycling = false` restores 'always seq 1').
 The juggler's balloon picture (verb 0x17) shows the use: it increments the player's `+0x58C`, Says 201/1/0x17/0 and the end callback `0x1000A240` clears the counter and opens his food stand (`0x10009770`): wares fruit 1, 0x18B17 5, pizza 10, 0x18B1A 15, 0x18B18 20 (unlimited) and the basket-quest item 0x18B59 for 100 (aux 0x4A, only if `+0xC8` bit 0x100 and `+0x98` bit 0x400 is clear); the dialog's close callback `0x10009A00` uses skill 0x25A when `+0x98` bit 0x400 and `+0xD8` bit 0x4000000 is clear. This replaces the earlier note that the picture has 'follow-up lines in seq 2-5': there are none, the extra seqs are alternates picked per Say.
 
+## World map
+
+The "overland" screen is where exits to room 900 lead (900 has no room files). Its data: a 2304x1600 8 bit Windows bitmap (HDN.SPK image 9000), the
+outlines of the landmarks that can be looked at (CDN FTR 9000, in map pixels, not mirrored; the line is (noun, verb 1) of message tree 900,
+`MapScreen_Click`), and the walk regions `overland.rgn` (HDN.SPK type 6 id 900): `s16 n`, then per region `u16 id, terrain, flags, npts` and `npts` x
+`u16 x, y`. There are 82; the large ones are terrain, the small ones with flag bit 0 are the locations.
+
+Where a location leads is code, not data: `MapScreen_Update` (`sub_4D0930`) switches on the number of the region the hero is in (`src/worldmap.cpp`
+has the table). Most cases are a fixed room; some depend on story flags (region 76, the town, is room 750 until the hero has been there, then room
+210 entry 4; 39 is room 550 or 551; 40 and 90 need a flag), region 65 opens a dialog (rooms 680/681), and room 730 is entered at view 1. The room
+numbers 704 and 765..767 have no panoramas and use the DLLs of rooms 700 and 760..762. The table at 0x55FBF0 (`MapScreen_RoomPosition`) goes the
+other way, room to map position, to place the hero on the map.
+
 ## STR (type 15) and ROM (type 7) - **decoded** (readers in `tools`-less Python snippets: layouts are trivial)
 
 * **STR** (30 records, ids = panorama ids 2000, 2100, ...): `u32 count; { u32 row, u32 column } * count` (size = 4 + 8*count, verified for all

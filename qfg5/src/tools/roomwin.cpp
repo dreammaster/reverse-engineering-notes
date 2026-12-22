@@ -9,8 +9,11 @@
 // room's code can change to; the number keys take them, which also reaches the ones that cannot be clicked. Backspace returns to where you
 // came from.
 //
+// Exits to the world map (and the M key) show it: left click looks at a landmark, right click (or left where there is nothing to look at) goes
+// to a location; X marks the locations.
+//
 // --script runs without a window: commands separated by ';' are "look x y", "act x y", "turn degrees", "next", "shot file.png",
-// "exits" (list the triggers), "face n" (turn towards trigger n), "take n" (way out n), "back", "outlines" (toggle).
+// "exits" (list the triggers), "face n" (turn towards trigger n), "take n" (way out n), "back", "map", "outlines" (toggle).
 #include "../caption.h"
 #include "../game.h"
 #include "../render.h"
@@ -18,6 +21,7 @@
 #include "../roomexits.h"
 #include "../rooms.h"
 #include "../spk.h"
+#include "../worldmap.h"
 #include "pngout.h"
 #include <algorithm>
 #include <math.h>
@@ -35,8 +39,10 @@ namespace {
 enum {
 	kWidth = 640,
 	kHeight = 416,
-	kWorldMapRoom = 900   // no room files: exits there open the world map
+	kMapSlack = 16        // map pixels around a location that still count
 };
+
+const size_t kOnMap = (size_t) -1;  // a history entry for the world map
 
 /// Somewhere to go from a view.
 struct Way {
@@ -59,8 +65,11 @@ struct Viewer {
 	double heading;
 	bool outlines;
 	std::vector<std::pair<size_t, double> > history;   // views left through a way out, with the heading there
+	std::unique_ptr<WorldMap> world;                   // NULL if the map data is missing
+	std::vector<uint8_t> mapPicture;
+	bool onMap;
 
-	Viewer() : index(0), captionEnd(0), heading(0), outlines(false) {
+	Viewer() : index(0), captionEnd(0), heading(0), outlines(false), onMap(false) {
 	}
 
 	bool open(const std::string &dataDir) {
@@ -77,6 +86,15 @@ struct Viewer {
 		const bool ok = data && qgfParse(data, e->size, font.get(), &msg);
 		free(data);
 		spkClose(&hdnw);
+		SpkArchive hdn;
+		if (spkOpen(&hdn, (dataDir + "/HDN.SPK").c_str(), err, sizeof err) >= 0) {
+			world.reset(new WorldMap());
+			if (world->load(cdn, hdn, &msg))
+				mapPicture = world->render(kWidth, kHeight);
+			else
+				world.reset();
+			spkClose(&hdn);
+		}
 		if (!ok) {
 			fprintf(stderr, "caption font unavailable\n");
 			return false;
@@ -96,6 +114,7 @@ struct Viewer {
 			return false;
 		}
 		index = i;
+		onMap = false;
 		assets = std::move(a);
 		renderer.reset(new Renderer(kWidth, kHeight));
 		renderer->setRoom(&assets->nod, &assets->pano, assets->zzz.empty() ? NULL : &assets->zzz);
@@ -115,6 +134,43 @@ struct Viewer {
 		turn(0);
 	}
 
+	/// Where we are, for the history.
+	std::pair<size_t, double> place() const {
+		return std::make_pair(onMap ? kOnMap : index, heading);
+	}
+
+	bool showMap() {
+		if (!world)
+			return false;
+		onMap = true;
+		game.reset(new Game());
+		game->addTree(WorldMap::kTree, world->names);
+		captionEnd = 0;
+		return true;
+	}
+
+	/// Open the map from anywhere, remembering where we were.
+	bool openMap() {
+		if (onMap)
+			return false;
+		const std::pair<size_t, double> from = place();
+		if (!showMap())
+			return false;
+		history.push_back(from);
+		return true;
+	}
+
+	const MapLocation *locationAt(int x, int y) const {
+		double mx, my;
+		world->toMap(kWidth, kHeight, x, y, mx, my);
+		return world->locationAt(mx, my, kMapSlack);
+	}
+
+	static Way mapWay(const MapLocation &l) {
+		const Way w = {l.room, l.view, l.entry, false, false};
+		return w;
+	}
+
 	void faceTrigger(size_t i) {
 		const std::vector<double> &p = assets->rgd.triggers[i].poly;
 		double centre[3] = {0, 0, 0};
@@ -124,6 +180,8 @@ struct Viewer {
 	}
 
 	int triggerAt(int x, int y) const {
+		if (onMap)
+			return -1;
 		return assets->triggerAt(assets->camera(heading, kWidth, kHeight), x, y);
 	}
 
@@ -157,7 +215,7 @@ struct Viewer {
 		const char *how = w.script ? ", by the room's script" : "";
 		if (w.sameRoom)
 			snprintf(text, sizeof text, "to view %d", w.room * 10 + w.view);
-		else if (w.room == kWorldMapRoom)
+		else if (w.room == WorldMap::kRoom)
 			snprintf(text, sizeof text, "to the world map%s", how);
 		else
 			snprintf(text, sizeof text, "to room %d (view %d)%s", w.room, w.room * 10 + w.view, how);
@@ -171,16 +229,16 @@ struct Viewer {
 		return "room script spot " + std::to_string(t.id);
 	}
 
-	/// Go somewhere. False if the viewer cannot (the world map, or no such view).
+	/// Go somewhere. False if the viewer cannot (no such view, or no map data).
 	bool follow(const Way &way) {
 		const Way w = way;   // a copy: entering replaces the room
-		if (w.room == kWorldMapRoom)
-			return false;
+		if (w.room == WorldMap::kRoom)
+			return openMap();
 		const std::vector<uint32_t>::const_iterator it = std::find(panos.begin(), panos.end(), (uint32_t)(w.room * 10 + w.view));
 		if (it == panos.end())
 			return false;
 		const double before = heading;
-		const std::pair<size_t, double> from(index, heading);
+		const std::pair<size_t, double> from = place();
 		if (!enter(it - panos.begin()))
 			return false;
 		history.push_back(from);
@@ -197,7 +255,7 @@ struct Viewer {
 		if (history.empty())
 			return false;
 		const std::pair<size_t, double> from = history.back();
-		if (!enter(from.first))
+		if (from.first == kOnMap ? !showMap() : !enter(from.first))
 			return false;
 		history.pop_back();
 		heading = from.second;
@@ -208,6 +266,8 @@ struct Viewer {
 	/// The ways out of this view, one per destination: the exit polygons, then what the room's code does. What the number keys take.
 	std::vector<Way> ways() const {
 		std::vector<Way> list;
+		if (onMap)
+			return list;
 		for (size_t i = 0; i < assets->rgd.triggers.size(); i++) {
 			Way w;
 			if (assets->rgd.triggers[i].type != RgdTrigger::kScript && assets->triggerActive(i) && triggerWay(assets->rgd.triggers[i], w))
@@ -234,6 +294,8 @@ struct Viewer {
 
 	/// Turn the view, keeping it inside a panorama that does not go all the way round.
 	void turn(double radians) {
+		if (onMap)
+			return;
 		heading += radians;
 		PanoCamera cam = assets->camera(heading, kWidth, kHeight);
 		const double circumference = 2 * M_PI * cam.ppr;
@@ -249,6 +311,11 @@ struct Viewer {
 	}
 
 	int nounAt(int x, int y) const {
+		if (onMap) {
+			double mx, my;
+			world->toMap(kWidth, kHeight, x, y, mx, my);
+			return world->outlines.hit((int)mx, (int)my);
+		}
 		return assets->nounAt(assets->camera(heading, kWidth, kHeight), x, y);
 	}
 
@@ -265,6 +332,14 @@ struct Viewer {
 
 	void click(int x, int y, int verb) {
 		const int noun = nounAt(x, y);
+		if (onMap) {
+			const MapLocation *l = locationAt(x, y);
+			if (l && (verb == kVerbAct || noun <= 0))
+				follow(mapWay(*l));
+			else if (noun > 0 && verb == kVerbLook)
+				speak(game->clickNoun(WorldMap::kTree, noun, verb));
+			return;
+		}
 		const int trigger = triggerAt(x, y);
 		Way w;
 		if (trigger >= 0 && (verb == kVerbAct || noun <= 0) && triggerWay(assets->rgd.triggers[trigger], w) && follow(w))
@@ -280,9 +355,14 @@ struct Viewer {
 	}
 
 	std::vector<uint8_t> compose() {
-		renderer->beginFrame();
-		std::vector<uint8_t> px = renderer->rgba();
-		if (outlines) {
+		std::vector<uint8_t> px = mapPicture;
+		if (!onMap) {
+			renderer->beginFrame();
+			px = renderer->rgba();
+		}
+		if (outlines && onMap) {
+			drawLocations(px);
+		} else if (outlines) {
 			drawOutlines(px);
 			drawWays(px);
 		}
@@ -291,6 +371,27 @@ struct Viewer {
 			captionDraw(*font, caption, px, kWidth, kHeight, white);
 		}
 		return px;
+	}
+
+	void drawLocations(std::vector<uint8_t> &px) const {
+		const uint8_t color[3] = {255, 64, 64}, text[3] = {255, 255, 160};
+		for (size_t i = 0; i < WorldMap::locations().size(); i++) {
+			const MapRegion *r = world->region(WorldMap::locations()[i].region);
+			if (!r)
+				continue;
+			const size_t n = r->poly.size() / 2;
+			double sx = 0, sy = 0;
+			for (size_t a = 0; a < n; a++) {
+				const size_t b = (a + 1) % n;
+				double x0, y0, x1, y1;
+				world->toScreen(kWidth, kHeight, r->poly[2 * a], r->poly[2 * a + 1], x0, y0);
+				world->toScreen(kWidth, kHeight, r->poly[2 * b], r->poly[2 * b + 1], x1, y1);
+				drawLine(px, x0, y0, x1, y1, color);
+				sx += x0 / n;
+				sy += y0 / n;
+			}
+			font->draw(px, kWidth, kHeight, (int)sx + 6, (int)sy + 4, std::to_string(WorldMap::locations()[i].room), text);
+		}
 	}
 
 	void drawWays(std::vector<uint8_t> &px) const {
@@ -363,9 +464,11 @@ bool runScript(Viewer &v, const std::string &script) {
 			const int noun = v.nounAt(x, y);
 			const int trigger = v.triggerAt(x, y);
 			const std::string spot = trigger >= 0 ? v.describe(v.assets->rgd.triggers[trigger]) : "";
-			const size_t view = v.index;
+			const std::pair<size_t, double> from = v.place();
 			v.click(x, y, word[0] == 'l' ? kVerbLook : kVerbAct);
-			if (v.index != view)
+			if (v.place().first != from.first && v.onMap)
+				printf("%s %d %d: went to the world map\n", word, x, y);
+			else if (v.place().first != from.first)
 				printf("%s %d %d: went to view %u\n", word, x, y, v.panos[v.index]);
 			else
 				printf("%s %d %d: noun %d%s%s: %s\n", word, x, y, noun, spot.empty() ? "" : ", spot ", spot.c_str(),
@@ -394,7 +497,10 @@ bool runScript(Viewer &v, const std::string &script) {
 			printf("take %d: %s %u\n", x, went ? "now in view" : "stayed in view", v.panos[v.index]);
 		} else if (!strcmp(word, "back")) {
 			const bool went = v.back();
-			printf("back: %s %u\n", went ? "now in view" : "stayed in view", v.panos[v.index]);
+			if (went && v.onMap)
+				printf("back: now on the world map\n");
+			else
+				printf("back: %s %u\n", went ? "now in view" : "stayed in view", v.panos[v.index]);
 		} else if (!strcmp(word, "outlines")) {
 			v.outlines = !v.outlines;
 		} else if (!strcmp(word, "turn") && sscanf(cmd.c_str(), "%*s %lf", &deg) == 1) {
@@ -403,6 +509,8 @@ bool runScript(Viewer &v, const std::string &script) {
 			if (!v.enter((v.index + 1) % v.panos.size()))
 				return false;
 			printf("view %u\n", v.panos[v.index]);
+		} else if (!strcmp(word, "map")) {
+			printf("map: %s\n", v.openMap() ? "shown" : "not available");
 		} else if (!strcmp(word, "shot") && sscanf(cmd.c_str(), "%*s %511s", file) == 1) {
 			writePng(file, kWidth, kHeight, v.compose());
 		} else {
@@ -429,8 +537,11 @@ Window g_window;
 void retitle(HWND hwnd, int trigger) {
 	Viewer &v = *g_window.viewer;
 	char title[160];
-	snprintf(title, sizeof title, "Quest for Glory V - room %d (view %u)%s%s", v.assets->room, v.panos[v.index], trigger >= 0 ? " - " : "",
-	         trigger >= 0 ? v.describe(v.assets->rgd.triggers[trigger]).c_str() : "");
+	if (v.onMap)
+		snprintf(title, sizeof title, "Quest for Glory V - world map");
+	else
+		snprintf(title, sizeof title, "Quest for Glory V - room %d (view %u)%s%s", v.assets->room, v.panos[v.index], trigger >= 0 ? " - " : "",
+		         trigger >= 0 ? v.describe(v.assets->rgd.triggers[trigger]).c_str() : "");
 	SetWindowTextA(hwnd, title);
 }
 
@@ -485,7 +596,7 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 		if (g_window.down) {
 			if (abs(x - g_window.press.x) > 4)
 				g_window.dragged = true;
-			if (g_window.dragged && x != g_window.lastX) {
+			if (g_window.dragged && x != g_window.lastX && !v.onMap) {
 				v.turn(-(x - g_window.lastX) / v.assets->camera(v.heading, kWidth, kHeight).focalX());
 				g_window.lastX = x;
 				redraw(hwnd);
@@ -509,6 +620,18 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 			POINT p;
 			GetCursorPos(&p);
 			ScreenToClient(hwnd, &p);
+			if (v.onMap) {
+				const MapLocation *l = v.locationAt(p.x, p.y);
+				if (l) {
+					char title[80];
+					snprintf(title, sizeof title, "Quest for Glory V - world map - to room %d", l->room);
+					SetWindowTextA(hwnd, title);
+				} else {
+					retitle(hwnd, -1);
+				}
+				SetCursor(LoadCursor(NULL, l ? IDC_UPARROW : v.nounAt(p.x, p.y) > 0 ? IDC_HAND : IDC_ARROW));
+				return TRUE;
+			}
 			const int trigger = v.triggerAt(p.x, p.y);
 			Way w;
 			const bool usable = trigger >= 0 && v.triggerWay(v.assets->rgd.triggers[trigger], w);
@@ -523,6 +646,9 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 			redraw(hwnd);
 		} else if (wparam == VK_PRIOR || wparam == VK_NEXT) {
 			changeView(hwnd, wparam == VK_PRIOR ? -1 : 1);
+		} else if (wparam == 'M') {
+			if (v.openMap())
+				redraw(hwnd);
 		} else if (wparam == VK_BACK) {
 			if (v.back())
 				redraw(hwnd);

@@ -202137,7 +202137,7 @@ loc_48103A:                             ; CODE XREF: sub_481020+11↑j
                 push    30h ; '0'
                 push    edi
                 push    ebx
-                call    sub_4DE2A0
+                call    MapRegions_Find
                 test    eax, eax
                 jz      short loc_481062
                 xor     al, al
@@ -202156,7 +202156,7 @@ loc_481062:                             ; CODE XREF: sub_481020+37↑j
                 push    20h ; ' '
                 push    edi
                 push    ebx
-                call    sub_4DE2A0
+                call    MapRegions_Find
                 test    eax, eax
                 jz      short loc_481083
                 mov     al, 1
@@ -202174,7 +202174,7 @@ loc_481083:                             ; CODE XREF: sub_481020+46↑j
                 push    10h
                 push    edi
                 push    ebx
-                call    sub_4DE2A0
+                call    MapRegions_Find
                 test    eax, eax
                 jz      short loc_4810A5
                 xor     eax, eax
@@ -202433,7 +202433,7 @@ sub_481290      endp
 
 
 ; int __stdcall sub_481350(double, double, __int16, __int16)
-sub_481350      proc near               ; CODE XREF: sub_4D0930+135↓p
+sub_481350      proc near               ; CODE XREF: MapScreen_Update+135↓p
                                         ; MapScreen_Click+398↓p ...
 
 var_8           = qword ptr -8
@@ -202487,7 +202487,7 @@ sub_481350      endp
 
 ; int __stdcall sub_4813E0(double, double)
 sub_4813E0      proc near               ; CODE XREF: sub_480AE0+54↑p
-                                        ; sub_4D0930+335↓p ...
+                                        ; MapScreen_Update+335↓p ...
 
 var_8           = qword ptr -8
 arg_0           = qword ptr  4
@@ -327601,7 +327601,7 @@ loc_4D031E:                             ; CODE XREF: QGOverland_LoadBitmap+437�
                 push    eax
                 push    ecx             ; double
                 mov     ecx, esi
-                call    sub_4D0930
+                call    MapScreen_Update
                 fld     dbl_55FA78
                 mov     edi, [esi+7Ch]
                 push    1
@@ -327763,7 +327763,7 @@ sub_4D04A0      endp
 
 
 sub_4D04E0      proc near               ; CODE XREF: QGOverland_LoadBitmap+429↑p
-                                        ; sub_4D0930+BB↓p ...
+                                        ; MapScreen_Update+BB↓p ...
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -327823,8 +327823,9 @@ sub_4D04E0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; dialog callback: packed destination (room | view<<16 | entry<<24) -> pending room change
 
-sub_4D0570      proc near               ; DATA XREF: sub_4D0930+155B↓o
+MapScreen_EnterChosen proc near         ; DATA XREF: MapScreen_Update+155B↓o
 
 arg_4           = dword ptr  8
 
@@ -327859,7 +327860,7 @@ arg_4           = dword ptr  8
                 push    0FFFFFFFFh
                 call    dword ptr [edx+1D4h]
 
-loc_4D05DD:                             ; CODE XREF: sub_4D0570+55↑j
+loc_4D05DD:                             ; CODE XREF: MapScreen_EnterChosen+55↑j
                 mov     eax, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     eax, [eax+144h]
                 cmp     eax, esi
@@ -327872,20 +327873,20 @@ loc_4D05DD:                             ; CODE XREF: sub_4D0570+55↑j
                 jmp     short loc_4D0605
 ; ---------------------------------------------------------------------------
 
-loc_4D05FF:                             ; CODE XREF: sub_4D0570+84↑j
+loc_4D05FF:                             ; CODE XREF: MapScreen_EnterChosen+84↑j
                 mov     [eax+58Ch], esi
 
-loc_4D0605:                             ; CODE XREF: sub_4D0570+8D↑j
+loc_4D0605:                             ; CODE XREF: MapScreen_EnterChosen+8D↑j
                 cmp     [eax+58Ch], esi
                 jge     short loc_4D0613
                 mov     [eax+58Ch], esi
 
-loc_4D0613:                             ; CODE XREF: sub_4D0570+7A↑j
-                                        ; sub_4D0570+9B↑j
+loc_4D0613:                             ; CODE XREF: MapScreen_EnterChosen+7A↑j
+                                        ; MapScreen_EnterChosen+9B↑j
                 pop     edi
                 pop     esi
                 retn
-sub_4D0570      endp
+MapScreen_EnterChosen endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -327894,7 +327895,7 @@ sub_4D0570      endp
 
 
 sub_4D0620      proc near               ; CODE XREF: QGOverland_LoadBitmap+276↑p
-                                        ; sub_4D0930+F53↓p ...
+                                        ; MapScreen_Update+F53↓p ...
 
 var_20          = dword ptr -20h
 var_1C          = dword ptr -1Ch
@@ -328171,9 +328172,10 @@ sub_4D0620      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; walks the hero on the world map; entering a location region switches on region+0x24 to the destination room/view/entry
 
-; int __stdcall sub_4D0930(double, double)
-sub_4D0930      proc near               ; CODE XREF: QGOverland_LoadBitmap+464↑p
+; int __stdcall MapScreen_Update(double, double)
+MapScreen_Update proc near              ; CODE XREF: QGOverland_LoadBitmap+464↑p
 
 var_58          = qword ptr -58h
 var_50          = qword ptr -50h
@@ -328227,7 +328229,7 @@ arg_8           = qword ptr  0Ch
                 jmp     loc_4D2101
 ; ---------------------------------------------------------------------------
 
-loc_4D09A2:                             ; CODE XREF: sub_4D0930+3D↑j
+loc_4D09A2:                             ; CODE XREF: MapScreen_Update+3D↑j
                 mov     eax, g_game
                 mov     ecx, [eax+94h]
                 test    ch, 1
@@ -328285,8 +328287,8 @@ loc_4D09A2:                             ; CODE XREF: sub_4D0930+3D↑j
                 fstp    [esp+58h+var_58] ; double
                 call    sub_481350
 
-loc_4D0A6A:                             ; CODE XREF: sub_4D0930+AB↑j
-                                        ; sub_4D0930+CA↑j
+loc_4D0A6A:                             ; CODE XREF: MapScreen_Update+AB↑j
+                                        ; MapScreen_Update+CA↑j
                 push    43h ; 'C'
                 mov     ecx, esi
                 call    sub_4D22D0
@@ -328294,7 +328296,7 @@ loc_4D0A6A:                             ; CODE XREF: sub_4D0930+AB↑j
                 jnz     loc_4D1784
                 mov     eax, g_game
 
-loc_4D0A80:                             ; CODE XREF: sub_4D0930+80↑j
+loc_4D0A80:                             ; CODE XREF: MapScreen_Update+80↑j
                 mov     cl, [eax+98h]
                 mov     ebp, 80000h
                 test    cl, 80h
@@ -328316,10 +328318,10 @@ loc_4D0A80:                             ; CODE XREF: sub_4D0930+80↑j
                 jmp     short loc_4D0AD6
 ; ---------------------------------------------------------------------------
 
-loc_4D0AD4:                             ; CODE XREF: sub_4D0930+190↑j
+loc_4D0AD4:                             ; CODE XREF: MapScreen_Update+190↑j
                 push    2
 
-loc_4D0AD6:                             ; CODE XREF: sub_4D0930+1A2↑j
+loc_4D0AD6:                             ; CODE XREF: MapScreen_Update+1A2↑j
                 push    8
                 push    1
                 mov     ecx, esi
@@ -328327,7 +328329,7 @@ loc_4D0AD6:                             ; CODE XREF: sub_4D0930+1A2↑j
                 mov     eax, g_game
                 or      [eax+0B0h], edi
 
-loc_4D0AEC:                             ; CODE XREF: sub_4D0930+188↑j
+loc_4D0AEC:                             ; CODE XREF: MapScreen_Update+188↑j
                 mov     edx, dword ptr [esp+40h+arg_8+4]
                 mov     eax, dword ptr [esp+40h+arg_8]
                 lea     ecx, [esp+40h+var_1C]
@@ -328358,7 +328360,7 @@ loc_4D0AEC:                             ; CODE XREF: sub_4D0930+188↑j
                 jmp     loc_4D0BFF
 ; ---------------------------------------------------------------------------
 
-loc_4D0B43:                             ; CODE XREF: sub_4D0930+1ED↑j
+loc_4D0B43:                             ; CODE XREF: MapScreen_Update+1ED↑j
                 cmp     ax, 20h ; ' '
                 jge     short loc_4D0B90
                 push    3Ch ; '<'
@@ -328381,7 +328383,7 @@ loc_4D0B43:                             ; CODE XREF: sub_4D0930+1ED↑j
                 jmp     loc_4D0C22
 ; ---------------------------------------------------------------------------
 
-loc_4D0B90:                             ; CODE XREF: sub_4D0930+217↑j
+loc_4D0B90:                             ; CODE XREF: MapScreen_Update+217↑j
                 cmp     ax, 34h ; '4'
                 jge     short loc_4D0BDA
                 push    3Ch ; '<'
@@ -328404,7 +328406,7 @@ loc_4D0B90:                             ; CODE XREF: sub_4D0930+217↑j
                 jmp     short loc_4D0C22
 ; ---------------------------------------------------------------------------
 
-loc_4D0BDA:                             ; CODE XREF: sub_4D0930+264↑j
+loc_4D0BDA:                             ; CODE XREF: MapScreen_Update+264↑j
                 cmp     ax, 45h ; 'E'
                 jge     loc_4D0C6A
                 push    3Ch ; '<'
@@ -328417,7 +328419,7 @@ loc_4D0BDA:                             ; CODE XREF: sub_4D0930+264↑j
                 cmp     [eax+0D8h], di
                 jz      short loc_4D0C6A
 
-loc_4D0BFF:                             ; CODE XREF: sub_4D0930+20E↑j
+loc_4D0BFF:                             ; CODE XREF: MapScreen_Update+20E↑j
                 fld     [esp+40h+arg_8]
                 fld     [esp+40h+arg_0]
                 sub     esp, 8
@@ -328427,8 +328429,8 @@ loc_4D0BFF:                             ; CODE XREF: sub_4D0930+20E↑j
                 mov     ecx, [esi+7Ch]
                 mov     [ecx+104h], edi
 
-loc_4D0C22:                             ; CODE XREF: sub_4D0930+25B↑j
-                                        ; sub_4D0930+2A8↑j
+loc_4D0C22:                             ; CODE XREF: MapScreen_Update+25B↑j
+                                        ; MapScreen_Update+2A8↑j
                 fld     [esp+48h+var_14]
                 fld     qword ptr [esp+48h+var_1C]
                 fmul    ds:dbl_510B10
@@ -328448,13 +328450,13 @@ loc_4D0C22:                             ; CODE XREF: sub_4D0930+25B↑j
                 fstp    [esp+50h+var_50] ; double
                 call    sub_4813E0
 
-loc_4D0C6A:                             ; CODE XREF: sub_4D0930+1E3↑j
-                                        ; sub_4D0930+208↑j ...
+loc_4D0C6A:                             ; CODE XREF: MapScreen_Update+1E3↑j
+                                        ; MapScreen_Update+208↑j ...
                 push    44h ; 'D'
                 jmp     loc_4D128C
 ; ---------------------------------------------------------------------------
 
-loc_4D0C71:                             ; CODE XREF: sub_4D0930+175↑j
+loc_4D0C71:                             ; CODE XREF: MapScreen_Update+175↑j
                 mov     ecx, [eax+0D8h]
                 and     ecx, 8000h
                 jnz     loc_4D10AD
@@ -328488,8 +328490,8 @@ loc_4D0C71:                             ; CODE XREF: sub_4D0930+175↑j
                 jmp     short loc_4D0CF9
 ; ---------------------------------------------------------------------------
 
-loc_4D0CEB:                             ; CODE XREF: sub_4D0930+38F↑j
-                                        ; sub_4D0930+399↑j
+loc_4D0CEB:                             ; CODE XREF: MapScreen_Update+38F↑j
+                                        ; MapScreen_Update+399↑j
                 mov     edx, [ecx]
                 push    0
                 push    0FFFFFFFFh
@@ -328498,7 +328500,7 @@ loc_4D0CEB:                             ; CODE XREF: sub_4D0930+38F↑j
                 push    0
                 push    8
 
-loc_4D0CF9:                             ; CODE XREF: sub_4D0930+3B9↑j
+loc_4D0CF9:                             ; CODE XREF: MapScreen_Update+3B9↑j
                 mov     eax, [esi+258h]
                 push    8
                 push    1
@@ -328506,11 +328508,11 @@ loc_4D0CF9:                             ; CODE XREF: sub_4D0930+3B9↑j
                 call    dword ptr [edx+134h]
                 mov     ecx, g_game
 
-loc_4D0D10:                             ; CODE XREF: sub_4D0930+37E↑j
+loc_4D0D10:                             ; CODE XREF: MapScreen_Update+37E↑j
                 test    [ecx+0C8h], ebp
                 jz      short loc_4D0D91
 
-loc_4D0D18:                             ; CODE XREF: sub_4D0930+386↑j
+loc_4D0D18:                             ; CODE XREF: MapScreen_Update+386↑j
                 test    dword ptr [ecx+0C0h], 400000h
                 jnz     short loc_4D0D91
                 test    byte ptr [ecx+98h], 80h
@@ -328536,8 +328538,8 @@ loc_4D0D18:                             ; CODE XREF: sub_4D0930+386↑j
                 call    dword ptr [edx+134h]
                 mov     ecx, g_game
 
-loc_4D0D6C:                             ; CODE XREF: sub_4D0930+3FB↑j
-                                        ; sub_4D0930+405↑j
+loc_4D0D6C:                             ; CODE XREF: MapScreen_Update+3FB↑j
+                                        ; MapScreen_Update+405↑j
                 mov     eax, [esi+258h]
                 mov     edx, [ecx]
                 push    0
@@ -328552,8 +328554,8 @@ loc_4D0D6C:                             ; CODE XREF: sub_4D0930+3FB↑j
                 call    dword ptr [edx+134h]
                 mov     ecx, g_game
 
-loc_4D0D91:                             ; CODE XREF: sub_4D0930+3E6↑j
-                                        ; sub_4D0930+3F2↑j
+loc_4D0D91:                             ; CODE XREF: MapScreen_Update+3E6↑j
+                                        ; MapScreen_Update+3F2↑j
                 mov     eax, [ecx+0C0h]
                 test    eax, 400000h
                 jz      short loc_4D0DF7
@@ -328578,8 +328580,8 @@ loc_4D0D91:                             ; CODE XREF: sub_4D0930+3E6↑j
                 jmp     short loc_4D0DE6
 ; ---------------------------------------------------------------------------
 
-loc_4D0DD8:                             ; CODE XREF: sub_4D0930+479↑j
-                                        ; sub_4D0930+488↑j
+loc_4D0DD8:                             ; CODE XREF: MapScreen_Update+479↑j
+                                        ; MapScreen_Update+488↑j
                 mov     edx, [ecx]
                 push    0
                 push    0FFFFFFFFh
@@ -328588,15 +328590,15 @@ loc_4D0DD8:                             ; CODE XREF: sub_4D0930+479↑j
                 push    0
                 push    18h
 
-loc_4D0DE6:                             ; CODE XREF: sub_4D0930+4A6↑j
+loc_4D0DE6:                             ; CODE XREF: MapScreen_Update+4A6↑j
                 mov     eax, [esi+258h]
                 push    8
                 push    1
                 push    eax
                 call    dword ptr [edx+134h]
 
-loc_4D0DF7:                             ; CODE XREF: sub_4D0930+360↑j
-                                        ; sub_4D0930+46C↑j ...
+loc_4D0DF7:                             ; CODE XREF: MapScreen_Update+360↑j
+                                        ; MapScreen_Update+46C↑j ...
                 mov     ebx, dword ptr [esp+40h+arg_8+4]
                 mov     edx, dword ptr [esp+40h+arg_8]
                 mov     eax, dword ptr [esp+40h+arg_0+4]
@@ -328630,10 +328632,10 @@ loc_4D0DF7:                             ; CODE XREF: sub_4D0930+360↑j
                 jmp     short loc_4D0E53
 ; ---------------------------------------------------------------------------
 
-loc_4D0E51:                             ; CODE XREF: sub_4D0930+506↑j
+loc_4D0E51:                             ; CODE XREF: MapScreen_Update+506↑j
                 xor     edi, edi
 
-loc_4D0E53:                             ; CODE XREF: sub_4D0930+51F↑j
+loc_4D0E53:                             ; CODE XREF: MapScreen_Update+51F↑j
                 mov     ecx, g_inventory
                 push    1
                 push    18B4Bh
@@ -328649,7 +328651,7 @@ loc_4D0E53:                             ; CODE XREF: sub_4D0930+51F↑j
                 test    eax, eax
                 jz      short loc_4D0EA4
 
-loc_4D0E7E:                             ; CODE XREF: sub_4D0930+51D↑j
+loc_4D0E7E:                             ; CODE XREF: MapScreen_Update+51D↑j
                 mov     ecx, g_game
                 test    [ecx+0C8h], ebp
                 jnz     loc_4D0F2E
@@ -328662,8 +328664,8 @@ loc_4D0E7E:                             ; CODE XREF: sub_4D0930+51D↑j
                 jmp     loc_4D0F2E
 ; ---------------------------------------------------------------------------
 
-loc_4D0EA4:                             ; CODE XREF: sub_4D0930+537↑j
-                                        ; sub_4D0930+54C↑j
+loc_4D0EA4:                             ; CODE XREF: MapScreen_Update+537↑j
+                                        ; MapScreen_Update+54C↑j
                 push    3Ch ; '<'
                 push    0Eh
                 push    8
@@ -328702,11 +328704,11 @@ loc_4D0EA4:                             ; CODE XREF: sub_4D0930+537↑j
                 jmp     short loc_4D0F2E
 ; ---------------------------------------------------------------------------
 
-loc_4D0F2C:                             ; CODE XREF: sub_4D0930+4EC↑j
+loc_4D0F2C:                             ; CODE XREF: MapScreen_Update+4EC↑j
                 xor     edi, edi
 
-loc_4D0F2E:                             ; CODE XREF: sub_4D0930+55A↑j
-                                        ; sub_4D0930+56F↑j ...
+loc_4D0F2E:                             ; CODE XREF: MapScreen_Update+55A↑j
+                                        ; MapScreen_Update+56F↑j ...
                 mov     edx, dword ptr [esp+40h+arg_8]
                 mov     eax, dword ptr [esp+40h+arg_0+4]
                 lea     ecx, [esp+40h+var_1C]
@@ -328735,7 +328737,7 @@ loc_4D0F2E:                             ; CODE XREF: sub_4D0930+55A↑j
                 jmp     loc_4D103B
 ; ---------------------------------------------------------------------------
 
-loc_4D0F7F:                             ; CODE XREF: sub_4D0930+629↑j
+loc_4D0F7F:                             ; CODE XREF: MapScreen_Update+629↑j
                 cmp     ax, 1Fh
                 jge     short loc_4D0FCC
                 push    3Ch ; '<'
@@ -328758,7 +328760,7 @@ loc_4D0F7F:                             ; CODE XREF: sub_4D0930+629↑j
                 jmp     loc_4D105E
 ; ---------------------------------------------------------------------------
 
-loc_4D0FCC:                             ; CODE XREF: sub_4D0930+653↑j
+loc_4D0FCC:                             ; CODE XREF: MapScreen_Update+653↑j
                 cmp     ax, 34h ; '4'
                 jge     short loc_4D1016
                 push    3Ch ; '<'
@@ -328781,7 +328783,7 @@ loc_4D0FCC:                             ; CODE XREF: sub_4D0930+653↑j
                 jmp     short loc_4D105E
 ; ---------------------------------------------------------------------------
 
-loc_4D1016:                             ; CODE XREF: sub_4D0930+6A0↑j
+loc_4D1016:                             ; CODE XREF: MapScreen_Update+6A0↑j
                 cmp     ax, 47h ; 'G'
                 jge     loc_4D10A6
                 push    3Ch ; '<'
@@ -328794,7 +328796,7 @@ loc_4D1016:                             ; CODE XREF: sub_4D0930+6A0↑j
                 cmp     [eax+0D8h], di
                 jz      short loc_4D10A6
 
-loc_4D103B:                             ; CODE XREF: sub_4D0930+64A↑j
+loc_4D103B:                             ; CODE XREF: MapScreen_Update+64A↑j
                 fld     [esp+40h+arg_8]
                 fld     [esp+40h+arg_0]
                 sub     esp, 8
@@ -328804,8 +328806,8 @@ loc_4D103B:                             ; CODE XREF: sub_4D0930+64A↑j
                 mov     eax, [esi+7Ch]
                 mov     [eax+104h], edi
 
-loc_4D105E:                             ; CODE XREF: sub_4D0930+697↑j
-                                        ; sub_4D0930+6E4↑j
+loc_4D105E:                             ; CODE XREF: MapScreen_Update+697↑j
+                                        ; MapScreen_Update+6E4↑j
                 fld     [esp+48h+var_14]
                 fld     qword ptr [esp+48h+var_1C]
                 fmul    ds:dbl_510B10
@@ -328825,13 +328827,13 @@ loc_4D105E:                             ; CODE XREF: sub_4D0930+697↑j
                 fstp    [esp+50h+var_50] ; double
                 call    sub_4813E0
 
-loc_4D10A6:                             ; CODE XREF: sub_4D0930+61F↑j
-                                        ; sub_4D0930+644↑j ...
+loc_4D10A6:                             ; CODE XREF: MapScreen_Update+61F↑j
+                                        ; MapScreen_Update+644↑j ...
                 push    45h ; 'E'
                 jmp     loc_4D1437
 ; ---------------------------------------------------------------------------
 
-loc_4D10AD:                             ; CODE XREF: sub_4D0930+34D↑j
+loc_4D10AD:                             ; CODE XREF: MapScreen_Update+34D↑j
                 xor     edi, edi
                 cmp     ecx, edi
                 mov     cl, [eax+0DCh]
@@ -328853,10 +328855,10 @@ loc_4D10AD:                             ; CODE XREF: sub_4D0930+34D↑j
                 jmp     short loc_4D10F6
 ; ---------------------------------------------------------------------------
 
-loc_4D10F4:                             ; CODE XREF: sub_4D0930+7B0↑j
+loc_4D10F4:                             ; CODE XREF: MapScreen_Update+7B0↑j
                 push    1Ah
 
-loc_4D10F6:                             ; CODE XREF: sub_4D0930+7C2↑j
+loc_4D10F6:                             ; CODE XREF: MapScreen_Update+7C2↑j
                 push    8
                 push    1
                 mov     ecx, esi
@@ -328864,8 +328866,8 @@ loc_4D10F6:                             ; CODE XREF: sub_4D0930+7C2↑j
                 mov     eax, g_game
                 or      [eax+0B0h], edi
 
-loc_4D110C:                             ; CODE XREF: sub_4D0930+7A3↑j
-                                        ; sub_4D0930+7A8↑j
+loc_4D110C:                             ; CODE XREF: MapScreen_Update+7A3↑j
+                                        ; MapScreen_Update+7A8↑j
                 mov     edx, dword ptr [esp+40h+arg_8+4]
                 mov     eax, dword ptr [esp+40h+arg_8]
                 lea     ecx, [esp+40h+var_1C]
@@ -328896,7 +328898,7 @@ loc_4D110C:                             ; CODE XREF: sub_4D0930+7A3↑j
                 jmp     loc_4D121F
 ; ---------------------------------------------------------------------------
 
-loc_4D1163:                             ; CODE XREF: sub_4D0930+80D↑j
+loc_4D1163:                             ; CODE XREF: MapScreen_Update+80D↑j
                 cmp     ax, 18h
                 jge     short loc_4D11B0
                 push    3Ch ; '<'
@@ -328919,7 +328921,7 @@ loc_4D1163:                             ; CODE XREF: sub_4D0930+80D↑j
                 jmp     loc_4D1242
 ; ---------------------------------------------------------------------------
 
-loc_4D11B0:                             ; CODE XREF: sub_4D0930+837↑j
+loc_4D11B0:                             ; CODE XREF: MapScreen_Update+837↑j
                 cmp     ax, 19h
                 jge     short loc_4D11FA
                 push    3Ch ; '<'
@@ -328942,7 +328944,7 @@ loc_4D11B0:                             ; CODE XREF: sub_4D0930+837↑j
                 jmp     short loc_4D1242
 ; ---------------------------------------------------------------------------
 
-loc_4D11FA:                             ; CODE XREF: sub_4D0930+884↑j
+loc_4D11FA:                             ; CODE XREF: MapScreen_Update+884↑j
                 cmp     ax, 39h ; '9'
                 jge     loc_4D128A
                 push    3Ch ; '<'
@@ -328955,7 +328957,7 @@ loc_4D11FA:                             ; CODE XREF: sub_4D0930+884↑j
                 cmp     [eax+0D8h], di
                 jz      short loc_4D128A
 
-loc_4D121F:                             ; CODE XREF: sub_4D0930+82E↑j
+loc_4D121F:                             ; CODE XREF: MapScreen_Update+82E↑j
                 fld     [esp+40h+arg_8]
                 fld     [esp+40h+arg_0]
                 sub     esp, 8
@@ -328965,8 +328967,8 @@ loc_4D121F:                             ; CODE XREF: sub_4D0930+82E↑j
                 mov     ecx, [esi+7Ch]
                 mov     [ecx+104h], edi
 
-loc_4D1242:                             ; CODE XREF: sub_4D0930+87B↑j
-                                        ; sub_4D0930+8C8↑j
+loc_4D1242:                             ; CODE XREF: MapScreen_Update+87B↑j
+                                        ; MapScreen_Update+8C8↑j
                 fld     [esp+48h+var_14]
                 fld     qword ptr [esp+48h+var_1C]
                 fmul    ds:dbl_510B10
@@ -328986,11 +328988,11 @@ loc_4D1242:                             ; CODE XREF: sub_4D0930+87B↑j
                 fstp    [esp+50h+var_50] ; double
                 call    sub_4813E0
 
-loc_4D128A:                             ; CODE XREF: sub_4D0930+803↑j
-                                        ; sub_4D0930+828↑j ...
+loc_4D128A:                             ; CODE XREF: MapScreen_Update+803↑j
+                                        ; MapScreen_Update+828↑j ...
                 push    46h ; 'F'
 
-loc_4D128C:                             ; CODE XREF: sub_4D0930+33C↑j
+loc_4D128C:                             ; CODE XREF: MapScreen_Update+33C↑j
                 mov     ecx, esi
                 call    sub_4D22D0
                 test    al, al
@@ -329008,11 +329010,11 @@ loc_4D128C:                             ; CODE XREF: sub_4D0930+33C↑j
                 jmp     loc_4D1777
 ; ---------------------------------------------------------------------------
 
-loc_4D12CE:                             ; CODE XREF: sub_4D0930+787↑j
+loc_4D12CE:                             ; CODE XREF: MapScreen_Update+787↑j
                 test    cl, 1
                 jz      loc_4D1479
 
-loc_4D12D7:                             ; CODE XREF: sub_4D0930+790↑j
+loc_4D12D7:                             ; CODE XREF: MapScreen_Update+790↑j
                 test    ebp, edx
                 jnz     loc_4D1481
                 mov     eax, dword ptr [esp+40h+arg_8+4]
@@ -329037,14 +329039,14 @@ loc_4D12D7:                             ; CODE XREF: sub_4D0930+790↑j
                 jmp     short loc_4D1346
 ; ---------------------------------------------------------------------------
 
-loc_4D1316:                             ; CODE XREF: sub_4D0930+9DE↑j
+loc_4D1316:                             ; CODE XREF: MapScreen_Update+9DE↑j
                 cmp     ax, 21h ; '!'
                 jge     short loc_4D1321
                 mov     eax, [esi+7Ch]
                 jmp     short loc_4D138F
 ; ---------------------------------------------------------------------------
 
-loc_4D1321:                             ; CODE XREF: sub_4D0930+9EA↑j
+loc_4D1321:                             ; CODE XREF: MapScreen_Update+9EA↑j
                 cmp     ax, 22h ; '"'
                 jge     short loc_4D133C
                 mov     eax, [esi+7Ch]
@@ -329053,13 +329055,13 @@ loc_4D1321:                             ; CODE XREF: sub_4D0930+9EA↑j
                 jmp     loc_4D13CA
 ; ---------------------------------------------------------------------------
 
-loc_4D133C:                             ; CODE XREF: sub_4D0930+9F5↑j
+loc_4D133C:                             ; CODE XREF: MapScreen_Update+9F5↑j
                 cmp     ax, 3Ah ; ':'
                 jge     short loc_4D1386
                 push    3Ch ; '<'
                 push    1Bh
 
-loc_4D1346:                             ; CODE XREF: sub_4D0930+9E4↑j
+loc_4D1346:                             ; CODE XREF: MapScreen_Update+9E4↑j
                 push    8
                 push    1
                 mov     ecx, esi
@@ -329078,12 +329080,12 @@ loc_4D1346:                             ; CODE XREF: sub_4D0930+9E4↑j
                 jmp     short loc_4D13ED
 ; ---------------------------------------------------------------------------
 
-loc_4D1386:                             ; CODE XREF: sub_4D0930+A10↑j
+loc_4D1386:                             ; CODE XREF: MapScreen_Update+A10↑j
                 cmp     ax, 3Bh ; ';'
                 mov     eax, [esi+7Ch]
                 jge     short loc_4D13C1
 
-loc_4D138F:                             ; CODE XREF: sub_4D0930+9EF↑j
+loc_4D138F:                             ; CODE XREF: MapScreen_Update+9EF↑j
                 cmp     [eax+0D8h], di
                 jz      loc_4D1435
                 fld     [esp+40h+arg_8]
@@ -329097,11 +329099,11 @@ loc_4D138F:                             ; CODE XREF: sub_4D0930+9EF↑j
                 jmp     short loc_4D13ED
 ; ---------------------------------------------------------------------------
 
-loc_4D13C1:                             ; CODE XREF: sub_4D0930+A5D↑j
+loc_4D13C1:                             ; CODE XREF: MapScreen_Update+A5D↑j
                 cmp     [eax+0D8h], di
                 jz      short loc_4D1435
 
-loc_4D13CA:                             ; CODE XREF: sub_4D0930+A07↑j
+loc_4D13CA:                             ; CODE XREF: MapScreen_Update+A07↑j
                 fld     [esp+40h+arg_8]
                 fld     [esp+40h+arg_0]
                 sub     esp, 8
@@ -329111,8 +329113,8 @@ loc_4D13CA:                             ; CODE XREF: sub_4D0930+A07↑j
                 mov     eax, [esi+7Ch]
                 mov     [eax+104h], edi
 
-loc_4D13ED:                             ; CODE XREF: sub_4D0930+A54↑j
-                                        ; sub_4D0930+A8F↑j
+loc_4D13ED:                             ; CODE XREF: MapScreen_Update+A54↑j
+                                        ; MapScreen_Update+A8F↑j
                 fld     [esp+48h+var_14]
                 fld     qword ptr [esp+48h+var_1C]
                 fmul    ds:dbl_510B10
@@ -329132,11 +329134,11 @@ loc_4D13ED:                             ; CODE XREF: sub_4D0930+A54↑j
                 fstp    [esp+50h+var_50] ; double
                 call    sub_4813E0
 
-loc_4D1435:                             ; CODE XREF: sub_4D0930+9D4↑j
-                                        ; sub_4D0930+A01↑j ...
+loc_4D1435:                             ; CODE XREF: MapScreen_Update+9D4↑j
+                                        ; MapScreen_Update+A01↑j ...
                 push    3Bh ; ';'
 
-loc_4D1437:                             ; CODE XREF: sub_4D0930+778↑j
+loc_4D1437:                             ; CODE XREF: MapScreen_Update+778↑j
                 mov     ecx, esi
                 call    sub_4D22D0
                 test    al, al
@@ -329154,11 +329156,11 @@ loc_4D1437:                             ; CODE XREF: sub_4D0930+778↑j
                 jmp     loc_4D1777
 ; ---------------------------------------------------------------------------
 
-loc_4D1479:                             ; CODE XREF: sub_4D0930+9A1↑j
+loc_4D1479:                             ; CODE XREF: MapScreen_Update+9A1↑j
                 test    ebp, edx
                 jz      loc_4D1673
 
-loc_4D1481:                             ; CODE XREF: sub_4D0930+9A9↑j
+loc_4D1481:                             ; CODE XREF: MapScreen_Update+9A9↑j
                 test    byte ptr [eax+94h], 10h
                 jnz     loc_4D1680
                 mov     ecx, [eax+0B0h]
@@ -329174,10 +329176,10 @@ loc_4D1481:                             ; CODE XREF: sub_4D0930+9A9↑j
                 jmp     short loc_4D14B9
 ; ---------------------------------------------------------------------------
 
-loc_4D14B7:                             ; CODE XREF: sub_4D0930+B73↑j
+loc_4D14B7:                             ; CODE XREF: MapScreen_Update+B73↑j
                 push    21h ; '!'
 
-loc_4D14B9:                             ; CODE XREF: sub_4D0930+B85↑j
+loc_4D14B9:                             ; CODE XREF: MapScreen_Update+B85↑j
                 push    8
                 push    1
                 mov     ecx, esi
@@ -329185,7 +329187,7 @@ loc_4D14B9:                             ; CODE XREF: sub_4D0930+B85↑j
                 mov     eax, g_game
                 or      [eax+0B0h], edi
 
-loc_4D14CF:                             ; CODE XREF: sub_4D0930+B6B↑j
+loc_4D14CF:                             ; CODE XREF: MapScreen_Update+B6B↑j
                 mov     edi, dword ptr [esp+40h+arg_8+4]
                 mov     ebx, dword ptr [esp+40h+arg_8]
                 mov     ebp, dword ptr [esp+40h+arg_0+4]
@@ -329237,8 +329239,8 @@ loc_4D14CF:                             ; CODE XREF: sub_4D0930+B6B↑j
                 fstp    [esp+50h+var_50] ; double
                 call    sub_4813E0
 
-loc_4D1585:                             ; CODE XREF: sub_4D0930+BC4↑j
-                                        ; sub_4D0930+BE4↑j
+loc_4D1585:                             ; CODE XREF: MapScreen_Update+BC4↑j
+                                        ; MapScreen_Update+BE4↑j
                 mov     eax, dword ptr [esp+40h+arg_0]
                 lea     edx, [esp+40h+var_1C]
                 push    edx             ; int
@@ -329287,8 +329289,8 @@ loc_4D1585:                             ; CODE XREF: sub_4D0930+BC4↑j
                 fstp    [esp+50h+var_50] ; double
                 call    sub_4813E0
 
-loc_4D162F:                             ; CODE XREF: sub_4D0930+C6E↑j
-                                        ; sub_4D0930+C8E↑j
+loc_4D162F:                             ; CODE XREF: MapScreen_Update+C6E↑j
+                                        ; MapScreen_Update+C8E↑j
                 push    3Dh ; '='
                 mov     ecx, esi
                 call    sub_4D22D0
@@ -329307,11 +329309,11 @@ loc_4D162F:                             ; CODE XREF: sub_4D0930+C6E↑j
                 jmp     loc_4D1777
 ; ---------------------------------------------------------------------------
 
-loc_4D1673:                             ; CODE XREF: sub_4D0930+B4B↑j
+loc_4D1673:                             ; CODE XREF: MapScreen_Update+B4B↑j
                 test    byte ptr [eax+94h], 10h
                 jz      loc_4D1777
 
-loc_4D1680:                             ; CODE XREF: sub_4D0930+B58↑j
+loc_4D1680:                             ; CODE XREF: MapScreen_Update+B58↑j
                 mov     ecx, [eax+0B0h]
                 mov     edi, 2000000h
                 test    edi, ecx
@@ -329325,10 +329327,10 @@ loc_4D1680:                             ; CODE XREF: sub_4D0930+B58↑j
                 jmp     short loc_4D16AB
 ; ---------------------------------------------------------------------------
 
-loc_4D16A9:                             ; CODE XREF: sub_4D0930+D65↑j
+loc_4D16A9:                             ; CODE XREF: MapScreen_Update+D65↑j
                 push    24h ; '$'
 
-loc_4D16AB:                             ; CODE XREF: sub_4D0930+D77↑j
+loc_4D16AB:                             ; CODE XREF: MapScreen_Update+D77↑j
                 push    8
                 push    1
                 mov     ecx, esi
@@ -329336,7 +329338,7 @@ loc_4D16AB:                             ; CODE XREF: sub_4D0930+D77↑j
                 mov     eax, g_game
                 or      [eax+0B0h], edi
 
-loc_4D16C1:                             ; CODE XREF: sub_4D0930+D5D↑j
+loc_4D16C1:                             ; CODE XREF: MapScreen_Update+D5D↑j
                 mov     ecx, dword ptr [esp+40h+arg_8+4]
                 mov     edx, dword ptr [esp+40h+arg_8]
                 lea     eax, [esp+40h+var_1C]
@@ -329388,15 +329390,15 @@ loc_4D16C1:                             ; CODE XREF: sub_4D0930+D5D↑j
                 fstp    [esp+50h+var_50] ; double
                 call    sub_4813E0
 
-loc_4D1777:                             ; CODE XREF: sub_4D0930+965↑j
-                                        ; sub_4D0930+999↑j ...
+loc_4D1777:                             ; CODE XREF: MapScreen_Update+965↑j
+                                        ; MapScreen_Update+999↑j ...
                 push    43h ; 'C'
                 mov     ecx, esi
                 call    sub_4D22D0
                 test    al, al
                 jz      short loc_4D17B7
 
-loc_4D1784:                             ; CODE XREF: sub_4D0930+145↑j
+loc_4D1784:                             ; CODE XREF: MapScreen_Update+145↑j
                 mov     ecx, [esi+7Ch]
                 mov     edx, dword ptr [esp+40h+arg_0]
                 mov     eax, dword ptr [esp+40h+arg_0+4]
@@ -329410,8 +329412,8 @@ loc_4D1784:                             ; CODE XREF: sub_4D0930+145↑j
                 jmp     loc_4D2101
 ; ---------------------------------------------------------------------------
 
-loc_4D17B7:                             ; CODE XREF: sub_4D0930+163↑j
-                                        ; sub_4D0930+E52↑j
+loc_4D17B7:                             ; CODE XREF: MapScreen_Update+163↑j
+                                        ; MapScreen_Update+E52↑j
                 mov     edi, [esi+7Ch]
                 mov     dword ptr [esi+29Ch], 3
                 mov     dword ptr [esi+2A4h], 0
@@ -329425,10 +329427,10 @@ loc_4D17B7:                             ; CODE XREF: sub_4D0930+163↑j
                 call    __ftol
                 push    eax
                 mov     ecx, ebx
-                call    sub_4DE2A0
+                call    MapRegions_Find
 
-loc_4D17F7:                             ; CODE XREF: sub_4D0930+F87↓j
-                                        ; sub_4D0930+10B6↓j ...
+loc_4D17F7:                             ; CODE XREF: MapScreen_Update+F87↓j
+                                        ; MapScreen_Update+10B6↓j ...
                 mov     ebp, [esp+40h+var_2C]
                 mov     ebx, eax
                 test    ebx, ebx
@@ -329447,7 +329449,7 @@ loc_4D17F7:                             ; CODE XREF: sub_4D0930+F87↓j
                 jmp     ds:jpt_4D1833[edx*4] ; switch jump
 ; ---------------------------------------------------------------------------
 
-loc_4D183A:                             ; CODE XREF: sub_4D0930+F03↑j
+loc_4D183A:                             ; CODE XREF: MapScreen_Update+F03↑j
                                         ; DATA XREF: .text:jpt_4D1833↓o
                 mov     eax, g_game     ; jumptable 004D1833 case 1
                 test    byte ptr [eax+98h], 20h
@@ -329468,7 +329470,7 @@ loc_4D183A:                             ; CODE XREF: sub_4D0930+F03↑j
                 jmp     loc_4D1E9D      ; jumptable 004D1833 cases 2,8,13,16,18-22
 ; ---------------------------------------------------------------------------
 
-loc_4D188D:                             ; CODE XREF: sub_4D0930+F03↑j
+loc_4D188D:                             ; CODE XREF: MapScreen_Update+F03↑j
                                         ; DATA XREF: .text:jpt_4D1833↓o
                 mov     eax, g_game     ; jumptable 004D1833 case 17
                 test    dword ptr [eax+0A0h], 40000h
@@ -329479,7 +329481,7 @@ loc_4D188D:                             ; CODE XREF: sub_4D0930+F03↑j
                 jmp     loc_4D17F7
 ; ---------------------------------------------------------------------------
 
-loc_4D18BC:                             ; CODE XREF: sub_4D0930+F03↑j
+loc_4D18BC:                             ; CODE XREF: MapScreen_Update+F03↑j
                                         ; DATA XREF: .text:jpt_4D1833↓o
                 mov     ecx, g_game     ; jumptable 004D1833 case 15
                 test    byte ptr [ecx+0ACh], 4
@@ -329502,10 +329504,10 @@ loc_4D18BC:                             ; CODE XREF: sub_4D0930+F03↑j
                 jmp     short loc_4D190A
 ; ---------------------------------------------------------------------------
 
-loc_4D1908:                             ; CODE XREF: sub_4D0930+FC7↑j
+loc_4D1908:                             ; CODE XREF: MapScreen_Update+FC7↑j
                 xor     eax, eax
 
-loc_4D190A:                             ; CODE XREF: sub_4D0930+FD6↑j
+loc_4D190A:                             ; CODE XREF: MapScreen_Update+FD6↑j
                 mov     edx, [eax]
                 mov     ecx, eax
                 mov     byte ptr [esp+40h+var_4], 0
@@ -329554,10 +329556,10 @@ loc_4D190A:                             ; CODE XREF: sub_4D0930+FD6↑j
                 jmp     short loc_4D19C5
 ; ---------------------------------------------------------------------------
 
-loc_4D19BF:                             ; CODE XREF: sub_4D0930+1084↑j
+loc_4D19BF:                             ; CODE XREF: MapScreen_Update+1084↑j
                 mov     [eax+58Ch], edi
 
-loc_4D19C5:                             ; CODE XREF: sub_4D0930+108D↑j
+loc_4D19C5:                             ; CODE XREF: MapScreen_Update+108D↑j
                 cmp     [eax+58Ch], edi
                 jge     loc_4D1F14      ; jumptable 004D1833 case 77
                 lea     ecx, [esi+238h]
@@ -329566,7 +329568,7 @@ loc_4D19C5:                             ; CODE XREF: sub_4D0930+108D↑j
                 jmp     loc_4D17F7
 ; ---------------------------------------------------------------------------
 
-loc_4D19EB:                             ; CODE XREF: sub_4D0930+F03↑j
+loc_4D19EB:                             ; CODE XREF: MapScreen_Update+F03↑j
                                         ; DATA XREF: .text:jpt_4D1833↓o
                 mov     ax, [ebx+26h]   ; jumptable 004D1833 cases 35,37,43,45
                 test    ax, ax
@@ -329580,7 +329582,7 @@ loc_4D19EB:                             ; CODE XREF: sub_4D0930+F03↑j
                 jmp     loc_4D17F7
 ; ---------------------------------------------------------------------------
 
-loc_4D1A16:                             ; CODE XREF: sub_4D0930+10CC↑j
+loc_4D1A16:                             ; CODE XREF: MapScreen_Update+10CC↑j
                 xor     ecx, ecx
                 cmp     ax, 2Eh ; '.'
                 setnz   cl
@@ -329592,7 +329594,7 @@ loc_4D1A16:                             ; CODE XREF: sub_4D0930+10CC↑j
                 jmp     loc_4D17F7
 ; ---------------------------------------------------------------------------
 
-loc_4D1A38:                             ; CODE XREF: sub_4D0930+F03↑j
+loc_4D1A38:                             ; CODE XREF: MapScreen_Update+F03↑j
                                         ; DATA XREF: .text:jpt_4D1833↓o
                 lea     ecx, [esi+238h] ; jumptable 004D1833 case 74
                 mov     [esp+40h+var_2C], eax
@@ -329601,7 +329603,7 @@ loc_4D1A38:                             ; CODE XREF: sub_4D0930+F03↑j
                 jmp     loc_4D17F7
 ; ---------------------------------------------------------------------------
 
-loc_4D1A54:                             ; CODE XREF: sub_4D0930+F03↑j
+loc_4D1A54:                             ; CODE XREF: MapScreen_Update+F03↑j
                                         ; DATA XREF: .text:jpt_4D1833↓o
                 mov     [esp+40h+var_2C], eax ; jumptable 004D1833 case 76
                 mov     eax, g_game
@@ -329613,7 +329615,7 @@ loc_4D1A54:                             ; CODE XREF: sub_4D0930+F03↑j
                 test    ch, 8
                 jz      short loc_4D1A9A
 
-loc_4D1A7A:                             ; CODE XREF: sub_4D0930+113D↑j
+loc_4D1A7A:                             ; CODE XREF: MapScreen_Update+113D↑j
                 lea     ecx, [esi+238h]
                 mov     [esp+40h+var_28], 4
                 mov     [esp+40h+var_30], 0D2h
@@ -329621,15 +329623,15 @@ loc_4D1A7A:                             ; CODE XREF: sub_4D0930+113D↑j
                 jmp     loc_4D17F7
 ; ---------------------------------------------------------------------------
 
-loc_4D1A9A:                             ; CODE XREF: sub_4D0930+1134↑j
-                                        ; sub_4D0930+1148↑j
+loc_4D1A9A:                             ; CODE XREF: MapScreen_Update+1134↑j
+                                        ; MapScreen_Update+1148↑j
                 lea     ecx, [esi+238h]
                 mov     [esp+40h+var_30], 2EEh
                 call    sub_4DE320
                 jmp     loc_4D17F7
 ; ---------------------------------------------------------------------------
 
-loc_4D1AB2:                             ; CODE XREF: sub_4D0930+F03↑j
+loc_4D1AB2:                             ; CODE XREF: MapScreen_Update+F03↑j
                                         ; DATA XREF: .text:jpt_4D1833↓o
                 mov     ecx, g_game     ; jumptable 004D1833 case 81
                 mov     edx, [ecx+0C4h]
@@ -329640,10 +329642,10 @@ loc_4D1AB2:                             ; CODE XREF: sub_4D0930+F03↑j
                 test    dl, 80h
                 jz      short loc_4D1ADE
 
-loc_4D1AD6:                             ; CODE XREF: sub_4D0930+1191↑j
+loc_4D1AD6:                             ; CODE XREF: MapScreen_Update+1191↑j
                 mov     [esp+40h+var_28], 32h ; '2'
 
-loc_4D1ADE:                             ; CODE XREF: sub_4D0930+11A4↑j
+loc_4D1ADE:                             ; CODE XREF: MapScreen_Update+11A4↑j
                 lea     ecx, [esi+238h]
                 mov     [esp+40h+var_2C], eax
                 mov     [esp+40h+var_30], 244h
@@ -329651,7 +329653,7 @@ loc_4D1ADE:                             ; CODE XREF: sub_4D0930+11A4↑j
                 jmp     loc_4D17F7
 ; ---------------------------------------------------------------------------
 
-loc_4D1AFA:                             ; CODE XREF: sub_4D0930+F03↑j
+loc_4D1AFA:                             ; CODE XREF: MapScreen_Update+F03↑j
                                         ; DATA XREF: .text:jpt_4D1833↓o
                 mov     ecx, g_game     ; jumptable 004D1833 case 80
                 mov     edx, [ecx+0C4h]
@@ -329662,10 +329664,10 @@ loc_4D1AFA:                             ; CODE XREF: sub_4D0930+F03↑j
                 test    dl, 80h
                 jz      short loc_4D1B26
 
-loc_4D1B1E:                             ; CODE XREF: sub_4D0930+11D9↑j
+loc_4D1B1E:                             ; CODE XREF: MapScreen_Update+11D9↑j
                 mov     [esp+40h+var_28], 32h ; '2'
 
-loc_4D1B26:                             ; CODE XREF: sub_4D0930+11EC↑j
+loc_4D1B26:                             ; CODE XREF: MapScreen_Update+11EC↑j
                 lea     ecx, [esi+238h]
                 mov     [esp+40h+var_2C], eax
                 mov     [esp+40h+var_30], 24Eh
@@ -329673,7 +329675,7 @@ loc_4D1B26:                             ; CODE XREF: sub_4D0930+11EC↑j
                 jmp     loc_4D17F7
 ; ---------------------------------------------------------------------------
 
-loc_4D1B42:                             ; CODE XREF: sub_4D0930+F03↑j
+loc_4D1B42:                             ; CODE XREF: MapScreen_Update+F03↑j
                                         ; DATA XREF: .text:jpt_4D1833↓o
                 mov     ecx, g_game     ; jumptable 004D1833 case 79
                 mov     edx, [ecx+0C4h]
@@ -329684,10 +329686,10 @@ loc_4D1B42:                             ; CODE XREF: sub_4D0930+F03↑j
                 test    dl, 80h
                 jz      short loc_4D1B6E
 
-loc_4D1B66:                             ; CODE XREF: sub_4D0930+1221↑j
+loc_4D1B66:                             ; CODE XREF: MapScreen_Update+1221↑j
                 mov     [esp+40h+var_28], 32h ; '2'
 
-loc_4D1B6E:                             ; CODE XREF: sub_4D0930+1234↑j
+loc_4D1B6E:                             ; CODE XREF: MapScreen_Update+1234↑j
                 lea     ecx, [esi+238h]
                 mov     [esp+40h+var_2C], eax
                 mov     [esp+40h+var_30], 258h
@@ -329695,7 +329697,7 @@ loc_4D1B6E:                             ; CODE XREF: sub_4D0930+1234↑j
                 jmp     loc_4D17F7
 ; ---------------------------------------------------------------------------
 
-loc_4D1B8A:                             ; CODE XREF: sub_4D0930+F03↑j
+loc_4D1B8A:                             ; CODE XREF: MapScreen_Update+F03↑j
                                         ; DATA XREF: .text:jpt_4D1833↓o
                 mov     ecx, g_game     ; jumptable 004D1833 case 78
                 mov     edx, [ecx+0C4h]
@@ -329706,10 +329708,10 @@ loc_4D1B8A:                             ; CODE XREF: sub_4D0930+F03↑j
                 test    dl, 80h
                 jz      short loc_4D1BB6
 
-loc_4D1BAE:                             ; CODE XREF: sub_4D0930+1269↑j
+loc_4D1BAE:                             ; CODE XREF: MapScreen_Update+1269↑j
                 mov     [esp+40h+var_28], 32h ; '2'
 
-loc_4D1BB6:                             ; CODE XREF: sub_4D0930+127C↑j
+loc_4D1BB6:                             ; CODE XREF: MapScreen_Update+127C↑j
                 lea     ecx, [esi+238h]
                 mov     [esp+40h+var_2C], eax
                 mov     [esp+40h+var_30], 262h
@@ -329717,7 +329719,7 @@ loc_4D1BB6:                             ; CODE XREF: sub_4D0930+127C↑j
                 jmp     loc_4D17F7
 ; ---------------------------------------------------------------------------
 
-loc_4D1BD2:                             ; CODE XREF: sub_4D0930+F03↑j
+loc_4D1BD2:                             ; CODE XREF: MapScreen_Update+F03↑j
                                         ; DATA XREF: .text:jpt_4D1833↓o
                 mov     ecx, g_game     ; jumptable 004D1833 case 82
                 mov     edx, [ecx+0C4h]
@@ -329728,10 +329730,10 @@ loc_4D1BD2:                             ; CODE XREF: sub_4D0930+F03↑j
                 test    dl, 80h
                 jz      short loc_4D1BFE
 
-loc_4D1BF6:                             ; CODE XREF: sub_4D0930+12B1↑j
+loc_4D1BF6:                             ; CODE XREF: MapScreen_Update+12B1↑j
                 mov     [esp+40h+var_28], 32h ; '2'
 
-loc_4D1BFE:                             ; CODE XREF: sub_4D0930+12C4↑j
+loc_4D1BFE:                             ; CODE XREF: MapScreen_Update+12C4↑j
                 lea     ecx, [esi+238h]
                 mov     [esp+40h+var_2C], eax
                 mov     [esp+40h+var_30], 26Ch
@@ -329739,7 +329741,7 @@ loc_4D1BFE:                             ; CODE XREF: sub_4D0930+12C4↑j
                 jmp     loc_4D17F7
 ; ---------------------------------------------------------------------------
 
-loc_4D1C1A:                             ; CODE XREF: sub_4D0930+F03↑j
+loc_4D1C1A:                             ; CODE XREF: MapScreen_Update+F03↑j
                                         ; DATA XREF: .text:jpt_4D1833↓o
                 lea     ecx, [esi+238h] ; jumptable 004D1833 case 83
                 mov     [esp+40h+var_2C], eax
@@ -329748,7 +329750,7 @@ loc_4D1C1A:                             ; CODE XREF: sub_4D0930+F03↑j
                 jmp     loc_4D17F7
 ; ---------------------------------------------------------------------------
 
-loc_4D1C36:                             ; CODE XREF: sub_4D0930+F03↑j
+loc_4D1C36:                             ; CODE XREF: MapScreen_Update+F03↑j
                                         ; DATA XREF: .text:jpt_4D1833↓o
                 lea     ecx, [esi+238h] ; jumptable 004D1833 case 84
                 mov     [esp+40h+var_2C], eax
@@ -329757,7 +329759,7 @@ loc_4D1C36:                             ; CODE XREF: sub_4D0930+F03↑j
                 jmp     loc_4D17F7
 ; ---------------------------------------------------------------------------
 
-loc_4D1C52:                             ; CODE XREF: sub_4D0930+F03↑j
+loc_4D1C52:                             ; CODE XREF: MapScreen_Update+F03↑j
                                         ; DATA XREF: .text:jpt_4D1833↓o
                 lea     ecx, [esi+238h] ; jumptable 004D1833 case 85
                 mov     [esp+40h+var_24], 1
@@ -329767,7 +329769,7 @@ loc_4D1C52:                             ; CODE XREF: sub_4D0930+F03↑j
                 jmp     loc_4D17F7
 ; ---------------------------------------------------------------------------
 
-loc_4D1C76:                             ; CODE XREF: sub_4D0930+F03↑j
+loc_4D1C76:                             ; CODE XREF: MapScreen_Update+F03↑j
                                         ; DATA XREF: .text:jpt_4D1833↓o
                 mov     edx, g_game     ; jumptable 004D1833 case 40
                 test    dword ptr [edx+0A0h], 40000h
@@ -329779,7 +329781,7 @@ loc_4D1C76:                             ; CODE XREF: sub_4D0930+F03↑j
                 jmp     loc_4D17F7
 ; ---------------------------------------------------------------------------
 
-loc_4D1CA8:                             ; CODE XREF: sub_4D0930+F03↑j
+loc_4D1CA8:                             ; CODE XREF: MapScreen_Update+F03↑j
                                         ; DATA XREF: .text:jpt_4D1833↓o
                 mov     [esp+40h+var_2C], eax ; jumptable 004D1833 case 39
                 mov     eax, g_game
@@ -329793,15 +329795,15 @@ loc_4D1CA8:                             ; CODE XREF: sub_4D0930+F03↑j
                 jmp     loc_4D17F7
 ; ---------------------------------------------------------------------------
 
-loc_4D1CE1:                             ; CODE XREF: sub_4D0930+138B↑j
-                                        ; sub_4D0930+1397↑j
+loc_4D1CE1:                             ; CODE XREF: MapScreen_Update+138B↑j
+                                        ; MapScreen_Update+1397↑j
                 lea     ecx, [esi+238h]
                 mov     [esp+40h+var_30], 227h
                 call    sub_4DE320
                 jmp     loc_4D17F7
 ; ---------------------------------------------------------------------------
 
-loc_4D1CF9:                             ; CODE XREF: sub_4D0930+F03↑j
+loc_4D1CF9:                             ; CODE XREF: MapScreen_Update+F03↑j
                                         ; DATA XREF: .text:jpt_4D1833↓o
                 lea     ecx, [esi+238h] ; jumptable 004D1833 case 87
                 mov     [esp+40h+var_2C], eax
@@ -329810,21 +329812,21 @@ loc_4D1CF9:                             ; CODE XREF: sub_4D0930+F03↑j
                 jmp     loc_4D17F7
 ; ---------------------------------------------------------------------------
 
-loc_4D1D15:                             ; CODE XREF: sub_4D0930+F03↑j
+loc_4D1D15:                             ; CODE XREF: MapScreen_Update+F03↑j
                                         ; DATA XREF: .text:jpt_4D1833↓o
                 mov     ecx, g_game     ; jumptable 004D1833 case 50
                 test    byte ptr [ecx+0A8h], 4
                 jnz     short loc_4D1D28
                 mov     [esp+40h+var_2C], eax
 
-loc_4D1D28:                             ; CODE XREF: sub_4D0930+13F2↑j
+loc_4D1D28:                             ; CODE XREF: MapScreen_Update+13F2↑j
                 lea     ecx, [esi+238h]
                 mov     [esp+40h+var_30], 2FFh
                 call    sub_4DE320
                 jmp     loc_4D17F7
 ; ---------------------------------------------------------------------------
 
-loc_4D1D40:                             ; CODE XREF: sub_4D0930+F03↑j
+loc_4D1D40:                             ; CODE XREF: MapScreen_Update+F03↑j
                                         ; DATA XREF: .text:jpt_4D1833↓o
                 lea     ecx, [esi+238h] ; jumptable 004D1833 case 86
                 mov     [esp+40h+var_2C], eax
@@ -329833,7 +329835,7 @@ loc_4D1D40:                             ; CODE XREF: sub_4D0930+F03↑j
                 jmp     loc_4D17F7
 ; ---------------------------------------------------------------------------
 
-loc_4D1D5C:                             ; CODE XREF: sub_4D0930+F03↑j
+loc_4D1D5C:                             ; CODE XREF: MapScreen_Update+F03↑j
                                         ; DATA XREF: .text:jpt_4D1833↓o
                 mov     edx, g_game     ; jumptable 004D1833 case 90
                 mov     ecx, [edx+0ACh]
@@ -329846,7 +329848,7 @@ loc_4D1D5C:                             ; CODE XREF: sub_4D0930+F03↑j
                 jmp     loc_4D17F7
 ; ---------------------------------------------------------------------------
 
-loc_4D1D8D:                             ; CODE XREF: sub_4D0930+F03↑j
+loc_4D1D8D:                             ; CODE XREF: MapScreen_Update+F03↑j
                                         ; DATA XREF: .text:jpt_4D1833↓o
                 lea     ecx, [esi+238h] ; jumptable 004D1833 case 89
                 mov     [esp+40h+var_2C], eax
@@ -329855,7 +329857,7 @@ loc_4D1D8D:                             ; CODE XREF: sub_4D0930+F03↑j
                 jmp     loc_4D17F7
 ; ---------------------------------------------------------------------------
 
-loc_4D1DA9:                             ; CODE XREF: sub_4D0930+F03↑j
+loc_4D1DA9:                             ; CODE XREF: MapScreen_Update+F03↑j
                                         ; DATA XREF: .text:jpt_4D1833↓o
                 lea     ecx, [esi+238h] ; jumptable 004D1833 case 88
                 mov     [esp+40h+var_2C], eax
@@ -329864,7 +329866,7 @@ loc_4D1DA9:                             ; CODE XREF: sub_4D0930+F03↑j
                 jmp     loc_4D17F7
 ; ---------------------------------------------------------------------------
 
-loc_4D1DC5:                             ; CODE XREF: sub_4D0930+F03↑j
+loc_4D1DC5:                             ; CODE XREF: MapScreen_Update+F03↑j
                                         ; DATA XREF: .text:jpt_4D1833↓o
                 lea     ecx, [esi+238h] ; jumptable 004D1833 case 91
                 mov     [esp+40h+var_2C], eax
@@ -329873,7 +329875,7 @@ loc_4D1DC5:                             ; CODE XREF: sub_4D0930+F03↑j
                 jmp     loc_4D17F7
 ; ---------------------------------------------------------------------------
 
-loc_4D1DE1:                             ; CODE XREF: sub_4D0930+F03↑j
+loc_4D1DE1:                             ; CODE XREF: MapScreen_Update+F03↑j
                                         ; DATA XREF: .text:jpt_4D1833↓o
                 lea     ecx, [esi+238h] ; jumptable 004D1833 case 92
                 mov     [esp+40h+var_2C], eax
@@ -329882,7 +329884,7 @@ loc_4D1DE1:                             ; CODE XREF: sub_4D0930+F03↑j
                 jmp     loc_4D17F7
 ; ---------------------------------------------------------------------------
 
-loc_4D1DFD:                             ; CODE XREF: sub_4D0930+F03↑j
+loc_4D1DFD:                             ; CODE XREF: MapScreen_Update+F03↑j
                                         ; DATA XREF: .text:jpt_4D1833↓o
                 cmp     ax, 17h         ; jumptable 004D1833 cases 23-30
                 jnz     loc_4D1E9D      ; jumptable 004D1833 cases 2,8,13,16,18-22
@@ -329893,13 +329895,13 @@ loc_4D1DFD:                             ; CODE XREF: sub_4D0930+F03↑j
                 jmp     short loc_4D1E9D ; jumptable 004D1833 cases 2,8,13,16,18-22
 ; ---------------------------------------------------------------------------
 
-loc_4D1E25:                             ; CODE XREF: sub_4D0930+14E1↑j
+loc_4D1E25:                             ; CODE XREF: MapScreen_Update+14E1↑j
                 mov     eax, [ebp+144h]
                 mov     ecx, [eax+58Ch]
                 test    ecx, ecx
                 jg      short loc_4D1E9D ; jumptable 004D1833 cases 2,8,13,16,18-22
 
-loc_4D1E35:                             ; CODE XREF: sub_4D0930+F03↑j
+loc_4D1E35:                             ; CODE XREF: MapScreen_Update+F03↑j
                                         ; DATA XREF: .text:jpt_4D1833↓o
                 test    byte ptr [edi+98h], 80h ; jumptable 004D1833 case 65
                 jz      short loc_4D1E9D ; jumptable 004D1833 cases 2,8,13,16,18-22
@@ -329914,7 +329916,7 @@ loc_4D1E35:                             ; CODE XREF: sub_4D0930+F03↑j
                 inc     ecx
                 mov     [eax+58Ch], ecx
 
-loc_4D1E65:                             ; CODE XREF: sub_4D0930+152C↑j
+loc_4D1E65:                             ; CODE XREF: MapScreen_Update+152C↑j
                 mov     ecx, [esi+7Ch]
                 push    0
                 push    0FFFFFFFFh
@@ -329924,15 +329926,15 @@ loc_4D1E65:                             ; CODE XREF: sub_4D0930+152C↑j
                 mov     eax, [esi+258h]
                 push    2A8h
                 mov     edx, [ecx]
-                push    offset sub_4D0570
+                push    offset MapScreen_EnterChosen
                 push    0Fh
                 push    8
                 push    1
                 push    eax
                 call    dword ptr [edx+134h]
 
-loc_4D1E9D:                             ; CODE XREF: sub_4D0930+F03↑j
-                                        ; sub_4D0930+F16↑j ...
+loc_4D1E9D:                             ; CODE XREF: MapScreen_Update+F03↑j
+                                        ; MapScreen_Update+F16↑j ...
                 mov     ax, [ebx+26h]   ; jumptable 004D1833 cases 2,8,13,16,18-22
                 test    ax, ax
                 jz      short loc_4D1F14 ; jumptable 004D1833 case 77
@@ -329942,17 +329944,17 @@ loc_4D1E9D:                             ; CODE XREF: sub_4D0930+F03↑j
                 jmp     short loc_4D1EBC
 ; ---------------------------------------------------------------------------
 
-loc_4D1EB0:                             ; CODE XREF: sub_4D0930+157A↑j
+loc_4D1EB0:                             ; CODE XREF: MapScreen_Update+157A↑j
                 xor     ecx, ecx
                 cmp     ax, 2Eh ; '.'
                 setnz   cl
                 inc     ecx
                 mov     eax, ecx
 
-loc_4D1EBC:                             ; CODE XREF: sub_4D0930+157E↑j
+loc_4D1EBC:                             ; CODE XREF: MapScreen_Update+157E↑j
                 mov     [esi+2A4h], eax
 
-loc_4D1EC2:                             ; CODE XREF: sub_4D0930+10C2↑j
+loc_4D1EC2:                             ; CODE XREF: MapScreen_Update+10C2↑j
                 mov     edi, [esi+7Ch]
                 fld     qword ptr [edi+98h]
                 call    __ftol
@@ -329972,28 +329974,28 @@ loc_4D1EC2:                             ; CODE XREF: sub_4D0930+10C2↑j
                 jmp     loc_4D17F7
 ; ---------------------------------------------------------------------------
 
-def_4D1833:                             ; CODE XREF: sub_4D0930+EE9↑j
-                                        ; sub_4D0930+F03↑j
+def_4D1833:                             ; CODE XREF: MapScreen_Update+EE9↑j
+                                        ; MapScreen_Update+F03↑j
                                         ; DATA XREF: ...
                 test    byte ptr [ebx+28h], 10h ; jumptable 004D1833 default case, cases 3-7,9-12,14,31-34,36,38,41,42,44,46-48,51-64,66-73,75
                 jz      short loc_4D1F14 ; jumptable 004D1833 case 77
 
-loc_4D1F0A:                             ; CODE XREF: sub_4D0930+F03↑j
+loc_4D1F0A:                             ; CODE XREF: MapScreen_Update+F03↑j
                                         ; DATA XREF: .text:jpt_4D1833↓o
                 mov     dword ptr [esi+29Ch], 1 ; jumptable 004D1833 case 49
 
-loc_4D1F14:                             ; CODE XREF: sub_4D0930+F03↑j
-                                        ; sub_4D0930+109B↑j ...
+loc_4D1F14:                             ; CODE XREF: MapScreen_Update+F03↑j
+                                        ; MapScreen_Update+109B↑j ...
                 lea     ecx, [esi+238h] ; jumptable 004D1833 case 77
                 call    sub_4DE320
                 jmp     loc_4D17F7
 ; ---------------------------------------------------------------------------
 
-loc_4D1F24:                             ; CODE XREF: sub_4D0930+ECF↑j
+loc_4D1F24:                             ; CODE XREF: MapScreen_Update+ECF↑j
                 test    bp, bp
                 jz      short loc_4D1F9C
 
-loc_4D1F29:                             ; CODE XREF: sub_4D0930+ED8↑j
+loc_4D1F29:                             ; CODE XREF: MapScreen_Update+ED8↑j
                 cmp     bp, [esi+454h]
                 mov     edi, g_game
                 jz      short loc_4D1FAB
@@ -330023,14 +330025,14 @@ loc_4D1F29:                             ; CODE XREF: sub_4D0930+ED8↑j
                 jmp     short loc_4D1FA5
 ; ---------------------------------------------------------------------------
 
-loc_4D1F9C:                             ; CODE XREF: sub_4D0930+15F7↑j
+loc_4D1F9C:                             ; CODE XREF: MapScreen_Update+15F7↑j
                 mov     word ptr [esi+454h], 0
 
-loc_4D1FA5:                             ; CODE XREF: sub_4D0930+166A↑j
+loc_4D1FA5:                             ; CODE XREF: MapScreen_Update+166A↑j
                 mov     edi, g_game
 
-loc_4D1FAB:                             ; CODE XREF: sub_4D0930+1606↑j
-                                        ; sub_4D0930+160F↑j ...
+loc_4D1FAB:                             ; CODE XREF: MapScreen_Update+1606↑j
+                                        ; MapScreen_Update+160F↑j ...
                 mov     ecx, [esi+7Ch]
                 fld     [esp+40h+arg_0]
                 fcomp   qword ptr [ecx+90h]
@@ -330043,7 +330045,7 @@ loc_4D1FAB:                             ; CODE XREF: sub_4D0930+1606↑j
                 test    ah, 40h
                 jnz     loc_4D2101
 
-loc_4D1FD4:                             ; CODE XREF: sub_4D0930+168D↑j
+loc_4D1FD4:                             ; CODE XREF: MapScreen_Update+168D↑j
                 fild    dword ptr [edi+104h]
                 fmul    ds:dbl_510B18
                 fsubr   qword ptr [edi+0F8h]
@@ -330077,7 +330079,7 @@ loc_4D1FD4:                             ; CODE XREF: sub_4D0930+168D↑j
                 jl      short loc_4D2073
                 mov     dword ptr [esp+40h+arg_0], 5
 
-loc_4D2073:                             ; CODE XREF: sub_4D0930+1739↑j
+loc_4D2073:                             ; CODE XREF: MapScreen_Update+1739↑j
                 lea     edx, [esp+40h+arg_0]
                 mov     ecx, esi
                 push    edx
@@ -330090,7 +330092,7 @@ loc_4D2073:                             ; CODE XREF: sub_4D0930+1739↑j
                 jnz     short loc_4D209D
                 mov     dword ptr [esi+29Ch], 2
 
-loc_4D209D:                             ; CODE XREF: sub_4D0930+1761↑j
+loc_4D209D:                             ; CODE XREF: MapScreen_Update+1761↑j
                 mov     ecx, g_game
                 push    3E8h
                 mov     eax, [ecx]
@@ -330109,10 +330111,10 @@ loc_4D209D:                             ; CODE XREF: sub_4D0930+1761↑j
                 jmp     short loc_4D20D9
 ; ---------------------------------------------------------------------------
 
-loc_4D20D7:                             ; CODE XREF: sub_4D0930+1795↑j
+loc_4D20D7:                             ; CODE XREF: MapScreen_Update+1795↑j
                 xor     eax, eax
 
-loc_4D20D9:                             ; CODE XREF: sub_4D0930+17A5↑j
+loc_4D20D9:                             ; CODE XREF: MapScreen_Update+17A5↑j
                 mov     ecx, [eax+1Ch]
                 mov     edx, [eax]
                 mov     byte ptr [esp+40h+var_4], 0
@@ -330126,8 +330128,8 @@ loc_4D20D9:                             ; CODE XREF: sub_4D0930+17A5↑j
                 mov     ecx, esi
                 call    sub_4D24C0
 
-loc_4D2101:                             ; CODE XREF: sub_4D0930+6D↑j
-                                        ; sub_4D0930+E82↑j ...
+loc_4D2101:                             ; CODE XREF: MapScreen_Update+6D↑j
+                                        ; MapScreen_Update+E82↑j ...
                 mov     ecx, [esp+40h+var_C]
                 pop     edi
                 pop     esi
@@ -330137,11 +330139,11 @@ loc_4D2101:                             ; CODE XREF: sub_4D0930+6D↑j
                 add     esp, 30h
                 retn    10h
 ; } // starts at 4D0930
-sub_4D0930      endp
+MapScreen_Update endp
 
 ; ---------------------------------------------------------------------------
                 align 4
-jpt_4D1833      dd offset loc_4D183A    ; DATA XREF: sub_4D0930+F03↑r
+jpt_4D1833      dd offset loc_4D183A    ; DATA XREF: MapScreen_Update+F03↑r
                 dd offset loc_4D1E9D    ; jump table for switch statement
                 dd offset loc_4D1E9D
                 dd offset loc_4D1E9D
@@ -330179,7 +330181,7 @@ jpt_4D1833      dd offset loc_4D183A    ; DATA XREF: sub_4D0930+F03↑r
                 dd offset loc_4D1DE1
                 dd offset def_4D1833
 byte_4D21AC     db      0,     1,   24h,   24h
-                                        ; DATA XREF: sub_4D0930+EFD↑r
+                                        ; DATA XREF: MapScreen_Update+EFD↑r
                 db    24h,   24h,   24h,     2 ; indirect table for switch statement
                 db    24h,   24h,   24h,   24h
                 db      3,   24h,     4,     5
@@ -330208,8 +330210,8 @@ byte_4D21AC     db      0,     1,   24h,   24h
 
 
 ; int __stdcall sub_4D2210(int, double, double, int)
-sub_4D2210      proc near               ; CODE XREF: sub_4D0930+A3↑p
-                                        ; sub_4D0930+1D9↑p ...
+sub_4D2210      proc near               ; CODE XREF: MapScreen_Update+A3↑p
+                                        ; MapScreen_Update+1D9↑p ...
 
 var_14          = dword ptr -14h
 var_10          = dword ptr -10h
@@ -330290,8 +330292,8 @@ sub_4D2210      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4D22D0      proc near               ; CODE XREF: sub_4D0930+36↑p
-                                        ; sub_4D0930+13E↑p ...
+sub_4D22D0      proc near               ; CODE XREF: MapScreen_Update+36↑p
+                                        ; MapScreen_Update+13E↑p ...
 
 arg_0           = dword ptr  4
 
@@ -330337,7 +330339,7 @@ sub_4D22D0      endp
 ; Attributes: bp-based frame fuzzy-sp
 
 sub_4D2330      proc near               ; CODE XREF: sub_4C8830+E1↑p
-                                        ; sub_4D0930+1751↑p
+                                        ; MapScreen_Update+1751↑p
 
 var_18          = dword ptr -18h
 var_14          = dword ptr -14h
@@ -330873,7 +330875,7 @@ loc_4D2821:                             ; CODE XREF: MapScreen_Click+CE↑j
                 push    edx
                 push    eax
                 lea     ecx, [esi+238h]
-                call    sub_4DE2A0
+                call    MapRegions_Find
                 mov     edi, eax
                 test    edi, edi
                 jz      short loc_4D28C4
@@ -330925,7 +330927,7 @@ loc_4D28C4:                             ; CODE XREF: MapScreen_Click+18E↑j
                 push    edx
                 push    eax
                 lea     ecx, [esi+238h]
-                call    sub_4DE2A0
+                call    MapRegions_Find
                 mov     ebx, eax
                 test    ebx, ebx
                 jz      loc_4D2A13
@@ -330998,7 +331000,7 @@ loc_4D29A9:                             ; CODE XREF: MapScreen_Click+2D6↑j
                 call    __ftol
                 push    eax
                 lea     ecx, [esi+238h]
-                call    sub_4DE2A0
+                call    MapRegions_Find
                 test    eax, eax
                 jz      short loc_4D29F8
                 push    32h ; '2'
@@ -331063,7 +331065,7 @@ loc_4D2A61:                             ; CODE XREF: MapScreen_Click+91↑j
                 push    ecx
                 push    eax
                 lea     ecx, [esi+238h]
-                call    sub_4DE2A0
+                call    MapRegions_Find
                 test    eax, eax
                 jz      short loc_4D2ABA
                 mov     ecx, [esi+64h]
@@ -331331,7 +331333,7 @@ loc_4D2C91:                             ; CODE XREF: QGOverland_LoadRegions+37�
                 jnz     short loc_4D2CA5
                 push    offset aOverlandRgn ; "overland.rgn"
                 lea     ecx, [edi+238h]
-                call    sub_4DE180
+                call    MapRegions_Load
 
 loc_4D2CA5:                             ; CODE XREF: QGOverland_LoadRegions+43↑j
                 mov     ebp, 1
@@ -332300,8 +332302,9 @@ sub_4D34B0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; where room n lies on the map (table 0x55FBF0: room, x, y, FTR id)
 
-sub_4D35A0      proc near               ; CODE XREF: MapScreen_Setup+329↓p
+MapScreen_RoomPosition proc near        ; CODE XREF: MapScreen_Setup+329↓p
                                         ; sub_4D4BB0+124↓p
 
 arg_0           = word ptr  4
@@ -332321,7 +332324,7 @@ arg_C           = dword ptr  10h
                 mov     word ptr [ebp+0], 64h ; 'd'
                 xor     edx, edx
 
-loc_4D35C0:                             ; CODE XREF: sub_4D35A0+3B↓j
+loc_4D35C0:                             ; CODE XREF: MapScreen_RoomPosition+3B↓j
                 movsx   esi, dx
                 mov     si, word_55FBF0[esi*8]
                 cmp     di, si
@@ -332338,8 +332341,8 @@ loc_4D35C0:                             ; CODE XREF: sub_4D35A0+3B↓j
                 retn    10h
 ; ---------------------------------------------------------------------------
 
-loc_4D35E4:                             ; CODE XREF: sub_4D35A0+2E↑j
-                                        ; sub_4D35A0+33↑j
+loc_4D35E4:                             ; CODE XREF: MapScreen_RoomPosition+2E↑j
+                                        ; MapScreen_RoomPosition+33↑j
                 movsx   esi, dx
                 shl     esi, 3
                 mov     ax, word_55FBF6[esi]
@@ -332380,8 +332383,8 @@ loc_4D35E4:                             ; CODE XREF: sub_4D35A0+2E↑j
                 retn    10h
 ; ---------------------------------------------------------------------------
 
-loc_4D3653:                             ; CODE XREF: sub_4D35A0+54↑j
-                                        ; sub_4D35A0+66↑j
+loc_4D3653:                             ; CODE XREF: MapScreen_RoomPosition+54↑j
+                                        ; MapScreen_RoomPosition+66↑j
                 mov     edx, [esp+10h+arg_C]
                 pop     edi
                 mov     word ptr [edx], 0
@@ -332396,7 +332399,7 @@ loc_4D3653:                             ; CODE XREF: sub_4D35A0+54↑j
                 pop     ebx
                 setnz   al
                 retn    10h
-sub_4D35A0      endp
+MapScreen_RoomPosition endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -332728,7 +332731,7 @@ loc_4D39EC:                             ; CODE XREF: MapScreen_Setup+2E6↑j
                 push    edx
                 push    eax
                 mov     ecx, esi
-                call    sub_4D35A0
+                call    MapScreen_RoomPosition
                 mov     ecx, [esi+2C4h]
                 push    1
                 push    ecx
@@ -333398,7 +333401,7 @@ sub_4D4160      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4D41C0      proc near               ; CODE XREF: sub_4D0930+1045↑p
+sub_4D41C0      proc near               ; CODE XREF: MapScreen_Update+1045↑p
                                         ; MapScreen_Setup+47A↑p
 
 arg_0           = dword ptr  4
@@ -334597,7 +334600,7 @@ loc_4D4CC2:                             ; CODE XREF: sub_4D4BB0+D3↑j
                 push    edx
                 push    eax
                 mov     ecx, esi
-                call    sub_4D35A0
+                call    MapScreen_RoomPosition
                 mov     [esp+38h+var_E], bp
 
 loc_4D4CDE:                             ; CODE XREF: sub_4D4BB0+110↑j
@@ -335361,7 +335364,7 @@ sub_4D51D0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4D53F0      proc near               ; CODE XREF: sub_4D0930+1625↑p
+sub_4D53F0      proc near               ; CODE XREF: MapScreen_Update+1625↑p
                                         ; MapScreen_Setup+28C↑p ...
 
 arg_0           = dword ptr  4
@@ -350672,7 +350675,7 @@ sub_4DDEB0      endp
 
 
 sub_4DDEE0      proc near               ; CODE XREF: sub_4DDF40+15↓p
-                                        ; sub_4DE180+A5↓p
+                                        ; MapRegions_Load+A5↓p
 
 arg_0           = dword ptr  4
 
@@ -350722,7 +350725,7 @@ sub_4DDEE0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4DDF40      proc near               ; CODE XREF: sub_4DE180+C2↓p
+sub_4DDF40      proc near               ; CODE XREF: MapRegions_Load+C2↓p
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -350805,7 +350808,7 @@ sub_4DDF40      endp
 
 
 sub_4DDFE0      proc near               ; CODE XREF: sub_4D22D0+3A↑p
-                                        ; sub_4DE2A0+55↓p ...
+                                        ; MapRegions_Find+55↓p ...
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -351019,9 +351022,10 @@ loc_4DE16C:                             ; CODE XREF: std::ios_base::~ios_base(vo
 
 ; =============== S U B R O U T I N E =======================================
 
+; overland.rgn (HDN.SPK resource 900): s16 n; {u16 id, terrain, flags, npts; u16 xy[npts][2]}
 ; Attributes: library function
 
-sub_4DE180      proc near               ; CODE XREF: QGOverland_LoadRegions+50↑p
+MapRegions_Load proc near               ; CODE XREF: QGOverland_LoadRegions+50↑p
 
 var_C           = dword ptr -0Ch
 var_8           = dword ptr -8
@@ -351051,10 +351055,10 @@ var_4           = dword ptr -4
                 jmp     short loc_4DE1C6
 ; ---------------------------------------------------------------------------
 
-loc_4DE1C4:                             ; CODE XREF: sub_4DE180+F5↓j
+loc_4DE1C4:                             ; CODE XREF: MapRegions_Load+F5↓j
                 xor     edi, edi
 
-loc_4DE1C6:                             ; CODE XREF: sub_4DE180+42↑j
+loc_4DE1C6:                             ; CODE XREF: MapRegions_Load+42↑j
                 push    2Ch ; ','
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -351072,7 +351076,7 @@ loc_4DE1C6:                             ; CODE XREF: sub_4DE180+42↑j
                 mov     dword ptr [eax], offset off_510ED8
                 mov     edi, eax
 
-loc_4DE1FB:                             ; CODE XREF: sub_4DE180+52↑j
+loc_4DE1FB:                             ; CODE XREF: MapRegions_Load+52↑j
                 mov     cx, [esi]
                 add     esi, 2
                 mov     [edi+24h], cx
@@ -351092,7 +351096,7 @@ loc_4DE1FB:                             ; CODE XREF: sub_4DE180+52↑j
                 jle     short loc_4DE24A
                 mov     ebx, ebp
 
-loc_4DE231:                             ; CODE XREF: sub_4DE180+C8↓j
+loc_4DE231:                             ; CODE XREF: MapRegions_Load+C8↓j
                 mov     ax, [esi]
                 mov     cx, [esi+2]
                 add     esi, 2
@@ -351104,7 +351108,7 @@ loc_4DE231:                             ; CODE XREF: sub_4DE180+C8↓j
                 dec     ebx
                 jnz     short loc_4DE231
 
-loc_4DE24A:                             ; CODE XREF: sub_4DE180+AD↑j
+loc_4DE24A:                             ; CODE XREF: MapRegions_Load+AD↑j
                 mov     eax, [esp+1Ch+var_8]
                 mov     ecx, [eax+8]
                 test    ecx, ecx
@@ -351116,11 +351120,11 @@ loc_4DE24A:                             ; CODE XREF: sub_4DE180+AD↑j
                 jmp     short loc_4DE269
 ; ---------------------------------------------------------------------------
 
-loc_4DE263:                             ; CODE XREF: sub_4DE180+D3↑j
+loc_4DE263:                             ; CODE XREF: MapRegions_Load+D3↑j
                 mov     [eax+8], edi
                 mov     [eax+4], edi
 
-loc_4DE269:                             ; CODE XREF: sub_4DE180+E1↑j
+loc_4DE269:                             ; CODE XREF: MapRegions_Load+E1↑j
                 mov     [edi+0Ch], eax
                 mov     eax, [esp+1Ch+var_C]
                 dec     eax
@@ -351130,26 +351134,27 @@ loc_4DE269:                             ; CODE XREF: sub_4DE180+E1↑j
                 pop     ebx
                 pop     ebp
 
-loc_4DE281:                             ; CODE XREF: sub_4DE180+33↑j
+loc_4DE281:                             ; CODE XREF: MapRegions_Load+33↑j
                 push    eax
                 call    operator_delete ; Frees ptr-0x20 via Heap_Free
                 add     esp, 4
                 pop     esi
 
-loc_4DE28B:                             ; CODE XREF: sub_4DE180+23↑j
+loc_4DE28B:                             ; CODE XREF: MapRegions_Load+23↑j
                 xor     al, al
                 pop     edi
                 add     esp, 0Ch
                 retn    4
-sub_4DE180      endp
+MapRegions_Load endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; region containing a map point whose flags match the mask
 
-sub_4DE2A0      proc near               ; CODE XREF: sub_481020+30↑p
+MapRegions_Find proc near               ; CODE XREF: sub_481020+30↑p
                                         ; sub_481020+51↑p ...
 
 arg_0           = dword ptr  4
@@ -351179,7 +351184,7 @@ arg_C           = dword ptr  10h
                 mov     [edi+10h], bx
                 jz      short loc_4DE312
 
-loc_4DE2DC:                             ; CODE XREF: sub_4DE2A0+64↓j
+loc_4DE2DC:                             ; CODE XREF: MapRegions_Find+64↓j
                 mov     ax, [esi+28h]
                 and     eax, ebx
                 xor     eax, ebp
@@ -351194,7 +351199,7 @@ loc_4DE2DC:                             ; CODE XREF: sub_4DE2A0+64↓j
                 test    ax, ax
                 jnz     short loc_4DE30F
 
-loc_4DE2FF:                             ; CODE XREF: sub_4DE2A0+47↑j
+loc_4DE2FF:                             ; CODE XREF: MapRegions_Find+47↑j
                 mov     esi, [esi+8]
                 test    esi, esi
                 jnz     short loc_4DE2DC
@@ -351206,17 +351211,17 @@ loc_4DE2FF:                             ; CODE XREF: sub_4DE2A0+47↑j
                 retn    10h
 ; ---------------------------------------------------------------------------
 
-loc_4DE30F:                             ; CODE XREF: sub_4DE2A0+5D↑j
+loc_4DE30F:                             ; CODE XREF: MapRegions_Find+5D↑j
                 mov     [edi+1Ch], esi
 
-loc_4DE312:                             ; CODE XREF: sub_4DE2A0+3A↑j
+loc_4DE312:                             ; CODE XREF: MapRegions_Find+3A↑j
                 mov     eax, esi
                 pop     edi
                 pop     esi
                 pop     ebp
                 pop     ebx
                 retn    10h
-sub_4DE2A0      endp
+MapRegions_Find endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -351224,8 +351229,8 @@ sub_4DE2A0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4DE320      proc near               ; CODE XREF: sub_4D0930+F82↑p
-                                        ; sub_4D0930+10B1↑p ...
+sub_4DE320      proc near               ; CODE XREF: MapScreen_Update+F82↑p
+                                        ; MapScreen_Update+10B1↑p ...
                 push    esi
                 mov     esi, ecx
                 mov     eax, [esi+1Ch]
@@ -351808,7 +351813,7 @@ sub_4DE580      endp
 
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_4DE7E0      proc near               ; CODE XREF: sub_4D0930+15AF↑p
+sub_4DE7E0      proc near               ; CODE XREF: MapScreen_Update+15AF↑p
                                         ; MapScreen_Click+1D0↑p ...
 
 var_20          = dword ptr -20h
@@ -426117,7 +426122,7 @@ SEH_4D0620:                             ; DATA XREF: sub_4D0620+2↑o
 ; END OF FUNCTION CHUNK FOR sub_4D0620
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4D0930
+; START OF FUNCTION CHUNK FOR MapScreen_Update
 
 loc_5056D0:                             ; DATA XREF: .rdata:stru_5206F8↓o
 ; __unwind { // SEH_4D0930              ; void *
@@ -426141,11 +426146,11 @@ loc_5056E3:                             ; DATA XREF: .rdata:00520708↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_4D0930:                             ; DATA XREF: sub_4D0930+2↑o
+SEH_4D0930:                             ; DATA XREF: MapScreen_Update+2↑o
                 mov     eax, offset stru_5206D8
                 jmp     ___CxxFrameHandler
 ; } // starts at 5056D0
-; END OF FUNCTION CHUNK FOR sub_4D0930
+; END OF FUNCTION CHUNK FOR MapScreen_Update
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_4D2210
@@ -435042,12 +435047,12 @@ off_510AC0      dd offset loc_4CFE60    ; DATA XREF: sub_4CFC40+3↑o
 dbl_510AF8      dq 0.5                  ; DATA XREF: QGOverland_LoadBitmap+4FF↑r
 dbl_510B00      dq 1000.0               ; DATA XREF: QGOverland_LoadBitmap+55B↑r
                                         ; MapScreen_Setup+6E2↑r ...
-dbl_510B08      dq 30.0                 ; DATA XREF: sub_4D0930+100↑r
-                                        ; sub_4D0930+108↑r ...
-dbl_510B10      dq 10.0                 ; DATA XREF: sub_4D0930+2FA↑r
-                                        ; sub_4D0930+302↑r ...
-dbl_510B18      dq -86400.0             ; DATA XREF: sub_4D0930+16AA↑r
-dbl_510B20      dq 0.01666666666666667  ; DATA XREF: sub_4D0930+16B6↑r
+dbl_510B08      dq 30.0                 ; DATA XREF: MapScreen_Update+100↑r
+                                        ; MapScreen_Update+108↑r ...
+dbl_510B10      dq 10.0                 ; DATA XREF: MapScreen_Update+2FA↑r
+                                        ; MapScreen_Update+302↑r ...
+dbl_510B18      dq -86400.0             ; DATA XREF: MapScreen_Update+16AA↑r
+dbl_510B20      dq 0.01666666666666667  ; DATA XREF: MapScreen_Update+16B6↑r
 dbl_510B28      dq 72000.0              ; DATA XREF: sub_4D2330+96↑r
                                         ; sub_4D2550+E↑r
 dbl_510B30      dq 16200.0              ; DATA XREF: sub_4D2330+B3↑r
@@ -435254,7 +435259,7 @@ off_510ED0      dd offset loc_4DEA10    ; DATA XREF: std::ios_base::~ios_base(vo
                                         ; std::ios_base::~ios_base(void)+8A3↑o ...
                 dd offset G2Node_Unlink
 off_510ED8      dd offset loc_4DE9F0    ; DATA XREF: std::ios_base::~ios_base(void)+1E↑o
-                                        ; sub_4DE180+73↑o
+                                        ; MapRegions_Load+73↑o
                 dd offset G2Node_Unlink
 off_510EE0      dd offset sub_4DE3C0    ; DATA XREF: sub_4DE370+17↑o
 off_510EE4      dd offset loc_4DE3A0    ; DATA XREF: sub_4DE370+11↑o
@@ -443458,7 +443463,7 @@ stru_5206C8     UnwindMapEntry <-1, offset loc_5056B0>
                                         ; DATA XREF: .rdata:stru_5206A8↑o
                 UnwindMapEntry <0, offset loc_5056B8>
 stru_5206D8     FuncInfoV1 <19930520h, 3, offset stru_5206F8, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4D0930:SEH_4D0930↑o
+                                        ; DATA XREF: MapScreen_Update:SEH_4D0930↑o
                 align 8
 stru_5206F8     UnwindMapEntry <-1, offset loc_5056D0>
                                         ; DATA XREF: .rdata:stru_5206D8↑o
@@ -459294,14 +459299,14 @@ dword_55FBA4    dd 0                    ; DATA XREF: sub_4D2550+5A↑r
                 dd offset dword_55FB78
                 dd offset dword_55FB88
                 dd offset dword_55FB98
-word_55FBF0     dw 0D2h                 ; DATA XREF: sub_4D35A0+23↑r
-                                        ; sub_4D35A0+A2↑r ...
-word_55FBF2     dw 0                    ; DATA XREF: sub_4D35A0+BD↑r
+word_55FBF0     dw 0D2h                 ; DATA XREF: MapScreen_RoomPosition+23↑r
+                                        ; MapScreen_RoomPosition+A2↑r ...
+word_55FBF2     dw 0                    ; DATA XREF: MapScreen_RoomPosition+BD↑r
                                         ; sub_4D3690+42↑w
-word_55FBF4     dw 0                    ; DATA XREF: sub_4D35A0+C8↑r
+word_55FBF4     dw 0                    ; DATA XREF: MapScreen_RoomPosition+C8↑r
                                         ; sub_4D3690+49↑w
-word_55FBF6     dw 36h                  ; DATA XREF: sub_4D35A0+4A↑r
-                                        ; sub_4D35A0+6C↑r ...
+word_55FBF6     dw 36h                  ; DATA XREF: MapScreen_RoomPosition+4A↑r
+                                        ; MapScreen_RoomPosition+6C↑r ...
                 dd 186h, 4D0000h, 1B8h, 590000h, 1D6h, 530000h, 1E0h, 4A0000h
                 dd 212h, 580000h, 226h, 270000h, 227h, 270000h, 244h, 510000h
                 dd 24Eh, 500000h, 258h, 4F0000h, 262h, 4E0000h, 26Ch, 520000h
@@ -461808,8 +461813,8 @@ g_sys_569198    dd ?                    ; DATA XREF: QGApp_Run+32C↑w
                                         ; 0x18 byte object (unknown_libname_2 ctor)
 dword_56919C    dd ?                    ; DATA XREF: QGOverland_LoadBitmap+C1↑r
                                         ; QGOverland_LoadBitmap+223↑w
-dword_5691A0    dd ?                    ; DATA XREF: sub_4D0930+16CA↑r
-                                        ; sub_4D0930+174C↑w
+dword_5691A0    dd ?                    ; DATA XREF: MapScreen_Update+16CA↑r
+                                        ; MapScreen_Update+174C↑w
 dword_5691A4    dd ?                    ; DATA XREF: sub_4D3E60+225↑w
 g_heap_QGMessageTree dd 7 dup(?)        ; DATA XREF: sub_40E970+1D↑o
                                         ; sub_411C50+3E↑o ...
