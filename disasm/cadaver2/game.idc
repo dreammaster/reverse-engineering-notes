@@ -348,6 +348,7 @@ static Bytes_0(void) {
 	op_hex		(x,	1);
 	create_insn	(x=0X10B61);
 	op_hex		(x,	1);
+	set_name	(0X10B61,	"room_events_run");
 	create_insn	(x=0X10B67);
 	op_hex		(x,	1);
 	create_insn	(x=0X10B81);
@@ -956,6 +957,7 @@ static Bytes_0(void) {
 	create_insn	(0X12862);
 	create_insn	(0X12881);
 	create_insn	(0X128CF);
+	set_name	(0X128CF,	"grid_cell_origin");
 	create_insn	(0X128E5);
 	create_insn	(0X128FE);
 	create_insn	(0X12963);
@@ -1158,6 +1160,7 @@ static Bytes_0(void) {
 	op_hex		(x,	1);
 	create_insn	(0X1364D);
 	create_insn	(0X1365D);
+	set_name	(0X1365D,	"rect_list_restore");
 	create_insn	(0X1367F);
 	create_insn	(0X136B0);
 	create_insn	(0X136E4);
@@ -2934,6 +2937,7 @@ static Bytes_0(void) {
 	set_name	(0X18726,	"carried_has_thing");
 	create_insn	(0X18742);
 	create_insn	(0X18747);
+	set_name	(0X18747,	"pages_swap");
 	create_insn	(0X1875B);
 	set_cmt	(0X18760,	"Video status bits:\n0: retrace.  1=display is in vert or horiz retrace.\n1: 1=light pen is triggered; 0=armed\n2: 1=light pen switch is open; 0=closed\n3: 1=vertical sync pulse is occurring.",	0);
 	create_insn	(x=0X18761);
@@ -2960,16 +2964,23 @@ static Bytes_0(void) {
 	create_insn	(0X18895);
 	set_name	(0X18895,	"random_range");
 	create_insn	(0X188BD);
+	set_name	(0X188BD,	"rand_next_seeded");
 	create_insn	(0X188D0);
+	set_name	(0X188D0,	"vram_clear_both_pages");
 	create_insn	(0X188DD);
+	set_name	(0X188DD,	"vram_clear_all_pages");
 	create_insn	(0X18901);
+	set_name	(0X18901,	"vram_backup_a600");
 	create_insn	(0X1891E);
+	set_name	(0X1891E,	"vram_restore_a600");
 	create_insn	(0X18930);
+	set_name	(0X18930,	"vram_backup_a800");
 	create_insn	(0X1894D);
 	create_insn	(0X1895F);
 	create_insn	(0X18999);
 	create_insn	(0X189C4);
 	create_insn	(0X189D4);
+	set_name	(0X189D4,	"vga_wait_vretrace");
 	set_cmt	(0X189D9,	"Video status bits:\n0: retrace.  1=display is in vert or horiz retrace.\n1: 1=light pen is triggered; 0=armed\n2: 1=light pen switch is open; 0=closed\n3: 1=vertical sync pulse is occurring.",	0);
 	create_insn	(x=0X189DA);
 	op_hex		(x,	1);
@@ -3375,6 +3386,7 @@ static Bytes_0(void) {
 	create_insn	(0X19C54);
 	create_insn	(0X19C6A);
 	create_insn	(0X19C73);
+	set_name	(0X19C73,	"ulong_to_ascii_dec_thunk");
 	create_insn	(0X19C76);
 	create_insn	(0X19C8E);
 	create_insn	(0X19C91);
@@ -3388,9 +3400,13 @@ static Bytes_0(void) {
 	create_insn	(0X19CB8);
 	create_insn	(x=0X19CB9);
 	op_hex		(x,	1);
+	set_name	(0X19CB9,	"jump_table_dispatch");
 	create_insn	(0X19CC6);
+	set_name	(0X19CC6,	"copy_bytes_to_seg784");
 	create_insn	(0X19CD7);
+	set_name	(0X19CD7,	"copy_string_nul_to_seg784");
 	create_insn	(0X19CEC);
+	set_name	(0X19CEC,	"copy_string_to_seg784");
 	create_insn	(0X19CFB);
 	create_insn	(0X19D00);
 	create_insn	(0X19D11);
@@ -3404,6 +3420,7 @@ static Bytes_0(void) {
 	op_hex		(x,	1);
 	create_insn	(0X19D61);
 	create_insn	(0X19D88);
+	set_name	(0X19D88,	"key_poll_wait");
 	create_insn	(0X19DC5);
 	create_insn	(x=0X19DCA);
 	op_hex		(x,	1);
@@ -3513,12 +3530,6 @@ static Bytes_0(void) {
 	set_cmt	(0X1A365,	"EGA: sequencer address reg\nunknown register",	0);
 	set_cmt	(0X1A387,	"EGA: sequencer address reg\nunknown register",	0);
 	set_cmt	(0X1A3A9,	"EGA: sequencer address reg\nunknown register",	0);
-	create_insn	(0X1A3C7);
-	create_insn	(x=0X1A3C9);
-	op_hex		(x,	1);
-	set_cmt	(0X1A3E6,	"EGA: sequencer address reg\nunknown register",	0);
-	set_cmt	(0X1A3ED,	"EGA: graph 1 and 2 addr reg:\nmode register.Data bits:\n0-1: Write mode 0-2\n2: test condition\n3: read mode: 1=color compare, 0=direct\n4: 1=use odd/even RAM addressing\n5: 1=use CGA mid-res map (2-bits/pixel)",	0);
-	set_cmt	(0X1A3F1,	"EGA: graph 1 and 2 addr reg:\ndata rotate and function select for write mode 00. Bits:\n0-2: set rotate count for write mode 00\n3-4: fn for write modes 00 and 02\n     00=no change; 01=AND; 10=OR; 11=XOR",	0);
 }
 
 //------------------------------------------------------------------------
@@ -3528,6 +3539,12 @@ static Bytes_1(void) {
         auto x;
 #define id x
 
+	create_insn	(0X1A3C7);
+	create_insn	(x=0X1A3C9);
+	op_hex		(x,	1);
+	set_cmt	(0X1A3E6,	"EGA: sequencer address reg\nunknown register",	0);
+	set_cmt	(0X1A3ED,	"EGA: graph 1 and 2 addr reg:\nmode register.Data bits:\n0-1: Write mode 0-2\n2: test condition\n3: read mode: 1=color compare, 0=direct\n4: 1=use odd/even RAM addressing\n5: 1=use CGA mid-res map (2-bits/pixel)",	0);
+	set_cmt	(0X1A3F1,	"EGA: graph 1 and 2 addr reg:\ndata rotate and function select for write mode 00. Bits:\n0-2: set rotate count for write mode 00\n3-4: fn for write modes 00 and 02\n     00=no change; 01=AND; 10=OR; 11=XOR",	0);
 	create_insn	(x=0X1A3F2);
 	op_hex		(x,	1);
 	create_insn	(0X1A3FA);
@@ -4300,6 +4317,7 @@ static Bytes_1(void) {
 	op_hex		(x,	0);
 	create_insn	(0X1CC58);
 	create_insn	(0X1CC5B);
+	set_name	(0X1CC5B,	"input_key_ready");
 	create_insn	(x=0X1CC91);
 	op_hex		(x,	1);
 	set_cmt	(0X1CC93,	"DOS - 2+ - WRITE TO FILE WITH HANDLE\nBX = file handle, CX = number of bytes to write, DS:DX -> buffer",	0);
@@ -4308,6 +4326,7 @@ static Bytes_1(void) {
 	create_insn	(0X1CCA1);
 	create_insn	(0X1CCCB);
 	create_insn	(0X1CCD2);
+	set_name	(0X1CCD2,	"input_key_read");
 	create_insn	(0X1CCE3);
 	create_insn	(0X1CCEA);
 	create_insn	(x=0X1CD13);
@@ -4346,16 +4365,19 @@ static Bytes_1(void) {
 	create_insn	(x=0X1CE42);
 	op_seg		(x,	1);
 	create_insn	(0X1CE4F);
+	set_name	(0X1CE4F,	"input_stream_close");
 	create_insn	(x=0X1CE5C);
 	op_hex		(x,	1);
 	set_cmt	(0X1CE5E,	"DOS - 2+ - CLOSE A FILE WITH HANDLE\nBX = file handle",	0);
 	create_insn	(x=0X1CE5E);
 	op_hex		(x,	0);
 	create_insn	(0X1CE71);
+	set_name	(0X1CE71,	"input_key_ready_raw");
 	create_insn	(0X1CE83);
 	create_insn	(0X1CE90);
 	create_insn	(0X1CE9B);
 	create_insn	(0X1CEA2);
+	set_name	(0X1CEA2,	"input_key_read_raw");
 	create_insn	(0X1CEB3);
 	create_insn	(0X1CEC2);
 	create_insn	(0X1CEC6);
@@ -4435,6 +4457,7 @@ static Bytes_1(void) {
 	op_hex		(x,	1);
 	create_insn	(0X1D1ED);
 	create_insn	(0X1D1EE);
+	set_name	(0X1D1EE,	"object_list_draw");
 	create_insn	(0X1D227);
 	create_insn	(0X1D237);
 	create_insn	(0X1D238);
@@ -4488,6 +4511,7 @@ static Bytes_1(void) {
 	create_insn	(x=0X1D3A5);
 	op_hex		(x,	1);
 	create_insn	(0X1D3A9);
+	set_name	(0X1D3A9,	"video_setup_variant_45h");
 	set_cmt	(0X1D3AC,	"- VIDEO - SET VIDEO MODE\nAL = mode",	0);
 	create_insn	(x=0X1D3AC);
 	op_hex		(x,	0);
@@ -4520,6 +4544,7 @@ static Bytes_1(void) {
 	set_cmt	(0X1D428,	"Video: CRT cntrlr addr\n",	0);
 	set_cmt	(0X1D42E,	"Video: CRT cntrlr addr\nhorizontal total",	0);
 	create_insn	(0X1D439);
+	set_name	(0X1D439,	"video_init");
 	set_cmt	(0X1D43F,	"- VIDEO - GET CURRENT VIDEO MODE\nReturn: AH = number of columns on screen\nAL = current video mode\nBH = current active display page",	0);
 	create_insn	(x=0X1D43F);
 	op_hex		(x,	0);
@@ -4529,7 +4554,9 @@ static Bytes_1(void) {
 	create_insn	(x=0X1D45F);
 	op_hex		(x,	0);
 	create_insn	(0X1D483);
+	set_name	(0X1D483,	"pages_swap_thunk");
 	create_insn	(0X1D486);
+	set_name	(0X1D486,	"vga_set_display_page");
 	create_insn	(x=0X1D489);
 	op_hex		(x,	1);
 	create_insn	(x=0X1D48C);
@@ -4543,6 +4570,7 @@ static Bytes_1(void) {
 	set_cmt	(0X1D49C,	"Video: CRT cntrlr addr\nregen start address (low)",	0);
 	set_cmt	(0X1D4A4,	"Video: CRT cntrlr addr\nhorizontal total",	0);
 	create_insn	(0X1D4A6);
+	set_name	(0X1D4A6,	"vram_copy_playfield");
 	set_cmt	(0X1D4AC,	"EGA: sequencer address reg\nunknown register",	0);
 	set_cmt	(0X1D4B3,	"EGA: graph 1 and 2 addr reg:\nunknown register",	0);
 	set_cmt	(0X1D4B7,	"EGA: graph 1 and 2 addr reg:\ncolor masking disable\nbits 0-3 disable planes from compare logic in read mode 01",	0);
@@ -4577,6 +4605,7 @@ static Bytes_1(void) {
 	create_insn	(x=0X1D561);
 	op_hex		(x,	0);
 	create_insn	(0X1D565);
+	set_name	(0X1D565,	"st_colour_to_dac");
 	create_byte	(0X1D573);
 	create_insn	(0X1D574);
 	set_name	(0X1D574,	"screen_draw_frame");
@@ -4675,6 +4704,7 @@ static Bytes_1(void) {
 	create_insn	(x=0X1D8BF);
 	op_hex		(x,	1);
 	create_insn	(0X1D8D8);
+	set_name	(0X1D8D8,	"pages_rotate");
 	create_insn	(0X1D8EC);
 	create_insn	(0X1D8FB);
 	create_insn	(0X1D90C);
@@ -4820,14 +4850,21 @@ static Bytes_1(void) {
 	create_insn	(x=0X1DF65);
 	op_hex		(x,	1);
 	create_insn	(0X1DF6E);
+	set_name	(0X1DF6E,	"ulong_to_ascii_base");
 	create_insn	(0X1DF9C);
+	set_name	(0X1DF9C,	"ulong_to_ascii_dec");
 	create_insn	(0X1DFA9);
+	set_name	(0X1DFA9,	"bios_ticks_read");
 	create_insn	(0X1DFB9);
+	set_name	(0X1DFB9,	"udiv32_by16");
 	create_insn	(0X1DFCD);
+	set_name	(0X1DFCD,	"rand_seed_from_ticks");
 	create_insn	(x=0X1DFD8);
 	op_hex		(x,	1);
 	create_insn	(0X1DFE5);
+	set_name	(0X1DFE5,	"rand_mod");
 	create_insn	(0X1DFF4);
+	set_name	(0X1DFF4,	"rand_next");
 	create_word	(x=0X1E024);
 	op_seg		(x,	0);
 	make_array	(0X1E026,	0X2);
@@ -5003,6 +5040,7 @@ static Bytes_1(void) {
 	create_byte	(0X1EAEC);
 	make_array	(0X1EAEC,	0X2);
 	create_insn	(0X1EAEE);
+	set_name	(0X1EAEE,	"dcl_put_bits");
 	create_insn	(x=0X1EAF1);
 	op_hex		(x,	1);
 	create_insn	(x=0X1EB04);
@@ -5040,6 +5078,7 @@ static Bytes_1(void) {
 	op_hex		(x,	1);
 	create_byte	(0X1EBF1);
 	create_insn	(0X1EBF2);
+	set_name	(0X1EBF2,	"far_memcpy");
 	create_insn	(x=0X1EBFC);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X1EBFF);
@@ -5052,6 +5091,7 @@ static Bytes_1(void) {
 	op_hex		(x,	1);
 	create_byte	(0X1EC19);
 	create_insn	(0X1EC1A);
+	set_name	(0X1EC1A,	"far_memset");
 	create_insn	(x=0X1EC22);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X1EC27);
@@ -5062,6 +5102,7 @@ static Bytes_1(void) {
 	op_hex		(x,	1);
 	create_byte	(0X1EC3C);
 	create_insn	(0X1EC3D);
+	set_name	(0X1EC3D,	"dcl_flush_out");
 	create_insn	(x=0X1EC40);
 	op_hex		(x,	1);
 	create_insn	(x=0X1EC44);
@@ -5168,9 +5209,11 @@ static Bytes_1(void) {
 	create_byte	(0X1F08C);
 	make_array	(0X1F08C,	0X2);
 	create_insn	(0X1F08E);
+	set_name	(0X1F08E,	"dcl_get_bits");
 	create_insn	(0X1F0A8);
 	create_byte	(0X1F110);
 	create_insn	(0X1F111);
+	set_name	(0X1F111,	"dcl_build_decode_table");
 	create_insn	(x=0X1F130);
 	op_hex		(x,	1);
 	create_byte	(0X1F146);
@@ -5568,6 +5611,7 @@ static Functions_0(void) {
 	set_frame_size(0X10247, 0, 0, 0);
 	add_func    (0X10B61,0X10BB0);
 	set_func_flags(0X10B61,0x5400);
+	set_func_cmt(0X10B61,	"Tail of a game step: stops the one-shot sounds flagged in ds:6E7 (ds:6E6 / 6E2), sets ds:6E5 := F8h, then room_timer_step, acl_dispatch_events and sub_1608F.", 1);
 	set_frame_size(0X10B61, 0, 0, 0);
 	add_func    (0X10BB0,0X10D69);
 	set_func_flags(0X10BB0,0x5400);
@@ -5743,6 +5787,7 @@ static Functions_0(void) {
 	set_frame_size(0X12614, 0, 0, 0);
 	add_func    (0X128CF,0X128E5);
 	set_func_flags(0X128CF,0x5400);
+	set_func_cmt(0X128CF,	"Converts a cell position (dl, dh) of the 40 by 40 pixel grid to pixel x = dl * 28h + 18h, y = dh * 28h + 1Ah.", 1);
 	set_frame_size(0X128CF, 0, 0, 0);
 	add_func    (0X128E5,0X128FE);
 	set_func_flags(0X128E5,0x5400);
@@ -5872,6 +5917,7 @@ static Functions_0(void) {
 	set_frame_size(0X1359A, 0XE, 0, 0);
 	add_func    (0X1365D,0X136B0);
 	set_func_flags(0X1365D,0x5400);
+	set_func_cmt(0X1365D,	"Restores up to four rectangles (records of 10 bytes at ds:FDD6: frame counter, offset, byte width, rows - 1) from the page ds:0 to the page ds:2 with the VGA latch copy; counts the records down and drops them when they expire (ds:576 = live records).", 1);
 	set_frame_size(0X1365D, 0, 0, 0);
 	add_func    (0X136B0,0X136E4);
 	set_func_flags(0X136B0,0x5400);
@@ -6738,6 +6784,7 @@ static Functions_0(void) {
 	set_frame_size(0X18726, 0X2, 0, 0);
 	add_func    (0X18747,0X1875B);
 	set_func_flags(0X18747,0x5400);
+	set_func_cmt(0X18747,	"Swaps the two page segments ds:0 (draw page) and ds:2 (display page).", 1);
 	set_frame_size(0X18747, 0X4, 0, 0);
 	add_func    (0X1875B,0X18769);
 	set_func_flags(0X1875B,0x5400);
@@ -6760,27 +6807,34 @@ static Functions_0(void) {
 	set_frame_size(0X18895, 0, 0, 0);
 	add_func    (0X188BD,0X188D0);
 	set_func_flags(0X188BD,0x5400);
+	set_func_cmt(0X188BD,	"Seeds the generator on the first call (flag ds:772), then rand_next.", 1);
 	set_frame_size(0X188BD, 0, 0, 0);
 	add_func    (0X188D0,0X188DD);
 	set_func_flags(0X188D0,0x5400);
+	set_func_cmt(0X188D0,	"Clears the draw page and (after pages_swap_thunk) the other page.", 1);
 	set_frame_size(0X188D0, 0, 0, 0);
 	add_func    (0X188DD,0X18901);
 	set_func_flags(0X188DD,0x5400);
+	set_func_cmt(0X188DD,	"Clears all three page segments ds:1A, ds:1C and ds:7AE with vram_clear_page.", 1);
 	set_frame_size(0X188DD, 0, 0, 0);
 	add_func    (0X18901,0X1891E);
 	set_func_flags(0X18901,0x5400);
+	set_func_cmt(0X18901,	"Copies the display page (ds:2) to the buffer page at segment A600 with vram_copy_page; saves the background.", 1);
 	set_frame_size(0X18901, 0, 0, 0);
 	add_func    (0X1891E,0X18930);
 	set_func_flags(0X1891E,0x5400);
+	set_func_cmt(0X1891E,	"Copies the buffer page at A600 to the page at ds:2 (ds:0 is set to A600 for the copy and restored).", 1);
 	set_frame_size(0X1891E, 0, 0, 0);
 	add_func    (0X18930,0X1894D);
 	set_func_flags(0X18930,0x5400);
+	set_func_cmt(0X18930,	"Copies the display page (ds:2) to the buffer page at segment A800.", 1);
 	set_frame_size(0X18930, 0, 0, 0);
 	add_func    (0X1894D,0X1895F);
 	set_func_flags(0X1894D,0x5400);
 	set_frame_size(0X1894D, 0, 0, 0);
 	add_func    (0X189D4,0X189E6);
 	set_func_flags(0X189D4,0x5400);
+	set_func_cmt(0X189D4,	"Waits until the vertical retrace has started and ended again (input status port 3DAh bit 3).", 1);
 	set_frame_size(0X189D4, 0, 0, 0);
 	add_func    (0X189E6,0X189F3);
 	set_func_flags(0X189E6,0x5400);
@@ -6841,6 +6895,7 @@ static Functions_0(void) {
 	set_frame_size(0X19C0C, 0XE, 0, 0);
 	add_func    (0X19C73,0X19C76);
 	set_func_flags(0X19C73,0x5480);
+	set_func_cmt(0X19C73,	"jmp to ulong_to_ascii_dec (called once).", 1);
 	set_frame_size(0X19C73, 0, 0, 0);
 	add_func    (0X19C96,0X19CA4);
 	set_func_flags(0X19C96,0x5400);
@@ -6851,15 +6906,19 @@ static Functions_0(void) {
 	set_frame_size(0X19CA4, 0, 0, 0);
 	add_func    (0X19CB9,0X19CC6);
 	set_func_flags(0X19CB9,0x1400);
+	set_func_cmt(0X19CB9,	"Jumps through a table in the code segment: ax = table, dx = index; used by the animation commands.", 1);
 	set_frame_size(0X19CB9, 0X2, 0, 0);
 	add_func    (0X19CC6,0X19CD7);
 	set_func_flags(0X19CC6,0x5400);
+	set_func_cmt(0X19CC6,	"Copies bp bytes from [di] to the segment ds:784 (es), offset taken from si; rep movsb.", 1);
 	set_frame_size(0X19CC6, 0X6, 0, 0);
 	add_func    (0X19CD7,0X19CEC);
 	set_func_flags(0X19CD7,0x5400);
+	set_func_cmt(0X19CD7,	"Copies a zero terminated string including the zero from the segment of ds to the buffer segment ds:784.", 1);
 	set_frame_size(0X19CD7, 0X4, 0, 0);
 	add_func    (0X19CEC,0X19D00);
 	set_func_flags(0X19CEC,0x5400);
+	set_func_cmt(0X19CEC,	"Copies a zero terminated string (without the zero) to the buffer segment ds:784; skips the terminator in the source.", 1);
 	set_frame_size(0X19CEC, 0, 0, 0);
 	add_func    (0X19D00,0X19D11);
 	set_func_flags(0X19D00,0x5400);
@@ -6877,6 +6936,7 @@ static Functions_0(void) {
 	set_frame_size(0X19D3D, 0, 0, 0);
 	add_func    (0X19D88,0X19DE3);
 	set_func_flags(0X19D88,0x5400);
+	set_func_cmt(0X19D88,	"Waits until input_key_ready reports a key, stores input_key_read in ds:716 and returns it; clears the hotkey request bits 8 and 10h of ds:703.", 1);
 	set_frame_size(0X19D88, 0XE, 0, 0);
 	add_func    (0X19DE3,0X19DF2);
 	set_func_flags(0X19DE3,0x5400);
@@ -7026,9 +7086,15 @@ static Functions_0(void) {
 	set_frame_size(0X1CB24, 0, 0, 0);
 	add_func    (0X1CC5B,0X1CCD2);
 	set_func_flags(0X1CC5B,0x5400);
+	set_func_cmt(0X1CC5B,	"Key available test that goes through the recorded key stream: with ds:F8B5 == 0 the flags byte comes from the stream file (handle ds:F8B6, mjm_read; on the end of the file input_stream_close and a retry), else from input_key_ready_raw, and unless ds:F8B5 is negative the flags byte is appended to the stream file.", 1);
 	set_frame_size(0X1CC5B, 0, 0, 0);
+}
+
+static Functions_1(void) {
+
 	add_func    (0X1CCD2,0X1CD4D);
 	set_func_flags(0X1CCD2,0x5400);
+	set_func_cmt(0X1CCD2,	"Key read that goes through the recorded key stream (like input_key_ready): a read from the stream file, or input_key_read_raw and recording of the byte; 2Bh closes the stream.", 1);
 	set_frame_size(0X1CCD2, 0, 0, 0);
 	add_func    (0X1CD4D,0X1CDDA);
 	set_func_flags(0X1CD4D,0x5400);
@@ -7038,12 +7104,15 @@ static Functions_0(void) {
 	set_frame_size(0X1CE24, 0, 0, 0);
 	add_func    (0X1CE4F,0X1CE71);
 	set_func_flags(0X1CE4F,0x5400);
+	set_func_cmt(0X1CE4F,	"Closes the key stream file (handle ds:F8B6, INT 21h AH=3Eh), sets ds:F8B5 := FFh and returns 5Ch in al.", 1);
 	set_frame_size(0X1CE4F, 0XE, 0, 0);
 	add_func    (0X1CE71,0X1CEA2);
 	set_func_flags(0X1CE71,0x5400);
+	set_func_cmt(0X1CE71,	"Keyboard availability for input_key_ready: honours the injected key state ds:7A9 / 7AA, else tests ds:717 (the key read by the keyboard interrupt) and returns ZF.", 1);
 	set_frame_size(0X1CE71, 0, 0, 0);
 	add_func    (0X1CEA2,0X1CEC6);
 	set_func_flags(0X1CEA2,0x5400);
+	set_func_cmt(0X1CEA2,	"Reads the key byte for input_key_read: from ds:717 unless an injected key (ds:7A9) is pending.", 1);
 	set_frame_size(0X1CEA2, 0, 0, 0);
 	add_func    (0X1CEC6,0X1D07B);
 	set_func_flags(0X1CEC6,0x5402);
@@ -7058,6 +7127,7 @@ static Functions_0(void) {
 	set_frame_size(0X1D0AB, 0, 0, 0);
 	add_func    (0X1D1EE,0X1D238);
 	set_func_flags(0X1D1EE,0x5400);
+	set_func_cmt(0X1D1EE,	"Draws every record of the 16 byte list at ds:32 (terminated by FFFFh) with sub_192FF or, for a kind of 2, with sub_19080.", 1);
 	set_frame_size(0X1D1EE, 0, 0, 0);
 	add_func    (0X1D238,0X1D303);
 	set_func_flags(0X1D238,0x5400);
@@ -7067,30 +7137,31 @@ static Functions_0(void) {
 	set_func_flags(0X1D303,0x5400);
 	set_func_cmt(0X1D303,	"Looks up the video offset of floor tile (0,0) for the current room's size in floor_origin_table[(h-3)*8 + (w-3)] (h, w = bytes +5, +4 of the room record at ds:[5E]), stores it in ds:[58] and builds the per-column offset list at ds:08DC (+142h per column, +13Eh per row). A 10x10 room starts at pixel (144, 29): verified by pixel comparison with the running game. [ported from cadaver1/cad 0x1d2c5 by sig16 match]", 1);
 	set_frame_size(0X1D303, 0, 0, 0);
-}
-
-static Functions_1(void) {
-
 	add_func    (0X1D373,0X1D3A9);
 	set_func_flags(0X1D373,0x5400);
 	set_frame_size(0X1D373, 0, 0, 0);
 	add_func    (0X1D3A9,0X1D3F1);
 	set_func_flags(0X1D3A9,0x5400);
+	set_func_cmt(0X1D3A9,	"Video mode setup used when ds:7AB == 45h: BIOS mode 10h, then reprograms the miscellaneous output, sequencer and CRTC registers from the table at ds:FF46..FF5F.", 1);
 	set_frame_size(0X1D3A9, 0, 0, 0);
 	add_func    (0X1D3F1,0X1D439);
 	set_func_flags(0X1D3F1,0x5400);
 	set_frame_size(0X1D3F1, 0, 0, 0);
 	add_func    (0X1D439,0X1D483);
 	set_func_flags(0X1D439,0x5400);
+	set_func_cmt(0X1D439,	"Saves the current BIOS video mode (INT 10h AH=0Fh) in ds:771, sets the mode for the video type in ds:7AB (45h: video_setup_variant_45h, 69h: video_setup_variant_69h, else mode 0Dh), sets up the page segments (A000 / A200 / A400) and the display start address.", 1);
 	set_frame_size(0X1D439, 0, 0, 0);
 	add_func    (0X1D483,0X1D486);
-	set_func_flags(0X1D483,0x5480);
+	set_func_flags(0X1D483,0x54c0);
+	set_func_cmt(0X1D483,	"jmp to pages_swap (186F2); called 63 times, the usual way to flip the two video pages.", 1);
 	set_frame_size(0X1D483, 0, 0, 0);
 	add_func    (0X1D486,0X1D4A6);
 	set_func_flags(0X1D486,0x5400);
+	set_func_cmt(0X1D486,	"Programs the CRTC start address (registers 0Ch / 0Dh) from the page segment at ds:2: high byte = (segment & 0F00h) >> 4, low byte 0.", 1);
 	set_frame_size(0X1D486, 0, 0, 0);
 	add_func    (0X1D4A6,0X1D4DE);
 	set_func_flags(0X1D4A6,0x5400);
+	set_func_cmt(0X1D4A6,	"Copies the left 26 bytes (208 pixels) of the 200 rows of one plane page from ds:0 to ds:2 with the VGA latches (rows are 40 bytes wide): the playfield without the side panel.", 1);
 	set_frame_size(0X1D4A6, 0, 0, 0);
 	add_func    (0X1D4DE,0X1D504);
 	set_func_flags(0X1D4DE,0x5400);
@@ -7102,6 +7173,7 @@ static Functions_1(void) {
 	set_frame_size(0X1D504, 0, 0, 0);
 	add_func    (0X1D565,0X1D573);
 	set_func_flags(0X1D565,0x5400);
+	set_func_cmt(0X1D565,	"Scales one 3 bit Atari ST colour component (0..7) to a 6 bit VGA DAC value (value * 63 / 7) and stores it at es:di (stosb); used by palette_set_from_st.", 1);
 	set_frame_size(0X1D565, 0, 0, 0);
 	add_func    (0X1D574,0X1D81D);
 	set_func_flags(0X1D574,0x5400);
@@ -7120,6 +7192,7 @@ static Functions_1(void) {
 	set_frame_size(0X1D84F, 0XE, 0, 0);
 	add_func    (0X1D8D8,0X1D90C);
 	set_func_flags(0X1D8D8,0x5400);
+	set_func_cmt(0X1D8D8,	"Cycles the three page segments ds:1A / 1C / 7AE into ds:2 (display) and ds:0 (draw): triple buffering.", 1);
 	set_frame_size(0X1D8D8, 0X4, 0, 0);
 	add_func    (0X1D90C,0X1D90D);
 	set_func_flags(0X1D90C,0x5440);
@@ -7195,24 +7268,31 @@ static Functions_1(void) {
 	set_frame_size(0X1DF35, 0X2, 0, 0);
 	add_func    (0X1DF6E,0X1DF9C);
 	set_func_flags(0X1DF6E,0x5400);
+	set_func_cmt(0X1DF6E,	"Converts the number dx:ax to ASCII digits in base bl (digits 0-9 A-Z) at [si]; the most significant digit comes first.", 1);
 	set_frame_size(0X1DF6E, 0XA, 0, 0);
 	add_func    (0X1DF9C,0X1DFA9);
 	set_func_flags(0X1DF9C,0x5400);
+	set_func_cmt(0X1DF9C,	"ulong_to_ascii_base with base 10, then a terminating zero byte at [si].", 1);
 	set_frame_size(0X1DF9C, 0X4, 0, 0);
 	add_func    (0X1DFA9,0X1DFB9);
 	set_func_flags(0X1DFA9,0x5400);
+	set_func_cmt(0X1DFA9,	"Reads the BIOS tick counter (0040:006C, dx:ax) with interrupts off.", 1);
 	set_frame_size(0X1DFA9, 0, 0, 0);
 	add_func    (0X1DFB9,0X1DFCD);
 	set_func_flags(0X1DFB9,0x5400);
+	set_func_cmt(0X1DFB9,	"32 bit by 16 bit unsigned division helper (dx:ax / bx).", 1);
 	set_frame_size(0X1DFB9, 0, 0, 0);
 	add_func    (0X1DFCD,0X1DFE5);
 	set_func_flags(0X1DFCD,0x5400);
+	set_func_cmt(0X1DFCD,	"Seeds the random generator (word_6B852 / 6B854) from the BIOS tick counter; the low bit is forced to 1.", 1);
 	set_frame_size(0X1DFCD, 0, 0, 0);
 	add_func    (0X1DFE5,0X1DFF4);
 	set_func_flags(0X1DFE5,0x5400);
+	set_func_cmt(0X1DFE5,	"rand_next, then the 32 bit value mod bx (the random number 0..bx-1 is returned in ax).", 1);
 	set_frame_size(0X1DFE5, 0, 0, 0);
 	add_func    (0X1DFF4,0X1E024);
 	set_func_flags(0X1DFF4,0x5400);
+	set_func_cmt(0X1DFF4,	"One step of the linear congruential generator on the 32 bit seed (word_6B852 / 6B854, multiplier word_6B856 / 6B858).", 1);
 	set_frame_size(0X1DFF4, 0X2, 0, 0);
 	add_func    (0X1E0A2,0X1E0AA);
 	set_func_flags(0X1E0A2,0x5400);
@@ -7225,18 +7305,22 @@ static Functions_1(void) {
 	set_frame_size(0X1E880, 0, 0, 0);
 	add_func    (0X1EAEE,0X1EB64);
 	set_func_flags(0X1EAEE,0x5410);
+	set_func_cmt(0X1EAEE,	"Output side of the DCL compressor: writes a bit group into the output buffer and flushes it with dcl_flush_out when it is full (800h bytes).", 1);
 	set_frame_size(0X1EAEE, 0X4, 2, 0);
 	add_func    (0X1EB65,0X1EBF1);
 	set_func_flags(0X1EB65,0x5410);
 	set_frame_size(0X1EB65, 0X8, 2, 0);
 	add_func    (0X1EBF2,0X1EC19);
 	set_func_flags(0X1EBF2,0x5410);
+	set_func_cmt(0X1EBF2,	"Far memory copy (cdecl, retn 8): source and destination far pointers on the stack, count in cx (word moves when the destination is even).", 1);
 	set_frame_size(0X1EBF2, 0X4, 2, 0X8);
 	add_func    (0X1EC1A,0X1EC3C);
 	set_func_flags(0X1EC1A,0x5410);
+	set_func_cmt(0X1EC1A,	"Far memory fill (retn 4): fills cx bytes at the far pointer on the stack with al.", 1);
 	set_frame_size(0X1EC1A, 0X2, 2, 0X4);
 	add_func    (0X1EC3D,0X1ECCA);
 	set_func_flags(0X1EC3D,0x5410);
+	set_func_cmt(0X1EC3D,	"Output side of the DCL compressor: passes the 800h byte buffer to the write callback and moves the remaining bytes to the front.", 1);
 	set_frame_size(0X1EC3D, 0X6, 2, 0);
 	add_func    (0X1ECCA,0X1ED22);
 	set_func_flags(0X1ECCA,0x5412);
@@ -7258,9 +7342,11 @@ static Functions_1(void) {
 	set_frame_size(0X1F026, 0X4, 0, 0);
 	add_func    (0X1F08E,0X1F110);
 	set_func_flags(0X1F08E,0x5400);
+	set_func_cmt(0X1F08E,	"Input side of the DCL decompressor: returns cl bits from the bit buffer in ax, refilling it through the read callback (800h byte buffer); returns 1 in ax when the input ends.", 1);
 	set_frame_size(0X1F08E, 0, 0, 0);
 	add_func    (0X1F111,0X1F146);
 	set_func_flags(0X1F111,0x5400);
+	set_func_cmt(0X1F111,	"Fills a 256 entry lookup table of the DCL decompressor from the code length table (cs table): one entry for every code, stepping in powers of two.", 1);
 	set_frame_size(0X1F111, 0X6, 0, 0);
 	add_func    (0X1F147,0X1F1B6);
 	set_func_flags(0X1F147,0x5400);
