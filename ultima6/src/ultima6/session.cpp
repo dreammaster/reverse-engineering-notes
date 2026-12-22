@@ -57,6 +57,7 @@ Game::Game(World &world) : scroll(22, 14, 17, 10), _world(world), _renderer(worl
 	_combat.beforeHurt = [this](int attacker, int defender) { return mdProtected(attacker, defender); };
 	_combat.onDying = [this](int actor) { mdDying(actor); };
 	_combat.onDeath = [this](int actor) { mdKilled(actor); };
+	_combat.onBurst = [this](int bx, int by) { mdBurst(bx, by); };
 	if (_world.game == GameId::SavageEmpire) {
 		_creatures.ownTurn = [this](int actor) { return seWorktype(actor); };
 		_combat.onExplode = [this](int ex, int ey, bool device) { seExplode(ex, ey, device); };
@@ -2552,8 +2553,9 @@ void Game::drawPanelSky(Framebuffer &screen) {
 }
 
 void Game::flyMissiles(int tile, int flags, int level, int fromX, int fromY, const std::vector<std::pair<int, int>> &goals, int reach) {
-	if (!animationFrame || level != z || _world.game != GameId::Ultima6)
+	if (!animationFrame || level != z)
 		return;
+	const FlightGame game = _world.game == GameId::MartianDreams ? FLIGHT_MD : _world.game == GameId::SavageEmpire ? FLIGHT_SE : FLIGHT_U6;
 	std::vector<Missile> missiles;
 	for (const std::pair<int, int> &goal : goals) {
 		Missile m;
@@ -2562,7 +2564,7 @@ void Game::flyMissiles(int tile, int flags, int level, int fromX, int fromY, con
 		_world.boltPath(level, fromX, fromY, goal.first, goal.second, reach, m.squares);
 		missiles.push_back(m);
 	}
-	for (const MissileFrame &frame : missileFlight(tile, flags, fromX, fromY, missiles, _eye ? _eyeX : x, _eye ? _eyeY : y)) {
+	for (const MissileFrame &frame : missileFlight(tile, flags, fromX, fromY, missiles, _eye ? _eyeX : x, _eye ? _eyeY : y, game)) {
 		if (frame.sound >= 0)
 			sfx(frame.sound, frame.param);
 		_renderer.missiles = frame.sprites;

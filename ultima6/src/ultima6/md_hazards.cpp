@@ -7,12 +7,14 @@
 // sub_17E5C (bit 4 of the object status), sub_22780, the party member that follows (word_4E6FA) and the redraws are left out; the original calls the routine with the minutes that passed, this
 // is called every minute; "the view" (sub_270D2) is a square of 40 round the party; the damage of the cold and the poison is `Combat::applyDamage`, whose messages are Ultima VI's.
 
+#include "ultima6/flight.h"
 #include "ultima6/session.h"
 #include "ultima6/stats_view.h"
 
 #include "ultima6/describe.h"
 
 #include <algorithm>
+#include <set>
 #include <cstring>
 
 namespace Ultima6 {
@@ -117,7 +119,7 @@ int Game::mdLight() const {
 // set of flags (a hazard) unless a thing before it has the flag 4 of the third (a cover); the types do what the table at cs:068C says: 0xD1 hurts from half the person's hit points to half the
 // most (fire, not the mechanical man), 0x17D 1-10 twice, 0xD7 (the sound 0x15) 1-20 twice, 0xA8 1-20 and 0x1CF a trap of the quality's kind (20 "It's hot here!" 1-20, 1 "Fire!", 2 "Frost!",
 // 3 "Fire bomb!", 4 "Fragmentation bomb!", 5 "Steam jet!", 6 "Heat Ray!", 7 "Freeze Ray!", 8 "Acid!": 1 to the hit points less two; not at all when the body has fewer than 2). The creature that
-// has the bits 8 and 10 of its flags is not hurt. APPROX(97): the bombs and rays are not drawn (sub_1F08A, sub_1E453), the kind of damage (fire, cold) is not kept, sub_17D85 is not read.
+// has the bits 8 and 10 of its flags is not hurt. APPROX(97): the kind of damage (fire, cold) is not kept, sub_17D85 is not read.
 void Game::mdHazard(int actor) {
 	ObjList &al = _world.actors;
 	int k = _world.actorObject(actor);
@@ -168,6 +170,14 @@ void Game::mdHazard(int actor) {
 			if (q >= 1 && q <= 8) {
 				mdSfx(SOUNDS[q - 1]);
 				message(std::string(NAMES[q - 1]) + "\n");
+			}
+			// what is seen (sub_22382): the bombs' pieces about the party, the jets and rays coming at it from above
+			if (q == 3 || q == 4) {
+				const int px = x + seRoll(0, 2) - 1, py = y + seRoll(0, 1) - 1;
+				blastPieces(q == 3 ? 0x107 : 0x106, px, py);
+			} else if (q >= 5 && q <= 7) {
+				const int fx = x + seRoll(0, 2) + seRoll(0, 2) - 2, fy = y - 5 + seRoll(0, 4);
+				flyMissiles(q == 5 ? 0x104 : q == 6 ? 0x16B : 0x16A, 0, z, fx, fy, {{x, y}}, 8);
 			}
 			di = seRoll(1, std::max(1, hp - 2));
 			break;
@@ -597,12 +607,23 @@ int Game::mdDefence(int actor) const {
 	return d;
 }
 
-// sub_18A64 (the ray guns 0x2B, 0x2D, 0xF0, 0xF1; the effect numbers at ds:0705 ff.): the shot goes along the line to the target and whoever is on it is hit: a roll of 1-60 (1-45 for the
-// freeze ray 0xF1) above his defence hits (else "%s dodges!" and the sound 3), a hit does the gun's damage (20, 20, 25, 10); the freeze ray freezes water (a 0xA0 of frame 1 goes to frame 3,
-// "The water freezes.") and paralyses (the bit 2 of the status, "`%s paralyzed!") the kinds of creature that the bits 7 and 14 of the flags name ("It has no effect." on the others).
-// APPROX(97): the flight is not drawn; sub_19088 is not read; the charges are not used.
+// sub_18A64 (the ray guns 0x2B, 0x2D, 0xF0, 0xF1; the effect numbers at ds:0705 ff.): the shot is a spray of twelve strands towards the target (sub_1F1A3: ds:09E3 / 0A43, the way picked
+// by ds:0AA3), six squares' reach each, and everything the strands cross is hit, the things first and then the people by their numbers: a person is hit by a roll of 1-60 (1-45 for the
+// freeze ray 0xF1) above the defence (else "%s dodges!" and the sound 3), a hit does the gun's damage (20, 20, 25, 10, of the kinds 0, 0, 3, 1); a thing that can be struck (sub_2043E) is
+// worn down without a roll; the freeze ray freezes water (a 0xA0 of frame 1 goes to frame 2, "The water freezes.") and paralyses (the bit 2 of the status, "`%s paralyzed!") the kinds of
+// creature that the bits 7 and 14 of the flags name ("It has no effect." on the others).
+// APPROX(97): sub_19088 is not read; the charges are not used.
 void Game::mdRayShot(int attacker, int weapon, int tx, int ty) {
-	static const int GUNS[4] = {0x2B, 0x2D, 0xF0, 0xF1}, DAMAGE[4] = {20, 20, 25, 10}, SOUND[4] = {8, 8, 10, 10};
+	static const int GUNS[4] = {0x2B, 0x2D, 0xF0, 0xF1}, DAMAGE[4] = {20, 20, 25, 10}, KIND[4] = {0, 0, 3, 1}, SOUND[4] = {8, 8, 10, 10}, STRAND[4] = {0x106, 0x106, 0x14E, 0x14F};
+	// ds:0AA3 by the target's row and column from the shooter (-4..4), then the twelve squares of each of the eight ways
+	static const uint8_t WAY[81] = {7, 7, 0, 0, 0, 0, 1, 1, 1, 7, 7, 7, 0, 0, 0, 1, 1, 1, 7, 7, 7, 0, 0, 1, 1, 1, 2, 6, 6, 7, 7, 0, 1, 2, 2, 2, 6, 6, 6, 6, 0, 2, 2, 2, 2,
+									6, 6, 6, 5, 4, 3, 3, 2, 2, 6, 5, 5, 5, 4, 4, 3, 3, 3, 5, 5, 5, 4, 4, 4, 3, 3, 3, 5, 5, 5, 4, 4, 4, 4, 3, 3};
+	static const int8_t SPRAY_X[8][12] = {{0, 0, -1, 1, 0, -1, 1, 0, -1, 1, -2, 2}, {1, 1, 2, 2, 2, 3, 3, 2, 4, 3, 4, 4}, {1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 4, 4}, {1, 1, 2, 2, 2, 3, 3, 2, 4, 3, 4, 4},
+										  {0, 0, -1, 1, 0, -1, 1, 0, -1, 1, -2, 2}, {-1, -1, -2, -2, -2, -3, -3, -2, -4, -3, -4, -4}, {-1, -2, -2, -2, -3, -3, -3, -4, -4, -4, -4, -4},
+										  {-1, -1, -2, -2, -2, -3, -3, -2, -4, -3, -4, -4}};
+	static const int8_t SPRAY_Y[8][12] = {{-1, -2, -2, -2, -3, -3, -3, -4, -4, -4, -4, -4}, {-1, -2, -1, -2, -3, -2, -3, -4, -2, -4, -3, -4}, {0, 0, -1, 1, 0, -1, 1, 0, -1, 1, -2, 2},
+										  {1, 2, 1, 2, 3, 2, 3, 4, 2, 4, 3, 4}, {1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 4, 4}, {1, 2, 1, 2, 3, 2, 3, 4, 2, 4, 3, 4}, {0, 0, -1, 1, 0, -1, 1, 0, -1, 1, -2, 2},
+										  {-1, -2, -1, -2, -3, -2, -3, -4, -2, -4, -3, -4}};
 	int idx = 0;
 	for (int i = 0; i < 4; ++i)
 		if (GUNS[i] == weapon)
@@ -611,46 +632,114 @@ void Game::mdRayShot(int attacker, int weapon, int tx, int ty) {
 	if (ka < 0)
 		return;
 	mdSfx(SOUND[idx]);
-	std::vector<std::pair<int, int>> path;
-	_world.boltPath(z, _world.objects[ka].x, _world.objects[ka].y, tx, ty, 8, path);
-	if (path.empty() || path.back() != std::make_pair(tx, ty))
-		path.push_back(std::make_pair(tx, ty)); // (the target's own body blocks the line: the shot ends in it)
-	for (const auto &sq : path) {
+	const int sx = _world.objects[ka].x, sy = _world.objects[ka].y;
+	const int way = WAY[9 * std::max(0, std::min(8, ty - sy + 4)) + std::max(0, std::min(8, tx - sx + 4))];
+	std::vector<std::pair<int, int>> goals, crossed;
+	for (int i = 0; i < 12; ++i)
+		goals.push_back(std::make_pair(sx + SPRAY_X[way][i], sy + SPRAY_Y[way][i]));
+	flyMissiles(STRAND[idx], FLIGHT_STAYS, z, sx, sy, goals, 6);
+	for (const auto &goal : goals) {
+		std::vector<std::pair<int, int>> path;
+		std::pair<int, int> struck(-1, -1);
+		_world.boltPath(z, sx, sy, goal.first, goal.second, 6, path, &struck);
+		if (struck.first >= 0)
+			path.push_back(struck);
+		crossed.insert(crossed.end(), path.begin(), path.end());
+	}
+	std::vector<int> things;
+	std::set<int> people;
+	for (const auto &sq : crossed) {
 		std::vector<int> here;
 		_world.objectsAt(sq.first, sq.second, z, here);
 		for (int h : here) {
-			World::Obj &o = _world.objects[h];
+			const World::Obj &o = _world.objects[h];
 			if (o.deleted)
 				continue;
-			if (weapon == 0xF1 && o.actor < 0 && o.type == 0xA0 && o.frame == 1) {
-				o.frame = 2; // (the word + 0x800: sub_18A64 18AE5)
-				message("The water freezes.\n");
-				continue;
-			}
-			int a = o.actor;
-			if (a < 0 || a == attacker || _world.actors.hp[a] == 0)
-				continue;
-			if (seRoll(1, weapon == 0xF1 ? 0x2D : 0x3C) <= mdDefence(a)) {
-				message(mdMemberName(a) + " dodges!\n");
-				mdSfx(3);
-				continue;
-			}
-			if (weapon == 0xF1) {
-				const CreatureStats *cs = Combat::stats(o.type);
-				const int cls = MovementClasses::flags(MovementClasses::classOf(o.type)); // the class flags (seg058:01C6)
-				if (!cs || !(cls & ((1 << 14) | (1 << 7)))) {
-					message("It has no effect.\n");
-					continue;
-				}
-				_world.actors.status[a] |= 2;
-				message("`" + mdMemberName(a) + " paralyzed!\n");
-				if ((cls & (1 << 7)) && !(cls & (1 << 14)))
-					mdStrike(attacker, a, DAMAGE[idx]);
-				continue;
-			}
-			mdStrike(attacker, a, DAMAGE[idx]);
+			if (o.actor >= 0)
+				people.insert(o.actor);
+			else if (((o.quantity != 0 && (o.type == 0xB3 || o.type == 0x184 || o.type == 0x133 || o.type == 0x12C || o.type == 0xD9)) || o.type == 0xA0) && std::find(things.begin(), things.end(), h) == things.end())
+				things.push_back(h);
 		}
 	}
+	for (int h : things) {
+		World::Obj &o = _world.objects[h];
+		if (o.deleted)
+			continue;
+		if (weapon == 0xF1 && o.type == 0xA0 && o.frame == 1) {
+			o.frame = 2; // (the word + 0x800: sub_18A64 18AE5)
+			message("The water freezes.\n");
+		} else if (weapon != 0xF1 && o.type != 0xA0) {
+			mdHitThing(attacker, h, weapon, seRoll(1, DAMAGE[idx]));
+		}
+	}
+	for (int a : people) {
+		const int k = _world.actorObject(a);
+		if (a == attacker || k < 0 || _world.actors.hp[a] == 0)
+			continue;
+		if (seRoll(1, weapon == 0xF1 ? 0x2D : 0x3C) <= mdDefence(a)) {
+			message(mdMemberName(a) + " dodges!\n");
+			mdSfx(3);
+			continue;
+		}
+		if (weapon == 0xF1) {
+			const int type = _world.objects[k].type;
+			const CreatureStats *cs = Combat::stats(type);
+			const int cls = MovementClasses::flags(MovementClasses::classOf(type)); // the class flags (seg058:01C6)
+			if (!cs || !(cls & ((1 << 14) | (1 << 7)))) {
+				message("It has no effect.\n");
+				continue;
+			}
+			_world.actors.status[a] |= 2;
+			message("`" + mdMemberName(a) + " paralyzed!\n");
+			if ((cls & (1 << 7)) && !(cls & (1 << 14)))
+				mdStrike(attacker, a, DAMAGE[idx], KIND[idx]);
+			continue;
+		}
+		mdStrike(attacker, a, DAMAGE[idx], KIND[idx]);
+	}
+}
+
+// sub_1DC3B: nine pieces fly from the square (the sound 0x0B) and one roll of 1-15 hurts everything on it and about it, the things that can be struck first, then the people; the creatures
+// 0x17A are hurt after the rest (five at the most)
+void Game::mdBurst(int x, int y) {
+	const int damage = seRoll(1, 15);
+	mdSfx(0xB);
+	blastPieces(0x107, x, y);
+	const int mask = z == 0 ? 0x3FF : 0xFF;
+	std::vector<int> things;
+	std::set<int> people;
+	for (int dy = -1; dy <= 1; ++dy)
+		for (int dx = -1; dx <= 1; ++dx) {
+			std::vector<int> here;
+			_world.objectsAt((x + dx) & mask, (y + dy) & mask, z, here);
+			for (int h : here) {
+				const World::Obj &o = _world.objects[h];
+				if (o.deleted)
+					continue;
+				if (o.actor >= 0)
+					people.insert(o.actor);
+				else if (o.quantity != 0 && (o.type == 0xB3 || o.type == 0x184 || o.type == 0x133 || o.type == 0x12C || o.type == 0xD9))
+					things.push_back(h);
+			}
+		}
+	for (int h : things)
+		if (!_world.objects[h].deleted)
+			mdHitThing(0, h, 0, damage);
+	std::vector<int> last;
+	for (int a : people) {
+		const int k = _world.actorObject(a);
+		if (k < 0 || (_world.actors.status[a] & 0x10))
+			continue;
+		if (_world.objects[k].type == 0x17A) {
+			if (last.size() < 5)
+				last.push_back(a);
+		} else {
+			_combat.applyDamage(a, a, damage);
+		}
+	}
+	for (size_t i = last.size(); i-- > 0;)
+		if (!(_world.actors.status[last[i]] & 0x10))
+			_combat.applyDamage(last[i], last[i], damage);
 }
 
 // sub_29CE2, the worktypes of Martian Dreams that have a routine of their own: 0x13 (sub_1C622) a thing that drifts (5 moves; in the maze dream 0x44 the creature 0x18E does it only half the turns)
@@ -1928,6 +2017,15 @@ int Game::mdAttack(int attacker, int weapon, int tx, int ty, int aimed) {
 			hit = _combat.hitCheck(attacker, victim, weapon) ? 1 : 0;
 		int lx = tx, ly = ty;
 		if (missile) { // sub_18CDC
+			// what is seen flying: the weapon's shot (ds:0C72 / 0C94), else the weapon itself; a bare hand does not fly
+			static const uint16_t SHOT[][2] = {{0x29, 0x103}, {0x2A, 0x103}, {0x2C, 0x103}, {0x2D, 0x103}, {0x2E, 0x103}, {0x2F, 0x23E}, {0x30, 0x23F}, {0x28, 0x23F}, {0xF0, 0x16B},
+											   {0xF1, 0x16A}, {0x81, 0x10A}, {0x105, 0x10A}, {0x139, 0x10B}, {0x16E, 0x16F}, {0x182, 0x16C}, {0x16C, 0x16D}, {0x180, 0x16E}};
+			int shape = widx >= 0 ? _world.baseTile.firstTile[_world.objects[widx].type] + _world.objects[widx].frame : 0;
+			for (const auto &s : SHOT)
+				if (weapon == s[0])
+					shape = s[1];
+			if (shape)
+				flyMissiles(shape, 0, az, ax, ay, {{tx, ty}}, Combat::rangeOf(weapon));
 			std::vector<std::pair<int, int>> path;
 			if (!_world.boltPath(az, ax, ay, tx, ty, Combat::rangeOf(weapon), path)) {
 				lx = path.empty() ? ax : path.back().first;

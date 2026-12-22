@@ -92,6 +92,24 @@ int main() {
 	w.objects[ray].quality = 2;
 	CHECK(g.mdAttack(me, 0xF0, bx + 3, by) == 0 && w.objects[ray].quantity == 2);
 	CHECK(g.mdAttack(me, 0xF0, bx + 3, by) == 1);
+	// the ray is a spray of twelve strands (ray_gun_fire): a thing that can be struck beside the line to the target is hit as well
+	{
+		w.objects[ray].quantity = 8;
+		World::Obj o = w.objects[ray];
+		o.status = 0;
+		o.parent = -1;
+		o.type = 0xB3;
+		o.quality = 0;
+		o.quantity = 200;
+		o.x = (uint16_t)(bx + 2);
+		o.y = (uint16_t)(by + 1);
+		o.z = 0;
+		w.objects.push_back(o);
+		const int beside = (int)w.objects.size() - 1;
+		w.addToMap(beside);
+		CHECK(g.mdAttack(me, 0xF0, bx + 3, by) == 0);
+		CHECK(w.objects[beside].quantity < 200);
+	}
 
 	if (failures == 0)
 		std::printf("ok%c", 10);

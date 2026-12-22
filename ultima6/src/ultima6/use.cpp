@@ -982,10 +982,12 @@ void Game::triggerTrap(int idx) {
 // sub_38962 (the explosion 0x189): the people on the squares sixteen scatter bolts (reach 3) from a square cross, and on the square itself
 void Game::blastActors(int tx, int ty, std::vector<int> &out, int piece) {
 	static const int8_t SX[16] = {2, 1, 0, 1, -1, -1, -2, -1, 0, -1, -2, -2, 2, 2, 1, 1}, SY[16] = {-1, 2, -2, -1, 2, -1, 0, 1, 2, -2, -1, 1, 1, 0, 1, -2};
-	std::vector<std::pair<int, int>> goals;
-	for (int b = 0; b < 16; ++b)
-		goals.push_back({tx + SX[b], ty + SY[b]});
-	flyMissiles(piece, FLIGHT_BURST | FLIGHT_BANG, z, tx, ty, goals, 3); // the pieces fly
+	if (_world.game == GameId::Ultima6) { // the pieces fly
+		std::vector<std::pair<int, int>> goals;
+		for (int b = 0; b < 16; ++b)
+			goals.push_back({tx + SX[b], ty + SY[b]});
+		flyMissiles(piece, FLIGHT_BURST | FLIGHT_BANG, z, tx, ty, goals, 3);
+	}
 	bool hit[ObjList::ACTORS] = {};
 	auto mark = [&](int qx, int qy) {
 		std::vector<int> there;

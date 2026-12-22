@@ -8,15 +8,39 @@ namespace Ultima6 {
 
 namespace {
 
-// ds:2B5C the shapes that have their own way of flying; the first entry stands for every other one. ds:2BC8 pixels between two frames, ds:2B92 the turn at each frame, ds:2B80 the
-// direction the tile is drawn pointing, ds:2BA4 / 2BB6 the point it turns about
-const int KINDS = 18;
-const int SHAPE[KINDS] = {0, 0x223, 0x224, 0x225, 0x230, 0x236, 0x237, 0x188, 0x189, 0x235, 0x18A, 0x18B, 0x18C, 0x18D, 0x17C, 0x17D, 0x17E, 0x17F};
-const int EVERY[KINDS] = {6, 3, 2, 2, 4, 4, 4, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2, 2};
-const int SPIN[KINDS] = {0, 0, 10, 10, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 10, 10, 10};
-const int POINTS[KINDS] = {64, 16, 0, 16, 0, 0, 0, 32, 32, 0, 32, 32, 32, 32, 0, 0, 0, 0};
-const int CENTRE_X[KINDS] = {127, 117, 127, 134, 122, 113, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127};
-const int CENTRE_Y[KINDS] = {127, 127, 127, 139, 127, 70, 61, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127};
+// The shapes that have their own way of flying, the first entry standing for every other one; the direction the tile is drawn pointing, the turn at each frame, the point it turns
+// about and the pixels between two frames (Ultima VI ds:2B5C on, Martian Dreams ds:0930 on, Savage Empire ds:25F4 on)
+struct Tables {
+	int kinds;
+	int shape[23], points[23], spin[23], centreX[23], centreY[23], every[23];
+};
+
+const Tables U6_TABLES = {
+	18,
+	{0, 0x223, 0x224, 0x225, 0x230, 0x236, 0x237, 0x188, 0x189, 0x235, 0x18A, 0x18B, 0x18C, 0x18D, 0x17C, 0x17D, 0x17E, 0x17F},
+	{64, 16, 0, 16, 0, 0, 0, 32, 32, 0, 32, 32, 32, 32, 0, 0, 0, 0},
+	{0, 0, 10, 10, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 10, 10, 10},
+	{127, 117, 127, 134, 122, 113, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127},
+	{127, 127, 127, 139, 127, 70, 61, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127},
+	{6, 3, 2, 2, 4, 4, 4, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2, 2}};
+
+const Tables SE_TABLES = {
+	18,
+	{0, 0x223, 0x224, 0x225, 0x230, 0x236, 0x237, 0x188, 0x189, 0x235, 0x18A, 0x18B, 0x18C, 0x18D, 0x17C, 0x17D, 0x18D, 0x17F},
+	{64, 16, 0, 16, 0, 0, 0, 32, 32, 0, 32, 32, 32, 32, 0, 0, 0, 0},
+	{0, 0, 10, 10, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 10, 10, 10},
+	{127, 117, 127, 134, 122, 113, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127},
+	{127, 127, 127, 139, 127, 70, 61, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127},
+	{6, 3, 2, 2, 4, 4, 4, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2, 2}};
+
+const Tables MD_TABLES = {
+	23,
+	{0, 0x101, 0x104, 0x105, 0x107, 0x103, 0x106, 0x14E, 0x14F, 0x16B, 0x16A, 0x10A, 0x23E, 0x23F, 0x235, 0x230, 0x18A, 0x18E, 0x10B, 0x16F, 0x16C, 0x16D, 0x16E},
+	{32, 0, 32, 0, 0, 0, 80, 0, 0, 32, 32, 0, 0, 0, 32, 32, 0, 0, 32, 0, 0, 0, 0},
+	{0, 3, 0, 0, 0, 0, 0, 3, 3, 0, 0, 7, 0, 0, 2, 2, 2, 2, 0, 2, 0, 0, 0},
+	{127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127},
+	{127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127},
+	{1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}};
 
 // ds:2A63: the direction (0 east, 32 north, 64 west, 96 south) to a square dx (-7..7) and dy (-7..7) away, rows of dy
 const uint8_t DIRECTION[15][15] = {
@@ -64,15 +88,16 @@ void turnTile(const uint8_t *src, int angle, int cx, int cy, uint8_t *dst) {
 		}
 }
 
-std::vector<MissileFrame> missileFlight(int tile, int flags, int fromX, int fromY, const std::vector<Missile> &missiles, int viewX, int viewY) {
+std::vector<MissileFrame> missileFlight(int tile, int flags, int fromX, int fromY, const std::vector<Missile> &missiles, int viewX, int viewY, FlightGame game) {
 	std::vector<MissileFrame> frames;
+	const Tables &t = game == FLIGHT_MD ? MD_TABLES : game == FLIGHT_SE ? SE_TABLES : U6_TABLES;
 	int kind = 0;
-	for (int i = 0; i < KINDS; ++i)
-		if (SHAPE[i] == tile) {
+	for (int i = 0; i < t.kinds; ++i)
+		if (t.shape[i] == tile) {
 			kind = i;
 			break;
 		}
-	const int every = (flags & FLIGHT_BURST) ? 6 : EVERY[kind];
+	const int every = (flags & FLIGHT_BURST) ? 6 : t.every[kind];
 	std::vector<State> state(missiles.size());
 	int longest = 0;
 	for (size_t j = 0; j < missiles.size(); ++j) {
@@ -97,7 +122,7 @@ std::vector<MissileFrame> missileFlight(int tile, int flags, int fromX, int from
 		s.lastX = fromX;
 		s.lastY = fromY;
 		const int row = std::max(-7, std::min(7, dy)) + 7, column = std::max(-7, std::min(7, dx)) + 7;
-		s.angle = DIRECTION[row][column] - POINTS[kind];
+		s.angle = DIRECTION[row][column] - t.points[kind];
 		longest = std::max(longest, major);
 	}
 	std::vector<MissileSprite> trail;
@@ -116,19 +141,19 @@ std::vector<MissileFrame> missileFlight(int tile, int flags, int fromX, int from
 			if (tile && every && step % every == 0) {
 				const int x = s.x - (viewX - 5) * 16, y = s.y - (viewY - 5) * 16;
 				if (x >= 8 && x < 0xA8 && y >= 8 && y < 0xA8) {
-					if (!drawn && j == 0) {
+					if (!drawn && j == 0 && game == FLIGHT_U6) {
 						frame.sound = (flags & FLIGHT_BANG) ? 16 : 5;
 						frame.param = (flags & FLIGHT_BANG) || !(flags & FLIGHT_RETURN) ? step : longest - step;
 					}
 					drawn = true;
 					if (flags & FLIGHT_BURST)
-						trail.push_back({tile, s.angle, CENTRE_X[kind], CENTRE_Y[kind], x, y});
+						trail.push_back({tile, s.angle, t.centreX[kind], t.centreY[kind], x, y});
 					s.drawnX = x;
 					s.drawnY = y;
 					s.seen = true;
 				}
 				if (!(flags & (FLIGHT_BURST | FLIGHT_STAYS))) // (only these are turned again as they go)
-					s.angle += SPIN[kind];
+					s.angle += t.spin[kind];
 			}
 			const int cx = s.x >> 4, cy = s.y >> 4;
 			if (cx != s.lastX || cy != s.lastY) {
@@ -151,7 +176,7 @@ std::vector<MissileFrame> missileFlight(int tile, int flags, int fromX, int from
 			for (const State &s : state)
 				if (s.seen && (web || s.length > step))
 					// (a web's strands are all one picture, the middle tile not turned)
-					frame.sprites.push_back(web ? MissileSprite{tile, 0, 0x7F, 0x7F, s.drawnX, s.drawnY} : MissileSprite{tile, s.angle, CENTRE_X[kind], CENTRE_Y[kind], s.drawnX, s.drawnY});
+					frame.sprites.push_back(web ? MissileSprite{tile, 0, 0x7F, 0x7F, s.drawnX, s.drawnY} : MissileSprite{tile, s.angle, t.centreX[kind], t.centreY[kind], s.drawnX, s.drawnY});
 		frames.push_back(std::move(frame));
 	}
 	return frames;

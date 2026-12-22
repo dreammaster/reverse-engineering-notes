@@ -1099,7 +1099,7 @@ void World::moveParts(int head, int fromX, int fromY, bool remove) {
 // collected in order until one lies beyond the reach (the distance table at ds:196C, at most `reach`) or blocks the bolt (flags2 bit 0x20 on the terrain or on any
 // object there, unless it is next to the start and has bit 8). Returns whether the goal square was reached.
 // APPROX(70): the step sizes and error terms of the original's Bresenham are not copied, and sub_18C09 gives only the top tile there.
-bool World::boltPath(int z, int cx, int cy, int gx, int gy, int reach, std::vector<std::pair<int, int>> &squares) const {
+bool World::boltPath(int z, int cx, int cy, int gx, int gy, int reach, std::vector<std::pair<int, int>> &squares, std::pair<int, int> *struck) const {
 	static const uint8_t REACH[8][8] = {{0, 1, 2, 3, 4, 5, 6, 7}, {1, 1, 2, 3, 4, 5, 6, 7}, {2, 2, 2, 3, 4, 5, 6, 7}, {3, 3, 3, 4, 5, 6, 7, 7},
 										{4, 4, 4, 5, 6, 7, 7, 8}, {5, 5, 5, 6, 7, 7, 8, 8}, {6, 6, 6, 7, 7, 8, 8, 8}, {7, 7, 7, 7, 8, 8, 8, 8}};
 	int dxp = (gx - cx) * 16, dyp = (gy - cy) * 16;
@@ -1123,11 +1123,16 @@ bool World::boltPath(int z, int cx, int cy, int gx, int gy, int reach, std::vect
 		};
 		std::vector<int> there;
 		objectsAt(qx, qy, z, there);
-		bool blocked = stops(map.tile(z, qx, qy));
+		if (stops(map.tile(z, qx, qy)))
+			return false;
+		bool blocked = false;
 		for (int i : there)
 			blocked |= stops(baseTile.firstTile[objects[i].type] + objects[i].frame);
-		if (blocked)
+		if (blocked) {
+			if (struck) // (what stops it there is still met: it is looked at before it is found to be in the way)
+				*struck = std::make_pair(qx, qy);
 			return false;
+		}
 		squares.push_back(std::make_pair(qx, qy));
 	}
 	return true;

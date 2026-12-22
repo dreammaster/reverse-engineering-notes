@@ -34,8 +34,15 @@ enum {
 	FLIGHT_STAYS = 8    // a web: what has stopped stays on the screen
 };
 
+/** Whose tables the flight goes by. */
+enum FlightGame {
+	FLIGHT_U6,
+	FLIGHT_MD, // Martian Dreams (sub_1E453): its own shapes, a frame at every pixel, no sounds
+	FLIGHT_SE  // Savage Empire (fly_missile 37A40): Ultima VI's tables but for one shape, no sounds
+};
+
 /** The frames of missiles of shape `tile` from (fromX, fromY); (viewX, viewY) is the square in the middle of the map window. */
-std::vector<MissileFrame> missileFlight(int tile, int flags, int fromX, int fromY, const std::vector<Missile> &missiles, int viewX, int viewY);
+std::vector<MissileFrame> missileFlight(int tile, int flags, int fromX, int fromY, const std::vector<Missile> &missiles, int viewX, int viewY, FlightGame game = FLIGHT_U6);
 
 /** The driver's entry 0x33: a 16 x 16 tile turned (colour 0xFF is see-through). */
 void turnTile(const uint8_t *src, int angle, int cx, int cy, uint8_t *dst);

@@ -2380,7 +2380,7 @@ void Game::mdAction(int recipe, int item, int first, int second) {
 		break;
 	}
 	case 25: { // sub_5B993: the cannon fires in the direction of its frame (0 north, 1 east, 2 south, 3 west): the ball flies up to six squares to the first square with a person; a door (0xAD, frame below 4) there is shaken (with steel balls, quality not 0: two frames on, "Kaboom! You blew the door down!" from frame 2) or "Splat!" without; the burst hurts everybody in the 3 x 3 squares (1-15 twice) and the things of ds:0E5C that have a quantity.
-		// APPROX(76): the flight (sub_18A0C / sub_1E453: the animation and a wall that stops the ball) is not traced: the ball goes straight
+		// APPROX(76): a wall does not stop the ball here (the flight that is seen, sub_1E453's, does stop at it)
 		static const int DX[8] = {0, 1, 1, 1, 0, -1, -1, -1}, DY[8] = {-1, -1, 0, 1, 1, 1, 0, -1};
 		static const int BURSTS[5] = {0xB3, 0x184, 0x133, 0x12C, 0xD9};
 		int mask = z == 0 ? 0x3FF : 0xFF;
@@ -2400,6 +2400,7 @@ void Game::mdAction(int recipe, int item, int first, int second) {
 			ex = (ex + DX[dir]) & mask;
 			ey = (ey + DY[dir]) & mask;
 		}
+		flyMissiles(0x105, 0, z, o.x, o.y, {{ex, ey}}, 6); // the ball
 		int door = 0; // 1 splat, -1 blown down
 		std::vector<int> there;
 		_world.objectsAt(ex, ey, z, there);
@@ -2421,6 +2422,7 @@ void Game::mdAction(int recipe, int item, int first, int second) {
 			ey = (ey + DY[(dir + 4) & 7]) & mask;
 		}
 		mdSfx(0xB);
+		blastPieces(0x107, ex, ey);
 		for (int dx = -1; dx <= 1; ++dx)
 			for (int dy = -1; dy <= 1; ++dy) {
 				std::vector<int> around;

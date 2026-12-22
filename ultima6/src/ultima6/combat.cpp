@@ -309,11 +309,25 @@ bool Combat::hitCheck(int attacker, int defender, int weapon) {
 }
 
 void Combat::die(int actor) {
+	// actor_dies 19A29: what is of the class flag 0x800 (Martian Dreams) goes off where it stood once it has fallen
+	int bx = 0, by = 0;
+	bool bursts = false;
+	if (_world.game == GameId::MartianDreams) {
+		const int k = _world.actorObject(actor);
+		if (k >= 0) {
+			const int cls = MovementClasses::classOf(_world.objects[k].type);
+			bursts = cls >= 0 && (MovementClasses::flags(cls) & 0x800);
+			bx = _world.objects[k].x;
+			by = _world.objects[k].y;
+		}
+	}
 	if (onDying)
 		onDying(actor);
 	dieInner(actor);
 	if (onDeath)
 		onDeath(actor);
+	if (bursts && onBurst)
+		onBurst(bx, by);
 }
 
 // body_for_dead (2B5A4): the picture a person or creature takes when it dies or lies down asleep (table ds:1A29, the type and the frame by race)
@@ -1126,7 +1140,7 @@ bool Combat::seLostAt(int z, int x, int y) const {
 // the axe (0x1B) and 0x2C thrown from the hand land where they went (the next of the same kind in the pack takes their place in the hand); a grenade (0x89, 0x8A) or a device (0xF0, 0xF1) goes
 // off where it lands (the next plain one takes its place); the flintlock is empty after its shot. A blow that finds a person hits as the test says (hitCheck), then the spear of Shamap kills
 // (a 0x126 only sleeps), the blowgun's dart poisons one time in two, the lit torch sets a web afire, anything else is a `strike`; a thing that is struck loses what the blow rolls (onHurtThing).
-// APPROX(115): the flight is boltPath (the original's sub_37A40 animation and its arrays are not traced), the sounds of each weapon (sub_37658), the boomerang's return flight, the reload of sub_31E67
+// APPROX(115): what stops a missile is boltPath (what is seen flying, the boomerang's return too, is fly_missile 37A40's: flight.cpp); the sounds of each weapon (sub_37658), the reload of sub_31E67
 // and the story flags (word_3FE2D 0x90-0x92) are not done
 int Combat::seAttack(int attacker, int weapon, int tx, int ty, bool commanded, int aimed) {
 	ObjList &al = _world.actors;
@@ -1220,7 +1234,28 @@ int Combat::seAttack(int attacker, int weapon, int tx, int ty, bool commanded, i
 			_world.objects[fresh].status = (uint8_t)((_world.objects[fresh].status & ~ObjRecord::LOCATION_MASK) | ObjRecord::READIED);
 	};
 	int lx = tx, ly = ty, thrown = -1;
+	// attack_with_weapon 2B936: the boomerang flies back from where it went, whatever it did there
+	struct Return {
+		std::function<void()> fly;
+		~Return() {
+			if (fly)
+				fly();
+		}
+	} comesBack;
 	if (missile) {
+		if (onFly) { // fire_missile 29B5A: what is seen flying, by the weapon (a thing that has no shot of its own flies as itself, a bare hand not at all)
+			static const uint16_t OWN[][2] = {{0x1F, 0x2D}, {0x25, 0x1A}, {0x20, 0x24}, {0x89, 0x8A}, {0x8A, 0x8A}, {0xF0, 0xF1}, {0xF1, 0xF1}}; // (the second: the type whose tile it is)
+			int shape = widx >= 0 ? _world.baseTile.firstTile[_world.objects[widx].type] + _world.objects[widx].frame : 0;
+			for (const auto &o : OWN)
+				if (weapon == o[0])
+					shape = _world.baseTile.firstTile[o[1]];
+			if (weapon == 0x32 || weapon == 0x28)
+				shape = 0x107;
+			if (weapon == 0x15)
+				shape = 0x10A;
+			if (shape)
+				onFly(shape, 0, az, ax, ay, std::vector<std::pair<int, int>>(1, std::make_pair(tx, ty)), range);
+		}
 		std::vector<std::pair<int, int>> path;
 		if (!_world.boltPath(az, ax, ay, tx, ty, range, path)) {
 			lx = path.empty() ? ax : path.back().first;
@@ -1277,6 +1312,10 @@ int Combat::seAttack(int attacker, int weapon, int tx, int ty, bool commanded, i
 			break;
 		default:
 			break;
+		}
+		if (weapon == 0x27 && onFly) {
+			const int shape = _world.baseTile.firstTile[0x27];
+			comesBack.fly = [=]() { onFly(shape, FLIGHT_RETURN, az, lx, ly, std::vector<std::pair<int, int>>(1, std::make_pair(ax, ay)), 100); };
 		}
 	}
 	if (tobj < 0 || victim == attacker)

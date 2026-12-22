@@ -3,6 +3,7 @@
 
 #include "ultima6/describe.h"
 #include "ultima6/equipment.h"
+#include "ultima6/flight.h"
 #include "ultima6/session.h"
 #include "ultima6/stats_view.h"
 
@@ -1596,6 +1597,14 @@ void Game::seTimerTick(int minutes) {
 // sub_29A41 (a grenade) and sub_29AC1 (a device): the 3 x 3 squares around are hit, then sub_318F5 sets off the grenades that lie around and tears the webs down.
 // APPROX(81): the flash (sub_37A40), the damage to objects that are not persons (sub_2A99B's other half: doors, walls, the things of ds:...) and the objects 0xA7 / 0x107 of sub_318F5 are not done;
 // the persons are hurt by Combat::applyDamage, which credits a kill to the avatar.
+void Game::blastPieces(int shape, int x, int y) {
+	std::vector<std::pair<int, int>> goals; // the nine squares round about (ds:2672 / 267B), each three squares' flight at the most
+	for (int dy = -1; dy <= 1; ++dy)
+		for (int dx = -1; dx <= 1; ++dx)
+			goals.push_back({x + dx, y + dy});
+	flyMissiles(shape, FLIGHT_BURST | FLIGHT_BANG, z, x, y, goals, 3);
+}
+
 void Game::seExplode(int ex, int ey, bool device) {
 	int mask = z == 0 ? 0x3FF : 0xFF;
 	if (device) {
@@ -1604,6 +1613,7 @@ void Game::seExplode(int ex, int ey, bool device) {
 	} else {
 		sfx(6);
 	}
+	blastPieces(device ? 0x109 : 0x105, ex, ey);
 	for (int dx = -1; dx <= 1; ++dx) {
 		for (int dy = -1; dy <= 1; ++dy) {
 			std::vector<int> here;
@@ -2810,11 +2820,16 @@ void Game::seHurtThing(int idx, int dmg) {
 		return;
 	}
 	if (o.type == 0x93) { // the dark moonstone: sub_2E34E starts SAVAGE.EXE with the time played, and the game is over
+		for (int shape : {0x104, 0x106, 0x102}) { // (after three rounds of pieces)
+			blastPieces(shape, o.x, o.y);
+			blastPieces(shape, o.x, o.y);
+		}
 		_ending = 2;
 		return;
 	}
 	if (o.type == 0xDE) { // sub_2A99B: the panel stays, and the scene runs once (talk flags[1] bit 2, byte_4695D)
 		_world.objects[idx].quantity = 1;
+		blastPieces(0x106, o.x, o.y);
 		for (size_t i = 0; i < _world.objects.size(); ++i) // (the things of type 0x100 become 0xDF)
 			if (_world.objects[i].actor < 0 && !_world.objects[i].deleted && _world.objects[i].type == 0x100)
 				_world.objects[i].type = 0xDF;
