@@ -41,6 +41,10 @@ public:
 	void setAltColour(int c) {
 		_alt = c;
 	}
+	/** Martian Dreams' message window fills from the bottom: the newest line is on the last row, a window with few lines has the empty space above them. */
+	void setBottomAligned(bool on) {
+		_bottom = on;
+	}
 	void setColours(int fg, int bg) {
 		_fg = fg;
 		_bg = bg;
@@ -76,6 +80,7 @@ private:
 
 	const Font *_font = nullptr;
 	int _col, _row, _cols, _rows, _fg, _bg, _alt = 1;
+	bool _bottom = false;
 	size_t _fresh = 0; // where the characters of the call in progress begin on the last line
 	std::vector<std::string> _lines; // at most _rows
 };

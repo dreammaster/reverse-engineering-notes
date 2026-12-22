@@ -1,5 +1,7 @@
 #include "ultima6/text_window.h"
 
+#include <algorithm>
+
 namespace Ultima6 {
 namespace Ultima6 {
 
@@ -79,8 +81,9 @@ void TextWindow::draw(Framebuffer &screen, const Font &font) const {
 	int x0 = _col * 8, y0 = _row * 8;
 	screen.fillRect(x0, y0, _cols * 8, _rows * 8, _bg);
 	if (font.wou) {
+		const int shift = _bottom ? std::max(0, _rows * 8 / font.wouHeight - (int)_lines.size()) * font.wouHeight : 0;
 		for (size_t i = 0; i < _lines.size(); ++i) {
-			int x = x0, y = y0 + (int)i * font.wouHeight;
+			int x = x0, y = y0 + shift + (int)i * font.wouHeight;
 			int colour = _fg;
 			for (char ch : _lines[i]) {
 				if (ch == MARK_ALT || ch == MARK_NORMAL) {
@@ -100,6 +103,7 @@ void TextWindow::draw(Framebuffer &screen, const Font &font) const {
 	}
 	// the newest line sits on the last row once the window has filled up
 	int first = (int)_lines.size() > _rows ? 0 : 0;
+	const int shift8 = _bottom ? std::max(0, _rows - (int)_lines.size()) * 8 : 0;
 	for (size_t i = first; i < _lines.size(); ++i) {
 		const std::string &line = _lines[i];
 		int colour = _fg, column = 0;
@@ -112,7 +116,7 @@ void TextWindow::draw(Framebuffer &screen, const Font &font) const {
 			for (int r = 0; r < 8; ++r)
 				for (int b = 0; b < 8; ++b)
 					if (g[r] & (0x80 >> b))
-						screen.pixels()[(y0 + (int)i * 8 + r) * Framebuffer::WIDTH + x0 + column * 8 + b] = (uint8_t)colour;
+						screen.pixels()[(y0 + shift8 + (int)i * 8 + r) * Framebuffer::WIDTH + x0 + column * 8 + b] = (uint8_t)colour;
 			++column;
 		}
 	}
@@ -131,6 +135,8 @@ void TextWindow::drawCursor(Framebuffer &screen, const Font &font, int glyph, un
 				++visible;
 		}
 		int cx = _col * 8 + visible * 8, cy = _row * 8 + ((int)_lines.size() - 1) * 8;
+		if (_bottom)
+			cy += std::max(0, _rows - (int)_lines.size() - (visible >= _cols ? 1 : 0)) * 8;
 		if (visible >= _cols) {
 			cx = _col * 8;
 			cy += 8;
@@ -159,7 +165,10 @@ void TextWindow::drawCursor(Framebuffer &screen, const Font &font, int glyph, un
 	}
 	int line = (int)_lines.size() - 1;
 	int x = _col * 8 + lineWidth(_lines.back()), y = _row * 8 + line * font.wouHeight;
-	if (x + (glyph ? font.wouWidth[glyph] : 8) > (_col + _cols) * 8) { // it does not fit: the next line
+	const bool wraps = x + (glyph ? font.wouWidth[glyph] : 8) > (_col + _cols) * 8;
+	if (_bottom)
+		y += std::max(0, _rows * 8 / font.wouHeight - (int)_lines.size() - (wraps ? 1 : 0)) * font.wouHeight;
+	if (wraps) { // it does not fit: the next line
 		x = _col * 8;
 		y += font.wouHeight;
 	}

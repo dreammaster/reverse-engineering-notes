@@ -107,6 +107,7 @@ Game::Game(World &world) : scroll(22, 14, 17, 10), _world(world), _renderer(worl
 	if (world.game != GameId::Ultima6) {
 		scroll = TextWindow(23, 16, 16, 8); // the message window of both games (define_text_window at sub_12E93 7979-8027: columns 23-38, rows 16-23), not Ultima VI's (22, 14, 17, 10)
 		scroll.setFont(&world.font);
+		scroll.setBottomAligned(world.game == GameId::MartianDreams);
 		scroll.setColours(0, world.paper.pixels[170 * world.paper.width + 200]); // black on the colour of the frame's message area
 		_convWin.setFont(&world.font);
 		_convWin.setAltColour(1);
@@ -449,6 +450,7 @@ void Game::prompt() {
 	// command_loop prints "%s:\n%>" the first time and "\n%s:\n%>" after each later command
 	// the name is that of the member in control (byte_4112A, byte_404A4 in Ultima VI: the one who walks alone, else the leader), not always the leader's
 	_lever = -1;
+	_cursorHidden = false;
 	const int who = _solo >= 0 && _solo < _world.actors.partySize ? _solo : 0;
 	if (_panelEvent) {
 		message(std::string("\n") + (const char *)_world.actors.partyNames[who] + ":\n>");
@@ -967,6 +969,12 @@ void Game::look(int tx, int ty) {
 
 void Game::command(int key) {
 	int c = key >= 'a' && key <= 'z' ? key - 32 : key;
+	if (_world.game != GameId::Ultima6 && !_internalKey && (key == KEY_ENTER || (key > 32 && key < 127 && !(c >= 'A' && c <= 'Z')))) {
+		// Enter, the digits that are no party member's number and every other printable key (the digits, the punctuation, tried in both running originals): "what?"
+		message("what?\n");
+		prompt();
+		return;
+	}
 	if (_world.game != GameId::Ultima6 && !_internalKey && c >= 'A' && c <= 'Z') {
 		// the keys of Martian Dreams and Savage Empire (all the letters were tried in both running originals, the answer to the others is "what?"): Attack, Combat, Drop, Get, Look, Move, Talk and Use, and
 		// Savage Empire's Rest too
@@ -1298,6 +1306,7 @@ int Game::mouseKey(int mx, int my, bool right) {
 				return KEY_ESC;
 			_cx = std::max(1, std::min(9, cx));
 			_cy = std::max(1, std::min(9, cy));
+			_cursorHidden = false;
 			return KEY_ENTER;
 		}
 		if (right)
@@ -1639,6 +1648,44 @@ bool Game::handleKeyInner(int key) {
 			_cy = 5 + (key == KEY_DOWN) - (key == KEY_UP);
 			key = KEY_ENTER;
 		}
+		// the keys of the running originals' cursor (sub_17811 of Savage Empire; Martian Dreams answers the same): the command's own key (Look: L) is Enter, a digit is the party member of that number,
+		// Escape and the space bar take the cross away and the command goes on waiting (then every other key, Enter and the arrows included, gives up with "what?"), and so does any other key
+		const bool seCursor = _world.game != GameId::Ultima6 && (_pending == 'L' || _pending == 'g' || _pending == 't' || _pending == 'a') && key != KEY_MOUSE_LEFT;
+		if (seCursor) {
+			const int own = _pending == 'L' ? 'l' : _pending == 'g' ? 'g' : _pending == 't' ? 't' : 'a';
+			if (_cursorHidden && key != KEY_ESC && key != KEY_SPACE)
+				key = KEY_ESC + 1000; // (gives up below)
+			else if (!_cursorHidden && (key == own || key == own - 32))
+				key = KEY_ENTER;
+			else if (!_cursorHidden && key >= '1' && key <= '9') {
+				if (key - '1' < _world.actors.partySize) {
+					const int ob = _world.actorObject(_world.actors.partyRoster[key - '1']);
+					if (ob >= 0) {
+						const int size = z == 0 ? MapData::SURFACE_SIZE : MapData::DUNGEON_SIZE;
+						auto wrapDelta = [size](int d) { d = ((d % size) + size) % size; return d > size / 2 ? d - size : d; };
+						_cx = std::max(0, std::min(10, 5 + wrapDelta(_world.objects[ob].x - x)));
+						_cy = std::max(0, std::min(10, 5 + wrapDelta(_world.objects[ob].y - y)));
+						key = KEY_ENTER;
+					}
+				}
+				if (key != KEY_ENTER)
+					key = KEY_ESC + 1000;
+			} else if (!_cursorHidden && key != KEY_UP && key != KEY_DOWN && key != KEY_LEFT && key != KEY_RIGHT && key != KEY_ENTER && key != KEY_ESC && key != KEY_SPACE
+					   && key != KEY_PGUP && key != KEY_PGDN && key != KEY_HOME && key != KEY_END)
+				key = KEY_ESC + 1000;
+			else if (!_cursorHidden && (key == KEY_ESC || key == KEY_SPACE)) {
+				_cursorHidden = true;
+				return true;
+			}
+		}
+		if (key == KEY_ESC + 1000) {
+			_pending = 0;
+			_cursor = false;
+			_cursorHidden = false;
+			message("what?\n");
+			prompt();
+			return true;
+		}
 		switch (key) {
 		case KEY_UP:
 			_cy = std::max(1, _cy - 1);
@@ -1653,8 +1700,6 @@ bool Game::handleKeyInner(int key) {
 			_cx = std::min(9, _cx + 1);
 			break;
 		case KEY_SPACE:
-			if (_world.game == GameId::SavageEmpire && _pending == 'a')
-				break; // (the original's Attack cursor ignores the space bar)
 			[[fallthrough]];
 		case KEY_ENTER: {
 			int mask = z == 0 ? MapData::SURFACE_SIZE - 1 : MapData::DUNGEON_SIZE - 1;
@@ -1690,7 +1735,7 @@ bool Game::handleKeyInner(int key) {
 		}
 		case KEY_ESC:
 			if (_world.game != GameId::Ultima6 && (_pending == 'L' || _pending == 'g' || _pending == 't' || _pending == 'a'))
-				break; // the cursor of Look, Get and Talk stays (every key tried in the running originals of Martian Dreams and Savage Empire)
+				break; // (taken above: the cross goes away and the command stays)
 			if (_pending == 'Y') { // Savage Empire's Use: no object chosen
 				_pending = 0;
 				_cursor = false;
@@ -2129,7 +2174,7 @@ void Game::render(Framebuffer &screen) {
 			_cursorGlyph = (_cursorGlyph * 5 + 3) % 7 < 3 ? 5 : 8;
 		scroll.drawCursor(screen, _world.font, _world.game == GameId::MartianDreams ? 0 : _cursorGlyph, (unsigned)_cursorTick / 6 * 2654435761u); // Martian Dreams: a sparkle (glyph 0)
 	}
-	if (_cursor && _world.game != GameId::Ultima6) {
+	if (_cursor && !_cursorHidden && _world.game != GameId::Ultima6) {
 		// the pointer the originals show on the square that Look, Get and the other commands ask for (a white cross with arrows from SECURSOR.PTR / MDCURSOR.PTR, whose format is not decoded here):
 		// its pixels were read from the frames of both running originals (APPROX 124); '#' black, 'g' grey (7), 'w' white (15)
 		static const char *const CROSS[16] = {".....#####......", ".....wwwww#.....", ".....#gwggg#....", "......#wg##.....", "......#wg#...#..", ".w#...#wg#..#w#.", "#wg###.#g#.##wg#", "#wwwww#.#wwwwwg#",
@@ -2140,7 +2185,7 @@ void Game::render(Framebuffer &screen) {
 				if (c != '.')
 					screen.pixels()[(_cy * 16 + py) * Framebuffer::WIDTH + _cx * 16 + px] = (uint8_t)(c == 'w' ? 15 : c == 'g' ? 7 : 0);
 			}
-	} else if (_cursor) {
+	} else if (_cursor && !_cursorHidden) {
 		Ui::drawTile(screen, _world, 0x16C, _cx * 16, _cy * 16);
 	}
 }
