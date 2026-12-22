@@ -1140,7 +1140,7 @@ bool Combat::seLostAt(int z, int x, int y) const {
 // the axe (0x1B) and 0x2C thrown from the hand land where they went (the next of the same kind in the pack takes their place in the hand); a grenade (0x89, 0x8A) or a device (0xF0, 0xF1) goes
 // off where it lands (the next plain one takes its place); the flintlock is empty after its shot. A blow that finds a person hits as the test says (hitCheck), then the spear of Shamap kills
 // (a 0x126 only sleeps), the blowgun's dart poisons one time in two, the lit torch sets a web afire, anything else is a `strike`; a thing that is struck loses what the blow rolls (onHurtThing).
-// APPROX(115): what stops a missile is boltPath (what is seen flying, the boomerang's return too, is fly_missile 37A40's: flight.cpp); the sounds of each weapon (sub_37658), the reload of sub_31E67
+// APPROX(115): what stops a missile is boltPath (what is seen flying, the boomerang's return too, is fly_missile 37A40's: flight.cpp); the reload of sub_31E67
 // and the story flags (word_3FE2D 0x90-0x92) are not done
 int Combat::seAttack(int attacker, int weapon, int tx, int ty, bool commanded, int aimed) {
 	ObjList &al = _world.actors;
@@ -1243,6 +1243,12 @@ int Combat::seAttack(int attacker, int weapon, int tx, int ty, bool commanded, i
 		}
 	} comesBack;
 	if (missile) {
+		// the sound of the shot (fire_missile's switch at cs:1F01): the black staff makes two; other weapons and bare hands none
+		static const uint8_t SOUND[][2] = {{0x01, 2}, {0x15, 0x12}, {0x15, 0x1E}, {0x1A, 2}, {0x1B, 2}, {0x1F, 2}, {0x20, 5}, {0x25, 2}, {0x27, 3}, {0x28, 4}, {0x2C, 2}, {0x32, 4},
+										   {0x89, 0x1E}, {0x8A, 0x1E}, {0xF0, 2}, {0xF1, 2}};
+		for (const auto &s : SOUND)
+			if (weapon == s[0] && onSfx)
+				onSfx(s[1], 0);
 		if (onFly) { // fire_missile 29B5A: what is seen flying, by the weapon (a thing that has no shot of its own flies as itself, a bare hand not at all)
 			static const uint16_t OWN[][2] = {{0x1F, 0x2D}, {0x25, 0x1A}, {0x20, 0x24}, {0x89, 0x8A}, {0x8A, 0x8A}, {0xF0, 0xF1}, {0xF1, 0xF1}}; // (the second: the type whose tile it is)
 			int shape = widx >= 0 ? _world.baseTile.firstTile[_world.objects[widx].type] + _world.objects[widx].frame : 0;
@@ -1254,7 +1260,7 @@ int Combat::seAttack(int attacker, int weapon, int tx, int ty, bool commanded, i
 			if (weapon == 0x15)
 				shape = 0x10A;
 			if (shape)
-				onFly(shape, 0, az, ax, ay, std::vector<std::pair<int, int>>(1, std::make_pair(tx, ty)), range);
+				onFly(shape, 0, az, ax, ay, std::vector<std::pair<int, int>>(1, std::make_pair(tx, ty)), weapon == 0x15 ? 7 : range);
 		}
 		std::vector<std::pair<int, int>> path;
 		if (!_world.boltPath(az, ax, ay, tx, ty, range, path)) {

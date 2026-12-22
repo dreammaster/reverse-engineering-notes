@@ -16,7 +16,7 @@ static int failures;
 #define CHECK(c, what) do { if (!(c)) { std::printf("FAIL %s:%d: %s (%s)\n", __FILE__, __LINE__, what, name); ++failures; } } while (0)
 
 // the weapon is readied, its ammunition carried; the Avatar stands on open ground and shoots three squares to the east
-static void shoot(const char *name, GameId game, const char *dir, int weaponType, int ammoType) {
+static void shoot(const char *name, GameId game, const char *dir, int weaponType, int ammoType, int noise) {
 	World *wp = new World; // (too big for the stack)
 	World &w = *wp;
 	w.game = game;
@@ -79,6 +79,8 @@ static void shoot(const char *name, GameId game, const char *dir, int weaponType
 			shot.savePng((std::string(out) + name + std::to_string(frames) + ".png").c_str(), 1);
 		++frames;
 	};
+	std::vector<int> sounds;
+	g.sound = [&](int effect, int) { sounds.push_back(effect); };
 	g.handleKey('A');
 	for (int i = 0; i < 3; ++i)
 		g.handleKey(KEY_RIGHT);
@@ -90,6 +92,8 @@ static void shoot(const char *name, GameId game, const char *dir, int weaponType
 		risen += at[i] > at[i - 1];
 	CHECK(risen >= 4, "it goes east from frame to frame");
 	CHECK(w.quantityOf(w.objects[ammo]) == 9, "one of the ammunition is spent");
+	if (noise >= 0)
+		CHECK(std::find(sounds.begin(), sounds.end(), noise) != sounds.end(), "the sound of the shot");
 	if (failures)
 		for (const std::string &l : g.log)
 			std::printf("  log: %s\n", l.c_str());
@@ -98,9 +102,9 @@ static void shoot(const char *name, GameId game, const char *dir, int weaponType
 }
 
 int main() {
-	shoot("u6", GameId::Ultima6, "u6/game", 0x29, 0x37);
-	shoot("md", GameId::MartianDreams, "md/game/MARTIAN", 0x2F, 0x3F);
-	shoot("se", GameId::SavageEmpire, "se/game/SAVAGE", 0x1F, 0x2D);
+	shoot("u6", GameId::Ultima6, "u6/game", 0x29, 0x37, -1);
+	shoot("md", GameId::MartianDreams, "md/game/MARTIAN", 0x2F, 0x3F, 6); // (ds:0CB6)
+	shoot("se", GameId::SavageEmpire, "se/game/SAVAGE", 0x1F, 0x2D, 2); // (cs:1F01)
 	std::printf("%d failures\n", failures);
 	return failures ? 1 : 0;
 }
