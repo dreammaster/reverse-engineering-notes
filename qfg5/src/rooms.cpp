@@ -27,7 +27,7 @@ void qgRoomDllPath(int room, char *buf, size_t size) {
 	snprintf(buf, size, "WDATA\\ROOMS\\ROOM%03d.DLL", qgRoomDllNumber(room));
 }
 
-/* DLL number -> SetRoomContext tree (61 of the 65 rooms; see tools/trace_all.sh) */
+/* DLL number -> SetRoomContext tree (traced rooms from tools/trace_all.sh, four inferred) */
 static const struct {
 	int dll, tree;
 } contextTrees[] = {
@@ -42,6 +42,8 @@ static const struct {
 	{ 700, 700 }, { 720, 720 }, { 730, 732 }, { 735, 732 }, { 740, 732 }, { 750, 750 },
 	{ 760, 760 }, { 761, 761 }, { 762, 762 }, { 770, 775 }, { 780, 785 }, { 790, 790 },
 	{ 791, 791 },
+	// rooms whose Init stops in the trace host: chosen by FTR noun coverage (the tree that describes almost all of the room's nouns)
+	{ 220, 225 }, { 370, 375 }, { 550, 555 }, { 795, 795 },
 };
 
 int qgRoomContextTree(int room) {
