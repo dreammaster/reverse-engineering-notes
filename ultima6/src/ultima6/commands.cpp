@@ -142,7 +142,8 @@ void Game::attackWeapon() {
 	if (_attackWeapons.empty()) {
 		message(_aboard ? "with ship cannons-" : "with bare hands-");
 	} else {
-		message("with " + Describe::object(_world, _world.objects[_attackWeapons[_attackIndex]]) + "-");
+		const World::Obj &w = _world.objects[_attackWeapons[_attackIndex]];
+		message("with " + Describe::tileName(_world, _world.baseTile.firstTile[w.type] + w.frame, false) + "-"); // (get_object_name: the name alone, no article; the running original says "with sword-")
 	}
 	_pending = 'a';
 	_cursor = true;
@@ -1615,6 +1616,8 @@ void Game::mountAt(int actor, int hx, int hy, int frame, bool existingRear) {
 std::string Game::restCheck() {
 	const ObjList &a = _world.actors;
 	int mask = z == 0 ? 0x3FF : 0xFF;
+	if (_world.game == GameId::Ultima6 && _combatMode)
+		return "Not while in Combat!"; // (the first test of cmd_rest, byte_40512)
 	if (_leaderObject >= 0 && _world.objects[_leaderObject].type == 0x19C)
 		return "Can not be repaired!";
 	// sub_39D53: a building (a tile with flag 4 and a high nibble) within 5 squares, or standing on water on foot

@@ -28,6 +28,7 @@ int main() {
 		return 0;
 	}
 	Game g(w);
+	g.combatModeForTest(false); // (the new game's saved state is a fight)
 	// open ground with no building within six squares, where the party can camp
 	for (int yy = 560; yy < 900; yy += 7)
 		for (int xx = 560; xx < 900; xx += 7) {

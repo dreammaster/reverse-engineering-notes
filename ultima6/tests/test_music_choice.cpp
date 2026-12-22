@@ -25,6 +25,7 @@ int main() {
 		return 0;
 	}
 	Game g(w);
+	g.handleKey('b'); // the new game's saved state is a fight (byte_40512 is 1 in its globals): Break off combat!
 	int m = g.music();
 	CHECK(m == 8 || m == 1 || m == 5 || m == 10, "on the surface: STONES, ULTIMA, FOREST or BRIT");
 	g.handleKey('b'); // Begin combat!

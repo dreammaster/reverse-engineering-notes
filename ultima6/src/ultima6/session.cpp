@@ -41,6 +41,9 @@ void GameClock::advance(int minutes) {
 
 Game::Game(World &world) : scroll(22, 14, 17, 10), _world(world), _renderer(world), _movement(world), _actors(world, _movement), _combat(world, _rng, scroll), _creatures(world, _movement, _actors, _combat, _rng, scroll), _magic(world, _combat, _rng, scroll) {
 	scroll.setFont(&world.font);
+	// Ultima VI's combat flag (byte_40512) is globals[0x78] of the saved game: a game saved in a fight loads in it (and the new game's saved state is one, as the running original shows with its
+	// "Break off combat!"; the spin-offs' flags, 0x78 and 0x34, are not read here: their new games say "Begin combat!")
+	_combatMode = world.game == GameId::Ultima6 && world.actors.globals.size() > 0x78 && world.actors.globals[0x78] != 0;
 	_world.canEnter = [this](int obj, int px, int py, int pz) { // can_actor_enter
 		MoveRules rules;
 		rules.partyMayShuffle = false;
@@ -159,6 +162,8 @@ bool Game::save() {
 	g[5] = (uint8_t)gameClock.month;
 	g[6] = (uint8_t)(gameClock.year & 0xFF);
 	g[7] = (uint8_t)(gameClock.year >> 8);
+	if (_world.game == GameId::Ultima6 && g.size() > 0x78)
+		g[0x78] = _combatMode ? 1 : 0; // byte_40512
 	if (_world.game == GameId::MartianDreams && !saveDir.empty())
 		mdSaveState();
 	return !saveDir.empty() && _world.save(saveDir);
@@ -1626,12 +1631,18 @@ bool Game::handleKeyInner(int key) {
 		return true;
 	}
 	if (_confirmSave) {
+		// the running originals of all three games echo the letter in capitals and say nothing else (neither "Yes" nor "Game saved."); any other key is left waiting
+		if (key != 'y' && key != 'Y' && key != 'n' && key != 'N')
+			return true;
 		_confirmSave = false;
 		if (key == 'y' || key == 'Y') {
-			message("Yes\n");
-			message(save() ? "Game saved.\n" : "Cannot save!\n");
+			message("Y\n");
+			if (!save())
+				message("Cannot save!\n"); // (the originals do not say anything: the writing cannot fail there)
+			if (_world.game == GameId::MartianDreams)
+				scroll.clear(); // (Martian Dreams' message window is empty after the saving: only the prompt is there)
 		} else {
-			message("No\n");
+			message("N\n");
 		}
 		prompt();
 		return true;
@@ -2168,6 +2179,13 @@ void Game::render(Framebuffer &screen) {
 			screen.blit(21 + 18 * n, 169, _world.mdLever[0].data(), 12, 24, 12, -1);
 	}
 	scroll.draw(screen, _world.font);
+	if (_world.game == GameId::Ultima6 && !_talk && !_dead) {
+		// Ultima VI's text cursor is an ankh that flickers between the glyphs 6 (most of the time), 7 (a bar) and 5 (seen in the frames of the running original every tenth of a second; the order here is pseudo-random, APPROX 123)
+		static const int GLYPH[7] = {6, 6, 7, 6, 5, 7, 6};
+		if (++_cursorTick % 3 == 0)
+			_cursorGlyph = (_cursorGlyph * 5 + 3) % 7;
+		scroll.drawCursor(screen, _world.font, GLYPH[_cursorGlyph % 7], 0);
+	}
 	if (_world.game != GameId::Ultima6 && !_talk && !_dead) {
 		// the text cursor of the originals (glyph 5 or 8 of the font, a skull, at random every tenth of a second: the glyphs 1, 7 and others show now and then); here a pseudo-random choice of 5 and 8 (APPROX 123)
 		if (++_cursorTick % 6 == 0)

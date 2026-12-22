@@ -33,6 +33,8 @@ int main() {
 		return 0;
 	}
 	Game g(w);
+	g.handleKey('b'); // (the new game's saved state is a fight: Break off combat!)
+	g.log.clear();
 	ObjList &a = w.actors;
 	CHECK(a.partySize >= 3);
 	int second = a.partyRoster[1], third = a.partyRoster[2];

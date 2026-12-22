@@ -457,10 +457,10 @@ int main() {
 		wc.load("u6/game");
 		Game gc(wc);
 		int second = wc.actors.partyRoster[1];
+		gc.handleKey('b'); // (the new game's saved state is a fight already: Break off combat!)
+		CHECK(wc.actors.worktype[second] == 1);
 		gc.handleKey('b');
 		CHECK(wc.actors.worktype[second] == wc.actors.unknown12f1[second]);
-		gc.handleKey('b');
-		CHECK(wc.actors.worktype[second] == 1);
 	}
 
 	// a balloon is set up next to the user, and can be boarded
