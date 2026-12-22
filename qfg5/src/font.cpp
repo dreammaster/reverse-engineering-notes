@@ -23,7 +23,7 @@ bool qgfParse(const uint8_t *data, size_t size, QgfFont *font, std::string *err)
 	font->height = readS32(data);
 	font->baseline = readS32(data + 4);
 	font->spacing = readS32(data + 8);
-	font->unknown = readS32(data + 12);
+	font->leading = readS32(data + 12);
 	font->shaded = readS32(data + 16) != 0;
 	font->shadow = readS32(data + 20) != 0;
 	for (int c = 0; c < 256; c++) {
@@ -55,6 +55,31 @@ int QgfFont::textWidth(const std::string &text) const {
 	for (size_t i = 0; i < text.size(); i++)
 		w += glyphs[(uint8_t)text[i]].width + spacing;
 	return w < 0 ? 0 : w;
+}
+
+size_t QgfFont::lineBreak(const std::string &text, size_t pos, int width) const {
+	const size_t len = text.size() - pos;
+	size_t n = 0;
+	for (int w = -spacing; n < len; n++) {   // sub_4CBB40: characters that fit
+		w += glyphs[(uint8_t)text[pos + n]].width + spacing;
+		if (w > width)
+			break;
+	}
+	if (n < len) {
+		if (text[pos + n] == ' ') {
+			n++;
+		} else {
+			size_t k = n;
+			while (k > 0 && text[pos + k - 1] != ' ' && text[pos + k - 1] != '-' && text[pos + k - 1] != '\n')
+				k--;
+			if (k > 0)
+				n = k;
+		}
+	}
+	const size_t newline = text.find('\n', pos);
+	if (newline != std::string::npos && newline - pos + 1 < n)
+		n = newline - pos + 1;
+	return n ? n : 1;   // the original would loop on a character wider than the line
 }
 
 int QgfFont::draw(std::vector<uint8_t> &rgba, int bufW, int bufH, int x, int y, const std::string &text, const uint8_t color[3], bool shading) const {

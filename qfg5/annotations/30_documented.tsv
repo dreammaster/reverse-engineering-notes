@@ -82,3 +82,14 @@
 4CBB40	QgfFont_FitChars	-	(str, maxWidth): number of characters that fit
 4CBB80	QgfFont_Draw	-	(str, surface, pos, colour (3 doubles), shade flag)
 4CCC80	QgfFontMgr_ctor	-	loads fonts 0..4 and builds the 32x32 a*b/31 blend table at +0x58
+4CCDC0	QgfFontMgr_TextWidth	-	(text, style)
+4CCE00	QgfFontMgr_LineBreak	-	(text, width, style): bytes on one line, breaks after space, - or newline
+4CCE90	QgfFontMgr_LineCount	-	(text, width, style)
+4CCEE0	QgfFontMgr_LineHeight	-	(style): font height + leading; styles 0..7 map to fonts 0,0,1,1,2,2,3,4
+4CCF00	QgfFontMgr_DrawAligned	-	(text, style, pos, colour, align 0 left / 1 centre / 2 right)
+4CCFE0	QgfFontMgr_DrawLine	-	(text, count, style, pos, colour, align)
+4CD0D0	QgfFontMgr_DrawWrapped	-	(text, style, rect, colour, align)
+43F390	Screen_FrameLighten	-	1 px frame, c = c/2 + 16
+43F130	Screen_FrameColour	-	(rect, colour): solid 1 px frame
+43F2A0	Screen_HalveRect	-	darkens a rectangle, c = c/2
+472230	QGTalkMgr_Draw	-	(?) per frame: caption box and text, talker panels

@@ -1,4 +1,5 @@
-// picktest <CDN.SPK> <panoId> <headingDeg> [out.png | -click <x> <y>]: prints a character map of the nouns picked on a 64x26 grid of the room view
+// picktest <CDN.SPK> <panoId> <headingDeg> [out.png | -click <x> <y> [<HDNW.SPK> <out.png>]]: prints a character map of the nouns picked on a 64x26 grid of the room view
+#include "../caption.h"
 #include "../ftr.h"
 #include "../game.h"
 #include "../gfx.h"
@@ -15,6 +16,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <map>
+#include <memory>
 
 static uint8_t *load(SpkArchive &ar, uint32_t type, uint32_t id, size_t &size) {
 	const SpkEntry *e = spkFindId(&ar, type, id);
@@ -24,9 +26,33 @@ static uint8_t *load(SpkArchive &ar, uint32_t type, uint32_t id, size_t &size) {
 	return spkRead(&ar, e);
 }
 
+// the room view with the caption the engine would show for `text`
+static bool writeCaption(const char *fontArchive, const char *out, const NodInfo &ni, const ImgPano &ip, double heading, const std::string &text) {
+	SpkArchive ar;
+	char err[256];
+	size_t size = 0;
+	uint8_t *data = spkOpen(&ar, fontArchive, err, sizeof err) < 0 ? NULL : load(ar, 14, kCaptionFont, size);
+	std::unique_ptr<QgfFont> font(new QgfFont());
+	std::string msg;
+	if (!data || !qgfParse(data, size, font.get(), &msg)) {
+		fprintf(stderr, "caption font unavailable\n");
+		return false;
+	}
+	free(data);
+	Renderer rd(640, 416);
+	rd.setRoom(&ni, &ip, NULL);
+	rd.setHeading(heading);
+	rd.beginFrame();
+	std::vector<uint8_t> px = rd.rgba();
+	const uint8_t white[3] = {255, 255, 255};
+	captionDraw(*font, captionLayout(*font, text), px, 640, 416, white);
+	writePng(out, 640, 416, px);
+	return true;
+}
+
 int main(int argc, char **argv) {
 	if (argc < 4) {
-		fprintf(stderr, "usage: picktest <CDN.SPK> <panoId> <headingDeg> [out.png | -click <x> <y>]\n");
+		fprintf(stderr, "usage: picktest <CDN.SPK> <panoId> <headingDeg> [out.png | -click <x> <y> [<HDNW.SPK> <out.png>]]\n");
 		return 2;
 	}
 	SpkArchive cd;
@@ -67,14 +93,19 @@ int main(int argc, char **argv) {
 		if (game.enterRoom(treeId))
 			printf("arrival: %s\n", game.dialog().back().text.c_str());
 		const int verbs[2] = {kVerbLook, kVerbAct};
+		std::string lookLine;
 		for (int i = 0; i < 2; i++) {
 			if (game.clickNoun(treeId, noun, verbs[i])) {
 				const DialogLine &d = game.dialog().back();
+				if (verbs[i] == kVerbLook)
+					lookLine = d.text;
 				printf("verb %d: %s [%s]\n", verbs[i], d.text.c_str(), d.voice.c_str());
 			} else {
 				printf("verb %d: no line\n", verbs[i]);
 			}
 		}
+		if (argc > 8 && !lookLine.empty() && !writeCaption(argv[7], argv[8], ni, ip, cam.heading, lookLine))
+			return 1;
 		return 0;
 	}
 	if (argc > 4) {

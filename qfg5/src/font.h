@@ -23,10 +23,17 @@ struct QgfFont {
 	int height;      ///< glyph rows
 	int baseline;    ///< rows above the baseline
 	int spacing;     ///< extra advance between characters (may be negative)
-	int unknown;     ///< header word 3 (-3, -2 or 0); not used by the drawing code
+	int leading;     ///< added to the height for the distance between lines (-3, -2 or 0)
 	bool shaded;     ///< glyphs are anti-aliased (otherwise every covered pixel is drawn solid)
 	bool shadow;     ///< the shade bytes may be applied to the background
 	QgfGlyph glyphs[256];
+
+	int lineHeight() const {
+		return height + leading;
+	}
+
+	/// Number of bytes of `text` from `pos` that go on one line of at most `width` pixels (sub_4CCE00): breaks after a space, '-' or newline.
+	size_t lineBreak(const std::string &text, size_t pos, int width) const;
 
 	/// Pixel width of a string (sub_4CBAC0): the advances without the last spacing, never below 0.
 	int textWidth(const std::string &text) const;

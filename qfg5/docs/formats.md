@@ -698,3 +698,13 @@ A glyph is `height` rows of byte pairs `(s8 a, s8 b)` covering `width` pixels: `
 `a` is the opacity (0..31) of the text colour and `b` shades the background first (> 0 lighter, `c += c*b/31`; < 0 darker), which is how the
 shadow / relief look is made; in the other fonts every such pixel is drawn solid. All arithmetic is on 5-bit channels. Drawing (`sub_4CBB80`)
 takes the baseline position; the string width is the sum of `width + spacing` less one spacing (`sub_4CBAC0`).
+
+## Captions (`QGTalkMgr` ShowText 0x473A70, draw in `sub_472230`; port in `src/caption.cpp`)
+
+Spoken lines are shown with text style 7 (font 4; the font manager maps styles 0..7 to fonts 0,0,1,1,2,2,3,4) in white.
+
+* Line height = header `height + leading`. Box width `w = (int)(3 * sqrt(textWidth * lineHeight))`, rounded up to a multiple of 4.
+* Text rectangle: `x = 320 -/+ w/2`, `y0 = 8`, `y1 = lines * lineHeight + 12`; lines are centred, the first baseline at `y0 + lineHeight`.
+* Lines break after the last space, `-` or newline that fits (`sub_4CCE00`); a line keeps its trailing space.
+* Box: a 1 pixel frame at (x0-3, y0-1, x1+3, y1+1) with `c = c/2 + 16` (5-bit channels), inside it `c = c/2` (x0-2..x1+2, y0..y1).
+* Not ported: the solid grey frame used outside rooms, the vertical centring when `g_app+0x124` is set, and the 5 s time-out condition.

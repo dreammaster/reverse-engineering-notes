@@ -8088,13 +8088,13 @@ loc_406889:                             ; CODE XREF: sub_406830+3D↑j
                 jz      loc_4069A7
                 mov     ecx, g_fontMgr
                 push    5
-                call    sub_4CCEE0
+                call    QgfFontMgr_LineHeight
                 mov     ecx, g_fontMgr
                 mov     edi, eax
                 push    5
                 push    ebp
                 mov     [esp+30h+var_18], edi
-                call    sub_4CCDC0
+                call    QgfFontMgr_TextWidth
                 mov     dword ptr [esp+28h+arg_0], eax
                 fild    dword ptr [esp+28h+arg_0]
                 fild    [esp+28h+var_18]
@@ -8114,7 +8114,7 @@ loc_406889:                             ; CODE XREF: sub_406830+3D↑j
                 mov     ebx, eax
                 push    ebx
                 push    ebp
-                call    sub_4CCE90
+                call    QgfFontMgr_LineCount
                 mov     ecx, eax
                 mov     eax, [esi+3Ch]
                 cmp     eax, 4          ; switch 5 cases
@@ -24683,7 +24683,7 @@ loc_411574:                             ; CODE XREF: sub_4114D0+98↑j
                 push    offset dword_563100
                 push    ecx
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
-                call    sub_43F130
+                call    Screen_FrameColour
                 mov     edx, dword_5643F0
                 mov     eax, dword_5643F4
                 push    0
@@ -24702,7 +24702,7 @@ loc_411574:                             ; CODE XREF: sub_4114D0+98↑j
                 push    eax
                 mov     eax, dword_564404
                 push    eax
-                call    sub_4CCFE0
+                call    QgfFontMgr_DrawLine
                 mov     ecx, [esp+30h+var_C]
                 mov     large fs:0, ecx
                 pop     edi
@@ -24992,7 +24992,7 @@ loc_411894:                             ; CODE XREF: sub_411790+3AF↓j
                 push    edi
                 push    edx
                 mov     [esp+44h+var_10], ebp
-                call    sub_4CCE90
+                call    QgfFontMgr_LineCount
                 lea     ecx, [eax+esi]
                 cmp     ecx, 0Dh
                 jg      loc_4119C7
@@ -25075,7 +25075,7 @@ loc_4119C7:                             ; CODE XREF: sub_411790+18C↑j
                 push    2
                 push    edi
                 push    offset byte_563FD8
-                call    sub_4CCE90
+                call    QgfFontMgr_LineCount
                 add     eax, esi
                 xor     ecx, ecx
                 cmp     eax, 0Dh
@@ -25115,7 +25115,7 @@ loc_411A40:                             ; CODE XREF: sub_411790+2A2↑j
                 push    edi
                 push    offset byte_563FD8
                 mov     byte_563FD9[eax], 0
-                call    sub_4CCE90
+                call    QgfFontMgr_LineCount
                 lea     ecx, [eax+esi]
                 cmp     ecx, 0Dh
                 jg      short loc_411A04
@@ -25400,7 +25400,7 @@ loc_411CBC:                             ; CODE XREF: sub_411C50+68↑j
                 mov     ecx, g_fontMgr
                 push    5
                 mov     dword_564404, eax
-                call    sub_4CCEE0
+                call    QgfFontMgr_LineHeight
                 mov     ecx, g_fontMgr
                 mov     dword_5643E0, eax
                 add     eax, 4
@@ -25409,7 +25409,7 @@ loc_411CBC:                             ; CODE XREF: sub_411C50+68↑j
                 mov     eax, dword_564404
                 push    eax
                 mov     dword_5643F0, 53h ; 'S'
-                call    sub_4CCDC0
+                call    QgfFontMgr_TextWidth
                 mov     ecx, dword_5643E0
                 add     eax, 6
                 add     ecx, 8
@@ -25420,7 +25420,7 @@ loc_411CBC:                             ; CODE XREF: sub_411C50+68↑j
                 mov     dword_566350, 50h ; 'P'
                 mov     dword_566354, 4
                 mov     dword_566358, eax
-                call    sub_4CCEE0
+                call    QgfFontMgr_LineHeight
                 mov     ebp, dword_5663A0
                 mov     dword_5643E0, eax
                 xor     edx, edx
@@ -84896,7 +84896,7 @@ loc_436F7C:                             ; CODE XREF: QGMenuDlg_DrawTooltip+5E↑
                 push    6
                 push    eax
                 mov     [esp+0A4h+var_7C], eax
-                call    sub_4CCDC0
+                call    QgfFontMgr_TextWidth
                 mov     ecx, eax
                 cmp     ebx, 18CE0h
                 mov     [esp+9Ch+var_80], ecx
@@ -84908,7 +84908,7 @@ loc_436F7C:                             ; CODE XREF: QGMenuDlg_DrawTooltip+5E↑
 loc_43702C:                             ; CODE XREF: QGMenuDlg_DrawTooltip+122↑j
                 mov     ecx, g_fontMgr
                 push    5
-                call    sub_4CCEE0
+                call    QgfFontMgr_LineHeight
                 mov     ecx, [esp+9Ch+var_80]
                 mov     edi, eax
 
@@ -85025,7 +85025,7 @@ loc_43711B:                             ; CODE XREF: QGMenuDlg_DrawTooltip+204�
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 push    edx
                 mov     byte ptr [esp+0A4h+var_4], 2
-                call    sub_43F130
+                call    Screen_FrameColour
                 mov     [esp+9Ch+var_3C], 0
                 mov     [esp+9Ch+var_38], 0
                 mov     [esp+9Ch+var_34], 0
@@ -91888,7 +91888,7 @@ loc_43B5DF:                             ; CODE XREF: sub_43B3B0+22A↑j
                 call    sub_4674D0
                 mov     ecx, g_fontMgr
                 push    2
-                call    sub_4CCEE0
+                call    QgfFontMgr_LineHeight
                 lea     ecx, [eax+1]
                 mov     eax, [esi+4Ch]
                 mov     [esi+68h], ecx
@@ -93964,7 +93964,7 @@ loc_43C978:                             ; CODE XREF: sub_43C910+4C↑j
                 push    edx
                 push    ecx
                 mov     ecx, g_fontMgr
-                call    sub_4CCE00
+                call    QgfFontMgr_LineBreak
                 test    ebx, ebx
                 mov     [esp+20h+arg_0], eax
                 jl      loc_43CA79
@@ -97959,8 +97959,9 @@ sub_43F000      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (rect, colour): solid 1 px frame
 
-sub_43F130      proc near               ; CODE XREF: sub_4114D0+13A↑p
+Screen_FrameColour proc near            ; CODE XREF: sub_4114D0+13A↑p
                                         ; QGMenuDlg_DrawTooltip+2B0↑p ...
 
 var_8           = dword ptr -8
@@ -97987,11 +97988,11 @@ arg_4           = dword ptr  8
                 jmp     short loc_43F15B
 ; ---------------------------------------------------------------------------
 
-loc_43F159:                             ; CODE XREF: sub_43F130+16↑j
-                                        ; sub_43F130+20↑j
+loc_43F159:                             ; CODE XREF: Screen_FrameColour+16↑j
+                                        ; Screen_FrameColour+20↑j
                 xor     eax, eax
 
-loc_43F15B:                             ; CODE XREF: sub_43F130+27↑j
+loc_43F15B:                             ; CODE XREF: Screen_FrameColour+27↑j
                 test    al, al
                 jz      loc_43F293
                 mov     ebx, [esp+18h+arg_4]
@@ -98017,13 +98018,13 @@ loc_43F15B:                             ; CODE XREF: sub_43F130+27↑j
                 jmp     short loc_43F1BB
 ; ---------------------------------------------------------------------------
 
-loc_43F1AF:                             ; CODE XREF: sub_43F130+6F↑j
+loc_43F1AF:                             ; CODE XREF: Screen_FrameColour+6F↑j
                 mov     ebx, [esp+18h+arg_0]
                 shl     esi, 5
                 or      esi, ebx
                 shl     esi, 6
 
-loc_43F1BB:                             ; CODE XREF: sub_43F130+7D↑j
+loc_43F1BB:                             ; CODE XREF: Screen_FrameColour+7D↑j
                 or      esi, eax
                 mov     eax, ebp
                 mov     edx, esi
@@ -98058,7 +98059,7 @@ loc_43F1BB:                             ; CODE XREF: sub_43F130+7D↑j
                 test    ebx, ebx
                 jz      short loc_43F237
 
-loc_43F21F:                             ; CODE XREF: sub_43F130+105↓j
+loc_43F21F:                             ; CODE XREF: Screen_FrameColour+105↓j
                 add     edx, 4
                 add     eax, 4
                 add     eax, 4
@@ -98070,7 +98071,7 @@ loc_43F21F:                             ; CODE XREF: sub_43F130+105↓j
                 mov     [eax], esi
                 jnz     short loc_43F21F
 
-loc_43F237:                             ; CODE XREF: sub_43F130+ED↑j
+loc_43F237:                             ; CODE XREF: Screen_FrameColour+ED↑j
                 mov     ebx, [esp+18h+var_4]
                 test    ebx, ebx
                 jz      short loc_43F254
@@ -98078,14 +98079,14 @@ loc_43F237:                             ; CODE XREF: sub_43F130+ED↑j
                 add     eax, 2
                 sub     eax, edx
 
-loc_43F247:                             ; CODE XREF: sub_43F130+122↓j
+loc_43F247:                             ; CODE XREF: Screen_FrameColour+122↓j
                 add     edx, 2
                 dec     ebx
                 mov     [edx], si
                 mov     [edx+eax], si
                 jnz     short loc_43F247
 
-loc_43F254:                             ; CODE XREF: sub_43F130+10D↑j
+loc_43F254:                             ; CODE XREF: Screen_FrameColour+10D↑j
                 mov     edx, [edi+8]
                 mov     eax, [edi]
                 sub     edx, eax
@@ -98098,7 +98099,7 @@ loc_43F254:                             ; CODE XREF: sub_43F130+10D↑j
                 jge     short loc_43F281
                 mov     edx, [esp+18h+arg_0]
 
-loc_43F26F:                             ; CODE XREF: sub_43F130+14F↓j
+loc_43F26F:                             ; CODE XREF: Screen_FrameColour+14F↓j
                 add     ecx, edx
                 inc     ebp
                 mov     [ecx], si
@@ -98108,7 +98109,7 @@ loc_43F26F:                             ; CODE XREF: sub_43F130+14F↓j
                 cmp     ebp, ebx
                 jl      short loc_43F26F
 
-loc_43F281:                             ; CODE XREF: sub_43F130+139↑j
+loc_43F281:                             ; CODE XREF: Screen_FrameColour+139↑j
                 mov     ecx, [esp+18h+arg_4]
                 call    sub_41E940
                 mov     ecx, [esp+18h+var_8]
@@ -98116,23 +98117,24 @@ loc_43F281:                             ; CODE XREF: sub_43F130+139↑j
                 mov     eax, [ecx]
                 call    dword ptr [eax]
 
-loc_43F293:                             ; CODE XREF: sub_43F130+2D↑j
+loc_43F293:                             ; CODE XREF: Screen_FrameColour+2D↑j
                 pop     edi
                 pop     esi
                 pop     ebp
                 pop     ebx
                 add     esp, 8
                 retn    8
-sub_43F130      endp
+Screen_FrameColour endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; darkens a rectangle, c = c/2
 
-sub_43F2A0      proc near               ; CODE XREF: sub_45D7C0+58↓p
-                                        ; sub_472230+304↓p ...
+Screen_HalveRect proc near              ; CODE XREF: sub_45D7C0+58↓p
+                                        ; QGTalkMgr_Draw+304↓p ...
 
 var_8           = dword ptr -8
 var_4           = dword ptr -4
@@ -98168,13 +98170,13 @@ arg_0           = dword ptr  4
                 test    eax, eax
                 jz      short loc_43F332
 
-loc_43F2F7:                             ; CODE XREF: sub_43F2A0+8E↓j
+loc_43F2F7:                             ; CODE XREF: Screen_HalveRect+8E↓j
                 test    edi, edi
                 mov     eax, esi
                 jz      short loc_43F326
                 mov     edx, edi
 
-loc_43F2FF:                             ; CODE XREF: sub_43F2A0+80↓j
+loc_43F2FF:                             ; CODE XREF: Screen_HalveRect+80↓j
                 mov     ecx, [eax+4]
                 add     eax, 4
                 sar     ecx, 1
@@ -98189,7 +98191,7 @@ loc_43F2FF:                             ; CODE XREF: sub_43F2A0+80↓j
                 jnz     short loc_43F2FF
                 mov     ecx, [esp+18h+arg_0]
 
-loc_43F326:                             ; CODE XREF: sub_43F2A0+5B↑j
+loc_43F326:                             ; CODE XREF: Screen_HalveRect+5B↑j
                 mov     eax, [ebp+0Ch]
                 add     esi, ecx
                 inc     ebx
@@ -98198,14 +98200,14 @@ loc_43F326:                             ; CODE XREF: sub_43F2A0+5B↑j
                 jmp     short loc_43F36B
 ; ---------------------------------------------------------------------------
 
-loc_43F332:                             ; CODE XREF: sub_43F2A0+55↑j
-                                        ; sub_43F2A0+C9↓j
+loc_43F332:                             ; CODE XREF: Screen_HalveRect+55↑j
+                                        ; Screen_HalveRect+C9↓j
                 test    edi, edi
                 mov     eax, esi
                 jz      short loc_43F361
                 mov     edx, edi
 
-loc_43F33A:                             ; CODE XREF: sub_43F2A0+BB↓j
+loc_43F33A:                             ; CODE XREF: Screen_HalveRect+BB↓j
                 mov     ecx, [eax+4]
                 add     eax, 4
                 sar     ecx, 1
@@ -98220,14 +98222,14 @@ loc_43F33A:                             ; CODE XREF: sub_43F2A0+BB↓j
                 jnz     short loc_43F33A
                 mov     ecx, [esp+18h+arg_0]
 
-loc_43F361:                             ; CODE XREF: sub_43F2A0+96↑j
+loc_43F361:                             ; CODE XREF: Screen_HalveRect+96↑j
                 mov     eax, [ebp+0Ch]
                 add     esi, ecx
                 inc     ebx
                 cmp     ebx, eax
                 jl      short loc_43F332
 
-loc_43F36B:                             ; CODE XREF: sub_43F2A0+90↑j
+loc_43F36B:                             ; CODE XREF: Screen_HalveRect+90↑j
                 mov     ecx, [esp+18h+var_8]
                 call    sub_41E940
                 mov     ecx, [esp+18h+var_4]
@@ -98240,16 +98242,17 @@ loc_43F36B:                             ; CODE XREF: sub_43F2A0+90↑j
                 pop     ebx
                 add     esp, 8
                 retn    4
-sub_43F2A0      endp
+Screen_HalveRect endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; 1 px frame, c = c/2 + 16
 
-sub_43F390      proc near               ; CODE XREF: sub_472230+2D0↓p
-                                        ; sub_472230+5B8↓p ...
+Screen_FrameLighten proc near           ; CODE XREF: QGTalkMgr_Draw+2D0↓p
+                                        ; QGTalkMgr_Draw+5B8↓p ...
 
 var_C           = dword ptr -0Ch
 var_8           = dword ptr -8
@@ -98298,7 +98301,7 @@ arg_0           = dword ptr  4
                 jz      short loc_43F470
                 mov     [esp+1Ch+var_C], esi
 
-loc_43F409:                             ; CODE XREF: sub_43F390+DA↓j
+loc_43F409:                             ; CODE XREF: Screen_FrameLighten+DA↓j
                 mov     ebp, [ecx+4]
                 mov     esi, [edx+4]
                 add     ecx, 4
@@ -98329,7 +98332,7 @@ loc_43F409:                             ; CODE XREF: sub_43F390+DA↓j
                 jnz     short loc_43F409
                 mov     ebp, [esp+1Ch+arg_0]
 
-loc_43F470:                             ; CODE XREF: sub_43F390+73↑j
+loc_43F470:                             ; CODE XREF: Screen_FrameLighten+73↑j
                 mov     esi, [esp+1Ch+var_8]
                 test    esi, esi
                 jz      short loc_43F4BD
@@ -98338,7 +98341,7 @@ loc_43F470:                             ; CODE XREF: sub_43F390+73↑j
                 add     edx, 2
                 sub     edx, esi
 
-loc_43F484:                             ; CODE XREF: sub_43F390+127↓j
+loc_43F484:                             ; CODE XREF: Screen_FrameLighten+127↓j
                 mov     bp, [esi+2]
                 add     esi, 2
                 xor     ecx, ecx
@@ -98356,7 +98359,7 @@ loc_43F484:                             ; CODE XREF: sub_43F390+127↓j
                 jnz     short loc_43F484
                 mov     ebp, [esp+1Ch+arg_0]
 
-loc_43F4BD:                             ; CODE XREF: sub_43F390+E6↑j
+loc_43F4BD:                             ; CODE XREF: Screen_FrameLighten+E6↑j
                 mov     edx, [ebx+8]
                 mov     ecx, [ebx]
                 sub     edx, ecx
@@ -98368,7 +98371,7 @@ loc_43F4BD:                             ; CODE XREF: sub_43F390+E6↑j
                 cmp     edi, ecx
                 jge     loc_43F5F5
 
-loc_43F4D8:                             ; CODE XREF: sub_43F390+178↓j
+loc_43F4D8:                             ; CODE XREF: Screen_FrameLighten+178↓j
                 mov     si, [eax+ebp]
                 add     eax, ebp
                 xor     ecx, ecx
@@ -98388,12 +98391,12 @@ loc_43F4D8:                             ; CODE XREF: sub_43F390+178↓j
                 jmp     loc_43F5F5
 ; ---------------------------------------------------------------------------
 
-loc_43F50F:                             ; CODE XREF: sub_43F390+6B↑j
+loc_43F50F:                             ; CODE XREF: Screen_FrameLighten+6B↑j
                 test    esi, esi
                 jz      short loc_43F566
                 mov     [esp+1Ch+var_C], esi
 
-loc_43F517:                             ; CODE XREF: sub_43F390+1D0↓j
+loc_43F517:                             ; CODE XREF: Screen_FrameLighten+1D0↓j
                 mov     ebp, [ecx+4]
                 mov     esi, [edx+4]
                 add     ecx, 4
@@ -98420,7 +98423,7 @@ loc_43F517:                             ; CODE XREF: sub_43F390+1D0↓j
                 jnz     short loc_43F517
                 mov     ebp, [esp+1Ch+arg_0]
 
-loc_43F566:                             ; CODE XREF: sub_43F390+181↑j
+loc_43F566:                             ; CODE XREF: Screen_FrameLighten+181↑j
                 mov     esi, [esp+1Ch+var_8]
                 test    esi, esi
                 jz      short loc_43F5B1
@@ -98430,7 +98433,7 @@ loc_43F566:                             ; CODE XREF: sub_43F390+181↑j
                 sub     edx, esi
                 mov     [esp+1Ch+var_8], edx
 
-loc_43F57E:                             ; CODE XREF: sub_43F390+21F↓j
+loc_43F57E:                             ; CODE XREF: Screen_FrameLighten+21F↓j
                 add     esi, 2
                 xor     ecx, ecx
                 mov     cx, [esi+edx]
@@ -98447,7 +98450,7 @@ loc_43F57E:                             ; CODE XREF: sub_43F390+21F↓j
                 mov     [esp+1Ch+arg_0], ecx
                 jnz     short loc_43F57E
 
-loc_43F5B1:                             ; CODE XREF: sub_43F390+1DC↑j
+loc_43F5B1:                             ; CODE XREF: Screen_FrameLighten+1DC↑j
                 mov     ecx, [ebx+8]
                 mov     edx, [ebx]
                 sub     ecx, edx
@@ -98459,7 +98462,7 @@ loc_43F5B1:                             ; CODE XREF: sub_43F390+1DC↑j
                 cmp     edi, ecx
                 jge     short loc_43F5F5
 
-loc_43F5C8:                             ; CODE XREF: sub_43F390+263↓j
+loc_43F5C8:                             ; CODE XREF: Screen_FrameLighten+263↓j
                 mov     si, [eax+ebp]
                 add     eax, ebp
                 xor     ecx, ecx
@@ -98476,8 +98479,8 @@ loc_43F5C8:                             ; CODE XREF: sub_43F390+263↓j
                 cmp     edi, ecx
                 jl      short loc_43F5C8
 
-loc_43F5F5:                             ; CODE XREF: sub_43F390+142↑j
-                                        ; sub_43F390+17A↑j ...
+loc_43F5F5:                             ; CODE XREF: Screen_FrameLighten+142↑j
+                                        ; Screen_FrameLighten+17A↑j ...
                 mov     esi, [esp+1Ch+var_4]
                 lea     ecx, [esi+88h]
                 call    sub_41E940
@@ -98491,7 +98494,7 @@ loc_43F5F5:                             ; CODE XREF: sub_43F390+142↑j
                 pop     ebx
                 add     esp, 0Ch
                 retn    4
-sub_43F390      endp
+Screen_FrameLighten endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -98836,7 +98839,7 @@ arg_4           = dword ptr  8
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+88h+var_4], 3
-                call    sub_43F130
+                call    Screen_FrameColour
                 mov     eax, [esp+80h+var_64]
                 mov     ecx, [esp+80h+var_60]
                 mov     edx, [esp+80h+var_5C]
@@ -127925,13 +127928,13 @@ loc_452D2F:                             ; CODE XREF: sub_452D10+18↑j
                 mov     ecx, g_fontMgr
                 add     esp, 0Ch
                 push    eax
-                call    sub_4CCEE0
+                call    QgfFontMgr_LineHeight
                 mov     ecx, [esi+60h]
                 mov     edi, eax
                 push    ecx
                 mov     ecx, g_fontMgr
                 push    ebx
-                call    sub_4CCDC0
+                call    QgfFontMgr_TextWidth
                 mov     ecx, [esi+64h]
                 test    ecx, ecx
                 jnz     short loc_452D89
@@ -128409,7 +128412,7 @@ loc_453156:                             ; CODE XREF: sub_453070+DF↑j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 push    eax
                 mov     byte ptr [esp+54h+var_4], 3
-                call    sub_43F130
+                call    Screen_FrameColour
                 mov     byte ptr [esp+4Ch+var_4], 0
 
 loc_453194:                             ; CODE XREF: sub_453070+E8↑j
@@ -128703,7 +128706,7 @@ loc_453440:                             ; CODE XREF: sub_453370+C9↑j
                 push    ecx
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     [esp+4Ch+var_4], 2
-                call    sub_43F130
+                call    Screen_FrameColour
 
 loc_453481:                             ; CODE XREF: sub_453370+D2↑j
                 mov     eax, [esi+54h]
@@ -128733,7 +128736,7 @@ loc_453481:                             ; CODE XREF: sub_453370+D2↑j
                 mov     eax, [esi+58h]
                 mov     ecx, g_fontMgr
                 push    eax
-                call    sub_4CCEE0
+                call    QgfFontMgr_LineHeight
                 mov     ecx, [esi+54h]
                 mov     edi, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 dec     eax
@@ -128859,7 +128862,7 @@ arg_0           = dword ptr  4
                 mov     ecx, g_fontMgr
                 push    edx
                 push    eax
-                call    sub_4CCDC0
+                call    QgfFontMgr_TextWidth
                 mov     [esi+68h], eax
                 mov     eax, 1
                 mov     [esi+6Ch], eax
@@ -129351,7 +129354,7 @@ loc_453A37:                             ; CODE XREF: sub_453960+D0↑j
                 push    ecx
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     [esp+5Ch+var_4], edi
-                call    sub_43F130
+                call    Screen_FrameColour
                 mov     [esp+54h+var_4], ebx
 
 loc_453A7B:                             ; CODE XREF: sub_453960+DE↑j
@@ -129364,7 +129367,7 @@ loc_453A7B:                             ; CODE XREF: sub_453960+DE↑j
                 mov     ebp, eax
                 mov     [esp+54h+var_38], ebp
                 push    edx
-                call    sub_4CCEE0
+                call    QgfFontMgr_LineHeight
                 mov     ebx, eax
                 test    ebp, ebp
                 mov     [esp+54h+var_3C], ebx
@@ -129391,7 +129394,7 @@ loc_453ACA:                             ; CODE XREF: sub_453960+23A↓j
                 push    ecx
                 mov     ecx, g_fontMgr
                 push    ebp
-                call    sub_4CCE00
+                call    QgfFontMgr_LineBreak
                 mov     ecx, [esi+4Ch]
                 mov     edx, [esi+48h]
                 mov     ebx, eax
@@ -129410,7 +129413,7 @@ loc_453ACA:                             ; CODE XREF: sub_453960+23A↓j
                 push    ebx
                 push    ebp
                 mov     [esp+6Ch+var_4], 3
-                call    sub_4CCFE0
+                call    QgfFontMgr_DrawLine
                 mov     edx, [esp+54h+var_40]
                 mov     eax, [esi+64h]
                 xor     ecx, ecx
@@ -129831,7 +129834,7 @@ loc_453E5C:                             ; CODE XREF: sub_453DF0+68↑j
                 push    eax
                 push    ecx
                 mov     ecx, g_fontMgr
-                call    sub_4CCDC0
+                call    QgfFontMgr_TextWidth
                 mov     ecx, [edi+4]
                 mov     ebx, [esi+64h]
                 mov     edi, [edi]
@@ -145582,7 +145585,7 @@ loc_45D3F1:                             ; CODE XREF: sub_45CEC0+52C↑j
                 call    sub_4674D0
                 mov     ecx, g_fontMgr
                 push    2
-                call    sub_4CCEE0
+                call    QgfFontMgr_LineHeight
                 inc     eax
                 mov     edi, 64h ; 'd'
                 mov     [esi+32Ch], eax
@@ -145919,7 +145922,7 @@ var_4           = dword ptr -4
                 mov     [esp+38h+var_4], 0
                 push    ecx
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
-                call    sub_43F2A0
+                call    Screen_HalveRect
                 mov     [esp+38h+var_24], 0
                 mov     [esp+38h+var_20], 3FF00000h
                 mov     [esp+38h+var_1C], 0
@@ -147245,7 +147248,7 @@ loc_45E442:                             ; CODE XREF: sub_45E370+75↑j
                 add     edx, 0B0h
                 push    2
                 push    edx
-                call    sub_4CCDC0
+                call    QgfFontMgr_TextWidth
                 cmp     eax, 0FAh
                 jge     loc_45E51B
 
@@ -149748,7 +149751,7 @@ loc_45FD1B:                             ; CODE XREF: QG_DrawDebugInfo+CEC↑j
                 push    5
                 push    offset byte_5572D0
                 mov     byte ptr [esp+0E0h+var_4], 12h
-                call    sub_4CCF00
+                call    QgfFontMgr_DrawAligned
                 lea     ecx, [esi+164h]
                 mov     edx, 1Fh
                 mov     eax, ecx
@@ -149825,7 +149828,7 @@ loc_45FE17:                             ; CODE XREF: QG_DrawDebugInfo+E00↓j
                 push    5
                 push    offset byte_5572E0
                 mov     byte ptr [esp+0E0h+var_4], 14h
-                call    sub_4CCF00
+                call    QgfFontMgr_DrawAligned
 
 loc_45FF27:                             ; CODE XREF: QG_DrawDebugInfo+E20↑j
                                         ; QG_DrawDebugInfo+E2A↑j
@@ -149867,7 +149870,7 @@ loc_45FF7F:                             ; CODE XREF: QG_DrawDebugInfo+F6E↓j
                 push    5
                 push    eax
                 mov     byte ptr [esp+0E0h+var_4], 18h
-                call    sub_4CCF00
+                call    QgfFontMgr_DrawAligned
                 mov     eax, g_game
                 fld     qword ptr [eax+0F8h]
                 call    __ftol
@@ -149943,7 +149946,7 @@ loc_45FF7F:                             ; CODE XREF: QG_DrawDebugInfo+F6E↓j
                 push    5
                 push    offset byte_5572F0
                 mov     byte ptr [esp+0E0h+var_4], 1Ah
-                call    sub_4CCF00
+                call    QgfFontMgr_DrawAligned
                 mov     eax, g_game
                 mov     edi, 0Ah
                 mov     [esp+0CCh+var_B4], 0
@@ -149997,7 +150000,7 @@ loc_45FF7F:                             ; CODE XREF: QG_DrawDebugInfo+F6E↓j
                 push    5
                 push    offset dword_557300
                 mov     byte ptr [esp+0E0h+var_4], 1Ch
-                call    sub_4CCF00
+                call    QgfFontMgr_DrawAligned
                 mov     eax, [esi+144h]
                 push    (offset aPosition+0Bh) ; int
                 or      edi, 0FFFFFFFFh
@@ -150066,7 +150069,7 @@ loc_45FF7F:                             ; CODE XREF: QG_DrawDebugInfo+F6E↓j
                 push    5
                 push    offset aPosition ; "Position: ("
                 mov     byte ptr [esp+0E0h+var_4], 1Eh
-                call    sub_4CCF00
+                call    QgfFontMgr_DrawAligned
                 push    offset aPosition ; "Position: ("
                 push    ebp
                 push    ebp
@@ -150103,7 +150106,7 @@ loc_45FF7F:                             ; CODE XREF: QG_DrawDebugInfo+F6E↓j
                 push    5
                 push    offset aOrientation ; "Orientation: "
                 mov     byte ptr [esp+0E0h+var_4], 20h ; ' '
-                call    sub_4CCF00
+                call    QgfFontMgr_DrawAligned
                 push    offset aOrientation ; "Orientation: "
                 push    1
                 push    ebp
@@ -150168,7 +150171,7 @@ loc_45FF7F:                             ; CODE XREF: QG_DrawDebugInfo+F6E↓j
                 mov     ecx, g_fontMgr
                 push    5
                 push    offset dword_557380
-                call    sub_4CCF00
+                call    QgfFontMgr_DrawAligned
                 mov     edx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     [esp+0CCh+var_B4], 0
                 mov     [esp+0CCh+var_B0], 3FF00000h
@@ -150233,7 +150236,7 @@ loc_45FF7F:                             ; CODE XREF: QG_DrawDebugInfo+F6E↓j
                 push    5
                 push    offset dword_557390
                 mov     byte ptr [esp+0E0h+var_4], 24h ; '$'
-                call    sub_4CCF00
+                call    QgfFontMgr_DrawAligned
                 mov     [esp+0CCh+var_4], edi
                 jmp     loc_460659
 ; ---------------------------------------------------------------------------
@@ -150302,7 +150305,7 @@ loc_46064E:                             ; CODE XREF: QG_DrawDebugInfo+15A5↑j
 loc_460659:                             ; CODE XREF: QG_DrawDebugInfo+D01↑j
                                         ; QG_DrawDebugInfo+D09↑j ...
                 mov     ecx, g_talkMgr
-                call    sub_472230
+                call    QGTalkMgr_Draw
                 mov     eax, [esi]
                 mov     ecx, esi
                 call    dword ptr [eax+4]
@@ -155299,7 +155302,7 @@ sub_462D80      endp
 
 
 ; int __stdcall sub_4636B0(double)
-sub_4636B0      proc near               ; CODE XREF: sub_472230+6FB↓p
+sub_4636B0      proc near               ; CODE XREF: QGTalkMgr_Draw+6FB↓p
 
 var_28          = dword ptr -28h
 var_24          = dword ptr -24h
@@ -158919,7 +158922,7 @@ var_4           = dword ptr -4
                 push    edx
                 push    eax
                 mov     byte ptr [esp+40h+var_4], 3
-                call    sub_43F130
+                call    Screen_FrameColour
                 mov     eax, [esi+7Ch]
                 mov     [esp+38h+var_4], 0FFFFFFFFh
                 test    eax, eax
@@ -158953,7 +158956,7 @@ var_4           = dword ptr -4
                 push    ecx
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     byte ptr [esp+40h+var_4], 5
-                call    sub_43F130
+                call    Screen_FrameColour
                 mov     dword ptr [esp+38h+Buffer], 0
                 mov     [esp+38h+var_20], 3FF00000h
                 mov     [esp+38h+var_1C], 0
@@ -158979,7 +158982,7 @@ var_4           = dword ptr -4
                 push    ecx
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     byte ptr [esp+40h+var_4], 7
-                call    sub_43F130
+                call    Screen_FrameColour
                 mov     dword ptr [esp+38h+Buffer], 0
                 mov     [esp+38h+var_20], 3FF00000h
                 mov     [esp+38h+var_1C], 0
@@ -159032,7 +159035,7 @@ loc_465AD9:                             ; CODE XREF: sub_465840+130↑j
                 push    ecx
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     byte ptr [esp+40h+var_4], 0Bh
-                call    sub_43F130
+                call    Screen_FrameColour
                 mov     dword ptr [esp+38h+Buffer], 66666666h
                 mov     [esp+38h+var_20], 3FE66666h
                 mov     [esp+38h+var_1C], 0
@@ -159060,7 +159063,7 @@ loc_465AD9:                             ; CODE XREF: sub_465840+130↑j
 loc_465BBD:                             ; CODE XREF: sub_465840+294↑j
                 push    ecx
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
-                call    sub_43F130
+                call    Screen_FrameColour
                 mov     [esp+38h+var_4], 0FFFFFFFFh
 
 loc_465BD1:                             ; CODE XREF: sub_465840+11C↑j
@@ -161045,12 +161048,12 @@ loc_466FBC:                             ; CODE XREF: sub_466FA0+B↑j
                 push    5
                 mov     [esi+34h], ecx
                 mov     ecx, g_fontMgr
-                call    sub_4CCEE0
+                call    QgfFontMgr_LineHeight
                 mov     ecx, g_fontMgr
                 push    5
                 push    edi
                 mov     [esp+18h+arg_0], eax
-                call    sub_4CCDC0
+                call    QgfFontMgr_TextWidth
                 mov     ebp, eax
                 mov     [esp+10h+arg_C], ebp
                 fild    [esp+10h+arg_C]
@@ -161069,7 +161072,7 @@ loc_466FBC:                             ; CODE XREF: sub_466FA0+B↑j
                 mov     ebx, eax
                 push    ebx
                 push    edi
-                call    sub_4CCE90
+                call    QgfFontMgr_LineCount
                 mov     edi, eax
                 cmp     edi, 1
                 jnz     short loc_46703A
@@ -161085,7 +161088,7 @@ loc_46703A:                             ; CODE XREF: sub_466FA0+90↑j
                 mov     ecx, g_fontMgr
                 push    5
                 mov     ebp, [eax+4]
-                call    sub_4CCEE0
+                call    QgfFontMgr_LineHeight
                 imul    eax, edi
                 mov     edx, [esp+10h+arg_4]
                 lea     ecx, [eax+ebp+4]
@@ -161273,7 +161276,7 @@ loc_46717B:                             ; CODE XREF: sub_467110+53↑j
                 push    ecx
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 push    edi
-                call    sub_43F130
+                call    Screen_FrameColour
                 mov     [esp+44h+var_24], 0
                 mov     [esp+44h+var_20], 0
                 mov     [esp+44h+var_1C], 0
@@ -161684,7 +161687,7 @@ arg_10          = dword ptr  14h
                 push    ecx
                 mov     ecx, g_fontMgr
                 push    edx
-                call    sub_4CCF00
+                call    QgfFontMgr_DrawAligned
                 mov     eax, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 lea     ecx, [eax+88h]
                 call    sub_41E940
@@ -161720,7 +161723,7 @@ arg_10          = dword ptr  14h
                 push    ecx
                 mov     ecx, g_fontMgr
                 push    edx
-                call    sub_4CD0D0
+                call    QgfFontMgr_DrawWrapped
                 mov     eax, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 lea     ecx, [eax+88h]
                 call    sub_41E940
@@ -171935,7 +171938,7 @@ loc_46E848:                             ; CODE XREF: sub_46DFD0+869↑j
                 push    5
                 push    edx
                 mov     byte ptr [esp+70h+var_4], 5
-                call    sub_4CCF00
+                call    QgfFontMgr_DrawAligned
                 mov     eax, [ebx+1Ch]
                 mov     [esp+5Ch+var_4], 0FFFFFFFFh
                 mov     eax, [eax+274h]
@@ -172677,7 +172680,7 @@ sub_46F010      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_46F040      proc near               ; CODE XREF: sub_472230+839↓p
+sub_46F040      proc near               ; CODE XREF: QGTalkMgr_Draw+839↓p
 
 var_20          = dword ptr -20h
 var_1C          = dword ptr -1Ch
@@ -173816,7 +173819,7 @@ loc_46FBFB:                             ; CODE XREF: QGTalkMgr_Reset+2F0↑j
                 call    dword ptr [edx+4]
                 mov     ecx, g_fontMgr
                 push    eax
-                call    sub_4CCF00
+                call    QgfFontMgr_DrawAligned
                 mov     [esp+54h+var_24], 33333333h
                 mov     dword ptr [esp+54h+var_20], 3FD33333h
                 mov     dword ptr [esp+54h+var_1C], 33333333h
@@ -173829,7 +173832,7 @@ loc_46FBFB:                             ; CODE XREF: QGTalkMgr_Reset+2F0↑j
                 push    ecx
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     byte ptr [esp+5Ch+var_4], 4
-                call    sub_43F130
+                call    Screen_FrameColour
                 mov     edx, [esp+54h+var_30]
                 mov     ecx, [esp+54h+var_28]
                 mov     eax, 13h
@@ -173872,7 +173875,7 @@ loc_46FCE3:                             ; CODE XREF: QGTalkMgr_Reset+3E0↑j
                 call    dword ptr [eax+4]
                 mov     ecx, g_fontMgr
                 push    eax
-                call    sub_4CCF00
+                call    QgfFontMgr_DrawAligned
                 mov     [esp+54h+var_24], 33333333h
                 mov     dword ptr [esp+54h+var_20], 3FD33333h
                 mov     dword ptr [esp+54h+var_1C], 33333333h
@@ -173885,7 +173888,7 @@ loc_46FCE3:                             ; CODE XREF: QGTalkMgr_Reset+3E0↑j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 push    edx
                 mov     byte ptr [esp+5Ch+var_4], 7
-                call    sub_43F130
+                call    Screen_FrameColour
                 cmp     edi, ebx
                 mov     byte ptr [esp+54h+var_4], bl
                 jz      loc_46FE82
@@ -173921,7 +173924,7 @@ loc_46FCE3:                             ; CODE XREF: QGTalkMgr_Reset+3E0↑j
                 call    dword ptr [eax+4]
                 mov     ecx, g_fontMgr
                 push    eax
-                call    sub_4CCF00
+                call    QgfFontMgr_DrawAligned
                 mov     [esp+54h+var_24], 33333333h
                 mov     dword ptr [esp+54h+var_20], 3FD33333h
                 mov     dword ptr [esp+54h+var_1C], 33333333h
@@ -173934,7 +173937,7 @@ loc_46FCE3:                             ; CODE XREF: QGTalkMgr_Reset+3E0↑j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 push    edx
                 mov     byte ptr [esp+5Ch+var_4], 9
-                call    sub_43F130
+                call    Screen_FrameColour
                 mov     byte ptr [esp+54h+var_4], bl
 
 loc_46FE82:                             ; CODE XREF: QGTalkMgr_Reset+4B3↑j
@@ -173999,7 +174002,7 @@ sub_46FEB0      endp
 
 
 sub_46FF20      proc near               ; CODE XREF: QGTalkMgr_Reset+594↑p
-                                        ; sub_472230+11F3↓p ...
+                                        ; QGTalkMgr_Draw+11F3↓p ...
 
 var_68          = dword ptr -68h
 var_64          = dword ptr -64h
@@ -174795,7 +174798,7 @@ loc_470D1C:                             ; CODE XREF: sub_46FF20+DF2↑j
                 call    dword ptr [edx+4]
                 mov     ecx, g_fontMgr
                 push    eax
-                call    sub_4CCF00
+                call    QgfFontMgr_DrawAligned
                 mov     dword ptr [ebp+0D8h], 1
                 mov     [ebp+0C8h], ebx
                 mov     byte ptr [esp+78h+var_4], 0
@@ -174864,7 +174867,7 @@ loc_470E19:                             ; CODE XREF: sub_46FF20+EEF↑j
                 call    dword ptr [edx+4]
                 mov     ecx, g_fontMgr
                 push    eax
-                call    sub_4CCF00
+                call    QgfFontMgr_DrawAligned
                 mov     [ebp+0D8h], ebx
                 mov     [ebp+0C8h], ebx
                 mov     byte ptr [esp+78h+var_4], 0
@@ -177124,9 +177127,10 @@ loc_47221D:                             ; CODE XREF: .text:00472212↑j
 
 ; =============== S U B R O U T I N E =======================================
 
+; (?) per frame: caption box and text, talker panels
 ; Attributes: fuzzy-sp
 
-sub_472230      proc near               ; CODE XREF: QG_DrawDebugInfo+163F↑p
+QGTalkMgr_Draw  proc near               ; CODE XREF: QG_DrawDebugInfo+163F↑p
 
 var_11C         = qword ptr -11Ch
 var_108         = dword ptr -108h
@@ -177189,7 +177193,7 @@ var_4           = dword ptr -4
                 jmp     loc_4728A0
 ; ---------------------------------------------------------------------------
 
-loc_47227B:                             ; CODE XREF: sub_472230+3F↑j
+loc_47227B:                             ; CODE XREF: QGTalkMgr_Draw+3F↑j
                 mov     eax, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     ecx, [eax+68h]
                 test    ecx, ecx
@@ -177216,11 +177220,11 @@ loc_47227B:                             ; CODE XREF: sub_472230+3F↑j
                 jmp     short loc_4722CB
 ; ---------------------------------------------------------------------------
 
-loc_4722C9:                             ; CODE XREF: sub_472230+7F↑j
-                                        ; sub_472230+90↑j
+loc_4722C9:                             ; CODE XREF: QGTalkMgr_Draw+7F↑j
+                                        ; QGTalkMgr_Draw+90↑j
                 xor     eax, eax
 
-loc_4722CB:                             ; CODE XREF: sub_472230+97↑j
+loc_4722CB:                             ; CODE XREF: QGTalkMgr_Draw+97↑j
                 test    al, al
                 jz      loc_4725E0
                 mov     eax, [esi]
@@ -177238,7 +177242,7 @@ loc_4722CB:                             ; CODE XREF: sub_472230+97↑j
                 jmp     loc_4725B7
 ; ---------------------------------------------------------------------------
 
-loc_472306:                             ; CODE XREF: sub_472230+C7↑j
+loc_472306:                             ; CODE XREF: QGTalkMgr_Draw+C7↑j
                 mov     ecx, [eax+590h]
                 test    ecx, ecx
                 jle     short loc_47231D
@@ -177246,7 +177250,7 @@ loc_472306:                             ; CODE XREF: sub_472230+C7↑j
                 jmp     loc_4725B7
 ; ---------------------------------------------------------------------------
 
-loc_47231D:                             ; CODE XREF: sub_472230+DE↑j
+loc_47231D:                             ; CODE XREF: QGTalkMgr_Draw+DE↑j
                 cmp     [esp+114h+var_F4], 2
                 jnz     loc_4725B7
                 test    ebx, ebx
@@ -177266,14 +177270,14 @@ loc_47231D:                             ; CODE XREF: sub_472230+DE↑j
                 jmp     short loc_47236F
 ; ---------------------------------------------------------------------------
 
-loc_47235E:                             ; CODE XREF: sub_472230+111↑j
+loc_47235E:                             ; CODE XREF: QGTalkMgr_Draw+111↑j
                 mov     eax, [edi]
                 mov     ecx, [esi+50h]
                 add     eax, 0Ch
                 add     ecx, 0Ch
                 lea     edx, [eax-260h]
 
-loc_47236F:                             ; CODE XREF: sub_472230+12C↑j
+loc_47236F:                             ; CODE XREF: QGTalkMgr_Draw+12C↑j
                 mov     edi, edx
                 sar     edi, 1Fh
                 not     edi
@@ -177312,7 +177316,7 @@ loc_47236F:                             ; CODE XREF: sub_472230+12C↑j
                 jmp     loc_4725B7
 ; ---------------------------------------------------------------------------
 
-loc_4723FE:                             ; CODE XREF: sub_472230+FA↑j
+loc_4723FE:                             ; CODE XREF: QGTalkMgr_Draw+FA↑j
                 mov     eax, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     ebx, [eax+0BCh]
                 test    ebx, ebx
@@ -177346,14 +177350,14 @@ loc_4723FE:                             ; CODE XREF: sub_472230+FA↑j
                 push    7
                 push    edx
                 and     edi, 0FFFFFFFEh
-                call    sub_4CCDC0
+                call    QgfFontMgr_TextWidth
                 mov     ecx, g_fontMgr
                 mov     ebx, [esi+50h]
                 mov     ebp, eax
                 push    7
                 add     ebp, 3
                 and     ebp, 0FFFFFFFCh
-                call    sub_4CCEE0
+                call    QgfFontMgr_LineHeight
                 lea     ecx, [eax+ebx+13h]
                 lea     eax, [edi+10h]
                 add     ebx, 10h
@@ -177374,7 +177378,7 @@ loc_4723FE:                             ; CODE XREF: sub_472230+FA↑j
                 add     edi, edx
                 mov     [esp+114h+var_104], edi
 
-loc_4724D8:                             ; CODE XREF: sub_472230+294↑j
+loc_4724D8:                             ; CODE XREF: QGTalkMgr_Draw+294↑j
                 mov     eax, [esp+114h+var_F0]
                 mov     eax, [eax+0Ch]
                 cmp     ecx, eax
@@ -177386,11 +177390,11 @@ loc_4724D8:                             ; CODE XREF: sub_472230+294↑j
                 add     ecx, edx
                 mov     [esp+114h+var_100], ecx
 
-loc_4724F5:                             ; CODE XREF: sub_472230+2B1↑j
+loc_4724F5:                             ; CODE XREF: QGTalkMgr_Draw+2B1↑j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 lea     eax, [esp+114h+var_104]
                 push    eax
-                call    sub_43F390
+                call    Screen_FrameLighten
                 mov     ebx, [esp+114h+var_104]
                 mov     edi, [esp+114h+var_100]
                 mov     edx, [esp+114h+var_FC]
@@ -177406,7 +177410,7 @@ loc_4724F5:                             ; CODE XREF: sub_472230+2B1↑j
                 mov     [esp+118h+var_104], ebx
                 mov     [esp+118h+var_100], edi
                 mov     [esp+118h+var_FC], edx
-                call    sub_43F2A0
+                call    Screen_HalveRect
                 mov     [esp+114h+var_BC], 0
                 mov     [esp+114h+var_B8], 3FF00000h
                 mov     [esp+114h+var_B4], 0
@@ -177431,14 +177435,14 @@ loc_4724F5:                             ; CODE XREF: sub_472230+2B1↑j
                 push    ecx
                 mov     ecx, g_fontMgr
                 mov     byte ptr [esp+128h+var_4], 4
-                call    sub_4CCF00
+                call    QgfFontMgr_DrawAligned
 
-loc_4725AC:                             ; CODE XREF: sub_472230+1FE↑j
-                                        ; sub_472230+219↑j ...
+loc_4725AC:                             ; CODE XREF: QGTalkMgr_Draw+1FE↑j
+                                        ; QGTalkMgr_Draw+219↑j ...
                 mov     [esp+114h+var_4], 0FFFFFFFFh
 
-loc_4725B7:                             ; CODE XREF: sub_472230+D1↑j
-                                        ; sub_472230+E8↑j ...
+loc_4725B7:                             ; CODE XREF: QGTalkMgr_Draw+D1↑j
+                                        ; QGTalkMgr_Draw+E8↑j ...
                 mov     edx, [esp+114h+var_F4]
                 mov     eax, [esi+78h]
                 cmp     eax, edx
@@ -177452,7 +177456,7 @@ loc_4725B7:                             ; CODE XREF: sub_472230+D1↑j
                 jmp     loc_4728A0
 ; ---------------------------------------------------------------------------
 
-loc_4725E0:                             ; CODE XREF: sub_472230+9D↑j
+loc_4725E0:                             ; CODE XREF: QGTalkMgr_Draw+9D↑j
                 mov     eax, [esi+78h]
                 test    eax, eax
                 jz      short loc_4725F8
@@ -177461,7 +177465,7 @@ loc_4725E0:                             ; CODE XREF: sub_472230+9D↑j
                 call    ds:SetCursor
                 mov     dword ptr [esi+78h], 0
 
-loc_4725F8:                             ; CODE XREF: sub_472230+3B5↑j
+loc_4725F8:                             ; CODE XREF: QGTalkMgr_Draw+3B5↑j
                 mov     eax, [esi+0C6Ch]
                 mov     ecx, [esi+0C74h]
                 mov     edx, [edi]
@@ -177480,11 +177484,11 @@ loc_4725F8:                             ; CODE XREF: sub_472230+3B5↑j
                 jmp     short loc_47262E
 ; ---------------------------------------------------------------------------
 
-loc_47262C:                             ; CODE XREF: sub_472230+3DC↑j
-                                        ; sub_472230+3F3↑j
+loc_47262C:                             ; CODE XREF: QGTalkMgr_Draw+3DC↑j
+                                        ; QGTalkMgr_Draw+3F3↑j
                 xor     eax, eax
 
-loc_47262E:                             ; CODE XREF: sub_472230+3FA↑j
+loc_47262E:                             ; CODE XREF: QGTalkMgr_Draw+3FA↑j
                 test    al, al
                 jz      loc_4728A0
                 mov     edi, [edi]
@@ -177523,7 +177527,7 @@ loc_47262E:                             ; CODE XREF: sub_472230+3FA↑j
                 dec     ecx
                 sub     edx, eax
 
-loc_4726AC:                             ; CODE XREF: sub_472230+486↓j
+loc_4726AC:                             ; CODE XREF: QGTalkMgr_Draw+486↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edx+ecx]
@@ -177538,13 +177542,13 @@ loc_4726AC:                             ; CODE XREF: sub_472230+486↓j
                 test    cl, cl
                 jz      short loc_4726E2
 
-loc_4726DA:                             ; CODE XREF: sub_472230+4B0↓j
+loc_4726DA:                             ; CODE XREF: QGTalkMgr_Draw+4B0↓j
                 mov     cl, [eax+1]
                 inc     eax
                 test    cl, cl
                 jnz     short loc_4726DA
 
-loc_4726E2:                             ; CODE XREF: sub_472230+4A8↑j
+loc_4726E2:                             ; CODE XREF: QGTalkMgr_Draw+4A8↑j
                 push    eax
                 push    offset asc_54A038 ; " ("
                 call    sub_45EB80
@@ -177554,13 +177558,13 @@ loc_4726E2:                             ; CODE XREF: sub_472230+4A8↑j
                 lea     eax, [esp+114h+var_5C]
                 jz      short loc_47270A
 
-loc_472702:                             ; CODE XREF: sub_472230+4D8↓j
+loc_472702:                             ; CODE XREF: QGTalkMgr_Draw+4D8↓j
                 mov     cl, [eax+1]
                 inc     eax
                 test    cl, cl
                 jnz     short loc_472702
 
-loc_47270A:                             ; CODE XREF: sub_472230+4D0↑j
+loc_47270A:                             ; CODE XREF: QGTalkMgr_Draw+4D0↑j
                 push    eax
                 push    ebp
                 call    sub_474330
@@ -177570,19 +177574,19 @@ loc_47270A:                             ; CODE XREF: sub_472230+4D0↑j
                 lea     eax, [esp+114h+var_5C]
                 jz      short loc_47272E
 
-loc_472726:                             ; CODE XREF: sub_472230+4FC↓j
+loc_472726:                             ; CODE XREF: QGTalkMgr_Draw+4FC↓j
                 mov     cl, [eax+1]
                 inc     eax
                 test    cl, cl
                 jnz     short loc_472726
 
-loc_47272E:                             ; CODE XREF: sub_472230+4F4↑j
+loc_47272E:                             ; CODE XREF: QGTalkMgr_Draw+4F4↑j
                 push    eax
                 push    offset asc_5569F8 ; ")"
                 call    sub_45EB80
                 add     esp, 8
 
-loc_47273C:                             ; CODE XREF: sub_472230+496↑j
+loc_47273C:                             ; CODE XREF: QGTalkMgr_Draw+496↑j
                 mov     edx, [esi+0C6Ch]
                 lea     ecx, [edi+edi*4]
                 lea     eax, [esp+114h+var_5C]
@@ -177590,7 +177594,7 @@ loc_47273C:                             ; CODE XREF: sub_472230+496↑j
                 lea     ebx, [edx+ecx*8+14h]
                 mov     ecx, g_fontMgr
                 push    eax
-                call    sub_4CCDC0
+                call    QgfFontMgr_TextWidth
                 mov     ecx, [esp+114h+var_F0]
                 mov     edi, eax
                 add     edi, 3
@@ -177599,7 +177603,7 @@ loc_47273C:                             ; CODE XREF: sub_472230+496↑j
                 mov     ecx, g_fontMgr
                 and     edi, 0FFFFFFFCh
                 sub     ebp, 2
-                call    sub_4CCEE0
+                call    QgfFontMgr_LineHeight
                 mov     edx, [esp+114h+var_F0]
                 mov     [esp+114h+var_F8], ebp
                 sar     edi, 1
@@ -177625,7 +177629,7 @@ loc_47273C:                             ; CODE XREF: sub_472230+496↑j
                 jmp     short loc_4727DD
 ; ---------------------------------------------------------------------------
 
-loc_4727C4:                             ; CODE XREF: sub_472230+582↑j
+loc_4727C4:                             ; CODE XREF: QGTalkMgr_Draw+582↑j
                 mov     ecx, [esp+114h+var_F0]
                 mov     ecx, [ecx+8]
                 cmp     edi, ecx
@@ -177636,12 +177640,12 @@ loc_4727C4:                             ; CODE XREF: sub_472230+582↑j
                 add     eax, edx
                 mov     [esp+114h+var_104], eax
 
-loc_4727DD:                             ; CODE XREF: sub_472230+592↑j
-                                        ; sub_472230+59D↑j
+loc_4727DD:                             ; CODE XREF: QGTalkMgr_Draw+592↑j
+                                        ; QGTalkMgr_Draw+59D↑j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 lea     eax, [esp+114h+var_104]
                 push    eax
-                call    sub_43F390
+                call    Screen_FrameLighten
                 mov     ebx, [esp+114h+var_104]
                 mov     edi, [esp+114h+var_100]
                 mov     edx, [esp+114h+var_FC]
@@ -177657,7 +177661,7 @@ loc_4727DD:                             ; CODE XREF: sub_472230+592↑j
                 mov     [esp+118h+var_104], ebx
                 mov     [esp+118h+var_100], edi
                 mov     [esp+118h+var_FC], edx
-                call    sub_43F2A0
+                call    Screen_HalveRect
                 mov     [esp+114h+var_BC], 0
                 mov     [esp+114h+var_B8], 3FF00000h
                 mov     [esp+114h+var_B4], 0
@@ -177682,11 +177686,11 @@ loc_4727DD:                             ; CODE XREF: sub_472230+592↑j
                 push    ecx
                 mov     ecx, g_fontMgr
                 mov     byte ptr [esp+128h+var_4], 8
-                call    sub_4CCF00
+                call    QgfFontMgr_DrawAligned
                 mov     [esp+114h+var_4], 0FFFFFFFFh
 
-loc_4728A0:                             ; CODE XREF: sub_472230+46↑j
-                                        ; sub_472230+55↑j ...
+loc_4728A0:                             ; CODE XREF: QGTalkMgr_Draw+46↑j
+                                        ; QGTalkMgr_Draw+55↑j ...
                 xor     eax, eax
                 lea     edx, [esi+0C7Ch]
                 mov     [esp+114h+var_C4], eax
@@ -177694,7 +177698,7 @@ loc_4728A0:                             ; CODE XREF: sub_472230+46↑j
                 mov     [esp+114h+var_F0], edx
                 lea     ebp, [esi+0A60h]
 
-loc_4728BA:                             ; CODE XREF: sub_472230+7D6↓j
+loc_4728BA:                             ; CODE XREF: QGTalkMgr_Draw+7D6↓j
                 mov     eax, [ebp+30h]
                 test    eax, eax
                 jz      loc_4729DF
@@ -177750,7 +177754,7 @@ loc_4728BA:                             ; CODE XREF: sub_472230+7D6↓j
                 push    ecx
                 mov     ecx, g_fontMgr
                 mov     byte ptr [esp+128h+var_4], 0Ah
-                call    sub_4CCF00
+                call    QgfFontMgr_DrawAligned
                 lea     edx, [esp+114h+var_BC]
                 or      ebx, 0FFFFFFFFh
                 push    edx
@@ -177764,8 +177768,8 @@ loc_4728BA:                             ; CODE XREF: sub_472230+7D6↓j
                 call    dword ptr [edx]
                 mov     [esp+114h+var_4], ebx
 
-loc_4729DF:                             ; CODE XREF: sub_472230+68F↑j
-                                        ; sub_472230+69C↑j
+loc_4729DF:                             ; CODE XREF: QGTalkMgr_Draw+68F↑j
+                                        ; QGTalkMgr_Draw+69C↑j
                 mov     eax, [esp+114h+var_C4]
                 mov     ebx, [esp+114h+var_F0]
                 inc     eax
@@ -177784,7 +177788,7 @@ loc_4729DF:                             ; CODE XREF: sub_472230+68F↑j
                 or      ebx, 0FFFFFFFFh
                 mov     ebp, 0Ch
 
-loc_472A1E:                             ; CODE XREF: sub_472230+825↓j
+loc_472A1E:                             ; CODE XREF: QGTalkMgr_Draw+825↓j
                 mov     eax, [edi]
                 push    0
                 mov     ecx, edi
@@ -177802,29 +177806,29 @@ loc_472A1E:                             ; CODE XREF: sub_472230+825↓j
                 call    dword ptr [edx]
                 mov     [esp+114h+var_4], ebx
 
-loc_472A50:                             ; CODE XREF: sub_472230+7F9↑j
+loc_472A50:                             ; CODE XREF: QGTalkMgr_Draw+7F9↑j
                 mov     edi, [edi+8]
                 test    edi, edi
                 jnz     short loc_472A1E
                 jmp     short loc_472A5C
 ; ---------------------------------------------------------------------------
 
-loc_472A59:                             ; CODE XREF: sub_472230+7E4↑j
+loc_472A59:                             ; CODE XREF: QGTalkMgr_Draw+7E4↑j
                 or      ebx, 0FFFFFFFFh
 
-loc_472A5C:                             ; CODE XREF: sub_472230+827↑j
+loc_472A5C:                             ; CODE XREF: QGTalkMgr_Draw+827↑j
                 mov     ecx, [esi+0B8h]
                 test    ecx, ecx
                 jz      short loc_472A74
 
-loc_472A66:                             ; CODE XREF: sub_472230+842↓j
+loc_472A66:                             ; CODE XREF: QGTalkMgr_Draw+842↓j
                 mov     edi, [ecx+8]
                 call    sub_46F040
                 test    edi, edi
                 mov     ecx, edi
                 jnz     short loc_472A66
 
-loc_472A74:                             ; CODE XREF: sub_472230+834↑j
+loc_472A74:                             ; CODE XREF: QGTalkMgr_Draw+834↑j
                 mov     eax, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     ecx, [eax+144h]
                 test    ecx, ecx
@@ -177846,7 +177850,7 @@ loc_472A74:                             ; CODE XREF: sub_472230+834↑j
                 mov     eax, [eax+0Ch]
                 fadd    dword ptr [eax+0Ch]
 
-loc_472AC1:                             ; CODE XREF: sub_472230+889↑j
+loc_472AC1:                             ; CODE XREF: QGTalkMgr_Draw+889↑j
                 test    ecx, ecx
                 jnz     loc_472DB0
                 fld     dbl_5665B0
@@ -177880,7 +177884,7 @@ loc_472AC1:                             ; CODE XREF: sub_472230+889↑j
                 call    dword ptr [edx]
                 mov     [esp+114h+var_4], ebx
 
-loc_472B33:                             ; CODE XREF: sub_472230+8C7↑j
+loc_472B33:                             ; CODE XREF: QGTalkMgr_Draw+8C7↑j
                 mov     eax, g_game
                 fld     qword ptr [eax+0F8h]
                 call    __ftol
@@ -177900,19 +177904,19 @@ loc_472B33:                             ; CODE XREF: sub_472230+8C7↑j
                 jle     short loc_472B6E
                 sub     ebp, 0Ch
 
-loc_472B6E:                             ; CODE XREF: sub_472230+939↑j
+loc_472B6E:                             ; CODE XREF: QGTalkMgr_Draw+939↑j
                 mov     eax, [esi+0A58h]
                 mov     [esp+114h+var_D4], eax
                 jmp     short loc_472B83
 ; ---------------------------------------------------------------------------
 
-loc_472B7A:                             ; CODE XREF: sub_472230+937↑j
+loc_472B7A:                             ; CODE XREF: QGTalkMgr_Draw+937↑j
                 test    ebp, ebp
                 jnz     short loc_472B83
                 mov     ebp, 0Ch
 
-loc_472B83:                             ; CODE XREF: sub_472230+948↑j
-                                        ; sub_472230+94C↑j
+loc_472B83:                             ; CODE XREF: QGTalkMgr_Draw+948↑j
+                                        ; QGTalkMgr_Draw+94C↑j
                 lea     ecx, [esp+114h+var_7C]
                 push    ecx
                 push    ebp
@@ -177962,18 +177966,18 @@ loc_472B83:                             ; CODE XREF: sub_472230+948↑j
                 test    cl, cl
                 jz      short loc_472C2F
 
-loc_472C27:                             ; CODE XREF: sub_472230+9FD↓j
+loc_472C27:                             ; CODE XREF: QGTalkMgr_Draw+9FD↓j
                 mov     cl, [eax+1]
                 inc     eax
                 test    cl, cl
                 jnz     short loc_472C27
 
-loc_472C2F:                             ; CODE XREF: sub_472230+9F5↑j
+loc_472C2F:                             ; CODE XREF: QGTalkMgr_Draw+9F5↑j
                 mov     edx, [esp+114h+var_D4]
                 lea     ecx, [eax-1]
                 sub     edx, eax
 
-loc_472C38:                             ; CODE XREF: sub_472230+A12↓j
+loc_472C38:                             ; CODE XREF: QGTalkMgr_Draw+A12↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edx+ecx]
@@ -177986,7 +177990,7 @@ loc_472C38:                             ; CODE XREF: sub_472230+A12↓j
                 dec     ecx
                 sub     edx, eax
 
-loc_472C55:                             ; CODE XREF: sub_472230+A2F↓j
+loc_472C55:                             ; CODE XREF: QGTalkMgr_Draw+A2F↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edx+ecx]
@@ -177999,18 +178003,18 @@ loc_472C55:                             ; CODE XREF: sub_472230+A2F↓j
                 lea     eax, [esp+114h+var_9C]
                 jz      short loc_472C7D
 
-loc_472C75:                             ; CODE XREF: sub_472230+A4B↓j
+loc_472C75:                             ; CODE XREF: QGTalkMgr_Draw+A4B↓j
                 mov     cl, [eax+1]
                 inc     eax
                 test    cl, cl
                 jnz     short loc_472C75
 
-loc_472C7D:                             ; CODE XREF: sub_472230+A43↑j
+loc_472C7D:                             ; CODE XREF: QGTalkMgr_Draw+A43↑j
                 mov     edx, offset dword_53FC28
                 lea     ecx, [eax-1]
                 sub     edx, eax
 
-loc_472C87:                             ; CODE XREF: sub_472230+A61↓j
+loc_472C87:                             ; CODE XREF: QGTalkMgr_Draw+A61↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edx+ecx]
@@ -178024,13 +178028,13 @@ loc_472C87:                             ; CODE XREF: sub_472230+A61↓j
                 lea     eax, [esp+114h+var_9C]
                 jz      short loc_472CB3
 
-loc_472CAB:                             ; CODE XREF: sub_472230+A81↓j
+loc_472CAB:                             ; CODE XREF: QGTalkMgr_Draw+A81↓j
                 mov     dl, [eax+1]
                 inc     eax
                 test    dl, dl
                 jnz     short loc_472CAB
 
-loc_472CB3:                             ; CODE XREF: sub_472230+A79↑j
+loc_472CB3:                             ; CODE XREF: QGTalkMgr_Draw+A79↑j
                 push    eax
                 push    ecx
                 call    sub_474330
@@ -178067,7 +178071,7 @@ loc_472CB3:                             ; CODE XREF: sub_472230+A79↑j
                 push    5
                 push    edx
                 mov     byte ptr [esp+128h+var_4], 12h
-                call    sub_4CCF00
+                call    QgfFontMgr_DrawAligned
                 mov     [esp+114h+var_EC], 0
                 mov     [esp+114h+var_E8], 3FF00000h
                 mov     [esp+114h+var_E4], 0
@@ -178088,7 +178092,7 @@ loc_472CB3:                             ; CODE XREF: sub_472230+A79↑j
                 jmp     loc_4730B7
 ; ---------------------------------------------------------------------------
 
-loc_472DB0:                             ; CODE XREF: sub_472230+893↑j
+loc_472DB0:                             ; CODE XREF: QGTalkMgr_Draw+893↑j
                 mov     eax, [esi+0CA8h]
                 test    eax, eax
                 jz      loc_4730CF
@@ -178129,20 +178133,20 @@ loc_472DB0:                             ; CODE XREF: sub_472230+893↑j
                 sub     ecx, 0Ch
                 mov     [esp+114h+var_D4], ecx
 
-loc_472E40:                             ; CODE XREF: sub_472230+C07↑j
+loc_472E40:                             ; CODE XREF: QGTalkMgr_Draw+C07↑j
                 mov     eax, [esi+0A58h]
                 mov     [esp+114h+var_C4], eax
                 jmp     short loc_472E59
 ; ---------------------------------------------------------------------------
 
-loc_472E4C:                             ; CODE XREF: sub_472230+C05↑j
+loc_472E4C:                             ; CODE XREF: QGTalkMgr_Draw+C05↑j
                 test    ecx, ecx
                 jnz     short loc_472E59
                 mov     ecx, 0Ch
                 mov     [esp+114h+var_D4], ecx
 
-loc_472E59:                             ; CODE XREF: sub_472230+C1A↑j
-                                        ; sub_472230+C1E↑j
+loc_472E59:                             ; CODE XREF: QGTalkMgr_Draw+C1A↑j
+                                        ; QGTalkMgr_Draw+C1E↑j
                 xor     edi, edi
                 mov     byte ptr [esp+114h+var_F4], 0
                 test    ecx, ecx
@@ -178150,8 +178154,8 @@ loc_472E59:                             ; CODE XREF: sub_472230+C1A↑j
                 mov     byte ptr [esp+114h+var_F4], 1
                 neg     ecx
 
-loc_472E6B:                             ; CODE XREF: sub_472230+C32↑j
-                                        ; sub_472230+C60↓j
+loc_472E6B:                             ; CODE XREF: QGTalkMgr_Draw+C32↑j
+                                        ; QGTalkMgr_Draw+C60↓j
                 mov     eax, ecx
                 mov     ebx, 0Ah
                 cdq
@@ -178174,8 +178178,8 @@ loc_472E6B:                             ; CODE XREF: sub_472230+C32↑j
                 mov     byte ptr [esp+114h+var_BC], 2Dh ; '-'
                 mov     eax, 1
 
-loc_472EA6:                             ; CODE XREF: sub_472230+C6A↑j
-                                        ; sub_472230+C82↓j
+loc_472EA6:                             ; CODE XREF: QGTalkMgr_Draw+C6A↑j
+                                        ; QGTalkMgr_Draw+C82↓j
                 mov     dl, byte ptr [esp+edi+114h+var_108+3]
                 dec     edi
                 mov     byte ptr [esp+eax+114h+var_BC], dl
@@ -178228,18 +178232,18 @@ loc_472EA6:                             ; CODE XREF: sub_472230+C6A↑j
                 test    cl, cl
                 jz      short loc_472F43
 
-loc_472F3B:                             ; CODE XREF: sub_472230+D11↓j
+loc_472F3B:                             ; CODE XREF: QGTalkMgr_Draw+D11↓j
                 mov     cl, [eax+1]
                 inc     eax
                 test    cl, cl
                 jnz     short loc_472F3B
 
-loc_472F43:                             ; CODE XREF: sub_472230+D09↑j
+loc_472F43:                             ; CODE XREF: QGTalkMgr_Draw+D09↑j
                 mov     edx, [esp+114h+var_C4]
                 lea     ecx, [eax-1]
                 sub     edx, eax
 
-loc_472F4C:                             ; CODE XREF: sub_472230+D26↓j
+loc_472F4C:                             ; CODE XREF: QGTalkMgr_Draw+D26↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edx+ecx]
@@ -178252,7 +178256,7 @@ loc_472F4C:                             ; CODE XREF: sub_472230+D26↓j
                 dec     ecx
                 sub     edx, eax
 
-loc_472F69:                             ; CODE XREF: sub_472230+D43↓j
+loc_472F69:                             ; CODE XREF: QGTalkMgr_Draw+D43↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edx+ecx]
@@ -178265,18 +178269,18 @@ loc_472F69:                             ; CODE XREF: sub_472230+D43↓j
                 lea     eax, [esp+114h+var_9C]
                 jz      short loc_472F91
 
-loc_472F89:                             ; CODE XREF: sub_472230+D5F↓j
+loc_472F89:                             ; CODE XREF: QGTalkMgr_Draw+D5F↓j
                 mov     cl, [eax+1]
                 inc     eax
                 test    cl, cl
                 jnz     short loc_472F89
 
-loc_472F91:                             ; CODE XREF: sub_472230+D57↑j
+loc_472F91:                             ; CODE XREF: QGTalkMgr_Draw+D57↑j
                 mov     edx, offset dword_53FC28
                 lea     ecx, [eax-1]
                 sub     edx, eax
 
-loc_472F9B:                             ; CODE XREF: sub_472230+D75↓j
+loc_472F9B:                             ; CODE XREF: QGTalkMgr_Draw+D75↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edx+ecx]
@@ -178290,13 +178294,13 @@ loc_472F9B:                             ; CODE XREF: sub_472230+D75↓j
                 lea     eax, [esp+114h+var_9C]
                 jz      short loc_472FC7
 
-loc_472FBF:                             ; CODE XREF: sub_472230+D95↓j
+loc_472FBF:                             ; CODE XREF: QGTalkMgr_Draw+D95↓j
                 mov     dl, [eax+1]
                 inc     eax
                 test    dl, dl
                 jnz     short loc_472FBF
 
-loc_472FC7:                             ; CODE XREF: sub_472230+D8D↑j
+loc_472FC7:                             ; CODE XREF: QGTalkMgr_Draw+D8D↑j
                 push    eax
                 push    ecx
                 call    sub_474330
@@ -178328,7 +178332,7 @@ loc_472FC7:                             ; CODE XREF: sub_472230+D8D↑j
                 push    ecx
                 mov     ecx, g_fontMgr
                 mov     byte ptr [esp+128h+var_4], 18h
-                call    sub_4CCF00
+                call    QgfFontMgr_DrawAligned
                 mov     [esp+114h+var_EC], 0
                 mov     [esp+114h+var_E8], 3FF00000h
                 mov     [esp+114h+var_E4], 0
@@ -178347,18 +178351,18 @@ loc_472FC7:                             ; CODE XREF: sub_472230+D8D↑j
                 mov     byte ptr [esp+124h+var_4], 1Ah
                 push    ecx
 
-loc_4730B7:                             ; CODE XREF: sub_472230+B7B↑j
+loc_4730B7:                             ; CODE XREF: QGTalkMgr_Draw+B7B↑j
                 mov     ecx, g_fontMgr
-                call    sub_4CCF00
+                call    QgfFontMgr_DrawAligned
                 mov     [esp+114h+var_4], 0FFFFFFFFh
                 jmp     short loc_4730D1
 ; ---------------------------------------------------------------------------
 
-loc_4730CF:                             ; CODE XREF: sub_472230+B88↑j
+loc_4730CF:                             ; CODE XREF: QGTalkMgr_Draw+B88↑j
                 fstp    st
 
-loc_4730D1:                             ; CODE XREF: sub_472230+851↑j
-                                        ; sub_472230+860↑j ...
+loc_4730D1:                             ; CODE XREF: QGTalkMgr_Draw+851↑j
+                                        ; QGTalkMgr_Draw+860↑j ...
                 mov     eax, [esi+0E4h]
                 test    eax, eax
                 jz      loc_4732B6
@@ -178387,8 +178391,8 @@ loc_4730D1:                             ; CODE XREF: sub_472230+851↑j
                 jmp     loc_4732B6
 ; ---------------------------------------------------------------------------
 
-loc_473139:                             ; CODE XREF: sub_472230+EBD↑j
-                                        ; sub_472230+EDC↑j ...
+loc_473139:                             ; CODE XREF: QGTalkMgr_Draw+EBD↑j
+                                        ; QGTalkMgr_Draw+EDC↑j ...
                 mov     ebp, [edx+124h]
                 test    ebp, ebp
                 jz      short loc_473167
@@ -178403,7 +178407,7 @@ loc_473139:                             ; CODE XREF: sub_472230+EBD↑j
                 mov     [esi+0FCh], ecx
                 mov     [esi+104h], eax
 
-loc_473167:                             ; CODE XREF: sub_472230+F11↑j
+loc_473167:                             ; CODE XREF: QGTalkMgr_Draw+F11↑j
                 mov     eax, [esi+0E8h]
                 test    eax, eax
                 jz      loc_47329D
@@ -178432,12 +178436,12 @@ loc_473167:                             ; CODE XREF: sub_472230+F11↑j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 lea     eax, [esp+114h+var_104]
                 push    eax
-                call    sub_43F390
+                call    Screen_FrameLighten
                 jmp     short loc_47322F
 ; ---------------------------------------------------------------------------
 
-loc_4731E2:                             ; CODE XREF: sub_472230+F94↑j
-                                        ; sub_472230+F9E↑j
+loc_4731E2:                             ; CODE XREF: QGTalkMgr_Draw+F94↑j
+                                        ; QGTalkMgr_Draw+F9E↑j
                 mov     [esp+114h+var_EC], 0
                 mov     [esp+114h+var_E8], 3FE00000h
                 mov     [esp+114h+var_E4], 0
@@ -178450,9 +178454,9 @@ loc_4731E2:                             ; CODE XREF: sub_472230+F94↑j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 push    edx
                 mov     byte ptr [esp+11Ch+var_4], 1Ch
-                call    sub_43F130
+                call    Screen_FrameColour
 
-loc_47322F:                             ; CODE XREF: sub_472230+FB0↑j
+loc_47322F:                             ; CODE XREF: QGTalkMgr_Draw+FB0↑j
                 mov     eax, [esp+114h+var_104]
                 mov     edx, [esp+114h+var_FC]
                 mov     ecx, [esi+0FCh]
@@ -178467,7 +178471,7 @@ loc_47322F:                             ; CODE XREF: sub_472230+FB0↑j
                 mov     byte ptr [esp+114h+var_4], 1Dh
                 push    ecx
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
-                call    sub_43F2A0
+                call    Screen_HalveRect
                 mov     ecx, g_fontMgr
                 lea     edx, [esi+118h]
                 push    1
@@ -178477,10 +178481,10 @@ loc_47322F:                             ; CODE XREF: sub_472230+FB0↑j
                 push    7
                 push    eax
                 mov     byte ptr [esp+128h+var_4], bl
-                call    sub_4CD0D0
+                call    QgfFontMgr_DrawWrapped
                 mov     [esp+114h+var_4], 0FFFFFFFFh
 
-loc_47329D:                             ; CODE XREF: sub_472230+F3F↑j
+loc_47329D:                             ; CODE XREF: QGTalkMgr_Draw+F3F↑j
                 test    ebp, ebp
                 jnz     short loc_4732AC
                 mov     ecx, esi
@@ -178488,11 +178492,11 @@ loc_47329D:                             ; CODE XREF: sub_472230+F3F↑j
                 test    eax, eax
                 jz      short loc_4732B6
 
-loc_4732AC:                             ; CODE XREF: sub_472230+106F↑j
+loc_4732AC:                             ; CODE XREF: QGTalkMgr_Draw+106F↑j
                 mov     dword ptr [esi+0E8h], 0
 
-loc_4732B6:                             ; CODE XREF: sub_472230+EA9↑j
-                                        ; sub_472230+F04↑j ...
+loc_4732B6:                             ; CODE XREF: QGTalkMgr_Draw+EA9↑j
+                                        ; QGTalkMgr_Draw+F04↑j ...
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     eax, [esi+0ECh]
                 test    eax, eax
@@ -178526,7 +178530,7 @@ loc_4732B6:                             ; CODE XREF: sub_472230+EA9↑j
                 mov     ebx, 1Eh
                 push    eax
                 mov     [esp+118h+var_4], ebx
-                call    sub_43F390
+                call    Screen_FrameLighten
                 mov     ecx, [esp+114h+var_104]
                 mov     eax, [esp+114h+var_FC]
                 mov     edx, [esi+10Ch]
@@ -178541,7 +178545,7 @@ loc_4732B6:                             ; CODE XREF: sub_472230+EA9↑j
                 lea     edx, [esp+114h+var_D4]
                 push    edx
                 mov     byte ptr [esp+118h+var_4], 1Fh
-                call    sub_43F2A0
+                call    Screen_HalveRect
                 lea     eax, [esi+130h]
                 push    1
                 push    eax
@@ -178551,17 +178555,17 @@ loc_4732B6:                             ; CODE XREF: sub_472230+EA9↑j
                 push    ecx
                 mov     ecx, g_fontMgr
                 mov     byte ptr [esp+128h+var_4], bl
-                call    sub_4CD0D0
+                call    QgfFontMgr_DrawWrapped
                 mov     [esp+114h+var_4], 0FFFFFFFFh
                 jmp     short loc_4733C3
 ; ---------------------------------------------------------------------------
 
-loc_4733B9:                             ; CODE XREF: sub_472230+10B2↑j
-                                        ; sub_472230+10C1↑j
+loc_4733B9:                             ; CODE XREF: QGTalkMgr_Draw+10B2↑j
+                                        ; QGTalkMgr_Draw+10C1↑j
                 mov     dword ptr [esi+0ECh], 0
 
-loc_4733C3:                             ; CODE XREF: sub_472230+109A↑j
-                                        ; sub_472230+1187↑j
+loc_4733C3:                             ; CODE XREF: QGTalkMgr_Draw+109A↑j
+                                        ; QGTalkMgr_Draw+1187↑j
                 mov     edx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     eax, [edx+144h]
                 test    eax, eax
@@ -178576,8 +178580,8 @@ loc_4733C3:                             ; CODE XREF: sub_472230+109A↑j
                 jg      short loc_4733ED
                 mov     cl, 1
 
-loc_4733ED:                             ; CODE XREF: sub_472230+11AD↑j
-                                        ; sub_472230+11B9↑j
+loc_4733ED:                             ; CODE XREF: QGTalkMgr_Draw+11AD↑j
+                                        ; QGTalkMgr_Draw+11B9↑j
                 mov     eax, [esi+0C4h]
                 test    eax, eax
                 jle     short loc_473405
@@ -178587,8 +178591,8 @@ loc_4733ED:                             ; CODE XREF: sub_472230+11AD↑j
                 jg      short loc_473405
                 mov     cl, 1
 
-loc_473405:                             ; CODE XREF: sub_472230+11C5↑j
-                                        ; sub_472230+11D1↑j
+loc_473405:                             ; CODE XREF: QGTalkMgr_Draw+11C5↑j
+                                        ; QGTalkMgr_Draw+11D1↑j
                 mov     eax, [esi+0C8h]
                 test    eax, eax
                 jle     short loc_47341D
@@ -178598,15 +178602,15 @@ loc_473405:                             ; CODE XREF: sub_472230+11C5↑j
                 jg      short loc_47341D
                 mov     cl, 1
 
-loc_47341D:                             ; CODE XREF: sub_472230+11DD↑j
-                                        ; sub_472230+11E9↑j
+loc_47341D:                             ; CODE XREF: QGTalkMgr_Draw+11DD↑j
+                                        ; QGTalkMgr_Draw+11E9↑j
                 test    cl, cl
                 jz      short loc_473428
                 mov     ecx, esi
                 call    sub_46FF20
 
-loc_473428:                             ; CODE XREF: sub_472230+11A1↑j
-                                        ; sub_472230+11EF↑j
+loc_473428:                             ; CODE XREF: QGTalkMgr_Draw+11A1↑j
+                                        ; QGTalkMgr_Draw+11EF↑j
                 mov     eax, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 lea     ecx, [eax+88h]
                 call    sub_41E940
@@ -178620,7 +178624,7 @@ loc_473428:                             ; CODE XREF: sub_472230+11A1↑j
                 pop     ebp
                 retn
 ; } // starts at 472230
-sub_472230      endp
+QGTalkMgr_Draw  endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -179497,13 +179501,13 @@ arg_4           = dword ptr  8
                 push    edi
                 push    ebp
                 push    7
-                call    sub_4CCEE0
+                call    QgfFontMgr_LineHeight
                 mov     ecx, g_fontMgr
                 mov     ebp, eax
                 push    7
                 push    ebx
                 mov     [esp+1Ch+var_4], ebp
-                call    sub_4CCDC0
+                call    QgfFontMgr_TextWidth
                 mov     [esp+14h+arg_0], eax
                 fild    [esp+14h+arg_0]
                 fild    [esp+14h+var_4]
@@ -179519,7 +179523,7 @@ arg_4           = dword ptr  8
                 push    edi
                 push    ebx
                 fstp    st
-                call    sub_4CCE90
+                call    QgfFontMgr_LineCount
                 imul    eax, ebp
                 sar     edi, 1
                 mov     ecx, 140h
@@ -179595,13 +179599,13 @@ arg_4           = dword ptr  8
                 push    edi
                 push    ebp
                 push    7
-                call    sub_4CCEE0
+                call    QgfFontMgr_LineHeight
                 mov     ecx, g_fontMgr
                 mov     ebp, eax
                 push    7
                 push    ebx
                 mov     [esp+1Ch+var_4], ebp
-                call    sub_4CCDC0
+                call    QgfFontMgr_TextWidth
                 mov     [esp+14h+arg_0], eax
                 fild    [esp+14h+arg_0]
                 fild    [esp+14h+var_4]
@@ -179617,7 +179621,7 @@ arg_4           = dword ptr  8
                 push    edi
                 push    ebx
                 fstp    st
-                call    sub_4CCE90
+                call    QgfFontMgr_LineCount
                 imul    eax, ebp
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     edx, 140h
@@ -179933,7 +179937,7 @@ loc_473F33:                             ; CODE XREF: sub_473E40+CF↑j
                 push    ecx
                 mov     ecx, g_fontMgr
                 mov     byte ptr [esp+68h+var_4], 2
-                call    sub_4CCF00
+                call    QgfFontMgr_DrawAligned
                 mov     edi, [esp+54h+var_38]
                 mov     [esp+54h+var_4], 0FFFFFFFFh
 
@@ -183955,7 +183959,7 @@ var_4           = dword ptr -4
                 push    6
                 push    eax
                 mov     [esp+9Ch+var_78], eax
-                call    sub_4CCDC0
+                call    QgfFontMgr_TextWidth
                 cmp     [esp+94h+var_84], 18CE0h
                 jge     short loc_47604B
                 lea     ecx, [eax-60h]
@@ -183966,7 +183970,7 @@ var_4           = dword ptr -4
                 mov     ecx, g_fontMgr
                 sub     eax, edx
                 mov     [esp+98h+var_7C], eax
-                call    sub_4CCEE0
+                call    QgfFontMgr_LineHeight
                 mov     ebp, eax
                 mov     eax, [esp+94h+var_7C]
 
@@ -184084,7 +184088,7 @@ loc_47612E:                             ; CODE XREF: sub_475F60+1B9↑j
                 push    edx
                 push    eax
                 mov     byte ptr [esp+9Ch+var_4], 2
-                call    sub_43F130
+                call    Screen_FrameColour
                 mov     [esp+94h+var_3C], 0
                 mov     [esp+94h+var_38], 0
                 mov     [esp+94h+var_34], 0
@@ -189766,7 +189770,7 @@ loc_47A57B:                             ; CODE XREF: sub_47A4F0+7E↑j
                 push    ecx
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     byte ptr [esp+54h+var_4], bl
-                call    sub_43F130
+                call    Screen_FrameColour
                 mov     [esp+4Ch+var_4], ebp
 
 loc_47A5EE:                             ; CODE XREF: sub_47A4F0+65↑j
@@ -199662,7 +199666,7 @@ arg_8           = dword ptr  0Ch
                 push    ecx
                 mov     ecx, g_fontMgr
                 push    edx
-                call    sub_4CCE00
+                call    QgfFontMgr_LineBreak
                 retn    0Ch
 QGGame_v15C_Fwd_sys_568F60 endp
 
@@ -199931,7 +199935,7 @@ arg_8           = dword ptr  0Ch
                 mov     eax, [esp+4+arg_0]
                 push    edx
                 push    eax
-                call    sub_4CCE90
+                call    QgfFontMgr_LineCount
                 retn    0Ch
 QGGame_v194_Impl endp
 
@@ -199980,7 +199984,7 @@ arg_0           = dword ptr  4
                 mov     eax, [esp+arg_0]
                 mov     ecx, [ecx+68h]
                 push    eax
-                call    sub_4CCEE0
+                call    QgfFontMgr_LineHeight
                 retn    4
 QGGame_v19C_Impl endp
 
@@ -200006,11 +200010,11 @@ arg_8           = dword ptr  0Ch
                 push    eax
                 push    ecx
                 mov     ecx, edi
-                call    sub_4CCE90
+                call    QgfFontMgr_LineCount
                 push    ebx
                 mov     ecx, edi
                 mov     esi, eax
-                call    sub_4CCEE0
+                call    QgfFontMgr_LineHeight
                 imul    esi, eax
                 mov     eax, esi
                 pop     edi
@@ -200036,7 +200040,7 @@ arg_4           = dword ptr  8
                 mov     ecx, [ecx+68h]
                 push    eax
                 push    edx
-                call    sub_4CCDC0
+                call    QgfFontMgr_TextWidth
                 retn    8
 QGGame_v1A4_Impl endp
 
@@ -200102,7 +200106,7 @@ arg_10          = byte ptr  14h
                 push    eax
                 push    edx
                 mov     [esp+14h+var_4], 1
-                call    sub_43F130
+                call    Screen_FrameColour
                 mov     ecx, [esp+0Ch+var_C]
                 mov     large fs:0, ecx
                 add     esp, 0Ch
@@ -319970,8 +319974,8 @@ QgfFont_Free    endp
 
 ; width of a string
 
-QgfFont_TextWidth proc near             ; CODE XREF: sub_4CCDC0+11↓p
-                                        ; sub_4CCF00+5E↓p ...
+QgfFont_TextWidth proc near             ; CODE XREF: QgfFontMgr_TextWidth+11↓p
+                                        ; QgfFontMgr_DrawAligned+5E↓p ...
 
 arg_0           = dword ptr  4
 
@@ -320015,7 +320019,7 @@ QgfFont_TextWidth endp
 ; (str, n): width of the first n characters
 
 QgfFont_TextWidthN proc near            ; CODE XREF: sub_4CCDE0+16↓p
-                                        ; sub_4CCFE0+69↓p ...
+                                        ; QgfFontMgr_DrawLine+69↓p ...
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -320064,7 +320068,7 @@ QgfFont_TextWidthN endp
 
 ; (str, maxWidth): number of characters that fit
 
-QgfFont_FitChars proc near              ; CODE XREF: sub_4CCE00+18↓p
+QgfFont_FitChars proc near              ; CODE XREF: QgfFontMgr_LineBreak+18↓p
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -320113,7 +320117,7 @@ QgfFont_FitChars endp
 
 ; (str, surface, pos, colour (3 doubles), shade flag)
 
-QgfFont_Draw    proc near               ; CODE XREF: sub_4CCF00+C5↓p
+QgfFont_Draw    proc near               ; CODE XREF: QgfFontMgr_DrawAligned+C5↓p
 
 var_30          = dword ptr -30h
 var_2C          = dword ptr -2Ch
@@ -320967,7 +320971,7 @@ QgfFont_Draw    endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4CC3D0      proc near               ; CODE XREF: sub_4CCFE0+D1↓p
+sub_4CC3D0      proc near               ; CODE XREF: QgfFontMgr_DrawLine+D1↓p
 
 var_30          = dword ptr -30h
 var_2C          = dword ptr -2Ch
@@ -322006,8 +322010,9 @@ sub_4CCD90      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (text, style)
 
-sub_4CCDC0      proc near               ; CODE XREF: sub_406830+7D↑p
+QgfFontMgr_TextWidth proc near          ; CODE XREF: sub_406830+7D↑p
                                         ; sub_411C50+C2↑p ...
 
 arg_0           = dword ptr  4
@@ -322020,7 +322025,7 @@ arg_4           = dword ptr  8
                 mov     ecx, [ecx+eax*4+4]
                 call    QgfFont_TextWidth
                 retn    8
-sub_4CCDC0      endp
+QgfFontMgr_TextWidth endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -322051,8 +322056,9 @@ sub_4CCDE0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (text, width, style): bytes on one line, breaks after space, - or newline
 
-sub_4CCE00      proc near               ; CODE XREF: sub_43C910+9B↑p
+QgfFontMgr_LineBreak proc near          ; CODE XREF: sub_43C910+9B↑p
                                         ; sub_453960+185↑p ...
 
 arg_0           = dword ptr  4
@@ -322084,11 +322090,11 @@ arg_8           = dword ptr  0Ch
                 jmp     short loc_4CCE5E
 ; ---------------------------------------------------------------------------
 
-loc_4CCE3B:                             ; CODE XREF: sub_4CCE00+36↑j
+loc_4CCE3B:                             ; CODE XREF: QgfFontMgr_LineBreak+36↑j
                 test    esi, esi
                 jle     short loc_4CCE5A
 
-loc_4CCE3F:                             ; CODE XREF: sub_4CCE00+56↓j
+loc_4CCE3F:                             ; CODE XREF: QgfFontMgr_LineBreak+56↓j
                 movsx   eax, byte ptr [ecx-1]
                 cmp     eax, 20h ; ' '
                 jz      short loc_4CCE58
@@ -322101,16 +322107,16 @@ loc_4CCE3F:                             ; CODE XREF: sub_4CCE00+56↓j
                 test    esi, esi
                 jg      short loc_4CCE3F
 
-loc_4CCE58:                             ; CODE XREF: sub_4CCE00+46↑j
-                                        ; sub_4CCE00+4B↑j ...
+loc_4CCE58:                             ; CODE XREF: QgfFontMgr_LineBreak+46↑j
+                                        ; QgfFontMgr_LineBreak+4B↑j ...
                 test    esi, esi
 
-loc_4CCE5A:                             ; CODE XREF: sub_4CCE00+3D↑j
+loc_4CCE5A:                             ; CODE XREF: QgfFontMgr_LineBreak+3D↑j
                 jnz     short loc_4CCE5E
                 mov     esi, edx
 
-loc_4CCE5E:                             ; CODE XREF: sub_4CCE00+2A↑j
-                                        ; sub_4CCE00+39↑j ...
+loc_4CCE5E:                             ; CODE XREF: QgfFontMgr_LineBreak+2A↑j
+                                        ; QgfFontMgr_LineBreak+39↑j ...
                 push    0Ah
                 push    edi
                 call    sub_4CD200
@@ -322123,7 +322129,7 @@ loc_4CCE5E:                             ; CODE XREF: sub_4CCE00+2A↑j
                 retn    0Ch
 ; ---------------------------------------------------------------------------
 
-loc_4CCE73:                             ; CODE XREF: sub_4CCE00+6A↑j
+loc_4CCE73:                             ; CODE XREF: QgfFontMgr_LineBreak+6A↑j
                 mov     ecx, esi
                 pop     edi
                 sub     ecx, eax
@@ -322135,15 +322141,16 @@ loc_4CCE73:                             ; CODE XREF: sub_4CCE00+6A↑j
                 and     edx, ecx
                 sub     eax, edx
                 retn    0Ch
-sub_4CCE00      endp
+QgfFontMgr_LineBreak endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; (text, width, style)
 
-sub_4CCE90      proc near               ; CODE XREF: sub_406830+B9↑p
+QgfFontMgr_LineCount proc near          ; CODE XREF: sub_406830+B9↑p
                                         ; sub_411790+181↑p ...
 
 arg_0           = dword ptr  4
@@ -322165,7 +322172,7 @@ arg_8           = dword ptr  0Ch
                 test    edi, edi
                 jle     short loc_4CCECD
 
-loc_4CCEAD:                             ; CODE XREF: sub_4CCE90+3B↓j
+loc_4CCEAD:                             ; CODE XREF: QgfFontMgr_LineCount+3B↓j
                 mov     ecx, [esp+10h+arg_8]
                 mov     eax, [esp+10h+arg_0]
                 mov     edx, [esp+10h+arg_4]
@@ -322174,28 +322181,29 @@ loc_4CCEAD:                             ; CODE XREF: sub_4CCE90+3B↓j
                 push    edx
                 push    ecx
                 mov     ecx, ebp
-                call    sub_4CCE00
+                call    QgfFontMgr_LineBreak
                 add     esi, eax
                 inc     ebx
                 cmp     esi, edi
                 jl      short loc_4CCEAD
 
-loc_4CCECD:                             ; CODE XREF: sub_4CCE90+1B↑j
+loc_4CCECD:                             ; CODE XREF: QgfFontMgr_LineCount+1B↑j
                 pop     edi
                 pop     esi
                 mov     eax, ebx
                 pop     ebp
                 pop     ebx
                 retn    0Ch
-sub_4CCE90      endp
+QgfFontMgr_LineCount endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; (style): font height + leading; styles 0..7 map to fonts 0,0,1,1,2,2,3,4
 
-sub_4CCEE0      proc near               ; CODE XREF: sub_406830+69↑p
+QgfFontMgr_LineHeight proc near         ; CODE XREF: sub_406830+69↑p
                                         ; sub_411C50+98↑p ...
 
 arg_0           = dword ptr  4
@@ -322208,15 +322216,16 @@ arg_0           = dword ptr  4
                 mov     edx, [ecx]
                 add     eax, edx
                 retn    4
-sub_4CCEE0      endp
+QgfFontMgr_LineHeight endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; (text, style, pos, colour, align 0 left / 1 centre / 2 right)
 
-sub_4CCF00      proc near               ; CODE XREF: QG_DrawDebugInfo+DE5↑p
+QgfFontMgr_DrawAligned proc near        ; CODE XREF: QG_DrawDebugInfo+DE5↑p
                                         ; QG_DrawDebugInfo+F02↑p ...
 
 var_14          = dword ptr -14h
@@ -322261,7 +322270,7 @@ arg_10          = dword ptr  14h
                 jmp     short loc_4CCFC3
 ; ---------------------------------------------------------------------------
 
-loc_4CCF52:                             ; CODE XREF: sub_4CCF00+31↑j
+loc_4CCF52:                             ; CODE XREF: QgfFontMgr_DrawAligned+31↑j
                 mov     ebx, [esp+20h+arg_0]
                 cmp     eax, 1
                 push    ebx
@@ -322283,7 +322292,7 @@ loc_4CCF52:                             ; CODE XREF: sub_4CCF00+31↑j
                 jmp     short loc_4CCFB6
 ; ---------------------------------------------------------------------------
 
-loc_4CCF8C:                             ; CODE XREF: sub_4CCF00+5C↑j
+loc_4CCF8C:                             ; CODE XREF: QgfFontMgr_DrawAligned+5C↑j
                 call    QgfFont_TextWidth
                 mov     ecx, [esp+20h+arg_8]
                 mov     edx, [ecx]
@@ -322297,14 +322306,14 @@ loc_4CCF8C:                             ; CODE XREF: sub_4CCF00+5C↑j
                 push    ecx
                 lea     edx, [esp+28h+var_14]
 
-loc_4CCFB6:                             ; CODE XREF: sub_4CCF00+8A↑j
+loc_4CCFB6:                             ; CODE XREF: QgfFontMgr_DrawAligned+8A↑j
                 mov     eax, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 push    edx
                 add     eax, 88h
                 push    eax
                 push    ebx
 
-loc_4CCFC3:                             ; CODE XREF: sub_4CCF00+50↑j
+loc_4CCFC3:                             ; CODE XREF: QgfFontMgr_DrawAligned+50↑j
                 mov     ecx, esi
                 call    QgfFont_Draw
                 mov     ecx, [esp+20h+var_C]
@@ -322315,15 +322324,16 @@ loc_4CCFC3:                             ; CODE XREF: sub_4CCF00+50↑j
                 add     esp, 14h
                 retn    14h
 ; } // starts at 4CCF00
-sub_4CCF00      endp
+QgfFontMgr_DrawAligned endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; (text, count, style, pos, colour, align)
 
-sub_4CCFE0      proc near               ; CODE XREF: sub_4114D0+17E↑p
+QgfFontMgr_DrawLine proc near           ; CODE XREF: sub_4114D0+17E↑p
                                         ; sub_453960+1C2↑p ...
 
 var_14          = dword ptr -14h
@@ -322372,7 +322382,7 @@ arg_14          = dword ptr  18h
                 jmp     short loc_4CD0AF
 ; ---------------------------------------------------------------------------
 
-loc_4CD038:                             ; CODE XREF: sub_4CCFE0+32↑j
+loc_4CD038:                             ; CODE XREF: QgfFontMgr_DrawLine+32↑j
                 mov     ebx, [esp+24h+arg_4]
                 mov     ebp, [esp+24h+arg_0]
                 cmp     eax, 1
@@ -322396,7 +322406,7 @@ loc_4CD038:                             ; CODE XREF: sub_4CCFE0+32↑j
                 jmp     short loc_4CD0A1
 ; ---------------------------------------------------------------------------
 
-loc_4CD077:                             ; CODE XREF: sub_4CCFE0+67↑j
+loc_4CD077:                             ; CODE XREF: QgfFontMgr_DrawLine+67↑j
                 call    QgfFont_TextWidthN
                 mov     ecx, [esp+24h+arg_C]
                 mov     edx, [ecx]
@@ -322410,7 +322420,7 @@ loc_4CD077:                             ; CODE XREF: sub_4CCFE0+67↑j
                 push    ecx
                 lea     edx, [esp+2Ch+var_14]
 
-loc_4CD0A1:                             ; CODE XREF: sub_4CCFE0+95↑j
+loc_4CD0A1:                             ; CODE XREF: QgfFontMgr_DrawLine+95↑j
                 mov     eax, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 push    edx
                 add     eax, 88h
@@ -322418,7 +322428,7 @@ loc_4CD0A1:                             ; CODE XREF: sub_4CCFE0+95↑j
                 push    ebx
                 push    ebp
 
-loc_4CD0AF:                             ; CODE XREF: sub_4CCFE0+56↑j
+loc_4CD0AF:                             ; CODE XREF: QgfFontMgr_DrawLine+56↑j
                 mov     ecx, esi
                 call    sub_4CC3D0
                 mov     ecx, [esp+24h+var_C]
@@ -322430,16 +322440,17 @@ loc_4CD0AF:                             ; CODE XREF: sub_4CCFE0+56↑j
                 add     esp, 14h
                 retn    18h
 ; } // starts at 4CCFE0
-sub_4CCFE0      endp
+QgfFontMgr_DrawLine endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; (text, style, rect, colour, align)
 
-sub_4CD0D0      proc near               ; CODE XREF: sub_4675F0+2F↑p
-                                        ; sub_472230+105D↑p ...
+QgfFontMgr_DrawWrapped proc near        ; CODE XREF: sub_4675F0+2F↑p
+                                        ; QGTalkMgr_Draw+105D↑p ...
 
 var_24          = dword ptr -24h
 var_20          = dword ptr -20h
@@ -322484,7 +322495,7 @@ arg_10          = dword ptr  14h
                 push    ecx
                 mov     ecx, ebp
                 mov     [esp+38h+var_18], edi
-                call    sub_4CCEE0
+                call    QgfFontMgr_LineHeight
                 mov     ebp, [esi+4]
                 mov     [esp+34h+var_1C], eax
                 add     ebp, eax
@@ -322496,33 +322507,33 @@ arg_10          = dword ptr  14h
                 jmp     short loc_4CD150
 ; ---------------------------------------------------------------------------
 
-loc_4CD139:                             ; CODE XREF: sub_4CD0D0+5F↑j
+loc_4CD139:                             ; CODE XREF: QgfFontMgr_DrawWrapped+5F↑j
                 cmp     eax, 2
                 jnz     short loc_4CD143
                 mov     eax, [esi+8]
                 jmp     short loc_4CD14C
 ; ---------------------------------------------------------------------------
 
-loc_4CD143:                             ; CODE XREF: sub_4CD0D0+6C↑j
+loc_4CD143:                             ; CODE XREF: QgfFontMgr_DrawWrapped+6C↑j
                 mov     eax, [esi]
                 mov     edx, [esi+8]
                 add     eax, edx
                 sar     eax, 1
 
-loc_4CD14C:                             ; CODE XREF: sub_4CD0D0+71↑j
+loc_4CD14C:                             ; CODE XREF: QgfFontMgr_DrawWrapped+71↑j
                 mov     [esp+34h+arg_8], eax
 
-loc_4CD150:                             ; CODE XREF: sub_4CD0D0+67↑j
+loc_4CD150:                             ; CODE XREF: QgfFontMgr_DrawWrapped+67↑j
                 xor     esi, esi
                 test    edi, edi
                 jle     short loc_4CD1C0
                 jmp     short loc_4CD15C
 ; ---------------------------------------------------------------------------
 
-loc_4CD158:                             ; CODE XREF: sub_4CD0D0+EE↓j
+loc_4CD158:                             ; CODE XREF: QgfFontMgr_DrawWrapped+EE↓j
                 mov     ebx, [esp+34h+var_20]
 
-loc_4CD15C:                             ; CODE XREF: sub_4CD0D0+86↑j
+loc_4CD15C:                             ; CODE XREF: QgfFontMgr_DrawWrapped+86↑j
                 mov     ecx, [esp+34h+arg_0]
                 mov     edx, [esp+34h+arg_4]
                 push    edx
@@ -322530,7 +322541,7 @@ loc_4CD15C:                             ; CODE XREF: sub_4CD0D0+86↑j
                 lea     edi, [esi+ecx]
                 mov     ecx, [esp+3Ch+var_24]
                 push    edi
-                call    sub_4CCE00
+                call    QgfFontMgr_LineBreak
                 mov     ebx, eax
                 mov     eax, [esp+34h+arg_8]
                 mov     [esp+34h+var_14], eax
@@ -322547,7 +322558,7 @@ loc_4CD15C:                             ; CODE XREF: sub_4CD0D0+86↑j
                 push    ebx
                 push    edi
                 mov     [esp+4Ch+var_4], 0
-                call    sub_4CCFE0
+                call    QgfFontMgr_DrawLine
                 mov     ecx, [esp+34h+var_1C]
                 mov     eax, [esp+34h+var_18]
                 add     esi, ebx
@@ -322556,7 +322567,7 @@ loc_4CD15C:                             ; CODE XREF: sub_4CD0D0+86↑j
                 mov     [esp+34h+var_4], 0FFFFFFFFh
                 jl      short loc_4CD158
 
-loc_4CD1C0:                             ; CODE XREF: sub_4CD0D0+84↑j
+loc_4CD1C0:                             ; CODE XREF: QgfFontMgr_DrawWrapped+84↑j
                 mov     ecx, [esp+34h+var_C]
                 pop     edi
                 pop     esi
@@ -322566,7 +322577,7 @@ loc_4CD1C0:                             ; CODE XREF: sub_4CD0D0+84↑j
                 add     esp, 24h
                 retn    14h
 ; } // starts at 4CD0D0
-sub_4CD0D0      endp
+QgfFontMgr_DrawWrapped endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -322602,7 +322613,7 @@ sub_4CD1E0      endp
 
 
 sub_4CD200      proc near               ; CODE XREF: QGGame_v160_Impl+A↑p
-                                        ; sub_4CCE00+61↑p ...
+                                        ; QgfFontMgr_LineBreak+61↑p ...
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -408944,7 +408955,7 @@ SEH_472140:                             ; DATA XREF: sub_472140+2↑o
 ; END OF FUNCTION CHUNK FOR sub_472140
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_472230
+; START OF FUNCTION CHUNK FOR QGTalkMgr_Draw
 
 loc_4FD880:                             ; DATA XREF: .rdata:stru_5194E0↓o
 ; __unwind { // SEH_472230              ; void *
@@ -409107,11 +409118,11 @@ loc_4FD9CF:                             ; DATA XREF: .rdata:005195D8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_472230:                             ; DATA XREF: sub_472230+E↑o
+SEH_472230:                             ; DATA XREF: QGTalkMgr_Draw+E↑o
                 mov     eax, offset stru_5194C0
                 jmp     ___CxxFrameHandler
 ; } // starts at 4FD880
-; END OF FUNCTION CHUNK FOR sub_472230
+; END OF FUNCTION CHUNK FOR QGTalkMgr_Draw
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR QGTalkMgr_Clear
@@ -425371,7 +425382,7 @@ SEH_4CCC80:                             ; DATA XREF: QgfFontMgr_ctor+2↑o
 ; END OF FUNCTION CHUNK FOR QgfFontMgr_ctor
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4CCF00
+; START OF FUNCTION CHUNK FOR QgfFontMgr_DrawAligned
 
 loc_5051B0:                             ; DATA XREF: .rdata:stru_520218↓o
 ; __unwind { // SEH_4CCF00              ; void *
@@ -425384,14 +425395,14 @@ loc_5051B8:                             ; DATA XREF: .rdata:00520220↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4CCF00:                             ; DATA XREF: sub_4CCF00+8↑o
+SEH_4CCF00:                             ; DATA XREF: QgfFontMgr_DrawAligned+8↑o
                 mov     eax, offset stru_5201F8
                 jmp     ___CxxFrameHandler
 ; } // starts at 5051B0
-; END OF FUNCTION CHUNK FOR sub_4CCF00
+; END OF FUNCTION CHUNK FOR QgfFontMgr_DrawAligned
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4CCFE0
+; START OF FUNCTION CHUNK FOR QgfFontMgr_DrawLine
 
 loc_5051D0:                             ; DATA XREF: .rdata:stru_520248↓o
 ; __unwind { // SEH_4CCFE0              ; void *
@@ -425404,14 +425415,14 @@ loc_5051D8:                             ; DATA XREF: .rdata:00520250↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4CCFE0:                             ; DATA XREF: sub_4CCFE0+8↑o
+SEH_4CCFE0:                             ; DATA XREF: QgfFontMgr_DrawLine+8↑o
                 mov     eax, offset stru_520228
                 jmp     ___CxxFrameHandler
 ; } // starts at 5051D0
-; END OF FUNCTION CHUNK FOR sub_4CCFE0
+; END OF FUNCTION CHUNK FOR QgfFontMgr_DrawLine
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4CD0D0
+; START OF FUNCTION CHUNK FOR QgfFontMgr_DrawWrapped
 
 loc_5051F0:                             ; DATA XREF: .rdata:stru_520278↓o
 ; __unwind { // SEH_4CD0D0              ; void *
@@ -425419,11 +425430,11 @@ loc_5051F0:                             ; DATA XREF: .rdata:stru_520278↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_4CD0D0:                             ; DATA XREF: sub_4CD0D0+2↑o
+SEH_4CD0D0:                             ; DATA XREF: QgfFontMgr_DrawWrapped+2↑o
                 mov     eax, offset stru_520258
                 jmp     ___CxxFrameHandler
 ; } // starts at 5051F0
-; END OF FUNCTION CHUNK FOR sub_4CD0D0
+; END OF FUNCTION CHUNK FOR QgfFontMgr_DrawWrapped
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_4CD610
@@ -432372,7 +432383,7 @@ dbl_50A9C8      dq 1.5                  ; DATA XREF: sub_466FA0+61↑r
                                         ; sub_468870+1AF1↑o
                 dd 66666666h, 3FE66666h, 0
                 dd 3FE00000h, 33333333h, 3FD33333h
-dbl_50A9E8      dq 0.0                  ; DATA XREF: sub_472230+ED1↑r
+dbl_50A9E8      dq 0.0                  ; DATA XREF: QGTalkMgr_Draw+ED1↑r
                 dd 0
                 dd 3FF00000h, 0CCCCCCCDh, 3FECCCCCh, 9999999Ah, 3FD99999h
 dbl_50AA08      dq -0.004               ; DATA XREF: sub_46ADA0+A0F↑r
@@ -432386,8 +432397,8 @@ dbl_50AA18      dq 0.005                ; DATA XREF: sub_46ADA0+A84↑r
 dbl_50AA60      dq 0.06                 ; DATA XREF: sub_46F040+4F↑r
                 dd 66666666h, 3FEA6666h, 0
                 dd 3FE80000h
-dbl_50AA78      dq 36.0                 ; DATA XREF: sub_472230+8A1↑r
-                                        ; sub_472230+B96↑r
+dbl_50AA78      dq 36.0                 ; DATA XREF: QGTalkMgr_Draw+8A1↑r
+                                        ; QGTalkMgr_Draw+B96↑r
 dbl_50AA80      dq 3.0                  ; DATA XREF: QGTalkMgr_ShowText+49↑r
 dbl_50AA88      dq 4.0                  ; DATA XREF: QGTalkMgr_ShowTextAlt+44↑r
 off_50AA90      dd offset loc_4743F0    ; DATA XREF: sub_466EA0+1F↑o
@@ -439663,7 +439674,7 @@ stru_519498     FuncInfoV1 <19930520h, 1, offset stru_5194B8, 0, 0, 0, 0>
 stru_5194B8     UnwindMapEntry <-1, offset loc_4FD860>
                                         ; DATA XREF: .rdata:stru_519498↑o
 stru_5194C0     FuncInfoV1 <19930520h, 32, offset stru_5194E0, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_472230:SEH_472230↑o
+                                        ; DATA XREF: QGTalkMgr_Draw:SEH_472230↑o
                 align 10h
 stru_5194E0     UnwindMapEntry <-1, offset loc_4FD880>
                                         ; DATA XREF: .rdata:stru_5194C0↑o
@@ -443285,19 +443296,19 @@ stru_5201F0     UnwindMapEntry <-1, offset unknown_libname_164>
                                         ; DATA XREF: .rdata:stru_5201D0↑o
                                         ; Microsoft VisualC 2-14/net runtime
 stru_5201F8     FuncInfoV1 <19930520h, 2, offset stru_520218, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4CCF00:SEH_4CCF00↑o
+                                        ; DATA XREF: QgfFontMgr_DrawAligned:SEH_4CCF00↑o
                 align 8
 stru_520218     UnwindMapEntry <-1, offset loc_5051B0>
                                         ; DATA XREF: .rdata:stru_5201F8↑o
                 UnwindMapEntry <-1, offset loc_5051B8>
 stru_520228     FuncInfoV1 <19930520h, 2, offset stru_520248, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4CCFE0:SEH_4CCFE0↑o
+                                        ; DATA XREF: QgfFontMgr_DrawLine:SEH_4CCFE0↑o
                 align 8
 stru_520248     UnwindMapEntry <-1, offset loc_5051D0>
                                         ; DATA XREF: .rdata:stru_520228↑o
                 UnwindMapEntry <-1, offset loc_5051D8>
 stru_520258     FuncInfoV1 <19930520h, 1, offset stru_520278, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4CD0D0:SEH_4CD0D0↑o
+                                        ; DATA XREF: QgfFontMgr_DrawWrapped:SEH_4CD0D0↑o
                 align 8
 stru_520278     UnwindMapEntry <-1, offset loc_5051F0>
                                         ; DATA XREF: .rdata:stru_520258↑o
@@ -452600,7 +452611,7 @@ aPuzzleFlagsOnl db '*** Puzzle Flags Only ***',0
 aNormalFlagsOnl db '*** Normal Flags Only ***',0
                                         ; DATA XREF: .data:005419F0↑o
                 align 4
-asc_54A038      db ' (',0               ; DATA XREF: sub_472230+4B3↑o
+asc_54A038      db ' (',0               ; DATA XREF: QGTalkMgr_Draw+4B3↑o
                 align 4
 asc_54A03C      db '.',0                ; DATA XREF: QGNet_HandleMessage+6AC↑o
                 align 10h
@@ -455893,7 +455904,7 @@ dword_5569E8    dd 7120h                ; DATA XREF: QGMenuDlg_DrawTooltip+556�
 dword_5569EC    dd 6420h                ; DATA XREF: QGMenuDlg_DrawTooltip+413↑o
 aExit           db 'Exit',0             ; DATA XREF: sub_43DF60+1DC↑o
                 align 4
-asc_5569F8      db ')',0                ; DATA XREF: sub_472230+4FF↑o
+asc_5569F8      db ')',0                ; DATA XREF: QGTalkMgr_Draw+4FF↑o
                 align 10h
 dword_556A00    dd 0                    ; DATA XREF: .data:off_556AA0↓o
                 dd 40180000h, 0
