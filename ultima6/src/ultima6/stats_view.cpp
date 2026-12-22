@@ -128,14 +128,21 @@ static void drawDoll(Framebuffer &screen, const World &world, const Equipment::S
 
 // sub_2F969: what looking at a person shows: the portrait, and what the person has readied around it, then the name in the middle of row 10. With a portrait and equipment the portrait stands
 // at (248, 24) and the doll is lowered by 8; with equipment alone the doll is lowered by 8 and moved 32 to the right; with a portrait alone it stands at (216, 24).
-void drawActorView(Framebuffer &screen, const World &world, int actor, const std::string &name) {
+void drawActorView(Framebuffer &screen, const World &world, int actor, const std::string &name, const std::function<void()> &behind) {
 	Ui::restorePaper(screen, world.paper, 176, 8, 136, 96);
+	if (world.game == GameId::Ultima6)
+		screen.fillRect(168, 6, 145, 98, 0x31); // as the member's page
+	if (behind)
+		behind();
 	Equipment::Slots slots = Equipment::of(world, actor);
 	bool equipped = false;
 	for (int o : slots.object)
 		equipped |= o >= 0;
 	Bytes portrait;
 	bool shown = world.portrait(actor, portrait);
+	if (equipped && world.game == GameId::Ultima6) // sub_3973F: the figure in the middle of the doll
+		for (int q = 0; q < 4; ++q)
+			Ui::drawTile(screen, world, 0x170 + q, (shown ? 192 : 224) + (q & 1) * 16, 40 + (q >> 1) * 16);
 	if (equipped && shown) {
 		screen.blit(248, 24, &portrait[0], world.portraitW, world.portraitH, world.portraitW);
 		drawDoll(screen, world, slots, 0, 8);
@@ -147,7 +154,7 @@ void drawActorView(Framebuffer &screen, const World &world, int actor, const std
 	Ui::drawText(screen, world.font, 176 + (17 - (int)name.size()) / 2 * 8, 8 + 10 * 8, name, 0x48);
 }
 
-// sub_15250: a 4 x 4 glyph of the table at ds:04E3 (digits 0-9, then the letters of the keys), the top left bit first, in the colour word_402A6 (0x48), at rows 11-14 of the 16 x 16 cell
+// sub_15250: a glyph 3 wide and 5 high of the table at ds:04E3 (digits 0-9, then the letters of the keys), the top left bit first, in the colour word_402A6 (0x48), at rows 11-15 of the 16 x 16 cell
 static const uint16_t GLYPHS[26] = {0xF6DE, 0x4924, 0xE7CE, 0xE59E, 0xB792, 0xF39E, 0xF3DE, 0xE4A4, 0xF7DE, 0xF79E, 0xF7DA, 0xD75C, 0xF24E, 0xD6DC, 0xF34E,
 									0xF348, 0xF2DE, 0xB7DA, 0xE92E, 0x24DE, 0xB75A, 0x924E, 0xBEDA, 0x03DA, 0x03DE, 0xF7C8};
 
@@ -155,8 +162,8 @@ static void packGlyph(Framebuffer &screen, int x, int y, int glyph, int gx) {
 	if (glyph < 0 || glyph >= 26)
 		return;
 	unsigned bits = GLYPHS[glyph];
-	for (int row = 0; row < 4; ++row)
-		for (int col = 0; col < 4; ++col, bits = (bits << 1) & 0xFFFF)
+	for (int row = 0; row < 5; ++row)
+		for (int col = 0; col < 3; ++col, bits = (bits << 1) & 0xFFFF)
 			if (bits & 0x8000) {
 				int px = x + gx + col, py = y + 11 + row;
 				if (px >= 0 && px < Framebuffer::WIDTH && py >= 0 && py < Framebuffer::HEIGHT)
@@ -423,6 +430,7 @@ void drawInventoryView(Framebuffer &screen, const World &world, int member, int 
 	}
 	Ui::restorePaper(screen, world.paper, 176, 8, 136, 96);
 	const int FG = 0x48;
+	screen.fillRect(168, 6, 145, 98, 0x31); // draw_inventory_view clears (168, 6)-(312, 103) with the paper's colour, over the ragged edge
 	int actor = actorOfMember(world, member);
 	std::string name;
 	if (member >= 100) {
@@ -654,6 +662,8 @@ void drawPartyListView(Framebuffer &screen, const World &world, int top) {
 void drawStatsView(Framebuffer &screen, const World &world, int member, int minuteOfDay) {
 	const ObjList &a = world.actors;
 	Ui::restorePaper(screen, world.paper, 176, 8, 136, 96);
+	if (world.game == GameId::Ultima6)
+		screen.fillRect(168, 6, 145, 98, 0x31); // as the member's page (draw_inventory_view)
 	int actor = a.partyRoster[member];
 	const int FG = 0x48;
 	char buf[40];

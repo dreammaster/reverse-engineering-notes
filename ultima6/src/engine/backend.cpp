@@ -1,6 +1,7 @@
 #include "engine/backend.h"
 
 #include <cctype>
+#include <cstdlib>
 
 namespace Ultima6 {
 
@@ -26,6 +27,10 @@ HeadlessBackend::HeadlessBackend(const std::string &script) : _pos(0), _clock(0)
 				_keys.push_back(KEY_ESC);
 			else if (name == "space")
 				_keys.push_back(KEY_SPACE);
+			else if (name.size() >= 2 && name[0] == 'f' && std::atoi(name.c_str() + 1) >= 1 && std::atoi(name.c_str() + 1) <= 10)
+				_keys.push_back(KEY_F1 + std::atoi(name.c_str() + 1) - 1);
+			else if (name == "tab")
+				_keys.push_back('\t');
 			else if (name == "bs")
 				_keys.push_back(KEY_BACKSPACE);
 			else if (name.size() == 2 && name[0] == '^' && std::isalpha((unsigned char)name[1]))

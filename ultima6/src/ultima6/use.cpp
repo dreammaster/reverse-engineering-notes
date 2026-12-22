@@ -2261,9 +2261,9 @@ void Game::moveTo(int key) {
 
 // The inventory half of Move: the thing chosen in the pack, then "To " and a party member (sub_3151B from loc_318D9). A worn amulet stays, a lit torch burns out (sub_1E8B6);
 // the owner must be near (sub_1EE03: within four squares of the party); a stack asks "How many? "; the amulet cannot be given (the text comes after "To ").
-void Game::moveItemStart(int idx) {
+void Game::moveItemStart(int idx, bool named) {
 	World::Obj &o = _world.objects[idx];
-	message("Move-" + bareName(o) + "\n");
+	message((named ? "Move-" : "") + bareName(o) + "\n");
 	if (o.location() == ObjRecord::READIED && o.type == 0x4C) {
 		message("\nMagical energy prevents you from removing the amulet.\n");
 		prompt();
@@ -2464,6 +2464,39 @@ void Game::useStaff(int idx) {
 }
 
 // The Use command's target: the objects on the square the player points at (cmd_use selects the top one).
+bool Game::targetPending() const {
+	return _world.game == GameId::Ultima6 && (_pending == 'G' || _pending == 'U' || _pending == 'M' || _pending == 'L' || _pending == 't' || _pending == 'a');
+}
+
+// A click on a thing or an empty place of the page while a command waits (every case tried in the running original)
+void Game::aimAt(int item) {
+	const int cmd = _pending;
+	_pending = 0;
+	_cursor = false;
+	_cursorHidden = false;
+	if (cmd == 'L') {
+		if (item >= 0) {
+			look(0, 0, item);
+			return;
+		}
+		message("Thou dost see nothing.\n");
+	} else if (cmd == 'a') {
+		message("what?\n");
+	} else if (cmd == 't') {
+		message("nothing!\n");
+	} else if (item < 0 || cmd == 'G') {
+		message("nothing\n");
+	} else if (cmd == 'M') {
+		moveItemStart(item, false);
+		return;
+	} else {
+		useObject(item);
+		if (_pending || _instrument)
+			return;
+	}
+	prompt();
+}
+
 void Game::useAt(int tx, int ty) {
 	if (useHorse(tx, ty)) {
 		prompt();

@@ -451,7 +451,7 @@ private:
 	int _cx = 5, _cy = 5;        // cursor cell in the map view while targeting with it
 	bool _cursor = false;
 	bool _cursorHidden = false; // Martian Dreams / Savage Empire: Escape or the space bar take the cross of Look, Get, Talk and Attack away (the cursor mode of sub_17811 is 0): the command still waits and any other key is "what?"
-	void look(int tx, int ty);
+	void look(int tx, int ty, int thing = -1); // (thing: an object chosen on a member's page, not a square of the map)
 	int _lever = -1;             // Martian Dreams: the command whose lever is down on the strip under the map (0-7: Attack, Talk, Look, Get, Drop, Move, Use, Combat), from the key to the prompt
 	int _pending = 0;            // command letter waiting for its target (a direction), or 0
 	bool selectTarget(int key, int &tx, int &ty) const;
@@ -519,7 +519,7 @@ private:
 	void unreadyObject(int idx);
 	void dropStart(int idx);
 	void dropWhere(int count);
-	void moveItemStart(int idx);
+	void moveItemStart(int idx, bool named = true); // (named: "Move-" is not on the screen yet)
 	void moveWhere(int count);
 	void moveGive(int target);
 	void moveInto(int dest);
@@ -611,6 +611,11 @@ private:
 	bool _invShown = false; // the inventory page that Drop opened stays on the panel after the object is chosen (the running original of Savage Empire keeps it through Look, a step and Escape); a click on it takes it over
 	bool _inventory = false; // the panel shows the inventory instead of the statistics
 	int _selected = 0;
+	int _pageMember = 0; // Ultima VI: whose page the right panel shows while the game goes on (_invShown)
+	int _swapMember = -1; // Ultima VI: the member in control, kept while "Drop-" works on the member whose page it is (put back at the prompt)
+	bool panelKey(int key); // Ultima VI's keys of the right panel (sub_16399)
+	bool targetPending() const; // a command of Ultima VI that waits for its target, the right panel staying at work
+	void aimAt(int item);       // ... which takes a thing (-1: an empty place) of a member's page
 	bool _invMouse = false; // the inventory of a non-Ultima VI game was opened by a click on a face: no cursor until a key moves one
 	std::vector<int> _items;
 	bool inventoryKey(int key);

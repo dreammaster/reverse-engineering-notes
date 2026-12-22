@@ -26,7 +26,9 @@ enum Key {
 	KEY_PGDN,
 	KEY_MOUSE_LEFT,  // a click: Backend::mouseX / mouseY say where (in the 320 x 200 screen)
 	KEY_MOUSE_RIGHT,
-	KEY_QUIT // window closed
+	KEY_QUIT, // window closed
+	KEY_F1,   // the function keys, F1 to F10 in a row
+	KEY_F10 = KEY_F1 + 9
 };
 
 /** A synthesiser that makes the music itself: render() is called from the audio thread for mono 16-bit samples at Opl2::SAMPLE_RATE. */

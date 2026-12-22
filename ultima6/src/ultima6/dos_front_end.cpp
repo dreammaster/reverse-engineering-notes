@@ -242,6 +242,11 @@ bool DosProgram::keyCodes(int key, uint8_t &ascii, uint8_t &scan) {
 	default:
 		break;
 	}
+	if (key >= KEY_F1 && key <= KEY_F10) {
+		ascii = 0;
+		scan = (uint8_t)(0x3B + key - KEY_F1);
+		return true;
+	}
 	if (key >= 1 && key <= 26 && key != 8 && key != 9 && key != 13) { // control and a letter
 		static const uint8_t SCAN[26] = {0x1E, 0x30, 0x2E, 0x20, 0x12, 0x21, 0x22, 0x23, 0x17, 0x24, 0x25, 0x26, 0x32, 0x31, 0x18, 0x19, 0x10, 0x13, 0x1F, 0x14, 0x16, 0x2F, 0x11, 0x2D, 0x15, 0x2C};
 		ascii = (uint8_t)key;

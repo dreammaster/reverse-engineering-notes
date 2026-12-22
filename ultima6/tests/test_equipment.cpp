@@ -48,19 +48,20 @@ int main() {
 	CHECK(weightInStones(0) == 0 && weightInStones(1) == 1 && weightInStones(9) == 1 && weightInStones(10) == 1, "under a stone");
 	CHECK(weightInStones(14) == 1 && weightInStones(15) == 2 && weightInStones(24) == 2 && weightInStones(25) == 3, "rounding at five tenths");
 
-	// sub_15371: the digits are 4 x 4 glyphs at rows 11-14 of the cell, the last digit at column 7, 9, 11 or 13 (a 7 is E4A4: three pixels, one, two, one)
+	// sub_15250: the digits are glyphs 3 wide and 5 high at rows 11-15 of the cell, the last digit at column 7, 9, 11 or 13 (a 7 is E4A4: 111 001 001 010 010)
 	{
 		static Framebuffer fb;
 		drawPackQuantity(fb, 10, 20, 7);
-		auto at = [&](int x, int y) { return fb.pixels()[(20 + y) * Framebuffer::WIDTH + 10 + x]; };
-		CHECK(at(7, 11) == 0x48 && at(8, 11) == 0x48 && at(9, 11) == 0x48 && at(10, 11) == 0, "7: top row 1110");
-		CHECK(at(7, 12) == 0 && at(8, 12) == 0x48 && at(9, 12) == 0 && at(10, 12) == 0, "7: second row 0100");
-		CHECK(at(7, 13) == 0x48 && at(8, 13) == 0 && at(9, 13) == 0x48 && at(10, 13) == 0, "7: third row 1010");
-		CHECK(at(7, 14) == 0 && at(8, 14) == 0x48 && at(9, 14) == 0 && at(10, 14) == 0 && at(7, 15) == 0, "7: fourth row 0100 and nothing below");
+		static const char *const SEVEN[5] = {"111", "001", "001", "010", "010"};
+		bool same = true;
+		for (int r = 0; r < 5; ++r)
+			for (int c = 0; c < 4; ++c)
+				same &= (fb.pixels()[(31 + r) * Framebuffer::WIDTH + 17 + c] == 0x48) == (c < 3 && SEVEN[r][c] == '1');
+		CHECK(same, "7 at rows 11-15");
 		static Framebuffer two;
 		drawPackQuantity(two, 0, 0, 12);
-		int ones = 0, tens = 0; // the 1 (4924: five pixels) at columns 4-7, the 2 (E7CE: eleven) at 9-12
-		for (int y = 11; y < 15; ++y)
+		int ones = 0, tens = 0; // the 1 (4924: five pixels) at columns 4-6, the 2 (E7CE: eleven) at 9-11
+		for (int y = 11; y < 16; ++y)
 			for (int x = 0; x < 16; ++x)
 				if (two.pixels()[y * Framebuffer::WIDTH + x])
 					(x >= 9 ? ones : tens) += 1;
@@ -73,7 +74,7 @@ int main() {
 		CHECK(!any, "no digits from 10000");
 		static Framebuffer key;
 		drawPackKey(key, 0, 0, 1);
-		CHECK(key.pixels()[11 * Framebuffer::WIDTH + 7] == 0x48 && key.pixels()[11 * Framebuffer::WIDTH + 10] == 0x48 && key.pixels()[12 * Framebuffer::WIDTH + 7] == 0 && key.pixels()[12 * Framebuffer::WIDTH + 8] == 0x48, "key 1 is the glyph A (F7DA: 1111, 0111, ...)");
+		CHECK(key.pixels()[11 * Framebuffer::WIDTH + 7] == 0x48 && key.pixels()[11 * Framebuffer::WIDTH + 9] == 0x48 && key.pixels()[12 * Framebuffer::WIDTH + 8] == 0 && key.pixels()[12 * Framebuffer::WIDTH + 9] == 0x48, "key 1 is the glyph A (F7DA: 111, 101, ...)");
 	}
 
 	static World w;

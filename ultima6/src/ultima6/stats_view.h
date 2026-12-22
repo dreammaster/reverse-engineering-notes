@@ -65,7 +65,8 @@ void drawInventoryView(Framebuffer &screen, const World &world, int member, int 
 void drawSpellbookView(Framebuffer &screen, const World &world, const Magic::BookView &view);
 
 /** The panel while talking: the speaker's portrait. */
-void drawActorView(Framebuffer &screen, const World &world, int actor, const std::string &name);
+void drawActorView(Framebuffer &screen, const World &world, int actor, const std::string &name,
+				   const std::function<void()> &behind = std::function<void()>()); // (behind: drawn on the cleared panel, under the person)
 void drawTalkView(Framebuffer &screen, const World &world, int actor);
 
 } // namespace Ultima6

@@ -255,7 +255,10 @@ private:
 				case VK_PRIOR: self->_keys.push_back(KEY_PGUP); break;
 				case VK_NEXT: self->_keys.push_back(KEY_PGDN); break;
 				case VK_ESCAPE: self->_keys.push_back(KEY_ESC); break;
-				default: break;
+				default:
+					if (wp >= VK_F1 && wp <= VK_F10)
+						self->_keys.push_back(KEY_F1 + (int)(wp - VK_F1));
+					break;
 				}
 				return 0;
 			case WM_LBUTTONDOWN:
@@ -265,7 +268,7 @@ private:
 				self->_keys.push_back(msg == WM_LBUTTONDOWN ? KEY_MOUSE_LEFT : KEY_MOUSE_RIGHT);
 				return 0;
 			case WM_CHAR:
-				if (wp == 13 || wp == 8 || wp == 32 || (wp >= 33 && wp < 127))
+				if (wp == 9 || wp == 13 || wp == 8 || wp == 32 || (wp >= 33 && wp < 127))
 					self->_keys.push_back((int)wp);
 				return 0;
 			default:
