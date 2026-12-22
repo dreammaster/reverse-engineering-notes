@@ -37,3 +37,12 @@ build\spkdump check "D:\GOG Games\Quest for Glory 5\DATA\HDNW.SPK"     # also CD
 build\roomcheck "D:\GOG Games\Quest for Glory 5"
 python tools/gen_tables.py      # regenerate src/qfg5_flags.h and src/qfg5_rooms.h from the exe
 ```
+
+## Walk around the views
+
+```powershell
+build\roomwin "D:\GOG Games\Quest for Glory 5\DATA" 2100
+```
+
+Left click looks, right click acts, the arrow keys or dragging turn, Page Up / Page Down change the view, Esc quits. It shows the panoramas, the
+outlined nouns and the captions; room scripts, characters and overlay graphics are not part of it.
