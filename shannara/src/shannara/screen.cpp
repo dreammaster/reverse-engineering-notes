@@ -293,6 +293,8 @@ void Screen::drawJournalFind(const Legend::PicImage &box) {
 }
 
 void Screen::drawPicture(const Legend::PicImage &pic, int x, int y) {
+	if (pic.pixels.empty())              // an entry with no picture
+		return;
 	if (pic.flags & 0x40) {
 		for (int row = 0; row < pic.height; row++)
 			for (int col = 0; col < pic.width; col++)

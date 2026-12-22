@@ -50,6 +50,7 @@ public:
 		return _ui->begin();
 	}
 	Shannara::Interface &ui() { return *_ui; }
+	Shannara::PictureSource &pictures() { return *_pics; }
 	Shannara::Game &game() { return *_game; }
 	/** Writes / reads the whole game state (the original's savegame format, 32,668 bytes). */
 	bool saveGame(const std::string &path) {

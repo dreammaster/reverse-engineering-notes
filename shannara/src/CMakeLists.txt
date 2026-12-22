@@ -47,6 +47,7 @@ add_library(shannara_engine STATIC
 	shannara/music.cpp
 	shannara/cutscene.cpp
 	shannara/combat.cpp
+	shannara/combatview.cpp
 	legend/messages.cpp
 )
 target_link_libraries(shannara_engine legend)

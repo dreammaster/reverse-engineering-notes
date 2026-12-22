@@ -208,7 +208,7 @@ public:
 	uint32_t disable_pic_region_(uint32_t eax, uint32_t ) { if (getenv("SHANNARA_TRACE_PIC")) fprintf(stderr, "disable region %d\n", (int)eax); _picRegions.disableRegion((int)eax); return eax; }
 	// The room picture: load_pic puts the base picture (file << 8 | entry), load_pic_in lays an overlay on it (a visible object's picture); drawing is the front end's,
 	// which reads roomPicture() / overlays(). The picture object itself (magic 0xA712 at +0, "active" byte at +4) is what the game logic checks.
-	uint32_t load_pic(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ) { (void)ebx; wr32(eax, 0xA712); wr8(eax + 4, 1); _roomPic = edx; _overlays.clear(); return 1; }
+	uint32_t load_pic(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ) { (void)ebx; wr32(eax, 0xA712); wr8(eax + 4, 1); if (inFight) { _cbPic = edx; return 1; } _roomPic = edx; _overlays.clear(); return 1; }
 	uint32_t clear_pic(uint32_t eax, uint32_t ) { wr8(eax + 4, 0); _roomPic = 0; _overlays.clear(); return eax; }
 	uint32_t load_pic_in(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ) { (void)eax; (void)ebx; _overlays.push_back(edx); return 1; }
 	// Picture animations: a sequence is `count` consecutive pictures from `first`, shown one after the other (XORed onto the picture); the pictures' own delays pace them.
@@ -309,6 +309,22 @@ public:
 	uint32_t sub_84688(uint32_t eax, uint32_t edx, uint32_t s);
 	uint32_t sub_84590(uint32_t eax, uint32_t s);
 	std::function<uint32_t(uint32_t)> flcFrames;   // the number of frames of the FLC animation with this resource number (0: unknown)
+	// The combat screen: the translated code's drawing calls (tools/gen_combat.py renames them to these); a host draws them
+	struct CombatHost {
+		virtual ~CombatHost() {}
+		virtual void picture(uint32_t id, int x, int y) = 0;                 // picture id (file << 8 | entry) at offset x, y
+		virtual void rect(int x1, int y1, int x2, int y2, int color, bool fill) = 0;
+		virtual void pump() {}                                              // the code waits or looks for a key: show the screen, feed keys
+	};
+	CombatHost *combatHost = NULL;
+	uint32_t set_offsets_(uint32_t eax, uint32_t edx, uint32_t s);
+	uint32_t display_pic(uint32_t eax, uint32_t s);
+	uint32_t gxSaveColors(uint32_t eax, uint32_t edx, uint32_t s);
+	uint32_t gxDirtyDisplay(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t s);
+	uint32_t send_event_(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t s);
+	uint32_t _cbPic = 0, _cbColor = 0;
+	bool inFight = false;
+	int _cbX = 0, _cbY = 0;
 	uint32_t autoKey = 0;                    // the key pressed when none is queued (the headless fight: 'a' = attack)
 	std::vector<uint32_t> combatKeys;        // what the player pressed during the fight (get_event)
 	uint32_t fightStepLimit = 200000;        // waits after which a fight nobody finishes is ended
@@ -335,8 +351,16 @@ public:
 #define HAVE_sprintf_
 #define HAVE_delay_
 #define HAVE_play_cutscene_
+#define HAVE_video_open_
+#define HAVE_video_play_
+#define HAVE_video_close_
 #define HAVE_start_encounter_
 #define HAVE_rand_
+#define HAVE_set_offsets_
+#define HAVE_display_pic
+#define HAVE_gxSaveColors
+#define HAVE_gxDirtyDisplay
+#define HAVE_send_event_
 #define HAVE_sub_8447C
 #define HAVE_sub_84688
 #define HAVE_sub_84590

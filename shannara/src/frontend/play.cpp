@@ -8,6 +8,7 @@
 #include <memory>
 #include <sstream>
 
+#include "shannara/combatview.h"
 #include "frontend/session.h"
 
 GameSession *GameSession::_self = NULL;
@@ -20,6 +21,37 @@ struct PrintSound : Shannara::Game::SoundHost {
 	void setSoundVolume(int, int) override {}
 	void playVoice(int id) override { printf("voice %d\n", id); }
 };
+
+namespace {
+/** The fight's screen; SHANNARA_FIGHT_SHOT=file.ppm saves it the first time the fight waits for a key, SHANNARA_FIGHT_SHOT2 after 6 keys. */
+struct ShotView : public Shannara::CombatView {
+	ShotView(Shannara::Screen &s, Shannara::PictureSource &p, Shannara::Game &g) : CombatView(s, p), screen(s), game(g), done(false), done2(false) {}
+	virtual void pump() {
+		const char *file = getenv("SHANNARA_FIGHT_SHOT");
+		if (!done && file && game._eventCalls)
+			done = true;
+		else if (!done2 && getenv("SHANNARA_FIGHT_SHOT2") && game._eventCalls > 6) {
+			done2 = true;
+			file = getenv("SHANNARA_FIGHT_SHOT2");
+		} else
+			return;
+		std::vector<unsigned char> rgb(640 * 480 * 3);
+		screen.surface().toRgb(&rgb[0]);
+		if (FILE *f = fopen(file, "wb")) {
+			fprintf(f, "P6\n640 480\n255\n");
+			fwrite(&rgb[0], 1, rgb.size(), f);
+			fclose(f);
+		}
+		if (FILE *f = fopen((std::string(file) + ".idx").c_str(), "wb")) {      // the palette indices, to compare with the original's frames
+			fwrite(screen.surface().pixels(), 1, 640 * 480, f);
+			fclose(f);
+		}
+	}
+	Shannara::Screen &screen;
+	Shannara::Game &game;
+	bool done, done2;
+};
+}
 
 int main(int argc, char **argv) {
 	if (argc < 4) {
@@ -160,7 +192,11 @@ int main(int argc, char **argv) {
 				return 0;
 			};
 			ui.game().autoKey = 'a';
+			Shannara::Screen fightScreen;
+			ShotView view(fightScreen, session.pictures(), ui.game());
+			ui.game().combatHost = &view;
 			uint32_t r = ui.game().start_encounter_((uint32_t)n, 0);
+			ui.game().combatHost = NULL;
 			ui.game().autoKey = 0;
 			printf("fight %d: result %d after %u waits\n", n, (int)r, ui.game()._fightSteps);
 		} else if (op == "cut") {          // cut N: starts cutscene N for playing (advance / click / shot)

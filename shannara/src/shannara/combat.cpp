@@ -9,13 +9,17 @@ namespace Shannara {
 
 #ifdef SHANNARA_GEN_COMBAT
 uint32_t start_encounter_(Game &g, uint32_t eax, uint32_t argp);
+uint32_t sub_13AC4(Game &g, uint32_t eax, uint32_t ebx, uint32_t ecx, uint32_t argp);
 #endif
 
 uint32_t Game::start_encounter_(uint32_t eax, uint32_t s) {
 	(void)s;
 #ifdef SHANNARA_GEN_COMBAT
 	_fightSteps = 0;
-	return Shannara::start_encounter_(*this, eax, 0);
+	inFight = true;
+	uint32_t r = Shannara::start_encounter_(*this, eax, 0);
+	inFight = false;
+	return r;
 #else
 	(void)eax;
 	return 0;
@@ -32,6 +36,8 @@ uint32_t Game::rand_(uint32_t, uint32_t) {
 // msleep: waits eax milliseconds; counts the waits and, past the limit, kills the party so that the loop ends
 uint32_t Game::msleep(uint32_t eax, uint32_t, uint32_t) {
 	_clockMs += eax;
+	if (combatHost)
+		combatHost->pump();
 	if (getenv("SHANNARA_TRACE_FIGHT") && _fightSteps % 2000 == 0)
 	{
 		fprintf(stderr, "msleep %u (rand %u, keys asked %u):", _fightSteps, _randCalls, _eventCalls);
@@ -61,6 +67,8 @@ uint32_t Game::get_clock(uint32_t, uint32_t) {
 // get_event(mask, record): the keys the front end queued for the fight, then nothing
 uint32_t Game::get_event(uint32_t, uint32_t edx, uint32_t) {
 	_eventCalls++;
+	if (combatHost)
+		combatHost->pump();
 	uint32_t k = autoKey;
 	if (!combatKeys.empty()) {
 		k = combatKeys.front();
@@ -101,6 +109,46 @@ uint32_t Game::sub_84688(uint32_t, uint32_t, uint32_t) {
 }
 
 uint32_t Game::sub_84590(uint32_t, uint32_t) {
+	return 0;
+}
+
+// set_offsets?(x, y) / load_pic / display_pic as the combat screen uses them
+uint32_t Game::set_offsets_(uint32_t eax, uint32_t edx, uint32_t) {
+	_cbX = (int16_t)eax;
+	_cbY = (int16_t)edx;
+	return 0;
+}
+
+uint32_t Game::display_pic(uint32_t, uint32_t) {
+	if (inFight && combatHost)
+		combatHost->picture(_cbPic, _cbX, _cbY);
+	return 0;
+}
+
+// gxSaveColors(0, color): the colour of the rectangles that follow
+uint32_t Game::gxSaveColors(uint32_t, uint32_t edx, uint32_t) {
+	_cbColor = edx & 0xFF;
+	return 0;
+}
+
+// gxDirtyDisplay(x1, y1, x2, y2, mode): mode 2 fills, mode 1 outlines
+uint32_t Game::gxDirtyDisplay(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t s) {
+	if (combatHost)
+		combatHost->rect((int16_t)eax, (int16_t)edx, (int16_t)ebx, (int16_t)ecx, (int)_cbColor, rd32(s) == 2);
+	return 0;
+}
+
+// send_event?(kind): the screen's event handler sub_13AC4 (0x10 = set the screen up, 0x20 and 0x40 = draw it)
+uint32_t Game::send_event_(uint32_t eax, uint32_t, uint32_t, uint32_t, uint32_t) {
+#ifdef SHANNARA_GEN_COMBAT
+	if (!inFight)
+		return 0;
+	uint32_t save = sp;
+	Shannara::sub_13AC4(*this, eax, 0, 0, 0);
+	sp = save;
+#else
+	(void)eax;
+#endif
 	return 0;
 }
 

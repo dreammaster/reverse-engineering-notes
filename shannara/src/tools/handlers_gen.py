@@ -222,6 +222,7 @@ class Func:
             self.emit("eax = %s(%s);" % (callee, ", ".join(args)))
         else:
             self.emit("eax = g.%s(%s);" % (ident(name), ", ".join(args[1:])))
+        self.d += self.retn.get(name, 0)      # a callee that removes its stack arguments (retn N)
         self.pending = None
 
     # ------------------------------------------------------------- body

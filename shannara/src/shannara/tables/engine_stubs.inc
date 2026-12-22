@@ -5,12 +5,6 @@ uint32_t _clear_window(uint32_t eax, uint32_t ecx, uint32_t s) { (void)eax; (voi
 #ifndef HAVE__hide_mouse
 uint32_t _hide_mouse(uint32_t s) { (void)s; return stub("_hide_mouse"); }
 #endif
-#ifndef HAVE__makepath_
-uint32_t _makepath_(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t s) { (void)eax; (void)edx; (void)ebx; (void)ecx; (void)s; return stub("_makepath_"); }
-#endif
-#ifndef HAVE__splitpath_
-uint32_t _splitpath_(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t s) { (void)eax; (void)edx; (void)ebx; (void)ecx; (void)s; return stub("_splitpath_"); }
-#endif
 #ifndef HAVE_add_score_
 uint32_t add_score_(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t s) { (void)eax; (void)edx; (void)ebx; (void)s; return stub("add_score_"); }
 #endif
@@ -494,9 +488,6 @@ uint32_t strnicmp_(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t s) { (void
 #ifndef HAVE_strstr_
 uint32_t strstr_(uint32_t eax, uint32_t edx, uint32_t s) { (void)eax; (void)edx; (void)s; return stub("strstr_"); }
 #endif
-#ifndef HAVE_strupr_
-uint32_t strupr_(uint32_t eax, uint32_t s) { (void)eax; (void)s; return stub("strupr_"); }
-#endif
 #ifndef HAVE_sub_101A0
 uint32_t sub_101A0(uint32_t eax, uint32_t s) { (void)eax; (void)s; return stub("sub_101A0"); }
 #endif
@@ -511,9 +502,6 @@ uint32_t sub_15790(uint32_t eax, uint32_t s) { (void)eax; (void)s; return stub("
 #endif
 #ifndef HAVE_sub_15C24
 uint32_t sub_15C24(uint32_t eax, uint32_t edx, uint32_t s) { (void)eax; (void)edx; (void)s; return stub("sub_15C24"); }
-#endif
-#ifndef HAVE_sub_22C40
-uint32_t sub_22C40(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t s) { (void)eax; (void)edx; (void)ebx; (void)s; return stub("sub_22C40"); }
 #endif
 #ifndef HAVE_sub_254F4
 uint32_t sub_254F4(uint32_t s) { (void)s; return stub("sub_254F4"); }
@@ -730,6 +718,15 @@ uint32_t update_sound(uint32_t s) { (void)s; return stub("update_sound"); }
 #endif
 #ifndef HAVE_update_sound_volume
 uint32_t update_sound_volume(uint32_t eax, uint32_t edx, uint32_t s) { (void)eax; (void)edx; (void)s; return stub("update_sound_volume"); }
+#endif
+#ifndef HAVE_video_close_
+uint32_t video_close_(uint32_t eax, uint32_t s) { (void)eax; (void)s; return stub("video_close_"); }
+#endif
+#ifndef HAVE_video_open_
+uint32_t video_open_(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t s) { (void)eax; (void)edx; (void)ebx; (void)ecx; (void)s; return stub("video_open_"); }
+#endif
+#ifndef HAVE_video_play_
+uint32_t video_play_(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t s) { (void)eax; (void)edx; (void)ebx; (void)ecx; (void)s; return stub("video_play_"); }
 #endif
 #ifndef HAVE_video_sync
 uint32_t video_sync(uint32_t s) { (void)s; return stub("video_sync"); }
