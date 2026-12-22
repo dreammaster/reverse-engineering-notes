@@ -395,7 +395,8 @@ void Interface::pointerClicked(int x, int y) {
 		if (_game.currentRoom() != room) {
 			enterRoom();
 			_fullRow = false;
-		}
+		} else
+			refreshRoom();
 		collectDialogs();
 	}
 }
@@ -565,6 +566,9 @@ std::string Interface::run(const ClickResult &r) {
 		return std::string();
 	_game.clearOutput();
 	_game.command(r.verb, r.dobj, r.iobj);
+	// what follows every command in the original (sub_1B9C8): the turn message of the object at 0xADEB0 and of the room (advance_time? is not written)
+	_game.callObjectHandler(_game.rd16(0xADEB0), 7);
+	_game.callObjectHandler(_game.currentRoom(), 7);
 	std::string text;
 	for (size_t i = 0; i < _game.output().size(); i++)
 		text += _game.output()[i];
@@ -590,6 +594,19 @@ void Interface::stateReplaced() {
 	_cutActive = false;
 	_game.clear_pic(0xCC6FC, 0);      // (the original's restart: the room picture and what lies on it are loaded again)
 	enterRoom();
+}
+
+// The screen's redraw after a command (events 0x20 and 0x40): refresh_room? keeps the picture it has, but the room's handler lays or takes away
+// the pictures of objects that came or went (setup_pic_regions?).
+void Interface::refreshRoom() {
+	const bool live = _game.liveRoomRefresh;
+	_game.liveRoomRefresh = true;
+	const uint32_t sp = _game.sp;
+	_game.sp -= 256;
+	refresh_room_(_game, 0, _game.sp + 128);
+	_game.sp = sp;
+	_game.callObjectHandler(_game.currentRoom(), 0x17);
+	_game.liveRoomRefresh = live;
 }
 
 void Interface::enterRoom() {

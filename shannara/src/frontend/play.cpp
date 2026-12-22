@@ -287,6 +287,10 @@ int main(int argc, char **argv) {
 			std::string a, v;
 			is >> a >> v;
 			ui.game().wr16((uint32_t)strtoul(a.c_str(), NULL, 0), (uint32_t)strtoul(v.c_str(), NULL, 0));
+		} else if (op == "redraw") {      // the redraw that follows a command
+			ui.refreshRoom();
+		} else if (op == "anim") {        // the picture animations the room asked for
+			printf("sequences %d overlays %d running %d\n", (int)ui.game().sequences().size(), (int)ui.game().overlays().size(), (int)ui.game().animationRunning());
 		} else if (op == "say") {
 			printf("message: %s\n", ui.message().c_str());
 		} else if (op == "quit")
