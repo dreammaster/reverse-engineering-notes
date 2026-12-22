@@ -614,12 +614,20 @@ private:
 	int _pageMember = 0; // Ultima VI: whose page the right panel shows while the game goes on (_invShown)
 	int _swapMember = -1; // Ultima VI: the member in control, kept while "Drop-" works on the member whose page it is (put back at the prompt)
 	bool panelKey(int key); // Ultima VI's keys of the right panel (sub_16399)
+	void openPackContainer(int idx); // a container of the pack, opened on the member's page
 	bool targetPending() const; // a command of Ultima VI that waits for its target, the right panel staying at work
+	bool tabKey(int key);       // Ultima VI's Tab cursor (sub_16399, byte_3DCE2): on the member's page or on the map
+	bool mapCross(int key);     // an arrow or diagonal moves the cross on the map
+	bool moveCross(int key);    // an arrow or diagonal moves the cross over the page's grid
+	void crossPoint(int &px, int &py) const; // where the cross of the page is on the screen
 	void aimAt(int item);       // ... which takes a thing (-1: an empty place) of a member's page
 	bool _invMouse = false; // the inventory of a non-Ultima VI game was opened by a click on a face: no cursor until a key moves one
 	std::vector<int> _items;
 	bool inventoryKey(int key);
 	bool dropCursorKey(int key); // Ultima VI's cross on the member's page while "Drop-" waits for the thing
+	int _dropView = 0; // what Ultima VI's panel shows while "Drop-" chooses: 0 the page, 1 the stats, 2 the party's list
+	bool _tabPanel = false; // Tab's cross on the member's page (or the stats' buttons)
+	bool _tabMap = false;   // ... and on the map while no command waits (at _cx, _cy)
 	int _dropCol = 3, _dropRow = 0; // its place: column 0-6, row -1 (the name) to 3 (the buttons)
 	bool _dead = false;
 	int _ending = 0; // 1 once the Codex has vanished and a key is awaited, 2 when the ending is to be played

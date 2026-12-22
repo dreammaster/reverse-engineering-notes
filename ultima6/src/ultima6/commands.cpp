@@ -435,13 +435,8 @@ void Game::unreadyObject(int idx) {
 // Ultima VI's cursor on the member's page while "Drop-" waits (sub_16399, the grid byte_3DCE9 / byte_3DCEA; it starts on the first place of the pack): seven columns, the three of the doll (the middle
 // place of the middle row holds the person and is stepped over) and the four of the pack, three rows, with the name's place above and the buttons' row below. Enter or D takes what lies there ("nothing"
 // from an empty place), Escape and the space bar take the cross away, any other key gives up with "what?" (tried in the running original)
-bool Game::dropCursorKey(int key) {
-	static const int SLOT[3][3] = {{1, 0, 4}, {2, -1, 5}, {3, 7, 6}};
-	Equipment::Slots slots = Equipment::of(_world, _world.actors.partyRoster[_member]);
-	int equipped = 0;
-	for (int o : slots.object)
-		equipped += o >= 0;
-	const int packCount = (int)_items.size() - equipped;
+// sub_16399 (16B6C-16CA8): the cross on a member's page moves over a grid of seven columns (the doll in the first three, its middle stepped over) and rows -1 (the picture) to 3 (the buttons)
+bool Game::moveCross(int key) {
 	int dx = 0, dy = 0;
 	switch (key) {
 	case KEY_UP: dy = -1; break;
@@ -452,42 +447,87 @@ bool Game::dropCursorKey(int key) {
 	case KEY_PGUP: dx = 1; dy = -1; break;
 	case KEY_END: dx = -1; dy = 1; break;
 	case KEY_PGDN: dx = dy = 1; break;
-	default: break;
+	default: return false;
 	}
-	if (!_cursorHidden) {
-		if (dx || dy) {
-			int nx = _dropCol + dx, ny = _dropRow + dy;
-			if (nx >= 0 && nx < 7 && ny >= 0 && ny < 3) {
-				if (nx == 1 && ny == 1) {
-					nx += dx;
-					ny += dy;
-				}
-				_dropCol = nx;
-				_dropRow = ny;
-			} else if ((nx <= 2 || nx >= 7) && ny <= 2) {
-				// the edge of the page: the cross stays
-			} else if (ny > 2) {
-				if (key == KEY_DOWN && packCount - _packScroll > 12) {
-					_packScroll += 4;
-					_dropCol = nx;
-				} else {
-					_dropRow = 3;
-					_dropCol = std::max(0, std::min(4, nx));
-				}
-			} else if (ny < 0) {
-				if (_packScroll) {
-					_packScroll = std::max(0, _packScroll - 4);
-					_dropCol = nx;
-				} else {
-					_dropRow = -1;
-				}
-			}
-			return true;
+	Equipment::Slots slots = Equipment::of(_world, _world.actors.partyRoster[_member]);
+	int equipped = 0;
+	for (int o : slots.object)
+		equipped += o >= 0;
+	const int packCount = (int)_items.size() - equipped;
+	int nx = _dropCol + dx, ny = _dropRow + dy;
+	if (nx >= 0 && nx < 7 && ny >= 0 && ny < 3) {
+		if (nx == 1 && ny == 1) {
+			nx += dx;
+			ny += dy;
 		}
-		if (key == KEY_ESC || key == KEY_SPACE) {
-			_cursorHidden = true;
-			return true;
+		_dropCol = nx;
+		_dropRow = ny;
+	} else if ((nx <= 2 || nx >= 7) && ny <= 2) {
+		// the edge of the page: the cross stays
+	} else if (ny > 2) {
+		if (key == KEY_DOWN && packCount - _packScroll > 12) {
+			_packScroll += 4;
+			_dropCol = nx;
+		} else {
+			_dropRow = 3;
+			_dropCol = std::max(0, std::min(4, nx));
 		}
+	} else if (ny < 0) {
+		if (_packScroll) {
+			_packScroll = std::max(0, _packScroll - 4);
+			_dropCol = nx;
+		} else {
+			_dropRow = -1;
+		}
+	}
+	return true;
+}
+
+void Game::crossPoint(int &px, int &py) const {
+	static const int DOLL_Y[3][3] = {{24, 40, 56}, {16, 40, 64}, {24, 40, 56}};
+	px = _dropRow < 0 ? 272 : _dropRow > 2 ? 176 + _dropCol * 16 : _dropCol < 3 ? 176 + _dropCol * 24 : 200 + _dropCol * 16;
+	py = _dropRow < 0 ? 16 : _dropRow > 2 ? 88 : _dropCol < 3 ? DOLL_Y[_dropCol][_dropRow] : 32 + _dropRow * 16;
+}
+
+bool Game::dropCursorKey(int key) {
+	static const int SLOT[3][3] = {{1, 0, 4}, {2, -1, 5}, {3, 7, 6}};
+	Equipment::Slots slots = Equipment::of(_world, _world.actors.partyRoster[_member]);
+	int equipped = 0;
+	for (int o : slots.object)
+		equipped += o >= 0;
+	const int packCount = (int)_items.size() - equipped;
+	// the panel's keys go on working: the page turns to the stats or the list and back, to another member's, the combat mode changes
+	const int size = _world.actors.partySize;
+	if ((key == '*' || key == '/') && _dropView != 2) {
+		_dropView = key == '/' ? 2 : _dropView == 1 ? 0 : 1;
+		_panelStats = _dropView == 1;
+		_panelMember = _member;
+		return true;
+	}
+	if ((key == '+' || key == '-') && _dropView != 2) {
+		_member = std::max(0, std::min(size - 1, _member + (key == '+' ? 1 : -1)));
+		_panelMember = _member;
+		_holder = -1;
+		_packScroll = 0;
+		return true;
+	}
+	if (!_cursorHidden && _dropView == 1 && (key == KEY_LEFT || key == KEY_RIGHT)) {
+		_dropCol = std::max(0, std::min(3, std::min(_dropCol, 3) + (key == KEY_RIGHT ? 1 : -1)));
+		return true;
+	}
+	if (!_cursorHidden && _dropView == 1 && (key == KEY_UP || key == KEY_DOWN))
+		return true;
+	if (!_cursorHidden && _dropView == 1 && key == KEY_ENTER) { // the button under the cross
+		const int code = mouseKey(176 + std::min(_dropCol, 3) * 16, 88, false);
+		return !code || handleKey(code);
+	}
+	if (!_cursorHidden && !_dropView && moveCross(key))
+		return true;
+	if (!_cursorHidden && (key == KEY_ESC || key == KEY_SPACE)) {
+		_cursorHidden = true;
+		return true;
+	}
+	if (!_cursorHidden && !_dropView) {
 		if (key == KEY_ENTER || key == 'd' || key == 'D') {
 			int item = -1;
 			if (_dropRow >= 0 && _dropRow < 3) {
@@ -513,6 +553,20 @@ bool Game::dropCursorKey(int key) {
 	message("what?\n");
 	prompt();
 	return true;
+}
+
+// sub_1595D: a container of the pack opened on the member's page
+void Game::openPackContainer(int idx) {
+	const World::Obj &o = _world.objects[idx];
+	if (o.type == 0x62 && (o.frame & 2)) {
+		message("It's locked.\n");
+		return;
+	}
+	if (o.type == 0x62 && o.frame == 1 && trapIn(idx)) // a trapped chest goes off as it is opened (15BC2), then opens all the same
+		triggerTrap(idx);
+	_holder = idx;
+	_selected = 0;
+	_packScroll = 0;
 }
 
 bool Game::inventoryKey(int key) {
@@ -599,15 +653,7 @@ bool Game::inventoryKey(int key) {
 			World::Obj &o = _world.objects[_items[_selected]];
 			int actor = _world.actors.partyRoster[_member];
 			if (isPackContainer(_world, _items[_selected]) && o.location() != ObjRecord::READIED) { // sub_1595D: a click on a container opens it (event 0xA0); a locked chest does not
-				if (o.type == 0x62 && (o.frame & 2)) {
-					message("It's locked.\n");
-				} else {
-					if (o.type == 0x62 && o.frame == 1 && trapIn(_items[_selected])) // a trapped chest goes off as it is opened (sub_1595D 15BC2), then opens all the same
-						triggerTrap(_items[_selected]);
-					_holder = _items[_selected];
-					_selected = 0;
-					_packScroll = 0;
-				}
+				openPackContainer(_items[_selected]);
 				break;
 			}
 			if (_world.game == GameId::Ultima6 && o.type == 90 && (o.frame & 1)) { // a lit torch: put it out

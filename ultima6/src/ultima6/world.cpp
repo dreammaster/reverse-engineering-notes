@@ -183,6 +183,9 @@ bool World::load(const std::string &dir, const NewCharacter *newGame, const std:
 	}
 
 	objects.clear();
+	_locSeen.clear();
+	_stamp.clear();
+	_stampCounter = 0;
 	if (newGame) {
 		// A new game is built from LZOBJBLK (the 64 surface blocks, one after another) and LZDNGBLK
 		// (the 5 dungeon blocks and then the objlist), as U.EXE's installer does.
@@ -418,22 +421,30 @@ bool World::isStackable(int type) const {
 // Gives the objects that came into somebody's hands since the last look a stamp (the first look is the baseline: everything is as loaded).
 void World::noteLocations() const {
 	const bool baseline = _locSeen.empty();
-	_locSeen.resize(objects.size(), 0xFF);
+	_locSeen.resize(objects.size(), 0xFFFFFFFFu);
 	_stamp.resize(objects.size(), 0);
 	for (size_t i = 0; i < objects.size(); ++i) {
-		const int loc = objects[i].deleted ? 0xFE : objects[i].location();
-		if (_locSeen[i] == loc)
+		int loc = objects[i].deleted ? 0xFE : objects[i].location();
+		if (game == GameId::Ultima6 && loc == ObjRecord::READIED) // (readying changes a flag of Ultima VI's thing, not its place in the list: compared with the running original)
+			loc = ObjRecord::IN_INVENTORY;
+		const bool held = loc != ObjRecord::ON_MAP && loc != 0xFE;
+		const uint32_t seen = (uint32_t)loc | (held ? (uint32_t)(objects[i].parent + 1) << 8 : 0);
+		if (_locSeen[i] == seen)
 			continue;
-		if (!baseline && loc != ObjRecord::ON_MAP && loc != 0xFE)
+		if (!baseline && held)
 			_stamp[i] = ++_stampCounter;
-		_locSeen[i] = (uint8_t)loc;
+		_locSeen[i] = seen;
 	}
+}
+
+void World::newestFirst(std::vector<int> &list) const {
+	noteLocations();
+	std::stable_sort(list.begin(), list.end(), [this](int a, int b) { return _stamp[a] > _stamp[b]; });
 }
 
 void World::inventory(int actor, std::vector<int> &out, bool nested) const {
 	out.clear();
-	if (game != GameId::Ultima6)
-		noteLocations();
+	noteLocations();
 	std::vector<int> owners;
 	for (size_t i = 0; i < objects.size(); ++i) {
 		const Obj &o = objects[i];
@@ -444,8 +455,7 @@ void World::inventory(int actor, std::vector<int> &out, bool nested) const {
 			owners.push_back((int)i);
 		}
 	}
-	if (game != GameId::Ultima6)
-		std::stable_sort(out.begin(), out.end(), [this](int a, int b) { return _stamp[a] > _stamp[b]; });
+	std::stable_sort(out.begin(), out.end(), [this](int a, int b) { return _stamp[a] > _stamp[b]; });
 	if (!nested)
 		return;
 	// containers inside: objects whose location is "container" and whose parent is an object already collected
@@ -829,6 +839,23 @@ bool World::save(const std::string &saveDir) {
 					continue;
 				for (size_t n = 0; n < order.size(); ++n)
 					m[s.second[n]] = order[order.size() - 1 - n];
+			}
+		}
+		// the things of a pack or a container are written in the order they are listed (a load lists them as the file has them): they change places among the ones that they occupy
+		{
+			std::map<std::pair<bool, int>, std::vector<size_t>> holders; // (in a container, holder) -> places in m
+			for (size_t n = 0; n < m.size(); ++n) {
+				const Obj &o = objects[m[n]];
+				if (!o.onMap())
+					holders[{o.location() == ObjRecord::IN_CONTAINER, o.parent}].push_back(n);
+			}
+			for (auto &h : holders) {
+				std::vector<int> list;
+				for (size_t n : h.second)
+					list.push_back((int)m[n]);
+				newestFirst(list);
+				for (size_t n = 0; n < list.size(); ++n)
+					m[h.second[n]] = (size_t)list[n];
 			}
 		}
 		std::vector<int> indexInBlock(objects.size(), -1);

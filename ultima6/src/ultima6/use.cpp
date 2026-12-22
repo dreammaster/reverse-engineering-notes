@@ -2309,6 +2309,13 @@ void Game::moveWhere(int count) {
 		_cx = _cy = 5;
 		return;
 	}
+	if (_world.game == GameId::Ultima6 && !_inventory) { // cmd_move: a cross on the map waits for who or what takes it (read_command_key), the panel staying at work
+		_pending = 'q';
+		_cursor = true;
+		_cursorHidden = false;
+		_cx = _cy = 5;
+		return;
+	}
 	_moveTarget = true;
 }
 
@@ -2332,13 +2339,21 @@ void Game::moveGive(int target) {
 		prompt();
 		return;
 	}
-	int receiver = _world.actors.partyRoster[target], member = actingActor();
+	const int receiver = _world.actors.partyRoster[target], member = actingActor();
+	int from = member; // who holds the thing: the member of the page it was chosen on, who need not be the one in control (cmd_move compares with word_3DD03's member)
+	if (idx >= 0) {
+		int top = idx;
+		while (_world.objects[top].location() == ObjRecord::IN_CONTAINER && _world.objects[top].parent >= 0)
+			top = _world.objects[top].parent;
+		if (carriedObject(_world.objects[top]))
+			from = _world.objects[top].parent;
+	}
 	if (!memberNear(receiver)) {
 		message("\n\nOut of range!\n");
 		prompt();
 		return;
 	}
-	if (receiver == member) {
+	if (receiver == from) {
 		message("yourself.\n");
 		_world.spendMoves(member, 5);
 		prompt();
@@ -2465,7 +2480,7 @@ void Game::useStaff(int idx) {
 
 // The Use command's target: the objects on the square the player points at (cmd_use selects the top one).
 bool Game::targetPending() const {
-	return _world.game == GameId::Ultima6 && (_pending == 'G' || _pending == 'U' || _pending == 'M' || _pending == 'L' || _pending == 't' || _pending == 'a');
+	return _world.game == GameId::Ultima6 && (_pending == 'G' || _pending == 'U' || _pending == 'M' || _pending == 'L' || _pending == 't' || _pending == 'a' || _pending == 'q');
 }
 
 // A click on a thing or an empty place of the page while a command waits (every case tried in the running original)
@@ -2474,6 +2489,10 @@ void Game::aimAt(int item) {
 	_pending = 0;
 	_cursor = false;
 	_cursorHidden = false;
+	if (cmd == 'q') { // the thing that takes what "Move-" holds
+		moveInto(item);
+		return;
+	}
 	if (cmd == 'L') {
 		if (item >= 0) {
 			look(0, 0, item);

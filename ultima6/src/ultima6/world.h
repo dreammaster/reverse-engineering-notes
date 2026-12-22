@@ -158,10 +158,11 @@ public:
 	/** Indices of the objects an actor carries; with `nested`, also the contents of its containers. */
 	void inventory(int actor, std::vector<int> &out, bool nested = true) const;
 	/**
-	 * The order of a pack: the original puts what a person picks up at the head of his list (compared with the running originals of Martian Dreams and Savage Empire), the port
-	 * keeps its objects by index, so the objects that came into an inventory after the first look are given a stamp here and listed newest first, before the rest.
+	 * The order of a pack or a container: the original puts what comes to a new holder at the head of its list (move_thing_to_holder, compared with the three running originals), the port
+	 * keeps its objects by index, so the objects that changed hands after the first look are given a stamp here and listed newest first, before the rest.
 	 */
-	mutable std::vector<uint8_t> _locSeen;
+	void newestFirst(std::vector<int> &list) const;
+	mutable std::vector<uint32_t> _locSeen;
 	mutable std::vector<uint32_t> _stamp;
 	mutable uint32_t _stampCounter = 0;
 	void noteLocations() const;

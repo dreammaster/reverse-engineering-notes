@@ -111,6 +111,36 @@ int main() {
 	CHECK(r2.save("build/test_save_dir2"));
 	CHECK(readFile("build/test_save_dir/OBJLIST", a) && readFile("build/test_save_dir2/OBJLIST", b) && a == b);
 
+	// what changes hands heads its new holder's list (move_thing_to_holder), and a save keeps that order
+	{
+		static World sw;
+		CHECK(sw.load("u6/game"));
+		const int from = sw.actors.partyRoster[1], to = sw.actors.partyRoster[0];
+		std::vector<int> theirs, mine;
+		sw.inventory(from, theirs, false);
+		sw.inventory(to, mine, false);
+		CHECK(!theirs.empty() && !mine.empty());
+		if (!theirs.empty() && !mine.empty()) {
+			const int given = theirs.back();
+			const int type = sw.objects[given].type;
+			sw.objects[given].status = (uint8_t)((sw.objects[given].status & ~ObjRecord::LOCATION_MASK) | ObjRecord::IN_INVENTORY);
+			sw.objects[given].parent = to;
+			sw.inventory(to, mine, false);
+			CHECK(mine.front() == given);
+			std::vector<int> types;
+			for (int i : mine)
+				types.push_back(sw.objects[i].type);
+			CHECK(sw.save("build/test_order_save"));
+			static World sr;
+			CHECK(sr.load("u6/game", nullptr, "build/test_order_save"));
+			std::vector<int> back, backTypes;
+			sr.inventory(to, back, false);
+			for (int i : back)
+				backTypes.push_back(sr.objects[i].type);
+			CHECK(backTypes == types && !backTypes.empty() && backTypes.front() == type);
+		}
+	}
+
 	// the skiffs and rafts stowed in the ship are saved as things the vehicle actor 0 carries, and found again
 	{
 		static World sw;

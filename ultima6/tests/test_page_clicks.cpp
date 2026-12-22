@@ -85,6 +85,52 @@ int main() {
 	g.log.clear();
 	g.handleKey(Ultima6::KEY_F1 + 8);
 	CHECK(text(g).find("what?") != std::string::npos, "F9");
+	// "Move-" of a thing on a page waits at "To ": the member of the digit takes it, the holder is told "yourself."
+	const int first = w.actors.partyRoster[0];
+	w.actors.strength[first] = 30;
+	const int bag = w.addToInventory(second, 0x63, 0, 1);
+	const int inside = w.addToInventory(second, 0x5A, 0, 1);
+	w.objects[inside].status = (uint8_t)((w.objects[inside].status & ~::Ultima6::ObjRecord::LOCATION_MASK) | ::Ultima6::ObjRecord::IN_CONTAINER);
+	w.objects[inside].parent = bag;
+	const int cellX = 0xF8 + 8, cellY = 0x28; // the first place of the pack: the bag, which came last
+	g.handleKey(Ultima6::KEY_F1 + 1);
+	g.log.clear();
+	g.handleKey('M');
+	click(g, cellX, cellY);
+	CHECK(text(g).find("To ") != std::string::npos, "Move waits for who takes it");
+	g.handleKey('2');
+	CHECK(text(g).find("yourself.") != std::string::npos, "the holder himself");
+	g.handleKey('M');
+	click(g, cellX, cellY);
+	g.log.clear();
+	g.handleKey('1');
+	std::vector<int> mine;
+	w.inventory(first, mine, false);
+	CHECK(w.objects[bag].parent == first && !mine.empty() && mine.front() == bag, "the bag heads the first member's pack");
+	// a bag of a page opens with a click, the picture in the corner leads out again
+	g.handleKey(Ultima6::KEY_F1);
+	click(g, cellX, cellY);
+	CHECK(g.holderForTest() == bag, "the bag opens");
+	click(g, 0x118, 0x18);
+	CHECK(g.holderForTest() == -1, "and closes");
+	// Drop's choice: the stats and the list may be looked at, '*' on the list gives up
+	g.handleKey('D');
+	g.handleKey('/');
+	g.log.clear();
+	g.handleKey('*');
+	CHECK(text(g).find("what?") != std::string::npos, "'*' on the list during Drop");
+	// Tab takes Drop's cross to the map: a square is nothing to drop
+	g.handleKey('D');
+	g.handleKey('\t');
+	g.log.clear();
+	g.handleKey(Ultima6::KEY_ENTER);
+	CHECK(text(g).find("nothing") != std::string::npos, "Drop-nothing");
+	// Tab's cross on the map: Enter is no command there
+	g.handleKey('/');
+	g.handleKey('\t');
+	g.log.clear();
+	g.handleKey(Ultima6::KEY_ENTER);
+	CHECK(text(g).find("what?") != std::string::npos, "Enter of Tab's cross on the map");
 	if (!failures)
 		std::printf("ok\n");
 	return failures ? 1 : 0;

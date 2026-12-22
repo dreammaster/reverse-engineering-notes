@@ -213,10 +213,12 @@ int main() {
 		CHECK(text(g).find("not a container") != std::string::npos && w.objects[rope].location() == ObjRecord::IN_INVENTORY, "a torch is no container");
 		g.log.clear();
 		g.handleKey('m');
-		g.handleKey(KEY_LEFT);
+		g.handleKey(at ? KEY_LEFT : KEY_RIGHT); // to the bag (the torch, which came last, is listed first)
 		g.render(fb);
 		g.handleKey(KEY_ENTER);
 		CHECK(text(g).find("into") != std::string::npos && w.objects[rope].location() == ObjRecord::IN_CONTAINER && w.objects[rope].parent == bag, "the torch goes into the bag");
+		if (!at)
+			g.handleKey(KEY_LEFT); // back to the bag, now the only thing
 		g.handleKey(KEY_ENTER); // the bag opens
 		g.render(fb);
 		CHECK(g.holderForTest() == bag && g.packItemsForTest().size() == 1, "the bag shows the torch");

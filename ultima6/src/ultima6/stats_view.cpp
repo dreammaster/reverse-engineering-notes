@@ -85,6 +85,7 @@ void inventoryItems(const World &world, int member, std::vector<int> &items, int
 		for (size_t i = 0; i < world.objects.size(); ++i)
 			if (!world.objects[i].deleted && world.objects[i].location() == ObjRecord::IN_CONTAINER && world.objects[i].parent == holder)
 				inv.push_back((int)i);
+		world.newestFirst(inv);
 	} else {
 		world.inventory(actor, inv, false);
 	}
