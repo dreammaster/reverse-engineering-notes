@@ -1274,7 +1274,7 @@ void Game::eyeKey(int key) {
 
 // The mouse (sub_16399 / sub_15D54): a click on the row of ten command icons (eight in the spin-offs) under the map (screen 8,176 to 167,191) is the command of that icon (Attack, Cast, Talk, Look, Get, Drop,
 // Move, Use, Rest, Combat); on the map a click is a step towards the cell clicked (or, while a cursor asks for a square, the square: the cursor goes there and is confirmed) and
-// a right click gives a question up. Returns the key it stands for, 0 for none. APPROX(43): the other regions of the original (the party panel and the inventory view) are not mapped,
+// a right click gives a question up. Returns the key it stands for, 0 for none. APPROX(43): the other regions of the original are not mapped,
 // and the cursor of the mouse is not drawn.
 int Game::mouseKey(int mx, int my, bool right) {
 	if (mx >= 8 && mx <= 167 && my >= 176 && my <= 191 && !right && !_cursor && !_pending && !_talk && !_inventory && !_textActive) {
@@ -1286,9 +1286,13 @@ int Game::mouseKey(int mx, int my, bool right) {
 	}
 	if (_world.game == GameId::Ultima6 && !right && mx >= 176 && mx <= 311 && !_cursor && !_pending && !_talk && !_inventory && !_textActive && _actorView < 0) {
 		// the party panel (sub_1585F for the list, sub_158F7 for the stats page): a click on a name shows that member's stats, the arrows scroll the list, the buttons under the stats go back to
-		// the list or to the next and the previous member. APPROX(43): the clicks on the pictures (the inventory) are not mapped
+		// the list or to the next and the previous member. (the pictures open the member's page)
 		const int size = _world.actors.partySize;
 		if (!_panelStats) {
+			if (my > 0x18 && mx > 0xB0 && mx <= 0xC0) { // sub_1585F: the picture opens the member's page (event 0x92)
+				const int m = ((my - 0x18) >> 4) + _partyTop;
+				return m >= 0 && m < size ? KEY_PANEL + 0x200 + m : 0;
+			}
 			if (my > 0x18 && mx > 0xC0) {
 				const int m = ((my - 0x1C) >> 4) + _partyTop;
 				return m >= 0 && m < size ? KEY_PANEL + 0x100 + m : 0;
@@ -1300,11 +1304,39 @@ int Game::mouseKey(int mx, int my, bool right) {
 		} else if (my >= 0x58) {
 			if (mx >= 0xC0 && mx < 0xD0)
 				return KEY_PANEL;
+			if (mx >= 0xD0 && mx < 0xE0)
+				return KEY_PANEL + 0x200 + _panelMember; // sub_158F7: event 0x92
 			if (mx >= 0xE0 && mx < 0xF0)
 				return KEY_PANEL + 3;
 			if (mx >= 0xB0 && mx < 0xC0)
 				return KEY_PANEL + 4;
 		}
+	}
+	if (_world.game == GameId::Ultima6 && !right && _inventory && mx >= 176 && mx <= 311 && my >= 8 && my < 0x68 && !_cursor && !_pending && !_talk && !_textActive && _stealing < 0) {
+		// Ultima VI's page of a member (panel_click_command): the buttons of the bottom row, the arrows of a long pack, the corner picture of an open container, the pack and the doll
+		if (my >= 0x58) {
+			if (mx < 0xC0)
+				return _member > 0 ? KEY_PANEL + 0x354 : 0;
+			if (mx < 0xD0)
+				return KEY_PANEL + 0x351;
+			if (mx < 0xE0)
+				return KEY_PANEL + 0x352;
+			if (mx < 0xF0)
+				return _member < _world.actors.partySize - 1 ? KEY_PANEL + 0x353 : 0;
+			return mx < 0x100 && _member > 0 ? KEY_PANEL + 0x355 : 0;
+		}
+		if (mx >= 0xF0 && mx < 0xF8 && my >= 0x20 && my < 0x28)
+			return KEY_PANEL + 0x356;
+		if (mx >= 0xF0 && mx < 0xF8 && my >= 0x48 && my < 0x50)
+			return KEY_PANEL + 0x357;
+		if (mx >= 0x110 && mx < 0x120 && my >= 0x10 && my < 0x20)
+			return KEY_PANEL + 0x350;
+		if (mx >= 0xF8 && my >= 0x20 && my < 0x50)
+			return KEY_PANEL + 0x300 + ((mx - 0xF8) >> 4) + ((my - 0x20) >> 4) * 4;
+		for (int k = 0; k < Equipment::SLOTS; ++k)
+			if (mx >= Equipment::SLOT_X[k] && mx < Equipment::SLOT_X[k] + 16 && my >= Equipment::SLOT_Y[k] && my < Equipment::SLOT_Y[k] + 16)
+				return KEY_PANEL + 0x340 + k;
+		return 0;
 	}
 	if (_world.game != GameId::Ultima6 && !right && _invShown && !_inventory && mx >= 184 && mx <= 311 && my >= 2 && my <= 119 && !_cursor && !_pending && !_talk && !_textActive && _actorView < 0 && _stealing < 0) {
 		_invShown = false; // (a click on the page that Drop left there takes it over as the inventory page)
@@ -1440,7 +1472,7 @@ bool Game::handleKey(int key) {
 		bool &flag;
 		~ClearMouse() { flag = false; }
 	} clearMouse{_mouseMove};
-	if (key >= KEY_PANEL + 0x300 && key < KEY_PANEL + 0x400) { // a click on the inventory page of Martian Dreams or Savage Empire
+	if (key >= KEY_PANEL + 0x300 && key < KEY_PANEL + 0x400) { // a click on the inventory page of a member
 		const int size = _world.actors.partySize, code = key - KEY_PANEL - 0x300;
 		const int actor = _world.actors.partyRoster[std::min(_member, size - 1)];
 		inventoryItems(_world, _member, _items, _holder);
@@ -1464,15 +1496,32 @@ bool Game::handleKey(int key) {
 			_inventory = false;
 			_invShown = false;
 			_holder = -1;
+			_dropPending = false;
 			_panelStats = code == 0x52;
 			_panelMember = _member;
-			prompt();
+			if (_world.game != GameId::Ultima6)
+				prompt();
 			return true;
 		} else if (code == 0x53 || code == 0x54) { // the next or the previous member's page
 			_member = std::max(0, std::min(size - 1, _member + (code == 0x53 ? 1 : -1)));
 			_selected = 0;
 			_holder = -1;
 			_packScroll = 0;
+			return true;
+		} else if (code == 0x56 || code == 0x57) { // events 0x95 and 0x96: the pack a row up or down
+			const int packCount = (int)_items.size() - equipped;
+			if (code == 0x56)
+				_packScroll = std::max(0, _packScroll - 4);
+			else if (packCount - _packScroll > 12)
+				_packScroll += 4;
+			return true;
+		} else if (code == 0x55 && _world.game == GameId::Ultima6) { // panel_click_command: the next combat mode (2-8), which in a fight a member who is not the one in control takes up at once
+			uint8_t &mode = _world.actors.unknown12f1[actor];
+			if (++mode >= 9)
+				mode = 2;
+			const int k = _world.actorObject(actor);
+			if (_combatMode && actor != actingActor() && !(k >= 0 && (_world.objects[k].status & 0x04)))
+				_world.actors.worktype[actor] = mode;
 			return true;
 		} else if (code == 0x55) { // sub_33B2C: the command goes on to the next of 2 (CMND), 4, 7 and 8, as the button shows
 			uint8_t &mode = _world.actors.unknown13f1[actor];
@@ -1493,9 +1542,16 @@ bool Game::handleKey(int key) {
 		for (size_t i = 0; i < _items.size(); ++i)
 			if (_items[i] == item)
 				_selected = (int)i;
+		if (_dropPending && _world.game == GameId::Ultima6) {
+			_inventory = false;
+			dropStart(item);
+			return true;
+		}
 		if (_dropPending || _moveTarget)
 			return handleKeyInner(KEY_ENTER); // the thing is the one chosen for Drop or Move
-		if (code < 16 && !_dropPending) { // sub_33B2C / sub_16FB1: a click on a thing of the pack that is_search_type knows (MD: the 15 types of ds:0D60, SE: the 9 of ds:1122) opens it (event 0xA0)
+		if (_world.game == GameId::Ultima6 && _world.objects[item].location() != ObjRecord::READIED && isPackContainer(_world, item))
+			return handleKeyInner(KEY_ENTER); // event 0xA0: the container opens (with its lock and its trap)
+		if (_world.game != GameId::Ultima6 && code < 16 && !_dropPending) { // sub_33B2C / sub_16FB1: a click on a thing of the pack that is_search_type knows (MD: the 15 types of ds:0D60, SE: the 9 of ds:1122) opens it (event 0xA0)
 			static const uint16_t MD_HOLDERS[15] = {0x50, 0x51, 0x52, 0x53, 0x55, 0x56, 0x57, 0x59, 0x130, 0x8B, 0x155, 0x101, 0x68, 0x11C, 0x11D};
 			static const uint16_t SE_HOLDERS[9] = {0x3B, 0x3C, 0x102, 0xB5, 0xBC, 0xB7, 0xB6, 0xB8, 0x61};
 			const World::Obj &o = _world.objects[item];
