@@ -444,6 +444,7 @@ static Bytes_0(void) {
 	op_hex		(x,	1);
 	create_insn	(0X10FCA);
 	create_insn	(0X10FD3);
+	set_name	(0X10FD3,	"hardware_timing_calibrate");
 	set_cmt	(0X10FD9,	"Measures the joystick: reads port 201h 100h times with all four axis bits, derives the centre and the thresholds (3 times the mean) into word_1F8E6..1F8EC.",	1);
 	set_name	(0X10FD9,	"joystick_calibrate");
 	set_cmt	(0X10FDF,	"Game I/O port\nbits 0-3: Coordinates (resistive, time-dependent inputs)\nbits 4-7: Buttons/Triggers (digital inputs)",	0);
@@ -452,10 +453,13 @@ static Bytes_0(void) {
 	create_insn	(x=0X10FF8);
 	op_hex		(x,	1);
 	create_insn	(0X1100B);
+	set_name	(0X1100B,	"joystick_timeout_measure");
 	set_cmt	(0X1101E,	"Game I/O port\nbits 0-3: Coordinates (resistive, time-dependent inputs)\nbits 4-7: Buttons/Triggers (digital inputs)",	0);
 	create_word	(0X11032);
 	create_insn	(0X11034);
+	set_name	(0X11034,	"vsync_wait_cycle");
 	create_insn	(0X1103B);
+	set_name	(0X1103B,	"joystick_axis_sample");
 	create_insn	(x=0X1103C);
 	op_hex		(x,	1);
 	create_insn	(x=0X11042);
@@ -485,14 +489,17 @@ static Bytes_0(void) {
 	create_insn	(x=0X110A9);
 	op_hex		(x,	1);
 	create_insn	(0X110C1);
+	set_name	(0X110C1,	"vsync_wait_start");
 	set_cmt	(0X110CC,	"Video status bits:\n0: retrace.  1=display is in vert or horiz retrace.\n1: 1=light pen is triggered; 0=armed\n2: 1=light pen switch is open; 0=closed\n3: 1=vertical sync pulse is occurring.",	0);
 	create_insn	(x=0X110CD);
 	op_hex		(x,	1);
 	create_insn	(0X110D2);
+	set_name	(0X110D2,	"vsync_wait_end");
 	set_cmt	(0X110DD,	"Video status bits:\n0: retrace.  1=display is in vert or horiz retrace.\n1: 1=light pen is triggered; 0=armed\n2: 1=light pen switch is open; 0=closed\n3: 1=vertical sync pulse is occurring.",	0);
 	create_insn	(x=0X110DE);
 	op_hex		(x,	1);
 	create_insn	(0X110E3);
+	set_name	(0X110E3,	"vsync_polarity_detect");
 	set_cmt	(0X110E6,	"Video status bits:\n0: retrace.  1=display is in vert or horiz retrace.\n1: 1=light pen is triggered; 0=armed\n2: 1=light pen switch is open; 0=closed\n3: 1=vertical sync pulse is occurring.",	0);
 	create_insn	(x=0X110E7);
 	op_hex		(x,	1);
@@ -508,6 +515,7 @@ static Bytes_0(void) {
 	create_insn	(0X1111A);
 	create_byte	(0X11127);
 	create_insn	(0X11128);
+	set_name	(0X11128,	"table_overflow_check");
 	create_insn	(0X1117B);
 	set_name	(0X1117B,	"interrupts_install");
 	create_insn	(x=0X11186);
@@ -875,7 +883,9 @@ static Bytes_0(void) {
 	op_hex		(x,	1);
 	create_insn	(0X121A7);
 	create_insn	(0X121CD);
+	set_name	(0X121CD,	"wall_sprite_select");
 	create_insn	(0X121EF);
+	set_name	(0X121EF,	"always_nonzero");
 	create_insn	(0X121F5);
 	set_name	(0X121F5,	"player_move_apply");
 	create_insn	(x=0X12204);
@@ -1846,6 +1856,7 @@ static Bytes_0(void) {
 	op_hex		(x,	1);
 	create_insn	(0X15564);
 	create_insn	(0X15565);
+	set_name	(0X15565,	"object_redraw_composed");
 	create_insn	(0X15583);
 	create_insn	(0X155E3);
 	create_insn	(0X15628);
@@ -1912,7 +1923,9 @@ static Bytes_0(void) {
 	create_insn	(0X15917);
 	create_insn	(0X15921);
 	create_insn	(0X15938);
+	set_name	(0X15938,	"object_redraw_flush");
 	create_insn	(0X159A1);
+	set_name	(0X159A1,	"object_redraw_piece_clipped");
 	create_insn	(x=0X159EF);
 	op_hex		(x,	1);
 	create_insn	(0X159F8);
@@ -2019,6 +2032,7 @@ static Bytes_0(void) {
 	create_insn	(0X15D04);
 	set_name	(0X15D04,	"game_buffers_clear");
 	create_insn	(0X15D20);
+	set_name	(0X15D20,	"buffer_clear_34h");
 	create_insn	(0X15D28);
 	set_name	(0X15D28,	"money_pay_confirm");
 	create_insn	(0X15D43);
@@ -3045,6 +3059,7 @@ static Bytes_0(void) {
 	create_insn	(0X18747);
 	set_name	(0X18747,	"pages_swap");
 	create_insn	(0X1875B);
+	set_name	(0X1875B,	"vga_retrace_bit_read");
 	set_cmt	(0X18760,	"Video status bits:\n0: retrace.  1=display is in vert or horiz retrace.\n1: 1=light pen is triggered; 0=armed\n2: 1=light pen switch is open; 0=closed\n3: 1=vertical sync pulse is occurring.",	0);
 	create_insn	(x=0X18761);
 	op_hex		(x,	1);
@@ -3525,9 +3540,11 @@ static Bytes_0(void) {
 	set_name	(0X19CEC,	"copy_string_to_seg784");
 	create_insn	(0X19CFB);
 	create_insn	(0X19D00);
+	set_name	(0X19D00,	"append_next_string");
 	create_insn	(0X19D11);
 	set_name	(0X19D11,	"text_append_string");
 	create_insn	(0X19D1E);
+	set_name	(0X19D1E,	"string_scan_char");
 	create_insn	(0X19D32);
 	create_insn	(0X19D3C);
 	create_insn	(0X19D3D);
@@ -3555,6 +3572,7 @@ static Bytes_0(void) {
 	create_byte	(0X19E19);
 	make_array	(0X19E19,	0X18);
 	create_insn	(0X19E31);
+	set_name	(0X19E31,	"blit_clear_region");
 	create_insn	(x=0X19E3E);
 	op_hex		(x,	1);
 	create_insn	(x=0X19E47);
@@ -3573,12 +3591,6 @@ static Bytes_0(void) {
 	set_cmt	(0X19EBA,	"EGA: sequencer address reg\nunknown register",	0);
 	set_cmt	(0X19EC1,	"EGA: graph 1 and 2 addr reg:\nmode register.Data bits:\n0-1: Write mode 0-2\n2: test condition\n3: read mode: 1=color compare, 0=direct\n4: 1=use odd/even RAM addressing\n5: 1=use CGA mid-res map (2-bits/pixel)",	0);
 	set_cmt	(0X19EC5,	"EGA: graph 1 and 2 addr reg:\ndata rotate and function select for write mode 00. Bits:\n0-2: set rotate count for write mode 00\n3-4: fn for write modes 00 and 02\n     00=no change; 01=AND; 10=OR; 11=XOR",	0);
-	create_insn	(0X19EE8);
-	create_insn	(x=0X19EEA);
-	op_hex		(x,	1);
-	set_cmt	(0X19EFF,	"EGA: sequencer address reg\nunknown register",	0);
-	set_cmt	(0X19F06,	"EGA: graph 1 and 2 addr reg:\nmode register.Data bits:\n0-1: Write mode 0-2\n2: test condition\n3: read mode: 1=color compare, 0=direct\n4: 1=use odd/even RAM addressing\n5: 1=use CGA mid-res map (2-bits/pixel)",	0);
-	set_cmt	(0X19F0A,	"EGA: graph 1 and 2 addr reg:\ndata rotate and function select for write mode 00. Bits:\n0-2: set rotate count for write mode 00\n3-4: fn for write modes 00 and 02\n     00=no change; 01=AND; 10=OR; 11=XOR",	0);
 }
 
 //------------------------------------------------------------------------
@@ -3588,9 +3600,16 @@ static Bytes_1(void) {
         auto x;
 #define id x
 
+	create_insn	(0X19EE8);
+	create_insn	(x=0X19EEA);
+	op_hex		(x,	1);
+	set_cmt	(0X19EFF,	"EGA: sequencer address reg\nunknown register",	0);
+	set_cmt	(0X19F06,	"EGA: graph 1 and 2 addr reg:\nmode register.Data bits:\n0-1: Write mode 0-2\n2: test condition\n3: read mode: 1=color compare, 0=direct\n4: 1=use odd/even RAM addressing\n5: 1=use CGA mid-res map (2-bits/pixel)",	0);
+	set_cmt	(0X19F0A,	"EGA: graph 1 and 2 addr reg:\ndata rotate and function select for write mode 00. Bits:\n0-2: set rotate count for write mode 00\n3-4: fn for write modes 00 and 02\n     00=no change; 01=AND; 10=OR; 11=XOR",	0);
 	create_byte	(0X19F37);
 	make_array	(0X19F37,	0X18);
 	create_insn	(0X19F4F);
+	set_name	(0X19F4F,	"blit_copy_to_buffer");
 	create_insn	(x=0X19F5C);
 	op_hex		(x,	1);
 	create_insn	(x=0X19F65);
@@ -3711,7 +3730,9 @@ static Bytes_1(void) {
 	create_byte	(0X1A660);
 	make_array	(0X1A660,	0X16);
 	create_insn	(0X1A676);
+	set_name	(0X1A676,	"blit_masked_to_buffer_entry");
 	create_insn	(0X1A678);
+	set_name	(0X1A678,	"blit_masked_to_buffer");
 	create_insn	(x=0X1A684);
 	op_hex		(x,	1);
 	create_insn	(x=0X1A68C);
@@ -3775,6 +3796,7 @@ static Bytes_1(void) {
 	set_cmt	(0X1A927,	"EGA: graph 1 and 2 addr reg:\ncolor masking disable\nbits 0-3 disable planes from compare logic in read mode 01",	0);
 	create_insn	(0X1A959);
 	create_insn	(0X1A971);
+	set_name	(0X1A971,	"blit_masked_buffer_to_screen");
 	create_insn	(x=0X1A978);
 	op_hex		(x,	1);
 	create_insn	(x=0X1A981);
@@ -3859,6 +3881,7 @@ static Bytes_1(void) {
 	create_insn	(x=0X1AE05);
 	op_hex		(x,	1);
 	create_insn	(0X1AE09);
+	set_name	(0X1AE09,	"blit_buffer_to_screen");
 	create_insn	(x=0X1AE10);
 	op_hex		(x,	1);
 	create_insn	(x=0X1AE19);
@@ -3900,6 +3923,7 @@ static Bytes_1(void) {
 	create_byte	(0X1B051);
 	make_array	(0X1B051,	0X16);
 	create_insn	(0X1B067);
+	set_name	(0X1B067,	"blit_mask_out");
 	create_insn	(x=0X1B06E);
 	op_hex		(x,	1);
 	create_insn	(x=0X1B076);
@@ -3978,6 +4002,7 @@ static Bytes_1(void) {
 	create_word	(0X1B537);
 	create_byte	(0X1B539);
 	create_insn	(0X1B53A);
+	set_name	(0X1B53A,	"rnc_unpack");
 	create_insn	(x=0X1B541);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X1B544);
@@ -4004,13 +4029,19 @@ static Bytes_1(void) {
 	create_insn	(0X1B734);
 	create_insn	(0X1B73A);
 	create_insn	(0X1B743);
+	set_name	(0X1B743,	"rnc_read_dword");
 	create_insn	(0X1B748);
+	set_name	(0X1B748,	"rnc_read_word");
 	create_insn	(0X1B74C);
+	set_name	(0X1B74C,	"rnc_bytes_to_paragraphs");
 	create_insn	(x=0X1B758);
 	op_hex		(x,	1);
 	create_insn	(0X1B762);
+	set_name	(0X1B762,	"rnc_huffman_decode");
 	create_insn	(0X1B7A1);
+	set_name	(0X1B7A1,	"rnc_read_bits");
 	create_insn	(0X1B804);
+	set_name	(0X1B804,	"rnc_read_huffman_table");
 	create_insn	(x=0X1B807);
 	op_hex		(x,	1);
 	create_insn	(x=0X1B85C);
@@ -4022,6 +4053,7 @@ static Bytes_1(void) {
 	create_insn	(x=0X1B884);
 	op_hex		(x,	1);
 	create_insn	(0X1B88B);
+	set_name	(0X1B88B,	"rnc_crc16");
 	create_insn	(x=0X1B89A);
 	op_hex		(x,	1);
 	create_insn	(x=0X1B8A1);
@@ -4380,6 +4412,7 @@ static Bytes_1(void) {
 	create_insn	(0X1CA21);
 	create_insn	(0X1CA3F);
 	create_insn	(0X1CA51);
+	set_name	(0X1CA51,	"saved_room_enter");
 	create_insn	(x=0X1CA7B);
 	op_hex		(x,	1);
 	create_insn	(x=0X1CA80);
@@ -4574,6 +4607,7 @@ static Bytes_1(void) {
 	op_hex		(x,	0);
 	create_insn	(0X1D0A4);
 	create_insn	(0X1D0AB);
+	set_name	(0X1D0AB,	"manual_code_check");
 	create_insn	(x=0X1D103);
 	op_seg		(x,	1);
 	create_insn	(x=0X1D11B);
@@ -4858,9 +4892,13 @@ static Bytes_1(void) {
 	create_insn	(0X1D963);
 	create_insn	(0X1D974);
 	create_insn	(0X1D9BA);
+	set_name	(0X1D9BA,	"screen_draw_frame_variant_1");
 	create_insn	(0X1D9E7);
+	set_name	(0X1D9E7,	"screen_draw_frame_variant_2");
 	create_insn	(0X1DA14);
+	set_name	(0X1DA14,	"screen_draw_frame_variant_3");
 	create_insn	(0X1DA41);
+	set_name	(0X1DA41,	"screen_draw_frame_variant_4");
 	create_insn	(0X1DA6E);
 	set_name	(0X1DA6E,	"nullsub_2");
 	create_insn	(0X1DA6F);
@@ -4869,6 +4907,7 @@ static Bytes_1(void) {
 	set_name	(0X1DA70,	"room_thing_lists_reserve");
 	create_insn	(0X1DAA9);
 	create_insn	(0X1DAAA);
+	set_name	(0X1DAAA,	"room_enter_without_display");
 	create_insn	(0X1DAB1);
 	set_name	(0X1DAB1,	"room_enter");
 	create_insn	(x=0X1DAF3);
@@ -4951,6 +4990,7 @@ static Bytes_1(void) {
 	set_name	(0X1DE06,	"status_draw_day");
 	create_insn	(x=0X1DE50);
 	op_hex		(x,	1);
+	set_name	(0X1DE50,	"rucksack_draw_thing_icon");
 	create_insn	(x=0X1DE5C);
 	op_hex		(x,	1);
 	create_insn	(x=0X1DE82);
@@ -5783,15 +5823,19 @@ static Functions_0(void) {
 	set_frame_size(0X10F68, 0, 0, 0);
 	add_func    (0X10FD3,0X1100B);
 	set_func_flags(0X10FD3,0x5400);
+	set_func_cmt(0X10FD3,	"Start-up: vsync_polarity_detect, joystick_timeout_measure, then joystick_calibrate.", 1);
 	set_frame_size(0X10FD3, 0, 0, 0);
 	add_func    (0X1100B,0X11032);
 	set_func_flags(0X1100B,0x5400);
+	set_func_cmt(0X1100B,	"Counts joystick_axis_sample iterations until the retrace bit changes, after four retrace waits; twice that count goes to cs:11032, the number of samples joystick_calibrate takes.", 1);
 	set_frame_size(0X1100B, 0, 0, 0);
 	add_func    (0X11034,0X1103B);
 	set_func_flags(0X11034,0x5400);
+	set_func_cmt(0X11034,	"vsync_wait_start, then vsync_wait_end.", 1);
 	set_frame_size(0X11034, 0, 0, 0);
 	add_func    (0X1103B,0X11052);
 	set_func_flags(0X1103B,0x5400);
+	set_func_cmt(0X1103B,	"Reads the game port (dx = 201h) twice, counting a set axis 1 bit in bx and axis 2 bit in cx, then returns the retrace bit of port 3DAh in ZF.", 1);
 	set_frame_size(0X1103B, 0, 0, 0);
 	add_func    (0X11052,0X110C1);
 	set_func_flags(0X11052,0x5400);
@@ -5799,15 +5843,19 @@ static Functions_0(void) {
 	set_frame_size(0X11052, 0XE, 0, 0);
 	add_func    (0X110C1,0X110D2);
 	set_func_flags(0X110C1,0x5400);
+	set_func_cmt(0X110C1,	"Waits on bit 3 of port 3DAh for the vertical retrace; which level counts as retrace follows cs:11127.", 1);
 	set_frame_size(0X110C1, 0, 0, 0);
 	add_func    (0X110D2,0X110E3);
 	set_func_flags(0X110D2,0x5400);
+	set_func_cmt(0X110D2,	"Waits on bit 3 of port 3DAh for the end of the vertical retrace; the level follows cs:11127.", 1);
 	set_frame_size(0X110D2, 0, 0, 0);
 	add_func    (0X110E3,0X11127);
 	set_func_flags(0X110E3,0x5400);
+	set_func_cmt(0X110E3,	"Times both levels of the retrace bit of port 3DAh and stores in cs:11127 which of the two is the shorter one.", 1);
 	set_frame_size(0X110E3, 0, 0, 0);
 	add_func    (0X11128,0X1117B);
 	set_func_flags(0X11128,0x5400);
+	set_func_cmt(0X11128,	"Each game step: compares the used size [+2] of the level tables 0..9 (except 2) with the limits at ss:4020 and prints a message with the table number and the excess for one that is over.", 1);
 	set_frame_size(0X11128, 0XE, 0, 0);
 	add_func    (0X1117B,0X111C0);
 	set_func_flags(0X1117B,0x5400);
@@ -5925,9 +5973,11 @@ static Functions_0(void) {
 	set_frame_size(0X1214D, 0X4, 0, 0);
 	add_func    (0X121CD,0X121EF);
 	set_func_flags(0X121CD,0x5400);
+	set_func_cmt(0X121CD,	"Makes table 2 record ax the current wall block: ds:216 := ax, ds:26 / 28 := the record, ds:5D7 := its byte +0Ch.", 1);
 	set_frame_size(0X121CD, 0, 0, 0);
 	add_func    (0X121EF,0X121F5);
 	set_func_flags(0X121EF,0x5400);
+	set_func_cmt(0X121EF,	"Returns bx = FFFFh with ZF clear.", 1);
 	set_frame_size(0X121EF, 0, 0, 0);
 	add_func    (0X121F5,0X12309);
 	set_func_flags(0X121F5,0x5400);
@@ -6002,7 +6052,7 @@ static Functions_0(void) {
 	set_frame_size(0X12C7B, 0, 0, 0);
 	add_func    (0X12CAC,0X12CB7);
 	set_func_flags(0X12CAC,0x5400);
-	set_func_cmt(0X12CAC,	"Redraws the frame wings (sub_1D969), clears the panel slot count ds:626 and redraws the panel slots; used when the rucksack opens.", 1);
+	set_func_cmt(0X12CAC,	"Redraws the frame wings (screen_draw_frame_variant_1), clears the panel slot count ds:626 and redraws the panel slots; used when the rucksack opens.", 1);
 	set_frame_size(0X12CAC, 0, 0, 0);
 	add_func    (0X12CB7,0X12DC6);
 	set_func_flags(0X12CB7,0x5400);
@@ -6404,6 +6454,7 @@ static Functions_0(void) {
 	set_frame_size(0X154AA, 0, 0, 0);
 	add_func    (0X15565,0X15750);
 	set_func_flags(0X15565,0x5400);
+	set_func_cmt(0X15565,	"object_redraw: draws one object through the compose buffer (segment ds:0A0): adds the further overlapping entries to the list, draws them clipped onto the buffer (sprite_blit_dispatch, blit_masked_to_buffer) and copies the result to the screen with blit_masked_buffer_to_screen.", 1);
 	set_frame_size(0X15565, 0, 0, 0);
 	add_func    (0X15750,0X15770);
 	set_func_flags(0X15750,0x5400);
@@ -6419,9 +6470,11 @@ static Functions_0(void) {
 	set_frame_size(0X157BF, 0, 0, 0);
 	add_func    (0X15938,0X159A1);
 	set_func_flags(0X15938,0x5400);
+	set_func_cmt(0X15938,	"object_redraw: ANDs the mask of the object at ds:72 out of the compose buffer (blit_mask_out), copies the buffer to the screen (blit_buffer_to_screen) and clears ds:6E.", 1);
 	set_frame_size(0X15938, 0XE, 0, 0);
 	add_func    (0X159A1,0X15A66);
 	set_func_flags(0X159A1,0x5400);
+	set_func_cmt(0X159A1,	"object_redraw: clips the record ax of the 16 byte list against the rows of the object being redrawn and draws that piece.", 1);
 	set_frame_size(0X159A1, 0, 0, 0);
 	add_func    (0X15A75,0X15A76);
 	set_func_flags(0X15A75,0x5440);
@@ -6448,6 +6501,7 @@ static Functions_0(void) {
 	set_frame_size(0X15D04, 0, 0, 0);
 	add_func    (0X15D20,0X15D28);
 	set_func_flags(0X15D20,0x5400);
+	set_func_cmt(0X15D20,	"Clears 34h bytes at es:di.", 1);
 	set_frame_size(0X15D20, 0, 0, 0);
 	add_func    (0X15D28,0X15D8C);
 	set_func_flags(0X15D28,0x5400);
@@ -6812,6 +6866,10 @@ static Functions_0(void) {
 	set_func_flags(0X17D85,0x5400);
 	set_func_cmt(0X17D85,	"Op 1D: disarms the running handler (clears its keep-armed bit).", 1);
 	set_frame_size(0X17D85, 0, 0, 0);
+}
+
+static Functions_1(void) {
+
 	add_func    (0X17D8B,0X17D9E);
 	set_func_flags(0X17D8B,0x5400);
 	set_func_cmt(0X17D8B,	"Op 1E: tests bit 0 of the current object flags -> ds:605.", 1);
@@ -6860,10 +6918,6 @@ static Functions_0(void) {
 	set_func_flags(0X180F7,0x5400);
 	set_func_cmt(0X180F7,	"Op 3E addr value: sets a variable named by a pseudo address (bit 15 = byte value; see acl_pseudo_address).", 1);
 	set_frame_size(0X180F7, 0, 0, 0);
-}
-
-static Functions_1(void) {
-
 	add_func    (0X18118,0X1813A);
 	set_func_flags(0X18118,0x5400);
 	set_func_cmt(0X18118,	"Maps the pseudo address of ACL ops 3Eh..40h: 048E -> current room (ds:232), 0864 -> carry capacity (ds:5A0), anything else -> energy (ds:23A). (Cadaver 2 has additional cases)", 1);
@@ -7044,6 +7098,7 @@ static Functions_1(void) {
 	set_frame_size(0X18747, 0X4, 0, 0);
 	add_func    (0X1875B,0X18769);
 	set_func_flags(0X1875B,0x5400);
+	set_func_cmt(0X1875B,	"Reads the VGA input status port 3DAh twice and tests bit 3 (vertical retrace).", 1);
 	set_frame_size(0X1875B, 0, 0, 0);
 	add_func    (0X18769,0X1878D);
 	set_func_flags(0X18769,0x5400);
@@ -7188,6 +7243,7 @@ static Functions_1(void) {
 	set_frame_size(0X19CEC, 0, 0, 0);
 	add_func    (0X19D00,0X19D11);
 	set_func_flags(0X19D00,0x5400);
+	set_func_cmt(0X19D00,	"Appends string number ds:5F8 (then increments it) to the text being built: text_get_string, copy_string_to_seg784.", 1);
 	set_frame_size(0X19D00, 0, 0, 0);
 	add_func    (0X19D11,0X19D1E);
 	set_func_flags(0X19D11,0x5400);
@@ -7195,6 +7251,7 @@ static Functions_1(void) {
 	set_frame_size(0X19D11, 0X4, 0, 0);
 	add_func    (0X19D1E,0X19D3C);
 	set_func_flags(0X19D1E,0x5400);
+	set_func_cmt(0X19D1E,	"Scans the string in segment ds:748 for the byte bl: cx = its position, FFFFh when the string ends first; si is left at the byte.", 1);
 	set_frame_size(0X19D1E, 0, 0, 0);
 	add_func    (0X19D3D,0X19D88);
 	set_func_flags(0X19D3D,0x5400);
@@ -7214,8 +7271,10 @@ static Functions_1(void) {
 	set_frame_size(0X19DF2, 0, 0, 0);
 	add_func    (0X19E31,0X19E5B);
 	set_func_flags(0X19E31,0x1400);
+	set_func_cmt(0X19E31,	"Width dispatched (jump table cs:9DC2 + 2 * dl) fill of a region with zeros.", 1);
 	add_func    (0X19F4F,0X19F79);
 	set_func_flags(0X19F4F,0x1400);
+	set_func_cmt(0X19F4F,	"Width dispatched (table cs:9EE0 + 2 * dl) shifted copy from the source segment ds:75A into the buffer segment bp.", 1);
 	add_func    (0X1A0F9,0X1A12A);
 	set_func_flags(0X1A0F9,0x5400);
 	set_frame_size(0X1A0F9, 0, 0, 0);
@@ -7230,37 +7289,50 @@ static Functions_1(void) {
 	set_frame_size(0X1A1F5, 0, 0, 0);
 	add_func    (0X1A676,0X1A678);
 	set_func_flags(0X1A676,0x1400);
+	set_func_cmt(0X1A676,	"A jump to the next instruction: falls into the code of blit_masked_to_buffer.", 1);
 	add_func    (0X1A678,0X1A698);
 	set_func_flags(0X1A678,0x1400);
+	set_func_cmt(0X1A678,	"Width dispatched (table cs:0A609h + 2 * dl) masked shifted blit from the source segment ds:75A into the buffer segment bp.", 1);
 	add_func    (0X1A971,0X1A98D);
 	set_func_flags(0X1A971,0x1400);
+	set_func_cmt(0X1A971,	"Width dispatched (table cs:0A902h + 2 * dl) masked blit; object_redraw_composed uses it to copy the compose buffer to the screen.", 1);
 	add_func    (0X1AE09,0X1AE25);
 	set_func_flags(0X1AE09,0x1400);
+	set_func_cmt(0X1AE09,	"Width dispatched (table cs:0AD9Ah + 2 * dl) copy used by object_redraw_flush to move the compose buffer to the screen.", 1);
 	add_func    (0X1B067,0X1B082);
 	set_func_flags(0X1B067,0x1400);
+	set_func_cmt(0X1B067,	"Width dispatched (table cs:0AFFAh + 2 * dl) blit that only ANDs the mask out of the destination.", 1);
 	add_func    (0X1B53A,0X1B743);
 	set_func_flags(0X1B53A,0x5412);
+	set_func_cmt(0X1B53A,	"Rob Northen Pro-Pack (RNC1) decompressor: checks the RNC 01 header and the packed CRC and unpacks the source buffer to the destination (far, four stack arguments: offset and segment of each).", 1);
 	set_frame_size(0X1B53A, 0X4, 2, 0);
 	add_func    (0X1B743,0X1B748);
 	set_func_flags(0X1B743,0x5400);
+	set_func_cmt(0X1B743,	"rnc_unpack: reads a big-endian dword from ds:si into bx (high) and ax (low).", 1);
 	set_frame_size(0X1B743, 0, 0, 0);
 	add_func    (0X1B748,0X1B74C);
 	set_func_flags(0X1B748,0x5400);
+	set_func_cmt(0X1B748,	"rnc_unpack: reads a big-endian word from ds:si.", 1);
 	set_frame_size(0X1B748, 0, 0, 0);
 	add_func    (0X1B74C,0X1B762);
 	set_func_flags(0X1B74C,0x5400);
+	set_func_cmt(0X1B74C,	"rnc_unpack: converts the byte count bx:ax to paragraphs, rounding up.", 1);
 	set_frame_size(0X1B74C, 0, 0, 0);
 	add_func    (0X1B762,0X1B7A1);
 	set_func_flags(0X1B762,0x5400);
+	set_func_cmt(0X1B762,	"rnc_unpack: decodes one value with the Huffman table at cs:dx, reading its extra bits.", 1);
 	set_frame_size(0X1B762, 0, 0, 0);
 	add_func    (0X1B7A1,0X1B804);
 	set_func_flags(0X1B7A1,0x5400);
+	set_func_cmt(0X1B7A1,	"rnc_unpack: takes the next al bits from the bit buffer (cs:1B531 / 1B533, count in cs:1B539), refilling from ds:si.", 1);
 	set_frame_size(0X1B7A1, 0, 0, 0);
 	add_func    (0X1B804,0X1B88B);
 	set_func_flags(0X1B804,0x5400);
+	set_func_cmt(0X1B804,	"rnc_unpack: reads the code lengths of a Huffman table from the bit stream and builds the decode table at cs:dx.", 1);
 	set_frame_size(0X1B804, 0, 0, 0);
 	add_func    (0X1B88B,0X1B8DC);
 	set_func_flags(0X1B88B,0x5400);
+	set_func_cmt(0X1B88B,	"rnc_unpack: builds the CRC-16 table (polynomial A001h) at cs:B320 and returns in bx the CRC of dx:cx bytes at ds:si.", 1);
 	set_frame_size(0X1B88B, 0, 0, 0);
 	add_func    (0X1B8DC,0X1BA74);
 	set_func_flags(0X1B8DC,0x5400);
@@ -7272,7 +7344,7 @@ static Functions_1(void) {
 	set_frame_size(0X1BA74, 0, 0, 0);
 	add_func    (0X1BA80,0X1BB07);
 	set_func_flags(0X1BA80,0x5400);
-	set_func_cmt(0X1BA80,	"Opens a data file (name at ds:4D14), reads 0FA00h bytes (a 320 x 200, 4 plane picture) and writes them plane by plane (map masks 4 and 8) to the video segment AA00; ax = 1 on a read error.", 1);
+	set_func_cmt(0X1BA80,	"Loads PCMAN.DAT (path_pcman_dat, 0FA00h bytes: a 320 x 200, 4 plane picture) and writes it plane by plane (map masks 4 and 8) to the video segment AA00; ax = 1 on a read error.", 1);
 	set_frame_size(0X1BA80, 0, 0, 0);
 	add_func    (0X1BB07,0X1BBC6);
 	set_func_flags(0X1BB07,0x5400);
@@ -7320,7 +7392,7 @@ static Functions_1(void) {
 	set_frame_size(0X1C50E, 0, 0, 0);
 	add_func    (0X1C55A,0X1C5F0);
 	set_func_flags(0X1C55A,0x5400);
-	set_func_cmt(0X1C55A,	"Loads the level: on the first call opens the data file named at ds:4CBF (0FA00h bytes into seg007) and initialises it, then level_load; ax = FFFFh on failure.", 1);
+	set_func_cmt(0X1C55A,	"On the first call loads the TAD routine file (path_routine_tad at ds:4CBF, ROUTINE.PAK in The Payoff; 0FA00h bytes into seg007) and initialises it, then level_load; ax = FFFFh on failure.", 1);
 	set_frame_size(0X1C55A, 0, 0, 0);
 	add_func    (0X1C5F0,0X1C647);
 	set_func_flags(0X1C5F0,0x5400);
@@ -7356,6 +7428,7 @@ static Functions_1(void) {
 	set_frame_size(0X1C8D3, 0, 0, 0);
 	add_func    (0X1CA51,0X1CAC0);
 	set_func_flags(0X1CA51,0x5400);
+	set_func_cmt(0X1CA51,	"Start and loading: splits the position stored in the table 6 record 0 into the view position ds:592 / 594 / 596 (using the origin of room ds:232, table 3) and the position within it, clears the screen and jumps to room_enter.", 1);
 	set_frame_size(0X1CA51, 0, 0, 0);
 	add_func    (0X1CAC2,0X1CB15);
 	set_func_flags(0X1CAC2,0x5400);
@@ -7383,7 +7456,7 @@ static Functions_1(void) {
 	set_frame_size(0X1CD4D, 0, 0, 0);
 	add_func    (0X1CE24,0X1CE4F);
 	set_func_flags(0X1CE24,0x5400);
-	set_func_cmt(0X1CE24,	"Opens the key stream file named at ds:F8BF for replay (ds:F8B5 := 0), seeds the random generator and then loads the 4 byte seed stored in the file.", 1);
+	set_func_cmt(0X1CE24,	"Opens the key stream file path_mike_save (ds:F8BF) for replay (ds:F8B5 := 0), seeds the random generator and then loads the 4 byte seed stored in the file.", 1);
 	set_frame_size(0X1CE24, 0, 0, 0);
 	add_func    (0X1CE4F,0X1CE71);
 	set_func_flags(0X1CE4F,0x5400);
@@ -7407,6 +7480,7 @@ static Functions_1(void) {
 	set_frame_size(0X1D07B, 0, 2, 0X8);
 	add_func    (0X1D0AB,0X1D1EE);
 	set_func_flags(0X1D0AB,0x5400);
+	set_func_cmt(0X1D0AB,	"Start-up code check: shows a random position, reads 4 digits and compares (n * 2) XOR n with the word table at ss:3B24h; repeats until it matches.", 1);
 	set_frame_size(0X1D0AB, 0, 0, 0);
 	add_func    (0X1D1EE,0X1D238);
 	set_func_flags(0X1D1EE,0x5400);
@@ -7492,15 +7566,19 @@ static Functions_1(void) {
 	set_frame_size(0X1D92F, 0, 0, 0);
 	add_func    (0X1D9BA,0X1D9E7);
 	set_func_flags(0X1D9BA,0x5400);
+	set_func_cmt(0X1D9BA,	"screen_draw_frame with the parameter words 401Ah = 0, 401Ch = 1EF0h and flag byte 4019h = 0.", 1);
 	set_frame_size(0X1D9BA, 0XE, 0, 0);
 	add_func    (0X1D9E7,0X1DA14);
 	set_func_flags(0X1D9E7,0x5400);
+	set_func_cmt(0X1D9E7,	"screen_draw_frame with 401Ah = 0, 401Ch = 0 and flag 4019h = 0.", 1);
 	set_frame_size(0X1D9E7, 0XE, 0, 0);
 	add_func    (0X1DA14,0X1DA41);
 	set_func_flags(0X1DA14,0x5400);
+	set_func_cmt(0X1DA14,	"screen_draw_frame with 401Ah = 0, 401Ch = 0 and flag 4019h = 1.", 1);
 	set_frame_size(0X1DA14, 0XE, 0, 0);
 	add_func    (0X1DA41,0X1DA6E);
 	set_func_flags(0X1DA41,0x5400);
+	set_func_cmt(0X1DA41,	"screen_draw_frame with 401Ah = 1EF0h, 401Ch = 0, flag 4019h = 1 and ax = 1.", 1);
 	set_frame_size(0X1DA41, 0XE, 0, 0);
 	add_func    (0X1DA6E,0X1DA6F);
 	set_func_flags(0X1DA6E,0x5440);
@@ -7514,6 +7592,7 @@ static Functions_1(void) {
 	set_frame_size(0X1DA70, 0, 0, 0);
 	add_func    (0X1DAAA,0X1DAB1);
 	set_func_flags(0X1DAAA,0x5400);
+	set_func_cmt(0X1DAAA,	"Entry of room_enter with ds:606 = FFh: the player position is collision tested, but the new screen is not shown.", 1);
 	set_frame_size(0X1DAAA, 0, 0, 0);
 	add_func    (0X1DAB1,0X1DD91);
 	set_func_flags(0X1DAB1,0x5400);
@@ -7537,6 +7616,7 @@ static Functions_1(void) {
 	set_frame_size(0X1DE06, 0XE, 0, 0);
 	add_func    (0X1DE50,0X1DEA3);
 	set_func_flags(0X1DE50,0x5400);
+	set_func_cmt(0X1DE50,	"Draws the sprite of the thing record es:di centred in a rucksack cell (anim_frame_data_locate for animated ones, sprite_mask_trim_width, sprite_blit).", 1);
 	set_frame_size(0X1DE50, 0, 0, 0);
 	add_func    (0X1DEA3,0X1DED3);
 	set_func_flags(0X1DEA3,0x5400);

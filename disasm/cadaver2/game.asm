@@ -66,7 +66,7 @@ loc_1003B:                              ; CODE XREF: start+36↑j
 
 loc_10040:                              ; CODE XREF: start:loc_1003B↑j
                 call    interrupts_install ; Start-up: timer_install, then (once) saves and replaces INT 09 (keyboard_isr, 1000:11E9) and INT 24h (critical error handler, 1000:117D).
-                call    sub_10FD3
+                call    hardware_timing_calibrate ; Start-up: vsync_polarity_detect, joystick_timeout_measure, then joystick_calibrate.
                 call    video_init      ; Saves the current BIOS video mode (INT 10h AH=0Fh) in ds:771, sets the mode for the video type in ds:7AB (45h: video_setup_variant_45h, 69h: video_setup_variant_69h, else mode 0Dh), sets up the page segments (A000 / A200 / A400) and the display start address.
                 call    nullsub_3
                 call    display_reset   ; Resets the screen state: messages_clear, the event queue counters, clears both video pages, sets the palette at ds:F812 (palette_set_from_st), the display start address and the key scancode.
@@ -77,7 +77,7 @@ loc_10040:                              ; CODE XREF: start:loc_1003B↑j
 ; ---------------------------------------------------------------------------
 
 loc_1005A:                              ; CODE XREF: start+55↑j
-                call    picture_load_aa00 ; Opens a data file (name at ds:4D14), reads 0FA00h bytes (a 320 x 200, 4 plane picture) and writes them plane by plane (map masks 4 and 8) to the video segment AA00; ax = 1 on a read error.
+                call    picture_load_aa00 ; Loads PCMAN.DAT (path_pcman_dat, 0FA00h bytes: a 320 x 200, 4 plane picture) and writes it plane by plane (map masks 4 and 8) to the video segment AA00; ax = 1 on a read error.
                 cmp     ax, 0
                 jz      short loc_10065
                 jmp     loc_111E9
@@ -129,7 +129,7 @@ loc_10097:                              ; CODE XREF: acl_op_33+20↓j
                 cmp     byte_1F8C2, 0
                 jz      short loc_1010E
                 js      short loc_100EC
-                call    tad_routines_load ; Loads the level: on the first call opens the data file named at ds:4CBF (0FA00h bytes into seg007) and initialises it, then level_load; ax = FFFFh on failure.
+                call    tad_routines_load ; On the first call loads the TAD routine file (path_routine_tad at ds:4CBF, ROUTINE.PAK in The Payoff; 0FA00h bytes into seg007) and initialises it, then level_load; ax = FFFFh on failure.
                 jns     short loc_100DE
                 jmp     loc_111E9
 ; ---------------------------------------------------------------------------
@@ -150,7 +150,7 @@ loc_100EC:                              ; CODE XREF: start+D4↑j
                 popf
                 mov     byte_1F8C2, 0
                 mov     al, 1
-                call    tad_routines_load ; Loads the level: on the first call opens the data file named at ds:4CBF (0FA00h bytes into seg007) and initialises it, then level_load; ax = FFFFh on failure.
+                call    tad_routines_load ; On the first call loads the TAD routine file (path_routine_tad at ds:4CBF, ROUTINE.PAK in The Payoff; 0FA00h bytes into seg007) and initialises it, then level_load; ax = FFFFh on failure.
                 jns     short loc_10107
                 jmp     loc_111E9
 ; ---------------------------------------------------------------------------
@@ -163,7 +163,7 @@ loc_10107:                              ; CODE XREF: start+102↑j
 
 loc_1010E:                              ; CODE XREF: start+D2↑j
                 mov     al, 1
-                call    tad_routines_load ; Loads the level: on the first call opens the data file named at ds:4CBF (0FA00h bytes into seg007) and initialises it, then level_load; ax = FFFFh on failure.
+                call    tad_routines_load ; On the first call loads the TAD routine file (path_routine_tad at ds:4CBF, ROUTINE.PAK in The Payoff; 0FA00h bytes into seg007) and initialises it, then level_load; ax = FFFFh on failure.
                 jns     short loc_10118
                 jmp     loc_111E9
 ; ---------------------------------------------------------------------------
@@ -204,7 +204,7 @@ loc_1011E:                              ; CODE XREF: start+EA↑j
                 pushf
                 or      byte_1F89B, 1
                 popf
-                call    sub_1CA51
+                call    saved_room_enter ; Start and loading: splits the position stored in the table 6 record 0 into the view position ds:592 / 594 / 596 (using the origin of room ds:232, table 3) and the position within it, clears the screen and jumps to room_enter.
                 jmp     short loc_101D2
 ; ---------------------------------------------------------------------------
 
@@ -212,7 +212,7 @@ loc_10181:                              ; CODE XREF: start+169↑j
                 call    vram_clear_all_pages ; Clears all three page segments ds:1A, ds:1C and ds:7AE with vram_clear_page.
                 cmp     level_index, 0  ; Current level index (0-based); the next level number is operand + 2.
                 jz      short loc_10191
-                call    sub_1D0AB
+                call    manual_code_check ; Start-up code check: shows a random position, reads 4 digits and compares (n * 2) XOR n with the word table at ss:3B24h; repeats until it matches.
                 call    vram_clear_all_pages ; Clears all three page segments ds:1A, ds:1C and ds:7AE with vram_clear_page.
 
 loc_10191:                              ; CODE XREF: start+189↑j
@@ -380,10 +380,10 @@ loc_10306:                              ; CODE XREF: game_step+B6↑j
 
 loc_10316:                              ; CODE XREF: game_step+BD↑j
                 call    object_entries_draw_step ; Advances the draw state [+20h] of every live object entry up to 5 and redraws the entries that reach it, collecting the overlapping entries from the overlap matrix.
-                call    sub_11128
+                call    table_overflow_check ; Each game step: compares the used size [+2] of the level tables 0..9 (except 2) with the limits at ss:4020 and prints a message with the table number and the excess for one that is over.
                 call    rect_list_restore ; Restores up to four rectangles (records of 10 bytes at ds:FDD6: frame counter, offset, byte width, rows - 1) from the page ds:0 to the page ds:2 with the VGA latch copy; counts the records down and drops them when they expire (ds:576 = live records).
                 call    vga_set_display_page ; Programs the CRTC start address (registers 0Ch / 0Dh) from the page segment at ds:2: high byte = (segment & 0F00h) >> 4, low byte 0.
-                call    sub_1875B
+                call    vga_retrace_bit_read ; Reads the VGA input status port 3DAh twice and tests bit 3 (vertical retrace).
                 call    save_load_hotkeys ; Game-step helper: F5 / F6 (ds:703 bits 3 / 4) call game_save / game_load.
 
 loc_10328:                              ; CODE XREF: game_step+E7↓j
@@ -476,7 +476,7 @@ loc_103BB:                              ; CODE XREF: game_step+16B↑j
                 call    key_poll_wait   ; Waits until input_key_ready reports a key, stores input_key_read in ds:716 and returns it; clears the hotkey request bits 8 and 10h of ds:703.
                 cmp     byte ptr ds:5CFh, 0
                 jz      short loc_103CD
-                call    sub_121EF
+                call    always_nonzero  ; Returns bx = FFFFh with ZF clear.
                 js      short loc_103CD
                 jmp     loc_10484
 ; ---------------------------------------------------------------------------
@@ -519,7 +519,7 @@ loc_10403:                              ; CODE XREF: game_step+18F↑j
                 mov     al, ds:6C6h
                 mov     ds:6C7h, al
                 call    panel_refresh_both_pages ; Marks the panel for redraw and draws it (panel_refresh_page), on both video pages when they differ.
-                call    sub_1DA14
+                call    screen_draw_frame_variant_3 ; screen_draw_frame with 401Ah = 0, 401Ch = 0 and flag 4019h = 1.
                 call    panel_redraw    ; Redraws the side panel: resets the slot cache, clears an old label, then the held thing (panel_draw_held_thing) or the panel slots (panel_slots_update).
                 jmp     short loc_1048F
 ; ---------------------------------------------------------------------------
@@ -1368,7 +1368,7 @@ loc_10A35:                              ; CODE XREF: game_step+7DA↑j
                 mov     [si], dl
                 mov     [si+1], dh
                 push    ax
-                call    sub_1DAAA
+                call    room_enter_without_display ; Entry of room_enter with ds:606 = FFh: the player position is collision tested, but the new screen is not shown.
                 pop     ax
                 add     ax, 2
                 js      short loc_10A5F
@@ -1983,10 +1983,11 @@ save_load_hotkeys endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Start-up: vsync_polarity_detect, joystick_timeout_measure, then joystick_calibrate.
 
-sub_10FD3       proc near               ; CODE XREF: start+43↑p
-                call    sub_110E3
-                call    sub_1100B
+hardware_timing_calibrate proc near     ; CODE XREF: start+43↑p
+                call    vsync_polarity_detect ; Times both levels of the retrace bit of port 3DAh and stores in cs:11127 which of the two is the shorter one.
+                call    joystick_timeout_measure ; Counts joystick_axis_sample iterations until the retrace bit changes, after four retrace waits; twice that count goes to cs:11032, the number of samples joystick_calibrate takes.
 
 joystick_calibrate:                     ; Measures the joystick: reads port 201h 100h times with all four axis bits, derives the centre and the thresholds (3 times the mean) into word_1F8E6..1F8EC.
                 cli
@@ -1998,8 +1999,8 @@ joystick_calibrate:                     ; Measures the joystick: reads port 201h
                 mov     cx, bx
                 mov     bp, cs:word_11032
 
-loc_10FE7:                              ; CODE XREF: sub_10FD3+18↓j
-                call    sub_1103B
+loc_10FE7:                              ; CODE XREF: hardware_timing_calibrate+18↓j
+                call    joystick_axis_sample ; Reads the game port (dx = 201h) twice, counting a set axis 1 bit in bx and axis 2 bit in cx, then returns the retrace bit of port 3DAh in ZF.
                 dec     bp
                 jnz     short loc_10FE7
                 sti
@@ -2012,18 +2013,19 @@ loc_10FE7:                              ; CODE XREF: sub_10FD3+18↓j
                 add     word_1F936, bx
                 add     word_1F93A, cx
                 retn
-sub_10FD3       endp
+hardware_timing_calibrate endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Counts joystick_axis_sample iterations until the retrace bit changes, after four retrace waits; twice that count goes to cs:11032, the number of samples joystick_calibrate takes.
 
-sub_1100B       proc near               ; CODE XREF: sub_10FD3+3↑p
+joystick_timeout_measure proc near      ; CODE XREF: hardware_timing_calibrate+3↑p
                 cli
-                call    sub_11034
-                call    sub_11034
-                call    sub_11034
-                call    sub_11034
+                call    vsync_wait_cycle ; vsync_wait_start, then vsync_wait_end.
+                call    vsync_wait_cycle ; vsync_wait_start, then vsync_wait_end.
+                call    vsync_wait_cycle ; vsync_wait_start, then vsync_wait_end.
+                call    vsync_wait_cycle ; vsync_wait_start, then vsync_wait_end.
                 mov     dx, 201h
                 mov     bp, 0
                 out     dx, al          ; Game I/O port
@@ -2032,48 +2034,50 @@ sub_1100B       proc near               ; CODE XREF: sub_10FD3+3↑p
                 xor     bx, bx
                 mov     cx, bx
 
-loc_11023:                              ; CODE XREF: sub_1100B+1C↓j
+loc_11023:                              ; CODE XREF: joystick_timeout_measure+1C↓j
                 inc     bp
-                call    sub_1103B
+                call    joystick_axis_sample ; Reads the game port (dx = 201h) twice, counting a set axis 1 bit in bx and axis 2 bit in cx, then returns the retrace bit of port 3DAh in ZF.
                 jnz     short loc_11023
                 add     bp, bp
                 sti
                 mov     cs:word_11032, bp
                 retn
-sub_1100B       endp
+joystick_timeout_measure endp
 
 ; ---------------------------------------------------------------------------
-word_11032      dw 0                    ; DATA XREF: sub_10FD3+F↑r
-                                        ; sub_1100B+21↑w ...
+word_11032      dw 0                    ; DATA XREF: hardware_timing_calibrate+F↑r
+                                        ; joystick_timeout_measure+21↑w ...
 
 ; =============== S U B R O U T I N E =======================================
 
+; vsync_wait_start, then vsync_wait_end.
 
-sub_11034       proc near               ; CODE XREF: sub_1100B+1↑p
-                                        ; sub_1100B+4↑p ...
-                call    sub_110C1
-                call    sub_110D2
+vsync_wait_cycle proc near              ; CODE XREF: joystick_timeout_measure+1↑p
+                                        ; joystick_timeout_measure+4↑p ...
+                call    vsync_wait_start ; Waits on bit 3 of port 3DAh for the vertical retrace; which level counts as retrace follows cs:11127.
+                call    vsync_wait_end  ; Waits on bit 3 of port 3DAh for the end of the vertical retrace; the level follows cs:11127.
                 retn
-sub_11034       endp
+vsync_wait_cycle endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Reads the game port (dx = 201h) twice, counting a set axis 1 bit in bx and axis 2 bit in cx, then returns the retrace bit of port 3DAh in ZF.
 
-sub_1103B       proc near               ; CODE XREF: sub_10FD3:loc_10FE7↑p
-                                        ; sub_1100B+19↑p ...
+joystick_axis_sample proc near          ; CODE XREF: hardware_timing_calibrate:loc_10FE7↑p
+                                        ; joystick_timeout_measure+19↑p ...
                 in      al, dx
                 test    al, 1
                 jz      short loc_11041
                 inc     bx
 
-loc_11041:                              ; CODE XREF: sub_1103B+3↑j
+loc_11041:                              ; CODE XREF: joystick_axis_sample+3↑j
                 in      al, dx
                 test    al, 2
                 jz      short loc_11047
                 inc     cx
 
-loc_11047:                              ; CODE XREF: sub_1103B+9↑j
+loc_11047:                              ; CODE XREF: joystick_axis_sample+9↑j
                 push    ax
                 push    dx
                 mov     dx, 3DAh
@@ -2086,7 +2090,7 @@ loc_11047:                              ; CODE XREF: sub_1103B+9↑j
                 pop     dx
                 pop     ax
                 retn
-sub_1103B       endp
+joystick_axis_sample endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -2115,7 +2119,7 @@ joystick_poll   proc near               ; CODE XREF: game_step+1B↑p
                 mov     cx, bx
 
 loc_11071:                              ; CODE XREF: joystick_poll+23↓j
-                call    sub_1103B
+                call    joystick_axis_sample ; Reads the game port (dx = 201h) twice, counting a set axis 1 bit in bx and axis 2 bit in cx, then returns the retrace bit of port 3DAh in ZF.
                 dec     bp
                 jnz     short loc_11071
                 sti
@@ -2170,14 +2174,15 @@ joystick_poll   endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Waits on bit 3 of port 3DAh for the vertical retrace; which level counts as retrace follows cs:11127.
 
-sub_110C1       proc near               ; CODE XREF: sub_11034↑p
+vsync_wait_start proc near              ; CODE XREF: vsync_wait_cycle↑p
                 cmp     cs:byte_11127, 1
                 mov     dx, 3DAh
                 jz      short loc_110DD
 
-loc_110CC:                              ; CODE XREF: sub_110C1+E↓j
-                                        ; sub_110D2+9↓j
+loc_110CC:                              ; CODE XREF: vsync_wait_start+E↓j
+                                        ; vsync_wait_end+9↓j
                 in      al, dx          ; Video status bits:
                                         ; 0: retrace.  1=display is in vert or horiz retrace.
                                         ; 1: 1=light pen is triggered; 0=armed
@@ -2186,19 +2191,20 @@ loc_110CC:                              ; CODE XREF: sub_110C1+E↓j
                 test    al, 8
                 jz      short loc_110CC
                 retn
-sub_110C1       endp
+vsync_wait_start endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Waits on bit 3 of port 3DAh for the end of the vertical retrace; the level follows cs:11127.
 
-sub_110D2       proc near               ; CODE XREF: sub_11034+3↑p
+vsync_wait_end  proc near               ; CODE XREF: vsync_wait_cycle+3↑p
                 cmp     cs:byte_11127, 1
                 mov     dx, 3DAh
                 jz      short loc_110CC
 
-loc_110DD:                              ; CODE XREF: sub_110C1+9↑j
-                                        ; sub_110D2+E↓j
+loc_110DD:                              ; CODE XREF: vsync_wait_start+9↑j
+                                        ; vsync_wait_end+E↓j
                 in      al, dx          ; Video status bits:
                                         ; 0: retrace.  1=display is in vert or horiz retrace.
                                         ; 1: 1=light pen is triggered; 0=armed
@@ -2207,16 +2213,17 @@ loc_110DD:                              ; CODE XREF: sub_110C1+9↑j
                 test    al, 8
                 jnz     short loc_110DD
                 retn
-sub_110D2       endp
+vsync_wait_end  endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Times both levels of the retrace bit of port 3DAh and stores in cs:11127 which of the two is the shorter one.
 
-sub_110E3       proc near               ; CODE XREF: sub_10FD3↑p
+vsync_polarity_detect proc near         ; CODE XREF: hardware_timing_calibrate↑p
                 mov     dx, 3DAh
 
-loc_110E6:                              ; CODE XREF: sub_110E3+6↓j
+loc_110E6:                              ; CODE XREF: vsync_polarity_detect+6↓j
                 in      al, dx          ; Video status bits:
                                         ; 0: retrace.  1=display is in vert or horiz retrace.
                                         ; 1: 1=light pen is triggered; 0=armed
@@ -2225,7 +2232,7 @@ loc_110E6:                              ; CODE XREF: sub_110E3+6↓j
                 test    al, 8
                 jz      short loc_110E6
 
-loc_110EB:                              ; CODE XREF: sub_110E3+B↓j
+loc_110EB:                              ; CODE XREF: vsync_polarity_detect+B↓j
                 in      al, dx          ; Video status bits:
                                         ; 0: retrace.  1=display is in vert or horiz retrace.
                                         ; 1: 1=light pen is triggered; 0=armed
@@ -2236,7 +2243,7 @@ loc_110EB:                              ; CODE XREF: sub_110E3+B↓j
                 mov     si, 0
                 mov     cl, 0
 
-loc_110F5:                              ; CODE XREF: sub_110E3+1A↓j
+loc_110F5:                              ; CODE XREF: vsync_polarity_detect+1A↓j
                 in      al, dx          ; Video status bits:
                                         ; 0: retrace.  1=display is in vert or horiz retrace.
                                         ; 1: 1=light pen is triggered; 0=armed
@@ -2246,13 +2253,13 @@ loc_110F5:                              ; CODE XREF: sub_110E3+1A↓j
                 jnz     short loc_110FB
                 inc     si
 
-loc_110FB:                              ; CODE XREF: sub_110E3+15↑j
+loc_110FB:                              ; CODE XREF: vsync_polarity_detect+15↑j
                 test    al, 8
                 jz      short loc_110F5
                 mov     di, 0
                 mov     bl, 0
 
-loc_11104:                              ; CODE XREF: sub_110E3+29↓j
+loc_11104:                              ; CODE XREF: vsync_polarity_detect+29↓j
                 in      al, dx          ; Video status bits:
                                         ; 0: retrace.  1=display is in vert or horiz retrace.
                                         ; 1: 1=light pen is triggered; 0=armed
@@ -2262,7 +2269,7 @@ loc_11104:                              ; CODE XREF: sub_110E3+29↓j
                 jnz     short loc_1110A
                 inc     di
 
-loc_1110A:                              ; CODE XREF: sub_110E3+24↑j
+loc_1110A:                              ; CODE XREF: vsync_polarity_detect+24↑j
                 test    al, 8
                 jnz     short loc_11104
                 mov     al, 1
@@ -2273,26 +2280,27 @@ loc_1110A:                              ; CODE XREF: sub_110E3+24↑j
                 jmp     short loc_11122
 ; ---------------------------------------------------------------------------
 
-loc_1111A:                              ; CODE XREF: sub_110E3+2F↑j
+loc_1111A:                              ; CODE XREF: vsync_polarity_detect+2F↑j
                 mov     al, 1
                 cmp     bl, cl
                 jnb     short loc_11122
                 mov     al, 0
 
-loc_11122:                              ; CODE XREF: sub_110E3+31↑j
-                                        ; sub_110E3+35↑j ...
+loc_11122:                              ; CODE XREF: vsync_polarity_detect+31↑j
+                                        ; vsync_polarity_detect+35↑j ...
                 mov     cs:byte_11127, al
                 retn
-sub_110E3       endp
+vsync_polarity_detect endp
 
 ; ---------------------------------------------------------------------------
-byte_11127      db 0                    ; DATA XREF: sub_110C1↑r
-                                        ; sub_110D2↑r ...
+byte_11127      db 0                    ; DATA XREF: vsync_wait_start↑r
+                                        ; vsync_wait_end↑r ...
 
 ; =============== S U B R O U T I N E =======================================
 
+; Each game step: compares the used size [+2] of the level tables 0..9 (except 2) with the limits at ss:4020 and prints a message with the table number and the excess for one that is over.
 
-sub_11128       proc near               ; CODE XREF: game_step+D2↑p
+table_overflow_check proc near          ; CODE XREF: game_step+D2↑p
                 push    ax
                 push    bx
                 push    cx
@@ -2304,7 +2312,7 @@ sub_11128       proc near               ; CODE XREF: game_step+D2↑p
                 push    ds
                 mov     ax, 9
 
-loc_11134:                              ; CODE XREF: sub_11128+47↓j
+loc_11134:                              ; CODE XREF: table_overflow_check+47↓j
                 push    ax
                 cmp     al, 2
                 jz      short loc_1116D
@@ -2332,8 +2340,8 @@ loc_11134:                              ; CODE XREF: sub_11128+47↓j
                 mov     al, 0Eh
                 call    message_layout_draw ; Lays out and draws a message scroll: width from the text length (12 columns, grown), word wrap into the line buffer ds:208, box via box_draw_tiles, centred lines via text_draw_centred_small. [ported from cadaver1/cad 0x15dcb by sig16 match]
 
-loc_1116D:                              ; CODE XREF: sub_11128+F↑j
-                                        ; sub_11128+2A↑j
+loc_1116D:                              ; CODE XREF: table_overflow_check+F↑j
+                                        ; table_overflow_check+2A↑j
                 pop     ax
                 dec     ax
                 jns     short loc_11134
@@ -2348,7 +2356,7 @@ loc_1116D:                              ; CODE XREF: sub_11128+F↑j
                 pop     bx
                 pop     ax
                 retn
-sub_11128       endp
+table_overflow_check endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -4681,8 +4689,9 @@ room_zone_events endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Makes table 2 record ax the current wall block: ds:216 := ax, ds:26 / 28 := the record, ds:5D7 := its byte +0Ch.
 
-sub_121CD       proc near               ; CODE XREF: room_setup_walls+1A4↓p
+wall_sprite_select proc near            ; CODE XREF: room_setup_walls+1A4↓p
                                         ; room_setup_walls+232↓p ...
                 push    ax
                 push    dx
@@ -4701,17 +4710,18 @@ sub_121CD       proc near               ; CODE XREF: room_setup_walls+1A4↓p
                 pop     dx
                 pop     ax
                 retn
-sub_121CD       endp
+wall_sprite_select endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Returns bx = FFFFh with ZF clear.
 
-sub_121EF       proc near               ; CODE XREF: game_step+17E↑p
+always_nonzero  proc near               ; CODE XREF: game_step+17E↑p
                 mov     bx, 0FFFFh
                 or      bx, bx
                 retn
-sub_121EF       endp
+always_nonzero  endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -5110,7 +5120,7 @@ panel_label_clear endp
 
 panel_draw_held_thing proc near         ; CODE XREF: panel_redraw+27↓p
                                         ; room_enter+2AE↓p
-                call    sub_1DA41
+                call    screen_draw_frame_variant_4 ; screen_draw_frame with 401Ah = 1EF0h, 401Ch = 0, flag 4019h = 1 and ax = 1.
                 mov     dx, ds:27Ah
                 mov     ax, 6
                 call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
@@ -5191,7 +5201,7 @@ loc_125A2:                              ; CODE XREF: rucksack_open+8E↑j
                 mov     ds:262h, dx
                 mov     ax, [di]
                 mov     ds:260h, ax
-                call    rucksack_screen_reset ; Redraws the frame wings (sub_1D969), clears the panel slot count ds:626 and redraws the panel slots; used when the rucksack opens.
+                call    rucksack_screen_reset ; Redraws the frame wings (screen_draw_frame_variant_1), clears the panel slot count ds:626 and redraws the panel slots; used when the rucksack opens.
                 call    rucksack_small_view ; The small rucksack view loop (one thing and its verb icons, Left / Right cycle, Return opens rucksack_grid). [ported from cadaver1/cad 0x12a33 by sig24 match]
                 jz      short loc_125C1
                 test    byte ptr ds:703h, 2
@@ -5348,7 +5358,7 @@ loc_126C4:                              ; CODE XREF: rucksack_grid+A6↑j
                 mov     cx, 20h ; ' '
                 mov     dh, 20h ; ' '
                 call    rect_fill_draw  ; Fills a rectangle with horizontal line_draw calls: ax = x, dl = y, cx = width (+ x), bh / bl = colour, dh rows (the byte at [bp+0Bh] counts the rows).
-                call    sub_1DE50
+                call    rucksack_draw_thing_icon ; Draws the sprite of the thing record es:di centred in a rucksack cell (anim_frame_data_locate for animated ones, sprite_mask_trim_width, sprite_blit).
                 mov     ax, ds:5C6h
                 mov     dl, ds:6F5h
                 mov     bl, 4
@@ -5462,7 +5472,7 @@ loc_127AE:                              ; CODE XREF: rucksack_grid+157↑j
                 mov     byte ptr ds:5D0h, 0
                 mov     byte ptr ds:600h, 0
                 call    pages_swap_thunk ; jmp to pages_swap (186F2); called 63 times, the usual way to flip the two video pages.
-                call    rucksack_screen_reset ; Redraws the frame wings (sub_1D969), clears the panel slot count ds:626 and redraws the panel slots; used when the rucksack opens.
+                call    rucksack_screen_reset ; Redraws the frame wings (screen_draw_frame_variant_1), clears the panel slot count ds:626 and redraws the panel slots; used when the rucksack opens.
                 call    messages_clear  ; F8: clears the message scrolls.
                 pop     ax
                 popf
@@ -6271,11 +6281,11 @@ slot_frame_draw endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; Redraws the frame wings (sub_1D969), clears the panel slot count ds:626 and redraws the panel slots; used when the rucksack opens.
+; Redraws the frame wings (screen_draw_frame_variant_1), clears the panel slot count ds:626 and redraws the panel slots; used when the rucksack opens.
 
 rucksack_screen_reset proc near         ; CODE XREF: rucksack_open+9D↑p
                                         ; rucksack_grid+1B8↑p
-                call    sub_1D9BA
+                call    screen_draw_frame_variant_1 ; screen_draw_frame with the parameter words 401Ah = 0, 401Ch = 1EF0h and flag byte 4019h = 0.
                 mov     byte ptr ds:626h, 0
                 call    panel_slots_redraw ; Entry of panel_slots_update with dh = 0.
 rucksack_screen_reset endp
@@ -6436,7 +6446,7 @@ rucksack_draw_item_label proc near      ; CODE XREF: panel_draw_held_thing+1B↑
                 push    di
                 push    es
                 push    si
-                call    sub_1DE50
+                call    rucksack_draw_thing_icon ; Draws the sprite of the thing record es:di centred in a rucksack cell (anim_frame_data_locate for animated ones, sprite_mask_trim_width, sprite_blit).
                 pop     si
                 pop     es
                 pop     di
@@ -7476,7 +7486,7 @@ panel_refresh_both_pages endp ; sp-analysis failed
 panel_refresh_page proc near            ; CODE XREF: panel_refresh_both_pages+20↑j
                                         ; panel_refresh_both_pages+2E↑p
                 mov     byte ptr ds:5FBh, 1
-                call    sub_1DA14
+                call    screen_draw_frame_variant_3 ; screen_draw_frame with 401Ah = 0, 401Ch = 0 and flag 4019h = 1.
                 call    panel_redraw    ; Redraws the side panel: resets the slot cache, clears an old label, then the held thing (panel_draw_held_thing) or the panel slots (panel_slots_update).
                 pop     ds
                 pop     es
@@ -8518,7 +8528,7 @@ object_entry_set_anim_frame endp
 
 ; Returns di = data of the current animation frame: the frame number byte at si + [si+0Eh] + 1 through the frame table of the sprite block es:di.
 
-anim_frame_data_locate proc near        ; CODE XREF: sub_1DE50+13↓p
+anim_frame_data_locate proc near        ; CODE XREF: rucksack_draw_thing_icon+13↓p
                 push    ax
                 push    dx
                 push    si
@@ -9443,7 +9453,7 @@ carried_add     endp
 
 ; Loads the 16 byte descriptor of table al from the descriptor array at ds:3E: si = data offset ([+2]), bx = [+6], and for al == 2 es := the segment [+4]; di = the descriptor. Called 16 times.
 
-table_descriptor_get proc near          ; CODE XREF: sub_11128+11↑p
+table_descriptor_get proc near          ; CODE XREF: table_overflow_check+11↑p
                                         ; carried_add+52↑p ...
                 push    ax
                 cbw
@@ -10883,7 +10893,7 @@ loc_148DF:                              ; CODE XREF: room_setup_walls+181↑j
                 push    word ptr ds:5BEh
                 push    word ptr ds:5C0h
                 push    word ptr ds:5C6h
-                call    sub_121CD
+                call    wall_sprite_select ; Makes table 2 record ax the current wall block: ds:216 := ax, ds:26 / 28 := the record, ds:5D7 := its byte +0Ch.
                 pop     word ptr ds:5C6h
                 pop     word ptr ds:5C0h
                 pop     word ptr ds:5BEh
@@ -10929,7 +10939,7 @@ loc_14934:                              ; CODE XREF: room_setup_walls+1D5↑j
                 pop     word ptr ds:5BAh
                 pop     word ptr ds:216h
                 mov     ax, ds:216h
-                call    sub_121CD
+                call    wall_sprite_select ; Makes table 2 record ax the current wall block: ds:216 := ax, ds:26 / 28 := the record, ds:5D7 := its byte +0Ch.
 
 loc_1498E:                              ; CODE XREF: room_setup_walls+78↑j
                                         ; room_setup_walls+175↑j ...
@@ -12612,7 +12622,7 @@ loc_15537:                              ; CODE XREF: object_entries_draw_step+85
                 push    di
                 push    es
                 push    ds
-                call    sub_15565
+                call    object_redraw_composed ; object_redraw: draws one object through the compose buffer (segment ds:0A0): adds the further overlapping entries to the list, draws them clipped onto the buffer (sprite_blit_dispatch, blit_masked_to_buffer) and copies the result to the screen with blit_masked_buffer_to_screen.
                 pop     ds
                 pop     es
                 pop     di
@@ -12641,8 +12651,9 @@ object_entries_draw_step endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; object_redraw: draws one object through the compose buffer (segment ds:0A0): adds the further overlapping entries to the list, draws them clipped onto the buffer (sprite_blit_dispatch, blit_masked_to_buffer) and copies the result to the screen with blit_masked_buffer_to_screen.
 
-sub_15565       proc near               ; CODE XREF: object_entries_draw_step+9F↑p
+object_redraw_composed proc near        ; CODE XREF: object_entries_draw_step+9F↑p
                 mov     di, ds:2Eh
                 mov     ds:74Eh, di
                 mov     di, ds:98h
@@ -12655,7 +12666,7 @@ sub_15565       proc near               ; CODE XREF: object_entries_draw_step+9F
                 jmp     locret_1574F
 ; ---------------------------------------------------------------------------
 
-loc_15583:                              ; CODE XREF: sub_15565+19↑j
+loc_15583:                              ; CODE XREF: object_redraw_composed+19↑j
                 mov     dl, [si+10h]
                 mov     bx, [si+24h]
                 mov     dh, [si+13h]
@@ -12666,8 +12677,8 @@ loc_15583:                              ; CODE XREF: sub_15565+19↑j
                 mov     ax, ds
                 mov     es, ax
 
-loc_1559D:                              ; CODE XREF: sub_15565+3E↓j
-                                        ; sub_15565+44↓j ...
+loc_1559D:                              ; CODE XREF: object_redraw_composed+3E↓j
+                                        ; object_redraw_composed+44↓j ...
                 lodsw
                 cmp     ax, 0
                 jz      short loc_155E3
@@ -12680,7 +12691,7 @@ loc_1559D:                              ; CODE XREF: sub_15565+3E↓j
                 cmp     byte ptr [di+20h], 5
                 jnz     short loc_1559D
 
-loc_155BA:                              ; CODE XREF: sub_15565+4D↑j
+loc_155BA:                              ; CODE XREF: object_redraw_composed+4D↑j
                 cmp     word ptr [di+0Eh], 0
                 js      short loc_1559D
                 cmp     dl, [di+13h]
@@ -12699,7 +12710,7 @@ loc_155BA:                              ; CODE XREF: sub_15565+4D↑j
                 jmp     short loc_1559D
 ; ---------------------------------------------------------------------------
 
-loc_155E3:                              ; CODE XREF: sub_15565+3C↑j
+loc_155E3:                              ; CODE XREF: object_redraw_composed+3C↑j
                 mov     di, ds:750h
                 mov     word ptr [di], 0FFFFh
                 push    cx
@@ -12725,11 +12736,11 @@ loc_155E3:                              ; CODE XREF: sub_15565+3C↑j
                 mov     di, bx
                 call    sprite_blit_dispatch ; Jumps to the blit variant selected by dl through sprite_blit_mode_table (cs:8E5B + 2*dl). [ported from cadaver1/cad 0x18e71 by sig16 match]
 
-loc_15625:                              ; CODE XREF: sub_15565+A4↑j
+loc_15625:                              ; CODE XREF: object_redraw_composed+A4↑j
                 jmp     locret_1574F
 ; ---------------------------------------------------------------------------
 
-loc_15628:                              ; CODE XREF: sub_15565+90↑j
+loc_15628:                              ; CODE XREF: object_redraw_composed+90↑j
                 mov     si, ds:98h
                 lodsw
                 mov     di, ax
@@ -12763,7 +12774,7 @@ loc_15628:                              ; CODE XREF: sub_15565+90↑j
                 mov     ds:75Ah, ax
                 mov     di, [di+2Ch]
                 xchg    di, si
-                call    sub_19F4F
+                call    blit_copy_to_buffer ; Width dispatched (table cs:9EE0 + 2 * dl) shifted copy from the source segment ds:75A into the buffer segment bp.
                 pop     si
                 pop     cx
                 pop     dx
@@ -12773,7 +12784,7 @@ loc_15628:                              ; CODE XREF: sub_15565+90↑j
                 mov     ds:752h, dx
                 mov     ds:74Ch, bx
 
-loc_15687:                              ; CODE XREF: sub_15565+1C2↓j
+loc_15687:                              ; CODE XREF: object_redraw_composed+1C2↓j
                 mov     si, ds:750h
                 lodsw
                 or      ax, ax
@@ -12781,7 +12792,7 @@ loc_15687:                              ; CODE XREF: sub_15565+1C2↓j
                 jmp     loc_1572A
 ; ---------------------------------------------------------------------------
 
-loc_15693:                              ; CODE XREF: sub_15565+129↑j
+loc_15693:                              ; CODE XREF: object_redraw_composed+129↑j
                 mov     ds:750h, si
                 mov     di, ax
                 mov     ax, [di+30h]
@@ -12806,7 +12817,7 @@ loc_15693:                              ; CODE XREF: sub_15565+129↑j
                 jmp     short loc_1571A
 ; ---------------------------------------------------------------------------
 
-loc_156D3:                              ; CODE XREF: sub_15565+144↑j
+loc_156D3:                              ; CODE XREF: object_redraw_composed+144↑j
                 mov     si, [di+0Ch]
                 sub     si, ds:752h
                 neg     bx
@@ -12838,17 +12849,17 @@ loc_156D3:                              ; CODE XREF: sub_15565+144↑j
                 jbe     short loc_1571A
                 mov     ch, ds:6F2h
 
-loc_1571A:                              ; CODE XREF: sub_15565+164↑j
-                                        ; sub_15565+16C↑j ...
+loc_1571A:                              ; CODE XREF: object_redraw_composed+164↑j
+                                        ; object_redraw_composed+16C↑j ...
                 mov     bp, ds:0A0h
                 mov     cl, [di+11h]
                 xchg    ax, si
                 mov     di, ax
-                call    sub_1A678
+                call    blit_masked_to_buffer ; Width dispatched (table cs:0A609h + 2 * dl) masked shifted blit from the source segment ds:75A into the buffer segment bp.
                 jmp     loc_15687
 ; ---------------------------------------------------------------------------
 
-loc_1572A:                              ; CODE XREF: sub_15565+12B↑j
+loc_1572A:                              ; CODE XREF: object_redraw_composed+12B↑j
                 pop     di
                 pop     bp
                 pop     bx
@@ -12862,12 +12873,12 @@ loc_1572A:                              ; CODE XREF: sub_15565+12B↑j
                 mov     cl, [di+11h]
                 mov     di, bx
                 xchg    si, di
-                call    sub_1A971
+                call    blit_masked_buffer_to_screen ; Width dispatched (table cs:0A902h + 2 * dl) masked blit; object_redraw_composed uses it to copy the compose buffer to the screen.
 
-locret_1574F:                           ; CODE XREF: sub_15565+1B↑j
-                                        ; sub_15565:loc_15625↑j
+locret_1574F:                           ; CODE XREF: object_redraw_composed+1B↑j
+                                        ; object_redraw_composed:loc_15625↑j
                 retn
-sub_15565       endp
+object_redraw_composed endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -13052,7 +13063,7 @@ loc_15848:                              ; CODE XREF: object_redraw+62↑j
                 mov     si, [si+2Ch]
                 mov     ax, [di+30h]
                 mov     word ptr ss:byte_6C3A0+3B22h, ax
-                call    sub_1A676
+                call    blit_masked_to_buffer_entry ; A jump to the next instruction: falls into the code of blit_masked_to_buffer.
                 pop     ds
                 pop     es
                 pop     di
@@ -13113,7 +13124,7 @@ loc_158C9:                              ; CODE XREF: object_redraw+106↑j
                 xchg    dl, ch
                 xchg    cl, ch
                 mov     ds:710h, ch
-                call    sub_19E31
+                call    blit_clear_region ; Width dispatched (jump table cs:9DC2 + 2 * dl) fill of a region with zeros.
                 pop     si
                 pop     cx
                 pop     dx
@@ -13138,13 +13149,13 @@ loc_1590D:                              ; CODE XREF: object_redraw+149↑j
 loc_15917:                              ; CODE XREF: object_redraw+151↑j
                 cmp     byte ptr ds:70Ch, 0
                 jnz     short loc_15921
-                jmp     sub_159A1
+                jmp     object_redraw_piece_clipped ; object_redraw: clips the record ax of the 16 byte list against the rows of the object being redrawn and draws that piece.
 ; ---------------------------------------------------------------------------
 
 loc_15921:                              ; CODE XREF: object_redraw+15D↑j
                 cmp     word ptr ds:6Eh, 0
                 jz      short loc_1592B
-                call    sub_15938
+                call    object_redraw_flush ; object_redraw: ANDs the mask of the object at ds:72 out of the compose buffer (blit_mask_out), copies the buffer to the screen (blit_buffer_to_screen) and clears ds:6E.
 
 loc_1592B:                              ; CODE XREF: object_redraw+167↑j
                 push    dx
@@ -13161,8 +13172,9 @@ object_redraw   endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; object_redraw: ANDs the mask of the object at ds:72 out of the compose buffer (blit_mask_out), copies the buffer to the screen (blit_buffer_to_screen) and clears ds:6E.
 
-sub_15938       proc near               ; CODE XREF: object_redraw+169↑p
+object_redraw_flush proc near           ; CODE XREF: object_redraw+169↑p
                                         ; object_redraw+2B3↓p
                 push    ax
                 push    bx
@@ -13184,7 +13196,7 @@ sub_15938       proc near               ; CODE XREF: object_redraw+169↑p
                 mov     si, [si+2Ch]
                 mov     ax, [di+30h]
                 mov     word ptr ss:byte_6C3A0+3B22h, ax
-                call    sub_1B067
+                call    blit_mask_out   ; Width dispatched (table cs:0AFFAh + 2 * dl) blit that only ANDs the mask out of the destination.
                 mov     si, ds:72h
                 mov     dl, [si+28h]
                 mov     ch, [si+29h]
@@ -13196,7 +13208,7 @@ sub_15938       proc near               ; CODE XREF: object_redraw+169↑p
                 mov     word ptr ss:byte_6C3A0+3B22h, ax
                 mov     di, [si+0Ch]
                 mov     si, ds:70h
-                call    sub_1AE09
+                call    blit_buffer_to_screen ; Width dispatched (table cs:0AD9Ah + 2 * dl) copy used by object_redraw_flush to move the compose buffer to the screen.
                 mov     word ptr ds:6Eh, 0
                 pop     ds
                 pop     es
@@ -13208,13 +13220,14 @@ sub_15938       proc near               ; CODE XREF: object_redraw+169↑p
                 pop     bx
                 pop     ax
                 retn
-sub_15938       endp
+object_redraw_flush endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; object_redraw: clips the record ax of the 16 byte list against the rows of the object being redrawn and draws that piece.
 
-sub_159A1       proc near               ; CODE XREF: object_redraw+15F↑j
+object_redraw_piece_clipped proc near   ; CODE XREF: object_redraw+15F↑j
                 push    ax
                 push    dx
                 push    si
@@ -13250,7 +13263,7 @@ sub_159A1       proc near               ; CODE XREF: object_redraw+15F↑j
                 jmp     short loc_15A4A
 ; ---------------------------------------------------------------------------
 
-loc_159F8:                              ; CODE XREF: sub_159A1+1F↑j
+loc_159F8:                              ; CODE XREF: object_redraw_piece_clipped+1F↑j
                 mov     bx, [bp+8]
                 sub     bx, di
                 mov     dl, ds:70Fh
@@ -13288,8 +13301,8 @@ loc_159F8:                              ; CODE XREF: sub_159A1+1F↑j
                 shl     ax, 1
                 add     word ptr ss:byte_6C3A0+3B22h, ax
 
-loc_15A4A:                              ; CODE XREF: sub_159A1+3D↑j
-                                        ; sub_159A1+55↑j ...
+loc_15A4A:                              ; CODE XREF: object_redraw_piece_clipped+3D↑j
+                                        ; object_redraw_piece_clipped+55↑j ...
                 xor     cl, cl
                 push    word ptr ds:2
                 mov     ax, ds:0A0h
@@ -13302,7 +13315,7 @@ loc_15A4A:                              ; CODE XREF: sub_159A1+3D↑j
                 pop     dx
                 pop     ax
                 jmp     loc_15905
-sub_159A1       endp
+object_redraw_piece_clipped endp
 
 ; ---------------------------------------------------------------------------
 ; START OF FUNCTION CHUNK FOR object_redraw
@@ -13314,7 +13327,7 @@ loc_15A66:                              ; CODE XREF: object_redraw+14B↑j
                 mov     [di], bp
                 cmp     word ptr ds:6Eh, 0
                 jz      short nullsub_4
-                call    sub_15938
+                call    object_redraw_flush ; object_redraw: ANDs the mask of the object at ds:72 out of the compose buffer (blit_mask_out), copies the buffer to the screen (blit_buffer_to_screen) and clears ds:6E.
 ; END OF FUNCTION CHUNK FOR object_redraw
 ; [00000001 BYTES: COLLAPSED FUNCTION nullsub_4. PRESS NUMPAD+ TO EXPAND]
 
@@ -13712,20 +13725,21 @@ game_buffers_clear proc near            ; CODE XREF: game_init_state+77↑p
                 rep stosb
                 mov     byte ptr ds:62Ah, 0
                 mov     di, 62Bh
-                call    sub_15D20
+                call    buffer_clear_34h ; Clears 34h bytes at es:di.
                 mov     di, 65Fh
 game_buffers_clear endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Clears 34h bytes at es:di.
 
-sub_15D20       proc near               ; CODE XREF: game_buffers_clear+16↑p
+buffer_clear_34h proc near              ; CODE XREF: game_buffers_clear+16↑p
                 mov     cx, 34h ; '4'
                 xor     al, al
                 rep stosb
                 retn
-sub_15D20       endp
+buffer_clear_34h endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -13920,7 +13934,7 @@ sub_15E0D       endp
 
 ; Lays out and draws a message scroll: width from the text length (12 columns, grown), word wrap into the line buffer ds:208, box via box_draw_tiles, centred lines via text_draw_centred_small. [ported from cadaver1/cad 0x15dcb by sig16 match]
 
-message_layout_draw proc near           ; CODE XREF: sub_11128+42↑p
+message_layout_draw proc near           ; CODE XREF: table_overflow_check+42↑p
                                         ; rucksack_describe_selected+A5↑p ...
                 mov     byte ptr ds:627h, 0
 
@@ -18493,7 +18507,7 @@ acl_op_4B_deactivate_checked endp
 
 acl_op_33       proc near
                 call    sound_reset_wait ; Silence request: driver [8] = FFh, [9] = 0, then spins until the driver has acknowledged by changing [8]. Called when a level is (re)started. [ported from cadaver1/cad 0x115eb by sig16 match]
-                call    sub_1875B
+                call    vga_retrace_bit_read ; Reads the VGA input status port 3DAh twice and tests bit 3 (vertical retrace).
                 lodsb
                 cmp     al, 9
                 jg      short locret_17B7E
@@ -20421,7 +20435,7 @@ describe_item_text proc near            ; CODE XREF: rucksack_describe_selected+
                 cmp     byte ptr ds:70Bh, 1
                 jnz     short loc_1855A
                 mov     byte ptr ds:5F8h, 9
-                call    sub_19D00
+                call    append_next_string ; Appends string number ds:5F8 (then increments it) to the text being built: text_get_string, copy_string_to_seg784.
                 call    spell_name_get  ; Looks up the name of the spell byte [bx] in the spell name table (spell_table_ptr, 8 bytes per entry) with text_get_string; string 27h when bit 0 of [bx+3] is set.
                 call    copy_string_to_seg784 ; Copies a zero terminated string (without the zero) to the buffer segment ds:784; skips the terminator in the source.
                 mov     word ptr [si], 2020h
@@ -20436,13 +20450,13 @@ loc_1855A:                              ; CODE XREF: describe_item_text+F↑j
                 call    spell_name_get  ; Looks up the name of the spell byte [bx] in the spell name table (spell_table_ptr, 8 bytes per entry) with text_get_string; string 27h when bit 0 of [bx+3] is set.
                 call    copy_string_to_seg784 ; Copies a zero terminated string (without the zero) to the buffer segment ds:784; skips the terminator in the source.
                 mov     byte ptr ds:5F8h, 9
-                call    sub_19D00
+                call    append_next_string ; Appends string number ds:5F8 (then increments it) to the text being built: text_get_string, copy_string_to_seg784.
 
 loc_1856E:                              ; CODE XREF: describe_item_text+2A↑j
                 xor     dh, dh
                 mov     dl, [bx+2]
                 call    append_number_string ; decimal_string of dx into the buffer at 0B90h, then copy_string_to_seg784: appends a number to the text being built.
-                call    sub_19D00
+                call    append_next_string ; Appends string number ds:5F8 (then increments it) to the text being built: text_get_string, copy_string_to_seg784.
                 xor     dh, dh
                 mov     dl, [bx+1]
                 jmp     short loc_185D4
@@ -20474,7 +20488,7 @@ loc_18590:                              ; CODE XREF: describe_item_text+8↑j
                 cmp     byte ptr ds:70Bh, 1
                 jnz     short loc_185B2
                 mov     byte ptr ds:5F8h, 0Bh
-                call    sub_19D00
+                call    append_next_string ; Appends string number ds:5F8 (then increments it) to the text being built: text_get_string, copy_string_to_seg784.
                 call    potion_name_get ; Like spell_name_get with the potion name table (potion_table_ptr).
                 call    copy_string_to_seg784 ; Copies a zero terminated string (without the zero) to the buffer segment ds:784; skips the terminator in the source.
                 mov     word ptr [si], 2020h
@@ -20488,13 +20502,13 @@ loc_185B2:                              ; CODE XREF: describe_item_text+6B↑j
                 call    potion_name_get ; Like spell_name_get with the potion name table (potion_table_ptr).
                 call    copy_string_to_seg784 ; Copies a zero terminated string (without the zero) to the buffer segment ds:784; skips the terminator in the source.
                 mov     byte ptr ds:5F8h, 0Bh
-                call    sub_19D00
+                call    append_next_string ; Appends string number ds:5F8 (then increments it) to the text being built: text_get_string, copy_string_to_seg784.
 
 loc_185C6:                              ; CODE XREF: describe_item_text+82↑j
                 xor     dh, dh
                 mov     dl, [bx+2]
                 call    append_number_string ; decimal_string of dx into the buffer at 0B90h, then copy_string_to_seg784: appends a number to the text being built.
-                call    sub_19D00
+                call    append_next_string ; Appends string number ds:5F8 (then increments it) to the text being built: text_get_string, copy_string_to_seg784.
                 mov     dl, [bx+1]
 
 loc_185D4:                              ; CODE XREF: describe_item_text+50↑j
@@ -20546,7 +20560,7 @@ loc_18620:                              ; CODE XREF: describe_item_text+C4↑j
                 cmp     byte ptr [bx+2], 0
                 jz      short loc_1864B
                 mov     byte ptr ds:5F8h, 13h
-                call    sub_19D00
+                call    append_next_string ; Appends string number ds:5F8 (then increments it) to the text being built: text_get_string, copy_string_to_seg784.
                 mov     dx, [bx]
                 xchg    dl, dh
                 mov     ax, 2
@@ -20554,7 +20568,7 @@ loc_18620:                              ; CODE XREF: describe_item_text+C4↑j
                 mov     dx, es:[di+0Ah]
                 call    text_get_string ; dx = string index. bp = text_strings_ptr + table[text_offsets_ptr + 2*dx] (both ss-relative), stores dx in ds:023C, then text6_decode. The table is the .LNG offset table converted to little endian; the string area is the .LNG string area minus its first two bytes. [ported from cadaver1/cad 0x175af by sig16 match]
                 call    copy_string_to_seg784 ; Copies a zero terminated string (without the zero) to the buffer segment ds:784; skips the terminator in the source.
-                call    sub_19D00
+                call    append_next_string ; Appends string number ds:5F8 (then increments it) to the text being built: text_get_string, copy_string_to_seg784.
                 jmp     short loc_186A6
 ; ---------------------------------------------------------------------------
 
@@ -20792,8 +20806,9 @@ pages_swap      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Reads the VGA input status port 3DAh twice and tests bit 3 (vertical retrace).
 
-sub_1875B       proc near               ; CODE XREF: game_step+DB↑p
+vga_retrace_bit_read proc near          ; CODE XREF: game_step+DB↑p
                                         ; acl_op_33+3↑p
                 push    dx
                 push    ax
@@ -20813,7 +20828,7 @@ sub_1875B       proc near               ; CODE XREF: game_step+DB↑p
                 pop     ax
                 pop     dx
                 retn
-sub_1875B       endp
+vga_retrace_bit_read endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -21343,7 +21358,7 @@ loc_18A2A:                              ; CODE XREF: panel_slots_update+2E↑j
                 jz      short loc_18A43
                 cmp     byte ptr ds:5FBh, 0
                 jz      short loc_18A40
-                call    sub_1DA14
+                call    screen_draw_frame_variant_3 ; screen_draw_frame with 401Ah = 0, 401Ch = 0 and flag 4019h = 1.
 
 loc_18A40:                              ; CODE XREF: panel_slots_update+48↑j
                 call    panel_draw_verb_icon ; al = verb (icon number), bl = slot: draws the 16x14 icon (ANDATA block 0, 140 bytes per icon in RAM at ds:94 / seg ds:746) at the slot position from ds:FD8A. [ported from cadaver1/cad 0x18a4a by sig16 match]
@@ -21374,7 +21389,7 @@ loc_18A62:                              ; CODE XREF: panel_slots_update+66↑j
                 jz      short loc_18A7B
                 cmp     byte ptr ds:5FBh, 0
                 jz      short loc_18A73
-                call    sub_1DA14
+                call    screen_draw_frame_variant_3 ; screen_draw_frame with 401Ah = 0, 401Ch = 0 and flag 4019h = 1.
 
 loc_18A73:                              ; CODE XREF: panel_slots_update+7B↑j
                 call    panel_draw_verb_icon ; al = verb (icon number), bl = slot: draws the 16x14 icon (ANDATA block 0, 140 bytes per icon in RAM at ds:94 / seg ds:746) at the slot position from ds:FD8A. [ported from cadaver1/cad 0x18a4a by sig16 match]
@@ -22069,7 +22084,7 @@ sprite_load_from_vram endp
 ; Entry of the masked sprite drawer: ax = x pixel, dx = y (row index into vram_row_offsets), cl = blit mode (1..), es:si = sprite data in RAM (mask plane, then 4 colour planes, per-plane stride ss:3B16). Computes di = row offset + x/8 and the shift x&7, then jumps through sprite_blit_mode_table. [ported from cadaver1/cad 0x18e26 by sig16 match]
 
 sprite_blit     proc near               ; CODE XREF: panel_draw_verb_icon+30↑p
-                                        ; sub_1DE50+4F↓p
+                                        ; rucksack_draw_thing_icon+4F↓p
                 push    ax
                 push    bx
                 push    cx
@@ -22131,8 +22146,8 @@ sprite_blit     endp
 
 ; Jumps to the blit variant selected by dl through sprite_blit_mode_table (cs:8E5B + 2*dl). [ported from cadaver1/cad 0x18e71 by sig16 match]
 
-sprite_blit_dispatch proc near          ; CODE XREF: sub_15565+BD↑p
-                                        ; sub_159A1+B7↑p ...
+sprite_blit_dispatch proc near          ; CODE XREF: object_redraw_composed+BD↑p
+                                        ; object_redraw_piece_clipped+B7↑p ...
                 mov     al, dl
                 xor     ah, ah
                 shl     ax, 1
@@ -24119,7 +24134,7 @@ decimal_string_end endp
 
 ; Writes the number dx as decimal digits (power table at ss:4D24, 10000 down to 1) to the buffer segment ds:784, offset in si (kept in di); cl = the minimum number of digits (negative: 4), leading zeros are suppressed; adds a zero terminator.
 
-decimal_string  proc near               ; CODE XREF: sub_11128+31↑p
+decimal_string  proc near               ; CODE XREF: table_overflow_check+31↑p
                                         ; verb_read+4C↑p ...
                 push    ax
                 push    bx
@@ -24376,8 +24391,9 @@ copy_string_to_seg784 endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Appends string number ds:5F8 (then increments it) to the text being built: text_get_string, copy_string_to_seg784.
 
-sub_19D00       proc near               ; CODE XREF: describe_item_text+16↑p
+append_next_string proc near            ; CODE XREF: describe_item_text+16↑p
                                         ; describe_item_text+3D↑p ...
                 push    dx
                 xor     dh, dh
@@ -24386,7 +24402,7 @@ sub_19D00       proc near               ; CODE XREF: describe_item_text+16↑p
                 call    text_get_string ; dx = string index. bp = text_strings_ptr + table[text_offsets_ptr + 2*dx] (both ss-relative), stores dx in ds:023C, then text6_decode. The table is the .LNG offset table converted to little endian; the string area is the .LNG string area minus its first two bytes. [ported from cadaver1/cad 0x175af by sig16 match]
                 pop     ax
                 jmp     short copy_string_to_seg784 ; Copies a zero terminated string (without the zero) to the buffer segment ds:784; skips the terminator in the source.
-sub_19D00       endp
+append_next_string endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -24408,14 +24424,15 @@ text_append_string endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Scans the string in segment ds:748 for the byte bl: cx = its position, FFFFh when the string ends first; si is left at the byte.
 
-sub_19D1E       proc near               ; CODE XREF: system_message_show+25↓p
+string_scan_char proc near              ; CODE XREF: system_message_show+25↓p
                 push    ds
                 mov     ds, word ptr ds:748h
                 push    ax
                 xor     cx, cx
 
-loc_19D26:                              ; CODE XREF: sub_19D1E+12↓j
+loc_19D26:                              ; CODE XREF: string_scan_char+12↓j
                 lodsb
                 cmp     al, bl
                 jz      short loc_19D36
@@ -24425,17 +24442,17 @@ loc_19D26:                              ; CODE XREF: sub_19D1E+12↓j
                 jmp     short loc_19D26
 ; ---------------------------------------------------------------------------
 
-loc_19D32:                              ; CODE XREF: sub_19D1E+F↑j
+loc_19D32:                              ; CODE XREF: string_scan_char+F↑j
                 mov     cx, 0FFFFh
                 inc     si
 
-loc_19D36:                              ; CODE XREF: sub_19D1E+B↑j
+loc_19D36:                              ; CODE XREF: string_scan_char+B↑j
                 dec     si
                 or      cx, cx
                 pop     ax
                 pop     ds
                 retn
-sub_19D1E       endp
+string_scan_char endp
 
 ; ---------------------------------------------------------------------------
                 retn
@@ -24638,8 +24655,9 @@ key_wait_nonzero endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Width dispatched (jump table cs:9DC2 + 2 * dl) fill of a region with zeros.
 
-sub_19E31       proc near               ; CODE XREF: object_redraw+13A↑p
+blit_clear_region proc near             ; CODE XREF: object_redraw+13A↑p
                 push    ds
                 mov     es, word ptr ds:75Ah
                 mov     ds, bp
@@ -24653,14 +24671,14 @@ sub_19E31       proc near               ; CODE XREF: object_redraw+13A↑p
                 jz      short loc_19E4D
                 inc     di
 
-loc_19E4D:                              ; CODE XREF: sub_19E31+19↑j
+loc_19E4D:                              ; CODE XREF: blit_clear_region+19↑j
                 xor     dh, dh
                 shl     dx, 1
                 mov     bx, 9E17h
                 add     bx, dx
                 mov     ax, cs:[bx]
                 jmp     ax
-sub_19E31       endp
+blit_clear_region endp
 
 ; ---------------------------------------------------------------------------
                 mov     dx, 3C4h
@@ -24820,8 +24838,9 @@ loc_19F17:                              ; CODE XREF: seg000:9F23↓j
 
 ; =============== S U B R O U T I N E =======================================
 
+; Width dispatched (table cs:9EE0 + 2 * dl) shifted copy from the source segment ds:75A into the buffer segment bp.
 
-sub_19F4F       proc near               ; CODE XREF: sub_15565+10B↑p
+blit_copy_to_buffer proc near           ; CODE XREF: object_redraw_composed+10B↑p
                 push    ds
                 mov     ds, word ptr ds:75Ah
                 mov     es, bp
@@ -24835,14 +24854,14 @@ sub_19F4F       proc near               ; CODE XREF: sub_15565+10B↑p
                 jz      short loc_19F6B
                 inc     di
 
-loc_19F6B:                              ; CODE XREF: sub_19F4F+19↑j
+loc_19F6B:                              ; CODE XREF: blit_copy_to_buffer+19↑j
                 xor     dh, dh
                 shl     dx, 1
                 mov     bx, 9F35h
                 add     bx, dx
                 mov     ax, cs:[bx]
                 jmp     ax
-sub_19F4F       endp
+blit_copy_to_buffer endp
 
 ; ---------------------------------------------------------------------------
                 and     cl, 7
@@ -25896,22 +25915,24 @@ loc_1A640:                              ; CODE XREF: seg000:A64C↓j
 
 ; =============== S U B R O U T I N E =======================================
 
+; A jump to the next instruction: falls into the code of blit_masked_to_buffer.
 
-sub_1A676       proc near               ; CODE XREF: object_redraw+C3↑p
-                jmp     short $+2
-sub_1A676       endp
+blit_masked_to_buffer_entry proc near   ; CODE XREF: object_redraw+C3↑p
+                jmp     short $+2       ; Width dispatched (table cs:0A609h + 2 * dl) masked shifted blit from the source segment ds:75A into the buffer segment bp.
+blit_masked_to_buffer_entry endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Width dispatched (table cs:0A609h + 2 * dl) masked shifted blit from the source segment ds:75A into the buffer segment bp.
 
-sub_1A678       proc near               ; CODE XREF: sub_15565+1BF↑p
-                                        ; sub_1A676↑j
+blit_masked_to_buffer proc near         ; CODE XREF: object_redraw_composed+1BF↑p
+                                        ; blit_masked_to_buffer_entry↑j
                 or      dl, dl
                 jnz     short loc_1A67D
                 nop
 
-loc_1A67D:                              ; CODE XREF: sub_1A678+2↑j
+loc_1A67D:                              ; CODE XREF: blit_masked_to_buffer+2↑j
                 push    ds
                 mov     es, word ptr ds:75Ah
                 mov     ds, bp
@@ -25919,14 +25940,14 @@ loc_1A67D:                              ; CODE XREF: sub_1A678+2↑j
                 jz      short loc_1A68A
                 inc     di
 
-loc_1A68A:                              ; CODE XREF: sub_1A678+F↑j
+loc_1A68A:                              ; CODE XREF: blit_masked_to_buffer+F↑j
                 xor     dh, dh
                 shl     dx, 1
                 mov     bx, 0A65Eh
                 add     bx, dx
                 mov     ax, cs:[bx]
                 jmp     ax
-sub_1A678       endp
+blit_masked_to_buffer endp
 
 ; ---------------------------------------------------------------------------
                 and     cl, 7
@@ -26340,8 +26361,9 @@ loc_1A934:                              ; CODE XREF: seg000:A945↓j
 
 ; =============== S U B R O U T I N E =======================================
 
+; Width dispatched (table cs:0A902h + 2 * dl) masked blit; object_redraw_composed uses it to copy the compose buffer to the screen.
 
-sub_1A971       proc near               ; CODE XREF: sub_15565+1E7↑p
+blit_masked_buffer_to_screen proc near  ; CODE XREF: object_redraw_composed+1E7↑p
                 push    ds
                 mov     es, word ptr ds:75Ah
                 mov     ds, bp
@@ -26350,14 +26372,14 @@ sub_1A971       proc near               ; CODE XREF: sub_15565+1E7↑p
                 inc     di
                 inc     si
 
-loc_1A97F:                              ; CODE XREF: sub_1A971+A↑j
+loc_1A97F:                              ; CODE XREF: blit_masked_buffer_to_screen+A↑j
                 xor     dh, dh
                 shl     dx, 1
                 mov     bx, 0A957h
                 add     bx, dx
                 mov     ax, cs:[bx]
                 jmp     ax
-sub_1A971       endp
+blit_masked_buffer_to_screen endp
 
 ; ---------------------------------------------------------------------------
                 and     cl, 7
@@ -27002,8 +27024,9 @@ loc_1ADEF:                              ; CODE XREF: seg000:ACD4↑j
 
 ; =============== S U B R O U T I N E =======================================
 
+; Width dispatched (table cs:0AD9Ah + 2 * dl) copy used by object_redraw_flush to move the compose buffer to the screen.
 
-sub_1AE09       proc near               ; CODE XREF: sub_15938+56↑p
+blit_buffer_to_screen proc near         ; CODE XREF: object_redraw_flush+56↑p
                 push    ds
                 mov     es, word ptr ds:75Ah
                 mov     ds, bp
@@ -27012,14 +27035,14 @@ sub_1AE09       proc near               ; CODE XREF: sub_15938+56↑p
                 inc     di
                 inc     si
 
-loc_1AE17:                              ; CODE XREF: sub_1AE09+A↑j
+loc_1AE17:                              ; CODE XREF: blit_buffer_to_screen+A↑j
                 xor     dh, dh
                 shl     dx, 1
                 mov     bx, 0ADEFh
                 add     bx, dx
                 mov     ax, cs:[bx]
                 jmp     ax
-sub_1AE09       endp
+blit_buffer_to_screen endp
 
 ; ---------------------------------------------------------------------------
                 mov     al, dl
@@ -27341,8 +27364,9 @@ loc_1B04F:                              ; CODE XREF: seg000:AF60↑j
 
 ; =============== S U B R O U T I N E =======================================
 
+; Width dispatched (table cs:0AFFAh + 2 * dl) blit that only ANDs the mask out of the destination.
 
-sub_1B067       proc near               ; CODE XREF: sub_15938+2E↑p
+blit_mask_out   proc near               ; CODE XREF: object_redraw_flush+2E↑p
                 push    ds
                 mov     es, word ptr ds:75Ah
                 mov     ds, bp
@@ -27350,14 +27374,14 @@ sub_1B067       proc near               ; CODE XREF: sub_15938+2E↑p
                 jz      short loc_1B074
                 inc     di
 
-loc_1B074:                              ; CODE XREF: sub_1B067+A↑j
+loc_1B074:                              ; CODE XREF: blit_mask_out+A↑j
                 xor     dh, dh
                 shl     dx, 1
                 mov     bx, 0B04Fh
                 add     bx, dx
                 mov     ax, cs:[bx]
                 jmp     ax
-sub_1B067       endp
+blit_mask_out   endp
 
 ; ---------------------------------------------------------------------------
                 and     cl, 7
@@ -27737,41 +27761,42 @@ loc_1B2F8:                              ; CODE XREF: seg000:B307↓j
                 retn
 ; ---------------------------------------------------------------------------
                 align 2
-word_1B31C      dw 0                    ; DATA XREF: sub_1B53A+54↓w
-                                        ; sub_1B53A+1DE↓r
-word_1B31E      dw 0                    ; DATA XREF: sub_1B53A+50↓w
-                                        ; sub_1B53A+69↓r
+word_1B31C      dw 0                    ; DATA XREF: rnc_unpack+54↓w
+                                        ; rnc_unpack+1DE↓r
+word_1B31E      dw 0                    ; DATA XREF: rnc_unpack+50↓w
+                                        ; rnc_unpack+69↓r
                 db 204h dup(0)
-word_1B524      dw 0                    ; DATA XREF: sub_1B53A+38↓w
-                                        ; sub_1B53A+A2↓r ...
-word_1B526      dw 0                    ; DATA XREF: sub_1B53A+3C↓w
-                                        ; sub_1B53A+A9↓r ...
-word_1B528      dw 0                    ; DATA XREF: sub_1B53A+44↓w
-                                        ; sub_1B53A+5C↓r ...
-word_1B52A      dw 0                    ; DATA XREF: sub_1B53A+48↓w
-                                        ; sub_1B53A+61↓r ...
-word_1B52C      dw 0                    ; DATA XREF: sub_1B53A+85↓w
-                                        ; sub_1B53A+C0↓r ...
-word_1B52E      dw 0                    ; DATA XREF: sub_1B53A+134↓w
-                                        ; sub_1B53A:loc_1B6D4↓w
-byte_1B530      db 0                    ; DATA XREF: sub_1B53A+FB↓w
-                                        ; sub_1B53A+1C4↓w
-word_1B531      dw 0                    ; DATA XREF: sub_1B53A+109↓w
-                                        ; sub_1B53A+181↓w ...
-word_1B533      dw 0                    ; DATA XREF: sub_1B53A+196↓w
-                                        ; sub_1B7A1+3↓r ...
-word_1B535      dw 0                    ; DATA XREF: sub_1B53A:loc_1B64D↓w
-                                        ; sub_1B53A+15A↓r ...
-word_1B537      dw 0                    ; DATA XREF: sub_1B53A+118↓w
-                                        ; sub_1B53A+153↓r
-byte_1B539      db 0                    ; DATA XREF: sub_1B53A+101↓w
-                                        ; sub_1B53A+170↓r ...
+word_1B524      dw 0                    ; DATA XREF: rnc_unpack+38↓w
+                                        ; rnc_unpack+A2↓r ...
+word_1B526      dw 0                    ; DATA XREF: rnc_unpack+3C↓w
+                                        ; rnc_unpack+A9↓r ...
+word_1B528      dw 0                    ; DATA XREF: rnc_unpack+44↓w
+                                        ; rnc_unpack+5C↓r ...
+word_1B52A      dw 0                    ; DATA XREF: rnc_unpack+48↓w
+                                        ; rnc_unpack+61↓r ...
+word_1B52C      dw 0                    ; DATA XREF: rnc_unpack+85↓w
+                                        ; rnc_unpack+C0↓r ...
+word_1B52E      dw 0                    ; DATA XREF: rnc_unpack+134↓w
+                                        ; rnc_unpack:loc_1B6D4↓w
+byte_1B530      db 0                    ; DATA XREF: rnc_unpack+FB↓w
+                                        ; rnc_unpack+1C4↓w
+word_1B531      dw 0                    ; DATA XREF: rnc_unpack+109↓w
+                                        ; rnc_unpack+181↓w ...
+word_1B533      dw 0                    ; DATA XREF: rnc_unpack+196↓w
+                                        ; rnc_read_bits+3↓r ...
+word_1B535      dw 0                    ; DATA XREF: rnc_unpack:loc_1B64D↓w
+                                        ; rnc_unpack+15A↓r ...
+word_1B537      dw 0                    ; DATA XREF: rnc_unpack+118↓w
+                                        ; rnc_unpack+153↓r
+byte_1B539      db 0                    ; DATA XREF: rnc_unpack+101↓w
+                                        ; rnc_unpack+170↓r ...
 
 ; =============== S U B R O U T I N E =======================================
 
+; Rob Northen Pro-Pack (RNC1) decompressor: checks the RNC 01 header and the packed CRC and unpacks the source buffer to the destination (far, four stack arguments: offset and segment of each).
 ; Attributes: bp-based frame
 
-sub_1B53A       proc far                ; CODE XREF: load_cadaver_ini+15D↓p
+rnc_unpack      proc far                ; CODE XREF: load_cadaver_ini+15D↓p
                                         ; mjm_read+CF↓p
 
 arg_0           = word ptr  6
@@ -27803,38 +27828,38 @@ arg_6           = word ptr  0Ch
                 jmp     loc_1B72E
 ; ---------------------------------------------------------------------------
 
-loc_1B566:                              ; CODE XREF: sub_1B53A+27↑j
+loc_1B566:                              ; CODE XREF: rnc_unpack+27↑j
                 lodsw
                 cmp     ax, 143h
                 jz      short loc_1B56F
                 jmp     loc_1B72E
 ; ---------------------------------------------------------------------------
 
-loc_1B56F:                              ; CODE XREF: sub_1B53A+30↑j
-                call    sub_1B743
+loc_1B56F:                              ; CODE XREF: rnc_unpack+30↑j
+                call    rnc_read_dword  ; rnc_unpack: reads a big-endian dword from ds:si into bx (high) and ax (low).
                 mov     cs:word_1B524, ax
                 mov     cs:word_1B526, bx
-                call    sub_1B743
+                call    rnc_read_dword  ; rnc_unpack: reads a big-endian dword from ds:si into bx (high) and ax (low).
                 mov     cs:word_1B528, ax
                 mov     cs:word_1B52A, bx
-                call    sub_1B743
+                call    rnc_read_dword  ; rnc_unpack: reads a big-endian dword from ds:si into bx (high) and ax (low).
                 mov     cs:word_1B31E, ax
                 mov     cs:word_1B31C, bx
                 mov     si, 12h
                 mov     cx, cs:word_1B528
                 mov     dx, cs:word_1B52A
-                call    sub_1B88B
+                call    rnc_crc16       ; rnc_unpack: builds the CRC-16 table (polynomial A001h) at cs:B320 and returns in bx the CRC of dx:cx bytes at ds:si.
                 cmp     cs:word_1B31E, bx
                 jz      short loc_1B5AD
                 jmp     loc_1B734
 ; ---------------------------------------------------------------------------
 
-loc_1B5AD:                              ; CODE XREF: sub_1B53A+6E↑j
+loc_1B5AD:                              ; CODE XREF: rnc_unpack+6E↑j
                 mov     ax, cs:word_1B528
                 mov     bx, cs:word_1B52A
                 add     ax, 12h
                 adc     bx, 0
-                call    sub_1B74C
+                call    rnc_bytes_to_paragraphs ; rnc_unpack: converts the byte count bx:ax to paragraphs, rounding up.
                 mov     cs:word_1B52C, ax
                 mov     dx, ds
                 mov     bx, es
@@ -27852,7 +27877,7 @@ loc_1B5AD:                              ; CODE XREF: sub_1B53A+6E↑j
                 add     ax, cs:word_1B524
                 xor     bx, bx
                 adc     bx, cs:word_1B526
-                call    sub_1B74C
+                call    rnc_bytes_to_paragraphs ; rnc_unpack: converts the byte count bx:ax to paragraphs, rounding up.
                 mov     bx, es
                 add     bx, ax
                 cmp     bx, dx
@@ -27862,7 +27887,7 @@ loc_1B5AD:                              ; CODE XREF: sub_1B53A+6E↑j
                 nop
                 std
 
-loc_1B5F7:                              ; CODE XREF: sub_1B53A+F0↓j
+loc_1B5F7:                              ; CODE XREF: rnc_unpack+F0↓j
                 mov     ax, 1000h
                 cmp     ax, cs:word_1B52C
                 jbe     short loc_1B608
@@ -27871,7 +27896,7 @@ loc_1B5F7:                              ; CODE XREF: sub_1B53A+F0↓j
                 nop
                 mov     ax, cs:word_1B52C
 
-loc_1B608:                              ; CODE XREF: sub_1B53A+C5↑j
+loc_1B608:                              ; CODE XREF: rnc_unpack+C5↑j
                 sub     cs:word_1B52C, ax
                 sub     dx, ax
                 sub     bx, ax
@@ -27892,8 +27917,8 @@ loc_1B608:                              ; CODE XREF: sub_1B53A+C5↑j
                 mov     ds, bx
                 cld
 
-loc_1B631:                              ; CODE XREF: sub_1B53A+91↑j
-                                        ; sub_1B53A+B7↑j
+loc_1B631:                              ; CODE XREF: rnc_unpack+91↑j
+                                        ; rnc_unpack+B7↑j
                 mov     si, 11h
                 lodsb
                 mov     cs:byte_1B530, al
@@ -27903,31 +27928,31 @@ loc_1B631:                              ; CODE XREF: sub_1B53A+91↑j
                 mov     cs:word_1B531, ax
                 push    es
                 mov     al, 2
-                call    sub_1B7A1
+                call    rnc_read_bits   ; rnc_unpack: takes the next al bits from the bit buffer (cs:1B531 / 1B533, count in cs:1B539), refilling from ds:si.
 
-loc_1B64D:                              ; CODE XREF: sub_1B53A+1CB↓j
+loc_1B64D:                              ; CODE XREF: rnc_unpack+1CB↓j
                 mov     cs:word_1B535, ds
                 mov     cs:word_1B537, es
                 mov     dx, 0B3A0h
-                call    sub_1B804
+                call    rnc_read_huffman_table ; rnc_unpack: reads the code lengths of a Huffman table from the bit stream and builds the decode table at cs:dx.
                 mov     dx, 0B420h
-                call    sub_1B804
+                call    rnc_read_huffman_table ; rnc_unpack: reads the code lengths of a Huffman table from the bit stream and builds the decode table at cs:dx.
                 mov     dx, 0B4A0h
-                call    sub_1B804
+                call    rnc_read_huffman_table ; rnc_unpack: reads the code lengths of a Huffman table from the bit stream and builds the decode table at cs:dx.
                 mov     al, 10h
-                call    sub_1B7A1
+                call    rnc_read_bits   ; rnc_unpack: takes the next al bits from the bit buffer (cs:1B531 / 1B533, count in cs:1B539), refilling from ds:si.
                 mov     cs:word_1B52E, ax
                 jmp     short loc_1B69B
 ; ---------------------------------------------------------------------------
                 db 90h
 ; ---------------------------------------------------------------------------
 
-loc_1B675:                              ; CODE XREF: sub_1B53A+19F↓j
+loc_1B675:                              ; CODE XREF: rnc_unpack+19F↓j
                 mov     dx, 0B420h
-                call    sub_1B762
+                call    rnc_huffman_decode ; rnc_unpack: decodes one value with the Huffman table at cs:dx, reading its extra bits.
                 push    cx
                 mov     dx, 0B4A0h
-                call    sub_1B762
+                call    rnc_huffman_decode ; rnc_unpack: decodes one value with the Huffman table at cs:dx, reading its extra bits.
                 add     cx, 2
                 pop     ax
                 inc     ax
@@ -27939,9 +27964,9 @@ loc_1B675:                              ; CODE XREF: sub_1B53A+19F↓j
                 mov     ds, cs:word_1B535
                 mov     si, dx
 
-loc_1B69B:                              ; CODE XREF: sub_1B53A+138↑j
+loc_1B69B:                              ; CODE XREF: rnc_unpack+138↑j
                 mov     dx, 0B3A0h
-                call    sub_1B762
+                call    rnc_huffman_decode ; rnc_unpack: decodes one value with the Huffman table at cs:dx, reading its extra bits.
                 jcxz    short loc_1B6D4
                 nop
                 nop
@@ -27965,7 +27990,7 @@ loc_1B69B:                              ; CODE XREF: sub_1B53A+138↑j
                 or      cs:word_1B531, bx
                 mov     cs:word_1B533, ax
 
-loc_1B6D4:                              ; CODE XREF: sub_1B53A+167↑j
+loc_1B6D4:                              ; CODE XREF: rnc_unpack+167↑j
                 dec     cs:word_1B52E
                 jnz     short loc_1B675
                 mov     bx, di
@@ -27988,12 +28013,12 @@ loc_1B6D4:                              ; CODE XREF: sub_1B53A+167↑j
                 jmp     loc_1B64D
 ; ---------------------------------------------------------------------------
 
-loc_1B708:                              ; CODE XREF: sub_1B53A+1C9↑j
+loc_1B708:                              ; CODE XREF: rnc_unpack+1C9↑j
                 pop     ds
                 xor     si, si
                 mov     cx, cs:word_1B524
                 mov     dx, cs:word_1B526
-                call    sub_1B88B
+                call    rnc_crc16       ; rnc_unpack: builds the CRC-16 table (polynomial A001h) at cs:B320 and returns in bx the CRC of dx:cx bytes at ds:si.
                 cmp     cs:word_1B31C, bx
                 jnz     short loc_1B734
                 nop
@@ -28005,15 +28030,15 @@ loc_1B708:                              ; CODE XREF: sub_1B53A+1C9↑j
 ; ---------------------------------------------------------------------------
                 align 2
 
-loc_1B72E:                              ; CODE XREF: sub_1B53A+29↑j
-                                        ; sub_1B53A+32↑j
+loc_1B72E:                              ; CODE XREF: rnc_unpack+29↑j
+                                        ; rnc_unpack+32↑j
                 mov     ax, 0
                 jmp     short loc_1B73E
 ; ---------------------------------------------------------------------------
                 align 2
 
-loc_1B734:                              ; CODE XREF: sub_1B53A+70↑j
-                                        ; sub_1B53A+1E3↑j
+loc_1B734:                              ; CODE XREF: rnc_unpack+70↑j
+                                        ; rnc_unpack+1E3↑j
                 mov     ax, 0FFFFh
                 jmp     short loc_1B73E
 ; ---------------------------------------------------------------------------
@@ -28021,41 +28046,44 @@ loc_1B734:                              ; CODE XREF: sub_1B53A+70↑j
                 mov     ax, 0FFFEh
                 cwd
 
-loc_1B73E:                              ; CODE XREF: sub_1B53A+1F1↑j
-                                        ; sub_1B53A+1F7↑j ...
+loc_1B73E:                              ; CODE XREF: rnc_unpack+1F1↑j
+                                        ; rnc_unpack+1F7↑j ...
                 pop     ds
                 pop     di
                 pop     si
                 pop     bp
                 retf
-sub_1B53A       endp
+rnc_unpack      endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; rnc_unpack: reads a big-endian dword from ds:si into bx (high) and ax (low).
 
-sub_1B743       proc near               ; CODE XREF: sub_1B53A:loc_1B56F↑p
-                                        ; sub_1B53A+41↑p ...
-                call    sub_1B748
+rnc_read_dword  proc near               ; CODE XREF: rnc_unpack:loc_1B56F↑p
+                                        ; rnc_unpack+41↑p ...
+                call    rnc_read_word   ; rnc_unpack: reads a big-endian word from ds:si.
                 mov     bx, ax
-sub_1B743       endp
+rnc_read_dword  endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; rnc_unpack: reads a big-endian word from ds:si.
 
-sub_1B748       proc near               ; CODE XREF: sub_1B743↑p
+rnc_read_word   proc near               ; CODE XREF: rnc_read_dword↑p
                 lodsw
                 xchg    ah, al
                 retn
-sub_1B748       endp
+rnc_read_word   endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; rnc_unpack: converts the byte count bx:ax to paragraphs, rounding up.
 
-sub_1B74C       proc near               ; CODE XREF: sub_1B53A+82↑p
-                                        ; sub_1B53A+AE↑p
+rnc_bytes_to_paragraphs proc near       ; CODE XREF: rnc_unpack+82↑p
+                                        ; rnc_unpack+AE↑p
                 mov     cl, 4
                 xor     bh, bh
                 ror     bx, cl
@@ -28070,23 +28098,24 @@ sub_1B74C       proc near               ; CODE XREF: sub_1B53A+82↑p
                 nop
                 inc     ax
 
-locret_1B761:                           ; CODE XREF: sub_1B74C+F↑j
+locret_1B761:                           ; CODE XREF: rnc_bytes_to_paragraphs+F↑j
                 retn
-sub_1B74C       endp
+rnc_bytes_to_paragraphs endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; rnc_unpack: decodes one value with the Huffman table at cs:dx, reading its extra bits.
 
-sub_1B762       proc near               ; CODE XREF: sub_1B53A+13E↑p
-                                        ; sub_1B53A+145↑p ...
+rnc_huffman_decode proc near            ; CODE XREF: rnc_unpack+13E↑p
+                                        ; rnc_unpack+145↑p ...
                 xchg    dx, si
                 mov     cx, cs:word_1B531
                 mov     ax, cs
                 mov     ds, ax
                 assume ds:seg000
 
-loc_1B76D:                              ; CODE XREF: sub_1B762+13↓j
+loc_1B76D:                              ; CODE XREF: rnc_huffman_decode+13↓j
                 lodsw
                 mov     bx, ax
                 and     bx, cx
@@ -28098,7 +28127,7 @@ loc_1B76D:                              ; CODE XREF: sub_1B762+13↓j
                 assume ds:nothing
                 xchg    dx, si
                 mov     al, ch
-                call    sub_1B7A1
+                call    rnc_read_bits   ; rnc_unpack: takes the next al bits from the bit buffer (cs:1B531 / 1B533, count in cs:1B539), refilling from ds:si.
                 xor     ch, ch
                 cmp     cl, 2
                 jb      short locret_1B7A0
@@ -28107,22 +28136,23 @@ loc_1B76D:                              ; CODE XREF: sub_1B762+13↓j
                 nop
                 dec     cl
                 mov     al, cl
-                call    sub_1B7A1
+                call    rnc_read_bits   ; rnc_unpack: takes the next al bits from the bit buffer (cs:1B531 / 1B533, count in cs:1B539), refilling from ds:si.
                 mov     bx, 1
                 shl     bx, cl
                 or      ax, bx
                 mov     cx, ax
 
-locret_1B7A0:                           ; CODE XREF: sub_1B762+29↑j
+locret_1B7A0:                           ; CODE XREF: rnc_huffman_decode+29↑j
                 retn
-sub_1B762       endp
+rnc_huffman_decode endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; rnc_unpack: takes the next al bits from the bit buffer (cs:1B531 / 1B533, count in cs:1B539), refilling from ds:si.
 
-sub_1B7A1       proc near               ; CODE XREF: sub_1B53A+110↑p
-                                        ; sub_1B53A+131↑p ...
+rnc_read_bits   proc near               ; CODE XREF: rnc_unpack+110↑p
+                                        ; rnc_unpack+131↑p ...
                 push    cx
                 mov     cl, al
                 mov     ax, cs:word_1B533
@@ -28155,7 +28185,7 @@ sub_1B7A1       proc near               ; CODE XREF: sub_1B53A+110↑p
                 mov     ch, 10h
                 sub     ch, cl
 
-loc_1B7E3:                              ; CODE XREF: sub_1B7A1+1C↑j
+loc_1B7E3:                              ; CODE XREF: rnc_read_bits+1C↑j
                 mov     dx, 1
                 shl     dx, cl
                 dec     dx
@@ -28170,20 +28200,21 @@ loc_1B7E3:                              ; CODE XREF: sub_1B7A1+1C↑j
                 pop     ax
                 pop     cx
                 retn
-sub_1B7A1       endp
+rnc_read_bits   endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; rnc_unpack: reads the code lengths of a Huffman table from the bit stream and builds the decode table at cs:dx.
 
-sub_1B804       proc near               ; CODE XREF: sub_1B53A+120↑p
-                                        ; sub_1B53A+126↑p ...
+rnc_read_huffman_table proc near        ; CODE XREF: rnc_unpack+120↑p
+                                        ; rnc_unpack+126↑p ...
                 push    es
                 push    di
                 push    dx
                 sub     sp, 10h
                 mov     al, 5
-                call    sub_1B7A1
+                call    rnc_read_bits   ; rnc_unpack: takes the next al bits from the bit buffer (cs:1B531 / 1B533, count in cs:1B539), refilling from ds:si.
                 mov     cx, ax
                 jcxz    short loc_1B884
                 nop
@@ -28194,9 +28225,9 @@ sub_1B804       proc near               ; CODE XREF: sub_1B53A+120↑p
                 mov     di, sp
                 push    cx
 
-loc_1B81B:                              ; CODE XREF: sub_1B804+20↓j
+loc_1B81B:                              ; CODE XREF: rnc_read_huffman_table+20↓j
                 mov     al, 4
-                call    sub_1B7A1
+                call    rnc_read_bits   ; rnc_unpack: takes the next al bits from the bit buffer (cs:1B531 / 1B533, count in cs:1B539), refilling from ds:si.
                 mov     ss:[di], al
                 inc     di
                 loop    loc_1B81B
@@ -28212,11 +28243,11 @@ loc_1B81B:                              ; CODE XREF: sub_1B804+20↓j
                 pop     es
                 assume es:seg000
 
-loc_1B83A:                              ; CODE XREF: sub_1B804+7D↓j
+loc_1B83A:                              ; CODE XREF: rnc_read_huffman_table+7D↓j
                 push    cx
                 push    si
 
-loc_1B83C:                              ; CODE XREF: sub_1B804+73↓j
+loc_1B83C:                              ; CODE XREF: rnc_read_huffman_table+73↓j
                 cmp     al, ss:[si]
                 jnz     short loc_1B876
                 nop
@@ -28237,7 +28268,7 @@ loc_1B83C:                              ; CODE XREF: sub_1B804+73↓j
                 mov     cl, al
                 xor     ax, ax
 
-loc_1B85C:                              ; CODE XREF: sub_1B804+5C↓j
+loc_1B85C:                              ; CODE XREF: rnc_read_huffman_table+5C↓j
                 rcr     bx, 1
                 rcl     ax, 1
                 loop    loc_1B85C
@@ -28252,7 +28283,7 @@ loc_1B85C:                              ; CODE XREF: sub_1B804+5C↓j
                 pop     ax
                 add     bx, dx
 
-loc_1B876:                              ; CODE XREF: sub_1B804+3B↑j
+loc_1B876:                              ; CODE XREF: rnc_read_huffman_table+3B↑j
                 inc     si
                 loop    loc_1B83C
                 pop     si
@@ -28263,21 +28294,22 @@ loc_1B876:                              ; CODE XREF: sub_1B804+3B↑j
                 jnz     short loc_1B83A
                 pop     si
 
-loc_1B884:                              ; CODE XREF: sub_1B804+D↑j
+loc_1B884:                              ; CODE XREF: rnc_read_huffman_table+D↑j
                 add     sp, 10h
                 pop     dx
                 pop     di
                 pop     es
                 assume es:nothing
                 retn
-sub_1B804       endp
+rnc_read_huffman_table endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; rnc_unpack: builds the CRC-16 table (polynomial A001h) at cs:B320 and returns in bx the CRC of dx:cx bytes at ds:si.
 
-sub_1B88B       proc near               ; CODE XREF: sub_1B53A+66↑p
-                                        ; sub_1B53A+1DB↑p
+rnc_crc16       proc near               ; CODE XREF: rnc_unpack+66↑p
+                                        ; rnc_unpack+1DB↑p
                 push    ds
                 push    es
                 push    cx
@@ -28287,11 +28319,11 @@ sub_1B88B       proc near               ; CODE XREF: sub_1B53A+66↑p
                 mov     di, 0B320h
                 xor     bx, bx
 
-loc_1B895:                              ; CODE XREF: sub_1B88B+1E↓j
+loc_1B895:                              ; CODE XREF: rnc_crc16+1E↓j
                 mov     ax, bx
                 mov     cx, 8
 
-loc_1B89A:                              ; CODE XREF: sub_1B88B:loc_1B8A4↓j
+loc_1B89A:                              ; CODE XREF: rnc_crc16:loc_1B8A4↓j
                 shr     ax, 1
                 jnb     short loc_1B8A4
                 nop
@@ -28299,7 +28331,7 @@ loc_1B89A:                              ; CODE XREF: sub_1B88B:loc_1B8A4↓j
                 nop
                 xor     ax, 0A001h
 
-loc_1B8A4:                              ; CODE XREF: sub_1B88B+11↑j
+loc_1B8A4:                              ; CODE XREF: rnc_crc16+11↑j
                 loop    loc_1B89A
                 stosw
                 inc     bl
@@ -28314,8 +28346,8 @@ loc_1B8A4:                              ; CODE XREF: sub_1B88B+11↑j
                 nop
                 inc     dx
 
-loc_1B8B7:                              ; CODE XREF: sub_1B88B+24↑j
-                                        ; sub_1B88B:loc_1B8D4↓j ...
+loc_1B8B7:                              ; CODE XREF: rnc_crc16+24↑j
+                                        ; rnc_crc16:loc_1B8D4↓j ...
                 lodsb
                 xor     bl, al
                 mov     al, bh
@@ -28333,7 +28365,7 @@ loc_1B8B7:                              ; CODE XREF: sub_1B88B+24↑j
                 mov     ds, ax
                 assume ds:nothing
 
-loc_1B8D4:                              ; CODE XREF: sub_1B88B+3D↑j
+loc_1B8D4:                              ; CODE XREF: rnc_crc16+3D↑j
                 loop    loc_1B8B7
                 dec     dx
                 jnz     short loc_1B8B7
@@ -28342,7 +28374,7 @@ loc_1B8D4:                              ; CODE XREF: sub_1B88B+3D↑j
                 pop     ds
                 assume ds:nothing
                 retn
-sub_1B88B       endp
+rnc_crc16       endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -28538,7 +28570,7 @@ loc_1BA2C:                              ; CODE XREF: load_cadaver_ini+155↓j
                 push    ds
                 push    dx
                 push    cs
-                call    near ptr sub_1B53A
+                call    near ptr rnc_unpack ; Rob Northen Pro-Pack (RNC1) decompressor: checks the RNC 01 header and the packed CRC and unpacks the source buffer to the destination (far, four stack arguments: offset and segment of each).
                 add     sp, 8
                 pop     bx
                 mov     cx, 10h
@@ -28616,7 +28648,7 @@ ini_skip_line   endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; Opens a data file (name at ds:4D14), reads 0FA00h bytes (a 320 x 200, 4 plane picture) and writes them plane by plane (map masks 4 and 8) to the video segment AA00; ax = 1 on a read error.
+; Loads PCMAN.DAT (path_pcman_dat, 0FA00h bytes: a 320 x 200, 4 plane picture) and writes it plane by plane (map masks 4 and 8) to the video segment AA00; ax = 1 on a read error.
 
 picture_load_aa00 proc near             ; CODE XREF: start:loc_1005A↑p
                 push    es
@@ -30264,7 +30296,7 @@ bitmap_mask_build endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; Loads the level: on the first call opens the data file named at ds:4CBF (0FA00h bytes into seg007) and initialises it, then level_load; ax = FFFFh on failure.
+; On the first call loads the TAD routine file (path_routine_tad at ds:4CBF, ROUTINE.PAK in The Payoff; 0FA00h bytes into seg007) and initialises it, then level_load; ax = FFFFh on failure.
 
 tad_routines_load proc near             ; CODE XREF: start+D6↑p
                                         ; start+FF↑p ...
@@ -30404,7 +30436,7 @@ game_load       proc near               ; CODE XREF: save_load_hotkeys+5A↑p
                 pushf
                 or      byte ptr ds:6DBh, 1
                 popf
-                call    sub_1CA51
+                call    saved_room_enter ; Start and loading: splits the position stored in the table 6 record 0 into the view position ds:592 / 594 / 596 (using the origin of room ds:232, table 3) and the position within it, clears the screen and jumps to room_enter.
                 xor     ax, ax
                 jmp     short loc_1C66E
 ; ---------------------------------------------------------------------------
@@ -30456,7 +30488,7 @@ savegame_load_and_enter proc near       ; CODE XREF: start+87↑p
                 pushf
                 or      byte ptr ds:6DBh, 1
                 popf
-                call    sub_1CA51
+                call    saved_room_enter ; Start and loading: splits the position stored in the table 6 record 0 into the view position ds:592 / 594 / 596 (using the origin of room ds:232, table 3) and the position within it, clears the screen and jumps to room_enter.
                 xor     ax, ax
                 retn
 ; ---------------------------------------------------------------------------
@@ -30704,7 +30736,7 @@ loc_1C83E:                              ; CODE XREF: savegame_slot_prompt+8F↓j
                 jns     short loc_1C8B8
                 cmp     al, 4Ch ; 'L'
                 jnz     short loc_1C85B
-                call    input_stream_open_playback ; Opens the key stream file named at ds:F8BF for replay (ds:F8B5 := 0), seeds the random generator and then loads the 4 byte seed stored in the file.
+                call    input_stream_open_playback ; Opens the key stream file path_mike_save (ds:F8BF) for replay (ds:F8B5 := 0), seeds the random generator and then loads the 4 byte seed stored in the file.
                 xor     al, al
                 mov     ds:716h, al
 
@@ -30998,8 +31030,9 @@ savegame_read_file endp ; sp-analysis failed
 
 ; =============== S U B R O U T I N E =======================================
 
+; Start and loading: splits the position stored in the table 6 record 0 into the view position ds:592 / 594 / 596 (using the origin of room ds:232, table 3) and the position within it, clears the screen and jumps to room_enter.
 
-sub_1CA51       proc near               ; CODE XREF: start+17C↑p
+saved_room_enter proc near              ; CODE XREF: start+17C↑p
                                         ; game_load+1A↑p ...
                 xor     dx, dx
                 mov     ax, 6
@@ -31047,7 +31080,7 @@ sub_1CA51       proc near               ; CODE XREF: start+17C↑p
                 call    vram_clear_all_pages ; Clears all three page segments ds:1A, ds:1C and ds:7AE with vram_clear_page.
                 call    pages_swap_thunk ; jmp to pages_swap (186F2); called 63 times, the usual way to flip the two video pages.
                 jmp     room_enter      ; Loads and enters room ds:232h: fetches the player/room records (sub_1410E), sets ds:5Ch (player position record) / ds:5Eh (room record), calls room_set_bounds, floor origin setup, then sub_14A00 (build objects, walls, exits). Can be called directly in the emulator for any valid room number (tools/emu_call.py) - used as ground truth for exits and wall limits of all 72 rooms of level 1. [ported from cadaver1/cad 0x1da60 by sig16 match]
-sub_1CA51       endp
+saved_room_enter endp
 
 ; ---------------------------------------------------------------------------
                 retn
@@ -31083,7 +31116,7 @@ loc_1CADF:                              ; CODE XREF: system_message_show+2C↓j
                 mov     ds:748h, ax
                 xor     bl, bl
                 push    cx
-                call    sub_19D1E
+                call    string_scan_char ; Scans the string in segment ds:748 for the byte bl: cx = its position, FFFFh when the string ends first; si is left at the byte.
                 pop     cx
                 inc     si
                 dec     ch
@@ -31647,7 +31680,7 @@ input_joystick_stream endp ; sp-analysis failed
 
 ; =============== S U B R O U T I N E =======================================
 
-; Opens the key stream file named at ds:F8BF for replay (ds:F8B5 := 0), seeds the random generator and then loads the 4 byte seed stored in the file.
+; Opens the key stream file path_mike_save (ds:F8BF) for replay (ds:F8B5 := 0), seeds the random generator and then loads the 4 byte seed stored in the file.
 
 input_stream_open_playback proc near    ; CODE XREF: savegame_slot_prompt+43↑p
                 mov     dx, 0F8BFh
@@ -31892,7 +31925,7 @@ loc_1CF88:                              ; CODE XREF: mjm_read+C7↓j
                 push    ds
                 push    dx
                 push    cs
-                call    near ptr sub_1B53A
+                call    near ptr rnc_unpack ; Rob Northen Pro-Pack (RNC1) decompressor: checks the RNC 01 header and the packed CRC and unpacks the source buffer to the destination (far, four stack arguments: offset and segment of each).
                 add     sp, 8
                 pop     bx
                 mov     cx, 10h
@@ -32047,9 +32080,10 @@ dcl_read_cb     endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Start-up code check: shows a random position, reads 4 digits and compares (n * 2) XOR n with the word table at ss:3B24h; repeats until it matches.
 
-sub_1D0AB       proc near               ; CODE XREF: start+18B↑p
-                                        ; sub_1D0AB+13F↓j
+manual_code_check proc near             ; CODE XREF: start+18B↑p
+                                        ; manual_code_check+13F↓j
                 mov     ax, ds
                 mov     es, ax
                 mov     di, 0FFA5h
@@ -32075,7 +32109,7 @@ sub_1D0AB       proc near               ; CODE XREF: start+18B↑p
                 inc     di
                 xor     dx, dx
 
-loc_1D0DE:                              ; CODE XREF: sub_1D0AB+38↓j
+loc_1D0DE:                              ; CODE XREF: manual_code_check+38↓j
                 inc     dx
                 sub     al, 0Ah
                 jz      short loc_1D0E9
@@ -32083,7 +32117,7 @@ loc_1D0DE:                              ; CODE XREF: sub_1D0AB+38↓j
                 dec     dl
                 add     al, 0Ah
 
-loc_1D0E9:                              ; CODE XREF: sub_1D0AB+36↑j
+loc_1D0E9:                              ; CODE XREF: manual_code_check+36↑j
                 mov     byte ptr [di], 20h ; ' '
                 inc     di
                 mov     byte ptr [di], 30h ; '0'
@@ -32092,7 +32126,7 @@ loc_1D0E9:                              ; CODE XREF: sub_1D0AB+36↑j
                 add     dl, 30h ; '0'
                 mov     [di], dl
 
-loc_1D0F9:                              ; CODE XREF: sub_1D0AB+47↑j
+loc_1D0F9:                              ; CODE XREF: manual_code_check+47↑j
                 inc     di
                 add     al, 30h ; '0'
                 mov     [di], al
@@ -32107,8 +32141,8 @@ loc_1D0F9:                              ; CODE XREF: sub_1D0AB+47↑j
                 mov     ds:5BEh, ax
                 mov     si, 0FFA5h
 
-loc_1D11A:                              ; CODE XREF: sub_1D0AB+AB↓j
-                                        ; sub_1D0AB+CC↓j
+loc_1D11A:                              ; CODE XREF: manual_code_check+AB↓j
+                                        ; manual_code_check+CC↓j
                 push    si
                 mov     ax, seg seg009
                 mov     es, ax
@@ -32123,15 +32157,15 @@ loc_1D11A:                              ; CODE XREF: sub_1D0AB+AB↓j
                 pop     si
                 call    kbd_flush       ; Drains the BIOS keyboard buffer (INT 16h peek + read until empty). [ported from cadaver1/cad 0x1dec8 by sig16 match]
 
-loc_1D13C:                              ; CODE XREF: sub_1D0AB+A1↓j
-                                        ; sub_1D0AB+B6↓j ...
+loc_1D13C:                              ; CODE XREF: manual_code_check+A1↓j
+                                        ; manual_code_check+B6↓j ...
                 call    kbd_wait_key    ; Blocks (INT 28h idle) until a key is available and reads it, skipping extended-key prefix bytes. [ported from cadaver1/cad 0x1dee4 by sig16 match]
                 cmp     al, 8
                 jz      short loc_1D147
                 cmp     al, 7Fh
                 jnz     short loc_1D158
 
-loc_1D147:                              ; CODE XREF: sub_1D0AB+96↑j
+loc_1D147:                              ; CODE XREF: manual_code_check+96↑j
                 cmp     byte ptr ds:0FFAAh, 0
                 jz      short loc_1D13C
                 dec     byte ptr ds:0FFAAh
@@ -32140,7 +32174,7 @@ loc_1D147:                              ; CODE XREF: sub_1D0AB+96↑j
                 jmp     short loc_1D11A
 ; ---------------------------------------------------------------------------
 
-loc_1D158:                              ; CODE XREF: sub_1D0AB+9A↑j
+loc_1D158:                              ; CODE XREF: manual_code_check+9A↑j
                 cmp     al, 0Dh
                 jz      short loc_1D179
                 cmp     byte ptr ds:0FFAAh, 4
@@ -32157,7 +32191,7 @@ loc_1D158:                              ; CODE XREF: sub_1D0AB+9A↑j
                 jmp     short loc_1D11A
 ; ---------------------------------------------------------------------------
 
-loc_1D179:                              ; CODE XREF: sub_1D0AB+AF↑j
+loc_1D179:                              ; CODE XREF: manual_code_check+AF↑j
                 cmp     byte ptr ds:0FFAAh, 4
                 jnz     short loc_1D13C
                 mov     bx, 3E8h
@@ -32165,7 +32199,7 @@ loc_1D179:                              ; CODE XREF: sub_1D0AB+AF↑j
                 mov     si, 0FFA5h
                 mov     cx, 4
 
-loc_1D18B:                              ; CODE XREF: sub_1D0AB+F1↓j
+loc_1D18B:                              ; CODE XREF: manual_code_check+F1↓j
                 xor     ah, ah
                 lodsb
                 sub     al, 30h ; '0'
@@ -32206,12 +32240,12 @@ loc_1D18B:                              ; CODE XREF: sub_1D0AB+F1↓j
                 call    message_layout_draw ; Lays out and draws a message scroll: width from the text length (12 columns, grown), word wrap into the line buffer ds:208, box via box_draw_tiles, centred lines via text_draw_centred_small. [ported from cadaver1/cad 0x15dcb by sig16 match]
                 call    kbd_flush       ; Drains the BIOS keyboard buffer (INT 16h peek + read until empty). [ported from cadaver1/cad 0x1dec8 by sig16 match]
                 call    kbd_wait_key    ; Blocks (INT 28h idle) until a key is available and reads it, skipping extended-key prefix bytes. [ported from cadaver1/cad 0x1dee4 by sig16 match]
-                jmp     sub_1D0AB
+                jmp     manual_code_check ; Start-up code check: shows a random position, reads 4 digits and compares (n * 2) XOR n with the word table at ss:3B24h; repeats until it matches.
 ; ---------------------------------------------------------------------------
 
-locret_1D1ED:                           ; CODE XREF: sub_1D0AB+12F↑j
+locret_1D1ED:                           ; CODE XREF: manual_code_check+12F↑j
                 retn
-sub_1D0AB       endp
+manual_code_check endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -32869,8 +32903,8 @@ byte_1D573      db 0                    ; DATA XREF: load_cadaver_ini+47↑w
 
 ; Draws the frame wings (rows 115..199) over the room view from ANDATA.DAT block 1 (RAM 31C6h:095Ah), 16-pixel ST groups with stair-step masks on the edge groups; see docs/formats.md 6.3, tools/panel.py. Called once after the level is loaded. [ported from cadaver1/cad 0x1d523 by sig16 match]
 
-screen_draw_frame proc near             ; CODE XREF: sub_1D9BA+20↓p
-                                        ; sub_1D9E7+20↓p ...
+screen_draw_frame proc near             ; CODE XREF: screen_draw_frame_variant_1+20↓p
+                                        ; screen_draw_frame_variant_2+20↓p ...
                 push    ds
                 mov     ds:5FBh, al
                 mov     si, ds:4Ch
@@ -33361,7 +33395,7 @@ vga_set_latch_copy_mode endp
 
 ; Measures how many of the leading and trailing columns of the mask plane at es:di are empty (dl rows, dh x 2 bytes per row) and stores width * 8 - trimmed columns in ds:266: the visible width of a sprite.
 
-sprite_mask_trim_width proc near        ; CODE XREF: sub_1DE50+29↓p
+sprite_mask_trim_width proc near        ; CODE XREF: rucksack_draw_thing_icon+29↓p
                 push    ax
                 push    bx
                 push    cx
@@ -33629,8 +33663,9 @@ loc_1D99C:                              ; CODE XREF: seg000:D9A8↓j
 
 ; =============== S U B R O U T I N E =======================================
 
+; screen_draw_frame with the parameter words 401Ah = 0, 401Ch = 1EF0h and flag byte 4019h = 0.
 
-sub_1D9BA       proc near               ; CODE XREF: rucksack_screen_reset↑p
+screen_draw_frame_variant_1 proc near   ; CODE XREF: rucksack_screen_reset↑p
                 push    ax
                 push    bx
                 push    cx
@@ -33655,13 +33690,14 @@ sub_1D9BA       proc near               ; CODE XREF: rucksack_screen_reset↑p
                 pop     bx
                 pop     ax
                 retn
-sub_1D9BA       endp
+screen_draw_frame_variant_1 endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; screen_draw_frame with 401Ah = 0, 401Ch = 0 and flag 4019h = 0.
 
-sub_1D9E7       proc near               ; CODE XREF: room_enter+2A4↓p
+screen_draw_frame_variant_2 proc near   ; CODE XREF: room_enter+2A4↓p
                 push    ax
                 push    bx
                 push    cx
@@ -33686,13 +33722,14 @@ sub_1D9E7       proc near               ; CODE XREF: room_enter+2A4↓p
                 pop     bx
                 pop     ax
                 retn
-sub_1D9E7       endp
+screen_draw_frame_variant_2 endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; screen_draw_frame with 401Ah = 0, 401Ch = 0 and flag 4019h = 1.
 
-sub_1DA14       proc near               ; CODE XREF: game_step+1D1↑p
+screen_draw_frame_variant_3 proc near   ; CODE XREF: game_step+1D1↑p
                                         ; panel_refresh_page+5↑p ...
                 push    ax
                 push    bx
@@ -33718,13 +33755,14 @@ sub_1DA14       proc near               ; CODE XREF: game_step+1D1↑p
                 pop     bx
                 pop     ax
                 retn
-sub_1DA14       endp
+screen_draw_frame_variant_3 endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; screen_draw_frame with 401Ah = 1EF0h, 401Ch = 0, flag 4019h = 1 and ax = 1.
 
-sub_1DA41       proc near               ; CODE XREF: panel_draw_held_thing↑p
+screen_draw_frame_variant_4 proc near   ; CODE XREF: panel_draw_held_thing↑p
                 push    ax
                 push    bx
                 push    cx
@@ -33749,7 +33787,7 @@ sub_1DA41       proc near               ; CODE XREF: panel_draw_held_thing↑p
                 pop     bx
                 pop     ax
                 retn
-sub_1DA41       endp
+screen_draw_frame_variant_4 endp
 
 ; [00000001 BYTES: COLLAPSED FUNCTION nullsub_2. PRESS NUMPAD+ TO EXPAND]
 ; [00000001 BYTES: COLLAPSED FUNCTION nullsub_3. PRESS NUMPAD+ TO EXPAND]
@@ -33791,11 +33829,12 @@ room_thing_lists_reserve endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Entry of room_enter with ds:606 = FFh: the player position is collision tested, but the new screen is not shown.
 
-sub_1DAAA       proc near               ; CODE XREF: game_step+80C↑p
+room_enter_without_display proc near    ; CODE XREF: game_step+80C↑p
                 mov     byte ptr ds:606h, 0FFh
                 jmp     short $+2       ; Loads and enters room ds:232h: fetches the player/room records (sub_1410E), sets ds:5Ch (player position record) / ds:5Eh (room record), calls room_set_bounds, floor origin setup, then sub_14A00 (build objects, walls, exits). Can be called directly in the emulator for any valid room number (tools/emu_call.py) - used as ground truth for exits and wall limits of all 72 rooms of level 1. [ported from cadaver1/cad 0x1da60 by sig16 match]
-sub_1DAAA       endp
+room_enter_without_display endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -33812,7 +33851,7 @@ room_enter      proc near               ; CODE XREF: start:loc_101B2↑p
                 call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     ds:5Ch, di
                 mov     ax, [di+6]
-                call    sub_121CD
+                call    wall_sprite_select ; Makes table 2 record ax the current wall block: ds:216 := ax, ds:26 / 28 := the record, ds:5D7 := its byte +0Ch.
                 mov     dx, ds:232h
                 or      dx, dx
                 jnz     short loc_1DADB
@@ -34152,7 +34191,7 @@ loc_1DD29:                              ; CODE XREF: room_enter+264↑j
                 call    room_draw_floor ; Draws the isometric floor of the current room: ds:[5E] = room record (+4 width, +5 height in cells), ds:[38] = floor map (tile id bytes, 0 = no tile, one padding column/row), tile bitmap = ds:[10] + id*168h (360 bytes: mask + 4 colour planes of 32x18, segment ds:[0E]). Cell (col,row) goes to di + col*142h + row*13Eh (+16 px/+8 lines per column, -16 px/+8 lines per row). Each tile is queued as a 16-byte draw entry (ds:[34]) and drawn with the OR blit sub_19080. Output matches the running game (tools/roomview.py). [ported from cadaver1/cad 0x1d1fa by sig16 match]
                 call    object_list_draw ; Draws every record of the 16 byte list at ds:32 (terminated by FFFFh) with sub_192FF or, for a kind of 2, with sub_19080.
                 call    object_entries_project ; Calls object_project for every live object entry that has no screen position yet (word [si+0Ch] == 0).
-                call    sub_1D9E7
+                call    screen_draw_frame_variant_2 ; screen_draw_frame with 401Ah = 0, 401Ch = 0 and flag 4019h = 0.
                 cmp     word ptr ds:27Ah, 0
                 jz      short loc_1DD62
                 call    panel_draw_held_thing ; Draws the sprite and name of the thing ds:27A in the side panel (rucksack_draw_item_label at ds:FE3E).
@@ -34324,23 +34363,24 @@ status_draw_day endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Draws the sprite of the thing record es:di centred in a rucksack cell (anim_frame_data_locate for animated ones, sprite_mask_trim_width, sprite_blit).
 
-sub_1DE50       proc near               ; CODE XREF: rucksack_grid+DD↑p
+rucksack_draw_thing_icon proc near      ; CODE XREF: rucksack_grid+DD↑p
                                         ; rucksack_draw_item_label+16↑p
                 test    byte ptr es:[di+0Ch], 4
                 jnz     short loc_1DE5C
 
-loc_1DE57:                              ; CODE XREF: sub_1DE50+11↓j
+loc_1DE57:                              ; CODE XREF: rucksack_draw_thing_icon+11↓j
                 add     di, 20h ; ' '
                 jmp     short loc_1DE66
 ; ---------------------------------------------------------------------------
 
-loc_1DE5C:                              ; CODE XREF: sub_1DE50+5↑j
+loc_1DE5C:                              ; CODE XREF: rucksack_draw_thing_icon+5↑j
                 test    byte ptr es:[di+0Ch], 20h
                 jnz     short loc_1DE57
                 call    anim_frame_data_locate ; Returns di = data of the current animation frame: the frame number byte at si + [si+0Eh] + 1 through the frame table of the sprite block es:di.
 
-loc_1DE66:                              ; CODE XREF: sub_1DE50+A↑j
+loc_1DE66:                              ; CODE XREF: rucksack_draw_thing_icon+A↑j
                 push    ax
                 push    dx
                 push    cx
@@ -34368,7 +34408,7 @@ loc_1DE66:                              ; CODE XREF: sub_1DE50+A↑j
                 mov     word ptr ds:75Ah, es
                 call    sprite_blit     ; Entry of the masked sprite drawer: ax = x pixel, dx = y (row index into vram_row_offsets), cl = blit mode (1..), es:si = sprite data in RAM (mask plane, then 4 colour planes, per-plane stride ss:3B16). Computes di = row offset + x/8 and the shift x&7, then jumps through sprite_blit_mode_table. [ported from cadaver1/cad 0x18e26 by sig16 match]
                 retn
-sub_1DE50       endp
+rucksack_draw_thing_icon endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -34499,8 +34539,8 @@ kbd_flush       endp
 
 ; Blocks (INT 28h idle) until a key is available and reads it, skipping extended-key prefix bytes. [ported from cadaver1/cad 0x1dee4 by sig16 match]
 
-kbd_wait_key    proc near               ; CODE XREF: sub_1D0AB:loc_1D13C↑p
-                                        ; sub_1D0AB+13C↑p
+kbd_wait_key    proc near               ; CODE XREF: manual_code_check:loc_1D13C↑p
+                                        ; manual_code_check+13C↑p
                 push    bx
                 push    ds
                 mov     ds, cs:seg_1E024
@@ -38610,13 +38650,13 @@ byte_1F933      db 0                    ; DATA XREF: joystick_poll+5E↑r
                 db    0
 byte_1F935      db 0                    ; DATA XREF: joystick_poll+A↑r
                                         ; joystick_poll:loc_110A9↑r
-word_1F936      dw 0                    ; DATA XREF: sub_10FD3+1B↑w
-                                        ; sub_10FD3+2F↑w ...
-word_1F938      dw 0                    ; DATA XREF: sub_10FD3+27↑w
+word_1F936      dw 0                    ; DATA XREF: hardware_timing_calibrate+1B↑w
+                                        ; hardware_timing_calibrate+2F↑w ...
+word_1F938      dw 0                    ; DATA XREF: hardware_timing_calibrate+27↑w
                                         ; joystick_poll+40↑r
-word_1F93A      dw 0                    ; DATA XREF: sub_10FD3+1F↑w
-                                        ; sub_10FD3+33↑w ...
-word_1F93C      dw 0                    ; DATA XREF: sub_10FD3+2B↑w
+word_1F93A      dw 0                    ; DATA XREF: hardware_timing_calibrate+1F↑w
+                                        ; hardware_timing_calibrate+33↑w ...
+word_1F93C      dw 0                    ; DATA XREF: hardware_timing_calibrate+2B↑w
                                         ; joystick_poll+4E↑r
 word_1F93E      dw 0                    ; DATA XREF: level_load+465↑r
                                         ; level_load+475↑r ...
