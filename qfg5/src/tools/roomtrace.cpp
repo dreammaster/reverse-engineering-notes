@@ -5,6 +5,7 @@
 // Stub tables come from tools/gen_trace_stubs.py (arity of every slot taken from the original `retn N`).
 #include <windows.h>
 #include <stdint.h>
+#include <setjmp.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -32,6 +33,12 @@ typedef void *(__attribute__((thiscall)) *Fn0)(void *);
 typedef uint32_t (__attribute__((thiscall)) *Fn2)(void *, uint32_t, uint32_t);
 
 static FILE *g_log;
+static jmp_buf g_recover;
+static volatile int g_canRecover;   // set while a crash in room code should return to main instead of ending the process
+static void recoverStub() {
+	longjmp(g_recover, 1);
+}
+static uint32_t g_contextTree;   // first argument of the last SetRoomContext
 static int g_depth;
 
 struct Obj {
@@ -171,6 +178,8 @@ static uint32_t onCall(int cls, int slot, void *self, uint32_t *v, int n) {
 		fprintf(g_log, "%s0x%X", i ? ", " : "", v[i]);
 	fprintf(g_log, ")");
 	uint32_t ret = 0;
+	if (cls == CLS_GAME && slot * 4 == 0x184 && n > 0)
+		g_contextTree = v[0];
 	g_quietNew = true;
 	if (cls == CLS_GAME) {
 		int rc = returnClass(slot * 4);
@@ -247,6 +256,11 @@ static LONG WINAPI crashHandler(EXCEPTION_POINTERS *e) {
 	fprintf(g_log, "\n");
 	fflush(g_log);
 	g_unwound = 1;
+	if (g_canRecover) {
+		g_canRecover = 0;
+		e->ContextRecord->Eip = (DWORD)(uintptr_t)&recoverStub;
+		return EXCEPTION_CONTINUE_EXECUTION;
+	}
 	ExitProcess(2);
 	return EXCEPTION_EXECUTE_HANDLER;
 }
@@ -398,9 +412,32 @@ int main(int argc, char **argv) {
 	if (steps >= 1) {
 		fprintf(g_log, "== Init()\n");
 		g_depth = 1;
-		((Fn0)vt[2])(room);
+		g_canRecover = getenv("QFG5_CLICK") != nullptr;   // a probe continues after a partial Init
+		if (!setjmp(g_recover)) {
+			((Fn0)vt[2])(room);
+			fprintf(g_log, "== Init done\n");
+		} else {
+			fprintf(g_log, "== Init stopped early\n");
+		}
+		g_canRecover = 0;
 		g_depth = 0;
-		fprintf(g_log, "== Init done\n");
+	}
+	// QFG5_CLICK="noun,verb,type": after Init() call the room object's OnEvent (vtbl +0x20) with a click message {+0 context tree, +0xC noun,
+	// +0xE verb, +0x14 type} (types: 9 look, 13 act, 14 item on scenery, see docs/formats.md) and log what the room does
+	if (const char *c = getenv("QFG5_CLICK")) {
+		int noun, verb, type;
+		if (sscanf(c, "%d,%d,%d", &noun, &verb, &type) == 3) {
+			static uint8_t msg[0x100];
+			*(uint32_t *)msg = g_contextTree;
+			*(uint16_t *)(msg + 0xC) = (uint16_t)noun;
+			*(uint16_t *)(msg + 0xE) = (uint16_t)verb;
+			*(uint32_t *)(msg + 0x14) = (uint32_t)type;
+			fprintf(g_log, "== Click(noun %d, verb %d, type %d, handler rva 0x%X)\n", noun, verb, type, (unsigned)((uint8_t *)vt[8] - (uint8_t *)h));
+			g_depth = 1;
+			uint32_t r = ((Fn2)vt[8])(room, (uint32_t)type, (uint32_t)(uintptr_t)msg);
+			g_depth = 0;
+			fprintf(g_log, "== Click returned %u\n", r & 0xFF);
+		}
 	}
 	if (steps >= 2) {
 		fprintf(g_log, "== Cleanup()\n");
