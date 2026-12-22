@@ -26,6 +26,9 @@ uint32_t call_object_handler_(uint32_t eax, uint32_t edx, uint32_t s) { (void)ea
 #ifndef HAVE_change_color_
 uint32_t change_color_(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t s) { (void)eax; (void)edx; (void)ebx; (void)ecx; (void)s; return stub("change_color_"); }
 #endif
+#ifndef HAVE_choose
+uint32_t choose(uint32_t s) { (void)s; return stub("choose"); }
+#endif
 #ifndef HAVE_clear_pic
 uint32_t clear_pic(uint32_t eax, uint32_t s) { (void)eax; (void)s; return stub("clear_pic"); }
 #endif
@@ -457,6 +460,9 @@ uint32_t set_window_margins(uint32_t eax, uint32_t edx, uint32_t s) { (void)eax;
 #endif
 #ifndef HAVE_set_window_xy
 uint32_t set_window_xy(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t s) { (void)eax; (void)edx; (void)ebx; (void)s; return stub("set_window_xy"); }
+#endif
+#ifndef HAVE_showHelp
+uint32_t showHelp(uint32_t s) { (void)s; return stub("showHelp"); }
 #endif
 #ifndef HAVE_show_dialog_
 uint32_t show_dialog_(uint32_t eax, uint32_t edx, uint32_t s) { (void)eax; (void)edx; (void)s; return stub("show_dialog_"); }

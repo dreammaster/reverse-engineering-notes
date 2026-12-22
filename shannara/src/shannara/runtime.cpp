@@ -139,6 +139,10 @@ uint32_t Game::show_dialog_(uint32_t eax, uint32_t edx, uint32_t) {
 		cutAdd(CutEvent::Dialog, "", (int)d.id, (int)d.flags);
 		return 0;
 	}
+	if (inFight && combatHost) {          // spoken at once, as the original does
+		combatHost->say(std::vector<Dialog>(1, d));
+		return 0;
+	}
 	_dialogs.push_back(d);
 	if (getenv("SHANNARA_TRACE_DIALOG"))
 		fprintf(stderr, "show_dialog %X flags %X\n", d.id, d.flags);

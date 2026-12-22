@@ -2,6 +2,7 @@
 // (tools/gen_combat.py, game_out/gen_combat.cpp). Here are the services that code calls: the random generator, the clock (the loop's own "now" is a round counter, so no
 // real time is needed), keys fed by the front end, and a guard that ends a fight nobody finishes.
 #include "shannara/game.h"
+#include <cctype>
 #include <cstdio>
 #include <string>
 #include <cstdlib>
@@ -11,6 +12,7 @@ namespace Shannara {
 #ifdef SHANNARA_GEN_COMBAT
 uint32_t start_encounter_(Game &g, uint32_t eax, uint32_t argp);
 uint32_t sub_13AC4(Game &g, uint32_t eax, uint32_t ebx, uint32_t ecx, uint32_t argp);
+uint32_t combat_help_menu_(Game &g, uint32_t argp);
 #endif
 
 uint32_t Game::start_encounter_(uint32_t eax, uint32_t s) {
@@ -18,6 +20,9 @@ uint32_t Game::start_encounter_(uint32_t eax, uint32_t s) {
 #ifdef SHANNARA_GEN_COMBAT
 	_fightSteps = 0;
 	inFight = true;
+	restoreWanted = false;
+	fightsStarted++;
+	lastFight = eax;
 	const uint32_t oldKey = autoKey;
 	if (!combatHost && !autoKey && combatKeys.empty())
 		autoKey = 'a';              // nobody can press anything: the hero keeps attacking
@@ -148,6 +153,50 @@ uint32_t Game::drawFlic(uint32_t state, uint32_t rect) {
 	return 0;
 }
 
+std::string Game::readText(uint32_t addr) {
+	std::string text;
+	for (uint32_t i = 0; addr && i < 4000 && rd8(addr + i); i++)
+		text += (char)rd8(addr + i);
+	return text;
+}
+
+uint32_t Game::choose(uint32_t title, uint32_t list) {
+	std::vector<std::string> items;
+	for (uint32_t i = 0; list && i < 16; i++) {
+		const uint32_t p = rd32(list + 4 * i);
+		if (!p || !rd8(p))
+			break;
+		std::string item = readText(p);
+		if (!item.empty() && item[0] == '~')        // the original's mark for a left aligned button
+			item.erase(0, 1);
+		items.push_back(item);
+	}
+	if (items.empty()) {              // no list: the plain yes / no
+		items.push_back("Yes");
+		items.push_back("No");
+	}
+	int k = chooser ? chooser(readText(load_string_(title, 0, 0)), items) : 0;
+	return k >= 1 && k <= (int)items.size() ? (uint32_t)k : (uint32_t)items.size();
+}
+
+uint32_t Game::showHelp(uint32_t id) {
+	std::string text = readText(load_string_(id, 0, 0));
+	size_t at = 0;                              // a page starts with its layout, "x, y, width, "
+	for (int n = 0; n < 3; n++) {
+		size_t i = at;
+		while (i < text.size() && isdigit((unsigned char)text[i]))
+			i++;
+		if (i == at || i >= text.size() || text[i] != ',')
+			break;
+		at = i + 1;
+		while (at < text.size() && text[at] == ' ')
+			at++;
+	}
+	if (chooser)
+		chooser(text.substr(at), std::vector<std::string>(1, "OK"));
+	return 0;
+}
+
 // set_offsets?(x, y) / load_pic / display_pic as the combat screen uses them
 uint32_t Game::set_offsets_(uint32_t eax, uint32_t edx, uint32_t) {
 	_cbX = (int16_t)eax;
@@ -174,13 +223,16 @@ uint32_t Game::gxDirtyDisplay(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t
 	return 0;
 }
 
-// send_event?(kind): the screen's event handler sub_13AC4 (0x10 = set the screen up, 0x20 and 0x40 = draw it)
+// send_event?(kind) goes to the fight's handlers at once: sub_13AC4 (0x10 = set the screen up, 0x20 and 0x40 = draw it), or the help menu
 uint32_t Game::send_event_(uint32_t eax, uint32_t, uint32_t, uint32_t, uint32_t) {
 #ifdef SHANNARA_GEN_COMBAT
 	if (!inFight)
 		return 0;
 	uint32_t save = sp;
-	Shannara::sub_13AC4(*this, eax, 0, 0, 0);
+	if (eax == 0x1000)                              // the fight's handler answers 0x1000 (Help, H, F1) with the help menu
+		Shannara::combat_help_menu_(*this, 0);
+	else
+		Shannara::sub_13AC4(*this, eax, 0, 0, 0);
 	sp = save;
 #else
 	(void)eax;

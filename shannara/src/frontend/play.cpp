@@ -26,6 +26,10 @@ namespace {
 /** The fight's screen; SHANNARA_FIGHT_SHOT=file.ppm saves it the first time the fight waits for a key, SHANNARA_FIGHT_SHOT2 after 6 keys. */
 struct ShotView : public Shannara::CombatView {
 	ShotView(Shannara::Screen &s, Shannara::PictureSource &p, Shannara::Game &g) : CombatView(s, p), screen(s), game(g), done(false), done2(false) {}
+	virtual void say(const std::vector<Shannara::Game::Dialog> &queued) {
+		for (size_t i = 0; i < queued.size(); i++)
+			printf("said in the fight: dialog %u\n", queued[i].id);
+	}
 	int qSeen = 0, flcSeen = 0;
 	virtual void video(const std::string &file, int frame, int x1, int y1, int x2, int y2) {
 		CombatView::video(file, frame, x1, y1, x2, y2);
@@ -188,18 +192,30 @@ int main(int argc, char **argv) {
 				const Shannara::Game::CutEvent &e = ui.game().cutEvents[i];
 				printf("%s %s %d %d\n", kinds[e.kind], e.file.c_str(), e.a, e.b);
 			}
-		} else if (op == "fight") {          // fight N [KEY|X,Y ...]: runs encounter N headless (the keys and clicks are fed to get_event; with none the hero keeps attacking), prints the result
+		} else if (op == "fight") {          // fight N [KEY|X,Y ...]: runs encounter N headless (the keys and clicks are fed to get_event, then the hero keeps attacking), prints the result
 			int n;
 			is >> n;
 			std::string tok;              // a key number, or X,Y for a click
-			bool given = false;
+			std::vector<int> answers;     // the choice boxes' answers, in order (the last item when they run out)
+			size_t answered = 0;
+			ui.game().chooser = [&answers, &answered](const std::string &title, const std::vector<std::string> &items) -> int {
+				printf("choice \"%s\":", title.substr(0, 60).c_str());
+				for (size_t i = 0; i < items.size(); i++)
+					printf(" [%s]", items[i].c_str());
+				const int k = answered < answers.size() ? answers[answered++] : (int)items.size();
+				printf(" -> %d\n", k);
+				return k;
+			};
 			while (is >> tok) {
 				const size_t comma = tok.find(',');
+				if (tok[0] == 'c') {          // cK: answer the next choice box with item K
+					answers.push_back(atoi(tok.c_str() + 1));
+					continue;
+				}
 				if (comma == std::string::npos)
-					ui.game().combatKeys.push_back((uint32_t)strtoul(tok.c_str(), NULL, 0));
+					ui.game().combatKeys.push_back(tok.size() == 1 && !isdigit((unsigned char)tok[0]) ? (uint32_t)tok[0] : (uint32_t)strtoul(tok.c_str(), NULL, 0));   // a letter or a key number
 				else
 					ui.game().combatClick(atoi(tok.c_str()), atoi(tok.c_str() + comma + 1));
-				given = true;
 			}
 			if (getenv("SHANNARA_TRACE_FIGHT"))
 				for (int t = 0; t < 19; t++) {
@@ -208,14 +224,14 @@ int main(int argc, char **argv) {
 				}
 			if (const char *lim = getenv("SHANNARA_FIGHT_LIMIT"))
 				ui.game().fightStepLimit = (uint32_t)atoi(lim);
-			ui.game().autoKey = given ? 0 : 'a';
+			ui.game().autoKey = 'a';                 // (after the given ones are used up)
 			Shannara::Screen fightScreen;
 			ShotView view(fightScreen, session.pictures(), ui.game());
 			ui.game().combatHost = &view;
 			uint32_t r = ui.game().start_encounter_((uint32_t)n, 0);
 			ui.game().combatHost = NULL;
 			ui.game().autoKey = 0;
-			printf("fight %d: result %d after %u waits\n", n, (int)r, ui.game()._fightSteps);
+			printf("fight %d: result %d after %u waits%s\n", n, (int)r, ui.game()._fightSteps, ui.game().restoreWanted ? " (restore wanted)" : "");
 		} else if (op == "cut") {          // cut N: starts cutscene N for playing (advance / click / shot)
 			int n;
 			is >> n;
@@ -227,6 +243,20 @@ int main(int argc, char **argv) {
 			is >> file;
 			bool ok = op == "save" ? session.saveGame(file) : session.loadGame(file);
 			printf("%s %s: %s, room %d\n", op.c_str(), file.c_str(), ok ? "ok" : "failed", ui.room());
+		} else if (op == "story") {       // story HANDLER...: sends each message 0..63 to the objects with these handlers and reports the fights they start
+			int h;
+			while (is >> h)
+				for (int o = 1; o <= ui.world().objectCount(); o++)
+				for (int msg = 0; (int)ui.world().object(o).handlerIndex() == h && msg < 64; msg++) {
+					const uint32_t before = ui.game().fightsStarted;
+					ui.game().callObjectHandler((uint32_t)o, (uint32_t)msg);
+					if (ui.game().fightsStarted != before)
+						printf("object %d message 0x%X: fight %u\n", o, msg, ui.game().lastFight);
+				}
+		} else if (op == "poke") {         // poke ADDR VALUE: a word of the game's memory
+			std::string a, v;
+			is >> a >> v;
+			ui.game().wr16((uint32_t)strtoul(a.c_str(), NULL, 0), (uint32_t)strtoul(v.c_str(), NULL, 0));
 		} else if (op == "say") {
 			printf("message: %s\n", ui.message().c_str());
 		} else if (op == "quit")

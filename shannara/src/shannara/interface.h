@@ -109,6 +109,9 @@ public:
 	/** Starts a conversation at descriptor `id` (what show_dialog_ queues). */
 	void startDialog(unsigned id, unsigned speaker);
 	const std::vector<DialogLine> &dialogLines() const { return _dialog; }
+	/** The lines of queued conversations, and one of them as the screen showing it; used by a front end for the lines spoken during a fight. */
+	std::vector<DialogLine> linesFor(const std::vector<Game::Dialog> &dialogs);
+	bool renderDialogLine(Screen &screen, const DialogLine &line);
 	/** Time passes (milliseconds): the room's picture animations (load_pic_sequence?) run on the original's rules, each frame XORed onto the picture. */
 	void advance(uint32_t ms);
 	const std::string &message() const { return _message; }

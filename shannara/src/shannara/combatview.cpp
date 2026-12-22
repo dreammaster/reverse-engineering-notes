@@ -7,6 +7,8 @@
 namespace Shannara {
 
 CombatView::CombatView(Screen &screen, PictureSource &pics) : _screen(screen), _pics(pics) {
+	Common::Bytes font;
+	_haveFont = _pics.file("SHAN110.FNT", font) && _font.load(font);
 	// the fight uses the main screen's palette (SHAN000.PIC entry 36) with the interface's colour 254; what that palette leaves magenta (unused) is black
 	if (const Legend::PicImage *back = _pics.get(36)) {
 		byte pal[768];
@@ -113,6 +115,54 @@ void CombatView::video(const std::string &file, int frame, int x1, int y1, int x
 		for (int x = 0; x < x2 - x1 && x < width; x++)
 			if (x1 + x >= 0 && y1 + y >= 0 && x1 + x < Screen::kWidth && y1 + y < Screen::kHeight)
 				_screen.surface().put(x1 + x, y1 + y, pixels[y * pitch + x]);
+}
+
+void CombatView::drawChoices(const std::string &title, const std::vector<std::string> &items) {
+	_choices.clear();
+	if (!_haveFont)
+		return;
+	const int width = 420, left = (Screen::kWidth - width) / 2, line = _font.lineHeight();
+	std::vector<std::string> lines;                  // the title, wrapped (a help page is long)
+	std::string cur;
+	for (size_t i = 0; i <= title.size(); i++) {
+		const char ch = i < title.size() ? title[i] : '\n';
+		if (ch != ' ' && ch != '\n' && ch != '\r' && ch != '\f') {
+			cur += ch;
+			continue;
+		}
+		const size_t space = cur.rfind(' ');
+		if (space != std::string::npos && _font.textWidth(cur) > width - 24) {
+			lines.push_back(cur.substr(0, space));
+			cur.erase(0, space + 1);
+		}
+		if (ch == ' ')
+			cur += ch;
+		else {
+			if (!cur.empty())
+				lines.push_back(cur);
+			cur.clear();
+		}
+	}
+	const int height = 24 + (int)lines.size() * line + (int)items.size() * (line + 10);
+	int y = (Screen::kHeight - height) / 2;
+	rect(left, y, left + width, y + height, _screen.style.min + 2, true);       // a colour of the bevel ramp, so that the edges show
+	_screen.bevel(left, y, left + width, y + height, Screen::kBevelRaised);
+	y += 12;
+	for (size_t i = 0; i < lines.size(); i++, y += line)
+		_font.drawText(_screen.surface(), left + 12, y, lines[i], 255);
+	for (size_t i = 0; i < items.size(); i++, y += line + 10) {
+		Common::Rect r(left + 20, y + 4, left + width - 20, y + line + 10);
+		_screen.bevel(r.left, r.top, r.right - 1, r.bottom - 1, Screen::kBevelRaised);
+		_font.drawText(_screen.surface(), left + (width - _font.textWidth(items[i])) / 2, y + 7, items[i], 255);
+		_choices.push_back(r);
+	}
+}
+
+int CombatView::choiceAt(int x, int y) const {
+	for (size_t i = 0; i < _choices.size(); i++)
+		if (x >= _choices[i].left && x < _choices[i].right && y >= _choices[i].top && y < _choices[i].bottom)
+			return (int)i + 1;
+	return 0;
 }
 
 } // namespace Shannara

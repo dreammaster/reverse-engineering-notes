@@ -255,9 +255,15 @@ void Interface::collectDialogs() {
 	const std::vector<Game::Dialog> &d = _game.dialogs();
 	if (d.empty())
 		return;
-	_dialog.clear();
+	_dialog = linesFor(d);
 	_dialogPos = 0;
 	_dialogWait = !_message.empty();
+	_game.clearDialogs();
+	speakLine();
+}
+
+std::vector<Interface::DialogLine> Interface::linesFor(const std::vector<Game::Dialog> &d) {
+	std::vector<DialogLine> lines;
 	for (size_t i = 0; i < d.size(); i++) {
 		uint32_t id = d[i].id;
 		for (int guard = 0; id < 3403 && guard < 64; guard++) {         // the chain of descriptors: layout/speaker, text, next
@@ -274,15 +280,23 @@ void Interface::collectDialogs() {
 					line.portrait = _game.rd16(0xC2876u + k * 0x4E + 2);
 					break;
 				}
-			_dialog.push_back(line);
+			lines.push_back(line);
 			uint32_t next = _game.rd16(rec + 4);
 			if (next >= 0x8000)
 				break;
 			id = next;
 		}
 	}
-	_game.clearDialogs();
-	speakLine();
+	return lines;
+}
+
+bool Interface::renderDialogLine(Screen &screen, const DialogLine &line) {
+	const Legend::PicImage *p = _pics.get(line.portrait);
+	Common::Bytes pic0;
+	if (!p || !_pics.file("SHAN000.PIC", pic0) || !_art.load(pic0))
+		return false;
+	screen.showDialogLine(_art, *p, _font110, line.text);
+	return true;
 }
 
 void Interface::startDialog(unsigned id, unsigned speaker) {

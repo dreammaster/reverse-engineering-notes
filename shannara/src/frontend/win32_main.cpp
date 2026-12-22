@@ -98,10 +98,31 @@ public:
 	void begin() override {
 		_screen.reset(new Shannara::Screen());
 		_view.reset(new Shannara::CombatView(*_screen, g_session.pictures()));
+		g_session.game().chooser = [this](const std::string &title, const std::vector<std::string> &items) { return choose(title, items); };
 	}
 	void end() override {
+		if (g_session.game().restoreWanted)                 // "Restore": the quick save (F5)
+			PostMessage(hwnd, WM_KEYDOWN, VK_F9, 0);
+		g_session.game().chooser = nullptr;
 		_view.reset();
 		_screen.reset();
+	}
+	// The lines of a conversation during the fight, one at a time; a click or a key goes on.
+	void say(const std::vector<Shannara::Game::Dialog> &queued) override {
+		const std::vector<Shannara::Interface::DialogLine> lines = g_session.ui().linesFor(queued);
+		for (size_t i = 0; i < lines.size(); i++) {
+			Shannara::Screen s;
+			if (!g_session.ui().renderDialogLine(s, lines[i]))
+				continue;
+			if (g_session.game().sound)
+				g_session.game().sound->playVoice((int)lines[i].voice);
+			show(hwnd, s);
+			UpdateWindow(hwnd);
+			modal([](const MSG &) { return 1; });
+			if (g_session.game().sound)
+				g_session.game().sound->stopSound(-2);
+		}
+		show(hwnd, *_screen);
 	}
 	void picture(uint32_t id, int x, int y) override { _view->picture(id, x, y); }
 	void rect(int x1, int y1, int x2, int y2, int color, bool fill) override { _view->rect(x1, y1, x2, y2, color, fill); }
@@ -124,6 +145,41 @@ public:
 	}
 
 private:
+	// Handles the window until `answered` gives a non-zero value for a message.
+	template <class F> int modal(F answered) {
+		MSG m;
+		while (GetMessage(&m, NULL, 0, 0) > 0) {
+			if (m.message == WM_LBUTTONDOWN || m.message == WM_KEYDOWN) {
+				if (int a = answered(m))
+					return a;
+			} else
+				DispatchMessage(&m);
+		}
+		exit(0);                              // the window was closed
+	}
+
+	// A choice box: a click on a button, the first letter of an item or Esc (the last item).
+	int choose(const std::string &title, const std::vector<std::string> &items) {
+		std::vector<unsigned char> saved(_screen->surface().pixels(), _screen->surface().pixels() + Shannara::Screen::kWidth * Shannara::Screen::kHeight);
+		_view->drawChoices(title, items);
+		show(hwnd, *_screen);
+		UpdateWindow(hwnd);
+		const int answer = modal([this, &items](const MSG &m) -> int {
+			if (m.message == WM_LBUTTONDOWN)
+				return _view->choiceAt(LOWORD(m.lParam), HIWORD(m.lParam));
+			if (m.wParam == VK_ESCAPE)
+				return (int)items.size();
+			for (size_t i = 0; i < items.size(); i++)
+				if (toupper((unsigned char)items[i][0]) == (int)m.wParam)
+					return (int)i + 1;
+			return 0;
+		});
+		for (int y = 0; y < Shannara::Screen::kHeight; y++)
+			for (int x = 0; x < Shannara::Screen::kWidth; x++)
+				_screen->surface().put(x, y, saved[(size_t)y * Shannara::Screen::kWidth + x]);
+		return answer;
+	}
+
 	std::unique_ptr<Shannara::Screen> _screen;
 	std::unique_ptr<Shannara::CombatView> _view;
 	DWORD _shown = 0;

@@ -7,6 +7,7 @@
 #include <string>
 
 #include "legend/flic.h"
+#include "legend/font.h"
 #include "legend/qvideo.h"
 #include "shannara/game.h"
 #include "shannara/interface.h"
@@ -21,6 +22,9 @@ public:
 	static bool readFile(const std::string &file, std::vector<byte> &data);
 	/** Its frame count: the word of the header (FLC at 6, Q at 10). */
 	static uint32_t frameCount(const std::string &file);
+	/** A box over the fight screen with the title and one button per item; choiceAt gives the item (from 1) under a point, 0 outside. */
+	void drawChoices(const std::string &title, const std::vector<std::string> &items);
+	int choiceAt(int x, int y) const;
 	virtual void video(const std::string &file, int frame, int x1, int y1, int x2, int y2);
 	virtual void picture(uint32_t id, int x, int y);
 	virtual void rect(int x1, int y1, int x2, int y2, int color, bool fill);
@@ -34,6 +38,9 @@ private:
 		int frame = 0;
 	};
 	std::map<std::string, Video> _videos;
+	Legend::Font _font;
+	bool _haveFont = false;
+	std::vector<Common::Rect> _choices;
 };
 
 } // namespace Shannara

@@ -22,8 +22,9 @@ text = re.sub(r"eax = sub_412D0\(g, [^;]*\);", "// sub_412D0 fades the screen to
 # the defeat question of start_encounter? ("try again / restore") is the front end's to ask
 si = text.index("uint32_t start_encounter_(Game &g, uint32_t eax, uint32_t argp) {")
 se = text.index("\n}\n", si)
-body = re.sub(r"eax = choice_dialog_\(g, [^;]*\);", "eax = g.defeatChoice;", text[si:se])
+body = text[si:se]
 body = re.sub(r"eax = sub_2A1F0\(g, [^;]*\);", "goto L_17C76;        // giving up: the lost result goes back to the caller (the front end shows the menu)", body)
+body = re.sub(r"eax = g\.load_game_\(eax, \(sp - \d+\)\);", "g.restoreWanted = true;\n  goto L_17C76;        // restoring ends the fight: the front end loads the saved game", body)
 text = text[:si] + body + text[se:]
 text = re.sub(r"eax = sub_23320\(g, eax, edx, (\(sp - \d+\))\);", "eax = g.drawFlic(eax, edx);", text)        # the FLC frame on the screen
 text = text.replace("dispatch_by_address", "dispatch_combat_by_address")        # the hooks reached by address: a dispatcher of its own

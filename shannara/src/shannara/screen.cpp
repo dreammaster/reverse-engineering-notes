@@ -1,3 +1,4 @@
+#include <cstring>
 #include "shannara/screen.h"
 
 namespace Shannara {
@@ -126,6 +127,7 @@ void Screen::showDialogLine(const InterfaceArt &art, const Legend::PicImage &por
 	_s.blit(0, 0, &art.backdrop.pixels[0], art.backdrop.width, art.backdrop.height);
 	_s.setPalette(art.backdrop.palette);
 	keepInterfaceColors(_s.palette);
+	memcpy(_s.palette + 86 * 3, portrait.palette + 86 * 3, (254 - 86 + 1) * 3);       // the portrait brings its colours (as in the original's palette)
 	drawPicture(portrait, 8 + portrait.x, 8 + portrait.y);
 	bevel(7, 7, 258, 258, kBevelShade);
 	const int left = 266, right = 631;

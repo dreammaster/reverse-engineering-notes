@@ -315,12 +315,17 @@ public:
 	uint32_t sub_850DC(uint32_t edx, uint32_t ebx, uint32_t s);       // shows the Q video's frame in the rectangle at ebx
 	uint32_t drawFlic(uint32_t state, uint32_t rect);                 // sub_23320: the same for the FLC player at `state`
 	// The combat screen: the translated code's drawing calls (tools/gen_combat.py renames them to these); a host draws them
+	struct Dialog {
+		uint32_t id, flags;
+	};
 	struct CombatHost {
 		virtual ~CombatHost() {}
 		virtual void picture(uint32_t id, int x, int y) = 0;                 // picture id (file << 8 | entry) at offset x, y
 		virtual void rect(int x1, int y1, int x2, int y2, int color, bool fill) = 0;
 		/** Frame `frame` (from 1) of an animation file (NNNN.FLC or .Q) in the rectangle x1,y1..x2,y2: the top left part of the video. */
 		virtual void video(const std::string &file, int frame, int x1, int y1, int x2, int y2) { (void)file; (void)frame; (void)x1; (void)y1; (void)x2; (void)y2; }
+		/** A conversation's lines during the fight (the queued show_dialog_ calls): show them and wait. */
+		virtual void say(const std::vector<Dialog> &lines) { (void)lines; }
 		virtual void begin() {}                                              // a fight starts ...
 		virtual void end() {}                                                // ... and ends
 		virtual void pump(uint32_t ms) { (void)ms; }                        // the code waits ms (0: looks for a key): show the screen, feed input
@@ -338,7 +343,13 @@ public:
 	Anim _qAnim;                             // the open Q video ...
 	std::map<uint32_t, Anim> _flics;         // ... and FLC players, by the address of their state
 	std::string readName(uint32_t addr);
-	uint32_t defeatChoice = 0;               // after a lost fight: 0 gives up (the result stays -1), 1 tries again, 2 restores a saved game
+	std::string readText(uint32_t addr);     // the same without the length limit of a name
+	/** The front end's choice box: returns 1..items.size() (the last item is the way out). Without one, the last is taken. */
+	std::function<int(const std::string &title, const std::vector<std::string> &items)> chooser;
+	uint32_t fightsStarted = 0, lastFight = 0;         // for tools
+	bool restoreWanted = false;                          // the player chose to restore after a lost fight: the front end loads
+	uint32_t choose(uint32_t title, uint32_t list);     // choice_dialog?(title, a list of string pointers ended by an empty one)
+	uint32_t showHelp(uint32_t id);                     // show_help_page?(string id): the page's text in a box
 	uint32_t autoKey = 0;                    // the key pressed when none is queued (the headless fight: 'a' = attack)
 	std::vector<uint32_t> combatKeys;        // what the player pressed during the fight (get_event)
 	/** A click during the fight, handed to get_event as a mouse event (the buttons and the monsters are found by position). */
@@ -351,9 +362,6 @@ public:
 	std::string _curVideo;
 	/** show_dialog_: a character speaks (dialog id, flags). The original blocks until the player clicks; here the dialog is queued for the front end. */
 	uint32_t show_dialog_(uint32_t eax, uint32_t edx, uint32_t s);
-	struct Dialog {
-		uint32_t id, flags;
-	};
 	const std::vector<Dialog> &dialogs() const { return _dialogs; }
 	void clearDialogs() { _dialogs.clear(); }
 	/** The OBJECT.DAT pool (what load_object_dat? loads at 0xCD9D0): the translated name routines read it. */
@@ -396,6 +404,8 @@ public:
 #define HAVE_toupper_
 #define HAVE_tolower_
 #define HAVE_load_string_
+#define HAVE_choose
+#define HAVE_showHelp
 #define HAVE_show_dialog_
 #define HAVE_make_sound
 #define HAVE_make_voice_
