@@ -43,7 +43,8 @@ bool graDecode(const uint8_t *data, size_t size, GraImage &out, bool columnMajor
 struct NodInfo {
 	uint16_t palette[256];   /* RGB555, converted from the RGBA8 table at +0xA8 */
 	uint32_t roomSet, index; /* resource id = roomSet * 10 + index */
-	uint32_t flags[2];       /* LE copy +0x08/+0x0C, unknown */
+	uint32_t overlays;       /* room overlay sprites the engine loads and draws with the view (NOD+0x60): ids set*1000 + 100*index + k */
+	uint32_t unknown64;
 	double camera[3];        /* x, y, z */
 	double unknown38, nearDepth, farDepth;
 };

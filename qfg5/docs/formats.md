@@ -220,7 +220,7 @@ Fields of the LE copy (offsets relative to 0x58):
 | 0x40 | f64 | 66 for most (22..500): near depth |
 | 0x48 | f64 | 100..1000: far depth (the panorama class stores `1/(far-near)`, `[esi+0x18]`) |
 
-`NOD+0x60` (LE copy `0x08` ... ) is also used as a loop count for per-node `QGGraphic` overlays in `sub_49C550` (not decoded).
+`NOD+0x60` (the little-endian copy at `+0x08`) is the number of room overlay sprites `sub_49C550` loads and draws with the view (see "Room overlay sprites").
 
 IMG header (0x40 bytes): BE `u32 width=400, columns, firstColumn, circumference(4000)`, BE doubles at `0x10/0x18` (start/end angle, e.g. 3pi/2 and
 -pi/2), then the LE copy (`width@0x20`, `columns@0x24`, ...). A room with fewer than 4000 columns covers only an arc of the
@@ -412,8 +412,10 @@ With it, 2584 of 2628 entry points resolve to their own region (was 2501) and 23
 ### Room overlay sprites (verified placement, `Renderer::setOverlay`, `overlaylist`)
 * Id scheme: GRA ids `set*1000 + 100*panoIndex + k` (set 200: panoramas 2000-2002; `sub_49C550` builds `QGGraphic`s with id `k + 100*index` for k below the count in the NOD). `overlaylist CDN.SPK from to` lists them
   (`COMPARE=<panoId>`, `SEARCH=1`, `WIDE=1`, `CROP=out.png` compare an overlay with the panorama).
-* **Placement: the header x is mirrored - the true first panorama column is `circumference - (x + w)`; y is the panorama row** (found by an offset search: 200000 and 200001 then equal the panorama pixel for pixel in 87 % of their area;
-  the remaining differences are the animation). Content is not mirrored. Column-major decode, mode 3 = index 0xFF transparent.
+* **Placement: the header x is mirrored within the columns the panorama image has.** With `cols`, `firstColumn` and `circumference` from the IMG header, the patch starts at image column
+  `cols - ((x - firstColumn) mod circumference) - w` (for a full circle that is `circumference - x - w`); y is the panorama row. Found by searching every column offset for the best colour match:
+  16 patches of full and partial panoramas all fit this exactly, and the engine-loaded flags, fires, torches, rivers and waterfall then sit on their picture. Content is not mirrored.
+  Column-major decode; mode 0 is raw and opaque, mode 3 has index 0xFF transparent. Each sprite has its own palette.
 * The low ids (k = 0..5 of panorama 0: 200000-200002 have 8-9 sub-frames at 100-125 ms = **animated water / waterfall patches**, 200003-200005 single patches) are painted into the panorama; `Renderer` composites them into its background
   (so the ZZZ depth is unchanged) and `walkdemo` animates them by `sub = t / delay`.
 * **The high ids are state variants created by room scripts** (verified visually, `OVERLAYS=200098,200099,200096 scene ...`): with the mirrored placement they are the same picture as the panorama in the places they cover, except for the changed object -
@@ -422,6 +424,8 @@ With it, 2584 of 2628 entry points resolve to their own region (was 2501) and 23
   `viewer->slot[+0x1C](graphic)` (sub_49EA80: add to the view's graphic list) and `graphic->slot[+0x14](1)` (sub_4628E0: draw the graphic; `Draw(1)`); cleanup calls `graphic->slot[0](1)` (destructor). The low ids (200000-200005 etc.) are created the same way
   (Room200 at 0x100026xx: `NewQGGraphic(0x30D40..0x30D42)`, and 200097-200099 only in one state branch, `edi == 0x136`). NOD+0x60 is the count of overlays the viewer itself instantiates at load (`id = k + 100 * index`).
   So the "script step" is not a QGScript step: it is a direct room-code call of two engine objects; a faithful port needs a `RoomHost` API with `newGraphic(id)`, `viewAddGraphic(g)` and `graphicDraw(g, on)` that the Renderer maps to `setOverlay`/`clearOverlays`.
+* 389 sprites have several sub-frames; the headers count 46 of them (the ambient ones: `+0x14` of the frame header is the delay in ms). Others are made by room code or are state changes, and many may be
+  unused (rooms 580-620 have matching water sprites that no DLL names, next to the scrolling `NewQGEffect` water). `roomwin` animates the 46 and the market water 200000-200002.
 * Rooms use `NewQGEffect(id, angle, ...)` (slot +0x200) for water-like looping overlays that scroll (ids `set*1000 + 0..8` of rooms 210, 230, 390, 580-620, 680, 730, 735, 760): directional effects, not decoded.
 
 ### Room-host graphics API (`Game::newGraphic/viewAddGraphic/graphicDraw/graphicSetSub/deleteGraphic`, `roomview.h`)

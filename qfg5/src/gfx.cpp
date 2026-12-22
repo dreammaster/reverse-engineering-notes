@@ -105,8 +105,8 @@ bool nodParse(const uint8_t *d, size_t size, NodInfo &out) {
 	const uint8_t *h = d + 0x58;   /* little endian copy of the big endian block at 0x08 */
 	out.roomSet = rd32(h);
 	out.index = rd32(h + 4);
-	out.flags[0] = rd32(h + 8);
-	out.flags[1] = rd32(h + 12);
+	out.overlays = rd32(h + 8);
+	out.unknown64 = rd32(h + 12);
 	for (int i = 0; i < 3; i++)
 		out.camera[i] = rdDouble(h + 0x20 + i * 8);
 	out.unknown38 = rdDouble(h + 0x38);

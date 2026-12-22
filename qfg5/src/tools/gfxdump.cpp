@@ -102,7 +102,7 @@ int main(int argc, char **argv) {
 		uint8_t *d = load(ar, 4, id, sz);
 		NodInfo ni;
 		if (d && nodParse(d, sz, ni)) {
-			printf("set %u index %u flags %u %u camera %.3f %.3f %.3f  unk38 %.2f near %.2f far %.2f\n", ni.roomSet, ni.index, ni.flags[0], ni.flags[1],
+			printf("set %u index %u overlays %u %u camera %.3f %.3f %.3f  unk38 %.2f near %.2f far %.2f\n", ni.roomSet, ni.index, ni.overlays, ni.unknown64,
 			       ni.camera[0], ni.camera[1], ni.camera[2], ni.unknown38, ni.nearDepth, ni.farDepth);
 			rc = 0;
 		}

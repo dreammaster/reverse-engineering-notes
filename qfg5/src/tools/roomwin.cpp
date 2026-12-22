@@ -1,7 +1,8 @@
 // roomwin <DATA dir> [panoId] [--script "commands"] [--quit-after ms]
 //
 // A window on the room views: left click looks, right click acts (the caption shows the line the engine would speak), arrows or dragging turn,
-// Page Up / Page Down change the view, V turns the voice off and on, Esc quits. Room scripts and overlay graphics are not shown.
+// Page Up / Page Down change the view, V turns the voice off and on, Esc quits. Room scripts are not run. Of the graphics laid over the
+// views, the looping patches (water, fires, torches, flags) are animated; those that show a changed state of the room are not.
 // The characters a room places on a first visit stand where it puts them (C hides them); clicking one names it.
 // Lines with a recording (CDA.SPK) are spoken. The game has next to none for looking and acting, so T plays the recorded lines of the room's
 // message trees one after another (the characters' dialogue).
@@ -102,6 +103,7 @@ struct Viewer {
 	std::vector<Person> people;          // the characters of the view
 	std::vector<uint8_t> mask;           // per pixel: 1 + index into `people` of the character drawn there, 0 none
 	bool showPeople;
+	std::vector<GraImage> patches;       // the looping graphics of the view
 	uint32_t clock;                      // for the animations: runs on across rooms
 
 	Viewer() : index(0), captionEnd(0), heading(0), outlines(false), onMap(false), audible(false), recordedRoom(-1), nextRecorded(0), showPeople(true), clock(0) {
@@ -172,6 +174,7 @@ struct Viewer {
 		PanoCamera cam = assets->camera(0, kWidth, kHeight);
 		heading = cam.columnAzimuth(assets->pano.firstColumn + assets->pano.columns / 2.0);
 		turn(0);
+		loadPatches();
 		placePeople();
 		speak(game->enterRoom(assets->contextTree));   // the engine speaks this only when a game option is set
 		return true;
@@ -340,6 +343,45 @@ struct Viewer {
 		return number >= 1 && number <= list.size() && follow(list[number - 1]);
 	}
 
+	/// The graphics the engine draws over the view: as many as its header counts, and the water of the market, which the room's code adds.
+	void loadPatches() {
+		patches.clear();
+		const uint32_t id = panos[index], first = id / 10 * 1000 + 100 * (id % 10);
+		const uint32_t count = id == 2000 ? 3 : std::min<uint32_t>(assets->nod.overlays, 100);
+		for (uint32_t k = 0; k < count; k++) {
+			const SpkEntry *e = spkFindId(&cdn, 2, first + k);
+			uint8_t *data = e ? spkRead(&cdn, e) : NULL;
+			GraImage g;
+			if (data && graDecode(data, e->size, g, true) && !g.frames.empty() && !g.frames[0].subs.empty())
+				patches.push_back(g);
+			free(data);
+		}
+	}
+
+	/// The sub-frame a patch is on.
+	uint32_t subOf(const GraImage &g) const {
+		const uint32_t delay = g.frames[0].delay ? g.frames[0].delay : 100;
+		return (uint32_t)(clock / delay % g.frames[0].subs.size());
+	}
+
+	/// True if some column of the patch is on the screen.
+	bool patchInSight(const GraImage &g) const {
+		const PanoCamera cam = assets->camera(heading, kWidth, kHeight);
+		const GraFrame &f = g.frames[0];
+		const int circ = (int)assets->pano.circumference, columns = (int)assets->pano.columns;
+		int from = ((f.x - (int)assets->pano.firstColumn) % circ + circ) % circ;
+		if (from > columns)
+			from -= circ;
+		const int left = (int)assets->pano.firstColumn + columns - (from + f.w);
+		for (int x = 0; x <= kWidth; x += 4) {
+			double col, row;
+			cam.screenToPano(x, kHeight / 2.0, col, row);
+			if ((((int)col - left) % circ + circ) % circ < f.w)
+				return true;
+		}
+		return false;
+	}
+
 	/// Stand the room's characters on their entry points.
 	void placePeople() {
 		people.clear();
@@ -370,9 +412,13 @@ struct Viewer {
 		return clock / frameMs % p.anim->numFrames;
 	}
 
-	/// Changes whenever the picture of the characters in sight does.
+	/// Changes whenever the picture of the characters or patches in sight does.
 	uint32_t poses() const {
 		uint32_t sum = 0;
+		if (!onMap)
+			for (size_t i = 0; i < patches.size(); i++)
+				if (patchInSight(patches[i]))
+					sum = sum * 31 + subOf(patches[i]);
 		if (!onMap && showPeople)
 			for (size_t i = 0; i < people.size(); i++)
 				if (people[i].inSight)
@@ -541,6 +587,8 @@ struct Viewer {
 	std::vector<uint8_t> compose() {
 		std::vector<uint8_t> px = mapPicture;
 		if (!onMap) {
+			for (size_t i = 0; i < patches.size(); i++)
+				renderer->setOverlay((int)i, &patches[i], subOf(patches[i]));
 			renderer->beginFrame();
 			px = renderer->rgba();
 			mask.clear();

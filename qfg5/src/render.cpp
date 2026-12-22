@@ -2,7 +2,7 @@
 #include <math.h>
 #include <string.h>
 
-Renderer::Renderer(int w, int h) : _w(w), _h(h), _nod(0), _pano(0), _zzz(0), _depthScale(1.0), _bgDirty(true) {
+Renderer::Renderer(int w, int h) : _w(w), _h(h), _nod(0), _pano(0), _zzz(0), _depthScale(1.0), _bgDirty(true), _overlaysDirty(false) {
 	_cam.vw = w;
 	_cam.vh = h;
 	_rgba.assign((size_t)w * h * 4, 0);
@@ -22,7 +22,7 @@ void Renderer::setRoom(const NodInfo *nod, const ImgPano *pano, const std::vecto
 
 void Renderer::clearOverlays() {
 	_overlays.clear();
-	_bgDirty = true;
+	_overlaysDirty = true;
 }
 
 void Renderer::setOverlay(int slot, const GraImage *gra, uint32_t sub) {
@@ -35,40 +35,72 @@ void Renderer::setOverlay(int slot, const GraImage *gra, uint32_t sub) {
 	if (_overlays[slot].gra != gra || _overlays[slot].sub != sub) {
 		_overlays[slot].gra = gra;
 		_overlays[slot].sub = sub;
-		_bgDirty = true;
+		_overlaysDirty = true;
 	}
 }
 
+void Renderer::backgroundPixel(int col, int row) {
+	const size_t i = (size_t)col * _pano->height + row;
+	rgb555(_nod->palette[_pano->pix[i]], _bg[3 * i], _bg[3 * i + 1], _bg[3 * i + 2]);
+}
+
+bool Renderer::cell(int &col, int row) const {
+	const int columns = (int)_pano->columns;
+	if (_pano->columns == _pano->circumference)
+		col = ((col % columns) + columns) % columns;
+	return col >= 0 && col < columns && row >= 0 && row < (int)_pano->height;
+}
+
 void Renderer::rebuildBackground() {
-	size_t n = (size_t)_pano->columns * _pano->height;
-	_bg.resize(n * 3);
-	for (size_t i = 0; i < n; i++)
-		rgb555(_nod->palette[_pano->pix[i]], _bg[3 * i], _bg[3 * i + 1], _bg[3 * i + 2]);
-	int circ = (int)_pano->circumference;
+	const size_t n = (size_t)_pano->columns * _pano->height;
+	if (_bgDirty) {
+		_bg.resize(n * 3);
+		for (int col = 0; col < (int)_pano->columns; col++)
+			for (int row = 0; row < (int)_pano->height; row++)
+				backgroundPixel(col, row);
+	} else {
+		// only the places the overlays covered need to be put back
+		for (size_t k = 0; k < _painted.size(); k++) {
+			const Rect &r = _painted[k];
+			for (int y = 0; y < r.h; y++)
+				for (int x = 0; x < r.w; x++) {
+					int col = r.x + x;
+					if (cell(col, r.y + y))
+						backgroundPixel(col, r.y + y);
+				}
+		}
+	}
+	_painted.clear();
+	const int circ = (int)_pano->circumference;
 	for (size_t k = 0; k < _overlays.size(); k++) {
 		const GraImage *g = _overlays[k].gra;
 		if (!g || g->frames.empty() || g->frames[0].subs.empty())
 			continue;
 		const GraFrame &f = g->frames[0];
 		const std::vector<uint8_t> &px = f.subs[_overlays[k].sub % f.subs.size()];
-		int x0 = circ - (f.x + f.w);
+		// header x is mirrored within the columns the panorama has
+		int from = ((f.x - (int)_pano->firstColumn) % circ + circ) % circ;
+		if (from > (int)_pano->columns)
+			from -= circ;
+		const Rect r = {(int)_pano->columns - (from + f.w), f.y, f.w, f.h};
+		_painted.push_back(r);
 		for (int y = 0; y < f.h; y++)
 			for (int x = 0; x < f.w; x++) {
-				uint8_t idx = px[(size_t)y * f.w + x];
+				const uint8_t idx = px[(size_t)y * f.w + x];
 				if (g->mode >= 3 && idx == GRA_TRANSPARENT)
 					continue;
-				int col = (((x0 + x) % circ) + circ) % circ - (int)_pano->firstColumn, row = f.y + y;
-				if (col < 0 || col >= (int)_pano->columns || row < 0 || row >= (int)_pano->height)
+				int col = r.x + x;
+				if (!cell(col, r.y + y))
 					continue;
-				uint8_t *o = &_bg[((size_t)col * _pano->height + row) * 3];
+				uint8_t *o = &_bg[((size_t)col * _pano->height + r.y + y) * 3];
 				rgb555(g->palette[idx], o[0], o[1], o[2]);
 			}
 	}
-	_bgDirty = false;
+	_bgDirty = _overlaysDirty = false;
 }
 
 void Renderer::beginFrame() {
-	if (_bgDirty)
+	if (_bgDirty || _overlaysDirty)
 		rebuildBackground();
 	for (int y = 0; y < _h; y++)
 		for (int x = 0; x < _w; x++) {

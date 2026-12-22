@@ -32,9 +32,9 @@ public:
 		return _cam;
 	}
 
-	/* Room overlay sprites (GRA ids >= 200000, column-major, decoded with graDecode(..., true)). They are painted into the panorama itself: header x is mirrored, the true first
-	   column is `circumference - (x + w)` (verified against the panorama: ids 200000/200001 match it to 87 % there), y is the panorama row. Sub-frames are animation frames.
-	   Transparent pixels (index 0xFF in modes >= 3) leave the panorama as it is. The GraImage must outlive the renderer. */
+	/* Room overlay sprites (GRA ids >= 200000, column-major, decoded with graDecode(..., true)). They are painted into the panorama itself: header x is mirrored
+	   within the columns the panorama image has, so the first one covered is `columns - ((x - firstColumn) mod circumference) - w` of the image; y is the
+	   panorama row. Sub-frames are animation frames. */
 	void clearOverlays();
 	void setOverlay(int slot, const GraImage *gra, uint32_t sub);   /* slot = any small integer; sub-frame index */
 
@@ -76,7 +76,14 @@ private:
 	};
 	std::vector<Overlay> _overlays;
 	std::vector<uint8_t> _bg;           /* panorama + overlays, RGB, [column * height + row] * 3 */
-	bool _bgDirty;
+	bool _bgDirty, _overlaysDirty;
+	struct Rect {
+		int x, y, w, h;   ///< in the panorama image
+	};
+	std::vector<Rect> _painted;         ///< what the overlays cover in _bg
+	void backgroundPixel(int col, int row);
+	/// Wrap `col` if the panorama goes all the way round; false if the pixel is outside it.
+	bool cell(int &col, int row) const;
 	void rebuildBackground();
 	std::vector<float> _invDepth;   /* 1 / distance along the view axis; larger = nearer */
 };
