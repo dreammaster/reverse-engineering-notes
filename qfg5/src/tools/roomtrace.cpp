@@ -35,9 +35,33 @@ typedef uint32_t (__attribute__((thiscall)) *Fn2)(void *, uint32_t, uint32_t);
 static FILE *g_log;
 static jmp_buf g_recover;
 static volatile int g_canRecover;   // set while a crash in room code should return to main instead of ending the process
+static DWORD g_safeSeh;   // head of the exception frame chain (fs:0) when g_recover was set
 static void recoverStub() {
+	__writefsdword(0, g_safeSeh);   // room code may have left stale frames behind
 	longjmp(g_recover, 1);
 }
+// Room code that loops forever on a mock result: after `ms` without the call returning, move the main thread to the recovery point.
+struct Watchdog {
+	HANDLE thread;
+	int ms;
+};
+static DWORD WINAPI watchdog(void *arg) {
+	Watchdog *w = (Watchdog *)arg;
+	Sleep(w->ms);
+	if (g_canRecover) {
+		SuspendThread(w->thread);
+		CONTEXT c;
+		c.ContextFlags = CONTEXT_CONTROL;
+		if (g_canRecover && GetThreadContext(w->thread, &c)) {
+			g_canRecover = 0;
+			c.Eip = (DWORD)(uintptr_t)&recoverStub;
+			SetThreadContext(w->thread, &c);
+		}
+		ResumeThread(w->thread);
+	}
+	return 0;
+}
+static HMODULE g_roomModule;
 static uint32_t g_contextTree;   // first argument of the last SetRoomContext
 static int g_depth;
 
@@ -73,6 +97,17 @@ static void *mkCam() {   // object at actor+0x30: vec3 fields at +0xA8/+0xC0, vt
 	return cam;
 }
 
+// FindObject (QGGame +0x04). Some call sites use the result as it is; others treat it as the object's +0x10 subobject and subtract 0x10 to get the
+// QGCharacter back. Tell them apart by looking for `add eax,-0x10` right after the call, and return the matching pointer.
+static uint32_t __attribute__((thiscall)) sFindObject(void *self, uint32_t id) {
+	const uint8_t *ra = (const uint8_t *)__builtin_return_address(0);
+	uint32_t r = onCall(CLS_GAME, 1, self, &id, 1);
+	for (int i = 0; i < 12 && !IsBadReadPtr(ra + i, 3); i++)
+		if (ra[i] == 0x83 && ra[i + 1] == 0xC0 && ra[i + 2] == 0xF0)
+			return r + 0x10;
+	return r;
+}
+
 // Allocate a mock object of class `cls`: byte block (zeroed, large) with the stub vtable in the first dword.
 static void *mkObj(int cls, const char *what, int subCls) {
 	enum { SIZE = 0x1000 };
@@ -82,6 +117,8 @@ static void *mkObj(int cls, const char *what, int subCls) {
 		vt[i] = (void *)sUnknown;
 	for (int i = 0; i < classes[cls].n; i++)
 		vt[i] = classes[cls].tbl[i].fn;
+	if (cls == CLS_GAME)
+		vt[1] = (void *)sFindObject;
 	*(void ***)b = vt;
 	if (cls == CLS_CHAR && !g_inChar) {   // character fields rooms dereference: +0x30 is another object with a vtable
 		g_inChar = true;
@@ -213,6 +250,8 @@ static uint32_t onCall(int cls, int slot, void *self, uint32_t *v, int n) {
 		ret = v[0] ? (uint32_t)(rand() % v[0]) : 0;   // Random(n)
 	if (cls == CLS_CHAR && slot * 4 == 0xD8)
 		ret = (uint32_t)(uintptr_t)mkObj(CLS_CHAR, "char+0xD8", CLS_CSUB);   // returns another character-like object (Room200)
+	if (cls == CLS_CSUB && slot * 4 == 0xD8)
+		ret = (uint32_t)(uintptr_t)mkObj(CLS_CHAR, "csub+0xD8", CLS_CSUB);   // returns a pointer member (+0x608 of the character)
 	if (cls == CLS_PSUB && slot * 4 == 0xD8)
 		ret = (uint32_t)(uintptr_t) * (void **)(g_game + 0x80);   // QGPlayer_GetHeroChar
 	if (cls == CLS_HERO) {
@@ -235,7 +274,12 @@ static uint32_t onCall(int cls, int slot, void *self, uint32_t *v, int n) {
 	return ret;
 }
 
+// Vectored handler: it runs even when room code has damaged the stack or the frame chain.
 static LONG WINAPI crashHandler(EXCEPTION_POINTERS *e) {
+	DWORD code = e->ExceptionRecord->ExceptionCode;
+	if (code != EXCEPTION_ACCESS_VIOLATION && code != EXCEPTION_ILLEGAL_INSTRUCTION && code != EXCEPTION_PRIV_INSTRUCTION &&
+	    code != EXCEPTION_INT_DIVIDE_BY_ZERO && code != EXCEPTION_STACK_OVERFLOW)
+		return EXCEPTION_CONTINUE_SEARCH;
 	fprintf(g_log, "\n!! EXCEPTION 0x%08lX at %p (access addr %p)\n", e->ExceptionRecord->ExceptionCode, e->ExceptionRecord->ExceptionAddress,
 	        e->ExceptionRecord->NumberParameters > 1 ? (void *)e->ExceptionRecord->ExceptionInformation[1] : nullptr);
 	CONTEXT *c = e->ContextRecord;
@@ -252,6 +296,17 @@ static LONG WINAPI crashHandler(EXCEPTION_POINTERS *e) {
 		HMODULE mm = nullptr;
 		if (w >= 0x10000 && GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCSTR)(uintptr_t)w, &mm) && mm == m)
 			fprintf(g_log, " %X", w);
+	}
+	fprintf(g_log, "\n   return addresses in the room DLL:");
+	for (int i = 0; i < 256 && g_roomModule; i++) {
+		uint32_t w = ((uint32_t *)c->Esp)[i];
+		uint32_t off = w - (uint32_t)(uintptr_t)g_roomModule;
+		MEMORY_BASIC_INFORMATION mbi;   // no IsBadReadPtr here: it faults and would re-enter this handler
+		if (off >= 0x1000 && off < 0x20000 && VirtualQuery((void *)(uintptr_t)(w - 6), &mbi, sizeof mbi) && mbi.State == MEM_COMMIT) {
+			const uint8_t *p = (const uint8_t *)(uintptr_t)w;
+			if (p[-5] == 0xE8 || p[-6] == 0xFF || p[-3] == 0xFF || p[-2] == 0xFF)   // preceded by a call instruction
+				fprintf(g_log, " %X", off);
+		}
 	}
 	fprintf(g_log, "\n");
 	fflush(g_log);
@@ -355,7 +410,7 @@ int main(int argc, char **argv) {
 	int steps = argc > 2 ? atoi(argv[2]) : 1;
 	g_log = stdout;
 	setvbuf(stdout, nullptr, _IONBF, 0);
-	SetUnhandledExceptionFilter(crashHandler);
+	AddVectoredExceptionHandler(1, crashHandler);
 
 	// Fake QGGame: 0x6A8 bytes, vtable of stubs, sub-objects in the cached-singleton fields.
 	g_game = (uint8_t *)mkObj(CLS_GAME, "QGGame");
@@ -392,6 +447,7 @@ int main(int argc, char **argv) {
 		fprintf(stderr, "LoadLibrary(%s) failed: %lu\n", argv[1], GetLastError());
 		return 1;
 	}
+	g_roomModule = h;
 	typedef void *(__cdecl * CtorFn)(void *);
 	CtorFn ctor = (CtorFn)GetProcAddress(h, "Constructor");
 	if (!ctor) {
@@ -413,6 +469,13 @@ int main(int argc, char **argv) {
 		fprintf(g_log, "== Init()\n");
 		g_depth = 1;
 		g_canRecover = getenv("QFG5_CLICK") != nullptr;   // a probe continues after a partial Init
+		g_safeSeh = __readfsdword(0);
+		static Watchdog wd;
+		if (g_canRecover) {
+			DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &wd.thread, 0, FALSE, DUPLICATE_SAME_ACCESS);
+			wd.ms = 2000;
+			CreateThread(nullptr, 0, watchdog, &wd, 0, nullptr);
+		}
 		if (!setjmp(g_recover)) {
 			((Fn0)vt[2])(room);
 			fprintf(g_log, "== Init done\n");

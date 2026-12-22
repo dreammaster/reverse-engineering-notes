@@ -93,6 +93,19 @@ Every `QGScript` step helper starts with `(when, delay, ...)`:
 it makes. A **nonzero return means "not handled"**: the engine then speaks the context tree's line itself; 0 means the room handled the click.
 
 `python tools/probe_clicks.py` sweeps every outlined noun of every room with look (verb 1, event 9) and act (verb 4, event 13) into
-`docs/room_click_probe.tsv`: 4618 probes, 3816 default, 327 handled (mostly `Say` with the room's own key, scripts with control lock, dialog pages
-and room changes), 472 crashed in the mock engine and 3 timed out. Half of the probes (2337) ran after a partial `Init()`, so room globals that
-`Init` sets late may be missing there: treat those rows as hints. The probes run with all story flags zero, i.e. the first visit.
+`docs/room_click_probe.tsv`: 4618 probes, 3991 default, 351 handled (mostly `Say` with the room's own key, scripts with control lock, dialog pages
+and room changes), 185 crashed in the mock engine and 91 timed out (almost all in rooms 520, 750, 790 and 795). 1589 probes ran after a partial
+`Init()`, so room globals that `Init` sets late may be missing there: treat those rows as hints. The probes run with all story flags zero, i.e. the
+first visit.
+
+### What the mock engine has to get right
+
+`Init()` now completes in 40 of the 65 room DLLs. The fixes that mattered:
+
+* `FindObject` (QGGame +0x04) results are used two ways: some call sites use the pointer as it is (virtual calls through its first word), others
+  subtract 0x10 first and treat it as the `+0x10` subobject of a `QGCharacter`. The mock looks for `add eax,-0x10` right after the call and returns
+  the matching pointer. A wrong choice calls a slot with the wrong argument count and corrupts the stack. Which object kinds come back raw is
+  not decoded.
+* The `+0x10` subobject's slot +0xD8 returns a pointer member, so the mock must return an object there too.
+* Crashes are caught by a vectored exception handler (a damaged stack defeats the ordinary one) and hangs by a watchdog thread; both resume after
+  `Init()` in probe mode.
