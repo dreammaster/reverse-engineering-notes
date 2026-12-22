@@ -66,17 +66,20 @@ static const RoomExit kRoomExits[] = {
 };
 
 static const RoomSpot kRoomSpots[] = {
+	{200, kSpotNoun, 3, {200, 310, 0, 0}},
+	{200, kSpotNoun, 25, {200, 340, 0, 0}},
 	{200, kSpotNoun, 29, {200, 320, 0, 0}},
 	{210, kSpotNoun, 13, {210, 390, 0, 0}},
 	{210, kSpotTrigger, 1, {210, 250, 0, 33}},
+	{210, kSpotTrigger, 2, {210, 270, 0, 0}},
 	{210, kSpotTrigger, 4, {210, 200, 0, 0}},
 	{210, kSpotTrigger, 5, {210, 230, 0, 0}},
 	{220, kSpotTrigger, 11, {220, 360, 0, 20}},
 	{230, kSpotNoun, 3, {230, 750, 0, 2}},
+	{230, kSpotNoun, 14, {230, 380, 0, 0}},
 	{230, kSpotNoun, 55, {230, 290, 0, 0}},
-	{240, kSpotTrigger, 3, {240, 220, 0, 13}},
+	{230, kSpotTrigger, 217, {230, 380, 0, 0}},
 	{270, kSpotNoun, 22, {270, 210, 0, 5}},
-	{290, kSpotNoun, 3, {290, 230, 0, 25}},
 	{310, kSpotNoun, 1, {310, 200, 0, 47}},
 	{320, kSpotTrigger, 1, {320, 200, 0, 5}},
 	{350, kSpotNoun, 7, {350, 355, 0, 1}},

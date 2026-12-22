@@ -24,7 +24,7 @@ is at `g_app+0xBC`.
 |---|---|---|
 | +0x00 | scalar deleting destructor | all |
 | +0x04 | `GetObjectIds(int **table, int *bytes)`: returns `this+8` and `0xA0` – a 40-entry array of object ids | all (22-byte stub, identical) |
-| +0x08 | `Init()` – builds the room (message trees, characters, scripts, regions) | all |
+| +0x08 | `Init(restoring)` – builds the room (message trees, characters, scripts, regions). `QGRoom_ctor` passes 0, the saved-game loader (0x4616F0) 1; `retn 4` | all |
 | +0x0C | `Cleanup()` – `~QGRoom` calls it; destroys the 40 tracked objects via `game->FindObject(id)` | all |
 | +0x10, +0x14, +0x18, +0x1C | optional hooks (empty stubs in most rooms) | partly |
 | +0x20 | `OnEvent(type, data)` – engine caller `sub_4CB810` passes type `0x0F` | all |
@@ -136,8 +136,8 @@ edges). `navtest CDN.SPK [rgdId [entryA entryB]]` exercises it. Findings:
 * With all regions enabled (`ENABLE_ALL=1`), 2501 of 2628 entry points (all 111 sets) lie in a region and 2142 are reachable from entry 0 (room 200: 66 of 69). The unreachable ones in room 200 (entries 1 and 4, and
   one on a raised platform) are **isolated regions without any neighbour link** (a connected-component count over the adjacency graph gives 1180 of 1192 regions in one component and 11 singletons) - doorway/exit pads that
   are entered by script, not by walking.
-* Room 200's `Init` could not be traced to the end (mock crash at rva 0x24B7, after a character `+0xD8` call); a static scan of `Room200.dll` shows no `EnableRegion`/`DisableRegion` call through the game object in its
-  `Init` at all (the only +0x24 calls take 3-4 arguments and are on other objects), so its regions change through QGScript `SetRegionState` steps or other rooms' code.
+* Room 200's `Init` traces to the end and makes no `EnableRegion`/`DisableRegion` call, so its regions change through QGScript
+  `SetRegionState` steps or other rooms' code.
 
 ### Correction: region flag bit 0 CLOSES a region (verified with `navtrace`, 2026-12)
 The earlier reading "bit 0 = enabled" was inverted. The original `FindRegion`, `PathTo` and `StraightPathTo` (sub_48A500) skip regions whose flag word has **bit 0 set** (and 0x1000), and with the original RGD flags the engine

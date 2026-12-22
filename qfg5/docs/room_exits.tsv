@@ -62,17 +62,20 @@ from	kind	id	to	view	entry
 690	code		681	0	23
 740	code		240	0	0
 791	code		210	0	4
+200	noun	3	310	0	0
+200	noun	25	340	0	0
 200	noun	29	320	0	0
 210	noun	13	390	0	0
 210	trigger	1	250	0	33
+210	trigger	2	270	0	0
 210	trigger	4	200	0	0
 210	trigger	5	230	0	0
 220	trigger	11	360	0	20
 230	noun	3	750	0	2
+230	noun	14	380	0	0
 230	noun	55	290	0	0
-240	trigger	3	220	0	13
+230	trigger	217	380	0	0
 270	noun	22	210	0	5
-290	noun	3	230	0	25
 310	noun	1	200	0	47
 320	trigger	1	200	0	5
 350	noun	7	355	0	1

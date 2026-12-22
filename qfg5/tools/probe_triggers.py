@@ -2,8 +2,8 @@
 """Run every room's script-trigger hook in the trace host.   python tools/probe_triggers.py   -> docs/room_trigger_probe.tsv
 
 For every type 2 trigger polygon in the rooms' region data (docs/formats.md, "Triggers, exits and room changes") run build/roomtrace.exe with
-QFG5_TRIGGER=id, once per hero class. Columns: room, id, class (0..2), init (ok / partial), result (ran / crash / timeout), change (the
-room changes as room.view.entry, ';' separated) and calls (engine calls made, names only).
+QFG5_TRIGGER=id, once per hero class at noon, and again at 22:00 where noon leads to no room change. Columns: room, id, class (0..2), init (ok / partial), result (ran / crash / timeout), change (the
+room changes as room.view.entry, ';' separated), calls (engine calls made, names only) and hour.
 """
 import os, re, struct, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -21,9 +21,9 @@ def triggers(data):
         yield struct.unpack_from("<5I", data, at)  # type, a, b, c, d
 
 
-def probe(job):
+def probe(job, hour=12):
     room, dll, ident, cls = job
-    env = dict(os.environ, QFG5_TRIGGER=str(ident), QFG5_HERO_CLASS=str(cls))
+    env = dict(os.environ, QFG5_TRIGGER=str(ident), QFG5_HERO_CLASS=str(cls), QFG5_HOUR=str(hour))
     try:
         out = subprocess.run([HOST, os.path.join(GAME, "WData", "Rooms", "Room%03d.dll" % dll), "1"], env=env, capture_output=True,
                              timeout=20).stdout.decode("latin1")
@@ -43,6 +43,16 @@ def probe(job):
     return (room, ident, cls, init, result, ";".join(change), ";".join(calls))
 
 
+def probe_day_and_night(job):
+    """The probe at noon; if that leads nowhere, at 22:00 too (some ways open only at night)."""
+    row = probe(job)
+    if not row[5]:
+        night = probe(job, 22)
+        if night[5]:
+            return night + (22,)
+    return row + (12,)
+
+
 def main():
     cdn = qgm.spk_resources(os.path.join(GAME, "DATA", "CDN.SPK"))
     jobs = []
@@ -53,9 +63,9 @@ def main():
         for ident in sorted({d for (kind, a, b, c, d) in triggers(data) if kind == 2}):
             jobs += [(room, dll, ident, cls) for cls in range(3)]
     with ThreadPoolExecutor(8) as ex:
-        rows = list(ex.map(probe, jobs))
+        rows = list(ex.map(probe_day_and_night, jobs))
     with open(os.path.join(ROOT, "docs", "room_trigger_probe.tsv"), "w", newline="\n") as f:
-        f.write("room\tid\tclass\tinit\tresult\tchange\tcalls\n")
+        f.write("room\tid\tclass\tinit\tresult\tchange\tcalls\thour\n")
         for r in rows:
             f.write("\t".join(map(str, r)) + "\n")
     print(len(rows), "probes;", sum(r[4] == "ran" for r in rows), "ran;", sum(bool(r[5]) for r in rows), "change rooms")

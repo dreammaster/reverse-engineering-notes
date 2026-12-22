@@ -1,150 +1,150 @@
 room	noun	verb	init	result	change	calls
-200	1	1	partial	default		
-200	1	4	partial	default		
-200	2	1	partial	default		
-200	2	4	partial	default		
-200	3	1	partial	default		
-200	3	4	partial	handled		NewQGPage;RunDialogPage
-200	4	1	partial	default		
-200	4	4	partial	default		
-200	5	1	partial	default		
-200	5	4	partial	default		
-200	6	1	partial	default		
-200	6	4	partial	default		
-200	7	1	partial	default		
-200	7	4	partial	default		
-200	8	1	partial	default		
-200	8	4	partial	default		
-200	9	1	partial	default		
-200	9	4	partial	default		
-200	10	1	partial	default		
-200	10	4	partial	default		
-200	11	1	partial	default		
-200	11	4	partial	default		
-200	12	1	partial	default		
-200	12	4	partial	default		
-200	13	1	partial	default		
-200	13	4	partial	default		
-200	14	1	partial	default		
-200	14	4	partial	handled		Say
-200	15	1	partial	default		
-200	15	4	partial	default		
-200	16	1	partial	default		
-200	16	4	partial	default		
-200	17	1	partial	default		
-200	17	4	partial	default		
-200	18	1	partial	default		
-200	18	4	partial	default		
-200	19	1	partial	default		
-200	19	4	partial	default		
-200	20	1	partial	default		
-200	20	4	partial	handled		Say
-200	21	1	partial	handled		Say
-200	21	4	partial	default		
-200	22	1	partial	default		
-200	22	4	partial	default		
-200	23	1	partial	default		
-200	23	4	partial	default		
-200	24	1	partial	default		
-200	24	4	partial	default		
-200	25	1	partial	handled		Say
-200	25	4	partial	handled		NewQGPage;RunDialogPage
-200	26	1	partial	default		
-200	26	4	partial	default		
-200	27	1	partial	default		
-200	27	4	partial	default		
-200	28	1	partial	default		
-200	28	4	partial	default		
-200	29	1	partial	default		
-200	29	4	partial	default	320.0.0	NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_AddAtom;QGScript_AppCall;QGScript_UnlockControls;QGScript_Start
-200	30	1	partial	handled		Say
-200	30	4	partial	handled		Say
-200	31	1	partial	handled		Say
-200	31	4	partial	handled		Say
-200	32	1	partial	handled		Say
-200	32	4	partial	handled		Say
-200	33	1	partial	handled		Say
-200	33	4	partial	handled		Say
-200	34	1	partial	default		
-200	34	4	partial	default		
-200	35	1	partial	default		
-200	35	4	partial	default		
-200	36	1	partial	default		
-200	36	4	partial	default		
-200	38	1	partial	default		
-200	38	4	partial	default		
-200	39	1	partial	default		
-200	39	4	partial	default		
-200	40	1	partial	default		
-200	40	4	partial	default		
-200	41	1	partial	default		
-200	41	4	partial	default		
-200	42	1	partial	default		
-200	42	4	partial	default		
-200	43	1	partial	default		
-200	43	4	partial	default		QGInventory_AddItemSound
-200	44	1	partial	default		
-200	44	4	partial	default		
-200	45	1	partial	default		
-200	45	4	partial	default		
-200	46	1	partial	default		
-200	46	4	partial	default		
-200	47	1	partial	default		
-200	47	4	partial	default		
-200	48	1	partial	default		
-200	48	4	partial	default		
-200	50	1	partial	default		
-200	50	4	partial	default		
-200	51	1	partial	default		
-200	51	4	partial	default		
-200	52	1	partial	default		
-200	52	4	partial	default		
-200	53	1	partial	default		
-200	53	4	partial	default		
-200	54	1	partial	default		
-200	54	4	partial	default		
-200	57	1	partial	default		
-200	57	4	partial	default		
-200	58	1	partial	default		
-200	58	4	partial	default		
-200	59	1	partial	default		
-200	59	4	partial	default		
-200	60	1	partial	default		
-200	60	4	partial	default		
-200	61	1	partial	default		
-200	61	4	partial	default		
-200	62	1	partial	default		
-200	62	4	partial	default		
-200	63	1	partial	default		
-200	63	4	partial	default		
-200	66	1	partial	default		
-200	66	4	partial	default		
-200	68	1	partial	default		
-200	68	4	partial	default		
-200	70	1	partial	default		
-200	70	4	partial	default		
-200	71	1	partial	default		
-200	71	4	partial	default		
-200	72	1	partial	default		
-200	72	4	partial	default		
-200	73	1	partial	default		
-200	73	4	partial	default		
-200	74	1	partial	handled		Say
-200	74	4	partial	default		
-200	75	1	partial	handled		Say
-200	75	4	partial	default		
-200	76	1	partial	default		
-200	76	4	partial	default		QGInventory_AddItemSound
-200	77	1	partial	default		
-200	77	4	partial	default		
-200	78	1	partial	default		
-200	78	4	partial	default		
-200	79	1	partial	handled		Impl
-200	79	4	partial	handled		NewScript;QGScript_LockControls;QGScript_Say;QGScript_UnlockControls;QGScript_CallFn1;QGScript_Start
-200	80	1	partial	handled		Say
-200	80	4	partial	default		Say
-200	81	1	partial	handled		Say
-200	81	4	partial	default		Say
+200	1	1	ok	default		
+200	1	4	ok	default		
+200	2	1	ok	default		
+200	2	4	ok	default		
+200	3	1	ok	default		
+200	3	4	ok	default	310.0.0	NewScript;QGScript_SetCallback;QGScript_Add_3C;QGScript_LockControls;QGScript_AddAtom;QGScript_AppCall;QGScript_UnlockControls;QGScript_Start
+200	4	1	ok	default		
+200	4	4	ok	default		
+200	5	1	ok	default		
+200	5	4	ok	default		
+200	6	1	ok	default		
+200	6	4	ok	default		
+200	7	1	ok	default		
+200	7	4	ok	default		
+200	8	1	ok	default		
+200	8	4	ok	default		
+200	9	1	ok	default		
+200	9	4	ok	default		
+200	10	1	ok	default		
+200	10	4	ok	default		
+200	11	1	ok	default		
+200	11	4	ok	default		
+200	12	1	ok	default		
+200	12	4	ok	default		
+200	13	1	ok	default		
+200	13	4	ok	default		
+200	14	1	ok	default		
+200	14	4	ok	handled		NewQGPage;RunDialogPage
+200	15	1	ok	default		
+200	15	4	ok	default		
+200	16	1	ok	default		
+200	16	4	ok	default		
+200	17	1	ok	default		
+200	17	4	ok	default		
+200	18	1	ok	default		
+200	18	4	ok	default		
+200	19	1	ok	default		
+200	19	4	ok	default		
+200	20	1	ok	default		
+200	20	4	ok	handled		NewQGPage;RunDialogPage
+200	21	1	ok	handled		Say
+200	21	4	ok	default		
+200	22	1	ok	default		
+200	22	4	ok	default		
+200	23	1	ok	default		
+200	23	4	ok	default		
+200	24	1	ok	default		
+200	24	4	ok	default		
+200	25	1	ok	default		
+200	25	4	ok	default	340.0.0	NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_AddAtom;QGScript_AppCall;QGScript_UnlockControls;QGScript_Start
+200	26	1	ok	default		
+200	26	4	ok	default		
+200	27	1	ok	default		
+200	27	4	ok	default		
+200	28	1	ok	default		
+200	28	4	ok	default		
+200	29	1	ok	default		
+200	29	4	ok	default	320.0.0	NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_AddAtom;QGScript_AppCall;QGScript_UnlockControls;QGScript_Start
+200	30	1	ok	default		
+200	30	4	ok	handled		NewQGPage;RunDialogPage
+200	31	1	ok	default		
+200	31	4	ok	handled		NewQGPage;RunDialogPage
+200	32	1	ok	default		
+200	32	4	ok	handled		NewQGPage;RunDialogPage
+200	33	1	ok	default		
+200	33	4	ok	handled		NewQGPage;RunDialogPage
+200	34	1	ok	default		
+200	34	4	ok	default		
+200	35	1	ok	default		
+200	35	4	ok	default		
+200	36	1	ok	default		
+200	36	4	ok	default		
+200	38	1	ok	default		
+200	38	4	ok	default		
+200	39	1	ok	default		
+200	39	4	ok	default		
+200	40	1	ok	default		
+200	40	4	ok	default		
+200	41	1	ok	default		
+200	41	4	ok	default		
+200	42	1	ok	default		
+200	42	4	ok	default		
+200	43	1	ok	default		
+200	43	4	ok	default		QGInventory_AddItemSound
+200	44	1	ok	default		
+200	44	4	ok	default		
+200	45	1	ok	default		
+200	45	4	ok	default		
+200	46	1	ok	default		
+200	46	4	ok	default		
+200	47	1	ok	default		
+200	47	4	ok	default		
+200	48	1	ok	default		
+200	48	4	ok	default		
+200	50	1	ok	default		
+200	50	4	ok	default		
+200	51	1	ok	default		
+200	51	4	ok	default		
+200	52	1	ok	default		
+200	52	4	ok	default		
+200	53	1	ok	default		
+200	53	4	ok	default		
+200	54	1	ok	default		
+200	54	4	ok	default		
+200	57	1	ok	default		
+200	57	4	ok	default		
+200	58	1	ok	default		
+200	58	4	ok	default		
+200	59	1	ok	default		
+200	59	4	ok	default		
+200	60	1	ok	default		
+200	60	4	ok	default		
+200	61	1	ok	default		
+200	61	4	ok	default		
+200	62	1	ok	default		
+200	62	4	ok	default		
+200	63	1	ok	default		
+200	63	4	ok	default		
+200	66	1	ok	default		
+200	66	4	ok	default		
+200	68	1	ok	default		
+200	68	4	ok	default		
+200	70	1	ok	default		
+200	70	4	ok	default		
+200	71	1	ok	default		
+200	71	4	ok	default		
+200	72	1	ok	default		
+200	72	4	ok	default		
+200	73	1	ok	default		
+200	73	4	ok	default		
+200	74	1	ok	default		
+200	74	4	ok	default		
+200	75	1	ok	default		
+200	75	4	ok	default		
+200	76	1	ok	default		
+200	76	4	ok	default		QGInventory_AddItemSound
+200	77	1	ok	default		
+200	77	4	ok	default		
+200	78	1	ok	default		
+200	78	4	ok	default		
+200	79	1	ok	handled		Impl
+200	79	4	ok	handled		NewScript;QGScript_LockControls;QGScript_Say;QGScript_UnlockControls;QGScript_CallFn1;QGScript_Start
+200	80	1	ok	handled		Say
+200	80	4	ok	default		Say
+200	81	1	ok	handled		Say
+200	81	4	ok	default		Say
 210	1	1	ok	default		
 210	1	4	ok	handled		NewQGPage;RunDialogPage
 210	2	1	ok	default		
@@ -184,7 +184,7 @@ room	noun	verb	init	result	change	calls
 210	23	1	ok	default		
 210	23	4	ok	default		
 210	24	1	ok	default		
-210	24	4	ok	handled		NewScript;QGScript_LockControls;sub_4B7DD0;QGScript_UnlockControls;QGScript_Start
+210	24	4	ok	handled		NewQGPage;RunDialogPage
 210	25	1	ok	default		
 210	25	4	ok	default		
 210	26	1	ok	default		
@@ -192,7 +192,7 @@ room	noun	verb	init	result	change	calls
 210	27	1	ok	default		
 210	27	4	ok	handled		NewQGPage;RunDialogPage
 210	29	1	ok	default		
-210	29	4	ok	handled		Impl
+210	29	4	ok	handled		Say
 210	30	1	ok	default		
 210	30	4	ok	default		
 210	31	1	ok	default		
@@ -238,7 +238,7 @@ room	noun	verb	init	result	change	calls
 210	51	1	ok	default		
 210	51	4	ok	default		
 210	52	1	ok	default		
-210	52	4	ok	handled		EnableRegion;NewQGPage;RunDialogPage
+210	52	4	ok	handled		NewScript;QGScript_LockControls;sub_4B7DD0;QGScript_UnlockControls;QGScript_Start
 210	53	1	ok	default		
 210	53	4	ok	default		
 210	55	1	ok	default		
@@ -280,7 +280,7 @@ room	noun	verb	init	result	change	calls
 220	23	1	ok	default		
 220	23	4	ok	default		
 220	24	1	ok	default		
-220	24	4	ok	default		
+220	24	4	ok	handled		NewQGPage;RunDialogPage
 220	25	1	ok	default		
 220	25	4	ok	default		
 220	26	1	ok	default		
@@ -302,7 +302,7 @@ room	noun	verb	init	result	change	calls
 220	35	1	ok	default		
 220	35	4	ok	default		
 220	36	1	ok	default		
-220	36	4	ok	default		
+220	36	4	ok	handled		NewScript;sub_4C2790;QGScript_LockControls;QGScript_PostCmd102_EntryPoint;QGScript_PostCmd1B;QGScript_UnlockControls;QGScript_Say;QGScript_Start
 220	37	1	ok	handled		Say
 220	37	4	ok	handled		NewScript;QGScript_PostCmd1C;QGScript_LockControls;QGScript_UnlockControls;QGScript_Say;QGScript_Start
 220	38	1	ok	default		
@@ -384,7 +384,7 @@ room	noun	verb	init	result	change	calls
 230	5	1	ok	default		
 230	5	4	ok	default		
 230	6	1	ok	handled		Say
-230	6	4	ok	default		QGActor_HasSize;NewQGPage;RunDialogPage
+230	6	4	ok	default		QGActor_HasSize;Say
 230	7	1	ok	default		
 230	7	4	ok	default		
 230	8	1	ok	default		
@@ -394,10 +394,10 @@ room	noun	verb	init	result	change	calls
 230	10	1	ok	default		
 230	10	4	ok	default		
 230	14	1	ok	default		
-230	14	4	ok	handled		Say
+230	14	4	ok	handled	380.0.0	NewScript;QGScript_LockControls;QGScript_Say;QGScript_Add_2C;QGScript_AppCall;QGScript_UnlockControls;QGScript_Start
 230	15	1	ok	default		
 230	15	4	ok	default		
-230	16	1	ok	handled		Say
+230	16	1	ok	default		
 230	16	4	ok	default		
 230	17	1	ok	default		
 230	17	4	ok	default		
@@ -848,7 +848,7 @@ room	noun	verb	init	result	change	calls
 290	2	1	ok	default		
 290	2	4	ok	default		
 290	3	1	ok	default		
-290	3	4	ok	handled	230.0.25	FindObject;NewScript;QGScript_LockControls;QGScript_PostCmd1B;QGScript_SetRegionState_0;QGScript_Add_27;QGScript_PostCmd102_EntryPoint;QGScript_AppCall;QGScript_UnlockControls;QGScript_Start
+290	3	4	ok	handled		QGInventory_FindItem;NewScript;QGScript_LockControls;sub_4B7960;sub_4B80F0;QGScript_PostCmd102_EntryPoint;QGScript_UnlockControls;QGScript_CallFn2;QGScript_Start;Say
 290	4	1	ok	default		
 290	4	4	ok	default		
 290	5	1	ok	default		
@@ -977,62 +977,62 @@ room	noun	verb	init	result	change	calls
 310	27	4	ok	default		NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_PostCmd1B;QGScript_Add_2C;QGScript_AddAtom;QGScript_UnlockControls;QGScript_Start
 310	29	1	ok	default		
 310	29	4	ok	default		
-320	1	1	partial	default		
-320	1	4	partial	default		
-320	2	1	partial	default		
-320	2	4	partial	default		
-320	3	1	partial	default		
-320	3	4	partial	default		
-320	4	1	partial	default		
-320	4	4	partial	handled		NewScript;QGScript_LockControls;sub_4B80F0;QGScript_PostCmd1B;QGApp_Random;QGScript_Add_2C;QGScript_UnlockControls;sub_4C2790;QGScript_Say;QGScript_Start
-320	5	1	partial	default		
-320	5	4	partial	default		
-320	6	1	partial	default		
-320	6	4	partial	default		
-320	7	1	partial	default		
-320	7	4	partial	default		
-320	8	1	partial	default		
-320	8	4	partial	default		
-320	9	1	partial	default		
-320	9	4	partial	default		
-320	10	1	partial	default		
-320	10	4	partial	default		
-320	11	1	partial	default		
-320	11	4	partial	default		
-320	12	1	partial	default		
-320	12	4	partial	default		
-320	13	1	partial	default		
-320	13	4	partial	default		
-320	14	1	partial	default		
-320	14	4	partial	default		
-320	15	1	partial	default		
-320	15	4	partial	default		
-320	16	1	partial	default		
-320	16	4	partial	default		
-320	17	1	partial	default		
-320	17	4	partial	default		
-320	18	1	partial	default		
-320	18	4	partial	default		
-320	19	1	partial	default		
-320	19	4	partial	default		
-320	20	1	partial	default		
-320	20	4	partial	default		
-320	21	1	partial	default		
-320	21	4	partial	default		
-320	22	1	partial	default		
-320	22	4	partial	default		
-320	23	1	partial	default		
-320	23	4	partial	default		
-320	24	1	partial	default		
-320	24	4	partial	default		
-320	25	1	partial	default		
-320	25	4	partial	default		
-320	26	1	partial	default		
-320	26	4	partial	default		
-320	27	1	partial	default		
-320	27	4	partial	default		
-320	28	1	partial	default		
-320	28	4	partial	default		
+320	1	1	ok	default		
+320	1	4	ok	default		
+320	2	1	ok	default		
+320	2	4	ok	default		
+320	3	1	ok	default		
+320	3	4	ok	default		
+320	4	1	ok	default		
+320	4	4	ok	handled		NewScript;QGScript_LockControls;sub_4B80F0;QGScript_PostCmd1B;QGApp_Random;QGScript_Add_2C;QGScript_UnlockControls;sub_4C2790;QGScript_Say;QGScript_Start
+320	5	1	ok	default		
+320	5	4	ok	default		
+320	6	1	ok	default		
+320	6	4	ok	default		
+320	7	1	ok	default		
+320	7	4	ok	default		
+320	8	1	ok	default		
+320	8	4	ok	default		
+320	9	1	ok	default		
+320	9	4	ok	default		
+320	10	1	ok	default		
+320	10	4	ok	default		
+320	11	1	ok	default		
+320	11	4	ok	default		
+320	12	1	ok	default		
+320	12	4	ok	default		
+320	13	1	ok	default		
+320	13	4	ok	default		
+320	14	1	ok	default		
+320	14	4	ok	default		
+320	15	1	ok	default		
+320	15	4	ok	default		
+320	16	1	ok	default		
+320	16	4	ok	default		
+320	17	1	ok	default		
+320	17	4	ok	default		
+320	18	1	ok	default		
+320	18	4	ok	default		
+320	19	1	ok	default		
+320	19	4	ok	default		
+320	20	1	ok	default		
+320	20	4	ok	default		
+320	21	1	ok	default		
+320	21	4	ok	default		
+320	22	1	ok	default		
+320	22	4	ok	default		
+320	23	1	ok	default		
+320	23	4	ok	default		
+320	24	1	ok	default		
+320	24	4	ok	default		
+320	25	1	ok	default		
+320	25	4	ok	default		
+320	26	1	ok	default		
+320	26	4	ok	default		
+320	27	1	ok	default		
+320	27	4	ok	default		
+320	28	1	ok	default		
+320	28	4	ok	default		
 340	2	1	ok	handled		Impl
 340	2	4	ok	handled		Impl
 340	3	1	ok	default		
@@ -1213,62 +1213,62 @@ room	noun	verb	init	result	change	calls
 360	30	4	ok	handled		
 360	31	1	ok	handled		Impl
 360	31	4	ok	handled		
-370	1	1	ok	default		
-370	1	4	ok	default		
-370	2	1	ok	default		
+370	1	1	ok	handled		
+370	1	4	ok	handled		
+370	2	1	ok	handled		
 370	2	4	ok	handled		
-370	3	1	ok	default		
-370	3	4	ok	default		
-370	4	1	ok	default		
+370	3	1	ok	handled		
+370	3	4	ok	handled		
+370	4	1	ok	handled		
 370	4	4	ok	handled		
-370	5	1	ok	default		
-370	5	4	ok	handled		NewScript;QGScript_Add_3C;QGScript_PostCmd102_EntryPoint;QGScript_ShowDialogPage;QGScript_Start
-370	6	1	ok	default		
-370	6	4	ok	default		
-370	7	1	ok	default		
-370	7	4	ok	default		
-370	8	1	ok	default		
-370	8	4	ok	default		
-370	10	1	ok	default		
-370	10	4	ok	default		
-370	11	1	ok	default		
-370	11	4	ok	default		
-370	12	1	ok	default		
-370	12	4	ok	default		
-370	13	1	ok	default		
-370	13	4	ok	default		
-370	14	1	ok	default		
-370	14	4	ok	handled		Say
-370	15	1	ok	default		
-370	15	4	ok	default		
-370	16	1	ok	default		
-370	16	4	ok	default		
-370	17	1	ok	default		
-370	17	4	ok	handled		sub_42CAB0;sub_42CAB0;sub_42CAB0;sub_42CAB0;NewScript;QGScript_LockControls;QGScript_PostCmd102_EntryPoint;QGScript_Add_27;QGScript_Add_2C;QGScript_UnlockControls;QGScript_ShowDialogPage;QGScript_Start
-370	18	1	ok	default		
-370	18	4	ok	default		
-370	20	1	ok	default		
-370	20	4	ok	default		
-370	21	1	ok	default		
-370	21	4	ok	handled		Say
-370	22	1	ok	default		
-370	22	4	ok	handled		Say
-370	23	1	ok	default		
-370	23	4	ok	handled		NewScript;QGScript_Add_3C;QGScript_PostCmd102_EntryPoint;QGScript_ShowDialogPage;QGScript_Start
-370	25	1	ok	default		
-370	25	4	ok	default		
-370	26	1	ok	default		
-370	26	4	ok	default		
-370	27	1	ok	default		
+370	5	1	ok	handled		
+370	5	4	ok	handled		
+370	6	1	ok	handled		
+370	6	4	ok	handled		
+370	7	1	ok	handled		
+370	7	4	ok	handled		
+370	8	1	ok	handled		
+370	8	4	ok	handled		
+370	10	1	ok	handled		
+370	10	4	ok	handled		
+370	11	1	ok	handled		
+370	11	4	ok	handled		
+370	12	1	ok	handled		
+370	12	4	ok	handled		
+370	13	1	ok	handled		
+370	13	4	ok	handled		
+370	14	1	ok	handled		
+370	14	4	ok	handled		
+370	15	1	ok	handled		
+370	15	4	ok	handled		
+370	16	1	ok	handled		
+370	16	4	ok	handled		
+370	17	1	ok	handled		
+370	17	4	ok	handled		
+370	18	1	ok	handled		
+370	18	4	ok	handled		
+370	20	1	ok	handled		
+370	20	4	ok	handled		
+370	21	1	ok	handled		
+370	21	4	ok	handled		
+370	22	1	ok	handled		
+370	22	4	ok	handled		
+370	23	1	ok	handled		
+370	23	4	ok	handled		
+370	25	1	ok	handled		
+370	25	4	ok	handled		
+370	26	1	ok	handled		
+370	26	4	ok	handled		
+370	27	1	ok	handled		
 370	27	4	ok	handled		
-370	31	1	ok	default		
-370	31	4	ok	default		
-370	33	1	ok	default		
-370	33	4	ok	default		
-370	35	1	ok	default		
+370	31	1	ok	handled		
+370	31	4	ok	handled		
+370	33	1	ok	handled		
+370	33	4	ok	handled		
+370	35	1	ok	handled		
 370	35	4	ok	handled		
-370	36	1	ok	default		
-370	36	4	ok	default		
+370	36	1	ok	handled		
+370	36	4	ok	handled		
 380	1	1	ok	default		
 380	1	4	ok	default		
 380	2	1	ok	default		
@@ -1407,60 +1407,60 @@ room	noun	verb	init	result	change	calls
 390	72	4	partial	crash		NewQGPage
 390	73	1	partial	handled		Say
 390	73	4	partial	handled		Say
-400	1	1	partial	default		
-400	1	4	partial	default		
-400	2	1	partial	default		
-400	2	4	partial	default		
-400	3	1	partial	default		
-400	3	4	partial	default		
-400	4	1	partial	default		
-400	4	4	partial	default		
-400	5	1	partial	default		
-400	5	4	partial	default		
-400	6	1	partial	default		
-400	6	4	partial	default		
-400	7	1	partial	default		
-400	7	4	partial	default		
-400	8	1	partial	default		
-400	8	4	partial	handled		Say
-400	9	1	partial	default		
-400	9	4	partial	default		
-400	10	1	partial	default		
-400	10	4	partial	default		
-400	11	1	partial	default		
-400	11	4	partial	default		
-400	12	1	partial	default		
-400	12	4	partial	handled		QGCharacter_Set_cmd00;NewScript;QGScript_SetCallback;QGScript_LockControls;sub_4B7DD0;QGScript_PostCmd10D;QGScript_PostCmd1B;QGScript_PostCmd1B;QGScript_Add_27;QGScript_SetVar_4B8930;QGScript_AddAtom;QGScript_Start
-400	14	1	partial	handled		
-400	14	4	partial	default		
-400	15	1	partial	handled		
-400	15	4	partial	default		
-400	16	1	partial	handled		
-400	16	4	partial	default		
-400	17	1	partial	handled		
-400	17	4	partial	default		
-400	18	1	partial	handled		
-400	18	4	partial	default		
-400	19	1	partial	default		
-400	19	4	partial	default		
-400	20	1	partial	default		
-400	20	4	partial	default		Impl
-400	21	1	partial	default		
-400	21	4	partial	default		
-400	22	1	partial	default		
-400	22	4	partial	handled		Impl
-400	23	1	partial	default		
-400	23	4	partial	default		
-400	24	1	partial	default		
-400	24	4	partial	default		
-400	25	1	partial	default		
-400	25	4	partial	handled		Impl
-400	26	1	partial	handled		
-400	26	4	partial	default		
-400	27	1	partial	handled		Say
-400	27	4	partial	handled		Say
-400	64	1	partial	default		
-400	64	4	partial	default		
+400	1	1	ok	default		
+400	1	4	ok	default		
+400	2	1	ok	default		
+400	2	4	ok	default		
+400	3	1	ok	default		
+400	3	4	ok	default		
+400	4	1	ok	default		
+400	4	4	ok	default		
+400	5	1	ok	default		
+400	5	4	ok	default		
+400	6	1	ok	default		
+400	6	4	ok	default		
+400	7	1	ok	default		
+400	7	4	ok	default		
+400	8	1	ok	default		
+400	8	4	ok	handled		Say
+400	9	1	ok	default		
+400	9	4	ok	default		
+400	10	1	ok	default		
+400	10	4	ok	default		
+400	11	1	ok	default		
+400	11	4	ok	default		
+400	12	1	ok	default		
+400	12	4	ok	handled		QGCharacter_Set_cmd00;NewScript;QGScript_SetCallback;QGScript_LockControls;sub_4B7DD0;QGScript_PostCmd10D;QGScript_PostCmd1B;QGScript_PostCmd1B;QGScript_Add_27;QGScript_SetVar_4B8930;QGScript_AddAtom;QGScript_Start
+400	14	1	ok	handled		
+400	14	4	ok	default		
+400	15	1	ok	handled		
+400	15	4	ok	default		
+400	16	1	ok	handled		
+400	16	4	ok	default		
+400	17	1	ok	handled		
+400	17	4	ok	default		
+400	18	1	ok	handled		
+400	18	4	ok	default		
+400	19	1	ok	default		
+400	19	4	ok	default		
+400	20	1	ok	default		
+400	20	4	ok	default		Impl
+400	21	1	ok	default		
+400	21	4	ok	default		
+400	22	1	ok	default		
+400	22	4	ok	handled		Impl
+400	23	1	ok	default		
+400	23	4	ok	default		
+400	24	1	ok	default		
+400	24	4	ok	default		
+400	25	1	ok	default		
+400	25	4	ok	handled		Impl
+400	26	1	ok	handled		
+400	26	4	ok	default		
+400	27	1	ok	handled		Say
+400	27	4	ok	handled		Say
+400	64	1	ok	default		
+400	64	4	ok	default		
 410	1	1	ok	default		
 410	1	4	ok	default		
 410	2	1	ok	default		
@@ -1533,444 +1533,444 @@ room	noun	verb	init	result	change	calls
 415	11	4	ok	default		
 415	12	1	ok	default		
 415	12	4	ok	default		
-420	1	1	partial	default		
-420	1	4	partial	crash		
-420	2	1	partial	default		
-420	2	4	partial	default		
-420	3	1	partial	default		
-420	3	4	partial	default		
-420	4	1	partial	default		
-420	4	4	partial	default		
-420	5	1	partial	default		
-420	5	4	partial	default		
-420	6	1	partial	default		
-420	6	4	partial	default		
-420	7	1	partial	default		
-420	7	4	partial	default		
-420	8	1	partial	default		
-420	8	4	partial	default		
-420	9	1	partial	default		
-420	9	4	partial	default		
-420	10	1	partial	default		
-420	10	4	partial	default		
-420	11	1	partial	default		
-420	11	4	partial	default		
-420	12	1	partial	default		
-420	12	4	partial	default		
-440	1	1	partial	default		
-440	1	4	partial	default		
-440	2	1	partial	default		
-440	2	4	partial	default		
-440	3	1	partial	default		
-440	3	4	partial	default		
-440	4	1	partial	default		
-440	4	4	partial	default		
-440	5	1	partial	default		
-440	5	4	partial	default		
-440	6	1	partial	default		
-440	6	4	partial	default		
-440	7	1	partial	default		
-440	7	4	partial	default		
-440	8	1	partial	default		
-440	8	4	partial	default		
-440	9	1	partial	default		
-440	9	4	partial	default		
-440	11	1	partial	default		
-440	11	4	partial	default		
-440	12	1	partial	default		
-440	12	4	partial	default		
-440	13	1	partial	default		
-440	13	4	partial	handled		NewQGPage;RunDialogPage
-440	14	1	partial	default		
-440	14	4	partial	handled		NewQGPage;RunDialogPage
-440	15	1	partial	default		
-440	15	4	partial	default		
-440	16	1	partial	default		
-440	16	4	partial	handled		NewQGPage;RunDialogPage
-440	17	1	partial	default		
-440	17	4	partial	handled		NewQGPage;RunDialogPage
-440	18	1	partial	default		
-440	18	4	partial	default		
-440	19	1	partial	default		
-440	19	4	partial	default		
-440	20	1	partial	default		
-440	20	4	partial	default		
-440	21	1	partial	default		
-440	21	4	partial	default		
-440	22	1	partial	default		
-440	22	4	partial	default		
-440	23	1	partial	default		
-440	23	4	partial	default		
-440	25	1	partial	default		
-440	25	4	partial	default		
-440	26	1	partial	default		
-440	26	4	partial	default		
-440	27	1	partial	default		
-440	27	4	partial	default		
-440	28	1	partial	default		
-440	28	4	partial	default		
-440	35	1	partial	default		
-440	35	4	partial	default		
-440	36	1	partial	default		
-440	36	4	partial	default		
-450	1	1	partial	default		
-450	1	4	partial	default		
-450	2	1	partial	default		
-450	2	4	partial	default		
-450	3	1	partial	default		
-450	3	4	partial	default		
-450	4	1	partial	default		
-450	4	4	partial	default		
-450	5	1	partial	default		
-450	5	4	partial	default		
-450	6	1	partial	default		
-450	6	4	partial	default		
-450	7	1	partial	default		
-450	7	4	partial	default		
-450	8	1	partial	default		
-450	8	4	partial	default		
-450	9	1	partial	default		
-450	9	4	partial	default		
-450	10	1	partial	default		
-450	10	4	partial	handled		NewScript;sub_4B7DD0;QGScript_ShowDialogPage;QGScript_Start
-450	11	1	partial	default		
-450	11	4	partial	handled		NewScript;sub_4B7DD0;QGScript_ShowDialogPage;QGScript_Start
-450	12	1	partial	default		
-450	12	4	partial	default		
-450	13	1	partial	default		
-450	13	4	partial	default		
-450	14	1	partial	default		
-450	14	4	partial	default		
-450	15	1	partial	default		
-450	15	4	partial	default		
-450	17	1	partial	default		
-450	17	4	partial	default		
-450	18	1	partial	default		
-450	18	4	partial	default		
-450	20	1	partial	default		
-450	20	4	partial	default		
-450	21	1	partial	default		
-450	21	4	partial	default		
-450	22	1	partial	default		
-450	22	4	partial	default		
-450	23	1	partial	default		
-450	23	4	partial	default		
-450	24	1	partial	default		
-450	24	4	partial	default		
-450	25	1	partial	default		
-450	25	4	partial	handled		NewScript;QGScript_LockControls;QGScript_SoundMgrOp;QGScript_SoundMgrOp;sub_4B7DD0;QGScript_Add_27;QGScript_Add_2C;QGScript_UnlockControls;QGScript_Add_27;QGScript_Add_2C;QGScript_Start
-450	26	1	partial	default		
-450	26	4	partial	default	440.0.10	NewScript;QGScript_LockControls;sub_4B80F0;QGScript_AppCall;QGScript_UnlockControls;QGScript_Start;StartMusic
-450	27	1	partial	default		
-450	27	4	partial	default		
-450	28	1	partial	default		
-450	28	4	partial	default		
-450	29	1	partial	default		
-450	29	4	partial	default		
-450	30	1	partial	default		
-450	30	4	partial	default		
-450	31	1	partial	default		
-450	31	4	partial	default		
-450	32	1	partial	default		
-450	32	4	partial	default		
-450	33	1	partial	default		
-450	33	4	partial	default		
-450	35	1	partial	default		
-450	35	4	partial	default		
-450	36	1	partial	default		
-450	36	4	partial	default		
-450	37	1	partial	default		
-450	37	4	partial	default		
-450	38	1	partial	default		
-450	38	4	partial	default		
-450	39	1	partial	default		
-450	39	4	partial	crash		
-450	40	1	partial	default		
-450	40	4	partial	default		
-450	41	1	partial	default		
-450	41	4	partial	default		
-450	42	1	partial	default		
-450	42	4	partial	default		
-450	43	1	partial	default		
-450	43	4	partial	default		
-450	44	1	partial	default		
-450	44	4	partial	default		
-450	47	1	partial	default		
-450	47	4	partial	default		
-450	48	1	partial	default		
-450	48	4	partial	default		
-450	49	1	partial	default		
-450	49	4	partial	default		
-450	50	1	partial	default		
-450	50	4	partial	default		
-450	51	1	partial	default		
-450	51	4	partial	handled		NewScript;QGScript_LockControls;QGScript_SoundMgrOp;QGScript_SoundMgrOp;GetEntryPoint;QGScript_Add_51;QGScript_SetRegionState_0;QGScript_SetRegionState_0;QGScript_PostCmd10D;sub_4B8000;QGScript_Add_27;QGScript_Add_2C;sub_4B7DD0;QGScript_Add_27;QGScript_Add_2C;QGScript_CallTarget20_v04;QGScript_Say;sub_4B7CD0;QGScript_CallTarget20_v08;QGScript_Add_51;QGScript_PostCmd102_EntryPoint;QGScript_SetRegionState_1;QGScript_SetRegionState_1;sub_4B8000;QGScript_UnlockControls;QGScript_Start
-450	53	1	partial	default		
-450	53	4	partial	handled		NewScript;QGScript_PostCmd102_EntryPoint;QGScript_ShowDialogPage;QGScript_Start
-450	57	1	partial	default		
-450	57	4	partial	default		
-450	58	1	partial	default		
-450	58	4	partial	default		
-450	59	1	partial	default		
-450	59	4	partial	default		
-450	60	1	partial	default		
-450	60	4	partial	default		
-450	61	1	partial	default		
-450	61	4	partial	default		
-450	62	1	partial	default		
-450	62	4	partial	default		
-450	64	1	partial	default		
-450	64	4	partial	default		
-450	65	1	partial	default		
-450	65	4	partial	default		
-450	67	1	partial	default		
-450	67	4	partial	default		
-450	68	1	partial	default		
-450	68	4	partial	default		
-450	69	1	partial	default		
-450	69	4	partial	default		
-450	70	1	partial	default		
-450	70	4	partial	default		
-460	2	1	partial	default		
-460	2	4	partial	default		
-460	3	1	partial	default		
-460	3	4	partial	default		
-460	4	1	partial	default		
-460	4	4	partial	default		
-460	5	1	partial	default		
-460	5	4	partial	default		
-460	6	1	partial	default		
-460	6	4	partial	default		
-460	7	1	partial	default		
-460	7	4	partial	default		
-460	8	1	partial	default		
-460	8	4	partial	default		
-460	9	1	partial	default		
-460	9	4	partial	default		
-460	10	1	partial	default		
-460	10	4	partial	default		
-460	11	1	partial	default		
-460	11	4	partial	default		
-460	12	1	partial	default		
-460	12	4	partial	default		
-460	13	1	partial	default		
-460	13	4	partial	default		
-460	14	1	partial	default		
-460	14	4	partial	default		
-460	15	1	partial	default		
-460	15	4	partial	default		
-460	16	1	partial	default		
-460	16	4	partial	default		
-460	18	1	partial	default		
-460	18	4	partial	default		
-460	19	1	partial	default		
-460	19	4	partial	default		
-460	20	1	partial	default		
-460	20	4	partial	default		
-460	21	1	partial	default		
-460	21	4	partial	default		
-460	22	1	partial	default		
-460	22	4	partial	default		
-460	23	1	partial	default		
-460	23	4	partial	handled		Say
-460	25	1	partial	default		
-460	25	4	partial	default		
-460	26	1	partial	default		
-460	26	4	partial	default		
-470	1	1	partial	default		
-470	1	4	partial	default		QGTalkMgr_GetCurrentTalker
-470	2	1	partial	default		
-470	2	4	partial	default		QGTalkMgr_GetCurrentTalker
-470	3	1	partial	default		
-470	3	4	partial	default		QGTalkMgr_GetCurrentTalker
-470	4	1	partial	default		
-470	4	4	partial	default		QGTalkMgr_GetCurrentTalker
-470	5	1	partial	default		
-470	5	4	partial	default		QGTalkMgr_GetCurrentTalker
-470	6	1	partial	default		
-470	6	4	partial	default		QGTalkMgr_GetCurrentTalker
-470	7	1	partial	default		
-470	7	4	partial	default		QGTalkMgr_GetCurrentTalker
-470	8	1	partial	default		
-470	8	4	partial	default		QGTalkMgr_GetCurrentTalker
-470	9	1	partial	default		
-470	9	4	partial	default		QGTalkMgr_GetCurrentTalker
-470	10	1	partial	default		
-470	10	4	partial	default		QGTalkMgr_GetCurrentTalker
-470	11	1	partial	default		
-470	11	4	partial	default		QGTalkMgr_GetCurrentTalker
-470	12	1	partial	default		
-470	12	4	partial	default		QGTalkMgr_GetCurrentTalker
-470	13	1	partial	default		
-470	13	4	partial	default		QGTalkMgr_GetCurrentTalker
-470	14	1	partial	default		
-470	14	4	partial	default		QGTalkMgr_GetCurrentTalker
-470	15	1	partial	default		
-470	15	4	partial	default		QGTalkMgr_GetCurrentTalker
-470	16	1	partial	default		
-470	16	4	partial	default		QGTalkMgr_GetCurrentTalker
-470	17	1	partial	default		
-470	17	4	partial	default		QGTalkMgr_GetCurrentTalker
-470	18	1	partial	default		
-470	18	4	partial	default		QGTalkMgr_GetCurrentTalker
-470	19	1	partial	default		
-470	19	4	partial	default		QGTalkMgr_GetCurrentTalker
-470	20	1	partial	default		
-470	20	4	partial	default		QGTalkMgr_GetCurrentTalker
-470	21	1	partial	default		
-470	21	4	partial	default		QGTalkMgr_GetCurrentTalker
-470	22	1	partial	default		
-470	22	4	partial	default		QGTalkMgr_GetCurrentTalker
-470	23	1	partial	default		
-470	23	4	partial	default		QGTalkMgr_GetCurrentTalker
-470	24	1	partial	default		
-470	24	4	partial	default		QGTalkMgr_GetCurrentTalker
-470	26	1	partial	default		
-470	26	4	partial	default		QGTalkMgr_GetCurrentTalker
-480	1	1	partial	default		
-480	1	4	partial	default		
-480	2	1	partial	default		
-480	2	4	partial	default		
-480	3	1	partial	default		
-480	3	4	partial	default		
-480	4	1	partial	default		
-480	4	4	partial	handled		
-480	5	1	partial	default		
-480	5	4	partial	default		
-480	6	1	partial	default		
-480	6	4	partial	handled		
-480	7	1	partial	default		
-480	7	4	partial	default		
-480	8	1	partial	default		
-480	8	4	partial	default		
-480	9	1	partial	default		
-480	9	4	partial	default		
-480	10	1	partial	default		
-480	10	4	partial	handled		NewQGPage;RunDialogPage
-480	11	1	partial	default		
-480	11	4	partial	default		
-480	12	1	partial	default		
-480	12	4	partial	handled		
-480	13	1	partial	default		
-480	13	4	partial	default		
-480	14	1	partial	default		
-480	14	4	partial	default		
-480	15	1	partial	default		
-480	15	4	partial	default		
-480	19	1	partial	default		
-480	19	4	partial	default		
-480	20	1	partial	default		
-480	20	4	partial	default		
-500	1	1	partial	default		
-500	1	4	partial	default		
-500	2	1	partial	default		
-500	2	4	partial	default		
-500	3	1	partial	default		
-500	3	4	partial	default		
-500	5	1	partial	default		
-500	5	4	partial	default		
-500	6	1	partial	default		
-500	6	4	partial	default		
-500	7	1	partial	default		
-500	7	4	partial	default		
-500	8	1	partial	default		
-500	8	4	partial	default		
-500	9	1	partial	default		
-500	9	4	partial	default		
-500	10	1	partial	default		
-500	10	4	partial	default		
-500	11	1	partial	default		
-500	11	4	partial	default		
-500	12	1	partial	default		
-500	12	4	partial	default		
-500	13	1	partial	default		
-500	13	4	partial	default		
-500	14	1	partial	default		
-500	14	4	partial	default		
-500	15	1	partial	default		
-500	15	4	partial	default		
-500	17	1	partial	default		
-500	17	4	partial	default		
-500	18	1	partial	default		
-500	18	4	partial	default		
-500	19	1	partial	default		
-500	19	4	partial	default		
-500	20	1	partial	default		
-500	20	4	partial	default		
-500	21	1	partial	default		
-500	21	4	partial	default		
-500	22	1	partial	default		
-500	22	4	partial	default		
-500	23	1	partial	default		
-500	23	4	partial	default		
-500	26	1	partial	default		
-500	26	4	partial	default		
-500	27	1	partial	default		
-500	27	4	partial	handled		NewQGPage;RunDialogPage
-500	28	1	partial	default		
-500	28	4	partial	default		
-500	29	1	partial	default		
-500	29	4	partial	default		
-500	30	1	partial	default		
-500	30	4	partial	default		
-500	31	1	partial	default		
-500	31	4	partial	default		
-500	32	1	partial	default		
-500	32	4	partial	default		
-500	33	1	partial	default		
-500	33	4	partial	default		
-500	34	1	partial	default		
-500	34	4	partial	default		
-500	35	1	partial	default		
-500	35	4	partial	default		
-500	36	1	partial	default		
-500	36	4	partial	default		
-500	37	1	partial	default		
-500	37	4	partial	handled		NewQGPage;RunDialogPage
-500	38	1	partial	default		
-500	38	4	partial	default		
-500	39	1	partial	default		
-500	39	4	partial	default		
-500	40	1	partial	default		
-500	40	4	partial	default		
-500	41	1	partial	default		
-500	41	4	partial	default		
-500	42	1	partial	default		
-500	42	4	partial	default		
-500	43	1	partial	default		
-500	43	4	partial	default		
-500	44	1	partial	default		
-500	44	4	partial	default		
-500	45	1	partial	default		
-500	45	4	partial	default		
-500	46	1	partial	default		
-500	46	4	partial	default		
-500	47	1	partial	default		
-500	47	4	partial	default		
-500	48	1	partial	default		
-500	48	4	partial	default		
-500	49	1	partial	default		
-500	49	4	partial	handled		NewQGPage;RunDialogPage
-500	50	1	partial	default		
-500	50	4	partial	handled		
-500	51	1	partial	default		
-500	51	4	partial	default		
-500	52	1	partial	default		
-500	52	4	partial	default		
-500	53	1	partial	default		
-500	53	4	partial	default		
-500	54	1	partial	default		
-500	54	4	partial	default		
-500	55	1	partial	default		
-500	55	4	partial	default		
-500	56	1	partial	default		
-500	56	4	partial	default		
-500	57	1	partial	default		
-500	57	4	partial	default		
-500	58	1	partial	default		
-500	58	4	partial	default		
-500	59	1	partial	default		
-500	59	4	partial	default		
+420	1	1	ok	handled		
+420	1	4	ok	handled		
+420	2	1	ok	handled		
+420	2	4	ok	handled		
+420	3	1	ok	handled		
+420	3	4	ok	handled		
+420	4	1	ok	handled		
+420	4	4	ok	handled		
+420	5	1	ok	handled		
+420	5	4	ok	handled		
+420	6	1	ok	handled		
+420	6	4	ok	handled		
+420	7	1	ok	handled		
+420	7	4	ok	handled		
+420	8	1	ok	handled		
+420	8	4	ok	handled		
+420	9	1	ok	handled		
+420	9	4	ok	handled		
+420	10	1	ok	handled		
+420	10	4	ok	handled		
+420	11	1	ok	handled		
+420	11	4	ok	handled		
+420	12	1	ok	handled		
+420	12	4	ok	handled		
+440	1	1	ok	default		
+440	1	4	ok	default		
+440	2	1	ok	default		
+440	2	4	ok	default		
+440	3	1	ok	default		
+440	3	4	ok	default		
+440	4	1	ok	default		
+440	4	4	ok	default		
+440	5	1	ok	default		
+440	5	4	ok	default		
+440	6	1	ok	default		
+440	6	4	ok	default		
+440	7	1	ok	default		
+440	7	4	ok	default		
+440	8	1	ok	default		
+440	8	4	ok	default		
+440	9	1	ok	default		
+440	9	4	ok	default		
+440	11	1	ok	default		
+440	11	4	ok	default		
+440	12	1	ok	default		
+440	12	4	ok	default		
+440	13	1	ok	default		
+440	13	4	ok	handled		NewQGPage;RunDialogPage
+440	14	1	ok	default		
+440	14	4	ok	handled		NewQGPage;RunDialogPage
+440	15	1	ok	default		
+440	15	4	ok	default		
+440	16	1	ok	default		
+440	16	4	ok	handled		NewQGPage;RunDialogPage
+440	17	1	ok	default		
+440	17	4	ok	handled		NewQGPage;RunDialogPage
+440	18	1	ok	default		
+440	18	4	ok	default		
+440	19	1	ok	default		
+440	19	4	ok	default		
+440	20	1	ok	default		
+440	20	4	ok	default		
+440	21	1	ok	default		
+440	21	4	ok	default		
+440	22	1	ok	default		
+440	22	4	ok	default		
+440	23	1	ok	default		
+440	23	4	ok	default		
+440	25	1	ok	default		
+440	25	4	ok	default		
+440	26	1	ok	default		
+440	26	4	ok	default		
+440	27	1	ok	default		
+440	27	4	ok	default		
+440	28	1	ok	default		
+440	28	4	ok	default		
+440	35	1	ok	default		
+440	35	4	ok	default		
+440	36	1	ok	default		
+440	36	4	ok	default		
+450	1	1	ok	default		
+450	1	4	ok	default		
+450	2	1	ok	default		
+450	2	4	ok	default		
+450	3	1	ok	default		
+450	3	4	ok	default		
+450	4	1	ok	default		
+450	4	4	ok	default		
+450	5	1	ok	default		
+450	5	4	ok	default		
+450	6	1	ok	default		
+450	6	4	ok	default		
+450	7	1	ok	default		
+450	7	4	ok	default		
+450	8	1	ok	default		
+450	8	4	ok	default		
+450	9	1	ok	default		
+450	9	4	ok	default		
+450	10	1	ok	default		
+450	10	4	ok	handled		NewScript;sub_4B7DD0;QGScript_ShowDialogPage;QGScript_Start
+450	11	1	ok	default		
+450	11	4	ok	handled		NewScript;sub_4B7DD0;QGScript_ShowDialogPage;QGScript_Start
+450	12	1	ok	default		
+450	12	4	ok	default		
+450	13	1	ok	default		
+450	13	4	ok	default		
+450	14	1	ok	default		
+450	14	4	ok	default		
+450	15	1	ok	default		
+450	15	4	ok	default		
+450	17	1	ok	default		
+450	17	4	ok	default		
+450	18	1	ok	default		
+450	18	4	ok	default		
+450	20	1	ok	default		
+450	20	4	ok	default		
+450	21	1	ok	default		
+450	21	4	ok	default		
+450	22	1	ok	default		
+450	22	4	ok	default		
+450	23	1	ok	default		
+450	23	4	ok	default		
+450	24	1	ok	default		
+450	24	4	ok	default		
+450	25	1	ok	default		
+450	25	4	ok	handled		NewScript;QGScript_LockControls;QGScript_SoundMgrOp;QGScript_SoundMgrOp;sub_4B7DD0;QGScript_Add_27;QGScript_Add_2C;QGScript_UnlockControls;QGScript_Add_27;QGScript_Add_2C;QGScript_Start
+450	26	1	ok	default		
+450	26	4	ok	default	440.0.10	NewScript;QGScript_LockControls;sub_4B80F0;QGScript_AppCall;QGScript_UnlockControls;QGScript_Start;StartMusic
+450	27	1	ok	default		
+450	27	4	ok	default		
+450	28	1	ok	default		
+450	28	4	ok	default		
+450	29	1	ok	default		
+450	29	4	ok	default		
+450	30	1	ok	default		
+450	30	4	ok	default		
+450	31	1	ok	default		
+450	31	4	ok	default		
+450	32	1	ok	default		
+450	32	4	ok	default		
+450	33	1	ok	default		
+450	33	4	ok	default		
+450	35	1	ok	default		
+450	35	4	ok	default		
+450	36	1	ok	default		
+450	36	4	ok	default		
+450	37	1	ok	default		
+450	37	4	ok	default		
+450	38	1	ok	default		
+450	38	4	ok	default		
+450	39	1	ok	default		
+450	39	4	ok	handled		GetEntryPoint;NewScript;QGScript_SoundMgrOp;QGScript_SoundMgrOp;QGScript_SetRegionState_0;sub_4B8000;QGScript_SetRegionState_0;QGScript_PostCmd10D;QGScript_PostCmd102_EntryPoint;QGScript_Add_51;QGScript_LockControls;QGScript_PostCmd102_EntryPoint;QGScript_Say;QGScript_CallTarget20_v04;QGScript_Add_51;QGScript_SetRegionState_1;QGScript_PostCmd107_EntryPoint;QGScript_CallTarget20_v08;QGScript_Add_27;QGScript_Add_2C;QGScript_PostCmd102_EntryPoint;QGScript_Add_27;QGScript_Add_2C;QGScript_SetRegionState_1;sub_4B8000;QGScript_UnlockControls;QGScript_Start
+450	40	1	ok	default		
+450	40	4	ok	default		
+450	41	1	ok	default		
+450	41	4	ok	default		
+450	42	1	ok	default		
+450	42	4	ok	default		
+450	43	1	ok	default		
+450	43	4	ok	default		
+450	44	1	ok	default		
+450	44	4	ok	default		
+450	47	1	ok	default		
+450	47	4	ok	default		
+450	48	1	ok	default		
+450	48	4	ok	default		
+450	49	1	ok	default		
+450	49	4	ok	default		
+450	50	1	ok	default		
+450	50	4	ok	default		
+450	51	1	ok	default		
+450	51	4	ok	handled		NewScript;QGScript_LockControls;QGScript_SoundMgrOp;QGScript_SoundMgrOp;GetEntryPoint;QGScript_Add_51;QGScript_SetRegionState_0;QGScript_SetRegionState_0;QGScript_PostCmd10D;sub_4B8000;QGScript_Add_27;QGScript_Add_2C;sub_4B7DD0;QGScript_Add_27;QGScript_Add_2C;QGScript_CallTarget20_v04;QGScript_Say;sub_4B7CD0;QGScript_CallTarget20_v08;QGScript_Add_51;QGScript_PostCmd102_EntryPoint;QGScript_SetRegionState_1;QGScript_SetRegionState_1;sub_4B8000;QGScript_UnlockControls;QGScript_Start
+450	53	1	ok	default		
+450	53	4	ok	handled		NewScript;QGScript_PostCmd102_EntryPoint;QGScript_ShowDialogPage;QGScript_Start
+450	57	1	ok	default		
+450	57	4	ok	default		
+450	58	1	ok	default		
+450	58	4	ok	default		
+450	59	1	ok	default		
+450	59	4	ok	default		
+450	60	1	ok	default		
+450	60	4	ok	default		
+450	61	1	ok	default		
+450	61	4	ok	default		
+450	62	1	ok	default		
+450	62	4	ok	default		
+450	64	1	ok	default		
+450	64	4	ok	default		
+450	65	1	ok	default		
+450	65	4	ok	default		
+450	67	1	ok	default		
+450	67	4	ok	default		
+450	68	1	ok	default		
+450	68	4	ok	default		
+450	69	1	ok	default		
+450	69	4	ok	default		
+450	70	1	ok	default		
+450	70	4	ok	default		
+460	2	1	ok	default		
+460	2	4	ok	default		
+460	3	1	ok	default		
+460	3	4	ok	default		
+460	4	1	ok	default		
+460	4	4	ok	default		
+460	5	1	ok	default		
+460	5	4	ok	default		
+460	6	1	ok	default		
+460	6	4	ok	default		
+460	7	1	ok	default		
+460	7	4	ok	default		
+460	8	1	ok	default		
+460	8	4	ok	default		
+460	9	1	ok	default		
+460	9	4	ok	default		
+460	10	1	ok	default		
+460	10	4	ok	default		
+460	11	1	ok	default		
+460	11	4	ok	default		
+460	12	1	ok	default		
+460	12	4	ok	default		
+460	13	1	ok	default		
+460	13	4	ok	default		
+460	14	1	ok	default		
+460	14	4	ok	default		
+460	15	1	ok	default		
+460	15	4	ok	default		
+460	16	1	ok	default		
+460	16	4	ok	default		
+460	18	1	ok	default		
+460	18	4	ok	default		
+460	19	1	ok	default		
+460	19	4	ok	default		
+460	20	1	ok	default		
+460	20	4	ok	default		
+460	21	1	ok	default		
+460	21	4	ok	default		
+460	22	1	ok	default		
+460	22	4	ok	default		
+460	23	1	ok	default		
+460	23	4	ok	handled		Say
+460	25	1	ok	default		
+460	25	4	ok	default		
+460	26	1	ok	default		
+460	26	4	ok	default		
+470	1	1	ok	default		
+470	1	4	ok	default		QGTalkMgr_GetCurrentTalker
+470	2	1	ok	default		
+470	2	4	ok	default		QGTalkMgr_GetCurrentTalker
+470	3	1	ok	default		
+470	3	4	ok	default		QGTalkMgr_GetCurrentTalker
+470	4	1	ok	default		
+470	4	4	ok	default		QGTalkMgr_GetCurrentTalker
+470	5	1	ok	default		
+470	5	4	ok	default		QGTalkMgr_GetCurrentTalker
+470	6	1	ok	default		
+470	6	4	ok	default		QGTalkMgr_GetCurrentTalker
+470	7	1	ok	default		
+470	7	4	ok	default		QGTalkMgr_GetCurrentTalker
+470	8	1	ok	default		
+470	8	4	ok	default		QGTalkMgr_GetCurrentTalker
+470	9	1	ok	default		
+470	9	4	ok	default		QGTalkMgr_GetCurrentTalker
+470	10	1	ok	default		
+470	10	4	ok	default		QGTalkMgr_GetCurrentTalker
+470	11	1	ok	default		
+470	11	4	ok	default		QGTalkMgr_GetCurrentTalker
+470	12	1	ok	default		
+470	12	4	ok	default		QGTalkMgr_GetCurrentTalker
+470	13	1	ok	default		
+470	13	4	ok	default		QGTalkMgr_GetCurrentTalker
+470	14	1	ok	default		
+470	14	4	ok	default		QGTalkMgr_GetCurrentTalker
+470	15	1	ok	default		
+470	15	4	ok	default		QGTalkMgr_GetCurrentTalker
+470	16	1	ok	default		
+470	16	4	ok	default		QGTalkMgr_GetCurrentTalker
+470	17	1	ok	default		
+470	17	4	ok	default		QGTalkMgr_GetCurrentTalker
+470	18	1	ok	default		
+470	18	4	ok	default		QGTalkMgr_GetCurrentTalker
+470	19	1	ok	default		
+470	19	4	ok	default		QGTalkMgr_GetCurrentTalker
+470	20	1	ok	default		
+470	20	4	ok	default		QGTalkMgr_GetCurrentTalker
+470	21	1	ok	default		
+470	21	4	ok	default		QGTalkMgr_GetCurrentTalker
+470	22	1	ok	default		
+470	22	4	ok	default		QGTalkMgr_GetCurrentTalker
+470	23	1	ok	default		
+470	23	4	ok	default		QGTalkMgr_GetCurrentTalker
+470	24	1	ok	default		
+470	24	4	ok	default		QGTalkMgr_GetCurrentTalker
+470	26	1	ok	default		
+470	26	4	ok	default		QGTalkMgr_GetCurrentTalker
+480	1	1	ok	default		
+480	1	4	ok	default		
+480	2	1	ok	default		
+480	2	4	ok	default		
+480	3	1	ok	default		
+480	3	4	ok	default		
+480	4	1	ok	default		
+480	4	4	ok	handled		
+480	5	1	ok	default		
+480	5	4	ok	default		
+480	6	1	ok	default		
+480	6	4	ok	handled		
+480	7	1	ok	default		
+480	7	4	ok	default		
+480	8	1	ok	default		
+480	8	4	ok	default		
+480	9	1	ok	default		
+480	9	4	ok	default		
+480	10	1	ok	default		
+480	10	4	ok	handled		NewQGPage;RunDialogPage
+480	11	1	ok	default		
+480	11	4	ok	default		
+480	12	1	ok	default		
+480	12	4	ok	handled		
+480	13	1	ok	default		
+480	13	4	ok	default		
+480	14	1	ok	default		
+480	14	4	ok	default		
+480	15	1	ok	default		
+480	15	4	ok	default		
+480	19	1	ok	default		
+480	19	4	ok	default		
+480	20	1	ok	default		
+480	20	4	ok	default		
+500	1	1	ok	default		
+500	1	4	ok	default		
+500	2	1	ok	default		
+500	2	4	ok	default		
+500	3	1	ok	default		
+500	3	4	ok	default		
+500	5	1	ok	default		
+500	5	4	ok	default		
+500	6	1	ok	default		
+500	6	4	ok	default		
+500	7	1	ok	default		
+500	7	4	ok	default		
+500	8	1	ok	default		
+500	8	4	ok	default		
+500	9	1	ok	default		
+500	9	4	ok	default		
+500	10	1	ok	default		
+500	10	4	ok	default		
+500	11	1	ok	default		
+500	11	4	ok	default		
+500	12	1	ok	default		
+500	12	4	ok	default		
+500	13	1	ok	default		
+500	13	4	ok	default		
+500	14	1	ok	default		
+500	14	4	ok	default		
+500	15	1	ok	default		
+500	15	4	ok	default		
+500	17	1	ok	default		
+500	17	4	ok	default		
+500	18	1	ok	default		
+500	18	4	ok	default		
+500	19	1	ok	default		
+500	19	4	ok	default		
+500	20	1	ok	default		
+500	20	4	ok	default		
+500	21	1	ok	default		
+500	21	4	ok	default		
+500	22	1	ok	default		
+500	22	4	ok	default		
+500	23	1	ok	default		
+500	23	4	ok	default		
+500	26	1	ok	default		
+500	26	4	ok	default		
+500	27	1	ok	default		
+500	27	4	ok	handled		NewQGPage;RunDialogPage
+500	28	1	ok	default		
+500	28	4	ok	default		
+500	29	1	ok	default		
+500	29	4	ok	default		
+500	30	1	ok	default		
+500	30	4	ok	default		
+500	31	1	ok	default		
+500	31	4	ok	default		
+500	32	1	ok	default		
+500	32	4	ok	default		
+500	33	1	ok	default		
+500	33	4	ok	default		
+500	34	1	ok	default		
+500	34	4	ok	default		
+500	35	1	ok	default		
+500	35	4	ok	default		
+500	36	1	ok	default		
+500	36	4	ok	default		
+500	37	1	ok	default		
+500	37	4	ok	handled		NewQGPage;RunDialogPage
+500	38	1	ok	default		
+500	38	4	ok	default		
+500	39	1	ok	default		
+500	39	4	ok	default		
+500	40	1	ok	default		
+500	40	4	ok	default		
+500	41	1	ok	default		
+500	41	4	ok	default		
+500	42	1	ok	default		
+500	42	4	ok	default		
+500	43	1	ok	default		
+500	43	4	ok	default		
+500	44	1	ok	default		
+500	44	4	ok	default		
+500	45	1	ok	default		
+500	45	4	ok	default		
+500	46	1	ok	default		
+500	46	4	ok	default		
+500	47	1	ok	default		
+500	47	4	ok	default		
+500	48	1	ok	default		
+500	48	4	ok	default		
+500	49	1	ok	default		
+500	49	4	ok	handled		NewQGPage;RunDialogPage
+500	50	1	ok	default		
+500	50	4	ok	handled		
+500	51	1	ok	default		
+500	51	4	ok	default		
+500	52	1	ok	default		
+500	52	4	ok	default		
+500	53	1	ok	default		
+500	53	4	ok	default		
+500	54	1	ok	default		
+500	54	4	ok	default		
+500	55	1	ok	default		
+500	55	4	ok	default		
+500	56	1	ok	default		
+500	56	4	ok	default		
+500	57	1	ok	default		
+500	57	4	ok	default		
+500	58	1	ok	default		
+500	58	4	ok	default		
+500	59	1	ok	default		
+500	59	4	ok	default		
 510	1	1	ok	default		
 510	1	4	ok	handled		NewQGPage;RunDialogPage
 510	2	1	ok	default		
@@ -2030,155 +2030,155 @@ room	noun	verb	init	result	change	calls
 510	30	1	ok	default		
 510	30	4	ok	default		
 520	1	1	partial	default		Impl
-520	1	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	1	4	partial	handled		Impl;Impl;Impl;NewQGPage;RunDialogPage
 520	2	1	partial	default		Impl
-520	2	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	2	4	partial	default		Impl;Impl;Impl
 520	3	1	partial	default		Impl
-520	3	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	3	4	partial	default		Impl;Impl;Impl
 520	4	1	partial	default		Impl
-520	4	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	4	4	partial	default		Impl;Impl;Impl
 520	5	1	partial	default		Impl
-520	5	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	5	4	partial	default		Impl;Impl;Impl
 520	7	1	partial	default		Impl
-520	7	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	7	4	partial	default		Impl;Impl;Impl
 520	8	1	partial	default		Impl
-520	8	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	8	4	partial	default		Impl;Impl;Impl
 520	9	1	partial	default		Impl
-520	9	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	9	4	partial	default		Impl;Impl;Impl
 520	10	1	partial	default		Impl
-520	10	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	10	4	partial	handled		Impl;Impl;Impl;NewQGPage;RunDialogPage
 520	11	1	partial	default		Impl
-520	11	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	11	4	partial	default		Impl;Impl;Impl
 520	12	1	partial	default		Impl
-520	12	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	12	4	partial	default		Impl;Impl;Impl
 520	13	1	partial	default		Impl
-520	13	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	13	4	partial	handled		Impl;Impl;Impl;NewQGPage;RunDialogPage
 520	14	1	partial	default		Impl
-520	14	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	14	4	partial	handled		Impl;Impl;Impl;NewQGPage;RunDialogPage
 520	15	1	partial	default		Impl
-520	15	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	15	4	partial	handled		Impl;Impl;Impl;NewQGPage;RunDialogPage
 520	16	1	partial	default		Impl
-520	16	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	16	4	partial	handled		Impl;Impl;Impl;NewQGPage;RunDialogPage
 520	17	1	partial	default		Impl
-520	17	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	17	4	partial	handled		Impl;Impl;Impl;NewQGPage;RunDialogPage
 520	18	1	partial	default		Impl
-520	18	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	18	4	partial	handled		Impl;Impl;Impl;NewQGPage;RunDialogPage
 520	19	1	partial	default		Impl
-520	19	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	19	4	partial	default		Impl;Impl;Impl
 520	20	1	partial	default		Impl
-520	20	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	20	4	partial	default		Impl;Impl;Impl
 520	21	1	partial	default		Impl
-520	21	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	21	4	partial	default		Impl;Impl;Impl
 520	22	1	partial	default		Impl
-520	22	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	22	4	partial	default		Impl;Impl;Impl
 520	23	1	partial	default		Impl
-520	23	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	23	4	partial	default		Impl;Impl;Impl
 520	24	1	partial	default		Impl
-520	24	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	24	4	partial	default		Impl;Impl;Impl
 520	25	1	partial	default		Impl
-520	25	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	25	4	partial	default		Impl;Impl;Impl
 520	27	1	partial	default		Impl
-520	27	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	27	4	partial	default		Impl;Impl;Impl
 520	28	1	partial	default		Impl
-520	28	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	28	4	partial	default		Impl;Impl;Impl
 520	29	1	partial	default		Impl
-520	29	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	29	4	partial	default		Impl;Impl;Impl
 520	30	1	partial	default		Impl
-520	30	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	30	4	partial	default		Impl;Impl;Impl
 520	31	1	partial	default		Impl
-520	31	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	31	4	partial	default		Impl;Impl;Impl
 520	32	1	partial	default		Impl
-520	32	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	32	4	partial	default		Impl;Impl;Impl
 520	34	1	partial	default		Impl
-520	34	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	34	4	partial	default		Impl;Impl;Impl
 520	35	1	partial	default		Impl
-520	35	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	35	4	partial	default		Impl;Impl;Impl
 520	37	1	partial	default		Impl
-520	37	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	37	4	partial	default		Impl;Impl;Impl
 520	38	1	partial	default		Impl
-520	38	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	38	4	partial	default		Impl;Impl;Impl
 520	39	1	partial	default		Impl
-520	39	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	39	4	partial	default		Impl;Impl;Impl
 520	40	1	partial	default		Impl
-520	40	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	40	4	partial	default		Impl;Impl;Impl
 520	41	1	partial	default		Impl
-520	41	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	41	4	partial	default		Impl;Impl;Impl
 520	42	1	partial	default		Impl
-520	42	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	42	4	partial	default		Impl;Impl;Impl
 520	43	1	partial	default		Impl
-520	43	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	43	4	partial	default		Impl;Impl;Impl
 520	44	1	partial	default		Impl
-520	44	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	44	4	partial	default		Impl;Impl;Impl
 520	45	1	partial	default		Impl
-520	45	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	45	4	partial	default		Impl;Impl;Impl
 520	46	1	partial	default		Impl
-520	46	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	46	4	partial	default		Impl;Impl;Impl
 520	47	1	partial	default		Impl
-520	47	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	47	4	partial	default		Impl;Impl;Impl
 520	48	1	partial	default		Impl
-520	48	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	48	4	partial	default		Impl;Impl;Impl
 520	49	1	partial	default		Impl
-520	49	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	49	4	partial	default		Impl;Impl;Impl
 520	50	1	partial	default		Impl
-520	50	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	50	4	partial	default		Impl;Impl;Impl
 520	51	1	partial	default		Impl
-520	51	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	51	4	partial	default		Impl;Impl;Impl
 520	52	1	partial	default		Impl
-520	52	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	52	4	partial	default		Impl;Impl;Impl
 520	53	1	partial	default		Impl
-520	53	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	53	4	partial	handled		Impl;Impl;Impl;NewQGPage;RunDialogPage
 520	54	1	partial	default		Impl
-520	54	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	54	4	partial	default		Impl;Impl;Impl
 520	58	1	partial	default		Impl
-520	58	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	58	4	partial	default		Impl;Impl;Impl
 520	61	1	partial	default		Impl
-520	61	4	partial	crash		Impl;Impl;Impl;NewQGScript
+520	61	4	partial	default		Impl;Impl;Impl
 520	62	1	partial	default		Impl
-520	62	4	partial	crash		Impl;Impl;Impl;NewQGScript
-530	1	1	partial	default		
-530	1	4	partial	default		
-530	2	1	partial	default		
-530	2	4	partial	default		
-530	3	1	partial	default		
-530	3	4	partial	default		
-530	4	1	partial	default		
-530	4	4	partial	default		
-530	5	1	partial	default		
-530	5	4	partial	default		
-530	6	1	partial	default		
-530	6	4	partial	default		
-530	7	1	partial	default		
-530	7	4	partial	default		
-530	8	1	partial	default		
-530	8	4	partial	default		
-530	9	1	partial	default		
-530	9	4	partial	default		
-530	10	1	partial	default		
-530	10	4	partial	default		
-530	11	1	partial	default		
-530	11	4	partial	default		
-530	12	1	partial	default		
-530	12	4	partial	default		
-530	14	1	partial	handled		Say
-530	14	4	partial	default		
-530	15	1	partial	handled		Say
-530	15	4	partial	default		
-530	17	1	partial	handled		Say
-530	17	4	partial	default		
-530	18	1	partial	handled		Say
-530	18	4	partial	default		
-530	19	1	partial	handled		Say
-530	19	4	partial	default		
-530	20	1	partial	handled		Say
-530	20	4	partial	default		
-530	21	1	partial	handled		Say
-530	21	4	partial	default		
-530	22	1	partial	handled		Say
-530	22	4	partial	default		
-530	23	1	partial	handled		Say
-530	23	4	partial	default		
-530	24	1	partial	handled		Say
-530	24	4	partial	default		
+520	62	4	partial	default		Impl;Impl;Impl
+530	1	1	ok	default		
+530	1	4	ok	default		
+530	2	1	ok	default		
+530	2	4	ok	default		
+530	3	1	ok	default		
+530	3	4	ok	default		
+530	4	1	ok	default		
+530	4	4	ok	default		
+530	5	1	ok	default		
+530	5	4	ok	default		
+530	6	1	ok	default		
+530	6	4	ok	default		
+530	7	1	ok	default		
+530	7	4	ok	default		
+530	8	1	ok	default		
+530	8	4	ok	default		
+530	9	1	ok	default		
+530	9	4	ok	default		
+530	10	1	ok	default		
+530	10	4	ok	default		
+530	11	1	ok	default		
+530	11	4	ok	default		
+530	12	1	ok	default		
+530	12	4	ok	default		
+530	14	1	ok	handled		Say
+530	14	4	ok	default		
+530	15	1	ok	handled		Say
+530	15	4	ok	default		
+530	17	1	ok	handled		Say
+530	17	4	ok	default		
+530	18	1	ok	handled		Say
+530	18	4	ok	default		
+530	19	1	ok	handled		Say
+530	19	4	ok	default		
+530	20	1	ok	handled		Say
+530	20	4	ok	default		
+530	21	1	ok	handled		Say
+530	21	4	ok	default		
+530	22	1	ok	handled		Say
+530	22	4	ok	default		
+530	23	1	ok	handled		Say
+530	23	4	ok	default		
+530	24	1	ok	handled		Say
+530	24	4	ok	default		
 540	1	1	ok	default		Impl;Impl
 540	1	4	ok	default		Impl;Impl
 540	2	1	ok	default		Impl;Impl
@@ -2335,164 +2335,164 @@ room	noun	verb	init	result	change	calls
 551	37	4	ok	default		
 551	38	1	ok	default		
 551	38	4	ok	default		
-560	1	1	partial	default		
-560	1	4	partial	default		
-560	2	1	partial	default		
-560	2	4	partial	default		
-560	3	1	partial	default		
-560	3	4	partial	default		
-560	4	1	partial	default		
-560	4	4	partial	default		
-560	5	1	partial	default		
-560	5	4	partial	default		
-560	6	1	partial	default		
-560	6	4	partial	default		
-560	7	1	partial	default		
-560	7	4	partial	default		
-560	8	1	partial	default		
-560	8	4	partial	handled		
-560	9	1	partial	default		
-560	9	4	partial	default		
-560	10	1	partial	default		
-560	10	4	partial	handled		
-560	11	1	partial	default		
-560	11	4	partial	default		
-560	12	1	partial	default		
-560	12	4	partial	default		
-560	13	1	partial	default		
-560	13	4	partial	default		
-560	14	1	partial	default		
-560	14	4	partial	default		
-560	15	1	partial	default		
-560	15	4	partial	default		
-560	16	1	partial	default		
-560	16	4	partial	default		
-560	17	1	partial	default		
-560	17	4	partial	default		
-560	18	1	partial	default		
-560	18	4	partial	default		
-560	19	1	partial	default		
-560	19	4	partial	default		
-560	20	1	partial	default		
-560	20	4	partial	default		
-560	21	1	partial	default		
-560	21	4	partial	default		
-560	22	1	partial	default		
-560	22	4	partial	handled		NewQGPage;RunDialogPage
-565	1	1	partial	default		
-565	1	4	partial	default		
-565	2	1	partial	default		
-565	2	4	partial	default		
-565	3	1	partial	default		
-565	3	4	partial	default		
-565	4	1	partial	default		
-565	4	4	partial	default		
-565	5	1	partial	default		
-565	5	4	partial	default		
-565	6	1	partial	default		
-565	6	4	partial	default		
-565	7	1	partial	default		
-565	7	4	partial	default		
-565	8	1	partial	default		
-565	8	4	partial	default		
-565	9	1	partial	default		
-565	9	4	partial	default		
-565	10	1	partial	default		
-565	10	4	partial	default		
-565	11	1	partial	default		
-565	11	4	partial	default		
-565	12	1	partial	default		
-565	12	4	partial	default		
-565	13	1	partial	default		
-565	13	4	partial	default		
-565	14	1	partial	default		
-565	14	4	partial	default		
-565	15	1	partial	default		
-565	15	4	partial	handled		NewQGPage;RunDialogPage
-565	16	1	partial	default		
-565	16	4	partial	default		
-565	17	1	partial	default		
-565	17	4	partial	default		
-565	18	1	partial	default		
-565	18	4	partial	default		
-565	19	1	partial	default		
-565	19	4	partial	default		
-565	20	1	partial	default		
-565	20	4	partial	default		
-565	21	1	partial	default		
-565	21	4	partial	default		
-565	22	1	partial	default		
-565	22	4	partial	default		
-565	23	1	partial	default		
-565	23	4	partial	default		
-565	24	1	partial	default		
-565	24	4	partial	default		
-570	1	1	partial	default		
-570	1	4	partial	default		
-570	2	1	partial	default		
-570	2	4	partial	default		
-570	3	1	partial	default		
-570	3	4	partial	default		
-570	4	1	partial	default		
-570	4	4	partial	handled		
-570	5	1	partial	default		
-570	5	4	partial	default		
-570	6	1	partial	default		
-570	6	4	partial	default		
-570	7	1	partial	default		
-570	7	4	partial	default		
-570	8	1	partial	default		
-570	8	4	partial	default		
-570	9	1	partial	default		
-570	9	4	partial	default		
-570	10	1	partial	default		
-570	10	4	partial	default		
-570	11	1	partial	default		
-570	11	4	partial	default		
-570	12	1	partial	default		
-570	12	4	partial	default		
-570	13	1	partial	default		
-570	13	4	partial	default		
-570	14	1	partial	default		
-570	14	4	partial	default		
-570	15	1	partial	default		
-570	15	4	partial	default		
-570	16	1	partial	default		
-570	16	4	partial	handled		
-570	17	1	partial	default		
-570	17	4	partial	default		
-570	18	1	partial	default		
-570	18	4	partial	default		
-570	21	1	partial	default		
-570	21	4	partial	default		
-570	23	1	partial	default		
-570	23	4	partial	default		
-570	24	1	partial	default		
-570	24	4	partial	default		
-570	25	1	partial	default		
-570	25	4	partial	default		
-570	26	1	partial	default		
-570	26	4	partial	default		
-570	27	1	partial	default		
-570	27	4	partial	default		
-570	28	1	partial	default		
-570	28	4	partial	default		
-570	29	1	partial	default		
-570	29	4	partial	default		
-570	30	1	partial	default		
-570	30	4	partial	default		
-570	31	1	partial	default		
-570	31	4	partial	default		
-570	32	1	partial	default		
-570	32	4	partial	default		
-570	33	1	partial	default		
-570	33	4	partial	default		
-570	34	1	partial	default		
-570	34	4	partial	default		
-570	36	1	partial	default		
-570	36	4	partial	handled		Say
-570	37	1	partial	default		
-570	37	4	partial	handled		Say
+560	1	1	ok	default		
+560	1	4	ok	default		
+560	2	1	ok	default		
+560	2	4	ok	default		
+560	3	1	ok	default		
+560	3	4	ok	default		
+560	4	1	ok	default		
+560	4	4	ok	default		
+560	5	1	ok	default		
+560	5	4	ok	default		
+560	6	1	ok	default		
+560	6	4	ok	default		
+560	7	1	ok	default		
+560	7	4	ok	default		
+560	8	1	ok	default		
+560	8	4	ok	handled		
+560	9	1	ok	default		
+560	9	4	ok	default		
+560	10	1	ok	default		
+560	10	4	ok	handled		
+560	11	1	ok	default		
+560	11	4	ok	default		
+560	12	1	ok	default		
+560	12	4	ok	default		
+560	13	1	ok	default		
+560	13	4	ok	default		
+560	14	1	ok	default		
+560	14	4	ok	default		
+560	15	1	ok	default		
+560	15	4	ok	default		
+560	16	1	ok	default		
+560	16	4	ok	default		
+560	17	1	ok	default		
+560	17	4	ok	default		
+560	18	1	ok	default		
+560	18	4	ok	default		
+560	19	1	ok	default		
+560	19	4	ok	default		
+560	20	1	ok	default		
+560	20	4	ok	default		
+560	21	1	ok	default		
+560	21	4	ok	default		
+560	22	1	ok	default		
+560	22	4	ok	handled		NewQGPage;RunDialogPage
+565	1	1	ok	default		
+565	1	4	ok	default		
+565	2	1	ok	default		
+565	2	4	ok	default		
+565	3	1	ok	default		
+565	3	4	ok	default		
+565	4	1	ok	default		
+565	4	4	ok	default		
+565	5	1	ok	default		
+565	5	4	ok	default		
+565	6	1	ok	default		
+565	6	4	ok	default		
+565	7	1	ok	default		
+565	7	4	ok	default		
+565	8	1	ok	default		
+565	8	4	ok	default		
+565	9	1	ok	default		
+565	9	4	ok	default		
+565	10	1	ok	default		
+565	10	4	ok	default		
+565	11	1	ok	default		
+565	11	4	ok	default		
+565	12	1	ok	default		
+565	12	4	ok	default		
+565	13	1	ok	default		
+565	13	4	ok	default		
+565	14	1	ok	default		
+565	14	4	ok	default		
+565	15	1	ok	default		
+565	15	4	ok	handled		Say
+565	16	1	ok	default		
+565	16	4	ok	default		
+565	17	1	ok	default		
+565	17	4	ok	default		
+565	18	1	ok	default		
+565	18	4	ok	default		
+565	19	1	ok	default		
+565	19	4	ok	default		
+565	20	1	ok	default		
+565	20	4	ok	default		
+565	21	1	ok	default		
+565	21	4	ok	default		
+565	22	1	ok	default		
+565	22	4	ok	default		
+565	23	1	ok	default		
+565	23	4	ok	default		
+565	24	1	ok	default		
+565	24	4	ok	default		
+570	1	1	ok	default		
+570	1	4	ok	default		
+570	2	1	ok	default		
+570	2	4	ok	default		
+570	3	1	ok	default		
+570	3	4	ok	default		
+570	4	1	ok	default		
+570	4	4	ok	handled		
+570	5	1	ok	default		
+570	5	4	ok	default		
+570	6	1	ok	default		
+570	6	4	ok	default		
+570	7	1	ok	default		
+570	7	4	ok	default		
+570	8	1	ok	default		
+570	8	4	ok	default		
+570	9	1	ok	default		
+570	9	4	ok	default		
+570	10	1	ok	default		
+570	10	4	ok	default		
+570	11	1	ok	default		
+570	11	4	ok	default		
+570	12	1	ok	default		
+570	12	4	ok	default		
+570	13	1	ok	default		
+570	13	4	ok	default		
+570	14	1	ok	default		
+570	14	4	ok	default		
+570	15	1	ok	default		
+570	15	4	ok	default		
+570	16	1	ok	default		
+570	16	4	ok	handled		
+570	17	1	ok	default		
+570	17	4	ok	default		
+570	18	1	ok	default		
+570	18	4	ok	default		
+570	21	1	ok	default		
+570	21	4	ok	default		
+570	23	1	ok	default		
+570	23	4	ok	default		
+570	24	1	ok	default		
+570	24	4	ok	default		
+570	25	1	ok	default		
+570	25	4	ok	default		
+570	26	1	ok	default		
+570	26	4	ok	default		
+570	27	1	ok	default		
+570	27	4	ok	default		
+570	28	1	ok	default		
+570	28	4	ok	default		
+570	29	1	ok	default		
+570	29	4	ok	default		
+570	30	1	ok	default		
+570	30	4	ok	default		
+570	31	1	ok	default		
+570	31	4	ok	default		
+570	32	1	ok	default		
+570	32	4	ok	default		
+570	33	1	ok	default		
+570	33	4	ok	default		
+570	34	1	ok	default		
+570	34	4	ok	default		
+570	36	1	ok	default		
+570	36	4	ok	handled		Say
+570	37	1	ok	default		
+570	37	4	ok	handled		Say
 580	1	1	ok	default		
 580	1	4	ok	default		
 580	3	1	ok	default		
@@ -3911,110 +3911,110 @@ room	noun	verb	init	result	change	calls
 691	56	4	ok	default		
 691	57	1	ok	default		
 691	57	4	ok	default		
-700	1	1	partial	default		
-700	1	4	partial	default		
-700	2	1	partial	default		
-700	2	4	partial	default		
-700	4	1	partial	default		
-700	4	4	partial	default		
-700	5	1	partial	default		
-700	5	4	partial	default		
-700	6	1	partial	default		
-700	6	4	partial	default		
-700	7	1	partial	default		
-700	7	4	partial	default		
-700	8	1	partial	default		
-700	8	4	partial	default		
-700	9	1	partial	default		
-700	9	4	partial	default		
-700	10	1	partial	default		
-700	10	4	partial	default		
-700	11	1	partial	default		
-700	11	4	partial	default		
-700	13	1	partial	default		
-700	13	4	partial	default		
-700	14	1	partial	default		
-700	14	4	partial	default		
-700	15	1	partial	default		
-700	15	4	partial	default		
-700	16	1	partial	default		
-700	16	4	partial	default		
-700	17	1	partial	default		
-700	17	4	partial	default		
-700	20	1	partial	default		
-700	20	4	partial	default		
-700	21	1	partial	default		
-700	21	4	partial	default		
-700	22	1	partial	default		
-700	22	4	partial	default		
-700	23	1	partial	default		
-700	23	4	partial	default		
-700	24	1	partial	default		
-700	24	4	partial	default		
-700	25	1	partial	default		
-700	25	4	partial	default		
-700	29	1	partial	default		
-700	29	4	partial	default		
-701	1	1	partial	default		
-701	1	4	partial	default		
-701	5	1	partial	default		
-701	5	4	partial	default		
-701	6	1	partial	default		
-701	6	4	partial	default		
-701	8	1	partial	default		
-701	8	4	partial	default		
-701	13	1	partial	default		
-701	13	4	partial	default		
-701	15	1	partial	default		
-701	15	4	partial	default		
-701	20	1	partial	default		
-701	20	4	partial	default		
-701	21	1	partial	default		
-701	21	4	partial	default		
-701	22	1	partial	default		
-701	22	4	partial	default		
-701	25	1	partial	default		
-701	25	4	partial	default		
-701	26	1	partial	default		
-701	26	4	partial	default		
-701	27	1	partial	default		
-701	27	4	partial	default		
-702	1	1	partial	default		
-702	1	4	partial	default		
-702	8	1	partial	default		
-702	8	4	partial	default		
-702	11	1	partial	default		
-702	11	4	partial	default		
-702	13	1	partial	default		
-702	13	4	partial	default		
-702	15	1	partial	default		
-702	15	4	partial	default		
-702	23	1	partial	default		
-702	23	4	partial	default		
-702	24	1	partial	default		
-702	24	4	partial	default		
-702	25	1	partial	default		
-702	25	4	partial	default		
-702	29	1	partial	default		
-702	29	4	partial	default		
-703	1	1	partial	default		
-703	1	4	partial	default		
-703	6	1	partial	default		
-703	6	4	partial	default		
-703	7	1	partial	default		
-703	7	4	partial	default		
-703	13	1	partial	default		
-703	13	4	partial	default		
-703	15	1	partial	default		
-703	15	4	partial	default		
-703	20	1	partial	default		
-703	20	4	partial	default		
-703	21	1	partial	default		
-703	21	4	partial	default		
-703	23	1	partial	default		
-703	23	4	partial	default		
-703	28	1	partial	default		
-703	28	4	partial	default		
+700	1	1	ok	default		
+700	1	4	ok	default		
+700	2	1	ok	default		
+700	2	4	ok	default		
+700	4	1	ok	default		
+700	4	4	ok	default		
+700	5	1	ok	default		
+700	5	4	ok	default		
+700	6	1	ok	default		
+700	6	4	ok	default		
+700	7	1	ok	default		
+700	7	4	ok	default		
+700	8	1	ok	default		
+700	8	4	ok	default		
+700	9	1	ok	default		
+700	9	4	ok	default		
+700	10	1	ok	default		
+700	10	4	ok	default		
+700	11	1	ok	default		
+700	11	4	ok	default		
+700	13	1	ok	default		
+700	13	4	ok	default		
+700	14	1	ok	default		
+700	14	4	ok	default		
+700	15	1	ok	default		
+700	15	4	ok	default		
+700	16	1	ok	default		
+700	16	4	ok	default		
+700	17	1	ok	default		
+700	17	4	ok	default		
+700	20	1	ok	default		
+700	20	4	ok	default		
+700	21	1	ok	default		
+700	21	4	ok	default		
+700	22	1	ok	default		
+700	22	4	ok	default		
+700	23	1	ok	default		
+700	23	4	ok	default		
+700	24	1	ok	default		
+700	24	4	ok	default		
+700	25	1	ok	default		
+700	25	4	ok	default		
+700	29	1	ok	default		
+700	29	4	ok	default		
+701	1	1	ok	default		
+701	1	4	ok	default		
+701	5	1	ok	default		
+701	5	4	ok	default		
+701	6	1	ok	default		
+701	6	4	ok	default		
+701	8	1	ok	default		
+701	8	4	ok	default		
+701	13	1	ok	default		
+701	13	4	ok	default		
+701	15	1	ok	default		
+701	15	4	ok	default		
+701	20	1	ok	default		
+701	20	4	ok	default		
+701	21	1	ok	default		
+701	21	4	ok	default		
+701	22	1	ok	default		
+701	22	4	ok	default		
+701	25	1	ok	default		
+701	25	4	ok	default		
+701	26	1	ok	default		
+701	26	4	ok	default		
+701	27	1	ok	default		
+701	27	4	ok	default		
+702	1	1	ok	default		
+702	1	4	ok	default		
+702	8	1	ok	default		
+702	8	4	ok	default		
+702	11	1	ok	default		
+702	11	4	ok	default		
+702	13	1	ok	default		
+702	13	4	ok	default		
+702	15	1	ok	default		
+702	15	4	ok	default		
+702	23	1	ok	default		
+702	23	4	ok	default		
+702	24	1	ok	default		
+702	24	4	ok	default		
+702	25	1	ok	default		
+702	25	4	ok	default		
+702	29	1	ok	default		
+702	29	4	ok	default		
+703	1	1	ok	default		
+703	1	4	ok	default		
+703	6	1	ok	default		
+703	6	4	ok	default		
+703	7	1	ok	default		
+703	7	4	ok	default		
+703	13	1	ok	default		
+703	13	4	ok	default		
+703	15	1	ok	default		
+703	15	4	ok	default		
+703	20	1	ok	default		
+703	20	4	ok	default		
+703	21	1	ok	default		
+703	21	4	ok	default		
+703	23	1	ok	default		
+703	23	4	ok	default		
+703	28	1	ok	default		
+703	28	4	ok	default		
 720	1	1	partial	default		
 720	1	4	partial	default		NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_PostCmd1B;QGScript_Add_2C;QGScript_PostCmd1B;QGScript_PostCmd1B;QGScript_AddAtom;QGScript_Add_2C;QGScript_PostCmd1C;QGScript_UnlockControls;QGScript_Start
 720	2	1	partial	default		
@@ -4175,68 +4175,68 @@ room	noun	verb	init	result	change	calls
 730	21	4	ok	default		
 730	22	1	ok	default		
 730	22	4	ok	default		
-735	1	1	partial	default		
-735	1	4	partial	default		
-735	2	1	partial	default		
-735	2	4	partial	default		
-735	3	1	partial	default		
-735	3	4	partial	default		
-735	4	1	partial	default		
-735	4	4	partial	default		
-735	5	1	partial	default		
-735	5	4	partial	default		
-735	6	1	partial	default		
-735	6	4	partial	default		
-735	7	1	partial	default		
-735	7	4	partial	default		
-735	8	1	partial	default		
-735	8	4	partial	default		
-735	9	1	partial	default		
-735	9	4	partial	default		
-735	10	1	partial	default		
-735	10	4	partial	default		
-735	13	1	partial	default		
-735	13	4	partial	default		
-735	14	1	partial	default		
-735	14	4	partial	default		
-735	15	1	partial	default		
-735	15	4	partial	default		
-735	16	1	partial	default		
-735	16	4	partial	default		
-735	17	1	partial	default		
-735	17	4	partial	default		
-735	18	1	partial	default		
-735	18	4	partial	default		
-735	19	1	partial	default		
-735	19	4	partial	default		
-735	20	1	partial	default		
-735	20	4	partial	default		
-735	21	1	partial	default		
-735	21	4	partial	default		
-735	22	1	partial	default		
-735	22	4	partial	default		
-735	23	1	partial	default		
-735	23	4	partial	default		
-735	24	1	partial	default		
-735	24	4	partial	default		
-735	25	1	partial	default		
-735	25	4	partial	default		
-735	28	1	partial	default		
-735	28	4	partial	default		
-740	1	1	partial	default		
-740	1	4	partial	default		
-740	8	1	partial	default		
-740	8	4	partial	default		
-740	9	1	partial	default		
-740	9	4	partial	default		
-740	10	1	partial	default		
-740	10	4	partial	default		
-740	19	1	partial	default		
-740	19	4	partial	default		
-740	28	1	partial	default		
-740	28	4	partial	default		
-740	29	1	partial	default		
-740	29	4	partial	default		
+735	1	1	ok	default		
+735	1	4	ok	default		
+735	2	1	ok	default		
+735	2	4	ok	default		
+735	3	1	ok	default		
+735	3	4	ok	default		
+735	4	1	ok	default		
+735	4	4	ok	default		
+735	5	1	ok	default		
+735	5	4	ok	default		
+735	6	1	ok	default		
+735	6	4	ok	default		
+735	7	1	ok	default		
+735	7	4	ok	default		
+735	8	1	ok	default		
+735	8	4	ok	default		
+735	9	1	ok	default		
+735	9	4	ok	default		
+735	10	1	ok	default		
+735	10	4	ok	default		
+735	13	1	ok	default		
+735	13	4	ok	default		
+735	14	1	ok	default		
+735	14	4	ok	default		
+735	15	1	ok	default		
+735	15	4	ok	default		
+735	16	1	ok	default		
+735	16	4	ok	default		
+735	17	1	ok	default		
+735	17	4	ok	default		
+735	18	1	ok	default		
+735	18	4	ok	default		
+735	19	1	ok	default		
+735	19	4	ok	default		
+735	20	1	ok	default		
+735	20	4	ok	default		
+735	21	1	ok	default		
+735	21	4	ok	default		
+735	22	1	ok	default		
+735	22	4	ok	default		
+735	23	1	ok	default		
+735	23	4	ok	default		
+735	24	1	ok	default		
+735	24	4	ok	default		
+735	25	1	ok	default		
+735	25	4	ok	default		
+735	28	1	ok	default		
+735	28	4	ok	default		
+740	1	1	ok	default		
+740	1	4	ok	default		
+740	8	1	ok	default		
+740	8	4	ok	default		
+740	9	1	ok	default		
+740	9	4	ok	default		
+740	10	1	ok	default		
+740	10	4	ok	default		
+740	19	1	ok	default		
+740	19	4	ok	default		
+740	28	1	ok	default		
+740	28	4	ok	default		
+740	29	1	ok	default		
+740	29	4	ok	default		
 750	1	1	ok	crash		
 750	1	4	ok	crash		
 750	2	1	ok	crash		
@@ -4271,248 +4271,248 @@ room	noun	verb	init	result	change	calls
 750	17	4	ok	crash		
 750	19	1	ok	crash		
 750	19	4	ok	crash		
-760	1	1	ok	default		
-760	1	4	ok	handled		NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_AddAtom;QGScript_AddAtom;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;QGScript_PostCmd102_EntryPoint;QGScript_Add_09;QGScript_PostCmd1B;QGScript_AddAtom;QGScript_CallTarget20_v04;QGScript_AddAtom;QGScript_AddAtom;QGScript_AddAtom;QGScript_UnlockControls;QGScript_Start
-760	2	1	ok	default		
-760	2	4	ok	handled		NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_AddAtom;QGScript_AddAtom;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;QGScript_PostCmd102_EntryPoint;QGScript_Add_09;QGScript_PostCmd1B;QGScript_AddAtom;QGScript_CallTarget20_v04;QGScript_AddAtom;QGScript_AddAtom;QGScript_AddAtom;QGScript_UnlockControls;QGScript_Start
-760	3	1	ok	default		
-760	3	4	ok	handled	900.0.0	Fwd_app
-760	4	1	ok	default		
-760	4	4	ok	default		
-760	6	1	ok	default		
-760	6	4	ok	default		
-760	7	1	ok	default		
-760	7	4	ok	default		
-760	8	1	ok	default		
-760	8	4	ok	default		
-760	9	1	ok	default		
-760	9	4	ok	default		
-760	10	1	ok	default		
-760	10	4	ok	default		
-760	11	1	ok	default		
-760	11	4	ok	default		
-760	12	1	ok	default		
-760	12	4	ok	default		
-760	13	1	ok	default		
-760	13	4	ok	default		
-760	14	1	ok	default		
-760	14	4	ok	default		
-760	15	1	ok	default		
-760	15	4	ok	default		
-760	16	1	ok	default		
-760	16	4	ok	default		
-760	17	1	ok	default		
-760	17	4	ok	default		
-760	18	1	ok	default		
-760	18	4	ok	default		
-760	19	1	ok	default		
-760	19	4	ok	default		
-761	2	1	ok	default		
-761	2	4	ok	handled		GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_AddAtom;QGScript_PostCmd102_EntryPoint;QGScript_Add_09;sub_4B7CD0;QGScript_AddAtom;sub_4B8A00;QGScript_UnlockControls;QGScript_Start
-761	3	1	ok	default		
-761	3	4	ok	handled		NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_AddAtom;QGScript_AddAtom;QGScript_CharSetCmd06;QGScript_Add_09;QGScript_PostCmd1B;QGScript_AddAtom;QGScript_CallTarget20_v04;QGScript_AddAtom;QGScript_AddAtom;QGScript_UnlockControls;QGScript_AddAtom;QGScript_Start
-761	4	1	ok	default		
-761	4	4	ok	handled		NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_AddAtom;QGScript_AddAtom;QGScript_CharSetCmd06;QGScript_Add_09;QGScript_PostCmd1B;QGScript_AddAtom;QGScript_CallTarget20_v04;QGScript_AddAtom;QGScript_AddAtom;QGScript_UnlockControls;QGScript_AddAtom;QGScript_Start
-761	5	1	ok	default		
-761	5	4	ok	default		
-761	6	1	ok	default		
-761	6	4	ok	default		
-761	7	1	ok	default		
-761	7	4	ok	default		
-761	9	1	ok	default		
-761	9	4	ok	default		
-761	10	1	ok	default		
-761	10	4	ok	default		
-761	11	1	ok	default		
-761	11	4	ok	default		
-761	12	1	ok	default		
-761	12	4	ok	default		
-761	13	1	ok	default		
-761	13	4	ok	default		
-761	14	1	ok	default		
-761	14	4	ok	default		
-761	15	1	ok	default		
-761	15	4	ok	default		
-761	16	1	ok	default		
-761	16	4	ok	default		
-761	17	1	ok	default		
-761	17	4	ok	default		
-761	18	1	ok	default		
-761	18	4	ok	default		
-761	19	1	ok	default		
-761	19	4	ok	default		
-762	1	1	ok	default		
-762	1	4	ok	handled		GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_AddAtom;QGScript_AddAtom;QGScript_CharSetCmd06;QGScript_PostCmd102_EntryPoint;QGScript_Add_09;QGScript_PostCmd1B;QGScript_AddAtom;QGScript_CallTarget20_v04;QGScript_AddAtom;QGScript_AddAtom;QGScript_UnlockControls;QGScript_AddAtom;QGScript_Start
-762	2	1	ok	default		
-762	2	4	ok	default		Impl
-762	3	1	ok	default		
-762	3	4	ok	handled		GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_AddAtom;QGScript_AddAtom;QGScript_CharSetCmd06;QGScript_PostCmd102_EntryPoint;QGScript_Add_09;QGScript_PostCmd1B;QGScript_AddAtom;QGScript_CallTarget20_v04;QGScript_AddAtom;QGScript_AddAtom;QGScript_UnlockControls;QGScript_AddAtom;QGScript_Start
-762	5	1	ok	default		
-762	5	4	ok	default		Impl
-762	6	1	ok	default		
-762	6	4	ok	default		Impl
-762	7	1	ok	default		
-762	7	4	ok	default		Impl
-762	8	1	ok	default		
-762	8	4	ok	default		Impl
-762	9	1	ok	default		
-762	9	4	ok	default		Impl
-762	10	1	ok	default		
-762	10	4	ok	default		Impl
-762	11	1	ok	default		
-762	11	4	ok	default		Impl
-762	12	1	ok	default		
-762	12	4	ok	default		Impl
-762	13	1	ok	default		
-762	13	4	ok	default		Impl
-762	14	1	ok	default		
-762	14	4	ok	default		Impl
-762	15	1	ok	default		
-762	15	4	ok	default		Impl
-762	16	1	ok	default		
-762	16	4	ok	default		Impl
-762	17	1	ok	default		
-762	17	4	ok	default		Impl
-762	18	1	ok	default		
-762	18	4	ok	default		Impl
-762	19	1	ok	default		
-762	19	4	ok	default		Impl
-762	20	1	ok	default		
-762	20	4	ok	default		Impl
-770	1	1	partial	default		
-770	1	4	partial	default		
-770	2	1	partial	default		
-770	2	4	partial	default		
-770	3	1	partial	default		
-770	3	4	partial	default		
-770	4	1	partial	default		
-770	4	4	partial	default		
-770	5	1	partial	default		
-770	5	4	partial	default		
-770	6	1	partial	default		
-770	6	4	partial	default		
-770	7	1	partial	default		
-770	7	4	partial	default		
-770	8	1	partial	default		
-770	8	4	partial	handled		NewQGPage;RunDialogPage
-770	9	1	partial	default		
-770	9	4	partial	default		
-770	10	1	partial	default		
-770	10	4	partial	default		
-770	11	1	partial	default		
-770	11	4	partial	default		
-770	12	1	partial	default		
-770	12	4	partial	default		
-770	14	1	partial	default		
-770	14	4	partial	default		
-770	16	1	partial	default		
-770	16	4	partial	default		
-780	1	1	partial	default		
-780	1	4	partial	default		
-780	2	1	partial	default		
-780	2	4	partial	default		
-780	3	1	partial	default		
-780	3	4	partial	default		
-780	4	1	partial	default		
-780	4	4	partial	default		
-780	5	1	partial	default		
-780	5	4	partial	default		
-780	6	1	partial	default		
-780	6	4	partial	default		
-780	7	1	partial	default		
-780	7	4	partial	default		
-780	8	1	partial	default		
-780	8	4	partial	handled		NewQGPage;RunDialogPage
-780	9	1	partial	default		
-780	9	4	partial	default		
-780	10	1	partial	default		
-780	10	4	partial	default		
-780	11	1	partial	default		
-780	11	4	partial	default		
-780	12	1	partial	default		
-780	12	4	partial	default		
-780	13	1	partial	default		
-780	13	4	partial	default		
-780	14	1	partial	default		
-780	14	4	partial	default		
-780	15	1	partial	default		
-780	15	4	partial	default		
-780	16	1	partial	default		
-780	16	4	partial	default		
-780	17	1	partial	default		
-780	17	4	partial	default		
-780	19	1	partial	default		
-780	19	4	partial	default		
-790	1	1	partial	default		
-790	1	4	?	timeout		
-790	2	1	partial	default		
-790	2	4	?	timeout		
-790	3	1	partial	default		
-790	3	4	?	timeout		
-790	4	1	?	timeout		
-790	4	4	?	timeout		
-790	5	1	partial	default		
-790	5	4	partial	default		
-790	6	1	?	timeout		
-790	6	4	?	timeout		
-790	7	1	?	timeout		
-790	7	4	partial	default		
-790	8	1	?	timeout		
-790	8	4	?	timeout		
-790	9	1	?	timeout		
-790	9	4	?	timeout		
-790	10	1	?	timeout		
-790	10	4	?	timeout		
-790	12	1	?	timeout		
-790	12	4	?	timeout		
-790	13	1	?	timeout		
-790	13	4	partial	default		
-790	14	1	?	timeout		
-790	14	4	?	timeout		
-790	15	1	?	timeout		
-790	15	4	partial	default		
-790	16	1	partial	crash		
-790	16	4	?	timeout		
-790	17	1	?	timeout		
-790	17	4	?	timeout		
-790	18	1	?	timeout		
-790	18	4	?	timeout		
-790	19	1	?	timeout		
-790	19	4	?	timeout		
-790	20	1	?	timeout		
-790	20	4	partial	default		
-790	21	1	partial	default		
-790	21	4	?	timeout		
-790	22	1	partial	crash		
-790	22	4	?	timeout		
-790	23	1	?	timeout		
-790	23	4	?	timeout		
-790	24	1	?	timeout		
-790	24	4	?	timeout		
-790	25	1	?	timeout		
-790	25	4	partial	crash		
-790	26	1	?	timeout		
-790	26	4	?	timeout		
-790	27	1	?	timeout		
-790	27	4	?	timeout		
-790	28	1	partial	default		
-790	28	4	?	timeout		
-790	29	1	?	timeout		
-790	29	4	partial	default		
-790	30	1	partial	default		
-790	30	4	?	timeout		
-790	31	1	?	timeout		
-790	31	4	?	timeout		
-790	32	1	partial	crash		
-790	32	4	?	timeout		
-790	33	1	?	timeout		
-790	33	4	?	timeout		
-790	34	1	?	timeout		
-790	34	4	?	timeout		
-790	35	1	?	timeout		
-790	35	4	?	timeout		
-790	36	1	?	timeout		
-790	36	4	?	timeout		
+760	1	1	partial	default		
+760	1	4	partial	handled		NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_AddAtom;QGScript_AddAtom;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;QGScript_PostCmd102_EntryPoint;QGScript_Add_09;QGScript_PostCmd1B;QGScript_AddAtom;QGScript_CallTarget20_v04;QGScript_AddAtom;QGScript_AddAtom;QGScript_AddAtom;QGScript_UnlockControls;QGScript_Start
+760	2	1	partial	default		
+760	2	4	partial	handled		NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_AddAtom;QGScript_AddAtom;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;QGScript_PostCmd102_EntryPoint;QGScript_Add_09;QGScript_PostCmd1B;QGScript_AddAtom;QGScript_CallTarget20_v04;QGScript_AddAtom;QGScript_AddAtom;QGScript_AddAtom;QGScript_UnlockControls;QGScript_Start
+760	3	1	partial	default		
+760	3	4	partial	handled	900.0.0	ChangeRoom
+760	4	1	partial	default		
+760	4	4	partial	default		
+760	6	1	partial	default		
+760	6	4	partial	default		
+760	7	1	partial	default		
+760	7	4	partial	default		
+760	8	1	partial	default		
+760	8	4	partial	default		
+760	9	1	partial	default		
+760	9	4	partial	default		
+760	10	1	partial	default		
+760	10	4	partial	default		
+760	11	1	partial	default		
+760	11	4	partial	default		
+760	12	1	partial	default		
+760	12	4	partial	default		
+760	13	1	partial	default		
+760	13	4	partial	default		
+760	14	1	partial	default		
+760	14	4	partial	default		
+760	15	1	partial	default		
+760	15	4	partial	default		
+760	16	1	partial	default		
+760	16	4	partial	default		
+760	17	1	partial	default		
+760	17	4	partial	default		
+760	18	1	partial	default		
+760	18	4	partial	default		
+760	19	1	partial	default		
+760	19	4	partial	default		
+761	2	1	partial	default		
+761	2	4	partial	handled		GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_AddAtom;QGScript_PostCmd102_EntryPoint;QGScript_Add_09;sub_4B7CD0;QGScript_AddAtom;sub_4B8A00;QGScript_UnlockControls;QGScript_Start
+761	3	1	partial	default		
+761	3	4	partial	handled		NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_AddAtom;QGScript_AddAtom;QGScript_CharSetCmd06;QGScript_Add_09;QGScript_PostCmd1B;QGScript_AddAtom;QGScript_CallTarget20_v04;QGScript_AddAtom;QGScript_AddAtom;QGScript_UnlockControls;QGScript_AddAtom;QGScript_Start
+761	4	1	partial	default		
+761	4	4	partial	handled		NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_AddAtom;QGScript_AddAtom;QGScript_CharSetCmd06;QGScript_Add_09;QGScript_PostCmd1B;QGScript_AddAtom;QGScript_CallTarget20_v04;QGScript_AddAtom;QGScript_AddAtom;QGScript_UnlockControls;QGScript_AddAtom;QGScript_Start
+761	5	1	partial	default		
+761	5	4	partial	default		
+761	6	1	partial	default		
+761	6	4	partial	default		
+761	7	1	partial	default		
+761	7	4	partial	default		
+761	9	1	partial	default		
+761	9	4	partial	default		
+761	10	1	partial	default		
+761	10	4	partial	default		
+761	11	1	partial	default		
+761	11	4	partial	default		
+761	12	1	partial	default		
+761	12	4	partial	default		
+761	13	1	partial	default		
+761	13	4	partial	default		
+761	14	1	partial	default		
+761	14	4	partial	default		
+761	15	1	partial	default		
+761	15	4	partial	default		
+761	16	1	partial	default		
+761	16	4	partial	default		
+761	17	1	partial	default		
+761	17	4	partial	default		
+761	18	1	partial	default		
+761	18	4	partial	default		
+761	19	1	partial	default		
+761	19	4	partial	default		
+762	1	1	partial	default		
+762	1	4	partial	handled		GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_AddAtom;QGScript_AddAtom;QGScript_CharSetCmd06;QGScript_PostCmd102_EntryPoint;QGScript_Add_09;QGScript_PostCmd1B;QGScript_AddAtom;QGScript_CallTarget20_v04;QGScript_AddAtom;QGScript_AddAtom;QGScript_UnlockControls;QGScript_AddAtom;QGScript_Start
+762	2	1	partial	default		
+762	2	4	partial	default		Impl
+762	3	1	partial	default		
+762	3	4	partial	handled		GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;GetEntryPoint;sub_425680;NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_AddAtom;QGScript_AddAtom;QGScript_CharSetCmd06;QGScript_PostCmd102_EntryPoint;QGScript_Add_09;QGScript_PostCmd1B;QGScript_AddAtom;QGScript_CallTarget20_v04;QGScript_AddAtom;QGScript_AddAtom;QGScript_UnlockControls;QGScript_AddAtom;QGScript_Start
+762	5	1	partial	default		
+762	5	4	partial	default		Impl
+762	6	1	partial	default		
+762	6	4	partial	default		Impl
+762	7	1	partial	default		
+762	7	4	partial	default		Impl
+762	8	1	partial	default		
+762	8	4	partial	default		Impl
+762	9	1	partial	default		
+762	9	4	partial	default		Impl
+762	10	1	partial	default		
+762	10	4	partial	default		Impl
+762	11	1	partial	default		
+762	11	4	partial	default		Impl
+762	12	1	partial	default		
+762	12	4	partial	default		Impl
+762	13	1	partial	default		
+762	13	4	partial	default		Impl
+762	14	1	partial	default		
+762	14	4	partial	default		Impl
+762	15	1	partial	default		
+762	15	4	partial	default		Impl
+762	16	1	partial	default		
+762	16	4	partial	default		Impl
+762	17	1	partial	default		
+762	17	4	partial	default		Impl
+762	18	1	partial	default		
+762	18	4	partial	default		Impl
+762	19	1	partial	default		
+762	19	4	partial	default		Impl
+762	20	1	partial	default		
+762	20	4	partial	default		Impl
+770	1	1	ok	default		
+770	1	4	ok	default		
+770	2	1	ok	default		
+770	2	4	ok	default		
+770	3	1	ok	default		
+770	3	4	ok	default		
+770	4	1	ok	default		
+770	4	4	ok	default		
+770	5	1	ok	default		
+770	5	4	ok	default		
+770	6	1	ok	default		
+770	6	4	ok	default		
+770	7	1	ok	default		
+770	7	4	ok	default		
+770	8	1	ok	default		
+770	8	4	ok	handled		NewQGPage;RunDialogPage
+770	9	1	ok	default		
+770	9	4	ok	default		
+770	10	1	ok	default		
+770	10	4	ok	default		
+770	11	1	ok	default		
+770	11	4	ok	default		
+770	12	1	ok	default		
+770	12	4	ok	default		
+770	14	1	ok	default		
+770	14	4	ok	default		
+770	16	1	ok	default		
+770	16	4	ok	default		
+780	1	1	ok	default		
+780	1	4	ok	default		
+780	2	1	ok	default		
+780	2	4	ok	default		
+780	3	1	ok	default		
+780	3	4	ok	default		
+780	4	1	ok	default		
+780	4	4	ok	default		
+780	5	1	ok	default		
+780	5	4	ok	default		
+780	6	1	ok	default		
+780	6	4	ok	default		
+780	7	1	ok	default		
+780	7	4	ok	default		
+780	8	1	ok	default		
+780	8	4	ok	handled		NewQGPage;RunDialogPage
+780	9	1	ok	default		
+780	9	4	ok	default		
+780	10	1	ok	default		
+780	10	4	ok	default		
+780	11	1	ok	default		
+780	11	4	ok	default		
+780	12	1	ok	default		
+780	12	4	ok	default		
+780	13	1	ok	default		
+780	13	4	ok	default		
+780	14	1	ok	default		
+780	14	4	ok	default		
+780	15	1	ok	default		
+780	15	4	ok	default		
+780	16	1	ok	default		
+780	16	4	ok	default		
+780	17	1	ok	default		
+780	17	4	ok	default		
+780	19	1	ok	default		
+780	19	4	ok	default		
+790	1	1	ok	default		
+790	1	4	ok	default		
+790	2	1	ok	default		
+790	2	4	ok	default		
+790	3	1	ok	default		
+790	3	4	ok	default		
+790	4	1	ok	default		
+790	4	4	ok	default		
+790	5	1	ok	default		
+790	5	4	ok	default		
+790	6	1	ok	default		
+790	6	4	ok	default		
+790	7	1	ok	default		
+790	7	4	ok	default		
+790	8	1	ok	default		
+790	8	4	ok	default		
+790	9	1	ok	default		
+790	9	4	ok	default		
+790	10	1	ok	default		
+790	10	4	ok	default		
+790	12	1	ok	default		
+790	12	4	ok	default		
+790	13	1	ok	default		
+790	13	4	ok	default		
+790	14	1	ok	default		
+790	14	4	ok	default		
+790	15	1	ok	default		
+790	15	4	ok	default		
+790	16	1	ok	default		
+790	16	4	ok	default		
+790	17	1	ok	default		
+790	17	4	ok	default		
+790	18	1	ok	default		
+790	18	4	ok	default		
+790	19	1	ok	default		
+790	19	4	ok	default		
+790	20	1	ok	default		
+790	20	4	ok	default		
+790	21	1	ok	default		
+790	21	4	ok	default		
+790	22	1	ok	default		
+790	22	4	ok	default		
+790	23	1	ok	default		
+790	23	4	ok	default		
+790	24	1	ok	default		
+790	24	4	ok	default		QGCharacter_Set_cmd06;NewScript;QGScript_LockControls;sub_4B7DD0;sub_4B8A00;QGScript_UnlockControls;QGScript_Start
+790	25	1	ok	default		
+790	25	4	ok	default		
+790	26	1	ok	default		
+790	26	4	ok	default		
+790	27	1	ok	default		
+790	27	4	ok	default		
+790	28	1	ok	default		
+790	28	4	ok	default		
+790	29	1	ok	default		
+790	29	4	ok	default		
+790	30	1	ok	default		
+790	30	4	ok	default		
+790	31	1	ok	default		
+790	31	4	ok	default		
+790	32	1	ok	default		
+790	32	4	ok	default		
+790	33	1	ok	default		
+790	33	4	ok	default		
+790	34	1	ok	default		
+790	34	4	ok	default		
+790	35	1	ok	default		
+790	35	4	ok	default		
+790	36	1	ok	default		
+790	36	4	ok	default		
 791	1	1	ok	default		
 791	1	4	ok	default		
 791	2	1	ok	default		
@@ -4571,49 +4571,49 @@ room	noun	verb	init	result	change	calls
 791	34	4	ok	default		
 791	35	1	ok	default		
 791	35	4	ok	default		
-795	1	1	?	timeout		
-795	1	4	partial	default		
-795	2	1	?	timeout		
-795	2	4	?	timeout		
-795	3	1	partial	default		
-795	3	4	?	timeout		
-795	4	1	?	timeout		
-795	4	4	?	timeout		
-795	5	1	?	timeout		
-795	5	4	partial	default		
-795	6	1	?	timeout		
-795	6	4	?	timeout		
-795	8	1	partial	crash		
-795	8	4	?	timeout		
-795	9	1	partial	default		
-795	9	4	?	timeout		
-795	10	1	?	timeout		
-795	10	4	?	timeout		
-795	11	1	?	timeout		
-795	11	4	?	timeout		
-795	12	1	?	timeout		
-795	12	4	?	timeout		
-795	13	1	?	timeout		
-795	13	4	?	timeout		
-795	14	1	partial	default		
-795	14	4	?	timeout		
-795	15	1	?	timeout		
-795	15	4	?	timeout		
-795	16	1	?	timeout		
-795	16	4	?	timeout		
-795	17	1	?	timeout		
-795	17	4	?	timeout		
-795	18	1	?	timeout		
-795	18	4	?	timeout		
-795	19	1	?	timeout		
-795	19	4	?	timeout		
-795	20	1	?	timeout		
-795	20	4	?	timeout		
-795	21	1	partial	default		
-795	21	4	?	timeout		
-795	22	1	?	timeout		
-795	22	4	?	timeout		
-795	27	1	?	timeout		
-795	27	4	?	timeout		
-795	28	1	?	timeout		
-795	28	4	?	timeout		
+795	1	1	ok	default		
+795	1	4	ok	default		
+795	2	1	ok	default		
+795	2	4	ok	default		
+795	3	1	ok	default		
+795	3	4	ok	default		
+795	4	1	ok	default		
+795	4	4	ok	default		
+795	5	1	ok	default		
+795	5	4	ok	default		
+795	6	1	ok	default		
+795	6	4	ok	default		
+795	8	1	ok	default		
+795	8	4	ok	default		
+795	9	1	ok	default		
+795	9	4	ok	default		
+795	10	1	ok	default		
+795	10	4	ok	default		
+795	11	1	ok	default		
+795	11	4	ok	default		
+795	12	1	ok	default		
+795	12	4	ok	default		
+795	13	1	ok	default		
+795	13	4	ok	default		
+795	14	1	ok	default		
+795	14	4	ok	default		
+795	15	1	ok	default		
+795	15	4	ok	default		
+795	16	1	ok	default		
+795	16	4	ok	default		
+795	17	1	ok	default		
+795	17	4	ok	default		
+795	18	1	ok	default		
+795	18	4	ok	default		
+795	19	1	ok	default		
+795	19	4	ok	default		
+795	20	1	ok	default		
+795	20	4	ok	default		
+795	21	1	ok	default		
+795	21	4	ok	default		
+795	22	1	ok	default		
+795	22	4	ok	default		
+795	27	1	ok	default		
+795	27	4	ok	handled		QGCharacter_Set_cmd06;NewScript;QGScript_SetCallback;QGScript_LockControls;sub_4B7DD0;QGScript_AddAtom;QGScript_UnlockControls;QGScript_Start
+795	28	1	ok	default		
+795	28	4	ok	handled		GetEntryPoint;QGCharacter_Set_cmd06;NewScript;QGScript_LockControls;sub_4B7DD0;QGScript_UnlockControls;QGScript_Start

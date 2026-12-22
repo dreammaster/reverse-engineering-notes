@@ -1,496 +1,496 @@
-room	id	class	init	result	change	calls
-200	0	0	partial	ran		
-200	0	1	partial	ran		
-200	0	2	partial	ran		
-210	0	0	ok	ran		
-210	0	1	ok	ran		
-210	0	2	ok	ran		
-210	1	0	ok	ran	250.0.33	Fwd_app
-210	1	1	ok	ran	250.0.33	Fwd_app
-210	1	2	ok	ran	250.0.33	Fwd_app
-210	2	0	ok	ran		EnableRegion
-210	2	1	ok	ran		EnableRegion
-210	2	2	ok	ran		EnableRegion
-210	3	0	ok	ran		NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_PostCmd1C;QGScript_PostCmd10D;sub_4B7960;QGScript_AddAtom;QGScript_Start
-210	3	1	ok	ran		NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_PostCmd1C;QGScript_PostCmd10D;sub_4B7960;QGScript_AddAtom;QGScript_Start
-210	3	2	ok	ran		NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_PostCmd1C;QGScript_PostCmd10D;sub_4B7960;QGScript_AddAtom;QGScript_Start
-210	4	0	ok	ran	200.0.0	Fwd_app
-210	4	1	ok	ran	200.0.0	Fwd_app
-210	4	2	ok	ran	200.0.0	Fwd_app
-210	5	0	ok	ran	230.0.0	Fwd_app
-210	5	1	ok	ran	230.0.0	Fwd_app
-210	5	2	ok	ran	230.0.0	Fwd_app
-220	0	0	ok	ran		
-220	0	1	ok	ran		
-220	0	2	ok	ran		
-220	1	0	ok	ran		DisableRegion
-220	1	1	ok	ran		DisableRegion
-220	1	2	ok	ran		DisableRegion
-220	2	0	ok	ran		
-220	2	1	ok	ran		
-220	2	2	ok	ran		
-220	3	0	ok	ran		
-220	3	1	ok	ran		
-220	3	2	ok	ran		
-220	7	0	ok	ran		
-220	7	1	ok	ran		
-220	7	2	ok	ran		
-220	8	0	ok	ran		
-220	8	1	ok	ran		
-220	8	2	ok	ran		
-220	9	0	ok	ran		
-220	9	1	ok	ran		
-220	9	2	ok	ran		
-220	10	0	ok	ran		
-220	10	1	ok	ran		
-220	10	2	ok	ran		
-220	11	0	ok	ran	360.0.20	NewScript;QGScript_LockControls;QGScript_SoundMgrOp;QGScript_PostCmd102_EntryPoint;QGScript_Add_2C;QGScript_AppCall;QGScript_UnlockControls;QGScript_Start
-220	11	1	ok	ran	360.0.20	NewScript;QGScript_LockControls;QGScript_SoundMgrOp;QGScript_PostCmd102_EntryPoint;QGScript_Add_2C;QGScript_AppCall;QGScript_UnlockControls;QGScript_Start
-220	11	2	ok	ran	360.0.20	NewScript;QGScript_LockControls;QGScript_SoundMgrOp;QGScript_PostCmd102_EntryPoint;QGScript_Add_2C;QGScript_AppCall;QGScript_UnlockControls;QGScript_Start
-230	1	0	ok	ran		
-230	1	1	ok	ran		
-230	1	2	ok	ran		
-230	100	0	ok	ran		QGActor_TestStateBit3;Impl
-230	100	1	ok	ran		QGActor_TestStateBit3;Impl
-230	100	2	ok	ran		QGActor_TestStateBit3;Impl
-230	101	0	ok	ran		
-230	101	1	ok	ran		
-230	101	2	ok	ran		
-230	102	0	ok	ran		
-230	102	1	ok	ran		
-230	102	2	ok	ran		
-230	103	0	ok	ran		
-230	103	1	ok	ran		
-230	103	2	ok	ran		
-230	201	0	ok	ran		
-230	201	1	ok	ran		
-230	201	2	ok	ran		
-230	202	0	ok	ran		
-230	202	1	ok	ran		
-230	202	2	ok	ran		
-230	203	0	ok	ran		
-230	203	1	ok	ran		
-230	203	2	ok	ran		
-230	204	0	ok	ran		
-230	204	1	ok	ran		
-230	204	2	ok	ran		
-230	205	0	ok	ran		
-230	205	1	ok	ran		
-230	205	2	ok	ran		
-230	206	0	ok	ran		
-230	206	1	ok	ran		
-230	206	2	ok	ran		
-230	207	0	ok	ran		
-230	207	1	ok	ran		
-230	207	2	ok	ran		
-230	208	0	ok	ran		
-230	208	1	ok	ran		
-230	208	2	ok	ran		
-230	209	0	ok	ran		
-230	209	1	ok	ran		
-230	209	2	ok	ran		
-230	210	0	ok	ran		
-230	210	1	ok	ran		
-230	210	2	ok	ran		
-230	211	0	ok	ran		
-230	211	1	ok	ran		
-230	211	2	ok	ran		
-230	212	0	ok	ran		
-230	212	1	ok	ran		
-230	212	2	ok	ran		
-230	213	0	ok	ran		
-230	213	1	ok	ran		
-230	213	2	ok	ran		
-230	214	0	ok	ran		
-230	214	1	ok	ran		
-230	214	2	ok	ran		
-230	215	0	ok	ran		
-230	215	1	ok	ran		
-230	215	2	ok	ran		
-230	216	0	ok	ran		
-230	216	1	ok	ran		
-230	216	2	ok	ran		
-230	217	0	ok	ran		Say
-230	217	1	ok	ran		Say
-230	217	2	ok	ran		Say
-230	700	0	ok	ran		
-230	700	1	ok	ran		
-230	700	2	ok	ran		
-240	0	0	ok	ran		
-240	0	1	ok	ran		
-240	0	2	ok	ran		
-240	1	0	ok	ran		Say
-240	1	1	ok	ran		Say
-240	1	2	ok	ran		Say
-240	2	0	ok	ran		Say
-240	2	1	ok	ran		Say
-240	2	2	ok	ran		Say
-240	3	0	ok	ran	220.0.13	NewScript;QGScript_AppCall;QGScript_Start
-240	3	1	ok	ran	220.0.13	NewScript;QGScript_AppCall;QGScript_Start
-240	3	2	ok	ran	220.0.13	NewScript;QGScript_AppCall;QGScript_Start
-250	0	0	partial	crash		
-250	0	1	partial	crash		
-250	0	2	partial	crash		
-250	1	0	partial	crash		
-250	1	1	partial	crash		
-250	1	2	partial	crash		
-250	2	0	partial	crash		
-250	2	1	partial	crash		
-250	2	2	partial	crash		
-250	3	0	partial	crash		
-250	3	1	partial	crash		
-250	3	2	partial	crash		
-250	4	0	partial	crash		
-250	4	1	partial	crash		
-250	4	2	partial	crash		
-270	0	0	ok	ran		
-270	0	1	ok	ran		
-270	0	2	ok	ran		
-280	1	0	ok	crash		
-280	1	1	ok	crash		
-280	1	2	ok	crash		
-290	0	0	ok	ran		
-290	0	1	ok	ran		
-290	0	2	ok	ran		
-290	1	0	ok	ran		
-290	1	1	ok	ran		
-290	1	2	ok	ran		
-310	0	0	ok	ran		
-310	0	1	ok	ran		
-310	0	2	ok	ran		
-320	0	0	partial	ran		NewScript;QGScript_PostCmd10E;NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_PostCmd1C;QGScript_Add_34;QGScript_Add_08;sub_4B7DD0;QGScript_Say;QGScript_UnlockControls;QGScript_AddAtom;QGScript_Start
-320	0	1	partial	ran		NewScript;QGScript_PostCmd10E;NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_PostCmd1C;QGScript_Add_34;QGScript_Add_08;sub_4B7DD0;QGScript_Say;QGScript_UnlockControls;QGScript_AddAtom;QGScript_Start
-320	0	2	partial	ran		NewScript;QGScript_PostCmd10E;NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_PostCmd1C;QGScript_Add_34;QGScript_Add_08;sub_4B7DD0;QGScript_Say;QGScript_UnlockControls;QGScript_AddAtom;QGScript_Start
-320	1	0	partial	ran	200.0.5	NewScript;QGScript_LockControls;QGScript_PostCmd1C;QGScript_Add_2C;QGScript_Add_27;QGScript_AppCall;QGScript_UnlockControls;QGScript_Start
-320	1	1	partial	ran	200.0.5	NewScript;QGScript_LockControls;QGScript_PostCmd1C;QGScript_Add_2C;QGScript_Add_27;QGScript_AppCall;QGScript_UnlockControls;QGScript_Start
-320	1	2	partial	ran	200.0.5	NewScript;QGScript_LockControls;QGScript_PostCmd1C;QGScript_Add_2C;QGScript_Add_27;QGScript_AppCall;QGScript_UnlockControls;QGScript_Start
-350	0	0	ok	crash		
-350	0	1	ok	crash		
-350	0	2	ok	crash		
-350	1	0	ok	crash		
-350	1	1	ok	crash		
-350	1	2	ok	crash		
-350	2	0	ok	crash		
-350	2	1	ok	crash		
-350	2	2	ok	crash		
-350	3	0	ok	crash		
-350	3	1	ok	crash		
-350	3	2	ok	crash		
-360	1	0	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl
-360	1	1	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl
-360	1	2	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl
-360	2	0	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl
-360	2	1	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl
-360	2	2	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl
-360	3	0	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl
-360	3	1	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl
-360	3	2	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl
-360	4	0	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl
-360	4	1	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl
-360	4	2	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl
-360	5	0	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl
-360	5	1	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl
-360	5	2	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl
-360	6	0	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl
-360	6	1	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl
-360	6	2	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl
-360	7	0	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl
-360	7	1	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl
-360	7	2	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl
-360	8	0	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl
-360	8	1	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl
-360	8	2	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl
-360	9	0	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl
-360	9	1	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl
-360	9	2	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl
-370	0	0	ok	ran	220.0.0	NewScript;QGScript_LockControls;QGScript_PostCmd1C;sub_4B7DD0;QGScript_AppCall;QGScript_UnlockControls;QGScript_Start
-370	0	1	ok	ran	220.0.0	NewScript;QGScript_LockControls;QGScript_PostCmd1C;sub_4B7DD0;QGScript_AppCall;QGScript_UnlockControls;QGScript_Start
-370	0	2	ok	ran	220.0.0	NewScript;QGScript_LockControls;QGScript_PostCmd1C;sub_4B7DD0;QGScript_AppCall;QGScript_UnlockControls;QGScript_Start
-370	1	0	ok	ran		
-370	1	1	ok	ran		
-370	1	2	ok	ran		
-370	2	0	ok	ran		
-370	2	1	ok	ran		
-370	2	2	ok	ran		
-380	2300	0	ok	ran		NewScript;QGScript_LockControls;sub_4B80F0;QGScript_PostCmd1C;QGScript_Add_2C;sub_4B8210;QGScript_PostCmd1B;QGScript_UnlockControls;sub_4B8A00;QGScript_Start
-380	2300	1	ok	ran		NewScript;QGScript_LockControls;sub_4B80F0;QGScript_PostCmd1C;QGScript_Add_2C;sub_4B8210;QGScript_PostCmd1B;QGScript_UnlockControls;sub_4B8A00;QGScript_Start
-380	2300	2	ok	ran		NewScript;QGScript_LockControls;sub_4B80F0;QGScript_PostCmd1C;QGScript_Add_2C;sub_4B8210;QGScript_PostCmd1B;QGScript_UnlockControls;sub_4B8A00;QGScript_Start
-400	1	0	partial	ran	390.2.32	NewScript;QGScript_LockControls;sub_4B7DD0;QGScript_UnlockControls;QGScript_AppCall;QGScript_Start
-400	1	1	partial	ran	390.2.32	NewScript;QGScript_LockControls;sub_4B7DD0;QGScript_UnlockControls;QGScript_AppCall;QGScript_Start
-400	1	2	partial	ran	390.2.32	NewScript;QGScript_LockControls;sub_4B7DD0;QGScript_UnlockControls;QGScript_AppCall;QGScript_Start
-400	2	0	partial	ran	390.2.29	Fwd_app
-400	2	1	partial	ran	390.2.29	Fwd_app
-400	2	2	partial	ran	390.2.29	Fwd_app
-415	0	0	ok	ran		NewScript;QGScript_LockControls;QGScript_CallFn2;QGScript_UnlockControls;QGScript_Start
-415	0	1	ok	ran		NewScript;QGScript_LockControls;QGScript_CallFn2;QGScript_UnlockControls;QGScript_Start
-415	0	2	ok	ran		NewScript;QGScript_LockControls;QGScript_CallFn2;QGScript_UnlockControls;QGScript_Start
-415	1	0	ok	ran		
-415	1	1	ok	ran		
-415	1	2	ok	ran		
-420	0	0	partial	crash		
-420	0	1	partial	crash		
-420	0	2	partial	crash		
-420	1	0	partial	crash		
-420	1	1	partial	crash		
-420	1	2	partial	crash		
-420	2	0	partial	crash		
-420	2	1	partial	crash		
-420	2	2	partial	crash		
-420	3	0	partial	crash		
-420	3	1	partial	crash		
-420	3	2	partial	crash		
-420	4	0	partial	crash		
-420	4	1	partial	crash		
-420	4	2	partial	crash		
-420	5	0	partial	crash		
-420	5	1	partial	crash		
-420	5	2	partial	crash		
-420	6	0	partial	crash		
-420	6	1	partial	crash		
-420	6	2	partial	crash		
-440	0	0	partial	ran		
-440	0	1	partial	ran		
-440	0	2	partial	ran		
-440	1	0	partial	ran		
-440	1	1	partial	ran		
-440	1	2	partial	ran		
-460	0	0	partial	ran		
-460	0	1	partial	ran		
-460	0	2	partial	ran		
-460	1	0	partial	ran		
-460	1	1	partial	ran		
-460	1	2	partial	ran		
-460	2	0	partial	ran		
-460	2	1	partial	ran		
-460	2	2	partial	ran		
-480	0	0	partial	crash		
-480	0	1	partial	crash		
-480	0	2	partial	crash		
-480	1	0	partial	crash		
-480	1	1	partial	crash		
-480	1	2	partial	crash		
-480	2	0	partial	crash		
-480	2	1	partial	crash		
-480	2	2	partial	crash		
-480	100	0	partial	crash		
-480	100	1	partial	crash		
-480	100	2	partial	crash		
-480	101	0	partial	crash		
-480	101	1	partial	crash		
-480	101	2	partial	crash		
-480	102	0	partial	crash		
-480	102	1	partial	crash		
-480	102	2	partial	crash		
-500	3	0	partial	ran		
-500	3	1	partial	ran		
-500	3	2	partial	ran		
-500	4	0	partial	ran		
-500	4	1	partial	ran		
-500	4	2	partial	ran		
-500	10	0	partial	ran		
-500	10	1	partial	ran		
-500	10	2	partial	ran		
-500	50	0	partial	ran		
-500	50	1	partial	ran		
-500	50	2	partial	ran		
-510	0	0	ok	ran		
-510	0	1	ok	ran		
-510	0	2	ok	ran		
-510	10	0	ok	ran		
-510	10	1	ok	ran		
-510	10	2	ok	ran		
-510	11	0	ok	ran		
-510	11	1	ok	ran		
-510	11	2	ok	ran		
-520	1	0	partial	ran		
-520	1	1	partial	ran		
-520	1	2	partial	ran		
-530	0	0	partial	ran		
-530	0	1	partial	ran		
-530	0	2	partial	ran		
-530	1	0	partial	ran		
-530	1	1	partial	ran		
-530	1	2	partial	ran		
-530	2	0	partial	ran		
-530	2	1	partial	ran		
-530	2	2	partial	ran		
-530	3	0	partial	ran		
-530	3	1	partial	ran		
-530	3	2	partial	ran		
-530	4	0	partial	ran		
-530	4	1	partial	ran		
-530	4	2	partial	ran		
-530	6	0	partial	ran		
-530	6	1	partial	ran		
-530	6	2	partial	ran		
-540	1	0	ok	ran		
-540	1	1	ok	ran		
-540	1	2	ok	ran		
-540	2	0	ok	ran		NewScript;QGScript_SetCallback;QGScript_SetFlag;QGScript_PostCmd102_EntryPoint;QGScript_PostCmd1B;QGScript_Say;QGScript_Say;sub_4B7960;QGScript_AddAtom;QGScript_Start
-540	2	1	ok	ran		NewScript;QGScript_SetCallback;QGScript_SetFlag;QGScript_PostCmd102_EntryPoint;QGScript_PostCmd1B;QGScript_Say;QGScript_Say;sub_4B7960;QGScript_AddAtom;QGScript_Start
-540	2	2	ok	ran		NewScript;QGScript_SetCallback;QGScript_SetFlag;QGScript_PostCmd102_EntryPoint;QGScript_PostCmd1B;QGScript_Say;QGScript_Say;sub_4B7960;QGScript_AddAtom;QGScript_Start
-540	530	0	ok	ran	530.1.10	Fwd_app
-540	530	1	ok	ran	530.1.10	Fwd_app
-540	530	2	ok	ran	530.1.10	Fwd_app
-550	0	0	ok	ran		NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_PostCmd1C;QGScript_AddAtom;QGScript_Start
-550	0	1	ok	ran		NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_PostCmd1C;QGScript_AddAtom;QGScript_Start
-550	0	2	ok	ran		NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_PostCmd1C;QGScript_AddAtom;QGScript_Start
-550	1	0	ok	ran	565.0.0	Fwd_app
-550	1	1	ok	ran	565.0.0	Fwd_app
-550	1	2	ok	ran	565.0.0	Fwd_app
-550	2	0	ok	ran	900.0.0	Fwd_app
-550	2	1	ok	ran	900.0.0	Fwd_app
-550	2	2	ok	ran	900.0.0	Fwd_app
-551	0	0	ok	ran		
-551	0	1	ok	ran		
-551	0	2	ok	ran		
-560	0	0	partial	ran		
-560	0	1	partial	ran		
-560	0	2	partial	ran		
-560	1	0	partial	ran		
-560	1	1	partial	ran		
-560	1	2	partial	ran		
-560	2	0	partial	ran		
-560	2	1	partial	ran		
-560	2	2	partial	ran		
-565	0	0	partial	ran	550.0.2	Fwd_app
-565	0	1	partial	ran	550.0.2	Fwd_app
-565	0	2	partial	ran	550.0.2	Fwd_app
-565	1	0	partial	ran	560.0.0	Fwd_app
-565	1	1	partial	ran	560.0.0	Fwd_app
-565	1	2	partial	ran	560.0.0	Fwd_app
-565	2	0	partial	ran	560.0.1	Fwd_app
-565	2	1	partial	ran	560.0.1	Fwd_app
-565	2	2	partial	ran	560.0.1	Fwd_app
-570	0	0	partial	crash		
-570	0	1	partial	crash		
-570	0	2	partial	crash		
-570	1	0	partial	crash		
-570	1	1	partial	crash		
-570	1	2	partial	crash		
-570	2	0	partial	crash		
-570	2	1	partial	crash		
-570	2	2	partial	crash		
-680	69	0	ok	ran	691.0.0	Fwd_app
-680	69	1	ok	ran	691.0.0	Fwd_app
-680	69	2	ok	ran	691.0.0	Fwd_app
-690	100	0	ok	crash		
-690	100	1	ok	crash		
-690	100	2	ok	crash		
-690	102	0	ok	ran		
-690	102	1	ok	ran		
-690	102	2	ok	ran		
-700	0	0	partial	ran		
-700	0	1	partial	ran		
-700	0	2	partial	ran		
-701	0	0	partial	ran		
-701	0	1	partial	ran		
-701	0	2	partial	ran		
-703	0	0	partial	ran		
-703	0	1	partial	ran		
-703	0	2	partial	ran		
-720	1	0	partial	ran		
-720	1	1	partial	ran		
-720	1	2	partial	ran		
-720	2	0	partial	ran		
-720	2	1	partial	ran		
-720	2	2	partial	ran		
-720	10	0	partial	ran		
-720	10	1	partial	ran		
-720	10	2	partial	ran		
-720	11	0	partial	ran		
-720	11	1	partial	ran		
-720	11	2	partial	ran		
-720	20	0	partial	ran		
-720	20	1	partial	ran		
-720	20	2	partial	ran		
-720	21	0	partial	ran		
-720	21	1	partial	ran		
-720	21	2	partial	ran		
-720	30	0	partial	ran		
-720	30	1	partial	ran		
-720	30	2	partial	ran		
-720	31	0	partial	ran		
-720	31	1	partial	ran		
-720	31	2	partial	ran		
-720	40	0	partial	ran		
-720	40	1	partial	ran		
-720	40	2	partial	ran		
-720	41	0	partial	ran		
-720	41	1	partial	ran		
-720	41	2	partial	ran		
-720	50	0	partial	ran		
-720	50	1	partial	ran		
-720	50	2	partial	ran		
-720	51	0	partial	ran		
-720	51	1	partial	ran		
-720	51	2	partial	ran		
-720	101	0	partial	ran		
-720	101	1	partial	ran		
-720	101	2	partial	ran		
-720	102	0	partial	ran		
-720	102	1	partial	ran		
-720	102	2	partial	ran		
-730	0	0	ok	ran		
-730	0	1	ok	ran		
-730	0	2	ok	ran		
-730	1	0	ok	ran		
-730	1	1	ok	ran		
-730	1	2	ok	ran		
-730	2	0	ok	ran		
-730	2	1	ok	ran		
-730	2	2	ok	ran		
-735	0	0	partial	ran		
-735	0	1	partial	ran		
-735	0	2	partial	ran		
-735	1	0	partial	ran		
-735	1	1	partial	ran		
-735	1	2	partial	ran		
-735	2	0	partial	ran		
-735	2	1	partial	ran		
-735	2	2	partial	ran		
-735	5	0	partial	ran		
-735	5	1	partial	ran		
-735	5	2	partial	ran		
-735	14	0	partial	ran		
-735	14	1	partial	ran		
-735	14	2	partial	ran		
-750	0	0	ok	ran		NewQGEffect;NewScript;QGScript_LockControls;QGScript_SetRegionState_0;sub_4B7DD0;QGScript_Start
-750	0	1	ok	ran		NewQGEffect;NewScript;QGScript_LockControls;QGScript_SetRegionState_0;sub_4B7DD0;QGScript_Start
-750	0	2	ok	ran		NewQGEffect;NewScript;QGScript_LockControls;QGScript_SetRegionState_0;sub_4B7DD0;QGScript_Start
-760	0	0	ok	ran		
-760	0	1	ok	ran		
-760	0	2	ok	ran		
-760	8	0	ok	ran		
-760	8	1	ok	ran		
-760	8	2	ok	ran		
-762	0	0	ok	ran		
-762	0	1	ok	ran		
-762	0	2	ok	ran		
-770	1	0	partial	ran		GetEntryPoint;sub_42A950;NewScript;QGScript_SetCallback;QGScript_Say;QGScript_Start;GetEntryPoint;GetEntryPoint;GetEntryPoint;GetEntryPoint;GetEntryPoint;GetEntryPoint;GetEntryPoint
-770	1	1	partial	ran		GetEntryPoint;sub_42A950;NewScript;QGScript_SetCallback;QGScript_Say;QGScript_Start;GetEntryPoint;GetEntryPoint;GetEntryPoint;GetEntryPoint;GetEntryPoint;GetEntryPoint;GetEntryPoint
-770	1	2	partial	ran		GetEntryPoint;sub_42A950;NewScript;QGScript_SetCallback;QGScript_Say;QGScript_Start;GetEntryPoint;GetEntryPoint;GetEntryPoint;GetEntryPoint;GetEntryPoint;GetEntryPoint;GetEntryPoint
-790	0	0	?	timeout		
-790	0	1	?	timeout		
-790	0	2	partial	crash		
-790	1	0	partial	ran		Fwd_sys_569198;QGCharacter_Set_cmd06;NewScript;QGScript_LockControls;sub_4B8A00;QGScript_UnlockControls;QGScript_Start
-790	1	1	?	timeout		
-790	1	2	?	timeout		
-791	0	0	ok	crash		
-791	0	1	ok	crash		
-791	0	2	ok	crash		
-791	1	0	ok	crash		
-791	1	1	ok	crash		
-791	1	2	ok	crash		
-791	2	0	ok	crash		
-791	2	1	ok	crash		
-791	2	2	ok	crash		
-791	3	0	ok	crash		
-791	3	1	ok	crash		
-791	3	2	ok	crash		
-795	0	0	?	timeout		
-795	0	1	?	timeout		
-795	0	2	?	timeout		
-795	1	0	?	timeout		
-795	1	1	?	timeout		
-795	1	2	?	timeout		
+room	id	class	init	result	change	calls	hour
+200	0	0	ok	ran			12
+200	0	1	ok	ran			12
+200	0	2	ok	ran			12
+210	0	0	ok	ran			12
+210	0	1	ok	ran			12
+210	0	2	ok	ran			12
+210	1	0	ok	ran	250.0.33	ChangeRoom	22
+210	1	1	ok	ran	250.0.33	ChangeRoom	22
+210	1	2	ok	ran	250.0.33	ChangeRoom	22
+210	2	0	ok	ran	270.0.0	NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_PostCmd1C;QGScript_AddAtom;QGScript_AppCall;QGScript_Start	12
+210	2	1	ok	ran	270.0.0	NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_PostCmd1C;QGScript_AddAtom;QGScript_AppCall;QGScript_Start	12
+210	2	2	ok	ran	270.0.0	NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_PostCmd1C;QGScript_AddAtom;QGScript_AppCall;QGScript_Start	12
+210	3	0	ok	ran		NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_PostCmd1C;QGScript_PostCmd10D;sub_4B7960;QGScript_AddAtom;QGScript_Start	12
+210	3	1	ok	ran		NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_PostCmd1C;QGScript_PostCmd10D;sub_4B7960;QGScript_AddAtom;QGScript_Start	12
+210	3	2	ok	ran		NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_PostCmd1C;QGScript_PostCmd10D;sub_4B7960;QGScript_AddAtom;QGScript_Start	12
+210	4	0	ok	ran	200.0.0	ChangeRoom	12
+210	4	1	ok	ran	200.0.0	ChangeRoom	12
+210	4	2	ok	ran	200.0.0	ChangeRoom	12
+210	5	0	ok	ran	230.0.0	ChangeRoom	12
+210	5	1	ok	ran	230.0.0	ChangeRoom	12
+210	5	2	ok	ran	230.0.0	ChangeRoom	12
+220	0	0	ok	ran			12
+220	0	1	ok	ran			12
+220	0	2	ok	ran			12
+220	1	0	ok	ran		DisableRegion	12
+220	1	1	ok	ran		DisableRegion	12
+220	1	2	ok	ran		DisableRegion	12
+220	2	0	ok	ran			12
+220	2	1	ok	ran			12
+220	2	2	ok	ran			12
+220	3	0	ok	ran			12
+220	3	1	ok	ran			12
+220	3	2	ok	ran			12
+220	7	0	ok	ran			12
+220	7	1	ok	ran			12
+220	7	2	ok	ran			12
+220	8	0	ok	ran			12
+220	8	1	ok	ran			12
+220	8	2	ok	ran			12
+220	9	0	ok	ran			12
+220	9	1	ok	ran			12
+220	9	2	ok	ran			12
+220	10	0	ok	ran			12
+220	10	1	ok	ran			12
+220	10	2	ok	ran			12
+220	11	0	ok	ran	360.0.20	NewScript;QGScript_LockControls;QGScript_SoundMgrOp;QGScript_PostCmd102_EntryPoint;QGScript_Add_2C;QGScript_AppCall;QGScript_UnlockControls;QGScript_Start	12
+220	11	1	ok	ran	360.0.20	NewScript;QGScript_LockControls;QGScript_SoundMgrOp;QGScript_PostCmd102_EntryPoint;QGScript_Add_2C;QGScript_AppCall;QGScript_UnlockControls;QGScript_Start	12
+220	11	2	ok	ran	360.0.20	NewScript;QGScript_LockControls;QGScript_SoundMgrOp;QGScript_PostCmd102_EntryPoint;QGScript_Add_2C;QGScript_AppCall;QGScript_UnlockControls;QGScript_Start	12
+230	1	0	ok	ran			12
+230	1	1	ok	ran			12
+230	1	2	ok	ran			12
+230	100	0	ok	ran		QGActor_TestStateBit3;Impl	12
+230	100	1	ok	ran		QGActor_TestStateBit3;Impl	12
+230	100	2	ok	ran		QGActor_TestStateBit3;Impl	12
+230	101	0	ok	ran			12
+230	101	1	ok	ran			12
+230	101	2	ok	ran			12
+230	102	0	ok	ran			12
+230	102	1	ok	ran			12
+230	102	2	ok	ran			12
+230	103	0	ok	ran			12
+230	103	1	ok	ran			12
+230	103	2	ok	ran			12
+230	201	0	ok	ran			12
+230	201	1	ok	ran			12
+230	201	2	ok	ran			12
+230	202	0	ok	ran			12
+230	202	1	ok	ran			12
+230	202	2	ok	ran			12
+230	203	0	ok	ran			12
+230	203	1	ok	ran			12
+230	203	2	ok	ran			12
+230	204	0	ok	ran			12
+230	204	1	ok	ran			12
+230	204	2	ok	ran			12
+230	205	0	ok	ran			12
+230	205	1	ok	ran			12
+230	205	2	ok	ran			12
+230	206	0	ok	ran			12
+230	206	1	ok	ran			12
+230	206	2	ok	ran			12
+230	207	0	ok	ran			12
+230	207	1	ok	ran			12
+230	207	2	ok	ran			12
+230	208	0	ok	ran			12
+230	208	1	ok	ran			12
+230	208	2	ok	ran			12
+230	209	0	ok	ran			12
+230	209	1	ok	ran			12
+230	209	2	ok	ran			12
+230	210	0	ok	ran			12
+230	210	1	ok	ran			12
+230	210	2	ok	ran			12
+230	211	0	ok	ran			12
+230	211	1	ok	ran			12
+230	211	2	ok	ran			12
+230	212	0	ok	ran			12
+230	212	1	ok	ran			12
+230	212	2	ok	ran			12
+230	213	0	ok	ran			12
+230	213	1	ok	ran			12
+230	213	2	ok	ran			12
+230	214	0	ok	ran			12
+230	214	1	ok	ran			12
+230	214	2	ok	ran			12
+230	215	0	ok	ran			12
+230	215	1	ok	ran			12
+230	215	2	ok	ran			12
+230	216	0	ok	ran			12
+230	216	1	ok	ran			12
+230	216	2	ok	ran			12
+230	217	0	ok	ran	380.0.0	NewScript;QGScript_LockControls;QGScript_PostCmd102_EntryPoint;QGScript_Say;QGScript_Add_2C;QGScript_AppCall;QGScript_UnlockControls;QGScript_Start	12
+230	217	1	ok	ran	380.0.0	NewScript;QGScript_LockControls;QGScript_PostCmd102_EntryPoint;QGScript_Say;QGScript_Add_2C;QGScript_AppCall;QGScript_UnlockControls;QGScript_Start	12
+230	217	2	ok	ran	380.0.0	NewScript;QGScript_LockControls;QGScript_PostCmd102_EntryPoint;QGScript_Say;QGScript_Add_2C;QGScript_AppCall;QGScript_UnlockControls;QGScript_Start	12
+230	700	0	ok	ran			12
+230	700	1	ok	ran			12
+230	700	2	ok	ran			12
+240	0	0	ok	ran			12
+240	0	1	ok	ran			12
+240	0	2	ok	ran			12
+240	1	0	ok	ran		Say	12
+240	1	1	ok	ran		Say	12
+240	1	2	ok	ran		Say	12
+240	2	0	ok	ran		Say	12
+240	2	1	ok	ran		Say	12
+240	2	2	ok	ran		Say	12
+240	3	0	ok	ran			12
+240	3	1	ok	ran			12
+240	3	2	ok	ran			12
+250	0	0	partial	crash			12
+250	0	1	partial	crash			12
+250	0	2	partial	crash			12
+250	1	0	partial	crash			12
+250	1	1	partial	crash			12
+250	1	2	partial	crash			12
+250	2	0	partial	crash			12
+250	2	1	partial	crash			12
+250	2	2	partial	crash			12
+250	3	0	partial	crash			12
+250	3	1	partial	crash			12
+250	3	2	partial	crash			12
+250	4	0	partial	crash			12
+250	4	1	partial	crash			12
+250	4	2	partial	crash			12
+270	0	0	ok	ran			12
+270	0	1	ok	ran			12
+270	0	2	ok	ran			12
+280	1	0	ok	crash			12
+280	1	1	ok	crash			12
+280	1	2	ok	crash			12
+290	0	0	ok	ran		QGInventory_FindItem;NewScript;QGScript_LockControls;sub_4B7960;sub_4B80F0;QGScript_PostCmd102_EntryPoint;QGScript_UnlockControls;QGScript_CallFn2;QGScript_Start;Say	12
+290	0	1	ok	ran		QGInventory_FindItem;NewScript;QGScript_LockControls;sub_4B7960;sub_4B80F0;QGScript_PostCmd102_EntryPoint;QGScript_UnlockControls;QGScript_CallFn2;QGScript_Start;Say	12
+290	0	2	ok	ran		QGInventory_FindItem;NewScript;QGScript_LockControls;sub_4B7960;sub_4B80F0;QGScript_PostCmd102_EntryPoint;QGScript_UnlockControls;QGScript_CallFn2;QGScript_Start;Say	12
+290	1	0	ok	ran			12
+290	1	1	ok	ran			12
+290	1	2	ok	ran			12
+310	0	0	ok	ran			12
+310	0	1	ok	ran			12
+310	0	2	ok	ran			12
+320	0	0	ok	ran		NewScript;QGScript_PostCmd10E;NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_PostCmd1C;QGScript_Add_34;QGScript_Add_08;sub_4B7DD0;QGScript_Say;QGScript_UnlockControls;QGScript_AddAtom;QGScript_Start	12
+320	0	1	ok	ran		NewScript;QGScript_PostCmd10E;NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_PostCmd1C;QGScript_Add_34;QGScript_Add_08;sub_4B7DD0;QGScript_Say;QGScript_UnlockControls;QGScript_AddAtom;QGScript_Start	12
+320	0	2	ok	ran		NewScript;QGScript_PostCmd10E;NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_PostCmd1C;QGScript_Add_34;QGScript_Add_08;sub_4B7DD0;QGScript_Say;QGScript_UnlockControls;QGScript_AddAtom;QGScript_Start	12
+320	1	0	ok	ran	200.0.5	NewScript;QGScript_LockControls;QGScript_PostCmd1C;QGScript_Add_2C;QGScript_Add_27;QGScript_AppCall;QGScript_UnlockControls;QGScript_Start	12
+320	1	1	ok	ran	200.0.5	NewScript;QGScript_LockControls;QGScript_PostCmd1C;QGScript_Add_2C;QGScript_Add_27;QGScript_AppCall;QGScript_UnlockControls;QGScript_Start	12
+320	1	2	ok	ran	200.0.5	NewScript;QGScript_LockControls;QGScript_PostCmd1C;QGScript_Add_2C;QGScript_Add_27;QGScript_AppCall;QGScript_UnlockControls;QGScript_Start	12
+350	0	0	ok	crash			12
+350	0	1	ok	crash			12
+350	0	2	ok	crash			12
+350	1	0	ok	crash			12
+350	1	1	ok	crash			12
+350	1	2	ok	crash			12
+350	2	0	ok	crash			12
+350	2	1	ok	crash			12
+350	2	2	ok	crash			12
+350	3	0	ok	crash			12
+350	3	1	ok	crash			12
+350	3	2	ok	crash			12
+360	1	0	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl	12
+360	1	1	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl	12
+360	1	2	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl	12
+360	2	0	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl	12
+360	2	1	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl	12
+360	2	2	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl	12
+360	3	0	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl	12
+360	3	1	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl	12
+360	3	2	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl	12
+360	4	0	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl	12
+360	4	1	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl	12
+360	4	2	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl	12
+360	5	0	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl	12
+360	5	1	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl	12
+360	5	2	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl	12
+360	6	0	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl	12
+360	6	1	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl	12
+360	6	2	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl	12
+360	7	0	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl	12
+360	7	1	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl	12
+360	7	2	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl	12
+360	8	0	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl	12
+360	8	1	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl	12
+360	8	2	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl	12
+360	9	0	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl	12
+360	9	1	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl	12
+360	9	2	ok	ran		QGApp_Random;NewSound;QGSound_Load;Impl	12
+370	0	0	ok	ran	220.0.0	NewScript;QGScript_LockControls;QGScript_PostCmd1C;sub_4B7DD0;QGScript_AppCall;QGScript_UnlockControls;QGScript_Start	12
+370	0	1	ok	ran	220.0.0	NewScript;QGScript_LockControls;QGScript_PostCmd1C;sub_4B7DD0;QGScript_AppCall;QGScript_UnlockControls;QGScript_Start	12
+370	0	2	ok	ran	220.0.0	NewScript;QGScript_LockControls;QGScript_PostCmd1C;sub_4B7DD0;QGScript_AppCall;QGScript_UnlockControls;QGScript_Start	12
+370	1	0	ok	ran			12
+370	1	1	ok	ran			12
+370	1	2	ok	ran			12
+370	2	0	ok	ran			12
+370	2	1	ok	ran			12
+370	2	2	ok	ran			12
+380	2300	0	ok	ran		NewScript;QGScript_LockControls;sub_4B80F0;QGScript_PostCmd1C;QGScript_Add_2C;sub_4B8210;QGScript_PostCmd1B;QGScript_UnlockControls;sub_4B8A00;QGScript_Start	12
+380	2300	1	ok	ran		NewScript;QGScript_LockControls;sub_4B80F0;QGScript_PostCmd1C;QGScript_Add_2C;sub_4B8210;QGScript_PostCmd1B;QGScript_UnlockControls;sub_4B8A00;QGScript_Start	12
+380	2300	2	ok	ran		NewScript;QGScript_LockControls;sub_4B80F0;QGScript_PostCmd1C;QGScript_Add_2C;sub_4B8210;QGScript_PostCmd1B;QGScript_UnlockControls;sub_4B8A00;QGScript_Start	12
+400	1	0	ok	ran	390.2.32	NewScript;QGScript_LockControls;sub_4B7DD0;QGScript_UnlockControls;QGScript_AppCall;QGScript_Start	12
+400	1	1	ok	ran	390.2.32	NewScript;QGScript_LockControls;sub_4B7DD0;QGScript_UnlockControls;QGScript_AppCall;QGScript_Start	12
+400	1	2	ok	ran	390.2.32	NewScript;QGScript_LockControls;sub_4B7DD0;QGScript_UnlockControls;QGScript_AppCall;QGScript_Start	12
+400	2	0	ok	ran	390.2.29	ChangeRoom	12
+400	2	1	ok	ran	390.2.29	ChangeRoom	12
+400	2	2	ok	ran	390.2.29	ChangeRoom	12
+415	0	0	ok	ran		NewScript;QGScript_LockControls;QGScript_CallFn2;QGScript_UnlockControls;QGScript_Start	12
+415	0	1	ok	ran		NewScript;QGScript_LockControls;QGScript_CallFn2;QGScript_UnlockControls;QGScript_Start	12
+415	0	2	ok	ran		NewScript;QGScript_LockControls;QGScript_CallFn2;QGScript_UnlockControls;QGScript_Start	12
+415	1	0	ok	ran			12
+415	1	1	ok	ran			12
+415	1	2	ok	ran			12
+420	0	0	ok	crash			12
+420	0	1	ok	crash			12
+420	0	2	ok	crash			12
+420	1	0	ok	crash			12
+420	1	1	ok	crash			12
+420	1	2	ok	crash			12
+420	2	0	ok	crash			12
+420	2	1	ok	crash			12
+420	2	2	ok	crash			12
+420	3	0	ok	crash			12
+420	3	1	ok	crash			12
+420	3	2	ok	crash			12
+420	4	0	ok	crash			12
+420	4	1	ok	crash			12
+420	4	2	ok	crash			12
+420	5	0	ok	crash			12
+420	5	1	ok	crash			12
+420	5	2	ok	crash			12
+420	6	0	ok	crash			12
+420	6	1	ok	crash			12
+420	6	2	ok	crash			12
+440	0	0	ok	ran			12
+440	0	1	ok	ran			12
+440	0	2	ok	ran			12
+440	1	0	ok	ran			12
+440	1	1	ok	ran			12
+440	1	2	ok	ran			12
+460	0	0	ok	ran			12
+460	0	1	ok	ran			12
+460	0	2	ok	ran			12
+460	1	0	ok	ran			12
+460	1	1	ok	ran			12
+460	1	2	ok	ran			12
+460	2	0	ok	ran			12
+460	2	1	ok	ran			12
+460	2	2	ok	ran			12
+480	0	0	ok	crash			12
+480	0	1	ok	crash			12
+480	0	2	ok	crash			12
+480	1	0	ok	crash			12
+480	1	1	ok	crash			12
+480	1	2	ok	crash			12
+480	2	0	ok	crash			12
+480	2	1	ok	crash			12
+480	2	2	ok	crash			12
+480	100	0	ok	crash			12
+480	100	1	ok	crash			12
+480	100	2	ok	crash			12
+480	101	0	ok	crash			12
+480	101	1	ok	crash			12
+480	101	2	ok	crash			12
+480	102	0	ok	crash			12
+480	102	1	ok	crash			12
+480	102	2	ok	crash			12
+500	3	0	ok	ran			12
+500	3	1	ok	ran			12
+500	3	2	ok	ran			12
+500	4	0	ok	ran			12
+500	4	1	ok	ran			12
+500	4	2	ok	ran			12
+500	10	0	ok	ran			12
+500	10	1	ok	ran			12
+500	10	2	ok	ran			12
+500	50	0	ok	ran			12
+500	50	1	ok	ran			12
+500	50	2	ok	ran			12
+510	0	0	ok	ran			12
+510	0	1	ok	ran			12
+510	0	2	ok	ran			12
+510	10	0	ok	ran			12
+510	10	1	ok	ran			12
+510	10	2	ok	ran			12
+510	11	0	ok	ran			12
+510	11	1	ok	ran			12
+510	11	2	ok	ran			12
+520	1	0	partial	ran			12
+520	1	1	partial	ran			12
+520	1	2	partial	ran			12
+530	0	0	ok	ran			12
+530	0	1	ok	ran			12
+530	0	2	ok	ran			12
+530	1	0	ok	ran			12
+530	1	1	ok	ran			12
+530	1	2	ok	ran			12
+530	2	0	ok	ran			12
+530	2	1	ok	ran			12
+530	2	2	ok	ran			12
+530	3	0	ok	ran			12
+530	3	1	ok	ran			12
+530	3	2	ok	ran			12
+530	4	0	ok	ran			12
+530	4	1	ok	ran			12
+530	4	2	ok	ran			12
+530	6	0	ok	ran			12
+530	6	1	ok	ran			12
+530	6	2	ok	ran			12
+540	1	0	ok	ran			12
+540	1	1	ok	ran			12
+540	1	2	ok	ran			12
+540	2	0	ok	ran		NewScript;QGScript_SetCallback;QGScript_SetFlag;QGScript_PostCmd102_EntryPoint;QGScript_PostCmd1B;QGScript_Say;QGScript_Say;sub_4B7960;QGScript_AddAtom;QGScript_Start	12
+540	2	1	ok	ran		NewScript;QGScript_SetCallback;QGScript_SetFlag;QGScript_PostCmd102_EntryPoint;QGScript_PostCmd1B;QGScript_Say;QGScript_Say;sub_4B7960;QGScript_AddAtom;QGScript_Start	12
+540	2	2	ok	ran		NewScript;QGScript_SetCallback;QGScript_SetFlag;QGScript_PostCmd102_EntryPoint;QGScript_PostCmd1B;QGScript_Say;QGScript_Say;sub_4B7960;QGScript_AddAtom;QGScript_Start	12
+540	530	0	ok	ran	530.1.10	ChangeRoom	12
+540	530	1	ok	ran	530.1.10	ChangeRoom	12
+540	530	2	ok	ran	530.1.10	ChangeRoom	12
+550	0	0	ok	ran		NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_PostCmd1C;QGScript_AddAtom;QGScript_Start	12
+550	0	1	ok	ran		NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_PostCmd1C;QGScript_AddAtom;QGScript_Start	12
+550	0	2	ok	ran		NewScript;QGScript_SetCallback;QGScript_LockControls;QGScript_PostCmd1C;QGScript_AddAtom;QGScript_Start	12
+550	1	0	ok	ran	565.0.0	ChangeRoom	12
+550	1	1	ok	ran	565.0.0	ChangeRoom	12
+550	1	2	ok	ran	565.0.0	ChangeRoom	12
+550	2	0	ok	ran	900.0.0	ChangeRoom	12
+550	2	1	ok	ran	900.0.0	ChangeRoom	12
+550	2	2	ok	ran	900.0.0	ChangeRoom	12
+551	0	0	ok	ran			12
+551	0	1	ok	ran			12
+551	0	2	ok	ran			12
+560	0	0	ok	ran			12
+560	0	1	ok	ran			12
+560	0	2	ok	ran			12
+560	1	0	ok	ran			12
+560	1	1	ok	ran			12
+560	1	2	ok	ran			12
+560	2	0	ok	ran			12
+560	2	1	ok	ran			12
+560	2	2	ok	ran			12
+565	0	0	ok	ran	550.0.2	ChangeRoom	12
+565	0	1	ok	ran	550.0.2	ChangeRoom	12
+565	0	2	ok	ran	550.0.2	ChangeRoom	12
+565	1	0	ok	ran	560.0.0	ChangeRoom	12
+565	1	1	ok	ran	560.0.0	ChangeRoom	12
+565	1	2	ok	ran	560.0.0	ChangeRoom	12
+565	2	0	ok	ran	560.0.1	ChangeRoom	12
+565	2	1	ok	ran	560.0.1	ChangeRoom	12
+565	2	2	ok	ran	560.0.1	ChangeRoom	12
+570	0	0	ok	crash			12
+570	0	1	ok	crash			12
+570	0	2	ok	crash			12
+570	1	0	ok	crash			12
+570	1	1	ok	crash			12
+570	1	2	ok	crash			12
+570	2	0	ok	crash			12
+570	2	1	ok	crash			12
+570	2	2	ok	crash			12
+680	69	0	ok	ran	691.0.0	ChangeRoom	12
+680	69	1	ok	ran	691.0.0	ChangeRoom	12
+680	69	2	ok	ran	691.0.0	ChangeRoom	12
+690	100	0	ok	crash			12
+690	100	1	ok	crash			12
+690	100	2	ok	crash			12
+690	102	0	ok	ran			12
+690	102	1	ok	ran			12
+690	102	2	ok	ran			12
+700	0	0	ok	ran			12
+700	0	1	ok	ran			12
+700	0	2	ok	ran			12
+701	0	0	ok	ran			12
+701	0	1	ok	ran			12
+701	0	2	ok	ran			12
+703	0	0	ok	ran			12
+703	0	1	ok	ran			12
+703	0	2	ok	ran			12
+720	1	0	partial	ran			12
+720	1	1	partial	ran			12
+720	1	2	partial	ran			12
+720	2	0	partial	ran			12
+720	2	1	partial	ran			12
+720	2	2	partial	ran			12
+720	10	0	partial	ran			12
+720	10	1	partial	ran			12
+720	10	2	partial	ran			12
+720	11	0	partial	ran			12
+720	11	1	partial	ran			12
+720	11	2	partial	ran			12
+720	20	0	partial	ran			12
+720	20	1	partial	ran			12
+720	20	2	partial	ran			12
+720	21	0	partial	ran			12
+720	21	1	partial	ran			12
+720	21	2	partial	ran			12
+720	30	0	partial	ran			12
+720	30	1	partial	ran			12
+720	30	2	partial	ran			12
+720	31	0	partial	ran			12
+720	31	1	partial	ran			12
+720	31	2	partial	ran			12
+720	40	0	partial	ran			12
+720	40	1	partial	ran			12
+720	40	2	partial	ran			12
+720	41	0	partial	ran			12
+720	41	1	partial	ran			12
+720	41	2	partial	ran			12
+720	50	0	partial	ran			12
+720	50	1	partial	ran			12
+720	50	2	partial	ran			12
+720	51	0	partial	ran			12
+720	51	1	partial	ran			12
+720	51	2	partial	ran			12
+720	101	0	partial	ran			12
+720	101	1	partial	ran			12
+720	101	2	partial	ran			12
+720	102	0	partial	ran			12
+720	102	1	partial	ran			12
+720	102	2	partial	ran			12
+730	0	0	ok	ran			12
+730	0	1	ok	ran			12
+730	0	2	ok	ran			12
+730	1	0	ok	ran			12
+730	1	1	ok	ran			12
+730	1	2	ok	ran			12
+730	2	0	ok	ran			12
+730	2	1	ok	ran			12
+730	2	2	ok	ran			12
+735	0	0	ok	ran			12
+735	0	1	ok	ran			12
+735	0	2	ok	ran			12
+735	1	0	ok	ran			12
+735	1	1	ok	ran			12
+735	1	2	ok	ran			12
+735	2	0	ok	ran			12
+735	2	1	ok	ran			12
+735	2	2	ok	ran			12
+735	5	0	ok	ran			12
+735	5	1	ok	ran			12
+735	5	2	ok	ran			12
+735	14	0	ok	ran		Say	12
+735	14	1	ok	ran		Say	12
+735	14	2	ok	ran		Say	12
+750	0	0	ok	ran		NewQGEffect;NewScript;QGScript_LockControls;QGScript_SetRegionState_0;sub_4B7DD0;QGScript_Start	12
+750	0	1	ok	ran		NewQGEffect;NewScript;QGScript_LockControls;QGScript_SetRegionState_0;sub_4B7DD0;QGScript_Start	12
+750	0	2	ok	ran		NewQGEffect;NewScript;QGScript_LockControls;QGScript_SetRegionState_0;sub_4B7DD0;QGScript_Start	12
+760	0	0	partial	ran			12
+760	0	1	partial	ran			12
+760	0	2	partial	ran			12
+760	8	0	partial	ran			12
+760	8	1	partial	ran			12
+760	8	2	partial	ran			12
+762	0	0	partial	ran			12
+762	0	1	partial	ran			12
+762	0	2	partial	ran			12
+770	1	0	ok	ran		GetEntryPoint;sub_42A950;NewScript;QGScript_SetCallback;QGScript_Say;QGScript_Start;GetEntryPoint;GetEntryPoint;GetEntryPoint;GetEntryPoint;GetEntryPoint;GetEntryPoint;GetEntryPoint	12
+770	1	1	ok	ran		GetEntryPoint;sub_42A950;NewScript;QGScript_SetCallback;QGScript_Say;QGScript_Start;GetEntryPoint;GetEntryPoint;GetEntryPoint;GetEntryPoint;GetEntryPoint;GetEntryPoint;GetEntryPoint	12
+770	1	2	ok	ran		GetEntryPoint;sub_42A950;NewScript;QGScript_SetCallback;QGScript_Say;QGScript_Start;GetEntryPoint;GetEntryPoint;GetEntryPoint;GetEntryPoint;GetEntryPoint;GetEntryPoint;GetEntryPoint	12
+790	0	0	ok	ran		QGCharacter_Set_cmd06;NewScript;QGScript_LockControls;sub_4B8A00;QGScript_UnlockControls;QGScript_Start	12
+790	0	1	ok	ran		QGCharacter_Set_cmd06;NewScript;QGScript_LockControls;sub_4B8A00;QGScript_UnlockControls;QGScript_Start	12
+790	0	2	ok	ran		QGCharacter_Set_cmd06;NewScript;QGScript_LockControls;sub_4B8A00;QGScript_UnlockControls;QGScript_Start	12
+790	1	0	ok	ran		QGCharacter_Set_cmd06;NewScript;QGScript_LockControls;sub_4B8A00;QGScript_UnlockControls;QGScript_Start	12
+790	1	1	ok	ran		QGCharacter_Set_cmd06;NewScript;QGScript_LockControls;sub_4B8A00;QGScript_UnlockControls;QGScript_Start	12
+790	1	2	ok	ran		QGCharacter_Set_cmd06;NewScript;QGScript_LockControls;sub_4B8A00;QGScript_UnlockControls;QGScript_Start	12
+791	0	0	ok	crash			12
+791	0	1	ok	crash			12
+791	0	2	ok	crash			12
+791	1	0	ok	crash			12
+791	1	1	ok	crash			12
+791	1	2	ok	crash			12
+791	2	0	ok	crash			12
+791	2	1	ok	crash			12
+791	2	2	ok	crash			12
+791	3	0	ok	crash			12
+791	3	1	ok	crash			12
+791	3	2	ok	crash			12
+795	0	0	ok	ran		QGCharacter_Set_cmd06;NewScript;QGScript_SetCallback;QGScript_LockControls;sub_4B7DD0;QGScript_AddAtom;QGScript_UnlockControls;QGScript_Start	12
+795	0	1	ok	ran		QGCharacter_Set_cmd06;NewScript;QGScript_SetCallback;QGScript_LockControls;sub_4B7DD0;QGScript_AddAtom;QGScript_UnlockControls;QGScript_Start	12
+795	0	2	ok	ran		QGCharacter_Set_cmd06;NewScript;QGScript_SetCallback;QGScript_LockControls;sub_4B7DD0;QGScript_AddAtom;QGScript_UnlockControls;QGScript_Start	12
+795	1	0	ok	ran		QGCharacter_Set_cmd06;NewScript;QGScript_LockControls;sub_4B7DD0;QGScript_UnlockControls;QGScript_Start	12
+795	1	1	ok	ran		QGCharacter_Set_cmd06;NewScript;QGScript_LockControls;sub_4B7DD0;QGScript_UnlockControls;QGScript_Start	12
+795	1	2	ok	ran		QGCharacter_Set_cmd06;NewScript;QGScript_LockControls;sub_4B7DD0;QGScript_UnlockControls;QGScript_Start	12

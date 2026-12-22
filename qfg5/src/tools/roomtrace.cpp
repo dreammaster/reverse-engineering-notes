@@ -1,7 +1,9 @@
 // roomtrace: load a QfG5 room DLL into a 32-bit host, give it a fake QGGame built from thiscall stubs and log every
 // engine call it makes while running Constructor() / Init().  Build with the i686 MinGW:
-//   /c/mingw32/bin/g++ -O1 -o roomtrace.exe src/tools/roomtrace.cpp
+//   /c/mingw32/bin/g++ -O1 -static -fno-omit-frame-pointer -o build/roomtrace.exe src/tools/roomtrace.cpp
 // Usage: roomtrace <RoomNNN.dll> [steps]     (steps: 0 = Constructor only, 1 = + Init (default), 2 = + Cleanup)
+// Environment: QFG5_HOUR (time of day, default 12), QFG5_RESTORING (run Init as after loading a saved game), QFG5_STACK (log the stack depth of
+// every call), and those of the probes further down.
 // Stub tables come from tools/gen_trace_stubs.py (arity of every slot taken from the original `retn N`).
 #include <windows.h>
 #include <stdint.h>
@@ -13,7 +15,7 @@
 #include <string>
 
 static uint32_t gHeroClass = 1, gHeroStat13 = 1, gHeroOther = 1;   // probe: hero class word and stat 13 as seen by the room
-enum { CLS_GAME, CLS_SCRIPT, CLS_SOUND, CLS_TREE, CLS_CHAR, CLS_PAGE, CLS_EFFECT, CLS_APP, CLS_HERO, CLS_INV, CLS_TALK, CLS_PLAYER, CLS_CSUB, CLS_PSUB, NCLS };
+enum { CLS_GAME, CLS_SCRIPT, CLS_SOUND, CLS_TREE, CLS_CHAR, CLS_PAGE, CLS_EFFECT, CLS_APP, CLS_HERO, CLS_INV, CLS_TALK, CLS_PLAYER, CLS_CSUB, CLS_PSUB, CLS_MODEL, CLS_WOBJ, CLS_FREE, CLS_SYS, CLS_RESMGR, CLS_PARTICLES, CLS_NAVMGR, CLS_G2SUB, CLS_SCRIPT2, CLS_SCRIPT3, CLS_QGROOM, CLS_VOICE, NCLS };
 struct StubInfo {
 	const char *name;
 	int nargs;
@@ -26,10 +28,13 @@ struct ClassInfo {
 	int n;
 };
 
+// frame of the stub being run: with QFG5_STACK set, the caller's stack depth and return address are logged, which shows a call that unbalances it
+static void *gFrame;
 static uint32_t onCall(int cls, int slot, void *self, uint32_t *v, int n);
 #include "roomtrace_stubs.inc"
 
 typedef void *(__attribute__((thiscall)) *Fn0)(void *);
+typedef void (__attribute__((thiscall)) *Fn1)(void *, uint32_t);
 typedef uint32_t (__attribute__((thiscall)) *Fn2)(void *, uint32_t, uint32_t);
 
 static FILE *g_log;
@@ -74,27 +79,25 @@ static bool g_quietNew, g_inChar;
 static void *mkObj(int cls, const char *what = "", int subCls = -1);
 static int g_nextId = 1;
 
+// vtable offset of the `call [reg+disp]` that ends at `ra`, -1 if it is some other kind of call
+static int slotOfCall(const uint8_t *ra) {
+	if (ra[-6] == 0xFF && (ra[-5] & 0xF8) == 0x90)
+		return *(const int32_t *)(ra - 4);
+	if (ra[-3] == 0xFF && (ra[-2] & 0xF8) == 0x50)
+		return ra[-1];
+	if (ra[-2] == 0xFF && (ra[-1] & 0xF8) == 0x10)
+		return 0;
+	return -1;
+}
+
 static uint32_t __attribute__((thiscall)) sUnknown(void *self) {
-	fprintf(g_log, "  !! call through UNKNOWN vtable slot (self=%p)\n", self);
+	const uint8_t *ra = (const uint8_t *)__builtin_return_address(0);
+	const auto it = g_objs.find(self);
+	fprintf(g_log, "  !! call through UNKNOWN vtable slot +0x%X of %s (self=%p, from %p)\n", slotOfCall(ra),
+	        it != g_objs.end() ? classes[it->second.cls].name : "?", self, (const void *)ra);
 	fflush(g_log);
 	fflush(g_log);
 	return 0;
-}
-
-static uint32_t __attribute__((thiscall)) sCamLook(void *self, uint32_t a, uint32_t b, uint32_t c) {
-	fprintf(g_log, "%*sCamera +0x4C LookAt(%p, %p, %u)\n", g_depth * 2, "", (void *)a, (void *)b, c);
-	fflush(g_log);
-	return 0;
-}
-
-static void *mkCam() {   // object at actor+0x30: vec3 fields at +0xA8/+0xC0, vtbl+0x4C(vecA, vecB, 1)
-	void *cam = calloc(1, 0x1000);
-	void **cvt = (void **)calloc(260, sizeof(void *));
-	for (int i = 0; i < 260; i++)
-		cvt[i] = (void *)sUnknown;
-	cvt[0x4C / 4] = (void *)sCamLook;
-	*(void ***)cam = cvt;
-	return cam;
 }
 
 // FindObject (QGGame +0x04). Some call sites use the result as it is; others treat it as the object's +0x10 subobject and subtract 0x10 to get the
@@ -102,8 +105,10 @@ static void *mkCam() {   // object at actor+0x30: vec3 fields at +0xA8/+0xC0, vt
 static uint32_t __attribute__((thiscall)) sFindObject(void *self, uint32_t id) {
 	const uint8_t *ra = (const uint8_t *)__builtin_return_address(0);
 	uint32_t r = onCall(CLS_GAME, 1, self, &id, 1);
-	for (int i = 0; i < 12 && !IsBadReadPtr(ra + i, 3); i++)
-		if (ra[i] == 0x83 && ra[i + 1] == 0xC0 && ra[i + 2] == 0xF0)
+	// add reg,-0x10 / lea reg,[reg-0x10] soon after the call (not ebp or esp relative: those are locals)
+	for (int i = 0; i < 16 && !IsBadReadPtr(ra + i, 3); i++)
+		if ((ra[i] == 0x83 && (ra[i + 1] & 0xF8) == 0xC0 && ra[i + 2] == 0xF0) ||
+		        (ra[i] == 0x8D && (ra[i + 1] & 0xC0) == 0x40 && (ra[i + 1] & 7) != 4 && (ra[i + 1] & 7) != 5 && ra[i + 2] == 0xF0))
 			return r + 0x10;
 	return r;
 }
@@ -130,24 +135,31 @@ static void *mkObj(int cls, const char *what, int subCls) {
 		vt[14] = (void *)sChangeRoom;
 	}
 	*(void ***)b = vt;
-	if (cls == CLS_CHAR && !g_inChar) {   // character fields rooms dereference: +0x30 is another object with a vtable
-		g_inChar = true;
-		*(void **)(b + 0x30) = mkCam();
-		g_inChar = false;
-	}
+	if (cls == CLS_CHAR || cls == CLS_HERO || cls == CLS_PAGE || cls == CLS_WOBJ || cls == CLS_FREE)   // +0x30: the object's 3-D model instance
+		*(void **)(b + 0x30) = mkObj(CLS_MODEL, "obj+0x30");
+	if (cls == CLS_WOBJ || cls == CLS_FREE)   // the pointer rooms get is the object's +0x10 subobject, so the model is at +0x20
+		*(void **)(b + 0x20) = *(void **)(b + 0x30);
 	if ((cls == CLS_CHAR || cls == CLS_PAGE || cls == CLS_EFFECT) && !g_inChar) {   // +0x20: a nested object of the same family
 		g_inChar = true;
 		*(void **)(b + 0x20) = mkObj(cls, "obj+0x20", cls == CLS_CHAR ? CLS_CSUB : -1);
 		g_inChar = false;
 	}
-	if (cls == CLS_HERO)
-		*(void **)(b + 0x30) = mkCam();
-	if (cls == CLS_HERO || cls == CLS_CHAR || cls == CLS_PLAYER)
-		*(void **)(b + 0x280) = calloc(1, 0x1000);   // plain struct (e.g. int at +0x7C compared with 0x8000)
+	if (cls == CLS_HERO || cls == CLS_CHAR || cls == CLS_PLAYER) {
+		// e.g. int at +0x7C compared with 0x8000, a pointer at +0x8C, and a vtable that rooms call slots without arguments on
+		uint8_t *s = (uint8_t *)calloc(1, 0x1000);
+		void **svt = (void **)calloc(260, sizeof(void *));
+		for (int i = 0; i < 260; i++)
+			svt[i] = (void *)sUnknown;
+		*(void ***)s = svt;
+		*(void **)(s + 0x8C) = calloc(1, 0x400);
+		*(void **)(b + 0x280) = s;
+	}
 	if (cls == CLS_SOUND)
 		*(void **)(b + 0x1C) = calloc(1, 0x400);   // sound impl (+0x4A etc. written directly by rooms)
 	// objects with a secondary vtable at +0x10 (G2Node-derived): point it at the same table
 	*(void ***)(b + 0x10) = vt;
+	if (subCls < 0 && (cls == CLS_SOUND || cls == CLS_SCRIPT || cls == CLS_SCRIPT2 || cls == CLS_SCRIPT3 || cls == CLS_PAGE || cls == CLS_EFFECT))
+		subCls = CLS_G2SUB;
 	if (subCls >= 0) {   // secondary vtable at +0x10; the secondary part's +0x20 points back at the primary object
 		void **vt2 = (void **)calloc(260, sizeof(void *));
 		for (int i = 0; i < 260; i++)
@@ -156,13 +168,7 @@ static void *mkObj(int cls, const char *what, int subCls) {
 			vt2[i] = classes[subCls].tbl[i].fn;
 		*(void ***)(b + 0x10) = vt2;
 		if (subCls == CLS_PSUB) {
-			void *cam = calloc(1, 0x1000);              // the object at player+0x30 (a camera: vec3s at +0xA8/+0xC0, vtbl+0x4C = 3 args)
-			void **cvt = (void **)calloc(260, sizeof(void *));
-			for (int i = 0; i < 260; i++)
-				cvt[i] = (void *)sUnknown;
-			cvt[0x4C / 4] = (void *)sCamLook;
-			*(void ***)cam = cvt;
-			*(void **)(b + 0x30) = cam;
+			*(void **)(b + 0x30) = mkObj(CLS_MODEL, "player+0x30");
 		}
 	}
 	Obj o = {cls, g_nextId++};
@@ -180,8 +186,13 @@ static int g_unwound;
 static int returnClass(int off) {
 	switch (off) {
 	case 0x2C:
+	case 0x130:
 	case 0x1F8:
 		return CLS_SCRIPT;
+	case 0x30:
+		return CLS_SCRIPT2;
+	case 0x34:
+		return CLS_SCRIPT3;
 	case 0xB4:
 	case 0xBC:
 		return CLS_SOUND;
@@ -196,7 +207,11 @@ static int returnClass(int off) {
 	case 0xD8:
 	case 0xDC:
 		return CLS_CHAR;   // (created with the CSUB secondary vtable, see onCall)
+	case 0x22C:
+	case 0x230:
+		return CLS_WOBJ;
 	case 0x10C:
+		return CLS_FREE;
 	case 0x114:
 	case 0x118:
 	case 0x144:
@@ -204,8 +219,6 @@ static int returnClass(int off) {
 	case 0x224:
 	case 0x14:
 	case 0x1D8:
-	case 0x22C:
-	case 0x230:
 		return CLS_PAGE;   // NewObj: kind decided by arguments; PAGE is a placeholder
 	default:
 		return -1;
@@ -224,6 +237,10 @@ static uint32_t onCall(int cls, int slot, void *self, uint32_t *v, int n) {
 	for (int i = 0; i < n; i++)
 		fprintf(g_log, "%s0x%X", i ? ", " : "", v[i]);
 	fprintf(g_log, ")");
+	if (getenv("QFG5_STACK")) {
+		const uint32_t *f = (const uint32_t *)gFrame;   // saved ebp, return address, arguments
+		fprintf(g_log, " {from %X sp %p}", f[1], (const void *)(f + 2 + n));
+	}
 	uint32_t ret = 0;
 	if (cls == CLS_GAME && slot * 4 == 0x184 && n > 0)
 		g_contextTree = v[0];
@@ -261,7 +278,11 @@ static uint32_t onCall(int cls, int slot, void *self, uint32_t *v, int n) {
 	if (cls == CLS_CHAR && slot * 4 == 0xD8)
 		ret = (uint32_t)(uintptr_t)mkObj(CLS_CHAR, "char+0xD8", CLS_CSUB);   // returns another character-like object (Room200)
 	if (cls == CLS_CSUB && slot * 4 == 0xD8)
-		ret = (uint32_t)(uintptr_t)mkObj(CLS_CHAR, "csub+0xD8", CLS_CSUB);   // returns a pointer member (+0x608 of the character)
+		ret = (uint32_t)(uintptr_t)mkObj(CLS_VOICE, "csub+0xD8");   // returns a pointer member (+0x608 of the character)
+	if (cls == CLS_MODEL && slot * 4 == 0x18) {   // returns a pointer into the model data
+		static double data[64];
+		ret = (uint32_t)(uintptr_t)data;
+	}
 	if (cls == CLS_PSUB && slot * 4 == 0xD8)
 		ret = (uint32_t)(uintptr_t) * (void **)(g_game + 0x80);   // QGPlayer_GetHeroChar
 	if (cls == CLS_HERO) {
@@ -288,7 +309,7 @@ static uint32_t onCall(int cls, int slot, void *self, uint32_t *v, int n) {
 static LONG WINAPI crashHandler(EXCEPTION_POINTERS *e) {
 	DWORD code = e->ExceptionRecord->ExceptionCode;
 	if (code != EXCEPTION_ACCESS_VIOLATION && code != EXCEPTION_ILLEGAL_INSTRUCTION && code != EXCEPTION_PRIV_INSTRUCTION &&
-	    code != EXCEPTION_INT_DIVIDE_BY_ZERO && code != EXCEPTION_STACK_OVERFLOW)
+	        code != EXCEPTION_INT_DIVIDE_BY_ZERO && code != EXCEPTION_STACK_OVERFLOW)
 		return EXCEPTION_CONTINUE_SEARCH;
 	fprintf(g_log, "\n!! EXCEPTION 0x%08lX at %p (access addr %p)\n", e->ExceptionRecord->ExceptionCode, e->ExceptionRecord->ExceptionAddress,
 	        e->ExceptionRecord->NumberParameters > 1 ? (void *)e->ExceptionRecord->ExceptionInformation[1] : nullptr);
@@ -425,6 +446,7 @@ int main(int argc, char **argv) {
 	// Fake QGGame: 0x6A8 bytes, vtable of stubs, sub-objects in the cached-singleton fields.
 	g_game = (uint8_t *)mkObj(CLS_GAME, "QGGame");
 	*(void **)(g_game + 0x54) = mkObj(CLS_APP, "g_app");
+	*(void **)((uint8_t *) * (void **)(g_game + 0x54) + 0xBC) = mkObj(CLS_QGROOM, "current QGRoom");
 	*(void **)(g_game + 0x5C) = mkObj(CLS_TALK, "g_talkMgr");
 	*(void **)(g_game + 0x60) = mkObj(CLS_INV, "g_inventory");
 	*(void **)(g_game + 0x80) = mkObj(CLS_HERO, "QGHeroChar");
@@ -446,10 +468,16 @@ int main(int argc, char **argv) {
 		*(void ***)g = gvt;
 		*(void **)(g_game + off) = g;
 	}
+	*(void **)(g_game + 0x88) = mkObj(CLS_SYS, "g_sys_566540");
+	*(void **)(g_game + 0x70) = mkObj(CLS_RESMGR, "g_resMgr");
+	*(void **)(g_game + 0x6C) = mkObj(CLS_PARTICLES, "g_sys_5687A0");
+	*(void **)(g_game + 0x84) = mkObj(CLS_NAVMGR, "g_navMgr");
 	// g_app+0x58: config object read directly (+0xD0 = difficulty percent)
 	uint8_t *config = (uint8_t *)calloc(1, 0x400);
 	*(uint32_t *)(config + 0xD0) = 50;
 	*(void **)(g_game + 0x58) = config;
+	// time of day in seconds (noon; QFG5_HOUR overrides): stalls are only set up in daylight (Room200: 06:30 to 18:00)
+	*(double *)(g_game + 0xF8) = (getenv("QFG5_HOUR") ? atof(getenv("QFG5_HOUR")) : 12.0) * 3600.0;
 	*(uint32_t *)(g_game + 0x690) = (uint32_t)atoi(strpbrk(argv[1], "0123456789") ? strpbrk(argv[1], "0123456789") : "0");
 
 	HMODULE h = LoadLibraryA(argv[1]);
@@ -487,7 +515,8 @@ int main(int argc, char **argv) {
 			CreateThread(nullptr, 0, watchdog, &wd, 0, nullptr);
 		}
 		if (!setjmp(g_recover)) {
-			((Fn0)vt[2])(room);
+			// Init(restoring): the engine passes 0 on entering a room, 1 after loading a saved game
+			((Fn1)vt[2])(room, getenv("QFG5_RESTORING") ? 1 : 0);
 			fprintf(g_log, "== Init done\n");
 		} else {
 			fprintf(g_log, "== Init stopped early\n");

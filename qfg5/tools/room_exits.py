@@ -97,7 +97,9 @@ def main():
 
     # which spot or noun leads where, from the probes (the first destination seen, if the answer depends on the hero)
     spots = {}
-    for room, ident, cls, init, result, change, calls in table(os.path.join(ROOT, "docs", "room_trigger_probe.tsv"), 7):
+    # noon answers first: where a spot leads by day wins over where it leads by night
+    triggers = table(os.path.join(ROOT, "docs", "room_trigger_probe.tsv"), 8)
+    for room, ident, cls, init, result, change, calls, hour in sorted(triggers, key=lambda r: int(r[7])):
         if change:
             dest = destination(*map(int, change.split(";")[0].split(".")))
             if dest:

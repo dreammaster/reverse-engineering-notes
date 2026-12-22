@@ -6,7 +6,7 @@ while running `Init()`. It is the dynamic counterpart of the static survey in `r
 argument means from the disassembly, we see the values rooms really pass.
 
 ```
-/c/mingw32/bin/g++ -O1 -static -o build/roomtrace.exe src/tools/roomtrace.cpp   # needs the i686 MinGW (mingw64 is 64-bit only)
+/c/mingw32/bin/g++ -O1 -static -fno-omit-frame-pointer -o build/roomtrace.exe src/tools/roomtrace.cpp   # needs the i686 MinGW (mingw64 is 64-bit only)
 build/roomtrace.exe "d:/GOG Games/Quest for Glory 5/WData/Rooms/Room791.dll" 1    # 0 = ctor only, 1 = +Init (default), 2 = +Cleanup
 sh tools/trace_all.sh            # all 65 rooms -> ida/trace/RoomNNN.txt (gitignored)
 python tools/aggregate_traces.py # -> docs/room_trace_calls.tsv
@@ -16,17 +16,28 @@ python tools/trace_crash.py Room580   # last calls + disassembly around the firs
 ## How the mock engine is built
 
 `tools/gen_trace_stubs.py` reads `ida/QfG5.asm` and writes `src/tools/roomtrace_stubs.inc`: for every engine vtable a table of
-`__thiscall` stubs (QGGame 162 slots, QGScript 135, QGSound 23, QGMessageTree 3, QGCharacter 64, QGPage, QGEffect, QGApp,
-QGHeroChar 57, QGInventory, QGTalkMgr, QGPlayer and its secondary vtable). The number of stack arguments of each stub is the
-`retn N` of the original slot function (MSVC `__thiscall` is callee-pops, so a wrong count would unbalance the stack).
-Objects returned to the room are mocks of the right class (`NewScript` -> QGScript, `NewSound`/`GetSound` -> QGSound,
-`NewMessageTree` -> QGMessageTree, `NewCharacter*` and `FindObject` -> QGCharacter, `NewQGPage`/`NewQGEffect`), so the room's
-follow-up calls go through the real slot layout and are logged with the class and slot name.
+`__thiscall` stubs. The number of stack arguments of each stub is the `retn N` of the original slot function (MSVC `__thiscall` is
+callee-pops, so a wrong count unbalances the stack). Objects returned to the room are mocks of the right class, so the room's follow-up
+calls go through the real slot layout and are logged with the class and slot name.
 
-Limits: the mock engine is only as complete as the fields rooms read directly. Currently 30 of the 65 rooms run `Init()` to
-the end; the others stop at the first object field the mock lacks (their traces still cover everything before it). The usual
-cause is a pointer field of QGPlayer, g_app or a returned object that the room dereferences (`trace_crash.py` shows where).
-Add the field to `main()` / `mkObj()` and rerun.
+`Init()` completes in 58 of the 65 room DLLs (rooms 250, 390, 520, 720 and 760-762 stop early).
+
+## What the mock engine has to get right
+
+A call to a method with the wrong argument count does not fail there: the stack is left shifted and the room crashes later, typically by
+jumping to a small number (an id it had pushed) when `Init()` returns. `QFG5_STACK=1` logs the caller's return address and stack depth with
+every call, which shows where it shifted.
+
+* `Init` takes one argument, `restoring` (0 on entering a room).
+* One kind of object has several classes behind it, each with its own vtable: scripts come as `QGScript` (slot +0x2C), a subclass with 180
+  slots (+0x30) and a further one with 214 (+0x34); sounds, scripts and graphics have a two-slot secondary vtable at `+0x10`
+  (`{destructor, SetCallback(fn, arg)}`), not their primary one.
+* World objects carry a 3-D model instance (vtable 0x50DAE0) at `+0x30`; `QGCharacter_sub` slot +0xD8 returns the object at `+0x608`
+  (vtable 0x5108D0); some rooms call the cached subsystems (`g_resMgr`, `g_navMgr`, `g_sys_5687A0`, `g_sys_566540`) directly.
+* `FindObject` (QGGame +0x04) results are used two ways: some call sites use the pointer as it is, others subtract 0x10 first and treat it
+  as the `+0x10` subobject of a `QGCharacter`. The mock looks for that subtraction right after the call and returns the matching pointer.
+* Crashes are caught by a vectored exception handler (a damaged stack defeats the ordinary one) and hangs by a watchdog thread; both
+  resume after `Init()` in probe mode.
 
 ## What the traces showed (see `room_trace_calls.tsv` for all counts and argument values)
 
@@ -64,8 +75,7 @@ Every `QGScript` step helper starts with `(when, delay, ...)`:
 ## Open
 
 * `NewQGEffect`/`NewObj` factories take many double arguments (pairs of dwords); their semantics (position, scale, speed) are not named yet.
-* Rooms still stopping early typically dereference a field of an actor/page/effect mock (`[obj+0x20]`, `[obj+0x2C]`, `[obj+0x54]`)
-  that is expected to hold a sub-object; see `tools/trace_crash.py <Room>`.
+* The seven rooms that still stop early each need something of their own; see `tools/trace_crash.py <Room>`.
 
 ## Argument layouts decoded from the traces + disassembly
 
@@ -93,23 +103,12 @@ Every `QGScript` step helper starts with `(when, delay, ...)`:
 it makes. A **nonzero return means "not handled"**: the engine then speaks the context tree's line itself; 0 means the room handled the click.
 
 `python tools/probe_clicks.py` sweeps every outlined noun of every room with look (verb 1, event 9) and act (verb 4, event 13) into
-`docs/room_click_probe.tsv`: 4618 probes, 3989 default, 351 handled (mostly `Say` with the room's own key, scripts with control lock, dialog pages
-and room changes), 186 crashed in the mock engine and 92 timed out (almost all in rooms 520, 750, 790 and 795). 1588 probes ran after a partial
-`Init()`, so room globals that `Init` sets late may be missing there: treat those rows as hints. The probes run with all story flags zero, i.e. the
-first visit.
+`docs/room_click_probe.tsv`: 4618 probes, 4067 default, 425 handled (mostly `Say` with the room's own key, scripts with control lock, dialog pages
+and room changes) and 126 crashed in the mock engine. 546 probes ran after a partial `Init()`, so room globals that `Init` sets late may be
+missing there: treat those rows as hints. The probes run with all story flags zero at noon, i.e. a first visit by day (`QFG5_HOUR` sets
+another hour, `QFG5_RESTORING=1` takes the saved-game path of `Init`).
 
 `python tools/probe_triggers.py` does the same for the script trigger polygons of the region data (the room object's vtbl +0x24, called with
-the hero and the trigger id), once per hero class, into `docs/room_trigger_probe.tsv`: 495 probes, 391 ran. Both sweeps record the room changes a
-handler asks for (column `change`: `room.view.entry`), either the engine call or the script step that makes it later.
-
-### What the mock engine has to get right
-
-`Init()` now completes in 40 of the 65 room DLLs. The fixes that mattered:
-
-* `FindObject` (QGGame +0x04) results are used two ways: some call sites use the pointer as it is (virtual calls through its first word), others
-  subtract 0x10 first and treat it as the `+0x10` subobject of a `QGCharacter`. The mock looks for `add eax,-0x10` right after the call and returns
-  the matching pointer. A wrong choice calls a slot with the wrong argument count and corrupts the stack. Which object kinds come back raw is
-  not decoded.
-* The `+0x10` subobject's slot +0xD8 returns a pointer member, so the mock must return an object there too.
-* Crashes are caught by a vectored exception handler (a damaged stack defeats the ordinary one) and hangs by a watchdog thread; both resume after
-  `Init()` in probe mode.
+the hero and the trigger id), once per hero class at noon and again at 22:00 where noon leads nowhere (some ways open only at night, such
+as room 210 to 250), into `docs/room_trigger_probe.tsv`: 495 probes, 402 ran. Both sweeps record the room changes a handler asks for
+(column `change`: `room.view.entry`), either the engine call or the script step that makes it later.
