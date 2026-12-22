@@ -974,6 +974,15 @@ void Game::look(int tx, int ty) {
 
 void Game::command(int key) {
 	int c = key >= 'a' && key <= 'z' ? key - 32 : key;
+	if (_world.game == GameId::Ultima6 && !_internalKey && c >= 'A' && c <= 'Z') {
+		// the letters of Ultima VI's commands (the others, tried in the running original, answer "what?"; the port keeps I for the inventory)
+		const bool known = c == 'T' || c == 'C' || c == 'A' || c == 'G' || c == 'U' || c == 'M' || c == 'B' || c == 'R' || c == 'L' || c == 'I' || c == 'D';
+		if (!known) {
+			message("what?\n");
+			prompt();
+			return;
+		}
+	}
 	if (_world.game != GameId::Ultima6 && !_internalKey && (key == KEY_ENTER || (key > 32 && key < 127 && !(c >= 'A' && c <= 'Z')))) {
 		// Enter, the digits that are no party member's number and every other printable key (the digits, the punctuation, tried in both running originals): "what?"
 		message("what?\n");
