@@ -24,8 +24,10 @@ struct SeqState {
 	int numBlocks;
 };
 
-/* Class number (4..7 for the market NPCs 0x24..0x27) -> its 25 states, or nullptr. */
+/* Class number (4..7 for the market NPCs 0x24..0x27) -> its 26 states, or nullptr. */
 const SeqState *npcSeqStates(int cls);
+/* The class of an object id (byte_509478), 0 none. */
+int npcSeqClass(uint32_t objId);
 
 struct SeqPlayer {
 	const SeqState *states;

@@ -4,7 +4,8 @@
 // Page Up / Page Down change the view, V turns the voice off and on, Esc quits. Room scripts are not run. Of the graphics laid over the
 // views, the looping patches (water, fires, torches, flags) are animated and water ripples; those that show a changed state of the room are not
 // drawn.
-// The characters a room places on a first visit stand where it puts them (C hides them); clicking one names it.
+// The characters a room places on a first visit stand where it puts them, posed and animated by their class sequences (C hides them); clicking
+// one names it.
 // Lines with a recording (CDA.SPK) are spoken. The game has next to none for looking and acting, so T plays the recorded lines of the room's
 // message trees one after another (the characters' dialogue).
 //
@@ -18,10 +19,11 @@
 // to a location; X marks the locations.
 //
 // --script runs without a window: commands separated by ';' are "look x y", "act x y", "turn degrees", "next", "shot file.png",
-// "who" (the characters), "talk" (the next recorded line), "exits" (list the triggers), "face n" (turn towards trigger n), "take n" (way out n), "back", "map", "outlines" (toggle).
+// "who" (the characters), "wait ms", "talk" (the next recorded line), "exits" (list the triggers), "face n" (turn towards trigger n), "take n" (way out n), "back", "map", "outlines" (toggle).
 #include "../audio.h"
 #include "../caption.h"
 #include "../game.h"
+#include "../npcseq.h"
 #include "../render.h"
 #include "../roomassets.h"
 #include "../roomcast.h"
@@ -64,7 +66,8 @@ struct Way {
 /// A character standing in the view.
 struct Person {
 	const MdlModel *model;
-	const AnmAnim *anim;
+	uint32_t objId;      // character id = model number
+	int actor;           // handle in the view's Game, which runs its animation sequences
 	double pos[3], yaw;
 	bool inSight;        // covered any pixel the last time it was drawn
 	std::string name;    // empty if the room gives none
@@ -405,10 +408,12 @@ struct Viewer {
 			if (!assets->hasRgd || entry < 0 || (size_t)entry >= assets->rgd.entries.size())
 				continue;
 			Person p;
-			p.model = actors->model(cast[i]->model);
-			p.anim = actors->anim(cast[i]->model * 100);
-			if (!p.model || !p.anim || p.anim->numFrames == 0)
+			p.objId = cast[i]->model;
+			p.model = actors->model(p.objId);
+			if (!p.model || !actors->anim(p.objId * 100))
 				continue;
+			p.actor = game->spawnActor(p.objId, entry);
+			pose(p.actor, *cast[i]);
 			for (int k = 0; k < 3; k++)
 				p.pos[k] = assets->rgd.entries[entry].pos[k];
 			p.yaw = assets->rgd.entries[entry].orientation;
@@ -419,10 +424,24 @@ struct Viewer {
 		}
 	}
 
-	/// The animation frame a character is on.
-	uint32_t poseOf(const Person &p) const {
-		const uint32_t frameMs = p.anim->frameMs ? p.anim->frameMs : 66;
-		return clock / frameMs % p.anim->numFrames;
+	/// Set a character going as the room does: the sequence it starts, or else the resting one, and the fidget timer.
+	void pose(int actor, const RoomCharacter &c) {
+		game->setActorPresent(actor, true);
+		game->setActorClass(actor, npcSeqClass(c.model));
+		if (!(c.state >= 0 && game->seqStart(actor, c.state, c.block)) && !game->seqStart(actor, 0, c.posture))
+			game->setActorRest(actor, c.model * 100, 0);
+		if (c.wait)
+			game->setActorIdleCycle(actor, c.wait, c.active, 0, 0);
+	}
+
+	/// The animation a character is in and the frame of it.
+	const AnmAnim *poseOf(const Person &p, uint32_t &frame) const {
+		const GameActor &a = game->actors()[p.actor - 1];
+		const AnmAnim *anim = actors->anim(a.anim);
+		if (!anim || anim->numFrames == 0)
+			return NULL;
+		frame = a.seqOn ? std::min<uint32_t>(a.seq.frame, anim->numFrames - 1) : 0;
+		return anim;
 	}
 
 	/// Changes whenever the picture of the characters or patches in sight does.
@@ -440,8 +459,11 @@ struct Viewer {
 				}
 		if (!onMap && showPeople)
 			for (size_t i = 0; i < people.size(); i++)
-				if (people[i].inSight)
-					sum = sum * 31 + poseOf(people[i]);
+				if (people[i].inSight) {
+					uint32_t frame = 0;
+					if (poseOf(people[i], frame))
+						sum = sum * 31 + frame + game->actors()[people[i].actor - 1].anim * 4096;
+				}
 		return sum;
 	}
 
@@ -486,6 +508,14 @@ struct Viewer {
 	void newGame() {
 		silence();
 		game.reset(new Game());
+		game->animFrames = [this](uint32_t id) -> uint32_t {
+			const AnmAnim *a = actors->anim(id);
+			return a ? a->numFrames : 1;
+		};
+		game->animLengthMs = [this](uint32_t id) -> uint32_t {
+			const AnmAnim *a = actors->anim(id);
+			return a ? a->numFrames * (a->frameMs ? a->frameMs : 66) : 66;
+		};
 		if (voices)
 			attachVoices(*game, *voices);
 		captionEnd = 0;
@@ -634,7 +664,11 @@ struct Viewer {
 		for (size_t i = 0; i < people.size(); i++) {
 			Person &p = people[i];
 			p.inSight = false;
-			renderer->drawModel(*p.model, *p.anim, poseOf(p), p.pos, p.yaw);
+			uint32_t frame = 0;
+			const AnmAnim *anim = poseOf(p, frame);
+			if (!anim)
+				continue;
+			renderer->drawModel(*p.model, *anim, frame, p.pos, p.yaw);
 			const std::vector<uint8_t> &now = renderer->rgba();
 			for (size_t k = 0; k < mask.size(); k++)
 				if (memcmp(&now[4 * k], &px[4 * k], 4)) {
@@ -785,6 +819,11 @@ bool runScript(Viewer &v, const std::string &script) {
 			if (!v.enter((v.index + 1) % v.panos.size()))
 				return false;
 			printf("view %u\n", v.panos[v.index]);
+		} else if (!strcmp(word, "wait") && sscanf(cmd.c_str(), "%*s %lf", &deg) == 1) {
+			for (double ms = 0; ms < deg; ms += 50) {   // in the window's timer steps
+				v.game->update(50);
+				v.clock += 50;
+			}
 		} else if (!strcmp(word, "who")) {
 			v.compose();
 			for (size_t i = 0; i < v.people.size(); i++) {
@@ -797,6 +836,9 @@ bool runScript(Viewer &v, const std::string &script) {
 						y1 = std::max(y1, (int)(k / kWidth));
 					}
 				printf("who %zu: %s", i, v.people[i].name.empty() ? "(unnamed)" : v.people[i].name.c_str());
+				uint32_t frame = 0;
+				const AnmAnim *anim = v.poseOf(v.people[i], frame);
+				printf(" [%u %s frame %u]", v.people[i].objId, anim ? anim->name.c_str() : "?", frame);
 				if (x1 < 0)
 					printf(" (not in sight)\n");
 				else

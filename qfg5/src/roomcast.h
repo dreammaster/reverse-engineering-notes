@@ -4,6 +4,7 @@
 #ifndef QFG5_ROOMCAST_H
 #define QFG5_ROOMCAST_H
 
+#include <stdint.h>
 #include <vector>
 
 struct RoomCharacter {
@@ -11,6 +12,10 @@ struct RoomCharacter {
 	int model;    ///< character id = model number; its animations are model * 100 + n
 	int entry;    ///< entry point of the region data: position and facing
 	int noun;     ///< noun of the name in message tree 199, 0 if the room gives none
+	int posture;  ///< block of the resting sequence (net message 6)
+	int state;    ///< sequence the room starts (PostCmd1B), -1 none
+	int block;    ///< its block
+	uint32_t wait, active;   ///< fidget timer (net message 7), 0 none
 };
 
 std::vector<const RoomCharacter *> qgRoomCast(int room);

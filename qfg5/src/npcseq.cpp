@@ -4,17 +4,11 @@
 #include "npcseq_data.inc"
 
 const SeqState *npcSeqStates(int cls) {
-	switch (cls) {
-	case 4:
-		return s4;
-	case 5:
-		return s5;
-	case 6:
-		return s6;
-	case 7:
-		return s7;
-	}
-	return nullptr;
+	return cls >= 0 && cls < (int)(sizeof kSeqClasses / sizeof kSeqClasses[0]) ? kSeqClasses[cls] : nullptr;
+}
+
+int npcSeqClass(uint32_t objId) {
+	return objId < sizeof kSeqClassOf / sizeof kSeqClassOf[0] ? kSeqClassOf[objId] : 0;
 }
 
 void Game::seqSetAnim(GameActor &a, int anim, int speed, int start) {

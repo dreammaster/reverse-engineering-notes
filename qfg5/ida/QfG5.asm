@@ -86196,7 +86196,7 @@ sub_437F40      proc near               ; CODE XREF: QGApp_Run+2A6↑p
                 jz      short loc_437FB9
 
 loc_437F5A:                             ; CODE XREF: sub_437F40+77↓j
-                movsx   ecx, ds:byte_509478
+                movsx   ecx, ds:g_objectClass
                 xor     eax, eax
                 cmp     ecx, edi
                 mov     dword_566990, eax
@@ -86205,7 +86205,7 @@ loc_437F5A:                             ; CODE XREF: sub_437F40+77↓j
 loc_437F6C:                             ; CODE XREF: sub_437F40+3B↓j
                 inc     eax
                 mov     dword_566990, eax
-                movsx   edx, ds:byte_509478[eax]
+                movsx   edx, ds:g_objectClass[eax]
                 cmp     edx, edi
                 jnz     short loc_437F6C
 
@@ -86464,10 +86464,10 @@ QGAnimCtl_BindClass proc near           ; CODE XREF: QGCharacter_SetupAppearance
                                         ; sub_438180+F↓p ...
                 mov     eax, [ecx+18h]
                 mov     edx, [eax+1Ch]
-                movsx   eax, ds:byte_509478[edx]
+                movsx   eax, ds:g_objectClass[edx]
                 mov     edx, off_556AA0[eax*4]
                 mov     [ecx+8Ch], edx
-                mov     eax, dword_556C10[eax*4]
+                mov     eax, g_classSequences[eax*4]
                 mov     [ecx+48h], eax
                 retn
 QGAnimCtl_BindClass endp
@@ -431176,8 +431176,9 @@ off_509450      dd offset loc_437CE0    ; DATA XREF: sub_437C80+3↑o
                 dd offset G2Node_Unlink
                 dd 3 dup(0)
                 dd 3FF00000h, 9999999Ah, 3FD99999h, 9999999Ah, 3FC99999h
-byte_509478     db 0                    ; DATA XREF: sub_437F40:loc_437F5A↑r
+g_objectClass   db 0                    ; DATA XREF: sub_437F40:loc_437F5A↑r
                                         ; sub_437F40+32↑r ...
+                                        ; byte per object id: its class (animation controller record and sequence table)
                 align 4
                 dd 0
                 dd 10000h, 2 dup(0)
@@ -456013,7 +456014,8 @@ off_556AA0      dd offset dword_556A00  ; DATA XREF: QGAnimCtl_BindClass+D↑r
                 dd offset dword_53F9E4+4
                 dd offset dword_53FB04+4
                 align 10h
-dword_556C10    dd 0                    ; DATA XREF: QGAnimCtl_BindClass+1A↑r
+g_classSequences dd 0                   ; DATA XREF: QGAnimCtl_BindClass+1A↑r
+                                        ; per class: up to 26 state pointers, each a chain of animation sequence blocks (tools/npc_seq.py)
 off_556C14      dd offset off_5263D0    ; DATA XREF: sub_437F40+3↑r
                                         ; sub_437F40+E↑o
                 dd offset dword_528FFC+4

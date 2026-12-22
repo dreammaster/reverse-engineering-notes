@@ -103,3 +103,5 @@
 4DE2A0	MapRegions_Find	-	region containing a map point whose flags match the mask
 440FA0	QGWaterEffect_ctor	-	QGEffect kind made by NewQGEffect slot +0x200: (maskId, angle, height, length, speed); builds the sine displacement and depth falloff tables
 441290	QGWaterEffect_Draw	-	ripples the view background under the mask graphic; ZZZ depth weakens the movement
+509478	g_objectClass	-	byte per object id: its class (animation controller record and sequence table)
+556C10	g_classSequences	-	per class: up to 26 state pointers, each a chain of animation sequence blocks (tools/npc_seq.py)
