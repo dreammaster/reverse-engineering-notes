@@ -3105,6 +3105,7 @@ static Bytes_0(void) {
 	set_cmt	(0X18D3F,	"EGA: graph 1 and 2 addr reg:\nunknown register",	0);
 	set_cmt	(0X18D46,	"EGA: sequencer address reg\nunknown register",	0);
 	create_insn	(0X18D5D);
+	set_name	(0X18D5D,	"glyph_blit_planes");
 	create_insn	(x=0X18D6C);
 	op_hex		(x,	1);
 	create_insn	(x=0X18D73);
@@ -3191,6 +3192,7 @@ static Bytes_0(void) {
 	set_cmt	(0X190B5,	"EGA: graph 1 and 2 addr reg:\nunknown register",	0);
 	set_cmt	(0X190BC,	"EGA: sequencer address reg\nunknown register",	0);
 	create_insn	(0X190D5);
+	set_name	(0X190D5,	"sprite_blit_mode2");
 	create_insn	(x=0X190DE);
 	op_hex		(x,	1);
 	create_insn	(x=0X190E4);
@@ -3226,6 +3228,7 @@ static Bytes_0(void) {
 	set_cmt	(0X1932D,	"EGA: graph 1 and 2 addr reg:\nunknown register",	0);
 	set_cmt	(0X19334,	"EGA: sequencer address reg\nunknown register",	0);
 	create_insn	(0X19354);
+	set_name	(0X19354,	"sprite_blit_mode3");
 	create_insn	(x=0X1935D);
 	op_hex		(x,	1);
 	create_insn	(x=0X19363);
@@ -3412,8 +3415,10 @@ static Bytes_0(void) {
 	create_insn	(x=0X19BD9);
 	op_hex		(x,	1);
 	create_insn	(0X19BF5);
+	set_name	(0X19BF5,	"decimal_string_end");
 	create_insn	(0X19BFF);
 	create_insn	(0X19C0C);
+	set_name	(0X19C0C,	"decimal_string");
 	create_insn	(0X19C3C);
 	create_insn	(0X19C40);
 	create_insn	(0X19C54);
@@ -3546,12 +3551,6 @@ static Bytes_0(void) {
 	create_insn	(0X1A1D2);
 	set_cmt	(0X1A1DB,	"EGA: sequencer address reg\nunknown register",	0);
 	set_cmt	(0X1A1E5,	"EGA: sequencer address reg\nunknown register",	0);
-	set_cmt	(0X1A1EF,	"EGA: sequencer address reg\nunknown register",	0);
-	create_insn	(0X1A1F5);
-	create_insn	(x=0X1A211);
-	op_hex		(x,	1);
-	create_insn	(0X1A219);
-	set_cmt	(0X1A21F,	"EGA: sequencer address reg\nunknown register",	0);
 }
 
 //------------------------------------------------------------------------
@@ -3561,6 +3560,12 @@ static Bytes_1(void) {
         auto x;
 #define id x
 
+	set_cmt	(0X1A1EF,	"EGA: sequencer address reg\nunknown register",	0);
+	create_insn	(0X1A1F5);
+	create_insn	(x=0X1A211);
+	op_hex		(x,	1);
+	create_insn	(0X1A219);
+	set_cmt	(0X1A21F,	"EGA: sequencer address reg\nunknown register",	0);
 	set_cmt	(0X1A226,	"EGA: graph 1 and 2 addr reg:\nmode register.Data bits:\n0-1: Write mode 0-2\n2: test condition\n3: read mode: 1=color compare, 0=direct\n4: 1=use odd/even RAM addressing\n5: 1=use CGA mid-res map (2-bits/pixel)",	0);
 	set_cmt	(0X1A22A,	"EGA: graph 1 and 2 addr reg:\ndata rotate and function select for write mode 00. Bits:\n0-2: set rotate count for write mode 00\n3-4: fn for write modes 00 and 02\n     00=no change; 01=AND; 10=OR; 11=XOR",	0);
 	set_cmt	(0X1A26D,	"EGA: sequencer address reg\nunknown register",	0);
@@ -4730,6 +4735,7 @@ static Bytes_1(void) {
 	set_cmt	(0X1D849,	"EGA: graph 1 and 2 addr reg:\ncolor masking disable\nbits 0-3 disable planes from compare logic in read mode 01",	0);
 	set_cmt	(0X1D84D,	"EGA: graph 1 and 2 addr reg:\ndata rotate and function select for write mode 00. Bits:\n0-2: set rotate count for write mode 00\n3-4: fn for write modes 00 and 02\n     00=no change; 01=AND; 10=OR; 11=XOR",	0);
 	create_insn	(0X1D84F);
+	set_name	(0X1D84F,	"sprite_mask_trim_width");
 	create_insn	(x=0X1D858);
 	op_hex		(x,	1);
 	create_insn	(x=0X1D87A);
@@ -6939,6 +6945,7 @@ static Functions_0(void) {
 	set_frame_size(0X18BF0, 0XE, 0, 0);
 	add_func    (0X18D5D,0X18DDB);
 	set_func_flags(0X18D5D,0x5400);
+	set_func_cmt(0X18D5D,	"Copies cl rows of 4 plane bytes from ds:si (the source segment ds:75A) to the video page ds:2 at the pixel column ax / 8 and row dx, one plane after the other (sequencer map masks 1, 2, 4, 8); the source rows are 4 bytes apart. Used by the box and text drawing.", 1);
 	set_frame_size(0X18D5D, 0XE, 0, 0);
 	add_func    (0X18DDB,0X18E7B);
 	set_func_flags(0X18DDB,0x5400);
@@ -6948,18 +6955,20 @@ static Functions_0(void) {
 	set_func_flags(0X18E7B,0x5400);
 	set_func_cmt(0X18E7B,	"Entry of the masked sprite drawer: ax = x pixel, dx = y (row index into vram_row_offsets), cl = blit mode (1..), es:si = sprite data in RAM (mask plane, then 4 colour planes, per-plane stride ss:3B16). Computes di = row offset + x/8 and the shift x&7, then jumps through sprite_blit_mode_table. [ported from cadaver1/cad 0x18e26 by sig16 match]", 1);
 	set_frame_size(0X18E7B, 0XE, 0, 0);
-	add_func    (0X18EC6,0X18ED6);
-	set_func_flags(0X18EC6,0x1400);
-	set_func_cmt(0X18EC6,	"Jumps to the blit variant selected by dl through sprite_blit_mode_table (cs:8E5B + 2*dl). [ported from cadaver1/cad 0x18e71 by sig16 match]", 1);
 }
 
 static Functions_1(void) {
 
+	add_func    (0X18EC6,0X18ED6);
+	set_func_flags(0X18EC6,0x1400);
+	set_func_cmt(0X18EC6,	"Jumps to the blit variant selected by dl through sprite_blit_mode_table (cs:8E5B + 2*dl). [ported from cadaver1/cad 0x18e71 by sig16 match]", 1);
 	add_func    (0X190D5,0X19354);
 	set_func_flags(0X190D5,0x5400);
+	set_func_cmt(0X190D5,	"Blit variant 2 of sprite_blit_mode_table: masked sprite blit of a 16 pixel wide source (2 words per row and plane, shifted by cl & 7 so 3 destination bytes per row), es = source segment ds:75A, ds = destination page ds:2, ch rows. First ANDs the destination with the inverted mask plane, then ORs in the four colour planes (EGA plane by plane); unshifted sprites jump to the straight copy at 1000:920E. Used for floor tiles and objects.", 1);
 	set_frame_size(0X190D5, 0, 0, 0);
 	add_func    (0X19354,0X19657);
 	set_func_flags(0X19354,0x5400);
+	set_func_cmt(0X19354,	"Blit variant 3 of sprite_blit_mode_table: like sprite_blit_mode2 for a 24 pixel wide source (3 words per row and plane, 4 destination bytes per row). Used by object_list_draw for the objects that are not kind 2.", 1);
 	set_frame_size(0X19354, 0, 0, 0);
 	add_func    (0X19A05,0X19BCD);
 	set_func_flags(0X19A05,0x5400);
@@ -6967,9 +6976,11 @@ static Functions_1(void) {
 	set_frame_size(0X19A05, 0, 0, 0);
 	add_func    (0X19BF5,0X19BFF);
 	set_func_flags(0X19BF5,0x5400);
+	set_func_cmt(0X19BF5,	"Entry of decimal_string with ch = 2: the string is not terminated and si is left at the end of the digits, so more text can be appended.", 1);
 	set_frame_size(0X19BF5, 0XC, 0, 0);
 	add_func    (0X19C0C,0X19C73);
 	set_func_flags(0X19C0C,0x5400);
+	set_func_cmt(0X19C0C,	"Writes the number dx as decimal digits (power table at ss:4D24, 10000 down to 1) to the buffer segment ds:784, offset in si (kept in di); cl = the minimum number of digits (negative: 4), leading zeros are suppressed; adds a zero terminator.", 1);
 	set_frame_size(0X19C0C, 0XE, 0, 0);
 	add_func    (0X19C73,0X19C76);
 	set_func_flags(0X19C73,0x5480);
@@ -7270,6 +7281,7 @@ static Functions_1(void) {
 	set_frame_size(0X1D838, 0, 0, 0);
 	add_func    (0X1D84F,0X1D8D8);
 	set_func_flags(0X1D84F,0x5400);
+	set_func_cmt(0X1D84F,	"Measures how many of the leading and trailing columns of the mask plane at es:di are empty (dl rows, dh x 2 bytes per row) and stores width * 8 - trimmed columns in ds:266: the visible width of a sprite.", 1);
 	set_frame_size(0X1D84F, 0XE, 0, 0);
 	add_func    (0X1D8D8,0X1D90C);
 	set_func_flags(0X1D8D8,0x5400);

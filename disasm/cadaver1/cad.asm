@@ -2225,7 +2225,7 @@ loc_110EF:                              ; CODE XREF: sub_110E3+47↓j
                 jns     short loc_11128
                 neg     dx
                 mov     si, 0F8AAh
-                call    sub_19BB7
+                call    decimal_string  ; Writes the number dx as decimal digits (power table at ss:4D24, 10000 down to 1) to the buffer segment ds:784, offset in si (kept in di); cl = the minimum number of digits (negative: 4), leading zeros are suppressed; adds a zero terminator.
                 mov     byte ptr [si], 20h ; ' '
                 pop     ax
                 push    ax
@@ -6684,11 +6684,11 @@ loc_12FF1:                              ; CODE XREF: verb_read+18↑j
                 mov     si, 7C4h
                 mov     dx, ds:23Ah
                 mov     cl, 0FFh
-                call    sub_19BA0
+                call    decimal_string_end ; Entry of decimal_string with ch = 2: the string is not terminated and si is left at the end of the digits, so more text can be appended.
                 mov     byte ptr [si], 2Fh ; '/'
                 inc     si
                 mov     dx, ds:700h
-                call    sub_19BB7
+                call    decimal_string  ; Writes the number dx as decimal digits (power table at ss:4D24, 10000 down to 1) to the buffer segment ds:784, offset in si (kept in di); cl = the minimum number of digits (negative: 4), leading zeros are suppressed; adds a zero terminator.
                 pop     dx
                 pop     ax
                 add     ax, 42h ; 'B'
@@ -6731,7 +6731,7 @@ loc_13032:                              ; CODE XREF: verb_read+59↑j
                 shr     ax, cl
                 mov     dx, ax
                 mov     cl, 0FFh
-                call    sub_19BA0
+                call    decimal_string_end ; Entry of decimal_string with ch = 2: the string is not terminated and si is left at the end of the digits, so more text can be appended.
                 mov     byte ptr [si], 25h ; '%'
                 mov     byte ptr [si+1], 0
                 mov     di, 7C4h
@@ -7888,7 +7888,7 @@ map_draw_rooms  proc near               ; CODE XREF: map_show+77↑p
                 add     si, dx
                 mov     dx, ds:582h
                 mov     cl, 0FFh
-                call    sub_19BB7
+                call    decimal_string  ; Writes the number dx as decimal digits (power table at ss:4D24, 10000 down to 1) to the buffer segment ds:784, offset in si (kept in di); cl = the minimum number of digits (negative: 4), leading zeros are suppressed; adds a zero terminator.
                 mov     ax, 6Bh ; 'k'
                 mov     dh, 74h ; 't'
                 mov     si, di
@@ -13600,7 +13600,7 @@ loc_15CF7:                              ; CODE XREF: money_pay_confirm+D↑j
                 mov     si, 7C4h
                 call    copy_string_to_seg784 ; Copies a zero terminated string (without the zero) to the buffer segment ds:784; skips the terminator in the source.
                 mov     cl, 0FFh
-                call    sub_19BA0
+                call    decimal_string_end ; Entry of decimal_string with ch = 2: the string is not terminated and si is left at the end of the digits, so more text can be appended.
                 mov     byte ptr [si], 2Eh ; '.'
                 mov     byte ptr [si+1], 20h ; ' '
                 add     si, 2
@@ -20240,7 +20240,7 @@ sub_1852B       proc near               ; CODE XREF: describe_item_text+45↑p
                 push    si
                 mov     cl, 0FFh
                 mov     si, 0B90h
-                call    sub_19BB7
+                call    decimal_string  ; Writes the number dx as decimal digits (power table at ss:4D24, 10000 down to 1) to the buffer segment ds:784, offset in si (kept in di); cl = the minimum number of digits (negative: 4), leading zeros are suppressed; adds a zero terminator.
                 mov     di, si
                 pop     si
                 call    copy_string_to_seg784 ; Copies a zero terminated string (without the zero) to the buffer segment ds:784; skips the terminator in the source.
@@ -21391,7 +21391,7 @@ loc_18B71:                              ; CODE XREF: sub_18B6B+2↑j
 ; ---------------------------------------------------------------------------
 
 loc_18B90:                              ; CODE XREF: sub_18B6F+1A↑j
-                call    sub_18D08
+                call    glyph_blit_planes ; Copies cl rows of 4 plane bytes from ds:si (the source segment ds:75A) to the video page ds:2 at the pixel column ax / 8 and row dx, one plane after the other (sequencer map masks 1, 2, 4, 8); the source rows are 4 bytes apart. Used by the box and text drawing.
 
 loc_18B93:                              ; CODE XREF: sub_18B6F+1F↑j
                 add     word ptr ds:26Eh, 8
@@ -21644,8 +21644,9 @@ text_blit_glyph endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Copies cl rows of 4 plane bytes from ds:si (the source segment ds:75A) to the video page ds:2 at the pixel column ax / 8 and row dx, one plane after the other (sequencer map masks 1, 2, 4, 8); the source rows are 4 bytes apart. Used by the box and text drawing.
 
-sub_18D08       proc near               ; CODE XREF: sub_18B6F:loc_18B90↑p
+glyph_blit_planes proc near             ; CODE XREF: sub_18B6F:loc_18B90↑p
                 mov     ds:755h, cl
                 push    ax
                 push    bx
@@ -21666,7 +21667,7 @@ sub_18D08       proc near               ; CODE XREF: sub_18B6F:loc_18B90↑p
                 mov     cl, dl
                 mov     es, word ptr ds:784h
 
-loc_18D2C:                              ; CODE XREF: sub_18D08+72↓j
+loc_18D2C:                              ; CODE XREF: glyph_blit_planes+72↓j
                 mov     dx, 3CEh
                 mov     ax, 7
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
@@ -21726,7 +21727,7 @@ loc_18D2C:                              ; CODE XREF: sub_18D08+72↓j
                 pop     bx
                 pop     ax
                 retn
-sub_18D08       endp
+glyph_blit_planes endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -22198,8 +22199,9 @@ loc_1906C:                              ; CODE XREF: seg000:9075↓j
 
 ; =============== S U B R O U T I N E =======================================
 
+; Blit variant 2 of sprite_blit_mode_table: masked sprite blit of a 16 pixel wide source (2 words per row and plane, shifted by cl & 7 so 3 destination bytes per row), es = source segment ds:75A, ds = destination page ds:2, ch rows. First ANDs the destination with the inverted mask plane, then ORs in the four colour planes (EGA plane by plane); unshifted sprites jump to the straight copy at 1000:920E. Used for floor tiles and objects.
 
-sub_19080       proc near               ; CODE XREF: object_list_draw+40↓p
+sprite_blit_mode2 proc near             ; CODE XREF: object_list_draw+40↓p
                                         ; room_draw_floor+9C↓p
                 push    ds
                 mov     es, word ptr ds:75Ah
@@ -22208,13 +22210,13 @@ sub_19080       proc near               ; CODE XREF: object_list_draw+40↓p
                 jz      short loc_1908F
                 inc     di
 
-loc_1908F:                              ; CODE XREF: sub_19080+C↑j
+loc_1908F:                              ; CODE XREF: sprite_blit_mode2+C↑j
                 and     cl, 7
                 jnz     short loc_19097
                 jmp     loc_1920E
 ; ---------------------------------------------------------------------------
 
-loc_19097:                              ; CODE XREF: sub_19080+12↑j
+loc_19097:                              ; CODE XREF: sprite_blit_mode2+12↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -22235,7 +22237,7 @@ loc_19097:                              ; CODE XREF: sub_19080+12↑j
                 mov     bx, 0FF00h
                 shr     bx, cl
 
-loc_190B5:                              ; CODE XREF: sub_19080+66↓j
+loc_190B5:                              ; CODE XREF: sprite_blit_mode2+66↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -22290,7 +22292,7 @@ loc_190B5:                              ; CODE XREF: sub_19080+66↓j
                 mov     bx, 0FF00h
                 shr     bx, cl
 
-loc_1910E:                              ; CODE XREF: sub_19080+B3↓j
+loc_1910E:                              ; CODE XREF: sprite_blit_mode2+B3↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -22325,7 +22327,7 @@ loc_1910E:                              ; CODE XREF: sub_19080+B3↓j
                 mov     bx, 0FF00h
                 shr     bx, cl
 
-loc_19153:                              ; CODE XREF: sub_19080+F8↓j
+loc_19153:                              ; CODE XREF: sprite_blit_mode2+F8↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -22360,7 +22362,7 @@ loc_19153:                              ; CODE XREF: sub_19080+F8↓j
                 mov     bx, 0FF00h
                 shr     bx, cl
 
-loc_19198:                              ; CODE XREF: sub_19080+13D↓j
+loc_19198:                              ; CODE XREF: sprite_blit_mode2+13D↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -22395,7 +22397,7 @@ loc_19198:                              ; CODE XREF: sub_19080+13D↓j
                 mov     bx, 0FF00h
                 shr     bx, cl
 
-loc_191DD:                              ; CODE XREF: sub_19080+182↓j
+loc_191DD:                              ; CODE XREF: sprite_blit_mode2+182↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -22421,7 +22423,7 @@ loc_191DD:                              ; CODE XREF: sub_19080+182↓j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_1920E:                              ; CODE XREF: sub_19080+14↑j
+loc_1920E:                              ; CODE XREF: sprite_blit_mode2+14↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -22440,7 +22442,7 @@ loc_1920E:                              ; CODE XREF: sub_19080+14↑j
                 mov     bp, di
                 mov     dl, ch
 
-loc_19228:                              ; CODE XREF: sub_19080+1C0↓j
+loc_19228:                              ; CODE XREF: sprite_blit_mode2+1C0↓j
                 lods    word ptr es:[si]
                 not     ax
                 and     [di], al
@@ -22480,7 +22482,7 @@ loc_19228:                              ; CODE XREF: sub_19080+1C0↓j
                 mov     bp, di
                 mov     bl, ch
 
-loc_19263:                              ; CODE XREF: sub_19080+1F3↓j
+loc_19263:                              ; CODE XREF: sprite_blit_mode2+1F3↓j
                 lods    word ptr es:[si]
                 or      [di], ax
                 add     di, 2
@@ -22502,7 +22504,7 @@ loc_19263:                              ; CODE XREF: sub_19080+1F3↓j
                 mov     bp, di
                 mov     bl, ch
 
-loc_1928E:                              ; CODE XREF: sub_19080+21E↓j
+loc_1928E:                              ; CODE XREF: sprite_blit_mode2+21E↓j
                 lods    word ptr es:[si]
                 or      [di], ax
                 add     di, 2
@@ -22524,7 +22526,7 @@ loc_1928E:                              ; CODE XREF: sub_19080+21E↓j
                 mov     bp, di
                 mov     bl, ch
 
-loc_192B9:                              ; CODE XREF: sub_19080+249↓j
+loc_192B9:                              ; CODE XREF: sprite_blit_mode2+249↓j
                 lods    word ptr es:[si]
                 or      [di], ax
                 add     di, 2
@@ -22546,7 +22548,7 @@ loc_192B9:                              ; CODE XREF: sub_19080+249↓j
                 mov     bp, di
                 mov     bl, ch
 
-loc_192E4:                              ; CODE XREF: sub_19080+274↓j
+loc_192E4:                              ; CODE XREF: sprite_blit_mode2+274↓j
                 lods    word ptr es:[si]
                 or      [di], ax
                 add     di, 2
@@ -22559,13 +22561,14 @@ loc_192E4:                              ; CODE XREF: sub_19080+274↓j
                 add     si, word ptr ss:vram_row_offsets+3B16h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 pop     ds
                 retn
-sub_19080       endp
+sprite_blit_mode2 endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Blit variant 3 of sprite_blit_mode_table: like sprite_blit_mode2 for a 24 pixel wide source (3 words per row and plane, 4 destination bytes per row). Used by object_list_draw for the objects that are not kind 2.
 
-sub_192FF       proc near               ; CODE XREF: object_list_draw+33↓p
+sprite_blit_mode3 proc near             ; CODE XREF: object_list_draw+33↓p
                 push    ds
                 mov     es, word ptr ds:75Ah
                 mov     ds, word ptr ds:2
@@ -22573,13 +22576,13 @@ sub_192FF       proc near               ; CODE XREF: object_list_draw+33↓p
                 jz      short loc_1930E
                 inc     di
 
-loc_1930E:                              ; CODE XREF: sub_192FF+C↑j
+loc_1930E:                              ; CODE XREF: sprite_blit_mode3+C↑j
                 and     cl, 7
                 jnz     short loc_19316
                 jmp     loc_194E7
 ; ---------------------------------------------------------------------------
 
-loc_19316:                              ; CODE XREF: sub_192FF+12↑j
+loc_19316:                              ; CODE XREF: sprite_blit_mode3+12↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -22600,7 +22603,7 @@ loc_19316:                              ; CODE XREF: sub_192FF+12↑j
                 mov     bx, 0FF00h
                 shr     bx, cl
 
-loc_19334:                              ; CODE XREF: sub_192FF+7C↓j
+loc_19334:                              ; CODE XREF: sprite_blit_mode3+7C↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -22665,7 +22668,7 @@ loc_19334:                              ; CODE XREF: sub_192FF+7C↓j
                 mov     bx, 0FF00h
                 shr     bx, cl
 
-loc_193A3:                              ; CODE XREF: sub_192FF+DA↓j
+loc_193A3:                              ; CODE XREF: sprite_blit_mode3+DA↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -22708,7 +22711,7 @@ loc_193A3:                              ; CODE XREF: sub_192FF+DA↓j
                 mov     bx, 0FF00h
                 shr     bx, cl
 
-loc_193F9:                              ; CODE XREF: sub_192FF+130↓j
+loc_193F9:                              ; CODE XREF: sprite_blit_mode3+130↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -22751,7 +22754,7 @@ loc_193F9:                              ; CODE XREF: sub_192FF+130↓j
                 mov     bx, 0FF00h
                 shr     bx, cl
 
-loc_1944F:                              ; CODE XREF: sub_192FF+186↓j
+loc_1944F:                              ; CODE XREF: sprite_blit_mode3+186↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -22794,7 +22797,7 @@ loc_1944F:                              ; CODE XREF: sub_192FF+186↓j
                 mov     bx, 0FF00h
                 shr     bx, cl
 
-loc_194A5:                              ; CODE XREF: sub_192FF+1DC↓j
+loc_194A5:                              ; CODE XREF: sprite_blit_mode3+1DC↓j
                 lods    word ptr es:[si]
                 ror     ax, cl
                 mov     dl, al
@@ -22828,7 +22831,7 @@ loc_194A5:                              ; CODE XREF: sub_192FF+1DC↓j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_194E7:                              ; CODE XREF: sub_192FF+14↑j
+loc_194E7:                              ; CODE XREF: sprite_blit_mode3+14↑j
                 mov     dx, 3C4h
                 mov     ax, 0F02h
                 out     dx, ax          ; EGA: sequencer address reg
@@ -22847,7 +22850,7 @@ loc_194E7:                              ; CODE XREF: sub_192FF+14↑j
                 mov     bp, di
                 mov     cl, ch
 
-loc_19501:                              ; CODE XREF: sub_192FF+228↓j
+loc_19501:                              ; CODE XREF: sprite_blit_mode3+228↓j
                 lods    word ptr es:[si]
                 not     ax
                 and     [di], al
@@ -22893,7 +22896,7 @@ loc_19501:                              ; CODE XREF: sub_192FF+228↓j
                 mov     bp, di
                 mov     cl, ch
 
-loc_1954A:                              ; CODE XREF: sub_192FF+262↓j
+loc_1954A:                              ; CODE XREF: sprite_blit_mode3+262↓j
                 lods    word ptr es:[si]
                 or      [di], ax
                 add     di, 2
@@ -22918,7 +22921,7 @@ loc_1954A:                              ; CODE XREF: sub_192FF+262↓j
                 mov     bp, di
                 mov     cl, ch
 
-loc_1957C:                              ; CODE XREF: sub_192FF+294↓j
+loc_1957C:                              ; CODE XREF: sprite_blit_mode3+294↓j
                 lods    word ptr es:[si]
                 or      [di], ax
                 add     di, 2
@@ -22943,7 +22946,7 @@ loc_1957C:                              ; CODE XREF: sub_192FF+294↓j
                 mov     bp, di
                 mov     cl, ch
 
-loc_195AE:                              ; CODE XREF: sub_192FF+2C6↓j
+loc_195AE:                              ; CODE XREF: sprite_blit_mode3+2C6↓j
                 lods    word ptr es:[si]
                 or      [di], ax
                 add     di, 2
@@ -22968,7 +22971,7 @@ loc_195AE:                              ; CODE XREF: sub_192FF+2C6↓j
                 mov     bp, di
                 mov     cl, ch
 
-loc_195E0:                              ; CODE XREF: sub_192FF+2F8↓j
+loc_195E0:                              ; CODE XREF: sprite_blit_mode3+2F8↓j
                 lods    word ptr es:[si]
                 or      [di], ax
                 add     di, 2
@@ -22984,7 +22987,7 @@ loc_195E0:                              ; CODE XREF: sub_192FF+2F8↓j
                 add     si, word ptr ss:vram_row_offsets+3B16h ; 200 little-endian words, 0, 40, 80 ... 7960: byte offset of each scan line in a plane page (40 bytes per line). Start of the initialised stack segment (ss).
                 pop     ds
                 retn
-sub_192FF       endp
+sprite_blit_mode3 endp
 
 ; ---------------------------------------------------------------------------
                 push    ds
@@ -23843,8 +23846,9 @@ loc_19B99:                              ; CODE XREF: seg000:9B8E↑j
 
 ; =============== S U B R O U T I N E =======================================
 
+; Entry of decimal_string with ch = 2: the string is not terminated and si is left at the end of the digits, so more text can be appended.
 
-sub_19BA0       proc near               ; CODE XREF: verb_read+41↑p
+decimal_string_end proc near            ; CODE XREF: verb_read+41↑p
                                         ; verb_read+B6↑p ...
                 push    ax
                 push    dx
@@ -23854,7 +23858,7 @@ sub_19BA0       proc near               ; CODE XREF: verb_read+41↑p
                 push    di
                 mov     ch, 2
                 jmp     short loc_19BC2
-sub_19BA0       endp
+decimal_string_end endp
 
 ; ---------------------------------------------------------------------------
                 push    ax
@@ -23871,8 +23875,9 @@ sub_19BA0       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Writes the number dx as decimal digits (power table at ss:4D24, 10000 down to 1) to the buffer segment ds:784, offset in si (kept in di); cl = the minimum number of digits (negative: 4), leading zeros are suppressed; adds a zero terminator.
 
-sub_19BB7       proc near               ; CODE XREF: sub_110E3+31↑p
+decimal_string  proc near               ; CODE XREF: sub_110E3+31↑p
                                         ; verb_read+4C↑p ...
                 push    ax
                 push    bx
@@ -23885,7 +23890,7 @@ sub_19BB7       proc near               ; CODE XREF: sub_110E3+31↑p
                 push    ds
                 xor     ch, ch
 
-loc_19BC2:                              ; CODE XREF: sub_19BA0+8↑j
+loc_19BC2:                              ; CODE XREF: decimal_string_end+8↑j
                                         ; seg000:9BB5↑j
                 mov     di, si
                 mov     es, word ptr ds:784h
@@ -23893,11 +23898,11 @@ loc_19BC2:                              ; CODE XREF: sub_19BA0+8↑j
                 jge     short loc_19BCE
                 mov     cl, 4
 
-loc_19BCE:                              ; CODE XREF: sub_19BB7+13↑j
+loc_19BCE:                              ; CODE XREF: decimal_string+13↑j
                 mov     si, 4D24h
 
-loc_19BD1:                              ; CODE XREF: sub_19BB7+2E↓j
-                                        ; sub_19BB7+46↓j
+loc_19BD1:                              ; CODE XREF: decimal_string+2E↓j
+                                        ; decimal_string+46↓j
                 mov     ax, ss:[si]
                 add     si, 2
                 or      ax, ax
@@ -23910,34 +23915,34 @@ loc_19BD1:                              ; CODE XREF: sub_19BB7+2E↓j
                 jmp     short loc_19BD1
 ; ---------------------------------------------------------------------------
 
-loc_19BE7:                              ; CODE XREF: sub_19BB7+2A↑j
+loc_19BE7:                              ; CODE XREF: decimal_string+2A↑j
                 mov     bl, 30h ; '0'
                 jmp     short loc_19BF8
 ; ---------------------------------------------------------------------------
 
-loc_19BEB:                              ; CODE XREF: sub_19BB7+26↑j
+loc_19BEB:                              ; CODE XREF: decimal_string+26↑j
                 mov     bl, 0FFh
 
-loc_19BED:                              ; CODE XREF: sub_19BB7+3A↓j
+loc_19BED:                              ; CODE XREF: decimal_string+3A↓j
                 inc     bl
                 sub     dx, ax
                 jnb     short loc_19BED
                 add     dx, ax
                 add     bl, 30h ; '0'
 
-loc_19BF8:                              ; CODE XREF: sub_19BB7+32↑j
+loc_19BF8:                              ; CODE XREF: decimal_string+32↑j
                 mov     al, bl
                 stosb
                 xor     cl, cl
                 jmp     short loc_19BD1
 ; ---------------------------------------------------------------------------
 
-loc_19BFF:                              ; CODE XREF: sub_19BB7+22↑j
+loc_19BFF:                              ; CODE XREF: decimal_string+22↑j
                 or      ch, ch
                 jnz     short loc_19C06
                 mov     byte ptr [di], 0
 
-loc_19C06:                              ; CODE XREF: sub_19BB7+4A↑j
+loc_19C06:                              ; CODE XREF: decimal_string+4A↑j
                 cmp     ch, 2
                 jz      short loc_19C15
                 pop     ds
@@ -23953,7 +23958,7 @@ loc_19C06:                              ; CODE XREF: sub_19BB7+4A↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_19C15:                              ; CODE XREF: sub_19BB7+52↑j
+loc_19C15:                              ; CODE XREF: decimal_string+52↑j
                 mov     si, di
                 pop     di
                 pop     bp
@@ -23962,7 +23967,7 @@ loc_19C15:                              ; CODE XREF: sub_19BB7+52↑j
                 pop     dx
                 pop     ax
                 retn
-sub_19BB7       endp ; sp-analysis failed
+decimal_string  endp ; sp-analysis failed
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -31293,7 +31298,7 @@ loc_1D1B4:                              ; CODE XREF: object_list_draw+47↓j
                 mov     ax, [bp+0Ah]
                 mov     ds:75Ah, ax
                 push    bp
-                call    sub_192FF
+                call    sprite_blit_mode3 ; Blit variant 3 of sprite_blit_mode_table: like sprite_blit_mode2 for a 24 pixel wide source (3 words per row and plane, 4 destination bytes per row). Used by object_list_draw for the objects that are not kind 2.
                 pop     bp
                 jmp     short loc_1D1F4
 ; ---------------------------------------------------------------------------
@@ -31302,7 +31307,7 @@ loc_1D1E9:                              ; CODE XREF: object_list_draw+2A↑j
                 mov     ax, ds:12h
                 mov     ds:75Ah, ax
                 push    bp
-                call    sub_19080
+                call    sprite_blit_mode2 ; Blit variant 2 of sprite_blit_mode_table: masked sprite blit of a 16 pixel wide source (2 words per row and plane, shifted by cl & 7 so 3 destination bytes per row), es = source segment ds:75A, ds = destination page ds:2, ch rows. First ANDs the destination with the inverted mask plane, then ORs in the four colour planes (EGA plane by plane); unshifted sprites jump to the straight copy at 1000:920E. Used for floor tiles and objects.
                 pop     bp
 
 loc_1D1F4:                              ; CODE XREF: object_list_draw+1B↑j
@@ -31392,7 +31397,7 @@ loc_1D254:                              ; CODE XREF: room_draw_floor+53↑j
                 mov     si, [bp+0Ch]
                 mov     ax, ds:0Eh
                 mov     ds:75Ah, ax
-                call    sub_19080
+                call    sprite_blit_mode2 ; Blit variant 2 of sprite_blit_mode_table: masked sprite blit of a 16 pixel wide source (2 words per row and plane, shifted by cl & 7 so 3 destination bytes per row), es = source segment ds:75A, ds = destination page ds:2, ch rows. First ANDs the destination with the inverted mask plane, then ORs in the four colour planes (EGA plane by plane); unshifted sprites jump to the straight copy at 1000:920E. Used for floor tiles and objects.
 
 loc_1D299:                              ; CODE XREF: room_draw_floor+8A↑j
                 pop     ds
@@ -32399,8 +32404,9 @@ vga_set_latch_copy_mode endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Measures how many of the leading and trailing columns of the mask plane at es:di are empty (dl rows, dh x 2 bytes per row) and stores width * 8 - trimmed columns in ds:266: the visible width of a sprite.
 
-sub_1D7FE       proc near               ; CODE XREF: sub_1DDFF+29↓p
+sprite_mask_trim_width proc near        ; CODE XREF: sub_1DDFF+29↓p
                 push    ax
                 push    bx
                 push    cx
@@ -32418,15 +32424,15 @@ sub_1D7FE       proc near               ; CODE XREF: sub_1DDFF+29↓p
                 mov     dl, dh
                 xor     dh, dh
 
-loc_1D815:                              ; CODE XREF: sub_1D7FE+3A↓j
+loc_1D815:                              ; CODE XREF: sprite_mask_trim_width+3A↓j
                 mov     ax, 80h
                 mov     bl, 0Fh
 
-loc_1D81A:                              ; CODE XREF: sub_1D7FE+35↓j
+loc_1D81A:                              ; CODE XREF: sprite_mask_trim_width+35↓j
                 mov     cl, ch
                 mov     di, si
 
-loc_1D81E:                              ; CODE XREF: sub_1D7FE+29↓j
+loc_1D81E:                              ; CODE XREF: sprite_mask_trim_width+29↓j
                 test    es:[di], ax
                 jnz     short loc_1D83A
                 add     di, dx
@@ -32436,7 +32442,7 @@ loc_1D81E:                              ; CODE XREF: sub_1D7FE+29↓j
                 jnb     short loc_1D82F
                 mov     ah, 80h
 
-loc_1D82F:                              ; CODE XREF: sub_1D7FE+2D↑j
+loc_1D82F:                              ; CODE XREF: sprite_mask_trim_width+2D↑j
                 inc     bh
                 dec     bl
                 jns     short loc_1D81A
@@ -32444,23 +32450,23 @@ loc_1D82F:                              ; CODE XREF: sub_1D7FE+2D↑j
                 jmp     short loc_1D815
 ; ---------------------------------------------------------------------------
 
-loc_1D83A:                              ; CODE XREF: sub_1D7FE+23↑j
+loc_1D83A:                              ; CODE XREF: sprite_mask_trim_width+23↑j
                 push    bx
                 add     bp, dx
                 sub     bp, 2
                 mov     si, bp
                 xor     bh, bh
 
-loc_1D844:                              ; CODE XREF: sub_1D7FE+6A↓j
+loc_1D844:                              ; CODE XREF: sprite_mask_trim_width+6A↓j
                 mov     ah, 1
                 xor     al, al
                 mov     bl, 0Fh
 
-loc_1D84A:                              ; CODE XREF: sub_1D7FE+65↓j
+loc_1D84A:                              ; CODE XREF: sprite_mask_trim_width+65↓j
                 mov     cl, ch
                 mov     di, si
 
-loc_1D84E:                              ; CODE XREF: sub_1D7FE+59↓j
+loc_1D84E:                              ; CODE XREF: sprite_mask_trim_width+59↓j
                 test    es:[di], ax
                 jnz     short loc_1D86A
                 add     di, dx
@@ -32470,7 +32476,7 @@ loc_1D84E:                              ; CODE XREF: sub_1D7FE+59↓j
                 jnb     short loc_1D85F
                 mov     al, 1
 
-loc_1D85F:                              ; CODE XREF: sub_1D7FE+5D↑j
+loc_1D85F:                              ; CODE XREF: sprite_mask_trim_width+5D↑j
                 inc     bh
                 dec     bl
                 jns     short loc_1D84A
@@ -32478,7 +32484,7 @@ loc_1D85F:                              ; CODE XREF: sub_1D7FE+5D↑j
                 jmp     short loc_1D844
 ; ---------------------------------------------------------------------------
 
-loc_1D86A:                              ; CODE XREF: sub_1D7FE+53↑j
+loc_1D86A:                              ; CODE XREF: sprite_mask_trim_width+53↑j
                 shl     dx, 1
                 shl     dx, 1
                 shl     dx, 1
@@ -32498,7 +32504,7 @@ loc_1D86A:                              ; CODE XREF: sub_1D7FE+53↑j
                 pop     bx
                 pop     ax
                 retn
-sub_1D7FE       endp
+sprite_mask_trim_width endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -33341,7 +33347,7 @@ status_draw_day proc near               ; CODE XREF: start+1BF↑p
                 mov     dl, ds:5B2h
                 inc     dx
                 mov     cl, 0FFh
-                call    sub_19BB7
+                call    decimal_string  ; Writes the number dx as decimal digits (power table at ss:4D24, 10000 down to 1) to the buffer segment ds:784, offset in si (kept in di); cl = the minimum number of digits (negative: 4), leading zeros are suppressed; adds a zero terminator.
                 mov     ax, 0FCh
                 mov     dh, 9Dh
                 mov     ch, 3Ch ; '<'
@@ -33388,7 +33394,7 @@ loc_1DE15:                              ; CODE XREF: sub_1DDFF+A↑j
                 add     di, 4
                 mov     dl, al
                 mov     bl, al
-                call    sub_1D7FE
+                call    sprite_mask_trim_width ; Measures how many of the leading and trailing columns of the mask plane at es:di are empty (dl rows, dh x 2 bytes per row) and stores width * 8 - trimmed columns in ds:266: the visible width of a sprite.
                 pop     cx
                 pop     dx
                 sub     cx, ds:266h
