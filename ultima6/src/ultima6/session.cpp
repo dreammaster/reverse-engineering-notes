@@ -885,8 +885,8 @@ void Game::look(int tx, int ty) {
 			return;
 		}
 		if (o.actor >= 0) { // cmd_look: a person is named and shown (sub_2F969) unless the party is aboard a ship
-			if (_world.game == GameId::SavageEmpire && (_world.actors.status[o.actor] & 0x80))
-				text = mdMemberName(o.actor); // a member of the party is named, without article (the running original: "You see Tesla.")
+			if ((_world.game == GameId::SavageEmpire || (_world.game == GameId::Ultima6 && !_aboard)) && (_world.actors.status[o.actor] & 0x80))
+				text = mdMemberName(o.actor); // a member of the party is named, without article (the running originals: "You see Tesla.", "Thou dost see Shamino", cmd_look 304B2: no article for a member unless aboard)
 			message(text + (_world.game == GameId::Ultima6 ? "" : ".") + "\n"); // the spin-offs end the name of a person with a full stop too
 			if (!_aboard && _world.game == GameId::SavageEmpire) { // sub_2E9xx: the portrait panel of the conversation, until a key
 				_lookWho = o.actor;
@@ -1670,9 +1670,9 @@ bool Game::handleKeyInner(int key) {
 		}
 		// the keys of the running originals' cursor (sub_17811 of Savage Empire; Martian Dreams answers the same): the command's own key (Look: L) is Enter, a digit is the party member of that number,
 		// Escape and the space bar take the cross away and the command goes on waiting (then every other key, Enter and the arrows included, gives up with "what?"), and so does any other key
-		const bool seCursor = _world.game != GameId::Ultima6 && (_pending == 'L' || _pending == 'g' || _pending == 't' || _pending == 'a') && key != KEY_MOUSE_LEFT;
+		const bool seCursor = (_world.game != GameId::Ultima6 ? (_pending == 'L' || _pending == 'g' || _pending == 't' || _pending == 'a') : (_pending == 'L' || _pending == 'a')) && key != KEY_MOUSE_LEFT; // (Ultima VI's Look and Attack answer the same)
 		if (seCursor) {
-			const int own = _pending == 'L' ? 'l' : _pending == 'g' ? 'g' : _pending == 't' ? 't' : 'a';
+			const int own = _pending == 'L' ? 'l' : _pending == 'g' ? 'g' : _pending == 't' ? 't' : 'a'; // (in Ultima VI 'a' is the Attack's own key)
 			if (_cursorHidden && key != KEY_ESC && key != KEY_SPACE)
 				key = KEY_ESC + 1000; // (gives up below)
 			else if (!_cursorHidden && (key == own || key == own - 32))
@@ -1754,7 +1754,7 @@ bool Game::handleKeyInner(int key) {
 			break;
 		}
 		case KEY_ESC:
-			if (_world.game != GameId::Ultima6 && (_pending == 'L' || _pending == 'g' || _pending == 't' || _pending == 'a'))
+			if (_world.game != GameId::Ultima6 ? (_pending == 'L' || _pending == 'g' || _pending == 't' || _pending == 'a') : (_pending == 'L' || _pending == 'a'))
 				break; // (taken above: the cross goes away and the command stays)
 			if (_pending == 'Y') { // Savage Empire's Use: no object chosen
 				_pending = 0;
@@ -1812,6 +1812,8 @@ bool Game::handleKeyInner(int key) {
 		// Savage Empire's Get, Use, Move, Talk, Look and Attack wait for a direction (Enter is the leader's own square): Escape and the space bar do nothing (every key tried in the running original)
 		if (_world.game == GameId::SavageEmpire && (key == KEY_ESC || key == KEY_SPACE) && (cmd == 'G' || cmd == 'U' || cmd == 'M' || cmd == 'T' || cmd == 'A'))
 			return true;
+		if (_world.game == GameId::Ultima6 && (key == KEY_ESC || key == KEY_SPACE) && (cmd == 'G' || cmd == 'U' || cmd == 'M' || cmd == 'T'))
+			return true; // (Ultima VI's too: tried in the running original)
 		_pending = 0;
 		const int sx = _mouseMove && key == KEY_ENTER ? _clickTx : x, sy = _mouseMove && key == KEY_ENTER ? _clickTy : y; // (the square clicked, else the member's own)
 		if ((_world.game == GameId::SavageEmpire && key == KEY_ENTER && (cmd == 'G' || cmd == 'M' || cmd == 'T')) || (_world.game == GameId::MartianDreams && key == KEY_ENTER && cmd == 'M')) {

@@ -157,7 +157,8 @@ void Game::attackAt(int tx, int ty) {
 	int attacker = _world.actors.partyRoster[_member];
 	int weaponIdx = _attackIndex < _attackWeapons.size() ? _attackWeapons[_attackIndex] : -1;
 	int weapon = weaponIdx >= 0 ? _world.objects[weaponIdx].type : _aboard && _world.objects[_leaderObject].type == 0x19C ? 0x19C : _world.objects[_world.actorObject(attacker)].type; // a ship fires its cannons
-	message("\n");
+	if (_world.game != GameId::Ultima6)
+		message("\n"); // (Ultima VI names the target on the line of "Attack with sword-": the running original says "sword-pass.")
 	// the arrows and bolts
 	const bool mdGame = _world.game == GameId::MartianDreams;
 	const bool seGame = _world.game == GameId::SavageEmpire;
