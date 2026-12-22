@@ -53,7 +53,7 @@ Records cover 99.7% of each file's bytes (the rest is the index).
 |---------|------|------:|---------------|-------|
 | HDNW | 12 | 1365 | `TRIM`(1159) / `VOX8`(206) as LE dwords | ANM animations, see "MDL / ANM" below |
 | HDNW | 13 | 258 | `TRIM` (245) / `VOX8` (13) | MDL 3-D models, see below |
-| HDNW | 14 | 5 | small ints | |
+| HDNW | 14 | 5 | small ints | QGF fonts, see below |
 | CDN  | 1  | 155 | small ints | per-room data (155 rooms/scenes) |
 | CDN  | 2  | 996 | small ints | GRA graphics, see "GRA graphics" below (HDN type 2 = 36 more) |
 | CDN  | 3  | 155 | `00 00 01 90` | ~450 KB each, background pictures? |
@@ -174,7 +174,7 @@ per entry, lower case; `sub_45C230`), and the SPK type index is the position in 
 | 11 | WAV | sound WAV |
 | 12 | ANM | animations (`TRIM`/`VOX8`) |
 | 13 | MDL | 3-D models |
-| 14 | QGF | unknown (5 records) |
+| 14 | QGF | fonts (5 records), see "QGF fonts" below |
 | 15 | STR | strings (30 records) |
 
 (`ReadResource`, sub_4B68F0, takes a *different* enum, the order of the file-name prefix table at `0x55DAF0`:
@@ -678,3 +678,23 @@ The **item verb is the item's noun number**: the word at `+8` of the item table 
 
 In the port, `Game::clickNoun(tree, noun, verb)` offers the click to `roomClickHandler` and otherwise speaks the context tree's line, and
 `Game::enterRoom(tree)` speaks the arrival narration. No room handler is translated yet for hotspots (see `docs/room_click_probe.tsv`).
+
+## QGF (type 14) fonts - **verified** (`src/font.cpp`, `tools/qgf.py`; all 5 records parse with no gap or tail)
+
+`HDNW.SPK` ids 0..4; the font manager (`sub_4CCC80`) loads all five. `ReadResource` kind 12.
+
+```
+s32 height, baseline, spacing
+s32 unknown          -3, -2 or 0; the drawing code does not read it
+s32 shaded           1 for fonts 0 and 1 (anti-aliased), 0 for 2..4
+s32 hasShadow        same values
+s8  widths[512]      only the first 256 are used
+u32 offsets[256]     file offset of each glyph, 0 = none (first glyph at 2584)
+u32 table2[256]      all zero
+glyph data
+```
+
+A glyph is `height` rows of byte pairs `(s8 a, s8 b)` covering `width` pixels: `a < 0` skips `-a` pixels, otherwise one pixel. In a shaded font
+`a` is the opacity (0..31) of the text colour and `b` shades the background first (> 0 lighter, `c += c*b/31`; < 0 darker), which is how the
+shadow / relief look is made; in the other fonts every such pixel is drawn solid. All arithmetic is on 5-bit channels. Drawing (`sub_4CBB80`)
+takes the baseline position; the string width is the sum of `width + spacing` less one spacing (`sub_4CBAC0`).

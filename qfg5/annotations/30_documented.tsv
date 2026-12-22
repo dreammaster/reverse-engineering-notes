@@ -75,3 +75,10 @@
 457080	QGHeroChar_OnClickEvent	-	dispatches the click message on its event type (9..16)
 4585F0	QGClick_Dispatch	-	panorama click: hit test, cursor mode -> verb and event type
 456C10	QGClick_KeyItemCheck	-	(?) accepts a key item click (event 15)
+4CBA80	QgfFont_Load	-	(id): ReadResource kind 12
+4CBAB0	QgfFont_Free	-	frees the resource data
+4CBAC0	QgfFont_TextWidth	-	width of a string
+4CBB00	QgfFont_TextWidthN	-	(str, n): width of the first n characters
+4CBB40	QgfFont_FitChars	-	(str, maxWidth): number of characters that fit
+4CBB80	QgfFont_Draw	-	(str, surface, pos, colour (3 doubles), shade flag)
+4CCC80	QgfFontMgr_ctor	-	loads fonts 0..4 and builds the 32x32 a*b/31 blend table at +0x58

@@ -46416,7 +46416,7 @@ loc_41EDB5:                             ; CODE XREF: QGApp_Run+1F1↑j
 ;   try {
                 mov     byte ptr [ebp+var_4], 9
                 jz      short loc_41EDDE
-                call    sub_4CCC80
+                call    QgfFontMgr_ctor
                 jmp     short loc_41EDE0
 ; ---------------------------------------------------------------------------
 
@@ -319927,8 +319927,9 @@ sub_4CBA70      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (id): ReadResource kind 12
 
-sub_4CBA80      proc near               ; CODE XREF: sub_4CCC80+69↓p
+QgfFont_Load    proc near               ; CODE XREF: QgfFontMgr_ctor+69↓p
 
 arg_0           = dword ptr  4
 
@@ -319945,29 +319946,31 @@ arg_0           = dword ptr  4
                 mov     eax, esi
                 pop     esi
                 retn    4
-sub_4CBA80      endp
+QgfFont_Load    endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; frees the resource data
 
-sub_4CBAB0      proc near               ; CODE XREF: sub_4CCD90+13↓p
+QgfFont_Free    proc near               ; CODE XREF: sub_4CCD90+13↓p
                 mov     eax, [ecx+4]
                 push    eax
                 call    operator_delete ; Frees ptr-0x20 via Heap_Free
                 add     esp, 4
                 retn
-sub_4CBAB0      endp
+QgfFont_Free    endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; width of a string
 
-sub_4CBAC0      proc near               ; CODE XREF: sub_4CCDC0+11↓p
+QgfFont_TextWidth proc near             ; CODE XREF: sub_4CCDC0+11↓p
                                         ; sub_4CCF00+5E↓p ...
 
 arg_0           = dword ptr  4
@@ -319984,7 +319987,7 @@ arg_0           = dword ptr  4
                 test    eax, eax
                 jz      short loc_4CBAEA
 
-loc_4CBAD8:                             ; CODE XREF: sub_4CBAC0+28↓j
+loc_4CBAD8:                             ; CODE XREF: QgfFont_TextWidth+28↓j
                 movsx   eax, byte ptr [eax+esi+18h]
                 add     eax, edi
                 add     edx, eax
@@ -319994,7 +319997,7 @@ loc_4CBAD8:                             ; CODE XREF: sub_4CBAC0+28↓j
                 test    eax, eax
                 jnz     short loc_4CBAD8
 
-loc_4CBAEA:                             ; CODE XREF: sub_4CBAC0+16↑j
+loc_4CBAEA:                             ; CODE XREF: QgfFont_TextWidth+16↑j
                 mov     eax, edx
                 pop     edi
                 sar     eax, 1Fh
@@ -320002,15 +320005,16 @@ loc_4CBAEA:                             ; CODE XREF: sub_4CBAC0+16↑j
                 and     eax, edx
                 pop     esi
                 retn    4
-sub_4CBAC0      endp
+QgfFont_TextWidth endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; (str, n): width of the first n characters
 
-sub_4CBB00      proc near               ; CODE XREF: sub_4CCDE0+16↓p
+QgfFont_TextWidthN proc near            ; CODE XREF: sub_4CCDE0+16↓p
                                         ; sub_4CCFE0+69↓p ...
 
 arg_0           = dword ptr  4
@@ -320028,7 +320032,7 @@ arg_4           = dword ptr  8
                 jz      short loc_4CBB30
                 mov     edx, [esp+0Ch+arg_0]
 
-loc_4CBB19:                             ; CODE XREF: sub_4CBB00+2E↓j
+loc_4CBB19:                             ; CODE XREF: QgfFont_TextWidthN+2E↓j
                 xor     eax, eax
                 dec     ecx
                 mov     al, [edx]
@@ -320041,8 +320045,8 @@ loc_4CBB19:                             ; CODE XREF: sub_4CBB00+2E↓j
                 test    ecx, ecx
                 jnz     short loc_4CBB19
 
-loc_4CBB30:                             ; CODE XREF: sub_4CBB00+13↑j
-                                        ; sub_4CBB00+20↑j
+loc_4CBB30:                             ; CODE XREF: QgfFont_TextWidthN+13↑j
+                                        ; QgfFont_TextWidthN+20↑j
                 mov     eax, esi
                 pop     edi
                 sar     eax, 1Fh
@@ -320051,15 +320055,16 @@ loc_4CBB30:                             ; CODE XREF: sub_4CBB00+13↑j
                 pop     esi
                 pop     ebp
                 retn    8
-sub_4CBB00      endp
+QgfFont_TextWidthN endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; (str, maxWidth): number of characters that fit
 
-sub_4CBB40      proc near               ; CODE XREF: sub_4CCE00+18↓p
+QgfFont_FitChars proc near              ; CODE XREF: sub_4CCE00+18↓p
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -320080,7 +320085,7 @@ arg_4           = dword ptr  8
                 jz      short loc_4CBB77
                 mov     eax, [esp+10h+arg_4]
 
-loc_4CBB60:                             ; CODE XREF: sub_4CBB40+35↓j
+loc_4CBB60:                             ; CODE XREF: QgfFont_FitChars+35↓j
                 movsx   ecx, byte ptr [ecx+edi+18h]
                 add     ecx, ebx
                 add     edx, ecx
@@ -320093,21 +320098,22 @@ loc_4CBB60:                             ; CODE XREF: sub_4CBB40+35↓j
                 test    ecx, ecx
                 jnz     short loc_4CBB60
 
-loc_4CBB77:                             ; CODE XREF: sub_4CBB40+1A↑j
-                                        ; sub_4CBB40+2B↑j
+loc_4CBB77:                             ; CODE XREF: QgfFont_FitChars+1A↑j
+                                        ; QgfFont_FitChars+2B↑j
                 pop     edi
                 mov     eax, ebp
                 pop     esi
                 pop     ebp
                 pop     ebx
                 retn    8
-sub_4CBB40      endp
+QgfFont_FitChars endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; (str, surface, pos, colour (3 doubles), shade flag)
 
-sub_4CBB80      proc near               ; CODE XREF: sub_4CCF00+C5↓p
+QgfFont_Draw    proc near               ; CODE XREF: sub_4CCF00+C5↓p
 
 var_30          = dword ptr -30h
 var_2C          = dword ptr -2Ch
@@ -320189,7 +320195,7 @@ arg_10          = dword ptr  14h
                 test    ecx, ecx
                 jz      loc_4CC3BE
 
-loc_4CBC53:                             ; CODE XREF: sub_4CBB80+2B2↓j
+loc_4CBC53:                             ; CODE XREF: QgfFont_Draw+2B2↓j
                 mov     edx, [esp+40h+var_2C]
                 mov     edx, [edx+4]
                 movsx   ebp, byte ptr [ecx+edx+18h]
@@ -320205,13 +320211,13 @@ loc_4CBC53:                             ; CODE XREF: sub_4CBB80+2B2↓j
                 jle     loc_4CBE04
                 mov     [esp+40h+var_C], edx
 
-loc_4CBC8E:                             ; CODE XREF: sub_4CBB80+27E↓j
+loc_4CBC8E:                             ; CODE XREF: QgfFont_Draw+27E↓j
                 xor     edx, edx
                 test    ebp, ebp
                 mov     [esp+40h+var_14], edx
                 jle     loc_4CBDEB
 
-loc_4CBC9C:                             ; CODE XREF: sub_4CBB80+265↓j
+loc_4CBC9C:                             ; CODE XREF: QgfFont_Draw+265↓j
                 movsx   ebx, byte ptr [ecx+1]
                 inc     ecx
                 inc     ecx
@@ -320224,7 +320230,7 @@ loc_4CBC9C:                             ; CODE XREF: sub_4CBB80+265↓j
                 jmp     loc_4CBDE3
 ; ---------------------------------------------------------------------------
 
-loc_4CBCB8:                             ; CODE XREF: sub_4CBB80+12B↑j
+loc_4CBCB8:                             ; CODE XREF: QgfFont_Draw+12B↑j
                 xor     ecx, ecx
                 mov     cx, [esi+edx*2]
                 mov     edx, ecx
@@ -320271,7 +320277,7 @@ loc_4CBCB8:                             ; CODE XREF: sub_4CBB80+12B↑j
                 jmp     short loc_4CBD65
 ; ---------------------------------------------------------------------------
 
-loc_4CBD26:                             ; CODE XREF: sub_4CBB80+15A↑j
+loc_4CBD26:                             ; CODE XREF: QgfFont_Draw+15A↑j
                 jge     short loc_4CBD69
                 shl     edi, 5
                 mov     ecx, edi
@@ -320300,10 +320306,10 @@ loc_4CBD26:                             ; CODE XREF: sub_4CBB80+15A↑j
                 mov     [esp+40h+arg_10], esi
                 and     ebp, ecx
 
-loc_4CBD65:                             ; CODE XREF: sub_4CBB80+1A4↑j
+loc_4CBD65:                             ; CODE XREF: QgfFont_Draw+1A4↑j
                 mov     [esp+40h+var_18], ebp
 
-loc_4CBD69:                             ; CODE XREF: sub_4CBB80:loc_4CBD26↑j
+loc_4CBD69:                             ; CODE XREF: QgfFont_Draw:loc_4CBD26↑j
                 mov     edi, [esp+40h+arg_C]
                 mov     esi, ebx
                 mov     ebp, [esp+40h+var_20]
@@ -320347,11 +320353,11 @@ loc_4CBD69:                             ; CODE XREF: sub_4CBB80:loc_4CBD26↑j
                 mov     [esi+edx*2-2], cx
                 mov     ecx, [esp+40h+var_8]
 
-loc_4CBDE3:                             ; CODE XREF: sub_4CBB80+133↑j
+loc_4CBDE3:                             ; CODE XREF: QgfFont_Draw+133↑j
                 cmp     edx, ebp
                 jl      loc_4CBC9C
 
-loc_4CBDEB:                             ; CODE XREF: sub_4CBB80+116↑j
+loc_4CBDEB:                             ; CODE XREF: QgfFont_Draw+116↑j
                 mov     edi, [esp+40h+arg_4]
                 mov     edx, [esp+40h+var_C]
                 add     esi, edi
@@ -320360,8 +320366,8 @@ loc_4CBDEB:                             ; CODE XREF: sub_4CBB80+116↑j
                 mov     [esp+40h+var_C], edx
                 jnz     loc_4CBC8E
 
-loc_4CBE04:                             ; CODE XREF: sub_4CBB80+EC↑j
-                                        ; sub_4CBB80+104↑j
+loc_4CBE04:                             ; CODE XREF: QgfFont_Draw+EC↑j
+                                        ; QgfFont_Draw+104↑j
                 mov     edx, [esp+40h+var_24]
                 mov     edi, [esp+40h+var_30]
                 lea     ecx, [ebp+edx+0]
@@ -320387,14 +320393,14 @@ loc_4CBE04:                             ; CODE XREF: sub_4CBB80+EC↑j
                 retn    14h
 ; ---------------------------------------------------------------------------
 
-loc_4CBE44:                             ; CODE XREF: sub_4CBB80+BD↑j
+loc_4CBE44:                             ; CODE XREF: QgfFont_Draw+BD↑j
                 mov     edx, [esp+40h+arg_0]
                 xor     ecx, ecx
                 mov     cl, [edx]
                 test    ecx, ecx
                 jz      loc_4CC3BE
 
-loc_4CBE54:                             ; CODE XREF: sub_4CBB80+4A4↓j
+loc_4CBE54:                             ; CODE XREF: QgfFont_Draw+4A4↓j
                 mov     edx, [esp+40h+var_2C]
                 mov     edx, [edx+4]
                 movsx   ebp, byte ptr [ecx+edx+18h]
@@ -320410,13 +320416,13 @@ loc_4CBE54:                             ; CODE XREF: sub_4CBB80+4A4↓j
                 jle     loc_4CBFF8
                 mov     [esp+40h+var_10], edx
 
-loc_4CBE8F:                             ; CODE XREF: sub_4CBB80+472↓j
+loc_4CBE8F:                             ; CODE XREF: QgfFont_Draw+472↓j
                 xor     edx, edx
                 test    ebp, ebp
                 mov     [esp+40h+var_14], edx
                 jle     loc_4CBFDF
 
-loc_4CBE9D:                             ; CODE XREF: sub_4CBB80+459↓j
+loc_4CBE9D:                             ; CODE XREF: QgfFont_Draw+459↓j
                 movsx   ebx, byte ptr [ecx+1]
                 inc     ecx
                 inc     ecx
@@ -320429,7 +320435,7 @@ loc_4CBE9D:                             ; CODE XREF: sub_4CBB80+459↓j
                 jmp     loc_4CBFD7
 ; ---------------------------------------------------------------------------
 
-loc_4CBEB9:                             ; CODE XREF: sub_4CBB80+32C↑j
+loc_4CBEB9:                             ; CODE XREF: QgfFont_Draw+32C↑j
                 xor     ecx, ecx
                 mov     cx, [edi+edx*2]
                 mov     edx, ecx
@@ -320474,7 +320480,7 @@ loc_4CBEB9:                             ; CODE XREF: sub_4CBB80+32C↑j
                 jmp     short loc_4CBF5A
 ; ---------------------------------------------------------------------------
 
-loc_4CBF1F:                             ; CODE XREF: sub_4CBB80+357↑j
+loc_4CBF1F:                             ; CODE XREF: QgfFont_Draw+357↑j
                 jge     short loc_4CBF5E
                 shl     esi, 5
                 mov     ecx, esi
@@ -320502,10 +320508,10 @@ loc_4CBF1F:                             ; CODE XREF: sub_4CBB80+357↑j
                 not     ecx
                 and     edi, ecx
 
-loc_4CBF5A:                             ; CODE XREF: sub_4CBB80+39D↑j
+loc_4CBF5A:                             ; CODE XREF: QgfFont_Draw+39D↑j
                 mov     [esp+40h+arg_10], edi
 
-loc_4CBF5E:                             ; CODE XREF: sub_4CBB80:loc_4CBF1F↑j
+loc_4CBF5E:                             ; CODE XREF: QgfFont_Draw:loc_4CBF1F↑j
                 mov     edi, [esp+40h+arg_C]
                 mov     ecx, 1Fh
                 mov     esi, ebx
@@ -320549,11 +320555,11 @@ loc_4CBF5E:                             ; CODE XREF: sub_4CBB80:loc_4CBF1F↑j
                 mov     [esp+40h+var_14], edx
                 mov     [edi+edx*2-2], si
 
-loc_4CBFD7:                             ; CODE XREF: sub_4CBB80+334↑j
+loc_4CBFD7:                             ; CODE XREF: QgfFont_Draw+334↑j
                 cmp     edx, ebp
                 jl      loc_4CBE9D
 
-loc_4CBFDF:                             ; CODE XREF: sub_4CBB80+317↑j
+loc_4CBFDF:                             ; CODE XREF: QgfFont_Draw+317↑j
                 mov     esi, [esp+40h+arg_4]
                 mov     edx, [esp+40h+var_10]
                 add     edi, esi
@@ -320562,8 +320568,8 @@ loc_4CBFDF:                             ; CODE XREF: sub_4CBB80+317↑j
                 mov     [esp+40h+var_10], edx
                 jnz     loc_4CBE8F
 
-loc_4CBFF8:                             ; CODE XREF: sub_4CBB80+2ED↑j
-                                        ; sub_4CBB80+305↑j
+loc_4CBFF8:                             ; CODE XREF: QgfFont_Draw+2ED↑j
+                                        ; QgfFont_Draw+305↑j
                 mov     ecx, [esp+40h+var_24]
                 mov     edi, [esp+40h+var_30]
                 mov     edx, [esp+40h+arg_8]
@@ -320589,8 +320595,8 @@ loc_4CBFF8:                             ; CODE XREF: sub_4CBB80+2ED↑j
                 retn    14h
 ; ---------------------------------------------------------------------------
 
-loc_4CC036:                             ; CODE XREF: sub_4CBB80+A1↑j
-                                        ; sub_4CBB80+AC↑j
+loc_4CC036:                             ; CODE XREF: QgfFont_Draw+A1↑j
+                                        ; QgfFont_Draw+AC↑j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     edx, [ecx+44h]
                 test    edx, edx
@@ -320601,7 +320607,7 @@ loc_4CC036:                             ; CODE XREF: sub_4CBB80+A1↑j
                 test    ecx, ecx
                 jz      loc_4CC3BE
 
-loc_4CC057:                             ; CODE XREF: sub_4CBB80+61B↓j
+loc_4CC057:                             ; CODE XREF: QgfFont_Draw+61B↓j
                 mov     edx, [esp+40h+var_2C]
                 mov     edx, [edx+4]
                 movsx   ebx, byte ptr [ecx+edx+18h]
@@ -320617,13 +320623,13 @@ loc_4CC057:                             ; CODE XREF: sub_4CBB80+61B↓j
                 jle     loc_4CC16F
                 mov     [esp+40h+var_10], edx
 
-loc_4CC092:                             ; CODE XREF: sub_4CBB80+5E9↓j
+loc_4CC092:                             ; CODE XREF: QgfFont_Draw+5E9↓j
                 xor     edx, edx
                 test    ebx, ebx
                 mov     [esp+40h+var_14], edx
                 jle     loc_4CC156
 
-loc_4CC0A0:                             ; CODE XREF: sub_4CBB80+5D0↓j
+loc_4CC0A0:                             ; CODE XREF: QgfFont_Draw+5D0↓j
                 movsx   edi, byte ptr [ecx+2]
                 add     ecx, 2
                 test    edi, edi
@@ -320634,7 +320640,7 @@ loc_4CC0A0:                             ; CODE XREF: sub_4CBB80+5D0↓j
                 jmp     loc_4CC14E
 ; ---------------------------------------------------------------------------
 
-loc_4CC0BA:                             ; CODE XREF: sub_4CBB80+52D↑j
+loc_4CC0BA:                             ; CODE XREF: QgfFont_Draw+52D↑j
                 xor     ecx, ecx
                 mov     ebp, [esp+40h+var_20]
                 mov     cx, [esi+edx*2]
@@ -320687,11 +320693,11 @@ loc_4CC0BA:                             ; CODE XREF: sub_4CBB80+52D↑j
                 mov     [esp+40h+var_14], edx
                 mov     [esi+edx*2-2], di
 
-loc_4CC14E:                             ; CODE XREF: sub_4CBB80+535↑j
+loc_4CC14E:                             ; CODE XREF: QgfFont_Draw+535↑j
                 cmp     edx, ebx
                 jl      loc_4CC0A0
 
-loc_4CC156:                             ; CODE XREF: sub_4CBB80+51A↑j
+loc_4CC156:                             ; CODE XREF: QgfFont_Draw+51A↑j
                 mov     edi, [esp+40h+arg_4]
                 mov     edx, [esp+40h+var_10]
                 add     esi, edi
@@ -320700,8 +320706,8 @@ loc_4CC156:                             ; CODE XREF: sub_4CBB80+51A↑j
                 mov     [esp+40h+var_10], edx
                 jnz     loc_4CC092
 
-loc_4CC16F:                             ; CODE XREF: sub_4CBB80+4F0↑j
-                                        ; sub_4CBB80+508↑j
+loc_4CC16F:                             ; CODE XREF: QgfFont_Draw+4F0↑j
+                                        ; QgfFont_Draw+508↑j
                 mov     ecx, [esp+40h+var_24]
                 mov     edi, [esp+40h+var_30]
                 mov     edx, [esp+40h+arg_8]
@@ -320727,14 +320733,14 @@ loc_4CC16F:                             ; CODE XREF: sub_4CBB80+4F0↑j
                 retn    14h
 ; ---------------------------------------------------------------------------
 
-loc_4CC1AD:                             ; CODE XREF: sub_4CBB80+4C1↑j
+loc_4CC1AD:                             ; CODE XREF: QgfFont_Draw+4C1↑j
                 mov     edx, [esp+40h+arg_0]
                 xor     ecx, ecx
                 mov     cl, [edx]
                 test    ecx, ecx
                 jz      loc_4CC3BE
 
-loc_4CC1BD:                             ; CODE XREF: sub_4CBB80+781↓j
+loc_4CC1BD:                             ; CODE XREF: QgfFont_Draw+781↓j
                 mov     edx, [esp+40h+var_2C]
                 mov     edx, [edx+4]
                 movsx   ebx, byte ptr [ecx+edx+18h]
@@ -320750,13 +320756,13 @@ loc_4CC1BD:                             ; CODE XREF: sub_4CBB80+781↓j
                 jle     loc_4CC2D5
                 mov     [esp+40h+var_10], edx
 
-loc_4CC1F8:                             ; CODE XREF: sub_4CBB80+74F↓j
+loc_4CC1F8:                             ; CODE XREF: QgfFont_Draw+74F↓j
                 xor     edx, edx
                 test    ebx, ebx
                 mov     [esp+40h+var_14], edx
                 jle     loc_4CC2BC
 
-loc_4CC206:                             ; CODE XREF: sub_4CBB80+736↓j
+loc_4CC206:                             ; CODE XREF: QgfFont_Draw+736↓j
                 movsx   edi, byte ptr [ecx+2]
                 add     ecx, 2
                 test    edi, edi
@@ -320767,7 +320773,7 @@ loc_4CC206:                             ; CODE XREF: sub_4CBB80+736↓j
                 jmp     loc_4CC2B4
 ; ---------------------------------------------------------------------------
 
-loc_4CC220:                             ; CODE XREF: sub_4CBB80+693↑j
+loc_4CC220:                             ; CODE XREF: QgfFont_Draw+693↑j
                 xor     ecx, ecx
                 mov     ebp, [esp+40h+var_20]
                 mov     cx, [esi+edx*2]
@@ -320820,11 +320826,11 @@ loc_4CC220:                             ; CODE XREF: sub_4CBB80+693↑j
                 mov     [esp+40h+var_14], edx
                 mov     [esi+edx*2-2], di
 
-loc_4CC2B4:                             ; CODE XREF: sub_4CBB80+69B↑j
+loc_4CC2B4:                             ; CODE XREF: QgfFont_Draw+69B↑j
                 cmp     edx, ebx
                 jl      loc_4CC206
 
-loc_4CC2BC:                             ; CODE XREF: sub_4CBB80+680↑j
+loc_4CC2BC:                             ; CODE XREF: QgfFont_Draw+680↑j
                 mov     edi, [esp+40h+arg_4]
                 mov     edx, [esp+40h+var_10]
                 add     esi, edi
@@ -320833,8 +320839,8 @@ loc_4CC2BC:                             ; CODE XREF: sub_4CBB80+680↑j
                 mov     [esp+40h+var_10], edx
                 jnz     loc_4CC1F8
 
-loc_4CC2D5:                             ; CODE XREF: sub_4CBB80+656↑j
-                                        ; sub_4CBB80+66E↑j
+loc_4CC2D5:                             ; CODE XREF: QgfFont_Draw+656↑j
+                                        ; QgfFont_Draw+66E↑j
                 mov     ecx, [esp+40h+var_24]
                 mov     edi, [esp+40h+var_30]
                 mov     edx, [esp+40h+arg_8]
@@ -320860,7 +320866,7 @@ loc_4CC2D5:                             ; CODE XREF: sub_4CBB80+656↑j
                 retn    14h
 ; ---------------------------------------------------------------------------
 
-loc_4CC313:                             ; CODE XREF: sub_4CBB80+88↑j
+loc_4CC313:                             ; CODE XREF: QgfFont_Draw+88↑j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     edx, [ecx+44h]
                 test    edx, edx
@@ -320871,12 +320877,12 @@ loc_4CC313:                             ; CODE XREF: sub_4CBB80+88↑j
                 jmp     short loc_4CC332
 ; ---------------------------------------------------------------------------
 
-loc_4CC32A:                             ; CODE XREF: sub_4CBB80+79E↑j
+loc_4CC32A:                             ; CODE XREF: QgfFont_Draw+79E↑j
                 shl     edi, 5
                 or      edi, ebp
                 shl     edi, 6
 
-loc_4CC332:                             ; CODE XREF: sub_4CBB80+7A8↑j
+loc_4CC332:                             ; CODE XREF: QgfFont_Draw+7A8↑j
                 or      edi, eax
                 xor     eax, eax
                 mov     [esp+40h+arg_C], edi
@@ -320885,7 +320891,7 @@ loc_4CC332:                             ; CODE XREF: sub_4CBB80+7A8↑j
                 test    eax, eax
                 jz      short loc_4CC3BE
 
-loc_4CC344:                             ; CODE XREF: sub_4CBB80+83C↓j
+loc_4CC344:                             ; CODE XREF: QgfFont_Draw+83C↓j
                 mov     edx, [esp+40h+var_2C]
                 mov     ecx, [edx+4]
                 movsx   ebx, byte ptr [eax+ecx+18h]
@@ -320899,12 +320905,12 @@ loc_4CC344:                             ; CODE XREF: sub_4CBB80+83C↓j
                 jle     short loc_4CC399
                 mov     ebp, eax
 
-loc_4CC36D:                             ; CODE XREF: sub_4CBB80+817↓j
+loc_4CC36D:                             ; CODE XREF: QgfFont_Draw+817↓j
                 xor     ecx, ecx
                 test    ebx, ebx
                 jle     short loc_4CC390
 
-loc_4CC373:                             ; CODE XREF: sub_4CBB80+80E↓j
+loc_4CC373:                             ; CODE XREF: QgfFont_Draw+80E↓j
                 movsx   eax, byte ptr [edx+2]
                 add     edx, 2
                 test    eax, eax
@@ -320913,23 +320919,23 @@ loc_4CC373:                             ; CODE XREF: sub_4CBB80+80E↓j
                 jmp     short loc_4CC38C
 ; ---------------------------------------------------------------------------
 
-loc_4CC382:                             ; CODE XREF: sub_4CBB80+7FC↑j
+loc_4CC382:                             ; CODE XREF: QgfFont_Draw+7FC↑j
                 mov     ax, word ptr [esp+40h+arg_C]
                 mov     [esi+ecx*2], ax
                 inc     ecx
 
-loc_4CC38C:                             ; CODE XREF: sub_4CBB80+800↑j
+loc_4CC38C:                             ; CODE XREF: QgfFont_Draw+800↑j
                 cmp     ecx, ebx
                 jl      short loc_4CC373
 
-loc_4CC390:                             ; CODE XREF: sub_4CBB80+7F1↑j
+loc_4CC390:                             ; CODE XREF: QgfFont_Draw+7F1↑j
                 mov     ecx, [esp+40h+arg_4]
                 add     esi, ecx
                 dec     ebp
                 jnz     short loc_4CC36D
 
-loc_4CC399:                             ; CODE XREF: sub_4CBB80+7D9↑j
-                                        ; sub_4CBB80+7E9↑j
+loc_4CC399:                             ; CODE XREF: QgfFont_Draw+7D9↑j
+                                        ; QgfFont_Draw+7E9↑j
                 mov     ecx, [esp+40h+var_24]
                 mov     esi, [esp+40h+var_30]
                 mov     edx, [esp+40h+arg_8]
@@ -320944,8 +320950,8 @@ loc_4CC399:                             ; CODE XREF: sub_4CBB80+7D9↑j
                 test    eax, eax
                 jnz     short loc_4CC344
 
-loc_4CC3BE:                             ; CODE XREF: sub_4CBB80+CD↑j
-                                        ; sub_4CBB80+2CE↑j ...
+loc_4CC3BE:                             ; CODE XREF: QgfFont_Draw+CD↑j
+                                        ; QgfFont_Draw+2CE↑j ...
                 mov     eax, [esp+40h+var_30]
                 pop     edi
                 pop     esi
@@ -320953,7 +320959,7 @@ loc_4CC3BE:                             ; CODE XREF: sub_4CBB80+CD↑j
                 pop     ebx
                 add     esp, 30h
                 retn    14h
-sub_4CBB80      endp
+QgfFont_Draw    endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -321834,8 +321840,9 @@ sub_4CC3D0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; loads fonts 0..4 and builds the 32x32 a*b/31 blend table at +0x58
 
-sub_4CCC80      proc near               ; CODE XREF: QGApp_Run+217↑p
+QgfFontMgr_ctor proc near               ; CODE XREF: QGApp_Run+217↑p
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -321879,7 +321886,7 @@ var_4           = dword ptr -4
                 mov     [ebx+1], al
                 lea     ebp, [ebx+4]
 
-loc_4CCCD0:                             ; CODE XREF: sub_4CCC80+84↓j
+loc_4CCCD0:                             ; CODE XREF: QgfFontMgr_ctor+84↓j
                 push    8
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 add     esp, 4
@@ -321889,14 +321896,14 @@ loc_4CCCD0:                             ; CODE XREF: sub_4CCC80+84↓j
                 jz      short loc_4CCCF0
                 push    edi
                 mov     ecx, eax
-                call    sub_4CBA80
+                call    QgfFont_Load
                 jmp     short loc_4CCCF2
 ; ---------------------------------------------------------------------------
 
-loc_4CCCF0:                             ; CODE XREF: sub_4CCC80+64↑j
+loc_4CCCF0:                             ; CODE XREF: QgfFontMgr_ctor+64↑j
                 xor     eax, eax
 
-loc_4CCCF2:                             ; CODE XREF: sub_4CCC80+6E↑j
+loc_4CCCF2:                             ; CODE XREF: QgfFontMgr_ctor+6E↑j
                 mov     [ebp+0], eax
                 inc     edi
                 add     ebp, 4
@@ -321926,13 +321933,13 @@ loc_4CCCF2:                             ; CODE XREF: sub_4CCC80+6E↑j
                 jmp     short loc_4CCD51
 ; ---------------------------------------------------------------------------
 
-loc_4CCD4F:                             ; CODE XREF: sub_4CCC80+F8↓j
+loc_4CCD4F:                             ; CODE XREF: QgfFontMgr_ctor+F8↓j
                 xor     esi, esi
 
-loc_4CCD51:                             ; CODE XREF: sub_4CCC80+CD↑j
+loc_4CCD51:                             ; CODE XREF: QgfFontMgr_ctor+CD↑j
                 xor     ecx, ecx
 
-loc_4CCD53:                             ; CODE XREF: sub_4CCC80+EF↓j
+loc_4CCD53:                             ; CODE XREF: QgfFontMgr_ctor+EF↓j
                 mov     eax, 84210843h
                 imul    esi
                 add     edx, esi
@@ -321959,7 +321966,7 @@ loc_4CCD53:                             ; CODE XREF: sub_4CCC80+EF↓j
                 add     esp, 10h
                 retn
 ; } // starts at 4CCC80
-sub_4CCC80      endp
+QgfFontMgr_ctor endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -321979,7 +321986,7 @@ loc_4CCD9B:                             ; CODE XREF: sub_4CCD90+25↓j
                 test    esi, esi
                 jz      short loc_4CCDB1
                 mov     ecx, esi
-                call    sub_4CBAB0
+                call    QgfFont_Free
                 push    esi
                 call    operator_delete ; Frees ptr-0x20 via Heap_Free
                 add     esp, 4
@@ -322011,7 +322018,7 @@ arg_4           = dword ptr  8
                 push    eax
                 mov     eax, [ecx+edx*4+18h]
                 mov     ecx, [ecx+eax*4+4]
-                call    sub_4CBAC0
+                call    QgfFont_TextWidth
                 retn    8
 sub_4CCDC0      endp
 
@@ -322035,7 +322042,7 @@ arg_8           = dword ptr  0Ch
                 push    edx
                 mov     edx, [ecx+eax*4+18h]
                 mov     ecx, [ecx+edx*4+4]
-                call    sub_4CBB00
+                call    QgfFont_TextWidthN
                 retn    0Ch
 sub_4CCDE0      endp
 
@@ -322061,7 +322068,7 @@ arg_8           = dword ptr  0Ch
                 mov     eax, [ecx+edx*4+18h]
                 push    edi
                 mov     ecx, [ecx+eax*4+4]
-                call    sub_4CBB40
+                call    QgfFont_FitChars
                 push    edi
                 mov     esi, eax
                 call    sub_4CD1E0
@@ -322260,7 +322267,7 @@ loc_4CCF52:                             ; CODE XREF: sub_4CCF00+31↑j
                 push    ebx
                 mov     ecx, esi
                 jnz     short loc_4CCF8C
-                call    sub_4CBAC0
+                call    QgfFont_TextWidth
                 mov     ecx, [esp+20h+arg_8]
                 sar     eax, 1
                 mov     edx, [ecx]
@@ -322277,7 +322284,7 @@ loc_4CCF52:                             ; CODE XREF: sub_4CCF00+31↑j
 ; ---------------------------------------------------------------------------
 
 loc_4CCF8C:                             ; CODE XREF: sub_4CCF00+5C↑j
-                call    sub_4CBAC0
+                call    QgfFont_TextWidth
                 mov     ecx, [esp+20h+arg_8]
                 mov     edx, [ecx]
                 sub     edx, eax
@@ -322299,7 +322306,7 @@ loc_4CCFB6:                             ; CODE XREF: sub_4CCF00+8A↑j
 
 loc_4CCFC3:                             ; CODE XREF: sub_4CCF00+50↑j
                 mov     ecx, esi
-                call    sub_4CBB80
+                call    QgfFont_Draw
                 mov     ecx, [esp+20h+var_C]
                 pop     edi
                 pop     esi
@@ -322373,7 +322380,7 @@ loc_4CD038:                             ; CODE XREF: sub_4CCFE0+32↑j
                 push    ebp
                 mov     ecx, esi
                 jnz     short loc_4CD077
-                call    sub_4CBB00
+                call    QgfFont_TextWidthN
                 mov     ecx, [esp+24h+arg_C]
                 sar     eax, 1
                 mov     edx, [ecx]
@@ -322390,7 +322397,7 @@ loc_4CD038:                             ; CODE XREF: sub_4CCFE0+32↑j
 ; ---------------------------------------------------------------------------
 
 loc_4CD077:                             ; CODE XREF: sub_4CCFE0+67↑j
-                call    sub_4CBB00
+                call    QgfFont_TextWidthN
                 mov     ecx, [esp+24h+arg_C]
                 mov     edx, [ecx]
                 sub     edx, eax
@@ -425346,7 +425353,7 @@ SEH_4CB050:                             ; DATA XREF: sub_4CB050+2↑o
 ; END OF FUNCTION CHUNK FOR sub_4CB050
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_4CCC80
+; START OF FUNCTION CHUNK FOR QgfFontMgr_ctor
 
 unknown_libname_164:                    ; DATA XREF: .rdata:stru_5201F0↓o
 ; __unwind { // SEH_4CCC80              ; Microsoft VisualC 2-14/net runtime
@@ -425357,11 +425364,11 @@ unknown_libname_164:                    ; DATA XREF: .rdata:stru_5201F0↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_4CCC80:                             ; DATA XREF: sub_4CCC80+2↑o
+SEH_4CCC80:                             ; DATA XREF: QgfFontMgr_ctor+2↑o
                 mov     eax, offset stru_5201D0
                 jmp     ___CxxFrameHandler
 ; } // starts at 505190
-; END OF FUNCTION CHUNK FOR sub_4CCC80
+; END OF FUNCTION CHUNK FOR QgfFontMgr_ctor
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_4CCF00
@@ -434943,8 +434950,8 @@ off_510988      dd offset loc_4C8640    ; DATA XREF: sub_4C7590+4A↑o
                 dd offset sub_4C8710
                 dd offset sub_4C8A70
                 align 10h
-dbl_5109B0      dq 31.0                 ; DATA XREF: sub_4CBB80+39↑r
-                                        ; sub_4CBB80+5A↑r ...
+dbl_5109B0      dq 31.0                 ; DATA XREF: QgfFont_Draw+39↑r
+                                        ; QgfFont_Draw+5A↑r ...
 dbl_5109B8      dq 0.0                  ; DATA XREF: sub_4CD3F0+4↑r
 dbl_5109C0      dq 10000.0              ; DATA XREF: sub_4CD3F0+2F↑r
                                         ; sub_4CD3F0+1A4↑r
@@ -443272,7 +443279,7 @@ stru_5201C0     UnwindMapEntry <-1, offset loc_505170>
                                         ; DATA XREF: .rdata:stru_5201A0↑o
                 UnwindMapEntry <0, offset loc_505178>
 stru_5201D0     FuncInfoV1 <19930520h, 1, offset stru_5201F0, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_4CCC80:SEH_4CCC80↑o
+                                        ; DATA XREF: QgfFontMgr_ctor:SEH_4CCC80↑o
                 align 10h
 stru_5201F0     UnwindMapEntry <-1, offset unknown_libname_164>
                                         ; DATA XREF: .rdata:stru_5201D0↑o

@@ -23,7 +23,7 @@ QfG formulae (03-12) / RGD revisited (03-14) / the end (03-16, stopped: x87 code
   they write "XOR, then rotate **left** 15" for decoding, ours is "xor then rotate **right** 15" - our reader decodes real text, so the exact order must be as in `qgm_decode_text`; **CONFLICT (wording only)**.
   They name the four header u16 after the key as unknown (first maybe the speaker id); ours: mode, subCount, nameCount, flags. A dialogue option block = same record format, label points to the next block ("return" label = the question's id).
 * SNC lip sync = u16 time positions in 1/60 s plus sprite ids, then an equal-sized second table of unknown use. **AGREES** (our CDA tracks); the second table is **TODO**.
-* QGF fonts (**NEW**, not decoded by us): header of u32s (max char width, char height, spacing, unknown, "complex pseudo-3D font" flag, shadow flag), 512 bytes of char widths (only 16-256 used), 512 u32 offsets, char data = byte pairs
+* QGF fonts (decoded since: formats.md "QGF fonts"): header of u32s (max char width, char height, spacing, unknown, "complex pseudo-3D font" flag, shadow flag), 512 bytes of char widths (only 16-256 used), 512 u32 offsets, char data = byte pairs
   (negative first byte = skip pixels, else opacity; complex fonts: 31 = fully opaque; second byte ignored).
 * FTR (**NEW, decoded here by inspection, see below**): array of s16: region count, then per region a 4-word header (depth?, 0, exit-portal flag, point count) and point pairs.
 * ROM (**NEW**): 16 bytes = {BE copy of field 3?, float, int = number of extra resources (e.g. the battle arena has 3 alternative views), float (angle step for circular rooms?)}; floats are non-zero only for room 200.
