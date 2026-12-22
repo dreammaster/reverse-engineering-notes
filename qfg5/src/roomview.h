@@ -11,6 +11,7 @@
 #include "gfx.h"
 #include "model.h"
 #include "pano.h"
+#include "qgm.h"
 #include "render.h"
 #include "spk.h"
 #include <string>
@@ -47,6 +48,10 @@ private:
 /* Noun under a screen pixel: maps it to a panorama column/row with the camera, makes the column relative to the image's first column and mirrors it (the FTR
    outlines are image local, x = columns - column) and asks the room's FTR polygon list. Returns the noun number, or 0 if nothing is there. */
 int pickNoun(const FtrList &ftr, const PanoCamera &cam, double sx, double sy);
+
+/* Look description of a picked (scenery) noun: (noun, verb 1, cond 0, seq 1) of the room's context tree (qgRoomContextTree(room), rooms.h; room =
+   panorama id / 10). Empty if the tree has none. (The display names of tree 199 are for character ids, a different noun space.) */
+std::string nounLookText(const QgmTree &context, int noun);
 
 /* Draws every present actor of `game` into the renderer's current frame (call after Renderer::beginFrame): model = object id, position and yaw from the nav entry point,
    animation frame from the game clock (looping). */

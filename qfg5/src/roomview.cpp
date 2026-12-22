@@ -210,3 +210,8 @@ int pickNoun(const FtrList &ftr, const PanoCamera &cam, double sx, double sy) {
 	// the outlines are stored mirrored inside the image: x = columns - (column - firstColumn)
 	return ftr.hit((int)ceil(cam.img->columns - local), (int)floor(row));
 }
+
+std::string nounLookText(const QgmTree &context, int noun) {
+	const QgmNode *n = qgmFind(context, noun, 1, 0, 1);
+	return n ? n->text : std::string();
+}

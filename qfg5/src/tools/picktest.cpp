@@ -1,7 +1,9 @@
-// picktest <CDN.SPK> <panoId> <headingDeg> [out.png]: prints a character map of the nouns picked on a 64x26 grid of the room view
+// picktest <CDN.SPK> <panoId> <headingDeg> [out.png | -click <x> <y>]: prints a character map of the nouns picked on a 64x26 grid of the room view
 #include "../ftr.h"
 #include "../gfx.h"
 #include "../pano.h"
+#include "../qgm.h"
+#include "../rooms.h"
 #include "../roomview.h"
 #include "../render.h"
 #include "../spk.h"
@@ -9,6 +11,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <map>
 
 static uint8_t *load(SpkArchive &ar, uint32_t type, uint32_t id, size_t &size) {
@@ -21,7 +24,7 @@ static uint8_t *load(SpkArchive &ar, uint32_t type, uint32_t id, size_t &size) {
 
 int main(int argc, char **argv) {
 	if (argc < 4) {
-		fprintf(stderr, "usage: picktest <CDN.SPK> <panoId> <headingDeg>\n");
+		fprintf(stderr, "usage: picktest <CDN.SPK> <panoId> <headingDeg> [out.png | -click <x> <y>]\n");
 		return 2;
 	}
 	SpkArchive cd;
@@ -46,6 +49,19 @@ int main(int argc, char **argv) {
 	for (int i = 0; i < 3; i++)
 		cam.cam[i] = ni.camera[i];
 	cam.heading = atof(argv[3]) * M_PI / 180;
+	if (argc > 6 && !strcmp(argv[4], "-click")) {
+		int noun = pickNoun(ftr, cam, atof(argv[5]), atof(argv[6]));
+		int treeId = qgRoomContextTree(id / 10);
+		QgmTree context;
+		size_t rsz = 0;
+		uint8_t *rd = load(cd, 5, treeId, rsz);
+		if (!rd || !qgmParse(rd, rsz, &context, &msg)) {
+			fprintf(stderr, "message tree %d unavailable\n", treeId);
+			return 1;
+		}
+		printf("noun %d (tree %d)\n%s\n", noun, treeId, nounLookText(context, noun).c_str());
+		return 0;
+	}
 	if (argc > 4) {
 		Renderer rd(640, 416);
 		rd.setRoom(&ni, &ip, NULL);
