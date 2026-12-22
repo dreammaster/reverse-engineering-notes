@@ -161,6 +161,17 @@ int main() {
 	g.log.clear();
 	click(g, 160, 184);
 	CHECK(text(g).find("combat!") != std::string::npos, "the fight's button");
+	// a click on the map away from the middle is a step that a held button repeats; a click that answers a command is not
+	{
+		const int south = g.mouseKey(88, 150, false);
+		CHECK(g.mouseWalk(south), "a walking click");
+		g.handleKey(south);
+		g.handleKey('L');
+		const int chosen = g.mouseKey(88, 150, false);
+		CHECK(!g.mouseWalk(chosen), "a click for Look is no walk");
+		g.handleKey(chosen);
+		g.handleKey(' ');
+	}
 	if (!failures)
 		std::printf("ok\n");
 	return failures ? 1 : 0;

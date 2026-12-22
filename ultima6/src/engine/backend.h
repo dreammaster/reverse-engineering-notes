@@ -63,6 +63,11 @@ public:
 	/** A sound effect (Sfx::render) is mixed in over the music. */
 	virtual void playSound(const std::vector<int16_t> &) {}
 
+	/** Is the left button still down? (mouseX / mouseY then follow the pointer) */
+	virtual bool leftHeld() {
+		return false;
+	}
+
 	int mouseX = 0, mouseY = 0; // where the last click was
 };
 

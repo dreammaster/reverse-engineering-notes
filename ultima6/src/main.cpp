@@ -513,6 +513,10 @@ int main(int argc, char **argv) {
 	const bool idleAnimation = !(keys || shot); // a window: the map goes on moving (water, fire, the cycling palette) while a key is waited for
 	unsigned lastTick = backend->ticks();
 	const unsigned redrawMs = id == Ultima6::GameId::Ultima6 ? 55 : 40;
+	// a click on the map walks on while the button is held: a step about every 440 ms in Ultima VI, every 200 ms in the spin-offs (counted in the running originals)
+	const unsigned walkMs = id == Ultima6::GameId::Ultima6 ? 440 : 200;
+	bool walking = false;
+	unsigned lastStep = 0;
 	while (running) {
 		if (session->takeRestore()) { // "Restore game? Y": the saved game is loaded again (the data's own when nothing was saved), the message window stays
 			const Ultima6::Ultima6::TextWindow window = session->scroll;
@@ -539,9 +543,22 @@ int main(int argc, char **argv) {
 		game.render(screen);
 		backend->present(screen);
 		int key;
+		bool walkStep = false;
 		if (idleAnimation) {
 			while ((key = backend->pollKey()) == Ultima6::KEY_NONE) {
 				unsigned now = backend->ticks();
+				if (walking && !backend->leftHeld())
+					walking = false;
+				if (walking && now - lastStep >= walkMs && backend->mouseX >= 8 && backend->mouseX <= 167 && backend->mouseY >= 8 && backend->mouseY <= 167) {
+					const int step = game.mouseKey(backend->mouseX, backend->mouseY, false);
+					if (game.mouseWalk(step)) {
+						key = step;
+						walkStep = true;
+						lastStep = now;
+						break;
+					}
+					walking = false;
+				}
 				if (now - lastTick >= redrawMs) { // the redraws of the idle original: Ultima VI's follow the timer tick (18.2 a second, counted in the running original), the spin-offs' come as fast as their redraw goes (25 a second on the emulated PC of 2 MIPS, counted too) (APPROX 75)
 					lastTick = now;
 					game.animate();
@@ -557,8 +574,14 @@ int main(int argc, char **argv) {
 		} else {
 			key = backend->waitKey();
 		}
-		if (key == Ultima6::KEY_MOUSE_LEFT || key == Ultima6::KEY_MOUSE_RIGHT)
-			key = game.mouseKey(backend->mouseX, backend->mouseY, key == Ultima6::KEY_MOUSE_RIGHT);
+		if (key == Ultima6::KEY_MOUSE_LEFT || key == Ultima6::KEY_MOUSE_RIGHT) {
+			const bool left = key == Ultima6::KEY_MOUSE_LEFT;
+			key = game.mouseKey(backend->mouseX, backend->mouseY, !left);
+			walking = left && game.mouseWalk(key);
+			lastStep = backend->ticks();
+		} else if (!walkStep) {
+			walking = false;
+		}
 		running = game.handleKey(key);
 		if (mdPlaying && !seMusic && game.mdTakeMorning()) // after a dream or a sleep until dawn (GAME.EXE's sub_2FD5E(1))
 			mdGameMusic.morning();

@@ -51,6 +51,10 @@ public:
 	bool handleKey(int key);
 	/** A click at (x, y) of the 320 x 200 screen as the key it stands for (0: none); see the definition. */
 	int mouseKey(int x, int y, bool right);
+	/** Is `key`, just given by mouseKey, a step of walking towards the click? (the original goes on walking while the button is held) */
+	bool mouseWalk(int key) const {
+		return _mouseMove && key != KEY_ENTER && key != KEY_NONE && !_pending && !_cursor && !_talk && !_inventory && !_textActive;
+	}
 	/** The keys a click on the party panel stands for (mouseKey): the list, the arrows (1, 2), the next and previous member (3, 4), 0x100 + n the stats of member n. */
 	static constexpr int KEY_PANEL = 0x5000;
 	void render(Framebuffer &screen);

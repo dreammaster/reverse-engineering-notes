@@ -276,6 +276,17 @@ private:
 				self->mouseX = (int)(short)LOWORD(lp) / self->_scale;
 				self->mouseY = (int)(short)HIWORD(lp) / self->_scale;
 				self->_keys.push_back(msg == WM_LBUTTONDOWN ? KEY_MOUSE_LEFT : KEY_MOUSE_RIGHT);
+				if (msg == WM_LBUTTONDOWN)
+					self->_leftDown = true;
+				return 0;
+			case WM_LBUTTONUP:
+				self->_leftDown = false;
+				return 0;
+			case WM_MOUSEMOVE:
+				if (self->_leftDown && self->_keys.empty()) { // (a queued click keeps its own place)
+					self->mouseX = (int)(short)LOWORD(lp) / self->_scale;
+					self->mouseY = (int)(short)HIWORD(lp) / self->_scale;
+				}
 				return 0;
 			case WM_CHAR:
 				if ((wp >= 1 && wp <= 26) || wp == 32 || (wp >= 33 && wp < 127)) // (1 to 26: Ctrl and a letter - save, restore, the sound; Backspace, Tab and Enter are among them)
@@ -288,6 +299,14 @@ private:
 		return DefWindowProcA(hwnd, msg, wp, lp);
 	}
 
+	bool leftHeld() override {
+		pump();
+		if (_leftDown && !(GetAsyncKeyState(GetSystemMetrics(SM_SWAPBUTTON) ? VK_RBUTTON : VK_LBUTTON) & 0x8000))
+			_leftDown = false; // (let go outside the window)
+		return _leftDown;
+	}
+
+	bool _leftDown = false;
 	HWND _hwnd;
 	int _scale;
 	bool _quit;
