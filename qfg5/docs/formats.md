@@ -716,6 +716,17 @@ windows, doors, statues, waterfall and buildings are traced exactly):** x is ima
   (the room's arrival narration; 23 of the 65 room trees have one).
 * The panorama's own hit test is called from the big event handler `sub_4585F0` (`[view+0xB8]` list, vtable +8), which puts the id into the message's noun field.
 
+### Clicking characters
+
+A character under the cursor gets the click instead of the room. `QGClick_Dispatch` (`sub_4585F0`) fills the message with the character's own
+tree and noun (vtable +0x3C / +0x40 of the `+0x10` subobject, set by `SetMessageTree(tree, noun)`, slot +0x38) and calls its slot +0x68
+(`QGCharacter_OnClickEvent`, 0x422480) **twice**: at once with `event - 8` (1 look, 5 act, ...), and, if that returns nonzero, again with the event
+through `QGClick_Deliver` (`sub_459980`) once the hero is in place. The handler first calls the callback the room passed to `NewCharacter*`
+(`cb(this, event, msg)`, kept at `+0xD0` of the subobject; 0 = the click is taken). A click nobody takes speaks `Say(msg.tree, noun, verb, cond)`;
+for look (event 9) a failed line falls back to a generic one (noun 3 or 7, verb 1), for talk (13) nothing else happens.
+`tools/room_cast.py` runs each callback in the trace host and records the first line of each click (`look_*` / `talk_*` in
+`docs/room_cast.tsv`); a talk that opens a dialogue menu (`NewQGPage` + `RunDialogPage`) has no line there.
+
 ### Cursor, verbs and event types (from `sub_4585F0`)
 
 The cursor mode is `g_talkMgr+0x70` (0 = look, 1 = act); a selected inventory item (`g_talkMgr` vtable +0x28) overrides it. The message's verb

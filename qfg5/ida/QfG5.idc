@@ -18984,7 +18984,7 @@ static Bytes_3(void) {
 	make_array	(0X422476,	0XA);
 	create_insn	(x=0X422480);
 	op_hex		(x,	1);
-	set_name	(0X422480,	"QGCharacter_Tick");
+	set_name	(0X422480,	"QGCharacter_OnClickEvent");
 	create_insn	(x=0X422485);
 	op_stkvar	(x,	1);
 	create_insn	(x=0X422499);
@@ -51186,6 +51186,7 @@ static Bytes_8(void) {
 	op_stkvar	(x,	1);
 	make_array	(0X459971,	0XF);
 	create_insn	(0X459980);
+	set_name	(0X459980,	"QGClick_Deliver");
 	create_insn	(x=0X459988);
 	op_plain_offset	(x,	0,	0);
 	op_plain_offset	(x,	128,	0);
@@ -222524,7 +222525,7 @@ static Functions_0(void) {
 	set_frame_size(0X421C30, 0X3C, 0, 0X4);
 	add_func    (0X422480,0X4225CB);
 	set_func_flags(0X422480,0x5400);
-	set_func_cmt(0X422480,	"per frame; deletes the character once the controller says so", 0);
+	set_func_cmt(0X422480,	"+0x10 subobject slot +0x68 (event, msg): asks the room callback at +0xD0 first (returns 0 = taken), then the built-in handling", 0);
 	set_frame_size(0X422480, 0X20, 0, 0X8);
 	add_func    (0X4225D0,0X4225E7);
 	set_func_flags(0X4225D0,0x5400);
@@ -223709,13 +223710,13 @@ static Functions_0(void) {
 	set_func_flags(0X442BF0,0x5400);
 	SetType(0X442BF0, "void __cdecl sub_442BF0();");
 	set_frame_size(0X442BF0, 0, 0, 0);
-	add_func    (0X442C40,0X442CD6);
-	set_func_flags(0X442C40,0x5400);
-	set_frame_size(0X442C40, 0X1C, 0, 0);
 }
 
 static Functions_1(void) {
 
+	add_func    (0X442C40,0X442CD6);
+	set_func_flags(0X442C40,0x5400);
+	set_frame_size(0X442C40, 0X1C, 0, 0);
 	add_func    (0X442CE0,0X4430B8);
 	set_func_flags(0X442CE0,0x5c10);
 	set_frame_size(0X442CE0, 0X1F8, 4, 0X4);
@@ -224558,6 +224559,7 @@ static Functions_1(void) {
 	set_frame_size(0X459930, 0, 0, 0);
 	add_func    (0X459980,0X45A92C);
 	set_func_flags(0X459980,0x5400);
+	set_func_cmt(0X459980,	"delivers a click once the hero is in place: target +0x68 (or QGHeroChar_OnClickEvent), else Say(msg tree, noun, verb, cond)", 0);
 	set_frame_size(0X459980, 0XA8, 0, 0);
 	add_func    (0X45A930,0X45A961);
 	set_func_flags(0X45A930,0x5400);
@@ -226090,6 +226092,10 @@ static Functions_1(void) {
 	set_func_flags(0X47EA20,0x5400);
 	set_func_cmt(0X47EA20,	"slot +0x1DC GetMoney (Inventory::money): the count of the Drachmas item 0x18B47 (the purse); the bank account is QGGame+0x560", 0);
 	set_frame_size(0X47EA20, 0, 0, 0);
+}
+
+static Functions_2(void) {
+
 	add_func    (0X47EA40,0X47EA8A);
 	set_func_flags(0X47EA40,0x5400);
 	set_func_cmt(0X47EA40,	"slot 123 (+0x1EC) Impl args=2 heap=- subs=-", 0);
@@ -226098,10 +226104,6 @@ static Functions_1(void) {
 	set_func_flags(0X47EA90,0x5400);
 	set_func_cmt(0X47EA90,	"slot 122 (+0x1E8) Impl args=2 heap=- subs=-", 0);
 	set_frame_size(0X47EA90, 0, 0, 0X8);
-}
-
-static Functions_2(void) {
-
 	add_func    (0X47EAB0,0X47EB5C);
 	set_func_flags(0X47EAB0,0x5400);
 	set_func_cmt(0X47EAB0,	"slot 121 (+0x1E4) Impl args=3 heap=- subs=-", 0);
@@ -228396,14 +228398,14 @@ static Functions_2(void) {
 	set_func_flags(0X4B9040,0x5400);
 	set_func_cmt(0X4B9040,	"QGScript slot +0x1A8: adds a step of type 0x17: target(secondary)+0xA4 = sub_429AF0(): clears follow target/state (+0x528, +0x4A4) (?)", 0);
 	set_frame_size(0X4B9040, 0, 0, 0XC);
-	add_func    (0X4B9070,0X4B9097);
-	set_func_flags(0X4B9070,0x5400);
-	set_func_cmt(0X4B9070,	"QGScript slot +0x1AC: typed helper, adds an atom of step type 0x4F (see docs/script_step_types.tsv)", 0);
-	set_frame_size(0X4B9070, 0, 0, 0X14);
 }
 
 static Functions_3(void) {
 
+	add_func    (0X4B9070,0X4B9097);
+	set_func_flags(0X4B9070,0x5400);
+	set_func_cmt(0X4B9070,	"QGScript slot +0x1AC: typed helper, adds an atom of step type 0x4F (see docs/script_step_types.tsv)", 0);
+	set_frame_size(0X4B9070, 0, 0, 0X14);
 	add_func    (0X4B90A0,0X4B90C7);
 	set_func_flags(0X4B90A0,0x5400);
 	set_func_cmt(0X4B90A0,	"QGScript slot +0x1B0: typed helper, adds an atom of step type 0x50 (see docs/script_step_types.tsv)", 0);
@@ -231052,6 +231054,10 @@ static Functions_3(void) {
 	add_func    (0X4EF9B0,0X4EF9EE);
 	set_func_flags(0X4EF9B0,0x5414);
 	set_frame_size(0X4EF9B0, 0X2A4, 4, 0);
+}
+
+static Functions_4(void) {
+
 	add_func    (0X4EF9EE,0X4EFA24);
 	set_func_flags(0X4EF9EE,0x5414);
 	set_frame_size(0X4EF9EE, 0X2A4, 4, 0);
@@ -231061,10 +231067,6 @@ static Functions_3(void) {
 	set_frame_size(0X4EFA24, 0X2A4, 4, 0);
 	add_func    (0X4EFA5E,0X4EFA65);
 	set_func_flags(0X4EFA5E,0x140c);
-}
-
-static Functions_4(void) {
-
 	add_func    (0X4EFA65,0X4EFB95);
 	set_func_flags(0X4EFA65,0x540c);
 	set_frame_size(0X4EFA65, 0, 0, 0);

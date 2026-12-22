@@ -5,7 +5,7 @@
 // views, the looping patches (water, fires, torches, flags) are animated and water ripples; those that show a changed state of the room are not
 // drawn.
 // The characters a room places on a first visit stand where it puts them, posed and animated by their class sequences (C hides them); clicking
-// one names it.
+// one speaks its look line (left) or what talking to it says first (right), or else names it.
 // Lines with a recording (CDA.SPK) are spoken. The game has next to none for looking and acting, so T plays the recorded lines of the room's
 // message trees one after another (the characters' dialogue).
 //
@@ -68,6 +68,7 @@ struct Person {
 	const MdlModel *model;
 	uint32_t objId;      // character id = model number
 	int actor;           // handle in the view's Game, which runs its animation sequences
+	const RoomCharacter *cast;   // what the room's tables say about it
 	double pos[3], yaw;
 	bool inSight;        // covered any pixel the last time it was drawn
 	std::string name;    // empty if the room gives none
@@ -408,6 +409,7 @@ struct Viewer {
 			if (!assets->hasRgd || entry < 0 || (size_t)entry >= assets->rgd.entries.size())
 				continue;
 			Person p;
+			p.cast = cast[i];
 			p.objId = cast[i]->model;
 			p.model = actors->model(p.objId);
 			if (!p.model || !actors->anim(p.objId * 100))
@@ -601,11 +603,30 @@ struct Viewer {
 		return text;
 	}
 
+	/// Speak a line about a character. False if it has none.
+	bool say(const RoomLine &line) {
+		if (!line.tree)
+			return false;
+		const SpkEntry *e = spkFindId(&cdn, 5, line.tree);
+		uint8_t *data = e ? spkRead(&cdn, e) : NULL;
+		QgmTree tree;
+		std::string msg;
+		const bool ok = data && qgmParse(data, e->size, &tree, &msg);
+		free(data);
+		if (!ok)
+			return false;
+		game->addTree(line.tree, tree);
+		return game->say(line.tree, line.noun, line.verb, line.cond);
+	}
+
 	void click(int x, int y, int verb) {
 		const int person = personAt(x, y);
-		if (person >= 0) {   // in front of everything; the room's handler for it is not run
-			if (!people[person].name.empty()) {
-				caption = captionLayout(*font, people[person].name);
+		if (person >= 0) {   // in front of everything
+			const Person &p = people[person];
+			if (say(verb == kVerbLook ? p.cast->look : p.cast->talk))
+				speak(true);
+			else if (!p.name.empty()) {   // nothing to say, or a conversation menu: just the name
+				caption = captionLayout(*font, p.name);
 				captionEnd = game->now() + 2000;
 			}
 			return;
@@ -772,9 +793,11 @@ bool runScript(Viewer &v, const std::string &script) {
 			const std::string spot = trigger >= 0 ? v.describe(v.assets->rgd.triggers[trigger]) : "";
 			const std::pair<size_t, double> from = v.place();
 			const int person = v.personAt(x, y);
+			const std::string who = person < 0 ? "" : v.people[person].name.empty() ? "someone" : v.people[person].name;
 			v.click(x, y, word[0] == 'l' ? kVerbLook : kVerbAct);
 			if (person >= 0)
-				printf("%s %d %d: %s\n", word, x, y, v.people[person].name.empty() ? "someone" : v.people[person].name.c_str());
+				printf("%s %d %d: %s: %s%s\n", word, x, y, who.c_str(), v.game->dialog().size() > said ? v.game->dialog().back().text.c_str() : "(nothing)",
+				       v.game->dialog().size() > said ? v.recording().c_str() : "");
 			else if (v.place().first != from.first && v.onMap)
 				printf("%s %d %d: went to the world map\n", word, x, y);
 			else if (v.place().first != from.first)

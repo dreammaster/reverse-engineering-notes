@@ -12,6 +12,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <map>
+#include <vector>
 #include <string>
 
 static uint32_t gHeroClass = 1, gHeroStat13 = 1, gHeroOther = 1;   // probe: hero class word and stat 13 as seen by the room
@@ -68,6 +69,12 @@ static DWORD WINAPI watchdog(void *arg) {
 }
 static HMODULE g_roomModule;
 static uint32_t g_contextTree;   // first argument of the last SetRoomContext
+struct Character {
+	uint8_t *obj;                      // the QGCharacter mock
+	uint32_t model, callback, tree, noun;
+};
+static std::vector<Character> g_characters;       // as the room creates them
+static std::map<uint32_t, uint32_t> g_treeIds;    // message tree object -> its number
 static int g_depth;
 
 struct Obj {
@@ -244,11 +251,29 @@ static uint32_t onCall(int cls, int slot, void *self, uint32_t *v, int n) {
 	uint32_t ret = 0;
 	if (cls == CLS_GAME && slot * 4 == 0x184 && n > 0)
 		g_contextTree = v[0];
+	if (cls == CLS_CSUB && slot * 4 == 0x38 && n == 2)   // SetMessageTree(tree, noun): the lines about a character
+		for (size_t i = 0; i < g_characters.size(); i++)
+			if (g_characters[i].obj + 0x10 == self) {
+				g_characters[i].tree = v[0];
+				g_characters[i].noun = v[1] & 0xFFFF;
+			}
 	g_quietNew = true;
 	if (cls == CLS_GAME) {
 		int rc = returnClass(slot * 4);
 		if (rc >= 0) {
 			ret = (uint32_t)(uintptr_t)mkObj(rc, si.name, rc == CLS_CHAR ? CLS_CSUB : -1);
+			if (slot * 4 == 0x11C && n > 0)
+				g_treeIds[ret] = v[0];
+			if (rc == CLS_CHAR && n > 0) {   // NewCharacter*(model, ..., callback): the callback is the argument inside the room DLL
+				Character c = {(uint8_t *)(uintptr_t)ret, v[0], 0, 0, 0};
+				for (int i = 1; i < n; i++) {
+					MEMORY_BASIC_INFORMATION mbi;
+					if (VirtualQuery((const void *)(uintptr_t)v[i], &mbi, sizeof(mbi)) && mbi.AllocationBase == (void *)g_roomModule &&
+					        (mbi.Protect & (PAGE_EXECUTE | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE)))
+						c.callback = v[i];
+				}
+				g_characters.push_back(c);
+			}
 		} else if (slot * 4 == 0x4) {   // FindObject(id): one CHAR mock per id
 			static std::map<uint32_t, void *> byId;
 			void *&o = byId[v[0]];
@@ -506,7 +531,7 @@ int main(int argc, char **argv) {
 	if (steps >= 1) {
 		fprintf(g_log, "== Init()\n");
 		g_depth = 1;
-		g_canRecover = getenv("QFG5_CLICK") != nullptr || getenv("QFG5_TRIGGER") != nullptr;   // a probe continues after a partial Init
+		g_canRecover = getenv("QFG5_CLICK") != nullptr || getenv("QFG5_TRIGGER") != nullptr || getenv("QFG5_CHARCLICK") != nullptr;   // a probe continues after a partial Init
 		g_safeSeh = __readfsdword(0);
 		static Watchdog wd;
 		if (g_canRecover) {
@@ -539,6 +564,34 @@ int main(int argc, char **argv) {
 			uint32_t r = ((Fn2)vt[8])(room, (uint32_t)type, (uint32_t)(uintptr_t)msg);
 			g_depth = 0;
 			fprintf(g_log, "== Click returned %u\n", r & 0xFF);
+		}
+	}
+	// QFG5_CHARCLICK="index,event": after Init() click the index'th character the room created (event 9 look, 13 talk), as QGClick_Dispatch does:
+	// its callback is asked first with event - 8 and, unless it takes the click there, called again with the event. A callback returning 0
+	// takes the click; otherwise the engine speaks the line (tree, noun, verb) of the character.
+	if (const char *c = getenv("QFG5_CHARCLICK")) {
+		unsigned index, type;
+		if (sscanf(c, "%u,%u", &index, &type) == 2 && index < g_characters.size()) {
+			const Character &ch = g_characters[index];
+			static uint8_t msg[0x100];
+			*(uint32_t *)msg = ch.tree;
+			*(uint16_t *)(msg + 0xC) = (uint16_t)ch.noun;
+			*(uint16_t *)(msg + 0xE) = (uint16_t)(type == 9 ? 1 : 4);
+			*(uint32_t *)(msg + 0x14) = type;
+			fprintf(g_log, "== CharClick(model %u, tree %u, noun %u, event %u, callback rva 0x%X)\n", ch.model, g_treeIds[ch.tree], ch.noun,
+			        type, ch.callback ? (unsigned)(ch.callback - (uint32_t)(uintptr_t)g_roomModule) : 0);
+			typedef uint32_t(__cdecl * CharFn)(void *, uint32_t, void *);
+			uint32_t r = 1;
+			if (ch.callback) {
+				g_depth = 1;
+				r = ((CharFn)(uintptr_t)ch.callback)(ch.obj + 0x10, type - 8, msg);
+				if (r) {
+					fprintf(g_log, "== CharClick delivered\n");
+					r = ((CharFn)(uintptr_t)ch.callback)(ch.obj + 0x10, type, msg);
+				}
+				g_depth = 0;
+			}
+			fprintf(g_log, "== CharClick returned %u\n", r ? 1 : 0);
 		}
 	}
 	// QFG5_TRIGGER="id": after Init() call the room object's trigger hook (vtbl +0x24) as the engine does when the hero crosses a type 2 trigger

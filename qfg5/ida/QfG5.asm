@@ -31688,7 +31688,7 @@ sub_415BD0      endp
 
 
 sub_415F00      proc near               ; CODE XREF: sub_4150C0+99↑p
-                                        ; sub_459980+E4↓p
+                                        ; QGClick_Deliver+E4↓p
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -44695,7 +44695,7 @@ sub_41D750      endp
 
 
 sub_41DEC0      proc near               ; CODE XREF: sub_41D750+727↑p
-                                        ; QGCharacter_Tick+76↓p
+                                        ; QGCharacter_OnClickEvent+76↓p
 
 arg_0           = dword ptr  4
 
@@ -50289,7 +50289,7 @@ sub_421030      proc near               ; CODE XREF: sub_491460+5DE↓p
                 mov     ecx, [eax+58Ch]
                 test    ecx, ecx
                 jg      short loc_42107E
-                cmp     dword ptr [eax+0B8h], offset sub_459980
+                cmp     dword ptr [eax+0B8h], offset QGClick_Deliver
                 jz      short loc_421085
 
 loc_42107E:                             ; CODE XREF: sub_421030+2A↑j
@@ -52179,9 +52179,9 @@ byte_422458     db      0,     1,     2,     2
 
 ; =============== S U B R O U T I N E =======================================
 
-; per frame; deletes the character once the controller says so
+; +0x10 subobject slot +0x68 (event, msg): asks the room callback at +0xD0 first (returns 0 = taken), then the built-in handling
 
-QGCharacter_Tick proc near              ; DATA XREF: .rdata:005088F8↓o
+QGCharacter_OnClickEvent proc near      ; DATA XREF: .rdata:005088F8↓o
                                         ; .rdata:00508A18↓o ...
 
 var_10          = dword ptr -10h
@@ -52211,7 +52211,7 @@ arg_4           = dword ptr  8
                 test    eax, eax
                 jz      loc_4225BF
 
-loc_4224AD:                             ; CODE XREF: QGCharacter_Tick+17↑j
+loc_4224AD:                             ; CODE XREF: QGCharacter_OnClickEvent+17↑j
                 mov     eax, [esi+268h]
                 mov     ebx, 1
                 cmp     eax, 3
@@ -52232,8 +52232,8 @@ loc_4224AD:                             ; CODE XREF: QGCharacter_Tick+17↑j
                 push    7D0h
                 call    sub_41DEC0
 
-loc_4224FB:                             ; CODE XREF: QGCharacter_Tick+52↑j
-                                        ; QGCharacter_Tick+61↑j ...
+loc_4224FB:                             ; CODE XREF: QGCharacter_OnClickEvent+52↑j
+                                        ; QGCharacter_OnClickEvent+61↑j ...
                 mov     eax, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     edi, [eax+144h]
                 mov     ecx, [edi+280h]
@@ -52244,7 +52244,7 @@ loc_4224FB:                             ; CODE XREF: QGCharacter_Tick+52↑j
                 jmp     short loc_42258B
 ; ---------------------------------------------------------------------------
 
-loc_42251A:                             ; CODE XREF: QGCharacter_Tick+94↑j
+loc_42251A:                             ; CODE XREF: QGCharacter_OnClickEvent+94↑j
                 cmp     ebp, 0Ch
                 jnz     short loc_42258B
                 mov     ecx, [esi+270h]
@@ -52262,16 +52262,16 @@ loc_42251A:                             ; CODE XREF: QGCharacter_Tick+94↑j
                 jmp     short loc_422545
 ; ---------------------------------------------------------------------------
 
-loc_422543:                             ; CODE XREF: QGCharacter_Tick+BC↑j
+loc_422543:                             ; CODE XREF: QGCharacter_OnClickEvent+BC↑j
                 xor     eax, eax
 
-loc_422545:                             ; CODE XREF: QGCharacter_Tick+C1↑j
+loc_422545:                             ; CODE XREF: QGCharacter_OnClickEvent+C1↑j
                 mov     edx, [esi]
                 push    eax
                 mov     ecx, esi
                 call    dword ptr [edx+0A0h]
 
-loc_422550:                             ; CODE XREF: QGCharacter_Tick+B8↑j
+loc_422550:                             ; CODE XREF: QGCharacter_OnClickEvent+B8↑j
                 push    9
                 mov     ecx, edi
                 call    sub_4B01D0
@@ -52291,14 +52291,14 @@ loc_422550:                             ; CODE XREF: QGCharacter_Tick+B8↑j
                 mov     [esp+28h+var_4], offset sub_4B0520
                 call    dword ptr [eax+70h]
 
-loc_42258B:                             ; CODE XREF: QGCharacter_Tick+49↑j
-                                        ; QGCharacter_Tick+98↑j ...
+loc_42258B:                             ; CODE XREF: QGCharacter_OnClickEvent+49↑j
+                                        ; QGCharacter_OnClickEvent+98↑j ...
                 cmp     ebp, 0Dh
                 jz      short loc_422595
                 cmp     ebp, 0Eh
                 jnz     short loc_4225BF
 
-loc_422595:                             ; CODE XREF: QGCharacter_Tick+10E↑j
+loc_422595:                             ; CODE XREF: QGCharacter_OnClickEvent+10E↑j
                 mov     eax, [esi+270h]
                 cmp     dword ptr [eax+7Ch], 8000h
                 jnz     short loc_4225BF
@@ -52311,17 +52311,17 @@ loc_422595:                             ; CODE XREF: QGCharacter_Tick+10E↑j
                 jmp     short loc_4225B6
 ; ---------------------------------------------------------------------------
 
-loc_4225B4:                             ; CODE XREF: QGCharacter_Tick+12D↑j
+loc_4225B4:                             ; CODE XREF: QGCharacter_OnClickEvent+12D↑j
                 xor     ecx, ecx
 
-loc_4225B6:                             ; CODE XREF: QGCharacter_Tick+132↑j
+loc_4225B6:                             ; CODE XREF: QGCharacter_OnClickEvent+132↑j
                 mov     eax, [ecx]
                 push    1
                 call    dword ptr [eax+2Ch]
                 xor     ebx, ebx
 
-loc_4225BF:                             ; CODE XREF: QGCharacter_Tick+27↑j
-                                        ; QGCharacter_Tick+3B↑j ...
+loc_4225BF:                             ; CODE XREF: QGCharacter_OnClickEvent+27↑j
+                                        ; QGCharacter_OnClickEvent+3B↑j ...
                 pop     edi
                 pop     esi
                 mov     eax, ebx
@@ -52329,7 +52329,7 @@ loc_4225BF:                             ; CODE XREF: QGCharacter_Tick+27↑j
                 pop     ebx
                 add     esp, 10h
                 retn    8
-QGCharacter_Tick endp
+QGCharacter_OnClickEvent endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -64702,7 +64702,7 @@ arg_4           = dword ptr  8
                 jnz     loc_42A449
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     edx, [ecx+144h]
-                cmp     dword ptr [edx+0B8h], offset sub_459980
+                cmp     dword ptr [edx+0B8h], offset QGClick_Deliver
                 jnz     loc_42A421
                 cmp     eax, 105h
                 mov     dword ptr [esp+18h+var_10], edi
@@ -90334,7 +90334,7 @@ byte_43A824     db      0,     0,     4,     4
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_43A840      proc near               ; CODE XREF: QGCharacter_Tick+8C↑p
+sub_43A840      proc near               ; CODE XREF: QGCharacter_OnClickEvent+8C↑p
                                         ; sub_458370+A8↓p ...
                 push    esi
                 mov     esi, ecx
@@ -135168,7 +135168,7 @@ sub_457000      endp
 
 ; dispatches the click message on its event type (9..16)
 
-QGHeroChar_OnClickEvent proc near       ; CODE XREF: sub_459980+2D6↓p
+QGHeroChar_OnClickEvent proc near       ; CODE XREF: QGClick_Deliver+2D6↓p
                                         ; sub_460A50+10D↓p ...
 
 var_224         = dword ptr -224h
@@ -138580,7 +138580,7 @@ loc_4595BE:                             ; CODE XREF: QGClick_Dispatch+F98↑j
                 push    offset dword_566C30
                 push    esi
                 mov     word_566C42, 1
-                call    sub_459980
+                call    QGClick_Deliver
                 add     esp, 8
                 mov     ecx, [esp+184h+var_C]
                 mov     large fs:0, ecx
@@ -138607,7 +138607,7 @@ loc_459600:                             ; CODE XREF: QGClick_Dispatch+100C↑j
                 jnz     short loc_45962D
                 push    offset dword_566C30
                 push    esi
-                call    sub_459980
+                call    QGClick_Deliver
                 add     esp, 8
                 mov     ecx, [esp+184h+var_C]
                 mov     large fs:0, ecx
@@ -138634,7 +138634,7 @@ loc_45962D:                             ; CODE XREF: QGClick_Dispatch+1016↑j
                 cmp     eax, 9
                 fstp    [esp+184h+var_134+4]
                 jnz     short loc_4596B7
-                cmp     dword ptr [ebx+0B8h], offset sub_459980
+                cmp     dword ptr [ebx+0B8h], offset QGClick_Deliver
                 jnz     short loc_459685
                 mov     edx, [ebx+0B0h]
                 lea     ecx, [ebx+0B0h]
@@ -138658,7 +138658,7 @@ loc_4596B7:                             ; CODE XREF: QGClick_Dispatch+1076↑j
                 mov     eax, [ebx+0B0h]
                 lea     ecx, [ebx+0B0h]
                 push    offset dword_566C30
-                push    offset sub_459980
+                push    offset QGClick_Deliver
                 call    dword ptr [eax+4]
                 mov     eax, dword ptr [esp+184h+var_12C]
                 mov     edx, [ebx+10h]
@@ -138690,7 +138690,7 @@ loc_4596FD:                             ; CODE XREF: QGClick_Dispatch+D56↑j
                 mov     eax, [ebx+0B0h]
                 lea     ecx, [ebx+0B0h]
                 push    offset dword_566C30
-                push    offset sub_459980
+                push    offset QGClick_Deliver
                 call    dword ptr [eax+4]
                 mov     edx, [ebx+10h]
                 add     ebx, 10h
@@ -138717,7 +138717,7 @@ def_459346:                             ; CODE XREF: QGClick_Dispatch+D50↑j
                 push    offset dword_566C30
                 push    0
                 mov     word_566C42, 1
-                call    sub_459980
+                call    QGClick_Deliver
                 add     esp, 8
                 mov     ecx, [esp+184h+var_C]
                 mov     large fs:0, ecx
@@ -138744,7 +138744,7 @@ loc_4597A5:                             ; CODE XREF: QGClick_Dispatch+11B1↑j
                 jnz     short loc_4597D3
                 push    offset dword_566C30
                 push    0
-                call    sub_459980
+                call    QGClick_Deliver
                 add     esp, 8
                 mov     ecx, [esp+184h+var_C]
                 mov     large fs:0, ecx
@@ -138769,7 +138769,7 @@ loc_4597D3:                             ; CODE XREF: QGClick_Dispatch+11BB↑j
                 mov     eax, [ebx+0B0h]
                 lea     ecx, [ebx+0B0h]
                 push    offset dword_566C30
-                push    offset sub_459980
+                push    offset QGClick_Deliver
                 call    dword ptr [eax+4]
                 mov     eax, dword_566C4C
                 lea     ecx, [ebx+10h]
@@ -138796,7 +138796,7 @@ loc_45983F:                             ; CODE XREF: QGClick_Dispatch+11FE↑j
                 mov     eax, [ebx+0B0h]
                 lea     ecx, [ebx+0B0h]
                 push    offset dword_566C30
-                push    offset sub_459980
+                push    offset QGClick_Deliver
                 call    dword ptr [eax+4]
                 mov     eax, dword_566C4C
                 test    eax, eax
@@ -138809,7 +138809,7 @@ loc_45986C:                             ; CODE XREF: QGClick_Dispatch+1256↑j
                 lea     ecx, [ebx+0B0h]
                 test    esi, esi
                 push    offset dword_566C30
-                push    offset sub_459980
+                push    offset QGClick_Deliver
                 jz      short loc_45989A
                 call    dword ptr [edx+4]
                 mov     eax, dword_566C4C
@@ -138929,8 +138929,9 @@ sub_459930      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; delivers a click once the hero is in place: target +0x68 (or QGHeroChar_OnClickEvent), else Say(msg tree, noun, verb, cond)
 
-sub_459980      proc near               ; CODE XREF: QGClick_Dispatch+FE6↑p
+QGClick_Deliver proc near               ; CODE XREF: QGClick_Dispatch+FE6↑p
                                         ; QGClick_Dispatch+101E↑p ...
 
 var_54          = qword ptr -54h
@@ -138973,7 +138974,7 @@ arg_4           = dword ptr  8
                 mov     eax, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     edi, [esi+14h]
                 mov     ebp, [eax+144h]
-                cmp     dword ptr [ebp+0B8h], offset sub_459980
+                cmp     dword ptr [ebp+0B8h], offset QGClick_Deliver
                 jnz     short loc_4599FC
                 mov     edx, [ebp+0B0h]
                 lea     ecx, [ebp+0B0h]
@@ -138981,7 +138982,7 @@ arg_4           = dword ptr  8
                 push    0               ; double
                 call    dword ptr [edx+4]
 
-loc_4599FC:                             ; CODE XREF: sub_459980+67↑j
+loc_4599FC:                             ; CODE XREF: QGClick_Deliver+67↑j
                 mov     eax, [esi+4]
                 test    eax, eax
                 jz      short loc_459A11
@@ -138992,7 +138993,7 @@ loc_4599FC:                             ; CODE XREF: sub_459980+67↑j
                 jmp     short loc_459A24
 ; ---------------------------------------------------------------------------
 
-loc_459A11:                             ; CODE XREF: sub_459980+81↑j
+loc_459A11:                             ; CODE XREF: QGClick_Deliver+81↑j
                 mov     eax, [esi+8]
                 test    eax, eax
                 jz      short loc_459A3B
@@ -139001,7 +139002,7 @@ loc_459A11:                             ; CODE XREF: sub_459980+81↑j
                 mov     edx, esp
                 mov     dword ptr [esp+64h+var_40+4], esp
 
-loc_459A24:                             ; CODE XREF: sub_459980+8F↑j
+loc_459A24:                             ; CODE XREF: QGClick_Deliver+8F↑j
                 push    ecx
                 push    edx
                 lea     ecx, [eax+30h]
@@ -139012,7 +139013,7 @@ loc_459A24:                             ; CODE XREF: sub_459980+8F↑j
                 jmp     short loc_459A99
 ; ---------------------------------------------------------------------------
 
-loc_459A3B:                             ; CODE XREF: sub_459980+96↑j
+loc_459A3B:                             ; CODE XREF: QGClick_Deliver+96↑j
                 fld     qword ptr [ebp+0A8h]
                 fmul    ds:dbl_50A2E8
                 mov     eax, [esi+2Ch]
@@ -139042,7 +139043,7 @@ loc_459A3B:                             ; CODE XREF: sub_459980+96↑j
                 add     esp, 18h
                 mov     [esp+4Ch+var_4], 0FFFFFFFFh
 
-loc_459A99:                             ; CODE XREF: sub_459980+B9↑j
+loc_459A99:                             ; CODE XREF: QGClick_Deliver+B9↑j
                 mov     ecx, [esi+4]
                 test    ecx, ecx
                 jz      loc_45A11B
@@ -139053,8 +139054,8 @@ loc_459A99:                             ; CODE XREF: sub_459980+B9↑j
                 cmp     edi, 0Ch
                 jnz     short loc_459B05
 
-loc_459AB3:                             ; CODE XREF: sub_459980+127↑j
-                                        ; sub_459980+12C↑j
+loc_459AB3:                             ; CODE XREF: QGClick_Deliver+127↑j
+                                        ; QGClick_Deliver+12C↑j
                 mov     eax, [ecx]
                 push    esi
                 push    13h
@@ -139089,11 +139090,11 @@ loc_459AB3:                             ; CODE XREF: sub_459980+127↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_459B05:                             ; CODE XREF: sub_459980+131↑j
-                                        ; sub_459980+13D↑j
+loc_459B05:                             ; CODE XREF: QGClick_Deliver+131↑j
+                                        ; QGClick_Deliver+13D↑j
                 mov     ecx, g_game
 
-loc_459B0B:                             ; CODE XREF: sub_459980+153↑j
+loc_459B0B:                             ; CODE XREF: QGClick_Deliver+153↑j
                 mov     edi, [esi+14h]
                 cmp     edi, 0Fh
                 jnz     loc_459C43
@@ -139106,10 +139107,10 @@ loc_459B0B:                             ; CODE XREF: sub_459980+153↑j
                 jmp     short loc_459B2D
 ; ---------------------------------------------------------------------------
 
-loc_459B2B:                             ; CODE XREF: sub_459980+1A4↑j
+loc_459B2B:                             ; CODE XREF: QGClick_Deliver+1A4↑j
                 xor     ebx, ebx
 
-loc_459B2D:                             ; CODE XREF: sub_459980+1A9↑j
+loc_459B2D:                             ; CODE XREF: QGClick_Deliver+1A9↑j
                 test    ebx, ebx
                 jz      short loc_459B79
                 mov     edi, [esi+4]
@@ -139120,17 +139121,17 @@ loc_459B2D:                             ; CODE XREF: sub_459980+1A9↑j
                 jnz     short loc_459B45
                 xor     edi, edi
 
-loc_459B45:                             ; CODE XREF: sub_459980+1C1↑j
+loc_459B45:                             ; CODE XREF: QGClick_Deliver+1C1↑j
                 test    ebp, ebp
                 jz      short loc_459B4E
                 lea     eax, [ebp+10h]
                 jmp     short loc_459B50
 ; ---------------------------------------------------------------------------
 
-loc_459B4E:                             ; CODE XREF: sub_459980+1C7↑j
+loc_459B4E:                             ; CODE XREF: QGClick_Deliver+1C7↑j
                 xor     eax, eax
 
-loc_459B50:                             ; CODE XREF: sub_459980+1CC↑j
+loc_459B50:                             ; CODE XREF: QGClick_Deliver+1CC↑j
                 mov     ebp, [esi+44h]
                 mov     esi, [esi+48h]
                 mov     ecx, g_resMgr
@@ -139151,7 +139152,7 @@ loc_459B50:                             ; CODE XREF: sub_459980+1CC↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_459B79:                             ; CODE XREF: sub_459980+1AF↑j
+loc_459B79:                             ; CODE XREF: QGClick_Deliver+1AF↑j
                 mov     eax, [esi]
                 test    eax, eax
                 jz      short loc_459BDB
@@ -139188,7 +139189,7 @@ loc_459B79:                             ; CODE XREF: sub_459980+1AF↑j
                 test    eax, eax
                 jnz     loc_45A919
 
-loc_459BDB:                             ; CODE XREF: sub_459980+1FD↑j
+loc_459BDB:                             ; CODE XREF: QGClick_Deliver+1FD↑j
                 mov     eax, [esi+4]
                 mov     edi, 3
                 test    eax, eax
@@ -139198,8 +139199,8 @@ loc_459BDB:                             ; CODE XREF: sub_459980+1FD↑j
                 jnz     short loc_459BF6
                 mov     edi, 7
 
-loc_459BF6:                             ; CODE XREF: sub_459980+265↑j
-                                        ; sub_459980+26F↑j
+loc_459BF6:                             ; CODE XREF: QGClick_Deliver+265↑j
+                                        ; QGClick_Deliver+26F↑j
                 mov     ecx, g_game
                 mov     dx, [esi+0Eh]
                 mov     esi, [esp+4Ch+arg_4]
@@ -139230,17 +139231,17 @@ loc_459BF6:                             ; CODE XREF: sub_459980+265↑j
                 jmp     loc_45A913
 ; ---------------------------------------------------------------------------
 
-loc_459C43:                             ; CODE XREF: sub_459980+191↑j
+loc_459C43:                             ; CODE XREF: QGClick_Deliver+191↑j
                 test    ebp, ebp
                 jz      short loc_459C4C
                 lea     edx, [ebp+10h]
                 jmp     short loc_459C4E
 ; ---------------------------------------------------------------------------
 
-loc_459C4C:                             ; CODE XREF: sub_459980+2C5↑j
+loc_459C4C:                             ; CODE XREF: QGClick_Deliver+2C5↑j
                 xor     edx, edx
 
-loc_459C4E:                             ; CODE XREF: sub_459980+2CA↑j
+loc_459C4E:                             ; CODE XREF: QGClick_Deliver+2CA↑j
                 mov     eax, [esi+4]
                 cmp     eax, edx
                 jnz     short loc_459C6E
@@ -139256,7 +139257,7 @@ loc_459C4E:                             ; CODE XREF: sub_459980+2CA↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_459C6E:                             ; CODE XREF: sub_459980+2D3↑j
+loc_459C6E:                             ; CODE XREF: QGClick_Deliver+2D3↑j
                 mov     edx, [eax]
                 push    esi
                 push    edi
@@ -139299,7 +139300,7 @@ loc_459C6E:                             ; CODE XREF: sub_459980+2D3↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_459CDA:                             ; CODE XREF: sub_459980+313↑j
+loc_459CDA:                             ; CODE XREF: QGClick_Deliver+313↑j
                 cmp     ecx, 9
                 jnz     short loc_459D4C
                 mov     eax, [esi+4]
@@ -139311,8 +139312,8 @@ loc_459CDA:                             ; CODE XREF: sub_459980+313↑j
                 jnz     short loc_459CFA
                 mov     edi, 7
 
-loc_459CFA:                             ; CODE XREF: sub_459980+369↑j
-                                        ; sub_459980+373↑j
+loc_459CFA:                             ; CODE XREF: QGClick_Deliver+369↑j
+                                        ; QGClick_Deliver+373↑j
                 mov     eax, [esi]
                 test    eax, eax
                 jz      short loc_459D30
@@ -139334,7 +139335,7 @@ loc_459CFA:                             ; CODE XREF: sub_459980+369↑j
                 test    eax, eax
                 jnz     loc_45A919
 
-loc_459D30:                             ; CODE XREF: sub_459980+37E↑j
+loc_459D30:                             ; CODE XREF: QGClick_Deliver+37E↑j
                 mov     ecx, g_game
                 push    0
                 push    0FFFFFFFFh
@@ -139348,7 +139349,7 @@ loc_459D30:                             ; CODE XREF: sub_459980+37E↑j
                 jmp     loc_45A90E
 ; ---------------------------------------------------------------------------
 
-loc_459D4C:                             ; CODE XREF: sub_459980+35D↑j
+loc_459D4C:                             ; CODE XREF: QGClick_Deliver+35D↑j
                 test    eax, eax
                 jz      loc_45A919
                 cmp     word ptr [esi+0Eh], 61h ; 'a'
@@ -139386,10 +139387,10 @@ loc_459D4C:                             ; CODE XREF: sub_459980+35D↑j
                 jmp     short loc_459DC1
 ; ---------------------------------------------------------------------------
 
-loc_459DBF:                             ; CODE XREF: sub_459980+438↑j
+loc_459DBF:                             ; CODE XREF: QGClick_Deliver+438↑j
                 xor     ebp, ebp
 
-loc_459DC1:                             ; CODE XREF: sub_459980+43D↑j
+loc_459DC1:                             ; CODE XREF: QGClick_Deliver+43D↑j
                 push    0
                 push    30h ; '0'
                 push    ebp
@@ -139429,8 +139430,8 @@ loc_459DC1:                             ; CODE XREF: sub_459980+43D↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_459E25:                             ; CODE XREF: sub_459980+3D9↑j
-                                        ; sub_459980+3E3↑j ...
+loc_459E25:                             ; CODE XREF: QGClick_Deliver+3D9↑j
+                                        ; QGClick_Deliver+3E3↑j ...
                 mov     eax, [esi+14h]
                 cmp     eax, 0Eh
                 jnz     loc_459F39
@@ -139446,8 +139447,8 @@ loc_459E25:                             ; CODE XREF: sub_459980+3D9↑j
                 jnz     short loc_459E57
                 mov     edi, 7
 
-loc_459E57:                             ; CODE XREF: sub_459980+4C6↑j
-                                        ; sub_459980+4D0↑j
+loc_459E57:                             ; CODE XREF: QGClick_Deliver+4C6↑j
+                                        ; QGClick_Deliver+4D0↑j
                 mov     eax, g_game
                 mov     ecx, [eax+5Ch]
                 mov     edx, [ecx]
@@ -139465,8 +139466,8 @@ loc_459E57:                             ; CODE XREF: sub_459980+4C6↑j
                 jnz     short loc_459E86
                 mov     ebp, 10h
 
-loc_459E86:                             ; CODE XREF: sub_459980+4E6↑j
-                                        ; sub_459980+4F9↑j ...
+loc_459E86:                             ; CODE XREF: QGClick_Deliver+4E6↑j
+                                        ; QGClick_Deliver+4F9↑j ...
                 mov     eax, [esi]
                 test    eax, eax
                 jz      short loc_459EF2
@@ -139491,7 +139492,7 @@ loc_459E86:                             ; CODE XREF: sub_459980+4E6↑j
                 jmp     short loc_459EF2
 ; ---------------------------------------------------------------------------
 
-loc_459EBF:                             ; CODE XREF: sub_459980+536↑j
+loc_459EBF:                             ; CODE XREF: QGClick_Deliver+536↑j
                 mov     dx, [esi+10h]
                 mov     ecx, g_game
                 push    0
@@ -139512,8 +139513,8 @@ loc_459EBF:                             ; CODE XREF: sub_459980+536↑j
                 jnz     short loc_459EF2
                 mov     ebx, dword ptr [esp+4Ch+var_40+4]
 
-loc_459EF2:                             ; CODE XREF: sub_459980+50A↑j
-                                        ; sub_459980+53D↑j ...
+loc_459EF2:                             ; CODE XREF: QGClick_Deliver+50A↑j
+                                        ; QGClick_Deliver+53D↑j ...
                 test    ebx, ebx
                 jnz     loc_45A919
                 mov     ecx, g_game
@@ -139546,7 +139547,7 @@ loc_459EF2:                             ; CODE XREF: sub_459980+50A↑j
                 jmp     loc_45A913
 ; ---------------------------------------------------------------------------
 
-loc_459F39:                             ; CODE XREF: sub_459980+4AB↑j
+loc_459F39:                             ; CODE XREF: QGClick_Deliver+4AB↑j
                 cmp     eax, 0Ah
                 jz      loc_45A009
                 cmp     eax, 10h
@@ -139591,7 +139592,7 @@ loc_459F39:                             ; CODE XREF: sub_459980+4AB↑j
                 test    eax, eax
                 jnz     loc_45A919
 
-loc_459FB9:                             ; CODE XREF: sub_459980+5D8↑j
+loc_459FB9:                             ; CODE XREF: QGClick_Deliver+5D8↑j
                 mov     esi, [esi+4]
                 mov     eax, 3
                 test    esi, esi
@@ -139601,8 +139602,8 @@ loc_459FB9:                             ; CODE XREF: sub_459980+5D8↑j
                 jnz     short loc_459FD4
                 mov     eax, 7
 
-loc_459FD4:                             ; CODE XREF: sub_459980+643↑j
-                                        ; sub_459980+64D↑j
+loc_459FD4:                             ; CODE XREF: QGClick_Deliver+643↑j
+                                        ; QGClick_Deliver+64D↑j
                 mov     ecx, g_game
                 push    0
                 push    0FFFFFFFFh
@@ -139626,8 +139627,8 @@ loc_459FD4:                             ; CODE XREF: sub_459980+643↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_45A009:                             ; CODE XREF: sub_459980+5BC↑j
-                                        ; sub_459980+5C5↑j
+loc_45A009:                             ; CODE XREF: QGClick_Deliver+5BC↑j
+                                        ; QGClick_Deliver+5C5↑j
                 mov     ecx, g_game
                 push    0
                 push    15Eh
@@ -139690,7 +139691,7 @@ loc_45A009:                             ; CODE XREF: sub_459980+5BC↑j
                 jmp     loc_45A82E
 ; ---------------------------------------------------------------------------
 
-loc_45A0DE:                             ; CODE XREF: sub_459980+6B2↑j
+loc_45A0DE:                             ; CODE XREF: QGClick_Deliver+6B2↑j
                 mov     ax, [esi+10h]
                 push    0
                 push    0FFFFFFFFh
@@ -139717,7 +139718,7 @@ loc_45A0DE:                             ; CODE XREF: sub_459980+6B2↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_45A11B:                             ; CODE XREF: sub_459980+11E↑j
+loc_45A11B:                             ; CODE XREF: QGClick_Deliver+11E↑j
                 cmp     dword ptr [esi+14h], 0Bh
                 jz      loc_45A919
                 cmp     edi, 0Dh
@@ -139727,8 +139728,8 @@ loc_45A11B:                             ; CODE XREF: sub_459980+11E↑j
                 cmp     edi, 0Ch
                 jnz     short loc_45A16F
 
-loc_45A134:                             ; CODE XREF: sub_459980+7A8↑j
-                                        ; sub_459980+7AD↑j
+loc_45A134:                             ; CODE XREF: QGClick_Deliver+7A8↑j
+                                        ; QGClick_Deliver+7AD↑j
                 mov     edx, [ebx]
                 push    esi
                 push    13h
@@ -139754,8 +139755,8 @@ loc_45A134:                             ; CODE XREF: sub_459980+7A8↑j
                 jmp     loc_45A90E
 ; ---------------------------------------------------------------------------
 
-loc_45A16F:                             ; CODE XREF: sub_459980+7B2↑j
-                                        ; sub_459980+7C0↑j ...
+loc_45A16F:                             ; CODE XREF: QGClick_Deliver+7B2↑j
+                                        ; QGClick_Deliver+7C0↑j ...
                 mov     eax, [esi+14h]
                 cmp     eax, 0Fh
                 jnz     loc_45A22B
@@ -139768,10 +139769,10 @@ loc_45A16F:                             ; CODE XREF: sub_459980+7B2↑j
                 jmp     short loc_45A191
 ; ---------------------------------------------------------------------------
 
-loc_45A18F:                             ; CODE XREF: sub_459980+808↑j
+loc_45A18F:                             ; CODE XREF: QGClick_Deliver+808↑j
                 xor     eax, eax
 
-loc_45A191:                             ; CODE XREF: sub_459980+80D↑j
+loc_45A191:                             ; CODE XREF: QGClick_Deliver+80D↑j
                 test    eax, eax
                 jz      short loc_45A1D7
                 cmp     eax, 18C7Dh
@@ -139779,17 +139780,17 @@ loc_45A191:                             ; CODE XREF: sub_459980+80D↑j
                 mov     ecx, [esi+18h]
                 mov     [esi+48h], ecx
 
-loc_45A1A2:                             ; CODE XREF: sub_459980+81A↑j
+loc_45A1A2:                             ; CODE XREF: QGClick_Deliver+81A↑j
                 test    ebp, ebp
                 jz      short loc_45A1AB
                 add     ebp, 10h
                 jmp     short loc_45A1AD
 ; ---------------------------------------------------------------------------
 
-loc_45A1AB:                             ; CODE XREF: sub_459980+824↑j
+loc_45A1AB:                             ; CODE XREF: QGClick_Deliver+824↑j
                 xor     ebp, ebp
 
-loc_45A1AD:                             ; CODE XREF: sub_459980+829↑j
+loc_45A1AD:                             ; CODE XREF: QGClick_Deliver+829↑j
                 mov     edi, [esi+44h]
                 mov     esi, [esi+48h]
                 mov     ecx, g_resMgr
@@ -139810,7 +139811,7 @@ loc_45A1AD:                             ; CODE XREF: sub_459980+829↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_45A1D7:                             ; CODE XREF: sub_459980+813↑j
+loc_45A1D7:                             ; CODE XREF: QGClick_Deliver+813↑j
                 mov     eax, [esi]
                 test    eax, eax
                 jz      short loc_45A20D
@@ -139832,7 +139833,7 @@ loc_45A1D7:                             ; CODE XREF: sub_459980+813↑j
                 test    eax, eax
                 jnz     loc_45A919
 
-loc_45A20D:                             ; CODE XREF: sub_459980+85B↑j
+loc_45A20D:                             ; CODE XREF: QGClick_Deliver+85B↑j
                 mov     ecx, g_game
                 push    0
                 push    0FFFFFFFFh
@@ -139845,7 +139846,7 @@ loc_45A20D:                             ; CODE XREF: sub_459980+85B↑j
                 jmp     loc_45A90C
 ; ---------------------------------------------------------------------------
 
-loc_45A22B:                             ; CODE XREF: sub_459980+7F5↑j
+loc_45A22B:                             ; CODE XREF: QGClick_Deliver+7F5↑j
                 test    ebx, ebx
                 jz      loc_45A919
                 mov     edx, [ebx]
@@ -139889,7 +139890,7 @@ loc_45A22B:                             ; CODE XREF: sub_459980+7F5↑j
                 cmp     eax, 6
                 jle     short loc_45A330
 
-loc_45A2BC:                             ; CODE XREF: sub_459980+935↑j
+loc_45A2BC:                             ; CODE XREF: QGClick_Deliver+935↑j
                 mov     ebx, [edi]
                 push    0
                 push    0
@@ -139907,10 +139908,10 @@ loc_45A2BC:                             ; CODE XREF: sub_459980+935↑j
                 jmp     short loc_45A2F1
 ; ---------------------------------------------------------------------------
 
-loc_45A2EF:                             ; CODE XREF: sub_459980+968↑j
+loc_45A2EF:                             ; CODE XREF: QGClick_Deliver+968↑j
                 xor     ebp, ebp
 
-loc_45A2F1:                             ; CODE XREF: sub_459980+96D↑j
+loc_45A2F1:                             ; CODE XREF: QGClick_Deliver+96D↑j
                 push    0
                 push    30h ; '0'
                 push    ebp
@@ -139932,7 +139933,7 @@ loc_45A2F1:                             ; CODE XREF: sub_459980+96D↑j
                 mov     ecx, edi
                 call    dword ptr [ebx+0D4h]
 
-loc_45A330:                             ; CODE XREF: sub_459980+93A↑j
+loc_45A330:                             ; CODE XREF: QGClick_Deliver+93A↑j
                 mov     ax, [esi+10h]
                 mov     cx, [esi+0Eh]
                 mov     dx, [esi+0Ch]
@@ -139962,8 +139963,8 @@ loc_45A330:                             ; CODE XREF: sub_459980+93A↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_45A371:                             ; CODE XREF: sub_459980+8C9↑j
-                                        ; sub_459980+8D3↑j ...
+loc_45A371:                             ; CODE XREF: QGClick_Deliver+8C9↑j
+                                        ; QGClick_Deliver+8D3↑j ...
                 mov     eax, [esi+14h]
                 cmp     eax, 0Ah
                 jz      loc_45A763
@@ -140008,7 +140009,7 @@ loc_45A371:                             ; CODE XREF: sub_459980+8C9↑j
                 test    eax, eax
                 jnz     loc_45A919
 
-loc_45A3ED:                             ; CODE XREF: sub_459980+A0F↑j
+loc_45A3ED:                             ; CODE XREF: QGClick_Deliver+A0F↑j
                 mov     ecx, g_game
                 push    0
                 push    0FFFFFFFFh
@@ -140021,7 +140022,7 @@ loc_45A3ED:                             ; CODE XREF: sub_459980+A0F↑j
                 jmp     loc_45A90C
 ; ---------------------------------------------------------------------------
 
-loc_45A408:                             ; CODE XREF: sub_459980+A09↑j
+loc_45A408:                             ; CODE XREF: QGClick_Deliver+A09↑j
                 cmp     eax, 9
                 jnz     loc_45A554
                 mov     eax, [esi+18h]
@@ -140079,7 +140080,7 @@ loc_45A408:                             ; CODE XREF: sub_459980+A09↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_45A4D7:                             ; CODE XREF: sub_459980+A97↑j
+loc_45A4D7:                             ; CODE XREF: QGClick_Deliver+A97↑j
                 cmp     word ptr [esi+0Ch], 0
                 mov     ecx, g_game
                 jnz     short loc_45A509
@@ -140091,15 +140092,15 @@ loc_45A4D7:                             ; CODE XREF: sub_459980+A97↑j
                 jmp     short loc_45A4F8
 ; ---------------------------------------------------------------------------
 
-loc_45A4F6:                             ; CODE XREF: sub_459980+B6F↑j
+loc_45A4F6:                             ; CODE XREF: QGClick_Deliver+B6F↑j
                 xor     eax, eax
 
-loc_45A4F8:                             ; CODE XREF: sub_459980+B74↑j
+loc_45A4F8:                             ; CODE XREF: QGClick_Deliver+B74↑j
                 cmp     dword_566C84, eax
                 jz      loc_45A919
                 mov     dword_566C84, eax
 
-loc_45A509:                             ; CODE XREF: sub_459980+B62↑j
+loc_45A509:                             ; CODE XREF: QGClick_Deliver+B62↑j
                 mov     eax, [esi]
                 test    eax, eax
                 jz      short loc_45A53F
@@ -140121,7 +140122,7 @@ loc_45A509:                             ; CODE XREF: sub_459980+B62↑j
                 jnz     loc_45A919
                 mov     ecx, g_game
 
-loc_45A53F:                             ; CODE XREF: sub_459980+B8D↑j
+loc_45A53F:                             ; CODE XREF: QGClick_Deliver+B8D↑j
                 mov     eax, [ecx]
                 push    0
                 push    0FFFFFFFFh
@@ -140133,7 +140134,7 @@ loc_45A53F:                             ; CODE XREF: sub_459980+B8D↑j
                 jmp     loc_45A90C
 ; ---------------------------------------------------------------------------
 
-loc_45A554:                             ; CODE XREF: sub_459980+A8B↑j
+loc_45A554:                             ; CODE XREF: QGClick_Deliver+A8B↑j
                 mov     ecx, [esi+18h]
                 cmp     ecx, 0FFFFFFFFh
                 jz      loc_45A66F
@@ -140147,10 +140148,10 @@ loc_45A554:                             ; CODE XREF: sub_459980+A8B↑j
                 jmp     short loc_45A57F
 ; ---------------------------------------------------------------------------
 
-loc_45A57D:                             ; CODE XREF: sub_459980+BF6↑j
+loc_45A57D:                             ; CODE XREF: QGClick_Deliver+BF6↑j
                 xor     edi, edi
 
-loc_45A57F:                             ; CODE XREF: sub_459980+BFB↑j
+loc_45A57F:                             ; CODE XREF: QGClick_Deliver+BFB↑j
                 push    ecx             ; int
                 mov     ecx, g_worldMgr
                 push    edi             ; pExceptionObject
@@ -140209,7 +140210,7 @@ loc_45A57F:                             ; CODE XREF: sub_459980+BFB↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_45A64B:                             ; CODE XREF: sub_459980+C4C↑j
+loc_45A64B:                             ; CODE XREF: QGClick_Deliver+C4C↑j
                 mov     ecx, [esi+18h]
                 push    ebx
                 push    ecx
@@ -140226,8 +140227,8 @@ loc_45A64B:                             ; CODE XREF: sub_459980+C4C↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_45A66F:                             ; CODE XREF: sub_459980+BDA↑j
-                                        ; sub_459980+BE3↑j
+loc_45A66F:                             ; CODE XREF: QGClick_Deliver+BDA↑j
+                                        ; QGClick_Deliver+BE3↑j
                 cmp     dword ptr [esi], 0
                 jz      short loc_45A6C8
                 cmp     word ptr [esi+0Eh], 4
@@ -140258,8 +140259,8 @@ loc_45A66F:                             ; CODE XREF: sub_459980+BDA↑j
                 mov     edx, [ecx]
                 call    dword ptr [edx+68h]
 
-loc_45A6C8:                             ; CODE XREF: sub_459980+CF2↑j
-                                        ; sub_459980+CF9↑j ...
+loc_45A6C8:                             ; CODE XREF: QGClick_Deliver+CF2↑j
+                                        ; QGClick_Deliver+CF9↑j ...
                 mov     eax, [esi]
                 test    eax, eax
                 jz      short loc_45A6FE
@@ -140281,7 +140282,7 @@ loc_45A6C8:                             ; CODE XREF: sub_459980+CF2↑j
                 test    eax, eax
                 jnz     loc_45A919
 
-loc_45A6FE:                             ; CODE XREF: sub_459980+D4C↑j
+loc_45A6FE:                             ; CODE XREF: QGClick_Deliver+D4C↑j
                 mov     si, [esi+0Eh]
                 cmp     si, 4
                 jz      loc_45A919
@@ -140322,8 +140323,8 @@ loc_45A6FE:                             ; CODE XREF: sub_459980+D4C↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_45A763:                             ; CODE XREF: sub_459980+9F7↑j
-                                        ; sub_459980+A00↑j
+loc_45A763:                             ; CODE XREF: QGClick_Deliver+9F7↑j
+                                        ; QGClick_Deliver+A00↑j
                 mov     eax, g_game
                 push    0
                 push    15Eh
@@ -140384,7 +140385,7 @@ loc_45A763:                             ; CODE XREF: sub_459980+9F7↑j
                 fmul    qword ptr [esp+50h+var_14]
                 fstp    qword ptr [esp+50h+var_14]
 
-loc_45A82E:                             ; CODE XREF: sub_459980+759↑j
+loc_45A82E:                             ; CODE XREF: QGClick_Deliver+759↑j
                 push    edx
                 mov     ecx, ebx
                 call    sub_416840
@@ -140406,11 +140407,11 @@ loc_45A82E:                             ; CODE XREF: sub_459980+759↑j
                 jmp     short loc_45A86E
 ; ---------------------------------------------------------------------------
 
-loc_45A86C:                             ; CODE XREF: sub_459980+72A↑j
-                                        ; sub_459980+E83↑j
+loc_45A86C:                             ; CODE XREF: QGClick_Deliver+72A↑j
+                                        ; QGClick_Deliver+E83↑j
                 fstp    st
 
-loc_45A86E:                             ; CODE XREF: sub_459980+EEA↑j
+loc_45A86E:                             ; CODE XREF: QGClick_Deliver+EEA↑j
                 mov     eax, [edi+20h]
                 test    eax, eax
                 jz      short loc_45A890
@@ -140424,20 +140425,20 @@ loc_45A86E:                             ; CODE XREF: sub_459980+EEA↑j
                 jmp     short loc_45A892
 ; ---------------------------------------------------------------------------
 
-loc_45A890:                             ; CODE XREF: sub_459980+EF3↑j
+loc_45A890:                             ; CODE XREF: QGClick_Deliver+EF3↑j
                 xor     eax, eax
 
-loc_45A892:                             ; CODE XREF: sub_459980+F0E↑j
+loc_45A892:                             ; CODE XREF: QGClick_Deliver+F0E↑j
                 test    ebp, ebp
                 jz      short loc_45A89B
                 add     ebp, 10h
                 jmp     short loc_45A89D
 ; ---------------------------------------------------------------------------
 
-loc_45A89B:                             ; CODE XREF: sub_459980+F14↑j
+loc_45A89B:                             ; CODE XREF: QGClick_Deliver+F14↑j
                 xor     ebp, ebp
 
-loc_45A89D:                             ; CODE XREF: sub_459980+F19↑j
+loc_45A89D:                             ; CODE XREF: QGClick_Deliver+F19↑j
                 mov     ecx, g_resMgr
                 push    0
                 push    eax
@@ -140457,7 +140458,7 @@ loc_45A89D:                             ; CODE XREF: sub_459980+F19↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_45A8C4:                             ; CODE XREF: sub_459980+E0B↑j
+loc_45A8C4:                             ; CODE XREF: QGClick_Deliver+E0B↑j
                 mov     eax, [esi]
                 test    eax, eax
                 jz      short loc_45A8F6
@@ -140479,7 +140480,7 @@ loc_45A8C4:                             ; CODE XREF: sub_459980+E0B↑j
                 test    eax, eax
                 jnz     short loc_45A919
 
-loc_45A8F6:                             ; CODE XREF: sub_459980+F48↑j
+loc_45A8F6:                             ; CODE XREF: QGClick_Deliver+F48↑j
                 mov     ecx, g_game
                 push    0
                 push    0FFFFFFFFh
@@ -140490,21 +140491,21 @@ loc_45A8F6:                             ; CODE XREF: sub_459980+F48↑j
                 push    0
                 push    4
 
-loc_45A90C:                             ; CODE XREF: sub_459980+8A6↑j
-                                        ; sub_459980+A83↑j ...
+loc_45A90C:                             ; CODE XREF: QGClick_Deliver+8A6↑j
+                                        ; QGClick_Deliver+A83↑j ...
                 push    2
 
-loc_45A90E:                             ; CODE XREF: sub_459980+3C7↑j
-                                        ; sub_459980+7EA↑j
+loc_45A90E:                             ; CODE XREF: QGClick_Deliver+3C7↑j
+                                        ; QGClick_Deliver+7EA↑j
                 mov     edx, [esp+6Ch+arg_4]
                 push    edx
 
-loc_45A913:                             ; CODE XREF: sub_459980+2BE↑j
-                                        ; sub_459980+5B4↑j
+loc_45A913:                             ; CODE XREF: QGClick_Deliver+2BE↑j
+                                        ; QGClick_Deliver+5B4↑j
                 call    dword ptr [eax+134h]
 
-loc_45A919:                             ; CODE XREF: sub_459980+22↑j
-                                        ; sub_459980+226↑j ...
+loc_45A919:                             ; CODE XREF: QGClick_Deliver+22↑j
+                                        ; QGClick_Deliver+226↑j ...
                 mov     ecx, [esp+4Ch+var_C]
                 pop     edi
                 pop     esi
@@ -140514,7 +140515,7 @@ loc_45A919:                             ; CODE XREF: sub_459980+22↑j
                 add     esp, 3Ch
                 retn
 ; } // starts at 459980
-sub_459980      endp
+QGClick_Deliver endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -140522,7 +140523,7 @@ sub_459980      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_45A930      proc near               ; DATA XREF: sub_459980+C9B↑o
+sub_45A930      proc near               ; DATA XREF: QGClick_Deliver+C9B↑o
                 mov     eax, dword_566C80
                 test    eax, eax
                 jz      short loc_45A956
@@ -272398,7 +272399,7 @@ jpt_4B0038      dd offset loc_4B0116    ; DATA XREF: sub_4AFD80+2B8↑r
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4B01D0      proc near               ; CODE XREF: QGCharacter_Tick+D4↑p
+sub_4B01D0      proc near               ; CODE XREF: QGCharacter_OnClickEvent+D4↑p
 
 arg_0           = dword ptr  4
 
@@ -272602,7 +272603,7 @@ sub_4B02D0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4B0340      proc near               ; CODE XREF: QGCharacter_Tick+DC↑p
+sub_4B0340      proc near               ; CODE XREF: QGCharacter_OnClickEvent+DC↑p
                                         ; sub_42B580+490↑p ...
 
 arg_0           = dword ptr  4
@@ -272804,7 +272805,7 @@ byte_4B04A4     db      0,     0,     0,     0
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4B0520      proc near               ; DATA XREF: QGCharacter_Tick+100↑o
+sub_4B0520      proc near               ; DATA XREF: QGCharacter_OnClickEvent+100↑o
                                         ; sub_4AFD80+36F↑o
 
 var_34          = dword ptr -34h
@@ -403488,7 +403489,7 @@ SEH_4585F0:                             ; DATA XREF: QGClick_Dispatch+8↑o
 ; END OF FUNCTION CHUNK FOR QGClick_Dispatch
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_459980
+; START OF FUNCTION CHUNK FOR QGClick_Deliver
 
 loc_4FB120:                             ; DATA XREF: .rdata:stru_517A48↓o
 ; __unwind { // SEH_459980              ; void *
@@ -403516,11 +403517,11 @@ loc_4FB140:                             ; DATA XREF: .rdata:00517A58↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_459980:                             ; DATA XREF: sub_459980+8↑o
+SEH_459980:                             ; DATA XREF: QGClick_Deliver+8↑o
                 mov     eax, offset stru_517A28
                 jmp     ___CxxFrameHandler
 ; } // starts at 4FB120
-; END OF FUNCTION CHUNK FOR sub_459980
+; END OF FUNCTION CHUNK FOR QGClick_Deliver
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_45B4C0
@@ -430448,7 +430449,7 @@ off_508890      dd offset loc_4202E0    ; DATA XREF: sub_420230+70↑o
                 dd offset sub_4AB8D0
                 dd offset sub_42C190
                 dd offset sub_4CBA10
-                dd offset QGCharacter_Tick
+                dd offset QGCharacter_OnClickEvent
                 dd offset sub_422FA0
                 dd offset QGCharacter_ExecuteCommand ; 'QGCharacter::ExecuteCommand' / 'Undefined command'
                 dd offset sub_422F10
@@ -430525,7 +430526,7 @@ off_5089B0      dd offset loc_42EBF0    ; DATA XREF: sub_4256E0+68↑o
                 dd offset sub_4AB8D0
                 dd offset sub_42D020
                 dd offset sub_42D040
-                dd offset QGCharacter_Tick
+                dd offset QGCharacter_OnClickEvent
                 dd offset sub_422FA0
                 dd offset sub_42A950
                 dd offset sub_422F10
@@ -430632,7 +430633,7 @@ off_508B48      dd offset loc_42EBD0    ; DATA XREF: QGCharacter_ctor_id+37↑o
                 dd offset sub_4AB8D0
                 dd offset sub_42D020
                 dd offset sub_42D040
-                dd offset QGCharacter_Tick
+                dd offset QGCharacter_OnClickEvent
                 dd offset sub_422FA0
                 dd offset sub_42A950
                 dd offset sub_422F10
@@ -430737,7 +430738,7 @@ off_508CD8      dd offset loc_42EBB0    ; DATA XREF: QGCharacter_Construct+38↑
                 dd offset sub_4AB8D0
                 dd offset sub_42D020
                 dd offset sub_42D040
-                dd offset QGCharacter_Tick
+                dd offset QGCharacter_OnClickEvent
                 dd offset sub_422FA0
                 dd offset sub_42A950
                 dd offset sub_422F10
@@ -432132,7 +432133,7 @@ dword_50A260    dd 0F0h                 ; DATA XREF: QGClick_KeyItemCheck+127↑
                                         ; QGClick_KeyItemCheck+12E↑o
                 dd 0FAh, 10Eh, 118h, 122h, 136h, 154h, 15Eh, 163h, 172h
                 dd 17Ch, 190h, 1D6h, 302h, 2 dup(0)
-dbl_50A2A0      dq 1.0                  ; DATA XREF: sub_459980+C39↑r
+dbl_50A2A0      dq 1.0                  ; DATA XREF: QGClick_Deliver+C39↑r
 dbl_50A2A8      dq 10.0                 ; DATA XREF: QGHeroChar_OnClickEvent+1E6↑r
                                         ; QGHeroChar_OnClickEvent+1F8↑r
                 dd 0
@@ -432144,12 +432145,12 @@ dbl_50A2C8      dq -0.5                 ; DATA XREF: QGClick_Dispatch+2C8↑r
                 dd 40000000h
 dbl_50A2E0      dq 1000000.0            ; DATA XREF: QGClick_Dispatch+6CC↑r
 dbl_50A2E8      dq 0.5                  ; DATA XREF: QGClick_Dispatch+7F9↑r
-                                        ; sub_459980+C1↑r
+                                        ; QGClick_Deliver+C1↑r
 dbl_50A2F0      dq 0.75                 ; DATA XREF: sub_459930+8↑r
                                         ; sub_459930+18↑r
-dbl_50A2F8      dq 5.0                  ; DATA XREF: sub_459980+6D2↑r
-                                        ; sub_459980+E2B↑r
-dbl_50A300      dq -5.0                 ; DATA XREF: sub_459980+EDE↑r
+dbl_50A2F8      dq 5.0                  ; DATA XREF: QGClick_Deliver+6D2↑r
+                                        ; QGClick_Deliver+E2B↑r
+dbl_50A300      dq -5.0                 ; DATA XREF: QGClick_Deliver+EDE↑r
 off_50A308      dd offset loc_4566C0    ; DATA XREF: FtrPolygon_ctor+3B↑o
                                         ; std::ios_base::~ios_base(void)+1E↑o
                 dd offset G2Node_Unlink
@@ -433927,7 +433928,7 @@ off_50E8A8      dd offset loc_4B08E0    ; DATA XREF: sub_4AB280+51↑o
                 dd offset sub_4AB8D0
                 dd offset sub_42C190
                 dd offset sub_4CBA10
-                dd offset QGCharacter_Tick
+                dd offset QGCharacter_OnClickEvent
                 dd offset sub_422FA0
                 dd offset QGCharacter_ExecuteCommand ; 'QGCharacter::ExecuteCommand' / 'Undefined command'
                 dd offset sub_422F10
@@ -434006,7 +434007,7 @@ QGPlayer_sub_vtbl dd offset sub_4B08C0  ; DATA XREF: QGPlayer_ctor+4C↑o
                 dd offset sub_4AB8D0
                 dd offset sub_42C190
                 dd offset sub_4CBA10
-                dd offset QGCharacter_Tick
+                dd offset QGCharacter_OnClickEvent
                 dd offset sub_4AFD30
                 dd offset QGCharacter_ExecuteCommand ; 'QGCharacter::ExecuteCommand' / 'Undefined command'
                 dd offset sub_422F10
@@ -434085,7 +434086,7 @@ off_50EAF8      dd offset loc_4B08A0    ; DATA XREF: sub_4B07A0+19↑o
                 dd offset sub_4AB8D0
                 dd offset sub_42C190
                 dd offset sub_4CBA10
-                dd offset QGCharacter_Tick
+                dd offset QGCharacter_OnClickEvent
                 dd offset sub_422FA0
                 dd offset QGCharacter_ExecuteCommand ; 'QGCharacter::ExecuteCommand' / 'Undefined command'
                 dd offset sub_422F10
@@ -438830,7 +438831,7 @@ stru_5179E0     UnwindMapEntry <-1, offset loc_4FB0B0>
                 UnwindMapEntry <2, offset loc_4FB0F7>
                 UnwindMapEntry <2, offset loc_4FB105>
 stru_517A28     FuncInfoV1 <19930520h, 5, offset stru_517A48, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_459980:SEH_459980↑o
+                                        ; DATA XREF: QGClick_Deliver:SEH_459980↑o
                 align 8
 stru_517A48     UnwindMapEntry <-1, offset loc_4FB120>
                                         ; DATA XREF: .rdata:stru_517A28↑o
@@ -461108,10 +461109,10 @@ dword_566C74    dd ?                    ; DATA XREF: QGClick_Dispatch+E7E↑w
 dword_566C78    dd ?                    ; DATA XREF: QGClick_Dispatch:loc_459446↑w
                                         ; QGClick_Dispatch+E73↑o
                 align 10h
-dword_566C80    dd ?                    ; DATA XREF: sub_459980+C56↑w
+dword_566C80    dd ?                    ; DATA XREF: QGClick_Deliver+C56↑w
                                         ; sub_45A930↑r ...
-dword_566C84    dd ?                    ; DATA XREF: sub_459980:loc_45A4F8↑r
-                                        ; sub_459980+B84↑w
+dword_566C84    dd ?                    ; DATA XREF: QGClick_Deliver:loc_45A4F8↑r
+                                        ; QGClick_Deliver+B84↑w
 g_heap_QGFileInfo dd 7 dup(?)           ; DATA XREF: QGFileInfo_HeapInit+A↑o
                                         ; QGFileInfo_Init+169↑o ...
                                         ; Class heap

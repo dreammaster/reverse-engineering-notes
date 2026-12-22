@@ -98,6 +98,9 @@ Every `QGScript` step helper starts with `(when, delay, ...)`:
 
 ## Click probe (hotspot handlers of every room)
 
+`QFG5_CHARCLICK=index,event` calls the click callback of the index'th character the room created (event 9 look, 13 talk; see docs/formats.md
+"Clicking characters").
+
 `QFG5_CLICK=noun,verb,type roomtrace.exe RoomNNN.dll 1` runs `Init()` (continuing if the mock engine stops it early) and then calls the room object's
 `OnEvent` (vtable +0x20; Room210's is at rva 0x48C0) with a click message `{+0 context tree, +0xC noun, +0xE verb, +0x14 type}`, logging the engine calls
 it makes. A **nonzero return means "not handled"**: the engine then speaks the context tree's line itself; 0 means the room handled the click.

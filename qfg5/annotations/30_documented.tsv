@@ -42,7 +42,8 @@
 423C60	QGCharacter_ForwardCommand	-	virtual +0x44: passes the command to the animation controller
 439BC0	QGAnimCtl_Execute	-	animation controller vtable +0x14
 422FC0	QGCharacter_CommandFinished	-	runs after the controller's Execute
-422480	QGCharacter_Tick	-	per frame; deletes the character once the controller says so
+422480	QGCharacter_OnClickEvent	-	+0x10 subobject slot +0x68 (event, msg): asks the room callback at +0xD0 first (returns 0 = taken), then the built-in handling
+459980	QGClick_Deliver	-	delivers a click once the hero is in place: target +0x68 (or QGHeroChar_OnClickEvent), else Say(msg tree, noun, verb, cond)
 4386A0	QGAnimCtl_CreateFragment	-	(part): fragment object for one model part
 4B5710	QGFragment_ctor	-	vtable 0x50EFD8, 0x108 bytes
 4B5920	QGFragment_ShowPart	-	hides all parts, shows part +0xFC
