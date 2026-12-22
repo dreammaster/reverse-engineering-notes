@@ -111,6 +111,17 @@ int main() {
 	CHECK(r2.save("build/test_save_dir2"));
 	CHECK(readFile("build/test_save_dir/OBJLIST", a) && readFile("build/test_save_dir2/OBJLIST", b) && a == b);
 
+	// "Restore game? " (ctrl-R): N goes on, Y asks the owner to load again, once
+	{
+		g.handleKey(18);
+		g.handleKey('n');
+		CHECK(!g.takeRestore());
+		g.handleKey(18);
+		g.handleKey('y');
+		CHECK(g.takeRestore());
+		CHECK(!g.takeRestore());
+	}
+
 	// what changes hands heads its new holder's list (move_thing_to_holder), and a save keeps that order
 	{
 		static World sw;

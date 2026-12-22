@@ -87,6 +87,14 @@ public:
 	/** Writes the saved game (the world and the gameClock) to `saveDir`. */
 	bool save();
 	std::string saveDir;
+	/** True once after "Restore game? " was answered Y: the owner loads the saved game again and makes a new Game of it. */
+	bool takeRestore() {
+		const bool r = _restore;
+		_restore = false;
+		return r;
+	}
+	/** Takes over the message window of the game that was left by "Restore game?" (the original keeps it) and prompts below it. */
+	void continueFrom(const TextWindow &window, const std::vector<std::string> &lines);
 
 	void message(const std::string &text);
 	/** Prints the command prompt: the name of the party member in control, a colon, and '>'. */
@@ -605,6 +613,7 @@ private:
 	bool _promptLast = false;                    // the last thing printed is the spin-offs' prompt
 	std::vector<std::string> _beforePrompt;      // the lines of the message window before it
 	int _confirmOther = 0; // 1: "Exit to DOS?" is asked, 2: "Restore game?"
+	bool _restore = false; // "Restore game? Y": takeRestore
 	bool _firstPrompt = true;
 	bool _internalKey = false; // a key the game sends itself (the inventory a click opens), not one of the keyboard's
 	int _cursorTick = 0, _cursorGlyph = 5; // the text cursor of Martian Dreams and Savage Empire

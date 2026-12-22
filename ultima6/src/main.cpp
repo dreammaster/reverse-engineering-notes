@@ -14,6 +14,7 @@
 #include "ultima6/session.h"
 #include "ultima6/world.h"
 
+#include <functional>
 #include <cstdio>
 #include <cstdlib>
 #include <algorithm>
@@ -491,12 +492,8 @@ int main(int argc, char **argv) {
 			b.setMusicSource(nullptr);
 		}
 	} detachGame{*backend};
-	Ultima6::Ultima6::Game game(world);
-	game.saveDir = saveDir;
-	if (id == Ultima6::GameId::MartianDreams && !created && haveSave)
-		game.mdLoadState();
 	Ultima6::BorlandRandom sfxRandom(7);
-	game.sound = [&](int effect, int param) {
+	std::function<void(int, int)> sound = [&](int effect, int param) {
 		if (mdPlaying && !seMusic) { // Martian Dreams: the effects are notes of the AdLib's timbres (GAME.EXE's sub_303A9), played by the same synthesiser as the music
 			if (effect < 0)
 				mdGameMusic.stopEffects(0);
@@ -506,12 +503,36 @@ int main(int argc, char **argv) {
 		else if (!std::getenv("U6_NO_MUSIC"))
 			backend->playSound(Ultima6::Sfx::render(effect, param, sfxRandom));
 	};
+	std::unique_ptr<Ultima6::Ultima6::Game> session(new Ultima6::Ultima6::Game(world));
+	session->saveDir = saveDir;
+	session->sound = sound;
+	if (id == Ultima6::GameId::MartianDreams && !created && haveSave)
+		session->mdLoadState();
 
 	bool running = true;
 	const bool idleAnimation = !(keys || shot); // a window: the map goes on moving (water, fire, the cycling palette) while a key is waited for
 	unsigned lastTick = backend->ticks();
 	const unsigned redrawMs = id == Ultima6::GameId::Ultima6 ? 55 : 40;
 	while (running) {
+		if (session->takeRestore()) { // "Restore game? Y": the saved game is loaded again (the data's own when nothing was saved), the message window stays
+			const Ultima6::Ultima6::TextWindow window = session->scroll;
+			const std::vector<std::string> lines = session->log;
+			session.reset();
+			const bool saved = Ultima6::readFile(Ultima6::joinPath(saveDir, "OBJLIST"), probe);
+			world = Ultima6::Ultima6::World();
+			world.game = id;
+			if (!world.load(argv[1], nullptr, saved ? saveDir : std::string())) {
+				std::fprintf(stderr, "cannot load %s\n", world.error().c_str());
+				return 1;
+			}
+			session.reset(new Ultima6::Ultima6::Game(world));
+			session->saveDir = saveDir;
+			session->sound = sound;
+			if (id == Ultima6::GameId::MartianDreams && saved)
+				session->mdLoadState();
+			session->continueFrom(window, lines);
+		}
+		Ultima6::Ultima6::Game &game = *session;
 		music.set(game.music());
 		if (mdPlaying)
 			mdGameMusic.follow(game.mdMusicOn() ? (seMusic ? game.seSong() : game.mdSong()) : -1);
@@ -548,6 +569,7 @@ int main(int argc, char **argv) {
 		}
 	}
 
+	Ultima6::Ultima6::Game &game = *session;
 	if (game.endingStarted() && id != Ultima6::GameId::Ultima6 && !std::getenv("U6_OWN_MENU")) { // Martian Dreams, Savage Empire: the ending is MARTIAN.EXE / SAVAGE.EXE itself on the emulated PC
 		const bool martian = id == Ultima6::GameId::MartianDreams;
 		int d = 0, b = 0, y = 0;

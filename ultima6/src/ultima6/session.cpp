@@ -450,6 +450,14 @@ void Game::runTurns() {
 	}
 }
 
+void Game::continueFrom(const TextWindow &window, const std::vector<std::string> &lines) {
+	scroll = window;
+	log = lines;
+	if (_world.game == GameId::MartianDreams)
+		scroll.clear(); // (empty but for the prompt, as after its saving)
+	prompt();
+}
+
 void Game::prompt() {
 	_noCross = false;
 	// the name of the party member in control, a colon and '>' (command_loop prints it with %s:\n%>)
@@ -1456,11 +1464,9 @@ void Game::command(int key) {
 			_confirmOther = 1;
 		}
 		break;
-	case 18: // ctrl-R: "Restore game? " waits for Y or N (APPROX 128: a Y does not reload the saved game)
-		if (_world.game != GameId::Ultima6) {
-			message("Restore game? ");
-			_confirmOther = 2;
-		}
+	case 18: // ctrl-R: "Restore game? " waits for Y or N (command_loop 14358; Martian Dreams 24500)
+		message("Restore game? ");
+		_confirmOther = 2;
 		break;
 	case 26: // ctrl-Z: the sound effects on or off; off stops the ones playing (sub_30762)
 		if (_world.game != GameId::Ultima6) {
@@ -2101,6 +2107,10 @@ bool Game::handleKeyInner(int key) {
 		message(std::string(1, (char)k) + "\n");
 		if (k == 'Y' && what == 1)
 			return false; // out of the game
+		if (k == 'Y') {
+			_restore = true; // (sub_149D7 loads the saved game again: the prompt is the loaded game's)
+			return true;
+		}
 		prompt();
 		return true;
 	}

@@ -278,7 +278,7 @@ private:
 				self->_keys.push_back(msg == WM_LBUTTONDOWN ? KEY_MOUSE_LEFT : KEY_MOUSE_RIGHT);
 				return 0;
 			case WM_CHAR:
-				if (wp == 9 || wp == 13 || wp == 8 || wp == 32 || (wp >= 33 && wp < 127))
+				if ((wp >= 1 && wp <= 26) || wp == 32 || (wp >= 33 && wp < 127)) // (1 to 26: Ctrl and a letter - save, restore, the sound; Backspace, Tab and Enter are among them)
 					self->_keys.push_back((int)wp);
 				return 0;
 			default:
