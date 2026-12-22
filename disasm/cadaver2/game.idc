@@ -555,6 +555,7 @@ static Bytes_0(void) {
 	create_insn	(x=0X111FB);
 	op_hex		(x,	0);
 	create_insn	(0X111FD);
+	set_name	(0X111FD,	"interrupts_restore");
 	create_insn	(x=0X1120D);
 	op_hex		(x,	1);
 	set_cmt	(0X11210,	"DOS - SET INTERRUPT VECTOR\nAL = interrupt number\nDS:DX = new vector to be used for specified interrupt",	0);
@@ -672,6 +673,7 @@ static Bytes_0(void) {
 	create_byte	(0X11710);
 	make_array	(0X11710,	0X8);
 	create_insn	(0X11718);
+	set_name	(0X11718,	"collision_test_al0");
 	create_insn	(0X11725);
 	set_name	(0X11725,	"collision_test");
 	create_insn	(0X117AF);
@@ -809,18 +811,24 @@ static Bytes_0(void) {
 	create_insn	(0X11E9D);
 	create_insn	(x=0X11EAC);
 	op_hex		(x,	1);
+	set_name	(0X11EAC,	"bounds_hit_y_min");
 	create_insn	(x=0X11EB3);
 	op_hex		(x,	1);
+	set_name	(0X11EB3,	"bounds_hit_y_max");
 	create_insn	(x=0X11EBA);
 	op_hex		(x,	1);
+	set_name	(0X11EBA,	"bounds_hit_x_max");
 	create_insn	(x=0X11EC1);
 	op_hex		(x,	1);
+	set_name	(0X11EC1,	"bounds_hit_x_min");
 	create_insn	(x=0X11EC8);
 	op_hex		(x,	1);
+	set_name	(0X11EC8,	"bounds_hit_floor");
 	create_insn	(x=0X11ED3);
 	op_hex		(x,	1);
 	create_insn	(x=0X11EDA);
 	op_hex		(x,	1);
+	set_name	(0X11EDA,	"bounds_hit_ceiling");
 	create_insn	(x=0X11EE5);
 	op_hex		(x,	1);
 	create_insn	(x=0X11EEA);
@@ -973,11 +981,13 @@ static Bytes_0(void) {
 	create_insn	(0X128CF);
 	set_name	(0X128CF,	"grid_cell_origin");
 	create_insn	(0X128E5);
+	set_name	(0X128E5,	"grid_cell_frame_draw");
 	create_insn	(0X128FE);
 	set_name	(0X128FE,	"rucksack_describe_selected");
 	create_insn	(0X12963);
 	create_insn	(0X1296C);
 	create_insn	(0X129AC);
+	set_name	(0X129AC,	"thing_text_append_property");
 	create_insn	(0X129BE);
 	create_insn	(0X129CB);
 	create_insn	(0X129DD);
@@ -993,7 +1003,9 @@ static Bytes_0(void) {
 	create_insn	(x=0X12A43);
 	op_hex		(x,	1);
 	create_insn	(0X12A49);
+	set_name	(0X12A49,	"panel_slot_cache_invalidate");
 	create_insn	(0X12A4E);
+	set_name	(0X12A4E,	"panel_slot_cache_reset");
 	create_insn	(0X12A68);
 	set_name	(0X12A68,	"rucksack_label_clear");
 	create_insn	(0X12A78);
@@ -1032,6 +1044,7 @@ static Bytes_0(void) {
 	op_hex		(x,	1);
 	create_insn	(0X12C10);
 	create_insn	(0X12C2E);
+	set_name	(0X12C2E,	"slot_frame_erase");
 	create_insn	(x=0X12C40);
 	op_hex		(x,	1);
 	create_insn	(x=0X12C42);
@@ -1049,6 +1062,7 @@ static Bytes_0(void) {
 	create_insn	(x=0X12C84);
 	op_hex		(x,	1);
 	create_insn	(0X12CAC);
+	set_name	(0X12CAC,	"rucksack_screen_reset");
 	create_insn	(0X12CB7);
 	set_name	(0X12CB7,	"rucksack_verb_list");
 	create_insn	(x=0X12D2D);
@@ -1098,6 +1112,7 @@ static Bytes_0(void) {
 	create_insn	(0X13023);
 	create_insn	(0X13107);
 	create_insn	(0X1312E);
+	set_name	(0X1312E,	"draw_next_number_line");
 	create_insn	(x=0X13143);
 	op_hex		(x,	1);
 	create_insn	(0X1316B);
@@ -1168,6 +1183,7 @@ static Bytes_0(void) {
 	create_insn	(0X13559);
 	set_name	(0X13559,	"messages_clear");
 	create_insn	(0X13578);
+	set_name	(0X13578,	"message_show_string_id");
 	create_insn	(0X13588);
 	set_name	(0X13588,	"message_show_string");
 	create_insn	(0X1359A);
@@ -1246,7 +1262,9 @@ static Bytes_0(void) {
 	create_insn	(x=0X13A0B);
 	op_hex		(x,	1);
 	create_insn	(0X13A20);
+	set_name	(0X13A20,	"room_wall_record_get");
 	create_insn	(0X13A2F);
+	set_name	(0X13A2F,	"room_floor_record_get");
 	create_insn	(0X13A3E);
 	set_name	(0X13A3E,	"room_expand_wall_columns");
 	create_insn	(x=0X13A4D);
@@ -1333,7 +1351,9 @@ static Bytes_0(void) {
 	create_insn	(x=0X13E0F);
 	op_hex		(x,	1);
 	create_insn	(0X13E27);
+	set_name	(0X13E27,	"thing_add_to_room");
 	create_insn	(0X13E41);
+	set_name	(0X13E41,	"thing_add_to_current_room");
 	create_insn	(x=0X13E71);
 	op_hex		(x,	1);
 	create_insn	(0X13E83);
@@ -1739,6 +1759,7 @@ static Bytes_0(void) {
 	op_hex		(x,	1);
 	create_insn	(0X150CE);
 	create_insn	(0X150DD);
+	set_name	(0X150DD,	"room_floor_map_build");
 	create_insn	(x=0X15105);
 	op_hex		(x,	1);
 	create_insn	(0X15111);
@@ -2040,6 +2061,7 @@ static Bytes_0(void) {
 	create_insn	(0X15F42);
 	create_insn	(0X15F49);
 	create_insn	(0X15F54);
+	set_name	(0X15F54,	"active_list_clear");
 	create_insn	(0X15F64);
 	set_name	(0X15F64,	"active_list_add");
 	create_insn	(0X15F7B);
@@ -2113,6 +2135,7 @@ static Bytes_0(void) {
 	op_hex		(x,	1);
 	create_insn	(0X162EA);
 	create_insn	(0X162F0);
+	set_name	(0X162F0,	"thing_queue_delete_ax");
 	create_insn	(0X162F5);
 	set_name	(0X162F5,	"thing_queue_delete");
 	create_insn	(x=0X1630C);
@@ -2772,6 +2795,7 @@ static Bytes_0(void) {
 	create_insn	(0X17D72);
 	set_name	(0X17D72,	"thing_id_validate");
 	create_insn	(0X17D79);
+	set_name	(0X17D79,	"thing_record_get_id");
 	create_insn	(0X17D84);
 	create_insn	(0X17D85);
 	set_name	(0X17D85,	"acl_op_1D_disarm");
@@ -2999,12 +3023,16 @@ static Bytes_0(void) {
 	create_insn	(0X186A6);
 	create_insn	(0X186AB);
 	create_insn	(0X186B3);
+	set_name	(0X186B3,	"spell_name_get_from_record");
 	create_insn	(x=0X186BA);
 	op_hex		(x,	1);
+	set_name	(0X186BA,	"spell_name_get");
 	create_insn	(0X186D9);
 	create_insn	(0X186E0);
+	set_name	(0X186E0,	"potion_name_get_from_record");
 	create_insn	(x=0X186E7);
 	op_hex		(x,	1);
+	set_name	(0X186E7,	"potion_name_get");
 	create_insn	(0X18706);
 	set_name	(0X18706,	"acl_op_1C_say");
 	set_cmt	(0X1871F,	"Ops 16 (end of an IF block) and 17 (end of the handler): the dispatcher stops on them.",	1);
@@ -3054,6 +3082,7 @@ static Bytes_0(void) {
 	create_insn	(0X18930);
 	set_name	(0X18930,	"vram_backup_a800");
 	create_insn	(0X1894D);
+	set_name	(0X1894D,	"vram_restore_region_a800");
 	create_insn	(0X1895F);
 	create_insn	(0X18999);
 	create_insn	(0X189C4);
@@ -3066,6 +3095,7 @@ static Bytes_0(void) {
 	create_insn	(x=0X189DF);
 	op_hex		(x,	1);
 	create_insn	(0X189E6);
+	set_name	(0X189E6,	"panel_slots_redraw");
 	create_insn	(0X189F3);
 	set_name	(0X189F3,	"panel_slots_update");
 	create_insn	(x=0X18A2A);
@@ -3102,6 +3132,7 @@ static Bytes_0(void) {
 	create_insn	(x=0X18B29);
 	op_hex		(x,	1);
 	create_insn	(0X18B9C);
+	set_name	(0X18B9C,	"box_row_draw");
 	create_insn	(0X18BC0);
 	create_insn	(0X18BC4);
 	create_insn	(0X18BE5);
@@ -3479,6 +3510,7 @@ static Bytes_0(void) {
 	create_insn	(0X19C96);
 	set_name	(0X19C96,	"str_length");
 	create_insn	(0X19CA4);
+	set_name	(0X19CA4,	"jump_table_cs_dispatch");
 	create_insn	(x=0X19CA9);
 	op_hex		(x,	1);
 	create_insn	(0X19CB8);
@@ -3547,6 +3579,15 @@ static Bytes_0(void) {
 	set_cmt	(0X19EFF,	"EGA: sequencer address reg\nunknown register",	0);
 	set_cmt	(0X19F06,	"EGA: graph 1 and 2 addr reg:\nmode register.Data bits:\n0-1: Write mode 0-2\n2: test condition\n3: read mode: 1=color compare, 0=direct\n4: 1=use odd/even RAM addressing\n5: 1=use CGA mid-res map (2-bits/pixel)",	0);
 	set_cmt	(0X19F0A,	"EGA: graph 1 and 2 addr reg:\ndata rotate and function select for write mode 00. Bits:\n0-2: set rotate count for write mode 00\n3-4: fn for write modes 00 and 02\n     00=no change; 01=AND; 10=OR; 11=XOR",	0);
+}
+
+//------------------------------------------------------------------------
+// Information about bytes
+
+static Bytes_1(void) {
+        auto x;
+#define id x
+
 	create_byte	(0X19F37);
 	make_array	(0X19F37,	0X18);
 	create_insn	(0X19F4F);
@@ -3568,15 +3609,6 @@ static Bytes_0(void) {
 	create_insn	(0X1A03A);
 	set_cmt	(0X1A040,	"EGA: sequencer address reg\nunknown register",	0);
 	set_cmt	(0X1A047,	"EGA: graph 1 and 2 addr reg:\nmode register.Data bits:\n0-1: Write mode 0-2\n2: test condition\n3: read mode: 1=color compare, 0=direct\n4: 1=use odd/even RAM addressing\n5: 1=use CGA mid-res map (2-bits/pixel)",	0);
-}
-
-//------------------------------------------------------------------------
-// Information about bytes
-
-static Bytes_1(void) {
-        auto x;
-#define id x
-
 	set_cmt	(0X1A04B,	"EGA: graph 1 and 2 addr reg:\ndata rotate and function select for write mode 00. Bits:\n0-2: set rotate count for write mode 00\n3-4: fn for write modes 00 and 02\n     00=no change; 01=AND; 10=OR; 11=XOR",	0);
 	set_cmt	(0X1A065,	"EGA: sequencer address reg\nunknown register",	0);
 	set_cmt	(0X1A07F,	"EGA: sequencer address reg\nunknown register",	0);
@@ -4058,6 +4090,7 @@ static Bytes_1(void) {
 	create_insn	(0X1BAFB);
 	set_cmt	(0X1BB01,	"EGA: sequencer address reg\nunknown register",	0);
 	create_insn	(0X1BB07);
+	set_name	(0X1BB07,	"andata_load");
 	create_insn	(0X1BB1F);
 	create_insn	(0X1BB37);
 	create_insn	(x=0X1BB3B);
@@ -4181,6 +4214,7 @@ static Bytes_1(void) {
 	op_hex		(x,	1);
 	create_insn	(0X1C1C2);
 	create_insn	(0X1C1C9);
+	set_name	(0X1C1C9,	"level_read_thing_section");
 	create_insn	(x=0X1C247);
 	op_hex		(x,	1);
 	create_insn	(0X1C25B);
@@ -4215,6 +4249,7 @@ static Bytes_1(void) {
 	set_name	(0X1C351,	"level_read_thing_record");
 	create_insn	(0X1C3C9);
 	create_insn	(0X1C3CA);
+	set_name	(0X1C3CA,	"level_read_thing_frames");
 	create_insn	(x=0X1C409);
 	op_hex		(x,	1);
 	create_insn	(x=0X1C40B);
@@ -4223,6 +4258,7 @@ static Bytes_1(void) {
 	op_hex		(x,	1);
 	create_insn	(0X1C46B);
 	create_insn	(0X1C494);
+	set_name	(0X1C494,	"level_read_thing_raw_body");
 	create_insn	(x=0X1C49F);
 	op_hex		(x,	1);
 	create_insn	(0X1C4BD);
@@ -4242,7 +4278,7 @@ static Bytes_1(void) {
 	create_insn	(x=0X1C51F);
 	op_hex		(x,	1);
 	create_insn	(0X1C55A);
-	set_name	(0X1C55A,	"level_files_load");
+	set_name	(0X1C55A,	"tad_routines_load");
 	create_insn	(x=0X1C56C);
 	op_seg		(x,	1);
 	create_insn	(x=0X1C5B4);
@@ -5108,6 +5144,7 @@ static Bytes_1(void) {
 	create_insn	(0X1E87C);
 	create_byte	(0X1E87F);
 	create_insn	(0X1E880);
+	set_name	(0X1E880,	"dcl_find_repetition");
 	create_byte	(0X1E89A);
 	create_insn	(0X1E89B);
 	create_insn	(x=0X1E8A3);
@@ -5165,6 +5202,7 @@ static Bytes_1(void) {
 	op_hex		(x,	1);
 	create_byte	(0X1EB64);
 	create_insn	(0X1EB65);
+	set_name	(0X1EB65,	"dcl_sort_buffer");
 	create_insn	(x=0X1EB68);
 	op_hex		(x,	1);
 	create_insn	(x=0X1EB74);
@@ -5327,6 +5365,7 @@ static Bytes_1(void) {
 	op_hex		(x,	1);
 	create_byte	(0X1F146);
 	create_insn	(0X1F147);
+	set_name	(0X1F147,	"dcl_build_ascii_tables");
 	create_insn	(x=0X1F154);
 	op_hex		(x,	1);
 	create_insn	(x=0X1F15B);
@@ -5776,6 +5815,7 @@ static Functions_0(void) {
 	set_frame_size(0X1117B, 0, 0, 0);
 	add_func    (0X111FD,0X1122E);
 	set_func_flags(0X111FD,0x5400);
+	set_func_cmt(0X111FD,	"Undoes interrupts_install on exit: timer_restore, the saved INT 09 and INT 24h vectors, and the video mode saved in ds:771.", 1);
 	set_frame_size(0X111FD, 0, 0, 0);
 	add_func    (0X1122E,0X112B2);
 	set_func_flags(0X1122E,0x1402);
@@ -5821,6 +5861,7 @@ static Functions_0(void) {
 	set_frame_size(0X116CA, 0X4, 0, 0);
 	add_func    (0X11718,0X11725);
 	set_func_flags(0X11718,0x5400);
+	set_func_cmt(0X11718,	"Entry of the collision test at 1000:16D3..: the same code with al = 0 in ds:6EB (the value subtracted from the top of the box).", 1);
 	set_frame_size(0X11718, 0XE, 0, 0);
 	add_func    (0X11725,0X119AD);
 	set_func_flags(0X11725,0x5400);
@@ -5852,21 +5893,27 @@ static Functions_0(void) {
 	set_frame_size(0X11D06, 0, 0, 0);
 	add_func    (0X11EAC,0X11EB3);
 	set_func_flags(0X11EAC,0x5400);
+	set_func_cmt(0X11EAC,	"Box test of a moving object: called when the box lies below the y minimum ds:5D1; records which bound was hit (a bit of ds:6F0) and sets ds:6F1 bit 40h.", 1);
 	set_frame_size(0X11EAC, 0, 0, 0);
 	add_func    (0X11EB3,0X11EBA);
 	set_func_flags(0X11EB3,0x5400);
+	set_func_cmt(0X11EB3,	"Box test of a moving object: called when the box passes the y maximum ds:5F5; records which bound was hit (a bit of ds:6F0) and sets ds:6F1 bit 40h.", 1);
 	set_frame_size(0X11EB3, 0, 0, 0);
 	add_func    (0X11EBA,0X11EC1);
 	set_func_flags(0X11EBA,0x5400);
+	set_func_cmt(0X11EBA,	"Box test of a moving object: called when the box passes the x maximum ds:5F4; records which bound was hit (a bit of ds:6F0) and sets ds:6F1 bit 40h.", 1);
 	set_frame_size(0X11EBA, 0, 0, 0);
 	add_func    (0X11EC1,0X11EC8);
 	set_func_flags(0X11EC1,0x5400);
+	set_func_cmt(0X11EC1,	"Box test of a moving object: called when the box lies below the x minimum ds:5D2; records which bound was hit (a bit of ds:6F0) and sets ds:6F1 bit 40h.", 1);
 	set_frame_size(0X11EC1, 0, 0, 0);
 	add_func    (0X11EC8,0X11EDA);
 	set_func_flags(0X11EC8,0x5400);
+	set_func_cmt(0X11EC8,	"Box test of a moving object: called when z goes negative; records which bound was hit (a bit of ds:6F0) and sets ds:6F1 bit 40h.", 1);
 	set_frame_size(0X11EC8, 0, 0, 0);
 	add_func    (0X11EDA,0X11EF0);
 	set_func_flags(0X11EDA,0x5400);
+	set_func_cmt(0X11EDA,	"Box test of a moving object: called when the top of the box reaches F0h; records which bound was hit (a bit of ds:6F0) and sets ds:6F1 bit 40h.", 1);
 	set_frame_size(0X11EDA, 0, 0, 0);
 	add_func    (0X11EFA,0X12067);
 	set_func_flags(0X11EFA,0x5400);
@@ -5912,6 +5959,7 @@ static Functions_0(void) {
 	set_frame_size(0X128CF, 0, 0, 0);
 	add_func    (0X128E5,0X128FE);
 	set_func_flags(0X128E5,0x5400);
+	set_func_cmt(0X128E5,	"Draws the double outline (22h and 20h wide rect_outline_draw) around a cell of the rucksack grid.", 1);
 	set_frame_size(0X128E5, 0, 0, 0);
 	add_func    (0X128FE,0X129AC);
 	set_func_flags(0X128FE,0x5400);
@@ -5919,6 +5967,7 @@ static Functions_0(void) {
 	set_frame_size(0X128FE, 0, 0, 0);
 	add_func    (0X129AC,0X129E2);
 	set_func_flags(0X129AC,0x5400);
+	set_func_cmt(0X129AC,	"rucksack_describe_selected: finds the entry with code ch in the word list of the sprite header and appends its text with text_append_string.", 1);
 	set_frame_size(0X129AC, 0, 0, 0);
 	add_func    (0X129FD,0X12A14);
 	set_func_flags(0X129FD,0x5400);
@@ -5930,8 +5979,10 @@ static Functions_0(void) {
 	set_frame_size(0X12A14, 0, 0, 0);
 	add_func    (0X12A49,0X12A4E);
 	set_func_flags(0X12A49,0x1400);
+	set_func_cmt(0X12A49,	"Sets ds:5CF = 1, then panel_slot_cache_reset.", 1);
 	add_func    (0X12A4E,0X12A68);
 	set_func_flags(0X12A4E,0x5400);
+	set_func_cmt(0X12A4E,	"Fills the 9 byte panel slot cache at ds:FDC2 with FFh.", 1);
 	set_frame_size(0X12A4E, 0X2, 0, 0);
 	add_func    (0X12A68,0X12A78);
 	set_func_flags(0X12A68,0x5400);
@@ -5943,6 +5994,7 @@ static Functions_0(void) {
 	set_frame_size(0X12A78, 0, 0, 0);
 	add_func    (0X12C2E,0X12C7B);
 	set_func_flags(0X12C2E,0x5400);
+	set_func_cmt(0X12C2E,	"Removes panel slot al: marks its entry (ds:FDCC = 28h) and draws its frame outline in colour 0.", 1);
 	set_frame_size(0X12C2E, 0, 0, 0);
 	add_func    (0X12C7B,0X12CAC);
 	set_func_flags(0X12C7B,0x5400);
@@ -5950,6 +6002,7 @@ static Functions_0(void) {
 	set_frame_size(0X12C7B, 0, 0, 0);
 	add_func    (0X12CAC,0X12CB7);
 	set_func_flags(0X12CAC,0x5400);
+	set_func_cmt(0X12CAC,	"Redraws the frame wings (sub_1D969), clears the panel slot count ds:626 and redraws the panel slots; used when the rucksack opens.", 1);
 	set_frame_size(0X12CAC, 0, 0, 0);
 	add_func    (0X12CB7,0X12DC6);
 	set_func_flags(0X12CB7,0x5400);
@@ -5988,6 +6041,7 @@ static Functions_0(void) {
 	set_frame_size(0X13019, 0, 0, 0);
 	add_func    (0X1312E,0X13143);
 	set_func_flags(0X1312E,0x5400);
+	set_func_cmt(0X1312E,	"Formats a number (ulong_to_ascii_dec_thunk) and draws it with text_draw 6 rows below the last line (ds:6EE).", 1);
 	set_frame_size(0X1312E, 0, 0, 0);
 	add_func    (0X131E8,0X132FA);
 	set_func_flags(0X131E8,0x5400);
@@ -6035,6 +6089,7 @@ static Functions_0(void) {
 	set_frame_size(0X13559, 0, 0, 0);
 	add_func    (0X13578,0X13588);
 	set_func_flags(0X13578,0x5400);
+	set_func_cmt(0X13578,	"text_get_string (id in dx), then message_show_string.", 1);
 	set_frame_size(0X13578, 0XE, 0, 0);
 	add_func    (0X13588,0X1359A);
 	set_func_flags(0X13588,0x5400);
@@ -6074,9 +6129,11 @@ static Functions_0(void) {
 	set_frame_size(0X13981, 0, 0, 0);
 	add_func    (0X13A20,0X13A2F);
 	set_func_flags(0X13A20,0x5400);
+	set_func_cmt(0X13A20,	"table_record_by_id of table 1 for the current room (ds:232).", 1);
 	set_frame_size(0X13A20, 0, 0, 0);
 	add_func    (0X13A2F,0X13A3E);
 	set_func_flags(0X13A2F,0x5400);
+	set_func_cmt(0X13A2F,	"table_record_by_id of table 0 for the current room (ds:232).", 1);
 	set_frame_size(0X13A2F, 0, 0, 0);
 	add_func    (0X13A3E,0X13AD2);
 	set_func_flags(0X13A3E,0x5400);
@@ -6164,9 +6221,11 @@ static Functions_0(void) {
 	set_frame_size(0X13DFD, 0XE, 0, 0);
 	add_func    (0X13E27,0X13E41);
 	set_func_flags(0X13E27,0x5400);
+	set_func_cmt(0X13E27,	"Adds the thing to the thing list of room cl: sets its position record, raises the room counters and appends it to table 5; dl = FFh when the room is full.", 1);
 	set_frame_size(0X13E27, 0, 0, 0);
 	add_func    (0X13E41,0X13EB2);
 	set_func_flags(0X13E41,0x5400);
+	set_func_cmt(0X13E41,	"thing_add_to_room for the current room (ds:232).", 1);
 	set_frame_size(0X13E41, 0, 0, 0);
 	add_func    (0X13EB2,0X13F42);
 	set_func_flags(0X13EB2,0x5400);
@@ -6297,6 +6356,7 @@ static Functions_0(void) {
 	set_frame_size(0X14FCB, 0XE, 0, 0);
 	add_func    (0X150DD,0X1511C);
 	set_func_flags(0X150DD,0x5400);
+	set_func_cmt(0X150DD,	"Builds the floor map at floor_map_ptr for the current room from the table 0 record (with the empty border column and row).", 1);
 	set_frame_size(0X150DD, 0, 0, 0);
 	add_func    (0X1511C,0X1514D);
 	set_func_flags(0X1511C,0x5400);
@@ -6414,6 +6474,7 @@ static Functions_0(void) {
 	set_frame_size(0X15F2F, 0X2, 0, 0);
 	add_func    (0X15F54,0X15F64);
 	set_func_flags(0X15F54,0x5400);
+	set_func_cmt(0X15F54,	"Clears the active list buffer (count word and six ids at ds:784:00B8).", 1);
 	set_frame_size(0X15F54, 0, 0, 0);
 	add_func    (0X15F64,0X15F7B);
 	set_func_flags(0X15F64,0x5400);
@@ -6445,6 +6506,7 @@ static Functions_0(void) {
 	set_frame_size(0X160DB, 0, 0, 0);
 	add_func    (0X162F0,0X162F5);
 	set_func_flags(0X162F0,0x5400);
+	set_func_cmt(0X162F0,	"Entry of thing_queue_delete for the thing id in ax.", 1);
 	set_frame_size(0X162F0, 0X2, 0, 0);
 	add_func    (0X162F5,0X16317);
 	set_func_flags(0X162F5,0x5400);
@@ -6744,6 +6806,7 @@ static Functions_0(void) {
 	set_frame_size(0X17D72, 0, 0, 0);
 	add_func    (0X17D79,0X17D85);
 	set_func_flags(0X17D79,0x5400);
+	set_func_cmt(0X17D79,	"thing_record, then dx = word [di+4] of the record (ZF set when there is no record or it is 0); used by destroy_thing.", 1);
 	set_frame_size(0X17D79, 0, 0, 0);
 	add_func    (0X17D85,0X17D8B);
 	set_func_flags(0X17D85,0x5400);
@@ -6797,6 +6860,10 @@ static Functions_0(void) {
 	set_func_flags(0X180F7,0x5400);
 	set_func_cmt(0X180F7,	"Op 3E addr value: sets a variable named by a pseudo address (bit 15 = byte value; see acl_pseudo_address).", 1);
 	set_frame_size(0X180F7, 0, 0, 0);
+}
+
+static Functions_1(void) {
+
 	add_func    (0X18118,0X1813A);
 	set_func_flags(0X18118,0x5400);
 	set_func_cmt(0X18118,	"Maps the pseudo address of ACL ops 3Eh..40h: 048E -> current room (ds:232), 0864 -> carry capacity (ds:5A0), anything else -> energy (ds:23A). (Cadaver 2 has additional cases)", 1);
@@ -6865,10 +6932,6 @@ static Functions_0(void) {
 	set_func_flags(0X18384,0x5400);
 	set_func_cmt(0X18384,	"Op 41 (65): the thing A[1] += a signed byte (clamped 0..F5h).", 1);
 	set_frame_size(0X18384, 0, 0, 0);
-}
-
-static Functions_1(void) {
-
 	add_func    (0X183A8,0X183D2);
 	set_func_flags(0X183A8,0x5400);
 	set_func_cmt(0X183A8,	"ACL op 42h (handler of table 1000:7819), operand bytes: 3; not decoded.", 1);
@@ -6951,13 +7014,17 @@ static Functions_1(void) {
 	set_frame_size(0X18580, 0, 0, 0);
 	add_func    (0X186B3,0X186BA);
 	set_func_flags(0X186B3,0x1400);
+	set_func_cmt(0X186B3,	"Skips the record header (bx += byte [bx+0Ch]), then spell_name_get.", 1);
 	add_func    (0X186BA,0X186E0);
 	set_func_flags(0X186BA,0x5400);
+	set_func_cmt(0X186BA,	"Looks up the name of the spell byte [bx] in the spell name table (spell_table_ptr, 8 bytes per entry) with text_get_string; string 27h when bit 0 of [bx+3] is set.", 1);
 	set_frame_size(0X186BA, 0, 0, 0);
 	add_func    (0X186E0,0X186E7);
 	set_func_flags(0X186E0,0x1400);
+	set_func_cmt(0X186E0,	"Skips the record header (bx += byte [bx+0Ch]), then potion_name_get.", 1);
 	add_func    (0X186E7,0X18706);
 	set_func_flags(0X186E7,0x5400);
+	set_func_cmt(0X186E7,	"Like spell_name_get with the potion name table (potion_table_ptr).", 1);
 	set_frame_size(0X186E7, 0, 0, 0);
 	add_func    (0X18706,0X18720);
 	set_func_flags(0X18706,0x5400);
@@ -7020,6 +7087,7 @@ static Functions_1(void) {
 	set_frame_size(0X18930, 0, 0, 0);
 	add_func    (0X1894D,0X1895F);
 	set_func_flags(0X1894D,0x5400);
+	set_func_cmt(0X1894D,	"Copies cx bytes at the same offsets from the buffer page A800 to the page ds:2 with the VGA latches.", 1);
 	set_frame_size(0X1894D, 0, 0, 0);
 	add_func    (0X189D4,0X189E6);
 	set_func_flags(0X189D4,0x5400);
@@ -7027,6 +7095,7 @@ static Functions_1(void) {
 	set_frame_size(0X189D4, 0, 0, 0);
 	add_func    (0X189E6,0X189F3);
 	set_func_flags(0X189E6,0x5400);
+	set_func_cmt(0X189E6,	"Entry of panel_slots_update with dh = 0.", 1);
 	set_frame_size(0X189E6, 0XE, 0, 0);
 	add_func    (0X189F3,0X18A9F);
 	set_func_flags(0X189F3,0x5400);
@@ -7042,6 +7111,7 @@ static Functions_1(void) {
 	set_frame_size(0X18ADC, 0XE, 0, 0);
 	add_func    (0X18B9C,0X18BC0);
 	set_func_flags(0X18B9C,0x5400);
+	set_func_cmt(0X18B9C,	"box_draw_tiles: draws one row of a text box from tile ids at ds:si: the left edge, ds:6BA middle tiles and the right edge, then moves down 8 rows.", 1);
 	set_frame_size(0X18B9C, 0, 0, 0);
 	add_func    (0X18BC0,0X18BC4);
 	set_func_flags(0X18BC0,0x5400);
@@ -7098,6 +7168,7 @@ static Functions_1(void) {
 	set_frame_size(0X19C96, 0X2, 0, 0);
 	add_func    (0X19CA4,0X19CB9);
 	set_func_flags(0X19CA4,0x5400);
+	set_func_cmt(0X19CA4,	"Jumps to the address at cs:[bp + 2 * ch] unless it is negative; used by verb_menu.", 1);
 	set_frame_size(0X19CA4, 0, 0, 0);
 	add_func    (0X19CB9,0X19CC6);
 	set_func_flags(0X19CB9,0x1400);
@@ -7205,6 +7276,7 @@ static Functions_1(void) {
 	set_frame_size(0X1BA80, 0, 0, 0);
 	add_func    (0X1BB07,0X1BBC6);
 	set_func_flags(0X1BB07,0x5400);
+	set_func_cmt(0X1BB07,	"Start-up: loads ANDATA.DAT (path_andata_dat, 4FE6h bytes), sets up the block pointers from its size list and builds the masks of its tiles.", 1);
 	set_frame_size(0X1BB07, 0, 0, 0);
 	add_func    (0X1BBC6,0X1C093);
 	set_func_flags(0X1BBC6,0x5400);
@@ -7216,6 +7288,7 @@ static Functions_1(void) {
 	set_frame_size(0X1C093, 0, 0, 0);
 	add_func    (0X1C1C9,0X1C261);
 	set_func_flags(0X1C1C9,0x5400);
+	set_func_cmt(0X1C1C9,	"level_load: reads the header and index of the thing table of the level file, then level_read_things.", 1);
 	set_frame_size(0X1C1C9, 0, 0, 0);
 	add_func    (0X1C261,0X1C307);
 	set_func_flags(0X1C261,0x5400);
@@ -7231,9 +7304,11 @@ static Functions_1(void) {
 	set_frame_size(0X1C351, 0XE, 0, 0);
 	add_func    (0X1C3CA,0X1C494);
 	set_func_flags(0X1C3CA,0x5400);
+	set_func_cmt(0X1C3CA,	"Level loader: reads the body of an animated thing: header, frame records and the bitmaps with their masks (level_read_bitmap_block, bitmap_mask_build), fixing the offsets.", 1);
 	set_frame_size(0X1C3CA, 0XE, 0, 0);
 	add_func    (0X1C494,0X1C4BD);
 	set_func_flags(0X1C494,0x5400);
+	set_func_cmt(0X1C494,	"Level loader: reads the rest of a thing record that has no picture data, unchanged (length from its index entry minus 20h).", 1);
 	set_frame_size(0X1C494, 0XE, 0, 0);
 	add_func    (0X1C4BD,0X1C50E);
 	set_func_flags(0X1C4BD,0x5400);
@@ -7516,6 +7591,7 @@ static Functions_1(void) {
 	set_frame_size(0X1E5C2, 0X12, 2, 0);
 	add_func    (0X1E880,0X1EAEC);
 	set_func_flags(0X1E880,0x5400);
+	set_func_cmt(0X1E880,	"DCL compressor (FindRep): searches the dictionary for the longest earlier occurrence of the bytes at the current position.", 1);
 	set_frame_size(0X1E880, 0, 0, 0);
 	add_func    (0X1EAEE,0X1EB64);
 	set_func_flags(0X1EAEE,0x5410);
@@ -7523,6 +7599,7 @@ static Functions_1(void) {
 	set_frame_size(0X1EAEE, 0X4, 2, 0);
 	add_func    (0X1EB65,0X1EBF1);
 	set_func_flags(0X1EB65,0x5410);
+	set_func_cmt(0X1EB65,	"DCL compressor (SortBuffer): counts the byte pairs of the work buffer into the hash table and writes the positions sorted by pair.", 1);
 	set_frame_size(0X1EB65, 0X8, 2, 0);
 	add_func    (0X1EBF2,0X1EC19);
 	set_func_flags(0X1EBF2,0x5410);
@@ -7566,6 +7643,7 @@ static Functions_1(void) {
 	set_frame_size(0X1F111, 0X6, 0, 0);
 	add_func    (0X1F147,0X1F1B6);
 	set_func_flags(0X1F147,0x5400);
+	set_func_cmt(0X1F147,	"DCL decompressor (GenAscTabs): builds the lookup tables for the coded (ASCII mode) literals from their code lengths.", 1);
 	set_frame_size(0X1F147, 0X6, 0, 0);
 	append_func_tail(0X1CE71,0X111CC,0X111D5);
 	append_func_tail(0X1CEA2,0X111CC,0X111D5);
