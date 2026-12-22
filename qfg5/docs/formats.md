@@ -672,3 +672,6 @@ word and event type are then:
 
 The **item verb is the item's noun number**: the word at `+8` of the item table record (`0x50ACA8`: u16 type, flags, power, price, noun, ...), so an
 "use item on X" line is `(noun X, verb itemNoun, cond)` of the context tree. The `+0xE8` and `+0x270` checks are not decoded.
+* Data check: of the 4566 context-tree lines on outlined nouns, 3654 use verb 1 or 4, 378 an item noun and 448 verb 8 (conversation topics,
+  inferred from the data). The `Say(tree 0, ...)` calls seen at the end of `sub_4585F0` / in `sub_457080` are special cases for particular items and
+  the hero (tree 0 = QGGame slot +0x120, lazily `NewMessageTree(0)`), not a fallback for scenery.

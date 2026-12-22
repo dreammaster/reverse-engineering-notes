@@ -15,6 +15,13 @@
 #include <string>
 #include <vector>
 
+/// Verb numbers of a panorama click (sub_4585F0): the look and act cursors; a selected inventory item uses its own noun number
+/// (ItemInfo::name, inventory.h). Verb 8 lines in the trees are conversation topics.
+enum ClickVerb {
+	kVerbLook = 1,
+	kVerbAct = 4
+};
+
 struct RoomAssets {
 	uint32_t panoId;
 	int room;                    ///< panoId / 10

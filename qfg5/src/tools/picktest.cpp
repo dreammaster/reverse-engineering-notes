@@ -3,6 +3,7 @@
 #include "../gfx.h"
 #include "../pano.h"
 #include "../qgm.h"
+#include "../roomassets.h"
 #include "../rooms.h"
 #include "../roomview.h"
 #include "../render.h"
@@ -59,7 +60,8 @@ int main(int argc, char **argv) {
 			fprintf(stderr, "message tree %d unavailable\n", treeId);
 			return 1;
 		}
-		printf("noun %d (tree %d)\n%s\n", noun, treeId, nounLookText(context, noun).c_str());
+		const QgmNode *act = qgmFind(context, noun, kVerbAct, 0, 1);
+		printf("noun %d (tree %d)\nlook: %s\nact:  %s\n", noun, treeId, nounLookText(context, noun).c_str(), act ? act->text.c_str() : "");
 		return 0;
 	}
 	if (argc > 4) {
