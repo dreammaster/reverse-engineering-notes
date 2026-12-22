@@ -2220,7 +2220,7 @@ void Game::render(Framebuffer &screen) {
 			static const int DOLL_Y[3][3] = {{24, 40, 56}, {16, 40, 64}, {24, 40, 56}};
 			const int cx = _dropRow < 0 ? 272 : _dropRow > 2 ? 176 + _dropCol * 16 : _dropCol < 3 ? 176 + _dropCol * 24 : 200 + _dropCol * 16;
 			const int cy = _dropRow < 0 ? 16 : _dropRow > 2 ? 88 : _dropCol < 3 ? DOLL_Y[_dropCol][_dropRow] : 32 + _dropRow * 16;
-			Ui::drawTile(screen, _world, 0x16C, cx, cy);
+			Ui::drawTile(screen, _world, 0x16D, cx, cy); // (the tile sub_16125 draws at its cursor)
 		}
 		if (_world.game != GameId::Ultima6) { // sub_16A53 / sub_334A7 make a quantity of 0 one as they draw the cell of the pack (the weights above were counted before)
 			for (int i : _items) {
@@ -2285,7 +2285,14 @@ void Game::render(Framebuffer &screen) {
 					screen.pixels()[(_cy * 16 + py) * Framebuffer::WIDTH + _cx * 16 + px] = (uint8_t)(c == 'w' ? 15 : c == 'g' ? 7 : 0);
 			}
 	} else if (_cursor && !_cursorHidden) {
-		Ui::drawTile(screen, _world, 0x16C, _cx * 16, _cy * 16);
+		Ui::drawTile(screen, _world, 0x16D, _cx * 16, _cy * 16);
+	} else if (_world.game == GameId::Ultima6 && !_cursorHidden && (_pending == 'G' || _pending == 'U' || _pending == 'M') && !_inventory) {
+		// Get, Use and Move wait for a direction with the other cross on the member's square (seen in the running original)
+		const int k = _world.actorObject(actingActor()), size = z == 0 ? MapData::SURFACE_SIZE : MapData::DUNGEON_SIZE;
+		auto delta = [size](int d) { d = ((d % size) + size) % size; return d > size / 2 ? d - size : d; };
+		const int sx = k >= 0 ? 5 + delta((int)_world.objects[k].x - x) : 5, sy = k >= 0 ? 5 + delta((int)_world.objects[k].y - y) : 5;
+		if (sx >= 0 && sx <= 10 && sy >= 0 && sy <= 10)
+			Ui::drawTile(screen, _world, 0x16C, sx * 16, sy * 16);
 	}
 }
 

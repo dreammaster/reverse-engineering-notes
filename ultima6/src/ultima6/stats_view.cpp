@@ -454,7 +454,28 @@ void drawInventoryView(Framebuffer &screen, const World &world, int member, int 
 			drawPackQuantity(screen, x, y, world.quantityOf(o));
 		}
 	};
+	for (int q = 0; q < 4; ++q) // sub_3973F: the figure in the middle of the doll (tiles 0x170-0x173)
+		Ui::drawTile(screen, world, 0x170 + q, 192 + (q & 1) * 16, 32 + (q >> 1) * 16);
 	drawDoll(screen, world, slots, 0, 0);
+	Ui::drawText(screen, world.font, 176, 8 + 9 * 8, "E:", FG); // draw_inventory_view: before the two weights
+	Ui::drawText(screen, world.font, 176 + 9 * 8, 8 + 9 * 8, "I:", FG);
+	if (selected < 0 || selected >= (int)items.size()) { // the buttons (none for a victim of theft): the member before, the list, the stats, the member after, and the combat mode's mark and name (sub_1D40C).
+		// The port's keyboard cursor shows the name of the chosen thing in their place
+		if (member < 100) {
+			if (member > 0)
+				Ui::drawTile(screen, world, 0x183, 176, 88);
+			Ui::drawTile(screen, world, 0x180, 192, 88);
+			Ui::drawTile(screen, world, 0x181, 208, 88);
+			if (member < world.actors.partySize - 1)
+				Ui::drawTile(screen, world, 0x184, 224, 88);
+			if (member > 0)
+				Ui::drawTile(screen, world, 0x187, 240, 88);
+			static const char *const MODES[7] = {"COMMAND", "FRONT", "REAR", "FLANK", "BERSERK", "RETREAT", "ASSAULT"}; // ds:07CF of the original
+			const int mode = world.actors.unknown12f1[actor] - 2;
+			if (mode >= 0 && mode < 7)
+				Ui::drawText(screen, world.font, 176 + (10 + (8 - (int)std::strlen(MODES[mode])) / 2) * 8, 8 + 11 * 8, MODES[mode], FG);
+		}
+	}
 	Ui::drawTile(screen, world, 0x19B, 272, 16);
 	if (holder >= 0) // sub_1DF45 1E06B: the opened container takes the person's place in the corner
 		Ui::drawTile(screen, world, tileOf(holder), 272, 16);
@@ -497,7 +518,7 @@ void drawInventoryView(Framebuffer &screen, const World &world, int member, int 
 			x = 248 + (n & 3) * 16;
 			y = 32 + (n >> 2) * 16;
 		}
-		Ui::drawTile(screen, world, 0x16C, x, y);
+		Ui::drawTile(screen, world, 0x16D, x, y);
 		const World::Obj &o = world.objects[items[selected]];
 		std::string d = Describe::object(world, o);
 		Ui::drawText(screen, world.font, 176, 88, d.substr(0, 17), FG);
