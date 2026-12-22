@@ -362,10 +362,16 @@ character crosses (`sub_492E70`, crossing test `sub_48F2A0`). Flat polygons lie 
 | 2 | **room script** | calls the room object's vtable +0x24 with (character, `c`/`d` = id) - doors, quest spots, scripted exits |
 
 Two records have type -1 and are skipped. In all 111 files: 54 exits (35 to rooms, every one with an existing panorama and entry index; 19 to the world map), 86 view
-switches, 178 script triggers. So most room changes are not plain exits: the room's script decides and calls **ChangeRoom**, engine vtable slot +0x38
-`(const int dest[3] = {room, view, entry}, mode)`, which (like an exit trigger) sets the flag `g_app+0xC4`, mode `+0xCC` and the destination `+0xD0..+0xD8`; the change
-happens at the next frame. Room210's script makes those calls for rooms 200 and 230 among others.
-`roomwin` follows exits and view switches (not the script ones).
+switches, 178 script triggers.
+
+Most doors and building entrances are not exit polygons: the room's code changes rooms. The engine method is **ChangeRoom**, vtable slot +0x38
+`(const int dest[3] = {room, view, entry}, mode)`, which (like an exit trigger) sets the flag `g_app+0xC4`, mode `+0xCC` and the destination
+`+0xD0..+0xD8`; the change happens at the next frame. The rooms rarely call it directly: they add **script step 0x41** with `QGScript_AppCall`
+(script slot +0x15C: `time, delay, room, view, entry, mode`), which calls it when the hero has walked to the door.
+
+`tools/room_exits.py` reads those calls out of all room DLLs (63 distinct exits from 38 rooms, `docs/room_exits.tsv`) and joins them with the
+trace host probes (`docs/room_trigger_probe.tsv`, `docs/room_click_probe.tsv`) to learn which trigger spot or noun leads there (36 known; the
+rest depend on story state, a carried item, or a chain of dialog choices). `roomwin` offers both.
 
 Positions are world points in feet (the same coordinate system as the NOD camera); the first ones in room 200 are unit-length vectors (directions) rather than points.
 **Camera validation:** projecting the 67 entry points of room 200 through the panorama camera and sweeping azimuth sign/offset, the ZZZ depth of the projected ground pixel divided by the

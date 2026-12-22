@@ -1,5 +1,6 @@
 #include <math.h>
 #include "roomassets.h"
+#include "roomexits.h"
 #include "rooms.h"
 #include "roomview.h"
 #include <stdlib.h>
@@ -115,7 +116,8 @@ int RoomAssets::triggerAt(const PanoCamera &cam, double sx, double sy) const {
 			continue;
 		if (rgd.triggers[i].type != RgdTrigger::kScript)
 			return (int)i;
-		script = (int)i;
+		if (script < 0 || qgRoomSpot(room, kSpotTrigger, rgd.triggers[i].id))
+			script = (int)i;
 	}
 	return script;
 }

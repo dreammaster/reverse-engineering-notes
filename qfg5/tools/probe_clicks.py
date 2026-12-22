@@ -4,7 +4,7 @@
 For every panorama noun (FTR id) of every room and the verbs look (verb 1, event 9) and act (verb 4, event 13), run build/roomtrace.exe with
 QFG5_CLICK=noun,verb,type and record what the room's OnEvent does. Columns: room, noun, verb, init (ok / partial: Init() stopped early in the
 mock engine, so the result is less reliable), result (default = the handler returned nonzero, the engine then speaks the context tree line;
-handled = it returned 0; crash), calls (engine calls made, names only, ';' separated).
+handled = it returned 0; crash), change (room changes as room.view.entry), calls (engine calls made, names only, ';' separated).
 """
 import os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -22,6 +22,15 @@ def dll_of(room):
         if a <= room <= b: return d
     return room
 
+def room_changes(log):
+    """Destinations (room.view.entry) of the room changes in a trace: the engine call itself, or script step 0x41 which makes it later,
+    AppCall(time, delay, room, view, entry, mode) / AddAtom(time, delay, 0x41, room, view, entry, ...)."""
+    change = [".".join(m) for m in re.findall(r"== ChangeRoom (-?\d+) (-?\d+) (-?\d+)", log)]
+    for pattern in (r"QGScript_AppCall\((?:0x[0-9A-F]+, ){2}0x([0-9A-F]+), 0x([0-9A-F]+), 0x([0-9A-F]+)",
+                    r"QGScript_AddAtom\((?:0x[0-9A-F]+, ){2}0x41, 0x([0-9A-F]+), 0x([0-9A-F]+), 0x([0-9A-F]+)"):
+        change += [".".join(str(int(v, 16)) for v in m) for m in re.findall(pattern, log)]
+    return change
+
 def probe(job):
     room, dll, noun, verb, etype = job
     env = dict(os.environ, QFG5_CLICK="%d,%d,%d" % (noun, verb, etype))
@@ -29,10 +38,10 @@ def probe(job):
         out = subprocess.run([HOST, os.path.join(GAME, "WData", "Rooms", "Room%03d.dll" % dll), "1"], env=env, capture_output=True,
                              timeout=20).stdout.decode("latin1")
     except subprocess.TimeoutExpired:
-        return (room, noun, verb, "?", "timeout", "")
+        return (room, noun, verb, "?", "timeout", "", "")
     init = "ok" if "== Init done" in out else "partial"
     if "== Click(" not in out:
-        return (room, noun, verb, init, "crash", "")
+        return (room, noun, verb, init, "crash", "", "")
     tail = out.split("== Click(", 1)[1].split("\n", 1)[1]
     body = tail.split("== Click returned", 1)
     calls = []
@@ -43,7 +52,7 @@ def probe(job):
         result = "crash"
     else:
         result = "default" if int(body[1].split()[0]) else "handled"
-    return (room, noun, verb, init, result, ";".join(calls))
+    return (room, noun, verb, init, result, ";".join(room_changes(body[0])), ";".join(calls))
 
 def main():
     cdn = qgm.spk_resources(os.path.join(GAME, "DATA", "CDN.SPK"))
@@ -61,8 +70,8 @@ def main():
         rows = list(ex.map(probe, jobs))
     out = os.path.join(ROOT, "docs", "room_click_probe.tsv")
     with open(out, "w", newline="\n") as f:
-        f.write("room\tnoun\tverb\tinit\tresult\tcalls\n")
-        for r in rows: f.write("%d\t%d\t%d\t%s\t%s\t%s\n" % r)
+        f.write("room\tnoun\tverb\tinit\tresult\tchange\tcalls\n")
+        for r in rows: f.write("%d\t%d\t%d\t%s\t%s\t%s\t%s\n" % r)
     from collections import Counter
     print(len(rows), "probes", Counter(r[4] for r in rows), Counter(r[3] for r in rows))
 

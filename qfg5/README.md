@@ -45,6 +45,6 @@ build\roomwin "D:\GOG Games\Quest for Glory 5\DATA" 2100
 ```
 
 Left click looks, right click acts, the arrow keys or dragging turn, Page Up / Page Down change the view, Esc quits. Exits are followed by right
-clicking them; X outlines them and lists them with numbers (the number keys take them), Backspace goes back. It shows the panoramas, the outlined
-nouns and the captions; room scripts, characters and overlay graphics are not part of it, so ways that a room's script opens (doors, most
-building entrances) do not work.
+clicking them, as are those doors whose room script is understood; X outlines the walk-in spots and lists every way out with a number, the number
+keys take them, Backspace goes back. It shows the panoramas, the outlined nouns and the captions; characters, overlay graphics and the story
+state are not part of it, so doors that depend on them are open here (by number key) although the game would keep them shut.

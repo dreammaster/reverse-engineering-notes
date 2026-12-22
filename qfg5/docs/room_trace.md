@@ -93,10 +93,14 @@ Every `QGScript` step helper starts with `(when, delay, ...)`:
 it makes. A **nonzero return means "not handled"**: the engine then speaks the context tree's line itself; 0 means the room handled the click.
 
 `python tools/probe_clicks.py` sweeps every outlined noun of every room with look (verb 1, event 9) and act (verb 4, event 13) into
-`docs/room_click_probe.tsv`: 4618 probes, 3991 default, 351 handled (mostly `Say` with the room's own key, scripts with control lock, dialog pages
-and room changes), 185 crashed in the mock engine and 91 timed out (almost all in rooms 520, 750, 790 and 795). 1589 probes ran after a partial
+`docs/room_click_probe.tsv`: 4618 probes, 3989 default, 351 handled (mostly `Say` with the room's own key, scripts with control lock, dialog pages
+and room changes), 186 crashed in the mock engine and 92 timed out (almost all in rooms 520, 750, 790 and 795). 1588 probes ran after a partial
 `Init()`, so room globals that `Init` sets late may be missing there: treat those rows as hints. The probes run with all story flags zero, i.e. the
 first visit.
+
+`python tools/probe_triggers.py` does the same for the script trigger polygons of the region data (the room object's vtbl +0x24, called with
+the hero and the trigger id), once per hero class, into `docs/room_trigger_probe.tsv`: 495 probes, 391 ran. Both sweeps record the room changes a
+handler asks for (column `change`: `room.view.entry`), either the engine call or the script step that makes it later.
 
 ### What the mock engine has to get right
 

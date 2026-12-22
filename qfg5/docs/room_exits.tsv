@@ -1,0 +1,100 @@
+from	kind	id	to	view	entry
+200	code		240	0	0
+200	code		310	0	0
+200	code		320	0	0
+200	code		340	0	0
+210	code		250	0	33
+210	code		270	0	0
+210	code		390	0	0
+210	code		791	0	0
+210	code		900	0	-1
+220	code		240	0	0
+220	code		350	0	0
+220	code		360	0	20
+220	code		370	0	0
+220	code		415	0	0
+230	code		240	0	0
+230	code		290	0	0
+230	code		380	0	0
+230	code		750	0	2
+240	code		220	0	13
+250	code		210	0	0
+270	code		210	0	5
+290	code		230	0	25
+290	code		300	0	0
+310	code		200	0	47
+320	code		200	0	5
+350	code		220	0	10
+350	code		355	0	3
+355	code		220	0	10
+360	code		220	0	11
+370	code		220	0	44
+390	code		210	0	47
+390	code		400	0	0
+390	code		900	0	-1
+400	code		390	2	32
+410	code		420	0	0
+415	code		220	0	26
+415	code		410	0	0
+450	code		460	1	2
+460	code		440	0	0
+550	code		551	0	2
+551	code		550	0	9
+560	code		570	0	0
+570	code		560	0	4
+580	code		583	0	0
+581	code		580	0	-1
+590	code		900	0	-1
+591	code		590	0	-1
+591	code		592	0	5
+591	code		593	0	0
+600	code		602	0	0
+601	code		600	0	-1
+601	code		602	0	5
+610	code		617	0	0
+610	code		900	0	-1
+611	code		610	0	-1
+620	code		621	0	0
+621	code		620	0	-1
+680	code		690	0	22
+680	code		691	0	22
+690	code		680	0	23
+690	code		681	0	23
+740	code		240	0	0
+791	code		210	0	4
+200	noun	29	320	0	0
+210	noun	13	390	0	0
+210	trigger	1	250	0	33
+210	trigger	4	200	0	0
+210	trigger	5	230	0	0
+220	trigger	11	360	0	20
+230	noun	3	750	0	2
+230	noun	55	290	0	0
+240	trigger	3	220	0	13
+270	noun	22	210	0	5
+290	noun	3	230	0	25
+310	noun	1	200	0	47
+320	trigger	1	200	0	5
+350	noun	7	355	0	1
+360	noun	3	220	0	24
+360	noun	15	220	0	11
+370	trigger	0	220	0	0
+390	noun	19	210	0	47
+400	trigger	1	390	2	32
+400	trigger	2	390	2	29
+415	noun	8	220	0	26
+450	noun	26	440	0	10
+540	trigger	530	530	1	10
+550	trigger	1	565	0	0
+550	trigger	2	900	0	-1
+565	trigger	0	550	0	2
+565	trigger	1	560	0	0
+565	trigger	2	560	0	1
+680	trigger	69	691	0	0
+690	noun	1	680	0	22
+690	noun	18	680	0	23
+690	noun	33	680	0	22
+691	noun	1	680	0	22
+691	noun	18	680	0	23
+691	noun	33	680	0	22
+760	noun	3	900	0	-1

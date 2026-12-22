@@ -3,9 +3,11 @@
 // A window on the room views: left click looks, right click acts (the caption shows the line the engine would speak), arrows or dragging turn,
 // Page Up / Page Down change the view, Esc quits. Room scripts, characters and overlay graphics are not shown.
 //
-// Exits and view switches (the polygons the hero walks into) are followed by right clicking them, or left clicking where there is no noun;
-// X outlines them (green = another room, yellow = another view, grey = a spot only the room's script knows about) and lists the ways out;
-// the number keys take them, which also reaches the ones lying below the screen edge. Backspace returns to where you came from.
+// Exits and view switches (the polygons the hero walks into) are followed by right clicking them, or left clicking where there is no noun; so
+// are the doors the room's script opens, where it is known which spot or noun does it. X outlines the polygons (green = another room, yellow =
+// another view, blue = a script spot that changes rooms, grey = any other script spot) and lists the ways out, including every room the
+// room's code can change to; the number keys take them, which also reaches the ones that cannot be clicked. Backspace returns to where you
+// came from.
 //
 // --script runs without a window: commands separated by ';' are "look x y", "act x y", "turn degrees", "next", "shot file.png",
 // "exits" (list the triggers), "face n" (turn towards trigger n), "take n" (way out n), "back", "outlines" (toggle).
@@ -13,6 +15,8 @@
 #include "../game.h"
 #include "../render.h"
 #include "../roomassets.h"
+#include "../roomexits.h"
+#include "../rooms.h"
 #include "../spk.h"
 #include "pngout.h"
 #include <algorithm>
@@ -32,6 +36,14 @@ enum {
 	kWidth = 640,
 	kHeight = 416,
 	kWorldMapRoom = 900   // no room files: exits there open the world map
+};
+
+/// Somewhere to go from a view.
+struct Way {
+	int room, view;      ///< destination panorama = room * 10 + view
+	int entry;           ///< entry point to face on arrival, -1 none
+	bool sameRoom;       ///< a view switch: keep looking the same way
+	bool script;         ///< only through the room's script
 };
 
 struct Viewer {
@@ -115,27 +127,56 @@ struct Viewer {
 		return assets->triggerAt(assets->camera(heading, kWidth, kHeight), x, y);
 	}
 
-	/// Where a trigger leads, in words.
-	std::string describe(const RgdTrigger &t) const {
-		char text[64];
+	/// The way a trigger leads; false for a script spot with no known destination.
+	bool triggerWay(const RgdTrigger &t, Way &w) const {
 		if (t.type == RgdTrigger::kScript)
-			snprintf(text, sizeof text, "room script spot %d", t.id);
-		else if (t.type == RgdTrigger::kView)
-			snprintf(text, sizeof text, "to view %d", assets->room * 10 + t.view);
-		else if (t.room == kWorldMapRoom)
-			snprintf(text, sizeof text, "to the world map");
+			return spotWay(kSpotTrigger, t.id, w);
+		w.sameRoom = t.type == RgdTrigger::kView;
+		w.room = w.sameRoom ? assets->room : t.room;
+		w.view = t.view;
+		w.entry = w.sameRoom ? -1 : t.entry;
+		w.script = false;
+		return true;
+	}
+
+	bool spotWay(RoomSpotKind kind, int id, Way &w) const {
+		const RoomExit *e = qgRoomSpot(assets->room, kind, id);
+		if (!e)
+			return false;
+		w = scriptWay(*e);
+		return true;
+	}
+
+	static Way scriptWay(const RoomExit &e) {
+		const Way w = {e.room, e.view, e.entry, false, true};
+		return w;
+	}
+
+	static std::string describe(const Way &w) {
+		char text[96];
+		const char *how = w.script ? ", by the room's script" : "";
+		if (w.sameRoom)
+			snprintf(text, sizeof text, "to view %d", w.room * 10 + w.view);
+		else if (w.room == kWorldMapRoom)
+			snprintf(text, sizeof text, "to the world map%s", how);
 		else
-			snprintf(text, sizeof text, "to room %d (view %d)", t.room, t.room * 10 + t.view);
+			snprintf(text, sizeof text, "to room %d (view %d)%s", w.room, w.room * 10 + w.view, how);
 		return text;
 	}
 
-	/// Take an exit or view switch. False if the trigger leads nowhere the viewer can go.
-	bool follow(size_t i) {
-		const RgdTrigger t = assets->rgd.triggers[i];   // a copy: entering replaces the room
-		if (t.type == RgdTrigger::kScript || (t.type == RgdTrigger::kExit && t.room == kWorldMapRoom))
+	std::string describe(const RgdTrigger &t) const {
+		Way w;
+		if (triggerWay(t, w))
+			return describe(w);
+		return "room script spot " + std::to_string(t.id);
+	}
+
+	/// Go somewhere. False if the viewer cannot (the world map, or no such view).
+	bool follow(const Way &way) {
+		const Way w = way;   // a copy: entering replaces the room
+		if (w.room == kWorldMapRoom)
 			return false;
-		const uint32_t pano = (t.type == RgdTrigger::kExit ? t.room : assets->room) * 10 + t.view;
-		const std::vector<uint32_t>::const_iterator it = std::find(panos.begin(), panos.end(), pano);
+		const std::vector<uint32_t>::const_iterator it = std::find(panos.begin(), panos.end(), (uint32_t)(w.room * 10 + w.view));
 		if (it == panos.end())
 			return false;
 		const double before = heading;
@@ -143,11 +184,11 @@ struct Viewer {
 		if (!enter(it - panos.begin()))
 			return false;
 		history.push_back(from);
-		if (t.type == RgdTrigger::kView) {
-			heading = before;   // keep looking the same way
+		if (w.sameRoom) {
+			heading = before;
 			turn(0);
-		} else if (assets->hasRgd && (size_t)t.entry < assets->rgd.entries.size()) {
-			face(assets->rgd.entries[t.entry].pos);   // look at where the hero comes in
+		} else if (assets->hasRgd && w.entry >= 0 && (size_t)w.entry < assets->rgd.entries.size()) {
+			face(assets->rgd.entries[w.entry].pos);   // look at where the hero comes in
 		}
 		return true;
 	}
@@ -164,25 +205,30 @@ struct Viewer {
 		return true;
 	}
 
-	/// The exits and view switches of this view, one per destination: what the number keys take.
-	std::vector<size_t> ways() const {
-		std::vector<size_t> list;
-		std::vector<std::string> seen;
+	/// The ways out of this view, one per destination: the exit polygons, then what the room's code does. What the number keys take.
+	std::vector<Way> ways() const {
+		std::vector<Way> list;
 		for (size_t i = 0; i < assets->rgd.triggers.size(); i++) {
-			const RgdTrigger &t = assets->rgd.triggers[i];
-			if (t.type == RgdTrigger::kScript || !assets->triggerActive(i))
-				continue;
-			const std::string where = describe(t);
-			if (std::find(seen.begin(), seen.end(), where) != seen.end())
-				continue;
-			seen.push_back(where);
-			list.push_back(i);
+			Way w;
+			if (assets->rgd.triggers[i].type != RgdTrigger::kScript && assets->triggerActive(i) && triggerWay(assets->rgd.triggers[i], w))
+				addWay(list, w);
 		}
+		const std::vector<const RoomExit *> code = qgRoomExits(assets->room);
+		for (size_t i = 0; i < code.size(); i++)
+			if (code[i]->room != assets->room)
+				addWay(list, scriptWay(*code[i]));
 		return list;
 	}
 
+	static void addWay(std::vector<Way> &list, const Way &w) {
+		for (size_t i = 0; i < list.size(); i++)
+			if (list[i].room == w.room && list[i].view == w.view)
+				return;
+		list.push_back(w);
+	}
+
 	bool take(size_t number) {
-		const std::vector<size_t> list = ways();
+		const std::vector<Way> list = ways();
 		return number >= 1 && number <= list.size() && follow(list[number - 1]);
 	}
 
@@ -220,7 +266,10 @@ struct Viewer {
 	void click(int x, int y, int verb) {
 		const int noun = nounAt(x, y);
 		const int trigger = triggerAt(x, y);
-		if (trigger >= 0 && (verb == kVerbAct || noun <= 0) && follow(trigger))
+		Way w;
+		if (trigger >= 0 && (verb == kVerbAct || noun <= 0) && triggerWay(assets->rgd.triggers[trigger], w) && follow(w))
+			return;
+		if (noun > 0 && verb == kVerbAct && spotWay(kSpotNoun, noun, w) && follow(w))
 			return;
 		if (noun > 0)
 			speak(game->clickNoun(assets->contextTree, noun, verb));
@@ -246,24 +295,26 @@ struct Viewer {
 
 	void drawWays(std::vector<uint8_t> &px) const {
 		const uint8_t color[3] = {255, 255, 160};
-		const std::vector<size_t> list = ways();
+		const std::vector<Way> list = ways();
 		for (size_t i = 0; i < list.size(); i++) {
-			const std::string line = std::to_string(i + 1) + ": " + describe(assets->rgd.triggers[list[i]]);
+			const std::string line = std::to_string(i + 1) + ": " + describe(list[i]);
 			font->draw(px, kWidth, kHeight, 8, kHeight - 8 - (int)(list.size() - 1 - i) * font->lineHeight(), line, color);
 		}
 	}
 
 	void drawOutlines(std::vector<uint8_t> &px) const {
-		static const uint8_t colors[3][3] = {{64, 255, 64}, {255, 224, 0}, {160, 160, 160}};   // by trigger type
+		static const uint8_t colors[4][3] = {{64, 255, 64}, {255, 224, 0}, {160, 160, 160}, {96, 160, 255}};   // by trigger type, then doors
 		const PanoCamera cam = assets->camera(heading, kWidth, kHeight);
 		for (size_t i = 0; i < assets->rgd.triggers.size(); i++) {
 			if (!assets->triggerActive(i))
 				continue;
 			const std::vector<double> q = assets->triggerOutline(cam, i);
 			const size_t n = q.size() / 2;
+			const RgdTrigger &t = assets->rgd.triggers[i];
+			const bool door = t.type == RgdTrigger::kScript && qgRoomSpot(assets->room, kSpotTrigger, t.id);
 			for (size_t a = 0; a < n; a++) {
 				const size_t b = (a + 1) % n;
-				drawLine(px, q[2 * a], q[2 * a + 1], q[2 * b], q[2 * b + 1], colors[assets->rgd.triggers[i].type]);
+				drawLine(px, q[2 * a], q[2 * a + 1], q[2 * b], q[2 * b + 1], colors[door ? 3 : t.type]);
 			}
 		}
 	}
@@ -315,7 +366,7 @@ bool runScript(Viewer &v, const std::string &script) {
 			const size_t view = v.index;
 			v.click(x, y, word[0] == 'l' ? kVerbLook : kVerbAct);
 			if (v.index != view)
-				printf("%s %d %d: went %s\n", word, x, y, spot.c_str());
+				printf("%s %d %d: went to view %u\n", word, x, y, v.panos[v.index]);
 			else
 				printf("%s %d %d: noun %d%s%s: %s\n", word, x, y, noun, spot.empty() ? "" : ", spot ", spot.c_str(),
 				       v.game->dialog().size() > said ? v.game->dialog().back().text.c_str() : "(nothing)");
@@ -459,7 +510,8 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 			GetCursorPos(&p);
 			ScreenToClient(hwnd, &p);
 			const int trigger = v.triggerAt(p.x, p.y);
-			const bool usable = trigger >= 0 && v.assets->rgd.triggers[trigger].type != RgdTrigger::kScript;
+			Way w;
+			const bool usable = trigger >= 0 && v.triggerWay(v.assets->rgd.triggers[trigger], w);
 			retitle(hwnd, trigger);
 			SetCursor(LoadCursor(NULL, usable ? IDC_UPARROW : v.nounAt(p.x, p.y) > 0 ? IDC_HAND : IDC_ARROW));
 			return TRUE;

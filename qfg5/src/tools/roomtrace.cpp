@@ -108,6 +108,14 @@ static uint32_t __attribute__((thiscall)) sFindObject(void *self, uint32_t id) {
 	return r;
 }
 
+// ChangeRoom (QGGame +0x38): (const int dest[3] = {room, view, entry}, mode). Log the destination, not just the pointer.
+static uint32_t __attribute__((thiscall)) sChangeRoom(void *self, const int *dest, uint32_t mode) {
+	uint32_t args[2] = {(uint32_t)(uintptr_t)dest, mode};
+	if (!IsBadReadPtr(dest, 12))
+		fprintf(g_log, "== ChangeRoom %d %d %d %u\n", dest[0], dest[1], dest[2], mode);
+	return onCall(CLS_GAME, 14, self, args, 2);
+}
+
 // Allocate a mock object of class `cls`: byte block (zeroed, large) with the stub vtable in the first dword.
 static void *mkObj(int cls, const char *what, int subCls) {
 	enum { SIZE = 0x1000 };
@@ -117,8 +125,10 @@ static void *mkObj(int cls, const char *what, int subCls) {
 		vt[i] = (void *)sUnknown;
 	for (int i = 0; i < classes[cls].n; i++)
 		vt[i] = classes[cls].tbl[i].fn;
-	if (cls == CLS_GAME)
+	if (cls == CLS_GAME) {
 		vt[1] = (void *)sFindObject;
+		vt[14] = (void *)sChangeRoom;
+	}
 	*(void ***)b = vt;
 	if (cls == CLS_CHAR && !g_inChar) {   // character fields rooms dereference: +0x30 is another object with a vtable
 		g_inChar = true;
@@ -468,7 +478,7 @@ int main(int argc, char **argv) {
 	if (steps >= 1) {
 		fprintf(g_log, "== Init()\n");
 		g_depth = 1;
-		g_canRecover = getenv("QFG5_CLICK") != nullptr;   // a probe continues after a partial Init
+		g_canRecover = getenv("QFG5_CLICK") != nullptr || getenv("QFG5_TRIGGER") != nullptr;   // a probe continues after a partial Init
 		g_safeSeh = __readfsdword(0);
 		static Watchdog wd;
 		if (g_canRecover) {
@@ -501,6 +511,30 @@ int main(int argc, char **argv) {
 			g_depth = 0;
 			fprintf(g_log, "== Click returned %u\n", r & 0xFF);
 		}
+	}
+	// QFG5_TRIGGER="id": after Init() call the room object's trigger hook (vtbl +0x24) as the engine does when the hero crosses a type 2 trigger
+	// polygon: (hero's +0x10 subobject, id).  Every handler compares the first argument with a global plus 0x10, found by scanning its code.
+	if (const char *c = getenv("QFG5_TRIGGER")) {
+		const uint8_t *code = (const uint8_t *)vt[9];
+		uint32_t hero = 0;
+		for (int i = 0; i < 64; i++) {
+			const uint8_t *g = nullptr;
+			if (code[i] == 0xA1)   // mov eax, ds:imm32
+				g = code + i + 1;
+			else if (code[i] == 0x8B && (code[i + 1] & 0xC7) == 0x05)   // mov reg, ds:imm32
+				g = code + i + 2;
+			if (g) {
+				const uint32_t v = **(const uint32_t *const *)g;
+				hero = v ? v + 0x10 : 0;
+				break;
+			}
+		}
+		const int id = atoi(c);
+		fprintf(g_log, "== Trigger(%d, handler rva 0x%X, hero %08X)\n", id, (unsigned)(code - (const uint8_t *)h), hero);
+		g_depth = 1;
+		((Fn2)vt[9])(room, hero, (uint32_t)id);
+		g_depth = 0;
+		fprintf(g_log, "== Trigger returned\n");
 	}
 	if (steps >= 2) {
 		fprintf(g_log, "== Cleanup()\n");
