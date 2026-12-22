@@ -500,3 +500,44 @@ Things the replays cannot see, found by scripted runs of `sdl_yendor1` (`YENDOR1
   was selected". The list and the prompt are now drawn in the window.
 - Shift-Tab (the BIOS reports it as the extended key 0Fh, which PROG4 and PROG10 test) and the keypad with NumLock off are sent. The
   shell's parting message is printed to stderr.
+
+## 2026-12-22 -- every PROG9 conversation, and a click delivered with its move
+
+**How PROG9 picks the conversation.** A table at DS:3A95h (file offset 8B85h of PROG9.EXE; DS starts at 50F0h) is indexed by the NPC.DAT
+record number. The two flag bytes of an entry choose the kind:
+
+| flags | kind | example records | run |
+|---|---|---|---|
+| byte 0 80h | shop | 17, 18 | `prog9_shop.txt` and the others |
+| byte 0 40h | enhancer | 122, 198, 274 | `prog9_enhance.txt` |
+| byte 0 20h | temple | 49 | `prog9_temple.txt` |
+| byte 0 10h | trainer | 36, 74, 109, 111, 178, 218, 228, 254, 331, 442 | `prog9_train.txt`, `prog9_train_promo.txt` |
+| byte 0 02h | inn | 2, 33, 46 | `prog9_inn.txt` |
+| byte 0 01h | tavern, stable | 3, 18 | `prog9_tavern.txt`, `prog9_stable.txt` |
+| byte 0 04h | dormitory | 149 | `prog9_dorm.txt` |
+| byte 1 80h | guard | 220, 221 | `prog9_guard.txt` |
+| byte 1 40h | game table | 163-165 | `prog9_table.txt` |
+| byte 1 20h | undertaker | 293, 294, 309-317 | `prog9_bury.txt` |
+
+The mining store (record 17) also pays for track repair (keyword PAY, entry byte 2 bit 10h).
+
+**Who is in a region.** AREA.DAT holds 128-byte records of 64 NPC record numbers, and PROG4 (`sub_184A9`) loads only those, so a moved
+NPC.DAT record does not appear unless its number is in the list. An NPC with flags 48h stays hidden until a party member has died.
+
+**PARTY.DAT, verified by these runs** (100-byte records): record 1 is the flag bank (its word at +40h counts repaired track sections:
+8 gold and 4 experience each per section; bit 01h of its byte 4 allows burial); record 2 holds gold as base-50000 words and the item
+counts; in a member record +1Dh..+20h is experience in packed BCD, big-endian, and +36h is the figure the temple calls "Max" HP.
+
+**Trainer.** The entry's byte 2 names the class (n or n + 4), word 6 is the price per level, the top level is 15, gold is checked before
+level and experience, and reaching level 4 adds 4 to the class (bonus points, then the PROG16 cutscene).
+
+No port code changed for any of this.
+
+**A click delivered with its move.** `moveto` directly followed by `click` made a won-fight replay diverge. The original INT 33h handler
+(`vid_mouseEventHandler`) asks INT 33h/5 after a button press, which leaves the button states in AL where the event mask was; its next
+test of bit 0 then reads "the left button is down" as "the pointer moved", so bit 80h of 953h stays set and the next poll redraws the
+pointer. A click is tested against where the pointer is *drawn* (962h/964h), so without this the port judged a fast move-and-click at the
+old place. `Video::mouseEvent` now treats a left press as a move too.
+
+**A replay harness fix.** `test_game` took files a reference lacked from whatever the previous run had left in `test_game_work`. It now
+takes them from the game directory. A reference with missing inputs can make the replay loop, so give batch runs a time limit.

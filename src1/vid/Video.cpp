@@ -922,6 +922,10 @@ void Video::mouseEvent(bool moved, int dx, int dy, int leftPresses, int rightPre
 		ctx.mouseFlags |= 0x60;
 	if (rightPresses != 0)
 		ctx.mouseFlags |= 0x42;
+	// the handler's bit 0 test after a left press sees the button states, so the pointer counts as moved: the next poll redraws it
+	// where it is, which matters because a click is tested against where the pointer is drawn (962h/964h)
+	if (leftPresses != 0)
+		moved = true;
 	if (!moved) {
 		ctx.mouseFlags &= 0x7F;
 		return;

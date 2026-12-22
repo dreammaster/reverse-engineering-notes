@@ -60,10 +60,15 @@ TEST_MAIN_BEGIN("the whole game against the original")
 	MKDIR((work + "/CURRGAME").c_str());
 	MKDIR((work + "/SAVEGAME.A").c_str());
 	static const char *files[] = {"PARTY.DAT", "NPC.DAT", "AREA.DAT", "BATPIC.DAT"};
-	for (size_t i = 0; i < 4; i++)
-		copyFile(ref + "/in/CURRGAME/" + files[i], work + "/CURRGAME/" + files[i]);
-	for (size_t i = 0; i < 3; i++)
-		copyFile(ref + "/in/SAVEGAME.A/" + files[i], work + "/SAVEGAME.A/" + files[i]);
+	static const char *dirs[] = {"/CURRGAME/", "/SAVEGAME.A/"};
+	// each file comes from the reference, or from the game directory where the reference lacks it: never from an earlier run
+	for (size_t d = 0; d < 2; d++)
+		for (size_t i = 0; i < 4; i++) {
+			const std::string to = work + dirs[d] + files[i];
+			remove(to.c_str());
+			if (!copyFile(ref + "/in" + dirs[d] + files[i], to))
+				copyFile(std::string(TestUtil::gameDir()) + dirs[d] + files[i], to);
+		}
 
 	Vid::Video v;
 	Vid::Fonts fonts;

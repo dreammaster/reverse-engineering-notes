@@ -1,0 +1,37 @@
+# trainer (PROG9, NPC 36): make_npc_game.ps1 -Npc 36 -Edits "200=0x88,201=0x13,1130=0x10" (name trA); see README.md for the other cases
+wait 4
+key 0D
+wait 8
+key 0D
+wait 4
+key 54
+wait 2
+ext 50
+wait 2
+ext 50
+wait 2
+key 0D
+wait 3
+shot t0
+text train
+wait 1
+key 0D
+wait 5
+shot t1
+key 0D
+wait 5
+shot t2
+key 0D
+wait 5
+shot t3
+key 1B
+wait 5
+shot t4
+key 1B
+wait 4
+ext 4D
+wait 3
+ext 4D
+wait 3
+shot t5
+quit

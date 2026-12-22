@@ -181,7 +181,9 @@ public:
 	void call(byte ah, byte al = 0);
 
 	/** The host's emulation of the INT 33h event handler (vid_mouseEventHandler):
-	 *  `moved` with the motion counters since the last call, and the button presses since the last call. */
+	 *  `moved` with the motion counters since the last call, and the button presses since the last call. A left press alone also
+	 *  counts as "moved": the original handler asks INT 33h/5, which leaves the button states in AL where the event mask was, and
+	 *  then tests bit 0 (here the left button, taken as still down). */
 	void mouseEvent(bool moved, int dx, int dy, int leftPresses, int rightPresses);
 
 	// ---- inspection / presentation ----

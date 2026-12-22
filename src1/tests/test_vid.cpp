@@ -414,6 +414,10 @@ static void testCursorShapes() {
 	// button flags and clamping
 	v.mouseEvent(false, 0, 0, 1, 0);
 	CHECK_EQ(v.ctx.mouseFlags & 0x60, 0x60);
+	// a left press leaves the "moved" flag set (the pointer is redrawn at the next poll), a right press alone clears it
+	CHECK_EQ(v.ctx.mouseFlags & 0x80, 0x80);
+	v.mouseEvent(false, 0, 0, 0, 1);
+	CHECK_EQ(v.ctx.mouseFlags & 0x80, 0);
 	v.ctx.mouseFlags = 0;
 	v.mouseEvent(true, 5000, -5000, 0, 1);
 	CHECK_EQ(v.ctx.mouseX, v.ctx.clipX2);

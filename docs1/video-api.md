@@ -178,7 +178,9 @@ named direction. Only used by one program.
 The INT 33h event handler (`vid_mouseEventHandler`, mask `0Bh`) maintains
 `953h`/`966h`/`968h` asynchronously: movement is added from the motion counters
 (`INT 33h/0Bh`), clamped to the clip rect; button presses read
-`INT 33h/5` press counts.
+`INT 33h/5` press counts. That query leaves the button states in `AL`, which the
+handler then tests as the event mask: a press with the left button still down
+also sets the "moved" bit (so the pointer is redrawn at the next poll).
 
 ## Usage across the programs
 

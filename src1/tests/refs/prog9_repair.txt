@@ -1,0 +1,34 @@
+# mine track repair reward (PROG9, NPC 17, keyword pay): game dir = the mineshop start state with 2000 sections repaired,
+# edit_party.ps1 -Edits "164=0xD0,165=0x07" (name repair1)
+wait 4
+key 0D
+wait 8
+key 0D
+wait 4
+key 54
+wait 2
+ext 50
+wait 2
+ext 50
+wait 2
+key 0D
+wait 3
+key 0D
+wait 3
+text pay
+wait 1
+key 0D
+wait 5
+shot p1
+key 0D
+wait 4
+shot p2
+key 0D
+wait 5
+shot p3
+ext 4D
+wait 3
+ext 4D
+wait 3
+shot p4
+quit
