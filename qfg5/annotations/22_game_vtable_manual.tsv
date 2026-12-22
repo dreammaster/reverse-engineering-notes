@@ -23,3 +23,4 @@
 47B160	QGGame_WorldLookup	-	slot +0x000 (a, b): forwards to g_worldMgr (+0x7C) sub_4D82B0(a, b). 38 uses / 11 DLLs (?)
 47D680	QGGame_FindMessageNode	-	slot +0x124 FindMessageNode(tree, noun, verb, cond, seq): forwards to QGMessageTree_FindNode. Traced: (tree, 2, 0x1C, 2, 1)
 47EE00	QGGame_NewQGEffect	-	slot +0x200 NewQGEffect(graphicId, angle, d2, d3, d4): int + 4 doubles (9 stack dwords). graphicId is a QGGraphic resource id whose decimal digit (id/100)%10 picks the layer in the current room's list (g_app+0xBC +0x1C); angle (radians, 0 or pi/2 in traces) is used through cos/sin as a direction -> a directional (scrolling/particle) effect. 63 calls / 14 DLLs
+47B7F0	QGGame_ChangeRoom	-	slot +0x38 ChangeRoom(const int dest[3] = {room, view, entry}, mode): sets g_app+0xC4, +0xCC=mode, +0xD0..+0xD8

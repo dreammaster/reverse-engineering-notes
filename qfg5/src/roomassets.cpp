@@ -1,3 +1,4 @@
+#include <math.h>
 #include "roomassets.h"
 #include "rooms.h"
 #include "roomview.h"
@@ -56,6 +57,71 @@ PanoCamera RoomAssets::camera(double heading, int w, int h) const {
 	cam.vh = h;
 	cam.heading = heading;
 	return cam;
+}
+
+std::vector<double> RoomAssets::triggerOutline(const PanoCamera &cam, size_t i) const {
+	const std::vector<double> &p = rgd.triggers[i].poly;
+	const size_t n = p.size() / 3;
+	const double kNear = 0.1;   // feet in front of the camera
+	const double dirX = cos(cam.heading), dirY = sin(cam.heading);
+	std::vector<double> out;
+	// clip the polygon against the near plane, then project it
+	for (size_t a = 0; a < n; a++) {
+		const double *u = &p[3 * a], *v = &p[3 * ((a + 1) % n)];
+		const double du = (u[0] - cam.cam[0]) * dirX + (u[1] - cam.cam[1]) * dirY;
+		const double dv = (v[0] - cam.cam[0]) * dirX + (v[1] - cam.cam[1]) * dirY;
+		double w[2][3];
+		int count = 0;
+		if (du >= kNear) {
+			for (int k = 0; k < 3; k++)
+				w[count][k] = u[k];
+			count++;
+		}
+		if ((du >= kNear) != (dv >= kNear)) {
+			const double t = (kNear - du) / (dv - du);
+			for (int k = 0; k < 3; k++)
+				w[count][k] = u[k] + t * (v[k] - u[k]);
+			count++;
+		}
+		for (int c = 0; c < count; c++) {
+			double sx, sy, depth;
+			if (cam.project(w[c], sx, sy, depth)) {
+				out.push_back(sx);
+				out.push_back(sy);
+			}
+		}
+	}
+	return out;
+}
+
+bool RoomAssets::triggerActive(size_t i) const {
+	const RgdTrigger &t = rgd.triggers[i];
+	return t.type != RgdTrigger::kView || t.view != (int)(panoId % 10);
+}
+
+int RoomAssets::triggerAt(const PanoCamera &cam, double sx, double sy) const {
+	int script = -1;
+	for (size_t i = 0; i < rgd.triggers.size(); i++) {
+		if (!triggerActive(i))
+			continue;
+		const std::vector<double> q = triggerOutline(cam, i);
+		const size_t n = q.size() / 2;
+		bool in = false;
+		for (size_t a = 0, b = n - 1; a < n; b = a++)
+			if ((q[2 * a + 1] > sy) != (q[2 * b + 1] > sy) &&
+			        sx < (q[2 * b] - q[2 * a]) * (sy - q[2 * a + 1]) / (q[2 * b + 1] - q[2 * a + 1]) + q[2 * a])
+				in = !in;
+		if (!in)
+			continue;
+		if (rgd.triggers[i].type != RgdTrigger::kScript)
+			return (int)i;
+		script = (int)i;
+	}
+	return script;
+}
+
+double RoomAssets::headingTo(const double point[3]) const {
+	return atan2(point[1] - nod.camera[1], point[0] - nod.camera[0]);
 }
 
 int RoomAssets::nounAt(const PanoCamera &cam, double sx, double sy) const {

@@ -38,6 +38,14 @@ struct RoomAssets {
 	bool load(const SpkArchive &cdn, uint32_t id, std::string *err);
 	/// A camera for this view looking along `heading` (radians) with a viewport of w x h.
 	PanoCamera camera(double heading, int w = 640, int h = 416) const;
+	/// Outline of trigger `i` (rgd.triggers) on the screen of `cam` as x,y pairs; empty if it is behind the camera.
+	std::vector<double> triggerOutline(const PanoCamera &cam, size_t i) const;
+	/// True if trigger `i` does something from this view (a room has switches back to every one of its views).
+	bool triggerActive(size_t i) const;
+	/// Trigger under a screen pixel of `cam` (an exit, a view switch or a room script spot), -1 if none. Exits and view switches win over script spots.
+	int triggerAt(const PanoCamera &cam, double sx, double sy) const;
+	/// Heading from this view's camera towards a world point (feet).
+	double headingTo(const double point[3]) const;
 	/// Noun under a screen pixel of `cam` (0 = nothing).
 	int nounAt(const PanoCamera &cam, double sx, double sy) const;
 	/// Look description of a noun in the context tree (empty if none).

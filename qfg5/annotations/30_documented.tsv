@@ -93,3 +93,6 @@
 43F130	Screen_FrameColour	-	(rect, colour): solid 1 px frame
 43F2A0	Screen_HalveRect	-	darkens a rectangle, c = c/2
 472230	QGTalkMgr_Draw	-	(?) per frame: caption box and text, talker panels
+492E70	NavSet_CheckTriggers	-	walked segment vs the RGD trigger polygons: exit -> pending (room,view,entry) in g_app+0xD0; view switch; room script
+48F2A0	NavSet_CrossesTrigger	-	(?) does the step cross this trigger polygon
+460FB0	QGApp_RoomTrigger	-	type 2 trigger: room object vtbl+0x24 (character, id)

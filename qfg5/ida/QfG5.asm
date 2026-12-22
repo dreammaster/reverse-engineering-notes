@@ -151168,8 +151168,9 @@ sub_460ED0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; type 2 trigger: room object vtbl+0x24 (character, id)
 
-sub_460FB0      proc near               ; CODE XREF: sub_492E70+F4↓p
+QGApp_RoomTrigger proc near             ; CODE XREF: NavSet_CheckTriggers+F4↓p
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -151190,7 +151191,7 @@ arg_4           = dword ptr  8
                 test    ecx, ecx
                 jz      short loc_460FE7
 
-loc_460FD7:                             ; CODE XREF: sub_460FB0+35↓j
+loc_460FD7:                             ; CODE XREF: QGApp_RoomTrigger+35↓j
                 mov     esi, [ecx+8]
                 push    edi
                 push    ebx
@@ -151199,12 +151200,12 @@ loc_460FD7:                             ; CODE XREF: sub_460FB0+35↓j
                 mov     ecx, esi
                 jnz     short loc_460FD7
 
-loc_460FE7:                             ; CODE XREF: sub_460FB0+25↑j
+loc_460FE7:                             ; CODE XREF: QGApp_RoomTrigger+25↑j
                 pop     edi
                 pop     esi
                 pop     ebx
                 retn    8
-sub_460FB0      endp
+QGApp_RoomTrigger endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -191756,9 +191757,9 @@ QGGame_v034_NewQGScript endp
 
 ; =============== S U B R O U T I N E =======================================
 
-; slot 14 (+0x38) Fwd_app args=2 heap=- subs=g_app
+; slot +0x38 ChangeRoom(const int dest[3] = {room, view, entry}, mode): sets g_app+0xC4, +0xCC=mode, +0xD0..+0xD8
 
-QGGame_v038_Fwd_app proc near           ; DATA XREF: .rdata:0050D750↓o
+QGGame_ChangeRoom proc near             ; DATA XREF: .rdata:0050D750↓o
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -191778,7 +191779,7 @@ arg_4           = dword ptr  8
                 mov     ecx, [ecx+8]
                 mov     [eax+8], ecx
                 retn    8
-QGGame_v038_Fwd_app endp
+QGGame_ChangeRoom endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -219557,7 +219558,7 @@ loc_48B342:                             ; CODE XREF: sub_48B280+AA↑j
                 push    edx
                 push    edi
                 mov     byte ptr [esp+68h+var_4], 1
-                call    sub_492E70
+                call    NavSet_CheckTriggers
                 mov     ecx, [esp+58h+var_C]
                 mov     large fs:0, ecx
                 pop     edi
@@ -225316,10 +225317,11 @@ sub_48F270      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (?) does the step cross this trigger polygon
 ; Attributes: bp-based frame fuzzy-sp
 
-; int __stdcall sub_48F2A0(int, int, int, double, double, int)
-sub_48F2A0      proc near               ; CODE XREF: sub_492E70+C8↓p
+; int __stdcall NavSet_CrossesTrigger(int, int, int, double, double, int)
+NavSet_CrossesTrigger proc near         ; CODE XREF: NavSet_CheckTriggers+C8↓p
 
 var_9C          = dword ptr -9Ch
 var_98          = dword ptr -98h
@@ -225394,7 +225396,7 @@ arg_1C          = dword ptr  24h
                 mov     ebx, [ebp+arg_8]
                 lea     edi, [edx+1Ch]
 
-loc_48F32B:                             ; CODE XREF: sub_48F2A0+1AE↓j
+loc_48F32B:                             ; CODE XREF: NavSet_CrossesTrigger+1AE↓j
                 mov     eax, [edi]
                 mov     edx, [esi+101Ch]
                 lea     ecx, [eax+eax*2]
@@ -225458,7 +225460,7 @@ loc_48F32B:                             ; CODE XREF: sub_48F2A0+1AE↓j
                 test    ah, 1
                 jnz     loc_48F46D
 
-loc_48F3E3:                             ; CODE XREF: sub_48F2A0+133↑j
+loc_48F3E3:                             ; CODE XREF: NavSet_CrossesTrigger+133↑j
                 fcom    ds:dbl_50DF58
                 fnstsw  ax
                 test    ah, 41h
@@ -225473,11 +225475,11 @@ loc_48F3E3:                             ; CODE XREF: sub_48F2A0+133↑j
                 jmp     short loc_48F404
 ; ---------------------------------------------------------------------------
 
-loc_48F402:                             ; CODE XREF: sub_48F2A0+14E↑j
+loc_48F402:                             ; CODE XREF: NavSet_CrossesTrigger+14E↑j
                 fstp    st
 
-loc_48F404:                             ; CODE XREF: sub_48F2A0+F0↑j
-                                        ; sub_48F2A0+F2↑j ...
+loc_48F404:                             ; CODE XREF: NavSet_CrossesTrigger+F0↑j
+                                        ; NavSet_CrossesTrigger+F2↑j ...
                 mov     eax, [esp+0ACh+var_80]
                 mov     ecx, [esp+0ACh+var_7C]
                 mov     edx, [esp+0ACh+var_78]
@@ -225499,10 +225501,10 @@ loc_48F404:                             ; CODE XREF: sub_48F2A0+F0↑j
                 mov     [esp+0ACh+var_9C], eax
                 jl      loc_48F32B
 
-loc_48F454:                             ; CODE XREF: sub_48F2A0+7F↑j
+loc_48F454:                             ; CODE XREF: NavSet_CrossesTrigger+7F↑j
                 xor     eax, eax
 
-loc_48F456:                             ; CODE XREF: sub_48F2A0+252↓j
+loc_48F456:                             ; CODE XREF: NavSet_CrossesTrigger+252↓j
                 mov     ecx, [esp+0ACh+var_C]
                 mov     large fs:0, ecx
                 pop     edi
@@ -225513,10 +225515,10 @@ loc_48F456:                             ; CODE XREF: sub_48F2A0+252↓j
                 retn    20h ; ' '
 ; ---------------------------------------------------------------------------
 
-loc_48F46D:                             ; CODE XREF: sub_48F2A0+13D↑j
+loc_48F46D:                             ; CODE XREF: NavSet_CrossesTrigger+13D↑j
                 fstp    st
 
-loc_48F46F:                             ; CODE XREF: sub_48F2A0+15E↑j
+loc_48F46F:                             ; CODE XREF: NavSet_CrossesTrigger+15E↑j
                 fld     qword ptr [ebx+8]
                 fld     qword ptr [ebx]
                 fsub    qword ptr [esp+0ACh+var_54]
@@ -225567,7 +225569,7 @@ loc_48F46F:                             ; CODE XREF: sub_48F2A0+15E↑j
                 pop     ebp
                 retn    20h ; ' '
 ; } // starts at 48F2A0
-sub_48F2A0      endp
+NavSet_CrossesTrigger endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -230331,9 +230333,10 @@ sub_492CB0      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; walked segment vs the RGD trigger polygons: exit -> pending (room,view,entry) in g_app+0xD0; view switch; room script
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_492E70      proc near               ; CODE XREF: sub_48B280+192↑p
+NavSet_CheckTriggers proc near          ; CODE XREF: sub_48B280+192↑p
 
 var_4A          = byte ptr -4Ah
 var_49          = byte ptr -49h
@@ -230381,7 +230384,7 @@ arg_C           = dword ptr  14h
                 mov     [esp+58h+var_40], edx
                 mov     [esp+58h+var_3C], eax
 
-loc_492ED4:                             ; CODE XREF: sub_492E70+1B4↓j
+loc_492ED4:                             ; CODE XREF: NavSet_CheckTriggers+1B4↓j
                 mov     ecx, [edi+48h]
                 mov     edx, [esp+58h+var_48]
                 mov     eax, [edi+58h]
@@ -230420,7 +230423,7 @@ loc_492ED4:                             ; CODE XREF: sub_492E70+1B4↓j
                 push    ebx             ; int
                 push    esi             ; int
                 mov     ecx, edi
-                call    sub_48F2A0
+                call    NavSet_CrossesTrigger
                 test    eax, eax
                 jz      loc_493010
                 mov     eax, [esi]
@@ -230435,11 +230438,11 @@ loc_492ED4:                             ; CODE XREF: sub_492E70+1B4↓j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 push    edx
                 push    eax
-                call    sub_460FB0
+                call    QGApp_RoomTrigger
                 jmp     loc_493010
 ; ---------------------------------------------------------------------------
 
-loc_492F6E:                             ; CODE XREF: sub_492E70+DD↑j
+loc_492F6E:                             ; CODE XREF: NavSet_CheckTriggers+DD↑j
                 mov     ecx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     eax, [ecx+144h]
                 test    eax, eax
@@ -230448,10 +230451,10 @@ loc_492F6E:                             ; CODE XREF: sub_492E70+DD↑j
                 jmp     short loc_492F85
 ; ---------------------------------------------------------------------------
 
-loc_492F83:                             ; CODE XREF: sub_492E70+10C↑j
+loc_492F83:                             ; CODE XREF: NavSet_CheckTriggers+10C↑j
                 xor     eax, eax
 
-loc_492F85:                             ; CODE XREF: sub_492E70+111↑j
+loc_492F85:                             ; CODE XREF: NavSet_CheckTriggers+111↑j
                 cmp     [ebp+arg_0], eax
                 jnz     loc_493010
                 fld     qword ptr [esp+58h+var_28]
@@ -230469,7 +230472,7 @@ loc_492F85:                             ; CODE XREF: sub_492E70+111↑j
                 jmp     short loc_493010
 ; ---------------------------------------------------------------------------
 
-loc_492FBB:                             ; CODE XREF: sub_492E70+DA↑j
+loc_492FBB:                             ; CODE XREF: NavSet_CheckTriggers+DA↑j
                 mov     edx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     eax, [edx+144h]
                 test    eax, eax
@@ -230478,10 +230481,10 @@ loc_492FBB:                             ; CODE XREF: sub_492E70+DA↑j
                 jmp     short loc_492FD2
 ; ---------------------------------------------------------------------------
 
-loc_492FD0:                             ; CODE XREF: sub_492E70+159↑j
+loc_492FD0:                             ; CODE XREF: NavSet_CheckTriggers+159↑j
                 xor     eax, eax
 
-loc_492FD2:                             ; CODE XREF: sub_492E70+15E↑j
+loc_492FD2:                             ; CODE XREF: NavSet_CheckTriggers+15E↑j
                 cmp     [ebp+arg_0], eax
                 jnz     short loc_493010
                 fld     qword ptr [esp+58h+var_28]
@@ -230501,8 +230504,8 @@ loc_492FD2:                             ; CODE XREF: sub_492E70+15E↑j
                 mov     dword ptr [esp+58h+var_38+4], eax
                 mov     dword ptr [esp+58h+var_30], ecx
 
-loc_493010:                             ; CODE XREF: sub_492E70+CF↑j
-                                        ; sub_492E70+E0↑j ...
+loc_493010:                             ; CODE XREF: NavSet_CheckTriggers+CF↑j
+                                        ; NavSet_CheckTriggers+E0↑j ...
                 mov     ecx, [esp+58h+var_48]
                 mov     eax, [esp+58h+var_44]
                 add     ecx, 4
@@ -230511,7 +230514,7 @@ loc_493010:                             ; CODE XREF: sub_492E70+CF↑j
                 mov     [esp+58h+var_44], eax
                 jnz     loc_492ED4
 
-loc_49302A:                             ; CODE XREF: sub_492E70+3F↑j
+loc_49302A:                             ; CODE XREF: NavSet_CheckTriggers+3F↑j
                 mov     al, [esp+58h+var_4A]
                 test    al, al
                 jz      short loc_49307B
@@ -230535,7 +230538,7 @@ loc_49302A:                             ; CODE XREF: sub_492E70+3F↑j
                 retn    10h
 ; ---------------------------------------------------------------------------
 
-loc_49307B:                             ; CODE XREF: sub_492E70+1C0↑j
+loc_49307B:                             ; CODE XREF: NavSet_CheckTriggers+1C0↑j
                 mov     al, [esp+58h+var_49]
                 test    al, al
                 jz      short loc_4930A3
@@ -230545,14 +230548,14 @@ loc_49307B:                             ; CODE XREF: sub_492E70+1C0↑j
                 mov     edx, g_app      ; Global QGApp instance (0x608 bytes). +8 IDirectDraw, +0x18 hInstance, +0x1C hWnd, +0x28..0x40 cursors, +0x4C 'sigs' flag, +0x7C autorun flag, +0x90/+0x94 screen size 640x480
                 mov     dword ptr [edx+0C8h], 1
 
-loc_4930A3:                             ; CODE XREF: sub_492E70+211↑j
+loc_4930A3:                             ; CODE XREF: NavSet_CheckTriggers+211↑j
                 pop     edi
                 pop     esi
                 pop     ebx
                 mov     esp, ebp
                 pop     ebp
                 retn    10h
-sub_492E70      endp
+NavSet_CheckTriggers endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -283563,7 +283566,7 @@ QGScript_SetCallback endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4B7210      proc near               ; CODE XREF: sub_460FB0+2C↑p
+sub_4B7210      proc near               ; CODE XREF: QGApp_RoomTrigger+2C↑p
 
 arg_4           = dword ptr  8
 
@@ -414951,7 +414954,7 @@ SEH_48F0D0:                             ; DATA XREF: sub_48F0D0+2↑o
 ; END OF FUNCTION CHUNK FOR sub_48F0D0
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_48F2A0
+; START OF FUNCTION CHUNK FOR NavSet_CrossesTrigger
 
 loc_500580:                             ; DATA XREF: .rdata:stru_51C008↓o
 ; __unwind { // SEH_48F2A0              ; void *
@@ -414974,11 +414977,11 @@ loc_50059B:                             ; DATA XREF: .rdata:0051C020↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_48F2A0:                             ; DATA XREF: sub_48F2A0+8↑o
+SEH_48F2A0:                             ; DATA XREF: NavSet_CrossesTrigger+8↑o
                 mov     eax, offset stru_51BFE8
                 jmp     ___CxxFrameHandler
 ; } // starts at 500580
-; END OF FUNCTION CHUNK FOR sub_48F2A0
+; END OF FUNCTION CHUNK FOR NavSet_CrossesTrigger
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_48F520
@@ -432926,7 +432929,7 @@ QGGame_vtbl     dd offset QGGame_WorldLookup
                 dd offset QGGame_NewScript
                 dd offset QGGame_v030_NewQGScript
                 dd offset QGGame_v034_NewQGScript
-                dd offset QGGame_v038_Fwd_app
+                dd offset QGGame_ChangeRoom
                 dd offset QGGame_v03C_Fwd_sys_566540
                 dd offset QGGame_v040_Fwd_sys_566540
                 dd offset QGGame_v044_Fwd_sys_566540
@@ -433480,7 +433483,7 @@ dbl_50E008      dq 0.08715574299999999  ; DATA XREF: Nav_RegionBit4+178B↑r
 dbl_50E010      dq 10.0                 ; DATA XREF: Nav_RegionBit4+18F4↑r
                                         ; Nav_RegionBit4+18FE↑r ...
 dbl_50E018      dq 0.1                  ; DATA XREF: Nav_RegionBit4+1C27↑r
-                                        ; sub_492E70+8A↑r
+                                        ; NavSet_CheckTriggers+8A↑r
 dbl_50E020      dq 9.999999999999999e59 ; DATA XREF: sub_48EC80+378↑r
 dbl_50E028      dq 4.0                  ; DATA XREF: sub_48EC80+24A↑r
                                         ; sub_48F0D0+A8↑r
@@ -433491,7 +433494,7 @@ dbl_50E040      dq -0.01                ; DATA XREF: sub_490E00+239↑r
 dbl_50E048      dq 16.0                 ; DATA XREF: sub_491460+4AB↑r
 dbl_50E050      dq 18.0                 ; DATA XREF: sub_491460+87B↑r
 dbl_50E058      dq 0.005555555555555556 ; DATA XREF: sub_491460+892↑r
-dbl_50E060      dq -0.1                 ; DATA XREF: sub_492E70+A6↑r
+dbl_50E060      dq -0.1                 ; DATA XREF: NavSet_CheckTriggers+A6↑r
 dbl_50E068      dq 100.0                ; DATA XREF: sub_4930B0+B1↑r
                 dd 2 dup(0)
 dword_50E078    dd 0E0742680h           ; DATA XREF: sub_4978B0+28D↑r
@@ -441141,7 +441144,7 @@ stru_51BFC0     FuncInfoV1 <19930520h, 1, offset stru_51BFE0, 0, 0, 0, 0>
 stru_51BFE0     UnwindMapEntry <-1, offset loc_500560>
                                         ; DATA XREF: .rdata:stru_51BFC0↑o
 stru_51BFE8     FuncInfoV1 <19930520h, 4, offset stru_51C008, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_48F2A0:SEH_48F2A0↑o
+                                        ; DATA XREF: NavSet_CrossesTrigger:SEH_48F2A0↑o
                 align 8
 stru_51C008     UnwindMapEntry <-1, offset loc_500580>
                                         ; DATA XREF: .rdata:stru_51BFE8↑o

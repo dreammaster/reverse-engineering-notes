@@ -3,7 +3,12 @@
 // A window on the room views: left click looks, right click acts (the caption shows the line the engine would speak), arrows or dragging turn,
 // Page Up / Page Down change the view, Esc quits. Room scripts, characters and overlay graphics are not shown.
 //
-// --script runs without a window: commands separated by ';' are "look x y", "act x y", "turn degrees", "next", "shot file.png".
+// Exits and view switches (the polygons the hero walks into) are followed by right clicking them, or left clicking where there is no noun;
+// X outlines them (green = another room, yellow = another view, grey = a spot only the room's script knows about) and lists the ways out;
+// the number keys take them, which also reaches the ones lying below the screen edge. Backspace returns to where you came from.
+//
+// --script runs without a window: commands separated by ';' are "look x y", "act x y", "turn degrees", "next", "shot file.png",
+// "exits" (list the triggers), "face n" (turn towards trigger n), "take n" (way out n), "back", "outlines" (toggle).
 #include "../caption.h"
 #include "../game.h"
 #include "../render.h"
@@ -25,7 +30,8 @@ namespace {
 
 enum {
 	kWidth = 640,
-	kHeight = 416
+	kHeight = 416,
+	kWorldMapRoom = 900   // no room files: exits there open the world map
 };
 
 struct Viewer {
@@ -39,8 +45,10 @@ struct Viewer {
 	Caption caption;
 	uint32_t captionEnd;                  // game clock at which the caption goes away
 	double heading;
+	bool outlines;
+	std::vector<std::pair<size_t, double> > history;   // views left through a way out, with the heading there
 
-	Viewer() : index(0), captionEnd(0), heading(0) {
+	Viewer() : index(0), captionEnd(0), heading(0), outlines(false) {
 	}
 
 	bool open(const std::string &dataDir) {
@@ -89,6 +97,95 @@ struct Viewer {
 		return true;
 	}
 
+	/// Face a world point, as far as the panorama allows.
+	void face(const double point[3]) {
+		heading = assets->headingTo(point);
+		turn(0);
+	}
+
+	void faceTrigger(size_t i) {
+		const std::vector<double> &p = assets->rgd.triggers[i].poly;
+		double centre[3] = {0, 0, 0};
+		for (size_t k = 0; k < p.size(); k++)
+			centre[k % 3] += p[k] / (p.size() / 3);
+		face(centre);
+	}
+
+	int triggerAt(int x, int y) const {
+		return assets->triggerAt(assets->camera(heading, kWidth, kHeight), x, y);
+	}
+
+	/// Where a trigger leads, in words.
+	std::string describe(const RgdTrigger &t) const {
+		char text[64];
+		if (t.type == RgdTrigger::kScript)
+			snprintf(text, sizeof text, "room script spot %d", t.id);
+		else if (t.type == RgdTrigger::kView)
+			snprintf(text, sizeof text, "to view %d", assets->room * 10 + t.view);
+		else if (t.room == kWorldMapRoom)
+			snprintf(text, sizeof text, "to the world map");
+		else
+			snprintf(text, sizeof text, "to room %d (view %d)", t.room, t.room * 10 + t.view);
+		return text;
+	}
+
+	/// Take an exit or view switch. False if the trigger leads nowhere the viewer can go.
+	bool follow(size_t i) {
+		const RgdTrigger t = assets->rgd.triggers[i];   // a copy: entering replaces the room
+		if (t.type == RgdTrigger::kScript || (t.type == RgdTrigger::kExit && t.room == kWorldMapRoom))
+			return false;
+		const uint32_t pano = (t.type == RgdTrigger::kExit ? t.room : assets->room) * 10 + t.view;
+		const std::vector<uint32_t>::const_iterator it = std::find(panos.begin(), panos.end(), pano);
+		if (it == panos.end())
+			return false;
+		const double before = heading;
+		const std::pair<size_t, double> from(index, heading);
+		if (!enter(it - panos.begin()))
+			return false;
+		history.push_back(from);
+		if (t.type == RgdTrigger::kView) {
+			heading = before;   // keep looking the same way
+			turn(0);
+		} else if (assets->hasRgd && (size_t)t.entry < assets->rgd.entries.size()) {
+			face(assets->rgd.entries[t.entry].pos);   // look at where the hero comes in
+		}
+		return true;
+	}
+
+	bool back() {
+		if (history.empty())
+			return false;
+		const std::pair<size_t, double> from = history.back();
+		if (!enter(from.first))
+			return false;
+		history.pop_back();
+		heading = from.second;
+		turn(0);
+		return true;
+	}
+
+	/// The exits and view switches of this view, one per destination: what the number keys take.
+	std::vector<size_t> ways() const {
+		std::vector<size_t> list;
+		std::vector<std::string> seen;
+		for (size_t i = 0; i < assets->rgd.triggers.size(); i++) {
+			const RgdTrigger &t = assets->rgd.triggers[i];
+			if (t.type == RgdTrigger::kScript || !assets->triggerActive(i))
+				continue;
+			const std::string where = describe(t);
+			if (std::find(seen.begin(), seen.end(), where) != seen.end())
+				continue;
+			seen.push_back(where);
+			list.push_back(i);
+		}
+		return list;
+	}
+
+	bool take(size_t number) {
+		const std::vector<size_t> list = ways();
+		return number >= 1 && number <= list.size() && follow(list[number - 1]);
+	}
+
 	/// Turn the view, keeping it inside a panorama that does not go all the way round.
 	void turn(double radians) {
 		heading += radians;
@@ -122,6 +219,9 @@ struct Viewer {
 
 	void click(int x, int y, int verb) {
 		const int noun = nounAt(x, y);
+		const int trigger = triggerAt(x, y);
+		if (trigger >= 0 && (verb == kVerbAct || noun <= 0) && follow(trigger))
+			return;
 		if (noun > 0)
 			speak(game->clickNoun(assets->contextTree, noun, verb));
 	}
@@ -133,11 +233,65 @@ struct Viewer {
 	std::vector<uint8_t> compose() {
 		renderer->beginFrame();
 		std::vector<uint8_t> px = renderer->rgba();
+		if (outlines) {
+			drawOutlines(px);
+			drawWays(px);
+		}
 		if (captionShown()) {
 			const uint8_t white[3] = {255, 255, 255};
 			captionDraw(*font, caption, px, kWidth, kHeight, white);
 		}
 		return px;
+	}
+
+	void drawWays(std::vector<uint8_t> &px) const {
+		const uint8_t color[3] = {255, 255, 160};
+		const std::vector<size_t> list = ways();
+		for (size_t i = 0; i < list.size(); i++) {
+			const std::string line = std::to_string(i + 1) + ": " + describe(assets->rgd.triggers[list[i]]);
+			font->draw(px, kWidth, kHeight, 8, kHeight - 8 - (int)(list.size() - 1 - i) * font->lineHeight(), line, color);
+		}
+	}
+
+	void drawOutlines(std::vector<uint8_t> &px) const {
+		static const uint8_t colors[3][3] = {{64, 255, 64}, {255, 224, 0}, {160, 160, 160}};   // by trigger type
+		const PanoCamera cam = assets->camera(heading, kWidth, kHeight);
+		for (size_t i = 0; i < assets->rgd.triggers.size(); i++) {
+			if (!assets->triggerActive(i))
+				continue;
+			const std::vector<double> q = assets->triggerOutline(cam, i);
+			const size_t n = q.size() / 2;
+			for (size_t a = 0; a < n; a++) {
+				const size_t b = (a + 1) % n;
+				drawLine(px, q[2 * a], q[2 * a + 1], q[2 * b], q[2 * b + 1], colors[assets->rgd.triggers[i].type]);
+			}
+		}
+	}
+
+	static void drawLine(std::vector<uint8_t> &px, double x0, double y0, double x1, double y1, const uint8_t *color) {
+		// clip to the screen first: corners near the camera project far outside it
+		const double dx = x1 - x0, dy = y1 - y0;
+		const double p[4] = {-dx, dx, -dy, dy}, q[4] = {x0, kWidth - 1 - x0, y0, kHeight - 1 - y0};
+		double from = 0, to = 1;
+		for (int k = 0; k < 4; k++) {
+			if (p[k] == 0) {
+				if (q[k] < 0)
+					return;
+			} else if (p[k] < 0) {
+				from = std::max(from, q[k] / p[k]);
+			} else {
+				to = std::min(to, q[k] / p[k]);
+			}
+		}
+		if (from > to)
+			return;
+		const int steps = 1 + (int)((to - from) * std::max(fabs(dx), fabs(dy)));
+		for (int s = 0; s <= steps; s++) {
+			const double t = from + (to - from) * s / steps;
+			uint8_t *d = &px[4 * ((size_t)(y0 + t * dy + 0.5) * kWidth + (size_t)(x0 + t * dx + 0.5))];
+			for (int c = 0; c < 3; c++)
+				d[c] = color[c];
+		}
 	}
 };
 
@@ -156,8 +310,42 @@ bool runScript(Viewer &v, const std::string &script) {
 		if ((!strcmp(word, "look") || !strcmp(word, "act")) && sscanf(cmd.c_str(), "%*s %d %d", &x, &y) == 2) {
 			const size_t said = v.game->dialog().size();
 			const int noun = v.nounAt(x, y);
+			const int trigger = v.triggerAt(x, y);
+			const std::string spot = trigger >= 0 ? v.describe(v.assets->rgd.triggers[trigger]) : "";
+			const size_t view = v.index;
 			v.click(x, y, word[0] == 'l' ? kVerbLook : kVerbAct);
-			printf("%s %d %d: noun %d: %s\n", word, x, y, noun, v.game->dialog().size() > said ? v.game->dialog().back().text.c_str() : "(nothing)");
+			if (v.index != view)
+				printf("%s %d %d: went %s\n", word, x, y, spot.c_str());
+			else
+				printf("%s %d %d: noun %d%s%s: %s\n", word, x, y, noun, spot.empty() ? "" : ", spot ", spot.c_str(),
+				       v.game->dialog().size() > said ? v.game->dialog().back().text.c_str() : "(nothing)");
+		} else if (!strcmp(word, "exits")) {
+			const PanoCamera cam = v.assets->camera(v.heading, kWidth, kHeight);
+			for (size_t i = 0; i < v.assets->rgd.triggers.size(); i++) {
+				const std::vector<double> q = v.assets->triggerOutline(cam, i);
+				double x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+				for (size_t k = 0; k + 1 < q.size(); k += 2) {
+					x0 = std::min(x0, q[k]);
+					x1 = std::max(x1, q[k]);
+					y0 = std::min(y0, q[k + 1]);
+					y1 = std::max(y1, q[k + 1]);
+				}
+				printf("trigger %zu: %s", i, v.describe(v.assets->rgd.triggers[i]).c_str());
+				if (q.empty())
+					printf(" (behind)\n");
+				else
+					printf(" x %.0f..%.0f y %.0f..%.0f\n", x0, x1, y0, y1);
+			}
+		} else if (!strcmp(word, "face") && sscanf(cmd.c_str(), "%*s %d", &x) == 1 && x >= 0 && (size_t)x < v.assets->rgd.triggers.size()) {
+			v.faceTrigger(x);
+		} else if (!strcmp(word, "take") && sscanf(cmd.c_str(), "%*s %d", &x) == 1) {
+			const bool went = v.take(x);
+			printf("take %d: %s %u\n", x, went ? "now in view" : "stayed in view", v.panos[v.index]);
+		} else if (!strcmp(word, "back")) {
+			const bool went = v.back();
+			printf("back: %s %u\n", went ? "now in view" : "stayed in view", v.panos[v.index]);
+		} else if (!strcmp(word, "outlines")) {
+			v.outlines = !v.outlines;
 		} else if (!strcmp(word, "turn") && sscanf(cmd.c_str(), "%*s %lf", &deg) == 1) {
 			v.turn(deg * M_PI / 180);
 		} else if (!strcmp(word, "next")) {
@@ -186,14 +374,21 @@ struct Window {
 
 Window g_window;
 
+/// The window title names the view and, over an exit, where it leads.
+void retitle(HWND hwnd, int trigger) {
+	Viewer &v = *g_window.viewer;
+	char title[160];
+	snprintf(title, sizeof title, "Quest for Glory V - room %d (view %u)%s%s", v.assets->room, v.panos[v.index], trigger >= 0 ? " - " : "",
+	         trigger >= 0 ? v.describe(v.assets->rgd.triggers[trigger]).c_str() : "");
+	SetWindowTextA(hwnd, title);
+}
+
 void redraw(HWND hwnd) {
 	Viewer &v = *g_window.viewer;
 	g_window.bgra = v.compose();
 	for (size_t i = 0; i + 3 < g_window.bgra.size(); i += 4)
 		std::swap(g_window.bgra[i], g_window.bgra[i + 2]);
-	char title[128];
-	snprintf(title, sizeof title, "Quest for Glory V - room %d (view %u)", v.assets->room, v.panos[v.index]);
-	SetWindowTextA(hwnd, title);
+	retitle(hwnd, -1);
 	InvalidateRect(hwnd, NULL, FALSE);
 }
 
@@ -263,7 +458,10 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 			POINT p;
 			GetCursorPos(&p);
 			ScreenToClient(hwnd, &p);
-			SetCursor(LoadCursor(NULL, v.nounAt(p.x, p.y) > 0 ? IDC_HAND : IDC_ARROW));
+			const int trigger = v.triggerAt(p.x, p.y);
+			const bool usable = trigger >= 0 && v.assets->rgd.triggers[trigger].type != RgdTrigger::kScript;
+			retitle(hwnd, trigger);
+			SetCursor(LoadCursor(NULL, usable ? IDC_UPARROW : v.nounAt(p.x, p.y) > 0 ? IDC_HAND : IDC_ARROW));
 			return TRUE;
 		}
 		break;
@@ -273,6 +471,15 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 			redraw(hwnd);
 		} else if (wparam == VK_PRIOR || wparam == VK_NEXT) {
 			changeView(hwnd, wparam == VK_PRIOR ? -1 : 1);
+		} else if (wparam == VK_BACK) {
+			if (v.back())
+				redraw(hwnd);
+		} else if (wparam >= '1' && wparam <= '9') {
+			if (v.take(wparam - '0'))
+				redraw(hwnd);
+		} else if (wparam == 'X') {
+			v.outlines = !v.outlines;
+			redraw(hwnd);
 		} else if (wparam == VK_ESCAPE) {
 			DestroyWindow(hwnd);
 		}

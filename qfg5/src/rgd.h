@@ -31,7 +31,21 @@ struct RgdRegion {
 	std::vector<std::vector<int32_t> > neighbours;   /* all regions across each edge (788 edges in the game data have 2, 13 have 3); neighbour[i] = first or -1 */
 };
 
+/* A polygon the walking character can cross (table at hdr[4], handled by sub_492E70). */
+struct RgdTrigger {
+	enum Type {
+		kExit = 0,     /* go to (room, view, entry) */
+		kView = 1,     /* switch to view `view` of this room */
+		kScript = 2    /* call the room object's vtable +0x24 with `id` */
+	};
+	int type;
+	int room, view, entry;       /* kExit: the destination; kView: only `view` */
+	int id;                      /* kScript */
+	std::vector<double> poly;    /* x,y,z triples (position table); flat on the floor or an upright doorway */
+};
+
 struct RgdFile {
+	std::vector<RgdTrigger> triggers;
 	std::vector<RgdRegion> regions;
 	uint32_t hdr[24];                 /* raw header words */
 	uint32_t numRegions;              /* hdr[2]; 16-byte records at hdr[3] (not decoded) */

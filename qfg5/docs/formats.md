@@ -336,7 +336,8 @@ Header = 24 u32 (`hdr[i]` at byte `4*i`):
 | 10 | 92 = start of the region polygon blob (up to `hdr[12]`) |
 | 15 / 16 | count / offset of the **position table**: 3 x f64 |
 | 8 | offset of a table `{u32 count; u32 0..count-1}` (identity list of regions, 202556) ends at the neighbour records (`hdr[8]+4+4*count` = first neighbour record) |
-| 4, 5, 7, 17-22 | other tables not decoded (4/5: small lists of offsets and ids, 19-21: three 3600-byte tables) |
+| 4 / 5 | offset of the **trigger table** (u32 count, u32 offset per record); 5 = the first record (see *Triggers* below) |
+| 7, 17-22 | other tables not decoded (19-21: three 3600-byte tables) |
 
 **Region record** (72 bytes): f64 A, f64 B (plane constants of the floor and the ceiling), f64 0.3 (step height), f64 0.8 (agent radius?), f64 0.342 (= sin 20 deg, max slope),
 f64 ~0 (-3e-5), u32 **plane index** (into the position table: the unit plane normal `n`), u32 vertex count, u32 offset of its polygon in the blob, u32 own index, u32 flags, u32 flags (copy).
@@ -348,6 +349,23 @@ vertex `i` of the polygon is the start vertex of edge `i`, and edge `i` leads to
 (adjacency graph for path finding). So regions are the walk mesh: 3-4 sided polygons in (x,y) with a floor height; the engine standing position is inside one region.
 **Validated:** with `rgd_find_region` (point in polygon), all 69 entry points of set 200 lie inside their own region, and 2499 of 2628 entries over all 111 files (95 %; the rest sit on overlapping
 levels or edges - region choice needs the z hint).
+
+### Triggers, exits and room changes
+
+The table at `hdr[4]` is `u32 n; u32 offset[n]`; each record is `u32 type, a, b, c, d, nv; u32 position[nv]` (indices into the position table), a polygon the walking
+character crosses (`sub_492E70`, crossing test `sub_48F2A0`). Flat polygons lie on the floor, upright ones stand in doorways.
+
+| type | meaning | fields |
+|---|---|---|
+| 0 | **exit** | destination room `a` (again in `d`), view `b` (panorama `a*10+b`), entry point `c` in the destination room's RGD. Room 900 has no files: the world map |
+| 1 | **view switch** | view `b` of the same room. A pair of neighbouring polygons switches back and forth; each room has them for all of its views |
+| 2 | **room script** | calls the room object's vtable +0x24 with (character, `c`/`d` = id) - doors, quest spots, scripted exits |
+
+Two records have type -1 and are skipped. In all 111 files: 54 exits (35 to rooms, every one with an existing panorama and entry index; 19 to the world map), 86 view
+switches, 178 script triggers. So most room changes are not plain exits: the room's script decides and calls **ChangeRoom**, engine vtable slot +0x38
+`(const int dest[3] = {room, view, entry}, mode)`, which (like an exit trigger) sets the flag `g_app+0xC4`, mode `+0xCC` and the destination `+0xD0..+0xD8`; the change
+happens at the next frame. Room210's script makes those calls for rooms 200 and 230 among others.
+`roomwin` follows exits and view switches (not the script ones).
 
 Positions are world points in feet (the same coordinate system as the NOD camera); the first ones in room 200 are unit-length vectors (directions) rather than points.
 **Camera validation:** projecting the 67 entry points of room 200 through the panorama camera and sweeping azimuth sign/offset, the ZZZ depth of the projected ground pixel divided by the

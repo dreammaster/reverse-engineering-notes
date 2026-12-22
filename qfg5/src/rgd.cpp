@@ -76,6 +76,33 @@ bool rgdParse(const uint8_t *d, size_t size, RgdFile &o) {
 			r.neighbours.push_back(all);
 		}
 	}
+	/* triggers: u32 count, u32 offset[count]; record = u32 type, a, b, c, d, n, u32 position[n] */
+	o.triggers.clear();
+	uint32_t nTrig = 0;
+	if (o.hdr[4] && (!rd(d, size, o.hdr[4], &nTrig, 4) || nTrig > 1024))
+		return false;
+	for (uint32_t i = 0; i < nTrig; i++) {
+		uint32_t at, w[6];
+		if (!rd(d, size, o.hdr[4] + 4 + 4 * (size_t)i, &at, 4) || !rd(d, size, at, w, sizeof w))
+			return false;
+		if (w[0] > RgdTrigger::kScript)
+			continue;   // two records of type -1 in the game data
+		RgdTrigger t;
+		t.type = (int)w[0];
+		t.room = t.type == RgdTrigger::kExit ? (int)w[1] : 0;
+		t.view = t.type == RgdTrigger::kScript ? 0 : (int)w[2];
+		t.entry = t.type == RgdTrigger::kExit ? (int)w[3] : 0;
+		t.id = t.type == RgdTrigger::kScript ? (int)w[4] : 0;
+		if (w[5] > 64)
+			return false;
+		for (uint32_t k = 0; k < w[5]; k++) {
+			uint32_t pi;
+			if (!rd(d, size, at + 24 + 4 * (size_t)k, &pi, 4) || pi >= posN)
+				return false;
+			t.poly.insert(t.poly.end(), &o.positions[(size_t)pi * 3], &o.positions[(size_t)pi * 3] + 3);
+		}
+		o.triggers.push_back(t);
+	}
 	o.hasPlannerTables = false;
 	if (o.hdr[17] && o.hdr[18] && o.hdr[18] < 4096) {
 		uint32_t n = o.hdr[18];

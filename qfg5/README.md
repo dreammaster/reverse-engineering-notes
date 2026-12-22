@@ -44,5 +44,7 @@ python tools/gen_tables.py      # regenerate src/qfg5_flags.h and src/qfg5_rooms
 build\roomwin "D:\GOG Games\Quest for Glory 5\DATA" 2100
 ```
 
-Left click looks, right click acts, the arrow keys or dragging turn, Page Up / Page Down change the view, Esc quits. It shows the panoramas, the
-outlined nouns and the captions; room scripts, characters and overlay graphics are not part of it.
+Left click looks, right click acts, the arrow keys or dragging turn, Page Up / Page Down change the view, Esc quits. Exits are followed by right
+clicking them; X outlines them and lists them with numbers (the number keys take them), Backspace goes back. It shows the panoramas, the outlined
+nouns and the captions; room scripts, characters and overlay graphics are not part of it, so ways that a room's script opens (doors, most
+building entrances) do not work.
