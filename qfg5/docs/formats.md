@@ -675,3 +675,6 @@ The **item verb is the item's noun number**: the word at `+8` of the item table 
 * Data check: of the 4566 context-tree lines on outlined nouns, 3654 use verb 1 or 4, 378 an item noun and 448 verb 8 (conversation topics,
   inferred from the data). The `Say(tree 0, ...)` calls seen at the end of `sub_4585F0` / in `sub_457080` are special cases for particular items and
   the hero (tree 0 = QGGame slot +0x120, lazily `NewMessageTree(0)`), not a fallback for scenery.
+
+In the port, `Game::clickNoun(tree, noun, verb)` offers the click to `roomClickHandler` and otherwise speaks the context tree's line, and
+`Game::enterRoom(tree)` speaks the arrival narration. No room handler is translated yet for hotspots (see `docs/room_click_probe.tsv`).

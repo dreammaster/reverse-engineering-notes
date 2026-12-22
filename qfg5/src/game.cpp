@@ -455,6 +455,19 @@ bool Game::say(int tree, int noun, int verb, int cond, std::function<void()> onD
 	return queueLine(tree, noun, verb, cond, 0, onDone);
 }
 
+bool Game::clickNoun(int tree, int noun, int verb) {
+	if (noun <= 0)
+		return false;
+	ClickEvent event = verb == 1 ? kEventLook : verb == 4 ? kEventAct : kEventItem;
+	if (roomClickHandler && roomClickHandler(noun, verb, event))
+		return true;
+	return say(tree, noun, verb, 0);
+}
+
+bool Game::enterRoom(int tree) {
+	return say(tree, 0, 209, 0);
+}
+
 int Game::execute(ScriptAtom &a) {
 	char buf[64];
 	switch (a.type) {

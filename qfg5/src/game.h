@@ -110,6 +110,13 @@ struct GameParticle {
 	}
 };
 
+/* Event types of a click message (+0x14, sub_4585F0). The special item cases (giving, fighting, key items: 10, 12, 15, 16) are not modelled. */
+enum ClickEvent {
+	kEventLook = 9,
+	kEventAct = 13,
+	kEventItem = 14
+};
+
 class Game : public ScriptHost {
 public:
 	Game();
@@ -177,6 +184,14 @@ public:
 	/* QGGame slot +0x134 Say(tree, noun, verb, cond, onDone, ...) called by room code: speaks the line with key noun/verb/cond/1 of the message tree (loaded with addTree) and calls `onDone` when its time is up.
 	   Returns false if the tree or key is missing (the engine reports that too; onDone is then not called). The line appears in dialog() with its voice file name. */
 	bool say(int tree, int noun, int verb, int cond, std::function<void()> onDone = std::function<void()>());
+	/* A click on a panorama noun (sub_4585F0): the room's handler gets it first; when it does not take it, the context tree's line (noun, verb,
+	   cond 0) is spoken. `tree` is the room context tree (qgRoomContextTree), loaded with addTree; `verb` is 1 (look), 4 (act) or the noun of the
+	   used item. Returns true when the room took the click or a line was spoken. */
+	bool clickNoun(int tree, int noun, int verb);
+	std::function<bool(int noun, int verb, ClickEvent event)> roomClickHandler;   /* returns true when the room takes the click */
+	/* The arrival narration of QGGame_SetRoomContext: noun 0, verb 209 of the context tree (only some rooms have one). The engine speaks it only
+	   when bit 12 of QGGame+0xB8 is set; the caller decides that. */
+	bool enterRoom(int tree);
 	/* Which sub-message (seq) the next Say of a key speaks: QGMessageTree_NextIndex. The key's first node holds the mode (0 = 1..n then one silent turn, 1 = 1..n looping, 2 = random)
 	   and n (subCount); the cursor per key starts at 1 and lives as long as the Game (the original keeps it in the tree node). Returns 0 for a silent turn, -1 if the key does not exist.
 	   With `lineCycling` off every Say speaks seq 1. */

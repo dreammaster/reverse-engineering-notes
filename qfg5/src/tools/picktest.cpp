@@ -1,5 +1,6 @@
 // picktest <CDN.SPK> <panoId> <headingDeg> [out.png | -click <x> <y>]: prints a character map of the nouns picked on a 64x26 grid of the room view
 #include "../ftr.h"
+#include "../game.h"
 #include "../gfx.h"
 #include "../pano.h"
 #include "../qgm.h"
@@ -60,8 +61,20 @@ int main(int argc, char **argv) {
 			fprintf(stderr, "message tree %d unavailable\n", treeId);
 			return 1;
 		}
-		const QgmNode *act = qgmFind(context, noun, kVerbAct, 0, 1);
-		printf("noun %d (tree %d)\nlook: %s\nact:  %s\n", noun, treeId, nounLookText(context, noun).c_str(), act ? act->text.c_str() : "");
+		Game game;
+		game.addTree(treeId, context);
+		printf("noun %d (tree %d)\n", noun, treeId);
+		if (game.enterRoom(treeId))
+			printf("arrival: %s\n", game.dialog().back().text.c_str());
+		const int verbs[2] = {kVerbLook, kVerbAct};
+		for (int i = 0; i < 2; i++) {
+			if (game.clickNoun(treeId, noun, verbs[i])) {
+				const DialogLine &d = game.dialog().back();
+				printf("verb %d: %s [%s]\n", verbs[i], d.text.c_str(), d.voice.c_str());
+			} else {
+				printf("verb %d: no line\n", verbs[i]);
+			}
+		}
 		return 0;
 	}
 	if (argc > 4) {
