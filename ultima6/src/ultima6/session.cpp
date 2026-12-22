@@ -1042,8 +1042,8 @@ void Game::command(int key) {
 			return;
 		}
 	}
-	if (_world.game != GameId::Ultima6 && !_internalKey && (key == KEY_ENTER || (key > 32 && key < 127 && !(c >= 'A' && c <= 'Z')))) {
-		// Enter, the digits that are no party member's number and every other printable key (the digits, the punctuation, tried in both running originals): "what?"
+	if (!_internalKey && (key == KEY_ENTER || (key > 32 && key < 127 && !(c >= 'A' && c <= 'Z')))) {
+		// Enter, the digits that are no party member's number and every other printable key (the digits, the punctuation, tried in the three running originals): "what?"
 		message("what?\n");
 		prompt();
 		return;
@@ -1234,10 +1234,7 @@ void Game::command(int key) {
 		message("Save game? ");
 		_confirmSave = true;
 		break;
-	case KEY_ESC: // (only the originals of the spin-offs pass on Escape; in Ultima VI nothing is compared)
-		if (_world.game == GameId::Ultima6)
-			break;
-		[[fallthrough]];
+	case KEY_ESC: // (Escape passes in all three running originals)
 	case ' ':
 		message("Pass!\n");
 		_world.actors.moves[_world.actors.partyRoster[_member]] = 0; // loc_14395: the leader's moves are set to 0
