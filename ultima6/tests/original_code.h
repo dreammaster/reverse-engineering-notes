@@ -89,6 +89,10 @@ public:
 		segOff(flat, seg, off);
 		_stubs[Cpu8086::linear(seg, off)] = {argBytes, std::move(f)};
 	}
+	/** The same for code put outside the executable (a driver): `linear` = segment * 16 + offset. */
+	void stubAt(uint32_t linear, int argBytes, std::function<void(Cpu8086 &)> f) {
+		_stubs[linear] = {argBytes, std::move(f)};
+	}
 	/** Where the stack of a call is: a segment of its own by default; with stackSeg = DS_SEG the pointers to a routine's locals (lea ax,[bp+x]; mov bx,ax; mov ax,[bx]) work as they do in the game (SS = DS). */
 	uint16_t stackSeg = 0, stackTop = 0xF000;
 	/** `f` is run each time the routine at `flat` is entered (it does not replace it). */

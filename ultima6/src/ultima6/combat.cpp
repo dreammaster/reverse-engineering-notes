@@ -1,4 +1,5 @@
 #include "ultima6/combat.h"
+#include "ultima6/flight.h"
 
 #include "files/converse.h"
 #include "ultima6/describe.h"
@@ -467,10 +468,16 @@ bool Combat::attack(int attacker, int defender) {
 // halberd 0x2F reach two squares but are not missiles)
 bool Combat::isMissile(int attacker, int defender, int weapon) const {
 	int ka = _world.actorObject(attacker), kd = _world.actorObject(defender);
-	if (ka < 0 || kd < 0 || weapon == 0x28 || weapon == 0x2F)
+	if (ka < 0 || kd < 0)
+		return false;
+	return flies(weapon, (int)_world.objects[kd].x - (int)_world.objects[ka].x, (int)_world.objects[kd].y - (int)_world.objects[ka].y);
+}
+
+bool Combat::flies(int weapon, int dx, int dy) {
+	if (weapon == 0x28 || weapon == 0x2F)
 		return false;
 	static const int MISSILES[] = {0x21, 0x25, 0x29, 0x2A, 0x31, 0x32, 0x53, 0x5B, 0x4F, 0x50};
-	bool missile = std::abs((int)_world.objects[ka].x - (int)_world.objects[kd].x) > 1 || std::abs((int)_world.objects[ka].y - (int)_world.objects[kd].y) > 1;
+	bool missile = std::abs(dx) > 1 || std::abs(dy) > 1;
 	for (int m : MISSILES)
 		missile |= weapon == m;
 	return missile;
@@ -549,12 +556,59 @@ static bool seInvulnerable(const World &w, int actor) {
 	return actor == 0x1F || actor == 0x2F || actor == 0x37 || actor == 0x21 || actor == 0x0B || actor == 0x19 || actor == 0x23;
 }
 
-bool Combat::attackWith(int attacker, int defender, int weapon, bool commanded, int weaponObj) {
-	(void)weaponObj;
-	int ka = _world.actorObject(attacker), kd = _world.actorObject(defender);
-	if (ka < 0 || kd < 0)
+// sub_2BB89: the three bolts of the triple crossbow, the target's square and the two beside it
+static void tripleFan(int ax, int ay, int tx, int ty, int fx[3], int fy[3]) {
+	static const uint8_t FAN[121] = {0x42, 0x52, 0x52, 0x52, 0x52, 0x62, 0x63, 0x63, 0x63, 0x63, 0x64, 0x41, 0x42, 0x52, 0x52, 0x52, 0x62, 0x63, 0x63, 0x63, 0x64, 0x74, 0x41, 0x41, 0x42, 0x52, 0x52, 0x62, 0x63,
+									 0x63, 0x64, 0x74, 0x74, 0x41, 0x41, 0x41, 0x42, 0x52, 0x62, 0x63, 0x64, 0x74, 0x74, 0x74, 0x41, 0x41, 0x41, 0x41, 0x42, 0x62, 0x64, 0x74, 0x74, 0x74, 0x74, 0x40, 0x40, 0x40,
+									 0x40, 0x40, 0x00, 0x04, 0x04, 0x04, 0x04, 0x04, 0x30, 0x30, 0x30, 0x30, 0x20, 0x26, 0x06, 0x05, 0x05, 0x05, 0x05, 0x30, 0x30, 0x30, 0x20, 0x27, 0x26, 0x16, 0x06, 0x05, 0x05,
+									 0x05, 0x30, 0x30, 0x20, 0x27, 0x27, 0x26, 0x16, 0x16, 0x06, 0x05, 0x05, 0x30, 0x20, 0x27, 0x27, 0x27, 0x26, 0x16, 0x16, 0x16, 0x06, 0x05, 0x20, 0x27, 0x27, 0x27, 0x27, 0x26,
+									 0x16, 0x16, 0x16, 0x16, 0x06};
+	static const int DX[16] = {0, 1, 1, 1, 0, -1, -1, -1, -1, -1, 0, 1, 1, 1, 0, -1};
+	static const int DY[16] = {-1, -1, 0, 1, 1, 1, 0, -1, 0x38, 2, 0x44, 2, 0x54, 2, 0x59, 2};
+	int ddx = tx - ax, ddy = ty - ay;
+	int dir = (ddx >= -5 && ddx <= 5 && ddy >= -5 && ddy <= 5) ? FAN[(ddy + 5) * 11 + (ddx + 5)] : 0;
+	fx[0] = tx;
+	fy[0] = ty;
+	fx[1] = tx + DX[dir >> 4];
+	fy[1] = ty + DY[dir >> 4];
+	fx[2] = tx + DX[dir & 15];
+	fy[2] = ty + DY[dir & 15];
+}
+
+// fire_missile 2BB89: what is drawn flying. Arrows and bolts, the two wands' own, a cannon ball, the lightning of a 0x21 and of the creatures that attack from afar; any other weapon
+// flies as itself
+int Combat::missileShape(int attacker, int weapon, int weaponObj) const {
+	const uint16_t *first = _world.baseTile.firstTile;
+	if (weapon == 0x29 || weapon == 0x36)
+		return first[0x37];
+	if (weapon == 0x2A || weapon == 0x32)
+		return first[0x38];
+	if (weapon == 0x4F)
+		return 0x188;
+	if (weapon == 0x50)
+		return 0x189;
+	if (weapon == 0x19C)
+		return 0x18F;
+	int held = weaponObj;
+	if (held < 0) {
+		std::vector<int> inv;
+		_world.inventory(attacker, inv);
+		for (int i : inv)
+			if (_world.objects[i].type == weapon && (held < 0 || _world.objects[i].location() == ObjRecord::READIED))
+				held = i;
+	}
+	if (weapon == 0x21 || (held < 0 && rangeOf(weapon) > 1))
+		return 0x18E;
+	return held < 0 ? 0 : first[_world.objects[held].type] + _world.objects[held].frame;
+}
+
+bool Combat::attackWith(int attacker, int defender, int weapon, bool commanded, int weaponObj, int atX, int atY) {
+	int ka = _world.actorObject(attacker), kd = defender < 0 ? -1 : _world.actorObject(defender);
+	if (ka < 0 || (defender >= 0 && kd < 0))
 		return false;
-	bool missile = isMissile(attacker, defender, weapon);
+	bool missile = defender >= 0 ? isMissile(attacker, defender, weapon) : flies(weapon, atX - (int)_world.objects[ka].x, atY - (int)_world.objects[ka].y);
+	if (defender < 0 && !missile)
+		return false; // (a swing at the air)
 	// the triple crossbow (perform_attack 2D38D): it fires as many bolts as the shooter carries, three at the most, and nothing at all without any
 	int bolts = 0;
 	if (_world.game == GameId::Ultima6 && weapon == 0x32) {
@@ -570,11 +624,11 @@ bool Combat::attackWith(int attacker, int defender, int weapon, bool commanded, 
 	if (onSwing && !missile)
 		onSwing(defender);
 	int ax = _world.objects[ka].x, ay = _world.objects[ka].y, az = _world.objects[ka].z;
-	int tx = _world.objects[kd].x, ty = _world.objects[kd].y;
+	int tx = defender < 0 ? atX : _world.objects[kd].x, ty = defender < 0 ? atY : _world.objects[kd].y;
 	int victim = defender;
-	bool hit = hitCheck(attacker, defender, weapon);
-	bool recheck = false; // var_10 == -1: the shot was off its aim
-	if (!hit && missile) {
+	bool hit = defender >= 0 && hitCheck(attacker, defender, weapon);
+	bool recheck = defender < 0; // var_10 == -1: the shot was off its aim, or had nobody to aim at
+	if (!hit && missile && defender >= 0) {
 		recheck = true;
 		tx += roll(0, 2) - 1;
 		ty += roll(0, 2) - 1;
@@ -585,6 +639,19 @@ bool Combat::attackWith(int attacker, int defender, int weapon, bool commanded, 
 		std::vector<std::pair<int, int>> path;
 		int reach = std::max(rangeOf(weapon), distance(std::abs(tx - ax), std::abs(ty - ay)));
 		bool arrived = _world.boltPath(az, ax, ay, tx, ty, reach, path);
+		if (_world.game == GameId::Ultima6 && onFly) {
+			std::vector<std::pair<int, int>> goals(1, std::make_pair(tx, ty));
+			if (weapon == 0x32) {
+				int fx[3], fy[3];
+				tripleFan(ax, ay, tx, ty, fx, fy);
+				goals.clear();
+				for (int i = 0; i < bolts; ++i)
+					goals.push_back(std::make_pair(fx[i], fy[i]));
+			}
+			const int shape = missileShape(attacker, weapon, weaponObj);
+			if (shape)
+				onFly(shape, 0, az, ax, ay, goals, reach);
+		}
 		if (!arrived) {
 			recheck = true;
 			landX = path.empty() ? ax : path.back().first;
@@ -668,16 +735,8 @@ bool Combat::attackWith(int attacker, int defender, int weapon, bool commanded, 
 		// sub_2BB89 (the fan: the table at ds:19AC, rows by the target's distance north or south of the shooter and columns by its distance east or west, gives two directions, one in each
 		// nibble; the two other bolts land one square off the target in those directions, the offsets being ds:01A2 and ds:01AA) and the loop of perform_attack 2D66B-2D6D9: the first bolt
 		// is the shot as it was decided, each of the others looks at its own square, rolls its own hit check (even with nobody there) and does the full damage of the weapon
-		static const uint8_t FAN[121] = {0x42, 0x52, 0x52, 0x52, 0x52, 0x62, 0x63, 0x63, 0x63, 0x63, 0x64, 0x41, 0x42, 0x52, 0x52, 0x52, 0x62, 0x63, 0x63, 0x63, 0x64, 0x74, 0x41, 0x41, 0x42, 0x52, 0x52, 0x62, 0x63,
-										 0x63, 0x64, 0x74, 0x74, 0x41, 0x41, 0x41, 0x42, 0x52, 0x62, 0x63, 0x64, 0x74, 0x74, 0x74, 0x41, 0x41, 0x41, 0x41, 0x42, 0x62, 0x64, 0x74, 0x74, 0x74, 0x74, 0x40, 0x40, 0x40,
-										 0x40, 0x40, 0x00, 0x04, 0x04, 0x04, 0x04, 0x04, 0x30, 0x30, 0x30, 0x30, 0x20, 0x26, 0x06, 0x05, 0x05, 0x05, 0x05, 0x30, 0x30, 0x30, 0x20, 0x27, 0x26, 0x16, 0x06, 0x05, 0x05,
-										 0x05, 0x30, 0x30, 0x20, 0x27, 0x27, 0x26, 0x16, 0x16, 0x06, 0x05, 0x05, 0x30, 0x20, 0x27, 0x27, 0x27, 0x26, 0x16, 0x16, 0x16, 0x06, 0x05, 0x20, 0x27, 0x27, 0x27, 0x27, 0x26,
-										 0x16, 0x16, 0x16, 0x16, 0x06};
-		static const int DX[16] = {0, 1, 1, 1, 0, -1, -1, -1, -1, -1, 0, 1, 1, 1, 0, -1};
-		static const int DY[16] = {-1, -1, 0, 1, 1, 1, 0, -1, 0x38, 2, 0x44, 2, 0x54, 2, 0x59, 2};
-		int ddx = tx - ax, ddy = ty - ay;
-		int dir = (ddx >= -5 && ddx <= 5 && ddy >= -5 && ddy <= 5) ? FAN[(ddy + 5) * 11 + (ddx + 5)] : 0;
-		const int fx[3] = {tx, tx + DX[dir >> 4], tx + DX[dir & 15]}, fy[3] = {ty, ty + DY[dir >> 4], ty + DY[dir & 15]};
+		int fx[3], fy[3];
+		tripleFan(ax, ay, tx, ty, fx, fy);
 		int damage = weaponDamageOf(weapon);
 		if (damage < 0)
 			damage = 1;
@@ -693,6 +752,18 @@ bool Combat::attackWith(int attacker, int defender, int weapon, bool commanded, 
 				killedAny |= strike(attacker, who, damage, commanded);
 		}
 		return killedAny;
+	}
+	// perform_attack 2D75D: the boomerang flies back from where it was aimed, whatever it did there
+	struct Return {
+		std::function<void()> fly;
+		~Return() {
+			if (fly)
+				fly();
+		}
+	} comesBack;
+	if (_world.game == GameId::Ultima6 && weapon == 0x31 && onFly) {
+		const int shape = _world.baseTile.firstTile[0x31];
+		comesBack.fly = [=]() { onFly(shape, FLIGHT_RETURN, az, tx, ty, std::vector<std::pair<int, int>>(1, std::make_pair(ax, ay)), 100); };
 	}
 	if (!hit || victim < 0)
 		return false;

@@ -506,11 +506,19 @@ int main(int argc, char **argv) {
 	std::unique_ptr<Ultima6::Ultima6::Game> session(new Ultima6::Ultima6::Game(world));
 	session->saveDir = saveDir;
 	session->sound = sound;
+	const bool idleAnimation = !(keys || shot); // a window: the map goes on moving (water, fire, the cycling palette) while a key is waited for
+	// a frame of a missile in flight: the original's come as fast as it can draw them and make their little noise (APPROX 131)
+	std::function<void()> flightFrame = [&]() {
+		session->render(screen);
+		backend->present(screen);
+		backend->delay(12);
+	};
+	if (idleAnimation)
+		session->animationFrame = flightFrame;
 	if (id == Ultima6::GameId::MartianDreams && !created && haveSave)
 		session->mdLoadState();
 
 	bool running = true;
-	const bool idleAnimation = !(keys || shot); // a window: the map goes on moving (water, fire, the cycling palette) while a key is waited for
 	unsigned lastTick = backend->ticks();
 	const unsigned redrawMs = id == Ultima6::GameId::Ultima6 ? 55 : 40;
 	// a click on the map walks on while the button is held: a step about every 440 ms in Ultima VI, every 200 ms in the spin-offs (counted in the running originals)
@@ -532,6 +540,8 @@ int main(int argc, char **argv) {
 			session.reset(new Ultima6::Ultima6::Game(world));
 			session->saveDir = saveDir;
 			session->sound = sound;
+			if (idleAnimation)
+				session->animationFrame = flightFrame;
 			if (id == Ultima6::GameId::MartianDreams && saved)
 				session->mdLoadState();
 			session->continueFrom(window, lines);

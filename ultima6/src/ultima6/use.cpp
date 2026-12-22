@@ -1,3 +1,4 @@
+#include "ultima6/flight.h"
 #include "ultima6/session.h"
 
 #include "ultima6/describe.h"
@@ -235,9 +236,12 @@ void Game::useObject(int idx) {
 		std::vector<std::pair<int, int>> path;
 		bool reached = _world.boltPath(z, o.x, o.y, o.x + CX[dir] * di, o.y + CY[dir] * di, 5, path);
 		int ex = path.empty() ? o.x : path.back().first, ey = path.empty() ? o.y : path.back().second;
+		flyMissiles(0x18F, 0, z, o.x, o.y, {{o.x + CX[dir] * di, o.y + CY[dir] * di}}, 5);
 		if (!reached) {
 			ex += CX[dir];
 			ey += CY[dir];
+			std::vector<int> ignored; // (blast_actors 0x189: the cannon takes no notice of who is in it)
+			blastActors(ex, ey, ignored);
 		}
 		std::vector<int> top;
 		_world.objectsAt(ex & mask, ey & mask, z, top);
@@ -950,7 +954,7 @@ void Game::triggerTrap(int idx) {
 	} else if (which == 2) {
 		message("Bomb!\n");
 		std::vector<int> hit;
-		blastActors(tx, ty, hit);
+		blastActors(tx, ty, hit, 0x17E);
 		for (int t : hit)
 			if (t < 0x100) {
 				_combat.applyDamage(0, t, 1 + (int)(_rng.next() % 20));
@@ -959,7 +963,7 @@ void Game::triggerTrap(int idx) {
 	} else {
 		message("Gas!\n");
 		std::vector<int> hit;
-		blastActors(tx, ty, hit);
+		blastActors(tx, ty, hit, 0x17C);
 		for (int t : hit)
 			if (t < 0x100) {
 				a.status[t] |= 0x08;
@@ -976,8 +980,12 @@ void Game::triggerTrap(int idx) {
 }
 
 // sub_38962 (the explosion 0x189): the people on the squares sixteen scatter bolts (reach 3) from a square cross, and on the square itself
-void Game::blastActors(int tx, int ty, std::vector<int> &out) {
+void Game::blastActors(int tx, int ty, std::vector<int> &out, int piece) {
 	static const int8_t SX[16] = {2, 1, 0, 1, -1, -1, -2, -1, 0, -1, -2, -2, 2, 2, 1, 1}, SY[16] = {-1, 2, -2, -1, 2, -1, 0, 1, 2, -2, -1, 1, 1, 0, 1, -2};
+	std::vector<std::pair<int, int>> goals;
+	for (int b = 0; b < 16; ++b)
+		goals.push_back({tx + SX[b], ty + SY[b]});
+	flyMissiles(piece, FLIGHT_BURST | FLIGHT_BANG, z, tx, ty, goals, 3); // the pieces fly
 	bool hit[ObjList::ACTORS] = {};
 	auto mark = [&](int qx, int qy) {
 		std::vector<int> there;
@@ -1328,6 +1336,10 @@ void Game::dropAt(int tx, int ty) {
 		message("\nNot possible\n");
 		prompt();
 		return;
+	}
+	{ // cmd_drop: the thing is seen flying to where it is put (line_of_fire)
+		const World::Obj &thing = _world.objects[idx];
+		flyMissiles(_world.baseTile.firstTile[thing.type] + thing.frame, 0, z, _world.objects[mk].x, _world.objects[mk].y, {{tx, ty}}, 8);
 	}
 	World::Obj &o = _world.objects[idx];
 	bool stack = _world.isStackable(o.type);

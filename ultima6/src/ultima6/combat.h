@@ -44,6 +44,8 @@ public:
 	std::function<void(int, int)> onSfx;
 	/** Called when a blow is struck with a weapon that is not a missile (perform_attack 2D63A), with the one it is struck at. */
 	std::function<void(int)> onSwing;
+	/** Ultima VI: missiles of shape `tile` fly on level z from (x, y) towards the squares given, as far as `reach` lets each (fly_missile); `flags` are FLIGHT_*. */
+	std::function<void(int tile, int flags, int z, int x, int y, const std::vector<std::pair<int, int>> &goals, int reach)> onFly;
 	/** Savage Empire: a lit grenade or device goes off at (x, y) (explode_grenade, explode_device; the flag says device). */
 	std::function<void(int, int, bool)> onExplode;
 	/** Savage Empire: a thing (an object index) is struck for so much (sub_2A99B on a thing: trees, webs ...). */
@@ -63,6 +65,8 @@ public:
 	static const CreatureStats *stats(int type);
 	static int weaponDamageOf(int type); // -1 if the object type is no weapon
 	static int armourOf(int type);
+	/** fire_missile: the tile that flies for a shot with `weapon`, 0 for nothing to see. */
+	int missileShape(int attacker, int weapon, int weaponObj) const;
 	/** sub_2AFFB: the distance between two squares that are dx and dy apart (a table; 8 and over for squares that are far). */
 	static int distance(int dx, int dy);
 	/** Martian Dreams' weapons that spend ammunition (sub_1ADCA): the type of the ammunition, 0 for the others. */
@@ -103,7 +107,10 @@ public:
 	/** One attack; prints what happened. True if the defender died. */
 	bool attack(int attacker, int defender);
 	/** The same with a chosen weapon type (the attacker's own type for bare hands, the ship for cannons). */
-	bool attackWith(int attacker, int defender, int weapon, bool commanded = false, int weaponObj = -1);
+	/** With `defender` -1 the shot goes at the square (atX, atY), where nobody is (fire_missile): the ammunition is spent, a thrown thing lands there, whoever is in the way can be struck. */
+	bool attackWith(int attacker, int defender, int weapon, bool commanded = false, int weaponObj = -1, int atX = 0, int atY = 0);
+	/** Is a blow with `weapon` at a square dx and dy away one that flies? */
+	static bool flies(int weapon, int dx, int dy);
 	/** Savage Empire's attack_with_weapon (sub_2B47D) and the flight of sub_29B5A: `weapon` (a type; the attacker's own for bare hands) at the square (tx, ty): 2 out of range, 3 not possible, else 0. `aimed` is the actor a fighter has chosen (target_object); -1 takes what stands there. */
 	int seAttack(int attacker, int weapon, int tx, int ty, bool commanded, int aimed = -1);
 	int seTargetObject(int attacker, int x, int y, int &victim) const; // sub_28E5B: the living actor on a square, else the topmost thing (its object index); -1 for none

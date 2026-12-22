@@ -1,3 +1,4 @@
+#include "ultima6/flight.h"
 #include "ultima6/session.h"
 
 #include "ultima6/describe.h"
@@ -130,6 +131,44 @@ bool Game::spellSpecial(const Magic::SpellInfo &spell, int caster, int tx, int t
 			object = here[i];
 			break;
 		}
+	// what flies from the caster to the target first (cast_spell_effect's arguments to spell_effect_result, spell_reappear, spell_telekinesis, spell_energy_field and spell_mass_kill)
+	int missile = 0;
+	switch (index) {
+	case 3: case 5: case 6: case 19: case 21: case 25: case 32: case 33: case 40: case 48: case 52: case 64: case 69: case 80: case 81: case 88:
+		missile = 0x17F;
+		break;
+	case 4: case 37: case 38: case 54: case 67: case 70: case 85: case 102:
+		missile = 0x18B;
+		break;
+	case 8:
+		missile = 0x18D;
+		break;
+	case 17:
+		missile = 0x236;
+		break;
+	case 18: case 55:
+		missile = 0x17C;
+		break;
+	case 20: case 56:
+		missile = 0x17D;
+		break;
+	case 34: case 51:
+		missile = 0x17E;
+		break;
+	case 65:
+		missile = 0x189;
+		break;
+	case 68: case 96: case 103: case 115: case 116:
+		missile = 0x188;
+		break;
+	case 101:
+		missile = 0x18C;
+		break;
+	}
+	const int casterObject = _world.actorObject(caster);
+	const bool aimed = spell.select == Magic::SEL_LOCATION || spell.select == Magic::SEL_LOCATION_PROJ || target >= 0 || object >= 0;
+	if (missile && casterObject >= 0 && aimed)
+		flyMissiles(missile, 0, z, _world.objects[casterObject].x, _world.objects[casterObject].y, {{tx, ty}}, 8);
 	switch (index) {
 	case 0: { // Create Food: 1-10 food (0x81) for the caster
 		int n = 1 + _rng.next() % 10;
@@ -213,6 +252,13 @@ bool Game::spellSpecial(const Magic::SpellInfo &spell, int caster, int tx, int t
 			return true;
 		}
 		static const int8_t SX[16] = {2, 1, 0, 1, -1, -1, -2, -1, 0, -1, -2, -2, 2, 2, 1, 1}, SY[16] = {-1, 2, -2, -1, 2, -1, 0, 1, 2, -2, -1, 1, 1, 0, 1, -2};
+		{ // blast_actors: the pieces
+			std::vector<std::pair<int, int>> goals;
+			for (int b = 0; b < 16; ++b)
+				goals.push_back({tx + SX[b], ty + SY[b]});
+			const int piece = index == 116 ? 0x18C : index == 103 || index == 115 ? 0x18A : index == 65 ? 0x17E : index == 38 ? 0x17D : 0x17F;
+			flyMissiles(piece, FLIGHT_BURST | FLIGHT_BANG, z, tx, ty, goals, 3);
+		}
 		bool hit[ObjList::ACTORS] = {};
 		auto mark = [&](int qx, int qy) {
 			std::vector<int> there;
@@ -359,6 +405,12 @@ bool Game::spellSpecial(const Magic::SpellInfo &spell, int caster, int tx, int t
 			message("\nBlocked\n");
 			return true;
 		}
+		{ // sub_38BAE: nine strands
+			std::vector<std::pair<int, int>> goals;
+			for (int b = 0; b < 9; ++b)
+				goals.push_back({b < 8 ? tx + WX[b] : tx, b < 8 ? ty + WY[b] : ty});
+			flyMissiles(_world.baseTile.firstTile[0x35], FLIGHT_STAYS | FLIGHT_BANG, z, _world.objects[ck].x, _world.objects[ck].y, goals, 7);
+		}
 		for (int wx = tx - 1; wx <= tx + 1; ++wx)
 			for (int wy = ty - 1; wy <= ty + 1; ++wy)
 				placeOn(0x35, wx, wy);
@@ -419,6 +471,13 @@ bool Game::spellSpecial(const Magic::SpellInfo &spell, int caster, int tx, int t
 		int px[5] = {tx, tx + DX[hi & 7], tx + DX[lo & 7], tx + 2 * DX[hi & 7], tx + 2 * DX[lo & 7]};
 		int py[5] = {ty, ty + DY[hi & 7], ty + DY[lo & 7], ty + 2 * DY[hi & 7], ty + 2 * DY[lo & 7]};
 		bool hit[ObjList::ACTORS] = {};
+		{ // sub_38A7B: five bursts
+			std::vector<std::pair<int, int>> goals;
+			for (int b = 0; b < 5; ++b)
+				goals.push_back({px[b], py[b]});
+			const int piece = index == 83 ? 0x18D : index == 87 ? 0x17C : index == 98 ? 0x188 : 0x18C;
+			flyMissiles(piece, FLIGHT_BURST | FLIGHT_BANG, z, cx, cy, goals, 7);
+		}
 		for (int b = 0; b < 5; ++b) {
 			std::vector<std::pair<int, int>> squares;
 			_world.boltPath(z, cx, cy, px[b], py[b], 7, squares);
@@ -595,6 +654,7 @@ bool Game::spellSpecial(const Magic::SpellInfo &spell, int caster, int tx, int t
 				break;
 			std::vector<std::pair<int, int>> path;
 			int bk = _world.actorObject(best);
+			flyMissiles(0x188, 0, z, _world.objects[ck].x, _world.objects[ck].y, {{_world.objects[bk].x, _world.objects[bk].y}}, 8); // the next leap
 			if (!_world.boltPath(z, _world.objects[ck].x, _world.objects[ck].y, _world.objects[bk].x, _world.objects[bk].y, 8, path))
 				break;
 			current = best;

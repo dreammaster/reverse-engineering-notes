@@ -126,7 +126,10 @@ int main() {
 	tgtY = py;
 	int withExp = 0, failures = 0, runs = 0, hurt = 0;
 	const int weapons[] = {0x21, 0x24, 0x25, 0x26, 0x29, 0x2A, 0x31, 0x32, 0x36, 0x4F, 0x50};
+	for (int empty = 0; empty < 2; ++empty) // the second time the shot goes at the square with nobody on it
 	for (int weapon : weapons) {
+		tgtActor = empty ? -1 : defender;
+		w.moveObject(kd, px + dist, py + (empty ? 2 : 0), 0);
 		for (int seed = 1; seed <= 150; ++seed) {
 			BorlandRandom pat((uint16_t)(seed * 5 + weapon));
 			int dst = ((pat.next() & 3) == 0 ? 0x20 : (pat.next() & 3) == 0 ? 0x40 : 0), dhp = 1 + pat.next() % 12;
@@ -176,11 +179,11 @@ int main() {
 			}
 			consumed120 = 0;
 			rolls.clear();
-			o.setW(0x48F03, (uint16_t)defender); // word_48F03: the target (perform_attack copies it to word_4C4EE)
+			o.setW(0x48F03, (uint16_t)(empty ? 0xFFFF : defender)); // word_48F03: the target (perform_attack copies it to word_4C4EE)
 			o.setW(0x404AA, 0);
 			rngO.seed((uint16_t)seed);
 			rngE.seed((uint16_t)seed);
-			int tx = w.objects[kd].x, ty = w.objects[kd].y;
+			int tx = tgtX, ty = tgtY;
 			o.tracing = true; // (the addresses run are kept for the message of a failure)
 			o.executed.clear();
 			if (!o.call(0x2D13D, {0x120, (uint16_t)ty, (uint16_t)tx, (uint16_t)attacker})) {
@@ -199,7 +202,10 @@ int main() {
 			int oHp = o.cpu.read8(o.DS_SEG, (uint16_t)(0x66E4 + defender)), oSt = o.cpu.read8(o.DS_SEG, (uint16_t)(0x9FAB + defender));
 			w.actors.globals[8] = 100; // (karma does not go below 0)
 			int karmaBefore = w.actors.globals[8];
-			c.attackWith(attacker, defender, weapon, true);
+			if (empty)
+				c.attackWith(attacker, -1, weapon, true, -1, tx, ty);
+			else
+				c.attackWith(attacker, defender, weapon, true);
 			int eKarma = karmaBefore - w.actors.globals[8];
 			// (the engine's body is an object of its own: only the status, the hit points, the experience and the karma are compared)
 			int oAmmo = ammoType ? o.cpu.read8(o.DS_SEG, (uint16_t)(0x4EE4 + 2 * 0x121)) : 0, eAmmo = ammoType && !w.objects[ai].deleted ? w.objects[ai].quantity : 0;

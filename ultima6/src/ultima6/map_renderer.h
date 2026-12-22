@@ -2,6 +2,7 @@
 #define ULTIMA6_ULTIMA6_MAP_RENDERER_H
 
 #include "engine/framebuffer.h"
+#include "ultima6/flight.h"
 #include "ultima6/view.h"
 #include "ultima6/world.h"
 
@@ -42,6 +43,9 @@ public:
 	 * square lit 1 to 3 is shaded by the overlay tile 0x1BC + the light.
 	 */
 	void draw(Framebuffer &screen, int x, int y, int z, const ViewGrid &view, bool infravision);
+
+	/** Missiles in flight over Ultima VI's map, under what stands above (sub_37BBB) and the dark. */
+	std::vector<MissileSprite> missiles;
 
 	/** Martian Dreams' turn of the world in eighths of a turn (word_4115E): the quarter turns 2, 4 and 6 turn the cells of the view round the middle. */
 	void setTurn(int turn) {

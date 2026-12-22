@@ -263,6 +263,35 @@ void MapRenderer::drawU6View(const ViewGrid &view, int left, int top, int z, int
 					drawClockHands(cx * CELL_SIZE, cy * CELL_SIZE);
 			}
 		}
+	if (missiles.empty())
+		return;
+	// fly_missile: the sprites (entry 0x36 of the driver draws the turned picture with its middle at the place), then over the squares they touch the tiles that stand above and the dark
+	// again (sub_37BBB)
+	bool touched[CELLS][CELLS] = {};
+	for (const MissileSprite &m : missiles) {
+		if (m.tile < 0 || m.tile >= TileSet::COUNT)
+			continue;
+		uint8_t picture[256];
+		turnTile(_world.tiles.pixels[_remap[m.tile]], m.angle, m.cx, m.cy, picture);
+		for (int j = 0; j < CELL_SIZE; ++j)
+			for (int i = 0; i < CELL_SIZE; ++i) {
+				const int px = m.x - 8 + i, py = m.y - 8 + j;
+				if (px < 0 || py < 0 || px >= BUFFER_SIZE || py >= BUFFER_SIZE || picture[j * CELL_SIZE + i] == TileSet::TRANSPARENT_PIXEL)
+					continue;
+				_buffer[py * BUFFER_SIZE + px] = picture[j * CELL_SIZE + i];
+				touched[py / CELL_SIZE][px / CELL_SIZE] = true;
+			}
+	}
+	for (int cy = 0; cy < CELLS; ++cy)
+		for (int cx = 0; cx < CELLS; ++cx) {
+			if (!touched[cy][cx])
+				continue;
+			for (uint16_t w : chain[cy][cx])
+				if (fl.flags2[(w & 0x7FF) & (TileFlags::TILES - 1)] & 0x10)
+					drawTile(w & 0x7FF, cx * CELL_SIZE, cy * CELL_SIZE);
+			if (terrain[cy][cx] == ViewGrid::UNSEEN || terrain[cy][cx] == ViewGrid::DARK)
+				drawTile(ViewGrid::UNSEEN, cx * CELL_SIZE, cy * CELL_SIZE);
+		}
 }
 
 // sub_128E1: after the clock's tile (the first tile of type 0x9F) three pixels in colour word_402A8 (0): the middle (4, 14) of the tile and the tips of the hands, one step of the eight-way

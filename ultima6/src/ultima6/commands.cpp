@@ -238,6 +238,13 @@ void Game::attackAt(int tx, int ty) {
 			message("Out of range!\n");
 			sfx(0xC);
 		} else {
+			// what flies at a thing is seen on its way (and the boomerang coming back)
+			const int fx = me.x, fy = me.y, shape = Combat::flies(weapon, tx - fx, ty - fy) ? _combat.missileShape(attacker, weapon, weaponIdx) : 0;
+			if (shape && _world.game == GameId::Ultima6) {
+				flyMissiles(shape, 0, z, fx, fy, {{tx, ty}}, std::max(Combat::rangeOf(weapon), Combat::distance(std::abs(tx - fx), std::abs(ty - fy))));
+				if (weapon == 0x31)
+					flyMissiles(shape, FLIGHT_RETURN, z, tx, ty, {{fx, fy}}, 100);
+			}
 			if (ammo)
 				_world.removeFromInventory(attacker, ammo, 0, weapon == 0x32 ? 3 : 1);
 			int maxDamage = Combat::weaponDamageOf(weapon);
@@ -249,9 +256,11 @@ void Game::attackAt(int tx, int ty) {
 			hurtThing(thing, damage);
 		}
 	}
-	if (!done && target >= 0) {
-		int k = _world.actorObject(target);
-		int dx = std::abs((int)_world.objects[k].x - x), dy = std::abs((int)_world.objects[k].y - y);
+	// (Ultima VI: a square with nobody and nothing to strike is attacked as well, a missile flies there)
+	if (!done && (target >= 0 || (_world.game == GameId::Ultima6 && thing < 0))) {
+		int k = target >= 0 ? _world.actorObject(target) : -1;
+		const int aimX = k >= 0 ? (int)_world.objects[k].x : tx, aimY = k >= 0 ? (int)_world.objects[k].y : ty;
+		int dx = std::abs(aimX - x), dy = std::abs(aimY - y);
 		static const uint8_t DIST[8][8] = {{0, 1, 2, 3, 4, 5, 6, 7}, {1, 1, 2, 3, 4, 5, 6, 7}, {2, 2, 2, 3, 4, 5, 6, 7}, {3, 3, 3, 4, 5, 6, 7, 7},
 										   {4, 4, 4, 5, 6, 7, 7, 8}, {5, 5, 5, 6, 7, 7, 8, 8}, {6, 6, 6, 7, 7, 8, 8, 8}, {7, 7, 7, 7, 8, 8, 8, 8}};
 		if (dx >= 8 || dy >= 8 || DIST[dx][dy] > Combat::rangeOf(weapon)) {
@@ -259,12 +268,13 @@ void Game::attackAt(int tx, int ty) {
 			sfx(0xC); // sub_2D865 2D9F3
 		} else {
 			if (weapon != 0x19C) { // perform_attack 2D1DE: the attacker turns to the target, along the longer way (west, east, north or south)
-				int fx = _world.objects[k].x - _world.objects[_world.actorObject(attacker)].x, fy = _world.objects[k].y - _world.objects[_world.actorObject(attacker)].y;
+				int fx = aimX - (int)_world.objects[_world.actorObject(attacker)].x, fy = aimY - (int)_world.objects[_world.actorObject(attacker)].y;
 				int fdir = std::abs(fx) > std::abs(fy) ? (fx < 0 ? 6 : 2) : (fy < 0 ? 0 : 4);
 				_world.actors.movementFlags[attacker] = (uint8_t)((_world.actors.movementFlags[attacker] & 0xF8) | fdir); // (the facing is kept in the movement flags, perform_attack 2D293)
 				_actors.face(attacker, fdir);
 			}
-			int opp = _combat.isMissile(attacker, target, weapon) ? _combat.interferer(attacker, _timeStop > 0) : -1;
+			const World::Obj &from = _world.objects[_world.actorObject(attacker)];
+			int opp = Combat::flies(weapon, aimX - (int)from.x, aimY - (int)from.y) ? _combat.interferer(attacker, _timeStop > 0) : -1;
 			if (opp >= 0) { // perform_attack 2D248 and sub_2D865 2D9B2: somebody next to the shooter, who struck it, stops the shot
 				sfx(0xC);
 				message(_combat.nameOf(opp) + " interferes!\n");
@@ -290,7 +300,7 @@ void Game::attackAt(int tx, int ty) {
 				if (!bolt && !ray)
 					message("Out of ammunition!\n");
 			} else {
-				_combat.attackWith(attacker, target, weapon, true);
+				_combat.attackWith(attacker, target, weapon, true, -1, tx, ty);
 			}
 		}
 	}
@@ -762,6 +772,11 @@ void Game::stealItem(int idx) {
 	}
 	if ((o.status & 0x18) == 0x18 && o.type == 0x102)
 		_world.objects[_world.actorObject(victim)].status &= ~0x02;
+	{ // (cmd_pickpocket 242xx: the thing flies from its owner to the thief)
+		const int from = _world.actorObject(victim), to = _world.actorObject(thief);
+		if (from >= 0 && to >= 0)
+			flyMissiles(_world.baseTile.firstTile[o.type] + o.frame, 0, z, _world.objects[from].x, _world.objects[from].y, {{_world.objects[to].x, _world.objects[to].y}}, 8);
+	}
 	int type = o.type, quality = o.quality, quantity = _world.quantityOf(o);
 	if (_world.isStackable(type)) {
 		_world.deleteObject(idx);

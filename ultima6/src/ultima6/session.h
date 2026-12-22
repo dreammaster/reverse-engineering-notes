@@ -108,6 +108,10 @@ public:
 	/** The music that goes with the place (sub_377C8): a track number for the list in MusicTrack names, 0 for none. */
 	/** Set by the host: plays sound effect `effect` of sub_36E85 with its first argument `param`. */
 	std::function<void(int, int)> sound;
+	/** Shows one frame of something that moves while the game waits (a missile in flight): the host renders and presents, and lets the frame's time pass. Without it nothing is shown. */
+	std::function<void()> animationFrame;
+	/** fly_missile: see Combat::onFly. */
+	void flyMissiles(int tile, int flags, int z, int fromX, int fromY, const std::vector<std::pair<int, int>> &goals, int reach);
 	/**
 	 * Martian Dreams' music for the place and time (GAME.EXE sub_2FD00): level 2 or 3 song 3, any other level above the surface 2, combat 8, otherwise the day (hours 6 to 17) song 0 and the
 	 * night song 1 (the numbers are the items of MUSIC.LZC).
@@ -592,7 +596,7 @@ private:
 	void blastAt(int kx, int ky);  // the second half of sub_333BB: what is in the blast about a square takes 1-60, the doors there are blown up
 	void volcanoRumble();          // sub_1312A with the flag of advance_time (word_3DB92): a volcano or fumarole in view shakes the screen, a fumarole sometimes erupts
 	void blowUpDoors(int cx, int cy);
-	void blastActors(int tx, int ty, std::vector<int> &out);
+	void blastActors(int tx, int ty, std::vector<int> &out, int piece = 0x189);
 	int attackableThing(int tx, int ty) const; // attackable_actor_at (sub_2B8E1) for a square with nobody on it: the first thing that can be a target
 	void hurtThing(int idx, int damage);       // actor_dies (2C2E5) for a thing
 	bool trapIn(int idx) const;   // sub_21B03: a trap (0x151, quality 0x16) lies in the thing

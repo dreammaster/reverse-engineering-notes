@@ -53,6 +53,7 @@ Game::Game(World &world) : scroll(22, 14, 17, 10), _world(world), _renderer(worl
 		_creatures.divide(actor);
 	};
 	_combat.onSfx = [this](int effect, int param) { sfx(effect, param); };
+	_combat.onFly = [this](int tile, int flags, int level, int fx, int fy, const std::vector<std::pair<int, int>> &goals, int reach) { flyMissiles(tile, flags, level, fx, fy, goals, reach); };
 	_combat.beforeHurt = [this](int attacker, int defender) { return mdProtected(attacker, defender); };
 	_combat.onDying = [this](int actor) { mdDying(actor); };
 	_combat.onDeath = [this](int actor) { mdKilled(actor); };
@@ -2548,6 +2549,26 @@ void Game::drawPanelSky(Framebuffer &screen) {
 	}
 	for (int y = 0; y < 20; ++y)
 		std::memcpy(&screen.pixels()[(6 + y) * Framebuffer::WIDTH + 176], &surf[(4 + y) * 144], 136);
+}
+
+void Game::flyMissiles(int tile, int flags, int level, int fromX, int fromY, const std::vector<std::pair<int, int>> &goals, int reach) {
+	if (!animationFrame || level != z || _world.game != GameId::Ultima6)
+		return;
+	std::vector<Missile> missiles;
+	for (const std::pair<int, int> &goal : goals) {
+		Missile m;
+		m.toX = goal.first;
+		m.toY = goal.second;
+		_world.boltPath(level, fromX, fromY, goal.first, goal.second, reach, m.squares);
+		missiles.push_back(m);
+	}
+	for (const MissileFrame &frame : missileFlight(tile, flags, fromX, fromY, missiles, _eye ? _eyeX : x, _eye ? _eyeY : y)) {
+		if (frame.sound >= 0)
+			sfx(frame.sound, frame.param);
+		_renderer.missiles = frame.sprites;
+		animationFrame();
+	}
+	_renderer.missiles.clear();
 }
 
 void Game::render(Framebuffer &screen) {
