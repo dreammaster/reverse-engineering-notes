@@ -648,9 +648,27 @@ windows, doors, statues, waterfall and buildings are traced exactly):** x is ima
   (u16), `+0x10` cond (u16), `+0x14` event type (9..16). The hero's handler `sub_457080` dispatches on the type; for types 10 and 16 it calls
   `Say(tree, noun, verb, cond)` with the message's own fields and only if that fails speaks a fallback `(noun 2, verb 4)`; type 9 speaks
   `(noun 4, verb 1)`, type 12 `(noun 4, verb 0x25)` (nouns/trees of the hero himself). The noun of a panorama click is the FTR id, the tree the
-  context tree and the verb the cursor's verb (1 = look; 4 = use/do, seen in the texts).
+  context tree and the verb the cursor's verb (see the next section).
 * `QGCharacter_UseItemOn` uses context-tree lines with noun 0 (verb 174) when an item is used on the hero, and verb 30 for item 0x18C87.
 * `QGGame_SetRoomContext(tree, roomIndex, data, flag)` stores the tree at `+0x69C` (and the room index at `+0x28`), and on entry, if `flag == 0`,
   the hero exists and bit 12 of `QGGame+0xB8` is set, shows `(noun 0, verb 209, cond 0, seq 1)` of the context tree through the talk manager
   (the room's arrival narration; 23 of the 65 room trees have one).
 * The panorama's own hit test is called from the big event handler `sub_4585F0` (`[view+0xB8]` list, vtable +8), which puts the id into the message's noun field.
+
+### Cursor, verbs and event types (from `sub_4585F0`)
+
+The cursor mode is `g_talkMgr+0x70` (0 = look, 1 = act); a selected inventory item (`g_talkMgr` vtable +0x28) overrides it. The message's verb
+word and event type are then:
+
+| situation | verb | event |
+|---|---|---|
+| look cursor | 1 | 9 |
+| act cursor | 4 | 13 (talk to people, use things) |
+| act cursor on a character whose `+0x270` object answers its vtable +0x0C (fight) | 4 | 12 |
+| item of type 10 (key item) selected | item noun | 15 (after `sub_456C10` accepts it) |
+| item given to a character (the check `call [..+0xE8](item)` succeeds) | item noun | 10 (16 if the item noun is 72); a fallback line `Say(.., noun 1, verb 8, cond 0x4C)` |
+| weapon (type 2) on a fighting character | item noun | 12 |
+| item on anything else | item noun | 14 |
+
+The **item verb is the item's noun number**: the word at `+8` of the item table record (`0x50ACA8`: u16 type, flags, power, price, noun, ...), so an
+"use item on X" line is `(noun X, verb itemNoun, cond)` of the context tree. The `+0xE8` and `+0x270` checks are not decoded.
