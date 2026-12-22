@@ -1,5 +1,6 @@
 // A scripted player of the readable engine: shannara_play GAMEDIR PICDIR SCRIPT
 // script lines: move X Y | click X Y | shot FILE.ppm | say (prints the message) | quit
+#include <iomanip>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
@@ -126,6 +127,42 @@ int main(int argc, char **argv) {
 				const Shannara::Game::CutEvent &e = ui.game().cutEvents[i];
 				printf("%s %s %d %d\n", kinds[e.kind], e.file.c_str(), e.a, e.b);
 			}
+		} else if (op == "fight") {          // fight N [KEY...]: runs encounter N headless (the keys are fed to get_event), prints the result
+			int n;
+			is >> n;
+			unsigned key;
+			while (is >> std::setbase(0) >> key)
+				ui.game().combatKeys.push_back(key);
+			if (getenv("SHANNARA_TRACE_FIGHT"))
+				for (int t = 0; t < 19; t++) {
+					uint32_t a = 0xA8FD4u + 0x3F8u * (uint32_t)t;
+					fprintf(stderr, "template %d @%X: id %u period %u side %u hp %u/%u\n", t, a, ui.game().rd16(a), ui.game().rd16(a + 2), ui.game().rd16(a + 0x38), ui.game().rd16(a + 0x3A), ui.game().rd16(a + 0x3C));
+				}
+			ui.game().flcFrames = [](uint32_t id) -> uint32_t {      // the frames word of the FLC header (offset 6)
+				std::string dirs = getenv("SHANNARA_FLCDIRS") ? getenv("SHANNARA_FLCDIRS") : "game_out/flics/FLICS;game_out/pics";
+				size_t at = 0;
+				while (at <= dirs.size()) {
+					size_t semi = dirs.find(';', at);
+					std::string d = dirs.substr(at, semi == std::string::npos ? std::string::npos : semi - at);
+					char name[512];
+					snprintf(name, sizeof name, "%s/%u.FLC", d.c_str(), id);
+					if (FILE *f = fopen(name, "rb")) {
+						unsigned char h[8] = {0};
+						size_t got = fread(h, 1, 8, f);
+						fclose(f);
+						if (got == 8)
+							return (uint32_t)(h[6] | (h[7] << 8));
+					}
+					if (semi == std::string::npos)
+						break;
+					at = semi + 1;
+				}
+				return 0;
+			};
+			ui.game().autoKey = 'a';
+			uint32_t r = ui.game().start_encounter_((uint32_t)n, 0);
+			ui.game().autoKey = 0;
+			printf("fight %d: result %d after %u waits\n", n, (int)r, ui.game()._fightSteps);
 		} else if (op == "cut") {          // cut N: starts cutscene N for playing (advance / click / shot)
 			int n;
 			is >> n;

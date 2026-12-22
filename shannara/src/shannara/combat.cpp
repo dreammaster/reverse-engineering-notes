@@ -1,0 +1,107 @@
+// Combat. start_encounter? and the combat engine around it (combat_loop?, the per-combatant rules, the fifteen encounter hooks) are translated mechanically
+// (tools/gen_combat.py, game_out/gen_combat.cpp). Here are the services that code calls: the random generator, the clock (the loop's own "now" is a round counter, so no
+// real time is needed), keys fed by the front end, and a guard that ends a fight nobody finishes.
+#include "shannara/game.h"
+#include <cstdio>
+#include <cstdlib>
+
+namespace Shannara {
+
+#ifdef SHANNARA_GEN_COMBAT
+uint32_t start_encounter_(Game &g, uint32_t eax, uint32_t argp);
+#endif
+
+uint32_t Game::start_encounter_(uint32_t eax, uint32_t s) {
+	(void)s;
+#ifdef SHANNARA_GEN_COMBAT
+	_fightSteps = 0;
+	return Shannara::start_encounter_(*this, eax, 0);
+#else
+	(void)eax;
+	return 0;
+#endif
+}
+
+// rand: 0..32767
+uint32_t Game::rand_(uint32_t, uint32_t) {
+	_randCalls++;
+	_combatRand = _combatRand * 1103515245u + 12345u;
+	return (_combatRand >> 16) & 0x7FFF;      // (the C library's rand: the callers take the remainder themselves)
+}
+
+// msleep: waits eax milliseconds; counts the waits and, past the limit, kills the party so that the loop ends
+uint32_t Game::msleep(uint32_t eax, uint32_t, uint32_t) {
+	_clockMs += eax;
+	if (getenv("SHANNARA_TRACE_FIGHT") && _fightSteps % 2000 == 0)
+	{
+		fprintf(stderr, "msleep %u (rand %u, keys asked %u):", _fightSteps, _randCalls, _eventCalls);
+		for (uint32_t i = 0; i < 23; i++)
+			if (uint32_t cb = rd32(0xCCA44u + 4 * i)) {
+				fprintf(stderr, " [id %u side %u hp %u anim %u next %u hit %u dodge %u pow %u tgt %X]", rd16(cb), rd16(cb + 0x38), rd16(cb + 0x3A), rd16(cb + 0x40), rd32(cb + 0x46), rd16(cb + 0xA), rd16(cb + 0xC), rd16(cb + 0xE), rd32(cb + 0x4E));
+				if (uint32_t rec = rd32(cb + 0x1A))
+					fprintf(stderr, " {rec %X type %X frames %d impact %d res %d frame %d}", rec, rd16(rec), (int16_t)rd16(rec + 4), (int16_t)rd16(rec + 6), rd32(rec + 8), (int16_t)rd16(rec + 16));
+			}
+		fprintf(stderr, "\n");
+	}
+	if (++_fightSteps > fightStepLimit) {
+		for (uint32_t i = 0; i < 23; i++) {
+			uint32_t c = rd32(0xCCA44u + 4 * i);
+			if (c && rd16(c + 0x38) == 0)
+				wr16(c + 0x3A, 0);
+		}
+	}
+	return 0;
+}
+
+uint32_t Game::get_clock(uint32_t, uint32_t) {
+	_clockMs += 10;                 // (every look at the clock lets a little time pass: the waits for a key time out)
+	return _clockMs;
+}
+
+// get_event(mask, record): the keys the front end queued for the fight, then nothing
+uint32_t Game::get_event(uint32_t, uint32_t edx, uint32_t) {
+	_eventCalls++;
+	uint32_t k = autoKey;
+	if (!combatKeys.empty()) {
+		k = combatKeys.front();
+		combatKeys.erase(combatKeys.begin());
+	}
+	if (!k)
+		return 0;
+	wr32(edx, 1);                   // the event record: kind 1 = a key, the key at +12
+	wr32(edx + 12, k);
+	return 1;
+}
+
+// new_pointer(handle, size): a zeroed block of the game's memory (a bump allocator over an unused range; nothing is ever given back)
+uint32_t Game::new_pointer(uint32_t, uint32_t ecx, uint32_t) {
+	uint32_t p = _heapTop;
+	_heapTop += (ecx + 15u) & ~15u;
+	for (uint32_t i = 0; i < ecx; i += 4)
+		wr32(p + i, 0);
+	return p;
+}
+
+uint32_t Game::kill_pointer(uint32_t, uint32_t) {
+	return 0;
+}
+
+// The FLC player of the combat animations (types 4 of the animation records): the engine only needs the number of frames of the file, which the front end looks up.
+// sub_8447C(player state, resource id) opens it (0 = opened, the frame count in the state's word +6), sub_84688 shows the first frame, sub_84590 closes it.
+uint32_t Game::sub_8447C(uint32_t eax, uint32_t edx, uint32_t) {
+	uint32_t frames = flcFrames ? flcFrames(edx) : 0;
+	if (!frames)
+		frames = 8;
+	wr16(eax + 6, frames);
+	return 0;
+}
+
+uint32_t Game::sub_84688(uint32_t, uint32_t, uint32_t) {
+	return 0;
+}
+
+uint32_t Game::sub_84590(uint32_t, uint32_t) {
+	return 0;
+}
+
+} // namespace Shannara

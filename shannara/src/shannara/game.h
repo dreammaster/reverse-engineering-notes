@@ -20,6 +20,7 @@
 #include <stdint.h>
 #include <string>
 #include <vector>
+#include <functional>
 
 #include "shannara/exeimage.h"
 #include "shannara/text.h"
@@ -295,6 +296,23 @@ public:
 	std::vector<CutEvent> cutEvents;
 	void cutAdd(CutEvent::Kind k, const std::string &f, int a, int b) { CutEvent e; e.kind = k; e.file = f; e.a = a; e.b = b; cutEvents.push_back(e); }
 	uint32_t play_cutscene_(uint32_t eax, uint32_t ecx, uint32_t s);
+	// combat (shannara/combat.cpp)
+	uint32_t start_encounter_(uint32_t eax, uint32_t s);
+	uint32_t rand_(uint32_t edx, uint32_t s);
+	uint32_t new_pointer(uint32_t eax, uint32_t ecx, uint32_t s);
+	uint32_t kill_pointer(uint32_t eax, uint32_t s);
+	uint32_t _heapTop = 0x7D000000u;
+	uint32_t msleep(uint32_t eax, uint32_t ebx, uint32_t s);
+	uint32_t get_clock(uint32_t ebx, uint32_t s);
+	uint32_t get_event(uint32_t eax, uint32_t edx, uint32_t s);
+	uint32_t sub_8447C(uint32_t eax, uint32_t edx, uint32_t s);
+	uint32_t sub_84688(uint32_t eax, uint32_t edx, uint32_t s);
+	uint32_t sub_84590(uint32_t eax, uint32_t s);
+	std::function<uint32_t(uint32_t)> flcFrames;   // the number of frames of the FLC animation with this resource number (0: unknown)
+	uint32_t autoKey = 0;                    // the key pressed when none is queued (the headless fight: 'a' = attack)
+	std::vector<uint32_t> combatKeys;        // what the player pressed during the fight (get_event)
+	uint32_t fightStepLimit = 200000;        // waits after which a fight nobody finishes is ended
+	uint32_t _fightSteps = 0, _combatRand = 777, _clockMs = 0, _randCalls = 0, _eventCalls = 0;
 	uint32_t video_open_(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t s);
 	uint32_t video_play_(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t s);
 	uint32_t video_close_(uint32_t, uint32_t) { return 0; }
@@ -317,6 +335,16 @@ public:
 #define HAVE_sprintf_
 #define HAVE_delay_
 #define HAVE_play_cutscene_
+#define HAVE_start_encounter_
+#define HAVE_rand_
+#define HAVE_sub_8447C
+#define HAVE_sub_84688
+#define HAVE_sub_84590
+#define HAVE_new_pointer
+#define HAVE_kill_pointer
+#define HAVE_msleep
+#define HAVE_get_clock
+#define HAVE_get_event
 #define HAVE_init_pic_regions_
 #define HAVE_memmove_
 #define HAVE_memset_

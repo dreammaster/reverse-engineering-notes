@@ -46,6 +46,7 @@ add_library(shannara_engine STATIC
 	shannara/journal.cpp
 	shannara/music.cpp
 	shannara/cutscene.cpp
+	shannara/combat.cpp
 	legend/messages.cpp
 )
 target_link_libraries(shannara_engine legend)
@@ -60,6 +61,10 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../game_out/gen_objh.cpp")
 	if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../game_out/gen_cut.cpp")      # the cutscene script (tools/gen_cutscenes.py)
 		target_sources(shannara_handlers PRIVATE ../game_out/gen_cut.cpp)
 		target_compile_definitions(shannara_engine PUBLIC SHANNARA_GEN_CUTSCENES)
+	endif()
+	if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../game_out/gen_combat.cpp")    # the combat engine (tools/gen_combat.py)
+		target_sources(shannara_handlers PRIVATE ../game_out/gen_combat.cpp)
+		target_compile_definitions(shannara_engine PUBLIC SHANNARA_GEN_COMBAT)
 	endif()
 endif()
 

@@ -501,8 +501,10 @@ def generate(funcs, params, retn, names):
             f = Func(n, funcs[n], params, retn, funcs, byea)
             try:
                 f.run(gen)
-            except (Unsupported, KeyError, IndexError):
+            except (Unsupported, KeyError, IndexError) as ex:
                 rejected.add(n)
+                if os.environ.get("GEN_WHY"):
+                    print("rejected", n, repr(ex))
         gen = set(names) - rejected
     out, bad = [], {}
     sigs = []

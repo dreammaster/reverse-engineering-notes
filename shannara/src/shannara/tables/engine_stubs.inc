@@ -503,6 +503,15 @@ uint32_t sub_101A0(uint32_t eax, uint32_t s) { (void)eax; (void)s; return stub("
 #ifndef HAVE_sub_10FA0
 uint32_t sub_10FA0(uint32_t eax, uint32_t ecx, uint32_t s) { (void)eax; (void)ecx; (void)s; return stub("sub_10FA0"); }
 #endif
+#ifndef HAVE_sub_13A50
+uint32_t sub_13A50(uint32_t eax, uint32_t edx, uint32_t s) { (void)eax; (void)edx; (void)s; return stub("sub_13A50"); }
+#endif
+#ifndef HAVE_sub_15790
+uint32_t sub_15790(uint32_t eax, uint32_t s) { (void)eax; (void)s; return stub("sub_15790"); }
+#endif
+#ifndef HAVE_sub_15C24
+uint32_t sub_15C24(uint32_t eax, uint32_t edx, uint32_t s) { (void)eax; (void)edx; (void)s; return stub("sub_15C24"); }
+#endif
 #ifndef HAVE_sub_22C40
 uint32_t sub_22C40(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t s) { (void)eax; (void)edx; (void)ebx; (void)s; return stub("sub_22C40"); }
 #endif
@@ -700,6 +709,9 @@ uint32_t toupper_(uint32_t eax, uint32_t s) { (void)eax; (void)s; return stub("t
 #endif
 #ifndef HAVE_unknown_libname_1
 uint32_t unknown_libname_1(uint32_t eax, uint32_t s) { (void)eax; (void)s; return stub("unknown_libname_1"); }
+#endif
+#ifndef HAVE_unknown_libname_2
+uint32_t unknown_libname_2(uint32_t ebx, uint32_t s) { (void)ebx; (void)s; return stub("unknown_libname_2"); }
 #endif
 #ifndef HAVE_unload_pic
 uint32_t unload_pic(uint32_t eax, uint32_t s) { (void)eax; (void)s; return stub("unload_pic"); }
