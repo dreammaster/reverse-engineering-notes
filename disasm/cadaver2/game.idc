@@ -968,6 +968,7 @@ static Bytes_0(void) {
 	set_name	(0X128CF,	"grid_cell_origin");
 	create_insn	(0X128E5);
 	create_insn	(0X128FE);
+	set_name	(0X128FE,	"rucksack_describe_selected");
 	create_insn	(0X12963);
 	create_insn	(0X1296C);
 	create_insn	(0X129AC);
@@ -977,6 +978,7 @@ static Bytes_0(void) {
 	create_insn	(0X129E2);
 	create_insn	(0X129F7);
 	create_insn	(0X129FD);
+	set_name	(0X129FD,	"rucksack_nth_thing");
 	create_insn	(0X12A0C);
 	create_insn	(0X12A13);
 	create_insn	(0X12A14);
@@ -1031,6 +1033,7 @@ static Bytes_0(void) {
 	create_insn	(x=0X12C77);
 	op_hex		(x,	1);
 	create_insn	(0X12C7B);
+	set_name	(0X12C7B,	"slot_frame_draw");
 	create_insn	(x=0X12C80);
 	op_hex		(x,	1);
 	create_insn	(x=0X12C82);
@@ -1055,6 +1058,7 @@ static Bytes_0(void) {
 	create_insn	(x=0X12D90);
 	op_hex		(x,	1);
 	create_insn	(0X12DC6);
+	set_name	(0X12DC6,	"rucksack_draw_item_label");
 	create_insn	(0X12DFC);
 	create_insn	(0X12E05);
 	create_insn	(x=0X12E22);
@@ -1171,6 +1175,7 @@ static Bytes_0(void) {
 	set_name	(0X1365D,	"rect_list_restore");
 	create_insn	(0X1367F);
 	create_insn	(0X136B0);
+	set_name	(0X136B0,	"screen_redraw_from_backup");
 	create_insn	(0X136E4);
 	set_name	(0X136E4,	"map_show");
 	create_insn	(x=0X136EA);
@@ -1211,8 +1216,10 @@ static Bytes_0(void) {
 	op_hex		(x,	1);
 	create_insn	(0X138E3);
 	create_insn	(0X138E4);
+	set_name	(0X138E4,	"map_draw_door");
 	create_insn	(0X13904);
 	create_insn	(0X13908);
+	set_name	(0X13908,	"map_draw_room_outline");
 	create_insn	(0X13981);
 	create_insn	(x=0X1399E);
 	op_hex		(x,	1);
@@ -1354,6 +1361,7 @@ static Bytes_0(void) {
 	create_insn	(0X140E6);
 	create_insn	(0X140E9);
 	create_insn	(0X140EE);
+	set_name	(0X140EE,	"table_entry_data_locate");
 	create_insn	(x=0X140F6);
 	op_hex		(x,	1);
 	create_insn	(x=0X140F8);
@@ -1949,8 +1957,10 @@ static Bytes_0(void) {
 	create_insn	(0X15D04);
 	create_insn	(0X15D20);
 	create_insn	(0X15D28);
+	set_name	(0X15D28,	"money_pay_confirm");
 	create_insn	(0X15D43);
 	create_insn	(0X15D8C);
+	set_name	(0X15D8C,	"prompt_yes_no");
 	set_cmt	(0X15D9D,	"KEYBOARD - READ CHAR FROM BUFFER, WAIT IF EMPTY\nReturn: AH = scan code, AL = character",	0);
 	create_insn	(x=0X15D9D);
 	op_hex		(x,	0);
@@ -1961,6 +1971,7 @@ static Bytes_0(void) {
 	create_insn	(0X15DB1);
 	create_insn	(0X15DBC);
 	create_insn	(0X15DCC);
+	set_name	(0X15DCC,	"rect_fill_draw");
 	create_insn	(x=0X15DED);
 	op_hex		(x,	1);
 	create_insn	(0X15DF6);
@@ -2080,6 +2091,7 @@ static Bytes_0(void) {
 	create_insn	(x=0X164C3);
 	op_hex		(x,	1);
 	create_insn	(0X164CA);
+	set_name	(0X164CA,	"rect_outline_draw");
 	create_insn	(x=0X164F6);
 	op_hex		(x,	1);
 	create_insn	(x=0X164FC);
@@ -2089,6 +2101,7 @@ static Bytes_0(void) {
 	create_insn	(x=0X16508);
 	op_hex		(x,	1);
 	create_insn	(0X16515);
+	set_name	(0X16515,	"rect_outline_draw_clipped");
 	create_insn	(x=0X16542);
 	op_hex		(x,	1);
 	create_insn	(x=0X1654D);
@@ -3330,6 +3343,7 @@ static Bytes_0(void) {
 	set_cmt	(0X199D1,	"EGA: graph 1 and 2 addr reg:\nunknown register",	0);
 	set_cmt	(0X199D8,	"EGA: sequencer address reg\nunknown register",	0);
 	create_insn	(0X19A05);
+	set_name	(0X19A05,	"line_draw");
 	set_cmt	(0X19A0B,	"EGA: graph 1 and 2 addr reg:\nmode register.Data bits:\n0-1: Write mode 0-2\n2: test condition\n3: read mode: 1=color compare, 0=direct\n4: 1=use odd/even RAM addressing\n5: 1=use CGA mid-res map (2-bits/pixel)",	0);
 	create_insn	(x=0X19A0F);
 	op_hex		(x,	1);
@@ -3538,9 +3552,6 @@ static Bytes_0(void) {
 	op_hex		(x,	1);
 	create_insn	(0X1A219);
 	set_cmt	(0X1A21F,	"EGA: sequencer address reg\nunknown register",	0);
-	set_cmt	(0X1A226,	"EGA: graph 1 and 2 addr reg:\nmode register.Data bits:\n0-1: Write mode 0-2\n2: test condition\n3: read mode: 1=color compare, 0=direct\n4: 1=use odd/even RAM addressing\n5: 1=use CGA mid-res map (2-bits/pixel)",	0);
-	set_cmt	(0X1A22A,	"EGA: graph 1 and 2 addr reg:\ndata rotate and function select for write mode 00. Bits:\n0-2: set rotate count for write mode 00\n3-4: fn for write modes 00 and 02\n     00=no change; 01=AND; 10=OR; 11=XOR",	0);
-	set_cmt	(0X1A26D,	"EGA: sequencer address reg\nunknown register",	0);
 }
 
 //------------------------------------------------------------------------
@@ -3550,6 +3561,9 @@ static Bytes_1(void) {
         auto x;
 #define id x
 
+	set_cmt	(0X1A226,	"EGA: graph 1 and 2 addr reg:\nmode register.Data bits:\n0-1: Write mode 0-2\n2: test condition\n3: read mode: 1=color compare, 0=direct\n4: 1=use odd/even RAM addressing\n5: 1=use CGA mid-res map (2-bits/pixel)",	0);
+	set_cmt	(0X1A22A,	"EGA: graph 1 and 2 addr reg:\ndata rotate and function select for write mode 00. Bits:\n0-2: set rotate count for write mode 00\n3-4: fn for write modes 00 and 02\n     00=no change; 01=AND; 10=OR; 11=XOR",	0);
+	set_cmt	(0X1A26D,	"EGA: sequencer address reg\nunknown register",	0);
 	set_cmt	(0X1A2B0,	"EGA: sequencer address reg\nunknown register",	0);
 	set_cmt	(0X1A2F3,	"EGA: sequencer address reg\nunknown register",	0);
 	create_insn	(0X1A332);
@@ -5829,12 +5843,14 @@ static Functions_0(void) {
 	set_frame_size(0X128E5, 0, 0, 0);
 	add_func    (0X128FE,0X129AC);
 	set_func_flags(0X128FE,0x5400);
+	set_func_cmt(0X128FE,	"Rucksack grid: builds the description text of the selected cell (ds:6AF / 6B0, four per row): finds the thing with rucksack_nth_thing, adds the extra words of its sprite header, describe_item_text and prints it with message_layout_draw.", 1);
 	set_frame_size(0X128FE, 0, 0, 0);
 	add_func    (0X129AC,0X129E2);
 	set_func_flags(0X129AC,0x5400);
 	set_frame_size(0X129AC, 0, 0, 0);
 	add_func    (0X129FD,0X12A14);
 	set_func_flags(0X129FD,0x5400);
+	set_func_cmt(0X129FD,	"Returns in dx the id of the bl-th carried thing: walks the carried list with list_next (al = 8), wrapping to the start when the end is reached.", 1);
 	set_frame_size(0X129FD, 0, 0, 0);
 	add_func    (0X12A14,0X12A49);
 	set_func_flags(0X12A14,0x5400);
@@ -5856,6 +5872,7 @@ static Functions_0(void) {
 	set_frame_size(0X12C2E, 0, 0, 0);
 	add_func    (0X12C7B,0X12CAC);
 	set_func_flags(0X12C7B,0x5400);
+	set_func_cmt(0X12C7B,	"Draws the frame of panel slot ax (rectangle from the table at ds:FD8A, 8 bytes per slot) as two nested rect_outline_draw calls (colours 0Ah and 0Eh).", 1);
 	set_frame_size(0X12C7B, 0, 0, 0);
 	add_func    (0X12CAC,0X12CB7);
 	set_func_flags(0X12CAC,0x5400);
@@ -5866,6 +5883,7 @@ static Functions_0(void) {
 	set_frame_size(0X12CB7, 0, 0, 0);
 	add_func    (0X12DC6,0X12E27);
 	set_func_flags(0X12DC6,0x5400);
+	set_func_cmt(0X12DC6,	"Rucksack verb list: draws the sprite of the thing (rect_fill_draw, sprite_blit via sub_1DDFF) and its name (text_get_string or the thing text routines, text_draw_centred) at the position in the record at bx.", 1);
 	set_frame_size(0X12DC6, 0, 0, 0);
 	add_func    (0X12E27,0X12E50);
 	set_func_flags(0X12E27,0x5400);
@@ -5956,6 +5974,7 @@ static Functions_0(void) {
 	set_frame_size(0X1365D, 0, 0, 0);
 	add_func    (0X136B0,0X136E4);
 	set_func_flags(0X136B0,0x5400);
+	set_func_cmt(0X136B0,	"Redraw helper: pages_swap_thunk, vram_restore_a600, then the object and animation redraw (sub_1570B, sub_1545E) and, when ds:5D0 is set, vram_backup_a600 again; ends with sub_15465.", 1);
 	set_frame_size(0X136B0, 0XE, 0, 0);
 	add_func    (0X136E4,0X1384B);
 	set_func_flags(0X136E4,0x5400);
@@ -5967,9 +5986,11 @@ static Functions_0(void) {
 	set_frame_size(0X1384B, 0, 0, 0);
 	add_func    (0X138E4,0X13908);
 	set_func_flags(0X138E4,0x5400);
+	set_func_cmt(0X138E4,	"Map (F1): draws one door record (di) as a short line (horizontal or vertical according to byte [di+5]) at the zoom ds:210, with the same view origin and clipping as map_draw_room_outline (falls into its tail).", 1);
 	set_frame_size(0X138E4, 0XE, 0, 0);
 	add_func    (0X13908,0X13981);
 	set_func_flags(0X13908,0x5400);
+	set_func_cmt(0X13908,	"Map (F1): draws the outline of one room record (di): origin, size and the zoom ds:210, shifted by the view origin ds:20C / 20E and clipped to the map window x 6Bh..D5h, y 29h..73h (rect_outline_draw_clipped).", 1);
 	set_frame_size(0X13908, 0X12, 0, 0);
 	add_func    (0X13981,0X13A20);
 	set_func_flags(0X13981,0x5400);
@@ -6093,6 +6114,7 @@ static Functions_0(void) {
 	set_frame_size(0X140E9, 0, 0, 0);
 	add_func    (0X140EE,0X14153);
 	set_func_flags(0X140EE,0x5400);
+	set_func_cmt(0X140EE,	"Locates the data of record dx of table 2: es:si-style pointer from the 4 byte index entry (bit 0 selects the byte or paragraph addressing), di = base offset + low nibble; ax = flag word >> 1, or FFFFh when dx is out of range. TAD service 0Dh.", 1);
 	set_frame_size(0X140EE, 0, 0, 0);
 	add_func    (0X14153,0X14182);
 	set_func_flags(0X14153,0x5400);
@@ -6261,12 +6283,15 @@ static Functions_0(void) {
 	set_frame_size(0X15D20, 0, 0, 0);
 	add_func    (0X15D28,0X15D8C);
 	set_func_flags(0X15D28,0x5400);
+	set_func_cmt(0X15D28,	"Asks the player to pay the price in ax: ax = FFFFh when the money (ds:248 / 24A) is not enough; otherwise prints \"<string ax> ... <string 3Eh>\" with message_layout_draw, asks prompt_yes_no, and on yes subtracts the price from the money and returns 0. Used by op 3C (acl_op_3C_test_5cdc) and game_save.", 1);
 	set_frame_size(0X15D28, 0XE, 0, 0);
 	add_func    (0X15D8C,0X15DCC);
 	set_func_flags(0X15D8C,0x5400);
+	set_func_cmt(0X15D8C,	"Waits for a key with key_poll_wait / kbd_flush and compares the scancode with the yes key of the language in ds:70B (15h Y, 18h O, 24h J) or the no key (31h N); returns ZF set for yes, al = 1 for no.", 1);
 	set_frame_size(0X15D8C, 0X6, 0, 0);
 	add_func    (0X15DCC,0X15DF6);
 	set_func_flags(0X15DCC,0x5400);
+	set_func_cmt(0X15DCC,	"Fills a rectangle with horizontal line_draw calls: ax = x, dl = y, cx = width (+ x), bh / bl = colour, dh rows (the byte at [bp+0Bh] counts the rows).", 1);
 	set_frame_size(0X15DCC, 0XA, 0, 0);
 	add_func    (0X15E0D,0X15E17);
 	set_func_flags(0X15E0D,0x5400);
@@ -6330,9 +6355,11 @@ static Functions_0(void) {
 	set_frame_size(0X1648D, 0X6, 0, 0);
 	add_func    (0X164CA,0X16515);
 	set_func_flags(0X164CA,0x5400);
+	set_func_cmt(0X164CA,	"Draws the outline of a rectangle with four line_draw calls: ax = x, dl = y, cx = right, dh = height (as added), bl = colour.", 1);
 	set_frame_size(0X164CA, 0XE, 0, 0);
 	add_func    (0X16515,0X16570);
 	set_func_flags(0X16515,0x5400);
+	set_func_cmt(0X16515,	"Like rect_outline_draw, but every side is clipped to the room view with rect_clip_to_view first (sides outside the view are skipped); used by the map.", 1);
 	set_frame_size(0X16515, 0XE, 0, 0);
 	add_func    (0X16570,0X165BC);
 	set_func_flags(0X16570,0x5410);
@@ -6924,6 +6951,10 @@ static Functions_0(void) {
 	add_func    (0X18EC6,0X18ED6);
 	set_func_flags(0X18EC6,0x1400);
 	set_func_cmt(0X18EC6,	"Jumps to the blit variant selected by dl through sprite_blit_mode_table (cs:8E5B + 2*dl). [ported from cadaver1/cad 0x18e71 by sig16 match]", 1);
+}
+
+static Functions_1(void) {
+
 	add_func    (0X190D5,0X19354);
 	set_func_flags(0X190D5,0x5400);
 	set_frame_size(0X190D5, 0, 0, 0);
@@ -6932,6 +6963,7 @@ static Functions_0(void) {
 	set_frame_size(0X19354, 0, 0, 0);
 	add_func    (0X19A05,0X19BCD);
 	set_func_flags(0X19A05,0x5400);
+	set_func_cmt(0X19A05,	"Draws a line on the EGA page ds:2 (set / reset colour in GC register 0, write mode 0 with the bit mask, all planes). Arguments on the stack: x1, y1, x2, y2, colour (5 words, the caller removes them with add sp, 0Ah); vertical and horizontal lines have fast paths, others use the generic slope loop.", 1);
 	set_frame_size(0X19A05, 0, 0, 0);
 	add_func    (0X19BF5,0X19BFF);
 	set_func_flags(0X19BF5,0x5400);
@@ -7008,10 +7040,6 @@ static Functions_0(void) {
 	add_func    (0X1A1F5,0X1A211);
 	set_func_flags(0X1A1F5,0x5400);
 	set_frame_size(0X1A1F5, 0, 0, 0);
-}
-
-static Functions_1(void) {
-
 	add_func    (0X1A676,0X1A678);
 	set_func_flags(0X1A676,0x1400);
 	add_func    (0X1A678,0X1A698);

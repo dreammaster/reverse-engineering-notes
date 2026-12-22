@@ -5086,7 +5086,7 @@ sub_124DA       proc near               ; CODE XREF: object_touch+48↑p
                 mov     cx, 54h ; 'T'
                 mov     dh, 7
                 mov     bh, 0
-                call    sub_15DCC
+                call    rect_fill_draw  ; Fills a rectangle with horizontal line_draw calls: ax = x, dl = y, cx = width (+ x), bh / bl = colour, dh rows (the byte at [bp+0Bh] counts the rows).
                 retn
 sub_124DA       endp
 
@@ -5105,7 +5105,7 @@ sub_124EF       proc near               ; CODE XREF: sub_12A14+27↓p
                 mov     ax, 2
                 call    table_record_by_id ; TAD service 00: ax = table, dx = id -> di = record.
                 mov     bx, 0FE3Eh
-                call    sub_12DC6
+                call    rucksack_draw_item_label ; Rucksack verb list: draws the sprite of the thing (rect_fill_draw, sprite_blit via sub_1DDFF) and its name (text_get_string or the thing text routines, text_draw_centred) at the position in the record at bx.
 
 locret_1250D:                           ; CODE XREF: rucksack_open+5↓j
                 retn
@@ -5253,7 +5253,7 @@ loc_1264A:                              ; CODE XREF: rucksack_grid+32↑j
                 pop     dx
 
 loc_12655:                              ; CODE XREF: rucksack_grid+26A↓j
-                call    sub_136B0
+                call    screen_redraw_from_backup ; Redraw helper: pages_swap_thunk, vram_restore_a600, then the object and animation redraw (sub_1570B, sub_1545E) and, when ds:5D0 is set, vram_backup_a600 again; ends with sub_15465.
                 mov     cx, 14h
                 mov     al, ds:6ADh
                 cmp     al, 4
@@ -5294,7 +5294,7 @@ loc_126A5:                              ; CODE XREF: rucksack_grid+8D↑j
                 mov     ah, 4
                 mul     ah
                 mov     bl, al
-                call    sub_129FD
+                call    rucksack_nth_thing ; Returns in dx the id of the bl-th carried thing: walks the carried list with list_next (al = 8), wrapping to the start when the end is reached.
 
 loc_126B1:                              ; CODE XREF: rucksack_grid+111↓j
                 xor     bl, bl
@@ -5333,7 +5333,7 @@ loc_126C4:                              ; CODE XREF: rucksack_grid+A6↑j
                 mov     bh, 0Eh
                 mov     cx, 20h ; ' '
                 mov     dh, 20h ; ' '
-                call    sub_15DCC
+                call    rect_fill_draw  ; Fills a rectangle with horizontal line_draw calls: ax = x, dl = y, cx = width (+ x), bh / bl = colour, dh rows (the byte at [bp+0Bh] counts the rows).
                 call    sub_1DE50
                 mov     ax, ds:5C6h
                 mov     dl, ds:6F5h
@@ -5365,7 +5365,7 @@ loc_12718:                              ; CODE XREF: rucksack_grid+AE↑j
                 mov     dl, ds:6AFh
                 mov     dh, ds:6B1h
                 call    grid_cell_origin ; Converts a cell position (dl, dh) of the 40 by 40 pixel grid to pixel x = dl * 28h + 18h, y = dh * 28h + 1Ah.
-                call    sub_128FE
+                call    rucksack_describe_selected ; Rucksack grid: builds the description text of the selected cell (ds:6AF / 6B0, four per row): finds the thing with rucksack_nth_thing, adds the extra words of its sprite header, describe_item_text and prints it with message_layout_draw.
                 call    vga_set_display_page ; Programs the CRTC start address (registers 0Ch / 0Dh) from the page segment at ds:2: high byte = (segment & 0F00h) >> 4, low byte 0.
 
 loc_1273C:                              ; CODE XREF: rucksack_grid+162↓j
@@ -5441,7 +5441,7 @@ loc_127AE:                              ; CODE XREF: rucksack_grid+157↑j
                 pushf
                 push    ax
                 call    key_poll_wait   ; Waits until input_key_ready reports a key, stores input_key_read in ds:716 and returns it; clears the hotkey request bits 8 and 10h of ds:703.
-                call    sub_136B0
+                call    screen_redraw_from_backup ; Redraw helper: pages_swap_thunk, vram_restore_a600, then the object and animation redraw (sub_1570B, sub_1545E) and, when ds:5D0 is set, vram_backup_a600 again; ends with sub_15465.
                 call    vga_set_display_page ; Programs the CRTC start address (registers 0Ch / 0Dh) from the page segment at ds:2: high byte = (segment & 0F00h) >> 4, low byte 0.
                 call    pages_swap_thunk ; jmp to pages_swap (186F2); called 63 times, the usual way to flip the two video pages.
                 call    vram_restore_a600 ; Copies the buffer page at A600 to the page at ds:2 (ds:0 is set to A600 for the copy and restored).
@@ -5566,7 +5566,7 @@ loc_12881:                              ; CODE XREF: rucksack_grid+258↑j
                 mov     al, dl
                 mov     ah, cl
                 push    ax
-                call    sub_136B0
+                call    screen_redraw_from_backup ; Redraw helper: pages_swap_thunk, vram_restore_a600, then the object and animation redraw (sub_1570B, sub_1545E) and, when ds:5D0 is set, vram_backup_a600 again; ends with sub_15465.
                 call    vram_copy_playfield ; Copies the left 26 bytes (208 pixels) of the 200 rows of one plane page from ds:0 to ds:2 with the VGA latches (rows are 40 bytes wide): the playfield without the side panel.
                 mov     bl, 4
                 mov     bh, 5
@@ -5588,7 +5588,7 @@ loc_12881:                              ; CODE XREF: rucksack_grid+258↑j
                 mov     bl, al
                 add     bl, ds:6AFh
                 mov     ds:6AEh, bl
-                call    sub_128FE
+                call    rucksack_describe_selected ; Rucksack grid: builds the description text of the selected cell (ds:6AF / 6B0, four per row): finds the thing with rucksack_nth_thing, adds the extra words of its sprite header, describe_item_text and prints it with message_layout_draw.
                 call    vga_set_display_page ; Programs the CRTC start address (registers 0Ch / 0Dh) from the page segment at ds:2: high byte = (segment & 0F00h) >> 4, low byte 0.
                 jmp     loc_1273C
 rucksack_grid   endp
@@ -5622,21 +5622,22 @@ sub_128E5       proc near               ; CODE XREF: rucksack_grid+EB↑p
                 dec     dl
                 mov     cx, 22h ; '"'
                 mov     dh, 22h ; '"'
-                call    sub_164CA
+                call    rect_outline_draw ; Draws the outline of a rectangle with four line_draw calls: ax = x, dl = y, cx = right, dh = height (as added), bl = colour.
                 inc     ax
                 inc     dl
                 mov     cx, 20h ; ' '
                 mov     dh, 20h ; ' '
                 mov     bl, bh
-                call    sub_164CA
+                call    rect_outline_draw ; Draws the outline of a rectangle with four line_draw calls: ax = x, dl = y, cx = right, dh = height (as added), bl = colour.
                 retn
 sub_128E5       endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Rucksack grid: builds the description text of the selected cell (ds:6AF / 6B0, four per row): finds the thing with rucksack_nth_thing, adds the extra words of its sprite header, describe_item_text and prints it with message_layout_draw.
 
-sub_128FE       proc near               ; CODE XREF: rucksack_grid+122↑p
+rucksack_describe_selected proc near    ; CODE XREF: rucksack_grid+122↑p
                                         ; rucksack_grid+2B2↑p
 
 ; FUNCTION CHUNK AT 29E2 SIZE 0000001B BYTES
@@ -5646,7 +5647,7 @@ sub_128FE       proc near               ; CODE XREF: rucksack_grid+122↑p
                 mul     ah
                 add     al, ds:6AFh
                 mov     bl, al
-                call    sub_129FD
+                call    rucksack_nth_thing ; Returns in dx the id of the bl-th carried thing: walks the carried list with list_next (al = 8), wrapping to the start when the end is reached.
                 mov     ds:586h, dx
                 mov     dx, [di]
                 mov     ax, 6
@@ -5668,7 +5669,7 @@ sub_128FE       proc near               ; CODE XREF: rucksack_grid+122↑p
                 dec     dl
                 add     si, 10h
 
-loc_12945:                              ; CODE XREF: sub_128FE+61↓j
+loc_12945:                              ; CODE XREF: rucksack_describe_selected+61↓j
                 mov     al, [si+1]
                 cmp     al, 90h
                 jz      short loc_1296C
@@ -5677,7 +5678,7 @@ loc_12945:                              ; CODE XREF: sub_128FE+61↓j
                 cmp     byte ptr es:[bp+17h], 6
                 jz      short loc_12963
 
-loc_12957:                              ; CODE XREF: sub_128FE+50↑j
+loc_12957:                              ; CODE XREF: rucksack_describe_selected+50↑j
                 xor     ah, ah
                 mov     al, [si]
                 add     si, ax
@@ -5686,14 +5687,14 @@ loc_12957:                              ; CODE XREF: sub_128FE+50↑j
                 jmp     short loc_1297F
 ; ---------------------------------------------------------------------------
 
-loc_12963:                              ; CODE XREF: sub_128FE+57↑j
+loc_12963:                              ; CODE XREF: rucksack_describe_selected+57↑j
                 mov     ch, 1Ch
                 call    sub_129AC
                 jnz     short loc_129E2
                 jmp     short loc_12990
 ; ---------------------------------------------------------------------------
 
-loc_1296C:                              ; CODE XREF: sub_128FE+4C↑j
+loc_1296C:                              ; CODE XREF: rucksack_describe_selected+4C↑j
                 mov     ch, 48h ; 'H'
                 call    sub_129AC
                 jnz     short loc_1297F
@@ -5702,16 +5703,16 @@ loc_1296C:                              ; CODE XREF: sub_128FE+4C↑j
                 inc     di
                 mov     ds:5BCh, di
 
-loc_1297F:                              ; CODE XREF: sub_128FE+40↑j
-                                        ; sub_128FE+63↑j ...
+loc_1297F:                              ; CODE XREF: rucksack_describe_selected+40↑j
+                                        ; rucksack_describe_selected+63↑j ...
                 mov     di, ds:5C6h
                 mov     si, ds:5BCh
                 call    describe_item_text ; Composes the class-specific look text of an item in the buffer si: spells (class 1) and potions (2) with name, charges / doses and power, weapons (4) and ammunition (bit 7) with the shots left, chests (8) open / locked; bp = sprite header, di = the A struct. [ported from cadaver1/cad 0x184d9 by sig16 match]
                 jnz     short loc_12990
                 mov     byte ptr [si-1], 0
 
-loc_12990:                              ; CODE XREF: sub_128FE+6C↑j
-                                        ; sub_128FE+8C↑j ...
+loc_12990:                              ; CODE XREF: rucksack_describe_selected+6C↑j
+                                        ; rucksack_describe_selected+8C↑j ...
                 mov     byte ptr ds:6B7h, 1
                 mov     byte ptr [si], 0
                 mov     ax, 7C4h
@@ -5722,14 +5723,14 @@ loc_12990:                              ; CODE XREF: sub_128FE+6C↑j
                 call    message_layout_draw ; Lays out and draws a message scroll: width from the text length (12 columns, grown), word wrap into the line buffer ds:208, box via box_draw_tiles, centred lines via text_draw_centred_small. [ported from cadaver1/cad 0x15dcb by sig16 match]
                 mov     byte ptr ds:6B7h, 0
                 retn
-sub_128FE       endp
+rucksack_describe_selected endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_129AC       proc near               ; CODE XREF: sub_128FE+67↑p
-                                        ; sub_128FE+70↑p
+sub_129AC       proc near               ; CODE XREF: rucksack_describe_selected+67↑p
+                                        ; rucksack_describe_selected+70↑p
                 mov     dl, [si]
                 add     si, 2
                 dec     dl
@@ -5772,10 +5773,10 @@ loc_129DD:                              ; CODE XREF: sub_129AC+10↑j
 sub_129AC       endp
 
 ; ---------------------------------------------------------------------------
-; START OF FUNCTION CHUNK FOR sub_128FE
+; START OF FUNCTION CHUNK FOR rucksack_describe_selected
 
-loc_129E2:                              ; CODE XREF: sub_128FE+6A↑j
-                                        ; sub_128FE+9F↑j
+loc_129E2:                              ; CODE XREF: rucksack_describe_selected+6A↑j
+                                        ; rucksack_describe_selected+9F↑j
                 mov     ax, es:[bp+0Ah]
                 or      ax, ax
                 jz      short loc_129F7
@@ -5787,20 +5788,21 @@ loc_129E2:                              ; CODE XREF: sub_128FE+6A↑j
                 jmp     short loc_12990
 ; ---------------------------------------------------------------------------
 
-loc_129F7:                              ; CODE XREF: sub_128FE+EA↑j
+loc_129F7:                              ; CODE XREF: rucksack_describe_selected+EA↑j
                 mov     byte ptr ds:6B7h, 0
                 retn
-; END OF FUNCTION CHUNK FOR sub_128FE
+; END OF FUNCTION CHUNK FOR rucksack_describe_selected
 
 ; =============== S U B R O U T I N E =======================================
 
+; Returns in dx the id of the bl-th carried thing: walks the carried list with list_next (al = 8), wrapping to the start when the end is reached.
 
-sub_129FD       proc near               ; CODE XREF: rucksack_grid+9A↑p
-                                        ; sub_128FE+D↑p
+rucksack_nth_thing proc near            ; CODE XREF: rucksack_grid+9A↑p
+                                        ; rucksack_describe_selected+D↑p
                 xor     dx, dx
 
-loc_129FF:                              ; CODE XREF: sub_129FD+D↓j
-                                        ; sub_129FD+14↓j
+loc_129FF:                              ; CODE XREF: rucksack_nth_thing+D↓j
+                                        ; rucksack_nth_thing+14↓j
                 mov     al, 8
                 call    list_next       ; Iterates a list section: al = section (3 doors/zones, 8 carried things ...), dx = index (-1 start); returns the next non-empty entry in di (dx = its index, SF set at the end). [ported from cadaver1/cad 0x1415c by sig16 match]
                 or      dx, dx
@@ -5809,16 +5811,16 @@ loc_129FF:                              ; CODE XREF: sub_129FD+D↓j
                 jmp     short loc_129FF
 ; ---------------------------------------------------------------------------
 
-loc_12A0C:                              ; CODE XREF: sub_129FD+9↑j
+loc_12A0C:                              ; CODE XREF: rucksack_nth_thing+9↑j
                 dec     bl
                 js      short locret_12A13
                 inc     dx
                 jmp     short loc_129FF
 ; ---------------------------------------------------------------------------
 
-locret_12A13:                           ; CODE XREF: sub_129FD+11↑j
+locret_12A13:                           ; CODE XREF: rucksack_nth_thing+11↑j
                 retn
-sub_129FD       endp
+rucksack_nth_thing endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -5891,7 +5893,7 @@ sub_12A68       proc near               ; CODE XREF: rucksack_verb_list+3↓p
                 mov     cx, 6Ch ; 'l'
                 mov     dh, 7
                 mov     bh, 0
-                call    sub_15DCC
+                call    rect_fill_draw  ; Fills a rectangle with horizontal line_draw calls: ax = x, dl = y, cx = width (+ x), bh / bl = colour, dh rows (the byte at [bp+0Bh] counts the rows).
                 retn
 sub_12A68       endp
 
@@ -5929,7 +5931,7 @@ loc_12A96:                              ; CODE XREF: rucksack_small_view+14D↓j
                 add     si, ax
                 mov     al, [si]
                 push    ax
-                call    sub_12C7B
+                call    slot_frame_draw ; Draws the frame of panel slot ax (rectangle from the table at ds:FD8A, 8 bytes per slot) as two nested rect_outline_draw calls (colours 0Ah and 0Eh).
                 pop     ax
                 cmp     al, 6
                 jnz     short loc_12AD0
@@ -6191,7 +6193,7 @@ sub_12C2E       proc near               ; CODE XREF: rucksack_small_view+130↑p
                 mov     dh, al
                 mov     ax, bx
                 xor     bl, bl
-                call    sub_164CA
+                call    rect_outline_draw ; Draws the outline of a rectangle with four line_draw calls: ax = x, dl = y, cx = right, dh = height (as added), bl = colour.
                 add     ax, cx
                 dec     ax
                 inc     dl
@@ -6206,7 +6208,7 @@ sub_12C2E       proc near               ; CODE XREF: rucksack_small_view+130↑p
                 push    ax
                 push    dx
                 push    ax
-                call    sub_19A05
+                call    line_draw       ; Draws a line on the EGA page ds:2 (set / reset colour in GC register 0, write mode 0 with the bit mask, all planes). Arguments on the stack: x1, y1, x2, y2, colour (5 words, the caller removes them with add sp, 0Ah); vertical and horizontal lines have fast paths, others use the generic slope loop.
                 add     sp, 0Ah
                 retn
 sub_12C2E       endp
@@ -6214,8 +6216,9 @@ sub_12C2E       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Draws the frame of panel slot ax (rectangle from the table at ds:FD8A, 8 bytes per slot) as two nested rect_outline_draw calls (colours 0Ah and 0Eh).
 
-sub_12C7B       proc near               ; CODE XREF: rucksack_small_view+46↑p
+slot_frame_draw proc near               ; CODE XREF: rucksack_small_view+46↑p
                 mov     si, 0FD8Ah
                 xor     ah, ah
                 shl     ax, 1
@@ -6234,15 +6237,15 @@ sub_12C7B       proc near               ; CODE XREF: rucksack_small_view+46↑p
                 mov     dh, al
                 mov     ax, bx
                 mov     bl, 0Ah
-                call    sub_164CA
+                call    rect_outline_draw ; Draws the outline of a rectangle with four line_draw calls: ax = x, dl = y, cx = right, dh = height (as added), bl = colour.
                 inc     ax
                 inc     dl
                 sub     cx, 2
                 sub     dh, 2
                 mov     bl, 0Eh
-                call    sub_164CA
+                call    rect_outline_draw ; Draws the outline of a rectangle with four line_draw calls: ax = x, dl = y, cx = right, dh = height (as added), bl = colour.
                 retn
-sub_12C7B       endp
+slot_frame_draw endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -6276,7 +6279,7 @@ rucksack_verb_list proc near            ; CODE XREF: sub_13981+6F↓p
                 mov     bx, 0FE36h
                 push    si
                 push    di
-                call    sub_12DC6
+                call    rucksack_draw_item_label ; Rucksack verb list: draws the sprite of the thing (rect_fill_draw, sprite_blit via sub_1DDFF) and its name (text_get_string or the thing text routines, text_draw_centred) at the position in the record at bx.
                 pop     di
                 pop     si
                 mov     bx, 0FDC2h
@@ -6396,8 +6399,9 @@ rucksack_verb_list endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Rucksack verb list: draws the sprite of the thing (rect_fill_draw, sprite_blit via sub_1DDFF) and its name (text_get_string or the thing text routines, text_draw_centred) at the position in the record at bx.
 
-sub_12DC6       proc near               ; CODE XREF: sub_124EF+1B↑p
+rucksack_draw_item_label proc near      ; CODE XREF: sub_124EF+1B↑p
                                         ; rucksack_verb_list+2C↑p
                 mov     ax, [bx]
                 mov     dx, [bx+2]
@@ -6406,7 +6410,7 @@ sub_12DC6       proc near               ; CODE XREF: sub_124EF+1B↑p
                 mov     cx, 20h ; ' '
                 mov     dh, 20h ; ' '
                 mov     bh, 0Eh
-                call    sub_15DCC
+                call    rect_fill_draw  ; Fills a rectangle with horizontal line_draw calls: ax = x, dl = y, cx = width (+ x), bh / bl = colour, dh rows (the byte at [bp+0Bh] counts the rows).
                 push    di
                 push    es
                 push    si
@@ -6427,21 +6431,21 @@ sub_12DC6       proc near               ; CODE XREF: sub_124EF+1B↑p
                 jmp     short loc_12E10
 ; ---------------------------------------------------------------------------
 
-loc_12DFC:                              ; CODE XREF: sub_12DC6+24↑j
+loc_12DFC:                              ; CODE XREF: rucksack_draw_item_label+24↑j
                 xchg    bx, si
                 call    sub_186E0
                 xchg    bx, si
                 jmp     short loc_12E10
 ; ---------------------------------------------------------------------------
 
-loc_12E05:                              ; CODE XREF: sub_12DC6+2B↑j
+loc_12E05:                              ; CODE XREF: rucksack_draw_item_label+2B↑j
                 mov     dx, es:[di+0Ah]
                 or      dx, dx
                 js      short loc_12E22
                 call    text_get_string ; dx = string index. bp = text_strings_ptr + table[text_offsets_ptr + 2*dx] (both ss-relative), stores dx in ds:023C, then text6_decode. The table is the .LNG offset table converted to little endian; the string area is the .LNG string area minus its first two bytes. [ported from cadaver1/cad 0x175af by sig16 match]
 
-loc_12E10:                              ; CODE XREF: sub_12DC6+34↑j
-                                        ; sub_12DC6+3D↑j
+loc_12E10:                              ; CODE XREF: rucksack_draw_item_label+34↑j
+                                        ; rucksack_draw_item_label+3D↑j
                 pop     bx
                 push    bx
                 mov     ax, [bx]
@@ -6451,11 +6455,11 @@ loc_12E10:                              ; CODE XREF: sub_12DC6+34↑j
                 mov     ch, 6Ch ; 'l'
                 call    text_draw_centred ; dh = y, ax = box x, ch = box width, di = string: x = box x + (width - 7*strlen)/2, then falls into text_draw. [ported from cadaver1/cad 0x18738 by sig48 match]
 
-loc_12E22:                              ; CODE XREF: sub_12DC6+45↑j
+loc_12E22:                              ; CODE XREF: rucksack_draw_item_label+45↑j
                 add     sp, 2
                 pop     di
                 retn
-sub_12DC6       endp
+rucksack_draw_item_label endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -7722,8 +7726,9 @@ rect_list_restore endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Redraw helper: pages_swap_thunk, vram_restore_a600, then the object and animation redraw (sub_1570B, sub_1545E) and, when ds:5D0 is set, vram_backup_a600 again; ends with sub_15465.
 
-sub_136B0       proc near               ; CODE XREF: rucksack_grid:loc_12655↑p
+screen_redraw_from_backup proc near     ; CODE XREF: rucksack_grid:loc_12655↑p
                                         ; rucksack_grid+19F↑p ...
                 push    ax
                 push    bx
@@ -7744,7 +7749,7 @@ sub_136B0       proc near               ; CODE XREF: rucksack_grid:loc_12655↑p
                 mov     di, ds:20h
                 call    vram_backup_a600 ; Copies the display page (ds:2) to the buffer page at segment A600 with vram_copy_page; saves the background.
 
-loc_136D7:                              ; CODE XREF: sub_136B0+1A↑j
+loc_136D7:                              ; CODE XREF: screen_redraw_from_backup+1A↑j
                 call    sub_154AA
                 pop     ds
                 pop     es
@@ -7756,7 +7761,7 @@ loc_136D7:                              ; CODE XREF: sub_136B0+1A↑j
                 pop     bx
                 pop     ax
                 retn
-sub_136B0       endp
+screen_redraw_from_backup endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -8014,7 +8019,7 @@ loc_138A9:                              ; CODE XREF: map_draw_rooms+56↑j
                 mov     bl, 0Ah
 
 loc_138B3:                              ; CODE XREF: map_draw_rooms+64↑j
-                call    sub_13908
+                call    map_draw_room_outline ; Map (F1): draws the outline of one room record (di): origin, size and the zoom ds:210, shifted by the view origin ds:20C / 20E and clipped to the map window x 6Bh..D5h, y 29h..73h (rect_outline_draw_clipped).
                 jmp     short loc_1388A
 ; ---------------------------------------------------------------------------
 
@@ -8044,7 +8049,7 @@ loc_138D6:                              ; CODE XREF: map_draw_rooms+81↑j
 
 loc_138DC:                              ; CODE XREF: map_draw_rooms+89↑j
                 mov     bl, 7
-                call    sub_138E4
+                call    map_draw_door   ; Map (F1): draws one door record (di) as a short line (horizontal or vertical according to byte [di+5]) at the zoom ds:210, with the same view origin and clipping as map_draw_room_outline (falls into its tail).
                 jmp     short loc_138BD
 ; ---------------------------------------------------------------------------
 
@@ -8055,8 +8060,9 @@ map_draw_rooms  endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Map (F1): draws one door record (di) as a short line (horizontal or vertical according to byte [di+5]) at the zoom ds:210, with the same view origin and clipping as map_draw_room_outline (falls into its tail).
 
-sub_138E4       proc near               ; CODE XREF: map_draw_rooms+93↑p
+map_draw_door   proc near               ; CODE XREF: map_draw_rooms+93↑p
                 push    ax
                 push    bx
                 push    cx
@@ -8077,16 +8083,17 @@ sub_138E4       proc near               ; CODE XREF: map_draw_rooms+93↑p
                 jmp     short loc_1392D
 ; ---------------------------------------------------------------------------
 
-loc_13904:                              ; CODE XREF: sub_138E4+1A↑j
+loc_13904:                              ; CODE XREF: map_draw_door+1A↑j
                 add     cx, cx
                 jmp     short loc_1392D
-sub_138E4       endp
+map_draw_door   endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Map (F1): draws the outline of one room record (di): origin, size and the zoom ds:210, shifted by the view origin ds:20C / 20E and clipped to the map window x 6Bh..D5h, y 29h..73h (rect_outline_draw_clipped).
 
-sub_13908       proc near               ; CODE XREF: map_draw_rooms:loc_138B3↑p
+map_draw_room_outline proc near         ; CODE XREF: map_draw_rooms:loc_138B3↑p
                 push    ax
                 push    bx
                 push    cx
@@ -8108,8 +8115,8 @@ sub_13908       proc near               ; CODE XREF: map_draw_rooms:loc_138B3↑
                 mov     al, [di+1]
                 xor     ah, ah
 
-loc_1392D:                              ; CODE XREF: sub_138E4+1E↑j
-                                        ; sub_138E4+22↑j
+loc_1392D:                              ; CODE XREF: map_draw_door+1E↑j
+                                        ; map_draw_door+22↑j
                 mov     ds:6EFh, dh
                 sub     ax, ds:20Ch
                 xchg    ax, dx
@@ -8140,10 +8147,10 @@ loc_1392D:                              ; CODE XREF: sub_138E4+1E↑j
                 ja      short loc_13976
                 cmp     cx, 6Bh ; 'k'
                 jbe     short loc_13976
-                call    sub_16515
+                call    rect_outline_draw_clipped ; Like rect_outline_draw, but every side is clipped to the room view with rect_clip_to_view first (sides outside the view are skipped); used by the map.
 
-loc_13976:                              ; CODE XREF: sub_13908+4F↑j
-                                        ; sub_13908+5B↑j ...
+loc_13976:                              ; CODE XREF: map_draw_room_outline+4F↑j
+                                        ; map_draw_room_outline+5B↑j ...
                 pop     ax
                 pop     ds
                 pop     es
@@ -8155,7 +8162,7 @@ loc_13976:                              ; CODE XREF: sub_13908+4F↑j
                 pop     bx
                 pop     ax
                 retn
-sub_13908       endp
+map_draw_room_outline endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -9467,8 +9474,9 @@ sub_140E9       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Locates the data of record dx of table 2: es:si-style pointer from the 4 byte index entry (bit 0 selects the byte or paragraph addressing), di = base offset + low nibble; ax = flag word >> 1, or FFFFh when dx is out of range. TAD service 0Dh.
 
-sub_140EE       proc near               ; CODE XREF: table_record_by_id+3↓j
+table_entry_data_locate proc near       ; CODE XREF: table_record_by_id+3↓j
                                         ; level_read_things+20↓p
                 push    ax
                 push    dx
@@ -9504,11 +9512,11 @@ sub_140EE       proc near               ; CODE XREF: table_record_by_id+3↓j
                 jmp     short loc_1413A
 ; ---------------------------------------------------------------------------
 
-loc_14136:                              ; CODE XREF: sub_140EE+3A↑j
+loc_14136:                              ; CODE XREF: table_entry_data_locate+3A↑j
                 mov     cl, 4
                 shr     dx, cl
 
-loc_1413A:                              ; CODE XREF: sub_140EE+46↑j
+loc_1413A:                              ; CODE XREF: table_entry_data_locate+46↑j
                 add     bx, dx
                 mov     es, bx
                 mov     ax, [si]
@@ -9521,7 +9529,7 @@ loc_1413A:                              ; CODE XREF: sub_140EE+46↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-loc_14148:                              ; CODE XREF: sub_140EE+19↑j
+loc_14148:                              ; CODE XREF: table_entry_data_locate+19↑j
                 mov     ax, 0FFFFh
                 or      ax, ax
                 pop     si
@@ -9530,7 +9538,7 @@ loc_14148:                              ; CODE XREF: sub_140EE+19↑j
                 pop     dx
                 pop     ax
                 retn
-sub_140EE       endp
+table_entry_data_locate endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -9540,7 +9548,7 @@ sub_140EE       endp
 table_record_by_id proc near            ; CODE XREF: start+12D↑p
                                         ; start+13A↑p ...
                 cmp     ax, 2
-                jz      short sub_140EE
+                jz      short table_entry_data_locate ; Locates the data of record dx of table 2: es:si-style pointer from the 4 byte index entry (bit 0 selects the byte or paragraph addressing), di = base offset + low nibble; ax = flag word >> 1, or FFFFh when dx is out of range. TAD service 0Dh.
                 push    ax
                 push    dx
                 push    si
@@ -12445,7 +12453,7 @@ sub_1548B       endp
 
 
 sub_154A3       proc near               ; CODE XREF: game_step+98↑p
-                                        ; sub_136B0+12↑p
+                                        ; screen_redraw_from_backup+12↑p
                 mov     byte ptr ds:6BDh, 1
                 jmp     short loc_154AF
 sub_154A3       endp
@@ -12455,7 +12463,7 @@ sub_154A3       endp
 
 
 sub_154AA       proc near               ; CODE XREF: game_step:loc_10316↑p
-                                        ; sub_136B0:loc_136D7↑p
+                                        ; screen_redraw_from_backup:loc_136D7↑p
                 mov     byte ptr ds:6BDh, 0
 
 loc_154AF:                              ; CODE XREF: sub_154A3+5↑j
@@ -12807,7 +12815,7 @@ sub_15565       endp
 
 
 sub_15750       proc near               ; CODE XREF: game_step+95↑p
-                                        ; sub_136B0+F↑p ...
+                                        ; screen_redraw_from_backup+F↑p ...
                 mov     cx, ds:224h
                 mov     si, ds:2Ah
 
@@ -13659,8 +13667,9 @@ sub_15D20       endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Asks the player to pay the price in ax: ax = FFFFh when the money (ds:248 / 24A) is not enough; otherwise prints "<string ax> ... <string 3Eh>" with message_layout_draw, asks prompt_yes_no, and on yes subtracts the price from the money and returns 0. Used by op 3C (acl_op_3C_test_5cdc) and game_save.
 
-sub_15D28       proc near               ; CODE XREF: acl_op_3C+D↓p
+money_pay_confirm proc near             ; CODE XREF: acl_op_3C+D↓p
                                         ; game_save+22↓p
                 push    ax
                 push    bx
@@ -13679,8 +13688,8 @@ sub_15D28       proc near               ; CODE XREF: acl_op_3C+D↓p
                 jmp     short loc_15D80
 ; ---------------------------------------------------------------------------
 
-loc_15D43:                              ; CODE XREF: sub_15D28+D↑j
-                                        ; sub_15D28+14↑j
+loc_15D43:                              ; CODE XREF: money_pay_confirm+D↑j
+                                        ; money_pay_confirm+14↑j
                 push    ax
                 push    ax
                 call    text_get_string ; dx = string index. bp = text_strings_ptr + table[text_offsets_ptr + 2*dx] (both ss-relative), stores dx in ds:023C, then text6_decode. The table is the .LNG offset table converted to little endian; the string area is the .LNG string area minus its first two bytes. [ported from cadaver1/cad 0x175af by sig16 match]
@@ -13698,15 +13707,15 @@ loc_15D43:                              ; CODE XREF: sub_15D28+D↑j
                 mov     di, 7C4h
                 mov     al, 0Ch
                 call    message_layout_draw ; Lays out and draws a message scroll: width from the text length (12 columns, grown), word wrap into the line buffer ds:208, box via box_draw_tiles, centred lines via text_draw_centred_small. [ported from cadaver1/cad 0x15dcb by sig16 match]
-                call    sub_15D8C
+                call    prompt_yes_no   ; Waits for a key with key_poll_wait / kbd_flush and compares the scancode with the yes key of the language in ds:70B (15h Y, 18h O, 24h J) or the no key (31h N); returns ZF set for yes, al = 1 for no.
                 pop     ax
                 jnz     short loc_15D80
                 sub     ds:248h, ax
                 sbb     word ptr ds:24Ah, 0
                 xor     ax, ax
 
-loc_15D80:                              ; CODE XREF: sub_15D28+19↑j
-                                        ; sub_15D28+4B↑j
+loc_15D80:                              ; CODE XREF: money_pay_confirm+19↑j
+                                        ; money_pay_confirm+4B↑j
                 or      ax, ax
                 pop     ds
                 pop     es
@@ -13718,13 +13727,14 @@ loc_15D80:                              ; CODE XREF: sub_15D28+19↑j
                 pop     bx
                 pop     ax
                 retn
-sub_15D28       endp
+money_pay_confirm endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Waits for a key with key_poll_wait / kbd_flush and compares the scancode with the yes key of the language in ds:70B (15h Y, 18h O, 24h J) or the no key (31h N); returns ZF set for yes, al = 1 for no.
 
-sub_15D8C       proc near               ; CODE XREF: sub_15D28+47↑p
+prompt_yes_no   proc near               ; CODE XREF: money_pay_confirm+47↑p
                 push    ax
                 push    si
                 push    bx
@@ -13733,7 +13743,7 @@ sub_15D8C       proc near               ; CODE XREF: sub_15D28+47↑p
                 call    key_poll_wait   ; Waits until input_key_ready reports a key, stores input_key_read in ds:716 and returns it; clears the hotkey request bits 8 and 10h of ds:703.
                 call    kbd_flush       ; Drains the BIOS keyboard buffer (INT 16h peek + read until empty). [ported from cadaver1/cad 0x1dec8 by sig16 match]
 
-loc_15D9B:                              ; CODE XREF: sub_15D8C+36↓j
+loc_15D9B:                              ; CODE XREF: prompt_yes_no+36↓j
                 mov     ah, 0
                 int     16h             ; KEYBOARD - READ CHAR FROM BUFFER, WAIT IF EMPTY
                                         ; Return: AH = scan code, AL = character
@@ -13749,7 +13759,7 @@ loc_15D9B:                              ; CODE XREF: sub_15D8C+36↓j
                 jmp     short loc_15DC0
 ; ---------------------------------------------------------------------------
 
-loc_15DB1:                              ; CODE XREF: sub_15D8C+1D↑j
+loc_15DB1:                              ; CODE XREF: prompt_yes_no+1D↑j
                 cmp     bl, 1
                 jnz     short loc_15DBC
                 cmp     al, 18h
@@ -13757,30 +13767,31 @@ loc_15DB1:                              ; CODE XREF: sub_15D8C+1D↑j
                 jmp     short loc_15DC0
 ; ---------------------------------------------------------------------------
 
-loc_15DBC:                              ; CODE XREF: sub_15D8C+28↑j
+loc_15DBC:                              ; CODE XREF: prompt_yes_no+28↑j
                 cmp     al, 24h ; '$'
                 jz      short loc_15DC8
 
-loc_15DC0:                              ; CODE XREF: sub_15D8C+23↑j
-                                        ; sub_15D8C+2E↑j
+loc_15DC0:                              ; CODE XREF: prompt_yes_no+23↑j
+                                        ; prompt_yes_no+2E↑j
                 cmp     al, 31h ; '1'
                 jnz     short loc_15D9B
                 mov     al, 1
                 or      al, al
 
-loc_15DC8:                              ; CODE XREF: sub_15D8C+21↑j
-                                        ; sub_15D8C+2C↑j ...
+loc_15DC8:                              ; CODE XREF: prompt_yes_no+21↑j
+                                        ; prompt_yes_no+2C↑j ...
                 pop     si
                 pop     bx
                 pop     ax
                 retn
-sub_15D8C       endp
+prompt_yes_no   endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Fills a rectangle with horizontal line_draw calls: ax = x, dl = y, cx = width (+ x), bh / bl = colour, dh rows (the byte at [bp+0Bh] counts the rows).
 
-sub_15DCC       proc near               ; CODE XREF: sub_124DA+11↑p
+rect_fill_draw  proc near               ; CODE XREF: sub_124DA+11↑p
                                         ; rucksack_grid+DA↑p ...
                 push    ax
                 push    dx
@@ -13797,8 +13808,8 @@ sub_15DCC       proc near               ; CODE XREF: sub_124DA+11↑p
                 push    dx
                 push    ax
 
-loc_15DDD:                              ; CODE XREF: sub_15DCC+1F↓j
-                call    sub_19A05
+loc_15DDD:                              ; CODE XREF: rect_fill_draw+1F↓j
+                call    line_draw       ; Draws a line on the EGA page ds:2 (set / reset colour in GC register 0, write mode 0 with the bit mask, all planes). Arguments on the stack: x1, y1, x2, y2, colour (5 words, the caller removes them with add sp, 0Ah); vertical and horizontal lines have fast paths, others use the generic slope loop.
                 mov     bp, sp
                 inc     word ptr [bp+2]
                 inc     word ptr [bp+6]
@@ -13811,7 +13822,7 @@ loc_15DDD:                              ; CODE XREF: sub_15DCC+1F↓j
                 pop     dx
                 pop     ax
                 retn
-sub_15DCC       endp
+rect_fill_draw  endp
 
 ; ---------------------------------------------------------------------------
                 push    ax
@@ -13847,7 +13858,7 @@ sub_15E0D       endp
 ; Lays out and draws a message scroll: width from the text length (12 columns, grown), word wrap into the line buffer ds:208, box via box_draw_tiles, centred lines via text_draw_centred_small. [ported from cadaver1/cad 0x15dcb by sig16 match]
 
 message_layout_draw proc near           ; CODE XREF: sub_11128+42↑p
-                                        ; sub_128FE+A5↑p ...
+                                        ; rucksack_describe_selected+A5↑p ...
                 mov     byte ptr ds:627h, 0
 
 loc_15E1C:                              ; CODE XREF: sub_15E0D+8↑j
@@ -14899,8 +14910,9 @@ event_pair_once endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Draws the outline of a rectangle with four line_draw calls: ax = x, dl = y, cx = right, dh = height (as added), bl = colour.
 
-sub_164CA       proc near               ; CODE XREF: sub_128E5+8↑p
+rect_outline_draw proc near             ; CODE XREF: sub_128E5+8↑p
                                         ; sub_128E5+15↑p ...
                 push    ax
                 push    bx
@@ -14937,13 +14949,13 @@ sub_164CA       proc near               ; CODE XREF: sub_128E5+8↑p
                 push    ax
                 push    dx
                 push    ax
-                call    sub_19A05
+                call    line_draw       ; Draws a line on the EGA page ds:2 (set / reset colour in GC register 0, write mode 0 with the bit mask, all planes). Arguments on the stack: x1, y1, x2, y2, colour (5 words, the caller removes them with add sp, 0Ah); vertical and horizontal lines have fast paths, others use the generic slope loop.
                 add     sp, 0Ah
-                call    sub_19A05
+                call    line_draw       ; Draws a line on the EGA page ds:2 (set / reset colour in GC register 0, write mode 0 with the bit mask, all planes). Arguments on the stack: x1, y1, x2, y2, colour (5 words, the caller removes them with add sp, 0Ah); vertical and horizontal lines have fast paths, others use the generic slope loop.
                 add     sp, 0Ah
-                call    sub_19A05
+                call    line_draw       ; Draws a line on the EGA page ds:2 (set / reset colour in GC register 0, write mode 0 with the bit mask, all planes). Arguments on the stack: x1, y1, x2, y2, colour (5 words, the caller removes them with add sp, 0Ah); vertical and horizontal lines have fast paths, others use the generic slope loop.
                 add     sp, 0Ah
-                call    sub_19A05
+                call    line_draw       ; Draws a line on the EGA page ds:2 (set / reset colour in GC register 0, write mode 0 with the bit mask, all planes). Arguments on the stack: x1, y1, x2, y2, colour (5 words, the caller removes them with add sp, 0Ah); vertical and horizontal lines have fast paths, others use the generic slope loop.
                 add     sp, 0Ah
                 pop     ds
                 pop     es
@@ -14956,13 +14968,14 @@ sub_164CA       proc near               ; CODE XREF: sub_128E5+8↑p
                 pop     bx
                 pop     ax
                 retn
-sub_164CA       endp
+rect_outline_draw endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Like rect_outline_draw, but every side is clipped to the room view with rect_clip_to_view first (sides outside the view are skipped); used by the map.
 
-sub_16515       proc near               ; CODE XREF: sub_13908+6B↑p
+rect_outline_draw_clipped proc near     ; CODE XREF: map_draw_room_outline+6B↑p
                 push    ax
                 push    bx
                 push    cx
@@ -14998,27 +15011,27 @@ sub_16515       proc near               ; CODE XREF: sub_13908+6B↑p
                 push    ax
                 call    rect_clip_to_view ; Clips the rectangle (x1, y1, x2, y2 on the stack) to the room view 6Bh..D5h by 29h..73h; carry set when it lies completely outside.
                 jb      short loc_16542
-                call    sub_19A05
+                call    line_draw       ; Draws a line on the EGA page ds:2 (set / reset colour in GC register 0, write mode 0 with the bit mask, all planes). Arguments on the stack: x1, y1, x2, y2, colour (5 words, the caller removes them with add sp, 0Ah); vertical and horizontal lines have fast paths, others use the generic slope loop.
 
-loc_16542:                              ; CODE XREF: sub_16515+28↑j
+loc_16542:                              ; CODE XREF: rect_outline_draw_clipped+28↑j
                 add     sp, 0Ah
                 call    rect_clip_to_view ; Clips the rectangle (x1, y1, x2, y2 on the stack) to the room view 6Bh..D5h by 29h..73h; carry set when it lies completely outside.
                 jb      short loc_1654D
-                call    sub_19A05
+                call    line_draw       ; Draws a line on the EGA page ds:2 (set / reset colour in GC register 0, write mode 0 with the bit mask, all planes). Arguments on the stack: x1, y1, x2, y2, colour (5 words, the caller removes them with add sp, 0Ah); vertical and horizontal lines have fast paths, others use the generic slope loop.
 
-loc_1654D:                              ; CODE XREF: sub_16515+33↑j
+loc_1654D:                              ; CODE XREF: rect_outline_draw_clipped+33↑j
                 add     sp, 0Ah
                 call    rect_clip_to_view ; Clips the rectangle (x1, y1, x2, y2 on the stack) to the room view 6Bh..D5h by 29h..73h; carry set when it lies completely outside.
                 jb      short loc_16558
-                call    sub_19A05
+                call    line_draw       ; Draws a line on the EGA page ds:2 (set / reset colour in GC register 0, write mode 0 with the bit mask, all planes). Arguments on the stack: x1, y1, x2, y2, colour (5 words, the caller removes them with add sp, 0Ah); vertical and horizontal lines have fast paths, others use the generic slope loop.
 
-loc_16558:                              ; CODE XREF: sub_16515+3E↑j
+loc_16558:                              ; CODE XREF: rect_outline_draw_clipped+3E↑j
                 add     sp, 0Ah
                 call    rect_clip_to_view ; Clips the rectangle (x1, y1, x2, y2 on the stack) to the room view 6Bh..D5h by 29h..73h; carry set when it lies completely outside.
                 jb      short loc_16563
-                call    sub_19A05
+                call    line_draw       ; Draws a line on the EGA page ds:2 (set / reset colour in GC register 0, write mode 0 with the bit mask, all planes). Arguments on the stack: x1, y1, x2, y2, colour (5 words, the caller removes them with add sp, 0Ah); vertical and horizontal lines have fast paths, others use the generic slope loop.
 
-loc_16563:                              ; CODE XREF: sub_16515+49↑j
+loc_16563:                              ; CODE XREF: rect_outline_draw_clipped+49↑j
                 add     sp, 0Ah
                 pop     ds
                 pop     es
@@ -15030,7 +15043,7 @@ loc_16563:                              ; CODE XREF: sub_16515+49↑j
                 pop     bx
                 pop     ax
                 retn
-sub_16515       endp
+rect_outline_draw_clipped endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -15038,8 +15051,8 @@ sub_16515       endp
 ; Clips the rectangle (x1, y1, x2, y2 on the stack) to the room view 6Bh..D5h by 29h..73h; carry set when it lies completely outside.
 ; Attributes: bp-based frame
 
-rect_clip_to_view proc near             ; CODE XREF: sub_16515+25↑p
-                                        ; sub_16515+30↑p ...
+rect_clip_to_view proc near             ; CODE XREF: rect_outline_draw_clipped+25↑p
+                                        ; rect_outline_draw_clipped+30↑p ...
 
 arg_0           = word ptr  2
 arg_2           = word ptr  4
@@ -17506,7 +17519,7 @@ creature_move   endp
 ; dx = string index. bp = text_strings_ptr + table[text_offsets_ptr + 2*dx] (both ss-relative), stores dx in ds:023C, then text6_decode. The table is the .LNG offset table converted to little endian; the string area is the .LNG string area minus its first two bytes. [ported from cadaver1/cad 0x175af by sig16 match]
 
 text_get_string proc near               ; CODE XREF: object_touch+4D↑p
-                                        ; sub_12DC6+47↑p ...
+                                        ; rucksack_draw_item_label+47↑p ...
                 push    dx
                 mov     bp, ds:60h
                 mov     ds:23Ch, dx
@@ -19939,7 +19952,7 @@ acl_op_3C       proc near
                 mov     dx, ax
                 pop     ax
                 call    pages_swap_thunk ; jmp to pages_swap (186F2); called 63 times, the usual way to flip the two video pages.
-                call    sub_15D28
+                call    money_pay_confirm ; Asks the player to pay the price in ax: ax = FFFFh when the money (ds:248 / 24A) is not enough; otherwise prints "<string ax> ... <string 3Eh>" with message_layout_draw, asks prompt_yes_no, and on yes subtracts the price from the money and returns 0. Used by op 3C (acl_op_3C_test_5cdc) and game_save.
                 lahf
                 push    ax
                 call    pages_swap_thunk ; jmp to pages_swap (186F2); called 63 times, the usual way to flip the two video pages.
@@ -20326,7 +20339,7 @@ acl_op_48_look  endp
 
 ; Composes the class-specific look text of an item in the buffer si: spells (class 1) and potions (2) with name, charges / doses and power, weapons (4) and ammunition (bit 7) with the shots left, chests (8) open / locked; bp = sprite header, di = the A struct. [ported from cadaver1/cad 0x184d9 by sig16 match]
 
-describe_item_text proc near            ; CODE XREF: sub_128FE+89↑p
+describe_item_text proc near            ; CODE XREF: rucksack_describe_selected+89↑p
                                         ; seg000:3192↑p ...
 
 ; FUNCTION CHUNK AT 8590 SIZE 00000115 BYTES
@@ -20547,7 +20560,7 @@ loc_186AD:                              ; CODE XREF: describe_item_text+17B↑j
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_186B3       proc near               ; CODE XREF: sub_12DC6+2F↑p
+sub_186B3       proc near               ; CODE XREF: rucksack_draw_item_label+2F↑p
                 xor     ah, ah
                 mov     al, [bx+0Ch]
                 add     bx, ax
@@ -20586,7 +20599,7 @@ sub_186BA       endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_186E0       proc near               ; CODE XREF: sub_12DC6+38↑p
+sub_186E0       proc near               ; CODE XREF: rucksack_draw_item_label+38↑p
                 xor     ah, ah
                 mov     al, [bx+0Ch]
                 add     bx, ax
@@ -20764,7 +20777,7 @@ text_draw_centred_small endp
 ; dh = y, ax = box x, ch = box width, di = string: x = box x + (width - 7*strlen)/2, then falls into text_draw. [ported from cadaver1/cad 0x18738 by sig48 match]
 
 text_draw_centred proc near             ; CODE XREF: object_touch+5F↑p
-                                        ; sub_12DC6+59↑p ...
+                                        ; rucksack_draw_item_label+59↑p ...
                 push    ax
                 push    bx
                 push    cx
@@ -23659,9 +23672,10 @@ loc_199E5:                              ; CODE XREF: seg000:99F1↓j
 
 ; =============== S U B R O U T I N E =======================================
 
+; Draws a line on the EGA page ds:2 (set / reset colour in GC register 0, write mode 0 with the bit mask, all planes). Arguments on the stack: x1, y1, x2, y2, colour (5 words, the caller removes them with add sp, 0Ah); vertical and horizontal lines have fast paths, others use the generic slope loop.
 
-sub_19A05       proc near               ; CODE XREF: sub_12C2E+46↑p
-                                        ; sub_15DCC:loc_15DDD↑p ...
+line_draw       proc near               ; CODE XREF: sub_12C2E+46↑p
+                                        ; rect_fill_draw:loc_15DDD↑p ...
                 mov     dx, 3CEh
                 mov     ax, 5
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
@@ -23689,7 +23703,7 @@ sub_19A05       proc near               ; CODE XREF: sub_12C2E+46↑p
                 mov     [bp+8], ax
                 mov     [bp+0Ah], bx
 
-loc_19A32:                              ; CODE XREF: sub_19A05+19↑j
+loc_19A32:                              ; CODE XREF: line_draw+19↑j
                 mov     cl, 3
                 mov     ax, [bp+6]
                 shl     ax, cl
@@ -23751,7 +23765,7 @@ loc_19A32:                              ; CODE XREF: sub_19A05+19↑j
                 mov     [bp-6], ax
                 neg     di
 
-loc_19AA1:                              ; CODE XREF: sub_19A05+93↑j
+loc_19AA1:                              ; CODE XREF: line_draw+93↑j
                 cmp     si, 0
                 jz      short loc_19AAE
                 cmp     di, 0
@@ -23759,7 +23773,7 @@ loc_19AA1:                              ; CODE XREF: sub_19A05+93↑j
                 jmp     loc_19B36
 ; ---------------------------------------------------------------------------
 
-loc_19AAE:                              ; CODE XREF: sub_19A05+9F↑j
+loc_19AAE:                              ; CODE XREF: line_draw+9F↑j
                 mov     cx, di
                 inc     cx
                 mov     bx, [bp-6]
@@ -23774,7 +23788,7 @@ loc_19AAE:                              ; CODE XREF: sub_19A05+9F↑j
                 out     dx, al          ; EGA port: graphics controller data register
                 pop     di
 
-loc_19AC0:                              ; CODE XREF: sub_19A05+C1↓j
+loc_19AC0:                              ; CODE XREF: line_draw+C1↓j
                 mov     al, [di]
                 mov     [di], al
                 add     di, bx
@@ -23782,7 +23796,7 @@ loc_19AC0:                              ; CODE XREF: sub_19A05+C1↓j
                 jmp     loc_19BB3
 ; ---------------------------------------------------------------------------
 
-loc_19ACB:                              ; CODE XREF: sub_19A05+A4↑j
+loc_19ACB:                              ; CODE XREF: line_draw+A4↑j
                 mov     cx, si
                 pop     si
                 pop     di
@@ -23802,7 +23816,7 @@ loc_19ACB:                              ; CODE XREF: sub_19A05+A4↑j
                 shl     bx, cl
                 xor     cx, cx
 
-loc_19AEF:                              ; CODE XREF: sub_19A05+E0↑j
+loc_19AEF:                              ; CODE XREF: line_draw+E0↑j
                 mov     dx, 3CEh
                 mov     al, 8
                 out     dx, al          ; EGA: graph 1 and 2 addr reg:
@@ -23815,7 +23829,7 @@ loc_19AEF:                              ; CODE XREF: sub_19A05+E0↑j
                 mov     [di], al
                 inc     di
 
-loc_19AFE:                              ; CODE XREF: sub_19A05+D0↑j
+loc_19AFE:                              ; CODE XREF: line_draw+D0↑j
                 mov     bx, cx
                 cmp     bx, 8
                 jl      short loc_19B17
@@ -23832,7 +23846,7 @@ loc_19AFE:                              ; CODE XREF: sub_19A05+D0↑j
                 out     dx, al          ; EGA port: graphics controller data register
                 rep stosb
 
-loc_19B17:                              ; CODE XREF: sub_19A05+FE↑j
+loc_19B17:                              ; CODE XREF: line_draw+FE↑j
                 and     bx, 7
                 jz      short loc_19B34
                 mov     ax, 0FFFFh
@@ -23850,11 +23864,11 @@ loc_19B17:                              ; CODE XREF: sub_19A05+FE↑j
                 mov     al, [di]
                 mov     [di], al
 
-loc_19B34:                              ; CODE XREF: sub_19A05+115↑j
+loc_19B34:                              ; CODE XREF: line_draw+115↑j
                 jmp     short loc_19BB3
 ; ---------------------------------------------------------------------------
 
-loc_19B36:                              ; CODE XREF: sub_19A05+A6↑j
+loc_19B36:                              ; CODE XREF: line_draw+A6↑j
                 cmp     si, di
                 jle     short loc_19B77
                 mov     cx, si
@@ -23875,8 +23889,8 @@ loc_19B36:                              ; CODE XREF: sub_19A05+A6↑j
                 pop     ax
                 pop     di
 
-loc_19B56:                              ; CODE XREF: sub_19A05+167↓j
-                                        ; sub_19A05+16E↓j
+loc_19B56:                              ; CODE XREF: line_draw+167↓j
+                                        ; line_draw+16E↓j
                 out     dx, al          ; EGA port: graphics controller data register
                 mov     ah, [di]
                 mov     [di], ah
@@ -23890,13 +23904,13 @@ loc_19B56:                              ; CODE XREF: sub_19A05+167↓j
                 jmp     short loc_19BB3
 ; ---------------------------------------------------------------------------
 
-loc_19B70:                              ; CODE XREF: sub_19A05+15F↑j
+loc_19B70:                              ; CODE XREF: line_draw+15F↑j
                 add     bx, [bp-2]
                 loop    loc_19B56
                 jmp     short loc_19BB3
 ; ---------------------------------------------------------------------------
 
-loc_19B77:                              ; CODE XREF: sub_19A05+133↑j
+loc_19B77:                              ; CODE XREF: line_draw+133↑j
                 mov     cx, di
                 inc     cx
                 shl     si, 1
@@ -23916,8 +23930,8 @@ loc_19B77:                              ; CODE XREF: sub_19A05+133↑j
                 pop     di
                 out     dx, al          ; EGA port: graphics controller data register
 
-loc_19B94:                              ; CODE XREF: sub_19A05+1A5↓j
-                                        ; sub_19A05+1AC↓j
+loc_19B94:                              ; CODE XREF: line_draw+1A5↓j
+                                        ; line_draw+1AC↓j
                 mov     ah, [di]
                 mov     [di], ah
                 add     di, [bp-6]
@@ -23931,12 +23945,12 @@ loc_19B94:                              ; CODE XREF: sub_19A05+1A5↓j
                 jmp     short loc_19BB3
 ; ---------------------------------------------------------------------------
 
-loc_19BAE:                              ; CODE XREF: sub_19A05+19A↑j
+loc_19BAE:                              ; CODE XREF: line_draw+19A↑j
                 add     bx, [bp-2]
                 loop    loc_19B94
 
-loc_19BB3:                              ; CODE XREF: sub_19A05+C3↑j
-                                        ; sub_19A05:loc_19B34↑j ...
+loc_19BB3:                              ; CODE XREF: line_draw+C3↑j
+                                        ; line_draw:loc_19B34↑j ...
                 mov     dx, 3CEh
                 mov     al, 8
                 out     dx, al          ; EGA: graph 1 and 2 addr reg:
@@ -23959,7 +23973,7 @@ loc_19BB3:                              ; CODE XREF: sub_19A05+C3↑j
                 mov     sp, bp
                 pop     bp
                 retn
-sub_19A05       endp
+line_draw       endp
 
 ; ---------------------------------------------------------------------------
                 xor     ah, ah
@@ -24231,7 +24245,7 @@ copy_bytes_to_seg784 endp
 
 ; Copies a zero terminated string including the zero from the segment of ds to the buffer segment ds:784.
 
-copy_string_nul_to_seg784 proc near     ; CODE XREF: sub_15D28+3C↑p
+copy_string_nul_to_seg784 proc near     ; CODE XREF: money_pay_confirm+3C↑p
                 push    si
                 push    di
                 push    ax
@@ -24256,7 +24270,7 @@ copy_string_nul_to_seg784 endp
 
 ; Copies a zero terminated string (without the zero) to the buffer segment ds:784; skips the terminator in the source.
 
-copy_string_to_seg784 proc near         ; CODE XREF: sub_15D28+24↑p
+copy_string_to_seg784 proc near         ; CODE XREF: money_pay_confirm+24↑p
                                         ; acl_op_48_look+F↑p ...
                 push    es
                 xchg    si, di
@@ -24297,7 +24311,7 @@ sub_19D00       endp
 ; Appends LNG string ax to the buffer (text_get_string + copy, 19C97). [ported from cadaver1/cad 0x19cbc by sig16 match]
 
 text_append_string proc near            ; CODE XREF: sub_129AC+23↑p
-                                        ; sub_128FE+F0↑p ...
+                                        ; rucksack_describe_selected+F0↑p ...
                 push    dx
                 push    bp
                 mov     dx, ax
@@ -29664,7 +29678,7 @@ loc_1C272:                              ; CODE XREF: level_read_things+98↓j
                 shr     ax, 1
                 push    ax
                 mov     ax, 2
-                call    sub_140EE
+                call    table_entry_data_locate ; Locates the data of record dx of table 2: es:si-style pointer from the 4 byte index entry (bit 0 selects the byte or paragraph addressing), di = base offset + low nibble; ax = flag word >> 1, or FFFFh when dx is out of range. TAD service 0Dh.
                 js      short loc_1C2FC
                 jz      short loc_1C2CE
                 call    level_read_thing_record ; Level loader: reads a 20h byte thing header with mjm_read and swaps its big endian words (offsets 0, 2, 4, 6, 8, 0Ah, 10h, 12h, 14h).
@@ -30254,7 +30268,7 @@ loc_1C606:                              ; CODE XREF: game_save+11↑j
                 call    messages_clear  ; F8: clears the message scrolls.
                 mov     ax, ds:246h
                 mov     dx, 3Ch ; '<'
-                call    sub_15D28
+                call    money_pay_confirm ; Asks the player to pay the price in ax: ax = FFFFh when the money (ds:248 / 24A) is not enough; otherwise prints "<string ax> ... <string 3Eh>" with message_layout_draw, asks prompt_yes_no, and on yes subtracts the price from the money and returns 0. Used by op 3C (acl_op_3C_test_5cdc) and game_save.
                 js      short loc_1C63B
                 jnz     short loc_1C637
                 xor     ah, ah
@@ -33406,7 +33420,7 @@ energy_bar_draw proc near               ; CODE XREF: game_step+A2↑p
                 mov     dh, 6
                 mov     dl, 8Fh
                 mov     ax, 115h
-                call    sub_15DCC
+                call    rect_fill_draw  ; Fills a rectangle with horizontal line_draw calls: ax = x, dl = y, cx = width (+ x), bh / bl = colour, dh rows (the byte at [bp+0Bh] counts the rows).
                 call    energy_bar_fill ; Fills 22*ds:23A/ds:700 pixels of the bar with colour 4. [ported from cadaver1/cad 0x1d8de by sig16 match]
                 pop     bx
                 pop     dx
@@ -33434,7 +33448,7 @@ energy_bar_fill proc near               ; CODE XREF: screen_draw_frame+2A5↑p
                 mov     dh, 6
                 mov     dl, 8Fh
                 mov     ax, 115h
-                call    sub_15DCC
+                call    rect_fill_draw  ; Fills a rectangle with horizontal line_draw calls: ax = x, dl = y, cx = width (+ x), bh / bl = colour, dh rows (the byte at [bp+0Bh] counts the rows).
 
 locret_1D950:                           ; CODE XREF: energy_bar_fill+6↑j
                 retn
@@ -34177,7 +34191,7 @@ status_draw_day proc near               ; CODE XREF: start+1BF↑p
                 mov     cx, 3Ch ; '<'
                 mov     dh, 7
                 mov     bh, 0
-                call    sub_15DCC
+                call    rect_fill_draw  ; Fills a rectangle with horizontal line_draw calls: ax = x, dl = y, cx = width (+ x), bh / bl = colour, dh rows (the byte at [bp+0Bh] counts the rows).
                 mov     si, 7ECh
                 push    si
                 mov     dx, 1Dh
@@ -34212,7 +34226,7 @@ status_draw_day endp
 
 
 sub_1DE50       proc near               ; CODE XREF: rucksack_grid+DD↑p
-                                        ; sub_12DC6+16↑p
+                                        ; rucksack_draw_item_label+16↑p
                 test    byte ptr es:[di+0Ch], 4
                 jnz     short loc_1DE5C
 
