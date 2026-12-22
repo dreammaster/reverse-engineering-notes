@@ -17,6 +17,11 @@
 namespace Yendor1 {
 namespace Shared {
 
+/** Thrown by a platform's pump() when the player closes the game: it unwinds every program and the shell at once, so nothing after
+ *  the point of closing runs or writes to the party files (returning false only asks each wait to give up, and the code after the
+ *  wait carries on). The tests' doubles return false instead. */
+struct QuitRequested {};
+
 /** What the runtime needs from the platform (SDL host, ScummVM backend, or a scripted test double). */
 class System {
 public:

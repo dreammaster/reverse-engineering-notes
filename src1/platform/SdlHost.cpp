@@ -146,7 +146,12 @@ bool SdlHost::pump() {
 		}
 		case SDL_KEYDOWN: {
 			const SDL_Keycode k = e.key.keysym.sym;
-			if (k == SDLK_RETURN || k == SDLK_KP_ENTER) pushKey(0x0D, 0x1C);
+			// with NumLock off the keypad is the cursor block, as on the PC (with it on the digits arrive as text)
+			if (!(e.key.keysym.mod & KMOD_NUM) && k >= SDLK_KP_1 && k <= SDLK_KP_9 && k != SDLK_KP_5) {
+				static const int scan[] = {0x4F, 0x50, 0x51, 0x4B, 0, 0x4D, 0x47, 0x48, 0x49};
+				pushKey(0, scan[k - SDLK_KP_1]);
+			} else if (k == SDLK_TAB && (e.key.keysym.mod & KMOD_SHIFT)) pushKey(0, 0x0F);      // the BIOS reports Shift-Tab as an extended key
+			else if (k == SDLK_RETURN || k == SDLK_KP_ENTER) pushKey(0x0D, 0x1C);
 			else if (k == SDLK_ESCAPE) pushKey(0x1B, 0x01);
 			else if (k == SDLK_BACKSPACE) pushKey(0x08, 0x0E);
 			else if (k == SDLK_TAB) pushKey(0x09, 0x0F);

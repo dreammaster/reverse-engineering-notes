@@ -1,4 +1,4 @@
-# Book I, Chapter 1 reimplementation � not started
+# Book I, Chapter 1 reimplementation
 
 C++ reimplementation of Chapter 1, intended to be ported to ScummVM once
 complete and validated. Chapter 1 uses a different engine from Chapters 2/3
@@ -20,3 +20,5 @@ other's namespaces. See [`docs1/strategy.md`](../docs1/strategy.md).
 game files and the fonts (`tools/fon2raw.py`) are not part of the repository. Not every program has been checked in play against the
 original yet (see docs1/overview.md): PROG4 and its children, the conversations, the casino and the cutscenes have.
 
+Closing the window stops at once (nothing further is written to the party files). With more than one `SAVEGAME.x` in `saveDir` a new
+game starts with the original's text chooser. The keypad works as the cursor keys with NumLock off, and Shift-Tab steps backwards.

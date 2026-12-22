@@ -99,7 +99,8 @@ private:
 
 class SdlSystem : public Shared::System {
 public:
-	explicit SdlSystem(Platform::SdlHost &host) : _host(host), _script(0), _audio(0), _hz(0), _phase(0) {
+	SdlSystem(Platform::SdlHost &host, Vid::Video &video)
+		: _host(host), _video(video), _textScreen(false), _textCol(0), _textRow(0), _script(0), _audio(0), _hz(0), _phase(0) {
 		// the PC speaker: a square wave of the frequency the program set (silence when none)
 		if (SDL_InitSubSystem(SDL_INIT_AUDIO) == 0) {
 			SDL_AudioSpec want, have;
@@ -121,9 +122,45 @@ public:
 	}
 	void setScript(ScriptPlayer *p) { _script = p; }
 	bool pump() {
-		if (_script && !_script->step())
-			return false;
-		return _host.pump();
+		if ((_script && !_script->step()) || !_host.pump())
+			throw Shared::QuitRequested();
+		return true;
+	}
+	// the DOS text screen SW.EXE's PROG0 writes on before the video driver is started (the saved-game chooser)
+	void textOut(int col, int row, const char *s) {
+		if (!_textScreen) {
+			_video.init(false);
+			_textScreen = true;
+		}
+		_textCol = col;
+		_textRow = row;
+		for (; *s; s++)
+			putChar(*s);
+		_host.pageShown(0);
+	}
+	std::string readLine() {
+		std::string line;
+		for (;;) {
+			pump();
+			const int k = _host.pollKey();
+			if (k == 0x0D)
+				return line;
+			if (k == 0) {
+				_host.pollKey();                          // an extended key: drop its scan code
+			} else if (k == 0x08 && !line.empty()) {
+				line.erase(line.size() - 1);
+				_textCol--;
+				putChar(' ');
+				_textCol--;
+				_host.pageShown(0);
+			} else if (k >= 0x20 && line.size() < 20) {
+				line += (char)k;
+				putChar((char)k);
+				_host.pageShown(0);
+			} else {
+				idle();
+			}
+		}
 	}
 	int pollKey() { return _host.pollKey(); }
 	void flushKeys() { _host.flushKeys(); }
@@ -140,6 +177,16 @@ public:
 	int mouseButtons() { return _host.buttons(); }
 
 private:
+	void putChar(char ch) {
+		Vid::Context &c = _video.ctx;
+		c.textCol = (Shared::byte)_textCol++;
+		c.textRow = (Shared::byte)_textRow;
+		c.textChar = (Shared::byte)ch;
+		c.textFg = 7;
+		c.textBg = 0;
+		_video.call(0x08);
+	}
+
 	static void fill(void *self, Uint8 *out, int len) {
 		SdlSystem *t = (SdlSystem *)self;
 		for (int i = 0; i < len; i++) {
@@ -156,6 +203,9 @@ private:
 	}
 
 	Platform::SdlHost &_host;
+	Vid::Video &_video;
+	bool _textScreen;
+	int _textCol, _textRow;
 	ScriptPlayer *_script;
 	SDL_AudioDeviceID _audio;
 	volatile unsigned _hz;
@@ -228,7 +278,7 @@ int main(int argc, char **argv) {
 		fprintf(stderr, "cannot open the window\n");
 		return 1;
 	}
-	SdlSystem system(host);
+	SdlSystem system(host, video);
 	ScriptPlayer *script = 0;
 	if (const char *file = getenv("YENDOR1_SCRIPT")) {
 		script = new ScriptPlayer(host, video, file);
@@ -240,7 +290,13 @@ int main(int argc, char **argv) {
 	config.dataDir = game;
 	config.workDir = save;
 	Sw::Shell shell(rt, launcher, config);
-	const int code = shell.run();
+	int code = 0;
+	try {
+		code = shell.run();
+		if (!shell.exitMessage().empty())             // what the original leaves on the DOS screen
+			fprintf(stderr, "%s\n", shell.exitMessage().c_str());
+	} catch (const Shared::QuitRequested &) {         // the window was closed
+	}
 	host.close();
 	return code;
 }

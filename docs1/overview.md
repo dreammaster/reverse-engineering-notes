@@ -488,3 +488,15 @@ What the PROG5 port left out and SW does: after each stored portrait tile `tileO
 
 The lost fight was repeated with edited party records (`src1/tests/refs/edit_party.ps1`, list in `refs/README.md`): armours from the first, second and last groups and weapons on both sides of the 3Eh tile shift (`lose_equip`), ailments 8, 9, 0Bh, 0Dh, dead (6) and gone (0Eh) members (`lose_stat3/4/8`), and the party flags 10h, 20h and both (`lose_flag10/20/30`). a weapon id missing from the table and armour ids between / past the groups (`lose_odd`). Every one matches call for call (10,605 to 10,758 calls), so the port of `drawPartyStrip` covers `sub_10F33`, `sub_10D3B` with and without the flag, `sub_11078`'s three picture starts, the armour table and the weapon pair table. Gaps left: status 7 (it stops the fight from ending, so the strip is never redrawn in a replay), the start-up flush with a party.
 
+## 2026-12-22 -- the playable build: closing the window, the saved-game chooser, two keys
+
+Things the replays cannot see, found by scripted runs of `sdl_yendor1` (`YENDOR1_SCRIPT`, dummy SDL drivers):
+
+- **Closing the window** only made `System::pump` return false. The translated programs stop on that, but the hand ports' waits just give
+  up and the code after them carries on: closing during the intro of a new game ran PROG2 to its end and saved "prologue seen" (PARTY.DAT
+  byte 25h = 1), so the next start skipped the prologue. `sdl_yendor1` now throws `Shared::QuitRequested` from `pump`, which unwinds
+  everything; checked at three points of a new game and of state 2 (the state byte is unchanged).
+- **Two or more `SAVEGAME.x`**: the SDL system had no `textOut`/`readLine`, so PROG0 got an empty answer and the shell quit with "No party
+  was selected". The list and the prompt are now drawn in the window.
+- Shift-Tab (the BIOS reports it as the extended key 0Fh, which PROG4 and PROG10 test) and the keypad with NumLock off are sent. The
+  shell's parting message is printed to stderr.
