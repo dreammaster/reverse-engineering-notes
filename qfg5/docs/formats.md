@@ -725,7 +725,27 @@ through `QGClick_Deliver` (`sub_459980`) once the hero is in place. The handler 
 (`cb(this, event, msg)`, kept at `+0xD0` of the subobject; 0 = the click is taken). A click nobody takes speaks `Say(msg.tree, noun, verb, cond)`;
 for look (event 9) a failed line falls back to a generic one (noun 3 or 7, verb 1), for talk (13) nothing else happens.
 `tools/room_cast.py` runs each callback in the trace host and records the first line of each click (`look_*` / `talk_*` in
-`docs/room_cast.tsv`); a talk that opens a dialogue menu (`NewQGPage` + `RunDialogPage`) has no line there.
+`docs/room_cast.tsv`); what is said before a conversation menu appears counts as the talk line.
+
+### Conversation menus
+
+A room opens one with `NewQGPage(tree, 1, graphic, graphic)` + `RunDialogPage(page, noun, verb, cond)`, or from a script with step
+`ShowDialogPage(time, delay, tree, noun, verb, cond, function, 1)`; many talk handlers only do so from a `CallFn` step after a greeting.
+The menu is made of message lines (`QGDialogPage_BuildNodes` 0x43C750):
+
+* the line `(noun, verb, cond)` the page is run for is only a root. Its **names** (the 13 byte strings of the record) are voice-file names,
+  `a` + tree(3) + noun(2) + verb(2) + `.` + cond(2) + seq(1) in base 36, and each stands for a **choice**: a line whose text is the menu entry.
+* a choice's first name is the **reply**, spoken when it is picked, and the reply's names are the **next choices**.
+* record flag bit 0 marks a line that ends the conversation.
+
+The page's **room function** (`page+0x54`, or the script step's argument) is `f(msg {+0 tree, +0xC noun, +0xE verb, +0x10 cond}, phase)`:
+phase 1 returns whether a choice is offered; phase 2 runs when it is picked, and returning 0 means it has done everything itself (opened the
+next menu or a trade dialog, said something). `QGDialogPage_Choose` (0x43BCB0) speaks the reply only when phase 2 returns nonzero.
+
+`tools/room_menus.py` (run by `tools/room_cast.py`) walks each menu with the trace host, replaying the choices that lead to it
+(`QFG5_PICK`) and asking which of the next ones are offered (`QFG5_ASK`), and writes keys only to `docs/room_menus.tsv` and
+`src/room_menu_data.inc`: 51 menus with 225 choices, for 21 characters in 11 rooms. This is the state of a first visit: choices that later
+story flags would add are missing, and the flags a choice sets are not kept. Choices that open a trade dialog just close the menu.
 
 ### Cursor, verbs and event types (from `sub_4585F0`)
 

@@ -106,3 +106,10 @@
 441290	QGWaterEffect_Draw	-	ripples the view background under the mask graphic; ZZZ depth weakens the movement
 509478	g_objectClass	-	byte per object id: its class (animation controller record and sequence table)
 556C10	g_classSequences	-	per class: up to 26 state pointers, each a chain of animation sequence blocks (tools/npc_seq.py)
+43B3B0	QGDialogPage_ctor	-	NewQGPage(tree, 1, graphic, graphic): the conversation menu page; +0x54 is the room function (msg, phase)
+43C590	QGDialogPage_Run	-	(noun, verb, cond): builds the choice tree from that line and shows it
+43C750	QGDialogPage_BuildNodes	-	recursive: a line and the lines its 13 byte names point to
+43C630	QGDialogPage_OfferNodes	-	asks the room function (phase 1) which of the lines are offered
+43BCB0	QGDialogPage_Choose	-	phase 2 of the room function, then speaks the reply (first name of the choice) and offers the next lines
+4D6060	QGMessageTree_FindByName	-	the line a 13 byte voice file name stands for
+4D62A0	QGMessageTree_ParseName	-	voice file name -> noun, verb, cond, seq (base 36)

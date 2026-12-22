@@ -75,6 +75,22 @@ struct Character {
 };
 static std::vector<Character> g_characters;       // as the room creates them
 static std::map<uint32_t, uint32_t> g_treeIds;    // message tree object -> its number
+// A conversation menu: a dialogue page run for (tree, noun, verb, cond). `page` is 0 for a script's ShowDialogPage step.
+struct Menu {
+	uint32_t page, tree, noun, verb, cond, callback;
+};
+static std::vector<Menu> g_menus;                 // in the order they are opened
+static std::map<uint32_t, uint32_t> g_pageTrees;  // QGPage object -> the tree it was made with
+struct Pending {
+	uint32_t fn, arg;
+};
+static std::vector<Pending> g_pending;            // room functions that script steps would call
+
+static bool isRoomCode(uint32_t v) {
+	MEMORY_BASIC_INFORMATION mbi;
+	return VirtualQuery((const void *)(uintptr_t)v, &mbi, sizeof(mbi)) && mbi.AllocationBase == (void *)g_roomModule &&
+	       (mbi.Protect & (PAGE_EXECUTE | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE));
+}
 static int g_depth;
 
 struct Obj {
@@ -249,6 +265,18 @@ static uint32_t onCall(int cls, int slot, void *self, uint32_t *v, int n) {
 		fprintf(g_log, " {from %X sp %p}", f[1], (const void *)(f + 2 + n));
 	}
 	uint32_t ret = 0;
+	if (cls == CLS_GAME && slot * 4 == 0x13C && n == 4) {   // RunDialogPage(page, noun, verb, cond)
+		const Menu m = {v[0], g_pageTrees[v[0]], v[1] & 0xFFFF, v[2] & 0xFFFF, v[3] & 0xFFFF, 0};
+		g_menus.push_back(m);
+	}
+	if (cls == CLS_SCRIPT && slot * 4 == 0x174 && n == 8) {   // ShowDialogPage(time, delay, tree, noun, verb, cond, callback, 1)
+		const Menu m = {0, v[2], v[3] & 0xFFFF, v[4] & 0xFFFF, v[5] & 0xFFFF, v[6]};
+		g_menus.push_back(m);
+	}
+	if (cls == CLS_SCRIPT && (slot * 4 == 0x134 || slot * 4 == 0x130) && n >= 3 && isRoomCode(v[2])) {   // CallFn1/2(time, delay, fn, arg)
+		const Pending p = {v[2], n > 3 ? v[3] : 0};
+		g_pending.push_back(p);
+	}
 	if (cls == CLS_GAME && slot * 4 == 0x184 && n > 0)
 		g_contextTree = v[0];
 	if (cls == CLS_CSUB && slot * 4 == 0x38 && n == 2)   // SetMessageTree(tree, noun): the lines about a character
@@ -264,14 +292,13 @@ static uint32_t onCall(int cls, int slot, void *self, uint32_t *v, int n) {
 			ret = (uint32_t)(uintptr_t)mkObj(rc, si.name, rc == CLS_CHAR ? CLS_CSUB : -1);
 			if (slot * 4 == 0x11C && n > 0)
 				g_treeIds[ret] = v[0];
+			if (slot * 4 == 0x138 && n == 4)   // NewQGPage(tree, 1, graphic, graphic)
+				g_pageTrees[ret] = v[0];
 			if (rc == CLS_CHAR && n > 0) {   // NewCharacter*(model, ..., callback): the callback is the argument inside the room DLL
 				Character c = {(uint8_t *)(uintptr_t)ret, v[0], 0, 0, 0};
-				for (int i = 1; i < n; i++) {
-					MEMORY_BASIC_INFORMATION mbi;
-					if (VirtualQuery((const void *)(uintptr_t)v[i], &mbi, sizeof(mbi)) && mbi.AllocationBase == (void *)g_roomModule &&
-					        (mbi.Protect & (PAGE_EXECUTE | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE)))
+				for (int i = 1; i < n; i++)
+					if (isRoomCode(v[i]))
 						c.callback = v[i];
-				}
 				g_characters.push_back(c);
 			}
 		} else if (slot * 4 == 0x4) {   // FindObject(id): one CHAR mock per id
@@ -374,6 +401,46 @@ static LONG WINAPI crashHandler(EXCEPTION_POINTERS *e) {
 	}
 	ExitProcess(2);
 	return EXCEPTION_EXECUTE_HANDLER;
+}
+
+// Run what the scripts queued; this is where many talk handlers build their menu.
+static void runPending() {
+	typedef uint32_t(__cdecl * PendingFn)(uint32_t, uint32_t);
+	for (size_t i = 0; i < g_pending.size() && i < 16; i++) {
+		fprintf(g_log, "== Run(rva 0x%X)\n", (unsigned)(g_pending[i].fn - (uint32_t)(uintptr_t)g_roomModule));
+		g_depth = 1;
+		((PendingFn)(uintptr_t)g_pending[i].fn)(g_pending[i].arg, 0);
+		g_depth = 0;
+	}
+	g_pending.clear();
+}
+
+// The room function of a menu: (message {+0 tree, +0xC noun, +0xE verb, +0x10 cond}, phase). Phase 1 asks whether a choice is offered, phase 2
+// says it has been picked; the latter returning 0 means the function has done everything itself.
+static uint32_t menuCall(const Menu &m, const char *key, int phase) {
+	const uint32_t fn = m.page ? *(const uint32_t *)((const uint8_t *)(uintptr_t)m.page + 0x54) : m.callback;
+	if (!fn || !isRoomCode(fn))
+		return 1;
+	unsigned noun = 0, verb = 0, cond = 0;
+	sscanf(key, "%u.%u.%u", &noun, &verb, &cond);
+	static uint8_t msg[0x100];
+	memset(msg, 0, sizeof(msg));
+	*(uint32_t *)msg = m.tree;
+	*(uint16_t *)(msg + 0xC) = (uint16_t)noun;
+	*(uint16_t *)(msg + 0xE) = (uint16_t)verb;
+	*(uint16_t *)(msg + 0x10) = (uint16_t)cond;
+	typedef uint32_t(__cdecl * MenuFn)(void *, int, int);
+	g_depth = 1;
+	const uint32_t r = ((MenuFn)(uintptr_t)fn)(msg, phase, 0);
+	g_depth = 0;
+	return r;
+}
+
+static void printMenu() {
+	if (!g_menus.empty()) {
+		const Menu &m = g_menus.back();
+		fprintf(g_log, "== Menu %u %u %u %u, %u opened\n", g_treeIds[m.tree], m.noun, m.verb, m.cond, (unsigned)g_menus.size());
+	}
 }
 
 // QFG5_PROBE=<triples file> QFG5_PROBE_CB=<rva>: call a room's message-line callback (mode 1) for each "tree noun verb cond" line under several
@@ -592,6 +659,21 @@ int main(int argc, char **argv) {
 				g_depth = 0;
 			}
 			fprintf(g_log, "== CharClick returned %u\n", r ? 1 : 0);
+			runPending();
+			printMenu();
+			// QFG5_PICK="noun.verb.cond ...": pick these choices of the latest menu, one after another; QFG5_ASK="noun.verb.cond ...": then ask which
+			// of these are offered
+			char key[32];
+			int used;
+			for (const char *p = getenv("QFG5_PICK"); p && !g_menus.empty() && sscanf(p, "%31s%n", key, &used) == 1; p += used) {
+				fprintf(g_log, "== Pick %s\n", key);
+				const uint32_t taken = menuCall(g_menus.back(), key, 2);
+				fprintf(g_log, "== Pick returned %u\n", taken ? 1 : 0);
+				runPending();
+				printMenu();
+			}
+			for (const char *p = getenv("QFG5_ASK"); p && !g_menus.empty() && sscanf(p, "%31s%n", key, &used) == 1; p += used)
+				fprintf(g_log, "== Ask %s %u\n", key, menuCall(g_menus.back(), key, 1) ? 1 : 0);
 		}
 	}
 	// QFG5_TRIGGER="id": after Init() call the room object's trigger hook (vtbl +0x24) as the engine does when the hero crosses a type 2 trigger

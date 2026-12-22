@@ -18,7 +18,11 @@ enum {
 /** Lay out a caption: width 3 * sqrt(text width * line height) rounded up to 4, centred, top at 8. */
 Caption captionLayout(const QgfFont &font, const std::string &text);
 
-/** Draw the frame, the darkened box and the centred lines into an RGBA buffer. */
-void captionDraw(const QgfFont &font, const Caption &caption, std::vector<uint8_t> &rgba, int bufW, int bufH, const uint8_t color[3]);
+/** A box of one line per item at the bottom of a screen of height `bufH`, for a conversation menu (the viewer's own layout). */
+Caption menuLayout(const QgfFont &font, const std::vector<std::string> &items, int bufH);
+
+/** Draw the frame, the darkened box and the centred lines into an RGBA buffer; line `marked` in `markColor`. */
+void captionDraw(const QgfFont &font, const Caption &caption, std::vector<uint8_t> &rgba, int bufW, int bufH, const uint8_t color[3],
+                 int marked = -1, const uint8_t markColor[3] = 0);
 
 #endif

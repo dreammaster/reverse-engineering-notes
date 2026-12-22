@@ -25960,7 +25960,7 @@ loc_412359:                             ; CODE XREF: sub_412300+32↑j
                 call    sub_4D5D90
                 push    eax
                 mov     ecx, esi
-                call    sub_4D6060
+                call    QGMessageTree_FindByName
                 cmp     eax, ebp
                 jz      short loc_4123BA
                 mov     ecx, [esp+10h+arg_0]
@@ -25978,7 +25978,7 @@ loc_41239A:                             ; CODE XREF: sub_412300+B8↓j
                 call    sub_4D5DC0
                 push    eax
                 mov     ecx, esi
-                call    sub_4D6060
+                call    QGMessageTree_FindByName
                 test    eax, eax
                 jnz     short loc_41239A
 
@@ -26018,7 +26018,7 @@ arg_8           = dword ptr  0Ch
                 call    sub_4D5D90
                 push    eax
                 mov     ecx, esi
-                call    sub_4D6060
+                call    QGMessageTree_FindByName
                 test    eax, eax
                 jz      short loc_412416
 
@@ -26034,7 +26034,7 @@ loc_4123F6:                             ; CODE XREF: sub_4123C0+54↓j
                 call    sub_4D5DC0
                 push    eax
                 mov     ecx, esi
-                call    sub_4D6060
+                call    QGMessageTree_FindByName
                 test    eax, eax
                 jnz     short loc_4123F6
 
@@ -26073,7 +26073,7 @@ arg_8           = dword ptr  0Ch
                 call    sub_4D5D90
                 push    eax
                 mov     ecx, esi
-                call    sub_4D6060
+                call    QGMessageTree_FindByName
                 test    eax, eax
                 jz      short loc_412476
 
@@ -26089,7 +26089,7 @@ loc_412456:                             ; CODE XREF: sub_412420+54↓j
                 call    sub_4D5DC0
                 push    eax
                 mov     ecx, esi
-                call    sub_4D6060
+                call    QGMessageTree_FindByName
                 test    eax, eax
                 jnz     short loc_412456
 
@@ -80584,7 +80584,7 @@ loc_43422D:                             ; CODE XREF: sub_4341E0+33↑j
                 mov     edx, [ecx+44h]
                 mov     ecx, eax
                 push    edx
-                call    sub_43B3B0
+                call    QGDialogPage_ctor
                 mov     esi, eax
                 jmp     short loc_434273
 ; ---------------------------------------------------------------------------
@@ -80613,7 +80613,7 @@ loc_434273:                             ; CODE XREF: sub_4341E0+8F↑j
                 push    edx
                 push    eax
                 mov     ecx, esi
-                call    sub_43C590
+                call    QGDialogPage_Run
                 mov     edx, [esi]
                 mov     ecx, esi
                 call    dword ptr [edx+14h]
@@ -91668,9 +91668,10 @@ loc_43B3A0:                             ; DATA XREF: .rdata:off_509620↓o
 
 ; =============== S U B R O U T I N E =======================================
 
+; NewQGPage(tree, 1, graphic, graphic): the conversation menu page; +0x54 is the room function (msg, phase)
 ; Attributes: bp-based frame fuzzy-sp
 
-sub_43B3B0      proc near               ; CODE XREF: sub_4341E0+88↑p
+QGDialogPage_ctor proc near             ; CODE XREF: sub_4341E0+88↑p
                                         ; QGGame_v138_NewQGPage+4F↓p
 
 var_44          = dword ptr -44h
@@ -91751,10 +91752,10 @@ arg_C           = dword ptr  14h
                 jmp     short loc_43B475
 ; ---------------------------------------------------------------------------
 
-loc_43B473:                             ; CODE XREF: sub_43B3B0+B2↑j
+loc_43B473:                             ; CODE XREF: QGDialogPage_ctor+B2↑j
                 xor     eax, eax
 
-loc_43B475:                             ; CODE XREF: sub_43B3B0+C1↑j
+loc_43B475:                             ; CODE XREF: QGDialogPage_ctor+C1↑j
                 mov     [esi+4Ch], eax
                 mov     edi, [eax+24h]
                 mov     ecx, 280h
@@ -91818,16 +91819,16 @@ loc_43B475:                             ; CODE XREF: sub_43B3B0+C1↑j
                 jmp     short loc_43B54B
 ; ---------------------------------------------------------------------------
 
-loc_43B549:                             ; CODE XREF: sub_43B3B0+139↑j
+loc_43B549:                             ; CODE XREF: QGDialogPage_ctor+139↑j
                 xor     eax, eax
 
-loc_43B54B:                             ; CODE XREF: sub_43B3B0+197↑j
+loc_43B54B:                             ; CODE XREF: QGDialogPage_ctor+197↑j
                 test    bl, 1
                 mov     [esp+54h+var_4], 3
                 jz      short loc_43B55B
                 and     ebx, 0FFFFFFFEh
 
-loc_43B55B:                             ; CODE XREF: sub_43B3B0+1A6↑j
+loc_43B55B:                             ; CODE XREF: QGDialogPage_ctor+1A6↑j
                 push    eax
                 mov     ecx, esi
                 mov     byte ptr [esp+58h+var_4], 1
@@ -91836,10 +91837,10 @@ loc_43B55B:                             ; CODE XREF: sub_43B3B0+1A6↑j
                 jmp     short loc_43B574
 ; ---------------------------------------------------------------------------
 
-loc_43B56D:                             ; CODE XREF: sub_43B3B0+118↑j
+loc_43B56D:                             ; CODE XREF: QGDialogPage_ctor+118↑j
                 mov     dword ptr [esi+50h], 0
 
-loc_43B574:                             ; CODE XREF: sub_43B3B0+1BB↑j
+loc_43B574:                             ; CODE XREF: QGDialogPage_ctor+1BB↑j
                 push    88h
                 push    offset g_heap_QGElement
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -91869,16 +91870,16 @@ loc_43B574:                             ; CODE XREF: sub_43B3B0+1BB↑j
                 jmp     short loc_43B5CF
 ; ---------------------------------------------------------------------------
 
-loc_43B5CD:                             ; CODE XREF: sub_43B3B0+1DD↑j
+loc_43B5CD:                             ; CODE XREF: QGDialogPage_ctor+1DD↑j
                 xor     eax, eax
 
-loc_43B5CF:                             ; CODE XREF: sub_43B3B0+21B↑j
+loc_43B5CF:                             ; CODE XREF: QGDialogPage_ctor+21B↑j
                 test    bl, 2
                 mov     [esp+54h+var_4], 5
                 jz      short loc_43B5DF
                 and     ebx, 0FFFFFFFDh
 
-loc_43B5DF:                             ; CODE XREF: sub_43B3B0+22A↑j
+loc_43B5DF:                             ; CODE XREF: QGDialogPage_ctor+22A↑j
                 mov     [esi+5Ch], eax
                 mov     [eax+44h], esi
                 mov     edx, [esi+5Ch]
@@ -91921,7 +91922,7 @@ loc_43B5DF:                             ; CODE XREF: sub_43B3B0+22A↑j
                 mov     [esp+54h+var_40], eax
                 jle     loc_43B743
 
-loc_43B660:                             ; CODE XREF: sub_43B3B0+38B↓j
+loc_43B660:                             ; CODE XREF: QGDialogPage_ctor+38B↓j
                 push    180h
                 push    offset g_heap_QGElement
                 call    Heap_Alloc      ; Heap_Alloc(heap, size)
@@ -91953,21 +91954,21 @@ loc_43B660:                             ; CODE XREF: sub_43B3B0+38B↓j
                 jmp     short loc_43B6E4
 ; ---------------------------------------------------------------------------
 
-loc_43B6E2:                             ; CODE XREF: sub_43B3B0+2C9↑j
+loc_43B6E2:                             ; CODE XREF: QGDialogPage_ctor+2C9↑j
                 xor     eax, eax
 
-loc_43B6E4:                             ; CODE XREF: sub_43B3B0+330↑j
+loc_43B6E4:                             ; CODE XREF: QGDialogPage_ctor+330↑j
                 test    bl, 8
                 jz      short loc_43B6EC
                 and     ebx, 0FFFFFFF7h
 
-loc_43B6EC:                             ; CODE XREF: sub_43B3B0+337↑j
+loc_43B6EC:                             ; CODE XREF: QGDialogPage_ctor+337↑j
                 test    bl, 4
                 mov     [esp+54h+var_4], 7
                 jz      short loc_43B6FC
                 and     ebx, 0FFFFFFFBh
 
-loc_43B6FC:                             ; CODE XREF: sub_43B3B0+347↑j
+loc_43B6FC:                             ; CODE XREF: QGDialogPage_ctor+347↑j
                 mov     edx, [esp+54h+var_40]
                 mov     byte ptr [esp+54h+var_4], 1
                 lea     ecx, ds:0[edx*8]
@@ -91988,7 +91989,7 @@ loc_43B6FC:                             ; CODE XREF: sub_43B3B0+347↑j
                 jl      loc_43B660
                 xor     eax, eax
 
-loc_43B743:                             ; CODE XREF: sub_43B3B0+2AA↑j
+loc_43B743:                             ; CODE XREF: QGDialogPage_ctor+2AA↑j
                 mov     ecx, [esp+54h+var_C]
                 mov     [esi+7Ch], eax
                 mov     [esi+0F0h], eax
@@ -92003,7 +92004,7 @@ loc_43B743:                             ; CODE XREF: sub_43B3B0+2AA↑j
                 pop     ebp
                 retn    10h
 ; } // starts at 43B3B0
-sub_43B3B0      endp
+QGDialogPage_ctor endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -92137,7 +92138,7 @@ sub_43B7B0      endp
 
 
 sub_43B890      proc near               ; CODE XREF: sub_43BB10+18A↓p
-                                        ; sub_43BCB0+20D↓p ...
+                                        ; QGDialogPage_Choose+20D↓p ...
                 push    esi
                 push    edi
                 mov     esi, ecx
@@ -92350,7 +92351,7 @@ sub_43B950      endp
 
 
 sub_43BA60      proc near               ; CODE XREF: sub_43B950+B0↑p
-                                        ; sub_43BCB0+8D↓p
+                                        ; QGDialogPage_Choose+8D↓p
 
 arg_0           = dword ptr  4
 
@@ -92449,7 +92450,7 @@ sub_43BAD0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_43BB10      proc near               ; CODE XREF: sub_43BCB0+286↓p
+sub_43BB10      proc near               ; CODE XREF: QGDialogPage_Choose+286↓p
                                         ; sub_43C570+11↓p
                                         ; DATA XREF: ...
 
@@ -92619,8 +92620,9 @@ sub_43BB10      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; phase 2 of the room function, then speaks the reply (first name of the choice) and offers the next lines
 
-sub_43BCB0      proc near               ; DATA XREF: .rdata:00509690↓o
+QGDialogPage_Choose proc near           ; DATA XREF: .rdata:00509690↓o
 
 var_118         = dword ptr -118h
 var_114         = dword ptr -114h
@@ -92656,8 +92658,8 @@ arg_0           = dword ptr  4
                 jmp     loc_43BEAF
 ; ---------------------------------------------------------------------------
 
-loc_43BCF4:                             ; CODE XREF: sub_43BCB0+28↑j
-                                        ; sub_43BCB0+31↑j
+loc_43BCF4:                             ; CODE XREF: QGDialogPage_Choose+28↑j
+                                        ; QGDialogPage_Choose+31↑j
                 mov     eax, [esp+128h+arg_0]
                 mov     ecx, [esi+5Ch]
                 cmp     eax, ecx
@@ -92670,7 +92672,7 @@ loc_43BCF4:                             ; CODE XREF: sub_43BCB0+28↑j
                 call    dword ptr [edx]
                 mov     [esi+0F0h], ebx
 
-loc_43BD1C:                             ; CODE XREF: sub_43BCB0+5E↑j
+loc_43BD1C:                             ; CODE XREF: QGDialogPage_Choose+5E↑j
                 mov     eax, g_talkMgr
                 mov     ecx, [eax+4Ch]
                 mov     [esp+128h+var_114], ecx
@@ -92721,14 +92723,14 @@ loc_43BD1C:                             ; CODE XREF: sub_43BCB0+5E↑j
                 add     esp, 8
                 mov     ebp, eax
 
-loc_43BDD4:                             ; CODE XREF: sub_43BCB0+DB↑j
+loc_43BDD4:                             ; CODE XREF: QGDialogPage_Choose+DB↑j
                 mov     eax, g_talkMgr
                 mov     ecx, [eax+88h]
                 mov     eax, [eax+0A0h]
                 test    eax, eax
                 jz      short loc_43BE09
 
-loc_43BDE9:                             ; CODE XREF: sub_43BCB0+142↓j
+loc_43BDE9:                             ; CODE XREF: QGDialogPage_Choose+142↓j
                 cmp     esi, eax
                 jz      short loc_43BDF6
                 mov     eax, [eax+8]
@@ -92737,18 +92739,18 @@ loc_43BDE9:                             ; CODE XREF: sub_43BCB0+142↓j
                 jmp     short loc_43BE09
 ; ---------------------------------------------------------------------------
 
-loc_43BDF6:                             ; CODE XREF: sub_43BCB0+13B↑j
+loc_43BDF6:                             ; CODE XREF: QGDialogPage_Choose+13B↑j
                 mov     eax, [esp+128h+var_118]
                 mov     edx, [esi+3Ch]
                 cmp     edx, eax
                 mov     [esp+128h+var_118], 1
                 jz      short loc_43BE11
 
-loc_43BE09:                             ; CODE XREF: sub_43BCB0+137↑j
-                                        ; sub_43BCB0+144↑j
+loc_43BE09:                             ; CODE XREF: QGDialogPage_Choose+137↑j
+                                        ; QGDialogPage_Choose+144↑j
                 mov     [esp+128h+var_118], 0
 
-loc_43BE11:                             ; CODE XREF: sub_43BCB0+157↑j
+loc_43BE11:                             ; CODE XREF: QGDialogPage_Choose+157↑j
                 test    ecx, ecx
                 jz      loc_43BEA3
                 cmp     ecx, esi
@@ -92767,7 +92769,7 @@ loc_43BE11:                             ; CODE XREF: sub_43BCB0+157↑j
                 dec     ecx
                 lea     edx, [eax+7Fh]
 
-loc_43BE46:                             ; CODE XREF: sub_43BCB0+1A0↓j
+loc_43BE46:                             ; CODE XREF: QGDialogPage_Choose+1A0↓j
                 inc     edx
                 xor     eax, eax
                 inc     ecx
@@ -92781,18 +92783,18 @@ loc_43BE46:                             ; CODE XREF: sub_43BCB0+1A0↓j
                 lea     eax, [esp+128h+var_10C]
                 jz      short loc_43BE6E
 
-loc_43BE66:                             ; CODE XREF: sub_43BCB0+1BC↓j
+loc_43BE66:                             ; CODE XREF: QGDialogPage_Choose+1BC↓j
                 mov     cl, [eax+1]
                 inc     eax
                 test    cl, cl
                 jnz     short loc_43BE66
 
-loc_43BE6E:                             ; CODE XREF: sub_43BCB0+1B4↑j
+loc_43BE6E:                             ; CODE XREF: QGDialogPage_Choose+1B4↑j
                 mov     edx, offset aIsNotMarkedWit ; " -- Is not marked with a Terminal Node"
                 lea     ecx, [eax-1]
                 sub     edx, eax
 
-loc_43BE78:                             ; CODE XREF: sub_43BCB0+1D2↓j
+loc_43BE78:                             ; CODE XREF: QGDialogPage_Choose+1D2↓j
                 inc     ecx
                 xor     eax, eax
                 mov     al, [edx+ecx]
@@ -92808,17 +92810,17 @@ loc_43BE78:                             ; CODE XREF: sub_43BCB0+1D2↓j
                 mov     byte ptr [esp+128h+var_4], 0
                 mov     ebp, ebx
 
-loc_43BEA3:                             ; CODE XREF: sub_43BCB0+163↑j
-                                        ; sub_43BCB0+16B↑j ...
+loc_43BEA3:                             ; CODE XREF: QGDialogPage_Choose+163↑j
+                                        ; QGDialogPage_Choose+16B↑j ...
                 test    ebx, ebx
                 jz      short loc_43BEC7
 
-loc_43BEA7:                             ; CODE XREF: sub_43BCB0+17D↑j
+loc_43BEA7:                             ; CODE XREF: QGDialogPage_Choose+17D↑j
                 mov     eax, [esp+128h+var_118]
                 test    eax, eax
                 jz      short loc_43BEC7
 
-loc_43BEAF:                             ; CODE XREF: sub_43BCB0+3F↑j
+loc_43BEAF:                             ; CODE XREF: QGDialogPage_Choose+3F↑j
                 mov     ecx, g_talkMgr
                 push    esi
                 call    sub_4736B0
@@ -92827,8 +92829,8 @@ loc_43BEAF:                             ; CODE XREF: sub_43BCB0+3F↑j
                 jmp     loc_43BFF7
 ; ---------------------------------------------------------------------------
 
-loc_43BEC7:                             ; CODE XREF: sub_43BCB0+1F5↑j
-                                        ; sub_43BCB0+1FD↑j
+loc_43BEC7:                             ; CODE XREF: QGDialogPage_Choose+1F5↑j
+                                        ; QGDialogPage_Choose+1FD↑j
                 test    ebp, ebp
                 jz      loc_43BFF7
                 mov     edi, [edi+8]
@@ -92840,7 +92842,7 @@ loc_43BEC7:                             ; CODE XREF: sub_43BCB0+1F5↑j
 ; ---------------------------------------------------------------------------
                 add     esp, 8
 
-loc_43BEE4:                             ; CODE XREF: sub_43BCB0+224↑j
+loc_43BEE4:                             ; CODE XREF: QGDialogPage_Choose+224↑j
                 mov     eax, [edi]
                 mov     cx, [eax+0Eh]
                 mov     dx, [eax+4]
@@ -92861,8 +92863,8 @@ loc_43BEE4:                             ; CODE XREF: sub_43BCB0+224↑j
                 push    esi
                 call    sub_4736B0
 
-loc_43BF19:                             ; CODE XREF: sub_43BCB0+255↑j
-                                        ; sub_43BCB0+25B↑j
+loc_43BF19:                             ; CODE XREF: QGDialogPage_Choose+255↑j
+                                        ; QGDialogPage_Choose+25B↑j
                 mov     eax, [edi]
                 mov     cx, [eax+4]
                 mov     dx, [eax+2]
@@ -92881,13 +92883,13 @@ loc_43BF19:                             ; CODE XREF: sub_43BCB0+255↑j
                 jmp     loc_43BFF7
 ; ---------------------------------------------------------------------------
 
-loc_43BF43:                             ; CODE XREF: sub_43BCB0+282↑j
+loc_43BF43:                             ; CODE XREF: QGDialogPage_Choose+282↑j
                 mov     ebp, edi
                 mov     edi, [edi+8]
                 cmp     edi, ebx
                 jz      short loc_43BFC5
 
-loc_43BF4C:                             ; CODE XREF: sub_43BCB0+313↓j
+loc_43BF4C:                             ; CODE XREF: QGDialogPage_Choose+313↓j
                 mov     [esi+84h], ebx
                 mov     ecx, [edi]
                 mov     dx, [ecx]
@@ -92916,19 +92918,19 @@ loc_43BF4C:                             ; CODE XREF: sub_43BCB0+313↓j
                 jmp     short loc_43BFBE
 ; ---------------------------------------------------------------------------
 
-loc_43BFAC:                             ; CODE XREF: sub_43BCB0+2D9↑j
+loc_43BFAC:                             ; CODE XREF: QGDialogPage_Choose+2D9↑j
                 mov     eax, [edi]
                 mov     edx, [eax+2CCh]
                 mov     eax, [esi+58h]
                 mov     eax, [eax+10h]
                 mov     [eax+edx*8+4], ecx
 
-loc_43BFBE:                             ; CODE XREF: sub_43BCB0+2FA↑j
+loc_43BFBE:                             ; CODE XREF: QGDialogPage_Choose+2FA↑j
                 mov     edi, [edi+4]
                 cmp     edi, ebx
                 jnz     short loc_43BF4C
 
-loc_43BFC5:                             ; CODE XREF: sub_43BCB0+29A↑j
+loc_43BFC5:                             ; CODE XREF: QGDialogPage_Choose+29A↑j
                 mov     ecx, [ebp+0]
                 test    byte ptr [ecx+12h], 1
                 jz      short loc_43BFF7
@@ -92942,13 +92944,13 @@ loc_43BFC5:                             ; CODE XREF: sub_43BCB0+29A↑j
                 jmp     short loc_43BFF7
 ; ---------------------------------------------------------------------------
 
-loc_43BFEA:                             ; CODE XREF: sub_43BCB0+97↑j
+loc_43BFEA:                             ; CODE XREF: QGDialogPage_Choose+97↑j
                 mov     ecx, g_talkMgr
                 push    1
                 call    sub_471FB0
 
-loc_43BFF7:                             ; CODE XREF: sub_43BCB0+50↑j
-                                        ; sub_43BCB0+212↑j ...
+loc_43BFF7:                             ; CODE XREF: QGDialogPage_Choose+50↑j
+                                        ; QGDialogPage_Choose+212↑j ...
                 mov     ecx, dword ptr [esp+128h+var_C]
                 pop     edi
                 pop     esi
@@ -92958,7 +92960,7 @@ loc_43BFF7:                             ; CODE XREF: sub_43BCB0+50↑j
                 add     esp, 118h
                 retn    4
 ; } // starts at 43BCB0
-sub_43BCB0      endp
+QGDialogPage_Choose endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -92967,7 +92969,7 @@ sub_43BCB0      endp
 
 
 sub_43C020      proc near               ; CODE XREF: sub_43BB10+11F↑p
-                                        ; sub_43BCB0+27B↑p
+                                        ; QGDialogPage_Choose+27B↑p
 
 var_3B          = byte ptr -3Bh
 var_3A          = byte ptr -3Ah
@@ -93466,8 +93468,9 @@ sub_43C570      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; (noun, verb, cond): builds the choice tree from that line and shows it
 
-sub_43C590      proc near               ; CODE XREF: sub_4341E0+EC↑p
+QGDialogPage_Run proc near              ; CODE XREF: sub_4341E0+EC↑p
                                         ; QGGame_RunDialogPage+13↓p
 
 arg_0           = dword ptr  4
@@ -93487,7 +93490,7 @@ arg_8           = dword ptr  0Ch
                 mov     eax, [ecx]
                 call    dword ptr [eax+1Ch]
 
-loc_43C5B5:                             ; CODE XREF: sub_43C590+13↑j
+loc_43C5B5:                             ; CODE XREF: QGDialogPage_Run+13↑j
                 mov     eax, [esi+60h]
                 lea     edi, [esi+60h]
                 test    eax, eax
@@ -93496,7 +93499,7 @@ loc_43C5B5:                             ; CODE XREF: sub_43C590+13↑j
                 mov     ecx, esi
                 call    sub_43C840
 
-loc_43C5C7:                             ; CODE XREF: sub_43C590+2D↑j
+loc_43C5C7:                             ; CODE XREF: QGDialogPage_Run+2D↑j
                 push    28h ; '('
                 call    operator_new    ; Allocates from g_theHeap; blocks have a 0x20 byte header, returns ptr+0x20
                 mov     ecx, [esp+0Ch+arg_8]
@@ -93509,7 +93512,7 @@ loc_43C5C7:                             ; CODE XREF: sub_43C590+2D↑j
                 push    eax
                 push    edi
                 mov     ecx, esi
-                call    sub_43C750
+                call    QGDialogPage_BuildNodes
                 mov     ecx, g_talkMgr
                 push    0
                 push    esi
@@ -93519,23 +93522,24 @@ loc_43C5C7:                             ; CODE XREF: sub_43C590+2D↑j
                 mov     edx, [ecx+8]
                 mov     ecx, esi
                 push    edx
-                call    sub_43C630
+                call    QGDialogPage_OfferNodes
                 mov     dword ptr [esi+7Ch], 0
                 mov     dword ptr [esi+70h], 0
                 mov     dword ptr [esi+64h], 1
                 pop     edi
                 pop     esi
                 retn    0Ch
-sub_43C590      endp
+QGDialogPage_Run endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
 
 ; =============== S U B R O U T I N E =======================================
 
+; asks the room function (phase 1) which of the lines are offered
 
-sub_43C630      proc near               ; CODE XREF: sub_43C590+72↑p
-                                        ; sub_43C630+C9↓p
+QGDialogPage_OfferNodes proc near       ; CODE XREF: QGDialogPage_Run+72↑p
+                                        ; QGDialogPage_OfferNodes+C9↓p
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -93550,7 +93554,7 @@ arg_4           = dword ptr  8
                 push    ebx
                 mov     ebx, [esp+10h+arg_4]
 
-loc_43C646:                             ; CODE XREF: sub_43C630+D3↓j
+loc_43C646:                             ; CODE XREF: QGDialogPage_OfferNodes+D3↓j
                 mov     eax, [edi]
                 movsx   ecx, word ptr [eax+8]
                 push    ecx
@@ -93582,19 +93586,19 @@ loc_43C646:                             ; CODE XREF: sub_43C630+D3↓j
                 test    ebx, ebx
                 jz      short loc_43C6C1
 
-loc_43C6AF:                             ; CODE XREF: sub_43C630+65↑j
-                                        ; sub_43C630+79↑j
+loc_43C6AF:                             ; CODE XREF: QGDialogPage_OfferNodes+65↑j
+                                        ; QGDialogPage_OfferNodes+79↑j
                 lea     eax, [esi+80h]
                 push    1
                 push    eax
                 call    ecx
                 add     esp, 8
 
-loc_43C6BD:                             ; CODE XREF: sub_43C630+61↑j
+loc_43C6BD:                             ; CODE XREF: QGDialogPage_OfferNodes+61↑j
                 test    ebx, ebx
                 jnz     short loc_43C6DB
 
-loc_43C6C1:                             ; CODE XREF: sub_43C630+7D↑j
+loc_43C6C1:                             ; CODE XREF: QGDialogPage_OfferNodes+7D↑j
                 mov     ecx, [esi+58h]
                 mov     edx, [edi]
                 mov     edx, [edx+2CCh]
@@ -93605,42 +93609,42 @@ loc_43C6C1:                             ; CODE XREF: sub_43C630+7D↑j
                 test    ebx, ebx
                 jz      short loc_43C6ED
 
-loc_43C6DB:                             ; CODE XREF: sub_43C630+8F↑j
-                                        ; sub_43C630+A5↑j
+loc_43C6DB:                             ; CODE XREF: QGDialogPage_OfferNodes+8F↑j
+                                        ; QGDialogPage_OfferNodes+A5↑j
                 mov     edx, [esi+58h]
                 mov     ecx, [edi]
                 mov     ecx, [ecx+2CCh]
                 mov     edx, [edx+10h]
                 mov     [edx+ecx*8+4], eax
 
-loc_43C6ED:                             ; CODE XREF: sub_43C630+A9↑j
+loc_43C6ED:                             ; CODE XREF: QGDialogPage_OfferNodes+A9↑j
                 mov     eax, [edi+8]
                 test    eax, eax
                 jz      short loc_43C6FE
                 push    0
                 push    eax
                 mov     ecx, esi
-                call    sub_43C630
+                call    QGDialogPage_OfferNodes
 
-loc_43C6FE:                             ; CODE XREF: sub_43C630+C2↑j
+loc_43C6FE:                             ; CODE XREF: QGDialogPage_OfferNodes+C2↑j
                 mov     edi, [edi+4]
                 test    edi, edi
                 jnz     loc_43C646
                 pop     ebx
                 pop     ebp
 
-loc_43C70B:                             ; CODE XREF: sub_43C630+A↑j
+loc_43C70B:                             ; CODE XREF: QGDialogPage_OfferNodes+A↑j
                 pop     edi
                 pop     esi
                 retn    8
-sub_43C630      endp
+QGDialogPage_OfferNodes endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
 sub_43C710      proc near               ; CODE XREF: sub_43C020+9F↑p
-                                        ; sub_43C630+1F↑p
+                                        ; QGDialogPage_OfferNodes+1F↑p
 
 arg_0           = dword ptr  4
 
@@ -93676,9 +93680,10 @@ sub_43C710      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; recursive: a line and the lines its 13 byte names point to
 
-sub_43C750      proc near               ; CODE XREF: sub_43C590+55↑p
-                                        ; sub_43C750+9D↓p
+QGDialogPage_BuildNodes proc near       ; CODE XREF: QGDialogPage_Run+55↑p
+                                        ; QGDialogPage_BuildNodes+9D↓p
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -93725,11 +93730,11 @@ arg_C           = dword ptr  10h
                 jz      short loc_43C82C
                 push    esi
 
-loc_43C7B7:                             ; CODE XREF: sub_43C750+D9↓j
+loc_43C7B7:                             ; CODE XREF: QGDialogPage_BuildNodes+D9↓j
                 lea     ecx, [eax+ecx+3Ah]
                 push    ecx
                 mov     ecx, [ebx+58h]
-                call    sub_4D6060
+                call    QGMessageTree_FindByName
                 mov     esi, eax
                 test    esi, esi
                 jz      short loc_43C817
@@ -93746,25 +93751,25 @@ loc_43C7B7:                             ; CODE XREF: sub_43C750+D9↓j
                 push    ecx
                 push    edx
                 mov     ecx, ebx
-                call    sub_43C750
+                call    QGDialogPage_BuildNodes
                 test    edi, edi
                 jnz     short loc_43C800
                 mov     eax, [ebp+0]
                 mov     ecx, [esp+10h+arg_C]
                 mov     [eax+8], ecx
 
-loc_43C800:                             ; CODE XREF: sub_43C750+A4↑j
+loc_43C800:                             ; CODE XREF: QGDialogPage_BuildNodes+A4↑j
                 mov     eax, [esp+10h+arg_8]
                 test    eax, eax
                 jz      short loc_43C80F
                 mov     edx, [esp+10h+arg_C]
                 mov     [eax+4], edx
 
-loc_43C80F:                             ; CODE XREF: sub_43C750+B6↑j
+loc_43C80F:                             ; CODE XREF: QGDialogPage_BuildNodes+B6↑j
                 mov     eax, [esp+10h+arg_C]
                 mov     [esp+10h+arg_8], eax
 
-loc_43C817:                             ; CODE XREF: sub_43C750+78↑j
+loc_43C817:                             ; CODE XREF: QGDialogPage_BuildNodes+78↑j
                 mov     edx, [ebp+0]
                 inc     edi
                 mov     eax, [edx]
@@ -93775,13 +93780,13 @@ loc_43C817:                             ; CODE XREF: sub_43C750+78↑j
                 jnz     short loc_43C7B7
                 pop     esi
 
-loc_43C82C:                             ; CODE XREF: sub_43C750+22↑j
-                                        ; sub_43C750+64↑j
+loc_43C82C:                             ; CODE XREF: QGDialogPage_BuildNodes+22↑j
+                                        ; QGDialogPage_BuildNodes+64↑j
                 pop     edi
                 pop     ebp
                 pop     ebx
                 retn    10h
-sub_43C750      endp
+QGDialogPage_BuildNodes endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -93790,7 +93795,7 @@ sub_43C750      endp
 
 
 sub_43C840      proc near               ; CODE XREF: sub_43B7B0+5E↑p
-                                        ; sub_43C590+32↑p ...
+                                        ; QGDialogPage_Run+32↑p ...
 
 arg_0           = dword ptr  4
 
@@ -130941,7 +130946,7 @@ sub_454610      endp
 
 
 sub_4547F0      proc near               ; CODE XREF: sub_433600+341↑p
-                                        ; sub_43B3B0+216↑p ...
+                                        ; QGDialogPage_ctor+216↑p ...
 
 var_10          = dword ptr -10h
 var_C           = dword ptr -0Ch
@@ -196785,7 +196790,7 @@ arg_C           = dword ptr  10h
                 push    ecx
                 push    edx
                 mov     ecx, eax
-                call    sub_43B3B0
+                call    QGDialogPage_ctor
                 mov     ecx, [esp+10h+var_C]
                 mov     large fs:0, ecx
                 add     esp, 10h
@@ -196822,7 +196827,7 @@ arg_C           = dword ptr  10h
                 push    ecx
                 mov     ecx, [esp+8+arg_0]
                 push    edx
-                call    sub_43C590
+                call    QGDialogPage_Run
                 retn    10h
 QGGame_RunDialogPage endp
 
@@ -336635,7 +336640,7 @@ arg_0           = dword ptr  4
 
                 mov     eax, [esp+arg_0]
                 push    eax
-                call    sub_4D6060
+                call    QGMessageTree_FindByName
                 test    eax, eax
                 jnz     short loc_4D5DA1
                 retn    4
@@ -336664,7 +336669,7 @@ arg_0           = dword ptr  4
 
                 mov     eax, [esp+arg_0]
                 push    eax
-                call    sub_4D6060
+                call    QGMessageTree_FindByName
                 test    eax, eax
                 jnz     short loc_4D5DD1
                 retn    4
@@ -337005,8 +337010,9 @@ QGMessageTree_FindNode endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; the line a 13 byte voice file name stands for
 
-sub_4D6060      proc near               ; CODE XREF: sub_412300+8A↑p
+QGMessageTree_FindByName proc near      ; CODE XREF: sub_412300+8A↑p
                                         ; sub_412300+B1↑p ...
 
 var_C           = dword ptr -0Ch
@@ -337032,7 +337038,7 @@ arg_0           = dword ptr  4
                 push    edx
                 push    eax
                 mov     ecx, esi
-                call    sub_4D62A0
+                call    QGMessageTree_ParseName
                 mov     eax, [esp+10h+arg_0]
                 mov     ecx, [esp+10h+var_C]
                 mov     edx, [esp+10h+var_8]
@@ -337048,13 +337054,13 @@ arg_0           = dword ptr  4
                 retn    4
 ; ---------------------------------------------------------------------------
 
-loc_4D60B1:                             ; CODE XREF: sub_4D6060+C↑j
-                                        ; sub_4D6060+11↑j
+loc_4D60B1:                             ; CODE XREF: QGMessageTree_FindByName+C↑j
+                                        ; QGMessageTree_FindByName+11↑j
                 xor     eax, eax
                 pop     esi
                 add     esp, 0Ch
                 retn    4
-sub_4D6060      endp
+QGMessageTree_FindByName endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -337306,8 +337312,9 @@ QgmTree_VoiceName endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; voice file name -> noun, verb, cond, seq (base 36)
 
-sub_4D62A0      proc near               ; CODE XREF: sub_4D6060+2A↑p
+QGMessageTree_ParseName proc near       ; CODE XREF: QGMessageTree_FindByName+2A↑p
 
 arg_0           = dword ptr  4
 arg_4           = dword ptr  8
@@ -337330,12 +337337,12 @@ arg_10          = dword ptr  14h
                 jmp     short loc_4D62C2
 ; ---------------------------------------------------------------------------
 
-loc_4D62BC:                             ; CODE XREF: sub_4D62A0+E↑j
-                                        ; sub_4D62A0+12↑j
+loc_4D62BC:                             ; CODE XREF: QGMessageTree_ParseName+E↑j
+                                        ; QGMessageTree_ParseName+12↑j
                 movsx   eax, al
                 sub     eax, 37h ; '7'
 
-loc_4D62C2:                             ; CODE XREF: sub_4D62A0+1A↑j
+loc_4D62C2:                             ; CODE XREF: QGMessageTree_ParseName+1A↑j
                 lea     ecx, [eax+eax*8]
                 mov     al, [edi+5]
                 shl     ecx, 2
@@ -337348,12 +337355,12 @@ loc_4D62C2:                             ; CODE XREF: sub_4D62A0+1A↑j
                 jmp     short loc_4D62E1
 ; ---------------------------------------------------------------------------
 
-loc_4D62DB:                             ; CODE XREF: sub_4D62A0+2D↑j
-                                        ; sub_4D62A0+31↑j
+loc_4D62DB:                             ; CODE XREF: QGMessageTree_ParseName+2D↑j
+                                        ; QGMessageTree_ParseName+31↑j
                 movsx   eax, al
                 sub     eax, 37h ; '7'
 
-loc_4D62E1:                             ; CODE XREF: sub_4D62A0+39↑j
+loc_4D62E1:                             ; CODE XREF: QGMessageTree_ParseName+39↑j
                 add     ecx, eax
                 mov     eax, [esp+0Ch+arg_4]
                 mov     [eax], cx
@@ -337367,12 +337374,12 @@ loc_4D62E1:                             ; CODE XREF: sub_4D62A0+39↑j
                 jmp     short loc_4D6303
 ; ---------------------------------------------------------------------------
 
-loc_4D62FD:                             ; CODE XREF: sub_4D62A0+4F↑j
-                                        ; sub_4D62A0+53↑j
+loc_4D62FD:                             ; CODE XREF: QGMessageTree_ParseName+4F↑j
+                                        ; QGMessageTree_ParseName+53↑j
                 movsx   eax, al
                 sub     eax, 37h ; '7'
 
-loc_4D6303:                             ; CODE XREF: sub_4D62A0+5B↑j
+loc_4D6303:                             ; CODE XREF: QGMessageTree_ParseName+5B↑j
                 lea     ecx, [eax+eax*8]
                 mov     al, [edi+7]
                 shl     ecx, 2
@@ -337385,12 +337392,12 @@ loc_4D6303:                             ; CODE XREF: sub_4D62A0+5B↑j
                 jmp     short loc_4D6322
 ; ---------------------------------------------------------------------------
 
-loc_4D631C:                             ; CODE XREF: sub_4D62A0+6E↑j
-                                        ; sub_4D62A0+72↑j
+loc_4D631C:                             ; CODE XREF: QGMessageTree_ParseName+6E↑j
+                                        ; QGMessageTree_ParseName+72↑j
                 movsx   eax, al
                 sub     eax, 37h ; '7'
 
-loc_4D6322:                             ; CODE XREF: sub_4D62A0+7A↑j
+loc_4D6322:                             ; CODE XREF: QGMessageTree_ParseName+7A↑j
                 mov     edx, [esp+0Ch+arg_8]
                 add     ecx, eax
                 mov     [edx], cx
@@ -337404,12 +337411,12 @@ loc_4D6322:                             ; CODE XREF: sub_4D62A0+7A↑j
                 jmp     short loc_4D6344
 ; ---------------------------------------------------------------------------
 
-loc_4D633E:                             ; CODE XREF: sub_4D62A0+90↑j
-                                        ; sub_4D62A0+94↑j
+loc_4D633E:                             ; CODE XREF: QGMessageTree_ParseName+90↑j
+                                        ; QGMessageTree_ParseName+94↑j
                 movsx   esi, al
                 sub     esi, 37h ; '7'
 
-loc_4D6344:                             ; CODE XREF: sub_4D62A0+9C↑j
+loc_4D6344:                             ; CODE XREF: QGMessageTree_ParseName+9C↑j
                 mov     al, [edi+0Ah]
                 mov     ecx, ebx
                 push    eax
@@ -337428,7 +337435,7 @@ loc_4D6344:                             ; CODE XREF: sub_4D62A0+9C↑j
                 pop     ebx
                 mov     [ecx], ax
                 retn    14h
-sub_4D62A0      endp
+QGMessageTree_ParseName endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -337459,8 +337466,8 @@ sub_4D6380      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_4D63A0      proc near               ; CODE XREF: sub_4D62A0+AA↑p
-                                        ; sub_4D62A0+C2↑p
+sub_4D63A0      proc near               ; CODE XREF: QGMessageTree_ParseName+AA↑p
+                                        ; QGMessageTree_ParseName+C2↑p
 
 arg_0           = byte ptr  4
 
@@ -397003,7 +397010,7 @@ SEH_43B240:                             ; DATA XREF: sub_43B240+2↑o
 ; END OF FUNCTION CHUNK FOR sub_43B240
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_43B3B0
+; START OF FUNCTION CHUNK FOR QGDialogPage_ctor
 
 loc_4F8300:                             ; DATA XREF: .rdata:stru_514C90↓o
 ; __unwind { // SEH_43B3B0
@@ -397042,7 +397049,7 @@ loc_4F8329:                             ; DATA XREF: .rdata:00514CB0↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F833F:                          ; CODE XREF: sub_43B3B0+BCF81↑j
+locret_4F833F:                          ; CODE XREF: QGDialogPage_ctor+BCF81↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -397063,7 +397070,7 @@ loc_4F834B:                             ; DATA XREF: .rdata:00514CC0↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F8361:                          ; CODE XREF: sub_43B3B0+BCFA3↑j
+locret_4F8361:                          ; CODE XREF: QGDialogPage_ctor+BCFA3↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -397084,7 +397091,7 @@ loc_4F836D:                             ; DATA XREF: .rdata:00514CD0↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F8383:                          ; CODE XREF: sub_43B3B0+BCFC5↑j
+locret_4F8383:                          ; CODE XREF: QGDialogPage_ctor+BCFC5↑j
                 retn
 ; ---------------------------------------------------------------------------
 
@@ -397097,15 +397104,15 @@ loc_4F8384:                             ; DATA XREF: .rdata:00514CD8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-locret_4F839A:                          ; CODE XREF: sub_43B3B0+BCFDC↑j
+locret_4F839A:                          ; CODE XREF: QGDialogPage_ctor+BCFDC↑j
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_43B3B0:                             ; DATA XREF: sub_43B3B0+8↑o
+SEH_43B3B0:                             ; DATA XREF: QGDialogPage_ctor+8↑o
                 mov     eax, offset stru_514C70
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F8300
-; END OF FUNCTION CHUNK FOR sub_43B3B0
+; END OF FUNCTION CHUNK FOR QGDialogPage_ctor
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_43B7B0
@@ -397155,7 +397162,7 @@ SEH_43B950:                             ; DATA XREF: sub_43B950+E↑o
 ; END OF FUNCTION CHUNK FOR sub_43B950
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_43BCB0
+; START OF FUNCTION CHUNK FOR QGDialogPage_Choose
 
 loc_4F8410:                             ; DATA XREF: .rdata:stru_514D58↓o
 ; __unwind { // SEH_43BCB0              ; void *
@@ -397168,11 +397175,11 @@ loc_4F841B:                             ; DATA XREF: .rdata:00514D60↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_43BCB0:                             ; DATA XREF: sub_43BCB0+8↑o
+SEH_43BCB0:                             ; DATA XREF: QGDialogPage_Choose+8↑o
                 mov     eax, offset stru_514D38
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F8410
-; END OF FUNCTION CHUNK FOR sub_43BCB0
+; END OF FUNCTION CHUNK FOR QGDialogPage_Choose
 ; ---------------------------------------------------------------------------
 ; START OF FUNCTION CHUNK FOR sub_43C020
 
@@ -431288,13 +431295,13 @@ off_509628      dd offset loc_43AB70    ; DATA XREF: sub_43ABA0+31↑o
                 dd offset sub_43B320
                 dd 4 dup(0)
                 dd 3FF00000h
-off_509660      dd offset loc_43CB00    ; DATA XREF: sub_43B3B0+75↑o
+off_509660      dd offset loc_43CB00    ; DATA XREF: QGDialogPage_ctor+75↑o
                                         ; sub_43B7B0+2F↑o
                 dd offset sub_407D10
-off_509668      dd offset loc_43CAF0    ; DATA XREF: sub_43B3B0+6E↑o
+off_509668      dd offset loc_43CAF0    ; DATA XREF: QGDialogPage_ctor+6E↑o
                                         ; sub_43B7B0+28↑o
                 align 10h
-off_509670      dd offset loc_43B780    ; DATA XREF: sub_43B3B0+68↑o
+off_509670      dd offset loc_43B780    ; DATA XREF: QGDialogPage_ctor+68↑o
                                         ; sub_43B7B0+22↑o
                 dd offset G2Node_Unlink
                 dd offset sub_43CB10
@@ -431303,7 +431310,7 @@ off_509670      dd offset loc_43B780    ; DATA XREF: sub_43B3B0+68↑o
                 dd offset sub_43B910
                 dd offset sub_43B950
                 dd offset sub_43BAD0
-                dd offset sub_43BCB0
+                dd offset QGDialogPage_Choose
                 dd offset sub_43CAD0
 off_509698      dd offset loc_43E940    ; DATA XREF: sub_43CB20+40↑o
                                         ; sub_43CC20+2E↑o
@@ -437360,7 +437367,7 @@ stru_514C68     UnwindMapEntry <-1, offset unknown_libname_64>
                                         ; DATA XREF: .rdata:stru_514C48↑o
                                         ; Microsoft VisualC 2-14/net runtime
 stru_514C70     FuncInfoV1 <19930520h, 10, offset stru_514C90, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_43B3B0:SEH_43B3B0↑o
+                                        ; DATA XREF: QGDialogPage_ctor:SEH_43B3B0↑o
                 align 10h
 stru_514C90     UnwindMapEntry <-1, offset loc_4F8300>
                                         ; DATA XREF: .rdata:stru_514C70↑o
@@ -437385,7 +437392,7 @@ stru_514D10     FuncInfoV1 <19930520h, 1, offset stru_514D30, 0, 0, 0, 0>
 stru_514D30     UnwindMapEntry <-1, offset loc_4F83F0>
                                         ; DATA XREF: .rdata:stru_514D10↑o
 stru_514D38     FuncInfoV1 <19930520h, 2, offset stru_514D58, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_43BCB0:SEH_43BCB0↑o
+                                        ; DATA XREF: QGDialogPage_Choose:SEH_43BCB0↑o
                 align 8
 stru_514D58     UnwindMapEntry <-1, offset loc_4F8410>
                                         ; DATA XREF: .rdata:stru_514D38↑o
@@ -456138,17 +456145,17 @@ aUndefinedSpeci db 'Undefined Special Frame Command #',0
                                         ; DATA XREF: AnimState_RunBlock+51E↑o
                 align 10h
 aErrorNoReplySp db 'Error: No reply specified for this menu item. Review the message '
-                                        ; DATA XREF: sub_43BCB0+227↑o
+                                        ; DATA XREF: QGDialogPage_Choose+227↑o
                 db 'tree.',0
                 align 4
 aIsNotMarkedWit db ' -- Is not marked with a Terminal Node',0
-                                        ; DATA XREF: sub_43BCB0:loc_43BE6E↑o
+                                        ; DATA XREF: QGDialogPage_Choose:loc_43BE6E↑o
                 align 10h
 aErrorCouldNotF db 'Error: Could not find talker message.',0
                                         ; DATA XREF: sub_43C020+65↑o
                 align 4
 aDialogPageInte db 'Dialog page interrupted talker(s)',0
-                                        ; DATA XREF: sub_43C590+1B↑o
+                                        ; DATA XREF: QGDialogPage_Run+1B↑o
                 align 10h
 dword_556FF0    dd 0D65h                ; DATA XREF: sub_43CD00+9BA↑r
                 dd 6B2h, 3E8h, 0

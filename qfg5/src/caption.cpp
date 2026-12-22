@@ -36,7 +36,24 @@ Caption captionLayout(const QgfFont &font, const std::string &text) {
 	return c;
 }
 
-void captionDraw(const QgfFont &font, const Caption &caption, std::vector<uint8_t> &rgba, int bufW, int bufH, const uint8_t color[3]) {
+Caption menuLayout(const QgfFont &font, const std::vector<std::string> &items, int bufH) {
+	Caption c;
+	int w = 0;
+	for (size_t i = 0; i < items.size(); i++) {
+		const int width = font.textWidth(items[i]);
+		w = width > w ? width : w;
+	}
+	w = (w + 24 + 3) & ~3;
+	c.lines = items;
+	c.x0 = 320 - (w >> 1);
+	c.x1 = 320 + (w >> 1);
+	c.y1 = bufH - 8;
+	c.y0 = c.y1 - (int)items.size() * font.lineHeight() - 4;
+	return c;
+}
+
+void captionDraw(const QgfFont &font, const Caption &caption, std::vector<uint8_t> &rgba, int bufW, int bufH, const uint8_t color[3],
+                 int marked, const uint8_t markColor[3]) {
 	// one pixel frame around the box, then the darkened inside (sub_43F390, sub_43F2A0)
 	const int left = caption.x0 - 3, right = caption.x1 + 3, top = caption.y0 - 1, bottom = caption.y1 + 1;
 	halve(rgba, bufW, bufH, left, top, right, top + 1, 16);
@@ -49,7 +66,7 @@ void captionDraw(const QgfFont &font, const Caption &caption, std::vector<uint8_
 	int y = caption.y0 + font.lineHeight();
 	for (size_t i = 0; i < caption.lines.size(); i++) {
 		const std::string &line = caption.lines[i];
-		font.draw(rgba, bufW, bufH, centre - (font.textWidth(line) >> 1), y, line, color, false);
+		font.draw(rgba, bufW, bufH, centre - (font.textWidth(line) >> 1), y, line, (int)i == marked && markColor ? markColor : color, false);
 		y += font.lineHeight();
 	}
 }

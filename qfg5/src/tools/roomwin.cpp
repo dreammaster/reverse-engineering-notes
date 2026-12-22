@@ -5,7 +5,8 @@
 // views, the looping patches (water, fires, torches, flags) are animated and water ripples; those that show a changed state of the room are not
 // drawn.
 // The characters a room places on a first visit stand where it puts them, posed and animated by their class sequences (C hides them); clicking
-// one speaks its look line (left) or what talking to it says first (right), or else names it.
+// one speaks its look line (left) or what talking to it says first (right), or else names it. Talking can open a conversation menu: click a
+// choice; a click elsewhere or Escape drops the menu.
 // Lines with a recording (CDA.SPK) are spoken. The game has next to none for looking and acting, so T plays the recorded lines of the room's
 // message trees one after another (the characters' dialogue).
 //
@@ -19,7 +20,7 @@
 // to a location; X marks the locations.
 //
 // --script runs without a window: commands separated by ';' are "look x y", "act x y", "turn degrees", "next", "shot file.png",
-// "who" (the characters), "wait ms", "talk" (the next recorded line), "exits" (list the triggers), "face n" (turn towards trigger n), "take n" (way out n), "back", "map", "outlines" (toggle).
+// "who" (the characters), "choose n" (from a conversation menu), "wait ms", "talk" (the next recorded line), "exits" (list the triggers), "face n" (turn towards trigger n), "take n" (way out n), "back", "map", "outlines" (toggle).
 #include "../audio.h"
 #include "../caption.h"
 #include "../game.h"
@@ -111,8 +112,11 @@ struct Viewer {
 	std::vector<GraImage> patches;       // the looping graphics of the view
 	std::vector<WaterRipple> ripples;    // its rippling water
 	uint32_t clock;                      // for the animations: runs on across rooms
+	const RoomMenu *menu;                // the conversation menu on screen, NULL none
+	Caption menuBox;                     // its choices
+	int menuMarked;                      // the one under the pointer, -1 none
 
-	Viewer() : index(0), captionEnd(0), heading(0), outlines(false), onMap(false), audible(false), recordedRoom(-1), nextRecorded(0), showPeople(true), clock(0) {
+	Viewer() : index(0), captionEnd(0), heading(0), outlines(false), onMap(false), audible(false), recordedRoom(-1), nextRecorded(0), showPeople(true), clock(0), menu(NULL), menuMarked(-1) {
 	}
 
 	~Viewer() {
@@ -509,6 +513,7 @@ struct Viewer {
 	/// A fresh engine state for the view entered; whatever was being said stops.
 	void newGame() {
 		silence();
+		closeMenu();
 		game.reset(new Game());
 		game->animFrames = [this](uint32_t id) -> uint32_t {
 			const AnmAnim *a = actors->anim(id);
@@ -603,29 +608,89 @@ struct Viewer {
 		return text;
 	}
 
-	/// Speak a line about a character. False if it has none.
-	bool say(const RoomLine &line) {
-		if (!line.tree)
-			return false;
-		const SpkEntry *e = spkFindId(&cdn, 5, line.tree);
+	/// For script output.
+	void printMenu() const {
+		for (size_t i = 0; menu && i < menuBox.lines.size(); i++)
+			printf("  menu %zu: %s\n", i, menuBox.lines[i].c_str());
+	}
+
+	void closeMenu() {
+		menu = NULL;
+		menuMarked = -1;
+	}
+
+	bool loadTree(int id, QgmTree &tree) {
+		const SpkEntry *e = spkFindId(&cdn, 5, id);
 		uint8_t *data = e ? spkRead(&cdn, e) : NULL;
-		QgmTree tree;
 		std::string msg;
 		const bool ok = data && qgmParse(data, e->size, &tree, &msg);
 		free(data);
-		if (!ok)
+		return ok;
+	}
+
+	/// Put a conversation menu on screen, or take it off (index -1).
+	void openMenu(int index) {
+		closeMenu();
+		const RoomMenu *m = qgRoomMenu(index);
+		QgmTree tree;
+		if (!m || !loadTree(m->tree, tree))
+			return;
+		std::vector<std::string> items;
+		for (int i = 0; i < m->count; i++) {
+			const RoomChoice &c = qgRoomChoice(m->first + i);
+			const QgmNode *n = qgmFind(tree, c.noun, c.verb, c.cond, 1);
+			items.push_back(n ? n->text : "...");
+		}
+		menu = m;
+		menuBox = menuLayout(*font, items, kHeight);
+	}
+
+	/// The choice under a screen pixel, -1 none.
+	int choiceAt(int x, int y) const {
+		if (!menu || x < menuBox.x0 || x >= menuBox.x1 || y < menuBox.y0)
+			return -1;
+		const int i = (y - menuBox.y0) / font->lineHeight();
+		return i < menu->count ? i : -1;
+	}
+
+	void choose(int i) {
+		const RoomChoice &c = qgRoomChoice(menu->first + i);
+		if (say(c.say))
+			speak(true);
+		else
+			captionEnd = 0;
+		openMenu(c.next);
+	}
+
+	/// Speak a line about a character. False if it has none.
+	bool say(const RoomLine &line) {
+		QgmTree tree;
+		if (!line.tree || !loadTree(line.tree, tree))
 			return false;
 		game->addTree(line.tree, tree);
 		return game->say(line.tree, line.noun, line.verb, line.cond);
 	}
 
 	void click(int x, int y, int verb) {
+		if (menu) {   // a menu takes every click: on a choice, or elsewhere to drop it
+			const int choice = choiceAt(x, y);
+			if (choice >= 0)
+				choose(choice);
+			else
+				closeMenu();
+			return;
+		}
 		const int person = personAt(x, y);
 		if (person >= 0) {   // in front of everything
 			const Person &p = people[person];
-			if (say(verb == kVerbLook ? p.cast->look : p.cast->talk))
+			const bool spoke = say(verb == kVerbLook ? p.cast->look : p.cast->talk);
+			if (spoke)
 				speak(true);
-			else if (!p.name.empty()) {   // nothing to say, or a conversation menu: just the name
+			else
+				captionEnd = 0;
+			if (verb == kVerbAct)
+				openMenu(p.cast->menu);
+			if (!spoke && !menu && !p.name.empty()) {   // nothing to say: just the name
 				caption = captionLayout(*font, p.name);
 				captionEnd = game->now() + 2000;
 			}
@@ -675,6 +740,10 @@ struct Viewer {
 		if (captionShown()) {
 			const uint8_t white[3] = {255, 255, 255};
 			captionDraw(*font, caption, px, kWidth, kHeight, white);
+		}
+		if (menu) {
+			const uint8_t white[3] = {255, 255, 255}, yellow[3] = {255, 220, 80};
+			captionDraw(*font, menuBox, px, kWidth, kHeight, white, menuMarked, yellow);
 		}
 		return px;
 	}
@@ -795,10 +864,11 @@ bool runScript(Viewer &v, const std::string &script) {
 			const int person = v.personAt(x, y);
 			const std::string who = person < 0 ? "" : v.people[person].name.empty() ? "someone" : v.people[person].name;
 			v.click(x, y, word[0] == 'l' ? kVerbLook : kVerbAct);
-			if (person >= 0)
+			if (person >= 0) {
 				printf("%s %d %d: %s: %s%s\n", word, x, y, who.c_str(), v.game->dialog().size() > said ? v.game->dialog().back().text.c_str() : "(nothing)",
 				       v.game->dialog().size() > said ? v.recording().c_str() : "");
-			else if (v.place().first != from.first && v.onMap)
+				v.printMenu();
+			} else if (v.place().first != from.first && v.onMap)
 				printf("%s %d %d: went to the world map\n", word, x, y);
 			else if (v.place().first != from.first)
 				printf("%s %d %d: went to view %u\n", word, x, y, v.panos[v.index]);
@@ -847,6 +917,13 @@ bool runScript(Viewer &v, const std::string &script) {
 				v.game->update(50);
 				v.clock += 50;
 			}
+		} else if (!strcmp(word, "choose") && sscanf(cmd.c_str(), "%*s %d", &x) == 1 && v.menu && x >= 0 && x < v.menu->count) {
+			const std::string label = v.menuBox.lines[x];
+			const size_t said = v.game->dialog().size();
+			v.choose(x);
+			printf("choose %d (%s): %s%s\n", x, label.c_str(), v.game->dialog().size() > said ? v.game->dialog().back().text.c_str() : "(nothing)",
+			       v.game->dialog().size() > said ? v.recording().c_str() : "");
+			v.printMenu();
 		} else if (!strcmp(word, "who")) {
 			v.compose();
 			for (size_t i = 0; i < v.people.size(); i++) {
@@ -968,6 +1045,14 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 		SetCapture(hwnd);
 		return 0;
 	case WM_MOUSEMOVE:
+		if (v.menu) {   // mark the choice under the pointer; the view stays put meanwhile
+			const int choice = v.choiceAt(x, y);
+			if (choice != v.menuMarked) {
+				v.menuMarked = choice;
+				redraw(hwnd);
+			}
+			return 0;
+		}
 		if (g_window.down) {
 			if (abs(x - g_window.press.x) > 4)
 				g_window.dragged = true;
@@ -995,6 +1080,10 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 			POINT p;
 			GetCursorPos(&p);
 			ScreenToClient(hwnd, &p);
+			if (v.menu) {
+				SetCursor(LoadCursor(NULL, v.choiceAt(p.x, p.y) >= 0 ? IDC_HAND : IDC_ARROW));
+				return TRUE;
+			}
 			if (v.onMap) {
 				const MapLocation *l = v.locationAt(p.x, p.y);
 				if (l) {
@@ -1049,6 +1138,9 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam) {
 				redraw(hwnd);
 		} else if (wparam == 'X') {
 			v.outlines = !v.outlines;
+			redraw(hwnd);
+		} else if (wparam == VK_ESCAPE && v.menu) {
+			v.closeMenu();
 			redraw(hwnd);
 		} else if (wparam == VK_ESCAPE) {
 			DestroyWindow(hwnd);
