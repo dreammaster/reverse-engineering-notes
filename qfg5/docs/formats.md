@@ -643,3 +643,15 @@ polygons) is not understood. The list's vtable (`off_50A320`): `+4 FindById(id)`
 **Coordinate convention (verified by overlaying the outlines on the rendered panorama, rooms 2000 and 2100 with `picktest <CDN.SPK> <pano> <heading> out.png`:
 windows, doors, statues, waterfall and buildings are traced exactly):** x is image local and **mirrored**: absolute cylinder column = `firstColumn + columns - x`
 (rows are the plain panorama rows 0..399; 19463 of 19482 points lie in 0..400; only the global record 9000 has other y values). `pickNoun()` in `src/roomview.cpp` applies it.
+
+## Clicking nouns (event handling) - **partly decoded**
+
+* Events reach a handler as a message struct: `+0x00` message tree (0 = use the context tree, `QGGame+0x69C`), `+0x0C` noun (u16), `+0x0E` verb
+  (u16), `+0x10` cond (u16), `+0x14` event type (9..16). The hero's handler `sub_457080` dispatches on the type; for types 10 and 16 it calls
+  `Say(tree, noun, verb, cond)` with the message's own fields and only if that fails speaks a fallback `(noun 2, verb 4)`; type 9 speaks
+  `(noun 4, verb 1)`, type 12 `(noun 4, verb 0x25)` (nouns/trees of the hero himself). The noun of a panorama click is the FTR id, the tree the
+  context tree and the verb the cursor's verb (1 = look; 4 = use/do, seen in the texts).
+* `QGCharacter_UseItemOn` uses context-tree lines with noun 0 (verb 174) when an item is used on the hero, and verb 30 for item 0x18C87.
+* `QGGame_SetRoomContext(tree, roomIndex, data, flag)` stores the tree at `+0x69C` (and the room index at `+0x28`), and on entry, if `flag == 0`,
+  the hero exists and bit 12 of `QGGame+0xB8` is set, shows `(noun 0, verb 209, cond 0, seq 1)` of the context tree through the talk manager
+  (the room's arrival narration; 23 of the 65 room trees have one).

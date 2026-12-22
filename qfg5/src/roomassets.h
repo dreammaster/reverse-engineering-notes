@@ -35,6 +35,10 @@ struct RoomAssets {
 	int nounAt(const PanoCamera &cam, double sx, double sy) const;
 	/// Look description of a noun in the context tree (empty if none).
 	std::string look(int noun) const;
+	/// Text of (noun, verb, cond, seq 1) in the context tree (empty if none). Verb 1 = look; see docs/formats.md "Clicking nouns".
+	std::string line(int noun, int verb, int cond = 0) const;
+	/// The narration QGGame_SetRoomContext shows on entering the room: (noun 0, verb 209), empty if the room has none.
+	std::string entryText() const;
 };
 
 #endif

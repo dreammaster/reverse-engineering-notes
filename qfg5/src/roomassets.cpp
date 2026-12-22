@@ -65,3 +65,12 @@ int RoomAssets::nounAt(const PanoCamera &cam, double sx, double sy) const {
 std::string RoomAssets::look(int noun) const {
 	return nounLookText(context, noun);
 }
+
+std::string RoomAssets::line(int noun, int verb, int cond) const {
+	const QgmNode *n = qgmFind(context, noun, verb, cond, 1);
+	return n ? n->text : std::string();
+}
+
+std::string RoomAssets::entryText() const {
+	return line(0, 209);
+}
