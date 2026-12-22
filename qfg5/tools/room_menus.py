@@ -40,7 +40,8 @@ def said_in(out, trees):
     for m in SAY.finditer(out):
         said = [int(v, 16) for v in m.groups()]
         if said[0] in trees:
-            return (trees[said[0]], said[1], said[2], said[3])
+            # 16 bit arguments are pushed as whole registers: what is above bit 15 is left over
+            return (trees[said[0]], said[1] & 0xFFFF, said[2] & 0xFFFF, said[3] & 0xFFFF)
     return NO_LINE
 
 

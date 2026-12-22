@@ -6,7 +6,7 @@ while running `Init()`. It is the dynamic counterpart of the static survey in `r
 argument means from the disassembly, we see the values rooms really pass.
 
 ```
-/c/mingw32/bin/g++ -O1 -static -fno-omit-frame-pointer -o build/roomtrace.exe src/tools/roomtrace.cpp   # needs the i686 MinGW (mingw64 is 64-bit only)
+/c/mingw32/bin/g++ -O1 -static -fno-omit-frame-pointer -o build/roomtrace.exe src/tools/roomtrace.cpp src/x86.cpp   # needs the i686 MinGW (mingw64 is 64-bit only)
 build/roomtrace.exe "d:/GOG Games/Quest for Glory 5/WData/Rooms/Room791.dll" 1    # 0 = ctor only, 1 = +Init (default), 2 = +Cleanup
 sh tools/trace_all.sh            # all 65 rooms -> ida/trace/RoomNNN.txt (gitignored)
 python tools/aggregate_traces.py # -> docs/room_trace_calls.tsv
@@ -116,3 +116,28 @@ another hour, `QFG5_RESTORING=1` takes the saved-game path of `Init`).
 the hero and the trigger id), once per hero class at noon and again at 22:00 where noon leads nowhere (some ways open only at night, such
 as room 210 to 250), into `docs/room_trigger_probe.tsv`: 495 probes, 402 ran. Both sweeps record the room changes a handler asks for
 (column `change`: `room.view.entry`), either the engine call or the script step that makes it later.
+
+## Running the room code without an x86 processor
+
+The room DLLs are the game's scripts: about 50 KB of code each, over an engine reached only through vtables. `src/x86.cpp` is an interpreter
+for the instructions they are made of (32-bit integer, string and x87 code as MSVC 6 emits it, plus the `fs:` accesses of exception frames),
+so that a port can run the rooms as they are, on any host, and need not translate them by hand. It works like this:
+
+* Guest memory is the host's memory at `base + address`. A port maps the DLL's sections and everything the room can see (engine object
+  stand-ins, their vtables, a stack, 64 bytes for `fs:`) into one arena; the trace host, a 32-bit x86 program itself, uses `base` 0 and
+  shares memory with the code it runs.
+* Only addresses inside the room's code section are interpreted. A call that leaves it goes to the host (`X86::Host::external`), which finds
+  the arguments on the guest stack, does the work, pops what a `__thiscall` slot pops and returns. The system imports of the DLLs are C
+  run-time plumbing.
+* `X86::call` enters a room function (`__cdecl` or `__thiscall`), and may be used again from inside the host, which is how menu callbacks and
+  `CallFn` script steps get back into the room.
+
+`QFG5_EMU=1` makes the trace host run the room this way, and `python tools/emu_check.py` compares the two logs of engine calls for room
+setup, every probed panorama click and trigger, and a look and a talk on every character. Of 5564 runs 5559 log exactly the same calls; in the
+other 5 (rooms 290 and 250) the only difference is above bit 15 of a 16-bit argument, which MSVC pushes as a whole register and which so
+holds whatever was there before. This covers the paths of a first visit with all story flags zero; an instruction that only other paths use
+would be reported as unsupported.
+
+The interpreter is the groundwork, not yet part of the viewer: that needs the engine slots the rooms call implemented on guest memory, with
+the number of arguments of each (the trace stubs have them).
+

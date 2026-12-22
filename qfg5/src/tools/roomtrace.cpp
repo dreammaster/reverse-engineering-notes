@@ -1,6 +1,6 @@
 // roomtrace: load a QfG5 room DLL into a 32-bit host, give it a fake QGGame built from thiscall stubs and log every
 // engine call it makes while running Constructor() / Init().  Build with the i686 MinGW:
-//   /c/mingw32/bin/g++ -O1 -static -fno-omit-frame-pointer -o build/roomtrace.exe src/tools/roomtrace.cpp
+//   /c/mingw32/bin/g++ -O1 -static -fno-omit-frame-pointer -o build/roomtrace.exe src/tools/roomtrace.cpp src/x86.cpp
 // Usage: roomtrace <RoomNNN.dll> [steps]     (steps: 0 = Constructor only, 1 = + Init (default), 2 = + Cleanup)
 // Environment: QFG5_HOUR (time of day, default 12), QFG5_RESTORING (run Init as after loading a saved game), QFG5_STACK (log the stack depth of
 // every call), and those of the probes further down.
@@ -14,6 +14,7 @@
 #include <map>
 #include <vector>
 #include <string>
+#include "../x86.h"
 
 static uint32_t gHeroClass = 1, gHeroStat13 = 1, gHeroOther = 1;   // probe: hero class word and stat 13 as seen by the room
 enum { CLS_GAME, CLS_SCRIPT, CLS_SOUND, CLS_TREE, CLS_CHAR, CLS_PAGE, CLS_EFFECT, CLS_APP, CLS_HERO, CLS_INV, CLS_TALK, CLS_PLAYER, CLS_CSUB, CLS_PSUB, CLS_MODEL, CLS_WOBJ, CLS_FREE, CLS_SYS, CLS_RESMGR, CLS_PARTICLES, CLS_NAVMGR, CLS_G2SUB, CLS_SCRIPT2, CLS_SCRIPT3, CLS_QGROOM, CLS_VOICE, NCLS };
@@ -31,6 +32,7 @@ struct ClassInfo {
 
 // frame of the stub being run: with QFG5_STACK set, the caller's stack depth and return address are logged, which shows a call that unbalances it
 static void *gFrame;
+static uint32_t g_emuRa;   // while interpreted code is calling: where it will return to (a stub's own return address is in the trampoline)
 static uint32_t onCall(int cls, int slot, void *self, uint32_t *v, int n);
 #include "roomtrace_stubs.inc"
 
@@ -114,7 +116,7 @@ static int slotOfCall(const uint8_t *ra) {
 }
 
 static uint32_t __attribute__((thiscall)) sUnknown(void *self) {
-	const uint8_t *ra = (const uint8_t *)__builtin_return_address(0);
+	const uint8_t *ra = (const uint8_t *)(g_emuRa ? (void *)(uintptr_t)g_emuRa : __builtin_return_address(0));
 	const auto it = g_objs.find(self);
 	fprintf(g_log, "  !! call through UNKNOWN vtable slot +0x%X of %s (self=%p, from %p)\n", slotOfCall(ra),
 	        it != g_objs.end() ? classes[it->second.cls].name : "?", self, (const void *)ra);
@@ -126,7 +128,7 @@ static uint32_t __attribute__((thiscall)) sUnknown(void *self) {
 // FindObject (QGGame +0x04). Some call sites use the result as it is; others treat it as the object's +0x10 subobject and subtract 0x10 to get the
 // QGCharacter back. Tell them apart by looking for `add eax,-0x10` right after the call, and return the matching pointer.
 static uint32_t __attribute__((thiscall)) sFindObject(void *self, uint32_t id) {
-	const uint8_t *ra = (const uint8_t *)__builtin_return_address(0);
+	const uint8_t *ra = (const uint8_t *)(g_emuRa ? (void *)(uintptr_t)g_emuRa : __builtin_return_address(0));
 	uint32_t r = onCall(CLS_GAME, 1, self, &id, 1);
 	// add reg,-0x10 / lea reg,[reg-0x10] soon after the call (not ebp or esp relative: those are locals)
 	for (int i = 0; i < 16 && !IsBadReadPtr(ra + i, 3); i++)
@@ -262,7 +264,7 @@ static uint32_t onCall(int cls, int slot, void *self, uint32_t *v, int n) {
 	fprintf(g_log, ")");
 	if (getenv("QFG5_STACK")) {
 		const uint32_t *f = (const uint32_t *)gFrame;   // saved ebp, return address, arguments
-		fprintf(g_log, " {from %X sp %p}", f[1], (const void *)(f + 2 + n));
+		fprintf(g_log, " {from %X sp %p}", g_emuRa ? g_emuRa : f[1], (const void *)(f + 2 + n));
 	}
 	uint32_t ret = 0;
 	if (cls == CLS_GAME && slot * 4 == 0x13C && n == 4) {   // RunDialogPage(page, noun, verb, cond)
@@ -309,20 +311,13 @@ static uint32_t onCall(int cls, int slot, void *self, uint32_t *v, int n) {
 			ret = (uint32_t)(uintptr_t)o;
 		}
 	}
-	if (cls == CLS_GAME && slot * 4 == 0x1C && n == 4) {   // GetEntryPoint(entry, double pos[3]*, out*, out*): fill outputs with zeros
+	if (cls == CLS_GAME && slot * 4 == 0x1C && n == 4) {   // GetEntryPoint(entry, double pos[3], double *orientation, int *region): zeros
 		if (v[1])
 			memset((void *)(uintptr_t)v[1], 0, 24);
-		uint32_t lo = v[2] < v[3] ? v[2] : v[3], d = v[2] < v[3] ? v[3] - v[2] : v[2] - v[3];
-		if (d == 8)
-			memset((void *)(uintptr_t)lo, 0, 16);
-		else if (d == 4)
-			memset((void *)(uintptr_t)lo, 0, 8);
-		else {
-			if (v[2])
-				memset((void *)(uintptr_t)v[2], 0, 4);
-			if (v[3])
-				memset((void *)(uintptr_t)v[3], 0, 4);
-		}
+		if (v[2])
+			memset((void *)(uintptr_t)v[2], 0, 8);
+		if (v[3])
+			memset((void *)(uintptr_t)v[3], 0, 4);
 		ret = 1;
 	}
 	if (cls == CLS_APP && slot == 2 && n == 1)
@@ -403,13 +398,83 @@ static LONG WINAPI crashHandler(EXCEPTION_POINTERS *e) {
 	return EXCEPTION_EXECUTE_HANDLER;
 }
 
-// Run what the scripts queued; this is where many talk handlers build their menu.
+// With QFG5_EMU set the room's code is run by the interpreter of src/x86.cpp instead of by the processor, over the same memory and the same mock
+// engine, so that the two traces can be compared (tools/emu_check.py).
+struct HostRegs {
+	uint32_t esp, ecx, edx, eax;
+};
+// call `target` with the interpreter's stack, ecx and edx; a callee that pops its arguments moves regs->esp
+extern "C" void hostCall(uint32_t target, HostRegs *regs);
+asm(".text\n"
+    ".globl _hostCall\n"
+    "_hostCall:\n"
+    "  pushl %ebp\n"
+    "  movl %esp, %ebp\n"
+    "  pushl %ebx\n"
+    "  pushl %esi\n"
+    "  pushl %edi\n"
+    "  movl 12(%ebp), %esi\n"
+    "  movl 8(%ebp), %eax\n"
+    "  movl %esp, %ebx\n"
+    "  movl 0(%esi), %esp\n"
+    "  movl 4(%esi), %ecx\n"
+    "  movl 8(%esi), %edx\n"
+    "  call *%eax\n"
+    "  movl %esp, 0(%esi)\n"
+    "  movl %ebx, %esp\n"
+    "  movl %eax, 12(%esi)\n"
+    "  movl %edx, 8(%esi)\n"
+    "  popl %edi\n"
+    "  popl %esi\n"
+    "  popl %ebx\n"
+    "  popl %ebp\n"
+    "  ret\n");
+
+// everything outside the room's code section is native: the mock engine and the DLL's imports
+struct NativeHost : X86::Host {
+	bool external(X86 &cpu) override {
+		const uint32_t target = cpu.eip, ra = cpu.pop(), outer = g_emuRa;
+		HostRegs r = {cpu.reg[X86::kEsp], cpu.reg[X86::kEcx], cpu.reg[X86::kEdx], 0};
+		g_emuRa = ra;
+		hostCall(target, &r);
+		g_emuRa = outer;
+		cpu.reg[X86::kEsp] = r.esp;
+		cpu.reg[X86::kEax] = r.eax;
+		cpu.reg[X86::kEdx] = r.edx;
+		cpu.eip = ra;
+		return true;
+	}
+};
+static X86 *g_emu;
+
+// Call into the room: __thiscall on `self` with up to two arguments, or, with no `self`, __cdecl with up to three.
+static uint32_t roomCall(const void *fn, void *self, int n, uint32_t a = 0, uint32_t b = 0, uint32_t c = 0) {
+	if (g_emu) {
+		const uint32_t args[3] = {a, b, c};
+		const uint32_t r = g_emu->call((uint32_t)(uintptr_t)fn, args, n, (uint32_t)(uintptr_t)self);
+		if (!g_emu->ok()) {
+			fprintf(g_log, "\n!! interpreter: %s\n", g_emu->error().c_str());
+			g_emu->clearError();
+		}
+		return r;
+	}
+	if (!self)
+		return ((uint32_t(__cdecl *)(uint32_t, uint32_t, uint32_t))fn)(a, b, c);
+	if (n == 0)
+		return (uint32_t)(uintptr_t)((Fn0)fn)(self);
+	if (n == 1) {
+		((Fn1)fn)(self, a);
+		return 0;
+	}
+	return ((Fn2)fn)(self, a, b);
+}
+
+// Run what this is where many talk handlers build their menu.
 static void runPending() {
-	typedef uint32_t(__cdecl * PendingFn)(uint32_t, uint32_t);
 	for (size_t i = 0; i < g_pending.size() && i < 16; i++) {
 		fprintf(g_log, "== Run(rva 0x%X)\n", (unsigned)(g_pending[i].fn - (uint32_t)(uintptr_t)g_roomModule));
 		g_depth = 1;
-		((PendingFn)(uintptr_t)g_pending[i].fn)(g_pending[i].arg, 0);
+		roomCall((const void *)(uintptr_t)g_pending[i].fn, nullptr, 2, g_pending[i].arg, 0);
 		g_depth = 0;
 	}
 	g_pending.clear();
@@ -429,9 +494,8 @@ static uint32_t menuCall(const Menu &m, const char *key, int phase) {
 	*(uint16_t *)(msg + 0xC) = (uint16_t)noun;
 	*(uint16_t *)(msg + 0xE) = (uint16_t)verb;
 	*(uint16_t *)(msg + 0x10) = (uint16_t)cond;
-	typedef uint32_t(__cdecl * MenuFn)(void *, int, int);
 	g_depth = 1;
-	const uint32_t r = ((MenuFn)(uintptr_t)fn)(msg, phase, 0);
+	const uint32_t r = roomCall((const void *)(uintptr_t)fn, nullptr, 3, (uint32_t)(uintptr_t)msg, (uint32_t)phase, 0);
 	g_depth = 0;
 	return r;
 }
@@ -585,7 +649,25 @@ int main(int argc, char **argv) {
 		return 1;
 	}
 	fprintf(g_log, "== Constructor(game=%p)\n", (void *)g_game);
-	void **room = (void **)ctor(g_game);
+	static NativeHost nativeHost;
+	static X86 cpu(&nativeHost);
+	uint8_t emuStack[256 * 1024];   // on this thread's stack, so that the mock's faults are still delivered
+	static uint32_t threadBlock[16] = {0xFFFFFFFF};   // fs:0, the end of the exception chain
+	if (getenv("QFG5_EMU")) {
+		const uint8_t *image = (const uint8_t *)h;
+		const IMAGE_NT_HEADERS *nt = (const IMAGE_NT_HEADERS *)(image + ((const IMAGE_DOS_HEADER *)image)->e_lfanew);
+		const IMAGE_SECTION_HEADER *sec = IMAGE_FIRST_SECTION(nt);
+		for (int i = 0; i < nt->FileHeader.NumberOfSections; i++)
+			if (sec[i].Characteristics & IMAGE_SCN_CNT_CODE) {
+				cpu.codeLo = (uint32_t)(uintptr_t)image + sec[i].VirtualAddress;
+				cpu.codeHi = cpu.codeLo + sec[i].Misc.VirtualSize;
+				break;
+			}
+		cpu.reg[X86::kEsp] = (uint32_t)(uintptr_t)(emuStack + sizeof(emuStack) - 4096);
+		cpu.fsBase = (uint32_t)(uintptr_t)threadBlock;
+		g_emu = &cpu;
+	}
+	void **room = (void **)(uintptr_t)roomCall((const void *)ctor, nullptr, 1, (uint32_t)(uintptr_t)g_game);
 	fprintf(g_log, "== room object %p, vtable %p\n", (void *)room, room ? (void *)room[0] : nullptr);
 	if (!room)
 		return 1;
@@ -608,7 +690,7 @@ int main(int argc, char **argv) {
 		}
 		if (!setjmp(g_recover)) {
 			// Init(restoring): the engine passes 0 on entering a room, 1 after loading a saved game
-			((Fn1)vt[2])(room, getenv("QFG5_RESTORING") ? 1 : 0);
+			roomCall(vt[2], room, 1, getenv("QFG5_RESTORING") ? 1 : 0);
 			fprintf(g_log, "== Init done\n");
 		} else {
 			fprintf(g_log, "== Init stopped early\n");
@@ -628,7 +710,7 @@ int main(int argc, char **argv) {
 			*(uint32_t *)(msg + 0x14) = (uint32_t)type;
 			fprintf(g_log, "== Click(noun %d, verb %d, type %d, handler rva 0x%X)\n", noun, verb, type, (unsigned)((uint8_t *)vt[8] - (uint8_t *)h));
 			g_depth = 1;
-			uint32_t r = ((Fn2)vt[8])(room, (uint32_t)type, (uint32_t)(uintptr_t)msg);
+			uint32_t r = roomCall(vt[8], room, 2, (uint32_t)type, (uint32_t)(uintptr_t)msg);
 			g_depth = 0;
 			fprintf(g_log, "== Click returned %u\n", r & 0xFF);
 		}
@@ -647,14 +729,13 @@ int main(int argc, char **argv) {
 			*(uint32_t *)(msg + 0x14) = type;
 			fprintf(g_log, "== CharClick(model %u, tree %u, noun %u, event %u, callback rva 0x%X)\n", ch.model, g_treeIds[ch.tree], ch.noun,
 			        type, ch.callback ? (unsigned)(ch.callback - (uint32_t)(uintptr_t)g_roomModule) : 0);
-			typedef uint32_t(__cdecl * CharFn)(void *, uint32_t, void *);
 			uint32_t r = 1;
 			if (ch.callback) {
 				g_depth = 1;
-				r = ((CharFn)(uintptr_t)ch.callback)(ch.obj + 0x10, type - 8, msg);
+				r = roomCall((const void *)(uintptr_t)ch.callback, nullptr, 3, (uint32_t)(uintptr_t)(ch.obj + 0x10), type - 8, (uint32_t)(uintptr_t)msg);
 				if (r) {
 					fprintf(g_log, "== CharClick delivered\n");
-					r = ((CharFn)(uintptr_t)ch.callback)(ch.obj + 0x10, type, msg);
+					r = roomCall((const void *)(uintptr_t)ch.callback, nullptr, 3, (uint32_t)(uintptr_t)(ch.obj + 0x10), type, (uint32_t)(uintptr_t)msg);
 				}
 				g_depth = 0;
 			}
@@ -696,13 +777,13 @@ int main(int argc, char **argv) {
 		const int id = atoi(c);
 		fprintf(g_log, "== Trigger(%d, handler rva 0x%X, hero %08X)\n", id, (unsigned)(code - (const uint8_t *)h), hero);
 		g_depth = 1;
-		((Fn2)vt[9])(room, hero, (uint32_t)id);
+		roomCall(vt[9], room, 2, hero, (uint32_t)id);
 		g_depth = 0;
 		fprintf(g_log, "== Trigger returned\n");
 	}
 	if (steps >= 2) {
 		fprintf(g_log, "== Cleanup()\n");
-		((Fn0)vt[3])(room);
+		roomCall(vt[3], room, 0);
 		fprintf(g_log, "== Cleanup done\n");
 	}
 	fflush(g_log);

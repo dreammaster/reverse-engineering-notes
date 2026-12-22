@@ -14,7 +14,7 @@ for what has been learned so far.
 | `ida/QfG5.asm`, `ida/QfG5.idc` | IDA 8.3 disassembly / name script of `QfG5.exe`, regenerated from the idb (committed). `ida/QfG5.idb` is local only. |
 | `annotations/*.tsv` | **Source of truth for names/types/comments** (`addr<TAB>name<TAB>decl<TAB>comment`). Applied to the idb by `tools/ida.py apply`. |
 | `tools/` | `ida.py` driver, `ida_apply.py`, helper IDAPython scripts, `gen_tables.py`, `fn.sh` (print one function from the asm). |
-| `src/` | The C++ code: `spk.cpp` (archive reader), `rooms.cpp` (room->DLL), generated `qfg5_flags.h` / `qfg5_rooms.h`, `tools/` (spkdump, roomcheck). |
+| `src/` | The C++ code: `spk.cpp` (archive reader), `rooms.cpp` (room->DLL), `x86.cpp` (interpreter for the room DLLs' code, see [docs/room_trace.md](docs/room_trace.md)), generated `qfg5_flags.h` / `qfg5_rooms.h`, `tools/` (spkdump, roomcheck). |
 | `docs/` | Findings. |
 
 ## Workflow
