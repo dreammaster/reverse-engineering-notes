@@ -457,6 +457,7 @@ private:
 	bool selectTarget(int key, int &tx, int &ty) const;
 	void command(int key);
 	void talkAt(int tx, int ty);
+	bool directionKey(int cmd, int key); // Ultima VI's Get, Use and Move: the key after the command
 	void seTalk(int tx, int ty);
 	std::string talkName(int actor) const; // the name Talk prints: the person's own when his talk flag 1 is set (party_member_name), else what he is (name_without_article)
 	bool _convLeaving = false; // Savage Empire: the conversation is over and "Press any key..." waits
@@ -613,6 +614,8 @@ private:
 	bool _invMouse = false; // the inventory of a non-Ultima VI game was opened by a click on a face: no cursor until a key moves one
 	std::vector<int> _items;
 	bool inventoryKey(int key);
+	bool dropCursorKey(int key); // Ultima VI's cross on the member's page while "Drop-" waits for the thing
+	int _dropCol = 3, _dropRow = 0; // its place: column 0-6, row -1 (the name) to 3 (the buttons)
 	bool _dead = false;
 	int _ending = 0; // 1 once the Codex has vanished and a key is awaited, 2 when the ending is to be played
 	bool useVortexCube();

@@ -432,6 +432,89 @@ void Game::unreadyObject(int idx) {
 	prompt();
 }
 
+// Ultima VI's cursor on the member's page while "Drop-" waits (sub_16399, the grid byte_3DCE9 / byte_3DCEA; it starts on the first place of the pack): seven columns, the three of the doll (the middle
+// place of the middle row holds the person and is stepped over) and the four of the pack, three rows, with the name's place above and the buttons' row below. Enter or D takes what lies there ("nothing"
+// from an empty place), Escape and the space bar take the cross away, any other key gives up with "what?" (tried in the running original)
+bool Game::dropCursorKey(int key) {
+	static const int SLOT[3][3] = {{1, 0, 4}, {2, -1, 5}, {3, 7, 6}};
+	Equipment::Slots slots = Equipment::of(_world, _world.actors.partyRoster[_member]);
+	int equipped = 0;
+	for (int o : slots.object)
+		equipped += o >= 0;
+	const int packCount = (int)_items.size() - equipped;
+	int dx = 0, dy = 0;
+	switch (key) {
+	case KEY_UP: dy = -1; break;
+	case KEY_DOWN: dy = 1; break;
+	case KEY_LEFT: dx = -1; break;
+	case KEY_RIGHT: dx = 1; break;
+	case KEY_HOME: dx = dy = -1; break;
+	case KEY_PGUP: dx = 1; dy = -1; break;
+	case KEY_END: dx = -1; dy = 1; break;
+	case KEY_PGDN: dx = dy = 1; break;
+	default: break;
+	}
+	if (!_cursorHidden) {
+		if (dx || dy) {
+			int nx = _dropCol + dx, ny = _dropRow + dy;
+			if (nx >= 0 && nx < 7 && ny >= 0 && ny < 3) {
+				if (nx == 1 && ny == 1) {
+					nx += dx;
+					ny += dy;
+				}
+				_dropCol = nx;
+				_dropRow = ny;
+			} else if ((nx <= 2 || nx >= 7) && ny <= 2) {
+				// the edge of the page: the cross stays
+			} else if (ny > 2) {
+				if (key == KEY_DOWN && packCount - _packScroll > 12) {
+					_packScroll += 4;
+					_dropCol = nx;
+				} else {
+					_dropRow = 3;
+					_dropCol = std::max(0, std::min(4, nx));
+				}
+			} else if (ny < 0) {
+				if (_packScroll) {
+					_packScroll = std::max(0, _packScroll - 4);
+					_dropCol = nx;
+				} else {
+					_dropRow = -1;
+				}
+			}
+			return true;
+		}
+		if (key == KEY_ESC || key == KEY_SPACE) {
+			_cursorHidden = true;
+			return true;
+		}
+		if (key == KEY_ENTER || key == 'd' || key == 'D') {
+			int item = -1;
+			if (_dropRow >= 0 && _dropRow < 3) {
+				if (_dropCol < 3)
+					item = slots.object[SLOT[_dropRow][_dropCol]];
+				else if (_packScroll + _dropRow * 4 + _dropCol - 3 < packCount)
+					item = _items[equipped + _packScroll + _dropRow * 4 + _dropCol - 3];
+			}
+			if (item >= 0) {
+				dropStart(item);
+				return true;
+			}
+			_dropPending = false;
+			_inventory = false;
+			message("nothing\n");
+			prompt();
+			return true;
+		}
+	}
+	_dropPending = false;
+	_inventory = false;
+	_cursorHidden = false;
+	message("what?\n");
+	prompt();
+	return true;
+}
+
 bool Game::inventoryKey(int key) {
 	if (_holder >= 0) { // the container must still be in the member's hands, else the pack view shows the person again
 		int top = _holder; // up through the containers to the thing that a person holds
@@ -443,6 +526,8 @@ bool Game::inventoryKey(int key) {
 	}
 	inventoryItems(_world, _stealing >= 0 ? 100 + _stealing : _member, _items, _holder);
 	int count = (int)_items.size();
+	if (_dropPending && _world.game == GameId::Ultima6)
+		return dropCursorKey(key);
 	if (_stealing >= 0 && (key == KEY_ESC || key == KEY_SPACE)) { // "Which object: " and nothing is chosen
 		_stealing = -1;
 		_inventory = false;
@@ -1381,6 +1466,8 @@ void Game::getAt(int tx, int ty) {
 	World::Obj &o = _world.objects[pick];
 	int actor = _world.actors.partyRoster[_member];
 	message(Describe::object(_world, o));
+	if (_world.game == GameId::Ultima6)
+		message("\n"); // (cmd_get ends the name's line; what follows starts with its own line end: "Get-a carpet", a blank line, "Not possible")
 	int tile = _world.baseTile.firstTile[o.type] + o.frame;
 	int w = _world.weightOf(pick) + _world.contentsWeight(pick);
 	bool reduced = o.type == 0x58 || (o.type >= 0x41 && o.type <= 0x48);

@@ -68,10 +68,8 @@ void Game::consumeOne(int idx) {
 void Game::useObject(int idx) {
 	World::Obj &o = _world.objects[idx];
 	bool carried = carriedObject(o);
-	if (_world.game != GameId::Ultima6) // cmd_use prints object_name alone (Martian Dreams: name_without_article of the thing's owner): the member's name, else the name of the tile, no article (compared with the running original)
-		message(bareName(o));
-	else
-		message(o.type == 0x1AF ? std::string("horse") : Describe::object(_world, o));
+	// cmd_use prints object_name alone (Martian Dreams: name_without_article of the thing's owner): the member's name, else the name of the tile, no article (compared with the running originals)
+	message(_world.game == GameId::Ultima6 && o.type == 0x1AF ? std::string("horse") : bareName(o));
 	message("\n");
 	if (_world.game == GameId::MartianDreams || _world.game == GameId::SavageEmpire) {
 		if (!carried && !_telekinesis) {
@@ -1129,7 +1127,7 @@ void Game::readBook(int idx) {
 
 std::string Game::bareName(const World::Obj &o) const {
 	if (o.actor < 0)
-		return Describe::tileName(_world, _world.baseTile.firstTile[o.type] + o.frame, false);
+		return Describe::tileName(_world, _world.baseTile.firstTile[o.type] + o.frame, _world.game == GameId::Ultima6 && _world.quantityOf(o) > 1);
 	const ObjList &a = _world.actors;
 	for (int m = 0; m < a.partySize; ++m)
 		if (a.partyRoster[m] == o.actor)
@@ -1154,7 +1152,7 @@ void Game::dropStart(int idx) {
 	bool fromCommand = _dropPending;
 	_dropPending = false;
 	World::Obj &o = _world.objects[idx];
-	message((_world.game != GameId::Ultima6 ? bareName(o) : Describe::object(_world, o)) + "\n"); // (the original of Savage Empire says "knife", not "1 knife")
+	message(bareName(o) + "\n"); // (the originals say "knife" and "Orb of the Moons", not "1 knife" or "the Orb of the Moons")
 	if (fromCommand) {
 		_inventory = false;
 		_invShown = _world.game != GameId::Ultima6;
@@ -2101,10 +2099,7 @@ void Game::moveSelect(int tx, int ty) {
 		return;
 	}
 	const World::Obj &o = _world.objects[pick];
-	if (_world.game != GameId::Ultima6) // object_name alone (cmd_move of Martian Dreams calls name_without_article): a member's name, else the tile's, no article (compared with the running original of Savage Empire)
-		message(bareName(o));
-	else
-		message(Describe::object(_world, o));
+	message(bareName(o)); // object_name alone (cmd_move of all three games): a member's name, else the tile's, no article (compared with the running originals)
 	message("\n");
 	int a = _world.actorObject(actingActor());
 	if (_world.game == GameId::MartianDreams && !carriedObject(o)) { // sub_16E45: the psychic reach of Use, radium that burns, and a fixture that is not loose
@@ -2268,7 +2263,7 @@ void Game::moveTo(int key) {
 // the owner must be near (sub_1EE03: within four squares of the party); a stack asks "How many? "; the amulet cannot be given (the text comes after "To ").
 void Game::moveItemStart(int idx) {
 	World::Obj &o = _world.objects[idx];
-	message("Move-" + Describe::object(_world, o) + "\n");
+	message("Move-" + bareName(o) + "\n");
 	if (o.location() == ObjRecord::READIED && o.type == 0x4C) {
 		message("\nMagical energy prevents you from removing the amulet.\n");
 		prompt();

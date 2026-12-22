@@ -101,7 +101,8 @@ int main() {
 	g.handleKey(KEY_ENTER);
 	g.handleKey('1');
 	g.handleKey(KEY_ENTER);
-	g.handleKey(KEY_ESC);
+	g.handleKey(KEY_ESC); // the cross goes away
+	g.handleKey(KEY_ENTER);
 	CHECK(text(g).find("Not possible") != std::string::npos, "no place");
 	CHECK(carried(w, 1, 0x58) == 25, "still 25");
 

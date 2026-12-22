@@ -651,19 +651,78 @@ bool Game::selectTarget(int key, int &tx, int &ty) const {
 	return true;
 }
 
+// Ultima VI's Get, Use and Move (tried in the running original): a direction, diagonals included, acts at once; Enter and the command's own key are the square of the member in control, a digit the square
+// of that member of the party; Escape and the space bar take the cross away, after which every key gives up with "what?", as any other key does
+bool Game::directionKey(int cmd, int key) {
+	if (!_cursorHidden && (key == KEY_ESC || key == KEY_SPACE)) {
+		_cursorHidden = true;
+		return true;
+	}
+	const int size = z == 0 ? MapData::SURFACE_SIZE : MapData::DUNGEON_SIZE;
+	const int own = cmd + 32;
+	int tx = -1, ty = -1, dir = -1;
+	switch (key) {
+	case KEY_UP: dir = 0; break;
+	case KEY_PGUP: dir = 1; break;
+	case KEY_RIGHT: dir = 2; break;
+	case KEY_PGDN: dir = 3; break;
+	case KEY_DOWN: dir = 4; break;
+	case KEY_END: dir = 5; break;
+	case KEY_LEFT: dir = 6; break;
+	case KEY_HOME: dir = 7; break;
+	default: break;
+	}
+	const int a = _world.actorObject(actingActor());
+	const int mx = a >= 0 ? (int)_world.objects[a].x : x, my = a >= 0 ? (int)_world.objects[a].y : y;
+	if (!_cursorHidden) {
+		if (dir >= 0) {
+			tx = (mx + DIR_DX[dir]) & (size - 1);
+			ty = (my + DIR_DY[dir]) & (size - 1);
+		} else if (key == KEY_ENTER || key == own || key == cmd) {
+			tx = mx;
+			ty = my;
+		} else if (key >= '1' && key - '1' < _world.actors.partySize) {
+			const int ob = _world.actorObject(_world.actors.partyRoster[key - '1']);
+			if (ob >= 0) {
+				tx = _world.objects[ob].x;
+				ty = _world.objects[ob].y;
+			}
+		}
+	}
+	_pending = 0;
+	_cursor = false;
+	_cursorHidden = false;
+	if (tx < 0) {
+		message("what?\n");
+		prompt();
+		return true;
+	}
+	if (cmd == 'G') {
+		getAt(tx, ty);
+	} else if (cmd == 'U') {
+		useAt(tx, ty);
+	} else {
+		moveSelect(tx, ty);
+	}
+	return true;
+}
+
 // APPROX(36): not the original's exact behaviour, see docs/approximations.md
 void Game::talkAt(int tx, int ty) {
 	std::vector<int> here;
 	_world.objectsAt(tx, ty, z, here);
 	int actor = -1;
 	for (int i : here)
-		if (_world.objects[i].actor >= 0 && _world.objects[i].actor != 1)
+		if (_world.objects[i].actor >= 0)
 			actor = _world.objects[i].actor;
 	if (actor < 0) {
-		message("\nNo response\n");
+		message("nothing!\n");
 		prompt();
 		return;
 	}
+	const int k = _world.actorObject(actor);
+	if (k >= 0)
+		message(bareName(_world.objects[k]) + "\n"); // (the cursor's choice is named: "Talk-Shamino")
 	// cmd_talk (35130): who cannot be talked to, in the original's order
 	const ObjList &a = _world.actors;
 	if ((a.status[actor] & 0x80) && !memberNear(actor)) {
@@ -1008,13 +1067,9 @@ void Game::command(int key) {
 	switch (c) {
 	case 'T':
 		message("Talk-");
-		if (_world.game != GameId::Ultima6) { // the cursor chooses (sub_23C1A case 130; Savage Empire's cmd at sub_14FF5 case 133 too)
-			_pending = 't';
-			_cursor = true;
-			_cx = _cy = 5;
-		} else {
-			_pending = 'T';
-		}
+		_pending = 't'; // the cursor chooses in all three games (sub_23C1A case 130; Savage Empire's cmd at sub_14FF5 case 133 too; Ultima VI's Talk waits for Enter as its Look does)
+		_cursor = true;
+		_cx = _cy = 5;
 		break;
 	case 'C': { // check_spellbook and cmd_cast 25A0F-25A56: a readied book, magic that works, spells in the books; the page is shown and a spell chosen with the arrows or typed
 		message("Cast-");
@@ -1126,6 +1181,9 @@ void Game::command(int key) {
 		_dropPending = true;
 		_selected = 0;
 		_holder = -1;
+		_dropCol = 3;
+		_dropRow = 0;
+		_packScroll = 0;
 		break;
 	case 1: // ctrl-A (sub_23C1A): the music on or off (Martian Dreams)
 		if (_world.game == GameId::MartianDreams) {
@@ -1592,6 +1650,8 @@ bool Game::handleKeyInner(int key) {
 			prompt();
 			return true;
 		}
+		if (_inventory && _dropPending && _world.game == GameId::Ultima6)
+			return inventoryKey(key); // (a digit is no member's number here: "what?")
 		if (_inventory) {
 			if (key != '0') {
 				_member = key - '1';
@@ -1670,9 +1730,9 @@ bool Game::handleKeyInner(int key) {
 		}
 		// the keys of the running originals' cursor (sub_17811 of Savage Empire; Martian Dreams answers the same): the command's own key (Look: L) is Enter, a digit is the party member of that number,
 		// Escape and the space bar take the cross away and the command goes on waiting (then every other key, Enter and the arrows included, gives up with "what?"), and so does any other key
-		const bool seCursor = (_world.game != GameId::Ultima6 ? (_pending == 'L' || _pending == 'g' || _pending == 't' || _pending == 'a') : (_pending == 'L' || _pending == 'a')) && key != KEY_MOUSE_LEFT; // (Ultima VI's Look and Attack answer the same)
+		const bool seCursor = (_world.game != GameId::Ultima6 ? (_pending == 'L' || _pending == 'g' || _pending == 't' || _pending == 'a') : (_pending == 'L' || _pending == 't' || _pending == 'a' || _pending == 'd')) && key != KEY_MOUSE_LEFT; // (Ultima VI's Look, Talk, Attack and Drop's "Location:" answer the same)
 		if (seCursor) {
-			const int own = _pending == 'L' ? 'l' : _pending == 'g' ? 'g' : _pending == 't' ? 't' : 'a'; // (in Ultima VI 'a' is the Attack's own key)
+			const int own = _pending == 'L' ? 'l' : _pending == 'g' ? 'g' : _pending == 't' ? 't' : _pending == 'd' ? -1000 : 'a'; // (in Ultima VI 'a' is the Attack's own key; "Location:" has none)
 			if (_cursorHidden && key != KEY_ESC && key != KEY_SPACE)
 				key = KEY_ESC + 1000; // (gives up below)
 			else if (!_cursorHidden && (key == own || key == own - 32))
@@ -1699,10 +1759,11 @@ bool Game::handleKeyInner(int key) {
 			}
 		}
 		if (key == KEY_ESC + 1000) {
+			const bool location = _world.game == GameId::Ultima6 && _pending == 'd'; // cmd_drop: no square is "Not possible" (word_48EFF = -1)
 			_pending = 0;
 			_cursor = false;
 			_cursorHidden = false;
-			message("what?\n");
+			message(location ? "\n\nNot possible\n" : "what?\n");
 			prompt();
 			return true;
 		}
@@ -1732,7 +1793,9 @@ bool Game::handleKeyInner(int key) {
 			} else if (mdPick) {
 				mdChosen((x + _cx - 5) & mask, (y + _cy - 5) & mask);
 			} else if (mdTalkPick) {
-				if (_world.game == GameId::SavageEmpire)
+				if (_world.game == GameId::Ultima6)
+					talkAt((x + _cx - 5) & mask, (y + _cy - 5) & mask);
+				else if (_world.game == GameId::SavageEmpire)
 					seTalk((x + _cx - 5) & mask, (y + _cy - 5) & mask);
 				else
 					mdTalk((x + _cx - 5) & mask, (y + _cy - 5) & mask);
@@ -1754,7 +1817,7 @@ bool Game::handleKeyInner(int key) {
 			break;
 		}
 		case KEY_ESC:
-			if (_world.game != GameId::Ultima6 ? (_pending == 'L' || _pending == 'g' || _pending == 't' || _pending == 'a') : (_pending == 'L' || _pending == 'a'))
+			if (_world.game != GameId::Ultima6 ? (_pending == 'L' || _pending == 'g' || _pending == 't' || _pending == 'a') : (_pending == 'L' || _pending == 't' || _pending == 'a' || _pending == 'd'))
 				break; // (taken above: the cross goes away and the command stays)
 			if (_pending == 'Y') { // Savage Empire's Use: no object chosen
 				_pending = 0;
@@ -1812,8 +1875,8 @@ bool Game::handleKeyInner(int key) {
 		// Savage Empire's Get, Use, Move, Talk, Look and Attack wait for a direction (Enter is the leader's own square): Escape and the space bar do nothing (every key tried in the running original)
 		if (_world.game == GameId::SavageEmpire && (key == KEY_ESC || key == KEY_SPACE) && (cmd == 'G' || cmd == 'U' || cmd == 'M' || cmd == 'T' || cmd == 'A'))
 			return true;
-		if (_world.game == GameId::Ultima6 && (key == KEY_ESC || key == KEY_SPACE) && (cmd == 'G' || cmd == 'U' || cmd == 'M' || cmd == 'T'))
-			return true; // (Ultima VI's too: tried in the running original)
+		if (_world.game == GameId::Ultima6 && (cmd == 'G' || cmd == 'U' || cmd == 'M') && key != KEY_MOUSE_LEFT && !_mouseMove)
+			return directionKey(cmd, key);
 		_pending = 0;
 		const int sx = _mouseMove && key == KEY_ENTER ? _clickTx : x, sy = _mouseMove && key == KEY_ENTER ? _clickTy : y; // (the square clicked, else the member's own)
 		if ((_world.game == GameId::SavageEmpire && key == KEY_ENTER && (cmd == 'G' || cmd == 'M' || cmd == 'T')) || (_world.game == GameId::MartianDreams && key == KEY_ENTER && cmd == 'M')) {
@@ -2145,13 +2208,20 @@ void Game::render(Framebuffer &screen) {
 		drawConversationSE(screen);
 	else if (_talk)
 		drawTalkView(screen, _world, _talk->portraitActor());
-	else if (_invShown && !_inventory) {
+	else if ((_invShown || (_world.game == GameId::Ultima6 && _pending == 'd')) && !_inventory) { // (Ultima VI too keeps the page while it asks "Location:")
 		inventoryItems(_world, _member, _items, -1);
 		drawInventoryView(screen, _world, _member, -1, _items, _packScroll, -1, [this](int t) { return _renderer.shownTile(t); });
 	}
 	else if (_inventory) {
-		drawInventoryView(screen, _world, _stealing >= 0 ? 100 + _stealing : _member, _invMouse ? -1 : _selected, _items, _packScroll, _stealing >= 0 ? -1 : _holder,
+		const bool dropCross = _dropPending && _world.game == GameId::Ultima6;
+		drawInventoryView(screen, _world, _stealing >= 0 ? 100 + _stealing : _member, _invMouse || dropCross ? -1 : _selected, _items, _packScroll, _stealing >= 0 ? -1 : _holder,
 		                  [this](int t) { return _renderer.shownTile(t); });
+		if (dropCross && !_cursorHidden) { // the cross on the page's grid (dropCursorKey)
+			static const int DOLL_Y[3][3] = {{24, 40, 56}, {16, 40, 64}, {24, 40, 56}};
+			const int cx = _dropRow < 0 ? 272 : _dropRow > 2 ? 176 + _dropCol * 16 : _dropCol < 3 ? 176 + _dropCol * 24 : 200 + _dropCol * 16;
+			const int cy = _dropRow < 0 ? 16 : _dropRow > 2 ? 88 : _dropCol < 3 ? DOLL_Y[_dropCol][_dropRow] : 32 + _dropRow * 16;
+			Ui::drawTile(screen, _world, 0x16C, cx, cy);
+		}
 		if (_world.game != GameId::Ultima6) { // sub_16A53 / sub_334A7 make a quantity of 0 one as they draw the cell of the pack (the weights above were counted before)
 			for (int i : _items) {
 				World::Obj &o = _world.objects[i];
