@@ -3,6 +3,7 @@
 // real time is needed), keys fed by the front end, and a guard that ends a fight nobody finishes.
 #include "shannara/game.h"
 #include <cstdio>
+#include <string>
 #include <cstdlib>
 
 namespace Shannara {
@@ -17,7 +18,16 @@ uint32_t Game::start_encounter_(uint32_t eax, uint32_t s) {
 #ifdef SHANNARA_GEN_COMBAT
 	_fightSteps = 0;
 	inFight = true;
+	const uint32_t oldKey = autoKey;
+	if (!combatHost && !autoKey && combatKeys.empty())
+		autoKey = 'a';              // nobody can press anything: the hero keeps attacking
+	if (combatHost)
+		combatHost->begin();
 	uint32_t r = Shannara::start_encounter_(*this, eax, 0);
+	if (combatHost)
+		combatHost->end();
+	autoKey = oldKey;
+	combatKeys.clear();
 	inFight = false;
 	return r;
 #else
@@ -37,7 +47,7 @@ uint32_t Game::rand_(uint32_t, uint32_t) {
 uint32_t Game::msleep(uint32_t eax, uint32_t, uint32_t) {
 	_clockMs += eax;
 	if (combatHost)
-		combatHost->pump();
+		combatHost->pump(eax);
 	if (getenv("SHANNARA_TRACE_FIGHT") && _fightSteps % 2000 == 0)
 	{
 		fprintf(stderr, "msleep %u (rand %u, keys asked %u):", _fightSteps, _randCalls, _eventCalls);
@@ -68,7 +78,7 @@ uint32_t Game::get_clock(uint32_t, uint32_t) {
 uint32_t Game::get_event(uint32_t, uint32_t edx, uint32_t) {
 	_eventCalls++;
 	if (combatHost)
-		combatHost->pump();
+		combatHost->pump(0);
 	uint32_t k = autoKey;
 	if (!combatKeys.empty()) {
 		k = combatKeys.front();
@@ -76,8 +86,15 @@ uint32_t Game::get_event(uint32_t, uint32_t edx, uint32_t) {
 	}
 	if (!k)
 		return 0;
-	wr32(edx, 1);                   // the event record: kind 1 = a key, the key at +12
-	wr32(edx + 12, k);
+	if (k & 0x80000000u) {          // the event record: kind 4 = a click, x at +4 and y at +8 ...
+		wr32(edx, 4);
+		wr32(edx + 4, (k >> 12) & 0xFFF);
+		wr32(edx + 8, k & 0xFFF);
+		wr32(edx + 12, 0);
+	} else {                        // ... kind 1 = a key, the key at +12
+		wr32(edx, 1);
+		wr32(edx + 12, k);
+	}
 	return 1;
 }
 
@@ -97,7 +114,7 @@ uint32_t Game::kill_pointer(uint32_t, uint32_t) {
 // The FLC player of the combat animations (types 4 of the animation records): the engine only needs the number of frames of the file, which the front end looks up.
 // sub_8447C(player state, resource id) opens it (0 = opened, the frame count in the state's word +6), sub_84688 shows the first frame, sub_84590 closes it.
 uint32_t Game::sub_8447C(uint32_t eax, uint32_t edx, uint32_t) {
-	uint32_t frames = flcFrames ? flcFrames(edx) : 0;
+	uint32_t frames = animFrames ? animFrames(std::to_string(edx) + ".FLC") : 0;
 	if (!frames)
 		frames = 8;
 	wr16(eax + 6, frames);
@@ -149,6 +166,16 @@ uint32_t Game::send_event_(uint32_t eax, uint32_t, uint32_t, uint32_t, uint32_t)
 #else
 	(void)eax;
 #endif
+	return 0;
+}
+
+// q_open(file name): the Q video of a monster's animation; the engine only reads the frame count of its header (_qHeader + 0xA)
+uint32_t Game::q_open(uint32_t eax, uint32_t, uint32_t) {
+	std::string name;
+	for (uint32_t i = 0; i < 64 && rd8(eax + i); i++)
+		name += (char)rd8(eax + i);
+	uint32_t frames = animFrames ? animFrames(name) : 0;
+	wr16(0xE85CAu, frames ? frames : 8);
 	return 0;
 }
 

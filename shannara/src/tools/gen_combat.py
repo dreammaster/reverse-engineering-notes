@@ -17,7 +17,14 @@ subprocess.check_call([sys.executable, os.path.join(here, "handlers_gen.py"), sy
 text = open(tmp).read()
 os.remove(tmp)
 text = re.sub(r"eax = clear_keys_\(g, [^;]*\);", "eax = 0;        // clear_keys? only keeps the music going here, which the front end does", text)
-text = re.sub(r"eax = sub_20050\(g, [^;]*\);", "eax = 0;        // sub_20050 opens the FLC of an animation: the front end draws, not the engine", text)
+text = re.sub(r"eax = sub_20050\(g, [^;]*\);", "// sub_20050 would turn the video file name in eax into a path: q_open takes the name", text)
+text = re.sub(r"eax = sub_412D0\(g, [^;]*\);", "// sub_412D0 fades the screen to black, waiting on the clock: the front end fades", text)
+# the defeat question of start_encounter? ("try again / restore") is the front end's to ask
+si = text.index("uint32_t start_encounter_(Game &g, uint32_t eax, uint32_t argp) {")
+se = text.index("\n}\n", si)
+body = re.sub(r"eax = choice_dialog_\(g, [^;]*\);", "eax = g.defeatChoice;", text[si:se])
+body = re.sub(r"eax = sub_2A1F0\(g, [^;]*\);", "goto L_17C76;        // giving up: the lost result goes back to the caller (the front end shows the menu)", body)
+text = text[:si] + body + text[se:]
 text = text.replace("dispatch_by_address", "dispatch_combat_by_address")        # the hooks reached by address: a dispatcher of its own
 text = re.sub(r"^void registerObjectHandlers\(Game &g\);\n", "", text, flags=re.M)
 text = re.sub(r"(?ms)^void registerObjectHandlers\(Game &g\) \{.*?^\}\n", "", text)

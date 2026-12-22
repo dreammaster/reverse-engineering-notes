@@ -209,7 +209,7 @@ public:
 	// The room picture: load_pic puts the base picture (file << 8 | entry), load_pic_in lays an overlay on it (a visible object's picture); drawing is the front end's,
 	// which reads roomPicture() / overlays(). The picture object itself (magic 0xA712 at +0, "active" byte at +4) is what the game logic checks.
 	uint32_t load_pic(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ) { (void)ebx; wr32(eax, 0xA712); wr8(eax + 4, 1); if (inFight) { _cbPic = edx; return 1; } _roomPic = edx; _overlays.clear(); return 1; }
-	uint32_t clear_pic(uint32_t eax, uint32_t ) { wr8(eax + 4, 0); _roomPic = 0; _overlays.clear(); return eax; }
+	uint32_t clear_pic(uint32_t eax, uint32_t ) { wr8(eax + 4, 0); if (inFight) return eax; _roomPic = 0; _overlays.clear(); return eax; }      // (the fight's own pictures leave the room's alone)
 	uint32_t load_pic_in(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ) { (void)eax; (void)ebx; _overlays.push_back(edx); return 1; }
 	// Picture animations: a sequence is `count` consecutive pictures from `first`, shown one after the other (XORed onto the picture); the pictures' own delays pace them.
 	// The game only records the requests (load_pic_sequence?, sub_79660 = start, stop_animation, unload_pics); the front end's Animator runs them.
@@ -232,7 +232,7 @@ public:
 	}
 	uint32_t sub_79660(uint32_t ) { _animRunning = true; _animGeneration++; return 0; }          // start_animation
 	uint32_t stop_animation(uint32_t ) { _animRunning = false; _animGeneration++; return 0; }
-	uint32_t unload_pics(uint32_t ) { _animRunning = false; _sequences.clear(); _animGeneration++; return 0; }
+	uint32_t unload_pics(uint32_t ) { if (inFight) return 0; _animRunning = false; _sequences.clear(); _animGeneration++; return 0; }
 	const std::vector<PicSequence> &sequences() const { return _sequences; }
 	bool animationRunning() const { return _animRunning; }
 	unsigned animationGeneration() const { return _animGeneration; }
@@ -308,13 +308,16 @@ public:
 	uint32_t sub_8447C(uint32_t eax, uint32_t edx, uint32_t s);
 	uint32_t sub_84688(uint32_t eax, uint32_t edx, uint32_t s);
 	uint32_t sub_84590(uint32_t eax, uint32_t s);
-	std::function<uint32_t(uint32_t)> flcFrames;   // the number of frames of the FLC animation with this resource number (0: unknown)
+	std::function<uint32_t(const std::string &)> animFrames;   // the number of frames of an animation file (NNNN.FLC or a .Q name; 0: unknown)
+	uint32_t q_open(uint32_t eax, uint32_t edx, uint32_t s);
 	// The combat screen: the translated code's drawing calls (tools/gen_combat.py renames them to these); a host draws them
 	struct CombatHost {
 		virtual ~CombatHost() {}
 		virtual void picture(uint32_t id, int x, int y) = 0;                 // picture id (file << 8 | entry) at offset x, y
 		virtual void rect(int x1, int y1, int x2, int y2, int color, bool fill) = 0;
-		virtual void pump() {}                                              // the code waits or looks for a key: show the screen, feed keys
+		virtual void begin() {}                                              // a fight starts ...
+		virtual void end() {}                                                // ... and ends
+		virtual void pump(uint32_t ms) { (void)ms; }                        // the code waits ms (0: looks for a key): show the screen, feed input
 	};
 	CombatHost *combatHost = NULL;
 	uint32_t set_offsets_(uint32_t eax, uint32_t edx, uint32_t s);
@@ -325,8 +328,11 @@ public:
 	uint32_t _cbPic = 0, _cbColor = 0;
 	bool inFight = false;
 	int _cbX = 0, _cbY = 0;
+	uint32_t defeatChoice = 0;               // after a lost fight: 0 gives up (the result stays -1), 1 tries again, 2 restores a saved game
 	uint32_t autoKey = 0;                    // the key pressed when none is queued (the headless fight: 'a' = attack)
 	std::vector<uint32_t> combatKeys;        // what the player pressed during the fight (get_event)
+	/** A click during the fight, handed to get_event as a mouse event (the buttons and the monsters are found by position). */
+	void combatClick(int x, int y) { combatKeys.push_back(0x80000000u | ((uint32_t)x << 12) | (uint32_t)y); }
 	uint32_t fightStepLimit = 200000;        // waits after which a fight nobody finishes is ended
 	uint32_t _fightSteps = 0, _combatRand = 777, _clockMs = 0, _randCalls = 0, _eventCalls = 0;
 	uint32_t video_open_(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t s);
@@ -356,6 +362,7 @@ public:
 #define HAVE_video_close_
 #define HAVE_start_encounter_
 #define HAVE_rand_
+#define HAVE_q_open
 #define HAVE_set_offsets_
 #define HAVE_display_pic
 #define HAVE_gxSaveColors
@@ -461,6 +468,7 @@ private:
 	std::vector<byte> _stackMem;
 	std::vector<uint32_t> _recStart;     // original address of every object record (from the exe's object table), see runtime.cpp
 	byte *recordByte(uint32_t addr);
+	uint32_t _recLo = 0, _recHi = 0;          // the address range the object records lie in
 	void cmdOut();
 	void cmdIn();
 };

@@ -33,8 +33,14 @@ byte *Game::recordByte(uint32_t a) {
 			if (!_exe.fixupAt(0x20919 + 5 * i, p))      // the record pointers are relocated by the loader
 				p = 0;
 			_recStart.push_back(p);
+			if (p && (p < _recLo || !_recLo))
+				_recLo = p;
+			if (p + _gs.objects[i].raw.size() > _recHi)
+				_recHi = p + (uint32_t)_gs.objects[i].raw.size();
 		}
 	}
+	if (a < _recLo || a >= _recHi)         // most addresses are no object record: no need to look through them all
+		return NULL;
 	for (size_t i = 0; i < _recStart.size(); i++) {
 		if (a >= _recStart[i] && a < _recStart[i] + _gs.objects[i].raw.size())
 			return &_gs.objects[i].raw[a - _recStart[i]];

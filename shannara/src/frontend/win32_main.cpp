@@ -10,6 +10,8 @@
 #include <vector>
 
 #include "frontend/session.h"
+#include "shannara/combatview.h"
+#include <memory>
 
 GameSession *GameSession::_self = NULL;
 
@@ -71,10 +73,7 @@ private:
 static WinSound g_sound;
 static std::vector<unsigned char> g_bgr(640 * 480 * 4);
 
-static void redraw(HWND hwnd) {
-	Shannara::Screen s;
-	if (!g_session.ui().render(s))
-		return;
+static void show(HWND hwnd, const Shannara::Screen &s) {
 	s.surface().toRgb(&g_rgb[0]);
 	for (int i = 0; i < 640 * 480; i++) {
 		g_bgr[i * 4 + 0] = g_rgb[i * 3 + 2];
@@ -85,7 +84,64 @@ static void redraw(HWND hwnd) {
 	InvalidateRect(hwnd, NULL, FALSE);
 }
 
+static void redraw(HWND hwnd) {
+	Shannara::Screen s;
+	if (g_session.ui().render(s))
+		show(hwnd, s);
+}
+
+// A fight runs inside the click that starts it: its waits and key reads come here, which shows the screen and lets the window's messages through.
+class WinFight : public Shannara::Game::CombatHost {
+public:
+	HWND hwnd = NULL;
+	bool active() const { return _view.get() != NULL; }
+	void begin() override {
+		_screen.reset(new Shannara::Screen());
+		_view.reset(new Shannara::CombatView(*_screen, g_session.pictures()));
+	}
+	void end() override {
+		_view.reset();
+		_screen.reset();
+	}
+	void picture(uint32_t id, int x, int y) override { _view->picture(id, x, y); }
+	void rect(int x1, int y1, int x2, int y2, int color, bool fill) override { _view->rect(x1, y1, x2, y2, color, fill); }
+	void pump(uint32_t ms) override {
+		MSG m;
+		while (PeekMessage(&m, NULL, 0, 0, PM_REMOVE)) {
+			if (m.message == WM_QUIT)
+				exit(0);
+			TranslateMessage(&m);
+			DispatchMessage(&m);
+		}
+		const DWORD now = GetTickCount();
+		if (now - _shown >= 30) {
+			_shown = now;
+			show(hwnd, *_screen);
+			UpdateWindow(hwnd);
+		}
+		Sleep(ms ? (ms > 500 ? 500 : ms) : 1);
+	}
+
+private:
+	std::unique_ptr<Shannara::Screen> _screen;
+	std::unique_ptr<Shannara::CombatView> _view;
+	DWORD _shown = 0;
+};
+static WinFight g_fight;
+
 static LRESULT CALLBACK proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
+	if (g_fight.active()) {                        // during a fight the clicks and keys are the fight's
+		if (msg == WM_LBUTTONDOWN) {
+			g_session.game().combatClick(LOWORD(lp), HIWORD(lp));
+			return 0;
+		}
+		if (msg == WM_CHAR) {
+			g_session.game().combatKeys.push_back((uint32_t)wp);      // a attack, d defend, o orders, r run
+			return 0;
+		}
+		if (msg == WM_MOUSEMOVE || msg == WM_TIMER || msg == WM_KEYDOWN)
+			return DefWindowProc(hwnd, msg, wp, lp);
+	}
 	switch (msg) {
 	case WM_MOUSEMOVE:
 		g_session.ui().pointerMoved(LOWORD(lp), HIWORD(lp));
@@ -156,7 +212,11 @@ int main(int argc, char **argv) {
 	RECT r = {0, 0, 640, 480};
 	AdjustWindowRect(&r, WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU, FALSE);
 	HWND hwnd = CreateWindowA("ShannaraWin", "Shannara", WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_VISIBLE, CW_USEDEFAULT, CW_USEDEFAULT, r.right - r.left, r.bottom - r.top, NULL, NULL, wc.hInstance, NULL);
+	g_fight.hwnd = hwnd;
+	g_session.game().combatHost = &g_fight;
 	redraw(hwnd);
+	if (const char *f = getenv("SHANNARA_FIGHT"))          // try a fight at once
+		g_session.game().start_encounter_((uint32_t)atoi(f), 0);
 	SetTimer(hwnd, 1, 30, NULL);
 	MSG m;
 	while (GetMessage(&m, NULL, 0, 0)) {

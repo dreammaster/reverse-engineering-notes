@@ -3,6 +3,12 @@ project(ShannaraEngine CXX)
 
 # C++11 at most (ScummVM's limit), no exceptions, no RTTI - same rules as xanth/src.
 set(CMAKE_CXX_STANDARD 11)
+if(NOT CMAKE_BUILD_TYPE)
+	add_compile_options(-O1)      # unoptimized, the translated code runs about ten times slower
+endif()
+if(MINGW)
+	set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -static")      # not whatever libstdc++ is first on the PATH (Git has its own)
+endif()
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
