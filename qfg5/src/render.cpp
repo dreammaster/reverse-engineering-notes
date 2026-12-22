@@ -2,7 +2,8 @@
 #include <math.h>
 #include <string.h>
 
-Renderer::Renderer(int w, int h) : _w(w), _h(h), _nod(0), _pano(0), _zzz(0), _depthScale(1.0), _bgDirty(true), _overlaysDirty(false) {
+Renderer::Renderer(int w, int h) : _w(w), _h(h), _nod(0), _pano(0), _zzz(0), _depthScale(1.0), _bgDirty(true), _overlaysDirty(false), _ripples(0), _rippleTime(0),
+	_waterStale(true), _waterDirty(true) {
 	_cam.vw = w;
 	_cam.vh = h;
 	_rgba.assign((size_t)w * h * 4, 0);
@@ -18,6 +19,44 @@ void Renderer::setRoom(const NodInfo *nod, const ImgPano *pano, const std::vecto
 		_cam.cam[i] = nod->camera[i];
 	_depthScale = nod->unknown38 / 255.0;
 	_bgDirty = true;
+	_ripples = 0;
+	for (int z = 0; z < 256; z++)
+		_near[z] = (int)fmax(0.0, floor((1.0 - z * nod->unknown38 / 128000.0) * 256.0));
+}
+
+void Renderer::setRipples(const std::vector<WaterRipple> *ripples, uint32_t ms) {
+	if (ripples != _ripples || ms != _rippleTime)
+		_waterDirty = true;
+	_ripples = ripples;
+	_rippleTime = ms;
+}
+
+void Renderer::drawRipples() {
+	if (_waterStale)
+		_water = _bg;
+	const int height = (int)_pano->height;
+	for (size_t k = 0; k < _ripples->size(); k++) {
+		const WaterRipple &r = (*_ripples)[k];
+		const GraFrame &f = r.frame();
+		const int left = panoPatchColumn(*_pano, f.x, f.w);
+		for (int y = 0; y < f.h; y++)
+			for (int x = 0; x < f.w; x++) {
+				const uint8_t strength = r.strength(x, y);
+				int col = left + x, row = f.y + y;
+				if (!strength || !cell(col, row))
+					continue;
+				const int z = _zzz ? (*_zzz)[(size_t)row * _pano->columns + col] : 0;
+				int dx, dy;
+				r.offset(_rippleTime, x, y, (_near[z] * strength) >> 8, dx, dy);
+				int from = col + dx, fromRow = row + dy;
+				if (!cell(from, fromRow)) {
+					from = col;
+					fromRow = row;
+				}
+				memcpy(&_water[((size_t)col * height + row) * 3], &_bg[((size_t)from * height + fromRow) * 3], 3);
+			}
+	}
+	_waterStale = _waterDirty = false;
 }
 
 void Renderer::clearOverlays() {
@@ -71,18 +110,13 @@ void Renderer::rebuildBackground() {
 		}
 	}
 	_painted.clear();
-	const int circ = (int)_pano->circumference;
 	for (size_t k = 0; k < _overlays.size(); k++) {
 		const GraImage *g = _overlays[k].gra;
 		if (!g || g->frames.empty() || g->frames[0].subs.empty())
 			continue;
 		const GraFrame &f = g->frames[0];
 		const std::vector<uint8_t> &px = f.subs[_overlays[k].sub % f.subs.size()];
-		// header x is mirrored within the columns the panorama has
-		int from = ((f.x - (int)_pano->firstColumn) % circ + circ) % circ;
-		if (from > (int)_pano->columns)
-			from -= circ;
-		const Rect r = {(int)_pano->columns - (from + f.w), f.y, f.w, f.h};
+		const Rect r = {panoPatchColumn(*_pano, f.x, f.w), f.y, f.w, f.h};
 		_painted.push_back(r);
 		for (int y = 0; y < f.h; y++)
 			for (int x = 0; x < f.w; x++) {
@@ -97,11 +131,16 @@ void Renderer::rebuildBackground() {
 			}
 	}
 	_bgDirty = _overlaysDirty = false;
+	_waterStale = _waterDirty = true;
 }
 
 void Renderer::beginFrame() {
 	if (_bgDirty || _overlaysDirty)
 		rebuildBackground();
+	const bool water = _ripples && !_ripples->empty();
+	if (water && _waterDirty)
+		drawRipples();
+	const std::vector<uint8_t> &background = water ? _water : _bg;
 	for (int y = 0; y < _h; y++)
 		for (int x = 0; x < _w; x++) {
 			uint8_t *o = &_rgba[((size_t)y * _w + x) * 4];
@@ -113,7 +152,7 @@ void Renderer::beginFrame() {
 			if (ci < 0 || ci >= (int)_pano->columns || ri < 0 || ri >= (int)_pano->height) {
 				o[0] = o[1] = o[2] = 16;
 			} else {
-				memcpy(o, &_bg[((size_t)ci * _pano->height + ri) * 3], 3);
+				memcpy(o, &background[((size_t)ci * _pano->height + ri) * 3], 3);
 				if (_zzz) {
 					double rho = (*_zzz)[(size_t)ri * _pano->columns + ci] * _depthScale;
 					double theta = _cam.columnAzimuth(col) - _cam.heading;

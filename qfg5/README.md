@@ -48,8 +48,8 @@ Left click looks, right click acts, the arrow keys or dragging turn, Page Up / P
 clicking them, as are those doors whose room script is understood; X outlines the walk-in spots and lists every way out with a number, the number
 keys take them, Backspace goes back. Exits to the world map (or the M key) show it: click a location to go there, or a landmark to read about
 it. The characters a room places on a first visit by day stand where it puts them (click one for the name, C hides them); those of rooms
-whose setup the trace host cannot finish may be missing. Water, fires, torches and flags that the views animate by themselves move; graphics
-rooms use to show a change (and the scrolling water of some) are not drawn. The story state is not modelled, so doors that depend on
+whose setup the trace host cannot finish may be missing. Water, fires, torches and flags that the views animate by themselves move, and
+the sea, rivers and lava the rooms set rippling ripple; graphics rooms use to show a change are not drawn. The story state is not modelled, so doors that depend on
 the story are open here (by number key) although the game would keep them shut. T plays the next
 recorded line of the room (character dialogue, with its caption; V turns the sound off). The game has no recordings for almost all look
 and act descriptions.

@@ -56,10 +56,7 @@ int main(int argc, char **argv) {
 							uint8_t idx = f.subs[s][(size_t)y * f.w + x];
 							if (g.mode >= 3 && idx == GRA_TRANSPARENT)
 								continue;
-							int from = ((f.x - (int)ip.firstColumn) % (int)ip.circumference + (int)ip.circumference) % (int)ip.circumference;   /* mirrored header x */
-							if (from > (int)ip.columns)
-								from -= (int)ip.circumference;
-							int cx = (int)ip.columns - (from + f.w) + x, cy = f.y + y;
+							int cx = panoPatchColumn(ip, f.x, f.w) + x, cy = f.y + y;
 							if (ip.columns == ip.circumference)
 								cx = (cx + (int)ip.columns) % (int)ip.columns;
 							if (cx < 0 || cx >= (int)ip.columns || cy < 0 || cy >= (int)ip.height)

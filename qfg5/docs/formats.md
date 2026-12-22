@@ -426,7 +426,16 @@ With it, 2584 of 2628 entry points resolve to their own region (was 2501) and 23
   So the "script step" is not a QGScript step: it is a direct room-code call of two engine objects; a faithful port needs a `RoomHost` API with `newGraphic(id)`, `viewAddGraphic(g)` and `graphicDraw(g, on)` that the Renderer maps to `setOverlay`/`clearOverlays`.
 * 389 sprites have several sub-frames; the headers count 46 of them (the ambient ones: `+0x14` of the frame header is the delay in ms). Others are made by room code or are state changes, and many may be
   unused (rooms 580-620 have matching water sprites that no DLL names, next to the scrolling `NewQGEffect` water). `roomwin` animates the 46 and the market water 200000-200002.
-* Rooms use `NewQGEffect(id, angle, ...)` (slot +0x200) for water-like looping overlays that scroll (ids `set*1000 + 0..8` of rooms 210, 230, 390, 580-620, 680, 730, 735, 760): directional effects, not decoded.
+* Rippling water is a different thing: `NewQGEffect` slot +0x200 (next section). Its graphics are masks, not pictures.
+
+### Rippling water (`src/water.*`, `tools/room_water.py`) - **traced** (ctor sub_440FA0, draw sub_441290)
+* `NewQGEffect(maskId, angle, height, length, speed)` (slot +0x200: an int and four doubles). The mask is a room graphic (mode 0, one frame, column-major, placed like the overlays)
+  whose bytes are the strength 0..255 of the movement; `(maskId / 100) % 10` picks the panorama view. 70 effects on 23 views (`docs/room_water.tsv`): height 2-5 pixels, length 16-40 pixels,
+  0.2-1.5 waves per second; angle 0 (waves along x) except rooms 730/735 (pi/2).
+* Each frame, for every mask pixel with strength c > 0: `s = (near[z] * c) >> 8`, `i = bits 16-23 of (t * speed * 2^24 - x * (2^24/length) cos a - y * (2^24/length) sin a)`,
+  the background pixel is fetched from `(x + ((height * 65536 * wave[i] * cos a) * s >> 24), y + (... sin a ...))`, t in ms, wave = a 256 entry sine from the particle system.
+  `near[z] = max(0, floor((1 - z * NOD.unknown38 / 128000) * 256))` with z the ZZZ byte: distant water moves less. The engine draws into a buffer and copies it back.
+* The engine skips the effect at low detail (`g_config+0xD0 <= 0x21`). Effects created outside `Init()`, or after it stops in the trace host, are not in the table.
 
 ### Room-host graphics API (`Game::newGraphic/viewAddGraphic/graphicDraw/graphicSetSub/deleteGraphic`, `roomview.h`)
 Mirrors what Room200/Room210 do with the engine: `NewQGGraphic(id)` -> handle, view `AddGraphic` (attached), `Draw(1)` (shown), destructor (`deleteGraphic`). `syncOverlays(game, GraphicCache, renderer)` maps every attached+shown graphic to

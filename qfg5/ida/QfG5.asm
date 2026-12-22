@@ -101114,9 +101114,10 @@ sub_440B90      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; QGEffect kind made by NewQGEffect slot +0x200: (maskId, angle, height, length, speed); builds the sine displacement and depth falloff tables
 
-; int __stdcall sub_440FA0(double, double, double, double, int)
-sub_440FA0      proc near               ; CODE XREF: QGGame_NewQGEffect+6B↓p
+; int __stdcall QGWaterEffect_ctor(double, double, double, double, int)
+QGWaterEffect_ctor proc near            ; CODE XREF: QGGame_NewQGEffect+6B↓p
 
 var_20          = dword ptr -20h
 var_1C          = byte ptr -1Ch
@@ -101164,7 +101165,7 @@ arg_18          = qword ptr  1Ch
                 cdq
                 idiv    ebx
 
-loc_44100F:                             ; CODE XREF: sub_440FA0+79↓j
+loc_44100F:                             ; CODE XREF: QGWaterEffect_ctor+79↓j
                 cmp     edi, edx
                 jz      short loc_44101D
                 mov     ecx, [ecx+8]
@@ -101172,10 +101173,10 @@ loc_44100F:                             ; CODE XREF: sub_440FA0+79↓j
                 test    ecx, ecx
                 jnz     short loc_44100F
 
-loc_44101B:                             ; CODE XREF: sub_440FA0+52↑j
+loc_44101B:                             ; CODE XREF: QGWaterEffect_ctor+52↑j
                 xor     ecx, ecx
 
-loc_44101D:                             ; CODE XREF: sub_440FA0+71↑j
+loc_44101D:                             ; CODE XREF: QGWaterEffect_ctor+71↑j
                 push    58h ; 'X'
                 push    offset g_heap_QGGraphic
                 mov     [esi+1Ch], ecx
@@ -101193,10 +101194,10 @@ loc_44101D:                             ; CODE XREF: sub_440FA0+71↑j
                 jmp     short loc_44104D
 ; ---------------------------------------------------------------------------
 
-loc_44104B:                             ; CODE XREF: sub_440FA0+9B↑j
+loc_44104B:                             ; CODE XREF: QGWaterEffect_ctor+9B↑j
                 xor     eax, eax
 
-loc_44104D:                             ; CODE XREF: sub_440FA0+A9↑j
+loc_44104D:                             ; CODE XREF: QGWaterEffect_ctor+A9↑j
                 mov     ecx, [esi+1Ch]
                 push    eax
                 mov     byte ptr [esp+34h+var_4], 1
@@ -101231,7 +101232,7 @@ loc_44104D:                             ; CODE XREF: sub_440FA0+A9↑j
                 jmp     short loc_4410BB
 ; ---------------------------------------------------------------------------
 
-loc_4410A7:                             ; CODE XREF: sub_440FA0+F6↑j
+loc_4410A7:                             ; CODE XREF: QGWaterEffect_ctor+F6↑j
                 mov     edi, [esi+28h]
                 mov     ebx, [edx+20h]
                 cmp     edi, ebx
@@ -101241,8 +101242,8 @@ loc_4410A7:                             ; CODE XREF: sub_440FA0+F6↑j
                 mov     [esi+28h], edi
                 mov     [esi+30h], eax
 
-loc_4410BB:                             ; CODE XREF: sub_440FA0+105↑j
-                                        ; sub_440FA0+10F↑j
+loc_4410BB:                             ; CODE XREF: QGWaterEffect_ctor+105↑j
+                                        ; QGWaterEffect_ctor+10F↑j
                 fld     [esp+30h+arg_18+4]
                 fmul    ds:dbl_509760
                 mov     dword ptr [esi+34h], 0
@@ -101289,7 +101290,7 @@ loc_4410BB:                             ; CODE XREF: sub_440FA0+105↑j
                 lea     ebx, [eax+10h]
                 mov     ebp, 100h
 
-loc_44115E:                             ; CODE XREF: sub_440FA0+1E5↓j
+loc_44115E:                             ; CODE XREF: QGWaterEffect_ctor+1E5↓j
                 fld     st(2)
                 fmul    qword ptr [ebx]
                 fld     st
@@ -101316,7 +101317,7 @@ loc_44115E:                             ; CODE XREF: sub_440FA0+1E5↓j
                 fld     qword ptr [edx+90h]
                 fmul    ds:dbl_509770
 
-loc_4411B0:                             ; CODE XREF: sub_440FA0+231↓j
+loc_4411B0:                             ; CODE XREF: QGWaterEffect_ctor+231↓j
                 fld     st(1)
                 fmul    ds:dbl_509720
                 call    __ftol
@@ -101342,7 +101343,7 @@ loc_4411B0:                             ; CODE XREF: sub_440FA0+231↓j
                 add     esp, 20h
                 retn    24h ; '$'
 ; } // starts at 440FA0
-sub_440FA0      endp
+QGWaterEffect_ctor endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -101421,8 +101422,9 @@ sub_441220      endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; ripples the view background under the mask graphic; ZZZ depth weakens the movement
 
-sub_441290      proc near               ; DATA XREF: .rdata:00509A0C↓o
+QGWaterEffect_Draw proc near            ; DATA XREF: .rdata:00509A0C↓o
 
 var_4C          = dword ptr -4Ch
 var_48          = dword ptr -48h
@@ -101483,8 +101485,8 @@ arg_0           = dword ptr  4
                 jle     short loc_441303
                 mov     eax, 1
 
-loc_441303:                             ; CODE XREF: sub_441290+60↑j
-                                        ; sub_441290+6C↑j
+loc_441303:                             ; CODE XREF: QGWaterEffect_Draw+60↑j
+                                        ; QGWaterEffect_Draw+6C↑j
                 test    al, al
                 jz      loc_4415A9
                 mov     eax, [ebx]
@@ -101539,7 +101541,7 @@ loc_441303:                             ; CODE XREF: sub_441290+60↑j
                 sub     eax, edi
                 mov     [esp+5Ch+var_2C], eax
 
-loc_4413AE:                             ; CODE XREF: sub_441290+235↓j
+loc_4413AE:                             ; CODE XREF: QGWaterEffect_Draw+235↓j
                 mov     eax, [esp+5Ch+var_34]
                 mov     edi, [esp+5Ch+var_3C]
                 cmp     ecx, eax
@@ -101551,7 +101553,7 @@ loc_4413AE:                             ; CODE XREF: sub_441290+235↓j
                 lea     ecx, [eax+ecx*2]
                 mov     [esp+5Ch+var_40], ecx
 
-loc_4413D5:                             ; CODE XREF: sub_441290+1EF↓j
+loc_4413D5:                             ; CODE XREF: QGWaterEffect_Draw+1EF↓j
                 mov     eax, [esp+5Ch+var_38]
                 xor     ecx, ecx
                 inc     eax
@@ -101585,13 +101587,13 @@ loc_4413D5:                             ; CODE XREF: sub_441290+1EF↓j
                 jmp     short loc_441448
 ; ---------------------------------------------------------------------------
 
-loc_44143B:                             ; CODE XREF: sub_441290+154↑j
+loc_44143B:                             ; CODE XREF: QGWaterEffect_Draw+154↑j
                 mov     eax, [esp+5Ch+var_40]
                 add     ebx, 2
                 mov     cx, [eax]
                 mov     [ebx], cx
 
-loc_441448:                             ; CODE XREF: sub_441290+1A9↑j
+loc_441448:                             ; CODE XREF: QGWaterEffect_Draw+1A9↑j
                 mov     ecx, [esp+5Ch+var_44]
                 mov     eax, 2
                 add     ecx, eax
@@ -101611,7 +101613,7 @@ loc_441448:                             ; CODE XREF: sub_441290+1A9↑j
                 jl      loc_4413D5
                 mov     ecx, [esp+5Ch+var_1C]
 
-loc_441489:                             ; CODE XREF: sub_441290+134↑j
+loc_441489:                             ; CODE XREF: QGWaterEffect_Draw+134↑j
                 mov     eax, [esp+5Ch+var_3C]
                 mov     edi, [esi+40h]
                 sub     eax, edi
@@ -101633,7 +101635,7 @@ loc_441489:                             ; CODE XREF: sub_441290+134↑j
                 jnz     loc_4413AE
                 mov     edi, [esp+5Ch+var_18]
 
-loc_4414CF:                             ; CODE XREF: sub_441290+112↑j
+loc_4414CF:                             ; CODE XREF: QGWaterEffect_Draw+112↑j
                 mov     edx, [esp+5Ch+var_48]
                 mov     eax, [esp+5Ch+var_24]
                 imul    edx, edi
@@ -101655,13 +101657,13 @@ loc_4414CF:                             ; CODE XREF: sub_441290+112↑j
                 sub     ecx, edi
                 mov     [esp+5Ch+arg_0], ecx
 
-loc_44150B:                             ; CODE XREF: sub_441290+313↓j
+loc_44150B:                             ; CODE XREF: QGWaterEffect_Draw+313↓j
                 test    esi, esi
                 lea     ecx, [ebx-2]
                 jle     short loc_44157E
                 mov     edx, esi
 
-loc_441514:                             ; CODE XREF: sub_441290+2EC↓j
+loc_441514:                             ; CODE XREF: QGWaterEffect_Draw+2EC↓j
                 mov     di, [eax+2]
                 add     eax, 2
                 add     ecx, 2
@@ -101697,12 +101699,12 @@ loc_441514:                             ; CODE XREF: sub_441290+2EC↓j
                 mov     [ecx], di
                 jnz     short loc_441514
 
-loc_44157E:                             ; CODE XREF: sub_441290+280↑j
+loc_44157E:                             ; CODE XREF: QGWaterEffect_Draw+280↑j
                 test    ebp, ebp
                 jle     short loc_441594
                 mov     edx, ebp
 
-loc_441584:                             ; CODE XREF: sub_441290+302↓j
+loc_441584:                             ; CODE XREF: QGWaterEffect_Draw+302↓j
                 mov     di, [eax+2]
                 add     eax, 2
                 add     ecx, 2
@@ -101710,7 +101712,7 @@ loc_441584:                             ; CODE XREF: sub_441290+302↓j
                 mov     [ecx], di
                 jnz     short loc_441584
 
-loc_441594:                             ; CODE XREF: sub_441290+2F0↑j
+loc_441594:                             ; CODE XREF: QGWaterEffect_Draw+2F0↑j
                 mov     edx, [esp+5Ch+var_48]
                 mov     ecx, [esp+5Ch+arg_0]
                 add     ebx, edx
@@ -101718,8 +101720,8 @@ loc_441594:                             ; CODE XREF: sub_441290+2F0↑j
                 mov     [esp+5Ch+arg_0], ecx
                 jnz     loc_44150B
 
-loc_4415A9:                             ; CODE XREF: sub_441290+25↑j
-                                        ; sub_441290+37↑j ...
+loc_4415A9:                             ; CODE XREF: QGWaterEffect_Draw+25↑j
+                                        ; QGWaterEffect_Draw+37↑j ...
                 mov     ecx, [esp+5Ch+var_C]
                 pop     edi
                 pop     esi
@@ -101729,7 +101731,7 @@ loc_4415A9:                             ; CODE XREF: sub_441290+25↑j
                 add     esp, 4Ch
                 retn    4
 ; } // starts at 441290
-sub_441290      endp
+QGWaterEffect_Draw endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -109538,7 +109540,7 @@ sub_4467E0      endp
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_446850      proc near               ; CODE XREF: sub_441290+4B↑p
+sub_446850      proc near               ; CODE XREF: QGWaterEffect_Draw+4B↑p
                                         ; sub_4417C0+86↑p ...
 
 var_4           = dword ptr -4
@@ -198182,7 +198184,7 @@ arg_20          = dword ptr  24h
                 push    edx
                 push    ecx             ; double
                 mov     ecx, eax
-                call    sub_440FA0
+                call    QGWaterEffect_ctor
                 jmp     short loc_47EE74
 ; ---------------------------------------------------------------------------
 
@@ -398080,7 +398082,7 @@ SEH_440B90:                             ; DATA XREF: sub_440B90+2↑o
 ; END OF FUNCTION CHUNK FOR sub_440B90
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_440FA0
+; START OF FUNCTION CHUNK FOR QGWaterEffect_ctor
 
 loc_4F8A30:                             ; DATA XREF: .rdata:stru_515380↓o
 ; __unwind { // SEH_440FA0
@@ -398102,11 +398104,11 @@ loc_4F8A43:                             ; DATA XREF: .rdata:00515390↓o
                 retn
 ; ---------------------------------------------------------------------------
 
-SEH_440FA0:                             ; DATA XREF: sub_440FA0+2↑o
+SEH_440FA0:                             ; DATA XREF: QGWaterEffect_ctor+2↑o
                 mov     eax, offset stru_515360
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F8A30
-; END OF FUNCTION CHUNK FOR sub_440FA0
+; END OF FUNCTION CHUNK FOR QGWaterEffect_ctor
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR sub_441220
@@ -398130,7 +398132,7 @@ SEH_441220:                             ; DATA XREF: sub_441220+2↑o
 ; END OF FUNCTION CHUNK FOR sub_441220
 ; ---------------------------------------------------------------------------
                 align 10h
-; START OF FUNCTION CHUNK FOR sub_441290
+; START OF FUNCTION CHUNK FOR QGWaterEffect_Draw
 
 loc_4F8A80:                             ; DATA XREF: .rdata:stru_5153E8↓o
 ; __unwind { // SEH_441290              ; void *
@@ -398138,11 +398140,11 @@ loc_4F8A80:                             ; DATA XREF: .rdata:stru_5153E8↓o
                 jmp     nullsub_3
 ; ---------------------------------------------------------------------------
 
-SEH_441290:                             ; DATA XREF: sub_441290+8↑o
+SEH_441290:                             ; DATA XREF: QGWaterEffect_Draw+8↑o
                 mov     eax, offset stru_5153C8
                 jmp     ___CxxFrameHandler
 ; } // starts at 4F8A80
-; END OF FUNCTION CHUNK FOR sub_441290
+; END OF FUNCTION CHUNK FOR QGWaterEffect_Draw
 ; ---------------------------------------------------------------------------
                 align 10h
 ; START OF FUNCTION CHUNK FOR QGEffect_ctor
@@ -431351,10 +431353,10 @@ dbl_509750      dq 2.0                  ; DATA XREF: sub_4404C0+54↑r
                                         ; sub_4488B0+15↑r ...
 dbl_509758      dq 5.0                  ; DATA XREF: sub_440B90+6B↑r
                                         ; sub_443A90+175↑r ...
-dbl_509760      dq 1.6777216e7          ; DATA XREF: sub_440FA0+11F↑r
-                                        ; sub_440FA0+148↑r
-dbl_509768      dq 65536.0              ; DATA XREF: sub_440FA0+197↑r
-dbl_509770      dq -0.0000078125        ; DATA XREF: sub_440FA0+20A↑r
+dbl_509760      dq 1.6777216e7          ; DATA XREF: QGWaterEffect_ctor+11F↑r
+                                        ; QGWaterEffect_ctor+148↑r
+dbl_509768      dq 65536.0              ; DATA XREF: QGWaterEffect_ctor+197↑r
+dbl_509770      dq -0.0000078125        ; DATA XREF: QGWaterEffect_ctor+20A↑r
 dbl_509778      dq -0.2                 ; DATA XREF: sub_441BC0+56↑r
                                         ; sub_4488B0+AA↑r ...
 dbl_509780      dq -1.9                 ; DATA XREF: sub_441BC0+6F↑r
@@ -431488,14 +431490,14 @@ off_5099E8      dd offset loc_440B00    ; DATA XREF: sub_440A70+39↑o
                 dd offset G2Node_Unlink
                 dd offset nullsub_1
                 dd offset sub_440B90
-off_5099F8      dd offset loc_452010    ; DATA XREF: sub_440FA0+2D↑o
+off_5099F8      dd offset loc_452010    ; DATA XREF: QGWaterEffect_ctor+2D↑o
                                         ; sub_441220+23↑o
                 align 10h
-off_509A00      dd offset loc_4411F0    ; DATA XREF: sub_440FA0+27↑o
+off_509A00      dd offset loc_4411F0    ; DATA XREF: QGWaterEffect_ctor+27↑o
                                         ; sub_441220+1D↑o
                 dd offset G2Node_Unlink
                 dd offset nullsub_1
-                dd offset sub_441290
+                dd offset QGWaterEffect_Draw
 off_509A10      dd offset loc_452050    ; DATA XREF: QGEffect_ctor+2D↑o
                                         ; sub_441750+23↑o
                 align 8
@@ -437579,7 +437581,7 @@ stru_515348     UnwindMapEntry <-1, offset loc_4F8A10>
                 UnwindMapEntry <0, offset loc_4F8A18>
                 UnwindMapEntry <-1, offset loc_4F8A18>
 stru_515360     FuncInfoV1 <19930520h, 3, offset stru_515380, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_440FA0:SEH_440FA0↑o
+                                        ; DATA XREF: QGWaterEffect_ctor:SEH_440FA0↑o
                 align 10h
 stru_515380     UnwindMapEntry <-1, offset loc_4F8A30>
                                         ; DATA XREF: .rdata:stru_515360↑o
@@ -437592,7 +437594,7 @@ stru_5153B8     UnwindMapEntry <-1, offset loc_4F8A60>
                                         ; DATA XREF: .rdata:stru_515398↑o
                 UnwindMapEntry <0, offset loc_4F8A68>
 stru_5153C8     FuncInfoV1 <19930520h, 1, offset stru_5153E8, 0, 0, 0, 0>
-                                        ; DATA XREF: sub_441290:SEH_441290↑o
+                                        ; DATA XREF: QGWaterEffect_Draw:SEH_441290↑o
                 align 8
 stru_5153E8     UnwindMapEntry <-1, offset loc_4F8A80>
                                         ; DATA XREF: .rdata:stru_5153C8↑o

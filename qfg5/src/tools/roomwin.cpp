@@ -2,7 +2,8 @@
 //
 // A window on the room views: left click looks, right click acts (the caption shows the line the engine would speak), arrows or dragging turn,
 // Page Up / Page Down change the view, V turns the voice off and on, Esc quits. Room scripts are not run. Of the graphics laid over the
-// views, the looping patches (water, fires, torches, flags) are animated; those that show a changed state of the room are not.
+// views, the looping patches (water, fires, torches, flags) are animated and water ripples; those that show a changed state of the room are not
+// drawn.
 // The characters a room places on a first visit stand where it puts them (C hides them); clicking one names it.
 // Lines with a recording (CDA.SPK) are spoken. The game has next to none for looking and acting, so T plays the recorded lines of the room's
 // message trees one after another (the characters' dialogue).
@@ -104,6 +105,7 @@ struct Viewer {
 	std::vector<uint8_t> mask;           // per pixel: 1 + index into `people` of the character drawn there, 0 none
 	bool showPeople;
 	std::vector<GraImage> patches;       // the looping graphics of the view
+	std::vector<WaterRipple> ripples;    // its rippling water
 	uint32_t clock;                      // for the animations: runs on across rooms
 
 	Viewer() : index(0), captionEnd(0), heading(0), outlines(false), onMap(false), audible(false), recordedRoom(-1), nextRecorded(0), showPeople(true), clock(0) {
@@ -175,6 +177,7 @@ struct Viewer {
 		heading = cam.columnAzimuth(assets->pano.firstColumn + assets->pano.columns / 2.0);
 		turn(0);
 		loadPatches();
+		loadWater();
 		placePeople();
 		speak(game->enterRoom(assets->contextTree));   // the engine speaks this only when a game option is set
 		return true;
@@ -358,21 +361,31 @@ struct Viewer {
 		}
 	}
 
+	/// The water the room's code sets rippling.
+	void loadWater() {
+		ripples.clear();
+		const std::vector<const WaterEffect *> water = qgRoomWater(panos[index]);
+		for (size_t i = 0; i < water.size(); i++) {
+			const SpkEntry *e = spkFindId(&cdn, 2, water[i]->mask);
+			uint8_t *data = e ? spkRead(&cdn, e) : NULL;
+			GraImage g;
+			if (data && graDecode(data, e->size, g, true) && !g.frames.empty() && !g.frames[0].subs.empty())
+				ripples.push_back(WaterRipple(g, *water[i]));
+			free(data);
+		}
+	}
+
 	/// The sub-frame a patch is on.
 	uint32_t subOf(const GraImage &g) const {
 		const uint32_t delay = g.frames[0].delay ? g.frames[0].delay : 100;
 		return (uint32_t)(clock / delay % g.frames[0].subs.size());
 	}
 
-	/// True if some column of the patch is on the screen.
-	bool patchInSight(const GraImage &g) const {
+	/// True if some column of a room graphic is on the screen.
+	bool inSight(const GraFrame &f) const {
 		const PanoCamera cam = assets->camera(heading, kWidth, kHeight);
-		const GraFrame &f = g.frames[0];
-		const int circ = (int)assets->pano.circumference, columns = (int)assets->pano.columns;
-		int from = ((f.x - (int)assets->pano.firstColumn) % circ + circ) % circ;
-		if (from > columns)
-			from -= circ;
-		const int left = (int)assets->pano.firstColumn + columns - (from + f.w);
+		const int circ = (int)assets->pano.circumference;
+		const int left = (int)assets->pano.firstColumn + panoPatchColumn(assets->pano, f.x, f.w);
 		for (int x = 0; x <= kWidth; x += 4) {
 			double col, row;
 			cam.screenToPano(x, kHeight / 2.0, col, row);
@@ -417,8 +430,14 @@ struct Viewer {
 		uint32_t sum = 0;
 		if (!onMap)
 			for (size_t i = 0; i < patches.size(); i++)
-				if (patchInSight(patches[i]))
+				if (inSight(patches[i].frames[0]))
 					sum = sum * 31 + subOf(patches[i]);
+		if (!onMap)
+			for (size_t i = 0; i < ripples.size(); i++)
+				if (inSight(ripples[i].frame())) {
+					sum = sum * 31 + clock;
+					break;
+				}
 		if (!onMap && showPeople)
 			for (size_t i = 0; i < people.size(); i++)
 				if (people[i].inSight)
@@ -589,6 +608,7 @@ struct Viewer {
 		if (!onMap) {
 			for (size_t i = 0; i < patches.size(); i++)
 				renderer->setOverlay((int)i, &patches[i], subOf(patches[i]));
+			renderer->setRipples(&ripples, clock);
 			renderer->beginFrame();
 			px = renderer->rgba();
 			mask.clear();

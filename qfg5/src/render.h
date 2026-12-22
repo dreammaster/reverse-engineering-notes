@@ -9,6 +9,7 @@
 #define QFG5_RENDER_H
 
 #include "gfx.h"
+#include "water.h"
 #include "model.h"
 #include "pano.h"
 #include <vector>
@@ -37,6 +38,8 @@ public:
 	   panorama row. Sub-frames are animation frames. */
 	void clearOverlays();
 	void setOverlay(int slot, const GraImage *gra, uint32_t sub);   /* slot = any small integer; sub-frame index */
+	/* Rippling water over the background and the overlays as it looks at time `ms`; NULL for none. setRoom clears it. */
+	void setRipples(const std::vector<WaterRipple> *ripples, uint32_t ms);
 
 	/* Clears the frame: draws the background and resets the depth buffer from the ZZZ map. */
 	void beginFrame();
@@ -85,6 +88,12 @@ private:
 	/// Wrap `col` if the panorama goes all the way round; false if the pixel is outside it.
 	bool cell(int &col, int row) const;
 	void rebuildBackground();
+	const std::vector<WaterRipple> *_ripples;
+	uint32_t _rippleTime;
+	std::vector<uint8_t> _water;        ///< _bg with the water moved
+	bool _waterStale, _waterDirty;      ///< _bg changed; the water has to be redone
+	int _near[256];                     ///< how much the water moves at each ZZZ depth, out of 256
+	void drawRipples();
 	std::vector<float> _invDepth;   /* 1 / distance along the view axis; larger = nearer */
 };
 

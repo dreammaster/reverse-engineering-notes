@@ -62,6 +62,15 @@ struct ImgPano {
 
 bool imgDecode(const uint8_t *data, size_t size, ImgPano &out);
 
+/* The image column a room graphic at header position x, w columns wide, starts at: x is mirrored within the columns the panorama has. */
+inline int panoPatchColumn(const ImgPano &pano, int x, int w) {
+	const int circ = (int)pano.circumference, columns = (int)pano.columns;
+	int from = ((x - (int)pano.firstColumn) % circ + circ) % circ;
+	if (from > columns)
+		from -= circ;
+	return columns - (from + w);
+}
+
 /* ---- ZZZ ---- */
 /* depth[y * columns + x] for the panorama of 'columns' x 'height' pixels (pass the IMG's values). */
 bool zzzDecode(const uint8_t *data, size_t size, uint32_t columns, uint32_t height, std::vector<uint8_t> &depth);
