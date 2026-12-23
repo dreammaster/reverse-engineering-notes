@@ -98,6 +98,7 @@ void Game::mdDreamStartNow(int quality, int sitter) {
 	_mdSleeping = false;
 	al.status[sitter] &= 0xFB;
 	_mdMorning = true;
+	dissolve();
 }
 
 // sub_4FE5E: the dream of the machine that has a story flag (the machine of quality 3 when talkFlags[0x46] has bit 1): the body goes to 0x35, 0x26 of level 3, and the dream is number 0xE1
@@ -117,6 +118,7 @@ void Game::mdDreamStartLevel3Now() {
 		}
 	}
 	mdDreamBody(0x35, 0x26, 3, 0xE1, true);
+	dissolve();
 }
 
 // The squares of a rectangle of the level (sub_2BF6E, sub_2BE67): the objects in the order of the list, the first for which `f` says true stops the walk
@@ -810,6 +812,7 @@ void Game::mdDreamWake() {
 	message("You wake up.\n");
 	_mdMorning = true;
 	chooseMusic();
+	dissolve();
 }
 
 // sub_50651(actor): a scene of the dream is over. Actor 0x5C goes away (to level 6, hidden) and 0x53 takes its place; the actor is put on the square where its schedule starts and the things of
@@ -1467,6 +1470,7 @@ void Game::mdAwaken() {
 	al.talkFlags[0x12] |= 0x20;
 	_mdMorning = true;
 	startTalk(0x12);
+	dissolve();
 }
 
 } // namespace Ultima6

@@ -46,16 +46,8 @@ public:
 
 	/** Missiles in flight over Ultima VI's map, under what stands above (sub_37BBB) and the dark. */
 	std::vector<MissileSprite> missiles;
-	/**
-	 * redraw_screen with word_40298 set (the driver's entry 0x48): the new picture of the map comes in pixel by pixel. beginDissolve() keeps the picture drawn last;
-	 * `dissolved` of DISSOLVE_STEPS of the pixels are the new one's (0: no dissolve). Things in `hidden` are not drawn (a party that has gone into a moongate).
-	 */
-	enum { DISSOLVE_STEPS = 32 };
-	int dissolved = 0;
+	/** Things that are not drawn (a party that has gone into a moongate). */
 	std::vector<int> hidden;
-	void beginDissolve() {
-		_old = _buffer;
-	}
 	/** The flash of one thing (sub_37940): the outline of its tile in `colour` on cell (col, row) of Ultima VI's view, `shown` eighths of it (the driver's dissolve, entry 0x48). */
 	struct Sparkle {
 		int col = 0, row = 0, tile = 0, colour = 0, shown = 0;
@@ -99,7 +91,7 @@ private:
 	void composite(Framebuffer &screen, int x, int y, int z, const ViewGrid *view, bool infravision, const uint8_t *darkness);
 
 	const World &_world;
-	std::vector<uint8_t> _buffer, _old;
+	std::vector<uint8_t> _buffer;
 	unsigned _frame = 0;
 	int _turn = 0;
 	int _hour = 0, _minute = 0;

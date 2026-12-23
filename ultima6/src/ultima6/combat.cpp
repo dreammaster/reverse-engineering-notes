@@ -323,11 +323,13 @@ void Combat::die(int actor) {
 	}
 	// body_for_dead (2B6F1): what is of the class flag 0x1000 leaves nothing, and the view dissolves to the square without it
 	bool vanishes = false;
-	if (_world.game == GameId::Ultima6) {
+	{
 		const int k = _world.actorObject(actor);
 		if (k >= 0) {
-			const CreatureStats *cs = stats(_world.objects[k].type);
-			vanishes = cs && (cs->flags & 0x1000);
+			const int type = _world.objects[k].type;
+			const CreatureStats *cs = stats(type);
+			const int flags = _world.game == GameId::SavageEmpire ? MovementClasses::flags(MovementClasses::classOf(type)) : cs ? cs->flags : 0;
+			vanishes = (flags & 0x1000) != 0;
 			bx = _world.objects[k].x;
 			by = _world.objects[k].y;
 		}

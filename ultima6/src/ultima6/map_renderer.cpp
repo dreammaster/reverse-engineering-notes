@@ -423,10 +423,6 @@ void MapRenderer::composite(Framebuffer &screen, int x, int y, int z, const View
 			drawTile(0x1B7, far, n * CELL_SIZE);
 		}
 	}
-	if (dissolved > 0 && _old.size() == _buffer.size())
-		for (int p = 0; p < BUFFER_SIZE * BUFFER_SIZE; ++p)
-			if ((int)(((uint32_t)p * 2654435761u) >> 27) >= dissolved) // (the pixels in a scattered order: 32 lots of them)
-				_buffer[p] = _old[p];
 	if (_world.game == GameId::Ultima6) {
 		screen.blit(SCREEN_X, SCREEN_Y, &_buffer[SCREEN_Y * BUFFER_SIZE + SCREEN_X], VIEW_SIZE, VIEW_SIZE, BUFFER_SIZE);
 	} else {

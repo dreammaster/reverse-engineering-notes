@@ -67,6 +67,13 @@ public:
 	/** The keys a click on the party panel stands for (mouseKey): the list, the arrows (1, 2), the next and previous member (3, 4), 0x100 + n the stats of member n. */
 	static constexpr int KEY_PANEL = 0x5000;
 	void render(Framebuffer &screen);
+private:
+	void drawScreen(Framebuffer &screen);
+	/** redraw_screen with word_40298 set (the driver's entry 0x48): the map window's new picture comes in pixel by pixel over the one shown last. */
+	enum { DISSOLVE_STEPS = 32, WINDOW = 160 };
+	std::vector<uint8_t> _shownView, _oldView;
+	int _dissolved = 0;
+public:
 	void drawSky(Framebuffer &screen, int z);
 	void drawPanelSky(Framebuffer &screen);
 	static int moonGate(int day, int moon);

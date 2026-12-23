@@ -1340,6 +1340,7 @@ void Game::mdAction(int recipe, int item, int first, int second) {
 		message("Press any key...");
 		mdAskKey([this](int) {
 			_mapShow = false;
+			dissolve();
 			message("\n");
 			return true;
 		});

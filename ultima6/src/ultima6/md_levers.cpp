@@ -177,6 +177,7 @@ void Game::mdPowerSurface() {
 			o.type = 0xD7;
 		return false;
 	}, 0);
+	dissolve();
 }
 
 // sub_53E92: the scene is put back: the 0xD7 of the region x 0x3D0-0x3F0, y 0x1D0-0x1E7 become 0xD6 again and the things 0x13B (the machine guns) of the four regions round the towers (x 0xC8-0xD7,
@@ -198,6 +199,7 @@ void Game::mdPowerReset() {
 		for (int i : gone)
 			_world.deleteObject(i);
 	}
+	dissolve();
 }
 
 // sub_538EE: by night (before six and after 17 o'clock) every street lamp (0xE4) is lit (frame 7)
@@ -229,6 +231,7 @@ void Game::mdLensScene() {
 	}, 0);
 	for (int i : gone)
 		_world.deleteObject(i);
+	dissolve();
 }
 
 // sub_542B1 (the canals work): the 0x1CB of frame 1 of the region round 0x241, 0x27B (the original takes the 40 x 40 window of the map the view has loaded, ds:BBAA / BBAC, which is not kept here:
@@ -241,6 +244,7 @@ void Game::mdCanalScene() {
 	}, 0);
 	int o = seMake(0x1CC, 0x243, 0x27A, 0, 0, 0);
 	_world.objects[o].status &= 0xDF;
+	dissolve();
 }
 
 // sub_543C4 (Chsheket treated): the actors 0x41, 0x43, 0x44 and 0x45 die, 0x42 stands at 0x394, 0x284 and 0x46 at 0x393, 0x282 of the surface, 0x40 goes to level 6; all are people the story

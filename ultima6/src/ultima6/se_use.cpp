@@ -1990,6 +1990,7 @@ void Game::seAid(int member) {
 		_world.actors.status[actor] = (uint8_t)((_world.actors.status[actor] & 0x9F) | (_world.actors.status[member] & 0x60));
 		_world.actors.worktype[actor] = 8;
 		_seAid = actor;
+		dissolve();
 		message("Success!\n");
 		sfx(0x1B);
 		return;
@@ -2166,6 +2167,7 @@ void Game::seAwaken() {
 	}
 	changeLevel(0x19C, 0x123, 0);
 	_leaderObject = _world.actorObject(1);
+	dissolve();
 	message("\n....You awaken in Intanya's hut, feeling restored.\n");
 	gameClock.day += 7;
 	if (gameClock.day > 28) {

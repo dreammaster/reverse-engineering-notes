@@ -2104,6 +2104,8 @@ bool Game::handleKeyInner(int key) {
 		if (_convLeaving) { // the key that ends Savage Empire's conversation screen (sub_21998 loc_21F0E: "\n\nPress any key..." and cursor_prompt)
 			_convLeaving = false;
 			_talk.reset();
+			if (_world.game == GameId::SavageEmpire)
+				dissolve(); // (sub_21998: the map comes back over the conversation)
 			message("\n");
 			talkEnded();
 			prompt();
@@ -2595,12 +2597,12 @@ void Game::sparkle(int object, bool affected) {
 void Game::dissolve() {
 	if (!animationFrame)
 		return;
-	_renderer.beginDissolve();
-	for (int k = 1; k < MapRenderer::DISSOLVE_STEPS; ++k) {
-		_renderer.dissolved = k;
+	_oldView = _shownView;
+	for (int k = 1; k < DISSOLVE_STEPS; ++k) {
+		_dissolved = k;
 		animationFrame();
 	}
-	_renderer.dissolved = 0;
+	_dissolved = 0;
 	animationFrame();
 }
 
@@ -2641,6 +2643,20 @@ void Game::flyMissiles(int tile, int flags, int level, int fromX, int fromY, con
 }
 
 void Game::render(Framebuffer &screen) {
+	drawScreen(screen);
+	const bool mix = _dissolved > 0 && _oldView.size() == (size_t)WINDOW * WINDOW;
+	_shownView.resize((size_t)WINDOW * WINDOW);
+	for (int row = 0; row < WINDOW; ++row) {
+		uint8_t *line = screen.pixels() + (MapRenderer::SCREEN_Y + row) * Framebuffer::WIDTH + MapRenderer::SCREEN_X;
+		if (mix)
+			for (int col = 0; col < WINDOW; ++col)
+				if ((int)(((uint32_t)(row * WINDOW + col) * 2654435761u) >> 27) >= _dissolved) // (the pixels in a scattered order: 32 lots of them)
+					line[col] = _oldView[row * WINDOW + col];
+		std::memcpy(&_shownView[row * WINDOW], line, WINDOW);
+	}
+}
+
+void Game::drawScreen(Framebuffer &screen) {
 	// sub_114D0: the palette turns round. The grey of colour 0xFF swells and fades (a triangle from 12 to 19 and back), 0xE0-0xE7 and 0xE8-0xEF each pass their eight colours on one place a
 	// tick, 0xF0-0xF3, 0xF4-0xF7 and 0xF8-0xFB their four colours one place every second tick
 	uint8_t cycled[256][3];
