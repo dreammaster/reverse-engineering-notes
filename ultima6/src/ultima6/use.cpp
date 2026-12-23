@@ -772,8 +772,10 @@ void Game::usePotionOn(int actor) {
 	case 6: // invisibility (the object status bit 2)
 		if (body.status & 0x02)
 			noEffect = true;
-		else
+		else {
 			body.status |= 0x02;
+			sparkle(_world.actorObject(actor), true);
+		}
 		break;
 	default: // 7: spell_xray(0x49), the same as the spell: the map shows through the walls, then "Done"
 		_xray = 100;

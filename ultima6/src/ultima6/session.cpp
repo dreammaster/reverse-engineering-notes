@@ -2569,6 +2569,24 @@ void Game::drawPanelSky(Framebuffer &screen) {
 		std::memcpy(&screen.pixels()[(6 + y) * Framebuffer::WIDTH + 176], &surf[(4 + y) * 144], 136);
 }
 
+void Game::sparkle(int object, bool affected) {
+	if (_world.game != GameId::Ultima6 || !animationFrame || object < 0)
+		return;
+	const World::Obj &o = _world.objects[object];
+	if (o.deleted || o.location() != 0 || o.z != z)
+		return;
+	const int mask = z == 0 ? 0x3FF : 0xFF;
+	const int col = ((int)o.x - (_eye ? _eyeX : x) + 5) & mask, row = ((int)o.y - (_eye ? _eyeY : y) + 5) & mask;
+	if (col >= 11 || row >= 11)
+		return;
+	_renderer.sparkle = {col, row, _world.baseTile.firstTile[o.type] + o.frame, affected ? 9 : 0x0C, 0};
+	// the outline dissolves in and out again
+	for (int k = 1; k <= 16; ++k) {
+		_renderer.sparkle.shown = k <= 8 ? k : 16 - k;
+		animationFrame();
+	}
+}
+
 void Game::flyMissiles(int tile, int flags, int level, int fromX, int fromY, const std::vector<std::pair<int, int>> &goals, int reach) {
 	if (!animationFrame || level != z)
 		return;

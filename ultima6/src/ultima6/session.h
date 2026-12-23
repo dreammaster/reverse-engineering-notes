@@ -122,6 +122,8 @@ public:
 	/** Shows one frame of something that moves while the game waits (a missile in flight): the host renders and presents, and lets the frame's time pass. Without it nothing is shown. */
 	std::function<void()> animationFrame;
 	/** fly_missile: see Combat::onFly. */
+	/** sub_37940: a thing on the view flashes in outline, the one who casts in colour 0x0C, what is worked on in 9. */
+	void sparkle(int object, bool affected);
 	void flyMissiles(int tile, int flags, int z, int fromX, int fromY, const std::vector<std::pair<int, int>> &goals, int reach);
 	/**
 	 * Martian Dreams' music for the place and time (GAME.EXE sub_2FD00): level 2 or 3 song 3, any other level above the surface 2, combat 8, otherwise the day (hours 6 to 17) song 0 and the
@@ -151,6 +153,9 @@ public:
 	}
 	int chooseWeaponForTest(int actor, int target) {
 		return _combat.chooseWeapon(actor, target);
+	}
+	bool spellSpecialForTest(const Magic::SpellInfo &spell, int caster, int tx, int ty, int target) { // cast_spell_effect's own part, for the tests
+		return spellSpecial(spell, caster, tx, ty, target);
 	}
 	void useObjectForTest(int idx) {
 		useObject(idx);

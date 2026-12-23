@@ -409,8 +409,10 @@ void Game::readyObject(int idx) {
 		return;
 	}
 	o.status = (uint8_t)((o.status & ~ObjRecord::LOCATION_MASK) | ObjRecord::READIED);
-	if (o.type == 0x51 && _world.game == GameId::Ultima6)
+	if (o.type == 0x51 && _world.game == GameId::Ultima6) {
 		setNoMagicTimer(0x14); // cmd_ready 1E889: byte_404B9 = 0x14
+		sparkle(_world.actorObject(actor), true);
+	}
 	if (o.type == 0x102) {
 		int k = _world.actorObject(actor);
 		if (k >= 0)
@@ -431,8 +433,10 @@ void Game::unreadyObject(int idx) {
 		_world.addToInventory(holder, 0x5A, 0, 1);
 	} else {
 		o.status = (uint8_t)((o.status & ~ObjRecord::LOCATION_MASK) | ObjRecord::IN_INVENTORY);
-		if (o.type == 0x51 && _world.game == GameId::Ultima6)
+		if (o.type == 0x51 && _world.game == GameId::Ultima6) {
 			setNoMagicTimer(0); // sub_1E937
+			sparkle(_world.actorObject(_world.actors.partyRoster[_member]), true);
+		}
 		if (o.type == 0x102) { // the invisibility ring is off
 			int k = _world.actorObject(_world.actors.partyRoster[_member]);
 			if (k >= 0)

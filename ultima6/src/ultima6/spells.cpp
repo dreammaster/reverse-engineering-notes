@@ -166,9 +166,17 @@ bool Game::spellSpecial(const Magic::SpellInfo &spell, int caster, int tx, int t
 		break;
 	}
 	const int casterObject = _world.actorObject(caster);
+	// every spell's handler flashes the caster first (all but Help, Wind Change, Armageddon and Monster Invisible)
+	if (index != 7 && index != 57 && index != 112 && index != 128)
+		sparkle(casterObject, false);
 	const bool aimed = spell.select == Magic::SEL_LOCATION || spell.select == Magic::SEL_LOCATION_PROJ || target >= 0 || object >= 0;
 	if (missile && casterObject >= 0 && aimed)
 		flyMissiles(missile, 0, z, _world.objects[casterObject].x, _world.objects[casterObject].y, {{tx, ty}}, 8);
+	// ... and what Dispel Magic, Heal and Great Heal are cast on, what Detect Magic, Detect Trap, Trap and Untrap look at, flashes before the effect
+	if (target >= 0 && (index == 3 || index == 6 || index == 52))
+		sparkle(_world.actorObject(target), true);
+	if (index == 1 || index == 2 || index == 22 || index == 24)
+		sparkle(object, true);
 	switch (index) {
 	case 0: { // Create Food: 1-10 food (0x81) for the caster
 		int n = 1 + _rng.next() % 10;
@@ -208,6 +216,7 @@ bool Game::spellSpecial(const Magic::SpellInfo &spell, int caster, int tx, int t
 		if (ty >= 0x1AA || ty == 0x19B || ty == 0x176 || ty == 0x19D || ty == 0x177)
 			return false;
 		_world.objects[_world.actorObject(target)].status |= 0x02;
+		sparkle(_world.actorObject(target), true);
 		return true;
 	}
 	case 69: // Paralyze: "<name> is paralyzed."
@@ -295,6 +304,7 @@ bool Game::spellSpecial(const Magic::SpellInfo &spell, int caster, int tx, int t
 					_combat.fallAsleep(t);
 				break;
 			case 54: // sub_2227B
+				sparkle(tk, true); // (cure_actor)
 				dispelActor(t);
 				break;
 			case 65: // sub_222F2
@@ -308,8 +318,10 @@ bool Game::spellSpecial(const Magic::SpellInfo &spell, int caster, int tx, int t
 				o.status |= 0x40;
 				break;
 			case 103: // sub_21114: the vehicles and the big things do not turn invisible
-				if (!(o.status & 0x02) && o.type < 0x1AA && o.type != 0x19B && o.type != 0x176 && o.type != 0x19D && o.type != 0x177)
+				if (!(o.status & 0x02) && o.type < 0x1AA && o.type != 0x19B && o.type != 0x176 && o.type != 0x19D && o.type != 0x177) {
 					o.status |= 0x02;
+					sparkle(tk, true);
+				}
 				break;
 			case 115:
 				charmActor(t, caster);
@@ -445,7 +457,9 @@ bool Game::spellSpecial(const Magic::SpellInfo &spell, int caster, int tx, int t
 			message("\nThe corpse is too old!\n");
 			return true;
 		}
-		_world.resurrect(_world.objects[object].quality);
+		const int raised = _world.objects[object].quality;
+		_world.resurrect(raised);
+		sparkle(_world.actorObject(raised), true);
 		message("\nSuccess\n");
 		return true;
 	}
@@ -854,6 +868,7 @@ bool Game::spellSpecial(const Magic::SpellInfo &spell, int caster, int tx, int t
 			message("\nBlocked\n");
 			return true;
 		}
+		sparkle(object, true);
 		int type = _world.objects[object].type;
 		if (type == 0x120) {
 			operateDrawbridge(object);

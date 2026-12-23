@@ -263,6 +263,12 @@ void MapRenderer::drawU6View(const ViewGrid &view, int left, int top, int z, int
 					drawClockHands(cx * CELL_SIZE, cy * CELL_SIZE);
 			}
 		}
+	if (sparkle.shown > 0) {
+		const uint8_t *src = _world.tiles.pixels[_remap[sparkle.tile & (TileSet::COUNT - 1)]];
+		for (int p = 0; p < CELL_SIZE * CELL_SIZE; ++p) // (the dissolve takes the pixels in a scattered order)
+			if (src[p] == 0 && ((p * 97 + 13) & 255) < sparkle.shown * 32)
+				_buffer[(sparkle.row * CELL_SIZE + p / CELL_SIZE) * BUFFER_SIZE + sparkle.col * CELL_SIZE + p % CELL_SIZE] = (uint8_t)sparkle.colour;
+	}
 	if (missiles.empty())
 		return;
 	// fly_missile: the sprites (entry 0x36 of the driver draws the turned picture with its middle at the place), then over the squares they touch the tiles that stand above and the dark

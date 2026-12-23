@@ -46,6 +46,10 @@ public:
 
 	/** Missiles in flight over Ultima VI's map, under what stands above (sub_37BBB) and the dark. */
 	std::vector<MissileSprite> missiles;
+	/** The flash of one thing (sub_37940): the outline of its tile in `colour` on cell (col, row) of Ultima VI's view, `shown` eighths of it (the driver's dissolve, entry 0x48). */
+	struct Sparkle {
+		int col = 0, row = 0, tile = 0, colour = 0, shown = 0;
+	} sparkle;
 
 	/** Martian Dreams' turn of the world in eighths of a turn (word_4115E): the quarter turns 2, 4 and 6 turn the cells of the view round the middle. */
 	void setTurn(int turn) {
