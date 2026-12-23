@@ -1,7 +1,109 @@
 # Renames for disasm/cadaver1/intro.idb (unpacked/cadaver1/INTRO.EXE, loaded at 1000:0).
 # ea	segoff	kind	old	new	conf	size	sig	comment
+0x10010	1000:0010	data	dword_10010	old_int8_vector	likely	4		
+0x10014	1000:0014	data	dword_10014	sound_driver_tick_ptr	likely	4		
+0x10018	1000:0018	data	byte_10018	sound_driver_init_ptr	likely	4		
+0x1001C	1000:001C	data	byte_1001C	timer_chain_accum	likely	2		
+0x1001E	1000:001E	data	word_1001E	page_wait_ticks	likely	2		Started at -540 and counted up by tick_isr.
+0x10020	1000:0020	data	word_10020	flame_blit_kernel	likely	2		
+0x10022	1000:0022	data	word_10022	blit_saved_cx	likely	2		
+0x10028	1000:0028	data	word_10028	blit_saved_di	likely	2		
+0x1002C	1000:002C	data		char_glyph_table	likely	127		Glyph number for each character code.
+0x101D0	1000:01D0	func	sub_101D0	story_roll_run	likely		BA A0 00 2E C7 06 1E 00 E4 FD B9 44 00 8B F5 8B	Text interpreter for the title page and the story: types the string at ds:bp into the off-screen window, scrolls on CR, waits on !, ends on #.
+0x10274	1000:0274	func	sub_10274	story_roll_scroll_line	likely		55 8B F7 81 C6 48 06 BD 06 00 E8 21 00 E8 80 00	On CR: scrolls the window up 6 pixels, one step per retrace with the flames animating, then moves the off-screen copy up a line.
+0x102A2	1000:02A2	func	sub_102A2	window_scroll_step	likely		1E 56 BA CE 03 B8 05 01 EF 8B 3E 6C 01 81 C7 48	Copies the 24 by 120 byte text window from the off-screen page to the back page with EGA write mode 1.
+0x102D5	1000:02D5	func	sub_102D5	offscreen_scroll_line	likely		1E BA CE 03 B8 05 01 EF 8B FE 81 EF F0 00 B2 7E	Moves the off-screen text window up 6 lines.
+0x10304	1000:0304	func	sub_10304	flames_draw_step	likely		56 57 A1 00 00 B9 0E 00 BA 14 00 8B 3E 6C 01 E8	Draws both candle flames into the back page and advances the frame (0..5).
+0x10345	1000:0345	func	sub_10345	glyph_blit_setup	likely		D1 E0 D1 E0 D1 E0 D1 E0 D1 E0 8B F0 8A C2 B4 00	Source, destination and mask kernel (aligned or shifted) for glyph_blit.
+0x1037D	1000:037D	func	sub_1037D	glyph_blit	likely		1E 55 E8 C3 FF BA CE 03 B8 07 00 EF B8 03 08 EF	Draws one 6 by 6 glyph: mask kernel, then the OR kernel once per plane.
+0x10431	1000:0431	func		glyph_mask_aligned	likely		B0 03 BD 28 00 20 05 03 FD 20 05 03 FD 20 05 03	
+0x1044F	1000:044F	func		glyph_or_aligned	likely		BD 50 00 26 AD 08 05 08 65 28 03 FD 26 AD 08 05	
+0x10471	1000:0471	func		glyph_mask_shifted	likely		B8 03 FF D3 C8 BD 28 00 20 05 20 65 01 03 FD 20	
+0x104A4	1000:04A4	func		glyph_or_shifted	likely		BD 50 00 26 AD BA 00 00 86 E2 D3 C8 D3 CA 09 05	
+0x104E1	1000:04E1	func	sub_104E1	flame_blit_setup	likely		53 D1 E0 8B D8 D1 E0 03 C3 5B D1 E0 03 06 82 00	Source segment (flame frame), destination and mask kernel for flame_blit.
+0x10524	1000:0524	func	sub_10524	flame_blit	likely		1E 55 E8 B8 FF BA CE 03 B8 07 00 EF B8 03 08 EF	Draws one flame frame: mask kernel, then the copy kernel (kept in flame_blit_kernel) once per plane.
+0x105EC	1000:05EC	func		flame_mask_aligned	likely		C3	A bare retn: an aligned flame needs no mask.
+0x105ED	1000:05ED	func		flame_copy_aligned	likely		8C D8 8C C3 8E DB 8E C0 BD 26 00 A5 03 FD A5 03	
+0x10649	1000:0649	func		flame_mask_shifted	likely		BB 00 FF D3 EB BD 26 00 B0 00 20 1D 47 88 05 47	
+0x10744	1000:0744	func		flame_or_shifted	likely		BB 00 FF D3 EB BD 28 00 26 AD D3 C8 8A D0 22 C7	
+0x108E5	1000:08E5	func	sub_108E5	file_list_alloc_segments	likely		8C D1 83 C1 40 AD 3D 00 00 78 17 8B D8 89 4F 06	Gives each file record in the list at ds:si a load segment, above the stack.
 0x10908	1000:0908	func	sub_10908	load_file_record	verified		C7 06 7E 01 00 00 8B 17 B8 00 3D CD 21 72 36 83	Loads a whole file described by the record at ds:bx (+0 name offset, +2 byte count, +6 destination segment): open, read, close; any DOS error jumps to the error exit at loc_10122. Traced in dosemu (every INTRO file read comes from its int 21h/3Fh at 1000:0934).
+0x10957	1000:0957	func	sub_10957	file_list_load	likely		AD 3D 00 00 78 2A 8B D8 53 E8 A5 FF 5B 83 3E 7E	Loads every file in the list at ds:si; record type 8 = font, 10h = flames, converted after loading.
+0x10988	1000:0988	func	sub_10988	font_convert_to_planar	likely		8B 4F 02 D1 E9 D1 E9 D1 E9 D1 E9 D1 E9 86 CD 8A	
+0x109E5	1000:09E5	func	sub_109E5	draw_st_interleaved_bytes_to_vram	likely		B8 00 A0 8E C0 BA C4 03 B8 02 01 EF AC 26 88 05	Byte-wide form of draw_st_interleaved_to_vram, used for the font.
+0x10A11	1000:0A11	func	sub_10A11	vram_read_planes_bytes	likely		1E B8 00 A0 8E D8 BA CE 03 B8 04 00 EF 51 56 F3	Byte-wide form of vram_read_planes.
+0x10A40	1000:0A40	func	sub_10A40	flames_convert_to_planar	likely		8B 47 02 B1 C0 F6 F1 8A F0 B2 00 8A C2 B4 00 B1	
 0x10A8D	1000:0A8D	func	sub_10A8D	draw_st_interleaved_to_vram	likely		B8 00 A0 8E C0 BA C4 03 B8 02 01 EF AD 26 89 05	Writes cx groups of four plane words (ST interleaved layout) from ds:si to VRAM at a000:di, selecting each plane with the sequencer map mask.
 0x10AB9	1000:0AB9	func	sub_10AB9	vram_read_planes	likely		1E B8 00 A0 8E D8 BA CE 03 B8 04 00 EF 51 56 F3	Reads cx words from each of VGA planes 0..3 (GC read-map-select 0..3) at a000:si into es:di, one plane after the other.
 0x10B09	1000:0B09	func	sub_10B09	pc1_lz_decode	verified		1E 55 BE 00 00 BF 00 00 8B 16 80 01 8E C2 8E 5F	Decompresses a .PC1 picture (block length + literal/back-reference stream) from the segment at [bx+6] into the segment at ds:0180h. Format in docs/formats.md section 3.
 0x10B57	1000:0B57	func	sub_10B57	pc1_decode_and_draw	likely		1E 55 57 E8 AC FF B9 10 00 BE 02 00 BF 48 01 8C	Runs pc1_lz_decode, copies the 16-word ST palette to ds:0148h and draws the 4000 interleaved 16-pixel groups to VGA planes 0..3 (map mask 1,2,4,8).
+0x10BA3	1000:0BA3	func	sub_10BA3	backdrop_copy_to_back_page	likely		1E BA CE 03 B8 05 01 EF B9 40 1F 8B 36 74 01 8B	Copies the whole off-screen page to the back page (write mode 1).
+0x10BC5	1000:0BC5	func	sub_10BC5	ega_palette_blank	likely		1E 07 B8 00 00 B9 08 00 BA 03 01 8B FA F3 AB B8	
+0x10BDA	1000:0BDA	func	sub_10BDA	vga_dac_fade_out	likely		1E 07 BA 14 01 BE 20 00 E8 C9 02 B9 10 00 8B FA	
+0x10C28	1000:0C28	func	sub_10C28	st_colour_to_ega	likely		B3 00 AD A8 04 74 03 80 CB 04 A8 02 74 03 80 CB	
+0x10C5A	1000:0C5A	func	sub_10C5A	ega_palette_set_from_st	likely		1E 07 B9 10 00 BA 03 01 8B F5 8B FA E8 BF FF 8A	
+0x10C74	1000:0C74	func	sub_10C74	vga_dac_fade_in	likely		1E 07 B9 3E 00 BA 14 01 E8 2F 02 51 8A D9 B9 10	
+0x10CEF	1000:0CEF	func		ega_show_page	likely		55 8B EE B9 10 00 BF 03 01 E8 2D FF 3A 1D 75 18	Flips pages; when the palette differs from the current one, blanks first and sets it after.
+0x10D35	1000:0D35	func		vga_show_page	likely		55 8B EE B9 10 00 BF 14 01 AC 8A E0 D0 E0 D0 E0	VGA form of ega_show_page: fades the DAC out and in around the flip.
+0x10DB4	1000:0DB4	func	sub_10DB4	video_init	likely		B8 0D 00 CD 10 80 3E 44 01 00 75 12 C6 06 44 01	
+0x10E43	1000:0E43	func	sub_10E43	video_setup_variant_45h	likely		B8 10 00 CD 10 BA DA 03 EC A8 08 75 FB EC A8 08	
+0x10E8B	1000:0E8B	func	sub_10E8B	joystick_fire_poll	likely		80 3E 45 01 02 74 1B 52 BA 01 02 FA EE EC FB 5A	Sets bit 7 of skip_flags when a joystick button is down.
+0x10EAE	1000:0EAE	func	sub_10EAE	vga_wait_vretrace	likely		52 BA DA 03 EC A8 08 75 FB EC A8 08 74 FB 5A C3	
+0x10EBE	1000:0EBE	func	sub_10EBE	page_show	likely		53 52 BA DA 03 EC A8 08 75 FB BA D4 03 8B 1E 6E	Points the CRTC start address at front_page, in step with the retrace.
+0x10EE4	1000:0EE4	func	sub_10EE4	kbd_flush	likely		B8 00 01 CD 16 74 07 B8 00 00 CD 16 EB F2 C3	
+0x10EF3	1000:0EF3	func	sub_10EF3	interrupts_install	likely		B8 09 35 CD 21 89 1E 76 01 8C 06 78 01 B8 1C 35	Hooks INT 09h, 1Ch and 24h.
+0x10F2A	1000:0F2A	func	sub_10F2A	interrupts_restore	likely		1E C5 16 76 01 B8 09 25 CD 21 1F 1E C5 16 7A 01	
+0x10F41	1000:0F41	func		tick_isr	likely		2E FF 06 1E 00 CF	INT 1Ch: counts page_wait_ticks up.
+0x10F47	1000:0F47	func		keyboard_isr	likely		1E 50 B8 02 11 8E D8 80 3E 45 01 02 74 0B E4 60	INT 09h: Space sets bit 7 of skip_flags.
+0x10F68	1000:0F68	func		critical_error_isr	likely		1E B8 02 11 8E D8 C7 06 7E 01 FF FF 1F B0 00 CF	INT 24h: marks file_handle failed and ignores the error.
+0x10F78	1000:0F78	func	sub_10F78	music_start	likely		80 3E 45 01 00 74 13 8E 06 6A 00 26 80 3E 09 00	Asks the sound driver for tune 1 unless it is already playing.
+0x10F93	1000:0F93	func	sub_10F93	music_stop	likely		8E 06 6A 00 26 C7 06 08 00 FF 00 B8 00 00 8E C0	
+0x10FB0	1000:0FB0	func	sub_10FB0	timer_install	likely		FA 06 B8 08 35 CD 21 BF 10 00 2E 89 1D 2E 8C 45	Hooks INT 08h and programs the PIT to 5CECh.
+0x10FDC	1000:0FDC	func	sub_10FDC	timer_restore	likely		FA 1E 2E C5 16 10 00 B8 08 25 CD 21 B0 36 E6 43	
+0x10FF5	1000:0FF5	func		timer_isr	likely		50 1E 53 51 52 57 56 06 2E FF 1E 14 00 07 5E 5F	Calls the sound driver's tick; chains to the BIOS handler at its original rate.
+0x11020	1102:0000	data	word_11020	flame_frame	likely	2		
+0x11022	1102:0002	data		path_cadaver_ini	likely	12		
+0x1102E	1102:000E	data	aAdlibBin	path_adlib_bin	likely	10		
+0x11038	1102:0018	data	aBeeperBin	path_beeper_bin	likely	11		
+0x11043	1102:0023	data	aRolandBin	path_roland_bin	likely	11		
+0x1104E	1102:002E	data	aSblasterBin	path_sblaster_bin	likely	13		
+0x1105B	1102:003B	data	aLoading2Pc1	path_loading2_pc1	likely	13		
+0x11068	1102:0048	data	aFont2Spr	path_font2_spr	likely	10		
+0x11072	1102:0052	data	aFlameDat	path_flame_dat	likely	10		
+0x1107C	1102:005C	data		file_cadaver_ini	likely	1		File record: name, byte count, type, load segment.
+0x11084	1102:0064	data	word_11084	file_sound_driver	likely	2		
+0x11086	1102:0066	data	word_11086	file_sound_driver_size	likely	2		
+0x1108A	1102:006A	data	word_1108A	sound_driver_segment	likely	2		
+0x1108C	1102:006C	data		file_backdrop	likely	1		
+0x11094	1102:0074	data		file_font	likely	1		
+0x1109A	1102:007A	data	word_1109A	font_segment	likely	2		
+0x1109C	1102:007C	data		file_flames	likely	1		
+0x110A2	1102:0082	data	word_110A2	flames_segment	likely	2		
+0x110A4	1102:0084	data		file_load_list	likely	1		
+0x110AE	1102:008E	data		sound_driver_variants	likely	1		Name and size for each sound card.
+0x110BE	1102:009E	data		msg_video_mode	likely	1		
+0x110D5	1102:00B5	data		msg_no_sound_card	likely	1		
+0x110EA	1102:00CA	data		msg_no_key_disk	likely	1		
+0x110FD	1102:00DD	data		msg_disk_error	likely	1		
+0x11108	1102:00E8	data		crtc_mode_table	likely	1		
+0x11121	1102:0101	data	byte_11121	seq_clocking_mode	likely	1		
+0x11122	1102:0102	data	byte_11122	misc_output_value	likely	1		
+0x11123	1102:0103	data		ega_palette_buffer	likely	1		
+0x11134	1102:0114	data		vga_dac_buffer	likely	1		
+0x11164	1102:0144	data	byte_11164	video_type	likely	1		
+0x11165	1102:0145	data	byte_11165	intro_state	likely	1		
+0x11166	1102:0146	data	byte_11166	skip_flags	likely	1		
+0x11168	1102:0148	data		backdrop_palette_st	likely	1		
+0x11188	1102:0168	data	word_11188	palette_hide_fn	likely	2		
+0x1118A	1102:016A	data	word_1118A	show_page_fn	likely	2		
+0x1118C	1102:016C	data	word_1118C	back_page	likely	2		
+0x1118E	1102:016E	data	word_1118E	front_page	likely	2		
+0x11190	1102:0170	data	word_11190	page_a	likely	2		
+0x11192	1102:0172	data	word_11192	page_b	likely	2		
+0x11194	1102:0174	data	word_11194	offscreen_page	likely	2		
+0x11196	1102:0176	data	dword_11196	old_int9_vector	likely	4		
+0x1119A	1102:017A	data	dword_1119A	old_int1c_vector	likely	4		
+0x1119E	1102:017E	data	word_1119E	file_handle	likely	2		
+0x111A0	1102:0180	data	word_111A0	decode_segment	likely	2		
+0x111A2	1102:0182	data		title_text	likely	1		
+0x120FE	1102:10DE	data		story_text	likely	1		

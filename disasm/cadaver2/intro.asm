@@ -26,65 +26,35 @@ seg000          segment byte public 'CODE' use16
                 assume cs:seg000
                 assume es:nothing, ss:nothing, ds:dseg, fs:nothing, gs:nothing
                 db 10h dup(0)
-dword_10010     dd 0                    ; DATA XREF: sub_1103D+2↓r
-                                        ; seg000:108D↓r
-dword_10014     dd 0                    ; DATA XREF: seg000:106A↓r
+old_int8_vector dd 0                    ; DATA XREF: timer_restore+2↓r
+                                        ; timer_isr+37↓r
+sound_driver_tick_ptr dd 0              ; DATA XREF: timer_isr+14↓r
                                         ; start+D8↓w
-byte_10018      db 4, 0                 ; DATA XREF: start+E0↓r
-word_1001A      dw 0                    ; DATA XREF: start+DC↓w
-byte_1001C      db 2 dup(0)             ; DATA XREF: seg000:loc_1107A↓w
-word_1001E      dw 0                    ; DATA XREF: sub_101EE:loc_101F1↓w
-                                        ; sub_101EE:loc_10285↓r ...
-word_10020      dw 0                    ; DATA XREF: sub_10542+27↓w
-                                        ; sub_10542+34↓w ...
-word_10022      dw 0                    ; DATA XREF: sub_1039B+19↓w
-                                        ; sub_1039B+45↓r ...
+sound_driver_init_ptr dd 4              ; DATA XREF: start+E0↓r
+                                        ; start+DC↓w
+timer_chain_accum db 2 dup(0)           ; DATA XREF: timer_isr:loc_1107A↓w
+page_wait_ticks dw 0                    ; DATA XREF: story_roll_run:loc_101F1↓w
+                                        ; story_roll_run:loc_10285↓r ...
+                                        ; Started at -540 and counted up by tick_isr.
+flame_blit_kernel dw 0                  ; DATA XREF: flame_blit+27↓w
+                                        ; flame_blit+34↓w ...
+blit_saved_cx   dw 0                    ; DATA XREF: glyph_blit+19↓w
+                                        ; glyph_blit+45↓r ...
                 align 8
-word_10028      dw 0                    ; DATA XREF: sub_1039B+1E↓w
-                                        ; sub_1039B+4A↓r ...
-                db 22h dup(0), 2Eh, 21h, 2Ah, 23h, 24h, 27h, 26h, 1Eh
-                db 28h, 29h, 2Ah, 2Bh, 1Bh, 1Dh, 1Ah, 26h, 1Ah, 1Bh, 1Ch
+blit_saved_di   dw 0                    ; DATA XREF: glyph_blit+1E↓w
+                                        ; glyph_blit+4A↓r ...
+                db    0
+                db    0
+char_glyph_table db 20h dup(0), 2Eh, 21h, 2Ah, 23h, 24h, 27h, 26h, 1Eh
+                                        ; DATA XREF: story_roll_run+33↓r
+                db 28h, 29h, 2Ah, 2Bh, 1Bh, 1Dh, 1Ah, 26h, 1Ah, 1Bh, 1Ch ; Glyph number for each character code.
                 db 1Dh, 1Eh, 1Fh, 20h, 21h, 22h, 23h, 3Ah, 3Bh, 3Ch, 3Dh
-                db 3Eh, 1Ch, 40h, 0, 1, 2, 3, 4, 5, 6, 7, 8
-
-; =============== S U B R O U T I N E =======================================
-
-
-sub_10076       proc near               ; CODE XREF: sub_10542+24↓p
-                or      [bp+si], cx
-                or      cx, [si]
-                or      ax, 0F0Eh
-                adc     [bx+di], dl
-                adc     dl, [bp+di]
-                adc     al, 15h
-                push    ss
-                pop     ss
-                sbb     [bx+di], bl
-                pop     bx
-                pop     sp
-                pop     bp
-                pop     si
-                sub     [bx], ah
-                add     [bx+di], al
-                add     al, [bp+di]
-                add     al, 5
-                push    es
-                pop     es
-                or      [bx+di], cl
-                or      cl, [bp+di]
-                or      al, 0Dh
-                push    cs
-                movups  xmm2, xmmword ptr [bx+di]
-                adc     dl, [bp+di]
-                adc     al, 15h
-                push    ss
-                pop     ss
-                sbb     [bx+di], bl
-                jnp     short near ptr loc_10124+1
-                jge     short loc_10129
-sub_10076       endp ; sp-analysis failed
-
-                assume ss:seg002, ds:nothing
+                db 3Eh, 1Ch, 40h, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0Ah, 0Bh
+                db 0Ch, 0Dh, 0Eh, 0Fh, 10h, 11h, 12h, 13h, 14h, 15h, 16h
+                db 17h, 18h, 19h, 5Bh, 5Ch, 5Dh, 5Eh, 28h, 27h, 0, 1, 2
+                db 3, 4, 5, 6, 7, 8, 9, 0Ah, 0Bh, 0Ch, 0Dh, 0Eh, 0Fh, 10h
+                db 11h, 12h, 13h, 14h, 15h, 16h, 17h, 18h, 19h, 7Bh, 7Ch
+                db 7Dh, 7Eh
 
 ; =============== S U B R O U T I N E =======================================
 
@@ -93,7 +63,6 @@ sub_10076       endp ; sp-analysis failed
 start           proc near
                 mov     ax, seg dseg
                 mov     ds, ax
-                assume ds:dseg
                 mov     ax, ss
                 add     ax, 40h ; '@'
                 mov     bx, 66h ; 'f'
@@ -101,13 +70,13 @@ start           proc near
                 mov     es, ax
                 assume es:nothing
                 call    load_file_record ; Counterpart of Cadaver 1's load_file_record (open/read/close of the file described by the record at ds:bx); [matched by structure, not signature].
-                cmp     word_117EC, 0
+                cmp     file_handle, 0
                 jns     short loc_100CA
                 jmp     loc_10163
 ; ---------------------------------------------------------------------------
 
 loc_100CA:                              ; CODE XREF: start+1A↑j
-                mov     byte_117B5, 1
+                mov     music_enabled, 1 ; Cleared when the sound letter in cadaver.ini is none of A, R, S, T or B; the sound driver is then not used.
                 mov     al, es:0
                 cmp     al, 41h ; 'A'
                 jz      short loc_100F6
@@ -119,7 +88,7 @@ loc_100CA:                              ; CODE XREF: start+1A↑j
                 jz      short loc_100F1
                 cmp     al, 42h ; 'B'
                 jz      short loc_100EC
-                mov     byte_117B5, 0
+                mov     music_enabled, 0 ; Cleared when the sound letter in cadaver.ini is none of A, R, S, T or B; the sound driver is then not used.
 
 loc_100EC:                              ; CODE XREF: start+3A↑j
                 mov     si, 9Ch
@@ -147,9 +116,9 @@ loc_10100:                              ; CODE XREF: start+32↑j
 loc_10103:                              ; CODE XREF: start+44↑j
                                         ; start+49↑j ...
                 lodsw
-                mov     word_116CE, ax
+                mov     file_sound_driver, ax
                 lodsw
-                mov     word_116D0, ax
+                mov     file_sound_driver_size, ax
                 mov     al, 0Ah
                 mov     di, 0
                 repne scasb
@@ -164,25 +133,22 @@ loc_10103:                              ; CODE XREF: start+44↑j
 ; ---------------------------------------------------------------------------
 
 loc_10124:                              ; CODE XREF: start+6C↑j
-                                        ; sub_10076+31↑j
-                mov     byte_117B2, 4
-
-loc_10129:                              ; CODE XREF: sub_10076+33↑j
+                mov     video_type, 4
                 jmp     short loc_10163
 ; ---------------------------------------------------------------------------
 
 loc_1012B:                              ; CODE XREF: start+70↑j
-                mov     byte_117B2, 8
+                mov     video_type, 8
                 jmp     short loc_10163
 ; ---------------------------------------------------------------------------
 
 loc_10132:                              ; CODE XREF: start+74↑j
-                mov     byte_117B2, 7
+                mov     video_type, 7
                 jmp     short loc_10163
 ; ---------------------------------------------------------------------------
 
 loc_10139:                              ; CODE XREF: load_file_record:loc_10971↓j
-                call    sub_10F8B
+                call    interrupts_restore
                 mov     ax, 3
                 int     10h             ; - VIDEO - SET VIDEO MODE
                                         ; AL = mode
@@ -196,7 +162,7 @@ loc_10139:                              ; CODE XREF: load_file_record:loc_10971�
 ; ---------------------------------------------------------------------------
 
 loc_1014E:                              ; CODE XREF: start+E7↓j
-                call    sub_10F8B
+                call    interrupts_restore
                 mov     ax, 3
                 int     10h             ; - VIDEO - SET VIDEO MODE
                                         ; AL = mode
@@ -210,51 +176,51 @@ loc_1014E:                              ; CODE XREF: start+E7↓j
 ; ---------------------------------------------------------------------------
 
 loc_10163:                              ; CODE XREF: start+1C↑j
-                                        ; start:loc_10129↑j ...
-                call    sub_10E15
-                call    sub_10F54
+                                        ; start+7E↑j ...
+                call    video_init
+                call    interrupts_install ; Hooks INT 09h, 1Ch and 24h.
                 mov     si, 8Eh
-                call    sub_10903
-                mov     word_117EE, cx
+                call    file_list_alloc_segments ; Gives each file record in the list at ds:si a load segment, above the stack.
+                mov     decode_segment, cx
                 mov     si, 8Eh
-                call    sub_109B8
-                cmp     byte_117B5, 0
+                call    file_list_load  ; Loads every file in the list at ds:si; record type 8 = font, 10h = flames, converted after loading.
+                cmp     music_enabled, 0 ; Cleared when the sound letter in cadaver.ini is none of A, R, S, T or B; the sound driver is then not used.
                 jz      short loc_10194
-                mov     ax, word_116D4
-                mov     word ptr cs:dword_10014+2, ax
-                mov     cs:word_1001A, ax
-                call    dword ptr cs:byte_10018
+                mov     ax, sound_driver_segment
+                mov     word ptr cs:sound_driver_tick_ptr+2, ax
+                mov     word ptr cs:sound_driver_init_ptr+2, ax
+                call    cs:sound_driver_init_ptr
                 cmp     al, 0
                 jz      short loc_1014E
 
 loc_10194:                              ; CODE XREF: start+D3↑j
-                call    sub_11011
-                inc     byte_117B3
+                call    timer_install   ; Hooks INT 08h and programs the PIT to 5CECh.
+                inc     intro_state
                 mov     bx, 76h ; 'v'
-                mov     di, word_117E2
+                mov     di, offscreen_page
                 call    pc1_decode_and_draw ; Runs pc1_lz_decode, copies the 16-word ST palette to ds:0148h and draws the 4000 interleaved 16-pixel groups to VGA planes 0..3 (map mask 1,2,4,8). [ported from cadaver1/intro 0x10b57 by sig16 match]
-                call    sub_10C04
+                call    backdrop_copy_to_back_page ; Copies the whole off-screen page to the back page (write mode 1).
                 mov     si, 156h
-                call    word_117D8
-                call    sub_10C04
+                call    show_page_fn
+                call    backdrop_copy_to_back_page ; Copies the whole off-screen page to the back page (write mode 1).
                 mov     si, 156h
-                call    word_117D8
-                mov     byte_117B4, 0
+                call    show_page_fn
+                mov     skip_flags, 0
 
 loc_101BE:                              ; CODE XREF: start+11E↓j
                 mov     bp, 190h
-                call    sub_101EE
-                test    byte_117B4, 80h
+                call    story_roll_run  ; Text interpreter for the title page and the story: types the string at ds:bp into the off-screen window, scrolls on CR, waits on !, ends on #.
+                test    skip_flags, 80h
                 jz      short loc_101BE
-                inc     byte_117B3
-                mov     byte_117B4, 0
+                inc     intro_state
+                mov     skip_flags, 0
                 mov     bx, 190h
                 mov     bp, 111Bh
-                call    sub_101EE
-                call    sub_10F45
-                call    sub_10FF4
-                call    sub_1103D
-                call    sub_10F8B
+                call    story_roll_run  ; Text interpreter for the title page and the story: types the string at ds:bp into the off-screen window, scrolls on CR, waits on !, ends on #.
+                call    kbd_flush
+                call    music_stop
+                call    timer_restore
+                call    interrupts_restore
                 mov     ax, 4C00h
                 int     21h             ; DOS - 2+ - QUIT WITH EXIT CODE (EXIT)
 start           endp                    ; AL = exit code
@@ -262,22 +228,23 @@ start           endp                    ; AL = exit code
 
 ; =============== S U B R O U T I N E =======================================
 
+; Text interpreter for the title page and the story: types the string at ds:bp into the off-screen window, scrolls on CR, waits on !, ends on #.
 
-sub_101EE       proc near               ; CODE XREF: start+116↑p
+story_roll_run  proc near               ; CODE XREF: start+116↑p
                                         ; start+12F↑p
                 mov     dx, 0A0h
 
-loc_101F1:                              ; CODE XREF: sub_101EE+A0↓j
-                mov     cs:word_1001E, 0FDE4h
+loc_101F1:                              ; CODE XREF: story_roll_run+A0↓j
+                mov     cs:page_wait_ticks, 0FDE4h ; Started at -540 and counted up by tick_isr.
                 mov     cx, 44h ; 'D'
                 mov     si, bp
-                mov     di, word_117E2
-                mov     es, word_116E4
+                mov     di, offscreen_page
+                mov     es, font_segment
                 assume es:nothing
 
-loc_10205:                              ; CODE XREF: sub_101EE+1F↓j
-                                        ; sub_101EE+46↓j ...
-                call    sub_10EEC
+loc_10205:                              ; CODE XREF: story_roll_run+1F↓j
+                                        ; story_roll_run+46↓j ...
+                call    joystick_fire_poll ; Sets bit 7 of skip_flags when a joystick button is down.
                 lodsb
                 mov     ah, 0
                 cmp     al, 0Ah
@@ -291,115 +258,117 @@ loc_10205:                              ; CODE XREF: sub_101EE+1F↓j
                 cmp     al, 23h ; '#'
                 jz      short locret_10291
                 mov     bx, ax
-                mov     al, cs:[bx+2Ch]
+                mov     al, cs:char_glyph_table[bx] ; Glyph number for each character code.
                 push    cx
                 push    dx
                 push    si
                 push    di
-                call    sub_1039B
+                call    glyph_blit      ; Draws one 6 by 6 glyph: mask kernel, then the OR kernel once per plane.
                 pop     di
                 pop     si
                 pop     dx
                 pop     cx
 
-loc_10231:                              ; CODE XREF: sub_101EE+27↑j
+loc_10231:                              ; CODE XREF: story_roll_run+27↑j
                 add     cx, 6
                 jmp     short loc_10205
 ; ---------------------------------------------------------------------------
 
-loc_10236:                              ; CODE XREF: sub_101EE+23↑j
+loc_10236:                              ; CODE XREF: story_roll_run+23↑j
                 push    dx
                 push    si
                 push    di
-                call    sub_10292
+                call    story_roll_scroll_line ; On CR: scrolls the window up 6 pixels, one step per retrace with the flames animating, then moves the off-screen copy up a line.
                 pop     di
                 pop     si
                 pop     dx
-                test    byte_117B4, 80h
+                test    skip_flags, 80h
                 jnz     short locret_10291
                 mov     cx, 44h
-                mov     es, word_116E4
+                mov     es, font_segment
                 jmp     short loc_10205
 ; ---------------------------------------------------------------------------
 
-loc_1024F:                              ; CODE XREF: sub_101EE+2B↑j
+loc_1024F:                              ; CODE XREF: story_roll_run+2B↑j
                 mov     bp, si
                 mov     si, di
                 add     si, 648h
                 push    dx
 
-loc_10258:                              ; CODE XREF: sub_101EE+9D↓j
-                call    sub_102C0
-                call    sub_102C0
-                call    sub_10322
+loc_10258:                              ; CODE XREF: story_roll_run+9D↓j
+                call    window_scroll_step ; Copies the 24 by 120 byte text window from the off-screen page to the back page with EGA write mode 1.
+                call    window_scroll_step ; Copies the 24 by 120 byte text window from the off-screen page to the back page with EGA write mode 1.
+                call    flames_draw_step ; Draws both candle flames into the back page and advances the frame (0..5).
                 push    bx
-                mov     ax, word_117DC
-                mov     bx, word_117DA
-                mov     word_117DA, ax
-                mov     word_117DC, bx
-                call    sub_10F1F
+                mov     ax, front_page
+                mov     bx, back_page
+                mov     back_page, ax
+                mov     front_page, bx
+                call    page_show       ; Points the CRTC start address at front_page, in step with the retrace.
                 pop     bx
-                cmp     byte_117B3, 0
+                cmp     intro_state, 0
                 jz      short loc_10285
-                call    sub_10EEC
-                test    byte_117B4, 80h
+                call    joystick_fire_poll ; Sets bit 7 of skip_flags when a joystick button is down.
+                test    skip_flags, 80h
                 jnz     short loc_1028D
 
-loc_10285:                              ; CODE XREF: sub_101EE+8B↑j
-                cmp     cs:word_1001E, 0
+loc_10285:                              ; CODE XREF: story_roll_run+8B↑j
+                cmp     cs:page_wait_ticks, 0 ; Started at -540 and counted up by tick_isr.
                 js      short loc_10258
 
-loc_1028D:                              ; CODE XREF: sub_101EE+95↑j
+loc_1028D:                              ; CODE XREF: story_roll_run+95↑j
                 pop     dx
                 jmp     loc_101F1
 ; ---------------------------------------------------------------------------
 
-locret_10291:                           ; CODE XREF: sub_101EE+2F↑j
-                                        ; sub_101EE+56↑j
+locret_10291:                           ; CODE XREF: story_roll_run+2F↑j
+                                        ; story_roll_run+56↑j
                 retn
-sub_101EE       endp
+story_roll_run  endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; On CR: scrolls the window up 6 pixels, one step per retrace with the flames animating, then moves the off-screen copy up a line.
 
-sub_10292       proc near               ; CODE XREF: sub_101EE+4B↑p
+story_roll_scroll_line proc near        ; CODE XREF: story_roll_run+4B↑p
                 push    bp
                 mov     si, di
                 add     si, 648h
                 mov     bp, 6
 
-loc_1029C:                              ; CODE XREF: sub_10292+27↓j
-                call    sub_102C0
-                call    sub_10322
+loc_1029C:                              ; CODE XREF: story_roll_scroll_line+27↓j
+                call    window_scroll_step ; Copies the 24 by 120 byte text window from the off-screen page to the back page with EGA write mode 1.
+                call    flames_draw_step ; Draws both candle flames into the back page and advances the frame (0..5).
                 push    bx
-                mov     ax, word_117DC
-                mov     bx, word_117DA
-                mov     word_117DA, ax
-                mov     word_117DC, bx
-                call    sub_10F1F
+                mov     ax, front_page
+                mov     bx, back_page
+                mov     back_page, ax
+                mov     front_page, bx
+                call    page_show       ; Points the CRTC start address at front_page, in step with the retrace.
                 pop     bx
                 add     si, 28h ; '('
                 dec     bp
                 jnz     short loc_1029C
-                call    sub_102F3
+                call    offscreen_scroll_line ; Moves the off-screen text window up 6 lines.
                 pop     bp
                 retn
-sub_10292       endp
+story_roll_scroll_line endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Copies the 24 by 120 byte text window from the off-screen page to the back page with EGA write mode 1.
 
-sub_102C0       proc near               ; CODE XREF: sub_101EE:loc_10258↑p
-                                        ; sub_101EE+6D↑p ...
+window_scroll_step proc near            ; CODE XREF: story_roll_run:loc_10258↑p
+                                        ; story_roll_run+6D↑p ...
                 push    ds
                 push    si
                 mov     dx, 3CEh
                 mov     ax, 105h
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
                                         ; unknown register
-                mov     di, word_117DA
+                mov     di, back_page
                 add     di, 648h
                 mov     dl, 78h ; 'x'
                 mov     ax, 0A000h
@@ -408,7 +377,7 @@ sub_102C0       proc near               ; CODE XREF: sub_101EE:loc_10258↑p
                 mov     es, ax
                 assume es:nothing
 
-loc_102DA:                              ; CODE XREF: sub_102C0+27↓j
+loc_102DA:                              ; CODE XREF: window_scroll_step+27↓j
                 mov     cx, 18h
                 rep movsb
                 add     si, 10h
@@ -428,13 +397,14 @@ loc_102DA:                              ; CODE XREF: sub_102C0+27↓j
                 pop     ds
                 assume ds:dseg
                 retn
-sub_102C0       endp
+window_scroll_step endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Moves the off-screen text window up 6 lines.
 
-sub_102F3       proc near               ; CODE XREF: sub_10292+29↑p
+offscreen_scroll_line proc near         ; CODE XREF: story_roll_scroll_line+29↑p
                 push    ds
                 mov     dx, 3CEh
                 mov     ax, 105h
@@ -448,7 +418,7 @@ sub_102F3       proc near               ; CODE XREF: sub_10292+29↑p
                 assume ds:nothing
                 mov     es, ax
 
-loc_1030A:                              ; CODE XREF: sub_102F3+24↓j
+loc_1030A:                              ; CODE XREF: offscreen_scroll_line+24↓j
                 mov     cx, 18h
                 rep movsb
                 add     si, 10h
@@ -467,48 +437,50 @@ loc_1030A:                              ; CODE XREF: sub_102F3+24↓j
                 pop     ds
                 assume ds:dseg
                 retn
-sub_102F3       endp
+offscreen_scroll_line endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Draws both candle flames into the back page and advances the frame (0..5).
 
-sub_10322       proc near               ; CODE XREF: sub_101EE+70↑p
-                                        ; sub_10292+D↑p
+flames_draw_step proc near              ; CODE XREF: story_roll_run+70↑p
+                                        ; story_roll_scroll_line+D↑p
                 push    si
                 push    di
-                mov     ax, word_11660
+                mov     ax, flame_frame
                 mov     cx, 0Eh
                 mov     dx, 14h
-                mov     di, word_117DA
-                call    sub_10542
-                mov     ax, word_11660
+                mov     di, back_page
+                call    flame_blit      ; Draws one flame frame: mask kernel, then the copy kernel (kept in flame_blit_kernel) once per plane.
+                mov     ax, flame_frame
                 add     ax, 2
                 cmp     ax, 6
                 jb      short loc_10342
                 sub     ax, 6
 
-loc_10342:                              ; CODE XREF: sub_10322+1B↑j
+loc_10342:                              ; CODE XREF: flames_draw_step+1B↑j
                 mov     cx, 128h
                 mov     dx, 14h
-                mov     di, word_117DA
-                call    sub_10542
-                inc     word_11660
-                cmp     word_11660, 6
+                mov     di, back_page
+                call    flame_blit      ; Draws one flame frame: mask kernel, then the copy kernel (kept in flame_blit_kernel) once per plane.
+                inc     flame_frame
+                cmp     flame_frame, 6
                 jb      short loc_10360
-                mov     word_11660, 0
+                mov     flame_frame, 0
 
-loc_10360:                              ; CODE XREF: sub_10322+36↑j
+loc_10360:                              ; CODE XREF: flames_draw_step+36↑j
                 pop     di
                 pop     si
                 retn
-sub_10322       endp
+flames_draw_step endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Source, destination and mask kernel (aligned or shifted) for glyph_blit.
 
-sub_10363       proc near               ; CODE XREF: sub_1039B+2↓p
+glyph_blit_setup proc near              ; CODE XREF: glyph_blit+2↓p
                 shl     ax, 1
                 shl     ax, 1
                 shl     ax, 1
@@ -533,22 +505,23 @@ sub_10363       proc near               ; CODE XREF: sub_1039B+2↓p
                 jz      short loc_10392
                 mov     bx, 48Fh
 
-loc_10392:                              ; CODE XREF: sub_10363+2A↑j
+loc_10392:                              ; CODE XREF: glyph_blit_setup+2A↑j
                 sar     ax, 1
                 sar     ax, 1
                 sar     ax, 1
                 add     di, ax
                 retn
-sub_10363       endp
+glyph_blit_setup endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Draws one 6 by 6 glyph: mask kernel, then the OR kernel once per plane.
 
-sub_1039B       proc near               ; CODE XREF: sub_101EE+3C↑p
+glyph_blit      proc near               ; CODE XREF: story_roll_run+3C↑p
                 push    ds
                 push    bp
-                call    sub_10363
+                call    glyph_blit_setup ; Source, destination and mask kernel (aligned or shifted) for glyph_blit.
                 mov     dx, 3CEh
                 mov     ax, 7
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
@@ -563,15 +536,15 @@ sub_1039B       proc near               ; CODE XREF: sub_101EE+3C↑p
                 mov     ax, 0A000h
                 mov     ds, ax
                 assume ds:nothing
-                mov     cs:word_10022, cx
-                mov     cs:word_10028, di
+                mov     cs:blit_saved_cx, cx
+                mov     cs:blit_saved_di, di
                 call    bx
                 mov     ax, 46Dh
                 cmp     bx, 44Fh
                 jz      short loc_103CC
                 mov     ax, 4C2h
 
-loc_103CC:                              ; CODE XREF: sub_1039B+2C↑j
+loc_103CC:                              ; CODE XREF: glyph_blit+2C↑j
                 mov     bx, ax
                 mov     dx, 3CEh
                 mov     ax, 3
@@ -592,8 +565,8 @@ loc_103CC:                              ; CODE XREF: sub_1039B+2C↑j
                 mov     ax, 102h
                 out     dx, ax          ; EGA: sequencer address reg
                                         ; unknown register
-                mov     cx, cs:word_10022
-                mov     di, cs:word_10028
+                mov     cx, cs:blit_saved_cx
+                mov     di, cs:blit_saved_di
                 call    bx
                 mov     dx, 3CEh
                 mov     ax, 104h
@@ -603,8 +576,8 @@ loc_103CC:                              ; CODE XREF: sub_1039B+2C↑j
                 mov     ax, 202h
                 out     dx, ax          ; EGA: sequencer address reg
                                         ; unknown register
-                mov     cx, cs:word_10022
-                mov     di, cs:word_10028
+                mov     cx, cs:blit_saved_cx
+                mov     di, cs:blit_saved_di
                 call    bx
                 mov     dx, 3CEh
                 mov     ax, 204h
@@ -614,8 +587,8 @@ loc_103CC:                              ; CODE XREF: sub_1039B+2C↑j
                 mov     ax, 402h
                 out     dx, ax          ; EGA: sequencer address reg
                                         ; unknown register
-                mov     cx, cs:word_10022
-                mov     di, cs:word_10028
+                mov     cx, cs:blit_saved_cx
+                mov     di, cs:blit_saved_di
                 call    bx
                 mov     dx, 3CEh
                 mov     ax, 304h
@@ -625,8 +598,8 @@ loc_103CC:                              ; CODE XREF: sub_1039B+2C↑j
                 mov     ax, 802h
                 out     dx, ax          ; EGA: sequencer address reg
                                         ; unknown register
-                mov     cx, cs:word_10022
-                mov     di, cs:word_10028
+                mov     cx, cs:blit_saved_cx
+                mov     di, cs:blit_saved_di
                 call    bx
                 mov     dx, 3CEh
                 mov     ax, 0F07h
@@ -644,9 +617,13 @@ loc_103CC:                              ; CODE XREF: sub_1039B+2C↑j
                 pop     ds
                 assume ds:dseg
                 retn
-sub_1039B       endp
+glyph_blit      endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+
+glyph_mask_aligned proc near
                 mov     al, 3
                 mov     bp, 28h ; '('
                 and     [di], al
@@ -662,7 +639,13 @@ sub_1039B       endp
                 and     [di], al
                 add     di, bp
                 retn
-; ---------------------------------------------------------------------------
+glyph_mask_aligned endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+
+glyph_or_aligned proc near
                 mov     bp, 50h ; 'P'
                 lods    word ptr es:[si]
                 or      [di], al
@@ -678,7 +661,13 @@ sub_1039B       endp
                 add     di, bp
                 add     si, 2
                 retn
-; ---------------------------------------------------------------------------
+glyph_or_aligned endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+
+glyph_mask_shifted proc near
                 mov     ax, 0FF03h
                 ror     ax, cl
                 mov     bp, 28h ; '('
@@ -701,7 +690,13 @@ sub_1039B       endp
                 and     [di+1], ah
                 add     di, bp
                 retn
-; ---------------------------------------------------------------------------
+glyph_mask_shifted endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+
+glyph_or_shifted proc near
                 mov     bp, 50h ; 'P'
                 lods    word ptr es:[si]
                 mov     dx, 0
@@ -729,11 +724,14 @@ sub_1039B       endp
                 add     di, bp
                 add     si, 2
                 retn
+glyph_or_shifted endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
+; Source segment (flame frame), destination and mask kernel for flame_blit.
 
-sub_104FF       proc near               ; CODE XREF: sub_10542+2↓p
+flame_blit_setup proc near              ; CODE XREF: flame_blit+2↓p
                 push    bx
                 shl     ax, 1
                 mov     bx, ax
@@ -741,7 +739,7 @@ sub_104FF       proc near               ; CODE XREF: sub_10542+2↓p
                 add     ax, bx
                 pop     bx
                 shl     ax, 1
-                add     ax, word_116EC
+                add     ax, flames_segment
                 mov     es, ax
                 assume es:nothing
                 mov     bp, cx
@@ -763,24 +761,25 @@ sub_104FF       proc near               ; CODE XREF: sub_10542+2↓p
                 jz      short loc_10537
                 mov     bx, 667h
 
-loc_10537:                              ; CODE XREF: sub_104FF+33↑j
+loc_10537:                              ; CODE XREF: flame_blit_setup+33↑j
                 mov     ax, bp
                 sar     ax, 1
                 sar     ax, 1
                 sar     ax, 1
                 add     di, ax
                 retn
-sub_104FF       endp
+flame_blit_setup endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Draws one flame frame: mask kernel, then the copy kernel (kept in flame_blit_kernel) once per plane.
 
-sub_10542       proc near               ; CODE XREF: sub_10322+F↑p
-                                        ; sub_10322+2A↑p
+flame_blit      proc near               ; CODE XREF: flames_draw_step+F↑p
+                                        ; flames_draw_step+2A↑p
                 push    ds
                 push    bp
-                call    sub_104FF
+                call    flame_blit_setup ; Source segment (flame frame), destination and mask kernel for flame_blit.
                 mov     dx, 3CEh
                 mov     ax, 7
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
@@ -795,17 +794,17 @@ sub_10542       proc near               ; CODE XREF: sub_10322+F↑p
                 mov     ax, 0A000h
                 mov     ds, ax
                 assume ds:nothing
-                mov     cs:word_10022, cx
-                mov     cs:word_10028, di
+                mov     cs:blit_saved_cx, cx
+                mov     cs:blit_saved_di, di
                 push    bx
-                call    bx ; sub_10076
+                call    bx              ; Glyph number for each character code.
                 pop     bx
-                mov     cs:word_10020, 60Bh
+                mov     cs:flame_blit_kernel, 60Bh
                 cmp     bx, 60Ah
                 jz      short loc_1057D
-                mov     cs:word_10020, 762h
+                mov     cs:flame_blit_kernel, 762h
 
-loc_1057D:                              ; CODE XREF: sub_10542+32↑j
+loc_1057D:                              ; CODE XREF: flame_blit+32↑j
                 mov     dx, 3CEh
                 mov     ax, 3
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
@@ -825,9 +824,9 @@ loc_1057D:                              ; CODE XREF: sub_10542+32↑j
                 mov     ax, 102h
                 out     dx, ax          ; EGA: sequencer address reg
                                         ; unknown register
-                mov     cx, cs:word_10022
-                mov     di, cs:word_10028
-                call    cs:word_10020
+                mov     cx, cs:blit_saved_cx
+                mov     di, cs:blit_saved_di
+                call    cs:flame_blit_kernel
                 mov     dx, 3CEh
                 mov     ax, 104h
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
@@ -836,9 +835,9 @@ loc_1057D:                              ; CODE XREF: sub_10542+32↑j
                 mov     ax, 202h
                 out     dx, ax          ; EGA: sequencer address reg
                                         ; unknown register
-                mov     cx, cs:word_10022
-                mov     di, cs:word_10028
-                call    cs:word_10020
+                mov     cx, cs:blit_saved_cx
+                mov     di, cs:blit_saved_di
+                call    cs:flame_blit_kernel
                 mov     dx, 3CEh
                 mov     ax, 204h
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
@@ -847,9 +846,9 @@ loc_1057D:                              ; CODE XREF: sub_10542+32↑j
                 mov     ax, 402h
                 out     dx, ax          ; EGA: sequencer address reg
                                         ; unknown register
-                mov     cx, cs:word_10022
-                mov     di, cs:word_10028
-                call    cs:word_10020
+                mov     cx, cs:blit_saved_cx
+                mov     di, cs:blit_saved_di
+                call    cs:flame_blit_kernel
                 mov     dx, 3CEh
                 mov     ax, 304h
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
@@ -858,9 +857,9 @@ loc_1057D:                              ; CODE XREF: sub_10542+32↑j
                 mov     ax, 802h
                 out     dx, ax          ; EGA: sequencer address reg
                                         ; unknown register
-                mov     cx, cs:word_10022
-                mov     di, cs:word_10028
-                call    cs:word_10020
+                mov     cx, cs:blit_saved_cx
+                mov     di, cs:blit_saved_di
+                call    cs:flame_blit_kernel
                 mov     dx, 3CEh
                 mov     ax, 0F07h
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
@@ -877,11 +876,22 @@ loc_1057D:                              ; CODE XREF: sub_10542+32↑j
                 pop     ds
                 assume ds:dseg
                 retn
-sub_10542       endp
+flame_blit      endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; A bare retn: an aligned flame needs no mask.
+
+flame_mask_aligned proc near
                 retn
-; ---------------------------------------------------------------------------
+flame_mask_aligned endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+
+flame_copy_aligned proc near
                 mov     ax, ds
                 mov     bx, es
                 mov     ds, bx
@@ -941,7 +951,13 @@ sub_10542       endp
                 mov     ds, bx
                 mov     es, ax
                 retn
-; ---------------------------------------------------------------------------
+flame_copy_aligned endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+
+flame_mask_shifted proc near
                 mov     bx, 0FF00h
                 shr     bx, cl
                 mov     bp, 26h ; '&'
@@ -1091,7 +1107,13 @@ sub_10542       endp
                 and     [di], bh
                 add     di, bp
                 retn
-; ---------------------------------------------------------------------------
+flame_mask_shifted endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+
+flame_or_shifted proc near
                 mov     bx, 0FF00h
                 shr     bx, cl
                 mov     bp, 28h ; '('
@@ -1288,15 +1310,18 @@ sub_10542       endp
                 or      [di+2], dl
                 add     di, bp
                 retn
+flame_or_shifted endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
+; Gives each file record in the list at ds:si a load segment, above the stack.
 
-sub_10903       proc near               ; CODE XREF: start+C1↑p
+file_list_alloc_segments proc near      ; CODE XREF: start+C1↑p
                 mov     cx, ss
                 add     cx, 40h ; '@'
 
-loc_10908:                              ; CODE XREF: sub_10903+20↓j
+loc_10908:                              ; CODE XREF: file_list_alloc_segments+20↓j
                 lodsw
                 cmp     ax, 0
                 js      short locret_10925
@@ -1312,9 +1337,9 @@ loc_10908:                              ; CODE XREF: sub_10903+20↓j
                 jmp     short loc_10908
 ; ---------------------------------------------------------------------------
 
-locret_10925:                           ; CODE XREF: sub_10903+9↑j
+locret_10925:                           ; CODE XREF: file_list_alloc_segments+9↑j
                 retn
-sub_10903       endp
+file_list_alloc_segments endp
 
 
 ; =============== S U B R O U T I N E =======================================
@@ -1322,8 +1347,8 @@ sub_10903       endp
 ; Counterpart of Cadaver 1's load_file_record (open/read/close of the file described by the record at ds:bx); [matched by structure, not signature].
 
 load_file_record proc near              ; CODE XREF: start+12↑p
-                                        ; sub_109B8+9↓p
-                mov     word_117EC, 0
+                                        ; file_list_load+9↓p
+                mov     file_handle, 0
                 mov     dx, [bx]
                 mov     ax, 3D00h
                 int     21h             ; DOS - 2+ - OPEN DISK FILE WITH HANDLE
@@ -1331,9 +1356,9 @@ load_file_record proc near              ; CODE XREF: start+12↑p
                                         ; AL = access mode
                                         ; 0 - read
                 jb      short loc_10971
-                cmp     word_117EC, 0
+                cmp     file_handle, 0
                 js      short loc_10971
-                mov     word_117EC, ax
+                mov     file_handle, ax
                 mov     cx, [bx+2]
                 mov     dx, [bx+6]
                 mov     bx, ax
@@ -1345,19 +1370,19 @@ load_file_record proc near              ; CODE XREF: start+12↑p
                                         ; BX = file handle, CX = number of bytes to read
                                         ; DS:DX -> buffer
                 jb      short loc_10958
-                call    sub_1097B
+                call    rnc_unpack_in_place ; Unpacks an RNC file over itself, saving and restoring the 32 bytes the unpacker overruns.
                 clc
 
 loc_10958:                              ; CODE XREF: load_file_record+2C↑j
                 pop     ds
                 jb      short loc_10971
-                cmp     word_117EC, 0
+                cmp     file_handle, 0
                 js      short loc_10971
                 mov     ax, 3E00h
                 int     21h             ; DOS - 2+ - CLOSE A FILE WITH HANDLE
                                         ; BX = file handle
                 jb      short loc_10971
-                cmp     word_117EC, 0
+                cmp     file_handle, 0
                 js      short loc_10971
                 retn
 ; ---------------------------------------------------------------------------
@@ -1368,13 +1393,14 @@ loc_10971:                              ; CODE XREF: load_file_record+D↑j
 load_file_record endp
 
 ; ---------------------------------------------------------------------------
-                mov     word_117EC, 0FFFFh
+                mov     file_handle, 0FFFFh
                 retn
 
 ; =============== S U B R O U T I N E =======================================
 
+; Unpacks an RNC file over itself, saving and restoring the 32 bytes the unpacker overruns.
 
-sub_1097B       proc near               ; CODE XREF: load_file_record+2E↑p
+rnc_unpack_in_place proc near           ; CODE XREF: load_file_record+2E↑p
                 push    ax
                 push    bx
                 push    cx
@@ -1390,7 +1416,7 @@ sub_1097B       proc near               ; CODE XREF: load_file_record+2E↑p
                 add     bx, ax
                 mov     cx, 10h
 
-loc_10990:                              ; CODE XREF: sub_1097B+1A↓j
+loc_10990:                              ; CODE XREF: rnc_unpack_in_place+1A↓j
                 push    word ptr [bx]
                 add     bx, 2
                 loop    loc_10990
@@ -1400,12 +1426,12 @@ loc_10990:                              ; CODE XREF: sub_1097B+1A↓j
                 push    ds
                 push    dx
                 push    cs
-                call    near ptr sub_112B0
+                call    near ptr rnc_unpack ; RNC ProPack method 1 (counterpart of rnc_unpack in GAME.EXE).
                 add     sp, 8
                 pop     bx
                 mov     cx, 10h
 
-loc_109A7:                              ; CODE XREF: sub_1097B+31↓j
+loc_109A7:                              ; CODE XREF: rnc_unpack_in_place+31↓j
                 sub     bx, 2
                 pop     word ptr [bx]
                 loop    loc_109A7
@@ -1420,14 +1446,15 @@ loc_109A7:                              ; CODE XREF: sub_1097B+31↓j
                 pop     bx
                 pop     ax
                 retn
-sub_1097B       endp ; sp-analysis failed
+rnc_unpack_in_place endp ; sp-analysis failed
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Loads every file in the list at ds:si; record type 8 = font, 10h = flames, converted after loading.
 
-sub_109B8       proc near               ; CODE XREF: start+CB↑p
-                                        ; sub_109B8+20↓j ...
+file_list_load  proc near               ; CODE XREF: start+CB↑p
+                                        ; file_list_load+20↓j ...
                 lodsw
                 cmp     ax, 0
                 js      short locret_109E8
@@ -1435,39 +1462,39 @@ sub_109B8       proc near               ; CODE XREF: start+CB↑p
                 push    bx
                 call    load_file_record ; Counterpart of Cadaver 1's load_file_record (open/read/close of the file described by the record at ds:bx); [matched by structure, not signature].
                 pop     bx
-                cmp     word_117EC, 0
+                cmp     file_handle, 0
                 js      short locret_109E8
                 cmp     word ptr [bx+4], 8
                 jz      short loc_109DA
                 cmp     word ptr [bx+4], 10h
                 jz      short loc_109E1
-                jmp     short sub_109B8
+                jmp     short file_list_load ; Loads every file in the list at ds:si; record type 8 = font, 10h = flames, converted after loading.
 ; ---------------------------------------------------------------------------
 
-loc_109DA:                              ; CODE XREF: sub_109B8+18↑j
+loc_109DA:                              ; CODE XREF: file_list_load+18↑j
                 push    si
-                call    sub_109E9
+                call    font_convert_to_planar
                 pop     si
-                jmp     short sub_109B8
+                jmp     short file_list_load ; Loads every file in the list at ds:si; record type 8 = font, 10h = flames, converted after loading.
 ; ---------------------------------------------------------------------------
 
-loc_109E1:                              ; CODE XREF: sub_109B8+1E↑j
+loc_109E1:                              ; CODE XREF: file_list_load+1E↑j
                 push    si
-                call    sub_10AA1
+                call    flames_convert_to_planar
                 pop     si
-                jmp     short sub_109B8
+                jmp     short file_list_load ; Loads every file in the list at ds:si; record type 8 = font, 10h = flames, converted after loading.
 ; ---------------------------------------------------------------------------
 
-locret_109E8:                           ; CODE XREF: sub_109B8+4↑j
-                                        ; sub_109B8+12↑j
+locret_109E8:                           ; CODE XREF: file_list_load+4↑j
+                                        ; file_list_load+12↑j
                 retn
-sub_109B8       endp
+file_list_load  endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_109E9       proc near               ; CODE XREF: sub_109B8+23↑p
+font_convert_to_planar proc near        ; CODE XREF: file_list_load+23↑p
                 mov     cx, [bx+2]
                 shr     cx, 1
                 shr     cx, 1
@@ -1476,7 +1503,7 @@ sub_109E9       proc near               ; CODE XREF: sub_109B8+23↑p
                 shr     cx, 1
                 xchg    cl, ch
 
-loc_109F8:                              ; CODE XREF: sub_109E9+53↓j
+loc_109F8:                              ; CODE XREF: font_convert_to_planar+53↓j
                 mov     dl, cl
                 mov     dh, 0
                 shl     dx, 1
@@ -1485,12 +1512,12 @@ loc_109F8:                              ; CODE XREF: sub_109E9+53↓j
                 shl     dx, 1
                 shl     dx, 1
                 mov     si, dx
-                mov     di, word_117DA
+                mov     di, back_page
                 push    cx
                 push    ds
-                mov     cx, offset aRIni ; "r.ini"
+                mov     cx, 8
                 mov     ds, word ptr [bx+6]
-                call    sub_10A46
+                call    draw_st_interleaved_bytes_to_vram ; Byte-wide form of draw_st_interleaved_to_vram, used for the font.
                 pop     ds
                 pop     cx
                 mov     al, cl
@@ -1502,10 +1529,10 @@ loc_109F8:                              ; CODE XREF: sub_109E9+53↓j
                 shl     ax, 1
                 mov     di, ax
                 mov     es, word ptr [bx+6]
-                mov     si, word_117DA
+                mov     si, back_page
                 push    cx
                 mov     cx, 8
-                call    sub_10A72
+                call    vram_read_planes_bytes ; Byte-wide form of vram_read_planes.
                 pop     cx
                 inc     cl
                 cmp     cl, ch
@@ -1516,19 +1543,21 @@ loc_109F8:                              ; CODE XREF: sub_109E9+53↓j
                                         ; read map select.
                                         ; Data bits 0-2 select map # for read mode 00.
                 retn
-sub_109E9       endp
+font_convert_to_planar endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Byte-wide form of draw_st_interleaved_to_vram, used for the font.
 
-sub_10A46       proc near               ; CODE XREF: sub_109E9+2B↑p
+draw_st_interleaved_bytes_to_vram proc near
+                                        ; CODE XREF: font_convert_to_planar+2B↑p
                 mov     ax, 0A000h
                 mov     es, ax
                 assume es:nothing
                 mov     dx, 3C4h
 
-loc_10A4E:                              ; CODE XREF: sub_10A46+25↓j
+loc_10A4E:                              ; CODE XREF: draw_st_interleaved_bytes_to_vram+25↓j
                 mov     ax, 102h
                 out     dx, ax          ; EGA: sequencer address reg
                                         ; unknown register
@@ -1553,13 +1582,14 @@ loc_10A4E:                              ; CODE XREF: sub_10A46+25↓j
                 out     dx, ax          ; EGA: sequencer address reg
                                         ; unknown register
                 retn
-sub_10A46       endp
+draw_st_interleaved_bytes_to_vram endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Byte-wide form of vram_read_planes.
 
-sub_10A72       proc near               ; CODE XREF: sub_109E9+4B↑p
+vram_read_planes_bytes proc near        ; CODE XREF: font_convert_to_planar+4B↑p
                 push    ds
                 mov     ax, 0A000h
                 mov     ds, ax
@@ -1597,26 +1627,26 @@ sub_10A72       proc near               ; CODE XREF: sub_109E9+4B↑p
                 pop     ds
                 assume ds:dseg
                 retn
-sub_10A72       endp
+vram_read_planes_bytes endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_10AA1       proc near               ; CODE XREF: sub_109B8+2A↑p
+flames_convert_to_planar proc near      ; CODE XREF: file_list_load+2A↑p
                 mov     ax, [bx+2]
                 mov     cl, 0C0h
                 div     cl
                 mov     dh, al
                 mov     dl, 0
 
-loc_10AAC:                              ; CODE XREF: sub_10AA1+43↓j
+loc_10AAC:                              ; CODE XREF: flames_convert_to_planar+43↓j
                 mov     al, dl
                 mov     ah, 0
                 mov     cl, 0C0h
                 mul     cl
                 mov     si, ax
-                mov     di, word_117DA
+                mov     di, back_page
                 mov     cx, 18h
                 push    ds
                 push    dx
@@ -1624,7 +1654,7 @@ loc_10AAC:                              ; CODE XREF: sub_10AA1+43↓j
                 call    draw_st_interleaved_to_vram ; Writes cx groups of four plane words (ST interleaved layout) from ds:si to VRAM at a000:di, selecting each plane with the sequencer map mask. [ported from cadaver1/intro 0x10a8d by sig16 match]
                 pop     dx
                 pop     ds
-                mov     si, word_117DA
+                mov     si, back_page
                 mov     al, dl
                 mov     ah, 0
                 mov     cl, 0C0h
@@ -1645,14 +1675,14 @@ loc_10AAC:                              ; CODE XREF: sub_10AA1+43↓j
                                         ; read map select.
                                         ; Data bits 0-2 select map # for read mode 00.
                 retn
-sub_10AA1       endp
+flames_convert_to_planar endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 ; Writes cx groups of four plane words (ST interleaved layout) from ds:si to VRAM at a000:di, selecting each plane with the sequencer map mask. [ported from cadaver1/intro 0x10a8d by sig16 match]
 
-draw_st_interleaved_to_vram proc near   ; CODE XREF: sub_10AA1+21↑p
+draw_st_interleaved_to_vram proc near   ; CODE XREF: flames_convert_to_planar+21↑p
                 mov     ax, 0A000h
                 mov     es, ax
                 assume es:nothing
@@ -1690,7 +1720,7 @@ draw_st_interleaved_to_vram endp
 
 ; Reads cx words from each of VGA planes 0..3 (GC read-map-select 0..3) at a000:si into es:di, one plane after the other. [ported from cadaver1/intro 0x10ab9 by sig16 match]
 
-vram_read_planes proc near              ; CODE XREF: sub_10AA1+3B↑p
+vram_read_planes proc near              ; CODE XREF: flames_convert_to_planar+3B↑p
                 push    ds
                 mov     ax, 0A000h
                 mov     ds, ax
@@ -1733,16 +1763,16 @@ vram_read_planes endp
 ; ---------------------------------------------------------------------------
 
 loc_10B49:                              ; CODE XREF: seg000:0B60↓j
-                cmp     byte_117B3, 0
+                cmp     intro_state, 0
                 jz      short loc_10B5A
-                call    sub_10EEC
-                test    byte_117B4, 80h
+                call    joystick_fire_poll ; Sets bit 7 of skip_flags when a joystick button is down.
+                test    skip_flags, 80h
                 jnz     short locret_10B69
 
 loc_10B5A:                              ; CODE XREF: seg000:0B4E↑j
-                cmp     cs:word_1001E, 0
+                cmp     cs:page_wait_ticks, 0 ; Started at -540 and counted up by tick_isr.
                 js      short loc_10B49
-                mov     cs:word_1001E, 0FFFFh
+                mov     cs:page_wait_ticks, 0FFFFh ; Started at -540 and counted up by tick_isr.
 
 locret_10B69:                           ; CODE XREF: seg000:0B58↑j
                 retn
@@ -1756,7 +1786,7 @@ pc1_lz_decode   proc near               ; CODE XREF: pc1_decode_and_draw+3↓p
                 push    bp
                 mov     si, 0
                 mov     di, 0
-                mov     dx, word_117EE
+                mov     dx, decode_segment
                 mov     es, dx
                 assume es:nothing
                 mov     ds, word ptr [bx+6]
@@ -1870,8 +1900,9 @@ pc1_decode_and_draw endp
 
 ; =============== S U B R O U T I N E =======================================
 
+; Copies the whole off-screen page to the back page (write mode 1).
 
-sub_10C04       proc near               ; CODE XREF: start+FA↑p
+backdrop_copy_to_back_page proc near    ; CODE XREF: start+FA↑p
                                         ; start+104↑p
                 push    ds
                 mov     dx, 3CEh
@@ -1879,8 +1910,8 @@ sub_10C04       proc near               ; CODE XREF: start+FA↑p
                 out     dx, ax          ; EGA: graph 1 and 2 addr reg:
                                         ; unknown register
                 mov     cx, 1F40h
-                mov     si, word_117E2
-                mov     di, word_117DA
+                mov     si, offscreen_page
+                mov     di, back_page
                 mov     ax, 0A000h
                 mov     ds, ax
                 assume ds:nothing
@@ -1897,13 +1928,13 @@ sub_10C04       proc near               ; CODE XREF: start+FA↑p
                 pop     ds
                 assume ds:dseg
                 retn
-sub_10C04       endp
+backdrop_copy_to_back_page endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_10C26       proc near               ; CODE XREF: seg000:loc_10D78↓p
+ega_palette_blank proc near             ; CODE XREF: ega_show_page:loc_10D78↓p
                 push    ds
                 pop     es
                 assume es:dseg
@@ -1916,31 +1947,31 @@ sub_10C26       proc near               ; CODE XREF: seg000:loc_10D78↓p
                 int     10h             ; - VIDEO - SET ALL PALETTE REGISTERS (Jr, PS, TANDY 1000, EGA, VGA)
                                         ; ES:DX -> 17-byte palette register list
                 retn
-sub_10C26       endp
+ega_palette_blank endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_10C3B       proc near               ; CODE XREF: seg000:loc_10DF7↓p
+vga_dac_fade_out proc near              ; CODE XREF: vga_show_page:loc_10DF7↓p
                 push    ds
                 pop     es
                 mov     dx, 122h
                 mov     si, 20h ; ' '
 
-loc_10C43:                              ; CODE XREF: sub_10C3B+4B↓j
-                call    sub_10F0F
+loc_10C43:                              ; CODE XREF: vga_dac_fade_out+4B↓j
+                call    vga_wait_vretrace
                 mov     cx, 10h
                 mov     di, dx
 
-loc_10C4B:                              ; CODE XREF: sub_10C3B+31↓j
+loc_10C4B:                              ; CODE XREF: vga_dac_fade_out+31↓j
                 mov     al, [di]
                 dec     al
                 dec     al
                 jge     short loc_10C55
                 mov     al, 0
 
-loc_10C55:                              ; CODE XREF: sub_10C3B+16↑j
+loc_10C55:                              ; CODE XREF: vga_dac_fade_out+16↑j
                 stosb
                 mov     al, [di]
                 dec     al
@@ -1948,7 +1979,7 @@ loc_10C55:                              ; CODE XREF: sub_10C3B+16↑j
                 jge     short loc_10C60
                 mov     al, 0
 
-loc_10C60:                              ; CODE XREF: sub_10C3B+21↑j
+loc_10C60:                              ; CODE XREF: vga_dac_fade_out+21↑j
                 stosb
                 mov     al, [di]
                 dec     al
@@ -1956,7 +1987,7 @@ loc_10C60:                              ; CODE XREF: sub_10C3B+21↑j
                 jge     short loc_10C6B
                 mov     al, 0
 
-loc_10C6B:                              ; CODE XREF: sub_10C3B+2C↑j
+loc_10C6B:                              ; CODE XREF: vga_dac_fade_out+2C↑j
                 stosb
                 loop    loc_10C4B
                 mov     bx, 0
@@ -1966,65 +1997,65 @@ loc_10C6B:                              ; CODE XREF: sub_10C3B+2C↑j
                                         ; BX = starting color register, CX = number of registers to set
                                         ; ES:DX -> table of 3*CX bytes where each 3 byte group represents one
                                         ; byte each of red, green and blue (0-63)
-                cmp     byte_117B2, 7
+                cmp     video_type, 7
                 jnz     short loc_10C85
                 mov     ax, 101Bh
                 int     10h             ; - VIDEO - PERFORM GRAY-SCALE SUMMING (EGA, VGA/MCGA)
                                         ; BX = starting palette register
                                         ; CX = number of registers to convert
 
-loc_10C85:                              ; CODE XREF: sub_10C3B+43↑j
+loc_10C85:                              ; CODE XREF: vga_dac_fade_out+43↑j
                 dec     si
                 jnz     short loc_10C43
                 retn
-sub_10C3B       endp
+vga_dac_fade_out endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_10C89       proc near               ; CODE XREF: sub_10CBB:loc_10CC7↓p
-                                        ; seg000:loc_10D59↓p
+st_colour_to_ega proc near              ; CODE XREF: ega_palette_set_from_st:loc_10CC7↓p
+                                        ; ega_show_page:loc_10D59↓p
                 mov     bl, 0
                 lodsw
                 test    al, 4
                 jz      short loc_10C93
                 or      bl, 4
 
-loc_10C93:                              ; CODE XREF: sub_10C89+5↑j
+loc_10C93:                              ; CODE XREF: st_colour_to_ega+5↑j
                 test    al, 2
                 jz      short loc_10C9A
                 or      bl, 20h
 
-loc_10C9A:                              ; CODE XREF: sub_10C89+C↑j
+loc_10C9A:                              ; CODE XREF: st_colour_to_ega+C↑j
                 test    ah, 40h
                 jz      short loc_10CA2
                 or      bl, 2
 
-loc_10CA2:                              ; CODE XREF: sub_10C89+14↑j
+loc_10CA2:                              ; CODE XREF: st_colour_to_ega+14↑j
                 test    ah, 20h
                 jz      short loc_10CAA
                 or      bl, 10h
 
-loc_10CAA:                              ; CODE XREF: sub_10C89+1C↑j
+loc_10CAA:                              ; CODE XREF: st_colour_to_ega+1C↑j
                 test    ah, 4
                 jz      short loc_10CB2
                 or      bl, 1
 
-loc_10CB2:                              ; CODE XREF: sub_10C89+24↑j
+loc_10CB2:                              ; CODE XREF: st_colour_to_ega+24↑j
                 test    ah, 2
                 jz      short locret_10CBA
                 or      bl, 8
 
-locret_10CBA:                           ; CODE XREF: sub_10C89+2C↑j
+locret_10CBA:                           ; CODE XREF: st_colour_to_ega+2C↑j
                 retn
-sub_10C89       endp
+st_colour_to_ega endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_10CBB       proc near               ; CODE XREF: seg000:0D91↓p
+ega_palette_set_from_st proc near       ; CODE XREF: ega_show_page+41↓p
                 push    ds
                 pop     es
                 mov     cx, 10h
@@ -2032,8 +2063,8 @@ sub_10CBB       proc near               ; CODE XREF: seg000:0D91↓p
                 mov     si, bp
                 mov     di, dx
 
-loc_10CC7:                              ; CODE XREF: sub_10CBB+12↓j
-                call    sub_10C89
+loc_10CC7:                              ; CODE XREF: ega_palette_set_from_st+12↓j
+                call    st_colour_to_ega
                 mov     al, bl
                 stosb
                 loop    loc_10CC7
@@ -2041,27 +2072,27 @@ loc_10CC7:                              ; CODE XREF: sub_10CBB+12↓j
                 int     10h             ; - VIDEO - SET ALL PALETTE REGISTERS (Jr, PS, TANDY 1000, EGA, VGA)
                                         ; ES:DX -> 17-byte palette register list
                 retn
-sub_10CBB       endp
+ega_palette_set_from_st endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_10CD5       proc near               ; CODE XREF: seg000:0E10↓p
+vga_dac_fade_in proc near               ; CODE XREF: vga_show_page+7A↓p
                 push    ds
                 pop     es
                 mov     cx, 3Eh ; '>'
                 mov     dx, 122h
 
-loc_10CDD:                              ; CODE XREF: sub_10CD5+78↓j
-                call    sub_10F0F
+loc_10CDD:                              ; CODE XREF: vga_dac_fade_in+78↓j
+                call    vga_wait_vretrace
                 push    cx
                 mov     bl, cl
                 mov     cx, 10h
                 mov     si, bp
                 mov     di, dx
 
-loc_10CEA:                              ; CODE XREF: sub_10CD5+5C↓j
+loc_10CEA:                              ; CODE XREF: vga_dac_fade_in+5C↓j
                 lodsb
                 mov     ah, al
                 shl     al, 1
@@ -2073,7 +2104,7 @@ loc_10CEA:                              ; CODE XREF: sub_10CD5+5C↓j
                 jns     short loc_10CFD
                 mov     al, 0
 
-loc_10CFD:                              ; CODE XREF: sub_10CD5+24↑j
+loc_10CFD:                              ; CODE XREF: vga_dac_fade_in+24↑j
                 stosb
                 mov     al, [si]
                 shr     al, 1
@@ -2090,7 +2121,7 @@ loc_10CFD:                              ; CODE XREF: sub_10CD5+24↑j
                 jns     short loc_10D1A
                 mov     al, 0
 
-loc_10D1A:                              ; CODE XREF: sub_10CD5+41↑j
+loc_10D1A:                              ; CODE XREF: vga_dac_fade_in+41↑j
                 stosb
                 lodsb
                 and     al, 0Fh
@@ -2104,7 +2135,7 @@ loc_10D1A:                              ; CODE XREF: sub_10CD5+41↑j
                 jns     short loc_10D30
                 mov     al, 0
 
-loc_10D30:                              ; CODE XREF: sub_10CD5+57↑j
+loc_10D30:                              ; CODE XREF: vga_dac_fade_in+57↑j
                 stosb
                 loop    loc_10CEA
                 mov     bx, 0
@@ -2114,65 +2145,77 @@ loc_10D30:                              ; CODE XREF: sub_10CD5+57↑j
                                         ; BX = starting color register, CX = number of registers to set
                                         ; ES:DX -> table of 3*CX bytes where each 3 byte group represents one
                                         ; byte each of red, green and blue (0-63)
-                cmp     byte_117B2, 7
+                cmp     video_type, 7
                 jnz     short loc_10D4A
                 mov     ax, 101Bh
                 int     10h             ; - VIDEO - PERFORM GRAY-SCALE SUMMING (EGA, VGA/MCGA)
                                         ; BX = starting palette register
                                         ; CX = number of registers to convert
 
-loc_10D4A:                              ; CODE XREF: sub_10CD5+6E↑j
+loc_10D4A:                              ; CODE XREF: vga_dac_fade_in+6E↑j
                 pop     cx
                 dec     cx
                 dec     cx
                 jge     short loc_10CDD
                 retn
-sub_10CD5       endp
+vga_dac_fade_in endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; Flips pages; when the palette differs from the current one, blanks first and sets it after.
+
+ega_show_page   proc near
                 push    bp
                 mov     bp, si
                 mov     cx, 10h
                 mov     di, 111h
 
-loc_10D59:                              ; CODE XREF: seg000:0D61↓j
-                call    sub_10C89
+loc_10D59:                              ; CODE XREF: ega_show_page+11↓j
+                call    st_colour_to_ega
                 cmp     bl, [di]
                 jnz     short loc_10D78
                 inc     di
                 loop    loc_10D59
                 push    bx
-                mov     ax, word_117DC
-                mov     bx, word_117DA
-                mov     word_117DA, ax
-                mov     word_117DC, bx
-                call    sub_10F1F
+                mov     ax, front_page
+                mov     bx, back_page
+                mov     back_page, ax
+                mov     front_page, bx
+                call    page_show       ; Points the CRTC start address at front_page, in step with the retrace.
                 pop     bx
                 jmp     short loc_10D94
 ; ---------------------------------------------------------------------------
 
-loc_10D78:                              ; CODE XREF: seg000:0D5E↑j
-                call    sub_10C26
+loc_10D78:                              ; CODE XREF: ega_show_page+E↑j
+                call    ega_palette_blank
                 push    bx
-                mov     ax, word_117DC
-                mov     bx, word_117DA
-                mov     word_117DA, ax
-                mov     word_117DC, bx
-                call    sub_10F1F
+                mov     ax, front_page
+                mov     bx, back_page
+                mov     back_page, ax
+                mov     front_page, bx
+                call    page_show       ; Points the CRTC start address at front_page, in step with the retrace.
                 pop     bx
-                call    sub_10FD9
-                call    sub_10CBB
+                call    music_start     ; Asks the sound driver for tune 1 unless it is already playing.
+                call    ega_palette_set_from_st
 
-loc_10D94:                              ; CODE XREF: seg000:0D76↑j
+loc_10D94:                              ; CODE XREF: ega_show_page+26↑j
                 pop     bp
                 retn
-; ---------------------------------------------------------------------------
+ega_show_page   endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; VGA form of ega_show_page: fades the DAC out and in around the flip.
+
+vga_show_page   proc near
                 push    bp
                 mov     bp, si
                 mov     cx, 10h
                 mov     di, 122h
 
-loc_10D9F:                              ; CODE XREF: seg000:0DE0↓j
+loc_10D9F:                              ; CODE XREF: vga_show_page+4A↓j
                 lodsb
                 mov     ah, al
                 shl     al, 1
@@ -2210,53 +2253,55 @@ loc_10D9F:                              ; CODE XREF: seg000:0DE0↓j
                 inc     di
                 loop    loc_10D9F
                 push    bx
-                mov     ax, word_117DC
-                mov     bx, word_117DA
-                mov     word_117DA, ax
-                mov     word_117DC, bx
-                call    sub_10F1F
+                mov     ax, front_page
+                mov     bx, back_page
+                mov     back_page, ax
+                mov     front_page, bx
+                call    page_show       ; Points the CRTC start address at front_page, in step with the retrace.
                 pop     bx
                 jmp     short loc_10E13
 ; ---------------------------------------------------------------------------
 
-loc_10DF7:                              ; CODE XREF: seg000:0DAE↑j
-                                        ; seg000:0DC9↑j ...
-                call    sub_10C3B
+loc_10DF7:                              ; CODE XREF: vga_show_page+18↑j
+                                        ; vga_show_page+33↑j ...
+                call    vga_dac_fade_out
                 push    bx
-                mov     ax, word_117DC
-                mov     bx, word_117DA
-                mov     word_117DA, ax
-                mov     word_117DC, bx
-                call    sub_10F1F
+                mov     ax, front_page
+                mov     bx, back_page
+                mov     back_page, ax
+                mov     front_page, bx
+                call    page_show       ; Points the CRTC start address at front_page, in step with the retrace.
                 pop     bx
-                call    sub_10FD9
-                call    sub_10CD5
+                call    music_start     ; Asks the sound driver for tune 1 unless it is already playing.
+                call    vga_dac_fade_in
 
-loc_10E13:                              ; CODE XREF: seg000:0DF5↑j
+loc_10E13:                              ; CODE XREF: vga_show_page+5F↑j
                 pop     bp
                 retn
+vga_show_page   endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_10E15       proc near               ; CODE XREF: start:loc_10163↑p
+video_init      proc near               ; CODE XREF: start:loc_10163↑p
                 mov     ax, 0Dh
                 int     10h             ; - VIDEO - SET VIDEO MODE
                                         ; AL = mode
-                cmp     byte_117B2, 0
+                cmp     video_type, 0
                 jnz     short loc_10E33
-                mov     byte_117B2, 4
+                mov     video_type, 4
                 mov     ax, 1A00h
                 int     10h             ; - VIDEO - DISPLAY COMBINATION (PS,VGA/MCGA): read display combination code
                 cmp     al, 1Ah
                 jnz     short loc_10E33
-                mov     byte_117B2, bl
+                mov     video_type, bl
 
-loc_10E33:                              ; CODE XREF: sub_10E15+A↑j
-                                        ; sub_10E15+18↑j
-                mov     word_117D6, 0C26h
-                mov     word_117D8, 0D50h
-                mov     bl, byte_117B2
+loc_10E33:                              ; CODE XREF: video_init+A↑j
+                                        ; video_init+18↑j
+                mov     palette_hide_fn, 0C26h
+                mov     show_page_fn, 0D50h
+                mov     bl, video_type
                 cmp     bl, 4
                 jz      short loc_10E6A
                 cmp     bl, 8
@@ -2264,38 +2309,38 @@ loc_10E33:                              ; CODE XREF: sub_10E15+A↑j
                 cmp     bl, 7
                 jnz     short loc_10E92
 
-loc_10E52:                              ; CODE XREF: sub_10E15+36↑j
+loc_10E52:                              ; CODE XREF: video_init+36↑j
                 push    ds
                 pop     es
                 mov     dx, 111h
                 mov     ax, 1002h
                 int     10h             ; - VIDEO - SET ALL PALETTE REGISTERS (Jr, PS, TANDY 1000, EGA, VGA)
                                         ; ES:DX -> 17-byte palette register list
-                mov     word_117D6, 0C3Bh
-                mov     word_117D8, 0D96h
+                mov     palette_hide_fn, 0C3Bh
+                mov     show_page_fn, 0D96h
                 jmp     short loc_10E6D
 ; ---------------------------------------------------------------------------
 
-loc_10E6A:                              ; CODE XREF: sub_10E15+31↑j
-                call    sub_10EA4
+loc_10E6A:                              ; CODE XREF: video_init+31↑j
+                call    video_setup_variant_45h
 
-loc_10E6D:                              ; CODE XREF: sub_10E15+53↑j
+loc_10E6D:                              ; CODE XREF: video_init+53↑j
                 mov     ax, 0
-                mov     word_117DE, ax
+                mov     page_a, ax
                 mov     bx, ax
                 add     bx, 1F40h
-                mov     word_117E0, bx
+                mov     page_b, bx
                 mov     cx, bx
                 add     cx, 1F40h
-                mov     word_117E2, cx
-                mov     word_117DA, ax
-                mov     word_117DC, bx
-                call    sub_10F1F
+                mov     offscreen_page, cx
+                mov     back_page, ax
+                mov     front_page, bx
+                call    page_show       ; Points the CRTC start address at front_page, in step with the retrace.
                 retn
 ; ---------------------------------------------------------------------------
 
 loc_10E92:                              ; CODE XREF: start+76↑j
-                                        ; sub_10E15+3B↑j
+                                        ; video_init+3B↑j
                 mov     dx, 0ACh
                 mov     ax, 900h
                 int     21h             ; DOS - PRINT STRING
@@ -2305,19 +2350,19 @@ loc_10E92:                              ; CODE XREF: start+76↑j
                                         ; AL = mode
                 mov     ax, 4C00h
                 int     21h             ; DOS - 2+ - QUIT WITH EXIT CODE (EXIT)
-sub_10E15       endp                    ; AL = exit code
+video_init      endp                    ; AL = exit code
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_10EA4       proc near               ; CODE XREF: sub_10E15:loc_10E6A↑p
+video_setup_variant_45h proc near       ; CODE XREF: video_init:loc_10E6A↑p
                 mov     ax, 10h
                 int     10h             ; - VIDEO - SET VIDEO MODE
                                         ; AL = mode
                 mov     dx, 3DAh
 
-loc_10EAC:                              ; CODE XREF: sub_10EA4+B↓j
+loc_10EAC:                              ; CODE XREF: video_setup_variant_45h+B↓j
                 in      al, dx          ; Video status bits:
                                         ; 0: retrace.  1=display is in vert or horiz retrace.
                                         ; 1: 1=light pen is triggered; 0=armed
@@ -2326,7 +2371,7 @@ loc_10EAC:                              ; CODE XREF: sub_10EA4+B↓j
                 test    al, 8
                 jnz     short loc_10EAC
 
-loc_10EB1:                              ; CODE XREF: sub_10EA4+10↓j
+loc_10EB1:                              ; CODE XREF: video_setup_variant_45h+10↓j
                 in      al, dx          ; Video status bits:
                                         ; 0: retrace.  1=display is in vert or horiz retrace.
                                         ; 1: 1=light pen is triggered; 0=armed
@@ -2336,7 +2381,7 @@ loc_10EB1:                              ; CODE XREF: sub_10EA4+10↓j
                 jz      short loc_10EB1
                 cli
                 mov     dx, 3C2h
-                mov     al, byte_11770
+                mov     al, misc_output_value
                 out     dx, al          ; EGA : misc cntl
                                         ; 0: 1=select 3BxH
                                         ; 1: 1=enable RAM
@@ -2349,7 +2394,7 @@ loc_10EB1:                              ; CODE XREF: sub_10EA4+10↓j
                 out     dx, ax          ; EGA: sequencer address reg
                                         ; unknown register
                 mov     al, 1
-                mov     ah, byte_1176F
+                mov     ah, seq_clocking_mode
                 out     dx, ax          ; EGA: sequencer address reg
                                         ; unknown register
                 mov     ax, 300h
@@ -2362,7 +2407,7 @@ loc_10EB1:                              ; CODE XREF: sub_10EA4+10↓j
                 out     dx, ax          ; Video: CRT cntrlr addr
                                         ;
 
-loc_10EDC:                              ; CODE XREF: sub_10EA4+44↓j
+loc_10EDC:                              ; CODE XREF: video_setup_variant_45h+44↓j
                 lodsb
                 mov     ah, al
                 mov     al, cl
@@ -2373,15 +2418,16 @@ loc_10EDC:                              ; CODE XREF: sub_10EA4+44↓j
                 jb      short loc_10EDC
                 sti
                 retn
-sub_10EA4       endp
+video_setup_variant_45h endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Sets bit 7 of skip_flags when a joystick button is down.
 
-sub_10EEC       proc near               ; CODE XREF: sub_101EE:loc_10205↑p
-                                        ; sub_101EE+8D↑p ...
-                cmp     byte_117B3, 2
+joystick_fire_poll proc near            ; CODE XREF: story_roll_run:loc_10205↑p
+                                        ; story_roll_run+8D↑p ...
+                cmp     intro_state, 2
                 jz      short locret_10F0E
                 push    dx
                 mov     dx, 201h
@@ -2396,28 +2442,28 @@ sub_10EEC       proc near               ; CODE XREF: sub_101EE:loc_10205↑p
                 pop     dx
                 test    al, 10h
                 jnz     short loc_10F05
-                or      byte_117B4, 80h
+                or      skip_flags, 80h
 
-loc_10F05:                              ; CODE XREF: sub_10EEC+12↑j
+loc_10F05:                              ; CODE XREF: joystick_fire_poll+12↑j
                 test    al, 20h
                 jnz     short locret_10F0E
-                or      byte_117B4, 80h
+                or      skip_flags, 80h
 
-locret_10F0E:                           ; CODE XREF: sub_10EEC+5↑j
-                                        ; sub_10EEC+1B↑j
+locret_10F0E:                           ; CODE XREF: joystick_fire_poll+5↑j
+                                        ; joystick_fire_poll+1B↑j
                 retn
-sub_10EEC       endp
+joystick_fire_poll endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_10F0F       proc near               ; CODE XREF: sub_10C3B:loc_10C43↑p
-                                        ; sub_10CD5:loc_10CDD↑p
+vga_wait_vretrace proc near             ; CODE XREF: vga_dac_fade_out:loc_10C43↑p
+                                        ; vga_dac_fade_in:loc_10CDD↑p
                 push    dx
                 mov     dx, 3DAh
 
-loc_10F13:                              ; CODE XREF: sub_10F0F+7↓j
+loc_10F13:                              ; CODE XREF: vga_wait_vretrace+7↓j
                 in      al, dx          ; Video status bits:
                                         ; 0: retrace.  1=display is in vert or horiz retrace.
                                         ; 1: 1=light pen is triggered; 0=armed
@@ -2426,7 +2472,7 @@ loc_10F13:                              ; CODE XREF: sub_10F0F+7↓j
                 test    al, 8
                 jnz     short loc_10F13
 
-loc_10F18:                              ; CODE XREF: sub_10F0F+C↓j
+loc_10F18:                              ; CODE XREF: vga_wait_vretrace+C↓j
                 in      al, dx          ; Video status bits:
                                         ; 0: retrace.  1=display is in vert or horiz retrace.
                                         ; 1: 1=light pen is triggered; 0=armed
@@ -2436,19 +2482,20 @@ loc_10F18:                              ; CODE XREF: sub_10F0F+C↓j
                 jz      short loc_10F18
                 pop     dx
                 retn
-sub_10F0F       endp
+vga_wait_vretrace endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Points the CRTC start address at front_page, in step with the retrace.
 
-sub_10F1F       proc near               ; CODE XREF: sub_101EE+82↑p
-                                        ; sub_10292+1F↑p ...
+page_show       proc near               ; CODE XREF: story_roll_run+82↑p
+                                        ; story_roll_scroll_line+1F↑p ...
                 push    bx
                 push    dx
                 mov     dx, 3DAh
 
-loc_10F24:                              ; CODE XREF: sub_10F1F+8↓j
+loc_10F24:                              ; CODE XREF: page_show+8↓j
                 in      al, dx          ; Video status bits:
                                         ; 0: retrace.  1=display is in vert or horiz retrace.
                                         ; 1: 1=light pen is triggered; 0=armed
@@ -2457,7 +2504,7 @@ loc_10F24:                              ; CODE XREF: sub_10F1F+8↓j
                 test    al, 8
                 jnz     short loc_10F24
                 mov     dx, 3D4h
-                mov     bx, word_117DC
+                mov     bx, front_page
                 mov     al, 0Ch
                 mov     ah, bh
                 out     dx, ax          ; Video: CRT cntrlr addr
@@ -2468,7 +2515,7 @@ loc_10F24:                              ; CODE XREF: sub_10F1F+8↓j
                                         ; horizontal total
                 mov     dx, 3DAh
 
-loc_10F3D:                              ; CODE XREF: sub_10F1F+21↓j
+loc_10F3D:                              ; CODE XREF: page_show+21↓j
                 in      al, dx          ; Video status bits:
                                         ; 0: retrace.  1=display is in vert or horiz retrace.
                                         ; 1: 1=light pen is triggered; 0=armed
@@ -2479,14 +2526,14 @@ loc_10F3D:                              ; CODE XREF: sub_10F1F+21↓j
                 pop     dx
                 pop     bx
                 retn
-sub_10F1F       endp
+page_show       endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_10F45       proc near               ; CODE XREF: start+132↑p
-                                        ; sub_10F45+C↓j
+kbd_flush       proc near               ; CODE XREF: start+132↑p
+                                        ; kbd_flush+C↓j
                 mov     ax, 100h
                 int     16h             ; KEYBOARD - CHECK BUFFER, DO NOT CLEAR
                                         ; Return: ZF clear if character in buffer
@@ -2496,30 +2543,31 @@ sub_10F45       proc near               ; CODE XREF: start+132↑p
                 mov     ax, 0
                 int     16h             ; KEYBOARD - READ CHAR FROM BUFFER, WAIT IF EMPTY
                                         ; Return: AH = scan code, AL = character
-                jmp     short sub_10F45
+                jmp     short kbd_flush
 ; ---------------------------------------------------------------------------
 
-locret_10F53:                           ; CODE XREF: sub_10F45+5↑j
+locret_10F53:                           ; CODE XREF: kbd_flush+5↑j
                 retn
-sub_10F45       endp
+kbd_flush       endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
+; Hooks INT 09h, 1Ch and 24h.
 
-sub_10F54       proc near               ; CODE XREF: start+BB↑p
+interrupts_install proc near            ; CODE XREF: start+BB↑p
                 mov     ax, 3509h
                 int     21h             ; DOS - 2+ - GET INTERRUPT VECTOR
                                         ; AL = interrupt number
                                         ; Return: ES:BX = value of interrupt vector
-                mov     word ptr dword_117E4, bx
-                mov     word ptr dword_117E4+2, es
+                mov     word ptr old_int9_vector, bx
+                mov     word ptr old_int9_vector+2, es
                 mov     ax, 351Ch
                 int     21h             ; DOS - 2+ - GET INTERRUPT VECTOR
                                         ; AL = interrupt number
                                         ; Return: ES:BX = value of interrupt vector
-                mov     word ptr dword_117E8, bx
-                mov     word ptr dword_117E8+2, es
+                mov     word ptr old_int1c_vector, bx
+                mov     word ptr old_int1c_vector+2, es
                 push    ds
                 push    cs
                 pop     ds
@@ -2542,104 +2590,127 @@ sub_10F54       proc near               ; CODE XREF: start+BB↑p
                 pop     ds
                 assume ds:dseg
                 retn
-sub_10F54       endp
+interrupts_install endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_10F8B       proc near               ; CODE XREF: start:loc_10139↑p
+interrupts_restore proc near            ; CODE XREF: start:loc_10139↑p
                                         ; start:loc_1014E↑p ...
                 push    ds
-                lds     dx, dword_117E4
+                lds     dx, old_int9_vector
                 mov     ax, 2509h
                 int     21h             ; DOS - SET INTERRUPT VECTOR
                                         ; AL = interrupt number
                                         ; DS:DX = new vector to be used for specified interrupt
                 pop     ds
                 push    ds
-                lds     dx, dword_117E8
+                lds     dx, old_int1c_vector
                 mov     ax, 251Ch
                 int     21h             ; DOS - SET INTERRUPT VECTOR
                                         ; AL = interrupt number
                                         ; DS:DX = new vector to be used for specified interrupt
                 pop     ds
                 retn
-sub_10F8B       endp
+interrupts_restore endp
 
-; ---------------------------------------------------------------------------
-                inc     cs:word_1001E
+
+; =============== S U B R O U T I N E =======================================
+
+; INT 1Ch: counts page_wait_ticks up.
+
+tick_isr        proc far
+                inc     cs:page_wait_ticks ; Started at -540 and counted up by tick_isr.
                 iret
-; ---------------------------------------------------------------------------
+tick_isr        endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; INT 09h: Space sets bit 7 of skip_flags.
+
+keyboard_isr    proc far
                 push    ds
                 push    ax
                 mov     ax, seg dseg
                 mov     ds, ax
-                cmp     byte_117B3, 2
+                cmp     intro_state, 2
                 jz      short loc_10FC1
                 in      al, 60h         ; 8042 keyboard controller data register
                 cmp     al, 39h ; '9'
                 jnz     short loc_10FC1
-                or      byte_117B4, 80h
+                or      skip_flags, 80h
 
-loc_10FC1:                              ; CODE XREF: seg000:0FB4↑j
-                                        ; seg000:0FBA↑j
+loc_10FC1:                              ; CODE XREF: keyboard_isr+C↑j
+                                        ; keyboard_isr+12↑j
                 pushf
-                call    dword_117E4
+                call    old_int9_vector
                 pop     ax
                 pop     ds
                 iret
-; ---------------------------------------------------------------------------
-                dd 1166B81Eh
-; ---------------------------------------------------------------------------
-                mov     ds, ax
-                mov     word_117EC, 0FFFFh
-                pop     ds
-                mov     al, 0
-                iret
+keyboard_isr    endp
+
 
 ; =============== S U B R O U T I N E =======================================
 
+; INT 24h: marks file_handle failed and ignores the error.
 
-sub_10FD9       proc near               ; CODE XREF: seg000:0D8E↑p
-                                        ; seg000:0E0D↑p
-                cmp     byte_117B3, 0
+critical_error_isr proc far
+                push    ds
+                mov     ax, seg dseg
+                mov     ds, ax
+                mov     file_handle, 0FFFFh
+                pop     ds
+                mov     al, 0
+                iret
+critical_error_isr endp
+
+
+; =============== S U B R O U T I N E =======================================
+
+; Asks the sound driver for tune 1 unless it is already playing.
+
+music_start     proc near               ; CODE XREF: ega_show_page+3E↑p
+                                        ; vga_show_page+77↑p
+                cmp     intro_state, 0
                 jz      short locret_10FF3
-                mov     es, word_116D4
+                mov     es, sound_driver_segment
                 assume es:nothing
                 cmp     byte ptr es:9, 1
                 jz      short locret_10FF3
                 mov     word ptr es:8, 1
 
-locret_10FF3:                           ; CODE XREF: sub_10FD9+5↑j
-                                        ; sub_10FD9+11↑j
+locret_10FF3:                           ; CODE XREF: music_start+5↑j
+                                        ; music_start+11↑j
                 retn
-sub_10FD9       endp
+music_start     endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_10FF4       proc near               ; CODE XREF: start+135↑p
-                mov     es, word_116D4
+music_stop      proc near               ; CODE XREF: start+135↑p
+                mov     es, sound_driver_segment
                 mov     word ptr es:8, 0FFh
                 mov     ax, 0
                 mov     es, ax
                 mov     ax, es:46Ch
 
-loc_11008:                              ; CODE XREF: sub_10FF4+19↓j
+loc_11008:                              ; CODE XREF: music_stop+19↓j
                 cmp     ax, es:46Ch
                 jz      short loc_11008
                 retn
-sub_10FF4       endp
+music_stop      endp
 
 ; ---------------------------------------------------------------------------
                 retn
 
 ; =============== S U B R O U T I N E =======================================
 
+; Hooks INT 08h and programs the PIT to 5CECh.
 
-sub_11011       proc near               ; CODE XREF: start:loc_10194↑p
+timer_install   proc near               ; CODE XREF: start:loc_10194↑p
                 cli
                 push    es
                 mov     ax, 3508h
@@ -2670,16 +2741,16 @@ sub_11011       proc near               ; CODE XREF: start:loc_10194↑p
                 assume ds:dseg
                 sti
                 retn
-sub_11011       endp
+timer_install   endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1103D       proc near               ; CODE XREF: start+138↑p
+timer_restore   proc near               ; CODE XREF: start+138↑p
                 cli
                 push    ds
-                lds     dx, cs:dword_10010
+                lds     dx, cs:old_int8_vector
                 mov     ax, 2508h
                 int     21h             ; DOS - SET INTERRUPT VECTOR
                                         ; AL = interrupt number
@@ -2692,14 +2763,19 @@ sub_1103D       proc near               ; CODE XREF: start+138↑p
                 pop     ds
                 sti
                 retn
-sub_1103D       endp
+timer_restore   endp
 
-; ---------------------------------------------------------------------------
+
+; =============== S U B R O U T I N E =======================================
+
+; Calls the sound driver's tick; chains to the BIOS handler at its original rate.
+
+timer_isr       proc far
                 push    ax
                 push    ds
                 mov     ax, seg dseg
                 mov     ds, ax
-                cmp     byte_117B5, 0
+                cmp     music_enabled, 0 ; Cleared when the sound letter in cadaver.ini is none of A, R, S, T or B; the sound driver is then not used.
                 jz      short loc_1107A
                 push    bx
                 push    cx
@@ -2707,7 +2783,7 @@ sub_1103D       endp
                 push    di
                 push    si
                 push    es
-                call    cs:dword_10014
+                call    cs:sound_driver_tick_ptr
                 mov     ax, seg dseg
                 mov     ds, ax
                 pop     es
@@ -2717,8 +2793,8 @@ sub_1103D       endp
                 pop     cx
                 pop     bx
 
-loc_1107A:                              ; CODE XREF: seg000:1062↑j
-                add     word ptr cs:byte_1001C, 5CECh
+loc_1107A:                              ; CODE XREF: timer_isr+C↑j
+                add     word ptr cs:timer_chain_accum, 5CECh
                 jb      short loc_1108A
                 pop     ds
                 mov     al, 20h ; ' '
@@ -2727,47 +2803,51 @@ loc_1107A:                              ; CODE XREF: seg000:1062↑j
                 iret
 ; ---------------------------------------------------------------------------
 
-loc_1108A:                              ; CODE XREF: seg000:1081↑j
+loc_1108A:                              ; CODE XREF: timer_isr+2B↑j
                 pop     ds
                 pop     ax
                 sti
-                jmp     cs:dword_10010
+                jmp     cs:old_int8_vector
+timer_isr       endp
+
 ; ---------------------------------------------------------------------------
-word_11092      dw 0                    ; DATA XREF: sub_112B0+54↓w
-                                        ; sub_112B0+1DE↓r
-word_11094      dw 0                    ; DATA XREF: sub_112B0+50↓w
-                                        ; sub_112B0+69↓r
+rnc_unpacked_crc dw 0                   ; DATA XREF: rnc_unpack+54↓w
+                                        ; rnc_unpack+1DE↓r
+rnc_packed_crc  dw 0                    ; DATA XREF: rnc_unpack+50↓w
+                                        ; rnc_unpack+69↓r
                 db 204h dup(0)
-word_1129A      dw 0                    ; DATA XREF: sub_112B0+38↓w
-                                        ; sub_112B0+A2↓r ...
-word_1129C      dw 0                    ; DATA XREF: sub_112B0+3C↓w
-                                        ; sub_112B0+A9↓r ...
-word_1129E      dw 0                    ; DATA XREF: sub_112B0+44↓w
-                                        ; sub_112B0+5C↓r ...
-word_112A0      dw 0                    ; DATA XREF: sub_112B0+48↓w
-                                        ; sub_112B0+61↓r ...
-word_112A2      dw 0                    ; DATA XREF: sub_112B0+85↓w
-                                        ; sub_112B0+C0↓r ...
-word_112A4      dw 0                    ; DATA XREF: sub_112B0+134↓w
-                                        ; sub_112B0:loc_1144A↓w
-byte_112A6      db 0                    ; DATA XREF: sub_112B0+FB↓w
-                                        ; sub_112B0+1C4↓w
-word_112A7      dw 0                    ; DATA XREF: sub_112B0+109↓w
-                                        ; sub_112B0+181↓w ...
-word_112A9      dw 0                    ; DATA XREF: sub_112B0+196↓w
-                                        ; sub_11517+3↓r ...
-word_112AB      dw 0                    ; DATA XREF: sub_112B0:loc_113C3↓w
-                                        ; sub_112B0+15A↓r ...
-word_112AD      dw 0                    ; DATA XREF: sub_112B0+118↓w
-                                        ; sub_112B0+153↓r
-byte_112AF      db 0                    ; DATA XREF: sub_112B0+101↓w
-                                        ; sub_112B0+170↓r ...
+rnc_unpacked_size dw 0                  ; DATA XREF: rnc_unpack+38↓w
+                                        ; rnc_unpack+A2↓r ...
+rnc_unpacked_size_hi dw 0               ; DATA XREF: rnc_unpack+3C↓w
+                                        ; rnc_unpack+A9↓r ...
+rnc_packed_size dw 0                    ; DATA XREF: rnc_unpack+44↓w
+                                        ; rnc_unpack+5C↓r ...
+rnc_packed_size_hi dw 0                 ; DATA XREF: rnc_unpack+48↓w
+                                        ; rnc_unpack+61↓r ...
+rnc_move_paragraphs dw 0                ; DATA XREF: rnc_unpack+85↓w
+                                        ; rnc_unpack+C0↓r ...
+rnc_command_count dw 0                  ; DATA XREF: rnc_unpack+134↓w
+                                        ; rnc_unpack:loc_1144A↓w
+rnc_chunks_left db 0                    ; DATA XREF: rnc_unpack+FB↓w
+                                        ; rnc_unpack+1C4↓w
+rnc_bit_buffer  dw 0                    ; DATA XREF: rnc_unpack+109↓w
+                                        ; rnc_unpack+181↓w ...
+rnc_bit_buffer_hi dw 0                  ; DATA XREF: rnc_unpack+196↓w
+                                        ; rnc_read_bits+3↓r ...
+rnc_source_segment dw 0                 ; DATA XREF: rnc_unpack:loc_113C3↓w
+                                        ; rnc_unpack+15A↓r ...
+rnc_dest_segment dw 0                   ; DATA XREF: rnc_unpack+118↓w
+                                        ; rnc_unpack+153↓r
+rnc_bits_left   db 0                    ; DATA XREF: rnc_unpack+101↓w
+                                        ; rnc_unpack+170↓r ...
+                assume ds:nothing
 
 ; =============== S U B R O U T I N E =======================================
 
+; RNC ProPack method 1 (counterpart of rnc_unpack in GAME.EXE).
 ; Attributes: bp-based frame
 
-sub_112B0       proc far                ; CODE XREF: sub_1097B+22↑p
+rnc_unpack      proc far                ; CODE XREF: rnc_unpack_in_place+22↑p
 
 arg_0           = word ptr  6
 arg_2           = word ptr  8
@@ -2798,39 +2878,39 @@ arg_6           = word ptr  0Ch
                 jmp     loc_114A4
 ; ---------------------------------------------------------------------------
 
-loc_112DC:                              ; CODE XREF: sub_112B0+27↑j
+loc_112DC:                              ; CODE XREF: rnc_unpack+27↑j
                 lodsw
                 cmp     ax, 143h
                 jz      short loc_112E5
                 jmp     loc_114A4
 ; ---------------------------------------------------------------------------
 
-loc_112E5:                              ; CODE XREF: sub_112B0+30↑j
-                call    sub_114B9
-                mov     cs:word_1129A, ax
-                mov     cs:word_1129C, bx
-                call    sub_114B9
-                mov     cs:word_1129E, ax
-                mov     cs:word_112A0, bx
-                call    sub_114B9
-                mov     cs:word_11094, ax
-                mov     cs:word_11092, bx
+loc_112E5:                              ; CODE XREF: rnc_unpack+30↑j
+                call    rnc_read_dword
+                mov     cs:rnc_unpacked_size, ax
+                mov     cs:rnc_unpacked_size_hi, bx
+                call    rnc_read_dword
+                mov     cs:rnc_packed_size, ax
+                mov     cs:rnc_packed_size_hi, bx
+                call    rnc_read_dword
+                mov     cs:rnc_packed_crc, ax
+                mov     cs:rnc_unpacked_crc, bx
                 mov     si, 12h
-                mov     cx, cs:word_1129E
-                mov     dx, cs:word_112A0
-                call    sub_11601
-                cmp     cs:word_11094, bx
+                mov     cx, cs:rnc_packed_size
+                mov     dx, cs:rnc_packed_size_hi
+                call    rnc_crc16
+                cmp     cs:rnc_packed_crc, bx
                 jz      short loc_11323
                 jmp     loc_114AA
 ; ---------------------------------------------------------------------------
 
-loc_11323:                              ; CODE XREF: sub_112B0+6E↑j
-                mov     ax, cs:word_1129E
-                mov     bx, cs:word_112A0
+loc_11323:                              ; CODE XREF: rnc_unpack+6E↑j
+                mov     ax, cs:rnc_packed_size
+                mov     bx, cs:rnc_packed_size_hi
                 add     ax, 12h
                 adc     bx, 0
-                call    sub_114C2
-                mov     cs:word_112A2, ax
+                call    rnc_bytes_to_paragraphs
+                mov     cs:rnc_move_paragraphs, ax
                 mov     dx, ds
                 mov     bx, es
                 add     dx, ax
@@ -2839,15 +2919,15 @@ loc_11323:                              ; CODE XREF: sub_112B0+6E↑j
                 nop
                 nop
                 nop
-                mov     al, byte_11670
+                mov     al, ds:10h
                 xor     ah, ah
                 neg     cl
                 and     cl, 0Fh
                 add     ax, cx
-                add     ax, cs:word_1129A
+                add     ax, cs:rnc_unpacked_size
                 xor     bx, bx
-                adc     bx, cs:word_1129C
-                call    sub_114C2
+                adc     bx, cs:rnc_unpacked_size_hi
+                call    rnc_bytes_to_paragraphs
                 mov     bx, es
                 add     bx, ax
                 cmp     bx, dx
@@ -2857,17 +2937,17 @@ loc_11323:                              ; CODE XREF: sub_112B0+6E↑j
                 nop
                 std
 
-loc_1136D:                              ; CODE XREF: sub_112B0+F0↓j
+loc_1136D:                              ; CODE XREF: rnc_unpack+F0↓j
                 mov     ax, 1000h
-                cmp     ax, cs:word_112A2
+                cmp     ax, cs:rnc_move_paragraphs
                 jbe     short loc_1137E
                 nop
                 nop
                 nop
-                mov     ax, cs:word_112A2
+                mov     ax, cs:rnc_move_paragraphs
 
-loc_1137E:                              ; CODE XREF: sub_112B0+C5↑j
-                sub     cs:word_112A2, ax
+loc_1137E:                              ; CODE XREF: rnc_unpack+C5↑j
+                sub     cs:rnc_move_paragraphs, ax
                 sub     dx, ax
                 sub     bx, ax
                 mov     ds, dx
@@ -2881,62 +2961,62 @@ loc_1137E:                              ; CODE XREF: sub_112B0+C5↑j
                 mov     si, ax
                 mov     di, ax
                 rep movsw
-                cmp     cx, cs:word_112A2
+                cmp     cx, cs:rnc_move_paragraphs
                 jnz     short loc_1136D
                 mov     es, dx
                 mov     ds, bx
                 cld
 
-loc_113A7:                              ; CODE XREF: sub_112B0+91↑j
-                                        ; sub_112B0+B7↑j
+loc_113A7:                              ; CODE XREF: rnc_unpack+91↑j
+                                        ; rnc_unpack+B7↑j
                 mov     si, 11h
                 lodsb
-                mov     cs:byte_112A6, al
+                mov     cs:rnc_chunks_left, al
                 xor     di, di
-                mov     cs:byte_112AF, 0
+                mov     cs:rnc_bits_left, 0
                 mov     ax, [si]
-                mov     cs:word_112A7, ax
+                mov     cs:rnc_bit_buffer, ax
                 push    es
                 mov     al, 2
-                call    sub_11517
+                call    rnc_read_bits
 
-loc_113C3:                              ; CODE XREF: sub_112B0+1CB↓j
-                mov     cs:word_112AB, ds
-                mov     cs:word_112AD, es
+loc_113C3:                              ; CODE XREF: rnc_unpack+1CB↓j
+                mov     cs:rnc_source_segment, ds
+                mov     cs:rnc_dest_segment, es
                 mov     dx, 1116h
-                call    sub_1157A
+                call    rnc_read_huffman_table
                 mov     dx, 1196h
-                call    sub_1157A
+                call    rnc_read_huffman_table
                 mov     dx, 1216h
-                call    sub_1157A
+                call    rnc_read_huffman_table
                 mov     al, 10h
-                call    sub_11517
-                mov     cs:word_112A4, ax
+                call    rnc_read_bits
+                mov     cs:rnc_command_count, ax
                 jmp     short loc_11411
 ; ---------------------------------------------------------------------------
                 db 90h
 ; ---------------------------------------------------------------------------
 
-loc_113EB:                              ; CODE XREF: sub_112B0+19F↓j
+loc_113EB:                              ; CODE XREF: rnc_unpack+19F↓j
                 mov     dx, 1196h
-                call    sub_114D8
+                call    rnc_huffman_decode
                 push    cx
                 mov     dx, 1216h
-                call    sub_114D8
+                call    rnc_huffman_decode
                 add     cx, 2
                 pop     ax
                 inc     ax
                 mov     dx, si
                 mov     si, di
                 sub     si, ax
-                mov     ds, cs:word_112AD
+                mov     ds, cs:rnc_dest_segment
                 rep movsb
-                mov     ds, cs:word_112AB
+                mov     ds, cs:rnc_source_segment
                 mov     si, dx
 
-loc_11411:                              ; CODE XREF: sub_112B0+138↑j
+loc_11411:                              ; CODE XREF: rnc_unpack+138↑j
                 mov     dx, 1116h
-                call    sub_114D8
+                call    rnc_huffman_decode
                 jcxz    short loc_1144A
                 nop
                 nop
@@ -2944,24 +3024,24 @@ loc_11411:                              ; CODE XREF: sub_112B0+138↑j
                 nop
                 nop
                 rep movsb
-                mov     cl, cs:byte_112AF
+                mov     cl, cs:rnc_bits_left
                 mov     ax, [si]
                 mov     bx, ax
                 rol     ax, cl
                 mov     dx, 1
                 shl     dx, cl
                 dec     dx
-                and     cs:word_112A7, dx
+                and     cs:rnc_bit_buffer, dx
                 and     dx, ax
                 mov     ax, [si+2]
                 shl     bx, cl
                 shl     ax, cl
                 or      ax, dx
-                or      cs:word_112A7, bx
-                mov     cs:word_112A9, ax
+                or      cs:rnc_bit_buffer, bx
+                mov     cs:rnc_bit_buffer_hi, ax
 
-loc_1144A:                              ; CODE XREF: sub_112B0+167↑j
-                dec     cs:word_112A4
+loc_1144A:                              ; CODE XREF: rnc_unpack+167↑j
+                dec     cs:rnc_command_count
                 jnz     short loc_113EB
                 mov     bx, di
                 and     di, 0Fh
@@ -2978,37 +3058,37 @@ loc_1144A:                              ; CODE XREF: sub_112B0+167↑j
                 mov     ax, ds
                 add     ax, bx
                 mov     ds, ax
-                dec     cs:byte_112A6
+                dec     cs:rnc_chunks_left
                 jz      short loc_1147E
                 jmp     loc_113C3
 ; ---------------------------------------------------------------------------
 
-loc_1147E:                              ; CODE XREF: sub_112B0+1C9↑j
+loc_1147E:                              ; CODE XREF: rnc_unpack+1C9↑j
                 pop     ds
                 xor     si, si
-                mov     cx, cs:word_1129A
-                mov     dx, cs:word_1129C
-                call    sub_11601
-                cmp     cs:word_11092, bx
+                mov     cx, cs:rnc_unpacked_size
+                mov     dx, cs:rnc_unpacked_size_hi
+                call    rnc_crc16
+                cmp     cs:rnc_unpacked_crc, bx
                 jnz     short loc_114AA
                 nop
                 nop
                 nop
-                mov     ax, cs:word_1129A
-                mov     dx, cs:word_1129C
+                mov     ax, cs:rnc_unpacked_size
+                mov     dx, cs:rnc_unpacked_size_hi
                 jmp     short loc_114B4
 ; ---------------------------------------------------------------------------
                 align 2
 
-loc_114A4:                              ; CODE XREF: sub_112B0+29↑j
-                                        ; sub_112B0+32↑j
+loc_114A4:                              ; CODE XREF: rnc_unpack+29↑j
+                                        ; rnc_unpack+32↑j
                 mov     ax, 0
                 jmp     short loc_114B4
 ; ---------------------------------------------------------------------------
                 align 2
 
-loc_114AA:                              ; CODE XREF: sub_112B0+70↑j
-                                        ; sub_112B0+1E3↑j
+loc_114AA:                              ; CODE XREF: rnc_unpack+70↑j
+                                        ; rnc_unpack+1E3↑j
                 mov     ax, 0FFFFh
                 jmp     short loc_114B4
 ; ---------------------------------------------------------------------------
@@ -3016,41 +3096,41 @@ loc_114AA:                              ; CODE XREF: sub_112B0+70↑j
                 mov     ax, 0FFFEh
                 cwd
 
-loc_114B4:                              ; CODE XREF: sub_112B0+1F1↑j
-                                        ; sub_112B0+1F7↑j ...
+loc_114B4:                              ; CODE XREF: rnc_unpack+1F1↑j
+                                        ; rnc_unpack+1F7↑j ...
                 pop     ds
                 pop     di
                 pop     si
                 pop     bp
                 retf
-sub_112B0       endp
+rnc_unpack      endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_114B9       proc near               ; CODE XREF: sub_112B0:loc_112E5↑p
-                                        ; sub_112B0+41↑p ...
-                call    sub_114BE
+rnc_read_dword  proc near               ; CODE XREF: rnc_unpack:loc_112E5↑p
+                                        ; rnc_unpack+41↑p ...
+                call    rnc_read_word
                 mov     bx, ax
-sub_114B9       endp
+rnc_read_dword  endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_114BE       proc near               ; CODE XREF: sub_114B9↑p
+rnc_read_word   proc near               ; CODE XREF: rnc_read_dword↑p
                 lodsw
                 xchg    ah, al
                 retn
-sub_114BE       endp
+rnc_read_word   endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_114C2       proc near               ; CODE XREF: sub_112B0+82↑p
-                                        ; sub_112B0+AE↑p
+rnc_bytes_to_paragraphs proc near       ; CODE XREF: rnc_unpack+82↑p
+                                        ; rnc_unpack+AE↑p
                 mov     cl, 4
                 xor     bh, bh
                 ror     bx, cl
@@ -3065,23 +3145,22 @@ sub_114C2       proc near               ; CODE XREF: sub_112B0+82↑p
                 nop
                 inc     ax
 
-locret_114D7:                           ; CODE XREF: sub_114C2+F↑j
+locret_114D7:                           ; CODE XREF: rnc_bytes_to_paragraphs+F↑j
                 retn
-sub_114C2       endp
+rnc_bytes_to_paragraphs endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_114D8       proc near               ; CODE XREF: sub_112B0+13E↑p
-                                        ; sub_112B0+145↑p ...
+rnc_huffman_decode proc near            ; CODE XREF: rnc_unpack+13E↑p
+                                        ; rnc_unpack+145↑p ...
                 xchg    dx, si
-                mov     cx, cs:word_112A7
+                mov     cx, cs:rnc_bit_buffer
                 mov     ax, cs
                 mov     ds, ax
-                assume ds:seg000
 
-loc_114E3:                              ; CODE XREF: sub_114D8+13↓j
+loc_114E3:                              ; CODE XREF: rnc_huffman_decode+13↓j
                 lodsw
                 mov     bx, ax
                 and     bx, cx
@@ -3089,11 +3168,10 @@ loc_114E3:                              ; CODE XREF: sub_114D8+13↓j
                 cmp     ax, bx
                 jnz     short loc_114E3
                 mov     cx, [si+3Ch]
-                mov     ds, cs:word_112AB
-                assume ds:dseg
+                mov     ds, cs:rnc_source_segment
                 xchg    dx, si
                 mov     al, ch
-                call    sub_11517
+                call    rnc_read_bits
                 xor     ch, ch
                 cmp     cl, 2
                 jb      short locret_11516
@@ -3102,27 +3180,27 @@ loc_114E3:                              ; CODE XREF: sub_114D8+13↓j
                 nop
                 dec     cl
                 mov     al, cl
-                call    sub_11517
+                call    rnc_read_bits
                 mov     bx, 1
                 shl     bx, cl
                 or      ax, bx
                 mov     cx, ax
 
-locret_11516:                           ; CODE XREF: sub_114D8+29↑j
+locret_11516:                           ; CODE XREF: rnc_huffman_decode+29↑j
                 retn
-sub_114D8       endp
+rnc_huffman_decode endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_11517       proc near               ; CODE XREF: sub_112B0+110↑p
-                                        ; sub_112B0+131↑p ...
+rnc_read_bits   proc near               ; CODE XREF: rnc_unpack+110↑p
+                                        ; rnc_unpack+131↑p ...
                 push    cx
                 mov     cl, al
-                mov     ax, cs:word_112A9
-                mov     bx, cs:word_112A7
-                mov     ch, cs:byte_112AF
+                mov     ax, cs:rnc_bit_buffer_hi
+                mov     bx, cs:rnc_bit_buffer
+                mov     ch, cs:rnc_bits_left
                 mov     dx, 1
                 shl     dx, cl
                 dec     dx
@@ -3150,7 +3228,7 @@ sub_11517       proc near               ; CODE XREF: sub_112B0+110↑p
                 mov     ch, 10h
                 sub     ch, cl
 
-loc_11559:                              ; CODE XREF: sub_11517+1C↑j
+loc_11559:                              ; CODE XREF: rnc_read_bits+1C↑j
                 mov     dx, 1
                 shl     dx, cl
                 dec     dx
@@ -3159,26 +3237,26 @@ loc_11559:                              ; CODE XREF: sub_11517+1C↑j
                 shr     ax, cl
                 shr     bx, cl
                 or      bx, dx
-                mov     cs:word_112A9, ax
-                mov     cs:word_112A7, bx
-                mov     cs:byte_112AF, ch
+                mov     cs:rnc_bit_buffer_hi, ax
+                mov     cs:rnc_bit_buffer, bx
+                mov     cs:rnc_bits_left, ch
                 pop     ax
                 pop     cx
                 retn
-sub_11517       endp
+rnc_read_bits   endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_1157A       proc near               ; CODE XREF: sub_112B0+120↑p
-                                        ; sub_112B0+126↑p ...
+rnc_read_huffman_table proc near        ; CODE XREF: rnc_unpack+120↑p
+                                        ; rnc_unpack+126↑p ...
                 push    es
                 push    di
                 push    dx
                 sub     sp, 10h
                 mov     al, 5
-                call    sub_11517
+                call    rnc_read_bits
                 mov     cx, ax
                 jcxz    short loc_115FA
                 nop
@@ -3189,9 +3267,9 @@ sub_1157A       proc near               ; CODE XREF: sub_112B0+120↑p
                 mov     di, sp
                 push    cx
 
-loc_11591:                              ; CODE XREF: sub_1157A+20↓j
+loc_11591:                              ; CODE XREF: rnc_read_huffman_table+20↓j
                 mov     al, 4
-                call    sub_11517
+                call    rnc_read_bits
                 mov     ss:[di], al
                 inc     di
                 loop    loc_11591
@@ -3207,11 +3285,11 @@ loc_11591:                              ; CODE XREF: sub_1157A+20↓j
                 pop     es
                 assume es:seg000
 
-loc_115B0:                              ; CODE XREF: sub_1157A+7D↓j
+loc_115B0:                              ; CODE XREF: rnc_read_huffman_table+7D↓j
                 push    cx
                 push    si
 
-loc_115B2:                              ; CODE XREF: sub_1157A+73↓j
+loc_115B2:                              ; CODE XREF: rnc_read_huffman_table+73↓j
                 cmp     al, ss:[si]
                 jnz     short loc_115EC
                 nop
@@ -3232,7 +3310,7 @@ loc_115B2:                              ; CODE XREF: sub_1157A+73↓j
                 mov     cl, al
                 xor     ax, ax
 
-loc_115D2:                              ; CODE XREF: sub_1157A+5C↓j
+loc_115D2:                              ; CODE XREF: rnc_read_huffman_table+5C↓j
                 rcr     bx, 1
                 rcl     ax, 1
                 loop    loc_115D2
@@ -3247,7 +3325,7 @@ loc_115D2:                              ; CODE XREF: sub_1157A+5C↓j
                 pop     ax
                 add     bx, dx
 
-loc_115EC:                              ; CODE XREF: sub_1157A+3B↑j
+loc_115EC:                              ; CODE XREF: rnc_read_huffman_table+3B↑j
                 inc     si
                 loop    loc_115B2
                 pop     si
@@ -3258,21 +3336,21 @@ loc_115EC:                              ; CODE XREF: sub_1157A+3B↑j
                 jnz     short loc_115B0
                 pop     si
 
-loc_115FA:                              ; CODE XREF: sub_1157A+D↑j
+loc_115FA:                              ; CODE XREF: rnc_read_huffman_table+D↑j
                 add     sp, 10h
                 pop     dx
                 pop     di
                 pop     es
                 assume es:nothing
                 retn
-sub_1157A       endp
+rnc_read_huffman_table endp
 
 
 ; =============== S U B R O U T I N E =======================================
 
 
-sub_11601       proc near               ; CODE XREF: sub_112B0+66↑p
-                                        ; sub_112B0+1DB↑p
+rnc_crc16       proc near               ; CODE XREF: rnc_unpack+66↑p
+                                        ; rnc_unpack+1DB↑p
                 push    ds
                 push    es
                 push    cx
@@ -3282,11 +3360,11 @@ sub_11601       proc near               ; CODE XREF: sub_112B0+66↑p
                 mov     di, 1096h
                 xor     bx, bx
 
-loc_1160B:                              ; CODE XREF: sub_11601+1E↓j
+loc_1160B:                              ; CODE XREF: rnc_crc16+1E↓j
                 mov     ax, bx
                 mov     cx, 8
 
-loc_11610:                              ; CODE XREF: sub_11601:loc_1161A↓j
+loc_11610:                              ; CODE XREF: rnc_crc16:loc_1161A↓j
                 shr     ax, 1
                 jnb     short loc_1161A
                 nop
@@ -3294,7 +3372,7 @@ loc_11610:                              ; CODE XREF: sub_11601:loc_1161A↓j
                 nop
                 xor     ax, 0A001h
 
-loc_1161A:                              ; CODE XREF: sub_11601+11↑j
+loc_1161A:                              ; CODE XREF: rnc_crc16+11↑j
                 loop    loc_11610
                 stosw
                 inc     bl
@@ -3309,8 +3387,8 @@ loc_1161A:                              ; CODE XREF: sub_11601+11↑j
                 nop
                 inc     dx
 
-loc_1162D:                              ; CODE XREF: sub_11601+24↑j
-                                        ; sub_11601:loc_1164A↓j ...
+loc_1162D:                              ; CODE XREF: rnc_crc16+24↑j
+                                        ; rnc_crc16:loc_1164A↓j ...
                 lodsb
                 xor     bl, al
                 mov     al, bh
@@ -3326,18 +3404,16 @@ loc_1162D:                              ; CODE XREF: sub_11601+24↑j
                 mov     ax, ds
                 add     ah, 10h
                 mov     ds, ax
-                assume ds:nothing
 
-loc_1164A:                              ; CODE XREF: sub_11601+3D↑j
+loc_1164A:                              ; CODE XREF: rnc_crc16+3D↑j
                 loop    loc_1162D
                 dec     dx
                 jnz     short loc_1162D
                 pop     es
                 assume es:nothing
                 pop     ds
-                assume ds:dseg
                 retn
-sub_11601       endp
+rnc_crc16       endp
 
 ; ---------------------------------------------------------------------------
                 align 10h
@@ -3348,27 +3424,18 @@ seg000          ends
 ; Segment type: Pure data
 dseg            segment para public 'DATA' use16
                 assume cs:dseg
-word_11660      dw 0                    ; DATA XREF: sub_10322+2↑r
-                                        ; sub_10322+12↑r ...
-                db  63h ; c
-                db  61h ; a
-                db  64h ; d
-                db  61h ; a
-                db  76h ; v
-                db  65h ; e
-aRIni           db 'r.ini',0            ; DATA XREF: sub_109E9+25↑o
-                db  61h ; a
-                db  64h ; d
-byte_11670      db 6Ch                  ; DATA XREF: sub_112B0+96↑r
-aIbBin          db 'ib.bin',0
-aBeeperBin      db 'beeper.bin',0
-aRolandBin      db 'roland.bin',0
-aSblasterBin    db 'sblaster.bin',0
-aTandyBin       db 'tandy.bin',0
-aLoading2Pc1    db 'loading2.pc1',0
-aFont2Spr       db 'font2.spr',0
-aFlameDat       db 'flame.dat',0
-                db    2
+flame_frame     dw 0                    ; DATA XREF: flames_draw_step+2↑r
+                                        ; flames_draw_step+12↑r ...
+path_cadaver_ini db 'cadaver.ini',0
+path_adlib_bin  db 'adlib.bin',0
+path_beeper_bin db 'beeper.bin',0
+path_roland_bin db 'roland.bin',0
+path_sblaster_bin db 'sblaster.bin',0
+path_tandy_bin  db 'tandy.bin',0
+path_loading2_pc1 db 'loading2.pc1',0
+path_font2_spr  db 'font2.spr',0
+path_flame_dat  db 'flame.dat',0
+file_cadaver_ini db    2                ; File record: name, byte count, type, load segment.
                 db    0
                 db  80h
                 db    0
@@ -3376,12 +3443,12 @@ aFlameDat       db 'flame.dat',0
                 db    0
                 db    0
                 db    0
-word_116CE      dw 18h                  ; DATA XREF: start+59↑w
-word_116D0      dw 1663h                ; DATA XREF: start+5D↑w
+file_sound_driver dw 18h                ; DATA XREF: start+59↑w
+file_sound_driver_size dw 1663h         ; DATA XREF: start+5D↑w
                 align 4
-word_116D4      dw 0                    ; DATA XREF: start+D5↑r
-                                        ; sub_10FD9+7↑r ...
-                db  45h ; E
+sound_driver_segment dw 0               ; DATA XREF: start+D5↑r
+                                        ; music_start+7↑r ...
+file_backdrop   db  45h ; E
                 db    0
                 db 0E0h
                 db  11h
@@ -3389,22 +3456,22 @@ word_116D4      dw 0                    ; DATA XREF: start+D5↑r
                 db    0
                 db    0
                 db    0
-                db  52h ; R
+file_font       db  52h ; R
                 db    0
                 db    0
                 db    4
                 db    8
                 db    0
-word_116E4      dw 0                    ; DATA XREF: sub_101EE+13↑r
-                                        ; sub_101EE+5B↑r
-                db  5Ch ; \
+font_segment    dw 0                    ; DATA XREF: story_roll_run+13↑r
+                                        ; story_roll_run+5B↑r
+file_flames     db  5Ch ; \
                 db    0
                 db  80h
                 db    4
                 db  10h
                 db    0
-word_116EC      dw 0                    ; DATA XREF: sub_104FF+C↑r
-                db  6Eh ; n
+flames_segment  dw 0                    ; DATA XREF: flame_blit_setup+C↑r
+file_load_list  db  6Eh ; n
                 db    0
                 db  76h ; v
                 db    0
@@ -3414,7 +3481,7 @@ word_116EC      dw 0                    ; DATA XREF: sub_104FF+C↑r
                 db    0
                 db 0FFh
                 db 0FFh
-                db  0Eh
+sound_driver_variants db  0Eh           ; Name and size for each sound card.
                 db    0
                 db  8Eh
                 db  83h
@@ -3434,7 +3501,7 @@ word_116EC      dw 0                    ; DATA XREF: sub_104FF+C↑r
                 db    0
                 db  46h ; F
                 db  12h
-                db  56h ; V
+msg_video_mode  db  56h ; V
                 db  69h ; i
                 db  64h ; d
                 db  65h ; e
@@ -3457,7 +3524,7 @@ word_116EC      dw 0                    ; DATA XREF: sub_104FF+C↑r
                 db  6Ch ; l
                 db  65h ; e
                 db  24h ; $
-                db  53h ; S
+msg_no_sound_card db  53h ; S
                 db  6Fh ; o
                 db  75h ; u
                 db  6Eh ; n
@@ -3478,7 +3545,7 @@ word_116EC      dw 0                    ; DATA XREF: sub_104FF+C↑r
                 db  6Eh ; n
                 db  64h ; d
                 db  24h ; $
-                db  4Bh ; K
+msg_no_key_disk db  4Bh ; K
                 db  65h ; e
                 db  79h ; y
                 db  20h
@@ -3497,7 +3564,7 @@ word_116EC      dw 0                    ; DATA XREF: sub_104FF+C↑r
                 db  6Eh ; n
                 db  64h ; d
                 db  24h ; $
-                db  44h ; D
+msg_disk_error  db  44h ; D
                 db  69h ; i
                 db  73h ; s
                 db  6Bh ; k
@@ -3508,7 +3575,7 @@ word_116EC      dw 0                    ; DATA XREF: sub_104FF+C↑r
                 db  6Fh ; o
                 db  72h ; r
                 db  24h ; $
-                db  37h ; 7
+crtc_mode_table db  37h ; 7
                 db  27h ; '
                 db  2Dh ; -
                 db  37h ; 7
@@ -3533,9 +3600,9 @@ word_116EC      dw 0                    ; DATA XREF: sub_104FF+C↑r
                 db 0F0h
                 db 0E3h
                 db 0FFh
-byte_1176F      db 0Bh                  ; DATA XREF: sub_10EA4+23↑r
-byte_11770      db 23h                  ; DATA XREF: sub_10EA4+16↑r
-                align 2
+seq_clocking_mode db 0Bh                ; DATA XREF: video_setup_variant_45h+23↑r
+misc_output_value db 23h                ; DATA XREF: video_setup_variant_45h+16↑r
+ega_palette_buffer db 0
                 db    1
                 db    2
                 db    3
@@ -3552,6 +3619,7 @@ byte_11770      db 23h                  ; DATA XREF: sub_10EA4+16↑r
                 db  0Eh
                 db  0Fh
                 db    0
+vga_dac_buffer  db    0
                 db    0
                 db    0
                 db    0
@@ -3599,15 +3667,16 @@ byte_11770      db 23h                  ; DATA XREF: sub_10EA4+16↑r
                 db    0
                 db    0
                 db    0
-                db    0
-byte_117B2      db 0                    ; DATA XREF: start:loc_10124↑w
+video_type      db 0                    ; DATA XREF: start:loc_10124↑w
                                         ; start:loc_1012B↑w ...
-byte_117B3      db 0                    ; DATA XREF: start+EC↑w
+intro_state     db 0                    ; DATA XREF: start+EC↑w
                                         ; start+120↑w ...
-byte_117B4      db 0                    ; DATA XREF: start+10E↑w
+skip_flags      db 0                    ; DATA XREF: start+10E↑w
                                         ; start+119↑r ...
-byte_117B5      db 0                    ; DATA XREF: start:loc_100CA↑w
+music_enabled   db 0                    ; DATA XREF: start:loc_100CA↑w
                                         ; start+3C↑w ...
+                                        ; Cleared when the sound letter in cadaver.ini is none of A, R, S, T or B; the sound driver is then not used.
+backdrop_palette_st db    0
                 db    0
                 db    0
                 db    0
@@ -3639,28 +3708,27 @@ byte_117B5      db 0                    ; DATA XREF: start:loc_100CA↑w
                 db    0
                 db    0
                 db    0
-                db    0
-word_117D6      dw 0                    ; DATA XREF: sub_10E15:loc_10E33↑w
-                                        ; sub_10E15+47↑w
-word_117D8      dw 0                    ; DATA XREF: start+100↑r
+palette_hide_fn dw 0                    ; DATA XREF: video_init:loc_10E33↑w
+                                        ; video_init+47↑w
+show_page_fn    dw 0                    ; DATA XREF: start+100↑r
                                         ; start+10A↑r ...
-word_117DA      dw 0                    ; DATA XREF: sub_101EE+77↑r
-                                        ; sub_101EE+7B↑w ...
-word_117DC      dw 0                    ; DATA XREF: sub_101EE+74↑r
-                                        ; sub_101EE+7E↑w ...
-word_117DE      dw 0                    ; DATA XREF: sub_10E15+5B↑w
-word_117E0      dw 0                    ; DATA XREF: sub_10E15+64↑w
-word_117E2      dw 0                    ; DATA XREF: start+F3↑r
-                                        ; sub_101EE+F↑r ...
-dword_117E4     dd 0                    ; DATA XREF: sub_10F54+5↑w
-                                        ; sub_10F8B+1↑r ...
-dword_117E8     dd 0                    ; DATA XREF: sub_10F54+12↑w
-                                        ; sub_10F8B+C↑r ...
-word_117EC      dw 0                    ; DATA XREF: start+15↑r
+back_page       dw 0                    ; DATA XREF: story_roll_run+77↑r
+                                        ; story_roll_run+7B↑w ...
+front_page      dw 0                    ; DATA XREF: story_roll_run+74↑r
+                                        ; story_roll_run+7E↑w ...
+page_a          dw 0                    ; DATA XREF: video_init+5B↑w
+page_b          dw 0                    ; DATA XREF: video_init+64↑w
+offscreen_page  dw 0                    ; DATA XREF: start+F3↑r
+                                        ; story_roll_run+F↑r ...
+old_int9_vector dd 0                    ; DATA XREF: interrupts_install+5↑w
+                                        ; interrupts_restore+1↑r ...
+old_int1c_vector dd 0                   ; DATA XREF: interrupts_install+12↑w
+                                        ; interrupts_restore+C↑r ...
+file_handle     dw 0                    ; DATA XREF: start+15↑r
                                         ; load_file_record↑w ...
-word_117EE      dw 0                    ; DATA XREF: start+C4↑w
+decode_segment  dw 0                    ; DATA XREF: start+C4↑w
                                         ; pc1_lz_decode+8↑r
-                db  0Dh
+title_text      db  0Dh
                 db  0Ah
                 db  0Dh
                 db  0Ah
@@ -7639,7 +7707,7 @@ word_117EE      dw 0                    ; DATA XREF: start+C4↑w
                 db  23h ; #
                 db  0Dh
                 db  0Ah
-                db  0Dh
+story_text      db  0Dh
                 db  0Ah
                 db  0Dh
                 db  0Ah
